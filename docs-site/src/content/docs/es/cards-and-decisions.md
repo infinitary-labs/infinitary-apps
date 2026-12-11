@@ -17,7 +17,7 @@ source:
   "#old-and-new-wording":
     "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
-    "f631f5ce0887530a"
+    "8861058583725f9d"
   "#pointing-at-part-of-a-card":
     "59a116f170d01d5d"
   "#pointing-at-a-picture":
@@ -35,7 +35,7 @@ source:
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#things-only-you-can-do":
-    "efc81c77fc1f52dd"
+    "23971a666985050d"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Tarjetas y decisiones
@@ -153,6 +153,10 @@ Para volver a plegar el hilo en la tarjeta, presiona ⌘\ (Ctrl+\ en Linux y Win
 
 La tarjeta se queda en su lugar mientras su autor trabaja en tu respuesta.
 Un tripulante vuelve a dibujar su tarjeta una vez, cuando ha terminado.
+
+Cuando tus palabras en el hilo deciden lo que pregunta una tarjeta de decisión, su autor puede marcar su respuesta como la que la resuelve.
+Las opciones de la tarjeta desaparecen, y la tarjeta sigue delante de ti marcada «Resuelta por tu respuesta», con lo decidido y un solo **Cerrar**.
+Tus palabras quedan como la respuesta de la tarjeta, así que no se vuelve a hacer la misma pregunta.
 
 ## Señalar una parte de una tarjeta {#pointing-at-part-of-a-card}
 
@@ -303,6 +307,12 @@ Si no funcionó, pega lo que viste en su campo y elige **Falló**, y tu primer o
 Un paso que se hace en un sitio web también puede ofrecer **Hacerlo en el navegador de la tripulación**: tu primer oficial inicia una tarea que hace el paso en el navegador de la tripulación, y tú allí solo inicias sesión, escribes un código, pagas o eliges.
 **Ahora no** la deja en Esperándote, en Tareas.
 **Rechazar** dice que no lo harás: la tarjeta se cierra, el paso se descarta y tu primer oficial recibe tu negativa con lo que hayas escrito.
+
+Un paso que necesita permisos de administrador, como reconstruir el sistema de un Mac, muestra su comando exacto completo, con **Copiar**.
+En la ventana de Infinitary en un ordenador que nombra el paso, **Ejecutar en Terminal** abre el comando en tu propia terminal allí.
+Tu terminal vuelve a mostrar el comando y solo lo ejecuta cuando pulsas Return; cerrar la ventana no ejecuta nada.
+Cómo terminó vuelve al hilo de la tarjeta con el final de su salida, y un paso que se completa cuando su comando tiene éxito se completa solo.
+En una ventana en otro ordenador, o en tu teléfono, la tarjeta dice dónde pulsar **Ejecutar en Terminal**.
 
 ## Tarjetas anteriores {#past-cards}
 

@@ -23,6 +23,7 @@ import type { BundledRef, ReadableRef } from "@shared/workCopies";
 import { checkKeptFile, refuseUnkeptWork } from "../computers/copies";
 import { writePiece } from "../files/pieces";
 import { KeyedTurns } from "../keyedTurns";
+import { adoptTaskBranch } from "../workspace/adoptTaskBranch";
 import { writeArtifact } from "../workspace/artifacts";
 import { bundleRef, commitOf, sha256Of, takeBundle } from "../workspace/bundles";
 import { cloneProject } from "../workspace/clone";
@@ -483,6 +484,8 @@ export class WorkingCopies {
     freshReading?: boolean,
     /** As the order's `workingBranch`: the review measures from it. */
     workingBranch?: string,
+    /** As the order's `since`: the version a reviewer conversation last read. */
+    since?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const workspace = await this.workspaceOf(task);
     if (!workspace) throw new Error("The source task has no working copy here.");
@@ -522,6 +525,7 @@ export class WorkingCopies {
       base,
       batchBases,
     );
+    const sinceRead = since ? await this.workspace.sinceRead(workspace.repoDir, since, head) : null;
     return {
       headSha: head,
       ...(from ? { builtOn: from } : {}),
@@ -530,6 +534,7 @@ export class WorkingCopies {
       ...(changeReading ? { changeReading } : {}),
       ...(filesTree ? { filesTree } : {}),
       ...(changeLines ? { changeLines } : {}),
+      ...(sinceRead ? { since: sinceRead } : {}),
     };
   }
 
@@ -649,6 +654,28 @@ export class WorkingCopies {
       const name = await keptRefHere(workspace.repoDir, task);
       const sha = name ? await commitOf(workspace.repoDir, name) : null;
       return { kept: name && sha ? { ref: name, sha, dirty: false, unlandedCommits: 0 } : null };
+    });
+  }
+
+  /**
+   * The task's work was rebuilt on `to`, which its working copy here has
+   * checked out (`inf:working-copy:adopt-branch`): the mark and the task's
+   * own remote move to it from `from` (`adoptTaskBranch`); `restore`
+   * undoes a move the home's record did not take.
+   */
+  adoptBranch(task: string, from: string, to: string, restore = false): Promise<void> {
+    return this.serial(task, async () => {
+      if (!this.has(task)) throw new Error("No working copy is here for this task.");
+      const workspace = await this.workspace.workspaceAt(checked(task));
+      if (!workspace?.cwd) throw new Error("No working copy is here for this task.");
+      await adoptTaskBranch({
+        repoDir: workspace.repoDir,
+        cwd: workspace.cwd,
+        taskId: task,
+        from,
+        to,
+        restore,
+      });
     });
   }
 

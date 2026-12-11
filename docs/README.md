@@ -27,6 +27,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `task-capture.md`: every captain ask lands in a task, and answer delivery.
 - `report-sort.md`: the whose-turn rule, sorting a crewmate's report from typed state and the idle ladder.
 - `inbox.md`: the durable inbox every steer and wake rides.
+- `review-handoffs.md`: what a reviewer is served each round: the whole assignment once per conversation, then only what changed since its last read.
 - `routing.md`: how a crewmate's model is chosen.
 - `kind-classifier.md`: the kind classifier behind model levels.
 - `decision-models.md`: the models that make the first mate's decisions.
@@ -97,6 +98,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `antigravity-client.md`: crewmates, never the first mate, on a Google AI plan through the Antigravity program the person installed: its sign-in, Google's terms, models and allowance.
 - `codex-client.md`: using a saved Codex reset through the Codex CLI the person installed.
 - `web-search.md`: the Web search list, which source a crewmate's search uses, and what each source receives.
+- `image-generation.md`: the Image generation list, which crewmate is served `generate_image`, and what one picture sends to OpenAI through a Codex plan.
 - `account-evaluation.md`: signed-in account evaluations, a developer tool.
 
 ## Devices and other computers
@@ -107,6 +109,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `helper.md`: running work for another computer with no window, and the one writer of each store under `userData/work/`.
 - `harness-policies.md`: Infinitary as the harness, each control it provides beside Claude Code's and Codex's, what Claude Code and Antigravity still enforce, and the Claude permission mode chosen from a Claude Code policy.
 - `managed-policy.md`: the administrator policy an organization sets on a computer, its sources, the strictest-wins merge and its Settings rows.
+- `action-gate.md`: the one gate every crewmate tool call passes on every model, its order, the reviewer and its evals, the captain's yes for one call, and its timeline lines.
 - `run.md`: Infinitary started by a command with no window.
 - `phone-push.md`: card pushes to a phone, and what Infinitary's relay receives.
 - `ios.md`: the native iPhone and iPad reader, its checks and TestFlight.

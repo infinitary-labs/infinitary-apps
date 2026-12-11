@@ -82,6 +82,7 @@ import { eventWatchGoneWake } from "./startWakes";
 import { StoryNoteReads } from "./storyNoteReads";
 import { TaskMoves } from "./taskMoves";
 import { TaskPlacement } from "./taskPlacement";
+import { firstmateGapQuestion, stackAsks } from "./validationQuestion";
 import type { TypedWake } from "./wakes";
 import { WorkPostures } from "./workPosture";
 import { deliverableOf } from "./workShape";
@@ -211,7 +212,7 @@ export class CrewSupervisor {
     this.now = now ? () => now() : () => Date.now();
     this.reviewReads = new ReviewReads({
       options,
-      reviewFacts: (builder) => this.reviews.reviewFacts(builder),
+      reviewFacts: (builder, since) => this.reviews.reviewFacts(builder, since),
       claimRepair: (builderId, reviewId, head) =>
         this.reviews.claimRepair(builderId, reviewId, head),
       taskDelivery: (taskId) => this.facts.taskDelivery(taskId),
@@ -330,7 +331,7 @@ export class CrewSupervisor {
       closeCard: (cardId, actor, reason) => this.closeCard(cardId, actor, reason),
       openReviewOf: (builderId) => this.reviewReads.openReviewOf(builderId),
       policiesChanged: (taskId, edits, before) => this.policiesChanged(taskId, edits, before),
-      refreshReview: (task, rows) => this.reviewReads.refreshReview(task, rows),
+      refreshReview: (task, rows, held) => this.reviewReads.refreshReview(task, rows, held),
       reviewBuilderOf: (record) => this.reviewReads.reviewBuilderOf(record),
       reviewToReread: (builder, head) => this.reviewReads.reviewToReread(builder, head),
       routeCrewEvent: (taskId, wake, origin) => this.routeCrewEvent(taskId, wake, origin),
@@ -498,6 +499,8 @@ export class CrewSupervisor {
         this.cards.hostCards.clearAuthDecisionCard(crewSignInCardId(taskId)),
       disposed: () => this.disposed,
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
+      stopForSwitch: (taskId) => this.steer.interruptFromCrewmateTab(taskId, { switching: true }),
+      carryOn: (task) => this.turns.carryOn(task),
     });
     const runbooks = options.runbooks;
     this.settling = createSettleOwners({
@@ -961,8 +964,18 @@ export class CrewSupervisor {
         input.requiredActions,
       );
     }
-    const id = this.cards.addFirstmateCard(input, written);
+    const gapQuestion = firstmateGapQuestion(
+      this.options.tasks,
+      input,
+      this.now(),
+      stackAsks(this.cards),
+    );
+    const id = this.cards.addFirstmateCard(
+      gapQuestion ? { ...input, body: gapQuestion.body } : input,
+      written,
+    );
     const offer = this.cards.get(id);
+    gapQuestion?.record(id, offer);
     if (
       input.taskId &&
       input.actions.some((action) => {
@@ -1376,6 +1389,7 @@ export class CrewSupervisor {
       // turn is told its directions again (`crewDirections.ts`).
       task.directions = undefined;
       task.heldAssignment = undefined;
+      task.heldReview = undefined;
       task.heldPending = undefined;
       if (task.turn.busy && !this.restarts.observing(taskId)) {
         this.restarts.observe(taskId);

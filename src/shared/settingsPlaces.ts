@@ -53,6 +53,7 @@ const FONT_ROW_PREFIX = "font-";
 // A null family has no individually named places; the section owns any arrivals.
 export const SETTINGS_ROW_FAMILIES: Readonly<Record<string, readonly string[] | null>> = {
   [FONT_ROW_PREFIX]: FONT_SLOTS,
+  "image-generation-": null,
   "policy-": null,
   "runbook-": null,
   "web-search-": null,
@@ -64,6 +65,7 @@ export const SETTINGS_ROWS_WITHOUT_PLACES = [
   "device-address",
   "home-update",
   "policy-address",
+  "policy-local-yes",
   "policy-reporting",
   "policy-unknown",
   "policy-unknown-choices",

@@ -53,6 +53,7 @@ import {
 import { platformArgument } from "@shared/platform";
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
+import { remoteAllowed } from "@shared/remoteAccess";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
 import { hostDesktop, hostPlatform } from "../core/platform";
 import { nameAppMenu } from "./appMenu";
@@ -95,6 +96,7 @@ import { KeyReminderStore } from "./keyReminders";
 import { launchMarks } from "./launchMarks";
 import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
+import { WorkLocalYes } from "./localYesWork";
 import { openMainWindow } from "./mainWindow";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { choosePresenceReading, presenceWatch } from "./presence";
@@ -776,7 +778,9 @@ export async function startApp(
         },
       });
       app.once("will-quit", () => policy.stop());
-      const remoteAccessDisabled = () => policy.current().effective.disableRemoteAccess;
+      // This app as a view of another first mate is a window on another computer.
+      const remoteAccessDisabled = () =>
+        !remoteAllowed(policy.current().effective, "computer-windows");
       if (move) {
         await runHandOver(move, {
           names: handOverNames(move),
@@ -982,7 +986,9 @@ export async function startApp(
         policy,
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
         joined: new JoinedHome(join(dataDir, "joined")),
-        signIn: shellSignIn(dataDir, app.isPackaged, () => policy.remoteAccessSignal()),
+        signIn: shellSignIn(dataDir, app.isPackaged, () =>
+          policy.remoteAccessSignal(["computer-windows"]),
+        ),
         // Beside a run: its local door, its pictures, and this window's own look.
         ...(besideRun
           ? {
@@ -1120,6 +1126,7 @@ export async function startApp(
             ...(Number.isInteger(standInViewFloor) ? { viewFloor: standInViewFloor } : {}),
             ...(changes ? { changes } : {}),
             ...(standInSpelling ? { speaks: standInSpelling } : {}),
+            appVersion: app.getVersion(),
           }),
         // The window here reaches its first mate through that door, as a
         // view of it (docs/view.md); a command's run has no window to.
@@ -1162,7 +1169,9 @@ export async function startApp(
         // it confirms setting up an approver on a home that cannot confirm the
         // person, and on a Windows PC also Take over (docs/devices.md, "Taking over").
         ownAuthentication: () => secrets?.authentication,
-        ...(findHome ? { findHome: () => findHome(policy.remoteAccessSignal()) } : {}),
+        ...(findHome
+          ? { findHome: () => findHome(policy.remoteAccessSignal(["computer-windows"])) }
+          : {}),
         // A view runs no core, and still tells this Mac when its own app has an update.
         // Its update channel is kept in the data folder, beside a run too.
         updates: createInstalledUpdateChecker({
@@ -1292,7 +1301,14 @@ export async function startApp(
         ...(overlayMarks ? { mark: (line: string) => console.info(`[card overlay] ${line}`) } : {}),
       });
       cardOverlay.controller.subscribe((value) => broadcast("inf:overlay:settings", value));
+      // The yes of the work this computer runs for another first mate, read and answered here.
+      const workLocalYes = new WorkLocalYes({
+        workDir: work.place.dataDir,
+        broadcast: (state) => broadcast("inf:local-yes:work", state),
+      });
+      workLocalYes.start();
       registerIpc({
+        workLocalYes,
         rendererSource,
         dataDir,
         shell,

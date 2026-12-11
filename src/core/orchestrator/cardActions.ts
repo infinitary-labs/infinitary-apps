@@ -539,6 +539,7 @@ export class CardActions {
         throw new CardChoiceUnavailableError("undeclared");
       this.core.hostOps.checkFseventsd(card.id, chosen.effect.op === FSEVENTSD_AUTO_RESTART_OP);
     }
+    this.core.hostOps.checkTerminalStep(chosen, source, card.taskId);
     if (chosen.effect?.kind === "host" && chosen.effect.op === FSEVENTSD_AUTO_OFF_OP) {
       if (source !== "chrome" || card.author !== "host" || chosen.effect.arg !== card.id)
         throw new CardChoiceUnavailableError("undeclared");
@@ -953,6 +954,7 @@ export class CardActions {
               covers: allowanceOffer.covers,
               card: card.id,
               at: this.core.now(),
+              ...(allowanceOffer.gate ? { gate: allowanceOffer.gate } : {}),
             });
           carryOffer?.();
           if (card.taskId && associated?.delivery?.captainAction) {
@@ -1001,6 +1003,7 @@ export class CardActions {
               kind: "validation-question-stale",
               card: card.id,
               reason: error.message,
+              ...(card.author === "firstmate" ? { firstmateCard: true as const } : {}),
             },
           },
           { ...SUPERVISOR_STEER, cardId: card.id },
@@ -1014,6 +1017,10 @@ export class CardActions {
     // whole list it now reads; a yes to a check joins that list (INF-4446).
     if ((allowanceOffer || checkYes) && card.taskId)
       this.core.overrides.allowedNoticed(card.taskId);
+    // INF-11899 part G: the first mate's card answered the task's gaps,
+    // which its crewmate never saw, so the app tells it what was accepted.
+    if (validationDecision && card.author === "firstmate" && card.taskId)
+      this.gapsDecidedNotice(card.taskId, card.id);
     const choice: WakeChoice = {
       id: actionId,
       label: chosen.label,
@@ -1292,6 +1299,30 @@ export class CardActions {
       .liveWaiters(taskId)
       .filter((task) => task.delivery?.captainAction)
       .map((task) => ({ key: task.key || task.id, title: task.title }));
+  }
+
+  private gapsDecidedNotice(taskId: string, cardId: string): void {
+    const answered = (
+      this.core.options.tasks.get(taskId)?.delivery?.liveValidation?.permissions ?? []
+    ).filter((item) => item.decision?.card === cardId && item.answer);
+    const ids = (state: string) =>
+      answered.filter((item) => item.state === state).map((item) => item.request.id);
+    void this.core.steer
+      .steerInternal(
+        taskId,
+        {
+          facts: {
+            kind: "validation-gaps-decided",
+            card: cardId,
+            accepted: ids("approved"),
+            held: ids("declined"),
+          },
+        },
+        { ...SUPERVISOR_STEER, cardId },
+      )
+      .catch((caught: unknown) => {
+        console.warn("[crew] gap decision notice not delivered:", caught);
+      });
   }
 
   /**

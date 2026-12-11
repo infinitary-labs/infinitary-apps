@@ -198,6 +198,13 @@ export class CrewToolHooks {
       ...(workBranch && goesIntoOwnBranch(record, project) ? { ownBranch: true } : {}),
       ...(reader ? { fenced: true as const } : {}),
       onSpeed: (model, selection) => this.noteSpeed(task.id, model, selection),
+      ...(this.core.options.actionGate
+        ? {
+            actionGate: (action, signal, approval) =>
+              this.core.options.actionGate?.(task.id, machine, action, signal, approval) ??
+              Promise.reject(new Error("No action gate.")),
+          }
+        : {}),
       requestedSpeed: (model) =>
         this.core.options.tasks.get(task.id)?.shape?.override_speed ??
         this.core.options.crewSpeed?.(model) ??
@@ -574,6 +581,7 @@ export class CrewToolHooks {
         // The directions it read stay held until a fold (INF-2599).
         task.directions = heardDirections(task.directions, event);
         task.heldAssignment = heardDirections(task.heldAssignment, event);
+        task.heldReview = heardDirections(task.heldReview, event);
         task.heldPending = heardDirections(task.heldPending, event);
         // A fold is told on the next input, until its session reads it.
         this.core.sessions.hearFold(task, event);
@@ -885,13 +893,12 @@ export class CrewToolHooks {
         task.lastTurnContextOverflow = event.contextOverflow;
         task.lastTurnRefused = event.refused;
         task.lastTurnBypassWithheld = event.bypassWithheld;
-        task.lastTurnAskFirst = event.askFirst;
         task.lastTurnCut = event.cut;
         task.lastTurnUnexpected = event.unexpected;
         // A crewmate's turn on any computer says the policy stopped it, so
         // the notice goes up for a computer that runs work too, whose
         // client's own report never reaches the home, naming that computer.
-        if (event.bypassWithheld && !event.askFirst) {
+        if (event.bypassWithheld) {
           const machine = this.core.facts.machineOf(task.id);
           this.core.cards.hostCards.addClaudeBypassCard(
             machine === LOCAL_MACHINE_ID
@@ -955,6 +962,7 @@ export class CrewToolHooks {
     return {
       select: this.core.options.taskSelection,
       timeline: this.core.options.taskTimeline,
+      time: this.core.options.taskTime,
       pendingResponses: (taskId) => this.core.options.inbox.pendingResponses(taskId),
       cardWords: (taskId) => servedNewestWords(this.core.cards, taskId),
       projectFolder: (repoId) => this.core.options.repos.get(repoId)?.path,

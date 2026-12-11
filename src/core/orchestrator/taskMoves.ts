@@ -3,8 +3,9 @@ import { rm } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { HERE } from "@shared/deviceNames";
-import { englishOf, type SaidPart, said } from "@shared/i18n/said";
+import { englishOf, type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import { namesOffering, offeringKey, parseOfferingKey, type Slot } from "@shared/modelSlots";
+import type { ModelSwitch, ModelSwitchView, SwitchOptions } from "@shared/modelSwitch";
 import { AUTOMATIC_COMPUTER, type ComputerMove } from "@shared/placement";
 import { PROVIDER_CATALOG } from "@shared/providers";
 import { agoWords, leftBehindLine, moveOutOfReach } from "@shared/recordBar";
@@ -40,7 +41,16 @@ import { moveAccount } from "./moveAccount";
 import { repairShape } from "./repairLane";
 import { describeStatus } from "./settleService";
 import { SourceConfirmations } from "./sourceConfirmations";
+import {
+  choiceKeptLine,
+  keepsChoice,
+  levelPart,
+  switchLevelOf,
+  switchOptionsOf,
+} from "./switchOptions";
 import type { TaskPlacement } from "./taskPlacement";
+
+const AUTO_OFF = "Automatic model choice is off, so the app cannot pick another model.";
 
 /** A move step that threw past its own handling; the next tick tries it again. */
 function warnMove(caught: unknown): void {
@@ -121,6 +131,10 @@ export type TaskMovesHost = {
   /** The app is quitting: no move starts now. */
   disposed(): boolean;
   broadcastCrewCounts(): void;
+  /** The record's Switch now: the Crewmate tab's Stop, keeping a kept merge approval. */
+  stopForSwitch(taskId: string): Promise<{ ok: boolean; text?: string }>;
+  /** Hand a reopened crewmate what waits on its lane, or else a turn that carries on its work. */
+  carryOn(task: TaskRuntime): void;
 };
 
 /**
@@ -132,6 +146,14 @@ export type TaskMovesHost = {
 export class TaskMoves {
   /** Tasks moving to another provider now (INF-849). */
   private readonly moving = new Set<string>();
+  /**
+   * Each switch to another model running now, by task (`runMove`): a second
+   * ask to run it joins this one, and the record reads Switching model
+   * until it reopened on the new model.
+   */
+  private readonly switches = new Map<string, { run: Promise<void>; view: ModelSwitchView }>();
+  /** Switches the record's Switch now asked, whose work carries on once reopened (`switchNowAsked`). */
+  private readonly carrying = new Set<string>();
   /** When each waiting move last asked the computer it leaves whether it answers (`sourceSilent`). */
   private readonly sourceAsked = new Map<string, number>();
   /** Waiting moves whose ask of the computer they leave is in flight (`sourceSilent`). */
@@ -164,6 +186,7 @@ export class TaskMoves {
       waitsOnAwaySource: (record) => this.waitsOnAwaySource(record),
       isCrossing: (id) => this.computerMoving.has(id),
       laneHeld: (id) => host.laneHeld(id),
+      switchingModel: (id) => this.moving.has(id) || this.switches.has(id),
     });
     const look = (id: string) => void this.runComputerMove(id).catch(warnMove);
     this.confirmations = new SourceConfirmations(options, host, look, this.eligibility);
@@ -266,7 +289,7 @@ export class TaskMoves {
    * reads them (docs/routing.md, "Pictures"). A refusal is text: a task not
    * started or closed, one whose computer is out of reach, none that serves.
    */
-  async planMove(taskId: string, model?: string) {
+  async planMove(taskId: string, model?: string, level?: Slot) {
     const source = this.modelMoveSource(taskId);
     if ("refused" in source) return source;
     const pool = await this.poolWhere(taskId);
@@ -276,7 +299,30 @@ export class TaskMoves {
       source.record.shape ?? undefined,
     );
     const prepared = await this.options.router?.prepare({ ...(pool ? { pool } : {}), images });
-    return this.preparedMove(taskId, model, prepared && { ...prepared, taskId });
+    return this.preparedMove(taskId, { model, level }, prepared && { ...prepared, taskId });
+  }
+
+  /** What the record's model menu lists for a started task (`switchOptionsOf`); a refusal is text. */
+  async switchOptions(taskId: string): Promise<SwitchOptions> {
+    const source = this.modelMoveSource(taskId);
+    if ("refused" in source) return { ok: false, text: source.refused };
+    const { record } = source;
+    const router = this.options.router;
+    const pool = await this.poolWhere(taskId);
+    const images = briefCarriesPictures(this.options.tasks, taskId, record.shape ?? undefined);
+    const prepared = router && (await router.prepare({ ...(pool ? { pool } : {}), images }));
+    if (!router || !prepared) return { ok: false, text: AUTO_OFF };
+    const options = { ...prepared, taskId };
+    const { override_model_id: _named, ...shape } = this.host.queuedShape(record);
+    return switchOptionsOf({
+      record,
+      shape,
+      router,
+      prepared: options,
+      pickAt: (level) => this.preparedMove(taskId, { level }, options).choice,
+      modelName: (model) => this.host.modelName(model),
+      providerName: (provider) => this.providerName(provider),
+    });
   }
 
   /**
@@ -328,8 +374,47 @@ export class TaskMoves {
     });
   }
 
+  /** The record's switch to a named model or a Difficulty level, its Switch now, or with null its Keep. */
+  async switchModel(
+    taskId: string,
+    to: { model?: string; level?: Slot } | "now" | null,
+  ): Promise<Answer> {
+    if (to === null) return this.keepModel(taskId, "captain");
+    if (to === "now") return this.switchNowAsked(taskId);
+    const { model, level } = to;
+    return this.requestMove(taskId, {
+      by: "captain",
+      ...(model ? { model } : {}),
+      ...(level ? { level } : {}),
+    });
+  }
+
+  /**
+   * The record's Switch now, the captain's choice: the running turn ends as
+   * the Crewmate tab's Stop ends it, keeping a kept merge approval, the
+   * waiting switch runs at that turn's end, and the work carries on on the
+   * new model (`carrying`). With no turn running, the switch runs at once.
+   */
+  private async switchNowAsked(taskId: string): Promise<Answer> {
+    const record = this.options.tasks.get(taskId);
+    if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
+    const handle = `${record.key || record.id} "${record.title}"`;
+    const ok = { ok: true as const, text: `${handle} switches once its turn ends.` };
+    if (this.switches.has(taskId)) return ok;
+    if (!record.shape?.model_switch) return { ok: false, text: noSwitchWaiting(handle) };
+    this.carrying.add(taskId);
+    if (this.host.runtime(taskId)?.turn.busy) {
+      const stopped = await this.host.stopForSwitch(taskId);
+      if (stopped.ok) return ok;
+      this.carrying.delete(taskId);
+      return { ok: false, text: stopped.text || noSwitchWaiting(handle) };
+    }
+    void this.runWaitingSwitch(taskId);
+    return ok;
+  }
+
   async requestMove(taskId: string, ask: MoveAsk) {
-    return this.requestPreparedMove(taskId, ask, await this.planMove(taskId, ask.model));
+    return this.requestPreparedMove(taskId, ask, await this.planMove(taskId, ask.model, ask.level));
   }
 
   private modelMoveSource(taskId: string): { record: TaskRecord } | { refused: string } {
@@ -349,10 +434,10 @@ export class TaskMoves {
 
   private preparedMove(
     taskId: string,
-    model: string | undefined,
+    asked: { model?: string | undefined; level?: Slot | undefined },
     prepared: import("../routing/router").PreparedRouteOptions | undefined,
   ):
-    | { refused: string }
+    | { refused: string; already?: true; choice?: { provider: string; id: string } }
     | {
         record: TaskRecord;
         from: string | undefined;
@@ -367,53 +452,74 @@ export class TaskMoves {
     const from =
       router?.servedProvider(taskId) ??
       (record.model ? parseOfferingKey(record.model).provider || undefined : undefined);
-    if (!model && !from) return { refused: `${handle} has no provider on its record to move off.` };
+    const { model, level } = asked;
+    const routes = model !== undefined || level !== undefined;
+    if (!routes && !from)
+      return { refused: `${handle} has no provider on its record to move off.` };
     const { override_model_id: _named, ...shape } = this.host.queuedShape(record);
     const preview =
       router && prepared
-        ? router.preview(record.prompt, model ? { ...shape, override_model_id: model } : shape, {
+        ? router.preview(record.prompt, switchedShape(shape, asked), {
             ...prepared,
-            ...(model || !from ? {} : { withoutProvider: from }),
+            ...(routes || !from ? {} : { withoutProvider: from }),
           })
         : undefined;
-    if (!preview)
-      return { refused: "Automatic model choice is off, so the app cannot pick another model." };
+    if (!preview) return { refused: AUTO_OFF };
     const choice = preview.result.choice;
     const named = choice && model ? (preview.named?.served ?? namesOffering(model, choice)) : true;
     if (!choice || !named)
       return {
         refused: model
           ? `${model} cannot take ${handle} now, so it stays where it runs.`
-          : `No other ${this.signedInWhere(taskId)} can take ${handle} now, so it stays on ${this.providerName(from ?? "")}.`,
+          : level
+            ? `No model for ${level} work can take ${handle} now, so it stays where it runs.`
+            : `No other ${this.signedInWhere(taskId)} can take ${handle} now, so it stays on ${this.providerName(from ?? "")}.`,
       };
     if (record.model === offeringKey(choice))
-      return { refused: `${handle} already runs on ${offeringKey(choice)}.` };
+      return {
+        refused: `${handle} already runs on ${offeringKey(choice)}.`,
+        already: true,
+        choice,
+      };
     return { record, from, preview, choice: { provider: choice.provider, id: choice.id } };
   }
 
   /**
    * Move a started task to another provider (INF-849): the sign-in card's
-   * Move, or update_task's model on started work. It keeps its key, branch,
-   * working copy and record. A crewmate mid-turn moves once that turn ends,
-   * and is never cut short. A refusal is text and changes nothing.
+   * Move, update_task's model on started work, or the record's switch. It
+   * keeps its key, branch, working copy and record. A crewmate mid-turn
+   * switches once that turn ends, and is never cut short: the switch waits
+   * on the record (`model_switch`), so a quit keeps it, and a new ask
+   * replaces it. An ask for the model it already runs on ends a switch
+   * waiting, as Keep does. A refusal is text and changes nothing.
    */
   private requestPreparedMove(
     taskId: string,
     ask: MoveAsk,
     plan: Awaited<ReturnType<TaskMoves["planMove"]>>,
-  ): { ok: boolean; text: string } {
-    if ("refused" in plan) return { ok: false, text: plan.refused };
+  ): Answer {
+    if ("refused" in plan) {
+      const kept = "already" in plan && ask.by === "captain" && this.keepChoice(taskId, ask);
+      if (kept) return kept;
+      if ("already" in plan && this.options.tasks.get(taskId)?.shape?.model_switch)
+        return this.keepModel(taskId, ask.by);
+      return { ok: false, text: plan.refused };
+    }
     const { record, from, choice } = plan;
     const handle = `${record.key || record.id} "${record.title}"`;
     if (ask.from && from !== ask.from)
       return { ok: false, text: `${handle} already moved off ${this.providerName(ask.from)}.` };
     const gone = this.offerGone(plan, ask);
     if (gone) return { ok: false, text: gone };
-    if (this.moving.has(taskId)) return { ok: false, text: `${handle} is already moving.` };
+    // A crossing to another computer carries the conversation between
+    // computers, so a switch waits for no turn there and is refused.
+    const crossing = record.shape?.computer_move && record.shape.computer_move.phase !== "waiting";
+    if (this.isMoving(taskId) || this.switches.has(taskId) || crossing)
+      return { ok: false, text: `${handle} is already moving.` };
     const to = `${this.host.modelName(choice)} on ${this.providerName(choice.provider)}`;
     const runtime = this.host.runtime(taskId);
     if (runtime && runtime.turn.busy) {
-      runtime.turn.queueMove(ask);
+      this.waitForTurn(taskId, ask, offeringKey(choice));
       return { ok: true, text: `${handle} moves to ${to} once its crewmate's turn ends.` };
     }
     void this.runMove(taskId, ask);
@@ -424,6 +530,143 @@ export class TaskMoves {
   }
 
   /**
+   * Saves a switch asked while the crewmate's turn runs, replacing one that
+   * waited, with one Activity line naming who asked and where it goes.
+   */
+  private waitForTurn(taskId: string, ask: MoveAsk, to: string | undefined): void {
+    const record = this.options.tasks.get(taskId);
+    if (!record) return;
+    const next: ModelSwitch = {
+      at: this.host.now(),
+      by: ask.by,
+      ...(to ? { to } : {}),
+      ...(record.model ? { running: record.model } : {}),
+      ...(ask.model ? { model: ask.model } : {}),
+      ...(ask.level ? { level: ask.level } : {}),
+      ...(ask.from ? { from: ask.from } : {}),
+      ...(ask.offered ? { offered: ask.offered } : {}),
+      ...(ask.keepCrashHold ? { keepCrashHold: true as const } : {}),
+    };
+    this.options.tasks.placement.setModelSwitch(taskId, next, {
+      actor: ask.by,
+      ...switchAskedLine(ask.by, this.switchTarget(to)),
+    });
+  }
+
+  /**
+   * Keep: ends the switch waiting for the turn's end, so the task goes on
+   * on the model it runs on (the record's Keep, or the first mate's
+   * update_task with an empty model). A switch already under way is past
+   * keeping.
+   */
+  keepModel(taskId: string, by: "captain" | "firstmate"): Answer {
+    const record = this.options.tasks.get(taskId);
+    if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
+    const handle = `${record.key || record.id} "${record.title}"`;
+    const waiting = record.shape?.model_switch;
+    if (!waiting || this.switches.has(taskId)) return { ok: false, text: noSwitchWaiting(handle) };
+    const running = this.offeringName(record.model ?? waiting.running);
+    this.carrying.delete(taskId);
+    const line = switchKeptLine(by, running, this.switchTarget(waiting.to));
+    this.options.tasks.placement.setModelSwitch(taskId, null, { actor: by, ...line });
+    return { ok: true, text: `${handle} keeps ${running}; its switch to another model ended.` };
+  }
+
+  /**
+   * The captain's choice whose route lands on the model the task runs on
+   * (the menu's Running model, or a level whose pick it is): kept on the
+   * shape with no switch, ending one that waits, so the menu checks it and
+   * a later reopen routes by it. Nothing when the shape already keeps it, or
+   * while a switch is under way, which goes on with its own choice as Keep leaves it.
+   */
+  private keepChoice(taskId: string, ask: MoveAsk) {
+    const record = this.options.tasks.get(taskId);
+    const { choice } = switchChoice(ask);
+    if (!record || !choice || keepsChoice(record.shape ?? undefined, choice)) return undefined;
+    if (this.switches.has(taskId) || this.isMoving(taskId)) return undefined;
+    const waiting = record.shape?.model_switch;
+    const running = this.offeringName(record.model);
+    const chose = choice.override_model_id
+      ? this.offeringName(choice.override_model_id)
+      : levelPart(choice);
+    this.carrying.delete(taskId);
+    const line = choiceKeptLine(chose, running, waiting && this.switchTarget(waiting.to));
+    this.options.tasks.placement.setModelSwitch(
+      taskId,
+      null,
+      { actor: "captain", ...line },
+      choice,
+    );
+    return { ok: true as const, text: line.text };
+  }
+
+  /** A switch's target as its lines name it, or as another model when the ask named none. */
+  private switchTarget(key: string | undefined): string | SaidPart {
+    return key ? this.offeringName(key) : saidPart("crewmateModelSwitchAnother");
+  }
+
+  /** A model as the record names it (`provider/id`), by its Settings name. */
+  private offeringName(key: string | null | undefined, none = "its model"): string {
+    if (!key) return none;
+    const { provider, id } = parseOfferingKey(key);
+    return provider ? this.host.modelName({ provider, id }) : key;
+  }
+
+  /**
+   * A switch to another model as the record shows it (`TaskView.modelSwitch`):
+   * the one waiting for its turn to end, or the one running now.
+   */
+  modelSwitchFacts(record: TaskRecord): Pick<TaskView, "modelSwitch" | "modelSwitchable"> {
+    const switchable =
+      record.model && !("refused" in this.modelMoveSource(record.id))
+        ? { modelSwitchable: true as const }
+        : {};
+    const running = this.switches.get(record.id);
+    if (running) return { ...switchable, modelSwitch: running.view };
+    const waiting = record.shape?.model_switch;
+    if (!waiting || record.status !== "active") return switchable;
+    const level =
+      waiting.level ?? (waiting.to ? switchLevelOf(this.options.router, waiting.to) : undefined);
+    return {
+      ...switchable,
+      modelSwitch: {
+        ...(waiting.to ? { to: this.offeringName(waiting.to) } : {}),
+        ...(level ? { level } : {}),
+        running: this.offeringName(record.model ?? waiting.running),
+        state: "waiting",
+      },
+    };
+  }
+
+  /**
+   * The switch to run before a task with no crewmate opens again: one under
+   * way, which the open joins, or one saved that a quit kept from its turn's
+   * end. None while the task moves otherwise or the app quits, so an open
+   * that asks again after it reaches its own open.
+   */
+  switchBeforeOpen(taskId: string): Promise<void> | undefined {
+    if (this.switches.has(taskId)) return this.switches.get(taskId)?.run;
+    if (this.isMoving(taskId) || this.host.disposed()) return undefined;
+    return this.options.tasks.get(taskId)?.shape?.model_switch
+      ? this.runWaitingSwitch(taskId, false)
+      : undefined;
+  }
+
+  /**
+   * The switch waiting on the record runs now: at its turn's end, or before
+   * a task with no crewmate here opens again, as after a restart. `deliver`
+   * hands the reopened crewmate what waits on its lane; an open that
+   * delivers its own rows passes false. A run already under way is joined.
+   */
+  runWaitingSwitch(taskId: string, deliver = true): Promise<void> {
+    const joined = this.switches.get(taskId);
+    if (joined) return joined.run;
+    const waiting = this.options.tasks.get(taskId)?.shape?.model_switch;
+    if (!waiting) return Promise.resolve();
+    return this.runMove(taskId, askOf(waiting), deliver);
+  }
+
+  /**
    * The move itself, between turns: route again and record why, pick the
    * account, let go of the old session, write the record, take the sign-in
    * card down, end the lane's outage, and reopen in the same working copy -
@@ -431,46 +674,90 @@ export class TaskMoves {
    * otherwise - then deliver what waited. A failure is a feed line and a
    * timeline row; the record then reopens on its new provider when next asked.
    */
-  async runMove(taskId: string, ask: MoveAsk): Promise<void> {
-    if (this.moving.has(taskId)) return;
+  runMove(taskId: string, ask: MoveAsk, deliver = true): Promise<void> {
+    const joined = this.switches.get(taskId);
+    if (joined) return joined.run;
+    if (this.moving.has(taskId)) return Promise.resolve();
+    const record = this.options.tasks.get(taskId);
+    const waiting = record?.shape?.model_switch;
+    const named = waiting?.to ?? ask.model;
+    const level = ask.level ?? (named ? switchLevelOf(this.options.router, named) : undefined);
+    const view: ModelSwitchView = {
+      ...(named ? { to: this.offeringName(named) } : {}),
+      ...(level ? { level } : {}),
+      running: this.offeringName(record?.model),
+      state: "switching",
+    };
+    const run = this.switchNow(taskId, ask, waiting?.at, deliver);
+    this.switches.set(taskId, { run, view });
+    const ended = () => {
+      if (this.switches.get(taskId)?.run === run) this.switches.delete(taskId);
+      this.host.broadcastCrewCounts();
+    };
+    run.then(ended, ended);
+    this.host.broadcastCrewCounts();
+    return run;
+  }
+
+  private async switchNow(
+    taskId: string,
+    ask: MoveAsk,
+    /** The waiting switch this run carries out, by when it was asked. */
+    waitingAt: number | undefined,
+    deliver: boolean,
+  ): Promise<void> {
     this.moving.add(taskId);
+    /** The turn began again first: the switch keeps waiting on the record. */
+    let waits = false;
     try {
-      const move = async () => {
+      const busy = () => {
         const runtime = this.host.runtime(taskId);
-        if (runtime && runtime.turn.busy) {
-          runtime.turn.queueMove(ask);
-          return;
-        }
-        const plan = await this.planMove(taskId, ask.model);
+        if (!runtime?.turn.busy) return false;
+        if (waitingAt === undefined) this.waitForTurn(taskId, ask, ask.model ?? ask.offered);
+        waits = true;
+        return true;
+      };
+      const move = async () => {
+        if (busy()) return;
+        const plan = await this.planMove(taskId, ask.model, ask.level);
         const refused = "refused" in plan ? plan.refused : this.offerGone(plan, ask);
         if (refused || "refused" in plan) {
           this.options.broadcastEvent({ type: "firstmate_note", text: refused ?? "", taskId });
           return;
         }
-        if (runtime && runtime.turn.busy) {
-          runtime.turn.queueMove(ask);
-          return;
-        }
+        if (busy()) return;
         const { record, from, preview, choice } = plan;
-        const who = ask.by === "captain" ? "the captain" : "the first mate";
+        // The footer names the pick once planning has it, not the ask's words.
+        const live = this.switches.get(taskId);
+        if (live) live.view = { ...live.view, to: this.host.modelName(choice) };
+        this.host.broadcastCrewCounts();
+        const who = whoAsked(ask.by);
         preview.reasons.push(
+          // i18n-exempt: a routing ledger reason, which no view shows (docs/routing.md, "Why this model")
           ask.model
             ? `moved by ${who} to the model named`
-            : `moved by ${who} off ${from ?? "its provider"}`,
+            : ask.level
+              ? `moved by ${who} to ${ask.level} work`
+              : `moved by ${who} off ${from ?? "its provider"}`,
         );
         const { pick, accountId } = await this.accountWhere(taskId, choice);
-        if (runtime && runtime.turn.busy) {
-          runtime.turn.queueMove(ask);
+        if (busy()) return;
+        const runtime = this.host.runtime(taskId);
+        const current = this.options.tasks.get(taskId);
+        if (current?.status !== "active") return;
+        if (this.host.disposed()) {
+          // A quit keeps the switch for the next start.
+          waits = true;
           return;
         }
-        const current = this.options.tasks.get(taskId);
-        if (!current || current.status !== "active" || this.host.disposed()) return;
         if (runtime) {
           this.host.releaseSession(runtime);
           this.host.forgetRuntime(taskId);
         }
-        const fromName = from ? this.providerName(from) : "its provider";
         const toName = this.providerName(choice.provider);
+        const fromModel = record.model
+          ? this.offeringName(record.model)
+          : this.providerName(from ?? choice.provider);
         // The account decision, the routing row and the record move together;
         // the account is marked selected only once they committed.
         this.options.tasks.atomic(
@@ -481,7 +768,9 @@ export class TaskMoves {
               model: choice,
               accountId: accountId ?? null,
               actor: ask.by,
-              text: `${who} moved it from ${fromName} to ${this.host.modelName(choice)} on ${toName}`,
+              ...modelSwitchedLine(ask.by, fromModel, this.host.modelName(choice), {
+                provider: from === choice.provider ? undefined : toName,
+              }),
               data: {
                 moved: {
                   from: record.model,
@@ -489,6 +778,7 @@ export class TaskMoves {
                   ...(accountId ? { accountId } : {}),
                 },
               },
+              ...switchChoice(ask),
             });
           },
           () => pick?.selected(),
@@ -507,7 +797,9 @@ export class TaskMoves {
       this.host.clearSignInCard(taskId);
       this.options.inbox.movedProvider(taskId, { keepCrashHold: ask.keepCrashHold === true });
       const resumed = await this.host.resumeTask(taskId, prepared);
-      this.host.deliverPendingToTask(resumed);
+      // A held lane (a cost limit, an update, a computer out of reach) takes no new turn.
+      if (this.carrying.has(taskId) && !this.host.laneHeld(taskId)) this.host.carryOn(resumed);
+      else if (deliver) this.host.deliverPendingToTask(resumed);
     } catch (caught) {
       // Its computer must be updated before it reopens: the task waits for
       // that, and the wait already said so (`CrewUpdates.waitForUpdate`).
@@ -520,6 +812,13 @@ export class TaskMoves {
         taskId,
       });
     } finally {
+      // The switch this run carried out is spent whatever happened, unless
+      // it waits for a turn or a start again; one asked since stays.
+      if (!waits) this.carrying.delete(taskId);
+      if (!waits && waitingAt !== undefined) {
+        const now = this.options.tasks.get(taskId)?.shape?.model_switch;
+        if (now?.at === waitingAt) this.options.tasks.placement.setModelSwitch(taskId, null);
+      }
       this.moving.delete(taskId);
       this.host.broadcastCrewCounts();
     }
@@ -733,7 +1032,7 @@ export class TaskMoves {
       ? this.moveRefusal(now, replacing && this.waitsOnAwaySource(now))
       : `Unknown task "${taskId}".`;
     if (again) return { ok: false, text: again };
-    const who = by === "captain" ? "the captain" : "the first mate";
+    const who = whoAsked(by);
     const at = this.host.now();
     // A computer out of reach cannot answer; its move leaves it as it is.
     const answers = Boolean(this.options.moveChangedLine) && !away;
@@ -1152,7 +1451,7 @@ export class TaskMoves {
         branch = copy.branch || out.branch;
       }
       if (move.from !== RUNS_ON_THIS_MAC) machines?.forgetExecution?.(taskId);
-      const who = move.by === "captain" ? "the captain" : "the first mate";
+      const who = whoAsked(move.by);
       const fromName = this.computerName(move.from);
       this.options.tasks.placement.commitComputerMove(taskId, {
         deviceId: move.to === RUNS_ON_THIS_MAC ? null : move.to,
@@ -1390,3 +1689,109 @@ export class TaskMoves {
     }
   }
 }
+
+/** The ask a saved switch carries out when its moment comes. */
+function askOf(waiting: ModelSwitch): MoveAsk {
+  return {
+    by: waiting.by,
+    ...(waiting.model ? { model: waiting.model } : {}),
+    ...(waiting.level ? { level: waiting.level } : {}),
+    ...(waiting.from ? { from: waiting.from } : {}),
+    ...(waiting.offered ? { offered: waiting.offered } : {}),
+    ...(waiting.keepCrashHold ? { keepCrashHold: true as const } : {}),
+  };
+}
+
+/**
+ * The shape a switch routes by: a named model pins it as R0 does, and a
+ * level takes the app's pick there - Premium as a premium ask, another level
+ * as `level_ask` - each dropping the other two; neither leaves the shape as
+ * it is.
+ */
+function switchedShape(
+  shape: WorkShape,
+  asked: { model?: string | undefined; level?: Slot | undefined },
+): WorkShape {
+  if (!asked.model && !asked.level) return shape;
+  const { premium_ask: _premium, level_ask: _level, override_model_id: _named, ...rest } = shape;
+  if (asked.model) return { ...rest, override_model_id: asked.model };
+  return asked.level === "premium"
+    ? { ...rest, premium_ask: true }
+    : { ...rest, level_ask: asked.level };
+}
+
+/**
+ * What a switch keeps on the task's shape, so a later repair or reopen
+ * routes the same way: a named model as `override_model_id`, Premium as
+ * `premium_ask`, another level as `level_ask`. A move with neither, such as
+ * the sign-in card's Move, keeps the shape as it was.
+ */
+function switchChoice(ask: MoveAsk): {
+  choice?: Partial<Pick<WorkShape, "override_model_id" | "premium_ask" | "level_ask">>;
+} {
+  if (ask.model)
+    return {
+      choice: { override_model_id: ask.model, premium_ask: undefined, level_ask: undefined },
+    };
+  if (!ask.level) return {};
+  return {
+    choice: {
+      override_model_id: undefined,
+      premium_ask: ask.level === "premium" ? true : undefined,
+      level_ask: ask.level === "premium" ? undefined : ask.level,
+    },
+  };
+}
+
+type By = "captain" | "firstmate";
+type Line = { text: string; said: Said };
+
+/** The Activity line of a switch asked while the crewmate's turn runs. */
+export function switchAskedLine(by: By, to: string | SaidPart): Line {
+  return saidLine(
+    by === "captain"
+      ? said("crewmateModelSwitchAskedCaptain", { to })
+      : said("crewmateModelSwitchAskedFirstmate", { to }),
+  );
+}
+
+/** The Activity line of Keep, which ended a waiting switch. */
+export function switchKeptLine(by: By, running: string, to: string | SaidPart): Line {
+  return saidLine(
+    by === "captain"
+      ? said("crewmateModelSwitchKeptCaptain", { running, to })
+      : said("crewmateModelSwitchKeptFirstmate", { running, to }),
+  );
+}
+
+/**
+ * The Activity and feed line of a switch from one model to another, naming
+ * the new model's provider only when the switch changes it.
+ */
+export function modelSwitchedLine(
+  by: By,
+  from: string,
+  to: string,
+  { provider }: { provider?: string | undefined },
+): Line {
+  const fact = provider
+    ? by === "captain"
+      ? said("crewmateModelSwitchedProviderCaptain", { from, to, provider })
+      : said("crewmateModelSwitchedProviderFirstmate", { from, to, provider })
+    : by === "captain"
+      ? said("crewmateModelSwitchedCaptain", { from, to })
+      : said("crewmateModelSwitchedFirstmate", { from, to });
+  return saidLine(fact);
+}
+
+/** Who asked a move, as its lines name them. */
+function whoAsked(by: "captain" | "firstmate"): string {
+  return by === "captain" ? "the captain" : "the first mate";
+}
+
+function noSwitchWaiting(handle: string): string {
+  return `${handle} has no switch to another model still waiting.`;
+}
+
+/** A request's answer, which a refusal carries as its text. */
+type Answer = { ok: true; text: string } | { ok: false; text: string };

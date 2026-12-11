@@ -297,6 +297,12 @@ A damaged `web-search-services` value reads as no service added, forgets no key 
 Each key's vault record carries `consumer: "web-search"` (`docs/secrets.md`, "App sign-ins"), which an older build's check refuses, so that build leaves the record out of Secrets, never forgets it, and makes no recovery archive while one exists.
 A recovery archive this build makes while such a key exists, the sealed copy for a computer that keeps one included, carries `consumer: "web-search"` too, and a build that knows only `usage-report` refuses that archive under its strict schema.
 
+## The Image generation switch
+
+The Image generation list keeps its switches under the settings key `image-generation`, as an object with one boolean per row, today `codex`, saved only once the person turns a row on or off (`docs/image-generation.md`).
+An absent or unreadable value reads as every row on, and a save keeps any row a newer build wrote beside it.
+A build without the list never reads the key and leaves it as it is.
+
 ## An ask's how-to in waiting asks
 
 A waiting ask in `<userData>/secret-asks.json` may carry `how`, the how-to its card draws, already checked and drawn again (`docs/secrets.md`, "How to get it").
@@ -895,6 +901,15 @@ Dropping both tables and removing the migration's history row undoes it; a task'
 Automatic tagging adds no table and no migration: it keeps where its reads of new tasks start in the `tag-auto-since` settings row and the check under way in the `tag-check` row, and writes ordinary `task_tags` rows, a carried judgment with revision 0, which an older side reads as a description no tag has (`docs/task-tags.md`, "Automatic tagging").
 Its two query indexes, `tasks_created_at` and `task_tags_unjudged`, are created at the start like the other optional query indexes, and an older build ignores them and both rows.
 
+## A finished task's time, kept
+
+A migration adds `task_time_totals`, one row per closed task and lane with the lane's total and the task's created and closed times (`docs/task-record.md`, "A finished task's time, kept"); it starts empty, so every task closed before keeps no totals and nothing is filled in for it.
+No existing row changes, and nothing asks the person for a step.
+The task writer alone writes it (`TaskTimeStore`), and the published `v_task_time_v1` reads it.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+An export this build writes carries no totals, so an imported closed task keeps none.
+Undoing it drops the published views first (`docs/ui-plugins.md`), then the table, and removes the migration's history row; the next open re-creates the views that build publishes.
+
 ## A decision model from any provider
 
 The `decisions` settings row saves a provider's decision model as `{ kind: "provider", provider, model }` (`docs/decision-models.md`, "Decision models from a provider"), and its egress approvals stay keyed by provider id.
@@ -905,10 +920,19 @@ The models whose test question was refused are kept in a settings row of their o
 
 ## A native decision model of another maker
 
-The `decisions` settings row names a native model by id, and its egress entry and key file use the same id: `jev` and `gemini` (`docs/decision-models.md`).
+The `decisions` settings row names a native model by id, and its egress entry and key use the same id: `jev` and `gemini` (`docs/decision-models.md`).
 An older build reads `{ kind: "native", id: "gemini" }` as a row it cannot parse and answers with its default, the adapted model, leaving the row as it is until it saves the Decisions row itself.
-The key stays in `userData/decisions/gemini/key`, which an older build never reads.
 A newer view on an older home offers only the native models the home sends, so it never asks the older home to store a key for `gemini`; an older view on a newer home reads a Gemini pick as Auto and sees no Gemini row.
+
+## A native decision model's key in Secrets
+
+Each native model's key is a Secrets entry the settings key `decision-keys` names by reference, `{ keys: { <id>: <reference> } }`, never the key (`docs/decision-models.md`, "Egress and opt-in").
+A key an earlier build kept in `userData/decisions/<id>/key` moves into Secrets at launch: the reference is saved first, then the key is kept, then the file is removed, so a move stopped at any step repeats onto the same entry, and the model answers from the file until the move finishes.
+A build without Secrets keeps writing and reading that file, and a later build with Secrets moves it then.
+An older build reads only the file, so after the move it sees no key: its Decisions row shows the model with no key and the adapted model answers, while `decision-keys` and the Secrets entry stay as they are, and going back to a newer build answers with the key again.
+A model a newer build names in `decision-keys` is kept as written, left out of this build's view, and counted as named, so Secrets never forgets its entry; a damaged value reads as no key stored, forgets no entry and is never written over, so giving a key fails while it cannot be read.
+Each key's vault record carries `consumer: "decision-models"` (`docs/secrets.md`, "App sign-ins"), which an older build's check refuses, so that build leaves the record out of Secrets, never forgets it, and makes no recovery archive while one exists.
+A recovery archive this build makes while such a key exists, the sealed copy for a computer that keeps one included, carries `consumer: "decision-models"` too, and a build that does not know it refuses that archive under its strict schema.
 
 ## A reword and a full approval card
 
@@ -1056,3 +1080,10 @@ The work folder's optional `home-browser-engine.json` holds a version, the grant
 An answer saved under another grant, a missing file or one that does not read counts as a home never heard.
 An older app never reads or writes it and leaves it in place; a newer one reads it only for its own grant.
 No database migration or saved-data format boundary changes.
+
+## A switch to another model that waits
+
+A started task's switch to another model that waits for its crewmate's turn is the shape's optional `model_switch`, kept in `task_placement_requests` beside `computer_move`, and the level a switch chose is the optional `level_ask`, kept in `task_routing_requests` (`docs/task-record.md`, "Switching a started task to another model").
+Both are optional fields in JSON the tables already hold, so no migration adds them, and a task saved before them has no switch waiting and routes as it did.
+An older build's shape schema strips both on read, so it neither shows nor runs a waiting switch and routes the task by its other fields; its next write of that table drops them.
+The format revision therefore stays at 1.

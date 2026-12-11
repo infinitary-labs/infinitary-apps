@@ -115,6 +115,8 @@ export type WindowFacts = {
   soundStrip?: boolean;
   /** The shown task record offers Move to a computer. */
   taskMove?: boolean;
+  /** The shown task record's Model value opens its model menu. */
+  taskSwitchModel?: boolean;
   /** The shown record offers Close as done (INF-3169's plan, piece 3). */
   taskCloseDone?: boolean;
   /**
@@ -273,6 +275,7 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   "cards.thread",
   "cards.thread-new",
   "cards.show-info",
+  "cards.show-timeline",
   "cards.show-cards",
   "cards.show-files",
   "cards.show-activity",
@@ -438,6 +441,7 @@ const REFUSALS: Readonly<
   "cards.previous-question": questionRefusal,
   "cards.unanswered-question": questionRefusal,
   "cards.show-info": (s) => tabRefusal(s, "cards.show-info"),
+  "cards.show-timeline": (s) => tabRefusal(s, "cards.show-timeline"),
   "cards.show-cards": (s) => tabRefusal(s, "cards.show-cards"),
   "cards.show-files": (s) => tabRefusal(s, "cards.show-files"),
   "cards.show-activity": (s) => tabRefusal(s, "cards.show-activity"),
@@ -470,6 +474,8 @@ const REFUSALS: Readonly<
         : m.refuseShowACardBesideABrowserPageFirst(),
   "task.move-computer": (_s, facts) =>
     facts.taskMove ? null : m.refuseShowAStartedTaskThatCanMove(),
+  "task.switch-model": (_s, facts) =>
+    facts.taskSwitchModel ? null : m.refuseShowAStartedTaskThatCanSwitchModel(),
   "task.close-done": (_s, facts) =>
     facts.taskCloseDone ? null : m.refuseShowAStartedTasksRecordFirst(),
   "task.edit-tags": (_s, facts) =>

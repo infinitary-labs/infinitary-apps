@@ -104,9 +104,30 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   // A policy is a few kilobytes; the cap keeps a wrong address from filling the core's memory.
+  // The yes at a computer (docs/managed-policy.md, "A yes on this computer"):
+  // its asks wait in its own process and its file, and its door reads one
+  // small request at a time from this computer's own window and commands.
+  "src/shared/localYes.ts": {
+    LOCAL_YES_ASKS_MAX: physical(
+      "an order past 32 waiting asks is refused as Not now, not asked; the person answers or ends what waits, and a task refused that way waits in the backlog for the captain's Start, as after Not now",
+    ),
+  },
+  "src/core/policy/localYesDoor.ts": {
+    BODY_MAX: physical(
+      "a request over 4 KiB is refused unread; every request the window and work commands send is a few hundred bytes",
+    ),
+  },
   "src/core/policy/policyAddress.ts": {
     POLICY_ANSWER_BYTES_MAX: physical(
       "an answer over 1 MiB is refused and the address is named unreadable, which fails closed; a longer block list splits across drop-in files on the computer",
+    ),
+  },
+  "src/shared/actionGate.ts": {
+    GATE_INPUT_MAX: physical(
+      "100,000 characters fits beside the rest of the review question in a 64,000-token window, the smallest among the default decision models; a longer call is marked cut, the reviewer is not asked and it runs only on the captain's yes",
+    ),
+    GATE_CALL_MAX: physical(
+      "the window's card frame (524,288 characters): a consent card draws the input whole, so a longer one could never open, and a stop that keeps it leaves a task's record far within one 64 MiB connection frame; a longer call is stopped, a card naming it is refused with words saying why, and a card that would still not open with the call drawn is refused as every oversized card is",
     ),
   },
   "src/shared/approvalMode.ts": {
@@ -148,6 +169,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       rests: "consent",
       way: "the pages the answer cited come first; the crewmate searches again with other words for more",
     },
+  },
+  // INF-11689's approved plan, part 1: a picture follows "up to 5 named reference pictures".
+  "src/core/image/pictureFiles.ts": {
+    MAX_REFERENCES: {
+      rests: "consent",
+      way: "refused before anything is sent, naming 5; the crewmate picks the references that matter most",
+    },
+    MAX_REFERENCE_MB: outside(
+      "refused before anything is sent, naming 50 MB, OpenAI's bound on one request's input; the crewmate names fewer or smaller pictures",
+    ),
   },
   // The captain's bound for a report's asks, "like 4000 chars", on INF-8592's audit card.
   "src/core/tasks/reportEntry.ts": {
@@ -263,6 +294,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the source is stopped and nothing is kept; the crewmate asks again for fewer secrets at a time",
     ),
   },
+  "src/core/browser/browserLimit.ts": {
+    TASK_BROWSERS_FLOOR: record("every computer runs one task browser, however little memory it reads"),
+    TASK_BROWSERS_CEILING: record(
+      "the most one computer runs at once; the next open is refused in words, and its crewmate is woken once one closes",
+    ),
+  },
   "src/core/browser/crewmateCommands.ts": {
     DID_NAME_MAX: physical("clipped with an ellipsis on the line; the action itself is unchanged"),
   },
@@ -275,9 +312,6 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/browser/pageNotices.ts": {
     NOTICE_MAX: physical("clipped with an ellipsis; the rest of the notice is not kept"),
-  },
-  "src/core/browser/taskBrowsers.ts": {
-    TASK_BROWSERS_MAX: physical("refused in words; stop one, or try again once one closes"),
   },
   "src/core/browser/window.ts": {
     FOLD_MIN: physical("a repeat folds to a pointer naming the line of its first copy"),
@@ -325,6 +359,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     // Holds the longest order PACKAGE_ORDER_PASSWORD_MAX allows, each character written as six bytes.
     SECRET_ORDER_MAX_BYTES: physical(
       "a longer credential order is refused before it is written, and the update says it could not update",
+    ),
+  },
+  "src/core/claude/claudeActionGate.ts": {
+    KEPT_VERDICTS_MAX: physical(
+      "the oldest call's verdict drops; if the client still asks about that call, the gate decides it again",
+    ),
+  },
+  "src/core/decisions/actionReview.ts": {
+    ACTION_REVIEW_LIMITS: physical(
+      "each fact is cut to fit one decision question, the transcript from its oldest end; the reviewer reads what is left",
     ),
   },
   "src/core/decisions/correctionSources.ts": {
@@ -638,6 +682,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the oldest lines drop so the file on disk stays small; the newest half is kept",
     ),
   },
+  "src/core/placed/loadEnded.ts": {
+    ENDED_KEPT_MAX: physical(
+      "the oldest unkept runs drop so the saved file stays small while no home answers; their stretch reads Nothing recorded",
+    ),
+  },
   "src/core/placed/placedCopies.ts": {
     HAVE_MAX: physical("extra haves drop; the bundle then carries more history"),
   },
@@ -761,6 +810,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/tasks/crewTranscript.ts": {
     FOLLOWED_MAX: physical("the least recently read is let go and rebuilt at its next read"),
     LIVE_TEXT_MAX: physical("keeps the newest text; the session has it all after the next call"),
+  },
+  "src/core/tasks/crewTurnSpans.ts": {
+    SPANS_KEPT_MAX: physical("the least recently read file's turns are let go and worked out again at its next read"),
   },
   "src/core/tasks/taskProtocol.ts": {
     SEARCH_LIMIT: physical("older matches drop out unnamed; type more words to narrow"),

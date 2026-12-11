@@ -70,6 +70,12 @@ export const CHECK_CHANGE_TOOL_DESCRIPTION = [
   "A merge past branch rules names its review on a card without presentation. A saved-story merge card gives presentation and omits review: pull selected the change. Otherwise put pull's review id in the merge effect; after says whether the task continues or closes.",
 ].join(" ");
 
+/** The rebuild parameter's own words (docs/forge.md, "A rebuild on a new branch"). */
+export const REBUILD_DECLARATION_DESCRIPTION = [
+  "When you rebuild this task's work on a new branch of your own, check it out and declare it here, on its own: it becomes the task's change, so readings, the merge card, the batch and reviews follow it.",
+  "The old branch is kept, never deleted. evidence says why the work moved.",
+].join(" ");
+
 /**
  * The batch parameter's own words. What each answer means, and what follows
  * it, is the batch-repair skill's, which the repair task's brief names and
@@ -246,7 +252,7 @@ export function openChangeToolFor(mode?: AppToolWordsMode) {
       record: Type.Optional(
         Type.Literal(true, {
           description:
-            "On GitHub, add the review record (no-mistakes' Pipeline section) to the end of the saved story when a failed check asks for it and the project's own workflow files do not name it. It is written only while a passed review and accepted live validation cover the version.",
+            "On GitHub, add the review record to the end of the saved story when a failed check asks for it and the project's own workflow files do not name it. It is written only while a passed review and accepted live validation cover the version.",
         }),
       ),
     }),
@@ -482,7 +488,7 @@ export const CHECK_CHANGE_TOOL = crewmateTool({
       Type.Integer({
         minimum: 1,
         description:
-          "Prepare a merge review of any open pull request in the task's project, or in the project your current change is in when it is that change, whoever opened it: it becomes your current change. Grants no approval and merges nothing.",
+          "Prepare a merge review of any open pull request in the task's project, or in the project your current change is in when it is that change: it becomes your current change. Grants no approval and merges nothing.",
       }),
     ),
     skipRules: Type.Optional(
@@ -501,7 +507,7 @@ export const CHECK_CHANGE_TOOL = crewmateTool({
         },
         {
           description:
-            "Head-bound declaration that this version intentionally has no checks. Does not waive a failed, pending or unreadable check. On a pushed branch that joins a batch it covers that branch only: the batch pull request runs the project's pull request checks. project true, for your own change only, also records that the project's pull requests run no checks, as its default branch shows: later changes and batches read no checks, unwatched, until a check runs.",
+            "Head-bound declaration that this version intentionally has no checks. Does not waive a failed, pending or unreadable check. project true, for your own change only, also records that the project's pull requests run no checks, as its default branch shows: later changes and batches read no checks, unwatched, until a check runs.",
         },
       ),
     ),
@@ -516,6 +522,12 @@ export const CHECK_CHANGE_TOOL = crewmateTool({
           evidence: Type.String(),
         },
         { description: BATCH_DECLARATION_DESCRIPTION },
+      ),
+    ),
+    rebuild: Type.Optional(
+      Type.Object(
+        { branch: Type.String(), evidence: Type.String() },
+        { description: REBUILD_DECLARATION_DESCRIPTION },
       ),
     ),
   }),
@@ -535,7 +547,7 @@ export function readWorkflowToolFor(mode?: AppToolWordsMode) {
       "jobId reads run/version, steps and numbered log lines from offset (1-based, default 1), up to limit (default 200, max 500) and 20,000 characters; nextOffset continues. Lines over 2,000 characters are clipped; logs over 8 MiB are refused. offset and limit need jobId.",
       "GitHub runId is an Actions run; GitLab's is the pipeline and jobId the job; Bitbucket's is the build number and jobId the step's place from 1.",
       `Find a version's run with ${appTool("github_read", mode)}: GET /repos/{owner}/{repo}/actions/runs?head_sha=<full commit id> (untouched main for a baseline), on GitLab GET /projects/{id}/pipelines?sha=<full commit id>, on Bitbucket GET /repositories/{workspace}/{repo_slug}/pipelines?sort=-created_on, matching target.commit.hash.`,
-      "Bitbucket Data Center has no runs or logs: its checks are build statuses another service posts, whose link names where to read them.",
+      "Bitbucket Data Center has no runs or logs: its build statuses' links say where to read.",
       `Read failed logs before diagnosing ${appTool("check_change", mode)}; missing or expired evidence is not proof of cause.`,
     ].join(" "),
     parameters: Type.Object({
@@ -608,7 +620,7 @@ function githubWriteScope(mode?: AppToolWordsMode): string {
 export const GITHUB_READ_TOOL = crewmateTool({
   name: "github_read",
   label: "Read where the project lives",
-  description: `Read where your project lives with GET or HEAD - GitHub's API, or GitLab's or Bitbucket's on a project there. ${GITHUB_READ_SCOPE} ${GITLAB_READ_SCOPE} ${BITBUCKET_READ_SCOPE} ${GITHUB_GATEWAY_RULES} A list over the cap comes back at the largest page that fits; other oversized answers are refused.`,
+  description: `Read where your project lives with GET or HEAD - GitHub's API, or GitLab's or Bitbucket's on a project there. ${GITHUB_READ_SCOPE} ${GITLAB_READ_SCOPE} ${BITBUCKET_READ_SCOPE} ${GITHUB_GATEWAY_RULES} Oversized answers are refused, a list cut to the largest page that fits.`,
   parameters: Type.Object({
     path: Type.String({
       description:

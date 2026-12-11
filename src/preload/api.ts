@@ -218,6 +218,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
             : invoke("inf:task:steer", taskId, text),
         ),
       interrupt: (taskId) => invoke("inf:task:interrupt", taskId),
+      switchModel: (taskId, to) => invoke("inf:task:switch-model", taskId, to),
+      switchOptions: (taskId) => invoke("inf:task:switch-options", taskId),
     },
     automation: {
       list: () => invoke("inf:automation:list"),
@@ -616,6 +618,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       setCrewActions: (pick) => invoke("inf:settings:crew-actions:set", pick),
       getSummaryPoint: () => invoke("inf:settings:summary-point:get"),
       setSummaryPoint: (point) => invoke("inf:settings:summary-point:set", point),
+      getImageGeneration: () => invoke("inf:settings:image-generation:get"),
+      setImageGeneration: (row, allowed) =>
+        invoke("inf:settings:image-generation:set", row, allowed),
       getWebSearch: () => invoke("inf:settings:web-search:get"),
       setWebSearch: (row, allowed) => invoke("inf:settings:web-search:set", row, allowed),
       addWebSearchService: (service, key) => invoke("inf:settings:web-search:add", service, key),
@@ -729,6 +734,18 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       get: () => invoke("inf:policy:get"),
       onChange: (listener) => subscribe("inf:policy", listener),
       onWorkerChange: (listener) => subscribe("inf:policy:worker", listener),
+    },
+    localYes: {
+      get: () => invoke("inf:local-yes:get"),
+      answer: (ask, answer) => invoke("inf:local-yes:answer", ask, answer),
+      end: (device) => invoke("inf:local-yes:end", device),
+      onChange: (listener) => subscribe("inf:local-yes", listener),
+      work: {
+        get: () => invoke("inf:local-yes:work-get"),
+        answer: (ask, answer) => invoke("inf:local-yes:work-answer", ask, answer),
+        end: (device) => invoke("inf:local-yes:work-end", device),
+        onChange: (listener) => subscribe("inf:local-yes:work", listener),
+      },
     },
     claudePolicy: {
       get: () => invoke("inf:claude-policy:get"),

@@ -4,6 +4,7 @@ import type { CutOff } from "@shared/authFailure";
 import type { TurnImage } from "@shared/cards";
 import { isRepairAssessment } from "@shared/checkRepair";
 import { reportSummary } from "@shared/feed";
+import { englishOf, said, saidLine } from "@shared/i18n/said";
 import {
   isProviderRefusal,
   refusalWords,
@@ -16,6 +17,7 @@ import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir } from "../paths";
 import { NotOpenThere, UseOnRefusal } from "../placed/crewMachines";
+import { localYesRefusalOf } from "../policy/localYes";
 import { LOCAL_MACHINE_ID, StoppedBeforeStartError } from "../session/session";
 import { type InboxRow, STUCK_REFUSAL_LIMIT } from "../storage/inboxStore";
 import { verifyHandoverFiles } from "../tasks/handoverFiles";
@@ -29,8 +31,8 @@ import type { CrewCore } from "./crewCore";
 import { handedDirections, servesDirections } from "./crewDirections";
 import { isStandingNotice } from "./crewFacts";
 import { handedFold } from "./crewFolds";
-import { CrewRenewals } from "./crewRenewals";
-import { inTaskWords, type MoveAsk, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
+import { CONTEXT_CONTINUE_TEXT, CrewRenewals } from "./crewRenewals";
+import { inTaskWords, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { CrewServing } from "./crewServing";
 import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
 import { isSignInFailure } from "./crewTurnSignIn";
@@ -172,12 +174,12 @@ export class CrewTurns {
     this.core.options.tasks.recordBrief(task.id, brief, inboxIds[0]);
     if (task.turn.takeStop()) {
       this.core.options.inbox.reparkUndelivered(task.turn.takeRows());
-      const move = task.turn.rest("stopped");
+      task.turn.rest("stopped");
       this.core.options.tasks.turns.setActivity(task.id, "idle");
       this.turnEnded(task.id);
       this.core.facts.broadcastCrewCounts();
       this.turnOver(task.id);
-      this.afterTurn(task, move);
+      this.afterTurn(task);
       return;
     }
     await this.runTurn(task, briefText(brief), inboxIds, images);
@@ -278,11 +280,18 @@ export class CrewTurns {
       // turn carries them only when its conversation does not hold the
       // current set (`crewDirections.ts`).
       const directions = directionsFor(this.core, task.id, task);
-      const current = await this.core.refreshReview(task, ids);
+      // What this very conversation read of its assignment, while it still holds it.
+      const heldReview =
+        foldsHeard &&
+        task.heldReview?.read === true &&
+        task.heldReview.conversation === task.session?.sessionId
+          ? task.heldReview.review
+          : undefined;
+      const current = await this.core.refreshReview(task, ids, heldReview);
       const assignment =
-        current &&
-        servesDirections(task.heldAssignment, task.session?.sessionId, current, foldsHeard)
-          ? current
+        current?.text &&
+        servesDirections(task.heldAssignment, task.session?.sessionId, current.text, foldsHeard)
+          ? current.text
           : undefined;
       // A limit saved while the review refreshed counts too: nothing is handed over yet.
       if (boundLeftOut(this.core, task.id, task.accountId)) throw new UseOnRefusal(task.id);
@@ -320,6 +329,12 @@ export class CrewTurns {
         task.directions = handedDirections(conversation, directions, served);
       if (assignment && conversation)
         task.heldAssignment = handedDirections(conversation, assignment, served);
+      // The brief or assignment this turn serves becomes what the conversation read, once it reads it.
+      if (current?.read && conversation && (assignment || !current.text))
+        task.heldReview = {
+          ...handedDirections(conversation, assignment ?? "", served),
+          review: current.read,
+        };
       if (pending && conversation)
         task.heldPending = handedDirections(conversation, pending, served);
       if (fold && task.fold) task.fold = handedFold(task.fold, served);
@@ -344,6 +359,7 @@ export class CrewTurns {
       else if (laneImages?.length) await task.session?.prompt(served, laneImages, order);
       else if (order) await task.session?.prompt(served, undefined, order);
       else await task.session?.prompt(served);
+      this.core.facts.yesWaitEnded(task.id);
       if (this.core.disposed()) return;
       if (task.turn.closing) {
         this.core.sessions.finish(task, "cancelled");
@@ -368,6 +384,34 @@ export class CrewTurns {
       // Use on leaves its project out, as read here or there: no model took its words.
       if (caught instanceof UseOnRefusal && !task.turn.pause && !task.turn.closing)
         endTurnLeftOut(this.core, task);
+      // Its computer waits for its person's yes, or they said Not now
+      // (docs/managed-policy.md, "A yes on this computer"): no model took
+      // the words, which wait unspent on the lane for its next sweep. After
+      // Not now the task moves to the backlog, where its words wait for the
+      // captain's Start, so the person there is not asked again on its own.
+      const yes = localYesRefusalOf(caught);
+      if (yes && !task.turn.pause && !task.turn.closing) {
+        task.turn.hold({ unstarted: true, notOpen: true });
+        const wait = this.core.facts.waitForYes(task.id, yes.refusal);
+        if (wait.notNow) {
+          const moved = this.core.options.tasks.starts.setQueued(task.id, "unqueue-task", {
+            actor: "host",
+            line: saidLine(said("localYesHeldOn", { computer: yes.refusal.computer })),
+          });
+          if (moved.ok && moved.changed) {
+            this.core.facts.revokeSends(task.id);
+            this.core.ladder.withdrawStallCard(task.id);
+            this.core.facts.broadcastCrewCounts();
+            this.core.intake.graphChanged();
+          }
+        } else if (wait.fresh) {
+          const fact = said("localYesWaitingOn", { computer: yes.refusal.computer });
+          this.core.options.tasks.note(task.id, englishOf(fact), {
+            news: true,
+            data: { said: fact },
+          });
+        }
+      }
       if (!task.turn.pause) this.core.restarts.recordRestartOutcome(task.id, "stopped", message);
       if (task.turn.closing) {
         this.core.sessions.finish(task, "cancelled");
@@ -803,18 +847,16 @@ export class CrewTurns {
     // time, else a request refused as malformed, read from its words.
     const modelRefused = providerError !== undefined ? task.lastTurnRefused : undefined;
     const bypassWithheld = providerError !== undefined ? task.lastTurnBypassWithheld : undefined;
-    const askFirst = bypassWithheld ? task.lastTurnAskFirst : undefined;
     const refusal =
       providerError === undefined
         ? undefined
-        : turnRefusalWords(providerError, { refused: modelRefused, bypassWithheld, askFirst });
+        : turnRefusalWords(providerError, { refused: modelRefused, bypassWithheld });
     task.lastTurnError = undefined;
     task.lastTurnCutOff = undefined;
     task.lastTurnContextOverflow = undefined;
     task.lastTurnTooLong = undefined;
     task.lastTurnRefused = undefined;
     task.lastTurnBypassWithheld = undefined;
-    task.lastTurnAskFirst = undefined;
     const recoverContext = overflowed && !task.contextRecovered;
     if (!providerError && !paused && !cut) task.contextRecovered = undefined;
     if (overflowed && !recoverContext) task.contextSpent = true;
@@ -902,12 +944,12 @@ export class CrewTurns {
       this.core.options.inbox.ack(inFlight);
       // A pause's carry-on row would run the look again as an ordinary turn.
       if (paused?.row !== undefined) this.core.options.inbox.withdraw([paused.row]);
-      const rested = task.turn.rest();
+      task.turn.rest();
       this.turnOver(task.id);
       this.core.options.tasks.turns.setActivity(task.id, "idle");
       this.turnEnded(task.id);
       this.core.facts.broadcastCrewCounts();
-      this.afterTurn(task, rested);
+      this.afterTurn(task);
       return;
     }
     const consumed = inFlight.filter((id) => !unread.has(id));
@@ -1029,7 +1071,7 @@ export class CrewTurns {
     // Nor does one its model never took: its own rows carry it.
     if (paused?.row !== undefined && (report || paused.unstarted))
       this.core.options.inbox.withdraw([paused.row]);
-    const move = task.turn.rest();
+    task.turn.rest();
     this.turnOver(task.id);
     if (report) task.lastCompleteText = report;
     // The record carries the report (task-system P0): crew_status reads the
@@ -1052,7 +1094,7 @@ export class CrewTurns {
       // A model's refusal is a typed fact whatever backend reported it, so
       // the feed line names the refusal the stuck count read.
       if (modelRefused) typed = { ...typed, refused: modelRefused };
-      if (bypassWithheld) typed = { ...typed, bypassWithheld, ...(askFirst ? { askFirst } : {}) };
+      if (bypassWithheld) typed = { ...typed, bypassWithheld };
       this.core.options.tasks.turns.recordTurnFailure(task.id, turnError, typed, retry);
     } else if (report) {
       reportEventId = this.core.options.tasks.turns.recordReport(task.id, {
@@ -1214,8 +1256,9 @@ export class CrewTurns {
       // Its cost limit stopped it: the hold's card already asks the
       // captain, and the lane carries it on once they answer.
     } else if (paused?.notOpen && !report) {
-      // Its conversation did not open there again: the let-go or the wait
-      // for a model says why, and no update is announced for it.
+      // Its conversation did not open there again, or its computer waits for
+      // its person's yes: the let-go, the wait for a model or the task's
+      // Waiting for a yes line says why, and no update is announced for it.
     } else if (paused && !report) {
       // Nobody has anything to act on: the lane carries it on once the
       // computer is back, and the feed says so once.
@@ -1248,7 +1291,7 @@ export class CrewTurns {
     }
     if (!turnError && !options.interrupted && !paused && !quiet)
       this.askForCheckBack(task, declared);
-    this.afterTurn(task, move, recoverContext);
+    this.afterTurn(task, recoverContext);
   }
 
   /**
@@ -1263,7 +1306,7 @@ export class CrewTurns {
   }
 
   /** Every idle boundary hands off its deferred work through this one exit. */
-  private afterTurn(task: TaskRuntime, move?: MoveAsk, recoverContext = false): void {
+  private afterTurn(task: TaskRuntime, recoverContext = false): void {
     // A captured settle owns this idle boundary: the one waiting goes on now,
     // and no other queued guidance turn starts before its close/CI gates run.
     const settleWaited = this.core.settling.locks.turnEnded(task.id);
@@ -1272,10 +1315,11 @@ export class CrewTurns {
       // The settle's own outcome speaks for this boundary.
     } else if (recoverContext) {
       void this.renewals.recoverContext(task);
-    } else if (move) {
-      // A move asked for mid-turn runs at this boundary, and delivers what
-      // waits once the task reopens on its new provider (INF-849).
-      void this.core.moves.runMove(task.id, move);
+    } else if (this.core.options.tasks.get(task.id)?.shape?.model_switch) {
+      // A switch to another model asked for mid-turn waits on the record and
+      // runs at this boundary, ahead of a move to another computer, and
+      // delivers what waits once the task reopens on its new model (INF-849).
+      void this.core.moves.runWaitingSwitch(task.id);
     } else if (this.core.moves.runQueuedAccountSwitch(task, deliver)) {
       // Queued mid-turn account switch owns this idle boundary.
     } else if (this.core.options.tasks.get(task.id)?.shape?.computer_move?.phase === "waiting") {
@@ -1416,6 +1460,13 @@ export class CrewTurns {
       },
       "agent",
     );
+  }
+
+  /** A reopened crewmate takes what waits on its lane, or else a turn that carries on its work. */
+  carryOn(task: TaskRuntime): void {
+    if (this.core.facts.deliverableRows(task.id, this.core.now()).length > 0)
+      this.deliverPendingToTask(task);
+    else if (!task.turn.busy && !task.turn.closing) void this.runTurn(task, CONTEXT_CONTINUE_TEXT);
   }
 
   /**

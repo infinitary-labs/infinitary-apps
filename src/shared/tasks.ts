@@ -10,6 +10,7 @@ import { liveValidationSummarySchema } from "./liveValidationSummary";
 import { modelChoiceSchema } from "./modelChoice";
 import { modelReasonSchema } from "./modelReason";
 import { slotSchema } from "./modelSlots";
+import { modelSwitchViewSchema } from "./modelSwitch";
 import { personalReadSchema } from "./personalSet";
 import { placementSnapshotSchema } from "./placement";
 import { reasoningSchema } from "./reasoning";
@@ -23,6 +24,7 @@ import { taskBrowserFactSchema } from "./taskBrowser";
 import { taskCardHoldsShape } from "./taskFiles";
 import { taskPlanSchema } from "./taskPlan";
 import { effectiveTaskPoliciesSchema, taskRunsOnSchema } from "./taskPolicies";
+import { taskTimeSchema } from "./taskTime";
 import { taskWaitSchema } from "./taskWaits";
 import { timelineReadingSchema } from "./timeline";
 import { workPostureSchema } from "./workPosture";
@@ -453,6 +455,17 @@ const taskViewShape = {
    */
   movable: z.literal(true).optional(),
   computerMove: computerMoveViewSchema.optional(),
+  /**
+   * A switch of started work to another model that waits for its
+   * crewmate's turn to end or runs now (docs/task-record.md, "Switching a
+   * started task to another model"). Absent otherwise, and on an older home.
+   */
+  modelSwitch: modelSwitchViewSchema.optional(),
+  /**
+   * Started work the record's model menu may switch (docs/task-record.md,
+   * "The model menu"): it runs on a model, and where it runs is in reach.
+   */
+  modelSwitchable: z.literal(true).optional(),
   kind: taskKindSchema,
   title: z.string(),
   goal: z.string().nullable(),
@@ -992,6 +1005,12 @@ const taskDetailObject = taskViewSchema.extend({
   activityLog: z.array(taskActivityRowSchema),
   /** Every retained source, including evidence, opened read-only from its exact reference. */
   timeline: z.array(timelineReadingSchema).optional(),
+  /**
+   * Where the task's time went, worked out at this read from the records the
+   * app keeps (the Timeline tab, docs/task-record.md "Where a task's time
+   * went"). Absent from an older home.
+   */
+  time: taskTimeSchema.optional(),
   /**
    * The last sentence the crewmate wrote in its session, with its time
    * (`CrewActions.said`): its Now line between its notes (INF-557). Absent

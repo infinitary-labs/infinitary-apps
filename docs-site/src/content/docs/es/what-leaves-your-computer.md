@@ -6,6 +6,8 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "d33101af9b6d6953"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -13,13 +15,13 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
-    "15a2d3d6d62d8e69"
+    "5207ca13856898d0"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -57,6 +59,13 @@ Una búsqueda con un servicio que agregaste, **Brave Search** o **Exa**, va a es
 Desactiva una fuente y ninguna búsqueda irá a ella.
 Consulta [Búsqueda web](/es/subscriptions-and-quota/#web-search).
 
+## Imágenes que crea tu tripulación {#pictures-your-crew-makes}
+
+Cuando un tripulante crea una imagen, su indicación y las imágenes de referencia que nombra salen hacia OpenAI a través de tu plan de Codex, y la imagen vuelve.
+Nada más de tu proyecto va con ellas.
+Desactiva **Generación de imágenes** en Ajustes → **Inteligencia** y no sale nada.
+Consulta [Generación de imágenes](/es/subscriptions-and-quota/#image-generation).
+
 ## Tus proyectos van donde se alojan {#your-projects-go-where-they-live}
 
 Un tripulante trabaja en una copia de trabajo de tu proyecto en tu computadora.
@@ -87,7 +96,8 @@ En Configuración → **Inteligencia** → **Modelos** → **Decisiones**, un mo
 Cada uno está desactivado hasta que pegas tu propia clave y aceptas su pantalla de aprobación.
 Una pregunta puede incluir detalles de tareas, tus respuestas, la conversación cercana y código.
 Va de tu computadora al servicio del fabricante con tu clave: Jev a TypeSafe y Gemini Decision 1 a la API de Gemini de Google, en `generativelanguage.googleapis.com`.
-La clave se queda en tu computadora, y ni tu primer oficial ni tu tripulación la reciben.
+La clave se queda en tu computadora, en [Secretos](/es/secrets/), y ni tu primer oficial ni tu tripulación la reciben.
+Infinitary la envía solo al servicio de ese modelo, con cada pregunta y sin preguntarte: activar el modelo con tu clave fue tu consentimiento.
 Con una clave de Google AI Studio del nivel gratuito, Google puede usar lo que se envía para mejorar sus productos, y personas pueden leerlo.
 Las condiciones de Google para una clave de pago son distintas.
 Si el modelo no puede responder, responden en su lugar tus propios modelos.
@@ -131,6 +141,7 @@ Infinitary pide entonces la directiva a esa dirección al iniciarse y de nuevo c
 La petición lleva la versión de la app y nada sobre ti, este ordenador o tu trabajo.
 Infinitary solo aplica una directiva firmada con una clave que el administrador fijó en este ordenador, y guarda la última que aplicó para que siga vigente mientras no se pueda llegar a la dirección.
 Configuración → **General** muestra la dirección en **Establecido por tu organización**, con cuándo respondió por última vez.
+Los administradores la configuran como describe [Administrar Infinitary en tu organización](/es/manage-in-your-organization/#serve-the-policy-from-your-own-address).
 
 ## Búsqueda de actualizaciones {#update-checks}
 

@@ -17,6 +17,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | a stronger model | ein stärkeres Modell | |
 | account | Konto | |
 | action (an integration action) | Aktion | |
+| administrative template (Windows) | administrative Vorlage | Windows' own German word; the Group Policy editor's folder is „Administrative Vorlagen“. |
 | agent plugins | Agenten-Plugins | Only the plugins turned on in the person's coding agent; a panel stays "Panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | KI-gestützter Agent | "KI-Agenten" for AI agents in general. |
 | Allow (secrets approval button) | „Erlauben“ |  |
@@ -29,6 +30,8 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Approves secret uses (switch) | Gibt Geheimnisse frei | The computer's Settings → Devices should show the same words. |
 | Ask first | Vorher fragen | a Crew actions mode |
 | Asks first | Fragt vorher | |
+| audit event | Audit-Ereignis | Neuter, plural "Audit-Ereignisse"; one record of the audit log an administrator's collector receives. |
+| audit log (sent to an organization's collector) | Audit-Protokoll | Neuter; kept apart from a task's own Protokoll by the prefix. |
 | Automatic review | Automatisches Review | a Crew actions mode |
 | Automation | Automatisierung | The Settings section; one of them is "eine Automatisierung", feminine. |
 | backlog | Backlog | |
@@ -52,10 +55,12 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | clipboard | Zwischenablage | Where Copy value puts a secret's value. |
 | clone | klonen | "geklont", never "kopiert". |
 | collection | Sammlung | |
+| collector (an organization's OpenTelemetry collector) | Collector | Masculine ("dein Collector"), as OpenTelemetry's own German docs keep it; "OpenTelemetry-Collector" in full. |
 | command search | Befehlssuche | |
 | commit | Commit | Masculine, as GitHub's German docs say it. |
 | computer | Computer | Every computer, never "Rechner" or "Mac" in a sentence. |
 | concept / finding | Begriff / Erkenntnis | As the card references already say |
+| configuration profile (Mac) | Konfigurationsprofil | As macOS German names it; its settings payload is the „Einstellungs-Payload“. |
 | connection file | Verbindungsdatei | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | Unterhaltung | Replaces session and transcript. |
 | could not start (the Tasks count) | Start gescheitert | "1 Start gescheitert": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps "Konnte nicht starten". |
@@ -78,6 +83,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Done / Got it | Fertig / Verstanden | |
 | drop (a task) | aufgeben | Kept apart from discard. |
 | Dynamic routing | Dynamische Verteilung | |
+| early run (a held batch's checks run with its fix before the fix is approved) | früher Lauf | |
 | End access (on a secret's row) | Zugriff beenden | Ends what Allow for this task allowed. |
 | estimated (Usage) | geschätzt | |
 | evidence | Belege | "Widersprüchliche Belege" |
@@ -95,7 +101,9 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | forget (a computer, on the phone) | vergessen | Pairs with "Verlassen" for Leave. |
 | Full access | Voller Zugriff | a Crew actions mode |
 | gate (what work passes before it merges) | Kontrolle | Kept apart from "Überprüfungen" and "Review". |
+| Group Policy (Windows) | Gruppenrichtlinie | Windows' own German word. |
 | header (a request header) | Header | Masculine, plural "Header"; only in the custom API form and the usage reporting form. |
+| heartbeat (the metric a computer sends its collector) | Heartbeat | Masculine; the established IT word. |
 | held (a batch that stopped) | angehalten | "Bündel angehalten", "Seit {since} angehalten"; "pausiert" stays for what a person pauses. |
 | hold (on a task) | zurückhalten | "sobald sie nicht mehr zurückgehalten wird" instead of a noun |
 | holds an override passes (named on a task's Activity) | asking first: das Fragen vorher; the open decisions: die offenen Entscheidungen; the waits: das Warten auf andere Arbeit; the open parts: die offenen Teile; the checks: die Überprüfungen; the delivery proof: der Nachweis der Auslieferung; the saved story: die gespeicherte Geschichte; the heavy-run line: die Warteschlange für aufwendige Läufe; the cost limit: die Kostengrenze; a retired hold: ein Halt, den es nicht mehr gibt | Joined as one list in the reader's language on the line. |
@@ -110,13 +118,16 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | join (the phone joins a computer) | sich mit … verbinden | "Mit {computer} verbinden?", "Erneut verbinden"; reads more naturally than "beitreten". |
 | key (an integration's key) | Schlüssel | "Linear-Schlüssel", "API-Schlüssel". |
 | keyring (a Linux secret store's) | Schlüsselbund | The store's own container for secrets, as GNOME Keyring names it. |
+| kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | Plan, Recherche, Nachschlagen, Nachstellen, Umsetzung, Korrektur, Wartung, Review, Betrieb, Unklar | The singular of Usage's kinds; step label „1 Art“. |
 | Knowledge (panel) | Wissen | "Wissen öffnen" |
 | Leave (a device) | Verlassen | "{name} hat deine Geräte verlassen." |
 | level (premium / high / medium / low) | Stufe | Settings → Models places; "model slots" is Modellstufen, never Slots. |
 | live validation | Live-Prüfung | Trying the change for real; kept apart from "Überprüfungen". |
 | log (a check's kept output) | das Log | "Protokoll" already names the task's record. |
+| loopback (a computer's own network address) | Loopback | Neuter ("das Loopback"); the computer's own network address. |
 | main message | Hauptnachricht | |
 | maintainers (of another project, who review a contribution) | Maintainer | |
+| managed settings (Claude Code's) | verwaltete Einstellungen | Plural; "die Datei mit den verwalteten Einstellungen" for managed-settings.json. |
 | mark (a place marked on a picture or a page) | Markierung | "Markierung {mark}", "Bild mit Markierungen". |
 | MCP service (one turned on in a Google Cloud project) | MCP-Dienst | Masculine, plural "MCP-Dienste"; "der MCP-Dienst für Gmail", off is "ausgeschaltet". |
 | median (Usage, Cost per task) | Median | The middle task of a week's finished tasks; never "average". |
@@ -142,6 +153,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | plan (a task's steps) | Plan | |
 | plan (subscription) | Tarif | Kept apart from a task's "Plan". |
 | Point at | Zeigen auf | The button; in a sentence "zeig darauf". |
+| policy (an organization's managed settings) | Richtlinie | Feminine; "Richtliniendatei", "Richtlinienadresse" as Settings shows it. |
 | polkit authentication agent (Linux, the desktop program that asks for the password) | polkit-Authentifizierungsagent | The technical name Linux guides use; never an AI agent ("KI-Agent"). |
 | port (a computer's SSH port) | Port | Masculine: "seinen Port, falls er nicht 22 ist". |
 | PR #N | PR #N | Stays as is, in mono. |
@@ -180,6 +192,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | saved reset (a provider's, refills the allowance) | gespeicherter Reset | ChatGPT's saved resets for Codex; one is „eingelöst“ (einlösen), by Infinitary only when the person chooses it, through Codex. |
 | Secrets | Geheimnisse | As GitHub's German docs name secrets. |
 | send back (a change out of a batch) | zurückschicken | "Mit Begründung zurückschicken"; the change "geht zurück" to its crewmate. |
+| Set by your organization (Settings → General) | Von deiner Organisation festgelegt |  |
 | Settings | Einstellungen | Plural, so "Die Einstellungen sind offen". |
 | sign-in / sign in | Anmeldung / anmelden | "sich erneut anmelden". |
 | spending budget (a pay-per-use account's own amount per day, week or month) | Ausgabenbudget | "Budget" alone on the button, the row and the task's facts; the crew "teilt ihre Arbeit ein" (paces) to it. |
@@ -206,6 +219,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | this computer | dieser Computer | |
 | thread (a card's replies) | Verlauf | |
 | token (a sign-in token a command prints) | Token | Neuter ("das Token"); only in the custom API form, plural "Tokens" for counted model tokens. |
+| turn (one answer a model serves) | Durchgang | „diesen Durchgang übernehmen“; kept apart from a run (Lauf). |
 | unsafe data reader | Leser unsicherer Daten | A crewmate that reads words anyone can write. |
 | Usage | Nutzung | |
 | Use on (an account's setting) | Verwenden für | Which projects an account may serve; „Alle Projekte“ or „Ausgewählte Projekte“. |
@@ -219,5 +233,6 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | working copy | Arbeitskopie | Replaces worktree. |
 | workspace (the personal one) | Arbeitsbereich | Kept apart from "Arbeitskopie". |
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |
+| yes (a person's yes at a computer before another device drives it) | Zustimmung | „Ja“ alone reads as a button; „zustimmen“ for the verb, „Jede Zustimmung beenden“ for End every yes. |
 | your plan's allowance | das Kontingent deines Tarifs | "Kontingent" replaces quota, rate limit and usage window. |
 | your project | dein Projekt | |

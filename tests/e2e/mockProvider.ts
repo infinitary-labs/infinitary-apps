@@ -185,7 +185,8 @@ export const CLAUDE_CREWMATE_MARKER = "with a Claude crewmate";
  * the model still working - until the spec calls `releaseHeldFirstmate`,
  * which answers it with another look at the crew. A steer the captain sent
  * meanwhile rides into the running turn at that step; a request carrying
- * FM_SEAT_STEER_WORD answers with the FM_SEAT_STEERED_TITLE card.
+ * FM_SEAT_STEER_WORD answers with the FM_SEAT_STEERED_TITLE card, naming
+ * every captain message the turn holds.
  */
 export const FM_SEAT_HOLD_MARKER = "keep looking at the crew";
 export const FM_SEAT_STEER_WORD = "and check the anchor chain";
@@ -216,7 +217,8 @@ export function spentPlanRefusal(resetsAt: number) {
  * A Claude seat cut off (`cutClaudeSeat`): the typed refusal every
  * Firstmate request the Claude client makes meets, per class - the
  * vendor's 401, a 429 on a spent plan with its reset, or its 403
- * organisation refusal.
+ * organisation refusal. A lost sign-in's 401 also meets every other
+ * request the Claude client signs, the reply check included.
  */
 type ClaudeSeatCut =
   | { class: "signed_out" }
@@ -642,6 +644,7 @@ export async function startMockProvider(
         // so the persona line identifies who is asking (the Firstmate or a
         // crewmate).
         const isFirstmate = rawBody.includes(FIRSTMATE_PERSONA);
+        const claudeClient = req.headers["user-agent"]?.startsWith("claude-cli/") === true;
         const scriptedInput = scriptedResponseInput(rawBody, !isFirstmate);
         const body = scriptedInput.body;
         const wantsStream = body.includes('"stream":true') || body.includes('"stream": true');
@@ -948,6 +951,21 @@ export async function startMockProvider(
           port: (server.address() as AddressInfo).port,
         };
 
+        // A lost sign-in (`cutClaudeSeat`) refuses every request its login
+        // signs, the way the vendor answers a dead login. The boxed Claude
+        // client signs each request with the one dummy token, so the reply
+        // check the app asks on the seat's own account meets the 401 too:
+        // served after the seat's own 401, it reads as the provider accepting
+        // the login again and ends the pause (docs/quota.md, "Clearing, only
+        // when a fact changes").
+        if (seatCut?.class === "signed_out" && anthropicMessages && (isFirstmate || claudeClient)) {
+          writeAnthropicError(res, 401, {
+            type: "authentication_error",
+            message: "invalid x-api-key",
+          });
+          return;
+        }
+
         // The reply check: the app asks it about every captain message,
         // beside the conversation, and it quotes the captain's words. Only a
         // scenario that answers it is asked; otherwise the stand-in answers
@@ -1004,15 +1022,13 @@ export async function startMockProvider(
           return;
         }
 
-        // The Firstmate's Claude seat cut off (`cutClaudeSeat`): the class's
-        // typed refusal, the way the vendor answers it.
+        // The Firstmate's Claude seat cut off by a spent plan or a refusal
+        // (`cutClaudeSeat`): the class's typed refusal, the way the vendor
+        // answers it. These stay the seat's alone, unlike a lost sign-in: a
+        // served turn ends neither, and a spent plan cut `once` is the seat's
+        // next request.
         if (isFirstmate && anthropicMessages && seatCut) {
-          if (seatCut.class === "signed_out") {
-            writeAnthropicError(res, 401, {
-              type: "authentication_error",
-              message: "invalid x-api-key",
-            });
-          } else if (seatCut.class === "no_headroom") {
+          if (seatCut.class === "no_headroom") {
             const { status, error, headers } = spentPlanRefusal(seatCut.resetsAt);
             if (seatCut.once) seatCut = null;
             writeAnthropicError(res, status, error, headers);
@@ -1028,12 +1044,17 @@ export async function startMockProvider(
         // The Firstmate holding its turn open for a steer (FM_SEAT_HOLD_MARKER).
         if (isFirstmate && wantsStream && body.includes(FM_SEAT_HOLD_MARKER)) {
           if (latestUserTail.includes(FM_SEAT_STEER_WORD)) {
+            // The card answers both messages the turn holds, the look and the
+            // steer, so it names each: naming only the newest leaves the look
+            // to the answer check's retry and its missed-message notice.
+            const held = inTurnOpenAsks(body);
             streamToolCalls([
               {
                 name: "emit_card",
                 args: {
                   title: FM_SEAT_STEERED_TITLE,
                   body: "<p>The anchor chain is sound, and the crew is idle.</p>",
+                  ...(held.length > 0 ? { ask_id: held } : {}),
                 },
               },
             ]);
@@ -1522,17 +1543,25 @@ export async function startMockProvider(
 }
 
 /**
- * The captain's message the served turn carries: the newest open_asks row
- * in the in-turn state, after playing every served context in order. A
+ * The captain's message the served turn carries: the newest of
+ * `inTurnOpenAsks`. None when no row is in turn.
+ */
+export function newestOpenAsk(served: string): string | undefined {
+  return inTurnOpenAsks(served).at(-1);
+}
+
+/**
+ * The captain's messages the served turn holds, oldest first: the open_asks
+ * rows in the in-turn state, after playing every served context in order. A
  * complete context lists every open message; a context of changes lists
  * only the rows that changed, replacing earlier rows by ask_id, and the ids
  * it removed. Each row is a table line (`<ask_id>,"<sent>",<state>`) or,
  * when a row carries a nested field such as `running`, a list item
  * (`- ask_id: ...` then `sent:` and `state:`). The encoder quotes an id that
  * reads as a number (all digits, or digits around one e), wherever it
- * stands. None when no row is in turn.
+ * stands.
  */
-export function newestOpenAsk(served: string): string | undefined {
+export function inTurnOpenAsks(served: string): string[] {
   const rows = new Map<string, { sent: string; inTurn: boolean }>();
   for (const chunk of served.split("context (not the user)").slice(1)) {
     const text = chunk.replaceAll("\\n", "\n").replaceAll('\\"', '"');
@@ -1562,10 +1591,10 @@ export function newestOpenAsk(served: string): string | undefined {
       }
     }
   }
-  let newest: { id: string; sent: string } | undefined;
-  for (const [id, row] of rows)
-    if (row.inTurn && (!newest || row.sent > newest.sent)) newest = { id, sent: row.sent };
-  return newest?.id;
+  return [...rows]
+    .filter(([, row]) => row.inTurn)
+    .sort(([, a], [, b]) => (a.sent < b.sent ? -1 : a.sent > b.sent ? 1 : 0))
+    .map(([id]) => id);
 }
 
 /** Whether the newest captain segment served is words they typed, not a card's choice. */

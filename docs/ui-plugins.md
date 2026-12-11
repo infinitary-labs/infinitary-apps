@@ -331,7 +331,7 @@ The panel points with the calls every panel that reads the board gets ("Pointing
 A click on a row is `point.openTask`: put-aside cards return first, then the waiting decision, deferred required action or newest showable card comes forward; only with none does the task's record open.
 Resting on a row is `point.peekTask` with the row's box in the panel's page, or `null`; the host adds the frame's rect and opens the crew summary beside that row (FI3-565 piece 3, `docs/crew-orbits.md` "From a Tasks row").
 A panel that reads `feed.recent` may also send `point.peekLine` with the line exactly as read and its box, or `null` to let go.
-The host checks the line against the feed it presented and opens its full recorded words and time in the same window-wide summary layer, with the task title and project when known.
+The host checks the line against the feed it presented, the app's own or a panel's with its accounts named, and opens its full recorded words and time in the same window-wide summary layer, with the task title and project when known.
 A `PanelSummaryLine` may carry `feed`, that recorded line, so the host's collapsed header opens the same summary on rest or keyboard focus without trusting the shortened header words.
 The Activity panel uses both paths; its keys keep `peekTask`, its list keeps keyboard wrapping, and its line summaries never read a task's whole report in place of the feed's recorded words.
 Nothing a row's gesture does mutates app data.
@@ -418,11 +418,13 @@ A card's `maxHeight` keeps its top clear of the 52px top bar at the shortest win
 
 
 **The views** (`src/core/storage/views.ts`, their one writer) are the contract; the tables keep migrating underneath.
-Ten in v1: `v_version_v1`, `v_tasks_v1`, `v_task_events_v1`, `v_usage_v1`, `v_feed_v1`, `v_quota_windows_v1`, `v_routing_v1`, `v_placements_v1`, `v_projects_v1`, `v_repos_v1`.
+Eleven in v1: `v_version_v1`, `v_tasks_v1`, `v_task_events_v1`, `v_usage_v1`, `v_feed_v1`, `v_quota_windows_v1`, `v_routing_v1`, `v_placements_v1`, `v_projects_v1`, `v_repos_v1`, `v_task_time_v1`.
 Not published: cards and their threads, memories, settings, the inbox, captain asks, jobs, schedules - and no view carries an account id or a path.
 Settings reach a panel through the typed read `settings.current` instead, never a view: each action catalog line with a panel value, cut to that value (`PANEL_SETTINGS`, `src/shared/panelSettings.ts`; primitives/live-reads.md).
 The honesty the typed reads carried lives in the columns (B4 b): a count nobody recorded stays null, `v_quota_windows_v1` carries `status`, `stale`, `measured_at` and a nullable `percent_remaining`, the first mate's own usage is keyed `FIRSTMATE`, and an account is named as `quota.snapshot` names it to a panel, from the latest quota reading's `panelAccountLabel`: its label, or for a Claude account its place among the Claude accounts, never a sign-in email (`docs/personal-panels.md`, "The app's own data: the reads a panel declares").
-`v_feed_v1`'s lines are authored by the feed's own function (`taskFeedLine`, registered as the SQL functions `fm_feed_text` / `fm_feed_kind` on every connection that reads the views), so it says exactly what `feed.recent` says (`views.test.ts` compares them).
+`v_feed_v1`'s lines are authored by the feed's own function (`taskFeedLine`, registered as the SQL functions `fm_feed_text` / `fm_feed_kind` on every connection that reads the views), so it says what `feed.recent` says (`views.test.ts` compares them), save one thing.
+A line in `v_feed_v1` or `v_task_events_v1` that names a Claude account by its sign-in email names it as `v_quota_windows_v1` does ("Account 2"), through the SQL function `fm_panel_names` and the latest quota reading's `panelSignInNames`, so no view hands a panel a Claude sign-in email (`docs/personal-panels.md`, "The app's own data: the reads a panel declares").
+`feed.recent` and `tasks.detail` do the same for every frame that is not the app's own, the captain's and added panels and every card on the desktop and the phone, through the read's `panel` grant; the app's own Activity panel and a task's record keep the email.
 Migration 42 created them; every later migration drops them first and re-creates them last, and every open reconciles them against `views.ts`, so an edit there reaches an existing database.
 
 **Versioning** (B5 b): every name carries its version and a query names it exactly - there is no plain `v_usage` and no aliasing.
@@ -431,6 +433,7 @@ An additive change keeps the name and bumps `v_version_v1`'s minor (`SQL_VIEWS_M
 A manifest naming a view this version does not publish mounts nothing, with the plain line "this panel was written for an older version of the app's data" (or a newer one, or data the app does not publish).
 `views.test.ts` pins every view's column list.
 1.1 appended `v_tasks_v1.basis`, the task the work builds on as the record names it (`docs/task-record.md`).
+1.3 added `v_task_time_v1`, each finished task's time as its close kept it, one row per task and lane (`docs/task-record.md`, "A finished task's time, kept").
 
 **The read**: catalog entry `sql` (`src/shared/reads.ts`), args `{ sql, params? }` strict (4 KB of SQL, 32 params) over `inf:sql:query` (`PROTOCOL_VERSION` 1.29.0).
 The views a query may reach are the plugin's GRANT, added by the host - `ReadGrant`, passed by the read executor to `toRequest` - never by the subscriber.
@@ -859,11 +862,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `src/shared/personal/contracts.ts` is TYPE-ONLY and generates the workspace's `infinitary-env.d.ts` (`pnpm generate:personal-env`; `firstmateEnv.test.ts` fails on drift) - a change there is a contract change.
   `plugin_kv` (migration 33, `PersonalStore`) is the one store, namespaced and capped, cleared by the D-13 purge with the compiled cache; the workspace's files are never deleted by the app.
   The words "extension" and "plugin" reach no user surface (`tests/e2e/personal-panels.spec.ts`).
-- The record, through SQL (plugin data surface, Phase B, captain's locked plan 2026-09-24; "The record, through SQL" in `docs/ui-plugins.md` is the one home): a plugin reads the app's record with one read-only query over the ten published views `v_*_v1` - the `sql` read over `inf:sql:query`, the views a query may reach being the plugin's GRANT the host adds (`ReadGrant`), never the subscriber's args.
+- The record, through SQL (plugin data surface, Phase B, captain's locked plan 2026-09-24; "The record, through SQL" in `docs/ui-plugins.md` is the one home): a plugin reads the app's record with one read-only query over the eleven published views `v_*_v1` - the `sql` read over `inf:sql:query`, the views a query may reach being the plugin's GRANT the host adds (`ReadGrant`), never the subscriber's args.
   `src/core/storage/views.ts` is the ONLY writer of view SQL; names carry their version and are queried exactly (no plain name, no aliasing - captain's B5 b); additive changes keep the name and bump `SQL_VIEWS_MINOR`, a break ships `_v<N+1>` and keeps the old view two releases; `views.test.ts` pins every column list.
   Every migration after 42 runs with the views dropped and re-creates them last, and every open reconciles them, so a migration test that reverses a column a view reads must `dropViews` first.
   The engine (`src/core/sql/`) proves names by compiling the query on a scratch schema of the declared views before running it read-only - never trust the authorizer's "innermost view" argument, a query's own CTE can carry a published view's name - and runs in a PROCESS, never a worker thread: `Worker.terminate()` cannot stop one native SQLite step, and the 250 ms cap is a kill (`utilityProcess` via `HostCapabilities.sqlProcess` in the app, `forkChildProcess` in tests, where `tests/helpers/sqlProcessBundle.ts` builds the entry because Node cannot resolve `@shared` aliases).
-  `v_feed_v1` is authored by `taskFeedLine` through SQL functions every reading connection registers (`registerViewFunctions`).
+  `v_feed_v1` is authored by `taskFeedLine` through SQL functions every reading connection registers (`registerViewFunctions`), and it and `v_task_events_v1` write each Claude sign-in email as its account's name (`fm_panel_names`).
   The authoring guide is the seeded `usage` skill; retiring the typed reads is a follow-up, one read at a time.
 - One plugin vehicle (Phase A, captain's locked plan 2026-09-24, calls A1a-A4a; "The one plugin vehicle" in `docs/ui-plugins.md` is the one home, `docs/personal-panels.md` "Panels for others" the author's guide): every panel is ONE shape (`panel.tsx` taking `PanelProps` + `manifest.json`) and the source decides the privilege.
   The personal `manifest.json` is THE plugin manifest (`personalManifestSchema`; capability keys `reads`/`sql`/`integrations`/`storage`/`moves`; the retired `net`/`secrets` are refused for every source).

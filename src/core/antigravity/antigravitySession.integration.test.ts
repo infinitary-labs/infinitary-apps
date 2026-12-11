@@ -1,9 +1,19 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
+import type { GateAction, GateVerdict } from "@shared/actionGate";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import type { CrewApproval } from "@shared/approvalMode";
 import type { CutOff } from "@shared/authFailure";
 import { PolicyLocked } from "@shared/managedPolicy";
+import { runAntigravityMultiAccount } from "@shared/providers";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AgyScenario } from "../../../tests/helpers/agyStandIn";
@@ -11,6 +21,8 @@ import { codingSpec } from "../../../tests/helpers/codingSession";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
+import { actionKey } from "../policy/actionOrder";
+import type { ActionGateAsk } from "../policy/gateCall";
 import type { ModelSession, SessionEvent, SessionResume } from "../session/session";
 import { type BoundTool, bindTools, boundTool } from "../session/tools";
 import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage/sessionReader";
@@ -60,6 +72,8 @@ function setUp(
     openWaitMs?: number;
     tools?: BoundTool[];
     platform?: NodeJS.Platform;
+    approval?: CrewApproval;
+    actionGate?: ActionGateAsk;
   } = {},
 ) {
   const home = scratchDir("infinitary-antigravity-");
@@ -100,6 +114,9 @@ function setUp(
     ...(options.model ? { model: { provider: "google-antigravity", id: options.model } } : {}),
   });
   if (options.personal !== undefined) spec.personalResources = options.personal;
+  const approval = options.approval;
+  if (approval) spec.approval = () => approval;
+  if (options.actionGate) spec.actionGate = options.actionGate;
   const events: SessionEvent[] = [];
   const start = async (resume?: SessionResume) => {
     const session = await factory.open(
@@ -138,6 +155,73 @@ function setUp(
     recordDir,
   };
 }
+
+describe("an Antigravity crewmate under the action gate", () => {
+  // INF-10838's brief: "Antigravity: session/request_permission (answerRequest),
+  // with --gemini-dir settings that make the program ask before commands".
+  it("asks before every call, and the gate answers each question but the app's own tools", async () => {
+    const asked: GateAction[] = [];
+    const ask = async (action: GateAction): Promise<GateVerdict> => {
+      asked.push(action);
+      return {
+        run: false,
+        step: "ask",
+        key: actionKey(action),
+        text: "Stopped by the action gate.",
+      };
+    };
+    const run = setUp(
+      {
+        version: "1.5.4",
+        models: [GEMINI],
+        currentModel: GEMINI.id,
+        turns: [
+          [
+            {
+              permission: {
+                name: "run_command",
+                kind: "execute",
+                rawInput: { CommandLine: "curl https://example.com" },
+              },
+            },
+            { permission: { name: "view_file", kind: "read" } },
+            { permission: { name: "infinitary/note_progress", kind: "other" } },
+            { say: "Done." },
+          ],
+          [{ say: "Second turn." }],
+        ],
+      },
+      { approval: { mode: "ask" }, actionGate: ask },
+    );
+    const session = await run.start();
+    await session.prompt("Fetch the page.");
+
+    const hooks = JSON.parse(
+      readFileSync(join(run.recordDir, "antigravity", "config", "hooks.json"), "utf8"),
+    );
+    expect(hooks["infinitary-action-gate"].PreToolUse[0].matcher).toBe("*");
+    expect(hooks["infinitary-action-gate"].PreToolUse[0].hooks[0].command).toContain("force_ask");
+
+    const answers = run.log().flatMap((entry) => ("permission" in entry ? [entry.permission] : []));
+    expect(answers).toEqual([
+      { outcome: { outcome: "selected", optionId: "no" } },
+      { outcome: { outcome: "selected", optionId: "once" } },
+      { outcome: { outcome: "selected", optionId: "once" } },
+    ]);
+    expect(asked).toEqual([
+      expect.objectContaining({
+        runtime: "antigravity",
+        tool: "run_command",
+        input: '{"CommandLine":"curl https://example.com"}',
+      }),
+    ]);
+
+    // The protocol's rejection carries no words: the reason heads the next
+    // prompt, set apart from the person's words, which the program joins on.
+    await session.prompt("Go on.");
+    expect(run.prompts()[1]?.join("")).toContain("Stopped by the action gate.\n\nGo on.");
+  });
+});
 
 describe("an Antigravity crewmate", () => {
   it("runs a turn through the program, serves the app's tools and keeps a record the app reads", async () => {
@@ -408,6 +492,79 @@ describe("an Antigravity crewmate", () => {
     expect(started.map((entry) => entry.started)).toEqual([{ geminiDir: own }]);
     expect(own.startsWith(run.personHome)).toBe(false);
     expect(statSync(own).mode & 0o777).toBe(0o700);
+  });
+
+  it("on agy's own sign-in, links the crewmate's folder to agy's token file only while its program runs", async () => {
+    // Intent: the captain's words "our antigravity integration should just
+    // use whatever sign-in that lives with their agy cli. we should not
+    // separately manage sign-ins": once the program ends, the task's folder
+    // keeps no name for agy's token, which on Windows is a hard link that
+    // would keep the token's bytes after agy signs out or replaces its file.
+    const home = scratchDir("infinitary-agy-own-home-");
+    const ownToken = join(home, ".gemini", "antigravity-cli", "antigravity-oauth-token");
+    mkdirSync(join(ownToken, ".."), { recursive: true });
+    writeFileSync(ownToken, "agy's own");
+    const homeWas = process.env.HOME;
+    process.env.HOME = home;
+    runAntigravityMultiAccount(false);
+    try {
+      const run = setUp({ turns: [[{ say: "One." }]] });
+      const session = await run.start();
+      await session.prompt("Begin.");
+      const linked = join(
+        run.recordDir,
+        "antigravity",
+        "antigravity-cli",
+        "antigravity-oauth-token",
+      );
+      expect(realpathSync(linked)).toBe(realpathSync(ownToken));
+      open.splice(open.indexOf(session), 1);
+      session.dispose();
+      await session.closed();
+      await expect.poll(() => existsSync(linked)).toBe(false);
+      expect(readFileSync(ownToken, "utf8")).toBe("agy's own");
+    } finally {
+      runAntigravityMultiAccount(true);
+      process.env.HOME = homeWas;
+    }
+  });
+
+  it("keeps the shared folder's link to agy's token while another session of the task still runs", async () => {
+    // Intent: as above. Every session of a task runs in one folder, and a
+    // renewal starts the next session's program before the last has exited:
+    // the earlier program's exit must not take the link from the later one.
+    const home = scratchDir("infinitary-agy-own-home-");
+    const ownToken = join(home, ".gemini", "antigravity-cli", "antigravity-oauth-token");
+    mkdirSync(join(ownToken, ".."), { recursive: true });
+    writeFileSync(ownToken, "agy's own");
+    const homeWas = process.env.HOME;
+    process.env.HOME = home;
+    runAntigravityMultiAccount(false);
+    try {
+      const run = setUp({ turns: [[{ say: "One." }]] });
+      const first = await run.start();
+      await first.prompt("Begin.");
+      const second = await run.start();
+      await second.prompt("Begin.");
+      const linked = join(
+        run.recordDir,
+        "antigravity",
+        "antigravity-cli",
+        "antigravity-oauth-token",
+      );
+      open.splice(open.indexOf(first), 1);
+      first.dispose();
+      await first.closed();
+      expect(realpathSync(linked)).toBe(realpathSync(ownToken));
+      open.splice(open.indexOf(second), 1);
+      second.dispose();
+      await second.closed();
+      await expect.poll(() => existsSync(linked)).toBe(false);
+      expect(readFileSync(ownToken, "utf8")).toBe("agy's own");
+    } finally {
+      runAntigravityMultiAccount(true);
+      process.env.HOME = homeWas;
+    }
   });
 
   it("tells a Windows crewmate that its commands run in PowerShell and task commands run by name", async () => {

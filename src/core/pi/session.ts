@@ -88,8 +88,10 @@ import {
   piSessionEvents,
   REQUEST_END_ENTRY,
 } from "./piEvents";
+import { gatePiCalls } from "./piGate";
 import { createCrewmateResourceLoader } from "./piResourceLoader";
 import { observeRequests, retentionLifetimeMs, sentRetention } from "./requestObserver";
+import { type QueuedMessage, steeringQueue } from "./steeringQueue";
 import {
   guardSummaries,
   SUMMARY_FAILED_TEXT,
@@ -200,19 +202,6 @@ export const PI_PROVIDER_TIMEOUT_MS = 180_000;
  * model can take minutes to answer at all.
  */
 const LOCAL_PROVIDER_TIMEOUT_MS = 300_000;
-
-type QueuedMessage = Parameters<AgentSession["agent"]["steer"]>[0];
-
-/**
- * Pi's steering queue, oldest first, which its agent keeps private; undefined
- * when that agent keeps it elsewhere, and then every steer keeps Pi's order.
- */
-function steeringQueue(agent: AgentSession["agent"]): { messages: QueuedMessage[] } | undefined {
-  const queue = (agent as unknown as { steeringQueue?: { messages?: unknown } }).steeringQueue;
-  return queue && Array.isArray(queue.messages)
-    ? (queue as { messages: QueuedMessage[] })
-    : undefined;
-}
 
 /**
  * Pi carries user-turn images in PromptOptions.images / steer's second
@@ -350,10 +339,12 @@ class PiOneShotSession implements ModelSession {
     return this.session.subscribe((event) => deliver(event));
   }
 
-  prompt(text: string): Promise<void> {
-    if (this.disposed || this.asked) return Promise.reject(new Error(ONE_QUESTION_TEXT));
+  async prompt(text: string, images?: SessionImage[]): Promise<void> {
+    if (this.disposed || this.asked) throw new Error(ONE_QUESTION_TEXT);
     this.asked = true;
-    return this.session.prompt(text, { source: "rpc" });
+    refuseUnreadablePictures(this.session.model, images);
+    const parts = toImageContents(images);
+    return this.session.prompt(text, parts ? { source: "rpc", images: parts } : { source: "rpc" });
   }
 
   steer(): Promise<void> {
@@ -1569,7 +1560,7 @@ async function openCoding(
               outcome.kind === "done" ? { exitCode: outcome.exitCode } : { jobId: outcome.jobId },
             );
             return outcome;
-          }),
+          }, spec.load),
         ]
       : []),
   ];
@@ -1609,6 +1600,7 @@ async function openCoding(
     customTools,
   });
   sentRequests.set(session, observed.requests);
+  gatePiCalls(session.agent, spec);
 
   if (personal) sessionManager.appendCustomEntry("personal-resources", personal.digests);
   return new PiRollingSession(session, {

@@ -115,6 +115,10 @@ To fold the thread back into the card, press ⌘\ (Ctrl+\ on Linux and Windows).
 The card stays in its place while its author works on your reply.
 A crewmate redraws its card once, when it has finished.
 
+When your words in a thread decide what a decision card asks, its author can mark its answer as settling the card.
+The card's choices go, and it stays in front of you marked "Settled by your reply" with what was decided and one **Close**.
+Your words are kept as the card's answer, so the same question is not asked again.
+
 ## Pointing at part of a card
 
 To say which part of a card your words are about, point at it.
@@ -264,6 +268,12 @@ If it did not work, paste what you saw into its field and choose **It failed**, 
 A step done on a website can also offer **Do it in the crew's browser**: your first mate starts a task that does the step in the crew's browser, and you only sign in, enter a code, pay or choose there.
 **Not now** leaves it under Waiting on you in Tasks.
 **Decline** says you will not do it: the card closes, the step is dropped, and your first mate hears your no with anything you typed.
+
+A step that needs an administrator, such as rebuilding a Mac's system, shows its exact command whole, with **Copy**.
+In Infinitary's window on a computer the step names, **Run in Terminal** opens the command in your own terminal there.
+Your terminal shows the command again and runs it only when you press Return; closing the window runs nothing.
+How it ended comes back to the card's thread with the end of its output, and a step that is done when its command succeeds completes on its own.
+In a window on another computer, or on your phone, the card says where to press **Run in Terminal**.
 
 ## Past cards
 

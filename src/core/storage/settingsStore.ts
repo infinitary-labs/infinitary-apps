@@ -9,8 +9,10 @@ import { colorThemeSchema } from "@shared/colorThemes";
 import { type CostLimit, costLimitSchema, DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import {
   DEFAULT_DECISIONS,
+  type DecisionModelId,
   type DecisionRefusals,
   type DecisionsSettings,
+  decisionModelIdSchema,
   decisionRefusalsSchema,
   decisionsSettingsSchema,
 } from "@shared/decisions";
@@ -23,6 +25,7 @@ import {
 } from "@shared/dictation";
 import { EMPTY_FIRST_RUN, type FirstRunRecord, firstRunRecordSchema } from "@shared/firstRun";
 import { fontChoicesSchema } from "@shared/fonts";
+import type { ImageGenerationChoice, ImageGenerationRow } from "@shared/imageGeneration";
 import {
   DEFAULT_KEPT_FILES_LENGTH,
   type KeptFilesLength,
@@ -188,6 +191,9 @@ const savedWebSearchSchema = z.looseObject({
 });
 type SavedWebSearch = z.infer<typeof savedWebSearchSchema>;
 
+/** The `image-generation` row: each row's switch, kept loose so a newer build's rows stay. */
+const savedImageGenerationSchema = z.looseObject({ codex: z.boolean().optional() });
+
 /**
  * An added search service as saved under `web-search-services`: its key's
  * Secrets reference (never the key), its switch when turned off and whether
@@ -208,6 +214,13 @@ const readService = (entry: unknown): SavedService | undefined => {
   return parsed.success ? parsed.data : undefined;
 };
 export type SavedSearchService = { service: SearchService; ref: string; refused?: true };
+
+/**
+ * The `decision-keys` row: each native decision model's key as its Secrets
+ * reference, never the key (docs/decision-models.md, "Egress and opt-in").
+ * A model a newer build added keeps its reference here as written.
+ */
+const savedDecisionKeysSchema = z.looseObject({ keys: z.record(z.string(), z.unknown()) });
 
 /** The `own-color-themes` row: the person's own color themes (docs/themes.md, "Your own themes"). */
 const ownColorThemesRowSchema = z.strictObject({ themes: ownColorThemesSchema });
@@ -449,6 +462,56 @@ export class SettingsStore {
   setDecisionRefusals(refusals: DecisionRefusals): void {
     this.set("decision-refusals", refusals);
     this.decisionsChanged();
+  }
+
+  /**
+   * The Secrets reference of each native decision model's key this build
+   * knows; a value it cannot read names none.
+   */
+  getDecisionKeys(): Partial<Record<DecisionModelId, string>> {
+    const keys = this.savedDecisionKeys() ?? {};
+    return Object.fromEntries(
+      Object.entries(keys).filter(
+        ([id, ref]) =>
+          decisionModelIdSchema.safeParse(id).success && typeof ref === "string" && ref.length > 0,
+      ),
+    );
+  }
+
+  /**
+   * Every reference the row names, a newer build's models included, or
+   * undefined when the row or any entry in it cannot be read, so Secrets
+   * forgets no key it may name.
+   */
+  readDecisionKeys(): string[] | undefined {
+    const keys = this.savedDecisionKeys();
+    if (!keys) return undefined;
+    const refs = Object.values(keys);
+    return refs.every((ref): ref is string => typeof ref === "string" && ref.length > 0)
+      ? refs
+      : undefined;
+  }
+
+  /**
+   * Names `ref` as the model's key, or none. A row it cannot read is never
+   * written over, since it may name keys in Secrets.
+   */
+  setDecisionKey(id: DecisionModelId, ref: string | undefined): void {
+    const keys = this.savedDecisionKeys();
+    if (!keys) throw new Error("The saved decision model keys cannot be read.");
+    const parsed = savedDecisionKeysSchema.safeParse(this.get("decision-keys"));
+    const { [id]: _was, ...others } = keys;
+    this.set("decision-keys", {
+      ...(parsed.success ? parsed.data : {}),
+      keys: ref ? { ...others, [id]: ref } : others,
+    });
+  }
+
+  /** The saved references as written, or undefined when the row cannot be read. */
+  private savedDecisionKeys(): Record<string, unknown> | undefined {
+    if (!this.has("decision-keys")) return {};
+    const parsed = savedDecisionKeysSchema.safeParse(this.get("decision-keys"));
+    return parsed.success ? parsed.data.keys : undefined;
   }
 
   private decisionsChanged(): void {
@@ -856,6 +919,24 @@ export class SettingsStore {
 
   setSummaryPoint(point: SummaryPoint): void {
     this.set("summary-point", summaryPointSchema.parse(point));
+  }
+
+  /**
+   * The Image generation list's switches (Settings → Intelligence;
+   * docs/image-generation.md), the one writer of the choice under the key
+   * `image-generation`: a row never switched is absent, which reads as on.
+   * A saved value this build cannot read reads as none switched.
+   */
+  getImageGeneration(): ImageGenerationChoice {
+    const parsed = savedImageGenerationSchema.safeParse(this.get("image-generation"));
+    const codex = parsed.success ? parsed.data.codex : undefined;
+    return codex === undefined ? {} : { codex };
+  }
+
+  setImageGenerationRow(row: ImageGenerationRow, allowed: boolean): ImageGenerationChoice {
+    const parsed = savedImageGenerationSchema.safeParse(this.get("image-generation"));
+    this.set("image-generation", { ...(parsed.success ? parsed.data : {}), [row]: allowed });
+    return this.getImageGeneration();
   }
 
   /**

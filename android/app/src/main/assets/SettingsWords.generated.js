@@ -6664,33 +6664,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsAntigravityWarningSignIn() {
     switch (currentLanguage()) {
       case "ar":
-        return `يسجّل برنامج Google نفسه دخولك، ولا يرى Infinitary كلمة مرورك أو رموزك أبدًا.`;
+        return `يستخدم Infinitary حساب Google المسجَّل دخوله في Antigravity CLI ولا يحفظ أي تسجيل دخول خاص به، لذا لا يرى كلمة مرورك أو رموزك أبدًا.`;
       case "de":
-        return `Googles eigenes Programm meldet dich an, und Infinitary sieht nie dein Passwort oder deine Tokens.`;
+        return `Infinitary nutzt das Google-Konto, mit dem Antigravity CLI angemeldet ist, und speichert keine eigene Anmeldung, sieht also nie dein Passwort oder deine Tokens.`;
       case "es":
-        return `El propio programa de Google inicia tu sesión, e Infinitary nunca ve tu contraseña ni tus tokens.`;
+        return `Infinitary usa la cuenta de Google con la que Antigravity CLI ha iniciado sesión y no guarda ningún inicio de sesión propio, así que nunca ve tu contraseña ni tus tokens.`;
       case "fr":
-        return `C’est le programme de Google qui vous connecte, et Infinitary ne voit jamais votre mot de passe ni vos jetons.`;
+        return `Infinitary utilise le compte Google auquel Antigravity CLI est connecté et n’enregistre aucune connexion à lui, il ne voit donc jamais votre mot de passe ni vos jetons.`;
       case "ja":
-        return `サインインは Google 自身のプログラムが行い、Infinitary がパスワードやトークンを見ることはありません。`;
+        return `Infinitary は Antigravity CLI がサインインしている Google アカウントを使い、独自のサインインは保存しないため、パスワードやトークンを見ることはありません。`;
       case "ko":
-        return `로그인은 Google의 프로그램이 직접 처리하고, Infinitary는 비밀번호나 토큰을 절대 보지 않아요.`;
+        return `Infinitary는 Antigravity CLI가 로그인한 Google 계정을 사용하고 자체 로그인을 저장하지 않으므로, 비밀번호나 토큰을 절대 보지 않아요.`;
       case "pt-BR":
-        return `O próprio programa do Google faz o seu login, e o Infinitary nunca vê sua senha nem seus tokens.`;
+        return `O Infinitary usa a conta do Google em que o Antigravity CLI fez login e não salva nenhum login próprio, então nunca vê sua senha nem seus tokens.`;
       case "ru":
-        return `Вход выполняет собственная программа Google, и Infinitary никогда не видит ваш пароль или токены.`;
+        return `Infinitary использует аккаунт Google, в который выполнен вход в Antigravity CLI, и не сохраняет собственного входа, поэтому никогда не видит ваш пароль или токены.`;
       case "vi":
-        return `Chương trình của chính Google thực hiện việc đăng nhập, và Infinitary không bao giờ thấy mật khẩu hay mã thông báo của bạn.`;
+        return `Infinitary dùng tài khoản Google mà Antigravity CLI đang đăng nhập và không lưu đăng nhập riêng nào, nên không bao giờ thấy mật khẩu hay mã thông báo của bạn.`;
       case "zh-Hans":
-        return `由 Google 自己的程序为你登录，Infinitary 永远看不到你的密码或令牌。`;
+        return `Infinitary 使用 Antigravity CLI 已登录的 Google 账户，不保存自己的登录，因此永远看不到你的密码或令牌。`;
       case "zh-Hant":
-        return `由 Google 自己的程式為你登入，Infinitary 永遠看不到你的密碼或權杖。`;
+        return `Infinitary 使用 Antigravity CLI 已登入的 Google 帳號，不儲存自己的登入，因此永遠看不到你的密碼或權杖。`;
       case "en-XA":
-        return `[Ĝööĝļé'š öŵñ þŕöĝŕáɱ šîĝñš ýöû îñ, áñð Îñƒîñîţáŕý ñéṽéŕ šééš ýöûŕ þáššŵöŕð öŕ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý ûšéš ţĥé Ĝööĝļé áççöûñţ Åñţîĝŕáṽîţý ÇĻÎ îš šîĝñéð îñ ţö áñð šáṽéš ñö šîĝñ-îñ öƒ îţš öŵñ, šö îţ ñéṽéŕ šééš ýöûŕ þáššŵöŕð öŕ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Google's own program signs you in, and Infinitary never sees your password or tokens.‬`;
+        return `‮Infinitary uses the Google account Antigravity CLI is signed in to and saves no sign-in of its own, so it never sees your password or tokens.‬`;
     }
-    return `Google's own program signs you in, and Infinitary never sees your password or tokens.`;
+    return `Infinitary uses the Google account Antigravity CLI is signed in to and saves no sign-in of its own, so it never sees your password or tokens.`;
   }
   function accountsAntigravityWarningSuspend() {
     switch (currentLanguage()) {
@@ -19088,6 +19088,11 @@ ${events}` : prompt;
     spent: number().nonnegative(),
     partial: boolean()
   });
+  const panelSignInNameSchema = object({
+    signIn: string().min(1),
+    name: string().min(1)
+  });
+  object({ panel: literal(true) });
   const crewSpeedSchema = _enum(["standard", "fast", "ultrafast"]);
   object({
     requested: crewSpeedSchema,
@@ -19202,7 +19207,15 @@ ${events}` : prompt;
     unavailable: unavailableSchema.optional(),
     connected: boolean(),
     activeAuthType: _enum(["oauth", "api_key"]).optional(),
-    billedPerToken: boolean()
+    billedPerToken: boolean(),
+    /**
+     * The provider keeps one account on this computer, on the sign-in its own
+     * program keeps (Antigravity while `antigravityMultiAccount` is off): once
+     * a row is there the chip adds no other, and rows offer no Make active and
+     * no sign-in with another account. A computer built before it
+     * (`provider-one-account.md`) sends none.
+     */
+    oneAccount: literal(true).optional()
   });
   const authPromptSchema = object({
     promptId: string(),
@@ -19430,13 +19443,7 @@ ${events}` : prompt;
      */
     isNew: boolean().optional(),
     /** The computer the model runs on, when it is not this Mac's. */
-    place: string().min(1).max(64).optional(),
-    /**
-     * The crew's approval mode on the first mate's computer, when it leaves
-     * this model out of the crew's routing: outside Full access only Claude
-     * runs crewmates (docs/managed-policy.md, "Approval modes").
-     */
-    crewActions: _enum(["auto", "ask"]).optional()
+    place: string().min(1).max(64).optional()
   });
   object({
     /** The listed rows (docs/model-lists.md): what the board shows. */
@@ -19613,7 +19620,15 @@ ${events}` : prompt;
      * turn's usage, a computer's placed turns included; a computer's own
      * snapshot leaves it out. Absent from an older home.
      */
-    spend: array(accountSpendSchema).optional()
+    spend: array(accountSpendSchema).optional(),
+    /**
+     * The name each Claude sign-in email the home knows goes by in the
+     * published views' lines, laid on by the home with `panelAccountLabel`
+     * (`panelSignInNames`, src/core/quota/panelAccountLabels.ts). It holds
+     * those emails, so it never reaches a panel. Absent from an older home and
+     * from a computer's own snapshot.
+     */
+    panelSignInNames: array(panelSignInNameSchema).optional()
   });
   const catalogModelViewSchema = object({
     /** Quota provider id. */
@@ -20580,6 +20595,11 @@ ${events}` : prompt;
         paused: number().nullable().optional(),
         /** Waiting-line practice ran against a verified snapshot of the currently held batch. */
         practiceOnHeld: boolean().optional(),
+        /**
+         * Waiting-line practice ran against the early run's commit of the stale held batch ahead,
+         * which tells no rebuild until that commit is the batch's version.
+         */
+        practiceOnTrial: boolean().optional(),
         line: array(
           batchTaskSchema.extend({
             at: number(),
@@ -20595,7 +20615,14 @@ ${events}` : prompt;
              * Key of the unmerged change it is built on, or that its rebuilt version carries, that
              * practice skipped it for, with no `practice` result of its own.
              */
-            practiceWaitsKey: string().optional()
+            practiceWaitsKey: string().optional(),
+            /** It clashes on the early run's commit (`practiceOnTrial`), with no `practice` result of its own. */
+            practiceClashes: boolean().optional(),
+            /**
+             * Practice has no reading for it because the open batch ahead is stale with no early run
+             * to count on: it waits for that batch's repair, or for it to combine again.
+             */
+            practiceWaitsBatch: boolean().optional()
           })
         ),
         open: object({
@@ -20857,6 +20884,13 @@ ${events}` : prompt;
   function shortCommit(commit) {
     return commit.slice(0, 7);
   }
+  const REMOTE_KINDS = [
+    "phones",
+    "computer-windows",
+    "work-computers",
+    "this-computer-users"
+  ];
+  _enum(REMOTE_KINDS);
   const deviceAbilitySchema = _enum(["control", "work"]);
   const abilityFixedSchema = _enum([
     "phone",
@@ -20865,7 +20899,8 @@ ${events}` : prompt;
     "same-computer",
     "joined-before",
     "runs-first-mate",
-    "runner-work"
+    "runner-work",
+    "policy"
   ]);
   const abilitySwitchSchema = strictObject({
     on: boolean(),
@@ -22001,6 +22036,24 @@ ${events}` : prompt;
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])
   });
+  const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
+  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const loadEndedRunSchema = object({
+    id: string().uuid(),
+    taskId: string().min(1),
+    how: _enum(LOAD_ENDINGS),
+    demand: loadDemandSchema,
+    /** The highest summed resident memory its readings measured while it ran; absent when none did. */
+    peakBytes: wholeSchema.optional(),
+    /** How many readings measured it running; 0 when none did. */
+    readings: number().int().nonnegative(),
+    /** Milliseconds since it left the line. */
+    endedAgoMs: wholeSchema,
+    /** From joining the line to its admission or, when its wrapper was never told to start it, to its end; absent when its join time was never saved. */
+    waitedMs: wholeSchema.optional(),
+    /** From its admission to its end; absent when its wrapper was never told to start it or its admission time was never saved. */
+    ranMs: wholeSchema.optional()
+  });
   const LOAD_ORDER = "inf:computer:load";
   ({
     [LOAD_ORDER]: {
@@ -22008,9 +22061,21 @@ ${events}` : prompt;
         object({
           overrides: array(string().min(1)),
           moving: array(string().min(1)).optional(),
-          priorities: record(string().min(1), loadPrioritySchema).optional()
+          priorities: record(string().min(1), loadPrioritySchema).optional(),
+          /**
+           * The ended runs the home kept from that computer's earlier answers
+           * (`load-ended-runs.md`), which it then stops answering.
+           */
+          endedKept: array(string().uuid()).optional()
         })
-      ])
+      ]),
+      response: loadSnapshotSchema.extend({
+        /**
+         * Runs that left this computer's line and that no order has named kept
+         * yet; an older home reads past them, and an older computer sends none.
+         */
+        ended: array(loadEndedRunSchema).optional()
+      })
     }
   });
   const stopLabelSchema = string().trim().min(1).max(120);
@@ -22824,6 +22889,11 @@ ${events}` : prompt;
     accountId: string().min(1).max(256),
     at: number().int().nonnegative()
   });
+  const antigravityMovedSchema = object({
+    label: string().min(1).max(256),
+    removed: array(string().min(1).max(256)).max(64),
+    at: number().int().nonnegative()
+  });
   const computerSignInsSchema = object({
     /** Every provider it offers, with why one cannot sign in there (Claude Code not installed). */
     providers: array(providerViewSchema),
@@ -22852,7 +22922,14 @@ ${events}` : prompt;
      * for the first mate's allowance line. Absent from a computer older than
      * `reported-limit-refusals`, and when none was refused.
      */
-    limitRefused: array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional()
+    limitRefused: array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional(),
+    /**
+     * That this run's start moved the computer's saved Antigravity setup onto
+     * one account on agy's own sign-in, for the home's one card about it.
+     * Absent when nothing moved, and from a computer or to a home older than
+     * `antigravity-moved-on-sign-ins`.
+     */
+    antigravityMoved: antigravityMovedSchema.optional()
   });
   const signInStepSchema = discriminatedUnion("kind", [
     /** It waits for the captain: a choice, a code to paste back, or a key. */
@@ -24095,6 +24172,11 @@ ${events}` : prompt;
       }).optional()
     }),
     strictObject({ firstmate: literal("updated"), background: backgroundStateSchema }),
+    /**
+     * The person here allows the update the home asked about before it installs
+     * anything (`work update --from-home --ask`); nothing changed yet.
+     */
+    strictObject({ firstmate: literal("allowed") }),
     /** Its background's run stopped and started again, with nothing changed (`work restart`). */
     strictObject({ firstmate: literal("restarted") }),
     strictObject({
@@ -24388,12 +24470,6 @@ ${events}` : prompt;
      * policy that turns bypass off"). Absent on an older side.
      */
     bypassWithheld: literal(true).optional(),
-    /**
-     * With `bypassWithheld`: it was the crew's own Crew actions, Ask first, not
-     * a Claude Code policy, that left the client in ask-first mode
-     * (docs/managed-policy.md, "Approval modes"). Absent on an older side.
-     */
-    askFirst: literal(true).optional(),
     /**
      * The computer that ran the turn stopped or crashed before it ended, as
      * the home's own quit cuts one: no provider failed it, so its messages go

@@ -279,10 +279,14 @@ function addressConfigOf(
   )
     return "unreadable";
   let pinned: KeyObject[] | undefined;
-  if (keys !== undefined) {
+  // An empty list pins no key, as a list left out does: the Windows
+  // template's Disabled deletes the address and empties the keys' own
+  // subkey, which Group Policy leaves in place, and that must read as no
+  // address rather than turn the whole key unreadable. An address beside
+  // it still has no key to verify it, so it stays unreadable below.
+  if (keys !== undefined && !(Array.isArray(keys) && keys.length === 0)) {
     if (
       !Array.isArray(keys) ||
-      keys.length < 1 ||
       keys.length > POLICY_SIGNING_KEYS_MAX ||
       !keys.every((key) => typeof key === "string")
     )
@@ -538,13 +542,25 @@ type RegistryKeyRead = {
 const LIST_ENTRY = /^[1-9][0-9]*$/;
 
 /**
+ * The allow list the Group Policy template writes as a list policy, whose key
+ * the editor empties rather than removes (docs-site/public/policy/Infinitary.admx).
+ * The template's other list, `policyKeys`, reads its emptied key as no keys
+ * where the address is read (`addressConfigOf`).
+ */
+const TEMPLATE_LIST_KEYS: ReadonlySet<string> = new Set([
+  "allowRemoteAccess" satisfies keyof typeof POLICY_KEY_RULES,
+]);
+
+/**
  * A registry key's values as the policy reads them: a REG_DWORD of 0 or 1
  * is a switch, a REG_SZ or REG_EXPAND_SZ a choice, a REG_MULTI_SZ a list, a
  * subkey named for a key whose values are all REG_SZ or REG_EXPAND_SZ named
  * 1, 2, 3... is a list in their order, as Chrome's policies write one, a
  * subkey whose values are all REG_MULTI_SZ is named lists (`autoReview`),
  * each value one list by its name, and a subkey whose values are all
- * REG_DWORD of 0 or 1 is a map of locks by value name. Each item is
+ * REG_DWORD of 0 or 1 is a map of locks by value name. A template list's
+ * subkey with no value sets nothing, as Chrome's policies read an empty list
+ * key. Each item is
  * trimmed, as `reg`
  * prints it, so both readers give the same list; PowerShell reports an
  * expandable string as a string, and Constrained Language Mode cannot tell
@@ -583,6 +599,10 @@ export function registryPolicyObject(read: RegistryKeyRead): Record<string, unkn
             );
       continue;
     }
+    // The Local Group Policy Editor's Disabled, and an Enabled list with no
+    // line, both save a lone delete-every-value entry, which empties the key
+    // a list applied earlier left; that key sets nothing, as no key does.
+    if (entries.size === 0 && TEMPLATE_LIST_KEYS.has(name)) continue;
     const items: [number, string][] = [];
     const locks: Record<string, boolean> = {};
     for (const [entry, value] of entries)

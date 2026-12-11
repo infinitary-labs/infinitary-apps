@@ -9,6 +9,8 @@ import { said, saidLine } from "@shared/i18n/said";
 import {
   acceptedValidation,
   type KeptValidationInput,
+  proofReadHold,
+  runWithCarried,
   validationRevision,
   validationStateRevision,
 } from "@shared/liveValidation";
@@ -17,6 +19,7 @@ import type { RoundLines } from "@shared/provenance";
 import { REVIEW_VERDICT_OF_CODE, renderFinding } from "@shared/rigor";
 import { RISK_DIMENSIONS, RISK_WORDS } from "@shared/risk";
 import { shortTaskTitle } from "@shared/taskTitle";
+import type { SinceRead } from "@shared/work";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { keepAppToolMentions, renderKeptAppToolMentions } from "../axi/appToolWords";
 import { DeviceOutOfReachError } from "../connection/connection";
@@ -128,7 +131,11 @@ export class Reviews {
    * out (`checkedOutHead`), even when an older pull request already records
    * a different head (INF-288).
    */
-  async reviewFacts(builder: TaskRecord): Promise<ReviewBriefFacts> {
+  async reviewFacts(
+    builder: TaskRecord,
+    /** The version a reviewer conversation last read: the facts name the commits and paths since. */
+    since?: string,
+  ): Promise<ReviewBriefFacts> {
     // Only a pull request's page: a batched branch's compare page (INF-4196)
     // is no pull request, and the brief calls this one.
     const prUrl = builder.delivery?.prNumber !== undefined ? builder.delivery.prUrl : undefined;
@@ -139,6 +146,7 @@ export class Reviews {
     let changeReading: string | undefined;
     let filesTree: string | undefined;
     let lines: RoundLines | null | undefined;
+    let sinceRead: SinceRead | undefined;
     let evidenceDir: string;
     // The approved version the builder started on, named only where the read used it.
     let builtOn = this.options.tasks.graph.startedOn(builder);
@@ -161,8 +169,10 @@ export class Reviews {
         builtOn?.head,
         readingBases,
         true,
+        since,
       );
       ({ headSha, changedFiles, changeReading, filesTree } = read);
+      sinceRead = read.since;
       lines = read.changeLines;
       // Named only where that computer read from it: an older one reads from the default branch.
       builtOnHead = read.builtOn;
@@ -222,6 +232,10 @@ export class Reviews {
             readingBases,
           )
         : undefined;
+      sinceRead =
+        headSha && since && since !== headSha
+          ? ((await this.options.workspace.sinceRead(builder.repoDir, since, headSha)) ?? undefined)
+          : undefined;
       evidenceDir = crewmateEvidenceDir(this.options.paths, builder.id);
       // The reading above measured from the branch work goes into; the brief names the same ref.
       const working = builder.repoId
@@ -245,9 +259,10 @@ export class Reviews {
           : undefined;
     const standing = standingOverride(builder.delivery, headSha);
     const proof = builder.delivery?.liveValidation?.runs.at(-1);
-    if (proof)
+    const proofRuns = runWithCarried(builder.delivery?.liveValidation, proof);
+    if (proofRuns.length)
       await verifyKeptValidationEvidence(
-        proof.evidence,
+        proofRuns.flatMap((run) => run.evidence),
         crewmateCardPicturesDir(this.options.paths, builder.id),
         builder.id,
       );
@@ -259,11 +274,14 @@ export class Reviews {
       return machines.sourceFile(device, builder.id, `proof-${name}`, file);
     };
     const proofFiles = await Promise.all(
-      (proof?.evidence ?? []).map(async (item) => ({
-        id: item.id,
-        file: await keptFile(item.file),
-        ...(item.posterFile ? { poster: await keptFile(item.posterFile) } : {}),
-      })),
+      proofRuns.flatMap((run) =>
+        run.evidence.map(async (item) => ({
+          run: run.revision,
+          id: item.id,
+          file: await keptFile(item.file),
+          ...(item.posterFile ? { poster: await keptFile(item.posterFile) } : {}),
+        })),
+      ),
     );
     const validation = builder.delivery?.liveValidation;
     const repair = await this.repairForReview(builder, headSha);
@@ -281,6 +299,7 @@ export class Reviews {
       builderReport: builder.outcome ?? "The builder has not reported yet.",
       evidenceDir,
       changedFiles,
+      ...(sinceRead ? { sinceRead } : {}),
       ...(changeReading ? { changeReading } : {}),
       ...(lines ? { changeLines: roundLinesOf(lines) } : {}),
       ...(filesTree ? { filesTree } : {}),
@@ -293,9 +312,10 @@ export class Reviews {
       validation: validation
         ? {
             ...validation,
-            runs: proof
-              ? [{ ...proof, evidence: proof.evidence.map(({ text: _text, ...item }) => item) }]
-              : [],
+            runs: proofRuns.map((run) => ({
+              ...run,
+              evidence: run.evidence.map(({ text: _text, ...item }) => item),
+            })),
           }
         : undefined,
     };
@@ -1182,7 +1202,7 @@ export class Reviews {
    * review at the version its findings verdict read (INF-9867): `spent`
    * once one report against that verdict was returned. A report that is
    * no `answer` - a check-back or closing words while its work still
-   * moves - is not returned. It is the captain's turn, not the reviewer's,
+   * moves - is `held`, so its wake asks for no steer. It is the captain's turn, not the reviewer's,
    * while that verdict holds an ask-user finding (from the verdict on, so
    * a report landing before the reviewer's card turn is not read early),
    * the reviewer's own Review finding card is up, or the builder's merge
@@ -1194,11 +1214,12 @@ export class Reviews {
   answerReturn(
     builder: TaskRecord,
     answer: boolean,
-  ): "due" | "spent" | "captain" | "backlog" | undefined {
+  ): "due" | "spent" | "held" | "captain" | "backlog" | undefined {
     const review = this.openReviewOf(builder.id);
-    if (!review || !answer) return undefined;
+    if (!review) return undefined;
     // A change waiting in the backlog returns no version to review until a recorded start (#357).
     if (builder.status === "active" && builder.backlogSince != null) return "backlog";
+    if (!answer) return "held";
     const once = this.answerOnce(review, builder);
     if (!once) return undefined;
     if (this.captainDecides(review, builder)) return "captain";
@@ -1241,9 +1262,10 @@ export class Reviews {
    * verdict as an answer at the same version (`answerReturn`; INF-9867: on
    * Dec 6 a builder's no-commit answer to a finding waited on a reviewer
    * that never heard it). `spent` says an answer against this verdict
-   * already went and nothing changed since.
+   * already went and nothing changed since; `again` says this version
+   * already went to the reviewer since its verdict.
    */
-  async returnToReview(builder: TaskRecord, excerpt: string, answer = true): Promise<ReviewReturn> {
+  async returnToReview(builder: TaskRecord, excerpt: string): Promise<ReviewReturn> {
     const review = this.openReviewOf(builder.id);
     if (!review || !builder.delivery?.reviewedAt) return "none";
     if (builder.status === "active" && builder.backlogSince != null) return "backlog";
@@ -1272,11 +1294,36 @@ export class Reviews {
     // newest commit and evidence as its assignment without reading them.
     const unchanged =
       facts.headSha === read.head && revision === read.revision && state === read.stateRevision;
+    // INF-11899 part F: a new run at the version already read, which a read
+    // could only judge inconclusive, waits for the builder's observation or
+    // gap request; the report's receipt told the builder what passes. An
+    // effect asked at this version still goes: only the reviewer clears it,
+    // and the builder may need it to observe the held scenario.
+    const effectToClear = validation?.permissions.some(
+      (permission) =>
+        permission.request.kind === "effect" &&
+        permission.request.head === facts.headSha &&
+        (permission.state === "requested" || permission.state === "approved"),
+    );
+    if (
+      !answered &&
+      !effectToClear &&
+      facts.headSha === read.head &&
+      revision !== read.revision &&
+      proofReadHold(validation)
+    )
+      return "none";
     let once = `review-return:${review.id}:${facts.headSha}:${revision}:${state}${answered ? `:${answered.id}` : ""}`;
     if (!answered && unchanged) {
-      const due = this.answerReturn(builder, answer);
+      const due = this.answerReturn(builder, true);
       if (due !== "due") return due ?? "none";
       once = this.answerOnce(review, builder) ?? once;
+    } else if (this.options.inbox.woken(review.id, once)) {
+      // The steer records its once name but enqueues regardless: a second
+      // report at a version already returned would be read again, as a
+      // second round at the same code, when the reviewer was still reading
+      // or ended its turn without a verdict.
+      return "again";
     }
     await this.host.steer(review.id, {
       facts: {

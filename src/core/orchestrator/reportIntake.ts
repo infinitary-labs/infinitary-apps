@@ -12,6 +12,8 @@ import {
   type KeptValidationInput,
   keptValidationInputSchema,
   type LiveValidation,
+  proofReadHold,
+  runWithCarried,
   type ValidationAllowance,
   type ValidationForgeWrite,
   validationRevision,
@@ -34,7 +36,7 @@ import { ORDINARY_NOTE_READ_ACK } from "../prompts/cardContract";
 import type { FollowupInput } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
 import { keptYeses } from "../tasks/alreadyAllowed";
-import { retiredCheckAsks } from "../tasks/liveValidation";
+import { type BranchPublication, retiredCheckAsks } from "../tasks/liveValidation";
 import { DELIVERED_ASK_LIMIT, deliveredAsk, type WholeAsks } from "../tasks/reportEntry";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
 import { resultRefusal } from "../tasks/taskResult";
@@ -44,7 +46,7 @@ import { crewmateAnswerAsk } from "./answerDelivery";
 import type { AskEnding } from "./askEnding";
 import { cardEmitter, crewmateCardId } from "./cardEmit";
 import type { CardService } from "./cardService";
-import { checkedOutHead } from "./checkedOutHead";
+import { checkedOutHead, otherCheckedOutBranch } from "./checkedOutHead";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { type PersonalBriefFacts, renderFollowupBrief } from "./intentBrief";
@@ -177,10 +179,11 @@ export class ReportIntake {
   }
 
   verifyValidationEvidence(taskId: string): void {
-    const run = this.options.tasks.get(taskId)?.delivery?.liveValidation?.runs.at(-1);
-    if (run)
+    const state = this.options.tasks.get(taskId)?.delivery?.liveValidation;
+    const runs = runWithCarried(state, state?.runs.at(-1));
+    if (runs.length)
       verifyKeptValidationEvidenceSync(
-        run.evidence,
+        runs.flatMap((run) => run.evidence),
         crewmateCardPicturesDir(this.options.paths, taskId),
         taskId,
       );
@@ -303,6 +306,17 @@ export class ReportIntake {
           },
           options,
         );
+  }
+
+  /**
+   * The project and branch this task's version is published from: the
+   * branch its working copy has checked out, read beside its head, which a
+   * crewmate may have moved off the task's own branch (`otherCheckedOutBranch`).
+   * A publication approval is tied to it (docs/delivery-rigor.md).
+   */
+  private async publishedFrom(record: TaskRecord): Promise<BranchPublication | undefined> {
+    const branch = (await otherCheckedOutBranch(this.options, record)) ?? record.branch;
+    return record.repoId && branch ? { repoId: record.repoId, branch } : undefined;
   }
 
   async validationHead(record: TaskRecord): Promise<string> {
@@ -437,7 +451,7 @@ export class ReportIntake {
       head,
       ...(builder
         ? { reviewer: task.id, assignment: record.delivery?.validationAssignment }
-        : { allowances: kept }),
+        : { allowances: kept, publication: await this.publishedFrom(current) }),
     });
     if (currentHead !== undefined)
       this.options.tasks.delivery.recordChangeEvidence(owner.id, { validationHead: currentHead });
@@ -468,7 +482,10 @@ export class ReportIntake {
       !declaration.stop
     )
       return `Validation ${input.kind} recorded at ${recordedAt}.${approvedFrom || " This records facts, not a finished-work report or permission."} Continue the task; report when the first mate must act.`;
-    return `${this.recordExplicitReport(task, text, summary, declaration, responseText)} Validation recorded at ${recordedAt}.${approvedFrom}`;
+    // INF-11899 part F: a run no read could judge past inconclusive says so
+    // at once, with what passes, instead of waiting on a reader.
+    const held = input.kind === "run" ? proofReadHold(recorded) : undefined;
+    return `${this.recordExplicitReport(task, text, summary, declaration, responseText)} Validation recorded at ${recordedAt}.${approvedFrom}${held ? ` ${held.words}` : ""}`;
   }
 
   /**

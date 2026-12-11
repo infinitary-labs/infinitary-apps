@@ -342,6 +342,15 @@ export type MergeAuthorization = {
   /** What the newest run stopped on while it stands. */
   waiting?: { on: MergeWait; head?: string; at: number };
   /**
+   * The newest send-back from the project's batch of a version this approval
+   * covers (`head`, at `at`; docs/forge.md, "A change sent back"). Its
+   * crewmate owes it a repair until a repair is accepted after it or,
+   * when the approval already covered a newer version than the one sent
+   * back, until it declares that newer version answers it (`answered`).
+   * While it is owed the kept merge does not rest (`keptMergeRests`).
+   */
+  sentBack?: { head: string; at: number; answered?: number };
+  /**
    * The version the host's own merge queue took under this approval: the
    * host merges or removes it, and no later run sends that version again
    * on its own, whatever it stopped on since. `removed` is when the app
@@ -519,6 +528,13 @@ export type TaskDelivery = {
    * the number group and refreshed by each reading; the change record's base.
    */
   prBase?: string;
+  /**
+   * The task's earlier own branches, oldest first, each with the tip it was
+   * left at, when its builder declared the work rebuilt on another branch
+   * (`check_change` rebuild, docs/forge.md "A rebuild on a new branch").
+   * The move deletes neither branch; this names where the old work stays.
+   */
+  formerBranches?: { branch: string; head?: string; at: number }[];
   /** The PR head the last CI read saw, or the assigned commit on an independent review task. */
   headSha?: string;
   /**

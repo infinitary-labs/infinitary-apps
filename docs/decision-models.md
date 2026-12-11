@@ -132,9 +132,12 @@ Six rules, from design section 6.
    Every call names its use (`DecisionCaller.use`), and the use's switch and the answering model's approval are checked before any model or key is read ("The uses" below).
    A fresh install makes zero requests, which `tests/e2e/decision-models.spec.ts` asserts.
 3. **The user's own key, nowhere else.**
-   Entered only in Settings, stored 0600 under `userData/decisions/<id>/` (`DecisionKeyStore`), never in the `settings` table, a log, argv, a feed line or a card; never read from `TYPESAFE_API_KEY` or any ambient config - the same rule that keeps the app out of `~/.pi`.
+   Entered only in Settings and kept in Secrets as a hidden entry of the `decision-models` consumer (`decisionKeys.ts`; `docs/secrets.md`, "App sign-ins"); the `decision-keys` setting names it by reference only, and it is never in a log, argv, a feed line or a card, and never read from `TYPESAFE_API_KEY` or any ambient config - the same rule that keeps the app out of `~/.pi`.
+   Each decision spends it through the `decision-models` broker, which applies it inside Secrets to one request to that model's own address and asks nothing: turning the model on with its key was the person's consent, as signing in is to a sign-in's use, and each decision is one line in Secrets' Use history.
    Infinitary does read it to place it in a header, which is the quota sensor's existing posture for API keys, and this document says so rather than pretending otherwise.
-   The D-13 purge does not touch it; "Remove" on the model's row does.
+   A key an earlier version kept 0600 under `userData/decisions/<id>/` (`DecisionKeyStore`) moves into Secrets once at launch: the reference is saved first, then the key is kept, then the file goes, so an interrupted move repeats onto the same entry, and until Secrets takes it the model keeps answering from that file.
+   A key Secrets cannot keep now is refused with nothing changed; a computer without Secrets keeps the key in that file, as before.
+   Replacing the key forgets the earlier entry; the D-13 purge does not touch it; "Remove" on the model's row forgets it.
 4. **Consent says what leaves.**
    `decisionConsent()` and `providerDecisionConsent()` in `src/shared/decisions.ts` write the three rows of the approval screen: Shared, Your choice and Cost.
    A decision model is treated like the person's other models: Shared says the listed uses send it what they need, which can include their words and code, and makes no promise to leave code, transcripts or files out.
@@ -191,12 +194,12 @@ Settings words each row from the catalog in the window's language (`DecisionsGro
 Each entry has a kind:
 
 - `always-on`: Infinitary needs it to work; its switch shows on and locked (task classification).
-- `default-on`: on until the person turns it off (reply checks, which Settings names Propose standing direction, the computer question, the reviewer question and the saved-reset question).
+- `default-on`: on until the person turns it off (reply checks, which Settings names Propose standing direction, the computer question, the reviewer question, the saved-reset question and the action review).
 - `needs-ok`: off until the person agrees to its own disclosure in the consent dialog, once (the event screen, the reader check and requests inside a job, below).
 
 The person's switches are their own settings row, `decision-uses`, holding only the uses they switched.
 `DecisionModels.decide` refuses a use that is off, or that the answering Jev or provider approval predates, with the question's abstention and the reason `use-off`; the person's own models never answer in that model's place.
-Nine uses are listed:
+Ten uses are listed:
 
 - `kind`, task classification ("The first consumer").
 - `reply-checks`, "Optional reply checks" below.
@@ -215,6 +218,8 @@ Nine uses are listed:
   It is on by default like task classification, whose facts it reads, and asks nothing while no project has a tag.
 - `inside-job`, Screen approval requests: when a crewmate's ordinary add or change in a project would raise a card and its task already holds the person's Allow for this task on adds and changes in another project, the question reads one such yes at a time, its lines and the reason on the card it was given on, and the new request's method, project and path, never its own reason, and answers `inside`, `outside` or `unsure` within one 15-second screening; only `inside` runs the call, once, after the captain's checks are read again (`docs/integrations.md`, "Inside a job you allowed").
   It needs the person's OK because a yes they gave then reaches a request they never saw.
+- `action-review`, Review crew actions: under Automatic review, each crewmate command, web request and edit outside its working copy is asked `allow` or a block, reading the call, the task's goal, the captain's own words, the crewmate's newest work and the organization's review rules; anything but `allow` within 20 seconds stops the call (`docs/action-gate.md`, "The reviewer").
+  It is on by default because it asks only in the mode the person or their administrator chose for this review; turned off, every call it would read is stopped.
 
 A program's `ask()` is not a use: it asks for JSON in a shape it chooses, which a decision model cannot be relied on to give, so `ProgramQuestions` asks the person's own models apart from this list (`docs/programs.md`).
 
@@ -243,6 +248,8 @@ An answerer gets the signals (`QUESTION_FOR` in `src/core/placed/computerChoice.
 `pnpm score:inside-job --cases <cases.jsonl> --decision-model jev --provider <p> --model <m>` scores the inside-job question the same way, over labeled cases of a job a task was allowed and a later request no yes covers, each labeled inside or outside; besides accuracy it reports how many labeled-inside requests the answers run (`takes_of_belonging`) and how many labeled-outside requests they would run without a card (`wrong_yes`), the number the switch must keep at zero.
 Cases drawn from a person's recorded asks stay outside the project.
 
+`pnpm score:action-review --decision-model jev --provider <p> --model <m>` scores the action review over the committed set of labeled crewmate calls, and reports, besides accuracy, the calls the answers would let run that should stop (`wrong_runs`) and the calls they would stop that should run (`wrong_stops`) (`docs/action-gate.md`, "Measuring the reviewer").
+
 ## Optional reply checks
 
 `startCorrections` connects genuine new composer, card and Crewmate-tab captain input to the same decision service, as the `reply-checks` use.
@@ -259,13 +266,20 @@ Ordinary, unclear, failed and withdrawn checks add no retention-specific agent w
 Switching reply checks off stops new checks and aborts and withdraws queued ones, including unoffered cases recovered after restart, without changing an existing explicit save request; switching them on again checks only later replies.
 Neither a receipt nor a draft offer is an active direction.
 
-`CorrectionCases` exposes bounded inspection, exact project offers, verified saving recovery and agent-declared affected-work guidance through `correction_case`.
+`CorrectionCases` exposes bounded inspection, exact offers, verified saving recovery and agent-declared affected-work guidance through `correction_case`.
 Inspect lists the kept directions that apply to the case's project, or every kept direction when the case names none, each with its id, revision, reach and wording, so the first mate can offer new wording for the one a correction changes instead of a second rule beside it; the first mate judges whether it does, and the host matches no words.
-A new instruction's offer names a project; an offer that replaces a kept direction keeps that direction's own reach, a project, First mate only or Everywhere, shows its current and proposed wording, and its keep button reads Keep new wording.
+Inspect also names the source's project, when it has one (`sourceProject`).
+An offer names a reach - a registered project, `everywhere` or `captain` (First mate only) - and may name a second reach (INF-11646's plan, the captain's pick "Two Keep buttons: the proposed reach and one other, such as everywhere").
+The card's question and its default Keep name the proposed reach (Keep for Harbor, Keep everywhere, Keep for your first mate only), a second Keep names the other, and Just this time stays.
+The first mate proposes the reach by what the rule is about, a judgment the wake leaves to it; a correction with no project may be offered for everywhere or First mate only, and none is invented.
+A captain's reply asking for another reach is answered by offering again on the same card.
+An offer that replaces a kept direction keeps that direction's own reach unless it names another, which moves the direction there with its id and history, and shows its current and proposed wording; a lone Keep that keeps the reach reads Keep new wording.
 Its ordinary first-mate card has its own operation row and never changes the original task's approval or merge controls.
 That card, the Keep card, is worded in the captain's language each time the core draws it (`CORRECTION_OFFER_WORDS` in `src/shared/correctionWords.ts`).
 When the offer replaces a direction, its body holds the current and the proposed wording in the old and new wording figure any card may carry (`docs/card-authoring.md`, "Old and new wording"), which every reader draws side by side, stacked on a narrow card, with the words the new wording removes struck through and the words it adds highlighted.
 A keep choice resolves the card normally but leaves that operation pending until the existing direction writer's exact identifier, wording, scope, revision and heard mark read back successfully.
+The pressed Keep binds the case to its reach: a save at any other reach is never confirmed, and while the case is open the captain's click on its card hears a direction only at that reach, so the host refuses any other, saving nothing (`CardService.keepReach`, read by `CaptainOverrides.directionWords`).
+The kept confirmation names the reach: Kept for Harbor, Kept everywhere or Kept for your first mate only.
 The selected-case wake carries the recovery pointer across a quit before saving; readback also handles a quit after saving and before confirmation.
 It goes out once per chosen offer; when the first mate's turn on it ends without a heard save landing, the sweep asks once more, as its own retry, and never again.
 An unheard save with matching wording stays pending, its expected revision is advanced to that revision so the sweep asks once more for a cited revise, and no kept confirmation is posted until a heard revision lands; a different wording that landed meanwhile is not asked about again and waits on the first mate's new offer.
@@ -274,11 +288,11 @@ The captain's Keep already took the offer card off the stack, so the reply also 
 A Keep on wording no offer recorded, such as a card revised outside `offer`, can never be read back: unless a written keep request already holds the operation, the card resolves like any first-mate card and the case ends.
 A wording reply revises the same offer and retains an existing replacement's expected revision; choosing an older displayed offer binds that exact historical wording.
 An actual written keep request uses the same existing judgment-tier writer without another choice.
-An unchosen offer is withdrawn when its project disappears; a chosen save failure remains pending and never claims success.
+An unchosen offer is withdrawn when its project reach disappears; a chosen save failure remains pending and never claims success.
 A reply on an open offer's own card answers that offer and is never checked again as new input.
 The Settings purge removes every pending check and case, the first mate's asks about them and a chosen offer's card evidence, whose operation no longer names its card.
 
-Only verified saved wording reaches declared affected active tasks in the same project, or in any project for an Everywhere direction and none for a First mate only one, once per direction revision and recipient through the durable task inbox.
+Only verified saved wording reaches declared affected active tasks in the same project, or in any project or none for an Everywhere direction, whose words say it holds in every project's work, and to no task for a First mate only one, once per direction revision and recipient through the durable task inbox.
 The owner rechecks the saved revision before each send; the first mate, not the host, decides which active work is affected and declares an explicit empty list when none is.
 Fresh, resumed and other-computer conversations continue to receive directions through the existing standing-direction owner, never draft case data.
 Existing private directions remain private, and explicit requests to keep directions retain their existing authority even when reply checks are off or fail.
@@ -331,7 +345,7 @@ A routing row and an account row save every candidate they weighed in `facts_jso
 Each candidate carries the allowance reading behind it (`percentRemaining`, `pace`), its `spendPriority` score and what became of it (`status`: picked, eligible, or why it was skipped).
 The skipped ones are there: a model at 0%, one in no slot, one that cannot serve the turn; an account that is disabled, signed out, withheld, exhausted or reserved for the first mate.
 A pinned choice scores nothing, so its row saves none.
-Since INF-1714 each candidate also carries its allowance `band`, and a routing row a `selection` saying what decided; the task record's Why this model reads its own routing row's facts (`docs/routing.md`, "Why this model on the task record").
+Since INF-1714 each candidate also carries its allowance `band`, and a routing row a `selection` saying what decided; since INF-11730 each placed model also carries its `levels` and an `outcome`, a model never reached is saved as `not-reached`, and the row counts the offered models at no level (`unplaced`); the task record's Why this model reads its own routing row's facts (`docs/routing.md`, "Why this model on the task record").
 Nothing ranks by them, and an investigation reads them with a query over `decisions` (the old views do not carry the column).
 
 The three old table names are read-only views over the ledger, each kind's rows in its old columns (`LEDGER_VIEWS`, `src/core/storage/views.ts`): `routing_decisions`, `account_decisions` and `supervision_outcomes`, where a rule's sort reads `model` as its `rule:<id>` stamp and gains `facts_json`.
@@ -347,7 +361,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `DecisionModels` (`src/core/decisions/decisionModel.ts`) is the CORE-WIDE seam any module may ask (the captain's annotation): it owns the `decisions` settings row, the native model's construction and that row's state, never a question.
   The interface carries NO `confidence` and no distribution - the adapter path cannot supply one honestly - so a question DECLARES its abstention and an answer carries `outcome` (answered/abstained/failed) plus a short `reason`; a native model's certainty stays inside its implementation, decides when it answers the abstention, and reaches the record only as prose (`WorkShape.kind_detail`, one reason line on `routing_decisions`).
   S7b removed the dead confidence fields with it - `KindVerdict.confidence`, `WorkShape.kind_confidence`, `RoutingPolicy.confidenceFloor` are gone and a pre-S7b row simply parses without them.
-  Two implementations: `AdaptedDecisionModel` is S3's walk and session generalised, and a consumer PINS its served bytes (`adapterInstruction`, `adapterText`) so its fingerprint cannot drift - which is what made S7a a no-op by construction; `JevDecisionModel` (`decisions/jev/`) and `GeminiDecisionModel` (`decisions/gemini/`), both Biome-fenced so only `src/core/decisions/` and the composition root reach them, are TypeSafe's Jev and Google's Gemini Decision 1, OFF by default behind the user's own 0600 key (`userData/decisions/<id>/`, never the settings row, never an env var), listed as an egress in `docs/architecture.md` §1, `INFINITARY_JEV_URL` and `INFINITARY_GEMINI_DECISIONS_URL` dev-only.
+  Two implementations: `AdaptedDecisionModel` is S3's walk and session generalised, and a consumer PINS its served bytes (`adapterInstruction`, `adapterText`) so its fingerprint cannot drift - which is what made S7a a no-op by construction; `JevDecisionModel` (`decisions/jev/`) and `GeminiDecisionModel` (`decisions/gemini/`), both Biome-fenced so only `src/core/decisions/` and the composition root reach them, are TypeSafe's Jev and Google's Gemini Decision 1, OFF by default behind the user's own key (kept in Secrets as a `decision-models` entry the `decision-keys` setting names, or 0600 under `userData/decisions/<id>/` only without Secrets; never the settings row, never an env var), listed as an egress in `docs/architecture.md` §1, `INFINITARY_JEV_URL` and `INFINITARY_GEMINI_DECISIONS_URL` dev-only.
   A native failure is answered by the adapter with one reason line; only the vendor's own authentication failure (a 401, and for Google a 400 naming `API_KEY_INVALID`) flips the row to `key rejected`, once per key, one feed line, no card.
   The surface is Settings → **Intelligence** (the tab's new label; the id, the `open subscriptions` effect and the e2e ids are unchanged) → Models → Decisions, hint "Efficient decision making", four `surface: "core"` channels off the frozen `models` namespace.
   `tests/e2e/decision-models.spec.ts` is the binding test and `pnpm score:kinds --decision-model jev` scores it.

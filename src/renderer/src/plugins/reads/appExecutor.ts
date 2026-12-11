@@ -93,6 +93,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:window:captain-on-phone": () => () => {},
   // A paired view started this computer's update: the update notice subscribes directly.
   "inf:update:asked": (_channel, listener) => window.infinitary.update.onAsked(listener),
+  // The yes at this computer: its sheet subscribes directly.
+  "inf:local-yes": (_channel, listener) => window.infinitary.localYes.onChange(listener),
   "inf:auth:prompt": (_channel, listener) => window.infinitary.auth.onPrompt(listener),
   "inf:auth:notice": (_channel, listener) => window.infinitary.auth.onNotice(listener),
   // Personal extensions (talk-to-personalize Step 2): no read names these
@@ -135,10 +137,15 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:devices:sign-in": (_channel, listener) => window.infinitary.devices.onSignIn(listener),
 };
 
-/** The recorded feed as last presented, for the host's checked line pointing. */
+/**
+ * The recorded feed as last presented, for the host's checked line pointing:
+ * as the app's own Activity reads it and as a panel reads it, whose lines
+ * name each Claude account without its sign-in email (`ReadGrant.panel`).
+ */
 let presentedFeed: readonly PanelFeedLine[] = [];
+let presentedPanelFeed: readonly PanelFeedLine[] = [];
 export function feedOnScreen(): readonly PanelFeedLine[] {
-  return presentedFeed;
+  return [...presentedFeed, ...presentedPanelFeed];
 }
 
 /**
@@ -249,7 +256,7 @@ export function firstmateReadApi(): ReadApi {
       }
       return value;
     },
-    present: (name, value) => {
+    present: (name, value, grant) => {
       const { cards } = useShellStore.getState();
       if (name === "tasks.board") {
         return projectBoard(rememberBoard(value as TaskBoard));
@@ -257,10 +264,12 @@ export function firstmateReadApi(): ReadApi {
       if (name === "feed.recent") {
         // Each line the app saved as a fact is worded now, in the window's
         // language (docs/i18n.md, "Saved facts"); a panel reads the words.
-        presentedFeed = (value as FeedLine[]).map(({ said, ...line }) =>
+        const lines = (value as FeedLine[]).map(({ said, ...line }) =>
           said ? { ...line, text: wordedLine({ text: line.text, said }) } : line,
         );
-        return presentedFeed;
+        if (grant?.panel) presentedPanelFeed = lines;
+        else presentedFeed = lines;
+        return lines;
       }
       if (name === "tasks.detail") return presentTask(wordedActivity(value as TaskDetail), cards);
       if (name === "tasks.search") rememberFound(value as TaskView[]);

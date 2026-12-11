@@ -6,6 +6,7 @@ How it looks and reads is the design skill's `components/devices/JoinAnotherMac`
 
 When the administrator sets `disableRemoteAccess`, this computer cannot become a view or connect to another first mate.
 Turning it on closes a remote view already connected; this computer’s own window remains available.
+An `allowRemoteAccess` list without `computer-windows` does the same for windows alone: another computer's window cannot control this first mate, this computer cannot become a view, and Settings → Devices offers no other first mate to add (`docs/managed-policy.md`, "Remote access by kind").
 
 ## What this app is
 
@@ -247,6 +248,10 @@ The switcher lists "Take over from MacBook Pro" under its row that cannot be pic
 The row there carries a Take over button beside the same line and the line saying when this computer's copy is from (`settingsTakeOverSay`), which its question keeps, asks in place as the section does, and takes over through that first mate's link in the background (`inf:devices:take-over` with its id); the window stays on the first mate it shows, and any other row's Take over is refused.
 Until that computer said what taking over needs (`TakeOverOffer.ready`), the row shows the never-told line (`settingsTakeOverNeverTold`) beside a disabled Take over, and the switcher's item shows the same line and cannot be picked (`aria-disabled`, still reached from the keyboard).
 A launch that opens as its own app while control is off shows its own first mate, so its window offers no Take over; a phone can still ask that computer.
+
+The same cut comes from the first mate's computer when its own policy asks for a yes before another device drives it and this device holds none (`docs/managed-policy.md`, "A yes on this computer"): the window reads it as control off, the link dials again at its slowest wait, and once the person there allows it the next dial connects.
+That computer's own window shows each ask in a sheet over everything (`LocalYesSheet`): the device, what it asks to do and for how long, with Not now focused first and Allow a Tab away; Escape is Not now.
+A window that runs work here for another first mate shows that work's asks in the same sheet, read from the work's `local-yes.json` and answered through its door (`WorkLocalYes`).
 
 ### Setting its work up again
 

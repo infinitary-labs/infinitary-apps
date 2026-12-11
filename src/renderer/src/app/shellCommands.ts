@@ -184,6 +184,9 @@ const browserControlButton = (entryId: string) =>
 const moveComputerButton = (entryId: string) =>
   shownPart(entryId, "[data-record-move-open]:enabled");
 
+/** The shown record's Model value, a button where its model menu may switch the task. */
+const modelMenuButton = (entryId: string) => shownPart(entryId, "[data-record-model-menu]");
+
 const closeDoneButton = (entryId: string) => shownPart(entryId, "[data-record-close-done]:enabled");
 
 /** The shown record's Edit tags, on its Info tab while its project has tags. */
@@ -538,6 +541,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.thread-new": () => toShownPart(threadJumpButton, (button) => button.click()),
   "cards.sound": () => toShownPart(soundToggle, (button) => button.click()),
   "cards.show-info": () => toTab("cards.show-info"),
+  "cards.show-timeline": () => toTab("cards.show-timeline"),
   "cards.show-cards": () => toTab("cards.show-cards"),
   "cards.show-files": () => toTab("cards.show-files"),
   "cards.show-activity": () => toTab("cards.show-activity"),
@@ -554,6 +558,8 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "browser.card": () => toShownPart(browserCardBack, (button) => button.click()),
   // The click itself: the picker opens with focus on its first computer.
   "task.move-computer": () => toShownPart(moveComputerButton, (button) => button.click()),
+  // The click itself: the menu opens with focus on the level the task runs at.
+  "task.switch-model": () => toShownPart(modelMenuButton, (button) => button.click()),
   // The click itself: the one confirm opens with focus on Cancel.
   "task.close-done": () => toShownPart(closeDoneButton, (button) => button.click()),
   // The click itself: the menu opens with focus on its first tag.
@@ -785,6 +791,11 @@ export function openWebSearchServices(): void {
   openSettingsAt("subscriptions", "[data-web-search-remove], [data-web-search-add]");
 }
 
+/** Settings → Intelligence at the Decisions row's menu, where a decision model's key is replaced or removed. */
+export function openDecisionModels(): void {
+  openSettingsAt("subscriptions", '[data-decision-row="answerer"] button');
+}
+
 /** The tab's first control: a row's disclosure, or an add chip with nothing connected. */
 const INTEGRATIONS_FIRST = "[data-integration-toggle], [data-integration-add]";
 
@@ -844,6 +855,10 @@ function windowFacts(s: ShellState): WindowFacts {
     taskMove: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && moveComputerButton(id) !== null;
+    })(),
+    taskSwitchModel: (() => {
+      const id = shownEntry(useShellStore.getState())?.id;
+      return !!id && modelMenuButton(id) !== null;
     })(),
     taskCloseDone: (() => {
       const id = shownEntry(useShellStore.getState())?.id;

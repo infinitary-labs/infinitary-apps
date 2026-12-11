@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "f87bb8fc09cdf743"
+    "d608133600d87806"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -44,6 +44,8 @@ source:
     "b5ee4ecde9b11381"
   "#web-search":
     "10c7499e6c2c21a0"
+  "#image-generation":
+    "1809c6fdaa40e69e"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: 訂閱方案與額度
@@ -123,19 +125,16 @@ Infinitary 執行的是 Antigravity CLI，Google 將它與 Antigravity 應用程
 
 配對的工作電腦也可以使用自己安裝的 Antigravity 和自己的 Google 登入。
 更新兩台電腦後，在該電腦的新增帳號選項中選擇 **Antigravity**。
-在主電腦上開啟 Google 連結並將代碼貼回設定，即可在工作電腦上將該帳號登入到它自己的資料夾。
-要切換工作電腦的 Google 帳號，請在它的帳號選單中選擇 **使用其他 Google 帳號登入**；這會登入到該帳號自己的資料夾，該電腦終端機中的 Antigravity 維持不變。
 登入之前，Infinitary 會顯示 Google 條款的內容：條款允許其他應用程式不加修改地執行 Antigravity，只有你的船員在它上面執行；如果 Google 認定某種用法違反條款，可以暫停你的 Antigravity 存取權，你可以提出申訴。
-Antigravity 自己的 Google 登入會將每個帳號登入到 Infinitary 內各自的專用資料夾，與終端機中的 Antigravity 登入分開，因此 Infinitary 絕不會看到你的密碼或權杖。
-你可以連線多個 Antigravity 帳號——每個都必須是你自己的 Google AI 方案——每列只顯示方案等級與你取的名字，從不顯示你的 Google 位址。
-每台電腦同一時間只有一個 Antigravity 帳號處於目前狀態，Infinitary 從不自動在帳號之間輪換。
-一台電腦有兩個或更多帳號時，設定中的 **智慧等級** 會把它們顯示為標著 **一次一個** 的一組，正在使用的帳號旁邊的圓點亮起，其他帳號顯示 **非目前**。
-要切換，請按另一個帳號的圓點，或在它的選單中選擇 **設為目前** 並確認；也可以在目前帳號額度用盡時點擊切換卡片。
-既有的 Antigravity 帳號會繼續使用終端機的登入，直到你在 Infinitary 顯示的卡片上再登入一次。
-Infinitary 會在啟動時、每隔幾小時以及你在設定中開啟 **智慧等級** 時詢問 Antigravity 你的使用中方案提供哪些 Gemini 模型，不傳送任何訊息，所以 Google 為使用中方案新增的模型會自動出現；其他 Antigravity 列只會在你從其選單選擇 **檢查新模型** 時檢查。
+Infinitary 在每台電腦上使用 Antigravity CLI 已登入的 Google 帳號，不儲存自己的登入，因此永遠看不到你的密碼或權杖。
+如果 Antigravity CLI 還沒有登入，**使用 Google 登入** 會啟動它自己的登入：開啟 Google 連結並把代碼貼回設定；如果是工作電腦，就在主電腦上操作。
+每台電腦連接一個 Antigravity 帳號，它必須是你自己的 Google AI 方案；其所在列顯示你的方案等級和你取的名字，從不顯示你的 Google 地址。
+要使用其他 Google 帳號，請在這台電腦上用該帳號登入 Antigravity CLI；Infinitary 會跟隨它。
+請先停止那台電腦上的所有 Antigravity 工作，因為正在執行的 Antigravity CLI 可能會把先前的帳號寫回去。
+如果你在一台電腦上連接過多個 Antigravity 帳號，Infinitary 會保留目前使用的那個，移除其他帳號，刪除它先前儲存的 Antigravity 登入，並用一張卡片告訴你。
+Infinitary 會在啟動時、每隔幾小時以及你在設定中開啟 **智慧** 時詢問 Antigravity 你的方案提供哪些 Gemini 模型，不傳送任何訊息，因此 Google 新增到你方案中的模型會自動出現。
 Antigravity 的 Orchestrator 模型只能在 Antigravity 內使用，因此不包含在內。
-要在既有列上使用其他 Google 帳號，請在帳號選單中選擇 **使用其他 Google 帳號登入**；它會登入到該列自己的資料夾，不影響終端機中的 Antigravity。
-船員使用中帳號工作時，它的額度每五分鐘讀取一次；其他 Antigravity 帳號只在你開啟 **智慧等級** 或按下 **重新整理** 時讀取，以及在使用中帳號用盡時讀取一次，以便切換卡片列出仍有餘量的帳號。
+它的額度在你的船員使用它時每五分鐘讀取一次，你開啟 **智慧** 或按 **重新整理** 時也會讀取。
 
 ## 查看方案額度 {#read-your-plans-allowance}
 
@@ -397,6 +396,20 @@ Infinitary 將金鑰保存在 [機密](/zh-hant/secrets/) 中，每次搜尋時�
 該服務隨後出現在清單中你的方案之後、Exa Free 之前，並有自己的開關。
 如果服務拒絕了你的金鑰，它的列會說明：請移除該服務，然後用可用的金鑰重新新增。
 要移除服務，在它的列上選擇 **移除**，再選擇 **移除服務**；Infinitary 會忘記它的金鑰。
+
+## 圖像生成 {#image-generation}
+
+在 **智慧等級** 底下，**網頁搜尋** 之後的 **圖像生成** 列出你的船員可以用來生成圖片的來源，每個都有一個開關。
+
+- **Codex** 透過你的 Codex 方案用 OpenAI 的圖像模型生成圖片，計入其額度；船員的提示詞和它指定的圖片會傳送給 OpenAI。在這台電腦或執行你工作的電腦上連接了付費方案的 Codex 訂閱時才會顯示。
+
+它預設為開啟。
+當工作需要圖片時，例如圖示、精靈圖或插圖，船員會生成一張，並在其工作副本或任務資料夾中儲存為新的 PNG，絕不覆寫既有檔案。
+使用前，它會先查看每張圖片。
+在你另一台電腦上工作的船員會在那台電腦上，用那裡連接的 Codex 訂閱生成圖片。
+Codex 免費方案不能生成圖片；方案額度用完後，除非該帳號開啟了 **用點數繼續**，你的船員不會再用它生成圖片。
+關閉開關後，你的船員就沒有生成圖片的工具。
+Tab 可移到開關，Space 可開啟或關閉它。
 
 ## 長對話 {#long-conversations}
 

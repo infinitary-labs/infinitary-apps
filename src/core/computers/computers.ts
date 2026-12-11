@@ -23,10 +23,11 @@ import type {
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { NamingRule } from "@shared/runbooks";
-import type { ComputerSignIns, LimitRefusal, SignInPlace } from "@shared/signIns";
+import type { AntigravityMoved, ComputerSignIns, LimitRefusal, SignInPlace } from "@shared/signIns";
 import type { ContractChangeName } from "../connection/contractChanges";
 import type { AuthInteractionBridge } from "../pi/piAuth";
 import type { CustomTokenConnection } from "../quota/readerless";
+import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { copyKeeper } from "../workspace/copyKeeper";
@@ -101,6 +102,8 @@ export type SignInsNow = {
   limitRefused?: readonly LimitRefusal[];
   /** Its enabled custom connections with a token command and no allowance reader (`readerlessOf`); absent, none. */
   readerless?: readonly CustomTokenConnection[];
+  /** What its start's move onto one Antigravity account did (`AntigravityHome.moved`); absent, nothing moved. */
+  antigravityMoved?: AntigravityMoved;
 };
 
 /** Interactive sign-in bridge supplied by the dispatcher for home-side account sign-ins. */
@@ -237,6 +240,11 @@ export class ComputerPort {
   /** The home for null, or the computer that runs work with that id. */
   at(deviceId: string | null): Computer {
     return deviceId === null ? this.home : this.there(deviceId);
+  }
+
+  /** The computer a crew machine id names: the home for `LOCAL_MACHINE_ID`. */
+  atMachine(machineId: string): Computer {
+    return this.at(machineId === LOCAL_MACHINE_ID ? null : machineId);
   }
 
   /**

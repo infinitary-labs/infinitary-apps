@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import { CONNECTION_PORT } from "@shared/connection";
+import { COMPUTER } from "@shared/deviceNames";
 import { type DeviceGrant, type HomeFirewall, PAIRING_LINK_ALSO_MAX } from "@shared/devices";
 import { isFileOrderChannel } from "@shared/files";
 import { isHomeMoveOrderChannel } from "@shared/homeMove";
@@ -15,9 +16,11 @@ import { KEPT_FILES_ORDER } from "@shared/keptFiles";
 import { KEPT_JOB_ORDER } from "@shared/keptJobs";
 import { LEFT_BEHIND_ORDER, leftBehindOrders } from "@shared/leftoverPrograms";
 import { LOAD_ORDER } from "@shared/load";
+import { UNKNOWN_VERSION } from "@shared/localYes";
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
 import { PLACEMENT_FACTS_ORDER } from "@shared/placement";
-import { runComingSoonProviders } from "@shared/providers";
+import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
+import { someRemoteAllowed } from "@shared/remoteAccess";
 import {
   DISK_ORDER,
   FSEVENTSD_AUTO_OFF_ORDER,
@@ -49,6 +52,7 @@ import {
   tailscaleOrders,
   tailscaleTargetsOf,
 } from "@shared/tailscale";
+import { TERMINAL_STEP_ORDER, terminalStepOrders } from "@shared/terminalStep";
 import { worktreesDirOf } from "@shared/work";
 import { browserOrders, isBrowserOrderChannel } from "@shared/workBrowsers";
 import {
@@ -94,7 +98,7 @@ import {
   ReachListener,
 } from "../homeMove/reach";
 import type { FreeBytes } from "../homeMove/space";
-import type { HostCapabilities, HostChildSpawner, HostKeychain } from "../host";
+import type { HostCapabilities, HostChildSpawner, HostKeychain, HostNotifications } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { diskPausesAt } from "../placed/diskPauses";
@@ -110,6 +114,12 @@ import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import type { ShellGroups } from "../placed/shellGroups";
+import { hostPlatform } from "../platform";
+import { createLocalYes } from "../policy/localYes";
+import { LocalYesDoorServer } from "../policy/localYesDoor";
+import { localYesNotices } from "../policy/localYesNotices";
+import { gateHomeOrder } from "../policy/localYesOrders";
 import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import { policyForHome, reportPolicy } from "../policy/reportPolicy";
@@ -134,6 +144,7 @@ import { runKeptJobHere } from "../tasks/keptRunning";
 import type { LeftBehindHere } from "../tasks/leftBehind";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
 import { keptRoot } from "../tasks/taskStops";
+import { runInTerminal } from "../terminalStep/opener";
 import type { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import type { ComputerAccounts } from "./accounts";
 import {
@@ -146,7 +157,7 @@ import {
 import { type CleanUpResult, LEFT_CLAUDE_ACCOUNTS, signOutLeftClaude } from "./cleanUp";
 import type { ComputerBrowserParts, Conversations } from "./conversations";
 import { configureComputerGit, holdsForgeSignIn } from "./forges";
-import { homePlace } from "./homePlace";
+import { homePlace, workKindsOf } from "./homePlace";
 import { homeDialAddress } from "./join";
 import { FolderBusyError, folderHolder, lockFolder } from "./lock";
 import { canKeepPackageCopy } from "./packageCopy";
@@ -171,6 +182,7 @@ import {
   recoverPackageTrial,
 } from "./updateTrial";
 import { helperWords, homeLabel } from "./words";
+import { startWorkLocalYes } from "./workLocalYes";
 
 /** A home that reads a computer's administrator policy (`managed-policy.md`). */
 const MANAGED_POLICY = contractChange("managed-policy");
@@ -282,6 +294,13 @@ export type StartHelperOptions = {
   /** Hands each process of the app's own that ends to the listener; a test leaves it out. */
   processesGone?: HostCapabilities["processesGone"];
   /**
+   * Where this computer's own process asks its person for a yes when its
+   * policy sets `requireLocalApproval` (docs/managed-policy.md, "A yes on
+   * this computer"): the work mode's desktop notification with Allow and
+   * Not now; without it, only this computer's window and `work allow` answer.
+   */
+  notifications?: Pick<HostNotifications, "ask">;
+  /**
    * Builds this computer's errors and heartbeat for its administrator's
    * managed Claude Code setup (`createOrgTelemetry`). A test leaves it out:
    * reading the managed tier loads the Claude SDK and this computer's own
@@ -345,6 +364,8 @@ export type StartHelperOptions = {
     watchFactories?: (factories: Partial<SessionFactories>) => Partial<SessionFactories>;
     load?: LoadLine;
     leftBehind?: LeftBehindHere;
+    /** Where the crew's shells here are kept, which the yes door refuses (`ShellGroups`). */
+    shellGroups?: ShellGroups;
     ask: (channel: WorkInvokeChannel, args: unknown, signal?: AbortSignal) => Promise<unknown>;
     tell: (channel: WorkInvokeChannel, args: unknown) => Promise<unknown>;
     browser?: ComputerBrowserParts;
@@ -560,8 +581,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     fseventsdFixture: fileEventsFixture,
     fseventsdFixturePrompt: fileEventsFixturePrompt,
     comingSoonRuns,
+    antigravityMultiAccount,
+    terminalOpener,
   } = readStandIns(packaged, process.env);
   if (comingSoonRuns) runComingSoonProviders(true);
+  if (antigravityMultiAccount) runAntigravityMultiAccount(true);
   const fileEventsRun: FseventsdRun = {
     isolated: isolatedResources === true,
     fixture: fileEventsFixture,
@@ -591,6 +615,23 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // Each task's key as its home opened it here, once the conversations
   // have loaded (below); none before, as a computer given no work has none.
   let taskKeyOf = (_task: string): string | null => null;
+  // The yes at this computer: its home's orders wait for its person while its own policy asks.
+  const {
+    yes: localYes,
+    shellGroups,
+    stop: stopLocalYes,
+  } = startWorkLocalYes({
+    dataDir,
+    required: () => heldPolicy.effective.requireLocalApproval === true,
+    ...(options.now ? { now: options.now } : {}),
+    ...(options.notifications?.ask ? { ask: options.notifications.ask } : {}),
+    home: () => ({
+      deviceId: joined.grant.homeKey,
+      name: link.state().name ?? name ?? COMPUTER.One,
+    }),
+    version: options.appVersion,
+    log,
+  });
   const orgTelemetry = options.orgTelemetry?.({
     dataDir,
     version: options.appVersion ?? "0.0.0",
@@ -877,6 +918,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
             : {}),
           load: loadLine,
           leftBehind,
+          shellGroups,
           ask: (channel, args, signal) => link.ask(channel, args, signal),
           // A browser's fact and pictures go once, while the home is in reach.
           tell: (channel, args) => link.invoke(channel, args),
@@ -943,6 +985,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     if (!options.managedPolicy)
       void policyOwner.then((owner) => owner.stop()).catch(() => undefined);
     orgTelemetry?.stop();
+    stopLocalYes();
     clearInterval(alive);
     resources.dispose();
     takeOver?.dispose();
@@ -1364,6 +1407,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     onInvoke: async (channel, args) => {
       remoteSignal.throwIfAborted();
       if (stopped) throw new Error("This computer is stopping.");
+      // An order that drives this computer waits for its person's yes while its policy asks.
+      gateHomeOrder(localYes, channel, {
+        deviceId: joined.grant.homeKey,
+        name: link.state().name ?? name ?? COMPUTER.One,
+        versions: {
+          from: options.appVersion ?? UNKNOWN_VERSION,
+          to: link.state().homeAppVersion ?? UNKNOWN_VERSION,
+        },
+      });
       // Its home is still there: a saved update's wait for it starts over.
       void conversations?.then((held) => held.host.homeAsked()).catch(() => undefined);
       if (channel === WORK_PACKAGE_COPY_CHECK) {
@@ -1408,6 +1460,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           fileEventsRun,
           turnOn?.automatic === true ? options.fseventsdHelper : undefined,
         );
+      }
+      // A step the captain pressed Run in Terminal for, in a window in front of this computer.
+      if (channel === TERMINAL_STEP_ORDER) {
+        const [run] = terminalStepOrders[TERMINAL_STEP_ORDER].request.parse(args);
+        return runInTerminal(run, {
+          platform: hostPlatform(),
+          ...(terminalOpener ? { standIn: terminalOpener } : {}),
+        });
       }
       if (channel === FSEVENTSD_AUTO_OFF_ORDER) {
         resourceOrders[FSEVENTSD_AUTO_OFF_ORDER].request.parse(args);
@@ -1576,11 +1636,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (stopped) return;
       const followAccess = () => {
         heldPolicy = owner.current();
-        if (!heldPolicy.effective.disableRemoteAccess) return false;
+        const kinds = workKindsOf(joinedHome.read()?.grant, options.interfaces);
+        localYes.policyChanged();
+        if (someRemoteAllowed(heldPolicy.effective, kinds)) return false;
         void end("stopped", true);
         return true;
       };
-      remoteSignal = owner.remoteAccessSignal();
+      remoteSignal = owner.remoteAccessSignal(
+        workKindsOf(joinedHome.read()?.grant, options.interfaces),
+      );
       stopFollowingPolicy = owner.subscribe(followAccess);
       if (followAccess()) return;
       peers.start();

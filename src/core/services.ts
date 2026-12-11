@@ -5,7 +5,12 @@ import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
-import { runComingSoonProviders } from "@shared/providers";
+import {
+  CODEX_PROVIDER_ID,
+  runAntigravityMultiAccount,
+  runComingSoonProviders,
+} from "@shared/providers";
+import { someRemoteAllowed } from "@shared/remoteAccess";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
@@ -22,7 +27,13 @@ import { primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeCrewMode } from "./claude/claudePermissionMode";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { lateSavedResetCalls, type SavedResets, signOutCodexHome } from "./codex/savedResets";
-import { type Computer, computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
+import {
+  type Computer,
+  computerPortOf,
+  homeCopiesOf,
+  homeCopyKeeper,
+  type SignInsNow,
+} from "./computers/computers";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeQuestions } from "./decisions/homeQuestions";
@@ -46,6 +57,7 @@ import { startHomeNotifier } from "./homeNotifier";
 import { startHomeProjects } from "./homeProjects";
 import type { HostCapabilities } from "./host";
 import { captureLoginPath } from "./hostEnv";
+import { HomeImages } from "./image/homeImages";
 import type { IntegrationKeys } from "./integrations";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
@@ -87,8 +99,10 @@ import { shellGroupsOf } from "./placed/shellGroups";
 import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
+import { actionGateAtHome } from "./policy/actionGateAtHome";
 import { policyOnComputer, SaidPolicies } from "./policy/computerPolicies";
 import { crewApprovals } from "./policy/crewApprovals";
+import { startLocalYes } from "./policy/localYesWiring";
 import { createManagedPolicy, type ManagedPolicyOwner } from "./policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "./policy/policyAddress";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
@@ -137,6 +151,7 @@ import { keptRunningAt } from "./tasks/keptRunning";
 import { leftoverProgramsAt } from "./tasks/leftoverPrograms";
 import { TaskService } from "./tasks/taskService";
 import { WorkPresentation } from "./tasks/workPresentation";
+import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
 import { channelPolicyOf } from "./update/channelLock";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { createInstalledUpdateChecker } from "./update/updateChecker";
@@ -184,6 +199,7 @@ export async function createServices(
   // packaged app reads none of them (standIns.ts).
   const standIns = readStandIns(host.app.packaged, process.env);
   if (standIns.comingSoonRuns) runComingSoonProviders(true);
+  if (standIns.antigravityMultiAccount) runAntigravityMultiAccount(true);
   // The administrator's policy, read whole before any browser or listener
   // below starts, and followed from here on (docs/managed-policy.md).
   const policy =
@@ -196,6 +212,7 @@ export async function createServices(
       },
     }));
   const stopPolicyPush = policy.subscribe((current) => emit("inf:policy", current));
+  const yesAtHome = startLocalYes({ paths, host, policy, emit, devices: () => devices });
   const saidPolicies = new SaidPolicies();
   // A journey's Claude Code policy, read where the organization's
   // server-managed settings would be (docs/harness-policies.md, "In a journey").
@@ -457,7 +474,11 @@ export async function createServices(
   // The record's Activity, timeline and transcripts read what each crewmate did from its kept sessions.
   const crewRecords = startHomeCrewRecords({ paths, vault, tasks, cards: cardStore, modelLabel });
   const { crewmateTranscript, timeline } = crewRecords;
-  const { taskProtocol, late: taskFacts } = startHomeTaskProtocol({
+  const {
+    taskProtocol,
+    late: taskFacts,
+    taskTime,
+  } = startHomeTaskProtocol({
     tasks,
     paths,
     repos,
@@ -553,7 +574,6 @@ export async function createServices(
     pick: () => settings.getCrewApprovalMode(),
   });
   const homeRouting = startHomeRouting({
-    crewMode: (machineId) => crewApproval(machineId).mode,
     onSpentAt: (piProviders, deviceId) => onSpentAt(piProviders, deviceId),
     onCreditsAt: (piProviders, deviceId) => onCreditsAt(piProviders, deviceId),
     standIns,
@@ -633,7 +653,10 @@ export async function createServices(
   };
   keepPhones();
   devices.subscribe(keepPhones);
-  const remoteAccessDisabled = () => policy.current().effective.disableRemoteAccess;
+  // Built-in Tailscale reaches this home for a phone away and for the
+  // computers that run its work (src/shared/remoteAccess.ts).
+  const remoteAccessDisabled = () =>
+    !someRemoteAllowed(policy.current().effective, ["phones", "work-computers"]);
   const tailscale = new TailscaleService({
     remoteAccessDisabled,
     userDataDir: paths.userData,
@@ -709,7 +732,7 @@ export async function createServices(
     settings,
     devices,
     relayUrl: standIns.pushRelayUrl,
-    remoteAccessSignal: () => policy.remoteAccessSignal(),
+    remoteAccessSignal: () => policy.remoteAccessSignal(["phones"]),
     tasks,
     repos,
     cardStore,
@@ -826,10 +849,11 @@ export async function createServices(
   });
   const { personal, panelMounts } = homePersonal;
   startTimings.mark("personal-workspace");
-  const { decisions, programQuestions, classifier } = startHomeQuestions({
+  const { decisions, moveDecisionKeys, programQuestions, classifier } = startHomeQuestions({
     paths,
     standIns,
     settings,
+    secrets: integrationKeys,
     vault,
     auth,
     routing: homeRouting,
@@ -960,8 +984,24 @@ export async function createServices(
     recordUsage,
     exaUrl: exaFreeUrl(host.app.packaged),
   });
+  // The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md),
+  // reading each computer's accounts through the port once it is built below.
+  let imageSignIns: (machineId: string) => SignInsNow | null = () => null;
+  const images = new HomeImages({
+    choice: () => settings.getImageGeneration(),
+    signIns: (machineId) => imageSignIns(machineId),
+    workComputers: () => deviceSignIns.deviceIds(),
+    sessions: sessionFactories,
+    bindAccount: (accountId) => crewBinder.bindAccount(accountId, CODEX_PROVIDER_ID),
+    availableModels: () => routableModels(),
+    catalog: () => quota.latestModels()?.models ?? [],
+    recordUsage,
+  });
+  const actionGate = actionGateAtHome(tasks, crewApproval, crewRecords, decisions);
   const supervisor: CrewSupervisor = startHomeCrew({
+    actionGate,
     webSearch,
+    images,
     captainPlaces,
     decisions,
     tasks,
@@ -984,6 +1024,7 @@ export async function createServices(
     workspace,
     repos,
     timeline,
+    taskTime,
     cardStore,
     knowledge,
     inbox,
@@ -1042,7 +1083,17 @@ export async function createServices(
   });
   taskFacts.runsOn = (record) => supervisor.placement.runsOnFact(record);
   taskFacts.place = (record) => supervisor.placement.taskPlace(record);
-  taskFacts.computerMove = (record) => supervisor.moves.computerMoveFacts(record);
+  taskFacts.computerMove = (record) => ({
+    ...supervisor.moves.computerMoveFacts(record),
+    ...supervisor.moves.modelSwitchFacts(record),
+  });
+  taskFacts.turnStartedAt = (record) => supervisor.facts.turnStartedAt(record.id);
+  taskFacts.loadRuns = (record) => {
+    const reading = computerLoads.read(record.deviceId ?? null);
+    return reading?.status === "fresh"
+      ? reading.runs.filter((run) => run.taskId === record.id)
+      : [];
+  };
   closingResolutionOf = (taskId) => supervisor.cards.newestResolutionForTask(taskId);
   taskFacts.cardStack = supervisor;
   const { secrets, secretBrings } = startHomeSecrets({
@@ -1061,9 +1112,11 @@ export async function createServices(
   });
   integrationSecrets = secrets;
   for (const broker of integrationBrokers.splice(0)) secrets.registerBroker(broker);
-  // A Google sign-in an earlier version kept in its own file, and the keys an
-  // earlier version kept on an MCP server's line, move into Secrets now.
+  // A Google sign-in an earlier version kept in its own file, the keys an
+  // earlier version kept on an MCP server's line, and a decision model's key
+  // an earlier version kept in its own file move into Secrets now.
   void moveIntegrationKeys();
+  void moveDecisionKeys();
   taskFacts.workPosture = (record) => supervisor.postures.workPosture(record);
   taskFacts.waitFacts = (record) => supervisor.postures.workWaitFacts(record);
   const workPresentation = new WorkPresentation({
@@ -1078,9 +1131,10 @@ export async function createServices(
     const presentation = workPresentation.hold();
     const board = taskProtocol.holdPushes();
     return () => {
-      // The refresh runs at the end of this event-loop turn, before the
-      // board's coalescing timer, so the board includes the sweep and its
-      // final derived posture.
+      // The board's push carries the sweep's written rows as their writes
+      // read them; the refresh after it publishes again only a row that push
+      // and the row's last change lack, so the sweep sends one push unless a
+      // row moved without a write.
       presentation();
       board();
     };
@@ -1300,6 +1354,8 @@ export async function createServices(
     firstmate.notifyOp(wake, "agent");
   });
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
+  const terminalStepsUse = { homeName, tasks, supervisor, devices, workDevices, standIns };
+  startTerminalSteps({ ...terminalStepsUse, tell: (wake) => firstmate.notifyOp(wake, "agent") });
   const observeFseventsd = startHomeFseventsd({
     homeName,
     app: host.app,
@@ -1374,6 +1430,7 @@ export async function createServices(
       now: ticker.now,
       copies: homeCopiesOf(tasks, workspace),
       policy,
+      antigravityMoved: () => antigravity.moved(),
     },
     {
       signIns: deviceSignIns,
@@ -1454,6 +1511,7 @@ export async function createServices(
     (deviceId, accountId) => claudeCards.signInEnded(accountKey(deviceId, accountId)),
   );
   workComputers = () => deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId));
+  imageSignIns = (machineId) => computerPort.atMachine(machineId).signIns.now();
   firstmate.startDeliveryAtBoot();
   const credits = startHomeCredits({
     homeQuota,
@@ -1627,6 +1685,7 @@ export async function createServices(
     providerViews,
     computerPort,
     policy,
+    localYes: yesAtHome.localYes,
     saidPolicies,
     claudePolicy: async () => {
       const read = await readClaudeWorkSettings(claudeWorkSettings).catch(() => undefined);
@@ -1641,6 +1700,7 @@ export async function createServices(
     tagging,
     stopLivenessSweep: () => {
       stopPolicyPush();
+      yesAtHome.stop();
       stopTailscalePolicy();
       if (!options.policy) policy.stop();
       clearInterval(livenessInterval);
@@ -1724,6 +1784,7 @@ export async function createServices(
     leftovers: leftoverPrograms,
     deviceSignIns,
     webSearchKeys,
+    images,
     forgeChanges: forges.changes,
     forgeProjects: forges.projects,
     forgeProjectsListed: forges.projectsListed,

@@ -4,6 +4,7 @@ import type { FmEvent } from "@shared/events";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { isFolderRepair } from "@shared/routingPolicy";
+import type { TaskTime } from "@shared/taskTime";
 import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
@@ -23,7 +24,7 @@ import type { HomeForges } from "../forge/homeForges";
 import type { HostCapabilities } from "../host";
 import type { HomeIntegrations } from "../integrations/homeIntegrations";
 import type { IntegrationsService } from "../integrations/service";
-import type { JobManager } from "../jobs/jobManager";
+import { type JobManager, withJobStop } from "../jobs/jobManager";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { AppPaths } from "../paths";
 import type { HomePersonal } from "../personal/homePersonal";
@@ -56,6 +57,7 @@ import type { DecisionStore } from "../storage/decisionStore";
 import type { HomeUsage } from "../storage/homeUsage";
 import type { InboxStore } from "../storage/inboxStore";
 import type { SettingsStore } from "../storage/settingsStore";
+import type { TaskRecord } from "../storage/taskRecords";
 import type { UsageStore } from "../storage/usageStore";
 import type { LeftoverPrograms } from "../tasks/leftoverPrograms";
 import type { TaskService } from "../tasks/taskService";
@@ -85,6 +87,7 @@ import type { WorkflowEvidenceService } from "./workflowEvidence";
  */
 export function startHomeCrew({
   webSearch,
+  images,
   captainPlaces,
   decisions,
   tasks,
@@ -107,6 +110,7 @@ export function startHomeCrew({
   workspace,
   repos,
   timeline,
+  taskTime,
   cardStore,
   knowledge,
   inbox,
@@ -139,6 +143,7 @@ export function startHomeCrew({
   readBrowsers,
   browserDisabled,
   crewApproval,
+  actionGate,
   taskCommands,
   feedback,
   leftBehind,
@@ -158,6 +163,8 @@ export function startHomeCrew({
 }: {
   /** The app's routed web search (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
+  /** The crew's pictures from a Codex plan (docs/image-generation.md). */
+  images?: import("../image/homeImages").HomeImages;
   captainPlaces: CaptainPlaces;
   decisions: DecisionModels;
   tasks: TaskService;
@@ -180,6 +187,7 @@ export function startHomeCrew({
   workspace: WorkspaceService;
   repos: RepoRegistry;
   timeline: TaskTimeline;
+  taskTime: (record: TaskRecord) => TaskTime;
   cardStore: CardStore;
   knowledge: KnowledgeService;
   inbox: InboxStore;
@@ -214,6 +222,8 @@ export function startHomeCrew({
   browserDisabled: (taskId: string) => boolean;
   /** The crew's approval mode on a computer (`crewApprovals`, docs/managed-policy.md). */
   crewApproval: (machineId: string) => import("@shared/approvalMode").CrewApproval;
+  /** The home's action gate (`ActionGate`, docs/action-gate.md). */
+  actionGate: import("../policy/actionGateService").ActionGate;
   taskCommands: Awaited<ReturnType<typeof openTaskChannel>>;
   /** What a /feedback report's command reaches (docs/feedback.md); absent, no crewmate has it. */
   feedback?: FeedbackHost;
@@ -293,7 +303,10 @@ export function startHomeCrew({
     policyOf: (taskId) => taskPolicy(later.port(), tasks.get(taskId)?.deviceId ?? null),
     summaryPoint: () => settings.getSummaryPoint(),
     crewApproval,
+    actionGate: (taskId, machineId, action, signal, approval) =>
+      actionGate.decide(taskId, machineId, action, signal, approval),
     ...(webSearch ? { webSearch } : {}),
+    ...(images ? { images } : {}),
     personalVersion: async (plugins) => (await homePersonalSet.current(plugins)).version,
     runbooks,
     build: host.app.version,
@@ -324,6 +337,7 @@ export function startHomeCrew({
     repos,
     tasks,
     taskTimeline: timeline,
+    taskTime,
     cardStore,
     knowledge,
     inbox,
@@ -475,7 +489,8 @@ export function startHomeCrew({
             ? { feedback: { forTask: (taskId: string) => taskFeedback(feedback, taskId) } }
             : {}),
           load: {
-            forTask: (taskId: string) => loadLine.forTask(taskId),
+            // A crewmate here stops its own background job with its run cancel.
+            forTask: (taskId: string) => withJobStop(loadLine.forTask(taskId), jobs, taskId),
             available: (machine: string) =>
               machine === LOCAL_MACHINE_ID ||
               (placed.keepsTaskCommands(machine) && computerLoads.supports(machine)),

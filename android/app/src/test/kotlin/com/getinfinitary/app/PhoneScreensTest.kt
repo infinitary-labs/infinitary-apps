@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -24,6 +25,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
@@ -418,6 +420,32 @@ class PhoneScreensTest {
     }
 
     /**
+     * The phone part of #457's ask: a record whose detail read carries the desktop's `time` shows a Timeline tab beside
+     * Info, its lanes in the Mac's order with their totals, and a press on a lane lists that lane's stretches.
+     */
+    @Test fun theTimelineTabDrawsTheDesktopsLanesAndAPressListsALanesStretches() {
+        val board = reading("several projects")["board"]!!
+        val row = board["tasks"].list.first { it["waitingCardId"].text == null && it["parentId"].text == null }
+        val read = StandInComputer.recorded("PhoneTaskRecord.generated.json")["cases"].list
+            .single { it["name"].text == "working, its time read" }["row"]
+        val detail = JsonObject(row.jsonObject + mapOf("time" to read["time"]!!, "activityLog" to read["activityLog"]!!))
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to detail))
+        inReach(computer)
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-${row["id"].text}").performClick()
+        // The board's row has no time; the tab comes with the detail read's answer.
+        until { computer.answer(); compose.onAllNodesWithTag("record-tab-timeline").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("record-tab-timeline").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("task-timeline").performScrollTo().assertIsDisplayed()
+        val lanes = read["time"]["lanes"].list.map { it["lane"].text!! }
+        for (lane in lanes) compose.onNodeWithTag("task-time-lane-$lane").assertExists()
+        compose.onNodeWithTag("task-time-stretches").assertDoesNotExist()
+        compose.onNodeWithTag("task-time-lane-working").performClick().assertIsSelected()
+        compose.onNodeWithTag("task-time-stretches").performScrollTo().assertIsDisplayed()
+        picture("task-timeline-picked")
+    }
+
+    /**
      * docs/android.md's keyboard table, "Ctrl+C in the Crewmate tab | Stop": after a row opens a working task's record and
      * a press picks the Crewmate tab, Ctrl+C asks the computer to stop that task, with no field focused by hand.
      */
@@ -607,6 +635,45 @@ class PhoneScreensTest {
         compose.onNodeWithText(focused["lines"].list.first().text!!).assertIsDisplayed()
         compose.onNodeWithText(dropped.first()).assertDoesNotExist()
         picture("activity-focused")
+    }
+
+    /**
+     * INF-11856, the iPhone's new-card notice: a card that arrives while Tasks is shown is named by the pill under the bar,
+     * a card the project focus holds back included, and the pill's tap opens Home on that card with the focus kept. The
+     * card stays only until the focus changes (docs/project-focus.md, "A card the captain points at"), so All projects
+     * and back holds it again, as the iPhone's project-filter-cards part checks.
+     */
+    @Test fun aNewCardsNoticeOnTasksOpensItOnHomeUntilTheFocusChanges() {
+        val read = projectFocus["cards"].list.filter { it["id"].text == "card-1" || it["id"].text == "card-fm" }
+        val held = projectFocus["cards"].list.single { it["id"].text == "card-5" }
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to projectFocus["board"]!!, PhoneRequest.`notifications`.raw to JsonPrimitive(true)))
+        inReach(computer, cards = JsonArray(read))
+        compose.onNodeWithTag("project-filter").performClick()
+        compose.onNodeWithTag("filter-p-inf").performClick()
+        until { compose.onAllNodesWithTag("focus-row").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("phone-notice").assertDoesNotExist()
+
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to JsonArray(read + held))
+        until { computer.answer(); compose.onAllNodesWithTag("phone-notice").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("phone-notice").assertTextContains("NEW CARD").assertTextContains("Relight the lamp")
+        val pill = compose.onNodeWithTag("phone-notice").fetchSemanticsNode().boundsInRoot
+        val row = compose.onNodeWithTag("focus-row").fetchSemanticsNode().boundsInRoot
+        assertTrue("The pill sits under the focus row, leaving its × and count uncovered", pill.top >= row.bottom)
+        picture("tasks-new-card-notice")
+
+        compose.onNodeWithTag("phone-notice").performClick()
+        until { compose.onAllNodes(hasTestTag("card-title") and hasText("Relight the lamp")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(PhoneMessages.`phoneCardsPagerPosition`(`position` = "3", `total` = "3")).assertIsDisplayed()
+        compose.onNodeWithTag("focus-row").assertIsDisplayed()
+        compose.onNodeWithTag("phone-notice").assertDoesNotExist()
+
+        compose.onNodeWithTag("focus-clear").performClick()
+        until { compose.onAllNodesWithTag("focus-row").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithTag("project-filter").performClick()
+        compose.onNodeWithTag("filter-p-inf").performClick()
+        until { compose.onAllNodesWithTag("focus-row").fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodes(hasTestTag("card-title") and hasText("Relight the lamp")).assertCountEquals(0)
     }
 
     /**

@@ -628,8 +628,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     builtOn?: string,
     batchBases?: readonly string[],
     freshReading?: boolean,
+    since?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
-    return this.copies.revision(machine, taskId, headSha, builtOn, batchBases, freshReading);
+    return this.copies.revision(machine, taskId, headSha, builtOn, batchBases, freshReading, since);
   }
 
   install(machine: string, taskId: string): Promise<DependencyInstall> {
@@ -689,6 +690,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
 
   checkedOut(taskId: string): Promise<CheckedOut | null> {
     return this.copies.checkoutThere(taskId);
+  }
+
+  adoptBranch(taskId: string, from: string, to: string, restore = false): Promise<void> {
+    return this.copies.adoptBranchThere(taskId, from, to, restore);
   }
 
   unpushed(taskId: string, pushed: string): Promise<Unpushed | undefined | null> {

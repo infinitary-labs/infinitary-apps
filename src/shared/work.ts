@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { gateActionSchema, gateVerdictSchema } from "./actionGate";
 import { crewApprovalSchema } from "./approvalMode";
 import { auditComputerSchema, auditEventSchema } from "./auditEvents";
 import {
@@ -10,6 +11,7 @@ import {
 import { crewSpeedSchema, speedSelectionSchema } from "./crewSpeed";
 import { cutOffSchema, fmEventSchema, turnFailedSchema, usageSchema } from "./events";
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
+import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
 import { personalVersionSchema } from "./personalSet";
@@ -60,6 +62,28 @@ import { updateSaveOrders } from "./workUpdate";
 export { type PlacedCardAnswer, placedCardAnswerSchema, placedCardSchema } from "./workCards";
 export { placedSecretsSchema } from "./workSecrets";
 export { HANDOVER_FILE_NAME, type HandoverFile, handoverFileSchema } from "./workTools";
+
+/** The most commits and paths a since-read names; the counts say how many there were. */
+export const SINCE_READ_COMMITS = 50;
+export const SINCE_READ_PATHS = 300;
+
+/**
+ * The commits and paths between the version a reviewer conversation last
+ * read and the head it is assigned now (`review-since-read.md`): newest
+ * commit first, each with its subject. A `from` the head does not build on,
+ * such as after a rebase, names neither.
+ */
+export const sinceReadSchema = z.object({
+  from: commitSchema,
+  ancestor: z.boolean(),
+  commits: z
+    .array(z.object({ sha: commitSchema, subject: z.string().max(300) }))
+    .max(SINCE_READ_COMMITS),
+  commitCount: z.number().int().nonnegative(),
+  paths: z.array(z.string()).max(SINCE_READ_PATHS),
+  pathCount: z.number().int().nonnegative(),
+});
+export type SinceRead = z.infer<typeof sinceReadSchema>;
 
 /**
  * A crewmate's conversation held on a computer that runs work (piece 8,
@@ -584,6 +608,44 @@ export const workRequests = {
     response: doneSchema,
   },
   /**
+   * The home's Image generation switch, and the cheapest Codex model work
+   * may use, which every picture session runs on, asked before each
+   * `generate_image` call the computer runs beside the crewmate
+   * (`image-generation.md`).
+   */
+  "inf:work:image-choice": {
+    effect: "read",
+    request: asked({}),
+    response: z.object({ choice: imageGenerationChoiceSchema, model: modelRefSchema.optional() }),
+  },
+  /**
+   * What a picture the computer made beside the crewmate spent, booked at
+   * the home under the task on the account and model it ran on there.
+   */
+  "inf:work:image-usage": {
+    effect: "change",
+    request: asked({
+      accountId: z.string().min(1).max(256),
+      model: modelRefSchema,
+      usage: usageSchema,
+    }),
+    response: doneSchema,
+  },
+  /**
+   * One crewmate call the computer's runtime cannot pass on its own under a
+   * mode other than Full access, asked before it runs (`action-gate.md`):
+   * the home decides it with the captain's yes and its reviewer, uses up a
+   * yes the call runs on and records the verdict on the task's timeline. A
+   * cut-off answer is never asked again, and the call does not run.
+   */
+  "inf:work:action-gate": {
+    effect: "change",
+    // `approval` is the one the call is held under there: the home decides
+    // under the stricter of it and its own for that computer.
+    request: asked({ action: gateActionSchema, approval: crewApprovalSchema.optional() }),
+    response: gateVerdictSchema,
+  },
+  /**
    * The integrations command's list, with no name, and its show: the home
    * reads its own integrations for the crewmate, as for a crewmate of its
    * own (docs/integrations.md, "On a computer that runs work").
@@ -743,6 +805,8 @@ export const workRequests = {
         durationMs: z.number().nonnegative(),
         tail: z.string(),
         interrupted: z.enum(["quit", "crash", "client"]).optional(),
+        /** Its crewmate stopped it by its id (`job-stopped-by-owner.md`). */
+        stopped: z.literal("owner").optional(),
       }),
     }),
     response: doneSchema,
@@ -1405,6 +1469,12 @@ export const workOrders = {
          * older computer never receives it.
          */
         workingBranch: z.string().min(1).max(250).optional(),
+        /**
+         * The version a reviewer conversation last read: the answer names the
+         * commits and paths since it (`review-since-read.md`). An older
+         * computer never receives it.
+         */
+        since: commitSchema.optional(),
       }),
     ]),
     response: z.object({
@@ -1460,6 +1530,8 @@ export const workOrders = {
         .string()
         .regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/)
         .optional(),
+      /** The commits and paths since the order's `since`; absent when it named none or could not be read. */
+      since: sinceReadSchema.optional(),
     }),
   },
   /**
@@ -1583,6 +1655,23 @@ export const workOrders = {
      */
     request: ordered({ always: z.literal(true).optional() }),
     response: z.object({ kept: keptWorkSchema.nullable() }),
+  },
+  /**
+   * The task's work was rebuilt on `to`, the branch its working copy there
+   * has checked out (docs/forge.md, "A rebuild on a new branch"): the
+   * task's mark and its own remote move from `from` to `to`, and `from`
+   * stays as an ordinary branch. With `restore`, it undoes such a move the
+   * home did not record: `from` is the rebuilt branch still checked out.
+   * Sent only to a computer that lists `working-copy-adopt-branch`.
+   */
+  "inf:working-copy:adopt-branch": {
+    effect: "change",
+    request: ordered({
+      from: z.string().min(1).max(255),
+      to: z.string().min(1).max(255),
+      restore: z.boolean().optional(),
+    }),
+    response: doneSchema,
   },
   /**
    * Deletes the task's working copy there, once its kept work is at home:

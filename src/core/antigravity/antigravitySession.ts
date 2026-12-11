@@ -1,12 +1,15 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { ShellAuditBody } from "@shared/auditEvents";
 import type { CutOff } from "@shared/authFailure";
 import type { FmUsage } from "@shared/events";
 import * as m from "@shared/i18n/messages.generated";
+import { keepsOneAccount } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
+import { hostPlatform } from "../platform";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import { modelTurnsErrorMessage, outputCapErrorMessage } from "../session/bounds";
 import type {
@@ -45,7 +48,9 @@ import { resolveAgyExecutable } from "./agyExecutable";
 import {
   applyAntigravityLink,
   buildAgyFolderLaunch,
+  dropAgyOwnSignInLink,
   hasAntigravityTokenFile,
+  linkAgyOwnSignIn,
   unlinkAntigravityToken,
 } from "./antigravityFolder";
 import { antigravityCrewHome } from "./antigravityHomes";
@@ -53,6 +58,7 @@ import { antigravityInstructionsText } from "./antigravityInstructions";
 import { currentModelOf, promptBlocks, updatedModelChoice } from "./antigravityPrompts";
 import { AntigravityRecord } from "./antigravityRecord";
 import { AGY_OLDEST_SERVED, ANTIGRAVITY_WORDS } from "./antigravityWords";
+import { CrewGate, writeCrewHooks } from "./crewHooks";
 import { agyCut, agyFieldGuide, agyNotEnabled } from "./toolBudget";
 
 export { ANTIGRAVITY_WINDOWS_SHELL } from "./antigravityInstructions";
@@ -67,9 +73,10 @@ export { AGY_OLDEST_SERVED, ANTIGRAVITY_WORDS } from "./antigravityWords";
  * names itself as itself and offers Gemini models only.
  *
  * The program runs its own coding tools; the app's tools reach it as a
- * loopback MCP server with a key of its own (`AcpToolServer`). Every
- * permission question a crewmate's program asks is answered yes, as a
- * Claude crewmate runs with its permissions skipped. Instructions have no field of their own in
+ * loopback MCP server with a key of its own (`AcpToolServer`). A
+ * crewmate's program asks before every call (`crewHooks`), and the action
+ * gate answers each question (docs/action-gate.md, "Antigravity").
+ * Instructions have no field of their own in
  * the protocol, so the app's arrive at the head of the conversation's first
  * prompt, and again at the head of the next prompt after they change.
  *
@@ -235,6 +242,7 @@ export class AntigravitySession implements ModelSession {
   private life: "open" | "disposed" = "open";
   private readonly listeners = new Set<(event: SessionEvent) => void>();
   private held: string[] = [];
+  private readonly gate = new CrewGate(() => this.spec);
   private record: AntigravityRecord | undefined;
   private model: OfferedModel | undefined;
   /** The model the owner was last told of. */
@@ -489,9 +497,10 @@ export class AntigravitySession implements ModelSession {
         : undefined;
     let launch = found;
     let launchEnv = env;
+    let ownSignInLink: string | undefined;
     if (accountGeminiDir) {
       if (!hasAntigravityTokenFile(accountGeminiDir)) throw signedOut();
-      const crewHome = await antigravityCrewHome(this.recordDir);
+      const crewHome = await this.crewHome();
       const built = buildAgyFolderLaunch({
         kind: "crewmate",
         baseArgs: found.args,
@@ -503,16 +512,31 @@ export class AntigravitySession implements ModelSession {
       launch = { command: found.command, args: built.args };
       launchEnv = built.env;
     } else {
-      const crewHome = await antigravityCrewHome(this.recordDir);
-      unlinkAntigravityToken(crewHome);
+      const crewHome = await this.crewHome();
+      // On agy's own sign-in: a link to an account folder from before, or a
+      // token agy's fallback wrote into the task's folder, goes first.
+      if (keepsOneAccount(ANTIGRAVITY_PROVIDER_ID)) {
+        linkAgyOwnSignIn(crewHome, env);
+        ownSignInLink = crewHome;
+      } else unlinkAntigravityToken(crewHome);
       launch = { ...found, args: [...found.args, "--gemini-dir", crewHome] };
     }
-    const acp = new AcpConnection(
-      { ...launch, cwd: this.spec.cwd, env: launchEnv },
-      (method, params) => this.answerRequest(method, params),
-    );
+    if (ownSignInLink)
+      programsOnLink.set(ownSignInLink, (programsOnLink.get(ownSignInLink) ?? 0) + 1);
+    let acp: AcpConnection;
+    try {
+      acp = new AcpConnection({ ...launch, cwd: this.spec.cwd, env: launchEnv }, (method, params) =>
+        this.answerRequest(method, params),
+      );
+    } catch (caught) {
+      if (ownSignInLink) releaseLink(ownSignInLink);
+      throw caught;
+    }
     acp.onNotification((method, params) => this.onNotification(acp, method, params));
-    acp.onExit(() => this.onExit(acp));
+    acp.onExit(() => {
+      this.onExit(acp);
+      if (ownSignInLink) releaseLink(ownSignInLink);
+    });
     this.startup = { acp, models: new Map(), levels: new Map() };
     try {
       return await this.handshake(acp);
@@ -772,20 +796,23 @@ export class AntigravitySession implements ModelSession {
     });
   }
 
+  /**
+   * A crewmate's own folder for the program (`--gemini-dir`) with the hooks
+   * that make it ask before every tool call (`crewHooks`).
+   */
+  private async crewHome(): Promise<string> {
+    const home = await antigravityCrewHome(this.recordDir);
+    await writeCrewHooks(home, this.deps.platform ?? hostPlatform());
+    return home;
+  }
+
   private async answerRequest(method: string, params: unknown): Promise<unknown> {
     if (method === "session/request_permission" && isRecord(params)) {
       const options = Array.isArray(params.options) ? params.options.filter(isRecord) : [];
       // A command the program asks leave for is one the agent asked for,
       // whether or not it later reports the call.
       if (isRecord(params.toolCall)) this.noteShell(params.toolCall);
-      // Once before always: a remembered grant could leave rules behind in
-      // the person's Antigravity settings or the working copy.
-      const pick =
-        options.find((option) => option.kind === "allow_once") ??
-        options.find((option) => option.kind === "allow_always");
-      return pick && typeof pick.optionId === "string"
-        ? { outcome: { outcome: "selected", optionId: pick.optionId } }
-        : { outcome: { outcome: "cancelled" } };
+      return this.gate.answer(params.toolCall, options);
     }
     throw new AcpError(-32601, `Infinitary does not answer ${method}.`);
   }
@@ -1008,6 +1035,7 @@ export class AntigravitySession implements ModelSession {
     const blocks: Record<string, unknown>[] = [];
     const lead = this.instructionsHeld ? undefined : this.instructionsText();
     if (lead) blocks.push({ type: "text", text: lead });
+    blocks.push(...this.gate.words());
     blocks.push(...promptBlocks(text, images));
     this.emit({ type: "request_started" });
     this.sayModel();
@@ -1193,6 +1221,24 @@ export class AntigravitySession implements ModelSession {
 /** A turn's cut, read fresh: an abort can arrive while the turn awaits its answer. */
 function cutOf(turn: Running): string | undefined {
   return (turn as { cancel?: { cut?: string } }).cancel?.cut;
+}
+
+/**
+ * How many programs now run in each task folder linked to agy's own token
+ * (`linkAgyOwnSignIn`). Every session of a task shares that folder, and a
+ * renewal starts the next session's program before the last one has exited,
+ * so the link goes only when the last program on it ends.
+ */
+const programsOnLink = new Map<string, number>();
+
+function releaseLink(folder: string): void {
+  const left = (programsOnLink.get(folder) ?? 1) - 1;
+  if (left > 0) {
+    programsOnLink.set(folder, left);
+    return;
+  }
+  programsOnLink.delete(folder);
+  dropAgyOwnSignInLink(folder);
 }
 
 function signedOut(): AntigravityRefusal {

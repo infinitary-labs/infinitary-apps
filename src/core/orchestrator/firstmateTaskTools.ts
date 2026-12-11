@@ -22,6 +22,7 @@ import { startedReply } from "./replyLine";
 import { RepositoryMoves } from "./repositoryMoves";
 import { intoChecker } from "./taskInto";
 import type { ActionAuthority } from "./turnSources";
+import { gapAcceptanceRoute, stackAsks } from "./validationQuestion";
 import { handOffShape, mergeFromWaits, UNSAFE_DATA_READER_ANSWERS } from "./workShape";
 
 export type FirstmateTaskToolsHost = {
@@ -265,6 +266,9 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           // keeping its key, branch and working copy (INF-849).
           const moveTo =
             record.kind === "work" && record.status === "active" ? input.model?.trim() : undefined;
+          // An empty model on started work also ends a switch to another
+          // model still waiting for its turn to end, as the record's Keep does.
+          const keepModel = moveTo === "" && record.shape?.model_switch !== undefined;
           // A repository named for started work of the same project moves it
           // there while it has no commits of its own (INF-6536 finding 1): its
           // crewmate stops and it starts again there.
@@ -358,7 +362,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             ...(input.momentTag !== undefined ? { momentTag: input.momentTag } : {}),
             ...(input.internalStep !== undefined ? { internalStep: input.internalStep } : {}),
             ...(input.speed !== undefined ? { speed: input.speed } : {}),
-            ...(input.model !== undefined && !moveTo ? { model: input.model } : {}),
+            ...(input.model !== undefined && !moveTo && !keepModel ? { model: input.model } : {}),
             ...(input.reasoning !== undefined ? { reasoning: input.reasoning } : {}),
             ...(input.placementRequirements !== undefined
               ? { placementRequirements: input.placementRequirements }
@@ -435,7 +439,9 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           );
           const move = moveTo
             ? await supervisor.moves.requestMove(record.id, { by: "firstmate", model: moveTo })
-            : undefined;
+            : keepModel
+              ? supervisor.moves.keepModel(record.id, "firstmate")
+              : undefined;
           const repositoryMove =
             toRepository !== undefined
               ? await supervisor.repositoryMoves.move(record.id, toRepository, "firstmate")
@@ -703,7 +709,12 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
               (cite) => supervisor.overrides.citedCaptainWords(record.id, cite, { partOf: true }),
               SCHEDULED_CITES_DIRECTION,
             );
-        if (!cited.ok) return cited.text;
+        // INF-11899 part G: no override records a task's proof gaps; the
+        // captain accepts them on a card bound to them, which the refusal names.
+        const gapRoute = input.holds.includes("proof")
+          ? gapAcceptanceRoute(record, stackAsks(supervisor.cards))
+          : "";
+        if (!cited.ok) return `${cited.text}${gapRoute}`;
         const said = {
           words: cited.words,
           ...("mergeClick" in cited && cited.mergeClick ? { mergeClick: true as const } : {}),
@@ -720,7 +731,9 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           // Words that pass the cost limit lift the hold standing on it.
           supervisor.costLimits.overrideChanged(record.id);
         }
-        return declared.ok ? `${declared.text}${declaredPartsWords(record.id)}` : declared.text;
+        return declared.ok
+          ? `${declared.text}${declaredPartsWords(record.id)}${gapRoute}`
+          : `${declared.text}${gapRoute}`;
       }),
     costLimit: (input) =>
       asText(() => {

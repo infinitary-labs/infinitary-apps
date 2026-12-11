@@ -94,6 +94,7 @@ import type {
 import type { HomeAtAnswer, HomeAtOptions } from "./homeAt";
 import type { HomeMoveProgress, HomeMoveReady } from "./homeMove";
 import type { HomeUpdate } from "./homeUpdate";
+import type { ImageGenerationRow, ImageGenerationView } from "./imageGeneration";
 import type {
   IntegrationAddHow,
   IntegrationConfigure,
@@ -111,9 +112,11 @@ import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
 import type { LastTurn } from "./lastTurn";
 import type { LocalOrchestratorSetting, LocalOrchestratorView } from "./localOrchestrator";
+import type { LocalYesAnswer, LocalYesState, LocalYesWorkState } from "./localYes";
 import type { ManagedPolicy } from "./managedPolicy";
 import type { ModelCheck } from "./modelCheck";
 import type { ModelSlotsView, ReasoningChoice, Slot } from "./modelSlots";
+import type { SwitchOptions } from "./modelSwitch";
 import type { NearbyMacsView } from "./nearbyMacs";
 import type { ObserveSessionDetail, ObserveSessionSummary } from "./observe";
 import type { OwnList, OwnListRemoval } from "./ownList";
@@ -411,6 +414,18 @@ export type FirstmateApi = {
     ) => Promise<CrewSendResult>;
     /** ⌃C or Stop in the Crewmate tab: his interrupt of the crewmate's running turn. */
     interrupt: (taskId: string) => Promise<CrewSendResult>;
+    /**
+     * The record's switch to another model: a named model or a Difficulty
+     * level, which waits for a running turn to end; "now" for Switch now,
+     * which ends that turn and carries the work on on the new model; or null
+     * for Keep.
+     */
+    switchModel: (
+      taskId: string,
+      to: { model: string } | { level: Slot } | "now" | null,
+    ) => Promise<{ ok: true; text: string } | { ok: false; text: string }>;
+    /** What the record's model menu lists: each level's app pick and placed models, with why one cannot take it. */
+    switchOptions: (taskId: string) => Promise<SwitchOptions>;
   };
   automation: {
     list: () => Promise<AutomationList>;
@@ -1048,6 +1063,9 @@ export type FirstmateApi = {
     /** Where long conversations summarize (Settings → Intelligence; INF-6693). */
     getSummaryPoint: () => Promise<SummaryPointView>;
     setSummaryPoint: (point: SummaryPoint) => Promise<SummaryPointView>;
+    /** The Image generation list (docs/image-generation.md). */
+    getImageGeneration: () => Promise<ImageGenerationView>;
+    setImageGeneration: (row: ImageGenerationRow, allowed: boolean) => Promise<ImageGenerationView>;
     getWebSearch: () => Promise<WebSearchView>;
     setWebSearch: (row: WebSearchRow, allowed: boolean) => Promise<WebSearchView>;
     /** Keeps the key in Secrets and adds the service to the Web search list. */
@@ -1160,6 +1178,24 @@ export type FirstmateApi = {
     get: () => Promise<ManagedPolicy>;
     onChange: (listener: (policy: ManagedPolicy) => void) => () => void;
     onWorkerChange: (listener: (event: null) => void) => () => void;
+  };
+  /**
+   * The yes at this computer (docs/managed-policy.md, "A yes on this
+   * computer"): its own first mate's, answered through its connection, and
+   * the work it runs for another first mate's, answered through that run's
+   * door. Only the person here answers either.
+   */
+  localYes: {
+    get: () => Promise<LocalYesState>;
+    answer: (ask: string, answer: LocalYesAnswer) => Promise<LocalYesState>;
+    end: (device?: string) => Promise<LocalYesState>;
+    onChange: (listener: (state: LocalYesState) => void) => () => void;
+    work: {
+      get: () => Promise<LocalYesWorkState>;
+      answer: (ask: string, answer: LocalYesAnswer) => Promise<LocalYesWorkState>;
+      end: (device?: string) => Promise<LocalYesWorkState>;
+      onChange: (listener: (state: LocalYesWorkState) => void) => () => void;
+    };
   };
   /** How a Claude Code policy on the first mate's computer sets Claude's mode (docs/harness-policies.md). */
   claudePolicy: {

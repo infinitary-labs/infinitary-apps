@@ -1,5 +1,11 @@
 import { z } from "zod";
 import * as m from "./i18n/messages.generated";
+import {
+  type RemoteKind,
+  type RemotePolicy,
+  remoteKindSchema,
+  someRemoteAllowed,
+} from "./remoteAccess";
 import { runbookIdSchema } from "./runbooks";
 
 /**
@@ -48,6 +54,7 @@ export type PolicyRules = Readonly<Record<string, PolicyKeyRule>>;
 export const POLICY_KEY_RULES = {
   disableBrowser: { kind: "switch" },
   disableRemoteAccess: { kind: "switch" },
+  requireLocalApproval: { kind: "switch" },
   restrictLoopbackMcp: { kind: "switch" },
   disableDiagnostics: { kind: "switch" },
   disableUsageConnection: { kind: "switch" },
@@ -56,6 +63,7 @@ export const POLICY_KEY_RULES = {
   disableRepositorySkills: { kind: "switch" },
   disableBuiltInBrowserEngine: { kind: "switch" },
   allowedApprovalModes: { kind: "allow", item: z.enum(["full", "auto", "ask"]) },
+  allowRemoteAccess: { kind: "allow", item: remoteKindSchema },
   autoReview: {
     kind: "lists",
     lists: ["environment", "allow", "soft_deny", "hard_deny"],
@@ -122,6 +130,24 @@ export type EffectiveOf<T extends PolicyRules> = {
 // i18n-exempt: refusal for command output and the first mate; Settings uses the catalog.
 export const REMOTE_ACCESS_DISABLED =
   "Your organization turned off remote access on this computer.";
+// i18n-exempt: refusal for command output and the first mate; Settings uses the catalog.
+export const REMOTE_KIND_NOT_ALLOWED =
+  "Your organization does not allow this kind of remote connection on this computer.";
+
+/** The refusal for a remote path the policy keeps closed: every kind, or only this one. */
+export function remoteRefusal(policy: RemotePolicy): string {
+  return someRemoteAllowed(policy) ? REMOTE_KIND_NOT_ALLOWED : REMOTE_ACCESS_DISABLED;
+}
+
+/** The refusal for a step that needs one of these kinds, or null while one is allowed. */
+export function refusalUnless(policy: RemotePolicy, kinds: readonly RemoteKind[]): string | null {
+  return someRemoteAllowed(policy, kinds) ? null : remoteRefusal(policy);
+}
+
+export function refuseUnless(policy: RemotePolicy, kinds: readonly RemoteKind[]): void {
+  const refused = refusalUnless(policy, kinds);
+  if (refused) throw new Error(refused);
+}
 
 /**
  * Where a source lives: a Mac configuration profile for the whole computer
@@ -562,6 +588,8 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyBrowser();
     case "disableRemoteAccess":
       return m.settingsPolicyRemote();
+    case "requireLocalApproval":
+      return m.settingsPolicyLocalApproval();
     case "restrictLoopbackMcp":
       return m.settingsPolicyLoopbackMcp();
     case "disableDiagnostics":
@@ -578,6 +606,8 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyBrowserEngine();
     case "allowedApprovalModes":
       return m.settingsCrewActions();
+    case "allowRemoteAccess":
+      return m.settingsPolicyRemoteAllow();
     case "autoReview":
       return m.settingsPolicyAutoReview();
     case "updateChannel":

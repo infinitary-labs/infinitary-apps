@@ -3,13 +3,11 @@ import { rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { UseOnLeftOut } from "@shared/accountUseOn";
 import type { CrewApproval } from "@shared/approvalMode";
-import { hearsClientJobEnds } from "@shared/contractFeatures";
 import { crewSpeedSchema } from "@shared/crewSpeed";
 import { HOME } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { invokeContract, type WorkInvokeChannel } from "@shared/ipc";
 import { NO_POLICY } from "@shared/managedPolicy";
-import { ROUTED_SEARCH } from "@shared/webSearch";
 import {
   isWorkOrderChannel,
   type PlacedEvent,
@@ -55,7 +53,7 @@ import {
   crewmateResumeToken,
 } from "../orchestrator/crewSession";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
-import { approvalModelRefusal, refuseOpen, sessionPolicy } from "../policy/sessionPolicy";
+import { sessionPolicy } from "../policy/sessionPolicy";
 import { sourceContext } from "../selfSource/resolve";
 import { serveAnswerFiles } from "../session/answerFiles";
 import { SESSION_COMPACTION } from "../session/compaction";
@@ -86,13 +84,16 @@ import { bindTools, OutcomeUnknownError } from "../session/tools";
 import { changeRecoveryCheck, sameNames } from "../session/workRecovery";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { withCommitName } from "../workspace/commitName";
-import { conversationWebSearch } from "./besideWebSearch";
+import { conversationHostedTools } from "./besideHosted";
+import { homeActionGate } from "./homeActionGate";
+import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
 import { SecretUsesThere } from "./secretUses";
 import type { SessionHostOptions } from "./sessionHostOptions";
 import { messageOf, type OutboxTask, SessionHostOutbox } from "./sessionHostOutbox";
 import { recordName, rewriteSessionRecords } from "./sessionRecordFiles";
+import { refuseSessionOpen, refuseSessionPrompt } from "./sessionRefusals";
 import {
   filesCommand,
   integrationsCommand,
@@ -154,8 +155,6 @@ const TASK_COMMAND_FACTS = contractChange("task-command-facts");
 const TASK_COMMAND_FACTS_MS = 5_000;
 /** A home that draws an ask's how-to (`secret-ask-how.md`). */
 const SECRET_ASK_HOW = contractChange("secret-ask-how");
-/** A home that names the runbooks it serves a session (`session-policy.md`). */
-const SESSION_POLICY = contractChange("session-policy");
 /** A home that answers a status read of an ask (`secret-ask-status.md`). */
 const SECRET_ASK_STATUS = contractChange("secret-ask-status");
 /** A home that hands a bring's kept keys to its program here (`secret-bring-uses-elsewhere.md`). */
@@ -384,21 +383,17 @@ export class SessionHost {
   /**
    * Tells the home a job's end, the one its crewmate waits for, under the
    * job's own call id, which the home keeps once (`JobEnds`). A closed or
-   * removed conversation has nobody waiting. A home known to be older hears
-   * a client's end without why (`CLIENT_JOB_ENDS_SINCE`), as an exit by
-   * signal.
+   * removed conversation has nobody waiting. The end is worded for what
+   * the home's contract reads (`jobEndForHome`).
    */
   private tellJobEnd(end: JobExit): Told | Promise<Told> {
     const held = this.held.get(end.ownerId);
     if (!held || held.removed || held.state.closed) return "refused";
-    const home = this.options.homeVersion?.() ?? null;
-    const { interrupted, ownerId: _owner, ...exit } = end;
-    const older = interrupted === "client" && home !== null && !hearsClientJobEnds(home);
     // A job's end is its own request: it carries no tool's cancellation,
     // so a tool that started the job cannot withdraw the end.
     return this.call(held, "inf:work:job-exit", {
       callId: `job:${end.jobId}`,
-      exit: { ...exit, ...(interrupted && !older ? { interrupted } : {}) },
+      exit: jobEndForHome(end, this.options.homeVersion?.() ?? null, this.options.homeChanges?.()),
     }).then(
       (): Told => "kept",
       (error: unknown): Told => {
@@ -554,9 +549,7 @@ export class SessionHost {
         // Every prompt carries the approval as it is now; none means Full
         // access with no review rules, as from a home before the change.
         held.approval = prompt.approval;
-        const refused =
-          held.backend && approvalModelRefusal(held.backend, this.options.policy?.() ?? NO_POLICY);
-        if (refused) throw refused;
+        refuseSessionPrompt(held.backend, this.options.policy?.(), this.options.homeChanges?.());
         const leftOut = await heldAccountLeavesOut(this.options.accounts, held);
         answer = this.prompt(held, prompt.orderId, prompt.text, prompt.images, leftOut);
         break;
@@ -782,10 +775,7 @@ export class SessionHost {
       // sent, the strictest winning (docs/managed-policy.md, "On every computer").
       const ownPolicy = () => this.options.policy?.() ?? NO_POLICY;
       const own = ownPolicy();
-      const runbooks =
-        spec.runbooks ??
-        (listsChange(this.options.homeChanges?.(), SESSION_POLICY) ? [] : undefined);
-      refuseOpen(spec.binding.backend, { approval: held.approval, runbooks }, own);
+      refuseSessionOpen(spec, held.approval, own, this.options.homeChanges?.());
       const binding = await this.options.bind(spec.binding, spec.model);
       const factory = this.options.factories[binding.backend];
       if (!factory) throw new Error(`This computer holds no ${binding.backend} conversations.`);
@@ -847,17 +837,10 @@ export class SessionHost {
         !spec.fenced &&
         this.options.commands?.grantAppTools !== undefined;
       const words = appToolWordsFor(commands);
-      const search = conversationWebSearch({
-        here: this.options.webSearch,
-        sessions: this.options.factories,
-        bind: (asked, model) => this.options.bind(asked, model),
+      const hosted = conversationHostedTools(this.options, spec, {
         ask: (channel, args) => this.call(held, channel, { callId: randomUUID(), ...args }),
         log: (line) => this.log(line),
-        taskId: held.task,
-        binding,
-        model: spec.model,
-        project: spec.binding.project,
-        providerSearch: spec.providerSearch,
+        ...{ taskId: held.task, binding, cwd: folders.work, taskFolder: folders.root },
       });
       // An answer too long to read whole is saved here, beside its shell.
       const bound = serveAnswerFiles(
@@ -866,15 +849,13 @@ export class SessionHost {
             (
               this.options.tools ??
               crewmateToolsFor(words).filter(
-                (tool) =>
-                  FORWARDED_TOOLS.has(tool.name) ||
-                  (search.onWebSearch !== undefined && tool.name === ROUTED_SEARCH.tool),
+                (tool) => FORWARDED_TOOLS.has(tool.name) || hosted.runsHere(tool.name),
               )
             ).filter((tool) => spec.tools.includes(tool.name)),
             {
               ...toolCallbacks(this.asks(held), folders, this.options),
               ...(granted?.browser ? { browser: granted.browser } : {}),
-              ...(search.onWebSearch ? { onWebSearch: search.onWebSearch } : {}),
+              ...hosted.callbacks,
             },
           ),
         ),
@@ -943,12 +924,13 @@ export class SessionHost {
         // The fence this computer's own factories build, as the home's (`fenced-reader.md`).
         ...(spec.fenced ? { fenced: true as const } : {}),
         tools,
-        ...(search.providerSearch !== undefined ? { providerSearch: search.providerSearch } : {}),
+        ...(hosted.providerSearch !== undefined ? { providerSearch: hosted.providerSearch } : {}),
         ...(commitName
           ? { shell: withCommitName(baseShell, commitName) }
           : baseShell
             ? { shell: baseShell }
             : {}),
+        ...(spec.load && granted ? { load: true } : {}),
         shape: {
           turns: "rolling",
           record: {
@@ -961,6 +943,9 @@ export class SessionHost {
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
         approval: () => sessionPolicy({ approval: held.approval }, ownPolicy()).approval,
+        ...homeActionGate(this.options.homeChanges?.(), (channel, fields, signal) =>
+          this.call(held, channel, fields, signal),
+        ),
       };
       let session: ModelSession;
       try {

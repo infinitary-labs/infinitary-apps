@@ -6,6 +6,8 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "d33101af9b6d6953"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -13,13 +15,13 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
-    "15a2d3d6d62d8e69"
+    "5207ca13856898d0"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -57,6 +59,13 @@ Eine Suche mit einem Dienst, den du hinzugefügt hast, **Brave Search** oder **E
 Schalte eine Quelle aus, und keine Suche geht an sie.
 Siehe [Websuche](/de/subscriptions-and-quota/#web-search).
 
+## Bilder, die deine Crew erstellt {#pictures-your-crew-makes}
+
+Wenn ein Crewmitglied ein Bild erstellt, gehen sein Prompt und die Referenzbilder, die es nennt, über deinen Codex-Tarif an OpenAI, und das Bild kommt zurück.
+Nichts anderes aus deinem Projekt geht mit.
+Schalte **Bilderzeugung** in den Einstellungen → **Intelligenz** aus, und nichts geht raus.
+Siehe [Bilderzeugung](/de/subscriptions-and-quota/#image-generation).
+
 ## Deine Projekte gehen dorthin, wo sie liegen {#your-projects-go-where-they-live}
 
 Ein Crewmitglied arbeitet in einer Arbeitskopie deines Projekts auf deinem Computer.
@@ -87,7 +96,8 @@ Unter Einstellungen → **Intelligenz** → **Modelle** → **Entscheidungen** k
 Jedes ist aus, bis du deinen eigenen Schlüssel einfügst und seinen Bestätigungsbildschirm akzeptierst.
 Eine Frage kann Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten.
 Sie geht mit deinem Schlüssel von deinem Computer an den Dienst des Herstellers: Jev an TypeSafe und Gemini Decision 1 an die Gemini-API von Google unter `generativelanguage.googleapis.com`.
-Der Schlüssel bleibt auf deinem Computer, und weder dein erster Offizier noch deine Crew bekommt ihn.
+Der Schlüssel bleibt in [Geheimnisse](/de/secrets/) auf deinem Computer, und weder dein erster Offizier noch deine Crew bekommt ihn.
+Infinitary sendet ihn nur an den Dienst dieses Modells, mit jeder Frage und ohne dich zu fragen: Dass du das Modell mit deinem Schlüssel eingeschaltet hast, war deine Zustimmung.
 Bei einem Schlüssel von Google AI Studio im kostenlosen Kontingent darf Google das Gesendete zur Verbesserung seiner Produkte nutzen, und Menschen können es lesen.
 Für einen kostenpflichtigen Schlüssel gelten andere Bedingungen von Google.
 Kann das Modell nicht antworten, antworten stattdessen deine eigenen Modelle.
@@ -131,6 +141,7 @@ Infinitary fragt diese Adresse dann beim Start nach der Richtlinie und danach so
 Die Anfrage enthält die Version der App und nichts über dich, diesen Computer oder deine Arbeit.
 Infinitary wendet nur eine Richtlinie an, die mit einem Schlüssel signiert ist, den der Administrator auf diesem Computer festgelegt hat, und behält die zuletzt angewendete, damit sie auch gilt, solange die Adresse nicht erreichbar ist.
 Einstellungen → **Allgemein** nennt die Adresse unter **Von deiner Organisation festgelegt**, mit dem Zeitpunkt ihrer letzten Antwort.
+Administratoren richten sie so ein, wie [Infinitary in deiner Organisation verwalten](/de/manage-in-your-organization/#serve-the-policy-from-your-own-address) es beschreibt.
 
 ## Suche nach Updates {#update-checks}
 

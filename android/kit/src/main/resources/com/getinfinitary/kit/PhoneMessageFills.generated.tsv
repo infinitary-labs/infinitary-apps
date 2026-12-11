@@ -59,6 +59,7 @@ accountsComingSoonDetail	provider
 accountsComingSoonNote		
 accountsConnectAddAnother	provider	
 accountsConnectAddressCopied		
+accountsConnectAntigravityAgySignIn	here	
 accountsConnectAntigravityLoginThere		
 accountsConnectBrowser		
 accountsConnectCancel		
@@ -390,6 +391,8 @@ accountsSavedResetUsedAuto	account,count	count
 accountsSavedResetUsedAutoChecking	account	
 accountsSavedResetUsedChecking	account	
 accountsUseSavedResetsSignInFirst	account	
+activityMadeAPicture		
+activityMadePicture	path	
 activityPanelLinesLabel		
 activitySearchedWebWith	query,source	
 attachCancelled	name	
@@ -503,12 +506,17 @@ batchesPanelPause
 batchesPanelPausedFor	duration	
 batchesPanelPausedHeading		
 batchesPanelPausedLine	time	
+batchesPanelPracticeClashes	count	count
 batchesPanelPracticeFits	count	count
 batchesPanelPracticeHeldNote	number	
 batchesPanelPracticeOnHeld		
+batchesPanelPracticeOnTrial		
 batchesPanelPracticeRebuilding	count	count
+batchesPanelPracticeTrialNote	number	
 batchesPanelPracticeUnchecked	count	count
 batchesPanelPracticeWaitingRepair	count	count
+batchesPanelPracticeWaitsBatchCombine	count,number	count
+batchesPanelPracticeWaitsBatchRepair	count,number	count
 batchesPanelPracticeWaitsFor	count,key	count
 batchesPanelRepairing	duration	
 batchesPanelRerunPassed		
@@ -536,6 +544,9 @@ batchesPanelWaitingHeading
 batchesPanelWaitsAfter	key	
 batchesPanelWaitsBase	key	
 batchesPanelWaitsBatch	number	
+batchesPanelWaitsBatchCombine	number	
+batchesPanelWaitsBatchRepair	number	
+batchesPanelWaitsClashesTrial	number	
 batchesPanelWaitsFits		
 batchesPanelWaitsFitsAfter	key	
 batchesPanelWaitsFix		
@@ -608,6 +619,13 @@ cardAnswersChanged	changed,counted
 cardAnswersDefaults	count,counted	count
 cardAnswersPicked	answered,total	
 cardAnswersToAnswer	count	count
+cardAntigravityAgySignInBody	account	
+cardAntigravityAgySignInBodyThere	account,where	
+cardAntigravityAgySignInCheck		
+cardAntigravityAgySignInOpen		
+cardAntigravityAgySignInRemoved		
+cardAntigravityAgySignInRemovedThere		
+cardAntigravityAgySignInTitle		
 cardAntigravityOwnFolderBody	account	
 cardAntigravityOwnFolderBodyThere	account,where	
 cardAntigravityOwnFolderKeeps	account	
@@ -666,12 +684,30 @@ cardBrowserEngineTooOld	browser
 cardBrowserEngineWouldNotStart	browser	
 cardBrowserFit		
 cardBrowserForward		
+cardBrowserFullOpen	count,number	count
+cardBrowserFullPress	count,number	count
 cardBrowserHandFailed	place	
 cardBrowserHttpUpdate		
 cardBrowserManage		
 cardBrowserMore		
 cardBrowserNone	place	
 cardBrowserNotSecure		
+cardBrowserNumber1		
+cardBrowserNumber10		
+cardBrowserNumber11		
+cardBrowserNumber12		
+cardBrowserNumber13		
+cardBrowserNumber14		
+cardBrowserNumber15		
+cardBrowserNumber16		
+cardBrowserNumber2		
+cardBrowserNumber3		
+cardBrowserNumber4		
+cardBrowserNumber5		
+cardBrowserNumber6		
+cardBrowserNumber7		
+cardBrowserNumber8		
+cardBrowserNumber9		
 cardBrowserOpenAgainCaption		
 cardBrowserOpenFailed	place	
 cardBrowserOpenOverHttp		
@@ -770,6 +806,7 @@ cardCrewmateLog
 cardCrewmateSendFailed		
 cardCrewmateSurface		
 cardDecline		
+cardEndedSettledLine	reason	
 cardFileInChange		
 cardFileInFolder	folder	
 cardFileLabel		
@@ -796,6 +833,8 @@ cardFirstmateCrewOnlyBody	model,provider
 cardFirstmateCrewOnlyChoose		
 cardFirstmateCrewOnlyOpen		
 cardFirstmateCrewOnlyTitle	model	
+cardGateStripHeading	label	
+cardGateStripNote		
 cardHeadMoreProjects	count	
 cardHeadMoreProjectsLabel	count	count
 cardHeadProject	key	
@@ -939,6 +978,23 @@ cardReplyHint
 cardRequiredActionCrewBrowser		
 cardRequiredActionNothingMerged	task	
 cardRequiredActionTagFound	tag	
+cardRequiredActionTerminalClosed		
+cardRequiredActionTerminalCompletes		
+cardRequiredActionTerminalDeclined		
+cardRequiredActionTerminalFolder	folder	
+cardRequiredActionTerminalFolderEdits		
+cardRequiredActionTerminalFolderMissing	computer	
+cardRequiredActionTerminalFolderVersion		
+cardRequiredActionTerminalIRanIt		
+cardRequiredActionTerminalNoTerminal	computer	
+cardRequiredActionTerminalOlder	computer	
+cardRequiredActionTerminalOpen	computer	
+cardRequiredActionTerminalOpened	computer	
+cardRequiredActionTerminalRan	computer,exit	
+cardRequiredActionTerminalRun		
+cardRequiredActionTerminalUnknown	computer	
+cardRequiredActionTerminalVersion	version	
+cardRequiredActionTerminalWhere	computers	
 cardRequiredActionWaits	task	
 cardRequiredActionsLead		
 cardReviewFinding		
@@ -1141,6 +1197,8 @@ commandCardsShowFiles
 commandCardsShowFilesWords		
 commandCardsShowInfo		
 commandCardsShowInfoWords		
+commandCardsShowTimeline		
+commandCardsShowTimelineWords		
 commandCardsSound		
 commandCardsSoundWords		
 commandCardsThread		
@@ -1296,6 +1354,8 @@ commandTaskEditTags
 commandTaskEditTagsWords		
 commandTaskMoveComputer		
 commandTaskMoveComputerWords		
+commandTaskSwitchModel		
+commandTaskSwitchModelWords		
 commandUpdatesCheck		
 commandUpdatesCheckWords		
 commandUpdatesLater		
@@ -1336,13 +1396,19 @@ correctionEndedNoProject
 correctionEndedNotNeeded		
 correctionEndedNotSaved		
 correctionKept	project,text	
+correctionKeptEverywhere	text	
+correctionKeptFirstMate	text	
 correctionKeptHere	text	
 correctionOfferDecline		
 correctionOfferFromConversation		
 correctionOfferFromTask	task	
-correctionOfferKeep		
+correctionOfferKeepEverywhere		
+correctionOfferKeepFirstMate		
+correctionOfferKeepFor	project	
 correctionOfferKeepWording		
 correctionOfferQuestion	project	
+correctionOfferQuestionEverywhere		
+correctionOfferQuestionFirstMate		
 correctionOfferReword		
 correctionOfferTitle		
 correctionOfferUntilDone	task,title	
@@ -1391,6 +1457,17 @@ crewmateFirstmate
 crewmateFold		
 crewmateIdle		
 crewmateInterruptHint		
+crewmateModelChoiceKeptCaptain	choice,running	
+crewmateModelChoiceKeptEndedCaptain	choice,running,to	
+crewmateModelSwitchAnother		
+crewmateModelSwitchAskedCaptain	to	
+crewmateModelSwitchAskedFirstmate	to	
+crewmateModelSwitchKeptCaptain	running,to	
+crewmateModelSwitchKeptFirstmate	running,to	
+crewmateModelSwitchedCaptain	from,to	
+crewmateModelSwitchedFirstmate	from,to	
+crewmateModelSwitchedProviderCaptain	from,provider,to	
+crewmateModelSwitchedProviderFirstmate	from,provider,to	
 crewmateMoreLines	count	count
 crewmateMoveCancelAsked	from,to	
 crewmateMoveCancelConfirmed	computer	
@@ -1830,7 +1907,6 @@ feedComputerWorkOff	name,where
 feedComputerWorkOn	name,where	
 feedContainerFinished		
 feedContainerStopped		
-feedCrewActionsAskFirst		
 feedDeliveryBatched		
 feedDeliveryInPlace		
 feedDeliveryLocal		
@@ -2455,6 +2531,36 @@ knowledgePanelWhyConnect
 knowledgePanelZoomIn		
 knowledgePanelZoomOut		
 knowledgePanelZoomSaid	percent	
+localYesAllow		
+localYesAsksTo		
+localYesCliAllowed	devices	
+localYesCliAsks	asksTo,device	
+localYesCliEnded	count	count
+localYesCliNameOne		
+localYesCliNoRun		
+localYesCliNoneStanding		
+localYesCliNothingAsks		
+localYesCliStanding	device,until	
+localYesCliUpdateAllowed	device,from,to	
+localYesCliUpdateHow		
+localYesCliWhich	devices	
+localYesControl		
+localYesDevice		
+localYesFiles		
+localYesFor		
+localYesForHours		
+localYesForUpdate		
+localYesHeldOn	computer	
+localYesNoAnswer		
+localYesNoRunOn	computer	
+localYesNotNow		
+localYesRefusedOn	computer	
+localYesSession		
+localYesTitle	device	
+localYesUpdate	from,to	
+localYesUpdateThere		
+localYesWaitingOn	computer	
+localYesWhy		
 menuBrowserCopy		
 menuBrowserPaste		
 menuBrowserSelectAll		
@@ -2513,6 +2619,57 @@ modelChoiceReviewKept	floor,model
 modelChoiceReviewKeptCredits	model	
 modelReasonReviewKept	task	
 modelReasonReviewKeptUnnamed		
+modelWhyKindBuild		
+modelWhyKindFix		
+modelWhyKindFromPlan		
+modelWhyKindFromPlanIn	task	
+modelWhyKindLookup		
+modelWhyKindMaintenance		
+modelWhyKindNoPlan		
+modelWhyKindNotReproduced		
+modelWhyKindOperation		
+modelWhyKindPlan		
+modelWhyKindReproduce		
+modelWhyKindReproduced		
+modelWhyKindReproducedIn	task	
+modelWhyKindResearch		
+modelWhyKindReview		
+modelWhyKindReviewOf	task	
+modelWhyKindStronger	task	
+modelWhyKindStrongerUnnamed		
+modelWhyKindUnclear		
+modelWhyLevelByKind	level	
+modelWhyLevelCannotServe	level	
+modelWhyLevelEmpty	level	
+modelWhyLevelNoneCould	level	
+modelWhyLevelPremium		
+modelWhyLevelStronger		
+modelWhyLevelUsedUp	level	
+modelWhyModelBand	model	
+modelWhyModelBandOthers		
+modelWhyModelCredits		
+modelWhyModelNamed		
+modelWhyModelOnly	level	
+modelWhyModelOnlyUnleveled		
+modelWhyModelPinned		
+modelWhyModelRecency		
+modelWhyModelSpend		
+modelWhyModelTurns		
+modelWhyModelUsual		
+modelWhyNamedSkips		
+modelWhyNoReading		
+modelWhyNotUsed		
+modelWhyOutcomeAllowance	floor	
+modelWhyOutcomeCannotServe		
+modelWhyOutcomeReviewer		
+modelWhyOutcomeTurns		
+modelWhyOutcomeUsedUp		
+modelWhyOutcomeUsedUpUntil	when	
+modelWhyPlacedWork	points	
+modelWhyStepDifficulty		
+modelWhyStepKind		
+modelWhyStepModel		
+modelWhyUnplaced	count	count
 noticeAskInProject	ask,project	
 noticeReadyToMerge		
 noticeReply		
@@ -2823,6 +2980,7 @@ pastEndingDismissed
 pastEndingDuplicate		
 pastEndingFirstmateChose	label	
 pastEndingHostWithdrawal		
+pastEndingSettledByReply		
 pastEndingTaskRetired		
 pastEndingUnknown		
 pastEndingYouChose	label	
@@ -3597,7 +3755,6 @@ phoneWorkStateWorking
 phoneWorkspaceShow		
 phoneWorkspaceTabs		
 placeAs	user	
-placeCrewActionsWait		
 placeHere		
 placeOn	computer	
 placeOnOther		
@@ -3813,6 +3970,25 @@ recordModeDirectPr
 recordModeInPlace		
 recordModeLocalOnly		
 recordModeQueuePr		
+recordModelMenuAuto		
+recordModelMenuAutoNone		
+recordModelMenuAutoPick	model	
+recordModelMenuLabel		
+recordModelMenuLevel	level	
+recordModelMenuMissContext		
+recordModelMenuMissKept		
+recordModelMenuMissPictures		
+recordModelMenuMissProvider		
+recordModelMenuMissSpent		
+recordModelMenuMissUnplaced		
+recordModelMenuMissUnserved		
+recordModelMenuReading		
+recordModelMenuRunning		
+recordModelMenuTierWaiting	running,to	
+recordModelMenuTrigger	model	
+recordModelMenuTriggerSwitching	to	
+recordModelMenuTriggerWaiting	running,to	
+recordModelMenuUnread		
 recordMoreBranch		
 recordMoreComputerChoice		
 recordMoreDelivery		
@@ -3861,6 +4037,10 @@ recordSourceGone
 recordStart		
 recordStartAgain		
 recordStarting		
+recordSwitchKeep	running	
+recordSwitchNow		
+recordSwitchRunning	to	
+recordSwitchWaiting	running,to	
 recordTagsEdit		
 recordTagsFailed		
 recordTagsNone		
@@ -3916,6 +4096,7 @@ refuseShowABrowserPageYouControlFirst
 refuseShowABrowserWithControlAvailableFirst		
 refuseShowACardBesideABrowserPageFirst		
 refuseShowAStartedTaskThatCanMove		
+refuseShowAStartedTaskThatCanSwitchModel		
 refuseShowAStartedTasksRecordFirst		
 refuseShowATaggableTasksRecordFirst		
 refuseTabIsOnComputer	computer,tab	
@@ -4435,10 +4616,11 @@ settingsBudgetSpentWeek	amount,spent
 settingsBudgetTitle	account	
 settingsBudgetWeek		
 settingsBudgetWindow		
+settingsClaudePolicyAskFirstMode		
 settingsClaudePolicyAutoMode		
 settingsClaudePolicyCrew		
+settingsClaudePolicyCrewAskFirst		
 settingsClaudePolicyCrewAuto		
-settingsClaudePolicyCrewStopped		
 settingsClaudePolicyFirstMate		
 settingsClaudePolicyFirstMateStopped		
 settingsClaudePolicyHeading		
@@ -4489,6 +4671,8 @@ settingsCrewActionsAuto
 settingsCrewActionsDescription		
 settingsCrewActionsFull		
 settingsCrewActionsRunsAs	mode	
+settingsDecisionUseActionReviewName		
+settingsDecisionUseActionReviewReads		
 settingsDecisionUseCardReaderChoice		
 settingsDecisionUseCardReaderCost		
 settingsDecisionUseCardReaderName		
@@ -4538,6 +4722,7 @@ settingsDecisionsGoogleCost	model,price
 settingsDecisionsGoogleShared	model,vendor	
 settingsDecisionsHeading		
 settingsDecisionsKeyLabel	model	
+settingsDecisionsKeyNotKept		
 settingsDecisionsKeyPlaceholder	vendor	
 settingsDecisionsKeyRejected		
 settingsDecisionsKeysFrom	url	
@@ -4558,7 +4743,10 @@ settingsDecisionsTurnOff	model
 settingsDecisionsTurnOnThrough	model,provider	
 settingsDecisionsUseAuto		
 settingsDecisionsUseNative	model,vendor	
+settingsDecisionsUseOperation	model	
 settingsDecisionsUseProvider	provider	
+settingsDecisionsUseReason	model	
+settingsDecisionsUseResult		
 settingsDecisionsUseSpecific		
 settingsDecisionsUses		
 settingsDecisionsUsesAllow		
@@ -4576,6 +4764,7 @@ settingsDevicesAbilityFixedJoinedBefore
 settingsDevicesAbilityFixedNoOtherComputer		
 settingsDevicesAbilityFixedOwnFirstMate		
 settingsDevicesAbilityFixedPhone		
+settingsDevicesAbilityFixedPolicy		
 settingsDevicesAbilityFixedRemoving		
 settingsDevicesAbilityFixedRunnerWork		
 settingsDevicesAbilityFixedRunsFirstMate		
@@ -5059,6 +5248,12 @@ settingsGeneralTasksPurged	count	count
 settingsGeneralYourPanels		
 settingsGeneralYourPanelsOn		
 settingsGeneralYourPanelsSafeMode		
+settingsImageGenerationAllow	source	
+settingsImageGenerationCodexUses		
+settingsImageGenerationCodexWhere		
+settingsImageGenerationHeading		
+settingsImageGenerationIntro		
+settingsImageGenerationSaveFailed		
 settingsIntegrationsActionCount	count	count
 settingsIntegrationsActionsLabel	name	
 settingsIntegrationsAs	account	
@@ -5191,8 +5386,6 @@ settingsLevelsAlwaysUseBannerTwo	first,second
 settingsLevelsAlwaysUseLabel	model	
 settingsLevelsAlwaysUseNote		
 settingsLevelsBoardHint	key	
-settingsLevelsCrewActionsHint	mode	
-settingsLevelsCrewActionsLeftOut	mode	
 settingsLevelsDefaultReasoning	reasoning	
 settingsLevelsDropAlready	level	
 settingsLevelsDropAlso	level	
@@ -5362,6 +5555,11 @@ settingsPolicyListAllowedNone
 settingsPolicyListAllowedOnly	items	
 settingsPolicyListBlocked	items	
 settingsPolicyListBlockedNone		
+settingsPolicyLocalApproval		
+settingsPolicyLocalApprovalOn		
+settingsPolicyLocalYesEnd		
+settingsPolicyLocalYesStanding	device,time	
+settingsPolicyLocalYeses		
 settingsPolicyLockedFrom	sources	
 settingsPolicyLockedOn		
 settingsPolicyLoopbackMcp		
@@ -5374,6 +5572,11 @@ settingsPolicyPluginSkills
 settingsPolicyPluginSkillsOff		
 settingsPolicyRefused	setting	
 settingsPolicyRemote		
+settingsPolicyRemoteAllow		
+settingsPolicyRemoteKindPhones		
+settingsPolicyRemoteKindUsers		
+settingsPolicyRemoteKindWindows		
+settingsPolicyRemoteKindWork		
 settingsPolicyRemoteOff		
 settingsPolicyReporting		
 settingsPolicyReportingTo	host	
@@ -5770,6 +5973,7 @@ settingsSecretsFinishFormOrChange
 settingsSecretsForgetRemovesThere	mac	
 settingsSecretsForgottenThere	mac	
 settingsSecretsHistoryExported		
+settingsSecretsKeptDecisionModels		
 settingsSecretsKeptForProgram		
 settingsSecretsKeptLeftOver		
 settingsSecretsKeptSignIn		
@@ -6705,12 +6909,14 @@ taskStatusComputerUpdating	computer
 taskStatusFirstmateOnStart		
 taskStatusStoppedByCrewmate	why	
 taskStatusStoppedByReview	review,why	
+taskStatusSwitchingModel		
 taskStatusWithFirstmate		
 taskTabActivity		
 taskTabCards		
 taskTabCrewmate		
 taskTabFiles		
 taskTabInfo		
+taskTabTimeline		
 taskTagsAddedByDecision	tags	
 taskTagsAddedByFirstMate	tags	
 taskTagsAddedByYou	tags	
@@ -6718,6 +6924,24 @@ taskTagsRemovedByDecision	tags
 taskTagsRemovedByFirstMate	tags	
 taskTagsRemovedByYou	tags	
 taskTagsTagRemoved	tag	
+taskTimeDaysHours	days,hours	
+taskTimeHoursMinutes	hours,minutes	
+taskTimeLaneChecks		
+taskTimeLaneMerging		
+taskTimeLaneNothingRecorded		
+taskTimeLaneRead	duration,lane	
+taskTimeLaneReview		
+taskTimeLaneWaitingInLine		
+taskTimeLaneWaitingOnYou		
+taskTimeLaneWorking		
+taskTimeMinutes	minutes	
+taskTimeNow		
+taskTimeOverlap		
+taskTimeSpanRead	duration,from,to	
+taskTimeTitle		
+taskTimeUnderMinute		
+taskTimeWholeClosed	duration	
+taskTimeWholeOpen	duration	
 taskWaitBackgroundRunningSince	time	
 taskWaitChainUntil	end,on,time	
 taskWaitChainUpdate	end,on	
@@ -6726,6 +6950,17 @@ taskWaitNotStarted	task
 taskWaitOn	on	
 taskWaitOnUntil	on,time	
 taskWaitOnUpdate	on	
+terminalStepClose		
+terminalStepCommand		
+terminalStepExited		
+terminalStepFolder	folder	
+terminalStepFolderEdits		
+terminalStepFolderMissing		
+terminalStepFolderVersion		
+terminalStepFrom	title	
+terminalStepNotRun		
+terminalStepPress		
+terminalStepVersion	version	
 trayOpen		
 trayQuit		
 uiButtonPending		

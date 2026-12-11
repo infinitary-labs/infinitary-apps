@@ -6,6 +6,8 @@ source:
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
     "656d04118487165f"
+  "#pictures-your-crew-makes":
+    "d33101af9b6d6953"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -13,13 +15,13 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
-    "15a2d3d6d62d8e69"
+    "5207ca13856898d0"
   "#your-companys-usage-reporting":
     "d7ded540f0390558"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
-    "531ca7f17bb1bd2d"
+    "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -57,6 +59,13 @@ Une recherche avec un service que vous avez ajouté, **Brave Search** ou **Exa**
 Désactivez une source et aucune recherche n’y va.
 Voir [Recherche web](/fr/subscriptions-and-quota/#web-search).
 
+## Les images que crée votre équipage {#pictures-your-crew-makes}
+
+Quand un équipier crée une image, sa consigne et les images de référence qu’il nomme partent vers OpenAI grâce à votre forfait Codex, et l’image revient.
+Rien d’autre de votre projet ne les accompagne.
+Désactivez **Génération d’images** dans Réglages → **Intelligence** et rien ne part.
+Voir [Génération d’images](/fr/subscriptions-and-quota/#image-generation).
+
 ## Vos projets vont là où ils sont hébergés {#your-projects-go-where-they-live}
 
 Un équipier travaille dans une copie de travail de votre projet sur votre ordinateur.
@@ -87,7 +96,8 @@ Dans Réglages → **Intelligence** → **Modèles** → **Décisions**, un mod�
 Chacun est désactivé tant que vous n’avez pas collé votre propre clé et accepté son écran d’approbation.
 Une question peut inclure les détails des tâches, vos réponses, la conversation autour et du code.
 Elle part de votre ordinateur vers le service du fabricant avec votre clé : Jev vers TypeSafe, et Gemini Decision 1 vers l’API Gemini de Google, à `generativelanguage.googleapis.com`.
-La clé reste sur votre ordinateur, et ni votre second ni votre équipage ne la reçoit.
+La clé reste sur votre ordinateur, dans [Secrets](/fr/secrets/), et ni votre second ni votre équipage ne la reçoit.
+Infinitary l’envoie seulement au service de ce modèle, avec chaque question, sans vous demander : activer le modèle avec votre clé valait consentement.
 Avec une clé Google AI Studio de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.
 Les conditions de Google pour une clé payante sont différentes.
 Si le modèle ne peut pas répondre, vos propres modèles répondent à sa place.
@@ -131,6 +141,7 @@ Infinitary demande alors la stratégie à cette adresse au démarrage, puis auss
 La requête contient la version de l'app et rien sur vous, cet ordinateur ou votre travail.
 Infinitary n'applique qu'une stratégie signée par une clé que l'administrateur a fixée sur cet ordinateur, et garde la dernière appliquée pour qu'elle reste en vigueur tant que l'adresse est injoignable.
 Réglages → **Général** indique l'adresse sous **Défini par votre organisation**, avec l'heure de sa dernière réponse.
+Les administrateurs la mettent en place comme le décrit [Gérer Infinitary dans votre organisation](/fr/manage-in-your-organization/#serve-the-policy-from-your-own-address).
 
 ## Les recherches de mises à jour {#update-checks}
 

@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "997a51cc0eb237c2"
+    "4364e2928c2d27d5"
   "#a-task-split-into-parts":
     "c785bee0ef72aedb"
   "#tags":
@@ -19,9 +19,13 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "c6e58ed8c011407d"
+    "6a247cbcabfa7cff"
+  "#when-a-live-check-cannot-run":
+    "9eacaca65498afce"
   "#which-model-reviews":
     "aafa49e9940f1417"
+  "#switch-a-tasks-model":
+    "d0c2bc351801c401"
   "#asking-before-merging":
     "253f96cb080d6559"
   "#a-step-that-waits-on-work":
@@ -130,6 +134,7 @@ Abre una tarea para ver su tarjeta.
 Debajo de su título hay una fila de pestañas:
 
 - **Info**: lo que pediste, en qué punto está, sus etiquetas y cómo se entrega.
+- **Cronología**: en qué se fue el tiempo de la tarea, desde que se creó hasta que se cerró, o hasta ahora. Cada carril - Trabajando, Comprobaciones, Revisión, Esperándote, Esperando turno, Fusión y Nada registrado - muestra sus tramos en un mismo reloj y su total. Los carriles pueden solaparse, así que sus totales pueden sumar más que el conjunto. Muévete entre carriles con las flechas arriba y abajo para oír el total de cada uno y ver sus tramos. Cuando una tarea se cierra, la app guarda su tiempo total y el total de cada carril, así que puedes preguntar al primer oficial en qué se fue el tiempo de las tareas de una semana, o mostrarlo en un panel propio.
 - **Tarjetas**: las tarjetas que la tarea te ha mostrado, con cuántas son.
 - **Archivos**: cada archivo, imagen, grabación y clip de sonido de las tarjetas de la tarea, cada uno una vez, con cuántos son. Guarda o abre los archivos, guárdalos todos a la vez y abre las imágenes y grabaciones en el visor de imágenes. Un archivo que es un PDF, una grabación, una imagen o un sonido tiene **Ver**, que lo abre en el visor propio de la app.
 - **Actividad**: cada línea que la tarea ha escrito, en orden.
@@ -206,6 +211,7 @@ En una tarjeta de fusión, **Revisar con cuidado** sube esa tarea a Cuidadoso.
 En Cuidadoso, la revisión independiente y la prueba cubren la versión que leyeron.
 Un envío posterior conserva las dos cuando sus archivos son los mismos, como un envío que solo cambia el texto de los commits, los reordena o los combina.
 El dato **Revisión** de la tarea dice entonces «mismos archivos que esta versión».
+Las comprobaciones que tu proyecto exige antes de un envío, como repetir las pruebas, corren junto a la revisión en vez de detenerla: quien revisa aprueba el código mientras corren, y la última revisión antes del envío confirma que pasaron en esa versión.
 Un envío que pone la tarea al día con su rama principal conserva la revisión del código cuando el cambio en sí se lee igual, y quien revisa juzga si la prueba sigue valiendo.
 Un envío que reconstruye el cambio sobre otros cambios aprobados que se fusionan con él conserva la revisión del código de la misma forma: solo cuentan las líneas propias del cambio, y quedan fuera los archivos que el proyecto marca como generados.
 Antes de aprobar la fusión, un envío que cambie el trabajo puede necesitar una revisión de las diferencias y nuevas pruebas de los casos afectados.
@@ -214,6 +220,12 @@ Una reparación que modifica el trabajo aprobado termina esa aprobación; las co
 Cada paso entre la revisión y el tripulante se lee en la **Actividad** de la tarea como una línea, como «La ronda de revisión 2 en 7551832 encontró 8 cosas que corregir; la app se las envió al tripulante.», y las palabras que recibió el tripulante quedan en su pestaña **Tripulante**.
 Una línea de una ronda de revisión también dice cuánto medía el cambio en esa versión, como «El cambio en 7551832 suma +4.621 −0 líneas.», contando aparte los archivos que el proyecto marca como generados, para que veas crecer un cambio de una ronda a la siguiente.
 Cuando un cambio crece mucho más allá de su plan aprobado a lo largo de las rondas de revisión, el revisor, o el tripulante si no hay una revisión abierta, deja de añadir al mismo diseño y te pregunta en una tarjeta: un paso más pequeño que ya funcione, un diseño más simple que mantenga cada garantía, o seguir tal como está. Tu respuesta vale hasta que el cambio supere lo que aceptaste.
+
+### Cuando una comprobación en vivo no puede ejecutarse {#when-a-live-check-cannot-run}
+
+Cuando una comprobación de la prueba no puede ejecutarse, como una que necesita un segundo ordenador, el tripulante te pregunta en una tarjeta qué comprobaciones pueden seguir sin prueba en vivo; el resto queda retenido.
+Tu primer oficial puede hacer la misma pregunta en su propia tarjeta, y tu respuesta allí cuenta para esa tarea.
+El tripulante puede seguir corrigiendo el trabajo mientras la tarjeta espera: tu respuesta sigue contando mientras las comprobaciones que nombra digan lo mismo y nada más reciente las haya ejecutado.
 
 ### Qué modelo revisa {#which-model-reviews}
 
@@ -230,6 +242,35 @@ Para elegir tú el modelo, díselo a tu primer oficial:
 
 - "Revisa mis cambios con" y el nombre del modelo: tu primer oficial lo guarda como una indicación permanente para las revisiones siguientes, y la usa mientras ese modelo pueda hacer la revisión.
 - "Mueve" la clave de una revisión "a" un modelo: tu primer oficial mueve esa revisión en curso.
+
+## Cambiar el modelo de una tarea {#switch-a-tasks-model}
+
+Una tarea que ya empezó puede cambiar a otro modelo y seguir donde está.
+Conserva su clave, su rama, su copia de trabajo, su registro y su pull request; solo cambia el modelo que hace el trabajo.
+
+En la pestaña **Info** de la tarea, presiona el valor de **Modelo**, o ejecuta **Cambiar el modelo de la tarea** desde la búsqueda de comandos.
+El menú lista los cuatro niveles de **Dificultad**: Premium, Difícil, Normal y Simple.
+Cada nivel abre al lado una lista:
+
+- **Auto** nombra el modelo que la app elegiría ahora en ese nivel; elígelo para dejar que la app elija.
+- Después, cada modelo que pusiste en ese nivel en Configuración → **Inteligencia**. El que trabaja ahora dice **En uso**.
+
+Un modelo que no puede tomar la tarea ahora sigue en la lista, atenuado, con el motivo: por ejemplo, que se agotó la asignación de su plan o que no puede leer las imágenes de lo que pediste.
+Usa las flechas para moverte por el menú, la flecha derecha para abrir un nivel, la izquierda para volver y Escape para cerrarlo.
+
+También puedes pedírselo a tu primer oficial, por ejemplo «Cambia WEB-12 a» y el nombre de un modelo.
+
+Un tripulante en medio de un turno lo termina primero: el cambio espera, y el registro de la tarea dice «Cambiará a» el modelo nuevo «cuando termine este turno», con el modelo actual trabajando hasta entonces.
+El valor de **Modelo** muestra el modelo actual, una flecha y el nuevo, y **Dificultad** muestra el nuevo nivel igual cuando cambia.
+Mientras espera:
+
+- **Cambiar ahora** detiene el turno y cambia de inmediato, y el modelo nuevo sigue con el trabajo.
+- **Mantener**, seguido del nombre del modelo actual, se queda con el modelo actual.
+
+Cada paso recibe una línea en la **Actividad** de la tarea.
+
+Cambiar no es lo mismo que pedir un mejor resultado.
+Un reintento con un modelo más fuerte inicia una tarea nueva que sigue con el trabajo, con su propia clave; un cambio conserva la misma tarea.
 
 ## Preguntar antes de fusionar {#asking-before-merging}
 

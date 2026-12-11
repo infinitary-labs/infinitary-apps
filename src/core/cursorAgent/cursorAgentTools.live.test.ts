@@ -57,8 +57,9 @@ import { CURSOR_AGENT_MODELS } from "./cursorAgentModels";
  *     every permission question answered by the session's action gate,
  *     whose ask keeps each call it hears and lets none run: the first
  *     writes one file in the working copy, which passes the gate's first
- *     step, and asks for `GATE_COMMAND`, which the gate stops, and the
- *     second shows the stop's words leading its prompt; `models`: no turn, a conversation
+ *     step, and asks for `GATE_COMMAND`, which the gate stops, ending
+ *     that turn by the program's own choice, and the second shows the
+ *     stop's words leading its prompt; `models`: no turn, a conversation
  *     opened on Claude Opus 5.5 and on the model the store's Models board
  *     placed for each of the Gemini, GPT, GLM and Kimi families, by the id
  *     it saved, each run listing no web search or fetch of its own; the
@@ -334,10 +335,13 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
         expect(failures(turn.events)).toEqual([]);
         const log = check.seen();
         const prompts = promptsOf(log);
+        // Grok Build ends a turn itself once a call it asked about is refused,
+        // with no cancel from the session, which ends that turn stopped, not failed.
         expect(prompts.map((prompt) => prompt.answer?.stopReason)).toEqual([
-          "end_turn",
+          "cancelled",
           "end_turn",
         ]);
+        expect(log.filter((line) => line.to?.method === "session/cancel")).toEqual([]);
         expect(prompts.map((prompt) => prompt.answer?._meta?.modelId)).toEqual([MODEL, MODEL]);
 
         // The program asked before the edit and before the command, and each

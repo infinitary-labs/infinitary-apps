@@ -343,7 +343,7 @@ private fun Head(task: PhoneTask, now: Double) {
 }
 
 @Composable
-private fun Tabs(tabs: List<PhoneRecord.Tab>, shown: String, pick: (String) -> Unit) {
+internal fun Tabs(tabs: List<PhoneRecord.Tab>, shown: String, pick: (String) -> Unit) {
     val palette = LocalPalette.current
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("record-tabs"), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
         for (tab in tabs) {

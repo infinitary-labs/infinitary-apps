@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -121,7 +122,8 @@ fun JoinScreen(home: PhoneHome) {
                 PhoneMessages.`phoneJoinGetInfinitary`(), style = PhoneFonts.caption, color = palette.accent, textAlign = TextAlign.Center,
                 modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
                     .clickable(role = Role.Button) { runCatching { links.openUri(PhoneContract.downloadsPage) } }
-                    .padding(horizontal = PhoneTheme.space2, vertical = PhoneTheme.space3).testTag("get-infinitary"),
+                    .padding(horizontal = PhoneTheme.space2, vertical = PhoneTheme.space3)
+                    .wrapContentHeight(Alignment.CenterVertically).testTag("get-infinitary"),
             )
             Spacer(Modifier.size(PhoneTheme.space3))
             Column(

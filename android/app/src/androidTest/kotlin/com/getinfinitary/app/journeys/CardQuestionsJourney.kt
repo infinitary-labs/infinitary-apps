@@ -219,6 +219,8 @@ class CardQuestionsJourney : TalkJourney() {
             // With only alpha-service's settings open, the first Quick is its rigor.
             reveal(By.text("Quick"), "the Quick rigor in alpha-service's settings").click()
             reveal(By.text("beta-cli"), "the beta-cli row").click()
+            val betaTick = By.clazz("android.widget.CheckBox").textStartsWith("beta-cli")
+            requireSoon("Tapping beta-cli's name left its tick on") { runCatching { device.findObject(betaTick)?.isChecked == false }.getOrDefault(false) }
             reveal(By.res("card-action-add"), "Add projects")
             waitUntilEnabled(By.res("card-action-add"), "Add projects")
             device.findObject(By.res("card-action-add")).click()

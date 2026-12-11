@@ -231,7 +231,15 @@ abstract class TalkJourney : Journey() {
      */
     protected fun reveal(selector: BySelector, why: String, scroller: (() -> UiObject2?)? = null): UiObject2 {
         val within = scroller ?: { cardScroller() }
-        fun shown(): UiObject2? = device.findObject(selector)?.takeIf { inScreen(it.visibleBounds) && it.visibleBounds.height() > 0 }
+        // A web body's part wholly past the scroller keeps its unclipped bounds, so a part below the card's view, under the
+        // message box, reads as on screen; a tap lands where its centre is, which must be inside the scroller's view.
+        fun shown(): UiObject2? = runCatching {
+            device.findObject(selector)?.takeIf { node ->
+                val place = node.visibleBounds
+                val view = within()?.visibleBounds
+                inScreen(place) && place.height() > 0 && (view == null || view.contains(place.centerX(), place.centerY()))
+            }
+        }.getOrNull()
         shown()?.let { return it }
         val first = within() ?: return requireVisible(selector, why)
         if (scroller == null) runCatching { first.scroll(Direction.UP, 4f) }

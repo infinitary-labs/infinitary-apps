@@ -3,6 +3,7 @@ package com.getinfinitary.app.journeys
 import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -215,9 +216,13 @@ class TalkTasksJourney : TalkJourney() {
         type(By.res("tasks-search"), "harbour")
         tap(By.res("task-phone-work"))
         // The Tags row sits below Goal and Project, past the record's first screen.
-        val tags = reveal(By.res("task-record-tags"), "The record shows a Tags row") { device.findObject(By.res("task-record"))?.findObject(By.scrollable(true)) }
+        fun record() = device.findObject(By.res("task-record"))?.findObject(By.scrollable(true))
+        val tags = reveal(By.res("task-record-tags"), "The record shows a Tags row") { record() }
         fact("The record names the task's tag") { requireThat(wordsIn(tags) == "feature", "The Tags row reads \"${wordsIn(tags)}\"") }
         picture("task-record-tags")
+        // The record's tabs sit above Goal, so the steps after this read them from the record's top again.
+        runCatching { record()?.scroll(Direction.UP, 4f) }
+        device.waitForIdle()
     }
 
     private fun startStopAndSteer(fixture: JSONObject) {

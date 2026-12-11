@@ -239,17 +239,17 @@ describe("a Cursor crewmate on Grok Build", () => {
       ["inspect", "--json"],
       ["agent", "--no-leader", "stdio"],
     ]);
-    // Windows names a person's home USERPROFILE, so there the account's
-    // folder replaces that too. Elsewhere the program runs commands in the
-    // account's shell, named as the person's zsh, which gives them back
-    // the person's home; Windows has no such shell.
+    // On macOS and Linux the program runs commands in the account's shell,
+    // named as the person's zsh, which gives them back the person's home.
+    // Windows has no such shell, so there the program keeps the person's
+    // home and profile folder, which its commands inherit.
     const windows = process.platform === "win32";
     for (const entry of run.starts()) {
       expect(entry.cwd).toBe(realpathSync(run.cwd));
       expect(entry.env).toEqual({
-        HOME: run.accountHome,
+        HOME: windows ? (process.env.HOME ?? null) : run.accountHome,
         GROK_HOME: join(run.accountHome, ".grok"),
-        USERPROFILE: windows ? run.accountHome : (process.env.USERPROFILE ?? null),
+        USERPROFILE: process.env.USERPROFILE ?? null,
         BROWSER: process.env.BROWSER ?? null,
         GROK_DISABLE_AUTOUPDATER: "1",
         SHELL: windows ? personShell : join(run.accountHome, ".infinitary", "shell", "zsh"),
@@ -257,13 +257,9 @@ describe("a Cursor crewmate on Grok Build", () => {
       });
     }
     // The folder's config keeps the person's own rules, skills, hooks and
-    // servers out, and on Windows names the person's profile folder for
-    // the commands the program runs.
+    // servers out.
     const config = readFileSync(join(run.accountHome, ".grok", "config.toml"), "utf8");
     expect(config).toContain("[compat.claude]\nagents = false\nhooks = false\nmcps = false");
-    if (windows) {
-      expect(config).toContain(`[env]\nUSERPROFILE = ${JSON.stringify(hostEnv().USERPROFILE)}`);
-    } else expect(config).not.toContain("[env]");
 
     const init = run.log().find((entry) => entry.method === "initialize");
     expect((init?.params as { clientInfo?: unknown } | undefined)?.clientInfo).toEqual({
@@ -887,7 +883,7 @@ describe("a Cursor crewmate on Grok Build", () => {
       CURSOR_AGENT_WORDS.noReader,
     );
     await expect(run.start(undefined, { machine: "computer-2" })).rejects.toThrow(
-      CURSOR_AGENT_WORDS.onlyHere,
+      "A Cursor session cannot run on machine computer-2.",
     );
     await expect(run.start(undefined, { builtins: "none" })).rejects.toThrow(
       CURSOR_AGENT_WORDS.noOneShot,

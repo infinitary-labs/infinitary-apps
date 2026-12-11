@@ -18,8 +18,8 @@ import { isExecutable } from "./grokExecutable";
 /**
  * A Cursor account's own folder for the Grok Build program
  * (docs/cursor-agent-client.md, "The account's folder"): the program runs
- * with this folder as its home and its own folder (`HOME`, `GROK_HOME`, and
- * `USERPROFILE` on Windows), so it reads none of the person's own rules,
+ * with this folder as its own folder (`GROK_HOME`), and as its home (`HOME`)
+ * on macOS and Linux, so it reads none of the person's own rules,
  * skills, hooks, plugins or MCP servers, which it otherwise gathers from
  * its own folder and from Claude's and Cursor's beside it. Its sign-in
  * lands here too (`.grok/auth.json`), and only the program reads it: the app
@@ -90,21 +90,14 @@ export function hasCursorAgentTokenFile(home: string): boolean {
   return existsSync(cursorAgentTokenFile(home));
 }
 
-/**
- * Creates an account's home and the program's folder in it (mode 0700) and
- * writes the program's config, from the person's own environment (`env`).
- */
-export function ensureCursorAgentHome(
-  home: string,
-  env: NodeJS.ProcessEnv,
-  platform: NodeJS.Platform,
-): void {
+/** Creates an account's home and the program's folder in it (mode 0700) and writes the program's config. */
+export function ensureCursorAgentHome(home: string): void {
   const grokHome = join(home, GROK_FOLDER);
   mkdirSync(grokHome, { recursive: true, mode: 0o700 });
   chmodSync(home, 0o700);
   chmodSync(grokHome, 0o700);
   const config = cursorAgentConfigFile(home);
-  writeFileSync(config, cursorAgentConfig(env, platform, grokHome), { mode: 0o600 });
+  writeFileSync(config, cursorAgentConfig(grokHome), { mode: 0o600 });
   // An existing file keeps its mode through a write.
   chmodSync(config, 0o600);
 }
@@ -208,19 +201,8 @@ function shellScript(personHome: string, runs: string): string {
   ].join("\n");
 }
 
-/**
- * The program's config for an account's folder, whose own folder (its
- * `GROK_HOME`) is `grokHome`. On Windows `[env]` names the person's own
- * profile folder for the commands the program runs; on macOS 2.0.15 takes
- * no home from it (the account's shell gives the person's instead), and no
- * Windows run has shown which way it goes there.
- */
-export function cursorAgentConfig(
-  env: NodeJS.ProcessEnv,
-  platform: NodeJS.Platform,
-  grokHome: string,
-): string {
-  const profile = platform === "win32" ? env.USERPROFILE : undefined;
+/** The program's config for an account's folder, whose own folder (its `GROK_HOME`) is `grokHome`. */
+export function cursorAgentConfig(grokHome: string): string {
   const off = (keys: readonly string[]) => keys.map((key) => `${key} = false`);
   const surfaces = ["agents", "hooks", "mcps", "rules", "skills"] as const;
   // i18n-exempt: the program's config file, read by the program
@@ -247,17 +229,21 @@ export function cursorAgentConfig(
     "[compat.codex]",
     ...off(["hooks", "skills"]),
     "",
-    ...(profile ? ["[env]", `USERPROFILE = ${tomlString(profile)}`, ""] : []),
   ].join("\n");
 }
 
 /**
  * The environment the program runs in for an account: the host's, with the
- * account's home as the program's home and its own folder, its updater
- * off, and every variable of the program's own (`GROK_`), xAI's (`XAI_`)
- * and Cursor's (`CURSOR_`) left out, since one could point the program at
- * the person's own config, sign-in or key. A crewmate's session names the
- * account's shell beside it (`ensureCursorAgentShell`).
+ * account's folder as the program's own folder, its updater off, and every
+ * variable of the program's own (`GROK_`), xAI's (`XAI_`) and Cursor's
+ * (`CURSOR_`) left out, since one could point the program at the person's
+ * own config, sign-in or key. On macOS and Linux the account's home is the
+ * program's `HOME` too, and a crewmate's session names the account's shell
+ * beside it (`ensureCursorAgentShell`), which gives commands the person's
+ * home back. Windows has no such shell, so there the program keeps the
+ * person's `HOME` and `USERPROFILE`, which its commands then inherit, and
+ * the isolation check alone keeps the person's own rules, skills, hooks
+ * and servers out (`checkIsolation`).
  */
 export function cursorAgentEnv(
   env: NodeJS.ProcessEnv,
@@ -269,10 +255,9 @@ export function cursorAgentEnv(
     if (/^(GROK_|XAI_|CURSOR_)/i.test(name)) continue;
     out[name] = value;
   }
-  out.HOME = home;
+  if (platform !== "win32") out.HOME = home;
   out.GROK_HOME = join(home, GROK_FOLDER);
   out.GROK_DISABLE_AUTOUPDATER = "1";
-  if (platform === "win32") out.USERPROFILE = home;
   return out;
 }
 

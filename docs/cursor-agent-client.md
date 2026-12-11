@@ -61,7 +61,6 @@ Where neither shell is found, the app writes no shell and commands keep the acco
 On Windows the app writes no shell either, and the program runs with the person's own `HOME` and `USERPROFILE`, so its commands inherit the person's profile folder whatever the program does with its config's `[env]`; only `GROK_HOME` points it at the account's folder.
 There the isolation check below alone keeps the person's own rules, skills, hooks and servers out: by 2.0.15's behavior on macOS, a profile with any Claude Code or Cursor rules, skills, hooks or MCP servers in its `.claude`, `.cursor` or `.agents` folder refuses every Cursor session, naming each one, until the person moves them.
 The program, run with the person's profile, also unpacks its runtime into their own `%USERPROFILE%\.grok`, beside the install that put `grok.exe` there.
-No Windows run has shown either yet.
 
 Before each conversation opens, the session asks the program what it would load in the working copy (`grok inspect --json`, `checkIsolation`).
 It refuses to start, naming each one, when the answer lists an instruction file or skill outside the working copy, any agent but the program's own, or any hook, plugin, MCP server or language server.

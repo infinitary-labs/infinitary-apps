@@ -30,7 +30,7 @@ class KeyboardWaysOutJourney : KeyboardJourney() {
         waitForShownBodyRevealed()
         requireAbsent(By.res("hide-keyboard"), "The keyboard-down button shows with the keyboard down")
 
-        revealPart("card-reply")
+        revealForProbe("card-reply")
         focus("card-reply")
         typeInto("card-reply", "Hold the four builds")
         hideButtonBesideSend("face, one line", "card-send")

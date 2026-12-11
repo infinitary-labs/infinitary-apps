@@ -40,8 +40,11 @@ abstract class KeyboardJourney : CardBodyJourney() {
     private val failures = mutableListOf<String>()
     private val resting = mutableMapOf<String, Int>()
 
-    /** A tagged node: drawn whole at `whole`, shown where its scrollers and the window leave `shown`, in screen pixels. */
-    protected class Part(val tag: String, val whole: Rect, val shown: Rect, val focused: Boolean, val text: String?, val card: String?)
+    /**
+     * A tagged node: drawn whole at `whole`, shown where its scrollers and the window leave `shown`, in screen pixels;
+     * `scroll` is how far a scroller has scrolled, in pixels.
+     */
+    protected class Part(val tag: String, val whole: Rect, val shown: Rect, val focused: Boolean, val text: String?, val card: String?, val scroll: Float?)
 
     /**
      * One reading of the screen. `card` is the shown card's id, the page nearest the row's middle; `keyTop` the keyboard's
@@ -52,7 +55,10 @@ abstract class KeyboardJourney : CardBodyJourney() {
         fun part(tag: String): Part? = parts.firstOrNull { it.tag == tag && (it.card == null || it.card == card) }
         fun all(match: (String) -> Boolean): List<Part> = parts.filter { match(it.tag) && (it.card == null || it.card == card) }
         /** The shown card's scroller, as far as its page shows it. */
-        val scroller: Rect? get() = card?.let { id -> parts.firstOrNull { it.tag == "card-$id" }?.shown }
+        val scroller: Rect? get() = page?.shown
+        /** How far the shown card has scrolled. */
+        val scrolled: Float? get() = page?.scroll
+        private val page: Part? get() = card?.let { id -> parts.firstOrNull { it.tag == "card-$id" } }
     }
 
     protected fun dp(value: Int): Int = (value * density).roundToInt()
@@ -103,6 +109,7 @@ abstract class KeyboardJourney : CardBodyJourney() {
                         node.config.getOrNull(SemanticsProperties.EditableText)?.text
                             ?: node.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text },
                         if (page != null) card else inCard,
+                        node.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.value?.invoke(),
                     )
                 }
                 if (inCard != null) node.config.getOrNull(SemanticsProperties.Text)?.forEach { lines.getOrPut(inCard) { mutableListOf() } += it.text }
@@ -280,31 +287,37 @@ abstract class KeyboardJourney : CardBodyJourney() {
      */
     protected fun margin(view: Rect): Int = view.left + dp(6)
 
-    /** Drags the shown card, a slow held drag in what shows of it, until the rectangle `where` reads lies wholly inside. */
-    protected fun reveal(why: String, where: (Look) -> Rect?) {
+    /**
+     * Drags the shown card, a slow held drag in what shows of it, until the rectangle `where` reads lies inside: strictly
+     * inside, or, with `pressable`, with its middle inside, where a thumb presses it, as the iPhone's `revealForProbe`
+     * brings a field it then taps. As on the iPhone, a drag that moved the card is progress, not a try, so a long card is
+     * read down to its element however far it starts from it; the card's scroll ends, so the drags do too.
+     */
+    protected fun reveal(why: String, pressable: Boolean = false, where: (Look) -> Rect?) {
+        // Strictly inside: a box the card's edge cuts reads its shown part touching that edge.
+        fun inside(target: Rect?, view: Rect) = target != null && !target.isEmpty &&
+            if (pressable) target.centerY() > view.top && target.centerY() < view.bottom else target.top > view.top && target.bottom < view.bottom
         var tries = 0
         while (tries < 8) {
-            val look = steadyLook { listOf(it.scroller, where(it), it.keyTop) }.first ?: break
+            val look = steadyLook { listOf(it.scroller, where(it), it.keyTop, it.scrolled) }.first ?: break
             val view = cardView(look) ?: break
             val target = where(look)
-            // Strictly inside: a box the card's edge cuts reads its shown part touching that edge.
-            if (target != null && !target.isEmpty && target.top > view.top && target.bottom < view.bottom) return
+            if (inside(target, view)) return
             val dy = if (target == null || target.isEmpty) -(view.height() * 0.4).toInt()
             else (view.centerY() - target.centerY()).coerceIn(-(view.height() * 0.4).toInt(), (view.height() * 0.4).toInt())
-            val before = target?.centerY()
             drag(margin(view), view.centerY() - dy / 2, margin(view), view.centerY() + dy / 2, 300, holdMillis = 300)
-            val after = steadyLook { listOf(it.scroller, where(it)) }.first?.let(where)?.centerY()
-            if (before == null || after == null || abs(after - before) < 2) tries += 1
+            val after = steadyLook { listOf(it.scroller, where(it), it.scrolled) }.first
+            val moved = after?.scrolled != null && look.scrolled != null && abs(after.scrolled!! - look.scrolled!!) >= 1
+            if (!moved) tries += 1
         }
         val look = look()
         val target = look?.let(where)
         val view = look?.let(::cardView)
-        if (target == null || view == null || target.top <= view.top || target.bottom >= view.bottom) {
-            fail("$why never came wholly into the card's view: $target in $view\n${dump()}")
-        }
+        if (view == null || !inside(target, view)) fail("$why never came ${if (pressable) "under a thumb" else "wholly"} into the card's view: $target in $view\n${dump()}")
     }
 
-    protected fun revealPart(tag: String) = reveal("the shown card's $tag") { it.part(tag)?.whole }
+    /** Brings the field where a thumb presses it, as the iPhone's `revealForProbe` does before its probe's tap. */
+    protected fun revealForProbe(tag: String) = reveal("the shown card's $tag", pressable = true) { it.part(tag)?.whole }
 
     /** Records one failed situation; the test fails once every situation is read. */
     protected fun failed(line: String) {

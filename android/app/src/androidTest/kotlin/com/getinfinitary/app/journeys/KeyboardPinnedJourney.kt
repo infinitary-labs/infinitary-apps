@@ -32,12 +32,12 @@ class KeyboardPinnedJourney : KeyboardJourney() {
             press("message-input"); viewportProbe("message box, hero card, on its side", "message-input")
             dismissKeyboard()
             // On a short stage the whole card scrolls, its reply inside.
-            revealPart("card-reply")
+            revealForProbe("card-reply")
             press("card-reply"); viewportProbe("reply, hero card, on its side", "card-reply")
             dismissKeyboard()
             turn(onItsSide = false)
             keepsCard(hero)
-            revealPart("card-reply")
+            revealForProbe("card-reply")
             focus("card-reply"); viewportProbe("reply, hero card", "card-reply")
             turn(onItsSide = true)
             keepsCard(hero)
@@ -46,7 +46,7 @@ class KeyboardPinnedJourney : KeyboardJourney() {
             keepsCard(hero)
             // The turn above is recorded when it loses the reply's keyboard; the five lines are typed into the reply again.
             if (!keyboardUp() || look()?.part("card-reply")?.focused != true) {
-                revealPart("card-reply")
+                revealForProbe("card-reply")
                 focus("card-reply")
             }
             typeInto("card-reply", "\ntwo\nthree\nfour\nfive")

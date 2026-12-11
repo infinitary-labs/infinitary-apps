@@ -103,7 +103,8 @@ class BodyFieldJourney : KeyboardJourney() {
             revealField("the crew's text box", crew)
             val resting3 = bodyFieldProbe("D long card on its side, before the tap", crew, keyboardExpected = false)
             if (pressable(crew)) {
-                focusField("the crew's text box", crew)
+                // The probe records whether the tap took the keyboard on a phone on its side, as the upright probes do.
+                pressField("the crew's text box", crew)
                 bodyFieldProbe("D long card on its side, focused", crew, since = resting3)
                 dismissKeyboard()
             } else {
@@ -144,14 +145,18 @@ class BodyFieldJourney : KeyboardJourney() {
 
     /** Taps the input and waits for the keyboard; the probe that follows reads whether the input shows with it. */
     private fun focusField(why: String, field: () -> UiObject2?) {
-        val shown = visible(field) ?: run { fail("$why is not on the screen to press\n${dump()}"); error("unreachable") }
-        device.click(shown.centerX(), shown.centerY())
+        pressField(why, field)
         val deadline = SystemClock.uptimeMillis() + WAIT_MS
         while (SystemClock.uptimeMillis() < deadline) {
             if (look()?.keyTop != null && (!readable(field) || runCatching { field()?.isFocused }.getOrNull() == true)) return
             SystemClock.sleep(100)
         }
         fail("$why never held the keyboard's focus with the keyboard up\n${dump()}")
+    }
+
+    private fun pressField(why: String, field: () -> UiObject2?) {
+        val shown = visible(field) ?: run { fail("$why is not on the screen to press\n${dump()}"); error("unreachable") }
+        device.click(shown.centerX(), shown.centerY())
     }
 
     private fun typeInto(field: () -> UiObject2?, words: String, reads: String) {
@@ -215,6 +220,7 @@ class BodyFieldJourney : KeyboardJourney() {
         // INF-3468, the captain: "hide pager and everything below the card (the main chat input etc) to make more space.
         // they come back when the keyboard gets collapsed".
         if (keyboardExpected) {
+            if (look.keyTop == null) problems += "the keyboard is down"
             if (composer != null) problems += "the message box stayed in view"
             if (pager != null) problems += "the pager stayed in view"
             if (f != null && runCatching { field()?.isFocused }.getOrNull() != true) problems += "it lost the keyboard's focus"

@@ -25,7 +25,7 @@ class KeyboardScrollingJourney : KeyboardJourney() {
         withANeighbour(merge)
         waitForShownBodyRevealed()
         try {
-            revealPart("card-reply")
+            revealForProbe("card-reply")
             focus("card-reply"); viewportProbe("reply, merge card", "card-reply")
             typeInto("card-reply", "one\ntwo\nthree")
             viewportProbe("reply, merge card, three lines", "card-reply")
@@ -34,7 +34,7 @@ class KeyboardScrollingJourney : KeyboardJourney() {
             keyboardAfterScroll("message box focused, flick the card up")
             turn(onItsSide = true)
             keepsCard(merge)
-            revealPart("card-reply")
+            revealForProbe("card-reply")
             press("card-reply"); viewportProbe("reply, merge card, three lines, on its side", "card-reply")
             dismissKeyboard()
             turn(onItsSide = false)

@@ -41,7 +41,9 @@ class TaskFilesJourney : TalkJourney() {
         val items = fixture.getInt("count")
 
         tab("tasks")
-        tap(By.res("task-${fixture.getString("taskId")}"))
+        // The row's own press brings the waiting card forward on Home, so the record opens from the long press.
+        openMoves(fixture.getString("taskId"))
+        tap(move("Open record"))
         requireVisible(By.res("task-record-title"), "the task's record")
         requireVisible(By.res("record-tab-cards"), "the record's Cards tab")
 

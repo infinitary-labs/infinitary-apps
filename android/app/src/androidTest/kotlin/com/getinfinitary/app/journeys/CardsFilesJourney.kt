@@ -44,13 +44,13 @@ class CardsFilesJourney : TalkJourney() {
 
         // Folded: the first three in the crewmate's order, then the count of the other two.
         requireSoon("Folded, the card shows three rows") { rowLines() == lines.take(3) }
-        requireThat(wordsIn(device.findObject(By.res("card-files-count"))).startsWith("2 more files · "), "The counting row names the other two")
-        requireThat(wordsIn(device.findObject(toggle)) == "Show all", "The fold's toggle reads Show all")
+        requireThat(wordsIn(reveal(By.res("card-files-count"), "the counting row")).startsWith("2 more files · "), "The counting row names the other two")
+        requireThat(wordsIn(reveal(toggle, "the files' Show all")) == "Show all", "The fold's toggle reads Show all")
         requireAbsent(By.text("Save all"), "The phone offers no Save all")
         appearances("card-files-folded", By.res("card-files"), "the card's file rows")
         reveal(toggle, "the files' Show all").click()
         requireSoon("Show all shows all five rows") { rowLines() == lines }
-        requireThat(wordsIn(device.findObject(toggle)) == "Show fewer", "Opened, the toggle reads Show fewer")
+        requireThat(wordsIn(reveal(toggle, "the files' Show fewer")) == "Show fewer", "Opened, the toggle reads Show fewer")
 
         // The computer holds the fourth file's read: its row shows progress and Cancel, and folding keeps that row.
         home("hold-card-action", body = """{"channel":"inf:cards:file"}""")

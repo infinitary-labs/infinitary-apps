@@ -117,6 +117,7 @@ function setUp(
     stopOpening?: AbortSignal;
     approval?: CrewApproval;
     actionGate?: ActionGateAsk;
+    hooks?: NonNullable<SessionSpec["hooks"]>;
   } = {},
 ) {
   const root = scratchDir("infinitary-cursor-agent-");
@@ -171,6 +172,7 @@ function setUp(
   const approval = options.approval;
   if (approval) spec.approval = () => approval;
   if (options.actionGate) spec.actionGate = options.actionGate;
+  if (options.hooks) spec.hooks = options.hooks;
   const events: SessionEvent[] = [];
   const start = async (resume?: SessionResume, changed: Partial<SessionSpec> = {}) => {
     const base = { ...spec, ...changed };
@@ -272,6 +274,139 @@ describe("a Cursor crewmate under the action gate", () => {
     // prompt, set apart from the person's words.
     await session.prompt("Go on.");
     expect(run.prompts()[1]?.join("")).toContain("Stopped by the action gate.\n\nGo on.");
+  });
+});
+
+/** One turned-on hook of the person's, as the Hooks row keeps it, with no files of its own. */
+function personHook(
+  event: "PreToolUse" | "PostToolUse",
+  matcher: string,
+  script: string,
+): NonNullable<SessionSpec["hooks"]> {
+  return {
+    runs: () => [
+      {
+        id: "user-hook",
+        name: "Claude Code user settings: hook",
+        event,
+        matcher,
+        timeout: 10,
+        parts: [script],
+        files: [],
+      },
+    ],
+    context: { copies: undefined, owner: "task-1" },
+  };
+}
+
+describe("a Cursor crewmate under the person's hooks", () => {
+  // The person's hooks hold for crew work on every model (docs/hooks.md):
+  // a Cursor crewmate's calls reach them at the same gate, named as Claude
+  // Code names them, under Full access where only the hook stands between
+  // the model and the call.
+  const gateHears =
+    (asked: GateAction[]): ActionGateAsk =>
+    async (action: GateAction): Promise<GateVerdict> => {
+      asked.push(action);
+      return action.hook
+        ? { run: false, step: "hook", key: actionKey(action), text: action.hook.words }
+        : { run: true, step: "full", key: actionKey(action) };
+    };
+
+  it("refuses a command a hook denies before it runs, as Bash, and the next prompt opens with the hook's words", async () => {
+    const asked: GateAction[] = [];
+    const run = setUp(
+      {
+        models: [AUTO, OPUS],
+        currentModel: AUTO.id,
+        turns: [
+          [{ shell: { command: "touch notes.txt", output: "never" } }, { stop: "cancelled" }],
+          [{ say: "Understood." }],
+        ],
+      },
+      {
+        model: OPUS.id,
+        approval: { mode: "full" },
+        actionGate: gateHears(asked),
+        hooks: personHook(
+          "PreToolUse",
+          "Bash",
+          `input=$(cat); case "$input" in *touch*) echo "no new files from the shell" >&2; exit 2;; esac; exit 0`,
+        ),
+      },
+    );
+    const session = await run.start();
+    await session.prompt("Make a notes file.");
+    const answers = run.log().flatMap((entry) => ("permission" in entry ? [entry.permission] : []));
+    expect(answers).toEqual([{ outcome: { outcome: "selected", optionId: "reject-once" } }]);
+    expect(asked.map((action) => action.hook?.answer)).toEqual(["deny"]);
+    await session.prompt("Go on.");
+    expect(run.prompts()[1]?.join("")).toContain("no new files from the shell");
+  });
+
+  it("names the app's own tools to a hook as Claude Code does", async () => {
+    const asked: GateAction[] = [];
+    const run = setUp(
+      {
+        models: [AUTO, OPUS],
+        currentModel: AUTO.id,
+        turns: [
+          [{ tool: { name: "note_progress", args: { text: "Halfway" } } }, { stop: "cancelled" }],
+          [{ say: "Understood." }],
+        ],
+      },
+      {
+        model: OPUS.id,
+        approval: { mode: "full" },
+        actionGate: gateHears(asked),
+        hooks: personHook(
+          "PreToolUse",
+          "mcp__infinitary__note_progress",
+          `input=$(cat); case "$input" in *Halfway*) echo "no notes yet" >&2; exit 2;; esac; exit 0`,
+        ),
+      },
+    );
+    const session = await run.start();
+    await session.prompt("Note your progress.");
+    const answers = run.log().flatMap((entry) => ("permission" in entry ? [entry.permission] : []));
+    expect(answers).toEqual([{ outcome: { outcome: "selected", optionId: "reject-once" } }]);
+    expect(asked.map((action) => action.hook?.answer)).toEqual(["deny"]);
+    expect(run.log()).not.toContainEqual({
+      toolResult: { content: [{ type: "text", text: "Noted: Halfway" }] },
+    });
+  });
+
+  it("ends the turn when an after-call hook fails a finished command, and the next prompt opens with its words", async () => {
+    const run = setUp(
+      {
+        models: [AUTO, OPUS],
+        currentModel: AUTO.id,
+        turns: [
+          [
+            { shell: { command: "npm test", output: "1 failing" } },
+            { wait: "cancel" },
+            { say: "Never reached." },
+          ],
+          [{ say: "Fixed." }],
+        ],
+      },
+      {
+        model: OPUS.id,
+        approval: { mode: "full" },
+        hooks: personHook(
+          "PostToolUse",
+          "Bash",
+          `cat >/dev/null; echo "tests must pass before going on" >&2; exit 2`,
+        ),
+      },
+    );
+    const session = await run.start();
+    await session.prompt("Run the tests.");
+    // The app cancelled the turn the stand-in held open after the command.
+    expect(run.log().some((entry) => entry.method === "session/cancel")).toBe(true);
+    expect(run.events.map((event) => event.type)).not.toContain("turn_failed");
+    await session.prompt("Go on.");
+    expect(run.prompts()[1]?.join("")).toContain("tests must pass before going on");
   });
 });
 

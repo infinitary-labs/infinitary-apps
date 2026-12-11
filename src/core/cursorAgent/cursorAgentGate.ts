@@ -62,6 +62,25 @@ export function grokLocated(call: Json): Json {
 }
 
 /**
+ * A call as a person's hooks read it (docs/hooks.md, "The wire"). An MCP
+ * tool `use_tool` runs is named after its server as Claude Code names one,
+ * `mcp__<server>__<tool>`, with the tool's own arguments, and the app's own
+ * tools in the form the hook wire reads as the app's; any other call is read
+ * by its kind and the file it writes.
+ */
+export function grokHooked(call: Json): Json {
+  const raw = isRecord(call.rawInput) ? call.rawInput : {};
+  if (raw.variant !== "MCPTool" || typeof raw.tool_name !== "string") return grokLocated(call);
+  const [server = "", ...rest] = raw.tool_name.split("__");
+  const tool = rest.join("__");
+  const name =
+    server === CLAUDE_SEAT_TOOL_SERVER
+      ? `mcp_${CLAUDE_SEAT_TOOL_SERVER}_${tool}`
+      : `mcp__${server}__${tool}`;
+  return { ...call, name, rawInput: isRecord(raw.tool_input) ? raw.tool_input : {} };
+}
+
+/**
  * Grok Build's questions to the action gate (docs/action-gate.md, "Cursor").
  * The program asks before every command, edit, MCP tool and web fetch, by
  * the ask rules the account's config holds (`cursorAgentConfig`).
@@ -71,4 +90,5 @@ export const GROK_GATE: CrewGateShape = {
   tool: grokGateTool,
   appTool: grokAppToolCall,
   located: grokLocated,
+  hooked: grokHooked,
 };

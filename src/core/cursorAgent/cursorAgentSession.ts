@@ -288,7 +288,7 @@ export class CursorAgentSession implements ModelSession {
     this.toolServer = new AcpToolServer(spec.tools, servedTool);
     this.own = new Set(spec.tools.map((tool) => tool.name));
     this.shells = new ShellCalls({ workingCopy: spec.cwd });
-    this.gate = new CrewGate(() => this.spec, GROK_GATE);
+    this.gate = new CrewGate(() => ({ ...this.spec, sessionId: this.id }), GROK_GATE);
     this.instructions = spec.instructions.served;
     let resolve!: () => void;
     const promise = new Promise<void>((done) => {
@@ -815,6 +815,8 @@ export class CursorAgentSession implements ModelSession {
           this.emit({ type: "tool_start", taskId, callId, toolName });
         }
         this.noteShell(update);
+        // The person's after-call hooks read the call as the program last named it.
+        if (typeof raw.kind === "string") this.gate.began(callId, raw);
         if (
           (update.status === "completed" || update.status === "failed") &&
           !turn.ended.has(callId)
@@ -827,6 +829,7 @@ export class CursorAgentSession implements ModelSession {
           this.emit({ type: "tool_end", taskId, callId, toolName, isError });
           // The model's next request follows the tool's answer.
           this.emit({ type: "request_started" });
+          this.gate.ended(callId, grokResultText(update), () => this.turn === turn && this.abort());
         }
         return;
       }

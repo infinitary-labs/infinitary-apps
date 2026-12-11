@@ -877,6 +877,18 @@ class PhoneSession(
         }
     }
 
+    /**
+     * One picture the captain sent, by its record and number from 1 (`inf:pictures:sent`); null when the read failed,
+     * which the row reads again the next time it appears or the computer comes back in reach.
+     */
+    suspend fun sentPicture(sent: PhoneSentPictures, number: Int): PhoneSentPictureRead? = try {
+        PhoneSentPictureRead.read(read(PhoneRequest.`sentPicture`.raw, listOf(sent.owner, JsonPrimitive(number))))
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        null
+    }
+
     /** Returns once contact is In reach on a reach other than `after`. */
     private suspend fun inReach(after: Int) {
         while (contact != PhoneReach.InReach || reaches == after) {
@@ -1180,7 +1192,7 @@ class PhoneSession(
         val HELLO_CHANGES = listOf(
             PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts,
             PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
-            PhoneContract.planStepsInBody,
+            PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.pastCardFiles,
         )
 
         /** Plain words to the first mate, the one change a computer that hears them takes from a phone reading only. */

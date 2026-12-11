@@ -870,5 +870,6 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // INF-11399's approved plan, part one-task-per-note, has the first mate give a note only to the task its place names, or ask.
   // INF-11057 finding 2 (the captain's start) lets a plan's step name its outside event in waits_for, as a part does.
   // INF-11646's approved plan (the captain's pick: marked settled by your reply) has an author mark settles on a thread reply that decides its card's question.
-  expect(hash(HANDOFF)).toBe("c7719ca407cfb9b8bb471e89665ef9870d7711877ec9ea628285940e966318c2");
+  // The approved conditional handoff adds the owner, merge prerequisite and verdict rules to the plans guide.
+  expect(hash(HANDOFF)).toBe("830feb470fa2e60b5d850573a4532827d248da1072bb4a5c6e4c1456ae790faa");
 });

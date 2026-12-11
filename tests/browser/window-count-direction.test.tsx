@@ -26,8 +26,9 @@ function silence(seconds: number): string {
   const samples = rate * seconds;
   const bytes = new Uint8Array(44 + samples).fill(128);
   const view = new DataView(bytes.buffer);
-  const text = (at: number, word: string) =>
-    [...word].forEach((letter, i) => view.setUint8(at + i, letter.charCodeAt(0)));
+  const text = (at: number, word: string) => {
+    for (let i = 0; i < word.length; i++) view.setUint8(at + i, word.charCodeAt(i));
+  };
   text(0, "RIFF");
   view.setUint32(4, 36 + samples, true);
   text(8, "WAVEfmt ");

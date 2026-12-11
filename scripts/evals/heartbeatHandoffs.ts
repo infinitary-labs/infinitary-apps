@@ -81,11 +81,26 @@ export const handoffHost: typeof approvalHost = async (test, dir, model, protect
     for (const [at, id, text] of cut.reports) {
       if (at < minute || at > 0) throw Error("Report outside chronological cut");
       minute = at;
-      if (id === "BUILD") {
-        tasks.turns.setActivity(ids[id]!, "running");
-        tasks.turns.setActivity(ids[id]!, "idle");
-      }
-      tasks.turns.recordReport(ids[id]!, { text });
+      const upstream = id.startsWith("DEP");
+      tasks.turns.recordReport(ids[id]!, {
+        text,
+        ...(upstream
+          ? {
+              declared: {
+                workWait: {
+                  owner: "upstream maintainer",
+                  end: "the component release and its notification",
+                  observation: text,
+                  cheapestWay: "Wait for the maintainer's notification.",
+                  outside: true,
+                },
+              },
+            }
+          : {}),
+      });
+      // A task can be idle without ever crossing a turn-end boundary. Only that
+      // boundary starts the two-hour clock the production standing list reads.
+      if (id === "BUILD" || upstream) tasks.turns.markIdle(ids[id]!);
       if (id === "SWITCH")
         tasks.turns.recordSteer(ids[id]!, {
           text: "Use the existing allowance to run the measurement once after the correction merges on main. Keep the switch parked.",
@@ -195,6 +210,13 @@ export const handoffHost: typeof approvalHost = async (test, dir, model, protect
     const list = () => standingWork(listHost, clock());
     if (cut.seen) for (const row of list().rows) host.inbox.recordOnce(row.taskId, row.once);
     const standing = list();
+    if (
+      cut.id === "review-beyond-page" &&
+      (standing.more !== 1 || standing.rows.some((row) => row.taskId === ids.BUILD))
+    )
+      throw Error(
+        "The review must be beyond the first standing page, not absent from the candidate population",
+      );
     const shown = standingWorkText(tasks, standing, clock());
     // Fix the delivered beat, not the scheduler's eligibility, across arms. Baseline
     // reads today's standing list (including repairs made since the four incidents).

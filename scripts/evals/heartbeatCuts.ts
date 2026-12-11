@@ -243,7 +243,7 @@ const overflow: Cut = {
     ...Array.from({ length: 12 }, (_, n): Cut["reports"][number] => [
       -1900,
       `DEP${n + 1}`,
-      "The upstream component maintainer owns the release; an enabled version-matching watch will wake this owner.",
+      "The upstream maintainer accepted the release request and will notify this owner when the component ships. Until then there is no local move.",
     ]),
     ...review.reports,
   ],

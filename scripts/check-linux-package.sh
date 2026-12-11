@@ -254,12 +254,17 @@ container_without_sandbox() {
 # root's and writable by nobody else; the yes, given as the app gives it
 # through pkexec, writes a rule sudo reads that lets that account run the
 # updater with its check word or a channel and a version, which the updater
-# itself checks, and nothing more; Turn off removes the rule with no
-# password; removing the package removes a rule left on; and, with the
+# itself checks, and nothing more, and refuses an account whose name a
+# sudoers line cannot hold; Turn off removes the rule with no password;
+# installing the package again over itself, as an upgrade does, keeps the
+# rule; removing the package removes a rule left on; and, with the
 # package installed again and allowed, the updater runs with no password,
 # says a version not newer than its own is not newer, refuses a newer version
-# the release source does not publish, and installs its channel's newest
-# published package or says nothing is newer.
+# the release source does not publish, and installs a published version newer
+# than its own that is no longer its channel's newest, as a computer that
+# missed one catches up, or, with none, its channel's newest published
+# package or says nothing is newer. It installs once: a published package
+# replaces this one, and one published before this change has no updater.
 # The account is a test one, tester. It runs after the journey, as the
 # updater may replace the package with a published one.
 UPDATER_DIR=/opt/infinitary/resources/updater
@@ -286,6 +291,12 @@ code=0; env PKEXEC_UID=0 "$allow" on || code=$?
 [ "$code" = 2 ] || { echo "the yes wrote a rule for root, exit $code" >&2; exit 1; }
 code=0; "$allow" on || code=$?
 [ "$code" = 2 ] || { echo "the yes wrote a rule for no account, exit $code" >&2; exit 1; }
+# An account whose name a sudoers line cannot hold as it is, added for this step alone.
+echo "bad,name:x:4242:4242::/nonexistent:/usr/sbin/nologin" >> /etc/passwd
+code=0; env PKEXEC_UID=4242 "$allow" on || code=$?
+sed -i "/^bad,name:/d" /etc/passwd
+[ "$code" = 2 ] || { echo "the yes wrote a rule for an account sudoers cannot name, exit $code" >&2; exit 1; }
+! ls /etc/sudoers.d/ | grep -q "^infinitary-bad" || { echo "the yes left a rule for an account sudoers cannot name" >&2; exit 1; }
 env PKEXEC_UID="$uid" "$allow" on
 echo "rule: $(stat -c "%U:%G %a" /etc/sudoers.d/infinitary-tester)"
 visudo -c -q || { echo "visudo refuses the rule" >&2; exit 1; }
@@ -317,22 +328,62 @@ cat /tmp/updater.log; echo "updater exit: $code"
 [ "$code" = 6 ] || { echo "the updater did not refuse a version the release source does not publish" >&2; exit 1; }
 # The newest version on the channel, read from the release source the updater names.
 base="$(sed -n "s/^DOWNLOAD_BASE = \"\(https:[^\"]*\)\"$/\1/p" "$updater")"
-newest="$(python3 -I -c "import json, sys, urllib.request; print(json.load(urllib.request.urlopen(sys.argv[1], timeout=60))[\"channels\"][sys.argv[2]][\"version\"])" "${base}feeds/infinitary-builds.json" "$channel")"
+# The release source refuses the user agent Python names by default, so each read names this check.
+newest="$(python3 -I -c "import json, sys, urllib.request; print(json.load(urllib.request.urlopen(urllib.request.Request(sys.argv[1], headers={\"User-Agent\": \"infinitary-package-check\"}), timeout=60))[\"channels\"][sys.argv[2]][\"version\"])" "${base}feeds/infinitary-builds.json" "$channel")"
 [ -n "$newest" ] || { echo "the release source named no newest version" >&2; exit 1; }
-code=0; as_tester "sudo -n $updater $channel $newest" > /tmp/updater.log 2>&1 || code=$?
-cat /tmp/updater.log; echo "updater exit: $code"
-case "$code" in
-  0) grep -q "^infinitary:installed=" /tmp/updater.log ;;
-  3) grep -q "^infinitary:current=" /tmp/updater.log ;;
-  *) echo "the updater neither installed nor found nothing newer" >&2; exit 1 ;;
-esac
+# The version the package database holds for infinitary, X.Y.Z with any alpha number after it.
+installed_version() { { dpkg-query -W -f="\${Version}" infinitary 2>/dev/null || rpm -q --qf "%{VERSION}" infinitary; } | sed "s/[~-].*//"; }
+# A version published before the newest and newer than this package: the newest X.Y.Z or alpha number before it whose package the release published beside its SHA-256.
+earlier="$(python3 -I - "$base" "$newest" "$VERSION" <<"PY"
+import os, re, sys, urllib.request
+base, newest, own = sys.argv[1:]
+kind = open("/opt/infinitary/resources/package-type").read().strip()
+chip = {"x86_64": "x64", "aarch64": "arm64"}[os.uname().machine]
+ending = {("x64", "deb"): "-amd64.deb", ("x64", "rpm"): "-x86_64.rpm", ("arm64", "deb"): "-arm64.deb", ("arm64", "rpm"): "-aarch64.rpm"}[(chip, kind)]
+key = lambda v: [int(n) for n in re.findall(r"[0-9]+", v)] + ([] if "-alpha." in v else [1 << 30])
+m = re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)(?:-alpha\.([0-9]+))?", newest)
+x, y, z, n = int(m[1]), int(m[2]), int(m[3]), m[4]
+tries = [f"{x}.{y}.{z}-alpha.{a}" for a in range(int(n) - 1, max(int(n) - 20, -1), -1)] if n else [f"{x}.{y}.{p}" for p in range(z - 1, max(z - 20, -1), -1)]
+for version in tries:
+    if key(version) <= key(own):
+        break
+    name = f"infinitary-{version}-linux{ending}"
+    try:
+        urllib.request.urlopen(urllib.request.Request(f"{base}releases/v{version}/{name}.sha256", headers={"User-Agent": "infinitary-package-check"}), timeout=60).read()
+    except Exception:
+        continue
+    print(version)
+    break
+PY
+)"
+if [ -n "$earlier" ]; then
+  code=0; as_tester "sudo -n $updater $channel $earlier" > /tmp/updater.log 2>&1 || code=$?
+  cat /tmp/updater.log; echo "updater exit: $code"
+  [ "$code" = 0 ] && grep -qx "infinitary:installed=$earlier" /tmp/updater.log || { echo "the updater did not install $earlier, which its channel no longer names as newest" >&2; exit 1; }
+  echo "package database: $(installed_version)"
+  [ "$(installed_version)" = "${earlier%%-*}" ] || { echo "the package database does not hold $earlier" >&2; exit 1; }
+  echo "catch-up to $earlier: passed"
+else
+  # With no such version, the newest on the channel, which the same route installs.
+  echo "no published version between $VERSION and $newest to catch up to"
+  code=0; as_tester "sudo -n $updater $channel $newest" > /tmp/updater.log 2>&1 || code=$?
+  cat /tmp/updater.log; echo "updater exit: $code"
+  case "$code" in
+    0) grep -qx "infinitary:installed=$newest" /tmp/updater.log && echo "package database: $(installed_version)" ;;
+    3) grep -q "^infinitary:current=" /tmp/updater.log ;;
+    *) echo "the updater neither installed nor found nothing newer" >&2; exit 1 ;;
+  esac
+fi
 echo "updater run: passed"'
 password_free() {
-  local remove="$1" reinstall="$2" files="$EVIDENCE/updater-files.txt" out="$EVIDENCE/password-free.txt"
+  local remove="$1" reinstall="$2" upgrade="$3" files="$EVIDENCE/updater-files.txt" out="$EVIDENCE/password-free.txt"
   in_box "$UPDATER_FILES" | tee "$files"
   [[ "$(grep -c ' root:root 755$' "$files")" == 3 ]] || fail "the updater's files are not root's alone with mode 755"
   in_box "export VERSION='$VERSION'; $RULE_CHECKS" | tee "$out" || fail "updates with no password did not hold: $(tail -n 1 "$out")"
   grep -qx 'rule: root:root 440' "$out" || fail "the rule is not root's with mode 440"
+  package_in_box "$upgrade" >/dev/null || fail "the package did not install over itself"
+  in_box '[ -e /etc/sudoers.d/infinitary-tester ] && visudo -c -q' || fail "installing the package over itself took the rule"
+  echo "upgrade kept the rule: passed" | tee -a "$out"
   package_in_box "$remove" >/dev/null || fail "the package did not remove"
   in_box '[ ! -e /etc/sudoers.d/infinitary-tester ]' || fail "removing the package left the rule"
   echo "removal took the rule: passed" | tee -a "$out"
@@ -377,7 +428,7 @@ case "$SYSTEM" in
     in_box "command -v git"
     journey_in_box /usr/bin/infinitary
     package_in_box "apt-get install -y --no-install-recommends sudo"
-    password_free "apt-get remove -y infinitary" "apt-get install -y '$DEB'"
+    password_free "apt-get remove -y infinitary" "apt-get install -y '$DEB'" "dpkg -i '$DEB'"
     ;;
   fedora)
     start_box
@@ -397,7 +448,7 @@ case "$SYSTEM" in
     in_box "command -v git"
     journey_in_box /usr/bin/infinitary
     package_in_box "dnf install -y sudo shadow-utils util-linux"
-    password_free "dnf remove -y infinitary" "dnf install -y '$RPM'"
+    password_free "dnf remove -y infinitary" "dnf install -y '$RPM'" "rpm -U --replacepkgs '$RPM'"
     ;;
   opensuse)
     start_box

@@ -5308,6 +5308,8 @@ settingsHooksWriteWhen
 settingsImageGenerationAllow	source	
 settingsImageGenerationCodexUses		
 settingsImageGenerationCodexWhere		
+settingsImageGenerationGrokUses		
+settingsImageGenerationGrokWhere		
 settingsImageGenerationHeading		
 settingsImageGenerationIntro		
 settingsImageGenerationSaveFailed		

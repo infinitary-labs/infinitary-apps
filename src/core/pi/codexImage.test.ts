@@ -88,14 +88,15 @@ async function crewmate(runtime: ModelRuntime, accounts = ["acct-codex"]) {
             accounts: () =>
               accounts.map((id) => ({
                 id,
+                row: "codex" as const,
                 enabled: true,
                 plan: "plus",
                 spent: false,
                 onCredits: false,
               })),
-            bind: async (accountId) => {
-              bound.push(accountId);
-              return { backend: "pi", accountId, runtime };
+            bind: async (account) => {
+              bound.push(account.id);
+              return { backend: "pi", accountId: account.id, runtime };
             },
             open: factory.open,
             model: () => CODEX,
@@ -182,7 +183,7 @@ describe("a crewmate's generate_image on a Codex plan", () => {
     expect(readFileSync(join(cwd, "art/fox.png")).equals(SPRITE)).toBe(true);
     const answered = answerOf(requests);
     expect(answered.text).toContain(
-      'generate_image made \\"art/fox.png\\": 64 x 64 PNG, with transparent pixels.',
+      'generate_image made \\"art/fox.png\\" with Codex: 64 x 64 PNG, with transparent pixels.',
     );
     expect(answered.images).toContain(SPRITE.toString("base64"));
     expect(
@@ -216,7 +217,7 @@ describe("a crewmate's generate_image on a Codex plan", () => {
     const sent = textOf(requests[1]);
     expect(sent).toContain(`data:image/png;base64,${SCENE.toString("base64")}`);
     expect(answerOf(requests).text).toContain(
-      'generate_image made \\"night.png\\": 480 x 270 PNG, fully opaque.',
+      'generate_image made \\"night.png\\" with Codex: 480 x 270 PNG, fully opaque.',
     );
   });
 
@@ -315,7 +316,13 @@ describe("what a picture is booked as costing", () => {
           model: CODEX,
           cwd: scratchDir("codex-image-cost-cwd-"),
         },
-        { prompt: "A small fox sprite", references: [], size: "auto", background: "transparent" },
+        {
+          prompt: "A small fox sprite",
+          references: [],
+          size: "auto",
+          background: "transparent",
+          format: "png",
+        },
       );
     const unlisted = new Proxy(runtime, {
       get(target, property) {

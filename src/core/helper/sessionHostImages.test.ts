@@ -130,7 +130,7 @@ describe("a crewmate's generate_image on a computer that runs work", () => {
   it("makes the picture there, asks the home first, and books what it spent at the home", async () => {
     const { text, backend, home, asked, dataDir } = await pictureThere(true);
     expect(text).toMatch(
-      /^generate_image made "art\/fox.png": 64 x 64 PNG, with transparent pixels\./,
+      /^generate_image made "art\/fox.png" with Codex: 64 x 64 PNG, with transparent pixels\./,
     );
     expect(backend.requests).toHaveLength(1);
     expect(backend.requests[0]?.model).toBe(CHEAPEST.id);

@@ -3,11 +3,7 @@ import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
-import {
-  CODEX_PROVIDER_ID,
-  runAntigravityMultiAccount,
-  runComingSoonProviders,
-} from "@shared/providers";
+import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
@@ -899,7 +895,7 @@ export async function createServices(
     signIns: (machineId) => imageSignIns(machineId),
     workComputers: () => deviceSignIns.deviceIds(),
     sessions: sessionFactories,
-    bindAccount: (accountId) => crewBinder.bindAccount(accountId, CODEX_PROVIDER_ID),
+    bindAccount: (accountId, providerId) => crewBinder.bindAccount(accountId, providerId),
     availableModels: () => routableModels(),
     catalog: () => quota.latestModels()?.models ?? [],
     recordUsage,

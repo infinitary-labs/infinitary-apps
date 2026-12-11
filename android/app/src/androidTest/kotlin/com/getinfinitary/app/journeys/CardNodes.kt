@@ -232,6 +232,10 @@ object CardNodes {
         return read > 0 && coloured * 2 > read
     }
 
-    /** The whole tree, nodes below the card's fold included, for a failure's message. */
-    fun tree(instrumentation: Instrumentation): String = describe(read(instrumentation)).take(12_000)
+    /**
+     * The whole tree, nodes below the card's fold included, for a failure's message. The app's windows lead, since the
+     * message is cut at its length and a keyboard's or the status bar's nodes would otherwise fill it first.
+     */
+    fun tree(instrumentation: Instrumentation): String =
+        describe(read(instrumentation).sortedBy { it.window != AccessibilityWindowInfo.TYPE_APPLICATION }).take(12_000)
 }

@@ -281,6 +281,7 @@ class CardsMediaJourney : Journey() {
         toTop()
         eventually("Back in reach, the late card's minus stayed off") { device.findObject(By.res("card-aside"))?.isEnabled }
         val asked = minimizeWrites()
+        val noticeAtTap = device.findObject(By.res("change-notice"))?.let { found -> runCatching { textOf(found) }.getOrNull() }
         tap(By.res("card-aside"))
         // The card leaves at the tap and a refusal brings it back with a notice that clears on its own, so the notice
         // is read while the card is still awaited.
@@ -293,7 +294,7 @@ class CardsMediaJourney : Journey() {
         if (device.hasObject(column)) {
             throw AssertionError(
                 "The minus puts the late card aside; put-asides the computer heard: $asked before the tap, " +
-                    "${minimizeWrites()} after; notice: $notice ${readings()}\n${dump()}",
+                    "${minimizeWrites()} after; notice at the tap: $noticeAtTap, after it: $notice ${readings()}\n${dump()}",
             )
         }
     }

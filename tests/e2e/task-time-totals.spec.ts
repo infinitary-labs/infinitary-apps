@@ -47,10 +47,12 @@ function weekCardBody(): string {
   ).join("");
   return (
     "<p>Tasks with kept time this week: <b data-tasks>0</b></p>" +
-    "<p class='inf-muted'>Answers: <span data-answers>0</span><span data-refused></span></p>" +
+    "<p class='inf-muted'>Answers: <span data-answers>0</span><span data-mount></span><span data-refused></span></p>" +
     `<figure aria-label="Minutes by lane">${rows}` +
     "<script>(function () {" +
     "var since = Date.now() - 7 * 24 * 60 * 60 * 1000, answers = 0;" +
+    // Which mount of the frame drew it, so a redraw reads apart from a fresh mount.
+    "document.querySelector('[data-mount]').dataset.mount = String(Math.random());" +
     `inf.subscribe("sql", { sql: ${JSON.stringify(WEEK_QUERY)}, params: [since] }, function (value) {` +
     // A refused read arrives as a value, `{ refused, message }`, never as an error.
     "if (value.refused) { document.querySelector('[data-refused]').textContent = value.refused; return; }" +
@@ -99,48 +101,55 @@ function seed(userDataDir: string) {
   clock = at(20);
   tasks.close(earlier.id, { status: "done", reason: "finished", actor: "host" });
 
-  clock = T0;
-  const harbour = seedTask(tasks, {
-    id: "harbour",
-    title: "Chart the harbour",
-    intent: { goal: "Chart the harbour's soundings.", userWords: "Chart the harbour for me." },
-    status: "queued",
-  });
-  clock = at(5);
-  tasks.starts.dispatch(harbour.id, {
-    workspace: { repoDir: "", worktreeDir: "", branch: "chart-harbour" },
-    accountId: null,
-    assignee: "crewmate 7",
-  });
-  const sessions = crewmateSessionsDir(appPathsFor(userDataDir), harbour.id);
-  mkdirSync(sessions, { recursive: true });
   const iso = (minutes: number) => new Date(at(minutes)).toISOString();
-  const sessionFile = join(sessions, `${iso(5).replace(/[:.]/g, "-")}_pi-harbour.jsonl`);
-  writeFileSync(
-    sessionFile,
-    `${[
-      { type: "session", version: 3, id: "pi-harbour", cwd: "/work/harbour" },
-      {
-        type: "message",
-        timestamp: iso(5),
-        message: { role: "user", content: [{ type: "text", text: "Chart the harbour." }] },
-      },
-      {
-        type: "message",
-        timestamp: iso(30),
-        message: { role: "assistant", content: [{ type: "text", text: "Charted." }] },
-      },
-    ]
-      .map((line) => JSON.stringify(line))
-      .join("\n")}\n`,
-  );
-  // A started task with neither a conversation nor a working copy is a start
-  // that never began, which launch returns to the queue.
-  tasks.turns.setSessionFile(harbour.id, sessionFile);
-  // The turn ended: idle, so the record offers Close as done. No idle clock
-  // is set, so the idle ladder starts one at launch rather than nudging.
-  clock = at(30);
-  tasks.turns.setActivity(harbour.id, "idle");
+  /** A task dispatched at minute 5 whose one turn ran until `endedAt`, then went idle. */
+  const started = (id: string, title: string, endedAt: number) => {
+    clock = T0;
+    const task = seedTask(tasks, {
+      id,
+      title,
+      intent: { goal: `${title}.`, userWords: `${title} for me.` },
+      status: "queued",
+    });
+    clock = at(5);
+    tasks.starts.dispatch(task.id, {
+      workspace: { repoDir: "", worktreeDir: "", branch: id },
+      accountId: null,
+      assignee: "crewmate 7",
+    });
+    const sessions = crewmateSessionsDir(appPathsFor(userDataDir), task.id);
+    mkdirSync(sessions, { recursive: true });
+    const sessionFile = join(sessions, `${iso(5).replace(/[:.]/g, "-")}_pi-${id}.jsonl`);
+    writeFileSync(
+      sessionFile,
+      `${[
+        { type: "session", version: 3, id: `pi-${id}`, cwd: `/work/${id}` },
+        {
+          type: "message",
+          timestamp: iso(5),
+          message: { role: "user", content: [{ type: "text", text: `${title}.` }] },
+        },
+        {
+          type: "message",
+          timestamp: iso(endedAt),
+          message: { role: "assistant", content: [{ type: "text", text: "Done." }] },
+        },
+      ]
+        .map((line) => JSON.stringify(line))
+        .join("\n")}\n`,
+    );
+    // A started task with neither a conversation nor a working copy is a start
+    // that never began, which launch returns to the queue.
+    tasks.turns.setSessionFile(task.id, sessionFile);
+    // The turn ended: idle, so the record offers Close as done. No idle clock
+    // is set, so the idle ladder starts one at launch rather than nudging.
+    clock = at(endedAt);
+    tasks.turns.setActivity(task.id, "idle");
+    return task;
+  };
+  const harbour = started("harbour", "Chart the harbour", 30);
+  // Closed while the week card stays shown, so the card's read redraws.
+  const buoys = started("buoys", "Count the buoys", 20);
   clock = at(40);
   tasks.delivery.recordChangeEvidence(
     harbour.id,
@@ -177,7 +186,7 @@ function seed(userDataDir: string) {
   // The card service orders its stack on the next turn of the loop; stop it before the database closes.
   cards.dispose();
   db.close();
-  return { earlier, harbour };
+  return { earlier, harbour, buoys };
 }
 
 type KeptRow = { lane: string; minutes: number; whole_minutes: number };
@@ -212,7 +221,7 @@ async function keptOf(page: Page, id: string): Promise<KeptRow[]> {
  */
 test("a task closed in the window keeps its lanes' minutes, and a card charts the week from them", async () => {
   const userDataDir = scratchDir("infinitary-task-time-totals-");
-  const { earlier, harbour } = seed(userDataDir);
+  const { earlier, harbour, buoys } = seed(userDataDir);
   const launched = await launchApp({ userDataDir });
   try {
     const { app, page } = launched;
@@ -221,6 +230,7 @@ test("a task closed in the window keeps its lanes' minutes, and a card charts th
     await test.step("nothing is kept for a task closed before, nor for one still open", async () => {
       expect(await keptOf(page, earlier.id)).toEqual([]);
       expect(await keptOf(page, harbour.id)).toEqual([]);
+      expect(await keptOf(page, buoys.id)).toEqual([]);
       await showCard(page, CARD_TITLE);
       const body = cardBody(page, CARD_TITLE);
       // The card's read is granted and answered before any task keeps time.
@@ -259,13 +269,25 @@ test("a task closed in the window keeps its lanes' minutes, and a card charts th
       expect(await keptOf(page, earlier.id)).toEqual([]);
     });
 
-    await test.step("the card's one query sums the week by lane from the kept rows", async () => {
+    await test.step("the card's one query sums the week by lane, and redraws when another task closes", async () => {
       await showCard(page, CARD_TITLE);
       const body = cardBody(page, CARD_TITLE);
       await expect(body.locator("[data-tasks]")).toHaveText("1");
       await expect(body.locator("[data-refused]")).toHaveText("");
       await expect(body.locator('[data-lane="working"] [data-minutes]')).toHaveText("25");
       await expect(body.locator('[data-lane="checks"] [data-minutes]')).toHaveText("15");
+
+      // Paging to the record removed the card's frame, so it mounted fresh above;
+      // this close happens with the card shown, so the same mount must redraw.
+      const mount = await body.locator("[data-mount]").getAttribute("data-mount");
+      const answers = Number(await body.locator("[data-answers]").textContent());
+      await page.evaluate((id) => window.infinitary.task.closeDone(id), buoys.id);
+      await expect(body.locator("[data-tasks]")).toHaveText("2");
+      await expect(body.locator("[data-mount]")).toHaveAttribute("data-mount", mount ?? "");
+      expect(Number(await body.locator("[data-answers]").textContent())).toBeGreaterThan(answers);
+      const buoysWorking = (await keptOf(page, buoys.id)).find((row) => row.lane === "working");
+      expect(buoysWorking?.minutes).toBe(15);
+      await expect(body.locator('[data-lane="working"] [data-minutes]')).toHaveText("40");
     });
   } finally {
     await launched.close();

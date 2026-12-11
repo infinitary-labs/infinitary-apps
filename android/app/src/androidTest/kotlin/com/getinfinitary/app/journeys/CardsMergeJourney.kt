@@ -396,9 +396,12 @@ class CardsMergeJourney : Journey() {
         return shownWords(shownColumn() ?: return false) != before
     }
 
-    /** The shown card's own scroller: the widest scrollable in the row, which keeps its place while its title scrolls off. */
+    /**
+     * The shown card's own column: the widest scroll view on the row. It is read by its class, since a column whose
+     * content still fits, such as one whose body has not drawn, reads as not scrollable.
+     */
     private fun shownColumn(): UiObject2? = runCatching {
-        device.findObject(By.res("card-row"))?.findObjects(By.scrollable(true))
+        device.findObject(By.res("card-row"))?.findObjects(By.clazz("android.widget.ScrollView"))
             ?.filter { it.resourceName != "card-row" }
             ?.maxByOrNull { it.visibleBounds.width() }
     }.getOrNull()

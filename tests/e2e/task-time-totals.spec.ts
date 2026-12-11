@@ -239,6 +239,8 @@ test("a task closed in the window keeps its lanes' minutes, and a card charts th
     await test.step("Close as done keeps every lane's minutes, the same the Timeline tab reads", async () => {
       await expandDock(page, "now");
       await openRecord(page, harbour.key, harbour.id);
+      // Command search reads what the record offers when it opens.
+      await expect(recordBar(page).locator("[data-record-close-done]")).toBeEnabled();
       await runFromSearch(app, page, "task.close-done");
       const yes = recordBar(page).locator("[data-record-close-done-confirm]");
       await expect(yes).toBeVisible();

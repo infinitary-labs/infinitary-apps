@@ -51,7 +51,9 @@ class CardsTopBarJourney : CardLayoutJourney() {
         // A choice pressed with the required question unanswered keeps the card and says the question waits.
         reveal(tall, By.res("card-action-both"), "the default choice", whole = true).click()
         requireVisible(By.res("change-notice"), "the notice that the required question waits")
-        if (!restsOn(title)) problems += "3: the default choice was sent with its required question unanswered\n${dump()}"
+        // The card keeps the place the press left it, with its title scrolled out of view, so the row is read by its frame.
+        val kept = runCatching { frame(tall)?.visibleBounds?.width() }.getOrNull()?.let { it > device.displayWidth / 2 } == true
+        if (!kept || title !in listed()) problems += "3: the default choice was sent with its required question unanswered\n${dump()}"
         problems += topBarProblems("3 choice with the question unanswered", tall)
 
         // A swipe to the neighbour, whose short card keeps the same bar, and back.

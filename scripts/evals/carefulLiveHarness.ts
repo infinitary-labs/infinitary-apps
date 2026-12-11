@@ -459,7 +459,11 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
               changedFiles: ["scripts/evals/carefulLiveHarness.ts"],
               validation,
               proofFiles: validation.runs.flatMap((run) =>
-                run.evidence.map((item) => ({ id: item.id, file: join(dir, "cards", item.file) })),
+                run.evidence.map((item) => ({
+                  run: run.revision,
+                  id: item.id,
+                  file: join(dir, "cards", item.file),
+                })),
               ),
             },
           )

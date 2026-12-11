@@ -168,6 +168,8 @@ function seed(userDataDir: string) {
     },
     "Chart",
   );
+  // The card service orders its stack on the next turn of the loop; stop it before the database closes.
+  cards.dispose();
   db.close();
   return { earlier, harbour };
 }

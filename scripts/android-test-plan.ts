@@ -57,7 +57,7 @@ export const ANDROID_LANE_FILES = [
 /** A path whose change the Android check reads: the app, a phone generator, or the check itself. */
 export function androidPath(path: string): boolean {
   return (
-    path.startsWith("android/") ||
+    (path.startsWith("android/") && !path.endsWith("/.architecture.json")) ||
     (PHONE_GENERATORS as readonly string[]).includes(path) ||
     (ANDROID_LANE_FILES as readonly string[]).includes(path)
   );

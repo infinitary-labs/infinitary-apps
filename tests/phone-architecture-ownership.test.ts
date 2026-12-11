@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { batchRunsAndroid } from "../scripts/affected-android";
 import { partReach, phoneDecision, requestedParts } from "../scripts/affected-phone";
+import { ANDROID_PARTS, journeyReach } from "../scripts/android-test-plan";
 import { unownedPhoneFiles } from "../scripts/phone-part-owners";
 
 describe("architecture maps in the phone ownership check", () => {
@@ -24,5 +26,14 @@ describe("architecture maps in the phone ownership check", () => {
     const known = "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ApprovalKey.swift";
     const reach = partReach([known], "", [], () => undefined);
     expect(requestedParts([...maps, known], reach)).toEqual(requestedParts([known], reach));
+  });
+
+  it("excludes Android maps from batch and journey selection but keeps near-misses", () => {
+    const maps = ["android/.architecture.json", "android/app/.architecture.json"];
+    const nearMiss = "android/.architecture.json.bak";
+    expect(batchRunsAndroid(maps)).toBe(false);
+    expect(journeyReach(maps).parts).toEqual([]);
+    expect(batchRunsAndroid([nearMiss])).toBe(true);
+    expect(journeyReach([nearMiss]).parts).toEqual(ANDROID_PARTS.map((part) => part.name));
   });
 });

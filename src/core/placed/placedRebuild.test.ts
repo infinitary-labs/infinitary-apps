@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ChangePresentationDraft } from "@shared/changePresentation";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -14,6 +15,7 @@ import {
   said,
   world,
 } from "../../../tests/helpers/placedWorld";
+import { BATCH_OPEN_WORDS } from "../orchestrator/changePublication";
 import { git } from "../workspace/git";
 
 // Intent: INF-11899's approved part I, an app change: "When a builder rebuilds a task on a
@@ -149,5 +151,121 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     await expect.poll(() => home.tasks.get("t-rb")?.workspaceState).toBe("removed");
     await expect.poll(() => git(clone, ["branch", "--list", REBUILT])).toBe("");
     expect(await git(clone, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+  });
+
+  it("in a project that merges in batches, confirms its story on the rebuilt branch, brings it home and keeps it the task's when the task moves to this Mac", async () => {
+    // INF-10458's own setup: a GitHub project whose approved changes merge in batches,
+    // its task on a computer that runs work. Git reaches the GitHub address at the test's
+    // own bare repository, through git's environment config, on both sides.
+    const project = await gitProject();
+    const address = "https://github.com/octo/website.git";
+    vi.stubEnv("GIT_CONFIG_COUNT", "1");
+    vi.stubEnv("GIT_CONFIG_KEY_0", `url.${project.origin}.insteadOf`);
+    vi.stubEnv("GIT_CONFIG_VALUE_0", address);
+    await git(project.home, ["remote", "set-url", "origin", address]);
+    const destination = async () => ({
+      host: "github.com",
+      projectId: 1,
+      fullName: "octo/website",
+      visibility: "private" as const,
+    });
+    const at = await world(
+      () =>
+        Object.assign(project.forge(Buffer.alloc(0)), {
+          kind: "github" as const,
+          host: "github.com",
+          changeFor: async () => null,
+          branchHead: (branch: string) =>
+            git(project.origin, ["rev-parse", `refs/heads/${branch}`]),
+          storyDestination: destination,
+          attachments: {
+            destination,
+            upload: async () => {
+              throw new Error("A story with no pictures uploads nothing.");
+            },
+          },
+        }),
+      {
+        runsHere: true,
+        signedInTo: [],
+        forges: () => ({
+          hosts: [{ host: "github.com", name: "GitHub" }],
+          signIns: [{ host: "github.com", name: "GitHub", login: "octo", state: "ok", since: 1 }],
+        }),
+      },
+    );
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    home.repos.configure(repo.id, { delivery: "queue-pr" });
+    expect(home.repos.get(repo.id)?.host?.kind).toBe("github");
+    model([{ text: "Started on the footer." }]);
+    // The computer's own GitHub sign-in, as the home reads it before a GitHub task starts there.
+    await home.signIns.refresh(at.deviceId);
+    await at.start("t-rbb", "Make the footer blue.", repo.id);
+    await expect.poll(() => home.tasks.get("t-rbb")?.activity).toBe("idle");
+
+    const work = at.folders("t-rbb").work;
+    const old = await git(work, ["branch", "--show-current"]);
+    writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
+    const oldTip = await commit(work, "feat: a red footer");
+    await git(work, ["push", "--quiet", "origin", `HEAD:refs/heads/${old}`]);
+    await git(work, ["switch", "--quiet", "-c", REBUILT, project.main]);
+    writeFileSync(join(work, "footer.html"), "<footer>blue</footer>\n");
+    const tip = await commit(work, "feat: a blue footer");
+    await git(work, ["push", "--quiet", "origin", `HEAD:refs/heads/${REBUILT}`]);
+
+    const steps: Step[] = [
+      {
+        tools: [
+          {
+            name: "check_change",
+            args: { rebuild: { branch: REBUILT, evidence: "Rebuilt the footer on main." } },
+          },
+        ],
+      },
+      { tools: [{ name: "prepare_change", args: { story: rebuiltStory(project.main, tip) } }] },
+      { tools: [{ name: "open_change", args: { title: "feat: a blue footer", presentation: 1 } }] },
+      { text: "Moved and confirmed." },
+    ];
+    model(steps);
+    const asked = api.requests.length;
+    await home.supervisor.steer.steerCrewmate(
+      "t-rbb",
+      "Declare the rebuild and confirm the story.",
+    );
+    await expect.poll(() => api.requests.length - asked).toBe(steps.length);
+    await expect.poll(() => home.tasks.get("t-rbb")?.activity).toBe("idle");
+
+    expect(said(api.requests[asked + 1])).toContain(
+      `Moved this task's change from ${old} to ${REBUILT}.`,
+    );
+    expect(said(api.requests[asked + 3])).toContain(BATCH_OPEN_WORDS.confirmed(REBUILT));
+    expect(home.tasks.get("t-rbb")?.branch).toBe(REBUILT);
+    expect(home.tasks.changeFor("t-rbb")?.head.branch).toBe(REBUILT);
+    expect(home.tasks.get("t-rbb")?.delivery?.headSha).toBe(tip);
+    // The turn's end brought the rebuilt branch home under its own name, and the old one
+    // home holds is its own tip, not the rebuild.
+    await expect.poll(() => git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(tip);
+    expect(["", oldTip]).toContain(
+      await git(project.home, ["for-each-ref", "--format=%(objectname)", `refs/heads/${old}`]),
+    );
+
+    // The task moves to this Mac: its copy here has the rebuilt branch checked out at its
+    // tip, the task's branch stays the rebuilt one, and the old branch is not deleted.
+    expect(
+      await home.supervisor.moves.requestComputerMove("t-rbb", RUNS_ON_THIS_MAC, "captain"),
+    ).toMatchObject({ ok: true });
+    await expect
+      .poll(() => home.tasks.get("t-rbb")?.shape?.computer_move, { timeout: 15_000 })
+      .toBeUndefined();
+    expect(home.tasks.get("t-rbb")?.deviceId ?? null).toBeNull();
+    expect(home.tasks.get("t-rbb")?.branch).toBe(REBUILT);
+    const here = home.tasks.get("t-rbb")?.worktreeDir ?? "";
+    expect(await git(here, ["branch", "--show-current"])).toBe(REBUILT);
+    expect(await git(here, ["rev-parse", "HEAD"])).toBe(tip);
+    expect(await git(project.home, ["config", "--get", `branch.${REBUILT}.infinitaryTask`])).toBe(
+      "t-rbb",
+    );
+    expect(await git(project.origin, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
   });
 });

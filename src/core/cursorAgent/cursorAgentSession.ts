@@ -28,10 +28,10 @@ import {
 } from "../acp/acpReading";
 import { AcpRecord } from "../acp/acpRecord";
 import { type AcpServedTool, AcpToolServer } from "../acp/acpToolServer";
+import { pickOption } from "../antigravity/crewHooks";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
-import { pickOption } from "../antigravity/crewHooks";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import type {
   ControlProfile,

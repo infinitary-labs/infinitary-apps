@@ -37,8 +37,7 @@ export function startHomeSessionFactories({
   jobs,
   vault,
   served,
-  antigravity,
-  cursorAgent,
+  own,
   loginFolders,
   recordClaudeRateLimit,
   onLimitRefused,
@@ -52,8 +51,11 @@ export function startHomeSessionFactories({
   jobs: Pick<JobManager, "run">;
   vault: AccountStore["vault"];
   served: AccountStore["served"];
-  antigravity: Pick<AntigravityHome, "sessions">;
-  cursorAgent: Pick<CursorAgentHome, "sessions">;
+  /** The programs crewmates run through (`createOwnAccounts`). */
+  own: {
+    antigravity: Pick<AntigravityHome, "sessions">;
+    cursorAgent: Pick<CursorAgentHome, "sessions">;
+  };
   loginFolders: () => string[];
   recordClaudeRateLimit: NonNullable<
     Parameters<typeof createClaudeSessionFactory>[0]["onRateLimit"]
@@ -98,8 +100,8 @@ export function startHomeSessionFactories({
       }),
     ),
     // Crewmates on the person's installed Antigravity (docs/antigravity-client.md).
-    antigravity: bounds.factory(antigravity.sessions(version, served)),
+    antigravity: bounds.factory(own.antigravity.sessions(version, served)),
     // Crewmates on a Cursor plan through the installed Grok Build (docs/cursor-agent-client.md).
-    "cursor-agent": bounds.factory(cursorAgent.sessions(version, served)),
+    "cursor-agent": bounds.factory(own.cursorAgent.sessions(version, served, vault, noteCutOff)),
   };
 }

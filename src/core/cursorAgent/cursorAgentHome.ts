@@ -12,15 +12,11 @@ import { createCursorAgentSessionFactory } from "./session";
  * This computer's Cursor plan through the installed Grok Build
  * (docs/cursor-agent-client.md): the program signs in and holds the sign-in
  * in each account's own folder (`backend`), and its sessions name the
- * models it offers (`offers`, kept for the served list). `connect` hands it
- * the vault once it exists, which names each account's folder and hears a
- * session that found the program signed out.
+ * models it offers (`offers`, kept for the served list).
  */
 export class CursorAgentHome {
   readonly offers = new CursorAgentOffers();
   readonly backend: CursorAgentAuthBackend;
-  private vault: Pick<AccountVault, "binding"> | undefined;
-  private noteCutOff: ((accountId: string, cutOff: CutOff) => void) | undefined;
 
   /** Stand-ins for the program a test plays, and the home its instructions read. */
   constructor(
@@ -37,19 +33,20 @@ export class CursorAgentHome {
     });
   }
 
-  connect(
+  /**
+   * The crewmates' session factory: the vault names each account's folder,
+   * `noteCutOff` hears a session that found the program signed out, and a
+   * changed offer re-reads that account's list.
+   */
+  sessions(
+    clientVersion: string,
+    served: Pick<ServedModels, "refresh">,
     vault: Pick<AccountVault, "binding">,
     noteCutOff: (accountId: string, cutOff: CutOff) => void,
-  ): void {
-    this.vault = vault;
-    this.noteCutOff = noteCutOff;
-  }
-
-  /** The crewmates' session factory: a changed offer re-reads that account's list. */
-  sessions(clientVersion: string, served: Pick<ServedModels, "refresh">): SessionFactory {
+  ): SessionFactory {
     return createCursorAgentSessionFactory({
       clientVersion,
-      accountHome: (accountId) => this.homeOf(accountId),
+      accountHome: (accountId) => homeOf(vault, accountId),
       ...(this.standIns.program ? { program: this.standIns.program } : {}),
       ...(this.standIns.home ? { home: this.standIns.home } : {}),
       ...(this.standIns.isolationWaitMs !== undefined
@@ -59,16 +56,17 @@ export class CursorAgentHome {
       onOffered: (accountId: string, models: readonly OfferedModel[]) => {
         if (this.offers.note(accountId, models)) void served.refresh(accountId);
       },
-      onCutOff: (accountId, cutOff) => this.noteCutOff?.(accountId, cutOff),
+      onCutOff: noteCutOff,
     });
   }
+}
 
-  private homeOf(accountId: string): string | undefined {
-    try {
-      const binding = this.vault?.binding(accountId);
-      return binding?.via === "cursor-agent-folder" ? binding.home : undefined;
-    } catch {
-      return undefined;
-    }
+/** The account's folder the vault names, or none for an account bound any other way. */
+function homeOf(vault: Pick<AccountVault, "binding">, accountId: string): string | undefined {
+  try {
+    const binding = vault.binding(accountId);
+    return binding?.via === "cursor-agent-folder" ? binding.home : undefined;
+  } catch {
+    return undefined;
   }
 }

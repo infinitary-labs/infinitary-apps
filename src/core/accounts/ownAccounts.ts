@@ -53,6 +53,7 @@ import {
   roomOf,
   type SensedRoom,
 } from "../quota/spentAllowance";
+import type { AccountBackend } from "./accountBackend";
 import { CredentialHealthService } from "./credentialHealthService";
 
 /**
@@ -99,6 +100,8 @@ export type OwnAccounts = AccountStore & {
   antigravity: AntigravityHome;
   /** Crewmates on a Cursor plan through this computer's own Grok Build (docs/cursor-agent-client.md). */
   cursorAgent: CursorAgentHome;
+  /** Every backend but Pi's that the store signs accounts in through, each a provider row's. */
+  backends: AccountBackend[];
   health: CredentialHealthService;
   allowance: OwnAllowance;
 };
@@ -223,9 +226,10 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
     ...(options.clientVersion ? { clientVersion: options.clientVersion } : {}),
   });
   const cursorAgent = new CursorAgentHome(options.cursorAgent);
+  const backends = [...(options.store.backends ?? []), antigravity.backend, cursorAgent.backend];
   const store = createAccountStore(options.paths, {
     ...options.store,
-    backends: [...(options.store.backends ?? []), antigravity.backend, cursorAgent.backend],
+    backends,
     antigravityOffers: antigravity.offers,
     cursorAgentOffers: cursorAgent.offers,
     now,
@@ -244,6 +248,7 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
     ...store,
     antigravity,
     cursorAgent,
+    backends,
     health,
     allowance: ownAllowance(
       store,

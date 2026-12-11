@@ -241,7 +241,7 @@ export async function createServices(
     },
     claude: { access: () => claudeBackend.access(), keychain: host.keychain, mayAsk: true },
   });
-  const { vault, served, checkAccount, readStale, antigravity, cursorAgent } = own;
+  const { vault, served, checkAccount, readStale, antigravity } = own;
   startTimings.mark("pi-accounts");
   await vault.warm();
   startTimings.mark("account-warm");
@@ -489,7 +489,6 @@ export async function createServices(
     served,
     accountsDir: paths.accountsDir,
   });
-  cursorAgent.connect(vault, homeQuota.noteCutOff);
   const quotaCatalogModels = homeQuota.catalogModels;
   const { recordClaudeRateLimit, noteCutOff } = homeQuota;
   const savedQuota = quota.latest();
@@ -535,8 +534,7 @@ export async function createServices(
     jobs,
     vault,
     served,
-    antigravity,
-    cursorAgent,
+    own,
     loginFolders: claudeLoginFolders,
     recordClaudeRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
     onLimitRefused: (accountId) => homeQuota.limitRefused(accountId),
@@ -1308,7 +1306,6 @@ export async function createServices(
   const { providerViews, computerPort } = startHomeComputerPort({
     own,
     auth,
-    claudeBackend,
     forgeSignIns,
     homeQuota,
     settings,
@@ -1324,7 +1321,6 @@ export async function createServices(
     homeDevices,
     placedCopies: placed.copies,
     saidPolicies,
-    cursorAgent,
   });
   if (!options.paused) ticker.start();
   // R2 wakes: the agent through its inbox (origin the `agent` stamp), a crewmate's next turn.

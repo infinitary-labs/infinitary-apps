@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { FmUsage } from "@shared/events";
 import { servedTextBlocks } from "@shared/servedFrame";
 import type { ServedInstructions } from "../orchestrator/seat";
 import {
@@ -103,18 +102,4 @@ export function promptBlocks(text: string, images?: SessionImage[]): Record<stri
       mimeType: image.mimeType,
     })),
   ];
-}
-
-/** Two answers' usage added up; a prompt cut short by a steer reports none. */
-export function addedUsage(
-  sum: FmUsage | undefined,
-  more: FmUsage | undefined,
-): FmUsage | undefined {
-  if (!more) return sum;
-  if (!sum) return more;
-  const added: FmUsage = { ...sum };
-  for (const key of ["input", "output", "cacheRead", "cacheWrite", "reasoning"] as const) {
-    if (more[key] !== undefined) added[key] = (sum[key] ?? 0) + more[key];
-  }
-  return added;
 }

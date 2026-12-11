@@ -14,7 +14,7 @@ import {
   AcpTimeout,
   isRecord,
 } from "../acp/acpConnection";
-import { addedUsage, promptBlocks } from "../acp/acpPrompt";
+import { promptBlocks } from "../acp/acpPrompt";
 import {
   contentText,
   type ModelChoice,

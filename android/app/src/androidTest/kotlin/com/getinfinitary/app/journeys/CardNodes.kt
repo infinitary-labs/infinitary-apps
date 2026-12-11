@@ -9,7 +9,6 @@ import android.graphics.Point
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
-import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.platform.app.InstrumentationRegistry
@@ -140,12 +139,6 @@ object CardNodes {
             val state = if (node.checkable) (if (node.checked) "checked" else "unchecked") else ""
             "${node.layer} | ${node.id} | ${node.text} | ${node.description} | ${node.className} | $state | ${if (node.visible) "" else "hidden"} | ${node.bounds.toShortString()}"
         }
-
-    /** Writes the whole tree to the run's log, which the failed run's report keeps beside the test's own failure. */
-    fun log(instrumentation: Instrumentation, moment: String) {
-        Log.i("journey", "--- $moment ---")
-        describe(read(instrumentation)).lines().forEach { Log.i("journey", it) }
-    }
 
     /** The bounds of the node with this tag, read wherever it sits, or null while it has none on the screen. */
     fun bounds(instrumentation: Instrumentation, id: String): Rect? =

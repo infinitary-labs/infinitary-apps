@@ -57,10 +57,10 @@ export function TaskTabStrip({
   pagesOff?: string | null;
 }) {
   const role = useStageRole();
-  const { crewmate, cards, files, activity } = facts;
+  const { crewmate, cards, files, activity, timeline } = facts;
   const tabs = useMemo(
-    () => taskTabsOf(browser, { crewmate, cards, files, activity }),
-    [browser, crewmate, cards, files, activity],
+    () => taskTabsOf(browser, { crewmate, cards, files, activity, timeline }),
+    [browser, crewmate, cards, files, activity, timeline],
   );
   const selected = shownTabIndex(tabs, shown, browser);
   const current = browser?.state === "open" ? (browser.page ?? 1) : 1;
@@ -187,6 +187,7 @@ export function TaskTabStrip({
 /** The command that shows each tab, whose key its label names (docs/keyboard.md, "Key hints"). */
 const TAB_SHOW_COMMANDS: Record<TaskTab["kind"], TabCommand> = {
   info: "cards.show-info",
+  timeline: "cards.show-timeline",
   cards: "cards.show-cards",
   files: "cards.show-files",
   activity: "cards.show-activity",

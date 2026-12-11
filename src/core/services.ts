@@ -450,7 +450,11 @@ export async function createServices(
   // The record's Activity, timeline and transcripts read what each crewmate did from its kept sessions.
   const crewRecords = startHomeCrewRecords({ paths, vault, tasks, cards: cardStore, modelLabel });
   const { crewmateTranscript, timeline } = crewRecords;
-  const { taskProtocol, late: taskFacts } = startHomeTaskProtocol({
+  const {
+    taskProtocol,
+    late: taskFacts,
+    taskTime,
+  } = startHomeTaskProtocol({
     tasks,
     paths,
     repos,
@@ -957,6 +961,7 @@ export async function createServices(
     workspace,
     repos,
     timeline,
+    taskTime,
     cardStore,
     knowledge,
     inbox,
@@ -1016,6 +1021,12 @@ export async function createServices(
   taskFacts.runsOn = (record) => supervisor.placement.runsOnFact(record);
   taskFacts.place = (record) => supervisor.placement.taskPlace(record);
   taskFacts.computerMove = (record) => supervisor.moves.computerMoveFacts(record);
+  taskFacts.loadRuns = (record) => {
+    const reading = computerLoads.read(record.deviceId ?? null);
+    return reading?.status === "fresh"
+      ? reading.runs.filter((run) => run.taskId === record.id)
+      : [];
+  };
   closingResolutionOf = (taskId) => supervisor.cards.newestResolutionForTask(taskId);
   taskFacts.cardStack = supervisor;
   const { secrets, secretBrings } = startHomeSecrets({

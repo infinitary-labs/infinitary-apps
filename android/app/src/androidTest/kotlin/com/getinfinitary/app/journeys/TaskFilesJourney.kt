@@ -47,20 +47,19 @@ class TaskFilesJourney : TalkJourney() {
         requireVisible(By.res("task-record-title"), "the task's record")
         requireVisible(By.res("record-tab-cards"), "the record's Cards tab")
 
-        // The tab sits after Cards and before Activity, its count beside its name.
+        // The tab sits after Cards and before Activity, its count beside its name. The row scrolls sideways where the
+        // tabs do not fit, and a home that sends where the task's time went adds Timeline after Info, so the row is read
+        // at its start and again at its end.
+        val start = listOf("info", "cards", "files").map { requireVisible(By.res("record-tab-$it"), "the $it tab").visibleBounds.left }
+        requireThat(start == start.sorted(), "The tabs run Info, Cards, Files: $start")
+        picture("task-record-tabs")
+        runCatching { requireVisible(By.res("record-tabs"), "the record's tabs").scroll(Direction.RIGHT, 1f) }
+        // A chip cut off at the row's edge leaves its count out of the tree, so its words are read once scrolled whole.
         val filesTab = requireVisible(By.res("record-tab-files"), "the record's Files tab")
         // A clickable chip reads its name and count as one node, joined by a space or a comma.
         requireThat(Regex("^Files[ ,]+$items$").matches(wordsIn(filesTab)), "The Files tab reads its name and count: ${wordsIn(filesTab)}")
-        val order = listOf("info", "cards", "files", "activity").map { requireVisible(By.res("record-tab-$it"), "the $it tab") }
-        val starts = order.map { it.visibleBounds.left }
-        requireThat(starts == starts.sorted(), "The tabs run Info, Cards, Files, Activity: $starts")
-        picture("task-record-tabs")
-        // The row scrolls sideways where the five tabs do not fit; Crewmate comes after Activity.
-        runCatching { requireVisible(By.res("record-tabs"), "the record's tabs").scroll(Direction.RIGHT, 1f) }
-        val activity = requireVisible(By.res("record-tab-activity"), "the activity tab").visibleBounds.left
-        val crewmate = requireVisible(By.res("record-tab-crewmate"), "the crewmate tab").visibleBounds.left
-        requireThat(activity < crewmate, "Crewmate comes after Activity: $activity, $crewmate")
-        runCatching { requireVisible(By.res("record-tabs"), "the record's tabs").scroll(Direction.LEFT, 1f) }
+        val end = listOf("files", "activity", "crewmate").map { requireVisible(By.res("record-tab-$it"), "the $it tab").visibleBounds.left }
+        requireThat(end == end.sorted(), "The tabs run Files, Activity, Crewmate: $end")
         requireVisible(By.res("record-tab-files"), "the record's Files tab").click()
 
         // One group per card, newest first, each under its card's link.

@@ -18,31 +18,35 @@ import { openSize, openWindow } from "./window";
 test("once the command the window started welcomes it, both joins are offered before the five-second ask", async () => {
   const home = freshHome();
   const bridge = fakeBridge(home);
-  // The shell's answer while the command this window started has not welcomed it yet.
-  bridge.answer("inf:devices:follow-added", {
-    followed: false,
-    follows: false,
-    joins: false,
-    pastes: false,
-    outside: false,
+  // The page's own time of each ask, and whether the command had welcomed the window by then.
+  // Page time, not the test's load clock, which runs slower on a busy computer: a timer never
+  // fires early, so an ask the five-second timer makes comes at least that long after the first.
+  const asks: { at: number; welcomed: boolean }[] = [];
+  let welcomed = false;
+  bridge.answer("inf:devices:follow-added", () => {
+    asks.push({ at: performance.now(), welcomed });
+    return {
+      followed: false,
+      follows: welcomed,
+      joins: welcomed,
+      pastes: welcomed,
+      outside: false,
+    };
   });
   await openSize();
   await openWindow(bridge);
-  await expect.poll(() => bridge.requests("inf:devices:follow-added").length).toBeGreaterThan(0);
+  await expect.poll(() => asks.length).toBeGreaterThan(0);
   // Right after that first answer, the command welcomed the window: the shell's next reading
   // offers both joins.
-  bridge.answer("inf:devices:follow-added", {
-    followed: false,
-    follows: true,
-    joins: true,
-    pastes: true,
-    outside: false,
-  });
+  welcomed = true;
   await chooseAtWelcome("running");
   const paste = (await shown("[data-join-chip]")) as HTMLButtonElement;
   const byAddress = (await shown("[data-join-address-chip]")) as HTMLButtonElement;
   await expect
-    .poll(() => [paste.disabled, byAddress.disabled], { timeout: FOLLOW_EVERY_MS / 2 })
+    .poll(() => [paste.disabled, byAddress.disabled], { timeout: 2 * FOLLOW_EVERY_MS })
     .toEqual([false, false]);
+  const first = asks[0]?.at ?? Number.NaN;
+  const offered = asks.find((ask) => ask.welcomed)?.at ?? Number.NaN;
+  expect(offered - first).toBeLessThan(FOLLOW_EVERY_MS / 2);
   expect(unansweredOf(bridge)).toEqual([]);
 });

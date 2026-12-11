@@ -13,11 +13,17 @@ const MOST_ASKS = 5;
 type Step = { ask: number } | { answer: number };
 
 /** Each order of `asks` asks, made one after another, with answers to any of them in between. */
-function* orders(asks: number, steps: Step[] = [], asked = 0, answered: number[] = []): Generator<Step[]> {
+function* orders(
+  asks: number,
+  steps: Step[] = [],
+  asked = 0,
+  answered: number[] = [],
+): Generator<Step[]> {
   if (asked === asks) yield steps;
   if (asked < asks) yield* orders(asks, [...steps, { ask: asked + 1 }], asked + 1, answered);
   for (let ask = 1; ask <= asked; ask++)
-    if (!answered.includes(ask)) yield* orders(asks, [...steps, { answer: ask }], asked, [...answered, ask]);
+    if (!answered.includes(ask))
+      yield* orders(asks, [...steps, { answer: ask }], asked, [...answered, ask]);
 }
 
 test("an answer to an earlier ask never replaces a later ask's answer, in any order up to five asks", () => {
@@ -39,7 +45,9 @@ test("an answer to an earlier ask never replaces a later ask's answer, in any or
         takers[step.answer - 1]?.(step.answer);
         newest = Math.max(newest, step.answer);
         if (shown.at(-1) !== newest) {
-          wrong.push(`${JSON.stringify(steps)}: showed ${shown.at(-1)} after answer ${step.answer}`);
+          wrong.push(
+            `${JSON.stringify(steps)}: showed ${shown.at(-1)} after answer ${step.answer}`,
+          );
           break;
         }
       }

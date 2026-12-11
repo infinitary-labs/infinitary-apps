@@ -406,6 +406,8 @@ function readingOf(call: SessionToolCall, worktree: string): string {
     case "websearch":
     case "web_search":
       return searchedTheWeb(firstLine(args.query));
+    case "generate_image":
+      return file ? m.activityMadePicture({ path: file }) : m.activityMadeAPicture();
     default:
       return `Used ${call.name}`;
   }

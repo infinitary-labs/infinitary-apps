@@ -54,6 +54,7 @@ import {
   crewmateResumeToken,
 } from "../orchestrator/crewSession";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
+import { GENERATE_IMAGE_TOOL_NAME } from "../pi/generateImageTool";
 import { approvalModelRefusal, refuseOpen, sessionPolicy } from "../policy/sessionPolicy";
 import { sourceContext } from "../selfSource/resolve";
 import { serveAnswerFiles } from "../session/answerFiles";
@@ -85,6 +86,7 @@ import { bindTools, OutcomeUnknownError } from "../session/tools";
 import { changeRecoveryCheck, sameNames } from "../session/workRecovery";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { withCommitName } from "../workspace/commitName";
+import { conversationImages } from "./besideImages";
 import { conversationWebSearch } from "./besideWebSearch";
 import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
@@ -855,6 +857,12 @@ export class SessionHost {
         project: spec.binding.project,
         providerSearch: spec.providerSearch,
       });
+      // Its pictures are made here too, on this computer's Codex accounts (`image-generation.md`).
+      const pictures = conversationImages(this.options, spec, {
+        ask: (channel, args) => this.call(held, channel, { callId: randomUUID(), ...args }),
+        log: (line) => this.log(line),
+        ...{ taskId: held.task, binding, cwd: folders.work, taskFolder: folders.root },
+      });
       // An answer too long to read whole is saved here, beside its shell.
       const bound = serveAnswerFiles(
         held.openReads.serve(
@@ -864,13 +872,15 @@ export class SessionHost {
               crewmateToolsFor(words).filter(
                 (tool) =>
                   FORWARDED_TOOLS.has(tool.name) ||
-                  (search.onWebSearch !== undefined && tool.name === ROUTED_SEARCH.tool),
+                  (search.onWebSearch !== undefined && tool.name === ROUTED_SEARCH.tool) ||
+                  (pictures !== undefined && tool.name === GENERATE_IMAGE_TOOL_NAME),
               )
             ).filter((tool) => spec.tools.includes(tool.name)),
             {
               ...toolCallbacks(this.asks(held), folders, this.options),
               ...(granted?.browser ? { browser: granted.browser } : {}),
               ...(search.onWebSearch ? { onWebSearch: search.onWebSearch } : {}),
+              ...(pictures ? { onGenerateImage: pictures } : {}),
             },
           ),
         ),

@@ -245,7 +245,7 @@ export function codexSearchRuntime(runtime: ModelRuntime, capture: SearchCapture
 }
 
 /** Every reply's usage added up, or undefined when none carried any. */
-function summedUsage(messages: readonly AssistantMessage[]): Usage | undefined {
+export function summedUsage(messages: readonly AssistantMessage[]): Usage | undefined {
   const usages = messages.map((message) => message.usage).filter(Boolean);
   if (usages.length === 0) return undefined;
   const sum = (pick: (usage: Usage) => number | undefined) =>

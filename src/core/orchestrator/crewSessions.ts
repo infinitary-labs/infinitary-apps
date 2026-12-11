@@ -41,6 +41,7 @@ import { openInWords } from "./crewAppCommands";
 import type { CrewCore } from "./crewCore";
 import { foldRecoveryText, foldTold, heardFold } from "./crewFolds";
 import { CrewHandover } from "./crewHandover";
+import { crewImages } from "./crewImages";
 import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
 import {
   type CrewmateRestart,
@@ -198,6 +199,7 @@ export class CrewSessions {
         ? {}
         : { noAppSearch: true as const }),
       ...crewWebSearch(this.core.options, task.id, crewmate, binding),
+      ...crewImages(this.core.options, task.id, crewmate, binding),
     };
     const ownPolicy = () => this.core.options.policyOf?.(task.id) ?? NO_POLICY;
     const policy = ownPolicy();

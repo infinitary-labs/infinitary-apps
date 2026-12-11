@@ -1,0 +1,69 @@
+# Image generation
+
+A crewmate makes a picture its work needs, such as an icon, a sprite or an illustration, with its `generate_image` tool: OpenAI's image model through the person's Codex plan, counted on its allowance.
+The Image generation list in Settings > Intelligence, after Web search, names where a crewmate may make pictures, each with a switch.
+
+## The list
+
+- **Codex**: the person's Codex plan, counted on its allowance; prompts and pictures go to OpenAI.
+  Shown only while a Codex account that is on and whose plan is not Free is connected, here or on a computer that runs work.
+
+The row starts on.
+`SettingsStore` is the one writer of the choice (`getImageGeneration`, `setImageGeneration`) under the key `image-generation`, which keeps only a row the person switched; a row never switched is on, and a row a newer build added is kept as it is.
+The renderer reads and writes it through `inf:settings:image-generation:get` and `inf:settings:image-generation:set` (`src/shared/channels/settings.ts`), and the list is drawn by `ImageGenerationSection.tsx`, read again whenever the accounts or allowance readings here or on a computer that runs work change.
+The rows shown and their switches are one function, `imageGenerationView` (`src/shared/imageGeneration.ts`); with no row the list takes no room.
+The row is a Settings row with a switch, so Tab reaches it and Space turns it on or off.
+
+The phone shows no Image generation list: turning it on or off stays on the computer (`docs/ios.md`).
+
+## Which crewmate is served the tool
+
+A crewmate session is served `generate_image`, and one line saying it may make pictures with it (`CREWMATE_PICTURES_LINE`, `src/core/orchestrator/crewSession.ts`), when it opens and all of these hold (`crewImages`, `src/core/orchestrator/crewImages.ts`):
+
+- the Codex switch is on;
+- the computer the crewmate runs on has a Codex account that is on and whose plan is not Free (`imageAccountServes`, `src/shared/imageGeneration.ts`);
+- the crewmate is not an unsafe data reader, which writes no file;
+- on a computer that runs work, that computer's hello lists the `image-generation` change (`src/shared/contract-changes/image-generation.md`).
+
+OpenAI's Free plans make no pictures; the Codex usage reading names them `free` or `free_workspace` (`isFreePlan`).
+A plan not yet read is not called Free, and the provider's own refusal then stops the call.
+
+The allowance is read at each call, not when the session opens: an account may make a picture only while its allowance is left or it keeps going on credits (`imageAccountDraws`, `answersOnCredits`).
+
+## One call
+
+`generateImage` (`src/core/image/imageService.ts`) runs a call on the crewmate's own computer and never throws:
+
+1. It refuses before anything is sent: an empty prompt, more than 5 reference pictures, a path that is not a new `.png` inside the working copy or task folder, or a reference that is not a PNG, JPEG or WebP picture of at most 50 MB inside those folders (`src/core/image/pictureFiles.ts`).
+   A path is resolved through its real folders, so a link never leads out.
+2. It orders the accounts that may draw (`imageAccountsToTry`): the crewmate's own Codex account first when it has one, then the others.
+   With none it names why in fixed words: the switch is off, no Codex account is on, the plan is Free, or the allowance is spent.
+3. Just before each request it reads the switch and that account again, so a switch turned off or an allowance spent meanwhile stops it.
+4. It runs one picture session on that account (`runCodexImage`, `src/core/pi/codexImage.ts`), on the crewmate's own Codex model when it runs on its own account, otherwise on the cheapest Codex model work may use.
+5. Only a limit passes the call to the next account; any other failure is the picture's own, and the crewmate reads fixed words for it, never the provider's.
+
+The picture is written as a new file that never replaces one (`writeNewFile`), and the answer gives the path, the size, whether it has transparent pixels, and the picture itself for the crewmate to look at.
+To change it, the crewmate calls again with it as a reference and a new path.
+
+## The picture session
+
+`runCodexImage` opens a one-turn Pi session with no tools of its own, from the drive's root so no path of a working copy leaves with it, told only `IMAGE_INSTRUCTION`; its one prompt is the crewmate's prompt, with the reference pictures attached.
+A runtime proxy (`codexImageRuntime`) rewrites each request body (`imagePayload`): the hosted `image_generation` tool as its one tool, with model `gpt-image-2`, `output_format` `png` and the asked background and size; `tool_choice` `required`; and `store` false, so nothing is kept with the provider.
+Pi drops hosted-tool items from the assistant message, so the proxy reads the provider's own stream events (`ImageCapture`): the picture is the base64 `result` of the finished `image_generation_call` item.
+An error in the stream is read by its code only: a moderation refusal, a limit, an unsupported request or a plan without image generation each have fixed words.
+A call takes at most 5 minutes (`IMAGE_TIMEOUT_MS`).
+
+Only the prompt and the reference pictures leave the computer, to OpenAI.
+
+## Usage and Activity
+
+What a picture session spent is booked on the account it ran on, under the task that asked (`recordUsage`, `docs/usage.md`).
+Its Activity line reads `Made a picture: <path>` (`CrewActions`, `src/core/tasks/crewActions.ts`).
+
+## Where it runs
+
+A picture is made on the crewmate's own computer, on that computer's own Codex accounts, in its own folders; the switch is always the home's.
+For a crewmate here the home makes it (`HomeImages`, `src/core/image/homeImages.ts`).
+On a computer that runs work it is made there, beside the crewmate (`conversationImages`, `src/core/helper/besideImages.ts`), only when the home named `generate_image` among the session's tools.
+That computer asks its home `inf:work:image-choice` before each call and again before each account, which answers the switch and the Codex model to use, since only the home knows which models work may use; an unanswered ask reads as the switch off, so nothing is sent.
+What a picture spent there is booked at the home with `inf:work:image-usage`, on the account and model it ran on there.

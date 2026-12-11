@@ -7,7 +7,7 @@ import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { WorkInvokeChannel } from "@shared/ipc";
-import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID } from "@shared/providers";
 import type { PlacedSpec } from "@shared/work";
 import { checkMissingLogin } from "../accounts/loginMissing";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/session";
@@ -469,6 +469,11 @@ export async function startConversations(options: {
       accounts: async (providerId) => (await options.signedIn?.())?.vault.list(providerId) ?? [],
       claudeLoginHere: CLAUDE_LOGIN_HERE,
       exaUrl: exaFreeUrl(options.packaged ?? false),
+    },
+    // A crewmate's pictures are made here, on this computer's own Codex accounts (docs/image-generation.md).
+    images: {
+      accounts: async () => (await options.signedIn?.())?.vault.list(CODEX_PROVIDER_ID) ?? [],
+      allowance: async () => (await options.signedIn?.())?.allowance?.() ?? undefined,
     },
     runningJobCount: (task) => jobs.runningJobCount(task),
     oldestRunningJob: (task) => jobs.oldestRunningJob(task),

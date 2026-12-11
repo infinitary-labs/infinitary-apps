@@ -5,7 +5,7 @@ import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
-import { runComingSoonProviders } from "@shared/providers";
+import { CODEX_PROVIDER_ID, runComingSoonProviders } from "@shared/providers";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
@@ -46,6 +46,7 @@ import { startHomeNotifier } from "./homeNotifier";
 import { startHomeProjects } from "./homeProjects";
 import type { HostCapabilities } from "./host";
 import { captureLoginPath } from "./hostEnv";
+import { HomeImages } from "./image/homeImages";
 import type { IntegrationKeys } from "./integrations";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
@@ -964,8 +965,27 @@ export async function createServices(
     recordUsage,
     exaUrl: exaFreeUrl(host.app.packaged),
   });
+  // The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md).
+  const images = new HomeImages({
+    choice: () => settings.getImageGeneration(),
+    accounts: () => vault.list(CODEX_PROVIDER_ID),
+    quota: () => quota.latest(),
+    computers: () =>
+      deviceSignIns.view().map((computer) => ({
+        deviceId: computer.deviceId,
+        signIns: computer.signIns
+          ? { accounts: computer.signIns.accounts, quota: computer.signIns.quota }
+          : null,
+      })),
+    sessions: sessionFactories,
+    bindAccount: (accountId) => crewBinder.bindAccount(accountId, CODEX_PROVIDER_ID),
+    availableModels: () => routableModels(),
+    catalog: () => quota.latestModels()?.models ?? [],
+    recordUsage,
+  });
   const supervisor: CrewSupervisor = startHomeCrew({
     webSearch,
+    images,
     captainPlaces,
     decisions,
     tasks,
@@ -1737,6 +1757,7 @@ export async function createServices(
     leftovers: leftoverPrograms,
     deviceSignIns,
     webSearchKeys,
+    images,
     forgeChanges: forges.changes,
     forgeProjects: forges.projects,
     forgeProjectsListed: forges.projectsListed,

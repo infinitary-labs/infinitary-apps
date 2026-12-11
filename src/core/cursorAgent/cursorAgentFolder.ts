@@ -202,6 +202,17 @@ function shellScript(personHome: string, runs: string): string {
   ].join("\n");
 }
 
+/**
+ * The tool classes the program asks before every call of, whatever its
+ * built-in list of read-only commands or an allow rule in the working copy
+ * would let run, so the action gate answers each one (docs/action-gate.md,
+ * "Cursor"): an `ask` rule outranks every `allow` rule, wherever it is
+ * written. Reads and searches are left to run, as the gate's first step
+ * passes them; so is the program's own tool search, which the agent needs
+ * before it can reach the app's tools.
+ */
+const ASKED_TOOLS = ["bash", "edit", "mcp", "webfetch"] as const;
+
 /** The program's config for an account's folder, whose own folder (its `GROK_HOME`) is `grokHome`. */
 export function cursorAgentConfig(grokHome: string): string {
   const off = (keys: readonly string[]) => keys.map((key) => `${key} = false`);
@@ -211,6 +222,14 @@ export function cursorAgentConfig(grokHome: string): string {
     "# Written by Infinitary at every start of this Cursor account's program.",
     "[cli]",
     "auto_update = false",
+    "",
+    "[ui]",
+    "remember_tool_approvals = false",
+    "",
+    "[permission]",
+    "rules = [",
+    ...ASKED_TOOLS.map((tool) => `  { action = "ask", tool = "${tool}" },`),
+    "]",
     "",
     "[auth]",
     "force_cursor_sign_in = true",

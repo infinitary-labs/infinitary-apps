@@ -9,6 +9,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { basename, join } from "node:path";
+import type { GateAction, GateVerdict } from "@shared/actionGate";
+import type { CrewApproval } from "@shared/approvalMode";
 import type { ShellAuditBody } from "@shared/auditEvents";
 import type { CutOff } from "@shared/authFailure";
 import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
@@ -29,6 +31,8 @@ import {
 } from "../orchestrator/crewSession";
 import { crewWebSearch } from "../orchestrator/crewWebSearch";
 import { appPathsFor } from "../paths";
+import { actionKey } from "../policy/actionOrder";
+import type { ActionGateAsk } from "../policy/gateCall";
 import { HomeWebSearch } from "../search/webSearchService";
 import {
   LOCAL_MACHINE_ID,
@@ -111,6 +115,8 @@ function setUp(
     isolationWaitMs?: number;
     observe?: (seen: CursorAgentSeen) => void;
     stopOpening?: AbortSignal;
+    approval?: CrewApproval;
+    actionGate?: ActionGateAsk;
   } = {},
 ) {
   const root = scratchDir("infinitary-cursor-agent-");
@@ -162,6 +168,9 @@ function setUp(
     recordDir,
     ...(options.model ? { model: { provider: CURSOR_AGENT_PROVIDER_ID, id: options.model } } : {}),
   });
+  const approval = options.approval;
+  if (approval) spec.approval = () => approval;
+  if (options.actionGate) spec.actionGate = options.actionGate;
   const events: SessionEvent[] = [];
   const start = async (resume?: SessionResume, changed: Partial<SessionSpec> = {}) => {
     const base = { ...spec, ...changed };
@@ -203,6 +212,62 @@ function setUp(
     recordDir,
   };
 }
+
+describe("a Cursor crewmate under the action gate", () => {
+  // The action gate's rule that every crewmate call on every model passes it
+  // (docs/action-gate.md, "Cursor"): Ask first holds a Cursor crewmate's
+  // shell command, and the app's own tools pass.
+  it("asks the gate before each call the program asks leave for, but the app's own tools", async () => {
+    const asked: GateAction[] = [];
+    const ask = async (action: GateAction): Promise<GateVerdict> => {
+      asked.push(action);
+      return {
+        run: false,
+        step: "ask",
+        key: actionKey(action),
+        text: "Stopped by the action gate.",
+      };
+    };
+    const run = setUp(
+      {
+        models: [AUTO, OPUS],
+        currentModel: AUTO.id,
+        turns: [
+          [
+            { shell: { command: "curl https://example.com", output: "never" } },
+            { tool: { name: "note_progress", args: { text: "Fetched" } } },
+            { say: "Done." },
+          ],
+          [{ say: "Second turn." }],
+        ],
+      },
+      { model: OPUS.id, approval: { mode: "ask" }, actionGate: ask },
+    );
+    const session = await run.start();
+    await session.prompt("Fetch the page.");
+
+    const answers = run.log().flatMap((entry) => ("permission" in entry ? [entry.permission] : []));
+    expect(answers).toEqual([
+      { outcome: { outcome: "selected", optionId: "reject-once" } },
+      { outcome: { outcome: "selected", optionId: "allow-once" } },
+    ]);
+    expect(asked).toEqual([
+      expect.objectContaining({
+        runtime: "cursor-agent",
+        tool: "run_terminal_command",
+        input: '{"command":"curl https://example.com","is_background":false,"variant":"Bash"}',
+      }),
+    ]);
+    expect(run.log()).toContainEqual({
+      toolResult: { content: [{ type: "text", text: "Noted: Fetched" }] },
+    });
+
+    // The protocol's rejection carries no words: the reason heads the next
+    // prompt, set apart from the person's words.
+    await session.prompt("Go on.");
+    expect(run.prompts()[1]?.join("")).toContain("Stopped by the action gate.\n\nGo on.");
+  });
+});
 
 describe("a Cursor crewmate on Grok Build", () => {
   it("runs a turn through the program in the account's own folder, serves the app's tools with a key, allows each call once and keeps a record the app reads", async () => {

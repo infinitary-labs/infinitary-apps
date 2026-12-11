@@ -2,6 +2,7 @@
 
 Infinitary runs crewmates on a person's Cursor plan through Grok Build, Cursor's agent program the person installed (`grok`), in its mode for other apps, `grok agent --no-leader stdio`.
 Pi cannot reach a Cursor plan, so this backend runs outside Pi as the Claude and Antigravity clients do (`docs/claude-client.md`, `docs/antigravity-client.md`).
+The captain granted this exception to the rule that every supported subscription runs through Pi, for crewmates only and through Grok Build, with no written yes from Cursor (`docs/principles.md`).
 It serves crewmates only: never the first mate's seat, the app's one-off questions or an unsafe data reader.
 A computer that runs work runs Cursor crewmates on its own sign-in ("On a computer that runs work").
 Every Cursor touchpoint stays behind `src/core/cursorAgent/`, and the words and links people read live in `src/shared/cursorAgent.ts`.
@@ -48,6 +49,7 @@ Every run of the program for the account sets `GROK_HOME` to the program's folde
 So the program reads none of the person's own rules, skills, hooks, plugins or MCP servers, which it otherwise gathers from its own folder and from Claude's and Cursor's beside it.
 The home matters, not only `GROK_HOME`: with the person's home, 2.0.15 loads the rules, skills, hooks and MCP servers in their `.claude`, `.cursor` and `.agents` folders even when the account's config turns those folders off, and unpacks its runtime into their `~/.grok`.
 The app writes the folder's `config.toml` at every start: no automatic updates, sign-in only through Cursor's page, no memory between conversations, the skills the program ships hidden (it caches them in its folder, `bundled/skills`, during a session, and the next session's check would otherwise refuse them), and nothing gathered from Claude's, Cursor's or Codex's folders.
+It also holds `ask` rules for every command, edit, MCP tool and web fetch, and no remembered grants (`[ui] remember_tool_approvals = false`), so the program asks before each such call even where its own list of read-only commands or an `allow` rule in the working copy would let it run: an `ask` rule outranks every `allow` rule, wherever it is written (`ASKED_TOOLS`).
 
 ### A crewmate's commands
 
@@ -80,7 +82,7 @@ A recorded conversation the program cannot reopen starts a new one, which the cr
 A turn is one `session/prompt`; the program streams `session/update` notifications for words, thinking and tool calls, and answers the prompt with its stop reason and its usage in `_meta.usage`.
 The program counts the input it read from the cache and wrote to it inside its input count, so the session reports input as what is left after both (`grokUsageOf`).
 A stop reason other than `end_turn` or `cancelled` ends the turn as the program's own limit, in words naming the reason.
-Every permission question is answered with its allow-once option, since a remembered grant could leave rules in the program's settings or the working copy; a check that bounds what a turn may run gives the session `permits`, and a call it refuses is answered with the reject-once option before it runs.
+Every permission question goes to the action gate, which answers it with the allow-once or reject-once option, never an always option, since a remembered grant would skip the gate and could leave rules in the program's settings or the working copy (`docs/action-gate.md`, "Cursor"); a check that bounds what a turn may run gives the session `permits`, and a call it refuses is answered with the reject-once option before the gate is asked.
 A stop is `session/cancel`; a program that does not end the turn within ten seconds is stopped, and its exit ends the turn.
 A stop that comes while the program is still reopening the conversation, before any prompt is sent, ends the turn at once, and the reopening carries on for the next turn.
 A program that exits mid-turn ends that turn as failed, and the next prompt starts the program again and reopens the same conversation.

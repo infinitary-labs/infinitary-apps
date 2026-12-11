@@ -174,7 +174,16 @@ class HomesJourney : Journey() {
         yours = yours || device.hasObject(By.res("phone-theme-yours"))
         assertTrue("Appearance lists the first computer's own theme under Yours\n${dump()}", yours)
         tap(tile)
-        assertTrue("The own theme is picked\n${dump()}", device.wait(Until.hasObject(By.res(Pattern.compile("phone-theme-own-.*")).selected(true)), WAIT_MS))
+        // Compose reads a radio tile's selected state out as checked, not selected, on the tile's tagged node or the
+        // node that carries its name.
+        val tagged = By.res(Pattern.compile("phone-theme-own-.*"))
+        val deadline = SystemClock.uptimeMillis() + WAIT_MS
+        var picked = false
+        while (!picked && SystemClock.uptimeMillis() < deadline) {
+            picked = device.hasObject(By.copy(tagged).checked(true)) || device.hasObject(By.desc(OWN_THEME).checked(true))
+            if (!picked) SystemClock.sleep(250)
+        }
+        assertTrue("The own theme is picked\n${dump()}", picked)
         tap(By.res("settings-back"))
         says("settings-appearance", "Theme: $OWN_THEME", "Settings names the own theme worn")
         back()

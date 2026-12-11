@@ -286,9 +286,9 @@ describe.skipIf(!runs)("Linux Secret Service custody", () => {
   // (docs/testing.md, "The runner's automatic updates"), which ends a list
   // refresh that stalls on a slow mirror and starts it again. The hook awaits
   // it as a child, never synchronously: a synchronous child holds the
-  // worker's event loop, so the hook's limit can never fire, and a refresh
-  // that stalled held a whole CI test group until the job's own limit, with
-  // no failed test file to name. Its output comes through pipes, so a
+  // worker's event loop, so the hook's limit can never fire, and a stalled
+  // refresh holds a whole CI test group until the job's own limit, with no
+  // failed test file to name. Its output comes through pipes, so a
   // process the hook leaves behind never holds the job's own output open.
   beforeAll(async () => {
     if (daemons() || !throwaway) return;

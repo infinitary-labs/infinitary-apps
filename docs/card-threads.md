@@ -173,7 +173,7 @@ The crewmate's `emit_card` has its own `interim` parameter, so a revision made w
 The steer preamble's do-this sentence says the answer names the captain's message in `answers_message`, by the number its per-card line gives.
 Putting a card aside never asks to discard an unanswered reply; its hold and draft remain until its author answers.
 
-**Signing off** (INF-2845, the captain's direction A): a reply resolves nothing, except a line its author marks `signs_off`: a crewmate's, or the first mate's on its own card.
+**Signing off** (INF-2845, the captain's direction A): a reply resolves nothing, except a line its author marks `signs_off`, or `settles` ("Settled by your reply" below): a crewmate's, or the first mate's on its own card.
 When the captain's line under its answer says they need nothing more from it, in whatever words, the crewmate answers it naming the message in `answers_message` with `signs_off` true.
 The card resolves as read, the message takes it as its answer, and the answer task closes as answered (`docs/task-capture.md`, "How a message ends").
 When the captain had seen the card, it stays in front of them marked ended, with the crewmate's line in its thread and one Close, as a card its author closed does (`docs/card-authoring.md`, "A card its author ended while the captain had seen it"); the captain's words on INF-5561: "even if it's considered a sign-off, the card should not just disappear in front of me".
@@ -196,7 +196,7 @@ Unlike a sign-off, the mark ends a card still `asking` or `continues`, since the
 On a crewmate's answer task, a card without `continues` closes its task as answered, as the captain's choice on it would, and the close's wake to the first mate (`answer_task_closed`) carries the captain's words and the crewmate's line as `settled`, since the close ends the crewmate's turn before it could report; with `continues`, the crewmate goes on with the work their words decided.
 The author judges the words; the rule's home is the thread steer's preamble for a crewmate and the about line of the first mate's turn, and the parameter says only what the mark does.
 The host refuses the mark with its reason and writes nothing (`crewmateSettleRefusal`, `firstmateSettleRefusal` in `cardSignOff.ts`): on anyone else's card, on a card with no choices, on an interim line, beside `signs_off`, without words or `answers_message`, when it names a message other than the one the card waits on, and on a card only the captain's click answers: a merge, settle, write or host action, a browser hand-off, or a marked yes (`allows`) or live validation question (`validation_request`) its task keeps on it.
-Where the mark is refused, its author may close a decision the reply settled with `close_card`, its reason naming what the reply decided.
+Where the mark is refused, the card's choices stay for the captain's click, and its author answers in the thread without the mark (the captain's plan on INF-11646: "Those choices stay.").
 The mark crosses from a computer that runs work in `inf:work:reply`'s `settles`; an older home drops it, and the line is written as a plain answer.
 
 ## Why a card is off the stack
@@ -573,7 +573,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 - Cards as threads (phase 1, captain-approved 2026-09-20 "cards-as-threads over a decision model - ship it"; the decided design is R4 of `fm3000-card-close-decision-model-s1/report.md`, `docs/card-threads.md` is the one home).
   Every card is the head of a thread between the captain and the card's AUTHOR: what the captain types under a card goes to that author, and the author always answers in the thread; a revision under the same id carries that answer as `reply`, after the host's one revision line.
-  A reply resolves nothing but its author's signed-off line; the buttons stay pinned and explicit choices, task endings or author withdrawals retire cards.
+  A reply resolves nothing but its author's signed-off or settling line; the buttons stay pinned and explicit choices, task endings or author withdrawals retire cards.
   A reply keeps the card shown while its author answers; a revision is released at its writer's close-out, held in the core as `Card.awaiting` ("When a card reaches the stage").
   The record is `card_messages` (migration 38, owned by `CardStore` beside `card_revisions`, dying with its card in `deleteForTask`'s transaction) and `CardService.addMessage` is its ONE writer, so no row lands without the `inf:cards:thread` push that paints it; a captain reply on a crewmate's card is a captain STEER to that crewmate - the path a card click already takes - stamped `via: "thread"` with `THREAD_STEER_PREAMBLE` and the captain's words verbatim, delivered fire-and-forget the way a click's round-trip is.
   `CARD_REPLY` (contract v4.2) is the shared contract, stated ONCE the way `CARD_AUTHORING` is and included by every persona (`piResources.test.ts` pins both directions); the crewmate's `reply(card_id, text)` is its prose half on Pi and Claude, and the first mate's tool count stays 24.

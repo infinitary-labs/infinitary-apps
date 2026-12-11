@@ -443,7 +443,7 @@ export function threadSteerPreamble(mode?: AppToolWordsMode): string {
     // i18n-exempt: served to the crewmate, never shown to a person
     "On your decision, when their words decide what it asks, however put, answer naming answers_message with settles: what they decided, in a few words. Its choices go and their message stays its answer; with continues, go on with the work they decided; without it, an answer task closes as answered and the first mate hears their words and your line, so put your answer in that line.",
     // i18n-exempt: served to the crewmate, never shown to a person
-    `The host refuses settles on a card only their click answers (a merge, settle, write or host action, browser hand-off, allows or validation_request); close a decision their reply settled that you cannot mark with ${appTool("close_card", mode)}, its reason naming what they decided.`,
+    "The host refuses settles on a card only their click answers (a merge, settle, write or host action, browser hand-off, allows or validation_request); there its choices stay for their click, so answer in the thread without settles.",
     `Putting the change in, discarding it, a stronger model, or unrelated work is not yours: close your card with ${appTool("close_card", mode)} and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it.`,
     THIS_CARD_RELAY,
   ].join(" ");
@@ -907,6 +907,14 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
         ...facts.handoff,
         card: { ...facts.handoff.card, title: words(facts.handoff.card.title) },
         choice: { ...facts.handoff.choice, label: words(facts.handoff.choice.label) },
+        ...(facts.handoff.settled
+          ? {
+              settled: {
+                ...facts.handoff.settled,
+                crewmate: words(facts.handoff.settled.crewmate),
+              },
+            }
+          : {}),
         read: {
           tool: "tasks",
           arguments: { key: facts.handoff.task.key || facts.handoff.task.id },

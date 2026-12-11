@@ -32,6 +32,7 @@ import type { MessageFile } from "../overflow";
 import { decidedCardWidth } from "../pi/cardWidth";
 import type { EmittedCardInput } from "../session/tools";
 import { TaskService } from "../tasks/taskService";
+import { cardConsents } from "./automaticChoice";
 import { buildEmittedCard, cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
 import { cardMutationText } from "./cardMutationText";
 import { resolveRevisionTargets, revisionLinks } from "./cardNavigation";
@@ -387,22 +388,11 @@ export class CardThreads {
       : undefined;
   }
 
-  /**
-   * Whether the card's task keeps a consent on it, outside its actions: a
-   * yes its crewmate marked (`allows`) or a live validation question
-   * waiting on it (`validation_request`). The same typed facts the Decision
-   * cards setting reads (`CardDecisionActions.decisionFacts`).
-   */
+  /** Whether the card's task keeps a consent on it outside its actions (`cardConsents`). */
   private consentOn(card: Card): boolean {
     const record = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
-    const delivery = record?.delivery;
-    if (!delivery) return false;
-    if (delivery.allowanceOffers?.some((offer) => offer.card === card.id)) return true;
-    return Boolean(
-      delivery.liveValidation?.permissions.some(
-        (permission) => permission.state === "requested" && permission.decision?.card === card.id,
-      ),
-    );
+    const { allowance, validationDecision } = cardConsents(record?.delivery, card.id);
+    return allowance || validationDecision;
   }
 
   /**

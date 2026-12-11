@@ -2,6 +2,9 @@ import type { Card } from "@shared/cards";
 import { ENDED_CLOSE_LABEL } from "@shared/endedCard";
 import { describe, expect, it } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
+import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import type { TaskDelivery } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { taskResultResponse } from "./answerTaskResponse";
 import { type AskEnding, askEndingOf } from "./askEnding";
@@ -34,6 +37,7 @@ function fixture(
     continues?: boolean;
     actions?: Parameters<CardService["emitCrewmateCard"]>[1]["actions"];
     allows?: boolean;
+    validationRequest?: boolean;
   } = {},
 ) {
   const clock = { t: 1_000 };
@@ -83,6 +87,24 @@ function fixture(
   if (options.allows) {
     const offer = cards.get(id)?.offerId as string;
     f.tasks.delivery.offerAllowance("plan", id, { offer, action: "csv", covers: "Use the CSV" });
+  }
+  if (options.validationRequest) {
+    // A live validation question the card asks, as the task record keeps it
+    // once the crewmate's emit_card names validation_request.
+    const offer = cards.get(id)?.offerId as string;
+    seedDelivery(f.tasks, "plan", {
+      liveValidation: {
+        ...noSurfaceProof("head"),
+        permissions: [
+          {
+            request: { kind: "check", id: "export-check", head: "head" },
+            state: "requested",
+            at: clock.t,
+            decision: { card: id, offer, action: "csv" },
+          },
+        ],
+      } as unknown as TaskDelivery["liveValidation"],
+    });
   }
   cards.closeOut({ kind: "crewmate", taskId: "plan" }, "idle");
   later();
@@ -176,12 +198,18 @@ describe("a decision the captain's reply settled", () => {
     ).toThrow(/already answered this question[\s\S]*go with JSON, and include the timestamps/);
   });
 
-  it("refuses the mark and writes nothing on an interim line, another task's card, a merge card or a card with a marked yes", () => {
+  it("refuses the mark and writes nothing on an interim line, another task's card, a merge card, a card with a marked yes or one a live validation question waits on", () => {
     const tries = [
       { name: "interim line", f: fixture(), taskId: "plan", interim: true },
       { name: "another task's card", f: fixture(), taskId: "other", interim: false },
       { name: "merge card", f: fixture({ actions: [MERGE] }), taskId: "plan", interim: false },
       { name: "marked yes", f: fixture({ allows: true }), taskId: "plan", interim: false },
+      {
+        name: "validation question",
+        f: fixture({ validationRequest: true }),
+        taskId: "plan",
+        interim: false,
+      },
     ];
     for (const { name, f, taskId, interim } of tries) {
       const before = f.drawn()?.actions.map((action) => action.id);

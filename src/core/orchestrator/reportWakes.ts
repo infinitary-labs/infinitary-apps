@@ -341,6 +341,7 @@ export const FINISHED_REPORT_WORDS = "It declared its work finished";
  * holds reaches the captain. Which ask is a fact request is the first mate's
  * judgment; the host knows only that a reader asked.
  */
+// i18n-exempt: served to the first mate in a report wake, stays English
 export const READER_FACTS_WORDS =
   "It is an unsafe data reader and cannot search the captain's saved knowledge or projects. When it asks for the captain's facts, search saved knowledge for each one it names, and start a read-only crewmate on a project of theirs that may hold the rest. Then steer it with every named fact marked found, with its value and where it was, or not found. Hand it only facts its task needs, never a password, key or code. Only facts marked not found, and what only the captain can confirm, go on its card.";
 

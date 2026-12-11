@@ -1,0 +1,140 @@
+package com.getinfinitary.app.journeys
+
+import android.os.SystemClock
+import android.view.KeyEvent
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiObject2
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * The `homes` part (scripts/android-test-plan.ts), what the iPhone's `testSeveralComputers` checks of several computers
+ * (docs/android.md, "Several computers"): one phone keeps two computers it joined, shows one at a time and switches with
+ * one press, never by itself. Pushes and the phone's own network path belong to the iPhone's part alone: Android has no
+ * card alerts yet, and an emulator test cannot take the phone's network away.
+ *
+ * Data: the test home and a second real home in a process of its own (tests/helpers/phoneSecondHome.ts), each with its
+ * own key, port and link. Completion: Settings names the computer shown, Add another computer joins the second by its
+ * pasted link, each computer shows only its own cards, the other's row says whether it answers as its home goes away and
+ * comes back with no switch, Enter on the row shows it, both stay kept through a relaunch, and leaving each in turn ends
+ * on the first screen.
+ */
+@RunWith(AndroidJUnit4::class)
+class HomesJourney : Journey() {
+    private val firstName = "Test Mac mini"
+
+    @Test fun severalComputers() {
+        launchFresh()
+        join()
+        cardTitle("Your phone is reading your Mac")
+        shows(firstName)
+
+        val second = home("second-home")
+        val secondControl = second.getString("control")
+        val secondName = second.getString("name")
+
+        // Add another computer opens the first screen's ways in, with Cancel back to the computer shown.
+        tap(By.res("settings-button"))
+        tap(By.res("settings-computer"))
+        tap(By.res("add-computer"))
+        requireVisible(By.res("join-cancel"), "Add another computer offers Cancel")
+        requireAbsent(By.res("open-sample"), "Adding offers no sample")
+        picture("homes-add")
+        tap(By.res("join-cancel"))
+        cardTitle("Your phone is reading your Mac")
+        tap(By.res("settings-button"))
+        tap(By.res("settings-computer"))
+        tap(By.res("add-computer"))
+        submitLink(home("link", at = secondControl).getString("link"))
+        reach()
+        shows(secondName)
+
+        // Each computer shows its own cards: a card raised on the second shows there.
+        home("review-finding", at = secondControl)
+        showCard("Review the phone connection finding")
+        requireAbsent(By.res("card-title").text("Your phone is reading your Mac"), "The first computer's card is not the second's")
+
+        // The first computer's row says whether it answers, and follows its home away and back with no switch.
+        openYourComputer()
+        mark("Answers now")
+        picture("homes-sheet")
+        back()
+        home("offline")
+        openYourComputer()
+        mark("Not answering from here")
+        requireVisible(By.res("home-name").text(secondName), "A computer that stops answering switches nothing")
+        back()
+        home("online")
+        openYourComputer()
+        mark("Answers now")
+        requireVisible(By.res("home-name").text(secondName), "A computer that answers again switches nothing")
+
+        // Enter on the focused row shows it, and its own card comes back.
+        device.pressKeyCode(KeyEvent.KEYCODE_ENTER)
+        assertTrue("Enter on the row shows its computer and closes Settings", waitForGone(By.res("kept-computer")))
+        cardTitle("Your phone is reading your Mac")
+        requireAbsent(By.res("card-title").text("Review the phone connection finding"), "The second computer's card is not the first's")
+        shows(firstName)
+
+        // Both stay kept through a relaunch, the one shown last still shown.
+        launch()
+        reach()
+        cardTitle("Your phone is reading your Mac")
+        shows(firstName)
+        openYourComputer()
+        says("kept-computer", secondName, "The second computer is kept after the relaunch")
+
+        // Leaving the shown computer shows the other; leaving that one ends on the first screen.
+        tap(By.res("computer-leave"))
+        tap(By.res("computer-leave-confirm"))
+        reach()
+        showCard("Review the phone connection finding")
+        shows(secondName)
+        tap(By.res("settings-button"))
+        tap(By.res("settings-computer"))
+        requireAbsent(By.res("kept-computer"), "The computer left is no longer kept")
+        tap(By.res("computer-leave"))
+        tap(By.res("computer-leave-confirm"))
+        requireVisible(By.res("join-paste"), "Leaving the last computer ends on the first screen", REACH_MS)
+        requireVisible(By.res("open-sample"), "The first screen offers the sample again once no computer is kept")
+    }
+
+    /** Settings' Your computer row names the computer shown and its reach, "<computer> · <reach>". */
+    private fun shows(name: String) {
+        tap(By.res("settings-button"))
+        says("settings-computer", "$name · ", "Settings names $name", REACH_MS)
+        back()
+        assertTrue("Settings closes", waitForGone(By.res("settings-sheet")))
+    }
+
+    /** Ctrl+I opens Your computer, as the iPhone's Command-I does, with the other computer's row. */
+    private fun openYourComputer() {
+        device.pressKeyCode(KeyEvent.KEYCODE_I, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON)
+        requireVisible(By.res("kept-computer"), "Your computer lists the other computer")
+    }
+
+    /** The other computer's row reads `words` once the phone's look at it answers. */
+    private fun mark(words: String) {
+        says("kept-computer", words, "The other computer's row reads $words", OUT_OF_REACH_MS)
+    }
+
+    /**
+     * Waits until a row tagged `tag` holds `words`: a pressable row merges its lines into one node, so its words are read
+     * from the row and everything under it.
+     */
+    private fun says(tag: String, words: String, why: String, timeout: Long = WAIT_MS) {
+        val deadline = SystemClock.uptimeMillis() + timeout
+        while (SystemClock.uptimeMillis() < deadline) {
+            val rows = runCatching { device.findObjects(By.res(tag)) }.getOrDefault(emptyList())
+            if (rows.any { row -> runCatching { words(row).any { it.contains(words) } }.getOrDefault(false) }) return
+            SystemClock.sleep(250)
+        }
+        fail("$why\n${dump()}")
+    }
+
+    private fun words(node: UiObject2): List<String> =
+        listOfNotNull(node.text, node.contentDescription) + node.children.flatMap(::words)
+}

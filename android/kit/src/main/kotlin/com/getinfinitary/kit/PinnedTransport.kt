@@ -128,6 +128,23 @@ class PinnedTransport(private val pin: String, private val phone: PhoneIdentity,
         throw PhoneError.Unavailable
     }
 
+    /**
+     * Whether the pinned computer answers at one of `addresses` the non-mutating `GET /connection` a join sends first,
+     * with 426: the look at a kept computer that is not shown, which opens no session and spends nothing.
+     */
+    suspend fun answers(addresses: List<String>): Boolean {
+        for (address in addresses) {
+            try {
+                if (execute(Request.Builder().url(JoinLink.url(address, PhoneContract.connectionPath)).build()).use { it.code } == 426) return true
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                continue
+            }
+        }
+        return false
+    }
+
     private suspend fun pair(link: JoinLink, address: String, name: String, again: Boolean): JoinedMac {
         val fields = mutableMapOf(
             "code" to JsonPrimitive(link.code), "kind" to JsonPrimitive(link.kind),

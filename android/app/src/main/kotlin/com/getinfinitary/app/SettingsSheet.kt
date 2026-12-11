@@ -122,7 +122,7 @@ fun SettingsSheet(home: PhoneHome, session: PhoneSession, appearance: PhoneAppea
                 }
                 SettingsPage.Computer -> {
                     Heading(PhoneMessages.`phoneComputerTitle`())
-                    ComputerPanel(home, session)
+                    ComputerPanel(home, session, onClose)
                 }
                 SettingsPage.Appearance -> if (appearance != null) {
                     Heading(PhoneMessages.`phoneSettingsAppearance`())
@@ -315,7 +315,7 @@ private fun SettingsRow(title: String, detail: String, icon: androidx.compose.ui
 internal fun lookWords(look: LookChoice, ownThemes: List<PhoneOwnTheme>): String =
     (look as? LookChoice.Own)?.let { own -> ownThemes.firstOrNull { it.id == own.id }?.name } ?: look.words
 
-private fun reachWords(reach: PhoneReach): String =
+internal fun reachWords(reach: PhoneReach): String =
     if (reach == PhoneReach.InReach) PhoneMessages.`phoneReachLive`() else PhoneMessages.`phoneReachOutOfReach`()
 
 /**

@@ -1,9 +1,11 @@
 package com.getinfinitary.app
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import java.net.Inet4Address
+import java.net.InetAddress
 import java.net.InetSocketAddress
-import java.net.NetworkInterface
 import java.net.Socket
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +34,7 @@ data class SshComputer(val name: String, val host: String, val port: Int, val sw
  * on this phone's own private network for a sign-in banner. Like Nearby on the first screen, it says where to try, never
  * who to trust: the sign-in still asks about the computer's fingerprint.
  */
-class SshNearby(context: Context, private val scope: CoroutineScope) {
+class SshNearby(private val context: Context, private val scope: CoroutineScope) {
     sealed interface Sweep {
         data object Idle : Sweep
         data class Sweeping(val addresses: Int) : Sweep
@@ -81,7 +83,7 @@ class SshNearby(context: Context, private val scope: CoroutineScope) {
     @OptIn(ExperimentalCoroutinesApi::class)
     fun sweepNetwork() {
         if (sweeping != null || _sweep.value == Sweep.Done) return
-        val targets = standIn?.sweep ?: localAddresses().map { it to 22 }
+        val targets = standIn?.sweep ?: sweepAddresses(localNetworks()).map { it to 22 }
         if (targets.isEmpty()) { _sweep.value = Sweep.NoNetwork; return }
         _sweep.value = Sweep.Sweeping(targets.size)
         sweeping = scope.launch {
@@ -117,26 +119,19 @@ class SshNearby(context: Context, private val scope: CoroutineScope) {
         }.getOrDefault(false)
     } ?: false
 
-    /** The other addresses of this phone's own private IPv4 network, at most the 254 around it. */
-    private fun localAddresses(): List<String> {
-        val interfaces = runCatching { NetworkInterface.getNetworkInterfaces()?.toList().orEmpty() }.getOrDefault(emptyList())
-        for (face in interfaces) {
-            if (!runCatching { face.isUp && !face.isLoopback }.getOrDefault(false)) continue
-            for (entry in face.interfaceAddresses) {
-                val address = entry.address as? Inet4Address ?: continue
-                val own = address.address.fold(0L) { value, byte -> (value shl 8) or (byte.toLong() and 0xFF) }
-                // Only a private network: 10/8, 172.16/12 and 192.168/16.
-                if (own shr 24 != 10L && own shr 20 != 0xAC1L && own shr 16 != 0xC0A8L) continue
-                val prefix = entry.networkPrefixLength.toInt().coerceIn(24, 32)
-                val mask = (0xFFFFFFFFL shl (32 - prefix)) and 0xFFFFFFFFL
-                val network = own and mask
-                val broadcast = network or (mask.inv() and 0xFFFFFFFFL)
-                if (broadcast <= network + 1) continue
-                return ((network + 1) until broadcast).filter { it != own }
-                    .map { "${it shr 24 and 0xFF}.${it shr 16 and 0xFF}.${it shr 8 and 0xFF}.${it and 0xFF}" }
+    /** The Wi-Fi and Ethernet networks this phone is on; cellular and VPN networks never take part in a sweep. */
+    private fun localNetworks(): List<PhoneNetwork> {
+        val connectivity = context.getSystemService(ConnectivityManager::class.java) ?: return emptyList()
+        return runCatching {
+            @Suppress("DEPRECATION") // allNetworks is the one call that lists every network on API 29, the app's minimum.
+            connectivity.allNetworks.mapNotNull { network ->
+                val kinds = connectivity.getNetworkCapabilities(network) ?: return@mapNotNull null
+                val link = connectivity.getLinkProperties(network) ?: return@mapNotNull null
+                val local = !kinds.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
+                    (kinds.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || kinds.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
+                PhoneNetwork(local, link.linkAddresses.map { it.address to it.prefixLength })
             }
-        }
-        return emptyList()
+        }.getOrDefault(emptyList())
     }
 
     companion object {
@@ -149,4 +144,31 @@ class SshNearby(context: Context, private val scope: CoroutineScope) {
         private const val CONNECT_MS = 2_000
         private const val ANSWER_MS = 3_000L
     }
+}
+
+/** One network this phone is on: whether it is the phone's own Wi-Fi or Ethernet, and its addresses with prefix lengths. */
+internal class PhoneNetwork(val local: Boolean, val addresses: List<Pair<InetAddress, Int>>)
+
+/**
+ * The addresses a sweep tries: the others on the first private IPv4 network (10/8, 172.16/12, 192.168/16) of a Wi-Fi or
+ * Ethernet network, at most the 254 around the phone. A carrier often numbers its cellular network 10.x, so a private
+ * address alone does not make a network the person's own, as the iPhone sweeps only its en interfaces.
+ */
+internal fun sweepAddresses(networks: List<PhoneNetwork>): List<String> {
+    for (network in networks) {
+        if (!network.local) continue
+        for ((address, length) in network.addresses) {
+            if (address !is Inet4Address) continue
+            val own = address.address.fold(0L) { value, byte -> (value shl 8) or (byte.toLong() and 0xFF) }
+            if (own shr 24 != 10L && own shr 20 != 0xAC1L && own shr 16 != 0xC0A8L) continue
+            val prefix = length.coerceIn(24, 32)
+            val mask = (0xFFFFFFFFL shl (32 - prefix)) and 0xFFFFFFFFL
+            val start = own and mask
+            val broadcast = start or (mask.inv() and 0xFFFFFFFFL)
+            if (broadcast <= start + 1) continue
+            return ((start + 1) until broadcast).filter { it != own }
+                .map { "${it shr 24 and 0xFF}.${it shr 16 and 0xFF}.${it shr 8 and 0xFF}.${it and 0xFF}" }
+        }
+    }
+    return emptyList()
 }

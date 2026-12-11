@@ -9,10 +9,16 @@ import com.jcraft.jsch.JSchChangedHostKeyException
 import com.jcraft.jsch.JSchException
 import com.jcraft.jsch.JSchUnknownHostKeyException
 import com.jcraft.jsch.Session
+import com.jcraft.jsch.SocketFactory
 import com.jcraft.jsch.UserInfo
 import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.math.BigInteger
 import java.net.ConnectException
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.security.MessageDigest
 import java.security.interfaces.ECPublicKey
 import java.util.Base64
@@ -20,6 +26,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 
 /**
@@ -147,8 +155,8 @@ data class TrustedHomes(val keys: Map<String, SshHostKey> = emptyMap()) {
 }
 
 object SshJoin {
-    /** The fixed commands answer in seconds; a computer that holds the sign-in open is let go. */
-    private const val ANSWER_MS = 60_000
+    /** The fixed commands answer in seconds; a computer that holds the sign-in open is let go after this, as on the iPhone. */
+    private const val ANSWER_MS = 60_000L
     private const val CONNECT_MS = 10_000
     private const val MOST_SAID = 64 * 1024
 
@@ -191,16 +199,23 @@ object SshJoin {
     }
 
     /**
-     * One SSH sign-in that runs one command and answers what it printed. A cancelled caller disconnects the sign-in,
-     * so a cancelled join sends nothing more.
+     * One SSH sign-in that runs one command and answers what it printed, within [answerMs] in all. A cancelled caller
+     * closes the sign-in's socket, so a cancelled join sends nothing more.
      */
-    internal suspend fun run(address: SshAddress, trusted: SshHostKey?, signIn: SignIn, command: String): String = coroutineScope {
+    internal suspend fun run(address: SshAddress, trusted: SshHostKey?, signIn: SignIn, command: String, answerMs: Long = ANSWER_MS): String =
+        // session.timeout bounds each read only: JSch answers it with a keep-alive and waits again, so a command that
+        // never ends would hold the sheet on Working; the whole run is bounded here instead.
+        withTimeoutOrNull(answerMs) { signInAndRun(address, trusted, signIn, command, answerMs) } ?: throw SshJoinError.Failed(address.host)
+
+    private suspend fun signInAndRun(address: SshAddress, trusted: SshHostKey?, signIn: SignIn, command: String, answerMs: Long): String = coroutineScope {
         val hosts = HostCheck(trusted)
         val asked = Asked()
         val session = JSch().apply {
             hostKeyRepository = hosts
             if (signIn is SignIn.Key) addIdentity(KeyIdentity(signIn.key), null)
         }.getSession(address.user, address.host, address.port)
+        val socket = OwnSocket(CONNECT_MS)
+        session.setSocketFactory(socket)
         // StrictHostKeyChecking yes: an unknown or changed key ends the sign-in before the phone signs in or sends
         // anything; the phone asks its person itself, by the key HostCheck saw.
         session.setConfig("StrictHostKeyChecking", "yes")
@@ -211,10 +226,12 @@ object SshJoin {
         session.setConfig("PubkeyAcceptedAlgorithms", PhoneSshKey.TYPE)
         session.setConfig("MaxAuthTries", "1")
         if (signIn is SignIn.Password) session.setPassword(signIn.password) else session.userInfo = asked
-        session.timeout = ANSWER_MS
+        session.timeout = answerMs.toInt()
         val work = async(Dispatchers.IO) {
             try {
                 connect(session, address, hosts, asked, signIn)
+                // A cancel that came while JSch was signing in still runs no command.
+                ensureActive()
                 exec(session, command, address)
             } finally {
                 session.disconnect()
@@ -223,6 +240,9 @@ object SshJoin {
         try {
             work.await()
         } catch (error: CancellationException) {
+            // Session.disconnect does nothing until JSch's connect has made its socket, so the socket is closed here:
+            // a cancel at any moment ends the sign-in before a password or command goes out.
+            socket.close()
             session.disconnect()
             throw error
         }
@@ -283,6 +303,30 @@ object SshJoin {
         }
         return false
     }
+}
+
+/** The sign-in's one socket, which a cancel closes even while JSch is still making it or signing in on it. */
+private class OwnSocket(private val connectMs: Int) : SocketFactory {
+    private var socket: Socket? = null
+    private var closed = false
+
+    fun close() {
+        val open = synchronized(this) { closed = true; socket }
+        try { open?.close() } catch (_: IOException) {}
+    }
+
+    override fun createSocket(host: String, port: Int): Socket {
+        val made = Socket()
+        synchronized(this) {
+            if (closed) throw IOException("The sign-in was cancelled")
+            socket = made
+        }
+        made.connect(InetSocketAddress(host, port), connectMs)
+        return made
+    }
+
+    override fun getInputStream(socket: Socket): InputStream = socket.getInputStream()
+    override fun getOutputStream(socket: Socket): OutputStream = socket.getOutputStream()
 }
 
 /**

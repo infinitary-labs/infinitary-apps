@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +63,7 @@ fun AddressSheet(home: PhoneHome, onClose: () -> Unit) {
     val computers by home.sshNearby.computers.collectAsState()
     val refused by home.sshNearby.refused.collectAsState()
     val sweep by home.sshNearby.sweep.collectAsState()
+    val password by home.addressPassword.collectAsState()
     val context = LocalContext.current
     var asking by remember { mutableStateOf(false) }
     var copied by remember { mutableStateOf(false) }
@@ -70,7 +72,10 @@ fun AddressSheet(home: PhoneHome, onClose: () -> Unit) {
     val keyLine by produceState<String?>(null, join?.step) {
         if (join?.step is AddressJoin.Step.KeyRefused) value = withContext(Dispatchers.IO) { runCatching { home.sshKeys.key().line }.getOrNull() }
     }
-    val close = { home.address.cancel(); onClose() }
+    val close = { home.addressPassword.value = ""; home.address.cancel(); onClose() }
+    // The typed password lasts only while the sheet asks for it.
+    val askingPassword = join?.step is AddressJoin.Step.KeyRefused
+    LaunchedEffect(askingPassword) { if (!askingPassword) home.addressPassword.value = "" }
 
     // The list looks only while the person types an address.
     val typing = join == null
@@ -89,7 +94,9 @@ fun AddressSheet(home: PhoneHome, onClose: () -> Unit) {
             onSubmit = { address, port -> problem = home.address.start(address, port) },
             onTrust = home.address::trust,
             onNotThisOne = close,
-            onPassword = home.address::sendPassword,
+            password = password,
+            onPasswordChange = { home.addressPassword.value = it },
+            onPassword = { typed -> home.addressPassword.value = ""; home.address.sendPassword(typed) },
             onTryAgain = home.address::tryAgain,
             onAskSweep = { asking = true },
             onCopy = { line ->
@@ -135,6 +142,9 @@ internal fun AddressSheetBody(
     onCopy: (String) -> Unit,
     typed: String = "",
     account: String = "",
+    /** The typed password, held by PhoneHome in memory and never in the saved-state Bundle. */
+    password: String = "",
+    onPasswordChange: (String) -> Unit = {},
 ) {
     Column(
         Modifier.widthIn(max = 560.dp).fillMaxWidth().verticalScroll(rememberScrollState())
@@ -142,7 +152,7 @@ internal fun AddressSheetBody(
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
     ) {
         if (join == null) Typing(computers, refused, sweep, typed, account, problem, onSubmit, onAskSweep)
-        else Step(join, keyLine, copied, onTrust, onNotThisOne, onPassword, onTryAgain, onCopy)
+        else Step(join, keyLine, copied, password, onPasswordChange, onTrust, onNotThisOne, onPassword, onTryAgain, onCopy)
     }
 }
 
@@ -243,6 +253,8 @@ private fun Step(
     join: AddressJoin,
     keyLine: String?,
     copied: Boolean,
+    password: String,
+    onPasswordChange: (String) -> Unit,
     onTrust: () -> Unit,
     onNotThisOne: () -> Unit,
     onPassword: (String) -> Unit,
@@ -275,11 +287,10 @@ private fun Step(
             }
         }
         is AddressJoin.Step.KeyRefused -> {
-            var password by rememberSaveable { mutableStateOf("") }
-            val send = { if (password.isNotEmpty()) { val typed = password; password = ""; onPassword(typed) } }
+            val send = { if (password.isNotEmpty()) onPassword(password) }
             if (step.password) {
                 Text(PhoneMessages.`phoneAddressKeyRefusedPassword`(`computer` = host), style = PhoneFonts.callout, color = palette.secondary)
-                PhoneField(password, { password = it }, PhoneMessages.`phoneAddressPasswordField`(`computer` = host), tag = "ssh-password", singleLine = true, secret = true, onDone = send)
+                PhoneField(password, onPasswordChange, PhoneMessages.`phoneAddressPasswordField`(`computer` = host), tag = "ssh-password", singleLine = true, secret = true, onDone = send)
                 Text(PhoneMessages.`phoneAddressCopyKeyInstead`(), style = PhoneFonts.caption, color = palette.secondary)
             } else {
                 Text(PhoneMessages.`phoneAddressKeyRefused`(`computer` = host), style = PhoneFonts.callout, color = palette.secondary)

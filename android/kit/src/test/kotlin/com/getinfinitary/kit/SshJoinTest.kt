@@ -7,6 +7,7 @@ import java.security.Signature
 import java.security.interfaces.ECPublicKey
 import java.security.spec.ECGenParameterSpec
 import java.util.Collections
+import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.runBlocking
 import org.apache.sshd.common.config.keys.KeyUtils
 import org.apache.sshd.common.config.keys.PublicKeyEntry
@@ -126,6 +127,20 @@ class SshJoinTest {
             assertThrows(SshJoinError::class.java) { runBlocking { SshJoin.link(address, null, phoneKey()) } })
     }
 
+    @Test(timeout = 30_000) fun letsGoOfAComputerWhoseCommandNeverEnds() = runBlocking {
+        Home.start().use { home ->
+            val phone = phoneKey()
+            home.letIn(phone)
+            home.holds = true
+            // The server keeps the sign-in alive, so only the whole run's bound ends it; the iPhone's is 60 seconds.
+            assertEquals(SshJoinError.Failed("127.0.0.1"),
+                assertThrows(SshJoinError::class.java) {
+                    runBlocking { SshJoin.run(home.address, home.key, SshJoin.SignIn.Key(phone), PhoneSSHCommand.link, answerMs = 3_000) }
+                })
+            assertEquals(listOf(PhoneSSHCommand.link), home.commands)
+        }
+    }
+
     @Test fun keepsTheFirstKeyForAnAddress() {
         val address = SshAddress.parse("kun@studio")
         val first = SshHostKey(PublicKeyEntry.toString(ecPair().public))
@@ -154,13 +169,16 @@ private class Home private constructor(private val server: SshServer, val key: S
     val commands: MutableList<String> = Collections.synchronizedList(mutableListOf())
     /** Takes the line placeKey sends as a key it lets in, as the fixed command does to `authorized_keys`. */
     @Volatile var placesKeys = false
+    /** Runs each command without ever ending it, until the server stops. */
+    @Volatile var holds = false
+    private val stopped = CountDownLatch(1)
 
     /** As `ssh-keygen -l` derives it: SHA-256 of the key's bytes, unpadded base64. */
     val fingerprint: String = KeyUtils.getFingerPrint(PublicKeyEntry.parsePublicKeyEntry(key.line).resolvePublicKey(null, null, null))
 
     fun letIn(phone: PhoneSshKey) { keys += phone.signer.publicKey }
 
-    override fun close() = server.stop(true)
+    override fun close() { stopped.countDown(); server.stop(true) }
 
     companion object {
         fun start(password: String? = null, answer: String = ""): Home {
@@ -177,6 +195,7 @@ private class Home private constructor(private val server: SshServer, val key: S
                 object : AbstractCommandSupport(command, null) {
                     override fun run() {
                         home.commands += command
+                        if (home.holds) { home.stopped.await(); return }
                         var said = answer
                         if (home.placesKeys && command.startsWith(PhoneSSHCommand.placeKey + " '")) {
                             val line = command.removePrefix(PhoneSSHCommand.placeKey + " '").removeSuffix("'")

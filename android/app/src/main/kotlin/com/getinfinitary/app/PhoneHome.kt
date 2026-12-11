@@ -68,6 +68,12 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
         TrustedHomesFile(context.noBackupFilesDir),
     ) { link -> join(link) }
 
+    /**
+     * The password typed on Join by its address's sheet, held here rather than in the sheet's saved state: Android keeps
+     * a stopped activity's Bundle outside the app and restores it after the process ends, and the sheet keeps none of it.
+     */
+    val addressPassword = MutableStateFlow("")
+
     private val _screen = MutableStateFlow<Screen>(Screen.Join)
     val screen: StateFlow<Screen> = _screen.asStateFlow()
     private val _kept = MutableStateFlow(PhoneKeptMacs())

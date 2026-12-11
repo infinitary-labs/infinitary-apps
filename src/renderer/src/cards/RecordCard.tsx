@@ -458,8 +458,7 @@ export function RecordCard({
                   modelSwitch: {
                     view: shown.modelSwitch,
                     keep: () => window.infinitary.task.switchModel(taskId, null),
-                    // Switch now is the Crewmate tab's Stop: the switch runs at that turn's end.
-                    switchNow: () => window.infinitary.task.interrupt(taskId),
+                    switchNow: () => window.infinitary.task.switchModel(taskId, "now"),
                   },
                 }
               : {})}

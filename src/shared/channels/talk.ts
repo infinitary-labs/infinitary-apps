@@ -282,10 +282,11 @@ export const talkChannels = {
     ]),
   },
   // The task record's switch to another model (docs/task-record.md,
-  // "Switching a started task to another model"): a named model or a
-  // Difficulty level, which waits for a running turn to end, or null for
-  // Keep, which ends a switch still waiting. A refusal comes back as text
-  // and writes nothing.
+  // "Switching a started task to another model"): exactly one of a named
+  // model or a Difficulty level, which waits for a running turn to end;
+  // "now" for Switch now, which ends that turn and carries the work on; or
+  // null for Keep, which ends a switch still waiting. A refusal comes back
+  // as text and writes nothing.
   "inf:task:switch-model": {
     effect: "change",
     surface: "core",
@@ -293,7 +294,11 @@ export const talkChannels = {
     request: z.tuple([
       z.string().min(1).max(64),
       z
-        .object({ model: z.string().min(1).max(256).optional(), level: slotSchema.optional() })
+        .union([
+          z.strictObject({ model: z.string().min(1).max(256) }),
+          z.strictObject({ level: slotSchema }),
+          z.literal("now"),
+        ])
         .nullable(),
     ]),
     response: z.discriminatedUnion("ok", [

@@ -1354,6 +1354,15 @@
 "crewmateFold" = "свернуть";
 "crewmateIdle" = "Свободен";
 "crewmateInterruptHint" = "— прервать";
+"crewmateModelSwitchAnother" = "другую модель";
+"crewmateModelSwitchAskedCaptain" = "вы попросили переключить его на %1$@, когда закончится его ход";
+"crewmateModelSwitchAskedFirstmate" = "ваш старпом попросил переключить его на %1$@, когда закончится его ход";
+"crewmateModelSwitchKeptCaptain" = "вы оставили %1$@; переключение на %2$@ отменено";
+"crewmateModelSwitchKeptFirstmate" = "ваш старпом оставил %1$@; переключение на %2$@ отменено";
+"crewmateModelSwitchedCaptain" = "вы переключили его с %1$@ на %2$@";
+"crewmateModelSwitchedFirstmate" = "ваш старпом переключил его с %1$@ на %2$@";
+"crewmateModelSwitchedProviderCaptain" = "вы переключили его с %1$@ на %3$@ в %2$@";
+"crewmateModelSwitchedProviderFirstmate" = "ваш старпом переключил его с %1$@ на %3$@ в %2$@";
 "crewmateMoveCancelAsked" = "Перенос задачи на компьютер %2$@ отменяется; она останется на компьютере %1$@, как только %1$@ подтвердит отмену";
 "crewmateMoveCancelConfirmed" = "Компьютер %1$@ подтвердил отмену, поэтому задача остаётся там";
 "crewmateMoveCancelled" = "Перенос задачи на компьютер %2$@ отменён; она остаётся на компьютере %1$@";

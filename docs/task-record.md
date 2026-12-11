@@ -851,20 +851,24 @@ An escalation floor (R1b) still goes ahead of a `level_ask`, as it goes ahead of
 
 A switch asked while the crewmate's turn runs waits on the record as the shape's `model_switch` (`modelSwitchSchema` in `src/shared/modelSwitch.ts`), written only by the host beside `computer_move`: who asked, the model or level asked, the model the router picked, the model it runs on now, and when.
 It writes one Activity line naming who asked and what it switches to, never a feed line or a phone alert (`TaskService.placement.setModelSwitch`).
+Each of its lines, and the line of the switch itself, is saved as a fact in the catalog, worded in the reader's language (docs/i18n.md, "Saved facts").
 A new ask replaces a waiting one with its own line; an ask for the model the task runs on ends it, as Keep does.
-At the turn's end the crew runs it once (`CrewTurns.afterTurn`, `TaskMoves.runWaitingSwitch`), clears it in the same write as the new model, and writes the move's own line naming who asked.
+At the turn's end the crew runs it once (`CrewTurns.afterTurn`, `TaskMoves.runWaitingSwitch`), clears it in the same write as the new model, and writes one Activity and feed line naming who switched it from which model to which, with the new model's provider only when the switch changes it.
 A quit leaves it on the record; at the next start, the task's first reopen runs it before the interrupted turn goes on (`CrewSessions.resumeTask`), so the turn resumes on the new model.
 A switch that meets a turn begun again while it was being planned goes back to waiting, never cutting that turn short.
 
 The record's footer shows a waiting switch on its own line, under the slots and beside what a move to another computer says (`ModelSwitchLine` in `src/renderer/src/cards/RecordModelSwitch.tsx`, from the task view's `modelSwitch`): "Switching to <pick> when this turn ends. <running> keeps working until then."
 Its two buttons are Tab stops in the footer's order.
-Switch now is the Crewmate tab's Stop (`inf:task:interrupt`, `CrewSteer.interruptFromCrewmateTab`, `docs/task-card-tabs.md`): the turn ends at the backend's next step, and the switch runs at that turn's end.
-Keep <running> ends the switch (`inf:task:switch-model` with no model, `TaskMoves.keepModel`) with an Activity line naming who kept which model, and the turn goes on as it was.
+Switch now (`inf:task:switch-model` with "now", `TaskMoves.switchModel`) is the Crewmate tab's Stop (`CrewSteer.interruptFromCrewmateTab`, `docs/task-card-tabs.md`): the turn ends at the backend's next step, and the switch runs at that turn's end.
+Unlike the Stop, it keeps a merge approval the captain already gave, and the work carries on: once the task reopens on the new model, it takes what waits on its lane, or else a turn that carries on from where its record shows it stands (`CrewTurns.carryOn`, as a conversation renewed for its context does).
+With no turn running, the switch runs at once and the work carries on the same way.
+Keep <running> ends the switch (`inf:task:switch-model` with null, `TaskMoves.keepModel`; a switch it asks names exactly one of a model or a level) with an Activity line naming who kept which model, and the turn goes on as it was.
 While the switch runs, the line reads "Switching to <pick> now.
 It picks up where the last turn stopped.", the buttons go, and the task's status reads Working, Switching model (`taskStatusOf`).
-The first mate ends a waiting switch with `update_task override_model_id ""` on started work, which runs the same Keep in the first mate's name (contract revision `keep-model-switch`).
+The first mate ends a waiting switch with `update_task override_model_id ""` on started work, which runs the same Keep in the first mate's name and leaves the shape's earlier choice as it was (contract revision `keep-model-switch`).
+While the switch runs, the line names the router's pick once it has one; until then a level, or the sign-in card's Move, reads as another model.
 
-A waiting switch and a waiting move to another computer combine in that order.
+A waiting switch and a waiting move to another computer combine in that order: a computer move never goes while a switch waits or runs.
 At the turn's end the switch goes first, in place, ahead of a queued account switch and the computer move (`CrewTurns.afterTurn`).
 The computer move names "its switch to another model ends" among what it waits for while a switch waits or runs (`ComputerMoveEligibility`), and goes at the next safe pause after it, on the new model.
 A switch asked while the task crosses to another computer is refused in words, since its conversation is between computers.

@@ -50,6 +50,7 @@ export function ModelSwitchLine({ change }: { change: RecordModelSwitch }) {
       });
   };
   const waiting = view.state === "waiting";
+  const to = view.to ?? m.crewmateModelSwitchAnother();
   return (
     <div
       data-record-switch={view.state}
@@ -67,8 +68,8 @@ export function ModelSwitchLine({ change }: { change: RecordModelSwitch }) {
           }}
         >
           {waiting
-            ? m.recordSwitchWaiting({ to: view.to, running: view.running })
-            : m.recordSwitchRunning({ to: view.to })}
+            ? m.recordSwitchWaiting({ to, running: view.running })
+            : m.recordSwitchRunning({ to })}
         </span>
         {waiting && (
           <div style={{ display: "flex", flexShrink: 0, gap: "var(--space-2)" }}>

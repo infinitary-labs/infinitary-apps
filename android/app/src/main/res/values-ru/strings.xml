@@ -1740,6 +1740,15 @@
     <string name="crewmateFold">свернуть</string>
     <string name="crewmateIdle">Свободен</string>
     <string name="crewmateInterruptHint">— прервать</string>
+    <string name="crewmateModelSwitchAnother">другую модель</string>
+    <string name="crewmateModelSwitchAskedCaptain">вы попросили переключить его на %1$s, когда закончится его ход</string>
+    <string name="crewmateModelSwitchAskedFirstmate">ваш старпом попросил переключить его на %1$s, когда закончится его ход</string>
+    <string name="crewmateModelSwitchKeptCaptain">вы оставили %1$s; переключение на %2$s отменено</string>
+    <string name="crewmateModelSwitchKeptFirstmate">ваш старпом оставил %1$s; переключение на %2$s отменено</string>
+    <string name="crewmateModelSwitchedCaptain">вы переключили его с %1$s на %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">ваш старпом переключил его с %1$s на %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">вы переключили его с %1$s на %3$s в %2$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">ваш старпом переключил его с %1$s на %3$s в %2$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="one">+%1$s строка</item>
         <item quantity="few">+%1$s строки</item>

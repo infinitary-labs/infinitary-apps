@@ -1354,6 +1354,15 @@
 "crewmateFold" = "たたむ";
 "crewmateIdle" = "待機中";
 "crewmateInterruptHint" = "で中断";
+"crewmateModelSwitchAnother" = "別のモデル";
+"crewmateModelSwitchAskedCaptain" = "あなたがターン終了後に %1$@ への切り替えを頼みました";
+"crewmateModelSwitchAskedFirstmate" = "一等航海士がターン終了後に %1$@ への切り替えを頼みました";
+"crewmateModelSwitchKeptCaptain" = "あなたが %1$@ を維持し、%2$@ への切り替えは終わりました";
+"crewmateModelSwitchKeptFirstmate" = "一等航海士が %1$@ を維持し、%2$@ への切り替えは終わりました";
+"crewmateModelSwitchedCaptain" = "あなたが %1$@ から %2$@ に切り替えました";
+"crewmateModelSwitchedFirstmate" = "一等航海士が %1$@ から %2$@ に切り替えました";
+"crewmateModelSwitchedProviderCaptain" = "あなたが %1$@ から %2$@ の %3$@ に切り替えました";
+"crewmateModelSwitchedProviderFirstmate" = "一等航海士が %1$@ から %2$@ の %3$@ に切り替えました";
 "crewmateMoveCancelAsked" = "%2$@ への移動を取り消しています。%1$@ が取り消しを確認すると %1$@ に残ります";
 "crewmateMoveCancelConfirmed" = "%1$@ が取り消しを確認したため、そちらに残ります";
 "crewmateMoveCancelled" = "%2$@ への移動は取り消されました。%1$@ に残ります";

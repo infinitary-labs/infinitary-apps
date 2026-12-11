@@ -1278,12 +1278,11 @@ export class CrewSessions {
     effect: InterruptEventData["effect"],
     error?: string,
   ): boolean {
-    // An interruption withdraws the captain's kept merge approval (FI3-304:
-    // interrupt = revoke); resuming work needs a new click. A move back to
-    // the backlog keeps it (INF-2114, the captain's choice): a merge needs no
-    // turn, so it goes ahead while the task waits there.
+    // An interruption withdraws the captain's kept merge approval (FI3-304), save a move
+    // back to the backlog (INF-2114: a merge needs no turn) and Switch now, whose work carries on.
     const revoked =
       !source.backlog &&
+      !source.switching &&
       this.core.settling.approvals.revokeMergeAuthorization(
         taskId,
         source.actor === "captain"

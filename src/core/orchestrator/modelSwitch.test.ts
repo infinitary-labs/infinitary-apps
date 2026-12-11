@@ -8,6 +8,7 @@
 
 import type { ModelSession } from "@core/session/session";
 import { parseOfferingKey } from "@shared/modelSlots";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -21,6 +22,7 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import type { Router } from "../routing/router";
 import { TaskService } from "../tasks/taskService";
+import { CONTEXT_CONTINUE_TEXT } from "./crewRenewals";
 import type { CrewSupervisor } from "./crewSupervisor";
 
 fakeCrewTimersEachTest();
@@ -128,12 +130,22 @@ describe("a switch to another model asked mid-turn", () => {
     expect(shape?.model_switch).toBeUndefined();
     expect(shape?.override_model_id).toBe(key(CODEX));
     expect(lines(h)).toEqual([
-      "the captain asked to switch it to GPT-6.1 Sol when its crewmate's turn ends",
-      "the captain moved it from Grok to GPT-6.1 Sol on Codex",
+      "you asked to switch it to GPT-6.1 Sol when its turn ends",
+      "you switched it from Grok 5 to GPT-6.1 Sol on Codex",
     ]);
-    // The lines belong to the Activity tab only, never the feed.
-    for (const event of h.tasks.timeline(h.taskId).filter((e) => /switch/.test(e.text)))
-      expect(event.data).toMatchObject({ news: false });
+    // The asked line belongs to the Activity tab only, never the feed; each
+    // line is saved as a fact, worded where it is shown.
+    const notes = h.tasks.timeline(h.taskId).filter((e) => /switch/.test(e.text));
+    expect(notes.map((event) => event.data)).toEqual([
+      expect.objectContaining({
+        news: false,
+        said: expect.objectContaining({ m: "crewmateModelSwitchAskedCaptain" }),
+      }),
+      expect.objectContaining({
+        news: true,
+        said: expect.objectContaining({ m: "crewmateModelSwitchedProviderCaptain" }),
+      }),
+    ]);
   });
 
   it("ends with Keep, and the turn's end then keeps the model it runs on", async () => {
@@ -141,7 +153,7 @@ describe("a switch to another model asked mid-turn", () => {
     await h.supervisor.moves.requestMove(h.taskId, { by: "captain", model: key(CODEX) });
     expect(h.supervisor.moves.keepModel(h.taskId, "captain")).toEqual({
       ok: true,
-      text: `${h.tasks.get(h.taskId)?.key} "Fix the header": the captain kept Grok 5; the switch to GPT-6.1 Sol ended.`,
+      text: `${h.tasks.get(h.taskId)?.key} "Fix the header" keeps Grok 5; its switch to another model ended.`,
     });
     expect(h.tasks.get(h.taskId)?.shape?.model_switch).toBeUndefined();
     expect(h.supervisor.moves.modelSwitchFacts(h.tasks.get(h.taskId) as never)).toEqual({});
@@ -151,8 +163,8 @@ describe("a switch to another model asked mid-turn", () => {
     expect(h.open).toHaveBeenCalledTimes(1);
     expect(h.tasks.get(h.taskId)?.model).toBe(key(GROK));
     expect(lines(h)).toEqual([
-      "the captain asked to switch it to GPT-6.1 Sol when its crewmate's turn ends",
-      "the captain kept Grok 5; the switch to GPT-6.1 Sol ended",
+      "you asked to switch it to GPT-6.1 Sol when its turn ends",
+      "you kept Grok 5; the switch to GPT-6.1 Sol ended",
     ]);
   });
 
@@ -165,7 +177,7 @@ describe("a switch to another model asked mid-turn", () => {
     });
     expect(kept.ok).toBe(true);
     expect(h.tasks.get(h.taskId)?.shape?.model_switch).toBeUndefined();
-    expect(lines(h).at(-1)).toBe("the first mate kept Grok 5; the switch to GPT-6.1 Sol ended");
+    expect(lines(h).at(-1)).toBe("your first mate kept Grok 5; the switch to GPT-6.1 Sol ended");
   });
 
   // The task's goal: "Let a move take a level as well as a model ... a later
@@ -188,12 +200,48 @@ describe("a switch to another model asked mid-turn", () => {
     expect(shape?.model_switch).toBeUndefined();
   });
 
-  it("keeps Premium as a premium ask in place of a level", async () => {
+  it("keeps Premium as a premium ask in place of a level, which a named model then clears", async () => {
     const h = await busyTask();
     await h.supervisor.moves.requestMove(h.taskId, { by: "captain", level: "premium" });
     h.opened[0]?.finishPrompt();
     await vi.waitFor(() => expect(h.tasks.get(h.taskId)?.shape?.premium_ask).toBe(true));
     expect(h.tasks.get(h.taskId)?.shape?.level_ask).toBeUndefined();
+    await vi.waitFor(() => expect(h.opened[1]?.isStreaming()).toBe(false));
+    await h.supervisor.steer.steerCrewmate(h.taskId, "next turn");
+    await vi.waitFor(() => expect(h.opened[1]?.isStreaming()).toBe(true));
+    await h.supervisor.moves.requestMove(h.taskId, { by: "captain", model: key(LOW) });
+    h.opened[1]?.finishPrompt();
+    await vi.waitFor(() => expect(h.tasks.get(h.taskId)?.model).toBe(key(LOW)));
+    expect(h.tasks.get(h.taskId)?.shape).toMatchObject({ override_model_id: key(LOW) });
+    expect(h.tasks.get(h.taskId)?.shape?.premium_ask).toBeUndefined();
+  });
+
+  // The captain's choice on this change's review: "The new model carries on
+  // the work; your merge approval stays".
+  it("Switch now ends the turn, switches, and carries the work on, keeping a merge approval", async () => {
+    const h = await busyTask();
+    await h.supervisor.moves.requestMove(h.taskId, { by: "captain", model: key(CODEX) });
+    const revoke = vi.spyOn(h.supervisor.settling.approvals, "revokeMergeAuthorization");
+    expect((await h.supervisor.moves.switchModel(h.taskId, "now")).ok).toBe(true);
+    expect(h.opened[0]?.aborts).toHaveLength(1);
+    h.opened[0]?.finishPrompt();
+    await vi.waitFor(() => expect(h.opened[1]?.promptCalls).toHaveLength(1));
+    expect(key(h.opened[1]?.modelRef() as never)).toBe(key(CODEX));
+    expect(h.opened[1]?.promptCalls[0]).toContain(CONTEXT_CONTINUE_TEXT);
+    expect(revoke).not.toHaveBeenCalled();
+  });
+
+  it("Switch now with no turn running, after a quit, switches at once and carries the work on", async () => {
+    const h = await busyTask();
+    await h.supervisor.moves.requestMove(h.taskId, { by: "captain", model: key(CODEX) });
+    await h.supervisor.disposeAll();
+    h.inbox.resetInFlight();
+    const after = restart(h);
+    expect((await after.moves.switchModel(h.taskId, "now")).ok).toBe(true);
+    await vi.waitFor(() => expect(h.opened[1]?.promptCalls.length).toBeGreaterThan(0));
+    expect(key(h.opened[1]?.modelRef() as never)).toBe(key(CODEX));
+    expect(h.tasks.get(h.taskId)?.shape?.model_switch).toBeUndefined();
+    await after.disposeAll();
   });
 
   // The task's goal: "...or on restart before the interrupted turn resumes."
@@ -234,6 +282,57 @@ describe("a switch to another model asked mid-turn", () => {
   });
 });
 
+// The task's goal: "Decide and document how a waiting model move and a
+// waiting computer move combine" (docs/task-record.md): a computer move never
+// goes while a switch waits or runs, and a switch is refused while the task
+// crosses to another computer.
+describe("a switch beside a move to another computer", () => {
+  const move = (phase: "waiting" | "moving") => ({
+    from: RUNS_ON_THIS_MAC,
+    to: "mini-device",
+    by: "captain" as const,
+    at: 1,
+    phase,
+  });
+
+  it("holds a waiting computer move while the switch waits and runs, and goes first at the turn's end", async () => {
+    const h = await busyTask();
+    await h.supervisor.moves.requestMove(h.taskId, { by: "captain", model: key(CODEX) });
+    h.tasks.placement.setComputerMove(h.taskId, move("waiting"));
+    const waitingFor = () =>
+      h.supervisor.moves.computerMoveFacts(h.tasks.get(h.taskId) as never).computerMove?.waitingFor;
+    expect(waitingFor()).toContain("its switch to another model ends");
+    const moves = h.supervisor.moves;
+    const run = moves.runWaitingSwitch.bind(moves);
+    let whileRunning: string[] | undefined;
+    vi.spyOn(moves, "runWaitingSwitch").mockImplementation((id, deliver) => {
+      const started = run(id, deliver);
+      h.tasks.placement.setModelSwitch(h.taskId, null);
+      whileRunning = waitingFor();
+      return started;
+    });
+    h.opened[0]?.finishPrompt();
+    await vi.waitFor(() => expect(h.tasks.get(h.taskId)?.model).toBe(key(CODEX)));
+    expect(whileRunning).toContain("its switch to another model ends");
+    expect(h.tasks.get(h.taskId)?.shape?.computer_move?.phase).toBe("waiting");
+    expect(waitingFor()).not.toContain("its switch to another model ends");
+  });
+
+  it("is refused while the task crosses to another computer", async () => {
+    const h = await busyTask();
+    h.tasks.placement.setComputerMove(h.taskId, move("moving"));
+    const asked = await h.supervisor.moves.requestMove(h.taskId, {
+      by: "captain",
+      model: key(CODEX),
+    });
+    expect(asked).toEqual({
+      ok: false,
+      text: `${h.tasks.get(h.taskId)?.key} "Fix the header" is already moving.`,
+    });
+    expect(h.tasks.get(h.taskId)?.shape?.model_switch).toBeUndefined();
+  });
+});
+
 /** The next launch over what this one left, opening crewmates as `busyTask` does. */
 function restart(h: Busy): CrewSupervisor {
   return reboot(h, h.open as never, {
@@ -252,9 +351,10 @@ function restart(h: Busy): CrewSupervisor {
  *
  * Every sequence of up to BOUND events over ask, keep, end (the turn ends
  * and the next one starts), quit (the app quits and starts again, and the
- * interrupted turn goes on) and now (Switch now: the Crewmate tab's Stop)
- * runs on the real supervisor. After each event the record's model must be
- * the one the rule says, the number of switches must match, and no turn
+ * interrupted turn goes on) and now (the record's Switch now, which stops
+ * the turn only while a switch waits, and whose switch then carries the work
+ * on) runs on the real supervisor. After each event the record's model must
+ * be the one the rule says, the number of switches must match, and no turn
  * may have been stopped but by Switch now.
  */
 const BOUND = 4;
@@ -306,11 +406,10 @@ async function play(order: Event[]): Promise<void> {
     } else if (event === "end" || event === "now") {
       const crewmate = live();
       if (event === "now") {
-        // The Crewmate tab's Stop asks the turn to end; the backend ends it.
-        expect(await supervisor.steer.interruptFromCrewmateTab(h.taskId), where(step)).toEqual({
-          ok: true,
-        });
-        stops += 1;
+        // Switch now asks the turn to end only for a waiting switch; the backend ends it.
+        const answer = await supervisor.moves.switchModel(h.taskId, "now");
+        expect(answer.ok, where(step)).toBe(waiting !== undefined);
+        if (waiting !== undefined) stops += 1;
       }
       crewmate.finishPrompt();
       await settled(h, supervisor);

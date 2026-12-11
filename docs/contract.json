@@ -3486,23 +3486,44 @@
           {
             "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "model": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 256
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "model": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      }
+                    },
+                    "required": [
+                      "model"
+                    ],
+                    "additionalProperties": false
                   },
-                  "level": {
+                  {
+                    "type": "object",
+                    "properties": {
+                      "level": {
+                        "type": "string",
+                        "enum": [
+                          "premium",
+                          "high",
+                          "medium",
+                          "low"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "level"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
                     "type": "string",
-                    "enum": [
-                      "premium",
-                      "high",
-                      "medium",
-                      "low"
-                    ]
+                    "const": "now"
                   }
-                }
+                ]
               },
               {
                 "type": "null"
@@ -72412,7 +72433,6 @@
                     }
                   },
                   "required": [
-                    "to",
                     "running",
                     "state"
                   ]
@@ -74638,7 +74658,6 @@
               }
             },
             "required": [
-              "to",
               "running",
               "state"
             ]
@@ -76768,7 +76787,6 @@
                     }
                   },
                   "required": [
-                    "to",
                     "running",
                     "state"
                   ]
@@ -84025,7 +84043,6 @@
                 }
               },
               "required": [
-                "to",
                 "running",
                 "state"
               ]
@@ -86153,7 +86170,6 @@
                 }
               },
               "required": [
-                "to",
                 "running",
                 "state"
               ]
@@ -155175,7 +155191,6 @@
                     }
                   },
                   "required": [
-                    "to",
                     "running",
                     "state"
                   ]
@@ -157352,7 +157367,6 @@
                     }
                   },
                   "required": [
-                    "to",
                     "running",
                     "state"
                   ]

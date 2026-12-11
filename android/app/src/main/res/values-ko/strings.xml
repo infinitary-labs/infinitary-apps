@@ -1548,6 +1548,15 @@
     <string name="crewmateFold">접기</string>
     <string name="crewmateIdle">쉬는 중</string>
     <string name="crewmateInterruptHint">눌러서 중단</string>
+    <string name="crewmateModelSwitchAnother">다른 모델</string>
+    <string name="crewmateModelSwitchAskedCaptain">내가 차례가 끝나면 %1$s(으)로 전환하도록 요청했어요</string>
+    <string name="crewmateModelSwitchAskedFirstmate">일등항해사가 차례가 끝나면 %1$s(으)로 전환하도록 요청했어요</string>
+    <string name="crewmateModelSwitchKeptCaptain">내가 %1$s을(를) 유지했어요. %2$s(으)로의 전환은 끝났어요</string>
+    <string name="crewmateModelSwitchKeptFirstmate">일등항해사가 %1$s을(를) 유지했어요. %2$s(으)로의 전환은 끝났어요</string>
+    <string name="crewmateModelSwitchedCaptain">내가 %1$s에서 %2$s(으)로 전환했어요</string>
+    <string name="crewmateModelSwitchedFirstmate">일등항해사가 %1$s에서 %2$s(으)로 전환했어요</string>
+    <string name="crewmateModelSwitchedProviderCaptain">내가 %1$s에서 %2$s의 %3$s(으)로 전환했어요</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">일등항해사가 %1$s에서 %2$s의 %3$s(으)로 전환했어요</string>
     <plurals name="crewmateMoreLines">
         <item quantity="other">+%1$s줄</item>
     </plurals>

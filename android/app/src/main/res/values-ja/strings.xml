@@ -1548,6 +1548,15 @@
     <string name="crewmateFold">たたむ</string>
     <string name="crewmateIdle">待機中</string>
     <string name="crewmateInterruptHint">で中断</string>
+    <string name="crewmateModelSwitchAnother">別のモデル</string>
+    <string name="crewmateModelSwitchAskedCaptain">あなたがターン終了後に %1$s への切り替えを頼みました</string>
+    <string name="crewmateModelSwitchAskedFirstmate">一等航海士がターン終了後に %1$s への切り替えを頼みました</string>
+    <string name="crewmateModelSwitchKeptCaptain">あなたが %1$s を維持し、%2$s への切り替えは終わりました</string>
+    <string name="crewmateModelSwitchKeptFirstmate">一等航海士が %1$s を維持し、%2$s への切り替えは終わりました</string>
+    <string name="crewmateModelSwitchedCaptain">あなたが %1$s から %2$s に切り替えました</string>
+    <string name="crewmateModelSwitchedFirstmate">一等航海士が %1$s から %2$s に切り替えました</string>
+    <string name="crewmateModelSwitchedProviderCaptain">あなたが %1$s から %2$s の %3$s に切り替えました</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">一等航海士が %1$s から %2$s の %3$s に切り替えました</string>
     <plurals name="crewmateMoreLines">
         <item quantity="other">+%1$s行</item>
     </plurals>

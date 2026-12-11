@@ -1676,6 +1676,15 @@
     <string name="crewmateFold">plegar</string>
     <string name="crewmateIdle">En reposo</string>
     <string name="crewmateInterruptHint">para interrumpir</string>
+    <string name="crewmateModelSwitchAnother">otro modelo</string>
+    <string name="crewmateModelSwitchAskedCaptain">pediste cambiarlo a %1$s cuando termine su turno</string>
+    <string name="crewmateModelSwitchAskedFirstmate">tu primer oficial pidió cambiarlo a %1$s cuando termine su turno</string>
+    <string name="crewmateModelSwitchKeptCaptain">mantuviste %1$s; el cambio a %2$s terminó</string>
+    <string name="crewmateModelSwitchKeptFirstmate">tu primer oficial mantuvo %1$s; el cambio a %2$s terminó</string>
+    <string name="crewmateModelSwitchedCaptain">lo cambiaste de %1$s a %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">tu primer oficial lo cambió de %1$s a %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">lo cambiaste de %1$s a %3$s en %2$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">tu primer oficial lo cambió de %1$s a %3$s en %2$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="one">+%1$s línea</item>
         <item quantity="many">+%1$s de líneas</item>

@@ -1548,6 +1548,15 @@
     <string name="crewmateFold">thu gọn</string>
     <string name="crewmateIdle">Đang nghỉ</string>
     <string name="crewmateInterruptHint">để ngắt</string>
+    <string name="crewmateModelSwitchAnother">một mô hình khác</string>
+    <string name="crewmateModelSwitchAskedCaptain">bạn đã yêu cầu chuyển nó sang %1$s khi lượt của nó kết thúc</string>
+    <string name="crewmateModelSwitchAskedFirstmate">thuyền phó của bạn đã yêu cầu chuyển nó sang %1$s khi lượt của nó kết thúc</string>
+    <string name="crewmateModelSwitchKeptCaptain">bạn đã giữ %1$s; việc chuyển sang %2$s đã kết thúc</string>
+    <string name="crewmateModelSwitchKeptFirstmate">thuyền phó của bạn đã giữ %1$s; việc chuyển sang %2$s đã kết thúc</string>
+    <string name="crewmateModelSwitchedCaptain">bạn đã chuyển nó từ %1$s sang %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">thuyền phó của bạn đã chuyển nó từ %1$s sang %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">bạn đã chuyển nó từ %1$s sang %3$s trên %2$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">thuyền phó của bạn đã chuyển nó từ %1$s sang %3$s trên %2$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="other">+%1$s dòng</item>
     </plurals>

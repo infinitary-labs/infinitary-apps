@@ -361,7 +361,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             ...(input.momentTag !== undefined ? { momentTag: input.momentTag } : {}),
             ...(input.internalStep !== undefined ? { internalStep: input.internalStep } : {}),
             ...(input.speed !== undefined ? { speed: input.speed } : {}),
-            ...(input.model !== undefined && !moveTo ? { model: input.model } : {}),
+            ...(input.model !== undefined && !moveTo && !keepModel ? { model: input.model } : {}),
             ...(input.reasoning !== undefined ? { reasoning: input.reasoning } : {}),
             ...(input.placementRequirements !== undefined
               ? { placementRequirements: input.placementRequirements }

@@ -1354,6 +1354,15 @@
 "crewmateFold" = "طي";
 "crewmateIdle" = "خامل";
 "crewmateInterruptHint" = "للمقاطعة";
+"crewmateModelSwitchAnother" = "نموذج آخر";
+"crewmateModelSwitchAskedCaptain" = "طلبتَ تبديله إلى %1$@ عند انتهاء دوره";
+"crewmateModelSwitchAskedFirstmate" = "طلب نائب القبطان تبديله إلى %1$@ عند انتهاء دوره";
+"crewmateModelSwitchKeptCaptain" = "أبقيتَ %1$@؛ انتهى التبديل إلى %2$@";
+"crewmateModelSwitchKeptFirstmate" = "أبقى نائب القبطان %1$@؛ انتهى التبديل إلى %2$@";
+"crewmateModelSwitchedCaptain" = "بدّلته من %1$@ إلى %2$@";
+"crewmateModelSwitchedFirstmate" = "بدّله نائب القبطان من %1$@ إلى %2$@";
+"crewmateModelSwitchedProviderCaptain" = "بدّلته من %1$@ إلى %3$@ على %2$@";
+"crewmateModelSwitchedProviderFirstmate" = "بدّله نائب القبطان من %1$@ إلى %3$@ على %2$@";
 "crewmateMoveCancelAsked" = "يجري إلغاء نقلها إلى %2$@؛ وتبقى على %1$@ حالما يؤكد %1$@ الإلغاء";
 "crewmateMoveCancelConfirmed" = "أكد %1$@ الإلغاء، لذلك تبقى هناك";
 "crewmateMoveCancelled" = "أُلغي نقلها إلى %2$@؛ وتبقى على %1$@";

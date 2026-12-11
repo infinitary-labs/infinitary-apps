@@ -143,6 +143,11 @@ export type InterruptSource = {
   panel?: string;
   /** The stop is part of a move back to the backlog (INF-2062), not a Stop of its own. */
   backlog?: true;
+  /**
+   * The stop is the record's Switch now (`TaskMoves.switchModel`): the work
+   * carries on on the new model, so a kept merge approval stays.
+   */
+  switching?: true;
 };
 
 /**

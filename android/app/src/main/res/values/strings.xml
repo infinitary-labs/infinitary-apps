@@ -1612,6 +1612,15 @@
     <string name="crewmateFold">fold</string>
     <string name="crewmateIdle">Idle</string>
     <string name="crewmateInterruptHint">to interrupt</string>
+    <string name="crewmateModelSwitchAnother">another model</string>
+    <string name="crewmateModelSwitchAskedCaptain">you asked to switch it to %1$s when its turn ends</string>
+    <string name="crewmateModelSwitchAskedFirstmate">your first mate asked to switch it to %1$s when its turn ends</string>
+    <string name="crewmateModelSwitchKeptCaptain">you kept %1$s; the switch to %2$s ended</string>
+    <string name="crewmateModelSwitchKeptFirstmate">your first mate kept %1$s; the switch to %2$s ended</string>
+    <string name="crewmateModelSwitchedCaptain">you switched it from %1$s to %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">your first mate switched it from %1$s to %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">you switched it from %1$s to %3$s on %2$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">your first mate switched it from %1$s to %3$s on %2$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="one">+%1$s line</item>
         <item quantity="other">+%1$s lines</item>

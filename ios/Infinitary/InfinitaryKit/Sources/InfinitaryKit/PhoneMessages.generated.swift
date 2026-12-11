@@ -1423,6 +1423,15 @@ public enum PhoneMessages {
     public static func `crewmateFold`() -> String { PhoneWords.format("crewmateFold", []) }
     public static func `crewmateIdle`() -> String { PhoneWords.format("crewmateIdle", []) }
     public static func `crewmateInterruptHint`() -> String { PhoneWords.format("crewmateInterruptHint", []) }
+    public static func `crewmateModelSwitchAnother`() -> String { PhoneWords.format("crewmateModelSwitchAnother", []) }
+    public static func `crewmateModelSwitchAskedCaptain`(`to`: String) -> String { PhoneWords.format("crewmateModelSwitchAskedCaptain", [`to`]) }
+    public static func `crewmateModelSwitchAskedFirstmate`(`to`: String) -> String { PhoneWords.format("crewmateModelSwitchAskedFirstmate", [`to`]) }
+    public static func `crewmateModelSwitchKeptCaptain`(`running`: String, `to`: String) -> String { PhoneWords.format("crewmateModelSwitchKeptCaptain", [`running`, `to`]) }
+    public static func `crewmateModelSwitchKeptFirstmate`(`running`: String, `to`: String) -> String { PhoneWords.format("crewmateModelSwitchKeptFirstmate", [`running`, `to`]) }
+    public static func `crewmateModelSwitchedCaptain`(`from`: String, `to`: String) -> String { PhoneWords.format("crewmateModelSwitchedCaptain", [`from`, `to`]) }
+    public static func `crewmateModelSwitchedFirstmate`(`from`: String, `to`: String) -> String { PhoneWords.format("crewmateModelSwitchedFirstmate", [`from`, `to`]) }
+    public static func `crewmateModelSwitchedProviderCaptain`(`from`: String, `provider`: String, `to`: String) -> String { PhoneWords.format("crewmateModelSwitchedProviderCaptain", [`from`, `provider`, `to`]) }
+    public static func `crewmateModelSwitchedProviderFirstmate`(`from`: String, `provider`: String, `to`: String) -> String { PhoneWords.format("crewmateModelSwitchedProviderFirstmate", [`from`, `provider`, `to`]) }
     public static func `crewmateMoreLines`(`count`: Int) -> String { PhoneWords.format("crewmateMoreLines", [`count`]) }
     public static func `crewmateMoveCancelAsked`(`from`: String, `to`: String) -> String { PhoneWords.format("crewmateMoveCancelAsked", [`from`, `to`]) }
     public static func `crewmateMoveCancelConfirmed`(`computer`: String) -> String { PhoneWords.format("crewmateMoveCancelConfirmed", [`computer`]) }
@@ -8562,6 +8571,15 @@ extension PhoneWords {
         "crewmateFold": [],
         "crewmateIdle": [],
         "crewmateInterruptHint": [],
+        "crewmateModelSwitchAnother": [],
+        "crewmateModelSwitchAskedCaptain": ["to"],
+        "crewmateModelSwitchAskedFirstmate": ["to"],
+        "crewmateModelSwitchKeptCaptain": ["running", "to"],
+        "crewmateModelSwitchKeptFirstmate": ["running", "to"],
+        "crewmateModelSwitchedCaptain": ["from", "to"],
+        "crewmateModelSwitchedFirstmate": ["from", "to"],
+        "crewmateModelSwitchedProviderCaptain": ["from", "provider", "to"],
+        "crewmateModelSwitchedProviderFirstmate": ["from", "provider", "to"],
         "crewmateMoreLines": ["count"],
         "crewmateMoveCancelAsked": ["from", "to"],
         "crewmateMoveCancelConfirmed": ["computer"],

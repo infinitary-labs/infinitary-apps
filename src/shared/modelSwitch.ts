@@ -34,9 +34,11 @@ export type ModelSwitch = z.infer<typeof modelSwitchSchema>;
 /**
  * A waiting switch as the record shows it, by the models' Settings names:
  * `waiting` until the turn ends, `switching` while the switch itself runs.
+ * `to` is absent while no model is named yet: a level or the sign-in card's
+ * Move before its switch has picked one.
  */
 export const modelSwitchViewSchema = z.object({
-  to: z.string(),
+  to: z.string().optional(),
   running: z.string(),
   state: z.enum(["waiting", "switching"]),
 });

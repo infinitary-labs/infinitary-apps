@@ -50130,6 +50130,301 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `to interrupt`;
   }
+  function crewmateModelSwitchAnother() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج آخر`;
+      case "de":
+        return `ein anderes Modell`;
+      case "es":
+        return `otro modelo`;
+      case "fr":
+        return `un autre modèle`;
+      case "ja":
+        return `別のモデル`;
+      case "ko":
+        return `다른 모델`;
+      case "pt-BR":
+        return `outro modelo`;
+      case "ru":
+        return `другую модель`;
+      case "vi":
+        return `một mô hình khác`;
+      case "zh-Hans":
+        return `另一个模型`;
+      case "zh-Hant":
+        return `另一個模型`;
+      case "en-XA":
+        return `[áñöţĥéŕ ɱöðéļ ~~~~~]`;
+      case "ar-XB":
+        return `‮another model‬`;
+    }
+    return `another model`;
+  }
+  function crewmateModelSwitchAskedCaptain(input2) {
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبتَ تبديله إلى ${to} عند انتهاء دوره`;
+      case "de":
+        return `du hast gebeten, es zu ${to} zu wechseln, sobald sein Durchgang endet`;
+      case "es":
+        return `pediste cambiarlo a ${to} cuando termine su turno`;
+      case "fr":
+        return `vous avez demandé de le passer à ${to} à la fin de son tour`;
+      case "ja":
+        return `あなたがターン終了後に ${to} への切り替えを頼みました`;
+      case "ko":
+        return `내가 차례가 끝나면 ${to}(으)로 전환하도록 요청했어요`;
+      case "pt-BR":
+        return `você pediu para trocá-lo para ${to} quando o turno dele terminar`;
+      case "ru":
+        return `вы попросили переключить его на ${to}, когда закончится его ход`;
+      case "vi":
+        return `bạn đã yêu cầu chuyển nó sang ${to} khi lượt của nó kết thúc`;
+      case "zh-Hans":
+        return `你要求在它这一轮结束后切换到 ${to}`;
+      case "zh-Hant":
+        return `你要求在它這一輪結束後切換到 ${to}`;
+      case "en-XA":
+        return `[ýöû ášķéð ţö šŵîţçĥ îţ ţö ${to} ŵĥéñ îţš ţûŕñ éñðš ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you asked to switch it to ‬${to}‮ when its turn ends‬`;
+    }
+    return `you asked to switch it to ${to} when its turn ends`;
+  }
+  function crewmateModelSwitchAskedFirstmate(input2) {
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب نائب القبطان تبديله إلى ${to} عند انتهاء دوره`;
+      case "de":
+        return `dein erster Offizier hat gebeten, es zu ${to} zu wechseln, sobald sein Durchgang endet`;
+      case "es":
+        return `tu primer oficial pidió cambiarlo a ${to} cuando termine su turno`;
+      case "fr":
+        return `votre second a demandé de le passer à ${to} à la fin de son tour`;
+      case "ja":
+        return `一等航海士がターン終了後に ${to} への切り替えを頼みました`;
+      case "ko":
+        return `일등항해사가 차례가 끝나면 ${to}(으)로 전환하도록 요청했어요`;
+      case "pt-BR":
+        return `seu imediato pediu para trocá-lo para ${to} quando o turno dele terminar`;
+      case "ru":
+        return `ваш старпом попросил переключить его на ${to}, когда закончится его ход`;
+      case "vi":
+        return `thuyền phó của bạn đã yêu cầu chuyển nó sang ${to} khi lượt của nó kết thúc`;
+      case "zh-Hans":
+        return `你的大副要求在它这一轮结束后切换到 ${to}`;
+      case "zh-Hant":
+        return `你的大副要求在它這一輪結束後切換到 ${to}`;
+      case "en-XA":
+        return `[ýöûŕ ƒîŕšţ ɱáţé ášķéð ţö šŵîţçĥ îţ ţö ${to} ŵĥéñ îţš ţûŕñ éñðš ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your first mate asked to switch it to ‬${to}‮ when its turn ends‬`;
+    }
+    return `your first mate asked to switch it to ${to} when its turn ends`;
+  }
+  function crewmateModelSwitchKeptCaptain(input2) {
+    const running = input2.running;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أبقيتَ ${running}؛ انتهى التبديل إلى ${to}`;
+      case "de":
+        return `du hast ${running} behalten; der Wechsel zu ${to} ist beendet`;
+      case "es":
+        return `mantuviste ${running}; el cambio a ${to} terminó`;
+      case "fr":
+        return `vous avez gardé ${running} ; le passage à ${to} est annulé`;
+      case "ja":
+        return `あなたが ${running} を維持し、${to} への切り替えは終わりました`;
+      case "ko":
+        return `내가 ${running}을(를) 유지했어요. ${to}(으)로의 전환은 끝났어요`;
+      case "pt-BR":
+        return `você manteve ${running}; a troca para ${to} terminou`;
+      case "ru":
+        return `вы оставили ${running}; переключение на ${to} отменено`;
+      case "vi":
+        return `bạn đã giữ ${running}; việc chuyển sang ${to} đã kết thúc`;
+      case "zh-Hans":
+        return `你保留了 ${running}；切换到 ${to} 已结束`;
+      case "zh-Hant":
+        return `你保留了 ${running}；切換到 ${to} 已結束`;
+      case "en-XA":
+        return `[ýöû ķéþţ ${running}; ţĥé šŵîţçĥ ţö ${to} éñðéð ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you kept ‬${running}‮; the switch to ‬${to}‮ ended‬`;
+    }
+    return `you kept ${running}; the switch to ${to} ended`;
+  }
+  function crewmateModelSwitchKeptFirstmate(input2) {
+    const running = input2.running;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أبقى نائب القبطان ${running}؛ انتهى التبديل إلى ${to}`;
+      case "de":
+        return `dein erster Offizier hat ${running} behalten; der Wechsel zu ${to} ist beendet`;
+      case "es":
+        return `tu primer oficial mantuvo ${running}; el cambio a ${to} terminó`;
+      case "fr":
+        return `votre second a gardé ${running} ; le passage à ${to} est annulé`;
+      case "ja":
+        return `一等航海士が ${running} を維持し、${to} への切り替えは終わりました`;
+      case "ko":
+        return `일등항해사가 ${running}을(를) 유지했어요. ${to}(으)로의 전환은 끝났어요`;
+      case "pt-BR":
+        return `seu imediato manteve ${running}; a troca para ${to} terminou`;
+      case "ru":
+        return `ваш старпом оставил ${running}; переключение на ${to} отменено`;
+      case "vi":
+        return `thuyền phó của bạn đã giữ ${running}; việc chuyển sang ${to} đã kết thúc`;
+      case "zh-Hans":
+        return `你的大副保留了 ${running}；切换到 ${to} 已结束`;
+      case "zh-Hant":
+        return `你的大副保留了 ${running}；切換到 ${to} 已結束`;
+      case "en-XA":
+        return `[ýöûŕ ƒîŕšţ ɱáţé ķéþţ ${running}; ţĥé šŵîţçĥ ţö ${to} éñðéð ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your first mate kept ‬${running}‮; the switch to ‬${to}‮ ended‬`;
+    }
+    return `your first mate kept ${running}; the switch to ${to} ended`;
+  }
+  function crewmateModelSwitchedCaptain(input2) {
+    const from = input2.from;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدّلته من ${from} إلى ${to}`;
+      case "de":
+        return `du hast es von ${from} zu ${to} gewechselt`;
+      case "es":
+        return `lo cambiaste de ${from} a ${to}`;
+      case "fr":
+        return `vous l'avez passé de ${from} à ${to}`;
+      case "ja":
+        return `あなたが ${from} から ${to} に切り替えました`;
+      case "ko":
+        return `내가 ${from}에서 ${to}(으)로 전환했어요`;
+      case "pt-BR":
+        return `você o trocou de ${from} para ${to}`;
+      case "ru":
+        return `вы переключили его с ${from} на ${to}`;
+      case "vi":
+        return `bạn đã chuyển nó từ ${from} sang ${to}`;
+      case "zh-Hans":
+        return `你把它从 ${from} 切换到 ${to}`;
+      case "zh-Hant":
+        return `你把它從 ${from} 切換到 ${to}`;
+      case "en-XA":
+        return `[ýöû šŵîţçĥéð îţ ƒŕöɱ ${from} ţö ${to} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you switched it from ‬${from}‮ to ‬${to}`;
+    }
+    return `you switched it from ${from} to ${to}`;
+  }
+  function crewmateModelSwitchedFirstmate(input2) {
+    const from = input2.from;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدّله نائب القبطان من ${from} إلى ${to}`;
+      case "de":
+        return `dein erster Offizier hat es von ${from} zu ${to} gewechselt`;
+      case "es":
+        return `tu primer oficial lo cambió de ${from} a ${to}`;
+      case "fr":
+        return `votre second l'a passé de ${from} à ${to}`;
+      case "ja":
+        return `一等航海士が ${from} から ${to} に切り替えました`;
+      case "ko":
+        return `일등항해사가 ${from}에서 ${to}(으)로 전환했어요`;
+      case "pt-BR":
+        return `seu imediato o trocou de ${from} para ${to}`;
+      case "ru":
+        return `ваш старпом переключил его с ${from} на ${to}`;
+      case "vi":
+        return `thuyền phó của bạn đã chuyển nó từ ${from} sang ${to}`;
+      case "zh-Hans":
+        return `你的大副把它从 ${from} 切换到 ${to}`;
+      case "zh-Hant":
+        return `你的大副把它從 ${from} 切換到 ${to}`;
+      case "en-XA":
+        return `[ýöûŕ ƒîŕšţ ɱáţé šŵîţçĥéð îţ ƒŕöɱ ${from} ţö ${to} ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your first mate switched it from ‬${from}‮ to ‬${to}`;
+    }
+    return `your first mate switched it from ${from} to ${to}`;
+  }
+  function crewmateModelSwitchedProviderCaptain(input2) {
+    const from = input2.from;
+    const provider = input2.provider;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدّلته من ${from} إلى ${to} على ${provider}`;
+      case "de":
+        return `du hast es von ${from} zu ${to} bei ${provider} gewechselt`;
+      case "es":
+        return `lo cambiaste de ${from} a ${to} en ${provider}`;
+      case "fr":
+        return `vous l'avez passé de ${from} à ${to} chez ${provider}`;
+      case "ja":
+        return `あなたが ${from} から ${provider} の ${to} に切り替えました`;
+      case "ko":
+        return `내가 ${from}에서 ${provider}의 ${to}(으)로 전환했어요`;
+      case "pt-BR":
+        return `você o trocou de ${from} para ${to} em ${provider}`;
+      case "ru":
+        return `вы переключили его с ${from} на ${to} в ${provider}`;
+      case "vi":
+        return `bạn đã chuyển nó từ ${from} sang ${to} trên ${provider}`;
+      case "zh-Hans":
+        return `你把它从 ${from} 切换到 ${provider} 上的 ${to}`;
+      case "zh-Hant":
+        return `你把它從 ${from} 切換到 ${provider} 上的 ${to}`;
+      case "en-XA":
+        return `[ýöû šŵîţçĥéð îţ ƒŕöɱ ${from} ţö ${to} öñ ${provider} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you switched it from ‬${from}‮ to ‬${to}‮ on ‬${provider}`;
+    }
+    return `you switched it from ${from} to ${to} on ${provider}`;
+  }
+  function crewmateModelSwitchedProviderFirstmate(input2) {
+    const from = input2.from;
+    const provider = input2.provider;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدّله نائب القبطان من ${from} إلى ${to} على ${provider}`;
+      case "de":
+        return `dein erster Offizier hat es von ${from} zu ${to} bei ${provider} gewechselt`;
+      case "es":
+        return `tu primer oficial lo cambió de ${from} a ${to} en ${provider}`;
+      case "fr":
+        return `votre second l'a passé de ${from} à ${to} chez ${provider}`;
+      case "ja":
+        return `一等航海士が ${from} から ${provider} の ${to} に切り替えました`;
+      case "ko":
+        return `일등항해사가 ${from}에서 ${provider}의 ${to}(으)로 전환했어요`;
+      case "pt-BR":
+        return `seu imediato o trocou de ${from} para ${to} em ${provider}`;
+      case "ru":
+        return `ваш старпом переключил его с ${from} на ${to} в ${provider}`;
+      case "vi":
+        return `thuyền phó của bạn đã chuyển nó từ ${from} sang ${to} trên ${provider}`;
+      case "zh-Hans":
+        return `你的大副把它从 ${from} 切换到 ${provider} 上的 ${to}`;
+      case "zh-Hant":
+        return `你的大副把它從 ${from} 切換到 ${provider} 上的 ${to}`;
+      case "en-XA":
+        return `[ýöûŕ ƒîŕšţ ɱáţé šŵîţçĥéð îţ ƒŕöɱ ${from} ţö ${to} öñ ${provider} ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your first mate switched it from ‬${from}‮ to ‬${to}‮ on ‬${provider}`;
+    }
+    return `your first mate switched it from ${from} to ${to} on ${provider}`;
+  }
   function crewmateMoreLines(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -204496,6 +204791,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateFold,
     crewmateIdle,
     crewmateInterruptHint,
+    crewmateModelSwitchAnother,
+    crewmateModelSwitchAskedCaptain,
+    crewmateModelSwitchAskedFirstmate,
+    crewmateModelSwitchKeptCaptain,
+    crewmateModelSwitchKeptFirstmate,
+    crewmateModelSwitchedCaptain,
+    crewmateModelSwitchedFirstmate,
+    crewmateModelSwitchedProviderCaptain,
+    crewmateModelSwitchedProviderFirstmate,
     crewmateMoreLines,
     crewmateMoveCancelAsked,
     crewmateMoveCancelConfirmed,
@@ -210331,6 +210635,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateFold": [],
     "crewmateIdle": [],
     "crewmateInterruptHint": [],
+    "crewmateModelSwitchAnother": [],
+    "crewmateModelSwitchAskedCaptain": ["to"],
+    "crewmateModelSwitchAskedFirstmate": ["to"],
+    "crewmateModelSwitchKeptCaptain": ["running", "to"],
+    "crewmateModelSwitchKeptFirstmate": ["running", "to"],
+    "crewmateModelSwitchedCaptain": ["from", "to"],
+    "crewmateModelSwitchedFirstmate": ["from", "to"],
+    "crewmateModelSwitchedProviderCaptain": ["from", "provider", "to"],
+    "crewmateModelSwitchedProviderFirstmate": ["from", "provider", "to"],
     "crewmateMoreLines": ["count"],
     "crewmateMoveCancelAsked": ["from", "to"],
     "crewmateMoveCancelConfirmed": ["computer"],
@@ -234994,7 +235307,7 @@ ${startersHtml()}`;
     keepCrashHold: literal(true).optional()
   });
   const modelSwitchViewSchema = object({
-    to: string(),
+    to: string().optional(),
     running: string(),
     state: _enum(["waiting", "switching"])
   });

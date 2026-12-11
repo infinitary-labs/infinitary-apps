@@ -67,6 +67,8 @@ export class TaskPlacement {
       accountId: string | null;
       actor: "captain" | "firstmate" | "host";
       text: string;
+      /** The line as a fact beside its English (docs/i18n.md, "Saved facts"). */
+      said?: Said;
       data: Record<string, unknown>;
       /**
        * The switch's choice kept on the shape, so a later repair or reopen
@@ -95,7 +97,7 @@ export class TaskPlacement {
         actor: input.actor,
         kind: "note",
         text: input.text,
-        data: { ...input.data, news: true },
+        data: { ...input.data, news: true, ...(input.said ? { said: input.said } : {}) },
         feed: true,
       });
     });
@@ -152,7 +154,7 @@ export class TaskPlacement {
   setModelSwitch(
     id: string,
     next: ModelSwitch | null,
-    line?: { text: string; actor: "captain" | "firstmate" | "host" },
+    line?: { text: string; said?: Said; actor: "captain" | "firstmate" | "host" },
   ): ModelSwitch | undefined {
     const at = this.writer.now();
     let before: ModelSwitch | undefined;
@@ -171,7 +173,11 @@ export class TaskPlacement {
           actor: line.actor,
           kind: "note",
           text: line.text,
-          data: { news: false, ...(next ? { modelSwitch: next } : {}) },
+          data: {
+            news: false,
+            ...(next ? { modelSwitch: next } : {}),
+            ...(line.said ? { said: line.said } : {}),
+          },
           feed: false,
         });
     })();

@@ -1676,6 +1676,15 @@
     <string name="crewmateFold">replier</string>
     <string name="crewmateIdle">Au repos</string>
     <string name="crewmateInterruptHint">pour interrompre</string>
+    <string name="crewmateModelSwitchAnother">un autre modèle</string>
+    <string name="crewmateModelSwitchAskedCaptain">vous avez demandé de le passer à %1$s à la fin de son tour</string>
+    <string name="crewmateModelSwitchAskedFirstmate">votre second a demandé de le passer à %1$s à la fin de son tour</string>
+    <string name="crewmateModelSwitchKeptCaptain">vous avez gardé %1$s ; le passage à %2$s est annulé</string>
+    <string name="crewmateModelSwitchKeptFirstmate">votre second a gardé %1$s ; le passage à %2$s est annulé</string>
+    <string name="crewmateModelSwitchedCaptain">vous l\'avez passé de %1$s à %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">votre second l\'a passé de %1$s à %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">vous l\'avez passé de %1$s à %3$s chez %2$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">votre second l\'a passé de %1$s à %3$s chez %2$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="one">+%1$s ligne</item>
         <item quantity="many">+%1$s lignes</item>

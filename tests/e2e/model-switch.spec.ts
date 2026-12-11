@@ -5,20 +5,22 @@
  * waiting-model-move): show the waiting switch as "Switching to <pick> when
  * this turn ends. <running> keeps working until then.", with Switch now and
  * Keep <running>, and lines on the Activity tab when asked and when switched.
+ * Switch now carries the work on on the new model (the captain's choice on
+ * this change's review).
  */
 
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { CONTEXT_CONTINUE_TEXT } from "../../src/core/orchestrator/crewRenewals";
 import {
-  modelMovedLine,
+  modelSwitchedLine,
   switchAskedLine,
   switchKeptLine,
 } from "../../src/core/orchestrator/taskMoves";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { PROVIDER_CATALOG } from "../../src/shared/providers";
 import type { TaskView } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
@@ -187,7 +189,8 @@ test("a model switch asked mid-turn waits on the record's footer, ends with Keep
   expect((await view(page, task.id))?.model).toBe(`xai/${GROK}`);
 
   // Asked again, by the captain's own door this time, then Switch now: the
-  // Crewmate tab's Stop ends the turn, and the switch runs at that turn's end.
+  // turn ends as the Crewmate tab's Stop ends it, the switch runs at that
+  // turn's end, and the new model carries the work on.
   expect(
     await page.evaluate(
       ([taskId, model]) => window.infinitary.task.switchModel(taskId, { model }),
@@ -202,13 +205,17 @@ test("a model switch asked mid-turn waits on the record's footer, ends with Keep
     .poll(async () => (await view(page, task.id))?.model, { timeout: 60_000 })
     .toBe(`xai/${HEAVY}`);
   await expect(line).toHaveCount(0);
+  await expect
+    .poll(() => mock.requestBodies().some((body) => body.includes(CONTEXT_CONTINUE_TEXT)), {
+      timeout: 60_000,
+    })
+    .toBe(true);
 
   // The Activity tab names each step: asked, kept, asked again, and switched.
   await pressKey(recordTab(page, "activity"), "Enter");
   const activity = recordFrame(page).locator('[data-record][data-view="activity"]');
-  await expect(activity).toContainText(switchAskedLine("firstmate", PICK));
-  await expect(activity).toContainText(switchKeptLine("captain", RUNNING, PICK));
-  await expect(activity).toContainText(switchAskedLine("captain", PICK));
-  const grok = PROVIDER_CATALOG.find((entry) => entry.id === "xai")?.name ?? "";
-  await expect(activity).toContainText(modelMovedLine("captain", grok, PICK, grok));
+  await expect(activity).toContainText(switchAskedLine("firstmate", PICK).text);
+  await expect(activity).toContainText(switchKeptLine("captain", RUNNING, PICK).text);
+  await expect(activity).toContainText(switchAskedLine("captain", PICK).text);
+  await expect(activity).toContainText(modelSwitchedLine("captain", RUNNING, PICK, {}).text);
 });

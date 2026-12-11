@@ -1354,6 +1354,15 @@
 "crewmateFold" = "접기";
 "crewmateIdle" = "쉬는 중";
 "crewmateInterruptHint" = "눌러서 중단";
+"crewmateModelSwitchAnother" = "다른 모델";
+"crewmateModelSwitchAskedCaptain" = "내가 차례가 끝나면 %1$@(으)로 전환하도록 요청했어요";
+"crewmateModelSwitchAskedFirstmate" = "일등항해사가 차례가 끝나면 %1$@(으)로 전환하도록 요청했어요";
+"crewmateModelSwitchKeptCaptain" = "내가 %1$@을(를) 유지했어요. %2$@(으)로의 전환은 끝났어요";
+"crewmateModelSwitchKeptFirstmate" = "일등항해사가 %1$@을(를) 유지했어요. %2$@(으)로의 전환은 끝났어요";
+"crewmateModelSwitchedCaptain" = "내가 %1$@에서 %2$@(으)로 전환했어요";
+"crewmateModelSwitchedFirstmate" = "일등항해사가 %1$@에서 %2$@(으)로 전환했어요";
+"crewmateModelSwitchedProviderCaptain" = "내가 %1$@에서 %2$@의 %3$@(으)로 전환했어요";
+"crewmateModelSwitchedProviderFirstmate" = "일등항해사가 %1$@에서 %2$@의 %3$@(으)로 전환했어요";
 "crewmateMoveCancelAsked" = "%2$@(으)로의 이동을 취소하는 중이에요. %1$@이(가) 취소를 확인하면 %1$@에 남아요";
 "crewmateMoveCancelConfirmed" = "%1$@이(가) 취소를 확인해서 그곳에 남아요";
 "crewmateMoveCancelled" = "%2$@(으)로의 이동이 취소됐어요. %1$@에 남아요";

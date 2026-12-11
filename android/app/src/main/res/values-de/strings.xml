@@ -1612,6 +1612,15 @@
     <string name="crewmateFold">einklappen</string>
     <string name="crewmateIdle">Frei</string>
     <string name="crewmateInterruptHint">zum Unterbrechen</string>
+    <string name="crewmateModelSwitchAnother">ein anderes Modell</string>
+    <string name="crewmateModelSwitchAskedCaptain">du hast gebeten, es zu %1$s zu wechseln, sobald sein Durchgang endet</string>
+    <string name="crewmateModelSwitchAskedFirstmate">dein erster Offizier hat gebeten, es zu %1$s zu wechseln, sobald sein Durchgang endet</string>
+    <string name="crewmateModelSwitchKeptCaptain">du hast %1$s behalten; der Wechsel zu %2$s ist beendet</string>
+    <string name="crewmateModelSwitchKeptFirstmate">dein erster Offizier hat %1$s behalten; der Wechsel zu %2$s ist beendet</string>
+    <string name="crewmateModelSwitchedCaptain">du hast es von %1$s zu %2$s gewechselt</string>
+    <string name="crewmateModelSwitchedFirstmate">dein erster Offizier hat es von %1$s zu %2$s gewechselt</string>
+    <string name="crewmateModelSwitchedProviderCaptain">du hast es von %1$s zu %3$s bei %2$s gewechselt</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">dein erster Offizier hat es von %1$s zu %3$s bei %2$s gewechselt</string>
     <plurals name="crewmateMoreLines">
         <item quantity="one">+%1$s Zeile</item>
         <item quantity="other">+%1$s Zeilen</item>

@@ -1548,6 +1548,15 @@
     <string name="crewmateFold">收合</string>
     <string name="crewmateIdle">閒置</string>
     <string name="crewmateInterruptHint">可中斷</string>
+    <string name="crewmateModelSwitchAnother">另一個模型</string>
+    <string name="crewmateModelSwitchAskedCaptain">你要求在它這一輪結束後切換到 %1$s</string>
+    <string name="crewmateModelSwitchAskedFirstmate">你的大副要求在它這一輪結束後切換到 %1$s</string>
+    <string name="crewmateModelSwitchKeptCaptain">你保留了 %1$s；切換到 %2$s 已結束</string>
+    <string name="crewmateModelSwitchKeptFirstmate">你的大副保留了 %1$s；切換到 %2$s 已結束</string>
+    <string name="crewmateModelSwitchedCaptain">你把它從 %1$s 切換到 %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">你的大副把它從 %1$s 切換到 %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">你把它從 %1$s 切換到 %2$s 上的 %3$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">你的大副把它從 %1$s 切換到 %2$s 上的 %3$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="other">+%1$s 行</item>
     </plurals>

@@ -1868,6 +1868,15 @@
     <string name="crewmateFold">طي</string>
     <string name="crewmateIdle">خامل</string>
     <string name="crewmateInterruptHint">للمقاطعة</string>
+    <string name="crewmateModelSwitchAnother">نموذج آخر</string>
+    <string name="crewmateModelSwitchAskedCaptain">طلبتَ تبديله إلى %1$s عند انتهاء دوره</string>
+    <string name="crewmateModelSwitchAskedFirstmate">طلب نائب القبطان تبديله إلى %1$s عند انتهاء دوره</string>
+    <string name="crewmateModelSwitchKeptCaptain">أبقيتَ %1$s؛ انتهى التبديل إلى %2$s</string>
+    <string name="crewmateModelSwitchKeptFirstmate">أبقى نائب القبطان %1$s؛ انتهى التبديل إلى %2$s</string>
+    <string name="crewmateModelSwitchedCaptain">بدّلته من %1$s إلى %2$s</string>
+    <string name="crewmateModelSwitchedFirstmate">بدّله نائب القبطان من %1$s إلى %2$s</string>
+    <string name="crewmateModelSwitchedProviderCaptain">بدّلته من %1$s إلى %3$s على %2$s</string>
+    <string name="crewmateModelSwitchedProviderFirstmate">بدّله نائب القبطان من %1$s إلى %3$s على %2$s</string>
     <plurals name="crewmateMoreLines">
         <item quantity="zero">+%1$s سطر</item>
         <item quantity="one">+%1$s سطر</item>

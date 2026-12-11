@@ -29,7 +29,7 @@ import type { CrewCore } from "./crewCore";
 import { handedDirections, servesDirections } from "./crewDirections";
 import { isStandingNotice } from "./crewFacts";
 import { handedFold } from "./crewFolds";
-import { CrewRenewals } from "./crewRenewals";
+import { CONTEXT_CONTINUE_TEXT, CrewRenewals } from "./crewRenewals";
 import { inTaskWords, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { CrewServing } from "./crewServing";
 import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
@@ -1417,6 +1417,13 @@ export class CrewTurns {
       },
       "agent",
     );
+  }
+
+  /** A reopened crewmate takes what waits on its lane, or else a turn that carries on its work. */
+  carryOn(task: TaskRuntime): void {
+    if (this.core.facts.deliverableRows(task.id, this.core.now()).length > 0)
+      this.deliverPendingToTask(task);
+    else if (!task.turn.busy && !task.turn.closing) void this.runTurn(task, CONTEXT_CONTINUE_TEXT);
   }
 
   /**

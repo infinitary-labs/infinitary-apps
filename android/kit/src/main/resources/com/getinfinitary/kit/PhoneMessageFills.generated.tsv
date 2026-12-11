@@ -1417,6 +1417,15 @@ crewmateFirstmate
 crewmateFold		
 crewmateIdle		
 crewmateInterruptHint		
+crewmateModelSwitchAnother		
+crewmateModelSwitchAskedCaptain	to	
+crewmateModelSwitchAskedFirstmate	to	
+crewmateModelSwitchKeptCaptain	running,to	
+crewmateModelSwitchKeptFirstmate	running,to	
+crewmateModelSwitchedCaptain	from,to	
+crewmateModelSwitchedFirstmate	from,to	
+crewmateModelSwitchedProviderCaptain	from,provider,to	
+crewmateModelSwitchedProviderFirstmate	from,provider,to	
 crewmateMoreLines	count	count
 crewmateMoveCancelAsked	from,to	
 crewmateMoveCancelConfirmed	computer	

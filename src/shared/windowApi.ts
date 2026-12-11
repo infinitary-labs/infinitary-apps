@@ -413,11 +413,13 @@ export type FirstmateApi = {
     interrupt: (taskId: string) => Promise<CrewSendResult>;
     /**
      * The record's switch to another model: a named model or a Difficulty
-     * level, which waits for a running turn to end, or null for Keep.
+     * level, which waits for a running turn to end; "now" for Switch now,
+     * which ends that turn and carries the work on on the new model; or null
+     * for Keep.
      */
     switchModel: (
       taskId: string,
-      to: { model?: string; level?: Slot } | null,
+      to: { model: string } | { level: Slot } | "now" | null,
     ) => Promise<{ ok: true; text: string } | { ok: false; text: string }>;
   };
   automation: {

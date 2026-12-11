@@ -151,10 +151,7 @@ describe("INF-11911: one prerequisite publication approval covers its branch", (
 
   it("asks again for another branch, project, destination or audience", () => {
     const cleared = clear(published(), second);
-    const moved = {
-      repoId: branch.repoId,
-      branch: "inf/managed-switch-stop-every-remote-connection-d71d",
-    };
+    const moved = { repoId: branch.repoId, branch: "inf/managed-remote-access-wider-d71d" };
     expect(() => recordValidation(cleared, start(), at(second, moved))).toThrow(
       "Another branch or project asks with a new request",
     );
@@ -162,7 +159,7 @@ describe("INF-11911: one prerequisite publication approval covers its branch", (
       recordValidation(cleared, start(), at(second, { ...branch, repoId: "a0000001" })),
     ).toThrow("of another project");
     expect(() => recordValidation(cleared, start(), at(second, null))).toThrow(
-      "this task now publishes no branch",
+      "this version is published from no branch",
     );
     for (const change of [
       { publication: moved },
@@ -180,6 +177,34 @@ describe("INF-11911: one prerequisite publication approval covers its branch", (
         request: { id: "another-publication" },
       });
     }
+  });
+
+  it("asks for a branch the version is not published from, even when an approval covers that branch", () => {
+    // INF-10458's shape: its approvals name the narrow branch while the record
+    // still names the branch it started on; the covering refusal and the
+    // start both read the branch the version is published from.
+    const cleared = clear(published(), second);
+    const elsewhere = { repoId: branch.repoId, branch: "inf/managed-remote-access-wider-d71d" };
+    const asked = { ...publish, id: "another-publication", head: second };
+    expect(
+      recordValidation(
+        cleared,
+        { kind: "request", request: asked },
+        at(second, elsewhere),
+      ).permissions.at(-1),
+    ).toMatchObject({ state: "requested" });
+  });
+
+  it("retries a failed publication at the version asked about and never republishes a published one there", () => {
+    const failed = recordValidation(
+      recordValidation(approved(), start(), at(first)),
+      outcome("failed"),
+      at(first),
+    );
+    expect(recordValidation(failed, start(), at(first)).permissions[0]?.state).toBe("started");
+    expect(() => recordValidation(published(), start(), at(first))).toThrow(
+      "publish again only at a later version",
+    );
   });
 
   it("holds every publication of the branch while an earlier outcome is unknown, until it is reconciled", () => {
@@ -220,10 +245,13 @@ describe("INF-11911: one prerequisite publication approval covers its branch", (
 
   // Formal verification, bounded check. The rule, from part E's goal and
   // docs/delivery-rigor.md: a prerequisite publication starts at a version
-  // only when the captain approved a publication of the task's current
-  // project and branch, the reviewer cleared the code at that version, and
-  // no publication of that branch has an unknown outcome; at the version the
-  // captain was asked about, an approval not yet used starts once.
+  // only when the captain approved a publication of the project and branch
+  // the version is published from, the reviewer cleared the code at that
+  // version, and no publication of that branch has an unknown outcome. At
+  // the version the captain was asked about, an unused approval starts and a
+  // failed one may be retried, but a published one does not start again;
+  // at a later version, an approval that was approved, published or failed
+  // starts.
   it("starts a publication exactly when the rule allows, for every combination of state, version, branch, project, clearance and an unresolved sibling", () => {
     const states: ValidationPermission["state"][] = [
       "requested",
@@ -259,12 +287,11 @@ describe("INF-11911: one prerequisite publication approval covers its branch", (
                   repoId: sameProject ? branch.repoId : "a0000001",
                   branch: sameBranch ? branch.branch : "inf/another-branch",
                 });
-                const expected =
-                  (state === "approved" || state === "succeeded" || state === "failed") &&
-                  sameBranch &&
-                  sameProject &&
-                  cleared &&
-                  !sibling;
+                const usable =
+                  version === first
+                    ? state === "approved" || state === "failed"
+                    : state === "approved" || state === "succeeded" || state === "failed";
+                const expected = usable && sameBranch && sameProject && cleared && !sibling;
                 let started = false;
                 try {
                   started =

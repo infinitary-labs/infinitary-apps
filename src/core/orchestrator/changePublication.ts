@@ -690,7 +690,8 @@ export class ChangePublication {
             state: "started",
             evidence: "The approved prerequisite draft publication passed its execution gate.",
           },
-          { head },
+          // The approval is tied to the branch this call publishes, which may not be the record's.
+          { head, ...(current.repoId ? { publication: { repoId: current.repoId, branch } } : {}) },
         );
         this.options.tasks.delivery.recordLiveValidation(
           taskId,

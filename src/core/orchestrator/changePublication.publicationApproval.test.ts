@@ -26,7 +26,7 @@ async function commit(dir: string, branch: string, message: string): Promise<str
 }
 
 /** A Careful pull-request task whose captain approved publishing its branch at its first version. */
-async function approvedAtFirstVersion() {
+async function approvedAtFirstVersion(narrow?: string) {
   const harness = setup({ forge: new FakeForge({ kind: "github" }) });
   const { tasks, repos, forge } = harness;
   forge.change = null;
@@ -38,6 +38,8 @@ async function approvedAtFirstVersion() {
   await git(task.repoDir, ["branch", task.branch!]);
   await git(task.repoDir, ["checkout", task.branch!]);
   const first = await git(task.repoDir, ["rev-parse", task.branch!]);
+  if (narrow) await git(task.repoDir, ["branch", narrow]);
+  const published = narrow ?? task.branch!;
   const scenario = {
     id: "desktop-journey",
     source: "Turning on the managed switch stops every remote connection.",
@@ -79,7 +81,7 @@ async function approvedAtFirstVersion() {
         access: "The app's sign-in where the project lives",
         preChange: false,
         prerequisitePublication: true,
-        publication: { repoId: task.repoId!, branch: task.branch! },
+        publication: { repoId: task.repoId!, branch: published },
       },
     },
     { head: first },
@@ -143,6 +145,20 @@ describe("open_change under a branch's publication approval", () => {
             (event.data as { validation: { head?: string } }).validation.head === second,
         ),
     ).toBe(true);
+  });
+
+  it("opens the draft from the branch open_change publishes when the approval names it and the record names another", async () => {
+    // INF-10458's shape: its approvals name a narrower branch than its record's.
+    const narrow = "inf/managed-remote-access-narrow-d71d";
+    const { tasks, service, forge, task, first } = await approvedAtFirstVersion(narrow);
+    expect(task.branch).not.toBe(narrow);
+    forge.opened = { ...forge.opened, headSha: first };
+    await service.publication.open(task.id, { ...input, branch: narrow });
+    expect(forge.calls.filter((call) => call.startsWith("openChange"))).toEqual([
+      `openChange ${narrow} ${input.title}`,
+    ]);
+    expect(forge.drafts).toEqual([true]);
+    expect(tasks.get(task.id)!.delivery!.liveValidation!.permissions[0]?.state).toBe("succeeded");
   });
 
   it("takes no publication approval at a later version the reviewer has not cleared", async () => {

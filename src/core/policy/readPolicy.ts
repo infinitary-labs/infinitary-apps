@@ -542,12 +542,13 @@ type RegistryKeyRead = {
 const LIST_ENTRY = /^[1-9][0-9]*$/;
 
 /**
- * The list keys the Group Policy templates write, which the editor empties
- * rather than removes (docs-site/public/policy/Infinitary.admx).
+ * The allow list the Group Policy template writes as a list policy, whose key
+ * the editor empties rather than removes (docs-site/public/policy/Infinitary.admx).
+ * The template's other list, `policyKeys`, reads its emptied key as no keys
+ * where the address is read (`addressConfigOf`).
  */
 const TEMPLATE_LIST_KEYS: ReadonlySet<string> = new Set([
   "allowRemoteAccess" satisfies keyof typeof POLICY_KEY_RULES,
-  POLICY_SIGNING_KEYS_KEY,
 ]);
 
 /**

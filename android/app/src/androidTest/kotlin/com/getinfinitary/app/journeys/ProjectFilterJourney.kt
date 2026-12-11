@@ -173,12 +173,17 @@ class ProjectFilterJourney : Journey() {
 
     /**
      * A card that arrived while Tasks was shown floats its notice over the top of the list, where the search button
-     * sits: a tap there opens the card on Home. A person swipes it away first, as it is dismissed by a swipe up.
+     * sits: a tap there opens the card on Home. A person swipes it away first, as it is dismissed by a swipe aside or up.
      */
     private fun dismissNotice() {
         val notice = waitFor(By.res("phone-notice"), 2_000) ?: return
-        notice.fling(Direction.UP)
-        requireGone(By.res("phone-notice"), "A swipe up dismisses the new card's notice")
+        // A fling's few quick events can end before the drag passes the touch slop, which the app reads as a press. A
+        // slow drag sideways, many small steps across the notice, always passes it and the 60 dp the app asks to dismiss.
+        val bounds = notice.visibleBounds
+        val y = bounds.centerY()
+        val to = (bounds.centerX() - bounds.width()).coerceAtLeast(2)
+        device.swipe(bounds.centerX(), y, to, y, SWIPE_STEPS)
+        requireGone(By.res("phone-notice"), "A swipe aside dismisses the new card's notice")
     }
 
     /** Types `words` in the message box and sends them, returning the message as the computer received it (`heard`). */
@@ -289,5 +294,6 @@ class ProjectFilterJourney : Journey() {
 
     private companion object {
         const val SHEET_SCROLLS = 6
+        const val SWIPE_STEPS = 40
     }
 }

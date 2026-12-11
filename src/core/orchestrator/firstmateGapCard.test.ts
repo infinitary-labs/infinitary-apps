@@ -363,16 +363,17 @@ describe("INF-11899 part G: one gap is asked on one card at a time", () => {
     const h = await gapsRecorded();
     const cardId = firstmateCard(h);
     const before = JSON.stringify(h.permissions());
-    await expect(
-      h.specs[0]?.onCard?.({
-        title: "Proceed without the outgoing check?",
-        body: "<p>You chose no more live trials, so this check has no live run.</p>",
-        actions: [ACCEPT, HOLD],
-        validationDecision: { request: GAP_IDS[0] as string, action: ACCEPT.id },
-      }),
-    ).rejects.toThrow(
+    const builderCard = h.specs[0]?.onCard?.({
+      title: "Proceed without the outgoing check?",
+      body: "<p>You chose no more live trials, so this check has no live run.</p>",
+      actions: [ACCEPT, HOLD],
+      validationDecision: { request: GAP_IDS[0] as string, action: ACCEPT.id },
+    });
+    await expect(builderCard).rejects.toThrow(
       `${GAP_IDS[0]} is already asked on card ${cardId}, which is still up, and the captain answers it there.`,
     );
+    // The first mate's card is not the builder's to revise or close.
+    await expect(builderCard).rejects.not.toThrow("That card is yours");
     // A second card of the first mate's own may be told to revise its first;
     // with every gap asked, the route names where, not a gap to record.
     const second = () =>
@@ -393,5 +394,21 @@ describe("INF-11899 part G: one gap is asked on one card at a time", () => {
     h.supervisor.cardActions.act(cardId, ACCEPT.id, "chrome", tickedClick([GAP_IDS[0] as string]));
     await tick();
     expect(h.stateOf(GAP_IDS[0] as string)).toBe("approved");
+  });
+
+  it("tells the builder to revise its own gap card when its second card asks the same gap", async () => {
+    const h = await gapsRecorded();
+    const card = await builderGapCard(h);
+    const before = JSON.stringify(h.permissions());
+    const second = h.specs[0]?.onCard?.({
+      title: "Proceed without the outgoing check, again?",
+      body: "<p>This check still has no live run.</p>",
+      actions: [ACCEPT, HOLD],
+      validationDecision: { request: GAP_IDS[0] as string, action: ACCEPT.id },
+    });
+    await expect(second).rejects.toThrow(
+      `${GAP_IDS[0]} is already asked on card ${card.id}, which is still up, and the captain answers it there. That card is yours: revise it, or close it and ask the gap here.`,
+    );
+    expect(JSON.stringify(h.permissions())).toBe(before);
   });
 });

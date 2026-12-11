@@ -9,6 +9,12 @@ import SwiftUI
 struct PhoneTaskTimelineView: View {
     let time: PhoneTaskTime
     @State private var picked: PhoneTaskTime.Lane?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Large text leaves no room beside the track, so each lane's name and total sit on a line above its track.
+    private var stacked: Bool { typeSize >= .xxxLarge }
+    private var trackStart: CGFloat { stacked ? 4 : Self.label + PhoneTheme.space2 + 4 }
+    private var trackEnd: CGFloat { stacked ? 4 : Self.total + PhoneTheme.space2 + 4 }
 
     var body: some View {
         let whole = time.wholeWords
@@ -23,14 +29,14 @@ struct PhoneTaskTimelineView: View {
                 Spacer(minLength: PhoneTheme.space2)
                 Text(time.end()).accessibilityIdentifier("task-time-clock-end")
             }.font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
-                .padding(.leading, Self.label + PhoneTheme.space2).padding(.trailing, Self.total + PhoneTheme.space2)
+                .padding(.leading, trackStart).padding(.trailing, trackEnd)
                 .accessibilityHidden(true)
             VStack(spacing: 0) {
                 ForEach(time.lanes, id: \.lane) { lane in row(lane) }
             }.accessibilityElement(children: .contain).accessibilityLabel(PhoneMessages.taskTimeTitle())
             if let lane = time.lanes.first(where: { $0.lane == picked }) {
                 Text(time.stretches(lane)).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
-                    .fixedSize(horizontal: false, vertical: true).padding(.leading, Self.label + PhoneTheme.space2)
+                    .fixedSize(horizontal: false, vertical: true).padding(.leading, trackStart)
                     .accessibilityIdentifier("task-time-stretches")
             }
             Text(PhoneMessages.taskTimeOverlap()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
@@ -45,19 +51,38 @@ struct PhoneTaskTimelineView: View {
     private func row(_ lane: PhoneTaskTime.LaneRead) -> some View {
         let current = picked == lane.lane
         return Button { picked = current ? nil : lane.lane } label: {
-            HStack(spacing: PhoneTheme.space2) {
-                Text(lane.lane.words).font(PhoneFont.summary).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
-                    .frame(width: Self.label, alignment: .leading)
-                track(lane)
-                Text(PhoneTaskTime.length(lane.totalMs)).font(PhoneFont.data).foregroundStyle(PhoneTheme.secondary)
-                    .lineLimit(1).frame(width: Self.total, alignment: .trailing)
-                    .accessibilityIdentifier("task-time-total")
+            Group {
+                if stacked {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: PhoneTheme.space2) {
+                            name(lane).frame(maxWidth: .infinity, alignment: .leading)
+                            total(lane)
+                        }
+                        track(lane)
+                    }.padding(.vertical, 6)
+                } else {
+                    HStack(spacing: PhoneTheme.space2) {
+                        name(lane).frame(width: Self.label, alignment: .leading)
+                        track(lane)
+                        total(lane).frame(width: Self.total, alignment: .trailing)
+                    }
+                }
             }.padding(.horizontal, 4).frame(minHeight: 44)
                 .background(current ? PhoneTheme.raised : .clear, in: RoundedRectangle(cornerRadius: 6))
                 .contentShape(Rectangle())
         }.buttonStyle(.plain)
             .accessibilityElement(children: .ignore).accessibilityLabel(PhoneTaskTime.laneRead(lane))
             .accessibilityAddTraits(current ? .isSelected : []).accessibilityIdentifier("task-time-lane-\(lane.lane.rawValue)")
+    }
+
+    private func name(_ lane: PhoneTaskTime.LaneRead) -> some View {
+        Text(lane.lane.words).font(PhoneFont.summary).foregroundStyle(PhoneTheme.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func total(_ lane: PhoneTaskTime.LaneRead) -> some View {
+        Text(PhoneTaskTime.length(lane.totalMs)).font(PhoneFont.data).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
+            .accessibilityIdentifier("task-time-total")
     }
 
     /// The lane's stretches as bars on the shared track, each at its place in the whole.

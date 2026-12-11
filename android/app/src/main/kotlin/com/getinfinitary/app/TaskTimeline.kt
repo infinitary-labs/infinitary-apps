@@ -23,9 +23,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -36,7 +38,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -47,6 +48,9 @@ import kotlin.math.max
 /** The label column and the totals column, as the Mac's grid keeps them, narrowed to a phone's width. */
 private val LABEL = 116.dp
 private val TOTAL = 64.dp
+
+/** The text scale past which a lane's name and total move above its track. */
+private const val STACK_SCALE = 1.3f
 
 /**
  * A task record's Timeline tab, the iPhone's `PhoneTaskTimelineView` and the Mac's `TaskTimelineView`
@@ -69,33 +73,49 @@ internal fun TimelineContent(time: PhoneTaskTime) {
             },
             style = PhoneFonts.subheadline, color = palette.secondary, modifier = Modifier.testTag("task-time-whole"),
         )
-        Row(Modifier.fillMaxWidth().padding(start = LABEL + PhoneTheme.space2, end = TOTAL + PhoneTheme.space2).clearAndSetSemantics {}) {
+        // Large text leaves no room beside the track, so each lane's name and total sit on a line above its track.
+        val stacked = LocalDensity.current.fontScale > STACK_SCALE
+        val trackStart = if (stacked) 4.dp else LABEL + PhoneTheme.space2 + 4.dp
+        val trackEnd = if (stacked) 4.dp else TOTAL + PhoneTheme.space2 + 4.dp
+        Row(Modifier.fillMaxWidth().padding(start = trackStart, end = trackEnd).clearAndSetSemantics {}) {
             Text(time.moment(time.from), style = PhoneFonts.mono, color = palette.muted, modifier = Modifier.weight(1f))
             Text(time.end(), style = PhoneFonts.mono, color = palette.muted)
         }
         Column(Modifier.fillMaxWidth().semantics { contentDescription = PhoneMessages.taskTimeTitle() }) {
             for (lane in time.lanes) {
                 val on = picked == lane.lane.raw
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(6.dp))
-                        .background(if (on) palette.raised else androidx.compose.ui.graphics.Color.Transparent)
-                        .clickable(role = Role.Button) { picked = if (on) null else lane.lane.raw }
-                        .semantics { contentDescription = PhoneTaskTime.laneRead(lane); selected = on }
-                        .testTag("task-time-lane-${lane.lane.raw}").padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
-                ) {
-                    Text(lane.lane.words, style = PhoneFonts.subheadline, color = palette.secondary, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis, modifier = Modifier.width(LABEL).clearAndSetSemantics {})
-                    Track(time, lane, Modifier.weight(1f))
+                val row = Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(6.dp))
+                    .background(if (on) palette.raised else Color.Transparent)
+                    .clickable(role = Role.Button) { picked = if (on) null else lane.lane.raw }
+                    .semantics { contentDescription = PhoneTaskTime.laneRead(lane); selected = on }
+                    .testTag("task-time-lane-${lane.lane.raw}").padding(horizontal = 4.dp)
+                val name = @Composable { modifier: Modifier ->
+                    Text(lane.lane.words, style = PhoneFonts.subheadline, color = palette.secondary, modifier = modifier.clearAndSetSemantics {})
+                }
+                val total = @Composable { modifier: Modifier ->
                     Text(PhoneTaskTime.length(lane.totalMs), style = PhoneFonts.mono, color = palette.secondary, maxLines = 1,
-                        textAlign = TextAlign.End, modifier = Modifier.width(TOTAL).clearAndSetSemantics {})
+                        textAlign = TextAlign.End, modifier = modifier.clearAndSetSemantics {})
+                }
+                if (stacked) {
+                    Column(row.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+                            name(Modifier.weight(1f))
+                            total(Modifier)
+                        }
+                        Track(time, lane, Modifier.fillMaxWidth())
+                    }
+                } else {
+                    Row(row, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+                        name(Modifier.width(LABEL))
+                        Track(time, lane, Modifier.weight(1f))
+                        total(Modifier.width(TOTAL))
+                    }
                 }
             }
         }
         time.lanes.firstOrNull { it.lane.raw == picked }?.let { lane ->
             Text(time.stretches(lane), style = PhoneFonts.mono, color = palette.muted,
-                modifier = Modifier.padding(start = LABEL + PhoneTheme.space2).testTag("task-time-stretches"))
+                modifier = Modifier.padding(start = trackStart).testTag("task-time-stretches"))
         }
         Text(PhoneMessages.taskTimeOverlap(), style = PhoneFonts.caption, color = palette.muted)
     }

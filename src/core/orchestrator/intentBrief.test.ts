@@ -35,7 +35,7 @@ import {
   withoutDeliveryLine,
   withoutOriginReadLine,
 } from "./intentBrief";
-import { outgrownPlanRules } from "./reviewBrief";
+import { outgrownPlanRules, PUSH_CONDITION_CONFIRM, PUSH_CONDITION_OWED } from "./reviewBrief";
 
 describe("parseSpawnIntent", () => {
   it("normalizes a full intent", () => {
@@ -560,6 +560,75 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     });
     expect(afterPass).toContain("Review only the difference between that passed version");
     expect(afterPass).not.toContain(outgrownPlanRules());
+  });
+
+  // INF-11899's plan, part c: a check the project requires before a push, such as the
+  // repeated rounds of edited tests, holds the push, never the code. A code round clears
+  // the code while it runs and names it owed; the read that hands the change to its
+  // delivery confirms it passed at that exact head, and a missing pass there is a finding.
+  describe("a check the project requires before a push", () => {
+    const intent = { goal: "g", userWords: "make the meter test stop flaking" };
+    const earlier = "fedcba9876543210fedcba9876543210fedcba98";
+    const run = {
+      kind: "run" as const,
+      id: "meter-live-1",
+      head: facts.headSha,
+      scenarioRevision: 1,
+      revision: 1,
+      deviceId: null,
+      at: 40,
+      completion: "complete" as const,
+      verdict: "go" as const,
+      reason: "The meter read the queue after its flush.",
+      observations: [],
+      evidence: [],
+    };
+    const proven = { ...emptyValidation(), scenarioRevision: 1, runs: [run] };
+
+    it("is named owed in a code round, never held as a finding", () => {
+      const rounds = [
+        renderReviewBrief(intent, "direct-pr", facts),
+        renderReviewBrief(intent, "direct-pr", {
+          ...facts,
+          validation: { ...emptyValidation(), scenarioRevision: 1 },
+        }),
+        // A re-review after a code pass but before any proof run still precedes the proof read.
+        renderReviewBrief(intent, "direct-pr", { ...facts, passedHead: earlier }),
+      ];
+      for (const brief of rounds) {
+        expect(brief).toContain(
+          "it is never a finding and never holds code clearance; name each such check once, in one line of your report text opening with Owed before the push:",
+        );
+        expect(brief).not.toContain(PUSH_CONDITION_CONFIRM);
+        expect(brief).toContain(
+          "report missing evidence as a finding instead of running anything yourself, except a check the project requires before a push, which the push condition below governs.",
+        );
+      }
+    });
+
+    it("is confirmed at the exact head by the read before the push, a missing pass being a finding", () => {
+      const reads = [
+        renderReviewBrief(intent, "direct-pr", {
+          ...facts,
+          passedHead: facts.headSha,
+          validation: proven,
+        }),
+        renderReviewBrief(intent, "direct-pr", {
+          ...facts,
+          passedHead: earlier,
+          validation: proven,
+        }),
+      ];
+      for (const brief of reads) {
+        expect(brief).toContain(
+          "A check whose result there is missing, still running, failed or from another version is a finding that blocks: severity error, action auto-fix",
+        );
+        expect(brief).not.toContain(PUSH_CONDITION_OWED);
+      }
+      expect(reads[0]).toContain(
+        "keep code clear unless the proof shows a defect in the code or a check the push condition below names has no pass at this version.",
+      );
+    });
   });
 
   // INF-4201 piece 2 (the captain's approved plan): a reviewer reads the record's current

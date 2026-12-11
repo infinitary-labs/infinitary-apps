@@ -299,12 +299,12 @@ function gapRoute(
 ): string {
   const state = task.delivery?.liveValidation;
   const byVersion = new Map<string, string[]>();
-  const elsewhere: string[] = [];
+  const onOpenCards: string[] = [];
   for (const item of state?.permissions ?? []) {
     if (item.request.kind !== "gap" || item.state !== "requested" || !state) continue;
     if (!standingGap(state, item)) continue;
     if (item.decision && asks(item.decision.card, item.decision.action)) {
-      elsewhere.push(`${item.request.id} on ${item.decision.card}`);
+      onOpenCards.push(`${item.request.id} on ${item.decision.card}`);
       continue;
     }
     byVersion.set(item.request.head, [
@@ -317,5 +317,5 @@ function gapRoute(
     ([head, ids]) => `${ids.join(", ")} (version ${head.slice(0, 7)})`,
   );
   // i18n-exempt: served only to the first mate's model
-  return ` To accept ${handle}'s proof gaps, show your card with task_id ${task.id} and validation_request naming its recorded gap requests of one version (one as request, the rest in gaps); the captain's click there records the ticked exceptions, as its builder's gap card does.${versions.length ? ` Gap requests a card can ask now: ${versions.join("; ")}.` : elsewhere.length ? "" : " No gap request can be asked now: its builder records an inconclusive run and a gap request first."}${elsewhere.length ? ` Already asked on a card still up, where the captain answers: ${elsewhere.join(", ")}.` : ""}`;
+  return ` To accept ${handle}'s proof gaps, show your card with task_id ${task.id} and validation_request naming its recorded gap requests of one version (one as request, the rest in gaps); the captain's click there records the ticked exceptions, as its builder's gap card does.${versions.length ? ` Gap requests a card can ask now: ${versions.join("; ")}.` : onOpenCards.length ? "" : " No gap request can be asked now: its builder records an inconclusive run and a gap request first."}${onOpenCards.length ? ` Already asked on a card still up, where the captain answers: ${onOpenCards.join(", ")}.` : ""}`;
 }

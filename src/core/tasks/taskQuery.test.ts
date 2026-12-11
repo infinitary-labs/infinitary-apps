@@ -492,6 +492,7 @@ describe("the tasks query's time field", () => {
           observations: cards.observationsForTask(record.id),
           turns: [],
           runs: [],
+          runningTurnFrom: null,
           now,
         }),
     };

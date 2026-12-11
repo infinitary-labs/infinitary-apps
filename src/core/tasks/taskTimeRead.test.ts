@@ -155,6 +155,7 @@ describe("a task's time, read from its records", () => {
       observations: cardStore.observationsForTask("harbour"),
       turns: [{ from: at(5), to: at(35) }],
       runs: [],
+      runningTurnFrom: null,
       now: at(500),
     });
 
@@ -237,6 +238,7 @@ describe("a task's time, read from its records", () => {
       observations: cardStore.observationsForTask("soundings"),
       turns: [{ from: at(2), to: at(30) }],
       runs,
+      runningTurnFrom: null,
       now: at(60),
     });
 
@@ -253,7 +255,7 @@ describe("a task's time, read from its records", () => {
 
   // The captain's answer on this change's review: "Working runs to now while
   // the record says the turn runs".
-  it("runs the newest turn to now while the record says the turn runs, and to its last line once it ends", () => {
+  it("runs the turn the record says runs from its own start to now, leaving earlier turns as recorded", () => {
     const { tasks, setClock } = world();
     setClock(0);
     seedTask(tasks, {
@@ -262,9 +264,10 @@ describe("a task's time, read from its records", () => {
       intent: { goal: "Calibrate the tide gauge.", userWords: "Calibrate the tide gauge." },
       status: "idle",
     });
+    // Two turns are in its session; a third began at 45 minutes, by the
+    // supervisor's turn clock, and has written no session line yet.
     tasks.turns.setActivity("tidegauge", "running");
-    // Its session's last line is at 30 minutes; a long command runs past it.
-    const read = () => {
+    const read = (runningTurnFrom: number | null) => {
       const record = tasks.get("tidegauge");
       if (!record) throw new Error("no record");
       return taskTimeFrom({
@@ -277,22 +280,29 @@ describe("a task's time, read from its records", () => {
           { from: at(20), to: at(30) },
         ],
         runs: [],
+        runningTurnFrom,
         now: at(60),
       });
     };
-    expect(minutesOf(read(), "working")).toEqual([
-      [0, 10],
-      [20, 60],
-    ]);
-    expect(minutesOf(read(), "nothing-recorded")).toEqual([[10, 20]]);
-    tasks.turns.setActivity("tidegauge", "idle");
-    expect(minutesOf(read(), "working")).toEqual([
+    expect(minutesOf(read(at(45)), "working")).toEqual([
       [0, 10],
       [20, 30],
+      [45, 60],
     ]);
-    expect(minutesOf(read(), "nothing-recorded")).toEqual([
+    expect(minutesOf(read(at(45)), "nothing-recorded")).toEqual([
+      [10, 20],
+      [30, 45],
+    ]);
+    // With no turn clock held here, nothing is added.
+    expect(minutesOf(read(null), "nothing-recorded")).toEqual([
       [10, 20],
       [30, 60],
+    ]);
+    // Once the record says the turn ended, its session lines alone count.
+    tasks.turns.setActivity("tidegauge", "idle");
+    expect(minutesOf(read(at(45)), "working")).toEqual([
+      [0, 10],
+      [20, 30],
     ]);
   });
 
@@ -323,6 +333,7 @@ describe("a task's time, read from its records", () => {
         { from: at(25), to: at(40) },
       ],
       runs: [],
+      runningTurnFrom: null,
       now: at(60),
     });
     expect(minutesOf(time, "waiting-in-line")).toEqual([[10, 25]]);
@@ -386,6 +397,7 @@ describe("a task's time, read from its records", () => {
       observations: [],
       turns: [],
       runs: [],
+      runningTurnFrom: null,
       now: at(40),
     });
     expect(minutesOf(time, "merging")).toEqual([[10, 20]]);
@@ -424,6 +436,7 @@ describe("a task's time, read from its records", () => {
           ageMs: 5 * MIN,
         },
       ],
+      runningTurnFrom: null,
       now: at(30),
     });
     expect(minutesOf(time, "waiting-in-line")).toEqual([]);

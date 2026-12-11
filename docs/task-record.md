@@ -181,7 +181,7 @@ Each kind of record gives spans, and a fixed table (`RECORD_LANE`) puts each kin
 
 | Record | Read from | Lane |
 | --- | --- | --- |
-| A crewmate's turn | its kept sessions, from a message it was sent to its last line before the next (`CrewTurnSpans`, `src/core/tasks/crewTurnSpans.ts`, through the Crewmate tab's own capped session followers); while the open task's `activity` is `running`, the newest turn runs to now | Working |
+| A crewmate's turn | its kept sessions, from a message it was sent to its last line before the next (`CrewTurnSpans`, `src/core/tasks/crewTurnSpans.ts`, through the Crewmate tab's own capped session followers); while the open task's `activity` is `running`, the running turn also runs from its start on the supervisor's turn clock to now | Working |
 | Pull request checks | `ci` events, from a pending reading to the next one that is not | Checks |
 | A declared heavy run | the computer's line, from its start while it runs | Checks |
 | A review task | a review child, from its creation to its close | Review |

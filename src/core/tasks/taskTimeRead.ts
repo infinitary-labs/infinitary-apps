@@ -25,6 +25,8 @@ export type TaskTimeSources = {
   turns: readonly TaskTimeSpan[];
   /** The task's runs in its computer's line from a fresh reading, while the task is open. */
   runs: readonly LoadRun[];
+  /** When the crewmate's running turn began, by the supervisor's turn clock; null with none held. */
+  runningTurnFrom: number | null;
   now: number;
 };
 
@@ -146,21 +148,22 @@ function runSpans(runs: readonly LoadRun[], now: number): TimeRecordSpan[] {
 }
 
 /**
- * The crewmate's turns. While the open task's record says a turn runs
- * (`activity` running, set at its start and cleared at its end), the newest
- * turn runs to now, as other running records do: a turn between session
- * lines, such as one waiting on a long command, is still working.
+ * The crewmate's turns as its sessions recorded them. While the open task's
+ * record says a turn runs (`activity` running), that turn also runs from its
+ * own start on the supervisor's turn clock to now, as other running records
+ * do: a turn between session lines, such as one waiting on a long command,
+ * is still working. The turn clock, never the newest session turn, gives the
+ * start, since a turn just begun has written no session line yet.
  */
 function turnSpans(sources: TaskTimeSources): TimeRecordSpan[] {
-  const running = sources.record.closedAt === null && sources.record.activity === "running";
-  const last = sources.turns.length - 1;
-  return sources.turns.map(
-    (turn, index): TimeRecordSpan => ({
-      record: "crew-turn",
-      from: turn.from,
-      to: running && index === last ? null : turn.to,
-    }),
+  const recorded = sources.turns.map(
+    (turn): TimeRecordSpan => ({ record: "crew-turn", from: turn.from, to: turn.to }),
   );
+  const from = sources.runningTurnFrom;
+  const running = sources.record.closedAt === null && sources.record.activity === "running";
+  return running && from !== null
+    ? [...recorded, { record: "crew-turn", from, to: null }]
+    : recorded;
 }
 
 /** Each record's span, by the kind of record it is (`RECORD_LANE` gives its lane). */

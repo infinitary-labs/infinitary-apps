@@ -39,6 +39,8 @@ export type LateTaskFacts = Partial<
 > & {
   /** The task's runs in its computer's heavy-run line, from a fresh reading. */
   loadRuns?: (record: TaskRecord) => LoadRun[];
+  /** When the crewmate's running turn began, from the supervisor's turn clock; null with no turn running here. */
+  turnStartedAt?: (record: TaskRecord) => number | null;
   /** Task readers can run during async boot, before the supervisor restores the stack. */
   cardStack?: Pick<CrewSupervisor, "cards" | "cardActions">;
 };
@@ -94,6 +96,7 @@ export function startHomeTaskProtocol({
       observations: cardStore.observationsForTask(record.id),
       turns: crewTurns.of(record),
       runs: late.loadRuns?.(record) ?? [],
+      runningTurnFrom: late.turnStartedAt?.(record) ?? null,
       now: Date.now(),
     });
   const taskProtocol = new TaskProtocol({

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "trim-crewmate-prompt-headroom",
+      "reason": "Shortens the crewmate's served prompt notes and tool descriptions back under its fixed-context budget; no result a person notices changes."
+    }
+  ]
+}

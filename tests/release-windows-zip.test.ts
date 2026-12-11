@@ -102,7 +102,7 @@ describe("the Windows app zip on every release", () => {
         step,
       );
     expect(command, "the build step's electron-builder command").not.toBeNull();
-    const targets = command?.[1].split(" ") ?? [];
+    const targets = command?.[1]?.split(" ") ?? [];
     expect(targets).toEqual(["nsis", "zip"]);
     const option = (key: string) =>
       new RegExp(`-c\\.${key.replace(".", "\\.")}='([^']+)'`).exec(command?.[0] ?? "")?.[1];

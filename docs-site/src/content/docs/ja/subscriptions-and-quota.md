@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "bbc9e5e68e4e4f7e"
+    "d608133600d87806"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -130,6 +130,7 @@ Infinitary は各コンピュータで Antigravity CLI がサインインして�
 Antigravity CLI がまだサインインしていない場合は、**Google でサインイン** で Antigravity CLI 自身のサインインが始まります。Google のリンクを開き、コードを設定に貼り付けてください。作業用コンピュータの場合はホームで行います。
 各コンピュータでつなぐ Antigravity アカウントは 1 つで、あなた自身の Google AI プランである必要があります。その行にはプランのティアとあなたが付けた名前が表示され、Google アドレスは表示されません。
 別の Google アカウントを使うには、そのコンピュータで Antigravity CLI をそのアカウントでサインインしてください。Infinitary はそれに従います。
+先にそのコンピュータの Antigravity の作業をすべて止めてください。動作中の Antigravity CLI が前のアカウントを書き戻すことがあります。
 1 台のコンピュータで複数の Antigravity アカウントをつないでいた場合、Infinitary はアクティブなアカウントを残してほかを削除し、保存していた Antigravity のサインインを削除して、カードでそのことを知らせます。
 Infinitary は起動時、数時間ごと、設定の **インテリジェンス** を開いたときに、メッセージを送らずにプランで使える Gemini モデルを Antigravity に尋ねるため、Google がプランに追加したモデルは自動で表示されます。
 Antigravity の Orchestrator モデルは Antigravity 内でのみ動作するため、対象外です。

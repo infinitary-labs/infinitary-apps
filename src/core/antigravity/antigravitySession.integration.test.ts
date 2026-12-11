@@ -1,9 +1,17 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
 import { PolicyLocked } from "@shared/managedPolicy";
+import { runAntigravityMultiAccount } from "@shared/providers";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AgyScenario } from "../../../tests/helpers/agyStandIn";
@@ -408,6 +416,41 @@ describe("an Antigravity crewmate", () => {
     expect(started.map((entry) => entry.started)).toEqual([{ geminiDir: own }]);
     expect(own.startsWith(run.personHome)).toBe(false);
     expect(statSync(own).mode & 0o777).toBe(0o700);
+  });
+
+  it("on agy's own sign-in, links the crewmate's folder to agy's token file only while its program runs", async () => {
+    // Intent: the captain's words "our antigravity integration should just
+    // use whatever sign-in that lives with their agy cli. we should not
+    // separately manage sign-ins": once the program ends, the task's folder
+    // keeps no name for agy's token, which on Windows is a hard link that
+    // would keep the token's bytes after agy signs out or replaces its file.
+    const home = scratchDir("infinitary-agy-own-home-");
+    const ownToken = join(home, ".gemini", "antigravity-cli", "antigravity-oauth-token");
+    mkdirSync(join(ownToken, ".."), { recursive: true });
+    writeFileSync(ownToken, "agy's own");
+    const homeWas = process.env.HOME;
+    process.env.HOME = home;
+    runAntigravityMultiAccount(false);
+    try {
+      const run = setUp({ turns: [[{ say: "One." }]] });
+      const session = await run.start();
+      await session.prompt("Begin.");
+      const linked = join(
+        run.recordDir,
+        "antigravity",
+        "antigravity-cli",
+        "antigravity-oauth-token",
+      );
+      expect(realpathSync(linked)).toBe(realpathSync(ownToken));
+      open.splice(open.indexOf(session), 1);
+      session.dispose();
+      await session.closed();
+      await expect.poll(() => existsSync(linked)).toBe(false);
+      expect(readFileSync(ownToken, "utf8")).toBe("agy's own");
+    } finally {
+      runAntigravityMultiAccount(true);
+      process.env.HOME = homeWas;
+    }
   });
 
   it("tells a Windows crewmate that its commands run in PowerShell and task commands run by name", async () => {

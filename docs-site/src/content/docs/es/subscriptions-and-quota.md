@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "bbc9e5e68e4e4f7e"
+    "d608133600d87806"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -130,6 +130,7 @@ Infinitary usa la cuenta de Google con la que Antigravity CLI ha iniciado sesió
 Si Antigravity CLI aún no ha iniciado sesión, **Iniciar sesión con Google** inicia su propio inicio de sesión: abre el enlace de Google y pega el código en Ajustes, en el ordenador principal si es un ordenador de trabajo.
 Cada ordenador conecta una cuenta de Antigravity, que debe ser tu propio plan de Google AI, y su fila muestra el nivel de tu plan y el nombre que le pongas, nunca tu dirección de Google.
 Para usar otra cuenta de Google, inicia sesión en Antigravity CLI con esa cuenta en el ordenador; Infinitary la sigue.
+Detén antes cualquier trabajo de Antigravity en esa computadora, porque un Antigravity CLI en marcha puede volver a escribir la cuenta anterior.
 Si habías conectado más de una cuenta de Antigravity en un ordenador, Infinitary conserva la activa, quita las demás, borra los inicios de sesión de Antigravity que había guardado y una tarjeta lo indica.
 Infinitary pregunta a Antigravity qué modelos Gemini ofrece tu plan al iniciarse, cada pocas horas y cuando abres **Inteligencia** en Ajustes, sin enviar ningún mensaje, así que un modelo que Google añada a tu plan aparece por sí solo.
 Los modelos Orchestrator de Antigravity se omiten porque solo funcionan dentro de Antigravity.

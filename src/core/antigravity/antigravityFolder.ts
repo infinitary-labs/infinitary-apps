@@ -224,6 +224,20 @@ export function linkAgyOwnSignIn(
 }
 
 /**
+ * Takes down what `linkAgyOwnSignIn` put in a folder of the app's own, once
+ * the run it served has ended: on Windows the link is a hard link, which
+ * would keep agy's token bytes in the app's folder after agy signs out or
+ * replaces its file. Removing the name leaves agy's own file as it is.
+ */
+export function dropAgyOwnSignInLink(geminiDir: string): void {
+  try {
+    rmSync(antigravityTokenFile(geminiDir), { force: true });
+  } catch {
+    // A file still held open on Windows goes at the next run's link.
+  }
+}
+
+/**
  * The base environment every agy run shares: automatic updates off (agy 1.5.23
  * to 1.5.25 turn updates off only for "true", never "1") and account info hidden.
  */

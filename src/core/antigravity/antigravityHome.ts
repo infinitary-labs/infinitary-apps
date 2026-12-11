@@ -3,6 +3,7 @@ import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
 import type { ModelCheckOutcome } from "@shared/modelCheck";
 import type { QuotaSnapshotView } from "@shared/quota";
+import type { AntigravityMoved } from "@shared/signIns";
 import type { ServedModels } from "../models/servedModels";
 import type { AccountVault } from "../pi/accountVault";
 import type { PushedQuotaStore } from "../quota/pushedQuota";
@@ -70,6 +71,8 @@ export class AntigravityHome {
   private checks: Promise<void> | undefined;
   /** This start's move onto one account (`settleAntigravityAccounts`), begun in `connect`. */
   private settling: Promise<AntigravitySettled | undefined> = Promise.resolve(undefined);
+  /** What that move did, once it ended with something moved. */
+  private movedNow: AntigravityMoved | undefined;
 
   /**
    * Stand-ins for the program a test plays: its conversations, its usage
@@ -120,6 +123,10 @@ export class AntigravityHome {
         `one-account move failed: ${caught instanceof Error ? caught.message : String(caught)}`,
       );
       return undefined;
+    });
+    void this.settling.then((settled) => {
+      if (settled)
+        this.movedNow = { label: settled.label, removed: settled.removed, at: Date.now() };
     });
     this.quota = quota;
     this.noteCutOff = noteCutOff;
@@ -194,6 +201,11 @@ export class AntigravityHome {
    */
   settled(): Promise<AntigravitySettled | undefined> {
     return this.settling;
+  }
+
+  /** What this start's move did, as the computer's sign-ins report says it; absent until it moved something. */
+  moved(): AntigravityMoved | undefined {
+    return this.movedNow;
   }
 
   /**

@@ -47,6 +47,7 @@ import { resolveAgyExecutable } from "./agyExecutable";
 import {
   applyAntigravityLink,
   buildAgyFolderLaunch,
+  dropAgyOwnSignInLink,
   hasAntigravityTokenFile,
   linkAgyOwnSignIn,
   unlinkAntigravityToken,
@@ -492,6 +493,7 @@ export class AntigravitySession implements ModelSession {
         : undefined;
     let launch = found;
     let launchEnv = env;
+    let ownSignInLink: string | undefined;
     if (accountGeminiDir) {
       if (!hasAntigravityTokenFile(accountGeminiDir)) throw signedOut();
       const crewHome = await antigravityCrewHome(this.recordDir);
@@ -509,8 +511,10 @@ export class AntigravitySession implements ModelSession {
       const crewHome = await antigravityCrewHome(this.recordDir);
       // On agy's own sign-in: a link to an account folder from before, or a
       // token agy's fallback wrote into the task's folder, goes first.
-      if (keepsOneAccount(ANTIGRAVITY_PROVIDER_ID)) linkAgyOwnSignIn(crewHome, env);
-      else unlinkAntigravityToken(crewHome);
+      if (keepsOneAccount(ANTIGRAVITY_PROVIDER_ID)) {
+        linkAgyOwnSignIn(crewHome, env);
+        ownSignInLink = crewHome;
+      } else unlinkAntigravityToken(crewHome);
       launch = { ...found, args: [...found.args, "--gemini-dir", crewHome] };
     }
     const acp = new AcpConnection(
@@ -518,7 +522,12 @@ export class AntigravitySession implements ModelSession {
       (method, params) => this.answerRequest(method, params),
     );
     acp.onNotification((method, params) => this.onNotification(acp, method, params));
-    acp.onExit(() => this.onExit(acp));
+    acp.onExit(() => {
+      this.onExit(acp);
+      // Only while no later program of this session has linked it again.
+      if (ownSignInLink && !this.live && (!this.startup || this.startup.acp === acp))
+        dropAgyOwnSignInLink(ownSignInLink);
+    });
     this.startup = { acp, models: new Map(), levels: new Map() };
     try {
       return await this.handshake(acp);

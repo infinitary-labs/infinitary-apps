@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import type { AccountView } from "@shared/accounts";
+import { type AccountView, asksOwnFolderSignIn } from "@shared/accounts";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { CLAUDE_PROVIDER_ID, runAntigravityMultiAccount } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
@@ -24,6 +24,7 @@ import {
   agyOwnTokenFile,
   antigravityGeminiDir,
   antigravityTokenFile,
+  dropAgyOwnSignInLink,
   linkAgyOwnSignIn,
   writeAntigravityFolder,
 } from "./antigravityFolder";
@@ -126,6 +127,12 @@ describe("rule (a): no agy run carries Infinitary's own sign-in", () => {
       expect(existsSync(runCli) && lstatSync(runCli).isSymbolicLink(), label).toBe(false);
       // The account folder's token is never followed, emptied or removed by a run.
       expect(readFileSync(accountToken, "utf8"), label).toBe(TOKEN_BYTES);
+
+      // Once the run ends, the app's folder keeps no name for agy's token,
+      // and agy's own file is as it was.
+      dropAgyOwnSignInLink(runDir);
+      expect(existsSync(token), label).toBe(false);
+      if (agyFile === "kept-as-file") expect(readFileSync(own, "utf8"), label).toBe("agy's own");
     }
     expect(cases).toBe(30);
   });
@@ -324,7 +331,7 @@ describe("rule (b): at most one Antigravity account per computer", () => {
           row(`acct_agy_${index + 1}`, ANTIGRAVITY_PROVIDER_ID, {
             pinned: pinned as boolean,
             createdAt: 10 + index,
-            ...(ownFolder ? { antigravityLogin: "own-folder" as const } : {}),
+            antigravityLogin: ownFolder ? ("own-folder" as const) : ("terminal" as const),
           }),
         );
         const others = [
@@ -367,6 +374,8 @@ describe("rule (b): at most one Antigravity account per computer", () => {
           read?.providers.find((p) => p.id === ANTIGRAVITY_PROVIDER_ID)?.oneAccount,
           label,
         ).toBe(true);
+        // The kept row asks for no sign-in into a folder of its own.
+        if (listed[0]) expect(asksOwnFolderSignIn(listed[0]), label).toBe(false);
       }
     }
     expect(cases).toBe(1 + 4 + 16 + 64);

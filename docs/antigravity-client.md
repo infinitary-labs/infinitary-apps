@@ -142,15 +142,20 @@ Connecting shows Google's terms first, whose second sentence says Infinitary use
 Otherwise it runs the program's own sign-in, `agy acp --login` with no `--gemini-dir` and no file switch, after the version question every sign-in asks; the app opens Google's link and writes the pasted code to the program, as below, and the sign-in lands where the program keeps its own, as the terminal's would.
 A row's Sign in does the same.
 The sign-in check, the offer check, a crewmate and the allowance read each run in a folder of the app's own whose token path either is absent or links to the program's own token file (`linkAgyOwnSignIn`), so a link to an account folder from before or a token the program wrote there goes first.
+That link goes when its run ends (`dropAgyOwnSignInLink`): on every system, a link on Windows being a hard link that would otherwise keep the token's bytes in the app's folder after the program signs out or replaces its file.
 Removing the account sends the program nothing and leaves its sign-in as it is.
+Pausing and resuming the account makes it active again (`pinOneActiveOnPause`), since there is no other to choose.
+Switching the program to another Google account waits until no Antigravity work runs: a running program refreshes its sign-in about hourly and can write the earlier account back (agy #1692), and the docs site says to stop that work first.
 On a Mac the system keyring is the login keychain, which several programs sharing one sign-in can race on (agy #1959, #2380); that risk is known and not handled here.
 
 A saved setup from a version with several accounts or folder sign-ins moves once, at start, before any allowance read or offer check (`settleAntigravityAccounts`, `src/core/antigravity/oneAccount.ts`, begun in `AntigravityHome.connect`).
 It keeps one account: the active one, else one already on the program's sign-in, else the oldest enabled one, else the oldest (`antigravityKeeper`).
 The kept account keeps its id, name, model slots, Use on and pin; its folder sign-in, if any, is emptied through one more hard link and then deleted with its plan tier.
 Every other Antigravity account leaves through the vault's own remove path, whose logout empties and deletes its folder sign-in and sends the program no ACP `logout`.
-At the home, a move that changed something raises one card naming the kept account, saying the saved sign-ins are deleted and, when there were others, that they are removed, with Open settings (`antigravityAgySignInCard`); a folder sign-in card an earlier run raised for those accounts comes down.
-A computer that runs work moves its own setup the same way at its start; it raises no card there.
+A move that changed something raises one card at the home for that computer, naming the kept account, saying the saved sign-ins are deleted and, when there were others, that they are removed, with Open settings (`antigravityAgySignInCard`); a folder sign-in card an earlier run raised for the removed accounts comes down.
+A computer that runs work moves its own setup the same way at its start and says so in its sign-ins report (`antigravityMoved`, to a home that lists `antigravity-moved-on-sign-ins`), and the home's card names that computer.
+The home raises the card once per move while it runs, so a home that restarts while that computer keeps running raises it once more.
+While Antigravity keeps one account no card asks to move an account into a folder of its own (`antigravityOwnFolderCard`): no account counts as on the terminal's sign-in, an older computer's row comes without its `antigravityLogin` (`oneAntigravityRow`), and a card an earlier version left up comes down at the first sync.
 A setup already on one account with no folder changes nothing, so the move runs at every start and acts once.
 
 ## Signing in

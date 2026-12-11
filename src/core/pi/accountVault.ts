@@ -66,8 +66,8 @@ import { ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
 import {
   activateAddedOneActive,
-  clearOneActivePinOnPause,
   migrateOneActivePins,
+  pinOneActiveOnPause,
   readOneActiveMigrated,
 } from "./oneActiveRegistry";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
@@ -1202,7 +1202,7 @@ export class AccountVault {
     const account = this.requireRegistryAccount(accountId);
     if (isCustomApiProvider(account.providerId)) this.pi.custom.setEnabled(accountId, enabled);
     account.enabled = enabled;
-    clearOneActivePinOnPause(this.registry, account.providerId, accountId, enabled);
+    pinOneActiveOnPause(this.registry, account.providerId, accountId, enabled);
     if (enabled && isCustomApiProvider(account.providerId))
       void this.runtimeFor(accountId).catch(() => undefined);
     this.saveRegistry();

@@ -22099,6 +22099,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Google asked that Infinitary use the sign-in Antigravity CLI keeps for itself. ${account} now runs on that sign-in, and Infinitary deleted the Antigravity sign-ins it had saved.`;
   }
+  function cardAntigravityAgySignInBodyThere(input2) {
+    const account = input2.account;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبت Google أن يستخدم Infinitary تسجيل الدخول الذي يحتفظ به Antigravity CLI لنفسه. يعمل ${account} ${where} الآن بتسجيل دخول Antigravity CLI على ذلك الحاسوب، وحذف Infinitary تسجيلات دخول Antigravity التي كان قد حفظها هناك.`;
+      case "de":
+        return `Google hat gebeten, dass Infinitary die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. ${account} ${where} läuft jetzt mit der Antigravity-CLI-Anmeldung dieses Computers, und Infinitary hat die Antigravity-Anmeldungen gelöscht, die es dort gespeichert hatte.`;
+      case "es":
+        return `Google pidió que Infinitary use el inicio de sesión que Antigravity CLI guarda para sí mismo. ${account} ${where} ahora funciona con el inicio de sesión de Antigravity CLI de esa computadora, e Infinitary borró los inicios de sesión de Antigravity que había guardado allí.`;
+      case "fr":
+        return `Google a demandé qu’Infinitary utilise la connexion qu’Antigravity CLI garde pour lui-même. ${account} ${where} fonctionne désormais avec la connexion Antigravity CLI de cet ordinateur, et Infinitary a supprimé les connexions Antigravity qu’il y avait enregistrées.`;
+      case "ja":
+        return `Google から、Infinitary は Antigravity CLI が自分で保持するサインインを使うよう求められました。${where}の ${account} はそのコンピュータの Antigravity CLI のサインインで動くようになり、Infinitary はそこに保存していた Antigravity のサインインを削除しました。`;
+      case "ko":
+        return `Google이 Infinitary가 Antigravity CLI가 직접 보관하는 로그인을 사용하도록 요청했어요. 이제 ${where}의 ${account}은(는) 그 컴퓨터의 Antigravity CLI 로그인으로 실행되고, Infinitary는 그곳에 저장해 두었던 Antigravity 로그인을 삭제했어요.`;
+      case "pt-BR":
+        return `O Google pediu que o Infinitary use o login que o Antigravity CLI guarda para si. ${account} ${where} agora funciona com o login do Antigravity CLI desse computador, e o Infinitary apagou os logins do Antigravity que tinha salvado lá.`;
+      case "ru":
+        return `Google попросил, чтобы Infinitary использовал вход, который Antigravity CLI хранит сам. Аккаунт ${account} ${where} теперь работает на входе Antigravity CLI того компьютера, а Infinitary удалил сохранённые там входы в Antigravity.`;
+      case "vi":
+        return `Google đã yêu cầu Infinitary dùng đăng nhập mà Antigravity CLI tự giữ. ${account} ${where} giờ chạy trên đăng nhập Antigravity CLI của máy tính đó, và Infinitary đã xóa các đăng nhập Antigravity mà nó từng lưu ở đó.`;
+      case "zh-Hans":
+        return `Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登录。${where}的 ${account} 现在使用那台电脑上 Antigravity CLI 的登录运行，Infinitary 已删除之前在那里保存的 Antigravity 登录。`;
+      case "zh-Hant":
+        return `Google 要求 Infinitary 使用 Antigravity CLI 自己保存的登入。${where}的 ${account} 現在使用那台電腦上 Antigravity CLI 的登入執行，Infinitary 已刪除先前在那裡儲存的 Antigravity 登入。`;
+      case "en-XA":
+        return `[Ĝööĝļé ášķéð ţĥáţ Îñƒîñîţáŕý ûšé ţĥé šîĝñ-îñ Åñţîĝŕáṽîţý ÇĻÎ ķééþš ƒöŕ îţšéļƒ. ${account} ${where} ñöŵ ŕûñš öñ ţĥáţ çöɱþûţéŕ'š Åñţîĝŕáṽîţý ÇĻÎ šîĝñ-îñ, áñð Îñƒîñîţáŕý ðéļéţéð ţĥé Åñţîĝŕáṽîţý šîĝñ-îñš îţ ĥáð šáṽéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google asked that Infinitary use the sign-in Antigravity CLI keeps for itself. ‬${account}‮ ‬${where}‮ now runs on that computer's Antigravity CLI sign-in, and Infinitary deleted the Antigravity sign-ins it had saved there.‬`;
+    }
+    return `Google asked that Infinitary use the sign-in Antigravity CLI keeps for itself. ${account} ${where} now runs on that computer's Antigravity CLI sign-in, and Infinitary deleted the Antigravity sign-ins it had saved there.`;
+  }
   function cardAntigravityAgySignInCheck() {
     switch (currentLanguage()) {
       case "ar":
@@ -22191,6 +22224,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Each computer now runs one Antigravity account, so Infinitary removed the others on this computer.‬`;
     }
     return `Each computer now runs one Antigravity account, so Infinitary removed the others on this computer.`;
+  }
+  function cardAntigravityAgySignInRemovedThere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أصبح كل حاسوب يشغّل حساب Antigravity واحدًا، لذا أزال Infinitary الحسابات الأخرى على ذلك الحاسوب.`;
+      case "de":
+        return `Jeder Computer nutzt jetzt ein Antigravity-Konto, daher hat Infinitary die anderen auf diesem Computer entfernt.`;
+      case "es":
+        return `Ahora cada computadora usa una sola cuenta de Antigravity, así que Infinitary quitó las demás en esa computadora.`;
+      case "fr":
+        return `Chaque ordinateur utilise désormais un seul compte Antigravity, donc Infinitary a retiré les autres sur cet ordinateur-là.`;
+      case "ja":
+        return `各コンピュータで使う Antigravity アカウントは 1 つになったため、Infinitary はそのコンピュータのほかのアカウントを削除しました。`;
+      case "ko":
+        return `이제 컴퓨터마다 Antigravity 계정 하나만 사용하므로, Infinitary가 그 컴퓨터의 다른 계정을 제거했어요.`;
+      case "pt-BR":
+        return `Agora cada computador usa uma única conta do Antigravity, então o Infinitary removeu as outras nesse computador.`;
+      case "ru":
+        return `Теперь на каждом компьютере работает один аккаунт Antigravity, поэтому Infinitary удалил остальные на том компьютере.`;
+      case "vi":
+        return `Giờ mỗi máy tính chỉ chạy một tài khoản Antigravity, nên Infinitary đã gỡ các tài khoản khác trên máy tính đó.`;
+      case "zh-Hans":
+        return `现在每台电脑只运行一个 Antigravity 账户，所以 Infinitary 移除了那台电脑上的其他账户。`;
+      case "zh-Hant":
+        return `現在每台電腦只執行一個 Antigravity 帳號，所以 Infinitary 移除了那台電腦上的其他帳號。`;
+      case "en-XA":
+        return `[Éáçĥ çöɱþûţéŕ ñöŵ ŕûñš öñé Åñţîĝŕáṽîţý áççöûñţ, šö Îñƒîñîţáŕý ŕéɱöṽéð ţĥé öţĥéŕš öñ ţĥáţ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each computer now runs one Antigravity account, so Infinitary removed the others on that computer.‬`;
+    }
+    return `Each computer now runs one Antigravity account, so Infinitary removed the others on that computer.`;
   }
   function cardAntigravityAgySignInTitle() {
     switch (currentLanguage()) {
@@ -204424,9 +204488,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAnswersPicked,
     cardAnswersToAnswer,
     cardAntigravityAgySignInBody,
+    cardAntigravityAgySignInBodyThere,
     cardAntigravityAgySignInCheck,
     cardAntigravityAgySignInOpen,
     cardAntigravityAgySignInRemoved,
+    cardAntigravityAgySignInRemovedThere,
     cardAntigravityAgySignInTitle,
     cardAntigravityOwnFolderBody,
     cardAntigravityOwnFolderBodyThere,
@@ -210282,9 +210348,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAnswersPicked": ["answered", "total"],
     "cardAnswersToAnswer": ["count"],
     "cardAntigravityAgySignInBody": ["account"],
+    "cardAntigravityAgySignInBodyThere": ["account", "where"],
     "cardAntigravityAgySignInCheck": [],
     "cardAntigravityAgySignInOpen": [],
     "cardAntigravityAgySignInRemoved": [],
+    "cardAntigravityAgySignInRemovedThere": [],
     "cardAntigravityAgySignInTitle": [],
     "cardAntigravityOwnFolderBody": ["account"],
     "cardAntigravityOwnFolderBodyThere": ["account", "where"],
@@ -233229,6 +233297,11 @@ ${startersHtml()}`;
     accountId: string().min(1).max(256),
     at: number().int().nonnegative()
   });
+  const antigravityMovedSchema = object({
+    label: string().min(1).max(256),
+    removed: array(string().min(1).max(256)).max(64),
+    at: number().int().nonnegative()
+  });
   const computerSignInsSchema$1 = object({
     /** Every provider it offers, with why one cannot sign in there (Claude Code not installed). */
     providers: array(providerViewSchema),
@@ -233257,7 +233330,14 @@ ${startersHtml()}`;
      * for the first mate's allowance line. Absent from a computer older than
      * `reported-limit-refusals`, and when none was refused.
      */
-    limitRefused: array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional()
+    limitRefused: array(limitRefusalSchema).max(LIMIT_REFUSALS_MAX).optional(),
+    /**
+     * That this run's start moved the computer's saved Antigravity setup onto
+     * one account on agy's own sign-in, for the home's one card about it.
+     * Absent when nothing moved, and from a computer or to a home older than
+     * `antigravity-moved-on-sign-ins`.
+     */
+    antigravityMoved: antigravityMovedSchema.optional()
   });
   const signInStepSchema = discriminatedUnion("kind", [
     /** It waits for the captain: a choice, a code to paste back, or a key. */

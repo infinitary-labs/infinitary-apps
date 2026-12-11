@@ -81,6 +81,7 @@ Infinitary uses the Google account Antigravity CLI is signed in to on each compu
 If Antigravity CLI is not signed in yet, **Sign in with Google** starts its own sign-in: open the Google link and paste the code back in Settings, at the home for a computer that runs work.
 Each computer connects one Antigravity account, which must be your own Google AI plan, and its row shows your plan tier and the name you give it, never your Google address.
 To use another Google account, sign Antigravity CLI in to that account on the computer; Infinitary follows it.
+Stop any Antigravity work on that computer first, since a running Antigravity CLI can write the earlier account back.
 If you had connected more than one Antigravity account on a computer, Infinitary keeps the active one, removes the others, deletes the Antigravity sign-ins it had saved, and a card says so.
 Infinitary asks Antigravity which Gemini models your plan offers when it starts, every few hours and when you open **Intelligence** in Settings, without sending a message, so a model Google adds to your plan shows up on its own.
 Antigravity's Orchestrator models are left out because they work only inside Antigravity.

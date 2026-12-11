@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "bbc9e5e68e4e4f7e"
+    "d608133600d87806"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -130,6 +130,7 @@ Infinitary dùng tài khoản Google mà Antigravity CLI đang đăng nhập tr�
 Nếu Antigravity CLI chưa đăng nhập, **Đăng nhập bằng Google** sẽ bắt đầu đăng nhập riêng của nó: mở liên kết Google và dán mã vào Cài đặt, trên máy chính nếu đó là máy tính chạy công việc.
 Mỗi máy tính kết nối một tài khoản Antigravity, tài khoản này phải là gói Google AI của chính bạn, và hàng của nó hiển thị cấp gói và tên bạn đặt, không bao giờ hiển thị địa chỉ Google của bạn.
 Để dùng một tài khoản Google khác, hãy đăng nhập Antigravity CLI bằng tài khoản đó trên máy tính; Infinitary sẽ theo nó.
+Hãy dừng mọi công việc trên Antigravity ở máy tính đó trước, vì Antigravity CLI đang chạy có thể ghi lại tài khoản cũ.
 Nếu bạn đã kết nối nhiều hơn một tài khoản Antigravity trên một máy tính, Infinitary giữ tài khoản đang hoạt động, gỡ các tài khoản khác, xóa các đăng nhập Antigravity mà nó từng lưu và một thẻ sẽ báo điều đó.
 Infinitary hỏi Antigravity xem gói của bạn cung cấp những mô hình Gemini nào khi khởi động, vài giờ một lần và khi bạn mở **Trí tuệ** trong Cài đặt, mà không gửi tin nhắn nào, nên mô hình Google thêm vào gói của bạn sẽ tự xuất hiện.
 Các mô hình Orchestrator của Antigravity không được đưa vào vì chúng chỉ hoạt động bên trong Antigravity.

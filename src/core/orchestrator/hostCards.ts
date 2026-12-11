@@ -1010,8 +1010,12 @@ export function antigravityOwnFolderCard(input: {
   });
 }
 
-/** The card naming that Antigravity moved onto agy's own sign-in (`antigravityAgySignInCard`). */
-export const ANTIGRAVITY_AGY_SIGN_IN_CARD_ID = "card-antigravity-agy-sign-in";
+/** The card naming that Antigravity moved onto agy's own sign-in (`antigravityAgySignInCard`), one per computer. */
+export function antigravityAgySignInCardId(computer: string | null): string {
+  return computer === null
+    ? "card-antigravity-agy-sign-in"
+    : `card-antigravity-agy-sign-in-${computer}`;
+}
 
 /**
  * The one card a computer whose saved Antigravity setup moved onto one
@@ -1020,14 +1024,25 @@ export const ANTIGRAVITY_AGY_SIGN_IN_CARD_ID = "card-antigravity-agy-sign-in";
  * Infinitary saved are deleted, that the others are removed when there were
  * any, and where to sign agy in again.
  */
-export function antigravityAgySignInCard(input: { label: string; removedAny: boolean }): HostCard {
+export function antigravityAgySignInCard(input: {
+  label: string;
+  removedAny: boolean;
+  /** The computer that runs work it moved on, by id and in words ("on Mac mini"); absent for the home. */
+  there?: { computer: string; where: string };
+}): HostCard {
+  const account = input.label;
+  const there = input.there;
   return hostCard({
-    id: ANTIGRAVITY_AGY_SIGN_IN_CARD_ID,
+    id: antigravityAgySignInCardId(there?.computer ?? null),
     title: m.cardAntigravityAgySignInTitle(),
     meta: FIRSTMATE_CARD_META,
     body: [
-      `<p>${escapeHtml(m.cardAntigravityAgySignInBody({ account: input.label }))}</p>`,
-      ...(input.removedAny ? [`<p>${escapeHtml(m.cardAntigravityAgySignInRemoved())}</p>`] : []),
+      `<p>${escapeHtml(there ? m.cardAntigravityAgySignInBodyThere({ account, where: there.where }) : m.cardAntigravityAgySignInBody({ account }))}</p>`,
+      ...(input.removedAny
+        ? [
+            `<p>${escapeHtml(there ? m.cardAntigravityAgySignInRemovedThere() : m.cardAntigravityAgySignInRemoved())}</p>`,
+          ]
+        : []),
       `<p>${escapeHtml(m.cardAntigravityAgySignInCheck())}</p>`,
     ].join(""),
     actions: [

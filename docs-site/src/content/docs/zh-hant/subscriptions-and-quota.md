@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "bbc9e5e68e4e4f7e"
+    "d608133600d87806"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -130,6 +130,7 @@ Infinitary 在每台電腦上使用 Antigravity CLI 已登入的 Google 帳號�
 如果 Antigravity CLI 還沒有登入，**使用 Google 登入** 會啟動它自己的登入：開啟 Google 連結並把代碼貼回設定；如果是工作電腦，就在主電腦上操作。
 每台電腦連接一個 Antigravity 帳號，它必須是你自己的 Google AI 方案；其所在列顯示你的方案等級和你取的名字，從不顯示你的 Google 地址。
 要使用其他 Google 帳號，請在這台電腦上用該帳號登入 Antigravity CLI；Infinitary 會跟隨它。
+請先停止那台電腦上的所有 Antigravity 工作，因為正在執行的 Antigravity CLI 可能會把先前的帳號寫回去。
 如果你在一台電腦上連接過多個 Antigravity 帳號，Infinitary 會保留目前使用的那個，移除其他帳號，刪除它先前儲存的 Antigravity 登入，並用一張卡片告訴你。
 Infinitary 會在啟動時、每隔幾小時以及你在設定中開啟 **智慧** 時詢問 Antigravity 你的方案提供哪些 Gemini 模型，不傳送任何訊息，因此 Google 新增到你方案中的模型會自動出現。
 Antigravity 的 Orchestrator 模型只能在 Antigravity 內使用，因此不包含在內。

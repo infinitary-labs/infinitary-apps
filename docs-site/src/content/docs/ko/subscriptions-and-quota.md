@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "bbc9e5e68e4e4f7e"
+    "d608133600d87806"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -130,6 +130,7 @@ Infinitary는 각 컴퓨터에서 Antigravity CLI가 로그인한 Google 계정�
 Antigravity CLI가 아직 로그인되어 있지 않으면 **Google로 로그인**이 Antigravity CLI 자체 로그인을 시작해요. Google 링크를 열고 설정에 코드를 붙여 넣으세요. 작업 컴퓨터라면 홈에서 해요.
 컴퓨터마다 Antigravity 계정 하나를 연결하며, 이 계정은 본인의 Google AI 요금제여야 해요. 그 행에는 요금제 등급과 직접 붙인 이름이 표시되고, Google 주소는 표시되지 않아요.
 다른 Google 계정을 쓰려면 그 컴퓨터에서 Antigravity CLI를 그 계정으로 로그인하세요. Infinitary가 그대로 따라가요.
+먼저 그 컴퓨터의 Antigravity 작업을 모두 멈추세요. 실행 중인 Antigravity CLI가 이전 계정을 다시 써 넣을 수 있어요.
 한 컴퓨터에 Antigravity 계정을 둘 이상 연결했다면, Infinitary는 활성 계정을 남기고 나머지는 제거하며, 저장해 두었던 Antigravity 로그인을 삭제하고 카드로 알려 줘요.
 Infinitary는 시작할 때, 몇 시간마다, 그리고 설정에서 **인텔리전스**를 열 때 메시지를 보내지 않고 요금제가 제공하는 Gemini 모델을 Antigravity에 물어보므로, Google이 요금제에 추가한 모델이 저절로 나타나요.
 Antigravity의 Orchestrator 모델은 Antigravity 안에서만 작동해서 제외돼요.

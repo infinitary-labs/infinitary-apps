@@ -3,6 +3,7 @@ import { ACP_AUTH_REQUIRED, AcpConnection, AcpError, isRecord } from "./acpConne
 import { modelChoiceOf, type OfferedModel } from "./acpReading";
 import {
   buildAgyFolderLaunch,
+  dropAgyOwnSignInLink,
   hasAntigravityTokenFile,
   linkAgyOwnSignIn,
 } from "./antigravityFolder";
@@ -133,6 +134,7 @@ export async function checkSignIn(options: SignInCheckOptions): Promise<SignInCh
     clearTimeout(timer);
     options.signal?.removeEventListener("abort", stop);
     await acp.close(500);
+    if (options.agyOwnSignIn && !options.ownFolder) dropAgyOwnSignInLink(folder);
     if (!options.keepFolder) {
       // Only the program's answer decides. A folder something still holds,
       // such as a helper the stopped program started or, on Windows, a

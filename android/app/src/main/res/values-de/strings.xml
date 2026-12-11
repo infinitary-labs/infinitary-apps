@@ -716,9 +716,11 @@
         <item quantity="other">%1$s zu beantworten</item>
     </plurals>
     <string name="cardAntigravityAgySignInBody">Google hat gebeten, dass Infinitary die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. %1$s läuft jetzt mit dieser Anmeldung, und Infinitary hat die Antigravity-Anmeldungen gelöscht, die es gespeichert hatte.</string>
+    <string name="cardAntigravityAgySignInBodyThere">Google hat gebeten, dass Infinitary die Anmeldung nutzt, die Antigravity CLI für sich selbst speichert. %1$s %2$s läuft jetzt mit der Antigravity-CLI-Anmeldung dieses Computers, und Infinitary hat die Antigravity-Anmeldungen gelöscht, die es dort gespeichert hatte.</string>
     <string name="cardAntigravityAgySignInCheck">Ist Antigravity CLI nicht angemeldet, startet Anmelden in der Zeile des Kontos in den Einstellungen dessen eigene Anmeldung.</string>
     <string name="cardAntigravityAgySignInOpen">Einstellungen öffnen</string>
     <string name="cardAntigravityAgySignInRemoved">Jeder Computer nutzt jetzt ein Antigravity-Konto, daher hat Infinitary die anderen auf diesem Computer entfernt.</string>
+    <string name="cardAntigravityAgySignInRemovedThere">Jeder Computer nutzt jetzt ein Antigravity-Konto, daher hat Infinitary die anderen auf diesem Computer entfernt.</string>
     <string name="cardAntigravityAgySignInTitle">Antigravity nutzt jetzt die eigene Anmeldung von Antigravity CLI</string>
     <string name="cardAntigravityOwnFolderBody">Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. %1$s nutzt noch die Antigravity-Anmeldung deines Terminals.</string>
     <string name="cardAntigravityOwnFolderBodyThere">Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. %1$s %2$s nutzt noch die Antigravity-Anmeldung des Terminals auf diesem Computer.</string>

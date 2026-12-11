@@ -11,6 +11,7 @@ import type { PushedWindow } from "../quota/pushedQuota";
 import { resolveAgyExecutable } from "./agyExecutable";
 import {
   buildAgyFolderLaunch,
+  dropAgyOwnSignInLink,
   hasAntigravityTokenFile,
   linkAgyOwnSignIn,
   prepareAntigravityReadHome,
@@ -163,6 +164,7 @@ export async function readUsageReport(options: {
       : { status: "unreadable", detail: "no plan windows" };
   } finally {
     if (!options.geminiDir && options.readHome) {
+      dropAgyOwnSignInLink(join(options.readHome, ".gemini"));
       try {
         removeAntigravityReadHome(options.readHome);
       } catch {

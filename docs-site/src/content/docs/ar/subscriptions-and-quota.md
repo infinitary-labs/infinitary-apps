@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "bbc9e5e68e4e4f7e"
+    "d608133600d87806"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -130,6 +130,7 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 إذا لم يكن Antigravity CLI مسجَّل الدخول بعد، فإن **سجّل الدخول باستخدام Google** يبدأ تسجيل دخوله الخاص: افتح رابط Google والصق الرمز في الإعدادات، وعلى الجهاز الرئيسي إن كان جهاز عمل.
 يربط كل جهاز كمبيوتر حساب Antigravity واحدًا، ويجب أن يكون خطتك الخاصة في Google AI، ويعرض صفه مستوى خطتك والاسم الذي تمنحه له، ولا يعرض عنوان Google الخاص بك أبدًا.
 لاستخدام حساب Google آخر، سجّل الدخول إلى Antigravity CLI بذلك الحساب على الجهاز؛ وسيتبعه Infinitary.
+أوقف أي عمل على Antigravity على ذلك الحاسوب أولًا، لأن Antigravity CLI الذي يعمل قد يعيد كتابة الحساب السابق.
 إذا كنت قد ربطت أكثر من حساب Antigravity على جهاز واحد، فإن Infinitary يحتفظ بالحساب النشط ويزيل الحسابات الأخرى ويحذف تسجيلات دخول Antigravity التي كان قد حفظها، وتخبرك بطاقة بذلك.
 يسأل Infinitary ‏Antigravity عن نماذج Gemini التي تقدمها خطتك عند بدء تشغيله، وكل بضع ساعات، وعند فتح **الذكاء** في الإعدادات، دون إرسال أي رسالة، لذا يظهر النموذج الذي تضيفه Google إلى خطتك تلقائيًا.
 تُستبعد نماذج Orchestrator الخاصة بـ Antigravity لأنها تعمل داخل Antigravity فقط.

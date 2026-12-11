@@ -590,9 +590,11 @@
 "cardAnswersChanged" = "%2$@ · изменено: %1$@";
 "cardAnswersPicked" = "Выбрано %1$@ из %2$@";
 "cardAntigravityAgySignInBody" = "Google попросил, чтобы Infinitary использовал вход, который Antigravity CLI хранит сам. Аккаунт %1$@ теперь работает на этом входе, а Infinitary удалил сохранённые им входы в Antigravity.";
+"cardAntigravityAgySignInBodyThere" = "Google попросил, чтобы Infinitary использовал вход, который Antigravity CLI хранит сам. Аккаунт %1$@ %2$@ теперь работает на входе Antigravity CLI того компьютера, а Infinitary удалил сохранённые там входы в Antigravity.";
 "cardAntigravityAgySignInCheck" = "Если в Antigravity CLI не выполнен вход, кнопка «Войти» в строке аккаунта в Настройках запускает его собственный вход.";
 "cardAntigravityAgySignInOpen" = "Открыть настройки";
 "cardAntigravityAgySignInRemoved" = "Теперь на каждом компьютере работает один аккаунт Antigravity, поэтому Infinitary удалил остальные на этом компьютере.";
+"cardAntigravityAgySignInRemovedThere" = "Теперь на каждом компьютере работает один аккаунт Antigravity, поэтому Infinitary удалил остальные на том компьютере.";
 "cardAntigravityAgySignInTitle" = "Теперь Antigravity использует собственный вход Antigravity CLI";
 "cardAntigravityOwnFolderBody" = "Теперь у каждого аккаунта Antigravity своя папка, отдельно от вашего Терминала. Аккаунт %1$@ всё ещё использует вход в Antigravity, который использует ваш Терминал.";
 "cardAntigravityOwnFolderBodyThere" = "Теперь у каждого аккаунта Antigravity своя папка, отдельно от вашего Терминала. Аккаунт %1$@ %2$@ всё ещё использует вход в Antigravity, который использует Терминал того компьютера.";

@@ -113,7 +113,9 @@ export async function settleAntigravityAccounts(
  * would keep (`antigravityKeeper`), with that computer's other Antigravity
  * rows, readings and model lists left out. Its Antigravity provider says
  * `oneAccount`, which an older computer never sends, so its chip and rows
- * offer no second account. Every other provider's rows come back unchanged.
+ * offer no second account, and its kept row names no login, so no card asks
+ * to move it into a folder of its own. Every other provider's rows come back
+ * unchanged.
  */
 export function oneAntigravityRow(signIns: ComputerSignIns | null): ComputerSignIns | null {
   if (!signIns || !keepsOneAccount(ANTIGRAVITY_PROVIDER_ID)) return signIns;
@@ -134,7 +136,10 @@ export function oneAntigravityRow(signIns: ComputerSignIns | null): ComputerSign
 
 function withoutOtherRows(signIns: ComputerSignIns): ComputerSignIns {
   const rows = signIns.accounts.filter((account) => account.providerId === ANTIGRAVITY_PROVIDER_ID);
-  if (rows.length < 2) return signIns;
+  if (rows.length < 2)
+    return rows.some((row) => row.antigravityLogin !== undefined)
+      ? { ...signIns, accounts: signIns.accounts.map(withoutLogin) }
+      : signIns;
   const kept = antigravityKeeper(
     rows.map((row) => ({
       id: row.id,
@@ -147,7 +152,7 @@ function withoutOtherRows(signIns: ComputerSignIns): ComputerSignIns {
   const hidden = new Set(rows.flatMap((row) => (row.id === kept ? [] : [row.id])));
   return {
     ...signIns,
-    accounts: signIns.accounts.filter((account) => !hidden.has(account.id)),
+    accounts: signIns.accounts.filter((account) => !hidden.has(account.id)).map(withoutLogin),
     quota: signIns.quota
       ? {
           ...signIns.quota,
@@ -163,4 +168,15 @@ function withoutOtherRows(signIns: ComputerSignIns): ComputerSignIns {
       ? { limitRefused: signIns.limitRefused.filter((row) => !hidden.has(row.accountId)) }
       : {}),
   };
+}
+
+/**
+ * An older computer's Antigravity row without the login it names: on one
+ * account there is no folder of its own to move into, so a row saying
+ * `terminal` must not ask for that sign-in (`asksOwnFolderSignIn`).
+ */
+function withoutLogin<T extends { providerId: string; antigravityLogin?: unknown }>(row: T): T {
+  if (row.providerId !== ANTIGRAVITY_PROVIDER_ID || row.antigravityLogin === undefined) return row;
+  const { antigravityLogin: _login, ...rest } = row;
+  return rest as T;
 }

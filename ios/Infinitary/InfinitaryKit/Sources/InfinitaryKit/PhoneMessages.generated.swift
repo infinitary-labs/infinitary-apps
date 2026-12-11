@@ -626,9 +626,11 @@ public enum PhoneMessages {
     public static func `cardAnswersPicked`(`answered`: String, `total`: String) -> String { PhoneWords.format("cardAnswersPicked", [`answered`, `total`]) }
     public static func `cardAnswersToAnswer`(`count`: Int) -> String { PhoneWords.format("cardAnswersToAnswer", [`count`]) }
     public static func `cardAntigravityAgySignInBody`(`account`: String) -> String { PhoneWords.format("cardAntigravityAgySignInBody", [`account`]) }
+    public static func `cardAntigravityAgySignInBodyThere`(`account`: String, `where`: String) -> String { PhoneWords.format("cardAntigravityAgySignInBodyThere", [`account`, `where`]) }
     public static func `cardAntigravityAgySignInCheck`() -> String { PhoneWords.format("cardAntigravityAgySignInCheck", []) }
     public static func `cardAntigravityAgySignInOpen`() -> String { PhoneWords.format("cardAntigravityAgySignInOpen", []) }
     public static func `cardAntigravityAgySignInRemoved`() -> String { PhoneWords.format("cardAntigravityAgySignInRemoved", []) }
+    public static func `cardAntigravityAgySignInRemovedThere`() -> String { PhoneWords.format("cardAntigravityAgySignInRemovedThere", []) }
     public static func `cardAntigravityAgySignInTitle`() -> String { PhoneWords.format("cardAntigravityAgySignInTitle", []) }
     public static func `cardAntigravityOwnFolderBody`(`account`: String) -> String { PhoneWords.format("cardAntigravityOwnFolderBody", [`account`]) }
     public static func `cardAntigravityOwnFolderBodyThere`(`account`: String, `where`: String) -> String { PhoneWords.format("cardAntigravityOwnFolderBodyThere", [`account`, `where`]) }
@@ -7796,9 +7798,11 @@ extension PhoneWords {
         "cardAnswersPicked": ["answered", "total"],
         "cardAnswersToAnswer": ["count"],
         "cardAntigravityAgySignInBody": ["account"],
+        "cardAntigravityAgySignInBodyThere": ["account", "where"],
         "cardAntigravityAgySignInCheck": [],
         "cardAntigravityAgySignInOpen": [],
         "cardAntigravityAgySignInRemoved": [],
+        "cardAntigravityAgySignInRemovedThere": [],
         "cardAntigravityAgySignInTitle": [],
         "cardAntigravityOwnFolderBody": ["account"],
         "cardAntigravityOwnFolderBodyThere": ["account", "where"],

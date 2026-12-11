@@ -120,6 +120,15 @@ const movedCards = (page: Awaited<ReturnType<typeof launch>>["page"]) =>
     m.cardAntigravityAgySignInTitle(),
   );
 
+// No card asks to move an Antigravity account into a folder of its own:
+// with one account on agy's own sign-in there is none to move into.
+const ownFolderCards = (page: Awaited<ReturnType<typeof launch>>["page"]) =>
+  page.evaluate(async () =>
+    (await window.infinitary.cards.list())
+      .filter((card) => card.id.startsWith("card-antigravity-own-folder-"))
+      .map((card) => card.title),
+  );
+
 test("connecting Antigravity runs agy's own sign-in, and the chip and row offer no second account", async () => {
   test.setTimeout(2 * 60_000);
   const userDataDir = scratchDir("infinitary-e2e-");
@@ -174,6 +183,12 @@ test("connecting Antigravity runs agy's own sign-in, and the chip and row offer 
       expect(existsSync(join(dir, "home"))).toBe(false);
     });
 
+    await test.step("no card asks to move the account into a folder of its own", async () => {
+      // A new allowance reading runs the home's card rules before it answers.
+      await page.evaluate(() => window.infinitary.quota.refresh());
+      expect(await ownFolderCards(page)).toEqual([]);
+    });
+
     await test.step("the chip adds no second account, and the row menu offers no other Google account", async () => {
       await expect(chip).toHaveAttribute("aria-disabled", "true");
       await expect(chip).toHaveAttribute(
@@ -221,6 +236,7 @@ test("a saved setup with two Antigravity sign-ins moves once onto its active acc
     }
     for (const outside of held) expect(statSync(outside).size).toBe(0);
     expect((agy.log() as Logged[]).some((entry) => entry.method === "logout")).toBe(false);
+    expect(await ownFolderCards(page)).toEqual([]);
     expect(
       await page.evaluate(
         async (provider) =>

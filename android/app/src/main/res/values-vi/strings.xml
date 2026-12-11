@@ -685,9 +685,11 @@
         <item quantity="other">Còn %1$s mục cần trả lời</item>
     </plurals>
     <string name="cardAntigravityAgySignInBody">Google đã yêu cầu Infinitary dùng đăng nhập mà Antigravity CLI tự giữ. %1$s giờ chạy trên đăng nhập đó, và Infinitary đã xóa các đăng nhập Antigravity mà nó từng lưu.</string>
+    <string name="cardAntigravityAgySignInBodyThere">Google đã yêu cầu Infinitary dùng đăng nhập mà Antigravity CLI tự giữ. %1$s %2$s giờ chạy trên đăng nhập Antigravity CLI của máy tính đó, và Infinitary đã xóa các đăng nhập Antigravity mà nó từng lưu ở đó.</string>
     <string name="cardAntigravityAgySignInCheck">Nếu Antigravity CLI chưa đăng nhập, nút Đăng nhập trên hàng của tài khoản trong Cài đặt sẽ bắt đầu đăng nhập riêng của nó.</string>
     <string name="cardAntigravityAgySignInOpen">Mở Cài đặt</string>
     <string name="cardAntigravityAgySignInRemoved">Giờ mỗi máy tính chỉ chạy một tài khoản Antigravity, nên Infinitary đã gỡ các tài khoản khác trên máy tính này.</string>
+    <string name="cardAntigravityAgySignInRemovedThere">Giờ mỗi máy tính chỉ chạy một tài khoản Antigravity, nên Infinitary đã gỡ các tài khoản khác trên máy tính đó.</string>
     <string name="cardAntigravityAgySignInTitle">Antigravity giờ dùng đăng nhập riêng của Antigravity CLI</string>
     <string name="cardAntigravityOwnFolderBody">Mỗi tài khoản Antigravity giờ có thư mục riêng, tách biệt với Terminal của bạn. %1$s vẫn đang dùng đăng nhập Antigravity mà Terminal của bạn sử dụng.</string>
     <string name="cardAntigravityOwnFolderBodyThere">Mỗi tài khoản Antigravity giờ có thư mục riêng, tách biệt với Terminal của bạn. %1$s %2$s vẫn đang dùng đăng nhập Antigravity mà Terminal trên máy tính đó sử dụng.</string>

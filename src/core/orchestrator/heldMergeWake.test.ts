@@ -265,6 +265,7 @@ it("replays the crewmate's report and the first mate setting the held self-merge
     actions: [{ id: "merge", default: true, effect: { kind: "merge", after: "close" } }],
   });
   f.supervisor.cards.closeOut({ kind: "crewmate", taskId }, "idle");
+  f.supervisor.cards.flushBroadcast();
   const shown = f.cards().filter((entry) => entry.id === card);
   expect(shown, JSON.stringify(answer)).toHaveLength(1);
   expect(shown[0]?.actions.some((action) => action.effect?.kind === "merge")).toBe(true);

@@ -133,7 +133,7 @@ Each row, in order of visual weight:
    Failures and auth problems use `--danger`.
 2. Title: "First mate" or the task title.
 3. Identity line, mono: task id · repo name or `default workspace` · model.
-4. Recorded usage, mono: known token sums with per-category coverage, estimated dollars with pricing coverage, and usage record count.
+4. Recorded usage, mono: labeled input and output token sums, when usage exists.
 5. Start clock (`hh:mm:ss`).
    End clock when the task is terminal.
 
@@ -154,11 +154,13 @@ Sticky header:
 - Repo
 - Start / end
 - Recorded totals from `usage_events`: input, output, cache read, cache write, and estimated cost.
-  Both the list and header call ledger rows usage records, never conversation turns; a Claude completion can write several model records and supporting calls belong to the same task.
-  Each token category shows Not available when no record reports it, a known zero when reported, and its reporting count when coverage is partial.
+  The table calls ledger rows usage records, never conversation turns; a Claude completion can write several model records and supporting calls belong to the same task.
+  Each table category shows a muted dash announced as Not available when no record reports it, a known zero when reported, and its reporting count when coverage is partial.
   Estimated cost sums only positive saved estimates, just like Usage; historical zeros and missing prices are unpriced, not free.
   Pricing coverage counts records, not the share of dollars, and cannot detect usage that was never recorded.
-  The header separates the session model from recorded usage by model, with each provider/model's own sums and coverage.
+  A semantic table places the recorded total first and each recorded model below, with aligned input, output, cache read, cache write, estimated cost and record columns.
+  The table keeps coverage beside each figure and separates the session model from recorded usage by model.
+  Its horizontal scroller remains keyboard-reachable at narrow widths.
   Provider-reported, requested and historical model labels remain distinct; historical labels may combine models and are never reconstructed.
   With no readable transcript, only a single recorded model can supply a fallback session label; mixed ledger models never choose one by timestamp.
   The published legacy `usage.turns` field remains a record count for older clients; new readers use the additive `records`, `reported`, `priced` and `models` facts.

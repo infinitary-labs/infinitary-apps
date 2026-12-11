@@ -1,13 +1,11 @@
 // @ts-check
 /**
- * Observe's recorded-usage lines: the totals on a row and in the header,
- * the sums by model, a turn's own usage, and what each request was
+ * Observe's compact session usage, model table, turn usage and request lines
  * (docs/dev-observe.md, "Detail pane (read)").
  *
  * @typedef {import("@shared/observe").ObserveSessionDetail} Detail
  * @typedef {import("@shared/observe").ObserveTurn} Turn
  * @typedef {import("@shared/observe").ObserveUsageTotals} Usage
- * @typedef {import("@shared/observe").ObserveUsageModel} UsageModel
  * @typedef {import("@shared/observe").ObserveRecordedUsage} RecordedUsage
  */
 import { el } from "./dom.frame.js";
@@ -21,9 +19,9 @@ import { formatClock, formatPause, formatTokens } from "./format.frame.js";
  * @param {"record" | "request"} unit
  */
 function categoryCoverage(reported, records, unit) {
-  if (reported === undefined || records === undefined) return " (coverage unknown)";
-  if (reported > 0 && reported < records) return ` (${reported}/${records} ${unit}s)`;
-  return "";
+  if (reported === undefined || records === undefined) return "coverage unknown";
+  if (reported > 0 && reported < records) return `${reported}/${records} ${unit}s`;
+  return null;
 }
 
 /**
@@ -35,7 +33,7 @@ function estimate(cost, priced) {
     return cost < 0.0001 ? "<$0.0001" : `$${cost.toFixed(4)}`;
   // A zero over priced records is a listed free price, not a missing one.
   if (cost === 0 && (priced ?? 0) > 0) return "$0.0000";
-  return "Not available";
+  return null;
 }
 
 /**
@@ -55,7 +53,7 @@ function recordCount(records, unit) {
  * @param {Usage | RecordedUsage} usage
  * @param {"record" | "request"} [unit]
  */
-export function usageLine(usage, unit = "record") {
+function usageLine(usage, unit = "record") {
   const parts = [];
   const records = usage.records;
   for (const [key, label] of /** @type {const} */ ([
@@ -65,47 +63,118 @@ export function usageLine(usage, unit = "record") {
     ["cacheWrite", "cache write"],
   ])) {
     const reported = usage.reported?.[key];
-    const value = reported === 0 ? "Not available" : formatTokens(usage[key]);
-    parts.push(`${value} ${label}${categoryCoverage(reported, records, unit)}`);
+    const value = tokenValue(usage[key], reported);
+    const coverage = categoryCoverage(reported, records, unit);
+    parts.push(`${value} ${label}${coverage ? ` (${coverage})` : ""}`);
   }
   const priced = usage.priced;
   const coverage =
     priced === undefined || records === undefined
       ? "coverage unknown"
       : `${priced}/${records} ${unit}s priced`;
-  parts.push(`Estimated ${estimate(usage.cost, priced)} (${coverage})`);
+  parts.push(`Estimated ${estimate(usage.cost, priced) ?? "Not available"} (${coverage})`);
   parts.push(recordCount(records, unit));
   return parts.join(" · ");
 }
 
-/** @param {Usage} usage */
-export function recordedModelsLabel(usage) {
-  if (!usage.models) return "model coverage unknown";
-  if (usage.models.some((model) => !model.model)) return "model attribution incomplete";
-  return `${usage.models.length} recorded model${usage.models.length === 1 ? "" : "s"}`;
+/** @param {number} value
+ * @param {number | undefined} reported */
+function tokenValue(value, reported) {
+  return reported === 0 ? "Not available" : formatTokens(value);
 }
 
-/** @param {UsageModel} model */
-function attributionOf(model) {
-  if (!model.model) return "attribution unknown";
-  if (model.attribution === "served") return "provider-reported";
-  if (model.attribution === "requested") return "requested model";
-  return "historical label; may combine models";
+/** @param {Usage} usage */
+export function sessionUsage(usage) {
+  const input = tokenValue(usage.input, usage.reported?.input);
+  const output = tokenValue(usage.output, usage.reported?.output);
+  const unknown =
+    usage.records === undefined ||
+    usage.reported?.input === undefined ||
+    usage.reported?.output === undefined;
+  return `In ${input} · Out ${output}${unknown ? " · coverage unknown" : ""}`;
+}
+
+/** @param {Usage | import("@shared/observe").ObserveRecordedUsage} usage */
+function usageCells(usage) {
+  const cells = [];
+  for (const key of /** @type {const} */ (["input", "output", "cacheRead", "cacheWrite"])) {
+    const reported = usage.reported?.[key];
+    const coverage = categoryCoverage(reported, usage.records, "record");
+    cells.push(
+      el("td", null, [
+        reported === 0
+          ? el("span", { class: "usage-missing", role: "img", "aria-label": "Not available" }, [
+              "—",
+            ])
+          : tokenValue(usage[key], reported),
+        coverage ? el("small", null, [coverage]) : null,
+      ]),
+    );
+  }
+  const priced = usage.priced;
+  const cost = estimate(usage.cost, priced);
+  cells.push(
+    el("td", null, [
+      cost ??
+        el("span", { class: "usage-missing", role: "img", "aria-label": "Not available" }, ["—"]),
+      el("small", null, [
+        priced === undefined || usage.records === undefined
+          ? "coverage unknown"
+          : `${priced}/${usage.records} priced`,
+      ]),
+    ]),
+  );
+  cells.push(
+    el("td", null, [
+      usage.records === undefined
+        ? el(
+            "span",
+            { class: "usage-missing", role: "img", "aria-label": "Usage record count unavailable" },
+            ["—"],
+          )
+        : String(usage.records),
+    ]),
+  );
+  return cells;
 }
 
 /** @param {Usage} usage */
 export function modelUsage(usage) {
-  if (!usage.models?.length) return null;
-  return el("div", { class: "header-usage", "data-observe-model-usage": "" }, [
-    "Recorded usage by model (not conversation turns):",
-    ...usage.models.map((model) => {
-      const label =
-        model.provider && model.model
-          ? `${model.provider}/${model.model}`
-          : (model.model ?? "Model not recorded");
-      return el("div", {}, [`${label} (${attributionOf(model)}) · ${usageLine(model)}`]);
-    }),
-  ]);
+  const rows = [
+    el("tr", { class: "usage-total" }, [
+      el("th", { scope: "row" }, ["Total"]),
+      ...usageCells(usage),
+    ]),
+  ];
+  for (const model of usage.models ?? []) {
+    const label =
+      model.provider && model.model
+        ? `${model.provider}/${model.model}`
+        : (model.model ?? "Model not recorded");
+    const attribution = model.model
+      ? {
+          served: "provider-reported",
+          requested: "requested model",
+          historical: "historical label; may combine models",
+        }[model.attribution]
+      : "attribution unknown";
+    rows.push(
+      el("tr", null, [
+        el("th", { scope: "row" }, [label, el("small", null, [attribution])]),
+        ...usageCells(model),
+      ]),
+    );
+  }
+  const template = /** @type {HTMLTemplateElement} */ (
+    document.querySelector("#observe-usage-table")
+  );
+  const root = /** @type {HTMLElement} */ (template.content.firstElementChild);
+  const region = /** @type {HTMLElement} */ (root.cloneNode(true));
+  const body = /** @type {HTMLElement} */ (region.querySelector("tbody"));
+  body.append(...rows);
+  if (!usage.models)
+    region.append(el("div", { class: "usage-coverage" }, ["Model coverage unknown"]));
+  return region;
 }
 
 /** @param {NonNullable<Turn["usage"]>} usage */

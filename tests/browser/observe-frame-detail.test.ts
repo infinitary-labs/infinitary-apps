@@ -335,8 +335,6 @@ test("labels recorded usage by model with how each was attributed, and says what
       },
     ],
   };
-  const totals =
-    "2.5m in · 12.0k out · 800 cache read · 0 cache write · Estimated $1.2345 (3/3 records priced) · 3 usage records";
   const { models: _models, ...unattributed } = usage;
   const single: ObserveUsageTotals = { ...usage, models: usage.models?.slice(0, 1) };
   await publish("observe.sessions", [
@@ -345,23 +343,33 @@ test("labels recorded usage by model with how each was attributed, and says what
     { ...crew("single"), usage: single },
   ]);
   const rowUsage = (id: string) => words(one(`[data-observe-session="${id}"] .row-usage`));
-  expect(rowUsage("firstmate")).toBe(`Recorded usage (model attribution incomplete) · ${totals}`);
-  expect(rowUsage("unknown")).toBe(`Recorded usage (model coverage unknown) · ${totals}`);
-  expect(rowUsage("single")).toBe(`Recorded usage (1 recorded model) · ${totals}`);
+  expect(rowUsage("firstmate")).toBe("In 2.5m · Out 12.0k");
+  expect(rowUsage("unknown")).toBe("In 2.5m · Out 12.0k");
+  expect(rowUsage("single")).toBe("In 2.5m · Out 12.0k");
 
   await publish("observe.session", detailOf({ ...main, usage }, []));
   expect(lines(".header-usage:not([data-observe-model-usage])")).toEqual([
-    `Recorded usage · ${totals}`,
     "Coverage counts saved records, not dollars or turns. Unrecorded usage is not included.",
   ]);
-  expect(lines("[data-observe-model-usage] > div")).toEqual([
-    "anthropic-claude/opus (provider-reported) · 2.0m in · 10.0k out · 800 cache read · 0 cache write · Estimated $1.2000 (1/1 records priced) · 1 usage record",
-    "openai-codex/luna (requested model) · 500.0k in · 2.0k out · 0 cache read · 0 cache write · Estimated $0.0345 (1/1 records priced) · 1 usage record",
-    "Model not recorded (attribution unknown) · 0 in · 0 out · 0 cache read · 0 cache write · Estimated $0.0000 (1/1 records priced) · 1 usage record",
-  ]);
-  expect(words(header().querySelector("[data-observe-model-usage]")?.firstChild ?? null)).toBe(
-    "Recorded usage by model (not conversation turns):",
+  expect(words(header().querySelector("[data-observe-model-usage] caption"))).toBe(
+    "Recorded usage (not conversation turns)",
   );
+  const rows = [...header().querySelectorAll("[data-observe-model-usage] tbody tr")];
+  const cells = (row: Element) => [...row.children].map((cell) => words(cell));
+  expect(rows.map(cells)).toEqual([
+    ["Total", "2.5m", "12.0k", "800", "0", "$1.23453/3 priced", "3"],
+    [
+      "anthropic-claude/opusprovider-reported",
+      "2.0m",
+      "10.0k",
+      "800",
+      "0",
+      "$1.20001/1 priced",
+      "1",
+    ],
+    ["openai-codex/lunarequested model", "500.0k", "2.0k", "0", "0", "$0.03451/1 priced", "1"],
+    ["Model not recordedattribution unknown", "0", "0", "0", "0", "$0.00001/1 priced", "1"],
+  ]);
 
   // With the requests read, the coverage line says a request kind counts requests.
   await publish("observe.session", {

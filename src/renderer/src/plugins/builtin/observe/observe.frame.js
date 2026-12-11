@@ -26,7 +26,7 @@ import { formatClock } from "./format.frame.js";
 import { routingLine, threadsLine } from "./header.frame.js";
 import { renderMounts } from "./mounts.frame.js";
 import { transcriptRows, turnRow } from "./turns.frame.js";
-import { modelUsage, recordedModelsLabel, requestsBlock, usageLine } from "./usage.frame.js";
+import { modelUsage, requestsBlock, sessionUsage } from "./usage.frame.js";
 import { windowRows } from "./windowRows.frame.js";
 
 const bridge = /** @type {Bridge} */ (/** @type {any} */ (window).inf);
@@ -188,11 +188,7 @@ function sessionRow(session) {
             `${session.routing.review ?? "awaiting verdict"} · reviews ${session.routing.reviewOf}`,
           ])
         : null,
-      session.usage
-        ? el("div", { class: "row-usage" }, [
-            `Recorded usage (${recordedModelsLabel(session.usage)}) · ${usageLine(session.usage)}`,
-          ])
-        : null,
+      session.usage ? el("div", { class: "row-usage" }, [sessionUsage(session.usage)]) : null,
     ],
   );
   row.addEventListener("click", () => select(session.id));
@@ -316,9 +312,6 @@ function detailHeader(session, threads, requests) {
     ]),
     session.routing ? routingLine(session.routing) : null,
     threads && threads.length > 0 ? threadsLine(threads) : null,
-    session.usage
-      ? el("div", { class: "header-usage" }, [`Recorded usage · ${usageLine(session.usage)}`])
-      : null,
     session.usage ? modelUsage(session.usage) : null,
     requests ? requestsBlock(requests) : null,
     session.usage

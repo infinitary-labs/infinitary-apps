@@ -176,7 +176,6 @@ describe("a launch that leaves a store reference", () => {
       }
       expect(existsSync(person.log)).toBe(false);
     },
-    30_000,
   );
 
   // Each shell this computer has, by the name the person's `$SHELL` gives it.
@@ -224,6 +223,5 @@ describe("a launch that leaves a store reference", () => {
       }
       expect(readdirSync(person).sort()).toEqual([...startupFiles].sort());
     },
-    60_000,
   );
 });

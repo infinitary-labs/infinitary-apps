@@ -1,4 +1,12 @@
-import { chmodSync, existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { CLIENT_MISSING } from "@shared/claudeClient";
 import {
@@ -269,5 +277,35 @@ describe("signing in to Cursor through Grok Build", () => {
         bridge: { prompt: async () => "", notify: () => {}, openExternal: async () => {} },
       }),
     ).rejects.toThrow(cursorAgentMissingText());
+  });
+});
+
+// The maintainer's review of the Cursor backend: the stand-in's sign-in and
+// sign-out write and delete `auth.json`, so a run that names no folder of
+// its own must never reach the person's real `$HOME/.grok`.
+describe("the scripted stand-in for Grok Build", () => {
+  it("refuses to start without GROK_HOME, leaving a sign-in in $HOME/.grok as it was", () => {
+    const root = scratchDir("infinitary-cursor-agent-stand-in-");
+    const scenarioPath = join(root, "scenario.json");
+    const logPath = join(root, "grok-log.jsonl");
+    writeFileSync(scenarioPath, JSON.stringify({ login: { exit: 0 }, logout: {} }));
+    const person = join(root, "person");
+    mkdirSync(join(person, ".grok"), { recursive: true });
+    const signIn = join(person, ".grok", "auth.json");
+    writeFileSync(signIn, '{"person":"their own sign-in"}');
+    const env: NodeJS.ProcessEnv = { ...process.env, HOME: person, USERPROFILE: person };
+    delete env.GROK_HOME;
+    for (const command of ["login", "logout"]) {
+      const run = spawnSync(process.execPath, [STAND_IN, scenarioPath, logPath, command], {
+        env,
+        encoding: "utf8",
+      });
+      expect({ command, status: run.status, stderr: run.stderr }).toEqual({
+        command,
+        status: 2,
+        stderr: "grokStandIn: GROK_HOME is unset, so it starts nothing.\n",
+      });
+    }
+    expect(readFileSync(signIn, "utf8")).toBe('{"person":"their own sign-in"}');
   });
 });

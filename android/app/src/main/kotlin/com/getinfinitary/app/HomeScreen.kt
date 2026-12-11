@@ -614,8 +614,6 @@ internal fun ComputerPanel(home: PhoneHome, session: PhoneSession, onClose: () -
     val kept by home.kept.collectAsState()
     val answering by home.answering.collectAsState()
     var asking by remember { mutableStateOf(false) }
-    // The computer the open question names: Leave and Forget act on it, even when another shows by the time it is answered.
-    var named by remember { mutableStateOf<PhoneSession?>(null) }
     var refused by remember { mutableStateOf<String?>(null) }
     val inReach = reach == PhoneReach.InReach
     LaunchedEffect(Unit) { home.lookAtOthers() }
@@ -653,7 +651,7 @@ internal fun ComputerPanel(home: PhoneHome, session: PhoneSession, onClose: () -
                 PhoneButton(
                     if (inReach) PhoneMessages.`phoneComputerLeaveShort`() else PhoneMessages.`phoneComputerForgetShort`(),
                     tag = "computer-leave",
-                ) { named = session; asking = true }
+                ) { asking = true }
             }
             refused?.let { Text(it, style = PhoneFonts.callout, color = palette.warning) }
             others.forEachIndexed { index, other ->
@@ -679,7 +677,7 @@ internal fun ComputerPanel(home: PhoneHome, session: PhoneSession, onClose: () -
             containerColor = palette.panel,
             title = {
                 Text(
-                    if (inReach) PhoneMessages.`phoneComputerLeaveAsk`(`computer` = (named ?: session).mac.value.name) else PhoneMessages.`phoneComputerForgetAsk`(),
+                    if (inReach) PhoneMessages.`phoneComputerLeaveAsk`(`computer` = mac.name) else PhoneMessages.`phoneComputerForgetAsk`(),
                     style = PhoneFonts.headline, color = palette.text,
                 )
             },
@@ -696,8 +694,8 @@ internal fun ComputerPanel(home: PhoneHome, session: PhoneSession, onClose: () -
                     danger = true, tag = "computer-leave-confirm",
                 ) {
                     asking = false
-                    val leaving = named ?: session
-                    if (inReach) home.leave(leaving) { refused = it } else home.forget(leaving.mac.value.pin)
+                    // The panel belongs to one computer's workspace, kept by its pin, so a switch closes this question.
+                    if (inReach) home.leave(session) { refused = it } else home.forget(mac.pin)
                 }
             },
         )

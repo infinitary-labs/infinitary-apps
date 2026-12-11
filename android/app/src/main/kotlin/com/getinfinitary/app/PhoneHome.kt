@@ -61,6 +61,8 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
     /** Why the last join or link failed, in the words the joining screen shows. */
     val problem: StateFlow<String?> = _problem.asStateFlow()
     private val sessions = mutableMapOf<String, PhoneSession>()
+    /** The session a Leave is under way on, whose closing is the Leave's answer rather than a removal. */
+    private var leaving: PhoneSession? = null
     private val onScreen = PhoneOnScreen { (_screen.value as? Screen.Joined)?.session }
 
     init {
@@ -89,7 +91,7 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
             val next = _kept.value.update(changed)
             if (next != _kept.value) runCatching { store.write(next) }.onSuccess { _kept.value = next }
         }
-        session.onRemoved = { removed(session) }
+        session.onRemoved = { if (leaving !== session) removed(session) }
         return session
     }
 
@@ -260,10 +262,12 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
     }
 
     /**
-     * Leave tells the computer `session` reaches to forget this phone first, then forgets it here; it acts on the
-     * computer its confirmation named, even when another shows by the time it is answered.
+     * Leave tells the computer `session` reaches, the one shown, to forget this phone first, then forgets it here. The
+     * computer answers a Leave by closing as it closes on a phone it removed, so that close is the Leave's own and runs
+     * no removal: the next computer shows without a line saying this one removed the phone, and the list is saved once.
      */
     fun leave(session: PhoneSession, onRefused: (String) -> Unit) {
+        leaving = session
         scope.launch {
             try {
                 session.leave()
@@ -272,6 +276,8 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
                 throw error
             } catch (error: Exception) {
                 onRefused(error.message ?: PhoneMessages.`phoneJoinUnavailable`())
+            } finally {
+                if (leaving === session) leaving = null
             }
         }
     }

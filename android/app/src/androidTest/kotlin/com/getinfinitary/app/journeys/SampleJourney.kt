@@ -22,8 +22,10 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.getinfinitary.app.JoinedStore
 import com.getinfinitary.app.MainActivity
 import com.getinfinitary.app.PhoneKeys
+import com.getinfinitary.kit.PhoneKeptMacs
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -164,7 +166,8 @@ class SampleJourney {
 
         // The sample kept no computer and made no key: a relaunch shows the first screen.
         val context = instrumentation.targetContext
-        assertFalse("No joined computer is kept", File(context.noBackupFilesDir, "joined.json").exists())
+        assertEquals("No joined computer is kept", PhoneKeptMacs(), JoinedStore(context.noBackupFilesDir).read())
+        assertFalse("No joined computers file is written", File(context.noBackupFilesDir, "kept.json").exists())
         val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         assertFalse("No phone key is made", keys.containsAlias(PhoneKeys.ALIAS))
     }

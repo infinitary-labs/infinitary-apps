@@ -4,11 +4,14 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.Until
 import androidx.test.uiautomator.UiObject2
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.regex.Pattern
 
 /**
  * The `homes` part (scripts/android-test-plan.ts), what the iPhone's `testSeveralComputers` checks of several computers
@@ -17,14 +20,21 @@ import org.junit.runner.RunWith
  * card alerts yet, and an emulator test cannot take the phone's network away.
  *
  * Data: the test home and a second real home in a process of its own (tests/helpers/phoneSecondHome.ts), each with its
- * own key, port and link. Completion: Settings names the computer shown, Add another computer joins the second by its
- * pasted link, each computer shows only its own cards, the other's row says whether it answers as its home goes away and
- * comes back with no switch, Enter on the row shows it, both stay kept through a relaunch, and leaving each in turn ends
- * on the first screen.
+ * own key, port and link. Completion: Settings names the computer shown in reach, Add another computer joins the
+ * second by its pasted link, each computer shows only its own cards, the other's row says whether it answers as its home
+ * goes away and comes back with no switch, Enter on the row shows it in reach again, the first computer's own theme,
+ * worn, stays worn and listed while the second shows and through a relaunch and goes back to Dark once the first
+ * removes it, both stay kept through a relaunch, and leaving each in turn ends on the first screen with no line saying
+ * a computer removed the phone.
  */
 @RunWith(AndroidJUnit4::class)
 class HomesJourney : Journey() {
     private val firstName = "Test Mac mini"
+
+    private companion object {
+        /** The test home's own theme (tests/helpers/phoneSettings.ts). */
+        const val OWN_THEME = "Old terminal"
+    }
 
     @Test fun severalComputers() {
         launchFresh()
@@ -36,7 +46,8 @@ class HomesJourney : Journey() {
         val secondControl = second.getString("control")
         val secondName = second.getString("name")
 
-        // Add another computer opens the first screen's ways in, with Cancel back to the computer shown.
+        // Add another computer opens the first screen's ways in, with Cancel back to the computer shown, which reaches
+        // its computer again.
         tap(By.res("settings-button"))
         tap(By.res("settings-computer"))
         tap(By.res("add-computer"))
@@ -45,6 +56,7 @@ class HomesJourney : Journey() {
         picture("homes-add")
         tap(By.res("join-cancel"))
         cardTitle("Your phone is reading your Mac")
+        shows(firstName)
         tap(By.res("settings-button"))
         tap(By.res("settings-computer"))
         tap(By.res("add-computer"))
@@ -68,30 +80,54 @@ class HomesJourney : Journey() {
         requireVisible(By.res("home-name").text(secondName), "A computer that stops answering switches nothing")
         back()
         home("online")
+        // The first computer gains an own theme while it is not shown; the phone reads it once it reaches it again.
+        home("own-theme-save")
         openYourComputer()
         mark("Answers now")
         requireVisible(By.res("home-name").text(secondName), "A computer that answers again switches nothing")
 
-        // Enter on the focused row shows it, and its own card comes back.
+        // Enter on the focused row shows it: it reaches its computer again, and its own card comes back.
         device.pressKeyCode(KeyEvent.KEYCODE_ENTER)
         assertTrue("Enter on the row shows its computer and closes Settings", waitForGone(By.res("kept-computer")))
         cardTitle("Your phone is reading your Mac")
         requireAbsent(By.res("card-title").text("Review the phone connection finding"), "The second computer's card is not the first's")
         shows(firstName)
 
-        // Both stay kept through a relaunch, the one shown last still shown.
+        // The first computer's own theme, worn, stays worn and listed while the second shows, since both are kept.
+        wearOwnTheme()
+        openYourComputer()
+        device.pressKeyCode(KeyEvent.KEYCODE_ENTER)
+        assertTrue("Enter shows the second computer", waitForGone(By.res("kept-computer")))
+        showCard("Review the phone connection finding")
+        shows(secondName, theme = OWN_THEME)
+        openYourComputer()
+        device.pressKeyCode(KeyEvent.KEYCODE_ENTER)
+        assertTrue("Enter shows the first computer again", waitForGone(By.res("kept-computer")))
+        shows(firstName, theme = OWN_THEME)
+
+        // Both stay kept through a relaunch, the one shown last still shown, and the own theme still worn.
         launch()
         reach()
         cardTitle("Your phone is reading your Mac")
-        shows(firstName)
+        shows(firstName, theme = OWN_THEME)
         openYourComputer()
         says("kept-computer", secondName, "The second computer is kept after the relaunch")
+        back()
 
-        // Leaving the shown computer shows the other; leaving that one ends on the first screen.
+        // Once the first computer removes its own theme, the phone goes back to the theme's base, Dark, on its next read.
+        home("own-theme-remove")
+        launch()
+        reach()
+        shows(firstName, theme = "Dark")
+
+        // Leaving the shown computer shows the other, with no line saying it removed this phone; leaving that one ends on
+        // the first screen.
+        openYourComputer()
         tap(By.res("computer-leave"))
         tap(By.res("computer-leave-confirm"))
         reach()
         showCard("Review the phone connection finding")
+        requireAbsent(By.textContains("removed this device"), "A Leave is the person's own, not a removal")
         shows(secondName)
         tap(By.res("settings-button"))
         tap(By.res("settings-computer"))
@@ -102,10 +138,33 @@ class HomesJourney : Journey() {
         requireVisible(By.res("open-sample"), "The first screen offers the sample again once no computer is kept")
     }
 
-    /** Settings' Your computer row names the computer shown and its reach, "<computer> · <reach>". */
-    private fun shows(name: String) {
+    /**
+     * Settings names the computer shown in reach, "<computer> · Live", as the iPhone's `reach("Live")` waits for, and the
+     * theme worn when `theme` names one.
+     */
+    private fun shows(name: String, theme: String? = null) {
         tap(By.res("settings-button"))
-        says("settings-computer", "$name · ", "Settings names $name", REACH_MS)
+        says("settings-computer", "$name · Live", "Settings names $name in reach", REACH_MS)
+        if (theme != null) says("settings-appearance", "Theme: $theme", "The theme worn is $theme")
+        back()
+        assertTrue("Settings closes", waitForGone(By.res("settings-sheet")))
+    }
+
+    /** Picks the first computer's own theme under Yours in Appearance. */
+    private fun wearOwnTheme() {
+        tap(By.res("settings-button"))
+        tap(By.res("settings-appearance"))
+        val tile = By.res(Pattern.compile("phone-theme-own-.*"))
+        requireVisible(By.res("phone-theme-yours"), "Appearance lists the first computer's own theme under Yours")
+        repeat(6) {
+            val found = waitFor(tile, 2_000)
+            if (found != null && found.visibleBounds.height() > found.visibleBounds.width() / 2) return@repeat
+            waitFor(By.res("settings-sheet"))?.scroll(Direction.DOWN, 0.6f)
+        }
+        tap(tile)
+        assertTrue("The own theme is picked\n${dump()}", device.wait(Until.hasObject(By.res(Pattern.compile("phone-theme-own-.*")).selected(true)), WAIT_MS))
+        tap(By.res("settings-back"))
+        says("settings-appearance", "Theme: $OWN_THEME", "Settings names the own theme worn")
         back()
         assertTrue("Settings closes", waitForGone(By.res("settings-sheet")))
     }

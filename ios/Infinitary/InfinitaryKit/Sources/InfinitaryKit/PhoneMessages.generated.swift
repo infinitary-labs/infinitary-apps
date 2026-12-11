@@ -6971,6 +6971,8 @@ public enum PhoneMessages {
     public static func `uiVoiceRemove`(`name`: String) -> String { PhoneWords.format("uiVoiceRemove", [`name`]) }
     public static func `uiVoiceSubmit`() -> String { PhoneWords.format("uiVoiceSubmit", []) }
     public static func `uiVoiceTaskPrompt`() -> String { PhoneWords.format("uiVoiceTaskPrompt", []) }
+    public static func `updateAlreadyInstalling`() -> String { PhoneWords.format("updateAlreadyInstalling", []) }
+    public static func `updateCaskFailed`(`command`: String) -> String { PhoneWords.format("updateCaskFailed", [`command`]) }
     public static func `updateChannelNotRecorded`() -> String { PhoneWords.format("updateChannelNotRecorded", []) }
     public static func `updateDownloadChecksum`() -> String { PhoneWords.format("updateDownloadChecksum", []) }
     public static func `updateDownloadNoWrite`(`folder`: String) -> String { PhoneWords.format("updateDownloadNoWrite", [`folder`]) }
@@ -6983,6 +6985,8 @@ public enum PhoneMessages {
     public static func `updateLetGoLimit`(`minutes`: String, `tasks`: String) -> String { PhoneWords.format("updateLetGoLimit", [`minutes`, `tasks`]) }
     public static func `updateLetGoLimitUnnamed`(`minutes`: String) -> String { PhoneWords.format("updateLetGoLimitUnnamed", [`minutes`]) }
     public static func `updateLinuxInstallerNeeds`(`needs`: String) -> String { PhoneWords.format("updateLinuxInstallerNeeds", [`needs`]) }
+    public static func `updateNotFollowed`() -> String { PhoneWords.format("updateNotFollowed", []) }
+    public static func `updateNotInstalled`() -> String { PhoneWords.format("updateNotInstalled", []) }
     public static func `updateNow`() -> String { PhoneWords.format("updateNow", []) }
     public static func `updateSavingUntil`(`time`: String) -> String { PhoneWords.format("updateSavingUntil", [`time`]) }
     public static func `updateSourceAhead`(`branch`: String) -> String { PhoneWords.format("updateSourceAhead", [`branch`]) }
@@ -14109,6 +14113,8 @@ extension PhoneWords {
         "uiVoiceRemove": ["name"],
         "uiVoiceSubmit": [],
         "uiVoiceTaskPrompt": [],
+        "updateAlreadyInstalling": [],
+        "updateCaskFailed": ["command"],
         "updateChannelNotRecorded": [],
         "updateDownloadChecksum": [],
         "updateDownloadNoWrite": ["folder"],
@@ -14121,6 +14127,8 @@ extension PhoneWords {
         "updateLetGoLimit": ["minutes", "tasks"],
         "updateLetGoLimitUnnamed": ["minutes"],
         "updateLinuxInstallerNeeds": ["needs"],
+        "updateNotFollowed": [],
+        "updateNotInstalled": [],
         "updateNow": [],
         "updateSavingUntil": ["time"],
         "updateSourceAhead": ["branch"],

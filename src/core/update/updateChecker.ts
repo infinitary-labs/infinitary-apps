@@ -1,5 +1,8 @@
+import { spawn } from "node:child_process";
 import type { AppFollowReason, AppFollowResult } from "@shared/appFollow";
+import type { DeviceChip } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
+import * as m from "@shared/i18n/messages.generated";
 import { PolicyLocked } from "@shared/managedPolicy";
 import { isAlphaVersion, isNewerVersion, isStableVersion, parseSemver } from "@shared/semver";
 import type {
@@ -9,6 +12,7 @@ import type {
   UpdateStatus,
 } from "@shared/update";
 import { UPDATE_LATER, UPDATE_NOTICES, UPDATE_PROBLEMS } from "@shared/updateWords";
+import { PublishedBuilds } from "../devices/publishedBuilds";
 import type { HostAppInfo } from "../host";
 import { hostEnv } from "../hostEnv";
 import { thisDeviceSystem } from "../platform";
@@ -209,6 +213,24 @@ export type CreateUpdateCheckerOptions = {
    * command offered moves the copy to that channel's cask.
    */
   caskChannel?: UpdateChannel;
+  /**
+   * Why this copy cannot get one exact version by itself (`follow`); absent
+   * when it can: an AppImage that installs its own builds (`versionDownload`)
+   * or a Homebrew copy that runs its cask's upgrade (`upgradeCask`).
+   */
+  cannotFollow?: AppFollowReason;
+  /**
+   * Where one exact published version's build for this copy downloads from,
+   * and its SHA-256: the builds file's entry while a channel offers it, else
+   * the checksum the release publishes beside the file; null when that
+   * version published none.
+   */
+  versionDownload?: (version: string) => Promise<BuildDownload | null>;
+  /**
+   * Runs the Homebrew cask's upgrade command (`upgradeCommand`), rejecting
+   * with what stopped it, then starts the app again on what it installed.
+   */
+  upgradeCask?: (command: string) => Promise<void>;
 };
 
 type Offer = { version: string; url: string | null; download?: BuildDownload | null };
@@ -617,6 +639,94 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     }
   }
 
+  /**
+   * The exact version this copy follows (docs/view.md, "Following the home's
+   * version"), as `follow` got it ready: an AppImage's build, or for a
+   * Homebrew copy the version its cask offers now, that version or newer.
+   */
+  let followed: { version: string; download: BuildDownload | null } | undefined;
+
+  async function follow(version: string): Promise<AppFollowResult> {
+    if (options.cannotFollow) return cannotFollow(options.cannotFollow);
+    if (installing || inFlight) return { ok: false, failed: m.updateAlreadyInstalling() };
+    if (options.upgradeCask) {
+      // What the cask offers is what its upgrade installs: the home's version or a newer one.
+      const status = await checkNow();
+      const offered = status.latestVersion;
+      if (!status.updateAvailable || !offered || isNewerVersion(version, offered))
+        return cannotFollow("package-manager");
+      followed = { version, download: null };
+      return { ok: true };
+    }
+    if (!options.versionDownload || !linux?.package) return cannotFollow("installation");
+    let download: BuildDownload | null;
+    try {
+      download = await options.versionDownload(version);
+    } catch {
+      return { ok: false, failed: UPDATE_PROBLEMS.checkFailed };
+    }
+    if (!download) return cannotFollow("unpublished");
+    followed = { version, download };
+    return { ok: true };
+  }
+
+  /**
+   * Installs the version `follow` got ready, and only it. The crew's work
+   * is saved first; `stillWanted` false then keeps the app running and
+   * answers `later`, with nothing replaced.
+   */
+  async function installFollowed(
+    version: string,
+    stillWanted: () => boolean,
+  ): Promise<UpdateInstallResult> {
+    const wanted = followed;
+    if (!wanted || wanted.version !== version) return { ok: false, problem: m.updateNotFollowed() };
+    if (installing || inFlight) return { ok: false, problem: m.updateAlreadyInstalling() };
+    installing = true;
+    let later = false;
+    let saved = false;
+    const beforeReplace = async () => {
+      saved = await saving.save({ target: version });
+      if (saved && stillWanted()) return;
+      later = true;
+      throw new UpdateInstallProblem(UPDATE_LATER);
+    };
+    try {
+      if (options.upgradeCask) {
+        await beforeReplace();
+        await options.upgradeCask(upgradeCommandFor(channelNow(), tapNow()));
+      } else if (wanted.download && linux?.package && options.installLinux) {
+        await options.installLinux(
+          {
+            package: linux.package,
+            version,
+            channel: channelNow(),
+            download: wanted.download,
+            ...(linux.appImage ? { appImage: linux.appImage } : {}),
+          },
+          beforeReplace,
+        );
+      } else {
+        return { ok: false, problem: m.updateNotFollowed() };
+      }
+      return { ok: true };
+    } catch (caught) {
+      if (later) {
+        // Saved, and someone is back: the work it saved carries on until the next try.
+        if (saved) saving.release();
+        return { ok: false, later: true, problem: UPDATE_LATER };
+      }
+      // Nothing replaced this copy: the work it stopped carries on.
+      saving.release();
+      return {
+        ok: false,
+        problem: caught instanceof UpdateInstallProblem ? caught.message : m.updateNotInstalled(),
+      };
+    } finally {
+      installing = false;
+    }
+  }
+
   const { saveChannel } = options;
   /**
    * Saves the chosen channel, then reads its newest now. Each channel and
@@ -653,6 +763,11 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
       if (saving.later()) await inFlight;
       return withUpdateWork(await getStatus(), saving);
     },
+    follow,
+    ...(options.cannotFollow ? {} : { installFollowed }),
+    unfollow: () => {
+      followed = undefined;
+    },
   };
 }
 
@@ -678,6 +793,11 @@ export type InstalledUpdateCheckerOptions = {
   endForInstaller?: () => void;
   /** Read for the development stand-ins below; the process's own by default. */
   env?: NodeJS.ProcessEnv;
+  /**
+   * Runs a Homebrew copy's cask upgrade command (`runCaskUpgrade` by
+   * default); a test stands in a scratch `brew` so the real one never runs.
+   */
+  runCask?: (command: string) => Promise<void>;
   fetchImpl?: typeof fetch;
   /**
    * The crew's work on this computer, saved before an update replaces the
@@ -819,16 +939,39 @@ export function createInstalledUpdateChecker(
   // The process's fetch, looked up at each download rather than kept from startup.
   const fetchImpl: typeof fetch =
     options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
-  // Only a direct Mac copy gets one exact version by itself: a package
-  // manager installs Homebrew, Arch and NixOS copies, a deb, an rpm or an
-  // AppImage takes its channel's newest from its own window, and a run from
-  // source is no installation (docs/view.md, "Following the home's version").
+  // Which copies get one exact version by themselves (docs/view.md,
+  // "Following the home's version"): a direct Mac copy (above), an AppImage,
+  // which installs its own builds, and a Homebrew copy, by its cask's own
+  // upgrade once the cask offers that version. A package manager installs
+  // Arch and NixOS copies, a deb or an rpm asks a password to install, a
+  // Windows PC's window is updated with the work it runs, and a run from
+  // source is no installation.
+  const appImage = linux?.package === "appimage" && options.relaunch ? linux : undefined;
+  const brew = installation?.kind === "homebrew" && options.relaunch ? options.relaunch : undefined;
   const followReason: AppFollowReason =
     installation?.kind === "homebrew" || linux?.package === "arch" || linux?.package === "nix"
       ? "package-manager"
       : linux
         ? "own-window"
         : "installation";
+  const following = appImage
+    ? {
+        versionDownload: (version: string) =>
+          new PublishedBuilds({
+            version,
+            dir: app.userDataDir,
+            fetchImpl,
+            ...(overrides.buildsUrl ? { buildsUrl: overrides.buildsUrl } : {}),
+          }).downloadFor({ system: "linux", chip: appImage.chip as DeviceChip, kind: "appimage" }),
+      }
+    : brew
+      ? {
+          upgradeCask: async (command: string) => {
+            await (options.runCask ?? runCaskUpgrade)(command);
+            brew();
+          },
+        }
+      : { cannotFollow: followReason };
   const checker = createUpdateChecker({
     currentVersion,
     // The installer's marker in this run's own data root: a dev or
@@ -847,6 +990,7 @@ export function createInstalledUpdateChecker(
     ...(overrides.releasesUrl ? { releasesUrl: overrides.releasesUrl } : {}),
     ...(policy ? { policy } : {}),
     ...(installation?.kind === "homebrew" ? { caskChannel: installation.channel } : {}),
+    ...following,
     ...(linux ? { linux } : {}),
     ...(windows ? { windows } : {}),
     ...(windowsHandOver ? { windowsHandOverProblem: windowsHandOverProblem(windowsHandOver) } : {}),
@@ -890,5 +1034,18 @@ export function createInstalledUpdateChecker(
     // there to keep it visible; a journey opts out.
     simulateUpdate: !app.packaged && settingFrom(env, "SIMULATE_UPDATE") !== "0",
   });
-  return { ...checker, follow: async () => cannotFollow(followReason) };
+  return checker;
+}
+
+/**
+ * Runs a Homebrew cask's upgrade command in this person's own environment,
+ * rejecting, with what the command names, when it did not finish.
+ */
+export function runCaskUpgrade(command: string, env: NodeJS.ProcessEnv = hostEnv()): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const failed = () => reject(new UpdateInstallProblem(m.updateCaskFailed({ command })));
+    const child = spawn("/bin/sh", ["-c", command], { env, stdio: "ignore" });
+    child.once("error", failed);
+    child.once("exit", (code) => (code === 0 ? resolve() : failed()));
+  });
 }

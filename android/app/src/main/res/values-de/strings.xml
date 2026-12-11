@@ -7688,6 +7688,8 @@
     <string name="uiVoiceRemove">%1$s entfernen</string>
     <string name="uiVoiceSubmit">Senden</string>
     <string name="uiVoiceTaskPrompt">Aufgabentext</string>
+    <string name="updateAlreadyInstalling">Das Update wird bereits installiert.</string>
+    <string name="updateCaskFailed">Homebrew konnte Infinitary nicht aktualisieren, daher hat sich nichts geändert. Führe %1$s im Terminal aus, um den Grund zu sehen.</string>
     <string name="updateChannelNotRecorded">Infinitary konnte den Kanal des Updates nicht speichern, daher wurde nichts installiert.</string>
     <string name="updateDownloadChecksum">Der Download stimmte nicht mit seiner veröffentlichten Prüfsumme überein, daher wurde nichts installiert.</string>
     <string name="updateDownloadNoWrite">Infinitary kann nicht in %1$s schreiben. Verschiebe die App in einen Ordner, der dir gehört, etwa deinen Benutzerordner, und versuche es erneut.</string>
@@ -7700,6 +7702,8 @@
     <string name="updateLetGoLimit">Das Update wurde zurückgestellt: %2$s lief nach %1$s Minuten noch, und deine Arbeit läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.</string>
     <string name="updateLetGoLimitUnnamed">Das Update wurde zurückgestellt: Nach %1$s Minuten lief noch Arbeit, und sie läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.</string>
     <string name="updateLinuxInstallerNeeds">Das Installationsprogramm des Systems hat angehalten, daher hat sich nichts geändert. Es konnte nicht installieren, was diese Version braucht: %1$s.</string>
+    <string name="updateNotFollowed">Diese App folgt dieser Version nicht mehr, daher wurde nichts installiert.</string>
+    <string name="updateNotInstalled">Das Update konnte nicht installiert werden, daher hat sich nichts geändert.</string>
     <string name="updateNow">Jetzt aktualisieren</string>
     <string name="updateSavingUntil">Läuft um %1$s noch Arbeit, wird das Update zurückgestellt und wartet auf dich.</string>
     <string name="updateSourceAhead">Diese Kopie hat Commits, die %1$s nicht hat, und kann daher nicht vorrücken.</string>

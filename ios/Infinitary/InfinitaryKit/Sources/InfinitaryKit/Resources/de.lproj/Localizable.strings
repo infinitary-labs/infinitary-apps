@@ -6726,6 +6726,8 @@
 "uiVoiceRemove" = "%1$@ entfernen";
 "uiVoiceSubmit" = "Senden";
 "uiVoiceTaskPrompt" = "Aufgabentext";
+"updateAlreadyInstalling" = "Das Update wird bereits installiert.";
+"updateCaskFailed" = "Homebrew konnte Infinitary nicht aktualisieren, daher hat sich nichts geändert. Führe %1$@ im Terminal aus, um den Grund zu sehen.";
 "updateChannelNotRecorded" = "Infinitary konnte den Kanal des Updates nicht speichern, daher wurde nichts installiert.";
 "updateDownloadChecksum" = "Der Download stimmte nicht mit seiner veröffentlichten Prüfsumme überein, daher wurde nichts installiert.";
 "updateDownloadNoWrite" = "Infinitary kann nicht in %1$@ schreiben. Verschiebe die App in einen Ordner, der dir gehört, etwa deinen Benutzerordner, und versuche es erneut.";
@@ -6738,6 +6740,8 @@
 "updateLetGoLimit" = "Das Update wurde zurückgestellt: %2$@ lief nach %1$@ Minuten noch, und deine Arbeit läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.";
 "updateLetGoLimitUnnamed" = "Das Update wurde zurückgestellt: Nach %1$@ Minuten lief noch Arbeit, und sie läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.";
 "updateLinuxInstallerNeeds" = "Das Installationsprogramm des Systems hat angehalten, daher hat sich nichts geändert. Es konnte nicht installieren, was diese Version braucht: %1$@.";
+"updateNotFollowed" = "Diese App folgt dieser Version nicht mehr, daher wurde nichts installiert.";
+"updateNotInstalled" = "Das Update konnte nicht installiert werden, daher hat sich nichts geändert.";
 "updateNow" = "Jetzt aktualisieren";
 "updateSavingUntil" = "Läuft um %1$@ noch Arbeit, wird das Update zurückgestellt und wartet auf dich.";
 "updateSourceAhead" = "Diese Kopie hat Commits, die %1$@ nicht hat, und kann daher nicht vorrücken.";

@@ -8648,6 +8648,8 @@
     <string name="uiVoiceRemove">إزالة %1$s</string>
     <string name="uiVoiceSubmit">إرسال</string>
     <string name="uiVoiceTaskPrompt">طلب المهمة</string>
+    <string name="updateAlreadyInstalling">التحديث قيد التثبيت بالفعل.</string>
+    <string name="updateCaskFailed">تعذّر على Homebrew ترقية Infinitary، لذا لم يتغير شيء. شغّل %1$s في Terminal لمعرفة السبب.</string>
     <string name="updateChannelNotRecorded">تعذّر على Infinitary تسجيل قناة التحديث، لذا لم يُثبَّت شيء.</string>
     <string name="updateDownloadChecksum">لم يطابق التنزيل المجموع الاختباري المنشور له، لذا لم يُثبَّت شيء.</string>
     <string name="updateDownloadNoWrite">لا يستطيع Infinitary الكتابة في %1$s. انقل التطبيق إلى مجلد تملكه، مثل مجلد المنزل، ثم حاول مرة أخرى.</string>
@@ -8660,6 +8662,8 @@
     <string name="updateLetGoLimit">تُرك التحديث: كانت %2$s لا تزال تعمل بعد %1$s دقيقة، ويستمر عملك. يوقف «التحديث الآن» هذا العمل ويحدّث، ثم يستمر بعد إعادة التشغيل.</string>
     <string name="updateLetGoLimitUnnamed">تُرك التحديث: كان عمل لا يزال يعمل بعد %1$s دقيقة، ويستمر. يوقف «التحديث الآن» هذا العمل ويحدّث، ثم يستمر بعد إعادة التشغيل.</string>
     <string name="updateLinuxInstallerNeeds">توقف مثبّت النظام، فلم يتغير شيء. لم يتمكن من تثبيت ما يحتاجه هذا الإصدار: %1$s.</string>
+    <string name="updateNotFollowed">لم يعد هذا التطبيق يتبع ذلك الإصدار، لذا لم يُثبَّت شيء.</string>
+    <string name="updateNotInstalled">تعذّر تثبيت التحديث، لذا لم يتغير شيء.</string>
     <string name="updateNow">التحديث الآن</string>
     <string name="updateSavingUntil">إن بقي عمل يعمل عند %1$s، يُترك التحديث وينتظرك.</string>
     <string name="updateSourceAhead">في هذه النسخة إيداعات ليست في %1$s، لذا لا يمكنها التقدّم.</string>

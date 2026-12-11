@@ -197718,6 +197718,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Task prompt`;
   }
+  function updateAlreadyInstalling() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحديث قيد التثبيت بالفعل.`;
+      case "de":
+        return `Das Update wird bereits installiert.`;
+      case "es":
+        return `La actualización ya se está instalando.`;
+      case "fr":
+        return `La mise à jour est déjà en cours d’installation.`;
+      case "ja":
+        return `アップデートはすでにインストール中です。`;
+      case "ko":
+        return `업데이트를 이미 설치하고 있어요.`;
+      case "pt-BR":
+        return `A atualização já está sendo instalada.`;
+      case "ru":
+        return `Обновление уже устанавливается.`;
+      case "vi":
+        return `Bản cập nhật đang được cài đặt.`;
+      case "zh-Hans":
+        return `更新已在安装中。`;
+      case "zh-Hant":
+        return `更新已在安裝中。`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé îš áļŕéáðý îñšţáļļîñĝ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update is already installing.‬`;
+    }
+    return `The update is already installing.`;
+  }
+  function updateCaskFailed(input2) {
+    const command = input2.command;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Homebrew ترقية Infinitary، لذا لم يتغير شيء. شغّل ${command} في Terminal لمعرفة السبب.`;
+      case "de":
+        return `Homebrew konnte Infinitary nicht aktualisieren, daher hat sich nichts geändert. Führe ${command} im Terminal aus, um den Grund zu sehen.`;
+      case "es":
+        return `Homebrew no pudo actualizar Infinitary, así que no cambió nada. Ejecuta ${command} en Terminal para ver por qué.`;
+      case "fr":
+        return `Homebrew n’a pas pu mettre à jour Infinitary : rien n’a changé. Lancez ${command} dans le Terminal pour voir pourquoi.`;
+      case "ja":
+        return `Homebrew が Infinitary をアップグレードできなかったため、何も変わっていません。理由を確認するには、ターミナルで ${command} を実行してください。`;
+      case "ko":
+        return `Homebrew가 Infinitary를 업그레이드하지 못해 아무것도 바뀌지 않았어요. 이유를 보려면 터미널에서 ${command}을 실행하세요.`;
+      case "pt-BR":
+        return `O Homebrew não conseguiu atualizar o Infinitary, então nada mudou. Execute ${command} no Terminal para ver o motivo.`;
+      case "ru":
+        return `Homebrew не смог обновить Infinitary, поэтому ничего не изменилось. Чтобы узнать причину, выполните ${command} в Терминале.`;
+      case "vi":
+        return `Homebrew không nâng cấp được Infinitary, nên không có gì thay đổi. Chạy ${command} trong Terminal để xem lý do.`;
+      case "zh-Hans":
+        return `Homebrew 无法升级 Infinitary，所以没有任何变化。在终端中运行 ${command} 查看原因。`;
+      case "zh-Hant":
+        return `Homebrew 無法升級 Infinitary，所以沒有任何變化。在終端機中執行 ${command} 查看原因。`;
+      case "en-XA":
+        return `[Ĥöɱéƀŕéŵ çöûļð ñöţ ûþĝŕáðé Îñƒîñîţáŕý, šö ñöţĥîñĝ çĥáñĝéð. Ŕûñ ${command} îñ Ţéŕɱîñáļ ţö šéé ŵĥý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Homebrew could not upgrade Infinitary, so nothing changed. Run ‬${command}‮ in Terminal to see why.‬`;
+    }
+    return `Homebrew could not upgrade Infinitary, so nothing changed. Run ${command} in Terminal to see why.`;
+  }
   function updateChannelNotRecorded() {
     switch (currentLanguage()) {
       case "ar":
@@ -198098,6 +198161,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The system's installer stopped, so nothing changed. It could not install what this version needs: ‬${needs}‮.‬`;
     }
     return `The system's installer stopped, so nothing changed. It could not install what this version needs: ${needs}.`;
+  }
+  function updateNotFollowed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد هذا التطبيق يتبع ذلك الإصدار، لذا لم يُثبَّت شيء.`;
+      case "de":
+        return `Diese App folgt dieser Version nicht mehr, daher wurde nichts installiert.`;
+      case "es":
+        return `Esta app ya no sigue esa versión, así que no se instaló nada.`;
+      case "fr":
+        return `Cette app ne suit plus cette version : rien n’a été installé.`;
+      case "ja":
+        return `このアプリはそのバージョンに追従しなくなったため、何もインストールされませんでした。`;
+      case "ko":
+        return `이 앱은 더 이상 그 버전을 따르지 않아서 아무것도 설치하지 않았어요.`;
+      case "pt-BR":
+        return `Este app não segue mais essa versão, então nada foi instalado.`;
+      case "ru":
+        return `Это приложение больше не следует за этой версией, поэтому ничего не установлено.`;
+      case "vi":
+        return `Ứng dụng này không còn theo phiên bản đó nữa, nên không có gì được cài đặt.`;
+      case "zh-Hans":
+        return `此应用不再跟随该版本，所以没有安装任何内容。`;
+      case "zh-Hant":
+        return `此 App 不再跟隨該版本，所以沒有安裝任何內容。`;
+      case "en-XA":
+        return `[Ţĥîš áþþ ñö ļöñĝéŕ ƒöļļöŵš ţĥáţ ṽéŕšîöñ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This app no longer follows that version, so nothing was installed.‬`;
+    }
+    return `This app no longer follows that version, so nothing was installed.`;
+  }
+  function updateNotInstalled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تثبيت التحديث، لذا لم يتغير شيء.`;
+      case "de":
+        return `Das Update konnte nicht installiert werden, daher hat sich nichts geändert.`;
+      case "es":
+        return `No se pudo instalar la actualización, así que no cambió nada.`;
+      case "fr":
+        return `La mise à jour n’a pas pu être installée : rien n’a changé.`;
+      case "ja":
+        return `アップデートをインストールできなかったため、何も変わっていません。`;
+      case "ko":
+        return `업데이트를 설치하지 못해 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `Não foi possível instalar a atualização, então nada mudou.`;
+      case "ru":
+        return `Не удалось установить обновление, поэтому ничего не изменилось.`;
+      case "vi":
+        return `Không cài được bản cập nhật, nên không có gì thay đổi.`;
+      case "zh-Hans":
+        return `无法安装更新，所以没有任何变化。`;
+      case "zh-Hant":
+        return `無法安裝更新，所以沒有任何變化。`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé çöûļð ñöţ ƀé îñšţáļļéð, šö ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update could not be installed, so nothing changed.‬`;
+    }
+    return `The update could not be installed, so nothing changed.`;
   }
   function updateNow() {
     switch (currentLanguage()) {
@@ -208863,6 +208988,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiVoiceRemove,
     uiVoiceSubmit,
     uiVoiceTaskPrompt,
+    updateAlreadyInstalling,
+    updateCaskFailed,
     updateChannelNotRecorded,
     updateDownloadChecksum,
     updateDownloadNoWrite,
@@ -208875,6 +209002,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateLetGoLimit,
     updateLetGoLimitUnnamed,
     updateLinuxInstallerNeeds,
+    updateNotFollowed,
+    updateNotInstalled,
     updateNow,
     updateSavingUntil,
     updateSourceAhead,
@@ -214697,6 +214826,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiVoiceRemove": ["name"],
     "uiVoiceSubmit": [],
     "uiVoiceTaskPrompt": [],
+    "updateAlreadyInstalling": [],
+    "updateCaskFailed": ["command"],
     "updateChannelNotRecorded": [],
     "updateDownloadChecksum": [],
     "updateDownloadNoWrite": ["folder"],
@@ -214709,6 +214840,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateLetGoLimit": ["minutes", "tasks"],
     "updateLetGoLimitUnnamed": ["minutes"],
     "updateLinuxInstallerNeeds": ["needs"],
+    "updateNotFollowed": [],
+    "updateNotInstalled": [],
     "updateNow": [],
     "updateSavingUntil": ["time"],
     "updateSourceAhead": ["branch"],

@@ -7928,6 +7928,8 @@
     <string name="uiVoiceRemove">Remover %1$s</string>
     <string name="uiVoiceSubmit">Enviar</string>
     <string name="uiVoiceTaskPrompt">Pedido da tarefa</string>
+    <string name="updateAlreadyInstalling">A atualização já está sendo instalada.</string>
+    <string name="updateCaskFailed">O Homebrew não conseguiu atualizar o Infinitary, então nada mudou. Execute %1$s no Terminal para ver o motivo.</string>
     <string name="updateChannelNotRecorded">O Infinitary não conseguiu registrar o canal da atualização, então nada foi instalado.</string>
     <string name="updateDownloadChecksum">O download não correspondeu à soma de verificação publicada, então nada foi instalado.</string>
     <string name="updateDownloadNoWrite">O Infinitary não consegue gravar em %1$s. Mova o app para uma pasta sua, como sua pasta pessoal, e tente de novo.</string>
@@ -7940,6 +7942,8 @@
     <string name="updateLetGoLimit">A atualização foi deixada de lado: %2$s ainda rodava depois de %1$s minutos, e seu trabalho continua. Atualizar agora para esse trabalho e atualiza; ele continua depois do reinício.</string>
     <string name="updateLetGoLimitUnnamed">A atualização foi deixada de lado: havia trabalho rodando depois de %1$s minutos, e ele continua. Atualizar agora para esse trabalho e atualiza; ele continua depois do reinício.</string>
     <string name="updateLinuxInstallerNeeds">O instalador do sistema parou, então nada mudou. Ele não conseguiu instalar o que esta versão precisa: %1$s.</string>
+    <string name="updateNotFollowed">Este app não segue mais essa versão, então nada foi instalado.</string>
+    <string name="updateNotInstalled">Não foi possível instalar a atualização, então nada mudou.</string>
     <string name="updateNow">Atualizar agora</string>
     <string name="updateSavingUntil">Se ainda houver trabalho rodando às %1$s, a atualização é deixada de lado e espera por você.</string>
     <string name="updateSourceAhead">Esta cópia tem commits que o %1$s não tem, então não pode avançar.</string>

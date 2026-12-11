@@ -6965,6 +6965,8 @@ uiVoiceLevel
 uiVoiceRemove	name	
 uiVoiceSubmit		
 uiVoiceTaskPrompt		
+updateAlreadyInstalling		
+updateCaskFailed	command	
 updateChannelNotRecorded		
 updateDownloadChecksum		
 updateDownloadNoWrite	folder	
@@ -6977,6 +6979,8 @@ updateLetGoFeedUnnamed	minutes
 updateLetGoLimit	minutes,tasks	
 updateLetGoLimitUnnamed	minutes	
 updateLinuxInstallerNeeds	needs	
+updateNotFollowed		
+updateNotInstalled		
 updateNow		
 updateSavingUntil	time	
 updateSourceAhead	branch	

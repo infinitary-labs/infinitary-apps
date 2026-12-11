@@ -1,4 +1,9 @@
-import type { AssistantMessage, Usage } from "@earendil-works/pi-ai";
+import {
+  type AnyModel,
+  type AssistantMessage,
+  calculateCost,
+  type Usage,
+} from "@earendil-works/pi-ai";
 import type { SessionImage } from "../session/session";
 import {
   type HostedCapture,
@@ -22,6 +27,14 @@ import {
 
 /** OpenAI's picture model the hosted tool is asked to use. */
 export const CODEX_IMAGE_MODEL = "gpt-image-2";
+
+/**
+ * Where Pi's catalog lists that model's prices: only among OpenRouter's
+ * image models, at OpenAI's own rates. A Codex plan bills no dollars, so
+ * these only estimate a picture's cost for the Usage tab and a task's cost
+ * limit, as listed prices estimate every plan turn.
+ */
+const IMAGE_PRICE_LISTING = { provider: "openrouter", id: `openai/${CODEX_IMAGE_MODEL}` };
 
 export const IMAGE_SIZES = ["auto", "1024x1024", "1536x1024", "1024x1536"] as const;
 export type ImageSize = (typeof IMAGE_SIZES)[number];
@@ -125,7 +138,7 @@ function failureOfCode(code: unknown): ImageFailure | undefined {
  * The image tool's own tokens, which the Responses API reports apart from
  * the turn's usage (`response.tool_usage.image_gen`).
  */
-type ImageTokens = { input: number; output: number; total: number };
+type ImageTokens = { input: number; output: number; images: number; total: number };
 
 /** What one picture session's stream named: the picture, the image tool's tokens, and an error's code. */
 export class ImageCapture implements HostedCapture {
@@ -151,25 +164,47 @@ export class ImageCapture implements HostedCapture {
     if (type === "error") this.failure ??= failureOfCode(typed?.code) ?? "failed";
   }
 
-  /** The session's usage with the image tool's own tokens added, or undefined when none came. */
-  usage(): Usage | undefined {
+  /**
+   * The session's usage with the image tool's own tokens added, priced at
+   * `price`'s rates when given, or undefined when none came.
+   */
+  usage(price?: AnyModel): Usage | undefined {
     const usage = summedUsage(this.messages);
     const tokens = this.tokens;
     if (!tokens) return usage;
+    const zero = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 };
     const base = usage ?? {
       input: 0,
       output: 0,
       cacheRead: 0,
       cacheWrite: 0,
       totalTokens: 0,
-      cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+      cost: { ...zero },
     };
+    const cost = price
+      ? calculateCost(price, {
+          input: tokens.input,
+          output: tokens.output,
+          imageOutput: tokens.images,
+          cacheRead: 0,
+          cacheWrite: 0,
+          totalTokens: tokens.total,
+          cost: { ...zero },
+        })
+      : zero;
     return {
       ...base,
       input: base.input + tokens.input,
       output: base.output + tokens.output,
-      imageOutput: (base.imageOutput ?? 0) + tokens.output,
+      imageOutput: (base.imageOutput ?? 0) + tokens.images,
       totalTokens: base.totalTokens + tokens.total,
+      cost: {
+        input: base.cost.input + cost.input,
+        output: base.cost.output + cost.output,
+        cacheRead: base.cost.cacheRead + cost.cacheRead,
+        cacheWrite: base.cost.cacheWrite + cost.cacheWrite,
+        total: base.cost.total + cost.total,
+      },
     };
   }
 
@@ -179,7 +214,15 @@ export class ImageCapture implements HostedCapture {
       typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
     const input = count(usage.input_tokens);
     const output = count(usage.output_tokens);
-    this.tokens = { input, output, total: count(usage.total_tokens) || input + output };
+    // Without the provider's split, every output token is a picture's, as Pi's own pricing reads it.
+    const split = record(usage.output_tokens_details)?.image_tokens;
+    const images = typeof split === "number" ? count(split) : output;
+    this.tokens = {
+      input,
+      output,
+      images: Math.min(images, output),
+      total: count(usage.total_tokens) || input + output,
+    };
   }
 
   private readItem(item: unknown): void {
@@ -226,7 +269,12 @@ export async function runCodexImage(
     timeoutMs,
     signal,
   );
-  const usage = capture.usage();
+  const listing = input.runtime.getModelOfType?.(
+    "image",
+    IMAGE_PRICE_LISTING.provider,
+    IMAGE_PRICE_LISTING.id,
+  );
+  const usage = capture.usage(listing);
   const picture = capture.picture;
   return {
     ...(picture ? { picture } : { failure: capture.failure ?? endFailure(end) ?? "no-picture" }),

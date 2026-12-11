@@ -63,6 +63,7 @@ Only the prompt and the reference pictures leave the computer, to OpenAI.
 ## Usage and Activity
 
 What a picture session spent is booked on the account it ran on, under the task that asked (`recordUsage`, `docs/usage.md`): its turns' usage, with the image tool's own tokens, which the Responses API reports apart (`response.tool_usage.image_gen`), added to its input and output.
+Those tokens' estimated cost is priced at `gpt-image-2`'s listed rates, which Pi's catalog keeps only among OpenRouter's image models (`openrouter`, `openai/gpt-image-2`), with output picture tokens at its picture rate; when that listing is missing they add no cost, and the turns keep their own model's prices.
 Its Activity line reads `Made a picture: <path>` once the call's answer says the picture was written (`CrewActions`, `src/core/tasks/crewActions.ts`); a refused or unfinished call reads as nothing.
 
 ## Where it runs

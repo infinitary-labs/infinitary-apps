@@ -12,7 +12,7 @@ import { generateImage } from "../image/imageService";
 import { crewmateSessionSpec } from "../orchestrator/crewSession";
 import { appPathsFor, crewmateEvidenceDir } from "../paths";
 import { LOCAL_MACHINE_ID, type SessionEvent } from "../session/session";
-import { IMAGE_INSTRUCTION } from "./codexImage";
+import { IMAGE_INSTRUCTION, runCodexImage } from "./codexImage";
 import { catalogRefreshesSettled } from "./modelRuntime";
 import { createPiSessionFactory } from "./session";
 import type { ModelRuntime } from "./types";
@@ -292,5 +292,47 @@ describe("a crewmate's generate_image on a Codex plan", () => {
     expect(bound).toEqual(["acct-a", "acct-b"]);
     expect(readFileSync(join(cwd, "fox.png")).equals(SPRITE)).toBe(true);
     expect(requests.filter(isPicture)).toHaveLength(2);
+  });
+});
+
+describe("what a picture is booked as costing", () => {
+  // The captain's answer on this change's review: a picture's tokens are
+  // priced at the picture model's listed rates, so the Usage tab and a task's
+  // cost limit see what it cost.
+  it("prices the image tool's tokens at gpt-image-2's listed rates, and at nothing when no listing is found", async () => {
+    const { runtime } = await codexBackend(() => ({ kind: "picture", png: SPRITE }));
+    const factory = createPiSessionFactory({
+      agentDir: join(scratchDir("codex-image-cost-"), "pi"),
+    });
+    const picture = (session: ModelRuntime) =>
+      runCodexImage(
+        {
+          open: factory.open,
+          runtime: session,
+          accountId: "acct-codex",
+          machine: LOCAL_MACHINE_ID,
+          owner: "task-1",
+          model: CODEX,
+          cwd: scratchDir("codex-image-cost-cwd-"),
+        },
+        { prompt: "A small fox sprite", references: [], size: "auto", background: "transparent" },
+      );
+    const unlisted = new Proxy(runtime, {
+      get(target, property) {
+        if (property === "getModelOfType") return () => undefined;
+        const value = Reflect.get(target, property, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+    const listed = await picture(runtime);
+    const before = await picture(unlisted);
+    expect(listed.picture).toBeDefined();
+    // The stand-in's image tool spends 70 in and 1,400 picture tokens out:
+    // at $8 and $30 per million, $0.00056 + $0.042.
+    expect((listed.usage?.cost.total ?? 0) - (before.usage?.cost.total ?? 0)).toBeCloseTo(
+      0.04256,
+      8,
+    );
+    expect(listed.usage?.input).toBe(before.usage?.input);
   });
 });

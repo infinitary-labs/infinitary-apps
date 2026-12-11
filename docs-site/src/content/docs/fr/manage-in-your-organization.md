@@ -5,7 +5,7 @@ source:
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
-    "10629455fa3d387a"
+    "436570bbd560b500"
   "#download-the-samples":
     "acd5cada85475a9b"
   "#where-the-policy-lives":
@@ -90,7 +90,7 @@ Un endroit illisible n’autorise aucun type.
 Une connexion d’un type qui sort de la liste se ferme aussitôt.
 
 Chaque exemple contient la liste : dans le profil Mac, supprimez `disableRemoteAccess` et les deux lignes du commentaire qui entoure la liste ; sous Windows, activez **Allow only some kinds of remote access** (n’autoriser que certains types d’accès à distance) et mettez un type par ligne ; avec les fichiers, supprimez `disableRemoteAccess` de `managed-policy.json` et ajoutez `remote-access.json` à `managed-policy.d`.
-Sous Windows, régler cette stratégie sur **Désactivé** laisse une liste vide, qui n’autorise aucun type ; réglez-la sur **Non configuré** pour lever la liste.
+Sous Windows, régler cette stratégie sur **Désactivé** ne limite rien, comme **Non configuré** ; pour n’autoriser aucun type, activez **Turn off remote access** (`disableRemoteAccess`).
 
 ## Télécharger les exemples {#download-the-samples}
 

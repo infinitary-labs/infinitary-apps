@@ -5,7 +5,7 @@ source:
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
-    "10629455fa3d387a"
+    "436570bbd560b500"
   "#download-the-samples":
     "acd5cada85475a9b"
   "#where-the-policy-lives":
@@ -90,7 +90,7 @@ description: 관리자용. 관리하는 컴퓨터에서 선원들의 브라우�
 목록에서 빠진 종류의 연결은 바로 닫혀요.
 
 각 샘플에 이 목록이 들어 있어요. Mac 프로파일에서는 `disableRemoteAccess`와 목록을 감싼 주석 두 줄을 삭제하고, Windows에서는 **Allow only some kinds of remote access**(일부 종류의 원격 접근만 허용)를 사용으로 설정한 뒤 한 줄에 종류를 하나씩 넣고, 파일을 쓸 때는 `managed-policy.json`에서 `disableRemoteAccess`를 삭제하고 `remote-access.json`을 `managed-policy.d`에 추가하세요.
-Windows에서 이 정책을 **사용 안 함**으로 설정하면 빈 목록이 남아 어떤 종류도 허용되지 않아요. 목록을 없애려면 **구성되지 않음**으로 설정하세요.
+Windows에서 이 정책을 **사용 안 함**으로 설정하면 **구성되지 않음**과 같이 아무것도 제한하지 않아요. 어떤 종류도 허용하지 않으려면 **Turn off remote access**(`disableRemoteAccess`)를 사용하세요.
 
 ## 샘플 내려받기 {#download-the-samples}
 

@@ -24,9 +24,9 @@ computer-windows: another computer's window controlling this first mate, and thi
 work-computers: other computers that run work, paired by a link, a command or their address, with finding computers nearby, built-in Tailscale, standby copies, taking over and moving the first mate.
 this-computer-users: another account on this computer running work, over this computer's own loopback, so it alone opens nothing to the network.
 
-An empty list allows no kind. When other places also set the list, only the kinds every one lists stay allowed, and Turn off remote access wins over any list. A connection of a kind that leaves the list closes at once.
+When other places also set the list, only the kinds every one lists stay allowed, and Turn off remote access wins over any list. A connection of a kind that leaves the list closes at once.
 
-Disabled: allows no kind of remote connection, the same as an empty list. Not configured: this policy limits nothing.</string>
+Disabled or Not configured: this policy limits nothing. To allow no kind of remote connection, enable Turn off remote access.</string>
       <string id="DisableDiagnostics">Turn off Diagnostics</string>
       <string id="DisableDiagnostics_Explain">Enabled: Infinitary keeps and sends no Diagnostics from this computer or from the phones paired with it, and drops its install ID and any events waiting to be sent. It applies on the computer that keeps the first mate.
 

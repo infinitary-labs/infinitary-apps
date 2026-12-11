@@ -201,7 +201,7 @@ A computer that does not list the change would run its crewmate with full access
 | `this-computer-users` | Another account on this computer running work, from this computer itself (its loopback or its own address), so it alone opens no network listener; from anywhere else its work counts as `work-computers`. |
 
 A kind is allowed while no source turns `disableRemoteAccess` on and every source that names the list lists it; an unreadable source empties the list, as it empties every allow list.
-On Windows, Group Policy keeps a disabled list policy as its list's key with every value deleted, which reads as an empty list, so the template's **Disabled** allows no kind and **Not configured** lifts the list (`policySamples.test.ts`).
+On Windows, the Local Group Policy Editor keeps a disabled list policy as a lone delete-every-value entry for its list's key, which leaves no key where none was, so the template's **Disabled** limits nothing, as **Not configured** does, and an organization closes every kind with `disableRemoteAccess` (`policySamples.test.ts`).
 A connection's kind is its device's and its role's: a phone's is `phones`, a computer's window `computer-windows`, and a computer's work `this-computer-users` when the home's list found it joined from this computer, otherwise `work-computers`.
 The home admits a device only while some role its kind has is allowed, and holds each connection's hello to its role (`allowListAdmits`, docs/connection.md, "Who gets in"); a phone is known by its kept system, or by its hello's where none is kept.
 While no network kind is allowed, the home listens on loopback alone and takes no Tailscale forward.

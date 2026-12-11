@@ -1116,8 +1116,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // An installed app on Windows updates by its installer; a run from source has none.
   const windowsUpdate =
     options.windowsUpdate ??
-    (hostPlatform() === "win32" && packaged && !options.sourceRun && options.appVersion
-      ? { executable: process.execPath, currentVersion: options.appVersion }
+    (hostPlatform() === "win32" && packaged && !options.sourceRun
+      ? { executable: process.execPath }
       : undefined);
   let downloading: AbortController | undefined;
   let fetching: Promise<unknown> = Promise.resolve();

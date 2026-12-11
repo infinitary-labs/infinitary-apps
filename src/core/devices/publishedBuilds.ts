@@ -116,7 +116,6 @@ export function publishedAssetName(version: string, want: PublishedWant): string
 function keptName(want: PublishedWant): string {
   if (want.kind === "appimage") return LINUX_APP_FILE;
   if (want.kind === "deb") return "infinitary.deb";
-  if (want.kind === "exe") return "Infinitary-setup.exe";
   return "Infinitary.zip";
 }
 

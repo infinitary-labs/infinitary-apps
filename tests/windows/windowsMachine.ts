@@ -296,6 +296,23 @@ export function appProcessesOn(executable: string, dataDir: string): number[] {
   );
 }
 
+/**
+ * The installed copy's top processes on the person's own data folder: no
+ * `--user-data-dir` switch and no command (`run`, `work run`), so its windows.
+ */
+export function appProcessesOnOwnFolder(executable: string): number[] {
+  return psList<number>(
+    `
+    $all = @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -eq $env:APP_EXE })
+    $ids = @($all | ForEach-Object { $_.ProcessId })
+    $all | Where-Object {
+      $line = [string]$_.CommandLine
+      $ids -notcontains $_.ParentProcessId -and $line -and -not ($line -match 'user-data-dir=') -and -not ($line -match 's"?run"?(s|$)')
+    } | ForEach-Object { [int]$_.ProcessId }`,
+    { APP_EXE: executable },
+  );
+}
+
 export function screenshot(file: string): void {
   // GDI+ will not save into a folder that does not exist yet, and says only that it failed.
   mkdirSync(dirname(file), { recursive: true });

@@ -4,11 +4,7 @@ import type { UpdateDownload, UpdateProgress } from "@shared/workUpdate";
 import { hostEnv } from "../hostEnv";
 import { releasesPageFor } from "../update/updateChannels";
 import { downloadChecked, UpdateChecksumProblem } from "../update/updateDownload";
-import {
-  startWindowsHandOver,
-  WINDOWS_HAND_OVER_RESULT,
-  windowsHandOverScript,
-} from "../update/windowsInstall";
+import { startWindowsHandOver, windowsHandOverScript } from "../update/windowsInstall";
 import type { Installed } from "./background";
 
 /**
@@ -36,8 +32,6 @@ export type WorkInstallerOptions = {
   executable: string;
   /** This run's process, which the hand-over waits for. */
   pid?: number;
-  /** The version this run is, which the hand-over's result names. */
-  currentVersion: string;
   onProgress: (progress: UpdateProgress) => void;
   signal: AbortSignal;
   fetchImpl?: typeof fetch;
@@ -50,6 +44,26 @@ export type WorkInstallerAnswer = { received: number; total?: number } & (
   | { restarts: true; afterRun: () => Promise<void> }
   | { fallback: "failed" | "mismatch" }
 );
+
+/**
+ * What a work run hands its installer over with. No data folder: the run's
+ * own is the work folder, which no window opens on, and the windows it ends
+ * and opens again are the app's on the person's own folder.
+ */
+export function workHandOverValues(values: {
+  pid: number;
+  installer: string;
+  executable: string;
+  task: string;
+}): Parameters<typeof windowsHandOverScript>[0] {
+  return {
+    pid: values.pid,
+    installer: values.installer,
+    executable: values.executable,
+    page: releasesPageFor("stable"),
+    work: { task: values.task },
+  };
+}
 
 /**
  * Downloads and checks the installer, and answers what follows once the
@@ -82,17 +96,14 @@ export async function downloadInstallerHere(
     return { fallback: caught instanceof UpdateChecksumProblem ? "mismatch" : "failed", ...count };
   }
   options.onProgress({ ...count, state: "updating" });
-  const script = windowsHandOverScript({
-    pid: options.pid ?? process.pid,
-    installer: file,
-    executable: options.executable,
-    // Nothing reads these for a work run: its home reads its version as it comes back.
-    resultFile: join(options.dataDir, WINDOWS_HAND_OVER_RESULT),
-    result: { from: options.currentVersion, to: "" },
-    marker: { file: join(options.dataDir, "update-channel-unused"), earlier: null },
-    page: releasesPageFor("stable"),
-    work: { task },
-  });
+  const script = windowsHandOverScript(
+    workHandOverValues({
+      pid: options.pid ?? process.pid,
+      installer: file,
+      executable: options.executable,
+      task,
+    }),
+  );
   const handOver = options.handOver ?? ((text: string) => startWindowsHandOver(text, hostEnv()));
   return {
     restarts: true,

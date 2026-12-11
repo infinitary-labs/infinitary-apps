@@ -394,7 +394,7 @@ export type DownloadHereOptions = UpdateHereOptions & {
    * installer (`downloadInstallerHere`, ./windowsWorkUpdate.ts). Absent on
    * Windows, as for a run from source, nothing is downloaded.
    */
-  windows?: Pick<WorkInstallerOptions, "executable" | "currentVersion" | "fetchImpl" | "handOver">;
+  windows?: Pick<WorkInstallerOptions, "executable" | "fetchImpl" | "handOver">;
 };
 
 export type DownloadedHere = DownloadCount & (UpdatedHere | { fallback: "failed" | "mismatch" });

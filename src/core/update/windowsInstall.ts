@@ -100,51 +100,49 @@ const literal = powerShellWord;
  * is plain PowerShell, compiling nothing, so a computer that refuses code
  * compiled as it runs still updates.
  */
-export function windowsHandOverScript(values: {
-  pid: number;
-  installer: string;
-  executable: string;
-  /** The data folder the copy was opened on, absent for the person's own. */
-  dataDir?: string;
-  resultFile: string;
-  result: Omit<WindowsHandOverResult, "outcome" | "channelKept">;
-  /** The channel marker, and what it held before this update: null for none. */
-  marker: { file: string; earlier: string | null };
-  page: string;
-  /** How long it waits for this program to end; five minutes but in its own check. */
-  waitSeconds?: number;
-  /** How long a copy it opens has to show its window; two minutes but in its own check. */
-  readySeconds?: number;
-  /**
-   * Set for a work run's update (docs/helper.md, "A Windows PC's update"):
-   * the run's own entry in Task Scheduler, which is off while the installer
-   * runs, so its start each minute meets no half-installed copy, and is on
-   * and started again however the update ended. The installer opens no
-   * window then: one that was open on this data folder is ended before it
-   * runs and opened again after, and none is opened otherwise.
-   */
-  work?: { task: string };
-}): string {
+export function windowsHandOverScript(
+  values: {
+    pid: number;
+    installer: string;
+    executable: string;
+    /** The data folder the copy was opened on, absent for the person's own. */
+    dataDir?: string;
+    page: string;
+    /** How long it waits for this program to end; five minutes but in its own check. */
+    waitSeconds?: number;
+    /** How long a copy it opens has to show its window; two minutes but in its own check. */
+    readySeconds?: number;
+  } & (
+    | {
+        resultFile: string;
+        result: Omit<WindowsHandOverResult, "outcome" | "channelKept">;
+        /** The channel marker, and what it held before this update: null for none. */
+        marker: { file: string; earlier: string | null };
+        work?: undefined;
+      }
+    | {
+        /**
+         * A work run's update (docs/helper.md, "A Windows PC's update"):
+         * the run's own entry in Task Scheduler, which is off while the
+         * installer runs, so its start each minute meets no half-installed
+         * copy, and is on and started again however the update ended. The
+         * installer opens no window then: one that was open on this data
+         * folder is ended before it runs and opened again after, and none is
+         * opened otherwise. Its home reads the version it comes back on, so
+         * it writes no result and keeps no channel marker.
+         */
+        work: { task: string };
+      }
+  ),
+): string {
   const wait = values.waitSeconds ?? WINDOWS_SHUTDOWN_WAIT_SECONDS;
   const ready = values.readySeconds ?? WINDOWS_REOPEN_READY_SECONDS;
-  const { work } = values;
   // i18n-exempt: a PowerShell script Windows runs, never shown to a person
   return [
     "$ErrorActionPreference = 'Stop'",
     `$exe = ${literal(values.executable)}`,
     `$dataDir = ${literal(values.dataDir ?? "")}`,
-    `$result = ${literal(values.resultFile)}`,
-    `$marker = ${literal(values.marker.file)}`,
-    `$earlier = ${values.marker.earlier === null ? "$null" : literal(values.marker.earlier)}`,
     `$page = ${literal(values.page)}`,
-    "$channelKept = $true",
-    "function PutChannelBack {",
-    "  try {",
-    "    if ($null -eq $earlier) { if (Test-Path -LiteralPath $marker) { Remove-Item -LiteralPath $marker -Force } }",
-    "    else { $temp = $marker + '.restore'; [IO.File]::WriteAllText($temp, $earlier); Move-Item -LiteralPath $temp -Destination $marker -Force }",
-    "  } catch { $script:channelKept = $false }",
-    "}",
-    `function Say([string]$outcome) { try { [IO.File]::WriteAllText($result, (ConvertTo-Json -Compress @{ outcome = $outcome; from = ${literal(values.result.from)}; to = ${literal(values.result.to)}; channelKept = $channelKept })) } catch {} }`,
     // A command line split into its arguments after the program's own
     // name, as Windows splits it for the program it starts: spaces or tabs
     // between arguments, quotes around them, and backslashes literal except
@@ -252,12 +250,29 @@ export function windowsHandOverScript(values: {
     "  } catch { Recover; return }",
     "  if (-not (OpenedAgain $before)) { Recover }",
     "}",
-    ...(work ? workHandOver(values.pid, values.installer, work.task, wait) : ownHandOver()),
+    ...(values.work
+      ? workHandOver(values.pid, values.installer, values.work.task, wait)
+      : ownHandOver(values)),
   ].join("\n");
 
-  function ownHandOver(): string[] {
+  function ownHandOver(own: {
+    resultFile: string;
+    result: Omit<WindowsHandOverResult, "outcome" | "channelKept">;
+    marker: { file: string; earlier: string | null };
+  }): string[] {
     // i18n-exempt: a PowerShell script Windows runs, never shown to a person
     return [
+      `$result = ${literal(own.resultFile)}`,
+      `$marker = ${literal(own.marker.file)}`,
+      `$earlier = ${own.marker.earlier === null ? "$null" : literal(own.marker.earlier)}`,
+      "$channelKept = $true",
+      "function PutChannelBack {",
+      "  try {",
+      "    if ($null -eq $earlier) { if (Test-Path -LiteralPath $marker) { Remove-Item -LiteralPath $marker -Force } }",
+      "    else { $temp = $marker + '.restore'; [IO.File]::WriteAllText($temp, $earlier); Move-Item -LiteralPath $temp -Destination $marker -Force }",
+      "  } catch { $script:channelKept = $false }",
+      "}",
+      `function Say([string]$outcome) { try { [IO.File]::WriteAllText($result, (ConvertTo-Json -Compress @{ outcome = $outcome; from = ${literal(own.result.from)}; to = ${literal(own.result.to)}; channelKept = $channelKept })) } catch {} }`,
       `$old = Get-Process -Id ${values.pid} -ErrorAction SilentlyContinue`,
       `if ($old -and -not $old.WaitForExit(${wait * 1000})) { PutChannelBack; Say 'shutdown-timeout'; $old.WaitForExit(); Reopen; exit }`,
       "$beforeInstall = @(OnThisFolder | ForEach-Object { $_.Id })",

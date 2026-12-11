@@ -878,8 +878,9 @@ jobs:
   # source commit and checked on a fresh Windows 11 virtual machine before
   # anything publishes, so a failed check holds the whole release. It
   # publishes nothing itself: the upload job publishes the installer this
-  # check tested, unsigned until Windows signing joins the release, and the
-  # builds file names it under windows/x64. It waits for the phone check, as
+  # check tested and the zip of the same app folder, unsigned until Windows
+  # signing joins the release, and the builds file names both under
+  # windows/x64. It waits for the phone check, as
   # the Linux packages do, so a failed one spends no Windows place.
   windows:
     needs: [resolve, notes, phone]
@@ -2370,9 +2371,9 @@ jobs:
           cat "$WORK/zip.out" >> "$GITHUB_OUTPUT"
 
       # Every place at once, each with its own key: the disk image, the
-      # Windows installer and the Linux files beside the record's
-      # zip; all of them on Cloudflare (scripts/publish-downloads.ts); and
-      # the zip and Linux files as a release on each tap, where the casks fetch them,
+      # Windows installer and zip and the Linux files beside the record's
+      # Mac zip; all of them on Cloudflare (scripts/publish-downloads.ts); and
+      # the Mac zip and Linux files as a release on each tap, where the casks fetch them,
       # since the product repository is private through the beta gate. Every
       # copy must be byte-identical to any already there
       # (scripts/publish-release-asset.sh match, and Cloudflare's
@@ -2603,7 +2604,7 @@ jobs:
       # fetcher, which waits out a host that is not answering (INF-3224). The
       # feeds are written by the workflow's own feed writer, live and in a
       # rehearsal, so a release from an older commit names every file the
-      # workflow published, the Windows installer included. Each feed
+      # workflow published, the Windows installer and zip included. Each feed
       # step lays the source's release-source.json beside that writer first:
       # the destination is the source's, the one its app reads, the upload
       # wrote to and the fetch-back checked.

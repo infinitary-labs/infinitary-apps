@@ -6,15 +6,16 @@
 # unsigned files that run checked (release.yml). Signing must sign
 # Infinitary.exe before either file is packed.
 extends: ./electron-builder.yml
-# The installer's name. The zip names itself under `zip:` so this pattern,
-# which the installer has always used, does not become the zip's name.
-artifactName: Infinitary-${version}-windows-${arch}-setup.${ext}
 # No rebuild of native modules for Electron, as on Linux: better-sqlite3
 # carries a Node-API build for Windows x64 that Electron loads as it is
 # (electron-builder.linux.yml says why a rebuild only risks a download).
 npmRebuild: false
 
 win:
+  # The zip's name. electron-builder's zip target reads the platform's
+  # pattern; the installer keeps its own `-setup` name under `nsis:`. The
+  # config schema has no top-level `zip:` key and refuses one.
+  artifactName: Infinitary-${version}-windows-${arch}.zip
   target:
     - target: nsis
       arch:
@@ -53,11 +54,6 @@ win:
     - "!node_modules/@earendil-works/pi-tui/native/{darwin,linux}/**"
     - "!node_modules/@earendil-works/pi-tui/native/win32/prebuilds/win32-arm64/**"
 
-# The zip of the unpacked app, beside the installer, not under the
-# installer's `-setup` name. electron-builder reads this for the zip target.
-zip:
-  artifactName: Infinitary-${version}-windows-${arch}.zip
-
 # One click, for this person only: the installer asks no question and never
 # asks for administrator rights. It shows Infinitary's name, icon and
 # progress, puts Infinitary in the Start menu, registers its removal in
@@ -65,6 +61,7 @@ zip:
 # (electron-builder's StartApp, a shell open of the shortcut), so the app
 # starts as the Start menu starts it and never as the installer's child.
 nsis:
+  artifactName: Infinitary-${version}-windows-${arch}-setup.${ext}
   oneClick: true
   perMachine: false
   # Windows takes the app's identity from the Start menu entry; notifications

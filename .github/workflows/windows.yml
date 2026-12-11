@@ -1,17 +1,19 @@
 name: windows
 
 # The Windows installer, built and checked (docs/windows.md): one unsigned
-# per-user installer for x64 PCs, built on the PC's Windows places, then
+# per-user installer for x64 PCs and the zip of the same app folder, built
+# on the PC's Windows places, the zip unpacked with Windows' tar.exe and its
+# Infinitary.exe asked for work version, then the installer
 # installed on a fresh Windows 11 virtual machine and checked there
 # (tests/windows/installed-windows.spec.ts): installed for one person, its
 # Start menu entry carrying the app's identity, opened after install the
 # way the Start menu opens it, Git for Windows offered and installed on the
 # person's yes, the command with no window started through this person's
 # Task Scheduler, a crew turn whose commands run in that Git's Git Bash with
-# its job stopped, and removal that keeps the saved work. The installer
-# stays on the run; nothing here signs or uploads it anywhere else. A
-# release's upload job, alpha or stable, publishes the installer this run checked
-# (release.yml).
+# its job stopped, and removal that keeps the saved work. Both files stay
+# on the run; nothing here signs or uploads them anywhere else. A release's
+# upload job, alpha or stable, publishes the installer and zip this run
+# checked (release.yml).
 #
 # The captain's pick on INF-4243: it runs on each combined batch that
 # touches Windows-relevant files (batch-checks.yml, scripts/windows-paths.ts)

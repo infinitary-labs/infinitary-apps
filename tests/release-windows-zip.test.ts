@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { publishedAssetName } from "../src/core/devices/publishedBuilds";
@@ -8,11 +9,53 @@ import { parseBuilds } from "../src/core/update/releaseBuilds";
 import { releaseFeedFiles } from "../src/core/update/releaseFeeds";
 import { PUBLIC_RELEASE_NAMES } from "../src/core/update/releaseSource";
 import { buildDownloadUrl } from "../src/core/update/updateChannels";
-import { loadYamlFile } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
 const root = join(__dirname, "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
+
+/**
+ * electron-builder's own config loader, config check and artifact-name
+ * precedence, reached through its dependency graph so the test follows the
+ * packager it pins.
+ */
+function electronBuilderOwn(): {
+  getConfig: (projectDir: string, configPath: string, options: null) => Promise<BuilderConfig>;
+  validateConfiguration: (config: unknown, debugLogger: { isEnabled: boolean }) => Promise<void>;
+  artifactPatternConfig: (
+    this: { platformSpecificBuildOptions: unknown; config: unknown },
+    targetOptions: unknown,
+    defaultPattern: string | undefined,
+  ) => { pattern: string };
+} {
+  const electronBuilder = createRequire(
+    createRequire(__filename).resolve("electron-builder/package.json"),
+  );
+  const appBuilderLib = createRequire(electronBuilder.resolve("app-builder-lib/package.json"));
+  // Loading the config module makes a jiti loader, which creates a cache
+  // folder in the temporary folder unless told not to; the YAML configs
+  // never use it, and the run fails on anything left there.
+  const cache = process.env.JITI_FS_CACHE;
+  process.env.JITI_FS_CACHE = "false";
+  try {
+    const { getConfig, validateConfiguration } = appBuilderLib(
+      "app-builder-lib/out/util/config/config",
+    );
+    const { PlatformPackager } = appBuilderLib("app-builder-lib");
+    return {
+      getConfig,
+      validateConfiguration,
+      artifactPatternConfig: PlatformPackager.prototype.artifactPatternConfig,
+    };
+  } finally {
+    if (cache === undefined) delete process.env.JITI_FS_CACHE;
+    else process.env.JITI_FS_CACHE = cache;
+  }
+}
+
+type BuilderConfig = Record<string, unknown> & {
+  win: { target: Array<{ target: string; arch: string[] }> };
+};
 
 // Every alpha and stable publishes Infinitary-<version>-windows-x64.zip beside the
 // installer, under the installer's publish rules.
@@ -21,20 +64,27 @@ describe("the Windows app zip on every release", () => {
   const zipName = `Infinitary-${version}-windows-x64.zip`;
   const installerName = `Infinitary-${version}-windows-x64-setup.exe`;
 
-  it("names the zip from the same app folder and leaves the installer name", () => {
-    const config = loadYamlFile("electron-builder.win.yml") as {
-      artifactName: string;
-      win: { target: Array<{ target: string; arch: string[] }> };
-      zip: { artifactName: string };
-    };
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: electron-builder's own macros in its artifact names.
-    expect(config.artifactName).toBe("Infinitary-${version}-windows-${arch}-setup.${ext}");
+  it("names the zip from the same app folder and leaves the installer name", async () => {
+    const { getConfig, validateConfiguration, artifactPatternConfig } = electronBuilderOwn();
+    // The config the packager builds from, the shared file's keys included.
+    const config = await getConfig(root, "electron-builder.win.yml", null);
+    // electron-builder refuses an unknown key before it packs anything.
+    await expect(validateConfiguration(config, { isEnabled: false })).resolves.toBeUndefined();
     expect(config.win.target).toEqual([
       { target: "nsis", arch: ["x64"] },
       { target: "zip", arch: ["x64"] },
     ]);
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: electron-builder's own macros in its artifact names.
-    expect(config.zip.artifactName).toBe("Infinitary-${version}-windows-${arch}.zip");
+    // Each target's name, by electron-builder's own precedence: the target's
+    // options (the NSIS block; the zip target reads config.zip), then the
+    // platform's, then the top level.
+    const named = (targetOptions: unknown, ext: string) =>
+      artifactPatternConfig
+        .call({ platformSpecificBuildOptions: config.win, config }, targetOptions, undefined)
+        .pattern.replace(/\$\{version\}/, version)
+        .replace(/\$\{arch\}/, "x64")
+        .replace(/\$\{ext\}/, ext);
+    expect(named(config.nsis, "exe")).toBe(installerName);
+    expect(named(config.zip, "zip")).toBe(zipName);
     expect(publishedAssetName(version, { system: "windows", chip: "x64", kind: "zip" })).toBe(
       zipName,
     );

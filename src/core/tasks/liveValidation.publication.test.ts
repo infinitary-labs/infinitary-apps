@@ -149,6 +149,17 @@ describe("INF-11911: one prerequisite publication approval covers its branch", (
     ).toThrow(`approval ${publish.id} already covers publishing ${branch.branch}`);
   });
 
+  it("ties a request that names no branch to the branch its version is published from", () => {
+    const { publication: _named, ...unnamed } = publish;
+    const asked = recordValidation(plan(), { kind: "request", request: unnamed }, at(first));
+    expect(asked.permissions[0]?.request).toMatchObject({ publication: branch });
+    const later = { ...unnamed, id: "managed-remote-off-repair-source-14bad198", head: second };
+    const cleared = clear(published(), second);
+    expect(() =>
+      recordValidation(cleared, { kind: "request", request: later }, at(second)),
+    ).toThrow(`approval ${publish.id} already covers publishing ${branch.branch}`);
+  });
+
   it("asks again for another branch, project, destination or audience", () => {
     const cleared = clear(published(), second);
     const moved = { repoId: branch.repoId, branch: "inf/managed-remote-access-wider-d71d" };

@@ -304,7 +304,16 @@ export function recordValidation(
       break;
     }
     case "request": {
-      const request = input.request;
+      // A prerequisite publication is tied to the branch its version is
+      // published from: a request that names none takes that branch, so its
+      // approval covers the branch's later versions instead of asking again.
+      const request =
+        input.request.kind === "effect" &&
+        input.request.prerequisitePublication &&
+        !input.request.publication &&
+        context.publication
+          ? { ...input.request, publication: context.publication }
+          : input.request;
       if (request.head !== context.head)
         fail(
           `request.head is ${request.head}, and this task's branch head is ${context.head}. Send request.head ${context.head}.`,

@@ -27,6 +27,7 @@ import type { RepoView } from "@shared/repos";
 import {
   contributionRequestMatches,
   displaysPinnedContribution,
+  pinnedContributionKind,
 } from "@shared/upstreamChangeLines";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
@@ -210,16 +211,12 @@ export class ChangeChecks {
       const checks = batched ? this.withBatchCheck(taskId, batched, change.headSha, read) : read;
       const main = await this.mainEvidence(record, forge, change, checks);
       this.assertCheckTarget(record, change);
-      let contributionPull: ForgePull | undefined;
-      if (
+      const contributionPull =
         contributesUpstream(record.delivery?.contribution) &&
         change.number !== undefined &&
         forge.pull
-      ) {
-        contributionPull = await forge.pull(change.number);
-        this.assertCheckTarget(record, change);
-        this.observeContribution(record, forge, contributionPull, change);
-      }
+          ? await forge.pull(change.number)
+          : undefined;
       const words = changeWords(forge, change);
       // Finished checks are when the merge card goes up: the review that may
       // still hold the merge is read with them (docs/forge.md, "A review the
@@ -235,6 +232,7 @@ export class ChangeChecks {
       this.assertCheckTarget(record, change);
       // The reading's record writes run as one step, after every read came back.
       const observationId = (this.options.step ?? unstepped)("evidence-record", () => {
+        if (contributionPull) this.observeContribution(record, forge, contributionPull, change);
         if (reviewed) this.observeReview(taskId, reviewed);
         const observed = this.observeChecks(taskId, change.headSha, checks, false);
         // The watch's own reading leaves the watch as it is (`watchAfter`),
@@ -440,8 +438,10 @@ export class ChangeChecks {
       id: randomUUID(),
       kind: displaysPinnedContribution(record.delivery, record.branch ?? undefined)
         ? kind
-        : (record.delivery.contributionRead?.kind ??
-          forgeOf(record.delivery.contribution?.upstream.origin).kind),
+        : pinnedContributionKind(
+            record.delivery,
+            record.repoId ? this.options.repos.get(record.repoId)?.host : undefined,
+          ),
     };
     this.options.tasks.delivery.recordChangeEvidence(record.id, { contributionRead });
     return { ...record, delivery: { ...record.delivery, contributionRead } };

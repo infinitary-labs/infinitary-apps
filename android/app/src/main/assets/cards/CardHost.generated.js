@@ -9896,38 +9896,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Grok Build stopped and could not reopen this Cursor conversation, so none of this turn reached it. Restarting the task starts a new conversation, and the earlier one’s record stays available.`;
   }
-  function accountsCursorAgentOnlyHere(input2) {
-    const here = input2.here;
-    switch (currentLanguage()) {
-      case "ar":
-        return `يشغّل Cursor أفراد الطاقم على ${here} فقط.`;
-      case "de":
-        return `Cursor führt Crewmitglieder nur auf ${here} aus.`;
-      case "es":
-        return `Cursor solo ejecuta tripulantes en ${here}.`;
-      case "fr":
-        return `Cursor fait tourner les équipiers uniquement sur ${here}.`;
-      case "ja":
-        return `Cursor で乗組員を動かせるのは ${here} だけです。`;
-      case "ko":
-        return `Cursor는 ${here}에서만 선원을 실행해요.`;
-      case "pt-BR":
-        return `O Cursor executa tripulantes só em ${here}.`;
-      case "ru":
-        return `Cursor запускает членов экипажа только на ${here}.`;
-      case "vi":
-        return `Cursor chỉ chạy các thủy thủ trên ${here}.`;
-      case "zh-Hans":
-        return `Cursor 只在 ${here} 上运行船员。`;
-      case "zh-Hant":
-        return `Cursor 只在 ${here} 上執行船員。`;
-      case "en-XA":
-        return `[Çûŕšöŕ ŕûñš çŕéŵɱáţéš öñļý öñ ${here}. ~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Cursor runs crewmates only on ‬${here}‮.‬`;
-    }
-    return `Cursor runs crewmates only on ${here}.`;
-  }
   function accountsCursorAgentRepositorySkillsOff(input2) {
     const here = input2.here;
     switch (currentLanguage()) {
@@ -211939,7 +211907,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCursorAgentNotIsolated,
     accountsCursorAgentNotNow,
     accountsCursorAgentNotReopened,
-    accountsCursorAgentOnlyHere,
     accountsCursorAgentRepositorySkillsOff,
     accountsCursorAgentSignInGo,
     accountsCursorAgentSignedOut,
@@ -218043,7 +218010,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCursorAgentNotIsolated": ["found", "here"],
     "accountsCursorAgentNotNow": [],
     "accountsCursorAgentNotReopened": [],
-    "accountsCursorAgentOnlyHere": ["here"],
     "accountsCursorAgentRepositorySkillsOff": ["here"],
     "accountsCursorAgentSignInGo": [],
     "accountsCursorAgentSignedOut": ["here"],

@@ -151,27 +151,34 @@ class LanguagesJourney : TalkJourney() {
         tap(By.res("settings-appearance"))
         revealLanguage()
         fact("Words on Appearance come from the catalog and fit the screen") {
+            // The iPhone reads Appearance's headings and lines; the theme tiles carry the themes' own names, which no
+            // language words.
+            val tiles = runCatching { device.findObject(By.res("phone-theme"))?.findObjects(By.textStartsWith(""))?.map { it.text }.orEmpty() }
+                .getOrDefault(emptyList()).toSet()
             val shown = device.findObjects(By.res("settings-sheet")).flatMap { it.findObjects(By.textStartsWith("")) }
-                .filter { !it.text.isNullOrBlank() }
+                .mapNotNull { node -> runCatching { node.text to node.visibleBounds }.getOrNull() }
+                .filter { (words, _) -> !words.isNullOrBlank() && words !in tiles }
             requireThat(shown.isNotEmpty(), "Appearance shows no words")
-            for (words in shown) {
-                requireThat(words.text.startsWith("["), "Words on Appearance come from the catalog: ${words.text}")
-                requireThat(words.visibleBounds.left >= -1 && words.visibleBounds.right <= device.displayWidth + 1, "${words.text} at ${words.visibleBounds} runs past the screen")
+            for ((words, place) in shown) {
+                requireThat(words.startsWith("["), "Words on Appearance come from the catalog: $words")
+                requireThat(place.left >= -1 && place.right <= device.displayWidth + 1, "$words at $place runs past the screen")
             }
         }
         picture("language-pseudo-appearance")
-        // The row by keys: the down arrow moves from Theme towards Language, and Enter on it opens the system's page.
+        // The row by keys: Tab moves from Theme towards Language, and Enter on it opens the system's page.
+        fun languageFocused() = runCatching { device.findObject(By.res("settings-language"))?.isFocused == true }.getOrDefault(false)
         fact("The keyboard reaches Language and opens the system's language page") {
             requireVisible(By.res("settings-language"))
             repeat(8) {
-                if (device.findObject(By.res("settings-language"))?.isFocused == true) return@repeat
-                device.pressKeyCode(KeyEvent.KEYCODE_TAB)
+                if (!languageFocused()) { device.pressKeyCode(KeyEvent.KEYCODE_TAB); device.waitForIdle() }
             }
-            requireThat(device.findObject(By.res("settings-language"))?.isFocused == true, "The keyboard never reached Language")
+            requireThat(languageFocused(), "The keyboard never reached Language")
             device.pressEnter()
             requireThat(device.wait(Until.hasObject(By.pkg("com.android.settings")), 20_000), "Enter on Language opened no system Settings")
         }
-        bringBack()
+        if (!device.hasObject(By.pkg(PACKAGE).depth(0))) bringBack()
+        // Appearance stays open over Home, whether or not the system's page opened, and Back leaves it a page at a time.
+        repeat(3) { if (exists(By.res("settings-sheet"))) { back(); device.waitForIdle() } }
         reach()
     }
 

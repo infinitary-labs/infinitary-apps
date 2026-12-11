@@ -214,7 +214,8 @@ class TalkTasksJourney : TalkJourney() {
         }
         type(By.res("tasks-search"), "harbour")
         tap(By.res("task-phone-work"))
-        val tags = requireVisible(By.res("task-record-tags"), "The record shows a Tags row")
+        // The Tags row sits below Goal and Project, past the record's first screen.
+        val tags = reveal(By.res("task-record-tags"), "The record shows a Tags row") { device.findObject(By.res("task-record"))?.findObject(By.scrollable(true)) }
         fact("The record names the task's tag") { requireThat(wordsIn(tags) == "feature", "The Tags row reads \"${wordsIn(tags)}\"") }
         picture("task-record-tags")
     }

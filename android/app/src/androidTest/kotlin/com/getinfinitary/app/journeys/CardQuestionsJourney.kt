@@ -177,7 +177,8 @@ class CardQuestionsJourney : TalkJourney() {
             requireThat(soon(20_000) { optionPlace(words) != null }, "The plan card's words: no \"$words\" among ${pageParts()}")
         }
         fact("Only the ticks name careful review") {
-            val parts = pageParts().filter { it.kind !in CONTROLS && it.words.contains("careful review", ignoreCase = true) }
+            // The iPhone counts the body's static texts; a group the chart names Careful review is no text of its own.
+            val parts = pageParts().filter { it.kind == "TextView" && it.words.contains("careful review", ignoreCase = true) }
             requireThat(parts.map { it.words }.distinct().sorted() == ticks.sorted(), "Words naming careful review: $parts, not the ticks $ticks")
         }
         fact("The step shows once, in the body only") {
@@ -206,11 +207,21 @@ class CardQuestionsJourney : TalkJourney() {
         picture("card-questions-batch-setup")
         var result: JSONObject? = null
         fact("Add projects with alpha-service at Quick and beta-cli unticked finishes the batch") {
-            reveal(By.textStartsWith("Suggested"), "alpha-service's suggested settings").click()
+            reveal(By.text("alpha-service"), "the alpha-service row")
+            // Each row has its own Suggested line; alpha-service's is the one between its name and beta-cli's.
+            fun alphaSuggested() = runCatching {
+                val alpha = device.findObject(By.text("alpha-service")).visibleBounds.top
+                val beta = device.findObject(By.text("beta-cli"))?.visibleBounds?.top ?: Int.MAX_VALUE
+                device.findObjects(By.textStartsWith("Suggested")).firstOrNull { it.visibleBounds.top in alpha..beta }
+            }.getOrNull()
+            requireThat(soon { alphaSuggested() != null }, "alpha-service's Suggested line never showed under its name: ${pageParts()}")
+            alphaSuggested()!!.click()
+            // With only alpha-service's settings open, the first Quick is its rigor.
             reveal(By.text("Quick"), "the Quick rigor in alpha-service's settings").click()
             reveal(By.text("beta-cli"), "the beta-cli row").click()
+            reveal(By.res("card-action-add"), "Add projects")
             waitUntilEnabled(By.res("card-action-add"), "Add projects")
-            reveal(By.res("card-action-add"), "Add projects").click()
+            device.findObject(By.res("card-action-add")).click()
             requireSoon("Batch setup never finished", 20_000) {
                 home("batch-setup-result", method = "GET").also { result = it }.optBoolean("done")
             }

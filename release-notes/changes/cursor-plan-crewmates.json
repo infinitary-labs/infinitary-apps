@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "subscriptions",
       "title": "Run crewmates on your Cursor plan",
-      "body": "When Grok Build, Cursor's agent program, is installed, Add account offers Cursor, so crewmates can work on the models your Cursor plan carries, such as Claude, GPT, Gemini, Kimi and GLM models. Before you sign in, Infinitary quotes Cursor's acceptable use policy and says Cursor can suspend or end an account it finds breaking its terms. Cursor's own page signs you in to a folder Infinitary keeps for that account, so Infinitary never sees your password or tokens, and Grok Build there loads none of your own rules or tool servers. Cursor runs crewmates only, on the computer you signed in on, and a computer that runs work for you can sign in to its own.",
+      "body": "When Grok Build, Cursor's agent program, is installed, Add account offers Cursor, so crewmates can work on the models your Cursor plan carries, such as Claude, GPT, Gemini, Kimi and GLM models. Before you sign in, Infinitary quotes Cursor's acceptable use policy and says Cursor can suspend or end an account it finds breaking its terms. Cursor's own page signs you in to a folder Infinitary keeps for that account, so Infinitary never sees your password or tokens, and Grok Build there loads none of your own rules or tool servers. Cursor runs crewmates only, each computer on its own sign-in.",
       "picture": {
         "dark": "cursor-plan-crewmates-dark.webp",
         "light": "cursor-plan-crewmates-light.webp",

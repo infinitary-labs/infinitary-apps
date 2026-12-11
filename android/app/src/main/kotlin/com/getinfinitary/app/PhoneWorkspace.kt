@@ -53,6 +53,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -73,6 +74,7 @@ import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneSession
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import com.getinfinitary.app.scene.CharacterReactions
 import com.getinfinitary.app.scene.CrewSceneHost
@@ -144,6 +146,7 @@ fun PhoneWorkspace(
     // record, the workspace itself takes focus so its shortcuts keep working. An open record takes focus itself, inside
     // the workspace, so its own keys (Ctrl+C, Escape) and the workspace's both reach it.
     val keys = remember { FocusRequester() }
+    val inputMode = LocalInputModeManager.current
     val draft = rememberMessageDraft()
     // Each press of the find key asks the list to open its search and take focus, even when Tasks is already shown.
     var findAsked by remember { mutableIntStateOf(0) }
@@ -192,7 +195,13 @@ fun PhoneWorkspace(
                     true
                 }
                 command && event.isShiftPressed && event.key == Key.F -> { find(); true }
-                command && event.isShiftPressed && event.key == Key.P && focus.offered -> { sheet = PhoneSheet.Filter; true }
+                // Android leaves touch mode only for arrows and typing, and a row takes focus only out of it, so the
+                // chord leaves it first: Filter then opens on its checked row for the arrows to move from.
+                command && event.isShiftPressed && event.key == Key.P && focus.offered -> {
+                    inputMode.requestInputMode(InputMode.Keyboard)
+                    sheet = PhoneSheet.Filter
+                    true
+                }
                 command && event.key == Key.Comma -> { sheet = PhoneSheet.Settings; true }
                 command && event.key == Key.I -> { sheet = PhoneSheet.Computer; true }
                 // Escape closes what is on top: a record; a sheet closes itself. With nothing open it does nothing,

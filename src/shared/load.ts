@@ -65,6 +65,43 @@ export const computerLoadReadingSchema = loadSnapshotSchema.extend({
 });
 export type ComputerLoadReading = z.infer<typeof computerLoadReadingSchema>;
 
+/**
+ * How a declared run left its line (docs/heavy-runs.md, "A run that ended"):
+ * `released` when its group ended after it ran, `cancelled` when its task
+ * cancelled it, `left` when it left while waiting (its caller or group ended,
+ * or its task moved), `lapsed` when it left while its admission had lapsed
+ * uncollected, and `refused` when it could never fit its computer.
+ */
+export const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"] as const;
+export type LoadEnding = (typeof LOAD_ENDINGS)[number];
+
+const wholeSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+
+/**
+ * A run that left its line, as the computer that owns the line answers it to
+ * the home (`load-ended-runs.md`). Every time is a length on that computer's
+ * own clock, read when it answers, so no two computers' clocks are compared:
+ * the home places the run on its own clock from when the answer arrived.
+ * It names no command, arguments, environment or process.
+ */
+export const loadEndedRunSchema = z.object({
+  id: z.string().uuid(),
+  taskId: z.string().min(1),
+  how: z.enum(LOAD_ENDINGS),
+  demand: loadDemandSchema,
+  /** The highest summed resident memory its readings measured while it ran; absent when none did. */
+  peakBytes: wholeSchema.optional(),
+  /** How many readings measured it running; 0 when none did. */
+  readings: z.number().int().nonnegative(),
+  /** Milliseconds since it left the line. */
+  endedAgoMs: wholeSchema,
+  /** From joining the line to its admission or, never admitted, to its end; absent when its join time was never saved. */
+  waitedMs: wholeSchema.optional(),
+  /** From its admission to its end; absent when it was never admitted or its admission time was never saved. */
+  ranMs: wholeSchema.optional(),
+});
+export type LoadEndedRun = z.infer<typeof loadEndedRunSchema>;
+
 export const LOAD_COMMAND = "infinitary-load-axi";
 export const LOAD_ORDER = "inf:computer:load";
 /**
@@ -73,6 +110,8 @@ export const LOAD_ORDER = "inf:computer:load";
  * priority of each of that computer's tasks not at normal (2), by task id
  * (`load-priorities.md`). An older computer reads past `priorities` and keeps
  * arrival order; an older home sends none, so every task there reads as normal.
+ * Each answer also carries the runs that left that line since the home last
+ * kept them, and the next order names the ones the home kept (`load-ended-runs.md`).
  */
 export const loadOrders = {
   [LOAD_ORDER]: {
@@ -82,9 +121,20 @@ export const loadOrders = {
         overrides: z.array(z.string().min(1)),
         moving: z.array(z.string().min(1)).optional(),
         priorities: z.record(z.string().min(1), loadPrioritySchema).optional(),
+        /**
+         * The ended runs the home kept from that computer's earlier answers
+         * (`load-ended-runs.md`), which it then stops answering.
+         */
+        endedKept: z.array(z.string().uuid()).optional(),
       }),
     ]),
-    response: loadSnapshotSchema,
+    response: loadSnapshotSchema.extend({
+      /**
+       * Runs that left this computer's line and that no order has named kept
+       * yet; an older home reads past them, and an older computer sends none.
+       */
+      ended: z.array(loadEndedRunSchema).optional(),
+    }),
   },
 } as const;
 

@@ -353,6 +353,8 @@ export function harness(
     privateSites?: TaskBrowsersOptions["privateSites"];
     /** Set when the host should open no page, as one that cannot start a browser. */
     refuseOpen?: () => boolean;
+    /** Awaited as each open the host was asked for begins: a test then decides when it finishes, or makes it fail. */
+    holdOpen?: () => Promise<void>;
     /** Whether the organization's policy keeps the browser in an installed Chrome or Edge. */
     installedOnly?: TaskBrowsersOptions["installedOnly"];
     /** Why no installed browser opens, as the host refuses an open that may use only one; one opens when absent. */
@@ -401,6 +403,7 @@ export function harness(
     open: async (input) => {
       unsignedAtOpen.push(guards.some((guard) => guard.unsigned.some((window) => window.open)));
       if (options.refuseOpen?.()) throw new Error("no browser could start");
+      await options.holdOpen?.();
       if (input.installedOnly && options.installedRefusal) throw options.installedRefusal;
       const page = input.kept ? new FakePage(input, kept.cookies, kept.store) : new FakePage(input);
       pages.push(page);

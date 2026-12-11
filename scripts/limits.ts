@@ -264,8 +264,8 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/core/browser/browserLimit.ts": {
-    TASK_BROWSERS_FLOOR: physical("every computer runs one task browser, however little memory it reads"),
-    TASK_BROWSERS_CEILING: physical(
+    TASK_BROWSERS_FLOOR: record("every computer runs one task browser, however little memory it reads"),
+    TASK_BROWSERS_CEILING: record(
       "the most one computer runs at once; the next open is refused in words, and its crewmate is woken once one closes",
     ),
   },

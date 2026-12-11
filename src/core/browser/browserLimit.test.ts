@@ -1,4 +1,6 @@
 import { totalmem } from "node:os";
+import { setCurrentLanguage } from "@shared/i18n/current";
+import { loadLanguage } from "@shared/i18n/load";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   LINUX_4GB_2,
@@ -11,7 +13,7 @@ import {
   MAC_STUDIO_128GB_20,
 } from "../../../tests/helpers/computerSizes";
 import { type FakePage, harness } from "../../../tests/helpers/taskBrowserStandIn";
-import { taskBrowserLimit, thisComputerSize } from "./browserLimit";
+import { computerSizeStandIn, taskBrowserLimit, thisComputerSize } from "./browserLimit";
 
 /**
  * How many task browsers a computer runs at once, from its own memory and
@@ -30,7 +32,7 @@ describe("a computer's task browser limit", () => {
   it.each([
     ["a 4 GB Linux server", LINUX_4GB_2, 1],
     ["an 8 GB Mac", MAC_8GB, 2],
-    ["a two-processor 7.9 GB Linux runner", LINUX_8GB_2, 2],
+    ["a two-processor 8 GB Linux runner reading 7.75 GiB", LINUX_8GB_2, 2],
     ["a 16 GB Mac, as before", MAC_16GB, 4],
     ["a 16 GB Linux machine reading 15.6 GiB", LINUX_16GB_4, 4],
     ["a 32 GB Mac with 12 processors", MAC_32GB_12, 8],
@@ -79,6 +81,17 @@ describe("a computer's task browser limit", () => {
     expect(bad).toEqual([]);
   });
 
+  // A small runner would otherwise run fewer browsers than a journey opens
+  // (review of #528's build: journeys rely on the cap of four).
+  it("takes a development run's stand-in size, never a packaged build's", () => {
+    const env = { INFINITARY_COMPUTER_SIZE: "16gb/8" };
+    expect(computerSizeStandIn(env, false)).toEqual({ memoryBytes: 16 * GIB, processors: 8 });
+    expect(taskBrowserLimit(computerSizeStandIn(env, false) ?? LINUX_4GB_2)).toBe(4);
+    expect(computerSizeStandIn(env, true)).toBeUndefined();
+    expect(computerSizeStandIn({ INFINITARY_COMPUTER_SIZE: "16" }, false)).toBeUndefined();
+    expect(computerSizeStandIn({}, false)).toBeUndefined();
+  });
+
   it("is 1 for a reading it cannot use", () => {
     for (const memoryBytes of [Number.NaN, -GIB, 0]) {
       expect(taskBrowserLimit({ memoryBytes, processors: 8 })).toBe(1);
@@ -105,13 +118,37 @@ describe("an open past a computer's own limit", () => {
   it("is refused on a 4 GB computer at the second", async () => {
     const { browsers } = harness({ max: taskBrowserLimit(LINUX_4GB_2) });
     await browsers.forTask("t1").navigate(PAGE);
-    expect((await browsers.forTask("t2").navigate(PAGE)).text).toContain(
-      "One task browsers are already open on this computer",
+    expect((await browsers.forTask("t2").navigate(PAGE)).text).toBe(
+      "One task browser is already open on this computer, the most it runs at once. This task's opens once it closes: try again later, or carry on without it.",
     );
   });
 });
 
-type Step = { kind: "open" | "close"; task: number } | { kind: "settle" };
+// The captain chose to word both refusals they see, the count included, in
+// every catalog language (review of #528's build).
+describe("the captain's Open again past a computer's own limit", () => {
+  afterEach(() => setCurrentLanguage("en"));
+
+  it("names the limit in words, in the captain's language", async () => {
+    const { browsers } = harness({ max: taskBrowserLimit(LINUX_8GB_2) });
+    await browsers.forTask("t1").navigate(PAGE);
+    browsers.stopByCaptain("t1");
+    await browsers.forTask("t2").navigate(PAGE);
+    await browsers.forTask("t3").navigate(PAGE);
+    expect(await browsers.reopen("t1")).toEqual({
+      ok: false,
+      text: "Two task browsers are already open on this computer. Stop one, then open this again.",
+    });
+    await loadLanguage("de");
+    setCurrentLanguage("de");
+    expect(await browsers.reopen("t1")).toEqual({
+      ok: false,
+      text: "Zwei Aufgabenbrowser sind bereits auf diesem Computer geöffnet. Stoppe einen und öffne diesen dann erneut.",
+    });
+  });
+});
+
+type Step = { kind: "open" | "close"; task: number } | { kind: "finish" | "fail" | "settle" };
 
 function* sequences(alphabet: Step[], length: number): Generator<Step[]> {
   if (length === 0) {
@@ -125,25 +162,30 @@ function* sequences(alphabet: Step[], length: number): Generator<Step[]> {
 
 // Formal verification, bounded check: a computer never runs more task
 // browsers than its limit. For limits 1 to 3, with one task more than the
-// limit, every order of up to five steps - an open, a close, each left
-// running while the next starts, or waiting for all of them - on the real
-// TaskBrowsers.
+// limit, every order of up to five steps (four at limits 2 and 3) on the real
+// TaskBrowsers: a task's open or close, each left running while the next
+// starts; the oldest browser still starting finishing, or failing to start;
+// or every step running to its end. A bounded check rather than a spec
+// check: every order up to the bound runs on the real code in a few
+// seconds, so no written design stands between the rule and the code.
 describe("a computer's open task browsers", () => {
   it("never pass its limit, in every order of opens and closes", async () => {
     const bad: string[] = [];
     for (const [limit, length] of [
       [1, 5],
-      [2, 5],
+      [2, 4],
       [3, 4],
     ] as const) {
       const tasks = limit + 1;
-      const alphabet: Step[] = [{ kind: "settle" }];
+      const alphabet: Step[] = [{ kind: "settle" }, { kind: "finish" }, { kind: "fail" }];
       for (let task = 1; task <= tasks; task += 1) {
         alphabet.push({ kind: "open", task }, { kind: "close", task });
       }
       for (const steps of sequences(alphabet, length)) {
         let pages: FakePage[] = [];
-        const live = () => pages.filter((page) => !page.closed).length;
+        const starting: { finish: () => void; fail: () => void }[] = [];
+        // Browsers running: pages open, and browsers the host is starting.
+        const live = () => pages.filter((page) => !page.closed).length + starting.length;
         const h = harness({
           max: limit,
           // The host is asked for a browser: count what already runs then.
@@ -151,14 +193,30 @@ describe("a computer's open task browsers", () => {
             if (live() >= limit) bad.push(`${limit}: ${JSON.stringify(steps)} opened past it`);
             return false;
           },
+          holdOpen: () =>
+            new Promise<void>((finish, fail) => {
+              starting.push({ finish, fail: () => fail(new Error("no browser could start")) });
+            }),
         });
         pages = h.pages;
         let running: Promise<unknown>[] = [];
         for (const step of [...steps, { kind: "settle" } as const]) {
-          if (step.kind === "settle") {
-            await Promise.all(running);
+          if (step.kind === "finish" || step.kind === "fail") {
+            const oldest = starting.shift();
+            if (oldest) step.kind === "finish" ? oldest.finish() : oldest.fail();
+            await new Promise((resolve) => setImmediate(resolve));
+          } else if (step.kind === "settle") {
+            let ended = false;
+            const all = Promise.allSettled(running).then(() => {
+              ended = true;
+            });
+            while (!ended) {
+              for (const held of starting.splice(0)) held.finish();
+              await new Promise((resolve) => setImmediate(resolve));
+            }
+            await all;
             running = [];
-          } else {
+          } else if ("task" in step) {
             const browser = h.browsers.forTask(`t${step.task}`);
             running.push(step.kind === "open" ? browser.navigate(PAGE) : browser.close());
           }

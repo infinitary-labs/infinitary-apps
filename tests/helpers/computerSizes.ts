@@ -21,5 +21,5 @@ export const MAC_STUDIO_128GB_20: ComputerSize = { memoryBytes: 128 * GIB, proce
 export const LINUX_4GB_2: ComputerSize = { memoryBytes: 3_995_476 * 1024, processors: 2 };
 /** A 16 GB Linux machine with 4 processors, reading MemTotal 16,365,604 kB (about 15.6 GiB). */
 export const LINUX_16GB_4: ComputerSize = { memoryBytes: 16_365_604 * 1024, processors: 4 };
-/** A two-processor Linux machine reading 7.9 GB, as a hosted CI runner does. */
+/** An 8 GB two-processor Linux machine reading MemTotal 8,131,168 kB (about 7.75 GiB), as a hosted CI runner does. */
 export const LINUX_8GB_2: ComputerSize = { memoryBytes: 8_131_168 * 1024, processors: 2 };

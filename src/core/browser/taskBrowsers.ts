@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import { listsPrivateSite } from "@shared/privateSites";
 import {
   type OfferedSignIn,
@@ -35,9 +36,9 @@ import {
   type Browser,
   type BrowsersCore,
   bareAddress,
+  browserCountWord,
   heldRefusal,
   loadOwn,
-  NUMBER_WORDS,
   type PageEntry,
   pageAddress,
   Queues,
@@ -751,7 +752,7 @@ export class TaskBrowsers {
       if (this.full()) {
         return {
           ok: false,
-          text: `${NUMBER_WORDS[this.max] ?? this.max} task browsers are already open on ${HERE.this}. Stop one, then press the button again.`,
+          text: m.cardBrowserFullPress({ count: this.max, number: browserCountWord(this.max) }),
         };
       }
       const server = cancelled() ? undefined : await this.serveFolder(page.folder);
@@ -1493,7 +1494,7 @@ export class TaskBrowsers {
       server?.close();
       return {
         ok: false,
-        text: `${NUMBER_WORDS[this.max] ?? this.max} task browsers are already open on ${HERE.this}. Stop one, then open this again.`,
+        text: m.cardBrowserFullOpen({ count: this.max, number: browserCountWord(this.max) }),
       };
     }
     const why = this.stopped.get(taskId);

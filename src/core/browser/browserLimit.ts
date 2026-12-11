@@ -1,4 +1,5 @@
 import { availableParallelism, totalmem } from "node:os";
+import { settingFrom } from "@shared/envSettings";
 
 /**
  * How many task browsers a computer runs at once, worked out from the
@@ -51,4 +52,22 @@ export function thisComputerSize(): ComputerSize {
     memoryBytes: cap > 0 && cap < installed ? cap : installed,
     processors: availableParallelism(),
   };
+}
+
+/**
+ * The size a development or end-to-end run stands in for this computer's
+ * with INFINITARY_COMPUTER_SIZE (`<GB>gb/<processors>`, such as `16gb/8`),
+ * as INFINITARY_MEMORY_PRESSURE stands in its memory pressure: the computer
+ * running a test is not the one the test describes, and a small runner would
+ * otherwise run fewer browsers than a journey opens. A packaged build always
+ * reads the computer.
+ */
+export function computerSizeStandIn(
+  env: Readonly<Record<string, string | undefined>>,
+  packaged: boolean,
+): ComputerSize | undefined {
+  if (packaged) return undefined;
+  const match = /^(\d+)gb\/(\d+)$/i.exec(settingFrom(env, "COMPUTER_SIZE")?.trim() ?? "");
+  if (!match) return undefined;
+  return { memoryBytes: Number(match[1]) * GIB, processors: Number(match[2]) };
 }

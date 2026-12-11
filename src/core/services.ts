@@ -122,6 +122,7 @@ import { DecisionStore } from "./storage/decisionStore";
 import { usageReads } from "./storage/homeUsage";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "./storage/inboxStore";
 import { JobStore } from "./storage/jobStore";
+import { ScheduleStore } from "./storage/scheduleStore";
 import { startHomeTailscale } from "./tailscale/homeTailscale";
 import { CrewLiveText } from "./tasks/crewTranscript";
 import { startHomeCrewRecords } from "./tasks/homeCrewRecords";
@@ -905,6 +906,9 @@ export async function createServices(
     recordUsage,
   });
   const actionGate = actionGateAtHome(tasks, crewApproval, crewRecords, decisions);
+  // The schedule store reads only the database, so the crew reads rules from
+  // it while it is built; the scheduler needs the crew and starts after it.
+  const scheduleStore = new ScheduleStore(db);
   const supervisor: CrewSupervisor = startHomeCrew({
     actionGate,
     webSearch,
@@ -983,7 +987,7 @@ export async function createServices(
       projectContributions: () => projectContributions,
       secrets: () => secrets,
       secretBrings: () => secretBrings,
-      fileRules: (repoId) => scheduler.fileRules(repoId),
+      fileRules: (repoId) => scheduleStore.fromRepository(repoId),
       port: () => computerPort,
       firstmate: () => firstmate,
     },
@@ -1074,10 +1078,9 @@ export async function createServices(
     supervisor,
     broadcastEvent,
     notify: (notice) => firstmateForSeat?.notifyOp(notice, "agent"),
-    // The scheduler starts below; a move card is only asked for later.
     automationsAbout: (projectId) =>
-      scheduler.rules().filter((rule) => rule.projectId === projectId).length,
-    fileRulesOf: (repoId) => scheduler.fileRules(repoId).length,
+      scheduleStore.list().filter((rule) => rule.projectId === projectId).length,
+    fileRulesOf: (repoId) => scheduleStore.fromRepository(repoId).length,
   });
   // A sign-in where projects live, as the captain meets it (PR 1.2), and
   // the first read of every sign-in, below the UI.
@@ -1164,7 +1167,8 @@ export async function createServices(
   supervisor.hostOps.setDeclineOffer((arg) => {
     offerAnswers.recordFromArg(arg);
   });
-  const { scheduleStore, eventScreenOffer, scheduler, projectFiles } = startHomeAutomation({
+  const { eventScreenOffer, scheduler, projectFiles } = startHomeAutomation({
+    scheduleStore,
     db,
     decisions,
     supervisor,

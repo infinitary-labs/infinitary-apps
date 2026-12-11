@@ -407,8 +407,7 @@ export function runRepetitions(
 
 /**
  * The selector's own checks: the reader round runs them before its other files, in a Vitest run of their own, so a
- * selection the selector got wrong fails in seconds. At one version of INF-10458's rebuild, tests/unit-reach.test.ts
- * failed while the 386-file round around it was stopped after 26 minutes, and a review found it instead.
+ * selection the selector got wrong fails in seconds rather than after the rest of the round (INF-11899's part d).
  */
 export const SELECTOR_GATES = ["tests/mac-unit-gates.test.ts", "tests/unit-reach.test.ts"];
 
@@ -461,9 +460,12 @@ export function runKeepingPass(
 
 function summaryLines(
   base: string,
-  { repeat, once, onMac }: LocalSelection,
+  selection: LocalSelection,
   shard?: string,
+  whole?: LocalSelection,
 ): string[] {
+  if (whole && whole !== selection) return sincePassLines(selection, whole);
+  const { repeat, once, onMac } = selection;
   const lines =
     repeat.length === 0
       ? [`No surviving Vitest file this change adds or edits since ${base} needs local rounds.`]
@@ -483,6 +485,38 @@ function summaryLines(
       "",
       "These included files need a Mac (scripts/mac-unit-tests.ts); they are not excluded from local rounds:",
       ...onMac.map((file) => `- \`${file}\``),
+    );
+  return lines;
+}
+
+/** A run narrowed to a kept pass, in words that say why each file runs again. */
+function sincePassLines({ repeat, once, onMac }: LocalSelection, whole: LocalSelection): string[] {
+  const list = (files: readonly string[]) => files.map((file) => `- \`${file}\``);
+  const edited = once.filter((file) => whole.repeat.includes(file));
+  const readers = once.filter((file) => !whole.repeat.includes(file));
+  const lines = [
+    ...(repeat.length === 0
+      ? ["No edited test file changed since the kept pass or is new to its three-round files, so none runs its rounds again."]
+      : [
+          `These edited files changed since the kept pass or are new to its three-round files, so they run ${REPEATS} total local rounds:`,
+          ...list(repeat),
+        ]),
+    "",
+    ...(edited.length === 0
+      ? []
+      : [
+          "These edited files are as their rounds passed but read a file that changed since, so they run once:",
+          ...list(edited),
+          "",
+        ]),
+    "These unedited readers changed, read a file that changed since the kept pass, or are new to its selection, so they run once:",
+    ...list(readers),
+  ];
+  if (onMac.length > 0)
+    lines.push(
+      "",
+      "These included files need a Mac (scripts/mac-unit-tests.ts); they are not excluded from local rounds:",
+      ...list(onMac),
     );
   return lines;
 }
@@ -585,14 +619,14 @@ async function main(): Promise<void> {
   const workers = args.includes("--workers") ? value("--workers", "") : undefined;
   // The tree as the run starts: an edit made while it runs differs from it, so the next run runs what that edit reaches.
   const tree = workingTree(ROOT);
+  const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).stdout.trim();
   const kept = args.includes("--full") ? undefined : readPass(ROOT);
   const { selection, lines: keptLines } = kept ? sinceKeptPass(whole, kept, tree) : { selection: whole, lines: [] };
   // Its own hold's payload is this script started again, after the summary was already said.
-  if (!ownHoldPayload()) report([...keptLines, ...summaryLines(base, selection, shard)]);
+  if (!ownHoldPayload()) report([...keptLines, ...summaryLines(base, selection, shard, whole)]);
   if (!args.includes("--run")) return;
   const keep = () => {
     if (shard !== undefined || whole.repeat.length + whole.once.length === 0) return;
-    const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).stdout.trim();
     writePass({ head, tree, at: new Date().toISOString(), repeat: whole.repeat, once: whole.once }, ROOT);
     report([`Kept this pass in the working copy's git folder: a later run runs only what changes since reach.`]);
   };

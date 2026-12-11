@@ -1,12 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { directUnitReach, unitFiles } from "../scripts/unit-reach.ts";
-import { runKeepingPass, SELECTOR_GATES, selectLocalUnits } from "../scripts/unit-repeats.ts";
+import { afterEach, describe, expect, it } from "vitest";
+import { runKeepingPass, SELECTOR_GATES } from "../scripts/unit-repeats.ts";
 import {
   narrowToPass,
+  PASS_FILE,
   type RecordedPass,
   readPass,
   treeDifference,
@@ -15,22 +15,13 @@ import {
 } from "../scripts/unit-repeats-pass.ts";
 
 /**
- * INF-11899 part d-incremental-repeats: INF-10458's rebuild ran the whole 386-file reader round of
- * `pnpm test:repeats` again after each small fix. A full pass is kept, and a later run runs only what the
- * difference since it reaches, with the same selector (docs/testing.md, "This project's rulings on tests").
+ * INF-11899 part d-incremental-repeats: a full `pnpm test:repeats` pass is kept, and a later run runs only what the
+ * difference since it reaches (docs/testing.md, "This project's rulings on tests"): "A pass at an earlier version counts
+ * only for the tests that nothing changed since reaches", an edited test reruns its three rounds when its content
+ * changed or it was not among the three-round files, and a failed, stopped, interrupted or sharded run keeps nothing.
  */
 
-// The selector reads the project's import graph: the first read took 13.1 s at its fastest on the Mac mini.
-vi.setConfig({ testTimeout: 70_000 });
-
 const ROOT = resolve(import.meta.dirname, "..");
-// Each selector read builds the project's import graph, seconds of work, so each difference is read once per file.
-const reached = new Map<string, string[]>();
-const reach = (paths: readonly string[]) => {
-  const key = paths.toSorted().join("\n");
-  if (!reached.has(key)) reached.set(key, directUnitReach(paths, unitFiles(ROOT), ROOT));
-  return reached.get(key) as string[];
-};
 
 const scratches: string[] = [];
 afterEach(() => {
@@ -57,173 +48,213 @@ function commitFiles(dir: string, files: Record<string, string>): string {
   return execFileSync("git", ["rev-parse", "HEAD^{tree}"], { cwd: dir, encoding: "utf8" }).trim();
 }
 
-// A change shaped like a real one: two scripts edited and the test of one of them.
-const CHANGE = [
-  "scripts/phone-last-pass.ts",
-  "scripts/rebase-recheck.ts",
-  "tests/rebase-recheck.test.ts",
-];
-let changeSelection: ReturnType<typeof selectLocalUnits> | undefined;
-const selectChange = () => (changeSelection ??= selectLocalUnits(CHANGE, ROOT));
+type Role = "repeat" | "once";
+type Kept = "repeat" | "once" | "absent";
+type FileCase = { role: Role; kept: Kept; changed: boolean; reached: boolean };
+type Outcome = "three rounds" | "once" | "reused";
 
-describe("a run after a kept pass", () => {
-  it("runs only the readers of the one file that changed since, and keeps the edited test's three rounds", () => {
-    const whole = selectChange();
-    expect(whole.repeat).toEqual(["tests/rebase-recheck.test.ts"]);
-    const narrowed = narrowToPass(whole, whole, ["scripts/phone-last-pass.ts"], reach);
-    const readers = reach(["scripts/phone-last-pass.ts"]);
-    expect(readers).toContain("tests/phone-since-pass.test.ts");
-    expect(narrowed).toEqual({
-      kind: "narrowed",
-      repeat: [],
-      once: readers,
-      onMac: [],
-      reused: [...whole.repeat, ...whole.once].filter((file) => !readers.includes(file)).toSorted(),
-    });
-    expect(narrowed.kind === "narrowed" && narrowed.reused).toContain(
-      "tests/rebase-recheck.test.ts",
-    );
-    expect(narrowed.kind === "narrowed" && narrowed.reused).toContain(
-      "tests/check-changed-base.test.ts",
-    );
-  });
+const FILE_CASES: FileCase[] = (["repeat", "once"] as const).flatMap((role) =>
+  (["repeat", "once", "absent"] as const).flatMap((kept) =>
+    [false, true].flatMap((changed) =>
+      [false, true].map((reached) => ({ role, kept, changed, reached })),
+    ),
+  ),
+);
 
-  it("gives an edited test three rounds again when its own content changed since", () => {
-    const whole = selectChange();
-    const narrowed = narrowToPass(whole, whole, ["tests/rebase-recheck.test.ts"], reach);
-    expect(narrowed.kind === "narrowed" && narrowed.repeat).toEqual([
-      "tests/rebase-recheck.test.ts",
-    ]);
-    // The selector reads any edited Vitest file into tests/mac-unit-gates.test.ts, and nothing else.
-    expect(narrowed.kind === "narrowed" && narrowed.once).toEqual(["tests/mac-unit-gates.test.ts"]);
-  });
+/** The docs/testing.md rule for one selected file, written from its words rather than from narrowToPass. */
+function ruled({ role, kept, changed, reached }: FileCase): Outcome {
+  if (role === "repeat") {
+    if (changed || kept !== "repeat") return "three rounds";
+    return reached ? "once" : "reused";
+  }
+  return changed || reached || kept === "absent" ? "once" : "reused";
+}
 
-  it("runs an edited test once when only a file it reads changed, and three times when it was not among the three-round files", () => {
-    const whole = selectChange();
-    const asReader: Pick<RecordedPass, "repeat" | "once"> = {
-      repeat: [],
-      once: [...whole.repeat, ...whole.once],
-    };
-    expect(narrowToPass(whole, asReader, [], reach)).toMatchObject({
-      repeat: ["tests/rebase-recheck.test.ts"],
-      once: [],
-    });
-    const fromScript = narrowToPass(whole, whole, ["scripts/rebase-recheck.ts"], reach);
-    expect(fromScript.kind === "narrowed" && fromScript.repeat).toEqual([]);
-    expect(fromScript.kind === "narrowed" && fromScript.once).toContain(
-      "tests/rebase-recheck.test.ts",
-    );
-  });
-
-  it("runs a file the kept selection did not hold", () => {
-    const whole = selectChange();
-    const earlier = {
-      repeat: whole.repeat,
-      once: whole.once.filter((file) => file !== "tests/checks-mode.test.ts"),
-    };
-    expect(narrowToPass(whole, earlier, [], reach)).toMatchObject({
-      repeat: [],
-      once: ["tests/checks-mode.test.ts"],
-    });
-  });
-
-  it("selects the wide set a distant pass's difference reaches", () => {
-    const dir = scratchRepo();
-    const distant = commitFiles(dir, Object.fromEntries(CHANGE.map((path) => [path, "before\n"])));
-    const moved = [
-      "scripts/rebase-recheck.ts",
-      "scripts/phone-last-pass.ts",
-      "scripts/mac-unit-tests.ts",
-      "README.md",
-    ];
-    const now = commitFiles(dir, Object.fromEntries(moved.map((path) => [path, "after\n"])));
-    const since = treeDifference(distant, now, dir);
-    expect(since?.toSorted()).toEqual(moved.toSorted());
-    const whole = selectChange();
-    const narrowed = narrowToPass(whole, whole, since ?? [], reach);
-    const reached = new Set(reach(moved));
-    expect(narrowed.kind === "narrowed" && narrowed.repeat).toEqual([]);
-    expect(narrowed.kind === "narrowed" && narrowed.once).toEqual(
-      [...whole.repeat, ...whole.once].filter((file) => reached.has(file)).toSorted(),
-    );
-    expect(narrowed.kind === "narrowed" && narrowed.once.length).toBeGreaterThan(10);
-  });
-
-  it("stands for nothing once a file every test run reads changed since", () => {
-    const whole = selectChange();
-    const named = wholeRunFiles(ROOT);
-    expect(named).toEqual(
-      expect.arrayContaining(["pnpm-lock.yaml", "tests/helpers/vitestGlobalSetup.ts"]),
-    );
-    expect(narrowToPass(whole, whole, ["pnpm-lock.yaml"], reach, named)).toEqual({
-      kind: "whole",
-      reason: "pnpm-lock.yaml changed since, and every test run reads it",
-    });
-  });
-
-  it("reads no difference from a tree the repository does not hold", () => {
-    expect(treeDifference("0".repeat(40), "HEAD^{tree}", scratchRepo())).toBeUndefined();
+describe("which selected files a kept pass stands for", () => {
+  // Bounded check: every per-file case (selection role x kept role x changed since x read a changed file since), for
+  // every pair of files side by side, with and without a file every run reads among the changes: 24 x 24 x 2 runs.
+  it("follows the rule for every pair of per-file cases, and stands for nothing when a file every run reads changed", () => {
+    const files = ["tests/first.test.ts", "tests/second.test.ts"];
+    const source = "src/core/changed.ts";
+    let checked = 0;
+    for (const first of FILE_CASES)
+      for (const second of FILE_CASES)
+        for (const wholeTouched of [false, true]) {
+          const cases = [first, second];
+          const selection = {
+            repeat: files.filter((_, at) => cases[at]?.role === "repeat"),
+            once: files.filter((_, at) => cases[at]?.role === "once"),
+          };
+          const pass = {
+            repeat: files.filter((_, at) => cases[at]?.kept === "repeat"),
+            once: files.filter((_, at) => cases[at]?.kept === "once"),
+          };
+          const since = [
+            ...files.filter((_, at) => cases[at]?.changed),
+            source,
+            ...(wholeTouched ? ["pnpm-lock.yaml"] : []),
+          ];
+          // The selector stand-in: a file reads `source` when its case says so, and nothing else.
+          const reach = (paths: readonly string[]) =>
+            paths.includes(source) ? files.filter((_, at) => cases[at]?.reached) : [];
+          const narrowed = narrowToPass(selection, pass, since, reach, ["pnpm-lock.yaml"]);
+          checked++;
+          if (wholeTouched) {
+            expect(narrowed).toEqual({
+              kind: "whole",
+              reason: "pnpm-lock.yaml changed since, and every test run reads it",
+            });
+            continue;
+          }
+          if (narrowed.kind !== "narrowed") throw new Error(`whole for ${JSON.stringify(cases)}`);
+          const outcome = (file: string): Outcome =>
+            narrowed.repeat.includes(file)
+              ? "three rounds"
+              : narrowed.once.includes(file)
+                ? "once"
+                : "reused";
+          expect(files.map(outcome), JSON.stringify(cases)).toEqual(cases.map(ruled));
+          expect(narrowed.reused).toEqual(
+            files.filter((_, at) => ruled(cases[at] as FileCase) === "reused"),
+          );
+        }
+    expect(checked).toBe(1152);
   });
 });
 
 describe("keeping a pass", () => {
-  const selection = {
-    repeat: ["tests/rebase-recheck.test.ts"],
-    once: ["tests/checks-mode.test.ts"],
-    onMac: [],
-  };
+  const selection = { repeat: ["tests/edited.test.ts"], once: ["tests/reader.test.ts"], onMac: [] };
+
+  // Bounded check: every sequence of round statuses (passed, failed, interrupted) over the reader round and the three
+  // edited rounds, unsharded and as one shard of two.
+  it("keeps a pass only after every round passed in an unsharded run", () => {
+    const statuses = [0, 1, null] as const;
+    const sequences: (0 | 1 | null)[][] = [[]];
+    for (let round = 0; round < 4; round++)
+      sequences.splice(
+        0,
+        sequences.length,
+        ...sequences.flatMap((seq) => statuses.map((status) => [...seq, status])),
+      );
+    let checked = 0;
+    for (const sequence of sequences)
+      for (const shard of [undefined, "1/2"]) {
+        let round = 0;
+        let kept = 0;
+        const status = runKeepingPass(
+          selection,
+          shard,
+          () => sequence[round++] as number | null,
+          () => {},
+          () => kept++,
+        );
+        const passed = sequence.every((step) => step === 0);
+        expect(kept, `${JSON.stringify(sequence)} ${shard}`).toBe(
+          passed && shard === undefined ? 1 : 0,
+        );
+        expect(status === 0).toBe(passed);
+        checked++;
+      }
+    expect(checked).toBe(162);
+  });
+
   const pass = (tree: string): RecordedPass => ({
     head: "a".repeat(40),
     tree,
     at: "2026-12-10T12:00:00.000Z",
-    repeat: selection.repeat,
-    once: selection.once,
+    repeat: ["tests/edited.test.ts"],
+    once: ["tests/reader.test.ts"],
   });
 
-  it("keeps a pass only after every round passed, in the working copy's git folder and never as a working-copy file", () => {
+  it("keeps it in the working copy's git folder, never as a working-copy file", () => {
     const dir = scratchRepo();
     commitFiles(dir, { "README.md": "readme\n" });
-    const status = runKeepingPass(
-      selection,
-      undefined,
-      () => 0,
-      () => {},
-      () => writePass(pass("first"), dir),
-    );
-    expect(status).toBe(0);
+    writePass(pass("first"), dir);
     expect(readPass(dir)).toEqual(pass("first"));
+    expect(existsSync(join(dir, ".git", PASS_FILE))).toBe(true);
     expect(execFileSync("git", ["status", "--porcelain"], { cwd: dir, encoding: "utf8" })).toBe("");
   });
 
-  it.each([
-    ["the reader round fails", [1]],
-    ["the second edited round fails", [0, 0, 1]],
-    ["a round is interrupted", [0, null]],
-  ] as [string, (number | null)[]][])("keeps nothing new when %s", (_, statuses) => {
+  it("leaves the earlier pass whole after a failed round", () => {
     const dir = scratchRepo();
     writePass(pass("earlier"), dir);
+    const failing = [0, 1];
     let round = 0;
-    const status = runKeepingPass(
+    runKeepingPass(
       selection,
       undefined,
-      () => statuses[round++] as number | null,
+      () => failing[round++] ?? 0,
       () => {},
       () => writePass(pass("failed"), dir),
     );
-    expect(status).not.toBe(0);
     expect(readPass(dir)).toEqual(pass("earlier"));
   });
+});
 
-  it("keeps nothing for one shard of several", () => {
+describe("the difference since a kept pass", () => {
+  it("names every file a distant pass's tree differs in, so the selection is as wide as the difference reaches", () => {
     const dir = scratchRepo();
-    runKeepingPass(
-      selection,
-      "1/2",
-      () => 0,
-      () => {},
-      () => writePass(pass("shard"), dir),
+    const distant = commitFiles(dir, {
+      "scripts/rebase-recheck.ts": "before\n",
+      "scripts/phone-last-pass.ts": "before\n",
+      "tests/rebase-recheck.test.ts": "before\n",
+    });
+    const now = commitFiles(dir, {
+      "scripts/rebase-recheck.ts": "after\n",
+      "scripts/phone-last-pass.ts": "after\n",
+      "scripts/mac-unit-tests.ts": "new\n",
+      "README.md": "new\n",
+    });
+    const since = treeDifference(distant, now, dir) ?? [];
+    expect(since.toSorted()).toEqual([
+      "README.md",
+      "scripts/mac-unit-tests.ts",
+      "scripts/phone-last-pass.ts",
+      "scripts/rebase-recheck.ts",
+    ]);
+    const readers: Record<string, string[]> = {
+      "scripts/rebase-recheck.ts": ["tests/check-changed-base.test.ts"],
+      "scripts/phone-last-pass.ts": ["tests/phone-since-pass.test.ts"],
+      "scripts/mac-unit-tests.ts": ["tests/mac-unit-gates.test.ts"],
+    };
+    const selection = {
+      repeat: ["tests/rebase-recheck.test.ts"],
+      once: [
+        "tests/check-changed-base.test.ts",
+        "tests/mac-unit-gates.test.ts",
+        "tests/phone-since-pass.test.ts",
+        "tests/wsl-evidence.test.ts",
+      ],
+    };
+    const reach = (paths: readonly string[]) => paths.flatMap((path) => readers[path] ?? []);
+    expect(narrowToPass(selection, selection, since, reach)).toEqual({
+      kind: "narrowed",
+      repeat: [],
+      once: [
+        "tests/check-changed-base.test.ts",
+        "tests/mac-unit-gates.test.ts",
+        "tests/phone-since-pass.test.ts",
+      ],
+      onMac: [],
+      reused: ["tests/rebase-recheck.test.ts", "tests/wsl-evidence.test.ts"],
+    });
+  });
+
+  it("reads no difference from a tree the repository does not hold", () => {
+    const dir = scratchRepo();
+    commitFiles(dir, { "README.md": "readme\n" });
+    expect(treeDifference("0".repeat(40), "HEAD^{tree}", dir)).toBeUndefined();
+  });
+
+  it("counts Vitest's settings, the installed packages and the setup files Vitest names as read by every run", () => {
+    expect(wholeRunFiles(ROOT)).toEqual(
+      expect.arrayContaining([
+        "package.json",
+        "pnpm-lock.yaml",
+        "vitest.config.ts",
+        "tests/helpers/vitestGlobalSetup.ts",
+      ]),
     );
-    expect(readPass(dir)).toBeUndefined();
   });
 });
 

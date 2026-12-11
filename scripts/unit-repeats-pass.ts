@@ -6,14 +6,14 @@ import { MAC_UNIT_FILES } from "./mac-unit-tests.ts";
 /**
  * What `pnpm test:repeats` keeps of its last full pass, and what a later run
  * still has to run beside it (docs/testing.md, "This project's rulings on
- * tests"). INF-10458's rebuild ran the whole 386-file reader round, 1,813
- * seconds, again after each small fix, while the files the fixes reached took
- * about 100 seconds.
+ * tests", INF-11899's part d).
  *
  * The record is a file in the working copy's own git folder, so it is never
  * committed and each working copy of one repository keeps its own. It names
- * the tree of the working copy the run tested, uncommitted and untracked files
- * included, and the selection that passed there.
+ * the tree of the working copy the run started from, uncommitted and untracked
+ * files included, and the selection that stands there: each file either ran in
+ * that run or was reused from an earlier pass that nothing changed since
+ * reaches.
  */
 export const PASS_FILE = "unit-repeats-pass.json";
 
@@ -24,9 +24,9 @@ export type RecordedPass = {
   tree: string;
   /** When the run passed, as an ISO time. */
   at: string;
-  /** Edited test files that passed all three rounds at `tree`. */
+  /** Edited test files whose three rounds stand at `tree`: run in this run, or reused unchanged and unreached. */
   repeat: string[];
-  /** Unedited readers that passed their one round at `tree`. */
+  /** Unedited readers whose one round stands at `tree`, the same way. */
   once: string[];
 };
 

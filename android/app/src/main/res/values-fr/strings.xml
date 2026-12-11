@@ -1700,6 +1700,8 @@
     <string name="crewmateFold">replier</string>
     <string name="crewmateIdle">Au repos</string>
     <string name="crewmateInterruptHint">pour interrompre</string>
+    <string name="crewmateModelChoiceKeptCaptain">vous avez choisi %1$s, ce qui la garde sur %2$s</string>
+    <string name="crewmateModelChoiceKeptEndedCaptain">vous avez choisi %1$s, ce qui la garde sur %2$s ; le passage à %3$s est terminé</string>
     <string name="crewmateModelSwitchAnother">un autre modèle</string>
     <string name="crewmateModelSwitchAskedCaptain">vous avez demandé de le passer à %1$s à la fin de son tour</string>
     <string name="crewmateModelSwitchAskedFirstmate">votre second a demandé de le passer à %1$s à la fin de son tour</string>
@@ -4560,6 +4562,7 @@
     <string name="recordModelMenuLabel">Changer de modèle</string>
     <string name="recordModelMenuLevel">Modèles %1$s</string>
     <string name="recordModelMenuMissContext">Le brief de cette tâche ne tient pas dans sa fenêtre de contexte</string>
+    <string name="recordModelMenuMissKept">Vos réglages le tiennent à l’écart de cette tâche</string>
     <string name="recordModelMenuMissPictures">Ne peut pas lire les images du brief de cette tâche</string>
     <string name="recordModelMenuMissProvider">Son fournisseur n’est pas proposé</string>
     <string name="recordModelMenuMissSpent">Son quota est épuisé</string>

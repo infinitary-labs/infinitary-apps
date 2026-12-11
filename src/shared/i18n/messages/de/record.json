@@ -97,6 +97,7 @@
   "recordModelMenuLabel": "Modell wechseln",
   "recordModelMenuLevel": "{level}-Modelle",
   "recordModelMenuMissContext": "Das Briefing dieser Aufgabe passt nicht in sein Kontextfenster",
+  "recordModelMenuMissKept": "Deine Einstellungen halten es von dieser Aufgabe fern",
   "recordModelMenuMissPictures": "Kann die Bilder im Briefing dieser Aufgabe nicht lesen",
   "recordModelMenuMissProvider": "Sein Anbieter wird nicht angeboten",
   "recordModelMenuMissSpent": "Sein Kontingent ist aufgebraucht",

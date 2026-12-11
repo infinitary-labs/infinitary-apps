@@ -103,6 +103,7 @@
   "recordModelMenuLabel": "Changer de modèle",
   "recordModelMenuLevel": "Modèles {level}",
   "recordModelMenuMissContext": "Le brief de cette tâche ne tient pas dans sa fenêtre de contexte",
+  "recordModelMenuMissKept": "Vos réglages le tiennent à l’écart de cette tâche",
   "recordModelMenuMissPictures": "Ne peut pas lire les images du brief de cette tâche",
   "recordModelMenuMissProvider": "Son fournisseur n’est pas proposé",
   "recordModelMenuMissSpent": "Son quota est épuisé",

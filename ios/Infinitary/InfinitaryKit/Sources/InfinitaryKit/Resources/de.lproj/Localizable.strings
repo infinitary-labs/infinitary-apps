@@ -1363,6 +1363,8 @@
 "crewmateFold" = "einklappen";
 "crewmateIdle" = "Frei";
 "crewmateInterruptHint" = "zum Unterbrechen";
+"crewmateModelChoiceKeptCaptain" = "du hast %1$@ gewählt, damit bleibt sie bei %2$@";
+"crewmateModelChoiceKeptEndedCaptain" = "du hast %1$@ gewählt, damit bleibt sie bei %2$@; der Wechsel zu %3$@ ist beendet";
 "crewmateModelSwitchAnother" = "ein anderes Modell";
 "crewmateModelSwitchAskedCaptain" = "du hast gebeten, es zu %1$@ zu wechseln, sobald sein Durchgang endet";
 "crewmateModelSwitchAskedFirstmate" = "dein erster Offizier hat gebeten, es zu %1$@ zu wechseln, sobald sein Durchgang endet";
@@ -3758,6 +3760,7 @@
 "recordModelMenuLabel" = "Modell wechseln";
 "recordModelMenuLevel" = "%1$@-Modelle";
 "recordModelMenuMissContext" = "Das Briefing dieser Aufgabe passt nicht in sein Kontextfenster";
+"recordModelMenuMissKept" = "Deine Einstellungen halten es von dieser Aufgabe fern";
 "recordModelMenuMissPictures" = "Kann die Bilder im Briefing dieser Aufgabe nicht lesen";
 "recordModelMenuMissProvider" = "Sein Anbieter wird nicht angeboten";
 "recordModelMenuMissSpent" = "Sein Kontingent ist aufgebraucht";

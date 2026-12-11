@@ -1363,6 +1363,8 @@
 "crewmateFold" = "plegar";
 "crewmateIdle" = "En reposo";
 "crewmateInterruptHint" = "para interrumpir";
+"crewmateModelChoiceKeptCaptain" = "elegiste %1$@, que la mantiene en %2$@";
+"crewmateModelChoiceKeptEndedCaptain" = "elegiste %1$@, que la mantiene en %2$@; el cambio a %3$@ terminó";
 "crewmateModelSwitchAnother" = "otro modelo";
 "crewmateModelSwitchAskedCaptain" = "pediste cambiarlo a %1$@ cuando termine su turno";
 "crewmateModelSwitchAskedFirstmate" = "tu primer oficial pidió cambiarlo a %1$@ cuando termine su turno";
@@ -3758,6 +3760,7 @@
 "recordModelMenuLabel" = "Cambiar el modelo";
 "recordModelMenuLevel" = "Modelos %1$@";
 "recordModelMenuMissContext" = "El brief de esta tarea no cabe en su ventana de contexto";
+"recordModelMenuMissKept" = "Tus ajustes lo dejan fuera de esta tarea";
 "recordModelMenuMissPictures" = "No puede leer las imágenes del brief de esta tarea";
 "recordModelMenuMissProvider" = "Su proveedor no se ofrece";
 "recordModelMenuMissSpent" = "Su cuota está agotada";

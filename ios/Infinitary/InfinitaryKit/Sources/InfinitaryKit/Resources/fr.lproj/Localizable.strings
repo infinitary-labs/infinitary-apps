@@ -1363,6 +1363,8 @@
 "crewmateFold" = "replier";
 "crewmateIdle" = "Au repos";
 "crewmateInterruptHint" = "pour interrompre";
+"crewmateModelChoiceKeptCaptain" = "vous avez choisi %1$@, ce qui la garde sur %2$@";
+"crewmateModelChoiceKeptEndedCaptain" = "vous avez choisi %1$@, ce qui la garde sur %2$@ ; le passage à %3$@ est terminé";
 "crewmateModelSwitchAnother" = "un autre modèle";
 "crewmateModelSwitchAskedCaptain" = "vous avez demandé de le passer à %1$@ à la fin de son tour";
 "crewmateModelSwitchAskedFirstmate" = "votre second a demandé de le passer à %1$@ à la fin de son tour";
@@ -3758,6 +3760,7 @@
 "recordModelMenuLabel" = "Changer de modèle";
 "recordModelMenuLevel" = "Modèles %1$@";
 "recordModelMenuMissContext" = "Le brief de cette tâche ne tient pas dans sa fenêtre de contexte";
+"recordModelMenuMissKept" = "Vos réglages le tiennent à l’écart de cette tâche";
 "recordModelMenuMissPictures" = "Ne peut pas lire les images du brief de cette tâche";
 "recordModelMenuMissProvider" = "Son fournisseur n’est pas proposé";
 "recordModelMenuMissSpent" = "Son quota est épuisé";

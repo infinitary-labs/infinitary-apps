@@ -1700,6 +1700,8 @@
     <string name="crewmateFold">recolher</string>
     <string name="crewmateIdle">Ocioso</string>
     <string name="crewmateInterruptHint">para interromper</string>
+    <string name="crewmateModelChoiceKeptCaptain">você escolheu %1$s, que a mantém em %2$s</string>
+    <string name="crewmateModelChoiceKeptEndedCaptain">você escolheu %1$s, que a mantém em %2$s; a troca para %3$s terminou</string>
     <string name="crewmateModelSwitchAnother">outro modelo</string>
     <string name="crewmateModelSwitchAskedCaptain">você pediu para trocá-lo para %1$s quando o turno dele terminar</string>
     <string name="crewmateModelSwitchAskedFirstmate">seu imediato pediu para trocá-lo para %1$s quando o turno dele terminar</string>
@@ -4560,6 +4562,7 @@
     <string name="recordModelMenuLabel">Trocar o modelo</string>
     <string name="recordModelMenuLevel">Modelos %1$s</string>
     <string name="recordModelMenuMissContext">O briefing desta tarefa não cabe na janela de contexto dele</string>
+    <string name="recordModelMenuMissKept">Seus ajustes o deixam fora desta tarefa</string>
     <string name="recordModelMenuMissPictures">Não consegue ler as imagens do briefing desta tarefa</string>
     <string name="recordModelMenuMissProvider">O provedor dele não é oferecido</string>
     <string name="recordModelMenuMissSpent">A cota dele acabou</string>

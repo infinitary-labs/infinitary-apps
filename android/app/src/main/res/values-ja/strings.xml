@@ -1566,6 +1566,8 @@
     <string name="crewmateFold">たたむ</string>
     <string name="crewmateIdle">待機中</string>
     <string name="crewmateInterruptHint">で中断</string>
+    <string name="crewmateModelChoiceKeptCaptain">あなたが %1$s を選び、%2$s のままです</string>
+    <string name="crewmateModelChoiceKeptEndedCaptain">あなたが %1$s を選び、%2$s のままです。%3$s への切り替えは終わりました</string>
     <string name="crewmateModelSwitchAnother">別のモデル</string>
     <string name="crewmateModelSwitchAskedCaptain">あなたがターン終了後に %1$s への切り替えを頼みました</string>
     <string name="crewmateModelSwitchAskedFirstmate">一等航海士がターン終了後に %1$s への切り替えを頼みました</string>
@@ -4240,6 +4242,7 @@
     <string name="recordModelMenuLabel">モデルを切り替える</string>
     <string name="recordModelMenuLevel">%1$sのモデル</string>
     <string name="recordModelMenuMissContext">このタスクのブリーフがコンテキストウィンドウに収まりません</string>
+    <string name="recordModelMenuMissKept">設定によりこのタスクには使われません</string>
     <string name="recordModelMenuMissPictures">このタスクのブリーフの画像を読めません</string>
     <string name="recordModelMenuMissProvider">プロバイダーが提供されていません</string>
     <string name="recordModelMenuMissSpent">利用枠を使い切りました</string>

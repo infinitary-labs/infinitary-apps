@@ -3567,6 +3567,7 @@
                             "enum": [
                               "provider",
                               "unserved",
+                              "kept",
                               "unplaced",
                               "spent",
                               "pictures",

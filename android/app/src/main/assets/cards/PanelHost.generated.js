@@ -50488,6 +50488,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `to interrupt`;
   }
+  function crewmateModelChoiceKeptCaptain(input2) {
+    const choice = input2.choice;
+    const running = input2.running;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اخترت ${choice}، فتبقى المهمة على ${running}`;
+      case "de":
+        return `du hast ${choice} gewählt, damit bleibt sie bei ${running}`;
+      case "es":
+        return `elegiste ${choice}, que la mantiene en ${running}`;
+      case "fr":
+        return `vous avez choisi ${choice}, ce qui la garde sur ${running}`;
+      case "ja":
+        return `あなたが ${choice} を選び、${running} のままです`;
+      case "ko":
+        return `${choice}을(를) 선택해 ${running}에 그대로 있습니다`;
+      case "pt-BR":
+        return `você escolheu ${choice}, que a mantém em ${running}`;
+      case "ru":
+        return `вы выбрали ${choice}, и задача остаётся на ${running}`;
+      case "vi":
+        return `bạn đã chọn ${choice}, nên tác vụ vẫn ở ${running}`;
+      case "zh-Hans":
+        return `你选择了 ${choice}，任务仍在 ${running} 上`;
+      case "zh-Hant":
+        return `你選擇了 ${choice}，任務仍在 ${running} 上`;
+      case "en-XA":
+        return `[ýöû çĥöšé ${choice}, ŵĥîçĥ ķééþš îţ öñ ${running} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you chose ‬${choice}‮, which keeps it on ‬${running}`;
+    }
+    return `you chose ${choice}, which keeps it on ${running}`;
+  }
+  function crewmateModelChoiceKeptEndedCaptain(input2) {
+    const choice = input2.choice;
+    const running = input2.running;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اخترت ${choice}، فتبقى المهمة على ${running}؛ وانتهى التبديل إلى ${to}`;
+      case "de":
+        return `du hast ${choice} gewählt, damit bleibt sie bei ${running}; der Wechsel zu ${to} ist beendet`;
+      case "es":
+        return `elegiste ${choice}, que la mantiene en ${running}; el cambio a ${to} terminó`;
+      case "fr":
+        return `vous avez choisi ${choice}, ce qui la garde sur ${running} ; le passage à ${to} est terminé`;
+      case "ja":
+        return `あなたが ${choice} を選び、${running} のままです。${to} への切り替えは終わりました`;
+      case "ko":
+        return `${choice}을(를) 선택해 ${running}에 그대로 있습니다. ${to}(으)로의 전환은 끝났습니다`;
+      case "pt-BR":
+        return `você escolheu ${choice}, que a mantém em ${running}; a troca para ${to} terminou`;
+      case "ru":
+        return `вы выбрали ${choice}, и задача остаётся на ${running}; смена на ${to} отменена`;
+      case "vi":
+        return `bạn đã chọn ${choice}, nên tác vụ vẫn ở ${running}; việc chuyển sang ${to} đã kết thúc`;
+      case "zh-Hans":
+        return `你选择了 ${choice}，任务仍在 ${running} 上；切换到 ${to} 已结束`;
+      case "zh-Hant":
+        return `你選擇了 ${choice}，任務仍在 ${running} 上；切換到 ${to} 已結束`;
+      case "en-XA":
+        return `[ýöû çĥöšé ${choice}, ŵĥîçĥ ķééþš îţ öñ ${running}; ţĥé šŵîţçĥ ţö ${to} éñðéð ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮you chose ‬${choice}‮, which keeps it on ‬${running}‮; the switch to ‬${to}‮ ended‬`;
+    }
+    return `you chose ${choice}, which keeps it on ${running}; the switch to ${to} ended`;
+  }
   function crewmateModelSwitchAnother() {
     switch (currentLanguage()) {
       case "ar":
@@ -95617,6 +95684,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮This task's brief does not fit its context window‬`;
     }
     return `This task's brief does not fit its context window`;
+  }
+  function recordModelMenuMissKept() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعداداتك تُبقيه بعيدًا عن هذه المهمة`;
+      case "de":
+        return `Deine Einstellungen halten es von dieser Aufgabe fern`;
+      case "es":
+        return `Tus ajustes lo dejan fuera de esta tarea`;
+      case "fr":
+        return `Vos réglages le tiennent à l’écart de cette tâche`;
+      case "ja":
+        return `設定によりこのタスクには使われません`;
+      case "ko":
+        return `설정 때문에 이 작업에는 쓰이지 않습니다`;
+      case "pt-BR":
+        return `Seus ajustes o deixam fora desta tarefa`;
+      case "ru":
+        return `Ваши настройки не допускают её к этой задаче`;
+      case "vi":
+        return `Cài đặt của bạn không cho nó nhận tác vụ này`;
+      case "zh-Hans":
+        return `你的设置让它不用于这个任务`;
+      case "zh-Hant":
+        return `你的設定讓它不用於這項任務`;
+      case "en-XA":
+        return `[Ýöûŕ šéţţîñĝš ķééþ îţ öƒƒ ţĥîš ţášķ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your settings keep it off this task‬`;
+    }
+    return `Your settings keep it off this task`;
   }
   function recordModelMenuMissPictures() {
     switch (currentLanguage()) {
@@ -205937,6 +206035,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateFold,
     crewmateIdle,
     crewmateInterruptHint,
+    crewmateModelChoiceKeptCaptain,
+    crewmateModelChoiceKeptEndedCaptain,
     crewmateModelSwitchAnother,
     crewmateModelSwitchAskedCaptain,
     crewmateModelSwitchAskedFirstmate,
@@ -207272,6 +207372,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordModelMenuLabel,
     recordModelMenuLevel,
     recordModelMenuMissContext,
+    recordModelMenuMissKept,
     recordModelMenuMissPictures,
     recordModelMenuMissProvider,
     recordModelMenuMissSpent,
@@ -211810,6 +211911,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateFold": [],
     "crewmateIdle": [],
     "crewmateInterruptHint": [],
+    "crewmateModelChoiceKeptCaptain": ["choice", "running"],
+    "crewmateModelChoiceKeptEndedCaptain": ["choice", "running", "to"],
     "crewmateModelSwitchAnother": [],
     "crewmateModelSwitchAskedCaptain": ["to"],
     "crewmateModelSwitchAskedFirstmate": ["to"],
@@ -213145,6 +213248,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordModelMenuLabel": [],
     "recordModelMenuLevel": ["level"],
     "recordModelMenuMissContext": [],
+    "recordModelMenuMissKept": [],
     "recordModelMenuMissPictures": [],
     "recordModelMenuMissProvider": [],
     "recordModelMenuMissSpent": [],
@@ -231837,6 +231941,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const switchMissSchema = _enum([
     "provider",
     "unserved",
+    "kept",
     "unplaced",
     "spent",
     "pictures",

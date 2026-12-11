@@ -91,6 +91,7 @@
   "recordModelMenuLabel": "切換模型",
   "recordModelMenuLevel": "{level}模型",
   "recordModelMenuMissContext": "這項任務的簡報超出它的上下文視窗",
+  "recordModelMenuMissKept": "你的設定讓它不用於這項任務",
   "recordModelMenuMissPictures": "無法讀取這項任務簡報中的圖片",
   "recordModelMenuMissProvider": "它的供應商未開放",
   "recordModelMenuMissSpent": "它的額度已用完",

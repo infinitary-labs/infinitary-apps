@@ -1435,6 +1435,8 @@ public enum PhoneMessages {
     public static func `crewmateFold`() -> String { PhoneWords.format("crewmateFold", []) }
     public static func `crewmateIdle`() -> String { PhoneWords.format("crewmateIdle", []) }
     public static func `crewmateInterruptHint`() -> String { PhoneWords.format("crewmateInterruptHint", []) }
+    public static func `crewmateModelChoiceKeptCaptain`(`choice`: String, `running`: String) -> String { PhoneWords.format("crewmateModelChoiceKeptCaptain", [`choice`, `running`]) }
+    public static func `crewmateModelChoiceKeptEndedCaptain`(`choice`: String, `running`: String, `to`: String) -> String { PhoneWords.format("crewmateModelChoiceKeptEndedCaptain", [`choice`, `running`, `to`]) }
     public static func `crewmateModelSwitchAnother`() -> String { PhoneWords.format("crewmateModelSwitchAnother", []) }
     public static func `crewmateModelSwitchAskedCaptain`(`to`: String) -> String { PhoneWords.format("crewmateModelSwitchAskedCaptain", [`to`]) }
     public static func `crewmateModelSwitchAskedFirstmate`(`to`: String) -> String { PhoneWords.format("crewmateModelSwitchAskedFirstmate", [`to`]) }
@@ -3923,6 +3925,7 @@ public enum PhoneMessages {
     public static func `recordModelMenuLabel`() -> String { PhoneWords.format("recordModelMenuLabel", []) }
     public static func `recordModelMenuLevel`(`level`: String) -> String { PhoneWords.format("recordModelMenuLevel", [`level`]) }
     public static func `recordModelMenuMissContext`() -> String { PhoneWords.format("recordModelMenuMissContext", []) }
+    public static func `recordModelMenuMissKept`() -> String { PhoneWords.format("recordModelMenuMissKept", []) }
     public static func `recordModelMenuMissPictures`() -> String { PhoneWords.format("recordModelMenuMissPictures", []) }
     public static func `recordModelMenuMissProvider`() -> String { PhoneWords.format("recordModelMenuMissProvider", []) }
     public static func `recordModelMenuMissSpent`() -> String { PhoneWords.format("recordModelMenuMissSpent", []) }
@@ -8620,6 +8623,8 @@ extension PhoneWords {
         "crewmateFold": [],
         "crewmateIdle": [],
         "crewmateInterruptHint": [],
+        "crewmateModelChoiceKeptCaptain": ["choice", "running"],
+        "crewmateModelChoiceKeptEndedCaptain": ["choice", "running", "to"],
         "crewmateModelSwitchAnother": [],
         "crewmateModelSwitchAskedCaptain": ["to"],
         "crewmateModelSwitchAskedFirstmate": ["to"],
@@ -11108,6 +11113,7 @@ extension PhoneWords {
         "recordModelMenuLabel": [],
         "recordModelMenuLevel": ["level"],
         "recordModelMenuMissContext": [],
+        "recordModelMenuMissKept": [],
         "recordModelMenuMissPictures": [],
         "recordModelMenuMissProvider": [],
         "recordModelMenuMissSpent": [],

@@ -1566,6 +1566,8 @@
     <string name="crewmateFold">收起</string>
     <string name="crewmateIdle">空闲</string>
     <string name="crewmateInterruptHint">以打断</string>
+    <string name="crewmateModelChoiceKeptCaptain">你选择了 %1$s，任务仍在 %2$s 上</string>
+    <string name="crewmateModelChoiceKeptEndedCaptain">你选择了 %1$s，任务仍在 %2$s 上；切换到 %3$s 已结束</string>
     <string name="crewmateModelSwitchAnother">另一个模型</string>
     <string name="crewmateModelSwitchAskedCaptain">你要求在它这一轮结束后切换到 %1$s</string>
     <string name="crewmateModelSwitchAskedFirstmate">你的大副要求在它这一轮结束后切换到 %1$s</string>
@@ -4240,6 +4242,7 @@
     <string name="recordModelMenuLabel">切换模型</string>
     <string name="recordModelMenuLevel">%1$s模型</string>
     <string name="recordModelMenuMissContext">这个任务的简报超出了它的上下文窗口</string>
+    <string name="recordModelMenuMissKept">你的设置让它不用于这个任务</string>
     <string name="recordModelMenuMissPictures">无法读取这个任务简报中的图片</string>
     <string name="recordModelMenuMissProvider">它的提供方未开放</string>
     <string name="recordModelMenuMissSpent">它的额度已用完</string>

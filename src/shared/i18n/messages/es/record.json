@@ -103,6 +103,7 @@
   "recordModelMenuLabel": "Cambiar el modelo",
   "recordModelMenuLevel": "Modelos {level}",
   "recordModelMenuMissContext": "El brief de esta tarea no cabe en su ventana de contexto",
+  "recordModelMenuMissKept": "Tus ajustes lo dejan fuera de esta tarea",
   "recordModelMenuMissPictures": "No puede leer las imágenes del brief de esta tarea",
   "recordModelMenuMissProvider": "Su proveedor no se ofrece",
   "recordModelMenuMissSpent": "Su cuota está agotada",

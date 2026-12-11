@@ -91,6 +91,7 @@
   "recordModelMenuLabel": "모델 전환",
   "recordModelMenuLevel": "{level} 모델",
   "recordModelMenuMissContext": "이 작업의 브리프가 컨텍스트 창에 맞지 않습니다",
+  "recordModelMenuMissKept": "설정 때문에 이 작업에는 쓰이지 않습니다",
   "recordModelMenuMissPictures": "이 작업 브리프의 그림을 읽을 수 없습니다",
   "recordModelMenuMissProvider": "제공자가 제공되지 않습니다",
   "recordModelMenuMissSpent": "사용 한도를 다 썼습니다",

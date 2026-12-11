@@ -53,13 +53,15 @@ export type ModelSwitchView = z.infer<typeof modelSwitchViewSchema>;
 /**
  * Why a model in the record's model menu cannot take the task now, by the
  * routing ladder's own per-model checks (`preferenceMissKind`): its
- * provider is not offered, no sign-in serves it where the task runs, it is
- * in no level, its allowance is spent, it cannot read the pictures the brief
+ * provider is not offered, no sign-in serves it where the task runs, the
+ * person's settings (Use on, the crew's approval mode, the reader fence)
+ * keep it off this task, it is in no level, its allowance is spent, it cannot read the pictures the brief
  * carries, or the brief does not fit its context window.
  */
 export const switchMissSchema = z.enum([
   "provider",
   "unserved",
+  "kept",
   "unplaced",
   "spent",
   "pictures",

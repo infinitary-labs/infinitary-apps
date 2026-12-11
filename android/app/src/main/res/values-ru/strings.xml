@@ -1767,6 +1767,8 @@
     <string name="crewmateFold">свернуть</string>
     <string name="crewmateIdle">Свободен</string>
     <string name="crewmateInterruptHint">— прервать</string>
+    <string name="crewmateModelChoiceKeptCaptain">вы выбрали %1$s, и задача остаётся на %2$s</string>
+    <string name="crewmateModelChoiceKeptEndedCaptain">вы выбрали %1$s, и задача остаётся на %2$s; смена на %3$s отменена</string>
     <string name="crewmateModelSwitchAnother">другую модель</string>
     <string name="crewmateModelSwitchAskedCaptain">вы попросили переключить его на %1$s, когда закончится его ход</string>
     <string name="crewmateModelSwitchAskedFirstmate">ваш старпом попросил переключить его на %1$s, когда закончится его ход</string>
@@ -4720,6 +4722,7 @@
     <string name="recordModelMenuLabel">Сменить модель</string>
     <string name="recordModelMenuLevel">Модели уровня %1$s</string>
     <string name="recordModelMenuMissContext">Бриф этой задачи не помещается в её контекстное окно</string>
+    <string name="recordModelMenuMissKept">Ваши настройки не допускают её к этой задаче</string>
     <string name="recordModelMenuMissPictures">Не может прочитать изображения в брифе этой задачи</string>
     <string name="recordModelMenuMissProvider">Её провайдер не предлагается</string>
     <string name="recordModelMenuMissSpent">Её лимит исчерпан</string>

@@ -91,6 +91,7 @@
   "recordModelMenuLabel": "モデルを切り替える",
   "recordModelMenuLevel": "{level}のモデル",
   "recordModelMenuMissContext": "このタスクのブリーフがコンテキストウィンドウに収まりません",
+  "recordModelMenuMissKept": "設定によりこのタスクには使われません",
   "recordModelMenuMissPictures": "このタスクのブリーフの画像を読めません",
   "recordModelMenuMissProvider": "プロバイダーが提供されていません",
   "recordModelMenuMissSpent": "利用枠を使い切りました",

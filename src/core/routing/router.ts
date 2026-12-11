@@ -390,18 +390,25 @@ export class Router {
 
   /**
    * The record's model menu (docs/task-record.md, "The model menu"): each
-   * model a person placed at a level, premium included, that the pool
-   * serves, with which of the ladder's own per-model checks keeps it from
-   * this task now (`preferenceMissKind`), so the menu words why.
+   * model a person placed at a level, premium included, whether or not the
+   * computer the task runs on serves it, or the ladder's rung when nothing
+   * is placed, with what keeps it from this task now: the settings that
+   * keep it off (`kept`), else the ladder's own per-model checks
+   * (`preferenceMissKind`), so the menu words why.
    */
   switchModels(
     prompt: string,
     shape: WorkShape,
     options: PreparedRouteOptions,
-  ): { ref: PiModelRef; slots: Slot[]; miss?: PreferenceMissKind }[] {
-    const { input } = this.inputFor(prompt, shape, options);
-    return placedModels(input).map(({ ref, slots }) => {
-      const miss = preferenceMissKind(input, ref);
+  ): { ref: PiModelRef; slots: Slot[]; miss?: PreferenceMissKind | "kept" }[] {
+    const { input, pooled } = this.inputFor(prompt, shape, options);
+    const assigned = this.options.slots?.placements() ?? [];
+    const has = (models: readonly PiModelRef[], ref: PiModelRef) =>
+      models.some((model) => servedModelKey(model) === servedModelKey(ref));
+    return (assigned.length > 0 ? assigned : placedModels(input)).map(({ ref, slots }) => {
+      // Served here, but Use on, the crew's approval mode or the reader fence leaves it out.
+      const miss =
+        has(pooled, ref) && !has(input.available, ref) ? "kept" : preferenceMissKind(input, ref);
       return { ref, slots, ...(miss ? { miss } : {}) };
     });
   }

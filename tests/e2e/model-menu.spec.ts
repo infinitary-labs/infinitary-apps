@@ -7,7 +7,9 @@
  * why; the arrows walk it and Esc goes back to the trigger. A pick asks the
  * switch as the captain: while it waits the Model value and the Difficulty
  * badge read running → pick, with the footer's waiting line, and Auto asks
- * for its level.
+ * for its level. Review findings: a pick of the checked item changes
+ * nothing; a choice that lands on the running model is kept with no switch;
+ * the submenu stays inside the smallest window.
  */
 
 import { execFileSync } from "node:child_process";
@@ -23,11 +25,13 @@ import type { ScriptedCall } from "../helpers/scriptedCalls";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
 import { waitForFirstmateIdle } from "./crew";
 import { type LaunchedApp, launchApp } from "./launch";
+import { minimumWindowSize, resizeWindow, settled } from "./layout";
 import { MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
+import { windowShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { served } from "./providerRequest";
 import { seedQuotaFixture } from "./quotaFixtures";
-import { expandDock, nowRow, recordCard, recordFrame, recordTab } from "./rails";
+import { atRest, expandDock, nowRow, recordCard, recordFrame, recordTab } from "./rails";
 import { HELD_MOVE_TURN_MARKER, heldMoveTurn } from "./scenarios/heldMoveTurn";
 import { starterFor } from "./starters";
 import { pressKey, pressWindowKey, runFromSearch, typeInto } from "./windowKeys";
@@ -279,9 +283,92 @@ test("the record's model menu lists each level's models, walks by keys, and a pi
     await page.keyboard.press("Escape");
   });
 
-  await test.step("the Activity tab names the captain's asks", async () => {
+  await test.step("a pick of the checked Auto only closes the menu", async () => {
+    const before = await view(page, task.id);
+    await pressKey(trigger, "ArrowDown");
+    await page.keyboard.press("ArrowRight");
+    await expect(item(page, "auto:premium")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(menus(page)).toHaveCount(0);
+    await expect(recordCard(page).getByRole("alert")).toHaveCount(0);
+    expect((await view(page, task.id))?.modelSwitch).toEqual(before?.modelSwitch);
+  });
+
+  await test.step("Auto at Normal, whose pick is the running model, ends the waiting switch", async () => {
+    await pressKey(trigger, "ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(item(page, "level:medium")).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(item(page, "auto:medium")).toContainText(
+      m.recordModelMenuAutoPick({ model: RUNNING }),
+    );
+    await page.keyboard.press("Enter");
+    await expect.poll(async () => (await view(page, task.id))?.modelSwitch).toBeUndefined();
+    await expect(recordCard(page).locator('[data-record-model-switch="waiting"]')).toHaveCount(0);
+    await pressKey(trigger, "ArrowDown");
+    await expect(item(page, "level:medium")).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(item(page, "auto:medium")).toHaveAttribute("aria-checked", "true");
+    await page.keyboard.press("Escape");
+  });
+
+  await test.step("pinning the Running model keeps it as the choice with no switch", async () => {
+    await pressKey(trigger, "ArrowDown");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowDown");
+    const running = item(page, `model:medium:xai/${GROK}`);
+    await expect(running).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(menus(page)).toHaveCount(0);
+    await pressKey(trigger, "ArrowDown");
+    await page.keyboard.press("ArrowRight");
+    await expect(running).toHaveAttribute("aria-checked", "true");
+    await expect(item(page, "auto:medium")).toHaveAttribute("aria-checked", "false");
+    await page.keyboard.press("Escape");
+    expect((await view(page, task.id))?.modelSwitch).toBeUndefined();
+    expect((await view(page, task.id))?.model).toBe(`xai/${GROK}`);
+    expect(mock.heldRequests()).toBe(1);
+  });
+
+  await test.step("at the smallest window the submenu sits beside its panel, inside the window", async () => {
+    const original = await resizeWindow(launched.app, page, await minimumWindowSize(launched.app));
+    // The record settles into the smaller window after it lays out.
+    await atRest(page, trigger);
+    await pressKey(trigger, "ArrowDown");
+    await page.keyboard.press("ArrowRight");
+    await expect(menus(page)).toHaveCount(2);
+    const [first, second] = await settled(page, () =>
+      Promise.all([menus(page).nth(0).boundingBox(), menus(page).nth(1).boundingBox()]),
+    );
+    const width = await page.evaluate(() => window.innerWidth);
+    const height = await page.evaluate(() => window.innerHeight);
+    if (!first || !second) throw new Error("A menu panel is not on screen");
+    // Beside its panel, never over it, on whichever side has room.
+    expect(second.x >= first.x + first.width - 1 || second.x + second.width <= first.x + 1).toBe(
+      true,
+    );
+    expect(second.x).toBeGreaterThanOrEqual(0);
+    expect(second.x + second.width).toBeLessThanOrEqual(width);
+    expect(second.y + second.height).toBeLessThanOrEqual(height);
+    await windowShot(page, test.info().outputPath("model-menu-smallest-window.png"));
+    await page.keyboard.press("Escape");
+    await resizeWindow(launched.app, page, original);
+  });
+
+  await test.step("the Activity tab names the captain's asks and the choice that kept the model", async () => {
     await pressKey(recordTab(page, "activity"), "Enter");
     const activity = recordFrame(page).locator('[data-record][data-view="activity"]');
     await expect(activity).toContainText(switchAskedLine("captain", PICK).text);
+    await expect(activity).toContainText(
+      m.crewmateModelChoiceKeptEndedCaptain({
+        choice: m.uiSlotMedium(),
+        running: RUNNING,
+        to: PICK,
+      }),
+    );
+    await expect(activity).toContainText(
+      m.crewmateModelChoiceKeptCaptain({ choice: RUNNING, running: RUNNING }),
+    );
   });
 });

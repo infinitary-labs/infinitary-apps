@@ -1566,6 +1566,8 @@
     <string name="crewmateFold">접기</string>
     <string name="crewmateIdle">쉬는 중</string>
     <string name="crewmateInterruptHint">눌러서 중단</string>
+    <string name="crewmateModelChoiceKeptCaptain">%1$s을(를) 선택해 %2$s에 그대로 있습니다</string>
+    <string name="crewmateModelChoiceKeptEndedCaptain">%1$s을(를) 선택해 %2$s에 그대로 있습니다. %3$s(으)로의 전환은 끝났습니다</string>
     <string name="crewmateModelSwitchAnother">다른 모델</string>
     <string name="crewmateModelSwitchAskedCaptain">내가 차례가 끝나면 %1$s(으)로 전환하도록 요청했어요</string>
     <string name="crewmateModelSwitchAskedFirstmate">일등항해사가 차례가 끝나면 %1$s(으)로 전환하도록 요청했어요</string>
@@ -4240,6 +4242,7 @@
     <string name="recordModelMenuLabel">모델 전환</string>
     <string name="recordModelMenuLevel">%1$s 모델</string>
     <string name="recordModelMenuMissContext">이 작업의 브리프가 컨텍스트 창에 맞지 않습니다</string>
+    <string name="recordModelMenuMissKept">설정 때문에 이 작업에는 쓰이지 않습니다</string>
     <string name="recordModelMenuMissPictures">이 작업 브리프의 그림을 읽을 수 없습니다</string>
     <string name="recordModelMenuMissProvider">제공자가 제공되지 않습니다</string>
     <string name="recordModelMenuMissSpent">사용 한도를 다 썼습니다</string>

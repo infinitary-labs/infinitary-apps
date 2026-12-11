@@ -1363,6 +1363,8 @@
 "crewmateFold" = "طي";
 "crewmateIdle" = "خامل";
 "crewmateInterruptHint" = "للمقاطعة";
+"crewmateModelChoiceKeptCaptain" = "اخترت %1$@، فتبقى المهمة على %2$@";
+"crewmateModelChoiceKeptEndedCaptain" = "اخترت %1$@، فتبقى المهمة على %2$@؛ وانتهى التبديل إلى %3$@";
 "crewmateModelSwitchAnother" = "نموذج آخر";
 "crewmateModelSwitchAskedCaptain" = "طلبتَ تبديله إلى %1$@ عند انتهاء دوره";
 "crewmateModelSwitchAskedFirstmate" = "طلب نائب القبطان تبديله إلى %1$@ عند انتهاء دوره";
@@ -3758,6 +3760,7 @@
 "recordModelMenuLabel" = "تبديل النموذج";
 "recordModelMenuLevel" = "نماذج %1$@";
 "recordModelMenuMissContext" = "موجز هذه المهمة لا يتسع في نافذة سياقه";
+"recordModelMenuMissKept" = "إعداداتك تُبقيه بعيدًا عن هذه المهمة";
 "recordModelMenuMissPictures" = "لا يستطيع قراءة الصور في موجز هذه المهمة";
 "recordModelMenuMissProvider" = "مزوّده غير متاح";
 "recordModelMenuMissSpent" = "نفدت حصته";

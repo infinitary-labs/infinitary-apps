@@ -1363,6 +1363,8 @@
 "crewmateFold" = "たたむ";
 "crewmateIdle" = "待機中";
 "crewmateInterruptHint" = "で中断";
+"crewmateModelChoiceKeptCaptain" = "あなたが %1$@ を選び、%2$@ のままです";
+"crewmateModelChoiceKeptEndedCaptain" = "あなたが %1$@ を選び、%2$@ のままです。%3$@ への切り替えは終わりました";
 "crewmateModelSwitchAnother" = "別のモデル";
 "crewmateModelSwitchAskedCaptain" = "あなたがターン終了後に %1$@ への切り替えを頼みました";
 "crewmateModelSwitchAskedFirstmate" = "一等航海士がターン終了後に %1$@ への切り替えを頼みました";
@@ -3758,6 +3760,7 @@
 "recordModelMenuLabel" = "モデルを切り替える";
 "recordModelMenuLevel" = "%1$@のモデル";
 "recordModelMenuMissContext" = "このタスクのブリーフがコンテキストウィンドウに収まりません";
+"recordModelMenuMissKept" = "設定によりこのタスクには使われません";
 "recordModelMenuMissPictures" = "このタスクのブリーフの画像を読めません";
 "recordModelMenuMissProvider" = "プロバイダーが提供されていません";
 "recordModelMenuMissSpent" = "利用枠を使い切りました";

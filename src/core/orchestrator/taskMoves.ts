@@ -41,7 +41,13 @@ import { moveAccount } from "./moveAccount";
 import { repairShape } from "./repairLane";
 import { describeStatus } from "./settleService";
 import { SourceConfirmations } from "./sourceConfirmations";
-import { switchLevelOf, switchOptionsOf } from "./switchOptions";
+import {
+  choiceKeptLine,
+  keepsChoice,
+  levelPart,
+  switchLevelOf,
+  switchOptionsOf,
+} from "./switchOptions";
 import type { TaskPlacement } from "./taskPlacement";
 
 /** A move step that threw past its own handling; the next tick tries it again. */
@@ -493,6 +499,10 @@ export class TaskMoves {
     plan: Awaited<ReturnType<TaskMoves["planMove"]>>,
   ): Answer {
     if ("refused" in plan) {
+      if ("already" in plan && ask.by === "captain") {
+        const kept = this.keepChoice(taskId, switchChoice(ask).choice);
+        if (kept) return kept;
+      }
       if ("already" in plan && this.options.tasks.get(taskId)?.shape?.model_switch)
         return this.keepModel(taskId, ask.by);
       return { ok: false, text: plan.refused };
@@ -562,6 +572,34 @@ export class TaskMoves {
     const line = switchKeptLine(by, running, this.switchTarget(waiting.to));
     this.options.tasks.placement.setModelSwitch(taskId, null, { actor: by, ...line });
     return { ok: true, text: `${handle} keeps ${running}; its switch to another model ended.` };
+  }
+
+  /**
+   * The captain's choice whose route lands on the model the task runs on
+   * (the menu's Running model, or a level whose pick it is): kept on the
+   * shape with no switch, ending one that waits, so the menu checks it and
+   * a later reopen routes by it. Nothing when the shape already keeps it.
+   */
+  private keepChoice(taskId: string, choice: ReturnType<typeof switchChoice>["choice"]) {
+    const record = this.options.tasks.get(taskId);
+    if (!record || !choice || keepsChoice(record.shape ?? undefined, choice)) return undefined;
+    const waiting = record.shape?.model_switch;
+    const running = this.offeringName(record.model);
+    const chose = choice.override_model_id
+      ? this.offeringName(choice.override_model_id)
+      : levelPart(choice);
+    this.carrying.delete(taskId);
+    this.options.tasks.placement.setModelSwitch(
+      taskId,
+      null,
+      {
+        actor: "captain",
+        ...choiceKeptLine(chose, running, waiting && this.switchTarget(waiting.to)),
+      },
+      choice,
+    );
+    const handle = `${record.key || record.id} "${record.title}"`;
+    return { ok: true as const, text: `${handle} keeps ${running}, now as your choice.` };
   }
 
   /** A switch's target as its lines name it, or as another model when the ask named none. */

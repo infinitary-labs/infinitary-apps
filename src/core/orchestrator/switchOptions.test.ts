@@ -21,6 +21,7 @@ import { keepImages } from "../attachments";
 const CODEX = { provider: "openai-codex", id: "gpt-6.1-sol" };
 const TEXT_ONLY = { provider: "openrouter", id: "deepseek/deepseek-v4-pro" };
 const GROK = { provider: "xai", id: "grok-4.7" };
+const UNSERVED = { provider: "openai-codex", id: "gpt-6.1-terra" };
 const NAMES: Record<string, string> = {
   "openai-codex/gpt-6.1-sol": "GPT-6.1 Sol",
   "openrouter/deepseek/deepseek-v4-pro": "DeepSeek V4 Pro",
@@ -33,7 +34,9 @@ const key = (model: { provider: string; id: string }) => `${model.provider}/${mo
  * turn still running. Codex and a model that takes text only are placed at
  * Hard, Grok at Normal; each def is as its catalog lists it.
  */
-async function pictureTask() {
+async function pictureTask(
+  router: Pick<Parameters<typeof catalogLessRouter>[2] & {}, "unserved" | "servesProject"> = {},
+) {
   vi.useRealTimers();
   const defs = new Map([
     [CODEX.id, { reasoning: true, input: ["text", "image"], contextWindow: 500_000 }],
@@ -46,6 +49,7 @@ async function pictureTask() {
       catalogLessRouter(db, [CODEX, TEXT_ONLY, GROK], {
         capabilityFor: (ref) => defs.get(ref.id),
         slotsFor: (model) => (model.id === GROK.id ? ["medium"] : ["high"]),
+        ...router,
       }),
     modelName: (model) => NAMES[key(model)] ?? model.id,
   });
@@ -120,5 +124,50 @@ describe("the record's model menu", () => {
     expect(h.supervisor.moves.modelSwitchFacts(h.tasks.get(h.taskId) as never)).toMatchObject({
       modelSwitch: { state: "waiting", level: "medium" },
     });
+  });
+
+  // Review finding placed-unserved-hidden: the menu lists the person's own
+  // placements, so a model this computer cannot serve, or one Use on keeps
+  // off the task, still shows with why instead of vanishing.
+  it("lists a placed model this computer does not serve, and one the person's settings keep off", async () => {
+    const h = await pictureTask({
+      unserved: [UNSERVED],
+      servesProject: (provider) => provider !== GROK.provider,
+    });
+    const options = await h.supervisor.moves.switchOptions(h.taskId);
+    if (!options.ok) throw new Error("no options");
+    const level = (slot: string) => options.levels.find((entry) => entry.level === slot)?.models;
+    expect(level("high")).toContainEqual(
+      expect.objectContaining({ key: key(UNSERVED), miss: "unserved" }),
+    );
+    expect(level("medium")).toEqual([expect.objectContaining({ key: key(GROK), miss: "kept" })]);
+  });
+
+  // Review finding pick-lands-on-running-model: a captain's choice that
+  // routes to the running model needs no switch; the shape keeps it so the
+  // menu checks it, and a waiting switch ends with one Activity line.
+  it("keeps a captain's choice that lands on the running model, ending a waiting switch", async () => {
+    const h = await pictureTask();
+    expect((await h.supervisor.moves.switchModel(h.taskId, { level: "medium" })).ok).toBe(true);
+    const before = h.tasks.timeline(h.taskId).length;
+
+    const kept = await h.supervisor.moves.switchModel(h.taskId, { model: key(CODEX) });
+    expect(kept.ok).toBe(true);
+    const shape = h.tasks.get(h.taskId)?.shape;
+    expect(shape?.model_switch).toBeUndefined();
+    expect(shape?.override_model_id).toBe(key(CODEX));
+    expect(shape?.level_ask).toBeUndefined();
+    expect(h.tasks.get(h.taskId)?.model).toBe(key(CODEX));
+    expect(await h.supervisor.moves.switchOptions(h.taskId)).toMatchObject({
+      chosen: { model: key(CODEX) },
+    });
+    const lines = h.tasks.timeline(h.taskId).slice(before);
+    expect(lines.map((line) => line.text)).toEqual([
+      "you chose GPT-6.1 Sol, which keeps it on GPT-6.1 Sol; the switch to Grok 4.7 ended",
+    ]);
+
+    // The same choice again changes nothing and adds no line.
+    expect((await h.supervisor.moves.switchModel(h.taskId, { model: key(CODEX) })).ok).toBe(false);
+    expect(h.tasks.timeline(h.taskId).slice(before)).toHaveLength(1);
   });
 });

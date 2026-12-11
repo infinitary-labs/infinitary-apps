@@ -1633,6 +1633,8 @@
     <string name="crewmateFold">fold</string>
     <string name="crewmateIdle">Idle</string>
     <string name="crewmateInterruptHint">to interrupt</string>
+    <string name="crewmateModelChoiceKeptCaptain">you chose %1$s, which keeps it on %2$s</string>
+    <string name="crewmateModelChoiceKeptEndedCaptain">you chose %1$s, which keeps it on %2$s; the switch to %3$s ended</string>
     <string name="crewmateModelSwitchAnother">another model</string>
     <string name="crewmateModelSwitchAskedCaptain">you asked to switch it to %1$s when its turn ends</string>
     <string name="crewmateModelSwitchAskedFirstmate">your first mate asked to switch it to %1$s when its turn ends</string>
@@ -4400,6 +4402,7 @@
     <string name="recordModelMenuLabel">Switch the model</string>
     <string name="recordModelMenuLevel">%1$s models</string>
     <string name="recordModelMenuMissContext">This task\'s brief does not fit its context window</string>
+    <string name="recordModelMenuMissKept">Your settings keep it off this task</string>
     <string name="recordModelMenuMissPictures">Cannot read the pictures in this task\'s brief</string>
     <string name="recordModelMenuMissProvider">Its provider is not offered</string>
     <string name="recordModelMenuMissSpent">Its allowance is used up</string>

@@ -1363,6 +1363,8 @@
 "crewmateFold" = "fold";
 "crewmateIdle" = "Idle";
 "crewmateInterruptHint" = "to interrupt";
+"crewmateModelChoiceKeptCaptain" = "you chose %1$@, which keeps it on %2$@";
+"crewmateModelChoiceKeptEndedCaptain" = "you chose %1$@, which keeps it on %2$@; the switch to %3$@ ended";
 "crewmateModelSwitchAnother" = "another model";
 "crewmateModelSwitchAskedCaptain" = "you asked to switch it to %1$@ when its turn ends";
 "crewmateModelSwitchAskedFirstmate" = "your first mate asked to switch it to %1$@ when its turn ends";
@@ -3758,6 +3760,7 @@
 "recordModelMenuLabel" = "Switch the model";
 "recordModelMenuLevel" = "%1$@ models";
 "recordModelMenuMissContext" = "This task's brief does not fit its context window";
+"recordModelMenuMissKept" = "Your settings keep it off this task";
 "recordModelMenuMissPictures" = "Cannot read the pictures in this task's brief";
 "recordModelMenuMissProvider" = "Its provider is not offered";
 "recordModelMenuMissSpent" = "Its allowance is used up";

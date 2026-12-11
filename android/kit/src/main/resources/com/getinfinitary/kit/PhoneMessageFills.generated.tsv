@@ -1429,6 +1429,8 @@ crewmateFirstmate
 crewmateFold		
 crewmateIdle		
 crewmateInterruptHint		
+crewmateModelChoiceKeptCaptain	choice,running	
+crewmateModelChoiceKeptEndedCaptain	choice,running,to	
 crewmateModelSwitchAnother		
 crewmateModelSwitchAskedCaptain	to	
 crewmateModelSwitchAskedFirstmate	to	
@@ -3917,6 +3919,7 @@ recordModelMenuAutoPick	model
 recordModelMenuLabel		
 recordModelMenuLevel	level	
 recordModelMenuMissContext		
+recordModelMenuMissKept		
 recordModelMenuMissPictures		
 recordModelMenuMissProvider		
 recordModelMenuMissSpent		

@@ -1633,6 +1633,8 @@
     <string name="crewmateFold">einklappen</string>
     <string name="crewmateIdle">Frei</string>
     <string name="crewmateInterruptHint">zum Unterbrechen</string>
+    <string name="crewmateModelChoiceKeptCaptain">du hast %1$s gewählt, damit bleibt sie bei %2$s</string>
+    <string name="crewmateModelChoiceKeptEndedCaptain">du hast %1$s gewählt, damit bleibt sie bei %2$s; der Wechsel zu %3$s ist beendet</string>
     <string name="crewmateModelSwitchAnother">ein anderes Modell</string>
     <string name="crewmateModelSwitchAskedCaptain">du hast gebeten, es zu %1$s zu wechseln, sobald sein Durchgang endet</string>
     <string name="crewmateModelSwitchAskedFirstmate">dein erster Offizier hat gebeten, es zu %1$s zu wechseln, sobald sein Durchgang endet</string>
@@ -4400,6 +4402,7 @@
     <string name="recordModelMenuLabel">Modell wechseln</string>
     <string name="recordModelMenuLevel">%1$s-Modelle</string>
     <string name="recordModelMenuMissContext">Das Briefing dieser Aufgabe passt nicht in sein Kontextfenster</string>
+    <string name="recordModelMenuMissKept">Deine Einstellungen halten es von dieser Aufgabe fern</string>
     <string name="recordModelMenuMissPictures">Kann die Bilder im Briefing dieser Aufgabe nicht lesen</string>
     <string name="recordModelMenuMissProvider">Sein Anbieter wird nicht angeboten</string>
     <string name="recordModelMenuMissSpent">Sein Kontingent ist aufgebraucht</string>

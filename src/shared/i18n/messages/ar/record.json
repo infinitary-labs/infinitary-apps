@@ -121,6 +121,7 @@
   "recordModelMenuLabel": "تبديل النموذج",
   "recordModelMenuLevel": "نماذج {level}",
   "recordModelMenuMissContext": "موجز هذه المهمة لا يتسع في نافذة سياقه",
+  "recordModelMenuMissKept": "إعداداتك تُبقيه بعيدًا عن هذه المهمة",
   "recordModelMenuMissPictures": "لا يستطيع قراءة الصور في موجز هذه المهمة",
   "recordModelMenuMissProvider": "مزوّده غير متاح",
   "recordModelMenuMissSpent": "نفدت حصته",

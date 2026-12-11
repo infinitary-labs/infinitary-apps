@@ -1363,6 +1363,8 @@
 "crewmateFold" = "свернуть";
 "crewmateIdle" = "Свободен";
 "crewmateInterruptHint" = "— прервать";
+"crewmateModelChoiceKeptCaptain" = "вы выбрали %1$@, и задача остаётся на %2$@";
+"crewmateModelChoiceKeptEndedCaptain" = "вы выбрали %1$@, и задача остаётся на %2$@; смена на %3$@ отменена";
 "crewmateModelSwitchAnother" = "другую модель";
 "crewmateModelSwitchAskedCaptain" = "вы попросили переключить его на %1$@, когда закончится его ход";
 "crewmateModelSwitchAskedFirstmate" = "ваш старпом попросил переключить его на %1$@, когда закончится его ход";
@@ -3758,6 +3760,7 @@
 "recordModelMenuLabel" = "Сменить модель";
 "recordModelMenuLevel" = "Модели уровня %1$@";
 "recordModelMenuMissContext" = "Бриф этой задачи не помещается в её контекстное окно";
+"recordModelMenuMissKept" = "Ваши настройки не допускают её к этой задаче";
 "recordModelMenuMissPictures" = "Не может прочитать изображения в брифе этой задачи";
 "recordModelMenuMissProvider" = "Её провайдер не предлагается";
 "recordModelMenuMissSpent" = "Её лимит исчерпан";

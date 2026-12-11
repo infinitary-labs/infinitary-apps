@@ -10,6 +10,7 @@ import { SlotBadge, SlotBars, slotWords } from "../design/quota/SlotBadge";
 const MISS_WORDS: Record<SwitchMiss, () => string> = {
   provider: () => m.recordModelMenuMissProvider(),
   unserved: () => m.recordModelMenuMissUnserved(),
+  kept: () => m.recordModelMenuMissKept(),
   unplaced: () => m.recordModelMenuMissUnplaced(),
   spent: () => m.recordModelMenuMissSpent(),
   pictures: () => m.recordModelMenuMissPictures(),
@@ -36,24 +37,28 @@ export function modelMenuItems(
   const named = options.chosen.model;
   return options.levels.map((each) => {
     const here = level === each.level;
-    const models: RowMenuItem[] = each.models.map((model) => ({
-      id: `model:${each.level}:${model.key}`,
-      label: model.name,
-      chosen: here && named === model.key,
-      trailing: (
-        <span
-          data-menu-model-tag={options.running === model.key ? "running" : "provider"}
-          style={{
-            fontSize: "var(--text-xs)",
-            color: options.running === model.key ? "var(--accent)" : "var(--fg-3)",
-          }}
-        >
-          {options.running === model.key ? m.recordModelMenuRunning() : model.provider}
-        </span>
-      ),
-      ...(model.miss ? { disabled: true, detail: MISS_WORDS[model.miss]() } : {}),
-      onSelect: () => pick({ model: model.key }),
-    }));
+    const models: RowMenuItem[] = each.models.map((model) => {
+      const chosen = here && named === model.key;
+      return {
+        id: `model:${each.level}:${model.key}`,
+        label: model.name,
+        chosen,
+        trailing: (
+          <span
+            data-menu-model-tag={options.running === model.key ? "running" : "provider"}
+            style={{
+              fontSize: "var(--text-xs)",
+              color: options.running === model.key ? "var(--accent)" : "var(--fg-3)",
+            }}
+          >
+            {options.running === model.key ? m.recordModelMenuRunning() : model.provider}
+          </span>
+        ),
+        ...(model.miss ? { disabled: true, detail: MISS_WORDS[model.miss]() } : {}),
+        // The task's current choice changes nothing: its pick only closes the menu.
+        ...(chosen ? {} : { onSelect: () => pick({ model: model.key }) }),
+      };
+    });
     return {
       id: `level:${each.level}`,
       label: slotWords(each.level),
@@ -69,7 +74,7 @@ export function modelMenuItems(
             ...(each.auto
               ? { detail: m.recordModelMenuAutoPick({ model: each.auto.name }) }
               : { disabled: true, detail: m.recordModelMenuAutoNone() }),
-            onSelect: () => pick({ level: each.level }),
+            ...(here && named === undefined ? {} : { onSelect: () => pick({ level: each.level }) }),
           },
           ...(models.length > 0 ? [{ separator: true as const }, ...models] : []),
         ],

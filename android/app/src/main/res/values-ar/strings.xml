@@ -1901,6 +1901,8 @@
     <string name="crewmateFold">طي</string>
     <string name="crewmateIdle">خامل</string>
     <string name="crewmateInterruptHint">للمقاطعة</string>
+    <string name="crewmateModelChoiceKeptCaptain">اخترت %1$s، فتبقى المهمة على %2$s</string>
+    <string name="crewmateModelChoiceKeptEndedCaptain">اخترت %1$s، فتبقى المهمة على %2$s؛ وانتهى التبديل إلى %3$s</string>
     <string name="crewmateModelSwitchAnother">نموذج آخر</string>
     <string name="crewmateModelSwitchAskedCaptain">طلبتَ تبديله إلى %1$s عند انتهاء دوره</string>
     <string name="crewmateModelSwitchAskedFirstmate">طلب نائب القبطان تبديله إلى %1$s عند انتهاء دوره</string>
@@ -5040,6 +5042,7 @@
     <string name="recordModelMenuLabel">تبديل النموذج</string>
     <string name="recordModelMenuLevel">نماذج %1$s</string>
     <string name="recordModelMenuMissContext">موجز هذه المهمة لا يتسع في نافذة سياقه</string>
+    <string name="recordModelMenuMissKept">إعداداتك تُبقيه بعيدًا عن هذه المهمة</string>
     <string name="recordModelMenuMissPictures">لا يستطيع قراءة الصور في موجز هذه المهمة</string>
     <string name="recordModelMenuMissProvider">مزوّده غير متاح</string>
     <string name="recordModelMenuMissSpent">نفدت حصته</string>

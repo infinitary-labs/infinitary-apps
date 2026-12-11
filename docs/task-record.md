@@ -884,14 +884,17 @@ The menu is the record's alone: a card's model mention and the merge strip carry
 
 Its first panel lists the four Difficulty levels, Premium, Hard, Normal and Simple, each with the Difficulty badge's bars, and a check on the level chosen.
 Each level opens a submenu beside it (design skill RowMenu, "A submenu", `MenuCascade`): Auto first, naming the model the app would pick at that level now, then each model placed at that level in Settings, the running one tagged Running and the chosen one checked.
-A model that cannot take the task now stays listed, dimmed, with why: its provider is not signed in or serves no account, it is not placed, its allowance is used up, it cannot read the pictures in the task's brief, or its context is too small for the task.
-The reasons are typed facts (`preferenceMissKind` in `src/core/routing/routingEngine.ts`), worded from the catalog in the reader's language.
+The models are the person's own placements (`ModelSlots.placements`), so a placed model whose provider is not signed in still shows, dimmed.
+A model that cannot take the task now stays listed, dimmed, with why: its provider is not signed in or serves no account, the person's settings keep it off this task (Use on, approval mode or a reader's limits), it is not placed, its allowance is used up, it cannot read the pictures in the task's brief, or its context is too small for the task.
+The reasons are typed facts (`preferenceMissKind` in `src/core/routing/routingEngine.ts`, and `kept` from `Router.switchModels` for a served model its settings filter out), worded from the catalog in the reader's language.
 The renderer reads the lists when the menu opens (`inf:task:switch-options`, `TaskMoves.switchOptions`): each level's Auto is the switch's own plan for that level (`TaskMoves.preparedMove`), so the model it names is the one a pick would switch to.
 The choice checked is a waiting switch's ask, else the shape's kept choice: a named model, Premium as a premium ask, another level as `level_ask`; with none, Auto at the level the task runs at.
 
 A pick asks the switch above as the captain: a model by name, Auto as that level, and Premium's Auto as a premium ask.
 While it waits, the Model value reads `<running> → <pick>`, the Difficulty badge reads the running level's badge, dim, an arrow and the pick's level when the two differ, and the footer shows the waiting line with Switch now and Keep.
 A named model's level is the strongest it is placed at, the tier routing records for a named model (R0).
+Picking the item already checked only closes the menu.
+A choice that routes to the running model (the Running model by name, or Auto at a level whose pick is the running model) needs no switch: the host keeps it on the shape as the captain's choice, ends a waiting switch the way Keep does, and writes one Activity line (`TaskMoves.keepChoice`).
 A pick the host refuses shows its words under the value; the switch's lines go to the Activity tab only, as every switch's do.
 
 ## Requested crew speed

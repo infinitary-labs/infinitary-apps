@@ -1566,6 +1566,8 @@
     <string name="crewmateFold">thu gọn</string>
     <string name="crewmateIdle">Đang nghỉ</string>
     <string name="crewmateInterruptHint">để ngắt</string>
+    <string name="crewmateModelChoiceKeptCaptain">bạn đã chọn %1$s, nên tác vụ vẫn ở %2$s</string>
+    <string name="crewmateModelChoiceKeptEndedCaptain">bạn đã chọn %1$s, nên tác vụ vẫn ở %2$s; việc chuyển sang %3$s đã kết thúc</string>
     <string name="crewmateModelSwitchAnother">một mô hình khác</string>
     <string name="crewmateModelSwitchAskedCaptain">bạn đã yêu cầu chuyển nó sang %1$s khi lượt của nó kết thúc</string>
     <string name="crewmateModelSwitchAskedFirstmate">thuyền phó của bạn đã yêu cầu chuyển nó sang %1$s khi lượt của nó kết thúc</string>
@@ -4240,6 +4242,7 @@
     <string name="recordModelMenuLabel">Chuyển mô hình</string>
     <string name="recordModelMenuLevel">Mô hình %1$s</string>
     <string name="recordModelMenuMissContext">Bản tóm tắt của tác vụ này không vừa cửa sổ ngữ cảnh của nó</string>
+    <string name="recordModelMenuMissKept">Cài đặt của bạn không cho nó nhận tác vụ này</string>
     <string name="recordModelMenuMissPictures">Không đọc được ảnh trong bản tóm tắt của tác vụ này</string>
     <string name="recordModelMenuMissProvider">Nhà cung cấp của nó không được hỗ trợ</string>
     <string name="recordModelMenuMissSpent">Hạn mức của nó đã dùng hết</string>

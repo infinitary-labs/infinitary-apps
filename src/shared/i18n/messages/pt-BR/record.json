@@ -103,6 +103,7 @@
   "recordModelMenuLabel": "Trocar o modelo",
   "recordModelMenuLevel": "Modelos {level}",
   "recordModelMenuMissContext": "O briefing desta tarefa não cabe na janela de contexto dele",
+  "recordModelMenuMissKept": "Seus ajustes o deixam fora desta tarefa",
   "recordModelMenuMissPictures": "Não consegue ler as imagens do briefing desta tarefa",
   "recordModelMenuMissProvider": "O provedor dele não é oferecido",
   "recordModelMenuMissSpent": "A cota dele acabou",

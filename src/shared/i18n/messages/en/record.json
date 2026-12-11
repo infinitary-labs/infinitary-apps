@@ -97,6 +97,7 @@
   "recordModelMenuLabel": "Switch the model",
   "recordModelMenuLevel": "{level} models",
   "recordModelMenuMissContext": "This task's brief does not fit its context window",
+  "recordModelMenuMissKept": "Your settings keep it off this task",
   "recordModelMenuMissPictures": "Cannot read the pictures in this task's brief",
   "recordModelMenuMissProvider": "Its provider is not offered",
   "recordModelMenuMissSpent": "Its allowance is used up",

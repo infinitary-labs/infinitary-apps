@@ -109,6 +109,7 @@
   "recordModelMenuLabel": "Сменить модель",
   "recordModelMenuLevel": "Модели уровня {level}",
   "recordModelMenuMissContext": "Бриф этой задачи не помещается в её контекстное окно",
+  "recordModelMenuMissKept": "Ваши настройки не допускают её к этой задаче",
   "recordModelMenuMissPictures": "Не может прочитать изображения в брифе этой задачи",
   "recordModelMenuMissProvider": "Её провайдер не предлагается",
   "recordModelMenuMissSpent": "Её лимит исчерпан",

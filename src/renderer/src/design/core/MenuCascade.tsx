@@ -20,6 +20,9 @@ export type CascadeItem =
 /** Space between the trigger and the first panel, and between the two panels. */
 const GAP = 4;
 
+/** How long the pointer rests on another item before an open submenu swaps to it. */
+const REST_MS = 250;
+
 /**
  * A row menu whose items open submenus (design skill RowMenu, "A
  * submenu"): the first panel under its trigger, flipped above it when it
@@ -54,9 +57,12 @@ export function MenuCascade({
   const [beside, setBeside] = useState<{ top: number; left: number } | null>(null);
   /** Focus moves into the submenu once it is drawn: it opened by a key, not the pointer. */
   const focusInto = useRef(false);
+  const rest = useRef<number | undefined>(undefined);
+  useEffect(() => () => clearTimeout(rest.current), []);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const close = useCallback(() => {
+    clearTimeout(rest.current);
     setOpened(null);
     onCloseRef.current();
   }, []);
@@ -179,6 +185,7 @@ export function MenuCascade({
       if (!inside(event.target as Node)) close();
     };
     const onKey = (event: KeyboardEvent) => {
+      clearTimeout(rest.current);
       if (event.key === "Escape") {
         // The menu owns this Escape: the record and the shell must not also close.
         event.stopPropagation();
@@ -257,8 +264,18 @@ export function MenuCascade({
           item.onSelect?.();
         }}
         onPoint={(item) => {
-          if (item.submenu) openItem(item.id, false);
-          else setOpened(null);
+          clearTimeout(rest.current);
+          const next = item.submenu ? item.id : null;
+          if (next === opened) return;
+          // With a submenu open, the pointer must rest on another item before
+          // it swaps: a diagonal move toward the open submenu crosses items on the way.
+          if (opened === null) {
+            if (next) openItem(next, false);
+          } else
+            rest.current = window.setTimeout(
+              () => (next ? openItem(next, false) : setOpened(null)),
+              REST_MS,
+            );
         }}
       />
       {open && submenu && (
@@ -272,6 +289,7 @@ export function MenuCascade({
             close();
             item.onSelect?.();
           }}
+          onPoint={() => clearTimeout(rest.current)}
         />
       )}
     </>,

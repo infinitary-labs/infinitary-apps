@@ -1,8 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { compileCatalogs, readCatalogs } from "../scripts/generate-messages";
 
 describe("Vietnamese catalog plural forms", () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it("accepts only the single form used for every count, across all plural-category subsets", () => {
+    const resolvedOptions = Intl.PluralRules.prototype.resolvedOptions;
+    vi.spyOn(Intl.PluralRules.prototype, "resolvedOptions").mockImplementation(function (
+      this: Intl.PluralRules,
+    ) {
+      const options = resolvedOptions.call(this);
+      return options.locale === "vi" ? { ...options, pluralCategories: ["one", "other"] } : options;
+    });
     const catalogs = readCatalogs();
     const english = JSON.parse(catalogs.en ?? "{}").composerLines;
     const vietnamese = JSON.parse(catalogs.vi ?? "{}").composerLines;

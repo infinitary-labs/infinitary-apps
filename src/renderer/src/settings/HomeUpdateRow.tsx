@@ -8,7 +8,6 @@ import {
   homeUpdateAboutToRestart,
   homeUpdateConfirm,
   homeUpdateLine,
-  homeUpdateNow,
   homeUpdateOffersUpdate,
   homeUpdateUnderWay,
 } from "./homeUpdateWords";
@@ -111,7 +110,6 @@ export function HomeUpdateRow({ mac }: { mac: ViewMac }) {
   if (!update) return null;
   const name = mac.name;
   const confirm = armed ? homeUpdateConfirm(update, name) : null;
-  const now = homeUpdateNow(update);
   const description = notBack
     ? m.viewHomeUpdateNotBack({ name })
     : restartingSince !== null
@@ -132,22 +130,16 @@ export function HomeUpdateRow({ mac }: { mac: ViewMac }) {
           size="sm"
           data-home-update-confirm=""
           pending={busy}
-          onClick={() =>
-            void press(() => window.infinitary.update.home.install(now ? { now: true } : undefined))
-          }
+          onClick={() => void press(() => window.infinitary.update.home.install())}
         >
-          {now ? m.devicesUpdateNow() : m.viewHomeUpdateButton({ name })}
+          {m.viewHomeUpdateButton({ name })}
         </Button>
       </>
     );
   } else if (restartingSince === null && homeUpdateOffersUpdate(update)) {
     control = (
       <Button variant="secondary" size="sm" pending={busy} onClick={() => void arm()}>
-        {update.step === "failed"
-          ? m.viewHomeUpdateTryAgain()
-          : now
-            ? m.devicesUpdateNow()
-            : m.viewHomeUpdateButton({ name })}
+        {update.step === "failed" ? m.viewHomeUpdateTryAgain() : m.viewHomeUpdateButton({ name })}
       </Button>
     );
   } else if (restartingSince === null && update.step === "saving") {

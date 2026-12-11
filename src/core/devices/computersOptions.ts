@@ -46,10 +46,9 @@ export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & 
    * docs/devices.md, "Saving work before an update"), resolving `saved`
    * once each running turn there stopped and telling `waiting` meanwhile
    * which tasks' turns it waits for, or once `caughtUp` reads true; `withdrawn`
-   * once `signal` aborts first (Update later). With `now` (Update now) its
-   * turns are cut from here, as for a computer that does not save its own
-   * work. Aborting `cut` (the save's limit passed) cuts each turn still
-   * running there the same way, and it resolves `saved` once they ended or a
+   * once `signal` aborts first (Update later). Aborting `cut` (the save's
+   * limit passed) cuts each turn still running there from here, as for a
+   * computer that does not save its own work, and it resolves `saved` once they ended or a
    * quit's settle time passed. `resumeTasks` carries it on once the update
    * is over, whatever came of it.
    */
@@ -59,7 +58,6 @@ export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & 
       signal: AbortSignal;
       waiting: (tasks: string[]) => void;
       caughtUp?: () => boolean;
-      now?: boolean;
       cut?: AbortSignal;
     },
   ) => Promise<"saved" | "withdrawn">;

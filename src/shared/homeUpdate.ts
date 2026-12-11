@@ -29,8 +29,9 @@ export const HOME_UPDATE = "home-update";
  * - `resuming`: after the restart, `waitingFor` names each task not started again.
  * - `failed`: `problem` says what happened; Update tries again while `offered` is set.
  *
- * Optional fields an older view ignores: `until` while saving, and `letGo`
- * once the save's limit let the update go (`update-save-limit.md`).
+ * Optional fields an older view ignores: `until` while saving, and `letGo`,
+ * which only a home from before the save's limit cut what still ran sends
+ * (`update-save-limit.md`); a view reads it as `offered`.
  */
 export const HOME_UPDATE_STEPS = [
   "current",
@@ -114,7 +115,7 @@ export function homeUpdateOf(
   const problem = facts.problem ?? (updateFailed ? (status.problem ?? null) : null);
   if (problem) return said("failed", { problem });
   if (work?.state === "resuming") return said("resuming", { waitingFor: work.tasks });
-  if (offered) return said("offered", status.letGo ? { letGo: status.letGo } : {});
+  if (offered) return said("offered");
   if (status.updateAvailable && status.latestVersion)
     return said("elsewhere", { problem: facts.why ?? status.problem ?? null });
   return said("current");

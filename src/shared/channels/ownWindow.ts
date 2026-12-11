@@ -30,7 +30,7 @@ export const updateHoldSchema = z.strictObject({
   saved: z.boolean(),
   /** What the crew's work is doing around the update, as the update notice shows it. */
   work: updateWorkSchema.optional(),
-  /** The save passed its limit and let the update go (`UPDATE_SAVE_LIMIT_MS`), naming what still ran. */
+  /** Sent only by an older first mate (`updateLetGoSchema`), read as Update later. */
   letGo: updateLetGoSchema.optional(),
 });
 export type UpdateHold = z.infer<typeof updateHoldSchema>;

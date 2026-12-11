@@ -9,6 +9,7 @@ import { deferred } from "../../../tests/helpers/deferred";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import * as platform from "../platform";
+import type { RootUpdater } from "../update/rootUpdater";
 import { RemoteLoginRefusedError } from "./remoteLogin";
 import { saveThereFor } from "./saveThere";
 
@@ -111,6 +112,55 @@ describe("a joined Linux computer on its system package", () => {
     const german = inLanguage("de", () => wordSaidMarks(body));
     expect(german).toContain(inLanguage("de", () => m.devicesPackageOnlyCard()));
     expect(german).toContain(inLanguage("de", () => m.devicesPackageOnly({ device: "Mac mini" })));
+  });
+});
+
+// INF-12012 (INF-12006's approved allowed-once route, part C): a package whose
+// own updater the person allowed once updates by itself, with no password and
+// no card; without that yes it stays the card's, as above.
+describe("a joined Ubuntu package computer whose updates need no password", () => {
+  function rootUpdater(allowed: boolean) {
+    const ran: string[] = [];
+    const updater: RootUpdater = {
+      ships: () => true,
+      allowed: async () => allowed,
+      allow: async () => {},
+      turnOff: async () => {},
+      run: async (channel) => {
+        ran.push(channel);
+        return HOME_APP;
+      },
+    };
+    return { updater, ran };
+  }
+
+  it("says no system package, so the nudge updates it by itself through the updater on its own channel", async () => {
+    const at = await world({ fromAnotherMac: true, nudge: true });
+    const root = rootUpdater(true);
+    const before = at.start({
+      appVersion: "0.1.20",
+      systemPackage: true,
+      rootUpdater: root.updater,
+    });
+    expect(await before.ended).toBe("updated");
+    expect(root.ran).toEqual(["stable"]);
+    // The package's service starts the version the updater installed.
+    at.start({ appVersion: HOME_APP, systemPackage: true, rootUpdater: root.updater });
+    await expect.poll(() => at.view()).toMatchObject({ inReach: true, workVersion: HOME_APP });
+    expect(at.view()?.otherVersion).toBeUndefined();
+    expect(at.view()?.systemPackage).toBeUndefined();
+    expect(at.nudged.updates).toEqual([at.deviceId]);
+    expect(at.nudged.raised).toEqual([]);
+  });
+
+  it("without the yes, stays a system package the card asks a password for, and runs no updater", async () => {
+    const at = await world({ fromAnotherMac: true, nudge: true });
+    const root = rootUpdater(false);
+    at.start({ appVersion: "0.1.20", systemPackage: true, rootUpdater: root.updater });
+    await expect.poll(() => at.nudged.raised.length).toBe(1);
+    expect(at.view()?.systemPackage).toBe(true);
+    expect(at.nudged.updates).toEqual([]);
+    expect(root.ran).toEqual([]);
   });
 });
 

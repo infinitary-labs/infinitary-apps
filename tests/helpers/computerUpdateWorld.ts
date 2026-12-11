@@ -360,6 +360,7 @@ export async function world(
       | "update"
       | "systemPackage"
       | "packageKind"
+      | "rootUpdater"
       | "sudo"
       | "changes"
       | "system"

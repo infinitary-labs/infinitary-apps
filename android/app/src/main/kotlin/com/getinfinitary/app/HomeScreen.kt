@@ -380,6 +380,11 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
             Column(Modifier.weight(1f).padding(top = 6.dp)) {
                 card.value["taskKey"].text?.let { Text(it, style = PhoneFonts.micro, color = palette.secondary) }
                 Text(card.title, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.testTag("card-title"))
+                // A crewmate's card from an unsafe data reader: a link or request on it may be a stranger's.
+                if (card.value["unsafeData"].flag) {
+                    Text(PhoneMessages.`cardReaderUnsafeData`(), style = PhoneFonts.caption, color = palette.secondary,
+                        modifier = Modifier.padding(top = PhoneTheme.space2).testTag("card-unsafe-data"))
+                }
             }
             // The card's one leave control: it puts the card aside, waiting on its task's row.
             IconButton(onClick = ::putAside, enabled = refusal == null, modifier = Modifier.size(48.dp).testTag("card-aside")

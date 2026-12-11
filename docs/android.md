@@ -283,9 +283,9 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `project-filter-cards` | `testProjectFilterCards` | Phase 1 |
 | `tasks-rest` | `testTasksRestAtWorkingsEnd` | Phase 1 |
 | `scene-drift` | `testFirstMateStaysWhereDraggedAfterCards` | Phase 1 |
-| `cards-new` | `testNewCardsWalk` | Phase 1 |
-| `cards-reader` | `testReaderCardUnsafeLine` | Phase 1 |
-| `cards-edges` | `testCardRowEdges` | Phase 1 |
+| `cards-new` | `testNewCardsWalk` | `CardsNewJourney` |
+| `cards-reader` | `testReaderCardUnsafeLine` | `CardsReaderJourney` |
+| `cards-edges` | `testCardRowEdges` | `CardsEdgesJourney` |
 | `cards-swipe` | `testCardsSwipeToDecide` | Phase 3 |
 | `cards-place` | `testThreadKeepsItsPlace` | Phase 1 |
 | `cards-notes` | `testCardNotes` | Phase 1 |

@@ -876,6 +876,24 @@ At the turn's end the switch goes first, in place, ahead of a queued account swi
 The computer move names "its switch to another model ends" among what it waits for while a switch waits or runs (`ComputerMoveEligibility`), and goes at the next safe pause after it, on the new model.
 A switch asked while the task crosses to another computer is refused in words, since its conversation is between computers.
 
+### The model menu
+
+The record's Model value opens a menu for started work that may switch (`RecordModelValue` in `src/renderer/src/cards/RecordModelMenu.tsx`), and `task.switch-model` presses it (`docs/keyboard.md`).
+The task view's `modelSwitchable` says which work that is: a task with a model whose switch `TaskMoves` would not refuse at once (`modelMoveSource`); other work shows the model as words.
+The menu is the record's alone: a card's model mention and the merge strip carry none.
+
+Its first panel lists the four Difficulty levels, Premium, Hard, Normal and Simple, each with the Difficulty badge's bars, and a check on the level chosen.
+Each level opens a submenu beside it (design skill RowMenu, "A submenu", `MenuCascade`): Auto first, naming the model the app would pick at that level now, then each model placed at that level in Settings, the running one tagged Running and the chosen one checked.
+A model that cannot take the task now stays listed, dimmed, with why: its provider is not signed in or serves no account, it is not placed, its allowance is used up, it cannot read the pictures in the task's brief, or its context is too small for the task.
+The reasons are typed facts (`preferenceMissKind` in `src/core/routing/routingEngine.ts`), worded from the catalog in the reader's language.
+The renderer reads the lists when the menu opens (`inf:task:switch-options`, `TaskMoves.switchOptions`): each level's Auto is the switch's own plan for that level (`TaskMoves.preparedMove`), so the model it names is the one a pick would switch to.
+The choice checked is a waiting switch's ask, else the shape's kept choice: a named model, Premium as a premium ask, another level as `level_ask`; with none, Auto at the level the task runs at.
+
+A pick asks the switch above as the captain: a model by name, Auto as that level, and Premium's Auto as a premium ask.
+While it waits, the Model value reads `<running> → <pick>`, the Difficulty badge reads the running level's badge, dim, an arrow and the pick's level when the two differ, and the footer shows the waiting line with Switch now and Keep.
+A named model's level is the strongest it is placed at, the tier routing records for a named model (R0).
+A pick the host refuses shows its words under the value; the switch's lines go to the Activity tab only, as every switch's do.
+
 ## Requested crew speed
 
 A task’s optional `override_speed` is its own explicit choice, never inherited from a parent, basis or failed attempt.

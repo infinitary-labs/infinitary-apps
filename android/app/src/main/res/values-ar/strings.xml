@@ -2247,6 +2247,10 @@
     <string name="devicesUpdateSaving">جارٍ حفظ العمل على %1$s.</string>
     <string name="devicesUpdateSavingUntil">إن بقي عمل يعمل عند %1$s، يُترك التحديث.</string>
     <string name="devicesUpdateWaitingFor">في انتظار أن تُنهي %1$s ما يعمل الآن.</string>
+    <string name="devicesWindowsDownloadFailed">لم يتمكن %1$s من تنزيل مثبّت Infinitary %2$s، لذا لم يتغير شيء هناك.</string>
+    <string name="devicesWindowsDownloadMismatch">المثبّت الذي نزّله %1$s لـ Infinitary %2$s لم يطابق المجموع الاختباري المنشور، لذا لم يتغير شيء هناك.</string>
+    <string name="devicesWindowsInstallThere">اطلب مرة أخرى لاحقًا، أو ثبّت Infinitary %2$s على %1$s، فيتابع بالإصدار الجديد.</string>
+    <string name="devicesWindowsNoInstaller">لم يُنشر مثبّت Windows لـ Infinitary %1$s، لذا لم يتغير شيء هناك.</string>
     <string name="devicesWorkCopyGone">لم تعد نسخة Infinitary التي كان عمل %1$s يبدأ منها موجودة، لذا يبدأ عمله الآن من Infinitary المثبّت هناك.</string>
     <string name="devicesWorkSavedByNewer">حفظ إصدار أحدث من Infinitary هذا العمل، لذا يتركه هذا الإصدار كما هو. ثبّت هنا ذلك الإصدار الأحدث من Infinitary للمتابعة.</string>
     <string name="dialogAdd">إضافة</string>

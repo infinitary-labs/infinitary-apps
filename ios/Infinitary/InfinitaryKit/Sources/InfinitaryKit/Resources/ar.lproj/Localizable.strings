@@ -1693,6 +1693,10 @@
 "devicesUpdateSaving" = "جارٍ حفظ العمل على %1$@.";
 "devicesUpdateSavingUntil" = "إن بقي عمل يعمل عند %1$@، يُترك التحديث.";
 "devicesUpdateWaitingFor" = "في انتظار أن تُنهي %1$@ ما يعمل الآن.";
+"devicesWindowsDownloadFailed" = "لم يتمكن %1$@ من تنزيل مثبّت Infinitary %2$@، لذا لم يتغير شيء هناك.";
+"devicesWindowsDownloadMismatch" = "المثبّت الذي نزّله %1$@ لـ Infinitary %2$@ لم يطابق المجموع الاختباري المنشور، لذا لم يتغير شيء هناك.";
+"devicesWindowsInstallThere" = "اطلب مرة أخرى لاحقًا، أو ثبّت Infinitary %2$@ على %1$@، فيتابع بالإصدار الجديد.";
+"devicesWindowsNoInstaller" = "لم يُنشر مثبّت Windows لـ Infinitary %1$@، لذا لم يتغير شيء هناك.";
 "devicesWorkCopyGone" = "لم تعد نسخة Infinitary التي كان عمل %1$@ يبدأ منها موجودة، لذا يبدأ عمله الآن من Infinitary المثبّت هناك.";
 "devicesWorkSavedByNewer" = "حفظ إصدار أحدث من Infinitary هذا العمل، لذا يتركه هذا الإصدار كما هو. ثبّت هنا ذلك الإصدار الأحدث من Infinitary للمتابعة.";
 "dialogAdd" = "إضافة";

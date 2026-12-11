@@ -124,7 +124,11 @@ export function deviceUpdateActionId(action: string, gap: string): string {
 export function deviceUpdatesItself(
   facts: Pick<DeviceUpdateNudgeFacts, "system" | "systemPackage" | "other">,
 ): boolean {
-  return !installedThere(facts) && facts.other.updateBy !== "command" && !facts.systemPackage;
+  return (
+    !installedThere(facts, facts.other) &&
+    facts.other.updateBy !== "command" &&
+    !facts.systemPackage
+  );
 }
 
 function versionWords(app: string): string {
@@ -199,7 +203,7 @@ export function offerParts(
  */
 export function deviceUpdateHow(facts: DeviceUpdateNudgeFacts): readonly BodyWords[] {
   const stops = "Its running work stops for a moment and goes on after.";
-  if (installedThere(facts)) return [installItThereWords(deviceLabel(facts))];
+  if (installedThere(facts, facts.other)) return [installItThereWords(deviceLabel(facts))];
   if (facts.other.updateBy === "command")
     return [
       "Its version of Infinitary is too old to update from here, so it needs a new command. Make the command here, then run it once in Terminal there.",
@@ -266,7 +270,7 @@ export function deviceUpdateActions(facts: DeviceUpdateNudgeFacts): CardAction[]
   const hereAsUser = facts.onThisMac === true && facts.user !== undefined;
   const command = facts.other.updateBy === "command";
   // One no home can update is updated by an install there: nothing here does it.
-  if (installedThere(facts))
+  if (installedThere(facts, facts.other))
     return [
       {
         id: deviceUpdateActionId(DEVICE_UPDATE_ACTIONS.notNow, gap),

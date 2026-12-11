@@ -10,8 +10,12 @@ import {
 } from "@shared/devices";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { compareSemver } from "@shared/semver";
+import { WINDOWS_WORK_UPDATE_CHANGE } from "@shared/workUpdate";
 import type { WorkDeviceVersion } from "../connection/connection";
+import { contractChange, listsChange } from "../connection/contractChanges";
 import type { WorkDevices } from "../placed/workDevices";
+
+const WINDOWS_WORK_UPDATE = contractChange(WINDOWS_WORK_UPDATE_CHANGE);
 
 type VersionOptions = {
   home?: { app?: string; contract: string; build?: BuildIdentity };
@@ -22,10 +26,21 @@ type VersionOptions = {
  * Whether an update over the connection has the computer download this
  * Mac's published version itself first (docs/devices.md, "Downloading over
  * the connection"): a Mac elsewhere, which keeps its own copy, on a
- * contract that takes the download order.
+ * contract that takes the download order; or a Windows PC that lists
+ * `windows-work-update`, which downloads this version's installer and is
+ * sent nothing else ("Updating a Windows PC").
  */
-export function downloadsThere(device: DeviceView, contract: string): boolean {
-  return device.onThisMac !== true && device.system === "macos" && takesDownload(contract);
+export function downloadsThere(
+  device: DeviceView,
+  version: Pick<WorkDeviceVersion, "contract" | "changes">,
+): boolean {
+  if (device.system === "windows") return windowsTakesInstaller(version);
+  return device.onThisMac !== true && device.system === "macos" && takesDownload(version.contract);
+}
+
+/** Whether a Windows PC that runs work downloads its home's installer itself (`windows-work-update`). */
+export function windowsTakesInstaller(version: Pick<WorkDeviceVersion, "changes">): boolean {
+  return listsChange(version.changes, WINDOWS_WORK_UPDATE);
 }
 
 /**
@@ -129,7 +144,7 @@ export function otherVersion(
     takesWork: version.takesWork && !options.work.lacksTurnChange(device.id),
     updateBy,
     ...(source ? { source: { commit: homeCommit } } : {}),
-    ...(!source && updateBy === "connection" && downloadsThere(device, version.contract)
+    ...(!source && updateBy === "connection" && downloadsThere(device, version)
       ? { downloads: true as const }
       : {}),
   };

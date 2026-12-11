@@ -61624,6 +61624,137 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting for ${tasks} to finish what is running.`;
   }
+  function devicesWindowsDownloadFailed(input2) {
+    const device = input2.device;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتمكن ${device} من تنزيل مثبّت Infinitary ${version2}، لذا لم يتغير شيء هناك.`;
+      case "de":
+        return `${device} konnte das Installationsprogramm für Infinitary ${version2} nicht herunterladen – dort hat sich also nichts geändert.`;
+      case "es":
+        return `${device} no pudo descargar el instalador de Infinitary ${version2}, así que allí no cambió nada.`;
+      case "fr":
+        return `${device} n’a pas pu télécharger le programme d’installation d’Infinitary ${version2} : rien n’a changé là-bas.`;
+      case "ja":
+        return `${device} は Infinitary ${version2} のインストーラーをダウンロードできなかったため、そちらでは何も変わっていません。`;
+      case "ko":
+        return `${device}이(가) Infinitary ${version2}의 설치 프로그램을 다운로드하지 못해 그쪽에서는 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `${device} não conseguiu baixar o instalador do Infinitary ${version2}, então nada mudou lá.`;
+      case "ru":
+        return `${device} не удалось скачать установщик Infinitary ${version2}, поэтому там ничего не изменилось.`;
+      case "vi":
+        return `${device} không tải được trình cài đặt của Infinitary ${version2}, nên ở đó không có gì thay đổi.`;
+      case "zh-Hans":
+        return `${device} 无法下载 Infinitary ${version2} 的安装程序，所以那边没有任何变化。`;
+      case "zh-Hant":
+        return `${device} 無法下載 Infinitary ${version2} 的安裝程式，所以那邊沒有任何變化。`;
+      case "en-XA":
+        return `[${device} çöûļð ñöţ ðöŵñļöáð ţĥé îñšţáļļéŕ ƒöŕ Îñƒîñîţáŕý ${version2}, šö ñöţĥîñĝ çĥáñĝéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ could not download the installer for Infinitary ‬${version2}‮, so nothing changed there.‬`;
+    }
+    return `${device} could not download the installer for Infinitary ${version2}, so nothing changed there.`;
+  }
+  function devicesWindowsDownloadMismatch(input2) {
+    const device = input2.device;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المثبّت الذي نزّله ${device} لـ Infinitary ${version2} لم يطابق المجموع الاختباري المنشور، لذا لم يتغير شيء هناك.`;
+      case "de":
+        return `Das Installationsprogramm, das ${device} für Infinitary ${version2} heruntergeladen hat, passte nicht zu seiner veröffentlichten Prüfsumme – dort hat sich also nichts geändert.`;
+      case "es":
+        return `El instalador que ${device} descargó para Infinitary ${version2} no coincidía con su suma de comprobación publicada, así que allí no cambió nada.`;
+      case "fr":
+        return `Le programme d’installation qu’${device} a téléchargé pour Infinitary ${version2} ne correspondait pas à sa somme de contrôle publiée : rien n’a changé là-bas.`;
+      case "ja":
+        return `${device} がダウンロードした Infinitary ${version2} のインストーラーが公開されているチェックサムと一致しなかったため、そちらでは何も変わっていません。`;
+      case "ko":
+        return `${device}이(가) 다운로드한 Infinitary ${version2}의 설치 프로그램이 게시된 체크섬과 일치하지 않아 그쪽에서는 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `O instalador que ${device} baixou para o Infinitary ${version2} não correspondeu à soma de verificação publicada, então nada mudou lá.`;
+      case "ru":
+        return `Установщик Infinitary ${version2}, скачанный на ${device}, не совпал с опубликованной контрольной суммой, поэтому там ничего не изменилось.`;
+      case "vi":
+        return `Trình cài đặt ${device} tải về cho Infinitary ${version2} không khớp với mã kiểm tra đã phát hành, nên ở đó không có gì thay đổi.`;
+      case "zh-Hans":
+        return `${device} 下载的 Infinitary ${version2} 安装程序与发布的校验和不一致，所以那边没有任何变化。`;
+      case "zh-Hant":
+        return `${device} 下載的 Infinitary ${version2} 安裝程式與發布的校驗碼不一致，所以那邊沒有任何變化。`;
+      case "en-XA":
+        return `[Ţĥé îñšţáļļéŕ ${device} ðöŵñļöáðéð ƒöŕ Îñƒîñîţáŕý ${version2} ðîð ñöţ ɱáţçĥ îţš þûƀļîšĥéð çĥéçķšûɱ, šö ñöţĥîñĝ çĥáñĝéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The installer ‬${device}‮ downloaded for Infinitary ‬${version2}‮ did not match its published checksum, so nothing changed there.‬`;
+    }
+    return `The installer ${device} downloaded for Infinitary ${version2} did not match its published checksum, so nothing changed there.`;
+  }
+  function devicesWindowsInstallThere(input2) {
+    const device = input2.device;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اطلب مرة أخرى لاحقًا، أو ثبّت Infinitary ${version2} على ${device}، فيتابع بالإصدار الجديد.`;
+      case "de":
+        return `Frag später noch einmal oder installiere Infinitary ${version2} auf ${device}; dann arbeitet es mit der neuen Version weiter.`;
+      case "es":
+        return `Vuelve a pedirlo más tarde o instala Infinitary ${version2} en ${device}, y seguirá con la nueva versión.`;
+      case "fr":
+        return `Redemandez plus tard, ou installez Infinitary ${version2} sur ${device}, qui continuera avec la nouvelle version.`;
+      case "ja":
+        return `あとでもう一度試すか、${device} に Infinitary ${version2} をインストールしてください。新しいバージョンで続きを進めます。`;
+      case "ko":
+        return `나중에 다시 요청하거나 ${device}에 Infinitary ${version2}을 설치하세요. 그러면 새 버전으로 계속 이어가요.`;
+      case "pt-BR":
+        return `Peça de novo mais tarde ou instale o Infinitary ${version2} em ${device}, e ele continua com a nova versão.`;
+      case "ru":
+        return `Попросите ещё раз позже или установите Infinitary ${version2} на ${device} — работа продолжится в новой версии.`;
+      case "vi":
+        return `Hãy yêu cầu lại sau, hoặc cài Infinitary ${version2} trên ${device}, và nó sẽ tiếp tục với phiên bản mới.`;
+      case "zh-Hans":
+        return `稍后再试，或在 ${device} 上安装 Infinitary ${version2}，它会在新版本上继续。`;
+      case "zh-Hant":
+        return `稍後再試，或在 ${device} 上安裝 Infinitary ${version2}，它會在新版本上繼續。`;
+      case "en-XA":
+        return `[Åšķ áĝáîñ ļáţéŕ, öŕ îñšţáļļ Îñƒîñîţáŕý ${version2} öñ ${device}, áñð îţ çáŕŕîéš öñ ŵîţĥ ţĥé ñéŵ ṽéŕšîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask again later, or install Infinitary ‬${version2}‮ on ‬${device}‮, and it carries on with the new version.‬`;
+    }
+    return `Ask again later, or install Infinitary ${version2} on ${device}, and it carries on with the new version.`;
+  }
+  function devicesWindowsNoInstaller(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُنشر مثبّت Windows لـ Infinitary ${version2}، لذا لم يتغير شيء هناك.`;
+      case "de":
+        return `Für Infinitary ${version2} ist kein Windows-Installationsprogramm veröffentlicht – dort hat sich also nichts geändert.`;
+      case "es":
+        return `No hay ningún instalador de Windows publicado para Infinitary ${version2}, así que allí no cambió nada.`;
+      case "fr":
+        return `Aucun programme d’installation Windows n’est publié pour Infinitary ${version2} : rien n’a changé là-bas.`;
+      case "ja":
+        return `Infinitary ${version2} の Windows インストーラーは公開されていないため、そちらでは何も変わっていません。`;
+      case "ko":
+        return `Infinitary ${version2}의 Windows 설치 프로그램이 게시되지 않아 그쪽에서는 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `Nenhum instalador para Windows foi publicado para o Infinitary ${version2}, então nada mudou lá.`;
+      case "ru":
+        return `Установщик Windows для Infinitary ${version2} не опубликован, поэтому там ничего не изменилось.`;
+      case "vi":
+        return `Chưa có trình cài đặt Windows nào được phát hành cho Infinitary ${version2}, nên ở đó không có gì thay đổi.`;
+      case "zh-Hans":
+        return `Infinitary ${version2} 没有发布 Windows 安装程序，所以那边没有任何变化。`;
+      case "zh-Hant":
+        return `Infinitary ${version2} 沒有發布 Windows 安裝程式，所以那邊沒有任何變化。`;
+      case "en-XA":
+        return `[Ñö Ŵîñðöŵš îñšţáļļéŕ îš þûƀļîšĥéð ƒöŕ Îñƒîñîţáŕý ${version2}, šö ñöţĥîñĝ çĥáñĝéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No Windows installer is published for Infinitary ‬${version2}‮, so nothing changed there.‬`;
+    }
+    return `No Windows installer is published for Infinitary ${version2}, so nothing changed there.`;
+  }
   function devicesWorkCopyGone(input2) {
     const device = input2.device;
     switch (currentLanguage()) {
@@ -204914,6 +205045,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesUpdateSaving,
     devicesUpdateSavingUntil,
     devicesUpdateWaitingFor,
+    devicesWindowsDownloadFailed,
+    devicesWindowsDownloadMismatch,
+    devicesWindowsInstallThere,
+    devicesWindowsNoInstaller,
     devicesWorkCopyGone,
     devicesWorkSavedByNewer,
     dialogAdd,
@@ -210744,6 +210879,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesUpdateSaving": ["device"],
     "devicesUpdateSavingUntil": ["time"],
     "devicesUpdateWaitingFor": ["tasks"],
+    "devicesWindowsDownloadFailed": ["device", "version"],
+    "devicesWindowsDownloadMismatch": ["device", "version"],
+    "devicesWindowsInstallThere": ["device", "version"],
+    "devicesWindowsNoInstaller": ["version"],
     "devicesWorkCopyGone": ["device"],
     "devicesWorkSavedByNewer": [],
     "dialogAdd": [],

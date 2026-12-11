@@ -115,9 +115,19 @@ export function windowsHandOverScript(values: {
   waitSeconds?: number;
   /** How long a copy it opens has to show its window; two minutes but in its own check. */
   readySeconds?: number;
+  /**
+   * Set for a work run's update (docs/helper.md, "A Windows PC's update"):
+   * the run's own entry in Task Scheduler, which is off while the installer
+   * runs, so its start each minute meets no half-installed copy, and is on
+   * and started again however the update ended. The installer opens no
+   * window then: one that was open on this data folder is ended before it
+   * runs and opened again after, and none is opened otherwise.
+   */
+  work?: { task: string };
 }): string {
   const wait = values.waitSeconds ?? WINDOWS_SHUTDOWN_WAIT_SECONDS;
   const ready = values.readySeconds ?? WINDOWS_REOPEN_READY_SECONDS;
+  const { work } = values;
   // i18n-exempt: a PowerShell script Windows runs, never shown to a person
   return [
     "$ErrorActionPreference = 'Stop'",
@@ -242,21 +252,68 @@ export function windowsHandOverScript(values: {
     "  } catch { Recover; return }",
     "  if (-not (OpenedAgain $before)) { Recover }",
     "}",
-    `$old = Get-Process -Id ${values.pid} -ErrorAction SilentlyContinue`,
-    `if ($old -and -not $old.WaitForExit(${wait * 1000})) { PutChannelBack; Say 'shutdown-timeout'; $old.WaitForExit(); Reopen; exit }`,
-    "$beforeInstall = @(OnThisFolder | ForEach-Object { $_.Id })",
-    "$info = New-Object System.Diagnostics.ProcessStartInfo",
-    `$info.FileName = ${literal(values.installer)}`,
-    `$info.Arguments = ${literal(values.dataDir ? "--updated /S" : "--updated /S --force-run")}`,
-    "$info.UseShellExecute = $false",
-    "try { $installer = [System.Diagnostics.Process]::Start($info); $installer.WaitForExit(); $code = $installer.ExitCode } catch { $code = -1 }",
-    // The installer's own --force-run opens the person's own folder; a
-    // fresh window there shows it did, and none gets the recovery message.
-    "if ($code -eq 0) { if ($dataDir) { Reopen } elseif (-not (OpenedAgain $beforeInstall)) { Recover }; exit }",
-    "PutChannelBack",
-    "Say 'install-failed'",
-    "Reopen",
+    ...(work ? workHandOver(values.pid, values.installer, work.task, wait) : ownHandOver()),
   ].join("\n");
+
+  function ownHandOver(): string[] {
+    // i18n-exempt: a PowerShell script Windows runs, never shown to a person
+    return [
+      `$old = Get-Process -Id ${values.pid} -ErrorAction SilentlyContinue`,
+      `if ($old -and -not $old.WaitForExit(${wait * 1000})) { PutChannelBack; Say 'shutdown-timeout'; $old.WaitForExit(); Reopen; exit }`,
+      "$beforeInstall = @(OnThisFolder | ForEach-Object { $_.Id })",
+      "$info = New-Object System.Diagnostics.ProcessStartInfo",
+      `$info.FileName = ${literal(values.installer)}`,
+      `$info.Arguments = ${literal(values.dataDir ? "--updated /S" : "--updated /S --force-run")}`,
+      "$info.UseShellExecute = $false",
+      "try { $installer = [System.Diagnostics.Process]::Start($info); $installer.WaitForExit(); $code = $installer.ExitCode } catch { $code = -1 }",
+      // The installer's own --force-run opens the person's own folder; a
+      // fresh window there shows it did, and none gets the recovery message.
+      "if ($code -eq 0) { if ($dataDir) { Reopen } elseif (-not (OpenedAgain $beforeInstall)) { Recover }; exit }",
+      "PutChannelBack",
+      "Say 'install-failed'",
+      "Reopen",
+    ];
+  }
+}
+
+/**
+ * A work run's update, after the shared functions above: its task is off
+ * from the start, and on and started again whatever happens after, a run
+ * that did not end in time included, which installs nothing. Windows of
+ * the app open on the folder are ended before the installer, which would
+ * end them itself, and opened again once it ended, as `Reopen` opens one.
+ * A run that never ends is left running: the task's start then finds its
+ * folder held and starts nothing.
+ */
+function workHandOver(pid: number, installer: string, task: string, wait: number): string[] {
+  // i18n-exempt: a PowerShell script Windows runs, never shown to a person
+  return [
+    `$task = ${literal(task)}`,
+    "$taskOn = $false",
+    "function TaskOff { try { & schtasks.exe /Change /TN $task /DISABLE | Out-Null } catch {} }",
+    // Once only, and before any window opens, whose message could wait for a person.
+    "function TaskOn { if ($script:taskOn) { return }; $script:taskOn = $true; try { & schtasks.exe /Change /TN $task /ENABLE | Out-Null; & schtasks.exe /Run /TN $task | Out-Null } catch {} }",
+    "TaskOff",
+    "try {",
+    `  $old = Get-Process -Id ${pid} -ErrorAction SilentlyContinue`,
+    `  if (-not $old -or $old.WaitForExit(${wait * 1000})) {`,
+    "    $open = @(OnThisFolder | ForEach-Object { $_.Id })",
+    "    foreach ($id in $open) {",
+    "      $window = Get-Process -Id $id -ErrorAction SilentlyContinue",
+    "      if (-not $window) { continue }",
+    "      Stop-Process -Id $id -Force -ErrorAction SilentlyContinue",
+    "      [void]$window.WaitForExit(30000)",
+    "    }",
+    "    $info = New-Object System.Diagnostics.ProcessStartInfo",
+    `    $info.FileName = ${literal(installer)}`,
+    "    $info.Arguments = '--updated /S'",
+    "    $info.UseShellExecute = $false",
+    "    try { $installer = [System.Diagnostics.Process]::Start($info); $installer.WaitForExit() } catch {}",
+    "    TaskOn",
+    "    if ($open.Count -gt 0) { Reopen }",
+    "  }",
+    "} finally { TaskOn }",
+  ];
 }
 
 /**
@@ -327,6 +384,42 @@ export function windowsHandOverProblem(result: WindowsHandOverResult): string {
     : said;
 }
 
+/**
+ * Starts the hand-over `script` outside this program (`RUN_INSTALLER_SCRIPT`):
+ * resolves once Windows started it, and rejects, with nothing started, when
+ * it could not be.
+ */
+export function startWindowsHandOver(
+  script: string,
+  env: NodeJS.ProcessEnv,
+  spawnImpl: typeof spawn = spawn,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let child: ReturnType<typeof spawn>;
+    try {
+      child = spawnImpl(
+        windowsPowerShell(env),
+        ["-NoProfile", "-NonInteractive", "-Command", RUN_INSTALLER_SCRIPT],
+        {
+          env: {
+            ...env,
+            INFINITARY_UPDATE_HAND_OVER: Buffer.from(script, "utf16le").toString("base64"),
+          },
+          stdio: "ignore",
+          windowsHide: true,
+        },
+      );
+    } catch {
+      reject(new UpdateInstallProblem(m.updateInstallerNoStart()));
+      return;
+    }
+    const refused = () => reject(new UpdateInstallProblem(m.updateInstallerNoStart()));
+    child.once("error", refused);
+    // The script ends once Windows started the hand-over, or refused to.
+    child.once("exit", (code) => (code === 0 ? resolve() : refused()));
+  });
+}
+
 export type WindowsInstallerOptions = {
   /** The run's own userData: the downloads folder and the channel marker. */
   dataRoot: string;
@@ -365,43 +458,20 @@ export function createWindowsInstaller(
   const leftover = rm(folder, { recursive: true, force: true }).catch(() => undefined);
 
   function handOver(file: string, plan: WindowsInstallPlan, earlier: string | null): Promise<void> {
-    return new Promise((resolve, reject) => {
-      const env = options.env();
-      let child: ReturnType<typeof spawn>;
-      try {
-        child = spawnImpl(
-          windowsPowerShell(env),
-          ["-NoProfile", "-NonInteractive", "-Command", RUN_INSTALLER_SCRIPT],
-          {
-            env: {
-              ...env,
-              INFINITARY_UPDATE_HAND_OVER: Buffer.from(
-                windowsHandOverScript({
-                  pid: options.pid ?? process.pid,
-                  installer: file,
-                  executable: options.executable,
-                  ...(options.openedOn ? { dataDir: options.openedOn } : {}),
-                  resultFile: join(options.dataRoot, WINDOWS_HAND_OVER_RESULT),
-                  result: { from: options.currentVersion, to: plan.version },
-                  marker: { file: join(options.dataRoot, UPDATE_CHANNEL_MARKER), earlier },
-                  page: plan.page,
-                }),
-                "utf16le",
-              ).toString("base64"),
-            },
-            stdio: "ignore",
-            windowsHide: true,
-          },
-        );
-      } catch {
-        reject(new UpdateInstallProblem(m.updateInstallerNoStart()));
-        return;
-      }
-      const refused = () => reject(new UpdateInstallProblem(m.updateInstallerNoStart()));
-      child.once("error", refused);
-      // The script ends once Windows started the hand-over, or refused to.
-      child.once("exit", (code) => (code === 0 ? resolve() : refused()));
-    });
+    return startWindowsHandOver(
+      windowsHandOverScript({
+        pid: options.pid ?? process.pid,
+        installer: file,
+        executable: options.executable,
+        ...(options.openedOn ? { dataDir: options.openedOn } : {}),
+        resultFile: join(options.dataRoot, WINDOWS_HAND_OVER_RESULT),
+        result: { from: options.currentVersion, to: plan.version },
+        marker: { file: join(options.dataRoot, UPDATE_CHANNEL_MARKER), earlier },
+        page: plan.page,
+      }),
+      options.env(),
+      spawnImpl,
+    );
   }
 
   // `beforeReplace` runs once the download is checked and before the

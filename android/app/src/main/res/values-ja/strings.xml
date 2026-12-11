@@ -1902,6 +1902,10 @@
     <string name="devicesUpdateSaving">%1$s で作業を保存しています。</string>
     <string name="devicesUpdateSavingUntil">%1$s になっても作業が実行中なら、アップデートは見送られます。</string>
     <string name="devicesUpdateWaitingFor">%1$s が実行中の処理を終えるのを待っています。</string>
+    <string name="devicesWindowsDownloadFailed">%1$s は Infinitary %2$s のインストーラーをダウンロードできなかったため、そちらでは何も変わっていません。</string>
+    <string name="devicesWindowsDownloadMismatch">%1$s がダウンロードした Infinitary %2$s のインストーラーが公開されているチェックサムと一致しなかったため、そちらでは何も変わっていません。</string>
+    <string name="devicesWindowsInstallThere">あとでもう一度試すか、%1$s に Infinitary %2$s をインストールしてください。新しいバージョンで続きを進めます。</string>
+    <string name="devicesWindowsNoInstaller">Infinitary %1$s の Windows インストーラーは公開されていないため、そちらでは何も変わっていません。</string>
     <string name="devicesWorkCopyGone">%1$s には作業の起動元だった Infinitary のコピーがもうないため、作業はそこにインストールされた Infinitary から起動するようになりました。</string>
     <string name="devicesWorkSavedByNewer">この作業は新しいバージョンの Infinitary が保存したため、このバージョンはそのままにします。続けるには、その新しい Infinitary をここにインストールしてください。</string>
     <string name="dialogAdd">追加</string>

@@ -1693,6 +1693,10 @@
 "devicesUpdateSaving" = "Saving work on %1$@.";
 "devicesUpdateSavingUntil" = "If work still runs at %1$@, the update is let go.";
 "devicesUpdateWaitingFor" = "Waiting for %1$@ to finish what is running.";
+"devicesWindowsDownloadFailed" = "%1$@ could not download the installer for Infinitary %2$@, so nothing changed there.";
+"devicesWindowsDownloadMismatch" = "The installer %1$@ downloaded for Infinitary %2$@ did not match its published checksum, so nothing changed there.";
+"devicesWindowsInstallThere" = "Ask again later, or install Infinitary %2$@ on %1$@, and it carries on with the new version.";
+"devicesWindowsNoInstaller" = "No Windows installer is published for Infinitary %1$@, so nothing changed there.";
 "devicesWorkCopyGone" = "%1$@ no longer had the copy of Infinitary its work started from, so its work now starts from the Infinitary installed there.";
 "devicesWorkSavedByNewer" = "A newer Infinitary saved this work, so this version leaves it as it is. Install that newer Infinitary here to carry on.";
 "dialogAdd" = "Add";

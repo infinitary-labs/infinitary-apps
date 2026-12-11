@@ -2040,6 +2040,10 @@
     <string name="devicesUpdateSaving">Guardando el trabajo en %1$s.</string>
     <string name="devicesUpdateSavingUntil">Si a las %1$s sigue habiendo trabajo en curso, la actualización se deja pasar.</string>
     <string name="devicesUpdateWaitingFor">Esperando a que %1$s termine lo que está ejecutando.</string>
+    <string name="devicesWindowsDownloadFailed">%1$s no pudo descargar el instalador de Infinitary %2$s, así que allí no cambió nada.</string>
+    <string name="devicesWindowsDownloadMismatch">El instalador que %1$s descargó para Infinitary %2$s no coincidía con su suma de comprobación publicada, así que allí no cambió nada.</string>
+    <string name="devicesWindowsInstallThere">Vuelve a pedirlo más tarde o instala Infinitary %2$s en %1$s, y seguirá con la nueva versión.</string>
+    <string name="devicesWindowsNoInstaller">No hay ningún instalador de Windows publicado para Infinitary %1$s, así que allí no cambió nada.</string>
     <string name="devicesWorkCopyGone">%1$s ya no tenía la copia de Infinitary desde la que empezaba su trabajo, así que ahora su trabajo empieza desde el Infinitary instalado allí.</string>
     <string name="devicesWorkSavedByNewer">Una versión más nueva de Infinitary guardó este trabajo, así que esta versión lo deja como está. Instala aquí esa versión más nueva de Infinitary para continuar.</string>
     <string name="dialogAdd">Agregar</string>

@@ -110,6 +110,7 @@ import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { hostPlatform } from "../platform";
 import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import { policyForHome, reportPolicy } from "../policy/reportPolicy";
@@ -158,6 +159,7 @@ import { buildSourceHere, type SourceBuilt } from "./sourceBuild";
 import {
   canRestart,
   type DownloadedHere,
+  type DownloadHereOptions,
   downloadHere,
   runsSystemPackage,
   type UpdatedHere,
@@ -414,6 +416,12 @@ export type StartHelperOptions = {
    * its own.
    */
   verifier?: string;
+  /**
+   * How a download here gets this Windows PC's installer and hands it over
+   * (`downloadInstallerHere`): an installed app's own on Windows, unless a
+   * test stands in its own; none for a run from source.
+   */
+  windowsUpdate?: DownloadHereOptions["windows"];
   /** No byte moving this long stops a download here; two minutes unless a test says. */
   downloadIdleSeconds?: number;
   /** How long a copy an update kept has to reach the home before it goes back; the update's wait unless a test says. */
@@ -1105,6 +1113,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // stop it: it follows it by its progress once it is back. One asked while
   // an update runs answers that it is updating already.
   let progress: UpdateProgress = { received: 0, state: "idle" };
+  // An installed app on Windows updates by its installer; a run from source has none.
+  const windowsUpdate =
+    options.windowsUpdate ??
+    (hostPlatform() === "win32" && packaged && !options.sourceRun && options.appVersion
+      ? { executable: process.execPath, currentVersion: options.appVersion }
+      : undefined);
   let downloading: AbortController | undefined;
   let fetching: Promise<unknown> = Promise.resolve();
   let downloaded: WorkUpdateAnswer | undefined;
@@ -1130,6 +1144,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           progress = count;
         },
         ...(options.verifier ? { verifier: options.verifier } : {}),
+        ...(windowsUpdate ? { windows: windowsUpdate } : {}),
         ...(options.downloadIdleSeconds ? { idleSeconds: options.downloadIdleSeconds } : {}),
         ...(options.trialSeconds ? { trialSeconds: options.trialSeconds } : {}),
         ...(options.sourceRun ? { fromSource: true } : {}),

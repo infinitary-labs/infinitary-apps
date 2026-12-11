@@ -1761,6 +1761,10 @@ devicesUpdateResuming	device
 devicesUpdateSaving	device	
 devicesUpdateSavingUntil	time	
 devicesUpdateWaitingFor	tasks	
+devicesWindowsDownloadFailed	device,version	
+devicesWindowsDownloadMismatch	device,version	
+devicesWindowsInstallThere	device,version	
+devicesWindowsNoInstaller	version	
 devicesWorkCopyGone	device	
 devicesWorkSavedByNewer		
 dialogAdd		

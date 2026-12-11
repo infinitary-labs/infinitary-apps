@@ -316,6 +316,10 @@
   "devicesUpdateSaving": "Сохранение работы на компьютере {device}.",
   "devicesUpdateSavingUntil": "Если в {time} работа ещё будет идти, обновление прервётся.",
   "devicesUpdateWaitingFor": "Ждём, пока задачи {tasks} закончат то, что выполняется.",
+  "devicesWindowsDownloadFailed": "{device} не удалось скачать установщик Infinitary {version}, поэтому там ничего не изменилось.",
+  "devicesWindowsDownloadMismatch": "Установщик Infinitary {version}, скачанный на {device}, не совпал с опубликованной контрольной суммой, поэтому там ничего не изменилось.",
+  "devicesWindowsInstallThere": "Попросите ещё раз позже или установите Infinitary {version} на {device} — работа продолжится в новой версии.",
+  "devicesWindowsNoInstaller": "Установщик Windows для Infinitary {version} не опубликован, поэтому там ничего не изменилось.",
   "devicesWorkCopyGone": "На компьютере {device} больше не было копии Infinitary, с которой начиналась его работа, поэтому теперь работа запускается с установленного там Infinitary.",
   "devicesWorkSavedByNewer": "Эту работу сохранил более новый Infinitary, поэтому эта версия оставляет её как есть. Чтобы продолжить, установите здесь эту более новую версию Infinitary."
 }

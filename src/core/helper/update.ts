@@ -48,6 +48,7 @@ import {
   trialWatchOf,
   watchTrial,
 } from "./updateTrial";
+import { downloadInstallerHere, type WorkInstallerOptions } from "./windowsWorkUpdate";
 
 /**
  * Updated by its home over the connection (docs/helper.md, "Updated by its
@@ -388,6 +389,12 @@ export type DownloadHereOptions = UpdateHereOptions & {
   checkMs?: number;
   /** The program that checks the publisher; this Mac's own codesign unless a development run stands in its own. */
   verifier?: string;
+  /**
+   * An installed app on a Windows PC: the download is its version's
+   * installer (`downloadInstallerHere`, ./windowsWorkUpdate.ts). Absent on
+   * Windows, as for a run from source, nothing is downloaded.
+   */
+  windows?: Pick<WorkInstallerOptions, "executable" | "currentVersion" | "fetchImpl" | "handOver">;
 };
 
 export type DownloadedHere = DownloadCount & (UpdatedHere | { fallback: "failed" | "mismatch" });
@@ -420,6 +427,17 @@ export async function downloadHere(options: DownloadHereOptions): Promise<Downlo
   const { dataDir } = options;
   if (trialInProgress(dataDir)) return { fallback: "failed", received: 0 };
   const installed = readInstalled(dataDir);
+  if (options.windows)
+    return downloadInstallerHere({
+      ...options.windows,
+      dataDir,
+      installed,
+      download: options.download,
+      onProgress: options.onProgress,
+      signal: options.signal,
+      ...(options.log ? { log: options.log } : {}),
+    });
+  if (hostPlatform() === "win32") return { fallback: "failed", received: 0 };
   const first = keepsFirst(options, installed);
   if (!installed.app && !first) return { ...(await updateHere(options)), received: 0 };
   if (installed.app && !installed.app.endsWith(".app")) return { fallback: "failed", received: 0 };

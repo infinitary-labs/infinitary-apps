@@ -307,6 +307,10 @@
   "devicesUpdateSaving": "{device} で作業を保存しています。",
   "devicesUpdateSavingUntil": "{time} になっても作業が実行中なら、アップデートは見送られます。",
   "devicesUpdateWaitingFor": "{tasks} が実行中の処理を終えるのを待っています。",
+  "devicesWindowsDownloadFailed": "{device} は Infinitary {version} のインストーラーをダウンロードできなかったため、そちらでは何も変わっていません。",
+  "devicesWindowsDownloadMismatch": "{device} がダウンロードした Infinitary {version} のインストーラーが公開されているチェックサムと一致しなかったため、そちらでは何も変わっていません。",
+  "devicesWindowsInstallThere": "あとでもう一度試すか、{device} に Infinitary {version} をインストールしてください。新しいバージョンで続きを進めます。",
+  "devicesWindowsNoInstaller": "Infinitary {version} の Windows インストーラーは公開されていないため、そちらでは何も変わっていません。",
   "devicesWorkCopyGone": "{device} には作業の起動元だった Infinitary のコピーがもうないため、作業はそこにインストールされた Infinitary から起動するようになりました。",
   "devicesWorkSavedByNewer": "この作業は新しいバージョンの Infinitary が保存したため、このバージョンはそのままにします。続けるには、その新しい Infinitary をここにインストールしてください。"
 }

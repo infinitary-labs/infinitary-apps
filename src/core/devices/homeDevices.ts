@@ -851,6 +851,7 @@ export async function startHomeDevices(options: {
         // version itself, looked up without downloading it here
         // (docs/devices.md, "Downloading over the connection").
         download: async (device) => {
+          if (device.system === "windows") return farBuilds.windowsInstaller();
           const far = farSystemNamed(device.system);
           const chip = far ? (device.chip ?? Object.values(far.chips)[0]) : undefined;
           return far && chip ? farBuilds.downloadFor(far, chip) : null;

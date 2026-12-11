@@ -33,7 +33,9 @@ test("the organization's list keeps each kind of remote connection open or close
     const phoneDoor = appPathsFor(app.userDataDir).phoneDoorDir;
     const { link } = await page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
     const mac = await claimLink(link, { kind: "mac", name: "Studio Mac", user: ANOTHER_USER });
-    const forPhone = await page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
+    const forPhone = await page.evaluate(() =>
+      window.infinitary.devices.invite({ kind: "mac", phone: true }),
+    );
     const phone = await claimLink(forPhone.link, {
       kind: "mac",
       name: "Test iPhone",

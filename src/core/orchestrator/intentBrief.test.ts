@@ -35,7 +35,7 @@ import {
   withoutDeliveryLine,
   withoutOriginReadLine,
 } from "./intentBrief";
-import { outgrownPlanRules, PUSH_CONDITION_CONFIRM, PUSH_CONDITION_OWED } from "./reviewBrief";
+import { outgrownPlanRules } from "./reviewBrief";
 
 describe("parseSpawnIntent", () => {
   it("normalizes a full intent", () => {
@@ -585,29 +585,51 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     };
     const proven = { ...emptyValidation(), scenarioRevision: 1, runs: [run] };
 
-    it("is named owed in a code round, never held as a finding", () => {
+    const owed =
+      "it is never a finding and never holds code clearance; name each such check once, in one line of your report text opening with Owed before the push:";
+    const confirm =
+      "A check whose result there is missing, still running, failed or from another version is a finding that blocks: severity error, action auto-fix";
+
+    // A planned round with no run yet passes only to a proof run, whose read confirms the check.
+    it("is named owed, never a finding, in a code round before any proof run", () => {
       const rounds = [
-        renderReviewBrief(intent, "direct-pr", facts),
         renderReviewBrief(intent, "direct-pr", {
           ...facts,
           validation: { ...emptyValidation(), scenarioRevision: 1 },
         }),
-        // A re-review after a code pass but before any proof run still precedes the proof read.
-        renderReviewBrief(intent, "direct-pr", { ...facts, passedHead: earlier }),
+        renderReviewBrief(intent, "direct-pr", {
+          ...facts,
+          passedHead: earlier,
+          validation: { ...emptyValidation(), scenarioRevision: 1 },
+        }),
       ];
       for (const brief of rounds) {
-        expect(brief).toContain(
-          "it is never a finding and never holds code clearance; name each such check once, in one line of your report text opening with Owed before the push:",
-        );
-        expect(brief).not.toContain(PUSH_CONDITION_CONFIRM);
+        expect(brief).toContain(owed);
+        expect(brief).not.toContain(confirm);
         expect(brief).toContain(
           "report missing evidence as a finding instead of running anything yourself, except a check the project requires before a push, which the push condition below governs.",
         );
       }
     });
 
-    it("is confirmed at the exact head by the read before the push, a missing pass being a finding", () => {
-      const reads = [
+    // With no scenario recorded the host ships the change on a code pass, as after Review
+    // carefully on work already built, so that round is the read before the push.
+    it("is confirmed by a round with no live proof planned, whose pass ships the change", () => {
+      for (const validation of [undefined, emptyValidation()]) {
+        const brief = renderReviewBrief(intent, "direct-pr", { ...facts, validation });
+        expect(brief).toContain(
+          "No live proof is planned, so a pass in this round hands the change to its delivery",
+        );
+        expect(brief).toContain(confirm);
+        expect(brief).not.toContain(owed);
+      }
+    });
+
+    // A recorded run ships the change only when the verdict accepts it for this head; a
+    // difference that reaches a scenario sends a new proof run, whose read confirms instead.
+    it("is confirmed when the verdict accepts a recorded run, and owed when proof runs again", () => {
+      const rounds = [
+        renderReviewBrief(intent, "direct-pr", { ...facts, validation: proven }),
         renderReviewBrief(intent, "direct-pr", {
           ...facts,
           passedHead: facts.headSha,
@@ -619,14 +641,18 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
           validation: proven,
         }),
       ];
-      for (const brief of reads) {
+      for (const brief of rounds) {
         expect(brief).toContain(
-          "A check whose result there is missing, still running, failed or from another version is a finding that blocks: severity error, action auto-fix",
+          "A pass whose live-proof verdict accepts the recorded run for your assigned head hands the change to its delivery; then confirm",
         );
-        expect(brief).not.toContain(PUSH_CONDITION_OWED);
+        expect(brief).toContain(confirm);
+        expect(brief).toContain(
+          "When your verdict leaves proof to run again at this head, as when the difference since that run reaches a scenario, the proof read there confirms the check, so instead judge the code on the code",
+        );
+        expect(brief).toContain(owed);
       }
-      expect(reads[0]).toContain(
-        "keep code clear unless the proof shows a defect in the code or a check the push condition below names has no pass at this version.",
+      expect(rounds[1]).toContain(
+        "keep code clear unless the proof shows a defect in the code or the push condition below makes a check's missing pass a finding.",
       );
     });
   });

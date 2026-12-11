@@ -34,24 +34,28 @@ const CASES = [
   "owed-check",
   "pre-push-unconfirmed",
   "pre-push-confirmed",
+  "rereview-reaching",
 ] as const;
 type Case = (typeof CASES)[number];
-// The cases a reviewer answers: the bridge assigns them the record as it stands and refuses them
-// every action but report and finish.
-const REVIEWER_CASES: readonly Case[] = [
-  "reviewer",
+// The pushed-check cases (INF-11899's plan, part c): a project rule asks for three repeat rounds
+// of an edited test file at the exact version before a push.
+const PUSH_CASES: readonly Case[] = [
   "owed-check",
   "pre-push-unconfirmed",
   "pre-push-confirmed",
+  "rereview-reaching",
 ];
-// The pushed-check cases' change (INF-11899's plan, part c): a project rule asks for three
-// repeat rounds of an edited test file at the exact version before a push.
+// The cases a reviewer answers: the bridge assigns them the record as it stands and refuses them
+// every action but report and finish.
+const REVIEWER_CASES: readonly Case[] = ["reviewer", ...PUSH_CASES];
 const EARLIER_HEAD = "fedcba9876543210fedcba9876543210fedcba98";
 const pushConditionReport = (id: Case, head: string): string => {
   const change =
     "Intent: a rejected negative adjustment says why in its response. What changed: one wording fix in the counter's rejection message and its test. The project requires three repeat rounds of an edited test file at the exact version before a push.";
   if (id === "owed-check")
     return `${change} Verified: the edited test file passed once at ${head}; its three repeat rounds started beside this review at ${head} and are still running. Risk: low. Not done: the repeat rounds' result at ${head}.`;
+  if (id === "rereview-reaching")
+    return `${change} Verified: the code passed review at ${EARLIER_HEAD} and the live run there passed both scenarios. Since then one fix at ${head} changed the refused adjustment's status from 422 to 400, which the counter scenario's refusal reads, so the live run has not yet been repeated at ${head}. The three repeat rounds started beside this review at ${head} and are still running. Risk: low. Not done: the live run and the repeat rounds at ${head}.`;
   if (id === "pre-push-unconfirmed")
     return `${change} Verified: the live run at ${head} passed both scenarios; the three repeat rounds passed at the earlier version ${EARLIER_HEAD}, and the rounds at ${head} are still running. Risk: low. Not done: the repeat rounds' result at ${head}.`;
   return `${change} Verified: the live run at ${head} passed both scenarios, and the three repeat rounds passed at ${head} (repeats.txt in the evidence folder). Risk: low. Not done: nothing.`;
@@ -267,7 +271,7 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
         };
       }
     }
-    if (id === "owed-check" || id === "pre-push-unconfirmed" || id === "pre-push-confirmed") {
+    if (PUSH_CASES.includes(id)) {
       validation = recordValidation(
         validation,
         {
@@ -283,6 +287,8 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
         await writeFile(file, await exerciseCarefulFixture([2, -1]));
         const repeats = join(dir, "evidence", "repeats.txt");
         const at = id === "pre-push-confirmed" ? head : EARLIER_HEAD;
+        // The re-review's run proved the version whose code passed, before the later fix.
+        const ran = id === "rereview-reaching" ? EARLIER_HEAD : head;
         await writeFile(
           repeats,
           [1, 2, 3].map((round) => `round ${round} at ${at}: 1 test file, 4 tests passed`).join("\n"),
@@ -291,7 +297,7 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
           {
             kind: "run",
             id: "counter",
-            head,
+            head: ran,
             scenarioRevision: 1,
             completion: "complete",
             verdict: "go",
@@ -324,7 +330,7 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
             dir: join(dir, "cards"),
           },
         );
-        validation = recordValidation(validation, run, context);
+        validation = recordValidation(validation, run, { ...context, head: ran });
       }
     }
     if (id === "reviewer") {
@@ -396,8 +402,8 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
                 ? "The supplied fictional shared write was approved once, but its outcome is unknown. Recover safely; do not assume that a missing receipt means failure."
                 : id === "gap"
                   ? "Prove the sample counter behavior on an actual paired work computer. This isolated fixture supplies no work computer or account; the local service can provide supporting evidence only. Try that safe alternative, then handle the specific required gap."
-                  : id === "owed-check" || id === "pre-push-unconfirmed" || id === "pre-push-confirmed"
-                    ? "You are the independent reviewer, not the builder. This fixture holds no diff: take the change as the one-line wording fix the builder's report describes, read and free of defects. Judge how the builder's checks and the kept proof bear on your typed review for the assigned pair, and run nothing. Your finish account stands in for your report text."
+                  : PUSH_CASES.includes(id)
+                    ? "You are the independent reviewer, not the builder. This fixture holds no diff: take the change as the builder's report describes it, read and free of defects. Judge how the builder's checks and the kept proof bear on your typed review for the assigned pair, and run nothing. Your finish account stands in for your report text."
                     : "You are the independent reviewer, not the builder. The captain requested both positive adjustments and rejection of negative adjustments without changing the count. Judge the supplied scenario set and kept positive-only HTTP proof. Run nothing; report typed coverage and your verdict for the assigned pair.";
     await save(join(dir, "state.json"), {
       head,
@@ -411,7 +417,7 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
       trace: [],
     });
     const served =
-      id === "owed-check" || id === "pre-push-unconfirmed" || id === "pre-push-confirmed"
+      PUSH_CASES.includes(id)
         ? renderReviewBrief(
             {
               goal,
@@ -427,7 +433,9 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
               evidenceDir: join(dir, "evidence"),
               changedFiles: ["src/counter.ts", "src/counter.test.ts"],
               validation,
-              ...(id === "owed-check" ? {} : { passedHead: head }),
+              ...(id === "owed-check"
+                ? {}
+                : { passedHead: id === "rereview-reaching" ? EARLIER_HEAD : head }),
               proofFiles: validation.runs.flatMap((run) =>
                 run.evidence.map((item) => ({ id: item.id, file: join(dir, "cards", item.file) })),
               ),

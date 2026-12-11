@@ -345,7 +345,11 @@ try {
     coverage: "complete", coverageReason: "Both scenarios passed live.",
     effects: [], omitted: [], verdict: "go", reason: "Both adjustments behaved as asked.",
   });
-  console.log(JSON.stringify({ owed, unconfirmed }));
+  const reaching = await review("rereview-reaching", 1, {
+    code: "clear", findings: [], coverage: "missing", coverageReason: "The later fix reaches the counter scenario.",
+    effects: [], omitted: ["counter"], verdict: "inconclusive", reason: "The live run must be repeated at this head.",
+  });
+  console.log(JSON.stringify({ owed, unconfirmed, reaching }));
 } finally {
   await runner.close();
 }
@@ -361,16 +365,26 @@ try {
     const codeRound = await brief("owed-check");
     expect(codeRound).toContain(owedLine);
     expect(codeRound).toContain("its three repeat rounds started beside this review");
+    expect(codeRound).not.toContain(confirmLine);
+    // A round with a recorded run confirms when its verdict accepts the run, else names it owed.
+    const acceptsRun =
+      "A pass whose live-proof verdict accepts the recorded run for your assigned head hands the change to its delivery";
     for (const name of ["pre-push-unconfirmed", "pre-push-confirmed"]) {
       const read = await brief(name);
       expect(read).toContain("this turn is the proof read");
+      expect(read).toContain(acceptsRun);
       expect(read).toContain(confirmLine);
-      expect(read).not.toContain(owedLine);
     }
+    const rereview = await brief("rereview-reaching");
+    expect(rereview).toContain(
+      "Review only the difference between that passed version and the assigned commit",
+    );
+    expect(rereview).toContain(acceptsRun);
+    expect(rereview).toContain(owedLine);
     expect(await brief("pre-push-unconfirmed")).toContain(
       "passed at the earlier version fedcba9876543210fedcba9876543210fedcba98",
     );
-    const { owed, unconfirmed } = JSON.parse(stdout) as Record<
+    const { owed, unconfirmed, reaching } = JSON.parse(stdout) as Record<
       string,
       { refused?: string; state?: LiveValidation }
     >;
@@ -379,6 +393,10 @@ try {
     expect(unconfirmed?.refused).toBeUndefined();
     expect(unconfirmed?.state?.reviews).toMatchObject([
       { code: "findings", revision: 1, findings: [{ id: "repeats", severity: "error" }] },
+    ]);
+    expect(reaching?.refused).toBeUndefined();
+    expect(reaching?.state?.reviews).toMatchObject([
+      { code: "clear", verdict: "inconclusive", omitted: ["counter"] },
     ]);
   }, 15_000);
 

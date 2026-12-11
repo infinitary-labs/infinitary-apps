@@ -67,6 +67,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -124,8 +125,8 @@ enum class PhoneSheet { None, Settings, Computer, Filter, Conversation }
  * The joined computer's workspace, the iPhone's `PhoneWorkspace`: Home, Tasks and Activity under one floating top bar.
  * A compact window shows one tab at a time, picked in the bar's strip; a wide one (`PhoneLayout.wide`) keeps Tasks or
  * Activity in a sidebar beside Home. The reach line and the project's focus row sit under the bar on every tab, and the
- * change notice, or on a compact window's Tasks and Activity a new card's notice, floats under it. A task's record opens
- * over the list it was opened from, and back closes it first.
+ * change notice floats under it; on a compact window's Tasks and Activity a new card's notice floats at the top of the
+ * list. A task's record opens over the list it was opened from, and back closes it first.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -140,6 +141,9 @@ fun PhoneWorkspace(
     val cards by session.cards.collectAsState()
     val notice by session.changeNotice.collectAsState()
     val arrival by session.notice.collectAsState()
+    val density = LocalDensity.current
+    // The reach line's and the focus row's height under the bar, which the new card's notice sits below.
+    var underBar by remember { mutableStateOf(0.dp) }
     val haze = remember { HazeState() }
     // A card's sound clip pauses when the captain leaves the app, as on the iPhone; their next press plays it on.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { CardSound.pause() }
@@ -246,9 +250,11 @@ fun PhoneWorkspace(
 
         Column(Modifier.fillMaxSize().hazeSource(haze).safeDrawingPadding()) {
             Spacer(Modifier.height(TOP_BAR))
-            // The sample says so on the same line, with Leave the sample beside it.
-            if (session.isSample) SampleLine(home::leaveSample) else ReachLine(session, reach) { sheet = PhoneSheet.Computer }
-            FocusRow(session, focus) { sheet = PhoneSheet.Filter }
+            Column(Modifier.fillMaxWidth().onSizeChanged { underBar = with(density) { it.height.toDp() } }) {
+                // The sample says so on the same line, with Leave the sample beside it.
+                if (session.isSample) SampleLine(home::leaveSample) else ReachLine(session, reach) { sheet = PhoneSheet.Computer }
+                FocusRow(session, focus) { sheet = PhoneSheet.Filter }
+            }
             if (wide) {
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                     Column(Modifier.width(380.dp).fillMaxHeight().background(palette.panel).testTag("phone-sidebar")) {
@@ -327,14 +333,15 @@ fun PhoneWorkspace(
             }
         }
         // As on the iPhone, the change notice comes first, since it is about what the captain just did; Home counts a
-        // new card beside its pager instead, so the pill shows only over Tasks and Activity on a compact window.
+        // new card beside its pager instead, so the pill shows only over Tasks and Activity on a compact window, at the
+        // top of the list under the reach line and the focus row, which it would otherwise cover.
         val newCard = arrival
         if (notice == null && newCard != null && shown != PhoneTab.Home) {
             NewCardNotice(
                 newCard, haze, frosted,
                 open = { focus.letThrough(newCard.cardId); session.show(newCard.cardId); session.dismissNotice(newCard) },
                 dismiss = { session.dismissNotice(newCard) },
-                modifier = Modifier.safeDrawingPadding().padding(top = TOP_BAR + PhoneTheme.space2).align(Alignment.TopCenter),
+                modifier = Modifier.safeDrawingPadding().padding(top = TOP_BAR + underBar + PhoneTheme.space2).align(Alignment.TopCenter),
             )
         }
     }

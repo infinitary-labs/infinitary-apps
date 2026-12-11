@@ -114,9 +114,13 @@ fun JoinScreen(home: PhoneHome) {
     // first control in reading order, the downloads link; with nothing focused, Compose's first Tab skipped past it.
     val start = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { start.requestFocus() } }
+    // The Joining and problem lines sit last, under the ways in and Nearby, which fill a small screen or large type: the
+    // column scrolls to its end when either shows, so a refused link says why where the person is looking.
+    val scroll = rememberScrollState()
+    LaunchedEffect(joining, problem) { if (joining || problem != null) scroll.animateScrollTo(scroll.maxValue) }
     Box(Modifier.fillMaxSize().background(palette.background).safeDrawingPadding().focusRequester(start).focusable(), contentAlignment = Alignment.Center) {
         Column(
-            Modifier.widthIn(max = 560.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = PhoneTheme.space4),
+            Modifier.widthIn(max = 560.dp).fillMaxWidth().verticalScroll(scroll).padding(horizontal = PhoneTheme.space4),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (adding) {

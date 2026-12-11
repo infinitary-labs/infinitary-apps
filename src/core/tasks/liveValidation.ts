@@ -14,6 +14,7 @@ import {
   sameCheckReach,
   sameScenario,
   scenariosOfRun,
+  standingGap,
   unprovenRequired,
   type ValidationAllowance,
   type ValidationObservation,
@@ -852,32 +853,6 @@ function unresolvedWrite(
       previous.bodyDigest === write.bodyDigest
     );
   });
-}
-
-/**
- * INF-11899 part G: the gap a waiting card showed still stands while its
- * check's words are unchanged and the newest run still records that same
- * gap. A commit records no run, so a builder's fix while the card waits
- * keeps it; a rewording of that check, or a newer run that passes, fails or
- * records another gap for it, makes the card ask again. A rewording of
- * another check moves the scenario revision and leaves this gap standing.
- * A planned gap, asked with the plan before any run, stands while its check
- * reads the same and can still take a planned gap.
- */
-export function standingGap(state: LiveValidation, permission: ValidationPermission): boolean {
-  if (permission.request.kind !== "gap") return false;
-  const scenario = state.scenarios.find((item) => item.id === permission.scenario.id);
-  if (!scenario || !sameScenario(permission.scenario, scenario)) return false;
-  if (permission.request.planned) return plannedGapProblem(scenario) === undefined;
-  const run = latestValidationRun(state);
-  const observation = run?.observations.find((item) => item.scenario === permission.scenario.id);
-  return (
-    run !== undefined &&
-    run.verdict === "inconclusive" &&
-    observation?.result === "untested" &&
-    observation.missingCapability === permission.request.missingCapability &&
-    observation.reason === permission.request.reason
-  );
 }
 
 /** The latest review of this version, its current evidence and its current scenarios. */

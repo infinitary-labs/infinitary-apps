@@ -1,12 +1,13 @@
 import { type Card, mergeEffectOf, requestWriteEffectOf, settleEffectOf } from "@shared/cards";
-import { VALIDATION_GAPS_FIELD, type ValidationPermission } from "@shared/liveValidation";
+import {
+  standingGap,
+  VALIDATION_GAPS_FIELD,
+  type ValidationPermission,
+} from "@shared/liveValidation";
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import type { EmittedCardInput } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
-import {
-  recordValidation as checkValidationTransition,
-  standingGap,
-} from "../tasks/liveValidation";
+import { recordValidation as checkValidationTransition } from "../tasks/liveValidation";
 import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 

@@ -12,7 +12,7 @@ import { generateImage } from "../image/imageService";
 import { crewmateSessionSpec } from "../orchestrator/crewSession";
 import { appPathsFor, crewmateEvidenceDir } from "../paths";
 import { LOCAL_MACHINE_ID, type SessionEvent } from "../session/session";
-import { IMAGE_INSTRUCTION, runCodexImage } from "./codexImage";
+import { IMAGE_INSTRUCTION, imagePayload, runCodexImage } from "./codexImage";
 import { catalogRefreshesSettled } from "./modelRuntime";
 import { createPiSessionFactory } from "./session";
 import type { ModelRuntime } from "./types";
@@ -135,6 +135,19 @@ function answerOf(requests: Request[]) {
 }
 
 describe("a crewmate's generate_image on a Codex plan", () => {
+  // INF-12002's approved plan: the tool asks each service for the path's
+  // format, so a .jpg path asks OpenAI's image tool for "jpeg".
+  it("asks the image tool for a JPEG on a .jpg path and a PNG on a .png path", () => {
+    const asked = (format: "png" | "jpg") =>
+      (
+        imagePayload({ model: "gpt-6.1-sol" }, { size: "auto", background: "opaque", format }) as {
+          tools: { output_format: string }[];
+        }
+      ).tools[0]?.output_format;
+    expect(asked("jpg")).toBe("jpeg");
+    expect(asked("png")).toBe("png");
+  });
+
   it("makes the picture in a session of its own and writes it as a new PNG", async () => {
     const args = {
       prompt: "A small fox sprite, flat colors, on a transparent background",

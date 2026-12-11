@@ -362,7 +362,7 @@ It looks at each picture before it uses it.
 Your crew tries Codex first, then Grok. Grok makes only JPEG pictures with no transparent background, so a PNG or a transparent picture comes from Codex alone.
 A crewmate working on another of your computers makes its pictures there, with the subscriptions connected on that computer.
 Codex Free plans make no pictures, and once a plan's allowance is spent your crew makes none on it unless **Keep going on credits** is on for that account.
-Your crew makes Grok pictures only while the Grok meter shows shared credits left, so a picture never draws on your prepaid xAI credit.
+Your crew makes Grok pictures only while the Grok meter shows shared credits left.
 Turn a switch off and your crew makes no pictures with it.
 Tab reaches each switch, and Space turns it on or off.
 

@@ -130,6 +130,12 @@ describe("runGrokImage", () => {
     }
   });
 
+  // Review finding: xAI's answer is read under a picture-sized limit (16 MB).
+  it("reads an answer past 16 MB as failed, picture or not", async () => {
+    const { url } = await xai(200, { ...MADE, padding: "x".repeat(17 * 1024 * 1024) });
+    expect(await runGrokImage({ runtime: runtime(), url }, REQUEST)).toEqual({ failure: "failed" });
+  });
+
   it("calls an answer with no picture no-picture", async () => {
     const { url } = await xai(200, { data: [], usage: { cost_in_usd_ticks: 0 } });
     expect(await runGrokImage({ runtime: runtime(), url }, REQUEST)).toEqual({

@@ -19,7 +19,7 @@ import {
 } from "../pi/codexImage";
 import { usageFromMessage } from "../pi/piEvents";
 import { readPicture } from "../pictureFormat";
-import { effectiveFromProvider } from "../quota/catalog";
+import { effectiveFromProvider, routingRow } from "../quota/catalog";
 import { GROK_CREDITS_WINDOW } from "../quota/providers/grok";
 import { LOCAL_MACHINE_ID, type SessionBinding, type SessionFactory } from "../session/session";
 import type { ToolOutput } from "../session/tools";
@@ -295,6 +295,10 @@ export async function generateImage(
   const order = imageAccountsToTry(choice, accounts, needs, caller.own);
   if (order.length === 0) return failed(refusalWords(choice, accounts, needs));
   let last: { row: ImageGenerationRow; failure: ImageFailure } | undefined;
+  // A Codex account with no Codex model in use passes the call to the next
+  // account, as one with no session factory does; these words stand only when
+  // nothing else drew.
+  let noCodexModel = false;
   for (const [index, candidate] of order.entries()) {
     // The switches and the accounts are read again before each later
     // request, so a switch turned off or an allowance spent meanwhile stops it.
@@ -320,8 +324,10 @@ export async function generateImage(
       const open = options.open;
       if (!open) continue;
       const codexModel = await options.model();
-      // i18n-exempt: served to a crewmate model
-      if (!codexModel) return failed("no Codex model is in use");
+      if (!codexModel) {
+        noCodexModel = true;
+        continue;
+      }
       model = codexModel;
       const ran = await (options.run ?? runCodexImage)(
         {
@@ -371,6 +377,8 @@ export async function generateImage(
     if (failure !== "limited" || signal?.aborted) break;
   }
   if (last) return failed(failureWords(last.row, last.failure));
+  // i18n-exempt: served to a crewmate model
+  if (noCodexModel) return failed("no Codex model is in use");
   // No request went out: say why as the switches and accounts last read stand,
   // or, when they would still draw, that none of them could be signed in.
   return failed(
@@ -418,7 +426,11 @@ export function imageAccountsOf(
       ];
     }
     if (account.providerId === GROK_PROVIDER_ID && account.kind === "subscription_oauth") {
-      const credits = row?.windows.find((window) => window.id === GROK_CREDITS_WINDOW);
+      // A held (stale) reading counts as none, as routing reads it: the pool may
+      // have run out since, and past it xAI draws prepaid credit.
+      const credits = routingRow(row, now)?.windows.find(
+        (window) => window.id === GROK_CREDITS_WINDOW,
+      );
       const left = credits?.percentRemaining;
       const remaining = effectiveFromProvider(row, now).effectivePercentRemaining;
       return [

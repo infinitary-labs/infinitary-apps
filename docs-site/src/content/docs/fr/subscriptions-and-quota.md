@@ -45,7 +45,7 @@ source:
   "#web-search":
     "10c7499e6c2c21a0"
   "#image-generation":
-    "3c8b99244592b611"
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Abonnements et allocation
@@ -411,7 +411,7 @@ Il regarde chaque image avant de l’utiliser.
 Votre équipage essaie d’abord Codex, puis Grok. Grok ne crée que des images JPEG sans fond transparent, donc un PNG ou une image transparente vient de Codex seul.
 Un équipier qui travaille sur un autre de vos ordinateurs y crée ses images, avec les abonnements connectés sur cet ordinateur.
 Les forfaits Free de Codex ne créent pas d’images, et une fois l’allocation d’un forfait épuisée, votre équipage n’en crée plus avec lui, sauf si **Continuer avec les crédits** est activé pour ce compte.
-Votre équipage ne crée des images Grok que tant que la jauge Grok affiche des crédits partagés restants, si bien qu’une image ne puise jamais dans votre crédit xAI prépayé.
+Votre équipage ne crée des images Grok que tant que la jauge Grok affiche des crédits partagés restants.
 Désactivez un interrupteur et votre équipage ne crée plus d’images avec lui.
 Tab atteint chaque interrupteur, et Espace l’active ou le désactive.
 

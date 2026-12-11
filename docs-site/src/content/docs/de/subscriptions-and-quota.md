@@ -45,7 +45,7 @@ source:
   "#web-search":
     "10c7499e6c2c21a0"
   "#image-generation":
-    "3c8b99244592b611"
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Abos und Kontingent
@@ -411,7 +411,7 @@ Es sieht sich jedes Bild an, bevor es dieses verwendet.
 Deine Crew versucht es zuerst mit Codex, dann mit Grok. Grok erstellt nur JPEG-Bilder ohne transparenten Hintergrund, daher kommt ein PNG oder ein transparentes Bild nur von Codex.
 Ein Crewmitglied auf einem deiner anderen Computer erstellt seine Bilder dort, mit den Abos, die auf diesem Computer verbunden sind.
 Codex-Free-Tarife erstellen keine Bilder, und ist das Kontingent eines Tarifs aufgebraucht, erstellt deine Crew darauf keine mehr, außer **Mit Guthaben weitermachen** ist für dieses Konto an.
-Deine Crew erstellt Grok-Bilder nur, solange die Grok-Anzeige noch geteiltes Guthaben zeigt, sodass ein Bild nie dein vorausbezahltes xAI-Guthaben verbraucht.
+Deine Crew erstellt Grok-Bilder nur, solange die Grok-Anzeige noch geteiltes Guthaben zeigt.
 Schalte einen Schalter aus, und deine Crew erstellt damit keine Bilder.
 Tab erreicht jeden Schalter, und die Leertaste schaltet ihn ein oder aus.
 

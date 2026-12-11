@@ -45,7 +45,7 @@ source:
   "#web-search":
     "10c7499e6c2c21a0"
   "#image-generation":
-    "3c8b99244592b611"
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Assinaturas e franquia
@@ -411,7 +411,7 @@ Ele olha cada imagem antes de usá-la.
 Sua tripulação tenta primeiro o Codex, depois o Grok. O Grok só cria imagens JPEG sem fundo transparente, então um PNG ou uma imagem transparente vem só do Codex.
 Um tripulante que trabalha em outro dos seus computadores cria as imagens lá, com as assinaturas conectadas naquele computador.
 Os planos Free do Codex não criam imagens, e quando a franquia de um plano acaba sua tripulação não cria mais nenhuma com ele, a menos que **Continuar com créditos** esteja ligado para essa conta.
-Sua tripulação só cria imagens com o Grok enquanto o medidor do Grok mostra créditos compartilhados restantes, então uma imagem nunca gasta seu crédito pré-pago da xAI.
+Sua tripulação só cria imagens com o Grok enquanto o medidor do Grok mostra créditos compartilhados restantes.
 Desligue um botão e sua tripulação não cria imagens com ele.
 Tab chega a cada botão, e Espaço liga ou desliga.
 

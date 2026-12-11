@@ -45,7 +45,7 @@ source:
   "#web-search":
     "10c7499e6c2c21a0"
   "#image-generation":
-    "3c8b99244592b611"
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Suscripciones y asignación
@@ -411,7 +411,7 @@ Mira cada imagen antes de usarla.
 Tu tripulación prueba primero con Codex y luego con Grok. Grok solo crea imágenes JPEG sin fondo transparente, así que un PNG o una imagen transparente sale solo de Codex.
 Un tripulante que trabaja en otra de tus computadoras crea sus imágenes allí, con las suscripciones conectadas en esa computadora.
 Los planes Free de Codex no crean imágenes, y cuando se agota la asignación de un plan tu tripulación no crea más con él, salvo que **Seguir con créditos** esté activado para esa cuenta.
-Tu tripulación crea imágenes con Grok solo mientras el medidor de Grok muestre créditos compartidos disponibles, así que una imagen nunca gasta tu crédito prepagado de xAI.
+Tu tripulación crea imágenes con Grok solo mientras el medidor de Grok muestre créditos compartidos disponibles.
 Desactiva un interruptor y tu tripulación no crea imágenes con él.
 Tab llega a cada interruptor y Espacio lo activa o desactiva.
 

@@ -36,6 +36,8 @@ export type BesideImagesHere = {
   allowance: () => Promise<QuotaSnapshotView | null | undefined>;
   /** The accounts here a request met the provider's refusal for the plan on (`PlanRefusals`). */
   refusals: PlanRefusals;
+  /** xAI's API address in place of its own, for a stand-in xAI images endpoint. */
+  grokUrl?: string;
 };
 
 type AskHome = (
@@ -110,6 +112,7 @@ export function conversationImages(
             ...(spec.binding.project !== undefined ? { project: spec.binding.project } : {}),
           }),
         open: host.factories.pi?.open,
+        ...(here.grokUrl ? { grokUrl: here.grokUrl } : {}),
         model: () => model,
         onPlanRefused: (account) => refusals.mark(account),
         recordUsage: ({ taskId: _task, ...spent }: { taskId: string } & SpentPicture) => {

@@ -7,7 +7,7 @@ import {
   type ImageSize,
 } from "../pi/codexImage";
 import type { ModelRuntime } from "../pi/types";
-import { requestHeaders } from "../quota/http";
+import { readBoundedBody, requestHeaders } from "../quota/http";
 import type { SessionImage } from "../session/session";
 
 /**
@@ -25,6 +25,12 @@ export const GROK_IMAGE_MODEL = "grok-imagine-image-2.0";
 
 /** xAI reports each request's cost in ticks: one US dollar is 10,000,000,000 ticks. */
 const TICKS_PER_USD = 10_000_000_000;
+
+/**
+ * The largest answer read from xAI: one 1k picture as base64 JSON runs to a
+ * few hundred kilobytes, so a reply past this is no picture answer.
+ */
+const MAX_REPLY_BYTES = 16 * 1024 * 1024;
 
 /**
  * The aspect ratio xAI is asked for, from the size the tool takes: xAI
@@ -144,7 +150,12 @@ export async function runGrokImage(
       body: JSON.stringify(grokImageBody(request)),
       signal: both,
     });
-    body = await response.json().catch(() => undefined);
+    const bytes = await readBoundedBody(response, MAX_REPLY_BYTES, both);
+    try {
+      body = JSON.parse(new TextDecoder().decode(bytes));
+    } catch {
+      body = undefined;
+    }
   } catch {
     if (signal?.aborted) return { failure: "stopped" };
     return { failure: timeout.aborted ? "timeout" : "failed" };

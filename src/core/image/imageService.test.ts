@@ -190,7 +190,8 @@ describe("generate_image's accounts", () => {
           }
     // 80 Codex and 16 Grok kinds: 96 single accounts and 96 x 96 ordered pairs.
     expect(cases).toBe(CHOICES.length * ASKED.length * (96 + 96 * 96) * 2);
-  }, 600_000);
+    // Five times the fastest measured run (60 s), as docs/test-cohorts.md "Budgets" sizes it.
+  }, 300_000);
 
   it("tries the crewmate's own account first, then Codex with allowance left, then Codex on credits, then Grok", async () => {
     const cwd = folder();
@@ -226,6 +227,42 @@ describe("generate_image's accounts", () => {
       { prompt: "A fox", path: "fox.jpg" },
     );
     expect(reached).toEqual(["own-grok", "codex"]);
+  });
+
+  // Review finding: a Codex account with no Codex model in use passes the call to Grok.
+  it("makes the picture with Grok when no Codex model is in use, and says so only when nothing else drew", async () => {
+    const cwd = folder();
+    const jpeg = readFileSync(join(__dirname, "../../../tests/fixtures/viewable/moving-box.jpg"));
+    const both = world(
+      () => ({}),
+      () => [
+        { id: "acct-a", ...plus },
+        { id: "acct-g", ...grok },
+      ],
+      () => ({ picture: jpeg.toString("base64") }),
+    );
+    both.options.model = () => undefined;
+    const made = await generateImage(
+      both.options,
+      { taskId: "task-1", cwd, roots: [cwd] },
+      { prompt: "A fox", path: "fox.jpg" },
+    );
+    expect(both.reached).toEqual(["acct-g"]);
+    expect(made.isError).toBeFalsy();
+    expect(existsSync(join(cwd, "fox.jpg"))).toBe(true);
+
+    const codexOnly = world(
+      () => ({}),
+      () => [{ id: "acct-a", ...plus }],
+    );
+    codexOnly.options.model = () => undefined;
+    const none = await generateImage(
+      codexOnly.options,
+      { taskId: "task-1", cwd, roots: [cwd] },
+      { prompt: "A fox", path: "fox-2.jpg" },
+    );
+    expect(codexOnly.reached).toEqual([]);
+    expect(none.text).toBe("generate_image made nothing: no Codex model is in use.");
   });
 
   it("asks Codex for the format the path names", async () => {
@@ -743,6 +780,11 @@ describe("a Grok subscription's picture facts", () => {
 
   it("reads a subscription with no meter reading as unmetered", () => {
     expect(read(null)).toMatchObject({ metered: false, spent: true });
+  });
+
+  // Review finding: a held reading kept after a failed meter read is no reading.
+  it("reads a held reading kept after a failed meter read as unmetered", () => {
+    expect(read({ ...reading(20), stale: true })).toMatchObject({ metered: false, spent: true });
   });
 
   it("leaves a Grok API key out", () => {

@@ -105,6 +105,7 @@ describe("a question the captain already answered, through the crew", () => {
         shape: { kind: "review", kind_source: "host:review", basis: taskId },
       });
       const card = supervisor.cards.emitCrewmateCard("review-1", { ...QUESTION, id: "a" }, "m");
+      supervisor.cards.closeOut({ kind: "crewmate", taskId: "review-1" }, "report");
       if (!up)
         supervisor.cards.resolve(supervisor.cards.shown(card) as Card, "send", "send", ANSWERS);
       crewmate.emit({ type: "assistant_delta", taskId, text: "Pushed the fix." });

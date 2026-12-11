@@ -22,6 +22,7 @@ import {
 import type { TaskRuntime } from "./crewRuntime";
 import { crewHoldWays, idleStallWays } from "./holds";
 import { AccountHolds, type AccountServeability, type TaskAccount } from "./idleAccountHolds";
+import { idleCardFacts } from "./idleCardFacts";
 import { DependencySteers, type TaskWait } from "./idleDependencySteers";
 import { raiseStallCard } from "./idleStallCard";
 import { stallCardId, stallCardTitle } from "./idleStallCardNames";
@@ -45,6 +46,7 @@ import { type IdleRule, type IdleTurn, idleTurn, reworking, type Witnesses } fro
 import { wakeBuiltOn } from "./reportWakes";
 import { asksAbout } from "./reviewCard";
 import { proofAwaitingReaderOf } from "./reviewCarry";
+import type { StackHold } from "./stackHold";
 import { carryWaitsOn } from "./startWakes";
 import { waitingGuidance } from "./waitingGuidance";
 import type { TypedWake, WakeFacts, WakeTask } from "./wakes";
@@ -149,6 +151,7 @@ export type IdleLadderHost = Pick<
   oldestRunningJob?: (taskId: string) => RunningJob | undefined;
   oldestBoundJob?: (taskId: string, now: number) => BoundJob | undefined;
   openCards(): Iterable<Card>;
+  stackHold?(id: string): StackHold | undefined;
   /** A saved marked answer waits for explicit Done even after it was read. */
   answerNoteForTask?(taskId: string): Card | undefined;
   /** The task's open cards whose captain reply waits on their author, oldest first. */
@@ -286,27 +289,33 @@ export class IdleLadder {
    * a turn would serve, inside its bound (`CrewFacts.servesTurn`); a job
    * counts inside its bound.
    */
-  witnesses(taskId: string, now: number): Witnesses {
+  witnesses(taskId: string, now: number, reportingWait?: boolean): Witnesses {
     const record = this.host.tasks.get(taskId);
     const gate = record?.gate ?? null;
-    const cardUp = this.decisionCardsFor(taskId).length > 0;
+    const finished = record?.delivery?.finishedAt !== undefined;
+    const waitingOnCaptain = reportingWait ?? Boolean(record?.delivery?.captainWait);
+    const screen = idleCardFacts(
+      this.host.openCards(),
+      (id) => this.host.stackHold?.(id),
+      this.host.tasks,
+      taskId,
+      gate,
+      waitingOnCaptain,
+      finished,
+    );
     const answerReady = this.host.answerNoteForTask?.(taskId) !== undefined;
     const putOff = this.host.putOff?.(taskId);
-    const gateCardUp =
-      gate?.kind === "captain" && gate.ref !== undefined && this.cardOpen(gate.ref);
     // A wait its crewmate declared is the captain's turn while a card of
     // the task is on his screen (FI3-435), unless a round cap stands, whose
     // card the Firstmate owes. With no card up he has nothing to answer, so
     // its gate is a card the Firstmate owes as well (INF-11).
-    const captainWait =
-      Boolean(record?.delivery?.captainWait) && (cardUp || gateCardUp || this.anyCardFor(taskId));
+    const captainWait = waitingOnCaptain && screen.any;
     // A browser in the captain's hands wakes its crewmate when he returns it.
     const browserWithCaptain = this.host.browserWithCaptain?.(taskId) === true;
     // Finished work with its own card still up waits on the captain.
     // An ordinary read can start its author's next turn; aside and saved-
     // answer reads cannot. A marked saved answer waits for explicit Done.
-    const finished = record?.delivery?.finishedAt !== undefined;
-    const finishedCardUp = finished && this.ownCardFor(taskId);
+    const finishedCardUp = finished && screen.own;
     const proofUnread = record ? this.proofUnread(record) : undefined;
     const carefulUnreviewed = record ? this.carefulUnreviewed(record) : undefined;
     const unstartedReview =
@@ -315,17 +324,22 @@ export class IdleLadder {
     return {
       threadAwaitingAuthor: waiting.length > 0,
       ...(reworking(waiting, this.host.ownMergeCard) ? { threadReworking: true } : {}),
-      decisionCardOpen: cardUp || gateCardUp || captainWait || browserWithCaptain,
+      decisionCardOpen: screen.decision || captainWait || browserWithCaptain,
+      ...(screen.aside ? { captainAside: true } : {}),
       captainWait,
       answerReady,
       finishedCardUp,
       // With no card of its own up, only the Firstmate's close is left
       // (INF-1428): never a nudge for a crewmate with nothing left to do.
-      finishedNoCard: finished && !finishedCardUp,
+      finishedNoCard: finished && !finishedCardUp && !screen.aside,
       browserWithCaptain,
       askedFirstmate: record ? this.unansweredAsk(record) !== undefined : false,
       captainGateOwed:
-        gate?.kind === "captain" && !cardUp && !gateCardUp && !captainWait && !answerReady,
+        gate?.kind === "captain" &&
+        !screen.decision &&
+        !screen.aside &&
+        !captainWait &&
+        !answerReady,
       deliverable:
         this.host.runtime(taskId)?.turn.stage !== "stopped" && this.host.servesTurn(taskId, now),
       jobsRunning: this.jobInBound(taskId, now),
@@ -504,7 +518,7 @@ export class IdleLadder {
     const ask = record.delivery?.needsFirstmate;
     if (ask) return ask;
     const finishedAt = record.delivery?.finishedAt;
-    if (finishedAt === undefined || this.ownCardFor(record.id)) return undefined;
+    if (finishedAt === undefined || this.ownCardAwaitsRead(record.id)) return undefined;
     return { at: finishedAt, finished: true };
   }
 
@@ -695,7 +709,8 @@ export class IdleLadder {
    */
   private noteFor(taskId: string): WakeNote | undefined {
     const notes = [...this.host.openCards()].filter(
-      (card) => card.taskId === taskId && cardWord(card) === "note",
+      (card) =>
+        card.taskId === taskId && cardWord(card) === "note" && !this.host.stackHold?.(card.id),
     );
     const note = newestCard(notes);
     return note ? { id: note.id, title: note.title } : undefined;
@@ -712,25 +727,16 @@ export class IdleLadder {
     return false;
   }
 
-  /** Any card open about a task, a note included: something on the captain's screen to answer. */
-  private anyCardFor(taskId: string): boolean {
-    for (const card of this.host.openCards())
-      if (asksAbout(card, taskId, this.host.tasks)) return true;
-    return false;
-  }
-
-  /**
-   * A card its crewmate, or its reviewer about it, emitted, including a
-   * note: the `finishedCardUp` witness. The writer is read under the task
-   * the card is kept on.
-   */
-  private ownCardFor(taskId: string): boolean {
+  /** A visible or put-aside card still awaits its own acknowledgement. */
+  private ownCardAwaitsRead(taskId: string): boolean {
     for (const card of this.host.openCards()) {
       if (
-        asksAbout(card, taskId, this.host.tasks) &&
-        cardEmitter(card.id, card.taskId ?? taskId) === "crewmate"
+        !asksAbout(card, taskId, this.host.tasks) ||
+        cardEmitter(card.id, card.taskId ?? taskId) !== "crewmate"
       )
-        return true;
+        continue;
+      const hold = this.host.stackHold?.(card.id);
+      if (!hold || hold.why === "aside") return true;
     }
     return false;
   }
@@ -853,7 +859,8 @@ export class IdleLadder {
     const held =
       idleTurn(witnesses) === "asked"
         ? (record.recoveryCount ?? 0) < 2
-        : witnesses.decisionCardOpen ||
+        : witnesses.captainAside ||
+          witnesses.decisionCardOpen ||
           // An approved change waiting in a line is not stalled (INF-4497 finding 2).
           witnesses.mergeInLine === true ||
           (witnesses.putOff !== undefined && !witnesses.waitsOnUnstarted) ||
@@ -924,6 +931,7 @@ export class IdleLadder {
     if (finishedAt === undefined || now - finishedAt < FINISHED_OPEN_MS) return;
     if (
       witnesses.inBacklog ||
+      witnesses.captainAside ||
       witnesses.decisionCardOpen ||
       witnesses.finishedCardUp ||
       witnesses.pendingSettle ||

@@ -187,13 +187,15 @@ export type Witnesses = {
    */
   threadReworking?: boolean;
   /**
-   * A card with actions is open on the task (`cardWord` === "decision"),
-   * whoever wrote it, or the task's captain gate names an open card, or its
+   * A card with actions is on the stack for the task (`cardWord` === "decision"),
+   * whoever wrote it, or the task's captain gate names a card on the stack, or its
    * crewmate's last report declared a wait on the captain (FI3-435) and a
    * card of the task is up, or its browser is in the captain's hands
    * (`browserWithCaptain`).
    */
   decisionCardOpen: boolean;
+  /** An explicit choice or acknowledgement still owed on a card the captain put aside. */
+  captainAside?: boolean;
   /** The saved marked answer still offers Done in its record (INF-1879), even with no live card. */
   answerReady?: boolean;
   /**
@@ -518,20 +520,22 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
         : "its crewmate finished its work while its own note is still open; the first mate reads what it found, and closes the task once the captain reads the note.",
     };
   }
-  if (facts.answerReady || facts.decisionCardOpen || facts.finishedCardUp) {
+  if (facts.answerReady || facts.decisionCardOpen || facts.finishedCardUp || facts.captainAside) {
     return {
       rule: "captain-card",
       verdict: "routine",
       wake: false,
-      reason: facts.answerReady
-        ? "its saved answer waits for the captain’s explicit Done in its record."
-        : facts.captainWait
-          ? "its crewmate declared that it waits on the captain; the next move is theirs."
-          : facts.browserWithCaptain
-            ? "its browser is in the captain's hands until they return control; the next move is theirs."
-            : facts.finishedCardUp
-              ? "its crewmate declared its work finished while its own card is still open; its explicit ending remains the captain's move."
-              : "a decision card for this task is on the captain's screen; the next move is theirs.",
+      reason: facts.captainAside
+        ? "the captain put its card aside; its choice or acknowledgement still waits."
+        : facts.answerReady
+          ? "its saved answer waits for the captain’s explicit Done in its record."
+          : facts.captainWait
+            ? "its crewmate declared that it waits on the captain; the next move is theirs."
+            : facts.browserWithCaptain
+              ? "its browser is in the captain's hands until they return control; the next move is theirs."
+              : facts.finishedCardUp
+                ? "its crewmate declared its work finished while its own card is still open; its explicit ending remains the captain's move."
+                : "a decision card for this task is on the captain's screen; the next move is theirs.",
     };
   }
   if (facts.putOff && !facts.finished && !facts.filedFollowups && !facts.waitsOnUnstarted) {
@@ -771,6 +775,7 @@ export function idleTurn(witnesses: Witnesses): IdleTurn {
   if (witnesses.askedFirstmate && !witnesses.threadAwaitingAuthor) return "asked";
   if (
     witnesses.answerReady ||
+    witnesses.captainAside ||
     witnesses.decisionCardOpen ||
     // A put-off card is the captain's to bring back (INF-3846 piece 3).
     (witnesses.putOff && !witnesses.waitsOnUnstarted) ||

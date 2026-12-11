@@ -356,6 +356,7 @@ function idleRow(host: StandingWorkHost, record: TaskRecord, now: number): Unmar
     held.checksWatched ||
     held.mergeInLine ||
     held.decisionCardOpen ||
+    held.captainAside ||
     held.finishedCardUp ||
     held.answerReady ||
     held.putOff ||

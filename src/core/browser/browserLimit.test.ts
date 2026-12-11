@@ -173,7 +173,7 @@ function* sequences(alphabet: Step[], length: number): Generator<Step[]> {
 // open or close, each left running while the next starts; the oldest
 // browser still starting finishing, or failing to start; or every step
 // running to its end. A bounded check rather than a spec check: every order
-// up to the bound runs on the real code in under a second, so no
+// up to the bound runs on the real code well inside vitest's 5 s default, so no
 // written design stands between the rule and the code. One set of browsers
 // per limit takes every order, each under task names of its own, with every
 // browser closed between orders.
@@ -236,6 +236,12 @@ describe("a computer's open task browsers", () => {
         for (let task = 1; task <= tasks; task += 1)
           running.push(h.browsers.forTask(`o${order}t${task}`).close());
         await settle();
+        // A browser or start left behind would start the next order partly full.
+        if (h.browsers.openCount !== 0 || live() !== 0) {
+          bad.push(
+            `${limit}: ${JSON.stringify(steps)} left ${h.browsers.openCount} open, ${live()} running`,
+          );
+        }
       }
       h.browsers.closeAll();
     }

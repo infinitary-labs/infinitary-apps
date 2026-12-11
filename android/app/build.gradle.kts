@@ -111,6 +111,7 @@ dependencies {
     implementation(libs.zxing.core)
     implementation(libs.haze)
     implementation(libs.haze.blur)
+    implementation(libs.biometric)
     // Installs the Baseline Profile on phones whose store did not, so the scene and Home start compiled.
     implementation(libs.profileinstaller)
     baselineProfile(project(":benchmark"))

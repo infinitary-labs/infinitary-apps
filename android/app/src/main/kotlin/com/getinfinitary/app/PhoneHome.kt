@@ -6,6 +6,7 @@ import android.provider.Settings
 import com.getinfinitary.app.scene.CharacterReactions
 import com.getinfinitary.kit.AddressJoinSteps
 import com.getinfinitary.kit.AddressSignIn
+import com.getinfinitary.kit.ApprovalKeys
 import com.getinfinitary.kit.JoinLink
 import com.getinfinitary.kit.JoinedMac
 import com.getinfinitary.kit.PhoneAddresses
@@ -13,7 +14,11 @@ import com.getinfinitary.kit.PhoneError
 import com.getinfinitary.kit.PhoneKeptMacs
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneOnScreen
+import com.getinfinitary.kit.PhoneSecrets
 import com.getinfinitary.kit.PhoneSession
+import com.getinfinitary.kit.PinnedStandbyDialer
+import com.getinfinitary.kit.StandbyLink
+import com.getinfinitary.kit.secretsHome
 import com.getinfinitary.kit.PinnedDialer
 import com.getinfinitary.kit.PinnedTransport
 import com.getinfinitary.kit.SshAddress
@@ -36,7 +41,14 @@ import kotlinx.coroutines.withContext
  * keeps its own session while the app runs, so its drafts and cards wait for it while another shows. Used on the main
  * thread.
  */
-class PhoneHome(private val context: Context, private val scope: CoroutineScope, private val appVersion: String?) {
+class PhoneHome(
+    private val context: Context,
+    private val scope: CoroutineScope,
+    private val appVersion: String?,
+    /** The system's question before a Secrets approval is signed or a computer that keeps a copy takes over. */
+    val prompt: ApprovalPrompt = ApprovalPrompt(),
+    private val approvals: ApprovalKeys = KeystoreApprovalKeys(context, prompt),
+) {
     sealed interface Screen {
         /** The first screen; while a computer is kept it is the way to add another, and Cancel returns to that computer. */
         data object Join : Screen
@@ -92,6 +104,9 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
     /** Why the last join or link failed, in the words the joining screen shows. */
     val problem: StateFlow<String?> = _problem.asStateFlow()
     private val sessions = mutableMapOf<String, PhoneSession>()
+    private val secrets = mutableMapOf<PhoneSession, PhoneSecrets>()
+    /** One ask on a computer that keeps a copy of the record, pinned to that computer's own key. */
+    val standbyLink = StandbyLink(PinnedStandbyDialer(keys))
     /** The session a Leave is under way on, whose closing is the Leave's answer rather than a removal. */
     private var leaving: PhoneSession? = null
     private val onScreen = PhoneOnScreen { (_screen.value as? Screen.Joined)?.session }
@@ -123,8 +138,14 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
             if (next != _kept.value) runCatching { store.write(next) }.onSuccess { _kept.value = next }
         }
         session.onRemoved = { if (leaving !== session) removed(session) }
+        val phoneSecrets = PhoneSecrets(session.secretsHome, deviceName(), approvals, scope)
+        secrets[session] = phoneSecrets
+        session.onSecretsChanged = { phoneSecrets.changed() }
         return session
     }
+
+    /** The shown computer's Secrets approvals on this phone; none for the sample, which has no Secrets. */
+    fun secrets(session: PhoneSession): PhoneSecrets? = secrets[session]
 
     /**
      * The computer removed this phone. While another computer is kept, the one shown most recently shows, and a line
@@ -134,7 +155,7 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
     private fun removed(session: PhoneSession) {
         val mac = session.mac.value
         session.stop()
-        sessions.remove(mac.pin)
+        sessions.remove(mac.pin)?.let(secrets::remove)
         val next = _kept.value.forget(mac.pin)
         runCatching { store.write(next) }
         _kept.value = next
@@ -279,7 +300,7 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
                 withContext(Dispatchers.IO) { store.write(next) }
                 _kept.value = next
                 // A computer joined again starts a new session on its new record.
-                sessions.remove(mac.pin)?.stop()
+                sessions.remove(mac.pin)?.let { it.stop(); secrets.remove(it) }
                 nearby.stop()
                 // The first character a person sees after joining greets them, as on the iPhone.
                 CharacterReactions.greetOnNextSight()
@@ -325,7 +346,7 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
         val next = _kept.value.forget(pin)
         runCatching { store.write(next) }
         _kept.value = next
-        sessions.remove(pin)?.stop()
+        sessions.remove(pin)?.let { it.stop(); secrets.remove(it) }
         val shown = (_screen.value as? Screen.Joined)?.session
         if (shown == null || shown.isSample || shown.mac.value.pin == pin) {
             next.shown?.let { open(it) } ?: run { _screen.value = Screen.Join }

@@ -9,8 +9,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.biometric.registerForAuthenticationResult
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -26,6 +28,8 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 /** The one window: joining, Home or the removed screen, as PhoneHome says. */
 class MainActivity : ComponentActivity() {
     private val home get() = (application as PhoneApp).home
+    // androidx.biometric takes the launcher only while the window is being made, never later.
+    private val approvals = registerForAuthenticationResult { (application as PhoneApp).approvalPrompt.answered(it) }
     private val network = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) { runOnUiThread { home.networkChanged() } }
     }
@@ -34,6 +38,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) intent?.let(::read)
+        (application as PhoneApp).approvalPrompt.attach(approvals)
         setContent {
             val appearance = (application as PhoneApp).appearance
             PhoneLook(appearance = appearance) {
@@ -65,7 +70,13 @@ class MainActivity : ComponentActivity() {
                             PhoneWorkspace(home, shown.session, appearance)
                         } else {
                             val pin = shown.session.mac.value.pin
-                            key(pin) { places.SaveableStateProvider(pin) { PhoneWorkspace(home, shown.session, appearance) } }
+                            key(pin) {
+                                places.SaveableStateProvider(pin) {
+                                    CompositionLocalProvider(LocalSecrets provides home.secrets(shown.session)) {
+                                        PhoneWorkspace(home, shown.session, appearance)
+                                    }
+                                }
+                            }
                         }
                         PhoneHome.Screen.Removed -> RemovedScreen(home)
                     }
@@ -79,6 +90,11 @@ class MainActivity : ComponentActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == CardFileViewer.REQUEST) CardFileViewer.returned()
+    }
+
+    override fun onDestroy() {
+        (application as PhoneApp).approvalPrompt.detach(approvals)
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {

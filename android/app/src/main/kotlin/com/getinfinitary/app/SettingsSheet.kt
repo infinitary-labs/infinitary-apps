@@ -58,13 +58,14 @@ import com.getinfinitary.kit.PhoneLook as LookChoice
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneOwnTheme
 import com.getinfinitary.kit.PhoneReach
+import com.getinfinitary.kit.PhoneSecrets
 import com.getinfinitary.kit.PhoneSession
 
-private enum class SettingsPage { List, Computer, Appearance }
+private enum class SettingsPage { List, Computer, Appearance, Devices }
 
 /**
  * Settings, the iPhone's `PhoneSettingsSheet` with what this phone does: Your computer (Leave and Forget), Appearance
- * (theme, text size, language) and the version. A page opens over the list and back, Escape or its Back returns to it.
+ * (theme, text size, language), Devices while the computer offers Secrets approvals, and the version. A page opens over the list and back, Escape or its Back returns to it.
  */
 @Composable
 fun SettingsSheet(
@@ -77,6 +78,9 @@ fun SettingsSheet(
     val mac by session.mac.collectAsState()
     val reach by session.reach.collectAsState()
     var page by rememberSaveable { mutableStateOf(if (opening == "appearance" && appearance != null) SettingsPage.Appearance else SettingsPage.List) }
+    val secrets = LocalSecrets.current
+    secrets?.approvals?.collectAsState()?.value
+    val approves = secrets != null && secrets.standing != PhoneSecrets.Standing.Unavailable
     val back = { page = SettingsPage.List }
 
     PhoneSheet(frosted, onClose = { if (page == SettingsPage.List) onClose() else back() }, tall = true) {
@@ -115,6 +119,12 @@ fun SettingsSheet(
                                 PhoneIcons.palette, "settings-appearance",
                             ) { page = SettingsPage.Appearance }
                         }
+                        if (approves) {
+                            SettingsRow(
+                                PhoneMessages.`phoneSettingsDevices`(), PhoneMessages.`phoneSettingsSecretsApprovals`(),
+                                PhoneIcons.phone, "settings-devices",
+                            ) { page = SettingsPage.Devices }
+                        }
                     }
                     Heading(PhoneMessages.`phoneSettingsGeneral`())
                     Group {
@@ -131,6 +141,11 @@ fun SettingsSheet(
                     // frame, so the place keeps this page unless it goes back to the list first; Settings would
                     // otherwise open on Your computer the next time this computer shows.
                     ComputerPanel(home, session) { page = SettingsPage.List; onClose() }
+                }
+                SettingsPage.Devices -> {
+                    Heading(PhoneMessages.`phoneSettingsDevices`())
+                    Text(PhoneMessages.`phoneSettingsThisPhone`(), style = PhoneFonts.headline, color = palette.text)
+                    if (secrets != null) ApprovalsSection(session, secrets)
                 }
                 SettingsPage.Appearance -> if (appearance != null) {
                     Heading(PhoneMessages.`phoneSettingsAppearance`())

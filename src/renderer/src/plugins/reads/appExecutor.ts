@@ -261,7 +261,7 @@ export function firstmateReadApi(): ReadApi {
         const lines = (value as FeedLine[]).map(({ said, ...line }) =>
           said ? { ...line, text: wordedLine({ text: line.text, said }) } : line,
         );
-        if (grant.panel) presentedPanelFeed = lines;
+        if (grant?.panel) presentedPanelFeed = lines;
         else presentedFeed = lines;
         return lines;
       }

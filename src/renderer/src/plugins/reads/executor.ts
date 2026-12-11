@@ -28,7 +28,7 @@ import type { z } from "zod";
 
 export type ReadApi = {
   /** Local presentation overlay; the raw value remains the delta base. `grant` is the read's own. */
-  present?: (name: ReadName, value: unknown, grant: ReadGrant) => unknown;
+  present?: (name: ReadName, value: unknown, grant?: ReadGrant) => unknown;
   onPresentation?: (listener: () => void) => () => void;
   /** `grant` is what the host adds for the plugin (src/shared/reads.ts ReadGrant). */
   /** `held` names the value the reader holds, for a read that declares `held` (src/shared/reads.ts). */

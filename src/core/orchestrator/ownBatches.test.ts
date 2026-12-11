@@ -379,7 +379,9 @@ describe("the batches of a person's own, wired to the task record", () => {
       approval: BATCH_SENT_BACK_WORDS.past(repaired),
     });
     const words = facts ? renderWake({ facts }) : "";
-    expect(words).toContain(`declare conflictRepair from ${repaired} to ${repaired} with impact none`);
+    expect(words).toContain(
+      `declare conflictRepair from ${repaired} to ${repaired} with impact none`,
+    );
     expect(words).not.toContain("put up a new merge card for the new version");
   });
 

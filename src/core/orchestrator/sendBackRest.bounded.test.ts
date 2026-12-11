@@ -82,7 +82,12 @@ type Model = { owed: boolean; sent?: string; tip: string };
 describe("a change sent back from its batch rests only once its crewmate answers it (INF-12070)", () => {
   it("never rests in line while a send-back of a covered version is unanswered, for every sequence of up to four events", () => {
     const tasks = new TaskService({ db: openInMemoryDatabase(), now: () => 1, strict: true });
-    const task = seedTask(tasks, { id: "own", title: "Parse dates", status: "active", repoId: "r1" });
+    const task = seedTask(tasks, {
+      id: "own",
+      title: "Parse dates",
+      status: "running",
+      repoId: "r1",
+    });
     const wrong: string[] = [];
     let cases = 0;
     let owedCases = 0;
@@ -158,12 +163,17 @@ describe("a change sent back from its batch rests only once its crewmate answers
       const kept = tasks.get(task.id)?.delivery?.mergeAuthorization;
       if (!kept) throw new Error("the approval went missing");
       const delivery = {
-        mergeAuthorization: { ...kept, waiting: { on: "queue" as const, head: model.tip, at: clock } },
+        mergeAuthorization: {
+          ...kept,
+          waiting: { on: "queue" as const, head: model.tip, at: clock },
+        },
       };
       const rests = keptMergeRests(delivery as Parameters<typeof keptMergeRests>[0]);
       if (model.owed) owedCases++;
       if (rests !== !model.owed)
-        wrong.push(`${events.join(", ") || "nothing"}: expected ${model.owed ? "not resting" : "resting"}`);
+        wrong.push(
+          `${events.join(", ") || "nothing"}: expected ${model.owed ? "not resting" : "resting"}`,
+        );
     }
     expect(wrong).toEqual([]);
     // The bound: 1 + 5 + 25 + 125 + 625 sequences, and both sides of the rule were reached.

@@ -1002,11 +1002,6 @@ export function declareMergeRepair(
       tasks.delivery.recordPermissionRecords(taskId, {
         mergeAuthorization: { ...authorization, sentBack: { ...sent, answered: now } },
       });
-      tasks.note(
-        taskId,
-        `Its crewmate declared that ${tip}, which the captain's kept merge approval already covers, answers the send-back of ${sent.head}: the change waits in line again.`,
-        { news: false },
-      );
       return {
         read: true,
         text: `Recorded: ${tip} answers the send-back of ${sent.head}. The approval still covers ${tip}, which waits in line for the next batch; end your turn.`,

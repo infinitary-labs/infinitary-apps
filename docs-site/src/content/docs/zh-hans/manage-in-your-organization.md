@@ -5,7 +5,7 @@ source:
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
-    "436570bbd560b500"
+    "7fd06f337df30086"
   "#download-the-samples":
     "acd5cada85475a9b"
   "#where-the-policy-lives":
@@ -90,7 +90,7 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 某种类型一旦不在列表中，它的连接会立即关闭。
 
 每个示例都带有这个列表：在 Mac 描述文件中，删除 `disableRemoteAccess` 以及列表前后那两行注释；在 Windows 上，启用“**Allow only some kinds of remote access**”，每行填写一种类型；使用文件时，从 `managed-policy.json` 中删除 `disableRemoteAccess`，并把 `remote-access.json` 添加到 `managed-policy.d`。
-在 Windows 上，把该策略设为“**已禁用**”不会限制任何连接，与“**未配置**”相同；若要不允许任何种类，请启用“**Turn off remote access**”（`disableRemoteAccess`）。
+在 Windows 上，把该策略设为“**已禁用**”，或启用它但不填任何一行，都不会限制任何连接，与“**未配置**”相同；若要不允许任何种类，请启用“**Turn off remote access**”（`disableRemoteAccess`）。
 
 ## 下载示例 {#download-the-samples}
 

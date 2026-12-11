@@ -5,7 +5,7 @@ source:
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
-    "436570bbd560b500"
+    "7fd06f337df30086"
   "#download-the-samples":
     "acd5cada85475a9b"
   "#where-the-policy-lives":
@@ -90,7 +90,7 @@ description: Для администраторов. Отключите брау�
 Подключение вида, который выпадает из списка, сразу закрывается.
 
 Список есть в каждом образце: в профиле Mac удалите `disableRemoteAccess` и две строки комментария вокруг списка; в Windows включите **Allow only some kinds of remote access** и укажите по одному виду в каждой строке; с файлами удалите `disableRemoteAccess` из `managed-policy.json` и добавьте `remote-access.json` в `managed-policy.d`.
-В Windows значение **Отключено** для этой политики ничего не ограничивает, как и **Не задано**; чтобы не разрешить ни одного вида, включите **Turn off remote access** (`disableRemoteAccess`).
+В Windows значение **Отключено** для этой политики, как и **Включено** без единой строки, ничего не ограничивает, как и **Не задано**; чтобы не разрешить ни одного вида, включите **Turn off remote access** (`disableRemoteAccess`).
 
 ## Скачайте образцы {#download-the-samples}
 

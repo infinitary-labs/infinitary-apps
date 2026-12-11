@@ -5,7 +5,7 @@ source:
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
-    "436570bbd560b500"
+    "7fd06f337df30086"
   "#download-the-samples":
     "acd5cada85475a9b"
   "#where-the-policy-lives":
@@ -90,7 +90,7 @@ Un lugar que no se puede leer no permite ningún tipo.
 Una conexión de un tipo que sale de la lista se cierra de inmediato.
 
 Cada ejemplo incluye la lista: en el perfil de Mac, elimina `disableRemoteAccess` y las dos líneas del comentario que rodea la lista; en Windows, habilita **Allow only some kinds of remote access** y pon un tipo en cada línea; con archivos, elimina `disableRemoteAccess` de `managed-policy.json` y agrega `remote-access.json` a `managed-policy.d`.
-En Windows, poner esa directiva en **Deshabilitada** no limita nada, igual que **No configurada**; para no permitir ningún tipo allí, habilita **Turn off remote access** (`disableRemoteAccess`).
+En Windows, poner esa directiva en **Deshabilitada**, o habilitarla sin ninguna línea, no limita nada, igual que **No configurada**; para no permitir ningún tipo allí, habilita **Turn off remote access** (`disableRemoteAccess`).
 
 ## Descargar los ejemplos {#download-the-samples}
 

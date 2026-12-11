@@ -5,7 +5,7 @@ source:
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
-    "436570bbd560b500"
+    "7fd06f337df30086"
   "#download-the-samples":
     "acd5cada85475a9b"
   "#where-the-policy-lives":
@@ -90,7 +90,7 @@ description: للمسؤولين. أوقف متصفح الطاقم والوصول
 الاتصال من نوع يخرج من القائمة يُغلق فورًا.
 
 كل مثال يحمل القائمة: في ملف تعريف Mac، احذف `disableRemoteAccess` وسطري التعليق المحيطين بالقائمة؛ وعلى Windows، فعّل **Allow only some kinds of remote access** وضع نوعًا واحدًا في كل سطر؛ ومع الملفات، احذف `disableRemoteAccess` من `managed-policy.json` وأضف `remote-access.json` إلى `managed-policy.d`.
-على Windows، لا يقيّد ضبط تلك السياسة على **معطّل** أي شيء، تمامًا مثل **غير مكوّن**؛ ولكي لا تسمح بأي نوع هناك، فعّل **Turn off remote access** (`disableRemoteAccess`).
+على Windows، لا يقيّد ضبط تلك السياسة على **معطّل**، أو تفعيلها دون أي سطر، أي شيء، تمامًا مثل **غير مكوّن**؛ ولكي لا تسمح بأي نوع هناك، فعّل **Turn off remote access** (`disableRemoteAccess`).
 
 ## تنزيل الأمثلة {#download-the-samples}
 

@@ -43,6 +43,7 @@ import {
   reviewOf,
 } from "./changeContext";
 import type { StartingCommit } from "./changePresentations";
+import { checkedOutBranch } from "./changeRebuild";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { publicationRepo } from "./publicationRepo";
@@ -286,15 +287,7 @@ export class ChangePublication {
     const record = this.options.tasks.get(taskId);
     const selected = record?.delivery?.checkTarget;
     if (target === "current" && selected && isForkReview(selected)) return selected.branch;
-    if (record?.deviceId) {
-      const there = await this.options.checkedOut?.(taskId);
-      return there ? (there.branch ?? undefined) : record.branch;
-    }
-    if (!record?.worktreeDir) return undefined;
-    const branch = (
-      await git(record.worktreeDir, ["rev-parse", "--abbrev-ref", "HEAD"]).catch(() => "")
-    ).trim();
-    return branch && branch !== "HEAD" ? branch : undefined;
+    return record ? checkedOutBranch(this.options, record) : undefined;
   }
 
   /**

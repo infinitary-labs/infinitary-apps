@@ -76,6 +76,20 @@ A change going into a branch other than the project's working branch opens its o
 `github_write` refuses moving or deleting the branch an open task of that project goes into, as it refuses the working branch.
 The task's details, the merge card's fact strip and the phone's task page name the branch while it is not the project's own.
 
+## A rebuild on a new branch
+
+A task's own branch is the record's `branch`, and every reader of the task's change follows it: `ChangeContext.locate` and so every check reading, the check watch, the task's change record and row, the merge card, the batch a change joins from its pushed branch, and the independent review's brief (`Reviews.reviewFacts`).
+A builder that rebuilds the work on a new branch of its own, such as one made from the branch work goes into, declares it with `check_change` `rebuild` (`branch`, `evidence`), on its own.
+The branch it names must be the one its working copy has checked out, read where the task runs (`checkedOutBranch`, `src/core/orchestrator/changeRebuild.ts`); on a computer that runs work, the checkout that computer reports.
+`TaskDeliveries.moveOwnBranch` then makes it the task's `branch` in one write: every fact a reading took of the old branch goes (its head, checks, label, page and base), a story saved for the old branch keeps that branch's name, and `formerBranches` keeps the old branch and its tip, as the project holds it or else as the last reading saw it.
+The answer and the task's timeline say so, and the answer carries a fresh reading of the new branch.
+The move only writes the record: no branch is pushed, renamed or deleted, and the old branch stays where the project lives and in the project's folder.
+
+The declaration is refused in words, moving nothing, for a branch that is not checked out, the task's own branch, a name git refuses or one under `infinitary-batch/`, the branch work goes into, another task's saved branch, while another pull request is the task's current change, while the task's own pull request is open (push the rebuilt work to its branch instead), and while the captain's merge approval or a Careful approval stands.
+A push alone moves nothing: the host cannot tell a branch the builder made from a person's branch it checked out to deliver ("A requested merge" below), and a branch renamed from the task's own is answered by its own refusal ("Batches of your own").
+So the crewmate's own reading of its change, when its working copy has another branch checked out, ends with a line naming both and the declaration.
+Evidence: `changeRebuild.test.ts` (the move and its reading, the old branch kept in a real folder, the story and batch from the new branch, each refusal) and `changeRebuild.review.git.test.ts` (the review names the new branch, through the supervisor on real git).
+
 ## Contributing through an owned fork
 
 On GitHub, GitLab, Bitbucket Cloud and Bitbucket Data Center, `ProjectContributions` reads the sign-in's project access and the host's fork relationship through `Forge.contributions` for pull-request delivery, never to prepare a local-only change.

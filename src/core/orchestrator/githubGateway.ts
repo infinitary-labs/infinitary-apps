@@ -36,16 +36,18 @@ import {
   smallerPage,
 } from "../forge";
 import { fieldsRefusal } from "../forge/answerFields";
-import { type ApiDialect, apiDialectAt, rawApiKind } from "../forge/api";
+import { apiDialectAt, rawApiKind } from "../forge/api";
 import { guardApiWrite } from "../forge/apiWriteGuard";
 import { IntegrationOutcomeUnknown } from "../integrations";
 import type { StandingDirections } from "../knowledge/directions";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
 import { progressCounter } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
+import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { render, rendered } from "./gatewayAnswer";
+import { KIND_REST, type OpeningSource } from "./githubGatewayRest";
 import {
   type KeepReason,
   notStandingWords,
@@ -588,7 +590,7 @@ export class GithubGatewayService {
             routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
           );
         }
-        this.guardPresentationWrite(taskId, forge, route, parsed);
+        this.guardPresentationWrite(taskId, forge, route, parsed, input.validationEffect);
         const keep =
           integrationAllowed && target.integration && !reader
             ? undefined
@@ -837,6 +839,7 @@ export class GithubGatewayService {
         forge,
         route,
         ask.body === undefined ? undefined : JSON.parse(ask.body),
+        ask.validationEffect,
       );
       this.spend(taskId, target.api);
       await this.beforeValidationWrite(
@@ -877,6 +880,7 @@ export class GithubGatewayService {
     forge: Forge,
     route: ApiRoute,
     body: unknown,
+    validationEffect: string | undefined,
   ): void {
     // Every description host uses the story owner, including servers without native uploads.
     if (!route.own || (!forge.storyDestination && !forge.attachments)) return;
@@ -888,11 +892,24 @@ export class GithubGatewayService {
       .join("/")
       .replace(/\/+$/, "");
     const kind = apiDialectAt(forge.kind, forge.host) ?? "github";
-    if (route.method === "POST" && rest === KIND_REST[kind].opensChange)
+    const { opensChange, opensFrom, description } = KIND_REST[kind];
+    if (route.method === "POST" && rest === opensChange) {
+      const faults = this.validationOpeningFaults(
+        record,
+        validationEffect,
+        route.path,
+        body,
+        opensFrom,
+      );
+      if (faults !== "publish") {
+        if (faults.length === 0) return;
+        throw new ForgeError("refused", faults.join(" "));
+      }
       throw new ForgeError(
         "refused",
         `Use ${appTool("prepare_change")} and ${appTool("open_change")} to publish this task's saved story with its ${CHANGE_REQUEST_HOSTS[rawApiKind(forge.kind) ?? "github"].changeWord}. Native media hosts confirm every selected attachment first.`,
       );
+    }
     // Every change keeps its own story (INF-2490), so each one's description is guarded.
     const delivery = record?.delivery;
     const changes = record ? this.options.tasks.changesFor(taskId) : [];
@@ -906,10 +923,9 @@ export class GithubGatewayService {
               ?.handle?.number),
     );
     // Compare by value: GitHub reads pulls/036 as pull request 36 (INF-285 G1).
-    const description = KIND_REST[kind].description;
     const named = description.path.exec(rest);
     // GitLab also reads a field from the query string (INF-290 F1), so either place names it.
-    const query = new URLSearchParams(route.path.split("?")[1] ?? "");
+    const query = new URLSearchParams(route.path.split("?")[1]);
     if (
       route.method === description.method &&
       named &&
@@ -922,6 +938,70 @@ export class GithubGatewayService {
         "refused",
         `Update this task's description through its saved story with ${appTool("open_change")}; raw writes cannot replace its evidence region. To change only the words around the story, pass around to ${appTool("open_change")}.`,
       );
+  }
+
+  /** An empty list admits the call to beforeValidationWrite, which still authorizes the exact effect. */
+  private validationOpeningFaults(
+    record: TaskRecord | undefined,
+    validationEffect: string | undefined,
+    path: string,
+    body: unknown,
+    opensFrom: OpeningSource,
+  ): string[] | "publish" {
+    if (validationEffect === undefined) return "publish";
+    const request = record?.delivery?.liveValidation?.permissions.find(
+      (item) => item.request.id === validationEffect,
+    )?.request;
+    if (request?.kind === "effect" && request.prerequisitePublication === true) return "publish";
+
+    const faults: string[] = [];
+    if (request?.kind !== "effect") {
+      // i18n-exempt: a tool refusal served to the crewmate's model
+      faults.push("validationEffect does not name an effect recorded on this task.");
+    } else {
+      // i18n-exempt: a tool refusal served to the crewmate's model
+      if (!request.forgeWrite) faults.push("validationEffect names an effect without forgeWrite.");
+      // i18n-exempt: a tool refusal served to the crewmate's model
+      if (request.prerequisitePublication !== false)
+        faults.push(
+          "validationEffect's recorded effect does not set prerequisitePublication: false.",
+        );
+    }
+    // i18n-exempt: a tool refusal served to the crewmate's model
+    if (path.includes("?"))
+      faults.push(
+        `path includes a query string. Use the opening path without a query string and name the source in body.${opensFrom.field}.`,
+      );
+
+    const value = opensFrom.field
+      .split(".")
+      .reduce<unknown>((at, field) => objectOf(at)[field], body);
+    let source = typeof value === "string" ? value : undefined;
+    if (source !== undefined && opensFrom.parseBranch) source = opensFrom.parseBranch(source);
+    const branch = source?.replace(/^refs\/heads\//, "");
+    // i18n-exempt: a tool refusal served to the crewmate's model
+    const sourceHint = `Use a separate source branch, for example "${opensFrom.example ?? "tmp/source-check"}", not this task's branch or a branch in its changes or story ledgers.`;
+    if (!branch || branch !== branch.trim()) {
+      // i18n-exempt: a tool refusal served to the crewmate's model
+      faults.push(`body.${opensFrom.field} does not name a readable source branch. ${sourceHint}`);
+    } else {
+      // Compare the full ref too: a branch name can itself start with refs/heads/.
+      const matches = (name: string | undefined) => name === branch || name === source;
+      if (
+        matches(record?.branch) ||
+        (record &&
+          this.options.tasks.changesFor(record.id).some((change) => matches(change.head.branch))) ||
+        storyLedgers(record?.delivery).some((ledger) => matches(ledger.branch))
+      )
+        // i18n-exempt: a tool refusal served to the crewmate's model
+        faults.push(`body.${opensFrom.field} names a protected delivery branch. ${sourceHint}`);
+    }
+    // i18n-exempt: a tool refusal served to the crewmate's model
+    if (faults.length > 0)
+      faults.push(
+        "Use the id of a recorded effect with forgeWrite for this exact write and prerequisitePublication: false.",
+      );
+    return faults;
   }
 
   /**
@@ -1606,74 +1686,6 @@ function isPipelineStart(forge: Forge, rest: string): boolean {
   const kind = apiDialectAt(forge.kind, forge.host);
   return kind !== undefined && KIND_REST[kind].startsPipeline === rest.replace(/\/+$/, "");
 }
-
-/**
- * Each kind's own REST paths the gateway reads: where a change is opened,
- * where a pipeline starts and which field of its answer is the run's number,
- * whether a retry answers with its run, which write sends a comment on a
- * change, and how a project is named by an id rather than its path.
- */
-const KIND_REST: Record<
-  ApiDialect,
-  {
-    opensChange: string;
-    /** The call that rewrites a change's description: its path, method and the fields that carry it. */
-    description: { path: RegExp; method: "PATCH" | "PUT"; fields: string[] };
-    startsPipeline?: string;
-    /** The field of a pipeline start's answer that is the run's number; `id` when absent. */
-    startedRun?: string;
-    retryNamesRun: boolean;
-    /** A write that sends a comment, a reply or a review on a change, kept so its own words never wake it. */
-    commentWrite?: RegExp;
-    numberedProject?: { path: RegExp; hint: string };
-  }
-> = {
-  github: {
-    opensChange: "pulls",
-    // GitHub's issues route is an alias for a pull request's description.
-    description: { path: /^(?:pulls|issues)\/(\d+)$/, method: "PATCH", fields: ["body"] },
-    retryNamesRun: false,
-    commentWrite:
-      /^(?:issues\/\d+\/comments|pulls\/\d+\/comments(?:\/\d+\/replies)?|pulls\/\d+\/reviews)$/,
-  },
-  gitlab: {
-    opensChange: "merge_requests",
-    // GitLab's issues are their own, never a merge request's description.
-    description: { path: /^merge_requests\/(\d+)$/, method: "PUT", fields: ["description"] },
-    startsPipeline: "pipeline",
-    retryNamesRun: true,
-    numberedProject: {
-      path: /^\/projects\/\d+(?:\/|$)/,
-      hint: "name it by its URL-encoded path instead",
-    },
-  },
-  bitbucket: {
-    opensChange: "pullrequests",
-    // Bitbucket keeps a pull request's description in `description` and its `summary`.
-    description: {
-      path: /^pullrequests\/(\d+)$/,
-      method: "PUT",
-      fields: ["description", "summary"],
-    },
-    // Bitbucket offers no rerun: a run is a new pipeline, numbered by its build number.
-    startsPipeline: "pipelines",
-    startedRun: "build_number",
-    retryNamesRun: false,
-    commentWrite: /^pullrequests\/\d+\/comments$/,
-    numberedProject: {
-      path: /^\/repositories\/(?:%7B|\{)/i,
-      // i18n-exempt: served to the crewmate in the kept ask's answer
-      hint: "name it by its workspace and repository slugs instead of an id in braces",
-    },
-  },
-  // Data Center runs no pipelines of its own; its paths name their API first.
-  "bitbucket-data-center": {
-    opensChange: "api/pull-requests",
-    description: { path: /^api\/pull-requests\/(\d+)$/, method: "PUT", fields: ["description"] },
-    retryNamesRun: false,
-    commentWrite: /^api\/pull-requests\/\d+\/comments$/,
-  },
-};
 
 /** The integration a write through the captain's sign-in goes through, as the person names it. */
 function integrationName(forge: Forge): string {

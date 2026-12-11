@@ -127,13 +127,26 @@ abstract class TaskListJourney : Journey() {
         device.waitForIdle()
     }
 
-    /** Pages toward the target until it shows whole, as the iPhone pages until its frame is inside the viewport. */
+    /** Where each drawn row and header sits, which only a scroll moves. */
+    private fun places() = drawn(DRAWN).map { (name, _, shown) -> name to shown }
+
+    /**
+     * Pages toward the target until it shows whole, as the iPhone pages until its frame is inside the viewport.
+     *
+     * The iPhone pages toward the end until the target exists. Android's list can rest at its end once the seeded rows
+     * arrive, with a middle target above it that 45 drags toward the end never reach, so a drag that leaves every row
+     * where it was turns the paging round.
+     */
     private fun bringIntoView(target: BySelector) {
+        var towardEnd = true
         repeat(MOST_DRAGS) {
             val list = viewport()
             val shown = at(target)
             if (list != null && shown != null && shown.top > list.top && shown.bottom < list.bottom) return
-            drag(towardEnd = list == null || shown == null || shown.top > list.top)
+            if (list != null && shown != null) towardEnd = shown.top > list.top
+            val before = places()
+            drag(towardEnd)
+            if (shown == null && places() == before) towardEnd = !towardEnd
         }
     }
 

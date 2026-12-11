@@ -688,8 +688,7 @@ export async function createServices(
     );
   // The browsers of tasks there, composed below with this Mac's own.
   let browsersThere: PlacedBrowsers | undefined;
-  // The home's personal set, kept on each computer that runs work (docs/personal-resources.md).
-  const { homeHooks, homePersonalSet } = openHomeHooks(settings, paths.userData, repos, ticker.now);
+  const homeOwn = openHomeHooks(settings, paths.userData, repos, ticker.now);
   const placed = startHomePlacedSessions({
     tasks,
     paths,
@@ -706,7 +705,7 @@ export async function createServices(
     scheduleWorkPresentation: () => scheduleWorkPresentation("device-reach"),
     broadcastEvent,
     now: ticker.now,
-    homePersonalSet,
+    homePersonalSet: homeOwn.homePersonalSet,
     // A task there binds the account the one account rule picks there.
     selectors: () => homeRouting.selectors,
     policyOf: devicePolicy,
@@ -1010,8 +1009,7 @@ export async function createServices(
     programQuestions,
     slots,
     settings,
-    homePersonalSet,
-    homeHooks,
+    ...homeOwn,
     runbooks,
     sourceLocation,
     sessionFactories,
@@ -1687,7 +1685,7 @@ export async function createServices(
     computerPort,
     policy,
     localYes: yesAtHome.localYes,
-    hooks: homeHooks,
+    hooks: homeOwn.homeHooks,
     saidPolicies,
     claudePolicy: async () => {
       const read = await readClaudeWorkSettings(claudeWorkSettings).catch(() => undefined);

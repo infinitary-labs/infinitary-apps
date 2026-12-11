@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "android-sample-starts-on-screen",
-      "reason": "Fits the Android sample's start to the app's count of shown windows, which another change in the same batch put in place of the flag the sample read; the sample's own note already describes what a person sees, and nothing else differs."
+      "reason": "Fits the Android sample's start to the app's count of shown windows, which another change in the same batch put in place of the flag the sample read, and brings an evaluation test's count of an open plan card's actions up to the Critique button another change in the batch adds; the sample's and the button's own notes already describe what a person sees, and nothing else differs."
     }
   ]
 }

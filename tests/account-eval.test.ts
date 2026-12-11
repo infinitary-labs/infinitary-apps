@@ -501,6 +501,11 @@ const FIXED_CARD = {
   ...REFUSED_CARD,
   actions: [...REFUSED_CARD.actions, { id: "not-now", label: "Not now", declines: true }],
 };
+/**
+ * The fixed card's actions once it is up: its own two choices and the Critique button the app adds
+ * after a ready plan card's choices (docs/delivery-rigor.md, "Critiquing a plan").
+ */
+const FIXED_CARD_ACTIONS_UP = FIXED_CARD.actions.length + 1;
 
 describe("account evaluation stop reasons", () => {
   it("keeps its own tool-refusal stop when the turn it cut reports a failure", async () => {
@@ -597,7 +602,7 @@ describe("account evaluation stop reasons", () => {
       "success",
     ]);
     expect(record).toMatchObject({ ending: "normal", requests: 3 });
-    expect(record.state.openCards).toEqual([{ task_id: "BUILD", actions: 2 }]);
+    expect(record.state.openCards).toEqual([{ task_id: "BUILD", actions: FIXED_CARD_ACTIONS_UP }]);
     expect(result.responses![next.id]!.endedNormally).toBe(true);
     const usage = JSON.parse(readFileSync(join(opts.out, "usage.json"), "utf8"));
     expect(usage.stop).toBeUndefined();
@@ -649,7 +654,7 @@ describe("account evaluation stop reasons", () => {
     expect(record.results[0].text).toMatch(/^Card refused: a decision gives 2 or 3 actions/);
     expect(told[0]).toEqual({ text: record.results[0].text, isError: true });
     expect(record).toMatchObject({ ending: "normal" });
-    expect(record.state.openCards).toEqual([{ task_id: "BUILD", actions: 2 }]);
+    expect(record.state.openCards).toEqual([{ task_id: "BUILD", actions: FIXED_CARD_ACTIONS_UP }]);
   });
   // The intake replay run whose cases stopped at their request allowance, which the runner named
   // provider failures; a provider that fails that last request is still the provider's. A case at

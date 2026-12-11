@@ -143,6 +143,11 @@ export function refusalUnless(policy: RemotePolicy, kinds: readonly RemoteKind[]
   return someRemoteAllowed(policy, kinds) ? null : remoteRefusal(policy);
 }
 
+export function refuseUnless(policy: RemotePolicy, kinds: readonly RemoteKind[]): void {
+  const refused = refusalUnless(policy, kinds);
+  if (refused) throw new Error(refused);
+}
+
 /**
  * Where a source lives: a Mac configuration profile for the whole computer
  * or for this account, the Windows policy key for the computer or this

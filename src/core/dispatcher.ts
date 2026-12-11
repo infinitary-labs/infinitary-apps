@@ -18,7 +18,7 @@ import {
   parseInvokeRequest,
   type WorkInvokeChannel,
 } from "@shared/ipc";
-import { refusalUnless } from "@shared/managedPolicy";
+import { refusalUnless, refuseUnless } from "@shared/managedPolicy";
 import { OWN_WINDOW_WORDS } from "@shared/ownWindow";
 import { panelSettingsNow } from "@shared/panelSettings";
 import { type PanelRead, panelNamed } from "@shared/panelSignIns";
@@ -207,8 +207,6 @@ export type CoreDispatcherOptions = {
 export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispatch {
   const { services, host, emit, ownWindow } = options;
   const policyNow = () => services.policy.current().effective;
-  const workRefused = () => refusalUnless(policyNow(), ["work-computers"]);
-  const tailscaleRefused = () => refusalUnless(policyNow(), ["phones", "work-computers"]);
   const withoutDisabledBrowser = <
     T extends Parameters<typeof withoutBrowserAttachment>[0] & { taskId?: string | undefined },
   >(
@@ -663,8 +661,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:tailscale:get": () => services.tailscale.status(),
     "inf:devices:tailscale:devices": () => deviceTailscale.list(),
     "inf:devices:tailscale:set": ({ enabled, deviceId }) => {
-      const refused = tailscaleRefused();
-      if (refused) throw new Error(refused);
+      refuseUnless(policyNow(), ["phones", "work-computers"]);
       return deviceTailscale.setEnabled(deviceId, enabled);
     },
     "inf:devices:tailscale:logout": (input) => deviceTailscale.logout(input?.deviceId),
@@ -1290,8 +1287,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:forges:changes": () => services.forgeChanges(),
 
     ...secretsHandlers(services),
-    ...homeMoveHandlers(options.homeMove, workRefused),
-    ...standbyHandlers(options.standbys, workRefused),
+    ...homeMoveHandlers(options.homeMove, () => refusalUnless(policyNow(), ["work-computers"])),
+    ...standbyHandlers(options.standbys, () => refusalUnless(policyNow(), ["work-computers"])),
     ...integrationHandlers(services, options.signInReturns, say),
     "inf:settings:firstmate-account:get": () => services.settings.getFirstmateAccount(),
 

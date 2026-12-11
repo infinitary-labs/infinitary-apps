@@ -694,7 +694,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     let later = false;
     let saved = false;
     const beforeReplace = async () => {
-      saved = await saving.save({ target: version });
+      saved = await saving.save();
       if (saved && stillWanted()) return;
       later = true;
       throw new UpdateInstallProblem(UPDATE_LATER);

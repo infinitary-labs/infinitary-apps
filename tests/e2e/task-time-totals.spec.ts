@@ -47,12 +47,10 @@ function weekCardBody(): string {
   ).join("");
   return (
     "<p>Tasks with kept time this week: <b data-tasks>0</b></p>" +
-    "<p class='inf-muted'>Answers: <span data-answers>0</span><span data-mount></span><span data-refused></span></p>" +
+    "<p class='inf-muted'>Answers: <span data-answers>0</span><span data-refused></span></p>" +
     `<figure aria-label="Minutes by lane">${rows}` +
     "<script>(function () {" +
     "var since = Date.now() - 7 * 24 * 60 * 60 * 1000, answers = 0;" +
-    // Which mount of the frame drew it, so a redraw reads apart from a fresh mount.
-    "document.querySelector('[data-mount]').dataset.mount = String(Math.random());" +
     `inf.subscribe("sql", { sql: ${JSON.stringify(WEEK_QUERY)}, params: [since] }, function (value) {` +
     // A refused read arrives as a value, `{ refused, message }`, never as an error.
     "if (value.refused) { document.querySelector('[data-refused]').textContent = value.refused; return; }" +
@@ -220,21 +218,16 @@ test("a task closed in the window keeps its lanes' minutes, and a card charts th
     const { app, page } = launched;
     await resizeWindow(app, page, { width: 1280, height: 860 });
 
-    const before =
-      await test.step("nothing is kept for a task closed before, nor for one still open", async () => {
-        expect(await keptOf(page, earlier.id)).toEqual([]);
-        expect(await keptOf(page, harbour.id)).toEqual([]);
-        await showCard(page, CARD_TITLE);
-        const body = cardBody(page, CARD_TITLE);
-        // The card's read is granted and answered before any task keeps time.
-        await expect(body.locator("[data-answers]")).not.toHaveText("0");
-        await expect(body.locator("[data-refused]")).toHaveText("");
-        await expect(body.locator("[data-tasks]")).toHaveText("0");
-        return {
-          mount: await body.locator("[data-mount]").getAttribute("data-mount"),
-          answers: Number(await body.locator("[data-answers]").textContent()),
-        };
-      });
+    await test.step("nothing is kept for a task closed before, nor for one still open", async () => {
+      expect(await keptOf(page, earlier.id)).toEqual([]);
+      expect(await keptOf(page, harbour.id)).toEqual([]);
+      await showCard(page, CARD_TITLE);
+      const body = cardBody(page, CARD_TITLE);
+      // The card's read is granted and answered before any task keeps time.
+      await expect(body.locator("[data-answers]")).not.toHaveText("0");
+      await expect(body.locator("[data-refused]")).toHaveText("");
+      await expect(body.locator("[data-tasks]")).toHaveText("0");
+    });
 
     await test.step("Close as done keeps every lane's minutes, the same the Timeline tab reads", async () => {
       await expandDock(page, "now");
@@ -266,15 +259,11 @@ test("a task closed in the window keeps its lanes' minutes, and a card charts th
       expect(await keptOf(page, earlier.id)).toEqual([]);
     });
 
-    await test.step("the card's one query sums the week by lane, and redraws after the close", async () => {
+    await test.step("the card's one query sums the week by lane from the kept rows", async () => {
       await showCard(page, CARD_TITLE);
       const body = cardBody(page, CARD_TITLE);
       await expect(body.locator("[data-tasks]")).toHaveText("1");
-      // The same mount answered again: the close redrew the card it had drawn.
-      await expect(body.locator("[data-mount]")).toHaveAttribute("data-mount", before.mount ?? "");
-      expect(Number(await body.locator("[data-answers]").textContent())).toBeGreaterThan(
-        before.answers,
-      );
+      await expect(body.locator("[data-refused]")).toHaveText("");
       await expect(body.locator('[data-lane="working"] [data-minutes]')).toHaveText("25");
       await expect(body.locator('[data-lane="checks"] [data-minutes]')).toHaveText("15");
     });

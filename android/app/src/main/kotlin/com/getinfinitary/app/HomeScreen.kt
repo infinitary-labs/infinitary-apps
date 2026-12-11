@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
@@ -197,7 +198,7 @@ internal fun SampleLine(onLeave: () -> Unit) {
             PhoneMessages.`phoneSampleLeave`(), style = PhoneFonts.micro, color = palette.accent,
             modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
                 .clickable(role = Role.Button, onClick = onLeave).padding(horizontal = PhoneTheme.space2, vertical = PhoneTheme.space3)
-                .testTag("leave-sample"),
+                .wrapContentHeight(Alignment.CenterVertically).testTag("leave-sample"),
         )
     }
 }

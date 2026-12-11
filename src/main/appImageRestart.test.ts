@@ -9,12 +9,6 @@ import { envForReplacedAppImage, relaunchInstalledCopy } from "./appImageRestart
 /** The Linux default search path, the one a program uses when none is set. */
 const LINUX_DEFAULT_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
 
-function underMount(entry: string, mount: string): boolean {
-  const root = mount.replace(/\/+$/, "");
-  if (root === "") return false;
-  return entry === root || entry.startsWith(`${root}/`);
-}
-
 describe("a replaced AppImage starts without the old mount", () => {
   it("drops the old runtime names and the old mount's search paths", () => {
     const mount = "/tmp/.mount_abc";
@@ -26,6 +20,10 @@ describe("a replaced AppImage starts without the old mount", () => {
         OWD: mount,
         PATH: `${mount}/usr/bin:/usr/bin`,
         LD_LIBRARY_PATH: `${mount}/usr/lib:/usr/lib`,
+        // What electron-builder's AppRun sets, run twice: once by the first
+        // copy, once by an earlier in-place update.
+        XDG_DATA_DIRS: `${mount}/usr/share/:/usr/share/gnome:/usr/local/share/:/usr/share/:/usr/share/gnome:/usr/local/share/:/usr/share/`,
+        GSETTINGS_SCHEMA_DIR: `${mount}/usr/share/glib-2.0/schemas`,
         DISPLAY: ":0",
         HOME: "/home/person",
       },
@@ -37,6 +35,8 @@ describe("a replaced AppImage starts without the old mount", () => {
     expect(next.OWD).toBeUndefined();
     expect(next.PATH).toBe("/usr/bin");
     expect(next.LD_LIBRARY_PATH).toBe("/usr/lib");
+    expect(next.XDG_DATA_DIRS).toBe("/usr/share/gnome:/usr/local/share/:/usr/share/");
+    expect(next.GSETTINGS_SCHEMA_DIR).toBeUndefined();
     expect(next.DISPLAY).toBe(":0");
     expect(next.HOME).toBe("/home/person");
   });
@@ -58,58 +58,39 @@ describe("a replaced AppImage starts without the old mount", () => {
     expect(next.LD_LIBRARY_PATH).toBeUndefined();
   });
 
-  // The rule is about every path string, not a closed set, and no prover
-  // reads this language, so a seeded loop checks it. Seed 697, 400 cases.
-  it("never leaves the old mount in the environment it starts with", () => {
-    let state = 697;
-    const nextRandom = () => {
-      state = (state + 0x6d2b79f5) | 0;
-      let t = Math.imul(state ^ (state >>> 15), 1 | state);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-    const pick = <T>(items: readonly T[]): T => {
-      const item = items[Math.floor(nextRandom() * items.length)];
-      if (item === undefined) throw new Error("empty pick");
-      return item;
-    };
-    const mounts = ["/tmp/.mount_abc", "/opt/old", "/tmp/.mount_abc/", "/"];
-    const extras = [
-      "",
-      "/usr/bin",
-      "/usr/lib",
-      "/home/person/bin",
-      "/tmp/.mount_abc2/bin",
-      "relative",
-    ];
-    for (let i = 0; i < 400; i++) {
-      const mount = pick(mounts);
-      const path = [pick(extras), `${mount.replace(/\/+$/, "")}/usr/bin`, pick(extras)].join(":");
-      const libs = [pick(extras), `${mount.replace(/\/+$/, "")}/usr/lib`].join(":");
-      const env: NodeJS.ProcessEnv = {
-        APPDIR: mount,
-        APPIMAGE: "/tmp/old.AppImage",
-        ARGV0: "old",
-        OWD: mount,
-        PATH: path,
-        LD_LIBRARY_PATH: libs,
-        DISPLAY: ":0",
-      };
-      const started = envForReplacedAppImage(env, mount);
-      expect(started.APPDIR).toBeUndefined();
-      expect(started.APPIMAGE).toBeUndefined();
-      expect(started.ARGV0).toBeUndefined();
-      expect(started.OWD).toBeUndefined();
-      expect(started.DISPLAY).toBe(":0");
-      for (const entry of (started.PATH ?? "").split(":")) {
-        expect(entry === "" || !underMount(entry, mount)).toBe(true);
-      }
-      for (const entry of (started.LD_LIBRARY_PATH ?? "").split(":")) {
-        expect(entry === "" || !underMount(entry, mount)).toBe(true);
-      }
-      for (const entry of path.split(":")) {
-        if (entry !== "" && !underMount(entry, mount)) {
-          expect((started.PATH ?? "").split(":")).toContain(entry);
+  // Every mount shape against every pair of other entries, before and after
+  // the mount's own entry. The expected list is built from the inputs: the
+  // other entries in order, empty and repeated ones dropped.
+  it("never leaves the old mount in any search path it starts with", () => {
+    const mounts = ["/tmp/.mount_abc", "/opt/old", "/tmp/.mount_abc/"];
+    const others = ["", "/usr/bin", "/home/person/bin", "/tmp/.mount_abc2/bin", "relative"];
+    for (const mount of mounts) {
+      const root = mount.replace(/\/+$/, "");
+      for (const before of others) {
+        for (const after of others) {
+          const value = [before, `${root}/usr/bin`, root, after].join(":");
+          const expected = [before, after].filter((entry, i, all) => {
+            return entry !== "" && all.indexOf(entry) === i;
+          });
+          const started = envForReplacedAppImage(
+            {
+              APPDIR: mount,
+              PATH: value,
+              LD_LIBRARY_PATH: value,
+              XDG_DATA_DIRS: value,
+              GSETTINGS_SCHEMA_DIR: value,
+            },
+            mount,
+          );
+          const label = `${mount} in ${value}`;
+          expect(started.PATH, label).toBe(
+            expected.length > 0 ? expected.join(":") : LINUX_DEFAULT_PATH,
+          );
+          for (const key of ["LD_LIBRARY_PATH", "XDG_DATA_DIRS", "GSETTINGS_SCHEMA_DIR"]) {
+            expect(started[key], `${key}: ${label}`).toBe(
+              expected.length > 0 ? expected.join(":") : undefined,
+            );
+          }
         }
       }
     }
@@ -133,7 +114,7 @@ describe("an AppImage restart does not use Electron's relaunch helper", () => {
       }) as never,
     });
     expect(choice).toBe("appimage");
-    expect(seen).toEqual(["/bin/sh"]);
+    expect(seen).toEqual(["/usr/bin/env"]);
   });
 
   it("uses Electron's relaunch when the copy is not an AppImage", () => {

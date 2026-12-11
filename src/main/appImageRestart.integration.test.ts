@@ -1,5 +1,5 @@
-import { type ChildProcess, spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { type ChildProcess, type SpawnOptions, spawn } from "node:child_process";
+import { closeSync, existsSync, openSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
@@ -45,6 +45,50 @@ describe("the replaced file starts only after the installing process has ended",
     await new Promise((resolve) => sleeper.once("exit", resolve));
     await waitFor(marker);
     expect(readFileSync(marker, "utf8")).toBe("started\n");
+  });
+});
+
+// #697 review: the AppImage runtime keeps its mount until every copy of its
+// keepalive pipe's read end is closed, and the app holds one it inherited.
+// Node's spawn passes such a descriptor on, so the waiter must close it, or
+// the old mount lives as long as the new copy.
+describe("the replaced file starts without the closing copy's descriptors", () => {
+  it("closes a descriptor the waiter inherited before it starts the file", async () => {
+    const dir = scratchDir("inf-appimage-restart-");
+    const marker = join(dir, "started");
+    const held = openSync(join(dir, "held"), "w");
+    const sleeper = spawn("/bin/sleep", ["30"]);
+    const pid = requirePid(sleeper);
+    sleeper.kill();
+    await new Promise((resolve) => sleeper.once("exit", resolve));
+    try {
+      startAppImageAfterExit({
+        target: "/bin/sh",
+        args: ["-c", `{ [ -e /dev/fd/9 ] && echo open || echo closed; } > ${marker}`],
+        env: { PATH: "/usr/bin:/bin" },
+        pid,
+        spawnImpl: ((command: string, args: string[], options: SpawnOptions) =>
+          spawn(command, args, {
+            ...options,
+            stdio: [
+              "ignore",
+              "ignore",
+              "ignore",
+              "ignore",
+              "ignore",
+              "ignore",
+              "ignore",
+              "ignore",
+              "ignore",
+              held,
+            ],
+          })) as typeof spawn,
+      });
+      await waitFor(marker);
+      expect(readFileSync(marker, "utf8")).toBe("closed\n");
+    } finally {
+      closeSync(held);
+    }
   });
 });
 

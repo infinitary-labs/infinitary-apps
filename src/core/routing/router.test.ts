@@ -1398,6 +1398,9 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
           spendPriority: 3.5,
           band: "conserve",
           status: "picked at medium",
+          // INF-11730: the levels it is placed at and what became of it.
+          levels: ["medium"],
+          outcome: "chosen",
         },
         {
           provider: "openai-codex",
@@ -1407,6 +1410,9 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
           spendPriority: 0.4,
           band: "conserve",
           status: "eligible at medium",
+          // INF-11730: the levels it is placed at and what became of it.
+          levels: ["medium"],
+          outcome: "could-take",
         },
         {
           provider: "anthropic-claude",
@@ -1414,6 +1420,9 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
           percentRemaining: 0,
           band: "near_floor",
           status: "skipped: exhausted at medium",
+          // INF-11730: the levels it is placed at and what became of it.
+          levels: ["medium"],
+          outcome: "used-up",
         },
       ],
       // INF-1714: how the choice was made, under which near-floor, for which computer.

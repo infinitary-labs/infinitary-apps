@@ -18,6 +18,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { seedTask } from "../tasks/seedTask";
@@ -37,6 +38,7 @@ const HOUR = 60 * 60 * 1000;
 // Later commits on the same branch.
 const NEWER = "5d1f0e2c3b4a69788796a5b4c3d2e1f0a9b8c7d6";
 const NEWEST = "a3e9c71b2f4d6085e7c1b9a3d5f20e4c8b6a1d97";
+const LATEST = "e7b2d94f1a6c3085d2e9b7a4c1f60d38e5b2a917";
 // The report wake's words that ask the first mate to start the review now.
 const START_NOW = "start its review with review_of at that version";
 const HELD =
@@ -251,18 +253,21 @@ describe("Careful work committed with no review open", () => {
   // review of a version it was not done with. Rule: with no review open,
   // a report wakes the first mate to start the review of the builder's
   // newest committed version exactly when it is a report call naming no
-  // check-back, never on one naming a check-back or on a turn's closing
-  // words while a job runs. Bounded: every order of up to three steps over
-  // a new commit, a check-back report, closing words while a job runs and
-  // a plain report.
-  type Step = "commit" | Exclude<Report, "checkBackAsk">;
-  const STEPS: Step[] = ["commit", "checkBack", "closing", "call"];
+  // check-back, never on one naming a check-back, with or without
+  // needs_firstmate, or on a turn's closing words while a job runs; a
+  // check-back report that still wakes it says to start no review now.
+  // Bounded: every order of up to four steps over a new commit, a
+  // check-back report, one that also asks the first mate to act, closing
+  // words while a job runs and a plain report, so a new commit can fall
+  // between a held report and the next plain one.
+  type Step = "commit" | Report;
+  const STEPS: Step[] = ["commit", "checkBack", "checkBackAsk", "closing", "call"];
   const orders = (length: number): Step[][] =>
     length === 0
       ? [[]]
       : orders(length - 1).flatMap((rest) => STEPS.map((step) => [...rest, step]));
-  const runs = [1, 2, 3].flatMap((length) => orders(length));
-  const heads = [HEAD, NEWER, NEWEST];
+  const runs = [1, 2, 3, 4].flatMap((length) => orders(length));
+  const heads = [HEAD, NEWER, NEWEST, LATEST];
 
   it(`wakes the first mate to start the review only on a report without a check-back (${runs.length} orders)`, async () => {
     for (const sequence of runs) {
@@ -292,6 +297,14 @@ describe("Careful work committed with no review open", () => {
           expect(careful, label).toEqual([]);
           for (const line of woke) expect(line, label).not.toContain(START_NOW);
         }
+        // Its ask still wakes the first mate, at the turn's end with the held words.
+        if (step === "checkBackAsk") {
+          expect(woke.length, label).toBeGreaterThan(0);
+          if (head) {
+            expect(woke.at(-1), label).toContain(`committed at ${head.slice(0, 7)}`);
+            expect(woke.at(-1), label).toContain(HELD);
+          }
+        }
       }
     }
   }, 240_000);
@@ -320,5 +333,23 @@ describe("Careful work committed with no review open", () => {
     expect(b.lastSort()).toMatchObject({ rule: "careful-unreviewed", verdict: "captain" });
     expect(b.wake()).toContain(`committed at ${newer.slice(0, 7)}`);
     expect(b.wake()).toContain(START_NOW);
+  });
+
+  // INF-11983's F2: row 0d wakes on a check-back report too and asks for the
+  // review that reads unread proof, so the same wake must not also say to
+  // start no review.
+  it("keeps asking for the review that reads unread proof on a check-back report", async () => {
+    const b = await builder();
+    b.commit();
+    seedDelivery(b.h.tasks, b.taskId, {
+      validationHead: HEAD,
+      liveValidation: { ...noSurfaceProof(HEAD), reviews: [] },
+    });
+    const text = "Recorded the live validation run; the meter suite still runs.";
+    await b.reports("checkBack", text);
+    expect(b.lastSort()).toMatchObject({ rule: "proof-unread", verdict: "captain" });
+    expect(b.wake()).toContain("waits for an independent reader");
+    expect(b.wake()).toContain(START_NOW);
+    expect(b.wake()).not.toContain(HELD);
   });
 });

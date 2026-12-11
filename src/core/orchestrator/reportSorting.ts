@@ -236,9 +236,13 @@ export class ReportSorting {
     const witnesses = this.core.ladder.witnesses(task.id, this.core.now());
     // A report whose work still runs starts no review (row 0e), and when
     // another row wakes on it, its words say so rather than "start its review".
+    // Unread proof keeps the plain words: row 0d wakes on such a report too
+    // and asks for the review that reads the proof, so holding here would
+    // give the first mate both orders in one wake.
     const carefulUnreviewed =
       witnesses.carefulUnreviewed &&
-      (workStillRuns({
+      (!witnesses.proofUnread &&
+      workStillRuns({
         ...witnesses,
         checkBack: declared?.checkBack !== undefined,
         closingText: closingText === true,

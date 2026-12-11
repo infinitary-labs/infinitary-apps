@@ -15,6 +15,8 @@ export type AndroidPartRow = {
   owns?: readonly string[];
 };
 
+const KEYBOARD_PROBE = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/KeyboardJourney.kt";
+
 export const ANDROID_PARTS = [
   // The words a count is told in on Android's own ICU, and Arabic's direction: an Android-only device check.
   { name: "words", test: "com.getinfinitary.app.journeys.WordsOnDeviceJourney", owns: ["android/app/src/main/res/values"] },
@@ -30,6 +32,12 @@ export const ANDROID_PARTS = [
   { name: "join-read", test: "com.getinfinitary.app.journeys.JoinAndReadJourney", iphone: "join-read" },
   { name: "join-activity", test: "com.getinfinitary.app.journeys.JoinActivityJourney", iphone: "join-activity" },
   { name: "join-away", test: "com.getinfinitary.app.journeys.JoinAwayJourney", iphone: "join-away" },
+  { name: "cards-reads", test: "com.getinfinitary.app.journeys.CardsReadsJourney", iphone: "cards-reads" },
+  // The keyboard parts read the screen through their own probe, which only they read.
+  { name: "keyboard-pinned", test: "com.getinfinitary.app.journeys.KeyboardPinnedJourney", iphone: "keyboard-pinned", owns: [KEYBOARD_PROBE] },
+  { name: "keyboard-scrolling", test: "com.getinfinitary.app.journeys.KeyboardScrollingJourney", iphone: "keyboard-scrolling", owns: [KEYBOARD_PROBE] },
+  { name: "keyboard-ways-out", test: "com.getinfinitary.app.journeys.KeyboardWaysOutJourney", iphone: "keyboard-ways-out", owns: [KEYBOARD_PROBE] },
+  { name: "body-field", test: "com.getinfinitary.app.journeys.BodyFieldJourney", iphone: "body-field", owns: [KEYBOARD_PROBE] },
 ] as const satisfies readonly AndroidPartRow[];
 
 export type AndroidPart = (typeof ANDROID_PARTS)[number]["name"];

@@ -294,11 +294,11 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `cards-secret-bring` | `testSecretBringFromPhone` | Phase 2 |
 | `cards-drafts` | `testCardDrafts` | Phase 1 |
 | `cards-run` | `testRunCard` | Phase 1 |
-| `cards-reads` | `testCardLiveReads` | Phase 1 |
-| `keyboard-pinned` | `testKeyboardOverPinnedCard` | Phase 1 |
-| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1 |
-| `keyboard-ways-out` | `testKeyboardWaysOut` | Phase 1 |
-| `body-field` | `testCardBodyFieldKeyboard` | Phase 1 |
+| `cards-reads` | `testCardLiveReads` | `CardsReadsJourney` |
+| `keyboard-pinned` | `testKeyboardOverPinnedCard` | `KeyboardPinnedJourney` |
+| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | `KeyboardScrollingJourney` |
+| `keyboard-ways-out` | `testKeyboardWaysOut` | `KeyboardWaysOutJourney` |
+| `body-field` | `testCardBodyFieldKeyboard` | `BodyFieldJourney` |
 | `card-questions` | `testCardQuestionSteps` | Phase 1 |
 | `google` | `testGoogleSignInAndOut` | Phase 2 |
 | `settings-pages` | `testSettingsPages` | Phase 3 |

@@ -812,6 +812,7 @@ public enum PhoneMessages {
     public static func `cardCrewmateSendFailed`() -> String { PhoneWords.format("cardCrewmateSendFailed", []) }
     public static func `cardCrewmateSurface`() -> String { PhoneWords.format("cardCrewmateSurface", []) }
     public static func `cardDecline`() -> String { PhoneWords.format("cardDecline", []) }
+    public static func `cardEndedSettledLine`(`reason`: String) -> String { PhoneWords.format("cardEndedSettledLine", [`reason`]) }
     public static func `cardFileInChange`() -> String { PhoneWords.format("cardFileInChange", []) }
     public static func `cardFileInFolder`(`folder`: String) -> String { PhoneWords.format("cardFileInFolder", [`folder`]) }
     public static func `cardFileLabel`() -> String { PhoneWords.format("cardFileLabel", []) }
@@ -2933,6 +2934,7 @@ public enum PhoneMessages {
     public static func `pastEndingDuplicate`() -> String { PhoneWords.format("pastEndingDuplicate", []) }
     public static func `pastEndingFirstmateChose`(`label`: String) -> String { PhoneWords.format("pastEndingFirstmateChose", [`label`]) }
     public static func `pastEndingHostWithdrawal`() -> String { PhoneWords.format("pastEndingHostWithdrawal", []) }
+    public static func `pastEndingSettledByReply`() -> String { PhoneWords.format("pastEndingSettledByReply", []) }
     public static func `pastEndingTaskRetired`() -> String { PhoneWords.format("pastEndingTaskRetired", []) }
     public static func `pastEndingUnknown`() -> String { PhoneWords.format("pastEndingUnknown", []) }
     public static func `pastEndingYouChose`(`label`: String) -> String { PhoneWords.format("pastEndingYouChose", [`label`]) }
@@ -7984,6 +7986,7 @@ extension PhoneWords {
         "cardCrewmateSendFailed": [],
         "cardCrewmateSurface": [],
         "cardDecline": [],
+        "cardEndedSettledLine": ["reason"],
         "cardFileInChange": [],
         "cardFileInFolder": ["folder"],
         "cardFileLabel": [],
@@ -10105,6 +10108,7 @@ extension PhoneWords {
         "pastEndingDuplicate": [],
         "pastEndingFirstmateChose": ["label"],
         "pastEndingHostWithdrawal": [],
+        "pastEndingSettledByReply": [],
         "pastEndingTaskRetired": [],
         "pastEndingUnknown": [],
         "pastEndingYouChose": ["label"],

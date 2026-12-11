@@ -24,7 +24,7 @@ Delivery is not awaited, exactly as a card click's round-trip is not: the messag
 A line the captain types in a task's Crewmate tab rides the same lane as the captain's own steer, stamped `via: "crewmate-tab"`, with no card and no thread (`docs/task-card-tabs.md`, "Typing").
 While the captain's kept merge approval stands on the task, the captain's reply, like the captain's line in the Crewmate tab, is guidance that holds that merge until the crewmate declares its impact (`docs/delivery-rigor.md`, "A kept merge approval").
 
-A reply resolves nothing, except a line its author signs off ("Signing off" below).
+A reply resolves nothing, except a line its author signs off ("Signing off" below) or marks as settling its decision ("Settled by your reply" below).
 The buttons stay pinned; explicit choices, task endings and author withdrawals retire cards, while minus puts them away.
 
 The captain’s minimize corner is presentation only (INF-1879): a decision or a note stays open, and a note is read only by its own Done or Got it (INF-2794).
@@ -186,6 +186,18 @@ The first mate signs off its own card the same way (INF-6317): `emit_card` as a 
 Its judgment's one home is the `about:` line of the turn the captain wrote under its card, and the parameter says only what the mark does.
 The host refuses it, writing nothing (`firstmateSignOffRefusal`): on anyone else's card, on an `asking` or `continues` card, on a card with a merge, settle, write or host action such as a required action's Confirm, or a browser hand-off, when it names a message other than the one the card waits on, and beside a body.
 Every message the card was shown for takes it as its answer, where `close_card` would withdraw it and leave them without one.
+
+**Settled by your reply** (#454, the captain's pick on INF-11646: "Marked settled by your reply, your words kept as its answer"): a decision answered in its thread no longer keeps choices nobody needs.
+When the captain's words under a decision decide what it asks, in whatever words, its author answers them naming the message in `answers_message` with `settles`: what they decided, in a few words.
+A crewmate passes it on `reply`; the first mate passes it on `emit_card` as a reply alone on its own card (`CardThreads.settleFromFirstmate`).
+The card resolves under the `settled-by-reply` action through the sign-off's path (`CardThreads.settle`): its choices go, and a card the captain had seen stays in front of them marked ended, with one Close and the line "Settled by your reply" and the author's words (`settledLineWords` in `src/shared/endedCard.ts`).
+The ended record keeps the captain's message as its answer, as written-in words, so the past card reads "Settled by your reply" with their words, and `answeredQuestionRefusal` counts the card as answered: every choice question on it is settled, as the app's Decline settles one, and a repeat is refused quoting their words.
+Unlike a sign-off, the mark ends a card still `asking` or `continues`, since the captain answered it in words instead of a choice.
+On a crewmate's answer task, a card without `continues` closes its task as answered, as the captain's choice on it would, and the close's wake to the first mate (`answer_task_closed`) carries the captain's words and the crewmate's line as `settled`, since the close ends the crewmate's turn before it could report; with `continues`, the crewmate goes on with the work their words decided.
+The author judges the words; the rule's home is the thread steer's preamble for a crewmate and the about line of the first mate's turn, and the parameter says only what the mark does.
+The host refuses the mark with its reason and writes nothing (`crewmateSettleRefusal`, `firstmateSettleRefusal` in `cardSignOff.ts`): on anyone else's card, on a card with no choices, on an interim line, beside `signs_off`, without words or `answers_message`, when it names a message other than the one the card waits on, and on a card only the captain's click answers: a merge, settle, write or host action, a browser hand-off, or a marked yes (`allows`) or live validation question (`validation_request`) its task keeps on it.
+Where the mark is refused, its author may close a decision the reply settled with `close_card`, its reason naming what the reply decided.
+The mark crosses from a computer that runs work in `inf:work:reply`'s `settles`; an older home drops it, and the line is written as a plain answer.
 
 ## Why a card is off the stack
 

@@ -1,15 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { DECLINE_LABEL } from "../../src/shared/cardLeave";
 import type { TaskDetail } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type LaunchedApp, launchApp } from "./launch";
+import { heroShot } from "./pictures";
 import { promptInput } from "./prompt";
-import {
-  SIGN_OFF_CAPTAIN_LINE,
-  SIGN_OFF_CARD_TITLE,
-  SIGN_OFF_CREWMATE_LINE,
-  SIGN_OFF_PROMPT_MARKER,
-  threadSignOff,
-} from "./scenarios/threadSignOff";
 import {
   SETTLED_CAPTAIN_LINE,
   SETTLED_CARD_TITLE,
@@ -19,7 +14,21 @@ import {
   SETTLED_REASON,
   threadSettled,
 } from "./scenarios/threadSettled";
-import { cardReply, closeEndedCard, endedLine, expectEndedCard, shownCard } from "./stack";
+import {
+  SIGN_OFF_CAPTAIN_LINE,
+  SIGN_OFF_CARD_TITLE,
+  SIGN_OFF_CREWMATE_LINE,
+  SIGN_OFF_PROMPT_MARKER,
+  threadSignOff,
+} from "./scenarios/threadSignOff";
+import {
+  cardReply,
+  closeEndedCard,
+  endedLine,
+  expectEndedCard,
+  shownCard,
+  shownEntry,
+} from "./stack";
 
 /**
  * Saying you are done under an answer closes it (INF-2845, the captain's
@@ -115,11 +124,10 @@ test("a decision the captain's reply settled loses its choices, stays ended with
     const detail = (): Promise<TaskDetail> =>
       page.evaluate((id) => window.infinitary.tasks.detail(id), taskId);
     const thread = () => page.evaluate((id) => window.infinitary.cards.thread(id), card.id);
-    for (const label of SETTLED_CHOICES) {
-      await expect(
-        shownCard(page, SETTLED_CARD_TITLE).getByRole("button", { name: label }),
-      ).toBeVisible();
-    }
+    const choice = (label: string) =>
+      shownCard(page, SETTLED_CARD_TITLE).getByRole("button", { name: label, exact: true });
+    for (const label of [...SETTLED_CHOICES, DECLINE_LABEL])
+      await expect(choice(label)).toBeVisible();
 
     const box = cardReply(page).field;
     await box.click();
@@ -134,22 +142,18 @@ test("a decision the captain's reply settled loses its choices, stays ended with
         },
       )
       .toBe(true);
-    await page.screenshot({ path: test.info().outputPath("settled-after-answer.png") });
-
     // The mark ends the card in front of the captain: no choice is left to
     // press, one Close stays, and the thread's app line says their reply
     // settled it, with the reason the crewmate gave.
     await expectEndedCard(page, SETTLED_CARD_TITLE);
     await expect(endedLine(page)).toContainText(SETTLED_REASON);
+    await page.screenshot({ path: test.info().outputPath("evidence", "settled-after-answer.png") });
     const ended = (await page.evaluate(() => window.infinitary.cards.list())).find(
       (entry) => entry.id === card.id,
     );
     expect(ended?.actions).toEqual([]);
-    for (const label of [...SETTLED_CHOICES, "Decline"]) {
-      await expect(
-        shownCard(page, SETTLED_CARD_TITLE).getByRole("button", { name: label, exact: true }),
-      ).toHaveCount(0);
-    }
+    for (const label of [...SETTLED_CHOICES, DECLINE_LABEL])
+      await expect(choice(label)).toHaveCount(0);
     // The card did not continue, so its answer task closes as answered.
     await expect.poll(detail, { timeout: 30_000 }).toMatchObject({
       status: "done",
@@ -160,6 +164,15 @@ test("a decision the captain's reply settled loses its choices, stays ended with
       ["captain", SETTLED_CAPTAIN_LINE],
       ["crewmate", SETTLED_CREWMATE_LINE],
     ]);
+    // The release note's hero pair, taken from this After view; copied into
+    // release-notes/pictures from the run's output.
+    if (test.info().repeatEachIndex === 0) {
+      await heroShot(launched.app, page, {
+        region: shownEntry(page),
+        name: "reply-settles-a-decision",
+        dir: test.info().outputPath("evidence"),
+      });
+    }
     await test.info().attach("settled-task", {
       body: JSON.stringify(
         { task: await detail(), card: ended, thread: (await thread()).messages },

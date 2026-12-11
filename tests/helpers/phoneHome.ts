@@ -2073,9 +2073,7 @@ export async function startPhoneHome(
           result = { draft, changes: structuredClone(draftChanges) };
           break;
         }
-        // Waits until the card's draft holds these values for each named question, these words and notes with these
-        // comments, or is gone, on the computer's own events, then answers as draft-state does. `card` names another of
-        // the home's cards, such as the cards fixture's `choice`, whose draft the Android form journey reads.
+        // Waits on the computer's own events until `card`'s draft, or the draft card's, holds these values or is gone.
         case "POST draft-wait": {
           let body = "";
           for await (const chunk of request) body += chunk.toString();

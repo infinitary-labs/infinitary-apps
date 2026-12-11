@@ -3,7 +3,6 @@ package com.getinfinitary.app.journeys
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.view.MotionEvent
-import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiSelector
@@ -157,9 +156,9 @@ class CardsDiagramJourney : Journey() {
         }
 
         facts.check("Done closes the cover and the card's map stands where the cover left it") {
-            // A turn rebuilds the activity, the card's own body under the cover with it; Done waits for that body's map to
-            // draw again, as the iPhone's turn back waits for the cover's box to settle.
-            if (!CardNodes.waitUntil(REACH_MS) { underCover { it.label == part } != null }) fail("The card's map never drew again under the cover\n${tree()}")
+            // As the iPhone's turn back waits for the cover's box to move, Done waits for the upright cover's map to stand.
+            val upright = steady { inCoverPage { it.className == "TextView" && it.label.isNotEmpty() }?.bounds }
+            if (upright == null || coverFrame()?.let { it.height() > it.width() } != true) fail("The cover never stood upright again\n${tree()}")
             tap(By.text("Done"))
             assertTrue("Done closes the cover\n${dump()}", waitForGone(By.text(COVER_TITLE)))
             val handed = { CardNodes.topmost(instrumentation).firstOrNull { it.className == "Button" && it.label == part }?.bounds }
@@ -182,14 +181,6 @@ class CardsDiagramJourney : Journey() {
         val nodes = CardNodes.topmost(instrumentation)
         if (nodes.none { it.label == COVER_TITLE }) return null
         return nodes.dropWhile { it.className != "WebView" }.drop(1).firstOrNull(test)
-    }
-
-    /** The node of the app's window under the cover that `test` names, or null while no cover shows. */
-    private fun underCover(test: (CardNode) -> Boolean): CardNode? {
-        val nodes = CardNodes.read(instrumentation).filter { it.window == AccessibilityWindowInfo.TYPE_APPLICATION }
-        val top = nodes.maxOfOrNull { it.layer } ?: return null
-        if (nodes.none { it.layer == top && it.label == COVER_TITLE }) return null
-        return nodes.firstOrNull { it.layer < top && test(it) }
     }
 
     /** The cover's page: its web view, which fills the cover under the head. */

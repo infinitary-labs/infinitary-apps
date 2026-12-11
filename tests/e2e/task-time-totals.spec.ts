@@ -135,10 +135,10 @@ function seed(userDataDir: string) {
       .map((line) => JSON.stringify(line))
       .join("\n")}\n`,
   );
-  // The turn ended at 30: idle, so the record offers Close as done.
+  // The turn ended: idle, so the record offers Close as done. No idle clock
+  // is set, so the idle ladder starts one at launch rather than nudging.
   clock = at(30);
   tasks.turns.setActivity(harbour.id, "idle");
-  tasks.turns.markIdle(harbour.id, { at: at(30) });
   clock = at(40);
   tasks.delivery.recordChangeEvidence(
     harbour.id,

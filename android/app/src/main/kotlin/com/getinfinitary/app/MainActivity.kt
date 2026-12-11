@@ -62,6 +62,16 @@ class MainActivity : ComponentActivity() {
         if (requestCode == CardFileViewer.REQUEST) CardFileViewer.returned()
     }
 
+    override fun onPause() {
+        super.onPause()
+        CardFileViewer.paused()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        CardFileViewer.resumed()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         read(intent)

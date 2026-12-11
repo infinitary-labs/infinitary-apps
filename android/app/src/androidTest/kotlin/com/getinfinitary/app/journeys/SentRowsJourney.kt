@@ -58,7 +58,7 @@ class SentRowsJourney : TalkJourney() {
         tileLit(north, "the north picture in the message's round", scope = round)
         home("sent-reads", body = read("ask", 2, which = "words", atLeast = 1))
         requireThat(requireVisible(round, "the message's round").findObject(tile(south))?.isEnabled == false,
-            "A picture whose read is held back waits unread")
+            "A picture whose read is held back waits unread; the computer heard ${home("sent-reads", body = read("ask", 2, which = "words"))} of its reads")
         pasteRow(logLine, requireVisible(round, "the message's round"))
         // The picture alone shows its row alone: no bubble names it as a picture.
         val aloneTile = reveal(tile(alone), "the picture alone", scroller)

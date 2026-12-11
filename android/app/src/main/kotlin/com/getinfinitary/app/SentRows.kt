@@ -126,13 +126,13 @@ private fun SentPictureRow(session: PhoneSession, sent: PhoneSentPictures) {
             } else {
                 val image = shown[index]
                 Box(
-                    Modifier.height(TILE).widthIn(min = TILE, max = TILE * 4).clip(shape).border(1.dp, palette.line, shape)
+                    Modifier.testTag("sent-picture-${index + 1}")
+                        .height(TILE).widthIn(min = TILE, max = TILE * 4).clip(shape).border(1.dp, palette.line, shape)
                         .background(palette.surface)
                         .clickable(enabled = image != null, role = Role.Button) { open = index }
                         // One node says the tile's name with its press: without it a reader found the name on a node
                         // inside the tile, apart from the press.
-                        .clearAndSetSemantics { contentDescription = name }
-                        .testTag("sent-picture-${index + 1}"),
+                        .clearAndSetSemantics { contentDescription = name },
                 ) {
                     if (image != null) {
                         Image(image, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.height(TILE))

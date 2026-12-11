@@ -63,6 +63,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -169,7 +171,9 @@ fun CardPictureViewer(presentation: JsonElement, assets: PhoneCardAssets, onClos
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect { window?.let { WindowCompat.getInsetsController(it, it.decorView).isAppearanceLightStatusBars = !dark } }
-        Column(Modifier.fillMaxSize().background(palette.background).safeDrawingPadding().then(escapeOrBackCloses(onClose)).testTag("card-picture-viewer")) {
+        // A dialog is a window of its own, which takes the app's tags as resource ids only when told again.
+        Column(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.background(palette.background).safeDrawingPadding()
+            .then(escapeOrBackCloses(onClose)).testTag("card-picture-viewer")) {
             val picture = pictures.getOrNull(index)
             val source = picture["src"].text
             val drawing = source?.startsWith(PhoneCardAssets.DRAWING_PREFIX) == true
@@ -375,7 +379,8 @@ fun CardRecordingSheet(presentation: JsonElement, assets: PhoneCardAssets, onClo
     }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberBottomSheetState(SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)), containerColor = palette.background) {
         Column(
-            Modifier.fillMaxWidth().padding(bottom = PhoneTheme.space4).then(escapeOrBackCloses(onClose)).testTag("card-recording-sheet"),
+            Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }.padding(bottom = PhoneTheme.space4).then(escapeOrBackCloses(onClose))
+                .testTag("card-recording-sheet"),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
         ) {

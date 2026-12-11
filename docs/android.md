@@ -142,7 +142,7 @@ A card draws its latest version's files for the captain (`docs/card-authoring.md
 A past card draws them too, though past cards do not reach Home on Android yet.
 Open reads the file a piece of 1 MB at a time through `inf:cards:file`, with a progress bar and Cancel, and a folded list keeps the row of a file still opening; each piece and the whole file are checked against the card's size and sha256, and a mismatch, a refusal or Cancel removes everything written, the row saying why in the refusal's own words (`PhoneCardFileFetch`, `PhoneCardFileOpening`).
 The copy waits in a folder of its own inside `card-files` in the app's private cache (`PhoneCardFileStore`) and is shown through the app's FileProvider with a read grant, in the app that views its type or, where none does, the share sheet (`CardFileViewer`).
-The viewer is started for a result, so its return removes the copy; a card revised, answered or removed while its viewer shows finishes the viewer and removes the copy, and each start of the app removes the whole folder.
+The viewer is started for a result, so its return removes the copy; the share sheet starts through a launcher that answers at once, so its copy goes when the app comes back to the front. A card revised, answered or removed while its viewer shows finishes the viewer and removes the copy, the share sheet staying until the person closes it, and each start of the app removes the whole folder.
 
 ### Settings
 

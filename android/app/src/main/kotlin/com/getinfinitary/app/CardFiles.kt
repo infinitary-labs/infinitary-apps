@@ -68,6 +68,7 @@ internal object CardFileViewer {
         val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         this.owner = owner
         onReturn = returned
+        sharing = Sharing.None
         @Suppress("DEPRECATION")
         try {
             activity.startActivityForResult(view, REQUEST)
@@ -76,7 +77,10 @@ internal object CardFileViewer {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             send.clipData = ClipData.newRawUri(copy.name, uri)
             try {
-                activity.startActivityForResult(Intent.createChooser(send, null), REQUEST)
+                // The share sheet starts through a launcher that finishes at once, so a result would come back while the
+                // sheet still shows; its return is heard as this app coming back to the front instead.
+                activity.startActivity(Intent.createChooser(send, null))
+                sharing = Sharing.Shown
             } catch (_: ActivityNotFoundException) {
                 this.owner = null
                 onReturn = null
@@ -86,20 +90,37 @@ internal object CardFileViewer {
         return true
     }
 
-    /** The viewer or share sheet came back: MainActivity hands its result here. */
+    /** The viewer came back: MainActivity hands its result here. */
     fun returned() {
         val heard = onReturn
         owner = null
         onReturn = null
+        sharing = Sharing.None
         heard?.invoke()
     }
+
+    /** MainActivity went behind the share sheet. */
+    fun paused() {
+        if (sharing == Sharing.Shown) sharing = Sharing.Behind
+    }
+
+    /** MainActivity came back to the front: a share sheet it went behind has closed. */
+    fun resumed() {
+        if (sharing == Sharing.Behind) returned()
+    }
+
+    private enum class Sharing { None, Shown, Behind }
+
+    private var sharing = Sharing.None
 
     /** The rows that opened the viewer went: the viewer goes too, its copy with the rows. */
     fun close(context: Context, owner: Any) {
         if (this.owner !== owner) return
         this.owner = null
         onReturn = null
-        context.activity()?.finishActivity(REQUEST)
+        // The share sheet runs in the system's own activity, which this app cannot finish; its copy still goes.
+        if (sharing == Sharing.None) context.activity()?.finishActivity(REQUEST)
+        sharing = Sharing.None
     }
 
     private fun Context.activity(): Activity? {

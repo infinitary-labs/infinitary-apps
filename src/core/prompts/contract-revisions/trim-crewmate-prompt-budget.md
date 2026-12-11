@@ -47,8 +47,8 @@ The command-help items that follow in `node scripts/served-sentences.ts` repeat 
    After: When a run ends, its wrapper's last line on standard error names the peak memory measured beside your declaration; a later declaration of the same work may use it.
    Mark: kept: same rule, shortened.
 13. Before: The card draws it first; only the captain reads it.
-   After: no served sentence resembles it
-   Mark: dropped: "The card draws it first; only the captain reads it."
+   After: Only the captain reads it.
+   Mark: dropped: "The card draws it first".
 14. Before: Optional: a short label (at most 32 characters), such as Try it or View booking, for a button the app adds under this card's body that opens this task's browser for the captain to watch.
    After: Optional: a short label (at most 32 characters), for a button the app adds under this card's body that opens this task's browser for the captain to watch.
    Mark: dropped: the examples "such as Try it or View booking"; the 32-character limit stays.
@@ -56,7 +56,7 @@ The command-help items that follow in `node scripts/served-sentences.ts` repeat 
    After: It never answers or closes the card.
    Mark: dropped: "It only opens the view"; "It never answers or closes the card" stays.
 16. Before: Optional, only beside browser_button: an .html or .htm file of your task's project, such as index.html, that the button opens, with the captain in control, by its working-copy-relative path, with no .. and no link on the way.
-   After: Optional, only beside browser_button: an .html or .htm file of your task's project, such as index.html, that the button opens, by its working-copy-relative path, with no .. and no link on the way.
+   After: Optional, only beside browser_button: an .html or .htm file of your task's project that the button opens, by its working-copy-relative path, with no .. and no link on the way.
    Mark: dropped: "with the captain in control" and "such as index.html".
 17. Before: The app serves only files inside the project folder; the click opens the current file or says it is not there yet.
    After: The app serves only project files; the click opens the current file or says it is not there yet.

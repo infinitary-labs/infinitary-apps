@@ -328,7 +328,7 @@ describe("a Keep click on a correction offer hears only its own reach", () => {
     });
   });
 
-  it("hears the second Keep at its own reach, and Just this time at none", async () => {
+  it("hears the second Keep at its own reach, and a click its owner reports as no Keep at none", async () => {
     const h = setup({ silent: true });
     const knowledge = h.knowledge as KnowledgeService;
     bindDirections(h.agent, knowledge);

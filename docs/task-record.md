@@ -862,7 +862,7 @@ Its two buttons are Tab stops in the footer's order.
 Switch now (`inf:task:switch-model` with "now", `TaskMoves.switchModel`) is the Crewmate tab's Stop (`CrewSteer.interruptFromCrewmateTab`, `docs/task-card-tabs.md`): the turn ends at the backend's next step, and the switch runs at that turn's end.
 Unlike the Stop, it keeps a merge approval the captain already gave, and the work carries on: once the task reopens on the new model, it takes what waits on its lane, or else a turn that carries on from where its record shows it stands (`CrewTurns.carryOn`, as a conversation renewed for its context does).
 With no turn running, the switch runs at once and the work carries on the same way.
-A lane something holds (a cost limit, an update, a computer out of reach; `CrewFacts.laneHeld`) still switches, but starts no turn until the hold ends.
+A lane something holds (a cost limit, an update, a computer out of reach; `CrewFacts.laneHeld`) still switches, but starts no turn: once the hold ends, the task waits for its next message, as after a quit below.
 The carry-on is kept only in memory: a quit between the stop and the reopen loses nothing saved, but the task waits idle for its next message or another Switch now.
 Keep <running> ends the switch (`inf:task:switch-model` with null, `TaskMoves.keepModel`; a switch it asks names exactly one of a model or a level) with an Activity line naming who kept which model, and the turn goes on as it was.
 While the switch runs, the line reads "Switching to <pick> now.

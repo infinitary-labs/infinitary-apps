@@ -133,8 +133,10 @@ private fun PanelSection(model: PanelsModel, panel: PhonePanel, page: PanelPage,
             // Folded, the panel's view leaves the column and its page keeps running out of sight.
             else -> PanelView(
                 page, "panel-body-${panel.id}",
-                Modifier.fillMaxWidth().height((if (panel.size == "fill") fillHeight else page.contentHeight).dp)
-                    .alpha(if (stand == PanelPage.Stand.Drawn) 1f else 0f).padding(bottom = PhoneTheme.space3),
+                // The space under the panel goes outside its height, which is the page's own drawing.
+                Modifier.fillMaxWidth().padding(bottom = PhoneTheme.space3)
+                    .height((if (panel.size == "fill") fillHeight else page.contentHeight).dp)
+                    .alpha(if (stand == PanelPage.Stand.Drawn) 1f else 0f),
             )
         }
         // A file the panel showed keeps its progress and Cancel in reach while the panel is folded.

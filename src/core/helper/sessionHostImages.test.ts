@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { WorkInvokeChannel } from "@shared/ipc";
 import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
-import type { WorkInvokeChannel } from "@shared/work";
 import { afterEach, describe, expect, it } from "vitest";
 import { codexImageBackend } from "../../../tests/helpers/codexImageBackend";
 import { placed, sessionHostHooks, TASK } from "../../../tests/helpers/sessionHostWorld";

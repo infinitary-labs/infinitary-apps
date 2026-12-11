@@ -165,7 +165,9 @@ export const firstmateGapCard: Scenario =
     if (isFirstmate) {
       if (!latestUserTail.includes(GAPS_HANDED)) return undefined;
       if (hasToolResults) return { text: "My card asks about the two switch checks." };
-      const task = latestUserTail.match(/reported on task (\S+) "/)?.[1];
+      // The wake's tail may end past its opening line, so the newest report
+      // in the whole request names the task.
+      const task = [...body.matchAll(/reported on task ([\w-]+)/g)].at(-1)?.[1];
       if (!task) throw new Error("The scripted first mate needs the reporting task's id.");
       return {
         calls: [

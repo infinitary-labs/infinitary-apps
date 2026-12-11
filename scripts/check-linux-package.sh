@@ -249,6 +249,71 @@ container_without_sandbox() {
   judge_container_without_sandbox "$out"
 }
 
+# Updates with no password (docs/linux-packages.md, "Updates with no
+# password"): the package's own updater and the command that allows it are
+# root's and writable by nobody else; the yes, given as the app gives it
+# through pkexec, writes a rule sudo reads that lets that account run the
+# updater with a channel and nothing more; Turn off removes the rule with no
+# password; removing the package removes a rule left on; and, with the
+# package installed again and allowed, the updater runs with no password and
+# installs its channel's newest published package or says nothing is newer.
+# The account is a test one, tester. It runs after the journey, as the
+# updater may replace the package with a published one.
+UPDATER_DIR=/opt/infinitary/resources/updater
+# shellcheck disable=SC2016 # the shell in the box expands it
+UPDATER_FILES='for path in '"$UPDATER_DIR"' '"$UPDATER_DIR"'/infinitary-update '"$UPDATER_DIR"'/infinitary-allow-updates; do
+  echo "$path $(stat -c "%U:%G %a" "$path")"
+done'
+# shellcheck disable=SC2016 # the shell in the box expands it
+AS_TESTER='updater='"$UPDATER_DIR"'/infinitary-update
+allow='"$UPDATER_DIR"'/infinitary-allow-updates
+channel=stable; case "$VERSION" in *-alpha.*) channel=alpha ;; esac
+id tester >/dev/null 2>&1 || useradd -m tester
+uid="$(id -u tester)"
+as_tester() { su tester -s /bin/bash -c "$1"; }
+allowed() { as_tester "sudo -n -k -l $1" >/dev/null 2>&1; }
+'
+# shellcheck disable=SC2016 # the shell in the box expands it
+RULE_CHECKS="$AS_TESTER"'
+! allowed "$updater $channel" || { echo "the updater runs with no password before any yes" >&2; exit 1; }
+env PKEXEC_UID="$uid" "$allow" on
+echo "rule: $(stat -c "%U:%G %a" /etc/sudoers.d/infinitary-tester)"
+visudo -c -q || { echo "visudo refuses the rule" >&2; exit 1; }
+allowed "$updater $channel" || { echo "the rule does not let tester run the updater" >&2; exit 1; }
+! allowed "$updater beta" || { echo "the rule lets tester run the updater with another word" >&2; exit 1; }
+! allowed "$updater $channel --base https://elsewhere.invalid/" || { echo "the rule lets tester add an argument" >&2; exit 1; }
+! allowed /bin/sh || { echo "the rule lets tester run another program" >&2; exit 1; }
+code=0; "$updater" beta || code=$?
+[ "$code" = 2 ] || { echo "the updater took another word, exit $code" >&2; exit 1; }
+as_tester "sudo -n $allow off"
+[ ! -e /etc/sudoers.d/infinitary-tester ] || { echo "Turn off left the rule" >&2; exit 1; }
+! allowed "$updater $channel" || { echo "the updater runs with no password after Turn off" >&2; exit 1; }
+env PKEXEC_UID="$uid" "$allow" on >/dev/null
+echo "rule checks: passed"'
+# shellcheck disable=SC2016 # the shell in the box expands it
+UPDATER_RUN="$AS_TESTER"'
+env PKEXEC_UID="$uid" "$allow" on >/dev/null
+code=0; as_tester "sudo -n $updater $channel" > /tmp/updater.log 2>&1 || code=$?
+cat /tmp/updater.log; echo "updater exit: $code"
+case "$code" in
+  0) grep -q "^infinitary:installed=" /tmp/updater.log ;;
+  3) grep -q "^infinitary:current=" /tmp/updater.log ;;
+  *) echo "the updater neither installed nor found nothing newer" >&2; exit 1 ;;
+esac
+echo "updater run: passed"'
+password_free() {
+  local remove="$1" reinstall="$2" files="$EVIDENCE/updater-files.txt" out="$EVIDENCE/password-free.txt"
+  in_box "$UPDATER_FILES" | tee "$files"
+  [[ "$(grep -c ' root:root 755$' "$files")" == 3 ]] || fail "the updater's files are not root's alone with mode 755"
+  in_box "export VERSION='$VERSION'; $RULE_CHECKS" | tee "$out" || fail "updates with no password did not hold: $(tail -n 1 "$out")"
+  grep -qx 'rule: root:root 440' "$out" || fail "the rule is not root's with mode 440"
+  package_in_box "$remove" >/dev/null || fail "the package did not remove"
+  in_box '[ ! -e /etc/sudoers.d/infinitary-tester ]' || fail "removing the package left the rule"
+  echo "removal took the rule: passed" | tee -a "$out"
+  package_in_box "$reinstall" >/dev/null || fail "the package did not install again"
+  in_box "export VERSION='$VERSION'; $UPDATER_RUN" | tee -a "$out" || fail "the updater did not run with no password: $(tail -n 1 "$out")"
+}
+
 case "$SYSTEM" in
   ubuntu-host)
     deb_recommends_store
@@ -285,6 +350,8 @@ case "$SYSTEM" in
     container_without_sandbox
     in_box "command -v git"
     journey_in_box /usr/bin/infinitary
+    package_in_box "apt-get install -y --no-install-recommends sudo"
+    password_free "apt-get remove -y infinitary" "apt-get install -y '$DEB'"
     ;;
   fedora)
     start_box
@@ -303,6 +370,8 @@ case "$SYSTEM" in
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     in_box "command -v git"
     journey_in_box /usr/bin/infinitary
+    package_in_box "dnf install -y sudo shadow-utils util-linux"
+    password_free "dnf remove -y infinitary" "dnf install -y '$RPM'"
     ;;
   opensuse)
     start_box

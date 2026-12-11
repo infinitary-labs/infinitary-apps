@@ -1,12 +1,8 @@
 import { isRecord } from "../acp/acpConnection";
-import { pickOption } from "../antigravity/crewHooks";
-import { acpPass, gateAction } from "../policy/actionKinds";
-import { gateCall } from "../policy/gateCall";
-import type { SessionSpec } from "../session/session";
+import type { CrewGateShape } from "../antigravity/crewHooks";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 
 type Json = Record<string, unknown>;
-type Answer = ReturnType<typeof pickOption>;
 
 /**
  * How Grok Build names an MCP tool, after its server: `infinitary__report`.
@@ -46,50 +42,33 @@ export function grokGateTool(call: Json): string {
   return typeof call.kind === "string" && call.kind !== "" ? call.kind : "tool";
 }
 
+/** The `rawInput` fields Grok Build's file tools name the file they write in. */
+const EDIT_PATH_FIELDS = ["file_path", "path", "target_file"] as const;
+
 /**
- * The action gate's answers to a Cursor crewmate's program
- * (docs/action-gate.md, "Cursor"). The program asks before every command,
- * edit, MCP tool and web fetch, by the ask rules the account's config holds
- * (`cursorAgentConfig`), and each question is answered allow-once or
- * reject-once, never always: a remembered grant would skip the gate on the
- * next such call and leave rules behind in the program's folder.
+ * An edit question as the gate's first step reads it. Grok Build 2.0.15
+ * sends its permission questions without `locations`, so an edit's path
+ * comes from the file its tool writes, named in its `rawInput`; with none
+ * there the edit is read as having no path, and never passes.
  */
-export class CursorAgentGate {
-  /**
-   * The gate's words for each call it stopped since the last prompt went
-   * out: the protocol's rejection carries none, so they head the next one.
-   */
-  private stopped: string[] = [];
-
-  constructor(
-    private readonly spec: () => Pick<SessionSpec, "cwd" | "approval" | "actionGate" | "tools">,
-  ) {}
-
-  async answer(toolCall: unknown, options: readonly Json[]): Promise<Answer> {
-    const call = isRecord(toolCall) ? toolCall : {};
-    const spec = this.spec();
-    const verdict = await gateCall(
-      spec.approval?.(),
-      spec.actionGate,
-      gateAction(
-        "cursor-agent",
-        grokGateTool(call),
-        call.rawInput ?? {},
-        acpPass(
-          spec.cwd,
-          call,
-          grokAppToolCall(call, new Set(spec.tools.map((each) => each.name))),
-        ),
-      ),
-    );
-    if (verdict.run) return pickOption(options, "allow_once");
-    if (verdict.text) this.stopped.push(verdict.text);
-    return pickOption(options, "reject_once");
-  }
-
-  /** The next prompt's block of the words held since the last one, ending in a blank line. */
-  words(): Json[] {
-    const stopped = this.stopped.splice(0);
-    return stopped.length > 0 ? [{ type: "text", text: `${stopped.join("\n\n")}\n\n` }] : [];
-  }
+export function grokLocated(call: Json): Json {
+  if (call.kind !== "edit" || (Array.isArray(call.locations) && call.locations.length > 0))
+    return call;
+  const raw = isRecord(call.rawInput) ? call.rawInput : {};
+  const path = EDIT_PATH_FIELDS.map((field) => raw[field]).find(
+    (value): value is string => typeof value === "string" && value !== "",
+  );
+  return path ? { ...call, locations: [{ path }] } : call;
 }
+
+/**
+ * Grok Build's questions to the action gate (docs/action-gate.md, "Cursor").
+ * The program asks before every command, edit, MCP tool and web fetch, by
+ * the ask rules the account's config holds (`cursorAgentConfig`).
+ */
+export const GROK_GATE: CrewGateShape = {
+  runtime: "cursor-agent",
+  tool: grokGateTool,
+  appTool: grokAppToolCall,
+  located: grokLocated,
+};

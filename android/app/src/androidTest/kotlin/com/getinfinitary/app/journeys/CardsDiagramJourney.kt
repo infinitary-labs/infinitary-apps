@@ -45,9 +45,17 @@ class CardsDiagramJourney : Journey() {
         assertEquals("A drag on the map in the card leaves the map's size alone", before.width().toFloat(), after.width().toFloat(), 1f)
         requireAbsent(By.text(COVER_TITLE), "A drag on the map opens nothing")
 
-        val shown = CardNodes.reveal(device, box) ?: run { fail("The card never shows $part again\n${tree()}"); error("unreachable") }
+        CardNodes.reveal(device, box) ?: run { fail("The card never shows $part again\n${tree()}"); error("unreachable") }
+        val shown = steady(box) ?: run { fail("The map lost $part\n${tree()}"); error("unreachable") }
+        probe()
         device.click(shown.centerX(), shown.centerY())
-        requireVisible(By.text(COVER_TITLE), "the Card diagram cover")
+        if (device.wait(androidx.test.uiautomator.Until.hasObject(By.text(COVER_TITLE)), WAIT_MS) != true) {
+            CardNodes.log(instrumentation, "probe: no cover after the first tap at $shown")
+            device.click(shown.centerX(), shown.centerY())
+            val second = device.wait(androidx.test.uiautomator.Until.hasObject(By.text(COVER_TITLE)), WAIT_MS) == true
+            android.util.Log.i("journey", "probe: a second tap opened the cover: $second")
+            fail("Never showed: the Card diagram cover after one tap (a second tap opened it: $second)\n${dump()}")
+        }
         val inner = { inCover { it.label == part }?.bounds }
         if (!CardNodes.waitUntil(20_000) { inner() != null }) fail("The cover never drew $part\n${tree()}")
         val fitted = steady(inner) ?: run { fail("The cover lost $part\n${tree()}"); error("unreachable") }
@@ -169,6 +177,25 @@ class CardsDiagramJourney : Journey() {
     }
 
     private fun tree(): String = CardNodes.tree(instrumentation)
+
+    private fun probe() {
+        val script = """
+            if (!window.__probe) { window.__probe = true;
+              window.addEventListener('message', function (e) { var d; try { d = JSON.stringify(e.data).slice(0, 200); } catch (x) { d = String(x); }
+                console.log('journey-probe message ' + d + ' focus=' + document.hasFocus() + ' active=' + navigator.userActivation.isActive); }, true);
+              window.addEventListener('focus', function () { console.log('journey-probe focus'); });
+              console.log('journey-probe ready focus=' + document.hasFocus()); }
+        """.trimIndent()
+        instrumentation.runOnMainSync {
+            val activities = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+            fun walk(view: android.view.View) {
+                if (view is com.getinfinitary.app.CardBody) view.evaluateJavascript(script, null)
+                if (view is android.view.ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
+            }
+            activities.forEach { walk(it.window.decorView) }
+        }
+    }
 
     private companion object {
         const val COVER_TITLE = "Card diagram"

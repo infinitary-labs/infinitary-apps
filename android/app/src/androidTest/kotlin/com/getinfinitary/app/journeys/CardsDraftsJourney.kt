@@ -36,75 +36,100 @@ class CardsDraftsJourney : Journey() {
         val title = fixture.getString("title")
         val part = fixture.getString("part")
         requireVisible(By.res("card-title").text(title), "the draft card", REACH_MS)
-        draftCount("2 to answer")
+        val facts = Facts(::dump)
 
-        press("Tuesday")
-        draftCount("1 to answer")
-        val picked = waitForDraft(JSONObject().put("answers", JSONObject().put("day", JSONArray().put("tuesday"))))
-        val before = picked.getJSONObject("draft").getInt("revision")
+        facts.check("Before a pick the card counts both questions to answer") { draftCount("2 to answer") }
+        facts.check("A pick on the phone shows in the body and reaches the computer's draft") {
+            press(TUESDAY)
+            shownPicked(TUESDAY)
+            waitForDraft(JSONObject().put("answers", JSONObject().put("day", JSONArray().put("tuesday"))))
+        }
+        facts.check("After a pick the card counts one question to answer") { draftCount("1 to answer") }
 
         // Words typed key by key go once the captain pauses, never one change a key: the shell's text input sends one
         // key event a character, as a keyboard does.
-        val typed = "Book the launch for Tuesday"
-        CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "card-reply") }
-        tap(By.res("card-reply"))
-        device.executeShellCommand("input text ${typed.replace(" ", "%s")}")
-        val typedIn = waitForDraft(JSONObject().put("words", typed))
-        val changes = typedIn.getJSONArray("changes")
-        val worded = (0 until changes.length()).map { changes.getJSONObject(it) }.filter { it.has("words") }
-        val after = typedIn.getJSONObject("draft").getInt("revision")
-        assertTrue("${typed.length} keys sent no change", worded.isNotEmpty())
-        assertTrue("${typed.length} keys sent ${worded.size} changes: $worded", worded.size <= 2)
-        assertEquals("Each change the phone sent moved the draft's revision once", worded.size, after - before)
-        if (CardNodes.keyboard(instrumentation) != null) back()
+        facts.check("Words typed key by key reach the computer's draft in at most two changes") {
+            val typed = "Book the launch for Tuesday"
+            val before = home("draft-state", method = "GET").optJSONObject("draft")?.optInt("revision") ?: 0
+            CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "card-reply") }
+            tap(By.res("card-reply"))
+            device.executeShellCommand("input text ${typed.replace(" ", "%s")}")
+            val typedIn = waitForDraft(JSONObject().put("words", typed))
+            val changes = typedIn.getJSONArray("changes")
+            val worded = (0 until changes.length()).map { changes.getJSONObject(it) }.filter { it.has("words") }
+            val after = typedIn.getJSONObject("draft").getInt("revision")
+            if (CardNodes.keyboard(instrumentation) != null) back()
+            assertTrue("${typed.length} keys sent no change\n${dump()}", worded.isNotEmpty())
+            assertTrue("${typed.length} keys sent ${worded.size} changes: $worded\n${dump()}", worded.size <= 2)
+            assertEquals("Each change the phone sent moved the draft's revision once\n${dump()}", worded.size, after - before)
+        }
 
-        CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "point-at") }
-        tap(By.res("point-at"))
-        press(part)
-        requireVisible(By.res("note-editor"), "Point at opens the note editor")
-        tap(By.res("note-queue"))
-        assertTrue("The note editor stays after Queue\n${dump()}", waitForGone(By.res("note-editor")))
-        val noted = waitForDraft(JSONObject().put("notes", JSONArray().put("")))
-        val note = noted.getJSONObject("draft").getJSONArray("notes").getJSONObject(0)
+        var note: JSONObject? = null
+        facts.check("A note queued on the phone reaches the computer's draft") {
+            CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "point-at") }
+            tap(By.res("point-at"))
+            press(part)
+            requireVisible(By.res("note-editor"), "Point at opens the note editor")
+            tap(By.res("note-queue"))
+            assertTrue("The note editor stays after Queue\n${dump()}", waitForGone(By.res("note-editor")))
+            note = waitForDraft(JSONObject().put("notes", JSONArray().put(""))).getJSONObject("draft").getJSONArray("notes").getJSONObject(0)
+        }
 
         val elsewhere = "Thursday suits the pilot better"
         val comment = "Ask the harbour office first"
-        note.put("comment", comment)
         val launch = JSONObject().put("name", "boat").put("values", JSONArray().put("launch"))
-            .put("labels", JSONArray().put("The survey launch")).put("changed", true)
-        home("draft-elsewhere", body = JSONObject().put("answers", JSONArray().put(launch)).put("words", elsewhere)
-            .put("notes", JSONArray().put(note)).toString())
-        draftCount("2 of 2")
-        replyReads(elsewhere, "The card's field never showed another screen's words")
-        CardNodes.reveal(device) { textBounds(comment) }
-        seeText(comment)
+            .put("labels", JSONArray().put(LAUNCH)).put("changed", true)
+        val change = JSONObject().put("answers", JSONArray().put(launch)).put("words", elsewhere)
+        note?.let { change.put("notes", JSONArray().put(it.put("comment", comment))) }
+        home("draft-elsewhere", body = change.toString())
+        facts.check("Another screen's pick shows in the body") { shownPicked(TUESDAY, LAUNCH) }
+        facts.check("Another screen's pick counts both questions answered") { draftCount("2 of 2") }
+        facts.check("Another screen's words show in the card's field") { replyReads(elsewhere, "The card's field never showed another screen's words") }
+        facts.check("Another screen's comment shows on the note") {
+            CardNodes.reveal(device) { textBounds(comment) }
+            seeText(comment)
+        }
         picture("card-drafts-from-elsewhere")
 
-        startAgain()
-        requireVisible(By.res("card-title").text(title), "the draft card after the app started again", REACH_MS)
-        if (!waitForGone(By.res("reach-line"), OUT_OF_REACH_MS)) fail("The app never reached the computer again\n${dump()}")
-        draftCount("2 of 2")
-        replyReads(elsewhere, "The card's field came back without its words")
-        CardNodes.reveal(device) { textBounds(comment) }
-        seeText(comment)
-        CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "queued-notes-count") }
-        assertEquals("1 note not sent", requireVisible(By.res("queued-notes-count"), "the queued notes' count").text)
+        facts.check("The app starts again on the draft card and reaches the computer") {
+            startAgain()
+            requireVisible(By.res("card-title").text(title), "the draft card after the app started again", REACH_MS)
+            if (!waitForGone(By.res("reach-line"), OUT_OF_REACH_MS)) fail("The app never reached the computer again\n${dump()}")
+        }
+        facts.check("After the app starts again the picks show in the body") { shownPicked(TUESDAY, LAUNCH) }
+        facts.check("After the app starts again the card counts both questions answered") { draftCount("2 of 2") }
+        facts.check("After the app starts again the card's field keeps the words") { replyReads(elsewhere, "The card's field came back without its words") }
+        facts.check("After the app starts again the note keeps its comment and counts as not sent") {
+            CardNodes.reveal(device) { textBounds(comment) }
+            seeText(comment)
+            CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "queued-notes-count") }
+            assertEquals("1 note not sent", requireVisible(By.res("queued-notes-count"), "the queued notes' count").text)
+        }
         picture("card-drafts-after-restart")
 
-        home("offline")
-        requireVisible(By.textStartsWith("Out of reach"), "the phone out of reach once the test home went offline", OUT_OF_REACH_MS)
-        press("Thursday")
-        draftCount("2 of 2")
-        val away = home("draft-state", method = "GET").optJSONObject("draft")
-        assertEquals("The computer heard a pick made out of its reach", listOf("tuesday"), picks(away, "day"))
-        home("online")
-        // The other screen's pick of the launch, which the phone never changed, still stands beside it.
-        waitForDraft(JSONObject().put("answers", JSONObject().put("day", JSONArray().put("thursday")).put("boat", JSONArray().put("launch"))))
+        facts.check("A pick made out of reach reaches the computer's draft once it is back") {
+            try {
+                home("offline")
+                requireVisible(By.textStartsWith("Out of reach"), "the phone out of reach once the test home went offline", OUT_OF_REACH_MS)
+                press(THURSDAY)
+                shownPicked(THURSDAY, LAUNCH)
+                val away = home("draft-state", method = "GET").optJSONObject("draft")
+                assertEquals("The computer heard a pick made out of its reach\n${dump()}", listOf("tuesday"), picks(away, "day"))
+            } finally {
+                home("online")
+            }
+            // The other screen's pick of the launch, which the phone never changed, still stands beside it.
+            waitForDraft(JSONObject().put("answers", JSONObject().put("day", JSONArray().put("thursday")).put("boat", JSONArray().put("launch"))))
+        }
+        facts.check("A pick made out of reach counts both questions answered") { draftCount("2 of 2") }
 
-        CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "card-action-book") }
-        tap(By.res("card-action-book").enabled(true), timeout = OUT_OF_REACH_MS)
-        assertTrue("The choice left the draft card up\n${dump()}", waitForGone(By.res("card-title").text(title)))
-        waitForDraft(JSONObject().put("gone", true))
+        facts.check("The captain's choice takes the draft away") {
+            CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "card-action-book") }
+            tap(By.res("card-action-book").enabled(true), timeout = OUT_OF_REACH_MS)
+            assertTrue("The choice left the draft card up\n${dump()}", waitForGone(By.res("card-title").text(title)))
+            waitForDraft(JSONObject().put("gone", true))
+        }
+        facts.requireAll()
     }
 
     /**
@@ -122,6 +147,19 @@ class CardsDraftsJourney : Journey() {
             PhoneApp::class.java.getDeclaredField("home").apply { isAccessible = true }.set(app, fresh)
         }
         launch()
+    }
+
+    /** Each named choice, and no other, shows as picked in the body, read where the card shows it. */
+    private fun shownPicked(vararg labels: String) {
+        val radios = { CardNodes.read(instrumentation).filter { it.className == "RadioButton" } }
+        var seen = emptyList<String>()
+        val holds = {
+            CardNodes.reveal(device) { radios().map { it.bounds }.reduceOrNull { all, one -> Rect(all).apply { union(one) } } }
+            val shot = CardNodes.screen(instrumentation)
+            seen = radios().filter { CardNodes.picked(it, shot) }.map { it.label }
+            seen.sorted() == labels.sorted()
+        }
+        if (!CardNodes.waitUntil(WAIT_MS, holds)) fail("The body shows $seen picked, not ${labels.toList()}\n${dump()}")
     }
 
     /** Presses the body's words, a choice's label or a paragraph, once the card shows them. */
@@ -150,7 +188,8 @@ class CardsDraftsJourney : Journey() {
      * is gone with `gone`; the home answers once its core's own events show it, with the draft and each change the phone
      * sent.
      */
-    private fun waitForDraft(want: JSONObject): JSONObject = home("draft-wait", body = want.toString())
+    private fun waitForDraft(want: JSONObject): JSONObject =
+        try { home("draft-wait", body = want.toString()) } catch (failure: AssertionError) { fail("${failure.message}\n${dump()}"); error("unreachable") }
 
     private fun picks(draft: JSONObject?, name: String): List<String>? {
         val answers = draft?.optJSONArray("answers") ?: return null
@@ -160,4 +199,10 @@ class CardsDraftsJourney : Journey() {
     }
 
     private fun tree(): String = CardNodes.tree(instrumentation)
+
+    private companion object {
+        const val TUESDAY = "Tuesday"
+        const val THURSDAY = "Thursday"
+        const val LAUNCH = "The survey launch"
+    }
 }

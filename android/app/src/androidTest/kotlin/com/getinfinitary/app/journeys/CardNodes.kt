@@ -3,15 +3,20 @@ package com.getinfinitary.app.journeys
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Instrumentation
 import android.app.UiAutomation
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.Point
 import android.graphics.Rect
+import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
-import android.os.SystemClock
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Configurator
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import org.junit.Assert.fail
 import java.util.regex.Pattern
 
 /** One node of the screen's accessibility tree, read once: what a card body's page and the app's own views publish. */
@@ -33,6 +38,28 @@ data class CardNode(
 }
 
 /**
+ * The iPhone part's facts checked one at a time, so a fact the phone app cannot meet yet still lets the ones after it
+ * be read; the journey fails once at its end, naming each fact that did not hold with the screen it failed on.
+ */
+class Facts(private val screen: () -> String) {
+    private val missed = mutableListOf<String>()
+
+    fun check(name: String, test: () -> Unit) {
+        try {
+            test()
+        } catch (failure: AssertionError) {
+            missed += "$name\n${failure.message}"
+        } catch (failure: Exception) {
+            missed += "$name\n$failure\n${screen()}"
+        }
+    }
+
+    fun requireAll() {
+        if (missed.isNotEmpty()) fail("${missed.size} of the iPhone part's facts did not hold:\n\n" + missed.joinToString("\n\n---\n\n"))
+    }
+}
+
+/**
  * Reads the whole accessibility tree of every window, the nodes scrolled out of sight included. UiAutomator's selectors
  * match only nodes visible to the user, so a card body's rows that sit below the card's fold, or a checked state, read
  * here instead; a step that presses a node still finds it on the screen first.
@@ -40,8 +67,19 @@ data class CardNode(
 object CardNodes {
     private const val MOST_DEPTH = 120
     private const val MOST_SCROLLS = 16
-    private const val SCROLL_SPEED = 1500
     private val CARD_PAGE: Pattern = Pattern.compile("card-card-.+")
+    /** How far past the card's edge a revealed target comes to rest, so its whole frame shows. */
+    private const val REVEAL_PAD = 24
+    /** The finger's place inside the card's left edge, in the card's padding beside the body. */
+    private const val MARGIN_DP = 6f
+    /** The distance a finger moves before the card scrolls, which a drag adds to its travel. */
+    private const val SLOP_DP = 8f
+    /** How far inside the card's top or foot a drag starts, clear of the row's own edges. */
+    private const val EDGE = 12
+    /** About five milliseconds a step for the move, then as long again resting before the lift. */
+    private const val DRAG_STEPS = 40
+    /** The accent's least saturation, max less min channel: the default accent reads 194 in light and 128 in dark. */
+    private const val ACCENT_CHROMA = 80
 
     private fun automation(instrumentation: Instrumentation): UiAutomation {
         val automation = instrumentation.getUiAutomation(Configurator.getInstance().uiAutomationFlags)
@@ -112,23 +150,46 @@ object CardNodes {
     fun reveal(device: UiDevice, where: () -> Rect?): Rect? {
         var downward = true
         repeat(MOST_SCROLLS) {
-            val page = device.findObjects(By.res(CARD_PAGE)).maxByOrNull { runCatching { it.visibleBounds.width() }.getOrDefault(0) }
-                ?: return where()
+            val page = page(device) ?: return where()?.takeUnless { it.isEmpty }
             val frame = page.visibleBounds
             val target = where()?.takeUnless { it.isEmpty }
             if (target != null && target.top >= frame.top && target.bottom <= frame.bottom) return target
-            val direction = when {
-                target == null -> if (downward) Direction.DOWN else Direction.UP
-                target.top < frame.top -> Direction.UP
-                else -> Direction.DOWN
+            val step = when {
+                target == null -> if (downward) frame.height() / 2 else -frame.height() / 2
+                target.top < frame.top -> -(frame.top - target.top + REVEAL_PAD)
+                else -> target.bottom - frame.bottom + REVEAL_PAD
             }
-            page.setGestureMarginPercentage(0.2f)
-            val more = page.scroll(direction, 0.3f, SCROLL_SPEED)
-            if (!more && target == null) downward = !downward
-            device.waitForIdle()
+            val most = frame.height() * 3 / 5
+            if (!drag(device, frame, step.coerceIn(-most, most)) && target == null) downward = !downward
         }
         return where()?.takeUnless { it.isEmpty }
     }
+
+    /** The shown card's page: the card page most of the screen shows. */
+    private fun page(device: UiDevice): UiObject2? =
+        device.findObjects(By.res(CARD_PAGE)).maxByOrNull { runCatching { it.visibleBounds.width() }.getOrDefault(0) }
+
+    /**
+     * Drags the shown card `by` pixels of its content, down for a positive step, and answers whether anything on it moved.
+     * The finger runs down the card's own margin beside the body, so no touch of a scroll reaches what the body draws: the
+     * map takes a finger's press as its own, and Chromium sets a range input to wherever a touch lands. It rests before the
+     * lift, so the card stops where the finger left it instead of flinging on.
+     */
+    private fun drag(device: UiDevice, frame: Rect, by: Int): Boolean {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val density = instrumentation.targetContext.resources.displayMetrics.density
+        val x = frame.left + (MARGIN_DP * density).toInt()
+        val travel = kotlin.math.abs(by) + (SLOP_DP * density).toInt()
+        val (from, to) = if (by > 0) frame.bottom - EDGE to frame.bottom - EDGE - travel else frame.top + EDGE to frame.top + EDGE + travel
+        val before = layout(instrumentation)
+        device.swipe(arrayOf(Point(x, from), Point(x, to), Point(x, to)), DRAG_STEPS)
+        device.waitForIdle()
+        return layout(instrumentation) != before
+    }
+
+    /** Where every named node stands, which any scroll of the card changes. */
+    private fun layout(instrumentation: Instrumentation): List<Int> =
+        read(instrumentation).filter { it.label.isNotEmpty() }.map { it.bounds.top }
 
     /** Reads `test` until it holds or `timeout` passes; a read that throws, as a node redrawn under it does, reads false. */
     fun waitUntil(timeout: Long, test: () -> Boolean): Boolean {
@@ -140,8 +201,34 @@ object CardNodes {
         return runCatching(test).getOrDefault(false)
     }
 
-    /** The screen as it is drawn now, or null when the system gives no picture. */
-    fun screen(instrumentation: Instrumentation): android.graphics.Bitmap? = automation(instrumentation).takeScreenshot()
+    /** The screen as it is drawn now, in memory a test can read, or null when the system gives no picture. */
+    fun screen(instrumentation: Instrumentation): Bitmap? {
+        val shot = automation(instrumentation).takeScreenshot() ?: return null
+        // The system answers a hardware bitmap, whose pixels only the GPU reads.
+        return if (shot.config == Bitmap.Config.HARDWARE) shot.copy(Bitmap.Config.ARGB_8888, false) else shot
+    }
+
+    /**
+     * Whether a radio button shows as picked. The page's checked state reaches the tree only while a screen reader runs,
+     * since Chromium serializes it in that mode alone and a UiAutomation run is none, so then the button's own drawing says
+     * it: a picked one shows the accent's dot at its centre, an unpicked one plain white or grey.
+     */
+    fun picked(node: CardNode, shot: Bitmap?): Boolean {
+        if (node.checkable) return node.checked
+        if (shot == null || node.bounds.isEmpty) return false
+        var coloured = 0
+        var read = 0
+        for (dx in -2..2) for (dy in -2..2) {
+            val x = node.bounds.centerX() + dx
+            val y = node.bounds.centerY() + dy
+            if (x !in 0 until shot.width || y !in 0 until shot.height) continue
+            val pixel = shot.getPixel(x, y)
+            val channels = listOf(Color.red(pixel), Color.green(pixel), Color.blue(pixel))
+            read++
+            if (channels.max() - channels.min() > ACCENT_CHROMA) coloured++
+        }
+        return read > 0 && coloured * 2 > read
+    }
 
     /** The whole tree, nodes below the card's fold included, for a failure's message. */
     fun tree(instrumentation: Instrumentation): String = describe(read(instrumentation)).take(12_000)

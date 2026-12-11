@@ -90,22 +90,28 @@ class CardsRunJourney : Journey() {
      */
     private fun picks(shown: List<String?>, drafted: String) {
         val expected = shown.map { pick -> Row(order, listOfNotNull(pick)) }
-        if (!waitUntil { rows() == expected }) fail("The run card shows ${rows()}, not $expected\n${tree()}")
+        var seen = emptyList<Row>()
+        if (!waitUntil(ROWS_MS) { rows().also { seen = it } == expected }) fail("The run card shows $seen, not $expected\n${tree()}")
         home("run-card-picks-$drafted")
     }
 
-    /** The radio buttons in the body's reading order, three to a row. */
-    private fun rows(): List<Row> {
-        val choices = CardNodes.read(instrumentation).filter { it.className == "RadioButton" }
-        return choices.chunked(order.size).map { row -> Row(row.map { it.label }, row.filter { it.checked }.map { it.label }) }
+    /** The radio buttons in the body's reading order, three to a row, each row read where the card shows it whole. */
+    private fun rows(): List<Row> = (0 until radios().size step order.size).map { start ->
+        val row = { radios().drop(start).take(order.size) }
+        reveal { row().map { it.bounds }.reduceOrNull { all, one -> Rect(all).apply { union(one) } } }
+        val shot = CardNodes.screen(instrumentation)
+        val shown = row()
+        Row(shown.map { it.label }, shown.filter { CardNodes.picked(it, shot) }.map { it.label })
     }
+
+    private fun radios(): List<CardNode> = CardNodes.read(instrumentation).filter { it.className == "RadioButton" }
 
     /** Presses the choice named `label` on the row at `row`, counted from the top, once the card shows it. */
     private fun choose(label: String, row: Int) {
-        val find = { CardNodes.read(instrumentation).filter { it.className == "RadioButton" && it.label == label }.getOrNull(row)?.bounds }
-        val bounds = reveal(find) ?: run { fail("No \"$label\" on row ${row + 1}\n${tree()}"); error("unreachable") }
+        val find = { radios().filter { it.label == label }.getOrNull(row) }
+        val bounds = reveal { find()?.bounds } ?: run { fail("No \"$label\" on row ${row + 1}\n${tree()}"); error("unreachable") }
         device.click(bounds.centerX(), bounds.centerY())
-        if (!waitUntil { CardNodes.read(instrumentation).filter { it.className == "RadioButton" && it.label == label }.getOrNull(row)?.checked == true })
+        if (!waitUntil { find()?.let { CardNodes.picked(it, CardNodes.screen(instrumentation)) } == true })
             fail("The press left \"$label\" on row ${row + 1} unpicked\n${tree()}")
     }
 
@@ -120,4 +126,9 @@ class CardsRunJourney : Journey() {
     private fun JSONArray.strings(): List<String> = List(length()) { getString(it) }
 
     private data class Row(val labels: List<String>, val picked: List<String>)
+
+    private companion object {
+        /** Each read scrolls the card to every row in turn, so a read takes seconds. */
+        const val ROWS_MS = 40_000L
+    }
 }

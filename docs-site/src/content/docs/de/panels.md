@@ -67,6 +67,23 @@ Wenn einer Leiste der Platz ausgeht, klappen zuerst die Panels in ihrer Mitte zu
 Passen auch deren Kopfzeilen nicht mehr, listet eine Zeile wie **2 weitere** den Rest auf.
 Wähl dort eines aus, um es zurück auf die Leiste zu holen.
 
+## Ein Panel nur in manchen Projekten zeigen {#show-a-panel-only-in-some-projects}
+
+Der Projektfilter oben im Fenster richtet es auf ein Projekt aus.
+Du kannst wählen, zu welchen Projekten jedes Panel gehört, damit der Filter die anderen Panels aus dem Weg räumt.
+
+1. Öffne **Einstellungen** und dann **Panels**.
+2. Klicke in der Zeile eines Panels auf **Projekte**, oder drücke P in der Zeile.
+3. Wähle **Ausgewählte Projekte** und hake die Projekte des Panels an.
+   Suche nach dem Namen oder Schlüssel eines Projekts, oder nimm **Alle angezeigten auswählen**.
+4. Klicke auf **Speichern**.
+
+Die Zeile sagt dann, in wie vielen Projekten das Panel erscheint; verweile darauf, um zu sehen, in welchen.
+Solange das Fenster auf ein anderes Projekt ausgerichtet ist, verlässt das Panel seine Leiste, und seine Zeile zeigt **Aus in** diesem Projekt.
+Wähle eines seiner Projekte oder **Alle Projekte**, und das Panel ist wieder an derselben Stelle.
+Jedes Panel beginnt mit **Alle Projekte**, also unter jedem Filter.
+Du kannst auch deinen ersten Offizier bitten, etwa „zeig Aufgaben nur in meinem Website-Projekt“.
+
 ## Ein Panel entfernen {#remove-a-panel}
 
 Du kannst ein Panel entfernen, um das du gebeten hast, oder eines, das du hinzugefügt hast.

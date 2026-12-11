@@ -67,6 +67,23 @@ Cuando una barra se queda sin espacio, los paneles más cercanos a su centro se 
 Si ni siquiera caben sus encabezados, una fila como **2 más** enumera el resto.
 Elige uno ahí para devolverlo a la barra.
 
+## Mostrar un panel solo en algunos proyectos {#show-a-panel-only-in-some-projects}
+
+El filtro de proyecto de la parte superior de la ventana la centra en un proyecto.
+Puedes elegir a qué proyectos pertenece cada panel, para que el filtro aparte los demás paneles.
+
+1. Abre **Configuración** y luego **Paneles**.
+2. Haz clic en **Proyectos** en la fila de un panel, o pulsa P en la fila.
+3. Elige **Proyectos elegidos** y marca los proyectos del panel.
+   Busca por el nombre o la clave de un proyecto, o usa **Elegir todos los mostrados**.
+4. Haz clic en **Guardar**.
+
+La fila dice entonces en cuántos proyectos se muestra el panel; detente sobre ella para ver cuáles.
+Mientras la ventana está centrada en otro proyecto, el panel deja su barra y su fila dice **Apagado en** ese proyecto.
+Elige uno de sus proyectos o **Todos los proyectos** para que el panel vuelva al mismo sitio.
+Cada panel empieza en **Todos los proyectos**, que lo muestra con cualquier filtro.
+También puedes pedírselo a tu primer oficial, por ejemplo «muestra Tareas solo en mi proyecto web».
+
 ## Quitar un panel {#remove-a-panel}
 
 Puedes quitar un panel que pediste, o uno que añadiste.

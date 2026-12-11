@@ -473,6 +473,8 @@ export function recordValidation(
     }
   }
   if (input.kind !== "review") state.stateRevision = validationStateRevision(state) + 1;
+  if (input.kind === "effect-state")
+    state.lifecycleRevisions = [...(state.lifecycleRevisions ?? []), state.stateRevision ?? 0];
   return state;
 }
 

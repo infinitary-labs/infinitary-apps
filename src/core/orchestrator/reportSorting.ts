@@ -90,7 +90,12 @@ export class ReportSorting {
     // Keep ordinary reports synchronous: their sort must precede draining
     // pending guidance at this idle boundary.
     let returned: ReviewReturn = "none";
-    if (builder && this.core.openReviewOf(builder.id)) {
+    // A report naming a check-back says its work still runs: it returns
+    // nothing to the reviewer, even at a new head, and the next report
+    // without one returns the latest head (REVIEW_HANDOFF_NEXT.fix). On Dec
+    // 10 a rebuild's reviewer read 6 versions while every builder report
+    // named a check-back, and 27 of its 42 rounds read no new code.
+    if (builder && !declared?.checkBack && this.core.openReviewOf(builder.id)) {
       try {
         returned = await this.core.reviews.returnToReview(
           builder,

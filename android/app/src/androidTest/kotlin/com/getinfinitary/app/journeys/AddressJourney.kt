@@ -1,8 +1,12 @@
 package com.getinfinitary.app.journeys
 
 import android.content.ClipboardManager
+import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.UiObject2
 import com.getinfinitary.app.SshComputer
 import com.getinfinitary.app.SshNearby
 import org.junit.After
@@ -58,13 +62,13 @@ class AddressJourney : Journey() {
         assertEquals(address, requireVisible(By.res("ssh-address")).text)
         assertEquals(port.toString(), requireVisible(By.res("ssh-port")).text)
         picture("address-filled")
-        tap(By.res("ssh-continue"))
+        reveal(By.res("ssh-continue")).click()
 
         // The first sign-in asks about the computer's key, and Not this one sends nothing.
         val fingerprint = requireVisible(By.res("ssh-fingerprint"), "the computer's fingerprint", 30_000)
         assertTrue(fingerprint.text, fingerprint.text.startsWith("SHA256:"))
         picture("address-fingerprint")
-        tap(By.res("ssh-not-this-one"))
+        reveal(By.res("ssh-not-this-one")).click()
         requireVisible(By.res("join-by-address"), "Not this one returns to the first screen")
         assertEquals("Not this one joins nothing", 0, state().getJSONArray("devices").length())
 
@@ -72,24 +76,24 @@ class AddressJourney : Journey() {
         tap(By.res("join-by-address"))
         requireVisible(By.res("ssh-port")).text = port.toString()
         requireVisible(By.res("ssh-address")).text = address
-        tap(By.res("ssh-continue"))
+        reveal(By.res("ssh-continue")).click()
         requireVisible(By.res("ssh-fingerprint"), "the fingerprint, asked again", 30_000)
-        tap(By.res("ssh-trust"))
+        reveal(By.res("ssh-trust")).click()
 
         // The computer does not know this phone's key and takes a password; a wrong one keeps nothing.
         val password = requireVisible(By.res("ssh-password"), "the password field", 30_000)
-        val key = requireVisible(By.res("ssh-public-key"), "this phone's key").text
+        val key = reveal(By.res("ssh-public-key")).text
         assertTrue(key, Regex("^ecdsa-sha2-nistp256 [A-Za-z0-9+/=]+ infinitary-phone$").matches(key))
         picture("address-password")
         password.text = "not the password"
-        tap(By.res("ssh-send-password"))
-        val problem = requireVisible(By.res("ssh-problem"), "the wrong password's words", 30_000)
+        reveal(By.res("ssh-send-password")).click()
+        val problem = reveal(By.res("ssh-problem"), 30_000)
         assertEquals("$HOST did not take that password. Nothing was kept.", problem.text)
         assertEquals("A wrong password joins nothing", 0, state().getJSONArray("devices").length())
         picture("address-wrong-password")
 
         // Copy this phone's key gives the line shown, which the person adds to their account there, then tries again.
-        tap(By.res("ssh-copy-key"))
+        reveal(By.res("ssh-copy-key")).click()
         var copied: String? = null
         instrumentation.runOnMainSync {
             copied = instrumentation.targetContext.getSystemService(ClipboardManager::class.java).primaryClip
@@ -97,7 +101,7 @@ class AddressJourney : Journey() {
         }
         assertEquals("The copied key is the line shown", key, copied)
         home("ssh-authorize", body = key)
-        tap(By.res("ssh-try-again"))
+        reveal(By.res("ssh-try-again")).click()
         reach(30_000)
         cardTitle("Your phone is reading your Mac")
         val devices = state().getJSONArray("devices")
@@ -105,6 +109,20 @@ class AddressJourney : Journey() {
         assertEquals("view", devices.getJSONObject(0).getString("kind"))
         assertEquals("android", devices.getJSONObject(0).getString("system"))
         picture("address-joined")
+    }
+
+    /**
+     * The sheet scrolls where it is taller than the screen, as on the check's 320 by 640 emulator, where its lower
+     * controls start below the screen; this scrolls it down until [selector] shows, as a person would, for up to
+     * [timeout], since some controls come only with a sign-in's answer.
+     */
+    private fun reveal(selector: BySelector, timeout: Long = WAIT_MS): UiObject2 {
+        val until = SystemClock.uptimeMillis() + timeout
+        while (true) {
+            waitFor(selector, 500)?.let { return it }
+            if (SystemClock.uptimeMillis() > until) return requireVisible(selector, "$selector, with the sheet scrolled down", 0)
+            waitFor(By.res("ssh-sheet"), 500)?.scroll(Direction.DOWN, 0.5f)
+        }
     }
 
     private companion object {

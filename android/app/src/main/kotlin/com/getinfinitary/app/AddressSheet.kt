@@ -147,7 +147,7 @@ internal fun AddressSheetBody(
     onPasswordChange: (String) -> Unit = {},
 ) {
     Column(
-        Modifier.widthIn(max = 560.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+        Modifier.widthIn(max = 560.dp).fillMaxWidth().testTag("ssh-sheet").verticalScroll(rememberScrollState())
             .padding(horizontal = PhoneTheme.space4).padding(top = PhoneTheme.space3, bottom = PhoneTheme.space5),
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
     ) {

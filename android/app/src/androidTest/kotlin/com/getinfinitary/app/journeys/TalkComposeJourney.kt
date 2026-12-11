@@ -227,9 +227,9 @@ class TalkComposeJourney : TalkJourney() {
         fact("The problem round keeps its words through a change of appearance") { appearances("conversation-picture-problem", problem, "the problem reply") }
         back()
         requireThat(waitForGone(By.res("conversation-sheet")), "The Conversation stayed open")
-        tap(By.res("last-turn-older-reply"))
         val long = fixture.getString("words")
         fact("The Conversation keeps the long reply's words") {
+            tap(By.res("last-turn-older-reply"))
             requireVisible(By.res("conversation-words").text(long), "the long reply")
             requireVisible(By.res("conversation-you").text(fixture.getString("question")), "the long question, whole")
             appearances("conversation-long-reply", By.res("conversation-words").text(long), "the long reply")
@@ -242,8 +242,10 @@ class TalkComposeJourney : TalkJourney() {
                 picture("conversation-long-reply-scrolled")
             }
         }
-        back()
-        requireThat(waitForGone(By.res("conversation-sheet")), "The Conversation stayed open")
+        if (exists(By.res("conversation-sheet"))) {
+            back()
+            requireThat(waitForGone(By.res("conversation-sheet")), "The Conversation stayed open")
+        }
         val after = talkState()
         fact("Reading either saved round sends no message") { requireThat(writes(after).size == writes(before).size, "Reading sent ${writes(after).size - writes(before).size} writes") }
         fact("Reading and scrolling do not change saved words") {

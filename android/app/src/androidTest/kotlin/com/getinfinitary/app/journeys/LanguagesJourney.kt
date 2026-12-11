@@ -8,6 +8,7 @@ import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
+import java.util.regex.Pattern
 
 /**
  * The `languages` part (scripts/android-test-plan.ts), what the iPhone's `testLanguages` checks: the app speaks a catalog
@@ -41,14 +42,24 @@ class LanguagesJourney : TalkJourney() {
         return setOf(title, names.fold(title) { words, name -> words.replace(name, "⁨$name⁩") })
     }
 
-    private fun showMoveCard(titles: Set<String>) {
+    /** The move card's own scroller, found by the card's id rather than by its title, whose words are what a step checks. */
+    private val moveCard = By.res(Pattern.compile("card-card-project-change-project-move-.+"))
+
+    private fun moveCardShown(): Boolean =
+        runCatching { device.findObject(moveCard)?.visibleBounds?.let { it.width() > device.displayWidth / 2 } == true }.getOrDefault(false)
+
+    private fun moveCardTitle(): String =
+        runCatching { wordsIn(device.findObject(moveCard)?.findObject(By.res("card-title"))) }.getOrDefault("")
+
+    /** Pages the stage's row to the move card; the pager's last arrow steps on and wraps round, in either direction of text. */
+    private fun showMoveCard() {
         repeat(12) {
-            if (runCatching { wordsIn(device.findObject(By.res("card-title"))) }.getOrNull() in titles) return
+            if (moveCardShown()) return
             val pager = waitFor(By.res("card-pager"), 2_000) ?: return@repeat
             pager.children.filter { it.isClickable }.lastOrNull()?.click()
             device.waitForIdle()
         }
-        requireSoon("The move card titled one of $titles never came to the stage") { wordsIn(device.findObject(By.res("card-title"))) in titles }
+        requireSoon("The move card never came to the stage") { moveCardShown() }
     }
 
     private fun speaks(tag: String, move: JSONObject, english: String) {
@@ -57,7 +68,10 @@ class LanguagesJourney : TalkJourney() {
         picture("language-$tag-cards")
         val titles = titles(move)
         requireThat(move.getString("title") != english, "The home words the move card's title in $tag")
-        showMoveCard(titles)
+        showMoveCard()
+        fact("The move card's title in $tag") {
+            requireSoon("The move card's title read \"${moveCardTitle()}\", not one of $titles") { moveCardTitle() in titles }
+        }
         val actions = move.getJSONObject("actions")
         requireThat(actions.length() == 2, "The move card offers Apply move and Not now: $actions")
         for (id in actions.keys()) {
@@ -70,10 +84,11 @@ class LanguagesJourney : TalkJourney() {
             val notNow = actions.keys().asSequence().first { it.startsWith("not-now") }
             waitUntilEnabled(By.res("card-action-$notNow"), "Not now")
             tap(By.res("card-action-$notNow"))
-            requireSoon("The answered move card stayed") { wordsIn(device.findObject(By.res("card-title"))) !in titles }
+            requireSoon("The answered move card stayed") { !moveCardShown() }
             home("move-card-past")
             fact("The past move card keeps its title, buttons and ending in $tag") {
-                requireSoon("The past move card never showed") { wordsIn(device.findObject(By.res("card-title"))) in titles }
+                requireSoon("The past move card never showed") { moveCardShown() }
+                requireSoon("The past move card's title read \"${moveCardTitle()}\", not one of $titles") { moveCardTitle() in titles }
                 for (id in actions.keys()) {
                     requireWords(By.res("card-action-$id"), actions.getString(id), "The past move card's $id button")
                     requireThat(!control(requireVisible(By.res("card-action-$id"))).isEnabled, "A past card's $id button is pressable")

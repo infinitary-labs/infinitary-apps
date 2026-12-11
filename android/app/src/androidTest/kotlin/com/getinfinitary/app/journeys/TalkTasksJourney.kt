@@ -119,6 +119,9 @@ class TalkTasksJourney : TalkJourney() {
         }
         tap(By.res("record-back"))
         requireThat(waitForGone(By.res("record-start-notice")), "The record stayed open")
+        // The iPhone's next step presses the harbour row at once: its Backlog is still open when the record closes.
+        fact("Back from the record, Backlog is still open") { requireVisible(By.res("task-phone-work"), "the harbour row under Backlog after the record closed") }
+        if (!exists(By.res("task-phone-work"))) tap(By.res("group-backlog"))
     }
 
     /** Pin lists a row once, under Pinned above every group, and Unpin lists it under its state again. */

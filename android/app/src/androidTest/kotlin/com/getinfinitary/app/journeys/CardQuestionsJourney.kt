@@ -4,6 +4,7 @@ import android.graphics.Rect
 import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -193,27 +194,30 @@ class CardQuestionsJourney : TalkJourney() {
 
     private fun batchSetupAddsTheTickedProject() {
         showCard(home("batch-setup-card").getString("title"))
-        requireWordsOnPage("alpha-service", "the alpha-service row", 20_000)
-        requireWordsOnPage("beta-cli", "the beta-cli row")
+        fact("The batch card lists both projects") {
+            requireWordsOnPage("alpha-service", "the alpha-service row", 20_000)
+            requireWordsOnPage("beta-cli", "the beta-cli row")
+        }
         fact("The batch row carries its note") { requireWordsOnPage("Main service", "alpha-service's note") }
         picture("card-questions-batch-setup")
-        reveal(By.textStartsWith("Suggested"), "alpha-service's suggested settings").click()
-        reveal(By.text("Quick"), "the Quick rigor in alpha-service's settings").click()
-        reveal(By.text("beta-cli"), "the beta-cli row").click()
-        waitUntilEnabled(By.res("card-action-add"), "Add projects")
-        reveal(By.res("card-action-add"), "Add projects").click()
-        var result = home("batch-setup-result", method = "GET")
-        requireSoon("Batch setup never finished: $result", 20_000) {
-            result = home("batch-setup-result", method = "GET")
-            result.optBoolean("done")
+        var result: JSONObject? = null
+        fact("Add projects with alpha-service at Quick and beta-cli unticked finishes the batch") {
+            reveal(By.textStartsWith("Suggested"), "alpha-service's suggested settings").click()
+            reveal(By.text("Quick"), "the Quick rigor in alpha-service's settings").click()
+            reveal(By.text("beta-cli"), "the beta-cli row").click()
+            waitUntilEnabled(By.res("card-action-add"), "Add projects")
+            reveal(By.res("card-action-add"), "Add projects").click()
+            requireSoon("Batch setup never finished", 20_000) {
+                home("batch-setup-result", method = "GET").also { result = it }.optBoolean("done")
+            }
         }
-        val repos = objects(result.getJSONArray("repos"))
         fact("Only the ticked project is added, with the chosen setting") {
+            val repos = objects(requireNotNull(result) { "The batch never answered" }.getJSONArray("repos"))
             requireThat(repos.size == 1, "Expected only the ticked project to be added: $repos")
             requireThat(repos[0].optString("name") == "alpha-service" && repos[0].optString("rigor") == "quick", "Added $repos")
         }
-        val rows = objects(result.getJSONArray("rows"))
         fact("Both batch rows have their outcome") {
+            val rows = objects(requireNotNull(result) { "The batch never answered" }.getJSONArray("rows"))
             requireThat(rows.map { it.optString("name") to it.optString("outcome") } == listOf("alpha-service" to "added", "beta-cli" to "not-ticked"), "Outcomes $rows")
         }
     }

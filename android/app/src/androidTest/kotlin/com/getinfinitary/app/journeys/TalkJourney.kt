@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.LocaleList
 import android.os.SystemClock
 import android.provider.MediaStore
+import android.util.Log
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -75,6 +76,8 @@ abstract class TalkJourney : Journey() {
     // A test that changed the emulator's own settings puts them back: the job's next journey, perhaps another area's,
     // runs on the same emulator, and the runner reinstalls only the app.
     @After fun putTheEmulatorBack() {
+        // A step outside a fact that stops the journey leaves its missed facts unreported; the log keeps their names.
+        for (one in missed) Log.w("TalkJourney", "missed fact: ${one.lineSequence().take(2).joinToString(" | ")}")
         device.executeShellCommand("cmd uimode night no")
         runCatching { device.setOrientationNatural(); device.unfreezeRotation() }
     }
@@ -232,12 +235,17 @@ abstract class TalkJourney : Journey() {
         runCatching { scroller.scroll(Direction.UP, 4f) }
         repeat(REVEAL_STEPS) {
             shown()?.let { return it }
-            val moved = runCatching { cardScroller()?.scroll(Direction.DOWN, 0.4f) ?: false }.getOrDefault(false)
+            // UiObject2.scroll's answer reads a Compose scroll as finished after its first step, so the step is judged by
+            // whether the card's parts moved.
+            val before = cardPlaces()
+            runCatching { cardScroller()?.scroll(Direction.DOWN, 0.4f) }
             device.waitForIdle()
-            if (!moved) return shown() ?: requireVisible(selector, why)
+            if (cardPlaces() == before) return shown() ?: requireVisible(selector, why)
         }
         return requireVisible(selector, why)
     }
+
+    private fun cardPlaces(): List<Rect> = runCatching { cardScroller()?.children?.map { it.visibleBounds }.orEmpty() }.getOrDefault(emptyList())
 
     protected fun inScreen(bounds: Rect): Boolean =
         bounds.left >= -1 && bounds.top >= -1 && bounds.right <= device.displayWidth + 1 && bounds.bottom <= device.displayHeight + 1

@@ -332,9 +332,12 @@ class CharacterAndPastChoicesJourney : TalkJourney() {
             requireAbsent(By.res("photos-button"), "The picker closed on a press-and-hold")
             picture("photo-picker-preview")
         }
-        // The preview covers the picker's grid, and Back closes it there.
-        if (!exists(PICKED_PHOTO)) device.pressBack()
-        requireVisible(PICKED_PHOTO, "the photo once the preview closed").click()
+        // The preview draws the photo across the screen over the picker's grid, and its own Add or Done leaves without a
+        // pick; Back returns to the grid, where a tile is drawn well under half the screen's width.
+        fun previewing() = device.findObjects(PICKED_PHOTO).any { it.visibleBounds.width() > device.displayWidth / 2 }
+        if (previewing()) device.pressBack()
+        requireSoon("The photo's preview never closed") { !previewing() && exists(PICKED_PHOTO) }
+        device.findObject(PICKED_PHOTO).click()
         waitFor(PICKER_ADD, 5_000)?.click()
         fact("After the preview one more tap chooses the photo") {
             requireSoon("The photo's chip never showed", 30_000) { count(By.res("photo-chip")) > before }

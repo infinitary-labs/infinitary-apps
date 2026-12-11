@@ -18,6 +18,7 @@ export type AndroidPartRow = {
 const TASK_LIST_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TaskListJourney.kt";
 const KEYBOARD_PROBE = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/KeyboardJourney.kt";
 const CARD_BODY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CardBodyJourney.kt";
+const TALK_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TalkJourney.kt";
 
 export const ANDROID_PARTS = [
   // The words a count is told in on Android's own ICU, and Arabic's direction: an Android-only device check.
@@ -67,6 +68,14 @@ export const ANDROID_PARTS = [
   { name: "keyboard-scrolling", test: "com.getinfinitary.app.journeys.KeyboardScrollingJourney", iphone: "keyboard-scrolling", owns: [KEYBOARD_PROBE, CARD_BODY] },
   { name: "keyboard-ways-out", test: "com.getinfinitary.app.journeys.KeyboardWaysOutJourney", iphone: "keyboard-ways-out", owns: [KEYBOARD_PROBE, CARD_BODY] },
   { name: "body-field", test: "com.getinfinitary.app.journeys.BodyFieldJourney", iphone: "body-field", owns: [KEYBOARD_PROBE, CARD_BODY] },
+  // The iPhone's talk parts: they share `TalkJourney`, which stands the emulator's night mode, rotation and app language
+  // in for the simulator controls, so a change to it reaches these parts alone.
+  { name: "card-questions", test: "com.getinfinitary.app.journeys.CardQuestionsJourney", iphone: "card-questions", owns: [TALK_JOURNEY] },
+  { name: "languages", test: "com.getinfinitary.app.journeys.LanguagesJourney", iphone: "languages", owns: [TALK_JOURNEY] },
+  { name: "talk-tasks", test: "com.getinfinitary.app.journeys.TalkTasksJourney", iphone: "talk-tasks", owns: [TALK_JOURNEY] },
+  { name: "cards-carried", test: "com.getinfinitary.app.journeys.CardsCarriedJourney", iphone: "cards-carried", owns: [TALK_JOURNEY] },
+  { name: "talk-compose", test: "com.getinfinitary.app.journeys.TalkComposeJourney", iphone: "talk-compose", owns: [TALK_JOURNEY] },
+  { name: "rest", test: "com.getinfinitary.app.journeys.CharacterAndPastChoicesJourney", iphone: "rest", owns: [TALK_JOURNEY] },
 ] as const satisfies readonly AndroidPartRow[];
 
 export type AndroidPart = (typeof ANDROID_PARTS)[number]["name"];

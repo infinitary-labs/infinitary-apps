@@ -3068,21 +3068,19 @@ export async function startPhoneHome(
           // The previous journey's crew note is obsolete for this fixture. Its author withdraws it:
           // reading this ordinary note would wake that crew and produce another Rivet count card.
           for (const card of await core.dispatch("inf:cards:list", [])) {
-            if (card.author === "firstmate")
+            const crew = card.author === "crewmate" ? card.taskId : undefined;
+            if (card.author === "firstmate" || crew)
               core.services.supervisor.closeCard(
                 card.id,
-                { kind: "firstmate" },
-                "Character fixture",
-              );
-            else if (card.author === "crewmate" && card.taskId)
-              core.services.supervisor.closeCard(
-                card.id,
-                { kind: "crewmate", taskId: card.taskId },
+                crew ? { kind: "crewmate", taskId: crew } : { kind: "firstmate" },
                 "Character fixture",
               );
           }
-          const remaining = await core.dispatch("inf:cards:list", []);
-          if (remaining.length) throw new Error("The character fixture did not empty the stage");
+          // A card the phone saw stays ended on the stage (INF-3071); closing it tells nobody.
+          for (const card of await core.dispatch("inf:cards:list", []))
+            if (card.ended) await core.dispatch("inf:cards:close", [card.id]);
+          const remaining = (await core.dispatch("inf:cards:list", [])).map((card) => card.author);
+          if (remaining.length) throw new Error(`The stage keeps cards by ${remaining.join(", ")}`);
           result = { text: FM_SEAT_HOLD_MARKER, cards: remaining.length, busy: firstmateBusy };
           observations.push({ check: "character-fixture", result });
           break;
@@ -3196,7 +3194,7 @@ export async function startPhoneHome(
           result = { ok: true };
           break;
         case "POST reply-reading-fixture":
-          result = seedReplyReading(core.services.tasks);
+          result = seedReplyReading(core.services.tasks, core.services.broadcastEvent);
           break;
         case "POST talk-fixture":
           result = seedTalkFixture(core.services.tasks, heroId);

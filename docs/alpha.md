@@ -124,7 +124,7 @@ A Linux installation updates through the one update reader (`src/core/update/upd
 - **A deb or an rpm with no password.**
   Each package ships its own updater, which a person may let run with no password once (`docs/linux-packages.md`, "Updates with no password").
   While Install asks for the password, the Version row offers a tick beside it that gives that yes with the install's one password prompt, and the one line that gives it at the computer, with Copy.
-  Once given, Install asks nothing: the app saves the crew's work and runs the updater through `sudo -n` with its channel and the version offered, which it installs only while it is that channel's newest published package, and the app writes its channel marker with that version and starts again; a newer version published meanwhile installs nothing and says to check again (`src/core/update/rootUpdater.ts`).
+  Once given, Install asks nothing: the app saves the crew's work and runs the updater through `sudo -n` with its channel and the version offered, which it installs from the release source's own published files (still the version offered when a newer one was published meanwhile), and the app writes its channel marker with that version and starts again (`src/core/update/rootUpdater.ts`).
   The row then says updates install with no password, with Turn off, which removes the rule with no password.
   A pressed check reads the rule again, so a line run at a terminal shows at once; otherwise the reader reads it at most every 30 seconds.
 - **An AppImage.**

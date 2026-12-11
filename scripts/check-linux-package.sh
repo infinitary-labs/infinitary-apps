@@ -257,7 +257,8 @@ container_without_sandbox() {
 # itself checks, and nothing more; Turn off removes the rule with no
 # password; removing the package removes a rule left on; and, with the
 # package installed again and allowed, the updater runs with no password,
-# refuses a version that is not its channel's newest, and installs the newest
+# says a version not newer than its own is not newer, refuses a newer version
+# the release source does not publish, and installs its channel's newest
 # published package or says nothing is newer.
 # The account is a test one, tester. It runs after the journey, as the
 # updater may replace the package with a published one.
@@ -306,12 +307,18 @@ echo "rule checks: passed"'
 # shellcheck disable=SC2016 # the shell in the box expands it
 UPDATER_RUN="$AS_TESTER"'
 env PKEXEC_UID="$uid" "$allow" on >/dev/null
-# A version the channel does not publish as its newest installs nothing, and the refusal names the newest.
+# A version not newer than the installed one installs nothing and reads nothing.
 code=0; as_tester "sudo -n $updater $channel 0.0.1" > /tmp/updater.log 2>&1 || code=$?
 cat /tmp/updater.log; echo "updater exit: $code"
-[ "$code" = 4 ] || { echo "the updater did not refuse a version that is not the newest" >&2; exit 1; }
-newest="$(sed -n "s/^infinitary:problem=the $channel channel.s newest is \([^ ,]*\), not 0\.0\.1$/\1/p" /tmp/updater.log)"
-[ -n "$newest" ] || { echo "the refusal named no newest version" >&2; exit 1; }
+[ "$code" = 3 ] && grep -q "^infinitary:current=" /tmp/updater.log || { echo "the updater did not refuse an older version" >&2; exit 1; }
+# A newer version the release source does not publish installs nothing.
+code=0; as_tester "sudo -n $updater $channel 999.0.0" > /tmp/updater.log 2>&1 || code=$?
+cat /tmp/updater.log; echo "updater exit: $code"
+[ "$code" = 6 ] || { echo "the updater did not refuse a version the release source does not publish" >&2; exit 1; }
+# The newest version on the channel, read from the release source the updater names.
+base="$(sed -n "s/^DOWNLOAD_BASE = \"\(https:[^\"]*\)\"$/\1/p" "$updater")"
+newest="$(python3 -I -c "import json, sys, urllib.request; print(json.load(urllib.request.urlopen(sys.argv[1], timeout=60))[\"channels\"][sys.argv[2]][\"version\"])" "${base}feeds/infinitary-builds.json" "$channel")"
+[ -n "$newest" ] || { echo "the release source named no newest version" >&2; exit 1; }
 code=0; as_tester "sudo -n $updater $channel $newest" > /tmp/updater.log 2>&1 || code=$?
 cat /tmp/updater.log; echo "updater exit: $code"
 case "$code" in

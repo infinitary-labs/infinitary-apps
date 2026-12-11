@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderUpdater } from "../../../packaging/linux/render-updater.mjs";
+import { PACKAGE_ENDINGS } from "../../../scripts/linux-recipes";
 import { waitCap } from "../../../tests/helpers/budgets";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { rootInstallScript } from "./rootInstall";
@@ -15,10 +16,11 @@ import { rootInstallScript } from "./rootInstall";
 // tests/fixtures/updater-harness.py, which stands in only its network, root
 // install, chip and kind file:
 //
-// 1. It installs only the version it was given, when the release source
-//    publishes it as its channel's newest and it is newer than the installed
-//    one, from that release's own folder, and only bytes matching the
-//    published SHA-256.
+// 1. It installs only the version it was given, newer than the installed
+//    one, and only a package the release source published for it: the
+//    builds file's entry when its channel names that version as newest, from
+//    that release's own folder, or else that version's own release file, and
+//    only bytes matching the SHA-256 published for it.
 // 2. No argument or environment value changes where it downloads from.
 
 // Integration budget (docs/test-cohorts.md): each describe runs the program in Python.
@@ -52,6 +54,8 @@ type Case = {
   kind: "deb" | "rpm";
   builds: string | null;
   served: string;
+  /** Text served at each `.sha256` address; any other answers 404. */
+  sidecars?: Record<string, string>;
 };
 type Answer = {
   code: number;
@@ -160,8 +164,9 @@ const CHECKSUMS: { name: string; sha256: string }[] = [
 describe("the package's own updater, as the package renders it", () => {
   // Bounded check: every installed version × published version × channel ×
   // version given × address × checksum × served bytes below, on a deb,
-  // 18,432 cases.
-  it("installs only the version given, when its channel publishes it as newest, newer than its own, from that release, matching its SHA-256", () => {
+  // 18,432 cases. No release file is published beside them, so a version the
+  // channel does not name as newest has nothing else to install from.
+  it("installs the version given as its channel's newest only when newer than its own, from that release, matching its SHA-256", () => {
     let installed = 0;
     for (const [at, own] of INSTALLED.entries()) {
       const program = rendered(own);
@@ -223,6 +228,109 @@ describe("the package's own updater, as the package renders it", () => {
     // Counted from PUBLISHED, each with its two matching checksums: from 0.8.20,
     // stable takes 4 and alpha 5; from 0.8.20-alpha.3, stable takes 5 and alpha 8.
     expect(installed).toBe(2 * (4 + 5) + 2 * (5 + 8));
+  });
+
+  // Bounded check: every installed version × version given × channel ×
+  // checksum file × served bytes below, on a deb whose channel's newest is
+  // another version, 1,440 cases.
+  it("installs a version its channel no longer names as newest only when newer than its own, from its own release file, matching the SHA-256 published beside it", () => {
+    const newest = "2.0.0";
+    const file = (version: string) => `infinitary-${version}-linux${PACKAGE_ENDINGS.x64.deb}`;
+    const release = (version: string) => `${BASE}releases/v${version}/${file(version)}`;
+    const SIDECARS: { name: string; text: ((version: string) => string) | null }[] = [
+      { name: "none", text: null },
+      { name: "published", text: (v) => `${sha(PACKAGE)}  ${file(v)}\n` },
+      { name: "another file's", text: (v) => `${sha(TAMPERED)}  ${file(v)}\n` },
+      { name: "names another file", text: () => `${sha(PACKAGE)}  infinitary.deb\n` },
+      { name: "upper case", text: (v) => `${sha(PACKAGE).toUpperCase()}  ${file(v)}\n` },
+    ];
+    let installed = 0;
+    for (const [at, own] of INSTALLED.entries()) {
+      const program = rendered(own);
+      const cases: Case[] = [];
+      const expected: (string | null)[] = [];
+      for (const published of PUBLISHED)
+        for (const channel of ["stable", "alpha"] as const)
+          for (const sidecar of SIDECARS)
+            for (const served of [PACKAGE, TAMPERED]) {
+              const given = published.version;
+              cases.push({
+                argv: ["infinitary-update", channel, given],
+                env: {},
+                machine: "x86_64",
+                kind: "deb",
+                builds: buildsFile(channel, newest, "x64", "deb", {
+                  url: release(newest),
+                  sha256: sha(PACKAGE),
+                }),
+                served: hex(served),
+                ...(sidecar.text
+                  ? { sidecars: { [`${release(given)}.sha256`]: sidecar.text(given) } }
+                  : {}),
+              });
+              const carried =
+                published.stable === true || (published.stable === false && channel === "alpha");
+              const matches =
+                (sidecar.name === "published" && served === PACKAGE) ||
+                (sidecar.name === "another file's" && served === TAMPERED);
+              expected.push(carried && published.newer[at] && matches ? given : null);
+            }
+      const answers = runCases(program, cases);
+      for (const [index, answer] of answers.entries()) {
+        const version = expected[index];
+        const described = JSON.stringify({ own, case: cases[index], answer });
+        if (version === null) {
+          expect(answer.installs, described).toEqual([]);
+          expect(answer.code, described).not.toBe(0);
+        } else {
+          installed++;
+          expect(answer.opened, described).toEqual([
+            BUILDS_URL,
+            `${release(version)}.sha256`,
+            release(version),
+          ]);
+          expect(answer.installs, described).toHaveLength(1);
+          expect(answer.out, described).toContain(`infinitary:installed=${version}\n`);
+          expect(answer.code, described).toBe(0);
+        }
+      }
+    }
+    // The same versions as the newest-route check above, each with its two matching checksum files.
+    expect(installed).toBe(2 * (4 + 5) + 2 * (5 + 8));
+  });
+
+  it("names a version's own release file by this computer's chip and this package's kind", () => {
+    const program = rendered("0.8.20");
+    const cases: Case[] = [];
+    const files: string[] = [];
+    for (const [machine, chip] of [
+      ["x86_64", "x64"],
+      ["aarch64", "arm64"],
+    ] as const)
+      for (const kind of ["deb", "rpm"] as const) {
+        const url = `${BASE}releases/v0.8.21/infinitary-0.8.21-linux${PACKAGE_ENDINGS[chip][kind]}`;
+        files.push(url);
+        cases.push({
+          argv: ["infinitary-update", "stable", "0.8.21"],
+          env: {},
+          machine,
+          kind,
+          builds: buildsFile("stable", "0.9.0", chip, kind, {
+            url: `${BASE}releases/v0.9.0/infinitary-0.9.0-linux${PACKAGE_ENDINGS[chip][kind]}`,
+            sha256: sha(PACKAGE),
+          }),
+          served: hex(PACKAGE),
+          sidecars: { [`${url}.sha256`]: `${sha(PACKAGE)}  ${url.split("/").pop()}\n` },
+        });
+      }
+    const answers = runCases(program, cases);
+    expect(answers.map((answer) => answer.opened.at(-1))).toEqual(files);
+    expect(answers.map((answer) => answer.installs.map((install) => install.kind))).toEqual([
+      ["deb"],
+      ["rpm"],
+      ["deb"],
+      ["rpm"],
+    ]);
   });
 
   it("installs only the build published for this computer's chip and this package's kind", () => {

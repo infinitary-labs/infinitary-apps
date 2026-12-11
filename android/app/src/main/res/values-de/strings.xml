@@ -7918,7 +7918,6 @@
     <string name="updateRootNoBuild">Die Release-Quelle nennt kein Paket, das dieser Computer installieren kann, daher wurde nichts installiert.</string>
     <string name="updateRootNoPrompt">Dieser Computer konnte nicht nach deinem Passwort fragen, daher wurde nichts installiert.</string>
     <string name="updateRootNoSudo">Dieser Computer hat kein sudo, daher fragen Updates weiter nach deinem Passwort. Es wurde nichts installiert.</string>
-    <string name="updateRootNotNewest">Version %1$s ist auf diesem Kanal nicht mehr die neueste, daher wurde nichts installiert. Such noch einmal nach Updates.</string>
     <string name="updateRootNothingNewer">Die Release-Quelle veröffentlicht auf diesem Kanal gerade nichts Neueres, daher wurde nichts installiert.</string>
     <string name="updateRootPromptClosed">Die Passwortabfrage wurde geschlossen, daher wurde nichts installiert.</string>
     <string name="updateRootRuleRefused">sudo auf diesem Computer hat die Regel abgelehnt, daher fragen Updates weiter nach deinem Passwort. Es wurde nichts installiert.</string>

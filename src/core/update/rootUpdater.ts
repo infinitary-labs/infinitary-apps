@@ -10,8 +10,8 @@ import { UpdateInstallProblem } from "./updateDownload";
 /**
  * Updates with no password (docs/linux-packages.md, "Updates with no
  * password"). The Ubuntu and Fedora packages ship a program only root owns,
- * `infinitary-update`, that installs its channel's newest published package
- * and nothing else (packaging/linux/updater/). One yes, the person's
+ * `infinitary-update`, that installs only a published version it is given,
+ * newer than the installed one, and nothing else (packaging/linux/updater/). One yes, the person's
  * password asked once through `infinitary-allow-updates on`, writes a sudo
  * rule that lets their account run it with no password; from then on an
  * install, and a work computer's update over its connection, runs it
@@ -21,7 +21,6 @@ import { UpdateInstallProblem } from "./updateDownload";
 
 /** `infinitary-update`'s own exits (packaging/linux/updater/infinitary-update). */
 const UPDATER_CURRENT = 3;
-const UPDATER_NOT_NEWEST = 4;
 const UPDATER_SOURCE = 5;
 const UPDATER_NO_BUILD = 6;
 const UPDATER_DOWNLOAD = 7;
@@ -68,8 +67,8 @@ export type RootUpdater = {
   /** Removes the rule with no password, as the rule itself allows. */
   turnOff: () => Promise<void>;
   /**
-   * Installs exactly `version` with no password, once the channel publishes
-   * it as its newest, and answers the version installed; throws what stopped it.
+   * Installs exactly `version` with no password, once the release source
+   * publishes it, and answers the version installed; throws what stopped it.
    */
   run: (channel: UpdateChannel, version: string) => Promise<string | null>;
 };
@@ -181,8 +180,6 @@ export function createRootUpdater(options: RootUpdaterOptions): RootUpdater {
       switch (ran.code) {
         case UPDATER_CURRENT:
           throw new UpdateInstallProblem(m.updateRootNothingNewer());
-        case UPDATER_NOT_NEWEST:
-          throw new UpdateInstallProblem(m.updateRootNotNewest({ version }));
         case UPDATER_SOURCE:
           throw new UpdateInstallProblem(m.updateRootSourceUnreadable());
         case UPDATER_NO_BUILD:

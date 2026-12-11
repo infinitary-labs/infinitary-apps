@@ -89,8 +89,8 @@ trap 'rm -f "$next"' EXIT
 cat > "$next" <<EOF
 $MARK for $user
 # Written by $SELF on $user's yes. It lets $user install the Infinitary
-# version they chose, once published as its channel's newest, with no
-# password. Turn it off in Infinitary's Settings or with: sudo $SELF off
+# version they chose, once published and newer than the installed one,
+# with no password. Turn it off in Infinitary's Settings or with: sudo $SELF off
 # Removing the infinitary package removes it.
 Defaults!$UPDATER !requiretty
 $user ALL=(root) NOPASSWD: $UPDATER check, $UPDATER stable *, $UPDATER alpha *, $SELF off

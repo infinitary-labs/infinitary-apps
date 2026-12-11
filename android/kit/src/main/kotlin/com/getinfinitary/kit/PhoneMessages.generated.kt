@@ -7189,7 +7189,6 @@ object PhoneMessages {
     fun `updateRootNoBuild`(): String = PhoneWords.format("updateRootNoBuild", listOf())
     fun `updateRootNoPrompt`(): String = PhoneWords.format("updateRootNoPrompt", listOf())
     fun `updateRootNoSudo`(): String = PhoneWords.format("updateRootNoSudo", listOf())
-    fun `updateRootNotNewest`(`version`: String): String = PhoneWords.format("updateRootNotNewest", listOf(`version`))
     fun `updateRootNothingNewer`(): String = PhoneWords.format("updateRootNothingNewer", listOf())
     fun `updateRootPromptClosed`(): String = PhoneWords.format("updateRootPromptClosed", listOf())
     fun `updateRootRuleRefused`(): String = PhoneWords.format("updateRootRuleRefused", listOf())

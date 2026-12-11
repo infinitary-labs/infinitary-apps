@@ -7918,7 +7918,6 @@
     <string name="updateRootNoBuild">The release source names no package this computer can install, so nothing was installed.</string>
     <string name="updateRootNoPrompt">This computer could not ask for your password, so nothing was installed.</string>
     <string name="updateRootNoSudo">This computer has no sudo, so updates keep asking for your password. Nothing was installed.</string>
-    <string name="updateRootNotNewest">Version %1$s is no longer the newest on this channel, so nothing was installed. Check for updates again.</string>
     <string name="updateRootNothingNewer">The release source publishes nothing newer on this channel now, so nothing was installed.</string>
     <string name="updateRootPromptClosed">The password prompt was closed, so nothing was installed.</string>
     <string name="updateRootRuleRefused">This computer\'s sudo refused the rule, so updates keep asking for your password. Nothing was installed.</string>

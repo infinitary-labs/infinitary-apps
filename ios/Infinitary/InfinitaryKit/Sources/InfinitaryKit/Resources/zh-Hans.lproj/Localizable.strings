@@ -6940,7 +6940,6 @@
 "updateRootNoBuild" = "发布源中没有这台电脑能安装的包，因此未安装任何内容。";
 "updateRootNoPrompt" = "这台电脑无法请求你的密码，因此未安装任何内容。";
 "updateRootNoSudo" = "这台电脑没有 sudo，因此更新仍需要你的密码。未安装任何内容。";
-"updateRootNotNewest" = "版本 %1$@ 已不再是此频道的最新版本，因此未安装任何内容。请再次检查更新。";
 "updateRootNothingNewer" = "目前发布源在此频道上没有更新的版本，因此未安装任何内容。";
 "updateRootPromptClosed" = "密码提示已关闭，因此未安装任何内容。";
 "updateRootRuleRefused" = "这台电脑的 sudo 拒绝了该规则，因此更新仍需要你的密码。未安装任何内容。";

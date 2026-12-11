@@ -6940,7 +6940,6 @@
 "updateRootNoBuild" = "Nguồn phát hành không có gói nào máy tính này cài được, nên chưa có gì được cài đặt.";
 "updateRootNoPrompt" = "Máy tính này không hỏi được mật khẩu, nên chưa có gì được cài đặt.";
 "updateRootNoSudo" = "Máy tính này không có sudo, nên các bản cập nhật vẫn yêu cầu mật khẩu. Chưa có gì được cài đặt.";
-"updateRootNotNewest" = "Phiên bản %1$@ không còn là bản mới nhất trên kênh này, nên chưa có gì được cài đặt. Hãy kiểm tra cập nhật lại.";
 "updateRootNothingNewer" = "Hiện nguồn phát hành không có bản nào mới hơn trên kênh này, nên chưa có gì được cài đặt.";
 "updateRootPromptClosed" = "Hộp nhập mật khẩu đã bị đóng, nên chưa có gì được cài đặt.";
 "updateRootRuleRefused" = "sudo của máy tính này đã từ chối quy tắc, nên các bản cập nhật vẫn yêu cầu mật khẩu. Chưa có gì được cài đặt.";

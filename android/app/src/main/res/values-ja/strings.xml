@@ -7674,7 +7674,6 @@
     <string name="updateRootNoBuild">リリース元に、このコンピューターでインストールできるパッケージがないため、何もインストールしませんでした。</string>
     <string name="updateRootNoPrompt">このコンピューターはパスワードを求められなかったため、何もインストールしませんでした。</string>
     <string name="updateRootNoSudo">このコンピューターには sudo がないため、アップデートでは引き続きパスワードを求めます。何もインストールしませんでした。</string>
-    <string name="updateRootNotNewest">バージョン %1$s はこのチャンネルの最新ではなくなったため、何もインストールしませんでした。もう一度アップデートを確認してください。</string>
     <string name="updateRootNothingNewer">このチャンネルでは今、リリース元に新しいものがないため、何もインストールしませんでした。</string>
     <string name="updateRootPromptClosed">パスワードの入力画面が閉じられたため、何もインストールしませんでした。</string>
     <string name="updateRootRuleRefused">このコンピューターの sudo がルールを受け付けなかったため、アップデートでは引き続きパスワードを求めます。何もインストールしませんでした。</string>

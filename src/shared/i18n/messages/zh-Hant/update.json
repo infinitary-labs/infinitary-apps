@@ -23,7 +23,6 @@
   "updateRootNoBuild": "發布來源中沒有這台電腦能安裝的套件，因此未安裝任何內容。",
   "updateRootNoPrompt": "這台電腦無法要求你的密碼，因此未安裝任何內容。",
   "updateRootNoSudo": "這台電腦沒有 sudo，因此更新仍需要你的密碼。未安裝任何內容。",
-  "updateRootNotNewest": "版本 {version} 已不再是此頻道的最新版本，因此未安裝任何內容。請再次檢查更新。",
   "updateRootNothingNewer": "目前發布來源在此頻道上沒有更新的版本，因此未安裝任何內容。",
   "updateRootPromptClosed": "密碼提示已關閉，因此未安裝任何內容。",
   "updateRootRuleRefused": "這台電腦的 sudo 拒絕了該規則，因此更新仍需要你的密碼。未安裝任何內容。",

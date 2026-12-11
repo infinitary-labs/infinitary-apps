@@ -232,7 +232,7 @@ export type LinuxInstallerOptions = {
  *
  * A deb or rpm whose account may run the package's own updater with no
  * password (docs/linux-packages.md, "Updates with no password") hands the
- * whole install to it instead: it downloads the channel's newest itself,
+ * whole install to it instead: it downloads the version offered itself,
  * checks it and installs it as root, so the app downloads nothing and the
  * system asks nothing. With `allowPasswordFree` the password is asked once
  * to allow it first; a refused or closed prompt installs nothing.

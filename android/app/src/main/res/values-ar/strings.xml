@@ -8894,7 +8894,6 @@
     <string name="updateRootNoBuild">لا يذكر مصدر الإصدارات أي حزمة يستطيع هذا الحاسوب تثبيتها، لذا لم يُثبَّت شيء.</string>
     <string name="updateRootNoPrompt">تعذّر على هذا الحاسوب أن يطلب كلمة مرورك، لذا لم يُثبَّت شيء.</string>
     <string name="updateRootNoSudo">لا يوجد sudo على هذا الحاسوب، لذا تظل التحديثات تطلب كلمة مرورك. لم يُثبَّت شيء.</string>
-    <string name="updateRootNotNewest">لم يعد الإصدار %1$s الأحدث على هذه القناة، لذا لم يُثبَّت شيء. تحقّق من التحديثات مرة أخرى.</string>
     <string name="updateRootNothingNewer">لا ينشر مصدر الإصدارات شيئًا أحدث على هذه القناة الآن، لذا لم يُثبَّت شيء.</string>
     <string name="updateRootPromptClosed">أُغلقت نافذة كلمة المرور، لذا لم يُثبَّت شيء.</string>
     <string name="updateRootRuleRefused">رفض sudo على هذا الحاسوب القاعدة، لذا تظل التحديثات تطلب كلمة مرورك. لم يُثبَّت شيء.</string>

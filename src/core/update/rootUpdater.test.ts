@@ -175,17 +175,8 @@ describe("the package's own updater", () => {
     expect(s.calls()).toEqual([`sudo -n ${ROOT_UPDATER} alpha 0.9.0`]);
   });
 
-  // Review of INF-12012 (F3, the captain's pick): the updater installs only the version clicked, or nothing.
-  it("says the version is no longer the newest when the channel moved on", async () => {
-    const s = system({ code: 4, out: "infinitary:newest=0.9.1\n", err: "" });
-    s.allow();
-    await expect(s.root.run("stable", "0.9.0")).rejects.toThrow(
-      m.updateRootNotNewest({ version: "0.9.0" }),
-    );
-  });
-
   it("says nothing newer is published when the updater refuses to go back or reinstall", async () => {
-    const s = system({ code: 3, out: "infinitary:current=0.9.0 newest=0.9.0\n", err: "" });
+    const s = system({ code: 3, out: "infinitary:current=0.9.0 given=0.9.0\n", err: "" });
     s.allow();
     await expect(s.root.run("stable", "0.9.0")).rejects.toThrow(m.updateRootNothingNewer());
   });

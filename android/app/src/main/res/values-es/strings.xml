@@ -8162,7 +8162,6 @@
     <string name="updateRootNoBuild">La fuente de versiones no indica ningún paquete que esta computadora pueda instalar, así que no se instaló nada.</string>
     <string name="updateRootNoPrompt">Esta computadora no pudo pedir tu contraseña, así que no se instaló nada.</string>
     <string name="updateRootNoSudo">Esta computadora no tiene sudo, así que las actualizaciones siguen pidiendo tu contraseña. No se instaló nada.</string>
-    <string name="updateRootNotNewest">La versión %1$s ya no es la más nueva en este canal, así que no se instaló nada. Vuelve a buscar actualizaciones.</string>
     <string name="updateRootNothingNewer">La fuente de versiones no publica nada más nuevo en este canal ahora, así que no se instaló nada.</string>
     <string name="updateRootPromptClosed">Se cerró la solicitud de contraseña, así que no se instaló nada.</string>
     <string name="updateRootRuleRefused">El sudo de esta computadora rechazó la regla, así que las actualizaciones siguen pidiendo tu contraseña. No se instaló nada.</string>

@@ -27,7 +27,10 @@ A crewmate session is served `generate_image`, and one line saying it may make p
 
 OpenAI's Free plans make no pictures; the Codex usage reading names them `free` or `free_workspace` (`isFreePlan`).
 A plan not yet read is not called Free, and the provider's own refusal then stops the call.
-A request refused for the account's plan marks that account (`PlanRefusals`, `src/core/image/imageService.ts`) until its plan reading changes: the computer whose account it is keeps the mark while the app runs, and serves and tries that account no more meanwhile.
+A request refused for the account's plan marks that account (`PlanRefusals`, `src/core/image/imageService.ts`) until its plan reading changes, for as long as the app runs; the computer whose account it is keeps the mark and tries that account no more meanwhile.
+Here the mark also stops serving the tool and showing the Codex row for that account.
+On a computer that runs work the home decides serving and the row from that computer's own readings, which carry no marks, so a marked account there keeps the tool, its line and the row, and each call there answers with the plan words and sends nothing.
+After an app restart the marks are gone, so one more request per marked account goes out before its refusal marks it again.
 
 The allowance is read at each call, not when the session opens: an account may make a picture only while its allowance is left or it keeps going on credits (`imageAccountDraws`, `answersOnCredits`).
 

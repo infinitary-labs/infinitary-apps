@@ -86,9 +86,11 @@ export type ImageServiceOptions = {
 
 /**
  * The accounts a picture request met OpenAI's refusal for the plan on, each
- * with its plan reading then: such an account is not served again until
+ * with its plan reading then: such an account is not tried again until
  * that reading changes (INF-11689's approved plan, item 2). Kept by the
- * computer whose accounts they are, for as long as the app runs.
+ * computer whose accounts they are, for as long as the app runs. Only the
+ * home's own marks also stop serving the tool: the home decides serving for
+ * a computer that runs work from that computer's readings, which carry none.
  */
 export class PlanRefusals {
   private readonly marks = new Map<string, string | undefined>();

@@ -365,13 +365,14 @@ describe("generate_image's accounts", () => {
 
   it("writes nothing when Codex answers with something that is not a PNG", async () => {
     const cwd = folder();
-    const jpeg = readFileSync(
+    // A real PNG cut short of its IEND chunk: not a whole PNG.
+    const whole = readFileSync(
       join(__dirname, "../../../tests/fixtures/before-after-pictures/d376baa0bcd6124d.png"),
     );
     const { options } = world(
       () => ({}),
       () => [{ id: "acct-a", enabled: true, plan: "plus", spent: false, onCredits: false }],
-      () => ({ picture: jpeg.subarray(0, jpeg.length - 12).toString("base64") }),
+      () => ({ picture: whole.subarray(0, whole.length - 12).toString("base64") }),
     );
     const answer = await generateImage(
       options,

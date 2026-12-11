@@ -117,8 +117,9 @@ function seed(userDataDir: string) {
   const sessions = crewmateSessionsDir(appPathsFor(userDataDir), harbour.id);
   mkdirSync(sessions, { recursive: true });
   const iso = (minutes: number) => new Date(at(minutes)).toISOString();
+  const sessionFile = join(sessions, `${iso(5).replace(/[:.]/g, "-")}_pi-harbour.jsonl`);
   writeFileSync(
-    join(sessions, `${iso(5).replace(/[:.]/g, "-")}_pi-harbour.jsonl`),
+    sessionFile,
     `${[
       { type: "session", version: 3, id: "pi-harbour", cwd: "/work/harbour" },
       {
@@ -135,6 +136,9 @@ function seed(userDataDir: string) {
       .map((line) => JSON.stringify(line))
       .join("\n")}\n`,
   );
+  // A started task with neither a conversation nor a working copy is a start
+  // that never began, which launch returns to the queue.
+  tasks.turns.setSessionFile(harbour.id, sessionFile);
   // The turn ended: idle, so the record offers Close as done. No idle clock
   // is set, so the idle ladder starts one at launch rather than nudging.
   clock = at(30);

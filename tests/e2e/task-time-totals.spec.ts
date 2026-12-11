@@ -54,6 +54,8 @@ function weekCardBody(): string {
     // Which mount of the frame drew it, so a redraw reads apart from a fresh mount.
     "document.querySelector('[data-mount]').dataset.mount = String(Math.random());" +
     `inf.subscribe("sql", { sql: ${JSON.stringify(WEEK_QUERY)}, params: [since] }, function (value) {` +
+    // A refused read arrives as a value, `{ refused, message }`, never as an error.
+    "if (value.refused) { document.querySelector('[data-refused]').textContent = value.refused; return; }" +
     "var most = 1, tasks = 0; answers += 1;" +
     "document.querySelector('[data-answers]').textContent = String(answers);" +
     "value.rows.forEach(function (row) { most = Math.max(most, row.minutes); tasks = Math.max(tasks, row.tasks); });" +

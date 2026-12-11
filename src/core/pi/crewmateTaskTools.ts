@@ -125,7 +125,7 @@ export function reportToolDescription(mode?: AppToolWordsMode): string {
     "For new outcomes, lead with the result in a few plain sentences.",
     `Not progress (${appTool("note_progress", mode)}) or repeated reports.`,
     "Autonomy on: at green, show the merge card as with autonomy off; the app merges from it unless a standing exception passes asks_first, citing the direction.",
-    `needs_firstmate, waiting_for and a waiting reason deliver up to ${DELIVERED_ASK_LIMIT} characters each; a longer one arrives cut with its counts, and your report keeps it whole for a ${appTool("tasks", mode)} key read of reports.`,
+    `needs_firstmate, waiting_for and a waiting reason deliver up to ${DELIVERED_ASK_LIMIT} characters each; a longer one arrives cut with its counts; your report keeps it whole.`,
   ].join(" ");
 }
 
@@ -234,7 +234,7 @@ export function fileFollowupToolFor(mode?: AppToolWordsMode) {
  * text every crewmate it is served to reads (INF-7694 piece 1).
  */
 export const START_PROGRAM_TOOL_DESCRIPTION =
-  "Start a program, a script filing your task's parts as tasks; see the programs skill. When your goal needs a few parts of work that need nothing from each other, each needing a crewmate of its own - questions to research, options to prototype or measure, areas to check, items to change - start one program for them instead of doing them one after another, then carry on with what they bring back. Unless your brief asks for a program, one part, or parts that each build on the last, stay in your own task.";
+  "Start a program, a script filing your task's parts as tasks; see the programs skill. When your goal needs a few parts of work that need nothing from each other, each needing a crewmate of its own - questions to research, options to prototype or measure, areas to check, items to change - start one program for them instead of doing them one after another. Unless your brief asks for a program, one part, or parts that each build on the last, stay in your own task.";
 
 export const START_PROGRAM_TOOL = crewmateTool({
   name: START_PROGRAM_TOOL_NAME,

@@ -1,106 +1,126 @@
 # Trim the crewmate's fixed context back under its budget
 
-A prompt-budget run on main found a crewmate reading of 31,056 tokens (Claude, reviewed) over its 30,720 budget, which the `generate_image` tool added in its last change had pushed over.
-This revision shortens served crewmate wording without changing what any of it asks, and moves two lists of names (`reads` and `sql`) to the refusals that already carry them.
-The first mate's fixed context and contract are unchanged.
+A prompt-budget run on main found a crewmate reading of 31,056 tokens (Claude, reviewed) over its 30,720 budget, which the `generate_image` tool added in the last change had pushed over.
+This revision shortens served crewmate wording and moves nothing to a refusal; consent sentences, the careful-tick repeat and the first mate's contract are unchanged.
+The trim stops at the budget, a few tokens under it, not at the 90% trimTarget: the rest would need a conditional move or a cut of rules, which the captain picks.
 
 ## Served sentence ledger
 
-Each item is in `node scripts/served-sentences.ts`'s order; the command-help lines (items 32 to 43) repeat the tool lines they bridge and carry the same marks.
+The command-help items that follow in `node scripts/served-sentences.ts` repeat the tool lines they bridge in command help and carry the same marks.
 
-1. Before: If a batch leaves out a change, it says why: repair it and show a new merge card.
-   After: If a batch leaves out or sends back a change, its words say why and how to show the repair: follow them, repairing and showing a new merge card.
-   Mark: kept: one sentence now covers both batch cases; the answer states the reasons and the repair it asks for.
-2. Before: If a batch sends back a change, its words say why, how often it went back before, which of the batch's checks never ran on it and how to show the repair: follow them.
-   After: If a batch leaves out or sends back a change, its words say why and how to show the repair: follow them, repairing and showing a new merge card.
-   Mark: kept: the batch's own words give the reasons, the earlier sends and the unrun checks, so the crewmate still follows them; item 1 holds the sentence.
-3. Before: A week after your task closes, the app removes this folder and anything else you left beside it, except your card body folder, unless open or active work still builds on it, carries its work on or retries it on a stronger model, directly or through earlier tasks.
-   After: A week after your task closes, the app removes this folder and anything else you left beside it, except your card body folder, unless open or active work still builds on it, carries its work on or retries it on a stronger model, directly or through earlier tasks, which stay protected even before the later one starts.
-   Mark: kept: the same protection, said once for the chain.
-4. Before: Every earlier task in that chain stays protected, even while the later task has not started.
+1. Before: If a batch sends back a change, its words say why, how often it went back before, which of the batch's checks never ran on it and how to show the repair: follow them.
    After: no served sentence resembles it
-   Mark: kept: the same sentence, shortened by the end of the wait.
-5. Before: Search only folders you can name - your working copy, a project's folder from tasks with projects true, a task's evidence folder from its by-key read - never the whole disk or your home folder: macOS then asks the captain about other apps' data, and your command waits until they answer.
+   Mark: dropped: "how often it went back before, which of the batch's checks never ran on it and how to show the repair"; the send-back wake carries them and the sentence now says "follow its words".
+2. Before: A week after your task closes, the app removes this folder and anything else you left beside it, except your card body folder, unless open or active work still builds on it, carries its work on or retries it on a stronger model, directly or through earlier tasks.
+   After: A week after your task closes, the app removes this folder and anything else you left beside it, except your card body folder, unless open or active work still builds on it, carries its work on or retries it on a stronger model, directly or through earlier tasks, which stay protected even before the later one starts.
+   Mark: kept: same protection, same sentence with the chain's wording shortened.
+3. Before: Every earlier task in that chain stays protected, even while the later task has not started.
+   After: no served sentence resembles it
+   Mark: dropped: "Every earlier task in that chain stays protected, even while the later task has not started"; the merged sentence says earlier tasks stay protected even before the later one starts.
+4. Before: Search only folders you can name - your working copy, a project's folder from tasks with projects true, a task's evidence folder from its by-key read - never the whole disk or your home folder: macOS then asks the captain about other apps' data, and your command waits until they answer.
    After: Search only folders you can name - your working copy, a project's folder from tasks with projects true, a task's evidence folder from its by-key read - never the whole disk or your home folder: macOS then asks the captain about other apps' data, and your command waits.
    Mark: dropped: "until they answer"; the command still waits.
-6. Before: It stays while you are working, idle, paused, or waiting for review or a merge.
+5. Before: Copy only the individual files you actually need to publish on your own card or as validation proof, whose file rules still apply.
+   After: Copy only the files you need to publish on your own card or as validation proof, whose file rules still apply.
+   Mark: dropped: "individual" and "actually"; the rule is unchanged.
+6. Before: The app tests both by playing them before showing the card and refuses unplayable files.
+   After: The app plays both before showing the card and refuses unplayable files; the captain hears a clip only by pressing Listen.
+   Mark: kept: same rule; the playing check and the unplayable refusal stay.
+7. Before: The captain hears a sound clip only by pressing Listen.
+   After: The app plays both before showing the card and refuses unplayable files; the captain hears a clip only by pressing Listen.
+   Mark: kept: moved into the sentence quoted in item 6.
+8. Before: It stays while you are working, idle, paused, or waiting for review or a merge.
    After: no served sentence resembles it
-   Mark: kept: moved to the next sentence, "It stays while you work, idle, pause or wait for review or a merge, and goes when the task is done or dropped...".
-7. Before: The app removes it when the task is done or dropped, after its writers stop, with no seven-day wait.
+   Mark: dropped: "are working, idle, paused, or waiting" became "work, idle, pause or wait"; quoted as item 9's new sentence.
+9. Before: The app removes it when the task is done or dropped, after its writers stop, with no seven-day wait.
    After: It stays while you work, idle, pause or wait for review or a merge, and goes when the task is done or dropped, after its writers stop, with no seven-day wait.
-   Mark: kept: merged into the sentence quoted in item 6.
-8. Before: A cancellation or a failure that closes the task can remove it without a last chance to copy files out; a failure that can resume does not.
+   Mark: kept: merged with item 8 into "It stays while you work, idle, pause or wait for review or a merge, and goes when the task is done or dropped...".
+10. Before: A cancellation or a failure that closes the task can remove it without a last chance to copy files out; a failure that can resume does not.
    After: A cancellation or a failure that closes the task can remove it with no last chance to copy files out; a failure that can resume does not.
-   Mark: kept: same rule, reworded.
-9. Before: A run that never asked remains visible, not contained.
+   Mark: kept: same rule, "without" became "with no".
+11. Before: A run that never asked remains visible, not contained.
    After: no served sentence resembles it
-   Mark: dropped: "A run that never asked remains visible, not contained." The served text no longer says an unreserved run is only visible; it says nothing a crewmate acts on.
-10. Before: When a run's program ends, its wrapper's last line on standard error names the peak memory the line measured beside your declaration; a later declaration of the same work may use it.
+   Mark: dropped: "A run that never asked remains visible, not contained."
+12. Before: When a run's program ends, its wrapper's last line on standard error names the peak memory the line measured beside your declaration; a later declaration of the same work may use it.
    After: When a run ends, its wrapper's last line on standard error names the peak memory measured beside your declaration; a later declaration of the same work may use it.
    Mark: kept: same rule, shortened.
-11. Before: inf.subscribe(read, args, onValue, onError?) answers only a read listed here, one of computers.resources, quota.snapshot, tasks.board, tasks.detail, tasks.search, feed.recent, forge.changes, automation.list, automation.kept, batches.list, knowledge.collections, knowledge.graph, knowledge.concepts, knowledge.directions, knowledge.findings, knowledge.entry, knowledge.direction, settings.current.
+13. Before: The card draws it first; only the captain reads it.
    After: no served sentence resembles it
-   Mark: moved: the refusal names the reads — `reads names "<read>", which is not a read a card may use: name only <every read>, and emit it again.`
-12. Before: Optional: views of the app's record this card's script may query, from v_version_v1, v_tasks_v1, v_task_events_v1, v_usage_v1, v_feed_v1, v_quota_windows_v1, v_routing_v1, v_placements_v1, v_projects_v1, v_repos_v1, through inf.subscribe("sql", { sql, params }, onValue).
-   After: Optional: views of the app's record this card's script may query, each one this version publishes (emit_card refuses another and lists them), through inf.subscribe("sql", { sql, params }, onValue).
-   Mark: moved: the refusal names the views — `sql names "<view>", which is not a view this version publishes: name only <every view>, and emit it again.`
-13. Before: The app draws a careful review tick on each change part's row, one part included, ticked for a part with a review; an answer part takes no review and no merged need on it; the body asks no careful question.
-   After: no served sentence resembles it
-   Mark: moved: the card contract (`CARD_AUTHORING`) says it once — "On a plan card that declares parts, one included, the app draws a careful review tick on each change part's row, never an answer part's ... and the body asks no careful question"; the parts text keeps "An answer part takes no review and no merged need on it."
-14. Before: The captain's own click on it is recorded and served as already allowed to later turns of this task, its reviewer, a stronger-model retry and a takeover of its work, so none asks again.
-   After: The captain's click on it is recorded as already allowed for later turns of this task, its reviewer, a stronger-model retry and a takeover, so none asks again.
-   Mark: kept: same grant, shorter words.
-15. Before: covers is the standing direction in the captain's voice, naming the kind of write and where, such as: Post replies to reporters on this project's issues.
-   After: covers is the standing direction in the captain's voice, naming the kind of write and where.
-   Mark: dropped: the example "Post replies to reporters on this project's issues"; the rule is unchanged.
-16. Before: Optional: a short label (at most 32 characters), such as Try it or View booking, for a button the app adds under this card's body that opens this task's browser for the captain to watch.
+   Mark: dropped: "The card draws it first; only the captain reads it."
+14. Before: Optional: a short label (at most 32 characters), such as Try it or View booking, for a button the app adds under this card's body that opens this task's browser for the captain to watch.
    After: Optional: a short label (at most 32 characters), for a button the app adds under this card's body that opens this task's browser for the captain to watch.
-   Mark: dropped: the example label words "such as Try it or View booking"; the length limit stays.
-17. Before: It only opens the view: it never answers or closes the card.
+   Mark: dropped: the examples "such as Try it or View booking"; the 32-character limit stays.
+15. Before: It only opens the view: it never answers or closes the card.
    After: It never answers or closes the card.
-   Mark: kept: "It never answers or closes the card." says what it did.
-18. Before: Optional, only beside browser_button: an .html or .htm file of your task's project, such as index.html, that the button opens, with the captain in control, by its working-copy-relative path, with no .. and no link on the way.
+   Mark: dropped: "It only opens the view"; "It never answers or closes the card" stays.
+16. Before: Optional, only beside browser_button: an .html or .htm file of your task's project, such as index.html, that the button opens, with the captain in control, by its working-copy-relative path, with no .. and no link on the way.
    After: Optional, only beside browser_button: an .html or .htm file of your task's project, such as index.html, that the button opens, by its working-copy-relative path, with no .. and no link on the way.
-   Mark: dropped: "with the captain in control"; the page rule is unchanged.
-19. Before: The app serves only files inside the project folder; the click opens the current file or says it is not there yet.
+   Mark: dropped: "with the captain in control".
+17. Before: The app serves only files inside the project folder; the click opens the current file or says it is not there yet.
    After: The app serves only project files; the click opens the current file or says it is not there yet.
-   Mark: kept: same rule, shorter words.
-20. Before: The app pauses your browser before the card goes up; its commands refuse until the captain returns control, and only their Return control resumes you, once, with your earlier refs gone.
+   Mark: dropped: "inside the project folder" became "project files".
+18. Before: The app pauses your browser before the card goes up; its commands refuse until the captain returns control, and only their Return control resumes you, once, with your earlier refs gone.
    After: The app pauses your browser until the captain returns control, which resumes you once, with your earlier refs gone.
-   Mark: kept: the pause until the captain returns control, one resume and the lost refs all stay; the refusal of commands during the pause is dropped from the words, since the pause itself is said.
-21. Before: It is never a card or a feed line; the captain reads it on the task's record.
+   Mark: dropped: "before the card goes up", "its commands refuse" and "only their Return control"; the pause until the captain returns control, the one resume and the lost refs stay.
+19. Before: When your goal needs a few parts of work that need nothing from each other, each needing a crewmate of its own - questions to research, options to prototype or measure, areas to check, items to change - start one program for them instead of doing them one after another, then carry on with what they bring back.
+   After: When your goal needs a few parts of work that need nothing from each other, each needing a crewmate of its own - questions to research, options to prototype or measure, areas to check, items to change - start one program for them instead of doing them one after another.
+   Mark: dropped: ", then carry on with what they bring back".
+20. Before: It is never a card or a feed line; the captain reads it on the task's record.
    After: It is never a card or a feed line.
-   Mark: dropped: "the captain reads it on the task's record"; the note is never a card or feed line.
-22. Before: On a pushed branch that joins a batch it covers that branch only: the batch pull request runs the project's pull request checks.
+   Mark: dropped: "the captain reads it on the task's record".
+21. Before: needs_firstmate, waiting_for and a waiting reason deliver up to 4000 characters each; a longer one arrives cut with its counts, and your report keeps it whole for a tasks key read of reports.
+   After: needs_firstmate, waiting_for and a waiting reason deliver up to 4000 characters each; a longer one arrives cut with its counts; your report keeps it whole.
+   Mark: dropped: "for a tasks key read of reports"; the report still arrives whole.
+22. Before: Run it before your report, and again after fixing; the personal-panel skill's "Before you report" says what each finding asks.
+   After: Run it before your report and after fixing; the personal-panel skill's "Before you report" says what each finding asks.
+   Mark: dropped: ", and again after fixing" became "and after fixing"; same ask.
+23. Before: The panel must be drawable: compiled, and its presence rule satisfied (a store-keyed presence needs data in that key first).
+   After: The panel must be drawable: compiled, and its presence rule satisfied.
+   Mark: dropped: "(a store-keyed presence needs data in that key first)".
+24. Before: On GitHub, add the review record (no-mistakes' Pipeline section) to the end of the saved story when a failed check asks for it and the project's own workflow files do not name it.
+   After: On GitHub, add the review record to the end of the saved story when a failed check asks for it and the project's own workflow files do not name it.
+   Mark: dropped: "(no-mistakes' Pipeline section)".
+25. Before: Prepare a merge review of any open pull request in the task's project, or in the project your current change is in when it is that change, whoever opened it: it becomes your current change.
+   After: Prepare a merge review of any open pull request in the task's project, or in the project your current change is in when it is that change: it becomes your current change.
+   Mark: dropped: "whoever opened it"; "any open pull request" still says it.
+26. Before: On a pushed branch that joins a batch it covers that branch only: the batch pull request runs the project's pull request checks.
    After: no served sentence resembles it
    Mark: moved: Delivery judgment says "a pushed branch's declaration covers that branch only, since its batch pull request runs the project's pull request checks".
-23. Before: Only the prompt and the reference pictures you name leave your conversation, to OpenAI.
+27. Before: Bitbucket Data Center has no runs or logs: its checks are build statuses another service posts, whose link names where to read them.
+   After: Bitbucket Data Center has no runs or logs: its build statuses' links say where to read.
+   Mark: dropped: "its checks are build statuses another service posts, whose link names where to read them" became "its build statuses' links say where to read".
+28. Before: A list over the cap comes back at the largest page that fits; other oversized answers are refused.
+   After: no served sentence resembles it
+   Mark: dropped: "A list over the cap comes back at the largest page that fits" became "Oversized answers are refused, a list cut to the largest page that fits"; same behavior.
+29. Before: Make one picture with OpenAI's image model through the person's Codex plan, counted on its allowance, and save it as a new PNG.
+   After: Make one picture with OpenAI's image model through the person's Codex plan and save it as a new PNG.
+   Mark: dropped: "counted on its allowance"; the crewmate instructions still say it.
+30. Before: Only the prompt and the reference pictures you name leave your conversation, to OpenAI.
    After: Only the prompt and the references you name leave your conversation, to OpenAI.
-   Mark: kept: still names what leaves the conversation, to OpenAI.
-24. Before: The answer gives the path, size and transparency, and shows the picture: look at it before you use it, and for a change call again with it as a reference and a new path.
-   After: Look at the picture the answer shows before you use it; for a change, call again with it as a reference and a new path.
-   Mark: kept: the answer itself gives the path, size and transparency and shows the picture; the look-at-it and call-again rules stay.
-25. Before: What the picture shows and how it looks, in full: subject, style, colors, framing and any text in it.
-   After: What the picture shows, in full: subject, style, colors, framing and any text.
-   Mark: kept: same rule, shorter words.
-26. Before: Where to save it: a new .png path in your working copy or task folder, relative to your working copy or absolute.
+   Mark: dropped: "pictures" after "reference"; the same privacy statement.
+31. Before: The answer gives the path, size and transparency, and shows the picture: look at it before you use it, and for a change call again with it as a reference and a new path.
+   After: no served sentence resembles it
+   Mark: dropped: "The answer gives the path, size and transparency, and shows the picture: look at it before you use it"; the crewmate instructions still say "look at each one before you use it". Kept: call again with it as a reference and a new path.
+32. Before: What the picture shows and how it looks, in full: subject, style, colors, framing and any text in it.
+   After: What the picture shows: subject, style, colors, framing and any text.
+   Mark: dropped: "and how it looks", "in full" and "in it".
+33. Before: Where to save it: a new .png path in your working copy or task folder, relative to your working copy or absolute.
    After: A new .png path in your working copy or task folder; an existing file is never replaced.
-   Mark: kept: the path rule and the never-replaced rule stay in one sentence.
-27. Before: An existing file is never replaced.
+   Mark: dropped: "relative to your working copy or absolute".
+34. Before: An existing file is never replaced.
    After: A new .png path in your working copy or task folder; an existing file is never replaced.
-   Mark: kept: stays in the sentence quoted in item 26.
-28. Before: Up to 5 pictures (PNG, JPEG or WebP) in your working copy or task folder that the picture follows, such as an earlier frame.
-   After: Up to 5 PNG, JPEG or WebP pictures in your working copy or task folder for it to follow, such as an earlier frame.
-   Mark: kept: same limit and formats.
-29. Before: Width x height in pixels to ask for; the model may make another size, which the answer gives.
-   After: Width x height in pixels to ask for; the model may make another.
-   Mark: kept: same ask; the answer gives the size it got.
-30. Before: auto lets the model pick.
-   After: auto lets it pick.
-   Mark: kept: same.
-31. Before: transparent for a sprite or icon on no background; auto lets the model pick.
-   After: transparent for a sprite or icon; auto lets the model pick.
-   Mark: kept: same.
-32. to 43. The command help repeats items 11 to 22 under `infinitary-card-axi emit`, `infinitary-task-axi progress` and `infinitary-change-axi check`; each carries the mark of the item it repeats.
+   Mark: kept: stays in the sentence quoted in item 33.
+35. Before: Up to 5 pictures (PNG, JPEG or WebP) in your working copy or task folder that the picture follows, such as an earlier frame.
+   After: Up to 5 PNG, JPEG or WebP pictures in your working copy or task folder for it to follow.
+   Mark: dropped: "such as an earlier frame".
+36. Before: Width x height in pixels to ask for; the model may make another size, which the answer gives.
+   After: Width x height in pixels; the model may make another.
+   Mark: dropped: "to ask for" and ", which the answer gives".
+37. Before: auto lets the model pick.
+   After: no served sentence resembles it
+   Mark: dropped: "auto lets the model pick"; auto stays in the choices.
+38. Before: transparent for a sprite or icon on no background; auto lets the model pick.
+   After: transparent for a sprite or icon.
+   Mark: dropped: "on no background" and "auto lets the model pick".
 
 First mate: 0 removed or altered sentences.

@@ -17,10 +17,10 @@ export const GENERATE_IMAGE_TOOL_NAME = "generate_image";
 export const GENERATE_IMAGE_TOOL = crewmateTool({
   name: GENERATE_IMAGE_TOOL_NAME,
   label: "Make a picture",
-  description: `Make one picture with OpenAI's image model through the person's Codex plan, counted on its allowance, and save it as a new PNG. Only the prompt and the references you name leave your conversation, to OpenAI. Look at the picture the answer shows before you use it; for a change, call again with it as a reference and a new path.`,
+  description: `Make one picture with OpenAI's image model through the person's Codex plan and save it as a new PNG. Only the prompt and the references you name leave your conversation, to OpenAI. For a change, call again with the picture as a reference and a new path.`,
   parameters: Type.Object({
     prompt: Type.String({
-      description: "What the picture shows, in full: subject, style, colors, framing and any text.",
+      description: "What the picture shows: subject, style, colors, framing and any text.",
     }),
     path: Type.String({
       description:
@@ -28,18 +28,17 @@ export const GENERATE_IMAGE_TOOL = crewmateTool({
     }),
     references: Type.Optional(
       Type.Array(Type.String(), {
-        description: `Up to ${MAX_REFERENCES} PNG, JPEG or WebP pictures in your working copy or task folder for it to follow, such as an earlier frame.`,
+        description: `Up to ${MAX_REFERENCES} PNG, JPEG or WebP pictures in your working copy or task folder for it to follow.`,
       }),
     ),
     size: Type.Optional(
       stringEnum(IMAGE_SIZES, {
-        description:
-          "Width x height in pixels to ask for; the model may make another. auto lets it pick.",
+        description: "Width x height in pixels; the model may make another.",
       }),
     ),
     background: Type.Optional(
       stringEnum(IMAGE_BACKGROUNDS, {
-        description: "transparent for a sprite or icon; auto lets the model pick.",
+        description: "transparent for a sprite or icon.",
       }),
     ),
   }),

@@ -211,7 +211,7 @@ export class CrewSupervisor {
     this.now = now ? () => now() : () => Date.now();
     this.reviewReads = new ReviewReads({
       options,
-      reviewFacts: (builder) => this.reviews.reviewFacts(builder),
+      reviewFacts: (builder, since) => this.reviews.reviewFacts(builder, since),
       claimRepair: (builderId, reviewId, head) =>
         this.reviews.claimRepair(builderId, reviewId, head),
       taskDelivery: (taskId) => this.facts.taskDelivery(taskId),

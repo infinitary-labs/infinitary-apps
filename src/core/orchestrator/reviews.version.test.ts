@@ -626,6 +626,72 @@ describe("a review bound to the version it read (INF-3141)", () => {
     }
   });
 
+  // INF-11899's plan, part b: a handoff after the builder's head moved lists the commits and
+  // paths since the head the reviewer conversation read, read through the host's own wiring.
+  it("lists the commits and paths since the head a reviewer conversation read when the builder commits again", async () => {
+    const builder = fakeCrewmate();
+    const reviewer = fakeCrewmate();
+    const env = setup(builder, { realWorkspace: true, crewmates: [reviewer] });
+    const repo = gitRepo();
+    try {
+      const { repo: view } = await env.repos.setup({
+        kind: "adopt",
+        path: repo.dir,
+        name: repo.name,
+      });
+      env.repos.configure(view.id, { delivery: "direct-pr" });
+      const { taskId: builderId, started } = await env.supervisor.intake.commission({
+        title: "Fix the meter test",
+        intent: intentOf("fix it"),
+        repoId: view.id,
+      });
+      await started;
+      await tick();
+      const worktree = env.tasks.get(builderId)?.worktreeDir;
+      if (!worktree) throw new Error(`${builderId} has no working copy yet.`);
+      const commit = (message: string, files: Record<string, string>) => {
+        for (const [path, text] of Object.entries(files)) writeFileSync(join(worktree, path), text);
+        const git = (...args: string[]) =>
+          execFileSync(
+            "git",
+            ["-C", worktree, "-c", "user.name=Test", "-c", "user.email=test@localhost", ...args],
+            { encoding: "utf8" },
+          ).trim();
+        git("add", "-A");
+        git("commit", "-q", "-m", message);
+        return git("rev-parse", "HEAD");
+      };
+      const first = commit("fix: await the queue flush", { "meter.test.ts": "await flush();\n" });
+      await reportTurn(builder, builderId, "Intent: fix. Committed the flush.");
+      const { taskId: reviewId } = await env.supervisor.intake.commission({
+        title: "Review",
+        intent: intentOf("fix it"),
+        shape: { review_of: builderId },
+      });
+      await vi.waitFor(() => expect(reviewer.promptCalls[0]).toContain(`at head ${first}`));
+      reviewer.emit({
+        type: "input_read",
+        textSha256: createHash("sha256")
+          .update(reviewer.promptCalls[0] ?? "")
+          .digest("hex"),
+        ...(reviewer.promptOrders[0] ? { order: reviewer.promptOrders[0] } : {}),
+      });
+      await reportTurn(reviewer, reviewId, "Findings: the queue is never drained.");
+      const fixed = commit("fix: drain the queue before the flush", {
+        "meter.test.ts": "await drain();\nawait flush();\n",
+        "queue.ts": "export const drain = async () => {};\n",
+      });
+      await env.supervisor.steer.steerCrewmate(reviewId, "The builder fixed the finding.");
+      await vi.waitFor(() => expect(reviewer.promptCalls).toHaveLength(2));
+      const handoff = reviewer.promptCalls[1] ?? "";
+      expect(handoff).toContain(
+        `Commits since ${first}, newest first:\n- ${fixed.slice(0, 12)} fix: drain the queue before the flush\nPaths changed since ${first}:\n- "meter.test.ts"\n- "queue.ts"`,
+      );
+    } finally {
+      repo.dispose();
+    }
+  });
+
   it("says a pass covers only an earlier version on the crew list, the builder's report and the merge card", async () => {
     const h = await commissioned();
     try {

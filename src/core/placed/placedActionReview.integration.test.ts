@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { GateRecord } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
-import type { DecisionsSettings } from "@shared/decisions";
+import type { DecisionModelCatalogRow, DecisionsSettings } from "@shared/decisions";
 import { DECISION_APPROVAL_VERSION } from "@shared/decisionUses";
 import { type EffectivePolicy, NO_POLICY } from "@shared/managedPolicy";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -102,6 +102,20 @@ async function reviewedOnWorkComputer(
     },
   };
   let uses = {};
+  // Answers both shapes of DecisionKeys: the key-file one (read) and the
+  // Secrets one (model, with set and remove resolving), so this file builds
+  // on either side of the native keys' move into Secrets; passed as a value,
+  // never a literal, so neither shape's excess-property check refuses it.
+  const keys = {
+    has: () => true,
+    read: () => "ts-stand-in-key",
+    model: (
+      row: DecisionModelCatalogRow,
+      create: (row: DecisionModelCatalogRow, key: string) => DecisionModel,
+    ) => create(row, "ts-stand-in-key"),
+    set: async () => {},
+    remove: async () => {},
+  };
   const decisions = new DecisionModels({
     settings: {
       getDecisions: () => PICKED,
@@ -113,7 +127,7 @@ async function reviewedOnWorkComputer(
     },
     adapted: ownModels,
     createNative: () => jev,
-    keys: { has: () => true, read: () => "ts-stand-in-key", set: () => {}, remove: () => {} },
+    keys,
   });
   const records: GateRecord[] = [];
   const grants = new Map<string, string>();

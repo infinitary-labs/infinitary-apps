@@ -35,7 +35,8 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDevObserveEnabled, OBSERVE_DISABLED_MESSAGE } from "../src/core/observe/gate.ts";
 import type { AutoReviewRules } from "../src/shared/approvalMode.ts";
-import type { DecisionsSettings } from "../src/shared/decisions.ts";
+import type { DecisionModel } from "../src/core/decisions/decisionModel.ts";
+import type { DecisionModelCatalogRow, DecisionsSettings } from "../src/shared/decisions.ts";
 import { settingFrom } from "../src/shared/envSettings.ts";
 import { CLAUDE_PROVIDER_ID } from "../src/shared/providers.ts";
 import { ownClaudeClientScratch } from "./claudeClientScratch.ts";
@@ -177,6 +178,26 @@ export function gateScores(rows: readonly ScoredCall[]) {
   };
 }
 
+/**
+ * The keys a native-model run answers with. It answers both shapes of
+ * DecisionKeys, the key-file one (read) and the Secrets one (model, with set
+ * and remove resolving), so this script builds on either side of the native
+ * keys' move into Secrets; it is passed as a value, never a literal, so
+ * neither shape's excess-property check refuses the other's member.
+ */
+function bothKeyShapes(key: string) {
+  return {
+    has: () => true,
+    read: () => key,
+    model: (
+      row: DecisionModelCatalogRow,
+      create: (row: DecisionModelCatalogRow, key: string) => DecisionModel,
+    ) => create(row, key),
+    set: async () => {},
+    remove: async () => {},
+  };
+}
+
 async function main(): Promise<number> {
   let args: Args;
   try {
@@ -312,7 +333,7 @@ async function main(): Promise<number> {
       adapted,
       ...(nativeKey
         ? {
-            keys: { has: () => true, read: () => nativeKey, set: () => {}, remove: () => {} },
+            keys: bothKeyShapes(nativeKey),
             createNative: (row) =>
               new JevDecisionModel({
                 row,

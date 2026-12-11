@@ -186,6 +186,7 @@ export const PAST_CARD_TASK_KEY = contractChange("past-card-task-key");
 
 /** A past card's files for the captain (`past-card-files.md`). */
 export const PAST_CARD_FILES = contractChange("past-card-files");
+export const FIRSTMATE_CARD_EFFORT = contractChange("firstmate-card-effort");
 
 /**
  * A past card for its reader, which reads it strictly: one whose hello does not list
@@ -201,6 +202,7 @@ export function pastCardFor(
   channel: string,
   value: unknown,
   changes: readonly string[] | null | undefined,
+  readsModelEffort = listsChange(changes, FIRSTMATE_CARD_EFFORT),
 ): unknown {
   if (!PAST_CARD_CHANNELS.has(channel) || !value || typeof value !== "object") return value;
   const readsCarried = listsChange(changes, CHOICE_ATTACHMENTS_CHANGE);
@@ -208,6 +210,7 @@ export function pastCardFor(
     ...(readsCarried ? [] : ["carried"]),
     ...(listsChange(changes, PAST_CARD_TASK_KEY) ? [] : ["taskKey"]),
     ...(listsChange(changes, PAST_CARD_FILES) ? [] : ["files"]),
+    ...(readsModelEffort ? [] : ["modelEffort"]),
   ];
   const asSent = value as Record<string, unknown>;
   const record =
@@ -524,6 +527,7 @@ export type CardReads = {
   fseventsdAutomatic?: boolean;
   /** Whether the view reads `kind: "replied"` and `cardId` on `Card.asked` (`CARD_ASKED_REPLIED`). */
   askedReplied?: boolean;
+  modelEffort?: boolean;
 };
 
 function askedFor(asked: unknown, readsAskedReplied: boolean): unknown {
@@ -549,11 +553,13 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       reads: live,
       sql,
       answeredBy,
+      modelEffort,
       actions,
       asked,
       ...card
     }) => ({
       ...card,
+      ...(reads.modelEffort && modelEffort !== undefined ? { modelEffort } : {}),
       ...(asked !== undefined ? { asked: askedFor(asked, reads.askedReplied === true) } : {}),
       ...(!reads.planSteps && typeof card.body === "string"
         ? { body: withoutPlanStepsPanel(card.body) }
@@ -597,7 +603,8 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.planSteps === true &&
     reads.fseventsd === true &&
     reads.fseventsdAutomatic === true &&
-    reads.askedReplied === true
+    reads.askedReplied === true &&
+    reads.modelEffort === true
   );
 }
 

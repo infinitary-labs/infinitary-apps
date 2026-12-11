@@ -408,6 +408,11 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         Row(Modifier.fillMaxWidth().padding(start = PhoneTheme.space4, end = PhoneTheme.space2, top = PhoneTheme.space3), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f).padding(top = 6.dp)) {
                 card.value["taskKey"].text?.let { Text(it, style = PhoneFonts.micro, color = palette.secondary) }
+                card.firstmateModelChip?.let { label ->
+                    Text(label, style = PhoneFonts.micro, color = palette.secondary, modifier = Modifier
+                        .padding(bottom = PhoneTheme.space2).border(1.dp, palette.line, RoundedCornerShape(50))
+                        .padding(horizontal = 6.dp, vertical = 2.dp).testTag("card-model"))
+                }
                 Text(card.title, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.testTag("card-title"))
             }
             // The card's one leave control: it puts the card aside, waiting on its task's row.

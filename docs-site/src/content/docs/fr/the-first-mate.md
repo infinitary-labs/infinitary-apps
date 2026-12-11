@@ -15,7 +15,7 @@ source:
   "#talk-instead-of-typing":
     "78d2c6a8f9f154f6"
   "#answer-it-on-a-card":
-    "82d07dfd17f22414"
+    "677d2fa50dbf1d37"
   "#the-whole-conversation":
     "4b139bdd46dd4da0"
   "#choosing-its-model":
@@ -93,6 +93,8 @@ Ce que vous dites est transformé en texte sur votre ordinateur, et vous pouvez 
 Pour changer la touche, ou désactiver la dictée, utilisez **Dictée** dans [Réglages → Général](/fr/settings/#general).
 
 ### Lui répondre sur une carte {#answer-it-on-a-card}
+
+L’en-tête d’une carte de votre second indique le modèle qui a rédigé cette version et, s’il est connu, son niveau de raisonnement.
 
 Quand votre second ou un équipier apporte une carte, répondez sur la carte elle-même.
 Ce que vous tapez sous une carte va à celui qui l’a écrite.

@@ -1705,4 +1705,10 @@ export const MIGRATIONS: readonly Migration[] = [
   addQuietLookFacts,
   // A finished task's time, kept; its own comment says what and how to undo it.
   addTaskTimeTotals,
+  // CardStore alone writes attribution. Older cards and revisions stay null; drop the three columns to reverse.
+  (db) => {
+    addColumn(db, "cards", "model_effort", "TEXT");
+    addColumn(db, "card_revisions", "model", "TEXT");
+    addColumn(db, "card_revisions", "model_effort", "TEXT");
+  },
 ];

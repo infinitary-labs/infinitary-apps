@@ -15,7 +15,7 @@ source:
   "#talk-instead-of-typing":
     "78d2c6a8f9f154f6"
   "#answer-it-on-a-card":
-    "82d07dfd17f22414"
+    "677d2fa50dbf1d37"
   "#the-whole-conversation":
     "4b139bdd46dd4da0"
   "#choosing-its-model":
@@ -93,6 +93,8 @@ O que você diz vira texto no seu próprio computador, e você pode editá-lo an
 Para trocar a tecla ou desativar o ditado, use **Ditado** em [Ajustes → Geral](/pt-br/settings/#general).
 
 ### Responder em um cartão {#answer-it-on-a-card}
+
+O cabeçalho de um cartão do seu imediato mostra qual modelo escreveu aquela versão e, quando conhecido, seu nível de raciocínio.
 
 Quando o seu imediato ou um tripulante traz um cartão, responda no próprio cartão.
 O que você digita embaixo de um cartão vai para quem o escreveu.

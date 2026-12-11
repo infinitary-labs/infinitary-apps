@@ -32218,6 +32218,19 @@
             "model": {
               "type": "string"
             },
+            "modelEffort": {
+              "type": "string",
+              "enum": [
+                "off",
+                "minimal",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "default"
+              ]
+            },
             "place": {
               "type": "string"
             },
@@ -33997,6 +34010,19 @@
               "model": {
                 "type": "string"
               },
+              "modelEffort": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "default"
+                ]
+              },
               "place": {
                 "type": "string"
               },
@@ -35502,6 +35528,19 @@
               },
               "model": {
                 "type": "string"
+              },
+              "modelEffort": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "default"
+                ]
               },
               "body": {
                 "type": "string"
@@ -39632,6 +39671,19 @@
               "model": {
                 "type": "string"
               },
+              "modelEffort": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "default"
+                ]
+              },
               "body": {
                 "type": "string"
               },
@@ -41555,6 +41607,19 @@
           },
           "model": {
             "type": "string"
+          },
+          "modelEffort": {
+            "type": "string",
+            "enum": [
+              "off",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "default"
+            ]
           },
           "body": {
             "type": "string"
@@ -155819,6 +155884,19 @@
             },
             "model": {
               "type": "string"
+            },
+            "modelEffort": {
+              "type": "string",
+              "enum": [
+                "off",
+                "minimal",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "default"
+              ]
             },
             "place": {
               "type": "string"

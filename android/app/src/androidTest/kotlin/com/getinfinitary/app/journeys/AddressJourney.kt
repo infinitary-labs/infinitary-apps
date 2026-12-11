@@ -100,6 +100,10 @@ class AddressJourney : Journey() {
                 ?.getItemAt(0)?.text?.toString()
         }
         assertEquals("The copied key is the line shown", key, copied)
+        // SystemUI's copied-text preview opens over the screen's lower left, where Try again sits on the check's 320 by
+        // 640 emulator, and takes its tap; a person waits for it to leave, which it does on its own after six seconds.
+        waitFor(CLIPBOARD_PREVIEW, 5_000)
+        assertTrue("SystemUI's copied-text preview left", waitForGone(CLIPBOARD_PREVIEW, 20_000))
         home("ssh-authorize", body = key)
         reveal(By.res("ssh-try-again")).click()
         reach(30_000)
@@ -130,5 +134,7 @@ class AddressJourney : Journey() {
         const val HOST = "10.0.2.2"
         /** A documentation address (RFC 5737): announced, never answering. */
         const val ANNOUNCED = "192.0.2.10"
+        /** SystemUI's clipboard overlay (`clipboard_overlay.xml`), which shows after every copy. */
+        val CLIPBOARD_PREVIEW: BySelector = By.res("com.android.systemui", "clipboard_ui")
     }
 }

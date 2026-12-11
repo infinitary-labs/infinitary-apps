@@ -330,7 +330,7 @@ export class CrewSupervisor {
       closeCard: (cardId, actor, reason) => this.closeCard(cardId, actor, reason),
       openReviewOf: (builderId) => this.reviewReads.openReviewOf(builderId),
       policiesChanged: (taskId, edits, before) => this.policiesChanged(taskId, edits, before),
-      refreshReview: (task, rows) => this.reviewReads.refreshReview(task, rows),
+      refreshReview: (task, rows, held) => this.reviewReads.refreshReview(task, rows, held),
       reviewBuilderOf: (record) => this.reviewReads.reviewBuilderOf(record),
       reviewToReread: (builder, head) => this.reviewReads.reviewToReread(builder, head),
       routeCrewEvent: (taskId, wake, origin) => this.routeCrewEvent(taskId, wake, origin),
@@ -1378,6 +1378,7 @@ export class CrewSupervisor {
       // turn is told its directions again (`crewDirections.ts`).
       task.directions = undefined;
       task.heldAssignment = undefined;
+      task.heldReview = undefined;
       task.heldPending = undefined;
       if (task.turn.busy && !this.restarts.observing(taskId)) {
         this.restarts.observe(taskId);

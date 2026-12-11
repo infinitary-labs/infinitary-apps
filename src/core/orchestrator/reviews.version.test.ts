@@ -509,6 +509,123 @@ describe("a review bound to the version it read (INF-3141)", () => {
     }
   });
 
+  // INF-11899's plan, part b: a reviewer conversation that read its assignment is handed only
+  // what changed since, and a conversation that starts over reads the whole assignment with
+  // the builder's newest report and none of its earlier ones.
+  it("hands a reviewer that read its assignment only the changed validation entries, and a restart the whole assignment without earlier reports", async () => {
+    const fresh = fakeCrewmate({
+      sessionId: "s2",
+      resume: { backend: "pi", sessionFile: "/tmp/s2.jsonl" },
+    });
+    const builder = fakeCrewmate();
+    const reviewer = fakeCrewmate();
+    const env = setup(builder, { crewmates: [reviewer, fresh] });
+    const repo = gitRepo();
+    try {
+      const { repo: view } = await env.repos.setup({
+        kind: "adopt",
+        path: repo.dir,
+        name: repo.name,
+      });
+      env.repos.configure(view.id, { delivery: "direct-pr" });
+      const { taskId: builderId } = await env.supervisor.intake.commission({
+        title: "Fix the meter test",
+        intent: intentOf("fix it"),
+        repoId: view.id,
+      });
+      await tick();
+      const earlier = "Intent: fix. The first attempt awaited a timer, which the flush replaced.";
+      await reportTurn(builder, builderId, earlier);
+      await env.supervisor.steer.steerCrewmate(builderId, "Await the flush instead.");
+      await tick();
+      await reportTurn(builder, builderId, "Intent: fix. Committed the flush.");
+      vi.mocked(env.workspace.branchHead).mockResolvedValue(OLD);
+      const { taskId: reviewId } = await env.supervisor.intake.commission({
+        title: "Review",
+        intent: intentOf("fix it"),
+        shape: { review_of: builderId },
+      });
+      await tick();
+      const brief = reviewer.promptCalls[0] ?? "";
+      expect(brief).toContain("Intent: fix. Committed the flush.");
+      expect(brief).not.toContain(earlier);
+      expect(brief).toContain(
+        `Its reports are on its record, 2 so far: your review assignment carries the newest as the builder's report.`,
+      );
+      const read = () =>
+        reviewer.emit({
+          type: "input_read",
+          textSha256: createHash("sha256")
+            .update(reviewer.promptCalls.at(-1) ?? "")
+            .digest("hex"),
+          ...(reviewer.promptOrders.at(-1) ? { order: reviewer.promptOrders.at(-1) } : {}),
+        });
+      const scenario = (id: string, action: string) => ({
+        id,
+        source: "The user's words: fix it",
+        importance: "required" as const,
+        action,
+        expected: "The meter test passes ten runs in a row.",
+        adverse: "A slow queue flush.",
+        environment: "The project's own test runner.",
+        signal: "Ten passing runs in the kept transcript.",
+        boundary: "The meter test.",
+      });
+      const plan = (previousRevision: number, flush: string) =>
+        env.specs[0]!.onReport!("Planned the proof.", undefined, {
+          validation: {
+            kind: "plan",
+            previousRevision,
+            reason: "The meter test's own runs prove the fix.",
+            scenarios: [
+              scenario("meter-runs", "Run the meter test ten times."),
+              scenario("slow-flush", flush),
+            ],
+          },
+        });
+      read();
+      await reportTurn(reviewer, reviewId, "Reading the meter test.");
+      await plan(0, "Run the meter test with a slow flush.");
+      await env.supervisor.steer.steerCrewmate(reviewId, "The builder planned its proof.");
+      await tick();
+      const first = reviewer.promptCalls.at(-1) ?? "";
+      // The conversation read no record before, so the new record comes whole, and nothing else.
+      expect(first).toContain("Your review assignment changed since you last read it");
+      expect(first.split("Assigned live-validation record:")).toHaveLength(2);
+      expect(first).not.toContain(REVIEW_BRIEF_OPENING);
+      expect(first).not.toContain("Intent: fix. Committed the flush.");
+      read();
+      await reportTurn(reviewer, reviewId, "Read the plan.");
+      await plan(1, "Run the meter test with a flush that takes a second.");
+      await env.supervisor.steer.steerCrewmate(reviewId, "The builder reworded a scenario.");
+      await tick();
+      const second = reviewer.promptCalls.at(-1) ?? "";
+      expect(second).toContain(
+        `- scenario slow-flush: ${JSON.stringify(scenario("slow-flush", "Run the meter test with a flush that takes a second."))}`,
+      );
+      expect(second).not.toContain("- scenario meter-runs: ");
+      expect(second).not.toContain("Assigned live-validation record:");
+
+      reviewer.emit({
+        type: "turn_failed",
+        taskId: reviewId,
+        error: "This request exceeds the context window.",
+        contextOverflow: true,
+      });
+      reviewer.emit({ type: "turn_end", taskId: reviewId });
+      reviewer.finishPrompt();
+      await vi.waitFor(() => expect(fresh.promptCalls).toHaveLength(1));
+      const restarted = fresh.promptCalls[0] ?? "";
+      expect(restarted.split("Assigned live-validation record:")).toHaveLength(2);
+      expect(restarted).toContain('"id":"meter-runs"');
+      expect(restarted).toContain("Intent: fix. Committed the flush.");
+      expect(restarted).not.toContain(earlier);
+      expect(restarted).not.toContain("Your review assignment changed since you last read it");
+    } finally {
+      repo.dispose();
+    }
+  });
+
   it("says a pass covers only an earlier version on the crew list, the builder's report and the merge card", async () => {
     const h = await commissioned();
     try {

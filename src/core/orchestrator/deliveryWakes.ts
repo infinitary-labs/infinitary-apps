@@ -21,7 +21,7 @@ import type { SecretBringEnded } from "../secrets/bring";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import type { SettleRefusal } from "../tasks/taskGraph";
-import { approvalOwner, type MergeIssuer } from "./mergeIssuerWords";
+import { approvalOwner, type MergeIssuer, mergeApprover } from "./mergeIssuerWords";
 import type { KindWords, TypedWake, WakeFacts, WakeTask } from "./wakes";
 
 export type DeliveryFacts =
@@ -55,6 +55,7 @@ export type DeliveryFacts =
   | {
       /** A settle the captain chose on a card, run by the host, and its outcome. */
       kind: "settled";
+      issuer?: MergeIssuer;
       task: WakeTask;
       /** What the captain chose: merge, land, discard. */
       chose: string;
@@ -211,6 +212,7 @@ export type DeliveryFacts =
        * crewmate puts up no merge card for it.
        */
       closes?: "card" | "approval";
+      issuer?: MergeIssuer;
       /**
        * Why the merged pull request has no merge card, when nothing declared
        * the close (INF-3799): the words check_change gives, so the crewmate
@@ -1336,7 +1338,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
   "secrets-ask-ended": (facts) => secretsAskEndedWords(facts.ended),
   "secrets-bring-ended": (facts) => secretsBringEndedWords(facts.ended),
   settled: (facts) =>
-    `[fm-op] the captain chose ${facts.chose} for task ${facts.task.id} "${facts.task.title}"; the host settled it and the outcome was: ${facts.outcome}${facts.unseen ? ` ${UNSEEN_STOP_WORDS}` : ""}${facts.afterMerge?.length || facts.firstmateSteps?.length ? ` ${afterMergeWords(facts.afterMerge ?? [], facts.firstmateSteps)}` : ""}${facts.unfiledSteps?.length ? ` ${unfiledStepsWords(facts.unfiledSteps)}` : ""}${facts.refusal ? `\n\`\`\`json\n${JSON.stringify(facts.refusal, null, 2)}\n\`\`\`` : ""}`,
+    `[fm-op] ${facts.issuer ? `${mergeApprover(facts.issuer)} chose` : "the host processed"} ${facts.chose} for task ${facts.task.id} "${facts.task.title}"; the host settled it and the outcome was: ${facts.outcome}${facts.unseen ? ` ${UNSEEN_STOP_WORDS}` : ""}${facts.afterMerge?.length || facts.firstmateSteps?.length ? ` ${afterMergeWords(facts.afterMerge ?? [], facts.firstmateSteps)}` : ""}${facts.unfiledSteps?.length ? ` ${unfiledStepsWords(facts.unfiledSteps)}` : ""}${facts.refusal ? `\n\`\`\`json\n${JSON.stringify(facts.refusal, null, 2)}\n\`\`\`` : ""}`,
   "contribution-updated": (facts) =>
     `The host reports new activity on ${facts.change}; it is ${facts.state}. Read the maintainers' review and comments, apply requested fixes on the same fork branch, and update its contribution note. Never offer a merge or mark their queue. If it merged or closed, report that confirmed outcome and any remaining work.`,
   "pull-comments": (facts) =>
@@ -1345,7 +1347,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
     facts.contribution
       ? `The maintainers merged ${facts.change} at ${facts.head}. Update its contribution note without merge actions. Report the confirmed outcome and any remaining work; never offer a merge or mark their queue.`
       : facts.closes
-        ? `The project's host confirms ${facts.change} merged at ${facts.head}, and ${facts.closes === "approval" ? "the captain's kept merge approval" : "your open merge card"} already says this merge closes the task: put up no ${facts.closes === "card" ? "other " : ""}merge card. ${facts.open ? `This task remains open because ${facts.open}. ` : ""}Finish any remaining work; once your turn ends with nothing else open on the task, the app closes it as merged. Do not ask for a discard.`
+        ? `The project's host confirms ${facts.change} merged at ${facts.head}, and ${facts.closes === "approval" ? `${approvalOwner(facts.issuer)} kept merge approval` : "your open merge card"} already says this merge closes the task: put up no ${facts.closes === "card" ? "other " : ""}merge card. ${facts.open ? `This task remains open because ${facts.open}. ` : ""}Finish any remaining work; once your turn ends with nothing else open on the task, the app closes it as merged. Do not ask for a discard.`
         : facts.refused
           ? `The project's host confirms ${facts.change} merged at ${facts.head}, and nothing is left to merge. ${facts.refused} ${facts.open ? `This task remains open because ${facts.open}. ` : ""}Do not ask for a discard.`
           : `The project's host confirms ${facts.change} merged at ${facts.head}. This task remains open because ${facts.open ?? "no merge card declared that this merge closes it, or work still remains"}. Read its remaining work and instructions; continue them, or, when this merge finished all your work, put up your merge card for this pull request with after close, and the app closes the task as merged. Do not ask for a discard.`,
@@ -1378,7 +1380,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
     `${facts.base.key} "${facts.base.title}", whose approved version ${facts.base.head} your working copy started on, is no longer approved to merge. Your own merge waits: it joins a batch only once ${facts.base.key} is approved again, right behind its change or after it merged. Keep working on your own change; if ${facts.base.key} is approved again at another version, bring your branch onto that version before your merge card. Nothing else is needed from you for this.`,
   // i18n-exempt: served to the crewmate as its steer, stays English
   "base-moved": (facts) =>
-    `${facts.base.key} "${facts.base.title}" is now approved to merge at ${facts.to}, a newer version than ${facts.from}, the one your branch builds on. Bring your branch onto ${facts.to} with only your own commits (git fetch origin ${facts.base.branch}, then git rebase --onto ${facts.to} ${facts.from}), check your change again and push. If the captain's merge approval of your change stands, declare that push with ${appTool("check_change")} conflictRepair, giving ${facts.to} as newBase; otherwise show your merge card again at the new version. A merge card at a version that does not hold ${facts.to} is refused, and the batch would leave such a version out.`,
+    `${facts.base.key} "${facts.base.title}" is now approved to merge at ${facts.to}, a newer version than ${facts.from}, the one your branch builds on. Bring your branch onto ${facts.to} with only your own commits (git fetch origin ${facts.base.branch}, then git rebase --onto ${facts.to} ${facts.from}), check your change again and push. If a merge approval of your change stands, declare that push with ${appTool("check_change")} conflictRepair, giving ${facts.to} as newBase; otherwise show your merge card again at the new version. A merge card at a version that does not hold ${facts.to} is refused, and the batch would leave such a version out.`,
   // i18n-exempt: served to the crewmate as its steer, stays English
   "base-closed-unmerged": (facts) =>
     `${facts.base.key} "${facts.base.title}" closed without merging (${facts.closed}), and your branch builds on its approved version ${facts.base.head}${facts.base.newer ? `, or on its newer approved version ${facts.base.newer} if you brought it onto that one` : ""}, so your branch carries work that will not merge and the batch leaves your change out while it does. Stop building on it and ${appTool("report")} to the first mate with needs_firstmate, naming ${facts.base.key}: it decides whether your task goes on rebuilt without that work, waits for the work that replaces ${facts.base.key}, or is dropped. Put up no merge card until it answers.`,

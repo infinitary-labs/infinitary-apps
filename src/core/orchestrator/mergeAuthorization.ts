@@ -599,13 +599,15 @@ export function standingAuthorization(
  * card declared after close, or a merge of the task's own change declared
  * nothing. The approval's own declaration is the one writer of that fact.
  */
-export function approvalClosesOn(
+export function closingApprovalOn(
   delivery: TaskDelivery | null | undefined,
   number: number,
-): boolean {
+): MergeAuthorization | undefined {
   const authorization = standingAuthorization(delivery);
-  if (!authorization || authorization.target.prNumber !== number) return false;
-  return (authorization.after ?? (authorization.review ? "continue" : "close")) === "close";
+  if (!authorization || authorization.target.prNumber !== number) return undefined;
+  return (authorization.after ?? (authorization.review ? "continue" : "close")) === "close"
+    ? authorization
+    : undefined;
 }
 
 /**

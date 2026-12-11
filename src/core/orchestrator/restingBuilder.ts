@@ -171,6 +171,7 @@ export function longChecksWake(
   return {
     facts: {
       kind: "settled",
+      issuer,
       task: { id: record.id, title: record.title },
       // i18n-exempt: the kept merge's settle name, as its other wakes give it to the first mate
       chose: "merge-pr (kept)",

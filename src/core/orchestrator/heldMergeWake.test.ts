@@ -10,7 +10,28 @@ import { seedTask } from "../tasks/seedTask";
 import { IDLE_IGNORED_MS, IDLE_WAKE_MS, STALL_WAKE_MS } from "./idleLadder";
 import { coveredNextStep, keptApprovalLine, keptNote } from "./mergeAuthorization";
 
+import { renderWake } from "./wakes";
+
 fakeClockEachTest();
+
+// A stopped app approval or a saved wake with no issuer never records a captain click.
+it.each([
+  ["autonomy", "The app's kept merge of your approved change stopped"],
+  [undefined, "The kept merge of your approved change stopped"],
+] as const)("attributes a stopped merge with issuer %s", (issuer, expected) => {
+  const words = renderWake({
+    facts: {
+      kind: "kept-merge-stopped",
+      issuer,
+      wait: "conflict",
+      head: storyFixture().head,
+      place: "GitHub",
+      text: "The pull request conflicts with its base.",
+    },
+  });
+  expect(words).toContain(expected);
+  expect(words).not.toContain("the captain's approval");
+});
 
 function awake(f: ReturnType<typeof setup>) {
   return f.session.prompts

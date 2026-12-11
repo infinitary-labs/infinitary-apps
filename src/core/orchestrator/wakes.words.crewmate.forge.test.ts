@@ -400,6 +400,7 @@ const CASES: WordsCases<CrewmateForgeWakeKind> = {
           change: "PR #1061",
           head: "4be7c1d90a2f",
           closes: "approval",
+          issuer: "captain",
         },
       },
       words:

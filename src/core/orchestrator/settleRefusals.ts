@@ -13,6 +13,7 @@ import {
   mergeHold,
   standingApprovals,
 } from "./mergeAuthorization";
+import { approvalOwner } from "./mergeIssuerWords";
 import type { OpenMergeAction, SettleServiceHost } from "./settleHost";
 import { unlandedWorkText } from "./settleWords";
 import { mergesInOwnBatch } from "./workShape";
@@ -208,7 +209,7 @@ export function mergeGate(
       ? [{ label: open.label, card: { id: open.cardId, action: open.actionId } }]
       : [];
   const why = hold
-    ? `the captain's merge approval ended because ${hold}, so the merge is theirs again`
+    ? `${approvalOwner(record.delivery?.mergeAuthorization?.issuer)} merge approval ended because ${hold}, so the captain decides the merge`
     : asks
       ? `its crewmate asked the captain to decide this merge: ${asks}`
       : `autonomy is off for this task (${standing})`;

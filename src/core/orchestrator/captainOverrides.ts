@@ -819,7 +819,7 @@ export class CaptainOverrides {
     taskId: string,
     cited: string,
   ):
-    | { ok: true; words: string; at: number; line?: number; mergeClick?: true }
+    | { ok: true; words: string; at: number; line?: number; mergeClick?: true; actionId?: string }
     | { ok: false; missing: "tab" | "card" }
     | { ok: false; missing: "elsewhere" | "silent"; card: string } {
     if (cited === CREWMATE_TAB_VIA) {

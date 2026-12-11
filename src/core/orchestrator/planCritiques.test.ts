@@ -185,6 +185,16 @@ describe("Critique on a ready plan card", () => {
     expect(h.shown()?.body).toContain("data-inf-plan-critique");
   });
 
+  it("keeps the planner's report in the critic's basis, with no review assignment named", async () => {
+    // The planner's turn ended with "The plan is up.", its recorded answer.
+    const h = await planned();
+    h.press();
+    await briefed(h.critic);
+    const brief = h.critic.promptCalls[0] ?? "";
+    expect(brief).toContain("Its report - the final answer it recorded:\nThe plan is up.");
+    expect(brief).not.toContain("your review assignment carries");
+  });
+
   it("draws its line and hides Critique without the card reading as revised", async () => {
     const h = await planned();
     const before = h.shown();

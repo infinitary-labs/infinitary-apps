@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderUpdater } from "../../../packaging/linux/render-updater.mjs";
+import { waitCap } from "../../../tests/helpers/budgets";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { rootInstallScript } from "./rootInstall";
 
@@ -21,7 +22,8 @@ import { rootInstallScript } from "./rootInstall";
 // 2. No argument or environment value changes where it downloads from.
 
 // Integration budget (docs/test-cohorts.md): each describe runs the program in Python.
-vi.setConfig({ testTimeout: 10_000 });
+const BUDGET_MS = 10_000;
+vi.setConfig({ testTimeout: BUDGET_MS });
 
 const ROOT = join(__dirname, "../../..");
 const BASE: string = JSON.parse(
@@ -59,13 +61,26 @@ type Answer = {
   installs: { sha256: string; said: string; kind: string }[];
 };
 
+// spawnSync holds the event loop, so the test's own limit cannot end a
+// harness that hangs: the spawn carries the wall cap a test's budget gets
+// (docs/test-cohorts.md, "Budgets").
+const HARNESS_MS = waitCap(BUDGET_MS);
+
 function runCases(program: string, cases: Case[]): Answer[] {
   const ran = spawnSync(
     "python3",
     ["-I", "-B", join(ROOT, "tests/fixtures/updater-harness.py"), program, scratchDir("inf-up-")],
-    { input: JSON.stringify(cases), encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
+    {
+      input: JSON.stringify(cases),
+      encoding: "utf8",
+      maxBuffer: 256 * 1024 * 1024,
+      timeout: HARNESS_MS,
+      killSignal: "SIGKILL",
+    },
   );
-  if (ran.status !== 0) throw new Error(`the harness stopped: ${ran.stderr}`);
+  if (ran.error) throw new Error(`the harness did not finish: ${ran.error.message}`);
+  if (ran.status !== 0)
+    throw new Error(`the harness stopped (${ran.signal ?? ran.status}): ${ran.stderr}`);
   return JSON.parse(ran.stdout);
 }
 

@@ -67,10 +67,12 @@ export type ComputerLoadReading = z.infer<typeof computerLoadReadingSchema>;
 
 /**
  * How a declared run left its line (docs/heavy-runs.md, "A run that ended"):
- * `released` when its group ended after it ran, `cancelled` when its task
- * cancelled it, `left` when it left while waiting (its caller or group ended,
- * or its task moved), `lapsed` when it left while its admission had lapsed
- * uncollected, and `refused` when it could never fit its computer.
+ * `released` when its group ended after its wrapper was told to start it,
+ * `cancelled` when its task cancelled it, `left` when it left before its
+ * wrapper was told to start it (its caller or group ended, or its task moved,
+ * while it waited or before its wrapper collected its admission), `lapsed`
+ * when it left while its admission had lapsed uncollected, and `refused` when
+ * it could never fit its computer.
  */
 export const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"] as const;
 export type LoadEnding = (typeof LOAD_ENDINGS)[number];
@@ -95,9 +97,9 @@ export const loadEndedRunSchema = z.object({
   readings: z.number().int().nonnegative(),
   /** Milliseconds since it left the line. */
   endedAgoMs: wholeSchema,
-  /** From joining the line to its admission or, never admitted, to its end; absent when its join time was never saved. */
+  /** From joining the line to when its wrapper was told to start it or, never told, to its end; absent when its join time was never saved. */
   waitedMs: wholeSchema.optional(),
-  /** From its admission to its end; absent when it was never admitted or its admission time was never saved. */
+  /** From its admission to its end; absent when its wrapper was never told to start it or its admission time was never saved. */
   ranMs: wholeSchema.optional(),
 });
 export type LoadEndedRun = z.infer<typeof loadEndedRunSchema>;

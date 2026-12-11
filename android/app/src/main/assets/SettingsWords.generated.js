@@ -22027,9 +22027,9 @@ ${events}` : prompt;
     readings: number().int().nonnegative(),
     /** Milliseconds since it left the line. */
     endedAgoMs: wholeSchema,
-    /** From joining the line to its admission or, never admitted, to its end; absent when its join time was never saved. */
+    /** From joining the line to when its wrapper was told to start it or, never told, to its end; absent when its join time was never saved. */
     waitedMs: wholeSchema.optional(),
-    /** From its admission to its end; absent when it was never admitted or its admission time was never saved. */
+    /** From its admission to its end; absent when its wrapper was never told to start it or its admission time was never saved. */
     ranMs: wholeSchema.optional()
   });
   const LOAD_ORDER = "inf:computer:load";

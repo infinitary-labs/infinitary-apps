@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { GateAction, GateVerdict } from "@shared/actionGate";
 import type { HookRun } from "@shared/hooks";
@@ -231,7 +231,8 @@ describe("an organization's hook on the boxed Claude client", () => {
  */
 const TIER_FILE = process.env.INFINITARY_CLAUDE_MANAGED_TIER_FILE;
 describe.runIf(TIER_FILE)("an organization's hook in the client's real managed tier", () => {
-  afterEach(() => rmSync(TIER_FILE ?? "", { force: true }));
+  // The tier's folder belongs to root, so the run may rewrite the file but never remove it.
+  afterEach(() => writeFileSync(TIER_FILE ?? "", "{}"));
 
   it("runs once, by the client, when the tier holds it too", async () => {
     const hook = counter();

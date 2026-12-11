@@ -233,10 +233,12 @@ describe("a Cursor crewmate under the action gate", () => {
         models: [AUTO, OPUS],
         currentModel: AUTO.id,
         turns: [
+          // Grok Build ends the turn itself once a call it asked about is
+          // refused (docs/action-gate.md, "Cursor").
           [
+            { tool: { name: "note_progress", args: { text: "Fetching" } } },
             { shell: { command: "curl https://example.com", output: "never" } },
-            { tool: { name: "note_progress", args: { text: "Fetched" } } },
-            { say: "Done." },
+            { stop: "cancelled" },
           ],
           [{ say: "Second turn." }],
         ],
@@ -248,8 +250,8 @@ describe("a Cursor crewmate under the action gate", () => {
 
     const answers = run.log().flatMap((entry) => ("permission" in entry ? [entry.permission] : []));
     expect(answers).toEqual([
-      { outcome: { outcome: "selected", optionId: "reject-once" } },
       { outcome: { outcome: "selected", optionId: "allow-once" } },
+      { outcome: { outcome: "selected", optionId: "reject-once" } },
     ]);
     expect(asked).toEqual([
       expect.objectContaining({
@@ -259,8 +261,12 @@ describe("a Cursor crewmate under the action gate", () => {
       }),
     ]);
     expect(run.log()).toContainEqual({
-      toolResult: { content: [{ type: "text", text: "Noted: Fetched" }] },
+      toolResult: { content: [{ type: "text", text: "Noted: Fetching" }] },
     });
+    // A refused call ends the turn stopped, not failed, with no cancel of the session's own.
+    expect(run.events.map((event) => event.type)).toContain("turn_end");
+    expect(run.events.map((event) => event.type)).not.toContain("turn_failed");
+    expect(run.log().filter((entry) => entry.method === "session/cancel")).toEqual([]);
 
     // The protocol's rejection carries no words: the reason heads the next
     // prompt, set apart from the person's words.

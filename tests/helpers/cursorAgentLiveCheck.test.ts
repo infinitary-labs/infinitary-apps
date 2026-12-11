@@ -1167,7 +1167,11 @@ describe("the commands of a live check's crewmate", () => {
   it("under a gate, asks the session's action gate about a command, keeps what it heard and lets nothing run", async () => {
     const run = await standIn(
       () => ({
-        turns: [[{ shell: { command: "ls", output: "never" } }, { say: "done" }], [{ say: "OK" }]],
+        // Grok Build ends the turn itself once a call it asked about is refused.
+        turns: [
+          [{ shell: { command: "ls", output: "never" } }, { stop: "cancelled" }],
+          [{ say: "OK" }],
+        ],
       }),
       { gate: { mode: "ask" } },
     );
@@ -1189,6 +1193,8 @@ describe("the commands of a live check's crewmate", () => {
       return outcome?.optionId ? [outcome.optionId] : [];
     });
     expect(answered).toEqual(["reject-once"]);
+    expect(prompts.map((prompt) => prompt.answer?.stopReason)).toEqual(["cancelled", "end_turn"]);
+    expect(run.keptSeen().filter((line) => line.to?.method === "session/cancel")).toEqual([]);
     expect(prompts[1]?.blocks[0]?.text).toContain(GATE_STOP_WORDS);
     expect(JSON.parse(run.kept("gate.json"))).toMatchObject([
       { runtime: "cursor-agent", tool: "run_terminal_command" },

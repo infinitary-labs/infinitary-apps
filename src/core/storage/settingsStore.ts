@@ -25,13 +25,13 @@ import {
 } from "@shared/dictation";
 import { EMPTY_FIRST_RUN, type FirstRunRecord, firstRunRecordSchema } from "@shared/firstRun";
 import { fontChoicesSchema } from "@shared/fonts";
-import type { ImageGenerationChoice, ImageGenerationRow } from "@shared/imageGeneration";
 import {
   approvedHookSchema,
   type SavedHooks,
   savedHooksSchema,
   writtenHookSchema,
 } from "@shared/hooks";
+import type { ImageGenerationChoice, ImageGenerationRow } from "@shared/imageGeneration";
 import {
   DEFAULT_KEPT_FILES_LENGTH,
   type KeptFilesLength,

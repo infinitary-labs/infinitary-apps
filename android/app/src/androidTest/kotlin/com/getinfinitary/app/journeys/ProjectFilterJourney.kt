@@ -154,6 +154,7 @@ class ProjectFilterJourney : Journey() {
     private fun narrowed() {
         tab("tasks")
         requireVisible(By.res("tasks-list"), "the task list")
+        dismissNotice()
         requireAbsent(By.res("task-project-filter-spr-0"), "The task waiting in south-pier leaves")
         tap(By.res("tasks-search-open"))
         requireVisible(By.res("tasks-search"), "the search field")
@@ -168,6 +169,16 @@ class ProjectFilterJourney : Journey() {
         picture("4-tasks-focused")
         tap(By.res("tasks-search-close"))
         requireGone(By.res("tasks-search"), "The search closes")
+    }
+
+    /**
+     * A card that arrived while Tasks was shown floats its notice over the top of the list, where the search button
+     * sits: a tap there opens the card on Home. A person swipes it away first, as it is dismissed by a swipe up.
+     */
+    private fun dismissNotice() {
+        val notice = waitFor(By.res("phone-notice"), 2_000) ?: return
+        notice.fling(Direction.UP)
+        requireGone(By.res("phone-notice"), "A swipe up dismisses the new card's notice")
     }
 
     /** Types `words` in the message box and sends them, returning the message as the computer received it (`heard`). */

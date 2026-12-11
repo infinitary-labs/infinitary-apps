@@ -12,6 +12,7 @@ import {
   ownListSchema,
 } from "../ownList";
 import { panelSettingNamesSchema } from "../panelSettingNames";
+import { personalSkillChangeSchema, personalSkillViewSchema } from "../personalSkills";
 import {
   appearanceSchema,
   crewGroupingSchema,
@@ -413,6 +414,21 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([z.boolean()]),
     response: z.boolean(),
+  },
+  // Every personal skill crewmates are offered with the main switch on, each with whether it is (docs/personal-resources.md, "Turning a skill off").
+  "inf:settings:personal-skills:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.array(personalSkillViewSchema),
+  },
+  "inf:settings:personal-skills:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([personalSkillChangeSchema]),
+    response: z.array(personalSkillViewSchema),
   },
   // The app's own cost limit for each task, and how many recent tasks it would have asked about (docs/usage.md, "The cost limit").
   "inf:settings:cost-limit:get": {

@@ -5693,7 +5693,14 @@
     <string name="settingsPanelsTop">위</string>
     <string name="settingsPanelsWaitsForKnowledge">지식이 생기면 나타나요</string>
     <string name="settingsPanelsWaitsForRule">규칙을 저장하면 나타나요</string>
+    <string name="settingsPersonalResourcesDoneOff">전역 지침과 스킬 꺼짐</string>
+    <string name="settingsPersonalResourcesDoneOn">전역 지침과 스킬 켜짐</string>
     <string name="settingsPersonalResourcesPolicyRefused">조직의 정책이 이 컴퓨터에서 전역 지침과 스킬을 꺼서, 꺼진 채로 있어요.</string>
+    <string name="settingsPersonalSkillNotOffered">%1$s 스킬을 선원에게 제공하지 않아요</string>
+    <string name="settingsPersonalSkillOffered">%1$s 스킬을 선원에게 제공해요</string>
+    <string name="settingsPersonalSkillsEmpty">개인 스킬이 없어요. 스킬 폴더나 에이전트 플러그인에 있는 스킬이 여기에 나타나요.</string>
+    <string name="settingsPersonalSkillsFolders">스킬 폴더</string>
+    <string name="settingsPersonalSkillsLabel">선원에게 제공할 스킬</string>
     <string name="settingsPhoneAccountsThere">로그인은 %1$s에 보관돼요. 계정 추가, 일시 정지, 제거는 그곳에서 하세요.</string>
     <string name="settingsPhoneAutomationLead">일정에 따라 일등항해사가 받는 메시지예요.</string>
     <string name="settingsPhoneAutomationsThere">자동화를 만들거나 바꾸거나 삭제하려면 %1$s에서 설정 → 자동화를 여세요.</string>

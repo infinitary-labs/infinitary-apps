@@ -304,6 +304,18 @@ describe("action permissions and channel parity", () => {
     }
     expect(action.value.safeParse({ enabled: "yes" }).success).toBe(false);
   });
+  it("turns one personal skill on or off when asked, naming a plugin's skill by the plugin's id", () => {
+    const action = ACTIONS["personal-skill"];
+    expect(action.tier).toBe("asked");
+    expect(action.area).toBe("intelligence");
+    expect(action.change).toBe("inf:settings:personal-skills:set");
+    expect(action.current).toBe("inf:settings:personal-skills:get");
+    const value = { name: "vision", plugin: "p@m", offered: false };
+    expect(action.value.parse(value)).toEqual(value);
+    expect(action.toRequest(value, [], (path) => path)).toEqual([value]);
+    expect(action.done(value)).toBe("vision not offered to crewmates");
+    expect(action.value.safeParse({ name: "vision" }).success).toBe(false);
+  });
   it("composes the accepted notification trail wording", () => {
     expect(ACTIONS.notifications.done({ enabled: false })).toBe("notifications off");
     expect(ACTIONS.notifications.done({ enabled: true })).toBe("notifications on");

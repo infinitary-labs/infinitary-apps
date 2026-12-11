@@ -182,4 +182,31 @@ describe("the personal set a computer keeps", () => {
       "claude-security",
     ]);
   });
+
+  // A turned-off skill is never staged or sent, and the set's version moves so
+  // each computer is sent it once.
+  it("leaves a turned-off skill's files out of the set and moves its version", async () => {
+    const home = scratchDir("infinitary-personal-hidden-set-");
+    for (const name of ["lavish", "vision"]) {
+      mkdirSync(join(home, ".claude", "skills", name), { recursive: true });
+      writeFileSync(join(home, ".claude", "skills", name, "SKILL.md"), `${name} body`);
+      writeFileSync(join(home, ".claude", "skills", name, "notes.md"), `${name} notes`);
+    }
+    const plugin = installClaudePlugin(home, { name: "claude-security" });
+    const setting = await readEnabledClaudePlugins(pluginSettings({ [plugin.id]: true }));
+    const everything = personalSetFiles(home, setting);
+    const hidden = new Set(["vision", `${plugin.id}/claude-security`]);
+    const sent = personalSetFiles(home, setting, hidden);
+    expect(everything.files.map((file) => file.path)).toContain(".claude/skills/vision/notes.md");
+    expect(sent.files.map((file) => file.path).sort()).toEqual([
+      ".claude/skills/lavish/SKILL.md",
+      ".claude/skills/lavish/notes.md",
+    ]);
+    expect(personalFingerprint(sent.files)).not.toBe(personalFingerprint(everything.files));
+    const copy = new PersonalCopy(scratchDir("infinitary-personal-copy-"));
+    copy.keep(set(sent.files));
+    expect(
+      personalResources(copy.root(), new Set(), { kept: true }).skills.map((s) => s.name),
+    ).toEqual(["lavish"]);
+  });
 });

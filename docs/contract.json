@@ -111825,6 +111825,98 @@
         "type": "boolean"
       }
     },
+    "inf:settings:personal-skills:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "plugin": {
+              "type": "string"
+            },
+            "pluginName": {
+              "type": "string"
+            },
+            "offered": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name",
+            "offered"
+          ]
+        }
+      }
+    },
+    "inf:settings:personal-skills:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^/]+$"
+              },
+              "plugin": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^/]+$"
+              },
+              "offered": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "offered"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "plugin": {
+              "type": "string"
+            },
+            "pluginName": {
+              "type": "string"
+            },
+            "offered": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name",
+            "offered"
+          ]
+        }
+      }
+    },
     "inf:settings:cost-limit:get": {
       "effect": "read",
       "reach": "views",
@@ -126810,6 +126902,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "personal-skill",
                       "window-wash",
                       "window-size",
                       "crew-model-names",
@@ -127497,6 +127590,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "personal-skill",
                       "window-wash",
                       "window-size",
                       "crew-model-names",
@@ -128424,6 +128518,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "personal-skill",
                       "window-wash",
                       "window-size",
                       "crew-model-names",
@@ -158965,6 +159060,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "personal-skill",
                       "window-wash",
                       "window-size",
                       "crew-model-names",
@@ -159652,6 +159748,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "personal-skill",
                       "window-wash",
                       "window-size",
                       "crew-model-names",
@@ -160439,6 +160536,7 @@
                       "runbook",
                       "runbook-copy",
                       "personal-resources",
+                      "personal-skill",
                       "window-wash",
                       "window-size",
                       "crew-model-names",

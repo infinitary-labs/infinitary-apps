@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { folderLinkType } from "../platform";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import {
+  hiddenPersonalSkills,
   PERSONAL_RESOURCE_RULES,
   type PersonalResourceDigests,
   personalInstructionsText,
@@ -196,6 +197,7 @@ export async function claudeProjectResources(
     | "cwd"
     | "personalResources"
     | "personalRoot"
+    | "personalSkillsHidden"
     | "runbookSkills"
     | "noClaudePluginSkills"
     | "noRepositorySkills"
@@ -222,7 +224,7 @@ export async function claudeProjectResources(
   }
   const names = new Set(projectSkillFolders(spec).map((skill) => skill.name));
   const personal = spec.personalResources
-    ? personalResources(home, names, await personalPluginSource(spec))
+    ? personalResources(home, names, await personalPluginSource(spec), hiddenPersonalSkills(spec))
     : undefined;
   if (personal) {
     project.personalInstructions = personal.instructions

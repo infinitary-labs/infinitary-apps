@@ -295,12 +295,13 @@ const readListed = (file: Listed): Buffer =>
 function listSet(
   home: string,
   enabled: EnabledClaudePlugins | undefined,
+  hidden: ReadonlySet<string>,
 ): {
   instructions: PersonalFile | undefined;
   listed: Listed[];
   left: string[];
 } {
-  const read = personalResources(home, new Set(), { enabled });
+  const read = personalResources(home, new Set(), { enabled }, hidden);
   let bytes = 0;
   let instructions: PersonalFile | undefined;
   if (read.instructions) {
@@ -338,14 +339,16 @@ export type PersonalDigests = Map<string, { stamp: string; sha: string }>;
  * The home's set's fingerprint now, reading only the files whose listing
  * changed since `digests` saw them; `digests` keeps what it read for next time.
  * `enabled` is the plugin setting the home read (`claudePlugins.ts`); without
- * it, the set carries no plugin.
+ * it, the set carries no plugin. `hidden` is the turned-off skills, which the
+ * set leaves out, so they are never staged or sent.
  */
 export function personalSetVersion(
   home: string,
   digests: PersonalDigests,
   enabled: EnabledClaudePlugins | undefined,
+  hidden: ReadonlySet<string> = new Set(),
 ): { version: string; files: number; left: string[] } {
-  const { instructions, listed, left } = listSet(home, enabled);
+  const { instructions, listed, left } = listSet(home, enabled, hidden);
   const entries: [string, string, boolean][] = [];
   if (instructions) entries.push([instructions.path, sha(instructions.data), false]);
   const kept = new Set<string>();
@@ -377,11 +380,12 @@ export function personalSetVersion(
 export function personalSetFiles(
   home: string,
   enabled: EnabledClaudePlugins | undefined,
+  hidden: ReadonlySet<string> = new Set(),
 ): {
   files: PersonalFile[];
   left: string[];
 } {
-  const { instructions, listed, left } = listSet(home, enabled);
+  const { instructions, listed, left } = listSet(home, enabled, hidden);
   const files: PersonalFile[] = instructions ? [instructions] : [];
   for (const file of listed) {
     try {

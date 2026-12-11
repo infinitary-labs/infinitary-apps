@@ -5693,7 +5693,14 @@
     <string name="settingsPanelsTop">上</string>
     <string name="settingsPanelsWaitsForKnowledge">ナレッジができると表示されます</string>
     <string name="settingsPanelsWaitsForRule">ルールが保存されると表示されます</string>
+    <string name="settingsPersonalResourcesDoneOff">全体の指示とスキルをオフにしました</string>
+    <string name="settingsPersonalResourcesDoneOn">全体の指示とスキルをオンにしました</string>
     <string name="settingsPersonalResourcesPolicyRefused">組織のポリシーにより、このコンピューターでは全体の指示とスキルがオフになっているため、オフのままです。</string>
+    <string name="settingsPersonalSkillNotOffered">%1$s を乗組員に提供しません</string>
+    <string name="settingsPersonalSkillOffered">%1$s を乗組員に提供します</string>
+    <string name="settingsPersonalSkillsEmpty">個人のスキルが見つかりません。スキルフォルダやエージェントプラグインのスキルがここに表示されます。</string>
+    <string name="settingsPersonalSkillsFolders">スキルフォルダ</string>
+    <string name="settingsPersonalSkillsLabel">乗組員に提供するスキル</string>
     <string name="settingsPhoneAccountsThere">サインインは %1$s に保管されます。アカウントの追加、一時停止、削除はそちらで行ってください。</string>
     <string name="settingsPhoneAutomationLead">スケジュールに沿って一等航海士に届くプロンプトです。</string>
     <string name="settingsPhoneAutomationsThere">自動化を作成、変更、削除するには、%1$s で「設定 → 自動化」を開いてください。</string>

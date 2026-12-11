@@ -5891,7 +5891,14 @@
     <string name="settingsPanelsTop">Oben</string>
     <string name="settingsPanelsWaitsForKnowledge">Erscheint, sobald es Wissen gibt</string>
     <string name="settingsPanelsWaitsForRule">Erscheint, sobald eine Regel gespeichert ist</string>
+    <string name="settingsPersonalResourcesDoneOff">globale Anweisungen und Skills aus</string>
+    <string name="settingsPersonalResourcesDoneOn">globale Anweisungen und Skills an</string>
     <string name="settingsPersonalResourcesPolicyRefused">Die Richtlinie deiner Organisation schaltet globale Anweisungen und Skills auf diesem Computer aus, deshalb bleiben sie aus.</string>
+    <string name="settingsPersonalSkillNotOffered">%1$s wird Crewmitgliedern nicht angeboten</string>
+    <string name="settingsPersonalSkillOffered">%1$s wird Crewmitgliedern angeboten</string>
+    <string name="settingsPersonalSkillsEmpty">Keine persönlichen Skills gefunden. Skills aus deinen Skill-Ordnern oder Agenten-Plugins erscheinen hier.</string>
+    <string name="settingsPersonalSkillsFolders">Skill-Ordner</string>
+    <string name="settingsPersonalSkillsLabel">Skills, die Crewmitgliedern angeboten werden</string>
     <string name="settingsPhoneAccountsThere">Anmeldungen bleiben auf %1$s. Dort kannst du ein Konto hinzufügen, pausieren oder entfernen.</string>
     <string name="settingsPhoneAutomationLead">Nachrichten, die dein erster Offizier nach Zeitplan bekommt.</string>
     <string name="settingsPhoneAutomationsThere">Um eine Automatisierung zu erstellen, zu ändern oder zu löschen, öffne Einstellungen → Automatisierung auf %1$s.</string>

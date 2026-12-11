@@ -48,6 +48,7 @@ import {
 import { type OfferDecline, offerDeclinesSchema } from "@shared/offerAnswers";
 import { ownColorThemesSchema } from "@shared/ownColorThemes";
 import type { OwnList, OwnListChange } from "@shared/ownList";
+import { personalSkillsHiddenSchema } from "@shared/personalSkills";
 import {
   type Appearance,
   ambientStyleSchema,
@@ -827,6 +828,17 @@ export class SettingsStore {
 
   setPersonalResourcesEnabled(enabled: boolean): void {
     this.set("personal-resources", enabled);
+  }
+
+  /** The personal skills turned off, by `personalSkillKey`; empty offers every skill. */
+  getPersonalSkillsHidden(): string[] {
+    const parsed = personalSkillsHiddenSchema.safeParse(this.get("personal-skills-hidden"));
+    return parsed.success ? parsed.data : [];
+  }
+
+  setPersonalSkillHidden(key: string, hidden: boolean): void {
+    const rest = this.getPersonalSkillsHidden().filter((entry) => entry !== key);
+    this.set("personal-skills-hidden", hidden ? [...rest, key].sort() : rest);
   }
 
   /**

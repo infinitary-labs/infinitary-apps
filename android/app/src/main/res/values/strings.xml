@@ -5891,7 +5891,14 @@
     <string name="settingsPanelsTop">Top</string>
     <string name="settingsPanelsWaitsForKnowledge">Shows once there is knowledge</string>
     <string name="settingsPanelsWaitsForRule">Shows when a rule is saved</string>
+    <string name="settingsPersonalResourcesDoneOff">global instructions and skills off</string>
+    <string name="settingsPersonalResourcesDoneOn">global instructions and skills on</string>
     <string name="settingsPersonalResourcesPolicyRefused">Your organization\'s policy turns off global instructions and skills on this computer, so they stay off.</string>
+    <string name="settingsPersonalSkillNotOffered">%1$s not offered to crewmates</string>
+    <string name="settingsPersonalSkillOffered">%1$s offered to crewmates</string>
+    <string name="settingsPersonalSkillsEmpty">No personal skills found. Skills in your skill folders or agent plugins appear here.</string>
+    <string name="settingsPersonalSkillsFolders">Skill folders</string>
+    <string name="settingsPersonalSkillsLabel">Skills offered to crewmates</string>
     <string name="settingsPhoneAccountsThere">Sign-ins stay on %1$s. Add, pause or remove an account there.</string>
     <string name="settingsPhoneAutomationLead">Prompts your first mate gets on a schedule.</string>
     <string name="settingsPhoneAutomationsThere">To make, change or delete an automation, open Settings → Automation on %1$s.</string>

@@ -5693,7 +5693,14 @@
     <string name="settingsPanelsTop">Trên</string>
     <string name="settingsPanelsWaitsForKnowledge">Hiện ra khi đã có kiến thức</string>
     <string name="settingsPanelsWaitsForRule">Hiện ra khi có quy tắc được lưu</string>
+    <string name="settingsPersonalResourcesDoneOff">đã tắt chỉ dẫn và kỹ năng chung</string>
+    <string name="settingsPersonalResourcesDoneOn">đã bật chỉ dẫn và kỹ năng chung</string>
     <string name="settingsPersonalResourcesPolicyRefused">Chính sách của tổ chức bạn tắt chỉ dẫn và kỹ năng chung trên máy tính này, nên chúng vẫn tắt.</string>
+    <string name="settingsPersonalSkillNotOffered">Không cung cấp kỹ năng %1$s cho thủy thủ</string>
+    <string name="settingsPersonalSkillOffered">Cung cấp kỹ năng %1$s cho thủy thủ</string>
+    <string name="settingsPersonalSkillsEmpty">Không tìm thấy kỹ năng cá nhân. Kỹ năng trong thư mục hoặc phần bổ trợ của tác nhân sẽ xuất hiện ở đây.</string>
+    <string name="settingsPersonalSkillsFolders">Thư mục kỹ năng</string>
+    <string name="settingsPersonalSkillsLabel">Kỹ năng được cung cấp cho thủy thủ</string>
     <string name="settingsPhoneAccountsThere">Thông tin đăng nhập được giữ trên %1$s. Hãy thêm, tạm dừng hoặc gỡ tài khoản tại đó.</string>
     <string name="settingsPhoneAutomationLead">Các yêu cầu thuyền phó nhận theo lịch.</string>
     <string name="settingsPhoneAutomationsThere">Để tạo, thay đổi hoặc xóa một tự động hóa, hãy mở Cài đặt → Tự động hóa trên %1$s.</string>

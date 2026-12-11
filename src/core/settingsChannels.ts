@@ -1,3 +1,4 @@
+import { homedir } from "node:os";
 import {
   type ApprovalMode,
   allowedApprovalModes,
@@ -5,7 +6,12 @@ import {
   crewApprovalMode,
 } from "@shared/approvalMode";
 import * as m from "@shared/i18n/messages.generated";
-import { PolicyLocked } from "@shared/managedPolicy";
+import { NO_POLICY, PolicyLocked } from "@shared/managedPolicy";
+import {
+  type PersonalSkillChange,
+  type PersonalSkillView,
+  personalSkillKey,
+} from "@shared/personalSkills";
 import type { SummaryPoint, SummaryPointView } from "@shared/summaryPoint";
 import {
   type SearchService,
@@ -18,6 +24,7 @@ import {
 import type { CoreServices } from "./coreServices";
 import { priceSteps } from "./models/priceSteps";
 import { modelLookup } from "./pi/modelRuntime";
+import { personalPluginSource, personalSkillViews } from "./session/personalResources";
 
 /**
  * Settings' channels that only hand their arguments to one service and emit
@@ -48,7 +55,20 @@ export function plainSettingsChannels(
 ) {
   // The first mate's computer's policy turns Global instructions and skills
   // off whatever the saved switch says (docs/managed-policy.md).
-  const personalOff = () => services.policy?.current().effective.disablePersonalResources === true;
+  const policy = () => services.policy?.current().effective ?? NO_POLICY;
+  const personalOff = () => policy().disablePersonalResources;
+  const personalSkills = async (): Promise<PersonalSkillView[]> => {
+    const effective = policy();
+    if (effective.disablePersonalResources) return [];
+    const source = await personalPluginSource(
+      effective.disableClaudePluginSkills ? { noClaudePluginSkills: true } : {},
+    );
+    return personalSkillViews(
+      homedir(),
+      source,
+      new Set(services.settings.getPersonalSkillsHidden()),
+    );
+  };
   return {
     "inf:settings:runbooks:get": () => services.runbooks.list(),
     "inf:settings:runbooks:copy": (id: string, copyId: string, name: string) =>
@@ -67,6 +87,24 @@ export function plainSettingsChannels(
       // Turned on, the home's set goes to each computer in reach at once.
       if (enabled) void services.placed?.bringPersonal?.();
       return !personalOff() && services.settings.getPersonalResourcesEnabled();
+    },
+    "inf:settings:personal-skills:get": personalSkills,
+    "inf:settings:personal-skills:set": (change: PersonalSkillChange) => {
+      const effective = policy();
+      if (effective.disablePersonalResources)
+        throw new PolicyLocked(
+          "disablePersonalResources",
+          m.settingsPersonalResourcesPolicyRefused(),
+        );
+      if (change.plugin !== undefined && effective.disableClaudePluginSkills)
+        throw new PolicyLocked("disableClaudePluginSkills");
+      services.settings.setPersonalSkillHidden(
+        personalSkillKey(change.name, change.plugin),
+        !change.offered,
+      );
+      // The home's set changed, so each computer in reach is sent it at once.
+      if (services.settings.getPersonalResourcesEnabled()) void services.placed?.bringPersonal?.();
+      return personalSkills();
     },
     "inf:settings:cost-limit:get": () => services.costLimit.view(),
     "inf:settings:cost-limit:set": (limit: Parameters<CoreServices["costLimit"]["set"]>[0]) =>

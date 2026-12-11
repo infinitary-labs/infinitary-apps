@@ -272,6 +272,8 @@ export type SessionSpec = {
   clientSearch?: { onResult(output: unknown): void };
   /** Opt-in to personal instructions and skills: this user's own, or `personalRoot`'s. */
   personalResources?: boolean;
+  /** The personal skills the person turned off, by `personalSkillKey`; the sessions open with the list as it stood. */
+  personalSkillsHidden?: string[];
   /**
    * Read in place of this user's home folder: the home's set as a computer
    * that runs work kept it (docs/personal-resources.md, "One set, kept on

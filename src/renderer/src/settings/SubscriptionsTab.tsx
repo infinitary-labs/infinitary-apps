@@ -36,6 +36,7 @@ import { ComputerAccountGroups } from "./DeviceSignIns";
 import { FIRSTMATE_SELECT_STYLE, FirstmateModelRow, SettingRow } from "./GeneralTab";
 import { ModelsSection } from "./ModelsSection";
 import { checkModels, offersModelCheck, useModelChecks } from "./modelChecks";
+import { PersonalSkillsList } from "./PersonalSkillsList";
 import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
 import { SummaryPointRow } from "./SummaryPointRow";
 import { ROW_GAP, SECTION_GAP, SettingError } from "./settingRows";
@@ -868,6 +869,11 @@ export function SubscriptionsTab() {
                   )
                 }
               />
+              {!personalOff && personalSave.value === true && (
+                <PersonalSkillsList
+                  pluginsOff={policy?.effective.disableClaudePluginSkills === true}
+                />
+              )}
             </>
           }
         />

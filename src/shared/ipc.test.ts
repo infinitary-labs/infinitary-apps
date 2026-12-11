@@ -785,6 +785,8 @@ describe("ipc contract", () => {
       "inf:settings:own-themes:get",
       "inf:settings:personal-resources:get",
       "inf:settings:personal-resources:set",
+      "inf:settings:personal-skills:get",
+      "inf:settings:personal-skills:set",
       "inf:settings:routing:get",
       "inf:settings:routing:set",
       "inf:settings:runbooks:copy",

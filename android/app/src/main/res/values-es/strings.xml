@@ -6089,7 +6089,14 @@
     <string name="settingsPanelsTop">Arriba</string>
     <string name="settingsPanelsWaitsForKnowledge">Aparece cuando haya conocimiento</string>
     <string name="settingsPanelsWaitsForRule">Aparece cuando se guarda una regla</string>
+    <string name="settingsPersonalResourcesDoneOff">instrucciones y habilidades globales desactivadas</string>
+    <string name="settingsPersonalResourcesDoneOn">instrucciones y habilidades globales activadas</string>
     <string name="settingsPersonalResourcesPolicyRefused">La política de tu organización desactiva las instrucciones y habilidades globales en esta computadora, así que siguen desactivadas.</string>
+    <string name="settingsPersonalSkillNotOffered">%1$s no se ofrece a los tripulantes</string>
+    <string name="settingsPersonalSkillOffered">%1$s se ofrece a los tripulantes</string>
+    <string name="settingsPersonalSkillsEmpty">No se encontraron habilidades personales. Aquí aparecen las habilidades de tus carpetas de habilidades o de los plugins de agente.</string>
+    <string name="settingsPersonalSkillsFolders">Carpetas de habilidades</string>
+    <string name="settingsPersonalSkillsLabel">Habilidades que se ofrecen a los tripulantes</string>
     <string name="settingsPhoneAccountsThere">Los inicios de sesión se quedan en %1$s. Agrega, pausa o quita una cuenta allí.</string>
     <string name="settingsPhoneAutomationLead">Indicaciones que tu primer oficial recibe según una programación.</string>
     <string name="settingsPhoneAutomationsThere">Para crear, cambiar o eliminar una automatización, abre Configuración → Automatización en %1$s.</string>

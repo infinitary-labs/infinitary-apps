@@ -737,3 +737,27 @@ it("keeps personal resources off until explicitly enabled and persists the choic
     db.close();
   }
 });
+
+it("offers every personal skill until one is turned off, and keeps the list across a restart", () => {
+  const db = openInMemoryDatabase();
+  try {
+    const settings = new SettingsStore(db);
+    expect(settings.getPersonalSkillsHidden()).toEqual([]);
+    settings.setPersonalSkillHidden("vision", true);
+    settings.setPersonalSkillHidden(
+      "claude-security@claude-plugins-official/claude-security",
+      true,
+    );
+    settings.setPersonalSkillHidden("vision", true);
+    expect(new SettingsStore(db).getPersonalSkillsHidden()).toEqual([
+      "claude-security@claude-plugins-official/claude-security",
+      "vision",
+    ]);
+    settings.setPersonalSkillHidden("vision", false);
+    expect(new SettingsStore(db).getPersonalSkillsHidden()).toEqual([
+      "claude-security@claude-plugins-official/claude-security",
+    ]);
+  } finally {
+    db.close();
+  }
+});

@@ -1,9 +1,10 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { PERSONAL_RESOURCES_WORDS } from "../../src/renderer/src/settings/subscriptionsWords";
-import { personalResourcesHome } from "./homeFixtures";
+import { scratchDir } from "../helpers/scratchDirs";
+import { personalResourcesHome, personalResourcesWithPluginHome } from "./homeFixtures";
 import { launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { regionShot } from "./pictures";
@@ -98,5 +99,149 @@ test("a person opts in by keyboard, new crew receives local resources and the ch
     expect(readFileSync(join(homeDir, "AGENTS.md"), "utf8")).toBe(PERSONAL_MARKER);
   } finally {
     await launched.close();
+  }
+});
+
+// A person turns one personal skill off by keyboard; a new crewmate's served
+// request lacks it but carries another, and the choice survives a restart.
+test("a person turns one personal skill off by keyboard and new crew is no longer offered it", async () => {
+  const TURNED_OFF = "personal-local-bolts";
+  let launched = await launchApp({
+    withMockProvider: true,
+    prepareHome: personalResourcesHome(PERSONAL_MARKER, SKILL_NAME, TURNED_OFF),
+  });
+  const { userDataDir, homeDir } = launched;
+  const hidden = () =>
+    readSavedData(userDataDir, (db) => new SettingsStore(db).getPersonalSkillsHidden());
+  try {
+    const crewRequests = () =>
+      launched.mockProvider
+        ?.requestBodies()
+        .filter((body) => requestToolNames(body).includes("report")) ?? [];
+    await pressWindowKey(launched.app, ",", ["meta"]);
+    const intelligence = launched.page.locator('[role="tab"][id$="-tab-subscriptions"]');
+    await focusOn(intelligence);
+    await pressKey(intelligence, "Enter");
+    const main = settingRow(launched.page, "personal-resources").getByRole("switch");
+    await expect(main).toBeEnabled();
+    await expect(launched.page.locator("[data-personal-skills]")).toHaveCount(0);
+    await focusOn(main);
+    await pressKey(main, "Space");
+    await expect(main).toBeChecked();
+    const bolts = launched.page.locator(`[data-personal-skill="${TURNED_OFF}"]`);
+    const rivets = launched.page.locator(`[data-personal-skill="${SKILL_NAME}"]`);
+    await expect(bolts).toHaveAttribute("data-offered", "true");
+    await pressKey(main, "Tab");
+    await expect(bolts).toBeFocused();
+    await pressKey(bolts, "ArrowDown");
+    await expect(rivets).toBeFocused();
+    await pressKey(rivets, "ArrowUp");
+    await expect(bolts).toBeFocused();
+    await pressKey(bolts, "Space");
+    await expect(bolts).toHaveAttribute("data-offered", "false");
+    expect(hidden()).toEqual([TURNED_OFF]);
+    await focusOn(main);
+    await pressKey(main, "Space");
+    await expect(main).not.toBeChecked();
+    await expect(launched.page.locator("[data-personal-skills]")).toHaveCount(0);
+    await pressKey(main, "Space");
+    await expect(main).toBeChecked();
+    await pressWindowKey(launched.app, "Escape");
+    const field = promptInput(launched.page);
+    await field.fill(`${SPAWN_PROMPT_MARKER} Skill switch example`);
+    await pressKey(field, "Enter");
+    await expect
+      .poll(() =>
+        crewRequests().some((body) => body.includes(PERSONAL_MARKER) && body.includes(SKILL_NAME)),
+      )
+      .toBe(true);
+    expect(crewRequests().every((body) => !body.includes(TURNED_OFF))).toBe(true);
+    await launched.close();
+    launched = await launchApp({ userDataDir, homeDir, withMockProvider: true });
+    await pressWindowKey(launched.app, ",", ["meta"]);
+    const reopened = launched.page.locator('[role="tab"][id$="-tab-subscriptions"]');
+    await focusOn(reopened);
+    await pressKey(reopened, "Enter");
+    await expect(launched.page.locator(`[data-personal-skill="${TURNED_OFF}"]`)).toHaveAttribute(
+      "data-offered",
+      "false",
+    );
+    await expect(launched.page.locator(`[data-personal-skill="${SKILL_NAME}"]`)).toHaveAttribute(
+      "data-offered",
+      "true",
+    );
+    expect(hidden()).toEqual([TURNED_OFF]);
+  } finally {
+    await launched.close();
+  }
+});
+
+// The organization's policy applies without reopening Settings (docs/managed-policy.md).
+// Lifting a lock reveals the saved choices, not changes that were refused under it.
+test("an open skill list follows both administrator locks and restores the saved choices", async () => {
+  const policyDir = scratchDir("infinitary-skill-policy-");
+  const policyFile = join(policyDir, "managed-policy.json");
+  const installed = { name: "meeting-notes", marketplace: "claude-plugins-official" };
+  const plugin = { name: installed.name, plugin: `${installed.name}@${installed.marketplace}` };
+  const pluginKey = `${plugin.plugin}/${plugin.name}`;
+  const { app, page, close } = await launchApp({
+    env: { INFINITARY_MANAGED_POLICY_DIR: policyDir },
+    withMockProvider: true,
+    prepareHome: personalResourcesWithPluginHome(PERSONAL_MARKER, SKILL_NAME, installed),
+  });
+  try {
+    await page.evaluate(() => window.infinitary.settings.setPersonalResources(true));
+    await page.evaluate((skill) => window.infinitary.settings.setPersonalSkill(skill), {
+      ...plugin,
+      offered: false,
+    });
+    await pressWindowKey(app, ",", ["meta"]);
+    const intelligence = page.locator('[role="tab"][id$="-tab-subscriptions"]');
+    await focusOn(intelligence);
+    await pressKey(intelligence, "Enter");
+    const list = page.locator("[data-personal-skills]");
+    const folderRow = list.locator(`[data-personal-skill="${SKILL_NAME}"]`);
+    const pluginRow = list.locator(`[data-personal-skill="${pluginKey}"]`);
+    const read = () => page.evaluate(() => window.infinitary.settings.getPersonalSkills());
+    await expect(folderRow).toHaveAttribute("data-offered", "true");
+    await expect(pluginRow).toHaveAttribute("data-offered", "false");
+
+    await test.step("the plugin lock hides only plugin rows and refuses changes to them", async () => {
+      writeFileSync(policyFile, JSON.stringify({ disableClaudePluginSkills: true }));
+      await expect.poll(read).toEqual([{ name: SKILL_NAME, offered: true }]);
+      await expect(pluginRow).toHaveCount(0);
+      await expect(folderRow).toHaveAttribute("data-offered", "true");
+      await expect(
+        page.evaluate((skill) => window.infinitary.settings.setPersonalSkill(skill), {
+          ...plugin,
+          offered: true,
+        }),
+      ).rejects.toThrow();
+      await expect(
+        page.evaluate((skill) => window.infinitary.settings.setPersonalSkill(skill), {
+          name: pluginKey,
+          offered: true,
+        }),
+      ).rejects.toThrow();
+      rmSync(policyFile);
+      await expect(pluginRow).toHaveAttribute("data-offered", "false");
+    });
+
+    await test.step("the personal resources lock hides the entire list and refuses folder changes", async () => {
+      writeFileSync(policyFile, JSON.stringify({ disablePersonalResources: true }));
+      await expect(list).toHaveCount(0);
+      expect(await read()).toEqual([]);
+      await expect(
+        page.evaluate((skill) => window.infinitary.settings.setPersonalSkill(skill), {
+          name: SKILL_NAME,
+          offered: false,
+        }),
+      ).rejects.toThrow();
+      rmSync(policyFile);
+      await expect(folderRow).toHaveAttribute("data-offered", "true");
+      await expect(pluginRow).toHaveAttribute("data-offered", "false");
+    });
+  } finally {
+    await close();
   }
 });

@@ -6287,7 +6287,14 @@
     <string name="settingsPanelsTop">Вверху</string>
     <string name="settingsPanelsWaitsForKnowledge">Появится, когда будут знания</string>
     <string name="settingsPanelsWaitsForRule">Появится, когда будет сохранено правило</string>
+    <string name="settingsPersonalResourcesDoneOff">глобальные инструкции и навыки отключены</string>
+    <string name="settingsPersonalResourcesDoneOn">глобальные инструкции и навыки включены</string>
     <string name="settingsPersonalResourcesPolicyRefused">Политика вашей организации отключает глобальные инструкции и навыки на этом компьютере, поэтому они остаются отключёнными.</string>
+    <string name="settingsPersonalSkillNotOffered">Навык «%1$s» не предлагается членам экипажа</string>
+    <string name="settingsPersonalSkillOffered">Навык «%1$s» предлагается членам экипажа</string>
+    <string name="settingsPersonalSkillsEmpty">Личные навыки не найдены. Здесь отображаются навыки из ваших папок и плагинов агентов.</string>
+    <string name="settingsPersonalSkillsFolders">Папки навыков</string>
+    <string name="settingsPersonalSkillsLabel">Навыки, предлагаемые членам экипажа</string>
     <string name="settingsPhoneAccountsThere">Входы хранятся на компьютере %1$s. Добавить аккаунт, поставить его на паузу или удалить можно там.</string>
     <string name="settingsPhoneAutomationLead">Сообщения, которые ваш старпом получает по расписанию.</string>
     <string name="settingsPhoneAutomationsThere">Чтобы создать, изменить или удалить автоматизацию, откройте «Настройки → Автоматизация» на компьютере %1$s.</string>

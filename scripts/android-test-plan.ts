@@ -15,6 +15,11 @@ export type AndroidPartRow = {
   owns?: readonly string[];
   /** The part joins a second computer too (`tests/helpers/phoneSecondHome.ts`), whose ports the runner forwards first. */
   secondHome?: boolean;
+  /**
+   * The part starts a computer that keeps a copy (`tests/helpers/phoneTakeOver.ts`), whose port is known only once the
+   * journey starts it, so the runner forwards each port `standby-state` names while the class runs.
+   */
+  standby?: boolean;
 };
 
 const TASK_LIST_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TaskListJourney.kt";
@@ -63,6 +68,13 @@ export const ANDROID_PARTS = [
   { name: "panels-files", test: "com.getinfinitary.app.journeys.PanelFilesJourney", iphone: "panels-files", owns: [TALK_JOURNEY] },
   { name: "project-filter", test: "com.getinfinitary.app.journeys.ProjectFilterJourney", iphone: "project-filter" },
   { name: "tasks-rest", test: "com.getinfinitary.app.journeys.TasksRestJourney", iphone: "tasks-rest" },
+  // The iPhone's Secrets and take over parts (docs/android.md, "Secrets approvals"): the emulator's screen lock PIN
+  // answers the system's question where the simulator's Face ID does. The iPhone checks approvals in its rest part;
+  // here they have a part of their own.
+  { name: "cards-secret", test: "com.getinfinitary.app.journeys.CardsSecretJourney", iphone: "cards-secret" },
+  { name: "cards-secret-bring", test: "com.getinfinitary.app.journeys.CardsSecretBringJourney", iphone: "cards-secret-bring" },
+  { name: "secrets-approvals", test: "com.getinfinitary.app.journeys.SecretsApprovalsJourney" },
+  { name: "take-over", test: "com.getinfinitary.app.journeys.TakeOverJourney", iphone: "take-over", standby: true },
   // The first screen's sample (docs/android.md, "The sample"): its made-up cards, tasks and Activity, and both ways out.
   { name: "sample", test: "com.getinfinitary.app.journeys.SampleJourney", iphone: "sample" },
 ] as const satisfies readonly AndroidPartRow[];

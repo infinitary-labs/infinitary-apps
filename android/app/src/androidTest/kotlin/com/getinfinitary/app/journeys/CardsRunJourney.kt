@@ -97,11 +97,27 @@ class CardsRunJourney : Journey() {
 
     /** The radio buttons in the body's reading order, three to a row, each row read where the card shows it whole. */
     private fun rows(): List<Row> = (0 until radios().size step order.size).map { start ->
-        val row = { radios().drop(start).take(order.size) }
-        reveal { row().map { it.bounds }.reduceOrNull { all, one -> Rect(all).apply { union(one) } } }
+        val row = { nodes: List<CardNode> -> nodes.filter { it.className == "RadioButton" }.drop(start).take(order.size) }
+        reveal { row(CardNodes.read(instrumentation)).map { it.bounds }.reduceOrNull { all, one -> Rect(all).apply { union(one) } } }
         val shot = CardNodes.screen(instrumentation)
-        val shown = row()
-        Row(shown.map { it.label }, shown.filter { CardNodes.picked(it, shot) }.map { it.label })
+        val nodes = CardNodes.read(instrumentation)
+        val shown = row(nodes)
+        Row(shown.map { line(it, nodes) }, shown.filter { CardNodes.picked(it, shot) }.map { line(it, nodes) })
+    }
+
+    /**
+     * A choice's words as its line shows them: the radio's name, then any words drawn after it on its line that the name
+     * lacks. The Default tag is drawn after the label's own words (`label[data-inf-default-label]::after`), and Chromium
+     * folds it into the radio's name only when it first names the radio after the page tagged it; a body drawn again,
+     * as a revised row's card draws it, can keep the tag as a text of its own beside the radio, while the screen shows
+     * the same line either way.
+     */
+    private fun line(radio: CardNode, nodes: List<CardNode>): String {
+        val beside = nodes.filter { node ->
+            node.className == "TextView" && node.label.isNotEmpty() && node.bounds.left >= radio.bounds.right &&
+                node.bounds.centerY() in radio.bounds.top..radio.bounds.bottom
+        }
+        return (listOf(radio.label) + beside.map { it.label }.filterNot { radio.label.contains(it) }).joinToString(" ")
     }
 
     private fun radios(): List<CardNode> = CardNodes.read(instrumentation).filter { it.className == "RadioButton" }

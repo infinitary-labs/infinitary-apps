@@ -1,6 +1,6 @@
 import { type LiveValidation, liveValidationSchema } from "@shared/liveValidation";
 import { describe, expect, it } from "vitest";
-import { type ReviewBriefFacts, reviewBriefParts, servedValidationEntries } from "./reviewBrief";
+import { type ReviewBriefFacts, reviewBriefParts } from "./reviewBrief";
 import { type ReviewRead, renderReviewHandoff, reviewRead } from "./reviewHandoff";
 
 // INF-11899's plan, part b: a handoff inside the reviewer conversation that
@@ -119,6 +119,41 @@ const review = (head: string) => ({
   stateRevision: 21,
   at: 1_796_900_000_000,
   scenarioRevision: 4,
+});
+
+/** A proof run as the record keeps it, its evidence already kept. */
+const run = (id: string, verdict: "go" | "inconclusive") => ({
+  kind: "run" as const,
+  id,
+  head: HEAD,
+  scenarioRevision: 4,
+  completion: "complete" as const,
+  verdict,
+  reason: "The isolated app ran with the switch on; every listening boundary was read.",
+  observations: [
+    {
+      scenario: "local-only-start",
+      result: verdict === "go" ? ("pass" as const) : ("untested" as const),
+      live: verdict === "go",
+      actual: "Local IPC answered; no remote listener opened.",
+      evidence: ["sockets"],
+      standIns: [],
+      unproven: [],
+      attempted: [],
+    },
+  ],
+  evidence: [
+    {
+      id: "sockets",
+      description: "The listening sockets while the switch was on",
+      digest: "a".repeat(64),
+      bytes: 2048,
+      file: "sockets.txt",
+    },
+  ],
+  revision: 1,
+  deviceId: null,
+  at: 1_796_900_000_000,
 });
 
 const SCENARIOS = [
@@ -291,41 +326,50 @@ describe("renderReviewHandoff", () => {
    * Formal verification, bounded check. Rule: a handoff inside the same
    * reviewer conversation names every live-validation entry that changed
    * since its last read, so the entries it last read with the handoff's
-   * changes applied give back the current record. Bound: two scenarios, one
-   * permission and the newest review, each absent or in one of two
-   * versions - every pair of the 81 records, 6,561 pairs.
+   * changes applied give back the current record. The entries are read from
+   * the record's own arrays, never through the code that builds the
+   * handoff. Bound: one scenario, one run, one permission and the newest
+   * review - each kind of entry the record holds - each absent or in one of
+   * two versions: every pair of the 81 records, 6,561 pairs.
    */
   it("names every changed entry for every pair of records up to the bound", () => {
     const versions = [undefined, 1, 2] as const;
     const records: LiveValidation[] = [];
     for (const a of versions)
-      for (const b of versions)
+      for (const r of versions)
         for (const p of versions)
-          for (const r of versions)
+          for (const v of versions)
             records.push(
               record({
                 stateRevision: records.length,
-                scenarios: [
-                  ...(a ? [scenario("a", a === 2 ? " Then restart it." : "")] : []),
-                  ...(b ? [scenario("b", b === 2 ? " Then restart it." : "")] : []),
-                ],
+                scenarios: a ? [scenario("a", a === 2 ? " Then restart it." : "")] : [],
+                runs: r ? [run("r", r === 1 ? "inconclusive" : "go")] : [],
                 permissions: p ? [permission("p", p === 1 ? "approved" : "started")] : [],
-                reviews: r ? [review(r === 1 ? HEAD : NEXT)] : [],
+                reviews: v ? [review(v === 1 ? HEAD : NEXT)] : [],
               }),
             );
-    const plain = (entries: Map<string, unknown>) =>
-      new Map([...entries].map(([key, value]) => [key, JSON.parse(JSON.stringify(value))]));
+    const entries = (at: LiveValidation) => {
+      const newest = at.reviews.at(-1);
+      return new Map<string, unknown>(
+        JSON.parse(
+          JSON.stringify([
+            ...at.scenarios.map((entry) => [`scenario ${entry.id}`, entry]),
+            ...at.runs.map((entry) => [`run ${entry.id}`, entry]),
+            ...at.permissions.map((entry) => [`permission ${entry.request.id}`, entry]),
+            ...(newest ? [["newest review", newest]] : []),
+          ]),
+        ),
+      );
+    };
     for (const before of records) {
       const read = readOf(facts({ validation: before }));
       for (const now of records) {
-        const applied = plain(servedValidationEntries(before));
+        const applied = entries(before);
         for (const [key, value] of namedEntries(handoff(read, facts({ validation: now })))) {
           if (value === null) applied.delete(key);
           else applied.set(key, value);
         }
-        expect(Object.fromEntries(applied)).toEqual(
-          Object.fromEntries(plain(servedValidationEntries(now))),
-        );
+        expect(Object.fromEntries(applied)).toEqual(Object.fromEntries(entries(now)));
       }
     }
   });

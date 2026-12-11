@@ -1096,6 +1096,7 @@ export function basisSectionParts(
   facts: BasisBriefFacts,
   source: "basis" | "origin" | "replacement" = "basis",
   builder = true,
+  reviewer = false,
 ): BriefPart[] {
   const { taskId } = facts;
   const report = (eventId: number, text: string): BriefPart =>
@@ -1115,9 +1116,10 @@ export function basisSectionParts(
   const builderBasis = source === "basis" && builder;
   if (builderBasis && facts.carried?.length) lines.push("", APPROVAL_WORDS_LEAD, ...facts.carried);
   // A review's basis is the builder it reads, whose newest report its review
-  // section carries on every turn: the brief names where the rest are, so a
-  // conversation that starts over never reads them all again (INF-11899's plan, part b).
-  const reviewBasis = source === "basis" && !builder;
+  // assignment carries: the brief names where the rest are, so a conversation
+  // that starts over never reads them all again (INF-11899's plan, part b). A
+  // repair assessment's assignment carries no builder's report, so it keeps them.
+  const reviewBasis = source === "basis" && reviewer;
   const latest = facts.reports?.at(-1);
   if (reviewBasis && facts.reports?.length) {
     lines.push(

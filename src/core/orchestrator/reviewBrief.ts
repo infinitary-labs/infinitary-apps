@@ -127,7 +127,7 @@ export type ReviewBriefFacts = {
   /**
    * What was decided so far on this change, oldest first (INF-993): the
    * review rounds, the captain's answers and each validation answer, written
-   * by the host from the record on every turn.
+   * by the host from the record when the assignment is built.
    */
   history?: ReviewHistoryEntry[];
   /** The captain's override standing on the builder at this version (INF-1216). */

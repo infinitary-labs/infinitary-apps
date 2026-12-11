@@ -296,7 +296,8 @@ function permissionEntries(state: LiveValidation | undefined): ReviewHistoryEntr
 export const DECIDED_SO_FAR = "Decided so far";
 
 /**
- * The section every reviewer turn and the first mate's findings wake read,
+ * The section a reviewer's assignment carries, and a later handoff in the same
+ * conversation when it changed, and the first mate's findings wake reads,
  * after no-mistakes' round history and settled questions: chronological,
  * advisory metadata, a later entry superseding an earlier one. Empty when
  * nothing was decided yet.

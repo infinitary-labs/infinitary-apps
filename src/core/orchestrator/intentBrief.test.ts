@@ -1256,13 +1256,13 @@ describe("the basis section (Task B, captain F3 A)", () => {
   });
 
   // INF-11899's plan, part b: a review's basis names where the builder's reports are instead of
-  // copying them, since its review assignment carries the newest on every turn.
+  // copying them, since its review assignment carries the newest.
   it("copies none of a reviewed builder's reports and names how many its record holds", () => {
     const reports = [
       { event_id: 11, text: "Full specification: stable external pager." },
       { event_id: 12, text: facts.outcome },
     ];
-    const section = briefText(basisSectionParts({ ...facts, reports }, "basis", false));
+    const section = briefText(basisSectionParts({ ...facts, reports }, "basis", false, true));
     expect(section).not.toContain("Full specification: stable external pager.");
     expect(section).not.toContain(facts.outcome);
     expect(section).toContain(

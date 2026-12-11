@@ -10,9 +10,10 @@ A reviewer conversation that starts - the review's first turn, a renewed convers
 
 The served live-validation record leaves out earlier scenario revisions and every review but the newest, and counts what it left out.
 
-The brief's basis section names the builder it reviews and copies none of the builder's reports.
+A review's basis section names the builder it reviews and copies none of the builder's reports.
 It says how many the builder's record holds and that the assignment carries the newest, and names the `tasks` query that reads the rest (`basisSectionParts`, `src/core/orchestrator/intentBrief.ts`).
 So a restarted reviewer reads one report, never every report the builder sent before.
+A repair assessment's brief carries no builder's report, so its basis keeps the builder's reports as any other basis does.
 A review started before this rule keeps the brief it was started with.
 
 ## A handoff inside the same conversation
@@ -29,7 +30,7 @@ A later turn whose assignment changed is served only the difference (`renderRevi
    Then the checklist's count at the new head and the paths that entered or left it.
 4. Each other part whose words changed, whole: the scope, the verdict line, the history entries decided since the read (the whole history again when an earlier entry changed), and so on.
 5. The live-validation entries changed since the read's state revision, by id: each new or reworded scenario, run, permission or newest review whole, and each one gone by name.
-6. The builder's newest report, or a line saying the host handoff in the same turn carries it.
+6. The builder's newest report when it changed since the read, or a line saying the host handoff in the same turn carries it.
 7. What it left out as unchanged, and the `tasks` query on the builder's record that reads its reports and earlier entries.
 
 A turn whose assignment did not change serves none.
@@ -42,6 +43,7 @@ A computer on an older build is not asked, and the handoff names the git command
 
 ## Tests
 
-`reviewHandoff.test.ts` holds that a second handoff after a read carries only the changed validation entry; that it stays under an eighth of the whole assignment a recorded review re-served when only one permission's state moved (42,580 characters); and, as a bounded check over every pair of 81 records (two scenarios, one permission and the newest review, each absent or in one of two versions), that the entries a conversation read with the handoff's changes applied give back the current record.
+`reviewHandoff.test.ts` holds that a second handoff after a read carries only the changed validation entry; that it stays under an eighth of the whole assignment a recorded review re-served when only one permission's state moved (42,580 characters); and, as a bounded check over every pair of 81 records (one scenario, one run, one permission and the newest review, each absent or in one of two versions), that the entries a conversation read with the handoff's changes applied give back the current record, reading the entries from the record itself.
 `reviews.version.test.ts` runs a reviewer through a read, two validation changes and a restart: the handoffs carry only the changes, and the restart serves the whole assignment with the builder's newest report and none of its earlier ones.
+`settleOwners.keptMergeRepairs.test.ts` holds that a repair assessment's basis keeps the builder's report.
 `workspaceService.test.ts` and `workingCopies.test.ts` hold the commits and paths since a read, here and on another computer.

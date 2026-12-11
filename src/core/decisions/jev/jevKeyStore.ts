@@ -9,10 +9,11 @@ import type { DecisionModelId } from "@shared/decisions";
  * without Secrets, and is where an earlier version kept it, which the key
  * owner moves into Secrets and then removes.
  *
- * The rule the class keeps: the key is entered only in Settings and read only
- * to place it in a request header - never from `TYPESAFE_API_KEY`, never from
- * any ambient config, the same rule that keeps the app out of `~/.pi` - and
- * no view, IPC response or event carries it.
+ * The rule the class keeps: the key is entered only in Settings and read
+ * only by the key owner, to place it in a request header or to move it into
+ * Secrets - never from `TYPESAFE_API_KEY`, never from any ambient config, the
+ * same rule that keeps the app out of `~/.pi` - and no view, IPC response or
+ * event carries it.
  */
 export class DecisionKeyStore {
   constructor(private readonly userData: string) {}
@@ -25,14 +26,15 @@ export class DecisionKeyStore {
     return join(this.dirFor(id), "key");
   }
 
-  /** Whether a key is stored at all. The one question outside callers may ask. */
+  /** Whether a key is stored at all: the one answer about the key that may leave the key owner. */
   has(id: DecisionModelId): boolean {
     return existsSync(this.fileFor(id));
   }
 
   /**
-   * The stored key, for the one caller that places it in a header. It is
-   * deliberately not exported through any view, IPC response or event.
+   * The stored key, for the key owner alone, which places it in a header or
+   * moves it into Secrets. It is deliberately not exported through any view,
+   * IPC response or event.
    */
   read(id: DecisionModelId): string | undefined {
     try {

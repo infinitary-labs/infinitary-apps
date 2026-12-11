@@ -59,6 +59,7 @@ accountsComingSoonDetail	provider
 accountsComingSoonNote		
 accountsConnectAddAnother	provider	
 accountsConnectAddressCopied		
+accountsConnectAntigravityAgySignIn	here	
 accountsConnectAntigravityLoginThere		
 accountsConnectBrowser		
 accountsConnectCancel		
@@ -618,6 +619,11 @@ cardAnswersChanged	changed,counted
 cardAnswersDefaults	count,counted	count
 cardAnswersPicked	answered,total	
 cardAnswersToAnswer	count	count
+cardAntigravityAgySignInBody	account	
+cardAntigravityAgySignInCheck		
+cardAntigravityAgySignInOpen		
+cardAntigravityAgySignInRemoved		
+cardAntigravityAgySignInTitle		
 cardAntigravityOwnFolderBody	account	
 cardAntigravityOwnFolderBodyThere	account,where	
 cardAntigravityOwnFolderKeeps	account	

@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { ShellAuditBody } from "@shared/auditEvents";
 import type { CutOff } from "@shared/authFailure";
 import type { FmUsage } from "@shared/events";
 import * as m from "@shared/i18n/messages.generated";
+import { keepsOneAccount } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
@@ -46,6 +48,7 @@ import {
   applyAntigravityLink,
   buildAgyFolderLaunch,
   hasAntigravityTokenFile,
+  linkAgyOwnSignIn,
   unlinkAntigravityToken,
 } from "./antigravityFolder";
 import { antigravityCrewHome } from "./antigravityHomes";
@@ -504,7 +507,10 @@ export class AntigravitySession implements ModelSession {
       launchEnv = built.env;
     } else {
       const crewHome = await antigravityCrewHome(this.recordDir);
-      unlinkAntigravityToken(crewHome);
+      // On agy's own sign-in: a link to an account folder from before, or a
+      // token agy's fallback wrote into the task's folder, goes first.
+      if (keepsOneAccount(ANTIGRAVITY_PROVIDER_ID)) linkAgyOwnSignIn(crewHome, env);
+      else unlinkAntigravityToken(crewHome);
       launch = { ...found, args: [...found.args, "--gemini-dir", crewHome] };
     }
     const acp = new AcpConnection(

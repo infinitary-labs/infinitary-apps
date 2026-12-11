@@ -19,6 +19,7 @@ import {
   antigravityAccounts,
   type UsageRead,
 } from "./antigravityUsage";
+import { type AntigravitySettled, settleAntigravityAccounts } from "./oneAccount";
 import { createAntigravitySessionFactory } from "./session";
 
 /**
@@ -67,6 +68,8 @@ export class AntigravityHome {
   private readonly loggedFailure = new Map<string, string>();
   /** The pass of background checks running now; a trigger meanwhile joins it. */
   private checks: Promise<void> | undefined;
+  /** This start's move onto one account (`settleAntigravityAccounts`), begun in `connect`. */
+  private settling: Promise<AntigravitySettled | undefined> = Promise.resolve(undefined);
 
   /**
    * Stand-ins for the program a test plays: its conversations, its usage
@@ -110,6 +113,14 @@ export class AntigravityHome {
     this.vault = vault;
     this.served = offers.served;
     this.accountsDir = offers.accountsDir;
+    // Before any allowance read or offer check below can start: those wait for it.
+    this.settling = settleAntigravityAccounts(vault, offers.accountsDir).catch((caught) => {
+      this.log(
+        // i18n-exempt: a log line, never shown to a person
+        `one-account move failed: ${caught instanceof Error ? caught.message : String(caught)}`,
+      );
+      return undefined;
+    });
     this.quota = quota;
     this.noteCutOff = noteCutOff;
     this.allowance = new AntigravityAllowance({
@@ -172,8 +183,17 @@ export class AntigravityHome {
    * every enabled signed-in Antigravity account sequentially, active first.
    * True when at least one new reading was kept.
    */
-  press(): Promise<boolean> {
-    return this.allowance?.onPress() ?? Promise.resolve(false);
+  async press(): Promise<boolean> {
+    await this.settling;
+    return (await this.allowance?.onPress()) ?? false;
+  }
+
+  /**
+   * What this start's move onto one Antigravity account did, once it ends
+   * (`settleAntigravityAccounts`): nothing when there was nothing to move.
+   */
+  settled(): Promise<AntigravitySettled | undefined> {
+    return this.settling;
   }
 
   /**
@@ -216,6 +236,7 @@ export class AntigravityHome {
    * are left alone, as a pass leaves them. Never rejects.
    */
   async checkAccount(accountId: string): Promise<ModelCheckOutcome> {
+    await this.settling;
     while (this.checks) await this.checks;
     let outcome: ModelCheckOutcome = "none";
     const pass = this.checkOne(accountId)
@@ -245,6 +266,7 @@ export class AntigravityHome {
   }
 
   private async runChecks(staleOnly: boolean): Promise<void> {
+    await this.settling;
     const activeId = this.vault?.pinnedAccount(ANTIGRAVITY_PROVIDER_ID);
     if (!activeId) return;
     if (staleOnly && this.fresh(activeId)) return;

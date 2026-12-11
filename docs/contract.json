@@ -26270,6 +26270,10 @@
                           },
                           "billedPerToken": {
                             "type": "boolean"
+                          },
+                          "oneAccount": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -43900,6 +43904,10 @@
             },
             "billedPerToken": {
               "type": "boolean"
+            },
+            "oneAccount": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [
@@ -147873,6 +147881,10 @@
                     },
                     "billedPerToken": {
                       "type": "boolean"
+                    },
+                    "oneAccount": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -167692,6 +167704,10 @@
                           },
                           "billedPerToken": {
                             "type": "boolean"
+                          },
+                          "oneAccount": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -169931,6 +169947,10 @@
                           },
                           "billedPerToken": {
                             "type": "boolean"
+                          },
+                          "oneAccount": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -175207,6 +175227,10 @@
                   },
                   "billedPerToken": {
                     "type": "boolean"
+                  },
+                  "oneAccount": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [

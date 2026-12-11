@@ -1010,6 +1010,38 @@ export function antigravityOwnFolderCard(input: {
   });
 }
 
+/** The card naming that Antigravity moved onto agy's own sign-in (`antigravityAgySignInCard`). */
+export const ANTIGRAVITY_AGY_SIGN_IN_CARD_ID = "card-antigravity-agy-sign-in";
+
+/**
+ * The one card a computer whose saved Antigravity setup moved onto one
+ * account on agy's own sign-in gets (docs/antigravity-client.md, "One
+ * account on agy's own sign-in"): which account it kept, that the sign-ins
+ * Infinitary saved are deleted, that the others are removed when there were
+ * any, and where to sign agy in again.
+ */
+export function antigravityAgySignInCard(input: { label: string; removedAny: boolean }): HostCard {
+  return hostCard({
+    id: ANTIGRAVITY_AGY_SIGN_IN_CARD_ID,
+    title: m.cardAntigravityAgySignInTitle(),
+    meta: FIRSTMATE_CARD_META,
+    body: [
+      `<p>${escapeHtml(m.cardAntigravityAgySignInBody({ account: input.label }))}</p>`,
+      ...(input.removedAny ? [`<p>${escapeHtml(m.cardAntigravityAgySignInRemoved())}</p>`] : []),
+      `<p>${escapeHtml(m.cardAntigravityAgySignInCheck())}</p>`,
+    ].join(""),
+    actions: [
+      {
+        id: "open-settings",
+        label: m.cardAntigravityAgySignInOpen(),
+        variant: "primary",
+        default: true,
+        effect: { kind: "open", target: "settings" },
+      },
+    ],
+  });
+}
+
 /** The card naming where a first mate moved from a provider that runs crewmates only (`firstmateCrewOnlyCard`). */
 export const FIRSTMATE_CREW_ONLY_CARD_ID = "card-fm-crew-only";
 

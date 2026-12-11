@@ -1,11 +1,16 @@
 import { join, resolve } from "node:path";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
+import * as m from "@shared/i18n/messages.generated";
 import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
-import { CODEX_PROVIDER_ID, runComingSoonProviders } from "@shared/providers";
+import {
+  CODEX_PROVIDER_ID,
+  runAntigravityMultiAccount,
+  runComingSoonProviders,
+} from "@shared/providers";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
@@ -69,6 +74,7 @@ import { startHomeAutomation } from "./orchestrator/homeAutomation";
 import { startHomeChangeDelivery } from "./orchestrator/homeChangeDelivery";
 import { startHomeCrew } from "./orchestrator/homeCrew";
 import { startHomeFirstmate } from "./orchestrator/homeFirstmate";
+import { antigravityAgySignInCard, antigravityOwnFolderCardId } from "./orchestrator/hostCards";
 import { LocalOrchestratorService } from "./orchestrator/localOrchestrator";
 import { OfferAnswers } from "./orchestrator/offerAnswers";
 import { TICK_PERIOD_MS, Ticker, tickPeriodFor } from "./orchestrator/ticker";
@@ -191,6 +197,7 @@ export async function createServices(
   // packaged app reads none of them (standIns.ts).
   const standIns = readStandIns(host.app.packaged, process.env);
   if (standIns.comingSoonRuns) runComingSoonProviders(true);
+  if (standIns.antigravityMultiAccount) runAntigravityMultiAccount(true);
   // The administrator's policy, read whole before any browser or listener
   // below starts, and followed from here on (docs/managed-policy.md).
   const policy =
@@ -1137,6 +1144,21 @@ export async function createServices(
     "card-voice-mic-primer",
     "microphone line under the input",
   );
+  // A saved Antigravity setup this start moved onto one account on agy's own
+  // sign-in says so once; a folder sign-in card an earlier run raised for
+  // those accounts comes down with it (docs/antigravity-client.md, "One
+  // account on agy's own sign-in").
+  void antigravity.settled().then((settled) => {
+    if (!settled) return;
+    for (const id of [settled.kept, ...settled.removed])
+      supervisor.cards.hostCards.withdrawHostCard(
+        antigravityOwnFolderCardId(id),
+        m.cardAntigravityAgySignInTitle(),
+      );
+    supervisor.cards.hostCards.raiseHostCard(
+      antigravityAgySignInCard({ label: settled.label, removedAny: settled.removed.length > 0 }),
+    );
+  });
   // Seed the notifier with the restored stack: cards surviving a restart are
   // old news, and only cards born after this moment ping.
   notifier.observe(supervisor.cards.ended.stack());

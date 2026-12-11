@@ -706,6 +706,14 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "destructive",
     `A ${COMPUTER.one} that keeps a copy becomes the first mate's computer, confirmed with Touch ID or the password`,
   ],
+  "inf:local-yes:work-answer": [
+    "consent",
+    "The person at a work computer answering another device's ask in its own window; only they may, never the crew",
+  ],
+  "inf:local-yes:work-end": [
+    "consent",
+    "The person at a work computer ending the yeses it gave; only they may, never the crew",
+  ],
   "inf:update:unsent": [
     "window",
     "A window telling its own app whether it holds words not yet sent, which holds that app's restart onto a newer version; nothing is set",

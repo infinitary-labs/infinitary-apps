@@ -208,8 +208,9 @@ export function unnamedBackgroundWork(computer?: string): string {
 
 /**
  * A timed wait's words about its running job. The id is named only where
- * the steer names the cancel (`JOB_ID`); a Claude client's background work
- * reaches here under a host-internal key the crewmate never saw.
+ * the steer names the cancel (`JOB_ID`): no cancel takes a Claude client's
+ * id, whether its client's own for a named task or a host-internal key the
+ * crewmate never saw for unnamed work.
  */
 function jobWords(job: { command: string; runMs: number; jobId?: string }): string {
   const id = job.jobId && JOB_ID.test(job.jobId) ? `${job.jobId} ` : "";

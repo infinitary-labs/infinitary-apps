@@ -341,7 +341,7 @@ describe("a Cursor crewmate under the person's hooks", () => {
     expect(answers).toEqual([{ outcome: { outcome: "selected", optionId: "reject-once" } }]);
     expect(asked.map((action) => action.hook?.answer)).toEqual(["deny"]);
     await session.prompt("Go on.");
-    expect(run.prompts()[1]?.join("")).toContain("no new files from the shell");
+    expect(run.prompts()[1]?.[0]).toContain("no new files from the shell");
   });
 
   it("names the app's own tools to a hook as Claude Code does", async () => {
@@ -406,7 +406,7 @@ describe("a Cursor crewmate under the person's hooks", () => {
     expect(run.log().some((entry) => entry.method === "session/cancel")).toBe(true);
     expect(run.events.map((event) => event.type)).not.toContain("turn_failed");
     await session.prompt("Go on.");
-    expect(run.prompts()[1]?.join("")).toContain("tests must pass before going on");
+    expect(run.prompts()[1]?.[0]).toContain("tests must pass before going on");
   });
 });
 

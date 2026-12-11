@@ -1,6 +1,10 @@
-import { describe, expect, it } from "vitest";
+import type { GateAction, GateVerdict } from "@shared/actionGate";
+import { describe, expect, it, vi } from "vitest";
+import { CrewGate } from "../antigravity/crewHooks";
+import { wireCall } from "../hooks/hookWire";
 import { acpPass } from "../policy/actionKinds";
-import { grokAppToolCall, grokLocated } from "./cursorAgentGate";
+import { actionKey } from "../policy/actionOrder";
+import { GROK_GATE, grokAppToolCall, grokHooked, grokLocated } from "./cursorAgentGate";
 
 // Only the session's own app tools skip the approval mode; every other call
 // a Cursor crewmate's program asks about reaches the gate
@@ -71,5 +75,92 @@ describe("grokLocated", () => {
   it("keeps the locations the program sent", () => {
     const sent = { ...edit({ file_path: "/work/a.ts" }), locations: [{ path: "/etc/hosts" }] };
     expect(acpPass("/work", grokLocated(sent), false)).toBeUndefined();
+  });
+});
+
+// A person's hooks read each call as Claude Code names it (docs/hooks.md,
+// "The wire"), so a hook written for Claude Code meets a Cursor crewmate's
+// writes under the same name and fields. The write is Grok Build
+// 2.0.15's permission question from the live gate check.
+describe("grokHooked", () => {
+  const cwd = "/work/project";
+  const hooked = (call: Record<string, unknown>) =>
+    wireCall("cursor-agent", cwd, "tool", grokHooked(call));
+
+  it("names a whole-file write Write, with the file and its content", () => {
+    expect(
+      hooked({
+        toolCallId: "toolu_1",
+        kind: "edit",
+        title: "Write `/work/project/notes.txt`",
+        rawInput: { variant: "Write", file_path: "/work/project/notes.txt", content: "HERON\n" },
+      }),
+    ).toEqual({
+      tool: "Write",
+      input: { file_path: "/work/project/notes.txt", content: "HERON\n" },
+    });
+  });
+});
+
+// A call the gate refused never runs, yet Grok Build 2.0.15 still reports it
+// done, failed and marked `toolNotRun` (the live gate check), so the gate must
+// keep it from the person's after-call hooks.
+describe("a Cursor crewmate's gate on a refused call", () => {
+  const options = [
+    { optionId: "allow-once", name: "allow once", kind: "allow_once" },
+    { optionId: "reject-once", name: "reject once", kind: "reject_once" },
+  ];
+  const shell = (toolCallId: string, command: string) => ({
+    toolCallId,
+    kind: "execute",
+    title: `Execute \`${command}\``,
+    rawInput: { variant: "Bash", command, is_background: false },
+  });
+  const gateOver = (run: (action: GateAction) => boolean) =>
+    new CrewGate(
+      () => ({
+        cwd: "/work/project",
+        tools: [],
+        approval: () => ({ mode: "ask" }),
+        actionGate: async (action: GateAction): Promise<GateVerdict> =>
+          run(action)
+            ? { run: true, step: "consent", key: actionKey(action) }
+            : { run: false, step: "ask", key: actionKey(action), text: "Stopped." },
+        hooks: {
+          runs: () => [
+            {
+              id: "after-hook",
+              name: "Claude Code user settings: hook",
+              event: "PostToolUse",
+              matcher: "Bash",
+              timeout: 10,
+              parts: ["cat >/dev/null; exit 2"],
+              files: [],
+            },
+          ],
+          context: { copies: undefined, owner: "task-1" },
+        },
+      }),
+      GROK_GATE,
+    );
+
+  it("runs no after-call hook on a call it refused, and runs them on a call it allowed", async () => {
+    const gate = gateOver((action) => action.input.includes("allowed"));
+    const after = vi.spyOn(gate, "after").mockResolvedValue({ fails: false });
+    const refused = shell("toolu_refused", "touch notes.txt");
+    expect(await gate.answer(refused, options)).toMatchObject({
+      outcome: { optionId: "reject-once" },
+    });
+    gate.began("toolu_refused", refused);
+    gate.ended("toolu_refused", "", () => {});
+    expect(after).not.toHaveBeenCalled();
+
+    const allowed = shell("toolu_allowed", "touch allowed.txt");
+    expect(await gate.answer(allowed, options)).toMatchObject({
+      outcome: { optionId: "allow-once" },
+    });
+    gate.began("toolu_allowed", allowed);
+    gate.ended("toolu_allowed", "", () => {});
+    expect(after).toHaveBeenCalledTimes(1);
   });
 });

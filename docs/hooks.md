@@ -100,6 +100,7 @@ Hooks run on the computer that runs the crewmate, under its task's process root,
 - Antigravity: the permission ask the program sends before every call runs them first, and a stopped call's words lead the next prompt (`CrewGate`).
   The program's own after-call hook can only replace a call's result, is not given the result, and leaves the result as it was when it fails to run or times out, so it cannot fail a result as a hook that cannot start must here.
   The app runs the after-call hooks itself when the program reports a call done; one that fails the result ends the turn, and its words lead the next prompt.
+  A call the gate refused never ran, so it meets no after-call hook.
 - Cursor: Grok Build asks before every command, edit, MCP call and web fetch, and the same gate runs the before-call hooks first (`CrewGate`, `GROK_GATE`).
   Reads, searches and the program's own tool search run without asking, so a before-call hook meets none of them there.
   The app runs the after-call hooks when the program reports a call done, as on Antigravity.

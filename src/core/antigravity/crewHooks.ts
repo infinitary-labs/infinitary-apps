@@ -142,6 +142,8 @@ export class CrewGate {
   private stopped: string[] = [];
   /** Each call the program began and has not reported done, as it named it, for the after-call hooks. */
   private readonly calls = new Map<string, Json>();
+  /** Each call the gate refused, which never ran, so no after-call hook reads it. */
+  private readonly refused = new Set<string>();
 
   constructor(
     /** The session's spec, with the program's conversation id, which a person's hook reads as its session. */
@@ -179,7 +181,7 @@ export class CrewGate {
     const tool = this.shape.tool(call);
     const spec = this.spec();
     const action = this.actionOf(call, tool);
-    // The person's hooks read the call whole, by the protocol's kind and locations.
+    // The person's hooks read the call whole, as the program's shape names it for them.
     const ran = await beforeCall(
       this.hooks(),
       this.shape.runtime,
@@ -202,6 +204,7 @@ export class CrewGate {
     if (said) this.stopped.push(said);
     if (verdict.run) return pickOption(options, "allow_once");
     if (verdict.text) this.stopped.push(verdict.text);
+    if (spec.hooks && typeof call.toolCallId === "string") this.refused.add(call.toolCallId);
     return pickOption(options, "reject_once");
   }
 
@@ -250,6 +253,7 @@ export class CrewGate {
   ended(id: string, result: string, fail: () => unknown): void {
     const call = this.calls.get(id);
     this.calls.delete(id);
+    if (this.refused.delete(id)) return;
     if (call)
       void this.after(call, result).then(({ fails }) => {
         if (fails) fail();

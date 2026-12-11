@@ -247,6 +247,13 @@ class PhoneSession(
     private var caughtUp = false
     private var missed = false
     private var reaches = 0
+    private val _reachCount = MutableStateFlow(0)
+
+    /**
+     * How many times contact came In reach, a redial the words never showed included: what the iPhone's rows key their
+     * reads again on (`session.contact`), since the words stay In reach through a quick reconnect.
+     */
+    val reachCount: StateFlow<Int> = _reachCount.asStateFlow()
     private val reachWaiters = mutableListOf<CompletableDeferred<Unit>>()
     private var helloSent: Long? = null
     private var held: HeldCatchUp? = null
@@ -773,6 +780,7 @@ class PhoneSession(
         if (missed) { missed = false; _taps.tryEmit(Unit) }
         if (reached) {
             reaches += 1
+            _reachCount.value = reaches
             wakeReachWaiters()
             readDrafts()
             handUsage()

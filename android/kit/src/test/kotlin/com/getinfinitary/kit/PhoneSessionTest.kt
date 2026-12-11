@@ -367,6 +367,7 @@ class PhoneSessionTest {
         runCurrent()
         fun asked(computer: Computer) = computer.invokes.filter { it["channel"].text == PhoneRequest.`sentPicture`.raw }
         assertEquals(JsonArray(listOf(JsonPrimitive("ask-1"), JsonPrimitive(1))), asked(first).single()["args"])
+        val reachedBefore = h.session.reachCount.value
 
         val second = h.computer()
         first.cancel(1001)
@@ -374,6 +375,8 @@ class PhoneSessionTest {
         h.welcome(second, 0, "reload")
         h.answer(second)
         assertEquals(PhoneReach.InReach, h.session.reach.value)
+        // The count a row keys its reads again on rises though the words never left In reach.
+        assertEquals(reachedBefore + 1, h.session.reachCount.value)
         assertFalse(picture.isCompleted)
         val again = asked(second).single()
         val ready = PhoneJson.obj("state" to JsonPrimitive("ready"), "mimeType" to JsonPrimitive("image/png"), "data" to JsonPrimitive("iVBORw0KGgo="))

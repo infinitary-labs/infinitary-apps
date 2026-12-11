@@ -67,6 +67,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -663,7 +664,9 @@ internal fun ComputerPanel(home: PhoneHome, session: PhoneSession, onClose: () -
                 KeptRow(
                     PhoneIcons.computer, other.name, words, "kept-computer", answers = answering[other.pin] == true,
                     hint = PhoneMessages.`phoneComputerShowHint`(),
-                    modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
+                    // A key opening the page, such as Ctrl+I, leaves the phone in touch mode, where a clickable row cannot
+                    // take focus, so the first row may take it anyway and Enter shows its computer.
+                    modifier = if (index == 0) Modifier.focusRequester(first).focusProperties { canFocus = true } else Modifier,
                 ) { onClose(); home.show(other.pin) }
             }
             KeptRow(PhoneIcons.plus, PhoneMessages.`phoneComputerAddTitle`(), PhoneMessages.`phoneComputerAddLine`(), "add-computer") {

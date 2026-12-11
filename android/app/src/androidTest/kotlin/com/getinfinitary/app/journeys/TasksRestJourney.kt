@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.UiObject2
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,10 +51,14 @@ class TasksRestJourney : Journey() {
 
         // The approved priority plan: each row names its priority as the Mac's row does.
         for ((selector, level) in listOf(counted to "high", others to "low", you to "urgent")) {
-            val label = requireVisible(selector, "the $level task").contentDescription.orEmpty()
+            val label = spoken(requireVisible(selector, "the $level task")).orEmpty()
             if (!label.endsWith(", " + words.getString(level))) fail("\"$label\" names $level\n${dump()}")
         }
     }
+
+    /** The row's spoken label, which the Android row carries on a node inside the tagged one. */
+    private fun spoken(node: UiObject2): String? =
+        node.contentDescription?.takeIf { it.isNotEmpty() } ?: node.children.firstNotNullOfOrNull(::spoken)
 
     /** Scrolls the list until `selector` shows, as the iPhone's `revealForProbe` does. */
     private fun reveal(selector: BySelector) {

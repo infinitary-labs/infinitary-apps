@@ -35,6 +35,16 @@ class ProjectFilterJourney : Journey() {
     private val problems = mutableListOf<String>()
 
     @Test fun narrowsEveryTabToOneProject() {
+        try {
+            checkFilter()
+        } catch (stop: AssertionError) {
+            if (problems.isEmpty()) throw stop
+            throw AssertionError("${stop.message}\n\nFound before it:\n${problems.joinToString("\n\n")}", stop)
+        }
+        if (problems.isNotEmpty()) fail(problems.joinToString("\n\n"))
+    }
+
+    private fun checkFilter() {
         launchFresh()
         join()
         val fixture = home("project-filter-fixture")
@@ -131,8 +141,6 @@ class ProjectFilterJourney : Journey() {
         expect(focusedName()?.startsWith(order[1]) == true, "The sheet opens on the checked row, ${order[0]}, so Down picks ${order[1]}")
         tap(By.res("focus-clear"))
         requireGone(By.res("focus-row"), "The × shows every project")
-
-        if (problems.isNotEmpty()) fail(problems.joinToString("\n\n"))
     }
 
     /** The focus row under the bar names `name` and how many tasks wait on the captain in other projects. */

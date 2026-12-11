@@ -49,7 +49,7 @@ class SceneDriftJourney : Journey() {
             pressDriftCard(home("scene-drift-card"))
             // The older round shows one pass after the card leaves; the stage's shorter height is the move that drifted it.
             if (!waitUntil { (waitFor(By.res("crew-scene"), 1_000)?.visibleBounds?.height() ?: tall) < tall - 1 }) {
-                fail("Close $round: the message area never showed its older round under the scene\n${dump()}")
+                fail("Close $round: the message area never showed its older round under the scene\n${homeTurn()}\n${dump()}")
             }
             val place = settledPlace() ?: fail("Close $round: the first mate never held still\n${dump()}").let { error("unreachable") }
             println("SCENE DRIFT close $round: dragged ${"%.2f".format(dragged)}, now ${"%.2f".format(place)}")
@@ -91,6 +91,10 @@ class SceneDriftJourney : Journey() {
         if (!waitForGone(By.res("card-title").text(title), 20_000)) fail("The card $title never left\n${dump()}")
         requireVisible(By.res("crew-scene"), "The scene comes back")
     }
+
+    /** The last turn the test home holds, which the message area draws, for a failure to show beside the screen. */
+    private fun homeTurn(): String =
+        "The home's last turn: " + runCatching { home("talk-state", method = "GET").opt("lastTurn") }.getOrElse { "unread, ${it.message}" }
 
     private fun waitUntil(timeout: Long = WAIT_MS, fact: () -> Boolean): Boolean {
         val deadline = SystemClock.uptimeMillis() + timeout

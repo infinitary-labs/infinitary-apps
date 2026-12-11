@@ -32,6 +32,16 @@ class TalkDraftsJourney : Journey() {
     private val problems = mutableListOf<String>()
 
     @Test fun keepsDraftsAcrossHomes() {
+        try {
+            checkDrafts()
+        } catch (stop: AssertionError) {
+            if (problems.isEmpty()) throw stop
+            throw AssertionError("${stop.message}\n\nFound before it:\n${problems.joinToString("\n\n")}", stop)
+        }
+        if (problems.isNotEmpty()) fail(problems.joinToString("\n\n"))
+    }
+
+    private fun checkDrafts() {
         val words = launchWithLastTurn()
         val input = By.res("message-input")
         val send = By.res("send-button")
@@ -50,8 +60,7 @@ class TalkDraftsJourney : Journey() {
         outOfReach()
         expect(!requireVisible(send, "Send").isEnabled, "Out of reach, Send is off")
         picture("offline-draft")
-        home("online")
-        inReach()
+        switchHome("online")
         expect(writes().length() == allWrites.length(), "Reconnecting never sends the retained draft")
         expect(textOf(input) == draft, "The draft stays in the box")
 
@@ -66,8 +75,7 @@ class TalkDraftsJourney : Journey() {
         expect(textOf(lastYou) == draft, "The lost message stands as the last turn")
         expect(textOf(input) != draft, "The box stays clear while the answer is unknown")
         picture("unconfirmed-send")
-        home("online")
-        inReach()
+        switchHome("online")
         val unconfirmed = By.res("change-notice").hasDescendant(By.text(PhoneMessages.`phoneJoinUnconfirmed`()))
         requireVisible(unconfirmed, "The change notice says the message could not be confirmed", 20_000)
         expect(!exists(sending), "The snapshot after reconnecting takes the message back")
@@ -83,8 +91,7 @@ class TalkDraftsJourney : Journey() {
         expect(waitUntil { textOf(input, 1_000) != draft }, "The box clears at the tap")
         expect(waitUntil { textOf(lastYou, 1_000) == draft }, "The sent message stands as the last turn")
         picture("lost-answer-kept")
-        home("online")
-        inReach()
+        switchHome("online")
         expect(waitForGone(sending, 20_000), "The snapshot after reconnecting settles the message")
         expect(textOf(lastYou) == draft, "The message the computer holds stays the last turn")
         expect(!exists(By.res("change-notice")), "A change the computer holds is never taken back")
@@ -93,8 +100,7 @@ class TalkDraftsJourney : Journey() {
 
         // The draft the next sections carry across homes, typed again.
         type(draft)
-        home("read-only")
-        inReach()
+        switchHome("read-only")
         // INF-4012 piece 2: the home still hears plain words, so the box stays on and photos stay off; INF-1649: the
         // line names the side to update, and a home past the phone's floor means this phone.
         val line = requireVisible(By.res("message-line"), "A home past the phone's floor refuses its changes", 20_000).text
@@ -104,8 +110,7 @@ class TalkDraftsJourney : Journey() {
         picture("read-only-draft")
 
         // INF-1649, the captain's direction A: a newer home whose major kept views answers this phone in full.
-        home("within-floor")
-        inReach()
+        switchHome("within-floor")
         requireGone(By.res("message-line"), "Within the floor nothing refuses a change", 20_000)
         requireVisible(send.enabled(true), "A view within the home's floor can act", 20_000)
         expect(textOf(input) == draft, "The draft stays in the box across homes")
@@ -122,8 +127,7 @@ class TalkDraftsJourney : Journey() {
         // A home older than this phone's floor: the line names the computer, and the words still go, as one plain string.
         val older = "Sent to an older computer"
         type(older)
-        home("older-home")
-        inReach()
+        switchHome("older-home")
         val olderLine = requireVisible(By.res("message-line"), "An older home refuses its changes", 20_000).text
         expect(olderLine == PhoneMessages.`phoneSessionHearsComputer`(), "The line says the first mate still hears this phone, naming the computer: \"$olderLine\"")
         expect(photosOff(), "Reading only, a message carries words alone")
@@ -140,8 +144,7 @@ class TalkDraftsJourney : Journey() {
 
         // A home at this phone's floor answers it in full, and the draft sends there.
         type(older)
-        home("older-home-within")
-        inReach()
+        switchHome("older-home-within")
         requireGone(By.res("message-line"), "On a home its floor reaches nothing refuses a change", 20_000)
         requireVisible(send.enabled(true), "A view its home's floor reaches can act", 20_000)
         expect(textOf(input) == older, "The draft stays in the box")
@@ -155,7 +158,7 @@ class TalkDraftsJourney : Journey() {
         // INF-355: the first chord after a relaunch pages the stage. The relaunch comes last, since an earlier one would
         // undo the steps above.
         home("offline")
-        home("online")
+        switchHome("online")
         val keyCards = home("cards-fixture")
         val choice = keyCards.getString("choice")
         val chart = keyCards.getString("conversation")
@@ -195,8 +198,6 @@ class TalkDraftsJourney : Journey() {
         expect(payload?.optString("text") == keyboardWords, "The keys send the multiline words whole: $payload")
         expect(payload?.optJSONArray("images")?.length() == 0, "The keys send no photos: $payload")
         picture("sent-by-keyboard")
-
-        if (problems.isNotEmpty()) fail(problems.joinToString("\n\n"))
     }
 
     /** The talk part's start: an empty stage, the hero card, and the talk fixture's message sent as the last turn. */
@@ -229,11 +230,21 @@ class TalkDraftsJourney : Journey() {
         requireVisible(By.res("reach-line").hasDescendant(By.textStartsWith(PhoneMessages.`phoneReachOutOfReach`())), "The reach line says out of reach", OUT_OF_REACH_MS + 5_000)
     }
 
-    /** Waits until the computer is in reach again: the reach line, which says nothing in reach, leaves. */
-    private fun inReach() {
+    /**
+     * Turns the test home into another computer (`online`, or a home of another version) and waits until this phone has
+     * reached it: the home counts the phone in reach once more, and the phone's reach line leaves. The reach line keeps
+     * saying In reach through its grace while the phone redials, so it cannot tell the new home from the old one; and a
+     * command sent before the phone is back closes no connection the phone holds.
+     */
+    private fun switchHome(command: String) {
+        val before = connections()
+        home(command)
+        if (!waitUntil(OUT_OF_REACH_MS + REACH_MS) { connections() > before }) fail("After $command, the phone never reached the test home again\n${dump()}")
         reach()
         requireGone(By.res("reach-line"), "The computer comes back in reach", REACH_MS)
     }
+
+    private fun connections(): Int = readings().getInt("connections")
 
     /**
      * The title of the card on the stage. The row also draws its neighbours' edges, whose titles are in the tree too, so

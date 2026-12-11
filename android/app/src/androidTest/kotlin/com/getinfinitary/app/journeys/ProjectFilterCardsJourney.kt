@@ -32,6 +32,16 @@ class ProjectFilterCardsJourney : Journey() {
     private val problems = mutableListOf<String>()
 
     @Test fun holdsOtherProjectsCardsBack() {
+        try {
+            checkHeldCards()
+        } catch (stop: AssertionError) {
+            if (problems.isEmpty()) throw stop
+            throw AssertionError("${stop.message}\n\nFound before it:\n${problems.joinToString("\n\n")}", stop)
+        }
+        if (problems.isNotEmpty()) fail(problems.joinToString("\n\n"))
+    }
+
+    private fun checkHeldCards() {
         launchFresh()
         join()
         val fixture = home("project-filter-fixture")
@@ -102,8 +112,6 @@ class ProjectFilterCardsJourney : Journey() {
         lone(note, "Focused on north-pier, Home shows the note alone")
         tap(By.res("focus-clear"))
         requireGone(By.res("focus-row"), "The × lets the focus go")
-
-        if (problems.isNotEmpty()) fail(problems.joinToString("\n\n"))
     }
 
     /**

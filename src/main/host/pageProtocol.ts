@@ -657,11 +657,14 @@ export function protocolMessage(
     const payload = String(params.payload ?? "");
     if (payload === "print" || payload === "color") events.onPicker(payload);
     else if (payload === "write") {
+      // Counted before the read: on Linux the read runs other work while it
+      // waits, which may bring this write's end, and an end counted first
+      // would leave this write running for good.
+      state.copying.writes += 1;
       if (state.copying.beforeWrite.size > 0) {
         const text = page.clipboard.readText();
         for (const before of state.copying.beforeWrite) before(text);
       }
-      state.copying.writes += 1;
       state.copying.settled?.();
     } else if (payload === "written") {
       state.copying.writes = Math.max(0, state.copying.writes - 1);

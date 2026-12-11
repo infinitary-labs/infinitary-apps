@@ -6,8 +6,8 @@ import type { GuardCopyCase, GuardCopyReading } from "../helpers/browserProvided
  * A task browser on another computer brings a site's copy back to the
  * captain's own clipboard (docs/task-browser.md, "Copy"). The host reads the
  * page's computer's clipboard only after the page guard says a copy put words,
- * never before a press: a merge batch's journey found a press waiting 10.97
- * seconds on that read on Linux. So the guard's word alone decides whether a
+ * never before a press, since on Linux that read holds the page's computer
+ * until something else wakes it. So the guard's word alone decides whether a
  * copy comes back, and it must match what Chromium's own copy does.
  *
  * The rule, checked across every combination below in a real Chromium page

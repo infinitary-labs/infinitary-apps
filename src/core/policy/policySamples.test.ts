@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   SAMPLE_ADDRESS,
+  SAMPLE_REMOTE_KINDS,
   SAMPLE_SIGNING_KEY,
   SAMPLE_SWITCHES,
   SAMPLES,
@@ -25,7 +26,7 @@ import {
 // policySamples.plist.integration.test.ts.
 
 describe("the policy file samples", () => {
-  it("read as a policy folder: the switches from managed-policy.json and the address from its drop-in", async () => {
+  it("read as a policy folder: the switches from managed-policy.json, the address and the remote access list from its drop-ins", async () => {
     const { sources, addresses } = await readLocalPolicy({ folders: [SAMPLES] }, systemPolicyIo());
     expect(sources).toEqual([
       {
@@ -41,6 +42,14 @@ describe("the policy file samples", () => {
         location: join(SAMPLES, "managed-policy.d", "policy-address.json"),
         state: "read",
         values: {},
+        unknownKeys: [],
+        unknownValues: [],
+      },
+      {
+        kind: "drop-in",
+        location: join(SAMPLES, "managed-policy.d", "remote-access.json"),
+        state: "read",
+        values: { allowRemoteAccess: SAMPLE_REMOTE_KINDS },
         unknownKeys: [],
         unknownValues: [],
       },
@@ -205,11 +214,12 @@ function regAnswer(hive: string, writes: RegistryWrite[]): string {
     .join("\r\n");
 }
 
-/** What an administrator types into the policy address's fields: the sample address and key. */
+/** What an administrator types into the policy's fields: the sample address and key, and the kinds to allow. */
 const TYPED: Record<string, string | string[]> = {
   PolicyAddress_Address: SAMPLE_ADDRESS.address,
   PolicyAddress_Keys: [SAMPLE_SIGNING_KEY],
   PolicyAddress_Refresh: String(SAMPLE_ADDRESS.refreshMinutes),
+  AllowRemoteAccess_Kinds: SAMPLE_REMOTE_KINDS,
 };
 
 describe("the Windows policy templates", () => {
@@ -236,7 +246,7 @@ describe("the Windows policy templates", () => {
         kind,
         location,
         state: "read",
-        values: SAMPLE_SWITCHES,
+        values: { ...SAMPLE_SWITCHES, allowRemoteAccess: SAMPLE_REMOTE_KINDS },
         unknownKeys: [],
         unknownValues: [],
       });
@@ -276,7 +286,9 @@ describe("the Windows policy templates", () => {
       ),
     ]);
     expect(named.filter((key) => !known.includes(key as string))).toEqual([]);
-    expect(named.sort()).toEqual([...Object.keys(SAMPLE_SWITCHES), ...POLICY_LOCAL_KEYS].sort());
+    expect(named.sort()).toEqual(
+      [...Object.keys(SAMPLE_SWITCHES), "allowRemoteAccess", ...POLICY_LOCAL_KEYS].sort(),
+    );
   });
 
   it("find every string and field label they name in the English language file", () => {

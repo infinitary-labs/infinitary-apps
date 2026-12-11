@@ -4684,6 +4684,7 @@ settingsDevicesAbilityFixedJoinedBefore
 settingsDevicesAbilityFixedNoOtherComputer		
 settingsDevicesAbilityFixedOwnFirstMate		
 settingsDevicesAbilityFixedPhone		
+settingsDevicesAbilityFixedPolicy		
 settingsDevicesAbilityFixedRemoving		
 settingsDevicesAbilityFixedRunnerWork		
 settingsDevicesAbilityFixedRunsFirstMate		
@@ -5488,6 +5489,11 @@ settingsPolicyPluginSkills
 settingsPolicyPluginSkillsOff		
 settingsPolicyRefused	setting	
 settingsPolicyRemote		
+settingsPolicyRemoteAllow		
+settingsPolicyRemoteKindPhones		
+settingsPolicyRemoteKindUsers		
+settingsPolicyRemoteKindWindows		
+settingsPolicyRemoteKindWork		
 settingsPolicyRemoteOff		
 settingsPolicyReporting		
 settingsPolicyReportingTo	host	

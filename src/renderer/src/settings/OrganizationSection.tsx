@@ -15,6 +15,7 @@ import {
   type PolicyRules,
   setBy,
 } from "@shared/managedPolicy";
+import { allowedRemoteKinds, type RemotePolicy } from "@shared/remoteAccess";
 import type { RunbookView } from "@shared/runbooks";
 import { runbookName } from "@shared/runbookWords";
 import { UPDATE_CHANNEL_NAMES } from "@shared/updateWords";
@@ -23,6 +24,7 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { approvalModeWords } from "./crewActionsWords";
 import { policySourceWords, useManagedPolicy } from "./policyLock";
+import { remoteAllowsWords } from "./remoteAllows";
 import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel, SettingRow } from "./settingRows";
 
 /**
@@ -105,6 +107,12 @@ export const keyWords = (
 } => ({
   disableBrowser: { title: m.settingsPolicyBrowser, off: m.settingsPolicyBrowserOff },
   disableRemoteAccess: { title: m.settingsPolicyRemote, off: m.settingsPolicyRemoteOff },
+  // What every list leaves open together, the switch and an unreadable source counted.
+  allowRemoteAccess: {
+    title: m.settingsPolicyRemoteAllow,
+    describe: (effective) =>
+      remoteAllowsWords(allowedRemoteKinds(effective as unknown as RemotePolicy)),
+  },
   restrictLoopbackMcp: {
     title: m.settingsPolicyLoopbackMcp,
     off: m.settingsPolicyLoopbackMcpLimited,

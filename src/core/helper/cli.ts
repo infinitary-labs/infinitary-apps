@@ -9,6 +9,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { someRemoteAllowed } from "@shared/remoteAccess";
 import { type WorkOutcome, workOutcomeLine } from "@shared/remoteLogin";
 import {
   type ExpectedHome,
@@ -23,6 +24,7 @@ import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { ownComputerName } from "../devices/computerName";
 import { thisDeviceUser } from "../devices/deviceUser";
 import { homeFinder } from "../devices/findHome";
+import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
 import { hostPlatform } from "../platform";
@@ -50,6 +52,7 @@ import { cleanUp } from "./cleanUp";
 import { connectFromHome } from "./connect";
 import { findTools } from "./found";
 import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
+import { workKindsOf } from "./homePlace";
 import { fetchedLauncher, type HelperIO, joinHome } from "./join";
 import { moveWork } from "./moveWork";
 import type { HelperPlace } from "./place";
@@ -329,6 +332,9 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
   });
   const service = command === "run" ? readInstalled(context.place.dataDir).service : null;
   const manager = context.serviceManager;
+  // Read at each look: a home move or a new join changes which kind this work is.
+  const workKinds = () =>
+    workKindsOf(new JoinedHome(context.place.dataDir, () => {}).read()?.grant);
   try {
     let installed = command === "run" && rest.length === 1 && rest[0] === "--background";
     if (service && rest.length === 0) {
@@ -349,7 +355,7 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         !installed &&
         manager &&
         "schtasks" in manager &&
-        owner.current().effective.disableRemoteAccess
+        !someRemoteAllowed(owner.current().effective, workKinds())
       ) {
         await markLegacyWorkTask(manager.schtasks, service);
       }
@@ -359,18 +365,18 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     const wrapped = { ...context, stopSignal: () => stop.then(() => {}) };
     let code = 0;
     for (;;) {
-      if (owner.current().effective.disableRemoteAccess) {
+      if (!someRemoteAllowed(owner.current().effective, workKinds())) {
         let unwatch: (() => void) | undefined;
         const lifted = new Promise<false>((resolve) => {
           unwatch = owner.subscribe((policy) => {
-            if (!policy.effective.disableRemoteAccess) resolve(false);
+            if (someRemoteAllowed(policy.effective, workKinds())) resolve(false);
           });
         });
         const stopped = await Promise.race([stop, lifted]);
         unwatch?.();
         if (stopped) return code;
       }
-      const runPolicy = owner.remoteAccessSignal();
+      const runPolicy = owner.remoteAccessSignal(workKinds());
       code = await runCommand(["run"], wrapped, owner);
       if (!runPolicy.aborted) return code;
     }
@@ -387,7 +393,9 @@ async function runCommand(
   // Before any command looks for git or runs it: a clone, a crewmate's
   // shell, a removal's look at a working copy (docs/helper.md, "Running").
   if (context.appGit) adoptBundledGit(context.appGit, context.env);
-  const signal = owner?.remoteAccessSignal();
+  const signal = owner?.remoteAccessSignal(
+    workKindsOf(new JoinedHome(context.place.dataDir, () => {}).read()?.grant),
+  );
   const io = terminalIO(context, signal);
   const answerHome = (outcome: WorkOutcome): number => {
     context.stdout.write(`${workOutcomeLine(outcome)}\n`);
@@ -644,7 +652,8 @@ async function runCommand(
         computerName: () => hostname(),
         isEnabled: () => isTailscaleEnabledInDir(dirname(dataDir)),
         preferExistingProxy: true,
-        remoteAccessDisabled: () => owner?.current().effective.disableRemoteAccess === true,
+        remoteAccessDisabled: () =>
+          owner !== undefined && !someRemoteAllowed(owner.current().effective, ["work-computers"]),
       });
       const { serviceManager } = context;
       const started = startHelper({

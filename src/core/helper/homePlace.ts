@@ -1,5 +1,6 @@
 import type { NetworkInterfaceInfo } from "node:os";
 import { type DeviceGrant, type HomeVia, splitDialAddress } from "@shared/devices";
+import type { RemoteKind } from "@shared/remoteAccess";
 import { isThisMachine } from "../connection/addresses";
 import type { HomePlace } from "./words";
 
@@ -43,4 +44,17 @@ export function onHomeMac(
   if (grant.onHomeMac !== undefined) return grant.onHomeMac;
   const place = homePlace(grant, interfaces);
   return place.overSsh ? grant.kind === "work" : place.thisMac;
+}
+
+/**
+ * The kinds of remote access this computer's work for its home is, for the
+ * organization's policy (`remoteAllowed`): another account's on the home's own
+ * computer, or another computer's; both while it has joined no home.
+ */
+export function workKindsOf(
+  grant: Pick<DeviceGrant, "kind" | "at" | "via" | "onHomeMac"> | null | undefined,
+  interfaces?: () => NodeJS.Dict<NetworkInterfaceInfo[]>,
+): RemoteKind[] {
+  if (!grant) return ["work-computers", "this-computer-users"];
+  return [onHomeMac(grant, interfaces) ? "this-computer-users" : "work-computers"];
 }

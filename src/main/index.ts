@@ -1,6 +1,7 @@
 import { statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { NETWORK_KINDS, someRemoteAllowed } from "@shared/remoteAccess";
 import { armWatchdog, isFreezeRecorderEnabled } from "../core/freeze/watchdog";
 import { hostPlatform } from "../core/platform";
 import { trustComputerRootsInBackground } from "../core/trustedRoots";
@@ -195,7 +196,7 @@ if (word) {
         loadOnly: true,
       },
     });
-    return policy.effective.disableRemoteAccess;
+    return !someRemoteAllowed(policy.effective, NETWORK_KINDS);
   });
   if (result.out) await new Promise((done) => process.stdout.write(result.out, done));
   if (result.error) await new Promise((done) => process.stderr.write(result.error, done));

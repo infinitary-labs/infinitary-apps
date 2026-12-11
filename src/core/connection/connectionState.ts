@@ -2,6 +2,7 @@ import type { Server as NetServer } from "node:net";
 import type { Spelling } from "@shared/codeNames";
 import type { ContractAccess } from "@shared/contractFeatures";
 import type { DeviceRole } from "@shared/devices";
+import type { RemoteRoute } from "@shared/remoteAccess";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
 import type { WebSocket } from "ws";
 import type { BrowserViewer } from "../browser/browserViews";
@@ -67,6 +68,8 @@ export type Client = {
   phone: boolean;
   /** Where its socket came from, read only for the route its catch-up names (`routeOf`). */
   readonly remote: string | undefined;
+  /** How its socket reached this computer, for the organization's policy (`allowListAdmits`). */
+  readonly reached: RemoteRoute;
   /** A phone's catch-up while it goes (`CatchUpWatch`). */
   catchUp?: CatchUpWatch;
   /**

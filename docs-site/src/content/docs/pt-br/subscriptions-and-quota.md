@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "f87bb8fc09cdf743"
+    "5723b2b59c4e7d71"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -126,6 +126,7 @@ Atualize os dois computadores e escolha **Antigravity** nas opções para adicio
 Abra o link do Google no computador principal e cole o código nos ajustes para entrar com essa conta na própria pasta dela no computador de trabalho.
 Para trocar a conta do Google do computador de trabalho, escolha **Fazer login com outra conta do Google** no menu da conta dele; isso entra na pasta própria dessa conta e deixa como está o Antigravity do terminal desse computador.
 Antes de você entrar, o Infinitary mostra o que dizem os termos do Google: eles permitem que outro app execute o Antigravity sem alterações, só os seus tripulantes rodam nele, e se o Google decidir que um uso viola os termos, pode suspender seu acesso ao Antigravity, e você pode recorrer.
+Quando o trabalho de um tripulante volta com a recusa de um provedor, como essa suspensão, seu imediato move a tarefa para outro provedor e segura essa conta, então nenhum trabalho novo da tripulação começa ali e o que já está nela espera; um cartão cita as palavras do provedor, e **Retomar o trabalho da tripulação lá** nele encerra a retenção. A conta em que o próprio imediato roda nunca é retida assim.
 O próprio login do Google do Antigravity entra cada conta em sua própria pasta dentro do Infinitary, separada do login do Antigravity do seu terminal, então o Infinitary nunca vê sua senha nem seus tokens.
 Você pode conectar mais de uma conta do Antigravity — cada uma deve ser o seu próprio plano do Google AI — e cada linha mostra o nível do plano e o nome que você der, nunca o seu endereço do Google.
 Apenas uma conta do Antigravity fica ativa por vez em cada computador, e o Infinitary nunca alterna entre contas sozinho.

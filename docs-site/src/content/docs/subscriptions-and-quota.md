@@ -79,6 +79,7 @@ Choose **Antigravity** under that computer’s **Add account** controls after up
 Open the Google link at the home and paste the code back in Settings to sign that account into its own folder on the work computer.
 To switch the work computer's Google account, choose **Sign in with another Google account** in its account's menu there; it signs into that account's own folder and leaves that computer's terminal Antigravity as it is.
 Before you sign in, Infinitary shows what Google's terms say: they let another app run Antigravity unchanged, only your crewmates run on it, and if Google decides a use breaks its terms, it can suspend your Antigravity access, which you can appeal.
+When a crewmate's work comes back with a provider's refusal, such as that suspension, your first mate moves the task to another provider and holds that account, so no new crew work starts there and crew work already on it waits; a card quotes the provider's words, and **Resume crew work there** on it ends the hold. The account your first mate itself runs on is never held this way.
 Antigravity's own Google sign-in signs each account into its own folder inside Infinitary, separate from the Antigravity sign-in your terminal uses, so Infinitary never sees your password or tokens.
 You can connect more than one Antigravity account—each must be your own Google AI plan—and each row shows your plan tier and the name you give it, never your Google address.
 Only one Antigravity account is active at a time on each computer, and Infinitary never rotates between accounts by itself.

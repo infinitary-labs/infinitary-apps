@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "f87bb8fc09cdf743"
+    "5723b2b59c4e7d71"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -126,6 +126,7 @@ Antigravity 앱이나 IDE는 있지만 Antigravity CLI가 없는 Mac에서는 �
 홈 컴퓨터에서 Google 링크를 열고 설정에 코드를 붙여 넣으면 작업 컴퓨터의 자체 폴더에 그 계정이 로그인돼요.
 작업 컴퓨터의 Google 계정을 바꾸려면 해당 계정 메뉴에서 **다른 Google 계정으로 로그인**을 고르세요. 그 계정의 자체 폴더로 로그인하고, 그 컴퓨터 터미널의 Antigravity는 그대로 둬요.
 로그인하기 전에 Infinitary가 Google 약관의 내용을 보여 줘요: 약관은 다른 앱이 Antigravity를 바꾸지 않고 실행하는 것을 허용하고, 그 위에서는 선원만 실행되며, Google이 어떤 사용이 약관을 어긴다고 판단하면 Antigravity 접근을 정지할 수 있으며, 이에 이의를 제기할 수 있어요.
+크루원의 작업이 그 정지 같은 제공자의 거부와 함께 돌아오면, 일등항해사가 작업을 다른 제공자로 옮기고 그 계정에서는 새 크루 작업을 시작하지 않고, 이미 진행 중인 크루 작업도 기다리게 해요. 카드가 제공자의 말을 인용하고, 카드의 **그곳의 크루 작업 다시 시작**으로 보류를 끝낼 수 있어요. 일등항해사 자신이 실행되는 계정은 이렇게 보류되지 않아요.
 Antigravity의 자체 Google 로그인이 각 계정을 터미널의 Antigravity 로그인과 분리된 Infinitary 내부 전용 폴더에 로그인시키므로, Infinitary는 비밀번호나 토큰을 절대 보지 못해요.
 여러 Antigravity 계정을 연결할 수 있으며 각 계정은 본인 소유의 Google AI 요금제여야 해요. 각 행에는 요금제 등급과 직접 붙인 이름만 표시되며 Google 주소는 표시되지 않아요.
 컴퓨터마다 한 번에 하나의 Antigravity 계정만 활성 상태가 되며, Infinitary가 저절로 계정을 바꾸지 않아요.

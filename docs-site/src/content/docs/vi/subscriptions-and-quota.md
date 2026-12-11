@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "f87bb8fc09cdf743"
+    "5723b2b59c4e7d71"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -126,6 +126,7 @@ Chọn **Antigravity** dưới các nút **Thêm tài khoản** của máy tính
 Mở liên kết Google trên máy tính chính và dán mã trở lại trong Cài đặt để đăng nhập tài khoản đó vào thư mục riêng của nó trên máy tính làm việc.
 Để đổi tài khoản Google của máy tính làm việc, hãy chọn **Đăng nhập bằng tài khoản Google khác** trong menu của tài khoản đó ở đó; thao tác này đăng nhập vào thư mục riêng của tài khoản đó và giữ nguyên Antigravity trong terminal của máy tính đó.
 Trước khi bạn đăng nhập, Infinitary cho thấy điều khoản của Google nói gì: điều khoản cho phép một ứng dụng khác chạy Antigravity mà không sửa đổi, chỉ các thủy thủ của bạn chạy trên đó, và nếu Google cho rằng một cách sử dụng vi phạm điều khoản, Google có thể tạm ngưng quyền truy cập Antigravity của bạn, và bạn có thể khiếu nại.
+Khi công việc của một thủy thủ quay về kèm lời từ chối của nhà cung cấp, như việc tạm ngưng đó, thuyền phó của bạn chuyển tác vụ sang nhà cung cấp khác và giữ tài khoản đó, nên không có công việc mới nào của thủy thủ đoàn bắt đầu ở đó và công việc đang có trên đó sẽ chờ; một thẻ trích lời nhà cung cấp, và **Tiếp tục công việc của thủy thủ đoàn ở đó** trên thẻ đó kết thúc việc giữ lại. Tài khoản mà chính thuyền phó của bạn đang chạy trên đó không bao giờ bị giữ theo cách này.
 Đăng nhập Google của chính Antigravity đăng nhập mỗi tài khoản vào thư mục riêng bên trong Infinitary, tách biệt với đăng nhập Antigravity mà terminal của bạn sử dụng, nên Infinitary không bao giờ thấy mật khẩu hay token của bạn.
 Bạn có thể kết nối nhiều tài khoản Antigravity (mỗi tài khoản phải là gói Google AI của chính bạn), và mỗi hàng hiển thị hạng gói của bạn cùng tên bạn đặt cho tài khoản đó, không bao giờ hiển thị địa chỉ Google của bạn.
 Trên mỗi máy tính, mỗi lúc chỉ có một tài khoản Antigravity đang dùng, và Infinitary không bao giờ tự xoay vòng giữa các tài khoản.

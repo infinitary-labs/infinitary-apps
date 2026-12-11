@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "f87bb8fc09cdf743"
+    "5723b2b59c4e7d71"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -126,6 +126,7 @@ Aktualisiere beide Computer und wähle dann **Antigravity** unter den Optionen z
 Öffne den Google-Link auf dem Hauptcomputer und füge den Code in den Einstellungen ein, um dieses Konto in einem eigenen Ordner auf dem Arbeitscomputer anzumelden.
 Um das Google-Konto des Arbeitscomputers zu wechseln, wähle dort im Menü seines Kontos **Mit einem anderen Google-Konto anmelden**; das meldet sich im eigenen Ordner dieses Kontos an und lässt Antigravity im Terminal dieses Computers unverändert.
 Bevor du dich anmeldest, zeigt Infinitary, was Googles Bedingungen sagen: Sie erlauben einer anderen App, Antigravity unverändert auszuführen, nur deine Crewmitglieder laufen darauf, und wenn Google entscheidet, dass eine Nutzung gegen die Bedingungen verstößt, kann es deinen Zugang zu Antigravity sperren, wogegen du Einspruch einlegen kannst.
+Wenn die Arbeit eines Crewmitglieds mit der Ablehnung eines Anbieters zurückkommt, etwa dieser Sperre, verschiebt dein erster Offizier die Aufgabe zu einem anderen Anbieter und hält dieses Konto zurück, sodass dort keine neue Crew-Arbeit startet und Crew-Arbeit, die schon darauf läuft, wartet; eine Karte zitiert die Worte des Anbieters, und **Crew-Arbeit dort fortsetzen** darauf beendet das Zurückhalten. Das Konto, auf dem dein erster Offizier selbst läuft, wird so nie zurückgehalten.
 Antigravitys eigene Google-Anmeldung meldet jedes Konto in einem eigenen Ordner in Infinitary an, getrennt von der Antigravity-Anmeldung deines Terminals, sodass Infinitary dein Passwort oder deine Tokens nie sieht.
 Du kannst mehr als ein Antigravity-Konto verbinden — jedes muss dein eigener Google-AI-Tarif sein — und jede Zeile zeigt die Tarifstufe und den von dir gewählten Namen, niemals deine Google-Adresse.
 Auf jedem Computer ist immer nur ein Antigravity-Konto aktiv, und Infinitary wechselt niemals von selbst zwischen Konten.

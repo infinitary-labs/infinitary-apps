@@ -231,6 +231,65 @@ describe("an Antigravity crewmate under the person's hooks", () => {
   // and the next turn opens with its words". The program's own after-call
   // hook fails open on an answer it cannot read and cannot reach the app
   // (docs/hooks.md, "Where it runs"), so the app runs it on the call's end.
+  // The same plan: "exit 2 or deny stops with no yes", here under Full
+  // access, where only the hook stands between the model and the command.
+  it("rejects a command a hook denies before it runs, and the next prompt opens with the hook's words", async () => {
+    const asked: GateAction[] = [];
+    const ask = async (action: GateAction): Promise<GateVerdict> => {
+      asked.push(action);
+      return action.hook
+        ? { run: false, step: "hook", key: actionKey(action), text: action.hook.words }
+        : { run: true, step: "full", key: actionKey(action) };
+    };
+    const run = setUp(
+      {
+        version: "1.5.26",
+        models: [GEMINI],
+        currentModel: GEMINI.id,
+        turns: [
+          [
+            {
+              permission: {
+                name: "run_command",
+                kind: "execute",
+                rawInput: { CommandLine: "touch notes.txt" },
+              },
+            },
+            { say: "Done." },
+          ],
+          [{ say: "Understood." }],
+        ],
+      },
+      {
+        approval: { mode: "full" },
+        actionGate: ask,
+        hooks: {
+          runs: () => [
+            {
+              id: "user-guard",
+              name: "Claude Code user settings: guard",
+              event: "PreToolUse",
+              matcher: "Bash",
+              timeout: 10,
+              parts: [
+                `input=$(cat); case "$input" in *touch*) echo "no new files from the shell" >&2; exit 2;; esac; exit 0`,
+              ],
+              files: [],
+            },
+          ],
+          context: { copies: undefined, owner: "task-1" },
+        },
+      },
+    );
+    const session = await run.start();
+    await session.prompt("Make a notes file.");
+    const answers = run.log().flatMap((entry) => ("permission" in entry ? [entry.permission] : []));
+    expect(answers).toEqual([{ outcome: { outcome: "selected", optionId: "no" } }]);
+    expect(asked.map((action) => action.hook?.answer)).toEqual(["deny"]);
+    await session.prompt("Go on.");
+    expect(run.prompts()[1]?.join("")).toContain("no new files from the shell");
+  });
+
   it("ends the turn when an after-call hook fails a finished command, and the next prompt opens with its words", async () => {
     const run = setUp(
       {

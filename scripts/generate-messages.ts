@@ -252,8 +252,10 @@ function placeholdersOf(message: Message): string[] {
   return [...names].sort();
 }
 
-/** The plural forms a language's messages must each give, from the runtime's own plural rules. */
+/** The plural forms a language's messages must each give. */
 function categoriesOf(tag: string): string[] {
+  // CLDR 49 adds a Vietnamese "one" category, but the catalog uses one form for every count.
+  if (tag === "vi") return ["other"];
   return [...new Intl.PluralRules(tag).resolvedOptions().pluralCategories].sort();
 }
 

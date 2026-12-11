@@ -47,6 +47,7 @@ class BodyFieldJourney : KeyboardJourney() {
         typeInto(tide, " and evening", "Morning tide and evening")
         bodyFieldProbe("A as opened, typed", tide, since = resting)
         dismissKeyboard()
+        readAfterTheKeyboard(tide)
         bodyFieldProbe("A after the keyboard closed", tide, keyboardExpected = false, since = resting)
         // B: the card scrolled on so the note sits high in the card's visible scroller, as after reading down past it.
         val scroller = look()?.scroller
@@ -54,7 +55,7 @@ class BodyFieldJourney : KeyboardJourney() {
         if (scroller != null && shown != null) {
             val dy = scroller.top + dp(60) - shown.centerY()
             if (kotlin.math.abs(dy) > dp(20)) {
-                drag(scroller.centerX(), scroller.centerY(), scroller.centerX(), scroller.centerY() + dy, millis = 400, holdMillis = 300)
+                drag(margin(scroller), scroller.centerY(), margin(scroller), scroller.centerY() + dy, millis = 400, holdMillis = 300)
                 steadyLook { listOf(it.scroller, tide()?.visibleBounds) }
             }
         }
@@ -65,6 +66,7 @@ class BodyFieldJourney : KeyboardJourney() {
             typeInto(tide, " tide", "Morning tide and evening tide")
             bodyFieldProbe("B high in the card, typed", tide, since = high)
             dismissKeyboard()
+            readAfterTheKeyboard(tide)
         } else {
             note("BODY FIELD B skipped: the note is not pressable after the drag")
         }
@@ -91,9 +93,11 @@ class BodyFieldJourney : KeyboardJourney() {
                 fail("The field card's new line never showed: the marked card took the stage\n${dump()}")
             }
             assertEquals("A marked arrival took the stage from the card being typed in\n${dump()}", fieldCard, look()?.part("card-title")?.text)
-            if (look()?.keyTop == null || crew()?.isFocused != true) fail("A marked arrival took the box's keyboard\n${dump()}")
+            // A box under the keyboard reads nowhere; the words typed after the arrival land in it only if it kept the focus.
+            if (look()?.keyTop == null || readable(crew) && crew()?.isFocused != true) fail("A marked arrival took the box's keyboard\n${dump()}")
             typeInto(crew, " and the berth", "Watch the first hour and the berth")
             dismissKeyboard()
+            readAfterTheKeyboard(crew)
             turn(onItsSide = true)
             keepsCard(fieldCard)
             revealField("the crew's text box", crew)
@@ -120,6 +124,15 @@ class BodyFieldJourney : KeyboardJourney() {
 
     private fun visible(field: () -> UiObject2?): Rect? = runCatching { field()?.visibleBounds }.getOrNull()?.takeIf { !it.isEmpty }
 
+    /**
+     * Whether the body reports the input. The WebView reports an input only where it shows above the keyboard: one the
+     * keyboard covers whole reads nowhere, though it keeps the keyboard's focus and takes typing.
+     */
+    private fun readable(field: () -> UiObject2?): Boolean = visible(field) != null
+
+    /** The words typed while the input read nowhere, read once the keyboard is down and the input shows again. */
+    private var unread: String? = null
+
     /** The input shows whole inside what the card shows, where a press reaches it. */
     private fun pressable(field: () -> UiObject2?): Boolean {
         val view = look()?.let(::cardView) ?: return false
@@ -129,18 +142,34 @@ class BodyFieldJourney : KeyboardJourney() {
 
     private fun revealField(why: String, field: () -> UiObject2?) = reveal(why) { visible(field) }
 
+    /** Taps the input and waits for the keyboard; the probe that follows reads whether the input shows with it. */
     private fun focusField(why: String, field: () -> UiObject2?) {
         val shown = visible(field) ?: run { fail("$why is not on the screen to press\n${dump()}"); error("unreachable") }
         device.click(shown.centerX(), shown.centerY())
         val deadline = SystemClock.uptimeMillis() + WAIT_MS
         while (SystemClock.uptimeMillis() < deadline) {
-            if (look()?.keyTop != null && runCatching { field()?.isFocused }.getOrNull() == true) return
+            if (look()?.keyTop != null && (!readable(field) || runCatching { field()?.isFocused }.getOrNull() == true)) return
             SystemClock.sleep(100)
         }
         fail("$why never held the keyboard's focus with the keyboard up\n${dump()}")
     }
 
-    private fun typeInto(field: () -> UiObject2?, words: String, reads: String) = type(words, reads) { runCatching { field()?.text }.getOrNull() }
+    private fun typeInto(field: () -> UiObject2?, words: String, reads: String) {
+        if (readable(field)) return type(words, reads) { runCatching { field()?.text }.getOrNull() }
+        typeKeys(words)
+        unread = reads
+    }
+
+    private fun readAfterTheKeyboard(field: () -> UiObject2?) {
+        val reads = unread ?: return
+        unread = null
+        val deadline = SystemClock.uptimeMillis() + WAIT_MS
+        while (SystemClock.uptimeMillis() < deadline) {
+            if (runCatching { field()?.text }.getOrNull() == reads) return
+            SystemClock.sleep(100)
+        }
+        fail("The input typed under the keyboard never read \"$reads\": it reads \"${runCatching { field()?.text }.getOrNull()}\"\n${dump()}")
+    }
 
     /**
      * Records where the body's text input sits against the room it is visible in: the card's scroller, the bar's foot,
@@ -188,7 +217,7 @@ class BodyFieldJourney : KeyboardJourney() {
         if (keyboardExpected) {
             if (composer != null) problems += "the message box stayed in view"
             if (pager != null) problems += "the pager stayed in view"
-            if (runCatching { field()?.isFocused }.getOrNull() != true) problems += "it lost the keyboard's focus"
+            if (f != null && runCatching { field()?.isFocused }.getOrNull() != true) problems += "it lost the keyboard's focus"
         } else {
             if (composer == null) problems += "the message box is not in view"
             if (pager == null) problems += "the pager is not in view"

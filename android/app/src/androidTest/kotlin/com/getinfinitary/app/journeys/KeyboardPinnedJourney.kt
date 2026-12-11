@@ -29,11 +29,11 @@ class KeyboardPinnedJourney : KeyboardJourney() {
             dismissKeyboard()
             turn(onItsSide = true)
             keepsCard(hero)
-            focus("message-input"); viewportProbe("message box, hero card, on its side", "message-input")
+            press("message-input"); viewportProbe("message box, hero card, on its side", "message-input")
             dismissKeyboard()
             // On a short stage the whole card scrolls, its reply inside.
             revealPart("card-reply")
-            focus("card-reply"); viewportProbe("reply, hero card, on its side", "card-reply")
+            press("card-reply"); viewportProbe("reply, hero card, on its side", "card-reply")
             dismissKeyboard()
             turn(onItsSide = false)
             keepsCard(hero)

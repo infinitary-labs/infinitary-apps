@@ -38,6 +38,7 @@ import kotlin.math.roundToInt
 abstract class KeyboardJourney : CardBodyJourney() {
     private val density = instrumentation.targetContext.resources.displayMetrics.density
     private val failures = mutableListOf<String>()
+    private val resting = mutableMapOf<String, Int>()
 
     /** A tagged node: drawn whole at `whole`, shown where its scrollers and the window leave `shown`, in screen pixels. */
     protected class Part(val tag: String, val whole: Rect, val shown: Rect, val focused: Boolean, val text: String?, val card: String?)
@@ -166,9 +167,19 @@ abstract class KeyboardJourney : CardBodyJourney() {
 
     /** Taps the shown card's or the screen's field and waits until it holds the keyboard's focus with the keyboard up. */
     protected fun focus(tag: String) {
-        val field = waitForLook("the $tag field shows") { it.part(tag)?.shown?.isEmpty == false }.part(tag)!!
-        device.click(field.shown.centerX(), field.shown.centerY())
+        press(tag)
         waitForLook("$tag holds the keyboard's focus with the keyboard up") { look -> look.keyTop != null && look.part(tag)?.focused == true }
+    }
+
+    /**
+     * Taps the field as a thumb does, leaving whether it took the keyboard to the probe that follows, as the iPhone's tap
+     * does. Keeps the field's height with the keyboard down, the height a probe reads it squeezed from.
+     */
+    protected fun press(tag: String) {
+        val look = waitForLook("the $tag field shows") { it.part(tag)?.shown?.isEmpty == false }
+        val field = look.part(tag)!!
+        if (look.keyTop == null) resting[tag] = field.whole.height()
+        device.click(field.shown.centerX(), field.shown.centerY())
     }
 
     /**
@@ -179,11 +190,7 @@ abstract class KeyboardJourney : CardBodyJourney() {
      * caret there, inside words already typed, so End takes it to the line's end first.
      */
     protected fun type(words: String, reads: String, into: () -> String?) {
-        device.executeShellCommand("input keyevent ${KeyEvent.KEYCODE_MOVE_END}")
-        words.split("\n").forEachIndexed { index, line ->
-            if (index > 0) device.executeShellCommand("input keyevent ${KeyEvent.KEYCODE_ENTER}")
-            if (line.isNotEmpty()) device.executeShellCommand("input text ${line.replace(" ", "%s")}")
-        }
+        typeKeys(words)
         val deadline = SystemClock.uptimeMillis() + WAIT_MS
         while (SystemClock.uptimeMillis() < deadline) {
             if (into()?.replace("\r", "") == reads) return
@@ -192,14 +199,26 @@ abstract class KeyboardJourney : CardBodyJourney() {
         fail("The field never read \"$reads\": it reads \"${into()}\"\n${dump()}")
     }
 
+    /** The keys of `type`, for a field that cannot be read while they go in. */
+    protected fun typeKeys(words: String) {
+        device.executeShellCommand("input keyevent ${KeyEvent.KEYCODE_MOVE_END}")
+        words.split("\n").forEachIndexed { index, line ->
+            if (index > 0) device.executeShellCommand("input keyevent ${KeyEvent.KEYCODE_ENTER}")
+            if (line.isNotEmpty()) device.executeShellCommand("input text ${line.replace(" ", "%s")}")
+        }
+    }
+
     protected fun typeInto(tag: String, words: String) {
         val before = look()?.part(tag)?.text.orEmpty()
         type(words, before + words) { look()?.part(tag)?.text }
     }
 
-    /** Android's Back, the system's own way to put the keyboard down, standing in for the iPhone's bar Done. */
+    /**
+     * Android's Back, the system's own way to put the keyboard down, standing in for the iPhone's bar Done. A keyboard a
+     * situation never raised, which its probe recorded, is left down: Back then would leave the screen.
+     */
     protected fun dismissKeyboard() {
-        waitForLook("the keyboard is up before Back puts it down") { it.keyTop != null }
+        if (waitForLookOrNull(2_000) { it.keyTop != null } == null) return
         back()
         waitForLook("the keyboard went down") { it.keyTop == null }
     }
@@ -255,6 +274,12 @@ abstract class KeyboardJourney : CardBodyJourney() {
         }.takeIf { it.height() > 0 }
     }
 
+    /**
+     * Where a finger drags the card without pressing anything in it: the card's own margin, beside the reply, the choices
+     * and the body. A short slow drag that starts on a text field is a long press there, which focuses it.
+     */
+    protected fun margin(view: Rect): Int = view.left + dp(6)
+
     /** Drags the shown card, a slow held drag in what shows of it, until the rectangle `where` reads lies wholly inside. */
     protected fun reveal(why: String, where: (Look) -> Rect?) {
         var tries = 0
@@ -267,7 +292,7 @@ abstract class KeyboardJourney : CardBodyJourney() {
             val dy = if (target == null || target.isEmpty) -(view.height() * 0.4).toInt()
             else (view.centerY() - target.centerY()).coerceIn(-(view.height() * 0.4).toInt(), (view.height() * 0.4).toInt())
             val before = target?.centerY()
-            drag(view.centerX(), view.centerY() - dy / 2, view.centerX(), view.centerY() + dy / 2, 300, holdMillis = 300)
+            drag(margin(view), view.centerY() - dy / 2, margin(view), view.centerY() + dy / 2, 300, holdMillis = 300)
             val after = steadyLook { listOf(it.scroller, where(it)) }.first?.let(where)?.centerY()
             if (before == null || after == null || abs(after - before) < 2) tries += 1
         }
@@ -318,6 +343,8 @@ abstract class KeyboardJourney : CardBodyJourney() {
         val inCard = tag == "card-reply"
         val composer = look.part("message-box")?.takeIf { !it.shown.isEmpty }
         val pager = look.part("card-pager")?.takeIf { !it.shown.isEmpty }
+        // Android lays the screen out again above the keyboard, which can squeeze a field to a sliver no typing shows in.
+        resting[tag]?.let { if (f.height() < it - 1) problems += "the keyboard squeezes it to ${inDp(f.height())} of its ${inDp(it)}" }
         if (f.bottom > keyTop + 1) problems += "its foot is ${inDp(f.bottom - keyTop)} behind the keyboard"
         if (f.top < look.barFoot - 1) problems += "its top is ${inDp(look.barFoot - f.top)} above the bar's foot"
         if (inCard) {
@@ -357,7 +384,8 @@ abstract class KeyboardJourney : CardBodyJourney() {
         if (box.height() + margin > foot - top) return
         val under = look.all { it.startsWith("card-action-") || it == "note-done" }
             .any { it.whole.top >= box.bottom - 1 && it.whole.bottom <= foot + 1 && it.whole.height() > 0 }
-        if (!under && box.bottom > foot - margin + 1) {
+        // A foot past the card's edge is recorded as that; the margin is read for a box the card shows whole.
+        if (!under && box.bottom <= foot + 1 && box.bottom > foot - margin + 1) {
             problems += "no choice shows under it and its foot is ${inDp(foot - box.bottom)} above the card's visible foot, under the 16 dp margin"
         }
     }

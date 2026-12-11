@@ -35,7 +35,7 @@ class KeyboardScrollingJourney : KeyboardJourney() {
             turn(onItsSide = true)
             keepsCard(merge)
             revealPart("card-reply")
-            focus("card-reply"); viewportProbe("reply, merge card, three lines, on its side", "card-reply")
+            press("card-reply"); viewportProbe("reply, merge card, three lines, on its side", "card-reply")
             dismissKeyboard()
             turn(onItsSide = false)
         } finally {

@@ -755,7 +755,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     LIVE_TEXT_MAX: physical("keeps the newest text; the session has it all after the next call"),
   },
   "src/core/tasks/crewTurnSpans.ts": {
-    FOLLOWED_MAX: physical("the least recently read file is let go and read again from the start"),
+    SPANS_KEPT_MAX: physical("the least recently read file's turns are let go and worked out again at its next read"),
   },
   "src/core/tasks/taskProtocol.ts": {
     SEARCH_LIMIT: physical("older matches drop out unnamed; type more words to narrow"),

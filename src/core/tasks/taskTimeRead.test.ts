@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { CardService } from "../orchestrator/cardService";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
+import type { MergeAuthorization } from "../storage/taskRecordTypes";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
 import { taskTimeFrom } from "./taskTimeRead";
@@ -137,7 +138,7 @@ describe("a task's time, read from its records", () => {
     );
     setClock(80);
     cards.resolve(cards.get(cardId) as Card, "lowest", "lowest");
-    // The merge approval at 80 minutes, from the kept approval's writer.
+    // The merge approval at 80 minutes, as the kept approval's note writes it.
     tasks.note("harbour", "Merge approved", {
       news: true,
       data: { mergeAuthorization: "auth-1", generation: 1 },
@@ -248,6 +249,146 @@ describe("a task's time, read from its records", () => {
       [50, 60],
     ]);
     expect(minutesOf(time, "nothing-recorded")).toEqual([]);
+  });
+
+  // The captain's answer on this change's review: "Working runs to now while
+  // the record says the turn runs".
+  it("runs the newest turn to now while the record says the turn runs, and to its last line once it ends", () => {
+    const { tasks, setClock } = world();
+    setClock(0);
+    seedTask(tasks, {
+      id: "tidegauge",
+      title: "Calibrate the tide gauge",
+      intent: { goal: "Calibrate the tide gauge.", userWords: "Calibrate the tide gauge." },
+      status: "idle",
+    });
+    tasks.turns.setActivity("tidegauge", "running");
+    // Its session's last line is at 30 minutes; a long command runs past it.
+    const read = () => {
+      const record = tasks.get("tidegauge");
+      if (!record) throw new Error("no record");
+      return taskTimeFrom({
+        record,
+        events: tasks.timeline("tidegauge"),
+        children: [],
+        observations: [],
+        turns: [
+          { from: at(0), to: at(10) },
+          { from: at(20), to: at(30) },
+        ],
+        runs: [],
+        now: at(60),
+      });
+    };
+    expect(minutesOf(read(), "working")).toEqual([
+      [0, 10],
+      [20, 60],
+    ]);
+    expect(minutesOf(read(), "nothing-recorded")).toEqual([[10, 20]]);
+    tasks.turns.setActivity("tidegauge", "idle");
+    expect(minutesOf(read(), "working")).toEqual([
+      [0, 10],
+      [20, 30],
+    ]);
+    expect(minutesOf(read(), "nothing-recorded")).toEqual([
+      [10, 20],
+      [30, 60],
+    ]);
+  });
+
+  it("ends a plan's limit at the crewmate's next turn when it starts before the reset", () => {
+    const { tasks, setClock } = world();
+    setClock(0);
+    seedTask(tasks, {
+      id: "ebb",
+      title: "Time the ebb",
+      intent: { goal: "Time the ebb.", userWords: "Time the ebb." },
+      status: "idle",
+    });
+    // A weekly limit stopped the turn at 10 minutes, giving its reset days on;
+    // the next turn started at 25, as on another account.
+    setClock(10);
+    tasks.turns.recordTurnFailure("ebb", "You've hit your limit", {
+      cutOff: { class: "no_headroom", resetsAt: at(3 * 24 * 60) },
+    });
+    const record = tasks.get("ebb");
+    if (!record) throw new Error("no record");
+    const time = taskTimeFrom({
+      record,
+      events: tasks.timeline("ebb"),
+      children: [],
+      observations: [],
+      turns: [
+        { from: at(0), to: at(10) },
+        { from: at(25), to: at(40) },
+      ],
+      runs: [],
+      now: at(60),
+    });
+    expect(minutesOf(time, "waiting-in-line")).toEqual([[10, 25]]);
+    expect(minutesOf(time, "nothing-recorded")).toEqual([[40, 60]]);
+  });
+
+  it("ends Merging where the kept approval ended, and starts none for a queued approval", () => {
+    const { tasks, setClock } = world();
+    setClock(0);
+    seedTask(tasks, {
+      id: "quay",
+      title: "Mend the quay",
+      intent: { goal: "Mend the quay.", userWords: "Mend the quay." },
+      status: "idle",
+    });
+    setClock(10);
+    const approval: MergeAuthorization = {
+      version: 1,
+      id: "approval-quay",
+      generation: 1,
+      issuer: "captain",
+      at: at(10),
+      card: { id: "merge-quay", offerId: "offer-1", actionId: "merge" },
+      target: {
+        repoId: "harbour-works",
+        host: "github.com",
+        owner: "example",
+        name: "harbour-works",
+        prNumber: 41,
+        branch: "mend-quay",
+        delivery: "direct-pr",
+        method: "squash",
+      },
+      approvedHead: "4f1c9a7e2b0d3c5a6e8f9b1d2c3e4f5a6b7c8d9e",
+      proceedWithOpen: false,
+      status: "standing",
+      lineage: [],
+    };
+    tasks.delivery.recordPermissionRecords("quay", { mergeAuthorization: approval });
+    tasks.note("quay", "Merge approved", {
+      news: true,
+      data: { mergeAuthorization: approval.id, generation: 1 },
+    });
+    // The approval was superseded at 20 minutes; nothing merged.
+    setClock(20);
+    tasks.delivery.recordPermissionRecords("quay", {
+      mergeAuthorization: { ...approval, status: "superseded", endedAt: at(20) },
+    });
+    // An approval of another pull request that waits its turn starts no Merging.
+    setClock(25);
+    tasks.note("quay", "Merge approved; it goes ahead after the one before it", {
+      news: true,
+      data: { mergeAuthorization: "approval-quay-2", queued: true },
+    });
+    const record = tasks.get("quay");
+    if (!record) throw new Error("no record");
+    const time = taskTimeFrom({
+      record,
+      events: tasks.timeline("quay"),
+      children: [],
+      observations: [],
+      turns: [],
+      runs: [],
+      now: at(40),
+    });
+    expect(minutesOf(time, "merging")).toEqual([[10, 20]]);
   });
 
   it("records nothing for a plan's limit that gave no reset, and reads a closed task's runs as gone", () => {

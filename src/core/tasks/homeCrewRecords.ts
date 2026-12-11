@@ -61,9 +61,6 @@ export function startHomeCrewRecords({
     recordDirOf,
     currentSession: (record) => crewmateTranscript(record).path,
   });
-  const crewTurns = new CrewTurnSpans({
-    recordDirOf,
-    currentSession: (record) => crewmateTranscript(record).path,
-  });
+  const crewTurns = new CrewTurnSpans((record) => crewTranscripts.sessions(record));
   return { crewmateTranscript, crewActions, timeline, crewTranscripts, crewTurns };
 }

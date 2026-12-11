@@ -12,7 +12,7 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
-import { expandDock, nowFrame, openRecord, recordCard, recordTab } from "./rails";
+import { expandDock, nowFrame, openRecord, pressRow, recordCard, recordTab } from "./rails";
 import { commandSearch, focusOn, pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 const MINUTE = 60_000;
@@ -251,6 +251,51 @@ test("a task's Timeline tab, next to Info, draws where its time went in every la
       await page.keyboard.press("Escape");
       await expect(search.dialog).toHaveCount(0);
     });
+  } finally {
+    await launched.close();
+  }
+});
+
+/** An open task started two hours ago that nothing has recorded since. */
+function seedSoundings(userDataDir: string): { id: string; key: string } {
+  const db = openDatabase(userDataDir);
+  const tasks = new TaskService({ db, strict: true, now: () => T0 });
+  const task = seedTask(tasks, {
+    id: "soundings",
+    title: "Take the soundings",
+    intent: { goal: "Take the soundings.", userWords: "Take the soundings for me." },
+    status: "idle",
+  });
+  db.close();
+  return { id: task.id, key: task.key };
+}
+
+/**
+ * The same plan's whole "from created to closed, or to now": an open task's
+ * clock ends at now, the view says it is still open, and the stretch no
+ * record covers runs to the clock's end and no further.
+ */
+test("an open task's Timeline runs to now and says it is still open", async () => {
+  const userDataDir = scratchDir("infinitary-task-timeline-open-");
+  const task = seedSoundings(userDataDir);
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { app, page } = launched;
+    await resizeWindow(app, page, { width: 1280, height: 860 });
+    await expandDock(page, "now");
+    await pressRow(page, task.key);
+    await runFromSearch(app, page, "cards.show-timeline");
+    await expect(recordTab(page, "timeline")).toHaveAttribute("aria-selected", "true");
+    await expect(timeline(page)).toHaveAttribute("data-open", "true");
+    const [, stillOpen] = m.taskTimeWholeOpen({ duration: "\u0000" }).split("\u0000");
+    await expect(timeline(page).locator("[data-time-whole]")).toContainText(stillOpen ?? "");
+    await expect(timeline(page).locator("[data-time-clock-end]")).toHaveText(m.taskTimeNow());
+    const bar = lane(page, "nothing-recorded").locator("[data-bar]");
+    await expect(bar).toHaveCount(1);
+    const reach = await bar.evaluate(
+      (el) => Number.parseFloat(el.style.insetInlineStart) + Number.parseFloat(el.style.width),
+    );
+    expect(reach).toBeCloseTo(100, 1);
   } finally {
     await launched.close();
   }

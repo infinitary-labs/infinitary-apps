@@ -64,7 +64,9 @@ export function TaskTimelineView({ time }: { time: TaskTime }) {
       </p>
       <div className="clock" aria-hidden="true">
         <span>{momentWords(time.from, time)}</span>
-        <span>{time.open ? m.taskTimeNow() : momentWords(time.to, time)}</span>
+        <span data-time-clock-end="">
+          {time.open ? m.taskTimeNow() : momentWords(time.to, time)}
+        </span>
       </div>
       {/* One Tab stop for the lanes, arrows between them (docs/keyboard.md, "Lists and Settings"). */}
       <ul

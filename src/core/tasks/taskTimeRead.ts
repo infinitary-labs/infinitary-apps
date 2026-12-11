@@ -18,7 +18,7 @@ import type { TaskRecord } from "../storage/taskRecords";
  * in the kept sessions, and the heavy runs its computer's line holds now.
  */
 export type TaskTimeSources = {
-  record: Pick<TaskRecord, "id" | "createdAt" | "startedAt" | "closedAt" | "delivery">;
+  record: Pick<TaskRecord, "id" | "createdAt" | "startedAt" | "closedAt" | "delivery" | "activity">;
   events: readonly Pick<TaskEvent, "at" | "kind" | "data">[];
   children: readonly Pick<TaskRecord, "createdAt" | "closedAt" | "shape">[];
   observations: readonly CardObservation[];
@@ -74,13 +74,21 @@ function cardSpans(observations: readonly CardObservation[]): TimeRecordSpan[] {
   return spans;
 }
 
-/** A turn a plan's limit stopped waits until the reset it was given; one given no reset records none. */
-function planLimitSpans(events: TaskTimeSources["events"]): TimeRecordSpan[] {
+/**
+ * A turn a plan's limit stopped waits until the reset it was given, or until
+ * the crewmate's next turn starts, as on another account, when that comes
+ * first; one given no reset records none.
+ */
+function planLimitSpans(
+  events: TaskTimeSources["events"],
+  turns: TaskTimeSources["turns"],
+): TimeRecordSpan[] {
   return events.flatMap((event): TimeRecordSpan[] => {
     if (event.kind !== "failed") return [];
     const cutOff = typedFailureOf(event.data)?.cutOff;
     if (cutOff?.class !== "no_headroom" || cutOff.resetsAt === undefined) return [];
-    return [{ record: "plan-limit", from: event.at, to: cutOff.resetsAt }];
+    const resumed = turns.filter((turn) => turn.from > event.at).map((turn) => turn.from);
+    return [{ record: "plan-limit", from: event.at, to: Math.min(cutOff.resetsAt, ...resumed) }];
   });
 }
 
@@ -137,6 +145,24 @@ function runSpans(runs: readonly LoadRun[], now: number): TimeRecordSpan[] {
   });
 }
 
+/**
+ * The crewmate's turns. While the open task's record says a turn runs
+ * (`activity` running, set at its start and cleared at its end), the newest
+ * turn runs to now, as other running records do: a turn between session
+ * lines, such as one waiting on a long command, is still working.
+ */
+function turnSpans(sources: TaskTimeSources): TimeRecordSpan[] {
+  const running = sources.record.closedAt === null && sources.record.activity === "running";
+  const last = sources.turns.length - 1;
+  return sources.turns.map(
+    (turn, index): TimeRecordSpan => ({
+      record: "crew-turn",
+      from: turn.from,
+      to: running && index === last ? null : turn.to,
+    }),
+  );
+}
+
 /** Each record's span, by the kind of record it is (`RECORD_LANE` gives its lane). */
 export function taskTimeRecords(sources: TaskTimeSources): TimeRecordSpan[] {
   const { record, events } = sources;
@@ -144,7 +170,7 @@ export function taskTimeRecords(sources: TaskTimeSources): TimeRecordSpan[] {
   const started = firstStart ?? record.startedAt ?? null;
   return [
     { record: "waiting-to-start", from: record.createdAt, to: started },
-    ...sources.turns.map((turn): TimeRecordSpan => ({ record: "crew-turn", ...turn })),
+    ...turnSpans(sources),
     ...checkSpans(events),
     ...runSpans(record.closedAt === null ? sources.runs : [], sources.now),
     ...sources.children
@@ -157,7 +183,7 @@ export function taskTimeRecords(sources: TaskTimeSources): TimeRecordSpan[] {
         }),
       ),
     ...cardSpans(sources.observations),
-    ...planLimitSpans(events),
+    ...planLimitSpans(events, sources.turns),
     ...mergeSpans(sources),
   ];
 }

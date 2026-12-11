@@ -29,7 +29,7 @@ const GOAL = "Chart the harbour's soundings.";
  * words and two cards, has Info, Timeline (the plan for outside request
  * #457: "a \"timeline\" tab next to info"), Cards, Activity and Crewmate.
  */
-test("a task card's tabs run Info, Cards, Activity, Crewmate, and Info ends in a More row that stays open per task", async () => {
+test("a task card's tabs run Info, Timeline, Cards, Activity, Crewmate, and Info ends in a More row that stays open per task", async () => {
   const userDataDir = scratchDir("infinitary-record-info-");
   const db = openDatabase(userDataDir);
   const tasks = new TaskService({ db, strict: true });

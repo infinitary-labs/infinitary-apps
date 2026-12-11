@@ -31,7 +31,7 @@ export const TAB_STRIP_HEIGHT = 32;
  * arrows move focus between tabs and Enter or Space picks the focused one. A
  * task with nothing but Info draws nothing.
  *
- * Info, Cards, Files and Activity are the record's four views; Crewmate shows the
+ * Info, Timeline, Cards, Files and Activity are the record's five views; Crewmate shows the
  * crewmate's session and Browser the browser view, which replace each other
  * on the stage as one entry per task. Another page than the browser's current one is the
  * controller's to pick, as navigation is: it does nothing while the captain

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { TaskRecord } from "../storage/taskRecords";
+import { CrewTranscripts } from "./crewTranscript";
 import { CrewTurnSpans, turnSpansOf } from "./crewTurnSpans";
 
 // The plan for outside request #457, part time-on-record: the Working lane
@@ -78,7 +79,8 @@ describe("a crewmate's turns", () => {
       sent(0, "Chart the harbour's soundings."),
       said(120, "Charted."),
     ]);
-    const turns = new CrewTurnSpans({ recordDirOf: (id) => join(root, id, "sessions") });
+    const transcripts = new CrewTranscripts({ recordDirOf: (id) => join(root, id, "sessions") });
+    const turns = new CrewTurnSpans((task) => transcripts.sessions(task));
     const task = { id: "harbour" } as TaskRecord;
     expect(turns.of(task)).toEqual([span(0, 120), span(600, 660)]);
     // The session grows; the next read follows it.

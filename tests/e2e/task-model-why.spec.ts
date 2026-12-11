@@ -216,7 +216,9 @@ async function openRecord(app: LaunchedApp, key: string): Promise<Locator> {
  */
 async function readWhy(why: Locator) {
   const drawing = why.locator("[data-task-why-steps]");
-  const model = drawing.locator('[data-task-why-step="model"] [data-task-why-name]');
+  const model = drawing.locator(
+    '[data-task-why-step="model"] [data-task-why-value] [data-task-why-name]',
+  );
   await expect(model).not.toContainText(CLAUDE.id, { timeout: 20_000 });
   // INF-2384: the chosen model must resolve to the catalog's friendly name,
   // not merely to any string that happens to omit the raw id.

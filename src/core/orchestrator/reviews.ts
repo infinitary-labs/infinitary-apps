@@ -1197,9 +1197,9 @@ export class Reviews {
   ): "due" | "spent" | "held" | "captain" | "backlog" | undefined {
     const review = this.openReviewOf(builder.id);
     if (!review) return undefined;
-    if (!answer) return "held";
     // A change waiting in the backlog returns no version to review until a recorded start (#357).
     if (builder.status === "active" && builder.backlogSince != null) return "backlog";
+    if (!answer) return "held";
     const once = this.answerOnce(review, builder);
     if (!once) return undefined;
     if (this.captainDecides(review, builder)) return "captain";

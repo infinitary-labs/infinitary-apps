@@ -97,8 +97,10 @@ export class ReportSorting {
     // reviewer read 6 versions while every builder report named a
     // check-back, and 27 of its 42 rounds read no new code.
     const open = builder !== undefined && this.core.openReviewOf(builder.id) !== undefined;
-    if (open && !this.answers(task.id, declared, turn.closingText === true)) returned = "held";
-    if (builder && open && returned !== "held") {
+    const hands = open && this.answers(task.id, declared, turn.closingText === true);
+    if (builder && open && !hands)
+      returned = this.core.reviews.answerReturn(builder, false) ?? "none";
+    if (builder && hands) {
       try {
         returned = await this.core.reviews.returnToReview(builder, report);
         if (

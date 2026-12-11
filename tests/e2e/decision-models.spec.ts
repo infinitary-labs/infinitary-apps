@@ -230,45 +230,71 @@ test.afterAll(async () => {
   await new Promise<void>((resolve) => stub.server.close(() => resolve()));
 });
 
-test.describe("the surface", () => {
-  let launched: LaunchedApp;
-
-  /** One signed-in account, so the Models board has models to show. */
-  function seedCodexAccount(userDataDir: string): void {
-    seedAccountStore(userDataDir, "openai-codex", "acct_codex_decisions", {
-      recursive: true,
-      mode: 0o700,
-    });
-    seedAccountAuth(
-      userDataDir,
-      "openai-codex",
-      "acct_codex_decisions",
-      {
-        "openai-codex": {
-          type: "oauth",
-          access: "fake-access",
-          refresh: "fake-refresh",
-          expires: Date.now() + 30 * 24 * 3600 * 1000,
-        },
+/** One signed-in account, so the Models board has models to show. */
+function seedCodexAccount(userDataDir: string): void {
+  seedAccountStore(userDataDir, "openai-codex", "acct_codex_decisions", {
+    recursive: true,
+    mode: 0o700,
+  });
+  seedAccountAuth(
+    userDataDir,
+    "openai-codex",
+    "acct_codex_decisions",
+    {
+      "openai-codex": {
+        type: "oauth",
+        access: "fake-access",
+        refresh: "fake-refresh",
+        expires: Date.now() + 30 * 24 * 3600 * 1000,
       },
-      { mode: 0o600 },
-    );
-    seedAccountRegistry(
-      userDataDir,
-      [
+    },
+    { mode: 0o600 },
+  );
+  seedAccountRegistry(
+    userDataDir,
+    [
+      {
+        id: "acct_codex_decisions",
+        providerId: "openai-codex",
+        label: "Personal",
+        kind: "subscription_oauth",
+        createdAt: Date.now(),
+        enabled: true,
+      },
+    ],
+    {},
+    { mode: 0o600 },
+  );
+}
+
+/** That account's allowance and its one model, the reading the Models board draws from. */
+function codexQuotaFixture(): string {
+  return seedQuotaFixture(
+    scratchDir("infinitary-decisions-quota-"),
+    {
+      generatedAt: new Date().toISOString(),
+      fetchedAt: Date.now(),
+      providers: [
         {
-          id: "acct_codex_decisions",
-          providerId: "openai-codex",
-          label: "Personal",
-          kind: "subscription_oauth",
-          createdAt: Date.now(),
-          enabled: true,
+          provider: "codex",
+          label: "Codex",
+          accountId: "acct_codex_decisions",
+          accountLabel: "Personal",
+          status: "ok",
+          stale: false,
+          windows: [{ id: "weekly", label: "weekly", percentRemaining: 62 }],
         },
       ],
-      {},
-      { mode: 0o600 },
-    );
-  }
+    },
+    {
+      generatedAt: new Date().toISOString(),
+      models: [{ provider: "codex", id: "gpt-5.5", label: "gpt-5.5" }],
+    },
+  );
+}
+
+test.describe("the surface", () => {
+  let launched: LaunchedApp;
 
   /** Idempotent: a test that left Settings open finds it open. */
   async function openDecisions(page: Page) {
@@ -292,28 +318,7 @@ test.describe("the surface", () => {
   }
 
   test.beforeAll(async () => {
-    const fixtureDir = seedQuotaFixture(
-      scratchDir("infinitary-decisions-quota-"),
-      {
-        generatedAt: new Date().toISOString(),
-        fetchedAt: Date.now(),
-        providers: [
-          {
-            provider: "codex",
-            label: "Codex",
-            accountId: "acct_codex_decisions",
-            accountLabel: "Personal",
-            status: "ok",
-            stale: false,
-            windows: [{ id: "weekly", label: "weekly", percentRemaining: 62 }],
-          },
-        ],
-      },
-      {
-        generatedAt: new Date().toISOString(),
-        models: [{ provider: "codex", id: "gpt-5.5", label: "gpt-5.5" }],
-      },
-    );
+    const fixtureDir = codexQuotaFixture();
     const userDataDir = scratchDir("infinitary-e2e-decisions-ui-");
     seedCodexAccount(userDataDir);
     launched = await launchApp({
@@ -588,24 +593,25 @@ test("with Secrets, Jev's key moves in from its file, answers with no question, 
   } finally {
     await earlier.close();
   }
-  const launched = await launchSecrets({
+  let launched: LaunchedApp | undefined = await launchSecrets({
     userDataDir,
     withMockProvider: true,
     env: { INFINITARY_JEV_URL: stub.url },
   });
-  const { page } = launched;
   const savedText = () =>
     readSavedData(userDataDir, (db) =>
       JSON.stringify(db.prepare("SELECT key, value FROM settings").all()),
     );
-  const jevKeys = async () =>
+  const jevKeys = async (page: Page) =>
     (await page.evaluate(() => window.infinitary.secrets.view())).entries.filter(
       (entry) => entry.consumer === "decision-models",
     );
   try {
+    const first = launched;
+    const { page } = first;
     await test.step("the earlier file moves into Secrets at start", async () => {
       await expect.poll(() => existsSync(keyDir), { timeout: 20_000 }).toBe(false);
-      expect(await jevKeys()).toMatchObject([{ label: "Jev key", kept: true }]);
+      expect(await jevKeys(page)).toMatchObject([{ label: "Jev key", kept: true }]);
       const view = await page.evaluate(() => window.infinitary.models.decisions());
       expect(view.natives[0]).toMatchObject({ id: "jev", keyStored: true });
       expect(savedText()).not.toContain(STUB_KEY);
@@ -626,21 +632,54 @@ test("with Secrets, Jev's key moves in from its file, answers with no question, 
         DECISION_FIRST_APPROVAL_VERSION,
       );
       const before = stub.seen.length;
-      const task = await spawnIn(launched, "Sweep the porch");
+      const task = await spawnIn(first, "Sweep the porch");
       expect(stub.seen.slice(before).map((call) => call.bearer)).toEqual([STUB_KEY]);
       expect(shapeOf(task).kind_source).toBe("classifier:jev/jev-1.13.0");
       const { history } = await page.evaluate(() => window.infinitary.secrets.view());
       expect(history.find((line) => line.state === "completed")).toMatchObject({ signIn: true });
       expect(
-        await launched.app.evaluate(
+        await first.app.evaluate(
           () => (globalThis as SecretsJourneyGlobal).secretsJourney.confirmations,
         ),
       ).toBe(0);
     });
 
-    await test.step("Secrets lists it as kept for a decision model, and Manage opens the Decisions row", async () => {
-      await runFromSearch(launched.app, page, "settings.secrets");
-      const secret = settingsSection(page, "secrets").locator("li[data-secret-row]", {
+    await test.step("a key given in Settings replaces it in Secrets", async () => {
+      const replaced = "ts-live-e2e-1111111111";
+      await page.evaluate((key) => window.infinitary.models.setDecisionKey("jev", key), replaced);
+      expect(await jevKeys(page)).toHaveLength(1);
+      expect(existsSync(keyDir)).toBe(false);
+      expect(savedText()).not.toContain(replaced);
+      const before = stub.seen.length;
+      await spawnIn(first, "Oil the hinge");
+      expect(stub.seen.slice(before).map((call) => call.bearer)).toEqual([replaced]);
+    });
+
+    // The spawns above need the mock provider alone, since an account with a
+    // fake credential cannot serve a crewmate turn, while the Decisions row
+    // sits on the Models board, which draws only once an account's models are
+    // in. So the row's half restarts with one; the computer's custody outlives
+    // the app, so the restart opens the same Secrets.
+    const slots = await first.app.evaluate(() =>
+      [...(globalThis as SecretsJourneyGlobal).secretsJourney.custody.slots].map(
+        ([slot, bytes]) => [slot, bytes.toString("base64")] as const,
+      ),
+    );
+    await first.close();
+    launched = undefined;
+    seedCodexAccount(userDataDir);
+    const second = await launchSecrets({
+      userDataDir,
+      withMockProvider: true,
+      leftCustody: new Map(slots.map(([slot, bytes]) => [slot, Buffer.from(bytes, "base64")])),
+      env: { INFINITARY_JEV_URL: stub.url, INFINITARY_QUOTA_FIXTURE_DIR: codexQuotaFixture() },
+    });
+    launched = second;
+
+    await test.step("after a restart, Secrets lists it as kept for a decision model, and Manage opens the Decisions row", async () => {
+      expect(await jevKeys(second.page)).toMatchObject([{ label: "Jev key", kept: true }]);
+      await runFromSearch(second.app, second.page, "settings.secrets");
+      const secret = settingsSection(second.page, "secrets").locator("li[data-secret-row]", {
         hasText: m.settingsDecisionsKeyLabel({ model: "Jev" }),
       });
       const summary = secret.locator(":scope > details > summary");
@@ -654,27 +693,21 @@ test("with Secrets, Jev's key moves in from its file, answers with no question, 
         "Enter",
       );
       await expect(
-        page.locator('[data-decision-row="answerer"]').getByRole("button", {
+        second.page.locator('[data-decision-row="answerer"]').getByRole("button", {
           name: m.settingsDecisionsActions(),
         }),
       ).toBeFocused();
     });
 
-    await test.step("a key given in Settings replaces it in Secrets, and Remove forgets it", async () => {
-      const replaced = "ts-live-e2e-1111111111";
-      await page.evaluate((key) => window.infinitary.models.setDecisionKey("jev", key), replaced);
-      expect(await jevKeys()).toHaveLength(1);
-      expect(existsSync(keyDir)).toBe(false);
-      expect(savedText()).not.toContain(replaced);
-      const before = stub.seen.length;
-      await spawnIn(launched, "Oil the hinge");
-      expect(stub.seen.slice(before).map((call) => call.bearer)).toEqual([replaced]);
-      const view = await page.evaluate(() => window.infinitary.models.removeDecisionKey("jev"));
+    await test.step("Remove forgets it", async () => {
+      const view = await second.page.evaluate(() =>
+        window.infinitary.models.removeDecisionKey("jev"),
+      );
       expect(view.natives[0]).toMatchObject({ keyStored: false });
-      expect(await jevKeys()).toEqual([]);
+      expect(await jevKeys(second.page)).toEqual([]);
     });
   } finally {
-    await launched.close();
+    await launched?.close();
   }
 });
 

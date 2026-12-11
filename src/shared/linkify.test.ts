@@ -151,8 +151,14 @@ describe("an address longer than its path can open stays words (issue #699)", ()
       const body = splitCardBodyUrls(address, FRAME_LINK_HREF_MAX);
       const threadLinked = length <= threadCap;
       const bodyLinked = length <= bodyCap;
-      expect(thread.some((part) => part.type === "url"), `thread ${length}`).toBe(threadLinked);
-      expect(body.some((part) => part.type === "url"), `body ${length}`).toBe(bodyLinked);
+      expect(
+        thread.some((part) => part.type === "url"),
+        `thread ${length}`,
+      ).toBe(threadLinked);
+      expect(
+        body.some((part) => part.type === "url"),
+        `body ${length}`,
+      ).toBe(bodyLinked);
       if (threadLinked) expect(thread).toEqual([{ type: "url", value: address }]);
       else expect(thread).toEqual([{ type: "text", value: address }]);
       const link = frameMessageSchema.safeParse({

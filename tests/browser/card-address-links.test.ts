@@ -46,7 +46,12 @@ async function scriptHash(script: string): Promise<string> {
 type Heard = { type: string; href?: string };
 
 /** Mounts the body in a frame named `name`, the host saying `addresses` or not, and answers what the frame posts. */
-async function mount(name: string, addresses: boolean, html = BODY, script = LATE_WORDS): Promise<Heard[]> {
+async function mount(
+  name: string,
+  addresses: boolean,
+  html = BODY,
+  script = LATE_WORDS,
+): Promise<Heard[]> {
   const frameDocument = buildFrameDocument({
     csp: frameCsp(script ? [await scriptHash(script)] : []),
     theme: "dark",
@@ -172,9 +177,9 @@ test("an address longer than the bridge can carry stays words (issue #699)", asy
     document.querySelector<HTMLElement>("a[href='https://example.com/short']")?.click(),
   );
   await inFrame("addresses-long", () => new Promise((done) => requestAnimationFrame(done)));
-  expect(heard.filter((message) => message.type === "link").map((message) => message.href)).toEqual([
-    "https://example.com/short",
-  ]);
+  expect(heard.filter((message) => message.type === "link").map((message) => message.href)).toEqual(
+    ["https://example.com/short"],
+  );
 });
 
 test("a panel's mount, which says no addresses, leaves its addresses as words", async () => {

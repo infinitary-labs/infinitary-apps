@@ -98,10 +98,7 @@ export function isSafeCardHref(value: string): boolean {
  * a thread uses `OPEN_EXTERNAL_HREF_MAX`, a card body `FRAME_LINK_HREF_MAX`.
  * The phone's kit tests replay the thread split.
  */
-export function splitCardBodyUrls(
-  body: string,
-  max = OPEN_EXTERNAL_HREF_MAX,
-): CardBodyPart[] {
+export function splitCardBodyUrls(body: string, max = OPEN_EXTERNAL_HREF_MAX): CardBodyPart[] {
   const parts: CardBodyPart[] = [];
   let cursor = 0;
   for (const match of body.matchAll(URL_RE)) {

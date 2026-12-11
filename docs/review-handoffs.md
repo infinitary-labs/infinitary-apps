@@ -6,7 +6,7 @@ What the review judges, its verdict and its rounds are `docs/delivery-rigor.md` 
 
 ## The whole assignment
 
-A reviewer conversation that starts - the review's first turn, a renewed conversation and a restart after the context overflowed (`docs/claude-client.md`) - reads its whole assignment once (`reviewBriefParts`, `src/core/orchestrator/reviewBrief.ts`): the user's words, the goal, the review instructions and scope, the changed-file checklist, the verdict rules, the review history, the live-validation rules and the assigned record, the kept proof files, the builder's newest report, its evidence folder, the merge card the captain read, the steps handed to the captain, the delivery and any repair.
+A reviewer conversation that starts - the review's first turn, a renewed conversation and a restart after the context overflowed (`docs/claude-client.md`) - reads its whole assignment once (`reviewBriefParts`, `src/core/orchestrator/reviewBrief.ts`): the user's words, the goal, the review instructions and scope, the changed-file checklist, the verdict rules, the review history, the live-validation rules, the push condition and the assigned record, the kept proof files, the builder's newest report, its evidence folder, the merge card the captain read, the steps handed to the captain, the delivery and any repair.
 
 The served live-validation record leaves out earlier scenario revisions and every review but the newest, and counts what it left out.
 

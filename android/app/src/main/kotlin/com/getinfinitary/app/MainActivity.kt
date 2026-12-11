@@ -62,14 +62,9 @@ class MainActivity : ComponentActivity() {
         if (requestCode == CardFileViewer.REQUEST) CardFileViewer.returned()
     }
 
-    override fun onPause() {
-        super.onPause()
-        CardFileViewer.paused()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        CardFileViewer.resumed()
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        CardFileViewer.focused(hasFocus)
     }
 
     override fun onNewIntent(intent: Intent) {

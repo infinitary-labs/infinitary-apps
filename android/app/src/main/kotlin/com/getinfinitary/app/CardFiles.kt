@@ -78,7 +78,7 @@ internal object CardFileViewer {
             send.clipData = ClipData.newRawUri(copy.name, uri)
             try {
                 // The share sheet starts through a launcher that finishes at once, so a result would come back while the
-                // sheet still shows; its return is heard as this app coming back to the front instead.
+                // sheet still shows; its return is heard as this app's window taking focus back instead.
                 activity.startActivity(Intent.createChooser(send, null))
                 sharing = Sharing.Shown
             } catch (_: ActivityNotFoundException) {
@@ -99,14 +99,13 @@ internal object CardFileViewer {
         heard?.invoke()
     }
 
-    /** MainActivity went behind the share sheet. */
-    fun paused() {
-        if (sharing == Sharing.Shown) sharing = Sharing.Behind
-    }
-
-    /** MainActivity came back to the front: a share sheet it went behind has closed. */
-    fun resumed() {
-        if (sharing == Sharing.Behind) returned()
+    /**
+     * MainActivity's window lost or regained focus: the share sheet took it, then gave it back as it closed. The sheet
+     * draws over the app without stopping or, through its launcher, reliably pausing it, so focus is what marks it.
+     */
+    fun focused(hasFocus: Boolean) {
+        if (!hasFocus && sharing == Sharing.Shown) sharing = Sharing.Behind
+        else if (hasFocus && sharing == Sharing.Behind) returned()
     }
 
     private enum class Sharing { None, Shown, Behind }

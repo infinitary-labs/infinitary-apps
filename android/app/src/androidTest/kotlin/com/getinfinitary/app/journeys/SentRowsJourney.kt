@@ -90,7 +90,7 @@ class SentRowsJourney : TalkJourney() {
         gate("ask", 1, "release", which = "alone")
         requireThat(!requireVisible(tile(alone), "the picture alone").isEnabled, "A read cut off out of reach leaves the picture unread")
         home("online")
-        tileLit(alone, "The picture loads once the computer is back in reach", 30_000)
+        tileLit(alone, "The picture loads once the computer is back in reach", AWAY_AND_BACK_MS)
         home("sent-reads", body = read("ask", 1, which = "alone", atLeast = 2))
         picture("3-picture-read-again-back-in-reach")
         back()
@@ -168,9 +168,9 @@ class SentRowsJourney : TalkJourney() {
         val failed = gate("steer", 1, "hold")
         home("offline")
         home("online")
-        home("sent-reads", body = read("steer", 1, atLeast = failed + 1))
+        readsSoon(read("steer", 1, atLeast = failed + 1))
         gate("steer", 1, "release")
-        tileLit(north, "The first picture loads once the computer is back in reach", 30_000)
+        tileLit(north, "The first picture loads once the computer is back in reach", AWAY_AND_BACK_MS)
         reveal(tile(north), "the north picture", scroller).click()
         viewerShows(north)
         requireWords(By.res("picture-position"), "1 of 2", "The first picture comes before the second")
@@ -224,9 +224,27 @@ class SentRowsJourney : TalkJourney() {
         return home("sent-gate", body = asked.toString()).optInt("reads", 0)
     }
 
+    /**
+     * Waits for reads that come only once this phone found the computer gone and came back: the home answers within its
+     * own budget, so it is asked again until the phone's silence watch and redial have run.
+     */
+    private fun readsSoon(asked: String) {
+        requireSoon("The phone never read the picture again once back in reach", AWAY_AND_BACK_MS) {
+            runCatching { home("sent-reads", body = asked) }.isSuccess
+        }
+    }
+
     private fun read(kind: String, number: Int, which: String? = null, atLeast: Int = 0): String {
         val asked = JSONObject().put("kind", kind).put("number", number).put("atLeast", atLeast)
         which?.let { asked.put("which", it) }
         return asked.toString()
+    }
+
+    private companion object {
+        /**
+         * A computer that goes quiet is found gone by the phone's silence watch, 40 seconds with a read waiting
+         * (`PhoneSession.ANSWER_WAIT_MS`), then redialled within 14 seconds and caught up.
+         */
+        const val AWAY_AND_BACK_MS = 90_000L
     }
 }

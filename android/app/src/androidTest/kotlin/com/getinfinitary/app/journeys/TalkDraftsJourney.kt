@@ -182,7 +182,7 @@ class TalkDraftsJourney : Journey() {
         // INF-82: Ctrl-Enter sends the complete multiline ask once, not merely hides a keyboard.
         val keyboardWords = words + "\nUse the photo from my earlier message."
         type(keyboardWords)
-        expect(textOf(input) == keyboardWords, "The box holds the multiline words")
+        expect(waitUntil { textOf(input, 1_000) == keyboardWords }, "The box holds the multiline words")
         requireVisible(sendOn(), "Send is on for the words")
         tap(input)
         hideKeyboard()

@@ -194,17 +194,19 @@ class ProjectFilterJourney : Journey() {
 
     /**
      * The project rows of the open sheet, top to bottom, each by the first words it shows: its name. The sheet is read
-     * down as a person scrolls it, since a small screen shows its first rows alone.
+     * down as a person scrolls it, since a small screen shows its first rows alone. The first swipe on a sheet just
+     * opened can leave it where it stood, so the end is two swipes in a row that show no new row.
      */
     private fun listed(): List<String> {
         val rows = LinkedHashMap<String, String>()
+        var still = 0
         repeat(SHEET_SCROLLS) {
             val before = rows.size
             device.findObjects(By.res(Pattern.compile("filter-(?!all$|sheet$).+"))).sortedBy { it.visibleBounds.top }.forEach { row ->
                 textsOf(row).firstOrNull()?.let { rows.getOrPut(row.resourceName) { it } }
             }
-            // A swipe that showed no new row reached the sheet's end.
-            if (it > 0 && rows.size == before) return rows.values.toList()
+            still = if (it > 0 && rows.size == before) still + 1 else 0
+            if (still == 2) return rows.values.toList()
             scrollSheet()
         }
         return rows.values.toList()

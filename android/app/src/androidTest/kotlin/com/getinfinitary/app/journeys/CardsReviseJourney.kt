@@ -32,6 +32,8 @@ class CardsReviseJourney : Journey() {
         val title = fixture.getString("title")
         val mate = fixture.getString("mate")
         cardTitle(title)
+        // Android's card head scrolls with the card, so the card is told by its own column, which keeps its name.
+        val column = shownColumn()?.resourceName ?: throw AssertionError("The card has no column of its own\n${dump()}")
         seeText(BODY)
         // The reader turns to the thread: the captain's question and the first mate's handoff.
         reveal(By.text(QUESTION), "the captain's question in the thread")
@@ -54,9 +56,10 @@ class CardsReviseJourney : Journey() {
         reveal(By.text(ANSWER), "the revision's answer in the thread")
         picture("3-thread-after-revision")
 
-        // The card read at its thread still offers its minus, which puts it aside on the computer.
-        requireVisible(By.res("card-aside"), "the minus, while the thread shows", 2_000).click()
-        if (!waitForGone(By.res("card-title").text(title))) throw AssertionError("The minus left the card on Home\n${dump()}")
+        // The card read at its thread still offers its minus, which puts it aside on the computer. Android's minus sits in
+        // the head, which scrolls with the card, so the card is scrolled back to it.
+        reveal(By.res("card-aside").hasAncestor(By.res(column)), "the minus on the revised card").click()
+        if (!waitForGone(By.res(column))) throw AssertionError("The minus left the card on Home\n${dump()}")
         eventually("The minus did not minimize the card on the computer") {
             val cards = home("card-state", method = "GET").getJSONArray("cards")
             (0 until cards.length()).map { cards.getJSONObject(it) }

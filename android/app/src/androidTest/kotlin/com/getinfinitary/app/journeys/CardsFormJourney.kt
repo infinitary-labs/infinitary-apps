@@ -37,6 +37,8 @@ class CardsFormJourney : Journey() {
         val choice = fixture.getString("choice")
         val chart = fixture.getString("conversation")
         showCard(choice)
+        // Android's card head scrolls with the card, so the shown card is told by its own column, which keeps its name.
+        val choiceColumn = shownColumn()?.resourceName ?: throw AssertionError("The choice has no column of its own\n${dump()}")
         reveal(By.text(BOUNDARY), "the body's boundary words")
 
         // The card's own controls keep Android's 48 dp touch area, as the iPhone's keep 44 points.
@@ -66,6 +68,8 @@ class CardsFormJourney : Journey() {
         seeText("Answer each required question first.")
         assertTrue("A refused default sends no choice", home("card-state", method = "GET").isNull("choice"))
 
+        // The pager keeps each card's scroll, and the harness's showCard reads the head, so the card goes back to its top.
+        toTop()
         showCard(chart)
         showCard(choice)
         // A sideways swipe on the head brings the next card, and one inside the body the card before.
@@ -84,11 +88,12 @@ class CardsFormJourney : Journey() {
         requireVisible(By.text("Chart depth 8"), "the slider at the fixture's depth before the drag", 2_000)
         device.swipe(depth.left + depth.width() * 8 / 10, depth.centerY(), depth.left + depth.width() / 20, depth.centerY(), 60)
         requireVisible(By.text(Pattern.compile("Chart depth (?!8$)\\d+")), "the slider's new depth")
-        cardTitle(choice)
+        assertEquals("A drag on the body's slider changed cards\n${dump()}", choiceColumn, shownColumn()?.resourceName)
         assertEquals("A drag on the body's slider changed cards\n${dump()}", shownPlace, place())
         val row = requireVisible(By.res("card-row"), "the card row").visibleBounds
         device.swipe(row.centerX(), row.top + row.height() * 6 / 10, row.centerX() - 30, row.top + row.height() * 6 / 10 - 160, 40)
-        cardTitle(choice)
+        device.waitForIdle()
+        assertEquals("An upward drag on the card changed cards\n${dump()}", choiceColumn, shownColumn()?.resourceName)
         assertEquals("An upward drag on the card changed cards\n${dump()}", shownPlace, place())
 
         // A finger held on a choice's words picks it, however long it stays down; the tap on North Basin then moves
@@ -101,13 +106,14 @@ class CardsFormJourney : Journey() {
         // The phone's draft holds the pick before paging can rebuild the body.
         home("draft-wait", body = """{"card":"choice","answers":{"harbour":["north"]}}""")
         picture("card-form-picked")
+        toTop()
         chevron(next = true)
         cardTitle(chart)
         chevron(next = false)
         cardTitle(choice)
 
         reveal(By.res("card-action-choose"), "the default choice").click()
-        assertTrue("The chosen card left Home\n${dump()}", waitForGone(By.res("card-title").text(choice)))
+        assertTrue("The chosen card left Home\n${dump()}", waitForGone(By.res(choiceColumn)))
         val past = eventually("The computer recorded the choice") { home("card-state", method = "GET").optJSONObject("choice") }
         val answers = past.getJSONArray("answers")
         assertEquals("The answer that left is North Basin: $past", listOf("north"), values(answers, "harbour"))
@@ -186,6 +192,10 @@ class CardsFormJourney : Journey() {
         if (direction == Direction.DOWN) device.swipe(x, low, x, high, 60) else device.swipe(x, high, x, low, 60)
         device.waitForIdle()
         return shownWords(shownColumn() ?: return false) != before
+    }
+
+    private fun toTop() {
+        for (step in 0 until 16) if (!scrollCard(Direction.UP)) break
     }
 
     /** The shown card's own scroller: the widest scrollable on the row, where the cards beside it show only at its edges. */

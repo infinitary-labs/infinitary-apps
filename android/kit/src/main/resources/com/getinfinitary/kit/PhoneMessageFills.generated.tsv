@@ -2541,6 +2541,8 @@ localYesCliNoRun
 localYesCliNoneStanding		
 localYesCliNothingAsks		
 localYesCliStanding	device,until	
+localYesCliUpdateAllowed	device,from,to	
+localYesCliUpdateHow		
 localYesCliWhich	devices	
 localYesControl		
 localYesDevice		
@@ -2554,6 +2556,7 @@ localYesRefusedOn	computer
 localYesSession		
 localYesTitle	device	
 localYesUpdate	from,to	
+localYesUpdateThere		
 localYesWaitingOn	computer	
 localYesWhy		
 menuBrowserCopy		

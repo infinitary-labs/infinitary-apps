@@ -61,6 +61,7 @@ export const helperWords = {
     "  run           stay in reach of Infinitary and take its work",
     "  status        say what this user has joined, and any device that asks for a yes here",
     "  allow [name]  let the device that asks, or the one so named, drive this computer",
+    "  allow --update [name]  let the update it asks for run here, once",
     "  end [name]    end the yes given to the device so named, or every yes",
     "  version       say the version of Infinitary here",
   ],
@@ -92,6 +93,14 @@ export const helperWords = {
     m.localYesCliAllowed({ devices: devices.join(", ") }),
 
   localYesEnded: (count: number) => m.localYesCliEnded({ count }),
+
+  /** An update asks every time: a plain `allow` leaves it waiting and says how to allow it. */
+  get localYesUpdateHow() {
+    return m.localYesCliUpdateHow();
+  },
+
+  localYesUpdateAllowed: (device: string, versions: { from: string; to: string }) =>
+    m.localYesCliUpdateAllowed({ device, from: versions.from, to: versions.to }),
 
   notALink: ["This is not a link to join Infinitary.", NOTHING_CHANGED],
 

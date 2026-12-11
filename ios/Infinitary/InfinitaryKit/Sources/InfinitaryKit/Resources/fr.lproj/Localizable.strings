@@ -2442,6 +2442,8 @@
 "localYesCliNoneStanding" = "Aucun accord donné ici n’est en cours.";
 "localYesCliNothingAsks" = "Aucun appareil ne demande d’accord ici pour l’instant.";
 "localYesCliStanding" = "%1$@ peut piloter cet ordinateur jusqu’à %2$@.";
+"localYesCliUpdateAllowed" = "%1$@ peut mettre à jour Infinitary ici de %2$@ à %3$@, cette fois seulement.";
+"localYesCliUpdateHow" = "Lancez allow --update suivi du nom de l’appareil pour autoriser cette seule mise à jour.";
 "localYesCliWhich" = "Plusieurs appareils demandent un accord ici : %1$@.";
 "localYesControl" = "Piloter le second de cet ordinateur";
 "localYesDevice" = "Appareil";
@@ -2455,6 +2457,7 @@
 "localYesSession" = "Ouvrir ici des conversations de l’équipage et leur envoyer des messages";
 "localYesTitle" = "%1$@ demande à utiliser cet ordinateur";
 "localYesUpdate" = "Mettre à jour Infinitary ici de %1$@ vers %2$@";
+"localYesUpdateThere" = "Infinitary reste tel quel là-bas jusqu’à ce que la personne devant cet ordinateur autorise cette mise à jour.";
 "localYesWaitingOn" = "En attente d’un accord sur %1$@.";
 "localYesWhy" = "Votre organisation demande un accord sur cet ordinateur avant qu’un autre appareil le pilote.";
 "menuBrowserCopy" = "Copier";

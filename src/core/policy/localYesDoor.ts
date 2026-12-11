@@ -13,7 +13,7 @@ import {
 import { writePrivate } from "../devices/identity";
 import { loopbackCaller } from "../placed/loopbackCaller";
 import type { ShellGroup } from "../placed/shellGroups";
-import type { LocalYes } from "./localYes";
+import type { LocalYes, LocalYesVerdict } from "./localYes";
 
 /** The header a request carries the door's key in. */
 export const LOCAL_YES_KEY_HEADER = "x-infinitary-local-yes";
@@ -36,6 +36,11 @@ export type LocalYesDoorOptions = {
   crewShell?: (group: number) => ShellGroup | undefined;
   /** Reads who holds the asking end; the system's process table unless a test stands in. */
   caller?: typeof loopbackCaller;
+  /**
+   * Asks the yes for the home's update to version `to`, naming the home and
+   * this computer's own version; an update may run where none is given.
+   */
+  update?: (to: string) => LocalYesVerdict;
 };
 
 /**
@@ -43,7 +48,8 @@ export type LocalYesDoorOptions = {
  * computer"): a loopback listener of its running process, whose port and key
  * it writes to `local-yes-door.json` in its data folder, readable by this
  * account alone. This computer's window, its notification and `work allow`,
- * `work end` and `work status` answer through it. Like `infinitary-axi`'s
+ * `work end` and `work status` answer through it, and the home's update over
+ * Remote Login (`work update --from-home`) asks through it. Like `infinitary-axi`'s
  * door (docs/axi-commands.md, "Never the crew's"), it reads which program
  * holds the other end of each request from the system's process table, and
  * refuses a program this run started, directly or through programs it
@@ -109,6 +115,16 @@ export class LocalYesDoorServer {
       return;
     }
     const { yes } = this.options;
+    if (asked.verb === "update") {
+      const verdict = this.options.update?.(asked.to) ?? { allowed: true as const };
+      send(200, {
+        ok: true,
+        state: yes.state(),
+        answered: 0,
+        ...(verdict.allowed ? {} : { refusal: verdict.refusal }),
+      });
+      return;
+    }
     const answered =
       asked.verb === "answer"
         ? yes.answer({ ask: asked.ask, device: asked.device }, asked.answer)

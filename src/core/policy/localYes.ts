@@ -110,11 +110,20 @@ export class LocalYes {
   private readonly listeners = new Set<() => void>();
   private written = "";
   private readonly now: () => number;
+  /** Ends the next yes to run out at its end, so a window it let in is cut then, not at its next frame. */
+  private ending: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private readonly options: LocalYesOptions) {
     this.now = options.now ?? Date.now;
     this.yeses = readKept(options.folder);
     this.write();
+    this.endNext();
+  }
+
+  /** Stops the timer that ends each yes at its end (`endNext`); the yeses stay in the file. */
+  stop(): void {
+    clearTimeout(this.ending);
+    this.ending = undefined;
   }
 
   required(): boolean {
@@ -277,8 +286,24 @@ export class LocalYes {
     if (this.yeses.length !== before) this.changed();
   }
 
+  private endNext(): void {
+    clearTimeout(this.ending);
+    this.ending = undefined;
+    if (this.yeses.length === 0) return;
+    const next = Math.min(...this.yeses.map((yes) => yes.until));
+    // setTimeout fires at once past 2^31 - 1 ms; a later end waits again from there.
+    const wait = Math.min(Math.max(0, next - this.now()), 2 ** 31 - 1);
+    this.ending = setTimeout(() => {
+      this.ending = undefined;
+      this.expire(this.now());
+      if (this.ending === undefined) this.endNext();
+    }, wait);
+    this.ending.unref?.();
+  }
+
   private changed(): void {
     this.write();
+    this.endNext();
     for (const listener of [...this.listeners]) listener();
   }
 

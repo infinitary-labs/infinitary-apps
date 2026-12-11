@@ -7,7 +7,7 @@ source:
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
-    "64c4ad00e4240006"
+    "3345cdd1e5141efc"
   "#download-the-samples":
     "de3629dc4331670d"
   "#where-the-policy-lives":
@@ -106,6 +106,7 @@ La personne répond dans la fenêtre d’Infinitary sur cet ordinateur, dans une
 Un programme lancé par l’équipage ne peut pas répondre.
 Un accord nomme l’appareil qui l’a demandé et dure 8 heures, sauf si la personne y met fin plus tôt dans les Réglages ou avec `work end`.
 Une mise à jour demande à chaque fois, en nommant la version présente et celle qu’elle deviendrait.
+Dans un terminal, `work allow --update` autorise cette seule mise à jour.
 Pendant qu’un ordinateur attend, la tâche de l’autre appareil affiche **En attente d’un accord sur** cet ordinateur ; après **Pas maintenant**, la tâche reprend sa place dans la file, et Infinitary peut choisir un autre ordinateur pour elle.
 
 ## Télécharger les exemples {#download-the-samples}

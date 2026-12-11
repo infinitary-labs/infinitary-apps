@@ -8,6 +8,7 @@ import { forgePlace } from "@shared/forge";
 import { holdNames, overrideSpan, standingOverride } from "@shared/holds";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
+import type { LocalYesRefusalShape } from "@shared/localYes";
 import type { RoundLines } from "@shared/provenance";
 import { formatDurationShort } from "@shared/quotaSignals";
 import {
@@ -174,6 +175,16 @@ const LINE_ANCHOR_SLACK_MS = 60_000;
  */
 export class CrewFacts {
   private readonly ciFact = Symbol("crew check summary");
+  /**
+   * The tasks whose computer refused a turn's words for want of its
+   * person's yes (docs/managed-policy.md, "A yes on this computer"), by the
+   * refusal they last heard: `held` holds the lane until the next sweep
+   * tries the words again, so a refusal is not asked again at once.
+   */
+  private readonly yesWaits = new Map<
+    string,
+    { computer: string; state: LocalYesRefusalShape["state"]; held: boolean }
+  >();
   /** The lane rows whose pictures were already said to be unavailable. */
   private blockedPictureRows = new Set<number>();
   /**
@@ -528,6 +539,28 @@ export class CrewFacts {
    * runs work is out of reach, or back and not yet caught up, is held the
    * same way (`outOfReach`).
    */
+  /**
+   * A turn's words were refused for want of the yes at its computer: the
+   * lane holds them until its next sweep. Answers whether this refusal is
+   * new to the task, so its timeline says so once, not at each try.
+   */
+  waitForYes(taskId: string, refusal: LocalYesRefusalShape): boolean {
+    const before = this.yesWaits.get(taskId);
+    this.yesWaits.set(taskId, { computer: refusal.computer, state: refusal.state, held: true });
+    return before?.computer !== refusal.computer || before.state !== refusal.state;
+  }
+
+  /** The lane's sweep tries the words again (`waitForYes`). */
+  sweptYesWait(taskId: string): void {
+    const yes = this.yesWaits.get(taskId);
+    if (yes) yes.held = false;
+  }
+
+  /** Its computer took the turn's words: a later refusal is said again. */
+  yesWaitEnded(taskId: string): void {
+    this.yesWaits.delete(taskId);
+  }
+
   laneHeld(taskId: string): boolean {
     return this.laneHold(taskId) !== undefined;
   }
@@ -538,6 +571,8 @@ export class CrewFacts {
    * comes first: only the captain's answer on its card ends it.
    */
   laneHold(taskId: string): LaneHold | undefined {
+    const yes = this.yesWaits.get(taskId);
+    if (yes?.held) return { kind: "local-yes", computer: yes.computer };
     const record = this.core.options.tasks.get(taskId);
     // The task, or a task above it, passed its cost limit: nothing starts
     // until the captain answers its card (docs/usage.md, "The cost limit").

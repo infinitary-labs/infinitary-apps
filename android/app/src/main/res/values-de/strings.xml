@@ -2844,6 +2844,8 @@
     <string name="localYesCliNoneStanding">Hier gilt gerade keine erteilte Zustimmung.</string>
     <string name="localYesCliNothingAsks">Gerade bittet hier kein Gerät um Zustimmung.</string>
     <string name="localYesCliStanding">%1$s darf diesen Computer bis %2$s steuern.</string>
+    <string name="localYesCliUpdateAllowed">%1$s darf Infinitary hier einmalig von %2$s auf %3$s aktualisieren.</string>
+    <string name="localYesCliUpdateHow">Führe allow --update gefolgt vom Namen des Geräts aus, um genau dieses eine Update zuzulassen.</string>
     <string name="localYesCliWhich">Mehrere Geräte bitten hier um Zustimmung: %1$s.</string>
     <string name="localYesControl">Den ersten Offizier dieses Computers steuern</string>
     <string name="localYesDevice">Gerät</string>
@@ -2857,6 +2859,7 @@
     <string name="localYesSession">Hier Unterhaltungen der Crew öffnen und ihnen Nachrichten schicken</string>
     <string name="localYesTitle">%1$s möchte diesen Computer nutzen</string>
     <string name="localYesUpdate">Infinitary hier von %1$s auf %2$s aktualisieren</string>
+    <string name="localYesUpdateThere">Infinitary bleibt dort, wie es ist, bis die Person an diesem Computer dieses Update zulässt.</string>
     <string name="localYesWaitingOn">Wartet auf Zustimmung an %1$s.</string>
     <string name="localYesWhy">Deine Organisation verlangt eine Zustimmung an diesem Computer, bevor ein anderes Gerät ihn steuert.</string>
     <string name="menuBrowserCopy">Kopieren</string>

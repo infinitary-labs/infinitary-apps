@@ -13,6 +13,8 @@
   "localYesCliNoneStanding": "Hier gilt gerade keine erteilte Zustimmung.",
   "localYesCliNothingAsks": "Gerade bittet hier kein Gerät um Zustimmung.",
   "localYesCliStanding": "{device} darf diesen Computer bis {until} steuern.",
+  "localYesCliUpdateAllowed": "{device} darf Infinitary hier einmalig von {from} auf {to} aktualisieren.",
+  "localYesCliUpdateHow": "Führe allow --update gefolgt vom Namen des Geräts aus, um genau dieses eine Update zuzulassen.",
   "localYesCliWhich": "Mehrere Geräte bitten hier um Zustimmung: {devices}.",
   "localYesControl": "Den ersten Offizier dieses Computers steuern",
   "localYesDevice": "Gerät",
@@ -26,6 +28,7 @@
   "localYesSession": "Hier Unterhaltungen der Crew öffnen und ihnen Nachrichten schicken",
   "localYesTitle": "{device} möchte diesen Computer nutzen",
   "localYesUpdate": "Infinitary hier von {from} auf {to} aktualisieren",
+  "localYesUpdateThere": "Infinitary bleibt dort, wie es ist, bis die Person an diesem Computer dieses Update zulässt.",
   "localYesWaitingOn": "Wartet auf Zustimmung an {computer}.",
   "localYesWhy": "Deine Organisation verlangt eine Zustimmung an diesem Computer, bevor ein anderes Gerät ihn steuert."
 }

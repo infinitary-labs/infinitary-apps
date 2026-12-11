@@ -2944,6 +2944,8 @@
     <string name="localYesCliNoneStanding">Nenhuma permissão dada aqui está em vigor agora.</string>
     <string name="localYesCliNothingAsks">Nenhum dispositivo pede permissão aqui agora.</string>
     <string name="localYesCliStanding">%1$s pode controlar este computador até %2$s.</string>
+    <string name="localYesCliUpdateAllowed">%1$s pode atualizar o Infinitary aqui de %2$s para %3$s, só desta vez.</string>
+    <string name="localYesCliUpdateHow">Execute allow --update seguido do nome do dispositivo para permitir só essa atualização.</string>
     <string name="localYesCliWhich">Vários dispositivos pedem permissão aqui: %1$s.</string>
     <string name="localYesControl">Controlar o imediato deste computador</string>
     <string name="localYesDevice">Dispositivo</string>
@@ -2957,6 +2959,7 @@
     <string name="localYesSession">Abrir conversas da tripulação aqui e enviar mensagens a elas</string>
     <string name="localYesTitle">%1$s pede para usar este computador</string>
     <string name="localYesUpdate">Atualizar o Infinitary aqui de %1$s para %2$s</string>
+    <string name="localYesUpdateThere">O Infinitary lá fica como está até a pessoa nesse computador permitir esta atualização.</string>
     <string name="localYesWaitingOn">Aguardando permissão em %1$s.</string>
     <string name="localYesWhy">Sua organização pede uma permissão neste computador antes que outro dispositivo o controle.</string>
     <string name="menuBrowserCopy">Copiar</string>

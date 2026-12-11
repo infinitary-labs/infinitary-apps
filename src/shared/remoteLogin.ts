@@ -291,6 +291,16 @@ export type WorkOutcome = z.infer<typeof workOutcomeSchema>;
  */
 export const POLICY_STABLE = "policy-stable";
 
+/**
+ * An update's refusal on a computer whose own policy asks its person for a
+ * yes before another device drives it (docs/managed-policy.md, "A yes on this
+ * computer"): `waiting` while that person has not answered, or no run there
+ * can ask them; `refused` after their Not now. A home from before reads
+ * either as any other failed update.
+ */
+export const LOCAL_YES_WAITING = "local-yes-waiting";
+export const LOCAL_YES_REFUSED = "local-yes-refused";
+
 /** The work mode's outcome line, as it prints it. */
 export function workOutcomeLine(outcome: WorkOutcome): string {
   return JSON.stringify(workOutcomeSchema.parse(outcome));
@@ -778,6 +788,13 @@ export const remoteLoginWords = {
   policyStable: (name: string, version: string): [string, string] => [
     m.devicesPolicyStable({ device: name, version }),
     m.devicesPolicyStableNext(),
+  ],
+  /** An update the person at that computer has not allowed (`LOCAL_YES_WAITING`, `LOCAL_YES_REFUSED`). */
+  localYes: (name: string, state: "waiting" | "refused"): [string, string] => [
+    state === "waiting"
+      ? m.localYesWaitingOn({ computer: name })
+      : m.localYesRefusedOn({ computer: name }),
+    m.localYesUpdateThere(),
   ],
   packageAddressRefused: (name: string): [string, string] => [
     `That address does not reach the Ubuntu package for ${name}.`,

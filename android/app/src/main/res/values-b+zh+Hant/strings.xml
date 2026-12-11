@@ -2744,6 +2744,8 @@
     <string name="localYesCliNoneStanding">這裡目前沒有仍然有效的許可。</string>
     <string name="localYesCliNothingAsks">目前沒有裝置在這裡請求許可。</string>
     <string name="localYesCliStanding">%1$s 可以操作這台電腦，直到 %2$s。</string>
+    <string name="localYesCliUpdateAllowed">已允許 %1$s 在此將 Infinitary 從 %2$s 更新到 %3$s，僅限這一次。</string>
+    <string name="localYesCliUpdateHow">執行 allow --update 並加上裝置名稱，只允許這一次更新。</string>
     <string name="localYesCliWhich">有多台裝置在這裡請求許可：%1$s。</string>
     <string name="localYesControl">操作這台電腦的大副</string>
     <string name="localYesDevice">裝置</string>
@@ -2757,6 +2759,7 @@
     <string name="localYesSession">在這裡開啟船員對話並傳訊息給它們</string>
     <string name="localYesTitle">%1$s 請求使用這台電腦</string>
     <string name="localYesUpdate">把這裡的 Infinitary 從 %1$s 更新到 %2$s</string>
+    <string name="localYesUpdateThere">在那台電腦前的人允許這次更新之前，那裡的 Infinitary 保持不變。</string>
     <string name="localYesWaitingOn">正在等待 %1$s 上的許可。</string>
     <string name="localYesWhy">你的組織要求其他裝置操作這台電腦之前，先在這台電腦上取得許可。</string>
     <string name="menuBrowserCopy">拷貝</string>

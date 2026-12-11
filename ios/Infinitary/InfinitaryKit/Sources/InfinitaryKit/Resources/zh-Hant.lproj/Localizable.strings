@@ -2442,6 +2442,8 @@
 "localYesCliNoneStanding" = "這裡目前沒有仍然有效的許可。";
 "localYesCliNothingAsks" = "目前沒有裝置在這裡請求許可。";
 "localYesCliStanding" = "%1$@ 可以操作這台電腦，直到 %2$@。";
+"localYesCliUpdateAllowed" = "已允許 %1$@ 在此將 Infinitary 從 %2$@ 更新到 %3$@，僅限這一次。";
+"localYesCliUpdateHow" = "執行 allow --update 並加上裝置名稱，只允許這一次更新。";
 "localYesCliWhich" = "有多台裝置在這裡請求許可：%1$@。";
 "localYesControl" = "操作這台電腦的大副";
 "localYesDevice" = "裝置";
@@ -2455,6 +2457,7 @@
 "localYesSession" = "在這裡開啟船員對話並傳訊息給它們";
 "localYesTitle" = "%1$@ 請求使用這台電腦";
 "localYesUpdate" = "把這裡的 Infinitary 從 %1$@ 更新到 %2$@";
+"localYesUpdateThere" = "在那台電腦前的人允許這次更新之前，那裡的 Infinitary 保持不變。";
 "localYesWaitingOn" = "正在等待 %1$@ 上的許可。";
 "localYesWhy" = "你的組織要求其他裝置操作這台電腦之前，先在這台電腦上取得許可。";
 "menuBrowserCopy" = "拷貝";

@@ -59,6 +59,7 @@ The person answers in Infinitary's window on that computer, in a system notifica
 A program the crew started cannot answer.
 A yes names the device that asked and lasts 8 hours, unless the person ends it sooner in Settings or with `work end`.
 An update asks every time, naming the version there and the version it would become.
+In a terminal, `work allow --update` lets that one update run.
 While a computer waits, the other device's task reads **Waiting for a yes on** that computer; after **Not now**, the task goes back in line, and Infinitary may choose another computer for it.
 
 ## Download the samples

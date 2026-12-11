@@ -256,12 +256,14 @@ One owner keeps it on every computer, `LocalYes` (`src/core/policy/localYes.ts`)
 What waits for it:
 
 - a home's order to a computer that runs work, read in `startHelper`'s `onInvoke` before it reaches its owner (`gateHomeOrder`, `src/core/policy/localYesOrders.ts`): opening a crew conversation and giving it words (`inf:session:open`, `prompt`, `steer`), every file order but letting a copy go, and each of the four update orders;
+- a home's update over Remote Login (`update --from-home`, `docs/helper.md`, "Started by the home"), which asks through the running work's door with the version the home sent and refuses `local-yes-waiting` or `local-yes-refused` until its one update is allowed, and waits when no run there can ask; the home says the same words as for an order (`remoteLoginWords.localYes`);
 - a paired window or phone controlling this computer's first mate, read where Can control your first mate is read (`waitsForLocalYes` and `mayNoLongerControl`, `src/core/connection/controlOff.ts`): one that connects without a yes raises the ask and is cut as control-off, as is one whose yes ended or ran out.
 
 Every other order runs as it did.
 The local door, the home's own window and its own command are the person's own and never ask.
 
 A yes names the device that asked and lets it drive the computer for 8 hours (`LOCAL_YES_MS`), or until the person ends it early, by one device or every one, in Settings or with `work end`; it is kept across a restart, and its asks are not, since their orders went with that run.
+The running process ends a yes at its end time on its own and tells its listeners and its file, so the window, `work status` and a connected phone stop counting it then (`LocalYes.endNext`).
 An update asks every time, naming that computer's version and the home's, which the home's welcome now says (`appVersion`); its yes lets that one update run.
 Not now refuses the asks it answers, and an order or connection from that device for the same kind is refused at once for 10 minutes (`LOCAL_NOT_NOW_MS`) without asking again, so a phone that dials again or a home that tries again does not raise the same question over and over.
 At most 32 asks wait at once (`LOCAL_YES_ASKS_MAX`); an order past it is refused.
@@ -272,15 +274,17 @@ The home reads it as `LocalYesRefusal`:
 - a task's start on that computer goes back in line with the refusal's words, so its row reads Waiting for a yes on that computer, and starts again on a later sweep (`starts.ts`);
 - after Not now, Automatic placement leaves that computer out for that task while this run lasts (`AutomaticPlacement.refusedThere`), and its kept placement is let go, so the next start may choose another;
 - a conversation that waits to open holds its lane with the words, as an open that was not accepted does, and opens on a later pass.
+- a running task whose turn that computer refuses - its yes ran out or was ended, or its policy began asking mid-task - stays open: its words go back to its lane unspent, its lane holds them (`LaneHold` `local-yes`), its timeline says Waiting for a yes on that computer, or Not now, once per change, and the lane's next sweep gives them again (`crewTurns.ts`, `CrewFacts.waitForYes`).
 
 Only the person at that computer answers:
 
 - a sheet in Infinitary's window there, over everything, naming the device, what it asks and for how long, with Not now focused first and Allow a Tab away (`LocalYesSheet`); the home's own asks come over `inf:local-yes` and `inf:local-yes:get`, answered with `inf:local-yes:answer` and ended with `inf:local-yes:end`, which only this computer's own window asks (`reach: "home"`), a command never reaches (`PERSON_HERE_CHANNELS`) and the local door refuses to a program the crew started (`crewAtDoor`); a computer that runs work for another first mate shows that run's asks too, read from its file and answered through its door (`WorkLocalYes`, `src/main/localYesWork.ts`);
 - a system notification with Allow and Not now, posted by the process that keeps the yes and answered there (`localYesNotices`): Electron's on macOS and Windows, `notify-send --action` on a Linux desktop;
-- on a computer with no screen, `work allow [name]` and `work end [name]`, which answer through the running work's loopback door (`LocalYesDoorServer`, `src/core/policy/localYesDoor.ts`), and `work status`, which names each ask waiting and each yes standing.
+- on a computer with no screen, `work allow [name]`, `work allow --update [name]` for an update, and `work end [name]`, which answer through the running work's loopback door (`LocalYesDoorServer`, `src/core/policy/localYesDoor.ts`), and `work status`, which names each ask waiting and each yes standing.
 
-The door listens on a loopback port of its own and writes its port and a random key to `local-yes-door.json`, readable by this account alone, and like `infinitary-axi`'s (`docs/axi-commands.md`, "Never the crew's") it refuses a program the run started, directly or through programs it started, and one whose caller it could not read.
+The door listens on a loopback port of its own and writes its port and a random key to `local-yes-door.json`, readable by this account alone, and like `infinitary-axi`'s (`docs/axi-commands.md`, "Never the crew's") it refuses a program the run started, directly or through programs it started, one in a crewmate shell's process group while its task is open, even once the run no longer counts it as its own (`ShellGroups`), and one whose caller it could not read.
 
+## A refused change
 
 Every writer of a part a key turns off refuses with `PolicyLocked` (`src/shared/managedPolicy.ts`), which carries the key and a reason naming the organization and the setting, in the person's language.
 The sharing service refuses turning Diagnostics on, while turning it off is the person's own choice and is taken, and the reporting connection refuses a save; a window, the first mate's settings actions and any other caller reach these through the same channels, so they read the same refusal.

@@ -2547,6 +2547,8 @@ public enum PhoneMessages {
     public static func `localYesCliNoneStanding`() -> String { PhoneWords.format("localYesCliNoneStanding", []) }
     public static func `localYesCliNothingAsks`() -> String { PhoneWords.format("localYesCliNothingAsks", []) }
     public static func `localYesCliStanding`(`device`: String, `until`: String) -> String { PhoneWords.format("localYesCliStanding", [`device`, `until`]) }
+    public static func `localYesCliUpdateAllowed`(`device`: String, `from`: String, `to`: String) -> String { PhoneWords.format("localYesCliUpdateAllowed", [`device`, `from`, `to`]) }
+    public static func `localYesCliUpdateHow`() -> String { PhoneWords.format("localYesCliUpdateHow", []) }
     public static func `localYesCliWhich`(`devices`: String) -> String { PhoneWords.format("localYesCliWhich", [`devices`]) }
     public static func `localYesControl`() -> String { PhoneWords.format("localYesControl", []) }
     public static func `localYesDevice`() -> String { PhoneWords.format("localYesDevice", []) }
@@ -2560,6 +2562,7 @@ public enum PhoneMessages {
     public static func `localYesSession`() -> String { PhoneWords.format("localYesSession", []) }
     public static func `localYesTitle`(`device`: String) -> String { PhoneWords.format("localYesTitle", [`device`]) }
     public static func `localYesUpdate`(`from`: String, `to`: String) -> String { PhoneWords.format("localYesUpdate", [`from`, `to`]) }
+    public static func `localYesUpdateThere`() -> String { PhoneWords.format("localYesUpdateThere", []) }
     public static func `localYesWaitingOn`(`computer`: String) -> String { PhoneWords.format("localYesWaitingOn", [`computer`]) }
     public static func `localYesWhy`() -> String { PhoneWords.format("localYesWhy", []) }
     public static func `menuBrowserCopy`() -> String { PhoneWords.format("menuBrowserCopy", []) }
@@ -9810,6 +9813,8 @@ extension PhoneWords {
         "localYesCliNoneStanding": [],
         "localYesCliNothingAsks": [],
         "localYesCliStanding": ["device", "until"],
+        "localYesCliUpdateAllowed": ["device", "from", "to"],
+        "localYesCliUpdateHow": [],
         "localYesCliWhich": ["devices"],
         "localYesControl": [],
         "localYesDevice": [],
@@ -9823,6 +9828,7 @@ extension PhoneWords {
         "localYesSession": [],
         "localYesTitle": ["device"],
         "localYesUpdate": ["from", "to"],
+        "localYesUpdateThere": [],
         "localYesWaitingOn": ["computer"],
         "localYesWhy": [],
         "menuBrowserCopy": [],

@@ -79666,6 +79666,71 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${device} may drive this computer until ${until}.`;
   }
+  function localYesCliUpdateAllowed(input2) {
+    const device = input2.device;
+    const from = input2.from;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُمح لـ ${device} بتحديث Infinitary هنا من ${from} إلى ${to}، لهذه المرة فقط.`;
+      case "de":
+        return `${device} darf Infinitary hier einmalig von ${from} auf ${to} aktualisieren.`;
+      case "es":
+        return `Se permitió a ${device} actualizar Infinitary aquí de ${from} a ${to}, solo esta vez.`;
+      case "fr":
+        return `${device} peut mettre à jour Infinitary ici de ${from} à ${to}, cette fois seulement.`;
+      case "ja":
+        return `${device} がここで Infinitary を ${from} から ${to} に更新することを、今回に限り許可しました。`;
+      case "ko":
+        return `${device}이(가) 이곳의 Infinitary를 ${from}에서 ${to}(으)로 업데이트하도록 이번 한 번 허용했습니다.`;
+      case "pt-BR":
+        return `${device} pode atualizar o Infinitary aqui de ${from} para ${to}, só desta vez.`;
+      case "ru":
+        return `${device} разрешено один раз обновить Infinitary здесь с ${from} до ${to}.`;
+      case "vi":
+        return `Đã cho phép ${device} cập nhật Infinitary tại đây từ ${from} lên ${to}, chỉ lần này.`;
+      case "zh-Hans":
+        return `已允许 ${device} 在此将 Infinitary 从 ${from} 更新到 ${to}，仅限这一次。`;
+      case "zh-Hant":
+        return `已允許 ${device} 在此將 Infinitary 從 ${from} 更新到 ${to}，僅限這一次。`;
+      case "en-XA":
+        return `[Åļļöŵéð ${device} ţö ûþðáţé Îñƒîñîţáŕý ĥéŕé ƒŕöɱ ${from} ţö ${to}, ţĥîš öñçé. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allowed ‬${device}‮ to update Infinitary here from ‬${from}‮ to ‬${to}‮, this once.‬`;
+    }
+    return `Allowed ${device} to update Infinitary here from ${from} to ${to}, this once.`;
+  }
+  function localYesCliUpdateHow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّل allow --update متبوعًا باسم الجهاز للسماح بهذا التحديث وحده.`;
+      case "de":
+        return `Führe allow --update gefolgt vom Namen des Geräts aus, um genau dieses eine Update zuzulassen.`;
+      case "es":
+        return `Ejecuta allow --update seguido del nombre del dispositivo para permitir solo esa actualización.`;
+      case "fr":
+        return `Lancez allow --update suivi du nom de l’appareil pour autoriser cette seule mise à jour.`;
+      case "ja":
+        return `その1回の更新だけを許可するには、allow --update に続けてデバイス名を指定して実行してください。`;
+      case "ko":
+        return `그 한 번의 업데이트만 허용하려면 allow --update 뒤에 기기 이름을 붙여 실행하세요.`;
+      case "pt-BR":
+        return `Execute allow --update seguido do nome do dispositivo para permitir só essa atualização.`;
+      case "ru":
+        return `Выполните allow --update и имя устройства, чтобы разрешить только это обновление.`;
+      case "vi":
+        return `Chạy allow --update kèm tên thiết bị để cho phép riêng lần cập nhật đó.`;
+      case "zh-Hans":
+        return `运行 allow --update 并加上设备名称，只允许这一次更新。`;
+      case "zh-Hant":
+        return `執行 allow --update 並加上裝置名稱，只允許這一次更新。`;
+      case "en-XA":
+        return `[Ŕûñ áļļöŵ --ûþðáţé ƒöļļöŵéð ƀý ţĥé ðéṽîçé’š ñáɱé ţö ļéţ ţĥáţ öñé ûþðáţé ŕûñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run allow --update followed by the device’s name to let that one update run.‬`;
+    }
+    return `Run allow --update followed by the device’s name to let that one update run.`;
+  }
   function localYesCliWhich(input2) {
     const devices = input2.devices;
     switch (currentLanguage()) {
@@ -80073,6 +80138,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Update Infinitary here from ‬${from}‮ to ‬${to}`;
     }
     return `Update Infinitary here from ${from} to ${to}`;
+  }
+  function localYesUpdateThere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى Infinitary هناك كما هو حتى يسمح الشخص عند ذلك الكمبيوتر بهذا التحديث.`;
+      case "de":
+        return `Infinitary bleibt dort, wie es ist, bis die Person an diesem Computer dieses Update zulässt.`;
+      case "es":
+        return `Infinitary sigue igual allí hasta que la persona en esa computadora permita esta actualización.`;
+      case "fr":
+        return `Infinitary reste tel quel là-bas jusqu’à ce que la personne devant cet ordinateur autorise cette mise à jour.`;
+      case "ja":
+        return `そのコンピュータの前にいる人がこの更新を許可するまで、そこの Infinitary はそのままです。`;
+      case "ko":
+        return `그 컴퓨터 앞의 사람이 이 업데이트를 허용할 때까지 그곳의 Infinitary는 그대로입니다.`;
+      case "pt-BR":
+        return `O Infinitary lá fica como está até a pessoa nesse computador permitir esta atualização.`;
+      case "ru":
+        return `Infinitary там остаётся прежним, пока человек за этим компьютером не разрешит это обновление.`;
+      case "vi":
+        return `Infinitary ở đó giữ nguyên cho đến khi người ở máy tính đó cho phép bản cập nhật này.`;
+      case "zh-Hans":
+        return `在那台电脑前的人允许这次更新之前，那里的 Infinitary 保持不变。`;
+      case "zh-Hant":
+        return `在那台電腦前的人允許這次更新之前，那裡的 Infinitary 保持不變。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ţĥéŕé šţáýš áš îţ îš ûñţîļ ţĥé þéŕšöñ áţ ţĥáţ çöɱþûţéŕ áļļöŵš ţĥîš ûþðáţé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary there stays as it is until the person at that computer allows this update.‬`;
+    }
+    return `Infinitary there stays as it is until the person at that computer allows this update.`;
   }
   function localYesWaitingOn(input2) {
     const computer = input2.computer;
@@ -209349,6 +209445,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     localYesCliNoneStanding,
     localYesCliNothingAsks,
     localYesCliStanding,
+    localYesCliUpdateAllowed,
+    localYesCliUpdateHow,
     localYesCliWhich,
     localYesControl,
     localYesDevice,
@@ -209362,6 +209460,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     localYesSession,
     localYesTitle,
     localYesUpdate,
+    localYesUpdateThere,
     localYesWaitingOn,
     localYesWhy,
     menuBrowserCopy,
@@ -215300,6 +215399,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "localYesCliNoneStanding": [],
     "localYesCliNothingAsks": [],
     "localYesCliStanding": ["device", "until"],
+    "localYesCliUpdateAllowed": ["device", "from", "to"],
+    "localYesCliUpdateHow": [],
     "localYesCliWhich": ["devices"],
     "localYesControl": [],
     "localYesDevice": [],
@@ -215313,6 +215414,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "localYesSession": [],
     "localYesTitle": ["device"],
     "localYesUpdate": ["from", "to"],
+    "localYesUpdateThere": [],
     "localYesWaitingOn": ["computer"],
     "localYesWhy": [],
     "menuBrowserCopy": [],
@@ -235354,10 +235456,22 @@ ${FRAME_KEYBOARD_SCRIPT}
       answer: localYesAnswerSchema
     }),
     object({ verb: literal("end"), device: nameSchema.optional() }),
-    object({ verb: literal("state") })
+    object({ verb: literal("state") }),
+    /**
+     * The home's update over Remote Login, to `to`, asks the yes here as its
+     * order over the connection does; the run names the home and this
+     * computer's own version.
+     */
+    object({ verb: literal("update"), to: string().min(1).max(64) })
   ]);
   union([
-    object({ ok: literal(true), state: localYesStateSchema, answered: number().int() }),
+    object({
+      ok: literal(true),
+      state: localYesStateSchema,
+      answered: number().int(),
+      /** An update's wait or refusal (`update`); absent when it may run. */
+      refusal: localYesRefusalSchema.optional()
+    }),
     object({ ok: literal(false), refused: string() })
   ]);
   object({

@@ -7,7 +7,7 @@ source:
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
-    "64c4ad00e4240006"
+    "3345cdd1e5141efc"
   "#download-the-samples":
     "de3629dc4331670d"
   "#where-the-policy-lives":
@@ -106,6 +106,7 @@ Windows에서 이 정책을 **사용 안 함**으로 설정하거나 줄 없이 
 선원들이 시작한 프로그램은 답할 수 없어요.
 허용은 요청한 기기를 밝히고 8시간 동안 유지되며, 그 사람이 설정이나 `work end`로 더 일찍 끝낼 수 있어요.
 업데이트는 매번 묻고, 그곳의 버전과 바뀔 버전을 밝혀요.
+터미널에서는 `work allow --update`로 그 한 번의 업데이트만 허용해요.
 컴퓨터가 기다리는 동안 다른 기기의 작업에는 그 컴퓨터 이름과 함께 **허용 대기 중**이 표시돼요. **나중에** 다음에는 작업이 다시 줄을 서고, Infinitary가 그 작업에 다른 컴퓨터를 고를 수도 있어요.
 
 ## 샘플 내려받기 {#download-the-samples}

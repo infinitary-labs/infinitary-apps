@@ -11,6 +11,8 @@ import {
   LINUX_INSTALLERS,
   type LinuxInstaller,
   type LinuxInstalls,
+  LOCAL_YES_REFUSED,
+  LOCAL_YES_WAITING,
   POLICY_STABLE,
   parseRemoteLoginAddress,
   REMOTE_LOGIN_TIME_LIMIT_MS,
@@ -754,6 +756,14 @@ export class RemoteLogin {
               return step.policyRefused();
             if (outcome?.firstmate === "refused" && outcome.reason === POLICY_STABLE)
               return step.policyStable(name, this.options.version ?? "");
+            if (
+              outcome?.firstmate === "refused" &&
+              (outcome.reason === LOCAL_YES_WAITING || outcome.reason === LOCAL_YES_REFUSED)
+            )
+              return step.localYes(
+                name,
+                outcome.reason === LOCAL_YES_REFUSED ? "refused" : "waiting",
+              );
             if (outcome?.firstmate === "refused")
               return step.refuse(
                 outcome.reason === "not-joined"
@@ -1490,6 +1500,13 @@ export class RemoteLogin {
       policyStable: (name: string, version: string): never => {
         unneeded();
         const said = remoteLoginWords.policyStable(name, version);
+        for (const line of said) emit("refused", line, "warn", { name });
+        throw new RemoteLoginRefusedError("failed", said);
+      },
+      /** The person at that computer has not allowed this update (docs/managed-policy.md). */
+      localYes: (name: string, state: "waiting" | "refused"): never => {
+        unneeded();
+        const said = remoteLoginWords.localYes(name, state);
         for (const line of said) emit("refused", line, "warn", { name });
         throw new RemoteLoginRefusedError("failed", said);
       },

@@ -2744,6 +2744,8 @@
     <string name="localYesCliNoneStanding">ここで出した許可で、いま有効なものはありません。</string>
     <string name="localYesCliNothingAsks">いま、ここで許可を求めているデバイスはありません。</string>
     <string name="localYesCliStanding">%1$s は %2$s までこのコンピューターを操作できます。</string>
+    <string name="localYesCliUpdateAllowed">%1$s がここで Infinitary を %2$s から %3$s に更新することを、今回に限り許可しました。</string>
+    <string name="localYesCliUpdateHow">その1回の更新だけを許可するには、allow --update に続けてデバイス名を指定して実行してください。</string>
     <string name="localYesCliWhich">複数のデバイスがここで許可を求めています：%1$s。</string>
     <string name="localYesControl">このコンピューターの一等航海士を操作する</string>
     <string name="localYesDevice">デバイス</string>
@@ -2757,6 +2759,7 @@
     <string name="localYesSession">ここで乗組員の会話を開き、メッセージを送る</string>
     <string name="localYesTitle">%1$s がこのコンピューターの使用を求めています</string>
     <string name="localYesUpdate">ここの Infinitary を %1$s から %2$s にアップデートする</string>
+    <string name="localYesUpdateThere">そのコンピュータの前にいる人がこの更新を許可するまで、そこの Infinitary はそのままです。</string>
     <string name="localYesWaitingOn">%1$s で許可待ち。</string>
     <string name="localYesWhy">組織の設定により、ほかのデバイスがこのコンピューターを操作する前に、このコンピューターでの許可が必要です。</string>
     <string name="menuBrowserCopy">コピー</string>

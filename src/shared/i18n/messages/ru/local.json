@@ -15,6 +15,8 @@
   "localYesCliNoneStanding": "Сейчас здесь нет действующих согласий.",
   "localYesCliNothingAsks": "Сейчас ни одно устройство не просит здесь согласия.",
   "localYesCliStanding": "{device} может управлять этим компьютером до {until}.",
+  "localYesCliUpdateAllowed": "{device} разрешено один раз обновить Infinitary здесь с {from} до {to}.",
+  "localYesCliUpdateHow": "Выполните allow --update и имя устройства, чтобы разрешить только это обновление.",
   "localYesCliWhich": "Здесь просят согласия несколько устройств: {devices}.",
   "localYesControl": "Управлять старпомом этого компьютера",
   "localYesDevice": "Устройство",
@@ -28,6 +30,7 @@
   "localYesSession": "Открывать здесь разговоры экипажа и отправлять им сообщения",
   "localYesTitle": "{device} просит доступ к этому компьютеру",
   "localYesUpdate": "Обновить Infinitary здесь с {from} до {to}",
+  "localYesUpdateThere": "Infinitary там остаётся прежним, пока человек за этим компьютером не разрешит это обновление.",
   "localYesWaitingOn": "Ждёт согласия на {computer}.",
   "localYesWhy": "Ваша организация требует согласия на этом компьютере, прежде чем им будет управлять другое устройство."
 }

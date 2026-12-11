@@ -7,7 +7,7 @@ source:
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
-    "64c4ad00e4240006"
+    "3345cdd1e5141efc"
   "#download-the-samples":
     "de3629dc4331670d"
   "#where-the-policy-lives":
@@ -106,6 +106,7 @@ Người đó trả lời trong cửa sổ Infinitary trên máy tính đó, tro
 Chương trình do thủy thủ đoàn khởi chạy không thể trả lời.
 Một sự đồng ý ghi rõ thiết bị đã hỏi và kéo dài 8 giờ, trừ khi người đó kết thúc sớm hơn trong Cài đặt hoặc bằng `work end`.
 Bản cập nhật lần nào cũng hỏi, ghi rõ phiên bản hiện có ở đó và phiên bản sẽ được cập nhật lên.
+Trong terminal, `work allow --update` cho phép riêng lần cập nhật đó.
 Trong khi máy tính chờ, tác vụ của thiết bị kia hiển thị **Đang chờ đồng ý trên** máy tính đó; sau **Để sau**, tác vụ quay lại hàng chờ, và Infinitary có thể chọn máy tính khác cho nó.
 
 ## Tải các mẫu {#download-the-samples}

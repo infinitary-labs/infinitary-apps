@@ -6,8 +6,9 @@ import type { BuildIdentity } from "@shared/buildIdentity";
 import { runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { formatDateTime } from "@shared/i18n/format";
-import * as m from "@shared/i18n/messages.generated";import { PROTOCOL_VERSION } from "@shared/ipc";
-import { localYesAsksTo } from "@shared/localYes";
+import * as m from "@shared/i18n/messages.generated";
+import { PROTOCOL_VERSION } from "@shared/ipc";
+import { localYesAsksTo, UNKNOWN_VERSION } from "@shared/localYes";
 import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { someRemoteAllowed } from "@shared/remoteAccess";
@@ -441,7 +442,9 @@ async function runCommand(
     // running work's door, which refuses a program the crew started.
     case "allow":
     case "end": {
-      const lines = await answerLocalYes(place.dataDir, command, rest.join(" ").trim());
+      const update = command === "allow" && rest[0] === "--update";
+      const named = (update ? rest.slice(1) : rest).join(" ").trim();
+      const lines = await answerLocalYes(place.dataDir, command, named, update);
       io.say(lines.words);
       return lines.ok ? 0 : 1;
     }
@@ -556,6 +559,20 @@ async function runCommand(
         version: context.version,
         ...(owner
           ? { keepsStable: async () => owner.current().effective.updateChannel === "stable" }
+          : {}),
+        // The running work here asks its person, naming both versions; with none
+        // running, nothing here can ask, so the update waits.
+        ...(owner?.current().effective.requireLocalApproval === true
+          ? {
+              askYes: async () => {
+                const asked = await askDoor(place.dataDir, {
+                  verb: "update",
+                  to: context.version ?? UNKNOWN_VERSION,
+                });
+                if (!asked?.ok) return "waiting" as const;
+                return asked.refusal?.state ?? ("allowed" as const);
+              },
+            }
           : {}),
       };
       if (command === "restart") {
@@ -765,20 +782,24 @@ function localYesStatus(dataDir: string): string[] {
   if (!state?.required) return [];
   return [
     ...state.asks.map((ask) => helperWords.localYesAsks(ask.device, localYesAsksTo(ask))),
-    ...state.yeses.map((yes) =>
-      helperWords.localYesStanding(yes.device, formatDateTime(yes.until)),
-    ),
+    // The file keeps a yes until the running work next writes it; one already run out stands no more.
+    ...state.yeses
+      .filter((yes) => yes.until > Date.now())
+      .map((yes) => helperWords.localYesStanding(yes.device, formatDateTime(yes.until))),
   ];
 }
 
 /**
  * `allow [name]` and `end [name]`: one device's asks or yes, by the name its
- * ask says, or the only device asking, or every yes standing.
+ * ask says, or the only device asking, or every yes standing. An update asks
+ * every time, naming both versions, so a plain `allow` leaves it waiting and
+ * names it; `allow --update [name]` allows that one update.
  */
 async function answerLocalYes(
   dataDir: string,
   command: "allow" | "end",
   named: string,
+  update = false,
 ): Promise<{ ok: boolean; words: readonly string[] }> {
   const read = await askDoor(dataDir, { verb: "state" });
   if (!read) return { ok: false, words: helperWords.localYesNoRun };
@@ -791,15 +812,38 @@ async function answerLocalYes(
       ? { ok: true, words: [helperWords.localYesEnded(ended.answered)] }
       : { ok: false, words: helperWords.localYesNoneStanding };
   }
-  const devices = [...new Set(read.state.asks.map((ask) => ask.device))];
+  const asks = read.state.asks.filter((ask) => (ask.kind === "update") === update);
+  // The updates still waiting, each naming both versions, which a plain allow leaves for --update.
+  const updates = update
+    ? []
+    : read.state.asks
+        .filter((ask) => ask.kind === "update" && (!named || ask.device === named))
+        .map((ask) => helperWords.localYesAsks(ask.device, localYesAsksTo(ask)));
+  const devices = [...new Set(asks.map((ask) => ask.device))];
   const device = named || (devices.length === 1 ? devices[0] : undefined);
   if (devices.length === 0 || (named && !devices.includes(named)))
-    return { ok: false, words: helperWords.localYesNothingAsks };
+    return {
+      ok: false,
+      words:
+        updates.length > 0
+          ? [...updates, helperWords.localYesUpdateHow]
+          : helperWords.localYesNothingAsks,
+    };
   if (!device) return { ok: false, words: helperWords.localYesWhich(devices) };
-  const allowed = await askDoor(dataDir, { verb: "answer", device, answer: "allow" });
+  // One ask by its id: a device's Allow by name would answer its update too.
+  const ask = asks.find((each) => each.device === device);
+  if (!ask) return { ok: false, words: helperWords.localYesNothingAsks };
+  const allowed = await askDoor(dataDir, { verb: "answer", ask: ask.id, answer: "allow" });
   if (!allowed) return { ok: false, words: helperWords.localYesNoRun };
   if (!allowed.ok) return { ok: false, words: [allowed.refused] };
-  return allowed.answered > 0
-    ? { ok: true, words: [helperWords.localYesAllowed([device])] }
-    : { ok: false, words: helperWords.localYesNothingAsks };
+  if (allowed.answered === 0) return { ok: false, words: helperWords.localYesNothingAsks };
+  if (update && ask.versions)
+    return { ok: true, words: [helperWords.localYesUpdateAllowed(device, ask.versions)] };
+  return {
+    ok: true,
+    words: [
+      helperWords.localYesAllowed([device]),
+      ...(updates.length > 0 ? [...updates, helperWords.localYesUpdateHow] : []),
+    ],
+  };
 }

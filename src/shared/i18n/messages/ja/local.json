@@ -12,6 +12,8 @@
   "localYesCliNoneStanding": "ここで出した許可で、いま有効なものはありません。",
   "localYesCliNothingAsks": "いま、ここで許可を求めているデバイスはありません。",
   "localYesCliStanding": "{device} は {until} までこのコンピューターを操作できます。",
+  "localYesCliUpdateAllowed": "{device} がここで Infinitary を {from} から {to} に更新することを、今回に限り許可しました。",
+  "localYesCliUpdateHow": "その1回の更新だけを許可するには、allow --update に続けてデバイス名を指定して実行してください。",
   "localYesCliWhich": "複数のデバイスがここで許可を求めています：{devices}。",
   "localYesControl": "このコンピューターの一等航海士を操作する",
   "localYesDevice": "デバイス",
@@ -25,6 +27,7 @@
   "localYesSession": "ここで乗組員の会話を開き、メッセージを送る",
   "localYesTitle": "{device} がこのコンピューターの使用を求めています",
   "localYesUpdate": "ここの Infinitary を {from} から {to} にアップデートする",
+  "localYesUpdateThere": "そのコンピュータの前にいる人がこの更新を許可するまで、そこの Infinitary はそのままです。",
   "localYesWaitingOn": "{computer} で許可待ち。",
   "localYesWhy": "組織の設定により、ほかのデバイスがこのコンピューターを操作する前に、このコンピューターでの許可が必要です。"
 }

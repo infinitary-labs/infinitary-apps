@@ -1,7 +1,12 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
-import { POLICY_STABLE, type WorkOutcome } from "@shared/remoteLogin";
+import {
+  LOCAL_YES_REFUSED,
+  LOCAL_YES_WAITING,
+  POLICY_STABLE,
+  type WorkOutcome,
+} from "@shared/remoteLogin";
 import { isStableVersion } from "@shared/semver";
 import type { ExpectedHome } from "@shared/sshConnection";
 import { JoinedHome } from "../devices/joinedHome";
@@ -78,7 +83,25 @@ export type FromHomeContext = {
    * an alpha is then refused (`policy-stable`) before anything is touched.
    */
   keepsStable?: () => Promise<boolean>;
+  /**
+   * Asks the person here for a yes to an update, where this computer's own
+   * policy sets `requireLocalApproval` (docs/managed-policy.md, "A yes on
+   * this computer"): `waiting` or `refused` leave everything as it was. An
+   * update runs unasked where this is absent.
+   */
+  askYes?: () => Promise<"allowed" | "waiting" | "refused">;
 };
+
+/** The person here's answer to an update, as the refusal the home reads; null when it may run. */
+async function yesRefusal(context: FromHomeContext): Promise<WorkOutcome | null> {
+  if (!context.askYes) return null;
+  const answer = await context.askYes().catch(() => "waiting" as const);
+  if (answer === "allowed") return null;
+  return {
+    firstmate: "refused",
+    reason: answer === "refused" ? LOCAL_YES_REFUSED : LOCAL_YES_WAITING,
+  };
+}
 
 /**
  * Update: keeps the copy the home sent in place of the one kept here, then
@@ -105,6 +128,8 @@ export async function updateFromHome(
     (await (context.keepsStable?.() ?? Promise.resolve(false)).catch(() => true))
   )
     return { firstmate: "refused", reason: POLICY_STABLE };
+  const unallowed = await yesRefusal(context);
+  if (unallowed) return unallowed;
   const before = readInstalled(dataDir);
   const release = await takeFolder(context, before.service);
   if (!release) return { firstmate: "refused", reason: "busy" };
@@ -196,6 +221,8 @@ export async function restartInstalled(
   if (!joined) return { firstmate: "refused", reason: "not-joined" };
   if (!expectedHere(joined.grant, context.expected))
     return { firstmate: "refused", reason: "other-home" };
+  const unallowed = await yesRefusal(context);
+  if (unallowed) return unallowed;
   const before = readInstalled(dataDir);
   const release = await takeFolder(context, before.service);
   if (!release) return { firstmate: "refused", reason: "busy" };

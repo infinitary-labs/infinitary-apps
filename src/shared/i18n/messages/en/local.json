@@ -13,6 +13,8 @@
   "localYesCliNoneStanding": "No yes given here is standing now.",
   "localYesCliNothingAsks": "No device asks for a yes here now.",
   "localYesCliStanding": "{device} may drive this computer until {until}.",
+  "localYesCliUpdateAllowed": "Allowed {device} to update Infinitary here from {from} to {to}, this once.",
+  "localYesCliUpdateHow": "Run allow --update followed by the device’s name to let that one update run.",
   "localYesCliWhich": "Several devices ask for a yes here: {devices}.",
   "localYesControl": "Control this computer’s first mate",
   "localYesDevice": "Device",
@@ -26,6 +28,7 @@
   "localYesSession": "Open crew conversations here and give them words",
   "localYesTitle": "{device} asks to use this computer",
   "localYesUpdate": "Update Infinitary here from {from} to {to}",
+  "localYesUpdateThere": "Infinitary there stays as it is until the person at that computer allows this update.",
   "localYesWaitingOn": "Waiting for a yes on {computer}.",
   "localYesWhy": "Your organization asks for a yes on this computer before another device drives it."
 }

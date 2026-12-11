@@ -120,11 +120,23 @@ export const localYesDoorRequestSchema = z.discriminatedUnion("verb", [
   }),
   z.object({ verb: z.literal("end"), device: nameSchema.optional() }),
   z.object({ verb: z.literal("state") }),
+  /**
+   * The home's update over Remote Login, to `to`, asks the yes here as its
+   * order over the connection does; the run names the home and this
+   * computer's own version.
+   */
+  z.object({ verb: z.literal("update"), to: z.string().min(1).max(64) }),
 ]);
 export type LocalYesDoorRequest = z.infer<typeof localYesDoorRequestSchema>;
 
 export const localYesDoorAnswerSchema = z.union([
-  z.object({ ok: z.literal(true), state: localYesStateSchema, answered: z.number().int() }),
+  z.object({
+    ok: z.literal(true),
+    state: localYesStateSchema,
+    answered: z.number().int(),
+    /** An update's wait or refusal (`update`); absent when it may run. */
+    refusal: localYesRefusalSchema.optional(),
+  }),
   z.object({ ok: z.literal(false), refused: z.string() }),
 ]);
 export type LocalYesDoorAnswer = z.infer<typeof localYesDoorAnswerSchema>;

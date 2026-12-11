@@ -133,6 +133,42 @@ describe("answering the yes at this computer from a terminal", () => {
     expect(yes.holds("home-key")).toBe(false);
   });
 
+  it("leaves an update waiting at a plain allow, naming both versions, and allows that one update with --update", async () => {
+    const { dataDir, yes } = await computer(false);
+    const update = {
+      deviceId: "home-key",
+      device: "Office Mac",
+      kind: "update" as const,
+      versions: { from: "0.8.18", to: "0.8.19" },
+    };
+    yes.gate({ deviceId: "home-key", device: "Office Mac", kind: "session" });
+    yes.gate(update);
+
+    const asks = "Office Mac asks for a yes here: Update Infinitary here from 0.8.18 to 0.8.19.";
+    const plain = await run(dataDir, ["allow"]);
+    expect(plain.code).toBe(0);
+    expect(plain.text.split("\n")).toEqual([
+      helperWords.localYesAllowed(["Office Mac"]),
+      expect.stringContaining(asks),
+      helperWords.localYesUpdateHow,
+      "",
+    ]);
+    expect(yes.holds("home-key")).toBe(true);
+    // The device's yes does not cover its update, which still waits.
+    expect(yes.gate(update)).toMatchObject({ allowed: false, refusal: { state: "waiting" } });
+
+    const again = await run(dataDir, ["allow"]);
+    expect(again.code).toBe(1);
+    expect(again.text).toContain(asks);
+
+    expect(await run(dataDir, ["allow", "--update", "Office Mac"])).toEqual({
+      code: 0,
+      text: "Allowed Office Mac to update Infinitary here from 0.8.18 to 0.8.19, this once.\n",
+    });
+    expect(yes.gate(update)).toEqual({ allowed: true });
+    expect(yes.gate(update)).toMatchObject({ allowed: false });
+  });
+
   it("refuses a program the crew started, changing nothing", async () => {
     const { dataDir, yes } = await computer(true);
     yes.gate({ deviceId: "home-key", device: "Office Mac", kind: "session" });

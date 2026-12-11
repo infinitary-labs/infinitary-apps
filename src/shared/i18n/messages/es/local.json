@@ -14,6 +14,8 @@
   "localYesCliNoneStanding": "Ningún permiso dado aquí sigue vigente ahora.",
   "localYesCliNothingAsks": "Ningún dispositivo pide permiso aquí ahora.",
   "localYesCliStanding": "{device} puede controlar esta computadora hasta {until}.",
+  "localYesCliUpdateAllowed": "Se permitió a {device} actualizar Infinitary aquí de {from} a {to}, solo esta vez.",
+  "localYesCliUpdateHow": "Ejecuta allow --update seguido del nombre del dispositivo para permitir solo esa actualización.",
   "localYesCliWhich": "Varios dispositivos piden permiso aquí: {devices}.",
   "localYesControl": "Controlar al primer oficial de esta computadora",
   "localYesDevice": "Dispositivo",
@@ -27,6 +29,7 @@
   "localYesSession": "Abrir aquí conversaciones de la tripulación y enviarles mensajes",
   "localYesTitle": "{device} pide usar esta computadora",
   "localYesUpdate": "Actualizar Infinitary aquí de {from} a {to}",
+  "localYesUpdateThere": "Infinitary sigue igual allí hasta que la persona en esa computadora permita esta actualización.",
   "localYesWaitingOn": "Esperando permiso en {computer}.",
   "localYesWhy": "Tu organización pide un permiso en esta computadora antes de que otro dispositivo la controle."
 }

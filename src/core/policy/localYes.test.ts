@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { LOCAL_YES_FILE } from "@shared/localYes";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createLocalYes, type LocalYesOrder, readLocalYes } from "./localYes";
 import { localYesNotices } from "./localYesNotices";
@@ -84,6 +84,30 @@ describe("the yes at a computer", () => {
     later(1);
     expect(yes.holds("laptop-key")).toBe(false);
     expect(yes.gate(LAPTOP)).toMatchObject({ allowed: false, refusal: { state: "waiting" } });
+  });
+
+  it("ends a yes on its own at 8 hours, telling its listeners and its file", () => {
+    vi.useFakeTimers({ now: Date.UTC(2026, 11, 10, 9) });
+    try {
+      const folder = scratchDir("infinitary-local-yes-");
+      const yes = createLocalYes({ folder, required: () => true, computer: () => "Build Mac" });
+      yes.gate(LAPTOP);
+      yes.answer({ device: "Work laptop" }, "allow");
+      let told = 0;
+      yes.subscribe(() => {
+        told += 1;
+      });
+      vi.advanceTimersByTime(8 * HOUR - 1);
+      expect(told).toBe(0);
+      expect(readLocalYes(folder)?.yeses).toHaveLength(1);
+      vi.advanceTimersByTime(1);
+      // Nothing asked: the timer ended it, so a window it let in is cut now.
+      expect(told).toBe(1);
+      expect(readLocalYes(folder)?.yeses).toEqual([]);
+      yes.stop();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("ends early for one device or every one", () => {

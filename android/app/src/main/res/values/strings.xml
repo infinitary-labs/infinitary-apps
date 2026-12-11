@@ -2844,6 +2844,8 @@
     <string name="localYesCliNoneStanding">No yes given here is standing now.</string>
     <string name="localYesCliNothingAsks">No device asks for a yes here now.</string>
     <string name="localYesCliStanding">%1$s may drive this computer until %2$s.</string>
+    <string name="localYesCliUpdateAllowed">Allowed %1$s to update Infinitary here from %2$s to %3$s, this once.</string>
+    <string name="localYesCliUpdateHow">Run allow --update followed by the device’s name to let that one update run.</string>
     <string name="localYesCliWhich">Several devices ask for a yes here: %1$s.</string>
     <string name="localYesControl">Control this computer’s first mate</string>
     <string name="localYesDevice">Device</string>
@@ -2857,6 +2859,7 @@
     <string name="localYesSession">Open crew conversations here and give them words</string>
     <string name="localYesTitle">%1$s asks to use this computer</string>
     <string name="localYesUpdate">Update Infinitary here from %1$s to %2$s</string>
+    <string name="localYesUpdateThere">Infinitary there stays as it is until the person at that computer allows this update.</string>
     <string name="localYesWaitingOn">Waiting for a yes on %1$s.</string>
     <string name="localYesWhy">Your organization asks for a yes on this computer before another device drives it.</string>
     <string name="menuBrowserCopy">Copy</string>

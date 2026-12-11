@@ -7,7 +7,7 @@ source:
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
-    "64c4ad00e4240006"
+    "3345cdd1e5141efc"
   "#download-the-samples":
     "de3629dc4331670d"
   "#where-the-policy-lives":
@@ -107,6 +107,7 @@ Windows では、このポリシーを **無効** にしても、行を入れず
 乗組員が起動したプログラムは答えられません。
 許可には求めたデバイスの名前が示され、本人が設定または `work end` で先に終了しない限り 8 時間続きます。
 アップデートは毎回確認し、そこにあるバージョンとアップデート後のバージョンを示します。
+ターミナルでは、`work allow --update` でその1回のアップデートだけを許可します。
 コンピューターが待っている間、もう一方のデバイスのタスクには、そのコンピューターの名前とともに **許可待ち** と表示されます。**今はしない** の後、タスクは順番待ちに戻り、Infinitary がそのタスクに別のコンピューターを選ぶこともあります。
 
 ## サンプルをダウンロードする {#download-the-samples}

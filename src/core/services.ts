@@ -1722,6 +1722,7 @@ export async function createServices(
       stopLocalYesPolicy();
       stopLocalYesNotices?.();
       stopLocalYesPush();
+      localYes.stop();
       stopTailscalePolicy();
       if (!options.policy) policy.stop();
       clearInterval(livenessInterval);

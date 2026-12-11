@@ -259,16 +259,6 @@ export function isWorkInvokeChannel(channel: CoreInvokeChannel): channel is Work
 export const WORK_INVOKE_CHANNELS = CORE_INVOKE_CHANNELS.filter(isWorkInvokeChannel);
 
 /**
- * Core channels only the window's own program asks, never its page nor the
- * captain's command: Join by its address's link, which stays in the main
- * process (docs/view.md, "Joining by its address"), and a reset's undoing
- * and a reset asked by a computer that controls this one, which each only
- * follow the system's own confirmation (docs/reset.md), and setting up an
- * approving device confirmed on such a computer (docs/secrets.md). The desktop adapter
- * serves the page none of them (`src/main/ipc/index.ts`), and
- * `infinitary-axi` reaches none (`commandReaches`).
- */
-/**
  * What only the person at this computer answers, in its own window
  * (docs/managed-policy.md, "A yes on this computer"): a command never
  * reaches them, as the crew's programs run commands.
@@ -278,6 +268,16 @@ export const PERSON_HERE_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<Core
   "inf:local-yes:end",
 ]);
 
+/**
+ * Core channels only the window's own program asks, never its page nor the
+ * captain's command: Join by its address's link, which stays in the main
+ * process (docs/view.md, "Joining by its address"), and a reset's undoing
+ * and a reset asked by a computer that controls this one, which each only
+ * follow the system's own confirmation (docs/reset.md), and setting up an
+ * approving device confirmed on such a computer (docs/secrets.md). The desktop adapter
+ * serves the page none of them (`src/main/ipc/index.ts`), and
+ * `infinitary-axi` reaches none (`commandReaches`).
+ */
 export const PROGRAM_ONLY_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
   "inf:devices:link-at",
   "inf:app:reset-prepare",

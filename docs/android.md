@@ -270,7 +270,7 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `task-updates-open-done` | `testTaskListOpensDoneAtBottom` | Phase 1 |
 | `task-updates-short` | `testTaskListShortListKeepsPosition` | Phase 1 |
 | `task-updates-finish-short` | `testTaskListFamilyFinishesToFit` | Phase 1 |
-| `talk-drafts` | `testDraftsAcrossHomes` | Phase 1 |
+| `talk-drafts` | `testDraftsAcrossHomes` | `TalkDraftsJourney` |
 | `cards-merge` | `testMergeCard` | Phase 1 |
 | `cards-files` | `testCardFiles` | Phase 2 |
 | `task-files` | `testTaskFiles` | Phase 2 |
@@ -281,10 +281,10 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `cards-revise` | `testRevisionKeepsTheThreadShowing` | Phase 1 |
 | `cards-top-bar` | `testCardTopBar` | Phase 1 |
 | `cards-revised-scroll` | `testRevisedCardScrollsToItsChoices` | Phase 1 |
-| `project-filter` | `testProjectFilter` | Phase 1 |
-| `project-filter-cards` | `testProjectFilterCards` | Phase 1 |
-| `tasks-rest` | `testTasksRestAtWorkingsEnd` | Phase 1 |
-| `scene-drift` | `testFirstMateStaysWhereDraggedAfterCards` | Phase 1 |
+| `project-filter` | `testProjectFilter` | `ProjectFilterJourney` |
+| `project-filter-cards` | `testProjectFilterCards` | `ProjectFilterCardsJourney` |
+| `tasks-rest` | `testTasksRestAtWorkingsEnd` | `TasksRestJourney` |
+| `scene-drift` | `testFirstMateStaysWhereDraggedAfterCards` | `SceneDriftJourney` |
 | `cards-new` | `testNewCardsWalk` | Phase 1 |
 | `cards-reader` | `testReaderCardUnsafeLine` | Phase 1 |
 | `cards-edges` | `testCardRowEdges` | Phase 1 |

@@ -2,6 +2,8 @@
 
 A prompt-budget run on main found a crewmate reading of 31,056 tokens (Claude, reviewed) over its 30,720 budget, which the `generate_image` tool added in the last change had pushed over.
 This revision shortens served crewmate wording and moves nothing to a refusal; consent sentences, the careful-tick repeat and the first mate's contract are unchanged.
+Growth: the overshoot came from one commit, the `generate_image` tool, which added about 300 tokens of tool text and 45 of instructions; no fourteen-day series was measured because the single field explains it, so no forecast is made and the next added field will trip the budget again.
+Readings at the base: 30,796 to 31,056 on the nine over-budget rows (worst Claude direct-pr/reviewed, 31,056); at this head: worst 30,720, Claude direct-pr/reviewed, every other row lower; trimTarget (90%) is 27,648 and is not reached.
 The trim stops at the budget, a few tokens under it, not at the 90% trimTarget: the rest would need a conditional move or a cut of rules, which the captain picks.
 
 ## Served sentence ledger
@@ -55,7 +57,7 @@ The command-help items that follow in `node scripts/served-sentences.ts` repeat 
    Mark: dropped: "It only opens the view"; "It never answers or closes the card" stays.
 16. Before: Optional, only beside browser_button: an .html or .htm file of your task's project, such as index.html, that the button opens, with the captain in control, by its working-copy-relative path, with no .. and no link on the way.
    After: Optional, only beside browser_button: an .html or .htm file of your task's project, such as index.html, that the button opens, by its working-copy-relative path, with no .. and no link on the way.
-   Mark: dropped: "with the captain in control".
+   Mark: dropped: "with the captain in control" and "such as index.html".
 17. Before: The app serves only files inside the project folder; the click opens the current file or says it is not there yet.
    After: The app serves only project files; the click opens the current file or says it is not there yet.
    Mark: dropped: "inside the project folder" became "project files".

@@ -711,7 +711,7 @@ export function standingParam(mode?: AppToolWordsMode): string {
  * the crewmate: no sections, length or required items.
  */
 export const SINCE_SEEN_PARAM =
-  "If the captain saw an earlier merge card, summarize changes since in your words.";
+  "If the captain saw an earlier merge card, summarize changes since in your words. Only the captain reads it.";
 
 /**
  * The saved-story rule, said once (INF-416 piece J). A top-level parameter,
@@ -884,7 +884,7 @@ const BROWSER_BUTTON_DESCRIPTION = [
  * description, which a Claude model reads.
  */
 const BROWSER_PAGE_DESCRIPTION = [
-  "Optional, only beside browser_button: an .html or .htm file of your task's project, such as index.html, that the button opens, by its working-copy-relative path, with no .. and no link on the way.",
+  "Optional, only beside browser_button: an .html or .htm file of your task's project that the button opens, by its working-copy-relative path, with no .. and no link on the way.",
   "The app serves only project files; the click opens the current file or says it is not there yet. It needs no open browser; never beside browser_handoff.",
 ].join(" ");
 

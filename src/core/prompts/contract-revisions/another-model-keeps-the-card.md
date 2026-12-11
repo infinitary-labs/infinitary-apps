@@ -1,0 +1,11 @@
+# Another model for the same work keeps the card
+
+INF-11647's plan, part ask-keeps-card, approved by the captain: words asking to continue started work on another model now switch it in place and leave the crewmate's card up, keeping the captain's unsent picks, instead of closing the card as if a stronger model always meant a fresh task.
+
+- The shared card-reply rule (`CARD_REPLY`, the core) splits the old "merging, discarding, a stronger model or unrelated work" sentence: words asking to continue the same work on another model, named or described, are relayed with needs_firstmate naming the card, and the card stays up; merging, discarding, a fresh try after a rejected result and unrelated work keep closing the card.
+  The crewmate's thread-reply and Crewmate tab preambles and the app card thread preamble say the same.
+- update_task's description (its one home for the switch) adds one sentence: words keeping started work going on another model, named or described (stronger, cheaper, another provider), switch it in place with override_model_id, keeping its cards, picking from models_by_intelligence_bucket when none is named; a rejected result is the escalation guide's.
+- The escalation guide adds one sentence: words that keep the same work going on another model without rejecting its result are no escalation.
+  A stronger-model retry with escalate_from stays for a rejected result, as INF-849 chose.
+
+The core grows by about 30 tokens and update_task's description by about 50.

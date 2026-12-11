@@ -107,7 +107,6 @@
   "accountsCursorAgentNotIsolated": "Grok Build на {here} загрузил бы {found}, чего Infinitary ему не давал, поэтому Infinitary его не запустил. Уберите это оттуда, откуда Grok Build это читает, затем снова запустите задачу.",
   "accountsCursorAgentNotNow": "Не сейчас",
   "accountsCursorAgentNotReopened": "Grok Build остановился и не смог снова открыть этот разговор в Cursor, поэтому ничего из этого хода до него не дошло. Перезапуск задачи начинает новый разговор, а запись прежнего остаётся доступной.",
-  "accountsCursorAgentOnlyHere": "Cursor запускает членов экипажа только на {here}.",
   "accountsCursorAgentRepositorySkillsOff": "Ваша организация отключила навыки проекта, а Grok Build сам загружает навыки проекта, поэтому на {here} он не запускает членов экипажа. Модели Claude и модели других провайдеров по-прежнему работают.",
   "accountsCursorAgentSignInGo": "Войти через Cursor",
   "accountsCursorAgentSignedOut": "Grok Build на {here} не выполнил вход в Cursor для Infinitary. Снова подключите Cursor в Настройках, затем снова запустите задачу.",

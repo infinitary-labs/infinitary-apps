@@ -107,7 +107,6 @@
 "accountsCursorAgentNotIsolated" = "Le Grok Build de %2$@ chargerait %1$@, qu’Infinitary ne lui a pas donné, alors Infinitary ne l’a pas démarré. Retirez-le de l’endroit où Grok Build le lit, puis relancez la tâche.";
 "accountsCursorAgentNotNow" = "Pas maintenant";
 "accountsCursorAgentNotReopened" = "Grok Build s’est arrêté et n’a pas pu rouvrir cette conversation Cursor, donc rien de ce tour ne lui est parvenu. Redémarrer la tâche ouvre une nouvelle conversation, et l’historique de la précédente reste disponible.";
-"accountsCursorAgentOnlyHere" = "Cursor fait tourner les équipiers uniquement sur %1$@.";
 "accountsCursorAgentRepositorySkillsOff" = "Votre organisation a désactivé les compétences du projet, et Grok Build charge lui-même les compétences d’un projet : il ne lance donc aucun équipier sur %1$@. Les modèles Claude et ceux des autres fournisseurs fonctionnent toujours.";
 "accountsCursorAgentSignInGo" = "Se connecter avec Cursor";
 "accountsCursorAgentSignedOut" = "Grok Build n’est pas connecté à Cursor pour Infinitary sur %1$@. Reconnectez Cursor dans Réglages, puis relancez la tâche.";

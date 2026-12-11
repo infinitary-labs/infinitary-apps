@@ -151079,7 +151079,8 @@
                                       "enum": [
                                         "pi",
                                         "claude",
-                                        "antigravity"
+                                        "antigravity",
+                                        "cursor-agent"
                                       ]
                                     },
                                     "controlProfile": {
@@ -177702,7 +177703,8 @@
                         "enum": [
                           "pi",
                           "claude",
-                          "antigravity"
+                          "antigravity",
+                          "cursor-agent"
                         ]
                       },
                       "controlProfile": {
@@ -178120,7 +178122,8 @@
                           "enum": [
                             "pi",
                             "claude",
-                            "antigravity"
+                            "antigravity",
+                            "cursor-agent"
                           ]
                         },
                         "accountId": {
@@ -178534,7 +178537,8 @@
                   "enum": [
                     "pi",
                     "claude",
-                    "antigravity"
+                    "antigravity",
+                    "cursor-agent"
                   ]
                 },
                 "controlProfile": {
@@ -179762,7 +179766,8 @@
                   "enum": [
                     "pi",
                     "claude",
-                    "antigravity"
+                    "antigravity",
+                    "cursor-agent"
                   ]
                 },
                 "controlProfile": {

@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { UseOnLeftOut, usedOn } from "@shared/accountUseOn";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { WorkInvokeChannel } from "@shared/ipc";
@@ -20,6 +21,7 @@ import {
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
+import { CURSOR_AGENT_CREW_PROFILE } from "../cursorAgent/cursorAgentSession";
 import { protectedPlaces } from "../files/fileReach";
 import { ForgeSignInStore } from "../forge";
 import { captureLoginPath, hostEnv } from "../hostEnv";
@@ -96,17 +98,27 @@ export async function bindHere(
     binding.project === undefined ||
     usedOn(accounts?.vault.limitedToSync(accountId), binding.project);
   const vault = accounts?.vault;
-  if (binding.backend === "antigravity") {
+  // Antigravity and Cursor run on this computer's own program and its own
+  // sign-in, whichever account the home named.
+  const ownProgram = binding.backend;
+  if (ownProgram === "antigravity" || ownProgram === "cursor-agent") {
     const signedIn = ({ id, enabled }: { id: string; enabled: boolean }) =>
       enabled &&
-      vault?.backendIdOf(id) === "antigravity" &&
+      vault?.backendIdOf(id) === ownProgram &&
       vault.connectedSync(id) !== false &&
       vault.cutOff(id)?.class !== "signed_out";
-    const here = vault?.list(ANTIGRAVITY_PROVIDER_ID).filter(signedIn) ?? [];
+    const providerId =
+      ownProgram === "antigravity" ? ANTIGRAVITY_PROVIDER_ID : CURSOR_AGENT_PROVIDER_ID;
+    const here = vault?.list(providerId).filter(signedIn) ?? [];
     const account = here.find(({ id }) => allowed(id));
     if (!account && here.length > 0) throw new UseOnLeftOut();
-    if (!account) throw new Error(m.accountsAntigravitySignedOut({ here: HERE.this }));
-    return { backend: "antigravity", accountId: account.id };
+    if (!account)
+      throw new Error(
+        ownProgram === "antigravity"
+          ? m.accountsAntigravitySignedOut({ here: HERE.this })
+          : m.accountsCursorAgentSignedOut({ here: HERE.this }),
+      );
+    return { backend: ownProgram, accountId: account.id };
   }
   const provider =
     binding.backend === "claude"
@@ -404,6 +416,15 @@ export async function startConversations(options: {
         open: async (spec) => {
           const factory = (await options.accounts?.())?.antigravitySessions;
           if (!factory) throw new Error(noSignInHere(ANTIGRAVITY_PROVIDER_ID));
+          return factory.open(spec);
+        },
+      },
+      "cursor-agent": {
+        backend: "cursor-agent",
+        controlProfile: CURSOR_AGENT_CREW_PROFILE,
+        open: async (spec) => {
+          const factory = (await options.accounts?.())?.cursorAgentSessions;
+          if (!factory) throw new Error(noSignInHere(CURSOR_AGENT_PROVIDER_ID));
           return factory.open(spec);
         },
       },

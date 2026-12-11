@@ -107,7 +107,6 @@
   "accountsCursorAgentNotIsolated": "{here}의 Grok Build가 Infinitary가 주지 않은 {found}을(를) 불러오려고 해서 Infinitary가 시작하지 않았어요. Grok Build가 읽는 곳에서 이를 없앤 뒤 작업을 다시 시작하세요.",
   "accountsCursorAgentNotNow": "나중에",
   "accountsCursorAgentNotReopened": "Grok Build가 멈췄고 이 Cursor 대화를 다시 열지 못해서, 이번 차례의 내용은 전혀 전달되지 않았어요. 작업을 다시 시작하면 새 대화가 시작되고, 이전 대화의 기록은 그대로 남아 있어요.",
-  "accountsCursorAgentOnlyHere": "Cursor는 {here}에서만 선원을 실행해요.",
   "accountsCursorAgentRepositorySkillsOff": "조직이 프로젝트 스킬을 껐는데 Grok Build는 프로젝트 스킬을 스스로 불러오기 때문에, {here}에서는 선원을 시작하지 않아요. Claude 모델과 다른 제공자의 모델은 계속 실행돼요.",
   "accountsCursorAgentSignInGo": "Cursor로 로그인",
   "accountsCursorAgentSignedOut": "{here}의 Grok Build가 Infinitary용으로 Cursor에 로그인하지 않았어요. 설정에서 Cursor를 다시 연결한 뒤 작업을 다시 시작하세요.",

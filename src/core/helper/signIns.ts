@@ -1,5 +1,6 @@
 import type { AccountView } from "@shared/accounts";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
 import * as m from "@shared/i18n/messages.generated";
 import type { AuthPromptView } from "@shared/providers";
 import {
@@ -20,6 +21,7 @@ import {
 } from "../codex/savedResets";
 import { signInsReport } from "../computers/signInsReport";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { CURSOR_AGENT_ON_COMPUTERS } from "../cursorAgent/placedContract";
 import type { HostKeychain } from "../host";
 import type { AuthInteractionBridge } from "../pi/piAuth";
 import {
@@ -74,6 +76,22 @@ const MODEL_HOLD_ROWS = contractChange("model-holds-on-rows");
  * Claude account in a folder of its own. A plan's kind is never sent
  * (`account-use-on`).
  */
+/**
+ * Whether a provider's accounts here stay out of what the home hears: an
+ * Antigravity or Cursor account, which runs on this computer's own program,
+ * only reaches a home that lists the change carrying it.
+ */
+function hiddenFromHome(
+  providerId: string,
+  homeChanges: readonly string[] | null | undefined,
+): boolean {
+  if (providerId === ANTIGRAVITY_PROVIDER_ID)
+    return !listsChange(homeChanges, ANTIGRAVITY_ON_COMPUTERS);
+  if (providerId === CURSOR_AGENT_PROVIDER_ID)
+    return !listsChange(homeChanges, CURSOR_AGENT_ON_COMPUTERS);
+  return false;
+}
+
 export function rowsForHome(
   views: readonly AccountView[],
   homeChanges: readonly string[] | null | undefined,
@@ -81,9 +99,8 @@ export function rowsForHome(
   const login = listsChange(homeChanges, CLAUDE_LOGIN_ROWS);
   const useOnRows = listsChange(homeChanges, ACCOUNT_USE_ON);
   const holds = listsChange(homeChanges, MODEL_HOLD_ROWS);
-  const antigravity = listsChange(homeChanges, ANTIGRAVITY_ON_COMPUTERS);
   return views
-    .filter((view) => antigravity || view.providerId !== ANTIGRAVITY_PROVIDER_ID)
+    .filter((view) => !hiddenFromHome(view.providerId, homeChanges))
     .map(({ claudeLogin, planSide: _never, useOn, modelHolds, ...view }) => ({
       ...view,
       ...(login && claudeLogin ? { claudeLogin } : {}),
@@ -128,9 +145,7 @@ export class SignInHost {
   list(): Promise<ComputerSignIns> {
     const { accounts, forges } = this.options;
     const changes = this.options.homeChanges?.();
-    const showsAntigravity = listsChange(changes, ANTIGRAVITY_ON_COMPUTERS);
-    const canRead = (providerId: string) =>
-      showsAntigravity || providerId !== ANTIGRAVITY_PROVIDER_ID;
+    const canRead = (providerId: string) => !hiddenFromHome(providerId, changes);
     return signInsReport({
       ...accounts,
       forges: forges.view,
@@ -138,7 +153,7 @@ export class SignInHost {
       providers: () => accounts.providers().filter((provider) => canRead(provider.id)),
       allowance: () => {
         const quota = accounts.allowance();
-        return quota && !showsAntigravity
+        return quota && !canRead(ANTIGRAVITY_PROVIDER_ID)
           ? { ...quota, providers: quota.providers.filter((row) => row.provider !== "antigravity") }
           : quota;
       },
@@ -471,10 +486,7 @@ export class SignInHost {
       async (bridge) => {
         let accountId = start.accountId;
         const provider = accountId ? vault.get(accountId)?.providerId : start.providerId;
-        if (
-          provider === ANTIGRAVITY_PROVIDER_ID &&
-          !listsChange(this.options.homeChanges?.(), ANTIGRAVITY_ON_COMPUTERS)
-        )
+        if (provider && hiddenFromHome(provider, this.options.homeChanges?.()))
           throw new Error(m.commandHomeUpdate());
         if (accountId) {
           if (!vault.get(accountId)) throw new Error("This computer has no account with that id.");

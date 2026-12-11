@@ -17,6 +17,7 @@ import { AntigravityHome } from "../antigravity/antigravityHome";
 import type { ClaudeAccess } from "../claude/claudeAccess";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { claudeCredentialStamp, clearKeychainLock, readClaudeStore } from "../claude/claudeQuota";
+import { CursorAgentHome } from "../cursorAgent/cursorAgentHome";
 import type { HostKeychain } from "../host";
 import {
   type AccountStore,
@@ -70,6 +71,8 @@ export type OwnAccountsOptions = {
   claude: Omit<OwnClaude, "configDir">;
   now?: () => number;
   antigravity?: ConstructorParameters<typeof AntigravityHome>[0];
+  /** Stand-ins for Grok Build a test plays (`CursorAgentHome`). */
+  cursorAgent?: ConstructorParameters<typeof CursorAgentHome>[0];
   clientVersion?: string;
 };
 
@@ -94,6 +97,8 @@ export type OwnClaude = {
 
 export type OwnAccounts = AccountStore & {
   antigravity: AntigravityHome;
+  /** Crewmates on a Cursor plan through this computer's own Grok Build (docs/cursor-agent-client.md). */
+  cursorAgent: CursorAgentHome;
   health: CredentialHealthService;
   allowance: OwnAllowance;
 };
@@ -217,10 +222,12 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
   const antigravity = new AntigravityHome(options.antigravity, {
     ...(options.clientVersion ? { clientVersion: options.clientVersion } : {}),
   });
+  const cursorAgent = new CursorAgentHome(options.cursorAgent);
   const store = createAccountStore(options.paths, {
     ...options.store,
-    backends: [...(options.store.backends ?? []), antigravity.backend],
+    backends: [...(options.store.backends ?? []), antigravity.backend, cursorAgent.backend],
     antigravityOffers: antigravity.offers,
+    cursorAgentOffers: cursorAgent.offers,
     now,
   });
   const { vault } = store;
@@ -236,6 +243,7 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
   return {
     ...store,
     antigravity,
+    cursorAgent,
     health,
     allowance: ownAllowance(
       store,

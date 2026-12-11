@@ -23,6 +23,7 @@ import {
   listsChange,
 } from "../connection/contractChanges";
 import { frameRoom } from "../connection/orderFrame";
+import { CURSOR_AGENT_ON_COMPUTERS } from "../cursorAgent/placedContract";
 import type { OutsideDue, PlacedOutsideVisit } from "../integrations";
 import { type AppPaths, crewmatePlacedDir, crewmateSessionsDir } from "../paths";
 import { errorText } from "../personal/errorText";
@@ -385,10 +386,14 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     const antigravity = this.listsChange(machine, ANTIGRAVITY_ON_COMPUTERS)
       ? this.factory(machine, "antigravity")
       : undefined;
+    const cursorAgent = this.listsChange(machine, CURSOR_AGENT_ON_COMPUTERS)
+      ? this.factory(machine, "cursor-agent")
+      : undefined;
     return {
       pi: this.factory(machine, "pi") as SessionFactory,
       ...(claude ? { claude } : {}),
       ...(antigravity ? { antigravity } : {}),
+      ...(cursorAgent ? { "cursor-agent": cursorAgent } : {}),
     };
   }
 

@@ -27,12 +27,13 @@ import {
   placedSecretUseAnswerSchema,
 } from "@shared/workSecrets";
 import { WORK_RELEASE_ORDER, WORK_SAVE_ORDER } from "@shared/workUpdate";
-import { ANTIGRAVITY_ON_COMPUTERS, checkAntigravitySave } from "../antigravity/placedContract";
+import { ANTIGRAVITY_ON_COMPUTERS, checkSaveForHome } from "../antigravity/placedContract";
 import { isBridgedAppTool } from "../axi/appToolRegistry";
 import { appToolWordsFor, splitAppCommands } from "../axi/appToolSwitch";
 import { withAppToolWords } from "../axi/appToolWords";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { revisionFor } from "../connection/projectFileCompatibility";
+import { CURSOR_AGENT_ON_COMPUTERS } from "../cursorAgent/placedContract";
 import {
   HomeLinkStoppedError,
   HomeRefusalError,
@@ -91,7 +92,7 @@ import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
 import { SecretUsesThere } from "./secretUses";
-import { boundHere, type SessionHostOptions } from "./sessionHostOptions";
+import type { SessionHostOptions } from "./sessionHostOptions";
 import { messageOf, type OutboxTask, SessionHostOutbox } from "./sessionHostOutbox";
 import { recordName, rewriteSessionRecords } from "./sessionRecordFiles";
 import { refuseSessionOpen, refuseSessionPrompt } from "./sessionRefusals";
@@ -175,7 +176,7 @@ type Held = OutboxTask & {
   approval?: CrewApproval | undefined;
   /** The task's turned-on hooks: its open's, then the newest a prompt carried (`personal-hooks.md`). */
   hooks?: HookRun[] | undefined;
-  backend: Exclude<SessionBackend, "cursor-agent"> | null;
+  backend: SessionBackend | null;
   /** The version of the home's personal set the open conversation read, when it read one. */
   personal?: PersonalVersion | undefined;
   /** Lets the version folder the open conversation reads go once it ends (`PersonalCopy.forHome`). */
@@ -268,7 +269,7 @@ export class SessionHost {
       stopped: () => this.stopped,
       live: () => this.live,
       updateHolding: () => this.updates.holding,
-      homeTakesAntigravity: () => this.homeTakesAntigravity(),
+      homeLacks: (backend) => this.homeLacks(backend),
     });
     this.stopHearingOutboxes = options.tasks.listenToOutboxes({
       synced: (task, through) => {
@@ -461,7 +462,7 @@ export class SessionHost {
   ): Promise<WorkOrderResponse<C>> {
     if (channel === "inf:session:roster") return this.roster() as WorkOrderResponse<C>;
     if (channel === WORK_SAVE_ORDER) {
-      if (!this.homeTakesAntigravity()) checkAntigravitySave(this.held.values());
+      checkSaveForHome(this.held.values(), (backend) => this.homeLacks(backend));
       return this.updates.saveForUpdate() as Promise<WorkOrderResponse<C>>;
     }
     if (channel === WORK_RELEASE_ORDER)
@@ -668,8 +669,12 @@ export class SessionHost {
     this.options.tasks.applied(held.task, orderId, answer);
   }
 
-  private homeTakesAntigravity(): boolean {
-    return listsChange(this.options.homeChanges?.(), ANTIGRAVITY_ON_COMPUTERS);
+  /** Antigravity and Cursor conversations here need a home that lists the change carrying them. */
+  private homeLacks(backend: string | null | undefined): boolean {
+    const changes = this.options.homeChanges?.();
+    if (backend === "antigravity") return !listsChange(changes, ANTIGRAVITY_ON_COMPUTERS);
+    if (backend === "cursor-agent") return !listsChange(changes, CURSOR_AGENT_ON_COMPUTERS);
+    return false;
   }
 
   private roster(): WorkOrderResponse<"inf:session:roster"> {
@@ -692,9 +697,7 @@ export class SessionHost {
       tasks: [...tasks].sort().map((task) => {
         const held = this.hold(task);
         const state =
-          held.session && (held.backend !== "antigravity" || this.homeTakesAntigravity())
-            ? this.stateOf(held)
-            : undefined;
+          held.session && !this.homeLacks(held.backend) ? this.stateOf(held) : undefined;
         const account = held.account ?? held.state.account;
         return {
           task,
@@ -731,10 +734,7 @@ export class SessionHost {
   ): Promise<PlacedState | undefined> {
     if (held.state.closed)
       throw new Error("This task's conversation was closed here, so it opens no more.");
-    if (
-      (spec.binding.backend === "antigravity" || held.backend === "antigravity") &&
-      !this.homeTakesAntigravity()
-    ) {
+    if (this.homeLacks(spec.binding.backend) || this.homeLacks(held.backend)) {
       if (reattach) return undefined;
       throw new Error(m.commandHomeUpdate());
     }
@@ -782,7 +782,7 @@ export class SessionHost {
       const ownPolicy = () => this.options.policy?.() ?? NO_POLICY;
       const own = ownPolicy();
       refuseSessionOpen(spec, held.approval, own, this.options.homeChanges?.());
-      const binding = boundHere(await this.options.bind(spec.binding, spec.model));
+      const binding = await this.options.bind(spec.binding, spec.model);
       const factory = this.options.factories[binding.backend];
       if (!factory) throw new Error(`This computer holds no ${binding.backend} conversations.`);
       if (this.options.copies && !this.options.copies.has(held.task))

@@ -29,7 +29,10 @@ export function createCursorAgentSessionFactory(deps: CursorAgentSessionDeps): S
         // i18n-exempt: an Error's raw text for developers, as Antigravity's
         throw new Error(`The Cursor backend cannot open a ${spec.binding.backend} session.`);
       }
-      if (spec.machine !== LOCAL_MACHINE_ID) throw new Error(CURSOR_AGENT_WORDS.onlyHere);
+      if (spec.machine !== LOCAL_MACHINE_ID) {
+        // i18n-exempt: an Error's raw text for developers, as Antigravity's
+        throw new Error(`A Cursor session cannot run on machine ${spec.machine}.`);
+      }
       if (!admits(CURSOR_AGENT_CREW_PROFILE, spec.needs)) {
         // i18n-exempt: an Error's raw text for developers, as Antigravity's
         throw new Error("A Cursor session cannot steer the way this session needs.");

@@ -107,7 +107,6 @@
 "accountsCursorAgentNotIsolated" = "The Grok Build on %2$@ would load %1$@, which Infinitary did not give it, so Infinitary did not start it. Remove them from where Grok Build reads them, then start the task again.";
 "accountsCursorAgentNotNow" = "Not now";
 "accountsCursorAgentNotReopened" = "Grok Build stopped and could not reopen this Cursor conversation, so none of this turn reached it. Restarting the task starts a new conversation, and the earlier one’s record stays available.";
-"accountsCursorAgentOnlyHere" = "Cursor runs crewmates only on %1$@.";
 "accountsCursorAgentRepositorySkillsOff" = "Your organization turned off project skills, and Grok Build loads a project's own skills itself, so it starts no crewmate on %1$@. Claude models and the other providers' models still run.";
 "accountsCursorAgentSignInGo" = "Sign in with Cursor";
 "accountsCursorAgentSignedOut" = "Grok Build is not signed in to Cursor for Infinitary on %1$@. Connect Cursor again in Settings, then start the task again.";

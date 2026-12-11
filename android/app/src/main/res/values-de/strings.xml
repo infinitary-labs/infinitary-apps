@@ -109,7 +109,6 @@
     <string name="accountsCursorAgentNotIsolated">Grok Build auf %2$s würde %1$s laden, was Infinitary ihm nicht gegeben hat, deshalb hat Infinitary es nicht gestartet. Entferne das dort, wo Grok Build es liest, und starte die Aufgabe dann neu.</string>
     <string name="accountsCursorAgentNotNow">Nicht jetzt</string>
     <string name="accountsCursorAgentNotReopened">Grok Build wurde beendet und konnte diese Cursor-Unterhaltung nicht wieder öffnen, daher hat sie nichts von diesem Durchgang erreicht. Ein Neustart der Aufgabe beginnt eine neue Unterhaltung, und der Verlauf der bisherigen bleibt verfügbar.</string>
-    <string name="accountsCursorAgentOnlyHere">Cursor führt Crewmitglieder nur auf %1$s aus.</string>
     <string name="accountsCursorAgentRepositorySkillsOff">Deine Organisation hat Projekt-Skills ausgeschaltet, und Grok Build lädt die Skills eines Projekts selbst, deshalb startet es auf %1$s kein Crewmitglied. Claude-Modelle und die Modelle der anderen Anbieter laufen weiter.</string>
     <string name="accountsCursorAgentSignInGo">Mit Cursor anmelden</string>
     <string name="accountsCursorAgentSignedOut">Grok Build ist auf %1$s nicht für Infinitary bei Cursor angemeldet. Verbinde Cursor in den Einstellungen erneut und starte die Aufgabe dann neu.</string>

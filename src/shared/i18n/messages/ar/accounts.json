@@ -107,7 +107,6 @@
   "accountsCursorAgentNotIsolated": "كان Grok Build على {here} سيحمّل {found}، ولم يعطه Infinitary ذلك، لذلك لم يشغّله Infinitary. أزل ذلك من حيث يقرؤه Grok Build، ثم ابدأ المهمة من جديد.",
   "accountsCursorAgentNotNow": "ليس الآن",
   "accountsCursorAgentNotReopened": "توقف Grok Build ولم يستطع إعادة فتح محادثة Cursor هذه، فلم يصلها شيء من هذا الدور. إعادة تشغيل المهمة تبدأ محادثة جديدة، ويبقى سجل المحادثة السابقة متاحًا.",
-  "accountsCursorAgentOnlyHere": "يشغّل Cursor أفراد الطاقم على {here} فقط.",
   "accountsCursorAgentRepositorySkillsOff": "أوقفت مؤسستك مهارات المشروع، وGrok Build يحمّل مهارات المشروع بنفسه، لذا لا يشغّل أي فرد طاقم على {here}. ما زالت نماذج Claude ونماذج المزوّدين الآخرين تعمل.",
   "accountsCursorAgentSignInGo": "سجّل الدخول باستخدام Cursor",
   "accountsCursorAgentSignedOut": "لم يسجّل Grok Build على {here} الدخول إلى Cursor لصالح Infinitary. اربط Cursor مجددًا في الإعدادات، ثم ابدأ المهمة من جديد.",

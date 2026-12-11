@@ -107,7 +107,6 @@
 "accountsCursorAgentNotIsolated" = "O Grok Build em %2$@ carregaria %1$@, que o Infinitary não deu a ele, então o Infinitary não o iniciou. Remova isso de onde o Grok Build lê e inicie a tarefa de novo.";
 "accountsCursorAgentNotNow" = "Agora não";
 "accountsCursorAgentNotReopened" = "O Grok Build parou e não conseguiu reabrir esta conversa do Cursor, então nada deste turno chegou a ela. Reiniciar a tarefa começa uma conversa nova, e o registro da anterior continua disponível.";
-"accountsCursorAgentOnlyHere" = "O Cursor executa tripulantes só em %1$@.";
 "accountsCursorAgentRepositorySkillsOff" = "Sua organização desativou as habilidades do projeto, e o Grok Build carrega sozinho as habilidades de um projeto, então ele não inicia nenhum tripulante em %1$@. Os modelos do Claude e os dos outros provedores continuam funcionando.";
 "accountsCursorAgentSignInGo" = "Fazer login com o Cursor";
 "accountsCursorAgentSignedOut" = "O Grok Build não tem login feito no Cursor para o Infinitary em %1$@. Conecte o Cursor de novo em Ajustes e inicie a tarefa de novo.";

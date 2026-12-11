@@ -112,7 +112,6 @@ object PhoneMessages {
     fun `accountsCursorAgentNotIsolated`(`found`: String, `here`: String): String = PhoneWords.format("accountsCursorAgentNotIsolated", listOf(`found`, `here`))
     fun `accountsCursorAgentNotNow`(): String = PhoneWords.format("accountsCursorAgentNotNow", listOf())
     fun `accountsCursorAgentNotReopened`(): String = PhoneWords.format("accountsCursorAgentNotReopened", listOf())
-    fun `accountsCursorAgentOnlyHere`(`here`: String): String = PhoneWords.format("accountsCursorAgentOnlyHere", listOf(`here`))
     fun `accountsCursorAgentRepositorySkillsOff`(`here`: String): String = PhoneWords.format("accountsCursorAgentRepositorySkillsOff", listOf(`here`))
     fun `accountsCursorAgentSignInGo`(): String = PhoneWords.format("accountsCursorAgentSignInGo", listOf())
     fun `accountsCursorAgentSignedOut`(`here`: String): String = PhoneWords.format("accountsCursorAgentSignedOut", listOf(`here`))

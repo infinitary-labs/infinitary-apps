@@ -1350,9 +1350,7 @@ export async function createServices(
   });
   firstmateForSeat = firstmate;
   notifyFirstmate = (wake, origin) => firstmate.notifyOp(wake, origin);
-  homePersonal.attachFirstmate((wake) => {
-    firstmate.notifyOp(wake, "agent");
-  });
+  homePersonal.attachFirstmate((wake) => firstmate.notifyOp(wake, "agent"));
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
   const terminalStepsUse = { homeName, tasks, supervisor, devices, workDevices, standIns };
   startTerminalSteps({ ...terminalStepsUse, tell: (wake) => firstmate.notifyOp(wake, "agent") });

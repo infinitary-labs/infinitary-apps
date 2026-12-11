@@ -227,12 +227,19 @@ class TalkComposeJourney : TalkJourney() {
         home("empty-cards")
         val fixture = home("reply-reading-fixture")
         relaunch()
-        val pictureWords = wordsIn(requireVisible(By.res("last-turn-you"), "the picture-only message as the last turn"))
+        // Until the saved rounds arrive the strip still shows the ask sent earlier, whose words are no picture's.
+        requireWords(By.res("last-turn-reply"), fixture.getString("problemWords"), "The picture-only round's reply on the strip", 20_000)
+        var pictureWords: String? = null
+        fact("The picture-only message shows as the last turn") {
+            pictureWords = wordsIn(requireVisible(By.res("last-turn-you"), "the picture-only message as the last turn"))
+        }
         val before = talkState()
         tap(By.res("last-turn-reply"))
         val problem = By.res("conversation-words").text(fixture.getString("problemWords"))
         fact("The Conversation keeps the problem reply's words") { requireVisible(problem, "the problem reply") }
-        fact("A picture-only message reads as its picture words") { requireVisible(By.res("conversation-you").text(pictureWords), "the picture-only message") }
+        fact("A picture-only message reads as its picture words") {
+            requireVisible(By.res("conversation-you").text(requireNotNull(pictureWords) { "The strip named no picture words to read" }), "the picture-only message")
+        }
         fact("The problem round keeps its words through a change of appearance") { appearances("conversation-picture-problem", problem, "the problem reply") }
         back()
         requireThat(waitForGone(By.res("conversation-sheet")), "The Conversation stayed open")

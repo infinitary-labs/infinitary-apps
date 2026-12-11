@@ -3,7 +3,7 @@
 A prompt-budget run on main found a crewmate reading of 31,056 tokens (Claude, reviewed) over its 30,720 budget, which the `generate_image` tool added in the last change had pushed over.
 This revision shortens served crewmate wording and moves nothing to a refusal; consent sentences, the careful-tick repeat and the first mate's contract are unchanged.
 Growth: the overshoot came from one commit, the `generate_image` tool, which added about 300 tokens of tool text and 45 of instructions; no fourteen-day series was measured because the single field explains it, so no forecast is made and the next added field will trip the budget again.
-Readings at the base: 30,796 to 31,056 on the nine over-budget rows (worst Claude direct-pr/reviewed, 31,056); at this head: worst 30,720, Claude direct-pr/reviewed, every other row lower; trimTarget (90%) is 27,648 and is not reached.
+Readings at the base: 30,796 to 31,056 on the nine over-budget rows (worst Claude direct-pr/reviewed, 31,056); at this head, rebased onto main at 2469f290 where newer wording had pushed it to 30,724: worst 30,715, Claude direct-pr/reviewed, every other row lower; trimTarget (90%) is 27,648 and is not reached.
 The trim stops at the budget, a few tokens under it, not at the 90% trimTarget: the rest would need a conditional move or a cut of rules, which the captain picks.
 
 ## Served sentence ledger
@@ -124,5 +124,8 @@ The command-help items that follow in `node scripts/served-sentences.ts` repeat 
 38. Before: transparent for a sprite or icon on no background; auto lets the model pick.
    After: transparent for a sprite or icon.
    Mark: dropped: "on no background" and "auto lets the model pick".
+39. Before: Pass id (the extension's directory name) to lint one; omit it to lint every extension you have changed this turn.
+   After: Pass id to lint one extension; omit it to lint every one you changed this turn.
+   Mark: dropped: "(the extension's directory name)"; the id parameter's own description still says it.
 
 First mate: 0 removed or altered sentences.

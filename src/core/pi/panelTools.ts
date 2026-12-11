@@ -27,7 +27,7 @@ export const CAPTURE_PANEL_TOOL_NAME = "capture_panel";
 /** What each answer asks is the personal-panel skill's "Before you report", which a panel task opens first. */
 export const LINT_PANEL_TOOL_DESCRIPTION = [
   "Check a personal panel's files against the design rules and the compiler; it rewrites nothing.",
-  "Pass id (the extension's directory name) to lint one; omit it to lint every extension you have changed this turn.",
+  "Pass id to lint one extension; omit it to lint every one you changed this turn.",
   'Run it before your report and after fixing; the personal-panel skill\'s "Before you report" says what each finding asks.',
 ].join(" ");
 

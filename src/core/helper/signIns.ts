@@ -69,14 +69,6 @@ const ANTIGRAVITY_MOVED = contractChange("antigravity-moved-on-sign-ins");
 const MODEL_HOLD_ROWS = contractChange("model-holds-on-rows");
 
 /**
- * This computer's account rows as its home reads them: which login a Claude
- * account uses, which projects each account may serve and which of its
- * models are held go only to a home that lists each change. That
- * `claudeLogin` is there at all tells the home this computer keeps each
- * Claude account in a folder of its own. A plan's kind is never sent
- * (`account-use-on`).
- */
-/**
  * Whether a provider's accounts here stay out of what the home hears: an
  * Antigravity or Cursor account, which runs on this computer's own program,
  * only reaches a home that lists the change carrying it.
@@ -92,6 +84,14 @@ function hiddenFromHome(
   return false;
 }
 
+/**
+ * This computer's account rows as its home reads them: which login a Claude
+ * account uses, which projects each account may serve and which of its
+ * models are held go only to a home that lists each change. That
+ * `claudeLogin` is there at all tells the home this computer keeps each
+ * Claude account in a folder of its own. A plan's kind is never sent
+ * (`account-use-on`).
+ */
 export function rowsForHome(
   views: readonly AccountView[],
   homeChanges: readonly string[] | null | undefined,

@@ -59,7 +59,9 @@ It is written only in folders of the app's own inside the account's folder: anyt
 The script is written beside its name, then renamed over it, so a link or a second name there never carries the write outside, and a session starting at the same time always finds a whole script.
 Where neither shell is found, the app writes no shell and commands keep the account's folder as their home.
 On Windows the app writes no shell either, and the program runs with the person's own `HOME` and `USERPROFILE`, so its commands inherit the person's profile folder whatever the program does with its config's `[env]`; only `GROK_HOME` points it at the account's folder.
-There the isolation check below alone keeps the person's own rules, skills, hooks and servers out: a profile whose `.claude`, `.cursor` or `.agents` folder the program would load refuses the session, naming each one.
+There the isolation check below alone keeps the person's own rules, skills, hooks and servers out: by 2.0.15's behavior on macOS, a profile with any Claude Code or Cursor rules, skills, hooks or MCP servers in its `.claude`, `.cursor` or `.agents` folder refuses every Cursor session, naming each one, until the person moves them.
+The program, run with the person's profile, also unpacks its runtime into their own `%USERPROFILE%\.grok`, beside the install that put `grok.exe` there.
+No Windows run has shown either yet.
 
 Before each conversation opens, the session asks the program what it would load in the working copy (`grok inspect --json`, `checkIsolation`).
 It refuses to start, naming each one, when the answer lists an instruction file or skill outside the working copy, any agent but the program's own, or any hook, plugin, MCP server or language server.
@@ -137,7 +139,7 @@ Removing an account runs `grok logout` in its folder when a sign-in is there (be
 A paired computer that runs work offers Cursor under its own Add account controls when both computers list `cursor-agent-on-computers` (`src/shared/contract-changes/cursor-agent-on-computers.md`) and that computer has Grok Build installed.
 It uses its own installed program and its own Cursor sign-in, in an account folder in its own vault, never the home's.
 After the terms, pressing Sign in with Cursor runs `grok login` there; the program prints Cursor's page, which opens at the home, and the program learns the sign-in from Cursor itself, so nothing is pasted back.
-A crewmate placed there binds that computer's own signed-in Cursor account (`bindHere`, `src/core/helper/conversations.ts`), opens through the same session as on the home, and resumes on the same computer; a signed-out account takes no new work until its row's Sign in runs again.
+A crewmate placed there binds that computer's own active Cursor account, the one the home named, else that computer's pin (`bindHere`, `src/core/helper/conversations.ts`), opens through the same session as on the home, and resumes on the same computer; a signed-out or left-out active account takes no new work until its row's Sign in runs again or its Use on takes the project, and nothing moves the work to another account.
 The home never places a Cursor crewmate on, nor lists a Cursor row from, a computer without the change, and a computer that runs work neither opens, resumes nor saves a Cursor session for a home without it, nor sends it a held turn (`homeLacks`, `src/core/helper/sessionHost.ts`).
 
 ## The model list

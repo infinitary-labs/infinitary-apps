@@ -10,15 +10,11 @@ The first mate's own tools and prompt are unchanged.
 
 From `node scripts/served-sentences.ts`, crewmate side:
 
-1. tool generate_image: "Make one picture with OpenAI's image model through the person's Codex plan, counted on its allowance, and save it as a new PNG." Kept: it says the same of Codex and adds Grok and JPEG.
-2. tool generate_image: "Only the prompt and the reference pictures you name leave your conversation, to OpenAI." Kept: "to the service that makes it" names OpenAI or xAI, which the answer names.
-3. tool generate_image: "The answer gives the path, size and transparency, and shows the picture: ..." Kept: it adds that the answer names the service.
-4. tool generate_image · path: "Where to save it: a new .png path ..." Kept: it adds `.jpg` and that the picture is made in that format.
-5. tool generate_image · size: "Width x height in pixels to ask for; ..." Kept: it adds how Grok reads it.
-6. tool generate_image · background: "transparent for a sprite or icon on no background; auto lets the model pick." Kept: the transparent sentence stays and adds that it needs a `.png` path and only Codex makes it.
-7. crewmate instructions, crewmates served the tool: "You can make pictures with your `generate_image` tool, through the person's Codex plan and counted on its allowance: ..." Kept: it now reads "through the person's Codex plan or Grok subscription".
+1. tool generate_image: "Make one picture with OpenAI's image model through the person's Codex plan and save it as a new PNG." Kept: it now names the Codex plan (OpenAI) or Grok subscription (xAI), a PNG or JPEG, and that Grok makes only opaque JPEGs.
+2. tool generate_image: "Only the prompt and the references you name leave your conversation, to OpenAI." Kept: "to that service" names OpenAI or xAI, which the answer names.
+3. tool generate_image · path: "A new .png path in your working copy or task folder; an existing file is never replaced." Kept: it adds `.jpg`.
+4. crewmate instructions, crewmates served the tool: "You can make pictures with your `generate_image` tool, through the person's Codex plan and counted on its allowance: ..." Kept: it now reads "through the person's Codex plan or Grok subscription".
 
-- Added (tool description): Your own sign-in is tried first when it makes pictures, then Codex, then Grok; Grok makes only JPEG pictures with no transparent background, so a .png path or a transparent background goes to Codex alone.
-- Altered (tool answers): `generate_image made "<path>"` now continues `with Codex:` or `with Grok:` and names a JPEG's size; `generate_image made nothing: <reason>.` gains fixed reasons for each Grok switch, account, meter and xAI failure, and for a transparent background with a `.jpg` path.
+- Altered (tool answers): `generate_image made "<path>"` now continues `with Codex:` or `with Grok:` and names a JPEG's size; `generate_image made nothing: <reason>.` gains fixed reasons for each Grok switch, account, meter and xAI failure, and for a transparent background with a `.jpg` path, which carry the order and format rules the description leaves out.
 
-This adds about 60 tokens to a served crewmate's tool list and about 3 to its instructions, and changes no first mate fixed context.
+This adds about 20 tokens to a served crewmate's tool list and about 3 to its instructions, and changes no first mate fixed context.

@@ -87,6 +87,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
     val sets by session.homeTakesPictureSets.collectAsState()
     val changesOff by session.changesOff.collectAsState()
     val canMessage by session.canMessage.collectAsState()
+    val messageLine by session.messageLine.collectAsState()
     var text by draft.text
     val photos = draft.photos
     var problem by remember { mutableStateOf<String?>(null) }
@@ -194,7 +195,8 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
         val line = when {
             loading -> PhoneMessages.`phoneComposerAddingPhotos`()
             problem != null -> problem
-            else -> changesOff
+            // Reading only, the first mate still hears plain words, and the line says so rather than that changes are off.
+            else -> messageLine ?: changesOff
         }
         line?.let { Text(it, style = PhoneFonts.caption, color = if (problem != null) palette.warning else palette.secondary, modifier = Modifier.testTag("message-line")) }
     }

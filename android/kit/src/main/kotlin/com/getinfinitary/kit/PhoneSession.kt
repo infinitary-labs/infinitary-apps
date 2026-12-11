@@ -172,6 +172,9 @@ class PhoneSession(
     private val _changesOff = MutableStateFlow<String?>(PhoneMessages.`phoneSessionOutOfReach`())
     /** `changeRefusal` as it changes, for screens that turn their controls off with it. */
     val changesOff: StateFlow<String?> = _changesOff.asStateFlow()
+    private val _messageLine = MutableStateFlow<String?>(null)
+    /** The line under the message box while reading only and the computer still hears this phone's words: that it does, naming the side to update. */
+    val messageLine: StateFlow<String?> = _messageLine.asStateFlow()
     private val _homeTakesPictureSets = MutableStateFlow(false)
     /** The computer takes a message's pictures up to a whole set's size (`message-picture-sets`), not one each. */
     val homeTakesPictureSets: StateFlow<Boolean> = _homeTakesPictureSets.asStateFlow()
@@ -179,7 +182,12 @@ class PhoneSession(
     /** The computer works out the person's own themes for the phone (`own-themes-worked`). */
     val homeWorksOwnThemes: StateFlow<Boolean> = _homeWorksOwnThemes.asStateFlow()
 
-    private fun refreshChangesOff() { _changesOff.value = changeRefusal; _canMessage.value = canChange || messagesWhileReading }
+    private fun refreshChangesOff() {
+        _changesOff.value = changeRefusal
+        _canMessage.value = canChange || messagesWhileReading
+        _messageLine.value = if (!messagesWhileReading) null
+            else if (olderComputer) PhoneMessages.`phoneSessionHearsComputer`() else PhoneMessages.`phoneSessionHearsThisPhone`()
+    }
 
     /** The words a refused change says: changes are off while the computer is out of reach or lets this phone only read. */
     val changeRefusal: String?

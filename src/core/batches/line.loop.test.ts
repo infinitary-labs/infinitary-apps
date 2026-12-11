@@ -292,7 +292,9 @@ describe("a loop of changes that wait on each other gets a note naming the loop"
 // order, where each change waits on any subset of the others - each one not at all, by a
 // carried member at the version in line, or by a carried member at an older version - plus
 // at most one `after` wait. A change goes unless one of its waits is on a change that is
-// also still waiting. A stuck change's note opens on a change it waits on.
+// also still waiting. A stuck change's note opens on a change it waits on. When counting
+// every carried member still in line as a wait, at any version, leaves nothing stuck, each
+// such member goes ahead of the change that names it.
 describe("line waits hold only at the carried version, and a loop is named", () => {
   const HEADS = ["a".repeat(40), "b".repeat(40), "c".repeat(40)];
   const OLD = "d".repeat(40);
@@ -331,6 +333,35 @@ describe("line waits hold only at the carried version, and a loop is named", () 
     return edges;
   }
 
+  /** Each change's carried members and `after` still in line, at any version. */
+  function namedOf(changes: readonly BatchChange[]): Map<string, string[]> {
+    const ids = new Set(changes.map((entry) => entry.taskId));
+    return new Map(
+      changes.map((entry) => [
+        entry.taskId,
+        [
+          ...(entry.onBatch?.members.map((member) => member.taskId) ?? []),
+          ...(entry.after ? [entry.after] : []),
+        ].filter((id) => id !== entry.taskId && ids.has(id)),
+      ]),
+    );
+  }
+
+  function stuckIn(edges: ReadonlyMap<string, readonly string[]>): Set<string> {
+    const left = new Set(edges.keys());
+    let moved = true;
+    while (moved) {
+      moved = false;
+      for (const id of [...left]) {
+        if (!(edges.get(id) ?? []).some((to) => left.has(to))) {
+          left.delete(id);
+          moved = true;
+        }
+      }
+    }
+    return left;
+  }
+
   function oracleTaken(changes: readonly BatchChange[]): Set<string> {
     const edges = edgesOf(changes);
     const left = new Set(changes.map((entry) => entry.taskId));
@@ -357,9 +388,15 @@ describe("line waits hold only at the carried version, and a loop is named", () 
             change(index, (place + 1) * 1_000, waits[index] ?? { members: [] }),
           );
           const record = changes.reduce(enqueue, EMPTY_BATCH_RECORD);
-          const taken = new Set(carried(record).map((entry) => entry.taskId));
+          const turn = carried(record).map((entry) => entry.taskId);
+          const taken = new Set(turn);
           const expected = oracleTaken(changes);
           expect(taken).toEqual(expected);
+          const named = namedOf(changes);
+          if (stuckIn(named).size === 0)
+            for (const [id, ahead] of named)
+              for (const member of ahead)
+                expect(turn.indexOf(member)).toBeLessThan(turn.indexOf(id));
           const edges = edgesOf(changes);
           for (const entry of changes) {
             const place = standing(record, entry.taskId, entry.head);

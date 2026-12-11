@@ -301,10 +301,10 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1 |
 | `keyboard-ways-out` | `testKeyboardWaysOut` | Phase 1 |
 | `body-field` | `testCardBodyFieldKeyboard` | Phase 1 |
-| `card-questions` | `testCardQuestionSteps` | Phase 1 |
+| `card-questions` | `testCardQuestionSteps` | `CardQuestionsJourney` |
 | `google` | `testGoogleSignInAndOut` | Phase 2 |
 | `settings-pages` | `testSettingsPages` | Phase 3 |
-| `languages` | `testLanguages` | Phase 1 |
+| `languages` | `testLanguages` | `LanguagesJourney` |
 | `sample` | `testSample` | Phase 3 |
 | `panels-files` | `testPanelFiles` | Phase 2 |
 | `panels` | `testPanelsTab` | Phase 2 |
@@ -316,9 +316,9 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `weak-link` | `PhoneWeakLinkTests` (kit tests) | Phase 1, as JVM kit tests |
 | `sent-rows` | `testSentPicturesAndFiles` | Phase 2 |
 | `tailscale` | `testTailscaleInApp` | Phase 2 |
-| `talk-tasks` | `testTasksAndSteer` | Phase 1 |
-| `cards-carried` | `testCardChoiceCarries` | Phase 1 |
-| `talk-compose` | `testComposeAndSend` | Phase 1 |
-| `rest` | `testCharacterAndPastChoices` | Phase 1 |
+| `talk-tasks` | `testTasksAndSteer` | `TalkTasksJourney` |
+| `cards-carried` | `testCardChoiceCarries` | `CardsCarriedJourney` |
+| `talk-compose` | `testComposeAndSend` | `TalkComposeJourney` |
+| `rest` | `testCharacterAndPastChoices` | `CharacterAndPastChoicesJourney` |
 
 The approved exceptions have no part in `PHONE_PARTS` beyond `sample` and `cards-swipe`: the widget and app shortcuts are checked by their own tests in Phase 3, as `PhoneGlanceTests` and `PhoneShortcutTests` check them on the iPhone.

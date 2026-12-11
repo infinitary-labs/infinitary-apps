@@ -1,0 +1,215 @@
+package com.getinfinitary.app.journeys
+
+import android.graphics.Rect
+import android.view.KeyEvent
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * The `card-questions` part (scripts/android-test-plan.ts), what the iPhone's `testCardQuestionSteps` checks: the
+ * desktop's question stepper at a decision card's foot (docs/keyboard.md, "Moving between a card's questions") counts
+ * the questions still to answer between a previous and a next arrow, which bring each question into the card's view and
+ * go round at the ends, a tap on the count brings the next unanswered question, and Ctrl+J and Ctrl+Shift+J step with the
+ * keyboard; a playable card steps the same way and a card of staged settings shows no stepper; a select the captain may
+ * skip counts as a default; Google's four choices fit the screen as buttons that cover no other; a plan's approach
+ * question names no careful review, its parts' ticks do, and its body runs opening, question, ticks, step and fold top to
+ * bottom; and a batch of project setups adds only the ticked project with the setting picked on the phone.
+ *
+ * Data: the disposable test home's question, preview, default, Google, plan and batch setup cards. Completion: each card
+ * reads as on the Mac and the batch's one ticked project is set up on the home.
+ */
+@RunWith(AndroidJUnit4::class)
+class CardQuestionsJourney : TalkJourney() {
+    // One test: the join link works once, so every step reads the one home the first step joined.
+    @Test fun stepsThroughACardsQuestions() {
+        launchJoined()
+        questionSteps()
+        playableAndSettingsCards()
+        defaults()
+        googleChoicesFit()
+        planNamesCarefulReviewOnlyOnTicks()
+        batchSetupAddsTheTickedProject()
+        requireEveryFact()
+    }
+
+    private val count = By.res("card-answers")
+    private val previous = By.res("card-question-previous")
+    private val next = By.res("card-question-next")
+
+    private fun countReads(words: String) =
+        requireSoon("The count never read $words: \"${runCatching { wordsIn(device.findObject(count)) }.getOrDefault("")}\"") {
+            wordsIn(device.findObject(count)).let { it == words || it.startsWith("$words · ") }
+        }
+
+    /** Wholly inside the card's scroller, which the pinned choices sit under. */
+    private fun inCardView(words: String): Boolean {
+        val shown = device.findObject(By.text(words)) ?: return false
+        val view = cardScroller()?.visibleBounds ?: return false
+        return Rect(view).apply { inset(-1, -1) }.contains(shown.visibleBounds) && shown.visibleBounds.height() > 0
+    }
+
+    private fun inView(words: String, step: String) = requireSoon("After $step, \"$words\" lay outside the card's view") { inCardView(words) }
+
+    private var questions = emptyList<String>()
+
+    private fun questionSteps() {
+        val fixture = home("question-card")
+        val title = fixture.getString("title")
+        questions = strings(fixture.getJSONArray("questions"))
+        showCard(title)
+        requireWordsOnPage(questions[2], "the card's last question", 20_000)
+        fact("The last question starts below the card's view") { requireThat(!inCardView(questions[2]), "The last question already showed, so no step could prove it moved") }
+        fact("The footer counts the questions and steps through them") {
+            requireVisible(count, "the footer's count of questions", 20_000)
+            countReads("3 to answer")
+            requireVisible(previous, "the previous arrow")
+            requireVisible(next, "the next arrow")
+            picture("card-questions-footer")
+            tap(previous)
+            inView(questions[2], "the previous arrow from no question")
+            tap(next)
+            inView(questions[0], "the next arrow from the last question")
+            tap(By.text("Tuesday"))
+            countReads("2 to answer")
+            tap(count)
+            inView(questions[1], "the count after the first question was answered")
+            pressCtrl(KeyEvent.KEYCODE_J)
+            inView(questions[2], "Ctrl+J from the second question")
+            device.pressKeyCode(KeyEvent.KEYCODE_1)
+            countReads("1 to answer")
+            pressCtrl(KeyEvent.KEYCODE_J, shift = true)
+            pressCtrl(KeyEvent.KEYCODE_J, shift = true)
+            inView(questions[0], "Ctrl+Shift+J twice from the third question")
+        }
+    }
+
+    private fun playableAndSettingsCards() {
+        showCard(home("preview-question-card").getString("title"))
+        requireWordsOnPage(questions[0], "the playable card's first question", 20_000)
+        fact("A playable card counts and steps through its named questions") {
+            requireVisible(count, "the playable card's count", 20_000)
+            countReads("3 to answer")
+            requireVisible(previous, "the previous arrow")
+            requireVisible(next, "the next arrow")
+            picture("preview-card-questions-footer")
+            tap(previous)
+            inView(questions[2], "the previous arrow on a playable card")
+            pressCtrl(KeyEvent.KEYCODE_J)
+            inView(questions[0], "Ctrl+J wraps to the playable card's first question")
+            pressCtrl(KeyEvent.KEYCODE_J, shift = true)
+            inView(questions[2], "Ctrl+Shift+J returns to the playable card's last question")
+            picture("preview-card-questions-stepped")
+        }
+
+        showCard(home("preview-settings-card").getString("title"))
+        fact("Staged settings count as picked") { requireVisible(By.text("2 of 2 picked · 1 changed"), "the settings card's count") }
+        fact("Staged settings show no stepper") {
+            requireAbsent(count, "a stepper count on a settings card")
+            requireAbsent(previous, "a previous arrow on a settings card")
+            requireAbsent(next, "a next arrow on a settings card")
+        }
+        // A shortcut with no question to step to leaves the reply's focus where it was.
+        val reply = reveal(By.res("card-reply"), "the card's reply field")
+        reply.click()
+        requireSoon("The reply never took focus") { device.findObject(By.res("card-reply"))?.isFocused == true }
+        for (shift in listOf(false, true)) {
+            pressCtrl(KeyEvent.KEYCODE_J, shift)
+            fact("A settings-only shortcut leaves focus in the reply (shift $shift)") {
+                requireThat(device.findObject(By.res("card-reply"))?.isFocused == true, "Ctrl${if (shift) "+Shift" else ""}+J moved focus out of the reply")
+            }
+        }
+        back()
+    }
+
+    private fun defaults() {
+        for (command in listOf("default-card", "preview-default-card")) {
+            val fixture = home(command)
+            showCard(fixture.getString("title"))
+            val line = fixture.getString("defaultLine")
+            fact("The skipped select reads its default ($command)") { requireWordsOnPage(line, "the select's default line", 20_000) }
+            fact("The count names one to answer and one default ($command)") {
+                requireVisible(count, "the default card's count", 20_000)
+                countReads("1 to answer · 1 default")
+            }
+            picture(if (command == "default-card") "card-questions-default" else "preview-card-questions-default")
+        }
+    }
+
+    private fun googleChoicesFit() {
+        val google = home("google-question-card")
+        val choices = strings(google.getJSONArray("actions"))
+        requireThat(choices.size == 4, "Gmail's question offers four choices: $choices")
+        showCard(google.getString("title"))
+        requireWordsOnPage(google.getString("question"), "Google's question in the body", 20_000)
+        val screen = Rect(0, 0, device.displayWidth, device.displayHeight)
+        for (id in choices) {
+            val button = reveal(By.res("card-action-$id"), "the button for $id")
+            fact("$id can be tapped") { waitUntilEnabled(By.res("card-action-$id"), "The button for $id") }
+            fact("$id fits the screen") { requireThat(Rect(screen).apply { inset(-1, -1) }.contains(button.visibleBounds), "$id at ${button.visibleBounds} runs past the screen $screen") }
+        }
+        val bounds = choices.map { id -> reveal(By.res("card-action-$id"), "the button for $id").visibleBounds }
+        fact("No two choices cover each other") {
+            for (one in bounds.indices) for (other in one + 1 until bounds.size) {
+                val inner = Rect(bounds[one]).apply { inset(1, 1) }
+                requireThat(!Rect.intersects(inner, bounds[other]), "${choices[one]} at ${bounds[one]} covers ${choices[other]} at ${bounds[other]}")
+            }
+        }
+        picture("card-questions-google-buttons")
+    }
+
+    private fun planNamesCarefulReviewOnlyOnTicks() {
+        val plan = home("plan-careful-card")
+        val approaches = strings(plan.getJSONArray("approaches"))
+        val ticks = strings(plan.getJSONArray("ticks"))
+        val step = plan.getString("step")
+        val fold = plan.getString("fold")
+        val opening = plan.getString("opening")
+        showCard(plan.getString("title"))
+        for (words in approaches + ticks) fact("The plan card shows \"$words\"") { requireWordsOnPage(words, "the plan card's words", 20_000) }
+        fact("Only the ticks name careful review") {
+            val careful = allWords().map { it.first }.filter { it.contains("careful review", ignoreCase = true) }.distinct().sorted()
+            requireThat(careful == ticks.sorted(), "Words naming careful review: $careful, not the ticks $ticks")
+        }
+        fact("The step shows once, in the body only") {
+            requireWordsOnPage(step, "the plan's step")
+            requireThat(allWords().count { it.first == step } == 1, "The step shows ${allWords().count { it.first == step }} times")
+            requireAbsent(By.res("card-required-actions"), "The phone draws the plan's steps above its body too")
+        }
+        fact("Opening, question, ticks, step and fold run top to bottom") {
+            requireWordsOnPage(fold, "the plan's folded section")
+            val words = allWords()
+            val order = listOf(opening, approaches[0], ticks[0], step, fold).map { want -> words.firstOrNull { it.first == want }?.second?.top ?: Int.MIN_VALUE }
+            requireThat(order == order.sorted() && Int.MIN_VALUE !in order, "Opening, question, ticks, step and fold run out of order: $order")
+        }
+        picture("card-questions-plan-careful")
+    }
+
+    private fun batchSetupAddsTheTickedProject() {
+        showCard(home("batch-setup-card").getString("title"))
+        requireWordsOnPage("alpha-service", "the alpha-service row", 20_000)
+        requireWordsOnPage("beta-cli", "the beta-cli row")
+        fact("The batch row carries its note") { requireWordsOnPage("Main service", "alpha-service's note") }
+        picture("card-questions-batch-setup")
+        reveal(By.textStartsWith("Suggested"), "alpha-service's suggested settings").click()
+        reveal(By.text("Quick"), "the Quick rigor in alpha-service's settings").click()
+        reveal(By.text("beta-cli"), "the beta-cli row").click()
+        waitUntilEnabled(By.res("card-action-add"), "Add projects")
+        reveal(By.res("card-action-add"), "Add projects").click()
+        var result = home("batch-setup-result", method = "GET")
+        requireSoon("Batch setup never finished: $result", 20_000) {
+            result = home("batch-setup-result", method = "GET")
+            result.optBoolean("done")
+        }
+        val repos = objects(result.getJSONArray("repos"))
+        fact("Only the ticked project is added, with the chosen setting") {
+            requireThat(repos.size == 1, "Expected only the ticked project to be added: $repos")
+            requireThat(repos[0].optString("name") == "alpha-service" && repos[0].optString("rigor") == "quick", "Added $repos")
+        }
+        val rows = objects(result.getJSONArray("rows"))
+        fact("Both batch rows have their outcome") {
+            requireThat(rows.map { it.optString("name") to it.optString("outcome") } == listOf("alpha-service" to "added", "beta-cli" to "not-ticked"), "Outcomes $rows")
+        }
+    }
+}

@@ -431,12 +431,14 @@ export class AskEnding {
   ): void {
     if (card.awaiting === "answer") return;
     if (response === "close" && card.actions.length > 0) return;
-    const record = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
+    // Only a choice or a settled line reads its task's record: a close answers
+    // without it, and a cold close must not read every covered task (INF-2278).
+    const record = () => (card.taskId ? this.host.tasks.get(card.taskId) : undefined);
     const terminalAnswer =
       card.answering === true &&
       (response === "settled"
-        ? record?.shape?.deliverable === "answer"
-        : response === "choice" && answerTaskChoice(card, record, action));
+        ? record()?.shape?.deliverable === "answer"
+        : response === "choice" && answerTaskChoice(card, record(), action));
     if (
       (response === "choice" || response === "settled") &&
       (card.continues || (card.asking && !terminalAnswer))

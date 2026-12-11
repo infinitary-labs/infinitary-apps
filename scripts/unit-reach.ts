@@ -874,6 +874,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/core.settingsParity.test.ts",
       "src/core/core.wiring.test.ts",
       "src/core/dispatcher.media.test.ts",
+      "src/core/dispatcher.panelReads.test.ts",
       "src/core/dispatcher.placement.test.ts",
       "src/core/forge/signInResume.test.ts",
       "tests/main-thread-waits.test.ts",

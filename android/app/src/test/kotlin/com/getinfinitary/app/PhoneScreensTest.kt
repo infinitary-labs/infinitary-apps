@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -634,6 +635,33 @@ class PhoneScreensTest {
         compose.onNodeWithText(focused["lines"].list.first().text!!).assertIsDisplayed()
         compose.onNodeWithText(dropped.first()).assertDoesNotExist()
         picture("activity-focused")
+    }
+
+    /**
+     * INF-11856, the iPhone's new-card notice: a card that arrives while Tasks is shown is named by the pill under the bar,
+     * a card the project focus holds back included, and the pill's tap opens Home on that card with the focus kept.
+     */
+    @Test fun aNewCardsNoticeOnTasksOpensItOnHomeThroughTheFocus() {
+        val read = projectFocus["cards"].list.filter { it["id"].text == "card-1" || it["id"].text == "card-fm" }
+        val held = projectFocus["cards"].list.single { it["id"].text == "card-5" }
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to projectFocus["board"]!!, PhoneRequest.`notifications`.raw to JsonPrimitive(true)))
+        inReach(computer, cards = JsonArray(read))
+        compose.onNodeWithTag("project-filter").performClick()
+        compose.onNodeWithTag("filter-p-inf").performClick()
+        until { compose.onAllNodesWithTag("focus-row").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("phone-notice").assertDoesNotExist()
+
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to JsonArray(read + held))
+        until { computer.answer(); compose.onAllNodesWithTag("phone-notice").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("phone-notice").assertTextContains("NEW CARD").assertTextContains("Relight the lamp")
+        picture("tasks-new-card-notice")
+
+        compose.onNodeWithTag("phone-notice").performClick()
+        until { compose.onAllNodes(hasTestTag("card-title") and hasText("Relight the lamp")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(PhoneMessages.`phoneCardsPagerPosition`(`position` = "3", `total` = "3")).assertIsDisplayed()
+        compose.onNodeWithTag("focus-row").assertIsDisplayed()
+        compose.onNodeWithTag("phone-notice").assertDoesNotExist()
     }
 
     /**

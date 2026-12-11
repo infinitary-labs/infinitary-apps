@@ -1,5 +1,4 @@
 import { APP_UPDATE_LIVE } from "@shared/appFollow";
-import type { CardAction } from "@shared/cards";
 import {
   computerPresenceOf,
   type DeviceKind,

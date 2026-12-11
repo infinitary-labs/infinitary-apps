@@ -1,5 +1,4 @@
 import { type DeviceView, deviceLabel } from "@shared/devices";
-import { deviceUpdateCardId } from "@shared/deviceUpdateNudge";
 import * as m from "@shared/i18n/messages.generated";
 import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
 import { afterEach, describe, expect, it, vi } from "vitest";

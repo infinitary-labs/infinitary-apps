@@ -500,7 +500,8 @@ export class CrewUpdates {
    * update no longer than a quit would.
    */
   private async cutThere(update: RemoteUpdate, cut: AbortSignal): Promise<"cut"> {
-    if (!cut.aborted) await new Promise((resolve) => cut.addEventListener("abort", resolve, { once: true }));
+    if (!cut.aborted)
+      await new Promise((resolve) => cut.addEventListener("abort", resolve, { once: true }));
     const running = [...update.turns.values()]
       .map(({ task }) => task)
       .filter((task) => task.turn.running);
@@ -725,7 +726,12 @@ export class CrewUpdates {
     limitMs: number,
   ): Promise<UpdateSaveOutcome> {
     const settle = (ms: number, atLimit: "let-go" | "saved") =>
-      update.stops.settle({ current: () => this.localUpdate === update, signal, limitMs: ms, atLimit });
+      update.stops.settle({
+        current: () => this.localUpdate === update,
+        signal,
+        limitMs: ms,
+        atLimit,
+      });
     let outcome = await settle(limitMs, update.now ? "saved" : "let-go");
     if (outcome === "let-go") {
       update.now = true;

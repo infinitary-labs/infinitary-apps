@@ -304,7 +304,12 @@ describe("a computer that runs work saving its crew's work before its update", (
       expect(saveThereFor(home.devices, at.deviceId)).toBeDefined();
       const aborts: string[] = [];
       const ask = home.devices.ask.bind(home.devices);
-      vi.spyOn(home.devices, "ask").mockImplementation((async (deviceId, channel, args, options) => {
+      vi.spyOn(home.devices, "ask").mockImplementation((async (
+        deviceId,
+        channel,
+        args,
+        options,
+      ) => {
         if (channel === "inf:session:abort") aborts.push(deviceId);
         return ask(deviceId, channel, args, options);
       }) as typeof home.devices.ask);

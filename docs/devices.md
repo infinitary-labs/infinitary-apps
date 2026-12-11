@@ -664,6 +664,8 @@ Every computer this Mac can update with nothing asked of the captain is updated 
 It never takes a joined Ubuntu package worker's package route (below, "Updating"): that route is the captain's click alone.
 So a joined Linux computer whose hello says it keeps no copy of its own (`systemPackage`), and an older joined Linux computer whose hello predates saying so either way (`systemPackage: "maybe"`), are never updated by itself: each gets the card at once, with nothing saved or asked there.
 A Linux computer added by its address is updated by itself over Remote Login as before.
+A joined Ubuntu or Fedora package computer whose account may run its package's own updater with no password (`docs/linux-packages.md`, "Updates with no password") says neither `systemPackage` nor `canKeepCopy` in its hello (`HomeLink`'s `updatesItself`), so it is updated by itself over the connection like any computer that keeps its own copy: its update order runs `sudo -n` with that updater and its own version's channel, alpha for an alpha and otherwise stable, which installs that channel's newest published package, and answers `{ restarts }` as a kept copy's update does (`src/core/helper/run.ts`).
+That newest may be newer than this Mac's version, and the computer then lists as newer; one whose channel publishes nothing newer than it runs refuses with what the updater said, and gets the card.
 The card below asks the captain instead when this Mac cannot do it alone:
 
 - **A joined Linux computer that waits for a click.**
@@ -1674,6 +1676,7 @@ A joined Linux computer that cannot keep its own copy may still run work from In
 From contract change `package-install-order` its hello names its package kind (`packageKind`, from the package's own `resources/package-type`).
 A computer whose hello says `systemPackage`, names `deb` and lists the change can take the package install order, `inf:package:install` (`packageOrders`, `src/shared/workUpdate.ts`; `installPackageOverConnection`, `src/core/devices/packageOverConnection.ts`).
 Devices lists it with `packageOrder`, and its row says Match "asks for the password of its account there, then installs the new package over this connection, with no Remote Login."
+Beside that password question and in the row, Devices shows the one line that lets its updates install with no password, with Copy, to run once at that computer (`devicesPasswordFreeLine`); once run there, the computer's next hello drops `systemPackage`, and it is updated by itself as above ("Updating by itself").
 
 1. A click on Match, or the card's Update it, which opens Devices, sends `connection` with `packageFallback`.
    Before anything there is saved or paused, the home answers the password question (`asks: "password"`, `for: "update"`, `connection: true`), which Devices shows in that computer's row with the words of Remote Login's password question.

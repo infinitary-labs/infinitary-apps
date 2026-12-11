@@ -210,6 +210,16 @@ export class CrewStarts {
   >();
 
   /**
+   * Tasks named for a computer whose person said Not now to their start, so
+   * each waits in the backlog for a Start. That Start can meet the same Not
+   * now still standing there (`LOCAL_NOT_NOW_MS`), which asks nothing: the
+   * task then stays in line and tries again at each sweep until it ends and
+   * the person is asked. Kept until it starts or its person is asked; kept in
+   * memory, so after a restart such a refusal holds it again.
+   */
+  private readonly heldAfterNotNow = new Set<string>();
+
+  /**
    * Whether a lost start still needs the computer it lost: the task still
    * runs there, or its brief still reads that source's live work there
    * (`CrewBrief.liveSources`). One whose need changed - its Runs on moved,
@@ -795,6 +805,7 @@ export class CrewStarts {
         },
       );
       this.captainStarts.delete(taskId);
+      this.heldAfterNotNow.delete(taskId);
       personal?.beginLiveTask(taskId);
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);
@@ -810,7 +821,8 @@ export class CrewStarts {
       // began. While it waits, it goes back in line with the refusal's
       // words. After Not now, Automatic placement chooses another computer
       // for it; a task named for that computer waits in the backlog for the
-      // captain's Start, so the person there is not asked again on its own.
+      // captain's Start, so the person there is not asked again on its own
+      // (`heldAfterNotNow`).
       const yes = current && placed && !updateFirst ? localYesRefusalOf(caught) : undefined;
       if (yes) {
         await task.unsubscribe?.();
@@ -827,15 +839,19 @@ export class CrewStarts {
               "ended",
             );
         }
-        const held = refused && !automatic;
+        // A Start after Not now that met it still standing tries again, unasked so far.
+        const startedAgain = refused && this.heldAfterNotNow.has(taskId);
+        const held = refused && !automatic && !startedAgain;
+        if (held) this.heldAfterNotNow.add(taskId);
+        else if (!refused) this.heldAfterNotNow.delete(taskId);
         const line = held
           ? saidLine(said("localYesHeldOn", { computer: yes.refusal.computer }))
-          : {
-              text: yes.message,
-              said: refused
-                ? said("localYesRefusedOn", { computer: yes.refusal.computer })
-                : said("localYesWaitingOn", { computer: yes.refusal.computer }),
-            };
+          : refused && !startedAgain
+            ? {
+                text: yes.message,
+                said: said("localYesRefusedOn", { computer: yes.refusal.computer }),
+              }
+            : saidLine(said("localYesWaitingOn", { computer: yes.refusal.computer }));
         this.core.options.tasks.starts.returnStart(taskId, {
           kind: "retry",
           ...line,

@@ -138,3 +138,68 @@ it("moves a running task to the backlog after Not now, and gives its words again
   expect(crewmate.promptCalls.at(-1)).toContain("Keep the old meter too.");
   expect(supervisor.facts.laneHold(taskId)).toBeUndefined();
 });
+
+/**
+ * A Start within the 10 minutes a Not now stands at that computer
+ * (`LOCAL_NOT_NOW_MS`) meets that same Not now, which asks nothing there: the
+ * task stays out of the backlog and tries again at each sweep until the Not
+ * now ends and the person there is asked. A Not now said to that ask holds
+ * it in the backlog again (docs/managed-policy.md, "A yes on this computer").
+ */
+it("keeps a task started inside a standing Not now trying until its person is asked", async () => {
+  const crewmate = fakeCrewmate();
+  const { supervisor, tasks } = setup(crewmate);
+  const { taskId } = await supervisor.intake.commission({ title: "Meter", intent: intentOf("go") });
+  await tick();
+  crewmate.finishPrompt();
+  await tick();
+
+  // The computer's gate, as `LocalYes.gate` answers: refused while the Not now stands, then it asks.
+  const prompt = crewmate.prompt;
+  const notNowEnds = Date.now() + 10 * 60_000;
+  let answer: "first not now" | "waiting" | "not now again" | "allowed" = "first not now";
+  let asked = 0;
+  crewmate.prompt = (text, images, order) => {
+    if (answer === "allowed") return prompt(text, images, order);
+    crewmate.promptCalls.push(text);
+    const standing =
+      answer === "not now again" || (answer === "first not now" && Date.now() < notNowEnds);
+    const state = standing ? "refused" : "waiting";
+    if (state === "waiting") asked += 1;
+    return Promise.reject(new LocalYesRefusal({ kind: "local-yes", state, computer: "Mac mini" }));
+  };
+  await supervisor.steer.steerFromCrewmateTab(taskId, "Keep the old meter too.");
+  await tick();
+  expect(tasks.get(taskId)?.backlogSince).toEqual(expect.any(Number));
+
+  // The captain starts it at once: the Not now still stands, so it waits out of the backlog.
+  const tried = crewmate.promptCalls.length;
+  await supervisor.starts.startQueuedNow(taskId);
+  await tick();
+  expect(crewmate.promptCalls).toHaveLength(tried + 1);
+  expect(tasks.get(taskId)?.backlogSince).toBeNull();
+  expect(tasks.timeline(taskId).at(-1)?.text).toBe("Waiting for a yes on Mac mini.");
+  vi.setSystemTime(Date.now() + 60_000);
+  await supervisor.watch.sweepTaskLane(taskId, Date.now());
+  await tick();
+  expect(crewmate.promptCalls).toHaveLength(tried + 2);
+  expect(tasks.get(taskId)?.backlogSince).toBeNull();
+  expect(asked).toBe(0);
+
+  // The Not now ends: the next sweep asks the person there once.
+  answer = "waiting";
+  vi.setSystemTime(notNowEnds + 60_000);
+  await supervisor.watch.sweepTaskLane(taskId, Date.now());
+  await tick();
+  expect(asked).toBe(1);
+
+  // They say Not now to that ask: the task waits in the backlog again.
+  answer = "not now again";
+  vi.setSystemTime(Date.now() + 60_000);
+  await supervisor.watch.sweepTaskLane(taskId, Date.now());
+  await tick();
+  expect(tasks.get(taskId)?.backlogSince).toEqual(expect.any(Number));
+  expect(tasks.timeline(taskId).at(-1)?.text).toBe(
+    "Not now, said the person at Mac mini. This task waits in the backlog until you start it.",
+  );
+});

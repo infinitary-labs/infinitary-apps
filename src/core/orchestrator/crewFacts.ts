@@ -181,10 +181,18 @@ export class CrewFacts {
    * refusal they last heard: `held` holds the lane until the next sweep
    * tries the words again, so a refusal is not asked again at once; after
    * Not now, only a Start tries them again (`startedAfterYesWait`).
+   * `started` marks words a Start sent after Not now and the person there
+   * has not been asked about yet; `said` that the wait for that was said.
    */
   private readonly yesWaits = new Map<
     string,
-    { computer: string; state: LocalYesRefusalShape["state"]; held: boolean }
+    {
+      computer: string;
+      state: LocalYesRefusalShape["state"];
+      held: boolean;
+      started: boolean;
+      said: boolean;
+    }
   >();
   /** The lane rows whose pictures were already said to be unavailable. */
   private blockedPictureRows = new Set<number>();
@@ -531,13 +539,31 @@ export class CrewFacts {
 
   /**
    * A turn's words were refused for want of the yes at its computer: the
-   * lane holds them until its next sweep. Answers whether this refusal is
-   * new to the task, so its timeline says so once, not at each try.
+   * lane holds them until its next sweep. `fresh` says whether this wait is
+   * new to the task, so its timeline says so once, not at each try. `notNow`
+   * says the person there said Not now to these words, so the task waits
+   * for a Start. Words a Start sent meet the same Not now while it still
+   * stands there (`LOCAL_NOT_NOW_MS`), which asks nothing: they keep trying
+   * at each sweep until it ends and the person is asked; a Not now said
+   * after that ask holds them again.
    */
-  waitForYes(taskId: string, refusal: LocalYesRefusalShape): boolean {
+  waitForYes(taskId: string, refusal: LocalYesRefusalShape): { fresh: boolean; notNow: boolean } {
     const before = this.yesWaits.get(taskId);
-    this.yesWaits.set(taskId, { computer: refusal.computer, state: refusal.state, held: true });
-    return before?.computer !== refusal.computer || before.state !== refusal.state;
+    const started = before?.started === true && refusal.state === "refused";
+    this.yesWaits.set(taskId, {
+      computer: refusal.computer,
+      state: refusal.state,
+      held: true,
+      started,
+      said: started,
+    });
+    return {
+      fresh:
+        before?.computer !== refusal.computer ||
+        before.state !== refusal.state ||
+        (started && !before.said),
+      notNow: refusal.state === "refused" && !started,
+    };
   }
 
   /**
@@ -547,13 +573,15 @@ export class CrewFacts {
    */
   sweptYesWait(taskId: string): void {
     const yes = this.yesWaits.get(taskId);
-    if (yes?.state === "waiting") yes.held = false;
+    if (yes && (yes.state === "waiting" || yes.started)) yes.held = false;
   }
 
   /** A Start of the task tries its refused words again, which asks the person there again. */
   startedAfterYesWait(taskId: string): void {
     const yes = this.yesWaits.get(taskId);
-    if (yes) yes.held = false;
+    if (!yes) return;
+    yes.held = false;
+    if (yes.state === "refused") Object.assign(yes, { started: true, said: false });
   }
 
   /** Its computer took the turn's words: a later refusal is said again. */

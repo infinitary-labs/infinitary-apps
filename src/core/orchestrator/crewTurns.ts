@@ -392,8 +392,8 @@ export class CrewTurns {
       const yes = localYesRefusalOf(caught);
       if (yes && !task.turn.pause && !task.turn.closing) {
         task.turn.hold({ unstarted: true, notOpen: true });
-        const fresh = this.core.facts.waitForYes(task.id, yes.refusal);
-        if (yes.refusal.state === "refused") {
+        const wait = this.core.facts.waitForYes(task.id, yes.refusal);
+        if (wait.notNow) {
           const moved = this.core.options.tasks.starts.setQueued(task.id, "unqueue-task", {
             actor: "host",
             line: saidLine(said("localYesHeldOn", { computer: yes.refusal.computer })),
@@ -404,7 +404,7 @@ export class CrewTurns {
             this.core.facts.broadcastCrewCounts();
             this.core.intake.graphChanged();
           }
-        } else if (fresh) {
+        } else if (wait.fresh) {
           const fact = said("localYesWaitingOn", { computer: yes.refusal.computer });
           this.core.options.tasks.note(task.id, englishOf(fact), {
             news: true,

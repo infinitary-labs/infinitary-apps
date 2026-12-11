@@ -109,7 +109,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   // small request at a time from this computer's own window and commands.
   "src/shared/localYes.ts": {
     LOCAL_YES_ASKS_MAX: physical(
-      "an order past 32 waiting asks is refused as Not now, not asked; the person answers or ends what waits, or the home tries again later",
+      "an order past 32 waiting asks is refused as Not now, not asked; the person answers or ends what waits, and a task refused that way waits in the backlog for the captain's Start, as after Not now",
     ),
   },
   "src/core/policy/localYesDoor.ts": {

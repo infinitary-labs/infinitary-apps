@@ -17,7 +17,7 @@ fakeCrewTimersEachTest();
  * on this computer"): after the person at a computer says Not now to a
  * running task's words, nothing gives that task's words to that computer
  * again, whatever wakes or steers it, until the captain's Start; the Start
- * gives every word that waited, once.
+ * gives each message that waited exactly as many times as it was sent.
  *
  * A bounded check on the real host (a CrewSupervisor through the crew
  * harness): every sequence of one or two of the events that deliver a
@@ -108,9 +108,10 @@ describe("a running task after Not now at its computer", () => {
       await tick();
       expect(h.tasks.get(taskId)?.backlogSince).toBeNull();
       const given = crewmate.promptCalls.slice(asked).join("\n");
-      for (const words of ["Keep the old meter too.", ...events.flatMap((e) => e.words ?? [])])
-        expect(given).toContain(words);
-      expect(crewmate.promptCalls.length).toBeGreaterThan(asked);
+      // Each message arrives as many times as it was sent: no more, no fewer.
+      const sent = ["Keep the old meter too.", ...events.flatMap((e) => e.words ?? [])];
+      for (const words of new Set(sent))
+        expect(given.split(words).length - 1, words).toBe(sent.filter((w) => w === words).length);
     },
   );
 });

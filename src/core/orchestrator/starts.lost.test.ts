@@ -599,6 +599,31 @@ describe("a start on a computer that waits for its person's yes", () => {
     expect(h.tasks.get(h.taskId)?.status).toBe("active");
   });
 
+  it("keeps a task started inside a standing Not now in line until its person is asked", async () => {
+    const h = await placedTask();
+    h.prepare.mockRejectedValueOnce(refusal("refused"));
+    await h.supervisor.starts.dispatchQueuedTask(h.taskId);
+    expect(h.tasks.get(h.taskId)?.startPolicy).toBe("on-request");
+
+    // The captain starts it while that Not now still stands there, which refuses it unasked.
+    h.tasks.starts.setQueued(h.taskId, "queue-task", { actor: "captain" });
+    h.prepare.mockRejectedValueOnce(refusal("refused"));
+    await h.supervisor.starts.dispatchQueuedTask(h.taskId);
+    expect(h.tasks.get(h.taskId)).toMatchObject({ status: "open", startPolicy: "when-ready" });
+    expect(h.tasks.timeline(h.taskId).at(-1)?.text).toBe(`Waiting for a yes on ${NAME}.`);
+    expect(h.tasks.graph.listReady().map((row) => row.id)).toContain(h.taskId);
+
+    // It ends and the person is asked; a Not now to that ask holds it in the backlog again.
+    h.prepare.mockRejectedValueOnce(refusal("waiting"));
+    await h.supervisor.starts.dispatchQueuedTask(h.taskId);
+    h.prepare.mockRejectedValueOnce(refusal("refused"));
+    await h.supervisor.starts.dispatchQueuedTask(h.taskId);
+    expect(h.tasks.get(h.taskId)).toMatchObject({ status: "open", startPolicy: "on-request" });
+    expect(h.tasks.timeline(h.taskId).at(-1)?.text).toBe(
+      `Not now, said the person at ${NAME}. This task waits in the backlog until you start it.`,
+    );
+  });
+
   /**
    * A bounded check of the same rule on the real host: every sequence of one
    * or two of the events that start or wake a task - the gate sweep that

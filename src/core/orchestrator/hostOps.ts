@@ -812,7 +812,8 @@ export class HostOps {
       ...(basis ? { basis } : {}),
     });
     if (!left) return `${handle} is not in the backlog.`;
-    // Words its computer refused after Not now go with this Start, which asks the person there again.
+    // Words its computer refused after Not now go with this Start, which asks the person there again,
+    // once that Not now has ended (`CrewFacts.waitForYes`).
     this.core.facts.startedAfterYesWait(record.id);
     this.core.steer.announceReach(record.id);
     const line = this.core.options.inbox.enqueue(record.id, backlogLeftLine(actor, basis));

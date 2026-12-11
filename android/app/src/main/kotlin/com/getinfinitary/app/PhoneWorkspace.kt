@@ -144,6 +144,9 @@ fun PhoneWorkspace(
     // record, the workspace itself takes focus so its shortcuts keep working. An open record takes focus itself, inside
     // the workspace, so its own keys (Ctrl+C, Escape) and the workspace's both reach it.
     val keys = remember { FocusRequester() }
+    // Filter opened from the keys starts on its checked row, for the arrows to move from; opened by a tap it does not.
+    var filterFromKeys by remember { mutableStateOf(false) }
+    fun openFilter(fromKeys: Boolean) { filterFromKeys = fromKeys; sheet = PhoneSheet.Filter }
     val draft = rememberMessageDraft()
     // Each press of the find key asks the list to open its search and take focus, even when Tasks is already shown.
     var findAsked by remember { mutableIntStateOf(0) }
@@ -192,7 +195,7 @@ fun PhoneWorkspace(
                     true
                 }
                 command && event.isShiftPressed && event.key == Key.F -> { find(); true }
-                command && event.isShiftPressed && event.key == Key.P && focus.offered -> { sheet = PhoneSheet.Filter; true }
+                command && event.isShiftPressed && event.key == Key.P && focus.offered -> { openFilter(fromKeys = true); true }
                 command && event.key == Key.Comma -> { sheet = PhoneSheet.Settings; true }
                 command && event.key == Key.I -> { sheet = PhoneSheet.Computer; true }
                 // Escape closes what is on top: a record; a sheet closes itself. With nothing open it does nothing,
@@ -232,7 +235,7 @@ fun PhoneWorkspace(
         Column(Modifier.fillMaxSize().hazeSource(haze).safeDrawingPadding()) {
             Spacer(Modifier.height(TOP_BAR))
             ReachLine(session, reach) { sheet = PhoneSheet.Computer }
-            FocusRow(session, focus) { sheet = PhoneSheet.Filter }
+            FocusRow(session, focus) { openFilter(fromKeys = false) }
             if (wide) {
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                     Column(Modifier.width(380.dp).fillMaxHeight().background(palette.panel).testTag("phone-sidebar")) {
@@ -287,7 +290,7 @@ fun PhoneWorkspace(
             }
             if (focus.offered) {
                 IconButton(
-                    onClick = { sheet = PhoneSheet.Filter },
+                    onClick = { openFilter(fromKeys = false) },
                     modifier = Modifier.size(48.dp).floating(haze, CircleShape, palette, frosted, over("project-filter", 24.dp)).testTag("project-filter")
                         .semantics { contentDescription = PhoneMessages.`phoneFilterTitle`() },
                 ) {
@@ -316,7 +319,7 @@ fun PhoneWorkspace(
         PhoneSheet.None -> {}
         PhoneSheet.Settings -> SettingsSheet(home, session, appearance, frosted, onClose = { sheet = PhoneSheet.None })
         PhoneSheet.Computer -> ComputerSheet(home, session, frosted, onClose = { sheet = PhoneSheet.None })
-        PhoneSheet.Filter -> FilterSheet(session, focus, frosted, onClose = { sheet = PhoneSheet.None })
+        PhoneSheet.Filter -> FilterSheet(session, focus, frosted, filterFromKeys, onClose = { sheet = PhoneSheet.None })
         PhoneSheet.Conversation -> ConversationSheet(session, focus, frosted, onClose = { sheet = PhoneSheet.None })
     }
 }
@@ -338,7 +341,7 @@ private fun HomeColumn(
 ) {
     Column(modifier.fillMaxHeight().imePadding()) {
         HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f))
-        MessageBox(session, draft, haze, frosted, over, openConversation)
+        MessageBox(session, draft, focus, haze, frosted, over, openConversation)
     }
 }
 

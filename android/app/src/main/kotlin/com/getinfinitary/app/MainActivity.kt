@@ -71,14 +71,14 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         started = true
-        home.front()
+        home.windowStarted()
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
     }
 
     override fun onStop() {
         started = false
         getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network)
-        home.back()
+        home.windowStopped()
         super.onStop()
     }
 }

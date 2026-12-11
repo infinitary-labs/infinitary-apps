@@ -130,7 +130,7 @@ Text size follows the system font scale into cards through `text-scale`, and the
 | --- | --- |
 | Ctrl+1, Ctrl+2, Ctrl+3 | Home, Tasks, Activity |
 | Ctrl+Shift+F | Search Tasks |
-| Ctrl+Shift+P | The project filter |
+| Ctrl+Shift+P | The project filter, on its checked row: the arrows move and Enter picks |
 | Ctrl+, | Settings |
 | Ctrl+I | Your computer |
 | Ctrl+Enter | Send the message box or the Steer box |

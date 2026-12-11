@@ -541,7 +541,14 @@ type RegistryKeyRead = {
 /** A subkey value's name in a list: 1, 2, 3, as Chrome's policies number them. */
 const LIST_ENTRY = /^[1-9][0-9]*$/;
 
-const REMOTE_ACCESS_LIST_KEY: keyof typeof POLICY_KEY_RULES = "allowRemoteAccess";
+/**
+ * The list keys the Group Policy templates write, which the editor empties
+ * rather than removes (docs-site/public/policy/Infinitary.admx).
+ */
+const TEMPLATE_LIST_KEYS: ReadonlySet<string> = new Set([
+  "allowRemoteAccess" satisfies keyof typeof POLICY_KEY_RULES,
+  POLICY_SIGNING_KEYS_KEY,
+]);
 
 /**
  * A registry key's values as the policy reads them: a REG_DWORD of 0 or 1
@@ -550,8 +557,9 @@ const REMOTE_ACCESS_LIST_KEY: keyof typeof POLICY_KEY_RULES = "allowRemoteAccess
  * 1, 2, 3... is a list in their order, as Chrome's policies write one, a
  * subkey whose values are all REG_MULTI_SZ is named lists (`autoReview`),
  * each value one list by its name, and a subkey whose values are all
- * REG_DWORD of 0 or 1 is a map of locks by value name. An `allowRemoteAccess`
- * subkey with no value is no list. Each item is
+ * REG_DWORD of 0 or 1 is a map of locks by value name. A template list's
+ * subkey with no value sets nothing, as Chrome's policies read an empty list
+ * key. Each item is
  * trimmed, as `reg`
  * prints it, so both readers give the same list; PowerShell reports an
  * expandable string as a string, and Constrained Language Mode cannot tell
@@ -592,9 +600,8 @@ export function registryPolicyObject(read: RegistryKeyRead): Record<string, unkn
     }
     // The Local Group Policy Editor's Disabled, and an Enabled list with no
     // line, both save a lone delete-every-value entry, which empties the key
-    // a list applied earlier left. That empty key limits nothing, as no key
-    // does (docs/managed-policy.md, "Remote access by kind").
-    if (entries.size === 0 && name === REMOTE_ACCESS_LIST_KEY) continue;
+    // a list applied earlier left; that key sets nothing, as no key does.
+    if (entries.size === 0 && TEMPLATE_LIST_KEYS.has(name)) continue;
     const items: [number, string][] = [];
     const locks: Record<string, boolean> = {};
     for (const [entry, value] of entries)

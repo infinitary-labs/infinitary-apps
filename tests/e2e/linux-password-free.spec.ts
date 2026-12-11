@@ -50,8 +50,8 @@ function debBuild(version: string) {
 /**
  * Stand-in `sudo` and `pkexec` in one folder (INFINITARY_UPDATE_ROOT_COMMANDS):
  * `pkexec … on` writes the rule as the package's command does, `sudo -n … off`
- * removes it, `sudo -n -k -l` answers whether it stands, and the updater
- * installs the offered version. Every call is logged.
+ * removes it, `sudo -n -k <updater> check` answers whether it stands, and
+ * the updater installs the version it is given. Every call is logged.
  */
 function rootCommands() {
   const dir = scratchDir("fm-password-free-root-");
@@ -62,9 +62,9 @@ function rootCommands() {
   writeFileSync(
     join(dir, "sudo"),
     script(`case "$*" in
-  "-n -k -l ${ROOT_UPDATER} "*) [ -e '${rule}' ] ;;
+  "-n -k ${ROOT_UPDATER} check") [ -e '${rule}' ] ;;
   "-n ${ALLOW_UPDATES} off") rm -f '${rule}' ;;
-  "-n ${ROOT_UPDATER} "*) [ -e '${rule}' ] && echo "infinitary:installed=${OFFERED}" ;;
+  "-n ${ROOT_UPDATER} "*) [ -e '${rule}' ] && echo "infinitary:installed=$4" ;;
   *) exit 1 ;;
 esac`),
     { mode: 0o755 },
@@ -178,7 +178,7 @@ test("a deb copy's updates with no password: the yes, Turn off, and a far window
     expect(root.allowed()).toBe(false);
     expect(root.calls()).toContain(`sudo -n ${ALLOW_UPDATES} off`);
     // Nothing ran the updater or asked for a password on its own.
-    expect(root.calls().filter((call) => !call.startsWith("sudo -n -k -l "))).toEqual([
+    expect(root.calls().filter((call) => call !== `sudo -n -k ${ROOT_UPDATER} check`)).toEqual([
       `sudo -n ${ALLOW_UPDATES} off`,
     ]);
   } finally {

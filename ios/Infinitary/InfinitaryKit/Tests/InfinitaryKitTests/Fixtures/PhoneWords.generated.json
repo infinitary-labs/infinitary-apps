@@ -6382,6 +6382,7 @@
   {"said":{"m":"updateRootNoBuild"},"words":"The release source names no package this computer can install, so nothing was installed."},
   {"said":{"m":"updateRootNoPrompt"},"words":"This computer could not ask for your password, so nothing was installed."},
   {"said":{"m":"updateRootNoSudo"},"words":"This computer has no sudo, so updates keep asking for your password. Nothing was installed."},
+  {"said":{"m":"updateRootNotNewest","a":{"version":"‹version›"}},"words":"Version ‹version› is no longer the newest on this channel, so nothing was installed. Check for updates again."},
   {"said":{"m":"updateRootNothingNewer"},"words":"The release source publishes nothing newer on this channel now, so nothing was installed."},
   {"said":{"m":"updateRootPromptClosed"},"words":"The password prompt was closed, so nothing was installed."},
   {"said":{"m":"updateRootRuleRefused"},"words":"This computer's sudo refused the rule, so updates keep asking for your password. Nothing was installed."},

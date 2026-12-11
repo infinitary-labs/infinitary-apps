@@ -14,9 +14,10 @@ import { rootInstallScript } from "./rootInstall";
 // tests/fixtures/updater-harness.py, which stands in only its network, root
 // install, chip and kind file:
 //
-// 1. It installs only a version the release source published for its channel,
-//    newer than the installed one, from that release's own folder, and only
-//    bytes matching the published SHA-256.
+// 1. It installs only the version it was given, when the release source
+//    publishes it as its channel's newest and it is newer than the installed
+//    one, from that release's own folder, and only bytes matching the
+//    published SHA-256.
 // 2. No argument or environment value changes where it downloads from.
 
 // Integration budget (docs/test-cohorts.md): each describe runs the program in Python.
@@ -95,6 +96,8 @@ function buildsFile(
  * channel carries.
  */
 const INSTALLED = ["0.8.20", "0.8.20-alpha.3"] as const;
+/** A version both channels carry and newer than both installed ones, other than `version`. */
+const otherThan = (version: string) => (version === "0.9.0" ? "0.8.21" : "0.9.0");
 const PUBLISHED: { version: string; stable: boolean | null; newer: [boolean, boolean] }[] = [
   { version: "0.8.19", stable: true, newer: [false, false] },
   { version: "0.8.20", stable: true, newer: [false, true] },
@@ -141,8 +144,9 @@ const CHECKSUMS: { name: string; sha256: string }[] = [
 
 describe("the package's own updater, as the package renders it", () => {
   // Bounded check: every installed version × published version × channel ×
-  // address × checksum × served bytes below, on a deb, 9,216 cases.
-  it("installs only a version its channel published, newer than its own, from that release, matching its SHA-256", () => {
+  // version given × address × checksum × served bytes below, on a deb,
+  // 18,432 cases.
+  it("installs only the version given, when its channel publishes it as newest, newer than its own, from that release, matching its SHA-256", () => {
     let installed = 0;
     for (const [at, own] of INSTALLED.entries()) {
       const program = rendered(own);
@@ -151,32 +155,38 @@ describe("the package's own updater, as the package renders it", () => {
       const bytes: string[] = [];
       for (const published of PUBLISHED)
         for (const channel of ["stable", "alpha"] as const)
-          for (const address of ADDRESSES)
-            for (const checksum of CHECKSUMS)
-              for (const served of [PACKAGE, TAMPERED]) {
-                const kind = "deb";
-                cases.push({
-                  argv: ["infinitary-update", channel],
-                  env: {},
-                  machine: "x86_64",
-                  kind,
-                  builds: buildsFile(channel, published.version, "x64", kind, {
-                    url: address.url(published.version, kind),
-                    sha256: checksum.sha256,
-                  }),
-                  served: hex(served),
-                });
-                const carried =
-                  published.stable === true || (published.stable === false && channel === "alpha");
-                // The bytes served match the SHA-256 the builds file names.
-                const matches =
-                  (checksum.name === "published" && served === PACKAGE) ||
-                  (checksum.name === "another file's" && served === TAMPERED);
-                const installs =
-                  carried && published.newer[at] && address.name === "own" && matches;
-                expected.push(installs ? published.version : null);
-                bytes.push(served);
-              }
+          for (const given of [published.version, otherThan(published.version)])
+            for (const address of ADDRESSES)
+              for (const checksum of CHECKSUMS)
+                for (const served of [PACKAGE, TAMPERED]) {
+                  const kind = "deb";
+                  cases.push({
+                    argv: ["infinitary-update", channel, given],
+                    env: {},
+                    machine: "x86_64",
+                    kind,
+                    builds: buildsFile(channel, published.version, "x64", kind, {
+                      url: address.url(published.version, kind),
+                      sha256: checksum.sha256,
+                    }),
+                    served: hex(served),
+                  });
+                  const carried =
+                    published.stable === true ||
+                    (published.stable === false && channel === "alpha");
+                  // The bytes served match the SHA-256 the builds file names.
+                  const matches =
+                    (checksum.name === "published" && served === PACKAGE) ||
+                    (checksum.name === "another file's" && served === TAMPERED);
+                  const installs =
+                    given === published.version &&
+                    carried &&
+                    published.newer[at] &&
+                    address.name === "own" &&
+                    matches;
+                  expected.push(installs ? published.version : null);
+                  bytes.push(served);
+                }
       const answers = runCases(program, cases);
       for (const [index, answer] of answers.entries()) {
         const version = expected[index];
@@ -208,7 +218,7 @@ describe("the package's own updater, as the package renders it", () => {
       kind: "deb" | "rpm",
       own: "deb" | "rpm",
     ): Case => ({
-      argv: ["infinitary-update", "stable"],
+      argv: ["infinitary-update", "stable", "0.8.21"],
       env: {},
       machine,
       kind: own,
@@ -273,6 +283,9 @@ const WORDS = [
   "--source",
   "",
   "stable ",
+  "check",
+  "0.8.21",
+  "0.8.21 ",
   ...ELSEWHERE,
 ];
 const NAMES = [
@@ -316,13 +329,13 @@ describe("where the package's own updater downloads from", () => {
     const cases: Case[] = [];
     for (let index = 0; index < 1000; index++) {
       const argv = ["infinitary-update"];
-      // Over half pass one allowed channel alone, so the environment meets a
-      // run that downloads; a quarter follow it with a flag naming another
-      // source; the rest are any words.
+      // Over half pass one allowed channel and its newest version, so the
+      // environment meets a run that downloads; a quarter follow them with a
+      // flag naming another source; the rest are any words.
       const shape = random.next();
-      if (shape < 0.55) argv.push(random.pick(CHANNELS));
+      if (shape < 0.55) argv.push(random.pick(CHANNELS), "0.8.21");
       else if (shape < 0.8)
-        argv.push(random.pick(CHANNELS), random.pick(FLAGS), random.pick(ELSEWHERE));
+        argv.push(random.pick(CHANNELS), "0.8.21", random.pick(FLAGS), random.pick(ELSEWHERE));
       else
         for (let count = Math.floor(random.next() * 4); count > 0; count--)
           argv.push(random.pick(WORDS));
@@ -336,8 +349,14 @@ describe("where the package's own updater downloads from", () => {
     for (const [index, answer] of answers.entries()) {
       const { argv, env } = cases[index] as Case;
       const described = JSON.stringify({ argv, env, answer });
-      const channelOnly = argv.length === 2 && (argv[1] === "stable" || argv[1] === "alpha");
-      if (!channelOnly) {
+      if (argv.length === 2 && argv[1] === "check") {
+        expect(answer.code, described).toBe(0);
+        expect(answer.opened, described).toEqual([]);
+        continue;
+      }
+      const installs =
+        argv.length === 3 && (argv[1] === "stable" || argv[1] === "alpha") && argv[2] === "0.8.21";
+      if (!installs) {
         expect(answer.code, described).toBe(2);
         expect(answer.opened, described).toEqual([]);
         continue;

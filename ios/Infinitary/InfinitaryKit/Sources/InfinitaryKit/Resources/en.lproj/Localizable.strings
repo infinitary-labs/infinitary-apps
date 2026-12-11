@@ -6940,6 +6940,7 @@
 "updateRootNoBuild" = "The release source names no package this computer can install, so nothing was installed.";
 "updateRootNoPrompt" = "This computer could not ask for your password, so nothing was installed.";
 "updateRootNoSudo" = "This computer has no sudo, so updates keep asking for your password. Nothing was installed.";
+"updateRootNotNewest" = "Version %1$@ is no longer the newest on this channel, so nothing was installed. Check for updates again.";
 "updateRootNothingNewer" = "The release source publishes nothing newer on this channel now, so nothing was installed.";
 "updateRootPromptClosed" = "The password prompt was closed, so nothing was installed.";
 "updateRootRuleRefused" = "This computer's sudo refused the rule, so updates keep asking for your password. Nothing was installed.";

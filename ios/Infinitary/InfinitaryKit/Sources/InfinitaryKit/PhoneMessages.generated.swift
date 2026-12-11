@@ -7189,6 +7189,7 @@ public enum PhoneMessages {
     public static func `updateRootNoBuild`() -> String { PhoneWords.format("updateRootNoBuild", []) }
     public static func `updateRootNoPrompt`() -> String { PhoneWords.format("updateRootNoPrompt", []) }
     public static func `updateRootNoSudo`() -> String { PhoneWords.format("updateRootNoSudo", []) }
+    public static func `updateRootNotNewest`(`version`: String) -> String { PhoneWords.format("updateRootNotNewest", [`version`]) }
     public static func `updateRootNothingNewer`() -> String { PhoneWords.format("updateRootNothingNewer", []) }
     public static func `updateRootPromptClosed`() -> String { PhoneWords.format("updateRootPromptClosed", []) }
     public static func `updateRootRuleRefused`() -> String { PhoneWords.format("updateRootRuleRefused", []) }
@@ -14539,6 +14540,7 @@ extension PhoneWords {
         "updateRootNoBuild": [],
         "updateRootNoPrompt": [],
         "updateRootNoSudo": [],
+        "updateRootNotNewest": ["version"],
         "updateRootNothingNewer": [],
         "updateRootPromptClosed": [],
         "updateRootRuleRefused": [],

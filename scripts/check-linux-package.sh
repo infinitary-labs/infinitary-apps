@@ -253,10 +253,12 @@ container_without_sandbox() {
 # password"): the package's own updater and the command that allows it are
 # root's and writable by nobody else; the yes, given as the app gives it
 # through pkexec, writes a rule sudo reads that lets that account run the
-# updater with a channel and nothing more; Turn off removes the rule with no
+# updater with its check word or a channel and a version, which the updater
+# itself checks, and nothing more; Turn off removes the rule with no
 # password; removing the package removes a rule left on; and, with the
-# package installed again and allowed, the updater runs with no password and
-# installs its channel's newest published package or says nothing is newer.
+# package installed again and allowed, the updater runs with no password,
+# refuses a version that is not its channel's newest, and installs the newest
+# published package or says nothing is newer.
 # The account is a test one, tester. It runs after the journey, as the
 # updater may replace the package with a published one.
 UPDATER_DIR=/opt/infinitary/resources/updater
@@ -271,29 +273,46 @@ channel=stable; case "$VERSION" in *-alpha.*) channel=alpha ;; esac
 id tester >/dev/null 2>&1 || useradd -m tester
 uid="$(id -u tester)"
 as_tester() { su tester -s /bin/bash -c "$1"; }
-allowed() { as_tester "sudo -n -k -l $1" >/dev/null 2>&1; }
+# As the app reads the yes: the updater run with its check word through sudo, with no password.
+allowed() { as_tester "sudo -n -k $updater check" >/dev/null 2>&1; }
+# Whether the rule lets tester run a command, read from sudo without running it.
+listed() { as_tester "sudo -n -k -l $1" >/dev/null 2>&1; }
 '
 # shellcheck disable=SC2016 # the shell in the box expands it
 RULE_CHECKS="$AS_TESTER"'
-! allowed "$updater $channel" || { echo "the updater runs with no password before any yes" >&2; exit 1; }
+! allowed || { echo "the updater runs with no password before any yes" >&2; exit 1; }
+code=0; env PKEXEC_UID=0 "$allow" on || code=$?
+[ "$code" = 2 ] || { echo "the yes wrote a rule for root, exit $code" >&2; exit 1; }
+code=0; "$allow" on || code=$?
+[ "$code" = 2 ] || { echo "the yes wrote a rule for no account, exit $code" >&2; exit 1; }
 env PKEXEC_UID="$uid" "$allow" on
 echo "rule: $(stat -c "%U:%G %a" /etc/sudoers.d/infinitary-tester)"
 visudo -c -q || { echo "visudo refuses the rule" >&2; exit 1; }
-allowed "$updater $channel" || { echo "the rule does not let tester run the updater" >&2; exit 1; }
-! allowed "$updater beta" || { echo "the rule lets tester run the updater with another word" >&2; exit 1; }
-! allowed "$updater $channel --base https://elsewhere.invalid/" || { echo "the rule lets tester add an argument" >&2; exit 1; }
-! allowed /bin/sh || { echo "the rule lets tester run another program" >&2; exit 1; }
-code=0; "$updater" beta || code=$?
+allowed || { echo "the rule does not let tester run the updater with its check word" >&2; exit 1; }
+listed "$updater $channel 0.0.1" || { echo "the rule does not let tester run the updater with a version" >&2; exit 1; }
+! listed "$updater beta 0.0.1" || { echo "the rule lets tester run the updater with another word" >&2; exit 1; }
+! listed "$updater" || { echo "the rule lets tester run the updater with any words" >&2; exit 1; }
+! listed /bin/sh || { echo "the rule lets tester run another program" >&2; exit 1; }
+# sudo passes any words after the channel; the updater itself refuses all but one version.
+code=0; as_tester "sudo -n $updater $channel 0.0.1 --base https://elsewhere.invalid/" || code=$?
+[ "$code" = 2 ] || { echo "the updater took an added argument, exit $code" >&2; exit 1; }
+code=0; "$updater" beta 0.0.1 || code=$?
 [ "$code" = 2 ] || { echo "the updater took another word, exit $code" >&2; exit 1; }
 as_tester "sudo -n $allow off"
 [ ! -e /etc/sudoers.d/infinitary-tester ] || { echo "Turn off left the rule" >&2; exit 1; }
-! allowed "$updater $channel" || { echo "the updater runs with no password after Turn off" >&2; exit 1; }
+! allowed || { echo "the updater runs with no password after Turn off" >&2; exit 1; }
 env PKEXEC_UID="$uid" "$allow" on >/dev/null
 echo "rule checks: passed"'
 # shellcheck disable=SC2016 # the shell in the box expands it
 UPDATER_RUN="$AS_TESTER"'
 env PKEXEC_UID="$uid" "$allow" on >/dev/null
-code=0; as_tester "sudo -n $updater $channel" > /tmp/updater.log 2>&1 || code=$?
+# A version the channel does not publish as its newest installs nothing, and the refusal names the newest.
+code=0; as_tester "sudo -n $updater $channel 0.0.1" > /tmp/updater.log 2>&1 || code=$?
+cat /tmp/updater.log; echo "updater exit: $code"
+[ "$code" = 4 ] || { echo "the updater did not refuse a version that is not the newest" >&2; exit 1; }
+newest="$(sed -n "s/^infinitary:problem=the $channel channel.s newest is \([^ ,]*\), not 0\.0\.1$/\1/p" /tmp/updater.log)"
+[ -n "$newest" ] || { echo "the refusal named no newest version" >&2; exit 1; }
+code=0; as_tester "sudo -n $updater $channel $newest" > /tmp/updater.log 2>&1 || code=$?
 cat /tmp/updater.log; echo "updater exit: $code"
 case "$code" in
   0) grep -q "^infinitary:installed=" /tmp/updater.log ;;

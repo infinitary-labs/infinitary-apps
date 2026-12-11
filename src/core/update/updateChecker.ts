@@ -328,7 +328,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     if (!rootUpdater?.ships()) return null;
     if (!fresh && passwordFree && now() - passwordFree.at < PASSWORD_FREE_EVERY_MS)
       return passwordFree.on;
-    const on = await rootUpdater.allowed(channelNow()).catch(() => false);
+    const on = await rootUpdater.allowed().catch(() => false);
     passwordFree = { on, at: now() };
     return on;
   }

@@ -7674,6 +7674,7 @@
     <string name="updateRootNoBuild">Nguồn phát hành không có gói nào máy tính này cài được, nên chưa có gì được cài đặt.</string>
     <string name="updateRootNoPrompt">Máy tính này không hỏi được mật khẩu, nên chưa có gì được cài đặt.</string>
     <string name="updateRootNoSudo">Máy tính này không có sudo, nên các bản cập nhật vẫn yêu cầu mật khẩu. Chưa có gì được cài đặt.</string>
+    <string name="updateRootNotNewest">Phiên bản %1$s không còn là bản mới nhất trên kênh này, nên chưa có gì được cài đặt. Hãy kiểm tra cập nhật lại.</string>
     <string name="updateRootNothingNewer">Hiện nguồn phát hành không có bản nào mới hơn trên kênh này, nên chưa có gì được cài đặt.</string>
     <string name="updateRootPromptClosed">Hộp nhập mật khẩu đã bị đóng, nên chưa có gì được cài đặt.</string>
     <string name="updateRootRuleRefused">sudo của máy tính này đã từ chối quy tắc, nên các bản cập nhật vẫn yêu cầu mật khẩu. Chưa có gì được cài đặt.</string>

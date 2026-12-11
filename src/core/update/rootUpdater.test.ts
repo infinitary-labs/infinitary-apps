@@ -18,8 +18,8 @@ import { readUpdateMarker } from "./updateChannels";
 /**
  * Stand-in `sudo` and `pkexec` that act as the system's do on the rule's
  * paths: `allowed` is the rule, which `pkexec … on` writes and `sudo -n … off`
- * removes; `sudo -l` answers whether it stands; `sudo -n <updater> <channel>`
- * answers as `updater` says. Every call is logged, one per line.
+ * removes; `sudo -n -k <updater> check` answers whether it stands;
+ * `sudo -n <updater> <channel> <version>` answers as `updater` says. Every call is logged, one per line.
  */
 function system(
   updater = { code: 0, out: "infinitary:installed=0.9.0\n", err: "" },
@@ -38,7 +38,7 @@ function system(
     join(bin, "sudo"),
     script(`
 case "$*" in
-  "-n -k -l ${ROOT_UPDATER} "*) [ -e '${rule}' ] && exit 0; exit 1 ;;
+  "-n -k ${ROOT_UPDATER} check") [ -e '${rule}' ] && exit 0; echo "sudo: a password is required" >&2; exit 1 ;;
   "-n ${ALLOW_UPDATES} off") [ -e '${rule}' ] || { echo "sudo: a password is required" >&2; exit 1; }; rm -f '${rule}'; exit 0 ;;
   "-n ${ROOT_UPDATER} "*) [ -e '${rule}' ] || { echo "sudo: a password is required" >&2; exit 1; }
     cat '${join(dir, "out")}'; cat '${join(dir, "err")}' >&2; exit ${updater.code} ;;
@@ -99,14 +99,15 @@ function linuxInstaller(s: ReturnType<typeof system>) {
 }
 
 describe("the package's own updater", () => {
-  it("reads the rule with sudo's list, never a password typed a moment ago", async () => {
+  // Review of INF-12012 (F1, the captain's pick): the updater itself answers, so a rule sudo lists but would not run reads as not allowed.
+  it("reads the rule through the updater's check word, never a password typed a moment ago", async () => {
     const s = system();
-    expect(await s.root.allowed("alpha")).toBe(false);
+    expect(await s.root.allowed()).toBe(false);
     s.allow();
-    expect(await s.root.allowed("alpha")).toBe(true);
+    expect(await s.root.allowed()).toBe(true);
     expect(s.calls()).toEqual([
-      `sudo -n -k -l ${ROOT_UPDATER} alpha`,
-      `sudo -n -k -l ${ROOT_UPDATER} alpha`,
+      `sudo -n -k ${ROOT_UPDATER} check`,
+      `sudo -n -k ${ROOT_UPDATER} check`,
     ]);
   });
 
@@ -123,7 +124,7 @@ describe("the package's own updater", () => {
       allowedReadMs: 200,
     });
     const started = Date.now();
-    expect(await root.allowed("stable")).toBe(false);
+    expect(await root.allowed()).toBe(false);
     expect(Date.now() - started).toBeLessThan(5_000);
   });
 
@@ -147,9 +148,9 @@ describe("the package's own updater", () => {
       ships: () => true,
       allowedReadMs: 100,
     });
-    const reads = [root.allowed("stable"), root.allowed("stable")];
+    const reads = [root.allowed(), root.allowed()];
     expect(await Promise.all(reads)).toEqual([false, false]);
-    expect(spawned).toEqual([["-n", "-k", "-l", ROOT_UPDATER, "stable"]]);
+    expect(spawned).toEqual([["-n", "-k", ROOT_UPDATER, "check"]]);
   });
 
   it("allows it with the one password prompt, and Turn off takes it back with none", async () => {
@@ -167,34 +168,43 @@ describe("the package's own updater", () => {
     expect(s.allowed()).toBe(false);
   });
 
-  it("installs the channel with no password and answers the version it installed", async () => {
+  it("installs the version it is given with no password and answers the version it installed", async () => {
     const s = system();
     s.allow();
-    expect(await s.root.run("alpha")).toBe("0.9.0");
-    expect(s.calls()).toEqual([`sudo -n ${ROOT_UPDATER} alpha`]);
+    expect(await s.root.run("alpha", "0.9.0")).toBe("0.9.0");
+    expect(s.calls()).toEqual([`sudo -n ${ROOT_UPDATER} alpha 0.9.0`]);
+  });
+
+  // Review of INF-12012 (F3, the captain's pick): the updater installs only the version clicked, or nothing.
+  it("says the version is no longer the newest when the channel moved on", async () => {
+    const s = system({ code: 4, out: "infinitary:newest=0.9.1\n", err: "" });
+    s.allow();
+    await expect(s.root.run("stable", "0.9.0")).rejects.toThrow(
+      m.updateRootNotNewest({ version: "0.9.0" }),
+    );
   });
 
   it("says nothing newer is published when the updater refuses to go back or reinstall", async () => {
     const s = system({ code: 3, out: "infinitary:current=0.9.0 newest=0.9.0\n", err: "" });
     s.allow();
-    await expect(s.root.run("stable")).rejects.toThrow(m.updateRootNothingNewer());
+    await expect(s.root.run("stable", "0.9.0")).rejects.toThrow(m.updateRootNothingNewer());
   });
 
   it("says the download did not match when the updater's checksum refused it", async () => {
     const s = system({ code: 65, out: "", err: "" });
     s.allow();
-    await expect(s.root.run("stable")).rejects.toThrow(m.updateDownloadChecksum());
+    await expect(s.root.run("stable", "0.9.0")).rejects.toThrow(m.updateDownloadChecksum());
   });
 
   it("says the password is asked again when the rule is gone", async () => {
     const s = system();
-    await expect(s.root.run("stable")).rejects.toThrow(m.updateRootAsksAgain());
+    await expect(s.root.run("stable", "0.9.0")).rejects.toThrow(m.updateRootAsksAgain());
   });
 
   it("quotes what the system's installer said when it stopped", async () => {
     const s = system({ code: 100, out: "", err: "E: dpkg was interrupted\n" });
     s.allow();
-    await expect(s.root.run("stable")).rejects.toThrow(
+    await expect(s.root.run("stable", "0.9.0")).rejects.toThrow(
       m.updateRootStopped({ said: "E: dpkg was interrupted" }),
     );
   });
@@ -211,13 +221,13 @@ describe("a deb install with the package's own updater", () => {
     });
     expect(f.fetchImpl).not.toHaveBeenCalled();
     expect(s.calls()).toEqual([
-      `sudo -n -k -l ${ROOT_UPDATER} stable`,
-      `sudo -n ${ROOT_UPDATER} stable`,
+      `sudo -n -k ${ROOT_UPDATER} check`,
+      `sudo -n ${ROOT_UPDATER} stable 0.8.20`,
     ]);
     // The save came after the rule was read and before the updater ran.
     expect(order).toEqual(["saved after 1 calls"]);
-    // The version the updater installed, newer than the offer, is the one remembered.
-    expect(readUpdateMarker(f.dataRoot)?.version).toBe("0.9.0");
+    // The version offered and clicked, the only one the updater installs, is the one remembered.
+    expect(readUpdateMarker(f.dataRoot)?.version).toBe("0.8.20");
     expect(f.relaunch).toHaveBeenCalledTimes(1);
   });
 
@@ -226,10 +236,10 @@ describe("a deb install with the package's own updater", () => {
     const f = linuxInstaller(s);
     await f.install(f.plan({ allowPasswordFree: true }), async () => {});
     expect(s.calls()).toEqual([
-      `sudo -n -k -l ${ROOT_UPDATER} stable`,
+      `sudo -n -k ${ROOT_UPDATER} check`,
       `pkexec ${ALLOW_UPDATES} on`,
-      `sudo -n -k -l ${ROOT_UPDATER} stable`,
-      `sudo -n ${ROOT_UPDATER} stable`,
+      `sudo -n -k ${ROOT_UPDATER} check`,
+      `sudo -n ${ROOT_UPDATER} stable 0.8.20`,
     ]);
     expect(f.relaunch).toHaveBeenCalledTimes(1);
   });
@@ -254,7 +264,7 @@ describe("a deb install with the package's own updater", () => {
     expect(f.fetchImpl).toHaveBeenCalledTimes(1);
     // The root install's script spans many lines of the stand-in's log; its first names pkexec.
     const [read, asked] = s.calls();
-    expect(read).toBe(`sudo -n -k -l ${ROOT_UPDATER} stable`);
+    expect(read).toBe(`sudo -n -k ${ROOT_UPDATER} check`);
     expect(asked).toMatch(/^pkexec \/bin\/sh -c /);
   });
 });

@@ -7183,6 +7183,7 @@ updateRootForeignRule
 updateRootNoBuild		
 updateRootNoPrompt		
 updateRootNoSudo		
+updateRootNotNewest	version	
 updateRootNothingNewer		
 updateRootPromptClosed		
 updateRootRuleRefused		

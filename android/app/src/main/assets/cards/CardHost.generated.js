@@ -204388,6 +204388,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This computer has no sudo, so updates keep asking for your password. Nothing was installed.`;
   }
+  function updateRootNotNewest(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد الإصدار ${version2} الأحدث على هذه القناة، لذا لم يُثبَّت شيء. تحقّق من التحديثات مرة أخرى.`;
+      case "de":
+        return `Version ${version2} ist auf diesem Kanal nicht mehr die neueste, daher wurde nichts installiert. Such noch einmal nach Updates.`;
+      case "es":
+        return `La versión ${version2} ya no es la más nueva en este canal, así que no se instaló nada. Vuelve a buscar actualizaciones.`;
+      case "fr":
+        return `La version ${version2} n’est plus la plus récente sur ce canal ; rien n’a donc été installé. Recherchez à nouveau les mises à jour.`;
+      case "ja":
+        return `バージョン ${version2} はこのチャンネルの最新ではなくなったため、何もインストールしませんでした。もう一度アップデートを確認してください。`;
+      case "ko":
+        return `버전 ${version2}이(가) 더 이상 이 채널의 최신 버전이 아니어서 아무것도 설치하지 않았어요. 업데이트를 다시 확인하세요.`;
+      case "pt-BR":
+        return `A versão ${version2} não é mais a mais nova neste canal, então nada foi instalado. Procure atualizações de novo.`;
+      case "ru":
+        return `Версия ${version2} больше не самая новая в этом канале, поэтому ничего не установлено. Проверьте обновления ещё раз.`;
+      case "vi":
+        return `Phiên bản ${version2} không còn là bản mới nhất trên kênh này, nên chưa có gì được cài đặt. Hãy kiểm tra cập nhật lại.`;
+      case "zh-Hans":
+        return `版本 ${version2} 已不再是此频道的最新版本，因此未安装任何内容。请再次检查更新。`;
+      case "zh-Hant":
+        return `版本 ${version2} 已不再是此頻道的最新版本，因此未安裝任何內容。請再次檢查更新。`;
+      case "en-XA":
+        return `[Ṽéŕšîöñ ${version2} îš ñö ļöñĝéŕ ţĥé ñéŵéšţ öñ ţĥîš çĥáññéļ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. Çĥéçķ ƒöŕ ûþðáţéš áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Version ‬${version2}‮ is no longer the newest on this channel, so nothing was installed. Check for updates again.‬`;
+    }
+    return `Version ${version2} is no longer the newest on this channel, so nothing was installed. Check for updates again.`;
+  }
   function updateRootNothingNewer() {
     switch (currentLanguage()) {
       case "ar":
@@ -215550,6 +215582,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateRootNoBuild,
     updateRootNoPrompt,
     updateRootNoSudo,
+    updateRootNotNewest,
     updateRootNothingNewer,
     updateRootPromptClosed,
     updateRootRuleRefused,
@@ -221588,6 +221621,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateRootNoBuild": [],
     "updateRootNoPrompt": [],
     "updateRootNoSudo": [],
+    "updateRootNotNewest": ["version"],
     "updateRootNothingNewer": [],
     "updateRootPromptClosed": [],
     "updateRootRuleRefused": [],

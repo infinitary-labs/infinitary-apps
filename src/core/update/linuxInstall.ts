@@ -314,12 +314,12 @@ export function createLinuxInstaller(
   return async (plan, beforeReplace) => {
     const root = options.rootUpdater;
     if ((plan.package === "deb" || plan.package === "rpm") && root?.ships()) {
-      if (plan.allowPasswordFree && !(await root.allowed(plan.channel))) await root.allow();
-      if (await root.allowed(plan.channel)) {
+      if (plan.allowPasswordFree && !(await root.allowed())) await root.allow();
+      if (await root.allowed()) {
         await beforeReplace?.();
-        // The updater installs the channel's newest as it reads it now, which may be newer than the offer.
-        const installed = await root.run(plan.channel);
-        await rememberChannel(installed ? { ...plan, version: installed } : plan);
+        // Exactly the version offered and clicked, or nothing.
+        await root.run(plan.channel, plan.version);
+        await rememberChannel(plan);
         options.relaunch();
         return;
       }

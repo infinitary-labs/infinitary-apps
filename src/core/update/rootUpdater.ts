@@ -21,6 +21,7 @@ import { UpdateInstallProblem } from "./updateDownload";
 
 /** `infinitary-update`'s own exits (packaging/linux/updater/infinitary-update). */
 const UPDATER_CURRENT = 3;
+const UPDATER_NOT_NEWEST = 4;
 const UPDATER_SOURCE = 5;
 const UPDATER_NO_BUILD = 6;
 const UPDATER_DOWNLOAD = 7;
@@ -61,13 +62,16 @@ export type RootUpdater = {
   /** This installation's package carries the updater: an older one does not. */
   ships: () => boolean;
   /** This account may run the updater with no password now, by its rule or its own sudo. */
-  allowed: (channel: UpdateChannel) => Promise<boolean>;
+  allowed: () => Promise<boolean>;
   /** Writes the rule after the system asks for the password once; throws what stopped it. */
   allow: () => Promise<void>;
   /** Removes the rule with no password, as the rule itself allows. */
   turnOff: () => Promise<void>;
-  /** Installs the channel's newest with no password and answers its version; throws what stopped it. */
-  run: (channel: UpdateChannel) => Promise<string | null>;
+  /**
+   * Installs exactly `version` with no password, once the channel publishes
+   * it as its newest, and answers the version installed; throws what stopped it.
+   */
+  run: (channel: UpdateChannel, version: string) => Promise<string | null>;
 };
 
 type Ran = { code: number | null; stdout: string; stderr: string; missing: boolean };
@@ -88,7 +92,7 @@ export function createRootUpdater(options: RootUpdaterOptions): RootUpdater {
   const commands = options.commands ?? { sudo: "sudo", pkexec: "pkexec" };
   const ships = options.ships ?? (() => existsSync(ROOT_UPDATER) && existsSync(ALLOW_UPDATES));
 
-  const reading = new Map<UpdateChannel, Promise<boolean>>();
+  let reading: Promise<boolean> | undefined;
 
   function run(program: string, args: string[], timeoutMs?: number): Promise<Ran> {
     return new Promise((resolve) => {
@@ -132,22 +136,24 @@ export function createRootUpdater(options: RootUpdaterOptions): RootUpdater {
 
   return {
     ships,
-    // `-l` with the command answers whether sudo would run it; `-n` never
-    // asks; `-k` ignores a password typed for sudo a moment ago, so only a
-    // rule that needs none reads as allowed.
-    allowed: (channel) => {
+    // The updater's `check` word installs nothing and exits 0, so its exit
+    // through sudo answers whether the yes stands; `-n` never asks; `-k`
+    // ignores a password typed for sudo a moment ago, so only a rule that
+    // needs none reads as allowed.
+    allowed: () => {
       if (!ships()) return Promise.resolve(false);
-      // One read at a time for each channel: a caller while one runs shares its answer.
-      const running = reading.get(channel);
-      if (running) return running;
+      // One read at a time: a caller while one runs shares its answer.
+      if (reading) return reading;
       const read = run(
         commands.sudo,
-        ["-n", "-k", "-l", ROOT_UPDATER, channel],
+        ["-n", "-k", ROOT_UPDATER, "check"],
         options.allowedReadMs ?? ALLOWED_READ_MS,
       )
         .then((ran) => ran.code === 0)
-        .finally(() => reading.delete(channel));
-      reading.set(channel, read);
+        .finally(() => {
+          reading = undefined;
+        });
+      reading = read;
       return read;
     },
     allow: async () => {
@@ -168,13 +174,15 @@ export function createRootUpdater(options: RootUpdaterOptions): RootUpdater {
           m.updateRootTurnOffFailed({ command: DISALLOW_UPDATES_LINE }),
         );
     },
-    run: async (channel) => {
-      const ran = await run(commands.sudo, ["-n", ROOT_UPDATER, channel]);
+    run: async (channel, version) => {
+      const ran = await run(commands.sudo, ["-n", ROOT_UPDATER, channel, version]);
       if (ran.code === 0) return saidLine(ran.stdout, "installed") ?? null;
       if (ran.missing) throw new UpdateInstallProblem(m.updateRootAsksAgain());
       switch (ran.code) {
         case UPDATER_CURRENT:
           throw new UpdateInstallProblem(m.updateRootNothingNewer());
+        case UPDATER_NOT_NEWEST:
+          throw new UpdateInstallProblem(m.updateRootNotNewest({ version }));
         case UPDATER_SOURCE:
           throw new UpdateInstallProblem(m.updateRootSourceUnreadable());
         case UPDATER_NO_BUILD:

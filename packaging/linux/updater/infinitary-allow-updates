@@ -8,8 +8,9 @@
 #
 # `on` writes /etc/sudoers.d/infinitary-<account> for the account that ran
 # it through sudo, or through pkexec from the app, never for root: it lets
-# that account run infinitary-update with each channel, and this command's
-# own `off`, with no password, and nothing else. The rule is written beside
+# that account run infinitary-update with `check`, or with each channel and a
+# version, which the updater itself checks, and this command's own `off`,
+# with no password, and nothing else. The rule is written beside
 # its place under a name sudo skips (one with a dot), checked with visudo,
 # then moved into place and the whole configuration checked again, so a rule
 # sudo would refuse never stands. `off` removes the account's rule. Removing
@@ -87,12 +88,12 @@ next="$(mktemp "$RULES/.infinitary-XXXXXX")"
 trap 'rm -f "$next"' EXIT
 cat > "$next" <<EOF
 $MARK for $user
-# Written by $SELF on $user's yes. It lets $user install Infinitary's newest
-# published package with no password. Turn it off in Infinitary's Settings or
-# with: sudo $SELF off
+# Written by $SELF on $user's yes. It lets $user install the Infinitary
+# version they chose, once published as its channel's newest, with no
+# password. Turn it off in Infinitary's Settings or with: sudo $SELF off
 # Removing the infinitary package removes it.
 Defaults!$UPDATER !requiretty
-$user ALL=(root) NOPASSWD: $UPDATER stable, $UPDATER alpha, $SELF off
+$user ALL=(root) NOPASSWD: $UPDATER check, $UPDATER stable *, $UPDATER alpha *, $SELF off
 EOF
 chmod 0440 "$next"
 if ! visudo -c -q -f "$next" >/dev/null 2>&1; then
@@ -106,7 +107,7 @@ if ! visudo -c -q >/dev/null 2>&1; then
   exit 5
 fi
 # A sudo that does not read its folder never lets the rule stand.
-if ! sudo -n -l -U "$user" "$UPDATER" stable >/dev/null 2>&1; then
+if ! sudo -n -l -U "$user" "$UPDATER" check >/dev/null 2>&1; then
   rm -f "$rule"
   echo "This computer's sudo does not read $RULES, so nothing changed." >&2
   exit 5

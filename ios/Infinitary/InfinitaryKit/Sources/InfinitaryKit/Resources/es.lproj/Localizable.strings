@@ -6940,6 +6940,7 @@
 "updateRootNoBuild" = "La fuente de versiones no indica ningún paquete que esta computadora pueda instalar, así que no se instaló nada.";
 "updateRootNoPrompt" = "Esta computadora no pudo pedir tu contraseña, así que no se instaló nada.";
 "updateRootNoSudo" = "Esta computadora no tiene sudo, así que las actualizaciones siguen pidiendo tu contraseña. No se instaló nada.";
+"updateRootNotNewest" = "La versión %1$@ ya no es la más nueva en este canal, así que no se instaló nada. Vuelve a buscar actualizaciones.";
 "updateRootNothingNewer" = "La fuente de versiones no publica nada más nuevo en este canal ahora, así que no se instaló nada.";
 "updateRootPromptClosed" = "Se cerró la solicitud de contraseña, así que no se instaló nada.";
 "updateRootRuleRefused" = "El sudo de esta computadora rechazó la regla, así que las actualizaciones siguen pidiendo tu contraseña. No se instaló nada.";

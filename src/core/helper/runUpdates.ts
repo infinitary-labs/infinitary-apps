@@ -1,6 +1,4 @@
-import { dirname } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
-import type { UpdateChannel } from "@shared/update";
 import {
   downloadOrders,
   packageOrders,
@@ -23,14 +21,12 @@ import {
 import type { HomeLinkState } from "../devices/homeLink";
 import { hostEnv } from "../hostEnv";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
-import { lockedChannel } from "../update/channelLock";
 import { createRootUpdater } from "../update/rootUpdater";
-import { resolveUpdateChannel } from "../update/updateChannels";
-import { rememberUpdateChannel } from "../update/updateDownload";
 import { readInstalled } from "./background";
 import type { homePlace } from "./homePlace";
 import { canKeepPackageCopy } from "./packageCopy";
 import { installPackageHere, packageKindHere } from "./packageInstall";
+import { packageSelfUpdate } from "./packageSelfUpdate";
 import type { StartHelperOptions } from "./runOptions";
 import { buildSourceHere, type SourceBuilt } from "./sourceBuild";
 import {
@@ -105,24 +101,18 @@ export function startHelperUpdates({
         : null;
   // The package's own updater.
   const kind = packageKind();
-  const rootUpdater =
-    options.rootUpdater ??
-    (options.packaged && (kind === "deb" || kind === "rpm")
-      ? createRootUpdater({ env: () => hostEnv() })
-      : undefined);
-  // The app's data folder, holding this `work` folder and the app's chosen channel.
-  const appData = dirname(dataDir);
-  // The updater's channel, chosen as the app's own updates choose it (docs/devices.md,
-  // "Updating by itself"): an alpha computer handed a stable build stays on alpha.
-  const rootChannel = async (): Promise<UpdateChannel> =>
-    lockedChannel((await policy()).current())?.channel ??
-    resolveUpdateChannel(
-      appData,
-      options.appVersion ?? "0.0.0",
-      options.packaged ? process.resourcesPath : undefined,
-    );
-  const updatesItself = async (): Promise<boolean> =>
-    !!rootUpdater && (await rootUpdater.allowed(await rootChannel()).catch(() => false));
+  const selfUpdate = packageSelfUpdate({
+    rootUpdater:
+      options.rootUpdater ??
+      (options.packaged && (kind === "deb" || kind === "rpm")
+        ? createRootUpdater({ env: () => hostEnv() })
+        : undefined),
+    dataDir,
+    appVersion: options.appVersion,
+    packaged: !!options.packaged,
+    homeApp: () => linkState().homeAppVersion,
+    policy,
+  });
   const canKeepCopy = async () => {
     const installed = readInstalled(dataDir);
     return Boolean(
@@ -182,20 +172,14 @@ export function startHelperUpdates({
     if (building) throw new Error("This computer is building its home's source.");
     progress = { received: 0, state: "updating" };
     // Where its package's own updater runs with no password, it installs the
-    // channel's newest here, and the package's service starts the new program.
-    const byRoot = !updating && rootUpdater && (await updatesItself());
-    if (byRoot && rootUpdater)
-      updating = rootChannel().then(async (channel) => {
-        const installed = await rootUpdater.run(channel);
-        // The new version reads the same channel, as an install from the app remembers it.
-        if (installed) await rememberUpdateChannel(appData, channel, installed);
-        return {
-          restarts: await canRestart(
-            { background: options.background ?? null },
-            readInstalled(dataDir).service,
-          ),
-        };
-      });
+    // home's version here, and the package's service starts the new program.
+    if (!updating && (await selfUpdate.updatesItself()))
+      updating = selfUpdate.install().then(async () => ({
+        restarts: await canRestart(
+          { background: options.background ?? null },
+          readInstalled(dataDir).service,
+        ),
+      }));
     updating ??= (
       options.update ??
       ((grant) =>
@@ -433,7 +417,7 @@ export function startHelperUpdates({
     checkingRollback,
     packageKind,
     canKeepCopy,
-    updatesItself,
+    updatesItself: selfUpdate.updatesItself,
     systemPackage: () =>
       options.systemPackage ??
       runsSystemPackage({

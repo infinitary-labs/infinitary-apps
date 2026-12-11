@@ -8162,6 +8162,7 @@
     <string name="updateRootNoBuild">La source des versions n’indique aucun paquet que cet ordinateur peut installer ; rien n’a donc été installé.</string>
     <string name="updateRootNoPrompt">Cet ordinateur n’a pas pu demander votre mot de passe ; rien n’a donc été installé.</string>
     <string name="updateRootNoSudo">Cet ordinateur n’a pas sudo : les mises à jour continuent de demander votre mot de passe. Rien n’a été installé.</string>
+    <string name="updateRootNotNewest">La version %1$s n’est plus la plus récente sur ce canal ; rien n’a donc été installé. Recherchez à nouveau les mises à jour.</string>
     <string name="updateRootNothingNewer">La source des versions ne publie rien de plus récent sur ce canal pour l’instant ; rien n’a donc été installé.</string>
     <string name="updateRootPromptClosed">La demande de mot de passe a été fermée ; rien n’a donc été installé.</string>
     <string name="updateRootRuleRefused">Le sudo de cet ordinateur a refusé la règle : les mises à jour continuent de demander votre mot de passe. Rien n’a été installé.</string>

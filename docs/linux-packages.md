@@ -226,27 +226,28 @@ On each, `tests/installed/installed-package.spec.ts` opens the installed app as 
 The release's fuses turn off the Node inspector Playwright's Electron launcher needs, so it reaches the window through Chromium's debugging port (`tests/installed/installedApp.ts`).
 It checks that no process of the app runs with `--no-sandbox`, that the app reports the package's version, and that a crewmate takes a task on a project in a worktree the system's git made and reports.
 Each job keeps its pictures, the app's output and the results as its own artifact.
-After the journey, the Ubuntu and Fedora containers check updates with no password (below) as a test account: the updater's files are root's alone with mode 755; the yes, given as the app gives it, writes a rule root owns with mode 440 that `visudo` accepts and that lets the account run the updater with a channel and nothing else; Turn off removes it with no password; removing the package removes a rule left on; and, installed again and allowed, the updater runs with no password and installs its channel's newest published package or says nothing is newer.
+After the journey, the Ubuntu and Fedora containers check updates with no password (below) as a test account: the updater's files are root's alone with mode 755; the yes, given as the app gives it, writes a rule root owns with mode 440 that `visudo` accepts and that lets the account run the updater with its check word or a channel and a version and nothing else, while the yes refuses root and no account; the updater refuses a word added after the version; Turn off removes it with no password; removing the package removes a rule left on; and, installed again and allowed, the updater runs with no password, refuses a version that is not its channel's newest, and installs that newest or says nothing is newer.
 
 ## Updates with no password
 
 The Ubuntu and Fedora packages ship their own updater, `/opt/infinitary/resources/updater/infinitary-update`, and the command that allows it, `infinitary-allow-updates`, beside it, both root's and writable by nobody else (`packaging/linux/updater/`, staged by `packaging/linux/prepare-policy.mjs`).
 Each package depends on `python3`, which runs the updater, since the app's own fuses turn off running it as Node.
 A person gives one yes, and from then on the package's updates install with no password: from the app's Install, from a window controlling it from another computer, and, for a joined work computer, from its home's update by itself (`docs/devices.md`, "Updating").
+Each installs only a version a person chose: the one clicked to install, or for a work computer its home's, which the home itself installs only on a click; nothing installs on its own from the release source, `apt` or `dnf`.
 
 - **The yes.**
   `sudo /opt/infinitary/resources/updater/infinitary-allow-updates on`, run once at the computer, or the tick beside Install's password prompt, which runs the same command through `pkexec`.
   It writes `/etc/sudoers.d/infinitary-<account>` for the account that asked, never root, checked with `visudo` before and after it is moved into place and dropped when `sudo` would refuse it or does not read the folder.
-  The rule lets that account run, with no password, `infinitary-update stable`, `infinitary-update alpha` and `infinitary-allow-updates off`, and nothing else.
+  The rule lets that account run, with no password, `infinitary-update check`, `infinitary-update stable` or `infinitary-update alpha` followed by any words, which the updater itself checks, and `infinitary-allow-updates off`, and nothing else.
   The Version row, Devices beside a work computer's password update, a window's row for its home and `infinitary help run` each show the line with Copy.
 - **What the updater trusts.**
-  It takes one word, the channel, and refuses anything else.
+  It takes two words, the channel and the exact version to install, or the one word `check`, which reads and installs nothing and exits 0, and refuses anything else.
   Every address it reads is built into it as the package is built (`packaging/linux/render-updater.mjs`, from `packaging/release-source.json`): the builds file, and that release's own folder for the package.
   It empties its environment first, uses no proxy, follows no redirect and checks the system's certificates, so no argument or environment value changes where it downloads from.
-  It installs only the version the builds file publishes for its channel, this computer's chip and this package's kind, only when that version is newer than its own, and only bytes matching the published SHA-256; then the root install every update uses checks its own copy again (`rootInstallScript`).
-  It says what happened on one line, `infinitary:installed=<version>`, `infinitary:current=<version> newest=<version>` or `infinitary:problem=<why>`, and exits 0 once installed, 3 with nothing newer, 5 when the release source cannot be read, 6 when the channel has no build for it, 7 when the download fails and 65 when the bytes do not match.
+  It installs only the version it was given, only when the builds file publishes that version as its channel's newest for this computer's chip and this package's kind, only when that version is newer than its own, and only bytes matching the published SHA-256; then the root install every update uses checks its own copy again (`rootInstallScript`).
+  It says what happened on one line, `infinitary:installed=<version>`, `infinitary:current=<version> newest=<version>` or `infinitary:problem=<why>`, and exits 0 once installed, 3 with nothing newer, 4 when the channel's newest is not the version given, 5 when the release source cannot be read, 6 when the channel has no build for it, 7 when the download fails and 65 when the bytes do not match.
 - **How the app reads it.**
-  `sudo -n -k -l <updater> <channel>` answers whether the account may run it with no password, so a password typed for `sudo` a moment ago never reads as the yes, and a read that takes over three seconds counts as no (`src/core/update/rootUpdater.ts`).
+  `sudo -n -k <updater> check` answers whether the account may run it with no password: the updater itself answers, so a password typed for `sudo` a moment ago never reads as the yes, nor does a rule `sudo` lists but would not run, and a read that takes over three seconds counts as no (`src/core/update/rootUpdater.ts`).
   An account whose own `sudo` needs no password reads as allowed too.
 - **Turn off.**
   Settings → General's Turn off runs `sudo -n infinitary-allow-updates off`, which the rule itself allows; `sudo /opt/infinitary/resources/updater/infinitary-allow-updates off` does the same at the computer.
@@ -255,7 +256,7 @@ A person gives one yes, and from then on the package's updates install with no p
   Removing the package removes every rule the command wrote (`packaging/linux/scripts/after-remove.tpl`), which each one's first line names; an upgrade keeps them.
 - **Without the yes**, every route asks for the password as before (`docs/alpha.md`, "Updates on Linux").
 
-`src/core/update/rootUpdater.program.test.ts` checks the updater as the package renders it, through `tests/fixtures/updater-harness.py`, which stands in only its network, the system's certificates, the root install, the chip and the package's kind: every installed and published version, channel, address, checksum and download it bounds, and 1,000 seeded sets of arguments and environment values.
+`src/core/update/rootUpdater.program.test.ts` checks the updater as the package renders it, through `tests/fixtures/updater-harness.py`, which stands in only its network, the system's certificates, the root install, the chip and the package's kind: every installed, published and given version, channel, address, checksum and download it bounds, and 1,000 seeded sets of arguments and environment values.
 
 ## A WSL computer
 

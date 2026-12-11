@@ -123,24 +123,36 @@ describe("a joined Linux computer on its system package", () => {
 
 // INF-12012 (INF-12006's approved allowed-once route, part C): a package whose
 // own updater the person allowed once updates by itself, with no password and
-// no card; without that yes it stays the card's, as above.
+// no card; without that yes it stays the card's, as above. The captain's rule
+// for every update: the home updates first, on a click, and every other
+// computer catches up to the home's version, never one of its own choosing.
 describe("a joined Ubuntu package computer whose updates need no password", () => {
   function rootUpdater(allowed: boolean) {
-    const ran: string[] = [];
+    const ran: [string, string][] = [];
     const updater: RootUpdater = {
       ships: () => true,
       allowed: async () => allowed,
       allow: async () => {},
       turnOff: async () => {},
-      run: async (channel) => {
-        ran.push(channel);
-        return HOME_APP;
+      run: async (channel, version) => {
+        ran.push([channel, version]);
+        return version;
       },
     };
     return { updater, ran };
   }
 
-  it("says no system package, so the nudge updates it by itself through the updater on its own channel", async () => {
+  /** The new version starts, so the home's nudge settles before the world goes. */
+  async function restarted(
+    at: Awaited<ReturnType<typeof world>>,
+    root: ReturnType<typeof rootUpdater>,
+    version: string,
+  ) {
+    at.start({ appVersion: version, systemPackage: true, rootUpdater: root.updater });
+    await expect.poll(() => at.view()).toMatchObject({ inReach: true, workVersion: version });
+  }
+
+  it("says no system package, so the nudge updates it by itself to exactly the home's version", async () => {
     // In the app's data folder, where the channel it remembers is kept.
     const at = await world({ fromAnotherMac: true, nudge: true, inDataFolder: true });
     const root = rootUpdater(true);
@@ -150,22 +162,22 @@ describe("a joined Ubuntu package computer whose updates need no password", () =
       rootUpdater: root.updater,
     });
     expect(await before.ended).toBe("updated");
-    expect(root.ran).toEqual(["stable"]);
-    // The package's service starts the version the updater installed.
-    at.start({ appVersion: HOME_APP, systemPackage: true, rootUpdater: root.updater });
-    await expect.poll(() => at.view()).toMatchObject({ inReach: true, workVersion: HOME_APP });
+    expect(root.ran).toEqual([["stable", HOME_APP]]);
+    await restarted(at, root, HOME_APP);
     expect(at.view()?.otherVersion).toBeUndefined();
     expect(at.view()?.systemPackage).toBeUndefined();
     expect(at.nudged.updates).toEqual([at.deviceId]);
     expect(at.nudged.raised).toEqual([]);
   });
 
-  // Review of INF-12012 (F2): the channel comes from what the app chose, not the version it runs.
-  it("an alpha computer handed a stable build installs alpha, and remembers it for the new version", async () => {
-    const at = await world({ fromAnotherMac: true, nudge: true, inDataFolder: true });
-    const appFolder = dirname(at.dataDir);
-    // What the app remembers after installing a stable build on the alpha channel.
-    await rememberUpdateChannel(appFolder, "alpha", "0.1.20");
+  it("follows an alpha home on the alpha channel, and an alpha computer keeps alpha after following a stable home", async () => {
+    const alpha = "0.1.30-alpha.2";
+    const at = await world({
+      fromAnotherMac: true,
+      nudge: true,
+      inDataFolder: true,
+      homeApp: alpha,
+    });
     const root = rootUpdater(true);
     const before = at.start({
       appVersion: "0.1.20",
@@ -173,31 +185,40 @@ describe("a joined Ubuntu package computer whose updates need no password", () =
       rootUpdater: root.updater,
     });
     expect(await before.ended).toBe("updated");
-    expect(root.ran).toEqual(["alpha"]);
+    expect(root.ran).toEqual([["alpha", alpha]]);
+    await restarted(at, root, alpha);
+
+    const stable = await world({ fromAnotherMac: true, nudge: true, inDataFolder: true });
+    const appFolder = dirname(stable.dataDir);
+    // What the app remembers after installing a stable build on the alpha channel.
+    await rememberUpdateChannel(appFolder, "alpha", "0.1.20");
+    const again = rootUpdater(true);
+    const second = stable.start({
+      appVersion: "0.1.20",
+      systemPackage: true,
+      rootUpdater: again.updater,
+    });
+    expect(await second.ended).toBe("updated");
+    expect(again.ran).toEqual([["stable", HOME_APP]]);
     expect(readUpdateMarker(appFolder)).toMatchObject({ channel: "alpha", version: HOME_APP });
-    // The new version starts, so the home's nudge settles before the world goes.
-    at.start({ appVersion: HOME_APP, systemPackage: true, rootUpdater: root.updater });
-    await expect.poll(() => at.view()).toMatchObject({ inReach: true, workVersion: HOME_APP });
+    await restarted(stable, again, HOME_APP);
   });
 
-  it("installs the channel the administrator's policy locks, whatever the app remembers", async () => {
-    const at = await world({ fromAnotherMac: true, nudge: true, inDataFolder: true });
-    await rememberUpdateChannel(dirname(at.dataDir), "alpha", "0.1.20");
+  it("never follows an alpha home past its administrator's Stable lock", async () => {
+    const at = await world({ fromAnotherMac: true, inDataFolder: true, homeApp: "0.1.30-alpha.2" });
     const policyDir = scratchDir("package-worker-policy-");
     writeFileSync(join(policyDir, "managed-policy.json"), '{"updateChannel":"stable"}');
     const managedPolicy = await createManagedPolicy({ standIns: { policyDir } });
     const root = rootUpdater(true);
-    const before = at.start({
+    at.start({
       appVersion: "0.1.20",
       systemPackage: true,
       rootUpdater: root.updater,
       managedPolicy,
     });
-    expect(await before.ended).toBe("updated");
-    expect(root.ran).toEqual(["stable"]);
-    // The new version starts, so the home's nudge settles before the world goes.
-    at.start({ appVersion: HOME_APP, systemPackage: true, rootUpdater: root.updater });
-    await expect.poll(() => at.view()).toMatchObject({ inReach: true, workVersion: HOME_APP });
+    await expect.poll(() => at.view()?.inReach).toBe(true);
+    await expect(at.computers.update(at.deviceId)).rejects.toThrow();
+    expect(root.ran).toEqual([]);
   });
 
   it("without the yes, stays a system package the card asks a password for, and runs no updater", async () => {

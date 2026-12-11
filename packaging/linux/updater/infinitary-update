@@ -6,24 +6,29 @@
 # no password (infinitary-allow-updates beside it), so it trusts nothing that
 # account can choose:
 #
-# - It takes one word, the channel, `stable` or `alpha`, and refuses any
-#   other argument, so sudo's rule can name each allowed command whole.
+# - It takes two words, the channel, `stable` or `alpha`, and the exact
+#   version to install, and refuses any other argument. The version is the
+#   one a person clicked to install, or a work computer's home's, so nothing
+#   it installs is a version nobody chose (docs/linux-packages.md). The one
+#   word `check` reads nothing, installs nothing and exits 0: the app runs it
+#   through `sudo -n` to learn whether the yes stands.
 # - Every address it reads is built into this file as the package is built
 #   (packaging/linux/prepare-policy.mjs): the release source's builds file,
 #   and that release's own folder for the package. It empties its
 #   environment before it reads anything, makes its connections with no
 #   proxy and with the system's own certificates, and follows no redirect,
 #   so no environment value, argument or answer changes where it reads from.
-# - It installs only the version the builds file publishes for its channel,
-#   this computer's chip and this package's kind, and only when that version
-#   is newer than its own, which is the installed package's: it never goes
-#   back or reinstalls.
+# - It installs only the version it was given, and only when the builds file
+#   publishes that version as its channel's newest for this computer's chip
+#   and this package's kind, and when it is newer than its own, which is the
+#   installed package's: it never goes back or reinstalls.
 # - The bytes it downloads must match the published SHA-256, and the root
 #   install checks its own copy again before the system's installer reads it
 #   (src/core/update/rootInstall.ts, rendered in below).
 #
 # It says on its output what happened, one line, and exits 0 once installed,
-# 3 when there is nothing newer, and otherwise with what stopped it. Python's
+# 3 when there is nothing newer, 4 when the channel's newest is not the
+# version given, and otherwise with what stopped it. Python's
 # -I keeps out every PYTHON* variable, the user's site folder and the
 # current folder.
 import hashlib
@@ -52,6 +57,7 @@ CHIPS = {"x86_64": "x64", "amd64": "x64", "aarch64": "arm64", "arm64": "arm64"}
 
 EXIT_USAGE = 2
 EXIT_CURRENT = 3
+EXIT_NOT_NEWEST = 4
 EXIT_SOURCE = 5
 EXIT_NO_BUILD = 6
 EXIT_DOWNLOAD = 7
@@ -162,10 +168,19 @@ def main(argv):
     os.environ["PATH"] = "/usr/sbin:/usr/bin:/sbin:/bin"
     os.environ["LC_ALL"] = "C"
     os.umask(0o022)
-    if len(argv) != 2 or argv[1] not in CHANNELS:
-        say("usage: infinitary-update stable|alpha")
+    if argv[1:] == ["check"]:
+        say("infinitary:allowed")
+        return 0
+    if (
+        len(argv) != 3
+        or argv[1] not in CHANNELS
+        or precedence(argv[2]) is None
+        or not carries(argv[1], argv[2])
+    ):
+        say("usage: infinitary-update stable|alpha <version> | check")
         return EXIT_USAGE
     channel = argv[1]
+    wanted = argv[2]
     if precedence(VERSION) is None:
         say("infinitary:problem=this updater names no version of its own")
         return EXIT_NO_BUILD
@@ -191,6 +206,9 @@ def main(argv):
         say("infinitary:problem=" + why)
         return EXIT_NO_BUILD
     version, url, sha256 = found
+    if version != wanted:
+        say("infinitary:problem=the " + channel + " channel's newest is " + version + ", not " + wanted)
+        return EXIT_NOT_NEWEST
     if precedence(version) <= precedence(VERSION):
         say("infinitary:current=" + VERSION + " newest=" + version)
         return EXIT_CURRENT

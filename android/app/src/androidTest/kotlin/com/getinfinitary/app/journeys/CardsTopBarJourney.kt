@@ -2,6 +2,9 @@ package com.getinfinitary.app.journeys
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.UiObject2
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.math.abs
@@ -42,25 +45,22 @@ class CardsTopBarJourney : CardLayoutJourney() {
         settle(tall, up = true)
         requireVisible(By.res("card-thread").hasDescendant(By.text("Would a third boat help instead?")), "the card's thread with the question asked")
         val added = home("top-bar-card-revise").getString("added")
-        settle(tall, up = false)
         reveal(tall, By.text(added), "the revision's added words in the body")
         problems += topBarProblems("2 thread, revision and Card", tall)
 
         // A choice pressed with the required question unanswered keeps the card and says the question waits.
-        reveal(tall, By.res("card-action-both"), "the default choice").click()
+        reveal(tall, By.res("card-action-both"), "the default choice", whole = true).click()
         requireVisible(By.res("change-notice"), "the notice that the required question waits")
         if (!restsOn(title)) problems += "3: the default choice was sent with its required question unanswered\n${dump()}"
         problems += topBarProblems("3 choice with the question unanswered", tall)
 
         // A swipe to the neighbour, whose short card keeps the same bar, and back.
-        swipeRow(left = true)
-        if (!restsOn(shortTitle)) swipeRow(left = false)
-        if (!restsOn(shortTitle)) requireVisible(By.res("card-title").text(shortTitle), "the short neighbour after a swipe")
+        swipeRow(left = place()?.startsWith("1 ") == true)
+        if (!restsOn(shortTitle)) requireVisible(By.res("card-title").text(shortTitle), "the short neighbour alone after a swipe")
         waitForBody(short)
         problems += topBarProblems("4a the short neighbour", short)
-        swipeRow(left = false)
-        if (!restsOn(title)) swipeRow(left = true)
-        if (!restsOn(title)) requireVisible(By.res("card-title").text(title), "the tall card after a swipe back")
+        swipeRow(left = place()?.startsWith("1 ") == true)
+        if (!restsOn(title)) requireVisible(By.res("card-title").text(title), "the tall card alone after a swipe back")
         waitForBody(tall)
         problems += topBarProblems("4b back from the neighbour", tall)
 
@@ -128,19 +128,28 @@ class CardsTopBarJourney : CardLayoutJourney() {
         return problems
     }
 
-    /** Scrolls the card toward its end until `target` shows inside it, and answers it. */
-    private fun reveal(card: Listed, target: androidx.test.uiautomator.BySelector, why: String): androidx.test.uiautomator.UiObject2 {
-        repeat(12) {
-            frame(card, 2_000)?.findObject(target)?.let { return it }
-            val area = frame(card, 2_000)?.let { scroller(it).visibleBounds } ?: return@repeat
-            device.swipe(area.centerX(), area.top + area.height() * 2 / 3, area.centerX(), area.top + area.height() / 3, SLOW_STEPS)
-            steady(area)
+    /**
+     * Scrolls the card to its end, then back toward its top a little at a time, until `target` shows inside it, whole
+     * where `whole`, and answers it. A node the card scrolled past its foot still reads with its place below the card,
+     * where a press lands on whatever is drawn there.
+     */
+    private fun reveal(card: Listed, target: BySelector, why: String, whole: Boolean = false): UiObject2 {
+        settle(card, up = true)
+        repeat(40) {
+            val shown = frame(card, 2_000)
+            val area = shown?.let { runCatching { scroller(it).visibleBounds }.getOrNull() }
+            if (shown != null && area != null) {
+                runCatching { shown.findObject(target)?.takeIf { inside(it.visibleBounds, area, whole) } }.getOrNull()?.let { return it }
+                device.swipe(area.centerX(), area.top + area.height() / 3, area.centerX(), area.top + area.height() * 2 / 3, SLOW_STEPS)
+                steady(area)
+            }
         }
-        return requireVisible(target, why, 1_000)
+        fail("Never showed inside the card: $why\n${dump()}")
+        error("unreachable")
     }
 
     private companion object {
-        /** A slow drag, about 200 ms, that moves the card by about its own length with little fling. */
+        /** A slow drag, about 200 ms, that moves the card by the drag's own length with little fling. */
         const val SLOW_STEPS = 40
     }
 }

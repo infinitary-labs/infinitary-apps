@@ -1,6 +1,7 @@
 package com.getinfinitary.app.journeys
 
 import android.os.SystemClock
+import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import org.junit.Assert.fail
@@ -90,7 +91,7 @@ class CardsRevisedScrollJourney : CardLayoutJourney() {
         val atRest = actions.filter { pressable(card, it) }.toSet()
         val bodyAtRest = bodyTop()
         picture("revised-scroll-${step.substringBefore(' ')}-at-rest")
-        settle(card, up = true)
+        val flings = settle(card, up = true)
         picture("revised-scroll-${step.substringBefore(' ')}-at-the-end")
         wordsAtTop("at the card's end")
         val bodyAtEnd = bodyTop()
@@ -99,8 +100,9 @@ class CardsRevisedScrollJourney : CardLayoutJourney() {
         }
         for (id in actions) if (id !in atRest && !pressable(card, id)) {
             val at = runCatching { frame(card, 2_000)?.findObject(By.res("card-action-$id"))?.visibleBounds }.getOrNull()
-            say("card-action-$id cannot be pressed at rest or at the card's end, at ${at ?: "no place on the screen"}, card ${frame(card, 2_000)?.visibleBounds}")
+            say("card-action-$id cannot be pressed at rest or at the card's end, at ${at ?: "no place on the screen"}, card ${frame(card, 2_000)?.visibleBounds} after $flings flings")
         }
+        Log.i("CardJourney", "REVISED SCROLL $step: body at rest $bodyAtRest, at the end $bodyAtEnd after $flings flings, choices at rest $atRest -> ${problems.ifEmpty { listOf("ok") }}")
         settle(card, up = false)
         wordsAtTop("back at rest")
         return problems

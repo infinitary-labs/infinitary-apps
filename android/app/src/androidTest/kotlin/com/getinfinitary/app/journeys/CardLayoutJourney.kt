@@ -4,6 +4,7 @@ import android.graphics.Rect
 import android.os.SystemClock
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
 import org.junit.Assert.fail
 import java.util.regex.Pattern
@@ -94,22 +95,31 @@ abstract class CardLayoutJourney : Journey() {
     }
 
     /**
-     * Swipes the card's scroller to its end (`up`) or its top, until what it shows holds still between swipes. The swipe
-     * runs down the scroller's middle, over the body where the card has one, as a person's thumb does.
+     * Flings the card's scroller to its end (`up`) or its top, until what it shows holds still. The fling runs across the
+     * scroller's middle, over the body where the card has one, as a person's flick does. A fling the system held back
+     * moves nothing though the end is still away, so only two still flings in a row end the scroll. Answers the flings
+     * that moved the card.
      */
-    protected fun settle(card: Listed, up: Boolean) {
-        repeat(14) {
-            val area = frame(card, 2_000)?.let { runCatching { scroller(it).visibleBounds }.getOrNull() } ?: return
+    protected fun settle(card: Listed, up: Boolean): Int {
+        var moved = 0
+        var still = 0
+        repeat(MOST_FLINGS) {
+            val shown = frame(card, 2_000) ?: return moved
+            val scroller = runCatching { scroller(shown) }.getOrNull() ?: return moved
+            val area = runCatching { scroller.visibleBounds }.getOrNull() ?: return moved
             steady(area)
             val before = signature(area)
-            val high = area.top + area.height() / 4
-            val low = area.top + area.height() * 3 / 4
-            if (up) device.swipe(area.centerX(), low, area.centerX(), high, SWIPE_STEPS)
-            else device.swipe(area.centerX(), high, area.centerX(), low, SWIPE_STEPS)
+            runCatching { scroller.fling(if (up) Direction.DOWN else Direction.UP) }
             steady(area)
-            if (signature(area) == before) return
+            if (signature(area) != before) { moved++; still = 0 } else if (++still == 2) return moved
         }
+        return moved
     }
+
+    /** Whether `bounds` lies inside `area`: whole, or by its centre for words that may run past it. */
+    protected fun inside(bounds: Rect, area: Rect, whole: Boolean): Boolean =
+        if (whole) bounds.top >= area.top - 1 && bounds.bottom <= area.bottom + 1 && bounds.left >= area.left - 1 && bounds.right <= area.right + 1
+        else area.contains(bounds.centerX(), bounds.centerY())
 
     /**
      * Whether the card's choice shows whole inside the card, where a press lands on it: absent when scrolled away, and
@@ -118,8 +128,7 @@ abstract class CardLayoutJourney : Journey() {
     protected fun pressable(card: Listed, choice: String): Boolean = runCatching {
         val frame = frame(card, 2_000) ?: return false
         val bounds = frame.findObject(By.res("card-action-$choice"))?.visibleBounds ?: return false
-        val inside = frame.visibleBounds
-        bounds.height() >= dp(TOUCH_ROW_DP) - 1 && bounds.top >= inside.top - 1 && bounds.bottom <= inside.bottom + 1
+        bounds.height() >= dp(TOUCH_ROW_DP) - 1 && inside(bounds, frame.visibleBounds, whole = true)
     }.getOrDefault(false)
 
     /** A sideways swipe across the shown card's title, from near one side of the row past its middle. */
@@ -155,8 +164,10 @@ abstract class CardLayoutJourney : Journey() {
         val PLACE: Pattern = Pattern.compile("\\d+ of \\d+")
         /** Android's touch row, the height the phone's buttons keep, as 44 points is the iPhone's. */
         const val TOUCH_ROW_DP = 48f
-        /** A fast swipe, about 50 ms, that flings the scroller as a person's flick does. */
+        /** A fast swipe, about 50 ms, as a person's sideways flick across the row. */
         const val SWIPE_STEPS = 10
+        /** Flings enough to cross the longest card on the smallest screen the check runs on. */
+        const val MOST_FLINGS = 30
         const val JOIN_NOTE = "Your phone is reading your Mac"
     }
 }

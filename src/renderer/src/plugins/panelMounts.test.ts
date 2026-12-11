@@ -56,8 +56,17 @@ function view(overrides: Partial<PersonalExtensionView> & { id: string }): Perso
 
 const VERSION = "0123456789abcdef";
 
-function answer(host: PluginHost, snapshot: PersonalSnapshot, layout: Layout = DEFAULT_LAYOUT) {
+function answer(
+  host: PluginHost,
+  snapshot: PersonalSnapshot,
+  layout: Layout = DEFAULT_LAYOUT,
+  focus: { focus: string | null; projectNames: ReadonlyMap<string, string> } = {
+    focus: null,
+    projectNames: new Map(),
+  },
+) {
   return readPanelMounts({
+    ...focus,
     panels: host.sidePanels.list(),
     layout,
     views: snapshot.extensions,
@@ -274,6 +283,31 @@ describe("the window's answer about its panels", () => {
       rail: "left",
       why: "it shows once their third task has finished",
     });
+  });
+
+  // INF-12223: a panel set to other projects is off while the window's
+  // project focus is on one it leaves out, and the answer says why.
+  it("says a panel set to other projects is off under the project focus, naming the projects", () => {
+    const host = new PluginHost();
+    plugins = new PersonalPlugins(host, () => {});
+    const snapshot: PersonalSnapshot = { extensions: [view({ id: "site-traffic" })] };
+    plugins.apply(snapshot);
+    const layout = { ...DEFAULT_LAYOUT, panelProjects: { "site-traffic": ["proj-site"] } };
+    const projectNames = new Map([
+      ["proj-site", "website"],
+      ["proj-api", "acme-api"],
+    ]);
+    const off = of(
+      answer(host, snapshot, layout, { focus: "proj-api", projectNames }),
+      "site-traffic",
+    );
+    expect(off?.state).toBe("off");
+    expect(off?.why).toContain("focused on acme-api");
+    expect(off?.why).toContain("show only in website");
+    for (const focus of ["proj-site", null])
+      expect(
+        of(answer(host, snapshot, layout, { focus, projectNames }), "site-traffic")?.state,
+      ).not.toBe("off");
   });
 
   it("names the panels a short rail folded for room or gathered into More, as the rail measured them, apart from drawn ones", async () => {

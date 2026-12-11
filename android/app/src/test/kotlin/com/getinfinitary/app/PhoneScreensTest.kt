@@ -639,9 +639,11 @@ class PhoneScreensTest {
 
     /**
      * INF-11856, the iPhone's new-card notice: a card that arrives while Tasks is shown is named by the pill under the bar,
-     * a card the project focus holds back included, and the pill's tap opens Home on that card with the focus kept.
+     * a card the project focus holds back included, and the pill's tap opens Home on that card with the focus kept. The
+     * card stays only until the focus changes (docs/project-focus.md, "A card the captain points at"), so All projects
+     * and back holds it again, as the iPhone's project-filter-cards part checks.
      */
-    @Test fun aNewCardsNoticeOnTasksOpensItOnHomeThroughTheFocus() {
+    @Test fun aNewCardsNoticeOnTasksOpensItOnHomeUntilTheFocusChanges() {
         val read = projectFocus["cards"].list.filter { it["id"].text == "card-1" || it["id"].text == "card-fm" }
         val held = projectFocus["cards"].list.single { it["id"].text == "card-5" }
         val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to projectFocus["board"]!!, PhoneRequest.`notifications`.raw to JsonPrimitive(true)))
@@ -662,6 +664,13 @@ class PhoneScreensTest {
         compose.onNodeWithText(PhoneMessages.`phoneCardsPagerPosition`(`position` = "3", `total` = "3")).assertIsDisplayed()
         compose.onNodeWithTag("focus-row").assertIsDisplayed()
         compose.onNodeWithTag("phone-notice").assertDoesNotExist()
+
+        compose.onNodeWithTag("focus-clear").performClick()
+        until { compose.onAllNodesWithTag("focus-row").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithTag("project-filter").performClick()
+        compose.onNodeWithTag("filter-p-inf").performClick()
+        until { compose.onAllNodesWithTag("focus-row").fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodes(hasTestTag("card-title") and hasText("Relight the lamp")).assertCountEquals(0)
     }
 
     /**

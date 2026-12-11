@@ -268,6 +268,16 @@ export const WORK_INVOKE_CHANNELS = CORE_INVOKE_CHANNELS.filter(isWorkInvokeChan
  * serves the page none of them (`src/main/ipc/index.ts`), and
  * `infinitary-axi` reaches none (`commandReaches`).
  */
+/**
+ * What only the person at this computer answers, in its own window
+ * (docs/managed-policy.md, "A yes on this computer"): a command never
+ * reaches them, as the crew's programs run commands.
+ */
+export const PERSON_HERE_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
+  "inf:local-yes:answer",
+  "inf:local-yes:end",
+]);
+
 export const PROGRAM_ONLY_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
   "inf:devices:link-at",
   "inf:app:reset-prepare",

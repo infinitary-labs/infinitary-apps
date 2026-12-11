@@ -1,0 +1,32 @@
+{
+  "localYesAllow": "Autoriser",
+  "localYesAsksTo": "Demande",
+  "localYesCliAllowed": "{devices} autorisé. Un accord dure 8 heures, ou jusqu’à ce que vous y mettiez fin ; une mise à jour redemande à chaque fois.",
+  "localYesCliAsks": "{device} demande un accord ici : {asksTo}. Lancez allow pour l’autoriser, ou répondez dans la fenêtre d’Infinitary.",
+  "localYesCliEnded": {
+    "plural": "count",
+    "one": "{count} accord retiré.",
+    "many": "{count} accords retirés.",
+    "other": "{count} accords retirés."
+  },
+  "localYesCliNameOne": "Lancez allow suivi du nom de l’appareil à autoriser.",
+  "localYesCliNoRun": "Infinitary ne fait tourner aucun travail sur cet ordinateur, donc rien ne demande d’accord ici.",
+  "localYesCliNoneStanding": "Aucun accord donné ici n’est en cours.",
+  "localYesCliNothingAsks": "Aucun appareil ne demande d’accord ici pour l’instant.",
+  "localYesCliStanding": "{device} peut piloter cet ordinateur jusqu’à {until}.",
+  "localYesCliWhich": "Plusieurs appareils demandent un accord ici : {devices}.",
+  "localYesControl": "Piloter le second de cet ordinateur",
+  "localYesDevice": "Appareil",
+  "localYesFiles": "Copier des fichiers depuis cet ordinateur",
+  "localYesFor": "Durée",
+  "localYesForHours": "8 heures, ou jusqu’à ce que vous y mettiez fin dans les Réglages",
+  "localYesForUpdate": "Cette mise à jour seulement",
+  "localYesNoAnswer": "Infinitary sur cet ordinateur n’a pas reçu la réponse. Réessayez.",
+  "localYesNotNow": "Pas maintenant",
+  "localYesRefusedOn": "« Pas maintenant », a dit la personne devant {computer}.",
+  "localYesSession": "Ouvrir ici des conversations de l’équipage et leur envoyer des messages",
+  "localYesTitle": "{device} demande à utiliser cet ordinateur",
+  "localYesUpdate": "Mettre à jour Infinitary ici de {from} vers {to}",
+  "localYesWaitingOn": "En attente d’un accord sur {computer}.",
+  "localYesWhy": "Votre organisation demande un accord sur cet ordinateur avant qu’un autre appareil le pilote."
+}

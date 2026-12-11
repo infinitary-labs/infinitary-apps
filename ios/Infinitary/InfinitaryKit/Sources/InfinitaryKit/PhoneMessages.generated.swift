@@ -2537,6 +2537,31 @@ public enum PhoneMessages {
     public static func `knowledgePanelZoomIn`() -> String { PhoneWords.format("knowledgePanelZoomIn", []) }
     public static func `knowledgePanelZoomOut`() -> String { PhoneWords.format("knowledgePanelZoomOut", []) }
     public static func `knowledgePanelZoomSaid`(`percent`: String) -> String { PhoneWords.format("knowledgePanelZoomSaid", [`percent`]) }
+    public static func `localYesAllow`() -> String { PhoneWords.format("localYesAllow", []) }
+    public static func `localYesAsksTo`() -> String { PhoneWords.format("localYesAsksTo", []) }
+    public static func `localYesCliAllowed`(`devices`: String) -> String { PhoneWords.format("localYesCliAllowed", [`devices`]) }
+    public static func `localYesCliAsks`(`asksTo`: String, `device`: String) -> String { PhoneWords.format("localYesCliAsks", [`asksTo`, `device`]) }
+    public static func `localYesCliEnded`(`count`: Int) -> String { PhoneWords.format("localYesCliEnded", [`count`]) }
+    public static func `localYesCliNameOne`() -> String { PhoneWords.format("localYesCliNameOne", []) }
+    public static func `localYesCliNoRun`() -> String { PhoneWords.format("localYesCliNoRun", []) }
+    public static func `localYesCliNoneStanding`() -> String { PhoneWords.format("localYesCliNoneStanding", []) }
+    public static func `localYesCliNothingAsks`() -> String { PhoneWords.format("localYesCliNothingAsks", []) }
+    public static func `localYesCliStanding`(`device`: String, `until`: String) -> String { PhoneWords.format("localYesCliStanding", [`device`, `until`]) }
+    public static func `localYesCliWhich`(`devices`: String) -> String { PhoneWords.format("localYesCliWhich", [`devices`]) }
+    public static func `localYesControl`() -> String { PhoneWords.format("localYesControl", []) }
+    public static func `localYesDevice`() -> String { PhoneWords.format("localYesDevice", []) }
+    public static func `localYesFiles`() -> String { PhoneWords.format("localYesFiles", []) }
+    public static func `localYesFor`() -> String { PhoneWords.format("localYesFor", []) }
+    public static func `localYesForHours`() -> String { PhoneWords.format("localYesForHours", []) }
+    public static func `localYesForUpdate`() -> String { PhoneWords.format("localYesForUpdate", []) }
+    public static func `localYesNoAnswer`() -> String { PhoneWords.format("localYesNoAnswer", []) }
+    public static func `localYesNotNow`() -> String { PhoneWords.format("localYesNotNow", []) }
+    public static func `localYesRefusedOn`(`computer`: String) -> String { PhoneWords.format("localYesRefusedOn", [`computer`]) }
+    public static func `localYesSession`() -> String { PhoneWords.format("localYesSession", []) }
+    public static func `localYesTitle`(`device`: String) -> String { PhoneWords.format("localYesTitle", [`device`]) }
+    public static func `localYesUpdate`(`from`: String, `to`: String) -> String { PhoneWords.format("localYesUpdate", [`from`, `to`]) }
+    public static func `localYesWaitingOn`(`computer`: String) -> String { PhoneWords.format("localYesWaitingOn", [`computer`]) }
+    public static func `localYesWhy`() -> String { PhoneWords.format("localYesWhy", []) }
     public static func `menuBrowserCopy`() -> String { PhoneWords.format("menuBrowserCopy", []) }
     public static func `menuBrowserPaste`() -> String { PhoneWords.format("menuBrowserPaste", []) }
     public static func `menuBrowserSelectAll`() -> String { PhoneWords.format("menuBrowserSelectAll", []) }
@@ -5527,6 +5552,11 @@ public enum PhoneMessages {
     public static func `settingsPolicyListAllowedOnly`(`items`: String) -> String { PhoneWords.format("settingsPolicyListAllowedOnly", [`items`]) }
     public static func `settingsPolicyListBlocked`(`items`: String) -> String { PhoneWords.format("settingsPolicyListBlocked", [`items`]) }
     public static func `settingsPolicyListBlockedNone`() -> String { PhoneWords.format("settingsPolicyListBlockedNone", []) }
+    public static func `settingsPolicyLocalApproval`() -> String { PhoneWords.format("settingsPolicyLocalApproval", []) }
+    public static func `settingsPolicyLocalApprovalOn`() -> String { PhoneWords.format("settingsPolicyLocalApprovalOn", []) }
+    public static func `settingsPolicyLocalYesEnd`() -> String { PhoneWords.format("settingsPolicyLocalYesEnd", []) }
+    public static func `settingsPolicyLocalYesStanding`(`device`: String, `time`: String) -> String { PhoneWords.format("settingsPolicyLocalYesStanding", [`device`, `time`]) }
+    public static func `settingsPolicyLocalYeses`() -> String { PhoneWords.format("settingsPolicyLocalYeses", []) }
     public static func `settingsPolicyLockedFrom`(`sources`: String) -> String { PhoneWords.format("settingsPolicyLockedFrom", [`sources`]) }
     public static func `settingsPolicyLockedOn`() -> String { PhoneWords.format("settingsPolicyLockedOn", []) }
     public static func `settingsPolicyLoopbackMcp`() -> String { PhoneWords.format("settingsPolicyLoopbackMcp", []) }
@@ -9770,6 +9800,31 @@ extension PhoneWords {
         "knowledgePanelZoomIn": [],
         "knowledgePanelZoomOut": [],
         "knowledgePanelZoomSaid": ["percent"],
+        "localYesAllow": [],
+        "localYesAsksTo": [],
+        "localYesCliAllowed": ["devices"],
+        "localYesCliAsks": ["asksTo", "device"],
+        "localYesCliEnded": ["count"],
+        "localYesCliNameOne": [],
+        "localYesCliNoRun": [],
+        "localYesCliNoneStanding": [],
+        "localYesCliNothingAsks": [],
+        "localYesCliStanding": ["device", "until"],
+        "localYesCliWhich": ["devices"],
+        "localYesControl": [],
+        "localYesDevice": [],
+        "localYesFiles": [],
+        "localYesFor": [],
+        "localYesForHours": [],
+        "localYesForUpdate": [],
+        "localYesNoAnswer": [],
+        "localYesNotNow": [],
+        "localYesRefusedOn": ["computer"],
+        "localYesSession": [],
+        "localYesTitle": ["device"],
+        "localYesUpdate": ["from", "to"],
+        "localYesWaitingOn": ["computer"],
+        "localYesWhy": [],
         "menuBrowserCopy": [],
         "menuBrowserPaste": [],
         "menuBrowserSelectAll": [],
@@ -12760,6 +12815,11 @@ extension PhoneWords {
         "settingsPolicyListAllowedOnly": ["items"],
         "settingsPolicyListBlocked": ["items"],
         "settingsPolicyListBlockedNone": [],
+        "settingsPolicyLocalApproval": [],
+        "settingsPolicyLocalApprovalOn": [],
+        "settingsPolicyLocalYesEnd": [],
+        "settingsPolicyLocalYesStanding": ["device", "time"],
+        "settingsPolicyLocalYeses": [],
         "settingsPolicyLockedFrom": ["sources"],
         "settingsPolicyLockedOn": [],
         "settingsPolicyLoopbackMcp": [],
@@ -14568,6 +14628,7 @@ extension PhoneWords {
         "knowledgePanelHops": "count",
         "knowledgePanelMoreFindings": "count",
         "knowledgePanelSourceCount": "count",
+        "localYesCliEnded": "count",
         "modelWhyUnplaced": "count",
         "nowPanelBoardDroppedToggle": "count",
         "nowPanelBoardListLabel": "count",

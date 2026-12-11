@@ -23,6 +23,7 @@ import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
 import type { CrewMachines } from "../placed/crewMachines";
 import { PreparationUnknown } from "../placed/placedCopies";
+import { LocalYesRefusal } from "../policy/localYes";
 import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { checkedOutRefFor } from "../workspace/workspaceService";
@@ -137,7 +138,8 @@ async function placedTask(
         routed: { choice: { provider: "fm-mock", id: "mock-1" }, bucket: "high", rule: "R8" },
       };
     },
-  } as unknown as Pick<AutomaticPlacement, "choose">;
+    refusedThere: vi.fn(),
+  } as unknown as Pick<AutomaticPlacement, "choose" | "refusedThere">;
   const h = setup(crew, {
     machines,
     ...(options.automatic ? { automatic } : {}),
@@ -205,7 +207,18 @@ async function placedTask(
     h.tasks.graph.link(live.id, task.id, "replaced-by", "firstmate");
   } else if (!options.automatic)
     h.tasks.updateFields(task.id, { runsOn: { ask: MACHINE, words: NAME } }, "firstmate");
-  return { ...h, crew, prepare, sourceRef, bringBranchHome, away, repo, source, taskId: task.id };
+  return {
+    ...h,
+    crew,
+    prepare,
+    sourceRef,
+    bringBranchHome,
+    away,
+    repo,
+    source,
+    automatic,
+    taskId: task.id,
+  };
 }
 
 const failedWakes = (ops: string[]) => ops.filter((op) => op.includes("could not start"));
@@ -514,5 +527,43 @@ describe("a start whose brief reads from another computer", () => {
     expect(h.tasks.get(h.taskId)?.status).toBe("active");
     expect(h.bringBranchHome).toHaveBeenCalledTimes(1);
     expect(heardOf(h.ops, h.taskId)).toEqual([]);
+  });
+});
+
+/**
+ * INF-10846's approved plan: a computer whose own policy asks for a yes
+ * refuses its home's orders until the person there answers. While it waits,
+ * the task goes back in line reading "Waiting for a yes on" that computer;
+ * after Not now, Automatic placement chooses another computer for it.
+ */
+describe("a start on a computer that waits for its person's yes", () => {
+  const refusal = (state: "waiting" | "refused") =>
+    new LocalYesRefusal({ kind: "local-yes", state, computer: NAME });
+
+  it("goes back in line saying it waits for a yes there, and starts once the yes comes", async () => {
+    const h = await placedTask();
+    h.prepare.mockRejectedValueOnce(refusal("waiting"));
+    await h.supervisor.starts.dispatchQueuedTask(h.taskId);
+    expect(h.tasks.get(h.taskId)).toMatchObject({ status: "open", startedAt: null });
+    const last = h.tasks.timeline(h.taskId).at(-1);
+    expect(last?.text).toBe(`Waiting for a yes on ${NAME}.`);
+    expect(last?.data).toEqual({ said: { m: "localYesWaitingOn", a: { computer: NAME } } });
+    expect(failedWakes(h.ops)).toEqual([]);
+
+    await h.supervisor.starts.dispatchQueuedTask(h.taskId);
+    await tick();
+    expect(h.tasks.get(h.taskId)?.status).toBe("active");
+    expect(h.crew.promptCalls).toHaveLength(1);
+  });
+
+  it("after Not now, lets Automatic placement choose another computer", async () => {
+    const h = await placedTask({ automatic: true });
+    h.prepare.mockRejectedValueOnce(refusal("refused"));
+    await h.supervisor.starts.dispatchQueuedTask(h.taskId);
+    expect(h.tasks.get(h.taskId)).toMatchObject({ status: "open", startedAt: null });
+    expect(h.tasks.timeline(h.taskId).at(-1)?.text).toBe(`Not now, said the person at ${NAME}.`);
+    expect(h.automatic.refusedThere).toHaveBeenCalledWith(h.taskId, MACHINE);
+    // The choice on that computer is let go, so the next pass chooses again.
+    expect(h.tasks.get(h.taskId)?.placement?.reservation).toBe("ended");
   });
 });

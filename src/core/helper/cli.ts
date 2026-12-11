@@ -5,7 +5,9 @@ import { createInterface } from "node:readline";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import { runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
-import { PROTOCOL_VERSION } from "@shared/ipc";
+import { formatDateTime } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";import { PROTOCOL_VERSION } from "@shared/ipc";
+import { localYesAsksTo } from "@shared/localYes";
 import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { someRemoteAllowed } from "@shared/remoteAccess";
@@ -28,6 +30,8 @@ import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
 import { hostPlatform } from "../platform";
+import { readLocalYes } from "../policy/localYes";
+import { askDoor } from "../policy/localYesDoor";
 import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import type { StandbyLockHost } from "../standby/lock";
@@ -80,6 +84,8 @@ export type CliContext = Pick<
   "mediaProbe" | "typefaceProbe" | "resourceMemory" | "diskDiscovery" | "setAsideProcess"
 > &
   Partial<Pick<HostCapabilities, "keychain" | "processesGone">> & {
+    /** The desktop notification that asks for the yes at this computer (docs/managed-policy.md, "A yes on this computer"). */
+    notifications?: Pick<HostCapabilities["notifications"], "ask">;
     source?: import("../selfSource/resolve").SelfSourceReader;
     version: string;
     /** Which build it runs (`buildIdentityOf`), which its hello tells the home. */
@@ -295,6 +301,8 @@ function readLine(stdin: NodeJS.ReadableStream, signal?: AbortSignal): Promise<s
 /** The commands that open the work folder. */
 const FOLDER_COMMANDS: ReadonlySet<string> = new Set([
   "status",
+  "allow",
+  "end",
   "join",
   "update",
   "remove",
@@ -426,8 +434,17 @@ async function runCommand(
       return 0;
     case "status":
       if (rest.length > 0) break;
-      io.say(helperStatus(place.dataDir));
+      io.say([...helperStatus(place.dataDir), ...localYesStatus(place.dataDir)]);
       return 0;
+    // The person here answers the yes this computer's policy asks for
+    // (docs/managed-policy.md, "A yes on this computer"), through the
+    // running work's door, which refuses a program the crew started.
+    case "allow":
+    case "end": {
+      const lines = await answerLocalYes(place.dataDir, command, rest.join(" ").trim());
+      io.say(lines.words);
+      return lines.ok ? 0 : 1;
+    }
     case "join": {
       // `--fetched <app>`: a command on another Mac asked first, then got
       // this copy of Firstmate from the home (docs/helper.md, "Joining").
@@ -668,6 +685,7 @@ async function runCommand(
         tailscale: workTailscale,
         appVersion: context.version,
         ...(context.processesGone ? { processesGone: context.processesGone } : {}),
+        ...(context.notifications ? { notifications: context.notifications } : {}),
         orgTelemetry: createOrgTelemetry,
         ...(context.build ? { build: context.build } : {}),
         ...(context.appDir && runsSourceBuild(dataDir, context.appDir, place.packaged)
@@ -739,4 +757,49 @@ async function runCommand(
   }
   io.say(helperWords.usage);
   return 2;
+}
+
+/** The asks waiting here and the yeses standing, as `status` says them under what this user joined. */
+function localYesStatus(dataDir: string): string[] {
+  const state = readLocalYes(dataDir);
+  if (!state?.required) return [];
+  return [
+    ...state.asks.map((ask) => helperWords.localYesAsks(ask.device, localYesAsksTo(ask))),
+    ...state.yeses.map((yes) =>
+      helperWords.localYesStanding(yes.device, formatDateTime(yes.until)),
+    ),
+  ];
+}
+
+/**
+ * `allow [name]` and `end [name]`: one device's asks or yes, by the name its
+ * ask says, or the only device asking, or every yes standing.
+ */
+async function answerLocalYes(
+  dataDir: string,
+  command: "allow" | "end",
+  named: string,
+): Promise<{ ok: boolean; words: readonly string[] }> {
+  const read = await askDoor(dataDir, { verb: "state" });
+  if (!read) return { ok: false, words: helperWords.localYesNoRun };
+  if (!read.ok) return { ok: false, words: [read.refused] };
+  if (command === "end") {
+    const ended = await askDoor(dataDir, { verb: "end", ...(named ? { device: named } : {}) });
+    if (!ended) return { ok: false, words: helperWords.localYesNoRun };
+    if (!ended.ok) return { ok: false, words: [ended.refused] };
+    return ended.answered > 0
+      ? { ok: true, words: [helperWords.localYesEnded(ended.answered)] }
+      : { ok: false, words: helperWords.localYesNoneStanding };
+  }
+  const devices = [...new Set(read.state.asks.map((ask) => ask.device))];
+  const device = named || (devices.length === 1 ? devices[0] : undefined);
+  if (devices.length === 0 || (named && !devices.includes(named)))
+    return { ok: false, words: helperWords.localYesNothingAsks };
+  if (!device) return { ok: false, words: helperWords.localYesWhich(devices) };
+  const allowed = await askDoor(dataDir, { verb: "answer", device, answer: "allow" });
+  if (!allowed) return { ok: false, words: helperWords.localYesNoRun };
+  if (!allowed.ok) return { ok: false, words: [allowed.refused] };
+  return allowed.answered > 0
+    ? { ok: true, words: [helperWords.localYesAllowed([device])] }
+    : { ok: false, words: helperWords.localYesNothingAsks };
 }

@@ -1972,6 +1972,7 @@
     <string name="devicesAppRestarting">يُعاد تشغيل تطبيقه على Infinitary %1$s.</string>
     <string name="devicesAppWaiting">لدى تطبيقه Infinitary %1$s جاهزًا، ويُعاد تشغيله عليه حين لا يستخدمه أحد هناك.</string>
     <string name="devicesAppWaitingWords">لدى تطبيقه Infinitary %1$s جاهزًا، ويُعاد تشغيله عليه حين تُرسل الكلمات المكتوبة هناك أو تُمسح.</string>
+    <string name="devicesAppWhyHomeFirst">يعرض مدير الحزم هناك بالفعل إصدارًا أحدث مما يعمل على هذا الكمبيوتر، لذا حدِّث هذا الكمبيوتر أولًا، ثم يلحق به ذلك الكمبيوتر من تلقاء نفسه.</string>
     <string name="devicesAppWhyInstallation">لا يستطيع أن يستبدل نفسه حيث ثُبِّت هناك، لذا ثبِّت Infinitary %1$s هناك.</string>
     <string name="devicesAppWhyOwnWindow">لا يُحدَّث إلا من نافذته هناك، لذا حدِّثه هناك.</string>
     <string name="devicesAppWhyPackageManager">ثبّته مدير حزم هناك، لذا حدِّثه هناك بمدير الحزم ذاك.</string>

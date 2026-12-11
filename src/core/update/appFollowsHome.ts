@@ -37,6 +37,11 @@ export type AppFollowsHomeOptions = {
    */
   hearsPolicy?: () => boolean;
   /**
+   * Whether the home knows the `home-first` reason (`app-follow-home-first`);
+   * an older home hears `package-manager`.
+   */
+  hearsHomeFirst?: () => boolean;
+  /**
    * Whether the home updates this copy itself, as it updates the work this
    * computer runs for it: a Windows PC's installer replaces the app and
    * opens its window again (docs/devices.md, "Updating a Windows PC"). Then
@@ -243,7 +248,10 @@ export class AppFollowsHome {
           ? {
               version: home,
               step: "cannot",
-              reason: ready.reason,
+              reason:
+                ready.reason === "home-first" && !this.options.hearsHomeFirst?.()
+                  ? "package-manager"
+                  : ready.reason,
               ...(ready.problem ? { problem: ready.problem.slice(0, 400) } : {}),
             }
           : { version: home, step: "failed", problem: ready.failed.slice(0, 400) },

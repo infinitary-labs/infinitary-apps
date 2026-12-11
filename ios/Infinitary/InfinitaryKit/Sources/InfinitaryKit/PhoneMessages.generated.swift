@@ -1513,6 +1513,7 @@ public enum PhoneMessages {
     public static func `devicesAppRestarting`(`version`: String) -> String { PhoneWords.format("devicesAppRestarting", [`version`]) }
     public static func `devicesAppWaiting`(`version`: String) -> String { PhoneWords.format("devicesAppWaiting", [`version`]) }
     public static func `devicesAppWaitingWords`(`version`: String) -> String { PhoneWords.format("devicesAppWaitingWords", [`version`]) }
+    public static func `devicesAppWhyHomeFirst`() -> String { PhoneWords.format("devicesAppWhyHomeFirst", []) }
     public static func `devicesAppWhyInstallation`(`version`: String) -> String { PhoneWords.format("devicesAppWhyInstallation", [`version`]) }
     public static func `devicesAppWhyOwnWindow`() -> String { PhoneWords.format("devicesAppWhyOwnWindow", []) }
     public static func `devicesAppWhyPackageManager`() -> String { PhoneWords.format("devicesAppWhyPackageManager", []) }
@@ -8656,6 +8657,7 @@ extension PhoneWords {
         "devicesAppRestarting": ["version"],
         "devicesAppWaiting": ["version"],
         "devicesAppWaitingWords": ["version"],
+        "devicesAppWhyHomeFirst": [],
         "devicesAppWhyInstallation": ["version"],
         "devicesAppWhyOwnWindow": [],
         "devicesAppWhyPackageManager": [],

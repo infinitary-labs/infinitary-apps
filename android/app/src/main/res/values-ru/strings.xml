@@ -1840,6 +1840,7 @@
     <string name="devicesAppRestarting">Его приложение перезапускается на Infinitary %1$s.</string>
     <string name="devicesAppWaiting">Его приложение подготовило Infinitary %1$s и перезапустится на нём, как только им там никто не будет пользоваться.</string>
     <string name="devicesAppWaitingWords">Его приложение подготовило Infinitary %1$s и перезапустится на нём, как только набранный там текст будет отправлен или стёрт.</string>
+    <string name="devicesAppWhyHomeFirst">Его менеджер пакетов уже предлагает версию новее, чем на этом компьютере, поэтому сначала обновите этот компьютер, а тот компьютер подтянется сам.</string>
     <string name="devicesAppWhyInstallation">Оно не может заменить себя там, где установлено, поэтому установите там Infinitary %1$s.</string>
     <string name="devicesAppWhyOwnWindow">Оно обновляется только из собственного окна на том устройстве, поэтому обновите его там.</string>
     <string name="devicesAppWhyPackageManager">Там его установил менеджер пакетов, поэтому обновите его там тем же менеджером пакетов.</string>

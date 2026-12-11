@@ -124,12 +124,12 @@ describe("a Homebrew copy open on another computer follows the home's version", 
     expect(f.relaunch).toHaveBeenCalledTimes(1);
   });
 
-  it("answers cannot and runs no brew while the cask offers a newer version than the home's", async () => {
+  it("asks for the home's update first and runs no brew while the cask offers a newer version than the home's", async () => {
     const brew = standInBrew();
     const f = homebrewCopy("0.8.19-alpha.5", brew);
     expect(await f.updates.follow?.(HOME_VERSION)).toEqual({
       ok: false,
-      reason: "package-manager",
+      reason: "home-first",
     });
     expect(await f.updates.installFollowed?.(HOME_VERSION, () => true)).toMatchObject({
       ok: false,

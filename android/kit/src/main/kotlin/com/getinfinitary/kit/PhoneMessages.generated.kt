@@ -1513,6 +1513,7 @@ object PhoneMessages {
     fun `devicesAppRestarting`(`version`: String): String = PhoneWords.format("devicesAppRestarting", listOf(`version`))
     fun `devicesAppWaiting`(`version`: String): String = PhoneWords.format("devicesAppWaiting", listOf(`version`))
     fun `devicesAppWaitingWords`(`version`: String): String = PhoneWords.format("devicesAppWaitingWords", listOf(`version`))
+    fun `devicesAppWhyHomeFirst`(): String = PhoneWords.format("devicesAppWhyHomeFirst", listOf())
     fun `devicesAppWhyInstallation`(`version`: String): String = PhoneWords.format("devicesAppWhyInstallation", listOf(`version`))
     fun `devicesAppWhyOwnWindow`(): String = PhoneWords.format("devicesAppWhyOwnWindow", listOf())
     fun `devicesAppWhyPackageManager`(): String = PhoneWords.format("devicesAppWhyPackageManager", listOf())

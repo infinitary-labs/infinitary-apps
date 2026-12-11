@@ -1774,6 +1774,7 @@
     <string name="devicesAppRestarting">Su app se reinicia con Infinitary %1$s.</string>
     <string name="devicesAppWaiting">Su app tiene Infinitary %1$s lista y se reinicia con ella cuando nadie la use allí.</string>
     <string name="devicesAppWaitingWords">Su app tiene Infinitary %1$s lista y se reinicia con ella cuando las palabras escritas allí se envíen o se borren.</string>
+    <string name="devicesAppWhyHomeFirst">Su gestor de paquetes ya ofrece una versión más nueva que la que ejecuta este equipo, así que actualiza primero este equipo y ese equipo lo seguirá por sí solo.</string>
     <string name="devicesAppWhyInstallation">No puede reemplazarse donde está instalada allí, así que instala Infinitary %1$s allí.</string>
     <string name="devicesAppWhyOwnWindow">Solo se actualiza desde su propia ventana allí, así que actualízala allí.</string>
     <string name="devicesAppWhyPackageManager">Un gestor de paquetes la instaló allí, así que actualízala allí con ese gestor de paquetes.</string>

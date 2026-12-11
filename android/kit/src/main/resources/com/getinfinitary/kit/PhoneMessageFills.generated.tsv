@@ -1507,6 +1507,7 @@ devicesAppGetting	percent,version
 devicesAppRestarting	version	
 devicesAppWaiting	version	
 devicesAppWaitingWords	version	
+devicesAppWhyHomeFirst		
 devicesAppWhyInstallation	version	
 devicesAppWhyOwnWindow		
 devicesAppWhyPackageManager		

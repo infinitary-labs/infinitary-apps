@@ -646,15 +646,12 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
    */
   let followed: { version: string; download: BuildDownload | null } | undefined;
 
-  async function caskOffers(version: string): Promise<boolean> {
+  /** Whether the cask offers exactly `version`, or `newer` when it offers a later one. */
+  async function caskOffers(version: string): Promise<boolean | "newer"> {
     const status = await checkNow();
     const offered = status.latestVersion;
-    return (
-      status.updateAvailable &&
-      !!offered &&
-      !isNewerVersion(version, offered) &&
-      !isNewerVersion(offered, version)
-    );
+    if (!status.updateAvailable || !offered || isNewerVersion(version, offered)) return false;
+    return isNewerVersion(offered, version) ? "newer" : true;
   }
 
   async function follow(version: string): Promise<AppFollowResult> {
@@ -667,7 +664,10 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
       // Only its own cask upgrades: under a policy that locks another channel the
       // offer is that channel's cask, which is not installed here.
       if (caskChannel && caskChannel !== channelNow()) return cannotFollow("package-manager");
-      if (!(await caskOffers(version))) return cannotFollow("package-manager");
+      const offers = await caskOffers(version);
+      // Its own package manager would install past the home, so the home goes first.
+      if (offers === "newer") return cannotFollow("home-first");
+      if (!offers) return cannotFollow("package-manager");
       followed = { version, download: null };
       return { ok: true };
     }
@@ -709,7 +709,8 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
         await beforeReplace();
         // Saving can wait for someone to finish: a release since `follow` would
         // make the upgrade install a version the home has not taken.
-        if (!(await caskOffers(version))) throw new UpdateInstallProblem(m.updateNotFollowed());
+        if ((await caskOffers(version)) !== true)
+          throw new UpdateInstallProblem(m.updateNotFollowed());
         await options.upgradeCask(upgradeCommandFor(caskChannel ?? channelNow(), tapNow()));
       } else if (wanted.download && linux?.package && options.installLinux) {
         await options.installLinux(

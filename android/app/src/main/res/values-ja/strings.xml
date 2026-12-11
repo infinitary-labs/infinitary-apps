@@ -1642,6 +1642,7 @@
     <string name="devicesAppRestarting">そのアプリは Infinitary %1$s で再起動します。</string>
     <string name="devicesAppWaiting">そのアプリは Infinitary %1$s の準備ができており、そこで誰も使っていないときに再起動します。</string>
     <string name="devicesAppWaitingWords">そのアプリは Infinitary %1$s の準備ができており、そこで入力された文が送信または消去されると再起動します。</string>
+    <string name="devicesAppWhyHomeFirst">そこのパッケージマネージャーはこのコンピュータより新しいバージョンをすでに提供しているため、先にこのコンピュータをアップデートしてください。その後、あちらのコンピュータは自動で追従します。</string>
     <string name="devicesAppWhyInstallation">インストールされている場所では自分自身を置き換えられないため、そこで Infinitary %1$s をインストールしてください。</string>
     <string name="devicesAppWhyOwnWindow">そこにある自身のウインドウからしかアップデートできないため、そこでアップデートしてください。</string>
     <string name="devicesAppWhyPackageManager">そこではパッケージマネージャーがインストールしたため、そのパッケージマネージャーでアップデートしてください。</string>

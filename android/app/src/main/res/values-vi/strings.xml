@@ -1642,6 +1642,7 @@
     <string name="devicesAppRestarting">Ứng dụng trên máy đó đang khởi động lại với Infinitary %1$s.</string>
     <string name="devicesAppWaiting">Ứng dụng trên máy đó đã sẵn sàng Infinitary %1$s và sẽ khởi động lại ngay khi không còn ai sử dụng ở đó.</string>
     <string name="devicesAppWaitingWords">Ứng dụng trên máy đó đã sẵn sàng Infinitary %1$s và sẽ khởi động lại ngay khi nội dung đang gõ ở đó được gửi hoặc xóa.</string>
+    <string name="devicesAppWhyHomeFirst">Trình quản lý gói ở đó đã có bản mới hơn bản máy này đang chạy, vì vậy hãy cập nhật máy này trước, rồi máy kia sẽ tự cập nhật theo.</string>
     <string name="devicesAppWhyInstallation">Ứng dụng không thể tự thay thế tại vị trí đã cài đặt ở đó, vì vậy hãy cài đặt Infinitary %1$s trên máy đó.</string>
     <string name="devicesAppWhyOwnWindow">Ứng dụng ở đó chỉ cập nhật được từ chính cửa sổ của nó, vì vậy hãy cập nhật trên máy đó.</string>
     <string name="devicesAppWhyPackageManager">Trình quản lý gói đã cài đặt ứng dụng ở đó, vì vậy hãy cập nhật trên máy đó bằng chính trình quản lý gói đó.</string>

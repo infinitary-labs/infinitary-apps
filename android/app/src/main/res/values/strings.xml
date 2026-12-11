@@ -1708,6 +1708,7 @@
     <string name="devicesAppRestarting">Its app starts again on Infinitary %1$s.</string>
     <string name="devicesAppWaiting">Its app has Infinitary %1$s ready and starts again on it once nobody uses it there.</string>
     <string name="devicesAppWaitingWords">Its app has Infinitary %1$s ready and starts again on it once the words typed there are sent or cleared.</string>
+    <string name="devicesAppWhyHomeFirst">Its package manager already offers a newer version than this computer runs, so update this computer first, and that computer then follows by itself.</string>
     <string name="devicesAppWhyInstallation">It cannot replace itself where it is installed there, so install Infinitary %1$s there.</string>
     <string name="devicesAppWhyOwnWindow">It updates only from its own window there, so update it there.</string>
     <string name="devicesAppWhyPackageManager">A package manager installed it there, so update it there with that package manager.</string>

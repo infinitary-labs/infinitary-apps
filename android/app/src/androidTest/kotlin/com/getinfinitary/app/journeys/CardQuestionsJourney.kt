@@ -173,10 +173,12 @@ class CardQuestionsJourney : TalkJourney() {
         val fold = plan.getString("fold")
         val opening = plan.getString("opening")
         showCard(plan.getString("title"))
-        for (words in approaches + ticks) fact("The plan card shows \"$words\"") { requireWordsOnPage(words, "the plan card's words", 20_000) }
+        for (words in approaches + ticks) fact("The plan card shows \"$words\"") {
+            requireThat(soon(20_000) { optionPlace(words) != null }, "The plan card's words: no \"$words\" among ${pageParts()}")
+        }
         fact("Only the ticks name careful review") {
-            val careful = allWords().map { it.first }.filter { it.contains("careful review", ignoreCase = true) }.distinct().sorted()
-            requireThat(careful == ticks.sorted(), "Words naming careful review: $careful, not the ticks $ticks")
+            val parts = pageParts().filter { it.kind !in CONTROLS && it.words.contains("careful review", ignoreCase = true) }
+            requireThat(parts.map { it.words }.distinct().sorted() == ticks.sorted(), "Words naming careful review: $parts, not the ticks $ticks")
         }
         fact("The step shows once, in the body only") {
             requireWordsOnPage(step, "the plan's step")
@@ -186,7 +188,9 @@ class CardQuestionsJourney : TalkJourney() {
         fact("Opening, question, ticks, step and fold run top to bottom") {
             requireWordsOnPage(fold, "the plan's folded section")
             val words = allWords()
-            val order = listOf(opening, approaches[0], ticks[0], step, fold).map { want -> words.firstOrNull { it.first == want }?.second?.top ?: Int.MIN_VALUE }
+            val order = listOf(opening, approaches[0], ticks[0], step, fold).map { want ->
+                (words.firstOrNull { it.first == want }?.second ?: optionPlace(want))?.top ?: Int.MIN_VALUE
+            }
             requireThat(order == order.sorted() && Int.MIN_VALUE !in order, "Opening, question, ticks, step and fold run out of order: $order")
         }
         picture("card-questions-plan-careful")
@@ -220,5 +224,17 @@ class CardQuestionsJourney : TalkJourney() {
             val rows = objects(requireNotNull(result) { "The batch never answered" }.getJSONArray("rows"))
             requireThat(rows.map { it.optString("name") to it.optString("outcome") } == listOf("alpha-service" to "added", "beta-cli" to "not-ticked"), "Outcomes $rows")
         }
+    }
+
+    /**
+     * Where an option's words are drawn. The iPhone reads them as the label's own text; Chrome names a choice by its whole
+     * label, so a tag the card adds inside the label, such as Recommended, follows the words in the choice's name.
+     */
+    private fun optionPlace(words: String): Rect? =
+        pageParts().firstOrNull { it.words == words || (it.kind in CONTROLS && it.words.startsWith("$words ")) }?.place
+
+    private companion object {
+        /** The kinds of part a person presses or fills; the iPhone's words checks read only text, never these. */
+        val CONTROLS = setOf("CheckBox", "RadioButton", "Button", "ToggleButton", "Switch", "EditText", "Spinner")
     }
 }

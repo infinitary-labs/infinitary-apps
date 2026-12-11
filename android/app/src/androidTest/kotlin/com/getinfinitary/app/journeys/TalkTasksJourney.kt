@@ -176,7 +176,11 @@ class TalkTasksJourney : TalkJourney() {
         tap(By.res("tasks-search-close"))
         requireThat(waitForGone(By.res("tasks-search")), "Close search left the search open")
         pressCtrl(KeyEvent.KEYCODE_F, shift = true)
-        requireVisible(By.res("tasks-search"), "the search Ctrl+Shift+F opens, as Find a task does on the Mac")
+        fact("Ctrl+Shift+F opens the search after Close search, as Find a task does on the Mac") {
+            requireVisible(By.res("tasks-search"), "the search Ctrl+Shift+F opens")
+        }
+        // The facts after the key still get checked when it missed: the search's own button opens it.
+        if (!exists(By.res("tasks-search"))) tap(By.res("tasks-search-open"))
         type(By.res("tasks-search"), "harbour")
         requireVisible(By.res("task-phone-work"), "the harbour task the search finds")
         fact("A search keeps the groups and opens them, as the Mac's does") { requireVisible(By.res("group-backlog"), "Backlog's group while searching") }

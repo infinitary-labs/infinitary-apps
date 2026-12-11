@@ -238,7 +238,8 @@ abstract class TalkJourney : Journey() {
         repeat(REVEAL_STEPS) {
             shown()?.let { return it }
             // UiObject2.scroll's answer reads a Compose scroll as finished after its first step, so the step is judged by
-            // whether the scroller's parts moved.
+            // whether the scroller's parts moved. Every part inside counts: a card's web body is taller than the scroller,
+            // so its own bounds, clipped to the scroller, stay the same as the card moves.
             val before = places(within)
             runCatching { within()?.scroll(Direction.DOWN, 0.4f) }
             device.waitForIdle()
@@ -248,7 +249,7 @@ abstract class TalkJourney : Journey() {
     }
 
     private fun places(scroller: () -> UiObject2?): List<Rect> =
-        runCatching { scroller()?.children?.map { it.visibleBounds }.orEmpty() }.getOrDefault(emptyList())
+        runCatching { scroller()?.findObjects(By.pkg(PACKAGE))?.map { it.visibleBounds }.orEmpty() }.getOrDefault(emptyList())
 
     protected fun inScreen(bounds: Rect): Boolean =
         bounds.left >= -1 && bounds.top >= -1 && bounds.right <= device.displayWidth + 1 && bounds.bottom <= device.displayHeight + 1
@@ -262,11 +263,18 @@ abstract class TalkJourney : Journey() {
      * Every piece of words on screen with where it is drawn, the card body's parts below its view included: a WebView
      * publishes its whole page with each part's place on screen, but UiAutomator's own search sees only what is in view.
      */
-    protected fun allWords(): List<Pair<String, Rect>> {
-        val found = mutableListOf<Pair<String, Rect>>()
+    protected fun allWords(): List<Pair<String, Rect>> = pageParts().map { it.words to it.place }
+
+    /** One piece of words on screen: where it is drawn and what kind of part says it, such as a CheckBox for a tick. */
+    protected data class PagePart(val words: String, val place: Rect, val kind: String) {
+        override fun toString() = "$words | $kind | $place"
+    }
+
+    protected fun pageParts(): List<PagePart> {
+        val found = mutableListOf<PagePart>()
         eachNode { node ->
             val words = node.text?.toString()?.takeIf { it.isNotBlank() } ?: node.contentDescription?.toString()?.takeIf { it.isNotBlank() }
-            if (words != null) found += words to Rect().also(node::getBoundsInScreen)
+            if (words != null) found += PagePart(words, Rect().also(node::getBoundsInScreen), node.className?.toString()?.substringAfterLast('.').orEmpty())
             true
         }
         return found
@@ -290,7 +298,9 @@ abstract class TalkJourney : Journey() {
 
     /** Words anywhere in the card's page, in view or not. */
     protected fun requireWordsOnPage(words: String, why: String, timeout: Long = WAIT_MS) {
-        requireSoon("$why: no \"$words\" on the page", timeout) { device.hasObject(By.text(words)) || allWords().any { it.first == words } }
+        if (soon(timeout) { device.hasObject(By.text(words)) || allWords().any { it.first == words } }) return
+        // The screen's dump leaves out the parts it reads as hidden; the message lists every part the check read.
+        fail("$why: no \"$words\" on the page, whose parts read:\n" + pageParts().joinToString("\n").take(PAGE_WORDS_LIMIT))
     }
 
     // ---- Photos
@@ -362,6 +372,7 @@ abstract class TalkJourney : Journey() {
     companion object {
         const val JOIN_CARD = "Your phone is reading your Mac"
         private const val REVEAL_STEPS = 16
+        private const val PAGE_WORDS_LIMIT = 6_000
 
         /** A library photo's tile in the system Photo Picker: its description starts with what it is. */
         val PICKED_PHOTO: BySelector = By.desc(Pattern.compile("(?i)^(photo|image|screenshot)\\b.*")).pkg(Pattern.compile("^(?!$PACKAGE$).*"))

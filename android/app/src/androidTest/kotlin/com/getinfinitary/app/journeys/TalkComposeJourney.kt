@@ -7,6 +7,7 @@ import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
+import com.getinfinitary.app.PhoneTheme
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -85,7 +86,10 @@ class TalkComposeJourney : TalkJourney() {
      */
     private fun composerBounds(where: String) {
         val screen = Rect(0, 0, device.displayWidth, device.displayHeight).apply { inset(-1, -1) }
-        val box = requireVisible(By.res("message-box"), "the message box $where").visibleBounds
+        // message-box tags the box's content inside its own padding, and Compose reports a control under 48dp at its
+        // centered 48dp touch target, so a 44dp control's node stands 2dp past the content while it is drawn in the box.
+        val pad = Math.round(PhoneTheme.space2.value * instrumentation.targetContext.resources.displayMetrics.density)
+        val box = Rect(requireVisible(By.res("message-box"), "the message box $where").visibleBounds).apply { inset(-pad, -pad) }
         requireThat(screen.contains(box), "The message box at $box runs past the screen $where")
         for (tag in listOf("message-input", "photos-button", "send-button", "photo-chip")) for (node in device.findObjects(By.res(tag))) {
             requireThat(Rect(box).apply { inset(-1, -1) }.contains(node.visibleBounds), "The message box at $box clips $tag at ${node.visibleBounds} $where")

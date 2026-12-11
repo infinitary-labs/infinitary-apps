@@ -280,6 +280,7 @@ class CardsMediaJourney : Journey() {
         picture("card-picture-after-reaching")
         toTop()
         eventually("Back in reach, the late card's minus stayed off") { device.findObject(By.res("card-aside"))?.isEnabled }
+        val asked = minimizeWrites()
         tap(By.res("card-aside"))
         // The card leaves at the tap and a refusal brings it back with a notice that clears on its own, so the notice
         // is read while the card is still awaited.
@@ -289,7 +290,12 @@ class CardsMediaJourney : Journey() {
             device.findObject(By.res("change-notice"))?.let { found -> runCatching { textOf(found) }.getOrNull()?.let { notice = it } }
             SystemClock.sleep(POLL_MS)
         }
-        if (device.hasObject(column)) throw AssertionError("The minus puts the late card aside; notice: $notice ${readings()}\n${dump()}")
+        if (device.hasObject(column)) {
+            throw AssertionError(
+                "The minus puts the late card aside; put-asides the computer heard: $asked before the tap, " +
+                    "${minimizeWrites()} after; notice: $notice ${readings()}\n${dump()}",
+            )
+        }
     }
 
     /** The app follows the system's theme, and the card's body follows the app's. */
@@ -379,6 +385,11 @@ class CardsMediaJourney : Journey() {
     }
 
     /** The card choices the phone sent the computer. */
+    private fun minimizeWrites(): Int {
+        val calls = cardState().getJSONArray("calls")
+        return (0 until calls.length()).count { calls.getJSONObject(it).optString("channel") == MINIMIZE }
+    }
+
     private fun actWrites(): Int {
         val calls = cardState().getJSONArray("calls")
         return (0 until calls.length()).count { calls.getJSONObject(it).optString("channel") == ACT }

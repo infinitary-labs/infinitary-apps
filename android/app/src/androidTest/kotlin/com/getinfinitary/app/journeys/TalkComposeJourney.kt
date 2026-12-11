@@ -249,12 +249,15 @@ class TalkComposeJourney : TalkJourney() {
             requireVisible(By.res("conversation-words").text(long), "the long reply")
             requireVisible(By.res("conversation-you").text(fixture.getString("question")), "the long question, whole")
             appearances("conversation-long-reply", By.res("conversation-words").text(long), "the long reply")
-            val scroll = requireVisible(By.res("conversation-scroll"), "the Conversation's scroller")
-            if (device.findObject(By.res("conversation-words").text(long)).visibleBounds.bottom >= scroll.visibleBounds.bottom - 1) {
-                scroll.scroll(Direction.DOWN, 1f)
-                requireSoon("The long reply never scrolled into view") {
-                    device.findObject(By.res("conversation-words").text(long)).visibleBounds.bottom < device.findObject(By.res("conversation-scroll")).visibleBounds.bottom
-                }
+            requireVisible(By.res("conversation-scroll"), "the Conversation's scroller")
+            // The way back to light redraws the sheet after the reply first shows again, so a node found then goes stale;
+            // each reading finds the reply and the scroller anew.
+            fun roomBelowReply() = device.findObject(By.res("conversation-scroll")).visibleBounds.bottom - device.findObject(By.res("conversation-words").text(long)).visibleBounds.bottom
+            var room = 0
+            requireSoon("The long reply and the Conversation's scroller never read together") { room = roomBelowReply(); true }
+            if (room <= 1) {
+                requireSoon("The Conversation's scroller never took a scroll") { device.findObject(By.res("conversation-scroll")).scroll(Direction.DOWN, 1f); true }
+                requireSoon("The long reply never scrolled into view") { roomBelowReply() > 0 }
                 picture("conversation-long-reply-scrolled")
             }
         }

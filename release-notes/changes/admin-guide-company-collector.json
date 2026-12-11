@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "admin-guide-company-collector",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "The administrator guide now shows how to collect usage, errors and an audit log from every managed computer",
+      "body": "Manage Infinitary in your organization, on the docs site in every language it speaks, now explains how an administrator's managed Claude Code settings send every AI provider's usage, errors, a heartbeat every 5 minutes and the crew's audit log to the organization's collector, even on computers where no one uses Claude Code. It names every audit event and its fields, the switch that adds whole commands and addresses, how to notice a computer that stops reporting, what the log leaves out, and how to keep the collector's token out of a file every account can read. It offers managed settings files for a Mac, Linux and Windows, and an OpenTelemetry Collector example that forwards the audit events to a SIEM.",
+      "noPicture": "Nothing in the app changes; the guide and its files are on the docs site.",
+      "docsSite": ["manage-in-your-organization"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

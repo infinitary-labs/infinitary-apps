@@ -431,6 +431,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     // A started task's move to another computer (docs/helper.md, "Moving a started task").
     "inf:task:move-options": (taskId) => services.supervisor.moves.moveOptions(taskId),
+    // A started task's switch to another model, or Keep (docs/task-record.md).
+    "inf:task:switch-model": (taskId, to) => services.supervisor.moves.switchModel(taskId, to),
     "inf:task:move": async (taskId, to, options) => {
       const done =
         to === null

@@ -3472,6 +3472,86 @@
         ]
       }
     },
+    "inf:task:switch-model": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "premium",
+                      "high",
+                      "medium",
+                      "low"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": true
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "text"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": false
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "ok",
+              "text"
+            ]
+          }
+        ]
+      }
+    },
     "inf:repos:list": {
       "effect": "read",
       "reach": "views",
@@ -72314,6 +72394,29 @@
                     "waitingFor"
                   ]
                 },
+                "modelSwitch": {
+                  "type": "object",
+                  "properties": {
+                    "to": {
+                      "type": "string"
+                    },
+                    "running": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "switching"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "to",
+                    "running",
+                    "state"
+                  ]
+                },
                 "kind": {
                   "type": "string",
                   "enum": [
@@ -74517,6 +74620,29 @@
               "waitingFor"
             ]
           },
+          "modelSwitch": {
+            "type": "object",
+            "properties": {
+              "to": {
+                "type": "string"
+              },
+              "running": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "waiting",
+                  "switching"
+                ]
+              }
+            },
+            "required": [
+              "to",
+              "running",
+              "state"
+            ]
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -76622,6 +76748,29 @@
                     "to",
                     "state",
                     "waitingFor"
+                  ]
+                },
+                "modelSwitch": {
+                  "type": "object",
+                  "properties": {
+                    "to": {
+                      "type": "string"
+                    },
+                    "running": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "switching"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "to",
+                    "running",
+                    "state"
                   ]
                 },
                 "kind": {
@@ -83858,6 +84007,29 @@
                 "waitingFor"
               ]
             },
+            "modelSwitch": {
+              "type": "object",
+              "properties": {
+                "to": {
+                  "type": "string"
+                },
+                "running": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "switching"
+                  ]
+                }
+              },
+              "required": [
+                "to",
+                "running",
+                "state"
+              ]
+            },
             "kind": {
               "type": "string",
               "enum": [
@@ -85961,6 +86133,29 @@
                 "to",
                 "state",
                 "waitingFor"
+              ]
+            },
+            "modelSwitch": {
+              "type": "object",
+              "properties": {
+                "to": {
+                  "type": "string"
+                },
+                "running": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "switching"
+                  ]
+                }
+              },
+              "required": [
+                "to",
+                "running",
+                "state"
               ]
             },
             "kind": {
@@ -154962,6 +155157,29 @@
                     "waitingFor"
                   ]
                 },
+                "modelSwitch": {
+                  "type": "object",
+                  "properties": {
+                    "to": {
+                      "type": "string"
+                    },
+                    "running": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "switching"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "to",
+                    "running",
+                    "state"
+                  ]
+                },
                 "kind": {
                   "type": "string",
                   "enum": [
@@ -157114,6 +157332,29 @@
                     "to",
                     "state",
                     "waitingFor"
+                  ]
+                },
+                "modelSwitch": {
+                  "type": "object",
+                  "properties": {
+                    "to": {
+                      "type": "string"
+                    },
+                    "running": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "waiting",
+                        "switching"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "to",
+                    "running",
+                    "state"
                   ]
                 },
                 "kind": {

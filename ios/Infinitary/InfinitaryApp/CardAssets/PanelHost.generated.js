@@ -97387,6 +97387,134 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Starting`;
   }
+  function recordSwitchKeep(input2) {
+    const running = input2.running;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإبقاء على ${running}`;
+      case "de":
+        return `${running} behalten`;
+      case "es":
+        return `Mantener ${running}`;
+      case "fr":
+        return `Garder ${running}`;
+      case "ja":
+        return `${running} のままにする`;
+      case "ko":
+        return `${running} 유지`;
+      case "pt-BR":
+        return `Manter ${running}`;
+      case "ru":
+        return `Оставить ${running}`;
+      case "vi":
+        return `Giữ ${running}`;
+      case "zh-Hans":
+        return `保留 ${running}`;
+      case "zh-Hant":
+        return `保留 ${running}`;
+      case "en-XA":
+        return `[Ķééþ ${running} ~~]`;
+      case "ar-XB":
+        return `‮Keep ‬${running}`;
+    }
+    return `Keep ${running}`;
+  }
+  function recordSwitchNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التبديل الآن`;
+      case "de":
+        return `Jetzt wechseln`;
+      case "es":
+        return `Cambiar ahora`;
+      case "fr":
+        return `Changer maintenant`;
+      case "ja":
+        return `今すぐ切り替える`;
+      case "ko":
+        return `지금 전환`;
+      case "pt-BR":
+        return `Trocar agora`;
+      case "ru":
+        return `Переключить сейчас`;
+      case "vi":
+        return `Chuyển ngay`;
+      case "zh-Hans":
+        return `立即切换`;
+      case "zh-Hant":
+        return `立即切換`;
+      case "en-XA":
+        return `[Šŵîţçĥ ñöŵ ~~~~]`;
+      case "ar-XB":
+        return `‮Switch now‬`;
+    }
+    return `Switch now`;
+  }
+  function recordSwitchRunning(input2) {
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التبديل إلى ${to} الآن. يتابع من حيث توقف الدور الأخير.`;
+      case "de":
+        return `Wechselt jetzt zu ${to}. Es macht dort weiter, wo der letzte Durchgang aufgehört hat.`;
+      case "es":
+        return `Cambiando a ${to} ahora. Sigue donde se detuvo el último turno.`;
+      case "fr":
+        return `Passage à ${to} maintenant. Il reprend là où le dernier tour s'est arrêté.`;
+      case "ja":
+        return `今 ${to} に切り替えています。前のターンが止まったところから続けます。`;
+      case "ko":
+        return `지금 ${to}(으)로 전환하는 중입니다. 지난 차례가 멈춘 곳부터 이어갑니다.`;
+      case "pt-BR":
+        return `Trocando para ${to} agora. Continua de onde o último turno parou.`;
+      case "ru":
+        return `Переключается на ${to}. Продолжит с того места, где остановился последний ход.`;
+      case "vi":
+        return `Đang chuyển sang ${to}. Nó tiếp tục từ chỗ lượt trước dừng lại.`;
+      case "zh-Hans":
+        return `正在切换到 ${to}。它会从上一轮停下的地方继续。`;
+      case "zh-Hant":
+        return `正在切換到 ${to}。它會從上一輪停下的地方繼續。`;
+      case "en-XA":
+        return `[Šŵîţçĥîñĝ ţö ${to} ñöŵ. Îţ þîçķš ûþ ŵĥéŕé ţĥé ļášţ ţûŕñ šţöþþéð. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Switching to ‬${to}‮ now. It picks up where the last turn stopped.‬`;
+    }
+    return `Switching to ${to} now. It picks up where the last turn stopped.`;
+  }
+  function recordSwitchWaiting(input2) {
+    const running = input2.running;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيتم التبديل إلى ${to} عند انتهاء هذا الدور. يواصل ${running} العمل حتى ذلك الحين.`;
+      case "de":
+        return `Wechselt zu ${to}, sobald dieser Durchgang endet. Bis dahin arbeitet ${running} weiter.`;
+      case "es":
+        return `Cambiará a ${to} cuando termine este turno. ${running} sigue trabajando hasta entonces.`;
+      case "fr":
+        return `Passage à ${to} à la fin de ce tour. ${running} continue de travailler d'ici là.`;
+      case "ja":
+        return `このターンが終わったら ${to} に切り替えます。それまでは ${running} が作業を続けます。`;
+      case "ko":
+        return `이 차례가 끝나면 ${to}(으)로 전환합니다. 그때까지 ${running}이(가) 계속 작업합니다.`;
+      case "pt-BR":
+        return `Vai trocar para ${to} quando este turno terminar. ${running} continua trabalhando até lá.`;
+      case "ru":
+        return `Переключится на ${to}, когда закончится этот ход. До тех пор работает ${running}.`;
+      case "vi":
+        return `Sẽ chuyển sang ${to} khi lượt này kết thúc. ${running} vẫn làm việc đến lúc đó.`;
+      case "zh-Hans":
+        return `这一轮结束后切换到 ${to}。在此之前 ${running} 继续工作。`;
+      case "zh-Hant":
+        return `這一輪結束後切換到 ${to}。在此之前 ${running} 繼續工作。`;
+      case "en-XA":
+        return `[Šŵîţçĥîñĝ ţö ${to} ŵĥéñ ţĥîš ţûŕñ éñðš. ${running} ķééþš ŵöŕķîñĝ ûñţîļ ţĥéñ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Switching to ‬${to}‮ when this turn ends. ‬${running}‮ keeps working until then.‬`;
+    }
+    return `Switching to ${to} when this turn ends. ${running} keeps working until then.`;
+  }
   function recordTagsEdit() {
     switch (currentLanguage()) {
       case "ar":
@@ -191572,6 +191700,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Stopped by its review ${review} · ${why}`;
   }
+  function taskStatusSwitchingModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ تبديل النموذج`;
+      case "de":
+        return `Modell wird gewechselt`;
+      case "es":
+        return `Cambiando de modelo`;
+      case "fr":
+        return `Changement de modèle`;
+      case "ja":
+        return `モデルを切り替え中`;
+      case "ko":
+        return `모델 전환 중`;
+      case "pt-BR":
+        return `Trocando de modelo`;
+      case "ru":
+        return `Смена модели`;
+      case "vi":
+        return `Đang chuyển mô hình`;
+      case "zh-Hans":
+        return `正在切换模型`;
+      case "zh-Hant":
+        return `正在切換模型`;
+      case "en-XA":
+        return `[Šŵîţçĥîñĝ ɱöðéļ ~~~~~]`;
+      case "ar-XB":
+        return `‮Switching model‬`;
+    }
+    return `Switching model`;
+  }
   function taskStatusWithFirstmate() {
     switch (currentLanguage()) {
       case "ar":
@@ -205938,6 +206097,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordStart,
     recordStartAgain,
     recordStarting,
+    recordSwitchKeep,
+    recordSwitchNow,
+    recordSwitchRunning,
+    recordSwitchWaiting,
     recordTagsEdit,
     recordTagsFailed,
     recordTagsNone,
@@ -208782,6 +208945,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskStatusFirstmateOnStart,
     taskStatusStoppedByCrewmate,
     taskStatusStoppedByReview,
+    taskStatusSwitchingModel,
     taskStatusWithFirstmate,
     taskTabActivity,
     taskTabCards,
@@ -211768,6 +211932,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordStart": [],
     "recordStartAgain": [],
     "recordStarting": [],
+    "recordSwitchKeep": ["running"],
+    "recordSwitchNow": [],
+    "recordSwitchRunning": ["to"],
+    "recordSwitchWaiting": ["running", "to"],
     "recordTagsEdit": [],
     "recordTagsFailed": [],
     "recordTagsNone": [],
@@ -214612,6 +214780,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskStatusFirstmateOnStart": [],
     "taskStatusStoppedByCrewmate": ["why"],
     "taskStatusStoppedByReview": ["review", "why"],
+    "taskStatusSwitchingModel": [],
     "taskStatusWithFirstmate": [],
     "taskTabActivity": [],
     "taskTabCards": [],
@@ -230306,6 +230475,22 @@ ${FRAME_KEYBOARD_SCRIPT}
     "unreadable"
   ]);
   const folderNoticedSchema = _enum(["merge", "start", "branch-home", "land", "app-start"]);
+  const modelSwitchSchema = object({
+    at: number(),
+    by: _enum(["captain", "firstmate"]),
+    model: string().min(1).optional(),
+    level: slotSchema.optional(),
+    to: string().min(1).optional(),
+    running: string().min(1).optional(),
+    from: string().min(1).optional(),
+    offered: string().min(1).optional(),
+    keepCrashHold: literal(true).optional()
+  });
+  const modelSwitchViewSchema = object({
+    to: string(),
+    running: string(),
+    state: _enum(["waiting", "switching"])
+  });
   const taskPolicyEditsSchema = object({
     delivery: repoDeliverySchema.nullable().optional(),
     autonomy: boolean().nullable().optional(),
@@ -230375,6 +230560,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     premium_ask: boolean().optional(),
     /** The captain named a specific model (bare id or provider-qualified key). */
     override_model_id: string().optional(),
+    /**
+     * The Difficulty level a switch of the started task chose, with the app's
+     * pick in it (docs/task-record.md, "Switching a started task to another
+     * model"); Premium is `premium_ask` instead. A repair or reopen routes at
+     * it as rule R11 does, so the task keeps the level it was switched to.
+     */
+    level_ask: intelligenceBucketSchema.exclude(["premium"]).optional(),
     /**
      * A review's model the decision model picked from the person's standing
      * directions (`provider/model`, docs/delivery-rigor.md, "Which model
@@ -230447,6 +230639,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     }).optional(),
     /** A started task's move to another computer, written only by the host (`computerMoveSchema`). */
     computer_move: computerMoveSchema.optional(),
+    /** A switch to another model waiting for its crewmate's turn to end, written only by the host (`modelSwitchSchema`). */
+    model_switch: modelSwitchSchema.optional(),
     /** A cancelled move the computer it waited on has not confirmed yet, written only by the host (`moveCancelSchema`). */
     move_cancel: moveCancelSchema.optional(),
     /** The commit this Mac last brought home of its branch on a computer that runs work, written only by the host (`homeCopySchema`). */
@@ -231746,6 +231940,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     if (task.startAttempt?.phase === "preparing" || task.startAttempt?.phase === "checking" || task.status === "active" && task.activity === "starting") {
       return reading("starting", "");
     }
+    if (task.status === "active" && task.modelSwitch?.state === "switching")
+      return reading("working", taskStatusSwitchingModel());
     if (task.status === "active" && task.backlogSince !== void 0) {
       const stop = task.backlogStop;
       const reason2 = !stop ? STARTED_BACKLOG_REASON : stop.by === "review" ? taskStatusStoppedByReview({ review: stop.review ?? "", why: stop.why }) : taskStatusStoppedByCrewmate({ why: stop.why });
@@ -232225,6 +232421,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     movable: literal(true).optional(),
     computerMove: computerMoveViewSchema.optional(),
+    /**
+     * A switch of started work to another model that waits for its
+     * crewmate's turn to end or runs now (docs/task-record.md, "Switching a
+     * started task to another model"). Absent otherwise, and on an older home.
+     */
+    modelSwitch: modelSwitchViewSchema.optional(),
     kind: taskKindSchema,
     title: string(),
     goal: string().nullable(),

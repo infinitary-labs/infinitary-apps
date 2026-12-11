@@ -3771,6 +3771,10 @@
 "recordStart" = "Запустить";
 "recordStartAgain" = "Запустить снова";
 "recordStarting" = "Запускается";
+"recordSwitchKeep" = "Оставить %1$@";
+"recordSwitchNow" = "Переключить сейчас";
+"recordSwitchRunning" = "Переключается на %1$@. Продолжит с того места, где остановился последний ход.";
+"recordSwitchWaiting" = "Переключится на %2$@, когда закончится этот ход. До тех пор работает %1$@.";
 "recordTagsEdit" = "Изменить метки";
 "recordTagsFailed" = "Не удалось сохранить изменения меток.";
 "recordTagsNone" = "Нет меток";
@@ -6551,6 +6555,7 @@
 "taskStatusFirstmateOnStart" = "Ваш старпом сделает это, когда вы нажмёте «Запустить»";
 "taskStatusStoppedByCrewmate" = "Остановлена членом экипажа · %1$@";
 "taskStatusStoppedByReview" = "Остановлена ревью %1$@ · %2$@";
+"taskStatusSwitchingModel" = "Смена модели";
 "taskStatusWithFirstmate" = "У вашего старпома";
 "taskTabActivity" = "Активность";
 "taskTabCards" = "Карточки";

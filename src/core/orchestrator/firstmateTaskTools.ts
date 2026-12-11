@@ -265,6 +265,9 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           // keeping its key, branch and working copy (INF-849).
           const moveTo =
             record.kind === "work" && record.status === "active" ? input.model?.trim() : undefined;
+          // An empty model on started work also ends a switch to another
+          // model still waiting for its turn to end, as the record's Keep does.
+          const keepModel = moveTo === "" && record.shape?.model_switch !== undefined;
           // A repository named for started work of the same project moves it
           // there while it has no commits of its own (INF-6536 finding 1): its
           // crewmate stops and it starts again there.
@@ -435,7 +438,9 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           );
           const move = moveTo
             ? await supervisor.moves.requestMove(record.id, { by: "firstmate", model: moveTo })
-            : undefined;
+            : keepModel
+              ? supervisor.moves.keepModel(record.id, "firstmate")
+              : undefined;
           const repositoryMove =
             toRepository !== undefined
               ? await supervisor.repositoryMoves.move(record.id, toRepository, "firstmate")

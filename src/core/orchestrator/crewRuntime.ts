@@ -1,6 +1,7 @@
 import type { AttachmentRef, SentFile } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
 import type { KeptValidationInput } from "@shared/liveValidation";
+import type { Slot } from "@shared/modelSlots";
 import type { InterruptEventData, SteerEventData } from "@shared/provenance";
 import { type AppToolWordsMode, withAppToolWords } from "../axi/appToolWords";
 import type { OrderTooLongError } from "../connection/orderFrame";
@@ -155,6 +156,8 @@ export type InterruptSource = {
 export type MoveAsk = {
   by: "captain" | "firstmate";
   model?: string;
+  /** A Difficulty level whose app pick it takes (docs/task-record.md, "Switching a started task to another model"). */
+  level?: Slot;
   from?: string;
   offered?: string;
   /**

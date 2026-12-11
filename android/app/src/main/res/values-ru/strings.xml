@@ -4781,6 +4781,10 @@
     <string name="recordStart">Запустить</string>
     <string name="recordStartAgain">Запустить снова</string>
     <string name="recordStarting">Запускается</string>
+    <string name="recordSwitchKeep">Оставить %1$s</string>
+    <string name="recordSwitchNow">Переключить сейчас</string>
+    <string name="recordSwitchRunning">Переключается на %1$s. Продолжит с того места, где остановился последний ход.</string>
+    <string name="recordSwitchWaiting">Переключится на %2$s, когда закончится этот ход. До тех пор работает %1$s.</string>
     <string name="recordTagsEdit">Изменить метки</string>
     <string name="recordTagsFailed">Не удалось сохранить изменения меток.</string>
     <string name="recordTagsNone">Нет меток</string>
@@ -7945,6 +7949,7 @@
     <string name="taskStatusFirstmateOnStart">Ваш старпом сделает это, когда вы нажмёте «Запустить»</string>
     <string name="taskStatusStoppedByCrewmate">Остановлена членом экипажа · %1$s</string>
     <string name="taskStatusStoppedByReview">Остановлена ревью %1$s · %2$s</string>
+    <string name="taskStatusSwitchingModel">Смена модели</string>
     <string name="taskStatusWithFirstmate">У вашего старпома</string>
     <string name="taskTabActivity">Активность</string>
     <string name="taskTabCards">Карточки</string>

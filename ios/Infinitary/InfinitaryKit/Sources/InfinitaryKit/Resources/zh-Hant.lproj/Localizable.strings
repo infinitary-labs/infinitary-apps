@@ -3771,6 +3771,10 @@
 "recordStart" = "開始";
 "recordStartAgain" = "重新開始";
 "recordStarting" = "正在啟動";
+"recordSwitchKeep" = "保留 %1$@";
+"recordSwitchNow" = "立即切換";
+"recordSwitchRunning" = "正在切換到 %1$@。它會從上一輪停下的地方繼續。";
+"recordSwitchWaiting" = "這一輪結束後切換到 %2$@。在此之前 %1$@ 繼續工作。";
 "recordTagsEdit" = "編輯標籤";
 "recordTagsFailed" = "無法儲存你對標籤的變更。";
 "recordTagsNone" = "沒有標籤";
@@ -6551,6 +6555,7 @@
 "taskStatusFirstmateOnStart" = "按下開始後由你的大副處理";
 "taskStatusStoppedByCrewmate" = "由它的船員停止 · %1$@";
 "taskStatusStoppedByReview" = "由它的審查 %1$@ 停止 · %2$@";
+"taskStatusSwitchingModel" = "正在切換模型";
 "taskStatusWithFirstmate" = "由大副處理";
 "taskTabActivity" = "動態";
 "taskTabCards" = "卡片";

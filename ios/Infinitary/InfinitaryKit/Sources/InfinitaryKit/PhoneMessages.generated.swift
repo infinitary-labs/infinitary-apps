@@ -3944,6 +3944,10 @@ public enum PhoneMessages {
     public static func `recordStart`() -> String { PhoneWords.format("recordStart", []) }
     public static func `recordStartAgain`() -> String { PhoneWords.format("recordStartAgain", []) }
     public static func `recordStarting`() -> String { PhoneWords.format("recordStarting", []) }
+    public static func `recordSwitchKeep`(`running`: String) -> String { PhoneWords.format("recordSwitchKeep", [`running`]) }
+    public static func `recordSwitchNow`() -> String { PhoneWords.format("recordSwitchNow", []) }
+    public static func `recordSwitchRunning`(`to`: String) -> String { PhoneWords.format("recordSwitchRunning", [`to`]) }
+    public static func `recordSwitchWaiting`(`running`: String, `to`: String) -> String { PhoneWords.format("recordSwitchWaiting", [`running`, `to`]) }
     public static func `recordTagsEdit`() -> String { PhoneWords.format("recordTagsEdit", []) }
     public static func `recordTagsFailed`() -> String { PhoneWords.format("recordTagsFailed", []) }
     public static func `recordTagsNone`() -> String { PhoneWords.format("recordTagsNone", []) }
@@ -6788,6 +6792,7 @@ public enum PhoneMessages {
     public static func `taskStatusFirstmateOnStart`() -> String { PhoneWords.format("taskStatusFirstmateOnStart", []) }
     public static func `taskStatusStoppedByCrewmate`(`why`: String) -> String { PhoneWords.format("taskStatusStoppedByCrewmate", [`why`]) }
     public static func `taskStatusStoppedByReview`(`review`: String, `why`: String) -> String { PhoneWords.format("taskStatusStoppedByReview", [`review`, `why`]) }
+    public static func `taskStatusSwitchingModel`() -> String { PhoneWords.format("taskStatusSwitchingModel", []) }
     public static func `taskStatusWithFirstmate`() -> String { PhoneWords.format("taskStatusWithFirstmate", []) }
     public static func `taskTabActivity`() -> String { PhoneWords.format("taskTabActivity", []) }
     public static func `taskTabCards`() -> String { PhoneWords.format("taskTabCards", []) }
@@ -11078,6 +11083,10 @@ extension PhoneWords {
         "recordStart": [],
         "recordStartAgain": [],
         "recordStarting": [],
+        "recordSwitchKeep": ["running"],
+        "recordSwitchNow": [],
+        "recordSwitchRunning": ["to"],
+        "recordSwitchWaiting": ["running", "to"],
         "recordTagsEdit": [],
         "recordTagsFailed": [],
         "recordTagsNone": [],
@@ -13922,6 +13931,7 @@ extension PhoneWords {
         "taskStatusFirstmateOnStart": [],
         "taskStatusStoppedByCrewmate": ["why"],
         "taskStatusStoppedByReview": ["review", "why"],
+        "taskStatusSwitchingModel": [],
         "taskStatusWithFirstmate": [],
         "taskTabActivity": [],
         "taskTabCards": [],

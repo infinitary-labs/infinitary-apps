@@ -3771,6 +3771,10 @@
 "recordStart" = "Starten";
 "recordStartAgain" = "Erneut starten";
 "recordStarting" = "Startet";
+"recordSwitchKeep" = "%1$@ behalten";
+"recordSwitchNow" = "Jetzt wechseln";
+"recordSwitchRunning" = "Wechselt jetzt zu %1$@. Es macht dort weiter, wo der letzte Durchgang aufgehört hat.";
+"recordSwitchWaiting" = "Wechselt zu %2$@, sobald dieser Durchgang endet. Bis dahin arbeitet %1$@ weiter.";
 "recordTagsEdit" = "Tags bearbeiten";
 "recordTagsFailed" = "Deine Änderung an den Tags konnte nicht gespeichert werden.";
 "recordTagsNone" = "Keine Tags";
@@ -6551,6 +6555,7 @@
 "taskStatusFirstmateOnStart" = "Dein erster Offizier erledigt sie, wenn du auf Starten drückst";
 "taskStatusStoppedByCrewmate" = "Von ihrem Crewmitglied gestoppt · %1$@";
 "taskStatusStoppedByReview" = "Von ihrem Review %1$@ gestoppt · %2$@";
+"taskStatusSwitchingModel" = "Modell wird gewechselt";
 "taskStatusWithFirstmate" = "Bei deinem ersten Offizier";
 "taskTabActivity" = "Aktivität";
 "taskTabCards" = "Karten";

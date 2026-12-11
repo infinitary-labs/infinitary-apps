@@ -411,6 +411,14 @@ export type FirstmateApi = {
     ) => Promise<CrewSendResult>;
     /** ⌃C or Stop in the Crewmate tab: his interrupt of the crewmate's running turn. */
     interrupt: (taskId: string) => Promise<CrewSendResult>;
+    /**
+     * The record's switch to another model: a named model or a Difficulty
+     * level, which waits for a running turn to end, or null for Keep.
+     */
+    switchModel: (
+      taskId: string,
+      to: { model?: string; level?: Slot } | null,
+    ) => Promise<{ ok: true; text: string } | { ok: false; text: string }>;
   };
   automation: {
     list: () => Promise<AutomationList>;

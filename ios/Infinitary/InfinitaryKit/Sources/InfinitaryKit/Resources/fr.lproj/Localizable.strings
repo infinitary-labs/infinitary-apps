@@ -3771,6 +3771,10 @@
 "recordStart" = "Démarrer";
 "recordStartAgain" = "Redémarrer";
 "recordStarting" = "Démarrage";
+"recordSwitchKeep" = "Garder %1$@";
+"recordSwitchNow" = "Changer maintenant";
+"recordSwitchRunning" = "Passage à %1$@ maintenant. Il reprend là où le dernier tour s'est arrêté.";
+"recordSwitchWaiting" = "Passage à %2$@ à la fin de ce tour. %1$@ continue de travailler d'ici là.";
 "recordTagsEdit" = "Modifier les étiquettes";
 "recordTagsFailed" = "Votre modification des étiquettes n’a pas pu être enregistrée.";
 "recordTagsNone" = "Aucune étiquette";
@@ -6551,6 +6555,7 @@
 "taskStatusFirstmateOnStart" = "Votre second s’en charge quand vous appuyez sur Démarrer";
 "taskStatusStoppedByCrewmate" = "Arrêtée par son équipier · %1$@";
 "taskStatusStoppedByReview" = "Arrêtée par sa revue %1$@ · %2$@";
+"taskStatusSwitchingModel" = "Changement de modèle";
 "taskStatusWithFirstmate" = "Avec votre second";
 "taskTabActivity" = "Activité";
 "taskTabCards" = "Cartes";

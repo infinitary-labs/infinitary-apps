@@ -12,6 +12,7 @@ import {
 import { conversationPageRequestSchema, conversationPageSchema } from "../conversation";
 import { crewSendResultSchema } from "../crewTranscript";
 import { lastTurnSchema } from "../lastTurn";
+import { slotSchema } from "../modelSlots";
 import { messageFilesSchema, messagePicturesSchema, picturesFit } from "../pictureSets";
 import {
   folderOfferSchema,
@@ -274,6 +275,26 @@ export const talkChannels = {
       z.string().min(1).max(64),
       z.string().min(1).max(128).nullable(),
       z.object({ leaveBehind: z.literal(true).optional() }).optional(),
+    ]),
+    response: z.discriminatedUnion("ok", [
+      z.object({ ok: z.literal(true), text: z.string() }),
+      z.object({ ok: z.literal(false), text: z.string().min(1) }),
+    ]),
+  },
+  // The task record's switch to another model (docs/task-record.md,
+  // "Switching a started task to another model"): a named model or a
+  // Difficulty level, which waits for a running turn to end, or null for
+  // Keep, which ends a switch still waiting. A refusal comes back as text
+  // and writes nothing.
+  "inf:task:switch-model": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([
+      z.string().min(1).max(64),
+      z
+        .object({ model: z.string().min(1).max(256).optional(), level: slotSchema.optional() })
+        .nullable(),
     ]),
     response: z.discriminatedUnion("ok", [
       z.object({ ok: z.literal(true), text: z.string() }),

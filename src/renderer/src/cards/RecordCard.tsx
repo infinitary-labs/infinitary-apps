@@ -453,6 +453,16 @@ export function RecordCard({
               offered: recordOffersCloseDone(shown),
               close: () => window.infinitary.task.closeDone(taskId),
             }}
+            {...(shown.modelSwitch
+              ? {
+                  modelSwitch: {
+                    view: shown.modelSwitch,
+                    keep: () => window.infinitary.task.switchModel(taskId, null),
+                    // Switch now is the Crewmate tab's Stop: the switch runs at that turn's end.
+                    switchNow: () => window.infinitary.task.interrupt(taskId),
+                  },
+                }
+              : {})}
           />
         )
       }

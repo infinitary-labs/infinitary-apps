@@ -4613,6 +4613,10 @@
     <string name="recordStart">Démarrer</string>
     <string name="recordStartAgain">Redémarrer</string>
     <string name="recordStarting">Démarrage</string>
+    <string name="recordSwitchKeep">Garder %1$s</string>
+    <string name="recordSwitchNow">Changer maintenant</string>
+    <string name="recordSwitchRunning">Passage à %1$s maintenant. Il reprend là où le dernier tour s\'est arrêté.</string>
+    <string name="recordSwitchWaiting">Passage à %2$s à la fin de ce tour. %1$s continue de travailler d\'ici là.</string>
     <string name="recordTagsEdit">Modifier les étiquettes</string>
     <string name="recordTagsFailed">Votre modification des étiquettes n’a pas pu être enregistrée.</string>
     <string name="recordTagsNone">Aucune étiquette</string>
@@ -7713,6 +7717,7 @@
     <string name="taskStatusFirstmateOnStart">Votre second s’en charge quand vous appuyez sur Démarrer</string>
     <string name="taskStatusStoppedByCrewmate">Arrêtée par son équipier · %1$s</string>
     <string name="taskStatusStoppedByReview">Arrêtée par sa revue %1$s · %2$s</string>
+    <string name="taskStatusSwitchingModel">Changement de modèle</string>
     <string name="taskStatusWithFirstmate">Avec votre second</string>
     <string name="taskTabActivity">Activité</string>
     <string name="taskTabCards">Cartes</string>

@@ -3771,6 +3771,10 @@
 "recordStart" = "Start";
 "recordStartAgain" = "Start again";
 "recordStarting" = "Starting";
+"recordSwitchKeep" = "Keep %1$@";
+"recordSwitchNow" = "Switch now";
+"recordSwitchRunning" = "Switching to %1$@ now. It picks up where the last turn stopped.";
+"recordSwitchWaiting" = "Switching to %2$@ when this turn ends. %1$@ keeps working until then.";
 "recordTagsEdit" = "Edit tags";
 "recordTagsFailed" = "Your change to the tags could not be saved.";
 "recordTagsNone" = "No tags";
@@ -6551,6 +6555,7 @@
 "taskStatusFirstmateOnStart" = "Your first mate does it when you press Start";
 "taskStatusStoppedByCrewmate" = "Stopped by its crewmate · %1$@";
 "taskStatusStoppedByReview" = "Stopped by its review %1$@ · %2$@";
+"taskStatusSwitchingModel" = "Switching model";
 "taskStatusWithFirstmate" = "With your first mate";
 "taskTabActivity" = "Activity";
 "taskTabCards" = "Cards";

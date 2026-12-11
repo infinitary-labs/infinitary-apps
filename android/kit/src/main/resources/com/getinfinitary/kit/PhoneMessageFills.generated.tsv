@@ -3938,6 +3938,10 @@ recordSourceGone
 recordStart		
 recordStartAgain		
 recordStarting		
+recordSwitchKeep	running	
+recordSwitchNow		
+recordSwitchRunning	to	
+recordSwitchWaiting	running,to	
 recordTagsEdit		
 recordTagsFailed		
 recordTagsNone		
@@ -6782,6 +6786,7 @@ taskStatusComputerUpdating	computer
 taskStatusFirstmateOnStart		
 taskStatusStoppedByCrewmate	why	
 taskStatusStoppedByReview	review,why	
+taskStatusSwitchingModel		
 taskStatusWithFirstmate		
 taskTabActivity		
 taskTabCards		

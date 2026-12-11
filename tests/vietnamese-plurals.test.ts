@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { compileCatalogs, readCatalogs } from "../scripts/generate-messages";
+import { catalogFile, compileCatalogs, readCatalogs } from "../scripts/generate-messages";
 
 describe("Vietnamese catalog plural forms", () => {
   afterEach(() => vi.restoreAllMocks());
@@ -26,7 +26,10 @@ describe("Vietnamese catalog plural forms", () => {
         en: JSON.stringify({ composerLines: english }),
         vi: JSON.stringify({ composerLines: { plural: "count", ...forms } }),
       });
-      expect(problems.length === 0, `plural forms: ${Object.keys(forms).join(", ")}`).toBe(
+      const messageProblems = problems.filter((problem) =>
+        problem.startsWith(`${catalogFile("vi", "composerLines")}: composerLines:`),
+      );
+      expect(messageProblems.length === 0, `plural forms: ${Object.keys(forms).join(", ")}`).toBe(
         Object.keys(forms).join(",") === "other",
       );
     }

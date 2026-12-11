@@ -2451,6 +2451,7 @@
 "localYesFor" = "期限";
 "localYesForHours" = "8 小時，或直到你在設定中結束";
 "localYesForUpdate" = "僅限這次更新";
+"localYesHeldOn" = "%1$@ 前的人選擇了「暫時不要」。這個任務會在待辦清單中等待，直到你開始它。";
 "localYesNoAnswer" = "這台電腦上的 Infinitary 沒有收到回答。請重試。";
 "localYesNoRunOn" = "%1$@ 上沒有執行 Infinitary，所以那裡無法向那裡的人請求許可。請在那裡啟動 Infinitary，然後再次更新。";
 "localYesNotNow" = "暫時不要";

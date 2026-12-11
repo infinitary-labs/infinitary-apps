@@ -2451,6 +2451,7 @@
 "localYesFor" = "期間";
 "localYesForHours" = "8 時間、または設定で終了するまで";
 "localYesForUpdate" = "このアップデートのみ";
+"localYesHeldOn" = "%1$@ の前にいる人が「今はしない」を選びました。このタスクは、あなたが開始するまでバックログで待ちます。";
 "localYesNoAnswer" = "このコンピューターの Infinitary が応答を受け取りませんでした。もう一度お試しください。";
 "localYesNoRunOn" = "%1$@ で Infinitary が動いていないため、そこの人に許可を求められません。そこで Infinitary を起動してから、もう一度アップデートしてください。";
 "localYesNotNow" = "今はしない";

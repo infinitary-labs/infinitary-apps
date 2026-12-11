@@ -2451,6 +2451,7 @@
 "localYesFor" = "المدة";
 "localYesForHours" = "8 ساعات، أو حتى تنهيها في الإعدادات";
 "localYesForUpdate" = "هذا التحديث فقط";
+"localYesHeldOn" = "قال الشخص عند %1$@: «ليس الآن». تنتظر هذه المهمة في المهام المؤجلة حتى تبدأها.";
 "localYesNoAnswer" = "لم يتلقَّ Infinitary على هذا الحاسوب الإجابة. حاول مرة أخرى.";
 "localYesNoRunOn" = "لا يعمل Infinitary على %1$@، لذا لا شيء هناك يستطيع أن يطلب موافقة الشخص. شغّل Infinitary هناك، ثم حدّث مرة أخرى.";
 "localYesNotNow" = "ليس الآن";

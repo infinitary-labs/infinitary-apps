@@ -2451,6 +2451,7 @@
 "localYesFor" = "Thời hạn";
 "localYesForHours" = "8 giờ, hoặc đến khi bạn kết thúc trong Cài đặt";
 "localYesForUpdate" = "Chỉ lần cập nhật này";
+"localYesHeldOn" = "Người ngồi trước %1$@ đã chọn «Để sau». Việc này chờ trong Kho chờ cho đến khi bạn bắt đầu nó.";
 "localYesNoAnswer" = "Infinitary trên máy tính này chưa nhận được câu trả lời. Hãy thử lại.";
 "localYesNoRunOn" = "Infinitary không chạy trên %1$@, nên không có gì ở đó hỏi được người ở đó để xin đồng ý. Hãy mở Infinitary ở đó rồi cập nhật lại.";
 "localYesNotNow" = "Để sau";

@@ -2853,6 +2853,7 @@
     <string name="localYesFor">Dauer</string>
     <string name="localYesForHours">8 Stunden oder bis du sie in den Einstellungen beendest</string>
     <string name="localYesForUpdate">Nur dieses Update</string>
+    <string name="localYesHeldOn">„Nicht jetzt“, sagte die Person an %1$s. Diese Aufgabe wartet im Backlog, bis du sie startest.</string>
     <string name="localYesNoAnswer">Infinitary auf diesem Computer hat die Antwort nicht angenommen. Versuche es erneut.</string>
     <string name="localYesNoRunOn">Infinitary läuft nicht auf %1$s, also kann dort nichts die Person um Zustimmung bitten. Starte Infinitary dort und aktualisiere dann erneut.</string>
     <string name="localYesNotNow">Nicht jetzt</string>

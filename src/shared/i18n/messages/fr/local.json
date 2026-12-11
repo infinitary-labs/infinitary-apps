@@ -23,6 +23,7 @@
   "localYesFor": "Durée",
   "localYesForHours": "8 heures, ou jusqu’à ce que vous y mettiez fin dans les Réglages",
   "localYesForUpdate": "Cette mise à jour seulement",
+  "localYesHeldOn": "« Pas maintenant », a dit la personne devant {computer}. Cette tâche attend dans Réserve jusqu’à ce que tu la démarres.",
   "localYesNoAnswer": "Infinitary sur cet ordinateur n’a pas reçu la réponse. Réessayez.",
   "localYesNoRunOn": "Infinitary ne tourne pas sur {computer}, donc rien là-bas ne peut demander son accord à la personne. Lancez Infinitary là-bas, puis relancez la mise à jour.",
   "localYesNotNow": "Pas maintenant",

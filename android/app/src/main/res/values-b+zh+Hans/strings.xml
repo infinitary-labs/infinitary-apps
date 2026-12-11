@@ -2753,6 +2753,7 @@
     <string name="localYesFor">期限</string>
     <string name="localYesForHours">8 小时，或直到你在设置中结束</string>
     <string name="localYesForUpdate">仅限这次更新</string>
+    <string name="localYesHeldOn">%1$s 前的人选择了“暂不”。这个任务会在待办列表中等待，直到你开始它。</string>
     <string name="localYesNoAnswer">这台电脑上的 Infinitary 没有收到回答。请重试。</string>
     <string name="localYesNoRunOn">%1$s 上没有运行 Infinitary，所以那里无法向那里的人请求许可。请在那里启动 Infinitary，然后再次更新。</string>
     <string name="localYesNotNow">暂不</string>

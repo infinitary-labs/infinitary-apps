@@ -23,6 +23,7 @@
   "localYesFor": "Por",
   "localYesForHours": "8 horas, ou até você encerrar nos Ajustes",
   "localYesForUpdate": "Só esta atualização",
+  "localYesHeldOn": "“Agora não”, disse a pessoa diante de {computer}. Esta tarefa espera no Backlog até você iniciá-la.",
   "localYesNoAnswer": "O Infinitary neste computador não recebeu a resposta. Tente novamente.",
   "localYesNoRunOn": "O Infinitary não está rodando em {computer}, então nada lá pode pedir permissão à pessoa. Abra o Infinitary lá e atualize de novo.",
   "localYesNotNow": "Agora não",

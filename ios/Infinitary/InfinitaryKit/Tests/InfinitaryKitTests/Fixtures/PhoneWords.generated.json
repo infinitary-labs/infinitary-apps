@@ -2356,6 +2356,7 @@
   {"said":{"m":"localYesFor"},"words":"For"},
   {"said":{"m":"localYesForHours"},"words":"8 hours, or until you end it in Settings"},
   {"said":{"m":"localYesForUpdate"},"words":"This update only"},
+  {"said":{"m":"localYesHeldOn","a":{"computer":"‹computer›"}},"words":"Not now, said the person at ‹computer›. This task waits in the backlog until you start it."},
   {"said":{"m":"localYesNoAnswer"},"words":"Infinitary on this computer did not take the answer. Try again."},
   {"said":{"m":"localYesNoRunOn","a":{"computer":"‹computer›"}},"words":"Infinitary is not running on ‹computer›, so nothing there can ask its person for a yes. Start Infinitary there, then update again."},
   {"said":{"m":"localYesNotNow"},"words":"Not now"},

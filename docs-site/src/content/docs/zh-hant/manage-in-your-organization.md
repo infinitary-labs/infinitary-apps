@@ -7,7 +7,7 @@ source:
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
-    "3345cdd1e5141efc"
+    "afd182ab4ca0e4e3"
   "#download-the-samples":
     "de3629dc4331670d"
   "#where-the-policy-lives":
@@ -107,7 +107,8 @@ description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原
 許可會寫明提出請求的裝置，持續 8 小時，除非那個人提前在設定中或用 `work end` 結束它。
 更新每次都會詢問，並寫明那裡的版本和將要更新到的版本。
 在終端機中，`work allow --update` 只允許這一次更新。
-電腦等待期間，另一台裝置上的任務會顯示 **正在等待許可**，並寫明那台電腦；選擇 **暫時不要** 後，任務會重新排隊，Infinitary 可能會為它選擇另一台電腦。
+電腦等待期間，另一台裝置上的任務會顯示 **正在等待許可**，並寫明那台電腦。
+選擇 **暫時不要** 後，Infinitary 自動安排的任務會換到另一台電腦，你放到那台電腦上的任務會在待辦清單中等待，直到你開始它。
 
 ## 下載範例 {#download-the-samples}
 

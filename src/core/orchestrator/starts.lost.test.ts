@@ -534,7 +534,10 @@ describe("a start whose brief reads from another computer", () => {
  * INF-10846's approved plan: a computer whose own policy asks for a yes
  * refuses its home's orders until the person there answers. While it waits,
  * the task goes back in line reading "Waiting for a yes on" that computer;
- * after Not now, Automatic placement chooses another computer for it.
+ * after Not now, Automatic placement chooses another computer for it. A task
+ * named for that computer waits in the backlog after Not now until the
+ * captain starts it (the captain's choice on the review of INF-10846: "Hold
+ * that task after Not now until you start or move it").
  */
 describe("a start on a computer that waits for its person's yes", () => {
   const refusal = (state: "waiting" | "refused") =>
@@ -565,5 +568,34 @@ describe("a start on a computer that waits for its person's yes", () => {
     expect(h.automatic.refusedThere).toHaveBeenCalledWith(h.taskId, MACHINE);
     // The choice on that computer is let go, so the next pass chooses again.
     expect(h.tasks.get(h.taskId)?.placement?.reservation).toBe("ended");
+  });
+
+  it("after Not now, holds a task named for that computer in the backlog until the captain starts it", async () => {
+    const h = await placedTask();
+    h.prepare.mockRejectedValueOnce(refusal("refused"));
+    await h.supervisor.starts.dispatchQueuedTask(h.taskId);
+    expect(h.tasks.get(h.taskId)).toMatchObject({
+      status: "open",
+      startedAt: null,
+      startPolicy: "on-request",
+    });
+    const last = h.tasks.timeline(h.taskId).at(-1);
+    expect(last?.text).toBe(
+      `Not now, said the person at ${NAME}. This task waits in the backlog until you start it.`,
+    );
+    expect(last?.data).toMatchObject({ said: { m: "localYesHeldOn", a: { computer: NAME } } });
+    // Nothing starts it on its own, so the person there is not asked again.
+    expect(h.tasks.graph.listReady().map((row) => row.id)).not.toContain(h.taskId);
+    expect(failedWakes(h.ops)).toEqual([]);
+
+    // The captain's Start puts it back in line, and it starts.
+    expect(h.tasks.starts.setQueued(h.taskId, "queue-task", { actor: "captain" })).toMatchObject({
+      ok: true,
+      changed: true,
+    });
+    expect(h.tasks.graph.listReady().map((row) => row.id)).toContain(h.taskId);
+    await h.supervisor.starts.dispatchQueuedTask(h.taskId);
+    await tick();
+    expect(h.tasks.get(h.taskId)?.status).toBe("active");
   });
 });

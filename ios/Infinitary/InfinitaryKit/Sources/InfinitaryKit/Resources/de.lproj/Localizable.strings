@@ -2451,6 +2451,7 @@
 "localYesFor" = "Dauer";
 "localYesForHours" = "8 Stunden oder bis du sie in den Einstellungen beendest";
 "localYesForUpdate" = "Nur dieses Update";
+"localYesHeldOn" = "„Nicht jetzt“, sagte die Person an %1$@. Diese Aufgabe wartet im Backlog, bis du sie startest.";
 "localYesNoAnswer" = "Infinitary auf diesem Computer hat die Antwort nicht angenommen. Versuche es erneut.";
 "localYesNoRunOn" = "Infinitary läuft nicht auf %1$@, also kann dort nichts die Person um Zustimmung bitten. Starte Infinitary dort und aktualisiere dann erneut.";
 "localYesNotNow" = "Nicht jetzt";

@@ -3053,6 +3053,7 @@
     <string name="localYesFor">Срок</string>
     <string name="localYesForHours">8 часов или пока вы не отзовёте его в Настройках</string>
     <string name="localYesForUpdate">Только это обновление</string>
+    <string name="localYesHeldOn">«Не сейчас», — ответил человек за компьютером %1$s. Эта задача ждёт в бэклоге, пока вы её не запустите.</string>
     <string name="localYesNoAnswer">Infinitary на этом компьютере не принял ответ. Попробуйте снова.</string>
     <string name="localYesNoRunOn">Infinitary не запущен на %1$s, поэтому там некому спросить согласия человека. Запустите там Infinitary и обновите снова.</string>
     <string name="localYesNotNow">Не сейчас</string>

@@ -4,7 +4,7 @@ import type { CutOff } from "@shared/authFailure";
 import type { TurnImage } from "@shared/cards";
 import { isRepairAssessment } from "@shared/checkRepair";
 import { reportSummary } from "@shared/feed";
-import { englishOf, said } from "@shared/i18n/said";
+import { englishOf, said, saidLine } from "@shared/i18n/said";
 import {
   isProviderRefusal,
   refusalWords,
@@ -386,15 +386,26 @@ export class CrewTurns {
         endTurnLeftOut(this.core, task);
       // Its computer waits for its person's yes, or they said Not now
       // (docs/managed-policy.md, "A yes on this computer"): no model took
-      // the words, which wait unspent on the lane for its next sweep.
+      // the words, which wait unspent on the lane for its next sweep. After
+      // Not now the task moves to the backlog, where its words wait for the
+      // captain's Start, so the person there is not asked again on its own.
       const yes = localYesRefusalOf(caught);
       if (yes && !task.turn.pause && !task.turn.closing) {
         task.turn.hold({ unstarted: true, notOpen: true });
-        if (this.core.facts.waitForYes(task.id, yes.refusal)) {
-          const fact =
-            yes.refusal.state === "waiting"
-              ? said("localYesWaitingOn", { computer: yes.refusal.computer })
-              : said("localYesRefusedOn", { computer: yes.refusal.computer });
+        const fresh = this.core.facts.waitForYes(task.id, yes.refusal);
+        if (yes.refusal.state === "refused") {
+          const moved = this.core.options.tasks.starts.setQueued(task.id, "unqueue-task", {
+            actor: "host",
+            line: saidLine(said("localYesHeldOn", { computer: yes.refusal.computer })),
+          });
+          if (moved.ok && moved.changed) {
+            this.core.facts.revokeSends(task.id);
+            this.core.ladder.withdrawStallCard(task.id);
+            this.core.facts.broadcastCrewCounts();
+            this.core.intake.graphChanged();
+          }
+        } else if (fresh) {
+          const fact = said("localYesWaitingOn", { computer: yes.refusal.computer });
           this.core.options.tasks.note(task.id, englishOf(fact), {
             news: true,
             data: { said: fact },

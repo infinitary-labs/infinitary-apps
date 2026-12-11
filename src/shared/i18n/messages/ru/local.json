@@ -24,6 +24,7 @@
   "localYesFor": "Срок",
   "localYesForHours": "8 часов или пока вы не отзовёте его в Настройках",
   "localYesForUpdate": "Только это обновление",
+  "localYesHeldOn": "«Не сейчас», — ответил человек за компьютером {computer}. Эта задача ждёт в бэклоге, пока вы её не запустите.",
   "localYesNoAnswer": "Infinitary на этом компьютере не принял ответ. Попробуйте снова.",
   "localYesNoRunOn": "Infinitary не запущен на {computer}, поэтому там некому спросить согласия человека. Запустите там Infinitary и обновите снова.",
   "localYesNotNow": "Не сейчас",

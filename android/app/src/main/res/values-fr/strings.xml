@@ -2953,6 +2953,7 @@
     <string name="localYesFor">Durée</string>
     <string name="localYesForHours">8 heures, ou jusqu’à ce que vous y mettiez fin dans les Réglages</string>
     <string name="localYesForUpdate">Cette mise à jour seulement</string>
+    <string name="localYesHeldOn">« Pas maintenant », a dit la personne devant %1$s. Cette tâche attend dans Réserve jusqu’à ce que tu la démarres.</string>
     <string name="localYesNoAnswer">Infinitary sur cet ordinateur n’a pas reçu la réponse. Réessayez.</string>
     <string name="localYesNoRunOn">Infinitary ne tourne pas sur %1$s, donc rien là-bas ne peut demander son accord à la personne. Lancez Infinitary là-bas, puis relancez la mise à jour.</string>
     <string name="localYesNotNow">Pas maintenant</string>

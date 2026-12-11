@@ -3253,6 +3253,7 @@
     <string name="localYesFor">المدة</string>
     <string name="localYesForHours">8 ساعات، أو حتى تنهيها في الإعدادات</string>
     <string name="localYesForUpdate">هذا التحديث فقط</string>
+    <string name="localYesHeldOn">قال الشخص عند %1$s: «ليس الآن». تنتظر هذه المهمة في المهام المؤجلة حتى تبدأها.</string>
     <string name="localYesNoAnswer">لم يتلقَّ Infinitary على هذا الحاسوب الإجابة. حاول مرة أخرى.</string>
     <string name="localYesNoRunOn">لا يعمل Infinitary على %1$s، لذا لا شيء هناك يستطيع أن يطلب موافقة الشخص. شغّل Infinitary هناك، ثم حدّث مرة أخرى.</string>
     <string name="localYesNotNow">ليس الآن</string>

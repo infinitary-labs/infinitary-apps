@@ -7,7 +7,7 @@ source:
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
-    "3345cdd1e5141efc"
+    "afd182ab4ca0e4e3"
   "#download-the-samples":
     "de3629dc4331670d"
   "#where-the-policy-lives":
@@ -107,7 +107,8 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 许可会写明提出请求的设备，持续 8 小时，除非那个人提前在设置中或用 `work end` 结束它。
 更新每次都会询问，并写明那里的版本和将要更新到的版本。
 在终端中，`work allow --update` 只允许这一次更新。
-电脑等待期间，另一台设备上的任务会显示“**正在等待许可**”，并写明那台电脑；选择“**暂不**”后，任务会重新排队，Infinitary 可能为它选择另一台电脑。
+电脑等待期间，另一台设备上的任务会显示“**正在等待许可**”，并写明那台电脑。
+选择“**暂不**”后，Infinitary 自动安排的任务会换到另一台电脑，你放到那台电脑上的任务会在待办列表中等待，直到你开始它。
 
 ## 下载示例 {#download-the-samples}
 

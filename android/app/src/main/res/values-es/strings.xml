@@ -2953,6 +2953,7 @@
     <string name="localYesFor">Durante</string>
     <string name="localYesForHours">8 horas, o hasta que lo retires en Configuración</string>
     <string name="localYesForUpdate">Solo esta actualización</string>
+    <string name="localYesHeldOn">“Ahora no”, dijo la persona frente a %1$s. Esta tarea espera en Pendientes hasta que la inicies.</string>
     <string name="localYesNoAnswer">Infinitary en esta computadora no recibió la respuesta. Inténtalo de nuevo.</string>
     <string name="localYesNoRunOn">Infinitary no se está ejecutando en %1$s, así que nada allí puede pedirle permiso a la persona. Abre Infinitary allí y vuelve a actualizar.</string>
     <string name="localYesNotNow">Ahora no</string>

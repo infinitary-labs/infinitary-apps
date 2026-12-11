@@ -79715,6 +79715,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This update only`;
   }
+  function localYesHeldOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قال الشخص عند ${computer}: «ليس الآن». تنتظر هذه المهمة في المهام المؤجلة حتى تبدأها.`;
+      case "de":
+        return `„Nicht jetzt“, sagte die Person an ${computer}. Diese Aufgabe wartet im Backlog, bis du sie startest.`;
+      case "es":
+        return `“Ahora no”, dijo la persona frente a ${computer}. Esta tarea espera en Pendientes hasta que la inicies.`;
+      case "fr":
+        return `« Pas maintenant », a dit la personne devant ${computer}. Cette tâche attend dans Réserve jusqu’à ce que tu la démarres.`;
+      case "ja":
+        return `${computer} の前にいる人が「今はしない」を選びました。このタスクは、あなたが開始するまでバックログで待ちます。`;
+      case "ko":
+        return `${computer} 앞에 있는 사람이 “나중에”를 골랐어요. 이 작업은 직접 시작할 때까지 백로그에서 기다려요.`;
+      case "pt-BR":
+        return `“Agora não”, disse a pessoa diante de ${computer}. Esta tarefa espera no Backlog até você iniciá-la.`;
+      case "ru":
+        return `«Не сейчас», — ответил человек за компьютером ${computer}. Эта задача ждёт в бэклоге, пока вы её не запустите.`;
+      case "vi":
+        return `Người ngồi trước ${computer} đã chọn «Để sau». Việc này chờ trong Kho chờ cho đến khi bạn bắt đầu nó.`;
+      case "zh-Hans":
+        return `${computer} 前的人选择了“暂不”。这个任务会在待办列表中等待，直到你开始它。`;
+      case "zh-Hant":
+        return `${computer} 前的人選擇了「暫時不要」。這個任務會在待辦清單中等待，直到你開始它。`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ, šáîð ţĥé þéŕšöñ áţ ${computer}. Ţĥîš ţášķ ŵáîţš îñ ţĥé ƀáçķļöĝ ûñţîļ ýöû šţáŕţ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not now, said the person at ‬${computer}‮. This task waits in the backlog until you start it.‬`;
+    }
+    return `Not now, said the person at ${computer}. This task waits in the backlog until you start it.`;
+  }
   function localYesNoAnswer() {
     switch (currentLanguage()) {
       case "ar":
@@ -209252,6 +209284,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     localYesFor,
     localYesForHours,
     localYesForUpdate,
+    localYesHeldOn,
     localYesNoAnswer,
     localYesNoRunOn,
     localYesNotNow,
@@ -215207,6 +215240,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "localYesFor": [],
     "localYesForHours": [],
     "localYesForUpdate": [],
+    "localYesHeldOn": ["computer"],
     "localYesNoAnswer": [],
     "localYesNoRunOn": ["computer"],
     "localYesNotNow": [],

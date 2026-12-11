@@ -807,14 +807,18 @@ export class CrewStarts {
       const updateFirst = behind?.deviceId === machine ? behind : undefined;
       // The computer it runs on waits for its person's yes, or they said Not
       // now (docs/managed-policy.md, "A yes on this computer"): nothing
-      // began, so it goes back in line with the refusal's words. After Not
-      // now, Automatic placement chooses another computer for it.
+      // began. While it waits, it goes back in line with the refusal's
+      // words. After Not now, Automatic placement chooses another computer
+      // for it; a task named for that computer waits in the backlog for the
+      // captain's Start, so the person there is not asked again on its own.
       const yes = current && placed && !updateFirst ? localYesRefusalOf(caught) : undefined;
       if (yes) {
         await task.unsubscribe?.();
         task.session?.dispose();
         this.core.tasks.delete(taskId);
-        if (yes.refusal.state === "refused") {
+        const refused = yes.refusal.state === "refused";
+        const automatic = record !== undefined && this.core.placement.automaticFor(record);
+        if (refused && automatic) {
           this.core.options.automaticPlacement?.refusedThere(taskId, machine);
           if (record?.placement)
             this.core.options.tasks.placement.releasePlacement(
@@ -823,16 +827,22 @@ export class CrewStarts {
               "ended",
             );
         }
+        const held = refused && !automatic;
+        const line = held
+          ? saidLine(said("localYesHeldOn", { computer: yes.refusal.computer }))
+          : {
+              text: yes.message,
+              said: refused
+                ? said("localYesRefusedOn", { computer: yes.refusal.computer })
+                : said("localYesWaitingOn", { computer: yes.refusal.computer }),
+            };
         this.core.options.tasks.starts.returnStart(taskId, {
           kind: "retry",
-          text: yes.message,
-          said:
-            yes.refusal.state === "waiting"
-              ? said("localYesWaitingOn", { computer: yes.refusal.computer })
-              : said("localYesRefusedOn", { computer: yes.refusal.computer }),
+          ...line,
+          ...(held ? { backlog: true as const } : {}),
         });
         // A Start from the backlog keeps its go: the next sweep starts it again.
-        this.core.options.tasks.starts.queueForStart(taskId);
+        if (!held) this.core.options.tasks.starts.queueForStart(taskId);
         this.core.cards.scheduleBroadcast();
         this.core.facts.broadcastCrewCounts();
         return { taskId, crewmate: "queued" };

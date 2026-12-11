@@ -2451,6 +2451,7 @@
 "localYesFor" = "Durante";
 "localYesForHours" = "8 horas, o hasta que lo retires en Configuración";
 "localYesForUpdate" = "Solo esta actualización";
+"localYesHeldOn" = "“Ahora no”, dijo la persona frente a %1$@. Esta tarea espera en Pendientes hasta que la inicies.";
 "localYesNoAnswer" = "Infinitary en esta computadora no recibió la respuesta. Inténtalo de nuevo.";
 "localYesNoRunOn" = "Infinitary no se está ejecutando en %1$@, así que nada allí puede pedirle permiso a la persona. Abre Infinitary allí y vuelve a actualizar.";
 "localYesNotNow" = "Ahora no";

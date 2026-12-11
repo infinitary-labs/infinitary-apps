@@ -7,7 +7,7 @@ source:
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
-    "3345cdd1e5141efc"
+    "afd182ab4ca0e4e3"
   "#download-the-samples":
     "de3629dc4331670d"
   "#where-the-policy-lives":
@@ -107,7 +107,8 @@ Um programa que a tripulação iniciou não pode responder.
 Uma permissão nomeia o dispositivo que pediu e dura 8 horas, a menos que a pessoa a encerre antes nos Ajustes ou com `work end`.
 Uma atualização pergunta toda vez, nomeando a versão que está ali e a versão para a qual mudaria.
 Num terminal, `work allow --update` permite só essa atualização.
-Enquanto um computador espera, a tarefa do outro dispositivo mostra **Aguardando permissão em** esse computador; depois de **Agora não**, a tarefa volta para a fila, e o Infinitary pode escolher outro computador para ela.
+Enquanto um computador espera, a tarefa do outro dispositivo mostra **Aguardando permissão em** esse computador.
+Depois de **Agora não**, uma tarefa que o Infinitary posicionou sozinho vai para outro computador, e uma tarefa que você pôs nesse computador espera no Backlog até você iniciá-la.
 
 ## Baixe os exemplos {#download-the-samples}
 

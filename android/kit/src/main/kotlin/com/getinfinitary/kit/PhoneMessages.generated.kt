@@ -2556,6 +2556,7 @@ object PhoneMessages {
     fun `localYesFor`(): String = PhoneWords.format("localYesFor", listOf())
     fun `localYesForHours`(): String = PhoneWords.format("localYesForHours", listOf())
     fun `localYesForUpdate`(): String = PhoneWords.format("localYesForUpdate", listOf())
+    fun `localYesHeldOn`(`computer`: String): String = PhoneWords.format("localYesHeldOn", listOf(`computer`))
     fun `localYesNoAnswer`(): String = PhoneWords.format("localYesNoAnswer", listOf())
     fun `localYesNoRunOn`(`computer`: String): String = PhoneWords.format("localYesNoRunOn", listOf(`computer`))
     fun `localYesNotNow`(): String = PhoneWords.format("localYesNotNow", listOf())

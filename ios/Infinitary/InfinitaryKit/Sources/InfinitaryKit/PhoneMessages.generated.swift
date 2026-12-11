@@ -2556,6 +2556,7 @@ public enum PhoneMessages {
     public static func `localYesFor`() -> String { PhoneWords.format("localYesFor", []) }
     public static func `localYesForHours`() -> String { PhoneWords.format("localYesForHours", []) }
     public static func `localYesForUpdate`() -> String { PhoneWords.format("localYesForUpdate", []) }
+    public static func `localYesHeldOn`(`computer`: String) -> String { PhoneWords.format("localYesHeldOn", [`computer`]) }
     public static func `localYesNoAnswer`() -> String { PhoneWords.format("localYesNoAnswer", []) }
     public static func `localYesNoRunOn`(`computer`: String) -> String { PhoneWords.format("localYesNoRunOn", [`computer`]) }
     public static func `localYesNotNow`() -> String { PhoneWords.format("localYesNotNow", []) }
@@ -9823,6 +9824,7 @@ extension PhoneWords {
         "localYesFor": [],
         "localYesForHours": [],
         "localYesForUpdate": [],
+        "localYesHeldOn": ["computer"],
         "localYesNoAnswer": [],
         "localYesNoRunOn": ["computer"],
         "localYesNotNow": [],

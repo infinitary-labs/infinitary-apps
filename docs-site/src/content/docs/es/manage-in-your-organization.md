@@ -7,7 +7,7 @@ source:
   "#allow-only-some-kinds-of-remote-connection":
     "7fd06f337df30086"
   "#ask-the-person-before-another-device-drives-a-computer":
-    "3345cdd1e5141efc"
+    "afd182ab4ca0e4e3"
   "#download-the-samples":
     "de3629dc4331670d"
   "#where-the-policy-lives":
@@ -107,7 +107,8 @@ Un programa que inició la tripulación no puede responder.
 Un permiso nombra el dispositivo que lo pidió y dura 8 horas, salvo que la persona lo retire antes en Configuración o con `work end`.
 Una actualización pregunta cada vez, y nombra la versión que hay allí y la versión a la que pasaría.
 En una terminal, `work allow --update` permite solo esa actualización.
-Mientras una computadora espera, la tarea del otro dispositivo indica **Esperando permiso en** esa computadora; tras **Ahora no**, la tarea vuelve a la fila, e Infinitary puede elegir otra computadora para ella.
+Mientras una computadora espera, la tarea del otro dispositivo indica **Esperando permiso en** esa computadora.
+Tras **Ahora no**, una tarea que Infinitary colocó por su cuenta pasa a otra computadora, y una tarea que pusiste en esa computadora espera en Pendientes hasta que la inicies.
 
 ## Descargar los ejemplos {#download-the-samples}
 

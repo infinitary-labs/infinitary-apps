@@ -2753,6 +2753,7 @@
     <string name="localYesFor">Thời hạn</string>
     <string name="localYesForHours">8 giờ, hoặc đến khi bạn kết thúc trong Cài đặt</string>
     <string name="localYesForUpdate">Chỉ lần cập nhật này</string>
+    <string name="localYesHeldOn">Người ngồi trước %1$s đã chọn «Để sau». Việc này chờ trong Kho chờ cho đến khi bạn bắt đầu nó.</string>
     <string name="localYesNoAnswer">Infinitary trên máy tính này chưa nhận được câu trả lời. Hãy thử lại.</string>
     <string name="localYesNoRunOn">Infinitary không chạy trên %1$s, nên không có gì ở đó hỏi được người ở đó để xin đồng ý. Hãy mở Infinitary ở đó rồi cập nhật lại.</string>
     <string name="localYesNotNow">Để sau</string>

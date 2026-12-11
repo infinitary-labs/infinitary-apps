@@ -30,7 +30,8 @@ const jobs = (file: string) =>
 const verify = jobs("verify.yml");
 const lane = verify.lane?.steps ?? [];
 const journeys = jobs("source-journeys.yml")["source-desktop"]?.steps ?? [];
-const step = (steps: Step[], key: string) => steps.find((each) => each.id === key || each.name === key);
+const step = (steps: Step[], key: string) =>
+  steps.find((each) => each.id === key || each.name === key);
 
 /** Whether a step runs, given the call's inputs and its earlier steps' outcomes. */
 const runs = (each: Step | undefined, inputs: object, outcomes: Record<string, string>) =>
@@ -68,10 +69,18 @@ const vitestLog = [
 /** The reader as a step runs it, on a log the step kept. */
 function readStep(log: string) {
   const folder = mkdtempSync(join(tmpdir(), "group-confirm-"));
-  const env = { ...process.env, LOG: join(folder, "tests.log"), GITHUB_OUTPUT: join(folder, "output") };
+  const env = {
+    ...process.env,
+    LOG: join(folder, "tests.log"),
+    GITHUB_OUTPUT: join(folder, "output"),
+  };
   writeFileSync(env.LOG, log);
   writeFileSync(env.GITHUB_OUTPUT, "");
-  const ran = spawnSync("node", ["scripts/group-confirm.mjs"], { cwd: root, env, encoding: "utf8" });
+  const ran = spawnSync("node", ["scripts/group-confirm.mjs"], {
+    cwd: root,
+    env,
+    encoding: "utf8",
+  });
   const output = readFileSync(env.GITHUB_OUTPUT, "utf8");
   rmSync(folder, { recursive: true, force: true });
   return { status: ran.status, stdout: ran.stdout, output };
@@ -91,7 +100,9 @@ describe("an outside pull request's confirm of a failed group", () => {
         inputs: { confirm_lanes_in_group: true },
       }),
     ).toBe(true);
-    expect(workflowValue(String(verify["linux-e2e"]?.with?.confirm_in_group), { inputs: {} })).toBe(false);
+    expect(workflowValue(String(verify["linux-e2e"]?.with?.confirm_in_group), { inputs: {} })).toBe(
+      false,
+    );
   });
 
   it("lets a Mac lane's confirm decide the lane, and leaves every other caller's failure standing", () => {
@@ -117,7 +128,9 @@ describe("an outside pull request's confirm of a failed group", () => {
     expect(runs(confirm, outside, { e2e: "failure", "confirm-read": "failure" })).toBe(false);
     expect(runs(reader, { confirm_lanes_in_group: false }, { e2e: "failure" })).toBe(false);
     expect(
-      workflowString(confirm?.env?.FILES ?? "", { steps: { "confirm-read": { outputs: { files: FREEZE } } } }),
+      workflowString(confirm?.env?.FILES ?? "", {
+        steps: { "confirm-read": { outputs: { files: FREEZE } } },
+      }),
     ).toBe(FREEZE);
     expect(confirm?.run).toContain('node scripts/batch-confirm.ts --files "$FILES"');
   });
@@ -136,8 +149,12 @@ describe("an outside pull request's confirm of a failed group", () => {
     expect(runs(reader, full, { journeys: "failure" })).toBe(true);
     expect(runs(confirm, full, { journeys: "failure", "confirm-read": "success" })).toBe(true);
     expect(runs(reader, full, { journeys: "success" })).toBe(false);
-    expect(runs(reader, { confirm_in_group: true, suite: "affected" }, { journeys: "failure" })).toBe(false);
-    expect(confirm?.run?.split("\n")[0]).toBe('scripts/on-screen.sh node scripts/batch-confirm.ts --files "$FILES"');
+    expect(
+      runs(reader, { confirm_in_group: true, suite: "affected" }, { journeys: "failure" }),
+    ).toBe(false);
+    expect(confirm?.run?.split("\n")[0]).toBe(
+      'scripts/on-screen.sh node scripts/batch-confirm.ts --files "$FILES"',
+    );
   });
 
   it("reads the failed files from a journey or unit log", () => {
@@ -154,8 +171,14 @@ describe("an outside pull request's confirm of a failed group", () => {
       "The tests did not finish",
     );
     // A run that stopped at its run limit left journeys unrun beside the one it names.
-    for (const unrun of ["  2 interrupted", "  40 did not run", "  1 error was not a part of any test, see above for details"])
-      expect(groupConfirmFiles(`${jobLog}\n${unrun}`).error?.title, unrun).toBe("Not every test ran");
+    for (const unrun of [
+      "  2 interrupted",
+      "  40 did not run",
+      "  1 error was not a part of any test, see above for details",
+    ])
+      expect(groupConfirmFiles(`${jobLog}\n${unrun}`).error?.title, unrun).toBe(
+        "Not every test ran",
+      );
     // A run that failed with no failed file named, such as a setup error.
     expect(groupConfirmFiles(" Test Files  no tests\n").error?.title).toBe("No failed test file");
     const read = readStep("  1 failed\n");

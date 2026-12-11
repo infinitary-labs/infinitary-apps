@@ -35,7 +35,9 @@ export function clientHookKey(event: string, matcher: string, command: string): 
  * The managed tier's command hooks, as the client runs them (read from the
  * 0.3.234 SDK's client): its `disableAllHooks: true` runs none of them, and
  * otherwise each runs in every session whatever the session's own settings
- * say, `disableAllHooks` included.
+ * say, `disableAllHooks` included. Only one that stops every call its
+ * matcher covers counts, so the app never leaves out a hook the client
+ * would not stop a call with.
  */
 function managedHooks(settings: Record<string, unknown>): string[] {
   if (settings.disableAllHooks === true) return [];
@@ -50,8 +52,15 @@ function managedHooks(settings: Record<string, unknown>): string[] {
       if (!Array.isArray(list)) continue;
       for (const hook of list) {
         if (!hook || typeof hook !== "object") continue;
-        const { type, command } = hook as { type?: unknown; command?: unknown };
-        if (type === "command" && typeof command === "string")
+        const { type, command, ...rest } = hook as Record<string, unknown>;
+        // The client waits on one of these for only some calls, or none: it runs in the
+        // background (async, asyncRewake), once, or only on calls its `if` rule names.
+        const partial =
+          rest.async === true ||
+          rest.asyncRewake === true ||
+          rest.once === true ||
+          rest.if !== undefined;
+        if (type === "command" && typeof command === "string" && !partial)
           keys.push(clientHookKey(event, typeof matcher === "string" ? matcher : "", command));
       }
     }

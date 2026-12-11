@@ -1039,6 +1039,7 @@
   "settingsHooksFileUnreadable": "Не удалось прочитать этот файл.",
   "settingsHooksFoundIn": "{source}, в файле {file}",
   "settingsHooksHideFile": "Скрыть",
+  "settingsHooksIfIgnored": "Infinitary не читает его правило if ({rule}), поэтому он запускается при каждом вызове, который охватывает его matcher.",
   "settingsHooksManagedOnly": "Ваша организация запускает только свои хуки, поэтому ваши хуки и хуки ваших проектов выключены.",
   "settingsHooksNone": "В ваших пользовательских настройках Claude Code и в настройках .claude ваших проектов хуков не найдено.",
   "settingsHooksNotRunEvent": "Infinitary запускает только хуки до и после вызова.",

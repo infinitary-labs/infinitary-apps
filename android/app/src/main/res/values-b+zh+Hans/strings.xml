@@ -5677,6 +5677,7 @@
     <string name="settingsHooksFileUnreadable">无法读取此文件。</string>
     <string name="settingsHooksFoundIn">%2$s，位于 %1$s</string>
     <string name="settingsHooksHideFile">隐藏</string>
+    <string name="settingsHooksIfIgnored">Infinitary 不读取它的 if 规则（%1$s），因此它会在其 matcher 覆盖的每次调用时运行。</string>
     <string name="settingsHooksManagedOnly">你的组织只运行它自己的钩子，所以你的钩子和你的项目的钩子都已关闭。</string>
     <string name="settingsHooksNone">在你的 Claude Code 用户设置和项目的 .claude 设置中都没有找到钩子。</string>
     <string name="settingsHooksNotRunEvent">Infinitary 只运行调用前后的钩子。</string>

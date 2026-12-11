@@ -6085,6 +6085,7 @@
     <string name="settingsHooksFileUnreadable">Ce fichier n\'a pas pu être lu.</string>
     <string name="settingsHooksFoundIn">%2$s, dans %1$s</string>
     <string name="settingsHooksHideFile">Masquer</string>
+    <string name="settingsHooksIfIgnored">Infinitary ne lit pas sa règle if, %1$s : il s’exécute donc à chaque appel que couvre son matcher.</string>
     <string name="settingsHooksManagedOnly">Votre organisation n’exécute que ses propres hooks, les vôtres et ceux de vos projets sont donc désactivés.</string>
     <string name="settingsHooksNone">Aucun hook trouvé dans vos réglages utilisateur Claude Code ni dans les réglages .claude de vos projets.</string>
     <string name="settingsHooksNotRunEvent">Infinitary n’exécute que les hooks placés avant et après un appel.</string>

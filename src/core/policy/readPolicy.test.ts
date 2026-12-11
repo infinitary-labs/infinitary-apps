@@ -1049,7 +1049,7 @@ describe("a policy choice and a map of locks", () => {
 // runs, and any other shape, or a list past its caps, makes the source
 // unreadable rather than dropping a hook.
 describe("an organization's hooks", () => {
-  /** A company's managed hooks as Claude Code's settings write them, with a field Claude Code shows and Infinitary leaves out. */
+  /** A company's managed hooks as Claude Code's settings write them, with an `if` rule Settings shows and a field Claude Code shows and Infinitary leaves out. */
   const COMPANY_HOOKS = {
     PreToolUse: [
       {
@@ -1059,6 +1059,7 @@ describe("an organization's hooks", () => {
             type: "command",
             command: "/usr/local/bin/acme-guard --mode strict",
             timeout: 30,
+            if: "Bash(git push *)",
             statusMessage: "Checking the command against Acme's rules",
           },
         ],
@@ -1074,7 +1075,12 @@ describe("an organization's hooks", () => {
       {
         matcher: "Bash",
         hooks: [
-          { type: "command", command: "/usr/local/bin/acme-guard --mode strict", timeout: 30 },
+          {
+            type: "command",
+            command: "/usr/local/bin/acme-guard --mode strict",
+            timeout: 30,
+            if: "Bash(git push *)",
+          },
         ],
       },
     ],

@@ -51,6 +51,25 @@ describe("an organization's hook the client's managed tier also runs", () => {
     expect(clientRunsOnce(() => all, clientHooks)()).toEqual(all);
   });
 
+  it.each([
+    ["runs in the background", { async: true }],
+    ["runs in the background and wakes the model after", { asyncRewake: true }],
+    ["runs once", { once: true }],
+    ["runs only on calls its if rule names", { if: "Bash(git push *)" }],
+  ])(
+    "runs at the app's gate when the tier's copy %s, since the client stops no call or only some with it",
+    (_case, extra) => {
+      const held = {
+        hooks: {
+          PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: GUARD, ...extra }] }],
+        },
+      } as Settings;
+      const { clientHooks } = claudeModePolicy(held);
+      const all = runs(tier().hooks as object);
+      expect(clientRunsOnce(() => all, clientHooks)()).toEqual(all);
+    },
+  );
+
   it("keeps a hook the policy wrote wrong, since its refusal is the stop", () => {
     const bad = {
       PreToolUse: [

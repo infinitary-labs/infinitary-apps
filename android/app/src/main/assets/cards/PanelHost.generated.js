@@ -141425,6 +141425,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Hide`;
   }
+  function settingsHooksIfIgnored(input2) {
+    const rule = input2.rule;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يقرأ Infinitary قاعدة if الخاصة به، ${rule}، لذا يعمل عند كل استدعاء يغطيه الـ matcher الخاص به.`;
+      case "de":
+        return `Infinitary liest seine if-Regel ${rule} nicht, deshalb läuft er bei jedem Aufruf, den sein Matcher abdeckt.`;
+      case "es":
+        return `Infinitary no lee su regla if, ${rule}, así que se ejecuta en cada llamada que cubre su matcher.`;
+      case "fr":
+        return `Infinitary ne lit pas sa règle if, ${rule} : il s’exécute donc à chaque appel que couvre son matcher.`;
+      case "ja":
+        return `Infinitary はこのフックの if ルール（${rule}）を読まないため、matcher が対象とするすべての呼び出しで実行されます。`;
+      case "ko":
+        return `Infinitary는 이 훅의 if 규칙(${rule})을 읽지 않으므로 matcher가 다루는 모든 호출에서 실행됩니다.`;
+      case "pt-BR":
+        return `O Infinitary não lê a regra if dele, ${rule}, então ele roda em cada chamada que o matcher cobre.`;
+      case "ru":
+        return `Infinitary не читает его правило if (${rule}), поэтому он запускается при каждом вызове, который охватывает его matcher.`;
+      case "vi":
+        return `Infinitary không đọc quy tắc if của nó, ${rule}, nên nó chạy ở mọi lệnh gọi mà matcher của nó bao gồm.`;
+      case "zh-Hans":
+        return `Infinitary 不读取它的 if 规则（${rule}），因此它会在其 matcher 覆盖的每次调用时运行。`;
+      case "zh-Hant":
+        return `Infinitary 不讀取它的 if 規則（${rule}），因此它會在其 matcher 涵蓋的每次呼叫時執行。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ðöéš ñöţ ŕéáð îţš îƒ ŕûļé, ${rule}, šö îţ ŕûñš öñ éṽéŕý çáļļ îţš ɱáţçĥéŕ çöṽéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary does not read its if rule, ‬${rule}‮, so it runs on every call its matcher covers.‬`;
+    }
+    return `Infinitary does not read its if rule, ${rule}, so it runs on every call its matcher covers.`;
+  }
   function settingsHooksManagedOnly() {
     switch (currentLanguage()) {
       case "ar":
@@ -213679,6 +213711,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsHooksFileUnreadable,
     settingsHooksFoundIn,
     settingsHooksHideFile,
+    settingsHooksIfIgnored,
     settingsHooksManagedOnly,
     settingsHooksNone,
     settingsHooksNotRunEvent,
@@ -219711,6 +219744,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsHooksFileUnreadable": [],
     "settingsHooksFoundIn": ["file", "source"],
     "settingsHooksHideFile": [],
+    "settingsHooksIfIgnored": ["rule"],
     "settingsHooksManagedOnly": [],
     "settingsHooksNone": [],
     "settingsHooksNotRunEvent": [],

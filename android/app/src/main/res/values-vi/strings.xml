@@ -5677,6 +5677,7 @@
     <string name="settingsHooksFileUnreadable">Không đọc được tệp này.</string>
     <string name="settingsHooksFoundIn">%2$s, trong %1$s</string>
     <string name="settingsHooksHideFile">Ẩn</string>
+    <string name="settingsHooksIfIgnored">Infinitary không đọc quy tắc if của nó, %1$s, nên nó chạy ở mọi lệnh gọi mà matcher của nó bao gồm.</string>
     <string name="settingsHooksManagedOnly">Tổ chức của bạn chỉ chạy hook của chính họ, nên hook của bạn và của các dự án đều tắt.</string>
     <string name="settingsHooksNone">Không tìm thấy hook nào trong cài đặt người dùng Claude Code của bạn hoặc trong cài đặt .claude của các dự án.</string>
     <string name="settingsHooksNotRunEvent">Infinitary chỉ chạy hook trước và sau lệnh gọi.</string>

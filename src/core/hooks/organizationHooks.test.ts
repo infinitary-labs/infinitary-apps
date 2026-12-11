@@ -192,6 +192,12 @@ describe("an organization's hooks at the gate", () => {
       {},
       "not an absolute path",
     ],
+    [
+      "a script on the PATH read through a Windows interpreter's own path",
+      "C:\\Python312\\python.exe guard.py",
+      {},
+      "not an absolute path",
+    ],
     ["a path inside the working copy", "hooks/guard.sh", {}, "project's folder"],
     [
       "the project's folder by Claude Code's variable",
@@ -292,5 +298,20 @@ describe("the Hooks list", () => {
       expect.objectContaining({ event: "Stop", notRun: "event" }),
     ]);
     expect(organization.some((row) => "problem" in row)).toBe(false);
+  });
+
+  it("shows Claude Code's if rule, which Infinitary does not read, and runs the hook on every call its matcher covers", async () => {
+    const guard = script(installed, "guard.sh", "exit 2");
+    const policy = policyOf([
+      source("/policy.json", { hooks: pre(guard, "Bash", { if: "Bash(git push *)" }) }),
+    ]);
+    const hooks = store({}, () => policy);
+    const [row] = (await hooks.view()).organization;
+    expect(row?.if).toBe("Bash(git push *)");
+    const stopped = await beforeCall(crewHooks(hooks, policy), "claude", work, "Bash", {
+      command: "ls",
+    });
+    expect(stopped.stop?.answer).toBe("deny");
+    expect(ran()).toEqual(["guard.sh"]);
   });
 });

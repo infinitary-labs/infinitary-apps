@@ -120,6 +120,8 @@ export const policyHookSchema = z.object({
   command: z.string().max(HOOK_COMMAND_MAX).optional(),
   timeout: z.number().optional(),
   args: z.array(z.string().max(HOOK_COMMAND_MAX)).max(POLICY_HOOKS_MAX).optional(),
+  /** Claude Code's permission-rule filter, kept to be shown: Infinitary does not read it. */
+  if: z.string().max(HOOK_COMMAND_MAX).optional(),
 });
 export type PolicyHook = z.infer<typeof policyHookSchema>;
 /** One matcher's hooks, as Claude Code's settings write them. */
@@ -476,6 +478,7 @@ export function joinedHooks(values: readonly unknown[]): PolicyHooks {
             ...(hook.command !== undefined ? { command: hook.command } : {}),
             ...(hook.timeout !== undefined ? { timeout: hook.timeout } : {}),
             ...(hook.args !== undefined ? { args: [...hook.args] } : {}),
+            ...(hook.if !== undefined ? { if: hook.if } : {}),
           };
           seen.set(JSON.stringify([event, matcher, kept]), [event, matcher, kept]);
         }

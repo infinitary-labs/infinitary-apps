@@ -5677,6 +5677,7 @@
     <string name="settingsHooksFileUnreadable">이 파일을 읽을 수 없었어요.</string>
     <string name="settingsHooksFoundIn">%2$s (%1$s)</string>
     <string name="settingsHooksHideFile">숨기기</string>
+    <string name="settingsHooksIfIgnored">Infinitary는 이 훅의 if 규칙(%1$s)을 읽지 않으므로 matcher가 다루는 모든 호출에서 실행됩니다.</string>
     <string name="settingsHooksManagedOnly">조직이 자체 훅만 실행해서 내 훅과 프로젝트의 훅은 꺼져 있어요.</string>
     <string name="settingsHooksNone">Claude Code 사용자 설정이나 프로젝트의 .claude 설정에서 훅을 찾지 못했어요.</string>
     <string name="settingsHooksNotRunEvent">Infinitary는 호출 전후의 훅만 실행해요.</string>

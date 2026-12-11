@@ -181,6 +181,8 @@ export const organizationHookRowSchema = z.object({
   notRun: z.enum(["event", "type"]).optional(),
   /** Why it stops every call it covers. */
   problem: organizationHookProblemSchema.optional(),
+  /** Claude Code's `if` rule as the policy writes it, which Infinitary does not read. */
+  if: z.string().max(HOOK_COMMAND_MAX).optional(),
 });
 export type OrganizationHookRow = z.infer<typeof organizationHookRowSchema>;
 

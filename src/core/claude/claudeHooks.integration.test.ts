@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { GateAction, GateVerdict } from "@shared/actionGate";
 import type { HookRun } from "@shared/hooks";
@@ -156,6 +156,24 @@ describe("a person's hooks on the boxed Claude client", () => {
   });
 });
 
+/** A script at an absolute path, as an administrator installs one, that counts its runs. */
+function counter(): { command: string; runs: () => number } {
+  const dir = scratchDir("infinitary-organization-hook-");
+  const log = join(dir, "runs.log");
+  const command = join(dir, "count.sh");
+  writeFileSync(command, `#!/bin/sh\ncat >/dev/null\necho run >> '${log}'\nexit 0\n`);
+  chmodSync(command, 0o755);
+  return {
+    command,
+    runs: () =>
+      existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean).length : 0,
+  };
+}
+
+const tier = (command: string) => ({
+  hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command" as const, command }] }] },
+});
+
 /**
  * INF-11292's approved plan, part organization-hooks: "where [Claude's
  * client] does [run a company's managed hooks], do not run the same command
@@ -167,24 +185,6 @@ describe("a person's hooks on the boxed Claude client", () => {
  * the same hook from the managed tier.
  */
 describe("an organization's hook on the boxed Claude client", () => {
-  /** A script at an absolute path, as an administrator installs one, that counts its runs. */
-  function counter(): { command: string; runs: () => number } {
-    const dir = scratchDir("infinitary-organization-hook-");
-    const log = join(dir, "runs.log");
-    const command = join(dir, "count.sh");
-    writeFileSync(command, `#!/bin/sh\ncat >/dev/null\necho run >> '${log}'\nexit 0\n`);
-    chmodSync(command, 0o755);
-    return {
-      command,
-      runs: () =>
-        existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean).length : 0,
-    };
-  }
-
-  const tier = (command: string) => ({
-    hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command" as const, command }] }] },
-  });
-
   /** The SDK's client running `settings` as its own, after the session's own settings. */
   function clientRunning(settings: object): string {
     const path = join(scratchDir("infinitary-claude-hooks-client-"), "claude");
@@ -216,5 +216,49 @@ describe("an organization's hook on the boxed Claude client", () => {
     );
     expect(run.ran).toBe(true);
     expect(hook.runs()).toBe(1);
+  });
+});
+
+/**
+ * The same, with the client's real managed tier: the file Claude Code reads
+ * on Linux, `/etc/claude-code/managed-settings.json`, which only a run that
+ * may write there makes writable and names in
+ * `INFINITARY_CLAUDE_MANAGED_TIER_FILE`. The client reads it for itself and
+ * the app's own settings reader reads it as the computer's, so this checks
+ * the premise the skip rests on: the client runs its tier's hooks in a
+ * crewmate's session, so an organization's hook it holds runs once, and its
+ * stop holds there.
+ */
+const TIER_FILE = process.env.INFINITARY_CLAUDE_MANAGED_TIER_FILE;
+describe.runIf(TIER_FILE)("an organization's hook in the client's real managed tier", () => {
+  afterEach(() => rmSync(TIER_FILE ?? "", { force: true }));
+
+  it("runs once, by the client, when the tier holds it too", async () => {
+    const hook = counter();
+    writeFileSync(TIER_FILE ?? "", JSON.stringify(tier(hook.command)));
+    const run = await crewRuns(
+      claudeSeatBox(api, sdkBundledClaudeClient()),
+      "echo ok > MARKER",
+      organizationRuns(tier(hook.command).hooks),
+    );
+    expect(run.ran).toBe(true);
+    expect(hook.runs()).toBe(1);
+  });
+
+  it("stops a crewmate's command when the tier's hook denies it", async () => {
+    const deny = join(scratchDir("infinitary-tier-deny-"), "deny.sh");
+    writeFileSync(
+      deny,
+      `#!/bin/sh\ncat >/dev/null\necho "the tier keeps the hull sealed" >&2\nexit 2\n`,
+    );
+    chmodSync(deny, 0o755);
+    writeFileSync(TIER_FILE ?? "", JSON.stringify(tier(deny)));
+    const run = await crewRuns(
+      claudeSeatBox(api, sdkBundledClaudeClient()),
+      "touch MARKER",
+      organizationRuns(tier(deny).hooks),
+    );
+    expect(run.ran).toBe(false);
+    expect(run.result).toContain("the tier keeps the hull sealed");
   });
 });

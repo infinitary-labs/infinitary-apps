@@ -72,7 +72,7 @@ function lines(file: string): string[] {
   return existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean) : [];
 }
 
-test("an organization's hook stops a Pi crewmate with Hooks off, lists read-only, and allowManagedHooksOnly leaves only it", async () => {
+test("an organization's hook stops a Pi crewmate with Hooks off and runs before the person's, lists read-only, and allowManagedHooksOnly leaves only it", async () => {
   test.setTimeout(240_000);
   const scratch = scratchDir("infinitary-organization-hooks-");
   const proof = join(scratch, "ran.txt");
@@ -137,6 +137,30 @@ test("an organization's hook stops a Pi crewmate with Hooks off, lists read-only
     expect(view.rows.map((each) => each.state)).toEqual(["on"]);
   });
 
+  await test.step("with Hooks on, the organization's hook runs before the person's, and its stop leaves the person's unrun", async () => {
+    await page.keyboard.press("Escape");
+    await expect(settingsSection(page, "general")).toBeHidden();
+    let before = lines(order).length;
+    await commission(page, "BOTH-ALLOW");
+    await expect
+      .poll(() => organizationResults.get("BOTH-ALLOW"), { timeout: 60_000 })
+      .toBeDefined();
+    expect(lines(proof)).toEqual(["BOTH-ALLOW"]);
+    expect(lines(order).slice(before)).toEqual(["organization", "person"]);
+
+    before = lines(order).length;
+    const taskId = await commission(page, "HOOKS-ON-ORG-DENY");
+    await expect
+      .poll(() => organizationResults.get("HOOKS-ON-ORG-DENY"), { timeout: 60_000 })
+      .toBeTruthy();
+    expect(organizationResults.get("HOOKS-ON-ORG-DENY")).toContain(ORG_WORDS);
+    expect(lines(proof)).toEqual(["BOTH-ALLOW"]);
+    expect(lines(order).slice(before)).toEqual(["organization"]);
+    expect((await verdicts(page, taskId))[0]).toMatchObject({ run: false, step: "hook" });
+    await pressWindowKey(app, ",", ["meta"]);
+    await expect(settingsSection(page, "general")).toBeVisible();
+  });
+
   await test.step("allowManagedHooksOnly locks the person's hooks off, and only the organization's runs", async () => {
     writeFileSync(policyFile, JSON.stringify({ hooks, allowManagedHooksOnly: true }));
     await expect(row.locator('[data-policy-locked="allowManagedHooksOnly"]')).toHaveText(
@@ -162,7 +186,7 @@ test("an organization's hook stops a Pi crewmate with Hooks off, lists read-only
       .poll(() => organizationResults.get("PERSON-DENY"), { timeout: 60_000 })
       .toBeDefined();
     expect(organizationResults.get("PERSON-DENY")).not.toContain(PERSON_WORDS);
-    expect(lines(proof)).toEqual(["PERSON-DENY"]);
+    expect(lines(proof)).toEqual(["BOTH-ALLOW", "PERSON-DENY"]);
     expect(lines(order).slice(before)).toEqual(["organization"]);
   });
 });

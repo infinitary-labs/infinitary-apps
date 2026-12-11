@@ -4345,6 +4345,7 @@
   {"said":{"m":"settingsHooksFileUnreadable"},"words":"This file could not be read."},
   {"said":{"m":"settingsHooksFoundIn","a":{"file":"‹file›","source":"‹source›"}},"words":"‹source›, in ‹file›"},
   {"said":{"m":"settingsHooksHideFile"},"words":"Hide"},
+  {"said":{"m":"settingsHooksIfIgnored","a":{"rule":"‹rule›"}},"words":"Infinitary does not read its if rule, ‹rule›, so it runs on every call its matcher covers."},
   {"said":{"m":"settingsHooksManagedOnly"},"words":"Your organization runs only its own hooks, so yours and your projects' hooks are off."},
   {"said":{"m":"settingsHooksNone"},"words":"No hooks found in your Claude Code user settings or your projects' .claude settings."},
   {"said":{"m":"settingsHooksNotRunEvent"},"words":"Infinitary runs only hooks before and after a call."},

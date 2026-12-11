@@ -5677,6 +5677,7 @@
     <string name="settingsHooksFileUnreadable">このファイルを読めませんでした。</string>
     <string name="settingsHooksFoundIn">%2$s（%1$s）</string>
     <string name="settingsHooksHideFile">隠す</string>
+    <string name="settingsHooksIfIgnored">Infinitary はこのフックの if ルール（%1$s）を読まないため、matcher が対象とするすべての呼び出しで実行されます。</string>
     <string name="settingsHooksManagedOnly">組織は自身のフックだけを実行するため、自分のフックとプロジェクトのフックはオフです。</string>
     <string name="settingsHooksNone">Claude Code のユーザー設定にも、プロジェクトの .claude の設定にもフックが見つかりません。</string>
     <string name="settingsHooksNotRunEvent">Infinitary が実行するのは、呼び出しの前後のフックだけです。</string>

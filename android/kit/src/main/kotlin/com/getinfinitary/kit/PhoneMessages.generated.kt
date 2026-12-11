@@ -5272,6 +5272,7 @@ object PhoneMessages {
     fun `settingsHooksFileUnreadable`(): String = PhoneWords.format("settingsHooksFileUnreadable", listOf())
     fun `settingsHooksFoundIn`(`file`: String, `source`: String): String = PhoneWords.format("settingsHooksFoundIn", listOf(`file`, `source`))
     fun `settingsHooksHideFile`(): String = PhoneWords.format("settingsHooksHideFile", listOf())
+    fun `settingsHooksIfIgnored`(`rule`: String): String = PhoneWords.format("settingsHooksIfIgnored", listOf(`rule`))
     fun `settingsHooksManagedOnly`(): String = PhoneWords.format("settingsHooksManagedOnly", listOf())
     fun `settingsHooksNone`(): String = PhoneWords.format("settingsHooksNone", listOf())
     fun `settingsHooksNotRunEvent`(): String = PhoneWords.format("settingsHooksNotRunEvent", listOf())

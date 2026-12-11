@@ -506,6 +506,7 @@ export function policyHooksOf(value: unknown): PolicyHooks | null {
           command: hook.command,
           timeout: hook.timeout,
           args: hook.args,
+          if: hook.if,
         });
         if (!parsed.success) return null;
         entries.push(

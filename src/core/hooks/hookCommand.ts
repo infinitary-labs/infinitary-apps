@@ -81,6 +81,30 @@ function inlineCode(option: string, options: readonly string[]): boolean {
   return options.some((one) => /^-[A-Za-z]$/.test(one) && option.includes(one[1] ?? ""));
 }
 
+/**
+ * Each word of a command line with whether the line runs it: a program, at
+ * the line's start and after each `;`, `&`, `|`, `(` or line break, never
+ * after a redirection such as `&>` or `2>&1`, or the script a shell or
+ * interpreter it names runs. Code given inline, as `bash -c` or `node -e`
+ * takes it, is the command's own text, kept whole. A program is looked up
+ * by its file name, a Windows path's and `.exe` included.
+ */
+function* lineWords(command: string): Generator<{ word: string; index: number; runs: boolean }> {
+  let end = 0;
+  let script: readonly string[] | undefined;
+  for (const match of command.matchAll(WORD)) {
+    const word = match[0];
+    const index = match.index ?? 0;
+    const gap = command.slice(end, index).replace(/&>>?|>>?&|<&/g, "");
+    const program = end === 0 ? /^\s*$/.test(gap) : /[;&|(\n]/.test(gap);
+    const runs = program || (script !== undefined && !word.startsWith("-"));
+    if (program) script = RUNS_SCRIPT.get(win32.basename(unquoted(word)).replace(/\.exe$/i, ""));
+    else if (runs || (script && inlineCode(unquoted(word), script))) script = undefined;
+    end = index + word.length;
+    yield { word, index, runs };
+  }
+}
+
 /** A word's text with its quotes taken off and the two folders' names expanded; undefined when it expands anything else. */
 function wordPath(word: string, places: HookPlaces): string | undefined {
   const text = unquoted(word);
@@ -129,19 +153,7 @@ export function hookCommandFiles(
   let large = false;
   let unkept = false;
   let at = 0;
-  let end = 0;
-  let script: readonly string[] | undefined;
-  for (const match of command.matchAll(WORD)) {
-    const word = match[0];
-    // The line names a program at its start and after each `;`, `&`, `|`, `(` or line
-    // break, never after a redirection such as `&>` or `2>&1`.
-    const gap = command.slice(end, match.index ?? 0).replace(/&>>?|>>?&|<&/g, "");
-    const program = end === 0 ? /^\s*$/.test(gap) : /[;&|(\n]/.test(gap);
-    const runs = program || (script !== undefined && !word.startsWith("-"));
-    if (program) script = RUNS_SCRIPT.get(unquoted(word).split("/").pop() ?? "");
-    // Code given inline, as `bash -c` or `node -e` takes it, is the command's own text, kept whole.
-    else if (runs || (script && inlineCode(unquoted(word), script))) script = undefined;
-    end = (match.index ?? 0) + word.length;
+  for (const { word, index: start, runs } of lineWords(command)) {
     const path = wordPath(word, places);
     const inside =
       path !== undefined &&
@@ -152,7 +164,6 @@ export function hookCommandFiles(
       if (fromProject(word, runs)) unkept = true;
       continue;
     }
-    const start = match.index ?? 0;
     if (start > at) parts.push(command.slice(at, start));
     let index = files.findIndex((file) => file.path === path);
     if (index < 0) {
@@ -187,20 +198,13 @@ export function organizationCommandProblem(
     const text = unquoted(word);
     return posix.isAbsolute(text) || /^(?:[A-Za-z]:[\\/]|\\\\)/.test(text);
   };
-  let end = 0;
-  let script: readonly string[] | undefined;
-  for (const match of command.matchAll(WORD)) {
-    const word = match[0];
-    const gap = command.slice(end, match.index ?? 0).replace(/&>>?|>>?&|<&/g, "");
-    const program = end === 0 ? /^\s*$/.test(gap) : /[;&|(\n]/.test(gap);
-    const runs = program || (script !== undefined && !word.startsWith("-"));
-    end = (match.index ?? 0) + word.length;
+  let any = false;
+  for (const { word, runs } of lineWords(command)) {
+    any = true;
     if (fromProject(word, runs)) return "working-copy";
     if (runs && !absolute(word)) return "not-absolute";
-    if (program) script = RUNS_SCRIPT.get(win32.basename(unquoted(word)).replace(/\.exe$/i, ""));
-    else if (runs || (script && inlineCode(unquoted(word), script))) script = undefined;
   }
-  return end === 0 ? "not-absolute" : undefined;
+  return any ? undefined : "not-absolute";
 }
 
 /** A path as one shell word, in single quotes. */

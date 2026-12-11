@@ -10,7 +10,12 @@ import { sinceLastUser } from "../providerRequest";
  */
 
 /** The marks of the journey's tasks, each in its task's ask and its command. */
-export const ORGANIZATION_MARKS = ["ORG-DENY", "PERSON-DENY"] as const;
+export const ORGANIZATION_MARKS = [
+  "ORG-DENY",
+  "BOTH-ALLOW",
+  "HOOKS-ON-ORG-DENY",
+  "PERSON-DENY",
+] as const;
 export type OrganizationMark = (typeof ORGANIZATION_MARKS)[number];
 
 /** The words a task's ask carries, around its mark. */

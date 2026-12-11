@@ -5063,6 +5063,7 @@
 "settingsHooksFileUnreadable" = "تعذّرت قراءة هذا الملف.";
 "settingsHooksFoundIn" = "%2$@، في %1$@";
 "settingsHooksHideFile" = "إخفاء";
+"settingsHooksIfIgnored" = "لا يقرأ Infinitary قاعدة if الخاصة به، %1$@، لذا يعمل عند كل استدعاء يغطيه الـ matcher الخاص به.";
 "settingsHooksManagedOnly" = "لا تشغّل مؤسستك إلا خطافاتها الخاصة، لذا خطافاتك وخطافات مشاريعك متوقفة.";
 "settingsHooksNone" = "لم يُعثر على خطافات في إعدادات المستخدم في Claude Code ولا في إعدادات .claude لمشاريعك.";
 "settingsHooksNotRunEvent" = "لا يشغّل Infinitary إلا الخطافات التي تأتي قبل الاستدعاء وبعده.";

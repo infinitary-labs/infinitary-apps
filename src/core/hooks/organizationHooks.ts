@@ -48,6 +48,7 @@ function idOf({ event, matcher, hook }: Flat): string {
         hook.command ?? "",
         hook.timeout ?? null,
         hook.args ?? null,
+        hook.if ?? null,
       ]),
     )
     .digest("hex")
@@ -155,6 +156,7 @@ export function organizationRows(policy: ManagedPolicy): OrganizationHookRow[] {
       sources: holders.get(idOf(each)) ?? [],
       ...(!event ? { notRun: "event" as const } : !command ? { notRun: "type" as const } : {}),
       ...(problem ? { problem } : {}),
+      ...(each.hook.if !== undefined ? { if: each.hook.if } : {}),
     };
   });
 }

@@ -6697,6 +6697,7 @@
     <string name="settingsHooksFileUnreadable">تعذّرت قراءة هذا الملف.</string>
     <string name="settingsHooksFoundIn">%2$s، في %1$s</string>
     <string name="settingsHooksHideFile">إخفاء</string>
+    <string name="settingsHooksIfIgnored">لا يقرأ Infinitary قاعدة if الخاصة به، %1$s، لذا يعمل عند كل استدعاء يغطيه الـ matcher الخاص به.</string>
     <string name="settingsHooksManagedOnly">لا تشغّل مؤسستك إلا خطافاتها الخاصة، لذا خطافاتك وخطافات مشاريعك متوقفة.</string>
     <string name="settingsHooksNone">لم يُعثر على خطافات في إعدادات المستخدم في Claude Code ولا في إعدادات .claude لمشاريعك.</string>
     <string name="settingsHooksNotRunEvent">لا يشغّل Infinitary إلا الخطافات التي تأتي قبل الاستدعاء وبعده.</string>

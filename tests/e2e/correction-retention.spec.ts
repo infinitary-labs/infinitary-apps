@@ -157,6 +157,29 @@ test("Keep everywhere saves the offered rule for every project, heard from that 
   }
 });
 
+// INF-11646's plan, part keep-reach: the Keep pressed is the only reach a save citing it is heard at.
+test("Keep for Harbor refuses a save everywhere citing it, and saves the rule for Harbor", async () => {
+  const dir = seed(true);
+  const readings: CorrectionRetentionSeen = { ...seen(), widenFirst: true };
+  const running = await open(dir, readings);
+  try {
+    await askFirstmate(running.page, CORRECTION_CAPTION);
+    await showCard(running.page, CORRECTION_OFFER_WORDS.title);
+    await pressKey(
+      shownEntry(running.page).getByRole("button", { name: CORRECTION_KEEP_HARBOR, exact: true }),
+      "Enter",
+    );
+    await expect
+      .poll(() => directions(dir).map(({ scope, text }) => ({ scope, text })))
+      .toEqual([{ scope: CORRECTION_PROJECT.id, text: CORRECTION_RULE }]);
+    expect(readings.widened).toContain(
+      `kept the instruction at scope ${CORRECTION_PROJECT.id}, not everywhere`,
+    );
+  } finally {
+    await running.close();
+  }
+});
+
 test("aside leaves the independent offer pending and Just this time saves nothing", async () => {
   const dir = seed(true);
   const running = await open(dir, seen());

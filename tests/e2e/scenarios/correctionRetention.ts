@@ -44,6 +44,10 @@ export type CorrectionRetentionSeen = {
   saved: string[];
   inputId?: number;
   offer?: Offer;
+  /** Set to have the first save after a Keep try everywhere, a reach no Keep for Harbor names. */
+  widenFirst?: boolean;
+  /** What the app answered that everywhere save. */
+  widened?: string;
 };
 const call = (name: string, args: Record<string, unknown>): ScenarioAnswer => ({
   calls: [{ name, args } as ScriptedCall],
@@ -62,6 +66,7 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
   const start = () => {
     let packet: Packet | undefined;
     let writing = false;
+    let widening = false;
     return ({ body, replyCheck, isFirstmate }: ScenarioRequest): ScenarioAnswer | undefined => {
       if (replyCheck) {
         const words = providerMessages(body).findLast((entry) => entry.role === "user")?.text ?? "";
@@ -130,7 +135,23 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
           text: "The current review can continue while you choose whether to keep the instruction.",
         };
       }
-      if (result?.status === "not-kept" && packet?.offer) {
+      if (result?.status === "not-kept" && packet?.offer && seen.widenFirst && !seen.widened) {
+        widening = true;
+        return call("app_change", {
+          action: "direction",
+          value: {
+            op: "add",
+            id: packet.offer.directionId,
+            scope: "everywhere",
+            text: packet.offer.text,
+            from: packet.offer.cardId,
+          },
+          evidence: "The captain kept this offer.",
+        });
+      }
+      if ((result?.status === "not-kept" || widening) && packet?.offer) {
+        if (widening) seen.widened = results.at(-1) ?? "";
+        widening = false;
         writing = true;
         const offer = packet.offer;
         return call("app_change", {

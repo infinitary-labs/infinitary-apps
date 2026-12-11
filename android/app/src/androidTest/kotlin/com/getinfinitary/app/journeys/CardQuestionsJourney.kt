@@ -4,6 +4,7 @@ import android.graphics.Rect
 import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -200,27 +201,31 @@ class CardQuestionsJourney : TalkJourney() {
     private fun batchSetupAddsTheTickedProject() {
         showCard(home("batch-setup-card").getString("title"))
         fact("The batch card lists both projects") {
-            requireWordsOnPage("alpha-service", "the alpha-service row", 20_000)
-            requireWordsOnPage("beta-cli", "the beta-cli row")
+            for (project in listOf("alpha-service", "beta-cli")) {
+                requireThat(soon(20_000) { optionPlace(project) != null }, "The batch card's rows: no \"$project\" among ${pageParts()}")
+            }
         }
         fact("The batch row carries its note") { requireWordsOnPage("Main service", "alpha-service's note") }
         picture("card-questions-batch-setup")
         var result: JSONObject? = null
         fact("Add projects with alpha-service at Quick and beta-cli unticked finishes the batch") {
-            reveal(By.text("alpha-service"), "the alpha-service row")
+            // Chrome names each row's tick by the row's whole label, and only on some draws also shows the label's own
+            // words as a part, so the tick stands for the row's name the iPhone taps; a tap on either flips the tick.
+            val alphaTick = tick("alpha-service")
+            val betaTick = tick("beta-cli")
+            reveal(alphaTick, "the alpha-service row")
             // Each row has its own Suggested line; alpha-service's is the one between its name and beta-cli's.
             fun alphaSuggested() = runCatching {
-                val alpha = device.findObject(By.text("alpha-service")).visibleBounds.top
-                val beta = device.findObject(By.text("beta-cli"))?.visibleBounds?.top ?: Int.MAX_VALUE
+                val alpha = device.findObject(alphaTick).visibleBounds.top
+                val beta = device.findObject(betaTick)?.visibleBounds?.top ?: Int.MAX_VALUE
                 device.findObjects(By.textStartsWith("Suggested")).firstOrNull { it.visibleBounds.top in alpha..beta }
             }.getOrNull()
             requireThat(soon { alphaSuggested() != null }, "alpha-service's Suggested line never showed under its name: ${pageParts()}")
             alphaSuggested()!!.click()
             // With only alpha-service's settings open, the first Quick is its rigor.
             reveal(By.text("Quick"), "the Quick rigor in alpha-service's settings").click()
-            reveal(By.text("beta-cli"), "the beta-cli row").click()
-            val betaTick = By.clazz("android.widget.CheckBox").textStartsWith("beta-cli")
-            requireSoon("Tapping beta-cli's name left its tick on") { runCatching { device.findObject(betaTick)?.isChecked == false }.getOrDefault(false) }
+            reveal(betaTick, "the beta-cli row").click()
+            requireSoon("Tapping beta-cli's row left its tick on") { runCatching { device.findObject(betaTick)?.isChecked == false }.getOrDefault(false) }
             reveal(By.res("card-action-add"), "Add projects")
             waitUntilEnabled(By.res("card-action-add"), "Add projects")
             device.findObject(By.res("card-action-add")).click()
@@ -245,6 +250,9 @@ class CardQuestionsJourney : TalkJourney() {
      */
     private fun optionPlace(words: String): Rect? =
         pageParts().firstOrNull { it.words == words || (it.kind in CONTROLS && it.words.startsWith("$words ")) }?.place
+
+    /** A batch row's tick, named as `optionPlace` reads a choice: its project's name, then the tag its label adds. */
+    private fun tick(project: String): BySelector = By.clazz("android.widget.CheckBox").textStartsWith(project)
 
     private companion object {
         /** The kinds of part a person presses or fills; the iPhone's words checks read only text, never these. */

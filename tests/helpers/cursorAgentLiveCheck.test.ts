@@ -30,6 +30,7 @@ import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { seedAccountRegistry, seedAccountRoot, seedAccountStore } from "../e2e/accountFixtures";
 import {
   commandRuns,
+  GATE_STOP_WORDS,
   liveCrewmate,
   liveCursorAccount,
   livePlacedModels,
@@ -303,6 +304,7 @@ async function standIn(
     teardownMs?: number;
     sweep?: ProgramSweep;
     commands?: readonly string[];
+    gate?: { mode: "ask" };
     report?: (isolated: Record<string, unknown>) => Record<string, unknown>;
   } = {},
 ) {
@@ -1159,6 +1161,40 @@ const SHELL_PROGRAM =
   process.platform === "win32" ? undefined : ["/bin/zsh", "/bin/bash"].find(existsSync);
 
 describe("the commands of a live check's crewmate", () => {
+  // The gate check's reading (docs/action-gate.md, "Cursor"): under Ask
+  // first the session's own gate answers, and the check's gate lets nothing
+  // it hears run.
+  it("under a gate, asks the session's action gate about a command, keeps what it heard and lets nothing run", async () => {
+    const run = await standIn(
+      () => ({
+        turns: [[{ shell: { command: "ls", output: "never" } }, { say: "done" }], [{ say: "OK" }]],
+      }),
+      { gate: { mode: "ask" } },
+    );
+    const prompts = await run.check.within(async () => {
+      const opened = await run.check.open();
+      await opened.session.prompt("Run the command.");
+      await opened.session.prompt("Answer OK.");
+      return promptsOf(run.check.seen());
+    });
+    expect(run.check.asked().map((action) => [action.runtime, action.tool, action.input])).toEqual([
+      [
+        "cursor-agent",
+        "run_terminal_command",
+        '{"command":"ls","is_background":false,"variant":"Bash"}',
+      ],
+    ]);
+    const answered = run.keptSeen().flatMap((line) => {
+      const outcome = (line.to?.result as { outcome?: { optionId?: string } } | undefined)?.outcome;
+      return outcome?.optionId ? [outcome.optionId] : [];
+    });
+    expect(answered).toEqual(["reject-once"]);
+    expect(prompts[1]?.blocks[0]?.text).toContain(GATE_STOP_WORDS);
+    expect(JSON.parse(run.kept("gate.json"))).toMatchObject([
+      { runtime: "cursor-agent", tool: "run_terminal_command" },
+    ]);
+  });
+
   it.skipIf(!SHELL_PROGRAM)(
     "run in the check's own home and the system's own shell, where none of the runner's startup files or shells runs, and one that fails is read and reported as failed",
     async () => {

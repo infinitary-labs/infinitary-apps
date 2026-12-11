@@ -9,6 +9,8 @@ import {
 } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import type { GateAction } from "@shared/actionGate";
+import type { CrewApproval } from "@shared/approvalMode";
 import type { ShellAuditBody } from "@shared/auditEvents";
 import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
 import { parseOfferingKey } from "@shared/modelSlots";
@@ -33,6 +35,8 @@ import {
 } from "../../src/core/placed/folderHolders";
 import { type ProcessReading, readProcesses } from "../../src/core/placed/processResources";
 import { hostPlatform } from "../../src/core/platform";
+import { actionKey } from "../../src/core/policy/actionOrder";
+import type { ActionGateAsk } from "../../src/core/policy/gateCall";
 import type { ModelSession, SessionEvent, SessionResume } from "../../src/core/session/session";
 import { bindTools } from "../../src/core/session/tools";
 import { readDatabaseSnapshot } from "../../src/core/storage/db";
@@ -555,6 +559,7 @@ function keepEvidence(
     calls: unknown;
     record: unknown;
     audit: readonly ShellAuditBody[];
+    gate: readonly GateAction[];
     left: readonly string[];
     outcome: { passed: true } | { passed: false; failure: string };
   },
@@ -570,6 +575,7 @@ function keepEvidence(
     ["calls", parts.calls],
     ["record", parts.record],
     ["audit", parts.audit],
+    ["gate", parts.gate],
     ["left", parts.left],
     ["outcome", parts.outcome],
   ] as const) {
@@ -583,6 +589,9 @@ function keepEvidence(
  * anything of the runner's before each command.
  */
 export const LIVE_COMMAND_SHELLS = ["/bin/zsh", "/bin/bash"];
+
+/** The words the recording gate gives each call it stops, which lead the next prompt. */
+export const GATE_STOP_WORDS = "Stopped by the action gate: this check lets no asked call run.";
 
 /** The whole check, its end and its evidence included, inside the live test's 300 s limit. */
 const CHECK_MS = 270_000;
@@ -638,6 +647,12 @@ export function liveCrewmate(input: {
   sweep?: ProgramSweep;
   /** The shell commands the program may run, by their words, each once; none when unset. */
   commands?: readonly string[];
+  /**
+   * Runs the crewmate under this approval mode, with every permission
+   * question answered by the session's action gate, whose ask keeps each
+   * call it is asked about and lets none run, in place of `commands`.
+   */
+  gate?: CrewApproval;
 }) {
   const commandShell = LIVE_COMMAND_SHELLS.find(isExecutable);
   if (process.platform !== "win32" && !commandShell) {
@@ -664,6 +679,11 @@ export function liveCrewmate(input: {
   const delegate = crewmateToolDelegate();
   const stopping = new AbortController();
   const commandsLeft = [...(input.commands ?? [])];
+  const asked: GateAction[] = [];
+  const recordingGate: ActionGateAsk = async (action) => {
+    asked.push(action);
+    return { run: false, step: "ask", key: actionKey(action), text: GATE_STOP_WORDS };
+  };
   const permits = (toolCall: Readonly<Record<string, unknown>>): boolean => {
     const asked = toolCall.rawInput;
     const call =
@@ -687,7 +707,7 @@ export function liveCrewmate(input: {
     program: input.program,
     observe: (message: CursorAgentSeen) => seen.push(message as Seen),
     stopOpening: stopping.signal,
-    permits,
+    ...(input.gate ? {} : { permits }),
     ...(input.isolationWaitMs !== undefined ? { isolationWaitMs: input.isolationWaitMs } : {}),
   });
   const spec = {
@@ -719,6 +739,9 @@ export function liveCrewmate(input: {
       },
       path: [],
     },
+    ...(input.gate
+      ? { approval: () => input.gate as CrewApproval, actionGate: recordingGate }
+      : {}),
   };
   const sessions: ModelSession[] = [];
   /** What every session of the check reported to the audit stream, in order. */
@@ -787,6 +810,7 @@ export function liveCrewmate(input: {
           calls: delegate.calls,
           record,
           audit: heard,
+          gate: asked,
           left,
           outcome:
             failures.length === 0
@@ -868,6 +892,8 @@ export function liveCrewmate(input: {
     delegate,
     seen: (): readonly Seen[] => seen,
     heard: (): readonly ShellAuditBody[] => heard,
+    /** The calls the session's action gate was asked about, under `gate`. */
+    asked: (): readonly GateAction[] => asked,
     within,
   };
 }

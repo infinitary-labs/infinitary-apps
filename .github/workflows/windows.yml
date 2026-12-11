@@ -436,7 +436,11 @@ jobs:
           "/c/Windows/System32/tar.exe" -xf "$zip" -C "$unpacked"
           [[ -f "$unpacked/Infinitary.exe" ]] || { echo 'the zip has no Infinitary.exe' >&2; exit 1; }
           answered="$(cd "$unpacked" && ./Infinitary.exe work version)" || { echo "work version ended $?" >&2; exit 1; }
+          # A Windows GUI program's console output starts with a blank line,
+          # so the answer is its first line with text.
           answered="${answered//$'\r'/}"
+          answered="${answered#"${answered%%[![:space:]]*}"}"
+          answered="${answered%%$'\n'*}"
           [[ "$answered" == "Infinitary ${VERSION} "* ]] || { echo "work version answered [$answered], not $VERSION" >&2; exit 1; }
           mkdir -p windows-installer
           cp "$installer" "$zip" windows-installer/

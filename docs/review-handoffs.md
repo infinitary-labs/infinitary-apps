@@ -47,3 +47,4 @@ A computer on an older build is not asked, and the handoff names the git command
 `reviews.version.test.ts` lists the commits and paths since the read head after the builder commits again, through the host's own wiring, and runs a reviewer through a read, two validation changes and a restart: the handoffs carry only the changes, and the restart serves the whole assignment with the builder's newest report and none of its earlier ones.
 `settleOwners.keptMergeRepairs.test.ts` holds that a repair assessment's basis keeps the builder's report.
 `workspaceService.test.ts` and `workingCopies.test.ts` hold the commits and paths since a read, here and on another computer.
+`workingBranchPrepare.test.ts` holds that only a computer that lists the change is sent the read version.

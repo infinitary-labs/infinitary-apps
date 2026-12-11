@@ -63,11 +63,12 @@ fun PhoneSheet(
         }.onFocusChanged { itself.value = it.isFocused; holds.value = it.hasFocus }.focusRequester(focus).focusable(),
     ) {
         // The sheet's window takes the keys, but Compose hands a key only to a focused node: until something in the
-        // sheet holds focus, Escape would reach no one, so the sheet itself takes focus when it opens. Its window takes
-        // focus a moment after the sheet composes, and a focus asked before then is lost, so the ask waits for it; a
-        // control the content focused, such as Your computer's Leave the sample, keeps it.
+        // sheet holds focus, Escape would reach no one, so the sheet itself takes focus when it opens. On a device its
+        // window takes focus a moment after the sheet composes and a focus asked before then can be lost, so the ask
+        // repeats once the window has focus; a control the content focused, such as Your computer's Leave the sample,
+        // keeps it.
         val window = LocalWindowInfo.current
-        LaunchedEffect(focus, window.isWindowFocused) { if (window.isWindowFocused && !holds.value) runCatching { focus.requestFocus() } }
+        LaunchedEffect(focus, window.isWindowFocused) { if (!holds.value) runCatching { focus.requestFocus() } }
         SheetBlur(frosted)
         content()
     }

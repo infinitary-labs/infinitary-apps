@@ -26,11 +26,7 @@ import {
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { forgePlace } from "@shared/forge";
 import { fixedHoldWords, overridePasses, softHoldWords } from "@shared/holds";
-import {
-  runWithCarried,
-  VALIDATION_GAPS_FIELD,
-  type ValidationPermission,
-} from "@shared/liveValidation";
+import { runWithCarried } from "@shared/liveValidation";
 import { mergeActionsOf } from "@shared/mergeHeld";
 import type { MergeReview } from "@shared/mergeReview";
 import { hostedPresentation } from "@shared/presentationDestination";
@@ -100,6 +96,12 @@ import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
 import { contributionStatusLine, pendingMergeLine } from "./settleWords";
 import { seenBefore, sinceSeenNotice, sinceSeenSection } from "./sinceSeen";
+import {
+  refuseValidationBinding,
+  validationPermissionsOf,
+  validationRequestStrip,
+  validationRequestsOf,
+} from "./validationQuestion";
 import { deliverableOf, mergesInOwnBatch, taskContributesUpstream } from "./workShape";
 
 /** A crewmate can name the answered card it asks again (`asks_again`). */
@@ -1676,152 +1678,4 @@ export function captainPlaceWords(place: CaptainPlace | undefined, now: number):
         ? "1 minute ago"
         : `${minutes} minutes ago`;
   return ` The captain's latest click or words came from their window on ${place.words}, ${ago}.`;
-}
-
-/** A card's binding to recorded validation requests (`emit_card.validation_request`). */
-export type ValidationBinding = { request: string; action: string; gaps?: string[] };
-
-export function validationRequestsOf(binding: { request: string; gaps?: string[] }): string[] {
-  return [binding.request, ...(binding.gaps ?? [])];
-}
-
-/** The task's recorded requests a binding names, in its order; refused when one is not on that task. */
-export function validationPermissionsOf(
-  task: Pick<TaskRecord, "delivery"> | undefined,
-  requestIds: readonly string[],
-): ValidationPermission[] {
-  return requestIds.map((requestId) => {
-    const permission = task?.delivery?.liveValidation?.permissions.find(
-      (item) => item.request.id === requestId,
-    );
-    if (!permission) throw new Error("That validation request is not on this task.");
-    return permission;
-  });
-}
-
-/**
- * The shape a validation question keeps, whoever shows it: it never also
- * merges, settles or sends a write, its approval is an ordinary action, and
- * a checklist names distinct gaps with no author script or field beside
- * the captain's ticks (INF-1824).
- */
-export function refuseValidationBinding(
-  card: { actions: readonly Pick<Card["actions"][number], "id" | "effect">[]; body: string },
-  binding: ValidationBinding,
-  permissions: readonly ValidationPermission[],
-): void {
-  if (
-    card.actions.some((action) => {
-      const typed = action as Parameters<typeof mergeEffectOf>[0];
-      return (
-        mergeEffectOf(typed) !== undefined ||
-        settleEffectOf(typed) !== undefined ||
-        requestWriteEffectOf(typed) !== undefined
-      );
-    })
-  )
-    throw new Error(
-      "A validation question cannot also merge or send another write; keep those separate.",
-    );
-  if (!card.actions.some((action) => action.id === binding.action && !action.effect))
-    throw new Error(
-      "The validation approval must be an ordinary decision action, not a merge or another effect.",
-    );
-  const requests = validationRequestsOf(binding);
-  if (requests.length <= 1) return;
-  if (
-    new Set(requests).size !== requests.length ||
-    requests.some(
-      (id) => permissions.find((item) => item.request.id === id)?.request.kind !== "gap",
-    )
-  )
-    throw new Error(
-      "A checklist names distinct gap requests of one version; ask about a check approval or an effect on its own card.",
-    );
-  if (/<script\b/i.test(card.body) || card.body.includes(VALIDATION_GAPS_FIELD))
-    throw new Error(
-      "A gap checklist card carries no script and no field of its own; the app draws the checklist.",
-    );
-}
-
-/** What a validation question's approval covers, drawn by the host from the task's record after the lint (FI3-1571). */
-export function validationRequestStrip(
-  permissions: readonly ValidationPermission[],
-  approvalLabel: string,
-): string {
-  const permission = permissions[0] as ValidationPermission;
-  const request = permission.request;
-  const lasting =
-    "This version and every later one, until that check runs and fails or leaves the list of checks. It records no live pass and merges nothing.";
-  const gapDetails = (gap: ValidationPermission) => {
-    if (gap.request.kind !== "gap") return "";
-    const list = (items: string[]) =>
-      `<ul>${items.map((item) => `<li>${escapeCardText(item)}</li>`).join("")}</ul>`;
-    return [
-      "<details><summary>The recorded gap</summary><dl>",
-      `<dt>Version</dt><dd class="inf-mono">${escapeCardText(gap.request.head.slice(0, 7))}</dd>`,
-      `<dt>Missing</dt><dd>${escapeCardText(gap.request.missingCapability)}</dd>`,
-      `<dt>Why it cannot run</dt><dd>${escapeCardText(gap.request.reason)}</dd>`,
-      `<dt>Tried instead</dt><dd>${list(gap.request.alternatives.map((item) => `${item.attempted}: ${item.result}`))}</dd>`,
-      `<dt>Ways to close it</dt><dd>${list(gap.request.remedies)}</dd>`,
-      "</dl></details>",
-    ].join("");
-  };
-  if (permissions.length > 1) {
-    // INF-1824: one checklist for a version's gaps. Rows start unticked;
-    // the click accepts exactly the ticked rows and keeps the rest held.
-    // Its rows are one required question (INF-4497 finding 3), so the
-    // card holds its main button until a row is ticked. The frame bridge
-    // runs Check all: a script here would make the card a playable
-    // preview, whose questions no key steps through.
-    return [
-      '<section class="inf-call inf-call-gap" data-inf-call="gap">',
-      `<fieldset data-inf-options-only><legend>${escapeCardText(approvalLabel)} lets the ticked checks go ahead without live proof and keeps the rest held</legend>`,
-      '<label><input type="checkbox" data-inf-check-all> Check all</label>',
-      ...permissions.map(
-        (gap) =>
-          `<div><label><input type="checkbox" name="${VALIDATION_GAPS_FIELD}" value="${escapeCardText(gap.request.id)}" required> ${escapeCardText(gap.scenario.action)}</label>${gapDetails(gap)}</div>`,
-      ),
-      "</fieldset>",
-      `<p class="inf-muted">${lasting}</p>`,
-      "</section>",
-    ].join("");
-  }
-  if (request.kind === "gap") {
-    return [
-      '<section class="inf-call inf-call-gap" data-inf-call="gap">',
-      `<div class="inf-call-k">${escapeCardText(approvalLabel)} lets this go ahead without live proof of</div>`,
-      `<div class="inf-call-line" data-inf-call-line>${escapeCardText(permission.scenario.action)}</div>`,
-      `<p class="inf-muted">${lasting}</p>`,
-      gapDetails(permission),
-      "</section>",
-    ].join("");
-  }
-  if (request.kind === "check") {
-    // INF-1824: the approval is kept on the check by its id, for the
-    // resources and cost per run the check declares.
-    const entries: [string, string][] = [
-      ["Check", permission.scenario.action],
-      ["What it uses", permission.scenario.resources ?? ""],
-      ["Cost of one run", permission.scenario.cost ?? ""],
-    ];
-    return `<section class="inf-panel"><h3>Check approval</h3><dl>${entries.map(([name, value]) => `<dt>${escapeCardText(name)}</dt><dd>${escapeCardText(value)}</dd>`).join("")}</dl><p>${escapeCardText(approvalLabel)} covers every later run of this check in this task, after fixes and on later versions, while each run uses only these and costs no more than this. It grants no merge permission.</p></section>`;
-  }
-  const entries: [string, string][] = [
-    ["Version", request.head.slice(0, 7)],
-    ["Scenario", permission.scenario.action],
-  ];
-  entries.push(
-    ["Action", request.action],
-    ["Destination", request.destination],
-    ["Who can see it", request.audience],
-    ["Purpose", request.purpose],
-    ["Lasting effects", request.lastingEffects],
-    ["Cleanup", request.cleanup],
-    ["Access", request.access],
-  );
-  const exact = request.forgeWrite
-    ? `<details><summary>Exact request</summary><pre>${escapeCardText(`${request.forgeWrite.host} ${request.forgeWrite.method} ${request.forgeWrite.path}\nBody SHA-256: ${request.forgeWrite.bodyDigest ?? "No body"}`)}</pre></details>`
-    : "";
-  return `<section class="inf-panel"><h3>Validation action</h3><dl>${entries.map(([name, value]) => `<dt>${escapeCardText(name)}</dt><dd>${escapeCardText(value)}</dd>`).join("")}</dl>${exact}<p>This choice grants no merge permission and covers only this action.</p></section>`;
 }

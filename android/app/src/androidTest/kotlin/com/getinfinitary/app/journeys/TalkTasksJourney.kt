@@ -195,7 +195,16 @@ class TalkTasksJourney : TalkJourney() {
     private fun tagRowAndRecord() {
         home("tags-fixture")
         requireVisible(By.res("tag-chip-all"), "The tag row shows once the project has tags")
-        fact("No tag ends the row") { requireVisible(By.res("tag-chip-none"), "No tag") }
+        // A narrow screen holds the row's first chips only; the row scrolls to its end, where No tag is the last chip.
+        runCatching { device.findObject(By.res("tag-row"))?.scroll(Direction.RIGHT, 4f) }
+        device.waitForIdle()
+        fact("No tag ends the row") {
+            val last = requireVisible(By.res("tag-chip-none"), "No tag").visibleBounds
+            val after = device.findObjects(By.res(java.util.regex.Pattern.compile("tag-chip-.*"))).filter { it.visibleBounds.left > last.left }.map { wordsIn(it) }
+            requireThat(after.isEmpty(), "Chips after No tag: $after")
+        }
+        runCatching { device.findObject(By.res("tag-row"))?.scroll(Direction.LEFT, 4f) }
+        device.waitForIdle()
         requireSoon("No bug chip") { tagChip("bug") != null }
         tagChip("bug")!!.click()
         fact("bug leaves out the task tagged feature") { requireThat(waitForGone(By.res("task-phone-work")), "The task tagged feature stayed under bug") }

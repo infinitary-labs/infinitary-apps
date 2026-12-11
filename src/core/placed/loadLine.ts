@@ -1550,15 +1550,12 @@ export class LoadLine {
     const ended: LineEnded[] = [];
     for (const held of this.held) {
       if (next.some((row) => row.id === held.id)) continue;
-      // Read before the bookkeeping below forgets why it left.
+      // Read before the bookkeeping below forgets why it left. Only a granted
+      // hold's wrapper was told to start; an admission none collected never ran.
+      const ran = held.state === "running" && this.granted.has(held.id);
       const how: LoadEnding = this.cancelling.has(held.id)
         ? "cancelled"
-        : (ending ??
-          (this.uncollected.has(held.id)
-            ? "lapsed"
-            : held.state === "running"
-              ? "released"
-              : "left"));
+        : (ending ?? (this.uncollected.has(held.id) ? "lapsed" : ran ? "released" : "left"));
       this.roots.get(held.id)?.();
       this.roots.delete(held.id);
       this.verified.delete(held.id);
@@ -1609,7 +1606,7 @@ export class LoadLine {
         ...peak,
         why: held.state === "waiting" ? `it left the line: ${reason}` : reason,
       });
-      ended.push(lineEndedOf(held, how, peak, this.wallNow()));
+      ended.push(lineEndedOf(held, how, ran, peak, this.wallNow()));
     }
     this.unkept.add(ended);
     this.leftRuns = this.leftRuns.filter((run) => run.until > now);
@@ -1758,7 +1755,7 @@ export function loadLargeWords(hold: string, demand: LoadDemand, large: LoadLarg
  */
 export function workLoadLine(
   options: Omit<ConstructorParameters<typeof LoadLine>[0], "overridden" | "moving" | "priority">,
-): { line: LoadLine; answer: (args: unknown) => LoadSnapshot & { ended: LoadEndedRun[] } } {
+): { line: LoadLine; answer: (args: unknown) => LoadSnapshot & { ended?: LoadEndedRun[] } } {
   let overrides = new Set<string>();
   let moving = new Set<string>();
   let priorities = new Map<string, number>();
@@ -1778,10 +1775,12 @@ export function workLoadLine(
       // A home without priorities sends none: every task here reads as normal.
       priorities = new Map(Object.entries(request.priorities ?? {}));
       line.prioritiesArrived();
-      // A home without ended runs names none kept: they wait for a home that keeps them.
-      line.endedKept(request.endedKept ?? []);
+      // A home that keeps ended runs always sends endedKept, even empty; an older
+      // home sends none and gets none, so they wait for a home that keeps them
+      // instead of riding every two-second answer to it.
+      if (request.endedKept) line.endedKept(request.endedKept);
       line.reconsider();
-      return { ...line.snapshot(), ended: line.endedRuns() };
+      return request.endedKept ? { ...line.snapshot(), ended: line.endedRuns() } : line.snapshot();
     },
   };
 }

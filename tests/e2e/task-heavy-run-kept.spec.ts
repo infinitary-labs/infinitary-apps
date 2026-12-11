@@ -49,6 +49,21 @@ const keptRuns = (app: LaunchedApp, taskId: string): KeptRow[] =>
 const lane = (page: Page, name: string) =>
   recordCard(page).locator(`[data-task-timeline] [data-time-lane="${name}"]`);
 
+type Kept = { joined: number; admitted: number; ended: number };
+
+/** Whether the task's time read covers the kept run's wait and its run in their lanes. */
+async function readsKeptRun(page: Page, taskId: string, run: Kept) {
+  const detail = await page.evaluate((id) => window.infinitary.tasks.detail(id), taskId);
+  const covers = (name: string, from: number, to: number) =>
+    detail.time?.lanes
+      .find((each) => each.lane === name)
+      ?.spans.some((span) => span.from <= from && span.to >= to) ?? false;
+  return {
+    checks: covers("checks", run.admitted, run.ended),
+    waiting: covers("waiting-in-line", run.joined, run.admitted),
+  };
+}
+
 async function openTimeline(page: Page, key: string) {
   await expandDock(page, "now");
   await pressRow(page, key);
@@ -109,17 +124,19 @@ test("a run on the first mate's computer is kept on its task once, read as Check
     work = undefined;
     await expect.poll(async () => (await runs()).length).toBe(0);
 
+    let run: Kept | undefined;
     await test.step("its facts are kept once, with no command, and never as Activity", async () => {
       await expect.poll(() => keptRuns(app, task.id).length).toBe(1);
       const [row] = keptRuns(app, task.id);
-      const run = JSON.parse(row?.data ?? "{}").heavyRun;
-      expect(run).toMatchObject({
+      const kept: Kept = JSON.parse(row?.data ?? "{}").heavyRun;
+      run = kept;
+      expect(kept).toMatchObject({
         computer: null,
         how: "released",
         demand: LOAD_RUN_DEMAND,
       });
-      expect(run.joined).toBeLessThan(run.admitted);
-      expect(run.admitted).toBeLessThan(run.ended);
+      expect(kept.joined).toBeLessThan(kept.admitted);
+      expect(kept.admitted).toBeLessThan(kept.ended);
       expect(row?.data).not.toContain("node");
       expect(row?.data).not.toContain(LOAD_RUN_RELEASE);
       const detail = await page.evaluate((id) => window.infinitary.tasks.detail(id), task.id);
@@ -127,9 +144,12 @@ test("a run on the first mate's computer is kept on its task once, read as Check
     });
 
     await test.step("the Timeline tab reads its run as Checks and its wait as Waiting in line", async () => {
+      if (!run) throw new Error("No run was kept");
+      // The task's own wait to start also fills Waiting in line, so each lane
+      // is read for the kept run's own stretch, not for any bar.
+      expect(await readsKeptRun(page, task.id, run)).toEqual({ checks: true, waiting: true });
       await openTimeline(page, key);
       await expect(lane(page, "checks").locator("[data-bar]")).not.toHaveCount(0);
-      await expect(lane(page, "waiting-in-line").locator("[data-bar]")).not.toHaveCount(0);
     });
 
     await test.step("after the app restarts, the run is still kept once and still read", async () => {
@@ -137,7 +157,10 @@ test("a run on the first mate's computer is kept on its task once, read as Check
       app = await launchApp({ userDataDir, scenarios: [loadRun], withMockProvider: true });
       await openTimeline(app.page, key);
       await expect(lane(app.page, "checks").locator("[data-bar]")).not.toHaveCount(0);
-      await expect(lane(app.page, "waiting-in-line").locator("[data-bar]")).not.toHaveCount(0);
+      expect(await readsKeptRun(app.page, task.id, run as Kept)).toEqual({
+        checks: true,
+        waiting: true,
+      });
       expect(keptRuns(app, task.id)).toHaveLength(1);
     });
   } finally {

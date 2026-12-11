@@ -370,17 +370,17 @@ It stores no command, arguments, environment, process identity or credentials.
 
 When a run leaves its line, the line keeps what the task's time needs of it in `load/ended.json` beside its saved holds, built by one function on every computer, the home's own included (`lineEndedOf` and `endedRunOf` in `src/core/placed/loadEnded.ts`), on Mac, Linux and Windows alike.
 It keeps the task, the run's id, how it left, its declared processors and memory, its peak (`peakBytes` and `readings`, as its release entry writes them), and when it joined, was admitted and left on that computer's own clock; never its command, arguments, environment or process.
-How it left is `released` when its group ended after it ran, `cancelled` when its task cancelled it, `left` when it left while waiting (its caller or group ended, or its task moved), `lapsed` when it left while its admission had lapsed uncollected, and `refused` when it could never fit its computer.
-A lapsed admission never ran, so only a run that left running keeps an admission time.
+How it left is `released` when its group ended after its wrapper was told to start it, `cancelled` when its task cancelled it, `left` when it left before its wrapper was told to start it (its caller or group ended, or its task moved, while it waited or before its wrapper collected its admission), `lapsed` when it left while its admission had lapsed uncollected, and `refused` when it could never fit its computer.
+An admission no wrapper collected never ran, so only a run whose wrapper was told to start keeps an admission time.
 The file keeps at most `ENDED_KEPT_MAX` (1,000) runs, oldest dropping first, so a home that never keeps them, such as one on an older app, cannot grow it for good; its save is best-effort like the journal's.
 
-Each answer to the home's `inf:computer:load` order carries up to `ENDED_PER_ANSWER` (100) of them, oldest first, as lengths read when it answers: how long ago it ended, how long it waited, and how long it ran (`ended`, `load-ended-runs.md`).
+Each answer to an order that names what the home kept (`endedKept`, empty or not) carries up to `ENDED_PER_ANSWER` (100) of them, oldest first, as lengths read when it answers: how long ago it ended, how long it waited, and how long it ran (`ended`, `load-ended-runs.md`).
 The home places each on its own clock from when the answer arrived, so no two computers' clocks are compared (`keptLoadRunOf`, `src/core/tasks/keptLoadRuns.ts`), and keeps it on its task through the task record's writer (`TaskService.keepLoadRuns`) as a host note whose `ref` names the run and whose `data.heavyRun` holds the facts and the computer, null for the home's own.
 That note is timeline evidence, never a row of Activity or a feed line, and `journal: true` keeps compaction from folding it.
 A run its task already holds is not kept again, so a run answered twice, late or after a restart is kept once.
 The next order names the runs the home kept, or whose task it does not have (`endedKept`), and that line drops them; a run the home failed to keep is named nowhere and comes again in the next answer.
 The home's own line hands its ended runs to the same keeper on each two-second pass (`ComputerLoads.refresh`).
-An older computer answers no `ended` list, so the home keeps nothing from it, and an older home names none kept.
+An older computer answers no `ended` list, so the home keeps nothing from it; an older home sends no `endedKept`, so the computer answers no runs to it and keeps them for a home that will keep them.
 The task's Timeline reads each kept run's wait and run ([Task record](task-record.md), "Where a task's time went").
 
 ## What the task shows
@@ -405,7 +405,7 @@ The row adds no control or task status.
 Living declarations count as background work for the existing task witness, even after the requesting shell exits; a remote declaration must still have fresh contact.
 
 The optional load facts ride the existing computer-resource view and its two-second feed.
-The authenticated `inf:computer:load` order carries only already-recorded overrides, the tasks moving off that computer ("A task that moves") and the priority of each open or active task placed on that computer that is not normal (`priorities`, by task id), so a task's first run there is ranked when it asks, and returns line facts, never process identities or commands.
+The authenticated `inf:computer:load` order carries only already-recorded overrides, the tasks moving off that computer ("A task that moves"), the priority of each open or active task placed on that computer that is not normal (`priorities`, by task id), so a task's first run there is ranked when it asks, and the ended runs the home kept (`endedKept`, "A run that ended"); it returns line facts and the runs that ended there, never process identities or commands.
 The home reads those priorities from the task record and sends the order again as soon as a write changes one of them.
 A computer without this change reads past `priorities` and keeps arrival order; a home without it sends none, so every run there is normal.
 The home reads standing overrides through `TaskService.passingOverridesForComputer`, seeking only non-null permission overrides and joining their execution computer and evidence head by task id, without composing task records.

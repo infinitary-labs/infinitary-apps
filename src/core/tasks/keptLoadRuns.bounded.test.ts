@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import type { ResourceObservation } from "@shared/resources";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ComputerLoads } from "../placed/computerLoads";
 import { workLoadLine } from "../placed/loadLine";
@@ -22,6 +22,9 @@ import { TaskService } from "./taskService";
 // the real load line, the real home receiver and the real task writer, with
 // only the link between the two computers stood in. After the sequence, the
 // link delivers two orders, as the two-second rounds do once in reach.
+// A bounded check rather than a spec check, though the rule is about orders:
+// every order up to BOUND runs on the real line, receiver and task writer, so
+// no written copy of the design stands between the check and the code.
 // Fixture: recorded Mac ps rows, a wrapper (parent 4210) leading each run's
 // group, and a 14-processor, 24 GiB reading.
 
@@ -165,26 +168,41 @@ async function play(tasks: TaskService, sequence: readonly Step[], index: number
   return { seen, settled, unsent, ended: ended.length };
 }
 
-describe("every heavy run that ends on a computer is kept on its task exactly once", () => {
-  it(`in every order of its six steps up to ${BOUND} long`, async () => {
-    const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true });
-    let index = 0;
-    let runs = 0;
-    for (let length = 0; length <= BOUND; length += 1)
-      for (const sequence of sequences(length)) {
-        const { seen, settled, unsent, ended } = await play(tasks, sequence, index++);
-        runs += ended;
-        const where = sequence.join(", ");
-        for (const counts of seen)
-          expect(
-            counts.every((count) => count <= 1),
-            `kept twice in: ${where}`,
-          ).toBe(true);
-        expect(settled, `not kept exactly once in: ${where}`).toEqual(settled.map(() => 1));
-        expect(unsent, `still answered after it was kept in: ${where}`).toBe(0);
-      }
+/** Checks one sequence: never kept twice at any step, kept exactly once after it. */
+async function check(tasks: TaskService, sequence: readonly Step[], index: number) {
+  const { seen, settled, unsent, ended } = await play(tasks, sequence, index);
+  const where = sequence.join(", ");
+  for (const counts of seen)
+    expect(
+      counts.every((count) => count <= 1),
+      `kept twice in: ${where}`,
+    ).toBe(true);
+  expect(settled, `not kept exactly once in: ${where}`).toEqual(settled.map(() => 1));
+  expect(unsent, `still answered after it was kept in: ${where}`).toBe(0);
+  return ended;
+}
+
+// Split by the first three steps, so each test checks 43 sequences within the
+// unit cohort's own time limit (docs/test-cohorts.md).
+describe(`every heavy run that ends on a computer is kept on its task exactly once, in every order of its six steps up to ${BOUND} long`, () => {
+  const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true });
+  let index = 0;
+  let runs = 0;
+  afterAll(() => {
     // 1 + 6 + 36 + 216 + 1296 + 7776 sequences, with every run that ended among them.
     expect(index).toBe(9331);
     expect(runs).toBeGreaterThan(0);
-  }, 600_000);
+  });
+
+  it("with fewer than three steps", async () => {
+    for (let length = 0; length < 3; length += 1)
+      for (const sequence of sequences(length)) runs += await check(tasks, sequence, index++);
+  });
+
+  for (const start of sequences(3))
+    it(`starting ${start.join(", ")}`, async () => {
+      for (let length = 0; length <= BOUND - 3; length += 1)
+        for (const rest of sequences(length))
+          runs += await check(tasks, [...start, ...rest], index++);
+    });
 });

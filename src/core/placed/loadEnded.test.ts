@@ -168,6 +168,27 @@ describe("a run that ended", () => {
     expect(f.line.endedRuns()[1]).not.toHaveProperty("ranMs");
   });
 
+  it("names a run admitted but never collected by its wrapper left when its group ends, with no time running", async () => {
+    const f = setup([4302, 4403]);
+    expect((await f.line.forTask("front").claim({ pid: 4302, demand: small })).state).toBe(
+      "running",
+    );
+    const never = await f.line.forTask("INF-2225").claim({ pid: 4403, demand: large });
+    f.pass(30_000);
+    f.end(4302);
+    f.pass();
+    expect(f.line.snapshot().runs).toMatchObject([{ taskId: "INF-2225", state: "running" }]);
+    // Admitted, and its group ends 20 seconds later, before any claim collects it.
+    f.pass(20_000);
+    f.end(4403);
+    f.pass();
+    expect(f.line.endedRuns()).toMatchObject([
+      { taskId: "front", how: "released" },
+      { id: never.id, how: "left", waitedMs: 50_000, endedAgoMs: 0 },
+    ]);
+    expect(f.line.endedRuns()[1]).not.toHaveProperty("ranMs");
+  });
+
   it("names a waiting run whose caller ended left, and one too big for its computer refused", async () => {
     const f = setup([4302, 4403]);
     expect((await f.line.forTask("front").claim({ pid: 4302, demand: small })).state).toBe(
@@ -213,9 +234,12 @@ describe("a run that ended", () => {
     // The app restarts: a new line over the same folder answers the home's order.
     const { line, answer } = workLoadLine({ ...f.options, wallClock: () => WALL + 70_000 });
     lines.push(line);
-    const first = answer([{ overrides: [] }]);
-    expect(first.ended).toMatchObject([{ id: run.id, how: "released", endedAgoMs: 60_000 }]);
-    // An order that names nothing kept, as an older home's, leaves it answered.
+    // An older home's order carries no endedKept: it is answered no runs, every time.
+    expect(answer([{ overrides: [] }])).not.toHaveProperty("ended");
+    // A newer home's first order names nothing kept yet, and the run is answered.
+    expect(answer([{ overrides: [], endedKept: [] }]).ended).toMatchObject([
+      { id: run.id, how: "released", endedAgoMs: 60_000 },
+    ]);
     expect(answer([{ overrides: [], endedKept: [] }]).ended).toHaveLength(1);
     expect(answer([{ overrides: [], endedKept: [run.id as string] }]).ended).toEqual([]);
     expect(JSON.parse(readFileSync(join(f.folder, ENDED_FILE), "utf8"))).toEqual([]);

@@ -37,19 +37,19 @@ export type LineEnded = z.infer<typeof endedSchema>;
 
 /**
  * What a line keeps of a hold as it leaves: never its command, arguments,
- * environment or process, and its admission only when it left running, since
- * a lapsed admission never ran.
+ * environment or process, and its admission only when its wrapper was told
+ * to start (`ran`): an admission no wrapper collected never ran.
  */
 export function lineEndedOf(
   held: {
     id: string;
     taskId: string;
     demand: LoadDemand;
-    state: "waiting" | "running";
     joined?: number;
     admitted?: number;
   },
   how: LoadEnding,
+  ran: boolean,
   peak: { peakBytes?: number; readings?: number },
   ended: number,
 ): LineEnded {
@@ -61,7 +61,7 @@ export function lineEndedOf(
     ...(peak.peakBytes === undefined ? {} : { peakBytes: peak.peakBytes }),
     readings: peak.readings ?? 0,
     ...(held.joined === undefined ? {} : { joined: held.joined }),
-    ...(held.state === "running" && held.admitted !== undefined ? { admitted: held.admitted } : {}),
+    ...(ran && held.admitted !== undefined ? { admitted: held.admitted } : {}),
     ended,
   };
 }

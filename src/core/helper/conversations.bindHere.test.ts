@@ -155,8 +155,12 @@ describe("binding Antigravity work on a computer that runs work", () => {
   });
 });
 
-/** This computer's vault with its one Cursor account, signed in, on the given Use on. */
-async function cursorHere(useOn: readonly string[] | null) {
+/**
+ * This computer's vault with one signed-in Cursor account per entry of
+ * `useOns`, each on that Use on, and the one at `pinned` as its active
+ * account, else none.
+ */
+async function cursorHere(useOns: (readonly string[] | null)[], pinned?: number) {
   const vault = AccountVault.create(
     { accountsDir: join(scratchDir("bind-here-cursor-"), "accounts") },
     {
@@ -165,34 +169,58 @@ async function cursorHere(useOn: readonly string[] | null) {
       now: () => NOW,
     },
   );
-  const { id } = await vault.add(CURSOR_AGENT_PROVIDER_ID, "oauth", bridge);
-  vault.setUseOn(id, useOn);
-  return { id, vault, accounts: { vault } };
+  const ids: string[] = [];
+  for (const useOn of useOns) {
+    const { id } = await vault.add(CURSOR_AGENT_PROVIDER_ID, "oauth", bridge);
+    vault.setUseOn(id, useOn);
+    ids.push(id);
+  }
+  vault.setPin(CURSOR_AGENT_PROVIDER_ID, pinned === undefined ? null : (ids[pinned] ?? null));
+  return { ids, vault, accounts: { vault } };
 }
+
+const SIGNED_OUT_HERE = "Grok Build is not signed in to Cursor for Infinitary on this computer.";
 
 // The maintainer's review of the Cursor backend: a computer that runs work
 // runs Cursor crewmates on its own Grok Build and its own Cursor sign-in, as
-// it runs Antigravity's, never on an account the home named.
+// it runs Antigravity's. Only one Cursor account runs at a time per computer
+// and nothing rotates between accounts (docs/cursor-agent-client.md).
 describe("binding Cursor work on a computer that runs work", () => {
-  it("binds this computer's own Cursor account, whatever account the home named", async () => {
-    const { id, accounts } = await cursorHere(null);
+  it("binds the Cursor account of this computer's own the home named", async () => {
+    const { ids, accounts } = await cursorHere([null, null], 0);
     const binding = await bindHere(
-      { backend: "cursor-agent", accountId: "acct_home", project: "infinitary" },
+      { backend: "cursor-agent", accountId: ids[1], project: "infinitary" },
       accounts,
     );
-    expect(binding).toEqual({ backend: "cursor-agent", accountId: id });
+    expect(binding).toEqual({ backend: "cursor-agent", accountId: ids[1] });
   });
 
-  it("refuses with its sign-in words once its account there is signed out", async () => {
-    const { id, vault, accounts } = await cursorHere(null);
-    vault.noteCutOff(id, { class: "signed_out" });
+  it("binds this computer's active Cursor account when the home names none of its own", async () => {
+    const { ids, accounts } = await cursorHere([null, null], 1);
+    const binding = await bindHere(
+      { backend: "cursor-agent", accountId: "cursor-agent", project: "infinitary" },
+      accounts,
+    );
+    expect(binding).toEqual({ backend: "cursor-agent", accountId: ids[1] });
+  });
+
+  it("refuses with its sign-in words once its active account is signed out, never moving to another", async () => {
+    const { ids, vault, accounts } = await cursorHere([null, null], 0);
+    vault.noteCutOff(ids[0] as string, { class: "signed_out" });
     await expect(
       bindHere({ backend: "cursor-agent", project: "infinitary" }, accounts),
-    ).rejects.toThrow("Grok Build is not signed in to Cursor for Infinitary on this computer.");
+    ).rejects.toThrow(SIGNED_OUT_HERE);
   });
 
-  it("refuses with the Use on wait when its Cursor account there leaves the project out", async () => {
-    const { accounts } = await cursorHere(["acme-api"]);
+  it("refuses with its sign-in words when this computer has no active Cursor account", async () => {
+    const { accounts } = await cursorHere([null]);
+    await expect(
+      bindHere({ backend: "cursor-agent", project: "infinitary" }, accounts),
+    ).rejects.toThrow(SIGNED_OUT_HERE);
+  });
+
+  it("refuses with the Use on wait when its active account leaves the project out, never moving to another", async () => {
+    const { accounts } = await cursorHere([["acme-api"], null], 0);
     await expect(
       bindHere({ backend: "cursor-agent", project: "infinitary" }, accounts),
     ).rejects.toBeInstanceOf(UseOnLeftOut);

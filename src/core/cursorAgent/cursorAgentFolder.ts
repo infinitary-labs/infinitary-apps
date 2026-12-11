@@ -110,8 +110,9 @@ export function ensureCursorAgentHome(home: string): void {
  * have picked by its own rule, then starts that shell with the program's
  * arguments. The program gives every command its own home and reads no
  * home from its config, so only the shell itself can give the person's
- * back. Undefined, writing nothing, on Windows and when the person has no
- * home or no zsh or bash, where commands keep the account's home.
+ * back. Undefined, writing nothing, when the person has no home or no zsh
+ * or bash, where commands keep the account's home, and on Windows, where
+ * the program runs in the person's own profile, which commands inherit.
  *
  * It is written only in folders of the app's own in the account's home:
  * anything but a folder where one goes, a link included, and a folder

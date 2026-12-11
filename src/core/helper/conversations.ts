@@ -99,7 +99,10 @@ export async function bindHere(
     usedOn(accounts?.vault.limitedToSync(accountId), binding.project);
   const vault = accounts?.vault;
   // Antigravity and Cursor run on this computer's own program and its own
-  // sign-in, whichever account the home named.
+  // sign-in. Antigravity keeps one account here, whichever the home named.
+  // Cursor runs only its active account (`accountMode: "one_active"`): the
+  // one the home named, else this computer's pin, and never rotates to
+  // another when that one is signed out or left out.
   const ownProgram = binding.backend;
   if (ownProgram === "antigravity" || ownProgram === "cursor-agent") {
     const signedIn = ({ id, enabled }: { id: string; enabled: boolean }) =>
@@ -109,7 +112,12 @@ export async function bindHere(
       vault.cutOff(id)?.class !== "signed_out";
     const providerId =
       ownProgram === "antigravity" ? ANTIGRAVITY_PROVIDER_ID : CURSOR_AGENT_PROVIDER_ID;
-    const here = vault?.list(providerId).filter(signedIn) ?? [];
+    const listed = vault?.list(providerId) ?? [];
+    const active =
+      listed.find(({ id }) => id === binding.accountId) ??
+      listed.find(({ id }) => id === vault?.pinnedAccount(providerId));
+    const candidates = ownProgram === "cursor-agent" ? (active ? [active] : []) : listed;
+    const here = candidates.filter(signedIn);
     const account = here.find(({ id }) => allowed(id));
     if (!account && here.length > 0) throw new UseOnLeftOut();
     if (!account)

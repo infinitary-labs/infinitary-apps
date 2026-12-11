@@ -279,8 +279,17 @@ class CardsMediaJourney : Journey() {
         home("late-picture-asked")
         picture("card-picture-after-reaching")
         toTop()
+        eventually("Back in reach, the late card's minus stayed off") { device.findObject(By.res("card-aside"))?.isEnabled }
         tap(By.res("card-aside"))
-        assertTrue("The minus puts the late card aside\n${dump()}", waitForGone(column))
+        // The card leaves at the tap and a refusal brings it back with a notice that clears on its own, so the notice
+        // is read while the card is still awaited.
+        var notice: String? = null
+        val deadline = SystemClock.uptimeMillis() + WAIT_MS
+        while (device.hasObject(column) && SystemClock.uptimeMillis() < deadline) {
+            device.findObject(By.res("change-notice"))?.let { found -> runCatching { textOf(found) }.getOrNull()?.let { notice = it } }
+            SystemClock.sleep(POLL_MS)
+        }
+        if (device.hasObject(column)) throw AssertionError("The minus puts the late card aside; notice: $notice ${readings()}\n${dump()}")
     }
 
     /** The app follows the system's theme, and the card's body follows the app's. */

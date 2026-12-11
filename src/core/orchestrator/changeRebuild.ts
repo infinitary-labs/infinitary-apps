@@ -1,6 +1,10 @@
+import { basename, dirname } from "node:path";
 import type { RebuildDeclaration } from "@shared/checkRepair";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
+import type { TaskRecord } from "../storage/taskRecords";
+import { adoptTaskBranch } from "../workspace/adoptTaskBranch";
+import { git } from "../workspace/git";
 import { branchNameRefusal } from "../workspace/taskBranches";
 import { currentCarefulApproval } from "./carefulRepair";
 import { type ChangeContext, numberLabel } from "./changeContext";
@@ -23,6 +27,10 @@ export const REBUILD_WORDS = {
     `Rebuild declaration refused: another pull request is this task's current change. Make the task's own change current with ${appTool("check_change")} change first, then declare the rebuild. ${own} stays the task's own branch until then. Nothing moved.`,
   ownRequest: (label: string, branch: string) =>
     `Rebuild declaration refused: ${label} is open for the task's branch ${branch}, and a pull request keeps its branch. Push the rebuilt work to ${branch} instead, for example with git push --force-with-lease origin HEAD:${branch}. Nothing moved.`,
+  changed:
+    "Rebuild declaration refused: the task's record changed while the declaration was read. Read the task's change with check_change, then declare again. Nothing moved.",
+  bindings: (branch: string, why: string) =>
+    `Rebuild declaration refused: the task's working copy could not take ${branch} as the task's branch: ${why} Nothing moved.`,
   approved: (branch: string) =>
     `Rebuild declaration refused: the captain's merge approval stands on ${branch}, and the move would leave it naming a branch that is no longer the task's. Deliver the approved version, or report the rebuild to the first mate, who can end the approval. Nothing moved.`,
   moved: (from: string, head: string | undefined, to: string) =>
@@ -37,8 +45,9 @@ export const REBUILD_WORDS = {
 /**
  * The builder's rebuild declaration (docs/forge.md, "A rebuild on a new
  * branch"): the branch its working copy has checked out becomes the task's
- * own branch. Answers the refusal in words, or the moved line. Only the
- * record moves: no branch is pushed, renamed or deleted.
+ * own branch. Answers the refusal in words, or the moved line. The task
+ * record moves, and so do the repository's mark and the task's own remote
+ * where the working copy lives; no branch is pushed, renamed or deleted.
  */
 export async function declareRebuild(
   context: ChangeContext,
@@ -49,34 +58,91 @@ export async function declareRebuild(
   const branch = declaration.branch.trim();
   const located = context.locate(taskId, "check", "own");
   if ("said" in located) return { refused: located.said };
-  const { record, forge, repo } = located;
-  const own = record.branch;
+  const { record: read, forge, repo } = located;
+  const own = read.branch;
   const named = branchNameRefusal(branch);
   // i18n-exempt: served to the crewmate in check_change's answer, never shown to a person
   if (named) return { refused: `Rebuild declaration refused: ${named} Nothing moved.` };
   if (branch === own) return { refused: REBUILD_WORDS.same(branch) };
-  if (record.delivery?.checkTarget) return { refused: REBUILD_WORDS.selected(own) };
-  const checkedOut = await checkedOutBranch(options, record).catch(() => undefined);
-  if (checkedOut !== branch) return { refused: REBUILD_WORDS.notCheckedOut(branch, checkedOut) };
-  const into =
-    (repo && branchWorkGoesInto(record, repo)) ??
-    (await forge.defaultBranch().catch(() => undefined));
-  if (branch === into) return { refused: REBUILD_WORDS.workGoesInto(branch) };
-  if (options.tasks.starts.branchSavedByAnother(record.repoId, branch, record.id))
-    return { refused: REBUILD_WORDS.another(branch) };
-  const ownRequest =
-    options.tasks.changeFor(record.id)?.handle?.number ?? record.delivery?.prNumber;
-  if (ownRequest !== undefined)
-    return { refused: REBUILD_WORDS.ownRequest(numberLabel(forge, ownRequest), own) };
-  if (standingAuthorization(record.delivery) || currentCarefulApproval(record))
-    return { refused: REBUILD_WORDS.approved(own) };
+  // Every read that waits comes first, so the guards below and the writes
+  // after them see one record: an approval or a claim recorded meanwhile refuses.
+  const checkedOut = await checkedOutBranch(options, read).catch(() => undefined);
+  const hostDefault = await forge.defaultBranch().catch(() => undefined);
+  const openOwn = await forge.changeFor(own).then(
+    (change) => change?.number,
+    () => "unread" as const,
+  );
   // The old tip as the project holds it, else the last one a reading saw.
   const formerHead =
-    (await forge.branchHead?.(own).catch(() => undefined)) ?? record.delivery?.headSha;
-  options.tasks.delivery.moveOwnBranch(record.id, {
+    (await forge.branchHead?.(own).catch(() => undefined)) ?? read.delivery?.headSha;
+  const refusal = (): string | undefined => {
+    const record = options.tasks.get(read.id);
+    if (!record || record.branch !== own) return REBUILD_WORDS.changed;
+    if (record.delivery?.checkTarget) return REBUILD_WORDS.selected(own);
+    if (checkedOut !== branch) return REBUILD_WORDS.notCheckedOut(branch, checkedOut);
+    // The branches the host keeps tasks from writing to, as it does the default branch.
+    const kept = new Set(
+      [
+        hostDefault,
+        repo && branchWorkGoesInto(record, repo),
+        repo?.workingBranch?.trim(),
+        ...options.tasks
+          .listLive()
+          .filter((task) => task.repoId === record.repoId)
+          .map((task) => task.shape?.into?.trim()),
+      ].filter(Boolean),
+    );
+    if (kept.has(branch)) return REBUILD_WORDS.workGoesInto(branch);
+    if (options.tasks.starts.branchSavedByAnother(record.repoId, branch, record.id))
+      return REBUILD_WORDS.another(branch);
+    // A pull request closed without merging leaves its number on the
+    // record; only one still open keeps the branch.
+    const ownRequest =
+      openOwn === "unread"
+        ? (options.tasks.changeFor(record.id)?.handle?.number ?? record.delivery?.prNumber)
+        : openOwn;
+    if (ownRequest !== undefined)
+      return REBUILD_WORDS.ownRequest(numberLabel(forge, ownRequest), own);
+    if (standingAuthorization(record.delivery) || currentCarefulApproval(record))
+      return REBUILD_WORDS.approved(own);
+    return undefined;
+  };
+  const before = refusal();
+  if (before) return { refused: before };
+  const adopt = (from: string, to: string) =>
+    read.deviceId
+      ? (options.adoptBranch?.(read.id, from, to) ??
+        Promise.reject(new Error("This app cannot reach the task's working copy there.")))
+      : localAdopt(read, from, to);
+  try {
+    await adopt(own, branch);
+  } catch (caught) {
+    return {
+      refused: REBUILD_WORDS.bindings(
+        branch,
+        caught instanceof Error ? caught.message : String(caught),
+      ),
+    };
+  }
+  const after = refusal();
+  if (after) {
+    // The repository's marks go back to the branch the record still names.
+    await adopt(branch, own).catch(() => undefined);
+    return { refused: after };
+  }
+  options.tasks.delivery.moveOwnBranch(read.id, {
     to: branch,
     ...(formerHead ? { formerHead } : {}),
     text: REBUILD_WORDS.timeline(own, formerHead, branch),
   });
   return { moved: REBUILD_WORDS.moved(own, formerHead, branch) };
+}
+
+/** The task's working copy on this Mac: its repository's marks move (`adoptTaskBranch`). */
+async function localAdopt(record: TaskRecord, from: string, to: string): Promise<void> {
+  const cwd = record.worktreeDir;
+  if (!cwd) throw new Error("The task has no working copy here.");
+  const common = await git(cwd, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+  const repoDir = basename(common) === ".git" ? dirname(common) : common;
+  await adoptTaskBranch({ repoDir, cwd, taskId: record.id, from, to });
 }

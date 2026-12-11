@@ -692,6 +692,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return this.copies.checkoutThere(taskId);
   }
 
+  adoptBranch(taskId: string, from: string, to: string): Promise<void> {
+    return this.copies.adoptBranchThere(taskId, from, to);
+  }
+
   unpushed(taskId: string, pushed: string): Promise<Unpushed | undefined | null> {
     return this.copies.unpushedThere(taskId, pushed);
   }

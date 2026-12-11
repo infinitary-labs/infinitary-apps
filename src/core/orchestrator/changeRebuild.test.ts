@@ -5,10 +5,14 @@ import type { CheckedOut as CheckedOutReading } from "@shared/workCopies";
 import { describe, expect, it, vi } from "vitest";
 import { BatchHostForge } from "../../../tests/helpers/batchHost";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { HEAD, home, REPO, STORY } from "../../../tests/helpers/ownBatchChangeHome";
 import { insertTask } from "../../../tests/helpers/prCiHarness";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { ForgeError } from "../forge";
+import type { CompletionOffer, TaskRecord } from "../storage/taskRecords";
+import { currentCarefulApproval, recordCarefulApproval } from "./carefulRepair";
 import { BATCH_OPEN_WORDS } from "./changePublication";
 import { REBUILD_WORDS } from "./changeRebuild";
 
@@ -31,6 +35,7 @@ const ID = "d71dc48d";
 const OLD = "inf/managed-switch-stop-every-remote-connection-d71d";
 const NEW = "inf/managed-remote-access-narrow-d71d";
 const OLD_HEAD = "6cc2fd6a1b2c3d4e5f60718293a4b5c6d7e8f901";
+const ORIGIN = "https://github.com/acme/meter.git";
 /** The twelve checks that failed on the old branch's last push, as INF-10458's card read them. */
 const OLD_FAILURES = Array.from({ length: 12 }, (_, index) => `journeys-linux-${index + 1}`);
 
@@ -47,17 +52,28 @@ class TwoBranchForge extends BatchHostForge {
   }
 }
 
-/** A project where both branches are pushed: the old one failing, the rebuilt one passing. */
-function rebuilt(where: { dir?: string; checkedOut?: CheckedOutReading } = {}) {
+/**
+ * A project where both branches are pushed: the old one failing, the rebuilt one passing.
+ * `adopted` lists each move of the branch's mark the home asked of the computer a placed
+ * task runs on, as `<task> <from> -> <to>`; `onAdopt` runs during that ask.
+ */
+function rebuilt(
+  where: { dir?: string; checkedOut?: CheckedOutReading; onAdopt?: () => void } = {},
+) {
   const forge = new TwoBranchForge({ [OLD]: OLD_HEAD, [NEW]: HEAD });
   forge.atHead[OLD_HEAD] = OLD_FAILURES.map((name) => ({ name, state: "failure" as const }));
   forge.atHead[HEAD] = [{ name: "code-checks", state: "success" }];
+  const adopted: string[] = [];
   const at = home({
     forge,
     ...(where.dir ? { dir: where.dir } : {}),
     ...(where.checkedOut ? { checkedOut: async () => where.checkedOut ?? null } : {}),
+    adoptBranch: async (taskId, from, to) => {
+      adopted.push(`${taskId} ${from} -> ${to}`);
+      where.onAdopt?.();
+    },
   });
-  return at;
+  return { ...at, adopted };
 }
 
 /** A real project folder: the old branch's commit, and the rebuild on main checked out. */
@@ -95,6 +111,12 @@ describe("a task whose builder rebuilt its work on a new branch", () => {
         repoDir: folder.dir,
         worktreeDir: folder.dir,
       });
+      // The repository's own record of the task's branch, as a task's start writes it:
+      // its mark and its own remote (`createTaskWorktree`, `inheritWorktreeRemotes`).
+      folder.git("config", `branch.${OLD}.infinitaryTask`, ID);
+      folder.git("remote", "add", `infinitary-${OLD}`, ORIGIN);
+      folder.git("config", `branch.${OLD}.remote`, `infinitary-${OLD}`);
+      folder.git("config", `branch.${OLD}.pushRemote`, `infinitary-${OLD}`);
 
       // Before the declaration the reading is of the old branch, and says the working copy
       // has another branch checked out.
@@ -122,6 +144,15 @@ describe("a task whose builder rebuilt its work on a new branch", () => {
       expect(at.tasks.changeFor(ID)?.head.branch).toBe(NEW);
       // Nothing was deleted, renamed or pushed: the old branch still holds its tip.
       expect(folder.git("rev-parse", OLD)).toBe(folder.oldTip);
+      // The repository's record moved too: the new branch is the task's and pushes through
+      // the task's remote, and the old one is an ordinary branch no cleanup of the task's takes.
+      expect(folder.git("config", "--get", `branch.${NEW}.infinitaryTask`)).toBe(ID);
+      expect(folder.git("config", "--get", `branch.${NEW}.pushRemote`)).toBe(`infinitary-${NEW}`);
+      expect(folder.git("remote", "get-url", `infinitary-${NEW}`)).toBe(ORIGIN);
+      expect(folder.git("config", "--get-regexp", "^branch\\..*\\.infinitarytask$")).toBe(
+        `branch.${NEW}.infinitarytask ${ID}`,
+      );
+      expect(folder.git("remote")).not.toContain(`infinitary-${OLD}`);
       expect(at.forge.calls.filter((call) => /^(openChange|close|putIn)/.test(call))).toEqual([]);
     } finally {
       folder.dispose();
@@ -136,6 +167,7 @@ describe("a task whose builder rebuilt its work on a new branch", () => {
     });
     expect(moved.split("\n")[0]).toBe(REBUILD_WORDS.moved(OLD, OLD_HEAD, NEW));
     expect(at.tasks.get(ID)?.branch).toBe(NEW);
+    expect(at.adopted).toEqual([`${ID} ${OLD} -> ${NEW}`]);
 
     at.tasks.delivery.updateChangePresentation(
       ID,
@@ -170,6 +202,31 @@ describe("a task whose builder rebuilt its work on a new branch", () => {
     await at.service.checkTool.checkForCrew(ID, { rebuild: { branch: NEW, evidence } });
     expect(at.tasks.delivery.changePresentation(ID)).toBeUndefined();
     expect(at.tasks.delivery.changePresentation(ID, OLD)?.revisions[0]?.head).toBe(OLD_HEAD);
+  });
+
+  it("moves off a branch whose own pull request was closed without merging", async () => {
+    const at = rebuilt({ checkedOut: { branch: NEW, head: HEAD, dirty: false } });
+    insertTask(at.tasks, { id: ID, repoId: REPO, branch: OLD, deviceId: "mini" });
+    // A reading of a pull request closed without merging leaves its number recorded.
+    seedDelivery(at.tasks, ID, {
+      prNumber: 27,
+      prUrl: "https://github.com/acme/meter/pull/27",
+    });
+    const moved = await at.service.checkTool.checkForCrew(ID, {
+      rebuild: { branch: NEW, evidence },
+    });
+    expect(moved.split("\n")[0]).toBe(REBUILD_WORDS.moved(OLD, OLD_HEAD, NEW));
+    expect(at.tasks.get(ID)?.branch).toBe(NEW);
+  });
+
+  it("refuses to publish an undeclared rebuilt branch, which would merge outside its batch", async () => {
+    const at = rebuilt({ checkedOut: { branch: NEW, head: HEAD, dirty: false } });
+    insertTask(at.tasks, { id: ID, repoId: REPO, branch: OLD, deviceId: "mini" });
+    expect(await at.service.publication.open(ID, { title: STORY.title, presentation: 1 })).toBe(
+      BATCH_OPEN_WORDS.undeclared(OLD, NEW),
+    );
+    expect(at.forge.calls.filter((call) => call.startsWith("openChange"))).toEqual([]);
+    expect(at.tasks.get(ID)?.branch).toBe(OLD);
   });
 
   describe("refuses, moving nothing,", () => {
@@ -212,6 +269,107 @@ describe("a task whose builder rebuilt its work on a new branch", () => {
         mergeAuthorization: standingApproval(),
       });
       await refusedWith(at, NEW, REBUILD_WORDS.approved(OLD));
+    });
+
+    it("while a Careful merge approval stands on the old branch", async () => {
+      const at = rebuilt({ checkedOut: { branch: NEW, head: HEAD, dirty: false } });
+      insertTask(at.tasks, {
+        id: ID,
+        repoId: REPO,
+        branch: OLD,
+        deviceId: "mini",
+        shape: { kind: "fix", rigor_ask: "reviewed" },
+      });
+      const offer: CompletionOffer = {
+        cardId: "card-merge",
+        offerId: "offer-1",
+        headSha: OLD_HEAD,
+        destination: { repoId: REPO, origin: ORIGIN, branch: OLD },
+        at: 20,
+      };
+      seedDelivery(at.tasks, ID, {
+        reviewSha: OLD_HEAD,
+        reviewVerdict: "pass",
+        completionOffers: [offer],
+        liveValidation: noSurfaceProof(OLD_HEAD, "meter", "The change has no running surface."),
+      });
+      recordCarefulApproval(at.tasks, at.tasks.get(ID) as TaskRecord, offer, 21);
+      expect(currentCarefulApproval(at.tasks.get(ID))).toBeDefined();
+      expect(at.tasks.get(ID)?.delivery?.mergeAuthorization).toBeUndefined();
+      await refusedWith(at, NEW, REBUILD_WORDS.approved(OLD));
+    });
+
+    it("while the old branch's own pull request is open", async () => {
+      const at = rebuilt({ checkedOut: { branch: NEW, head: HEAD, dirty: false } });
+      insertTask(at.tasks, { id: ID, repoId: REPO, branch: OLD, deviceId: "mini" });
+      vi.spyOn(at.forge, "changeFor").mockImplementation(async (branch) =>
+        branch === OLD
+          ? {
+              number: 27,
+              url: "https://github.com/acme/meter/pull/27",
+              branch: OLD,
+              headSha: OLD_HEAD,
+            }
+          : null,
+      );
+      await refusedWith(at, NEW, REBUILD_WORDS.ownRequest("#27", OLD));
+      expect(at.adopted).toEqual([]);
+    });
+
+    it("the host's default branch, when the work goes into the project's working branch", async () => {
+      const at = rebuilt({ checkedOut: { branch: "main", head: HEAD, dirty: false } });
+      at.repos.configure(REPO, { workingBranch: "develop" });
+      insertTask(at.tasks, { id: ID, repoId: REPO, branch: OLD, deviceId: "mini" });
+      await refusedWith(at, "main", REBUILD_WORDS.workGoesInto("main"));
+    });
+
+    it("the branch another open task's work goes into", async () => {
+      const at = rebuilt({ checkedOut: { branch: "release", head: HEAD, dirty: false } });
+      insertTask(at.tasks, { id: ID, repoId: REPO, branch: OLD, deviceId: "mini" });
+      insertTask(at.tasks, {
+        id: "ee99ff00",
+        repoId: REPO,
+        branch: "inf/release-notes-ee99",
+        shape: { into: "release" },
+      });
+      await refusedWith(at, "release", REBUILD_WORDS.workGoesInto("release"));
+    });
+
+    it("when the computer cannot move the branch's mark, naming why", async () => {
+      const at = rebuilt({
+        checkedOut: { branch: NEW, head: HEAD, dirty: false },
+        onAdopt: () => {
+          throw new Error("The computer holding the task's working copy is out of reach.");
+        },
+      });
+      insertTask(at.tasks, { id: ID, repoId: REPO, branch: OLD, deviceId: "mini" });
+      await refusedWith(
+        at,
+        NEW,
+        REBUILD_WORDS.bindings(
+          NEW,
+          "The computer holding the task's working copy is out of reach.",
+        ),
+      );
+    });
+
+    it("when the captain's approval arrives while the computer moves the mark, putting the mark back", async () => {
+      let at: ReturnType<typeof rebuilt> | undefined;
+      at = rebuilt({
+        checkedOut: { branch: NEW, head: HEAD, dirty: false },
+        onAdopt: () => {
+          if (at?.adopted.length === 1)
+            at.tasks.delivery.recordPermissionRecords(ID, {
+              mergeAuthorization: standingApproval(),
+            });
+        },
+      });
+      insertTask(at.tasks, { id: ID, repoId: REPO, branch: OLD, deviceId: "mini" });
+      expect(
+        await at.service.checkTool.checkForCrew(ID, { rebuild: { branch: NEW, evidence } }),
+      ).toBe(REBUILD_WORDS.approved(OLD));
+      expect(at.tasks.get(ID)?.branch).toBe(OLD);
+      expect(at.adopted).toEqual([`${ID} ${OLD} -> ${NEW}`, `${ID} ${NEW} -> ${OLD}`]);
     });
 
     it("beside another field", async () => {

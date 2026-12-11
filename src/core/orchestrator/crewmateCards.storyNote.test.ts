@@ -512,7 +512,8 @@ describe("a crewmate's published story shows on a note and merges from its card"
     await tick();
     const wait = { reason: "decide how to handle the failed journeys", cardId: held.id };
     const report = "The new journeys failed on this change.";
-    await specs[0]?.onReport?.(report, undefined, { wait });
+    const waitReceipt = await specs[0]?.onReport?.(report, undefined, { wait });
+    expect(waitReceipt).toContain("No card of yours is up, so the first mate is woken");
     await endTurn(crewmate, taskId);
     expect(sorts.at(-1)).toEqual({ taskId, verdict: "captain", rule: "captain-gate" });
     await supervisor.steer.steerCrewmate(taskId, "Read the failing checks.");

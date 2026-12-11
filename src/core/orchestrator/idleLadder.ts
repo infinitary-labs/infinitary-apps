@@ -46,7 +46,7 @@ import { type IdleRule, type IdleTurn, idleTurn, reworking, type Witnesses } fro
 import { wakeBuiltOn } from "./reportWakes";
 import { asksAbout } from "./reviewCard";
 import { proofAwaitingReaderOf } from "./reviewCarry";
-import type { StackHold } from "./stackHold";
+import { keepsCaptainTurn, type StackHold } from "./stackHold";
 import { carryWaitsOn } from "./startWakes";
 import { waitingGuidance } from "./waitingGuidance";
 import type { TypedWake, WakeFacts, WakeTask } from "./wakes";
@@ -306,7 +306,7 @@ export class IdleLadder {
     const answerReady = this.host.answerNoteForTask?.(taskId) !== undefined;
     const putOff = this.host.putOff?.(taskId);
     // A wait its crewmate declared is the captain's turn while a card of
-    // the task is on his screen (FI3-435), unless a round cap stands, whose
+    // the task is on their stack or they put it aside, unless a round cap stands, whose
     // card the Firstmate owes. With no card up he has nothing to answer, so
     // its gate is a card the Firstmate owes as well (INF-11).
     const captainWait = waitingOnCaptain && screen.any;
@@ -331,15 +331,10 @@ export class IdleLadder {
       finishedCardUp,
       // With no card of its own up, only the Firstmate's close is left
       // (INF-1428): never a nudge for a crewmate with nothing left to do.
-      finishedNoCard: finished && !finishedCardUp && !screen.aside,
+      finishedNoCard: finished && !finishedCardUp,
       browserWithCaptain,
       askedFirstmate: record ? this.unansweredAsk(record) !== undefined : false,
-      captainGateOwed:
-        gate?.kind === "captain" &&
-        !screen.decision &&
-        !screen.aside &&
-        !captainWait &&
-        !answerReady,
+      captainGateOwed: gate?.kind === "captain" && !screen.decision && !captainWait && !answerReady,
       deliverable:
         this.host.runtime(taskId)?.turn.stage !== "stopped" && this.host.servesTurn(taskId, now),
       jobsRunning: this.jobInBound(taskId, now),
@@ -735,8 +730,7 @@ export class IdleLadder {
         cardEmitter(card.id, card.taskId ?? taskId) !== "crewmate"
       )
         continue;
-      const hold = this.host.stackHold?.(card.id);
-      if (!hold || hold.why === "aside") return true;
+      if (keepsCaptainTurn(this.host.stackHold?.(card.id))) return true;
     }
     return false;
   }
@@ -859,8 +853,7 @@ export class IdleLadder {
     const held =
       idleTurn(witnesses) === "asked"
         ? (record.recoveryCount ?? 0) < 2
-        : witnesses.captainAside ||
-          witnesses.decisionCardOpen ||
+        : witnesses.decisionCardOpen ||
           // An approved change waiting in a line is not stalled (INF-4497 finding 2).
           witnesses.mergeInLine === true ||
           (witnesses.putOff !== undefined && !witnesses.waitsOnUnstarted) ||
@@ -931,7 +924,6 @@ export class IdleLadder {
     if (finishedAt === undefined || now - finishedAt < FINISHED_OPEN_MS) return;
     if (
       witnesses.inBacklog ||
-      witnesses.captainAside ||
       witnesses.decisionCardOpen ||
       witnesses.finishedCardUp ||
       witnesses.pendingSettle ||

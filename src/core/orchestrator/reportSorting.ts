@@ -253,7 +253,7 @@ export class ReportSorting {
     const rule = this.core.ruleNotes()?.pointer(task.id);
     // A wait it declared with nothing on the captain's screen to answer is
     // the card the Firstmate owes (INF-11): the wake says what he must decide.
-    const unseenWait = witnesses.decisionCardOpen || witnesses.captainAside ? undefined : wait;
+    const unseenWait = witnesses.decisionCardOpen ? undefined : wait;
     // A finished answer still on the captain's screen is named as such, so
     // the wake never reads as "nothing is left" while their Done is to come.
     const answerUp = witnesses.decisionCardOpen
@@ -261,7 +261,9 @@ export class ReportSorting {
       : witnesses.answerReady
         ? ("saved" as const)
         : finished && witnesses.finishedCardUp
-          ? ("card" as const)
+          ? witnesses.captainAside
+            ? ("aside" as const)
+            : ("card" as const)
           : undefined;
     const wake: TypedWake = {
       facts: {

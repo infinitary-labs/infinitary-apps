@@ -2,7 +2,7 @@ import { type Card, cardWord } from "@shared/cards";
 import type { TaskGate } from "../storage/taskRecords";
 import { cardEmitter } from "./cardIds";
 import { asksAbout } from "./reviewCard";
-import type { StackHold } from "./stackHold";
+import { keepsCaptainTurn, type StackHold } from "./stackHold";
 
 /** Open is a lifecycle fact, not a witness that the captain has something to answer. */
 export function idleCardFacts(
@@ -18,6 +18,7 @@ export function idleCardFacts(
   let any = false;
   let own = false;
   let aside = false;
+  let shown = false;
   for (const card of cards) {
     const named = gate?.kind === "captain" && gate.ref === card.id;
     const about = asksAbout(card, taskId, tasks);
@@ -25,15 +26,14 @@ export function idleCardFacts(
     const holdsDecision = named || cardWord(card) === "decision";
     const crew = about && cardEmitter(card.id, card.taskId ?? taskId) === "crewmate";
     const hold = holdOf(card.id);
-    if (!hold) {
-      any = true;
-      decision ||= holdsDecision;
-      own ||= crew;
-    } else if (hold.why === "aside") {
-      // Putting a card away is not acknowledgement (INF-1879). Its wait
-      // stays the captain's, without saying the card is on screen.
-      aside ||= holdsDecision || waiting || (finished && crew);
+    if (!keepsCaptainTurn(hold)) continue;
+    any = true;
+    decision ||= holdsDecision;
+    own ||= crew;
+    if (holdsDecision || waiting || (finished && crew)) {
+      if (hold) aside = true;
+      else shown = true;
     }
   }
-  return { decision, any, own, aside };
+  return { decision, any, own, aside: aside && !shown };
 }

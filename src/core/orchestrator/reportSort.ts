@@ -187,8 +187,8 @@ export type Witnesses = {
    */
   threadReworking?: boolean;
   /**
-   * A card with actions is on the stack for the task (`cardWord` === "decision"),
-   * whoever wrote it, or the task's captain gate names a card on the stack, or its
+   * A card on the stack or put aside by the captain has actions for the task
+   * (`cardWord` === "decision"), or its captain gate names such a card, or its
    * crewmate's last report declared a wait on the captain (FI3-435) and a
    * card of the task is up, or its browser is in the captain's hands
    * (`browserWithCaptain`).
@@ -200,14 +200,14 @@ export type Witnesses = {
   answerReady?: boolean;
   /**
    * Its crewmate's last report declared a wait on the captain and a card of
-   * the task, a note included, is on his screen (counted in
+   * the task, a note included, is on the stack or put aside (counted in
    * `decisionCardOpen`). A declared wait with no card up is not this: its
    * gate is `captainGateOwed` (INF-11).
    */
   captainWait?: boolean;
   /**
    * Its crewmate's last report declared its work finished while a card of
-   * its own, a note included, is still on the captain's screen (INF-731).
+   * its own, a note included, is on the stack or put aside (INF-731).
    * Putting a decision or pending card aside, or reading a saved answer,
    * neither acknowledges its outcome nor starts an author turn. An ordinary
    * completed note read acknowledges its message and notifies its live author,
@@ -520,7 +520,7 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
         : "its crewmate finished its work while its own note is still open; the first mate reads what it found, and closes the task once the captain reads the note.",
     };
   }
-  if (facts.answerReady || facts.decisionCardOpen || facts.finishedCardUp || facts.captainAside) {
+  if (facts.answerReady || facts.decisionCardOpen || facts.finishedCardUp) {
     return {
       rule: "captain-card",
       verdict: "routine",
@@ -775,7 +775,6 @@ export function idleTurn(witnesses: Witnesses): IdleTurn {
   if (witnesses.askedFirstmate && !witnesses.threadAwaitingAuthor) return "asked";
   if (
     witnesses.answerReady ||
-    witnesses.captainAside ||
     witnesses.decisionCardOpen ||
     // A put-off card is the captain's to bring back (INF-3846 piece 3).
     (witnesses.putOff && !witnesses.waitsOnUnstarted) ||

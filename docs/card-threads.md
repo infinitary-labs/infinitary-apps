@@ -68,7 +68,7 @@ Three facts carry the answer to the agent that might ask again, and one refusal 
 - The crewmate's card rules and the reviewer's Review finding round say an answered question is settled: read the earlier card before asking it again, and act on its answer.
   The round's decisions are written when the round starts, so an answer that arrives later shows only on the card.
   The crewmate's card rules add that the approved plan its work is built from settles what it names in the same way (INF-6608's plan, part 5).
-- A builder's report wake names its reviewer's open Review finding cards (`CardThreads.wakeCards`), so the first mate asks nobody for a card already on the captain's screen.
+- A builder's report wake names its reviewer's Review finding cards on the stack (`CardThreads.wakeCards`), so the first mate asks nobody for a card already on the captain's screen.
 - `emit_card` refuses a decision whose radio, checkbox or select question repeats one on a closed card the captain answered or declined with the app's Decline (`answeredQuestionRefusal`, `answeredQuestion.ts`; INF-6523, amended by INF-9684 part 3).
   A question repeats when it has the same control name and the same set of option values (`cardChoiceQuestions`, `cardLint.ts`), whatever its title, legend or body say; a Something else row is no option.
   The captain's own Decline (`DECLINE_ACTION_ID`) settles every choice question on the card, whether or not the captain picked an option; a non-Decline choice settles only a question named in its answers, and an author's own declining choice (`declines: true`) and any put-off (`until`) still do not settle it.

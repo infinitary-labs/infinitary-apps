@@ -150,9 +150,6 @@ export const CURSOR_AGENT_WORDS = {
   get notReopened() {
     return m.accountsCursorAgentNotReopened();
   },
-  get onlyHere() {
-    return m.accountsCursorAgentOnlyHere({ here: HERE.this });
-  },
   notOffered(model: string) {
     return m.accountsCursorAgentModelNotOffered({ model });
   },
@@ -482,7 +479,7 @@ export class CursorAgentSession implements ModelSession {
         ? this.deps.accountHome(this.spec.binding.accountId)
         : undefined;
     if (!home || !hasCursorAgentTokenFile(home)) throw signedOut();
-    ensureCursorAgentHome(home, env, this.platform);
+    ensureCursorAgentHome(home);
     const launchEnv = cursorAgentEnv(env, home, this.platform);
     // The account's shell gives the crewmate's commands the person's home,
     // as this session's environment names it.

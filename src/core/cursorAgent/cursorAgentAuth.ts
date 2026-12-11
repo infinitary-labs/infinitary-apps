@@ -145,7 +145,7 @@ export class CursorAgentAuthBackend implements AccountBackend {
     const program = this.program(env);
     if (!program) throw new Error(cursorAgentMissingText());
     const home = cursorAgentAccountHome(request.dir);
-    ensureCursorAgentHome(home, env, this.platform);
+    ensureCursorAgentHome(home);
     await this.programLogin(request, env, program, home);
     if (!hasCursorAgentTokenFile(home)) throw new Error(CURSOR_AGENT_LOGIN_WORDS.noToken);
   }

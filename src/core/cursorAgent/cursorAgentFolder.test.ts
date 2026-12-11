@@ -135,8 +135,8 @@ describe("what Grok Build would load", () => {
 });
 
 describe("the account folder's config and environment", () => {
-  it("turns off the program's updates and memory and what it would gather from Claude's, Cursor's and Codex's folders, and on Windows names the person's profile folder for commands", () => {
-    const config = cursorAgentConfig({ HOME: "/Users/ada" }, "darwin", "/vault/acct/home/.grok");
+  it("turns off the program's updates and memory and what it would gather from Claude's, Cursor's and Codex's folders", () => {
+    const config = cursorAgentConfig("/vault/acct/home/.grok");
     expect(config).toContain("[cli]\nauto_update = false");
     expect(config).toContain("[auth]\nforce_cursor_sign_in = true");
     expect(config).toContain("[memory]\nenabled = false");
@@ -146,14 +146,11 @@ describe("the account folder's config and environment", () => {
       );
     }
     expect(config).toContain("[compat.codex]\nhooks = false\nskills = false");
-    expect(
-      cursorAgentConfig({ USERPROFILE: "C:\\Users\\Ada" }, "win32", "C:\\vault\\acct\\home\\.grok"),
-    ).toContain('[env]\nUSERPROFILE = "C:\\\\Users\\\\Ada"');
   });
 
   it("hides the skills the program ships and caches in the account's own folder", () => {
     const home = join(scratchDir("cursor-account-"), "home");
-    ensureCursorAgentHome(home, { HOME: "/Users/ada" }, "darwin");
+    ensureCursorAgentHome(home);
     const config = readFileSync(join(home, ".grok", "config.toml"), "utf8");
     // A TOML basic string of the cache's path, its backslashes escaped on Windows.
     const cache = JSON.stringify(join(home, ".grok", "bundled", "skills"));
@@ -179,10 +176,28 @@ describe("the account folder's config and environment", () => {
       GROK_HOME: "/vault/acct/home/.grok",
       GROK_DISABLE_AUTOUPDATER: "1",
     });
+  });
+
+  // Intent: a maintainer's review of outside request #379 - on Windows a
+  // crewmate's commands see the person's own profile folder. The program
+  // there runs in the person's profile, its own folder alone the account's.
+  it("keeps the person's profile folder and home on Windows, where no account's shell gives them back", () => {
     expect(
-      cursorAgentEnv({ USERPROFILE: "C:\\Users\\Ada" }, "C:\\vault\\acct\\home", "win32")
-        .USERPROFILE,
-    ).toBe("C:\\vault\\acct\\home");
+      cursorAgentEnv(
+        {
+          USERPROFILE: "C:\\Users\\Ada",
+          HOME: "C:\\Users\\Ada",
+          GROK_HOME: "C:\\Users\\Ada\\.grok",
+        },
+        "C:\\vault\\acct\\home",
+        "win32",
+      ),
+    ).toEqual({
+      USERPROFILE: "C:\\Users\\Ada",
+      HOME: "C:\\Users\\Ada",
+      GROK_HOME: join("C:\\vault\\acct\\home", ".grok"),
+      GROK_DISABLE_AUTOUPDATER: "1",
+    });
   });
 });
 

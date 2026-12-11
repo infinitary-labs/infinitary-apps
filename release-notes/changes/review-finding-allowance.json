@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "review-finding-allowance",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Review findings no longer offer consent the builder cannot use",
+      "body": "Review findings still send your decision to the crewmate building the change. If that crewmate needs general consent, it asks on its own card so your approval reaches the work that needs it.",
+      "noPicture": "The app refuses the unusable consent offer before showing a card; existing review decisions look the same.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

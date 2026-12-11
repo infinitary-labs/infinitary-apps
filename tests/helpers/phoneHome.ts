@@ -3081,11 +3081,8 @@ export async function startPhoneHome(
                 "Character fixture",
               );
           }
-          const remaining = await core.dispatch("inf:cards:list", []);
-          if (remaining.length)
-            throw new Error(
-              `The character fixture did not empty the stage: ${remaining.map((card) => `${card.id} by ${card.author}${card.taskId ? ` of ${card.taskId}` : ""}`).join(", ")}`,
-            );
+          const remaining = (await core.dispatch("inf:cards:list", [])).map((card) => card.author);
+          if (remaining.length) throw new Error(`The stage keeps cards by ${remaining.join(", ")}`);
           result = { text: FM_SEAT_HOLD_MARKER, cards: remaining.length, busy: firstmateBusy };
           observations.push({ check: "character-fixture", result });
           break;

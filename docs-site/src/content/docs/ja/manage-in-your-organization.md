@@ -5,7 +5,7 @@ source:
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
-    "40fe13e4919b8940"
+    "10629455fa3d387a"
   "#download-the-samples":
     "acd5cada85475a9b"
   "#where-the-policy-lives":
@@ -91,6 +91,7 @@ description: 管理者向け。管理するコンピューターで、乗組員�
 一覧から外れた種類の接続は、すぐに閉じます。
 
 各サンプルにこの一覧が含まれています。Mac のプロファイルでは、`disableRemoteAccess` と、一覧を囲むコメントの 2 行を削除します。Windows では **Allow only some kinds of remote access**（一部の種類のリモートアクセスだけを許可する）を有効にし、1 行に 1 つずつ種類を入力します。ファイルの場合は `managed-policy.json` から `disableRemoteAccess` を削除し、`remote-access.json` を `managed-policy.d` に追加します。
+Windows では、このポリシーを **無効** にすると空のリストが残り、どの種類も許可されません。リストを外すには **未構成** にします。
 
 ## サンプルをダウンロードする {#download-the-samples}
 

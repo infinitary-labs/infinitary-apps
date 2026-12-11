@@ -8,7 +8,13 @@ import {
   SAMPLE_SWITCHES,
   SAMPLES,
 } from "../../../tests/fixtures/policySamples";
-import { MANAGED_POLICY_KEYS, POLICY_LOCAL_KEYS } from "../../shared/managedPolicy";
+import {
+  MANAGED_POLICY_KEYS,
+  POLICY_KEY_RULES,
+  POLICY_LOCAL_KEYS,
+  strictestOf,
+} from "../../shared/managedPolicy";
+import { allowedRemoteKinds } from "../../shared/remoteAccess";
 import {
   addressNamedBy,
   POLICY_REGISTRY_KEY,
@@ -120,8 +126,10 @@ const ADMX = xmlTree(readFileSync(join(SAMPLES, "Infinitary.admx"), "utf8"));
 const ADML = xmlTree(readFileSync(join(SAMPLES, "en-US", "Infinitary.adml"), "utf8"));
 const POLICIES = childrenNamed(childNamed(ADMX, "policies") as XmlElement, "policy");
 
-/** One registry value a policy writes: its key under the hive, name, type and data. */
-type RegistryWrite = { key: string; name: string; type: "REG_DWORD" | "REG_SZ"; data: string };
+/** One registry value a policy writes: its key under the hive, name, type and data; or a key left with no values. */
+type RegistryWrite =
+  | { key: string; name: string; type: "REG_DWORD" | "REG_SZ"; data: string }
+  | { key: string; name?: undefined };
 
 /**
  * What Group Policy writes for a policy an administrator turns on, with what
@@ -198,6 +206,13 @@ function disabledWrites(policy: XmlElement): RegistryWrite[] {
   ];
 }
 
+/** What Group Policy leaves of a list field when its policy is disabled: the field's own key with every value deleted (`**delvals.`). */
+function disabledListKeys(policy: XmlElement): RegistryWrite[] {
+  return (childNamed(policy, "elements")?.children ?? [])
+    .filter((field) => field.name === "list")
+    .map((field) => ({ key: field.attributes.key as string }));
+}
+
 /** `reg query <hive>\SOFTWARE\Policies\Infinitary /s`'s answer for these writes, as Windows prints it. */
 function regAnswer(hive: string, writes: RegistryWrite[]): string {
   const byKey = new Map<string, RegistryWrite[]>();
@@ -205,9 +220,12 @@ function regAnswer(hive: string, writes: RegistryWrite[]): string {
   return [...byKey]
     .flatMap(([key, values]) => [
       `${hive}\\${key}`,
-      ...values.map(
-        ({ name, type, data }) =>
-          `    ${name}    ${type}    ${type === "REG_DWORD" ? `0x${Number(data).toString(16)}` : data}`,
+      ...values.flatMap((write) =>
+        write.name === undefined
+          ? []
+          : [
+              `    ${write.name}    ${write.type}    ${write.type === "REG_DWORD" ? `0x${Number(write.data).toString(16)}` : write.data}`,
+            ],
       ),
       "",
     ])
@@ -274,6 +292,22 @@ describe("the Windows policy templates", () => {
     expect(source.values).toEqual(
       Object.fromEntries(Object.keys(SAMPLE_SWITCHES).map((key) => [key, false])),
     );
+  });
+
+  // The captain's answer on what Disabled means for the remote allow list
+  // (review R6): disabling it leaves its list's key empty, which allows no
+  // kind, as the template says.
+  it("with the remote allow list disabled, leave an empty list that allows no kind", () => {
+    const policy = POLICIES.find(({ attributes }) => attributes.name === "AllowRemoteAccess");
+    if (!policy) throw new Error("no remote allow list policy");
+    const location = `HKEY_LOCAL_MACHINE\\${POLICY_REGISTRY_KEY}`;
+    const source = sourceOf(
+      "windows-machine",
+      location,
+      registryObject(regAnswer("HKEY_LOCAL_MACHINE", disabledListKeys(policy)), location),
+    );
+    expect(source).toMatchObject({ state: "read", values: { allowRemoteAccess: [] } });
+    expect(allowedRemoteKinds(strictestOf<typeof POLICY_KEY_RULES>([source]))).toEqual([]);
   });
 
   it("name only keys this version knows", () => {

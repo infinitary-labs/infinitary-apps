@@ -5,7 +5,7 @@ source:
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
-    "40fe13e4919b8940"
+    "10629455fa3d387a"
   "#download-the-samples":
     "acd5cada85475a9b"
   "#where-the-policy-lives":
@@ -90,6 +90,7 @@ Ein Ort, der nicht gelesen werden kann, erlaubt keine Art.
 Eine Verbindung einer Art, die aus der Liste fällt, schließt sich sofort.
 
 Jedes Beispiel enthält die Liste: Lösche im Mac-Profil `disableRemoteAccess` und die beiden Zeilen des Kommentars um die Liste herum; aktiviere unter Windows **Allow only some kinds of remote access** und schreib eine Art in jede Zeile; lösche bei Dateien `disableRemoteAccess` aus `managed-policy.json` und füge `remote-access.json` zu `managed-policy.d` hinzu.
+Unter Windows hinterlässt **Deaktiviert** für diese Richtlinie eine leere Liste, die keine Art erlaubt; setze sie auf **Nicht konfiguriert**, um die Liste aufzuheben.
 
 ## Die Beispiele herunterladen {#download-the-samples}
 

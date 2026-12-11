@@ -5,7 +5,7 @@ source:
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
-    "40fe13e4919b8940"
+    "10629455fa3d387a"
   "#download-the-samples":
     "acd5cada85475a9b"
   "#where-the-policy-lives":
@@ -90,6 +90,7 @@ Nơi không đọc được thì không cho phép loại nào.
 Kết nối thuộc một loại bị bỏ khỏi danh sách sẽ đóng ngay.
 
 Mỗi mẫu đều có danh sách này: trong hồ sơ Mac, xóa `disableRemoteAccess` và hai dòng chú thích bao quanh danh sách; trên Windows, bật **Allow only some kinds of remote access** và ghi mỗi loại trên một dòng; với tệp, xóa `disableRemoteAccess` khỏi `managed-policy.json` và thêm `remote-access.json` vào `managed-policy.d`.
+Trên Windows, đặt chính sách đó thành **Disabled** sẽ để lại một danh sách trống, không cho phép loại nào; hãy đặt thành **Not Configured** để bỏ danh sách.
 
 ## Tải các mẫu {#download-the-samples}
 

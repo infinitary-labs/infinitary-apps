@@ -5,7 +5,7 @@ source:
   "#what-you-can-turn-off":
     "76b616b8e61f2914"
   "#allow-only-some-kinds-of-remote-connection":
-    "40fe13e4919b8940"
+    "10629455fa3d387a"
   "#download-the-samples":
     "acd5cada85475a9b"
   "#where-the-policy-lives":
@@ -90,6 +90,7 @@ description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原
 某種類型一旦不在清單中，它的連線會立即關閉。
 
 每個範例都帶有這份清單：在 Mac 描述檔中，刪除 `disableRemoteAccess` 以及清單前後那兩行註解；在 Windows 上，啟用 **Allow only some kinds of remote access**，每行填一種類型；使用檔案時，從 `managed-policy.json` 刪除 `disableRemoteAccess`，並把 `remote-access.json` 加到 `managed-policy.d`。
+在 Windows 上，把這項原則設為 **已停用** 會留下空的清單，不允許任何種類；設為 **尚未設定** 即可取消清單。
 
 ## 下載範例 {#download-the-samples}
 

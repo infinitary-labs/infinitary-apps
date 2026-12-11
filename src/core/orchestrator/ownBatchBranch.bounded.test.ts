@@ -11,10 +11,12 @@ import { MERGE_CARD_WORDS } from "./mergeCardSteps";
 
 // Bounded check of the rule INF-11955's fix sets, which the captain started ("Start the fix
 // now") after INF-10458 opened a pull request of its own from a new branch in a project that
-// merges in batches: in such a project a change opens a pull request of its own only as a
-// stacked change, whose base is a branch other than the one work goes into; otherwise the
-// task's own branch joins its batch and every other branch is refused - whichever computer
-// runs the task, whether or not the branch is named, and however the base is written.
+// merges in batches: in such a project a branch other than the task's own opens a pull request
+// of its own only as a stacked change, whose base is a branch other than the one work goes
+// into, and is otherwise refused - whichever computer runs the task, whether or not the branch
+// is named, and however the base is written. The task's own branch joins its batch unless an
+// explicit base sends it to a pull request of its own, as a held batch's fix measured from the
+// default branch does (changePublication.test.ts owns that route).
 //
 // Every case below runs on the real change delivery (`open_change` and `show_merge_card`),
 // with a stand-in host that records each pull request it opens; the expected outcome is
@@ -49,10 +51,13 @@ type Outcome = "batch" | "opened" | "refused";
 /** The rule, as the captain's approved fix states it; naming the branch changes nothing. */
 function expected(kind: Kind, base: Base): { outcome: Outcome; words?: string } {
   const branch = kind === "own" ? OWN : OTHER;
+  if (kind === "own")
+    return base === "none"
+      ? { outcome: "batch", words: BATCH_OPEN_WORDS.confirmed(OWN) }
+      : { outcome: "opened" };
   if (base === "stacked") return { outcome: "opened" };
   if (base === "unreadable")
     return { outcome: "refused", words: BATCH_OPEN_WORDS.workBranchUnread("main", UNREAD) };
-  if (kind === "own") return { outcome: "batch", words: BATCH_OPEN_WORDS.confirmed(OWN) };
   return {
     outcome: "refused",
     words:

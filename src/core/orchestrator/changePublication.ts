@@ -548,12 +548,11 @@ export class ChangePublication {
     const own = branch === record.branch;
     const base = input.base?.trim() || undefined;
     // A stacked change opens a pull request of its own whatever its branch is
-    // called; a base that is the branch work goes into stacks nothing, so in a
-    // project that merges in batches it neither passes the refusal below nor
-    // takes the own branch off the batch route. A failed read of that branch
-    // refuses rather than counting as stacked.
-    let stacked = Boolean(base) && !this.context.ownBatch(taskId, "own");
-    if (base && !stacked)
+    // called; for another branch than the task's own, in a project that merges
+    // in batches, a base that is the branch work goes into stacks nothing, and
+    // a failed read of that branch refuses rather than counting as stacked.
+    let stacked = Boolean(base);
+    if (!own && base && this.context.ownBatch(taskId, "own"))
       try {
         stacked = base !== (await this.context.workBranch(located.repo, forge, record));
       } catch (caught) {
@@ -573,7 +572,7 @@ export class ChangePublication {
       // branch from the computer that runs the task at the task's own ref
       // for it (INF-2490).
       const read = own || !record.deviceId ? branch : await this.otherBranchHome(record, branch);
-      const batched = own && !stacked ? this.context.ownBatch(taskId, "own") : undefined;
+      const batched = own && !base ? this.context.ownBatch(taskId, "own") : undefined;
       const dir = this.context.projectDir(record.repoId, record.repoDir);
       const existing = await forge.changeFor(branch);
       if (selectedRequest !== undefined && existing?.number !== selectedRequest)

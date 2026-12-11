@@ -53,7 +53,7 @@ To change it, the crewmate calls again with it as a reference and a new path.
 ## The picture session
 
 `runCodexImage` opens a one-turn Pi session with no tools of its own, from the drive's root so no path of a working copy leaves with it, told only `IMAGE_INSTRUCTION`; its one prompt is the crewmate's prompt, with the reference pictures attached.
-The session, its runtime proxy and its run are the ones Codex web search uses (`src/core/pi/hostedToolSession.ts`); the proxy rewrites each request body (`imagePayload`): the hosted `image_generation` tool as its one tool, with model `gpt-image-2`, `output_format` `png` and the asked background and size; `tool_choice` `required`; and `store` false, so nothing is kept with the provider.
+The session, its runtime proxy and its run are the ones Codex web search uses (`src/core/pi/hostedToolSession.ts`); the proxy rewrites each request body (`imagePayload`): the hosted `image_generation` tool as its one tool, with model `gpt-image-2`, `output_format` `png` and the asked background and size, which the backend may answer with another size; `tool_choice` `required`; and `store` false, so nothing is kept with the provider.
 Pi drops hosted-tool items from the assistant message, so the proxy reads the provider's own stream events (`ImageCapture`): the picture is the base64 `result` of the finished `image_generation_call` item.
 An error in the stream is read by its code only: a moderation refusal, a limit, an unsupported request or a plan without image generation each have fixed words.
 A call takes at most 5 minutes (`IMAGE_TIMEOUT_MS`).

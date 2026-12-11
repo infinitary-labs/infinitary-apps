@@ -34,7 +34,8 @@ export const GENERATE_IMAGE_TOOL = crewmateTool({
     ),
     size: Type.Optional(
       stringEnum(IMAGE_SIZES, {
-        description: "Width x height in pixels; auto lets the model pick.",
+        description:
+          "Width x height in pixels to ask for; the model may make another size, which the answer gives. auto lets the model pick.",
       }),
     ),
     background: Type.Optional(

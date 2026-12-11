@@ -211,7 +211,7 @@ export function setup(
     /** The branch a placed task's working copy has checked out there, wired as the app wires it. */
     checkedOut?: CheckedOut;
     /** The computer's move of a placed task's branch mark (`ChangeDeliveryOptions`' `adoptBranch`). */
-    adoptBranch?: (taskId: string, from: string, to: string) => Promise<void>;
+    adoptBranch?: (taskId: string, from: string, to: string, restore?: boolean) => Promise<void>;
     /** Enterprise forge hosts registered with the app. */
     knownHosts?: () => readonly KnownForgeHost[];
     /** One forge per project, by its origin, where a test names more than one project. */

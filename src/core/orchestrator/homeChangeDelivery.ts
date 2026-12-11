@@ -163,7 +163,7 @@ export function startHomeChangeDelivery({
     bringBranchHome: (taskId, strict, branch) => placed.bringBranchHome(taskId, strict, branch),
     checkedOut: (taskId) => placed.checkedOut(taskId),
     unpushed: (taskId, pushed) => placed.unpushed(taskId, pushed),
-    adoptBranch: (taskId, from, to) => placed.adoptBranch(taskId, from, to),
+    adoptBranch: (taskId, from, to, restore) => placed.adoptBranch(taskId, from, to, restore),
     verifyValidationEvidence: (taskId) =>
       later.supervisor().reportIntake.verifyValidationEvidence(taskId),
     proofDir: (taskId) => crewmateCardPicturesDir(paths, taskId),

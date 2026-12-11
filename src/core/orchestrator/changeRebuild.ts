@@ -31,6 +31,9 @@ export const REBUILD_WORDS = {
     "Rebuild declaration refused: the task's record changed while the declaration was read. Read the task's change with check_change, then declare again. Nothing moved.",
   bindings: (branch: string, why: string) =>
     `Rebuild declaration refused: the task's working copy could not take ${branch} as the task's branch: ${why} Nothing moved.`,
+  /** Replaces a refusal's closing "Nothing moved." when the working copy's marks could not go back. */
+  notRestored: (own: string, branch: string, why: string) =>
+    `The task's record still names ${own}, but its working copy could not put the task's mark and remote back on ${own} from ${branch}: ${why} Until they are back, that working copy reads ${branch} as the task's branch: declare the rebuild again once the working copy can be reached, or report this to the first mate.`,
   approved: (branch: string) =>
     `Rebuild declaration refused: the captain's merge approval stands on ${branch}, and the move would leave it naming a branch that is no longer the task's. Deliver the approved version, or report the rebuild to the first mate, who can end the approval. Nothing moved.`,
   moved: (from: string, head: string | undefined, to: string) =>
@@ -109,27 +112,34 @@ export async function declareRebuild(
   };
   const before = refusal();
   if (before) return { refused: before };
-  const adopt = (from: string, to: string) =>
+  const adopt = (from: string, to: string, restore = false) =>
     read.deviceId
-      ? (options.adoptBranch?.(read.id, from, to) ??
+      ? (options.adoptBranch?.(read.id, from, to, restore) ??
         Promise.reject(new Error("This app cannot reach the task's working copy there.")))
-      : localAdopt(read, from, to);
+      : localAdopt(read, from, to, restore);
+  // The repository's marks go back to the branch the record still names,
+  // after a move refused partway or a refusal that arrived during it; an
+  // undo that fails is named in place of "Nothing moved.".
+  const undone = async (refused: string): Promise<{ refused: string }> => {
+    const failed = await adopt(branch, own, true).then(
+      () => undefined,
+      (caught: unknown) => (caught instanceof Error ? caught.message : String(caught)),
+    );
+    return {
+      refused: failed
+        ? `${refused.replace(/ Nothing moved\.$/, "")} ${REBUILD_WORDS.notRestored(own, branch, failed)}`
+        : refused,
+    };
+  };
   try {
     await adopt(own, branch);
   } catch (caught) {
-    return {
-      refused: REBUILD_WORDS.bindings(
-        branch,
-        caught instanceof Error ? caught.message : String(caught),
-      ),
-    };
+    return undone(
+      REBUILD_WORDS.bindings(branch, caught instanceof Error ? caught.message : String(caught)),
+    );
   }
   const after = refusal();
-  if (after) {
-    // The repository's marks go back to the branch the record still names.
-    await adopt(branch, own).catch(() => undefined);
-    return { refused: after };
-  }
+  if (after) return undone(after);
   options.tasks.delivery.moveOwnBranch(read.id, {
     to: branch,
     ...(formerHead ? { formerHead } : {}),
@@ -139,10 +149,15 @@ export async function declareRebuild(
 }
 
 /** The task's working copy on this Mac: its repository's marks move (`adoptTaskBranch`). */
-async function localAdopt(record: TaskRecord, from: string, to: string): Promise<void> {
+async function localAdopt(
+  record: TaskRecord,
+  from: string,
+  to: string,
+  restore: boolean,
+): Promise<void> {
   const cwd = record.worktreeDir;
   if (!cwd) throw new Error("The task has no working copy here.");
   const common = await git(cwd, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
   const repoDir = basename(common) === ".git" ? dirname(common) : common;
-  await adoptTaskBranch({ repoDir, cwd, taskId: record.id, from, to });
+  await adoptTaskBranch({ repoDir, cwd, taskId: record.id, from, to, restore });
 }

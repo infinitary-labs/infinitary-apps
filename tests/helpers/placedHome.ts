@@ -397,7 +397,7 @@ export function startPlacedHome(options: {
         forgeFor,
         bringBranchHome: (taskId, strict, branch) => placed.bringBranchHome(taskId, strict, branch),
         checkedOut: (taskId) => placed.checkedOut(taskId),
-        adoptBranch: (taskId, from, to) => placed.adoptBranch(taskId, from, to),
+        adoptBranch: (taskId, from, to, restore) => placed.adoptBranch(taskId, from, to, restore),
         presentations: new ChangePresentations({
           tasks,
           mediaDir: (taskId) => crewmateCardPicturesDir(paths, taskId),

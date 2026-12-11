@@ -660,9 +660,10 @@ export class WorkingCopies {
   /**
    * The task's work was rebuilt on `to`, which its working copy here has
    * checked out (`inf:working-copy:adopt-branch`): the mark and the task's
-   * own remote move to it from `from` (`adoptTaskBranch`).
+   * own remote move to it from `from` (`adoptTaskBranch`); `restore`
+   * undoes a move the home's record did not take.
    */
-  adoptBranch(task: string, from: string, to: string): Promise<void> {
+  adoptBranch(task: string, from: string, to: string, restore = false): Promise<void> {
     return this.serial(task, async () => {
       if (!this.has(task)) throw new Error("No working copy is here for this task.");
       const workspace = await this.workspace.workspaceAt(checked(task));
@@ -673,6 +674,7 @@ export class WorkingCopies {
         taskId: task,
         from,
         to,
+        restore,
       });
     });
   }

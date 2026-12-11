@@ -672,7 +672,7 @@ export class PlacedCopies {
    * from `from` (`adoptTaskBranch`). Throws in words when that computer is
    * out of reach or lacks the order.
    */
-  async adoptBranchThere(taskId: string, from: string, to: string): Promise<void> {
+  async adoptBranchThere(taskId: string, from: string, to: string, restore = false): Promise<void> {
     const deviceId = this.options.tasks.get(taskId)?.deviceId;
     if (!deviceId) throw new Error("The task has no working copy on another computer.");
     if (!this.options.devices.inReach(deviceId))
@@ -682,7 +682,15 @@ export class PlacedCopies {
         "The computer holding the task's working copy needs an Infinitary update before it can move the task to another branch.",
       );
     await this.ask(deviceId, "inf:working-copy:adopt-branch", [
-      { orderId: `adopt-branch:${from}:${to}`, task: taskId, from, to },
+      // Stamped per attempt: a computer answers an order id it already applied
+      // from memory, and the same move can be asked again after an undo.
+      {
+        orderId: `adopt-branch:${from}:${to}:${this.options.now()}`,
+        task: taskId,
+        from,
+        to,
+        ...(restore ? { restore } : {}),
+      },
     ]);
   }
 

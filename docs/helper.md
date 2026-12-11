@@ -1062,6 +1062,7 @@ The home's own working copies and each computer's that runs work go by the same 
   It also names the branch's former names, oldest first, as the branch's own log records each `git branch -m` (`checkedOut.renamedFrom`, `renamedFrom`), so the home can tell the task's own branch under a new name from another branch the crewmate checked out (docs/forge.md, "Batches of your own"); a computer without the change sends none.
 - **A rebuilt branch.**
   `inf:working-copy:adopt-branch` moves the task's mark and its own remote from `from` to `to`, the branch the working copy has checked out, when the crewmate declares its work rebuilt there; `from` stays as an ordinary branch, which the task's close here leaves alone (`WorkingCopies.adoptBranch`, `adoptTaskBranch`; docs/forge.md, "A rebuild on a new branch").
+  With `restore` it undoes such a move the home did not record, the rebuilt branch still checked out.
   It refuses, changing nothing, a `to` that is not checked out or that another task's mark names; asked again once done, it changes nothing.
   A home sends it only to a computer that lists `working-copy-adopt-branch`.
 - **Keeping and deleting.**

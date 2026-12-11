@@ -64,7 +64,7 @@ function rebuiltStory(base: string, head: string): ChangePresentationDraft {
 const REBUILT = "inf/footer-rebuilt";
 
 describe("a placed task whose builder rebuilt its work on a new branch", () => {
-  it("moves the computer's mark of the task's branch with it, brings the new branch home and keeps the old one there", async () => {
+  it("moves the computer's mark of the task's branch with it each time, brings the new branch home and keeps the old one there", async () => {
     const project = await gitProject();
     const at = await world(() => project.forge(Buffer.alloc(0)));
     const home = at.home();
@@ -82,6 +82,35 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     await git(work, ["switch", "--quiet", "-c", REBUILT, project.main]);
     writeFileSync(join(work, "footer.html"), "<footer>blue</footer>\n");
     const tip = await commit(work, "feat: a blue footer");
+
+    // A declaration is one turn of the builder's, the working copy as it left it.
+    const declared = async (branch: string) => {
+      model([
+        {
+          tools: [
+            {
+              name: "check_change",
+              args: { rebuild: { branch, evidence: "Rebuilt the footer." } },
+            },
+          ],
+        },
+        { text: "Declared." },
+      ]);
+      const before = api.requests.length;
+      await home.supervisor.steer.steerCrewmate("t-rb", `Declare the rebuild on ${branch}.`);
+      await expect.poll(() => api.requests.length - before).toBe(2);
+      await expect.poll(() => home.tasks.get("t-rb")?.activity).toBe("idle");
+      return said(api.requests[before + 1]);
+    };
+    // The same move asked twice reaches the computer twice: the work went back to the old
+    // branch between them, so an answer kept from the first would leave the mark there.
+    expect(await declared(REBUILT)).toContain(
+      `Moved this task's change from ${old} to ${REBUILT}.`,
+    );
+    await git(work, ["switch", "--quiet", old]);
+    expect(await declared(old)).toContain(`Moved this task's change from ${REBUILT} to ${old}.`);
+    expect(await git(clone, ["config", "--get", `branch.${old}.infinitaryTask`])).toBe("t-rb");
+    await git(work, ["switch", "--quiet", REBUILT]);
 
     const steps: Step[] = [
       {

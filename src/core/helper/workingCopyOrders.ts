@@ -165,7 +165,7 @@ export async function workingCopyOrder<H extends CopyingConversation>(
         break;
       case "inf:working-copy:adopt-branch": {
         const [adopt] = request as WorkOrderRequest<"inf:working-copy:adopt-branch">;
-        await copies.adoptBranch(held.task, adopt.from, adopt.to);
+        await copies.adoptBranch(held.task, adopt.from, adopt.to, adopt.restore === true);
         answer = { ok: true };
         break;
       }

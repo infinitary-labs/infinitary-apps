@@ -288,6 +288,18 @@ describe("the Windows policy templates", () => {
     expect(allowedRemoteKinds(strictestOf<typeof POLICY_KEY_RULES>([source]))).toEqual([
       ...REMOTE_KINDS,
     ]);
+    // On a computer that had the list, the same entry empties its key, and
+    // `reg query /s` prints the key with no value under it, as a Windows
+    // Server 2025 run of the editor's Disabled showed.
+    const hadList = sourceOf(
+      "windows-machine",
+      location,
+      registryObject(
+        `${regAnswer("HKEY_LOCAL_MACHINE", writes)}\r\n${location}\\allowRemoteAccess\r\n\r\n`,
+        location,
+      ),
+    );
+    expect(hadList).toEqual(source);
   });
 
   it("name only keys this version knows", () => {

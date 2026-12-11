@@ -651,6 +651,9 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     if (installing || inFlight) return { ok: false, failed: m.updateAlreadyInstalling() };
     if (options.upgradeCask) {
       // What the cask offers is what its upgrade installs: the home's version or a newer one.
+      // Only its own cask upgrades: under a policy that locks another channel the
+      // offer is that channel's cask, which is not installed here.
+      if (caskChannel && caskChannel !== channelNow()) return cannotFollow("package-manager");
       const status = await checkNow();
       const offered = status.latestVersion;
       if (!status.updateAvailable || !offered || isNewerVersion(version, offered))
@@ -694,7 +697,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     try {
       if (options.upgradeCask) {
         await beforeReplace();
-        await options.upgradeCask(upgradeCommandFor(channelNow(), tapNow()));
+        await options.upgradeCask(upgradeCommandFor(caskChannel ?? channelNow(), tapNow()));
       } else if (wanted.download && linux?.package && options.installLinux) {
         await options.installLinux(
           {
@@ -797,7 +800,7 @@ export type InstalledUpdateCheckerOptions = {
    * Runs a Homebrew copy's cask upgrade command (`runCaskUpgrade` by
    * default); a test stands in a scratch `brew` so the real one never runs.
    */
-  runCask?: (command: string) => Promise<void>;
+  runCask?: (command: string, options: CaskUpgradeOptions) => Promise<void>;
   fetchImpl?: typeof fetch;
   /**
    * The crew's work on this computer, saved before an update replaces the
@@ -967,7 +970,12 @@ export function createInstalledUpdateChecker(
     : brew
       ? {
           upgradeCask: async (command: string) => {
-            await (options.runCask ?? runCaskUpgrade)(command);
+            const bundle = appBundleOf(process.execPath);
+            await (options.runCask ?? runCaskUpgrade)(
+              command,
+              bundle ? { reopen: { pid: process.pid, app: bundle } } : {},
+            );
+            // Still running: the cask did not quit it, so it starts again on what brew installed.
             brew();
           },
         }
@@ -1037,15 +1045,87 @@ export function createInstalledUpdateChecker(
   return checker;
 }
 
+export type CaskUpgradeOptions = {
+  /** This person's own environment, `hostEnv()` unless a test stands in. */
+  env?: NodeJS.ProcessEnv;
+  /**
+   * The app to open again once the upgrade finished and its process `pid`
+   * has ended: the cask quits the app while it replaces it.
+   */
+  reopen?: { pid: number; app: string; waitSeconds?: number };
+};
+
+/**
+ * The shell that runs the upgrade, apart from the app: the cask's own quit
+ * of the app (its `uninstall quit:`) must not end the upgrade with it, so
+ * it runs in a session of its own, ignores the hang-up and the broken pipe
+ * of an app that ended, and sends brew's output nowhere, since brew writing
+ * to that pipe would fail. It says brew's exit on its one line, then opens
+ * the app again once its process ended, as a quit by the cask leaves it.
+ */
+// i18n-exempt: a shell script, never shown to a person
+const CASK_UPGRADE_SCRIPT = `trap '' PIPE HUP
+(eval "$INFINITARY_CASK_COMMAND") >/dev/null 2>&1
+status=$?
+echo "upgraded $status"
+if [ "$status" -eq 0 ] && [ -n "$INFINITARY_REOPEN_APP" ]; then
+  i=0
+  while [ "$i" -lt "$INFINITARY_REOPEN_WAIT" ]; do
+    if ! kill -0 "$INFINITARY_REOPEN_PID" 2>/dev/null; then open "$INFINITARY_REOPEN_APP"; break; fi
+    sleep 1
+    i=$((i + 1))
+  done
+fi
+exit "$status"`;
+
 /**
  * Runs a Homebrew cask's upgrade command in this person's own environment,
- * rejecting, with what the command names, when it did not finish.
+ * answering once brew ended and rejecting, with what the command names,
+ * when it did not finish. The shell goes on after the app quits, and opens
+ * it again (`reopen`).
  */
-export function runCaskUpgrade(command: string, env: NodeJS.ProcessEnv = hostEnv()): Promise<void> {
+export function runCaskUpgrade(command: string, options: CaskUpgradeOptions = {}): Promise<void> {
   return new Promise((resolve, reject) => {
-    const failed = () => reject(new UpdateInstallProblem(m.updateCaskFailed({ command })));
-    const child = spawn("/bin/sh", ["-c", command], { env, stdio: "ignore" });
-    child.once("error", failed);
-    child.once("exit", (code) => (code === 0 ? resolve() : failed()));
+    let answered = false;
+    const answer = (ok: boolean) => {
+      if (answered) return;
+      answered = true;
+      if (ok) resolve();
+      else reject(new UpdateInstallProblem(m.updateCaskFailed({ command })));
+    };
+    const { reopen } = options;
+    const child = spawn("/bin/sh", ["-c", CASK_UPGRADE_SCRIPT], {
+      env: {
+        ...(options.env ?? hostEnv()),
+        INFINITARY_CASK_COMMAND: command,
+        ...(reopen
+          ? {
+              INFINITARY_REOPEN_APP: reopen.app,
+              INFINITARY_REOPEN_PID: String(reopen.pid),
+              INFINITARY_REOPEN_WAIT: String(reopen.waitSeconds ?? 60),
+            }
+          : {}),
+      },
+      detached: true,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    let said = "";
+    child.stdout?.on("data", (chunk: Buffer) => {
+      said += chunk.toString();
+      const ended = /upgraded (\d+)/.exec(said);
+      if (!ended) return;
+      answer(ended[1] === "0");
+      // The shell outlives this answer while it waits to open the app again.
+      child.stdout?.destroy();
+      child.unref();
+    });
+    child.once("error", () => answer(false));
+    child.once("exit", () => answer(false));
   });
+}
+
+/** The `.app` folder a Mac program runs from, or null for one outside a bundle. */
+export function appBundleOf(execPath: string): string | null {
+  const at = execPath.indexOf(".app/");
+  return at === -1 ? null : execPath.slice(0, at + ".app".length);
 }

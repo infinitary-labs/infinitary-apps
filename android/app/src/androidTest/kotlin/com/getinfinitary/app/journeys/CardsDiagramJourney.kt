@@ -1,8 +1,9 @@
 package com.getinfinitary.app.journeys
 
 import android.graphics.Bitmap
-import android.graphics.Point
 import android.graphics.Rect
+import android.view.MotionEvent
+import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiSelector
@@ -70,12 +71,17 @@ class CardsDiagramJourney : Journey() {
         facts.check("A pinch enlarges the map") {
             // Two fingers part around the box, which a pinch zooms about: one around the cover's middle, as the iPhone's,
             // takes a box at this narrow screen's side off its edge.
-            val at = Point(fitted.centerX(), fitted.centerY())
-            val pinched = device.findObject(UiSelector().className("android.webkit.WebView"))
-                .performTwoPointerGesture(
-                    Point(at.x, at.y - PINCH_FROM), Point(at.x, at.y + PINCH_FROM),
-                    Point(at.x, at.y - PINCH_TO), Point(at.x, at.y + PINCH_TO), PINCH_STEPS,
-                )
+            val middleX = fitted.exactCenterX()
+            val middleY = fitted.exactCenterY()
+            fun finger(side: Int) = Array(PINCH_STEPS + 1) { step ->
+                MotionEvent.PointerCoords().apply {
+                    x = middleX
+                    y = middleY + side * (PINCH_FROM + (PINCH_TO - PINCH_FROM) * step / PINCH_STEPS.toFloat())
+                    pressure = 1f
+                    size = 1f
+                }
+            }
+            val pinched = device.findObject(UiSelector().className("android.webkit.WebView")).performMultiPointerGesture(finger(-1), finger(1))
             assertTrue("The phone took the pinch", pinched)
             if (!CardNodes.waitUntil(WAIT_MS) { (inner()?.width() ?: 0) > fitted.width() * 1.3 }) {
                 val drawn = still()
@@ -129,15 +135,16 @@ class CardsDiagramJourney : Journey() {
                 var light: Bitmap? = null
                 facts.check("Turned, the cover refits the map on its side") {
                     assertTrue("Turned, the app shows the layout read before the turn", device.displayWidth > device.displayHeight)
-                    val anyBox = { inCover { it.className != "WebView" && it.label.isNotEmpty() && it.visible }?.bounds }
+                    val anyBox = { inCoverPage { it.className == "TextView" && it.label.isNotEmpty() }?.bounds }
                     if (!CardNodes.waitUntil(WAIT_MS) { val frame = coverFrame(); val one = anyBox(); frame != null && one != null && frame.contains(one) && frame.width() > frame.height() })
                         fail("Turning refits the map: ${anyBox()} in ${coverFrame()}\n${tree()}")
                     light = still()
                     picture("5-cover-on-its-side-light")
                 }
                 facts.check("The cover follows the phone into dark") {
+                    val shown = light ?: still()
                     device.executeShellCommand("cmd uimode night yes")
-                    if (!CardNodes.waitUntil(WAIT_MS) { drawing().let { it != null && light != null && !it.sameAs(light) } })
+                    if (!CardNodes.waitUntil(WAIT_MS) { drawing().let { it != null && shown != null && !it.sameAs(shown) } })
                         fail("The cover follows the phone into dark\n${tree()}")
                     still()
                     picture("5-cover-on-its-side-dark")
@@ -150,6 +157,9 @@ class CardsDiagramJourney : Journey() {
         }
 
         facts.check("Done closes the cover and the card's map stands where the cover left it") {
+            // A turn rebuilds the activity, the card's own body under the cover with it; Done waits for that body's map to
+            // draw again, as the iPhone's turn back waits for the cover's box to settle.
+            if (!CardNodes.waitUntil(REACH_MS) { underCover { it.label == part } != null }) fail("The card's map never drew again under the cover\n${tree()}")
             tap(By.text("Done"))
             assertTrue("Done closes the cover\n${dump()}", waitForGone(By.text(COVER_TITLE)))
             val handed = { CardNodes.topmost(instrumentation).firstOrNull { it.className == "Button" && it.label == part }?.bounds }
@@ -165,6 +175,21 @@ class CardsDiagramJourney : Journey() {
         val nodes = CardNodes.topmost(instrumentation)
         if (nodes.none { it.label == COVER_TITLE }) return null
         return nodes.firstOrNull(test)
+    }
+
+    /** The node of the cover's page, its web view's own, that `test` names. */
+    private fun inCoverPage(test: (CardNode) -> Boolean): CardNode? {
+        val nodes = CardNodes.topmost(instrumentation)
+        if (nodes.none { it.label == COVER_TITLE }) return null
+        return nodes.dropWhile { it.className != "WebView" }.drop(1).firstOrNull(test)
+    }
+
+    /** The node of the app's window under the cover that `test` names, or null while no cover shows. */
+    private fun underCover(test: (CardNode) -> Boolean): CardNode? {
+        val nodes = CardNodes.read(instrumentation).filter { it.window == AccessibilityWindowInfo.TYPE_APPLICATION }
+        val top = nodes.maxOfOrNull { it.layer } ?: return null
+        if (nodes.none { it.layer == top && it.label == COVER_TITLE }) return null
+        return nodes.firstOrNull { it.layer < top && test(it) }
     }
 
     /** The cover's page: its web view, which fills the cover under the head. */
@@ -216,8 +241,8 @@ class CardsDiagramJourney : Journey() {
         /** About five milliseconds a step: 240 pixels over a second and a half. */
         const val DRAG_STEPS = 300
         /** Each finger's distance from the box as the pinch starts and ends: a pinch to two and two fifths as large. */
-        const val PINCH_FROM = 25
-        const val PINCH_TO = 60
+        const val PINCH_FROM = 25f
+        const val PINCH_TO = 60f
         /** About five milliseconds a step. */
         const val PINCH_STEPS = 40
     }

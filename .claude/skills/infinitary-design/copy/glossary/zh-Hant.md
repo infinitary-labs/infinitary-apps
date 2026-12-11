@@ -27,8 +27,8 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Always allow (secrets approval button) | 一律允許 | Saves one exact run for any task. |
 | Always use | 一律使用 | The setting that sends all crew work to one model; quoted as「一律使用」in sentences. |
 | Appearance | 外觀 | Standard. |
-| Approves secret uses (switch) | 核准使用機密 | The computer's Settings → Devices should show the same words. |
 | approval mode (`allowedApprovalModes`, what Crew actions picks) | 核准模式 | The administrator guide's word for Full access, Automatic review and Ask first together. |
+| Approves secret uses (switch) | 核准使用機密 | The computer's Settings → Devices should show the same words. |
 | Ask first | 先問過你 | a Crew actions mode |
 | Asks first | 先問過你 | Warmer than 先詢問 and still short. |
 | audit log / audit event (sent to an organization's collector) | 稽核日誌 / 稽核事件 | Taiwan's 稽核, as Microsoft Taiwan writes it; 審計 reads as mainland. |

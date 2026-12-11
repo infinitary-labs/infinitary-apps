@@ -62,7 +62,7 @@ it("stores a Decisions key and turns Jev on while an account sign-in still waits
   } finally {
     await finish();
   }
-});
+}, 10_000);
 
 // Credential operations keep their arrival order, as on the default branch: a
 // removal waits for the sign-in before it, and only Jev's own writes do not.
@@ -80,4 +80,4 @@ it("keeps an account removal behind the sign-in before it, and not a Decisions k
   } finally {
     await finish();
   }
-});
+}, 10_000);

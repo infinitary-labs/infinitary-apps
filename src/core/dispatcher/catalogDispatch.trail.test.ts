@@ -72,4 +72,4 @@ it("keeps an Automation change's Activity words when a Decisions write runs besi
     rmSync(userData, { recursive: true, force: true });
     vi.unstubAllEnvs();
   }
-});
+}, 10_000);

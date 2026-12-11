@@ -98,8 +98,10 @@ export class ReportSorting {
     // check-back, and 27 of its 42 rounds read no new code.
     const open = builder !== undefined && this.core.openReviewOf(builder.id) !== undefined;
     const hands = open && this.answers(task.id, declared, turn.closingText === true);
-    if (builder && open && !hands)
-      returned = this.core.reviews.answerReturn(builder, false) ?? "none";
+    if (builder && open && !hands) {
+      const held = this.core.reviews.answerReturn(builder, false);
+      if (held === "held" || held === "backlog") returned = held;
+    }
     if (builder && hands) {
       try {
         returned = await this.core.reviews.returnToReview(builder, report);

@@ -347,8 +347,9 @@ describe("INF-11899 part G: one gap is asked on one card at a time", () => {
     const card = await builderGapCard(h);
     const before = JSON.stringify(h.permissions());
     expect(() => firstmateCard(h)).toThrow(
-      `${GAP_IDS[0]} is already asked on card ${card.id}, which is still up.`,
+      `${GAP_IDS[0]} is already asked on card ${card.id}, which is still up, and the captain answers it there.`,
     );
+    expect(() => firstmateCard(h)).not.toThrow("That card is yours");
     expect(() => firstmateCard(h)).toThrow(
       `Gap requests a card can ask now: ${GAP_IDS.slice(1).join(", ")} (version ${FIRST.slice(0, 7)}). Already asked on a card still up, where the captain answers: ${GAP_IDS[0]} on ${card.id}.`,
     );
@@ -369,7 +370,25 @@ describe("INF-11899 part G: one gap is asked on one card at a time", () => {
         actions: [ACCEPT, HOLD],
         validationDecision: { request: GAP_IDS[0] as string, action: ACCEPT.id },
       }),
-    ).rejects.toThrow(`${GAP_IDS[0]} is already asked on card ${cardId}, which is still up.`);
+    ).rejects.toThrow(
+      `${GAP_IDS[0]} is already asked on card ${cardId}, which is still up, and the captain answers it there.`,
+    );
+    // A second card of the first mate's own may be told to revise its first;
+    // with every gap asked, the route names where, not a gap to record.
+    const second = () =>
+      h.supervisor.addFirstmateCard({
+        title: "Proceed without the outgoing check?",
+        body: "<p>Tick the check that may go ahead.</p>",
+        actions: [ACCEPT, HOLD],
+        taskId: h.taskId,
+        id: "fm-outgoing-gap",
+        validationDecision: { request: GAP_IDS[0] as string, action: ACCEPT.id },
+      });
+    expect(second).toThrow("That card is yours: revise it, or close it and ask the gap here.");
+    expect(second).toThrow(
+      `Already asked on a card still up, where the captain answers: ${GAP_IDS.map((id) => `${id} on ${cardId}`).join(", ")}.`,
+    );
+    expect(second).not.toThrow("records an inconclusive run");
     expect(JSON.stringify(h.permissions())).toBe(before);
     h.supervisor.cardActions.act(cardId, ACCEPT.id, "chrome", tickedClick([GAP_IDS[0] as string]));
     await tick();

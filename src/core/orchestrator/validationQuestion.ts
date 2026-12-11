@@ -20,6 +20,8 @@ export type ValidationBinding = { request: string; action: string; gaps?: string
 export type ShownQuestion = {
   id: string | undefined;
   asks: (cardId: string, action: string) => boolean;
+  /** Whether a card is the asker's own, which it may revise or close. */
+  owns: (cardId: string) => boolean;
 };
 
 /** Whether a card on the stack still offers an action. */
@@ -84,7 +86,7 @@ export function refuseValidationBinding(
     )?.decision;
     if (decision && decision.card !== shown.id && shown.asks(decision.card, decision.action))
       throw new Error(
-        `Card refused: ${id} is already asked on card ${decision.card}, which is still up. The captain answers it there; revise or close that card to ask it here instead.`,
+        `Card refused: ${id} is already asked on card ${decision.card}, which is still up, and the captain answers it there.${shown.owns(decision.card) ? " That card is yours: revise it, or close it and ask the gap here." : ""}`,
       );
   }
   if (requests.length <= 1) return;
@@ -219,7 +221,11 @@ export function firstmateGapQuestion(
       throw new Error(
         "Card refused: your card binds only a task's recorded gap requests. A check approval or a validation effect is asked on its builder's own card.",
       );
-    refuseValidationBinding(card, binding, permissions, { id: cardId, asks });
+    refuseValidationBinding(card, binding, permissions, {
+      id: cardId,
+      asks,
+      owns: (other) => other.startsWith("card-fm-"),
+    });
     head ||= permissions[0]?.request.head ?? "";
     // Refused here, before the card goes up, as the builder's card is.
     let state = task.delivery?.liveValidation;
@@ -311,5 +317,5 @@ function gapRoute(
     ([head, ids]) => `${ids.join(", ")} (version ${head.slice(0, 7)})`,
   );
   // i18n-exempt: served only to the first mate's model
-  return ` To accept ${handle}'s proof gaps, show your card with task_id ${task.id} and validation_request naming its recorded gap requests of one version (one as request, the rest in gaps); the captain's click there records the ticked exceptions, as its builder's gap card does.${versions.length ? ` Gap requests a card can ask now: ${versions.join("; ")}.` : " No gap request can be asked now: its builder records an inconclusive run and a gap request first."}${elsewhere.length ? ` Already asked on a card still up, where the captain answers: ${elsewhere.join(", ")}.` : ""}`;
+  return ` To accept ${handle}'s proof gaps, show your card with task_id ${task.id} and validation_request naming its recorded gap requests of one version (one as request, the rest in gaps); the captain's click there records the ticked exceptions, as its builder's gap card does.${versions.length ? ` Gap requests a card can ask now: ${versions.join("; ")}.` : elsewhere.length ? "" : " No gap request can be asked now: its builder records an inconclusive run and a gap request first."}${elsewhere.length ? ` Already asked on a card still up, where the captain answers: ${elsewhere.join(", ")}.` : ""}`;
 }

@@ -5,12 +5,15 @@ import type { CatalogReader, ServedModel } from "../models/servedModels";
 /**
  * The models a Cursor account serves until its first session names the
  * models Grok Build offers that sign-in (docs/cursor-agent-client.md,
- * "The model list"): a few of each family Cursor's plan carries, by the
- * ids and names the program gave in its answer of December 2026. A model
+ * "The model list"): a few of each family Cursor's plan carries, and every
+ * Gemini 4 model, GPT-6.1 Terra and Claude Fable 5.2 (asked for by name),
+ * by the ids and names the program gave in its answer of December 2026. A model
  * Cursor stops offering is refused at the account's first session, which
  * then hands over the program's own list.
  */
 export const CURSOR_AGENT_MODELS: ReadonlyArray<{ id: string; name: string }> = [
+  // i18n-exempt: models' own names
+  { id: "claude-fable-5-2", name: "Claude Fable 5.2" },
   // i18n-exempt: models' own names
   { id: "claude-opus-5-5", name: "Claude Opus 5.5" },
   // i18n-exempt: models' own names
@@ -18,7 +21,15 @@ export const CURSOR_AGENT_MODELS: ReadonlyArray<{ id: string; name: string }> = 
   // i18n-exempt: models' own names
   { id: "gpt-6.2-sol", name: "GPT-6.2 Sol" },
   // i18n-exempt: models' own names
+  { id: "gpt-6.1-terra", name: "GPT-6.1 Terra" },
+  // i18n-exempt: models' own names
   { id: "gemini-4-neon", name: "Gemini 4 Neon" },
+  // i18n-exempt: models' own names
+  { id: "gemini-4-carbon", name: "Gemini 4 Carbon" },
+  // i18n-exempt: models' own names
+  { id: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen" },
+  // i18n-exempt: models' own names
+  { id: "gemini-4-argon", name: "Gemini 4 Argon" },
   // i18n-exempt: models' own names
   { id: "grok-4.7", name: "Grok 4.7" },
   // i18n-exempt: models' own names

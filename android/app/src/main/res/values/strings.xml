@@ -1974,6 +1974,7 @@
     <string name="devicesWindowsDownloadFailed">%1$s could not download the installer for Infinitary %2$s, so nothing changed there.</string>
     <string name="devicesWindowsDownloadMismatch">The installer %1$s downloaded for Infinitary %2$s did not match its published checksum, so nothing changed there.</string>
     <string name="devicesWindowsInstallThere">Ask again later, or install Infinitary %2$s on %1$s, and it carries on with the new version.</string>
+    <string name="devicesWindowsInstallerUnreachable">The release downloads could not be reached to find the Windows installer for Infinitary %1$s, so nothing changed there.</string>
     <string name="devicesWindowsNoInstaller">No Windows installer is published for Infinitary %1$s, so nothing changed there.</string>
     <string name="devicesWorkCopyGone">%1$s no longer had the copy of Infinitary its work started from, so its work now starts from the Infinitary installed there.</string>
     <string name="devicesWorkSavedByNewer">A newer Infinitary saved this work, so this version leaves it as it is. Install that newer Infinitary here to carry on.</string>

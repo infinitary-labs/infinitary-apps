@@ -1696,6 +1696,7 @@
 "devicesWindowsDownloadFailed" = "%1$@ n’a pas pu télécharger le programme d’installation d’Infinitary %2$@ : rien n’a changé là-bas.";
 "devicesWindowsDownloadMismatch" = "Le programme d’installation qu’%1$@ a téléchargé pour Infinitary %2$@ ne correspondait pas à sa somme de contrôle publiée : rien n’a changé là-bas.";
 "devicesWindowsInstallThere" = "Redemandez plus tard, ou installez Infinitary %2$@ sur %1$@, qui continuera avec la nouvelle version.";
+"devicesWindowsInstallerUnreachable" = "Les téléchargements de la version étaient injoignables pour trouver l’installateur Windows d’Infinitary %1$@, donc rien n’a changé là-bas.";
 "devicesWindowsNoInstaller" = "Aucun programme d’installation Windows n’est publié pour Infinitary %1$@ : rien n’a changé là-bas.";
 "devicesWorkCopyGone" = "%1$@ n’avait plus la copie d’Infinitary à partir de laquelle son travail démarrait, donc son travail démarre maintenant depuis l’Infinitary installé là-bas.";
 "devicesWorkSavedByNewer" = "Une version plus récente d’Infinitary a enregistré ce travail, donc cette version le laisse tel quel. Installez ici cette version plus récente d’Infinitary pour continuer.";

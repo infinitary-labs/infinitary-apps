@@ -310,6 +310,7 @@
   "devicesWindowsDownloadFailed": "{device} 無法下載 Infinitary {version} 的安裝程式，所以那邊沒有任何變化。",
   "devicesWindowsDownloadMismatch": "{device} 下載的 Infinitary {version} 安裝程式與發布的校驗碼不一致，所以那邊沒有任何變化。",
   "devicesWindowsInstallThere": "稍後再試，或在 {device} 上安裝 Infinitary {version}，它會在新版本上繼續。",
+  "devicesWindowsInstallerUnreachable": "無法連上發行版本的下載來尋找 Infinitary {version} 的 Windows 安裝程式，因此那裡沒有任何變更。",
   "devicesWindowsNoInstaller": "Infinitary {version} 沒有發布 Windows 安裝程式，所以那邊沒有任何變化。",
   "devicesWorkCopyGone": "{device} 上已經沒有它的工作原先啟動的那份 Infinitary 副本，所以它的工作現在從那裡安裝的 Infinitary 啟動。",
   "devicesWorkSavedByNewer": "這份工作由較新版本的 Infinitary 儲存，所以這個版本不會更動它。請在這裡安裝那個較新的 Infinitary 以繼續。"

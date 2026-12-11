@@ -310,6 +310,7 @@
   "devicesWindowsDownloadFailed": "{device} không tải được trình cài đặt của Infinitary {version}, nên ở đó không có gì thay đổi.",
   "devicesWindowsDownloadMismatch": "Trình cài đặt {device} tải về cho Infinitary {version} không khớp với mã kiểm tra đã phát hành, nên ở đó không có gì thay đổi.",
   "devicesWindowsInstallThere": "Hãy yêu cầu lại sau, hoặc cài Infinitary {version} trên {device}, và nó sẽ tiếp tục với phiên bản mới.",
+  "devicesWindowsInstallerUnreachable": "Không thể truy cập nơi tải bản phát hành để tìm trình cài đặt Windows của Infinitary {version}, nên không có gì thay đổi ở đó.",
   "devicesWindowsNoInstaller": "Chưa có trình cài đặt Windows nào được phát hành cho Infinitary {version}, nên ở đó không có gì thay đổi.",
   "devicesWorkCopyGone": "{device} không còn bản sao Infinitary mà công việc của máy bắt đầu từ đó, nên công việc hiện sẽ khởi chạy từ bản Infinitary đã cài đặt ở đó.",
   "devicesWorkSavedByNewer": "Một phiên bản Infinitary mới hơn đã lưu công việc này, nên phiên bản này giữ nguyên như vậy. Hãy cài đặt phiên bản Infinitary mới hơn đó tại đây để tiếp tục."

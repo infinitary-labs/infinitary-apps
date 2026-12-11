@@ -160,13 +160,25 @@ export class ComputerConnectionUpdates {
     const home = this.options.home?.app ?? "";
     const windowsRefused = (first: string): never =>
       refused("failed", [first, m.devicesWindowsInstallThere({ device: label, version: home })]);
-    const installer = windows ? ((await this.options.download?.(device)) ?? null) : null;
-    if (windows && !installer)
-      return windowsRefused(m.devicesWindowsNoInstaller({ version: home }));
     if (!windows && !runsThisApp && !(this.options.canSend?.(device) ?? false))
       return refuse("cannot-send");
 
+    // Updating from before the lookup, so a second order while it waits is refused as busy.
     this.host.updating.add(device.id);
+    let installer: UpdateDownload | null = null;
+    if (windows) {
+      let first: string | undefined;
+      try {
+        installer = (await this.options.download?.(device)) ?? null;
+        if (!installer) first = m.devicesWindowsNoInstaller({ version: home });
+      } catch {
+        first = m.devicesWindowsInstallerUnreachable({ version: home });
+      }
+      if (first !== undefined) {
+        this.host.updating.delete(device.id);
+        return windowsRefused(first);
+      }
+    }
     // Listening before it is asked, so its return is never missed.
     let sentBytes = false;
     let legacyPackage = false;

@@ -1770,6 +1770,7 @@ public enum PhoneMessages {
     public static func `devicesWindowsDownloadFailed`(`device`: String, `version`: String) -> String { PhoneWords.format("devicesWindowsDownloadFailed", [`device`, `version`]) }
     public static func `devicesWindowsDownloadMismatch`(`device`: String, `version`: String) -> String { PhoneWords.format("devicesWindowsDownloadMismatch", [`device`, `version`]) }
     public static func `devicesWindowsInstallThere`(`device`: String, `version`: String) -> String { PhoneWords.format("devicesWindowsInstallThere", [`device`, `version`]) }
+    public static func `devicesWindowsInstallerUnreachable`(`version`: String) -> String { PhoneWords.format("devicesWindowsInstallerUnreachable", [`version`]) }
     public static func `devicesWindowsNoInstaller`(`version`: String) -> String { PhoneWords.format("devicesWindowsNoInstaller", [`version`]) }
     public static func `devicesWorkCopyGone`(`device`: String) -> String { PhoneWords.format("devicesWorkCopyGone", [`device`]) }
     public static func `devicesWorkSavedByNewer`() -> String { PhoneWords.format("devicesWorkSavedByNewer", []) }
@@ -8912,6 +8913,7 @@ extension PhoneWords {
         "devicesWindowsDownloadFailed": ["device", "version"],
         "devicesWindowsDownloadMismatch": ["device", "version"],
         "devicesWindowsInstallThere": ["device", "version"],
+        "devicesWindowsInstallerUnreachable": ["version"],
         "devicesWindowsNoInstaller": ["version"],
         "devicesWorkCopyGone": ["device"],
         "devicesWorkSavedByNewer": [],

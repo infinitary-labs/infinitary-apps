@@ -1905,6 +1905,7 @@
     <string name="devicesWindowsDownloadFailed">%1$s 無法下載 Infinitary %2$s 的安裝程式，所以那邊沒有任何變化。</string>
     <string name="devicesWindowsDownloadMismatch">%1$s 下載的 Infinitary %2$s 安裝程式與發布的校驗碼不一致，所以那邊沒有任何變化。</string>
     <string name="devicesWindowsInstallThere">稍後再試，或在 %1$s 上安裝 Infinitary %2$s，它會在新版本上繼續。</string>
+    <string name="devicesWindowsInstallerUnreachable">無法連上發行版本的下載來尋找 Infinitary %1$s 的 Windows 安裝程式，因此那裡沒有任何變更。</string>
     <string name="devicesWindowsNoInstaller">Infinitary %1$s 沒有發布 Windows 安裝程式，所以那邊沒有任何變化。</string>
     <string name="devicesWorkCopyGone">%1$s 上已經沒有它的工作原先啟動的那份 Infinitary 副本，所以它的工作現在從那裡安裝的 Infinitary 啟動。</string>
     <string name="devicesWorkSavedByNewer">這份工作由較新版本的 Infinitary 儲存，所以這個版本不會更動它。請在這裡安裝那個較新的 Infinitary 以繼續。</string>

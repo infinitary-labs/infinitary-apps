@@ -57,3 +57,25 @@ it("finds an rpm where the builds file publishes this version's, and none for a 
   // A kind with no file of its own on the release is read from the builds file alone.
   expect(requests.every((url) => url === BUILDS_URL)).toBe(true);
 });
+
+// The Careful review of the Windows PC update: a release lookup that could
+// not reach the downloads is not a version with no Windows installer.
+it("rejects a Windows installer lookup that cannot reach the release downloads, and answers null for one that published none", async () => {
+  const dir = join(scratchDir("infinitary-far-windows-"), "builds");
+  const unreachable = new FarBuilds({
+    own: () => null,
+    chip: "arm64",
+    published: new PublishedBuilds({
+      version,
+      dir,
+      buildsUrl: BUILDS_URL,
+      fetchImpl: async () => {
+        throw new TypeError("fetch failed");
+      },
+    }),
+  });
+  await expect(unreachable.windowsInstaller()).rejects.toThrow(
+    "The release downloads could not be reached.",
+  );
+  expect(await farBuilds().builds.windowsInstaller()).toBeNull();
+});

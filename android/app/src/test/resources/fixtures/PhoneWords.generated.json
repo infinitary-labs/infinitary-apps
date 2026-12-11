@@ -1776,6 +1776,7 @@
   {"said":{"m":"devicesWindowsDownloadFailed","a":{"device":"‹device›","version":"‹version›"}},"words":"‹device› could not download the installer for Infinitary ‹version›, so nothing changed there."},
   {"said":{"m":"devicesWindowsDownloadMismatch","a":{"device":"‹device›","version":"‹version›"}},"words":"The installer ‹device› downloaded for Infinitary ‹version› did not match its published checksum, so nothing changed there."},
   {"said":{"m":"devicesWindowsInstallThere","a":{"device":"‹device›","version":"‹version›"}},"words":"Ask again later, or install Infinitary ‹version› on ‹device›, and it carries on with the new version."},
+  {"said":{"m":"devicesWindowsInstallerUnreachable","a":{"version":"‹version›"}},"words":"The release downloads could not be reached to find the Windows installer for Infinitary ‹version›, so nothing changed there."},
   {"said":{"m":"devicesWindowsNoInstaller","a":{"version":"‹version›"}},"words":"No Windows installer is published for Infinitary ‹version›, so nothing changed there."},
   {"said":{"m":"devicesWorkCopyGone","a":{"device":"‹device›"}},"words":"‹device› no longer had the copy of Infinitary its work started from, so its work now starts from the Infinitary installed there."},
   {"said":{"m":"devicesWorkSavedByNewer"},"words":"A newer Infinitary saved this work, so this version leaves it as it is. Install that newer Infinitary here to carry on."},

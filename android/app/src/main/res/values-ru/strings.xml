@@ -2112,6 +2112,7 @@
     <string name="devicesWindowsDownloadFailed">%1$s не удалось скачать установщик Infinitary %2$s, поэтому там ничего не изменилось.</string>
     <string name="devicesWindowsDownloadMismatch">Установщик Infinitary %2$s, скачанный на %1$s, не совпал с опубликованной контрольной суммой, поэтому там ничего не изменилось.</string>
     <string name="devicesWindowsInstallThere">Попросите ещё раз позже или установите Infinitary %2$s на %1$s — работа продолжится в новой версии.</string>
+    <string name="devicesWindowsInstallerUnreachable">Не удалось связаться с загрузками выпуска, чтобы найти установщик Windows для Infinitary %1$s, поэтому там ничего не изменилось.</string>
     <string name="devicesWindowsNoInstaller">Установщик Windows для Infinitary %1$s не опубликован, поэтому там ничего не изменилось.</string>
     <string name="devicesWorkCopyGone">На компьютере %1$s больше не было копии Infinitary, с которой начиналась его работа, поэтому теперь работа запускается с установленного там Infinitary.</string>
     <string name="devicesWorkSavedByNewer">Эту работу сохранил более новый Infinitary, поэтому эта версия оставляет её как есть. Чтобы продолжить, установите здесь эту более новую версию Infinitary.</string>

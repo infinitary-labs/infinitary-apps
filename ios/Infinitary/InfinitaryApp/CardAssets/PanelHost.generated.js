@@ -61723,6 +61723,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Ask again later, or install Infinitary ${version2} on ${device}, and it carries on with the new version.`;
   }
+  function devicesWindowsInstallerUnreachable(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الوصول إلى تنزيلات الإصدار للعثور على مثبّت Windows لـ Infinitary ${version2}، لذلك لم يتغيّر شيء هناك.`;
+      case "de":
+        return `Die Release-Downloads waren nicht erreichbar, um das Windows-Installationsprogramm für Infinitary ${version2} zu finden, daher hat sich dort nichts geändert.`;
+      case "es":
+        return `No se pudo acceder a las descargas de la versión para encontrar el instalador de Windows de Infinitary ${version2}, así que ahí no cambió nada.`;
+      case "fr":
+        return `Les téléchargements de la version étaient injoignables pour trouver l’installateur Windows d’Infinitary ${version2}, donc rien n’a changé là-bas.`;
+      case "ja":
+        return `Infinitary ${version2} の Windows インストーラーを探すためにリリースのダウンロードにアクセスできなかったため、そこでは何も変わっていません。`;
+      case "ko":
+        return `Infinitary ${version2}의 Windows 설치 프로그램을 찾으려 했지만 릴리스 다운로드에 연결할 수 없어서 그곳에서는 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `Não foi possível acessar os downloads da versão para encontrar o instalador do Windows do Infinitary ${version2}, então nada mudou lá.`;
+      case "ru":
+        return `Не удалось связаться с загрузками выпуска, чтобы найти установщик Windows для Infinitary ${version2}, поэтому там ничего не изменилось.`;
+      case "vi":
+        return `Không thể truy cập nơi tải bản phát hành để tìm trình cài đặt Windows của Infinitary ${version2}, nên không có gì thay đổi ở đó.`;
+      case "zh-Hans":
+        return `无法访问发布版本的下载以查找 Infinitary ${version2} 的 Windows 安装程序，因此那里没有任何更改。`;
+      case "zh-Hant":
+        return `無法連上發行版本的下載來尋找 Infinitary ${version2} 的 Windows 安裝程式，因此那裡沒有任何變更。`;
+      case "en-XA":
+        return `[Ţĥé ŕéļéášé ðöŵñļöáðš çöûļð ñöţ ƀé ŕéáçĥéð ţö ƒîñð ţĥé Ŵîñðöŵš îñšţáļļéŕ ƒöŕ Îñƒîñîţáŕý ${version2}, šö ñöţĥîñĝ çĥáñĝéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The release downloads could not be reached to find the Windows installer for Infinitary ‬${version2}‮, so nothing changed there.‬`;
+    }
+    return `The release downloads could not be reached to find the Windows installer for Infinitary ${version2}, so nothing changed there.`;
+  }
   function devicesWindowsNoInstaller(input2) {
     const version2 = input2.version;
     switch (currentLanguage()) {
@@ -205173,6 +205205,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesWindowsDownloadFailed,
     devicesWindowsDownloadMismatch,
     devicesWindowsInstallThere,
+    devicesWindowsInstallerUnreachable,
     devicesWindowsNoInstaller,
     devicesWorkCopyGone,
     devicesWorkSavedByNewer,
@@ -211011,6 +211044,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesWindowsDownloadFailed": ["device", "version"],
     "devicesWindowsDownloadMismatch": ["device", "version"],
     "devicesWindowsInstallThere": ["device", "version"],
+    "devicesWindowsInstallerUnreachable": ["version"],
     "devicesWindowsNoInstaller": ["version"],
     "devicesWorkCopyGone": ["device"],
     "devicesWorkSavedByNewer": [],

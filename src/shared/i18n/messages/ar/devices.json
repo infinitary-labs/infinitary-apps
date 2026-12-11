@@ -325,6 +325,7 @@
   "devicesWindowsDownloadFailed": "لم يتمكن {device} من تنزيل مثبّت Infinitary {version}، لذا لم يتغير شيء هناك.",
   "devicesWindowsDownloadMismatch": "المثبّت الذي نزّله {device} لـ Infinitary {version} لم يطابق المجموع الاختباري المنشور، لذا لم يتغير شيء هناك.",
   "devicesWindowsInstallThere": "اطلب مرة أخرى لاحقًا، أو ثبّت Infinitary {version} على {device}، فيتابع بالإصدار الجديد.",
+  "devicesWindowsInstallerUnreachable": "تعذّر الوصول إلى تنزيلات الإصدار للعثور على مثبّت Windows لـ Infinitary {version}، لذلك لم يتغيّر شيء هناك.",
   "devicesWindowsNoInstaller": "لم يُنشر مثبّت Windows لـ Infinitary {version}، لذا لم يتغير شيء هناك.",
   "devicesWorkCopyGone": "لم تعد نسخة Infinitary التي كان عمل {device} يبدأ منها موجودة، لذا يبدأ عمله الآن من Infinitary المثبّت هناك.",
   "devicesWorkSavedByNewer": "حفظ إصدار أحدث من Infinitary هذا العمل، لذا يتركه هذا الإصدار كما هو. ثبّت هنا ذلك الإصدار الأحدث من Infinitary للمتابعة."

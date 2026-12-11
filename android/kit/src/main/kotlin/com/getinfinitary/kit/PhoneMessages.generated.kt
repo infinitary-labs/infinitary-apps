@@ -1770,6 +1770,7 @@ object PhoneMessages {
     fun `devicesWindowsDownloadFailed`(`device`: String, `version`: String): String = PhoneWords.format("devicesWindowsDownloadFailed", listOf(`device`, `version`))
     fun `devicesWindowsDownloadMismatch`(`device`: String, `version`: String): String = PhoneWords.format("devicesWindowsDownloadMismatch", listOf(`device`, `version`))
     fun `devicesWindowsInstallThere`(`device`: String, `version`: String): String = PhoneWords.format("devicesWindowsInstallThere", listOf(`device`, `version`))
+    fun `devicesWindowsInstallerUnreachable`(`version`: String): String = PhoneWords.format("devicesWindowsInstallerUnreachable", listOf(`version`))
     fun `devicesWindowsNoInstaller`(`version`: String): String = PhoneWords.format("devicesWindowsNoInstaller", listOf(`version`))
     fun `devicesWorkCopyGone`(`device`: String): String = PhoneWords.format("devicesWorkCopyGone", listOf(`device`))
     fun `devicesWorkSavedByNewer`(): String = PhoneWords.format("devicesWorkSavedByNewer", listOf())

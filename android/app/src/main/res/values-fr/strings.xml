@@ -2043,6 +2043,7 @@
     <string name="devicesWindowsDownloadFailed">%1$s n’a pas pu télécharger le programme d’installation d’Infinitary %2$s : rien n’a changé là-bas.</string>
     <string name="devicesWindowsDownloadMismatch">Le programme d’installation qu’%1$s a téléchargé pour Infinitary %2$s ne correspondait pas à sa somme de contrôle publiée : rien n’a changé là-bas.</string>
     <string name="devicesWindowsInstallThere">Redemandez plus tard, ou installez Infinitary %2$s sur %1$s, qui continuera avec la nouvelle version.</string>
+    <string name="devicesWindowsInstallerUnreachable">Les téléchargements de la version étaient injoignables pour trouver l’installateur Windows d’Infinitary %1$s, donc rien n’a changé là-bas.</string>
     <string name="devicesWindowsNoInstaller">Aucun programme d’installation Windows n’est publié pour Infinitary %1$s : rien n’a changé là-bas.</string>
     <string name="devicesWorkCopyGone">%1$s n’avait plus la copie d’Infinitary à partir de laquelle son travail démarrait, donc son travail démarre maintenant depuis l’Infinitary installé là-bas.</string>
     <string name="devicesWorkSavedByNewer">Une version plus récente d’Infinitary a enregistré ce travail, donc cette version le laisse tel quel. Installez ici cette version plus récente d’Infinitary pour continuer.</string>

@@ -1764,6 +1764,7 @@ devicesUpdateWaitingFor	tasks
 devicesWindowsDownloadFailed	device,version	
 devicesWindowsDownloadMismatch	device,version	
 devicesWindowsInstallThere	device,version	
+devicesWindowsInstallerUnreachable	version	
 devicesWindowsNoInstaller	version	
 devicesWorkCopyGone	device	
 devicesWorkSavedByNewer		

@@ -57,7 +57,6 @@ describe("a Windows PC that runs work on an older version", () => {
       system: WINDOWS,
       windowsUpdate: {
         executable: "C:\\Users\\ada\\AppData\\Local\\Programs\\Infinitary\\Infinitary.exe",
-        currentVersion: "0.1.20",
         fetchImpl: site.fetchImpl,
         handOver: async (script) => {
           handedOver.push(script);
@@ -106,7 +105,6 @@ describe("a Windows PC that runs work on an older version", () => {
       system: WINDOWS,
       windowsUpdate: {
         executable: "C:\\Infinitary\\Infinitary.exe",
-        currentVersion: "0.1.20",
         fetchImpl: site.fetchImpl,
         handOver: async () => {
           handedOver = true;
@@ -133,6 +131,43 @@ describe("a Windows PC that runs work on an older version", () => {
       m.devicesWindowsNoInstaller({ version: HOME_APP }),
     );
     expect(at.crew).toEqual([]);
+  });
+
+  it("refuses as unreachable, before its crew is paused, when the release downloads cannot be looked up", async () => {
+    const at = await world({
+      fromAnotherMac: true,
+      download: () => Promise.reject(new Error("The release downloads could not be reached.")),
+    });
+    at.start({ appVersion: "0.1.20", system: WINDOWS });
+    await expect.poll(() => at.view()?.otherVersion?.downloads).toBe(true);
+    await expect(at.computers.update(at.deviceId)).rejects.toThrow(
+      m.devicesWindowsInstallerUnreachable({ version: HOME_APP }),
+    );
+    expect(at.crew).toEqual([]);
+  });
+
+  it("refuses a second update asked while the installer is still looked up", async () => {
+    let found: (download: { url: string; sha256: string } | null) => void = () => {};
+    const lookups: number[] = [];
+    const at = await world({
+      fromAnotherMac: true,
+      download: () => {
+        lookups.push(lookups.length);
+        return new Promise((resolve) => {
+          found = resolve;
+        });
+      },
+    });
+    at.start({ appVersion: "0.1.20", system: WINDOWS });
+    await expect.poll(() => at.view()?.otherVersion?.downloads).toBe(true);
+    const first = at.computers.update(at.deviceId);
+    await expect.poll(() => lookups.length).toBe(1);
+    await expect(at.computers.update(at.deviceId)).rejects.toThrow(
+      "Mac mini is being updated already.",
+    );
+    expect(lookups).toHaveLength(1);
+    found(null);
+    await expect(first).rejects.toThrow(m.devicesWindowsNoInstaller({ version: HOME_APP }));
   });
 
   it("from before the change, is not offered an update: a newer Infinitary is installed there", async () => {

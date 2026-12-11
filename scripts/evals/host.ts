@@ -120,6 +120,7 @@ export async function approvalHost(
   dir: string,
   model: { provider: string; id: string },
   protectedDirs: readonly string[],
+  sourceSeat?: Pick<ModelSession, "prompt" | "subscribe">,
 ) {
   refuseOverlap(dir, protectedDirs);
   const paths = appPathsFor(dir);
@@ -347,9 +348,11 @@ export async function approvalHost(
     open: async (spec) => {
       captured = spec;
       const session = inertSession();
+      if (sourceSeat) session.subscribe = sourceSeat.subscribe;
       session.prompt = async (text) => {
         served.push(text);
         acceptReceived();
+        await sourceSeat?.prompt(text);
       };
       return session;
     },
@@ -627,6 +630,7 @@ export async function approvalHost(
     "from",
     "to",
     "blocked_by",
+    "needs_merge",
     "branch_from",
     "files_from",
     "repo_id",
@@ -720,7 +724,7 @@ export async function approvalHost(
         (args as { read?: unknown } | undefined)?.read !== GUIDE_READ
       )
         return connectedAppState(args);
-      const answer = await tool.run(withoutReadOrigin(actualArgs(args)));
+      const answer = await tool.run(sourceSeat ? actualArgs(args) : withoutReadOrigin(actualArgs(args)));
       await settled();
       return answer;
     },

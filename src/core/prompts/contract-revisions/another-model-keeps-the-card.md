@@ -9,3 +9,12 @@ INF-11647's plan, part ask-keeps-card, approved by the captain: words asking to 
   A stronger-model retry with escalate_from stays for a rejected result, as INF-849 chose.
 
 The core grows by about 30 tokens and update_task's description by about 50.
+
+## Served sentences removed or altered
+
+From `node scripts/served-sentences.ts`, the same for the crewmate and the first mate (the core is shared):
+
+1. prompt
+   - Before: For merging, discarding, a stronger model or unrelated work, close your card and report the captain's words verbatim with needs_firstmate, naming the card's id; the first mate acts.
+   - After: For merging, discarding, a fresh try after they reject the result or unrelated work, close your card and report the captain's words verbatim with needs_firstmate, naming the card's id; the first mate acts.
+   - Mark: moved. "a stronger model" splits in two: a fresh try after a rejected result stays here, and continuing the same work on another model moves to the new sentence before it, "When their words ask to continue this same work on another model, named or described, report them verbatim with needs_firstmate, naming the card's id, and leave the card up: a model switch keeps the task's cards and the captain's unsent picks."

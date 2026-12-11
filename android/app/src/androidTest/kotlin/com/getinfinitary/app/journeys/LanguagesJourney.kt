@@ -167,13 +167,21 @@ class LanguagesJourney : TalkJourney() {
         picture("language-pseudo-appearance")
         // The row by keys: Tab moves from Theme towards Language, and Enter on it opens the system's page.
         fun languageFocused() = runCatching { device.findObject(By.res("settings-language"))?.isFocused == true }.getOrDefault(false)
+        fun focused(): List<String> {
+            val found = mutableListOf<String>()
+            eachNode { node ->
+                if (node.isFocused) found += "${node.viewIdResourceName} \"${node.text ?: node.contentDescription ?: ""}\" ${node.className}"
+                true
+            }
+            return found
+        }
         fact("The keyboard reaches Language and opens the system's language page") {
             requireVisible(By.res("settings-language"))
             // Each theme tile is a stop of its own before Text size and Language.
             repeat(30) {
                 if (!languageFocused()) { device.pressKeyCode(KeyEvent.KEYCODE_TAB); device.waitForIdle() }
             }
-            requireThat(languageFocused(), "The keyboard never reached Language")
+            requireThat(languageFocused(), "The keyboard never reached Language; the focus rests on ${focused()}")
             device.pressEnter()
             requireThat(device.wait(Until.hasObject(By.pkg("com.android.settings")), 20_000), "Enter on Language opened no system Settings")
         }

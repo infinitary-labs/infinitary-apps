@@ -76,7 +76,6 @@ import { CardBrowserActions } from "./cardBrowserActions";
 import { revisionNotice } from "./cardChanges";
 import { crewmateCardId, ownCardId, ownCardShown } from "./cardEmit";
 import type { CardService } from "./cardService";
-import { escapeCardText } from "./cardText";
 import type { CardCaller } from "./cardThreads";
 import { allowsStop, standingAction, standingRefusal, standingStrip, yesStrip } from "./cardYeses";
 import type { TaskRuntime } from "./crewRuntime";
@@ -98,6 +97,7 @@ import { contributionStatusLine, pendingMergeLine } from "./settleWords";
 import { seenBefore, sinceSeenNotice, sinceSeenSection } from "./sinceSeen";
 import {
   refuseValidationBinding,
+  stackAsks,
   validationPermissionsOf,
   validationRequestStrip,
   validationRequestsOf,
@@ -710,6 +710,10 @@ export class CrewmateCards {
             input,
             binding,
             current.delivery?.liveValidation?.permissions ?? [],
+            {
+              id: input.id ? crewmateCardId(task.id, input.id) : undefined,
+              asks: stackAsks(this.host.cards),
+            },
           );
           let state = current.delivery?.liveValidation;
           for (const request of requests)

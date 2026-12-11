@@ -1300,13 +1300,6 @@ export class CardActions {
       .map((task) => ({ key: task.key || task.id, title: task.title }));
   }
 
-  /**
-   * A choice whose author hears nothing of what the card's field sent with
-   * it (`choice-attachments.md`): a merge, a discard or an app card's own
-   * button the app carried out, or a card nobody reads. The first mate is
-   * told once, on a turn of its own, with the words and pictures in it, so
-   * work it files from them can name this card as its source.
-   */
   private gapsDecidedNotice(taskId: string, cardId: string): void {
     const answered = (
       this.core.options.tasks.get(taskId)?.delivery?.liveValidation?.permissions ?? []
@@ -1331,6 +1324,13 @@ export class CardActions {
       });
   }
 
+  /**
+   * A choice whose author hears nothing of what the card's field sent with
+   * it (`choice-attachments.md`): a merge, a discard or an app card's own
+   * button the app carried out, or a card nobody reads. The first mate is
+   * told once, on a turn of its own, with the words and pictures in it, so
+   * work it files from them can name this card as its source.
+   */
   private carriedOut(card: Card, choice: WakeChoice, taskId: string | undefined): void {
     const wake: TypedWake = {
       facts: {

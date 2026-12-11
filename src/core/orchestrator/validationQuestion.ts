@@ -1,13 +1,31 @@
 import { type Card, mergeEffectOf, requestWriteEffectOf, settleEffectOf } from "@shared/cards";
 import { VALIDATION_GAPS_FIELD, type ValidationPermission } from "@shared/liveValidation";
+import { resolveFirstmateCardId } from "../pi/cardTool";
 import type { EmittedCardInput } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
-import { recordValidation as checkValidationTransition } from "../tasks/liveValidation";
+import {
+  recordValidation as checkValidationTransition,
+  standingGap,
+} from "../tasks/liveValidation";
 import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 
 /** A card's binding to recorded validation requests (`emit_card.validation_request`). */
 export type ValidationBinding = { request: string; action: string; gaps?: string[] };
+
+/**
+ * The card a validation question goes up as: its id once shown, when it
+ * revises one, and whether a card on the stack still offers an action.
+ */
+export type ShownQuestion = {
+  id: string | undefined;
+  asks: (cardId: string, action: string) => boolean;
+};
+
+/** Whether a card on the stack still offers an action. */
+export function stackAsks(cards: { get(id: string): Card | undefined }): ShownQuestion["asks"] {
+  return (cardId, action) => cards.get(cardId)?.actions.some((item) => item.id === action) ?? false;
+}
 
 export function validationRequestsOf(binding: { request: string; gaps?: string[] }): string[] {
   return [binding.request, ...(binding.gaps ?? [])];
@@ -37,6 +55,7 @@ export function refuseValidationBinding(
   card: { actions: readonly Pick<Card["actions"][number], "id" | "effect">[]; body: string },
   binding: ValidationBinding,
   permissions: readonly ValidationPermission[],
+  shown: ShownQuestion,
 ): void {
   if (
     card.actions.some((action) => {
@@ -56,6 +75,18 @@ export function refuseValidationBinding(
       "The validation approval must be an ordinary decision action, not a merge or another effect.",
     );
   const requests = validationRequestsOf(binding);
+  // A request keeps one decision binding (`recordValidation`), so binding it
+  // again from another card would leave the first card's checklist live
+  // while its click records nothing: the gap stays with the card asking it.
+  for (const id of requests) {
+    const decision = permissions.find(
+      (item) => item.request.id === id && item.state === "requested",
+    )?.decision;
+    if (decision && decision.card !== shown.id && shown.asks(decision.card, decision.action))
+      throw new Error(
+        `Card refused: ${id} is already asked on card ${decision.card}, which is still up. The captain answers it there; revise or close that card to ask it here instead.`,
+      );
+  }
   if (requests.length <= 1) return;
   if (
     new Set(requests).size !== requests.length ||
@@ -167,6 +198,7 @@ export function firstmateGapQuestion(
   tasks: Pick<TaskService, "get" | "delivery">,
   card: EmittedCardInput,
   now: number,
+  asks: ShownQuestion["asks"],
 ): { body: string; record: (cardId: string, offer: Card | undefined) => void } | undefined {
   const binding = card.validationDecision;
   if (!binding) return undefined;
@@ -178,30 +210,43 @@ export function firstmateGapQuestion(
   const task = tasks.get(taskId);
   if (!task || TaskService.isClosed(task))
     throw new Error("Card refused: that task is closed, so no gap of its waits on the captain.");
-  const permissions = validationPermissionsOf(task, validationRequestsOf(binding));
-  if (permissions.some((permission) => permission.request.kind !== "gap"))
-    throw new Error(
-      "Card refused: your card binds only a task's recorded gap requests. A check approval or a validation effect is asked on its builder's own card.",
-    );
-  refuseValidationBinding(card, binding, permissions);
-  const head = task.delivery?.validationHead ?? permissions[0]?.request.head ?? "";
-  // Refused here, before the card goes up, as the builder's card is.
-  let state = task.delivery?.liveValidation;
-  for (const permission of permissions)
-    state = checkValidationTransition(
-      state,
-      {
-        kind: "decision",
-        request: permission.request.id,
-        card: card.id ?? "pending",
-        action: binding.action,
-      },
-      { head, deviceId: task.deviceId ?? null, at: now, decision: { offer: "pending" } },
-    );
+  const cardId = card.id ? resolveFirstmateCardId(card.id) : undefined;
+  let head = task.delivery?.validationHead ?? "";
+  let permissions: ValidationPermission[];
+  try {
+    permissions = validationPermissionsOf(task, validationRequestsOf(binding));
+    if (permissions.some((permission) => permission.request.kind !== "gap"))
+      throw new Error(
+        "Card refused: your card binds only a task's recorded gap requests. A check approval or a validation effect is asked on its builder's own card.",
+      );
+    refuseValidationBinding(card, binding, permissions, { id: cardId, asks });
+    head ||= permissions[0]?.request.head ?? "";
+    // Refused here, before the card goes up, as the builder's card is.
+    let state = task.delivery?.liveValidation;
+    for (const permission of permissions)
+      state = checkValidationTransition(
+        state,
+        {
+          kind: "decision",
+          request: permission.request.id,
+          card: cardId ?? "pending",
+          action: binding.action,
+        },
+        {
+          head,
+          deviceId: task.deviceId ?? null,
+          at: now,
+          decision: { offer: "pending" },
+        },
+      );
+  } catch (error) {
+    // The builder-voiced refusals name the first mate's own way forward.
+    throw new Error(`${(error as Error).message}${gapRoute(task, asks)}`);
+  }
   const label = card.actions.find((action) => action.id === binding.action)?.label;
   return {
     body: `${card.body}${validationRequestStrip(permissions, label ?? binding.action)}`,
-    record: (cardId, offer) => {
+    record: (shownId, offer) => {
       if (!offer?.offerId) throw new Error("The validation decision has no kept offer.");
       for (const permission of permissions)
         tasks.delivery.recordLiveValidation(
@@ -209,7 +254,7 @@ export function firstmateGapQuestion(
           {
             kind: "decision",
             request: permission.request.id,
-            card: cardId,
+            card: shownId,
             action: binding.action,
           },
           {
@@ -227,14 +272,44 @@ export function firstmateGapQuestion(
 /**
  * INF-11899 part G: an override's proof hold records no live-validation
  * gap, and words on a card bound to nothing accept none, so an override
- * naming the proof hold names the one route that does, with the task's
- * gap requests still waiting on the captain.
+ * naming the proof hold names the one route that does.
  */
-export function gapAcceptanceRoute(task: Pick<TaskRecord, "id" | "key" | "delivery">): string {
-  const waiting = (task.delivery?.liveValidation?.permissions ?? [])
-    .filter((item) => item.request.kind === "gap" && item.state === "requested")
-    .map((item) => item.request.id);
-  const handle = task.key || task.id;
+export function gapAcceptanceRoute(
+  task: Pick<TaskRecord, "id" | "key" | "delivery">,
+  asks: ShownQuestion["asks"],
+): string {
   // i18n-exempt: served only to the first mate in update_task's answer
-  return ` An override records no live-validation gap. To accept ${handle}'s proof gaps, show your card with task_id ${task.id} and validation_request naming its recorded gap requests (one as request, the rest in gaps); the captain's click there records the ticked exceptions, as its builder's gap card does.${waiting.length ? ` Its gap requests waiting now: ${waiting.join(", ")}.` : ` It has no gap request waiting now: its builder records an inconclusive run and a gap request first.`}`;
+  return ` An override records no live-validation gap.${gapRoute(task, asks)}`;
+}
+
+/**
+ * The route to accept a task's gaps, naming only the gaps a card could bind
+ * now: still standing, asked on no open card, by version, since one card
+ * asks about the gaps of one version.
+ */
+function gapRoute(
+  task: Pick<TaskRecord, "id" | "key" | "delivery">,
+  asks: ShownQuestion["asks"],
+): string {
+  const state = task.delivery?.liveValidation;
+  const byVersion = new Map<string, string[]>();
+  const elsewhere: string[] = [];
+  for (const item of state?.permissions ?? []) {
+    if (item.request.kind !== "gap" || item.state !== "requested" || !state) continue;
+    if (!standingGap(state, item)) continue;
+    if (item.decision && asks(item.decision.card, item.decision.action)) {
+      elsewhere.push(`${item.request.id} on ${item.decision.card}`);
+      continue;
+    }
+    byVersion.set(item.request.head, [
+      ...(byVersion.get(item.request.head) ?? []),
+      item.request.id,
+    ]);
+  }
+  const handle = task.key || task.id;
+  const versions = [...byVersion].map(
+    ([head, ids]) => `${ids.join(", ")} (version ${head.slice(0, 7)})`,
+  );
+  // i18n-exempt: served only to the first mate's model
+  return ` To accept ${handle}'s proof gaps, show your card with task_id ${task.id} and validation_request naming its recorded gap requests of one version (one as request, the rest in gaps); the captain's click there records the ticked exceptions, as its builder's gap card does.${versions.length ? ` Gap requests a card can ask now: ${versions.join("; ")}.` : " No gap request can be asked now: its builder records an inconclusive run and a gap request first."}${elsewhere.length ? ` Already asked on a card still up, where the captain answers: ${elsewhere.join(", ")}.` : ""}`;
 }

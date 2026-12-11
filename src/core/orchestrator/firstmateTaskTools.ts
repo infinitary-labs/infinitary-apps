@@ -22,7 +22,7 @@ import { startedReply } from "./replyLine";
 import { RepositoryMoves } from "./repositoryMoves";
 import { intoChecker } from "./taskInto";
 import type { ActionAuthority } from "./turnSources";
-import { gapAcceptanceRoute } from "./validationQuestion";
+import { gapAcceptanceRoute, stackAsks } from "./validationQuestion";
 import { handOffShape, mergeFromWaits, UNSAFE_DATA_READER_ANSWERS } from "./workShape";
 
 export type FirstmateTaskToolsHost = {
@@ -711,7 +711,9 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             );
         // INF-11899 part G: no override records a task's proof gaps; the
         // captain accepts them on a card bound to them, which the refusal names.
-        const gapRoute = input.holds.includes("proof") ? gapAcceptanceRoute(record) : "";
+        const gapRoute = input.holds.includes("proof")
+          ? gapAcceptanceRoute(record, stackAsks(supervisor.cards))
+          : "";
         if (!cited.ok) return `${cited.text}${gapRoute}`;
         const said = {
           words: cited.words,

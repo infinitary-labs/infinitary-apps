@@ -143,6 +143,21 @@ function tickedClick(ticked: string[]) {
   return { answers: [{ name: VALIDATION_GAPS_FIELD, values: ticked, changed: true }] };
 }
 
+/** The builder's own gap card for the outgoing check, as it goes up beside its turn's end. */
+async function builderGapCard(h: Awaited<ReturnType<typeof gapsRecorded>>) {
+  const title = "Proceed without the outgoing check?";
+  await h.specs[0]?.onCard?.({
+    title,
+    body: "<p>You chose no more live trials, so this check has no live run.</p>",
+    actions: [ACCEPT, HOLD],
+    validationDecision: { request: GAP_IDS[0] as string, action: ACCEPT.id },
+  });
+  await endTurn(h.crewmate, h.taskId, "The outgoing check's gap waits on your answer.");
+  const card = h.supervisor.cards.snapshot().find((entry) => entry.title === title);
+  if (!card) throw new Error("the gap card did not go up");
+  return card;
+}
+
 describe("INF-11899 part G: the captain accepts a task's proof gaps on the first mate's card", () => {
   it("records the ticked gaps on the task, keeps the rest held, and tells the builder", async () => {
     const h = await gapsRecorded();
@@ -177,7 +192,7 @@ describe("INF-11899 part G: the captain accepts a task's proof gaps on the first
     );
   });
 
-  it("refuses a first mate card naming no task, a request that is not a gap, or a merge beside it", async () => {
+  it("refuses a first mate card naming no task, a request that is not a gap or not on the task, or a merge beside it", async () => {
     const h = await gapsRecorded();
     await h.report("The check needs your approval.", undefined, {
       validation: {
@@ -204,6 +219,14 @@ describe("INF-11899 part G: the captain accepts a task's proof gaps on the first
         validationDecision: { request: "check-peer", action: ACCEPT.id },
       }),
     ).toThrow("binds only a task's recorded gap requests");
+    // A refusal once the task is named carries the way to ask its gaps.
+    expect(() =>
+      h.supervisor.addFirstmateCard({
+        ...card,
+        taskId: h.taskId,
+        validationDecision: { request: "gap-unknown", action: ACCEPT.id },
+      }),
+    ).toThrow(`Gap requests a card can ask now: ${GAP_IDS.join(", ")}`);
     expect(() =>
       h.supervisor.addFirstmateCard({
         ...card,
@@ -256,27 +279,15 @@ describe("INF-11899 part G: the captain accepts a task's proof gaps on the first
     expect(answer).toContain(
       `show your card with task_id ${h.taskId} and validation_request naming its recorded gap requests`,
     );
-    expect(answer).toContain(`Its gap requests waiting now: ${GAP_IDS.join(", ")}.`);
+    expect(answer).toContain(
+      `Gap requests a card can ask now: ${GAP_IDS.join(", ")} (version ${FIRST.slice(0, 7)}).`,
+    );
     expect(GAP_IDS.map((id) => h.stateOf(id))).toEqual(["requested", "requested", "requested"]);
     expect(h.tasks.get(h.taskId)?.delivery?.override).toBeUndefined();
   });
 });
 
 describe("INF-11899 part G: a builder's commit keeps its waiting gap card while the gap stands", () => {
-  async function builderGapCard(h: Awaited<ReturnType<typeof gapsRecorded>>) {
-    const title = "Proceed without the outgoing check?";
-    await h.specs[0]?.onCard?.({
-      title,
-      body: "<p>You chose no more live trials, so this check has no live run.</p>",
-      actions: [ACCEPT, HOLD],
-      validationDecision: { request: GAP_IDS[0] as string, action: ACCEPT.id },
-    });
-    await endTurn(h.crewmate, h.taskId, "The outgoing check's gap waits on your answer.");
-    const card = h.supervisor.cards.snapshot().find((entry) => entry.title === title);
-    if (!card) throw new Error("the gap card did not go up");
-    return card;
-  }
-
   /** The builder's fix: a commit its next report reads as the task's version. */
   function commitFix(h: Awaited<ReturnType<typeof gapsRecorded>>) {
     vi.mocked(h.workspace.branchHead).mockResolvedValue(FIX);
@@ -313,5 +324,55 @@ describe("INF-11899 part G: a builder's commit keeps its waiting gap card while 
     expect(h.supervisor.cards.shown(card.id)?.title).toBe(
       "This validation question needs a new answer",
     );
+  });
+});
+
+describe("INF-11899 part G: one gap is asked on one card at a time", () => {
+  const firstmateCard = (h: Awaited<ReturnType<typeof gapsRecorded>>) =>
+    h.supervisor.addFirstmateCard({
+      title: "Proceed without the live checks?",
+      body: "<p>Tick the checks that may go ahead without live proof.</p>",
+      actions: [ACCEPT, HOLD],
+      taskId: h.taskId,
+      validationDecision: {
+        request: GAP_IDS[0] as string,
+        action: ACCEPT.id,
+        gaps: GAP_IDS.slice(1),
+      },
+    });
+
+  it("refuses the first mate's card for a gap the builder's card is asking, and that card's click still records it", async () => {
+    // INF-10458: the builder's gap card was up when the first mate asked about the same checks.
+    const h = await gapsRecorded();
+    const card = await builderGapCard(h);
+    const before = JSON.stringify(h.permissions());
+    expect(() => firstmateCard(h)).toThrow(
+      `${GAP_IDS[0]} is already asked on card ${card.id}, which is still up.`,
+    );
+    expect(() => firstmateCard(h)).toThrow(
+      `Gap requests a card can ask now: ${GAP_IDS.slice(1).join(", ")} (version ${FIRST.slice(0, 7)}). Already asked on a card still up, where the captain answers: ${GAP_IDS[0]} on ${card.id}.`,
+    );
+    expect(JSON.stringify(h.permissions())).toBe(before);
+    h.supervisor.cardActions.act(card.id, ACCEPT.id, "chrome");
+    await tick();
+    expect(h.stateOf(GAP_IDS[0] as string)).toBe("approved");
+  });
+
+  it("refuses the builder's card for a gap the first mate's card is asking, and that card's click still records it", async () => {
+    const h = await gapsRecorded();
+    const cardId = firstmateCard(h);
+    const before = JSON.stringify(h.permissions());
+    await expect(
+      h.specs[0]?.onCard?.({
+        title: "Proceed without the outgoing check?",
+        body: "<p>You chose no more live trials, so this check has no live run.</p>",
+        actions: [ACCEPT, HOLD],
+        validationDecision: { request: GAP_IDS[0] as string, action: ACCEPT.id },
+      }),
+    ).rejects.toThrow(`${GAP_IDS[0]} is already asked on card ${cardId}, which is still up.`);
+    expect(JSON.stringify(h.permissions())).toBe(before);
+    h.supervisor.cardActions.act(cardId, ACCEPT.id, "chrome", tickedClick([GAP_IDS[0] as string]));
+    await tick();
+    expect(h.stateOf(GAP_IDS[0] as string)).toBe("approved");
   });
 });

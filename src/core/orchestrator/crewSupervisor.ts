@@ -82,7 +82,7 @@ import { eventWatchGoneWake } from "./startWakes";
 import { StoryNoteReads } from "./storyNoteReads";
 import { TaskMoves } from "./taskMoves";
 import { TaskPlacement } from "./taskPlacement";
-import { firstmateGapQuestion } from "./validationQuestion";
+import { firstmateGapQuestion, stackAsks } from "./validationQuestion";
 import type { TypedWake } from "./wakes";
 import { WorkPostures } from "./workPosture";
 import { deliverableOf } from "./workShape";
@@ -964,7 +964,12 @@ export class CrewSupervisor {
         input.requiredActions,
       );
     }
-    const gapQuestion = firstmateGapQuestion(this.options.tasks, input, this.now());
+    const gapQuestion = firstmateGapQuestion(
+      this.options.tasks,
+      input,
+      this.now(),
+      stackAsks(this.cards),
+    );
     const id = this.cards.addFirstmateCard(
       gapQuestion ? { ...input, body: gapQuestion.body } : input,
       written,

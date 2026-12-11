@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { HEAD, home, REPO, STORY } from "../../../tests/helpers/ownBatchChangeHome";
 import { insertTask } from "../../../tests/helpers/prCiHarness";
+import { ForgeError } from "../forge";
 import { BATCH_OPEN_WORDS } from "./changePublication";
 import { MERGE_CARD_WORDS } from "./mergeCardSteps";
 
@@ -34,19 +35,21 @@ const STACK = "inf/parser-zones";
 
 type Kind = "own" | "renamed" | "fresh";
 type Where = "this-mac" | "other-computer";
-type Base = "none" | "work" | "padded-work" | "unreadable" | "stacked";
+type Base = "none" | "work" | "padded-work" | "unreadable" | "signed-out" | "stacked";
 const KINDS: Kind[] = ["own", "renamed", "fresh"];
 const WHERES: Where[] = ["this-mac", "other-computer"];
-const BASES: Base[] = ["none", "work", "padded-work", "unreadable", "stacked"];
+const BASES: Base[] = ["none", "work", "padded-work", "unreadable", "signed-out", "stacked"];
 const BASE_TEXT: Record<Base, string | undefined> = {
   none: undefined,
   work: "main",
   "padded-work": " main ",
   unreadable: "main",
+  "signed-out": "main",
   stacked: STACK,
 };
 
-type Outcome = "batch" | "opened" | "refused";
+// blocked: the host is signed out, which the crewmate reports as a blocker rather than retrying.
+type Outcome = "batch" | "opened" | "refused" | "blocked";
 
 /** The rule, as the captain's approved fix states it; naming the branch changes nothing. */
 function expected(kind: Kind, base: Base): { outcome: Outcome; words?: string } {
@@ -58,6 +61,7 @@ function expected(kind: Kind, base: Base): { outcome: Outcome; words?: string } 
   if (base === "stacked") return { outcome: "opened" };
   if (base === "unreadable")
     return { outcome: "refused", words: BATCH_OPEN_WORDS.workBranchUnread("main", UNREAD) };
+  if (base === "signed-out") return { outcome: "blocked" };
   return {
     outcome: "refused",
     words:
@@ -128,7 +132,9 @@ const outcomeOf = (
     ? "opened"
     : answer.startsWith("Nothing was published")
       ? "refused"
-      : "batch",
+      : answer.includes("Report this as a blocker: the captain signs in")
+        ? "blocked"
+        : "batch",
   words: answer,
 });
 
@@ -137,12 +143,15 @@ describe("in a project that merges in batches, a pull request of its own opens o
     for (const kind of KINDS)
       it(`${kind} branch on ${where}: every name and base`, async () => {
         const mac = where === "this-mac" ? macCopy(kind) : undefined;
-        let cases = 0;
         for (const named of [false, true])
           for (const base of BASES) {
             const { at, branch } = world(kind, where, mac);
             if (base === "unreadable")
               vi.spyOn(at.forge, "defaultBranch").mockRejectedValue(new Error(UNREAD));
+            if (base === "signed-out")
+              vi.spyOn(at.forge, "defaultBranch").mockRejectedValue(
+                new ForgeError("sign-in", "GitHub answered 401 to GET /repos/acme/meter"),
+              );
             const answer = await at.service.publication.open(ID, {
               title: STORY.title,
               presentation: 1,
@@ -159,7 +168,6 @@ describe("in a project that merges in batches, a pull request of its own opens o
             if (want.words) expect(got.words.split("\n\n")[0]).toBe(want.words);
             // Whatever it answered, the task's own branch stays the task's.
             expect(at.tasks.get(ID)?.branch).toBe(OWN);
-            cases += 1;
           }
         // show_merge_card takes no name or base: the own branch joins its batch, any other is refused.
         const { at, branch } = world(kind, where, mac);
@@ -175,6 +183,5 @@ describe("in a project that merges in batches, a pull request of its own opens o
         expect(at.forge.calls.filter((call) => call.startsWith(`openChange ${branch} `))).toEqual(
           [],
         );
-        expect(cases).toBe(BASES.length * 2);
       });
 });

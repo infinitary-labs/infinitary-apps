@@ -556,6 +556,8 @@ export class ChangePublication {
       try {
         stacked = base !== (await this.context.workBranch(located.repo, forge, record));
       } catch (caught) {
+        if (isSignInForgeFailure(caught))
+          return this.openFailure(record, forge, located.repo, caught);
         return BATCH_OPEN_WORDS.workBranchUnread(
           base,
           caught instanceof Error ? caught.message : String(caught),

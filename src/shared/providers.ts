@@ -120,7 +120,7 @@ export type AuthNotice = z.infer<typeof authNoticeSchema>;
  * each have a Firstmate seat of their own (`src/core/orchestrator/seat.ts`);
  * Antigravity runs crewmates only (docs/antigravity-client.md).
  */
-export const backendIdSchema = z.enum(["pi", "claude", "antigravity"]);
+export const backendIdSchema = z.enum(["pi", "claude", "antigravity", "kiro"]);
 export type BackendId = z.infer<typeof backendIdSchema>;
 
 export type ProviderRole = "firstmate" | "crewmate";
@@ -269,6 +269,14 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     accountMode: "spread",
     keySignIn: { site: "OpenCode Console" }, // i18n-exempt: a product's own page name
     crewSearch: null,
+  },
+  {
+    id: "kiro",
+    name: "Kiro", // i18n-exempt: a product's own name
+    tier: "subscription",
+    backend: "kiro",
+    roles: ["firstmate", "crewmate"],
+    accountMode: "spread",
   },
   {
     // Google's own installed Antigravity program, in its mode for other

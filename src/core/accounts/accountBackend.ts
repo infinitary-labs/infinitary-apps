@@ -41,7 +41,8 @@ export type AccountBinding =
   | { via: "own-folder"; configDir: string }
   | { via: "default-login" }
   | { via: "antigravity-login" }
-  | { via: "antigravity-folder"; geminiDir: string };
+  | { via: "antigravity-folder"; geminiDir: string }
+  | { via: "kiro-root"; rootDir: string };
 
 export type AccountStatus = {
   connected: boolean;

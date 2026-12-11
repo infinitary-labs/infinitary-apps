@@ -23,6 +23,7 @@ describe("PROVIDER_CATALOG", () => {
       "kimi-coding",
       "github-copilot",
       "opencode-go",
+      "kiro",
       ANTIGRAVITY_PROVIDER_ID,
       "openrouter",
       BEDROCK_PROVIDER_ID,
@@ -35,6 +36,7 @@ describe("PROVIDER_CATALOG", () => {
       "Kimi Code",
       "Copilot",
       "OpenCode Go",
+      "Kiro",
       "Antigravity",
       "OpenRouter",
       "Amazon Bedrock",
@@ -51,9 +53,15 @@ describe("PROVIDER_CATALOG", () => {
     expect(isOfferedProvider("openrouter")).toBe(true);
   });
 
+  it("routes native Kiro through its own account backend", () => {
+    expect(backendForProvider("kiro")).toBe("kiro");
+    expect(isPiProvider("kiro")).toBe(false);
+  });
+
   it("serves every subscription through Pi, Claude and Antigravity the exceptions (captain, 2026-09-24, 2026-11-11)", () => {
     expect(PROVIDER_CATALOG.filter((entry) => entry.backend !== "pi").map((e) => e.id)).toEqual([
       CLAUDE_PROVIDER_ID,
+      "kiro",
       ANTIGRAVITY_PROVIDER_ID,
     ]);
     // Cursor left: not offered, and a stored account for it is

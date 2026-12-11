@@ -459,7 +459,7 @@ export const LEDGER: Ledger = {
           ),
         ],
         "src/core/routing/router.ts": [merges("accounts-shape", 2)],
-        "src/core/services.ts": [stands("owns", OWN_WIRING, 3)],
+        "src/core/services.ts": [stands("owns", OWN_WIRING, 4)],
       },
     },
     copies: {

@@ -53,11 +53,3 @@ export function withPanelProjects(
   else next[panelId] = [...new Set(projects)];
   return { ...layout, panelProjects: next };
 }
-
-/** The ids in a panel's list that name a project still listed, in the list's order. */
-export function liveProjects(
-  projects: readonly string[],
-  known: ReadonlyMap<string, string>,
-): string[] {
-  return projects.filter((id) => known.has(id));
-}

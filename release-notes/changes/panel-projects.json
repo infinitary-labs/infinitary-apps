@@ -9,7 +9,7 @@
       "picture": {
         "dark": "panel-projects-dark.webp",
         "light": "panel-projects-light.webp",
-        "alt": "Settings, Panels with the Tasks row tagged 1 project and its projects picker open under the row, Selected projects chosen and one project ticked"
+        "alt": "Settings, Panels with the projects picker open under the Tasks row: Selected projects chosen, a search field, Select all shown and Clear, and website ticked in a list of five projects"
       },
       "docsSite": [
         "panels"

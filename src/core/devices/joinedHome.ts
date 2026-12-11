@@ -693,7 +693,6 @@ export class JoinedHome {
     }
   }
 
-  /** The saved color theme when it was chosen on `base`, else null; one that cannot be read is none. */
   /** Each panel's projects as saved beside the look, or null when none are. */
   private panelProjects(): PanelProjects | null {
     const path = join(this.dir, PANEL_PROJECTS_FILE);
@@ -705,6 +704,7 @@ export class JoinedHome {
     }
   }
 
+  /** The saved color theme when it was chosen on `base`, else null; one that cannot be read is none. */
   private colorTheme(base: Appearance["theme"]): string | null {
     const path = join(this.dir, COLOR_THEME_FILE);
     if (!existsSync(path)) return null;

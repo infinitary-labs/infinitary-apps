@@ -774,7 +774,7 @@ Rail overflow follows the measured fold ladder below.
 The window's own controls reach it over `inf:settings:appearance|layout:set`, the first mate over `personalize`, and every write pushes the WHOLE value as `inf:shell:preferences` - the value of the new read-catalog entry `shell.preferences` (`valueFromPush`, like the board), so a pushed value equals a fresh read by construction and the window applies it with no round trip (`renderer/src/app/preferences.ts`: `applyPreferences` seeds the theme, never through `setTheme`, which would write it straight back).
 `PROTOCOL_VERSION` 1.6.0: one core channel, one core push, `settings.getPreferences`/`onPreferences` under the existing key.
 
-**The layout record carries one deviation and one arrangement** (`src/shared/preferences.ts`): `hiddenPanels` (`true` keeps a panel off its rail whatever its data says - the rail is zero-width for it, exactly as if its source were `null`) and `arrangement` (INF-2344), which lists every panel the app knows in each of the four slots, each rail's top and bottom group, top to bottom as the rails draw them.
+**The layout record carries one deviation, one arrangement and each panel's projects** (`src/shared/preferences.ts`): `hiddenPanels` (`true` keeps a panel off its rail whatever its data says - the rail is zero-width for it, exactly as if its source were `null`) and `arrangement` (INF-2344), which lists every panel the app knows in each of the four slots, each rail's top and bottom group, top to bottom as the rails draw them.
 `hiddenPanels` defaults to empty so a Step 0 row still parses.
 The arrangement is the one source of every panel's slot and order: the rails, Settings → Panels, a header drag, a More pick and the first mate's `panel` action all read and write it through `src/shared/panelArrangement.ts`.
 A slot's edge is the end at the window's edge, the top of a top group and the bottom of a bottom group; its middle is the end facing the other group.
@@ -784,7 +784,7 @@ Before the arrangement, a panel's slot came from `placements` and a full rail's 
 `SettingsStore` keeps the arrangement and the More pick in a row of their own, `panel-arrangement`, so an older build still parses the `layout` row it reads (`docs/saved-data-compatibility.md`).
 `placeSidePanels(panels, layout)` applies the arrangement and `hiddenPanels` over every registered panel, returning the placement actually used so the chrome's docking follows a move; the registered contribution is never written back.
 A hidden panel is skipped, not unregistered, so "show tasks again" is a record deletion and nothing re-mounts.
-`panelProjects` lists, per panel, the projects it shows in, with no entry for All projects; under the window's project focus a panel set to other projects leaves its rail as a gathered panel does, its page running (`docs/project-focus.md`, "Panels and the focus").
+`panelProjects` lists, per panel, the projects it shows in, with no entry for All projects; under the window's project focus a panel set to other projects leaves its rail as a panel its own code takes off it does, its page running and out of the More row (`docs/project-focus.md`, "Panels and the focus").
 `SettingsStore` keeps it in its own row, `panel-projects`.
 
 **Surfaces have ids.**

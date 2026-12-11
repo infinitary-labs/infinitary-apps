@@ -227,7 +227,7 @@ describe("Rail", () => {
   });
 
   // INF-12223: under the project filter, a panel set to other projects
-  // leaves its rail as a gathered panel does, its page still running, and
+  // leaves its rail as one its own code takes off does, its page still running, and
   // comes back in place at one of its projects or All projects.
   it("keeps a panel set to other projects off its rail under the project filter, still mounted", () => {
     railStore.hydrate({ ...railStore.layout(), panelProjects: { board: ["proj-site"] } });

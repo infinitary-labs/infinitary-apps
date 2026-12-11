@@ -97,13 +97,16 @@ export function ProjectsPicker({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const group = useId();
-  const first = useRef<HTMLInputElement>(null);
+  const allRadio = useRef<HTMLInputElement>(null);
+  const selectedRadio = useRef<HTMLInputElement>(null);
   // Where focus was when the picker opened, the row or its button, so
   // closing it puts focus back there rather than on the page.
   const opener = useRef<Element | null>(null);
   useEffect(() => {
     opener.current = document.activeElement;
-    if (first.current) focusWithRing(first.current);
+    // The radio checked as it opens, where Space keeps the saved choice rather than switching it.
+    const checked = selectedRadio.current?.checked ? selectedRadio.current : allRadio.current;
+    if (checked) focusWithRing(checked);
   }, []);
   // From the saved list, not the ticks, so a tick never moves a row.
   const ordered = useMemo(() => pickerOrder(projects, saved ?? []), [projects, saved]);
@@ -161,7 +164,7 @@ export function ProjectsPicker({
         </legend>
         <label style={label}>
           <input
-            ref={first}
+            ref={allRadio}
             type="radio"
             name={group}
             data-projects-picker-all=""
@@ -172,6 +175,7 @@ export function ProjectsPicker({
         </label>
         <label style={label}>
           <input
+            ref={selectedRadio}
             type="radio"
             name={group}
             data-projects-picker-selected=""

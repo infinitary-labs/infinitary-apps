@@ -27,7 +27,9 @@ import {
   fallbackRank,
   isDowngrade,
   type PiModelRef,
+  type PreferenceMissKind,
   preferenceMiss,
+  preferenceMissKind,
   type RoutingInput,
   route,
 } from "./routingEngine";
@@ -379,19 +381,29 @@ export class Router {
     options: PreparedRouteOptions,
   ): { usual: RoutePreview; models: { ref: PiModelRef; slots: Slot[]; miss?: string }[] } {
     const { input } = this.inputFor(prompt, shape, options);
-    const models = new Map<string, { ref: PiModelRef; slots: Slot[]; miss?: string }>();
-    for (const placed of input.slotted ?? []) {
-      const key = `${placed.provider}/${placed.id}`;
-      const ref = { provider: placed.provider, id: placed.id };
-      const known = models.get(key);
-      if (known) {
-        if (!known.slots.includes(placed.slot)) known.slots.push(placed.slot);
-        continue;
-      }
+    const models = placedModels(input).map(({ ref, slots }) => {
       const miss = preferenceMiss(input, ref);
-      models.set(key, { ref, slots: [placed.slot], ...(miss ? { miss } : {}) });
-    }
-    return { usual: this.evaluate(prompt, shape, options), models: [...models.values()] };
+      return { ref, slots, ...(miss ? { miss } : {}) };
+    });
+    return { usual: this.evaluate(prompt, shape, options), models };
+  }
+
+  /**
+   * The record's model menu (docs/task-record.md, "The model menu"): each
+   * model a person placed at a level, premium included, that the pool
+   * serves, with which of the ladder's own per-model checks keeps it from
+   * this task now (`preferenceMissKind`), so the menu words why.
+   */
+  switchModels(
+    prompt: string,
+    shape: WorkShape,
+    options: PreparedRouteOptions,
+  ): { ref: PiModelRef; slots: Slot[]; miss?: PreferenceMissKind }[] {
+    const { input } = this.inputFor(prompt, shape, options);
+    return placedModels(input).map(({ ref, slots }) => {
+      const miss = preferenceMissKind(input, ref);
+      return { ref, slots, ...(miss ? { miss } : {}) };
+    });
   }
 
   /** The engine's input for one evaluation, and the facts the record reads beside it. */
@@ -1019,4 +1031,19 @@ export function servedSlots(
     else out.delete(row.taskId);
   }
   return out;
+}
+
+/** Each model placed at a level, once, with every level it is placed at, in the slot record's order. */
+function placedModels(input: RoutingInput): { ref: PiModelRef; slots: Slot[] }[] {
+  const models = new Map<string, { ref: PiModelRef; slots: Slot[] }>();
+  for (const placed of input.slotted ?? []) {
+    const key = `${placed.provider}/${placed.id}`;
+    const known = models.get(key);
+    if (known) {
+      if (!known.slots.includes(placed.slot)) known.slots.push(placed.slot);
+      continue;
+    }
+    models.set(key, { ref: { provider: placed.provider, id: placed.id }, slots: [placed.slot] });
+  }
+  return [...models.values()];
 }

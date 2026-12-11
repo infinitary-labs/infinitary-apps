@@ -3472,6 +3472,149 @@
         ]
       }
     },
+    "inf:task:switch-options": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": true
+              },
+              "running": {
+                "type": "string"
+              },
+              "chosen": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string"
+                  },
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "premium",
+                      "high",
+                      "medium",
+                      "low"
+                    ]
+                  }
+                }
+              },
+              "levels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "premium",
+                        "high",
+                        "medium",
+                        "low"
+                      ]
+                    },
+                    "auto": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "name"
+                      ]
+                    },
+                    "models": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "provider": {
+                            "type": "string"
+                          },
+                          "miss": {
+                            "type": "string",
+                            "enum": [
+                              "provider",
+                              "unserved",
+                              "unplaced",
+                              "spent",
+                              "pictures",
+                              "context"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "name",
+                          "provider"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "level",
+                    "models"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "ok",
+              "chosen",
+              "levels"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": false
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "ok",
+              "text"
+            ]
+          }
+        ]
+      }
+    },
     "inf:task:switch-model": {
       "effect": "change",
       "reach": "views",
@@ -72430,6 +72573,15 @@
                     "to": {
                       "type": "string"
                     },
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "premium",
+                        "high",
+                        "medium",
+                        "low"
+                      ]
+                    },
                     "running": {
                       "type": "string"
                     },
@@ -72445,6 +72597,10 @@
                     "running",
                     "state"
                   ]
+                },
+                "modelSwitchable": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "kind": {
                   "type": "string",
@@ -74655,6 +74811,15 @@
               "to": {
                 "type": "string"
               },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "premium",
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
               "running": {
                 "type": "string"
               },
@@ -74670,6 +74835,10 @@
               "running",
               "state"
             ]
+          },
+          "modelSwitchable": {
+            "type": "boolean",
+            "const": true
           },
           "kind": {
             "type": "string",
@@ -76784,6 +76953,15 @@
                     "to": {
                       "type": "string"
                     },
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "premium",
+                        "high",
+                        "medium",
+                        "low"
+                      ]
+                    },
                     "running": {
                       "type": "string"
                     },
@@ -76799,6 +76977,10 @@
                     "running",
                     "state"
                   ]
+                },
+                "modelSwitchable": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "kind": {
                   "type": "string",
@@ -84040,6 +84222,15 @@
                 "to": {
                   "type": "string"
                 },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "premium",
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                },
                 "running": {
                   "type": "string"
                 },
@@ -84055,6 +84246,10 @@
                 "running",
                 "state"
               ]
+            },
+            "modelSwitchable": {
+              "type": "boolean",
+              "const": true
             },
             "kind": {
               "type": "string",
@@ -86167,6 +86362,15 @@
                 "to": {
                   "type": "string"
                 },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "premium",
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                },
                 "running": {
                   "type": "string"
                 },
@@ -86182,6 +86386,10 @@
                 "running",
                 "state"
               ]
+            },
+            "modelSwitchable": {
+              "type": "boolean",
+              "const": true
             },
             "kind": {
               "type": "string",
@@ -155667,6 +155875,15 @@
                     "to": {
                       "type": "string"
                     },
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "premium",
+                        "high",
+                        "medium",
+                        "low"
+                      ]
+                    },
                     "running": {
                       "type": "string"
                     },
@@ -155682,6 +155899,10 @@
                     "running",
                     "state"
                   ]
+                },
+                "modelSwitchable": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "kind": {
                   "type": "string",
@@ -157843,6 +158064,15 @@
                     "to": {
                       "type": "string"
                     },
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "premium",
+                        "high",
+                        "medium",
+                        "low"
+                      ]
+                    },
                     "running": {
                       "type": "string"
                     },
@@ -157858,6 +158088,10 @@
                     "running",
                     "state"
                   ]
+                },
+                "modelSwitchable": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "kind": {
                   "type": "string",

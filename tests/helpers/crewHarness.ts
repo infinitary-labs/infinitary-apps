@@ -609,8 +609,10 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
             );
           },
           servedChoice: (taskId: string) => routedChoices.get(taskId),
-          // A stand-in router has no levels: every model it routed stays held.
+          // A stand-in router has no levels: every model it routed stays held,
+          // and no model is placed at one.
           holdsAtALevel: () => true,
+          slotsOf: () => [],
           // It keeps no routing record, so an account-less start records nothing.
           recordNamedAccountless: () => {},
           // A move's evaluation, never recorded until it is committed.

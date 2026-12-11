@@ -43,7 +43,6 @@ import {
   sendWriteWords,
 } from "../../src/shared/vocabulary";
 import { NEVER_SENT_AGAIN } from "../../src/shared/writeAsk";
-import { BUNDLED_NAMING } from "../helpers/namingRunbook";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
 import {
@@ -716,7 +715,7 @@ test("a crewmate opens its change on GitHub with its own tools, and the captain'
       sha: sentUp,
       method: "squash",
       title: MOCK_GITHUB_CHANGE.title,
-      message: presentationCommitMessage(MOCK_GITHUB_STORY, BUNDLED_NAMING),
+      message: presentationCommitMessage(MOCK_GITHUB_STORY),
     },
   ]);
   await expect
@@ -1493,7 +1492,7 @@ test("the first change goes in and its continuation starts from the landed proje
       sha: landedHead,
       method: "squash",
       title: MOCK_CONTINUE_CHANGE.title,
-      message: presentationCommitMessage(MOCK_CONTINUE_STORY, BUNDLED_NAMING),
+      message: presentationCommitMessage(MOCK_CONTINUE_STORY),
     },
   ]);
 });
@@ -1786,7 +1785,7 @@ test("a GitHub Enterprise host: signed in with a key made there, its projects ar
       method: "squash",
       title: MOCK_GITHUB_CHANGE.title,
       // INF-1965: Enterprise squashes the saved story's summary, like public GitHub.
-      message: presentationCommitMessage(MOCK_GITHUB_STORY, BUNDLED_NAMING),
+      message: presentationCommitMessage(MOCK_GITHUB_STORY),
     },
   ]);
   // A GitHub Enterprise Server that supports only the older API version

@@ -160,7 +160,6 @@ export class PanelLiveBuilds {
         }
         const commit = await commitWorkspace(this.host.options.workspaceDir, message, {
           panels: touched,
-          namingRule: this.host.options.namingRule?.() ?? null,
         });
         return { touched, findings, commit };
       })

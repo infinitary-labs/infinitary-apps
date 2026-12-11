@@ -20,7 +20,6 @@ import { type EffectivePolicy, PolicyLocked, type PolicyLocks } from "@shared/ma
 import { runbookName } from "@shared/runbookWords";
 import {
   crewSectionsOf,
-  type NamingRule,
   type RunbookFacts,
   type RunbookManifest,
   type RunbookOffer,
@@ -140,10 +139,8 @@ export class Runbooks {
   private readonly listeners = new Set<() => void>();
   /**
    * The last scan of the added and personal folders, with the added folders
-   * it read, which `offers` and `naming` answer from. A scan walks every
-   * file of every runbook synchronously, and those two are asked on the
-   * core's main thread for every project list and every child's git
-   * environment, where a busy disk once held each walk for seconds. Every
+   * it read, which `offers` answers from. A scan walks every file of every runbook
+   * synchronously; project lists must not wait on those walks on a busy disk. Every
    * other read scans afresh and keeps its scan, so a person's edit reaches
    * them at once; the kept scan is dropped when the added folders differ,
    * after `reread`, and when the personal folder's watch hears a change
@@ -280,7 +277,7 @@ export class Runbooks {
       this.scanned = undefined;
     };
     // A watch starts listening a moment after it returns; an edit in that moment
-    // is missed until the next fresh read, which every read but offers and naming is.
+    // is missed until the next fresh read, which every read but offers is.
     try {
       const watcher = watch(root, { recursive: true }, () => {
         this.scanned = undefined;
@@ -862,11 +859,6 @@ export class Runbooks {
     }
   }
 
-  naming(): NamingRule | null {
-    return (
-      this.active(undefined, true).find((entry) => entry.manifest.naming)?.manifest.naming ?? null
-    );
-  }
   private path(entry: Entry, file: string): string {
     return contained(entry.dir, file);
   }

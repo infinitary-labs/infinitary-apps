@@ -5,9 +5,9 @@ import type { CatalogReader, ServedModel } from "../models/servedModels";
 /**
  * The models a Cursor account serves until its first session names the
  * models Grok Build offers that sign-in (docs/cursor-agent-client.md,
- * "The model list"): a few of each family Cursor's plan carries, and every
- * Gemini 4 model, GPT-6.1 Terra and Claude Fable 5.2 (asked for by name),
- * by the ids and names the program gave in its answer of December 2026. A model
+ * "The model list"): a few of each family Cursor's plan carries, and the
+ * four Gemini 4 models, GPT-6.1 Terra and Claude Fable 5.2, by the ids and
+ * names the program gave in its answer of December 2026. A model
  * Cursor stops offering is refused at the account's first session, which
  * then hands over the program's own list.
  */

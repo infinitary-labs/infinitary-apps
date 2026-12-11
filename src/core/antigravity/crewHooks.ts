@@ -112,6 +112,8 @@ export type CrewGateShape = {
   tool: (call: Json) => string;
   appTool: (call: Json, own: ReadonlySet<string>) => boolean;
   located?: (call: Json) => Json;
+  /** The call as a person's hooks read it, when the program names it apart from the protocol. */
+  hooked?: (call: Json) => Json;
 };
 
 /** Antigravity's questions: the program's own tool name, else the protocol's kind. */
@@ -157,6 +159,10 @@ export class CrewGate {
     return hooks ? { ...hooks, sessionId: () => this.spec().sessionId ?? "" } : undefined;
   }
 
+  private hookedCall(call: Json): Json {
+    return this.shape.hooked?.(call) ?? this.shape.located?.(call) ?? call;
+  }
+
   private actionOf(call: Json, tool: string) {
     const spec = this.spec();
     const own = new Set(spec.tools.map((each) => each.name));
@@ -179,7 +185,7 @@ export class CrewGate {
       this.shape.runtime,
       spec.cwd,
       tool,
-      this.shape.located?.(call) ?? call,
+      this.hookedCall(call),
     );
     const verdict = await gateCall(
       spec.approval?.(),
@@ -217,7 +223,7 @@ export class CrewGate {
       this.shape.runtime,
       spec.cwd,
       tool,
-      this.shape.located?.(call) ?? call,
+      this.hookedCall(call),
       result,
     );
     const words = afterWords(ran);

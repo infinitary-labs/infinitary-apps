@@ -1,6 +1,6 @@
 # Hooks
 
-A person's own hooks hold for crew work on every model: Claude's client, Pi and Antigravity.
+A person's own hooks hold for crew work on every model: Claude's client, Pi, Antigravity and Cursor.
 A hook is a command written for Claude Code's hooks, and Infinitary runs it itself at the action gate ([action gate](action-gate.md)), before each crewmate call and after it.
 A hook before a call can stop it, or hold it for the captain's yes; a hook after a call can fail its result, and its words reach the crewmate with that result.
 An organization's administrator can set hooks of their own in its policy, which run ahead of the person's on every model, except that on Claude one Claude Code's own managed settings also hold runs under Claude Code's rules ("An organization's hooks", below).
@@ -68,7 +68,7 @@ The Settings list and the organization's policy row say so in one line each.
 ## The wire
 
 A hook reads Claude Code's hook input on standard input and answers as Claude Code reads an answer, so a script written for Claude Code works unchanged on every model (`src/core/hooks/hookWire.ts`).
-Each runtime's calls are named as Claude Code names them: Pi's `bash`, `read`, `write`, `edit`, `grep`, `find` and `ls` become `Bash`, `Read`, `Write`, `Edit` or `MultiEdit`, `Grep`, `Glob` and `LS` with Claude Code's field names, Antigravity's calls by their protocol kind, and the app's own tools `mcp__infinitary__<name>`.
+Each runtime's calls are named as Claude Code names them: Pi's `bash`, `read`, `write`, `edit`, `grep`, `find` and `ls` become `Bash`, `Read`, `Write`, `Edit` or `MultiEdit`, `Grep`, `Glob` and `LS` with Claude Code's field names, Antigravity's and Cursor's calls by their protocol kind, another server's tool a Cursor crewmate runs `mcp__<server>__<tool>`, and the app's own tools `mcp__infinitary__<name>`.
 A path is absolute, from the working copy when the call named it relative.
 `cwd` and `CLAUDE_PROJECT_DIR` are the task's working copy, and `session_id` is the crewmate's conversation.
 
@@ -81,7 +81,7 @@ Before a call:
 - Exit 2, `deny`, `block` or `continue: false` stops the call, and no yes lifts it.
 - `ask` stops the call until the captain's yes on a consent card covers that exact call, once, as any gate stop's yes does.
 - `allow` never skips a later step of the gate.
-- Any other non-zero exit lets the call go on to the gate, as Claude Code does, and the crewmate reads the hook's words: with the call's result on Claude and Pi, or with the gate's stop, and leading the next prompt on Antigravity.
+- Any other non-zero exit lets the call go on to the gate, as Claude Code does, and the crewmate reads the hook's words: with the call's result on Claude and Pi, or with the gate's stop, and leading the next prompt on Antigravity and Cursor.
 - A hook that cannot start, whose kept copy is missing, or that runs past its time limit stops the call.
 
 When hooks disagree, a stop wins over an ask.
@@ -100,6 +100,9 @@ Hooks run on the computer that runs the crewmate, under its task's process root,
 - Antigravity: the permission ask the program sends before every call runs them first, and a stopped call's words lead the next prompt (`CrewGate`).
   The program's own after-call hook can only replace a call's result, is not given the result, and leaves the result as it was when it fails to run or times out, so it cannot fail a result as a hook that cannot start must here.
   The app runs the after-call hooks itself when the program reports a call done; one that fails the result ends the turn, and its words lead the next prompt.
+- Cursor: Grok Build asks before every command, edit, MCP call and web fetch, and the same gate runs the before-call hooks first (`CrewGate`, `GROK_GATE`).
+  Reads, searches and the program's own tool search run without asking, so a before-call hook meets none of them there.
+  The app runs the after-call hooks when the program reports a call done, as on Antigravity.
 
 ### On another computer
 

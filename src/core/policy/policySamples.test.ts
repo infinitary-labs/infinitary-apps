@@ -10,7 +10,7 @@ import {
 } from "../../../tests/fixtures/policySamples";
 import {
   MANAGED_POLICY_KEYS,
-  POLICY_KEY_RULES,
+  type POLICY_KEY_RULES,
   POLICY_LOCAL_KEYS,
   strictestOf,
 } from "../../shared/managedPolicy";
@@ -288,14 +288,14 @@ describe("the Windows policy templates", () => {
     expect(allowedRemoteKinds(strictestOf<typeof POLICY_KEY_RULES>([source]))).toEqual([
       ...REMOTE_KINDS,
     ]);
-    // On a computer that had the list, the same entry empties its key, and
-    // `reg query /s` prints the key with no value under it, as a Windows
-    // Server 2025 run of the editor's Disabled showed.
+    // On a computer that had the lists, the same entry empties each list's
+    // key, and `reg query /s` prints the key with no value under it, as a
+    // Windows Server 2025 run of the editor's Disabled showed.
     const hadList = sourceOf(
       "windows-machine",
       location,
       registryObject(
-        `${regAnswer("HKEY_LOCAL_MACHINE", writes)}\r\n${location}\\allowRemoteAccess\r\n\r\n`,
+        `${regAnswer("HKEY_LOCAL_MACHINE", writes)}\r\n${location}\\allowRemoteAccess\r\n\r\n${location}\\policyKeys\r\n\r\n`,
         location,
       ),
     );

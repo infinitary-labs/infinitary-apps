@@ -513,7 +513,8 @@ export class CorrectionCases {
     const chosen = shown
       ? (pressed(
           shown,
-          closing?.payload.actionId ?? this.options.cards.chosenAction(offer.cardId),
+          (closing?.kind === "action" ? closing.payload.actionId : undefined) ??
+            this.options.cards.chosenAction(offer.cardId),
         ) ?? shown)
       : undefined;
     const explicit = input.explicitSourceId

@@ -1220,7 +1220,10 @@ describe("where a kept correction applies", () => {
       id: kept.direction.id,
       scope: "everywhere",
       revision: 2,
-      history: [{ revision: 2, scope: "everywhere" }, { revision: 1, scope: "sample-project" }],
+      history: [
+        { revision: 2, scope: "everywhere" },
+        { revision: 1, scope: "sample-project" },
+      ],
     });
   });
 
@@ -1296,7 +1299,9 @@ describe("where a kept correction applies", () => {
             }
             expect(h.cases.keepReach(h.offer.cardId, button.id), where).toBe(named);
             save(h, landed);
-            const recovered = await h.cases.handle({ op: "recover", inputId: h.inputId });
+            const recovered = (await h.cases.handle({ op: "recover", inputId: h.inputId })) as {
+              status: string;
+            };
             expect(recovered.status, where).toBe(landed === named ? "kept" : "not-kept");
             cases += 1;
           }

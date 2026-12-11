@@ -1116,7 +1116,9 @@ export class CardService {
     this.resolutions.setDirectionRetention(...args);
   }
 
-  private keepReachOf: ((cardId: string, actionId: string) => string | null | undefined) | undefined;
+  private keepReachOf:
+    | ((cardId: string, actionId: string) => string | null | undefined)
+    | undefined;
 
   /** The correction offers' owner answers which reach a Keep click on its card saves at. */
   setKeepReach(reachOf?: (cardId: string, actionId: string) => string | null | undefined): void {

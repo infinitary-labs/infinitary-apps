@@ -788,6 +788,7 @@ const FSEVENTSD_PRESSURE_WORDS =
 
 export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "kept-project-direction": (facts) =>
+    // i18n-exempt: a steer served only to a crewmate's model
     `The captain kept this instruction ${facts.everywhere ? "everywhere, for every project's work" : "for your project"} (${facts.id}, revision ${facts.revision}). Apply it where it concerns your current work; it grants no new permission.\n${facts.text}`,
   "directions-to-confirm": renderDirectionsToConfirm,
   "direction-until-unmet": (facts) =>

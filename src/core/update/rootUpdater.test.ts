@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
+import { EventEmitter } from "node:events";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
@@ -124,6 +125,31 @@ describe("the package's own updater", () => {
     const started = Date.now();
     expect(await root.allowed("stable")).toBe(false);
     expect(Date.now() - started).toBeLessThan(5_000);
+  });
+
+  // Review of INF-12012 (F8): sudo runs with root as its real user, so the account's kill can fail.
+  it("reads not allowed at its limit even when sudo cannot be killed, and runs one read at a time", async () => {
+    const spawned: string[][] = [];
+    const spawnImpl = ((_command: string, args: string[]) => {
+      spawned.push(args);
+      const child = Object.assign(new EventEmitter(), {
+        stdout: new EventEmitter(),
+        stderr: new EventEmitter(),
+        kill: () => {
+          throw Object.assign(new Error("kill EPERM"), { code: "EPERM" });
+        },
+      });
+      return child;
+    }) as never;
+    const root = createRootUpdater({
+      env: () => ({ PATH: "/usr/bin:/bin" }),
+      spawnImpl,
+      ships: () => true,
+      allowedReadMs: 100,
+    });
+    const reads = [root.allowed("stable"), root.allowed("stable")];
+    expect(await Promise.all(reads)).toEqual([false, false]);
+    expect(spawned).toEqual([["-n", "-k", "-l", ROOT_UPDATER, "stable"]]);
   });
 
   it("allows it with the one password prompt, and Turn off takes it back with none", async () => {

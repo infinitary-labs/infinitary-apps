@@ -666,7 +666,7 @@ So a joined Linux computer whose hello says it keeps no copy of its own (`system
 A Linux computer added by its address is updated by itself over Remote Login as before.
 A joined Ubuntu or Fedora package computer whose account may run its package's own updater with no password (`docs/linux-packages.md`, "Updates with no password") says neither `systemPackage` nor `canKeepCopy` in its hello (`HomeLink`'s `updatesItself`), so it is updated by itself over the connection like any computer that keeps its own copy: its update order runs `sudo -n` with that updater and its channel, which installs that channel's newest published package, and answers `{ restarts }` as a kept copy's update does (`src/core/helper/run.ts`).
 Its channel is the one its own app's updates follow: the one its administrator's policy locks, otherwise the one remembered in its app data folder (the folder that holds its `work` folder), otherwise its version's, alpha for an alpha and otherwise stable; after the updater installs, the channel is remembered with the new version, so an alpha computer handed a stable version stays on alpha (`docs/alpha.md`).
-It reads whether the updater needs no password once each connection opens, never before a dial, and a read that takes over ten seconds counts as no.
+It reads whether the updater needs no password once each connection opens, never before a dial, and a read that takes over three seconds counts as no.
 That newest may be newer than this Mac's version, and the computer then lists as newer; one whose channel publishes nothing newer than it runs refuses with what the updater said, and gets the card.
 The card below asks the captain instead when this Mac cannot do it alone:
 

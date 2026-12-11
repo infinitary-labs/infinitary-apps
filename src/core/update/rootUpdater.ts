@@ -32,10 +32,11 @@ const ALLOW_REFUSED = 5;
 
 /**
  * How long reading the rule may take before it reads as not allowed: sudo
- * that waits on a slow name service or directory must not hold a hello or a
- * status read.
+ * that waits on a slow name service or directory must not hold a status
+ * read, or a work computer's hello past its home's ten-second welcome
+ * (`HOME_WELCOME_TIMEOUT_MS`).
  */
-const ALLOWED_READ_MS = 10_000;
+const ALLOWED_READ_MS = 3_000;
 
 /** pkexec's own exits: the person closed the prompt, or no prompt could be shown. */
 const PROMPT_DISMISSED = 126;
@@ -87,6 +88,8 @@ export function createRootUpdater(options: RootUpdaterOptions): RootUpdater {
   const commands = options.commands ?? { sudo: "sudo", pkexec: "pkexec" };
   const ships = options.ships ?? (() => existsSync(ROOT_UPDATER) && existsSync(ALLOW_UPDATES));
 
+  const reading = new Map<UpdateChannel, Promise<boolean>>();
+
   function run(program: string, args: string[], timeoutMs?: number): Promise<Ran> {
     return new Promise((resolve) => {
       let stdout = "";
@@ -96,8 +99,24 @@ export function createRootUpdater(options: RootUpdaterOptions): RootUpdater {
         // C words, so what sudo says reads the same on every computer.
         env: { ...options.env(), LC_ALL: "C" },
         stdio: ["ignore", "pipe", "pipe"],
-        ...(timeoutMs ? { timeout: timeoutMs, killSignal: "SIGKILL" as const } : {}),
       });
+      let settled = false;
+      const settle = (ran: Ran) => {
+        if (settled) return;
+        settled = true;
+        if (limit) clearTimeout(limit);
+        resolve(ran);
+      };
+      // The limit answers by itself: sudo runs with root as its real user,
+      // so this account's kill can fail, and then no close ever comes.
+      const limit = timeoutMs
+        ? setTimeout(() => {
+            try {
+              child.kill("SIGKILL");
+            } catch {}
+            settle({ code: null, stdout, stderr, missing: false });
+          }, timeoutMs)
+        : undefined;
       child.stdout?.on("data", (chunk: Buffer) => {
         stdout = cutTextEnd(`${stdout}${chunk.toString("utf8")}`, 8000);
       });
@@ -107,7 +126,7 @@ export function createRootUpdater(options: RootUpdaterOptions): RootUpdater {
       child.once("error", (caught: NodeJS.ErrnoException) => {
         missing = caught.code === "ENOENT";
       });
-      child.once("close", (code) => resolve({ code, stdout, stderr, missing }));
+      child.once("close", (code) => settle({ code, stdout, stderr, missing }));
     });
   }
 
@@ -116,14 +135,20 @@ export function createRootUpdater(options: RootUpdaterOptions): RootUpdater {
     // `-l` with the command answers whether sudo would run it; `-n` never
     // asks; `-k` ignores a password typed for sudo a moment ago, so only a
     // rule that needs none reads as allowed.
-    allowed: async (channel) => {
-      if (!ships()) return false;
-      const ran = await run(
+    allowed: (channel) => {
+      if (!ships()) return Promise.resolve(false);
+      // One read at a time for each channel: a caller while one runs shares its answer.
+      const running = reading.get(channel);
+      if (running) return running;
+      const read = run(
         commands.sudo,
         ["-n", "-k", "-l", ROOT_UPDATER, channel],
         options.allowedReadMs ?? ALLOWED_READ_MS,
-      );
-      return ran.code === 0;
+      )
+        .then((ran) => ran.code === 0)
+        .finally(() => reading.delete(channel));
+      reading.set(channel, read);
+      return read;
     },
     allow: async () => {
       const ran = await run(commands.pkexec, [ALLOW_UPDATES, "on"]);

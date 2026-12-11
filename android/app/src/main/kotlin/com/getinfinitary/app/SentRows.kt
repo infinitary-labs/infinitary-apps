@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -126,20 +125,18 @@ private fun SentPictureRow(session: PhoneSession, sent: PhoneSentPictures) {
                 }
             } else {
                 val image = shown[index]
-                // A tile that gains its picture is a new node: on an emulator the tile drawn unread kept its unread,
-                // unpressable semantics for an accessibility reader after its picture showed.
-                key(index, image != null) {
-                    Box(
-                        Modifier.testTag("sent-picture-${index + 1}")
-                            .semantics(mergeDescendants = true) { contentDescription = name }
-                            .height(TILE).widthIn(min = TILE, max = TILE * 4).clip(shape).border(1.dp, palette.line, shape)
-                            .background(palette.surface)
-                            .clickable(enabled = image != null, role = Role.Button) { open = index },
-                    ) {
-                        if (image != null) {
-                            Image(image, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.height(TILE))
-                        } else Box(Modifier.size(TILE))
-                    }
+                Box(
+                    Modifier.height(TILE).widthIn(min = TILE, max = TILE * 4).clip(shape).border(1.dp, palette.line, shape)
+                        .background(palette.surface)
+                        .clickable(enabled = image != null, role = Role.Button) { open = index }
+                        // One node says the tile's name with its press: without it a reader found the name on a node
+                        // inside the tile, apart from the press.
+                        .clearAndSetSemantics { contentDescription = name }
+                        .testTag("sent-picture-${index + 1}"),
+                ) {
+                    if (image != null) {
+                        Image(image, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.height(TILE))
+                    } else Box(Modifier.size(TILE))
                 }
             }
         }

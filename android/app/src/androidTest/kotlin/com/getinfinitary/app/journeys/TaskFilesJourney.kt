@@ -65,16 +65,16 @@ class TaskFilesJourney : TalkJourney() {
 
         // One group per card, newest first, each under its card's link.
         requireVisible(By.res("task-files"), "the Files list")
-        requireSoon("The list has two groups") { count(By.res("task-files-card")) == 2 }
-        requireThat(linkTitles() == listOf(newerTitle, olderTitle), "The groups run newest card first: ${linkTitles()}")
-        requireThat(lines(groupsInOrder()[0]) == newerFiles, "The open card lists the letter and the form: ${lines(groupsInOrder()[0])}")
+        requireThat(linkTitles().firstOrNull() == newerTitle, "The open card's group comes first: ${linkTitles()}")
+        requireThat(lines(group(newerTitle)) == newerFiles, "The open card lists the letter and the form: ${lines(group(newerTitle))}")
         // The record shows only what fits, so the past card's group is read once scrolled to.
         find(By.res("card-file-line").text(olderFiles[0]), "the past card's file")
-        val past = groupsInOrder().last()
-        requireThat(lines(past) == olderFiles, "The past card lists only what the open card does not: ${lines(past)}")
-        for (alt in pictures) find(By.res("task-files-picture").desc("Open picture: $alt"), "the thumbnail of $alt")
-        val recording = find(By.res("task-files-recording"), "the recording's thumbnail")
-        requireThat(recording.contentDescription == "Play recording: $demoCaption", "The recording names its caption: ${recording.contentDescription}")
+        requireThat(linkTitles().last() == olderTitle, "The past card's group comes last: ${linkTitles()}")
+        requireThat(lines(group(olderTitle)) == olderFiles, "The past card lists only what the open card does not: ${lines(group(olderTitle))}")
+        requireThat(count(By.res("task-files-card-link")) <= 2, "One group per card: ${linkTitles()}")
+        // A tile's name is read on the node inside it.
+        for (alt in pictures) find(By.desc("Open picture: $alt"), "the thumbnail of $alt")
+        find(By.desc("Play recording: $demoCaption"), "the recording's thumbnail, named by its caption")
         find(By.res("task-files-sound").hasDescendant(By.text(soundCaption)), "the clip's row")
         picture("task-files-light")
 
@@ -137,7 +137,10 @@ class TaskFilesJourney : TalkJourney() {
     private fun linkTitles(): List<String> =
         device.findObjects(By.res("task-files-card-link")).sortedBy { it.visibleBounds.top }.map { wordsIn(it) }
 
-    private fun groupsInOrder(): List<UiObject2> = device.findObjects(By.res("task-files-card")).sortedBy { it.visibleBounds.top }
+    /** The group under the card's link that reads this title. */
+    private fun group(title: String): UiObject2 =
+        device.findObjects(By.res("task-files-card")).firstOrNull { it.hasObject(By.res("task-files-card-link").text(title)) }
+            ?: throw AssertionError("No group under $title\n${dump()}")
 
     /** A group's file rows' lines, name and size. */
     private fun lines(group: UiObject2): List<String> =

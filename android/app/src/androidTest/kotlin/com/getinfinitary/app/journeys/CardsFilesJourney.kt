@@ -38,6 +38,7 @@ class CardsFilesJourney : TalkJourney() {
         val files = objects(fixture.getJSONArray("files"))
         requireThat(files.size == 5, "The answer note carries five files: $files")
         val digests = strings(fixture.getJSONArray("sha256"))
+        val names = files.map { it.getString("name") }
         val lines = files.map { "${it.getString("name")} · ${it.getString("size")}" }
         val toggle = By.res("card-files-toggle")
         reveal(toggle, "the files' Show all")
@@ -61,7 +62,7 @@ class CardsFilesJourney : TalkJourney() {
         requireThat(survey.hasObject(By.res("card-file-progress")), "The survey's row shows its progress")
         requireThat(copies().any { it.name == ".part" }, "A read writes into its part file: ${copies()}")
         reveal(toggle, "the files' Show fewer").click()
-        requireSoon("The row still opening stays when the list folds") { rowLines() == lines.take(3) + lines[3] }
+        requireSoon("The row still opening stays when the list folds") { rowNames() == names.take(3) + names[3] }
         requireThat(row(lines[3]).hasObject(By.res("card-file-cancel")), "The kept row keeps its Cancel")
         picture("card-file-reading")
         reveal(By.res("card-file-cancel"), "the survey's Cancel").click()
@@ -119,10 +120,15 @@ class CardsFilesJourney : TalkJourney() {
     private fun rowLines(): List<String> =
         device.findObjects(By.res("card-file-row")).sortedBy { it.visibleBounds.top }.map { wordsIn(it.findObject(By.res("card-file-line"))) }
 
-    /** The row whose line reads this. */
-    private fun row(line: String): UiObject2 =
-        device.findObjects(By.res("card-file-row")).firstOrNull { wordsIn(it.findObject(By.res("card-file-line"))) == line }
-            ?: throw AssertionError("No row reads $line\n${dump()}")
+    /** The shown rows' file names: a row reading its file names its progress in place of the size. */
+    private fun rowNames(): List<String> = rowLines().map { it.substringBefore(" · ") }
+
+    /** The row of the file this line names, by its name, which stays while the row reads. */
+    private fun row(line: String): UiObject2 {
+        val name = line.substringBefore(" · ")
+        return device.findObjects(By.res("card-file-row")).firstOrNull { wordsIn(it.findObject(By.res("card-file-line"))).substringBefore(" · ") == name }
+            ?: throw AssertionError("No row names $name\n${dump()}")
+    }
 
     private fun open(line: String) {
         reveal(By.res("card-file-line").text(line), "the row $line")

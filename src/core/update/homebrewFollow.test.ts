@@ -14,7 +14,7 @@ import { createInstalledUpdateChecker, runCaskUpgrade } from "./updateChecker";
 // INF-12006's approved plan, part B: a Homebrew copy open on another
 // computer follows the first mate's version by running its cask's upgrade
 // once the cask offers that version or newer (docs/view.md, "Following the
-// home's version"). The upgrade runs a shell with a stand-in brew and open.
+// home's version"). The upgrade runs a shell with a stand-in brew.
 
 // Integration budget (docs/test-cohorts.md): the slowest case, which starts
 // a Node app through the module runner, measured 1.02 s; five times that,

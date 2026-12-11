@@ -138,16 +138,21 @@ export class CrewGate {
     return hooks ? { ...hooks, sessionId: () => this.spec().sessionId ?? "" } : undefined;
   }
 
-  async answer(toolCall: unknown, options: readonly Json[]): Promise<Answer> {
-    const call = typeof toolCall === "object" && toolCall !== null ? (toolCall as Json) : {};
-    const tool = toolOf(call);
+  private actionOf(call: Json, tool: string) {
     const spec = this.spec();
-    const action = gateAction(
+    return gateAction(
       "antigravity",
       tool,
       call.rawInput ?? {},
       acpPass(spec.cwd, call, appToolCall(call, new Set(spec.tools.map((each) => each.name)))),
     );
+  }
+
+  async answer(toolCall: unknown, options: readonly Json[]): Promise<Answer> {
+    const call = typeof toolCall === "object" && toolCall !== null ? (toolCall as Json) : {};
+    const tool = toolOf(call);
+    const spec = this.spec();
+    const action = this.actionOf(call, tool);
     // The person's hooks read the call whole, by the protocol's kind and locations.
     const ran = await beforeCall(this.hooks(), "antigravity", spec.cwd, tool, call);
     const verdict = await gateCall(
@@ -187,16 +192,7 @@ export class CrewGate {
     if (ran.fail)
       void spec
         .actionGate?.({
-          ...gateAction(
-            "antigravity",
-            tool,
-            call.rawInput ?? {},
-            acpPass(
-              spec.cwd,
-              call,
-              appToolCall(call, new Set(spec.tools.map((each) => each.name))),
-            ),
-          ),
+          ...this.actionOf(call, tool),
           hook: hookAction("fail-result", ran.fail),
         })
         .catch(() => {});

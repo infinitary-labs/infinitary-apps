@@ -932,7 +932,12 @@ describe("the signed channel workflow", () => {
       });
       // The list the virtual Mac checks every copy against.
       const files = JSON.parse(outputs.files?.files ?? "{}") as Record<string, string>;
-      expect(Object.keys(files).slice(0, 4)).toEqual([zipName, dmgName, windowsName, windowsZipName]);
+      expect(Object.keys(files).slice(0, 4)).toEqual([
+        zipName,
+        dmgName,
+        windowsName,
+        windowsZipName,
+      ]);
       expect(files[zipName]).toBe(produced.job.sha256);
       expect(files[dmgName]).toBe(sha(produced.dmg));
       expect(files[windowsName]).toBe(shaOf(windowsBytes));
@@ -1611,7 +1616,9 @@ describe("the publication job's fetch-back", () => {
         asked.filter((path) => path.startsWith(`${places[place]}/`) && /\.exe/.test(path)),
       ).toEqual([]);
       expect(
-        asked.filter((path) => path.startsWith(`${places[place]}/`) && path.includes(windowsZipName)),
+        asked.filter(
+          (path) => path.startsWith(`${places[place]}/`) && path.includes(windowsZipName),
+        ),
       ).toEqual([]);
     }
     expect(output.match(new RegExp(`${zipName.replaceAll(".", "\\.")}: OK`, "g"))).toHaveLength(4);

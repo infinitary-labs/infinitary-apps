@@ -255,7 +255,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     // A picture, diagram, recording or proof log the body asked to open.
     var presentation by remember { mutableStateOf<JsonElement?>(null) }
     // A part of the body, such as the map, opened live in its cover where it stood; the body it hands its place back to.
-    var expansion by remember { mutableStateOf<PhoneCardPlace?>(null) }
+    var expansion by rememberSaveable(stateSaver = CardPlaceSaver) { mutableStateOf<PhoneCardPlace?>(null) }
     val drawnBody = remember { AtomicReference<CardBody?>() }
     val density = LocalDensity.current.density
     // The body's height reaches Home's frost in the same change that grows the WebView, so no frame draws a body

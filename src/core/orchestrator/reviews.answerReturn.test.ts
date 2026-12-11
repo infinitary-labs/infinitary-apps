@@ -57,7 +57,7 @@ const HAND_OVER =
   "F1 needs the other repair steered, which only the first mate can do; nothing to commit here.";
 const AGAIN = "Still waiting on the code pass before the live proof; nothing new to commit.";
 
-type Event = "call" | "ask" | "closing" | "checkBack" | "reverdict";
+type Event = "call" | "ask" | "closing" | "checkBack" | "checkBackAsk" | "reverdict";
 
 /** A Careful builder whose open review returned F1 at its committed head. */
 async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) {
@@ -123,9 +123,10 @@ async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) 
     inTurn = false;
     if (kind === "call") await specs[0]?.onReport?.(text);
     if (kind === "ask") await specs[0]?.onReport?.(text, undefined, { needsFirstmate: text });
-    if (kind === "checkBack")
+    if (kind === "checkBack" || kind === "checkBackAsk")
       await specs[0]?.onReport?.(text, undefined, {
         checkBack: { minutes: 20, waitingFor: "the other repair's checks" },
+        ...(kind === "checkBackAsk" ? { needsFirstmate: text } : {}),
       });
     await reportTurn(builder, taskId, text);
     await tick();
@@ -443,6 +444,32 @@ describe("a builder's report while its work still runs returns nothing to its re
       await reportTurn(env.reviewer, env.reviewId, "Read the builder's report.");
       await env.builderReports("call", "The tests passed; nothing new to commit.");
       expect(env.rereads()).toHaveLength(1);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // A held-back report that still wakes the first mate (needs_firstmate
+  // beside its check-back) must not invite a steer of the reviewer: a first
+  // mate steer records no once name, so the version would be read twice.
+  it("tells the first mate a check-back report at a new head is held back, not to steer the reviewer", async () => {
+    const env = await reviewedBuilder();
+    try {
+      await commit(env, "fix: hand F1 over");
+      const ops = env.ops.length;
+      const text = "F1 is fixed; please steer the other repair while my tests run.";
+      await env.builderReports("checkBackAsk", text);
+      expect(env.rereads()).toHaveLength(0);
+      const woke = env.ops.slice(ops).filter((line) => line.includes(text));
+      // The mid-turn relay (`answerReturn`) and the turn's end (`sortReport`).
+      expect(woke).toEqual([
+        expect.stringContaining("Its crewmate's turn goes on after this report"),
+        expect.not.stringContaining("Its crewmate's turn goes on after this report"),
+      ]);
+      for (const line of woke) {
+        expect(line).toContain(REVIEW_NEW_HEAD_NEXT.held);
+        expect(line).not.toContain(REVIEW_NEW_HEAD_NEXT.none);
+      }
     } finally {
       env.repo.dispose();
     }

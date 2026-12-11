@@ -10,7 +10,7 @@ What the host now does (`ReportSorting.sortReport`, `Reviews.returnToReview`):
 
 The once names, the lost-return wait and the captain-decision exceptions are unchanged.
 
-The Firstmate's prompt and tools are unchanged; the fixed context does not grow. Its `report` wake gains one `again` line, served when a second report arrives at a version already returned: it says the reviewer is reading or has read that version and asks the first mate not to steer the reviewer with it.
+The Firstmate's prompt and tools are unchanged; the fixed context does not grow. Its `report` wake gains two lines. `again` is served when a second report arrives at a version already returned: it says the reviewer is reading or has read that version and asks the first mate not to steer the reviewer with it. `held` is served when a report the host holds back (a check-back, or closing words while the builder's work runs) still wakes the first mate, at the turn's end or in a mid-turn relay: it says the builder's next report without a check-back hands its newest version to the reviewer and asks the first mate not to steer the reviewer with it. Before, such a report read `none`, which invited a steer.
 
 A builder hears in `REVIEW_HANDOFF_NEXT.fix`, its one home, that an effect's started, succeeded or failed record does not return, that progress goes to `note_progress` and never a report, that a report without a check-back hands its newest version to the reviewer so it reports a fix ready once committed even while its own test run continues in the background, and that a check-back report returns nothing even with a new commit while its next report without one returns the newest version. About 75 more words in that handoff.
 

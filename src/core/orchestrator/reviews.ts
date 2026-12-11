@@ -1182,7 +1182,7 @@ export class Reviews {
    * review at the version its findings verdict read (INF-9867): `spent`
    * once one report against that verdict was returned. A report that is
    * no `answer` - a check-back or closing words while its work still
-   * moves - is not returned. It is the captain's turn, not the reviewer's,
+   * moves - is `held`, so its wake asks for no steer. It is the captain's turn, not the reviewer's,
    * while that verdict holds an ask-user finding (from the verdict on, so
    * a report landing before the reviewer's card turn is not read early),
    * the reviewer's own Review finding card is up, or the builder's merge
@@ -1194,9 +1194,10 @@ export class Reviews {
   answerReturn(
     builder: TaskRecord,
     answer: boolean,
-  ): "due" | "spent" | "captain" | "backlog" | undefined {
+  ): "due" | "spent" | "held" | "captain" | "backlog" | undefined {
     const review = this.openReviewOf(builder.id);
-    if (!review || !answer) return undefined;
+    if (!review) return undefined;
+    if (!answer) return "held";
     // A change waiting in the backlog returns no version to review until a recorded start (#357).
     if (builder.status === "active" && builder.backlogSince != null) return "backlog";
     const once = this.answerOnce(review, builder);

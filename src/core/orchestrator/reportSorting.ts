@@ -96,11 +96,9 @@ export class ReportSorting {
     // the newest version (REVIEW_HANDOFF_NEXT.fix). On Dec 10 a rebuild's
     // reviewer read 6 versions while every builder report named a
     // check-back, and 27 of its 42 rounds read no new code.
-    if (
-      builder &&
-      this.core.openReviewOf(builder.id) &&
-      this.answers(task.id, declared, turn.closingText === true)
-    ) {
+    const open = builder !== undefined && this.core.openReviewOf(builder.id) !== undefined;
+    if (open && !this.answers(task.id, declared, turn.closingText === true)) returned = "held";
+    if (builder && open && returned !== "held") {
       try {
         returned = await this.core.reviews.returnToReview(builder, report);
         if (

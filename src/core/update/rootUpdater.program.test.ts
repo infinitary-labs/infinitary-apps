@@ -17,10 +17,8 @@ import { rootInstallScript } from "./rootInstall";
 // install, chip and kind file:
 //
 // 1. It installs only the version it was given, newer than the installed
-//    one, and only a package the release source published for it: the
-//    builds file's entry when its channel names that version as newest, from
-//    that release's own folder, or else that version's own release file, and
-//    only bytes matching the SHA-256 published for it.
+//    one, and only the package that version's release published for this
+//    computer, with bytes matching the SHA-256 published beside it.
 // 2. No argument or environment value changes where it downloads from.
 
 // Integration budget (docs/test-cohorts.md): each describe runs the program in Python.
@@ -31,7 +29,6 @@ const ROOT = join(__dirname, "../../..");
 const BASE: string = JSON.parse(
   readFileSync(join(ROOT, "packaging/release-source.json"), "utf8"),
 ).downloadBase;
-const BUILDS_URL = `${BASE}feeds/infinitary-builds.json`;
 
 /** The program as the package build renders it, for one installed version. */
 function rendered(version: string): string {
@@ -51,11 +48,10 @@ type Case = {
   argv: string[];
   env: Record<string, string>;
   machine: string;
-  kind: "deb" | "rpm";
-  builds: string | null;
+  kind: string;
   served: string;
-  /** Text served at each `.sha256` address; any other answers 404. */
-  sidecars?: Record<string, string>;
+  /** What each `.sha256` address answers: its text, or an HTTP status (0: timed out); any other answers 404. */
+  sidecars?: Record<string, string | number>;
 };
 type Answer = {
   code: number;
@@ -93,20 +89,6 @@ const sha = (text: string) => createHash("sha256").update(text).digest("hex");
 const PACKAGE = "the published package's bytes";
 const TAMPERED = "some other package's bytes";
 
-/** A builds file publishing `version` on `channel` for one chip and kind. */
-function buildsFile(
-  channel: string,
-  version: string,
-  chip: string,
-  kind: string,
-  download: { url: string; sha256: string },
-): string {
-  return JSON.stringify({
-    schemaVersion: 1,
-    channels: { [channel]: { version, systems: { linux: { [chip]: { [kind]: download } } } } },
-  });
-}
-
 /**
  * Published versions with their relation to each installed version, typed
  * from the version order docs/alpha.md gives (X.Y.Z-alpha.N comes before
@@ -115,8 +97,6 @@ function buildsFile(
  * channel carries.
  */
 const INSTALLED = ["0.8.20", "0.8.20-alpha.3"] as const;
-/** A version both channels carry and newer than both installed ones, other than `version`. */
-const otherThan = (version: string) => (version === "0.9.0" ? "0.8.21" : "0.9.0");
 const PUBLISHED: { version: string; stable: boolean | null; newer: [boolean, boolean] }[] = [
   { version: "0.8.19", stable: true, newer: [false, false] },
   { version: "0.8.20", stable: true, newer: [false, true] },
@@ -138,117 +118,72 @@ const PUBLISHED: { version: string; stable: boolean | null; newer: [boolean, boo
   { version: "0.8.21-alpha.01", stable: null, newer: [false, false] },
 ];
 
-/** Where a build's download may say it is; only `own` is that release's own folder. */
-const ADDRESSES: { name: string; url: (version: string, kind: string) => string }[] = [
-  { name: "own", url: (v, k) => `${BASE}releases/v${v}/infinitary_${v}_amd64.${k}` },
-  { name: "another release", url: (v, k) => `${BASE}releases/v0.0.1/infinitary_${v}.${k}` },
-  { name: "another host", url: (v, k) => `https://elsewhere.invalid/releases/v${v}/i.${k}` },
-  {
-    name: "plain http",
-    url: (v, k) => `${BASE.replace("https://", "http://")}releases/v${v}/i.${k}`,
-  },
-  { name: "climbs out", url: (v, k) => `${BASE}releases/v${v}/../v0.0.1/i.${k}` },
-  { name: "another kind", url: (v, k) => `${BASE}releases/v${v}/i.${k === "deb" ? "rpm" : "deb"}` },
-  { name: "with a query", url: (v, k) => `${BASE}releases/v${v}/i.${k}?from=x` },
-  { name: "a folder below", url: (v, k) => `${BASE}releases/v${v}/more/i.${k}` },
-];
+/** A release's own package for one chip and kind, as scripts/linux-recipes.ts names it. */
+const fileOf = (version: string, chip: "x64" | "arm64" = "x64", kind: "deb" | "rpm" = "deb") =>
+  `infinitary-${version}-linux${PACKAGE_ENDINGS[chip][kind]}`;
+const releaseOf = (version: string, chip: "x64" | "arm64" = "x64", kind: "deb" | "rpm" = "deb") =>
+  `${BASE}releases/v${version}/${fileOf(version, chip, kind)}`;
+/** The checksum file the release publishes beside a file (scripts/release-storage.mjs). */
+const sidecarOf = (sha256: string, name: string) => `${sha256}  ${name}\n`;
 
-/** The SHA-256 a build names; only `published` is the published bytes' own. */
-const CHECKSUMS: { name: string; sha256: string }[] = [
-  { name: "published", sha256: sha(PACKAGE) },
-  { name: "another file's", sha256: sha(TAMPERED) },
-  { name: "upper case", sha256: sha(PACKAGE).toUpperCase() },
-  { name: "cut short", sha256: sha(PACKAGE).slice(0, 63) },
+/**
+ * What a version's `.sha256` address may answer, and what the updater then
+ * does, typed from docs/linux-packages.md, "Updates with no password": only
+ * the release's own line, for that file, names bytes to install; a missing
+ * file or a line the release did not write is no package (6); any other
+ * failure is a source that could not be read (5).
+ */
+const SIDECARS: {
+  name: string;
+  answer: ((version: string) => string | number) | null;
+  installs: string | null;
+  code: number;
+}[] = [
+  { name: "none published", answer: null, installs: null, code: 6 },
+  {
+    name: "published",
+    answer: (v) => sidecarOf(sha(PACKAGE), fileOf(v)),
+    installs: PACKAGE,
+    code: 0,
+  },
+  {
+    name: "another file's bytes",
+    answer: (v) => sidecarOf(sha(TAMPERED), fileOf(v)),
+    installs: TAMPERED,
+    code: 0,
+  },
+  {
+    name: "names another file",
+    answer: () => sidecarOf(sha(PACKAGE), "infinitary.deb"),
+    installs: null,
+    code: 6,
+  },
+  {
+    name: "upper case",
+    answer: (v) => sidecarOf(sha(PACKAGE).toUpperCase(), fileOf(v)),
+    installs: null,
+    code: 6,
+  },
+  {
+    name: "cut short",
+    answer: (v) => sidecarOf(sha(PACKAGE).slice(0, 63), fileOf(v)),
+    installs: null,
+    code: 6,
+  },
+  // Review of INF-12012 (F10): a read that fails is not a release that publishes nothing.
+  { name: "server error", answer: () => 500, installs: null, code: 5 },
+  { name: "timed out", answer: () => 0, installs: null, code: 5 },
 ];
 
 describe("the package's own updater, as the package renders it", () => {
-  // Bounded check: every installed version × published version × channel ×
-  // version given × address × checksum × served bytes below, on a deb,
-  // 18,432 cases. No release file is published beside them, so a version the
-  // channel does not name as newest has nothing else to install from.
-  it("installs the version given as its channel's newest only when newer than its own, from that release, matching its SHA-256", () => {
-    let installed = 0;
-    for (const [at, own] of INSTALLED.entries()) {
-      const program = rendered(own);
-      const cases: Case[] = [];
-      const expected: (string | null)[] = [];
-      const bytes: string[] = [];
-      for (const published of PUBLISHED)
-        for (const channel of ["stable", "alpha"] as const)
-          for (const given of [published.version, otherThan(published.version)])
-            for (const address of ADDRESSES)
-              for (const checksum of CHECKSUMS)
-                for (const served of [PACKAGE, TAMPERED]) {
-                  const kind = "deb";
-                  cases.push({
-                    argv: ["infinitary-update", channel, given],
-                    env: {},
-                    machine: "x86_64",
-                    kind,
-                    builds: buildsFile(channel, published.version, "x64", kind, {
-                      url: address.url(published.version, kind),
-                      sha256: checksum.sha256,
-                    }),
-                    served: hex(served),
-                  });
-                  const carried =
-                    published.stable === true ||
-                    (published.stable === false && channel === "alpha");
-                  // The bytes served match the SHA-256 the builds file names.
-                  const matches =
-                    (checksum.name === "published" && served === PACKAGE) ||
-                    (checksum.name === "another file's" && served === TAMPERED);
-                  const installs =
-                    given === published.version &&
-                    carried &&
-                    published.newer[at] &&
-                    address.name === "own" &&
-                    matches;
-                  expected.push(installs ? published.version : null);
-                  bytes.push(served);
-                }
-      const answers = runCases(program, cases);
-      for (const [index, answer] of answers.entries()) {
-        const version = expected[index];
-        const described = { own, case: cases[index], answer };
-        if (version === null) {
-          expect(answer.installs, JSON.stringify(described)).toEqual([]);
-          expect(answer.code, JSON.stringify(described)).not.toBe(0);
-        } else {
-          installed++;
-          const served = sha(bytes[index] as string);
-          expect(answer.installs, JSON.stringify(described)).toEqual([
-            { sha256: served, said: served, kind: "deb" },
-          ]);
-          expect(answer.out).toContain(`infinitary:installed=${version}\n`);
-          expect(answer.code).toBe(0);
-        }
-      }
-    }
-    // Counted from PUBLISHED, each with its two matching checksums: from 0.8.20,
-    // stable takes 4 and alpha 5; from 0.8.20-alpha.3, stable takes 5 and alpha 8.
-    expect(installed).toBe(2 * (4 + 5) + 2 * (5 + 8));
-  });
-
   // Bounded check: every installed version × version given × channel ×
-  // checksum file × served bytes below, on a deb whose channel's newest is
-  // another version, 1,440 cases.
-  it("installs a version its channel no longer names as newest only when newer than its own, from its own release file, matching the SHA-256 published beside it", () => {
-    const newest = "2.0.0";
-    const file = (version: string) => `infinitary-${version}-linux${PACKAGE_ENDINGS.x64.deb}`;
-    const release = (version: string) => `${BASE}releases/v${version}/${file(version)}`;
-    const SIDECARS: { name: string; text: ((version: string) => string) | null }[] = [
-      { name: "none", text: null },
-      { name: "published", text: (v) => `${sha(PACKAGE)}  ${file(v)}\n` },
-      { name: "another file's", text: (v) => `${sha(TAMPERED)}  ${file(v)}\n` },
-      { name: "names another file", text: () => `${sha(PACKAGE)}  infinitary.deb\n` },
-      { name: "upper case", text: (v) => `${sha(PACKAGE).toUpperCase()}  ${file(v)}\n` },
-    ];
+  // checksum file × served bytes below, on a deb, 1,152 cases.
+  it("installs only the version given, newer than its own, from its own release, matching the SHA-256 published beside it", () => {
     let installed = 0;
     for (const [at, own] of INSTALLED.entries()) {
       const program = rendered(own);
       const cases: Case[] = [];
-      const expected: (string | null)[] = [];
+      const expected: { code: number; opened: string[]; installs: string | null }[] = [];
       for (const published of PUBLISHED)
         for (const channel of ["stable", "alpha"] as const)
           for (const sidecar of SIDECARS)
@@ -259,114 +194,89 @@ describe("the package's own updater, as the package renders it", () => {
                 env: {},
                 machine: "x86_64",
                 kind: "deb",
-                builds: buildsFile(channel, newest, "x64", "deb", {
-                  url: release(newest),
-                  sha256: sha(PACKAGE),
-                }),
                 served: hex(served),
-                ...(sidecar.text
-                  ? { sidecars: { [`${release(given)}.sha256`]: sidecar.text(given) } }
+                ...(sidecar.answer
+                  ? { sidecars: { [`${releaseOf(given)}.sha256`]: sidecar.answer(given) } }
                   : {}),
               });
               const carried =
                 published.stable === true || (published.stable === false && channel === "alpha");
-              const matches =
-                (sidecar.name === "published" && served === PACKAGE) ||
-                (sidecar.name === "another file's" && served === TAMPERED);
-              expected.push(carried && published.newer[at] && matches ? given : null);
+              if (!carried) expected.push({ code: 2, opened: [], installs: null });
+              else if (!published.newer[at]) expected.push({ code: 3, opened: [], installs: null });
+              else if (sidecar.installs === null)
+                expected.push({
+                  code: sidecar.code,
+                  opened: [`${releaseOf(given)}.sha256`],
+                  installs: null,
+                });
+              else
+                expected.push({
+                  code: sidecar.installs === served ? 0 : 65,
+                  opened: [`${releaseOf(given)}.sha256`, releaseOf(given)],
+                  installs: sidecar.installs === served ? given : null,
+                });
             }
       const answers = runCases(program, cases);
       for (const [index, answer] of answers.entries()) {
-        const version = expected[index];
+        const want = expected[index] as (typeof expected)[number];
         const described = JSON.stringify({ own, case: cases[index], answer });
-        if (version === null) {
+        expect(answer.code, described).toBe(want.code);
+        expect(answer.opened, described).toEqual(want.opened);
+        if (want.installs === null) {
           expect(answer.installs, described).toEqual([]);
-          expect(answer.code, described).not.toBe(0);
         } else {
           installed++;
-          expect(answer.opened, described).toEqual([
-            BUILDS_URL,
-            `${release(version)}.sha256`,
-            release(version),
-          ]);
-          expect(answer.installs, described).toHaveLength(1);
-          expect(answer.out, described).toContain(`infinitary:installed=${version}\n`);
-          expect(answer.code, described).toBe(0);
+          const bytes = sha(Buffer.from((cases[index] as Case).served, "hex").toString());
+          expect(answer.installs, described).toEqual([{ sha256: bytes, said: bytes, kind: "deb" }]);
+          expect(answer.out, described).toContain(`infinitary:installed=${want.installs}\n`);
         }
       }
     }
-    // The same versions as the newest-route check above, each with its two matching checksum files.
+    // Counted from PUBLISHED, each with its two matching checksum files: from 0.8.20,
+    // stable takes 4 and alpha 5; from 0.8.20-alpha.3, stable takes 5 and alpha 8.
     expect(installed).toBe(2 * (4 + 5) + 2 * (5 + 8));
   });
 
-  it("names a version's own release file by this computer's chip and this package's kind", () => {
+  it("installs only the package its release published for this computer's chip and this package's kind", () => {
     const program = rendered("0.8.20");
-    const cases: Case[] = [];
-    const files: string[] = [];
-    for (const [machine, chip] of [
-      ["x86_64", "x64"],
-      ["aarch64", "arm64"],
-    ] as const)
-      for (const kind of ["deb", "rpm"] as const) {
-        const url = `${BASE}releases/v0.8.21/infinitary-0.8.21-linux${PACKAGE_ENDINGS[chip][kind]}`;
-        files.push(url);
-        cases.push({
-          argv: ["infinitary-update", "stable", "0.8.21"],
-          env: {},
-          machine,
-          kind,
-          builds: buildsFile("stable", "0.9.0", chip, kind, {
-            url: `${BASE}releases/v0.9.0/infinitary-0.9.0-linux${PACKAGE_ENDINGS[chip][kind]}`,
-            sha256: sha(PACKAGE),
-          }),
-          served: hex(PACKAGE),
-          sidecars: { [`${url}.sha256`]: `${sha(PACKAGE)}  ${url.split("/").pop()}\n` },
-        });
-      }
-    const answers = runCases(program, cases);
-    expect(answers.map((answer) => answer.opened.at(-1))).toEqual(files);
-    expect(answers.map((answer) => answer.installs.map((install) => install.kind))).toEqual([
-      ["deb"],
-      ["rpm"],
-      ["deb"],
-      ["rpm"],
-    ]);
-  });
-
-  it("installs only the build published for this computer's chip and this package's kind", () => {
-    const program = rendered("0.8.20");
-    const offer = (
-      chip: string,
-      machine: string,
-      kind: "deb" | "rpm",
-      own: "deb" | "rpm",
-    ): Case => ({
+    const sidecars: Record<string, string> = {};
+    for (const chip of ["x64", "arm64"] as const)
+      for (const kind of ["deb", "rpm"] as const)
+        sidecars[`${releaseOf("0.8.21", chip, kind)}.sha256`] = sidecarOf(
+          sha(PACKAGE),
+          fileOf("0.8.21", chip, kind),
+        );
+    const run = (machine: string, kind: string): Case => ({
       argv: ["infinitary-update", "stable", "0.8.21"],
       env: {},
       machine,
-      kind: own,
-      builds: buildsFile("stable", "0.8.21", chip, kind, {
-        url: `${BASE}releases/v0.8.21/infinitary-0.8.21.${kind}`,
-        sha256: sha(PACKAGE),
-      }),
+      kind,
       served: hex(PACKAGE),
+      sidecars,
     });
     const answers = runCases(program, [
-      offer("x64", "x86_64", "deb", "deb"),
-      offer("x64", "x86_64", "rpm", "rpm"),
-      offer("arm64", "aarch64", "rpm", "rpm"),
-      offer("arm64", "x86_64", "deb", "deb"),
-      offer("x64", "aarch64", "deb", "deb"),
-      offer("x64", "riscv64", "deb", "deb"),
-      offer("x64", "x86_64", "deb", "rpm"),
-      offer("x64", "x86_64", "rpm", "deb"),
+      run("x86_64", "deb"),
+      run("x86_64", "rpm"),
+      run("aarch64", "deb"),
+      run("aarch64", "rpm"),
+      run("riscv64", "deb"),
+      run("x86_64", "appimage"),
+      run("x86_64", ""),
+    ]);
+    expect(answers.map((answer) => answer.opened.at(-1) ?? null)).toEqual([
+      releaseOf("0.8.21", "x64", "deb"),
+      releaseOf("0.8.21", "x64", "rpm"),
+      releaseOf("0.8.21", "arm64", "deb"),
+      releaseOf("0.8.21", "arm64", "rpm"),
+      null,
+      null,
+      null,
     ]);
     expect(answers.map((answer) => answer.installs.map((install) => install.kind))).toEqual([
       ["deb"],
       ["rpm"],
+      ["deb"],
       ["rpm"],
-      [],
-      [],
       [],
       [],
       [],
@@ -391,7 +301,7 @@ function generator(seed: number) {
 /** Words an account could pass, and names and values it could set, aimed at another source. */
 const ELSEWHERE = [
   "https://elsewhere.invalid/",
-  "https://elsewhere.invalid/feeds/infinitary-builds.json",
+  "https://elsewhere.invalid/releases/v0.8.21/infinitary-0.8.21-linux-amd64.deb",
   "http://127.0.0.1:8080",
   "file:///tmp/infinitary.deb",
 ];
@@ -430,42 +340,53 @@ const NAMES = [
 ];
 const VALUES = [...ELSEWHERE, "/tmp/elsewhere", "1", ""];
 
+/** Published versions newer than 0.8.20, and words shaped like a version aimed elsewhere. */
+const VERSIONS = ["0.8.21", "0.9.0", "1.0.0", "0.8.21-alpha.0"];
+const AIMED = [
+  "0.8.21/../../v0.0.1",
+  "0.8.21/../0.0.1",
+  "../0.8.21",
+  "0.8.21?from=x",
+  "0.8.21#x",
+  "0.8.21%2F..%2Fv0.0.1",
+  "0.8.21\n",
+  "0.8.21/",
+  " 0.8.21",
+  "0.8.21-alpha.1/../../x",
+  "0.8.21@elsewhere.invalid",
+  "https://elsewhere.invalid/0.8.21",
+  "0.8.21\u0000",
+  "v0.8.21",
+];
+
 describe("where the package's own updater downloads from", () => {
   // Property test: no proof tool reads the program's Python, and the
   // arguments and environment have no small bound; 1,000 seeded cases.
-  it("is the release source's builds file and that release's own folder, whatever the arguments and environment", () => {
+  it("is the given version's own release folder at the built-in source, whatever the arguments and environment", () => {
     const program = rendered("0.8.20");
-    const download = `${BASE}releases/v0.8.21/infinitary_0.8.21_amd64.deb`;
-    const builds = JSON.stringify({
-      schemaVersion: 1,
-      channels: Object.fromEntries(
-        ["stable", "alpha"].map((channel) => [
-          channel,
-          {
-            version: "0.8.21",
-            systems: { linux: { x64: { deb: { url: download, sha256: sha(PACKAGE) } } } },
-          },
-        ]),
-      ),
-    });
+    const sidecars = Object.fromEntries(
+      VERSIONS.map((v) => [`${releaseOf(v)}.sha256`, sidecarOf(sha(PACKAGE), fileOf(v))]),
+    );
     const random = generator(12012);
     const cases: Case[] = [];
     for (let index = 0; index < 1000; index++) {
       const argv = ["infinitary-update"];
-      // Over half pass one allowed channel and its newest version, so the
-      // environment meets a run that downloads; a quarter follow them with a
-      // flag naming another source; the rest are any words.
+      // Over half pass one allowed channel and a version, half of those a
+      // published one, so the environment meets a run that downloads; a
+      // quarter follow them with a flag naming another source; the rest are
+      // any words.
       const shape = random.next();
-      if (shape < 0.55) argv.push(random.pick(CHANNELS), "0.8.21");
+      const version = () => (random.next() < 0.5 ? random.pick(VERSIONS) : random.pick(AIMED));
+      if (shape < 0.55) argv.push(random.pick(CHANNELS), version());
       else if (shape < 0.8)
-        argv.push(random.pick(CHANNELS), "0.8.21", random.pick(FLAGS), random.pick(ELSEWHERE));
+        argv.push(random.pick(CHANNELS), version(), random.pick(FLAGS), random.pick(ELSEWHERE));
       else
         for (let count = Math.floor(random.next() * 4); count > 0; count--)
           argv.push(random.pick(WORDS));
       const env: Record<string, string> = {};
       for (let count = 1 + Math.floor(random.next() * 6); count > 0; count--)
         env[random.pick(NAMES)] = random.pick(VALUES);
-      cases.push({ argv, env, machine: "x86_64", kind: "deb", builds, served: hex(PACKAGE) });
+      cases.push({ argv, env, machine: "x86_64", kind: "deb", served: hex(PACKAGE), sidecars });
     }
     const answers = runCases(program, cases);
     let downloaded = 0;
@@ -477,21 +398,25 @@ describe("where the package's own updater downloads from", () => {
         expect(answer.opened, described).toEqual([]);
         continue;
       }
+      const given = argv[2] ?? "";
+      // The stable channel carries no alpha version (docs/alpha.md).
       const installs =
-        argv.length === 3 && (argv[1] === "stable" || argv[1] === "alpha") && argv[2] === "0.8.21";
+        argv.length === 3 &&
+        (argv[1] === "alpha" || (argv[1] === "stable" && !given.includes("-alpha"))) &&
+        VERSIONS.includes(given);
       if (!installs) {
         expect(answer.code, described).toBe(2);
         expect(answer.opened, described).toEqual([]);
         continue;
       }
       downloaded++;
-      expect(answer.opened, described).toEqual([BUILDS_URL, download]);
+      expect(answer.opened, described).toEqual([`${releaseOf(given)}.sha256`, releaseOf(given)]);
       // Every connection it made named no proxy, whatever the environment named.
       expect(answer.proxies, described).toEqual([{}, {}]);
       expect(answer.installs, described).toEqual([
         { sha256: sha(PACKAGE), said: sha(PACKAGE), kind: "deb" },
       ]);
     }
-    expect(downloaded).toBeGreaterThan(500);
+    expect(downloaded).toBeGreaterThan(150);
   });
 });

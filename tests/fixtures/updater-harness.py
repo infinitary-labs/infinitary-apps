@@ -7,15 +7,17 @@
 # one load under an empty environment. Each calls main with its arguments. Only the program's edges are stood in: the
 # network (urllib.request.build_opener and the system's certificates), the root install (subprocess.run),
 # this computer's chip (os.uname) and the package's kind file. The release
-# source answers the case's builds file at its builds address, each of the
-# case's `sidecars` at its own address, nothing (404) at any other `.sha256`
-# address, and the case's package bytes at any other address, so an address
-# the program should never read still installs, and shows.
+# source answers each of the case's `sidecars` at its own address - its text,
+# or for a number that HTTP status, 0 being a read that timed out - nothing
+# (404) at any other `.sha256` address, and the case's package bytes at any
+# other address, so an address the program should never read still
+# installs, and shows.
 import hashlib
 import importlib.util
 import io
 import json
 import os
+import socket
 import sys
 import urllib.error
 import urllib.request
@@ -61,14 +63,14 @@ def run(case, scratch):
         def open(self, request, timeout=None):
             url = request.full_url
             opened.append(url)
-            if url.endswith("/feeds/infinitary-builds.json"):
-                body = case["builds"]
-                if body is None:
-                    raise urllib.error.URLError("unreachable")
-                return Answer(body.encode("utf-8"))
             sidecars = case.get("sidecars") or {}
             if url in sidecars:
-                return Answer(sidecars[url].encode("utf-8"))
+                said = sidecars[url]
+                if said == 0:
+                    raise urllib.error.URLError(socket.timeout("timed out"))
+                if isinstance(said, int):
+                    raise urllib.error.HTTPError(url, said, "answered " + str(said), {}, None)
+                return Answer(said.encode("utf-8"))
             if url.endswith(".sha256"):
                 raise urllib.error.HTTPError(url, 404, "not found", {}, None)
             return Answer(bytes.fromhex(case["served"]))

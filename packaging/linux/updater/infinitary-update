@@ -7,35 +7,37 @@
 # account can choose:
 #
 # - It takes two words, the channel, `stable` or `alpha`, and the exact
-#   version to install, and refuses any other argument. The version is the
+#   version to install, and refuses any other argument, and an alpha version
+#   on the stable channel. The version is the
 #   one a person clicked to install, or a work computer's home's, so nothing
 #   it installs is a version nobody chose (docs/linux-packages.md). The one
 #   word `check` reads nothing, installs nothing and exits 0: the app runs it
 #   through `sudo -n` to learn whether the yes stands.
-# - Every address it reads is built into this file as the package is built
-#   (packaging/linux/prepare-policy.mjs): the release source's builds file,
-#   and that release's own folder for the package. It empties its
-#   environment before it reads anything, makes its connections with no
-#   proxy and with the system's own certificates, and follows no redirect,
-#   so no environment value, argument or answer changes where it reads from.
+# - It reads from one place, the release source built into this file as the
+#   package is built (packaging/linux/render-updater.mjs): the given
+#   version's own release folder, whose name the strict version pattern
+#   keeps inside it. It empties its environment before it reads anything,
+#   makes its connections with no proxy and with the system's own
+#   certificates, and follows no redirect, so no environment value, argument
+#   or answer changes where it reads from, and no answer names an address.
 # - It installs only the version it was given, only when it is newer than its
 #   own, which is the installed package's (it never goes back or
-#   reinstalls), and only a package the release source published for this
-#   computer's chip and this package's kind: the builds file's entry when it
-#   names that version as its channel's newest, otherwise that version's own
-#   release file and the SHA-256 published beside it, so a computer that
-#   missed a version still catches up to it once a newer one is out.
-# - The bytes it downloads must match the published SHA-256, and the root
+#   reinstalls), and only the package that version's release published for
+#   this computer's chip and this package's kind, with the SHA-256 the
+#   release published beside it. The release publishes both before the
+#   builds file names the version, and keeps them once a newer one is out,
+#   so a computer that missed a version still catches up to it.
+# - The bytes it downloads must match that published SHA-256, and the root
 #   install checks its own copy again before the system's installer reads it
 #   (src/core/update/rootInstall.ts, rendered in below).
 #
 # It says on its output what happened, one line, and exits 0 once installed,
-# 3 when the version given is not newer than its own, and otherwise with what
-# stopped it. Python's
+# 3 when the version given is not newer than its own, 5 when the release
+# source cannot be read, 6 when that version's release publishes no package
+# for this computer, and otherwise with what stopped it. Python's
 # -I keeps out every PYTHON* variable, the user's site folder and the
 # current folder.
 import hashlib
-import json
 import os
 import re
 import shutil
@@ -51,7 +53,6 @@ VERSION = "@VERSION@"
 DOWNLOAD_BASE = "@DOWNLOAD_BASE@"
 INSTALL_SCRIPT = "@INSTALL_SCRIPT@"
 
-BUILDS_URL = DOWNLOAD_BASE + "feeds/infinitary-builds.json"
 # A release's folder at the download base: releases/v<version>/ (downloadPrefixOf).
 RELEASE_PREFIX = DOWNLOAD_BASE + "releases/v"
 PACKAGE_TYPE = "/opt/infinitary/resources/package-type"
@@ -74,8 +75,7 @@ EXIT_DOWNLOAD = 7
 # The root install's own exit for a copy that did not match (ROOT_INSTALL_MISMATCH).
 EXIT_MISMATCH = 65
 
-# The builds file is a few kilobytes and a package a few hundred megabytes.
-BUILDS_LIMIT = 4 * 1024 * 1024
+# A checksum file is one line and a package a few hundred megabytes.
 SIDECAR_LIMIT = 4 * 1024
 PACKAGE_LIMIT = 2 * 1024 * 1024 * 1024
 TIMEOUT_SECONDS = 60
@@ -85,8 +85,8 @@ STABLE = re.compile(r"\A(" + NUMBER + r")\.(" + NUMBER + r")\.(" + NUMBER + r")\
 ALPHA = re.compile(
     r"\A(" + NUMBER + r")\.(" + NUMBER + r")\.(" + NUMBER + r")-alpha\.(" + NUMBER + r")\Z"
 )
-SHA256 = re.compile(r"\A[0-9a-f]{64}\Z")
-ASSET = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9._-]*\Z")
+# "<sha256>  <name>\n", exactly as the release writes it (scripts/release-storage.mjs).
+SIDECAR = re.compile(rb"\A([0-9a-f]{64})  ([^\n]+)\n?\Z")
 
 
 def say(line):
@@ -111,6 +111,10 @@ def carries(channel, version):
     if channel == "stable":
         return STABLE.match(version) is not None
     return precedence(version) is not None
+
+
+class TooLarge(Exception):
+    pass
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -139,56 +143,30 @@ def fetch(url, sink, limit):
                 return size
             size += len(chunk)
             if size > limit:
-                raise ValueError("larger than any release file")
+                raise TooLarge("larger than any release file")
             sink(chunk)
 
 
-def offer(builds, channel, chip, kind):
-    """The channel's (version, url, sha256) for this chip and kind, or a reason it has none."""
-    if not isinstance(builds, dict) or builds.get("schemaVersion") != 1:
-        return None, "the builds file is not one this updater reads"
-    channels = builds.get("channels")
-    entry = channels.get(channel) if isinstance(channels, dict) else None
-    if not isinstance(entry, dict):
-        return None, "the " + channel + " channel publishes nothing"
-    version = entry.get("version")
-    if not isinstance(version, str) or not carries(channel, version):
-        return None, "the " + channel + " channel names no version it carries"
-    systems = entry.get("systems")
-    download = None
-    try:
-        download = systems["linux"][chip][kind]
-    except (KeyError, TypeError):
-        download = None
-    if not isinstance(download, dict):
-        return None, version + " has no " + kind + " for " + chip
-    url = download.get("url")
-    sha256 = download.get("sha256")
-    prefix = RELEASE_PREFIX + version + "/"
-    name = url[len(prefix):] if isinstance(url, str) and url.startswith(prefix) else ""
-    if not ASSET.match(name) or not name.endswith("." + kind):
-        return None, version + "'s " + kind + " is not in its own release"
-    if not isinstance(sha256, str) or not SHA256.match(sha256):
-        return None, version + "'s " + kind + " names no SHA-256"
-    return (version, url, sha256), None
-
-
 def released(version, chip, kind):
-    """(url, sha256) of version's own release file for this chip and kind, from the
-    .sha256 the release publishes beside it (scripts/release-storage.mjs), or None."""
+    """(url, sha256) of version's own package for this chip and kind, or None when its
+    release publishes none; raises when the release source cannot be read."""
     name = "infinitary-" + version + "-linux" + ENDINGS[(chip, kind)]
     url = RELEASE_PREFIX + version + "/" + name
     body = bytearray()
     try:
         fetch(url + ".sha256", body.extend, SIDECAR_LIMIT)
-        line = body.decode("ascii")
-    except Exception:
+    except urllib.error.HTTPError as caught:
+        # The release source answers a file it does not hold with 404; any other
+        # answer, a redirect included, is a source that could not be read.
+        if caught.code == 404:
+            return None
+        raise
+    except TooLarge:
         return None
-    # "<sha256>  <name>\n", exactly as the release writes it.
-    said = re.match(r"\A([0-9a-f]{64})  ([^\n]+)\n?\Z", line)
-    if said is None or said.group(2) != name:
+    said = SIDECAR.match(bytes(body))
+    if said is None or said.group(2) != name.encode("ascii"):
         return None
-    return url, said.group(1)
+    return url, said.group(1).decode("ascii")
 
 
 def main(argv):
@@ -208,7 +186,6 @@ def main(argv):
     ):
         say("usage: infinitary-update stable|alpha <version> | check")
         return EXIT_USAGE
-    channel = argv[1]
     wanted = argv[2]
     if precedence(VERSION) is None:
         say("infinitary:problem=this updater names no version of its own")
@@ -227,23 +204,15 @@ def main(argv):
         say("infinitary:current=" + VERSION + " given=" + wanted)
         return EXIT_CURRENT
 
-    body = bytearray()
     try:
-        fetch(BUILDS_URL, body.extend, BUILDS_LIMIT)
-        builds = json.loads(body.decode("utf-8"))
+        release = released(wanted, chip, kind)
     except Exception as caught:
         say("infinitary:problem=the release source could not be read: " + type(caught).__name__)
         return EXIT_SOURCE
-    found, _ = offer(builds, channel, chip, kind)
-    if found is not None and found[0] == wanted:
-        version, url, sha256 = found
-    else:
-        version = wanted
-        release = released(wanted, chip, kind)
-        if release is None:
-            say("infinitary:problem=the release source publishes no " + kind + " of " + wanted + " for " + chip)
-            return EXIT_NO_BUILD
-        url, sha256 = release
+    if release is None:
+        say("infinitary:problem=the release source publishes no " + kind + " of " + wanted + " for " + chip)
+        return EXIT_NO_BUILD
+    url, sha256 = release
 
     folder = tempfile.mkdtemp(prefix="infinitary-update-")
     try:
@@ -269,7 +238,7 @@ def main(argv):
         )
         if installed.returncode != 0:
             return installed.returncode
-        say("infinitary:installed=" + version)
+        say("infinitary:installed=" + wanted)
         return 0
     finally:
         shutil.rmtree(folder, ignore_errors=True)

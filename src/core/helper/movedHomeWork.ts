@@ -42,6 +42,7 @@ export function workHomeMoves(
         if (local) confirmed(local);
         return local;
       } catch (error) {
+        // i18n-exempt: diagnostic in the worker log, never shown in Devices.
         log(`could not keep the local route after the move: ${String(error)}`);
         return null;
       }
@@ -50,6 +51,7 @@ export function workHomeMoves(
       try {
         joinedHome.keepHomeNumber(homeNumber);
       } catch (error) {
+        // i18n-exempt: diagnostic in the worker log, never shown in Devices.
         log(`could not keep the home number: ${String(error)}`);
       }
     },
@@ -60,6 +62,7 @@ export function workHomeMoves(
       try {
         joinedHome.keepHeardTakeOver(heard);
       } catch (error) {
+        // i18n-exempt: diagnostic in the worker log, never shown in Devices.
         log(`could not keep the takeover: ${String(error)}`);
       }
     },

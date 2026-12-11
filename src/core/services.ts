@@ -1,5 +1,4 @@
 import { join, resolve } from "node:path";
-import { COMPUTER } from "@shared/deviceNames";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { saidLine } from "@shared/i18n/said";
@@ -103,8 +102,7 @@ import { PluginRecords } from "./plugins/pluginRecords";
 import { actionGateAtHome } from "./policy/actionGateAtHome";
 import { policyOnComputer, SaidPolicies } from "./policy/computerPolicies";
 import { crewApprovals } from "./policy/crewApprovals";
-import { createLocalYes } from "./policy/localYes";
-import { localYesNotices } from "./policy/localYesNotices";
+import { startLocalYes } from "./policy/localYesWiring";
 import { createManagedPolicy, type ManagedPolicyOwner } from "./policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "./policy/policyAddress";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
@@ -214,27 +212,7 @@ export async function createServices(
       },
     }));
   const stopPolicyPush = policy.subscribe((current) => emit("inf:policy", current));
-  // The yes at this computer (docs/managed-policy.md, "A yes on this
-  // computer"): a window or phone controlling this first mate waits for its
-  // person while this computer's own policy asks; only this run writes it.
-  let ownName: string = COMPUTER.One;
-  void ownComputerName({ packaged: host.app.packaged, env: process.env })
-    .then((named) => {
-      ownName = named;
-    })
-    .catch(() => undefined);
-  const localYes = createLocalYes({
-    folder: paths.userData,
-    required: () => policy.current().effective.requireLocalApproval === true,
-    computer: () => devices.names.own() ?? ownName,
-  });
-  const stopLocalYesPolicy = policy.subscribe(() => localYes.policyChanged());
-  // Its notification asks the person here too, with Allow and Not now, where the host draws one.
-  const stopLocalYesNotices = host.notifications.ask
-    ? localYes.addAsker(localYesNotices(localYes, host.notifications.ask))
-    : undefined;
-  // This computer's window shows its asks; a view never shows another computer's (`VIEW_PUSHES`).
-  const stopLocalYesPush = localYes.subscribe(() => emit("inf:local-yes", localYes.state()));
+  const yesAtHome = startLocalYes({ paths, host, policy, emit, devices: () => devices });
   const saidPolicies = new SaidPolicies();
   // A journey's Claude Code policy, read where the organization's
   // server-managed settings would be (docs/harness-policies.md, "In a journey").
@@ -1704,7 +1682,7 @@ export async function createServices(
     providerViews,
     computerPort,
     policy,
-    localYes,
+    localYes: yesAtHome.localYes,
     saidPolicies,
     claudePolicy: async () => {
       const read = await readClaudeWorkSettings(claudeWorkSettings).catch(() => undefined);
@@ -1719,10 +1697,7 @@ export async function createServices(
     tagging,
     stopLivenessSweep: () => {
       stopPolicyPush();
-      stopLocalYesPolicy();
-      stopLocalYesNotices?.();
-      stopLocalYesPush();
-      localYes.stop();
+      yesAtHome.stop();
       stopTailscalePolicy();
       if (!options.policy) policy.stop();
       clearInterval(livenessInterval);

@@ -16,7 +16,10 @@ import {
   providerDecisionConsent,
   providerDecisionLine,
 } from "../../src/shared/decisions";
-import { DECISION_APPROVAL_VERSION } from "../../src/shared/decisionUses";
+import {
+  DECISION_APPROVAL_VERSION,
+  DECISION_FIRST_APPROVAL_VERSION,
+} from "../../src/shared/decisionUses";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { OPENCODE_GO_PROVIDER_ID } from "../../src/shared/providers";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -610,6 +613,9 @@ test("with Secrets, Jev's key moves in from its file, answers with no question, 
 
     await test.step("a spawn's decision reaches Jev with the moved key, asking nothing", async () => {
       stub.status = 200;
+      // The first approval screen covers task classification alone, so a
+      // spawn asks Jev exactly one question; the later screen also turns on
+      // default-on uses, and one of them can ask Jev again in the same spawn.
       await page.evaluate(
         (version) =>
           window.infinitary.models.setDecisions({
@@ -617,7 +623,7 @@ test("with Secrets, Jev's key moves in from its file, answers with no question, 
             answerer: { kind: "native", id: "jev" },
             egress: { jev: { enabled: true, consentedVersion: version } },
           }),
-        DECISION_APPROVAL_VERSION,
+        DECISION_FIRST_APPROVAL_VERSION,
       );
       const before = stub.seen.length;
       const task = await spawnIn(launched, "Sweep the porch");

@@ -1964,7 +1964,7 @@
     <string name="devicesUpdateNowNamed">%1$s 지금 업데이트</string>
     <string name="devicesUpdateResuming">%1$s이 업데이트로 멈춘 작업을 다시 시작하고 있어요.</string>
     <string name="devicesUpdateSaving">%1$s에서 작업을 저장하고 있어요.</string>
-    <string name="devicesUpdateSavingUntil">%1$s에도 작업이 실행 중이면 업데이트는 미뤄져요.</string>
+    <string name="devicesUpdateSavingUntil">%1$s에도 작업이 실행 중이면 그때 멈추고 업데이트 후에 이어서 진행돼요.</string>
     <string name="devicesUpdateWaitingFor">%1$s이 실행 중인 일을 마치기를 기다리고 있어요.</string>
     <string name="devicesWorkCopyGone">%1$s에 작업을 시작하던 Infinitary 사본이 더 이상 없어서, 이제 그곳에 설치된 Infinitary에서 작업을 시작해요.</string>
     <string name="devicesWorkSavedByNewer">이 작업은 더 새로운 Infinitary가 저장했기 때문에 이 버전은 그대로 둬요. 계속하려면 여기에 그 새로운 Infinitary를 설치하세요.</string>
@@ -7676,7 +7676,7 @@
     <string name="updateNotFollowed">이 앱은 더 이상 그 버전을 따르지 않아서 아무것도 설치하지 않았어요.</string>
     <string name="updateNotInstalled">업데이트를 설치하지 못해 아무것도 바뀌지 않았어요.</string>
     <string name="updateNow">지금 업데이트</string>
-    <string name="updateSavingUntil">%1$s에도 작업이 실행 중이면 업데이트는 미뤄지고 당신을 기다려요.</string>
+    <string name="updateSavingUntil">%1$s에도 작업이 실행 중이면 그때 멈추고 업데이트 후에 이어서 진행돼요.</string>
     <string name="updateSourceAhead">이 사본에는 %1$s에 없는 커밋이 있어 앞으로 옮길 수 없어요.</string>
     <string name="updateSourceAlreadyUpdating">이 사본은 이미 업데이트 중이에요.</string>
     <plurals name="updateSourceAvailable">

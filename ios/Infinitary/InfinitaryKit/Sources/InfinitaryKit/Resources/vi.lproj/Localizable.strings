@@ -1746,7 +1746,7 @@
 "devicesUpdateNowNamed" = "Cập nhật %1$@ ngay";
 "devicesUpdateResuming" = "%1$@ đang tiếp tục công việc đã tạm dừng để cập nhật.";
 "devicesUpdateSaving" = "Đang lưu công việc trên %1$@.";
-"devicesUpdateSavingUntil" = "Nếu công việc vẫn đang chạy vào lúc %1$@, đợt cập nhật sẽ được bỏ qua.";
+"devicesUpdateSavingUntil" = "Nếu công việc vẫn đang chạy vào lúc %1$@, nó sẽ được dừng lúc đó và tiếp tục sau đợt cập nhật.";
 "devicesUpdateWaitingFor" = "Đang chờ %1$@ hoàn tất phần đang chạy.";
 "devicesWorkCopyGone" = "%1$@ không còn bản sao Infinitary mà công việc của máy bắt đầu từ đó, nên công việc hiện sẽ khởi chạy từ bản Infinitary đã cài đặt ở đó.";
 "devicesWorkSavedByNewer" = "Một phiên bản Infinitary mới hơn đã lưu công việc này, nên phiên bản này giữ nguyên như vậy. Hãy cài đặt phiên bản Infinitary mới hơn đó tại đây để tiếp tục.";
@@ -6942,7 +6942,7 @@
 "updateNotFollowed" = "Ứng dụng này không còn theo phiên bản đó nữa, nên không có gì được cài đặt.";
 "updateNotInstalled" = "Không cài được bản cập nhật, nên không có gì thay đổi.";
 "updateNow" = "Cập nhật ngay";
-"updateSavingUntil" = "Nếu công việc vẫn đang chạy lúc %1$@, bản cập nhật sẽ được tạm gác và chờ bạn.";
+"updateSavingUntil" = "Nếu công việc vẫn đang chạy lúc %1$@, nó sẽ được dừng lúc đó và tiếp tục sau bản cập nhật.";
 "updateSourceAhead" = "Bản sao này có các commit mà %1$@ chưa có, nên không thể tiến lên.";
 "updateSourceAlreadyUpdating" = "Bản sao này đã đang cập nhật.";
 "updateSourceBuildFailed" = "%2$@ không xây dựng được, nên bản sao này đã quay về %1$@.";

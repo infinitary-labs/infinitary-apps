@@ -83,7 +83,7 @@ The host enables native replacement only for an installed release Mac, not a dev
   A failed check keeps a version already found ("Updates could not be checked.
   Version 0.6.5 is still available."), and the quiet read keeps it without a word, on every system.
   Once an update downloads, saves work, updates or waits to restart, the row offers no check, and a check from the menu or command search changes nothing.
-  While an update downloads the line shows its progress; while it saves the crew's work it says Saving work and whose running work it waits for, with Update later and when its 30-minute limit passes, then Updating, and after the restart Resuming work until every turn the update stopped has started again.
+  While an update downloads the line shows its progress; while it saves the crew's work it says Saving work and whose running work it waits for, with Update later and when its 2-minute limit passes, when what still runs is cut, then Updating, and after the restart Resuming work until every turn the update stopped has started again.
   A staged update whose restart did not finish offers Restart; a copy of unknown installation explains itself beside Open the releases page.
   The Update channel row shows only its own problem, a failed channel change.
   A Mac controlling another Mac changes and checks its own installed app, never the remote computer's.
@@ -185,11 +185,10 @@ The Mac updater asks once the download is done and before native installation; t
   Each running turn stops safely (`ModelSession.stopSafely`, `src/core/session/session.ts`): a call it already began finishes and its result is kept in the conversation, a call asked for after the stop is refused and tells the model why, and only then is the turn cut.
   Pi's gate is its `beforeToolCall`; Claude's is a `PreToolUse` hook (`docs/claude-client.md`).
   A Claude call the client begins with its hooks off, as a staged skill that declares hooks turns them off, is waited for once the client says it began.
-- **A limit of 30 minutes.**
-  The save waits while the calls run, for at most `UPDATE_SAVE_LIMIT_MS` (30 minutes, `src/shared/workUpdate.ts`) counted from its start, and the update panel names each task whose running work it waits for and when the limit passes: Waiting for “Release notes” to finish what it is running.
-  A save still waiting then lets the update go as Update later does: nothing is replaced, the work carries on, the install answers that it waits, and the feed says the update was let go, naming the tasks whose work still ran (`updateLetGoFeed`).
-  The update panel then offers Update now beside Check for updates, and says why it was let go (`UpdateStatus.letGo`), until the next install.
-  An idle task held by the save gets its turn once the update is let go.
+- **A limit of 2 minutes, then a cut.**
+  The save waits while the calls run, for at most `UPDATE_SAVE_LIMIT_MS` (2 minutes, `src/shared/workUpdate.ts`) counted from its start, and the update panel names each task whose running work it waits for and when the limit passes: Waiting for “Release notes” to finish what it is running.
+  A save still waiting then cuts each turn still running where it stands, as a quit cuts it, and the update goes on, an update the app starts by itself included: a command that waits on something that never comes, such as a test that hangs, holds the update and every task behind it no longer than that.
+  The save waits for the cut turns as a quit does, at most `QUIT_SETTLE_MS`, even for a call that outlives its abort, and then counts as saved; each cut turn keeps its `turn-resumed` row and carries on after the restart, its first words telling it to check what took effect before it repeats a step.
 - **Update now.**
   Update now in the update panel or in command search (`updates.now`, `inf:update:install` with `{ now: true }`) installs with no wait: the save cuts each running turn where it stands rather than stopping it safely, its `turn-resumed` row is written as for a safe stop, and the turn carries on after the restart.
   The save waits for the cut turns as a quit does, at most `QUIT_SETTLE_MS`, even for a call that outlives its abort, and then counts as saved with their rows kept.

@@ -16,7 +16,7 @@
   "updateNotFollowed": "このアプリはそのバージョンに追従しなくなったため、何もインストールされませんでした。",
   "updateNotInstalled": "アップデートをインストールできなかったため、何も変わっていません。",
   "updateNow": "今すぐアップデート",
-  "updateSavingUntil": "{time} になっても作業が実行中なら、アップデートは見送られ、あなたの操作を待ちます。",
+  "updateSavingUntil": "{time} になっても作業が実行中なら、その時点で止められ、アップデート後に続きます。",
   "updateSourceAhead": "このコピーには {branch} にないコミットがあるため、先へ進められません。",
   "updateSourceAlreadyUpdating": "このコピーはすでにアップデート中です。",
   "updateSourceAvailable": {

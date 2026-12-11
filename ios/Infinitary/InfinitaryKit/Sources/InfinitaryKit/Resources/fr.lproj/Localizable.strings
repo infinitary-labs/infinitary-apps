@@ -1746,7 +1746,7 @@
 "devicesUpdateNowNamed" = "Mettre à jour %1$@ maintenant";
 "devicesUpdateResuming" = "%1$@ reprend le travail que la mise à jour a mis en pause.";
 "devicesUpdateSaving" = "Enregistrement du travail sur %1$@.";
-"devicesUpdateSavingUntil" = "Si du travail tourne encore à %1$@, la mise à jour est abandonnée.";
+"devicesUpdateSavingUntil" = "Si du travail tourne encore à %1$@, il est alors arrêté et reprend après la mise à jour.";
 "devicesUpdateWaitingFor" = "En attente que %1$@ termine ce qui est en cours.";
 "devicesWorkCopyGone" = "%1$@ n’avait plus la copie d’Infinitary à partir de laquelle son travail démarrait, donc son travail démarre maintenant depuis l’Infinitary installé là-bas.";
 "devicesWorkSavedByNewer" = "Une version plus récente d’Infinitary a enregistré ce travail, donc cette version le laisse tel quel. Installez ici cette version plus récente d’Infinitary pour continuer.";
@@ -6942,7 +6942,7 @@
 "updateNotFollowed" = "Cette app ne suit plus cette version : rien n’a été installé.";
 "updateNotInstalled" = "La mise à jour n’a pas pu être installée : rien n’a changé.";
 "updateNow" = "Mettre à jour maintenant";
-"updateSavingUntil" = "Si du travail tourne encore à %1$@, la mise à jour est abandonnée et vous attend.";
+"updateSavingUntil" = "Si du travail tourne encore à %1$@, il est alors arrêté et reprend après la mise à jour.";
 "updateSourceAhead" = "Cette copie a des commits que %1$@ n’a pas ; elle ne peut donc pas avancer.";
 "updateSourceAlreadyUpdating" = "Cette copie est déjà en cours de mise à jour.";
 "updateSourceBuildFailed" = "%2$@ n’a pas pu être compilé ; cette copie est donc revenue à %1$@.";

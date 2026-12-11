@@ -16,7 +16,7 @@
   "updateNotFollowed": "Este app não segue mais essa versão, então nada foi instalado.",
   "updateNotInstalled": "Não foi possível instalar a atualização, então nada mudou.",
   "updateNow": "Atualizar agora",
-  "updateSavingUntil": "Se ainda houver trabalho rodando às {time}, a atualização é deixada de lado e espera por você.",
+  "updateSavingUntil": "Se ainda houver trabalho rodando às {time}, ele é interrompido e continua depois da atualização.",
   "updateSourceAhead": "Esta cópia tem commits que o {branch} não tem, então não pode avançar.",
   "updateSourceAlreadyUpdating": "Esta cópia já está sendo atualizada.",
   "updateSourceAvailable": {

@@ -1964,7 +1964,7 @@
     <string name="devicesUpdateNowNamed">Cập nhật %1$s ngay</string>
     <string name="devicesUpdateResuming">%1$s đang tiếp tục công việc đã tạm dừng để cập nhật.</string>
     <string name="devicesUpdateSaving">Đang lưu công việc trên %1$s.</string>
-    <string name="devicesUpdateSavingUntil">Nếu công việc vẫn đang chạy vào lúc %1$s, đợt cập nhật sẽ được bỏ qua.</string>
+    <string name="devicesUpdateSavingUntil">Nếu công việc vẫn đang chạy vào lúc %1$s, nó sẽ được dừng lúc đó và tiếp tục sau đợt cập nhật.</string>
     <string name="devicesUpdateWaitingFor">Đang chờ %1$s hoàn tất phần đang chạy.</string>
     <string name="devicesWorkCopyGone">%1$s không còn bản sao Infinitary mà công việc của máy bắt đầu từ đó, nên công việc hiện sẽ khởi chạy từ bản Infinitary đã cài đặt ở đó.</string>
     <string name="devicesWorkSavedByNewer">Một phiên bản Infinitary mới hơn đã lưu công việc này, nên phiên bản này giữ nguyên như vậy. Hãy cài đặt phiên bản Infinitary mới hơn đó tại đây để tiếp tục.</string>
@@ -7676,7 +7676,7 @@
     <string name="updateNotFollowed">Ứng dụng này không còn theo phiên bản đó nữa, nên không có gì được cài đặt.</string>
     <string name="updateNotInstalled">Không cài được bản cập nhật, nên không có gì thay đổi.</string>
     <string name="updateNow">Cập nhật ngay</string>
-    <string name="updateSavingUntil">Nếu công việc vẫn đang chạy lúc %1$s, bản cập nhật sẽ được tạm gác và chờ bạn.</string>
+    <string name="updateSavingUntil">Nếu công việc vẫn đang chạy lúc %1$s, nó sẽ được dừng lúc đó và tiếp tục sau bản cập nhật.</string>
     <string name="updateSourceAhead">Bản sao này có các commit mà %1$s chưa có, nên không thể tiến lên.</string>
     <string name="updateSourceAlreadyUpdating">Bản sao này đã đang cập nhật.</string>
     <plurals name="updateSourceAvailable">

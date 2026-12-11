@@ -3,12 +3,13 @@ import { type DeviceView, deviceLabel, wordedDeviceLabel } from "@shared/devices
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
+import { QUIT_SETTLE_MS } from "../orchestrator/crewRuntime";
 import type { ComputersOptions, DeviceUpdateEvent } from "./computersOptions";
 
 /**
  * How saving a computer's crew's work before its update ended (`save`):
- * `later` when Update later let it go, `letGo` when its limit passed and
- * the update was let go, naming the tasks it still waited for then.
+ * `later` when Update later let it go, `letGo` when the update was let go
+ * at a limit, naming the tasks it still waited for then.
  */
 export type WorkSave = "saved" | "later" | { letGo: string[] };
 
@@ -81,10 +82,10 @@ export class ComputerWorkSaves {
    * computer went out of reach and did not come back - is `lost`'s refusal.
    *
    * This computer counts the limit from the save's start, whatever version
-   * the computer runs, even when it never hears its stop: an update's save
-   * (`UPDATE_SAVE_LIMIT_MS`) is let go there, answering the tasks it still
-   * waited for, and its row offers Update now; a restart's (`RESTART_SAVE_MS`)
-   * goes on. An update's save ends the row's Update now, unless it answers a
+   * the computer runs, even when it never hears its stop: past an update's
+   * (`UPDATE_SAVE_LIMIT_MS`) it cuts each turn still running there through
+   * `cut`, waits for them as a quit does (`QUIT_SETTLE_MS`), and is saved;
+   * past a restart's (`RESTART_SAVE_MS`) it goes on. An update's save ends the row's Update now, unless it answers a
    * question asked again (`answering`), which takes only that question's cut
    * and leaves the row's Update now offered; with `now` (Update
    * now) it cuts the turns there from here, as for a computer that does not
@@ -98,7 +99,7 @@ export class ComputerWorkSaves {
     lost?: () => never,
     how: {
       limitMs?: number;
-      atLimit?: "go-on" | "let-go";
+      atLimit?: "go-on" | "cut";
       now?: boolean;
       caughtUp?: () => boolean;
       /** What this update brings the computer to: a let-go offers Update now for it alone. */
@@ -134,11 +135,15 @@ export class ComputerWorkSaves {
       tasks: [] as string[],
       until: this.host.now() + limitMs,
     };
+    const cutting = new AbortController();
+    const schedule = this.host.schedule ?? this.host.timer;
     let open = true;
     let stopLimit = () => {};
     const limit = new Promise<"timed-out">((resolve) => {
-      stopLimit = (this.host.schedule ?? this.host.timer)(limitMs, () => {
-        own.controller.abort();
+      stopLimit = schedule(limitMs, () => {
+        // A restart goes on as it is; an update cuts what still runs there.
+        if (how.atLimit === "go-on") own.controller.abort();
+        else cutting.abort();
         resolve("timed-out");
       });
     });
@@ -147,21 +152,36 @@ export class ComputerWorkSaves {
         ...(how.caughtUp ? { caughtUp: how.caughtUp } : {}),
         signal: own.controller.signal,
         waiting: (tasks) => {
-          if (!open || own.controller.signal.aborted) return;
+          if (!open || own.controller.signal.aborted || cutting.signal.aborted) return;
           own.tasks = tasks;
           this.saving.set(device.id, own);
           this.host.changed();
         },
         ...(cut ? { now: true } : {}),
+        cut: cutting.signal,
       });
       const outcome = await Promise.race([saving, limit]);
       if (outcome === "saved") return "saved";
       if (outcome === "withdrawn") return "later";
-      saving.catch(() => {});
-      if (how.atLimit === "go-on") return "saved";
-      const tasks = [...own.tasks];
-      this.letGo.set(device.id, { tasks, target: how.target });
-      return { letGo: tasks };
+      if (how.atLimit === "go-on") {
+        saving.catch(() => {});
+        return "saved";
+      }
+      // The cut turns end within a quit's settle time; one whose end never
+      // comes back from there is read as the pause once the update is over.
+      let stopSettle = () => {};
+      const settled = new Promise<"saved">((resolve) => {
+        stopSettle = schedule(QUIT_SETTLE_MS, () => resolve("saved"));
+      });
+      try {
+        const after = await Promise.race([saving, settled]);
+        if (after === "withdrawn") return "later";
+        return "saved";
+      } finally {
+        stopSettle();
+        saving.catch(() => {});
+        own.controller.abort();
+      }
     } catch (caught) {
       console.warn(`[devices] could not save the work on ${deviceLabel(device)}:`, caught);
       if (how.caughtUp?.()) return "saved";

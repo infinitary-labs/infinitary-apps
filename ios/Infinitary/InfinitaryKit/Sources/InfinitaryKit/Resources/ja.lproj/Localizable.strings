@@ -1746,7 +1746,7 @@
 "devicesUpdateNowNamed" = "%1$@ を今すぐアップデート";
 "devicesUpdateResuming" = "%1$@ はアップデートで一時停止した作業を再開しています。";
 "devicesUpdateSaving" = "%1$@ で作業を保存しています。";
-"devicesUpdateSavingUntil" = "%1$@ になっても作業が実行中なら、アップデートは見送られます。";
+"devicesUpdateSavingUntil" = "%1$@ になっても作業が実行中なら、その時点で止められ、アップデート後に続きます。";
 "devicesUpdateWaitingFor" = "%1$@ が実行中の処理を終えるのを待っています。";
 "devicesWorkCopyGone" = "%1$@ には作業の起動元だった Infinitary のコピーがもうないため、作業はそこにインストールされた Infinitary から起動するようになりました。";
 "devicesWorkSavedByNewer" = "この作業は新しいバージョンの Infinitary が保存したため、このバージョンはそのままにします。続けるには、その新しい Infinitary をここにインストールしてください。";
@@ -6942,7 +6942,7 @@
 "updateNotFollowed" = "このアプリはそのバージョンに追従しなくなったため、何もインストールされませんでした。";
 "updateNotInstalled" = "アップデートをインストールできなかったため、何も変わっていません。";
 "updateNow" = "今すぐアップデート";
-"updateSavingUntil" = "%1$@ になっても作業が実行中なら、アップデートは見送られ、あなたの操作を待ちます。";
+"updateSavingUntil" = "%1$@ になっても作業が実行中なら、その時点で止められ、アップデート後に続きます。";
 "updateSourceAhead" = "このコピーには %1$@ にないコミットがあるため、先へ進められません。";
 "updateSourceAlreadyUpdating" = "このコピーはすでにアップデート中です。";
 "updateSourceBuildFailed" = "%2$@ をビルドできなかったため、このコピーは %1$@ に戻りました。";

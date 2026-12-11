@@ -2036,7 +2036,7 @@
     <string name="devicesUpdateNowNamed">%1$s jetzt aktualisieren</string>
     <string name="devicesUpdateResuming">%1$s setzt die Arbeit fort, die das Update pausiert hat.</string>
     <string name="devicesUpdateSaving">Arbeit auf %1$s wird gesichert.</string>
-    <string name="devicesUpdateSavingUntil">Läuft um %1$s noch Arbeit, wird das Update zurückgestellt.</string>
+    <string name="devicesUpdateSavingUntil">Läuft um %1$s noch Arbeit, wird sie dann gestoppt und nach dem Update fortgesetzt.</string>
     <string name="devicesUpdateWaitingFor">Warte darauf, dass %1$s beendet, was gerade läuft.</string>
     <string name="devicesWorkCopyGone">%1$s hatte die Infinitary-Kopie, von der seine Arbeit startete, nicht mehr, daher startet seine Arbeit jetzt von dem dort installierten Infinitary.</string>
     <string name="devicesWorkSavedByNewer">Eine neuere Infinitary-Version hat diese Arbeit gespeichert, daher lässt diese Version sie unverändert. Installiere hier diese neuere Infinitary-Version, um weiterzumachen.</string>
@@ -7920,7 +7920,7 @@
     <string name="updateNotFollowed">Diese App folgt dieser Version nicht mehr, daher wurde nichts installiert.</string>
     <string name="updateNotInstalled">Das Update konnte nicht installiert werden, daher hat sich nichts geändert.</string>
     <string name="updateNow">Jetzt aktualisieren</string>
-    <string name="updateSavingUntil">Läuft um %1$s noch Arbeit, wird das Update zurückgestellt und wartet auf dich.</string>
+    <string name="updateSavingUntil">Läuft um %1$s noch Arbeit, wird sie dann gestoppt und nach dem Update fortgesetzt.</string>
     <string name="updateSourceAhead">Diese Kopie hat Commits, die %1$s nicht hat, und kann daher nicht vorrücken.</string>
     <string name="updateSourceAlreadyUpdating">Diese Kopie wird bereits aktualisiert.</string>
     <plurals name="updateSourceAvailable">

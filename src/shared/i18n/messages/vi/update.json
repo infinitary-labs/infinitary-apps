@@ -16,7 +16,7 @@
   "updateNotFollowed": "Ứng dụng này không còn theo phiên bản đó nữa, nên không có gì được cài đặt.",
   "updateNotInstalled": "Không cài được bản cập nhật, nên không có gì thay đổi.",
   "updateNow": "Cập nhật ngay",
-  "updateSavingUntil": "Nếu công việc vẫn đang chạy lúc {time}, bản cập nhật sẽ được tạm gác và chờ bạn.",
+  "updateSavingUntil": "Nếu công việc vẫn đang chạy lúc {time}, nó sẽ được dừng lúc đó và tiếp tục sau bản cập nhật.",
   "updateSourceAhead": "Bản sao này có các commit mà {branch} chưa có, nên không thể tiến lên.",
   "updateSourceAlreadyUpdating": "Bản sao này đã đang cập nhật.",
   "updateSourceAvailable": {

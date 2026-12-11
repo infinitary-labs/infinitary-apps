@@ -1746,7 +1746,7 @@
 "devicesUpdateNowNamed" = "立即更新 %1$@";
 "devicesUpdateResuming" = "%1$@ 正在恢復更新暫停的工作。";
 "devicesUpdateSaving" = "正在 %1$@ 上儲存工作。";
-"devicesUpdateSavingUntil" = "如果到 %1$@ 仍有工作在執行，這次更新會被放棄。";
+"devicesUpdateSavingUntil" = "如果到 %1$@ 仍有工作在執行，屆時會停下，並在更新後繼續。";
 "devicesUpdateWaitingFor" = "正在等待 %1$@ 完成正在執行的內容。";
 "devicesWorkCopyGone" = "%1$@ 上已經沒有它的工作原先啟動的那份 Infinitary 副本，所以它的工作現在從那裡安裝的 Infinitary 啟動。";
 "devicesWorkSavedByNewer" = "這份工作由較新版本的 Infinitary 儲存，所以這個版本不會更動它。請在這裡安裝那個較新的 Infinitary 以繼續。";
@@ -6942,7 +6942,7 @@
 "updateNotFollowed" = "此 App 不再跟隨該版本，所以沒有安裝任何內容。";
 "updateNotInstalled" = "無法安裝更新，所以沒有任何變化。";
 "updateNow" = "立即更新";
-"updateSavingUntil" = "如果到 %1$@ 仍有工作在執行，這次更新會被放棄，等你再選擇。";
+"updateSavingUntil" = "如果到 %1$@ 仍有工作在執行，屆時會停下，並在更新後繼續。";
 "updateSourceAhead" = "這份副本有 %1$@ 沒有的提交，因此無法往前移。";
 "updateSourceAlreadyUpdating" = "這份副本正在更新。";
 "updateSourceBuildFailed" = "%2$@ 無法建置，因此這份副本已回到 %1$@。";

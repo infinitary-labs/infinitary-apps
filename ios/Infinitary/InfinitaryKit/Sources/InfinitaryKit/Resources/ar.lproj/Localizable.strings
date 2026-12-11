@@ -1746,7 +1746,7 @@
 "devicesUpdateNowNamed" = "تحديث %1$@ الآن";
 "devicesUpdateResuming" = "يستأنف %1$@ العمل الذي أوقفه التحديث مؤقتًا.";
 "devicesUpdateSaving" = "جارٍ حفظ العمل على %1$@.";
-"devicesUpdateSavingUntil" = "إن بقي عمل يعمل عند %1$@، يُترك التحديث.";
+"devicesUpdateSavingUntil" = "إن بقي عمل يعمل عند %1$@، يُوقَف حينها ويُكمل بعد التحديث.";
 "devicesUpdateWaitingFor" = "في انتظار أن تُنهي %1$@ ما يعمل الآن.";
 "devicesWorkCopyGone" = "لم تعد نسخة Infinitary التي كان عمل %1$@ يبدأ منها موجودة، لذا يبدأ عمله الآن من Infinitary المثبّت هناك.";
 "devicesWorkSavedByNewer" = "حفظ إصدار أحدث من Infinitary هذا العمل، لذا يتركه هذا الإصدار كما هو. ثبّت هنا ذلك الإصدار الأحدث من Infinitary للمتابعة.";
@@ -6942,7 +6942,7 @@
 "updateNotFollowed" = "لم يعد هذا التطبيق يتبع ذلك الإصدار، لذا لم يُثبَّت شيء.";
 "updateNotInstalled" = "تعذّر تثبيت التحديث، لذا لم يتغير شيء.";
 "updateNow" = "التحديث الآن";
-"updateSavingUntil" = "إن بقي عمل يعمل عند %1$@، يُترك التحديث وينتظرك.";
+"updateSavingUntil" = "إن بقي عمل يعمل عند %1$@، يُوقَف حينها ويُكمل بعد التحديث.";
 "updateSourceAhead" = "في هذه النسخة إيداعات ليست في %1$@، لذا لا يمكنها التقدّم.";
 "updateSourceAlreadyUpdating" = "هذه النسخة قيد التحديث بالفعل.";
 "updateSourceBuildFailed" = "تعذّر بناء %2$@، لذا عادت هذه النسخة إلى %1$@.";

@@ -281,6 +281,94 @@ describe("a computer that runs work saving its crew's work before its update", (
     expect(home.inbox.allFor("t-now")).toEqual([]);
   });
 
+  // The captain's pick for every update: a save still waiting at its limit
+  // (2 minutes) cuts the turn its computer's save holds, from here, and the
+  // update goes on; the cut turn carries on once after, from its row.
+  it("cuts the turn its computer's save still waits for at the limit, and carries it on once after", async () => {
+    const progress = holdingProgress();
+    try {
+      const at = await world(undefined, { tools: progress.tools });
+      model([
+        { tools: [{ name: "note_progress", args: { text: "Checking the footer." } }] },
+        { text: "Picked the footer up again." },
+      ]);
+      const requests = api.requests.length;
+      await at.start("t-limit");
+      await progress.reached;
+      const home = at.home();
+      const device = at
+        .pairing()
+        .list()
+        .find((entry) => entry.id === at.deviceId);
+      if (!device) throw new Error("The computer is not on the list.");
+      expect(saveThereFor(home.devices, at.deviceId)).toBeDefined();
+      const aborts: string[] = [];
+      const ask = home.devices.ask.bind(home.devices);
+      vi.spyOn(home.devices, "ask").mockImplementation((async (deviceId, channel, args, options) => {
+        if (channel === "inf:session:abort") aborts.push(deviceId);
+        return ask(deviceId, channel, args, options);
+      }) as typeof home.devices.ask);
+      const limits: (() => void)[] = [];
+      const saves = new ComputerWorkSaves({
+        pauseTasks: pauseTasksFor(home.devices, home.supervisor.updates),
+        now: Date.now,
+        schedule: (ms, run) => {
+          if (ms !== UPDATE_SAVE_LIMIT_MS) {
+            const timer = setTimeout(run, ms);
+            return () => clearTimeout(timer);
+          }
+          limits.push(run);
+          return () => {};
+        },
+        timer: () => () => {},
+        changed: () => {},
+        restarting: () => false,
+        updating: () => false,
+      });
+
+      let outcome: unknown;
+      const saving = saves.save(device, undefined, { target: "1.2" });
+      void saving.then((saved) => {
+        outcome = saved;
+      });
+      await expect
+        .poll(() => home.inbox.allFor("t-limit").map((row) => row.facts?.kind))
+        .toEqual(["turn-resumed"]);
+      await expect.poll(() => limits.length).toBe(1);
+      // The call there still runs, so the save still waits.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(outcome).toBeUndefined();
+      expect(aborts).toEqual([]);
+
+      limits[0]?.();
+      expect(await saving).toBe("saved");
+      // Cut from here, not finished: its call was not waited for.
+      expect(aborts).toEqual([at.deviceId]);
+      expect(progress.finished()).toBe(0);
+      expect(saves.workOf(at.deviceId, new Map(), { behind: true, target: "1.2" })).toEqual({});
+      // An app tool's call takes no abort: the cut turn ends once that call returns.
+      progress.open();
+      await expect.poll(() => home.tasks.get("t-limit")?.activity).toBe("idle");
+      expect(api.requests.length - requests).toBe(1);
+
+      await at.restartComputer();
+      await at.inReach("t-limit");
+      home.supervisor.updates.resumeAfterUpdate(at.deviceId);
+      await expect
+        .poll(() => home.tasks.get("t-limit")?.outcome)
+        .toBe("Picked the footer up again.");
+      // One carry-on turn, which starts with why it stopped.
+      expect(api.requests.length - requests).toBe(2);
+      expect(said(api.requests.at(-1))).toContain(
+        renderWake({ facts: { kind: "turn-resumed", stopped: "update", computer: device.name } }),
+      );
+      expect(home.events.some((event) => event.type === "turn_failed")).toBe(false);
+      expect(home.inbox.allFor("t-limit")).toEqual([]);
+    } finally {
+      progress.open();
+    }
+  });
+
   // Review INF-8024: a save let go at its limit is released there, and Update
   // now may be pressed before that release answers or after. Either way the
   // turn the computer's save held is cut from here and keeps its carry-on row.

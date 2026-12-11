@@ -1746,7 +1746,7 @@
 "devicesUpdateNowNamed" = "%1$@ jetzt aktualisieren";
 "devicesUpdateResuming" = "%1$@ setzt die Arbeit fort, die das Update pausiert hat.";
 "devicesUpdateSaving" = "Arbeit auf %1$@ wird gesichert.";
-"devicesUpdateSavingUntil" = "Läuft um %1$@ noch Arbeit, wird das Update zurückgestellt.";
+"devicesUpdateSavingUntil" = "Läuft um %1$@ noch Arbeit, wird sie dann gestoppt und nach dem Update fortgesetzt.";
 "devicesUpdateWaitingFor" = "Warte darauf, dass %1$@ beendet, was gerade läuft.";
 "devicesWorkCopyGone" = "%1$@ hatte die Infinitary-Kopie, von der seine Arbeit startete, nicht mehr, daher startet seine Arbeit jetzt von dem dort installierten Infinitary.";
 "devicesWorkSavedByNewer" = "Eine neuere Infinitary-Version hat diese Arbeit gespeichert, daher lässt diese Version sie unverändert. Installiere hier diese neuere Infinitary-Version, um weiterzumachen.";
@@ -6942,7 +6942,7 @@
 "updateNotFollowed" = "Diese App folgt dieser Version nicht mehr, daher wurde nichts installiert.";
 "updateNotInstalled" = "Das Update konnte nicht installiert werden, daher hat sich nichts geändert.";
 "updateNow" = "Jetzt aktualisieren";
-"updateSavingUntil" = "Läuft um %1$@ noch Arbeit, wird das Update zurückgestellt und wartet auf dich.";
+"updateSavingUntil" = "Läuft um %1$@ noch Arbeit, wird sie dann gestoppt und nach dem Update fortgesetzt.";
 "updateSourceAhead" = "Diese Kopie hat Commits, die %1$@ nicht hat, und kann daher nicht vorrücken.";
 "updateSourceAlreadyUpdating" = "Diese Kopie wird bereits aktualisiert.";
 "updateSourceBuildFailed" = "%2$@ ließ sich nicht bauen, daher ist diese Kopie zu %1$@ zurückgekehrt.";

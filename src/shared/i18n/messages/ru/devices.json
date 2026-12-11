@@ -315,7 +315,7 @@
   "devicesUpdateNowNamed": "Обновить компьютер {device} сейчас",
   "devicesUpdateResuming": "Компьютер {device} возобновляет работу, приостановленную обновлением.",
   "devicesUpdateSaving": "Сохранение работы на компьютере {device}.",
-  "devicesUpdateSavingUntil": "Если в {time} работа ещё будет идти, обновление прервётся.",
+  "devicesUpdateSavingUntil": "Если в {time} работа ещё будет идти, она будет остановлена и продолжится после обновления.",
   "devicesUpdateWaitingFor": "Ждём, пока задачи {tasks} закончат то, что выполняется.",
   "devicesWorkCopyGone": "На компьютере {device} больше не было копии Infinitary, с которой начиналась его работа, поэтому теперь работа запускается с установленного там Infinitary.",
   "devicesWorkSavedByNewer": "Эту работу сохранил более новый Infinitary, поэтому эта версия оставляет её как есть. Чтобы продолжить, установите здесь эту более новую версию Infinitary."

@@ -2180,7 +2180,7 @@
     <string name="devicesUpdateNowNamed">Обновить компьютер %1$s сейчас</string>
     <string name="devicesUpdateResuming">Компьютер %1$s возобновляет работу, приостановленную обновлением.</string>
     <string name="devicesUpdateSaving">Сохранение работы на компьютере %1$s.</string>
-    <string name="devicesUpdateSavingUntil">Если в %1$s работа ещё будет идти, обновление прервётся.</string>
+    <string name="devicesUpdateSavingUntil">Если в %1$s работа ещё будет идти, она будет остановлена и продолжится после обновления.</string>
     <string name="devicesUpdateWaitingFor">Ждём, пока задачи %1$s закончат то, что выполняется.</string>
     <string name="devicesWorkCopyGone">На компьютере %1$s больше не было копии Infinitary, с которой начиналась его работа, поэтому теперь работа запускается с установленного там Infinitary.</string>
     <string name="devicesWorkSavedByNewer">Эту работу сохранил более новый Infinitary, поэтому эта версия оставляет её как есть. Чтобы продолжить, установите здесь эту более новую версию Infinitary.</string>
@@ -8408,7 +8408,7 @@
     <string name="updateNotFollowed">Это приложение больше не следует за этой версией, поэтому ничего не установлено.</string>
     <string name="updateNotInstalled">Не удалось установить обновление, поэтому ничего не изменилось.</string>
     <string name="updateNow">Обновить сейчас</string>
-    <string name="updateSavingUntil">Если в %1$s работа ещё будет идти, обновление прервётся и будет ждать вас.</string>
+    <string name="updateSavingUntil">Если в %1$s работа ещё будет идти, она будет остановлена и продолжится после обновления.</string>
     <string name="updateSourceAhead">В этой копии есть коммиты, которых нет в ветке %1$s, поэтому её нельзя продвинуть вперёд.</string>
     <string name="updateSourceAlreadyUpdating">Эта копия уже обновляется.</string>
     <plurals name="updateSourceAvailable">

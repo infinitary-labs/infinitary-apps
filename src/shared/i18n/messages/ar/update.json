@@ -16,7 +16,7 @@
   "updateNotFollowed": "لم يعد هذا التطبيق يتبع ذلك الإصدار، لذا لم يُثبَّت شيء.",
   "updateNotInstalled": "تعذّر تثبيت التحديث، لذا لم يتغير شيء.",
   "updateNow": "التحديث الآن",
-  "updateSavingUntil": "إن بقي عمل يعمل عند {time}، يُترك التحديث وينتظرك.",
+  "updateSavingUntil": "إن بقي عمل يعمل عند {time}، يُوقَف حينها ويُكمل بعد التحديث.",
   "updateSourceAhead": "في هذه النسخة إيداعات ليست في {branch}، لذا لا يمكنها التقدّم.",
   "updateSourceAlreadyUpdating": "هذه النسخة قيد التحديث بالفعل.",
   "updateSourceAvailable": {

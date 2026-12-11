@@ -306,7 +306,7 @@
   "devicesUpdateNowNamed": "{device} を今すぐアップデート",
   "devicesUpdateResuming": "{device} はアップデートで一時停止した作業を再開しています。",
   "devicesUpdateSaving": "{device} で作業を保存しています。",
-  "devicesUpdateSavingUntil": "{time} になっても作業が実行中なら、アップデートは見送られます。",
+  "devicesUpdateSavingUntil": "{time} になっても作業が実行中なら、その時点で止められ、アップデート後に続きます。",
   "devicesUpdateWaitingFor": "{tasks} が実行中の処理を終えるのを待っています。",
   "devicesWorkCopyGone": "{device} には作業の起動元だった Infinitary のコピーがもうないため、作業はそこにインストールされた Infinitary から起動するようになりました。",
   "devicesWorkSavedByNewer": "この作業は新しいバージョンの Infinitary が保存したため、このバージョンはそのままにします。続けるには、その新しい Infinitary をここにインストールしてください。"

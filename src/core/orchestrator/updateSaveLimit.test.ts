@@ -1,9 +1,9 @@
 /**
- * INF-7974's reproduction, re-typed to INF-7992's approved plan (bound 30
- * minutes, ending "let the update go"): an update's save waits for a task
- * whose running call - a check watch on a conflicted branch - never ends.
- * At 30 minutes the save lets the update go, naming that task, and the idle
- * task held meanwhile gets its turn; Update now cuts the turn instead.
+ * INF-7974's reproduction, re-typed to the captain's pick for every update
+ * (wait 2 minutes, then cut what still runs): an update's save waits for a
+ * task whose running call - a check watch on a conflicted branch - never
+ * ends. At 2 minutes the save cuts that turn, keeps the lane row that
+ * carries it on after the restart, and the update goes on.
  */
 
 import {
@@ -101,8 +101,8 @@ async function watcherAndIdleTask(outlivesAbort = false) {
 }
 
 describe("an update whose save waits on a call that never ends", () => {
-  it("lets the update go at 30 minutes, naming the task, and the idle task gets its turn", async () => {
-    const { h, watcher, notes, idle, saving, feedLines } = await watcherAndIdleTask();
+  it("cuts the turn still running at 2 minutes, keeps its row, and the update goes on", async () => {
+    const { h, watcher, notes, idle, saving, resumedRows, feedLines } = await watcherAndIdleTask();
     let settled: boolean | undefined;
     void saving.save({ target: "1.2" }).then((saved) => {
       settled = saved;
@@ -114,21 +114,21 @@ describe("an update whose save waits on a call that never ends", () => {
       "recorded-held",
     );
 
-    await vi.advanceTimersByTimeAsync(29 * MINUTE);
+    await vi.advanceTimersByTimeAsync(MINUTE + 59_000);
     await tick();
     expect(settled).toBeUndefined();
-    expect(notes.promptCalls).toHaveLength(1);
-
-    await vi.advanceTimersByTimeAsync(MINUTE);
-    await tick();
-    expect(settled).toBe(false);
-    expect(saving.letGo("1.2")).toEqual({ tasks: [WATCHER] });
-    expect(saving.status()).toBeUndefined();
-    // The feed says why: the limit let the update go while the watch still ran.
-    expect(feedLines()).toEqual([m.updateLetGoFeed({ tasks: WATCHER, minutes: "30" })]);
-    // Let go as Update later lets it go: the watch goes on, never cut, and the held words go now.
     expect(watcher.aborts).toEqual([]);
-    expect(notes.promptCalls).toHaveLength(2);
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    await tick();
+    expect(watcher.aborts).toHaveLength(1);
+    expect(settled).toBe(true);
+    expect(saving.letGo("1.2")).toBeUndefined();
+    expect(feedLines()).toEqual([]);
+    expect(resumedRows()).toEqual([{ kind: "turn-resumed", stopped: "update" }]);
+    expect(h.supervisor.updates.resumingAfterUpdate()).toEqual([WATCHER]);
+    // The copy is being replaced: the held words wait for the restart.
+    expect(notes.promptCalls).toHaveLength(1);
     await h.supervisor.disposeAll();
   });
 
@@ -177,25 +177,20 @@ describe("an update whose save waits on a call that never ends", () => {
     await h.supervisor.disposeAll();
   });
 
-  // Review INF-8024: Update now waits for a cut call only as a quit does
-  // (`QUIT_SETTLE_MS`), even one that outlives its abort, keeps its row, and
-  // names no save deadline meanwhile, since only an ordinary save is let go at one.
-  it("updates on Update now within the quit's settle time when the cut call outlives its abort", async () => {
+  // Review INF-8024's rule, kept for the limit's cut: a cut call that
+  // outlives its abort holds the update only as a quit would (`QUIT_SETTLE_MS`).
+  it("goes on within the quit's settle time past the limit when the cut call outlives its abort", async () => {
     const { h, watcher, saving, resumedRows } = await watcherAndIdleTask(true);
-    void saving.save({ target: "1.2" });
-    await tick();
-    await vi.advanceTimersByTimeAsync(30 * MINUTE);
-    await tick();
-    expect(saving.letGo("1.2")).toEqual({ tasks: [WATCHER] });
-
     let settled: boolean | undefined;
-    void saving.save({ now: true, target: "1.2" }).then((saved) => {
+    void saving.save({ target: "1.2" }).then((saved) => {
       settled = saved;
     });
     await tick();
+    await vi.advanceTimersByTimeAsync(2 * MINUTE);
+    await tick();
     expect(watcher.aborts).toHaveLength(1);
+    expect(settled).toBeUndefined();
     expect(saving.status()?.state).toBe("saving");
-    expect(saving.status()).not.toHaveProperty("until");
     await vi.advanceTimersByTimeAsync(QUIT_SETTLE_MS);
     await tick();
     expect(settled).toBe(true);
@@ -203,10 +198,10 @@ describe("an update whose save waits on a call that never ends", () => {
     await h.supervisor.disposeAll();
   });
 
-  // INF-7992's approved plan, on a Mac whose first mate a command started: the window that
-  // installs the update asks the first mate's hold, as app.ts and dispatcher.ts wire them.
-  // Its limit lets the update go, the first mate's feed says why, and Update now cuts the turn.
-  it("lets the window's update go through the first mate's hold, and its Update now cuts the turn", async () => {
+  // On a Mac whose first mate a command started, the window that installs
+  // the update asks the first mate's hold, as app.ts and dispatcher.ts wire
+  // them: the first mate counts the limit, and its cut answers the window.
+  it("cuts the turn at the limit through the first mate's hold, and the window's update goes on", async () => {
     const { h, watcher, work, resumedRows } = await watcherAndIdleTask();
     const feed = vi.fn();
     const hold = createUpdateHold(work, vi.fn(), feed);
@@ -221,22 +216,12 @@ describe("an update whose save waits on a call that never ends", () => {
     });
     await tick();
     await vi.waitFor(() => expect(windowSaving.status()?.tasks).toEqual([WATCHER]));
-    await vi.advanceTimersByTimeAsync(30 * MINUTE);
+    await vi.advanceTimersByTimeAsync(2 * MINUTE);
     await tick();
-    expect(settled).toBe(false);
-    expect(windowSaving.letGo("1.2")).toEqual({ tasks: [WATCHER] });
-    expect(watcher.aborts).toEqual([]);
-    expect(feed).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: "firstmate_note",
-        text: m.updateLetGoFeed({ tasks: WATCHER, minutes: "30" }),
-      }),
-    );
-
-    const saved = windowSaving.save({ now: true, target: "1.2" });
-    await tick();
+    await vi.waitFor(() => expect(settled).toBe(true));
     expect(watcher.aborts).toHaveLength(1);
-    expect(await saved).toBe(true);
+    expect(windowSaving.letGo("1.2")).toBeUndefined();
+    expect(feed).not.toHaveBeenCalled();
     expect(resumedRows()).toEqual([{ kind: "turn-resumed", stopped: "update" }]);
     expect(h.supervisor.updates.resumingAfterUpdate()).toEqual([WATCHER]);
     await h.supervisor.disposeAll();

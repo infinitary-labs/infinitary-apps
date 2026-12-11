@@ -2108,7 +2108,7 @@
     <string name="devicesUpdateNowNamed">Mettre à jour %1$s maintenant</string>
     <string name="devicesUpdateResuming">%1$s reprend le travail que la mise à jour a mis en pause.</string>
     <string name="devicesUpdateSaving">Enregistrement du travail sur %1$s.</string>
-    <string name="devicesUpdateSavingUntil">Si du travail tourne encore à %1$s, la mise à jour est abandonnée.</string>
+    <string name="devicesUpdateSavingUntil">Si du travail tourne encore à %1$s, il est alors arrêté et reprend après la mise à jour.</string>
     <string name="devicesUpdateWaitingFor">En attente que %1$s termine ce qui est en cours.</string>
     <string name="devicesWorkCopyGone">%1$s n’avait plus la copie d’Infinitary à partir de laquelle son travail démarrait, donc son travail démarre maintenant depuis l’Infinitary installé là-bas.</string>
     <string name="devicesWorkSavedByNewer">Une version plus récente d’Infinitary a enregistré ce travail, donc cette version le laisse tel quel. Installez ici cette version plus récente d’Infinitary pour continuer.</string>
@@ -8164,7 +8164,7 @@
     <string name="updateNotFollowed">Cette app ne suit plus cette version : rien n’a été installé.</string>
     <string name="updateNotInstalled">La mise à jour n’a pas pu être installée : rien n’a changé.</string>
     <string name="updateNow">Mettre à jour maintenant</string>
-    <string name="updateSavingUntil">Si du travail tourne encore à %1$s, la mise à jour est abandonnée et vous attend.</string>
+    <string name="updateSavingUntil">Si du travail tourne encore à %1$s, il est alors arrêté et reprend après la mise à jour.</string>
     <string name="updateSourceAhead">Cette copie a des commits que %1$s n’a pas ; elle ne peut donc pas avancer.</string>
     <string name="updateSourceAlreadyUpdating">Cette copie est déjà en cours de mise à jour.</string>
     <plurals name="updateSourceAvailable">

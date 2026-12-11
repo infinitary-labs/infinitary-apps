@@ -312,7 +312,7 @@
   "devicesUpdateNowNamed": "Actualizar {device} ahora",
   "devicesUpdateResuming": "{device} está reanudando el trabajo que pausó la actualización.",
   "devicesUpdateSaving": "Guardando el trabajo en {device}.",
-  "devicesUpdateSavingUntil": "Si a las {time} sigue habiendo trabajo en curso, la actualización se deja pasar.",
+  "devicesUpdateSavingUntil": "Si a las {time} sigue habiendo trabajo en curso, se detiene entonces y continúa después de la actualización.",
   "devicesUpdateWaitingFor": "Esperando a que {tasks} termine lo que está ejecutando.",
   "devicesWorkCopyGone": "{device} ya no tenía la copia de Infinitary desde la que empezaba su trabajo, así que ahora su trabajo empieza desde el Infinitary instalado allí.",
   "devicesWorkSavedByNewer": "Una versión más nueva de Infinitary guardó este trabajo, así que esta versión lo deja como está. Instala aquí esa versión más nueva de Infinitary para continuar."

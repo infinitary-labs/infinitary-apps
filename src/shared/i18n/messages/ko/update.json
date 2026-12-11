@@ -16,7 +16,7 @@
   "updateNotFollowed": "이 앱은 더 이상 그 버전을 따르지 않아서 아무것도 설치하지 않았어요.",
   "updateNotInstalled": "업데이트를 설치하지 못해 아무것도 바뀌지 않았어요.",
   "updateNow": "지금 업데이트",
-  "updateSavingUntil": "{time}에도 작업이 실행 중이면 업데이트는 미뤄지고 당신을 기다려요.",
+  "updateSavingUntil": "{time}에도 작업이 실행 중이면 그때 멈추고 업데이트 후에 이어서 진행돼요.",
   "updateSourceAhead": "이 사본에는 {branch}에 없는 커밋이 있어 앞으로 옮길 수 없어요.",
   "updateSourceAlreadyUpdating": "이 사본은 이미 업데이트 중이에요.",
   "updateSourceAvailable": {

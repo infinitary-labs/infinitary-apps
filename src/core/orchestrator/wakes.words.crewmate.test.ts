@@ -1069,7 +1069,14 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
   "kept-merge-guidance": [
     {
       name: "over prose",
-      wake: { facts: { kind: "kept-merge-guidance", guidance: "Rename the test too.", mark: 3 } },
+      wake: {
+        facts: {
+          kind: "kept-merge-guidance",
+          issuer: "captain",
+          guidance: "Rename the test too.",
+          mark: 3,
+        },
+      },
       words:
         "Rename the test too.\n\n[kept merge] The captain's merge approval on this task stands, so these words of theirs hold its merge until you declare their impact: check_change captainGuidance with mark 3 - none if they leave the approved work as it was, changed-work if they change it (then put up a new merge card when the work is ready).",
     },
@@ -1078,6 +1085,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       wake: {
         facts: {
           kind: "kept-merge-guidance",
+          issuer: "captain",
           guidance: {
             kind: "thread-reply",
             card: { id: "card-a", title: "Split the wakes file" },
@@ -1096,6 +1104,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       wake: {
         facts: {
           kind: "kept-merge-stopped",
+          issuer: "captain",
           wait: "conflict",
           head: "0123456789abcdef0123456789abcdef01234567",
           place: "GitHub",
@@ -1110,6 +1119,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       wake: {
         facts: {
           kind: "kept-merge-stopped",
+          issuer: "captain",
           wait: "host-removed",
           head: "0123456789abcdef0123456789abcdef01234567",
           place: "GitHub",
@@ -1145,6 +1155,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
           restart: {
             from: "s-77",
             changed: "repair",
+            issuer: "captain",
             level: "normal",
             head: "0123456789abcdef0123456789abcdef01234567",
             at: 1700000000000,

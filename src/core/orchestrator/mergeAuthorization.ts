@@ -37,6 +37,7 @@ import {
 } from "./carefulRepair";
 import type { PrOutcome } from "./changeMerge";
 import { BATCH_SENT_BACK_WORDS } from "./deliveryWakes";
+import { approvalOwner } from "./mergeIssuerWords";
 import { publicationRepo } from "./publicationRepo";
 import { type GuidanceUnfit, unfitOf, type WakeBody } from "./wakes";
 
@@ -641,7 +642,7 @@ export function mergeHold(delivery: TaskDelivery | null | undefined): string | u
   if (!authorization?.holds) return undefined;
   if (authorization.status !== "revoked" && authorization.status !== "invalidated")
     return undefined;
-  return authorization.reason ?? "the captain's merge approval ended";
+  return authorization.reason ?? `${approvalOwner(authorization.issuer)} merge approval ended`;
 }
 
 /**
@@ -799,14 +800,18 @@ export function declareMergeGuidance(
         retryAt: undefined,
       },
     });
-    tasks.note(taskId, `The captain's kept merge approval ended: ${reason}.`, {
-      news: true,
-      feed: true,
-      data: { mergeGuidance: declared },
-    });
+    tasks.note(
+      taskId,
+      `${approvalOwner(authorization.issuer, true)} kept merge approval ended: ${reason}.`,
+      {
+        news: true,
+        feed: true,
+        data: { mergeGuidance: declared },
+      },
+    );
     return {
       read: true,
-      text: "Recorded: the captain's kept merge approval no longer covers this change. Do the work their guidance asks, drive the checks green and put up a new merge card; the captain decides again.",
+      text: `Recorded: ${approvalOwner(authorization.issuer)} kept merge approval no longer covers this change. Do the work the captain's guidance asks, drive the checks green and put up a new merge card; ${authorization.issuer === "captain" ? "the captain decides again" : "the captain decides"}.`,
     };
   }
   const after = { ...guidance, declared: Math.max(guidance.declared, input.mark) };
@@ -916,11 +921,6 @@ export function unaccountedPaths(
 function changedWorkHolds(tasks: TaskService, taskId: string): boolean {
   const record = tasks.get(taskId);
   return !(record && tasks.policiesOf(record)?.autonomy.value);
-}
-
-function whoseApproval(authorization: MergeAuthorization): string {
-  // i18n-exempt: served to the crewmate, never shown to a person
-  return authorization.issuer === "autonomy" ? "the app's" : "the captain's";
 }
 
 /** Why a repair ended the approval, by who judged it changed: its crewmate or the assessment's verdict. */
@@ -1102,7 +1102,7 @@ export function declareMergeRepair(
     return {
       read: true,
       // i18n-exempt: served to the crewmate, never shown to a person
-      text: `Recorded: ${whoseApproval(authorization)} kept merge approval no longer covers this change. Drive the checks green and put up a new merge card; ${holds ? "the captain decides again" : "this task merges on its own, so the app approves that card once its checks pass, unless that card asks the captain first"}.`,
+      text: `Recorded: ${approvalOwner(authorization.issuer)} kept merge approval no longer covers this change. Drive the checks green and put up a new merge card; ${holds ? "the captain decides again" : "this task merges on its own, so the app approves that card once its checks pass, unless that card asks the captain first"}.`,
     };
   }
   const undecided = authorization.undecided;
@@ -1120,12 +1120,12 @@ export function declareMergeRepair(
     undecided.fromHead === step.fromHead &&
     undecided.toHead === step.toHead
   ) {
-    return { read: true, text: unknownRecorded(step.toHead) };
+    return { read: true, text: unknownRecorded(step.toHead, authorization.issuer) };
   }
   if (step.fromHead !== tip) {
     return {
       read: false,
-      text: `Repair declaration refused: a repair starts from ${tip}, the newest head the captain's approval covers. Declare the repair from that head, or changed-work if the work changed.`,
+      text: `Repair declaration refused: a repair starts from ${tip}, the newest head ${approvalOwner(authorization.issuer)} approval covers. Declare the repair from that head, or changed-work if the work changed.`,
     };
   }
   // An already-undecided repair prevents reconciliation; a later unknown must not start an assessment here either.
@@ -1170,7 +1170,7 @@ export function declareMergeRepair(
       },
       `The kept merge waits: the repair to ${step.toHead} was declared with an unknown impact, so an independent assessment decides it.`,
     );
-    return { read: true, text: unknownRecorded(step.toHead) };
+    return { read: true, text: unknownRecorded(step.toHead, authorization.issuer) };
   }
   const unaccounted = unaccountedPaths(facts, step.changedPaths);
   if (unaccounted.length > 0) {
@@ -1187,17 +1187,17 @@ export function declareMergeRepair(
       retryAt: undefined,
       retries: undefined,
     },
-    `The captain's kept merge approval now covers ${step.toHead}: its crewmate declared that the repair leaves the approved work as it was, and the host checked its lineage.`,
+    `${approvalOwner(authorization.issuer, true)} kept merge approval now covers ${step.toHead}: its crewmate declared that the repair leaves the approved work as it was, and the host checked its lineage.`,
   );
   return {
     read: true,
-    text: `Repair accepted: the captain's kept merge approval now covers ${step.toHead}. Drive its checks green and end your turn; the host merges by itself, with no new merge card.`,
+    text: `Repair accepted: ${approvalOwner(authorization.issuer)} kept merge approval now covers ${step.toHead}. Drive its checks green and end your turn; the host merges by itself, with no new merge card.`,
   };
 }
 
 /** What the crewmate hears once its unknown repair is recorded (FI3-663). */
-function unknownRecorded(toHead: string): string {
-  return `Recorded as unknown, so the kept merge waits. Once your turn ends, the host asks an independent assessment of the repair at ${toHead}, and its verdict decides: none keeps the captain's approval and the host merges with no new card; anything else ends it, and you then put up a new merge card. End your turn now, and do not declare this repair again.`;
+function unknownRecorded(toHead: string, issuer: MergeAuthorization["issuer"]): string {
+  return `Recorded as unknown, so the kept merge waits. Once your turn ends, the host asks an independent assessment of the repair at ${toHead}, and its verdict decides: none keeps ${approvalOwner(issuer)} approval and the host merges with no new card; anything else ends it, and you then put up a new merge card. End your turn now, and do not declare this repair again.`;
 }
 
 /**
@@ -1309,7 +1309,7 @@ export function decideMergeRepair(
     });
     tasks.note(
       builderId,
-      `The captain's kept merge approval now covers ${step.toHead}: an independent assessment found that the repair left the approved work as it was.`,
+      `${approvalOwner(authorization.issuer, true)} kept merge approval now covers ${step.toHead}: an independent assessment found that the repair left the approved work as it was.`,
       { news: true, data: { mergeRepair: step } },
     );
     return { decided: "accepted", head: step.toHead };
@@ -1447,6 +1447,7 @@ export const KEPT_APPROVAL_WORDS = {
  * skips them.
  */
 export function keptNote(
+  issuer: MergeAuthorization["issuer"],
   wait: MergeWait,
   head: string,
   place: string,
@@ -1454,7 +1455,6 @@ export function keptNote(
   batchNote?: string,
   skip?: PrOutcome["skip"],
   guidance: GuidanceHold = {},
-  issuer: MergeAuthorization["issuer"] = "captain",
 ): string {
   const kept = KEPT_APPROVAL_WORDS[issuer];
   const declare = `When the crewmate pushes a new version - brought up to date, or a fix for what stopped the merge - it declares the repair with check_change conflictRepair from ${head}: impact none keeps the approval; changed-work ends it and it puts up a new merge card, which the app approves once its checks pass when the task merges on its own and the card does not ask the captain first, and the captain decides otherwise.`;
@@ -1507,7 +1507,7 @@ export function keptNote(
         : `${sent} The message itself told the crewmate, so nothing is needed from you unless it ends its turn without declaring.`;
     }
     case "queue":
-      return `${kept} The project merges the captain's approved changes together: ${head} is in line for one batch pull request, as one commit of its own, and the host merges that pull request once its checks pass. A change the batch leaves out, or the only change of a batch whose checks fail, wakes its crewmate; a failed batch of several is told to you once. Nothing is needed from you now. ${declare}`;
+      return `${kept} The project merges approved changes together: ${head} is in line for one batch pull request, as one commit of its own, and the host merges that pull request once its checks pass. A change the batch leaves out, or the only change of a batch whose checks fail, wakes its crewmate; a failed batch of several is told to you once. Nothing is needed from you now. ${declare}`;
     case "host-queue":
       return `${kept} ${place} took ${head} into the merge queue of its branch: it is queued there, not merged. ${place} merges it once the queue's own checks pass, and the task closes then; the host reads the queue on its own and sends nothing again meanwhile. Nothing is needed from you or the crewmate. ${declare}`;
     case "questions":
@@ -1530,10 +1530,7 @@ export function isRepairStop(wait: MergeWait): wait is RepairStop {
 }
 
 /** What the first mate is told of a repair stop the host already sent the crewmate. */
-export function keptStopSentNote(
-  head: string,
-  issuer: MergeAuthorization["issuer"] = "captain",
-): string {
+export function keptStopSentNote(head: string, issuer: MergeAuthorization["issuer"]): string {
   // i18n-exempt: served to the first mate, never shown to a person
   return `${KEPT_APPROVAL_WORDS[issuer]} The host sent this stop at ${head} to the task's own crewmate as a repair: when the builder's conversation has ended while the approval waited, the repair opens in a fresh conversation on the same task. Nothing is needed from you: steer nothing about it unless the crewmate asks.`;
 }

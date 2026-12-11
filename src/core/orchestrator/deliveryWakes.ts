@@ -21,6 +21,7 @@ import type { SecretBringEnded } from "../secrets/bring";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import type { SettleRefusal } from "../tasks/taskGraph";
+import { approvalOwner, type MergeIssuer } from "./mergeIssuerWords";
 import type { KindWords, TypedWake, WakeFacts, WakeTask } from "./wakes";
 
 export type DeliveryFacts =
@@ -34,6 +35,7 @@ export type DeliveryFacts =
        * the first mate hears it once and steers nothing.
        */
       kind: "kept-merge-stopped";
+      issuer?: MergeIssuer;
       wait: "conflict" | "repair" | "host-removed";
       /** The version the approval covers. */
       head: string;
@@ -525,9 +527,9 @@ export const BATCH_SENT_BACK_WORDS = {
     // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
     return `Run at the repaired version the checks your project's rules name for a change sent back from its batch, and the checks that never ran on it, and let them finish before you declare the repair with ${appTool("check_change")} conflictRepair or put up a new merge card for it: a repair declared with impact none rejoins the next batch with no card, and a batch can be the first place many of a project's tests run, so a repair that re-proves only the failure named can be sent back again.`;
   },
-  past: (tip: string) =>
+  past: (tip: string, issuer: MergeIssuer) =>
     // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-    `The captain's merge approval is kept and already covers a newer version, ${tip}, which the batch never carried. Until you answer this send-back, the host wakes you for this change's runs and checks instead of letting it rest in line. If ${tip} still needs a repair, push it and declare it with ${appTool("check_change")} conflictRepair from ${tip}. If ${tip} already repairs it, let the checks above finish at ${tip}, then declare conflictRepair from ${tip} to ${tip} with impact none: that puts it back in line with no new card.`,
+    `${approvalOwner(issuer, true)} merge approval is kept and already covers a newer version, ${tip}, which the batch never carried. Until you answer this send-back, the host wakes you for this change's runs and checks instead of letting it rest in line. If ${tip} still needs a repair, push it and declare it with ${appTool("check_change")} conflictRepair from ${tip}. If ${tip} already repairs it, let the checks above finish at ${tip}, then declare conflictRepair from ${tip} to ${tip} with impact none: that puts it back in line with no new card.`,
   get outside() {
     // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
     return `This change is a contributor's pull request, so its author repairs it, never you on their branch. Read the failed checks and name what in their code fails, then draft a reply asking them for changes, following the project's own method for outside pull requests, and show it on a card: it goes to their pull request only on the captain's click. Their next version needs a new review with ${appTool("check_change")} pull and a new merge card.`;
@@ -535,7 +537,7 @@ export const BATCH_SENT_BACK_WORDS = {
 } as const;
 
 function renderKeptMergeStopped(facts: Extract<WakeFacts, { kind: "kept-merge-stopped" }>): string {
-  const declare = `When you push a new version, declare it with ${appTool("check_change")} conflictRepair from ${facts.head}: impact none keeps the captain's approval and the app merges once its checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card.`;
+  const declare = `When you push a new version, declare it with ${appTool("check_change")} conflictRepair from ${facts.head}: impact none keeps ${approvalOwner(facts.issuer)} approval and the app merges once its checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card.`;
   // i18n-exempt: served to the crewmate, never shown to a person
   const ask =
     facts.wait === "conflict"
@@ -544,7 +546,7 @@ function renderKeptMergeStopped(facts: Extract<WakeFacts, { kind: "kept-merge-st
         ? `The pull request is past the version the approval covers (${facts.head}), or your branch holds commits past it that were never pushed. Push any such commits and say what changed.`
         : `${facts.place} removed ${facts.head} from the merge queue of its branch without merging it. Read why on the pull request's page (failed checks of the queue's group, a conflict with the branch, or someone removed it). Fix a fault in the change in a new version; with nothing left to change, answer the removal with ${appTool("check_change")}'s answered verdict at ${facts.head}, and the app sends that version to the queue once more when your turn ends.`;
   // i18n-exempt: served to the crewmate, never shown to a person
-  return `[fm-op] The captain's kept merge of your approved change stopped: ${ask} ${declare} The host's words: ${facts.text}`;
+  return `[fm-op] ${approvalOwner(facts.issuer, true)} kept merge of your approved change stopped: ${ask} ${declare} The host's words: ${facts.text}`;
 }
 
 function renderBatchSentBack(facts: Extract<WakeFacts, { kind: "batch-sent-back" }>): string {

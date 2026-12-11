@@ -1340,8 +1340,10 @@ export class IdleLadder {
     const ask = this.askOf(record);
     const last = this.lastWords(record);
     const builtOn = wakeBuiltOn(builtOnRows(this.host.tasks, record.id));
+    const heldMerge = ask && "request" in ask ? this.heldMerge(record) : undefined;
     const facts: WakeFacts = {
       kind: "idle-asked",
+      ...(heldMerge ? { heldMerge } : {}),
       task: { id: record.id, title: record.title },
       ...(runtime ? { crewmate: runtime.crewmate } : {}),
       key: record.key || record.id,

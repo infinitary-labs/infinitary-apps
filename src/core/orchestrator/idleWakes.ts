@@ -77,6 +77,7 @@ export type IdleFacts =
        * card of its own up (INF-1428), and it has not acted on the task since.
        */
       kind: "idle-asked";
+      heldMerge?: HeldMergeFact;
       task: WakeTask;
       /** The live crewmate's name; absent when no runtime holds the task. */
       crewmate?: string;
@@ -432,7 +433,7 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
       "You have not acted on that task since: no steer, card or change to it, and no task built on it or under it was created or started.";
     if (facts.finished)
       return `[fm-op] ${crewmate} on task ${facts.task.id} "${facts.task.title}" declared its work finished ${formatDurationShort(facts.askedMs)} ago with no card of its own up, so nothing is left for it and it is not nudged. ${since}${builtOnText(facts.builtOn)}${reminder} Close the task if the record bears that out, or steer the crewmate with what is still missing.${last}`;
-    return `[fm-op] ${crewmate} on task ${facts.task.id} "${facts.task.title}" asked you ${formatDurationShort(facts.askedMs)} ago to act: ${facts.request ?? ""}. ${since}${builtOnText(facts.builtOn)}${reminder} The ask authorizes nothing by itself; the captain's own words do. Act on it, or steer the crewmate to tell it why not.${last}`;
+    return `[fm-op] ${crewmate} on task ${facts.task.id} "${facts.task.title}" asked you ${formatDurationShort(facts.askedMs)} ago to act: ${facts.request ?? ""}. ${since}${builtOnText(facts.builtOn)}${reminder} The ask authorizes nothing by itself; the captain's own words do. Act on it, or steer the crewmate to tell it why not.${last}${heldMergeWords(facts.heldMerge)}`;
   },
   "finished-open": (facts) => {
     const waiting =

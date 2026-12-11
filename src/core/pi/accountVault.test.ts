@@ -84,8 +84,7 @@ vi.mock("@earendil-works/pi-coding-agent", async (importOriginal) => ({
         }),
         logout: vi.fn(async () => {}),
         hasConfiguredAuth: () => existsSync(options.authPath),
-        checkAuth: async () =>
-          existsSync(options.authPath) ? { type: "oauth" as const } : undefined,
+        checkAuth: async () => (existsSync(options.authPath) ? { type: "oauth" } : undefined),
         isUsingOAuth: () => true,
         getAuth: vi.fn(async () => ({ auth: { apiKey: "resolved-token" } })),
         getAvailableSnapshot: () => [

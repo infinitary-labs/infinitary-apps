@@ -107,13 +107,13 @@ export function loadAxi(
     bare: "this task's declared runs with each run's id, command and folder",
     // i18n-exempt: command help served to a model in English
     home: async (connection) =>
-      `${output(await connection.call("load", "load.read", {}))}${encode({ help: [`Use ${LOAD_COMMAND} run --processors <number> --memory-mib <number> -- <program> [arguments]`, "The caller declares the whole run's needs, including processes it starts outside its tree.", `Use ${LOAD_COMMAND} cancel <id> to stop one of this task's runs, waiting or running, or one of its background jobs by the id its shell answered; never stop a run by its command text or a process number.`] })}\n`,
+      `${output(await connection.call("load", "load.read", {}))}${encode({ help: [`Use ${LOAD_COMMAND} run --processors <number> --memory-mib <number> -- <program> [arguments]`, "The caller declares the whole run's needs, including processes it starts outside its tree.", `Use ${LOAD_COMMAND} cancel <id> to stop one of this task's runs, waiting or running, or one of its background jobs whose start named this command, by that id; never stop a run by its command text or a process number.`] })}\n`,
     commands: {
       // i18n-exempt: command help served to a model in English
       cancel: {
         usage: "cancel <id>",
         description:
-          "Stop one of this task's own runs, waiting or running, by the id the bare command lists, or one of this task's own background jobs, by the id its shell answered when the command became a job: its whole process group takes a termination signal, and a kill if it is still there 5 seconds later. A job's stop reaches the groups of the programs it started too, and its end reaches you once, as a job you stopped. A run or job of another task reads as none at all.",
+          "Stop one of this task's own runs, waiting or running, by the id the bare command lists, or one of this task's own background jobs whose start named this command, by the id it gave: its whole process group takes a termination signal, and a kill if it is still there 5 seconds later. A job's stop reaches the groups of the programs it started too, and its end reaches you once, as a job you stopped. A run or job of another task reads as none at all.",
         flags: {},
         run: async (args, connection) => {
           const [hold, ...rest] = args.positional;

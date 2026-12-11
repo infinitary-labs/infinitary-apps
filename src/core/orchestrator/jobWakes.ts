@@ -6,7 +6,9 @@
  * kind's words, are in `wakes.ts`.
  */
 
+import { LOAD_COMMAND } from "@shared/load";
 import { formatDurationShort } from "@shared/quotaSignals";
+import { JOB_ID } from "../jobs/jobManager";
 import { capWithOverflow } from "../overflow";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import type { KindWords, TypedWake, WakeFacts, WakeLane, WakeTask } from "./wakes";
@@ -52,7 +54,7 @@ export type JobFacts =
        * The task's oldest background job, still running when the wait ended
        * (INF-1244): its command, already capped, and how long it has run.
        */
-      job?: { command: string; runMs: number };
+      job?: { command: string; runMs: number; jobId?: string };
     }
   | {
       /**
@@ -113,6 +115,7 @@ export function timedWaitOver(
             job: {
               command: capWithOverflow(job.command, "timed-wait-command"),
               runMs: now - job.startedAt,
+              jobId: job.jobId,
             },
           }
         : {}),
@@ -203,8 +206,23 @@ export function unnamedBackgroundWork(computer?: string): string {
   return computer ? `background work on ${computer}` : "background work in the Claude client";
 }
 
-function jobWords(job: { command: string; runMs: number }): string {
-  return `background job is still running after ${formatDurationShort(job.runMs)}: "${job.command}".`;
+function jobWords(job: { command: string; runMs: number; jobId?: string }): string {
+  // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+  return `background job ${job.jobId ? `${job.jobId} ` : ""}is still running after ${formatDurationShort(job.runMs)}: "${job.command}".`;
+}
+
+/**
+ * How a timed wait's steer says to stop a stuck job. Only the job manager's
+ * own jobs take the load command's cancel, and only they carry its id's
+ * form (`JOB_ID`); a Claude client's background task, named by its client's
+ * id or none, stops with the client's own tools.
+ */
+function stopWords(jobId: string | undefined): string {
+  return jobId && JOB_ID.test(jobId)
+    ? // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+      `stop it with \`${LOAD_COMMAND} cancel ${jobId}\` and say so`
+    : // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+      "stop it and say so";
 }
 
 /** The check-back ask's once-name: one ask per job (INF-1244). */
@@ -278,7 +296,7 @@ export const JOB_WORDS: KindWords<JobFacts> = {
   "timed-wait-over": (facts) =>
     facts.event !== undefined
       ? `The event this task was waiting for came${facts.reason ? ` (${facts.reason})` : ""}:\n${facts.event}\nCarry on from where you stopped.`
-      : `The time this task was waiting for has come${facts.reason ? ` (${facts.reason})` : ""}.${facts.job ? ` Your ${jobWords(facts.job)} Read its output so far: if it is stuck or waiting on something that will not come, stop it and say so; if it is still making progress, report again with check_back for your next look.` : ""} Carry on from where you stopped.`,
+      : `The time this task was waiting for has come${facts.reason ? ` (${facts.reason})` : ""}.${facts.job ? ` Your ${jobWords(facts.job)} Read its output so far: if it is stuck or waiting on something that will not come, ${stopWords(facts.job.jobId)}; if it is still making progress, report again with check_back for your next look.` : ""} Carry on from where you stopped.`,
   "check-back-ask": (facts) =>
     `Your turn ended while your ${jobWords(facts)} Nothing tells you if it stalls until it ends or runs for ${formatDurationShort(facts.boundMs)}. Report again with check_back: how many minutes until you look at it again, and what you wait for. The app wakes you then with the job's facts. If you are not waiting on it, say so in that report.`,
   "job-exit": (facts) => renderJobExit(facts),

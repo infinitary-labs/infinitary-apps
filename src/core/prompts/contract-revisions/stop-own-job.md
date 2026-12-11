@@ -8,5 +8,8 @@ The one served home is the bash tool's job receipt (`backgroundJobReceipt`, `src
 
 - Added to the job receipt: To stop it early, run `infinitary-load-axi cancel <job id>`.
 - Added to the job-exit wake: background job <id> stopped: you stopped "<command>" after <duration>, and it exited <code>.
-- Altered in the load command's help: Use `infinitary-load-axi cancel <id>` to stop one of this task's runs, waiting or running, or one of its background jobs by the id its shell answered; never stop a run by its command text or a process number.
-- Altered in the load command's `cancel` description: it also stops one of this task's own background jobs by the id its shell answered, reaches the groups of the programs the job started, and its end reaches the crewmate once.
+- Altered in the timed wait's steer, for a job the job manager runs: if it is stuck or waiting on something that will not come, stop it with `infinitary-load-axi cancel <job id>` and say so. The steer also names the job's id; a Claude client's background task keeps "stop it and say so".
+- Altered in the load command's help: Use `infinitary-load-axi cancel <id>` to stop one of this task's runs, waiting or running, or one of its background jobs whose start named this command, by that id; never stop a run by its command text or a process number.
+- Altered in the load command's `cancel` description: it also stops one of this task's own background jobs whose start named this command, by the id it gave, reaches the groups of the programs the job started, and its end reaches the crewmate once.
+
+`node scripts/served-sentences.ts` lists no removed or altered sentence in either fixed prompt: every line above is a tool answer, a command's help or a wake, outside the prompts it measures.

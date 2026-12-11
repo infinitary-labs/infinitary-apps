@@ -804,6 +804,29 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       words:
         'The time this task was waiting for has come (the journeys run). Your background job is still running after 21m: "pnpm e2e critical-path". Read its output so far: if it is stuck or waiting on something that will not come, stop it and say so; if it is still making progress, report again with check_back for your next look. Carry on from where you stopped.',
     },
+    // INF-11899 part H: a job its shell runs names the command that stops it.
+    {
+      name: "with a job its shell runs",
+      wake: {
+        facts: {
+          kind: "timed-wait-over",
+          job: { command: "pnpm test:repeats", runMs: 3_600_000, jobId: "30d411a0" },
+        },
+      },
+      words:
+        'The time this task was waiting for has come. Your background job 30d411a0 is still running after 1h: "pnpm test:repeats". Read its output so far: if it is stuck or waiting on something that will not come, stop it with `infinitary-load-axi cancel 30d411a0` and say so; if it is still making progress, report again with check_back for your next look. Carry on from where you stopped.',
+    },
+    {
+      name: "with a Claude client's background task",
+      wake: {
+        facts: {
+          kind: "timed-wait-over",
+          job: { command: "Run the long suite", runMs: 1_260_000, jobId: "bybac1mss" },
+        },
+      },
+      words:
+        'The time this task was waiting for has come. Your background job bybac1mss is still running after 21m: "Run the long suite". Read its output so far: if it is stuck or waiting on something that will not come, stop it and say so; if it is still making progress, report again with check_back for your next look. Carry on from where you stopped.',
+    },
     {
       name: "bare",
       wake: { facts: { kind: "timed-wait-over" } },

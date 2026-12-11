@@ -59,7 +59,10 @@ describe("a conversation held on a computer that runs work", () => {
     await expect
       .poll(() => at.home.effects.map((effect) => effect.channel))
       .toEqual(["inf:work:job-exit"]);
-    expect(at.home.effects[0]?.request.exit).toMatchObject({ jobId: "30d411a0", stopped });
+    const exit = at.home.effects[0]?.request.exit;
+    expect(exit).toMatchObject({ jobId: "30d411a0" });
+    if (stopped) expect(exit).toHaveProperty("stopped", stopped);
+    else expect(exit).not.toHaveProperty("stopped");
   });
 
   // Intent: INF-416 piece A (audit R6): a cut-off knowledge write is safe to

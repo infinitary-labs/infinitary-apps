@@ -470,9 +470,12 @@ export class JobManager {
     job: RunningJob,
   ): Promise<{ id: number; started: string }[] | undefined> {
     const root = job.child.pid;
-    if (!root) return [];
+    if (!root || ended(job)) return [];
     const rows = await (this.options.processes ?? readProcesses)();
     if (!rows) return undefined;
+    // A shell that ended while the table was read may have its number
+    // given to another program, whose descendants are not this job's.
+    if (ended(job)) return [];
     const byPid = new Map(rows.map((row) => [row.pid, row]));
     return rows
       .filter(
@@ -526,6 +529,10 @@ export class JobManager {
       this.rows?.markStopped(job.id, job.ownerId, this.now());
     }
   }
+}
+
+function ended(job: RunningJob): boolean {
+  return job.child.exitCode !== null || job.child.signalCode !== null;
 }
 
 function signalGroup(group: number, signal: NodeJS.Signals): void {

@@ -7,10 +7,11 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { AxiChannel, type TaskShell } from "../axi/channel";
+import { ComputerBrowsers } from "../helper/browsers";
 import { hostEnv } from "../hostEnv";
 import { LoadLine } from "../placed/loadLine";
 import { forkChildProcess } from "../sql/forkChildProcess";
-import { type JobExit, JobManager } from "./jobManager";
+import { type JobExit, JobManager, type JobStop } from "./jobManager";
 
 const exec = promisify(execFile);
 
@@ -38,11 +39,13 @@ let entry: string;
 const channels: AxiChannel[] = [];
 const lines: LoadLine[] = [];
 const managers: JobManager[] = [];
+const computers: ComputerBrowsers[] = [];
 beforeAll(async () => {
   entry = await bundleAxiProcess();
 }, 60_000);
 afterEach(() => {
   for (const jobs of managers.splice(0)) jobs.disposeAll();
+  for (const computer of computers.splice(0)) computer.closeAll();
   for (const channel of channels.splice(0)) channel.close();
   for (const line of lines.splice(0)) line.dispose();
 });
@@ -141,5 +144,52 @@ describe.skipIf(process.platform === "win32")("stopping a task's own background 
     const again = await command(owner, dir, ["cancel", jobId]);
     expect(again.code).not.toBe(0);
     expect(exits).toHaveLength(1);
+  });
+
+  // A computer that runs work for its home grants the load command through
+  // ComputerBrowsers, whose cancel must reach that computer's job manager
+  // under the granted task alone.
+  it("routes a work computer's cancel of a job id to its job manager, under the task it granted", async () => {
+    const dir = scratchDir("infinitary-job-stop-computer-");
+    const line = new LoadLine({
+      stateFile: join(dir, "load.json"),
+      now: stillClock,
+      wallClock: stillClock,
+    });
+    lines.push(line);
+    const asked: [string, string][] = [];
+    const computer = await ComputerBrowsers.open({
+      spawner: forkChildProcess(entry),
+      binDir: bin,
+      version: "9.9.9-test",
+      keysDir: join(dir, "keys"),
+      load: line,
+      stopJob: async (task, jobId): Promise<JobStop | undefined> => {
+        asked.push([task, jobId]);
+        return task === "owner" ? { jobId, already: false, groups: 1 } : undefined;
+      },
+      evidenceDir: (task) => join(dir, task, "evidence"),
+      tell: async () => undefined,
+      ask: async () => undefined,
+      log: () => undefined,
+    });
+    computers.push(computer);
+    const owner = computer.grant("owner", { browser: false, load: true }).shell;
+    const other = computer.grant("other", { browser: false, load: true }).shell;
+
+    const refused = await command(other, dir, ["cancel", "30d411a0"]);
+    expect(refused.code).not.toBe(0);
+    expect(refused.stdout).toContain(
+      "This task has no running background job 30d411a0; nothing was stopped.",
+    );
+    const stopped = await command(owner, dir, ["cancel", "30d411a0"]);
+    expect(stopped.code).toBe(0);
+    expect(stopped.stdout).toContain(
+      `${encode({ stopped: "30d411a0", signal: "TERM", groups: 1 })}\n`,
+    );
+    expect(asked).toEqual([
+      ["other", "30d411a0"],
+      ["owner", "30d411a0"],
+    ]);
   });
 });

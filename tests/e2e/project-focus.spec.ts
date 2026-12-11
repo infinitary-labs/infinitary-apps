@@ -774,11 +774,11 @@ test("a panel set to one project leaves its rail under a focus on another, says 
   let launched = await launchApp({ userDataDir, withMockProvider: true });
   const tasksRow = (page: Page) => page.locator('[data-panels-settings] [data-panels-row="now"]');
   const tasksPanel = (page: Page) => page.locator('[data-side-panel="now"]');
-  const pick = async (page: Page, steps: number) => {
+  // The row opens on the checked option, so a project is picked by its key, not by a count of arrows.
+  const pick = async (page: Page, key: string) => {
     await pressKey(pill(page), "Enter");
     await expect(row(page)).toBeVisible();
-    for (let step = 0; step < steps; step++) await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("Enter");
+    await pressKey(option(page, key), "Enter");
     await expect(row(page)).toHaveCount(0);
   };
   try {
@@ -787,6 +787,8 @@ test("a panel set to one project leaves its rail under a focus on another, says 
     await expect.poll(async () => (await board()).tasks.length).toBe(WORK.length + WAITS_ON.length);
     const webId = (await board()).projects.find((project) => project.key === "WEB")?.id;
     await expect(tasksPanel(page)).toBeVisible();
+    // A collapsed panel draws no page, so open Tasks to see its page stay while it is off.
+    await expandDock(page, "now");
 
     await test.step("P on the Tasks row opens the picker under it, and Save sets Tasks to website", async () => {
       await runFromSearch(app, page, "settings.panels");
@@ -819,7 +821,7 @@ test("a panel set to one project leaves its rail under a focus on another, says 
     });
 
     await test.step("a focus on infinitary takes Tasks off its rail, still mounted, and its row says why", async () => {
-      await pick(page, 1);
+      await pick(page, "INF");
       await expect(pill(page)).toContainText("infinitary");
       await expect(tasksPanel(page)).toHaveAttribute("data-side-panel-off-rail", "");
       await expect(tasksPanel(page)).toBeHidden();
@@ -833,18 +835,18 @@ test("a panel set to one project leaves its rail under a focus on another, says 
     });
 
     await test.step("a focus on website brings Tasks back, and so does All projects", async () => {
-      await pick(page, 2);
+      await pick(page, "WEB");
       await expect(pill(page)).toContainText("website");
       await expect(tasksPanel(page)).toBeVisible();
       await expect(tasksPanel(page)).not.toHaveAttribute("data-side-panel-off-rail", "");
-      await pick(page, 1);
+      await pick(page, "INF");
       await expect(tasksPanel(page)).toBeHidden();
       await runFromSearch(app, page, "project-focus.clear");
       await expect(tasksPanel(page)).toBeVisible();
     });
 
     await test.step("the choice survives a restart", async () => {
-      await pick(page, 1);
+      await pick(page, "INF");
       await expect(tasksPanel(page)).toBeHidden();
       await launched.close();
       launched = await launchApp({ userDataDir, withMockProvider: true });

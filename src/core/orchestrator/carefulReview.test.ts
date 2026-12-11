@@ -34,11 +34,23 @@ const HEAD = "9c2e4b1a7d3f5e6c8b0a1d2e3f4a5b6c7d8e9f01";
 const SPENT =
   "This Mac's Claude allowance for hard tasks is spent; it resets 1pm. Signed in there with room: GPT-5.6 Luna, GPT-5.6 Sol.";
 const HOUR = 60 * 60 * 1000;
+// Later commits on the same branch.
+const NEWER = "5d1f0e2c3b4a69788796a5b4c3d2e1f0a9b8c7d6";
+const NEWEST = "a3e9c71b2f4d6085e7c1b9a3d5f20e4c8b6a1d97";
+// The report wake's words that ask the first mate to start the review now.
+const START_NOW = "start its review with review_of at that version";
+const HELD =
+  "Start no review now: the builder's next report without a check-back wakes you to start it.";
+
+/** A plain report call, one naming a check-back (with needs_firstmate), or a turn's closing words. */
+type Report = "call" | "checkBack" | "checkBackAsk" | "closing";
 
 describe("Careful work committed with no review open", () => {
   async function builder() {
     const crewmate = fakeCrewmate();
-    const h = setup(crewmate);
+    // A background job of the builder's, as the job registry reports it.
+    const job = { running: false };
+    const h = setup(crewmate, { hasRunningJobs: () => job.running });
     seedProject(h.db, {
       id: "meterlab",
       name: "Meterlab",
@@ -53,17 +65,40 @@ describe("Careful work committed with no review open", () => {
       shape: { rigor_ask: "reviewed" },
     });
     await tick();
-    // What git answers of the task's branch: one commit of its own at HEAD.
-    const commit = () => {
+    // What git answers of the task's branch: commits of its own at `head`.
+    const commit = (head = HEAD) => {
       vi.mocked(h.workspace.taskWorkStatus).mockResolvedValue({ dirty: false, unlandedCommits: 1 });
-      vi.mocked(h.workspace.branchHead).mockResolvedValue(HEAD);
-      return HEAD;
+      vi.mocked(h.workspace.branchHead).mockResolvedValue(head);
+      return head;
     };
     const report = async () => {
       const onReport = h.specs.at(-1)?.onReport;
       if (!onReport) throw new Error("Missing production report callback");
       await onReport(REPORT, "Committed, ready for its Careful review", {});
       await endTurn(crewmate, taskId);
+    };
+    // The first report ends the turn the commission started; each later one needs its own.
+    let inTurn = true;
+    /** One turn of the builder's, ending in a report of the given kind. */
+    const reports = async (kind: Report, text: string) => {
+      if (!inTurn) {
+        const turns = crewmate.promptCalls.length;
+        await h.supervisor.steer.steerCrewmate(taskId, "Say where the fix stands.");
+        await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(turns + 1));
+      }
+      inTurn = false;
+      const onReport = h.specs.at(-1)?.onReport;
+      if (!onReport) throw new Error("Missing production report callback");
+      if (kind === "call") await onReport(text, undefined, {});
+      if (kind === "checkBack" || kind === "checkBackAsk")
+        await onReport(text, undefined, {
+          checkBack: { minutes: 20, waitingFor: "the meter suite" },
+          ...(kind === "checkBackAsk" ? { needsFirstmate: text } : {}),
+        });
+      // Closing words are the turn's own text, with no report call.
+      job.running = kind === "closing";
+      await endTurn(crewmate, taskId, text);
+      job.running = false;
     };
     const lastSort = () => h.sorts.filter((sort) => sort.taskId === taskId).at(-1);
     const wake = () => h.ops.filter((line) => line.includes(`reported on task ${taskId}`)).at(-1);
@@ -80,7 +115,7 @@ describe("Careful work committed with no review open", () => {
       h.tasks.starts.returnStart("review-of-meter", { kind: "failed", reason: SPENT });
       return h.tasks.get("review-of-meter")?.key || "review-of-meter";
     };
-    return { h, taskId, commit, report, lastSort, wake, review, refusedReview };
+    return { h, taskId, commit, report, reports, lastSort, wake, review, refusedReview };
   }
 
   it("wakes the first mate with the committed version and names the wait in crew status", async () => {
@@ -209,5 +244,81 @@ describe("Careful work committed with no review open", () => {
     await b.report();
     b.h.tasks.updateFields(b.taskId, { policies: { rigor: "standard" } }, "captain");
     expect(b.review()).toBeUndefined();
+  });
+
+  // INF-11936: a builder that committed early and reported "tests still
+  // running, check back in 20 minutes" woke the first mate to start the
+  // review of a version it was not done with. Rule: with no review open,
+  // a report wakes the first mate to start the review of the builder's
+  // newest committed version exactly when it is a report call naming no
+  // check-back, never on one naming a check-back or on a turn's closing
+  // words while a job runs. Bounded: every order of up to three steps over
+  // a new commit, a check-back report, closing words while a job runs and
+  // a plain report.
+  type Step = "commit" | Exclude<Report, "checkBackAsk">;
+  const STEPS: Step[] = ["commit", "checkBack", "closing", "call"];
+  const orders = (length: number): Step[][] =>
+    length === 0
+      ? [[]]
+      : orders(length - 1).flatMap((rest) => STEPS.map((step) => [...rest, step]));
+  const runs = [1, 2, 3].flatMap((length) => orders(length));
+  const heads = [HEAD, NEWER, NEWEST];
+
+  it(`wakes the first mate to start the review only on a report without a check-back (${runs.length} orders)`, async () => {
+    for (const sequence of runs) {
+      const b = await builder();
+      let head: string | undefined;
+      let commits = 0;
+      for (const [index, step] of sequence.entries()) {
+        const label = `${sequence.join(",")} @${index}`;
+        if (step === "commit") {
+          head = b.commit(heads[commits++]);
+          continue;
+        }
+        const sorts = b.h.sorts.length;
+        const ops = b.h.ops.length;
+        const text = `${step} ${index}: the meter fix, as it stands.`;
+        await b.reports(step, text);
+        const woke = b.h.ops.slice(ops).filter((line) => line.includes(text));
+        const careful = b.h.sorts
+          .slice(sorts)
+          .filter((sort) => sort.taskId === b.taskId && sort.rule === "careful-unreviewed");
+        if (step === "call" && head) {
+          expect(careful, label).toHaveLength(1);
+          expect(woke, label).toHaveLength(1);
+          expect(woke[0], label).toContain(`committed at ${head.slice(0, 7)}`);
+          expect(woke[0], label).toContain(START_NOW);
+        } else {
+          expect(careful, label).toEqual([]);
+          for (const line of woke) expect(line, label).not.toContain(START_NOW);
+        }
+      }
+    }
+  }, 240_000);
+
+  // A report another row still wakes on, such as needs_firstmate beside its
+  // check-back, must not ask the first mate to start the review either.
+  it("tells the first mate a check-back report that asks it to act is not ready for its review", async () => {
+    const b = await builder();
+    b.commit();
+    await b.reports("call", REPORT);
+    const newer = b.commit(NEWER);
+    const ops = b.h.ops.length;
+    const text = "The meter fix is committed; please steer the flush owner while my tests run.";
+    await b.reports("checkBackAsk", text);
+    const woke = b.h.ops.slice(ops).filter((line) => line.includes(text));
+    // The mid-turn relay, which reads the version the last report read, and the turn's end.
+    expect(woke).toEqual([
+      expect.stringContaining(`committed at ${HEAD.slice(0, 7)}`),
+      expect.stringContaining(`committed at ${newer.slice(0, 7)}`),
+    ]);
+    for (const line of woke) {
+      expect(line).toContain(HELD);
+      expect(line).not.toContain(START_NOW);
+    }
+    await b.reports("call", REPORT);
+    expect(b.lastSort()).toMatchObject({ rule: "careful-unreviewed", verdict: "captain" });
+    expect(b.wake()).toContain(`committed at ${newer.slice(0, 7)}`);
+    expect(b.wake()).toContain(START_NOW);
   });
 });

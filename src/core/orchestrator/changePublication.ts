@@ -94,6 +94,10 @@ export const BATCH_OPEN_WORDS = {
   // i18n-exempt: served to the crewmate in open_change's and show_merge_card's answers, never shown to a person
   undeclared: (own: string, branch: string) =>
     `Nothing was published: this project merges approved changes together, as one batch pull request, and a change joins its batch only from its task's own branch, ${own}. ${branch} is not it, so it would open a pull request of its own that merges alone. If you rebuilt this task's work on ${branch}, declare it with ${appTool("check_change")} rebuild, which makes it the task's own branch, then publish again. A stacked change onto another task's branch passes ${appTool("open_change")} base. Any other pull request of its own in this project is the captain's choice: report it to the first mate instead of publishing. Its story stays with the branch it was prepared on, so pass the story again.`,
+  /** The branch work goes into could not be read, so a base naming it cannot be told from a stacked change's. */
+  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+  workBranchUnread: (base: string, why: string) =>
+    `Nothing was published: this project merges approved changes together, as one batch pull request, and only a stacked change onto a branch other than the one work goes into opens a pull request of its own. The branch work goes into could not be read to compare with base ${base}: ${why}. Call ${appTool("open_change")} again once it can be read.`,
 } as const;
 
 export class ChangePublication {
@@ -542,11 +546,22 @@ export class ChangePublication {
       input.branch?.trim() ||
       ((await this.presentationBranch(taskId, "own").catch(() => undefined)) ?? located.branch);
     const own = branch === record.branch;
+    const base = input.base?.trim() || undefined;
     // A stacked change opens a pull request of its own whatever its branch is
-    // called; a base that is the branch work goes into stacks nothing.
-    const stacked =
-      Boolean(input.base) &&
-      input.base !== (await this.context.workBranch(located.repo, forge, record).catch(() => ""));
+    // called; a base that is the branch work goes into stacks nothing, so in a
+    // project that merges in batches it neither passes the refusal below nor
+    // takes the own branch off the batch route. A failed read of that branch
+    // refuses rather than counting as stacked.
+    let stacked = Boolean(base) && !this.context.ownBatch(taskId, "own");
+    if (base && !stacked)
+      try {
+        stacked = base !== (await this.context.workBranch(located.repo, forge, record));
+      } catch (caught) {
+        return BATCH_OPEN_WORDS.workBranchUnread(
+          base,
+          caught instanceof Error ? caught.message : String(caught),
+        );
+      }
     if (!own && !stacked) {
       const refused = await this.batchBranchRefusal(taskId, branch);
       if (refused) return refused;
@@ -558,7 +573,7 @@ export class ChangePublication {
       // branch from the computer that runs the task at the task's own ref
       // for it (INF-2490).
       const read = own || !record.deviceId ? branch : await this.otherBranchHome(record, branch);
-      const batched = own && !input.base ? this.context.ownBatch(taskId, "own") : undefined;
+      const batched = own && !stacked ? this.context.ownBatch(taskId, "own") : undefined;
       const dir = this.context.projectDir(record.repoId, record.repoDir);
       const existing = await forge.changeFor(branch);
       if (selectedRequest !== undefined && existing?.number !== selectedRequest)
@@ -794,7 +809,7 @@ export class ChangePublication {
         !prerequisite &&
         !contributesUpstream(current.delivery?.contribution) &&
         hasChangeRequests(forge.kind) &&
-        (await this.reviewGated(current, located.repo, forge, input.base));
+        (await this.reviewGated(current, located.repo, forge, base));
       let change: ForgeChange;
       let described = "";
       if (usesStory) {
@@ -889,7 +904,7 @@ export class ChangePublication {
           ...change,
           url: forge.url(change) ?? null,
         });
-      else if (!own) await this.selectOpened(record, forge, change, input.base);
+      else if (!own) await this.selectOpened(record, forge, change, base);
       this.checks.noteChange(record.id, { change, forge });
       const next = [
         contributesUpstream(current.delivery?.contribution)

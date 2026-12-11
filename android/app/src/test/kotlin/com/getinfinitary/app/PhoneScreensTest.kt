@@ -657,6 +657,9 @@ class PhoneScreensTest {
         computer.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to JsonArray(read + held))
         until { computer.answer(); compose.onAllNodesWithTag("phone-notice").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("phone-notice").assertTextContains("NEW CARD").assertTextContains("Relight the lamp")
+        val pill = compose.onNodeWithTag("phone-notice").fetchSemanticsNode().boundsInRoot
+        val row = compose.onNodeWithTag("focus-row").fetchSemanticsNode().boundsInRoot
+        assertTrue("The pill sits under the focus row, leaving its × and count uncovered", pill.top >= row.bottom)
         picture("tasks-new-card-notice")
 
         compose.onNodeWithTag("phone-notice").performClick()

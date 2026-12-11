@@ -41,6 +41,11 @@ export const ANDROID_PARTS = [
   { name: "task-updates-open-done", test: "com.getinfinitary.app.journeys.TaskListOpensDoneAtBottomJourney", iphone: "task-updates-open-done", owns: [TASK_LIST_JOURNEY] },
   { name: "task-updates-short", test: "com.getinfinitary.app.journeys.TaskListShortListKeepsPositionJourney", iphone: "task-updates-short", owns: [TASK_LIST_JOURNEY] },
   { name: "task-updates-finish-short", test: "com.getinfinitary.app.journeys.TaskListFamilyFinishesToFitJourney", iphone: "task-updates-finish-short", owns: [TASK_LIST_JOURNEY] },
+  { name: "cards-merge", test: "com.getinfinitary.app.journeys.CardsMergeJourney", iphone: "cards-merge" },
+  { name: "cards-form", test: "com.getinfinitary.app.journeys.CardsFormJourney", iphone: "cards-form" },
+  { name: "cards-media", test: "com.getinfinitary.app.journeys.CardsMediaJourney", iphone: "cards-media" },
+  { name: "pick", test: "com.getinfinitary.app.journeys.PickJourney", iphone: "pick" },
+  { name: "cards-revise", test: "com.getinfinitary.app.journeys.CardsReviseJourney", iphone: "cards-revise" },
 ] as const satisfies readonly AndroidPartRow[];
 
 export type AndroidPart = (typeof ANDROID_PARTS)[number]["name"];

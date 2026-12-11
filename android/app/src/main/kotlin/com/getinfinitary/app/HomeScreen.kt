@@ -457,8 +457,9 @@ internal fun CardChoices(card: PhoneCard, reading: JsonElement?, enabled: Boolea
         horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End),
     ) {
         noteLabel?.let { label -> PhoneButton(label, primary = true, enabled = enabled, tag = "note-done", onClick = onNoteDone) }
-        // The default goes last, at the trailing edge.
-        for (action in actions.sortedBy { it["default"].flag }) {
+        // The iPhone's footer order (`PhoneSwipeDecision.footerOrder`): quiet choices such as the app's Decline lead, and
+        // the default goes last, at the trailing edge.
+        for (action in actions.sortedBy { if (it["variant"].text == "ghost") 0 else if (it["default"].flag) 2 else 1 }) {
             val default = action["default"].flag
             PhoneButton(
                 action["label"].text ?: PhoneMessages.`phoneCardsChooseFallback`(),

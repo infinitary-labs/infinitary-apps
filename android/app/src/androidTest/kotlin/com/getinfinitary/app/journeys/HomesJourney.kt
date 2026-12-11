@@ -7,6 +7,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
 import androidx.test.uiautomator.UiObject2
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -34,6 +35,8 @@ class HomesJourney : Journey() {
     private companion object {
         /** The test home's own theme (tests/helpers/phoneSettings.ts). */
         const val OWN_THEME = "Old terminal"
+        /** How long a Leave is watched for a removal line, past the computer's close of the left connection. */
+        const val NO_REMOVAL_MS = 6_000L
     }
 
     @Test fun severalComputers() {
@@ -125,9 +128,13 @@ class HomesJourney : Journey() {
         openYourComputer()
         tap(By.res("computer-leave"))
         tap(By.res("computer-leave-confirm"))
+        // The removal line shows only once the computer's close arrives, so the check waits for it rather than reading once.
+        assertFalse(
+            "A Leave is the person's own, not a removal\n${dump()}",
+            device.wait(Until.hasObject(By.textContains("removed this device")), NO_REMOVAL_MS) == true,
+        )
         reach()
         showCard("Review the phone connection finding")
-        requireAbsent(By.textContains("removed this device"), "A Leave is the person's own, not a removal")
         shows(secondName)
         tap(By.res("settings-button"))
         tap(By.res("settings-computer"))

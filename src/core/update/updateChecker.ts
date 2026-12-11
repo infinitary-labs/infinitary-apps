@@ -970,11 +970,7 @@ export function createInstalledUpdateChecker(
     : brew
       ? {
           upgradeCask: async (command: string) => {
-            const bundle = appBundleOf(process.execPath);
-            await (options.runCask ?? runCaskUpgrade)(
-              command,
-              bundle ? { reopen: { pid: process.pid, app: bundle } } : {},
-            );
+            await (options.runCask ?? runCaskUpgrade)(command, {});
             // Still running: the cask did not quit it, so it starts again on what brew installed.
             brew();
           },
@@ -1048,43 +1044,27 @@ export function createInstalledUpdateChecker(
 export type CaskUpgradeOptions = {
   /** This person's own environment, `hostEnv()` unless a test stands in. */
   env?: NodeJS.ProcessEnv;
-  /**
-   * The app to open again once the upgrade finished and its process `pid`
-   * has ended: the cask quits the app while it replaces it.
-   */
-  reopen?: { pid: number; app: string; waitSeconds?: number };
 };
 
 /**
- * The shell that runs the upgrade, apart from the app: the cask's own quit
- * of the app (its `uninstall quit:`) must not end the upgrade with it, so
- * it runs in a session of its own, ignores the hang-up and the broken pipe
+ * The shell that runs the upgrade, apart from the app: Homebrew 5.1.12 to
+ * 6.0.21 quits the app while it replaces it, even when brew runs inside it,
+ * and opens it again itself, so brew must outlive the app that started it.
+ * It runs in a session of its own, ignores the hang-up and the broken pipe
  * of an app that ended, and sends brew's output nowhere, since brew writing
- * to that pipe would fail. It says brew's exit on its one line, then opens
- * the app again once its process ended, as a quit by the cask leaves it:
- * a Homebrew before 6.0.22 quits the app even when brew runs inside it,
- * and one before 5.1.12 does not open it again.
+ * to that pipe would end it halfway. It says brew's exit on its one line.
  */
 // i18n-exempt: a shell script, never shown to a person
 const CASK_UPGRADE_SCRIPT = `trap '' PIPE HUP
 (eval "$INFINITARY_CASK_COMMAND") >/dev/null 2>&1
 status=$?
 echo "upgraded $status"
-if [ "$status" -eq 0 ] && [ -n "$INFINITARY_REOPEN_APP" ]; then
-  i=0
-  while [ "$i" -lt "$INFINITARY_REOPEN_WAIT" ]; do
-    if ! kill -0 "$INFINITARY_REOPEN_PID" 2>/dev/null; then open "$INFINITARY_REOPEN_APP"; break; fi
-    sleep 1
-    i=$((i + 1))
-  done
-fi
 exit "$status"`;
 
 /**
  * Runs a Homebrew cask's upgrade command in this person's own environment,
  * answering once brew ended and rejecting, with what the command names,
- * when it did not finish. The shell goes on after the app quits, and opens
- * it again (`reopen`).
+ * when it did not finish. The upgrade goes on when Homebrew quits the app.
  */
 export function runCaskUpgrade(command: string, options: CaskUpgradeOptions = {}): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -1095,19 +1075,8 @@ export function runCaskUpgrade(command: string, options: CaskUpgradeOptions = {}
       if (ok) resolve();
       else reject(new UpdateInstallProblem(m.updateCaskFailed({ command })));
     };
-    const { reopen } = options;
     const child = spawn("/bin/sh", ["-c", CASK_UPGRADE_SCRIPT], {
-      env: {
-        ...(options.env ?? hostEnv()),
-        INFINITARY_CASK_COMMAND: command,
-        ...(reopen
-          ? {
-              INFINITARY_REOPEN_APP: reopen.app,
-              INFINITARY_REOPEN_PID: String(reopen.pid),
-              INFINITARY_REOPEN_WAIT: String(reopen.waitSeconds ?? 60),
-            }
-          : {}),
-      },
+      env: { ...(options.env ?? hostEnv()), INFINITARY_CASK_COMMAND: command },
       detached: true,
       stdio: ["ignore", "pipe", "ignore"],
     });
@@ -1115,24 +1084,11 @@ export function runCaskUpgrade(command: string, options: CaskUpgradeOptions = {}
     child.stdout?.on("data", (chunk: Buffer) => {
       said += chunk.toString();
       const ended = /upgraded (\d+)/.exec(said);
-      if (!ended) return;
-      answer(ended[1] === "0");
-      child.stdout?.destroy();
-      // An app that heard the answer was not quit by the cask, so it starts
-      // again itself, and the shell's reopen would start a second copy.
-      // Homebrew from 6.0.22 quits no app that brew runs inside.
-      if (reopen) child.kill();
-      child.unref();
+      if (ended) answer(ended[1] === "0");
     });
     child.once("error", () => answer(false));
     // Close comes after the last of its output, so an answer it already
     // wrote is read first; exit can come before it.
     child.once("close", () => answer(false));
   });
-}
-
-/** The `.app` folder a Mac program runs from, or null for one outside a bundle. */
-export function appBundleOf(execPath: string): string | null {
-  const at = execPath.indexOf(".app/");
-  return at === -1 ? null : execPath.slice(0, at + ".app".length);
 }

@@ -74,6 +74,7 @@ class CardsMediaJourney : Journey() {
         followTheSystemTheme(By.res("card-$heroId"))
         keepTheChoicesAtTheTrailingEdge(By.res("card-$heroId"))
         restoreFromTasks(hero, heroId)
+        failOnGaps()
     }
 
     private fun putAsideWithNoQuestion(choice: String) {
@@ -206,7 +207,10 @@ class CardsMediaJourney : Journey() {
         val atDisconnect = actWrites()
         // The refusal's words show the tap reached the body's choice and not the log line above it.
         reveal("the body's choice", By.text(BODY_CHOICE)).click()
-        noticeReads(OUT_OF_REACH_WORDS, "The phone answers the body's choice out of reach with its refusal")
+        val refusal = eventually("The phone never answered the body's choice out of reach with a notice") {
+            device.findObject(By.res("change-notice"))?.let { textOf(it) }
+        }
+        gap(refusal == OUT_OF_REACH_WORDS, "INF-11839", "The body's choice out of reach said \"$refusal\", not \"$OUT_OF_REACH_WORDS\"")
         picture("card-out-of-reach")
         home("online")
         if (!waitForGone(By.res("reach-line"), REACH_CHANGE_MS)) throw AssertionError("The phone is not back in reach ${readings()}\n${dump()}")
@@ -335,6 +339,20 @@ class CardsMediaJourney : Journey() {
         eventually("The phone brings the card back on the computer too") {
             home("hero-state", method = "GET").optJSONObject("card")?.let { !it.optBoolean("minimized", false) }
         }
+    }
+
+    /**
+     * Steps where Android still differs from the iPhone, each owned by an open task: checked where they happen and
+     * failed once the journey ends, so every later step still runs and is proved.
+     */
+    private val gaps = mutableListOf<String>()
+
+    private fun gap(holds: Boolean, owner: String, what: String) {
+        if (!holds) gaps += "$what ($owner)\n${dump()}"
+    }
+
+    private fun failOnGaps() {
+        if (gaps.isNotEmpty()) throw AssertionError(gaps.joinToString("\n\n"))
     }
 
     private fun cardState(): JSONObject = home("card-state", method = "GET")

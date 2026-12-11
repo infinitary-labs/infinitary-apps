@@ -47,6 +47,7 @@ class CardsMergeJourney : Journey() {
         endedCardCloses()
         closedCardGivesWayToTheNext()
         threadReadAcrossDrop()
+        failOnGaps()
     }
 
     private fun mergeCardFromItsRow() {
@@ -64,7 +65,8 @@ class CardsMergeJourney : Journey() {
         requireVisible(By.res("tab-home").checked(true), "Home, where the ready card shows")
         requireAbsent(By.res("task-record-title"), "The row brings its card forward, not its record")
         val page = pageOf(title)
-        requireVisible(By.text(fixture.getString("key")).hasAncestor(By.res(page)), "the task's key over the title")
+        gap(waitFor(By.text(fixture.getString("key")).hasAncestor(By.res(page)), 2_000) != null, "INF-11812",
+            "The card's head shows no task key over the title")
         requireVisible(inCard(page, "card-aside"), "the card's minus")
 
         // The section's style sets the label in capitals, which the WebView may read out as drawn: match it in any case.
@@ -348,6 +350,20 @@ class CardsMergeJourney : Journey() {
             node = node?.parent
         }
         throw AssertionError("The card titled $title sits in no card's column\n${dump()}")
+    }
+
+    /**
+     * Steps where Android still differs from the iPhone, each owned by an open task: checked where they happen and
+     * failed once the journey ends, so every later step still runs and is proved.
+     */
+    private val gaps = mutableListOf<String>()
+
+    private fun gap(holds: Boolean, owner: String, what: String) {
+        if (!holds) gaps += "$what ($owner)\n${dump()}"
+    }
+
+    private fun failOnGaps() {
+        if (gaps.isNotEmpty()) throw AssertionError(gaps.joinToString("\n\n"))
     }
 
     private fun inCard(page: String, tag: String): BySelector = By.res(tag).hasAncestor(By.res(page))

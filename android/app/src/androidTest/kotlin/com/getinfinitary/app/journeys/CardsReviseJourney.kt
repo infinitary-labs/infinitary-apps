@@ -57,7 +57,8 @@ class CardsReviseJourney : Journey() {
         picture("3-thread-after-revision")
 
         // The card read at its thread still offers its minus, which puts it aside on the computer. Android's minus sits in
-        // the head, which scrolls with the card, so the card is scrolled back to it.
+        // the head, which scrolls with the card, so the card is scrolled back to it once its place is read.
+        gap(exists(By.res("card-aside").hasAncestor(By.res(column))), "INF-11812", "The minus is off the screen while the thread shows")
         reveal(By.res("card-aside").hasAncestor(By.res(column)), "the minus on the revised card").click()
         if (!waitForGone(By.res(column))) throw AssertionError("The minus left the card on Home\n${dump()}")
         eventually("The minus did not minimize the card on the computer") {
@@ -66,6 +67,21 @@ class CardsReviseJourney : Journey() {
                 .firstOrNull { it.optString("title") == title }?.optBoolean("minimized") == true
         }
         picture("4-after-minus")
+        failOnGaps()
+    }
+
+    /**
+     * Steps where Android still differs from the iPhone, each owned by an open task: checked where they happen and
+     * failed once the journey ends, so every later step still runs and is proved.
+     */
+    private val gaps = mutableListOf<String>()
+
+    private fun gap(holds: Boolean, owner: String, what: String) {
+        if (!holds) gaps += "$what ($owner)\n${dump()}"
+    }
+
+    private fun failOnGaps() {
+        if (gaps.isNotEmpty()) throw AssertionError(gaps.joinToString("\n\n"))
     }
 
     /**

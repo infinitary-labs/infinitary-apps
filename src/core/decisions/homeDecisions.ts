@@ -86,6 +86,10 @@ export function startHomeDecisions(options: {
   // (or, in a run without Secrets, its own 0700 directory) - never from an
   // environment variable, never from any ambient config, the same rule that
   // keeps the app out of ~/.pi.
+  //
+  // Dev/e2e stand-ins for each native model's address, read once by both the
+  // broker, which records where the key goes, and the client, which posts
+  // there; a packaged app sets none, so its real address cannot be redirected.
   const nativeEndpoints: Record<string, string | undefined> = {
     jev: standIns.jevUrl,
     gemini: standIns.geminiUrl,
@@ -140,21 +144,11 @@ export function startHomeDecisions(options: {
         });
       },
     },
-    createNative: (row, key) =>
-      row.id === "gemini"
-        ? new GeminiDecisionModel({
-            row,
-            key: () => key,
-            ...(standIns.geminiUrl ? { endpoint: standIns.geminiUrl } : {}),
-          })
-        : new JevDecisionModel({
-            row,
-            key: () => key,
-            // Dev/e2e only, exactly like the quota sensor's overrides: a
-            // packaged app never reads it, so the real endpoint cannot be
-            // redirected in a build anyone runs.
-            ...(standIns.jevUrl ? { endpoint: standIns.jevUrl } : {}),
-          }),
+    createNative: (row, key) => {
+      const endpoint = nativeEndpoints[row.id];
+      const options = { row, key: () => key, ...(endpoint ? { endpoint } : {}) };
+      return row.id === "gemini" ? new GeminiDecisionModel(options) : new JevDecisionModel(options);
+    },
     recordUsage: options.recordUsage,
     onNote: options.onNote,
   });

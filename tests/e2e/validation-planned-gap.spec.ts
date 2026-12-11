@@ -17,6 +17,7 @@ import {
   plannedGap,
   RECEIPT_LEAD,
   SCREEN,
+  SCREEN_EVIDENCE,
 } from "./scenarios/plannedGap";
 import { expectNoCard, showCard, shownCard } from "./stack";
 
@@ -94,7 +95,7 @@ test("a gap no check reaches is asked with the plan, and an unobserved run waits
     )
     .toMatch(
       new RegExp(
-        `Run 1 is held from the proof read: required scenario ${SCREEN} has no live observation and no gap request`,
+        `Run 1 is held from the proof read: required scenario ${SCREEN} has no live observation and no current gap request`,
       ),
     );
 
@@ -102,14 +103,18 @@ test("a gap no check reaches is asked with the plan, and an unobserved run waits
   await page.getByRole("button", { name: PLANNED_GAP_ACCEPT.label, exact: true }).click();
   await expectNoCard(page, PLANNED_GAP_TITLE);
 
-  // The second run observed the screen live and carried the device check;
-  // the accepted planned gap covers that carried observation.
+  // The third run carried the screen check from the second, which kept its
+  // evidence; the accepted planned gap covers the untested device check.
   await expect
     .poll(async () =>
-      (await detail()).liveValidation?.rows.map((row) => [row.id, row.result, row.evidence.length]),
+      (await detail()).liveValidation?.rows.map((row) => [
+        row.id,
+        row.result,
+        row.evidence.map((item) => item.description),
+      ]),
     )
     .toEqual([
-      [SCREEN, LIVE_VALIDATION_RESULT_WORDS.passedLive, 1],
-      [DEVICE, LIVE_VALIDATION_RESULT_WORDS.exception, 0],
+      [SCREEN, LIVE_VALIDATION_RESULT_WORDS.passedLive, [SCREEN_EVIDENCE]],
+      [DEVICE, LIVE_VALIDATION_RESULT_WORDS.exception, []],
     ]);
 });

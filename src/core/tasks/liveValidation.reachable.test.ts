@@ -89,11 +89,12 @@ describe("reachable live proof", () => {
   });
 
   // Bounded check: every pair of required scenarios over four observations
-  // and five gap states, beside a supplementary scenario's four
-  // observations (1,600 cases), on the real acceptance reading.
-  it("holds a run exactly while a required scenario lacks live proof, a failure and a gap request", () => {
+  // and six gap states, a request asked at an earlier version among them,
+  // beside a supplementary scenario's four observations (2,304 cases), on
+  // the real acceptance reading.
+  it("holds a run exactly while a required scenario lacks live proof, a failure and a current gap", () => {
     const kinds = ["live", "supporting", "fail", "untested"] as const;
-    const gaps = ["none", "requested", "approved", "declined", "expired"] as const;
+    const gaps = ["none", "requested", "stale", "approved", "declined", "expired"] as const;
     const observe = (id: string, kind: (typeof kinds)[number]): ValidationObservation => ({
       scenario: id,
       result: kind === "fail" ? "fail" : kind === "untested" ? "untested" : "pass",
@@ -103,6 +104,7 @@ describe("reachable live proof", () => {
       standIns: [],
       unproven: kind === "supporting" ? ["The real device"] : [],
       attempted: [],
+      ...(kind === "untested" ? { missingCapability: "m", reason: "r" } : {}),
     });
     const required = ["first", "second"].map((id) => ({ ...scenario, id }));
     const extra = { ...scenario, id: "extra", importance: "supplementary" as const };
@@ -143,7 +145,7 @@ describe("reachable live proof", () => {
                       request: {
                         kind: "gap" as const,
                         id: `gap-${s.id}`,
-                        head,
+                        head: gap === "stale" ? later : head,
                         scenario: s.id,
                         missingCapability: "m",
                         reason: "r",
@@ -151,21 +153,21 @@ describe("reachable live proof", () => {
                         remedies: ["r"],
                       },
                       scenario: s,
-                      state: gap,
+                      state: gap === "stale" ? ("requested" as const) : gap,
                       at: 1,
                     },
                   ],
             ),
           };
+          // A gap covers only a scenario the run leaves untested.
           const held = pairs.some(
             ([, kind, gap]) =>
-              (kind === "supporting" || kind === "untested") &&
-              gap !== "requested" &&
-              gap !== "approved",
+              kind === "supporting" ||
+              (kind === "untested" && gap !== "requested" && gap !== "approved"),
           );
           expect(proofAwaitingReader(state, head) === undefined).toBe(held);
           cases++;
         }
-    expect(cases).toBe(1600);
+    expect(cases).toBe(2304);
   });
 });

@@ -5,6 +5,7 @@ import {
   gapPermission,
   latestValidationRun,
   observationEvidence,
+  runWithCarried,
 } from "@shared/liveValidation";
 import {
   LIVE_VALIDATION_RESULT_WORDS,
@@ -249,8 +250,11 @@ export function carefulRepairValidation(
   const initial = liveValidationSummary(
     {
       ...state,
-      runs: state.runs.filter(
-        (run) => run.revision === approval.proofRevision && run.head === approval.proofHead,
+      runs: runWithCarried(
+        state,
+        state.runs.find(
+          (run) => run.revision === approval.proofRevision && run.head === approval.proofHead,
+        ),
       ),
       reviews: state.reviews.filter((review) => review.at <= approval.at),
     },

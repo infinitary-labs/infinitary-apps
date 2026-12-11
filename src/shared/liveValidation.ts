@@ -410,11 +410,61 @@ export function validationAssignment(state: LiveValidation | undefined, head: st
   };
 }
 export const validationPair = (head: string, revision: number) => `${head}:${revision}`;
+/**
+ * Whether two plan entries claim the same thing. `observedBy` names how a
+ * scenario is observed, not what it claims, so naming or changing it keeps
+ * carried proof, pending answers and effect starts (a planned gap checks the
+ * observer itself, `currentGap`).
+ */
 export function sameScenario(a: ValidationScenario, b: ValidationScenario): boolean {
   return (Object.keys(validationScenarioSchema.shape) as (keyof ValidationScenario)[]).every(
-    (key) => a[key] === b[key],
+    (key) => key === "observedBy" || a[key] === b[key],
   );
 }
+/** A gap asked with the plan, before any run (INF-11899 part F). */
+export function plannedGap(request: ValidationRequest): boolean {
+  return request.kind === "gap" && request.planned === true;
+}
+
+/** Why a scenario cannot take a planned gap, or undefined when it can. */
+export function plannedGapProblem(scenario: ValidationScenario): string | undefined {
+  // i18n-exempt: served only to crewmates as a report tool refusal
+  if (scenario.importance !== "required")
+    return `Scenario ${scenario.id} has importance ${scenario.importance}, not required; a gap covers only a required scenario.`;
+  // i18n-exempt: served only to crewmates as a report tool refusal
+  if (scenario.observedBy !== undefined)
+    return `Scenario ${scenario.id} names what observes it (observedBy: ${JSON.stringify(scenario.observedBy)}), so its gap is asked from a run, not the plan: run it, and only if it cannot be observed record it untested and ask then. A planned gap is for a required scenario that names no observedBy.`;
+  return undefined;
+}
+
+/**
+ * A gap request the captain's answer can still count for: a planned gap while
+ * its scenario still takes one, a run-bound gap while the latest run at this
+ * version leaves its scenario untested for the same missing capability and reason.
+ */
+export function currentGap(
+  state: LiveValidation,
+  permission: ValidationPermission,
+  head: string,
+): boolean {
+  if (permission.request.kind !== "gap") return false;
+  if (permission.request.planned) {
+    const scenario = state.scenarios.find((item) => item.id === permission.request.scenario);
+    return scenario !== undefined && plannedGapProblem(scenario) === undefined;
+  }
+  const run = latestValidationRun(state);
+  const observation = run?.observations.find((item) => item.scenario === permission.scenario.id);
+  return (
+    permission.request.head === head &&
+    run?.head === head &&
+    run.scenarioRevision === state.scenarioRevision &&
+    run.verdict === "inconclusive" &&
+    observation?.result === "untested" &&
+    observation.missingCapability === permission.request.missingCapability &&
+    observation.reason === permission.request.reason
+  );
+}
+
 export function demonstrated(observation: ValidationObservation): boolean {
   return observation.result === "pass" && observation.live && observation.unproven.length === 0;
 }
@@ -598,9 +648,27 @@ export function observationEvidence(
 }
 
 /**
+ * The runs whose kept evidence a run's observations read: each earlier run
+ * a carried observation names, then the run itself, last. Whatever serves,
+ * shows or verifies a run's proof reads all of them.
+ */
+export function runWithCarried(
+  state: Pick<LiveValidation, "runs"> | undefined,
+  run: ValidationRun | undefined,
+): ValidationRun[] {
+  if (!run) return [];
+  const homes = new Set(run.observations.map((item) => item.carriedFrom));
+  return [
+    ...(state?.runs.filter((item) => item !== run && homes.has(item.revision)) ?? []),
+    run,
+  ];
+}
+
+/**
  * INF-11899 part F: a run waits for no proof read while a required scenario
- * in it is neither demonstrated live nor observed failing and no gap is
- * requested or accepted for it: a read of it could only say inconclusive.
+ * in it is neither demonstrated live nor observed failing, nor covered by an
+ * accepted gap or a gap request still current: a read of it could only say
+ * inconclusive.
  * A no-surface run is never held; it needs the reviewer's reason. Returns
  * the scenarios that hold it, with what passes, or undefined.
  */
@@ -614,11 +682,14 @@ export function proofReadHold(
       if (scenario.importance !== "required") return false;
       const observation = run.observations.find((item) => item.scenario === scenario.id);
       if (observation && (demonstrated(observation) || observation.result === "fail")) return false;
+      if (observation && gapPermission(state, scenario, observation)) return false;
+      // A request the captain's answer could no longer count for, from another
+      // version or reason, does not release the run: it is asked again.
       return !state.permissions.some(
         (permission) =>
-          permission.request.kind === "gap" &&
+          permission.state === "requested" &&
           permission.request.scenario === scenario.id &&
-          (permission.state === "requested" || permission.state === "approved"),
+          currentGap(state, permission, run.head),
       );
     })
     .map((scenario) => scenario.id);
@@ -626,7 +697,7 @@ export function proofReadHold(
   // i18n-exempt: served only to agents as the report tool's receipt and a wake's missing fact
   return {
     scenarios,
-    words: `Run ${run.revision} is held from the proof read: required scenario${scenarios.length === 1 ? "" : "s"} ${scenarios.join(", ")} ${scenarios.length === 1 ? "has" : "have"} no live observation and no gap request, so a read could only say inconclusive. What passes: observe ${scenarios.length === 1 ? "it" : "each"} live in a new run that carries the unchanged scenarios with carriedFrom ${run.revision}, or, when no check you can run reaches it, record a gap request for it against a run that leaves it untested.`,
+    words: `Run ${run.revision} is held from the proof read: required scenario${scenarios.length === 1 ? "" : "s"} ${scenarios.join(", ")} ${scenarios.length === 1 ? "has" : "have"} no live observation and no current gap request, so a read could only say inconclusive. What passes: observe ${scenarios.length === 1 ? "it" : "each"} live in a new run that carries the unchanged scenarios with carriedFrom ${run.revision}, or, when no check you can run reaches it, record a gap request for it against this run, which leaves it untested; a request asked at another version or for another reason no longer counts, so ask again.`,
   };
 }
 

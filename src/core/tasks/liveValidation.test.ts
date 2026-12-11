@@ -7,6 +7,7 @@ import {
   observationEvidence,
   proofAwaitingReader,
   proofReadHold,
+  runWithCarried,
   type ValidationScenario,
 } from "@shared/liveValidation";
 import { liveValidationSummary } from "@shared/liveValidationSummary";
@@ -1740,8 +1741,21 @@ describe("reachable live proof", () => {
     expect(liveValidationSummary(carried, later, false)?.rows[0]?.evidence[0]?.id).toBe(
       "recording",
     );
+    expect(runWithCarried(carried, carried.runs[1]).map((item) => item.revision)).toEqual([1, 2]);
     expect(carry(carried, 2, "run-3").runs[2]!.observations[0]!.carriedFrom).toBe(1);
     expect(() => carry(carried, 7, "run-3")).toThrow("carriedFrom 7 names no recorded run");
+    // Naming how a scenario is observed does not change what it claims.
+    const observer = recordValidation(
+      carried,
+      {
+        kind: "plan",
+        previousRevision: 1,
+        reason: "A journey observes it.",
+        scenarios: [{ ...scenario, observedBy: "The focus journey" }],
+      },
+      ctx,
+    );
+    expect(carry(observer, 1, "run-3").runs[2]!.observations[0]!.carriedFrom).toBe(1);
     const replanned = recordValidation(
       carried,
       {

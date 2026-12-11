@@ -670,11 +670,14 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
     }
   });
 
-  // INF-11899 part F: on INF-10458 seven runs each went to a proof read that
-  // could only say inconclusive. A run whose required scenario has neither
-  // live proof nor a gap request waits for the builder, and its gap request
-  // hands it to the reader kept after the code pass.
-  it("INF-11899: holds a run with an unobserved required scenario from the kept reader until its gap is asked", async () => {
+  // INF-11899 part F: a run whose required scenario has neither live proof
+  // nor a gap request waits for the builder. Its gap request hands it to the
+  // reader kept after the code pass, and so does an effect asked at that
+  // version, which only the reader clears.
+  it.each([
+    "gap",
+    "effect",
+  ] as const)("INF-11899: holds a run with an unobserved required scenario from the kept reader until a %s is asked", async (asked) => {
     const repo = gitRepo();
     try {
       const builder = fakeCrewmate();
@@ -774,23 +777,42 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
       await reportTurn(builder, taskId, "No target device is connected.");
       await tick();
       expect(assigned()).toBe(0);
-      await supervisor.steer.steerCrewmate(taskId, "Ask about the device gap.");
-      await report("The gap needs your decision.", undefined, {
+      await supervisor.steer.steerCrewmate(taskId, `Ask for the device ${asked}.`);
+      await report(`The ${asked} needs a decision.`, undefined, {
         validation: {
           kind: "request",
-          request: {
-            kind: "gap",
-            id: "missing-device",
-            head,
-            scenario: "device-input",
-            missingCapability: "Target device",
-            reason: "No target device is connected.",
-            alternatives: [{ attempted: "Isolated simulator", result: "It cannot reach it." }],
-            remedies: ["Connect a disposable target device."],
-          },
+          request:
+            asked === "gap"
+              ? {
+                  kind: "gap",
+                  id: "missing-device",
+                  head,
+                  scenario: "device-input",
+                  missingCapability: "Target device",
+                  reason: "No target device is connected.",
+                  alternatives: [{ attempted: "Isolated simulator", result: "It cannot reach it." }],
+                  remedies: ["Connect a disposable target device."],
+                }
+              : {
+                  kind: "effect",
+                  id: "shared-device",
+                  head,
+                  scenario: "device-input",
+                  action: "Reserve one shared target device for a single press.",
+                  destination: "Shared device lab",
+                  audience: "Collaborators",
+                  visibility: "others",
+                  persistent: true,
+                  purpose: "Observe the device input",
+                  lastingEffects: "The lab's reservation history",
+                  cleanup: "Release the reservation",
+                  access: "Device lab account",
+                  preChange: false,
+                  prerequisitePublication: false,
+                },
         },
       });
-      await reportTurn(builder, taskId, "The gap waits for your answer.");
+      await reportTurn(builder, taskId, `The ${asked} waits for an answer.`);
       await tick();
       expect(assigned()).toBe(1);
     } finally {

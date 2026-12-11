@@ -5,11 +5,14 @@ import {
   changedShownCheck,
   checkApproval,
   checkValidationRun,
+  currentGap,
   emptyValidation,
   type KeptValidationInput,
   LIVE_VALIDATION_WORDS,
   type LiveValidation,
   latestValidationRun,
+  plannedGap,
+  plannedGapProblem,
   sameCheckReach,
   sameScenario,
   scenariosOfRun,
@@ -628,22 +631,6 @@ function carryObservation(
   return { ...earlier, carriedFrom: earlier.carriedFrom ?? source.revision };
 }
 
-/** A gap asked with the plan, before any run (INF-11899 part F). */
-function plannedGap(request: ValidationRequest): boolean {
-  return request.kind === "gap" && request.planned === true;
-}
-
-/** Why a scenario cannot take a planned gap, or undefined when it can. */
-function plannedGapProblem(scenario: ValidationScenario): string | undefined {
-  // i18n-exempt: served only to crewmates as a report tool refusal
-  if (scenario.importance !== "required")
-    return `Scenario ${scenario.id} has importance ${scenario.importance}, not required; a gap covers only a required scenario.`;
-  // i18n-exempt: served only to crewmates as a report tool refusal
-  if (scenario.observedBy !== undefined)
-    return `Scenario ${scenario.id} names what observes it (observedBy: ${JSON.stringify(scenario.observedBy)}), so its gap is asked from a run, not the plan: run it, and only if it cannot be observed record it untested and ask then. A planned gap is for a required scenario that names no observedBy.`;
-  return undefined;
-}
-
 export class StaleValidationDecisionError extends Error {}
 
 /**
@@ -697,9 +684,10 @@ export function decideValidation(
     if (accepting) {
       // INF-6250 finding 2: a yes to a check covers its later runs and
       // versions, so the version it was asked at does not bind the click; a
-      // crewmate keeps working while the card waits. Effects and gaps stay
-      // bound to one exact version: an effect others can see is reviewed at
-      // it, and a gap is the current run's.
+      // crewmate keeps working while the card waits. A planned gap, asked
+      // with the plan before any run, is likewise bound to no version. Other
+      // gaps and effects stay bound to one exact version: an effect others
+      // can see is reviewed at it, and a gap is the current run's.
       if (
         permission.request.kind !== "check" &&
         !plannedGap(permission.request) &&
@@ -869,28 +857,6 @@ function unresolvedWrite(
       previous.bodyDigest === write.bodyDigest
     );
   });
-}
-
-function currentGap(
-  state: LiveValidation,
-  permission: ValidationPermission,
-  head: string,
-): boolean {
-  if (permission.request.kind !== "gap") return false;
-  if (permission.request.planned) {
-    const scenario = state.scenarios.find((item) => item.id === permission.request.scenario);
-    return scenario !== undefined && plannedGapProblem(scenario) === undefined;
-  }
-  const run = latestValidationRun(state);
-  const observation = run?.observations.find((item) => item.scenario === permission.scenario.id);
-  return (
-    run?.head === head &&
-    run.scenarioRevision === state.scenarioRevision &&
-    run.verdict === "inconclusive" &&
-    observation?.result === "untested" &&
-    observation.missingCapability === permission.request.missingCapability &&
-    observation.reason === permission.request.reason
-  );
 }
 
 /** The latest review of this version, its current evidence and its current scenarios. */

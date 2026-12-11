@@ -10,9 +10,9 @@ import { sinceLastUser } from "../providerRequest";
  * run. The crewmate here plans a screen check its journey observes and a
  * device check nothing it can run reaches, asks the device gap at once,
  * records a run that leaves the screen check unobserved with no gap (held
- * from the proof read), then a run that observes the screen check and
- * carries the device check from the first run, and reports the first
- * run's receipt.
+ * from the proof read), a run that observes the screen check with kept
+ * evidence, and a run that carries the screen check from that run, then
+ * reports the first run's receipt.
  */
 export const PLANNED_GAP_MARKER = "planned gap";
 export const PLANNED_GAP_TITLE = "The device check cannot run on any check I have";
@@ -21,6 +21,7 @@ export const PLANNED_GAP_HOLD = { id: "keep-held", label: "Keep it held" };
 export const RECEIPT_LEAD = "The first run's receipt:";
 export const SCREEN = "screen-check";
 export const DEVICE = "device-input";
+export const SCREEN_EVIDENCE = "The screen's response";
 const [evidenceLead = "", evidenceTail = ""] = crewmateEvidenceNote("\u0000").split("\u0000");
 const pattern = (words: string) => words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const EVIDENCE = new RegExp(
@@ -112,7 +113,7 @@ function steps(head: string, evidence: string): ScriptedCall[] {
       observations: [untested(SCREEN), untested(DEVICE)],
       evidence: [],
     }),
-    record("The screen responded; the device carries from the first run.", {
+    record("The screen responded.", {
       kind: "run",
       id: "second-run",
       head,
@@ -131,9 +132,20 @@ function steps(head: string, evidence: string): ScriptedCall[] {
           unproven: [],
           attempted: [],
         },
-        { scenario: DEVICE, carriedFrom: 1 },
+        untested(DEVICE),
       ],
-      evidence: [{ id: "screen", path: proof, description: "The screen's response" }],
+      evidence: [{ id: "screen", path: proof, description: SCREEN_EVIDENCE }],
+    }),
+    record("Nothing changed since; the screen check carries from the second run.", {
+      kind: "run",
+      id: "third-run",
+      head,
+      scenarioRevision: 1,
+      completion: "complete",
+      verdict: "inconclusive",
+      reason: "The device check waits on your answer.",
+      observations: [{ scenario: SCREEN, carriedFrom: 2 }, untested(DEVICE)],
+      evidence: [],
     }),
   ];
 }
@@ -153,12 +165,16 @@ export const plannedGap: Scenario =
     const all = steps(head, evidence);
     const next = all[turn.results.length - 1];
     if (next) return { calls: [next] };
+    // turn.results[0] answers the head read, so step i's answer is i + 1.
+    const first = all.findIndex(
+      (step) => (step.args as { validation?: { id?: string } }).validation?.id === "first-run",
+    );
     if (turn.results.length === all.length + 1)
       return {
         calls: [
           {
             name: "report",
-            args: { text: `${RECEIPT_LEAD} ${turn.results[all.length - 1] ?? ""}` },
+            args: { text: `${RECEIPT_LEAD} ${turn.results[first + 1] ?? ""}` },
           },
         ],
       };

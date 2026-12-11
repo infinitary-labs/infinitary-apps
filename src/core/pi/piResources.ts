@@ -539,6 +539,7 @@ export const CREWMATE_LOAD_LINE =
  * the captain asked to keep gets one pointer to `infinitary-stops-axi keep --help`,
  * which holds how to set it up (INF-4381, INF-9559 piece E).
  */
+// i18n-exempt: served to a crewmate model, never shown to a person
 export const CREWMATE_STOPS_LINE = `Anything you start that outlives its command (VM, simulator, container, server, background program) is yours to stop. In the same command, register its stop with \`${STOPS_COMMAND} add --label "<what it stops>" '<command that stops it>'\`; on task close, the app runs stops newest first, then ends programs still holding your working copy or temp folder. A stop deletes what this task created, such as a machine or simulator it made, and only stops what it borrowed. Keep disks, PID files and logs in your temp folder where allowed. Never leave cleanup for after the captain's click (merge, answer or discard closes the task with no later turn). Before waiting on the captain, stop what rework will not need and drop it with \`${STOPS_COMMAND} drop <id>\` (the bare command lists ids). A browser server saved with \`${BROWSER_COMMAND} open <url> --start\` needs no registered stop. For a job the captain's words ask to keep running after the task, register no stop and run \`${STOPS_COMMAND} keep --help\` first.`;
 
 /** How the Firstmate's prompt names who it is; a scripted stand-in tells its requests by it. */

@@ -1903,11 +1903,6 @@
     <string name="devicesUpdateSaving">正在 %1$s 上保存工作。</string>
     <string name="devicesUpdateSavingUntil">如果到 %1$s 仍有工作在运行，这次更新会被放弃。</string>
     <string name="devicesUpdateWaitingFor">正在等待 %1$s 完成正在运行的内容。</string>
-    <string name="devicesWindowsDownloadFailed">%1$s 无法下载 Infinitary %2$s 的安装程序，所以那边没有任何变化。</string>
-    <string name="devicesWindowsDownloadMismatch">%1$s 下载的 Infinitary %2$s 安装程序与发布的校验和不一致，所以那边没有任何变化。</string>
-    <string name="devicesWindowsInstallThere">稍后再试，或在 %1$s 上安装 Infinitary %2$s，它会在新版本上继续。</string>
-    <string name="devicesWindowsInstallerUnreachable">无法访问发布版本的下载以查找 Infinitary %1$s 的 Windows 安装程序，因此那里没有任何更改。</string>
-    <string name="devicesWindowsNoInstaller">Infinitary %1$s 没有发布 Windows 安装程序，所以那边没有任何变化。</string>
     <string name="devicesWorkCopyGone">%1$s 上已经没有它的工作原先启动的那份 Infinitary 副本，所以它的工作现在从那里安装的 Infinitary 启动。</string>
     <string name="devicesWorkSavedByNewer">这份工作由更新版本的 Infinitary 保存，所以这个版本不会改动它。请在这里安装那个更新的 Infinitary 以继续。</string>
     <string name="dialogAdd">添加</string>

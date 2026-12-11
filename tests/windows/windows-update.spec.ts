@@ -25,7 +25,6 @@ import {
   updateResumedWords,
   WINDOWS_HAND_OVER_WORDS,
 } from "@shared/updateWords";
-import { workHandOverValues } from "../../src/core/helper/windowsWorkUpdate";
 import { publicBuildsUrl } from "../../src/core/update/releaseSource";
 import { UPDATE_CHANNEL_MARKER } from "../../src/core/update/updateChannels";
 import {
@@ -62,7 +61,6 @@ import {
 import { UPDATE_VERSIONS } from "./updateVersions";
 import {
   appProcessesOn,
-  appProcessesOnOwnFolder,
   dialogWords,
   powershellPath,
   pressDialogButton,
@@ -671,7 +669,7 @@ test("Infinitary on Windows updates itself from its channel, refusing a wrong ch
  * which must keep running; and a copy without its app cannot open. The
  * download page is a batch file that records it opened.
  */
-test("the Windows hand-over keeps a copy still saving, reopens a copy on its own data folder, says how to recover one that cannot open, and starts a work run's entry again", async () => {
+test("the Windows hand-over keeps a copy still saving, reopens a copy on its own data folder and says how to recover one that cannot open", async () => {
   test.setTimeout(15 * 60_000);
   const [entry] = removalEntries();
   if (!entry) throw new Error("no removal entry");
@@ -785,11 +783,6 @@ test("the Windows hand-over keeps a copy still saving, reopens a copy on its own
   const result = { from: "0.0.1", to: "0.0.2" };
   const recovery = WINDOWS_HAND_OVER_WORDS.noCopy(page);
   let others: number[] = [];
-  // A work run's update (`windows-work-update`; docs/helper.md, "A Windows
-  // PC's update"): a task of this person's own Task Scheduler stands in for
-  // the work entry, recording each start.
-  const workTask = `Infinitary hand-over test ${process.pid}`;
-  const taskRan = join(root, "work task ran.txt");
 
   try {
     await test.step("a window of the installed copy opens on a sibling folder, which the hand-over must leave running", async () => {
@@ -852,80 +845,6 @@ test("the Windows hand-over keeps a copy still saving, reopens a copy on its own
       expect(stillRunning(before)).toEqual([]);
       expect(existsSync(resultFile)).toBe(false);
       expect(existsSync(opened)).toBe(false);
-      expect(stillRunning(others)).toEqual(others);
-    });
-
-    const taskState = () =>
-      ps<string>("[string](Get-ScheduledTask -TaskName $env:TASK_NAME).State", {
-        TASK_NAME: workTask,
-      }).trim();
-    // As the work run hands over (`workHandOverValues`): no data folder, so
-    // the windows it ends and opens again are those on the person's own.
-    const ownWindow = async () => {
-      await expect
-        .poll(() => appProcessesOnOwnFolder(executable).length, { timeout: 120_000 })
-        .toBe(1);
-      const [pid = 0] = appProcessesOnOwnFolder(executable);
-      await expect.poll(() => windowShown(pid), { timeout: 120_000 }).toBe(true);
-      return pid;
-    };
-    const endOwnWindows = () => {
-      const own = appProcessesOnOwnFolder(executable);
-      for (const pid of own) end(pid);
-      others = others.filter((pid) => !own.includes(pid));
-    };
-    await test.step("a work run's update turns its Task Scheduler entry off while it waits, runs the installer, and starts the entry and the window that was open again", async () => {
-      ps<boolean>(
-        "$action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument ('/c echo ran> \"' + $env:TASK_RAN + '\"'); Register-ScheduledTask -TaskName $env:TASK_NAME -Action $action -Force | Out-Null; $true",
-        { TASK_NAME: workTask, TASK_RAN: taskRan },
-      );
-      endOwnWindows();
-      ps<boolean>("Start-Process -FilePath $env:APP_EXE; $true", { APP_EXE: executable });
-      const window = await ownWindow();
-      rmSync(join(dirname(finishes.file), "ran.txt"), { force: true });
-      const saving = start(["-Command", "Start-Sleep -Seconds 900"]);
-      const run = handOver(
-        workHandOverValues({
-          pid: saving.pid,
-          installer: finishes.file,
-          executable,
-          task: workTask,
-        }),
-      );
-      // Off while the run it waits for still runs, and nothing installed yet.
-      await expect.poll(taskState, { timeout: 60_000 }).toBe("Disabled");
-      expect(finishes.ran()).toBeNull();
-      expect(stillRunning([window])).toEqual([window]);
-      end(saving.pid);
-      expect(await run.ended).toBe(0);
-      expect(finishes.ran()?.trim()).toBe("--updated /S");
-      expect(taskState()).not.toBe("Disabled");
-      await expect.poll(() => existsSync(taskRan), { timeout: 60_000 }).toBe(true);
-      // The window open before is ended for the installer and opened again;
-      // a window on another data folder is left running.
-      const after = await ownWindow();
-      expect(after).not.toBe(window);
-      expect(stillRunning(others)).toEqual(others);
-      if (evidence) screenshot(join(evidence, "hand-over-work-reopened.png"));
-    });
-
-    await test.step("a work run's update with no window open opens none, and starts its entry again", async () => {
-      endOwnWindows();
-      rmSync(taskRan, { force: true });
-      rmSync(join(dirname(finishes.file), "ran.txt"), { force: true });
-      const run = handOver(
-        workHandOverValues({
-          pid: await endedApp(),
-          installer: finishes.file,
-          executable,
-          task: workTask,
-        }),
-      );
-      expect(await run.ended).toBe(0);
-      expect(finishes.ran()?.trim()).toBe("--updated /S");
-      await expect.poll(() => existsSync(taskRan), { timeout: 60_000 }).toBe(true);
-      expect(taskState()).not.toBe("Disabled");
-      expect(appProcessesOnOwnFolder(executable)).toEqual([]);
       expect(stillRunning(others)).toEqual(others);
     });
 
@@ -1029,12 +948,6 @@ test("the Windows hand-over keeps a copy still saving, reopens a copy on its own
     ps<boolean>(
       "Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($env:STAND_IN_ROOT, [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; $true",
       { STAND_IN_ROOT: `${root}\\` },
-    );
-    // The work steps' window, opened again by the hand-over, is no process of the test's own.
-    for (const pid of appProcessesOnOwnFolder(executable)) end(pid);
-    ps<boolean>(
-      "Unregister-ScheduledTask -TaskName $env:TASK_NAME -Confirm:$false -ErrorAction SilentlyContinue; $true",
-      { TASK_NAME: workTask },
     );
     if (errors.length > 0) keep("hand-over-errors.txt", errors.join("\n"));
   }

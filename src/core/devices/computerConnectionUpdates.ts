@@ -153,32 +153,9 @@ export class ComputerConnectionUpdates {
     }
     // Another user on this Mac runs this Mac's own app; another Mac gets it from here.
     const runsThisApp = device.onThisMac === true && device.user !== undefined;
-    // A Windows PC downloads this version's installer and is sent nothing else
-    // (docs/devices.md, "Updating a Windows PC"): with none published, nothing
-    // here can update it, so it is refused before its work is saved.
-    const windows = device.system === "windows";
-    const home = this.options.home?.app ?? "";
-    const windowsRefused = (first: string): never =>
-      refused("failed", [first, m.devicesWindowsInstallThere({ device: label, version: home })]);
-    if (!windows && !runsThisApp && !(this.options.canSend?.(device) ?? false))
-      return refuse("cannot-send");
+    if (!runsThisApp && !(this.options.canSend?.(device) ?? false)) return refuse("cannot-send");
 
-    // Updating from before the lookup, so a second order while it waits is refused as busy.
     this.host.updating.add(device.id);
-    let installer: UpdateDownload | null = null;
-    if (windows) {
-      let first: string | undefined;
-      try {
-        installer = (await this.options.download?.(device)) ?? null;
-        if (!installer) first = m.devicesWindowsNoInstaller({ version: home });
-      } catch {
-        first = m.devicesWindowsInstallerUnreachable({ version: home });
-      }
-      if (first !== undefined) {
-        this.host.updating.delete(device.id);
-        return windowsRefused(first);
-      }
-    }
     // Listening before it is asked, so its return is never missed.
     let sentBytes = false;
     let legacyPackage = false;
@@ -225,11 +202,9 @@ export class ComputerConnectionUpdates {
       };
       // A Mac elsewhere that keeps its own copy downloads this Mac's
       // published version itself first, when it takes that order.
-      const published =
-        installer ??
-        (downloadsThere(device, version)
-          ? ((await this.options.download?.(device)) ?? null)
-          : null);
+      const published = downloadsThere(device, version.contract)
+        ? ((await this.options.download?.(device)) ?? null)
+        : null;
       if (this.runsThisVersion(device)) return this.ranThisVersion(device);
       let answer: WorkUpdateAnswer | undefined;
       if (published) {
@@ -240,13 +215,6 @@ export class ComputerConnectionUpdates {
         // still running: it may update by itself, so nothing says it did not.
         if ("lost" in got) return refused("failed", remoteLoginWords.uncertain(label));
         if ("restarts" in got) answer = got;
-        // A Windows PC has no copy of this computer's to be sent instead.
-        else if (windows)
-          return windowsRefused(
-            got.fallback === "mismatch"
-              ? m.devicesWindowsDownloadMismatch({ device: label, version: home })
-              : m.devicesWindowsDownloadFailed({ device: label, version: home }),
-          );
         else
           say(
             "updating",

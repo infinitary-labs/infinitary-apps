@@ -15,7 +15,7 @@ source:
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "ea76985d6e8b7e98"
+    "20a1ca0ffe3a0b5e"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -119,7 +119,6 @@ Homebrew, Arch, Omarchy, NixOS 사본은 패키지가 설치한 채널을 따라
 설정 → **기기**의 그 줄에 어디까지 받았는지 나오고, **앱 업데이트**를 누르면 그 버전을 바로 받아요.
 그곳에 입력하고 아직 보내지 않은 글이 있으면, 보내거나 지울 때까지 다시 시작을 기다려요.
 Homebrew로 설치한 앱은 Homebrew가 그 버전을 제공하는 대로 Homebrew 업그레이드를 실행하고, AppImage는 그 파일을 바꿔요.
-일등항해사의 작업을 실행하는 Windows PC에서는 앱이 그 작업과 함께 업데이트돼요. PC가 그 버전의 설치 프로그램을 내려받아 확인하고, 그 버전으로 Infinitary를 다시 열어요.
 비밀번호를 묻는 .deb나 .rpm 패키지로 설치한 앱처럼 그 앱이 알아서 업데이트할 수 없으면, 그 줄과 카드가 그곳에서 할 일을 알려 줘요.
 
 일등항해사를 다루는 컴퓨터에서 일등항해사가 있는 컴퓨터를 업데이트할 수도 있어요.

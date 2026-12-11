@@ -600,14 +600,14 @@ function computerNotices({
       text: here(
         deviceWords.otherVersion(
           other,
-          installedThere(device, other),
+          installedThere(device),
           device.systemPackage,
           device.packageOrder,
         ),
       ),
       tone: other.takesWork ? undefined : "warn",
       act:
-        !settling && device.removal !== "when-back" && !installedThere(device, other)
+        !settling && device.removal !== "when-back" && !installedThere(device)
           ? act(m.settingsDevicesMatch(), () => onUpdate(device), {
               disabled: busy === "link",
               "aria-label": m.settingsDevicesMatchNamed({ device: label }),

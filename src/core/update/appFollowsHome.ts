@@ -41,13 +41,6 @@ export type AppFollowsHomeOptions = {
    * an older home hears `package-manager`.
    */
   hearsHomeFirst?: () => boolean;
-  /**
-   * Whether the home updates this copy itself, as it updates the work this
-   * computer runs for it: a Windows PC's installer replaces the app and
-   * opens its window again (docs/devices.md, "Updating a Windows PC"). Then
-   * this app follows nothing and tells the home nothing.
-   */
-  updatedByWork?: () => boolean;
   /** Runs `run` again and again while a download moves; answers its stop. */
   every?: (ms: number, run: () => void) => () => void;
 };
@@ -219,10 +212,6 @@ export class AppFollowsHome {
               problem: m.devicesAppWhyPolicy(),
             },
       );
-      return;
-    }
-    if (this.options.updatedByWork?.()) {
-      updates.unfollow?.();
       return;
     }
     if (!updates.follow) {

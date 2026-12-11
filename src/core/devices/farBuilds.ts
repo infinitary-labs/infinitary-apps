@@ -91,23 +91,6 @@ export class FarBuilds {
   }
 
   /**
-   * This version's Windows installer, which a Windows PC that runs work
-   * downloads itself (docs/devices.md, "Updating a Windows PC"): this
-   * computer has no copy of its own to send one. Null when the version
-   * published none, as a development build; a lookup that could not reach
-   * the release downloads rejects, so it is never said to be unpublished.
-   */
-  async windowsInstaller() {
-    return (
-      (await this.options.published?.downloadFor({
-        system: "windows",
-        chip: "x64",
-        kind: "exe",
-      })) ?? null
-    );
-  }
-
-  /**
    * Where this version's Linux system package of `kind` is published, for
    * the line that updates an older one there; null where none is, or none
    * could be read.

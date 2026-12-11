@@ -90,7 +90,6 @@ import {
   type WorkSetupReport,
   workSetupAskSchema,
 } from "@shared/workSetup";
-import { WINDOWS_WORK_UPDATE_CHANGE } from "@shared/workUpdate";
 import type { MacApproverHost } from "../../core/secrets/approverKey";
 import type { SecretClipboard } from "../../core/secrets/clipboard";
 import { BrowserWatches, isBrowserWatchChannel } from "./browserWatches";
@@ -459,7 +458,6 @@ function macAuthentication(host: MacApproverHost | undefined) {
 const APP_FOLLOWS = contractChange(APP_FOLLOWS_HOME);
 const POLICY_LOCKED_VALUES = contractChange("policy-locked-values");
 const HOME_FIRST = contractChange(APP_FOLLOW_HOME_FIRST);
-const WINDOWS_WORK_UPDATE = contractChange(WINDOWS_WORK_UPDATE_CHANGE);
 
 export class ViewBackend {
   readonly look: ViewLook;
@@ -593,11 +591,6 @@ export class ViewBackend {
       wordsLeft: () => options.wordsLeft?.() ?? true,
       hearsPolicy: () => listsChange(this.link.state().homeChanges, POLICY_LOCKED_VALUES),
       hearsHomeFirst: () => listsChange(this.link.state().homeChanges, HOME_FIRST),
-      // A Windows PC that runs this home's work is updated with it, window and all.
-      updatedByWork: () =>
-        (options.platform ?? hostPlatform()) === "win32" &&
-        options.record.grant.kind === "mac" &&
-        listsChange(this.link.state().homeChanges, WINDOWS_WORK_UPDATE),
     });
     const open = options.link ?? ((linkOptions) => new HomeLink(linkOptions));
     this.link = open({

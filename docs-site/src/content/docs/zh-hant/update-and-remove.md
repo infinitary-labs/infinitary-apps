@@ -15,7 +15,7 @@ source:
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "ea76985d6e8b7e98"
+    "20a1ca0ffe3a0b5e"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -119,7 +119,6 @@ Homebrew 替換 Infinitary 時會先結束它，所以完成後請再打開 Infi
 它在設定 → **裝置** 裡的那一列會說明進度，**更新應用程式** 則會立刻取得該版本。
 在那裡輸入但還沒送出的文字，會讓重新啟動先等著，直到它們送出或清除。
 來自 Homebrew 的副本會在 Homebrew 提供那個版本後執行 Homebrew 升級，AppImage 會替換它的檔案。
-在執行你的大副工作的 Windows 電腦上，程式會隨那些工作一起更新：這台電腦下載那個版本的安裝程式，檢查它，再在新版本上重新打開 Infinitary。
 當那個程式無法自動更新時，例如來自 .deb 或 .rpm 套件、需要輸入密碼的副本，它那一列和一張卡片會說明要在那裡做什麼。
 
 在控制大副的電腦上，你也可以更新大副所在的電腦。

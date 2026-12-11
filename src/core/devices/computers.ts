@@ -406,16 +406,8 @@ export class Computers {
     if (!deviceRunsWork(device.kind))
       throw new Error(`${device.name} controls your first mate, and runs no work to update.`);
     if (this.removing.has(deviceId)) throw new Error(`${deviceLabel(device)} is being removed.`);
-    // No home sends a Windows PC a build: one that does not download its
-    // installer itself is updated by a newer Infinitary installed there.
-    const running = this.options.work.version(deviceId);
-    if (
-      installedThere(
-        device,
-        running ? compareOtherVersion(device, running, this.options) : undefined,
-      )
-    )
-      throw new Error(installItThereWords(deviceLabel(device)));
+    // No home sends a Windows PC a build: a newer Infinitary is installed there.
+    if (installedThere(device)) throw new Error(installItThereWords(deviceLabel(device)));
     const homeApp = this.options.home?.app;
     if (homeApp && !isStableVersion(homeApp) && this.options.keepsStable?.(deviceId))
       throw new Error(remoteLoginWords.policyStable(deviceLabel(device), homeApp).join(" "));

@@ -38,7 +38,6 @@ function app(
     locked?: boolean;
     hearsPolicy?: boolean;
     hearsHomeFirst?: boolean;
-    updatedByWork?: boolean;
   } = {},
 ) {
   // Someone at it: a window in front, or words typed there and not sent.
@@ -80,7 +79,6 @@ function app(
     ...(options.hearsHomeFirst === undefined
       ? {}
       : { hearsHomeFirst: () => options.hearsHomeFirst === true }),
-    ...(options.updatedByWork ? { updatedByWork: () => true } : {}),
     every: () => () => {},
   });
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -403,17 +401,6 @@ describe("an app following the version of the computer it controls", () => {
       step: "cannot",
       reason: "package-manager",
     });
-  });
-
-  // The plan for every copy whose install asks no password to follow the first mate's version:
-  // a Windows PC's window is updated with the work it runs, so it gets nothing and says nothing.
-  it("follows nothing and tells the home nothing when the home updates it with the work it runs", async () => {
-    const a = app({ nobody: true, updatedByWork: true });
-    a.follows.connected();
-    await a.settle();
-    expect(a.follow).not.toHaveBeenCalled();
-    expect(a.unfollow).toHaveBeenCalled();
-    expect(a.told).toEqual([]);
   });
 
   it("waits again when the install answers Update later", async () => {

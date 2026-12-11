@@ -1972,11 +1972,6 @@
     <string name="devicesUpdateSaving">Arbeit auf %1$s wird gesichert.</string>
     <string name="devicesUpdateSavingUntil">Läuft um %1$s noch Arbeit, wird das Update zurückgestellt.</string>
     <string name="devicesUpdateWaitingFor">Warte darauf, dass %1$s beendet, was gerade läuft.</string>
-    <string name="devicesWindowsDownloadFailed">%1$s konnte das Installationsprogramm für Infinitary %2$s nicht herunterladen – dort hat sich also nichts geändert.</string>
-    <string name="devicesWindowsDownloadMismatch">Das Installationsprogramm, das %1$s für Infinitary %2$s heruntergeladen hat, passte nicht zu seiner veröffentlichten Prüfsumme – dort hat sich also nichts geändert.</string>
-    <string name="devicesWindowsInstallThere">Frag später noch einmal oder installiere Infinitary %2$s auf %1$s; dann arbeitet es mit der neuen Version weiter.</string>
-    <string name="devicesWindowsInstallerUnreachable">Die Release-Downloads waren nicht erreichbar, um das Windows-Installationsprogramm für Infinitary %1$s zu finden, daher hat sich dort nichts geändert.</string>
-    <string name="devicesWindowsNoInstaller">Für Infinitary %1$s ist kein Windows-Installationsprogramm veröffentlicht – dort hat sich also nichts geändert.</string>
     <string name="devicesWorkCopyGone">%1$s hatte die Infinitary-Kopie, von der seine Arbeit startete, nicht mehr, daher startet seine Arbeit jetzt von dem dort installierten Infinitary.</string>
     <string name="devicesWorkSavedByNewer">Eine neuere Infinitary-Version hat diese Arbeit gespeichert, daher lässt diese Version sie unverändert. Installiere hier diese neuere Infinitary-Version, um weiterzumachen.</string>
     <string name="dialogAdd">Hinzufügen</string>

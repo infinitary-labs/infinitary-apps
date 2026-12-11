@@ -314,11 +314,6 @@
   "devicesUpdateSaving": "Salvando o trabalho em {device}.",
   "devicesUpdateSavingUntil": "Se ainda houver trabalho rodando às {time}, a atualização é deixada de lado.",
   "devicesUpdateWaitingFor": "Esperando {tasks} terminar o que está rodando.",
-  "devicesWindowsDownloadFailed": "{device} não conseguiu baixar o instalador do Infinitary {version}, então nada mudou lá.",
-  "devicesWindowsDownloadMismatch": "O instalador que {device} baixou para o Infinitary {version} não correspondeu à soma de verificação publicada, então nada mudou lá.",
-  "devicesWindowsInstallThere": "Peça de novo mais tarde ou instale o Infinitary {version} em {device}, e ele continua com a nova versão.",
-  "devicesWindowsInstallerUnreachable": "Não foi possível acessar os downloads da versão para encontrar o instalador do Windows do Infinitary {version}, então nada mudou lá.",
-  "devicesWindowsNoInstaller": "Nenhum instalador para Windows foi publicado para o Infinitary {version}, então nada mudou lá.",
   "devicesWorkCopyGone": "{device} não tinha mais a cópia do Infinitary da qual o trabalho dele começava, então agora o trabalho começa pelo Infinitary instalado lá.",
   "devicesWorkSavedByNewer": "Uma versão mais nova do Infinitary salvou este trabalho, então esta versão o deixa como está. Instale aqui essa versão mais nova do Infinitary para continuar."
 }

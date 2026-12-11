@@ -40,14 +40,14 @@ import { LINUX_APP_FILE } from "./farSystems";
 export type PublishedKind = "zip" | "appimage" | "deb";
 
 /**
- * What is looked up: a kind kept here, or a download only looked up
- * (`downloadFor`), with no file of its own here: a Linux system package, or
- * the Windows installer a PC that runs work, or a Windows or AppImage copy
- * following another computer's version, downloads itself.
+ * What is looked up: a kind kept here, or a Linux system package whose
+ * download only the builds file names (`downloadFor`), with no file of its own here.
  */
-export type PublishedWant =
-  | { system: "macos" | "linux"; chip: DeviceChip; kind: PublishedKind | SystemPackageKind }
-  | { system: "windows"; chip: DeviceChip; kind: "exe" };
+export type PublishedWant = {
+  system: "macos" | "linux";
+  chip: DeviceChip;
+  kind: PublishedKind | SystemPackageKind;
+};
 
 /** A published build kept here, its bytes checked against `sha256`. */
 export type PublishedBuild = { path: string; sha256: string };
@@ -99,9 +99,6 @@ const LINUX_ASSET_NAMES: Record<
 /** The name each kind's file has on a release (`electron-builder.yml`, `electron-builder.linux.yml`). */
 export function publishedAssetName(version: string, want: PublishedWant): string | null {
   if (want.kind === "zip" && want.system === "macos") return `Infinitary-${version}-universal.zip`;
-  // `electron-builder.win.yml`'s artifactName, on the one chip a Windows release builds.
-  if (want.system === "windows")
-    return want.chip === "x64" ? `Infinitary-${version}-windows-x64-setup.exe` : null;
   if (
     want.system === "linux" &&
     (want.chip === "x64" || want.chip === "arm64") &&

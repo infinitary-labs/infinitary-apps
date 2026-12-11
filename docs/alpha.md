@@ -167,8 +167,7 @@ A Windows installation updates through the same update reader, from the builds f
   A copy counts as opened again only when a window that was not there before shows on its data folder, which the hand-over also waits for after a finished installer's own restart of the person's own folder.
   A copy missing its program or its `resources\app.asar`, or one that shows no new window on that data folder within two minutes, is said in a message from the hand-over, with the release page to download the installer from, which it opens next.
 - **A window controlling another computer.**
-  It names a newer version of its own copy and its downloads page, and installs nothing itself: such a PC also runs that computer's work, which the installer would end mid-run.
-  Its home updates the work instead, with the same installer and checksum, and the hand-over opens the window again on the new version (`docs/helper.md`, "A Windows PC's update"); a window whose home lists `windows-work-update` follows nothing itself (`docs/view.md`, "Following the home's version").
+  It names a newer version of its own copy and its downloads page, and installs nothing: such a PC also runs that computer's work, which the installer would end mid-run (`docs/windows.md`, "Joining another computer").
 - **Development and tests.**
   Only an unpackaged run reads `INFINITARY_UPDATE_BUILDS_URL` and `INFINITARY_UPDATE_WINDOWS_INSTALLER=1`, which stand in for the download source and for an installed copy; a run from source on Windows without them reads what a Mac reads.
 

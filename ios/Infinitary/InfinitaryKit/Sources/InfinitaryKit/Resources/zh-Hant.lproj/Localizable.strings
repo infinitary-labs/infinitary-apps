@@ -1694,11 +1694,6 @@
 "devicesUpdateSaving" = "正在 %1$@ 上儲存工作。";
 "devicesUpdateSavingUntil" = "如果到 %1$@ 仍有工作在執行，這次更新會被放棄。";
 "devicesUpdateWaitingFor" = "正在等待 %1$@ 完成正在執行的內容。";
-"devicesWindowsDownloadFailed" = "%1$@ 無法下載 Infinitary %2$@ 的安裝程式，所以那邊沒有任何變化。";
-"devicesWindowsDownloadMismatch" = "%1$@ 下載的 Infinitary %2$@ 安裝程式與發布的校驗碼不一致，所以那邊沒有任何變化。";
-"devicesWindowsInstallThere" = "稍後再試，或在 %1$@ 上安裝 Infinitary %2$@，它會在新版本上繼續。";
-"devicesWindowsInstallerUnreachable" = "無法連上發行版本的下載來尋找 Infinitary %1$@ 的 Windows 安裝程式，因此那裡沒有任何變更。";
-"devicesWindowsNoInstaller" = "Infinitary %1$@ 沒有發布 Windows 安裝程式，所以那邊沒有任何變化。";
 "devicesWorkCopyGone" = "%1$@ 上已經沒有它的工作原先啟動的那份 Infinitary 副本，所以它的工作現在從那裡安裝的 Infinitary 啟動。";
 "devicesWorkSavedByNewer" = "這份工作由較新版本的 Infinitary 儲存，所以這個版本不會更動它。請在這裡安裝那個較新的 Infinitary 以繼續。";
 "dialogAdd" = "加入";

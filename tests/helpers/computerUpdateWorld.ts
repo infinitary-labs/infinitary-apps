@@ -364,7 +364,6 @@ export async function world(
       | "trialSeconds"
       | "sourceRun"
       | "build"
-      | "windowsUpdate"
     > & {
       /** Its hello's `systemPackage` read from the installation recorded there, as a joined computer's is. */
       readsInstallation?: true;

@@ -15,7 +15,7 @@ source:
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "ea76985d6e8b7e98"
+    "20a1ca0ffe3a0b5e"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -119,7 +119,6 @@ Khi ứng dụng cũ hơn, nó tự nhận phiên bản đó, và khởi chạy 
 Hàng của nó trong Cài đặt → **Thiết bị** cho biết tiến độ, và **Cập nhật ứng dụng** nhận phiên bản đó ngay.
 Những chữ đã gõ tại đó mà chưa gửi sẽ giữ việc khởi động lại cho đến khi được gửi hoặc xóa.
 Bản cài từ Homebrew chạy lệnh nâng cấp của Homebrew ngay khi Homebrew có phiên bản đó, còn AppImage thay tệp của nó.
-Trên PC Windows chạy công việc của thuyền phó, ứng dụng được cập nhật cùng công việc đó: PC tải trình cài đặt của phiên bản đó, kiểm tra rồi mở lại Infinitary trên phiên bản ấy.
 Khi ứng dụng đó không thể tự cập nhật, chẳng hạn bản cài từ gói .deb hoặc .rpm, vốn hỏi mật khẩu, hàng của nó và một thẻ sẽ cho biết cần làm gì tại đó.
 
 Từ một máy tính điều khiển thuyền phó của bạn, bạn cũng có thể cập nhật máy tính nơi thuyền phó của bạn ở.

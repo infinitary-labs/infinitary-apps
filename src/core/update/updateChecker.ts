@@ -959,9 +959,9 @@ export function createInstalledUpdateChecker(
   // Which copies get one exact version by themselves (docs/view.md,
   // "Following the home's version"): a direct Mac copy (above), an AppImage,
   // which installs its own builds, and a Homebrew copy, by its cask's own
-  // upgrade while the cask offers that version. A package manager installs
+  // upgrade while the cask offers exactly that version. A package manager installs
   // Arch and NixOS copies, a deb or an rpm asks a password to install, a
-  // Windows PC's window is updated with the work it runs, and a run from
+  // Windows PC's installer would end the work it runs, and a run from
   // source is no installation.
   const appImage = linux?.package === "appimage" && options.relaunch ? linux : undefined;
   const brew = installation?.kind === "homebrew" && options.relaunch ? options.relaunch : undefined;

@@ -1768,11 +1768,6 @@ public enum PhoneMessages {
     public static func `devicesUpdateSaving`(`device`: String) -> String { PhoneWords.format("devicesUpdateSaving", [`device`]) }
     public static func `devicesUpdateSavingUntil`(`time`: String) -> String { PhoneWords.format("devicesUpdateSavingUntil", [`time`]) }
     public static func `devicesUpdateWaitingFor`(`tasks`: String) -> String { PhoneWords.format("devicesUpdateWaitingFor", [`tasks`]) }
-    public static func `devicesWindowsDownloadFailed`(`device`: String, `version`: String) -> String { PhoneWords.format("devicesWindowsDownloadFailed", [`device`, `version`]) }
-    public static func `devicesWindowsDownloadMismatch`(`device`: String, `version`: String) -> String { PhoneWords.format("devicesWindowsDownloadMismatch", [`device`, `version`]) }
-    public static func `devicesWindowsInstallThere`(`device`: String, `version`: String) -> String { PhoneWords.format("devicesWindowsInstallThere", [`device`, `version`]) }
-    public static func `devicesWindowsInstallerUnreachable`(`version`: String) -> String { PhoneWords.format("devicesWindowsInstallerUnreachable", [`version`]) }
-    public static func `devicesWindowsNoInstaller`(`version`: String) -> String { PhoneWords.format("devicesWindowsNoInstaller", [`version`]) }
     public static func `devicesWorkCopyGone`(`device`: String) -> String { PhoneWords.format("devicesWorkCopyGone", [`device`]) }
     public static func `devicesWorkSavedByNewer`() -> String { PhoneWords.format("devicesWorkSavedByNewer", []) }
     public static func `dialogAdd`() -> String { PhoneWords.format("dialogAdd", []) }
@@ -8912,11 +8907,6 @@ extension PhoneWords {
         "devicesUpdateSaving": ["device"],
         "devicesUpdateSavingUntil": ["time"],
         "devicesUpdateWaitingFor": ["tasks"],
-        "devicesWindowsDownloadFailed": ["device", "version"],
-        "devicesWindowsDownloadMismatch": ["device", "version"],
-        "devicesWindowsInstallThere": ["device", "version"],
-        "devicesWindowsInstallerUnreachable": ["version"],
-        "devicesWindowsNoInstaller": ["version"],
         "devicesWorkCopyGone": ["device"],
         "devicesWorkSavedByNewer": [],
         "dialogAdd": [],

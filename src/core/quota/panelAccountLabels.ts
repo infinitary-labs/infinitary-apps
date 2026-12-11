@@ -39,7 +39,7 @@ function placeName(place: number): string {
 }
 
 /** A Claude account as a vault lists it: its label, and the email its client last reported. */
-export type ClaudeSignIn = { label: string; identity?: string | undefined };
+type ClaudeSignIn = { label: string; identity?: string | undefined };
 
 /**
  * The name each Claude sign-in email goes by in the published views' lines

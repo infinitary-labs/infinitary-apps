@@ -618,7 +618,7 @@ export class CaptainOverrides {
       }
     }
     if (found.ok) {
-      const { at: _at, line: _line, ...words } = found;
+      const { at: _at, line: _line, actionId: _actionId, ...words } = found;
       return { ...words, ok: true };
     }
     switch (found.missing) {

@@ -602,12 +602,11 @@ jobs:
       - id: unit
         if: ${{ !cancelled() && matrix.lane == 'mac-unit' && steps.install.outcome == 'success' }}
         timeout-minutes: 60
-        # GitHub's bash shell sets pipefail, so the step fails when the tests do.
-        shell: bash
         continue-on-error: ${{ inputs.confirm_lanes_in_group == true }}
+        # pipefail: the step fails when the tests do, not when the tee does.
         run: |
+          set -o pipefail
           mac_tests="$(node scripts/mac-unit-tests.ts)"
-          # shellcheck disable=SC2086 # one word per test file
           pnpm test $mac_tests 2>&1 | tee "$RUNNER_TEMP/lane-tests.log"
       # The app built in every lane but mac-unit, whose unit files run from
       # source: each lane is a machine of its own, and its install and build
@@ -662,11 +661,11 @@ jobs:
         # The run ends at 150 minutes and the command at 180 (INF-1083, the
         # captain's check limits); a stuck wait ends sooner, at its own cap.
         timeout-minutes: 180
-        # GitHub's bash shell sets pipefail, so the step fails when the
-        # journeys do; the log is kept for the confirm below.
-        shell: bash
         continue-on-error: ${{ inputs.confirm_lanes_in_group == true }}
+        # pipefail: the step fails when the journeys do, not when the tee
+        # that keeps the log for the confirm below does.
         run: |
+          set -o pipefail
           cores="$(node scripts/job-cores.ts)"
           platform=mac
           workers="--workers=$(( cores > 1 ? cores / 2 : 1 ))"
@@ -915,6 +914,7 @@ jobs:
             build=${{ steps.build.outcome }}
             recorder=${{ steps.recorder.outcome }}
             e2e=${{ steps.e2e.outcome }}
+            confirm-read=${{ steps.confirm-read.outcome }}
             perf=${{ steps.perf.outcome }}
             claude-client=${{ steps.claude-client.outcome }}
             replay=${{ steps.replay.outcome }}

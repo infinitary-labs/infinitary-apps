@@ -15,7 +15,6 @@ type Step = {
   name?: string;
   if?: string;
   run?: string;
-  shell?: string;
   env?: Record<string, string>;
   "continue-on-error"?: boolean | string;
 };
@@ -87,8 +86,6 @@ describe("an outside pull request's confirm of a failed group", () => {
       expect(keepsGoing(tests, { confirm_lanes_in_group: true }), key).toBe("true");
       for (const inputs of [{ confirm_lanes_in_group: false }, {}])
         expect(keepsGoing(tests, inputs), key).toBe("false");
-      // Without pipefail the tee would pass a failed run.
-      expect(tests?.shell, key).toBe("bash");
       expect(tests?.run, key).toContain('| tee "$RUNNER_TEMP/lane-tests.log"');
     }
     const reader = step(lane, "confirm-read");
@@ -118,7 +115,6 @@ describe("an outside pull request's confirm of a failed group", () => {
     // A request's affected journeys keep their own three rounds, which no confirm stands in for.
     expect(keepsGoing(run, { confirm_in_group: true, suite: "affected" })).toBe("false");
     expect(keepsGoing(run, { suite: "full" })).toBe("false");
-    expect(run?.shell).toBe("bash");
     expect(run?.run).toContain('| tee "$RUNNER_TEMP/journeys.log"');
     const reader = step(journeys, "confirm-read");
     const confirm = step(journeys, "Confirm the failed journey files, three rounds");

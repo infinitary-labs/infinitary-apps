@@ -278,11 +278,11 @@ jobs:
         # Affected journeys end at 75 minutes and their command at 90
         # (INF-1083, the captain's check limits, as journeys.yml).
         timeout-minutes: ${{ inputs.suite == 'affected' && 90 || 360 }}
-        # GitHub's bash shell sets pipefail, so the step fails when the
-        # journeys do; the log is kept for the confirm below.
-        shell: bash
         continue-on-error: ${{ inputs.confirm_in_group == true && inputs.suite == 'full' }}
+        # pipefail: the step fails when the journeys do, not when the tee
+        # that keeps the log for the confirm below does.
         run: |
+          set -o pipefail
           echo "TIMING_TEST_START=$(date +%s)" >> "$GITHUB_ENV"
           on_screen() { scripts/on-screen.sh "$@" 2>&1 | tee "$RUNNER_TEMP/journeys.log"; }
           if [ "$SUITE" = affected ]; then

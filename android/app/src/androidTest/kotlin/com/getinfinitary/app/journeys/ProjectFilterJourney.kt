@@ -203,7 +203,7 @@ class ProjectFilterJourney : Journey() {
             device.findObjects(By.res(Pattern.compile("filter-(?!all$|sheet$).+"))).sortedBy { it.visibleBounds.top }.forEach { row ->
                 textsOf(row).firstOrNull()?.let { rows.getOrPut(row.resourceName) { it } }
             }
-            if (waitFor(By.res("filter-sheet"), 1_000)?.scroll(Direction.DOWN, 0.6f) != true) return rows.values.toList()
+            if (!scrollSheet()) return rows.values.toList()
         }
         return rows.values.toList()
     }
@@ -215,10 +215,18 @@ class ProjectFilterJourney : Journey() {
     private fun sheetRow(selector: BySelector, why: String): UiObject2 {
         repeat(SHEET_SCROLLS) {
             waitFor(selector, 1_000)?.let { return it }
-            waitFor(By.res("filter-sheet"), 1_000)?.scroll(Direction.DOWN, 0.6f)
+            scrollSheet()
         }
         return requireVisible(selector, why)
     }
+
+    /**
+     * Scrolls the open Filter sheet a step down; false when it has no further to go. The swipe starts a quarter of the
+     * sheet above its bottom edge: from UiAutomator's default tenth, a small screen's sheet starts it in the system's
+     * gesture strip, which sends the app to the launcher instead of scrolling.
+     */
+    private fun scrollSheet(): Boolean =
+        waitFor(By.res("filter-sheet"), 1_000)?.apply { setGestureMarginPercentage(0.25f) }?.scroll(Direction.DOWN, 0.8f) == true
 
     private fun textsOf(node: UiObject2): List<String> = listOfNotNull(node.text?.takeIf { it.isNotEmpty() }) + node.children.flatMap(::textsOf)
 

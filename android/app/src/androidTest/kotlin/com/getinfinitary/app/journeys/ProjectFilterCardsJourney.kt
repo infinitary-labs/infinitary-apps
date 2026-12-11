@@ -123,10 +123,18 @@ class ProjectFilterCardsJourney : Journey() {
         requireVisible(By.res("filter-sheet"), "Filter opens")
         val row = By.res("filter-$id")
         var scrolls = 0
-        while (waitFor(row, 1_000) == null && scrolls++ < SHEET_SCROLLS) waitFor(By.res("filter-sheet"), 1_000)?.scroll(Direction.DOWN, 0.6f)
+        while (waitFor(row, 1_000) == null && scrolls++ < SHEET_SCROLLS) scrollSheet()
         tap(row)
         requireGone(row, "A pick closes the sheet")
     }
+
+    /**
+     * Scrolls the open Filter sheet a step down; false when it has no further to go. The swipe starts a quarter of the
+     * sheet above its bottom edge: from UiAutomator's default tenth, a small screen's sheet starts it in the system's
+     * gesture strip, which sends the app to the launcher instead of scrolling.
+     */
+    private fun scrollSheet(): Boolean =
+        waitFor(By.res("filter-sheet"), 1_000)?.apply { setGestureMarginPercentage(0.25f) }?.scroll(Direction.DOWN, 0.8f) == true
 
     /** Waits for the pager to end with `count`, such as " of 3", and fails with the screen when it never does. */
     private fun pager(count: String, why: String) {

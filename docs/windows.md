@@ -8,7 +8,7 @@ The earlier hosted investigation and what it observed are `docs/windows-feasibil
 
 ## What is built
 
-`electron-builder.win.yml` extends the shared `electron-builder.yml` and builds one NSIS installer, `Infinitary-<version>-windows-x64-setup.exe`.
+`electron-builder.win.yml` extends the shared `electron-builder.yml` and builds one NSIS installer, `Infinitary-<version>-windows-x64-setup.exe`, and a zip of the same app folder, `Infinitary-<version>-windows-x64.zip`.
 It keeps only Windows x64's own native code: the speech library, koffi's addon, the SQLite build and the terminal helper.
 Native modules are not rebuilt, as on Linux: better-sqlite3 carries a Node-API build for Windows x64 that Electron loads as it is.
 The load supervisor (`scripts/load-supervisor.c`) is a POSIX program, so a Windows build skips it and the installer ships no `load-bin`.
@@ -194,15 +194,17 @@ A lookup that fails builds, and a reused installer reports the earlier commit it
 ## Published on every release
 
 A release's installer packages the release notes job's verified catalog and its hero pictures, never the development placeholder `pnpm build` leaves, and `build` runs `verify-package` on the packaged catalog before it keeps the installer (`docs/release-notes.md`), so the installed app's update note lists what changed.
-An alpha or a stable publishes the installer its own Windows check built, installed and ran, and no other: `release.yml`'s upload job downloads the `windows-installer` artifact and refuses it unless its bytes match the `sums` line the windows job handed over.
-It goes beside the release's other downloads, under the same rules: on the release record and on Cloudflare under `releases/v<version>/`, each with a `.sha256` sidecar, never on a Homebrew tap.
-A retry keeps an installer a place already holds only when its bytes are the ones this run's Windows check built and checked; any other copy stops the release before anything is written, the record's zip included, so testers only ever get checked bytes.
-The publication job fetches it back from the record and, without a credential, from Cloudflare, and checks each copy against the upload job's list before any feed moves.
-The builds file then names it at `channels.<channel>.systems.windows.x64.exe` for each channel the release moves ("Builds by system and chip" in `docs/alpha.md`), and the feed writer runs the app's own builds reader on the next file before the feed switches, so a Windows entry can never make an installed copy refuse the whole file.
-Both the Cloudflare upload and the feed writer are the workflow's own copies, never the release source's, so an alpha cut from an older commit, or a stable built from its alpha's commit, publishes and names its installer too; the download origin they use is still the release source's, the one the fetch-back reads.
-A live alpha refuses to publish when download storage is not configured, since storage is the only place testers can download the installer; a live stable without it keeps publishing Homebrew and Linux, puts the installer on the release record alone and names it in no builds file, and its run says so.
-A rehearsal checks and lists the installer and writes it into its rehearsed builds file, and publishes no release download; like any rehearsal it still keeps its run's artifacts and sends the Mac app and disk image to Apple for notarization.
-A stable promotion builds its own installer at the stable version from the alpha's commit; when it hands its version to alpha, alpha's entry names that installer too.
+An alpha or a stable publishes the installer its own Windows check built, installed and ran, and the zip of the same app, and no other: `release.yml`'s upload job downloads the `windows-installer` artifact and refuses either file unless its bytes match the `sums` the windows job handed over.
+The build checks the zip with Windows' own `tar.exe` and asks its `Infinitary.exe` for `work version` before it hands either file on.
+Both go beside the release's other downloads, under the same rules: on the release record and on Cloudflare under `releases/v<version>/`, each with a `.sha256` sidecar, never on a Homebrew tap.
+Signing (INF-4257) must sign `Infinitary.exe` before both files are packed, so the zip and the installer carry the same signed program.
+A retry keeps a Windows installer or zip a place already holds only when its bytes are the ones this run's Windows check built and checked; any other copy stops the release before anything is written, the record's Mac zip included, so testers only ever get checked bytes.
+The publication job fetches both back from the record and, without a credential, from Cloudflare, and checks each copy against the upload job's list before any feed moves.
+The builds file then names the installer at `channels.<channel>.systems.windows.x64.exe` and the zip at `channels.<channel>.systems.windows.x64.zip` for each channel the release moves ("Builds by system and chip" in `docs/alpha.md`). That channel entry is the version's builds entry the lookup reads. The feed writer runs the app's own builds reader on the next file before the feed switches, so a Windows entry can never make an installed copy refuse the whole file.
+Both the Cloudflare upload and the feed writer are the workflow's own copies, never the release source's, so an alpha cut from an older commit, or a stable built from its alpha's commit, publishes and names its installer and zip too; the download origin they use is still the release source's, the one the fetch-back reads.
+A live alpha refuses to publish when download storage is not configured, since storage is the only place testers can download the installer and the zip; a live stable without it keeps publishing Homebrew and Linux, puts the installer and the zip on the release record alone and names them in no builds file, and its run says so.
+A rehearsal checks and lists the installer and the zip and writes both into its rehearsed builds file, and publishes no release download; like any rehearsal it still keeps its run's artifacts and sends the Mac app and disk image to Apple for notarization.
+A stable promotion builds its own installer and zip at the stable version from the alpha's commit; when it hands its version to alpha, alpha's entry names that installer and zip too.
 The alpha's release notes call it an unsigned early build; the stable's call it an experimental build, not yet signed with a certificate Microsoft verifies; both say Windows warns before it runs, and a PC with Smart App Control on blocks it until the signed build.
 This gives the downloads page the entry it reads; the page lists a channel's installer once its own change is deployed.
 The builds file that lists Windows is the one download storage serves at `feeds/infinitary-builds.json` (`docs/alpha.md`, "Download storage"); the Homebrew tap keeps its own copy of `infinitary-builds.json`, which lists macOS and Linux and never Windows, so a check for a release's Windows build reads the download storage copy.

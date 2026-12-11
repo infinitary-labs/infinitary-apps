@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -19,6 +20,8 @@ import { buildFseventsdRestartHelper } from "../scripts/build-load-supervisor.ts
 import { ARCHES, manifestEntry } from "../scripts/ensure-bundled-git.ts";
 import { SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
 import { publishedAssetName } from "../src/core/devices/publishedBuilds";
+import { parseBuilds } from "../src/core/update/releaseBuilds";
+import { releaseFeedFiles } from "../src/core/update/releaseFeeds";
 import { PUBLIC_RELEASE_NAMES } from "../src/core/update/releaseSource";
 import { BUNDLE_ID, HOMEPAGE, renderCask } from "../src/core/update/tapPublication";
 import {
@@ -1792,5 +1795,230 @@ describe("the Linux packages", () => {
     );
     const newResult = runCap(newSha);
     expect(newResult.status, newResult.stderr).toBe(0);
+  });
+});
+
+// INF-12177: every alpha and stable publishes Infinitary-<version>-windows-x64.zip
+// beside the installer, under the installer's publish rules (INF-12171's spec).
+describe("the Windows app zip on every release", () => {
+  const version = "0.8.18-alpha.164";
+  const zipName = `Infinitary-${version}-windows-x64.zip`;
+  const installerName = `Infinitary-${version}-windows-x64-setup.exe`;
+
+  it("names the zip from the same app folder and leaves the installer name", () => {
+    const config = loadYamlFile("electron-builder.win.yml") as {
+      artifactName: string;
+      win: { target: Array<{ target: string; arch: string[] }> };
+      zip: { artifactName: string };
+    };
+    expect(config.artifactName).toBe("Infinitary-${version}-windows-${arch}-setup.${ext}");
+    expect(config.win.target).toEqual([
+      { target: "nsis", arch: ["x64"] },
+      { target: "zip", arch: ["x64"] },
+    ]);
+    expect(config.zip.artifactName).toBe("Infinitary-${version}-windows-${arch}.zip");
+    expect(publishedAssetName(version, { system: "windows", chip: "x64", kind: "zip" })).toBe(
+      zipName,
+    );
+    expect(publishedAssetName(version, { system: "windows", chip: "arm64", kind: "zip" })).toBe(
+      null,
+    );
+  });
+
+  it("names the zip on the channel entry the lookup reads, and refuses a zip under another name", () => {
+    const sha256 = "ab".repeat(32);
+    const sha512 = createHash("sha512").update("zip").digest("base64");
+    const sourceCommit = "affbc83e0b6ed93d40ca01e6d287823df02e7d39";
+    const named = releaseFeedFiles({
+      publication: {
+        channel: "alpha",
+        version,
+        assetName: `Infinitary-${version}-universal.zip`,
+        sha256,
+        sourceCommit,
+        linux: {
+          alpha: { x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } } },
+          stable: { x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } } },
+        },
+      },
+      manifest: {
+        schemaVersion: 1,
+        version,
+        sourceCommit,
+        zip: { asset: `Infinitary-${version}-universal.zip`, sha256, sha512, size: 1 },
+        dmg: { asset: `Infinitary-${version}-mac-universal.dmg`, sha256, size: 1 },
+        windows: { asset: installerName, sha256, size: 1 },
+      },
+      windowsZip: { asset: zipName, sha256 },
+    });
+    const builds = parseBuilds(
+      JSON.parse(named.files[PUBLIC_RELEASE_NAMES.buildsFile] ?? ""),
+      PUBLIC_RELEASE_NAMES,
+    );
+    expect(builds?.channels.alpha?.systems.windows?.x64?.zip?.url).toBe(
+      buildDownloadUrl(version, zipName, PUBLIC_RELEASE_NAMES),
+    );
+    expect(() =>
+      releaseFeedFiles({
+        publication: {
+          channel: "alpha",
+          version,
+          assetName: `Infinitary-${version}-universal.zip`,
+          sha256,
+          sourceCommit,
+          linux: {
+            alpha: { x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } } },
+            stable: { x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } } },
+          },
+        },
+        manifest: {
+          schemaVersion: 1,
+          version,
+          sourceCommit,
+          zip: { asset: `Infinitary-${version}-universal.zip`, sha256, sha512, size: 1 },
+          dmg: { asset: `Infinitary-${version}-mac-universal.dmg`, sha256, size: 1 },
+          windows: { asset: installerName, sha256, size: 1 },
+        },
+        windowsZip: { asset: "Infinitary-setup.zip", sha256 },
+      }),
+    ).toThrow("does not describe");
+  });
+
+  it("checks the zip with Windows tar and work version, and publishes it under the installer's rules", () => {
+    const windows = read(".github/workflows/windows.yml");
+    expect(windows).toContain('"/c/Windows/System32/tar.exe" -xf "$zip"');
+    expect(windows).toContain("./Infinitary.exe work version");
+    const release = read(".github/workflows/release.yml");
+    expect(release).toContain("WINDOWS_ZIP_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64.zip");
+    expect(release).toContain("DIST_WINDOWS_ZIP=");
+    const fetchBack = read("scripts/fetch-back-copies.sh");
+    expect(fetchBack).toContain('"$NAME" != "$WINDOWS_ZIP_NAME"');
+    expect(read("docs/windows.md")).toContain(
+      "Signing (INF-4257) must sign `Infinitary.exe` before both files are packed",
+    );
+    expect(read("docs/alpha.md")).toContain("`windows` → `x64` → `exe` and `zip`");
+  });
+});
+
+/**
+ * The upload job's own Windows check, taken from release.yml, so a change to
+ * that script is what this check runs. A Windows zip publishes only when its
+ * bytes match the Windows job's sums.
+ */
+function windowsFileScript(): string {
+  const release = read(".github/workflows/release.yml");
+  const marker = "id: windows-file";
+  const at = release.indexOf(marker);
+  const start = release.indexOf("node --input-type=module <<'JS'", at);
+  const end = release.indexOf("\n          JS\n", start);
+  const body = release
+    .slice(start, end)
+    .replace(/^          /gm, "")
+    .replace("node --input-type=module <<'JS'\n", "");
+  if (!body.includes("WINDOWS_ZIP_NAME")) throw new Error("the Windows check script was not found");
+  return body;
+}
+
+describe("a Windows zip publishes only when its bytes match the Windows job's sums", () => {
+  const version = "0.8.18";
+  const installerName = `Infinitary-${version}-windows-x64-setup.exe`;
+  const zipName = `Infinitary-${version}-windows-x64.zip`;
+  const sha = (body: Buffer | string) => createHash("sha256").update(body).digest("hex");
+
+  const judge = (alter: (files: Record<string, Buffer>, sums: string) => { files: Record<string, Buffer>; sums: string }) => {
+    const installer = Buffer.from("installer bytes");
+    const zip = Buffer.from("zip bytes");
+    const sums = `${sha(installer)} *${installerName}\n${sha(zip)} *${zipName}`;
+    const next = alter(
+      { [installerName]: installer, [zipName]: zip, SHA256SUMS: Buffer.from(`${sums}\n`) },
+      sums,
+    );
+    const temp = scratchDir("infinitary-windows-zip-rule-");
+    const from = join(temp, "windows-download");
+    mkdirSync(from);
+    for (const [name, body] of Object.entries(next.files)) writeFileSync(join(from, name), body);
+    const output = join(temp, "output");
+    writeFileSync(output, "");
+    return spawnSync(process.execPath, ["--input-type=module", "-e", windowsFileScript()], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        RUNNER_TEMP: temp,
+        GITHUB_OUTPUT: output,
+        SUMS: next.sums,
+        WINDOWS_NAME: installerName,
+        WINDOWS_ZIP_NAME: zipName,
+      },
+    });
+  };
+
+  it("accepts the installer and the zip the Windows job summed, and refuses every other byte", () => {
+    const accepted = judge((files, sums) => ({ files, sums }));
+    expect(accepted.status, accepted.stderr).toBe(0);
+    const refused = [
+      judge((files, sums) => ({ files: { ...files, [zipName]: Buffer.from("other zip") }, sums })),
+      judge((files, sums) => ({
+        files: { ...files, [installerName]: Buffer.from("other installer") },
+        sums,
+      })),
+      judge((files, sums) => {
+        const { [zipName]: _zip, ...rest } = files;
+        return { files: rest, sums };
+      }),
+      judge((files, sums) => ({
+        files: { ...files, extra: Buffer.from("extra") },
+        sums,
+      })),
+      judge((files) => ({ files, sums: `${sha(Buffer.from("installer bytes"))} *${installerName}` })),
+    ];
+    for (const result of refused) {
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain("Refusing the Windows installer");
+    }
+  });
+
+  it("never asks a Homebrew tap for the Windows zip", () => {
+    const fetchBack = read("scripts/fetch-back-copies.sh");
+    const line = fetchBack
+      .split("\n")
+      .find((each) => each.includes('"$NAME" != "$WINDOWS_ZIP_NAME"'));
+    expect(line).toBeTruthy();
+    const names = [zipName, installerName, `Infinitary-${version}-universal.zip`, "SHA256SUMS"];
+    const temp = scratchDir("infinitary-windows-zip-tap-");
+    const expected = join(temp, "expected");
+    writeFileSync(
+      expected,
+      names.map((name) => `aa  ${name}\n`).join(""),
+    );
+    for (const image of ["with-image", "without-image"]) {
+      const result = spawnSync(
+        "bash",
+        [
+          "-c",
+          [
+            "set -euo pipefail",
+            `image=${image}`,
+            `DMG_NAME=Infinitary-${version}-mac-universal.dmg`,
+            `WINDOWS_ZIP_NAME=${zipName}`,
+            "fetched=()",
+            "while read -r _ NAME; do",
+            line?.trim() ?? "exit 9",
+            'fetched+=("$NAME")',
+            `done < ${JSON.stringify(expected)}`,
+            'printf "%s\n" "${fetched[@]}"',
+          ].join("\n"),
+        ],
+        { encoding: "utf8" },
+      );
+      expect(result.status, result.stderr).toBe(0);
+      const fetched = result.stdout.trim().split("\n");
+      if (image === "without-image") {
+        expect(fetched, image).not.toContain(zipName);
+        expect(fetched, image).not.toContain(installerName);
+        expect(fetched, image).toContain(`Infinitary-${version}-universal.zip`);
+      } else {
+        expect(fetched, image).toEqual(names);
+      }
+    }
   });
 });

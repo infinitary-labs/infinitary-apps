@@ -1,9 +1,13 @@
-# The Windows installer (docs/windows.md): one per-user installer for x64
-# PCs, from the same app the Mac and Linux packages ship. Nothing here
-# signs or publishes: `publish` stays null, windows.yml keeps the
-# installer on its run, and each alpha's and stable's upload job publishes
-# the unsigned installer that run checked (release.yml).
+# The Windows installer and the zip of the same app folder (docs/windows.md):
+# one per-user installer for x64 PCs, and Infinitary-<version>-windows-x64.zip
+# for the work's own copy, from the same app the Mac and Linux packages ship.
+# Nothing here signs or publishes: `publish` stays null, windows.yml keeps
+# both on its run, and each alpha's and stable's upload job publishes the
+# unsigned files that run checked (release.yml). Signing must sign
+# Infinitary.exe before either file is packed.
 extends: ./electron-builder.yml
+# The installer's name. The zip names itself under `zip:` so this pattern,
+# which the installer has always used, does not become the zip's name.
 artifactName: Infinitary-${version}-windows-${arch}-setup.${ext}
 # No rebuild of native modules for Electron, as on Linux: better-sqlite3
 # carries a Node-API build for Windows x64 that Electron loads as it is
@@ -13,6 +17,10 @@ npmRebuild: false
 win:
   target:
     - target: nsis
+      arch:
+        - x64
+    # The same app folder the installer packs, as a zip the work can keep.
+    - target: zip
       arch:
         - x64
   executableName: Infinitary
@@ -44,6 +52,11 @@ win:
     - "!node_modules/better-sqlite3/prebuilds/{darwin-*,linux-*,linuxmusl-*,win32-arm64}.node"
     - "!node_modules/@earendil-works/pi-tui/native/{darwin,linux}/**"
     - "!node_modules/@earendil-works/pi-tui/native/win32/prebuilds/win32-arm64/**"
+
+# The zip of the unpacked app, beside the installer, not under the
+# installer's `-setup` name. electron-builder reads this for the zip target.
+zip:
+  artifactName: Infinitary-${version}-windows-${arch}.zip
 
 # One click, for this person only: the installer asks no question and never
 # asks for administrator rights. It shows Infinitary's name, icon and

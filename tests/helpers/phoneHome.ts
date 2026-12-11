@@ -3194,7 +3194,7 @@ export async function startPhoneHome(
           result = { ok: true };
           break;
         case "POST reply-reading-fixture":
-          result = seedReplyReading(core.services.tasks);
+          result = seedReplyReading(core.services.tasks, core.services.broadcastEvent);
           break;
         case "POST talk-fixture":
           result = seedTalkFixture(core.services.tasks, heroId);

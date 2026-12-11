@@ -374,7 +374,8 @@ export class RemoteLoginUbuntu {
    * Asks the person at an Ubuntu package computer for a yes to the update
    * before anything there is touched (`work update --from-home --ask`), and
    * stops the update unless they allowed it. A package from before it asks
-   * nothing, and has no yes to ask for, so any other answer lets it go on.
+   * nothing, and has no yes to ask for, so any other answer from a program
+   * that ran to its own exit lets it go on.
    */
   private async askYesThere(
     device: DeviceView,
@@ -399,6 +400,9 @@ export class RemoteLoginUbuntu {
     });
     const yes = localYesUpdateState(readWorkOutcome(ran.stdout));
     if (yes) step.localYes(deviceLabel(device), yes);
+    // Only a program that ran to its own exit there answered: a session lost
+    // or stopped may have left the question unasked, so nothing is installed.
+    if (ran.stopped || lost(ran)) step.refuse("out-of-reach");
   }
 
   /** Updates an Ubuntu package computer: the password again, then the new package, then a restart. */

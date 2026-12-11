@@ -165,18 +165,47 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
   async function joinedWorker(
     label: string,
     arch: "x86_64" | "aarch64" = "x86_64",
-    askAnswer?: WorkOutcome,
+    ask: {
+      answer?: WorkOutcome;
+      /** The question before the install says it was reached, then waits, at most ten seconds, for `release`. */
+      hangs?: boolean;
+    } = {},
   ) {
     const sshd = await server();
     const them = otherUser();
     const record = scratchDir(`infinitary-ubuntu-${label}-record-`);
-    const program = standInProgram(
+    const standIn = standInProgram(
       standInFirstmate(join(record, "started"), THEIR_UID, {
         joined: "at-login",
         updated: "running",
-        ...(askAnswer ? { askAnswer } : {}),
+        ...(ask.answer ? { askAnswer: ask.answer } : {}),
       }),
     );
+    const askReached = join(record, "ask-reached");
+    const release = join(record, "release");
+    const askDone = join(record, "ask-done");
+    const program = ask.hangs
+      ? join(scratchDir(`infinitary-ubuntu-${label}-wrap-`), "program")
+      : standIn;
+    if (ask.hangs) {
+      onTestFinished(() => writeFileSync(release, ""));
+      writeFileSync(
+        program,
+        [
+          "#!/bin/sh",
+          'if [ "$1 $2" = "work update" ] && [ "${*#*--ask}" != "$*" ]; then',
+          `  printf ran > ${shellWord(askReached)}`,
+          "  i=0",
+          `  while [ ! -e ${shellWord(release)} ] && [ "$i" -lt 100 ]; do sleep 0.1; i=$((i + 1)); done`,
+          `  printf done > ${shellWord(askDone)}`,
+          "  exit 0",
+          "fi",
+          `exec ${shellWord(standIn)} "$@"`,
+          "",
+        ].join("\n"),
+        { mode: 0o755 },
+      );
+    }
     const there = ubuntu(record, "on", arch);
     writeFileSync(join(there.bin, "dpkg-query"), "#!/bin/sh\necho 0.12.0\n");
     const debX64 = randomBytes(64_000);
@@ -252,6 +281,12 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
       at.said.slice(heard).filter((event) => event.stage === "refused");
     const named = at.pairing.list()[0] ?? { name: "Ubuntu worker" };
     return {
+      askReached,
+      /** Lets a hanging question go, and waits for its program there to end. */
+      releaseAsk: async () => {
+        writeFileSync(release, "");
+        await expect.poll(() => existsSync(askDone), { timeout: 10_000 }).toBe(true);
+      },
       cuts,
       wholeSent: () => wholeSent,
       sshd,
@@ -383,7 +418,9 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
   ] as const)(
     "installs nothing on an Ubuntu worker whose person has not allowed the update (%s)",
     async (reason, state) => {
-      const worker = await joinedWorker(`yes-${state}`, "x86_64", { firstmate: "refused", reason });
+      const worker = await joinedWorker(`yes-${state}`, "x86_64", {
+        answer: { firstmate: "refused", reason },
+      });
       const { at, grant, record, pause } = worker;
       const confirmed = await worker.confirm();
       const heard = at.said.length;
@@ -401,6 +438,22 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
       expect(existsSync(join(record, "started"))).toBe(false);
     },
   );
+
+  // A question that was never answered is no yes: a connection lost while it
+  // is asked installs nothing (INF-10846's approved plan).
+  it("installs nothing on an Ubuntu worker when the connection is lost while its person is asked", async () => {
+    const worker = await joinedWorker("yes-lost", "x86_64", { hangs: true });
+    const { at, grant, record, pause, sshd } = worker;
+    const confirmed = await worker.confirm();
+    const updating = at.remote.update(grant.deviceId, confirmed).catch((error: unknown) => error);
+    await expect.poll(() => existsSync(worker.askReached), { timeout: 10_000 }).toBe(true);
+    sshd.drop();
+    expect(await updating).toMatchObject({ refusal: "out-of-reach" });
+    expect(pause).not.toHaveBeenCalled();
+    expect(readdirSync(record)).not.toContain("installed.deb");
+    expect(existsSync(join(record, "started"))).toBe(false);
+    await worker.releaseAsk();
+  });
 
   it("sends nothing to a joined Ubuntu worker brought to this Mac's version while its package was looked up or before it arrived whole", async () => {
     const worker = await joinedWorker("caught-up-early");

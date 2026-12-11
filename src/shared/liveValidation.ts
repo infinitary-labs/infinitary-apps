@@ -658,10 +658,7 @@ export function runWithCarried(
 ): ValidationRun[] {
   if (!run) return [];
   const homes = new Set(run.observations.map((item) => item.carriedFrom));
-  return [
-    ...(state?.runs.filter((item) => item !== run && homes.has(item.revision)) ?? []),
-    run,
-  ];
+  return [...(state?.runs.filter((item) => item !== run && homes.has(item.revision)) ?? []), run];
 }
 
 /**

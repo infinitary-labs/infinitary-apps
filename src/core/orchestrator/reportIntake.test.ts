@@ -324,7 +324,12 @@ describe("what a crewmate reports", () => {
     };
     h.tasks.delivery.recordLiveValidation(
       h.taskId,
-      { kind: "plan", previousRevision: 0, reason: "The count is read in the app.", scenarios: [scenario] },
+      {
+        kind: "plan",
+        previousRevision: 0,
+        reason: "The count is read in the app.",
+        scenarios: [scenario],
+      },
       { head: HEAD },
     );
     const observed = {
@@ -366,7 +371,12 @@ describe("what a crewmate reports", () => {
     );
     h.tasks.delivery.recordLiveValidation(
       h.taskId,
-      { ...run, id: "carried", observations: [{ scenario: scenario.id, carriedFrom: 1 }], evidence: [] },
+      {
+        ...run,
+        id: "carried",
+        observations: [{ scenario: scenario.id, carriedFrom: 1 }],
+        evidence: [],
+      },
       { head: HEAD },
     );
     expect(() => h.supervisor.reportIntake.verifyValidationEvidence(h.taskId)).not.toThrow();

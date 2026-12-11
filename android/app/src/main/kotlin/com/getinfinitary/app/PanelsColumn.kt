@@ -38,7 +38,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -133,7 +132,7 @@ private fun PanelSection(model: PanelsModel, panel: PhonePanel, page: PanelPage,
                 PanelLine(PhonePanelWords.unresponsive, action = PhonePanelWords.retry, tag = "panel-unresponsive-${panel.id}", perform = page::retry)
             // Folded, the panel's view leaves the column and its page keeps running out of sight.
             else -> PanelView(
-                page, "panel-body-${panel.id}", model.heights,
+                page, "panel-body-${panel.id}",
                 // The space under the panel goes outside its height, which is the page's own drawing.
                 Modifier.fillMaxWidth().padding(bottom = PhoneTheme.space3)
                     .height((if (panel.size == "fill") fillHeight else page.contentHeight).dp)
@@ -161,16 +160,13 @@ private fun PanelLine(words: String, tag: String, action: String? = null, perfor
  * the tree and comes back the same view, so it leaves its old holder first.
  */
 @Composable
-fun PanelView(page: PanelPage, tag: String, heights: MutableMap<String, Int>, modifier: Modifier) {
-    DisposableEffect(tag) { onDispose { heights.remove(tag) } }
+fun PanelView(page: PanelPage, tag: String, modifier: Modifier) {
     val dark = LocalDark.current
     val colorTheme = LocalColorTheme.current
     val scale = PhoneTextSize.scale(LocalConfiguration.current.fontScale)
     key(page.generation) {
         AndroidView(
-            // A page as tall as its drawing may outgrow the GPU's largest texture, which the frost under the bars cannot
-            // hold (PhoneGpu): its measured height goes where the workspace reads the limit.
-            modifier = modifier.testTag(tag).onSizeChanged { heights[tag] = it.height },
+            modifier = modifier.testTag(tag),
             factory = { context ->
                 page.makeView(context, dark, colorTheme, scale).also { (it.parent as? ViewGroup)?.removeView(it) }
             },
@@ -194,7 +190,7 @@ fun PanelsOutOfSight(model: PanelsModel) {
         for (panel in model.undecided) key(panel.id) {
             val page = model.pages[panel.id]
             if (page != null && (page.stand == PanelPage.Stand.Loading || page.stand == PanelPage.Stand.Drawn)) {
-                PanelView(page, "panel-unseen-${panel.id}", model.heights, Modifier.requiredSize(360.dp, maxOf(1, page.contentHeight).dp))
+                PanelView(page, "panel-unseen-${panel.id}", Modifier.requiredSize(360.dp, maxOf(1, page.contentHeight).dp))
             }
         }
     }
@@ -413,7 +409,7 @@ fun PanelCardPage(model: PanelsModel, entryId: String, shown: Boolean) {
                     stand is PanelPage.Stand.CouldNotOpen -> Text(PhonePanelWords.couldNotOpen(stand.failure), style = PhoneFonts.callout, color = palette.secondary)
                     stand == PanelPage.Stand.Unresponsive -> PanelLine(PhonePanelWords.unresponsive, action = PhonePanelWords.retry, tag = "panel-card-unresponsive", perform = page::retry)
                     else -> PanelView(
-                        page, "panel-card-body-${entry.panel}-${entry.id}", model.heights,
+                        page, "panel-card-body-${entry.panel}-${entry.id}",
                         Modifier.fillMaxWidth().then(if (entry.height == "fill") Modifier.weight(1f) else Modifier.height(page.contentHeight.dp))
                             .alpha(if (stand == PanelPage.Stand.Drawn) 1f else 0f),
                     )

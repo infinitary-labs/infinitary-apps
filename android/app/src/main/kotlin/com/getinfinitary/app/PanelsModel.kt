@@ -114,8 +114,12 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
     private val appPanelFiles = mutableMapOf<String, Deferred<PhonePanelFiles>>()
     private val everyPanel: List<PhonePanel> get() = personal + app
 
-    /** Each panel page's view in the tree by its tag, its height in pixels, which the frost's GPU limit counts. */
-    val heights = mutableStateMapOf<String, Int>()
+    /**
+     * Each page's drawing height in dp, folded ones included: the same state that sizes its view, so the frost's GPU
+     * limit (PhoneGpu) reads a page's growth in the composition that grows it and no frame draws it too tall under the
+     * frost.
+     */
+    val pageHeights: List<Int> get() = all().map { it.contentHeight }
 
     val available: Boolean get() = session.servesPanels.value && drawn.isNotEmpty()
 

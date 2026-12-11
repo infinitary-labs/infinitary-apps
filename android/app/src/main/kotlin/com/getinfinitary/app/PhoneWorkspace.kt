@@ -188,7 +188,7 @@ fun PhoneWorkspace(
     val panels = remember(session) { PanelsModel(session, context) }
     DisposableEffect(panels) { onDispose { panels.release() } }
     // The captain's glass answer: frost while the scene keeps Full or Light, the solid panel at Lean.
-    val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values + panels.heights.values, largest) && scene.kept.value.frosts
+    val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values + panels.pageHeights.map { (it * density.density).toInt() }, largest) && scene.kept.value.frosts
     val servesPanels by session.servesPanels.collectAsState()
     LaunchedEffect(panels, servesPanels) { panels.run() }
     SideEffect { panels.focus = focus.focus }

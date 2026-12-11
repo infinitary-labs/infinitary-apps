@@ -33,19 +33,24 @@ export default function Panel({ id, rail, store }: PanelProps) {
   const [reach, setReach] = useState("Checking what it reaches");
   useEffect(() => {
     let live = true;
+    // no-cors, so an answer from anywhere resolves: only the frame's policy refusing the request rejects it.
     const fetched = (url: string, what: string) =>
-      fetch(url).then(
+      fetch(url, { mode: "no-cors" }).then(
         () => what,
         () => null,
       );
+    // A socket to a host that runs none fails either way, so only the policy's own report of refusing it counts.
     const socket = new Promise<string | null>((done) => {
+      const refused = (event: SecurityPolicyViolationEvent) => {
+        if (event.blockedURI.startsWith("wss://example.com")) done(null);
+      };
+      document.addEventListener("securitypolicyviolation", refused);
       try {
-        const opened = new WebSocket("wss://example.com/");
-        opened.onopen = () => done("a socket");
-        opened.onerror = () => done(null);
+        new WebSocket("wss://example.com/");
       } catch {
-        done(null);
+        // Some engines refuse it at once by throwing, after reporting the violation.
       }
+      setTimeout(() => done("a socket"), 5_000);
     });
     void Promise.all([
       "panelHostAndroid" in window ? "the message bridge" : null,

@@ -184,6 +184,8 @@ class HomesJourney : Journey() {
             if (!picked) SystemClock.sleep(250)
         }
         assertTrue("The own theme is picked\n${dump()}", picked)
+        // Back sits at the top of the sheet, scrolled away on the way down to the tile.
+        repeat(6) { if (!device.hasObject(By.res("settings-back"))) waitFor(By.res("settings-sheet"))?.scroll(Direction.UP, 0.8f) }
         tap(By.res("settings-back"))
         says("settings-appearance", "Theme: $OWN_THEME", "Settings names the own theme worn")
         back()

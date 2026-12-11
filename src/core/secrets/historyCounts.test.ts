@@ -165,18 +165,20 @@ describe("counted Use history", () => {
       ...Array.from({ length: 11 }, (_, index) => new Date(2026, 11, 10, 8, index * 5).getTime()),
     ];
     const deploy = new Date(2026, 11, 10, 8, 2).getTime();
-    const uses: Use[] = [
-      ...searches.map(
-        (at, index): Use => ({
-          request: `search-${index}`,
-          kind: "search",
-          state: index === 1 ? "unknown" : "completed",
-          at,
-        }),
-      ),
-      { request: "deploy", kind: "crew", state: "completed", at: deploy },
-      { request: "decision", kind: "decision", state: "completed", at: deploy + 1 },
-    ].sort((a, b) => a.at - b.at);
+    const uses = (
+      [
+        ...searches.map(
+          (at, index): Use => ({
+            request: `search-${index}`,
+            kind: "search",
+            state: index === 1 ? "unknown" : "completed",
+            at,
+          }),
+        ),
+        { request: "deploy", kind: "crew", state: "completed", at: deploy },
+        { request: "decision", kind: "decision", state: "completed", at: deploy + 1 },
+      ] satisfies Use[]
+    ).sort((a, b) => a.at - b.at);
     for (const use of uses) {
       now = use.at;
       for (const entry of lines(use)) await journal.append(entry);

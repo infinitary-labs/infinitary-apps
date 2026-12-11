@@ -3082,7 +3082,10 @@ export async function startPhoneHome(
               );
           }
           const remaining = await core.dispatch("inf:cards:list", []);
-          if (remaining.length) throw new Error("The character fixture did not empty the stage");
+          if (remaining.length)
+            throw new Error(
+              `The character fixture did not empty the stage: ${remaining.map((card) => `${card.id} by ${card.author}${card.taskId ? ` of ${card.taskId}` : ""}`).join(", ")}`,
+            );
           result = { text: FM_SEAT_HOLD_MARKER, cards: remaining.length, busy: firstmateBusy };
           observations.push({ check: "character-fixture", result });
           break;

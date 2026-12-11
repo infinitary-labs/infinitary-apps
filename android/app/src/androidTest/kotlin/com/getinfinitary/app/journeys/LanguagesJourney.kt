@@ -153,11 +153,11 @@ class LanguagesJourney : TalkJourney() {
         fact("Words on Appearance come from the catalog and fit the screen") {
             // The iPhone reads Appearance's headings and lines; the theme tiles carry the themes' own names, which no
             // language words.
-            val tiles = runCatching { device.findObject(By.res("phone-theme"))?.findObjects(By.textStartsWith(""))?.map { it.text }.orEmpty() }
-                .getOrDefault(emptyList()).toSet()
+            val tiles = runCatching { device.findObjects(By.res(Pattern.compile("phone-theme-(?!yours$).+"))).map { it.visibleBounds } }
+                .getOrDefault(emptyList())
             val shown = device.findObjects(By.res("settings-sheet")).flatMap { it.findObjects(By.textStartsWith("")) }
                 .mapNotNull { node -> runCatching { node.text to node.visibleBounds }.getOrNull() }
-                .filter { (words, _) -> !words.isNullOrBlank() && words !in tiles }
+                .filter { (words, place) -> !words.isNullOrBlank() && tiles.none { it.contains(place) } }
             requireThat(shown.isNotEmpty(), "Appearance shows no words")
             for ((words, place) in shown) {
                 requireThat(words.startsWith("["), "Words on Appearance come from the catalog: $words")
@@ -169,7 +169,8 @@ class LanguagesJourney : TalkJourney() {
         fun languageFocused() = runCatching { device.findObject(By.res("settings-language"))?.isFocused == true }.getOrDefault(false)
         fact("The keyboard reaches Language and opens the system's language page") {
             requireVisible(By.res("settings-language"))
-            repeat(8) {
+            // Each theme tile is a stop of its own before Text size and Language.
+            repeat(30) {
                 if (!languageFocused()) { device.pressKeyCode(KeyEvent.KEYCODE_TAB); device.waitForIdle() }
             }
             requireThat(languageFocused(), "The keyboard never reached Language")
@@ -189,7 +190,10 @@ class LanguagesJourney : TalkJourney() {
         showCard(plan.getString("title"))
         val part = plan.getString("part")
         requireWordsOnPage(part, "a part's title in the plan's chart", 20_000)
-        val body = requireVisible(By.res("card-body"), "the plan's body").visibleBounds
+        // The screen's reading names no card-body, so the body is found as the card's WebView.
+        val web = cardScroller()?.findObject(By.clazz("android.webkit.WebView"))
+        requireThat(web != null, "No plan body on the stage")
+        val body = web!!.visibleBounds
         val shown = allWords().first { it.first == part }.second
         fact("Right to left, a part's title sits at the right of its row") {
             requireThat(shown.centerX() > body.centerX(), "The part's title at $shown sits left of the body's middle in $body")

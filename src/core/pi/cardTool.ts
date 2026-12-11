@@ -691,7 +691,7 @@ type EmitCardParams = Omit<Static<typeof crewmateCardParams>, "actions" | "risk"
  * Claude crewmate reads it whole.
  */
 export const ALLOWS_PARAM =
-  "Mark the yes action of a consent ask: action names an ordinary action with no effect, covers says what a yes allows, as the card asks it. The captain's own click on it is recorded and served as already allowed to later turns of this task, its reviewer, a stronger-model retry and a takeover of its work, so none asks again.";
+  "Mark the yes action of a consent ask: action names an ordinary action with no effect, covers says what a yes allows, as the card asks it. The captain's click on it is recorded as already allowed for later turns of this task, its reviewer, a stronger-model retry and a takeover, so none asks again.";
 
 /**
  * The standing yes beside a kept write's send (docs/forge.md, "A yes that
@@ -701,7 +701,7 @@ export const ALLOWS_PARAM =
  */
 export function standingParam(mode?: AppToolWordsMode): string {
   // i18n-exempt: a tool description served to a crewmate
-  return `Only on a card asking to send one write kept by ${appTool("github_write", mode)} on your project, with at most one other action: the host adds another button, Yes, and make it standing, beside its send. Offer it when the task record, the rule's notes or your Already allowed list show the captain approved this same kind of write before. covers is the standing direction in the captain's voice, naming the kind of write and where, such as: Post replies to reporters on this project's issues. That click sends this write and asks the first mate to keep covers as a project direction heard from this card, so later writes it covers go with no card, naming it as ${appTool("github_write", mode)} allowance.`;
+  return `Only on a card asking to send one write kept by ${appTool("github_write", mode)} on your project, with at most one other action: the host adds another button, Yes, and make it standing, beside its send. Offer it when the task record, the rule's notes or your Already allowed list show the captain approved this same kind of write before. covers is the standing direction in the captain's voice, naming the kind of write and where. That click sends this write and asks the first mate to keep covers as a project direction heard from this card, so later writes it covers go with no card, naming it as ${appTool("github_write", mode)} allowance.`;
 }
 
 /**
@@ -783,7 +783,7 @@ export function cardReadsOf(
  * missed it on every two-part card; emit_card refuses a careful question
  * written in the body all the same (`carefulAskRefusal`).
  */
-const PLAN_PARTS_DESCRIPTION = `Only on an answer task's plan card: the tasks its approval files, each {id (kebab-case), title (at most ${TASK_TITLE_MAX} characters), goal (at most ${servedNumber(PLAN_PART_GOAL_MAX)} characters), repo? (project name, the plan's own when absent), kind (what it delivers: implement, fix or chore ships a change through its project's delivery; research, reproduce, retrieval or plan, a read-only plan of its own, finds something out, changes nothing and opens no pull request), when? {question, values}: filed only when the captain's answer holds one, review? (why you recommend a careful review of it), needs: [{on: a part id, step id or task key, moment: approved (default: it needs that work's code, files or output) or merged (only when something outside its working copy must see that work merged or released), why: what must see it, required with merged}], [] when none, waits_for?: {integration, event, filter?, why: a few words read after Waiting for, such as the runtime library's 1.8.0 release}: an outside event as an Automation rule names it, such as another project's release, which the part also waits for}. A step's prerequisites may name part ids. The app draws a careful review tick on each change part's row, one part included, ticked for a part with a review; an answer part takes no review and no merged need on it; the body asks no careful question. The first mate's one start_plan files them all.`;
+const PLAN_PARTS_DESCRIPTION = `Only on an answer task's plan card: the tasks its approval files, each {id (kebab-case), title (at most ${TASK_TITLE_MAX} characters), goal (at most ${servedNumber(PLAN_PART_GOAL_MAX)} characters), repo? (project name, the plan's own when absent), kind (what it delivers: implement, fix or chore ships a change through its project's delivery; research, reproduce, retrieval or plan, a read-only plan of its own, finds something out, changes nothing and opens no pull request), when? {question, values}: filed only when the captain's answer holds one, review? (why you recommend a careful review of it), needs: [{on: a part id, step id or task key, moment: approved (default: it needs that work's code, files or output) or merged (only when something outside its working copy must see that work merged or released), why: what must see it, required with merged}], [] when none, waits_for?: {integration, event, filter?, why: a few words read after Waiting for, such as the runtime library's 1.8.0 release}: an outside event as an Automation rule names it, such as another project's release, which the part also waits for}. A step's prerequisites may name part ids. An answer part takes no review and no merged need on it. The first mate's one start_plan files them all.`;
 
 function crewmateCardParamsFor(mode?: AppToolWordsMode) {
   return Type.Object({
@@ -873,8 +873,8 @@ const crewmateCardParams = crewmateCardParamsFor("tools");
  * description, which a Claude model reads.
  */
 const BROWSER_BUTTON_DESCRIPTION = [
-  `Optional: a short label (at most ${LIVE_ATTACHMENT_LABEL_MAX} characters), such as Try it or View booking, for a button the app adds under this card's body that opens this task's browser for the captain to watch.`,
-  "It only opens the view: it never answers or closes the card.",
+  `Optional: a short label (at most ${LIVE_ATTACHMENT_LABEL_MAX} characters), for a button the app adds under this card's body that opens this task's browser for the captain to watch.`,
+  "It never answers or closes the card.",
   `It needs this task's browser, opened with ${browserCommand("open <url>")}; if it has stopped, the press opens it again at its page. For a page this computer serves, open it with --start '<command>' --within <seconds> so Infinitary starts its server when nothing answers; if none or it fails, you are woken once.`,
 ].join(" ");
 
@@ -884,8 +884,8 @@ const BROWSER_BUTTON_DESCRIPTION = [
  * description, which a Claude model reads.
  */
 const BROWSER_PAGE_DESCRIPTION = [
-  "Optional, only beside browser_button: an .html or .htm file of your task's project, such as index.html, that the button opens, with the captain in control, by its working-copy-relative path, with no .. and no link on the way.",
-  "The app serves only files inside the project folder; the click opens the current file or says it is not there yet. It needs no open browser; never beside browser_handoff.",
+  "Optional, only beside browser_button: an .html or .htm file of your task's project, such as index.html, that the button opens, by its working-copy-relative path, with no .. and no link on the way.",
+  "The app serves only project files; the click opens the current file or says it is not there yet. It needs no open browser; never beside browser_handoff.",
 ].join(" ");
 
 /** The label the request's description gives as its example of the captain's step to sign in. */
@@ -902,7 +902,7 @@ const BROWSER_HANDOFF_DESCRIPTION = [
   "Optional: ask the captain to take over this task's browser for what only a person should do - a sign-in, a code, a payment - never in a card reply.",
   `Give site (the page's host), reason (why you need the captain) and after (what you will do once control returns), each a short sentence of at most ${TASK_BROWSER_REQUEST_MAX} characters.`,
   `The card is an ordinary decision naming the site and why, with exactly one action whose effect is { kind: "open", target: "browser" }, labeled as the captain's step, such as ${BROWSER_SIGN_IN_STEP}, beside one such as Leave waiting.`,
-  "The app pauses your browser before the card goes up; its commands refuse until the captain returns control, and only their Return control resumes you, once, with your earlier refs gone. Put the steps and values to copy in the card body.",
+  "The app pauses your browser until the captain returns control, which resumes you once, with your earlier refs gone. Put the steps and values to copy in the card body.",
   // i18n-exempt: served to a crewmate; a link pasted in the address field is kept nowhere (docs/task-browser.md, "Typing an address").
   "While the captain holds the browser they can type or paste an address there, so never ask for a link in a reply.",
   `Returning control gives this task the signed-in site, never permission to buy, pay or submit something that matters. ${browserCommand("stop")} withdraws a waiting request.`,

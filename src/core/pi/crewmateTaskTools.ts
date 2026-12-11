@@ -155,7 +155,7 @@ export const FILE_FOLLOWUP_TOOL_DESCRIPTION = fileFollowupToolDescription("tools
 
 export const NOTE_PROGRESS_TOOL_DESCRIPTION = [
   "Put one line on your task's own timeline - a milestone reached, a decision you made, what you are doing next.",
-  "It is never a card or a feed line; the captain reads it on the task's record.",
+  "It is never a card or a feed line.",
   "Call it at real milestones, as soon as a plan item finishes or the work moves on, mid-turn, never held to the end or instead of your final report.",
   "Pass plan to show where the work stands: the whole list of what the task takes.",
   "The captain sees one dot per item with its word under it, and the whole list: under eight items, one current at a time.",

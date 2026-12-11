@@ -213,7 +213,7 @@ data class PhonePanelLayout(
 
 /**
  * The rails' order as one column: the desktop's `arrangePanels` (src/shared/panelArrangement.ts), read left top, left
- * bottom, right top, right bottom. `PhonePanelOrderTest` replays the desktop's own reading of the same layouts.
+ * bottom, right top, right bottom. `PhonePanelsTest.theColumnReadsAsTheComputersRails` replays the desktop's own reading of the same layouts.
  */
 object PhonePanelOrder {
     data class Panel(val id: String, val preferred: PhonePanel.Placement, val order: Int)

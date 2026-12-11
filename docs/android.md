@@ -153,7 +153,9 @@ Each panel is one System WebView (`PanelPage`) holding the trusted parent page t
 A System WebView frame at a custom scheme runs no module script, so Android serves each host the iPhone names `app-frame://<host>/` at `https://<host>.appassets.androidplatform.net/` instead, through the WebView's request interception and never the network; the page is told that site and maps the panel's addresses, its import map, pins and frame policy there.
 Every other address answers not found, the WebView reads no file and no content address, and only the panel's own frame may navigate, to its own host.
 The parent page reaches native code only through a web message listener (`WebViewCompat.addWebMessageListener`) limited to the page's own origin and its main frame, never a JavaScript interface, and native code passes an ask to the computer only on the channels `PhonePanelGate` allows: the iPhone's `PhonePanelRequest` list, an ask that names a panel naming this one, `inf:plugins:settings:change` only for a panel handed a setting, and task moves only for a panel that moves tasks; the channels native code asks for itself, `inf:plugins:kept-file` among them, are refused to the page.
-A web process Android ends is drawn afresh as a page that stopped answering is.
+A phone whose System WebView cannot carry web messages draws no panel, so the tab never shows there, as it draws no card body.
+Every WebView of the app shares one renderer process, and every page's client claims its end (`WebRenderer`), so a renderer Android ends never ends the app: a panel's page is drawn afresh as a page that stopped answering is, and card bodies and pictures are drawn afresh at once.
+A panel as tall as its drawing counts toward the GPU's limit on the frost as a card body does ("Floating surfaces").
 A panel's taps point at the phone's own things as on the iPhone; Android's Settings has Appearance and no other section page, so `openSettings` opens Appearance or the list for `general`, and any other section, Automation included, opens nothing and answers false.
 
 ### Files a panel shows
@@ -218,7 +220,7 @@ The iPhone draws Liquid Glass on four surfaces: the top strip, the floating mess
 On Android those four are frosted, blurred and tinted, on Android 12 and later while the scene holds Full or Light; everywhere else, and whenever Android turns window blur off, they draw the solid panel the iPhone draws before iOS 26 (the captain's glass answer on INF-10335).
 The strip, the message box and the notices blur the screen under them with Haze; a sheet blurs what lies behind its window with Android's window blur.
 A view cannot blur a `SurfaceView`'s pixels, so over the crew scene the scene's own pen blurs and tints the region under each floating surface, which then draws only its border.
-Home also draws the solid panel while it keeps a card body taller than the GPU's largest texture (`PhoneGpu`): the frost draws the screen under it in an offscreen layer, where Android cannot fit such a WebView and ends the app.
+Home and Panels also draw the solid panel while they keep a card body or a panel's page taller than the GPU's largest texture (`PhoneGpu`): the frost draws the screen under it in an offscreen layer, where Android cannot fit such a WebView and ends the app.
 Both looks are pictured in the checks.
 The app keeps Infinitary's own tokens, fonts and color themes and does not use Dynamic Color; the design skill's `components/devices/PhoneView.prompt.md` gains an Android section before the first screen is built.
 

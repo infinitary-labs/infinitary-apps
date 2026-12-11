@@ -438,7 +438,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         // ending or marks build the body again; the drafts' fill carries the answers already given across.
         // A card past the cap holds its body's last height with no page, so the row keeps its place without a WebView.
         if (!keepsBody) Box(Modifier.fillMaxWidth().height(bodyHeight).testTag("card-body-held"))
-        else if (CardBody.supported) key(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme) { AndroidView(
+        else if (CardBody.supported) key(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation) { AndroidView(
             modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4).testTag("card-body"),
             factory = { viewContext ->
                 CardBody(viewContext, card, dark, colorTheme, drafts.fill(card.id), object : CardBody.Events {

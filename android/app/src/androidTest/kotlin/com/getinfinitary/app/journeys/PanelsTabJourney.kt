@@ -25,7 +25,8 @@ import kotlin.math.abs
  * computer's stop as a dot on the title's line whose details hold Retry, and leaves with the tab once removed; its title
  * row's buttons ask it and put its note on Home, which follows a write while it shows, counts a second put-up and leaves
  * on Hide; its taps open the seeded task's record and start a message; the self-deciding panel opens the tab only once it
- * says it shows; the runbook and Automation panels draw with Tasks and Activity left out; the desk's unasked change writes
+ * says it shows, and its frame reaches neither the message bridge, the network, the parent page's origin nor a socket;
+ * the runbook and Automation panels draw with Tasks and Activity left out; the desk's unasked change writes
  * nothing and its tap queues the task naming the panel; Batches' Pause and Resume change the computer's record.
  *
  * Where Android departs from the iPhone (docs/android.md, "Panels"): Android's Settings has no Automation page, so the
@@ -121,6 +122,8 @@ class PanelsTabJourney : TalkJourney() {
         pressCtrl(KeyEvent.KEYCODE_4)
         requireVisible(header("phone-shy"), "the shy panel's title", 20_000)
         requireWordsOnPage("Shy is showing", "The shy panel draws", 30_000)
+        // The panel's frame tries the message bridge, the network, the parent page's origin and a socket: none answers.
+        requireWordsOnPage("Reaches nothing outside", "The shy panel's frame reaches nothing outside its sandbox", 30_000)
         home("panel-shy-hide")
         requireThat(waitForGone(PANELS_TAB, 30_000), "The tab leaves once its only panel says it does not show")
         home("panel-shy-remove")

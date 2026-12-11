@@ -114,6 +114,9 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
     private val appPanelFiles = mutableMapOf<String, Deferred<PhonePanelFiles>>()
     private val everyPanel: List<PhonePanel> get() = personal + app
 
+    /** Each panel page's view in the tree by its tag, its height in pixels, which the frost's GPU limit counts. */
+    val heights = mutableStateMapOf<String, Int>()
+
     val available: Boolean get() = session.servesPanels.value && drawn.isNotEmpty()
 
     /**
@@ -197,7 +200,8 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
 
     private fun apply(next: List<PhonePanel>, nextApp: List<PhonePanel>, layout: PhonePanelLayout) {
         personal = next; app = nextApp; this.layout = layout
-        val shown = PhonePanelOrder.shown(everyPanel, layout)
+        // A System WebView that cannot carry the page's messages draws no panel, so the tab never shows.
+        val shown = if (PanelPage.supported) PhonePanelOrder.shown(everyPanel, layout) else emptyList()
         for (panel in shown) {
             val page = pages[panel.id]
             if (page != null) page.update(panel) else pages[panel.id] = makePage(panel, null)
@@ -233,6 +237,7 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
 
     /** The page of a card Home shows, made the first time it shows. */
     fun cardPage(entryId: String): PanelPage? {
+        if (!PanelPage.supported) return null
         cardPages[entryId]?.let { return it }
         val entry = cards.entry(entryId) ?: return null
         val panel = everyPanel.firstOrNull { it.id == entry.panel && it.frameVersion != null } ?: return null

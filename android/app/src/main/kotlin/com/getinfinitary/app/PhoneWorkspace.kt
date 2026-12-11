@@ -156,8 +156,6 @@ fun PhoneWorkspace(
     val bodies = remember { mutableStateMapOf<String, Int>() }
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
     DisposableEffect(scene) { onDispose { scene.release() } }
-    // The captain's glass answer: frost while the scene keeps Full or Light, the solid panel at Lean.
-    val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values, largest) && scene.kept.value.frosts
     var tab by rememberSaveable { mutableStateOf(PhoneTab.Home) }
     var rail by rememberSaveable { mutableStateOf(PhoneTab.Tasks) }
     var record by rememberSaveable { mutableStateOf<String?>(null) }
@@ -189,6 +187,8 @@ fun PhoneWorkspace(
     val context = LocalContext.current
     val panels = remember(session) { PanelsModel(session, context) }
     DisposableEffect(panels) { onDispose { panels.release() } }
+    // The captain's glass answer: frost while the scene keeps Full or Light, the solid panel at Lean.
+    val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values + panels.heights.values, largest) && scene.kept.value.frosts
     val servesPanels by session.servesPanels.collectAsState()
     LaunchedEffect(panels, servesPanels) { panels.run() }
     SideEffect { panels.focus = focus.focus }

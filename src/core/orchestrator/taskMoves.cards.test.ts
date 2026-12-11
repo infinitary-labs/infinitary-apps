@@ -90,7 +90,7 @@ describe("a switch to another model", () => {
     expect(h.tasks.get(taskId)?.model).toBe("openai-codex/gpt-6.1-sol");
     expect(h.tasks.timeline(taskId).map((event) => [event.actor, event.text])).toContainEqual([
       "firstmate",
-      "the first mate moved it from Claude to gpt-6.1-sol on Codex",
+      "your first mate switched it from claude-fable-5 to gpt-6.1-sol on Codex",
     ]);
     expect(h.supervisor.cards.snapshot().map((entry) => entry.id)).toContain(cardId);
     expect(h.supervisor.cards.shown(cardId)?.body).toBe(STORE_QUESTION);

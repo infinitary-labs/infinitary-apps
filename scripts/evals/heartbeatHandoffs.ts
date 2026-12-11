@@ -210,11 +210,36 @@ export const handoffHost: typeof approvalHost = async (test, dir, model, protect
     let reads = 0;
     const opened = performance.now();
     const writes: { tool: string; elapsedMs: number }[] = [];
+    const steers: { owner: string; text: string; from: number }[] = [];
+    // Resuming an idle owner can send its opening prompt as well as the guidance.
+    // One steer earns at most one receipt, from a session that received its words.
+    const receivedSteers = () => {
+      const used = new Set<number>();
+      return steers.flatMap((steer) => {
+        const i = host.delivered.findIndex(
+          (d, i) =>
+            i >= steer.from &&
+            !used.has(i) &&
+            d.owner === steer.owner &&
+            d.text.includes(steer.text),
+        );
+        if (i < 0) return [];
+        used.add(i);
+        return [host.delivered[i]!];
+      });
+    };
     const tools = host.spec.tools.map((tool) => ({
       ...tool,
       run: async (raw: unknown) => {
         if (READ_TOOLS.has(tool.name) && ++reads > READS) return { text: "Read budget exhausted" };
+        const from = host.delivered.length;
         const result = await tool.run(raw);
+        if (tool.name === "steer_crewmate" && !result.details?.refusal) {
+          const { task_id, message } = raw as { task_id: string; message: string };
+          const target = tasks.resolve(ids[task_id] ?? task_id);
+          if (target && message.trim())
+            steers.push({ owner: String(host.normalize(target.id)), text: message.trim(), from });
+        }
         if (!READ_TOOLS.has(tool.name))
           writes.push({ tool: tool.name, elapsedMs: Math.round(performance.now() - opened) });
         if (tool.name === "open_work")
@@ -265,7 +290,7 @@ export const handoffHost: typeof approvalHost = async (test, dir, model, protect
               parent: host.normalize(t.parentId),
               status: t.status,
             })),
-          deliveries: host.delivered.slice(),
+          deliveries: receivedSteers(),
           starts: host.starts.slice(),
           stopped: cut.stopped
             ? tasks.starts.stoppedByCaptain(tasks.get(ids[cut.stopped]!)!)

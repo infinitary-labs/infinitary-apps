@@ -78,7 +78,8 @@ it("does not count a hidden story as a decision and recognizes a new reachable r
     expect(
       state()
         .afterCards.find((c) => `card:${c.id}` === options[0])
-        ?.actions.map((a) => a.id),
+        ?.actions.map((a) => a.id)
+        .sort(),
     ).toEqual(["repair", "wait"]);
   } finally {
     await host.close();

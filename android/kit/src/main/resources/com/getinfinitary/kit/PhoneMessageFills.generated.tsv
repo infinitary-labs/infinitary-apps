@@ -1326,6 +1326,8 @@ commandTaskEditTags
 commandTaskEditTagsWords		
 commandTaskMoveComputer		
 commandTaskMoveComputerWords		
+commandTaskSwitchModel		
+commandTaskSwitchModelWords		
 commandUpdatesCheck		
 commandUpdatesCheckWords		
 commandUpdatesLater		
@@ -3909,6 +3911,24 @@ recordModeDirectPr
 recordModeInPlace		
 recordModeLocalOnly		
 recordModeQueuePr		
+recordModelMenuAuto		
+recordModelMenuAutoNone		
+recordModelMenuAutoPick	model	
+recordModelMenuLabel		
+recordModelMenuLevel	level	
+recordModelMenuMissContext		
+recordModelMenuMissPictures		
+recordModelMenuMissProvider		
+recordModelMenuMissSpent		
+recordModelMenuMissUnplaced		
+recordModelMenuMissUnserved		
+recordModelMenuReading		
+recordModelMenuRunning		
+recordModelMenuTierWaiting	running,to	
+recordModelMenuTrigger	model	
+recordModelMenuTriggerSwitching	to	
+recordModelMenuTriggerWaiting	running,to	
+recordModelMenuUnread		
 recordMoreBranch		
 recordMoreComputerChoice		
 recordMoreDelivery		
@@ -4016,6 +4036,7 @@ refuseShowABrowserPageYouControlFirst
 refuseShowABrowserWithControlAvailableFirst		
 refuseShowACardBesideABrowserPageFirst		
 refuseShowAStartedTaskThatCanMove		
+refuseShowAStartedTaskThatCanSwitchModel		
 refuseShowAStartedTasksRecordFirst		
 refuseShowATaggableTasksRecordFirst		
 refuseTabIsOnComputer	computer,tab	

@@ -1332,6 +1332,8 @@ public enum PhoneMessages {
     public static func `commandTaskEditTagsWords`() -> String { PhoneWords.format("commandTaskEditTagsWords", []) }
     public static func `commandTaskMoveComputer`() -> String { PhoneWords.format("commandTaskMoveComputer", []) }
     public static func `commandTaskMoveComputerWords`() -> String { PhoneWords.format("commandTaskMoveComputerWords", []) }
+    public static func `commandTaskSwitchModel`() -> String { PhoneWords.format("commandTaskSwitchModel", []) }
+    public static func `commandTaskSwitchModelWords`() -> String { PhoneWords.format("commandTaskSwitchModelWords", []) }
     public static func `commandUpdatesCheck`() -> String { PhoneWords.format("commandUpdatesCheck", []) }
     public static func `commandUpdatesCheckWords`() -> String { PhoneWords.format("commandUpdatesCheckWords", []) }
     public static func `commandUpdatesLater`() -> String { PhoneWords.format("commandUpdatesLater", []) }
@@ -3915,6 +3917,24 @@ public enum PhoneMessages {
     public static func `recordModeInPlace`() -> String { PhoneWords.format("recordModeInPlace", []) }
     public static func `recordModeLocalOnly`() -> String { PhoneWords.format("recordModeLocalOnly", []) }
     public static func `recordModeQueuePr`() -> String { PhoneWords.format("recordModeQueuePr", []) }
+    public static func `recordModelMenuAuto`() -> String { PhoneWords.format("recordModelMenuAuto", []) }
+    public static func `recordModelMenuAutoNone`() -> String { PhoneWords.format("recordModelMenuAutoNone", []) }
+    public static func `recordModelMenuAutoPick`(`model`: String) -> String { PhoneWords.format("recordModelMenuAutoPick", [`model`]) }
+    public static func `recordModelMenuLabel`() -> String { PhoneWords.format("recordModelMenuLabel", []) }
+    public static func `recordModelMenuLevel`(`level`: String) -> String { PhoneWords.format("recordModelMenuLevel", [`level`]) }
+    public static func `recordModelMenuMissContext`() -> String { PhoneWords.format("recordModelMenuMissContext", []) }
+    public static func `recordModelMenuMissPictures`() -> String { PhoneWords.format("recordModelMenuMissPictures", []) }
+    public static func `recordModelMenuMissProvider`() -> String { PhoneWords.format("recordModelMenuMissProvider", []) }
+    public static func `recordModelMenuMissSpent`() -> String { PhoneWords.format("recordModelMenuMissSpent", []) }
+    public static func `recordModelMenuMissUnplaced`() -> String { PhoneWords.format("recordModelMenuMissUnplaced", []) }
+    public static func `recordModelMenuMissUnserved`() -> String { PhoneWords.format("recordModelMenuMissUnserved", []) }
+    public static func `recordModelMenuReading`() -> String { PhoneWords.format("recordModelMenuReading", []) }
+    public static func `recordModelMenuRunning`() -> String { PhoneWords.format("recordModelMenuRunning", []) }
+    public static func `recordModelMenuTierWaiting`(`running`: String, `to`: String) -> String { PhoneWords.format("recordModelMenuTierWaiting", [`running`, `to`]) }
+    public static func `recordModelMenuTrigger`(`model`: String) -> String { PhoneWords.format("recordModelMenuTrigger", [`model`]) }
+    public static func `recordModelMenuTriggerSwitching`(`to`: String) -> String { PhoneWords.format("recordModelMenuTriggerSwitching", [`to`]) }
+    public static func `recordModelMenuTriggerWaiting`(`running`: String, `to`: String) -> String { PhoneWords.format("recordModelMenuTriggerWaiting", [`running`, `to`]) }
+    public static func `recordModelMenuUnread`() -> String { PhoneWords.format("recordModelMenuUnread", []) }
     public static func `recordMoreBranch`() -> String { PhoneWords.format("recordMoreBranch", []) }
     public static func `recordMoreComputerChoice`() -> String { PhoneWords.format("recordMoreComputerChoice", []) }
     public static func `recordMoreDelivery`() -> String { PhoneWords.format("recordMoreDelivery", []) }
@@ -4022,6 +4042,7 @@ public enum PhoneMessages {
     public static func `refuseShowABrowserWithControlAvailableFirst`() -> String { PhoneWords.format("refuseShowABrowserWithControlAvailableFirst", []) }
     public static func `refuseShowACardBesideABrowserPageFirst`() -> String { PhoneWords.format("refuseShowACardBesideABrowserPageFirst", []) }
     public static func `refuseShowAStartedTaskThatCanMove`() -> String { PhoneWords.format("refuseShowAStartedTaskThatCanMove", []) }
+    public static func `refuseShowAStartedTaskThatCanSwitchModel`() -> String { PhoneWords.format("refuseShowAStartedTaskThatCanSwitchModel", []) }
     public static func `refuseShowAStartedTasksRecordFirst`() -> String { PhoneWords.format("refuseShowAStartedTasksRecordFirst", []) }
     public static func `refuseShowATaggableTasksRecordFirst`() -> String { PhoneWords.format("refuseShowATaggableTasksRecordFirst", []) }
     public static func `refuseTabIsOnComputer`(`computer`: String, `tab`: String) -> String { PhoneWords.format("refuseTabIsOnComputer", [`computer`, `tab`]) }
@@ -8496,6 +8517,8 @@ extension PhoneWords {
         "commandTaskEditTagsWords": [],
         "commandTaskMoveComputer": [],
         "commandTaskMoveComputerWords": [],
+        "commandTaskSwitchModel": [],
+        "commandTaskSwitchModelWords": [],
         "commandUpdatesCheck": [],
         "commandUpdatesCheckWords": [],
         "commandUpdatesLater": [],
@@ -11079,6 +11102,24 @@ extension PhoneWords {
         "recordModeInPlace": [],
         "recordModeLocalOnly": [],
         "recordModeQueuePr": [],
+        "recordModelMenuAuto": [],
+        "recordModelMenuAutoNone": [],
+        "recordModelMenuAutoPick": ["model"],
+        "recordModelMenuLabel": [],
+        "recordModelMenuLevel": ["level"],
+        "recordModelMenuMissContext": [],
+        "recordModelMenuMissPictures": [],
+        "recordModelMenuMissProvider": [],
+        "recordModelMenuMissSpent": [],
+        "recordModelMenuMissUnplaced": [],
+        "recordModelMenuMissUnserved": [],
+        "recordModelMenuReading": [],
+        "recordModelMenuRunning": [],
+        "recordModelMenuTierWaiting": ["running", "to"],
+        "recordModelMenuTrigger": ["model"],
+        "recordModelMenuTriggerSwitching": ["to"],
+        "recordModelMenuTriggerWaiting": ["running", "to"],
+        "recordModelMenuUnread": [],
         "recordMoreBranch": [],
         "recordMoreComputerChoice": [],
         "recordMoreDelivery": [],
@@ -11186,6 +11227,7 @@ extension PhoneWords {
         "refuseShowABrowserWithControlAvailableFirst": [],
         "refuseShowACardBesideABrowserPageFirst": [],
         "refuseShowAStartedTaskThatCanMove": [],
+        "refuseShowAStartedTaskThatCanSwitchModel": [],
         "refuseShowAStartedTasksRecordFirst": [],
         "refuseShowATaggableTasksRecordFirst": [],
         "refuseTabIsOnComputer": ["computer", "tab"],

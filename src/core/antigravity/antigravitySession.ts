@@ -517,16 +517,21 @@ export class AntigravitySession implements ModelSession {
       } else unlinkAntigravityToken(crewHome);
       launch = { ...found, args: [...found.args, "--gemini-dir", crewHome] };
     }
-    const acp = new AcpConnection(
-      { ...launch, cwd: this.spec.cwd, env: launchEnv },
-      (method, params) => this.answerRequest(method, params),
-    );
+    if (ownSignInLink)
+      programsOnLink.set(ownSignInLink, (programsOnLink.get(ownSignInLink) ?? 0) + 1);
+    let acp: AcpConnection;
+    try {
+      acp = new AcpConnection({ ...launch, cwd: this.spec.cwd, env: launchEnv }, (method, params) =>
+        this.answerRequest(method, params),
+      );
+    } catch (caught) {
+      if (ownSignInLink) releaseLink(ownSignInLink);
+      throw caught;
+    }
     acp.onNotification((method, params) => this.onNotification(acp, method, params));
     acp.onExit(() => {
       this.onExit(acp);
-      // Only while no later program of this session has linked it again.
-      if (ownSignInLink && !this.live && (!this.startup || this.startup.acp === acp))
-        dropAgyOwnSignInLink(ownSignInLink);
+      if (ownSignInLink) releaseLink(ownSignInLink);
     });
     this.startup = { acp, models: new Map(), levels: new Map() };
     try {
@@ -1208,6 +1213,24 @@ export class AntigravitySession implements ModelSession {
 /** A turn's cut, read fresh: an abort can arrive while the turn awaits its answer. */
 function cutOf(turn: Running): string | undefined {
   return (turn as { cancel?: { cut?: string } }).cancel?.cut;
+}
+
+/**
+ * How many programs now run in each task folder linked to agy's own token
+ * (`linkAgyOwnSignIn`). Every session of a task shares that folder, and a
+ * renewal starts the next session's program before the last one has exited,
+ * so the link goes only when the last program on it ends.
+ */
+const programsOnLink = new Map<string, number>();
+
+function releaseLink(folder: string): void {
+  const left = (programsOnLink.get(folder) ?? 1) - 1;
+  if (left > 0) {
+    programsOnLink.set(folder, left);
+    return;
+  }
+  programsOnLink.delete(folder);
+  dropAgyOwnSignInLink(folder);
 }
 
 function signedOut(): AntigravityRefusal {

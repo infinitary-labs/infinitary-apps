@@ -453,6 +453,44 @@ describe("an Antigravity crewmate", () => {
     }
   });
 
+  it("keeps the shared folder's link to agy's token while another session of the task still runs", async () => {
+    // Intent: as above. Every session of a task runs in one folder, and a
+    // renewal starts the next session's program before the last has exited:
+    // the earlier program's exit must not take the link from the later one.
+    const home = scratchDir("infinitary-agy-own-home-");
+    const ownToken = join(home, ".gemini", "antigravity-cli", "antigravity-oauth-token");
+    mkdirSync(join(ownToken, ".."), { recursive: true });
+    writeFileSync(ownToken, "agy's own");
+    const homeWas = process.env.HOME;
+    process.env.HOME = home;
+    runAntigravityMultiAccount(false);
+    try {
+      const run = setUp({ turns: [[{ say: "One." }]] });
+      const first = await run.start();
+      await first.prompt("Begin.");
+      const second = await run.start();
+      await second.prompt("Begin.");
+      const linked = join(
+        run.recordDir,
+        "antigravity",
+        "antigravity-cli",
+        "antigravity-oauth-token",
+      );
+      open.splice(open.indexOf(first), 1);
+      first.dispose();
+      await first.closed();
+      expect(realpathSync(linked)).toBe(realpathSync(ownToken));
+      open.splice(open.indexOf(second), 1);
+      second.dispose();
+      await second.closed();
+      await expect.poll(() => existsSync(linked)).toBe(false);
+      expect(readFileSync(ownToken, "utf8")).toBe("agy's own");
+    } finally {
+      runAntigravityMultiAccount(true);
+      process.env.HOME = homeWas;
+    }
+  });
+
   it("tells a Windows crewmate that its commands run in PowerShell and task commands run by name", async () => {
     // Intent: INF-9314 part 2 item 5.
     const win = setUp({ turns: [[{ say: "Ready." }]] }, { platform: "win32" });

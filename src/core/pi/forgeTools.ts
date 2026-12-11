@@ -542,7 +542,7 @@ export function readWorkflowToolFor(mode?: AppToolWordsMode) {
     description: [
       "Read project CI evidence via the app's sign-in. runId alone reads name, state, version, link, attempt and latest-attempt jobs/failures.",
       "A short read watches a running run (up to 3h, 5 runs/task), waking on first failure and completion; end your turn, never sleep or loop (already-read results send no wake).",
-      "Over 100 jobs count omissions.",
+      "Over 100 jobs are read; the answer counts omissions.",
       "jobId reads run/version, steps and numbered log lines from 1-based offset (default 1), up to limit (default 200, max 500) and 20,000 chars (nextOffset continues; lines >2,000 chars clipped; logs >8 MiB refused; offset/limit need jobId).",
       "GitHub runId is an Actions run; GitLab is pipeline/job; Bitbucket is build number and 1-based step.",
       `Find runs via ${appTool("github_read", mode)}: GitHub GET /repos/{owner}/{repo}/actions/runs?head_sha=<full commit id> (untouched main for baseline), GitLab GET /projects/{id}/pipelines?sha=<full commit id>, Bitbucket GET /repositories/{workspace}/{repo_slug}/pipelines?sort=-created_on (match target.commit.hash).`,
@@ -670,7 +670,7 @@ export function githubWriteToolFor(mode?: AppToolWordsMode) {
       file: Type.Optional(
         Type.String({
           description:
-            "Regular working-copy-relative file (never a link); POST sends it without body. GitHub: release upload_url or /repos/{owner}/{repo}/releases/{id}/assets (accepted only on GitHub's upload address, 2 GB cap). GitLab: /projects/{id}/releases/{tag} (package registry, linked on release). Bitbucket: /repositories/{workspace}/{repo_slug}/downloads. Bitbucket DC takes no release file. Your own project sends at once; others are kept.",
+            "Regular working-copy-relative file (never a link); POST sends it without body. GitHub: release upload_url or /repos/{owner}/{repo}/releases/{id}/assets (accepted only on GitHub's upload address, 2 GB cap). GitLab: /projects/{id}/releases/{tag} (package registry, linked on release). Bitbucket: /repositories/{workspace}/{repo_slug}/downloads (goes to the repository's Downloads). Bitbucket DC takes no release file. Your own project sends at once; others are kept.",
         }),
       ),
     }),

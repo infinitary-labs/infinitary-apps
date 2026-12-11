@@ -203,6 +203,7 @@ jobs:
         with:
           node-version: 24
       - uses: ./.github/actions/pnpm
+      - uses: ./.github/actions/electron-download
       - name: Install the test home's packages
         run: |
           home="$RUNNER_TEMP/android-install-home"

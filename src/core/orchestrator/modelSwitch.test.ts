@@ -231,16 +231,32 @@ describe("a switch to another model asked mid-turn", () => {
     expect(revoke).not.toHaveBeenCalled();
   });
 
-  it("Switch now with no turn running, after a quit, switches at once and carries the work on", async () => {
+  it("Switch now with no turn running and nothing waiting on its lane, after a quit, switches at once and carries the work on", async () => {
     const h = await busyTask();
     await h.supervisor.moves.requestMove(h.taskId, { by: "captain", model: key(CODEX) });
     await h.supervisor.disposeAll();
-    h.inbox.resetInFlight();
+    h.inbox.ack(h.inbox.allFor(h.taskId).map((row) => row.id));
     const after = restart(h);
     expect((await after.moves.switchModel(h.taskId, "now")).ok).toBe(true);
-    await vi.waitFor(() => expect(h.opened[1]?.promptCalls.length).toBeGreaterThan(0));
+    await vi.waitFor(() => expect(h.opened[1]?.promptCalls).toHaveLength(1));
     expect(key(h.opened[1]?.modelRef() as never)).toBe(key(CODEX));
+    expect(h.opened[1]?.promptCalls[0]).toContain(CONTEXT_CONTINUE_TEXT);
     expect(h.tasks.get(h.taskId)?.shape?.model_switch).toBeUndefined();
+    await after.disposeAll();
+  });
+
+  // docs/usage.md, "The cost limit": a hold "holds their lanes so nothing new is delivered".
+  it("Switch now on a held lane switches but starts no turn", async () => {
+    const h = await busyTask();
+    await h.supervisor.moves.requestMove(h.taskId, { by: "captain", model: key(CODEX) });
+    await h.supervisor.disposeAll();
+    h.inbox.ack(h.inbox.allFor(h.taskId).map((row) => row.id));
+    const after = restart(h);
+    vi.spyOn(after.facts, "laneHeld").mockImplementation((id) => id === h.taskId);
+    expect((await after.moves.switchModel(h.taskId, "now")).ok).toBe(true);
+    await vi.waitFor(() => expect(h.tasks.get(h.taskId)?.model).toBe(key(CODEX)));
+    await tick();
+    expect(h.opened[1]?.promptCalls).toHaveLength(0);
     await after.disposeAll();
   });
 
@@ -347,7 +363,8 @@ function restart(h: Busy): CrewSupervisor {
 /*
  * Formal verification, bounded check. The rule: a model switch asked while
  * a crewmate's turn runs runs once at a turn's end, or never after Keep,
- * and never cuts a turn short, across a quit.
+ * and never cuts a turn short, across a quit; only Switch now stops a turn,
+ * only while a switch waits, and the new model then carries the work on.
  *
  * Every sequence of up to BOUND events over ask, keep, end (the turn ends
  * and the next one starts), quit (the app quits and starts again, and the
@@ -355,7 +372,9 @@ function restart(h: Busy): CrewSupervisor {
  * the turn only while a switch waits, and whose switch then carries the work
  * on) runs on the real supervisor. After each event the record's model must
  * be the one the rule says, the number of switches must match, and no turn
- * may have been stopped but by Switch now.
+ * may have been stopped but by Switch now. After Switch now's switch, the new
+ * model takes a turn before anyone writes to it: what waits on its lane, or
+ * the carry-on words.
  */
 const BOUND = 4;
 const EVENTS = ["ask", "keep", "end", "quit", "now"] as const;
@@ -411,9 +430,14 @@ async function play(order: Event[]): Promise<void> {
         expect(answer.ok, where(step)).toBe(waiting !== undefined);
         if (waiting !== undefined) stops += 1;
       }
+      const carries = event === "now" && waiting !== undefined;
       crewmate.finishPrompt();
       await settled(h, supervisor);
       turnEnds();
+      if (carries)
+        await vi.waitFor(() =>
+          expect(h.opened.at(-1)?.promptCalls.length, where(step)).toBeGreaterThan(0),
+        );
       await nextTurn(h, () => supervisor.steer.steerCrewmate(h.taskId, "next turn"));
     } else {
       await supervisor.disposeAll();

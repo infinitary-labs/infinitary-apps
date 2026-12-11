@@ -535,12 +535,12 @@ export class TaskMoves {
     return { ok: true, text: `${handle} keeps ${running}; its switch to another model ended.` };
   }
 
-  /** A model as the record names it (`provider/id`), by its Settings name. */
   /** A switch's target as its lines name it, or as another model when the ask named none. */
   private switchTarget(key: string | undefined): string | SaidPart {
     return key ? this.offeringName(key) : saidPart("crewmateModelSwitchAnother");
   }
 
+  /** A model as the record names it (`provider/id`), by its Settings name. */
   private offeringName(key: string | null | undefined, none = "its model"): string {
     if (!key) return none;
     const { provider, id } = parseOfferingKey(key);
@@ -722,7 +722,8 @@ export class TaskMoves {
       this.host.clearSignInCard(taskId);
       this.options.inbox.movedProvider(taskId, { keepCrashHold: ask.keepCrashHold === true });
       const resumed = await this.host.resumeTask(taskId, prepared);
-      if (this.carrying.has(taskId)) this.host.carryOn(resumed);
+      // A held lane (a cost limit, an update, a computer out of reach) takes no new turn.
+      if (this.carrying.has(taskId) && !this.host.laneHeld(taskId)) this.host.carryOn(resumed);
       else if (deliver) this.host.deliverPendingToTask(resumed);
     } catch (caught) {
       // Its computer must be updated before it reopens: the task waits for

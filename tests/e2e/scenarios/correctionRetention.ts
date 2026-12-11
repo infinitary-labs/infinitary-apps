@@ -4,7 +4,8 @@ import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario, ScenarioAnswer, ScenarioRequest } from "../mockProvider";
 import { providerMessages, sinceLastUser } from "../providerRequest";
 
-/** Intent: the accepted project-only offer plumbing, not model recognition.
+/** Intent: the accepted offer plumbing, with a project Keep and an everywhere Keep
+ * (INF-11646's plan, the captain's pick "Two Keep buttons"), not model recognition.
  * This scenario names every scripted captain input and closed answer. No real
  * session text, credentials or live-model judgment appears in its fixtures. */
 export const CORRECTION_PROJECT = {
@@ -12,6 +13,12 @@ export const CORRECTION_PROJECT = {
   name: "Harbor",
   key: "HAR",
 } as const;
+/** The offer's two Keeps: the proposed reach, the project, and everywhere beside it. */
+export const CORRECTION_KEEP_HARBOR = CORRECTION_OFFER_WORDS.keep({
+  kind: "project",
+  name: CORRECTION_PROJECT.name,
+});
+export const CORRECTION_KEEP_EVERYWHERE = CORRECTION_OFFER_WORDS.keep({ kind: "everywhere" });
 export const CORRECTION_CAPTION = "In Harbor, for the next 3 reviews, ask me before adding scope.";
 export const CORRECTION_RULE = "For the next 3 reviews, ask me before adding scope.";
 export const CORRECTION_REVISED =
@@ -88,7 +95,7 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
           return { text: keptProjectDirection(CORRECTION_PROJECT.name, CORRECTION_RULE) };
         }
         if (user.includes(CORRECTION_CAPTION)) return { text: CORRECTION_DELIVERED };
-        if (user.includes(CORRECTION_OFFER_WORDS.keep))
+        if (user.includes(CORRECTION_KEEP_HARBOR) || user.includes(CORRECTION_KEEP_EVERYWHERE))
           return { text: "I am checking the requested project instruction." };
         return undefined;
       }
@@ -101,7 +108,8 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
           return call("correction_case", {
             op: "offer",
             inputId,
-            projectId: CORRECTION_PROJECT.id,
+            reach: CORRECTION_PROJECT.id,
+            secondReach: "everywhere",
             text: CORRECTION_REVISED,
             reply: "I changed the proposed wording.",
             answersMessage: packet.latestWrittenSource?.messageId,
@@ -110,7 +118,8 @@ export function correctionRetention(seen: CorrectionRetentionSeen): Scenario {
           return call("correction_case", {
             op: "offer",
             inputId,
-            projectId: CORRECTION_PROJECT.id,
+            reach: CORRECTION_PROJECT.id,
+            secondReach: "everywhere",
             text: CORRECTION_RULE,
           });
         return call("correction_case", { op: "recover", inputId });

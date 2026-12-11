@@ -69,9 +69,12 @@ export const LEDGER: Ledger = {
       stands("older", "a computer serves app tools as task commands only when its contract lists app-tool-commands; the home's own task channel always can", 1),
     ],
     "src/core/orchestrator/crewSession.ts": [stands("owns", TOOLS_THERE, 10)],
-    "src/core/orchestrator/crewSessions.ts": [
-      stands("owns", "a crewmate's session, its folders, files and tools are made on the computer that runs the task, so the home takes the placed way for another computer", 18),
+    "src/core/orchestrator/crewHandover.ts": [
+      stands("owns", "a crewmate's session, its folders, files and tools are made on the computer that runs the task, so the home takes the placed way for another computer", 2),
       stands("older", "a computer takes hand-over files and source files only where its contract lists the change that adds them", 2),
+    ],
+    "src/core/orchestrator/crewSessions.ts": [
+      stands("owns", "a crewmate's session, its folders, files and tools are made on the computer that runs the task, so the home takes the placed way for another computer", 16),
       stands("older", "a crewmate is told of the app's own search tool only where its computer's contract has the change that adds it", 1),
     ],
     "src/core/orchestrator/customConnection.ts": [
@@ -500,12 +503,15 @@ export const LEDGER: Ledger = {
       },
       reads: {
         "src/core/browser/homeBrowsers.ts": [stands("owns", OWN_POLICY, 3)],
-        "src/core/dispatcher.ts": [stands("owns", SETTINGS_ROWS, 2)],
+        "src/core/dispatcher.ts": [stands("owns", SETTINGS_ROWS, 2), stands("owns", OWN_POLICY, 1)],
+        "src/core/index.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/integrations/homeIntegrations.ts": [stands("owns", OWN_POLICY, 1)],
-        "src/core/services.ts": [stands("owns", OWN_POLICY, 3)],
+        "src/core/services.ts": [stands("owns", OWN_POLICY, 4)],
         "src/core/settingsChannels.ts": [merges("policy-shape", 2)],
         "src/core/sharing/homeSharing.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/usageReport/homeUsageReport.ts": [stands("owns", OWN_POLICY, 2)],
+        "src/main/app.ts": [stands("owns", OWN_POLICY, 1)],
+        "src/main/shellHomeNetwork.ts": [stands("owns", OWN_POLICY, 1)],
       },
     },
   },

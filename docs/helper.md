@@ -4,6 +4,12 @@ How the app runs a home's work on another computer - a Mac or a Linux computer -
 It is the app itself, started in a mode of its own; it joins the home as a Mac (`mac`, which may also control the home from Infinitary opened there), or as another user on the home's own Mac, which only runs work (`work`, `docs/devices.md`), and dials it over the connection as its work (`docs/connection.md`).
 Its words in Terminal are the design skill's `components/devices/AddAMac`; a person never reads the word helper, which the code uses for this part.
 
+When the administrator sets `disableRemoteAccess`, this computer refuses `work join`, an interactive `work run`, and remote setup and maintenance commands.
+An installed background run waits without network activity until the policy lifts.
+A live policy change closes the work run’s device sockets and stops its standby peers immediately, without removing enrollment.
+It refuses new remote steps and cancels remote preparation.
+A local update, rejoin, restart, removal or home move already under way finishes.
+
 ## What it is
 
 - **The app's own executable, started as `<app> work <command> ...`.**
@@ -234,7 +240,7 @@ The home does only what its captain chose there - adding it by a click, and upda
 
 ## In the background
 
-Once joined, the computer's own service manager starts `<app> work run` as that user whenever they are logged in, including while another user is at the screen (captain's pick on FI3-673): launchd on a Mac, that user's own systemd on Linux, and that user's own Task Scheduler on Windows.
+Once joined, the computer's own service manager starts `<app> work run --background` as that user whenever they are logged in, including while another user is at the screen (captain's pick on FI3-673): launchd on a Mac, that user's own systemd on Linux, and that user's own Task Scheduler on Windows.
 One seam sets it up, stops and starts its run, says whether it runs and takes it away (`startInBackground`, `stopInBackground`, `pauseInBackground`, `resumeInBackground`, `backgroundState`; `src/core/helper/background.ts`), with an adapter for each manager; the app picks one by its system (`workContext`, `src/main/workContext.ts`).
 The program it starts is the one that started the join - this computer's own app for another user here, the kept copy in `app/` on another computer, a Mac's bundle or a Linux AppImage (`fetchedLauncher`) - as it starts again past its next update (`appLauncher`, `src/core/helper/launcher.ts`): a Mac's app or a Linux package's own program, never the Ubuntu, Fedora or Arch package's launcher, which the person's own starts use (`docs/linux-packages.md`, "The sandbox"), the AppImage file rather than the folder its runtime mounted for one run, and on NixOS the command its profile puts on the search path rather than one version's place in the store.
 A removal that could not finish keeps the agent, which runs again and finishes it (below, "Removed").
@@ -283,7 +289,7 @@ Chromium chooses its platform once, at its start, before the app's code runs, an
 A computer whose search path holds no systemctl sets nothing up in the background: its work runs only while someone runs `work run`.
 
 **On Windows** it is a task in that user's own Task Scheduler under the same label, `com.getinfinitary.infinitary.work` (`.dev.work` for the development flavor), whose file the join writes in the data folder as UTF-16 and registers with `schtasks /Create /XML` (`workTaskXml`, `src/core/helper/windowsTask.ts`), as the command's own task is (`docs/run.md`, "On Windows").
-It runs `<app> work run` as that user in their signed-in session (`InteractiveToken`), with no administrator (`LeastPrivilege`), at the priority of an app the person started, with no time limit (INF-4260's plan, piece 10, the captain's pick: "While you are signed in to Windows, as on a Mac.
+It runs `<app> work run --background` as that user in their signed-in session (`InteractiveToken`), with no administrator (`LeastPrivilege`), at the priority of an app the person started, with no time limit (INF-4260's plan, piece 10, the captain's pick: "While you are signed in to Windows, as on a Mac.
 It needs no administrator.").
 It starts at their sign-in, and the join runs it at once (`schtasks /Run`).
 Task Scheduler's own restart on failure does not start a program that ended again, so the task also repeats every minute with no end (`WORK_TASK_AGAIN`), and Task Scheduler starts nothing while its run still goes (`IgnoreNew`): a run that crashed, or ended with 75 for an update, starts again within a minute, and only while that user is signed in, since its session is the task's only one.
@@ -773,7 +779,7 @@ A home opens one for a task whose record names this computer (`task_execution.de
   - **Off the shared file pool.**
     The thread calls the file system itself, so 30 tasks waiting on a sync hold up no other file read in the helper.
   - **On disk before it is sent.**
-    `SessionHost` sends the home only events the thread has said are synced, so after a power loss this computer never numbers an event the home already holds.
+    `SessionHostOutbox` sends the home only events the thread has said are synced, so after a power loss this computer never numbers an event the home already holds.
     An order's answer goes once the events it recorded are synced and asked of the home, so the home reads the answer with what came before it.
     A trim keeps the newest event's line even when the home keeps it, since `state.json` is saved unsynced and may come back older after a power loss; older helpers read past that line as kept.
   - **A failed write** is taken back and tried again a second later, so no line is written twice, and nothing that waits for the outbox waits for its retry; a thread that stops on its own is started again with every write not yet done.
@@ -1189,6 +1195,7 @@ An explicit computer stays the captain's choice; Automatic chooses separately fo
   A merge card's fact strip names no computer: the card's top line already says where its author's session runs (INF-3709's plan).
 - **The Tasks row, the summary and the status.**
   A task another computer runs carries where on the board, in words (`TaskView.place`, `TaskPlacement.taskPlace`): where it started, or where it would start now, and `reach` (`in-reach`, `connecting`, `reconnecting` or `out-of-reach`) while open or underway work's computer is not in reach.
+  Its `name` and `where` are English, beside the same place as facts (`place.said`, `SignInPlace.said`), which the window words as it presents a task (`wordedTaskPlace`) and the phone as it reads the board (`PhoneTask.Place`), so the row's label, the summary and the status read in the reader's language (`docs/i18n.md`, "Saved facts").
   A computer that is connected while the home is not yet caught up with the task - its roster not yet read after either side restarted, the task's conversation still opening here, or events there the home has not taken in - is in reach, and the place carries since when it has been catching up (`place.catchingUpSince`, `PlacedSessions.catchingUpSince`): from the contact that brought the computer back, or from when the conversation began opening here, whichever is later.
   Its Tasks row names neither its project nor the place (`rowTrailing`); it ends only with why its computer cannot take work now: "out of reach" in `--warn`, "connecting" in `--fg-3` with no warn mark while its connection is being made (`place.reach`: `connecting`, or anything but `in-reach` for out of reach), "catching up" in `--fg-3` with no warn mark while it catches up, "updating" in `--fg-3` with no warn mark while Infinitary there is updated (`place.updating`, `docs/devices.md`, "Updating"), or "takes no new work" while the computer is connected on an older Infinitary (`place.noNewWork`).
   Those words take only their own width and a long title never cuts them; the row's accessible label still names the project and the place.

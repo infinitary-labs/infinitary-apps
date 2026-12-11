@@ -407,7 +407,7 @@ export function runRepetitions(
 
 /**
  * The selector's own checks: the reader round runs them before its other files, in a Vitest run of their own, so a
- * selection the selector got wrong fails in seconds rather than after the rest of the round (INF-11899's part d).
+ * selection the selector got wrong fails before the rest of the round runs (INF-11899's part d).
  */
 export const SELECTOR_GATES = ["tests/mac-unit-gates.test.ts", "tests/unit-reach.test.ts"];
 

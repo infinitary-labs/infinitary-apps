@@ -465,6 +465,20 @@ describe("the home's connection", () => {
     });
   });
 
+  it("keeps from a phone's last hello whether its app can approve secret uses", async () => {
+    const at = await home();
+    const grant = await at.join("view", "Pocket");
+    const row = () => at.pairing.list().find((device) => device.id === grant.deviceId);
+    const listing = ["android-system", "phone-secret-approvals"];
+    await (await connectClient(grant, { system: { system: "android" }, changes: listing })).close();
+    await expect.poll(row).toMatchObject({ system: "android", approvesSecrets: true });
+    // An app from before the change says nothing of it, and the row stops saying it.
+    await (
+      await connectClient(grant, { system: { system: "android" }, changes: ["android-system"] })
+    ).close();
+    await expect.poll(row).not.toHaveProperty("approvesSecrets");
+  });
+
   it("welcomes a join that dials only to hear the home's name, and hears nothing of it as that computer", async () => {
     const at = await home({ name: () => "MacBook Pro" });
     const grant = await at.join("work", "Mini");

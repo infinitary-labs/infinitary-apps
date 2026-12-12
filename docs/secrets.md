@@ -755,6 +755,10 @@ Each signed use then gets its own proof, bound to its request and digest and spe
 The rows start oldest first as a press on the card starts them, and every unticked row ends `denied`.
 InfinitaryKit's `Fixtures/secrets-rows.json` holds three real home challenges the phone signed once, which `approvals.test.ts` checks with the home's verifier, and `approvals.rows.test.ts` runs every signed list and every sent list of up to three uses through the real `RemoteApprovals`.
 
+A phone shows Approves secret uses in Settings -> Devices only when its app can offer a key.
+An iPhone does in every build; an Android phone does when its last hello listed `phone-secret-approvals`, which the home keeps on the phone's device row as `approvesSecrets` (`devices/secret-approvals.json`), and a view that does not list the change is sent the row without it.
+An Android phone whose app did not list it keeps the switch only while it is set up to approve or is being asked, so Stop approvals stays reachable; `approvesSecretUses` (`src/shared/devices.ts`) holds the rule, and an enrolled key's device passes `engaged` there.
+
 A paired view reaches this through three channels, answered in `SecretsSettings` by `SecretRemoteDecisions` (`remoteDecisions.ts`), except `inf:secrets:enroll`, which `SecretEnrollments` (`enrollments.ts`) answers with `inf:secrets:enroll-confirm`, and signs a bring that hands kept keys to its program through a fourth, `inf:secrets:bring` ("Bringing secrets from another tool"):
 
 - `inf:secrets:approvals` reads one device's enrollment and the uses waiting now, described as their approval cards describe them; a use's challenge goes only to an enrolled device.

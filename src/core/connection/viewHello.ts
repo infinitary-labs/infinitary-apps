@@ -23,6 +23,7 @@ import {
   OWN_COLOR_THEMES,
   PACKAGE_INSTALL_ORDER,
   PACKAGE_KEPT_COPY,
+  PHONE_SECRET_APPROVALS,
   PHONE_TAILSCALE,
   REMOTE_ALLOW_LIST,
   SETTINGS_CURRENT,
@@ -141,6 +142,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, COMPUTER_TAILNET) ? [] : ["tailscaleCaller"]),
     // A phone's own Tailscale, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, PHONE_TAILSCALE) ? [] : ["phoneTailscale"]),
+    // Whether a phone's app can approve secret uses, which an older view's strict device list cannot read.
+    ...(listsChange(hello.changes, PHONE_SECRET_APPROVALS) ? [] : ["approvesSecrets"]),
     ...(listsChange(hello.changes, PACKAGE_KEPT_COPY) ? [] : ["keepsOwnCopy"]),
     // A computer's switches, which an older view's strict device list cannot read; it reads the narrower kind instead.
     ...(listsChange(hello.changes, DEVICE_ABILITIES_CHANGE) ? [] : ["abilities"]),

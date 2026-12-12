@@ -19,6 +19,8 @@ export type SaidSystem = {
   system?: DeviceSystem;
   chip?: DeviceChip;
   automaticStartup?: AutomaticStartup;
+  /** A phone's hello listed `phone-secret-approvals`, or did not (`PairingApprovingPhones`). */
+  approvesSecrets?: boolean;
 };
 
 /**

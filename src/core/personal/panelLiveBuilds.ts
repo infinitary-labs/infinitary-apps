@@ -15,6 +15,7 @@ import {
   workingTree,
   writeCommittedTree,
 } from "./liveWorkspace";
+import { PanelRecovery } from "./panelRecovery";
 import type { PersonalExtensionsOptions } from "./personalExtensionsOptions";
 
 /** What a live turn's commit did, for the task's timeline. */
@@ -162,6 +163,13 @@ export class PanelLiveBuilds {
           panels: touched,
           namingRule: this.host.options.namingRule?.() ?? null,
         });
+        if (commit.committed) {
+          for (const id of touched) {
+            await new PanelRecovery(this.host.options.cacheRoot, id)
+              .unselect()
+              .catch((error) => this.host.log(errorText(error)));
+          }
+        }
         return { touched, findings, commit };
       })
       .finally(() => this.committing.splice(this.committing.indexOf(taskId), 1));

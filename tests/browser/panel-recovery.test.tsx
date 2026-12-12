@@ -9,19 +9,25 @@ import { openSize, openWindow } from "./window";
 /**
  * Settings -> Panels recovery row (issue #312): a broken personal panel offers
  * Use last working version from the keyboard, switches to Undo without dropping
- * focus, prevents duplicate requests while in flight, and reports save failure.
+ * focus, prevents duplicate requests while in flight, reports save failure, and
+ * moves focus to the next recovery button or panel row when Undo removes a row.
  */
 
 const VERSION = "0123456789abcdef";
+const OTHER_VERSION = "fedcba9876543210";
 
-function tokyo(recovery?: { version: string; selected: boolean }): PersonalExtensionView {
+function panelView(
+  id: string,
+  title: string,
+  recovery?: { version: string; selected: boolean },
+): PersonalExtensionView {
   return {
-    id: "tokyo",
+    id,
     source: "yours",
     by: null,
-    title: "Tokyo",
+    title,
     placement: { x: "left", y: "top" },
-    order: 0,
+    order: id === "tokyo" ? 0 : 1,
     size: "content",
     present: recovery?.selected === true,
     ownPresence: false,
@@ -41,15 +47,21 @@ function tokyo(recovery?: { version: string; selected: boolean }): PersonalExten
   };
 }
 
-const recoverySection = () => document.querySelector<HTMLElement>('[data-recovery="tokyo"]');
-const recoveryButton = () =>
-  document.querySelector<HTMLButtonElement>('[data-recovery="tokyo"] button');
+const recoverySection = (id: string) =>
+  document.querySelector<HTMLElement>(`[data-recovery="${id}"]`);
+const recoveryButton = (id: string) =>
+  document.querySelector<HTMLButtonElement>(`[data-recovery="${id}"] button`);
 
-test("Settings -> Panels recovers and undoes from keyboard, keeps focus while busy and reports failures", async () => {
+test("Settings -> Panels recovers and undoes from keyboard, keeps focus while busy and restores focus on unmount", async () => {
   const home = subscribed(freshHome());
   const bridge = fakeBridge({
     ...home,
-    "inf:plugins:personal:list": { extensions: [tokyo({ version: VERSION, selected: false })] },
+    "inf:plugins:personal:list": {
+      extensions: [
+        panelView("tokyo", "Tokyo", { version: VERSION, selected: false }),
+        panelView("london", "London", { version: OTHER_VERSION, selected: true }),
+      ],
+    },
   });
 
   const resolvers: ((value: boolean) => void)[] = [];
@@ -70,10 +82,10 @@ test("Settings -> Panels recovers and undoes from keyboard, keeps focus while bu
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
   await userEvent.click(page.getByRole("tab", { name: m.panelSettingsPanels(), exact: true }));
 
-  await expect.poll(recoverySection).not.toBeNull();
-  expect(recoverySection()?.textContent).toContain(m.settingsPanelsRecovery());
+  await expect.poll(() => recoverySection("tokyo")).not.toBeNull();
+  expect(recoverySection("tokyo")?.textContent).toContain(m.settingsPanelsRecovery());
 
-  const button = recoveryButton();
+  const button = recoveryButton("tokyo");
   if (!button) throw new Error("missing recovery button");
   expect(button.textContent).toBe(m.settingsPanelsRecover());
 
@@ -84,25 +96,30 @@ test("Settings -> Panels recovers and undoes from keyboard, keeps focus while bu
   await expect
     .poll(() => bridge.requests("inf:plugins:recover"))
     .toEqual([["tokyo", VERSION, true]]);
-  await expect.poll(() => recoveryButton()?.getAttribute("aria-disabled")).toBe("true");
+  await expect.poll(() => recoveryButton("tokyo")?.getAttribute("aria-disabled")).toBe("true");
   expect(document.activeElement).toBe(button);
 
   await userEvent.keyboard("{Enter}");
   expect(bridge.requests("inf:plugins:recover")).toHaveLength(1);
 
   resolvers.shift()?.(false);
-  await expect.poll(() => recoverySection()?.textContent ?? "").toContain(m.settingsSaveFailed());
-  await expect.poll(() => recoveryButton()?.getAttribute("aria-disabled")).toBeNull();
+  await expect
+    .poll(() => recoverySection("tokyo")?.textContent ?? "")
+    .toContain(m.settingsSaveFailed());
+  await expect.poll(() => recoveryButton("tokyo")?.getAttribute("aria-disabled")).toBeNull();
 
   nextResult = "true";
   await userEvent.keyboard("{Enter}");
   await expect.poll(() => bridge.requests("inf:plugins:recover")).toHaveLength(2);
   bridge.push("inf:plugins:personal", {
-    extensions: [tokyo({ version: VERSION, selected: true })],
+    extensions: [
+      panelView("tokyo", "Tokyo", { version: VERSION, selected: true }),
+      panelView("london", "London", { version: OTHER_VERSION, selected: true }),
+    ],
   });
-  await expect.poll(() => recoveryButton()?.textContent).toBe(m.settingsPanelsUndo());
-  expect(recoverySection()?.textContent).toContain(m.settingsPanelsRecovered());
-  expect(recoverySection()?.textContent).not.toContain(m.settingsSaveFailed());
+  await expect.poll(() => recoveryButton("tokyo")?.textContent).toBe(m.settingsPanelsUndo());
+  expect(recoverySection("tokyo")?.textContent).toContain(m.settingsPanelsRecovered());
+  expect(recoverySection("tokyo")?.textContent).not.toContain(m.settingsSaveFailed());
 
   nextResult = "reject";
   await userEvent.keyboard("{Enter}");
@@ -113,11 +130,29 @@ test("Settings -> Panels recovers and undoes from keyboard, keeps focus while bu
       ["tokyo", VERSION, true],
       ["tokyo", VERSION, false],
     ]);
-  await expect.poll(() => recoverySection()?.textContent ?? "").toContain(m.settingsSaveFailed());
+  await expect
+    .poll(() => recoverySection("tokyo")?.textContent ?? "")
+    .toContain(m.settingsSaveFailed());
 
   nextResult = "true";
   await userEvent.keyboard(" ");
   await expect.poll(() => bridge.requests("inf:plugins:recover")).toHaveLength(4);
-  bridge.push("inf:plugins:personal", { extensions: [tokyo(undefined)] });
-  await expect.poll(recoverySection).toBeNull();
+  bridge.push("inf:plugins:personal", {
+    extensions: [
+      panelView("tokyo", "Tokyo", undefined),
+      panelView("london", "London", { version: OTHER_VERSION, selected: true }),
+    ],
+  });
+  await expect.poll(() => recoverySection("tokyo")).toBeNull();
+  await expect.poll(() => document.activeElement).toBe(recoveryButton("london"));
+
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => bridge.requests("inf:plugins:recover")).toHaveLength(5);
+  bridge.push("inf:plugins:personal", {
+    extensions: [panelView("tokyo", "Tokyo", undefined), panelView("london", "London", undefined)],
+  });
+  await expect.poll(() => recoverySection("london")).toBeNull();
+  await expect
+    .poll(() => document.activeElement)
+    .toBe(document.querySelector('[data-panels-row="london"]'));
 });

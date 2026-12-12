@@ -526,6 +526,6 @@ This cache starts empty and belongs to `PanelRecovery`, which forgets the choice
 A compile failure still leaves the panel off the rail by default.
 When a saved drawing exists, Settings → Panels offers Use last working version.
 The home recompiles the saved sources, checks the hash against the offered version and records the selection only after both checks pass.
-The selection stays through a restart until Undo returns to the working files, even if they still fail.
+The selection stays through a restart and manual edits until Undo returns to the working files, even if they still fail, or until a crewmate's turn commit lands a new version of that panel.
 Neither action changes the panel's files, manifest, permissions, store or background code.
 Drafts, placed builds, installed panels and runbook panels follow their own paths and never take this choice.

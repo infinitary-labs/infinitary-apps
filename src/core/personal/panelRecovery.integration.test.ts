@@ -2,6 +2,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { disposeRuntimes, harness, PANEL } from "../../../tests/helpers/personalExtensionsHarness";
+import { compilePersonalModule, PersonalCompileError } from "./compiler";
 import { PersonalExtensions } from "./personalExtensions";
 
 afterEach(disposeRuntimes);
@@ -53,6 +54,20 @@ it("recompiles only the chosen drawing, keeps the draft and undoes across restar
       expect(readFileSync(saved, "utf8")).toBe(before);
       expect(clock().frame).toBeNull();
     }
+    await expect(
+      compilePersonalModule({
+        extensionId: "clock",
+        extensionDir: join(dir, version),
+        kind: "panel",
+        cacheRoot: h.cacheRoot,
+        expectedHash: version,
+      }),
+    ).rejects.toSatisfy(
+      (error: unknown) =>
+        error instanceof PersonalCompileError &&
+        error.file === "clock/panel.tsx" &&
+        !error.file.includes(h.cacheRoot),
+    );
     writeFileSync(source, "export const city=2;");
     expect(await service.recover("clock", version, true)).toBe(true);
     expect(clock()).toMatchObject({
@@ -131,6 +146,40 @@ it("refuses recovery while a live task builds, and forgets recovery state on rem
     const removed = await service.remove("clock");
     expect(removed.removed).toBe(true);
     expect(existsSync(recoveryDir)).toBe(false);
+  } finally {
+    service.dispose();
+  }
+});
+
+it("clears recovery selection when a crewmate turn commits a new version of the panel", async () => {
+  const h = await harness();
+  h.write("clock/manifest.json", '{"title":"Clock"}');
+  h.write("clock/panel.tsx", `import "./city";\n${PANEL}`);
+  h.write("clock/city.ts", "export const city=1;");
+  const service = await PersonalExtensions.start({ ...h, watch: false });
+  try {
+    const version = service.snapshot().extensions.find((p) => p.id === "clock")?.frame?.version;
+    if (!version) throw new Error("missing working version");
+    rmSync(join(h.workspaceDir, "clock/city.ts"));
+    await service.refresh();
+    expect(await service.recover("clock", version, true)).toBe(true);
+    expect(service.snapshot().extensions.find((p) => p.id === "clock")?.recovery).toEqual({
+      version,
+      selected: true,
+    });
+
+    service.beginLiveTask("task-fix");
+    h.write("clock/city.ts", "export const city=5;");
+    const result = await service.commitTurn("task-fix", "Fix clock helper");
+    expect(result.committed).toBe(true);
+    expect(result.touched).toContain("clock");
+    service.endLiveTask("task-fix");
+    await service.refresh();
+
+    const updated = service.snapshot().extensions.find((p) => p.id === "clock");
+    expect(updated?.frame).not.toBeNull();
+    expect(updated?.frame?.version).not.toBe(version);
+    expect(updated?.recovery).toBeUndefined();
   } finally {
     service.dispose();
   }

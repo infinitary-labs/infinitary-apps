@@ -183,7 +183,11 @@ export async function compilePersonalModule(options: CompileOptions): Promise<Co
   const hash = contentHash(options.kind, ordered);
   if (options.expectedHash !== undefined && options.expectedHash !== hash) {
     // i18n-exempt: compiler diagnostic for the panel log and the agent; Settings shows its own refusal.
-    throw new PersonalCompileError(options.extensionId, entry, "saved panel version changed");
+    throw new PersonalCompileError(
+      options.extensionId,
+      `${options.extensionId}/${PERSONAL_ENTRY_FILES[options.kind]}`,
+      "saved panel version changed",
+    );
   }
   const outputDir = join(options.cacheRoot, options.extensionId, hash);
   const entryPath = join(outputDir, outputName(relativeInside(extensionRoot, entry)));

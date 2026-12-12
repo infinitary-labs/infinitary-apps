@@ -41,6 +41,11 @@ While a row asks, it does not drag.
 A ghost `Button` sm "Reset to defaults" at the section's end, disabled while a reset would change nothing saved: every panel already sits where it asks to be and no More pick or older saved place is left.
 A first click arms it as a danger `Button` "Confirm reset", and leaving it disarms it; the second puts every panel back in the slot and order it asks for, and leaves each shown, hidden, open or collapsed as it was.
 
+**A panel that cannot load.**
+Above the rails, a Settings row names the personal panel and says its files stay as they are.
+A secondary small button offers Use last working version, then Undo in the same place while that version is selected.
+When Undo removes the row because the current files now load, focus moves to the next recovery button, else to that panel's row.
+
 ## Removing a panel while Your panels is off
 
 Settings → General shows the titles of your own and added panels immediately below the off switch's explanation, including in safe mode.
@@ -49,7 +54,3 @@ The row becomes the same question as in Settings → Panels, with Cancel focused
 After Cancel, focus returns to that row's Remove button; after removal it moves to the next Remove button, the preceding one, or the switch if the list is empty.
 The question says when saved data stays with another panel, and closes if the listed panel disappears or its identifying details change.
 There are no switches or drag handles in this list: none of these panels is running.
-
-**A panel that cannot load.**
-Above the rails, a Settings row names the personal panel and says its files stay as they are.
-A secondary small button offers Use last working version, then Undo in the same place while that version is selected.

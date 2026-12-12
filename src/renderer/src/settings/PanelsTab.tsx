@@ -294,7 +294,14 @@ export function PanelsTab() {
       >
         {PANELS_WORDS.intro}
       </p>
-      <PanelRecoveryRows />
+      <PanelRecoveryRows
+        onFocusPanel={(id) => {
+          const target = order.includes(id) ? id : (order[0] ?? null);
+          if (!target) return;
+          setFocused(target);
+          focusRow(target);
+        }}
+      />
       <div
         data-panels-rails=""
         style={{

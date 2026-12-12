@@ -78,6 +78,13 @@ export class PanelRecovery {
     return true;
   }
 
+  /** A crewmate commit takes over from a selected recovery drawing while keeping the backup sources. */
+  async unselect(): Promise<void> {
+    const state = await this.read();
+    if (!state?.selected) return;
+    await this.write({ version: state.version, selected: false });
+  }
+
   clear(): Promise<void> {
     return rm(this.dir, { recursive: true, force: true });
   }

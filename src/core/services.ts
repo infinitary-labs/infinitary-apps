@@ -887,8 +887,9 @@ export async function createServices(
     },
     recordUsage,
   });
-  // The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md),
-  // reading each computer's accounts through the port once it is built below.
+  // The crew's pictures from a Codex plan or Grok subscription, from the Image generation
+  // list (docs/image-generation.md), reading each computer's accounts through the port once it
+  // is built below.
   let imageSignIns: (machineId: string) => SignInsNow | null = () => null;
   const images = new HomeImages({
     choice: () => settings.getImageGeneration(),

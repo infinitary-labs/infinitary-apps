@@ -1335,6 +1335,13 @@
     <string name="cardStandingStripLead">%1$s demande aussi à votre second de garder ceci comme consigne permanente pour ce projet</string>
     <string name="cardStandingStripNote">Les écritures suivantes qu’elle couvre partent sans vous demander. Demandez à votre second de la retirer.</string>
     <string name="cardStandingYes">Oui, et de façon permanente</string>
+    <string name="cardStuckTurnBacklog">Remettre en attente</string>
+    <string name="cardStuckTurnCalls">Il attend : %1$s.</string>
+    <string name="cardStuckTurnChoices">Interrompre et relancer arrête le tour et lui dit de finir ou de dire ce qui le bloque. Remettre en attente le met de côté avec son travail conservé jusqu’à ce que vous le lanciez. Abandonner le termine et jette son travail. Pour tout le reste, répondez ici.</string>
+    <string name="cardStuckTurnDiscard">Abandonner</string>
+    <string name="cardStuckTurnInterrupt">Interrompre et relancer</string>
+    <string name="cardStuckTurnOpening">Son tour est toujours en cours, mais il n’a produit aucun événement depuis %1$s. Votre second a été prévenu et rien ne l’a fait avancer depuis.</string>
+    <string name="cardStuckTurnTitle">%2$s n’a eu aucun événement depuis %1$s</string>
     <string name="cardTabStripLabel">Carte de la tâche</string>
     <string name="cardThreadAddFiles">Ajouter des fichiers à cette réponse</string>
     <string name="cardThreadCard">carte</string>

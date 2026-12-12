@@ -632,7 +632,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         Type.Unsafe<HoldParam | null>({
           anyOf: [{ type: "object", additionalProperties: true }, { type: "null" }],
           description:
-            "Hold started idle work for time, an outside event or an app update no message can speed. Fields, wake rules and when a wait is a link instead: the delivery guide. null lifts it.",
+            "Hold started idle work for time, an outside event or an app update no message can speed, or a running turn until its expected end. Fields, wake rules and when a wait is a link instead: the delivery guide. null lifts it.",
         }),
       ),
       take_back_yes: Type.Optional(

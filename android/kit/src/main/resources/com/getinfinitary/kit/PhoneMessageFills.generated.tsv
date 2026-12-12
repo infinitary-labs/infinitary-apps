@@ -1088,6 +1088,13 @@ cardStallPullRequest	pullRequest
 cardStandingStripLead	button	
 cardStandingStripNote		
 cardStandingYes		
+cardStuckTurnBacklog		
+cardStuckTurnCalls	calls	
+cardStuckTurnChoices		
+cardStuckTurnDiscard		
+cardStuckTurnInterrupt		
+cardStuckTurnOpening	duration	
+cardStuckTurnTitle	duration,title	
 cardTabStripLabel		
 cardThreadAddFiles		
 cardThreadCard		

@@ -435,7 +435,6 @@ export class CrewStarts {
       lastEventAt: this.core.now(),
       turnStartedAt: this.core.now(),
       quietLevel: 0,
-      wallClockEscalated: false,
       openCalls: new Map(),
       unreadSteers: [],
       queuedSteers: [],

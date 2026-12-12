@@ -1094,6 +1094,13 @@ public enum PhoneMessages {
     public static func `cardStandingStripLead`(`button`: String) -> String { PhoneWords.format("cardStandingStripLead", [`button`]) }
     public static func `cardStandingStripNote`() -> String { PhoneWords.format("cardStandingStripNote", []) }
     public static func `cardStandingYes`() -> String { PhoneWords.format("cardStandingYes", []) }
+    public static func `cardStuckTurnBacklog`() -> String { PhoneWords.format("cardStuckTurnBacklog", []) }
+    public static func `cardStuckTurnCalls`(`calls`: String) -> String { PhoneWords.format("cardStuckTurnCalls", [`calls`]) }
+    public static func `cardStuckTurnChoices`() -> String { PhoneWords.format("cardStuckTurnChoices", []) }
+    public static func `cardStuckTurnDiscard`() -> String { PhoneWords.format("cardStuckTurnDiscard", []) }
+    public static func `cardStuckTurnInterrupt`() -> String { PhoneWords.format("cardStuckTurnInterrupt", []) }
+    public static func `cardStuckTurnOpening`(`duration`: String) -> String { PhoneWords.format("cardStuckTurnOpening", [`duration`]) }
+    public static func `cardStuckTurnTitle`(`duration`: String, `title`: String) -> String { PhoneWords.format("cardStuckTurnTitle", [`duration`, `title`]) }
     public static func `cardTabStripLabel`() -> String { PhoneWords.format("cardTabStripLabel", []) }
     public static func `cardThreadAddFiles`() -> String { PhoneWords.format("cardThreadAddFiles", []) }
     public static func `cardThreadCard`() -> String { PhoneWords.format("cardThreadCard", []) }
@@ -8497,6 +8504,13 @@ extension PhoneWords {
         "cardStandingStripLead": ["button"],
         "cardStandingStripNote": [],
         "cardStandingYes": [],
+        "cardStuckTurnBacklog": [],
+        "cardStuckTurnCalls": ["calls"],
+        "cardStuckTurnChoices": [],
+        "cardStuckTurnDiscard": [],
+        "cardStuckTurnInterrupt": [],
+        "cardStuckTurnOpening": ["duration"],
+        "cardStuckTurnTitle": ["duration", "title"],
         "cardTabStripLabel": [],
         "cardThreadAddFiles": [],
         "cardThreadCard": [],

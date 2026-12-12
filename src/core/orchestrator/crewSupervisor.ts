@@ -788,6 +788,8 @@ export class CrewSupervisor {
     this.holdRules = new HoldRules({
       tasks: options.tasks,
       sweep: () => void this.watch.sweepGates(this.now()),
+      holdTurn: (taskId, hold) => this.watch.holdTurn(taskId, hold),
+      liftTurnHold: (taskId) => this.watch.liftTurnHold(taskId),
       endHold: (taskId, ruleId, events) => this.ladder.endHoldOnEvent(taskId, ruleId, events),
       endUpdateHold: (taskId, installed) =>
         this.ladder.endHoldOnEvent(taskId, undefined, installed),

@@ -469,7 +469,8 @@ export class CrewTurns {
       this.core.options.tasks.turns.steerSender(task.id, id),
     );
     task.quietLevel = 0;
-    task.wallClockEscalated = false;
+    task.quietWokeAt = undefined;
+    task.turnHold = undefined;
     this.clearWait(task);
     // A quiet look (docs/report-sort.md, "The quiet look") leaves the task as
     // it was: its idle episode, its check-back and the gate that times it,

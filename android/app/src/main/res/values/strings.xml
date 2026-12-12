@@ -1274,6 +1274,13 @@
     <string name="cardStandingStripLead">%1$s also asks your first mate to keep this as a standing direction for this project</string>
     <string name="cardStandingStripNote">Later writes it covers go without asking you. Ask your first mate to take it back.</string>
     <string name="cardStandingYes">Yes, and make it standing</string>
+    <string name="cardStuckTurnBacklog">Back to backlog</string>
+    <string name="cardStuckTurnCalls">It is waiting on: %1$s.</string>
+    <string name="cardStuckTurnChoices">Interrupt and nudge stops the turn and tells it to finish or say what is in its way. Back to backlog parks it with its work kept until you start it. Discard ends it and throws its work away. For anything else, reply here.</string>
+    <string name="cardStuckTurnDiscard">Discard</string>
+    <string name="cardStuckTurnInterrupt">Interrupt and nudge</string>
+    <string name="cardStuckTurnOpening">Its turn is still running, but it has produced no events for %1$s. Your first mate was told and nothing has moved it since.</string>
+    <string name="cardStuckTurnTitle">%2$s has had no events for %1$s</string>
     <string name="cardTabStripLabel">Task card</string>
     <string name="cardThreadAddFiles">Add files to this reply</string>
     <string name="cardThreadCard">card</string>

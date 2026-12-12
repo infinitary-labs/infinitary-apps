@@ -1028,6 +1028,13 @@
 "cardStandingStripLead" = "%1$@ also asks your first mate to keep this as a standing direction for this project";
 "cardStandingStripNote" = "Later writes it covers go without asking you. Ask your first mate to take it back.";
 "cardStandingYes" = "Yes, and make it standing";
+"cardStuckTurnBacklog" = "Back to backlog";
+"cardStuckTurnCalls" = "It is waiting on: %1$@.";
+"cardStuckTurnChoices" = "Interrupt and nudge stops the turn and tells it to finish or say what is in its way. Back to backlog parks it with its work kept until you start it. Discard ends it and throws its work away. For anything else, reply here.";
+"cardStuckTurnDiscard" = "Discard";
+"cardStuckTurnInterrupt" = "Interrupt and nudge";
+"cardStuckTurnOpening" = "Its turn is still running, but it has produced no events for %1$@. Your first mate was told and nothing has moved it since.";
+"cardStuckTurnTitle" = "%2$@ has had no events for %1$@";
 "cardTabStripLabel" = "Task card";
 "cardThreadAddFiles" = "Add files to this reply";
 "cardThreadCard" = "card";

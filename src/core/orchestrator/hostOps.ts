@@ -454,6 +454,11 @@ export class HostOps {
           if (refused) this.reportCardEffectFailure(effect.arg, new Error(refused));
         }
         return {};
+      case "interrupt-nudge-task":
+        // The stall card of a quiet running turn: stop the turn, then the
+        // ladder's nudge with the captain's authority, as Continue sends it.
+        if (effect.arg) void this.interruptAndNudge(effect.arg);
+        return {};
       case "backlog-task": {
         // The stall card's Back to backlog (INF-3143, direction A): the
         // captain parks a task stopped on a blocker nothing will change soon.
@@ -1302,6 +1307,27 @@ export class HostOps {
       )
       .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught));
     return undefined;
+  }
+
+  /**
+   * The quiet-turn stall card's first choice. The interrupt goes first and
+   * is awaited, since a steer cannot reach a turn inside one long call; the
+   * nudge then starts the turn that follows. A turn that ended on its own
+   * meanwhile is nudged all the same.
+   */
+  private async interruptAndNudge(taskId: string): Promise<void> {
+    try {
+      await this.core.sessions.interruptCrewmate(taskId, "interrupt", {
+        actor: "captain",
+        via: "shell",
+        decision: null,
+      });
+    } catch (caught) {
+      this.reportCardEffectFailure(taskId, caught);
+      return;
+    }
+    const refused = this.continueStuckTask(taskId, "card");
+    if (refused) this.reportCardEffectFailure(taskId, new Error(refused));
   }
 
   /** A stall card's effect that could not run: one feed line, as a card choice's does. */

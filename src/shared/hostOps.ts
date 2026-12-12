@@ -78,6 +78,7 @@ export const HOST_OPS = [
   "add-project",
   "decline-project",
   "continue-task",
+  "interrupt-nudge-task",
   "backlog-task",
   "move-task",
   "switch-claude-account",

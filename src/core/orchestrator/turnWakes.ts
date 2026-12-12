@@ -92,6 +92,8 @@ export type TurnFacts =
       task: WakeTask;
       crewmate: string;
       minutes: number;
+      /** The ladder's repeat at fifty minutes: nothing the first mate did followed the first wake. */
+      again?: true;
       /** The calls the turn has open, oldest first, whoever started them (INF-2603). */
       calls?: OpenCallFact[];
       /** What the task's programs are doing; absent where no reading of them reached the home. */
@@ -108,15 +110,20 @@ export type TurnFacts =
       steerWaits?: true;
     }
   | {
-      /** One turn past the wall-clock bound, in hours to one decimal. */
-      kind: "long-turn";
+      /**
+       * The time the first mate held a running turn until came with the turn
+       * still running: once, after which the quiet ladder goes on.
+       */
+      kind: "hold-missed";
       task: WakeTask;
       crewmate: string;
-      hours: number;
-      /** The task's oldest background job still running, which no longer silences this wake (INF-2603). */
-      job?: { command: string; since: number };
+      until: number;
+      reason: string;
+      /** Minutes since its last event. */
+      minutes: number;
       calls?: OpenCallFact[];
       work?: TaskWork;
+      steerWaits?: true;
     }
   | {
       /**
@@ -401,9 +408,10 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
     `${POSSIBLE_REPETITION_OPENING}${facts.task.id} "${facts.task.title}": ${facts.notice.toolName} returned the same result ${facts.notice.count} times for the same arguments, and ${REPETITION_OUTCOME_WORDS[facts.notice.outcome]}. First/latest call references: ${JSON.stringify({ first: facts.notice.first, latest: facts.notice.latest })}. Elapsed: ${Math.max(0, facts.notice.latest.at - facts.notice.first.at)} ms. Latest available usage reading (not a total): ${JSON.stringify(facts.usage)}. Missing fields and cost are unknown, not zero. Inspect the task. Repeated tests, rereads and polling may be useful. Judge against the original task before steering or interrupting within its scope. This observation is not a loop verdict or an automatic stop.`,
   quiet: (facts) =>
     // i18n-exempt: a wake served to the first mate, never shown to a person
-    `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" has produced no events for ${facts.minutes} minutes; it may be stuck.${openCallsText(facts.calls)}${workText(facts.work)}${facts.request !== undefined ? ` It has no tool call open: it waits on the model's reply to a request sent at ${isoOf(facts.request)}.` : ""}${facts.steers ? ` ${facts.steers.count === 1 ? "1 steer" : `${facts.steers.count} steers`} handed over since ${isoOf(facts.steers.since)} not read yet: the turn reads a steer only once its open call returns.` : ""}${facts.queued ? ` ${facts.queued.count === 1 ? "1 message" : `${facts.queued.count} messages`} sent since ${isoOf(facts.queued.since)} ${facts.queued.count === 1 ? "is" : "are"} queued for its next turn.` : ""}${facts.stopped ? ` ${facts.stopped === 1 ? "Its turn before this one" : `Its ${facts.stopped} turns before this one`} also went quiet and ${facts.stopped === 1 ? "was" : "were"} interrupted. Besides another interrupt, you can cancel it and start the work again, or tell the captain.` : ""}${facts.steerWaits ? " A steer waits for its next turn, so only an interrupt reaches this one." : " You can steer or interrupt it."}`,
-  "long-turn": (facts) =>
-    `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" has been on one turn for ${facts.hours} hours.${facts.job ? ` Its background job runs since ${isoOf(facts.job.since)}: ${facts.job.command}. A running job shows the job works, not the turn.` : ""}${openCallsText(facts.calls)}${workText(facts.work)}`,
+    `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" has produced no events for ${facts.minutes} minutes; it may be stuck.${facts.again ? " This repeats the wake sent thirty minutes ago, which nothing you did followed: no steer, interrupt or hold. If it goes on, a stall card goes to the captain thirty minutes from now." : ""}${openCallsText(facts.calls)}${workText(facts.work)}${facts.request !== undefined ? ` It has no tool call open: it waits on the model's reply to a request sent at ${isoOf(facts.request)}.` : ""}${facts.steers ? ` ${facts.steers.count === 1 ? "1 steer" : `${facts.steers.count} steers`} handed over since ${isoOf(facts.steers.since)} not read yet: the turn reads a steer only once its open call returns.` : ""}${facts.queued ? ` ${facts.queued.count === 1 ? "1 message" : `${facts.queued.count} messages`} sent since ${isoOf(facts.queued.since)} ${facts.queued.count === 1 ? "is" : "are"} queued for its next turn.` : ""}${facts.stopped ? ` ${facts.stopped === 1 ? "Its turn before this one" : `Its ${facts.stopped} turns before this one`} also went quiet and ${facts.stopped === 1 ? "was" : "were"} interrupted. Besides another interrupt, you can cancel it and start the work again, or tell the captain.` : ""}${facts.steerWaits ? " A steer waits for its next turn, so only an interrupt reaches this one." : " You can steer or interrupt it."}`,
+  "hold-missed": (facts) =>
+    // i18n-exempt: a wake served to the first mate, not shown to a person
+    `[fm-op] you held ${facts.crewmate}'s running turn on task ${facts.task.id} "${facts.task.title}" until ${isoOf(facts.until)} (${facts.reason}), and it is still running with no event for ${facts.minutes} minutes.${openCallsText(facts.calls)}${workText(facts.work)} The hold is over and the repeat wake and stall card count again from now. Settle it: look at what it waits on with a read-only command, then ${facts.steerWaits ? "interrupt it, since only an interrupt reaches this turn" : "steer or interrupt it"}, or hold it again to a later time you can name.`,
   "work-stopped": (facts) =>
     // i18n-exempt: a wake served to the first mate, not shown to a person
     `[fm-op] the work beside ${facts.crewmate}'s open call on task ${facts.task.id} "${facts.task.title}" has stopped, and no result has reached the app from the call ${facts.why === "ended" ? "ten minutes after a program of the task ended" : "after ten minutes in which the task's programs used under 0.05 of a core"}. Its open calls: ${callsList(facts.calls)}.${workText(facts.work)} Settle it now, not at the job's expected length: look at what the call waits on with a read-only command, and interrupt the crewmate with a steer saying what to do instead if nothing it waits on can end the call, such as a wait loop that matches itself. A program that only waits on the network can look the same, so a program still listed above and a reason to expect its end is a reason to look again later, not to dismiss this.`,

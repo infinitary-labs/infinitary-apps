@@ -103,8 +103,8 @@ function focusNotice(event: MessageEvent): boolean | null {
 
 /**
  * Spends activation on focus changes and pointer crossings, and voids a
- * frame's one-shot entitlement on the page's own trusted presses. A page
- * press can leave focus in a frame when its default focus change is prevented.
+ * frame's one-shot entitlement when a trusted page press can leave focus in a
+ * frame, including a pointer press whose default focus change is prevented.
  */
 export function guardFrameActivation(): () => void {
   // The frame the page last saw holding focus, or null while the page held it.
@@ -129,8 +129,11 @@ export function guardFrameActivation(): () => void {
   const pointer = () => {
     if (focusedFrame() !== null) spend();
   };
-  const pagePress = (event: Event) => {
-    if (event.isTrusted) voidGesture();
+  const pagePointerDown = (event: PointerEvent) => {
+    if (event.isTrusted && focusedFrame() !== null) voidGesture();
+  };
+  const pageKeyDown = (event: KeyboardEvent) => {
+    if (event.isTrusted && event.key === "Tab") voidGesture();
   };
   const look = (event: MessageEvent) => {
     if (event.data?.type === "typing") return;
@@ -159,15 +162,15 @@ export function guardFrameActivation(): () => void {
   window.addEventListener("focus", focus);
   window.addEventListener("blur", blur);
   window.addEventListener("pointermove", pointer, true);
-  window.addEventListener("pointerdown", pagePress, true);
-  window.addEventListener("keydown", pagePress, true);
+  window.addEventListener("pointerdown", pagePointerDown, true);
+  window.addEventListener("keydown", pageKeyDown, true);
   window.addEventListener("message", look);
   return () => {
     window.removeEventListener("focus", focus);
     window.removeEventListener("blur", blur);
     window.removeEventListener("pointermove", pointer, true);
-    window.removeEventListener("pointerdown", pagePress, true);
-    window.removeEventListener("keydown", pagePress, true);
+    window.removeEventListener("pointerdown", pagePointerDown, true);
+    window.removeEventListener("keydown", pageKeyDown, true);
     window.removeEventListener("message", look);
   };
 }

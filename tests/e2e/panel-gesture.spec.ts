@@ -11,7 +11,7 @@ const esbuild: {
   build: (options: object) => Promise<{ outputFiles: { text: string }[] }>;
 } = bundled("esbuild");
 
-// The captain asked that a native action require one genuine press in its own frame.
+// A native frame action takes one genuine press from its own frame.
 test("a frame cannot reuse a press or spend another frame's press", async () => {
   const gate = await esbuild.build({
     stdin: {
@@ -81,6 +81,7 @@ window.testGestureGate = { guardFrameActivation, takeFrameGesture, focusFrame };
         // biome-ignore lint/plugin/e2e-frame-door: The test creates the frames whose gesture boundary it checks.
         `
         window.testGestureResults = [];
+        window.pageGestureActive = null;
         window.testGestureGate.guardFrameActivation();
         const overlay = document.createElement('div');
         overlay.id = 'gesture-test-overlay';
@@ -89,6 +90,7 @@ window.testGestureGate = { guardFrameActivation, takeFrameGesture, focusFrame };
         shellButton.textContent = 'Shell control';
         shellButton.style.cssText = 'position:absolute;top:330px;left:8px;width:180px;height:50px';
         shellButton.addEventListener('mousedown', event => event.preventDefault());
+        shellButton.addEventListener('click', () => { window.pageGestureActive = navigator.userActivation.isActive; });
         overlay.append(shellButton);
         for (const name of ['gesture-a', 'gesture-b']) {
           const child = document.createElement('iframe');
@@ -157,6 +159,18 @@ window.testGestureGate = { guardFrameActivation, takeFrameGesture, focusFrame };
         const main = window.webContents.mainFrame;
         return main.executeJavaScript("window.testGestureResults", false);
       });
+    await page.mouse.click(40, 350);
+    await expect
+      .poll(() =>
+        app.evaluate(async ({ BrowserWindow }) => {
+          const window = BrowserWindow.getAllWindows().find(
+            (item) => item.getTitle() === "Gesture gate fixture",
+          );
+          if (!window) throw new Error("The gesture fixture window did not open");
+          return window.webContents.mainFrame.executeJavaScript("window.pageGestureActive", false);
+        }),
+      )
+      .toBe(true);
     await page.mouse.click(40, 40);
     await expect.poll(results).toEqual([{ name: "gesture-a", accepted: true }]);
     await page.keyboard.press("Enter");

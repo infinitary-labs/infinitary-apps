@@ -1336,7 +1336,7 @@
     <string name="cardStandingStripNote">Las escrituras posteriores que cubra se envían sin preguntarte. Pide a tu primer oficial que lo retire.</string>
     <string name="cardStandingYes">Sí, y que sea permanente</string>
     <string name="cardStuckTurnBacklog">Volver a pendientes</string>
-    <string name="cardStuckTurnCalls">Está esperando: %1$s.</string>
+    <string name="cardStuckTurnCalls">La app no ha recibido resultado de: %1$s.</string>
     <string name="cardStuckTurnChoices">Interrumpir y avisar detiene el turno y le dice que termine o que diga qué se lo impide. Volver a pendientes lo aparca con su trabajo guardado hasta que lo inicies. Descartar lo termina y tira su trabajo. Para cualquier otra cosa, responde aquí.</string>
     <string name="cardStuckTurnDiscard">Descartar</string>
     <string name="cardStuckTurnInterrupt">Interrumpir y avisar</string>

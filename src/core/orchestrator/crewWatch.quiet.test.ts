@@ -192,7 +192,6 @@ describe("CrewSupervisor", () => {
     const quiet = ops.filter((line) => line.includes("may be stuck"));
     expect(quiet).toHaveLength(1);
     expect(quiet[0]).toContain("no result from Agent since");
-    expect(ops.some((line) => line.includes("has been on one turn for"))).toBe(false);
   });
 });
 
@@ -335,7 +334,6 @@ describe("the quiet-crewmate watchdog (P4)", () => {
       `[fm-op] crewmate 1 on task ${taskId} "Marathon" has produced no events`,
     );
     expect(stuck[1]).toContain("repeats the wake");
-    expect(ops.some((line) => line.includes("has been on one turn for"))).toBe(false);
   });
 });
 

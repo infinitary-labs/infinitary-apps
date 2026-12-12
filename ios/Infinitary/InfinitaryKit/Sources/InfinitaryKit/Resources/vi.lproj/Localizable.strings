@@ -1028,9 +1028,9 @@
 "cardStandingStripLead" = "%1$@ cũng yêu cầu thuyền phó của bạn giữ điều này làm chỉ dẫn cố định cho dự án này";
 "cardStandingStripNote" = "Những thao tác ghi sau này thuộc phạm vi đó sẽ chạy mà không cần hỏi bạn. Hãy bảo thuyền phó nếu bạn muốn rút lại.";
 "cardStandingYes" = "Có, và đặt làm chỉ dẫn cố định";
-"cardStuckTurnBacklog" = "Đưa về hàng chờ";
-"cardStuckTurnCalls" = "Nó đang chờ: %1$@.";
-"cardStuckTurnChoices" = "Ngắt và nhắc sẽ dừng lượt và bảo nó hoàn thành hoặc nói điều gì đang cản trở. Đưa về hàng chờ sẽ cất nó cùng công việc đã làm cho đến khi bạn bắt đầu lại. Hủy bỏ sẽ kết thúc và bỏ công việc của nó. Với mọi việc khác, hãy trả lời tại đây.";
+"cardStuckTurnBacklog" = "Đưa về kho chờ";
+"cardStuckTurnCalls" = "Ứng dụng chưa nhận được kết quả từ: %1$@.";
+"cardStuckTurnChoices" = "Ngắt và nhắc sẽ dừng lượt và bảo nó hoàn thành hoặc nói điều gì đang cản trở. Đưa về kho chờ sẽ cất nó cùng công việc đã làm cho đến khi bạn bắt đầu lại. Hủy bỏ sẽ kết thúc và bỏ công việc của nó. Với mọi việc khác, hãy trả lời tại đây.";
 "cardStuckTurnDiscard" = "Hủy bỏ";
 "cardStuckTurnInterrupt" = "Ngắt và nhắc";
 "cardStuckTurnOpening" = "Lượt của nó vẫn đang chạy nhưng không tạo sự kiện nào trong %1$@. Thuyền phó của bạn đã được báo và từ đó chưa có gì làm nó chuyển động.";

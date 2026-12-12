@@ -1274,12 +1274,12 @@
     <string name="cardStandingStripLead">%1$s bittet deinen ersten Offizier außerdem, dies als dauerhafte Vorgabe für dieses Projekt zu behalten</string>
     <string name="cardStandingStripNote">Spätere Schreibvorgänge, die es abdeckt, gehen ohne Rückfrage raus. Bitte deinen ersten Offizier, es zurückzunehmen.</string>
     <string name="cardStandingYes">Ja, und dauerhaft erlauben</string>
-    <string name="cardStuckTurnBacklog">In den Rückstand</string>
-    <string name="cardStuckTurnCalls">Es wartet auf: %1$s.</string>
-    <string name="cardStuckTurnChoices">Unterbrechen und anstoßen hält den Zug an und sagt ihm, er soll fertig werden oder sagen, was im Weg steht. In den Rückstand verschiebt ihn mit erhaltener Arbeit, bis du ihn startest. Verwerfen beendet ihn und wirft seine Arbeit weg. Für alles andere antworte hier.</string>
+    <string name="cardStuckTurnBacklog">In den Backlog</string>
+    <string name="cardStuckTurnCalls">Die App hat kein Ergebnis erhalten von: %1$s.</string>
+    <string name="cardStuckTurnChoices">Unterbrechen und anstoßen hält den Durchgang an und sagt ihm, er soll fertig werden oder sagen, was im Weg steht. In den Backlog verschiebt ihn mit erhaltener Arbeit, bis du ihn startest. Verwerfen beendet ihn und wirft seine Arbeit weg. Für alles andere antworte hier.</string>
     <string name="cardStuckTurnDiscard">Verwerfen</string>
     <string name="cardStuckTurnInterrupt">Unterbrechen und anstoßen</string>
-    <string name="cardStuckTurnOpening">Ihr Zug läuft noch, hat aber seit %1$s keine Ereignisse erzeugt. Dein erster Offizier wurde informiert, und seitdem hat nichts es in Gang gebracht.</string>
+    <string name="cardStuckTurnOpening">Sein Durchgang läuft noch, hat aber seit %1$s keine Ereignisse erzeugt. Dein erster Offizier wurde informiert, und seitdem hat nichts ihn in Gang gebracht.</string>
     <string name="cardStuckTurnTitle">%2$s hat seit %1$s keine Ereignisse mehr</string>
     <string name="cardTabStripLabel">Aufgabenkarte</string>
     <string name="cardThreadAddFiles">Dateien zu dieser Antwort hinzufügen</string>

@@ -1294,12 +1294,13 @@ export class HostOps {
     taskId: string,
     from: "card" | typeof TASK_CARD_VIA,
     panel?: string,
+    interrupted?: { quietMs: number; calls: string[] },
   ): string | undefined {
     if (this.core.options.inbox.stuck(taskId)?.crashes !== undefined) return m.taskMoveCrashHeld();
     void this.core.steer
       .steerCrewmate(
         taskId,
-        this.core.ladder.nudgeFor(taskId),
+        this.core.ladder.nudgeFor(taskId, interrupted),
         "captain",
         from === "card"
           ? { via: "card", cardId: stallCardId(taskId) }
@@ -1316,6 +1317,8 @@ export class HostOps {
    * meanwhile is nudged all the same.
    */
   private async interruptAndNudge(taskId: string): Promise<void> {
+    // Read before the interrupt, which ends the calls the nudge names.
+    const quiet = this.core.watch.quietFacts(taskId);
     try {
       await this.core.sessions.interruptCrewmate(taskId, "interrupt", {
         actor: "captain",
@@ -1326,7 +1329,7 @@ export class HostOps {
       this.reportCardEffectFailure(taskId, caught);
       return;
     }
-    const refused = this.continueStuckTask(taskId, "card");
+    const refused = this.continueStuckTask(taskId, "card", undefined, quiet);
     if (refused) this.reportCardEffectFailure(taskId, new Error(refused));
   }
 

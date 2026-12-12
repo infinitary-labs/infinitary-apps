@@ -1213,12 +1213,12 @@
     <string name="cardStandingStripLead">%1$s還會請你的大副把這句話保存為此專案的長期指引</string>
     <string name="cardStandingStripNote">之後它涵蓋的寫入會直接送出，不再問你。要收回，請告訴你的大副。</string>
     <string name="cardStandingYes">同意，並長期有效</string>
-    <string name="cardStuckTurnBacklog">退回待辦</string>
-    <string name="cardStuckTurnCalls">它正在等待：%1$s。</string>
-    <string name="cardStuckTurnChoices">「中斷並提醒」會停止該回合，並請它完成或說明阻礙。「退回待辦」會保留其工作並擱置，直到你再次啟動。「捨棄」會結束它並丟掉其工作。其他情況請在此回覆。</string>
+    <string name="cardStuckTurnBacklog">移回待辦清單</string>
+    <string name="cardStuckTurnCalls">應用程式尚未收到以下呼叫的結果：%1$s。</string>
+    <string name="cardStuckTurnChoices">「中斷並提醒」會停止這一輪，並請它完成或說明阻礙。「移回待辦清單」會保留其工作並擱置，直到你再次啟動。「捨棄」會結束它並丟掉其工作。其他情況請在此回覆。</string>
     <string name="cardStuckTurnDiscard">捨棄</string>
     <string name="cardStuckTurnInterrupt">中斷並提醒</string>
-    <string name="cardStuckTurnOpening">它的回合仍在執行，但已有 %1$s 沒有產生事件。已通知你的大副，此後仍沒有任何進展。</string>
+    <string name="cardStuckTurnOpening">這一輪仍在執行，但已有 %1$s 沒有產生事件。已通知你的大副，此後仍沒有任何進展。</string>
     <string name="cardStuckTurnTitle">%2$s 已有 %1$s 沒有任何事件</string>
     <string name="cardTabStripLabel">任務卡片</string>
     <string name="cardThreadAddFiles">在這則回覆加入檔案</string>

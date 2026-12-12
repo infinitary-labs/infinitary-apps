@@ -784,9 +784,10 @@ export class CrewWatch {
    * as interrupted. A turn that goes on has its wait named (`nameWait`):
    * each of the app's own reads still open is answered "ask again" so the
    * turn goes on, and otherwise a wake names what it waits on; a turn past
-   * the wall-clock bound escalates once more, naming its job and open call.
-   * The Firstmate holds interrupt_crewmate, so the wake is the whole
-   * escalation - no host card (cards/tasks/agents P0, WI-3).
+   * the ladder repeats the wake at fifty minutes and, if that goes
+   * unanswered, raises the idle ladder's stall card at eighty
+   * (`quietAlerts`). The first mate's hold on the running turn pauses the
+   * repeat and the card.
    */
   checkQuietTasks(now: number): void {
     for (const task of this.core.tasks.values()) {
@@ -986,6 +987,16 @@ export class CrewWatch {
     return !this.isReview(task) && task.session?.controlProfile.steer !== "followup-queue";
   }
 
+  /** How long a running turn has been quiet and the calls it has no result from, for the nudge after an interrupt. */
+  quietFacts(taskId: string): { quietMs: number; calls: string[] } | undefined {
+    const task = this.core.tasks.get(taskId);
+    if (!task?.turn.busy) return undefined;
+    return {
+      quietMs: this.core.now() - task.lastEventAt,
+      calls: this.openCallFacts(task).map((call) => call.tool),
+    };
+  }
+
   /**
    * What a turn has open now, oldest first, for a wake (INF-2603), each of
    * the app's own calls with the step the home's request for it is at
@@ -1059,12 +1070,13 @@ export class CrewWatch {
       now - task.turnStartedAt < TURN_WALL_CLOCK_MS
     )
       return;
+    // The hold pauses the repeat and the card only; the first wake and the note still go.
     const hold = task.turnHold;
-    if (hold) {
-      if (now < hold.until) return;
+    if (hold && now >= hold.until) {
       this.holdMissed(task, hold, now);
       return;
     }
+    const held = hold !== undefined;
     const quietFor = now - task.lastEventAt;
     const minutes = Math.round(quietFor / 60_000);
     // A read the check just answered moves the turn on; the next check names it if not.
@@ -1076,16 +1088,17 @@ export class CrewWatch {
       task.quietLevel >= 2 &&
       task.quietLevel < 4 &&
       quietFor >= QUIET_STALL_MS &&
+      !held &&
       !task.quietAsk &&
       // A first mate that only acted after the wake has no repeat to ignore.
       (task.quietLevel === 3 || this.firstmateActedSince(task.id, task.quietWokeAt ?? 0)) &&
       !this.firstmateAttention(task, now)
     ) {
-      task.quietLevel = 4;
       this.raiseStuckTurnCard(task, now, minutes);
     } else if (
       task.quietLevel === 2 &&
       quietFor >= QUIET_REPEAT_MS &&
+      !held &&
       !task.quietAsk &&
       !this.firstmateAttention(task, now)
     ) {
@@ -1195,16 +1208,26 @@ export class CrewWatch {
   private raiseStuckTurnCard(task: TaskRuntime, now: number, minutes: number): void {
     const record = this.core.options.tasks.get(task.id);
     if (!record) return;
-    this.core.ladder.raiseStuckTurnCard(record, now, {
-      quietMs: now - task.lastEventAt,
-      calls: this.openCallFacts(task).map((call) => call.tool),
-    });
+    // A decision card already waits on the captain, as it does for an idle task: no second card, and the rung stays for the next pass.
+    if (
+      !this.core.ladder.raiseStuckTurnCard(record, now, {
+        quietMs: now - task.lastEventAt,
+        calls: this.openCallFacts(task).map((call) => call.tool),
+      })
+    )
+      return;
+    task.quietLevel = 4;
     this.core.options.tasks.note(
       task.id,
       // i18n-exempt: a timeline note, which stays English like the file's other notes until notes are saved as facts
       `quiet for ${minutes} minutes and nothing moved it; raised the stall card`,
       { news: true },
     );
+  }
+
+  /** Whether the task has a turn running on this home. */
+  turnRunning(taskId: string): boolean {
+    return this.core.tasks.get(taskId)?.turn.busy === true;
   }
 
   /**
@@ -1244,7 +1267,7 @@ export class CrewWatch {
   /** Lift the hold on a running turn; false when it has none. */
   liftTurnHold(taskId: string): boolean {
     const task = this.core.tasks.get(taskId);
-    if (!task?.turnHold) return false;
+    if (!task?.turn.busy || !task.turnHold) return false;
     task.turnHold = undefined;
     task.quietWokeAt = this.core.now();
     // i18n-exempt: a timeline note, which stays English like the file's other notes until notes are saved as facts
@@ -1259,9 +1282,13 @@ export class CrewWatch {
     now: number,
   ): void {
     task.turnHold = undefined;
+    // A turn that sent an event lately is not stuck: the hold ends with no wake, and the ladder goes on from its last event.
+    if (now - task.lastEventAt < QUIET_CARD_MS) return;
     task.quietWokeAt = now;
     // This wake stands as the first or the repeat; the card follows the one that goes ignored.
-    task.quietLevel = task.quietLevel < 2 ? 2 : 3;
+    // A turn already at the card stays there, so the card is never raised twice.
+    if (task.quietLevel < 2) task.quietLevel = 2;
+    else if (task.quietLevel === 2) task.quietLevel = 3;
     const calls = this.openCallFacts(task);
     const work = this.core.options.taskWork?.(task.id);
     this.core.routeCrewEvent(

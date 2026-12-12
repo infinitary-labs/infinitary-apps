@@ -805,6 +805,8 @@ export class CrewTurns {
     options: { interrupted?: boolean; promptUnread?: boolean },
   ): void {
     this.clearWait(task);
+    // A hold on the running turn ends with it, so a later hold null reaches the task's own hold.
+    task.turnHold = undefined;
     const placement = this.core.options.tasks.get(task.id)?.placement;
     if (placement)
       this.core.options.tasks.placement.releasePlacement(

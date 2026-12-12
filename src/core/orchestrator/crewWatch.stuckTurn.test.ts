@@ -1,5 +1,5 @@
 /**
- * The busy-turn ladder (INA-7 part 3): a running turn with no events gets
+ * The busy-turn ladder: a running turn with no events gets
  * the first mate's wake at 20 minutes, a repeat at 50 when nothing the first
  * mate did followed, and the host's stall card at 80; a hold on the running
  * turn pauses the repeat and the card until its time. Each case drives a real
@@ -126,11 +126,16 @@ describe("the busy-turn ladder", () => {
     expect(
       tasks.timeline(taskId).some((event) => event.kind === "steered" && event.actor === "captain"),
     ).toBe(true);
-    expect(actions.find((action) => action.id === "backlog")?.effect).toEqual({
-      kind: "host",
-      op: "backlog-task",
-      arg: taskId,
-    });
+    const steer = tasks
+      .timeline(taskId)
+      .find((event) => event.kind === "steered" && event.actor === "captain");
+    expect(JSON.stringify(steer)).toContain("The captain interrupted your turn");
+    expect(JSON.stringify(steer)).toContain("no result from");
+    const backlog = actions.find((action) => action.id === "backlog")?.effect;
+    expect(backlog).toEqual({ kind: "host", op: "backlog-task", arg: taskId });
+    supervisor.hostOps.runHostOp(backlog as { kind: "host"; op: "backlog-task"; arg: string });
+    await tick();
+    expect(tasks.get(taskId)?.backlogSince).toBeTruthy();
     expect(actions.find((action) => action.id === "discard")?.effect).toEqual({
       kind: "settle",
       mode: "discard",
@@ -147,7 +152,6 @@ describe("the busy-turn ladder", () => {
     expect(wakes()).toHaveLength(0);
     await at(121);
     expect(wakes()).toHaveLength(1);
-    expect(ops.some((line) => line.includes("has been on one turn for"))).toBe(false);
   });
 });
 
@@ -207,6 +211,64 @@ describe("a hold on a running turn", () => {
     expect(wakes()).toHaveLength(1);
     await at(52 + 30);
     expect(wakes()).toHaveLength(2);
+  });
+
+  it("keeps the first wake and the timeline note while the turn is held", async () => {
+    const { at, wakes, supervisor, taskId, start, tasks } = await quietTurn();
+    vi.setSystemTime(start + MIN);
+    expect(
+      (await supervisor.holdRules.hold(taskId, { until: start + 120 * MIN, reason: "the bench" }))
+        .ok,
+    ).toBe(true);
+    await at(11);
+    expect(
+      tasks.timeline(taskId).some((event) => JSON.stringify(event).includes("quiet for 11")),
+    ).toBe(true);
+    await at(21);
+    expect(wakes()).toHaveLength(1);
+  });
+
+  it("ends the hold with no wake when the turn sent an event just before the held time", async () => {
+    const { at, ops, cards, crewmate, supervisor, taskId, start } = await quietTurn();
+    await at(21);
+    vi.setSystemTime(start + 22 * MIN);
+    await supervisor.holdRules.hold(taskId, { until: start + 95 * MIN, reason: "the bench" });
+    vi.setSystemTime(start + 94 * MIN);
+    crewmate.emit({ type: "assistant_delta", taskId, text: "still going" });
+    await tick();
+    await at(96);
+    expect(ops.filter((line) => line.includes("you held"))).toHaveLength(0);
+    expect(cards()).toEqual([]);
+  });
+
+  it("clears the hold when the turn ends, so hold null reaches the task's own hold", async () => {
+    const { at, crewmate, supervisor, taskId, start } = await quietTurn();
+    await at(21);
+    vi.setSystemTime(start + 22 * MIN);
+    await supervisor.holdRules.hold(taskId, { until: start + 95 * MIN, reason: "the bench" });
+    crewmate.emit({ type: "turn_end", taskId });
+    crewmate.finishPrompt();
+    await tick();
+    expect(supervisor.watch.liftTurnHold(taskId)).toBe(false);
+    const lifted = await supervisor.holdRules.hold(taskId, null);
+    expect(lifted.text).not.toContain("running turn");
+  });
+
+  it("raises no stall card while a decision card of the task waits on the captain", async () => {
+    const { at, cards, supervisor, taskId } = await quietTurn();
+    await at(21);
+    await at(51);
+    supervisor.cards.hostCards.raiseHostCard({
+      id: "card-host-consent",
+      taskId,
+      title: "Add a panel",
+      meta: "panels",
+      body: "<p>Add it?</p>",
+      actions: [{ id: "add", label: "Add", effect: { kind: "host", op: "add-plugin", arg: "p" } }],
+    });
+    await tick();
+    await at(81);
+    expect(cards().map((card) => card.id)).not.toContain(stallCardId(taskId));
   });
 
   it("does not pause the work-stopped wake", async () => {

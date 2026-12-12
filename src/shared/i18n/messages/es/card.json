@@ -653,7 +653,7 @@
   "cardStandingStripNote": "Las escrituras posteriores que cubra se envían sin preguntarte. Pide a tu primer oficial que lo retire.",
   "cardStandingYes": "Sí, y que sea permanente",
   "cardStuckTurnBacklog": "Volver a pendientes",
-  "cardStuckTurnCalls": "Está esperando: {calls}.",
+  "cardStuckTurnCalls": "La app no ha recibido resultado de: {calls}.",
   "cardStuckTurnChoices": "Interrumpir y avisar detiene el turno y le dice que termine o que diga qué se lo impide. Volver a pendientes lo aparca con su trabajo guardado hasta que lo inicies. Descartar lo termina y tira su trabajo. Para cualquier otra cosa, responde aquí.",
   "cardStuckTurnDiscard": "Descartar",
   "cardStuckTurnInterrupt": "Interrumpir y avisar",

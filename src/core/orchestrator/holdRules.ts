@@ -51,6 +51,8 @@ type HoldRulesHost = {
   endHold(taskId: string, ruleId: string, events: string): boolean;
   /** End the task's hold on an app update, saying what was installed (`IdleLadder.endHoldOnEvent`). */
   endUpdateHold(taskId: string, installed: string): boolean;
+  /** Whether the task has a turn running here, which a hold on it takes a time for. */
+  turnRunning?(taskId: string): boolean;
   /**
    * Hold a task's running turn until its expected end (`CrewWatch.holdTurn`):
    * the quiet ladder's repeat and card wait for it. Absent where no crew runs the turn.
@@ -236,6 +238,7 @@ export class HoldRules {
     // only the quiet ladder reads it, so a time alone names it.
     const running = this.host.tasks.get(taskId);
     if (
+      this.host.turnRunning?.(taskId) === true &&
       running?.kind === "work" &&
       running.status === "active" &&
       running.backlogSince == null &&

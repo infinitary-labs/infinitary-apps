@@ -1029,7 +1029,7 @@
 "cardStandingStripNote" = "Later writes it covers go without asking you. Ask your first mate to take it back.";
 "cardStandingYes" = "Yes, and make it standing";
 "cardStuckTurnBacklog" = "Back to backlog";
-"cardStuckTurnCalls" = "It is waiting on: %1$@.";
+"cardStuckTurnCalls" = "The app has heard no result from: %1$@.";
 "cardStuckTurnChoices" = "Interrupt and nudge stops the turn and tells it to finish or say what is in its way. Back to backlog parks it with its work kept until you start it. Discard ends it and throws its work away. For anything else, reply here.";
 "cardStuckTurnDiscard" = "Discard";
 "cardStuckTurnInterrupt" = "Interrupt and nudge";

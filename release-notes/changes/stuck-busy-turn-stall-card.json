@@ -5,7 +5,7 @@
       "kind": "improvement",
       "area": "firstmate",
       "title": "A stuck working turn reaches you before it piles up",
-      "body": "When a crewmate's turn stays silent, your first mate is woken at 20 minutes and again at 50. At 80 minutes you get a card with Interrupt and nudge, Back to backlog and Discard. Your first mate can hold a long job until the time it expects it to end.",
+      "body": "When a crewmate's turn stays silent, your first mate is told at 20 minutes and again at 50. At 80 minutes you get a card with Interrupt and nudge, Back to backlog and Discard. Your first mate can wait on a long job until the time it expects it to end.",
       "noPicture": "This adds a card for a stuck turn that reuses the existing stall card's layout, in every language.",
       "noDocsSite": "No docs site page describes how a stuck turn is noticed, so no page needs to change.",
       "provenance": { "origin": "change" }

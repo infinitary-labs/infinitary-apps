@@ -1518,12 +1518,12 @@
     <string name="cardStandingStripLead">يطلب %1$s أيضًا من نائب القبطان حفظ هذا توجيهًا دائمًا لهذا المشروع</string>
     <string name="cardStandingStripNote">تُرسَل الكتابات اللاحقة التي يشملها دون سؤالك. اطلب من نائب القبطان التراجع عنه.</string>
     <string name="cardStandingYes">نعم، واجعلها دائمة</string>
-    <string name="cardStuckTurnBacklog">العودة إلى قائمة الانتظار</string>
-    <string name="cardStuckTurnCalls">إنه ينتظر: %1$s.</string>
-    <string name="cardStuckTurnChoices">«المقاطعة والتنبيه» توقف الدور وتطلب منه الإنهاء أو ذكر ما يعيقه. «العودة إلى قائمة الانتظار» تركنه مع حفظ عمله حتى تبدأه. «تجاهل» ينهيه ويتخلص من عمله. لأي شيء آخر، رد هنا.</string>
+    <string name="cardStuckTurnBacklog">العودة إلى قائمة المهام المؤجلة</string>
+    <string name="cardStuckTurnCalls">لم تصل إلى التطبيق أي نتيجة من: %1$s.</string>
+    <string name="cardStuckTurnChoices">«المقاطعة والتنبيه» توقف الجولة وتطلب منه الإنهاء أو ذكر ما يعيقه. «العودة إلى قائمة المهام المؤجلة» تركنه مع حفظ عمله حتى تبدأه. «تجاهل» ينهيه ويتخلص من عمله. لأي شيء آخر، رد هنا.</string>
     <string name="cardStuckTurnDiscard">تجاهل</string>
     <string name="cardStuckTurnInterrupt">مقاطعة وتنبيه</string>
-    <string name="cardStuckTurnOpening">لا يزال دوره قيد التشغيل لكنه لم ينتج أي حدث منذ %1$s. تم إبلاغ نائب القبطان ولم يتحرك شيء منذ ذلك الحين.</string>
+    <string name="cardStuckTurnOpening">لا تزال جولته قيد التشغيل لكنها لم تنتج أي حدث منذ %1$s. تم إبلاغ نائب القبطان ولم يتحرك شيء منذ ذلك الحين.</string>
     <string name="cardStuckTurnTitle">لا أحداث في «%2$s» منذ %1$s</string>
     <string name="cardTabStripLabel">بطاقة المهمة</string>
     <string name="cardThreadAddFiles">إضافة ملفات إلى هذا الرد</string>

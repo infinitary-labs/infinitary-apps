@@ -144,7 +144,12 @@ export class PullComments {
     sent: () => ReadonlySet<number>,
   ): Promise<{ fresh: ForgePullComment[]; cursor: CommentCursor } | undefined> {
     if (!forge.pullComments) return undefined;
-    if (cursor && pull.updatedAt !== undefined && cursor.updatedAt === pull.updatedAt)
+    if (
+      !forge.commentsIgnoreUpdatedAt &&
+      cursor &&
+      pull.updatedAt !== undefined &&
+      cursor.updatedAt === pull.updatedAt
+    )
       return undefined;
     const seen = new Set(cursor?.seen);
     const comments = await forge.pullComments(pull.number, cursor?.updatedAt, seen);

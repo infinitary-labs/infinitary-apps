@@ -24,7 +24,7 @@ import {
 import { gitLabReleaseUpload, nextGitLabPagePath, parseGitLabApiRequest } from "./api";
 import { GitLabAttachments, gitlabStoryDestination } from "./attachments";
 import { GITLAB_READ_MAX_BYTES, GitLabClient, type GitLabOptions } from "./client";
-import { readGitLabMergeRequestComments } from "./comments";
+import { readGitLabCommitFiles, readGitLabMergeRequestComments } from "./comments";
 import { GitLabContributions } from "./contributions";
 import { GitLabProjects } from "./projects";
 import { gitlabDraftAsks, gitlabReview, gitlabRulesRequire } from "./reviews";
@@ -696,14 +696,20 @@ export class GitLabForge implements Forge {
     await this.close(change);
   }
 
-  /** The merge request's discussion notes changed since `since`, for the comment wake. */
+  /**
+   * GitLab moves a merge request's `updated_at` at most once a minute, so a
+   * note can arrive without it moving: the reading never rests on it.
+   */
+  readonly commentsIgnoreUpdatedAt = true;
+
+  /** The merge request's discussion notes the wake has not read; `seen` alone dedupes, never a time. */
   async pullComments(
     number: number,
-    since?: string,
+    _since?: string,
     seen?: ReadonlySet<number>,
   ): Promise<ForgePullComment[]> {
     return readGitLabMergeRequestComments(
-      (path) => this.read(path),
+      (path) => this.client.list(path),
       this.mergeRequestPath(number),
       () => this.viewerId(),
       async (user) => {
@@ -717,9 +723,14 @@ export class GitLabForge implements Forge {
           throw caught;
         }
       },
-      since,
+      undefined,
       seen,
     );
+  }
+
+  /** The files one commit changes, for a batch's line notes. */
+  commitFiles(sha: string): Promise<string[]> {
+    return readGitLabCommitFiles((path) => this.client.list(path), this.projectPath(), sha);
   }
 
   private async viewerId(): Promise<number | undefined> {

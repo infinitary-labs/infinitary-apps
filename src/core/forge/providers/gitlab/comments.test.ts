@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ForgeError } from "../../forge";
-import { readGitLabMergeRequestComments } from "./comments";
+import { readGitLabCommitFiles, readGitLabMergeRequestComments } from "./comments";
 
 // The task's intent (the captain's "i get the feeling that gh is fully
 // integrated but that glab is not", filed as: read a merge request's review
@@ -96,7 +96,7 @@ const discussions = [
         type: null,
         body: "Pipeline 88 failed.",
         system: false,
-        author: user(77, "project_5_bot_9f8e7d", { bot: true }),
+        author: user(77, "ci-runner", { bot: true }),
         created_at: "2026-12-01T11:10:00.000Z",
         updated_at: "2026-12-01T11:10:00.000Z",
       },
@@ -116,10 +116,11 @@ const discussions = [
 function reader(pages: unknown[][] = [discussions]) {
   const asked: string[] = [];
   const lookups: number[] = [];
+  // GitLab names the next page in X-Next-Page, even after a short page.
   const get = async (path: string) => {
     asked.push(path);
     const page = Number(new URL(`https://x${path}`).searchParams.get("page"));
-    return pages[page - 1] ?? [];
+    return { body: pages[page - 1] ?? [], next: page < pages.length ? page + 1 : null };
   };
   const roleOf = async (id: number) => {
     lookups.push(id);
@@ -165,7 +166,7 @@ describe("GitLab merge request comments for the comment wake", () => {
       {
         id: 9005,
         kind: "comment",
-        author: "project_5_bot_9f8e7d",
+        author: "ci-runner",
         relation: "bot",
         discussion: "1d2e3f",
       },
@@ -212,14 +213,14 @@ describe("GitLab merge request comments for the comment wake", () => {
     expect(read.find((comment) => comment.id === 9001)?.relation).toBe("cannot-write");
   });
 
-  it("reads every page of a long discussion list", async () => {
-    const filler = Array.from({ length: 100 }, (_, index) => ({
-      id: `f${index}`,
+  it("follows the next page GitLab names even after a short page, and refuses a list it cannot finish", async () => {
+    const hidden = Array.from({ length: 3 }, (_, index) => ({
+      id: `h${index}`,
       individual_note: true,
       notes: [
         {
           id: 100 + index,
-          body: "ok",
+          body: "added a commit",
           system: true,
           author: user(WRITER, "maintainer"),
           created_at: "2026-12-01T09:00:00.000Z",
@@ -227,9 +228,66 @@ describe("GitLab merge request comments for the comment wake", () => {
         },
       ],
     }));
-    const { get, roleOf, asked } = reader([filler, discussions]);
+    const { get, roleOf, asked } = reader([hidden, discussions]);
     const read = await readGitLabMergeRequestComments(get, MR, async () => ME, roleOf);
     expect(asked).toHaveLength(2);
     expect(read.map((comment) => comment.id)).toContain(9003);
+    const endless = async () => ({ body: [], next: 2 });
+    await expect(
+      readGitLabMergeRequestComments(endless, MR, async () => ME, roleOf),
+    ).rejects.toMatchObject({ failure: "transient" });
+  });
+
+  it("never takes a name for a bot, and tells the app's own story notes from notes that quote them", async () => {
+    const note = (id: number, body: string, author = user(REPORTER, "ci-bot-9")) => ({
+      id: `n${id}`,
+      individual_note: true,
+      notes: [
+        {
+          id,
+          body,
+          system: false,
+          author,
+          created_at: "2026-12-02T10:00:00.000Z",
+          updated_at: "2026-12-02T10:00:00.000Z",
+        },
+      ],
+    });
+    const { get, roleOf } = reader([
+      [
+        note(1, "hi", user(REPORTER, "project_5_bot_abc")),
+        note(2, "<!-- infinitary-batch-stories -->\nMore stories", user(ME, "me")),
+        note(3, "> <!-- infinitary-batch-stories -->\nquoted", user(ME, "me")),
+        note(4, "<!-- infinitary-batch-stories -->\nforged", user(WRITER, "maintainer")),
+      ],
+    ]);
+    const read = await readGitLabMergeRequestComments(get, MR, async () => ME, roleOf);
+    expect(read.map(({ id, relation, story }) => ({ id, relation, story }))).toEqual([
+      { id: 1, relation: "cannot-write", story: undefined },
+      { id: 2, relation: "you", story: true },
+      { id: 3, relation: "you", story: undefined },
+      { id: 4, relation: "can-write", story: undefined },
+    ]);
+  });
+
+  it("lists the files a commit changes across pages, new and old paths", async () => {
+    const pages = [
+      [{ new_path: "src/a.ts", old_path: "src/a.ts" }],
+      [{ new_path: "src/b.ts", old_path: "src/old.ts" }],
+    ];
+    const asked: string[] = [];
+    const files = await readGitLabCommitFiles(
+      async (path) => {
+        asked.push(path);
+        const page = Number(new URL(`https://x${path}`).searchParams.get("page"));
+        return { body: pages[page - 1], next: page < pages.length ? page + 1 : null };
+      },
+      "/projects/field-team%2Ffield-notes",
+      "abc123",
+    );
+    expect(files.sort()).toEqual(["src/a.ts", "src/b.ts", "src/old.ts"]);
+    expect(asked[0]).toBe(
+      "/projects/field-team%2Ffield-notes/repository/commits/abc123/diff?per_page=100&page=1",
+    );
   });
 });

@@ -270,11 +270,10 @@ The request opens the system browser of the desktop window that received the ges
 A draft, installed panel or built-in panel gains no link opener through this route.
 `tests/e2e/personal-panel-links.spec.ts` checks the personal rail and card at the desktop browser handoff.
 Every step that stops it leaves one quiet line on the console, `[infinitary] link <address>: <what happened>`.
-On a shown task card, past task card or task record, an address refused by the card gate (`isSafeCardHref`) or the main-process gate (`inf:app:open-external`) also raises a notice (`CardRefusedLink`) with Copy and Dismiss after the captain's own press.
-An unadmitted or unfocused frame never raises that notice, and opening an allowed link or switching cards clears it.
+When the captain's own press on the shown card (or a past card or task record) hits an address the card gate (`isSafeCardHref`) or the main-process gate (`inf:app:open-external`) refuses, the card also shows a short notice in its attachment strip (`CardRefusedLink`) naming the refused address in mono with Copy and Dismiss, rather than failing silently to the console; an unadmitted or unfocused frame never raises that notice, and opening an allowed link or switching cards clears it.
 The personal panel's rail and card report refusals only to the console.
 The window says it heard the frame (`FrameController.receive`), or why it dropped the message first: outside the envelope, from a document the frame no longer shows, or after the frame was gone.
-The shared opener says whether it opens the link or refuses it for an unsafe address, a frame no longer admitted, or missing focus, naming what held focus (`whenFrameHoldsFocus`).
+The shared opener then says why it did not open it - not an address a card may open (`isSafeCardHref`), its card not the one on screen, or its frame not holding the window's focus, naming what held it (`whenFrameHoldsFocus`) - or that it is opening it, and why the main process refused or the system could not.
 A personal panel also logs `not opened, the window had no user gesture` when it receives an otherwise admissible link without window activation.
 The main process says when `inf:app:open-external` refuses an address (answering `{ ok: false, refused: true }`) or the system fails to open it.
 An address longer than the frame's `link` message can carry stays words, including one the author already wrote as a link, so that press never becomes a message the window drops.

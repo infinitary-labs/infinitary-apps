@@ -227,6 +227,118 @@
       <string>新一批 · %1$ld 个改动</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 项冲突</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeFits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 项可合入</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRebuilding</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 项重建中</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeUnchecked</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 项尚未检查</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitingRepair</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 项等待修复</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitsBatchCombine</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 项等待 #%2$@ 重新合并</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitsBatchRepair</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 项等待 #%2$@ 修复</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitsFor</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 项等待 %2$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelStopSays</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -351,6 +463,34 @@
       <string>ld</string>
       <key>other</key>
       <string>还有 %1$ld 个调用在等待</string>
+    </dict>
+  </dict>
+  <key>cardBrowserFullOpen</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>运行此任务的电脑上已经打开了 %2$@ 个任务浏览器。请先停止一个，再重新打开。</string>
+    </dict>
+  </dict>
+  <key>cardBrowserFullPress</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>运行此任务的电脑上已经打开了 %2$@ 个任务浏览器。请先停止一个，再按一次按钮。</string>
     </dict>
   </dict>
   <key>cardCarriedNotes</key>
@@ -647,6 +787,20 @@
       <string>移除了 %1$ld 个部分</string>
     </dict>
   </dict>
+  <key>cardRevisionLineMoreSections</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>另外 %1$ld 个小节</string>
+    </dict>
+  </dict>
   <key>cardRunFinished</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -883,6 +1037,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%3$@：%2$@ 已连同 %1$ld 个改动合并，每个改动一个提交。</string>
+    </dict>
+  </dict>
+  <key>feedComputerCopiesKept</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@：%1$ld 个已关闭的任务因工作未能先保存而保留了工作副本：%3$@。</string>
     </dict>
   </dict>
   <key>feedRepairsCapped</key>
@@ -1219,6 +1387,34 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld 个来源</string>
+    </dict>
+  </dict>
+  <key>localYesCliEnded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>已结束 %1$ld 个许可。</string>
+    </dict>
+  </dict>
+  <key>modelWhyUnplaced</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>另有 %1$ld 个提供的模型没有级别</string>
     </dict>
   </dict>
   <key>nowPanelBoardDroppedToggle</key>
@@ -1681,6 +1877,34 @@
       <string>ld</string>
       <key>other</key>
       <string>程序，%1$ld 个部分正在运行</string>
+    </dict>
+  </dict>
+  <key>phoneSecretsGiveRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>向 %1$ld 个程序提供一次机密</string>
+    </dict>
+  </dict>
+  <key>phoneSecretsGiveTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>在各自任务中向 %1$ld 个程序提供机密</string>
     </dict>
   </dict>
   <key>phoneShortcutMoreCards</key>
@@ -2283,6 +2507,90 @@
       <string>ld</string>
       <key>other</key>
       <string>添加 %1$ld 个机密？</string>
+    </dict>
+  </dict>
+  <key>secretsMacConfirmRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>在 %2$@ 上允许一次 %1$ld 次机密使用</string>
+    </dict>
+  </dict>
+  <key>secretsMacConfirmTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>在 %2$@ 上于各自任务中允许 %1$ld 次机密使用</string>
+    </dict>
+  </dict>
+  <key>secretsRowsConfirmAlways</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>现在以及每次再次请求时，都允许 Infinitary 中显示的这 %1$ld 次机密使用。</string>
+    </dict>
+  </dict>
+  <key>secretsRowsConfirmOnce</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>允许一次 Infinitary 中显示的这 %1$ld 次机密使用。</string>
+    </dict>
+  </dict>
+  <key>secretsRowsConfirmTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>允许 Infinitary 中显示的 %1$ld 个程序在各自任务的剩余时间里使用其机密。</string>
+    </dict>
+  </dict>
+  <key>secretsRowsTitle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>将机密交给 %1$ld 个程序？</string>
     </dict>
   </dict>
   <key>settingsAccountsCount</key>

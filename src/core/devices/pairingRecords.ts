@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   ADDED_ADDRESSES_MAX,
@@ -13,6 +13,12 @@ import {
 } from "@shared/devices";
 import { remoteLoginAddressSchema } from "@shared/remoteLogin";
 import { z } from "zod";
+
+/** A saved file in `dir` read through its schema; undefined when it is not there, and throws when it cannot be read. */
+export function readSaved<T>(dir: string, file: string, schema: z.ZodType<T>): T | undefined {
+  const path = join(dir, file);
+  return existsSync(path) ? schema.parse(JSON.parse(readFileSync(path, "utf8"))) : undefined;
+}
 
 /**
  * The files `DevicePairing` keeps in `userData/devices/` (docs/devices.md):
@@ -94,7 +100,8 @@ export const whenBackFileSchema = z.strictObject({
  * (docs/devices.md, "Remove"): its key's pin is kept, so the home listens for
  * it and refuses it, which it reads as removed, and then removes what
  * Firstmate set up there. Kept until it has been refused `FAREWELL_TELLS`
- * times - a device needs two refusals in a row - or for `FAREWELL_MS`.
+ * times - a device needs two refusals in a row - or for `FAREWELL_MS`
+ * (`PairingFarewells`, `./pairingFarewells.ts`).
  */
 export const FAREWELL_FILE = "removed.json";
 export const farewellFileSchema = z.strictObject({

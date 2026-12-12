@@ -86,6 +86,7 @@ import {
   heldVersions,
   hold,
   type LinePlace,
+  loopNoteWords,
   nextBatchAt,
   pausedAt,
   placeOf,
@@ -102,10 +103,10 @@ import {
   withBases,
   withdraw,
 } from "./line";
-import { BatchMerges } from "./merge";
+import { BatchMerges, memberName } from "./merge";
 import { BATCH_NO_CHECKS_WAKE_MS, batchRunsNoChecks, noneStartedOn } from "./noChecks";
 import { BatchPractice, type BatchPracticeSnapshot } from "./practice";
-import { BatchRebuilds, stacked } from "./rebuild";
+import { BatchRebuilds, untoldStack } from "./rebuild";
 import { type StackDisposition, stackReady } from "./stackPractice";
 import { BatchStories, batchTitle, trialMark } from "./stories";
 import {
@@ -118,6 +119,7 @@ import {
   trialStartTarget,
 } from "./trial";
 import { BATCH_WORDS } from "./words";
+import { awaitingWorkflows, workflowsRan } from "./workflows";
 
 export { BATCH_WORDS, type BatchPassedRefusal, batchTitle, NO_DECLARED_FIX_REFUSAL };
 
@@ -159,6 +161,14 @@ export type BatchesOptions = {
   naming: () => NamingRule | null;
   /** Whether a task's approval still stands at this version: only approved work merges. */
   approved: (taskId: string, head: string, repo: RepoView) => boolean | "former-address";
+  /**
+   * Whether the approval covering a task's version holds the captain's newer words its crewmate
+   * has not yet answered (FI3-662): the batch keeps it, and its last look sends no merge while
+   * one does (docs/forge.md, "Words to a change's crewmate"). Absent, no words hold a batch.
+   */
+  guidanceHolds?: (taskId: string, head: string, repo: RepoView) => boolean;
+  /** A task as the batch's words name it, its key; absent or unknown, its change's title. */
+  name?: (taskId: string) => string | undefined;
   /** The exact own approval for a queued candidate, including its current generation. */
   rebuildApproval?: (
     change: BatchChange,
@@ -448,9 +458,19 @@ export class Batches {
     return this.options.repos.get(repoId)?.batch ?? EMPTY_BATCH_RECORD;
   }
 
-  /** What a change's own merge reads of its place; undefined when it has none at that version. */
+  /**
+   * What a change's own merge reads of its place; undefined when it has none at that version.
+   * A loop's changes are named by key here, so every word built from it names them alike.
+   */
   standing(repoId: string, taskId: string, head: string): Standing | undefined {
-    return standing(this.record(repoId), taskId, head);
+    const place = standing(this.record(repoId), taskId, head);
+    if (place?.state !== "waiting" || !place.loop) return place;
+    const name = (id: string) => this.options.name?.(id) ?? id;
+    const { path, returnsTo } = place.loop;
+    return {
+      ...place,
+      loop: { path: path.map(name), ...(returnsTo ? { returnsTo: name(returnsTo) } : {}) },
+    };
   }
 
   /** Every send-back of a task's change, at any version, oldest first. */
@@ -463,6 +483,12 @@ export class Batches {
     const place = this.standing(repoId, taskId, head);
     // No batch carries an outside pull request that merges alone, so it has no batch check.
     if (!place || (place.state === "left-out" && place.alone)) return undefined;
+    // A loop of waits is why it cannot go, ahead of a gap or a pause, which would hide it.
+    if (place.state === "waiting" && place.loop)
+      return {
+        kind: "waiting",
+        words: loopNoteWords(place.loop),
+      };
     // In line while the project's batch gap runs: it says when the next batch starts.
     const record = this.record(repoId);
     const inLine = place.state === "waiting" && place.place === "line";
@@ -473,9 +499,20 @@ export class Batches {
       inLine && !record.open
         ? nextBatchAt(record, this.options.repos.get(repoId)?.batchGap)
         : undefined;
-    return next !== undefined && next > this.options.now()
-      ? { kind: "waiting", words: BATCH_STATUS_WORDS.waitingUntil(formatTime(next, TIME_OF_DAY)) }
-      : batchStatus(place);
+    if (next !== undefined && next > this.options.now())
+      return {
+        kind: "waiting",
+        words: BATCH_STATUS_WORDS.waitingUntil(formatTime(next, TIME_OF_DAY)),
+      };
+    const status = batchStatus(place);
+    // Its batch is ready to merge and waits for a member's answer to the captain's newer words.
+    const wait = record.open?.waits?.[0];
+    return status.kind === "in-batch" && wait
+      ? {
+          ...status,
+          words: BATCH_STATUS_WORDS.waitsFor(memberName(this.options, record, wait.taskId)),
+        }
+      : status;
   }
 
   /**
@@ -922,7 +959,10 @@ export class Batches {
     if (
       ((record.open?.members.length && !record.open.hold) || record.rebuilds?.length) &&
       record.line.some(
-        (entry) => !entry.onBatch && declarationsOf(record, entry).length === 0 && !stacked(entry),
+        (entry) =>
+          !entry.onBatch &&
+          declarationsOf(record, entry).length === 0 &&
+          !untoldStack(record, entry),
       )
     )
       record = await this.rebuilds.markRebuilt(repo, record);
@@ -1053,11 +1093,18 @@ export class Batches {
     if (pull.merged) {
       // Merged by hand where the project lives at the early run's commit: it carried the fix.
       const ran = mergedAtTrial(record, pull.headSha);
-      if (ran) return this.merges.finish(repo, this.save(repo.id, ran), forge, pull.mergedSha);
-      return pull.headSha === open.head
-        ? this.merges.finish(repo, record, forge, pull.mergedSha)
-        : record;
+      if (ran)
+        return this.merges.finish(
+          repo,
+          this.save(repo.id, ran),
+          forge,
+          pull.mergedSha,
+          pull.headSha,
+        );
+      return this.merges.finish(repo, record, forge, pull.mergedSha, pull.headSha);
     }
+    // A sent write under delivery verification cannot be undone by a lagging readback.
+    if (sent && open.unconfirmed?.result) return record;
     if (pull.state === "closed") {
       // Closed where the project lives without a merge: the changes go back in line.
       await forge.deleteBranch?.(open.branch).catch(() => {});
@@ -1119,7 +1166,7 @@ export class Batches {
         return after.number === open.number &&
           after.headSha === open.head &&
           (!after.branch || after.branch === open.branch)
-          ? this.merges.finish(repo, record, forge, after.mergedSha)
+          ? this.merges.finish(repo, record, forge, after.mergedSha, after.headSha)
           : record;
       if (after.state !== "open") return record;
       // Removed without a merge: held with the host's verdict until a person answers.
@@ -1163,11 +1210,21 @@ export class Batches {
     // counts.
     const answered =
       record.repairSet?.passed?.head === open.head ? record.repairSet.passed.checks : [];
-    const items = checks.items.map((item) =>
-      isRedCheckState(item.state) && answered.includes(item.name)
-        ? { ...item, state: "success" as const }
-        : item,
+    // A workflow the project's last finished batch ran, missing from this version's reading,
+    // holds it pending for a while after its push (docs/forge.md, "A batch's own workflows").
+    const items = awaitingWorkflows(
+      checks.items.map((item) =>
+        isRedCheckState(item.state) && answered.includes(item.name)
+          ? { ...item, state: "success" as const }
+          : item,
+      ),
+      record.workflows,
+      open.pushed ?? open.since,
+      this.options.now(),
     );
+    const workflows = workflowsRan(checks, items);
+    if (workflows && JSON.stringify(workflows) !== JSON.stringify(record.workflows))
+      record = this.save(repo.id, { ...record, workflows });
     const summary = checkSnapshotSummary({
       headSha: open.head,
       items,

@@ -3,9 +3,9 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "a69dcb7242a9f48c"
+    "d4cc7135831250fe"
   "#how-it-finds-pages":
-    "addf997bdd0eca27"
+    "07592330cd06580f"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
@@ -45,6 +45,7 @@ Si l’ordinateur de travail est déconnecté quand l’ordinateur principal dé
 Le navigateur s’exécute sur l’ordinateur où s’exécute la tâche, et appartient à cette seule tâche.
 Il démarre vide et déconnecté de tout, séparé de votre propre navigateur, si bien qu’il n’utilise jamais les connexions, l’historique ni les mots de passe enregistrés de votre navigateur.
 Quand Google Chrome ou Microsoft Edge est installé sur cet ordinateur, le navigateur de la tâche s’exécute dedans, séparé de la même façon ; sinon, il utilise celui d’Infinitary.
+Sur un ordinateur géré par votre organisation, son administrateur peut imposer Chrome ou Edge : chaque navigateur démarre alors avec un profil neuf, sous la stratégie de navigateur de l’organisation, et si aucun n’est utilisable, le navigateur ne s’ouvre pas, et l’équipier et l’onglet Navigateur disent pourquoi.
 Sa fenêtre reste réduite, et les images que l’équipier prend de la page ne l’amènent jamais sur votre écran.
 Elle peut apparaître un instant quand un site ouvre une deuxième page, et sous Linux aussi quand le navigateur s’ouvre.
 Rien de ce que demande une page ne s’ouvre dans votre propre navigateur ni dans une autre app.
@@ -62,15 +63,17 @@ Un site qui demande une clé d’accès apprend qu’il n’y en a pas, et propo
 Quand une page a besoin d’une connexion, d’un code ou d’un paiement, l’équipier vous le demande ([voir plus bas](#when-a-page-needs-you)).
 
 Le navigateur s’arrête quand l’équipier le ferme, quand vous appuyez sur **Arrêter le navigateur**, quand sa tâche se ferme, après 30 minutes sans usage pendant que personne ne regarde, ou quand Infinitary quitte.
-Un ordinateur fait tourner au plus quatre navigateurs de tâche à la fois.
+Chaque ordinateur fait tourner à la fois autant de navigateurs de tâche que sa mémoire le permet : un pour 4 Go, au plus un par processeur, et jamais plus de 16.
+Un ordinateur de 16 Go en fait tourner quatre, un de 8 Go deux.
 
 ## Comment il trouve des pages {#how-it-finds-pages}
 
-Un équipier qui a un outil de recherche trouve des pages sur le web avec lui, pas avec son navigateur : ses recherches n’ouvrent donc jamais de fenêtre de navigateur, et aucune vérification d’un moteur de recherche demandant s’il est une personne ne le bloque.
-Les équipiers sur Claude et Antigravity cherchent avec leur propre outil de recherche, et ceux sur Codex avec la recherche web propre à Codex, qui compte sur le même forfait Codex que leur travail.
+Un équipier trouve des pages sur le web avec un outil de recherche, pas avec son navigateur : ses recherches n’ouvrent donc jamais de fenêtre de navigateur, et aucune vérification d’un moteur de recherche demandant s’il est une personne ne le bloque.
+Il cherche avec les sources que vous autorisez sous **Recherche web** dans Réglages → **Intelligence** : la recherche de son propre forfait quand cette source est autorisée, sinon la première source autorisée de la liste ([Recherche web](/fr/subscriptions-and-quota/#web-search)).
+Les équipiers sur Antigravity cherchent avec leur propre outil de recherche.
 Ils n’ouvrent le navigateur que pour utiliser une page, par exemple pour se connecter, cliquer ou remplir un formulaire.
-Les autres équipiers n’ont pas encore d’outil de recherche : ils cherchent toujours dans le navigateur, et essaient un autre moteur de recherche quand l’un d’eux demande s’ils sont une personne.
-Quand aucun moteur de recherche ne répond, ils ouvrent des adresses qu’ils connaissent déjà, et disent dans leur compte rendu ce qu’ils n’ont pas pu trouver.
+Quand toutes les sources sont désactivées, un équipier n’a pas d’outil de recherche : il cherche toujours dans le navigateur, et essaie un autre moteur de recherche quand l’un d’eux demande s’il est une personne.
+Quand aucun moteur de recherche ne répond, il ouvre des adresses qu’il connaît déjà, et dit dans son compte rendu ce qu’il n’a pas pu trouver.
 Un équipier lit une page qu’il a trouvée sans son navigateur quand il le peut.
 Quand une page dont la tâche a besoin demande s’il est une personne, l’équipier vous le demande ([voir plus bas](#when-a-page-needs-you)).
 

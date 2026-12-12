@@ -1,4 +1,6 @@
 {
+  "updateAlreadyInstalling": "Das Update wird bereits installiert.",
+  "updateCaskFailed": "Homebrew konnte Infinitary nicht aktualisieren, daher hat sich nichts geändert. Führe {command} im Terminal aus, um den Grund zu sehen.",
   "updateChannelNotRecorded": "Infinitary konnte den Kanal des Updates nicht speichern, daher wurde nichts installiert.",
   "updateDownloadChecksum": "Der Download stimmte nicht mit seiner veröffentlichten Prüfsumme überein, daher wurde nichts installiert.",
   "updateDownloadNoWrite": "Infinitary kann nicht in {folder} schreiben. Verschiebe die App in einen Ordner, der dir gehört, etwa deinen Benutzerordner, und versuche es erneut.",
@@ -6,13 +8,10 @@
   "updateDownloadStopped": "Der Download brach vor dem Ende ab. Versuche es erneut.",
   "updateDownloadUnreachable": "Infinitary konnte den Download nicht erreichen. Prüfe deine Verbindung und versuche es erneut.",
   "updateInstallerNoStart": "Das Installationsprogramm konnte nicht starten, daher wurde nichts installiert.",
-  "updateLetGoFeed": "Infinitary wurde nicht aktualisiert: {tasks} lief nach {minutes} Minuten noch. Deine Arbeit läuft weiter, und „Jetzt aktualisieren“ im Update-Bereich aktualisiert ohne zu warten.",
-  "updateLetGoFeedUnnamed": "Infinitary wurde nicht aktualisiert: Nach {minutes} Minuten lief noch Arbeit. Deine Arbeit läuft weiter, und „Jetzt aktualisieren“ im Update-Bereich aktualisiert ohne zu warten.",
-  "updateLetGoLimit": "Das Update wurde zurückgestellt: {tasks} lief nach {minutes} Minuten noch, und deine Arbeit läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.",
-  "updateLetGoLimitUnnamed": "Das Update wurde zurückgestellt: Nach {minutes} Minuten lief noch Arbeit, und sie läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.",
   "updateLinuxInstallerNeeds": "Das Installationsprogramm des Systems hat angehalten, daher hat sich nichts geändert. Es konnte nicht installieren, was diese Version braucht: {needs}.",
-  "updateNow": "Jetzt aktualisieren",
-  "updateSavingUntil": "Läuft um {time} noch Arbeit, wird das Update zurückgestellt und wartet auf dich.",
+  "updateNotFollowed": "Diese App folgt dieser Version nicht mehr, daher wurde nichts installiert.",
+  "updateNotInstalled": "Das Update konnte nicht installiert werden, daher hat sich nichts geändert.",
+  "updateSavingUntil": "Läuft um {time} noch Arbeit, wird sie dann gestoppt und nach dem Update fortgesetzt.",
   "updateSourceAhead": "Diese Kopie hat Commits, die {branch} nicht hat, und kann daher nicht vorrücken.",
   "updateSourceAlreadyUpdating": "Diese Kopie wird bereits aktualisiert.",
   "updateSourceAvailable": {
@@ -34,6 +33,8 @@
     "other": "{branch} hat noch {count} neuere Commits, bis {commit}."
   },
   "updateSourceUpToDate": "Auf dem Stand von {branch}.",
+  "updateStartReturned": "zurück in die Warteschlange - Infinitary auf {name} muss aktualisiert werden, bevor sie starten kann; sie startet von selbst, sobald es aktualisiert ist",
+  "updateStartWaits": "{handle} wartet darauf, dass Infinitary auf {name} aktualisiert wird. Sie startet von selbst, sobald es aktualisiert ist, und läuft nie stattdessen auf {here}.",
   "updateWindowsChannelNotPutBack": "Infinitary konnte den zuvor verwendeten Update-Kanal nicht wiederherstellen. Prüfe den Kanal unter Einstellungen → Allgemein.",
   "updateWindowsInstallFailed": "Das Installationsprogramm hielt vor dem Ende an, daher blieb diese Kopie erhalten.",
   "updateWindowsNoCopy": "Infinitary konnte nach dem Update nicht wieder öffnen. Lade das Installationsprogramm von {page} herunter und führe es aus; deine Aufgaben und Einstellungen bleiben erhalten.",

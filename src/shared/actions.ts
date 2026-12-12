@@ -10,10 +10,12 @@ import { batchLines } from "./batchActions";
 import { budgetLines } from "./budgetActions";
 import { shortCommit } from "./buildIdentity";
 import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
+import { crewActionsLines } from "./crewActionsActions";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
 import { type DecisionsView, decisionAnswererSchema, decisionModelDone } from "./decisions";
+import { deviceAbilitySchema } from "./deviceAbilities";
 import type { DeviceMake } from "./deviceArrival";
-import { addressFormOffer, addressOffer, deviceInviteLine } from "./deviceInvite";
+import { abilityFormOffer, addressFormOffer, addressOffer, deviceInviteLine } from "./deviceInvite";
 import { anotherUserHere, COMPUTER, HERE } from "./deviceNames";
 import {
   buildsSourceThere,
@@ -23,7 +25,6 @@ import {
   deviceWords,
   installedThere,
   installItThereWords,
-  LINK_SAY,
   userDisplayName,
 } from "./devices";
 import { offerParts, packageRouteSaid } from "./deviceUpdateNudge";
@@ -50,9 +51,11 @@ import {
   type KnowledgeDirectionHeard,
   type KnowledgeDirections,
   knowledgeDirectionChangeSchema,
+  servedUntil,
 } from "./knowledge";
 import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { panelLines } from "./panelActions";
+import { phoneOffer } from "./phoneInviteOffer";
 import { AUTOMATIC_COMPUTER } from "./placement";
 import type { Appearance, Layout } from "./preferences";
 import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
@@ -77,6 +80,7 @@ import { costLimitValue, enabledValue, fontsValue, panelsSwitchValue } from "./s
 import type { SharingView } from "./sharing";
 import { showLines } from "./showActions";
 import { type DeviceSignIns, signInPlace } from "./signIns";
+import { spentStartLines } from "./spentStartAnswer";
 import { summaryPointLines } from "./summaryPointActions";
 import { tagLines } from "./tagActions";
 import type { ProjectView } from "./tasks";
@@ -239,6 +243,7 @@ export type HandoverOffer = {
     | { remove: string }
     | { add: string }
     | { addressForm: true }
+    | { addFormCan: "control" | "work" }
     | { update: string }
     | { tailscale: boolean }
     | { ability: { deviceId: string; ability: "control" | "work"; on: boolean } }
@@ -532,7 +537,7 @@ const actionLines = {
   // conversation, and words typed on a paired view - which reach the
   // Firstmate as the captain's - can neither add a device nor remove one.
   "device-invite": {
-    fields: ["kind", "command"],
+    fields: ["kind", "command", "abilities"],
     area: "general",
     tier: "hands",
     handover: "devices",
@@ -542,6 +547,7 @@ const actionLines = {
       name: deviceNameSchema.optional(),
       how: z.enum(["link", "command", "another-user", "address", "phone"]).optional(),
       address: remoteLoginAddressSchema.optional(),
+      can: deviceAbilitySchema.optional(),
     }),
     line: deviceInviteLine(false),
     // A Windows PC adds no computer by its address, so its first mate recommends the link.
@@ -559,6 +565,8 @@ const actionLines = {
     done: () => "made a ten-minute link to add a device",
     offer: (v, _current, here) => {
       const name = typeof v.name === "string" ? v.name : null;
+      if (v.can === "work" || v.can === "control")
+        return abilityFormOffer(name, v.can, String(v.how ?? ""));
       // A Windows PC adds no computer by its address (its own ssh keeps no
       // control connection): there the address way offers the link instead.
       if (v.how === "address" && here.platform !== "win32") {
@@ -566,18 +574,7 @@ const actionLines = {
         if (typeof v.address !== "string") return addressFormOffer(name);
         return addressOffer(v.address);
       }
-      if (v.how === "phone")
-        return {
-          cardId: "app-device-invite",
-          title: name ? `Connect your ${name}` : "Connect your phone",
-          paragraphs: [
-            LINK_SAY.phone[0],
-            "Open Devices here. If no phone has joined yet, it first shows a code to get Infinitary from the App Store, then the code to scan inside Infinitary on your phone. That link works once, for ten minutes. Only your click can make it, so I never see it.",
-          ],
-          label: "Show the code",
-          decline: "Not now",
-          arrival: { phone: true },
-        };
+      if (v.how === "phone") return phoneOffer(name);
       if (v.how === "another-user")
         return {
           cardId: "app-device-invite",
@@ -1103,7 +1100,7 @@ const actionLines = {
     change: "inf:knowledge:direction:set",
     current: "inf:knowledge:directions",
     value: directionValueSchema,
-    line: "Add, revise or retire one of the captain's standing directions on your own judgment of what they want, whatever began the turn: their words, their choice on any card, a click. evidence is the reason its history keeps. add takes text and scope: everywhere (Everywhere: you and every crewmate read it, in every project or none, for how work is done), captain (First mate only: no crewmate reads it, for how you run the work, such as routing, merges and starts) or a project id (you and that project's crewmates). A heard direction is a yes wherever a crewmate reads it. revise takes id and text, and scope to move it, keeping its id and history; widening to everywhere needs from, the captain's own words or click; retire takes id; expectedRevision is optional. from cites where the captain's own words for this change were heard: turn for words they typed this turn, a card's id for their reply or click there, or crewmate-tab or standing with task naming the task; the host checks them and marks the revision heard there, and refuses a citation it cannot find, saving nothing. Leave from out to save on your judgment alone: the revision is not heard, even when an earlier one was, guides work as an instruction, and is no yes.",
+    line: "Add, revise or retire one of the captain's standing directions on your own judgment of what they want, whatever began the turn: their words, their choice on any card, a click. evidence is the reason its history keeps. add takes text and scope: everywhere (Everywhere: you and every crewmate read it, in every project or none, for how work is done), captain (First mate only: no crewmate reads it, for how you run the work, such as routing, merges and starts) or a project id (you and that project's crewmates). A heard direction is a yes wherever a crewmate reads it. revise takes id and text, and scope to move it, keeping its id and history; widening to everywhere needs from, the captain's own words or click; retire takes id; expectedRevision is optional. from cites where the captain's own words for this change were heard: turn for words they typed this turn, a card's id for their reply or click there, or crewmate-tab or standing with task naming the task; the host checks them and marks the revision heard there, and refuses a citation it cannot find, saving nothing. Leave from out to save on your judgment alone: the revision is not heard, even when an earlier one was, guides work as an instruction, and is no yes. until {task: a key} on add or revise keeps a rule the captain wants now only until that open task is done: a change task when its change ships, a side-effect task or one assigned to you by closing done after its own waits (a tag holding a build, an outside event). The app retires it then and tells you if the task closes any other way; a revise without until keeps the current one, and until null clears it.",
     toRequest: (v, _current, _expandHome, evidence) => {
       const { from: _from, task: _task, ...change } = v as Record<string, unknown>;
       return [{ ...change, reason: evidence }];
@@ -1118,6 +1115,7 @@ const actionLines = {
               project: row.scopeName,
               revision: row.revision,
               heard: row.heard ?? false,
+              ...servedUntil(row.until),
               text: row.text,
             })),
             total: read.total,
@@ -1128,7 +1126,9 @@ const actionLines = {
       const { op, direction, wasHeard } = result as KnowledgeDirectionChanged;
       const id = `d:${direction.id}`;
       if (op === "retire") return { id, revision: direction.revision, retired: true };
-      if (direction.heard) return { id, revision: direction.revision, heard: direction.heard };
+      const until = servedUntil(direction.until);
+      if (direction.heard)
+        return { id, revision: direction.revision, heard: direction.heard, ...until };
       const note =
         op === "add"
           ? // i18n-exempt: tool answer served to the first mate, never shown to a person
@@ -1138,7 +1138,7 @@ const actionLines = {
               `Revised ${id} to revision ${direction.revision} without a citation: it dropped heard from the earlier revision, so this revision is not heard from the captain, is no yes, and passes no hold. To mark it heard, revise it citing from.`
             : // i18n-exempt: tool answer served to the first mate, never shown to a person
               `Revised ${id} to revision ${direction.revision} without a citation: it is not heard from the captain, so it is no yes and passes no hold. To mark it heard, revise it citing from.`;
-      return { id, revision: direction.revision, heard: false, note };
+      return { id, revision: direction.revision, heard: false, ...until, note };
     },
     done: (v) => {
       const text = String(v.text);
@@ -1528,6 +1528,7 @@ const actionLines = {
   ...budgetLines,
   ...savedResetLines,
   ...allowanceReaderOfferLines,
+  ...spentStartLines,
   "account-disconnect": {
     area: "intelligence",
     tier: "own-words",
@@ -1684,6 +1685,7 @@ const actionLines = {
   ...handoverLines,
   ...showLines,
   ...summaryPointLines,
+  ...crewActionsLines,
   ...keptFilesLines,
   ...settingsActs,
 } as const satisfies Record<string, ActionLine>;
@@ -1708,6 +1710,20 @@ export type ActionActor =
       viewVersion?: string;
       /** The contract changes that paired view's hello listed, as its connection heard them. */
       viewChanges?: readonly string[];
+      /**
+       * A window's own setting a panel changed on the captain's press in
+       * another computer's window (docs/ui-plugins.md, "Changing settings"):
+       * that computer's window, the line, and its value as read there. Set
+       * only by `personal/panelChange.ts`.
+       */
+      window?: {
+        deviceId: string;
+        name: string;
+        /** Its catalog line's name; a plain string, since the catalog's own lines read this type. */
+        action: string;
+        read?: unknown;
+        sets?: string[];
+      };
     }
   | {
       kind: "firstmate";

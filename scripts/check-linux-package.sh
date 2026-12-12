@@ -47,6 +47,13 @@
 # no certificates to check them; apt checks every list's signature either way.
 # apt moves on to the next mirror only when one fails, so each download also
 # drops a mirror that answers slowly (scripts/apt-next-mirror.sh).
+# The archive's own names also lead to several hosts that can disagree for
+# hours after a publication: alpha.150's arm64 Ubuntu 26.04 check read the
+# security lists from an updated host and got 404 for a package they named
+# from one still serving the morning's lists.
+# The main archive holds x64 for every release and arm64 from Ubuntu 26.04 on,
+# so these mirrors serve both chips there; an arm64 image before 26.04 fetches
+# from Ubuntu Ports, which none of them carries, so it keeps its own sources.
 #
 # The Ubuntu check installs the package once in its own container and once in
 # a throwaway container for each other secret store case, each downloading
@@ -78,12 +85,7 @@ one() {
 
 mkdir -p "$EVIDENCE"
 DEB="$(one '*.deb')"
-# azure.archive.ubuntu.com serves x86_64/i386 only; arm64 uses ports.ubuntu.com
-# (already in the image's ubuntu.sources) after any runner mirror in apt-mirrors.txt.
-UBUNTU_MIRRORS=""
-if [[ "$(uname -m)" == x86_64 ]]; then
-  UBUNTU_MIRRORS=http://azure.archive.ubuntu.com/ubuntu/
-fi
+UBUNTU_MIRRORS=http://azure.archive.ubuntu.com/ubuntu/
 SHARED_APT=()
 if [[ "$SYSTEM" == ubuntu ]]; then
   SHARED_APT=(-v "$(mktemp -d):/var/cache/infinitary-apt" -e UBUNTU_APT=/var/cache/infinitary-apt)
@@ -99,6 +101,8 @@ NODE_DIR="$(dirname "$(dirname "$NODE")")"
 JOURNEY=("$NODE" "$WORKSPACE/node_modules/@playwright/test/cli.js" test --config "$WORKSPACE/playwright.installed.config.ts")
 
 in_box() { docker exec "$NAME" bash -euo pipefail -c "$1"; }
+
+package_in_box() { in_box "'$WORKSPACE/scripts/package-check-attempts.sh' 5m $1"; }
 
 # A screen tool run in the box as the person, on the runner's virtual screen.
 on_screen() {
@@ -307,8 +311,8 @@ case "$SYSTEM" in
     # GBM's libgbm1, so zypper must find every one of them in openSUSE's own
     # repositories. The package carries no signature, which zypper asks about
     # from a local file unless told.
-    in_box "zypper --non-interactive --gpg-auto-import-keys refresh"
-    in_box "zypper --non-interactive install --allow-unsigned-rpm '$RPM'" | tee "$EVIDENCE/zypper-install.txt"
+    package_in_box "zypper --non-interactive --gpg-auto-import-keys refresh"
+    package_in_box "zypper --non-interactive install --allow-unsigned-rpm '$RPM'" | tee "$EVIDENCE/zypper-install.txt"
     in_box "rpm -q infinitary" | tee "$EVIDENCE/rpm-installed.txt"
     in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
@@ -317,13 +321,15 @@ case "$SYSTEM" in
     ;;
   arch)
     start_box
-    in_box "pacman -Syu --noconfirm --needed base-devel"
+    package_in_box "pacman -Syu --noconfirm --needed base-devel"
     in_box "useradd -m builder && mkdir /tmp/build && cp '$PACKAGES/aur/PKGBUILD' '$DEB' /tmp/build/ && chown -R builder /tmp/build"
     # The recipe is built as a person, with its checksum checked.
     in_box "cd /tmp/build && su builder -c 'makepkg --cleanbuild --nodeps'"
-    in_box "pacman -U --noconfirm /tmp/build/*.pkg.tar.*"
+    package_in_box "pacman -U --noconfirm /tmp/build/*.pkg.tar.*"
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
-    in_box "pacman -Qi \$(pacman -Qq | grep '^infinitary')" | tee "$EVIDENCE/pacman.txt"
+    arch_packages="$(package_in_box 'pacman -Qq' | grep '^infinitary' | sort -u)"
+    mapfile -t arch_names <<< "$arch_packages"
+    package_in_box "pacman -Qi $(printf '%q ' "${arch_names[@]}")" | tee "$EVIDENCE/pacman.txt"
     # Each optional dependency's name, in order, from the field and its
     # continuation lines.
     awk '/^Optional Deps/ {on = 1; sub(/^[^:]*: */, "")} on && /^[A-Z]/ && !/^Optional Deps/ {on = 0} on {sub(/^ +/, ""); sub(/:.*/, ""); print}' \
@@ -336,10 +342,10 @@ case "$SYSTEM" in
   appimage)
     start_box
     APPIMAGE="$(one '*.AppImage')"
-    in_box "dnf install -y gtk3 nss alsa-lib libXScrnSaver libXtst at-spi2-core mesa-libgbm libsecret libnotify xdg-utils util-linux"
+    package_in_box "dnf install -y gtk3 nss alsa-lib libXScrnSaver libXtst at-spi2-core mesa-libgbm libsecret libnotify xdg-utils util-linux"
     # The screen tools come from the box's own packages, as its desktop
     # libraries do, so nothing here downloads from the runner's own mirrors.
-    in_box "dnf install -y --setopt=install_weak_deps=False xdotool ImageMagick"
+    package_in_box "dnf install -y --setopt=install_weak_deps=False xdotool ImageMagick"
     in_box "! command -v git" || fail "the container already has git"
     in_box "cp '$APPIMAGE' /tmp/person/infinitary.AppImage && chmod 0755 /tmp/person/infinitary.AppImage && chown $(id -u) /tmp/person/infinitary.AppImage"
     # A container has no FUSE: the AppImage's own runtime unpacks and runs it.
@@ -372,7 +378,7 @@ case "$SYSTEM" in
     in_box "cat /tmp/person/no-git.log" > "$EVIDENCE/no-git.log" || true
     in_box "test -f /tmp/person/no-git.exit" || fail "the AppImage kept running after Quit"
     in_box "test \"\$(cat /tmp/person/no-git.exit)\" = 0" || fail "the AppImage did not quit cleanly"
-    in_box "dnf install -y git"
+    package_in_box "dnf install -y git"
     docker exec -u "$(id -u):$(id -g)" -w "$WORKSPACE" \
       -e HOME=/tmp/person -e DISPLAY="$DISPLAY" -e CI=1 -e APPIMAGE_EXTRACT_AND_RUN=1 \
       -e INFINITARY_INSTALLED_APP=/tmp/person/infinitary.AppImage -e INFINITARY_INSTALLED_VERSION="$VERSION" \

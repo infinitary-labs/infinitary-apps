@@ -8,6 +8,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
@@ -19,6 +20,7 @@ import {
   STANDBY_LACKS_ORDER,
   STANDBY_PACK_ORDER,
   STANDBY_PIECE_ORDER,
+  type StandbyChange,
   type StandbyOrderChannel,
   type StandbyView,
 } from "@shared/standby";
@@ -754,6 +756,65 @@ describe("a full copy's files in packs", () => {
   });
 });
 
+describe("a file that only grew", () => {
+  // docs/devices.md, "One numbered stream": the home keeps what each copy
+  // holds of a file as its size and hash alone, so a file that grew after
+  // its full copy is told from its start read once more, then from its end.
+  it("sends each copy only what a file added, again and again, and nothing for one touched but unchanged", async () => {
+    const at = home();
+    const transcript = join(at.userData, "crewmates", "t1", "transcript.jsonl");
+    const one = computer("one");
+    const two = computer("two");
+    unwatched();
+    const { s, state } = stream(at, [one, two]);
+    s.start();
+    s.name("one", true);
+    s.name("two", true);
+    const looked = async () => {
+      await s.rescan();
+      s.flush();
+      await until(
+        () => state("one")?.state === "in-sync" && state("two")?.state === "in-sync",
+        "in sync",
+      );
+    };
+    await looked();
+    const changesOf = (there: Computer) =>
+      ordersOf(there, STANDBY_APPLY_ORDER)
+        .flatMap((order) => order.changes as StandbyChange[])
+        .filter((change) => change.path === "crewmates/t1/transcript.jsonl");
+
+    for (const line of ['{"line":2}\n', '{"line":3}\n']) {
+      const offset = statSync(transcript).size;
+      appendFileSync(transcript, line);
+      await looked();
+      for (const there of [one, two])
+        expect(changesOf(there).at(-1)).toMatchObject({
+          kind: "append",
+          offset,
+          data: Buffer.from(line).toString("base64"),
+        });
+    }
+    expect(changesOf(one)).toHaveLength(2);
+
+    // Touched with its bytes the same: each copy's hash of it is still known.
+    const applied = ordersOf(one, STANDBY_APPLY_ORDER).length;
+    const later = new Date(Date.now() + 5_000);
+    utimesSync(transcript, later, later);
+    await looked();
+    expect(ordersOf(one, STANDBY_APPLY_ORDER).length).toBeGreaterThan(applied);
+    expect(changesOf(one)).toHaveLength(2);
+    expect(changesOf(two)).toHaveLength(2);
+
+    writeFileSync(transcript, '{"line":"written anew"}\n'.repeat(3));
+    await looked();
+    for (const there of [one, two]) expect(changesOf(there).at(-1)?.kind).toBe("file");
+    const expected = recordDigest(at.userData);
+    expect(recordDigest(copyOf(one))).toEqual(expected);
+    expect(recordDigest(copyOf(two))).toEqual(expected);
+  });
+});
+
 describe("taking over from a copy", () => {
   // Intent: the plan's "The home tells standbys in reach before a merge, a push or a secret use".
   it("the home's wait before an act ends once each copy in reach holds the record so far, and a copy out of reach holds nothing up", async () => {
@@ -1086,6 +1147,7 @@ describe("taking over from a copy", () => {
     const started: { addresses: string[]; homeNumber: number }[] = [];
     const recovered: string[] = [];
     let recovers: { addresses: string[]; homeNumber: number } | null = null;
+    const policy = new AbortController();
     const takeOverHere = () => {
       const here = new TakeOverHere({
         workDir: one.workDir,
@@ -1096,8 +1158,10 @@ describe("taking over from a copy", () => {
         firstMateHere: async () => false,
         filesOf: (move) => join(filesDir, move, "files"),
         arrive: async () => ({ addresses: [] }),
+        remoteAccessSignal: () => policy.signal,
         recover: async (move) => {
           recovered.push(move);
+          if (recovers) policy.abort(new Error("Remote access turned off"));
           return recovers;
         },
         started: (addresses, homeNumber) => started.push({ addresses, homeNumber }),

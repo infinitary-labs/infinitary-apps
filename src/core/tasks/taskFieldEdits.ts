@@ -19,9 +19,10 @@ import type { TaskEventActor } from "../storage/taskEventStore";
 import type { TaskRecord, TaskStore } from "../storage/taskRecords";
 import type { TaskReferenceKind } from "../storage/taskReferenceStore";
 import { refuseApartFromParent } from "./projectMove";
+import { waitingStep } from "./queueWait";
 import { repositoryName } from "./repositoryMove";
 import { TaskGraphRefusal } from "./taskGraph";
-import { referenceRefusal } from "./taskRelationships";
+import { MERGE_FROM_BESIDE_BRANCH_FROM, referenceRefusal } from "./taskRelationships";
 import type { TaskService, UpdateTaskPatch } from "./taskService";
 import { keyOrId, type TaskWriter, withShapeKey } from "./taskWriter";
 
@@ -57,6 +58,15 @@ export function startAtApprovalNotABlocker(named: string): string {
 // i18n-exempt: served to the first mate, never shown to a person
 export const SIDE_EFFECT_START_AT_APPROVAL =
   "A side-effect task starts only once all its work merged, so it takes no start_at_approval: clear one or the other.";
+
+/**
+ * The refusal when a task that combines others names a wait whose approval
+ * starts it (docs/task-graph.md, "A part that starts at approval"): it
+ * starts only once each listed task has closed.
+ */
+// i18n-exempt: served to the first mate, never shown to a person
+export const MERGE_FROM_START_AT_APPROVAL =
+  "A task that combines others starts only once each has closed, so it takes no start_at_approval: clear one or the other.";
 
 /**
  * The refusal when a moment is named on work that is not a side-effect task
@@ -211,6 +221,24 @@ export function updateTaskFields(
         "A result shape, branch_from or branch can only change on open work that has not started.",
       );
     }
+    if (patch.mergeFrom !== undefined && !unstarted) {
+      // i18n-exempt: served to the first mate's tool, never shown to a person
+      throw new TaskGraphRefusal("merge_from can only change on open work that has not started.");
+    }
+    // A task that combines others starts at the branch work goes into, so it
+    // never also branches from one (`handOffShape` checks a single call).
+    const branchesFrom = patch.branchFrom ?? record.shape?.branch_from ?? "";
+    const combines = patch.mergeFrom ?? record.shape?.merge_from ?? [];
+    const naming = patch.branchFrom !== undefined || patch.mergeFrom !== undefined;
+    if (naming && branchesFrom.trim() && combines.length > 0)
+      throw new TaskGraphRefusal(MERGE_FROM_BESIDE_BRANCH_FROM);
+    const startMark =
+      patch.startAtApproval !== undefined
+        ? patch.startAtApproval.trim()
+        : (record.shape?.start_at_approval ?? "");
+    const marking = patch.mergeFrom !== undefined || patch.startAtApproval !== undefined;
+    if (marking && startMark && combines.some((ref) => ref.trim()))
+      throw new TaskGraphRefusal(MERGE_FROM_START_AT_APPROVAL);
     if (patch.into !== undefined && !unstarted) {
       // i18n-exempt: served to the first mate's tool, never shown to a person
       throw new TaskGraphRefusal("into can only change on open work that has not started.");
@@ -224,13 +252,21 @@ export function updateTaskFields(
       // i18n-exempt: a tool answer served to the first mate, not shown to a person
       throw new TaskGraphRefusal("needs_merge can only change on open work that has not started.");
     }
-    if (patch.sideEffect !== undefined && !unstarted) {
+    // A step for the captain is an outside action waiting on work, so it
+    // takes the side-effect task's tag wait while its card waits
+    // (docs/required-actions.md, "A step's waits").
+    const stepWaiting = waitingStep(record);
+    if (patch.sideEffect !== undefined && !unstarted && !stepWaiting) {
       // i18n-exempt: served to the first mate's tool, never shown to a person
-      throw new TaskGraphRefusal("side_effect can only change on open work that has not started.");
+      throw new TaskGraphRefusal(
+        "side_effect can only change on open work that has not started, or on a step for the captain still waiting.",
+      );
     }
-    if (patch.moment !== undefined && !unstarted) {
+    if (patch.moment !== undefined && !unstarted && !stepWaiting) {
       // i18n-exempt: served to the first mate's tool, never shown to a person
-      throw new TaskGraphRefusal("moment can only change on open work that has not started.");
+      throw new TaskGraphRefusal(
+        "moment can only change on open work that has not started, or on a step for the captain still waiting.",
+      );
     }
 
     if (
@@ -334,6 +370,19 @@ export function updateTaskFields(
           branchFrom ? service.resolve(branchFrom) : undefined,
         ]);
         changes.push(branchFrom ? `branches from ${branchFrom}` : "branch_from cleared");
+      }
+    }
+    if (patch.mergeFrom !== undefined) {
+      const keys = patch.mergeFrom.map((ref) => ref.trim()).filter(Boolean);
+      const before = record.shape?.merge_from ?? [];
+      if (keys.join("\n") !== before.join("\n")) {
+        update.shape = withShapeKey(
+          update.shape ?? record.shape,
+          "merge_from",
+          keys.length ? keys : undefined,
+        );
+        // i18n-exempt: the update's answer served to the first mate, never shown to a person
+        changes.push(keys.length ? `combines ${keys.join(", ")}` : "merge_from cleared");
       }
     }
     if (patch.startAtApproval !== undefined) {
@@ -599,6 +648,20 @@ export function updateTaskFields(
       }
     }
     if (changes.length === 0) return changes;
+    // A step whose card now waits for a tag leaves Not now's deferral, so the
+    // sweep brings its card back once a tag holds the work
+    // (docs/required-actions.md, "A step's waits").
+    const action = record.delivery?.captainAction;
+    if (
+      stepWaiting &&
+      action &&
+      action.state !== "blocked" &&
+      update.shape?.side_effect &&
+      update.shape.side_effect_moment === "tag"
+    )
+      update.delivery = writer.mergeDelivery(record, {
+        captainAction: { ...action, state: "blocked" },
+      });
     // A reference is read with the shape, so a task gains one before its first.
     if (referenceEdits.some(([, ref]) => ref) && !update.shape && !record.shape)
       update.shape = { kind: "unclear" };

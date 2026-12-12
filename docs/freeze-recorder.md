@@ -128,7 +128,8 @@ A task's close (`TaskClosing.closeTask`) runs each of its synchronous parts as a
 - `close-cards`: retiring its cards, placing the outcome and releasing its kept notes.
 - `close-asks`: letting the first mate's answer check read how each of the captain's messages now stands.
 - `close-broadcast`: scheduling the cards' broadcast and asking the presentation pass for the crew counts.
-- `close-worktree` and `close-children`: starting the working copy's retirement and the delivery tasks' closes.
+- `close-children`: starting the delivery tasks' closes, such as its review's, which run beside the folder cleanup after it.
+- `close-worktree`: starting the working copy's retirement, once the programs holding its folders have ended.
 - `close-gates`: the sweep of the rows that waited on the task.
 
 A part the close awaits is timed only to its synchronous start, so the waits between parts, such as for the crewmate's stop, are in no step.
@@ -141,7 +142,7 @@ The same runner times it (`StepRunner`, `CoreServices.step`), so its stalls are 
 - `turn-end`: a crewmate turn's end (`CrewTurns.turnComplete`), and `firstmate-turn-end`, the first mate's (`FirstmateAgent.closeTurn` and the intake's turn end).
 - `message:<channel>`, tallied: every message on the app's connections, a window's, a phone's or another computer's, as the core's dispatcher starts answering it; a request queued behind others runs its handler later as `handler:<channel>`, tallied too.
 - `settle-facts` and `held-recheck`: the check watch's work once its reads came back, and `evidence-record`, a check reading's record writes (`ChangeChecks.readWatched`).
-- `card-broadcast` and `card-presentation`: the card stack's broadcast timer and its presentation check.
+- `card-broadcast`, `card-presentation` and `card-order`: the card stack's broadcast timer, its presentation check, and its order check after a task change (`StackOrder`).
 - `load-reading`, `load-line` and `resource-feed`, tallied: keeping each reading of a work computer's declared runs (`ComputerLoads`), this computer's heavy-run line's watch, and the resource feed's rounds and pushes.
 - `standby-rescan` and `standby-look-over`: the standby stream's rescan, and, tallied, each turn of its look over the record and what it does with what it found.
 - `quota-reading` and `quota-snapshot`: keeping an allowance reading as it lands, and each snapshot's push to the rest of the app.
@@ -232,7 +233,7 @@ It then starts nine crewmates from one first mate turn while the window takes ty
 It then merges a local-only change whose story declares a required action, with the captain's click on its merge card: on the captain's record that close's step that files the action's task read every task and held the main thread 491 ms (INF-4224).
 It fails, naming the call path, on any recorded stall of 250 ms or more of the main thread's own processor time (`cpuMs`).
 It grades processor time, never wall time, so a busy test computer that stretches a stall does not fail it.
-A slower processor does spend more processor time on the same work: GitHub's three-processor Mac spent about twice the project Mac's, and reached the line on about one batch run in three with no app change, so the full Mac check runs this journey on the project's Mac (`PROJECT_MAC_JOURNEYS`, `docs/testing.md`, "E2E scheduling and launch diagnostics").
+A slower processor does spend more processor time on the same work: GitHub's three-processor Mac spent about twice the project Mac's, and reached the line on about one batch run in three with no app change, so the full Mac check runs this journey on the project's Mac, and an outside pull request's run, which reaches none of the project's Macs, leaves it to the batch its merge click puts it in (`PROJECT_MAC_JOURNEYS`, `docs/testing.md`, "E2E scheduling and launch diagnostics").
 Every run prints and annotates its busiest stall, so a change that brings the app nearer the line shows before it crosses it.
 It also prints how many stalls the recorder named and how long their call paths took to arrive once asked for.
 That time counts the wait until the main thread next ran JavaScript as well as the read, so a long built-in call or a wait shows there as a long time the read itself did not cost.

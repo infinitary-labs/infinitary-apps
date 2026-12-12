@@ -1,3 +1,5 @@
+import { formatNumber } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
 import type {
   TaskBrowserAskKind,
   TaskBrowserControl,
@@ -10,6 +12,7 @@ import type {
 import type {
   HostBrowserPage,
   HostBrowserViewport,
+  HostEngineRefused,
   HostFileChooser,
   HostLoadOutcome,
 } from "../host";
@@ -215,6 +218,11 @@ export type BrowsersCore = {
       stillOpening?: () => boolean;
     },
   ): Promise<Browser | undefined>;
+  /**
+   * Why the task's last open failed under the managed key, once: the
+   * installed browser's typed refusal, or nothing when it failed otherwise.
+   */
+  engineRefusal(taskId: string): HostEngineRefused | undefined;
   /** The browser's pages reopen at `url` in the kept profile, or out of it; false when they could not. */
   moveProfile(
     taskId: string,
@@ -280,7 +288,54 @@ export class Queues<K> {
   }
 }
 
-export const NUMBER_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+/**
+ * A count of task browsers in words, up to the most a computer runs
+ * (`browserLimit.ts`), in the crewmate's refusal (`crewmateCommands.ts`).
+ */
+// i18n-exempt: served to the crewmate alone, which reads English; the captain's own refusals word the count from the catalog (`browserCountWord`).
+export const NUMBER_WORDS = [
+  "No",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+  "Thirteen",
+  "Fourteen",
+  "Fifteen",
+  "Sixteen",
+];
+
+const COUNT_WORDS = [
+  m.cardBrowserNumber1,
+  m.cardBrowserNumber2,
+  m.cardBrowserNumber3,
+  m.cardBrowserNumber4,
+  m.cardBrowserNumber5,
+  m.cardBrowserNumber6,
+  m.cardBrowserNumber7,
+  m.cardBrowserNumber8,
+  m.cardBrowserNumber9,
+  m.cardBrowserNumber10,
+  m.cardBrowserNumber11,
+  m.cardBrowserNumber12,
+  m.cardBrowserNumber13,
+  m.cardBrowserNumber14,
+  m.cardBrowserNumber15,
+  m.cardBrowserNumber16,
+];
+
+/** A count of task browsers in words in the captain's language, up to the most a computer runs; digits past it. */
+export function browserCountWord(count: number): string {
+  return COUNT_WORDS[count - 1]?.() ?? formatNumber(count);
+}
 
 export function quoted(text: string): string {
   return JSON.stringify(text);

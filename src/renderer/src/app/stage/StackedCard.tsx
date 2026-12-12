@@ -56,6 +56,7 @@ import {
 import { playCardSound, stopCardSound, useCardSound } from "../../cards/playingSound";
 import { QuestionStepper } from "../../cards/QuestionStepper";
 import { QUESTION_EVENT } from "../../cards/questionEvent";
+import { noteAsking, sendFromQuestion } from "../../cards/questionSend";
 import { revisedLine } from "../../cards/revisedLine";
 import { SecretAskFields } from "../../cards/SecretAskFields";
 import { SecretBringPicks } from "../../cards/SecretBringPicks";
@@ -70,6 +71,7 @@ import { useConnectionNoticeCovers } from "../../devices/RemoteControl";
 import { changesOff, changesOffWords, doneThereWords, isView } from "../../devices/viewWords";
 import type { CardKindContribution } from "../../plugins/contributions";
 import { startFirstmateMove } from "../../settings/firstmateMove";
+import { settingsPlaceWords } from "../../settings/placeWords";
 import type { CardMount } from "../cardActions";
 import { mainMessageRefusal } from "../composer";
 import { useCommandKeys } from "../keyHints";
@@ -537,7 +539,8 @@ export function StackedCard({
                   ? undefined
                   : (actionOff ??
                     (filesFirst ? pendingReplyWords : thereWords(action)) ??
-                    undefined)
+                    // Where in Settings it opens, named before the press.
+                    settingsPlaceWords(action))
               }
               // The notice shows the reason in place of the label; a
               // screen reader on the button still hears it.
@@ -890,6 +893,13 @@ export function StackedCard({
                 void draftPickedFirstmateFolder(card.id);
               else shell.beginDraft(text);
             }}
+            // The send key from a question sends Chat's reply, where Chat is drawn
+            // (docs/keyboard.md, "Moving between a card's questions"). Read when
+            // the key lands, so a prepared card sends once it is shown.
+            {...(chat && cardTakesReplies(card)
+              ? { onQuestionSend: () => sendFromQuestion(card.id, collect, bodyElement.current) }
+              : {})}
+            onAsking={(asking: boolean) => noteAsking(card.id, asking)}
             form={{
               fill: () => useShellStore.getState().cardAnswers[card.id]?.answers,
               onDocumentChange: forgetStepReading,

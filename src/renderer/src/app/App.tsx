@@ -25,6 +25,7 @@ import { HomePrompt } from "./HomePrompt";
 import { HomeScreen } from "./HomeScreen";
 import { guardHeldPresses } from "./heldKeys";
 import { KeyReminder } from "./KeyReminder";
+import { LocalYesSheet } from "./LocalYesSheet";
 import { NextKeysHint } from "./NextKeysHint";
 import {
   escapeToMaximizedCard,
@@ -41,8 +42,11 @@ import {
   LIST_LEAST,
   listRests,
   shownEntry,
+  sideBySide,
   stackOf,
 } from "./stack";
+import { cameFrom, focusedColumn } from "./stage/columnFocus";
+import { columnEscape } from "./stage/viewColumns";
 import { useShellStore } from "./store";
 import { TopBar } from "./TopBar";
 
@@ -139,6 +143,34 @@ export function App() {
           !event.isComposing &&
           !store.recording &&
           !event.composedPath().some(typingTarget);
+        // Side by side Escape goes back across the columns (docs/keyboard.md,
+        // "Side-by-side views"): to the column focus came from, closing the
+        // conversation where it stands in place of the list. On the card a
+        // held view still hides and a card a tile opened still gives way.
+        const column = store.view === "home" && sideBySide(store) ? focusedColumn() : null;
+        const facts = {
+          band: store.viewBand,
+          count: stackOf(store).length,
+          conversation: store.conversation != null,
+        };
+        if (column && column !== "stack" && untaken) {
+          const back = columnEscape(facts, column, cameFrom(column));
+          if (back.close) store.closeConversation();
+          if (back.to) store.focusColumn(back.to);
+          return;
+        }
+        if (column === "stack" && untaken && !isHeldEntry(shown)) {
+          if (shown && store.conversation?.opened === shown.id) {
+            store.returnToConversation();
+            store.focusColumn("conversation");
+            return;
+          }
+          const back = columnEscape(facts, "stack", cameFrom("stack"));
+          if (back.to) {
+            store.focusColumn(back.to);
+            return;
+          }
+        }
         // The conversation closes on Escape, as a held view hides; the view it
         // stood over shows again (docs/renderer.md, "The center views").
         if (store.view === "home" && conversationShown(store)) {
@@ -162,6 +194,9 @@ export function App() {
           // (docs/ui-plugins.md, "A panel's cards"); one its own field took stays.
           if (shown?.panelCard && event.defaultPrevented) return;
           store.closeRecord();
+          // Side by side the keyboard goes back to the column it came from.
+          const back = column === "stack" ? columnEscape(facts, "stack", cameFrom("stack")) : null;
+          if (back?.to) store.focusColumn(back.to);
         } else if (
           // A card opened in front of the list goes back to it (docs/renderer.md,
           // "The list view"); a field keeps its own Escape.
@@ -229,6 +264,8 @@ export function App() {
     >
       {/* Over the whole window: the command this window stood beside stopped (docs/run.md). */}
       <CommandStoppedNotice />
+      {/* Another device waits for a yes at this computer (docs/managed-policy.md). */}
+      <LocalYesSheet />
       {home && <HomeMate />}
       <div
         data-rail-row=""

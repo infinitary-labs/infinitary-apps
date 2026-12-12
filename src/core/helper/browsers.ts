@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import type { AuditBody, AuditEvent } from "@shared/auditEvents";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import type { TaskBrowserCommandResult } from "@shared/taskBrowser";
 import { workRequests } from "@shared/work";
@@ -9,6 +11,7 @@ import {
   isBrowserOrderChannel,
 } from "@shared/workBrowsers";
 import { AxiChannel, type TaskShell } from "../axi/channel";
+import { type ComputerSize, taskBrowserLimit, thisComputerSize } from "../browser/browserLimit";
 import { browserPolicyResult } from "../browser/browserPolicy";
 import type { GuardLookup } from "../browser/connectionGuard";
 import { keptPagesIn } from "../browser/keptPages";
@@ -16,10 +19,12 @@ import { PageStarts } from "../browser/pageStarts";
 import { type BrowserFrameSink, type CrewmateBrowser, TaskBrowsers } from "../browser/taskBrowsers";
 import { WebSignIns } from "../browser/webSignIns";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { writePrivate } from "../devices/identity";
 import type { TaskFiles } from "../files/taskFiles";
 import type { HostBrowserFrame, HostChildSpawner, HostTaskBrowser } from "../host";
 import type { TaskIntegrations } from "../integrations";
-import type { LoadLine } from "../placed/loadLine";
+import type { JobStop } from "../jobs/jobManager";
+import type { LoadLine, TaskLoad } from "../placed/loadLine";
 import type { SecretsCatalog, SecretsCommand } from "../secrets/requests";
 import type { BoundTool } from "../session/tools";
 import type { LeftBehindHere } from "../tasks/leftBehind";
@@ -60,6 +65,12 @@ export type ComputerBrowsersOptions = {
   /** This computer's browser engine (`src/main/host/taskBrowser.ts`). */
   host?: HostTaskBrowser;
   policy?: Pick<import("../policy/managedPolicy").ManagedPolicyOwner, "current" | "subscribe">;
+  /**
+   * Whether this computer's administrator turned off the built-in engine
+   * (docs/managed-policy.md): its own policy, which the home's joins as each
+   * browser opens.
+   */
+  installedOnly?: () => Promise<boolean>;
   /** Starts the process one command runs in (`src/main/host/axiProcess.ts`). */
   spawner: HostChildSpawner;
   /** The launcher's folder (`resources/axi-bin`). */
@@ -69,8 +80,12 @@ export type ComputerBrowsersOptions = {
   /** This computer's folder for the tasks' keys, emptied when the channel opens and closes. */
   keysDir: string;
   load?: LoadLine;
+  /** Stops one of a task's own background jobs here by its id, through its load command's cancel (`JobManager.stopOwned`). */
+  stopJob?: (task: string, jobId: string) => Promise<JobStop | undefined>;
   /** Told the shell a command came from once it reached this computer (`AxiChannelOptions.answering`). */
   answering?: (shell: string) => void;
+  /** Where a crewmate's shell that names itself is kept (`AxiChannelOptions.shellGroups`). */
+  shellGroups?: Pick<import("../placed/shellGroups").ShellGroups, "add">;
   /** Where a task's pictures go: its evidence folder here. */
   evidenceDir: (task: string) => string;
   /** What this computer's finished tasks left, which a cleanup look acts on (docs/leftover-programs.md). */
@@ -89,9 +104,38 @@ export type ComputerBrowsersOptions = {
   lookup?: GuardLookup;
   /** Where this computer keeps its list of signed-in sites; with none, it keeps none. */
   signInsDir?: string;
+  /**
+   * Where this computer keeps its home's last answer to
+   * `inf:work:browser-policy`, which stands while the home is out of reach
+   * and across a restart; ComputerBrowsers is its only writer.
+   */
+  homeKeyFile?: string;
+  /**
+   * The grant's device id this computer joined its home with; the saved
+   * answer counts only for that grant, so a computer that joins another home
+   * never applies the last one's.
+   */
+  homeDevice?: string;
   /** The contract changes the home listed, read when a browser has news only a newer home hears. */
   homeChanges?: () => readonly string[] | null;
+  /**
+   * This computer's sender of the organization's signals (`OrgTelemetry`):
+   * each audit event goes to its own managed setup, and crosses to the home
+   * for the home's (docs/audit-stream.md).
+   */
+  audit?: ComputerAudit;
+  /** This computer's size, which sets how many task browsers it runs at once; read from it when absent. */
+  size?: ComputerSize;
   log: (line: string) => void;
+};
+
+/** What a computer that runs work sends its task browsers' audit events with. */
+export type ComputerAudit = {
+  audit(owner: string, body: AuditBody): AuditEvent | undefined;
+  auditAddress(): string | undefined;
+  computerNames(): { name: string; account: string };
+  /** Each audit event this computer's own sessions made of their shell commands (`OrgTelemetry.sessionAudits`). */
+  sessionAudits?(listener: (owner: string, event: AuditEvent) => void): () => void;
 };
 
 type Watching = { sink: BrowserFrameSink; unwatch: () => void };
@@ -101,6 +145,12 @@ const PAGE_UNANSWERED = contractChange("page-unanswered");
 /** A home that hears a browser stop leave room for a refused task (`browser-slot-free.md`). */
 const BROWSER_SLOT_FREE = contractChange("browser-slot-free");
 const BROWSER_POLICY = contractChange("task-browser-policy");
+/** A home that answers its disableBuiltInBrowserEngine key (`managed-browser-engine.md`). */
+const MANAGED_BROWSER_ENGINE = contractChange("managed-browser-engine");
+/** A home that takes a browser's audit events (`audit-events.md`). */
+const AUDIT_EVENTS = contractChange("audit-events");
+/** A home that takes the shell commands' audit events too (`audit-shell-commands.md`). */
+const AUDIT_SHELL_COMMANDS = contractChange("audit-shell-commands");
 
 export class ComputerBrowsers {
   /** The tasks whose browser has said anything here: the facts the home asks for. */
@@ -113,6 +163,7 @@ export class ComputerBrowsers {
   private readonly sending = new Map<string, { next?: HostBrowserFrame }>();
   private closed = false;
   private readonly unsubscribePolicy: (() => void) | undefined;
+  private readonly unsubscribeShell: (() => void) | undefined;
   readonly browsers: TaskBrowsers;
 
   private constructor(
@@ -127,12 +178,30 @@ export class ComputerBrowsers {
           throw new Error("No browser engine.");
         },
       },
+      max: taskBrowserLimit(options.size ?? thisComputerSize()),
       disabled,
+      installedOnly: (task) => this.installedOnly(task),
       evidenceDir: options.evidenceDir,
       ...(options.workingCopy ? { workingCopy: options.workingCopy } : {}),
       ...(options.lookup ? { lookup: options.lookup } : {}),
       // What happens to a task's browser is news on its record at the home.
       note: (task, text) => this.event(task, { kind: "note", text }),
+      // Sent to this computer's own managed setup, and to the home's from
+      // a home that takes it; an older one hears nothing.
+      ...(options.audit
+        ? {
+            audit: (task: string, body: AuditBody) => {
+              const sender = options.audit;
+              const event = sender?.audit(task, body);
+              if (!sender || !event) return;
+              if (!listsChange(options.homeChanges?.() ?? null, AUDIT_EVENTS)) return;
+              this.crossAudit(task, event);
+            },
+            auditing: () =>
+              options.audit?.auditAddress() !== undefined ||
+              listsChange(options.homeChanges?.() ?? null, AUDIT_EVENTS),
+          }
+        : {}),
       onChange: (task) => {
         this.known.add(task);
         this.tellFact(task);
@@ -180,6 +249,26 @@ export class ComputerBrowsers {
         ).sites,
     });
     this.unsubscribePolicy = options.policy?.subscribe(() => this.policyChanged());
+    // The shell commands this computer's own sessions ran, for the home's
+    // managed setup too, from a home that takes them; an older one hears none.
+    this.unsubscribeShell = options.audit?.sessionAudits?.((task, event) => {
+      if (this.closed || !listsChange(options.homeChanges?.() ?? null, AUDIT_SHELL_COMMANDS))
+        return;
+      this.crossAudit(task, event);
+    });
+  }
+
+  /** One audit event this computer heard, crossed to the home for its own managed setup. */
+  private crossAudit(task: string, event: AuditEvent): void {
+    const sender = this.options.audit;
+    if (!sender) return;
+    const sentTo = sender.auditAddress();
+    this.event(task, {
+      kind: "audit",
+      event,
+      computer: sender.computerNames(),
+      ...(sentTo ? { sentTo } : {}),
+    });
   }
 
   private policyChanged(): void {
@@ -189,6 +278,62 @@ export class ComputerBrowsers {
 
   keepsBrowserEngine(): boolean {
     return this.options.host !== undefined;
+  }
+
+  /**
+   * The task's effective disableBuiltInBrowserEngine: this computer's own,
+   * or else its home's, read live as the browser opens; true wins. A home
+   * known to lack the change has no such key. While the home does not
+   * answer, or before it said its changes since a restart, its last answer
+   * saved here stands, and a home that never answered counts as on.
+   */
+  private async installedOnly(task: string): Promise<boolean> {
+    if ((await this.options.installedOnly?.()) === true) return true;
+    const changes = this.options.homeChanges?.() ?? null;
+    if (changes !== null && !listsChange(changes, MANAGED_BROWSER_ENGINE)) {
+      // An older home has no such key: kept as its answer, so a restart while it is away is not a home never heard.
+      this.keepHomeKey(false);
+      return false;
+    }
+    if (changes !== null) {
+      const answer = await this.options
+        .tell("inf:work:browser-policy", [{ task }])
+        .then((said) => workRequests["inf:work:browser-policy"].response.parse(said).installedOnly)
+        .catch(() => undefined);
+      if (answer !== undefined) {
+        this.keepHomeKey(answer);
+        return answer;
+      }
+    }
+    return this.homeKey() ?? true;
+  }
+
+  /** The home's last answer saved here for this grant, or undefined when it never answered. */
+  private homeKey(): boolean | undefined {
+    const { homeKeyFile: file, homeDevice: device } = this.options;
+    if (!file || !device) return undefined;
+    try {
+      const kept = JSON.parse(readFileSync(file, "utf8")) as {
+        device?: unknown;
+        installedOnly?: unknown;
+      };
+      return kept.device === device && typeof kept.installedOnly === "boolean"
+        ? kept.installedOnly
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private keepHomeKey(installedOnly: boolean): void {
+    const { homeKeyFile: file, homeDevice: device } = this.options;
+    if (!file || !device || this.homeKey() === installedOnly) return;
+    try {
+      writePrivate(file, `${JSON.stringify({ version: 1, device, installedOnly })}\n`);
+    } catch (error) {
+      // i18n-exempt: a log line, never shown to a person
+      this.options.log(`could not keep the home's browser engine key: ${String(error)}`);
+    }
   }
 
   /** The browsers and their channel, listening on this computer's loopback. */
@@ -203,10 +348,20 @@ export class ComputerBrowsers {
       version: options.version,
       keysDir: options.keysDir,
       ...(options.answering ? { answering: options.answering } : {}),
+      ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
     });
     return new ComputerBrowsers(options, channel, disabled, (value) => {
       homeDisabled = value;
     });
+  }
+
+  /** A task's load command here, whose cancel also stops its own background jobs here. */
+  private loadFor(task: string, line: LoadLine): TaskLoad {
+    const stopJob = this.options.stopJob;
+    return {
+      ...line.forTask(task),
+      ...(stopJob ? { stopJob: (jobId: string) => stopJob(task, jobId) } : {}),
+    };
   }
 
   /**
@@ -234,7 +389,7 @@ export class ComputerBrowsers {
     const browser =
       this.keepsBrowserEngine() && tools.browser ? this.browsers.forTask(task) : undefined;
     const shell = this.channel.grant(task, {
-      ...(tools.load && this.options.load ? { load: this.options.load.forTask(task) } : {}),
+      ...(tools.load && this.options.load ? { load: this.loadFor(task, this.options.load) } : {}),
       ...(browser ? { browser } : {}),
       ...(tools.integrations ? { integrations: tools.integrations } : {}),
       ...(tools.files ? { files: tools.files } : {}),
@@ -260,8 +415,12 @@ export class ComputerBrowsers {
    * and `serveAnswerFiles`) to the task's channel here, keeping any existing
    * grants on that task (INF-9584 part 1).
    */
-  grantAppTools(task: string, appTools: readonly BoundTool[]): TaskShell {
-    return this.channel.grantAppTools(task, appTools);
+  grantAppTools(
+    task: string,
+    appTools: readonly BoundTool[],
+    appHome?: (command: string) => Promise<Record<string, unknown>>,
+  ): TaskShell {
+    return this.channel.grantAppTools(task, appTools, appHome);
   }
 
   /** The task's conversation closed for good here: its browser goes, and its command answers nothing more. */
@@ -281,6 +440,7 @@ export class ComputerBrowsers {
     if (this.closed) return;
     this.closed = true;
     this.unsubscribePolicy?.();
+    this.unsubscribeShell?.();
     for (const task of [...this.watching.keys()]) this.unwatch(task);
     this.browsers.closeAll();
     this.channel.close();
@@ -487,13 +647,16 @@ export class ComputerBrowsers {
     tell();
   }
 
-  /** Something the home does once for a task's browser, asked until it answers. */
+  /** Something the home does once for a task's browser, or an audit event, asked until it answers. */
   private event(task: string | undefined, event: BrowserOrderEvent): void {
     if (!task) return;
     void this.options
       .ask("inf:work:browser-event", [{ task, callId: randomUUID(), event }])
       .catch((error: unknown) =>
-        this.options.log(`a browser's ${event.kind} did not reach the home: ${messageOf(error)}`),
+        this.options.log(
+          // i18n-exempt: a log line, never shown to a person
+          `${event.kind === "audit" ? "an audit event" : `a browser's ${event.kind}`} did not reach the home: ${messageOf(error)}`,
+        ),
       );
   }
 }
@@ -508,7 +671,13 @@ type BrowserOrderEvent =
       once: string;
       start?: { command: string; exit?: number | null; ranOut?: true; log: string };
     }
-  | { kind: "slot-free"; once: string };
+  | { kind: "slot-free"; once: string }
+  | {
+      kind: "audit";
+      event: AuditEvent;
+      computer: { name: string; account: string };
+      sentTo?: string;
+    };
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

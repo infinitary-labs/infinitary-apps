@@ -18,8 +18,10 @@ import type { IntegrationsView } from "@shared/integrations";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import type { KeymapSnapshot } from "@shared/keymap";
 import type { KnowledgeDirectionChanged, KnowledgeDirectionHeard } from "@shared/knowledge";
+import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { knownPanels } from "@shared/panelArrangement";
 import type { Layout } from "@shared/preferences";
+import { someRemoteAllowed } from "@shared/remoteAccess";
 import { runbookGatesOf } from "@shared/surfaces";
 import { isWindowChannel, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
@@ -63,7 +65,7 @@ export type AppToolsDelegate = {
   platform?: string;
   /** The window's installed keys, which `keyboard.keys` reads; null or absent with no window open, which reads the saved keys. */
   installedKeys?: () => KeymapSnapshot | null;
-  /** The runbooks, which `runbooks.crew` reads; absent reads that none are connected. */
+  /** The runbooks, which `runbooks.crew` and a runbook's `firstmate.guide` read; absent reads that none are connected. */
   runbooks?: ReadHost["runbooks"];
 };
 
@@ -105,6 +107,20 @@ export async function handoverOffer(
   platform = "darwin",
 ): Promise<HandoverOffer> {
   const line: ActionLine = ACTIONS[action];
+  if (
+    [
+      "device-invite",
+      "device-remove",
+      "device-address",
+      "device-update",
+      "device-tailscale",
+      "device-sign-in",
+    ].includes(action)
+  ) {
+    const policy = await dispatch("inf:policy:get", []);
+    // Every kind closed; a kind closed alone is refused where its path is.
+    if (!someRemoteAllowed(policy.effective)) throw new Error(REMOTE_ACCESS_DISABLED);
+  }
   if (!line.offer)
     return {
       cardId: `app-${action}`,

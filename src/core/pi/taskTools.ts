@@ -9,7 +9,7 @@ import type { RequiredActionRevisionInput } from "@shared/requiredActions";
 import { CLASSIFIABLE_KINDS, type WorkShapeAsk } from "@shared/routingPolicy";
 import type { TaskPolicyEdits } from "@shared/taskPolicies";
 import { type Static, Type } from "typebox";
-import { parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
+import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
 import {
   bindTool,
@@ -94,6 +94,8 @@ export type TaskToolsDelegate = {
     resultSchema?: Record<string, unknown> | null;
     /** The task whose last commit it starts at (INF-799); empty clears it. */
     branchFrom?: string;
+    /** The tasks whose work it combines, before it starts; empty clears it. */
+    mergeFrom?: string[];
     /** The branch name the first mate wrote, before it starts; empty clears it. */
     branch?: string;
     /** The branch it starts from and its change goes into, checked, before it starts; empty clears it. */
@@ -116,6 +118,8 @@ export type TaskToolsDelegate = {
     model?: string;
     /** The answer to a task stuck at its provider: a fresh conversation, or the app's pick of another model. */
     unstick?: "restart" | "move";
+    /** With `unstick` move: the provider's words refusing the account, quoted from the crewmate's report. */
+    refusal?: string;
     speed?: import("@shared/crewSpeed").CrewSpeed | null;
     /** The reasoning effort the user named (override_reasoning); null inherits Models. */
     reasoning?: ReasoningChoice | null;
@@ -135,7 +139,7 @@ export type TaskToolsDelegate = {
   hold?(input: {
     task: string;
     hold: {
-      until: number;
+      until?: number;
       reason: string;
       onEvent?: { integration: string; event: string; filter?: Record<string, string> };
       onUpdate?: { version?: string };
@@ -172,8 +176,12 @@ export type TaskToolsDelegate = {
    * its project's or the app's again.
    */
   costLimit?(input: { task: string; limit: CostLimit | null }): string;
-  /** A queued row starts now, past any reasoning re-ask (P0, WI-3). Refusals are text. */
-  startNow(input: { task: string }): Promise<string>;
+  /**
+   * A queued row starts now, past any reasoning re-ask (P0, WI-3). Refusals are text.
+   * A task the crew stopped starts on the captain's words (`from`, or this
+   * turn's) or the reason its stop's wait cleared (INF-10347's plan, part crew-stop).
+   */
+  startNow(input: { task: string; from?: string; reason?: string }): Promise<string>;
   startAgain(input: { task: string }): Promise<string>;
   link(input: { from: string; to: string; type: TaskLinkType; remove?: boolean }): string;
   /** One card as it stands, before a revision or an answer on it (docs/card-threads.md). */
@@ -204,7 +212,7 @@ const START_POLICY = stringEnum(START_POLICY_VALUES, {
 
 function undeclaredPrerequisites(verb: "filed" | "changed") {
   return {
-    text: `Nothing was ${verb}. Follow HANDOFF. Queued work must declare blocked_by in this call, as create_task's blocked_by says.`,
+    text: `Nothing was ${verb}. Follow HANDOFF and the plans guide. Queued work must declare blocked_by in this call, as create_task's blocked_by says.`,
     details: { refusal: { kind: "undeclared-prerequisites" } },
   };
 }
@@ -277,6 +285,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       // Their rule is said once, in the served sequences guide (INF-799).
       result_schema: Type.Optional(RESULT_SCHEMA_PARAM),
       branch_from: Type.Optional(Type.String()),
+      merge_from: Type.Optional(Type.Array(Type.String())),
       start_at_approval: Type.Optional(
         Type.String({
           description:
@@ -292,19 +301,19 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       side_effect: Type.Optional(
         Type.Boolean({
           description:
-            "True when its only job is an outside action that waits on work, such as closing a work item: each blocked_by, added later too, holds until merged, never at approval, and its brief says how each closed. A wait on an answer moves to the work whose basis names it. When every wait closes with nothing merged it stays unstarted and you hear once: link the work that ships it, drop it, or start_now on the captain's word, which its goal may already record; ask only when it does not.",
+            "True when its only job is an outside action that waits on work, such as closing a work item. Its waits: the outside-actions guide.",
         }),
       ),
       moment: Type.Optional(
         stringEnum(["tag", "merge"], {
           description:
-            "A side_effect task's moment, from how the project ships: tag keeps it unstarted until one of the project's tags, matching moment_tag when given, holds each merge its blocked_by shipped, a parent's merged parts included; merge, the default, starts it once each closed done.",
+            "A side_effect task's moment, tag or merge (the default). Their rules: the outside-actions guide.",
         }),
       ),
       moment_tag: Type.Optional(
         Type.String({
           description:
-            "With moment tag: a regular expression the tag's name must match, such as ^v[0-9] for one kind of tag; never a predicted tag name. Refused when it does not compile.",
+            "With moment tag: a regular expression the tag's name must match, such as ^v[0-9]; never a predicted tag name. Refused when it does not compile.",
         }),
       ),
       unsafe_data_reader: Type.Optional(
@@ -341,6 +350,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           ? { result_schema: params.result_schema as Record<string, unknown> }
           : {}),
         ...(params.branch_from?.trim() ? { branch_from: params.branch_from.trim() } : {}),
+        ...(params.merge_from?.length ? { merge_from: params.merge_from } : {}),
         ...(params.start_at_approval?.trim()
           ? { start_at_approval: params.start_at_approval.trim() }
           : {}),
@@ -358,6 +368,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.constraints ? { constraints: params.constraints } : {}),
         ...(params.delivery_note !== undefined ? { delivery_note: params.delivery_note } : {}),
       });
+      const contradicts = answerKindRefusal(intent, params.kind);
+      if (contradicts) return { text: `Nothing was filed. ${contradicts}` };
       const planned = delegate.plan({
         title: params.title,
         intent,
@@ -386,6 +398,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       "Drop with drop true and reason; confirm true also supersedes open children. Use replaced_by for replacement, settle_task for started work.",
       "start_now applies edits first, stops on refusals, and starts queued work on an available model despite allowance waits.",
       "When the user names a model, pass override_model_id (start_now starts it): it keeps its key and links; never drop it to spawn a replacement.",
+      "When their words keep started work going on another model, named or described (stronger, cheaper, another provider), override_model_id switches it in place, keeping its cards; with none named, pick from models_by_intelligence_bucket. A rejected result is the escalation guide's.",
       "Explicit captain requests alone authorize delivery/autonomy/rigor/decision_cards edits; don't re-ask. Project resets overrides, omission keeps them. Policy edits never start/restart work.",
       "Local Careful = Default; keep request. No silent PR close or fallback without access. Ask only unclear task/scope/consent; refusals name blockers.",
     ].join(" "),
@@ -437,6 +450,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       result_schema: Type.Optional(RESULT_SCHEMA_PARAM),
       branch_from: Type.Optional(Type.String()),
+      merge_from: Type.Optional(Type.Array(Type.String())),
       branch: Type.Optional(
         Type.String({
           description: "As spawn_crewmate's branch, pre-start; empty clears.",
@@ -477,13 +491,20 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       override_model_id: Type.Optional(
         Type.String({
           description:
-            "As spawn_crewmate.shape.override_model_id. Routes at start, moves started work between turns; empty clears.",
+            "As spawn_crewmate.shape.override_model_id. Routes at start, moves started work between turns; empty clears, or ends a switch still waiting for its turn and keeps the model.",
         }),
       ),
       unstick: Type.Optional(
         stringEnum(["restart", "move"], {
           description:
             "Provider-stuck or crash-held tasks, or restart for one whose conversation is full: restart continues in a fresh conversation; move takes the app's pick on another provider.",
+        }),
+      ),
+      refusal: Type.Optional(
+        Type.String({
+          maxLength: 2000,
+          description:
+            "With unstick move, on any started task whose report you read as its provider refusing the account (a suspension, a disabled service): the provider's words, quoted. Holds that account, so no new crew work starts there and crew work already on it waits, until the captain resumes it on the card that quotes them, except the account you run on; never pauses a sign-in.",
         }),
       ),
       reasoning: Type.Optional(
@@ -504,7 +525,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       decision_cards: Type.Optional(
         stringEnum(["ask", "recommend", "choose", "project"], {
           description:
-            "The captain's Decision cards for this task alone: ask waits for them; recommend waits with its crewmate's recommended answers already picked; choose takes its crewmate's default action and recommended answers at once and shows a note; project follows the project's",
+            "The captain's Decision cards for this task alone: ask waits for them; recommend waits with its crewmate's recommended answers picked; choose takes its crewmate's default action and recommended answers at once and shows a note; project follows the project's",
         }),
       ),
       rigor: Type.Optional(
@@ -531,6 +552,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       // What start_again and start_now do is said once, in the description above.
       start_again: Type.Optional(Type.Boolean()),
       start_now: Type.Optional(Type.Boolean()),
+      from: Type.Optional(
+        Type.String({
+          description:
+            "With start_now on a task its crew stopped: where the captain's words to start it are (as override's from); omit for this turn's, or pass reason naming how what the stop waited for cleared instead.",
+        }),
+      ),
       // The description says how to drop a task (drop true with reason), and the
       // refusal says a drop needs its reason, so drop is served bare.
       drop: Type.Optional(Type.Boolean()),
@@ -554,7 +581,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           },
           {
             description:
-              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes is your reading of words sent with the approval, each {id of a declared part (the plan's plan_parts in a tasks key read) or step, drop?: true, include?: true for a part whose when the answers missed, title?, goal?, repo?, needs?: replaces its needs, waits_for?: replaces its outside event, null for none}, omitted when they change nothing; careful names part ids for Careful only when the captain's words differ from the card's careful answer.",
+              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes: your reading of words sent with the approval, shaped as the start-plan guide says.",
           },
         ),
       ),
@@ -599,13 +626,13 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           description: "Captain's words: raise the put-off card now.",
         }),
       ),
-      // The description spells the object's fields and the run below refuses
+      // The delivery guide spells the object's fields and the run below refuses
       // a missing one by name, so the served schema stays open.
       hold: Type.Optional(
         Type.Unsafe<HoldParam | null>({
           anyOf: [{ type: "object", additionalProperties: true }, { type: "null" }],
           description:
-            "Hold started idle work for time, an outside event or an app update no message can speed. A wait on another task's end, or on the captain's go for it, is a link_tasks blocks from that task alone, never a hold beside it; file that task first if needed, captain_stop true when it waits on their word. until: ISO deadline; reason: one-line wait; on_event?: {integration, event, filter?} as in Automation; on_update?: {version?} waits for that Infinitary update or a newer one on its computer. Only unanswered captain replies remind; one notice at the deadline. Any turn, on_event or on_update ends it sooner, telling the task what arrived. null lifts it, or an unstarted part's wait for its outside event; on such a part, on_event watches for the event again, reason becomes what it waits for, and its until goes unused. Hold keeps work started; park for backlog.",
+            "Hold started idle work for time, an outside event or an app update no message can speed. Fields, wake rules and when a wait is a link instead: the delivery guide. null lifts it.",
         }),
       ),
       take_back_yes: Type.Optional(
@@ -631,7 +658,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       reason: Type.Optional(
         Type.String({
           description:
-            "Why it drops (if another task did or holds the work, covered by its key) or why on-request parks started work.",
+            "Why it drops (if another task did or holds the work, covered by its key), why on-request parks started work, or, when policies end the captain's merge click on a card, why, written in that card's thread as your line.",
         }),
       ),
       confirm: Type.Optional(
@@ -692,8 +719,13 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         if (!delegate.hold) return { text: "Holds are not available here." };
         if (params.hold === null)
           return { text: await delegate.hold({ task: params.task, hold: null }) };
-        const until = Date.parse(params.hold.until);
-        if (!Number.isFinite(until))
+        // An unstarted part or a step waiting for its outside event holds on on_event alone;
+        // `HoldRules.place` refuses any other hold that names no time.
+        const until =
+          params.hold.until === undefined && params.hold.on_event
+            ? undefined
+            : Date.parse(params.hold.until ?? "");
+        if (until !== undefined && !Number.isFinite(until))
           return { text: "hold.until takes an ISO time, such as 2026-11-20T09:00:00-08:00." };
         if (typeof params.hold.reason !== "string" || !params.hold.reason.trim())
           return { text: "hold.reason takes a one-line wait." };
@@ -708,7 +740,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           text: await delegate.hold({
             task: params.task,
             hold: {
-              until,
+              ...(until === undefined ? {} : { until }),
               reason: params.hold.reason,
               ...(onEvent
                 ? {
@@ -847,6 +879,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             }
           : {}),
         ...(params.branch_from !== undefined ? { branchFrom: params.branch_from } : {}),
+        // An empty list clears it, as an empty branch_from does.
+        ...(params.merge_from !== undefined ? { mergeFrom: params.merge_from } : {}),
         ...(params.branch !== undefined ? { branch: params.branch } : {}),
         // A branch already the project's own clears it, so the task follows its project.
         ...(params.into !== undefined ? { into: into ? (into.into ?? "") : params.into } : {}),
@@ -862,6 +896,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.crew_speed !== undefined ? { speed: params.crew_speed } : {}),
         ...(params.override_model_id !== undefined ? { model: params.override_model_id } : {}),
         ...(params.unstick !== undefined ? { unstick: params.unstick } : {}),
+        ...(params.refusal !== undefined ? { refusal: params.refusal } : {}),
         ...(params.reasoning !== undefined ? { reasoning: params.reasoning } : {}),
         ...(params.placement_requirements !== undefined
           ? { placementRequirements: params.placement_requirements }
@@ -876,7 +911,9 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.project !== undefined ? { project: params.project } : {}),
         ...(params.repository !== undefined ? { repository: params.repository } : {}),
         ...(params.start_policy ? { startPolicy: params.start_policy } : {}),
-        ...(params.start_policy && params.reason?.trim() ? { reason: params.reason.trim() } : {}),
+        ...((params.start_policy || Object.keys(policies).length) && params.reason?.trim()
+          ? { reason: params.reason.trim() }
+          : {}),
         ...(params.captain_stop ? { captainStop: true } : {}),
         ...(params.blocked_by !== undefined ? { declaredBlockers: params.blocked_by } : {}),
         ...(params.verdict !== undefined ? { verdict: params.verdict } : {}),
@@ -890,7 +927,13 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       const tagged = params.tags !== undefined ? tagsOf(params.task, params.tags) : undefined;
       const intoNote = into && "note" in into ? into.note : undefined;
       if (params.start_now) {
-        const started = await delegate.startNow({ task: params.task });
+        const started = await delegate.startNow({
+          task: params.task,
+          ...(params.from?.trim() ? { from: params.from.trim() } : {}),
+          ...(params.reason?.trim() && !params.start_policy
+            ? { reason: params.reason.trim() }
+            : {}),
+        });
         return { text: [updated?.text, intoNote, tagged, started].filter(Boolean).join("\n") };
       }
       return { text: [updated?.text, intoNote, tagged].filter(Boolean).join("\n") };
@@ -936,7 +979,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
 }
 
 type HoldParam = {
-  until: string;
+  until?: string;
   reason: string;
   on_event?: { integration: string; event: string; filter?: Record<string, string> };
   on_update?: { version?: string };
@@ -952,7 +995,6 @@ export const TASKS_QUERY_TOOL_NAME = "tasks";
  */
 export const TASKS_QUERY_TOOL_DESCRIPTION = [
   "Beyond context: a list row is key, status, title, waiting line and closing reason; a key read gives the rest.",
-  "Filters: project/status/key/id/title/goal/parent/side_effect.",
   "Key reads: reports with their whole asks, cards, choices, brief, checks/reviews, sessions, earlier attempt. Timeline and exact sources only with field: timeline.",
   "Resolution is facts; HANDOFF governs authorization.",
   "A key read is an overview: long fields are named with their length, one field read away; card_words is the newest card's words, card its markup.",

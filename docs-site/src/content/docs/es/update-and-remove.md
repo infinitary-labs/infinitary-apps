@@ -5,7 +5,7 @@ source:
   "#when-a-new-version-is-out":
     "d311cf916f598c83"
   "#a-mac-copy-from-the-downloads-page":
-    "048dfa5f7ca32722"
+    "fd5b2b314d8b1410"
   "#a-mac-copy-from-homebrew":
     "c6ad36d0920072a7"
   "#linux":
@@ -15,7 +15,7 @@ source:
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "f2fb39e7bda5cea6"
+    "20a1ca0ffe3a0b5e"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -55,8 +55,8 @@ Lo que hay que hacer a continuación depende de cómo instalaste Infinitary.
 Mientras espera al trabajo en curso, **Actualizar más tarde** deja la actualización para cuando vuelvas a elegirla.
 Tu trabajo sigue adelante.
 
-Si después de 30 minutos sigue habiendo trabajo en curso, Infinitary deja pasar la actualización por sí solo y dice qué trabajo seguía en curso.
-**Actualizar ahora** actualiza entonces sin esperar: el trabajo en curso se detiene donde está y continúa después del reinicio.
+Si después de 2 minutos sigue habiendo trabajo en curso, Infinitary lo detiene donde está y actualiza.
+Ese trabajo continúa después del reinicio.
 
 Si Infinitary no pudo terminar de reiniciarse, el botón dice **Reiniciar**.
 Vuelve a presionarlo cuando se detenga tu trabajo en curso.
@@ -110,6 +110,7 @@ Una computadora que agregaste se actualiza desde la computadora donde vive tu pr
 Cuando se conecta con una versión anterior, recibe la versión de esa computadora por sí sola.
 Su trabajo en curso se guarda primero y continúa después.
 Cuando no puede actualizarse por sí sola, por ejemplo porque la actualización pide una contraseña ahí, una tarjeta te lo pregunta.
+Hasta que se actualice, una tarea que necesita ahí la versión más nueva espera: sigue abierta, Actividad dice una vez que espera la actualización de esa computadora y continúa por sí sola cuando se actualiza.
 En Configuración → **Dispositivos**, una computadora con otra versión muestra **Igualar** en su fila.
 Presiónalo para llevar esa computadora a la versión de esta, sea esa versión más nueva o más antigua.
 
@@ -117,7 +118,8 @@ La app abierta en una computadora que controla a tu primer oficial sigue la mism
 Cuando es anterior, obtiene esa versión por sí sola y se reinicia con ella cuando nadie la usa ahí.
 Su fila en Configuración → **Dispositivos** dice cuánto lleva, y **Actualizar app** obtiene la versión de inmediato.
 Las palabras escritas ahí y aún no enviadas detienen el reinicio hasta que se envían o se borran.
-Cuando esa app no puede actualizarse por sí sola, como una copia de Homebrew, su fila y una tarjeta dicen qué hacer ahí.
+Una copia de Homebrew ejecuta su actualización de Homebrew en cuanto Homebrew ofrece esa versión, y un AppImage reemplaza su archivo.
+Cuando esa app no puede actualizarse por sí sola, como una copia de un paquete .deb o .rpm, que pide una contraseña, su fila y una tarjeta dicen qué hacer ahí.
 
 Desde una computadora que controla a tu primer oficial, también puedes actualizar la computadora donde vive tu primer oficial.
 Configuración → **General** tiene una fila para Infinitary en esa computadora.

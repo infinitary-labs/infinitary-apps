@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import { listsPrivateSite } from "@shared/privateSites";
 import {
   type OfferedSignIn,
@@ -19,8 +20,15 @@ import {
   type TaskBrowserSize,
   type TaskBrowserStop,
 } from "@shared/taskBrowser";
-import type { HostBrowserPage, HostBrowserViewport, HostLoadOutcome } from "../host";
+import {
+  type HostBrowserPage,
+  type HostBrowserViewport,
+  HostEngineRefused,
+  type HostLoadOutcome,
+} from "../host";
+import { auditDownload, auditSender } from "./browserAudit";
 import { BrowserControl } from "./browserControl";
+import { taskBrowserLimit, thisComputerSize } from "./browserLimit";
 import { browserPolicyRefusal, browserPolicyResult } from "./browserPolicy";
 import {
   addressOf,
@@ -28,9 +36,9 @@ import {
   type Browser,
   type BrowsersCore,
   bareAddress,
+  browserCountWord,
   heldRefusal,
   loadOwn,
-  NUMBER_WORDS,
   type PageEntry,
   pageAddress,
   Queues,
@@ -46,6 +54,7 @@ import { type ConnectionGuardHandle, startConnectionGuard } from "./connectionGu
 import { CrewmateCommands, refused } from "./crewmateCommands";
 import { checkOpenable, decidePageRequest, originKey, pageBlock } from "./destinations";
 import { PageDiagnostics } from "./diagnostics";
+import { captainEngineRefusal } from "./engineRefusal";
 import { saveDownload } from "./evidenceFiles";
 import { RefBook } from "./outline";
 import { PageActions } from "./pageActions";
@@ -86,8 +95,8 @@ export type {
  * its task closes, it sits unused for half an hour, or the app quits;
  * whatever stopped it is told to the crewmate once, and the next open is a
  * fresh browser, signed in only where the captain let the task use a kept
- * sign-in. At most `TASK_BROWSERS_MAX` run at
- * once: the next one is refused in words, never made room for by stopping
+ * sign-in. At most the computer's own limit run at once (`browserLimit.ts`):
+ * the next one is refused in words, never made room for by stopping
  * another.
  *
  * Policy lives here, effects in the host (`HostTaskBrowser`): which request
@@ -140,8 +149,12 @@ export type {
  * Removing a saved sign-in signs out every browser using it.
  */
 
-/** Task browsers this Mac runs at once. */
-const TASK_BROWSERS_MAX = 4;
+/**
+ * The longest an installed browser under the organization's policy key is
+ * carried by its guard without the sign-in while it starts, as long as the
+ * host waits for its forced extensions.
+ */
+const UNSIGNED_INSTALL_MS = 30_000;
 /** A browser no command touched for this long stops, and says so on its task's record. */
 export const TASK_BROWSER_IDLE_MS = 30 * 60 * 1000;
 
@@ -173,6 +186,8 @@ const reopenGone = () => ({ ok: false as const, text: "This task has no browser 
 
 export class TaskBrowsers {
   private readonly browsers = new Map<string, Browser>();
+  /** Why each task's last open failed under the managed key, until it is told. */
+  private readonly engineRefusals = new Map<string, HostEngineRefused>();
   /** Why a task's last browser stopped, told to its crewmate once. */
   private readonly stopped = new Map<string, string>();
   /**
@@ -256,7 +271,7 @@ export class TaskBrowsers {
   private keptGuard?: Promise<ConnectionGuardHandle | undefined>;
 
   constructor(private readonly options: TaskBrowsersOptions) {
-    this.max = options.max ?? TASK_BROWSERS_MAX;
+    this.max = options.max ?? taskBrowserLimit(thisComputerSize());
     this.idleMs = options.idleMs ?? TASK_BROWSER_IDLE_MS;
     this.timer = options.timer ?? defaultTimer;
     this.session = options.session ?? randomUUID();
@@ -274,6 +289,7 @@ export class TaskBrowsers {
       fact: (taskId) => this.fact(taskId),
       isHandled: (browser, handle) => this.isHandled(browser, handle),
       start: (taskId, url, opened, startOptions) => this.start(taskId, url, opened, startOptions),
+      engineRefusal: (taskId) => this.takeEngineRefusal(taskId),
       moveProfile: (taskId, browser, kept, url) => this.moveProfile(taskId, browser, kept, url),
       stop: (taskId, why, returned) => this.stop(taskId, why, returned),
       select: (taskId, browser, entry) => this.select(taskId, browser, entry),
@@ -736,7 +752,7 @@ export class TaskBrowsers {
       if (this.full()) {
         return {
           ok: false,
-          text: `${NUMBER_WORDS[this.max] ?? this.max} task browsers are already open on ${HERE.this}. Stop one, then press the button again.`,
+          text: m.cardBrowserFullPress({ count: this.max, number: browserCountWord(this.max) }),
         };
       }
       const server = cancelled() ? undefined : await this.serveFolder(page.folder);
@@ -753,12 +769,14 @@ export class TaskBrowsers {
       );
       if (!browser) {
         server.close();
-        return cancelled()
-          ? browserPolicyResult()
-          : {
-              ok: false,
-              text: `${HERE.This} could not open a browser for this task right now.`,
-            };
+        if (cancelled()) return browserPolicyResult();
+        const refused = this.takeEngineRefusal(taskId);
+        return {
+          ok: false,
+          text: refused
+            ? captainEngineRefusal(refused)
+            : `${HERE.This} could not open a browser for this task right now.`,
+        };
       }
       return this.loadPage(taskId, browser, page, cancelled, server);
     });
@@ -1124,7 +1142,17 @@ export class TaskBrowsers {
     if (cancelled()) return browserPolicyRefusal();
     if (!guard) return undefined;
     const notices = browser.notices;
+    let closeUnsigned: (() => void) | undefined;
     try {
+      // A refusal from an earlier open is no longer why this one failed.
+      this.engineRefusals.delete(taskId);
+      const installedOnly = await Promise.resolve(
+        this.options.installedOnly?.(taskId) ?? false,
+      ).catch(() => true);
+      // The installed browser's extension installer never answers the
+      // guard's sign-in, so the guard carries it unsigned until the browser
+      // opened, at most UNSIGNED_INSTALL_MS (docs/architecture.md §1).
+      closeUnsigned = installedOnly ? guard.admitUnsigned?.(UNSIGNED_INSTALL_MS) : undefined;
       const page = await this.options.host.open({
         viewport: { ...browser.size },
         proxy: {
@@ -1134,6 +1162,7 @@ export class TaskBrowsers {
           password: guard.password,
         },
         ...(kept ? { kept: true as const } : {}),
+        ...(installedOnly ? { installedOnly: true as const } : {}),
         allow: (request) => {
           if (cancelled()) return false;
           const decision = decidePageRequest(
@@ -1143,7 +1172,19 @@ export class TaskBrowsers {
             (host) => listsPrivateSite(this.sites, host),
             browser.insecure,
           );
+          // A top-level page is the audit stream's, but never one the captain holds.
+          const page = (outcome: "opened" | "refused", refusal?: string) => {
+            const audit = auditSender(this.options);
+            if (audit && request.topLevel && browser.control !== "captain")
+              audit(taskId, {
+                name: "browser.page",
+                url: request.url,
+                outcome,
+                ...(refusal ? { refusal } : {}),
+              });
+          };
           if (!decision.allowed) {
+            page("refused", decision.kind);
             if (browser.control !== "captain") notices.block(decision.host, decision.kind);
             else if (this.browsers.get(taskId) === browser && toldApp(browser, request.url)) {
               this.options.onChange?.(taskId);
@@ -1152,9 +1193,11 @@ export class TaskBrowsers {
           }
           // A page of the kept profile goes only to the sites its task may use there.
           if (kept && request.topLevel && !this.grants.keptMayOpen(taskId, browser, request.url)) {
+            page("refused", "kept-profile");
             return false;
           }
           if ("reach" in decision) browser.reached.add(decision.reach);
+          page("opened");
           return true;
         },
         // A site's every picture may fail its certificate: it is said once.
@@ -1162,13 +1205,21 @@ export class TaskBrowsers {
           const words = refusalWords(refusal);
           if (!notices.refusals.includes(words)) notices.keep("refusals", words);
         },
-        onDownload: (offer) =>
-          saveDownload(this.options.evidenceDir(taskId), offer, notices, {
+        onDownload: (offer) => {
+          const saved = saveDownload(this.options.evidenceDir(taskId), offer, notices, {
             saved: (line) => this.options.note?.(taskId, line),
             ended: () => {
               if (this.browsers.get(taskId) === browser) this.options.onChange?.(taskId);
             },
-          }),
+          });
+          // Who held the browser as it started decides: a download the
+          // captain started is never the audit stream's, even if it ends
+          // after the return.
+          const audit = auditSender(this.options);
+          return audit && browser.control !== "captain"
+            ? auditDownload((body) => audit(taskId, body), offer, saved)
+            : saved;
+        },
         ...this.events.pageEvents(taskId, browser, entry),
       });
       if (cancelled()) {
@@ -1176,9 +1227,18 @@ export class TaskBrowsers {
         return browserPolicyRefusal();
       }
       return page;
-    } catch {
+    } catch (error) {
+      if (error instanceof HostEngineRefused) this.engineRefusals.set(taskId, error);
       return undefined;
+    } finally {
+      closeUnsigned?.();
     }
+  }
+
+  private takeEngineRefusal(taskId: string): HostEngineRefused | undefined {
+    const refused = this.engineRefusals.get(taskId);
+    this.engineRefusals.delete(taskId);
+    return refused;
   }
 
   /**
@@ -1434,7 +1494,7 @@ export class TaskBrowsers {
       server?.close();
       return {
         ok: false,
-        text: `${NUMBER_WORDS[this.max] ?? this.max} task browsers are already open on ${HERE.this}. Stop one, then open this again.`,
+        text: m.cardBrowserFullOpen({ count: this.max, number: browserCountWord(this.max) }),
       };
     }
     const why = this.stopped.get(taskId);
@@ -1452,7 +1512,13 @@ export class TaskBrowsers {
     if (!browser) {
       server?.close();
       if (this.endedOf(taskId) !== ended) return reopenGone();
-      return { ok: false, text: `${HERE.This} could not open a browser for this task right now.` };
+      const refused = this.takeEngineRefusal(taskId);
+      return {
+        ok: false,
+        text: refused
+          ? captainEngineRefusal(refused)
+          : `${HERE.This} could not open a browser for this task right now.`,
+      };
     }
     if (cancelled() || this.browsers.get(taskId) !== browser) {
       server?.close();

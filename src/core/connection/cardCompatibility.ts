@@ -7,6 +7,7 @@ import type { Spelling } from "@shared/codeNames";
 import {
   type DecisionsView,
   decisionsViewBeforeChecks,
+  decisionsViewBeforeGemini,
   decisionsViewBeforeProviders,
 } from "@shared/decisions";
 import { type DeviceAbilities, narrowedKind } from "@shared/deviceAbilities";
@@ -32,6 +33,16 @@ export const AMBIENT_AWAY = contractChange("ambient-away");
 export const CREW_GROUPING = contractChange("crew-grouping");
 /** The list view of the main stage in the look (`card-view.md`). */
 export const CARD_VIEW = contractChange("card-view");
+/** Side-by-side views on wide windows in the look (`side-by-side-views.md`). */
+export const SIDE_BY_SIDE_VIEWS = contractChange("side-by-side-views");
+/** Sizes below 100 in the look (`smaller-sizes.md`). */
+export const SMALLER_SIZES = contractChange("smaller-sizes");
+/**
+ * What `unreadLook` names for a view without `smaller-sizes`: values of a
+ * field rather than a field, so `lookFor` sends it 100 for a size below 100
+ * and keeps every other size.
+ */
+export const SIZES_BELOW_100 = "sizesBelow100";
 /** A built-in color theme over Dark or Light in the look (`color-theme.md`). */
 export const COLOR_THEME = contractChange("color-theme");
 /** The person's own color themes in the look (`own-color-themes.md`). */
@@ -59,6 +70,8 @@ export const DEVICE_ADDS_BY_ADDRESS = contractChange("device-adds-by-address");
 export const COMPUTER_UPDATING = contractChange("computer-updating");
 /** A computer the home follows the restart of reads restarting (`computer-restarting.md`). */
 export const COMPUTER_RESTARTING = contractChange("computer-restarting");
+/** Only views listing this change can read `homeWork` on the strict device list. */
+export const HOME_MOVE_WORK = contractChange("home-move-work");
 /** A device's own name beside the name the person chose for it (`device-saved-names.md`). */
 export const DEVICE_SAVED_NAMES = contractChange("device-saved-names");
 /** Built-in Tailscale device support (`computer-tailnet.md`). */
@@ -82,11 +95,13 @@ export const MCP_OWN_APPS = contractChange("mcp-own-app");
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");
+/** A computer's save before its update answers past closed conversations it let go of (`work-update-save-past-let-go.md`). */
+export const WORK_UPDATE_SAVE_PAST_LET_GO = contractChange("work-update-save-past-let-go");
 /** A Linux computer on its system package says so, and the device list carries it (`system-package-hello.md`). */
 export const SYSTEM_PACKAGE_HELLO = contractChange("system-package-hello");
 /** A computer's package install order, and its line by hand, on the device list (`package-install-order.md`). */
 export const PACKAGE_INSTALL_ORDER = contractChange("package-install-order");
-/** A computer's update its save's limit let go, with Update now (`update-save-limit.md`). */
+/** A computer's update its save's limit let go, from an older home (`update-save-limit.md`). */
 export const UPDATE_LET_GO_CHANGE = contractChange("update-save-limit");
 /** A device's fields an older view's strict device list cannot read, by their names in its unread list. */
 export const PACKAGE_KEPT_COPY = contractChange(PACKAGE_KEPT_COPY_CHANGE);
@@ -99,6 +114,15 @@ export const PACKAGE_KEPT_COPY = contractChange(PACKAGE_KEPT_COPY_CHANGE);
 export const ANDROID_SYSTEM = contractChange("android-system");
 const ANDROID_UNREAD = "androidSystem";
 
+/**
+ * A switch the organization's policy keeps closed reads fixed for `policy`
+ * (`remote-allow-list.md`). An older view's strict device list cannot read
+ * that reason, so `unreadLook` names it and the switch reaches it off with no
+ * reason, as one the captain turned off.
+ */
+export const REMOTE_ALLOW_LIST = contractChange("remote-allow-list");
+const POLICY_FIXED_UNREAD = "abilityFixedPolicy";
+
 const DEVICE_FIELDS = [
   "keepsOwnCopy",
   "updateWork",
@@ -110,6 +134,7 @@ const DEVICE_FIELDS = [
   "packageLineUbuntu",
   "updateLetGo",
   "ownName",
+  "homeWork",
   "tailscaleCaller",
   "abilities",
   "phoneTailscale",
@@ -327,8 +352,8 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
       ...value,
       signIns: value.signIns.map((row) => without(row, ["commitIdentity", "identityRevision"])),
     };
-  if (channel === "inf:settings:appearance:get" || ADDRESS_CHANNELS.has(channel))
-    return without(value, unread);
+  if (channel === "inf:settings:appearance:get") return appearanceFor(value, unread);
+  if (ADDRESS_CHANNELS.has(channel)) return without(value, unread);
   if (devicesRead(channel, unread)) {
     const fields = DEVICE_FIELDS.filter((field) => unread.includes(field));
     // An update's question for the address carries the line by hand, and a
@@ -346,7 +371,8 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
         ...fields,
         ...asked,
       ]);
-      return unread.includes(ANDROID_UNREAD) ? androidAsIos(kept) : kept;
+      const told = unread.includes(POLICY_FIXED_UNREAD) ? withoutPolicyReason(kept) : kept;
+      return unread.includes(ANDROID_UNREAD) ? androidAsIos(told) : told;
     };
     return Array.isArray(value) ? value.map(drop) : drop(value);
   }
@@ -372,7 +398,7 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
   }
   if (channel !== "inf:shell:preferences") return value;
   const look = value as Record<string, unknown>;
-  return { ...look, appearance: without(look.appearance, unread) };
+  return { ...look, appearance: appearanceFor(look.appearance, unread) };
 }
 
 function panelsWithoutSettingsRead(value: object): unknown {
@@ -385,6 +411,18 @@ function panelsWithoutSettingsRead(value: object): unknown {
     ...snapshot,
     ...(snapshot.extensions ? { extensions: snapshot.extensions.filter(keep) } : {}),
     ...(snapshot.drafts ? { drafts: snapshot.drafts.filter(keep) } : {}),
+  };
+}
+
+function withoutPolicyReason(device: unknown): unknown {
+  if (!device || typeof device !== "object" || !("abilities" in device)) return device;
+  const { abilities } = device as { abilities?: DeviceAbilities };
+  if (!abilities) return device;
+  const plain = (one: DeviceAbilities["control"]) =>
+    one.fixed === "policy" ? { on: one.on } : one;
+  return {
+    ...device,
+    abilities: { control: plain(abilities.control), work: plain(abilities.work) },
   };
 }
 
@@ -415,7 +453,9 @@ function withNarrowedKind(device: unknown): unknown {
 function devicesRead(channel: string, unread: readonly string[]): boolean {
   return (
     channel.startsWith("inf:devices") &&
-    (unread.includes(ANDROID_UNREAD) || DEVICE_FIELDS.some((field) => unread.includes(field)))
+    (unread.includes(ANDROID_UNREAD) ||
+      unread.includes(POLICY_FIXED_UNREAD) ||
+      DEVICE_FIELDS.some((field) => unread.includes(field)))
   );
 }
 
@@ -431,6 +471,14 @@ function without(appearance: unknown, unread: readonly string[]): unknown {
   return Object.fromEntries(
     Object.entries(appearance as Record<string, unknown>).filter(([key]) => !unread.includes(key)),
   );
+}
+
+/** The look a view reads: without the choices it cannot read, and 100 for a size below 100 it does not know. */
+function appearanceFor(appearance: unknown, unread: readonly string[]): unknown {
+  const kept = without(appearance, unread);
+  if (!unread.includes(SIZES_BELOW_100) || !kept || typeof kept !== "object") return kept;
+  const { size } = kept as { size?: unknown };
+  return typeof size === "number" && size < 100 ? { ...kept, size: 100 } : kept;
 }
 
 export const FSEVENTSD_RESOURCE_READING = contractChange("fseventsd-resource-reading");
@@ -688,6 +736,8 @@ function lookPushFor(entry: JournalEntry, spelling: Spelling, unread: readonly s
 export const DECISION_PROVIDERS = contractChange("decision-providers");
 /** A provider's decision model asked one test question on a pick (`decision-checks.md`). */
 export const DECISION_CHECKS = contractChange("decision-checks");
+/** A Gemini decision model beside Jev (`gemini-decision-model.md`). */
+export const DECISION_GEMINI = contractChange("gemini-decision-model");
 /** The answers that carry the Decisions view, which an older view reads strictly. */
 const DECISIONS_CHANNELS = new Set([
   "inf:settings:decisions",
@@ -703,7 +753,11 @@ export function decisionsFor(
   value: unknown,
   changes: readonly string[] | null | undefined,
 ): unknown {
-  if (listsChange(changes, DECISION_CHECKS) || !DECISIONS_CHANNELS.has(channel)) return value;
-  const checked = decisionsViewBeforeChecks(value as DecisionsView);
+  if (!DECISIONS_CHANNELS.has(channel)) return value;
+  const known = listsChange(changes, DECISION_GEMINI)
+    ? (value as DecisionsView)
+    : decisionsViewBeforeGemini(value as DecisionsView);
+  if (listsChange(changes, DECISION_CHECKS)) return known;
+  const checked = decisionsViewBeforeChecks(known);
   return listsChange(changes, DECISION_PROVIDERS) ? checked : decisionsViewBeforeProviders(checked);
 }

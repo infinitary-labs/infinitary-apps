@@ -5,7 +5,7 @@ source:
   "#when-a-new-version-is-out":
     "d311cf916f598c83"
   "#a-mac-copy-from-the-downloads-page":
-    "048dfa5f7ca32722"
+    "fd5b2b314d8b1410"
   "#a-mac-copy-from-homebrew":
     "c6ad36d0920072a7"
   "#linux":
@@ -15,7 +15,7 @@ source:
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "f2fb39e7bda5cea6"
+    "20a1ca0ffe3a0b5e"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -55,8 +55,8 @@ La suite dépend de la façon dont vous avez installé Infinitary.
 Pendant qu’il attend le travail en cours, **Mettre à jour plus tard** laisse la mise à jour de côté jusqu’à ce que vous la choisissiez de nouveau.
 Votre travail continue.
 
-Si du travail tourne encore après 30 minutes, Infinitary abandonne la mise à jour de lui-même et dit quel travail tournait encore.
-**Mettre à jour maintenant** met alors à jour sans attendre : le travail en cours s’arrête là où il en est et reprend après le redémarrage.
+Si du travail tourne encore après 2 minutes, Infinitary l’arrête là où il en est et met à jour.
+Ce travail reprend après le redémarrage.
 
 Si Infinitary n’a pas pu finir de redémarrer, le bouton indique **Redémarrer**.
 Appuyez de nouveau dessus une fois votre travail en cours arrêté.
@@ -110,6 +110,7 @@ Un ordinateur que vous avez ajouté se met à jour depuis l’ordinateur où vit
 Quand il se connecte sur une version plus ancienne, il reçoit de lui-même la version de cet ordinateur.
 Son travail en cours est d’abord enregistré, puis reprend.
 Quand il ne peut pas se mettre à jour de lui-même, par exemple parce que la mise à jour demande un mot de passe là-bas, une carte vous le demande à la place.
+Tant qu’il n’est pas à jour, une tâche qui a besoin de la version plus récente là-bas attend : elle reste ouverte, l’Activité indique une fois qu’elle attend la mise à jour de cet ordinateur, et elle reprend d’elle-même dès qu’il est à jour.
 Dans Réglages → **Appareils**, un ordinateur sur une autre version affiche **Aligner** sur sa ligne.
 Appuyez dessus pour l’amener à la version de cet ordinateur-ci, qu’elle soit plus récente ou plus ancienne.
 
@@ -117,7 +118,8 @@ L’app ouverte sur un ordinateur qui pilote votre second suit la même version.
 Quand elle est plus ancienne, elle récupère cette version d’elle-même, et redémarre dessus dès que personne ne l’utilise là-bas.
 Sa ligne dans Réglages → **Appareils** indique où elle en est, et **Mettre à jour l’app** récupère la version tout de suite.
 Les mots tapés là-bas et pas encore envoyés retiennent le redémarrage jusqu’à ce qu’ils soient envoyés ou effacés.
-Quand cette app ne peut pas se mettre à jour d’elle-même, comme une copie venue de Homebrew, sa ligne et une carte disent quoi faire là-bas.
+Une copie venue de Homebrew lance sa mise à niveau Homebrew dès que Homebrew propose cette version, et un AppImage remplace son fichier.
+Quand cette app ne peut pas se mettre à jour d’elle-même, comme une copie venue d’un paquet .deb ou .rpm, qui demande un mot de passe, sa ligne et une carte disent quoi faire là-bas.
 
 Depuis un ordinateur qui pilote votre second, vous pouvez aussi mettre à jour l’ordinateur où vit votre second.
 Réglages → **Général** comporte une ligne pour Infinitary sur cet ordinateur.

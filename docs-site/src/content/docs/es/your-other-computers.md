@@ -1,19 +1,21 @@
 ---
 source:
   start:
-    "f7e8a7ed6ca46fe3"
+    "1f791b6a915fd394"
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
-    "672695e1ba6e8f81"
+    "4c6a82734bedff90"
   "#control-your-first-mate-from-another-computer":
-    "6611076f89277d62"
+    "ad2a81c593365b72"
   "#keep-several-first-mates":
-    "decff17a7e449bcd"
+    "c68466f31df2f3f3"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "9998e7cf3fce411f"
+    "43c4df03c159b3ad"
+  "#add-a-computer-that-only-takes-work":
+    "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -23,7 +25,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "30f22a30bf7c080b"
+    "1135aea5a1ce72de"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -39,6 +41,8 @@ source:
 title: Tus otras computadoras
 description: Agrega tus otras computadoras para controlar a tu primer oficial desde cualquiera de ellas, dejar que hagan el trabajo de tus proyectos y guardar una copia que pueda tomar el relevo.
 ---
+
+Si tu organización desactiva el acceso remoto en un ordenador administrado, solo su ventana y su línea de comandos pueden acceder al primer oficial y a la tripulación. Los dispositivos enlazados siguen en la lista y pueden volver a conectarse cuando se levante la restricción.
 
 Tu primer oficial vive en una computadora.
 Sus tareas, tarjetas y conversación se quedan ahí.
@@ -79,7 +83,7 @@ Si Infinitary estaba cerrado en esa computadora cuando se agregó, abre a tu pri
 Una PC con Windows se une con **Pegar su enlace** en su lugar.
 
 Debajo de la dirección, **¿No puedes activar la Sesión remota allí?** ofrece otras dos formas.
-Cada una agrega el mismo tipo de computadora.
+Cada una agrega una computadora que puede hacer lo que dicen los interruptores que hay encima de ellas (consulta [Agrega una computadora que solo acepte trabajo](#add-a-computer-that-only-takes-work)).
 
 **Pegar un enlace en Infinitary allí**, cuando estás en esa computadora o es una PC con Windows.
 Copia el enlace y luego abre Infinitary por primera vez en la otra computadora.
@@ -105,6 +109,8 @@ Cada computadora conserva su propia Apariencia, Teclado y Paneles.
 Tus propios temas y estilos de música son la excepción: todas las computadoras muestran los mismos, guardados en la computadora donde vive tu primer oficial, y cada computadora sigue eligiendo cuál lleva y cuál reproduce.
 Cuando le pides a tu primer oficial que cambie uno de esos ajustes desde una computadora, lo lee y lo cambia en esa computadora a menos que nombres otra.
 Las demás secciones de Configuración se leen y se cambian en la computadora donde vive tu primer oficial.
+Un panel que cambia ajustes, como **Lotes**, también funciona allí: los ajustes de tu primer oficial cambian en la computadora donde vive, y el aspecto propio de esta computadora cambia en esta computadora.
+Los ajustes que solo tiene la computadora donde vive tu primer oficial, como abrirse al iniciar sesión, no aparecen allí.
 
 Para dejar de hacerlo, abre Configuración → **Dispositivos** en esa computadora y presiona **Salir**.
 Para desconectar una computadora de la computadora donde vive tu primer oficial, abre su menú, los tres puntos de su fila, y elige **Quitar**.
@@ -122,7 +128,8 @@ Con más de uno, la esquina superior izquierda de la ventana nombra al primer of
 Púlsala, o pulsa ⌘I (Ctrl+I en Linux y Windows), para cambiar: el menú lista cada primer oficial y si responde desde aquí, y luego **Añadir otro primer oficial** y **Gestionar primeros oficiales**.
 Cada primer oficial que conservas y no se muestra envía sus tarjetas aquí como notificaciones, cada una con su nombre; haz clic en una para mostrar ese primer oficial y su tarjeta.
 
-**Salir** actúa sobre el primer oficial que se muestra, y la ventana muestra después el que mostrabas antes.
+La fila de cada primer oficial en Configuración → **Dispositivos** ofrece **Salir**, se muestre o no.
+Al salir del que se muestra, la ventana muestra el que mostrabas antes.
 
 ## Cambiar el nombre de una computadora {#rename-a-computer}
 
@@ -141,7 +148,6 @@ Si lo desactivas, las ventanas de esa computadora se cortan al instante; sigue e
 Si lo desactivas, las tareas que ya están allí terminan allí, ninguna tarea nueva empieza allí, y sus proyectos se ejecutan en la computadora donde vive tu primer oficial.
 Desactivar un interruptor pregunta primero, y desactivar el último que quede de **Puede controlar a tu primer oficial**, **Puede aceptar trabajo** y **Puede ejecutar a tu primer oficial** (abajo) pregunta si quieres quitar la computadora.
 Un interruptor que una computadora no puede usar queda desactivado y dice por qué: un teléfono solo controla, por ejemplo.
-Cada computadora que agregas puede hacer ambas cosas hasta que lo cambies.
 
 En la computadora donde vive tu primer oficial, una computadora que hace trabajo tiene dos interruptores más:
 
@@ -152,6 +158,19 @@ En la computadora donde vive tu primer oficial, una computadora que hace trabajo
 
 Ningún interruptor espera a otro.
 En la computadora que ejecuta a tu primer oficial, desactivar **Ejecuta a tu primer oficial**, **Puede ejecutar a tu primer oficial** o **Puede controlar a tu primer oficial** pregunta primero a qué computadora se muda tu primer oficial.
+
+### Agrega una computadora que solo acepte trabajo {#add-a-computer-that-only-takes-work}
+
+**+ Una computadora** muestra los mismos dos interruptores en **Qué puede hacer**, ambos activados, encima de la dirección, el enlace y el comando.
+Para agregar una computadora que solo ejecute el trabajo de tus proyectos, desactiva ahí **Puede controlar a tu primer oficial** y luego agrégala por su dirección, un enlace o un comando.
+Para agregar una que solo controle a tu primer oficial, desactiva **Puede aceptar trabajo** en su lugar.
+No puedes desactivar ambos: desactivar el que sigue activado activa el otro.
+
+La computadora se une con lo que elegiste y nada más.
+Su enlace lo dice donde lo pegas, y **Aceptar trabajo para él** reemplaza a **Controlarlo desde aquí**; el comando lo dice en Terminal; Actividad lo dice cuando se une.
+Una computadora que ya tiene su propio primer oficial solo puede unirse para controlar el tuyo, así que un enlace que solo acepta trabajo no funciona allí.
+Aquí no se elige si tu primer oficial se muda a esa computadora: una vez que se haya unido, lo eliges en su fila.
+También puedes pedirle a tu primer oficial una computadora que solo acepte trabajo; su tarjeta abre **+ Una computadora** con ese interruptor ya desactivado.
 
 ## Una computadora que hace trabajo {#a-computer-that-runs-work}
 
@@ -210,8 +229,12 @@ Cada copia agrega una línea a la Actividad de la tarea, que nombra el archivo y
 Activa **Ejecuta a tu primer oficial** en la fila de una computadora que hace trabajo para mudar a tu primer oficial ahí.
 Primero una lista muestra cualquier cosa que lo impida, y solo **Mudar ahora** empieza la mudanza.
 La lista también comprueba que tus otros dispositivos podrían llegar a tu primer oficial allí: esa computadora escucha un momento en cada dirección que les daría, y esta la llama ahí.
+Con Tailscale integrado activado allí, también escucha en Tailscale, y esta computadora prueba esa dirección a través de su propio Tailscale integrado; cuando una dirección responde, la lista la nombra y dice si respondió por Tailscale.
 Cuando ninguna responde, la lista nombra cada dirección y el motivo, y **Mudar ahora** queda desactivado; si el firewall de esa computadora puede impedir la entrada de tus dispositivos, la lista muestra el comando que los deja entrar.
+Si sabes de otra dirección para esa computadora, como un puerto redirigido, elige **Indicar otra dirección**, escríbela y selecciona **Comprobar**.
+Si la nueva computadora responde en esa dirección, tus dispositivos la prueban primero después de la mudanza.
 En un Mac donde macOS no ha dejado que Infinitary use tu red local, la lista lo dice y nombra dónde permitirlo: Configuración del Sistema › Privacidad y seguridad › Red local.
+Tus otras computadoras, ventanas y teléfonos conectados también la llaman, cada uno a través de su propio Tailscale integrado cuando está activado, y la lista nombra los que llegaron; uno que no pudo aparece como aviso con cada dirección que probó, y **Mudar ahora** sigue disponible, ya que quizá llegues a tu primer oficial de otra forma después de la mudanza.
 Una vez que se ejecuta ahí, esa computadora puede controlar y ejecutar a tu primer oficial.
 La computadora que dejó sigue aceptando trabajo, y mantiene **Puede controlar a tu primer oficial** y **Puede ejecutar a tu primer oficial** activados, a menos que hayas desactivado uno de ellos para empezar la mudanza.
 Tus [Secretos](/es/secrets/#when-your-first-mate-moves) se van con él una vez que confirmas en la computadora que deja, y vuelves a iniciar sesión ahí en tus suscripciones.

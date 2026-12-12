@@ -208,6 +208,11 @@ export type PlacedSessionsOptions = {
    * the switch is on (`PersonalSync`); absent, none is sent.
    */
   personal?: HomePersonal;
+  /**
+   * The administrator's policy for work on a computer, the strictest of the
+   * home's and its own (docs/managed-policy.md); absent, nothing is off.
+   */
+  policyOf?: (deviceId: string) => import("@shared/managedPolicy").EffectivePolicy;
 } & Pick<PlacedAccountsOptions, "signIns" | "saidSignIns" | "catalogModels" | "selectors">;
 
 const rosterSchema = workOrders["inf:session:roster"].response;
@@ -278,13 +283,19 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       copyRecordThere: (deviceId, task) => this.copyRecordThere(deviceId, task),
       heldThere: async (deviceId) =>
         (await this.readRoster(deviceId)).tasks.map((entry) => entry.task),
+      copyFolder: (deviceId, task) => this.copyFolder(deviceId, task),
     });
     this.accounts = new PlacedAccounts({
       ...options,
       placeOf: (deviceId) => this.placeOf(deviceId),
     });
     this.personal = options.personal
-      ? new PersonalSync({ devices: options.devices, personal: options.personal, log: this.log })
+      ? new PersonalSync({
+          devices: options.devices,
+          personal: options.personal,
+          log: this.log,
+          ...(options.policyOf ? { policy: options.policyOf } : {}),
+        })
       : undefined;
     options.personal?.onChange(() => void this.bringPersonal());
     this.callbackReach = {
@@ -617,8 +628,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     builtOn?: string,
     batchBases?: readonly string[],
     freshReading?: boolean,
+    since?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
-    return this.copies.revision(machine, taskId, headSha, builtOn, batchBases, freshReading);
+    return this.copies.revision(machine, taskId, headSha, builtOn, batchBases, freshReading, since);
   }
 
   install(machine: string, taskId: string): Promise<DependencyInstall> {
@@ -678,6 +690,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
 
   checkedOut(taskId: string): Promise<CheckedOut | null> {
     return this.copies.checkoutThere(taskId);
+  }
+
+  adoptBranch(taskId: string, from: string, to: string, restore = false): Promise<void> {
+    return this.copies.adoptBranchThere(taskId, from, to, restore);
   }
 
   unpushed(taskId: string, pushed: string): Promise<Unpushed | undefined | null> {
@@ -932,6 +948,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     // task's folder for a while, thousands of them, and composing each
     // held the main thread a third of a second at every contact (INF-3040).
     const records = recordedOn(this.options.tasks, roster.tasks);
+    const retiring: Promise<{ task: string; outcome: string }>[] = [];
     for (const entry of roster.tasks) {
       const record = records.get(entry.task);
       if (record?.deviceId !== device.id) {
@@ -948,7 +965,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
         // Closed here: its conversation closes there, then its working copy
         // goes once its work is here.
         if (!entry.closed) this.close(entry.task, device.id);
-        else if (entry.workingCopy) void this.copies.retire(entry.task);
+        else if (entry.workingCopy)
+          retiring.push(
+            this.copies.retire(entry.task).then((outcome) => ({ task: entry.task, outcome })),
+          );
         continue;
       }
       const placed = this.load(entry.task, device.id);
@@ -975,6 +995,15 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
         })
         .catch(() => undefined);
     }
+    // Copies kept there are named once, as this Mac's own are at boot.
+    void Promise.all(retiring)
+      .then((results) =>
+        this.copies.listKept(
+          device.id,
+          results.filter((result) => result.outcome === "kept").map((result) => result.task),
+        ),
+      )
+      .catch(() => undefined);
     // A closed task whose working copy it no longer holds has nothing left there to bring home.
     if (roster.worktreesDir)
       for (const taskId of this.options.tasks.closedPresentOn(device.id))
@@ -1205,6 +1234,32 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     ).copy();
   }
 
+  /**
+   * A closed task's working copy there, retired now for a close that waits
+   * on it: a stronger-model retry waits for its predecessor's save, and the
+   * person's discard removes a copy the rule kept (`PlacedCopies.discard`),
+   * which throws while that computer cannot. Out of reach, the copy is kept
+   * until the next contact retires it.
+   */
+  async retireClosedCopy(
+    taskId: string,
+    options: { discard?: boolean } = {},
+  ): Promise<"removed" | "kept" | "none"> {
+    const record = this.options.tasks.get(taskId);
+    const deviceId = record?.deviceId;
+    if (!record || !deviceId || !TaskService.isClosed(record)) return "none";
+    if (options.discard) {
+      const discarded = await this.copies.discard(taskId);
+      this.load(taskId, deviceId).closed = true;
+      return discarded;
+    }
+    if (!this.options.devices.inReach(deviceId)) return "kept";
+    this.load(taskId, deviceId).closed = true;
+    await this.closes.closeThere(deviceId, taskId);
+    const outcome = await this.copies.retire(taskId, { noteKept: true });
+    return outcome === "waiting" ? "kept" : outcome;
+  }
+
   private closeIfClosed(taskId: string): void {
     const record = this.options.tasks.get(taskId);
     if (!record?.deviceId || !TaskService.isClosed(record)) return;
@@ -1226,9 +1281,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     placed.record.cancelLive();
     const closing = this.closes
       .closeThere(deviceId, taskId)
-      .then(() => {
+      .then(async () => {
         this.requests.secretUsesGone(taskId, deviceId);
-        return this.copies.retire(taskId);
+        await this.copies.retire(taskId, { noteKept: true });
       })
       .catch((caught: unknown) => {
         placed.closed = false;

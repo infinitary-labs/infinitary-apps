@@ -1,11 +1,10 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { ANTIGRAVITY_MODELS } from "../../src/core/antigravity/antigravityModels";
 import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WORDS } from "../../src/shared/antigravity";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountRegistry, seedAccountStore } from "./accountFixtures";
-import { agyHome, standInAgy } from "./agyStandIn";
+import { ANTIGRAVITY_ON, agyHome, standInAgy } from "./agyStandIn";
 import { expectClaudeConnected, launchSignedInClaude } from "./claudeAccount";
 import { resizeWindow } from "./layout";
 import { writeMockClaudeClient } from "./mockClaudeClient";
@@ -32,7 +31,8 @@ import { focusOn, pressKey } from "./windowKeys";
  * account's row in the tab, with the stand-in's log holding the one sign-in
  * the person started, the code they pasted and the one allowance read that
  * follows it, whose Gemini weekly limit becomes the account's allowance,
- * and the first mate's model picker offering the account's model.
+ * and the first mate's model picker, once loaded, never offering the
+ * account's model, since Antigravity runs crewmates only (INF-11256's plan).
  */
 
 const CLAUDE_PERSONAL = "acct_claude_antigravity";
@@ -97,6 +97,7 @@ test("an Antigravity chip shows Google's terms first, and Sign in with Google ad
     userDataDir,
     prepareHome: agyHome(agy),
     env: {
+      ...ANTIGRAVITY_ON,
       // Dummy credentials never reach the provider's allowance endpoint.
       INFINITARY_CLAUDE_USAGE_URL: "http://127.0.0.1:9/usage",
       INFINITARY_CLAUDE_CLI: writeMockClaudeClient(scratchDir("infinitary-claude-stub-")),
@@ -204,18 +205,36 @@ test("an Antigravity chip shows Google's terms first, and Sign in with Google ad
       await regionShot(list, picture("antigravity-connected"));
     });
 
-    await test.step("the first mate's model picker offers the account's model at once", async () => {
-      // The captain's ask to fully support a Google AI plan through
-      // Antigravity: its first mate seat is offered as soon as the sign-in
-      // ends, with Settings still open.
+    await test.step("the first mate's model picker never offers the account's model", async () => {
       const picker = page.locator('[data-setting="firstmate-model"]').getByRole("combobox");
       const offered = () =>
         picker
           .getByRole("option")
           .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+      const available = () =>
+        page.evaluate(async () =>
+          (await window.infinitary.models.available()).map(
+            (model) => `${model.provider}/${model.id}`,
+          ),
+        );
+      // The picker filters this list, so it must hold the account's models first.
       await expect
-        .poll(offered)
-        .toContain(`${ANTIGRAVITY_PROVIDER_ID}/${ANTIGRAVITY_MODELS[0]?.id}`);
+        .poll(async () =>
+          (await available()).some((key) => key.startsWith(`${ANTIGRAVITY_PROVIDER_ID}/`)),
+        )
+        .toBe(true);
+      // Leaving the tab and coming back mounts the picker again, so it reads
+      // the list afresh, after the account's models joined it; it has drawn
+      // that read once it offers every other model in it.
+      await page.getByRole("tab", { name: "General" }).click();
+      await page.getByRole("tab", { name: "Intelligence" }).click();
+      const others = (await available()).filter(
+        (key) => !key.startsWith(`${ANTIGRAVITY_PROVIDER_ID}/`),
+      );
+      await expect.poll(offered).toEqual(expect.arrayContaining(others));
+      expect(
+        (await offered()).filter((value) => value.startsWith(`${ANTIGRAVITY_PROVIDER_ID}/`)),
+      ).toEqual([]);
     });
   } finally {
     await launched.close();
@@ -238,6 +257,7 @@ test("a folder Antigravity account checks offers with no Google page, and its ro
     userDataDir,
     prepareHome: agyHome(agy),
     env: {
+      ...ANTIGRAVITY_ON,
       INFINITARY_CLAUDE_USAGE_URL: "http://127.0.0.1:9/usage",
       INFINITARY_CLAUDE_CLI: writeMockClaudeClient(scratchDir("infinitary-claude-stub-")),
     },

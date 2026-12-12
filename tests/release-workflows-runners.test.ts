@@ -321,6 +321,7 @@ describe("each Mac job's kind", () => {
     const split = (runner: string, desktop: string) => ({
       "linux-checks": "ubuntu-24.04",
       mac: runner,
+      "mac-unit": runner,
       ...Object.fromEntries(PARALLEL_GROUPS.map((group) => [group, runner])),
       "desktop-1": desktop,
       "desktop-2": desktop,
@@ -334,6 +335,7 @@ describe("each Mac job's kind", () => {
     expect(placed(batch, before)).toEqual({
       "linux-checks": "ubuntu-24.04",
       mac: "q-release-split",
+      "mac-unit": "q-release-split",
       parallel: "q-release-split",
       "desktop-1": "q-release-split",
       "desktop-2": "q-release-split",
@@ -398,7 +400,7 @@ describe("each Mac job's kind", () => {
   };
 
   it.each(["batch-checks.yml", "release.yml"] as const)(
-    "runs the Mac lanes of %s on GitHub's Macs in twelve groups and the last desktop group on the project's",
+    "runs the Mac lanes of %s on GitHub's Macs in the catalog's groups and the last desktop group on the project's",
     (file) => {
       const compute = {
         native: "macos-15",
@@ -413,19 +415,15 @@ describe("each Mac job's kind", () => {
         expect(lanes).toEqual([
           "linux-checks",
           "mac",
-          "parallel-1",
-          "parallel-2",
-          "parallel-3",
-          "parallel-4",
-          "parallel-5",
-          "parallel-6",
-          "desktop-1",
-          "desktop-2",
-          "desktop-3",
-          "desktop-4",
-          "desktop-5",
-          "desktop-6",
+          "mac-unit",
+          ...PARALLEL_GROUPS,
+          ...DESKTOP_GROUPS,
         ]);
+        // At most 18 of GitHub's Macs at once (INF-10880): the organization's
+        // 50 also hold an alpha's run, journey requests and contributors'.
+        expect(
+          Object.values(placed).filter((runner) => runner === "macos-15").length,
+        ).toBeLessThanOrEqual(named === compute ? 18 : 19);
         const { "linux-checks": linux, [PROJECT_MAC_GROUP]: projectMac, ...mac } = placed;
         expect(linux).toBe("ubuntu-24.04");
         expect(projectMac).toBe(project);
@@ -443,9 +441,9 @@ describe("each Mac job's kind", () => {
         placeCall(
           file,
           { native: "macos-15", release_split: "mini-mac-release-split" },
-          "parallel-6",
+          "parallel-7",
         ).placed,
-      ).toEqual({ "parallel-6": "macos-15" });
+      ).toEqual({ "parallel-7": "macos-15" });
     },
   );
 
@@ -641,6 +639,11 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "app-store-watch.yml:submitted-version",
     "app-store-preflight.yml:tool",
     "app-store-preflight.yml:contact",
+    // It writes the computer's own Chrome policy as root, so it runs only on a
+    // throwaway machine GitHub hosts (docs/testing.md, "The installed browser policy check on request").
+    "installed-browser-policy.yml:policy",
+    // It writes Claude Code's own managed policy as root (docs/testing.md, "The Claude managed tier check on request").
+    "claude-managed-tier.yml:tier",
     // Its callers (INF-2441): main.yml, the swept batch and a Linux-only request.
     "linux-startup.yml:runtime-facts",
     // INF-2465: main's wait for the alpha cut, which main.yml alone calls;
@@ -689,6 +692,9 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "android.yml:request",
     "android.yml:journeys",
     "batch-checks.yml:android-paths",
+    // The deletion of the Gradle cache a failed Android cache fill saved, which holds an Actions write token
+    // (docs/testing.md, "The Android check on request").
+    "android-cache.yml:discard",
     // The batch's release notes check and phone contract flag: plain Node
     // reading the batch's commits, as release.yml's notes job does.
     "batch-checks.yml:notes",
@@ -758,6 +764,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     light_gate: [
       "journeys.yml:replace-older-request",
       "journeys.yml:mark-the-change-proved",
+      "ci.yml:cancel-journeys",
       "ci.yml:hold-for-journeys",
     ],
     // The batch's watch polls its run for about 40 minutes, so the project's
@@ -787,6 +794,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
       "ci.yml:reached-tests-wide-parts",
       "ci.yml:browser-tests",
       "ci.yml:build",
+      "ci.yml:journeys-list",
       // The batch's regeneration of the phone's generated files, which installs as the code checks do.
       "batch-checks.yml:regenerate",
     ],

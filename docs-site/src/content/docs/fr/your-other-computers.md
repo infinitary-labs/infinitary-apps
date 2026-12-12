@@ -1,19 +1,21 @@
 ---
 source:
   start:
-    "f7e8a7ed6ca46fe3"
+    "1f791b6a915fd394"
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
-    "672695e1ba6e8f81"
+    "4c6a82734bedff90"
   "#control-your-first-mate-from-another-computer":
-    "6611076f89277d62"
+    "ad2a81c593365b72"
   "#keep-several-first-mates":
-    "decff17a7e449bcd"
+    "c68466f31df2f3f3"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "9998e7cf3fce411f"
+    "43c4df03c159b3ad"
+  "#add-a-computer-that-only-takes-work":
+    "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -23,7 +25,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "30f22a30bf7c080b"
+    "1135aea5a1ce72de"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -39,6 +41,8 @@ source:
 title: Vos autres ordinateurs
 description: Ajoutez vos autres ordinateurs pour piloter votre second depuis n’importe lequel d’entre eux, leur confier le travail de vos projets et garder une copie capable de prendre le relais.
 ---
+
+Si votre organisation désactive l’accès à distance sur un ordinateur géré, seuls sa fenêtre et son interface en ligne de commande permettent d’accéder au second et à l’équipage. Les appareils jumelés restent dans la liste et peuvent se reconnecter après la levée de la restriction.
 
 Votre second vit sur un seul ordinateur.
 Ses tâches, ses cartes et sa conversation y restent.
@@ -79,7 +83,7 @@ Si Infinitary était fermé sur cet ordinateur quand il a été ajouté, il ouvr
 Un PC Windows rejoint plutôt avec **Coller son lien**.
 
 Sous l’adresse, **Impossible d’y activer la Session à distance ?** propose deux autres façons.
-Chacune ajoute le même type d’ordinateur.
+Chacune ajoute un ordinateur qui peut faire ce que disent les interrupteurs au-dessus (voir [Ajouter un ordinateur qui ne fait que prendre du travail](#add-a-computer-that-only-takes-work)).
 
 **Coller un lien dans Infinitary là-bas**, quand vous êtes devant cet ordinateur, ou que c’est un PC Windows.
 Copiez le lien, puis ouvrez Infinitary pour la première fois sur l’autre ordinateur.
@@ -105,6 +109,8 @@ Chaque ordinateur garde ses propres Apparence, Clavier et Panneaux.
 Vos propres thèmes et styles de musique font exception : chaque ordinateur affiche les mêmes, gardés sur l’ordinateur où vit votre second, et chaque ordinateur choisit toujours celui qu’il porte et celui qu’il joue.
 Quand vous demandez à votre second de modifier un de ces réglages depuis un ordinateur, il le lit et le modifie sur cet ordinateur sauf si vous en nommez un autre.
 Les autres sections des Réglages se lisent et se changent sur l’ordinateur où vit votre second.
+Un panneau qui change des réglages, comme **Lots**, fonctionne aussi là-bas : les réglages de votre second changent sur l’ordinateur où il vit, et l’apparence propre à cet ordinateur change sur cet ordinateur.
+Les réglages que seul l’ordinateur où vit votre second possède, comme l’ouverture à la connexion, n’y figurent pas.
 
 Pour arrêter, ouvrez Réglages → **Appareils** sur cet ordinateur et appuyez sur **Quitter**.
 Pour couper un ordinateur de l’ordinateur où vit votre second, ouvrez son menu, les trois points sur sa ligne, et choisissez **Retirer**.
@@ -122,7 +128,8 @@ Avec plus d'un, le coin supérieur gauche de la fenêtre nomme le second montré
 Cliquez dessus, ou appuyez sur ⌘I (Ctrl+I sous Linux et Windows), pour changer : le menu liste chaque second et s'il répond d'ici, puis **Ajouter un autre second** et **Gérer les seconds**.
 Chaque second que vous gardez et qui n'est pas montré envoie ses cartes ici en notifications, chacune à son nom ; cliquez sur l'une d'elles pour montrer ce second et sa carte.
 
-**Quitter** agit sur le second montré, et la fenêtre montre ensuite celui que vous montriez avant.
+La ligne de chaque second dans Réglages → **Appareils** propose **Quitter**, qu’il soit montré ou non.
+Quitter celui qui est montré affiche celui que vous montriez avant.
 
 ## Renommer un ordinateur {#rename-a-computer}
 
@@ -141,7 +148,6 @@ Désactivez-le, et les fenêtres de cet ordinateur sont coupées aussitôt ; il 
 Désactivez-le, et les tâches déjà là-bas s'y terminent, aucune nouvelle tâche n'y démarre, et ses projets s'exécutent sur l'ordinateur où vit votre second.
 Désactiver un interrupteur demande d'abord, et désactiver le dernier de **Peut contrôler votre second**, **Peut prendre du travail** et **Peut faire tourner votre second** (plus bas) demande plutôt de retirer l'ordinateur.
 Un interrupteur qu'un ordinateur ne peut pas utiliser reste désactivé et dit pourquoi : un téléphone ne fait que contrôler, par exemple.
-Chaque ordinateur que vous ajoutez peut faire les deux jusqu'à ce que vous changiez cela.
 
 Sur l’ordinateur où vit votre second, un ordinateur qui exécute le travail a deux interrupteurs de plus :
 
@@ -152,6 +158,19 @@ Sur l’ordinateur où vit votre second, un ordinateur qui exécute le travail a
 
 Aucun interrupteur n’attend un autre.
 Sur l’ordinateur qui fait tourner votre second, désactiver **Fait tourner votre second**, **Peut faire tourner votre second** ou **Peut contrôler votre second** demande d’abord vers quel ordinateur votre second se déplace.
+
+### Ajouter un ordinateur qui ne fait que prendre du travail {#add-a-computer-that-only-takes-work}
+
+**+ Un ordinateur** affiche les deux mêmes interrupteurs sous **Ce qu’il peut faire**, tous deux activés, au-dessus de l’adresse, du lien et de la commande.
+Pour ajouter un ordinateur qui ne fait qu’exécuter le travail de vos projets, désactivez à cet endroit **Peut contrôler votre second**, puis ajoutez-le par son adresse, un lien ou une commande.
+Pour en ajouter un qui ne fait que contrôler votre second, désactivez plutôt **Peut prendre du travail**.
+Vous ne pouvez pas désactiver les deux : désactiver celui qui reste activé active l’autre.
+
+L’ordinateur rejoint avec ce que vous avez choisi, rien de plus.
+Son lien le dit là où vous le collez, et **Prendre du travail pour lui** remplace **Le contrôler d’ici** ; la commande le dit dans Terminal ; Activité le dit quand il rejoint.
+Un ordinateur qui a déjà son propre second ne peut rejoindre que pour contrôler le vôtre, donc un lien qui ne fait que prendre du travail n’y fonctionne pas.
+Que votre second s’installe sur cet ordinateur ne se choisit pas ici : une fois qu’il a rejoint, vous le choisissez sur sa ligne.
+Vous pouvez aussi demander à votre second un ordinateur qui ne fait que prendre du travail ; sa carte ouvre **+ Un ordinateur** avec cet interrupteur déjà désactivé.
 
 ## Un ordinateur qui exécute le travail {#a-computer-that-runs-work}
 
@@ -210,8 +229,12 @@ Chaque copie ajoute une ligne à l’Activité de la tâche, qui nomme le fichie
 Activez **Fait tourner votre second** sur la ligne d’un ordinateur qui exécute le travail pour y déplacer votre second.
 Une liste montre d’abord tout ce qui fait obstacle, et seul **Déplacer maintenant** lance le déplacement.
 La liste vérifie aussi que vos autres appareils pourraient joindre votre second là-bas : cet ordinateur écoute un instant à chaque adresse qu’il leur donnerait, et celui-ci l’y appelle.
+Si Tailscale intégré y est activé, il écoute aussi sur Tailscale, et cet ordinateur essaie cette adresse par son propre Tailscale intégré ; dès qu’une adresse répond, la liste la nomme et dit si elle a répondu par Tailscale.
 Quand aucune ne répond, la liste nomme chaque adresse et la raison, et **Déplacer maintenant** reste désactivé ; si le pare-feu de cet ordinateur peut bloquer vos appareils, la liste montre la commande qui les laisse entrer.
+Si vous connaissez une autre adresse pour cet ordinateur, par exemple un port redirigé, choisissez **Indiquer une autre adresse**, saisissez-la, puis sélectionnez **Vérifier**.
+Si le nouvel ordinateur répond à cette adresse, vos appareils l’essaient en premier après le déplacement.
 Sur un Mac où macOS n’a pas laissé Infinitary utiliser votre réseau local, la liste le dit et nomme où l’autoriser : Réglages Système › Confidentialité et sécurité › Réseau local.
+Vos autres ordinateurs, fenêtres et téléphones connectés l’appellent aussi, chacun par son propre Tailscale intégré lorsqu’il est activé, et la liste nomme ceux qui l’ont joint ; un appareil qui n’a pas pu apparaît en avertissement avec chaque adresse essayée, et **Déplacer maintenant** reste possible, car vous joindrez peut-être votre second autrement après le déplacement.
 Une fois qu’il y tourne, cet ordinateur peut contrôler et faire tourner votre second.
 L’ordinateur qu’il a quitté continue à prendre du travail, et garde **Peut contrôler votre second** et **Peut faire tourner votre second** activés, sauf si vous avez désactivé l’un d’eux pour lancer le déplacement.
 Vos [Secrets](/fr/secrets/#when-your-first-mate-moves) partent avec lui une fois que vous confirmez sur l’ordinateur qu’il quitte, et vous vous reconnectez là-bas à vos abonnements.

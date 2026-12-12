@@ -478,6 +478,9 @@ export function hermeticEnv(input: {
     INFINITARY_CLAUDE_USAGE_URL: "http://127.0.0.1:9/api/oauth/usage",
     // An OpenCode Go key's allowance read goes there too, never to OpenCode.
     INFINITARY_OPENCODE_GO_USAGE_URL: "http://127.0.0.1:9/inference/go/v1/usage",
+    // A decision asked of Gemini Decision 1 goes there too, never to Google
+    // with a made-up key; a spec that serves it names its own stub in `env`.
+    INFINITARY_GEMINI_DECISIONS_URL: "http://127.0.0.1:9/gemini-decisions",
     // So does a decision asked of OpenCode Go's decision models.
     INFINITARY_OPENCODE_GO_DECISIONS_BASE_URL: "http://127.0.0.1:9/inference/go/systemone/v1",
     // The served starter list is asked of the same unused port, so every
@@ -493,6 +496,12 @@ export function hermeticEnv(input: {
     // An unsafe data reader's web_read finds only the pages a spec serves,
     // so no read reaches a real network (docs/agents-reach.md, "Web pages").
     INFINITARY_WEB_READ_HOSTS: "{}",
+    // Exa Free's searches go to a closed port unless a spec serves a stand-in
+    // in `env`, so no query reaches Exa (docs/web-search.md).
+    INFINITARY_EXA_URL: "http://127.0.0.1:9/mcp?tools=web_search_exa",
+    // So do the searches with a service the person adds, and its key with them.
+    INFINITARY_BRAVE_SEARCH_URL: "http://127.0.0.1:9/res/v1/web/search",
+    INFINITARY_EXA_SEARCH_URL: "http://127.0.0.1:9/search",
     // Only an explicit Chrome trial may use an installed browser.
     INFINITARY_TASK_BROWSER_ENGINE:
       process.env.INFINITARY_TASK_BROWSER_ENGINE === "chrome" ? "chrome" : "built-in",
@@ -509,6 +518,11 @@ export function hermeticEnv(input: {
     // the first mate, which with no signed-in model puts up a sign-in card
     // the journey never asked for. A spec names another level in `env`.
     INFINITARY_MEMORY_PRESSURE: "normal",
+    // The computer's size is the common 16 GB, eight-processor one's, never
+    // the runner's own (src/core/browser/browserLimit.ts): it runs four task
+    // browsers, where a small runner would run one or two. A spec names
+    // another size in `env`.
+    INFINITARY_COMPUTER_SIZE: "16gb/8",
     // No GitHub CLI unless the spec names its own stand-in, so no test finds
     // or asks the one installed on this Mac (docs/forge.md, "GitHub CLI's sign-in").
     INFINITARY_GITHUB_CLI: "none",

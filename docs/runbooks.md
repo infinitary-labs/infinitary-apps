@@ -27,10 +27,14 @@ Make your own gives short examples of what to ask the first mate, not a hand-wri
 The first mate reads the same list and changes it through `app_state` and `app_change runbook`, an asked catalog action.
 The dispatcher owns the attributed feed line, named from the manifest rather than an internal identifier, and does not report unchanged writes as changes.
 The manifest may declare a replacement; enabling it turns the named runbook off in the same saved update.
+An organization's policy can lock a runbook on or off by its id (`runbooks`, `docs/managed-policy.md`, "The runbooks key"): it serves as locked whatever its saved switch says, its row shows On or Off and the sources that set it in place of its switch, and `Runbooks.set` refuses it for Settings, the first mate's `app_change runbook` and every other caller.
 Adding a runbook from elsewhere uses the existing installer; personal copies use the same guidance reader and switches.
 
-Enabled first-mate sections go through the appended-instructions door at each idle boundary, with `instructions_sha` over the exact joined text.
-They are joined in list order - the shared `BUILTIN_RUNBOOK_ORDER` (Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects, Lessons, Batched pull requests, Pull request comments, Outside work items, Heartbeat, Computer cleanup, Moving secrets in, Moving from kunchenguid/firstmate, Feedback, Advanced architecture, Formal verification), then added and personal ones - so a section names the runbook that holds a rule it relies on, never a place above or below it.
+Enabled first-mate sections are guides the first mate reads when their moment comes, never text every request carries (`Runbooks.firstmate`, INF-10098).
+What goes through the appended-instructions door at each idle boundary, with `instructions_sha` over its exact text, is the guide index: one line per enabled runbook with a first-mate section, naming it by its id and name and saying its moment, the manifest's `firstmateWhen`, or its description when it has none.
+The first mate reads a guide whole with `app_state`'s named read `firstmate.guide` by the runbook's id or name (`Runbooks.firstmateGuide`), as it reads its own guides (`docs/orchestrator-contract.md`, "Guides read when their moment comes"); an off runbook's guide is refused, naming the guides that are on.
+A read of a built-in's id answers the on copy that replaces it while the built-in is off, and the copy's index line says so; with both on, the read answers the built-in and the copy's line names only the copy.
+The index lists them in list order - the shared `BUILTIN_RUNBOOK_ORDER` (Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects, Lessons, Batched pull requests, Pull request comments, Outside work items, Heartbeat, Computer cleanup, Moving secrets in, Moving from kunchenguid/firstmate, Feedback, Advanced architecture, Formal verification), then added and personal ones - and a guide names the runbook that holds a rule it relies on, never a place above or below it.
 Runbooks are outside the first mate's hard fixed-context budget; the model's physical context window still applies.
 A switch affects the first mate's next idle boundary and newly opened crew conversations, not a prompt already running.
 No procedure is refused for exceeding the core budget.
@@ -116,7 +120,7 @@ Existing ids and folders are never overwritten, and a linked personal runbooks r
 
 Edit the copy's files in the personal workspace, directly or through a crewmate working there.
 The global reader validates these plain folders through the same guidance-only boundary used for installed runbooks.
-Every read walks them afresh, except the offers and the naming rule, which are asked on the core's main thread for every project list and every child's git environment: those answer from the last walk, which is dropped when the added runbooks differ, after an added runbook's files are replaced (`Runbooks.reread`), and when the watch of the personal folder hears a change.
+Every read walks them afresh, except the offers, the naming rule and the merge card's fact strip, which are asked on the core's main thread for every project list, every child's git environment and every open card each time the strip is drawn again: those answer from the last walk, which is dropped when the added runbooks differ, after an added runbook's files are replaced (`Runbooks.reread`), and when the watch of the personal folder hears a change.
 Unlike an installer snapshot, the personal folder is the served source: edits reach the next idle boundary or new crew conversation without reinstalling.
 The app never rewrites personal copies on startup or update.
 
@@ -125,6 +129,9 @@ The existing replacement switch turns the built-in off in the same saved update 
 The built-in stays available and unchanged; to restore it, turn the copy off and the built-in on.
 Turning the copy off does not automatically restore the built-in, and turning the built-in on does not turn other runbooks off.
 An invalid personal folder supplies no guidance until repaired; the saved switches remain as they were.
+
+Under an administrator's `disablePersonalResources` key, personal runbooks, copies included, serve nothing: each one's row says why and offers no switch, turning one on and copying a built-in are refused, and a built-in that a turned-on copy replaced serves in its place, unless a runbook the policy locks on replaces it too, while the saved switches stay as they were (`docs/managed-policy.md`, "The skill and personal-resource keys").
+A task whose computer's own policy sets the key is served the same way, through `Runbooks.crew`'s `personal` option.
 
 ## Card sections
 
@@ -138,6 +145,7 @@ The reader checks every file when it reads the runbook (`readCardSections`, `src
 A crew section may ask every story it is served to for a section (`asks`, each a section id or a list of ids any one of which answers it).
 The host records what a task's conversation was served as `servedSectionAsks`, as it does `servedWakes`; a story without an asked section is refused at prepare only for such a task, so one opened before the switch is never refused, and an ask none of whose ids a runbook that is on declares at prepare is skipped, since no story could answer it, and a conversation on a computer whose app predates sections (`story-sections`) is recorded with none, since its `prepare_change` could not give one.
 The home looks a section up by id among the runbooks that are on for the task's project, first in runbook order, and reads its files then, so an edit to a personal runbook fills the next story and a copy turned on fills it in the built-in's place.
+The fact strip, which counts a host-drawn section for each open card each time it is drawn again, finds the runbook in the last walk ("Making a built-in yours") and still reads the section's files then.
 A section may say `from`, naming what the host draws it from in place of data the crewmate gives: `live-validation`, the validation record, or `checked` and `verification`, the story's own checked facts and How it was checked lines; its id must be the same name (`docs/forge.md`, "A section").
 The app's own Live validation, Checked facts and How it was checked sections are such files (`resources/card-sections/`), so a runbook redraws one by declaring its id with the same `from` and its own schema and templates, which the host fills each time it draws the card and the pull request; the crewmate keeps giving the story's `checked` and `verification` either way.
 
@@ -217,7 +225,7 @@ Its crew section is served only to a side-effect task (`when: {sideEffect: [true
 It declares the reader offers Reproduce first, for a bug, and Plan first, for an idea ("Reader offers"), each with Start now, Keep for later and Don't file, and Plan first with Welcome a pull request, which files nothing; its second crew section, served only to an unsafe data reader (`when: {reader: [true]}`), says when to propose each and what to write after a pick, such as a reply welcoming a pull request the project's own way after Welcome a pull request.
 Heartbeat starts off (`startsOff`) and is one switch for the whole app.
 Its manifest's `wakes` names `heartbeat` (`HEARTBEAT_WAKE`, `src/shared/heartbeat.ts`), and the host asks only whether an enabled runbook names it: while one does, the host keeps the heartbeat rule in Automation, and once none does it removes it (`docs/automation.md`, "The heartbeat").
-Its first-mate guide holds every judgment about a beat: what to do with each row marked new, the one heartbeat card, and the Found line that ends each beat, with no tool call when no row is new.
+Its first-mate guide holds every judgment about a beat: what to do with each row marked new, the one heartbeat card, and the Found line that ends each beat, with no tool call after the guide's read when no row is new.
 Computer cleanup supplies the first mate’s ask-first procedure and the `computer-cleanup` skill for a look on a computer short on memory or whose heavy-run line a finished task's run blocks, after the captain agrees to use their plan’s allowance.
 It starts off (`startsOff`), so a person setting up a fresh install meets no cleanup offer.
 The update that started it off saved it on for each profile that already existed and had saved no switch for it, so a person who had it keeps it, and one who turned it off keeps it off (`computerCleanupStaysOn`, `src/core/storage/computerCleanupMigration.ts`).
@@ -267,8 +275,9 @@ The panel-building runbook was not selected, so those skills and the design skil
 
 ## Checks
 
-`src/core/runbooks/runbooks.test.ts` drives real bundle manifests, persisted switches, typed reach, naming and staged skill parts.
-`tests/e2e/runbooks.spec.ts` switches Common workflows by keyboard, relaunches, and asks the first mate to turn it back on through the shared catalog; it also finds every runbook that starts off listed and off.
+`src/core/runbooks/runbooks.test.ts` drives real bundle manifests, persisted switches, typed reach, naming and staged skill parts, reading each first-mate guide the way the first mate does, through the index.
+`src/core/prompts/firstmateGuides.test.ts` holds that every guide the index names, the `firstmate.guide` read answers whole, under every switch setting it checks, and that an on copy answers for the built-in it replaces.
+`tests/e2e/runbooks.spec.ts` switches Common workflows by keyboard, relaunches, and asks the first mate to turn it back on through the shared catalog, reading the guide index line the served instructions gain and lose; it also finds every runbook that starts off listed and off.
 `tests/browser/architecture-map.test.ts` draws the shipped map part, filled with this project's own map files and two comparisons from its history, in a card's frame with its code put in place of its reference as the window does, and refuses overlapping boxes and labels at every level and machine, in both themes; it also checks the map's keys, a two-row footer at most 80 pixels tall at a desktop card's width and 100 at a phone's, that a plain scroll over the map is the card's while a pinch or ⌘-scroll zooms it, that Full screen, F and a tap on a touch screen send the whole drawing to the picture viewer where the host offers no full screen, and otherwise ask for the live map at the card's place, comparison and choice, that the full-screen copy opens at that state, fills its window, moves on a plain scroll, a finger or a pinch, says where it goes and leaves Escape to the app, that the card's map goes where the copy was left, that the arrows under the drawing step through each change and wrap with the full list under More, that a click anywhere inside a dashed box chooses it, a packed data block, and the change view's tags and counts, including a removed state machine, outside boxes, a removed outside box's links, switching comparisons and a card that opens at a removed machine or part, that the map gives its card no answer to send, and that a double-click goes in without selecting a box's words, and that a data block naming its file draws the same map from the bridge's answer and lists a problem when the file cannot be read.
 `src/core/runbooks/mapPart.test.ts` holds the filled map part, and the part naming its data file once the host keeps it, to the card body limit and a crewmate card's checks, and `tests/e2e/architecture-map.spec.ts` drives a map card whose data is a kept file in the window by keys: into a state machine, back out, and through a comparison.
 The fixed-context test measures the core with the bundled care, testing and delivery sections the prompt serves itself when no runbook reader is present, the same text the built-ins hold.
@@ -278,6 +287,6 @@ The replay gate and the signed-in evaluations serve the bundled runbooks through
 `src/core/plugins/pluginInstaller.test.ts` also drives folder, local git and npm runbooks through real host consent, replacement, skill staging, its panels' agreement on the add card, separate panel consent and removal.
 `src/core/personal/personalExtensions.test.ts` mounts a runbook's panels under its name, lets your own panel keep its id, and mounts nothing unagreed or with code.
 `tests/e2e/runbook-panel.spec.ts` turns a personal runbook on and off by keys in Settings and finds its panel and its command come and go.
-`tests/e2e/installed-runbooks.spec.ts` adds and declines a runbook by keyboard, checks its persisted switches after restart, observes the served guidance and removes it by talking.
+`tests/e2e/installed-runbooks.spec.ts` adds and declines a runbook by keyboard, checks its persisted switches after restart, observes its guide's index line in the served instructions and removes it by talking.
 
-`tests/e2e/personal-runbooks.spec.ts` copies real built-in guidance through the catalog, edits the personal source, switches by keyboard, checks one replacement line and the served prompt, restarts, and restores the built-in.
+`tests/e2e/personal-runbooks.spec.ts` copies real built-in guidance through the catalog, edits the personal source, switches by keyboard, checks one replacement line and that the served index names the copy in place of the built-in, restarts, and restores the built-in.

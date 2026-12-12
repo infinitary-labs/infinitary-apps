@@ -2,7 +2,7 @@ import type { StripPage } from "@shared/conversation";
 import type { DeviceArrival } from "@shared/deviceArrival";
 import type { ThisMac } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
-import type { FirstMatesView } from "@shared/firstMates";
+import type { FirstMatesView, ShowFirstMateRefusal } from "@shared/firstMates";
 import type { CrewWord, FirstRunView } from "@shared/firstRun";
 import type { LastRound, LastTurn } from "@shared/lastTurn";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
@@ -54,6 +54,9 @@ import { type VoiceSlice, voiceSlice } from "./voice";
  */
 export type ShellView = "home" | "settings";
 
+/** What command search lists alone: open cards (Go to a card) or Settings' rows (Find a setting). */
+export type CommandSearchOnly = "cards" | "settings" | null;
+
 /** The window's own state: where it is, what it read from the core, and its boot. */
 type ShellCore = {
   view: ShellView;
@@ -103,6 +106,12 @@ type ShellCore = {
   /** Replies this window saw, so a repeated line still starts a fresh fade. */
   lastTurnReplySeq: number;
   /**
+   * The Firstmate's words so far beside the message `askId` names, while the
+   * turn that read it runs (`firstmate_writing`); the reply line replaces
+   * them, and the busy signal falling or a new message clears them.
+   */
+  firstmateWriting: { askId: string; text: string } | null;
+  /**
    * The conversation's newest rounds for the strip (./strip, docs/composer.md
    * "The last turn"), with the `lastTurnSeq` it was read at; null until read
    * and on a home that refuses the read, when the strip shows messages alone.
@@ -124,6 +133,12 @@ type ShellCore = {
    * once by that section.
    */
   settingsItem: { section: string; item: string } | null;
+  /**
+   * The row Settings lands on (`src/shared/settingsPlaces.ts`): scrolled into
+   * view, its control ringed and the row marked. Set beside `settingsItem`, so
+   * a section that reads its own item keeps it; consumed once by the screen.
+   */
+  settingsLanding: { section: string; item: string } | null;
   /**
    * A card asking for a model account's sign-in: Settings -> Intelligence
    * lands on that account's row, or its provider's Add account chip, in the
@@ -202,6 +217,12 @@ type ShellCore = {
    */
   firstMateTakeOver: string | null;
   /**
+   * The first mate a switch to it was just refused for, with why, which its
+   * item in the switcher and its row in Settings -> Devices say until the
+   * next switch or the menu closes (`showFirstMate`).
+   */
+  firstMateRefused: { id: string; refused: ShowFirstMateRefusal } | null;
+  /**
    * Whether Settings -> Secrets is offered here (`inf:secrets:shown`,
    * docs/secrets.md): a build without protected storage has no tab and its
    * command is not listed. False until read, and on a Mac that controls another.
@@ -233,10 +254,14 @@ type ShellCore = {
   setView: (view: ShellView) => void;
   /** Command search is open over the window (docs/keyboard.md). */
   commandSearchOpen: boolean;
-  commandSearchCardsOnly: boolean;
-  setCommandSearchOpen: (open: boolean, cardsOnly?: boolean) => void;
+  /** Open on open cards or Settings' rows alone, or on every row (null). */
+  commandSearchOnly: CommandSearchOnly;
+  /** The words its field starts with when it opens. */
+  commandSearchWords: string;
+  setCommandSearchOpen: (open: boolean, only?: CommandSearchOnly, words?: string) => void;
   clearSettingsSection: () => void;
   clearSettingsItem: () => void;
+  clearSettingsLanding: () => void;
   clearAccountArrival: () => void;
   clearPendingUseSavedReset: () => void;
   clearPendingUseSavedResets: () => void;
@@ -359,12 +384,14 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   lastTurn: null,
   lastTurnSeq: 0,
   lastTurnReplySeq: 0,
+  firstmateWriting: null,
   stripPage: null,
   initialized: false,
   cardsSnapshotLoaded: false,
   bootCardId: null,
   settingsSection: null,
   settingsItem: null,
+  settingsLanding: null,
   accountArrival: null,
   pendingUseSavedReset: null,
   pendingUseSavedResets: null,
@@ -380,6 +407,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   firstMates: null,
   firstMatesOpen: false,
   firstMateTakeOver: null,
+  firstMateRefused: null,
   secretsShown: false,
   secretsCrewOff: false,
   applyThisMac: (thisMac) => {
@@ -450,7 +478,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       );
     reads.push(readReleaseNotes());
     // A turn that ended while this Mac was away said so to nobody here.
-    set({ firstmateBusy: false, firstmateFolding: false });
+    set({ firstmateBusy: false, firstmateFolding: false, firstmateWriting: null });
     reads.push(readBoard(), get().loadFirstRun(), get().loadLastTurn());
     resyncReads();
     await Promise.allSettled(reads);
@@ -636,14 +664,17 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   },
   setView: (view) => set({ view }),
   commandSearchOpen: false,
-  commandSearchCardsOnly: false,
-  setCommandSearchOpen: (commandSearchOpen, cardsOnly) =>
+  commandSearchOnly: null,
+  commandSearchWords: "",
+  setCommandSearchOpen: (commandSearchOpen, only, words) =>
     set({
       commandSearchOpen,
-      ...(cardsOnly === undefined ? {} : { commandSearchCardsOnly: cardsOnly }),
+      ...(only === undefined ? {} : { commandSearchOnly: only }),
+      ...(words === undefined ? {} : { commandSearchWords: words }),
     }),
   clearSettingsSection: () => set({ settingsSection: null }),
   clearSettingsItem: () => set({ settingsItem: null }),
+  clearSettingsLanding: () => set({ settingsLanding: null }),
   clearAccountArrival: () => set({ accountArrival: null }),
   clearPendingUseSavedReset: () => set({ pendingUseSavedReset: null }),
   clearPendingUseSavedResets: () => set({ pendingUseSavedResets: null }),
@@ -727,8 +758,11 @@ export const useShellStore = create<ShellState>()((set, get) => ({
           previous: s.lastTurn ? olderRound(s.lastTurn) : null,
         },
         lastTurnSeq: s.lastTurnSeq + 1,
+        firstmateWriting: null,
       }));
     }
+    if (event.type === "firstmate_writing")
+      set({ firstmateWriting: { askId: event.askId, text: event.text } });
     if (event.type === "firstmate_reply") {
       const reply = {
         text: event.text,
@@ -748,7 +782,11 @@ export const useShellStore = create<ShellState>()((set, get) => ({
           return turn.previous?.askId === event.askId
             ? { lastTurn: { ...turn, previous: { ...turn.previous, reply } } }
             : {};
-        return { lastTurn: { ...turn, reply }, lastTurnReplySeq: s.lastTurnReplySeq + 1 };
+        return {
+          lastTurn: { ...turn, reply },
+          lastTurnReplySeq: s.lastTurnReplySeq + 1,
+          firstmateWriting: null,
+        };
       });
     }
     // The crew orbit follows the same stream: spawns, activity, packets,
@@ -766,6 +804,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       const folding = event.folding === true;
       set((s) => ({
         firstmateBusy: event.busy,
+        ...(event.busy ? {} : { firstmateWriting: null }),
         firstmateFolding: folding,
         firstmateFoldStarts: s.firstmateFoldStarts + (folding && !s.firstmateFolding ? 1 : 0),
       }));

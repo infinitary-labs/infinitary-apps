@@ -56,6 +56,14 @@ export function standInFirstmate(
   background: {
     joined: BackgroundState;
     updated: BackgroundState;
+    /** What `work update` answers in place of an update that went through, such as a refusal. */
+    updateRefused?: WorkOutcome;
+    /**
+     * What `work update --ask`, the question to the person there before the
+     * home installs a package, answers: `allowed`, as where no policy asks
+     * for a yes, by default. It is written down beside the record, in `<record>.asked`, never as a start.
+     */
+    askAnswer?: WorkOutcome;
     removed?: WorkOutcome;
     /** What `work restart` answers; `usage`, a copy from before the restart, which prints its usage and exits 2. */
     restarted?: WorkOutcome | "usage";
@@ -109,6 +117,10 @@ export function standInFirstmate(
       "#!/bin/sh",
       ...(linux ? ["# marker: the home's own copy"] : []),
       `R=${shellWord(record)}`,
+      'if [ "$2" = update ]; then case " $* " in *" --ask "*)',
+      '  printf "%s\\n" "$*" >> "$R.asked"',
+      `  echo ${shellWord(workOutcomeLine(background.askAnswer ?? { firstmate: "allowed" }))}; exit 0;;`,
+      "esac; fi",
       'printf "started: %s\\n" "$*" >> "$R"',
       `if [ "$1" = start-at-boot ]; then exit ${background.boot ?? 0}; fi`,
       linux
@@ -131,7 +143,9 @@ export function standInFirstmate(
             "fi",
           ]
         : []),
-      `if [ "$2" = update ]; then echo '{"firstmate":"updated","background":"${background.updated}"}'; exit 0; fi`,
+      background.updateRefused
+        ? `if [ "$2" = update ]; then echo ${shellWord(workOutcomeLine(background.updateRefused))}; exit 0; fi`
+        : `if [ "$2" = update ]; then echo '{"firstmate":"updated","background":"${background.updated}"}'; exit 0; fi`,
       background.restarted === "usage"
         ? 'if [ "$2" = restart ]; then echo "usage: work join|update|remove|connect" >&2; exit 2; fi'
         : `if [ "$2" = restart ]; then echo ${shellWord(workOutcomeLine(background.restarted ?? { firstmate: "restarted" }))}; exit 0; fi`,

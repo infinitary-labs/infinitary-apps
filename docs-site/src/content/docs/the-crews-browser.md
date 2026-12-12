@@ -20,6 +20,7 @@ If the work computer is disconnected when the home turns task browsing off, it k
 The browser runs on the computer where the task runs, and belongs to that one task.
 It starts empty and signed out of everything, kept apart from your own browser, so it never uses your own browser's sign-ins, history or saved passwords.
 When Google Chrome or Microsoft Edge is installed on that computer, the task's browser runs in it, kept apart the same way; otherwise it uses Infinitary's own.
+On a computer your organization manages, its administrator can require Chrome or Edge: then each browser starts with a fresh profile under the organization's browser policy, and with neither usable the browser does not open, and the crewmate and the Browser tab say why.
 Its window stays minimized, and the crewmate's pictures of the page never bring it onto your screen.
 It can appear for an instant when a site opens a second page, and on Linux also when the browser opens.
 Nothing a page asks for opens in your own browser or in another app.
@@ -37,15 +38,17 @@ A site that asks for a passkey is told there is none, so it offers another way, 
 When a page needs a sign-in, a code or a payment, the crewmate asks you ([below](#when-a-page-needs-you)).
 
 The browser stops when the crewmate closes it, when you press **Stop browser**, when its task closes, after 30 minutes unused while nobody watches, or when Infinitary quits.
-A computer runs at most four task browsers at once.
+Each computer runs as many task browsers at once as its memory allows: one for every 4 GB, at most one per processor, and never more than 16.
+A 16 GB computer runs four and an 8 GB one runs two.
 
 ## How it finds pages
 
-A crewmate with a search tool finds pages on the web with it, not with its browser, so its searches never open a browser window and no search engine's check for people holds it up.
-Claude and Antigravity crewmates search with their own search tool, and Codex crewmates with Codex's own web search, which counts on the same Codex plan as the crewmate's work.
+A crewmate finds pages on the web with a search tool, not with its browser, so its searches never open a browser window and no search engine's check for people holds it up.
+It searches with the sources you allow under **Web search** in Settings → **Intelligence**: its own plan's search when that source is allowed, otherwise the first allowed source in the list ([Web search](/subscriptions-and-quota/#web-search)).
+Antigravity crewmates search with their own search tool.
 They open the browser only to use a page, such as to sign in, click or fill in a form.
-Other crewmates have no search tool yet: they still search in the browser, and try another search engine when one asks whether they are a person.
-When no search engine answers, they open addresses they already know, and say in their report what they could not find.
+With every source turned off, a crewmate has no search tool: it still searches in the browser, and tries another search engine when one asks whether it is a person.
+When no search engine answers, it opens addresses it already knows, and says in its report what it could not find.
 A crewmate reads a page it found without its browser where it can.
 When a page the task needs asks whether it is a person, the crewmate asks you ([below](#when-a-page-needs-you)).
 

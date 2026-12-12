@@ -16,17 +16,20 @@ import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
 import type { ChangePresentations } from "./changePresentations";
-import type { RunBatchFacts } from "./deliveryWakes";
+import { BATCH_SENT_BACK_WORDS, type RunBatchFacts } from "./deliveryWakes";
 import type { FirstmateAgent } from "./firstmateAgent";
 import type { KeptApproval } from "./keptApproval";
 import {
   candidateHead,
   coveredNextStep,
+  outstandingGuidance,
+  recordSentBack,
   standInFront,
   standingApprovals,
   standingAuthorization,
   taskPull,
 } from "./mergeAuthorization";
+import { approvalOwner } from "./mergeIssuerWords";
 import type { PullComments } from "./pullComments";
 import { approvedWhere, stackReplayFor } from "./stackApproval";
 import { TICK_PERIOD_MS, type Ticker } from "./ticker";
@@ -136,6 +139,17 @@ export function createOwnBatches(owners: {
       const kept = approval(taskId, head);
       return kept ? approvedWhere(kept, repo) : false;
     },
+    // The captain's words hold the task's kept merge, which its standing approval keeps
+    // whichever of its approvals covers this version (FI3-662).
+    guidanceHolds: (taskId, head) => {
+      const top = standingAuthorization(tasks.get(taskId)?.delivery);
+      return (
+        top !== undefined &&
+        approval(taskId, head) !== undefined &&
+        outstandingGuidance(top) !== undefined
+      );
+    },
+    name: (taskId) => tasks.get(taskId)?.key || undefined,
     stackReplay: (repo, child, parent) => {
       const current = owners.repos.get(repo.id);
       if (!current) return undefined;
@@ -217,7 +231,15 @@ export function createOwnBatches(owners: {
       // the captain's answer Keep): the repair is declared from this version.
       const kept = approval(change.taskId, change.head);
       if (kept) standInFront(tasks, change.taskId, (item) => item.id === kept.id);
+      // Until its crewmate answers it, the kept merge does not rest (INF-12070).
+      recordSentBack(tasks, change.taskId, change.head, sent.at);
       const front = kept ? standingAuthorization(tasks.get(change.taskId)?.delivery) : undefined;
+      // The approval moved past the version sent back before the send-back came.
+      const past = kept
+        ? undefined
+        : standingApprovals(tasks.get(change.taskId)?.delivery).find(
+            (entry) => entry.sentBack?.head === change.head && entry.sentBack.at === sent.at,
+          );
       const repoId = tasks.get(change.taskId)?.repoId;
       const repo = repoId ? owners.repos.get(repoId) : undefined;
       owners.inbox.enqueue(change.taskId, {
@@ -228,9 +250,14 @@ export function createOwnBatches(owners: {
           earlier: earlier.map((entry) => named(repo, entry)),
           ...(front && change.fork === undefined
             ? {
-                approval: `The captain's merge approval is kept and covers ${candidateHead(front)}. ${coveredNextStep(front, "batch")}`,
+                approval: `${approvalOwner(front.issuer, true)} merge approval is kept and covers ${candidateHead(front)}. ${coveredNextStep(front, "batch")}`,
               }
-            : {}),
+            : past && change.fork === undefined
+              ? {
+                  approval: BATCH_SENT_BACK_WORDS.past(candidateHead(past), past.issuer),
+                  past: true as const,
+                }
+              : {}),
         },
       });
     },
@@ -273,7 +300,7 @@ export function createOwnBatches(owners: {
           ...(front ? {} : { unapproved: true as const }),
           approval: front
             ? // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-              `The captain's merge approval is kept and covers ${candidateHead(front)}: impact none keeps it, with no new card.`
+              `${approvalOwner(front.issuer, true)} merge approval is kept and covers ${candidateHead(front)}: impact none keeps it, with no new card.`
             : // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
               "No merge approval of the captain's covers this version any more: once the new version's own checks pass, show a new merge card.",
         },

@@ -89,8 +89,20 @@ export function tellStackMain(
 }
 
 /** A change stacked on another pull request's branch, rather than built on another task's version. */
-export function stacked(change: Pick<BatchChange, "after" | "base">): boolean {
+function stacked(change: Pick<BatchChange, "after" | "base">): boolean {
   return change.base !== undefined && change.after === undefined;
+}
+
+/**
+ * A stacked change no rebuild was told for. One told was practiced or left out for a clash
+ * with its stacked branch's work already held, so its rebuilt version is read as built on the
+ * version it was told, as an ordinary change's is.
+ */
+export function untoldStack(
+  record: BatchRecord,
+  change: Pick<BatchChange, "taskId" | "after" | "base">,
+): boolean {
+  return stacked(change) && !record.rebuilds?.some((told) => told.taskId === change.taskId);
 }
 
 export class BatchRebuilds {
@@ -129,8 +141,9 @@ export class BatchRebuilds {
     let workBranch: Promise<string | undefined> | undefined;
     for (const change of record.line) {
       // A part built on another's version is marked too: the combine counts a batch version
-      // that carried that part as built on it (INF-6854). A stacked pull request is not.
-      if (change.onBatch || stacked(change)) continue;
+      // that carried that part as built on it (INF-6854). A stacked pull request is marked only
+      // once told to rebuild.
+      if (change.onBatch || untoldStack(record, change)) continue;
       if (declarationsOf(record, change).length) continue;
       const versions = rebuildVersions(record, change.taskId);
       if (versions.length === 0) continue;
@@ -515,18 +528,22 @@ export class BatchRebuilds {
 
   /**
    * Each change still at the version a merged batch told it to rebuild
-   * (`rebuildStands`), in line or left out, has its crewmate told once to
-   * bring it up to date with the branch work goes into, as a practice tells a
-   * clash with it, approved or not (`merged` on the wake; INF-6854). The told
-   * rebuild then no longer stands, so that version goes in line as any other
-   * and the combine judges it; a version rebuilt on the merged batch is still
-   * read as built on it (`BatchRebuild.earlier`). Its merge reads its place
-   * again. Nothing is told while that branch cannot be read.
+   * (`rebuildStands`), in line or left out, whose version no merge approval
+   * covers any more, has its crewmate told once to bring it up to date with
+   * the branch work goes into, as a practice tells a clash with it (`merged`
+   * on the wake; INF-6854): the instruction it was told went out under an
+   * approval that has since ended, or never went out. The told rebuild then no
+   * longer stands, so that version goes in line as any other and the combine
+   * judges it; a version rebuilt on the merged batch is still read as built on
+   * it (`BatchRebuild.earlier`). Its merge reads its place again. A version
+   * the captain's approval still covers keeps its instruction until its
+   * rebuilt version comes back, which goes as its own difference from the
+   * merged version. Nothing is told while that branch cannot be read.
    */
   async wakeStanding(repo: RepoView, forge: Forge): Promise<BatchRecord> {
     const record = this.host.record(repo.id);
-    const standing = [...record.line, ...record.leftOut].filter((change) =>
-      rebuildStands(record, change),
+    const standing = [...record.line, ...record.leftOut].filter(
+      (change) => rebuildStands(record, change) && !this.kept(repo, change),
     );
     if (standing.length === 0 || !this.host.options.rebuild) return record;
     const defaultBranch = await resolvedWorkBranch(repo.workingBranch, () =>
@@ -540,7 +557,7 @@ export class BatchRebuilds {
     for (const change of standing) {
       const current = this.host.record(repo.id);
       const overdue = current.rebuilds?.find((told) => told.taskId === change.taskId);
-      if (!overdue || !rebuildStands(current, change)) continue;
+      if (!overdue || !rebuildStands(current, change) || this.kept(repo, change)) continue;
       const reason = LEFT_OUT_WORDS.rebuildOverdue(overdue.on);
       const told = toldPractice(
         current,
@@ -562,6 +579,11 @@ export class BatchRebuilds {
     }
     if (woken.length) this.host.options.settle(woken);
     return this.host.record(repo.id);
+  }
+
+  /** Whether the captain's merge approval still covers `change` at its version. */
+  private kept(repo: RepoView, change: Pick<BatchChange, "taskId" | "head">): boolean {
+    return this.host.options.approved?.(change.taskId, change.head, repo) === true;
   }
 
   /**
@@ -586,12 +608,14 @@ export class BatchRebuilds {
    * it back onto them, again and again with no change to its work
    * (INF-10344). Practice tries it behind them and names a version that
    * carries them. The conditions are the ones under which practice tells a
-   * clashing change at all: it never tells a stacked change, a part on a
-   * part that has not merged, or a version whose rebuild stands.
+   * clashing change at all: it never tells a part on a part that has not
+   * merged, or a version whose rebuild stands. A stacked change is marked
+   * only once told, and practice tells it only once its stacked branch
+   * merged (`stackLanded`); one whose branch has not merged keeps its own
+   * place until a batch forms, as an unmarked stacked change does here.
    */
   private practiceJudges(record: BatchRecord, change: BatchChange): boolean {
-    if (!this.host.options.practice || stacked(change) || rebuildStands(record, change))
-      return false;
+    if (!this.host.options.practice || rebuildStands(record, change)) return false;
     if (change.after && !this.mergedBase(record, change.after)) return false;
     return (change.onBatch?.members ?? []).some((carried) =>
       record.line.some((entry) => entry.taskId === carried.taskId),

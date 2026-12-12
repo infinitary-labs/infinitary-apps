@@ -1,4 +1,6 @@
 {
+  "updateAlreadyInstalling": "La mise à jour est déjà en cours d’installation.",
+  "updateCaskFailed": "Homebrew n’a pas pu mettre à jour Infinitary : rien n’a changé. Lancez {command} dans le Terminal pour voir pourquoi.",
   "updateChannelNotRecorded": "Infinitary n’a pas pu enregistrer le canal de la mise à jour ; rien n’a donc été installé.",
   "updateDownloadChecksum": "Le téléchargement ne correspondait pas à sa somme de contrôle publiée ; rien n’a donc été installé.",
   "updateDownloadNoWrite": "Infinitary ne peut pas écrire dans {folder}. Déplacez l’app dans un dossier qui vous appartient, comme votre dossier personnel, puis réessayez.",
@@ -6,13 +8,10 @@
   "updateDownloadStopped": "Le téléchargement s’est arrêté avant la fin. Réessayez.",
   "updateDownloadUnreachable": "Infinitary n’a pas pu accéder au téléchargement. Vérifiez votre connexion et réessayez.",
   "updateInstallerNoStart": "Le programme d’installation n’a pas pu démarrer ; rien n’a donc été installé.",
-  "updateLetGoFeed": "Infinitary n’a pas été mis à jour : {tasks} tournait encore après {minutes} minutes. Votre travail continue, et Mettre à jour maintenant dans le panneau de mise à jour met à jour sans attendre.",
-  "updateLetGoFeedUnnamed": "Infinitary n’a pas été mis à jour : du travail tournait encore après {minutes} minutes. Votre travail continue, et Mettre à jour maintenant dans le panneau de mise à jour met à jour sans attendre.",
-  "updateLetGoLimit": "La mise à jour a été abandonnée : {tasks} tournait encore après {minutes} minutes, et votre travail continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.",
-  "updateLetGoLimitUnnamed": "La mise à jour a été abandonnée : du travail tournait encore après {minutes} minutes, et il continue. Mettre à jour maintenant arrête ce travail et met à jour ; il reprend après le redémarrage.",
   "updateLinuxInstallerNeeds": "L’installateur du système s’est arrêté, donc rien n’a changé. Il n’a pas pu installer ce dont cette version a besoin : {needs}.",
-  "updateNow": "Mettre à jour maintenant",
-  "updateSavingUntil": "Si du travail tourne encore à {time}, la mise à jour est abandonnée et vous attend.",
+  "updateNotFollowed": "Cette app ne suit plus cette version : rien n’a été installé.",
+  "updateNotInstalled": "La mise à jour n’a pas pu être installée : rien n’a changé.",
+  "updateSavingUntil": "Si du travail tourne encore à {time}, il est alors arrêté et reprend après la mise à jour.",
   "updateSourceAhead": "Cette copie a des commits que {branch} n’a pas ; elle ne peut donc pas avancer.",
   "updateSourceAlreadyUpdating": "Cette copie est déjà en cours de mise à jour.",
   "updateSourceAvailable": {
@@ -36,6 +35,8 @@
     "other": "{branch} a encore {count} commits plus récents, jusqu’à {commit}."
   },
   "updateSourceUpToDate": "À jour avec {branch}.",
+  "updateStartReturned": "remise dans la file - Infinitary sur {name} doit être mis à jour avant qu’elle puisse démarrer ; elle démarre d’elle-même dès qu’il l’est",
+  "updateStartWaits": "{handle} attend que Infinitary sur {name} soit mis à jour. Elle démarre d’elle-même dès qu’il l’est, et ne s’exécute jamais sur {here} à la place.",
   "updateWindowsChannelNotPutBack": "Infinitary n’a pas pu rétablir le canal de mise à jour suivi auparavant ; vérifiez le canal dans Réglages → Général.",
   "updateWindowsInstallFailed": "Le programme d’installation s’est arrêté avant la fin ; cette copie a donc été conservée.",
   "updateWindowsNoCopy": "Infinitary n’a pas pu se rouvrir après sa mise à jour. Téléchargez le programme d’installation depuis {page} et lancez-le ; vos tâches et réglages sont conservés.",

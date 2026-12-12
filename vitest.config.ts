@@ -59,6 +59,9 @@ const isolatedUnit = [
   // shared worker may already hold through another file's import.
   "src/core/devices/joinedHome.test.ts",
   "src/core/devices/firstMates.test.ts",
+  // Builds every catalog line's request from any value by mocking ../pi/appTools,
+  // which a shared worker may already hold, or would leak to panelChange.test.ts.
+  "src/core/personal/panelChange.place.test.ts",
   "tests/classifier-clock.test.ts",
   "src/core/secrets/journalDeletion.test.ts",
   "src/core/axi/cli.test.ts",
@@ -68,6 +71,7 @@ const isolatedUnit = [
   // the SDK writes a process environment variable.
   "src/core/claude/claudeAccess.test.ts",
   "src/core/claude/claudeAuth.test.ts",
+  "src/core/usageReport/reportingSamples.test.ts",
   "src/core/claude/claudeClassifierSession.test.ts",
   "src/core/claude/claudeFirstmateSession.test.ts",
   // Importing the Claude SDK writes a process environment variable.
@@ -95,12 +99,15 @@ const isolatedUnit = [
   "src/core/helper/sessionHostAppCommands.test.ts",
   "src/core/helper/sessionHostCardFiles.test.ts",
   "src/core/helper/sessionHostDeadlines.test.ts",
+  "src/core/helper/sessionHostImages.test.ts",
   "src/core/helper/sessionHost.idleLetGo.test.ts",
   "src/core/helper/sessionHostJobs.test.ts",
   "src/core/helper/sessionHostPersonal.test.ts",
+  "src/core/helper/sessionHostPolicy.test.ts",
   "src/core/helper/sessionHostRestarts.test.ts",
   "src/core/helper/sessionHostUnexpectedEnd.test.ts",
   "src/core/helper/sessionHostUpdateSave.test.ts",
+  "src/core/helper/sessionHostWebSearch.test.ts",
   "src/core/helper/stoppingLink.test.ts",
   "src/core/helper/signIns.forges.test.ts",
   "src/core/helper/signIns.test.ts",
@@ -190,6 +197,8 @@ const isolatedUnit = [
   "src/renderer/src/plugins/point/linePeek.test.ts",
   "src/renderer/src/plugins/railStore.test.ts",
   "src/renderer/src/plugins/reads/appExecutor.test.ts",
+  // Its useUpdateState mock must reach UpdateChannelRow, which other files load unmocked.
+  "src/renderer/src/settings/UpdateChannelRow.test.tsx",
   "src/renderer/src/voice/micRecorder.test.ts",
   "src/renderer/src/voice/prepareClip.test.ts",
   "src/renderer/src/voice/voiceController.test.ts",
@@ -228,6 +237,9 @@ const isolatedUnit = [
   "tests/e2e/savedText.test.ts",
   // Its node:fs/promises mock must reach FileReach, which fileRouter.test.ts loads unmocked.
   "src/core/files/fileReach.test.ts",
+  // Its node:fs/promises mock must reach PanelKeptFiles, which
+  // panelKeptFiles.bounded.test.ts loads unmocked.
+  "src/core/personal/panelKeptFiles.test.ts",
   // Its hash mock must reach StandbyPeers even if another test loaded it unmocked.
   "src/core/standby/peers.test.ts",
   // Its smaller frame must reach the modules that weigh orders, which other files load unmocked.
@@ -284,6 +296,8 @@ export default defineConfig({
           isolate: false,
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
+            "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/pureProject.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",
@@ -300,6 +314,8 @@ export default defineConfig({
           isolate: false,
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
+            "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/pureProject.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
@@ -316,6 +332,8 @@ export default defineConfig({
           isolate: true,
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
+            "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",
@@ -334,6 +352,8 @@ export default defineConfig({
           isolate: true,
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
+            "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",
@@ -373,6 +393,8 @@ export default defineConfig({
           // then each file starts from a fresh page.
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
+            "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/browser/loadClock.ts",
             "./tests/browser/freshPageSetup.ts",
           ],
@@ -408,6 +430,8 @@ export default defineConfig({
           isolate: true,
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
+            "./tests/helpers/comingSoonRuns.ts",
+            "./tests/helpers/antigravityMultiAccountRuns.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",

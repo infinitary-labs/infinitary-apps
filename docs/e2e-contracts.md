@@ -141,6 +141,7 @@ A task record opened on an empty stage is unseen and takes no pointer until it i
 A journey opens its words or presses its controls only once the shown entry's opacity reads 1.
 A record that replaces a card is unseen the same way but already takes the keyboard's focus, and if the card it replaced leaves the stack first, as a dismissed question does, it turns inert under that focus, so a journey waits for its opacity of 1 there too (`tests/e2e/card-leave.spec.ts`).
 `tests/e2e/record-tall-open.spec.ts` opens records whose facts push that frame out of view at 1280 × 800 and requires the stage's own `stage:drawn` mark before `stage:visible`, never a millisecond budget.
+During each open it holds back the drawing reports of the body frame that mounts in it and delivers them once the open is judged: a newly mounted frame runs in a process of its own and draws until the window's next layout tells that process it is out of sight, so unheld it sometimes finished drawing before or just after its record was ready.
 `pressRow` focuses the Tasks panel and clicks a row with no `pointerdown`, so the window hears no press begin: a journey that presses another Tasks row with it right after waits for `shownEntry` to reach full opacity, or the card can take the focus `pressRow` gave the Tasks panel before its click counts, and no record opens (`tests/e2e/now-panel.spec.ts`).
 A row's card takes that focus only once the Tasks panel's page has answered as well, which can come after the card reads as shown at full opacity.
 A journey's own `focus()` and a window key the app takes begin no press, so a journey that moves focus or presses a key after `pressRow` first waits for `shownEntry` to hold the focus, or the card's focus lands after the journey's and takes it away (`tests/e2e/card-leave.spec.ts`).
@@ -229,6 +230,14 @@ Such a write takes the write lock before it reads, as `seedDelivery` (`tests/hel
 A transaction that reads first and then writes is refused at once, with no busy wait, whenever the running app holds the write lock at that moment.
 The check-refresh journey lost an alpha run to "database is locked" that way.
 `closeOpenCards` (`tests/e2e/stack.ts`) puts the stack away through the core's shared leave call, `window.infinitary.cards.close`, and waits for the stage to agree, instead of pressing the minus on a drawing that may be leaving: the window's drawing always lags the core's state by a push, and a cleanup that reads the drawing fails whenever the card leaves between its read and its press.
+
+## A probe in the main process
+
+Playwright's `electronApplication.evaluate` reaches the main process through the Node inspector, which runs the probe as an interrupt inside whatever JavaScript is on the stack when it arrives, not on an event-loop turn of its own.
+Arriving while better-sqlite3 builds a row, such as in the usage summary's fold or the feed's read, a probe that reads or writes the saved data throws "This database connection is busy executing a query".
+A journey launched with `launchSecrets` reads and writes the saved data through `secretsJourney.onTurn(work)` (`tests/e2e/secretsHarness.ts`), which runs `work` with the core on a turn of its own and gives back what it returns.
+That holds because the app keeps no statement open across turns: every `iterate()` over the saved data ends within the call that started it.
+A probe that touches only Electron's own objects, such as a window's size, needs no turn.
 
 ## Words come from their owner
 
@@ -358,7 +367,10 @@ A session runs turns when it names a session (`--session-id=`, `--resume=`) or a
 - **The first mate on Claude** (W1 S12, `tests/e2e/claudeSeat.ts`): the captain pins a Claude model, and every first mate turn runs on the boxed client with a dummy subscription token (so the client reads the plan-window headers a person's login would) and no retries.
   The app itself runs as `NO_CLAUDE_LOGIN_USER`: the macOS Keychain names the machine's Claude login by service and `$USER`, so under a user no login was saved for, every sign-in and allowance lookup of the app's own finds nothing - no value is read, no permission asked - and a spec may press Connect or Sign in for Claude.
   The store is signed in with the plain-file credential.
-  The mock provider cuts the seat off per class (`cutClaudeSeat`: the vendor's 401, a 429 with `rejected` plan-window headers and a reset, the 403 organisation refusal), and holds a first mate step open for a steer (`FM_SEAT_HOLD_MARKER`, `releaseHeldFirstmate`): the spec releases it only once the client's own transcript shows the steer queued - an order, never a clock.
+  The mock provider cuts the seat off per class (`cutClaudeSeat`: the vendor's 401, a 429 with `rejected` plan-window headers and a reset, the 403 organisation refusal).
+  A lost sign-in's 401 meets every request the boxed client signs, the reply check on the seat's own account included, since a reply served on that login would read as the provider accepting it again and end the pause (`docs/quota.md`).
+  The mock provider also holds a first mate step open for a steer (`FM_SEAT_HOLD_MARKER`, `releaseHeldFirstmate`): the spec releases it only once the client's own transcript shows the steer queued - an order, never a clock.
+  The card answering the steer names both captain messages the turn holds, the look and the steer, as one answer to several messages does, so neither is left to the answer check's retry and its missed-message notice.
   A Codex account beside it signs in with a dummy token shaped like Codex's (its claims name a ChatGPT account) and the app's `models.json` points Codex at the mock, which answers Codex's own dialect (`POST .../codex/responses`, server-sent Responses events, the zstd-compressed body read plain; the client's WebSocket attempt meets no upgrade and falls back) - so a move to Codex, and one back to Claude, run end to end.
 
 ## A helper in the test process
@@ -388,6 +400,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A spec names `absent` in `env` to see dictation hide, and a check with the real model on disk passes `useAppVoiceHelper` to run the app's own helper on this computer's library (`voice-freeze.check`).
   A voice journey presses the dictation key and reads its words through `tests/e2e/dictation.ts`: right ⌥ on a Mac and right Ctrl on Linux, from `desktopConventions`.
   `INFINITARY_MEMORY_PRESSURE=normal` stands in macOS's memory pressure level, so a loaded Mac running the suite never wakes a journey's first mate about its own memory, which with no signed-in model puts up a sign-in card the journey never asked for (INF-2108); a spec names another level in `env`.
+  `INFINITARY_COMPUTER_SIZE=16gb/8` stands in the computer's memory and processors, so every runner runs the four task browsers a 16 GB computer does, where a small runner's own size would allow one or two (`docs/task-browser.md`, "What a crewmate has"); a spec names another size in `env`.
   Quota fixtures ride `INFINITARY_QUOTA_FIXTURE_DIR`.
   A seeded Grok API key's allowance read goes to a local port nothing listens on (`INFINITARY_GROK_KEY_URL`), never to xAI; a spec that serves that read names its own stub in `env` (`quota-live-sensor.spec.ts`, `docs/quota.md`).
   An OpenCode Go key's allowance read goes to that same unused port (`INFINITARY_OPENCODE_GO_USAGE_URL`), never to OpenCode; `opencode-go.spec.ts` names its own stub.

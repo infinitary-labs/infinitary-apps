@@ -16,6 +16,7 @@ import {
   ForgeError,
   ForgeMergeUnconfirmed,
   type ForgePull,
+  ForgeWriteError,
   forkStoryForge,
   isForkReview,
   isSignInForgeFailure,
@@ -54,6 +55,7 @@ import {
   UNDECIDED_REREAD_MS,
 } from "./changeMerge";
 import { MERGE_CHECKS_HOLD_REASON, standingAuthorization } from "./mergeAuthorization";
+import { approvalOwner } from "./mergeIssuerWords";
 import { mergesInOwnBatch, taskContributesUpstream } from "./workShape";
 
 /**
@@ -901,8 +903,8 @@ export class MergeReviews {
           guard && fresh.stop === "moved"
             ? isForkReview(review)
               ? // i18n-exempt: served to the crewmate as check_change's answer
-                `Cannot merge: the pull request moved past the approved version. If the crew brought it up to date on the contributor's branch, declare that update with ${appTool("check_change")} conflictRepair; the captain's approval is kept. A contributor's own later version needs a new review and a new click.`
-              : `Cannot merge: the pull request moved past the approved version. Declare its repair with ${appTool("check_change")} conflictRepair; the captain's approval is kept.`
+                `Cannot merge: the pull request moved past the approved version. If the crew brought it up to date on the contributor's branch, declare that update with ${appTool("check_change")} conflictRepair; ${approvalOwner(guard.issuer)} approval is kept. A contributor's own later version needs a new review and a new click.`
+              : `Cannot merge: the pull request moved past the approved version. Declare its repair with ${appTool("check_change")} conflictRepair; ${approvalOwner(guard.issuer)} approval is kept.`
             : `Cannot merge: ${fresh.text}`,
         ...(fresh.stop ? { stop: fresh.stop } : {}),
         ...(fresh.stop === "checks" ? { notGreen: true } : {}),
@@ -1000,15 +1002,22 @@ export class MergeReviews {
       const message = caught instanceof Error ? caught.message : String(caught);
       // A request the host says never left sent nothing, whatever was marked.
       const sent = dispatched && !(caught instanceof ForgeError && caught.beforeSend);
+      const unbound = sent && caught instanceof ForgeWriteError && caught.outcome === "uncertain";
+      if (unbound) guard?.markUnbound?.();
       const after = sent ? await forge.pull?.(review.number).catch(() => undefined) : undefined;
       if (after?.merged && (after.headSha === candidate.headSha || forge.mergeNamesNoVersion))
         return merged(after.mergedSha, after.headSha);
-      const stop = guard
-        ? ((await this.merges.refusalStop(forge, guard, caught, message, taskId)) ??
-          (sent ? "outcome" : isTransientForgeFailure(caught) ? "transient" : undefined))
+      const refusal = guard
+        ? await this.merges.refusalStop(forge, guard, caught, message, taskId)
         : /Head branch was modified/i.test(message)
           ? "moved"
           : undefined;
+      const stop = unbound
+        ? "outcome"
+        : guard
+          ? (refusal ??
+            (sent ? "outcome" : isTransientForgeFailure(caught) ? "transient" : undefined))
+          : refusal;
       return {
         ok: false,
         text: `Cannot merge: ${message}`,

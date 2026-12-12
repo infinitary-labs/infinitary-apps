@@ -30,6 +30,7 @@ import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { CompletionOffer, TaskRecord } from "../storage/taskRecords";
 import { carryOnWords } from "../tasks/recordActivity";
 import { TaskService } from "../tasks/taskService";
+import { stopOnHeldAccounts } from "./accountStops";
 import { type AskEnding, askEndingOf } from "./askEnding";
 import { BuildRows } from "./buildRows";
 import { CaptainOverrides } from "./captainOverrides";
@@ -149,6 +150,8 @@ export class CrewSupervisor {
   readonly costLimits: CostLimits;
   /** The crew a restart or an update cut, watched until each carries on or stops. */
   private readonly restarts: RestartWatch;
+  /** The parts every crew module shares, for the account stops (`accountStops.ts`). */
+  private readonly core: CrewCore;
   /** A crewmate's own cards: its emit_card, the completion card the host finishes, and its refusals. */
   readonly crewmateCards: CrewmateCards;
   /** Integration calls held for the captain: their approval cards and what came of them. */
@@ -337,6 +340,7 @@ export class CrewSupervisor {
       reviewToReread: (builder, head) => this.reviewReads.reviewToReread(builder, head),
       routeCrewEvent: (taskId, wake, origin) => this.routeCrewEvent(taskId, wake, origin),
     };
+    this.core = core;
     const sessions = new CrewSessions(core);
     const turns = new CrewTurns(core);
     const steer = new CrewSteer(core);
@@ -931,6 +935,7 @@ export class CrewSupervisor {
     this.hostOps.resumePendingStarts();
     this.placement.reconcileStartChecks();
     this.ladder.checkCutOffs();
+    stopOnHeldAccounts(this.core);
   }
 
   /**

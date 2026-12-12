@@ -264,6 +264,11 @@ export type TaskRuntime = {
   /** The vault account serving this crewmate; absent = base runtime. */
   accountId?: string;
   /**
+   * The captain paused its account (`leaveAccount`): its conversation goes
+   * once it is idle, never taking another turn there.
+   */
+  leavingAccount?: true;
+  /**
    * The follow-ups this turn filed (cards/tasks/agents P0, WI-4): a filing
    * is a row, a link and a feed line, never a wake of its own; the report
    * wake that ends the turn names them, and the list clears with it. A

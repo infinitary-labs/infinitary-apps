@@ -33,6 +33,7 @@ import {
 } from "../../../tests/helpers/firstmateHarness";
 import type { ModelRuntime } from "../pi/types";
 import { compactionNow } from "../session/compaction";
+import type { SafeStopOutcome } from "../session/session";
 import { FIRSTMATE_RECIPIENT, type InboxStore } from "../storage/inboxStore";
 import type { FirstmateAgent } from "./firstmateAgent";
 import { RECHECK_ALLOWANCE_LABEL } from "./hostCards";
@@ -1535,5 +1536,81 @@ describe("a quit while the seat attaches: nothing it started writes after the qu
     expect(session.prompts).toEqual([]);
     expect(f.agent.sessionFile()).toBeNull();
     expect(f.cards()).toEqual([]);
+  });
+});
+
+// With Keep going on credits off, a first-mate turn already running when its
+// account's included allowance runs out, or when the captain pauses that
+// account, stops at a safe point rather than billing extra usage the provider
+// allows until it ends (docs/quota.md, "Switch off holds the account";
+// docs/subscriptions-tab.md, "Pausing an account").
+describe("a turn running on the seat's account when that account stops serving it", () => {
+  /** The seat's turn is running; its session stops at a safe point when asked, as a real one waits for its running call. */
+  async function runningSeat() {
+    const t = await claudeLoginSeat();
+    await t.agent.converse("hello");
+    const seat = t.sessions[0] as FakeSession;
+    const stops: (() => void)[] = [];
+    seat.stopSafely = vi.fn(
+      () =>
+        new Promise<SafeStopOutcome>((resolve) => {
+          stops.push(() => {
+            seat.emitTurnEnd("");
+            seat.resolveNextPrompt();
+            resolve("stopped");
+          });
+        }),
+    );
+    return { t, seat, stops };
+  }
+  const RESUMED =
+    "Your last turn stopped at a safe point when the account it ran on stopped serving it";
+
+  it("stops at a safe point when a spent allowance holds its account, and goes on once it serves again", async () => {
+    const { t, seat, stops } = await runningSeat();
+    t.account(CLAUDE_ACCOUNT).cutOff = { class: "no_headroom", resetsAt: Date.now() + 60 * 60_000 };
+    t.agent.onCutOffChanged();
+    // A second reading of the same hold asks nothing more.
+    t.agent.onCutOffChanged();
+    expect(seat.stopSafely).toHaveBeenCalledTimes(1);
+
+    stops[0]?.();
+    await tick();
+    // The hold keeps the next turn off the account.
+    await ticksPass(t.agent, 1);
+    expect(seat.prompts).toHaveLength(1);
+
+    t.account(CLAUDE_ACCOUNT).cutOff = undefined;
+    t.agent.onCutOffChanged();
+    await tick();
+    expect(seat.prompts).toHaveLength(2);
+    expect(seat.prompts[1]).toContain(RESUMED);
+  });
+
+  it("leaves a turn running on an account that still serves", async () => {
+    const { t, seat } = await runningSeat();
+    t.agent.onCutOffChanged();
+    t.agent.leaveAccount("acct_other");
+    expect(seat.stopSafely).not.toHaveBeenCalled();
+    expect(
+      t.inbox.allFor(FIRSTMATE_RECIPIENT).filter((row) => row.facts?.kind === "turn-resumed"),
+    ).toEqual([]);
+  });
+
+  it("stops at a safe point when the captain pauses its account", async () => {
+    const { t, seat, stops } = await runningSeat();
+    t.account(CLAUDE_ACCOUNT).enabled = false;
+    t.agent.leaveAccount(CLAUDE_ACCOUNT);
+    expect(seat.stopSafely).toHaveBeenCalledTimes(1);
+    stops[0]?.();
+    await tick();
+    // No turn opens on the paused account; the row waits to carry it on.
+    expect(seat.prompts).toHaveLength(1);
+    expect(
+      t.inbox
+        .allFor(FIRSTMATE_RECIPIENT)
+        .filter((row) => row.facts?.kind === "turn-resumed")
+        .map((row) => row.facts),
+    ).toEqual([{ kind: "turn-resumed", stopped: "account" }]);
   });
 });

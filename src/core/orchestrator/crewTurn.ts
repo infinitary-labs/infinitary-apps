@@ -3,6 +3,12 @@ export type TurnPause = {
   row?: number;
   unstarted?: true;
   cost?: true;
+  /**
+   * Its account stopped serving it: a spent allowance's hold or the
+   * captain's pause (`accountStops.ts`). The hold's wake or the pause says
+   * why; the turn says nothing more.
+   */
+  account?: true;
   /** The computer must be updated before it takes the turn (`waitForUpdateThere`). */
   behind?: true;
   /** The computer's update is a restart (`Computers.restartingOf`): its words say restarted. */

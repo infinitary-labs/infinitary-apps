@@ -28,6 +28,7 @@ import { gitFailure } from "../workspace/git";
 import { installText } from "../workspace/installText";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import { AccountRefusals } from "./accountRefusals";
+import { leaveWhenIdle } from "./accountStops";
 import type { CrewCore } from "./crewCore";
 import { handedDirections, servesDirections } from "./crewDirections";
 import { isStandingNotice } from "./crewFacts";
@@ -1257,6 +1258,9 @@ export class CrewTurns {
     } else if (paused?.cost && !report) {
       // Its cost limit stopped it: the hold's card already asks the
       // captain, and the lane carries it on once they answer.
+    } else if (paused?.account && !report) {
+      // Its account stopped serving it: the hold's wake tells the first
+      // mate, a pause was the captain's own, and the lane carries it on.
     } else if (paused?.notOpen && !report) {
       // Its conversation did not open there again, or its computer waits for
       // its person's yes: the let-go, the wait for a model or the task's
@@ -1503,6 +1507,10 @@ export class CrewTurns {
     // A runtime let go as its turn ended takes no more turns.
     if (this.core.tasks.get(task.id) !== task) return;
     if (task.turn.closing || !task.session || task.turn.busy) return;
+    // Every boundary delivers through here, whoever owns it (a settle, a
+    // context recovery, a move): a crewmate on a paused account lets its
+    // conversation go before any turn reaches it there.
+    if (leaveWhenIdle(this.core, task)) return;
     if (this.core.facts.laneHeld(task.id)) return;
     // In the backlog or stopped, only rows a send let through go (`CrewFacts.admit`), none after.
     const admitted = this.core.facts.admitted(task.id);

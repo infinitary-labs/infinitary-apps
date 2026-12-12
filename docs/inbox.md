@@ -326,6 +326,10 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
 - **A spent allowance waits for its reset, unless the task moves.**
   The turn that meets it also releases its rows with `releaseAfterProviderFailure(ids, {notBefore: resetsAt})`, so even without the hold the next attempt is the later of the backoff and the reset.
   A task on a spent Claude account with another account to go to, one whose Use on allows its project (`docs/subscriptions-tab.md`, "Use on"), moves there by itself when its turn ends, and its lane goes on there: a task of this Mac's among this Mac's accounts, and a task on a computer that runs work among that computer's own, by the one rule (`claudeRunOutTarget`; `docs/claude-client.md`, "Moving work between Claude accounts" and "On a computer that runs work").
+- **A turn already running stops at a safe point.**
+  A hold keeps the next turn from starting, so a spent allowance recorded while a turn runs stops that turn too (`stopOnHeldAccounts` in `src/core/orchestrator/accountStops.ts`, run on each cut-off change from `CrewSupervisor.reconcileCutOffs`), as a cost limit stops one (`docs/usage.md`, "The cost limit"): the calls it is running finish and keep their results, and a `turn-resumed` row (`stopped: "account"`) on its lane carries it on once the account serves again or the task moves.
+  A hold on one model stops no running turn; that model's next turn waits.
+  A turn on a computer that runs work is interrupted from here, as Interrupt does.
 - **What the hold cannot stop.**
   A Claude client may start a turn of its own when background work it runs finishes (`startAutonomousTurn`); the host observes it rather than delivering it, so one refused request can still go out.
   It spends no inbox attempt and folds into the standing fact.

@@ -176,10 +176,13 @@ export type TurnFacts =
       kind: "turn-resumed";
       /**
        * `cost-limit`: the task passed its cost limit and the captain let it go on (docs/usage.md).
+       * `account`: the account it ran on stopped serving it - its included allowance ran out
+       * while Keep going on credits was off, or the captain paused it (`accountStops.ts`); the first
+       * mate's lane carries it too (`FirstmateAgent.stopOnAccount`).
        * `time-limit`: one of the first mate's own time limits cut its last turn (`seat.ts`); only
        * the first mate's lane carries it.
        */
-      stopped: "update" | "quit" | "cost-limit" | "time-limit";
+      stopped: "update" | "quit" | "cost-limit" | "time-limit" | "account";
       /** The computer that was updated, as Devices names it. */
       computer?: string;
       /** For `time-limit`: which of the seat's watched bounds cut the turn, and its length. */
@@ -334,6 +337,11 @@ function openCallsText(calls: readonly OpenCallFact[] | undefined): string {
   return calls?.length ? ` It is inside ${callsList(calls)}.` : "";
 }
 
+/** Why a turn its account stopped serving stopped (`accountStops.ts`). */
+// i18n-exempt: served to the crewmate, never shown to a person
+const ACCOUNT_STOPPED =
+  "Your last turn stopped at a safe point when the account it ran on stopped serving it: its included allowance ran out, or the captain paused it. It goes on now on an account that serves.";
+
 export const TURN_WORDS: KindWords<TurnFacts> = {
   "repair-returned": (facts) => repairReturnedText(facts),
   // i18n-exempt: a wake served to the first mate, not shown to a person
@@ -374,7 +382,7 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
   "turn-resumed": (facts) =>
     facts.stopped === "time-limit"
       ? timeLimitWords(facts.limit)
-      : `${facts.stopped === "cost-limit" ? "Your last turn stopped at a safe point when this task passed its cost limit, and the captain let it go on." : facts.stopped === "update" ? updateResumedWords(facts.computer) : "Your last turn stopped part way when the app closed - a quit or an update; it is open again."} ${RESUME_CHECK}`,
+      : `${facts.stopped === "cost-limit" ? "Your last turn stopped at a safe point when this task passed its cost limit, and the captain let it go on." : facts.stopped === "account" ? ACCOUNT_STOPPED : facts.stopped === "update" ? updateResumedWords(facts.computer) : "Your last turn stopped part way when the app closed - a quit or an update; it is open again."} ${RESUME_CHECK}`,
 };
 
 /** What of a failed hand-over reached the task (INF-3060). */

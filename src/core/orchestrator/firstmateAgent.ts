@@ -145,6 +145,8 @@ type TurnPayload =
 
 export class FirstmateAgent {
   private running = false;
+  /** The session whose running turn an account stop already asked to stop: it asks once. */
+  private accountStopping: ModelSession | undefined;
   /**
    * The app is quitting: a turn that settles now is the next boot's to
    * reconcile, and a drain that resumes now starts no turn.
@@ -1037,7 +1039,44 @@ export class FirstmateAgent {
    */
   onCutOffChanged(): void {
     this.seat.checkSeat();
+    this.stopOnAccount();
     void this.drainInbox();
+  }
+
+  /** The captain paused one of this computer's accounts: a turn running on it stops (`stopOnAccount`). */
+  leaveAccount(accountId: string): void {
+    this.stopOnAccount(accountId);
+  }
+
+  /**
+   * A turn running on an account that stopped serving it - its included
+   * allowance ran out with Keep going on credits off, or the captain paused
+   * it - stops at a safe point instead of running on, as a crewmate's does
+   * (`stopTurnSafely`): the calls it runs finish and keep their results. A
+   * `turn-resumed` row carries it on; the lane holds that row while the seat
+   * is paused, since a drain waits for the running turn's end and then for
+   * the seat's admission.
+   */
+  private stopOnAccount(pausedAccount?: string): void {
+    const session = this.seat.session;
+    if (this.disposed || !session || this.accountStopping === session) return;
+    if (!(this.running || session.isStreaming())) return;
+    if (!this.seat.accountStopsTurn(pausedAccount)) return;
+    this.accountStopping = session;
+    this.options.inbox.enqueue(
+      FIRSTMATE_RECIPIENT,
+      { facts: { kind: "turn-resumed", stopped: "account" } },
+      undefined,
+      "agent",
+    );
+    const done = session.stopSafely ? session.stopSafely() : session.abort();
+    void Promise.resolve(done)
+      .catch((caught: unknown) => {
+        console.warn("[firstmate] a turn could not be stopped safely (account):", caught);
+      })
+      .finally(() => {
+        if (this.accountStopping === session) this.accountStopping = undefined;
+      });
   }
 
   /**

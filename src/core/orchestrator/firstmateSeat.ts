@@ -1063,6 +1063,22 @@ export class FirstmateSeat {
     }
   }
 
+  /**
+   * Whether the account the seat's running turn is bound to stopped serving
+   * it: the captain paused that account (`pausedAccount`), or its included
+   * allowance ran out with Keep going on credits off. Only an account-wide
+   * spent hold counts: a hold on one model comes from that model's own
+   * refusal, which already ended the turn (docs/quota.md, "Keep going on
+   * credits").
+   */
+  accountStopsTurn(pausedAccount?: string): boolean {
+    const accountId = this.boundAccountId;
+    if (!accountId || this.boundLocal) return false;
+    if (pausedAccount !== undefined) return pausedAccount === accountId;
+    const pause = this.options.flagship?.pause(accountId);
+    return pause?.class === "no_headroom" && pause.model === undefined;
+  }
+
   private seatAccount(): string | undefined {
     return this.boundAccountId ?? this.options.settings.getFirstmateAccount() ?? undefined;
   }

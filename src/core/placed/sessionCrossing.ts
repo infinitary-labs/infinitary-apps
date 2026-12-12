@@ -55,7 +55,7 @@ export const PLACED_SESSION_MEMBERS = {
   },
   stopSafely: {
     stays: "owns",
-    why: "an update's safe stop is asked of each computer's own sessions by that computer before its own update (docs/helper.md, 'Saving its work before an update'); the home's cost-limit stop of a turn there interrupts it instead, as Interrupt does (`CostLimits.stopSafely`), and its lane row carries it on",
+    why: "an update's safe stop is asked of each computer's own sessions by that computer before its own update (docs/helper.md, 'Saving its work before an update'); the home's cost-limit stop and spent-allowance stop of a turn there interrupt it instead, as Interrupt does (`stopTurnSafely`), and its lane row carries it on",
   },
 } as const satisfies Record<OptionalMember<ModelSession>, "serves" | Stays>;
 

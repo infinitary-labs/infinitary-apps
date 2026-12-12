@@ -146,7 +146,7 @@ The home never places a Cursor crewmate on, nor lists a Cursor row from, a compu
 ## The model list
 
 A Cursor account serves a short shipped list (`CURSOR_AGENT_MODELS`, `cursorAgentModels.ts`) until a session has named the models the program offers that sign-in.
-The shipped list names a few of each family the plan carries, by the program's own ids, and the four Gemini 4 models, GPT-6.1 Terra, GPT-6.3 Astra and Claude Fable 5.2; the live `shipped` check opens each of them with no prompt.
+The shipped list names a few of each family the plan carries, by the program's own ids, and the four Gemini 4 models, GPT-6.1 Terra, GPT-6.3 Astra, GPT-6 Luna and Claude Fable 5.2; the live `shipped` check opens each of them with no prompt.
 Each session hands over the models the program offered when its conversation opened, and `CursorAgentOffers` keeps them as the account's list, read by the served-models catalog (`docs/model-lists.md`); a changed list re-reads the account's served list.
 The program's own per-turn choice (`default`, shown as Auto) names no model a person could place, so it is never served.
 A model the program does not offer that sign-in is refused before any prompt, and so is one the program does not confirm after the switch.

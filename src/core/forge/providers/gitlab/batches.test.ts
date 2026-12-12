@@ -36,6 +36,7 @@ function forgeAnswering(answer: (call: Call) => Response) {
       token: async () => "glpat-disposable-test-key",
       apiBaseUrl: `https://${HOST}/api/v4`,
       fetch: fetcher,
+      rebaseGapMs: 0,
     },
   );
   return { forge, calls };
@@ -54,14 +55,17 @@ describe("the merges a GitLab project allows", () => {
     ["default_off", "ff", { squash: true, rebase: true, merge: false }],
     ["never", "ff", { squash: false, rebase: true, merge: false }],
     ["always", "ff", { squash: true, rebase: false, merge: false }],
-  ])("reads squash setting %s with merge method %s as %j", async (squash_option, merge_method, ways) => {
-    const { forge } = forgeAnswering(({ path }) =>
-      path === API
-        ? Response.json({ id: 7, path_with_namespace: "acme/meter", squash_option, merge_method })
-        : notFound(),
-    );
-    expect(await forge.mergeWays()).toEqual(ways);
-  });
+  ])(
+    "reads squash setting %s with merge method %s as %j",
+    async (squash_option, merge_method, ways) => {
+      const { forge } = forgeAnswering(({ path }) =>
+        path === API
+          ? Response.json({ id: 7, path_with_namespace: "acme/meter", squash_option, merge_method })
+          : notFound(),
+      );
+      expect(await forge.mergeWays()).toEqual(ways);
+    },
+  );
 });
 
 describe("merging a batch's merge request on GitLab", () => {
@@ -470,3 +474,93 @@ it.each(["write", "unmerged-write", "fallback", "unreadable"] as const)(
     ]);
   },
 );
+
+// Intent: the captain's task goal, "so a crewmate need not rebase by hand before
+// merging": a merge request GitLab says is behind its target is rebased by the host, and
+// the new version waits for its own checks.
+describe("a GitLab merge request that is behind its target", () => {
+  const head = "c7e9d1f3b5a79d1c7e2a4b6f8091a3c5e7d9f1b3";
+  const rebased = "5a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3";
+  const change = {
+    number: 12,
+    url: `https://${HOST}/acme/meter/-/merge_requests/12`,
+    branch: "inf/fix-dates",
+    headSha: head,
+    title: "fix(parser): read dates with a time zone",
+  };
+  const mr = `${API}/merge_requests/12`;
+
+  it("is rebased by GitLab, read until it finishes, and answers its new version", async () => {
+    let reads = 0;
+    const { forge, calls } = forgeAnswering(({ method, path }) => {
+      if (method === "PUT" && path === `${mr}/rebase`)
+        return Response.json({ rebase_in_progress: true }, { status: 202 });
+      if (method === "GET" && path === mr) {
+        reads += 1;
+        return Response.json(
+          reads === 1
+            ? { iid: 12, sha: head, rebase_in_progress: true }
+            : { iid: 12, sha: rebased, rebase_in_progress: false },
+        );
+      }
+      return notFound();
+    });
+    expect(await forge.bringUpToDate(change)).toEqual({ headSha: rebased });
+    expect(calls.map(({ method, path, query }) => `${method} ${path}${query}`)).toEqual([
+      `PUT ${mr}/rebase`,
+      `GET ${mr}?include_rebase_in_progress=true`,
+      `GET ${mr}?include_rebase_in_progress=true`,
+    ]);
+  });
+
+  it("refuses with GitLab's own words when the rebase fails", async () => {
+    const { forge } = forgeAnswering(({ method, path }) =>
+      method === "PUT"
+        ? Response.json({ rebase_in_progress: true }, { status: 202 })
+        : path === mr
+          ? Response.json({
+              iid: 12,
+              sha: head,
+              rebase_in_progress: false,
+              merge_error: "Rebase failed: conflict",
+            })
+          : notFound(),
+    );
+    await expect(forge.bringUpToDate(change)).rejects.toThrow(
+      "could not rebase !12: Rebase failed: conflict",
+    );
+  });
+
+  it("rebases after a merge GitLab refused with 405 as need_rebase, and sends nothing more", async () => {
+    let reads = 0;
+    const { forge, calls } = forgeAnswering(({ method, path }) => {
+      if (method === "PUT" && path === `${mr}/merge`)
+        return Response.json({ message: "405 Method Not Allowed" }, { status: 405 });
+      if (method === "PUT" && path === `${mr}/rebase`)
+        return Response.json({ rebase_in_progress: true }, { status: 202 });
+      if (method === "GET" && path === mr) {
+        reads += 1;
+        return Response.json(
+          reads === 1
+            ? { iid: 12, sha: head, detailed_merge_status: "need_rebase" }
+            : { iid: 12, sha: rebased, rebase_in_progress: false },
+        );
+      }
+      return notFound();
+    });
+    await expect(forge.putIn(change, head, "rebase")).rejects.toThrow(`it is now at ${rebased}`);
+    expect(calls.filter((call) => call.path === `${mr}/merge`)).toHaveLength(1);
+  });
+
+  it("keeps the plain refusal when a 405 is not a need for a rebase", async () => {
+    const { forge, calls } = forgeAnswering(({ method, path }) =>
+      method === "PUT" && path === `${mr}/merge`
+        ? Response.json({ message: "405 Method Not Allowed" }, { status: 405 })
+        : path === mr
+          ? Response.json({ iid: 12, sha: head, detailed_merge_status: "ci_must_pass" })
+          : notFound(),
+    );
+    await expect(forge.putIn(change, head, "rebase")).rejects.toThrow("answered 405");
+    expect(calls.some((call) => call.path === `${mr}/rebase`)).toBe(false);
+  });
+});

@@ -1778,6 +1778,12 @@
     <string name="crewmatePlan">Plano</string>
     <string name="crewmateProgress">Progresso</string>
     <string name="crewmateQueued">na fila</string>
+    <plurals name="crewmateQuietShortening">
+        <item quantity="one">sem atividade há %1$s minuto; pode estar travado; está encurtando a conversa, as tentativas continuam</item>
+        <item quantity="many">sem atividade há %1$s de minutos; pode estar travado; está encurtando a conversa, as tentativas continuam</item>
+        <item quantity="other">sem atividade há %1$s minutos; pode estar travado; está encurtando a conversa, as tentativas continuam</item>
+    </plurals>
+    <string name="crewmateQuietShorteningUnread">%1$s; orientações não lidas: %2$s</string>
     <string name="crewmateReport">Relatório</string>
     <string name="crewmateRoutedAgain">%1$s não está mais em nenhum nível dos Ajustes, então esta tarefa agora usa %2$s</string>
     <string name="crewmateRunning">executando…</string>

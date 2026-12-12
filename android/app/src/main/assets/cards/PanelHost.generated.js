@@ -52882,6 +52882,149 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `queued`;
   }
+  function crewmateQuietShortening(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا أحداث منذ ${count} دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة`;
+          case "one":
+            return `لا أحداث منذ ${count} دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة`;
+          case "two":
+            return `لا أحداث منذ ${count} دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة`;
+          case "few":
+            return `لا أحداث منذ ${count} دقائق؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة`;
+          case "many":
+            return `لا أحداث منذ ${count} دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة`;
+          default:
+            return `لا أحداث منذ ${count} دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `seit ${count} Minute still; hängt vielleicht; kürzt gerade seine Unterhaltung, Versuche laufen noch`;
+          default:
+            return `seit ${count} Minuten still; hängt vielleicht; kürzt gerade seine Unterhaltung, Versuche laufen noch`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `sin actividad desde hace ${count} minuto; puede estar atascado; está acortando su conversación, los intentos siguen en curso`;
+          case "many":
+            return `sin actividad desde hace ${count} de minutos; puede estar atascado; está acortando su conversación, los intentos siguen en curso`;
+          default:
+            return `sin actividad desde hace ${count} minutos; puede estar atascado; está acortando su conversación, los intentos siguen en curso`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `silencieux depuis ${count} minute ; peut-être bloqué ; sa conversation est en cours de raccourcissement, les tentatives continuent`;
+          case "many":
+            return `silencieux depuis ${count} de minutes ; peut-être bloqué ; sa conversation est en cours de raccourcissement, les tentatives continuent`;
+          default:
+            return `silencieux depuis ${count} minutes ; peut-être bloqué ; sa conversation est en cours de raccourcissement, les tentatives continuent`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}分間反応がありません。止まっている可能性があります。会話を短縮中で、試行はまだ続いています`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}분 동안 조용해요. 멈췄을 수 있어요. 대화를 줄이는 중이며 시도가 계속되고 있어요`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `sem atividade há ${count} minuto; pode estar travado; está encurtando a conversa, as tentativas continuam`;
+          case "many":
+            return `sem atividade há ${count} de minutos; pode estar travado; está encurtando a conversa, as tentativas continuam`;
+          default:
+            return `sem atividade há ${count} minutos; pode estar travado; está encurtando a conversa, as tentativas continuam`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `нет событий ${count} минуту; возможно, завис; сокращает разговор, попытки ещё идут`;
+          case "few":
+            return `нет событий ${count} минуты; возможно, завис; сокращает разговор, попытки ещё идут`;
+          case "many":
+            return `нет событий ${count} минут; возможно, завис; сокращает разговор, попытки ещё идут`;
+          default:
+            return `нет событий ${count} минуты; возможно, завис; сокращает разговор, попытки ещё идут`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `im lặng ${count} phút; có thể bị kẹt; đang rút gọn cuộc trò chuyện, các lần thử vẫn đang chạy`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已 ${count} 分钟没有动静；可能卡住了；正在缩短对话，仍在尝试`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `已 ${count} 分鐘沒有動靜；可能卡住了；正在縮短對話，仍在嘗試`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[ǫûîéţ ƒöŕ ${count} ɱîñûţé; ɱáý ƀé šţûçķ; šĥöŕţéñîñĝ îţš çöñṽéŕšáţîöñ, áţţéɱþţš šţîļļ ŕûññîñĝ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[ǫûîéţ ƒöŕ ${count} ɱîñûţéš; ɱáý ƀé šţûçķ; šĥöŕţéñîñĝ îţš çöñṽéŕšáţîöñ, áţţéɱþţš šţîļļ ŕûññîñĝ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮quiet for ‬${count}‮ minute; may be stuck; shortening its conversation, attempts still running‬`;
+          default:
+            return `‮quiet for ‬${count}‮ minutes; may be stuck; shortening its conversation, attempts still running‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `quiet for ${count} minute; may be stuck; shortening its conversation, attempts still running`;
+      default:
+        return `quiet for ${count} minutes; may be stuck; shortening its conversation, attempts still running`;
+    }
+  }
+  function crewmateQuietShorteningUnread(input2) {
+    const quiet = input2.quiet;
+    const steers = input2.steers;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${quiet}؛ توجيهات غير مقروءة: ${steers}`;
+      case "de":
+        return `${quiet}; ungelesene Lenkhinweise: ${steers}`;
+      case "es":
+        return `${quiet}; orientaciones sin leer: ${steers}`;
+      case "fr":
+        return `${quiet} ; consignes d’orientation non lues : ${steers}`;
+      case "ja":
+        return `${quiet}。未読の指示: ${steers}`;
+      case "ko":
+        return `${quiet}. 읽지 않은 지시: ${steers}`;
+      case "pt-BR":
+        return `${quiet}; orientações não lidas: ${steers}`;
+      case "ru":
+        return `${quiet}; непрочитанные указания: ${steers}`;
+      case "vi":
+        return `${quiet}; chỉ dẫn chưa đọc: ${steers}`;
+      case "zh-Hans":
+        return `${quiet}；未读指示：${steers}`;
+      case "zh-Hant":
+        return `${quiet}；未讀指示：${steers}`;
+      case "en-XA":
+        return `[${quiet}; ûñŕéáð šţééŕš: ${steers} ~~~~~~]`;
+      case "ar-XB":
+        return `${quiet}‮; unread steers: ‬${steers}`;
+    }
+    return `${quiet}; unread steers: ${steers}`;
+  }
   function crewmateReport() {
     switch (currentLanguage()) {
       case "ar":
@@ -213191,6 +213334,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmatePlan,
     crewmateProgress,
     crewmateQueued,
+    crewmateQuietShortening,
+    crewmateQuietShorteningUnread,
     crewmateReport,
     crewmateRoutedAgain,
     crewmateRunning,
@@ -219283,6 +219428,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmatePlan": [],
     "crewmateProgress": [],
     "crewmateQueued": [],
+    "crewmateQuietShortening": ["count"],
+    "crewmateQuietShorteningUnread": ["quiet", "steers"],
     "crewmateReport": [],
     "crewmateRoutedAgain": ["left", "model"],
     "crewmateRunning": [],
@@ -238318,6 +238465,8 @@ ${FRAME_KEYBOARD_SCRIPT}
       callId: string(),
       toolName: string(),
       isError: boolean(),
+      /** A compaction that failed with every retry of its summary used (`attempts-spent.md`). */
+      attemptsSpent: literal(true).optional(),
       /** Usage reported by model-powered tool work, separate from a conversational turn. */
       usage: usageSchema.optional(),
       observed: observedSchema

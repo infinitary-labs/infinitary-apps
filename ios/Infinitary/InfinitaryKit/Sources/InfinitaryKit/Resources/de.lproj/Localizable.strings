@@ -1431,6 +1431,7 @@
 "crewmatePlan" = "Plan";
 "crewmateProgress" = "Fortschritt";
 "crewmateQueued" = "eingereiht";
+"crewmateQuietShorteningUnread" = "%1$@; ungelesene Lenkhinweise: %2$@";
 "crewmateReport" = "Bericht";
 "crewmateRoutedAgain" = "%1$@ ist in den Einstellungen auf keiner Stufe mehr, deshalb nutzt diese Aufgabe jetzt %2$@";
 "crewmateRunning" = "läuft …";

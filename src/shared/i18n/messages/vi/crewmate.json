@@ -61,6 +61,11 @@
   "crewmatePlan": "Kế hoạch",
   "crewmateProgress": "Tiến độ",
   "crewmateQueued": "đang xếp hàng",
+  "crewmateQuietShortening": {
+    "plural": "count",
+    "other": "im lặng {count} phút; có thể bị kẹt; đang rút gọn cuộc trò chuyện, các lần thử vẫn đang chạy"
+  },
+  "crewmateQuietShorteningUnread": "{quiet}; chỉ dẫn chưa đọc: {steers}",
   "crewmateReport": "Báo cáo",
   "crewmateRoutedAgain": "{left} không còn nằm ở mức nào trong Cài đặt nữa, nên tác vụ này hiện dùng {model}",
   "crewmateRunning": "đang chạy…",

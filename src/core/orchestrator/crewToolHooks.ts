@@ -928,6 +928,7 @@ export class CrewToolHooks {
       }
       case "tool_end": {
         task.openCalls.delete(event.callId);
+        if (event.attemptsSpent) task.contextSpent = true;
         if (event.usage) this.core.turns.recordUsage(task, event.usage);
         if (event.observed) this.core.turns.recordUsage(task, event.observed, true);
         break;

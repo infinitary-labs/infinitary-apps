@@ -969,6 +969,20 @@
       <string>Tin nhắn gửi %2$@ đã được giữ lại, nhưng %1$ld ảnh sau bốn ảnh đầu tiên không tới được thư mục của nó. Hãy gửi lại nếu cần.</string>
     </dict>
   </dict>
+  <key>crewmateQuietShortening</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>im lặng %1$ld phút; có thể bị kẹt; đang rút gọn cuộc trò chuyện, các lần thử vẫn đang chạy</string>
+    </dict>
+  </dict>
   <key>devicesCarryStayed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

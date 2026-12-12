@@ -1431,6 +1431,7 @@
 "crewmatePlan" = "Plan";
 "crewmateProgress" = "Progress";
 "crewmateQueued" = "queued";
+"crewmateQuietShorteningUnread" = "%1$@; unread steers: %2$@";
 "crewmateReport" = "Report";
 "crewmateRoutedAgain" = "%1$@ is on no level in Settings any more, so this task now uses %2$@";
 "crewmateRunning" = "running…";

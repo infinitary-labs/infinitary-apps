@@ -1431,6 +1431,7 @@
 "crewmatePlan" = "计划";
 "crewmateProgress" = "进度";
 "crewmateQueued" = "排队中";
+"crewmateQuietShorteningUnread" = "%1$@；未读指示：%2$@";
 "crewmateReport" = "汇报";
 "crewmateRoutedAgain" = "%1$@ 已不在设置中的任何级别里，所以这个任务现在改用 %2$@";
 "crewmateRunning" = "运行中…";

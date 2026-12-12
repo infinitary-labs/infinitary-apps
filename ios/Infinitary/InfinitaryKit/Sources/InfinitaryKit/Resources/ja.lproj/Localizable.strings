@@ -1431,6 +1431,7 @@
 "crewmatePlan" = "プラン";
 "crewmateProgress" = "進捗";
 "crewmateQueued" = "待機中";
+"crewmateQuietShorteningUnread" = "%1$@。未読の指示: %2$@";
 "crewmateReport" = "報告";
 "crewmateRoutedAgain" = "%1$@ は設定のどのレベルにもなくなったため、このタスクは今後 %2$@ を使います";
 "crewmateRunning" = "実行中…";

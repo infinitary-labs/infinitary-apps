@@ -65,6 +65,12 @@
   "crewmatePlan": "Plan",
   "crewmateProgress": "Fortschritt",
   "crewmateQueued": "eingereiht",
+  "crewmateQuietShortening": {
+    "plural": "count",
+    "one": "seit {count} Minute still; hängt vielleicht; kürzt gerade seine Unterhaltung, Versuche laufen noch",
+    "other": "seit {count} Minuten still; hängt vielleicht; kürzt gerade seine Unterhaltung, Versuche laufen noch"
+  },
+  "crewmateQuietShorteningUnread": "{quiet}; ungelesene Lenkhinweise: {steers}",
   "crewmateReport": "Bericht",
   "crewmateRoutedAgain": "{left} ist in den Einstellungen auf keiner Stufe mehr, deshalb nutzt diese Aufgabe jetzt {model}",
   "crewmateRunning": "läuft …",

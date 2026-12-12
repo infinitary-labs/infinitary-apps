@@ -69,6 +69,13 @@
   "crewmatePlan": "Plan",
   "crewmateProgress": "Avancement",
   "crewmateQueued": "en attente",
+  "crewmateQuietShortening": {
+    "plural": "count",
+    "one": "silencieux depuis {count} minute ; peut-être bloqué ; sa conversation est en cours de raccourcissement, les tentatives continuent",
+    "many": "silencieux depuis {count} de minutes ; peut-être bloqué ; sa conversation est en cours de raccourcissement, les tentatives continuent",
+    "other": "silencieux depuis {count} minutes ; peut-être bloqué ; sa conversation est en cours de raccourcissement, les tentatives continuent"
+  },
+  "crewmateQuietShorteningUnread": "{quiet} ; consignes d’orientation non lues : {steers}",
   "crewmateReport": "Rapport",
   "crewmateRoutedAgain": "{left} n’est plus dans aucun niveau des Réglages, donc cette tâche utilise désormais {model}",
   "crewmateRunning": "en cours…",

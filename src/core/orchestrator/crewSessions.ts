@@ -107,6 +107,8 @@ export class CrewSessions {
   private readonly carries = new WeakMap<ModelSession, () => void>();
   /** Tasks let go for Use on (`releaseLeftOut`): the wait is said once, if their reopen finds none. */
   readonly leftOutUnsaid = new Set<string>();
+  /** Transcripts let go while marked full (`contextSpent`): reopening one restores the mark. In memory, as the mark is. */
+  readonly fullConversations = new Set<string>();
 
   private readonly handover: CrewHandover;
 
@@ -510,6 +512,8 @@ export class CrewSessions {
    * cannot say, is steered into that turn at once.
    */
   hearFold(task: TaskRuntime, event: SessionEvent): void {
+    // A summary that went through ends what a failed one marked.
+    if (event.type === "context_compacted") task.contextSpent = undefined;
     const before = task.fold;
     task.fold = heardFold(before, event, task.session?.sessionId);
     if (task.fold === before) return;
@@ -1036,6 +1040,7 @@ export class CrewSessions {
       crewmateResumeToken(session.resume()) === record.sessionFile
     ) {
       task.turnedIn = session.sessionId;
+      if (this.fullConversations.delete(record.sessionFile)) task.contextSpent = true;
       if (this.core.options.tasks.turns.untoldFold(record.id) === record.sessionFile)
         task.fold = { conversation: session.sessionId };
     }
@@ -1424,6 +1429,8 @@ export class CrewSessions {
   /** The session goes; a turn it is still settling is owed to the usage ledger (`releaseSession`). */
   private disposeSession(runtime: TaskRuntime, ended = false): void {
     const session = runtime.session;
+    const file = runtime.contextSpent && this.core.options.tasks.get(runtime.id)?.sessionFile;
+    if (file) this.fullConversations.add(file);
     // A copy replaced by an update waits for every client to be gone, so
     // each conversation is written down before the new copy reads it.
     if (session?.isStreaming() || (session && this.core.updates.savedHere())) {

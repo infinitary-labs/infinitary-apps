@@ -69,6 +69,13 @@
   "crewmatePlan": "Plano",
   "crewmateProgress": "Progresso",
   "crewmateQueued": "na fila",
+  "crewmateQuietShortening": {
+    "plural": "count",
+    "one": "sem atividade há {count} minuto; pode estar travado; está encurtando a conversa, as tentativas continuam",
+    "many": "sem atividade há {count} de minutos; pode estar travado; está encurtando a conversa, as tentativas continuam",
+    "other": "sem atividade há {count} minutos; pode estar travado; está encurtando a conversa, as tentativas continuam"
+  },
+  "crewmateQuietShorteningUnread": "{quiet}; orientações não lidas: {steers}",
   "crewmateReport": "Relatório",
   "crewmateRoutedAgain": "{left} não está mais em nenhum nível dos Ajustes, então esta tarefa agora usa {model}",
   "crewmateRunning": "executando…",

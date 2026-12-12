@@ -1985,6 +1985,15 @@
     <string name="crewmatePlan">الخطة</string>
     <string name="crewmateProgress">التقدّم</string>
     <string name="crewmateQueued">في قائمة الانتظار</string>
+    <plurals name="crewmateQuietShortening">
+        <item quantity="zero">لا أحداث منذ %1$s دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة</item>
+        <item quantity="one">لا أحداث منذ %1$s دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة</item>
+        <item quantity="two">لا أحداث منذ %1$s دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة</item>
+        <item quantity="few">لا أحداث منذ %1$s دقائق؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة</item>
+        <item quantity="many">لا أحداث منذ %1$s دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة</item>
+        <item quantity="other">لا أحداث منذ %1$s دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة</item>
+    </plurals>
+    <string name="crewmateQuietShorteningUnread">%1$s؛ توجيهات غير مقروءة: %2$s</string>
     <string name="crewmateReport">التقرير</string>
     <string name="crewmateRoutedAgain">لم يعد %1$s في أي مستوى في الإعدادات، لذا تستخدم هذه المهمة الآن %2$s</string>
     <string name="crewmateRunning">قيد التشغيل…</string>

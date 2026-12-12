@@ -1709,6 +1709,11 @@
     <string name="crewmatePlan">Plan</string>
     <string name="crewmateProgress">Progress</string>
     <string name="crewmateQueued">queued</string>
+    <plurals name="crewmateQuietShortening">
+        <item quantity="one">quiet for %1$s minute; may be stuck; shortening its conversation, attempts still running</item>
+        <item quantity="other">quiet for %1$s minutes; may be stuck; shortening its conversation, attempts still running</item>
+    </plurals>
+    <string name="crewmateQuietShorteningUnread">%1$s; unread steers: %2$s</string>
     <string name="crewmateReport">Report</string>
     <string name="crewmateRoutedAgain">%1$s is on no level in Settings any more, so this task now uses %2$s</string>
     <string name="crewmateRunning">running…</string>

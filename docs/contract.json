@@ -147693,6 +147693,10 @@
                                 "isError": {
                                   "type": "boolean"
                                 },
+                                "attemptsSpent": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
                                 "usage": {
                                   "type": "object",
                                   "properties": {
@@ -154726,6 +154730,10 @@
               },
               "isError": {
                 "type": "boolean"
+              },
+              "attemptsSpent": {
+                "type": "boolean",
+                "const": true
               },
               "usage": {
                 "type": "object",

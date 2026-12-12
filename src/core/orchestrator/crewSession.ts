@@ -232,7 +232,7 @@ export function crewmateContractStamp(
 export type CrewmateRestart =
   | SessionRenewal
   | { from: string; changed: "unopenable" }
-  /** The earlier one reached its model's context limit and could not go on (`CrewRenewals.recoverContext`). */
+  /** The earlier one was full: over its model's context limit, or its summary failed (`CrewRenewals.recoverContext`). */
   | { from: string; changed: "context" }
   /** The provider kept refusing its requests the same way, and the first mate restarted it (`CrewRenewals.unstick`). */
   | { from: string; changed: "refused" }
@@ -302,7 +302,7 @@ export function crewmateRestartText(input: {
     restart.changed === "unopenable"
       ? "your earlier conversation could not be reopened, so you continue in a new one."
       : restart.changed === "context"
-        ? "your earlier conversation reached the model's context limit, so you continue in a new one."
+        ? "your earlier conversation was full (over the model's context limit, or its summary kept failing), so you continue in a new one."
         : restart.changed === "refused"
           ? "the provider refused your earlier conversation's requests the same way several times in a row, so the first mate restarted you in a new one."
           : restart.changed === "repair"

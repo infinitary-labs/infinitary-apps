@@ -1515,9 +1515,8 @@ export class CrewTurns {
     if (pictures.blocked) return;
     const announce =
       options.announce === true && rows.some((row) => !OWN_LANE_KINDS.has(row.facts?.kind ?? ""));
-    // Every turn sent into a conversation over the model's context limit
-    // fails the same way: what woke the task opens a new conversation and
-    // goes there as its first turn.
+    // A full conversation cannot go on as it is: what woke the task opens a
+    // new conversation and goes there as its first turn.
     if (task.contextSpent) {
       if (announce) this.noteQueuedGuidance(task.id, true, []);
       void this.renewals.recoverContext(task);

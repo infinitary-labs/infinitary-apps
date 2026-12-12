@@ -61,6 +61,11 @@
   "crewmatePlan": "计划",
   "crewmateProgress": "进度",
   "crewmateQueued": "排队中",
+  "crewmateQuietShortening": {
+    "plural": "count",
+    "other": "已 {count} 分钟没有动静；可能卡住了；正在缩短对话，仍在尝试"
+  },
+  "crewmateQuietShorteningUnread": "{quiet}；未读指示：{steers}",
   "crewmateReport": "汇报",
   "crewmateRoutedAgain": "{left} 已不在设置中的任何级别里，所以这个任务现在改用 {model}",
   "crewmateRunning": "运行中…",

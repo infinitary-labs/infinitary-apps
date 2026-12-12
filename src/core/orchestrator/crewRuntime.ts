@@ -437,12 +437,12 @@ export type TaskRuntime = {
    */
   contextRecovered?: true;
   /**
-   * This conversation is over the model's context limit and was not
-   * recovered at once: the next turn anything wakes it for opens a new
-   * conversation instead (`CrewTurns.deliverPendingToTask`), since every
-   * turn sent into this one fails the same way. Held in memory only: after
-   * an app restart the conversation reopens unmarked, and its next overflow
-   * is recovered as a first one.
+   * This conversation is full: over the model's context limit and not
+   * recovered at once, or its summary failed on every attempt. The next turn
+   * anything wakes it for opens a new conversation instead
+   * (`CrewTurns.deliverPendingToTask`). A later summary that goes through
+   * clears the mark. Held in memory only: after an app restart the
+   * conversation reopens unmarked.
    */
   contextSpent?: true;
 };

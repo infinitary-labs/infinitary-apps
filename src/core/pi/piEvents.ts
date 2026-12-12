@@ -667,17 +667,40 @@ export function piSessionEvents(
     }
     return { ...combined, requests: each };
   }
+  // The newest request when Pi scheduled a summary's last retry. A split
+  // summary retries each of its parts on its own, so only a failure of the one
+  // summary call after this has used up its retries.
+  let beforeLastRetry: number | undefined;
+  const attemptsUsedUp = (): boolean => {
+    const from = beforeLastRetry;
+    if (from === undefined) return false;
+    const since = clock?.requests?.().filter((sent) => sent.summary && sent.seq > from);
+    return since?.length === 1 && failedRequest(since[0]?.message);
+  };
   return (event) => marked(event, translated(event));
   function translated(event: unknown): SessionEvent[] {
     const type = (event as { type?: unknown } | null)?.type;
     if (type === "agent_start") running = true;
     if (type === "agent_end") running = false;
-    if (type === "compaction_start") compactionEnded = false;
+    if (type === "compaction_start") {
+      compactionEnded = false;
+      beforeLastRetry = undefined;
+    }
+    const retry = event as { attempt?: number; maxAttempts?: number };
+    if (type === "summarization_retry_scheduled" && retry.attempt === retry.maxAttempts)
+      beforeLastRetry = clock?.requests?.().at(-1)?.seq ?? -1;
     if (type === "compaction_end") {
       if (compactionEnded) return [];
       compactionEnded = true;
     }
-    const events = seatEventsFromPiEvent(event, taskId, provider?.());
+    let events = seatEventsFromPiEvent(event, taskId, provider?.());
+    if (type === "compaction_end" && attemptsUsedUp()) {
+      events = events.map((seat) =>
+        seat.type === "tool_end" && seat.isError && !(event as { aborted?: boolean }).aborted
+          ? { ...seat, attemptsSpent: true as const }
+          : seat,
+      );
+    }
     if (!running) return events;
     // A fold inside the agent's run comes before its next model request
     // (Pi's threshold fold before the next response), so the turn goes on.

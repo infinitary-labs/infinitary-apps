@@ -69,6 +69,13 @@
   "crewmatePlan": "Plan",
   "crewmateProgress": "Progreso",
   "crewmateQueued": "en cola",
+  "crewmateQuietShortening": {
+    "plural": "count",
+    "one": "sin actividad desde hace {count} minuto; puede estar atascado; está acortando su conversación, los intentos siguen en curso",
+    "many": "sin actividad desde hace {count} de minutos; puede estar atascado; está acortando su conversación, los intentos siguen en curso",
+    "other": "sin actividad desde hace {count} minutos; puede estar atascado; está acortando su conversación, los intentos siguen en curso"
+  },
+  "crewmateQuietShorteningUnread": "{quiet}; orientaciones sin leer: {steers}",
   "crewmateReport": "Informe",
   "crewmateRoutedAgain": "{left} ya no está en ningún nivel de Configuración, así que esta tarea ahora usa {model}",
   "crewmateRunning": "en curso…",

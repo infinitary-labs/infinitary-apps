@@ -7,6 +7,7 @@
  * kind's words, are in `wakes.ts`.
  */
 
+import { PROGRESS_TOOL_NAMES } from "@shared/events";
 import type { RepetitionNotice, RepetitionOutcome } from "@shared/toolCompletion";
 import { updateResumedWords } from "@shared/updateWords";
 import { type CrewmateRestart, crewmateRestartText } from "./crewSession";
@@ -48,8 +49,8 @@ export type TurnFacts =
       /** For a provider refusal: the other open tasks on the same account (`sameAccountWords`). */
       sameAccount?: WakeTask[];
       /**
-       * Its conversation is over the model's context limit even after one
-       * fresh start (`TaskRuntime.contextSpent`), named by the task's key
+       * Its conversation is full: over the model's context limit even after one
+       * fresh start, or its summary failed (`TaskRuntime.contextSpent`), named by the task's key
        * for the restart the words offer.
        */
       conversationFull?: string;
@@ -313,7 +314,13 @@ const RESUME_CHECK =
  * One call a quiet turn has open, by its tool and when it began (INF-2603),
  * and the step the home's request for it is at (INF-7527 part B).
  */
-export type OpenCallFact = { tool: string; since: number; step?: string };
+export type OpenCallFact = {
+  tool: string;
+  since: number;
+  step?: string;
+  /** A compaction whose backend is known to retry a failed summary by itself. */
+  retries?: true;
+};
 
 function isoOf(at: number): string {
   return new Date(at).toISOString();
@@ -334,11 +341,32 @@ function openCallsText(calls: readonly OpenCallFact[] | undefined): string {
   return calls?.length ? ` It is inside ${callsList(calls)}.` : "";
 }
 
+const [COMPACTION_TOOL] = PROGRESS_TOOL_NAMES;
+
+export function isShortening(calls: readonly OpenCallFact[] | undefined): boolean {
+  return calls?.some((call) => call.retries) === true;
+}
+
+/** Marks the compaction of a Codex conversation: Claude reports no retries and a custom connection runs none. */
+export function callFact(call: OpenCallFact, provider: string | undefined): OpenCallFact {
+  return call.tool === COMPACTION_TOOL && provider === "openai-codex"
+    ? { ...call, retries: true }
+    : call;
+}
+
+/** A quiet compaction is not a hung call while its backend retries the summary by itself. */
+function summaryRunningText(calls: readonly OpenCallFact[] | undefined): string {
+  return isShortening(calls)
+    ? // i18n-exempt: a wake served to the first mate, not shown to a person
+      " It is shortening its conversation and attempts are still running: it goes on by itself when one succeeds, and an interrupt starts the shortening over."
+    : "";
+}
+
 export const TURN_WORDS: KindWords<TurnFacts> = {
   "repair-returned": (facts) => repairReturnedText(facts),
   // i18n-exempt: a wake served to the first mate, not shown to a person
   "turn-failed": (facts) =>
-    `[fm-op] ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}" failed: ${facts.error}.${keptReportWords(facts.keptReport)}${sameAccountWords(facts.sameAccount)}${facts.conversationFull ? ` Its conversation is over the model's context limit, so it has to be replaced: whatever wakes it next, such as steer_crewmate, starts it in a new conversation from its brief; update_task task ${facts.conversationFull} unstick restart starts one now.` : " The crewmate is still steerable; you can retry, steer, or interrupt it."}`,
+    `[fm-op] ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}" failed: ${facts.error}.${keptReportWords(facts.keptReport)}${sameAccountWords(facts.sameAccount)}${facts.conversationFull ? ` Its conversation is full, so it has to be replaced: whatever wakes it next, such as steer_crewmate, starts it in a new conversation from its brief; update_task task ${facts.conversationFull} unstick restart starts one now.` : " The crewmate is still steerable; you can retry, steer, or interrupt it."}`,
   "commit-failed": (facts) =>
     `[fm-op] the host could not commit the personal workspace at the end of ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}", so the task stays open and cannot close as finished. What it changed is saved in the workspace but not committed. Its crewmate's next report tries the commit again: steer it to look into the error and report again, or tell the captain. The error: ${facts.error}`,
   "task-failed": (facts) =>
@@ -350,7 +378,7 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
     `${POSSIBLE_REPETITION_OPENING}${facts.task.id} "${facts.task.title}": ${facts.notice.toolName} returned the same result ${facts.notice.count} times for the same arguments, and ${REPETITION_OUTCOME_WORDS[facts.notice.outcome]}. First/latest call references: ${JSON.stringify({ first: facts.notice.first, latest: facts.notice.latest })}. Elapsed: ${Math.max(0, facts.notice.latest.at - facts.notice.first.at)} ms. Latest available usage reading (not a total): ${JSON.stringify(facts.usage)}. Missing fields and cost are unknown, not zero. Inspect the task. Repeated tests, rereads and polling may be useful. Judge against the original task before steering or interrupting within its scope. This observation is not a loop verdict or an automatic stop.`,
   quiet: (facts) =>
     // i18n-exempt: a wake served to the first mate, never shown to a person
-    `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" has produced no events for ${facts.minutes} minutes; it may be stuck.${openCallsText(facts.calls)}${facts.request !== undefined ? ` It has no tool call open: it waits on the model's reply to a request sent at ${isoOf(facts.request)}.` : ""}${facts.steers ? ` ${facts.steers.count === 1 ? "1 steer" : `${facts.steers.count} steers`} handed over since ${isoOf(facts.steers.since)} not read yet: the turn reads a steer only once its open call returns.` : ""}${facts.queued ? ` ${facts.queued.count === 1 ? "1 message" : `${facts.queued.count} messages`} sent since ${isoOf(facts.queued.since)} ${facts.queued.count === 1 ? "is" : "are"} queued for its next turn.` : ""}${facts.stopped ? ` ${facts.stopped === 1 ? "Its turn before this one" : `Its ${facts.stopped} turns before this one`} also went quiet and ${facts.stopped === 1 ? "was" : "were"} interrupted. Besides another interrupt, you can cancel it and start the work again, or tell the captain.` : ""}${facts.steerWaits ? " A steer waits for its next turn, so only an interrupt reaches this one." : " You can steer or interrupt it."}`,
+    `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" has produced no events for ${facts.minutes} minutes; it may be stuck.${openCallsText(facts.calls)}${summaryRunningText(facts.calls)}${facts.request !== undefined ? ` It has no tool call open: it waits on the model's reply to a request sent at ${isoOf(facts.request)}.` : ""}${facts.steers ? ` ${facts.steers.count === 1 ? "1 steer" : `${facts.steers.count} steers`} handed over since ${isoOf(facts.steers.since)} not read yet: the turn reads a steer only once its open call returns.` : ""}${facts.queued ? ` ${facts.queued.count === 1 ? "1 message" : `${facts.queued.count} messages`} sent since ${isoOf(facts.queued.since)} ${facts.queued.count === 1 ? "is" : "are"} queued for its next turn.` : ""}${facts.stopped ? ` ${facts.stopped === 1 ? "Its turn before this one" : `Its ${facts.stopped} turns before this one`} also went quiet and ${facts.stopped === 1 ? "was" : "were"} interrupted. Besides another interrupt, you can cancel it and start the work again, or tell the captain.` : ""}${facts.steerWaits ? " A steer waits for its next turn, so only an interrupt reaches this one." : " You can steer or interrupt it."}`,
   "long-turn": (facts) =>
     `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" has been on one turn for ${facts.hours} hours.${facts.job ? ` Its background job runs since ${isoOf(facts.job.since)}: ${facts.job.command}. A running job shows the job works, not the turn.` : ""}${openCallsText(facts.calls)}`,
   "steer-unread": (facts) =>

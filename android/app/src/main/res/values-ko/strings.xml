@@ -1640,6 +1640,10 @@
     <string name="crewmatePlan">계획</string>
     <string name="crewmateProgress">진행 상황</string>
     <string name="crewmateQueued">대기 중</string>
+    <plurals name="crewmateQuietShortening">
+        <item quantity="other">%1$s분 동안 조용해요. 멈췄을 수 있어요. 대화를 줄이는 중이며 시도가 계속되고 있어요</item>
+    </plurals>
+    <string name="crewmateQuietShorteningUnread">%1$s. 읽지 않은 지시: %2$s</string>
     <string name="crewmateReport">보고</string>
     <string name="crewmateRoutedAgain">%1$s이(가) 설정의 어떤 수준에도 없어서 이 작업은 이제 %2$s을(를) 사용합니다</string>
     <string name="crewmateRunning">실행 중…</string>

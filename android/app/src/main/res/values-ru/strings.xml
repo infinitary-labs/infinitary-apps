@@ -1847,6 +1847,13 @@
     <string name="crewmatePlan">План</string>
     <string name="crewmateProgress">Прогресс</string>
     <string name="crewmateQueued">в очереди</string>
+    <plurals name="crewmateQuietShortening">
+        <item quantity="one">нет событий %1$s минуту; возможно, завис; сокращает разговор, попытки ещё идут</item>
+        <item quantity="few">нет событий %1$s минуты; возможно, завис; сокращает разговор, попытки ещё идут</item>
+        <item quantity="many">нет событий %1$s минут; возможно, завис; сокращает разговор, попытки ещё идут</item>
+        <item quantity="other">нет событий %1$s минуты; возможно, завис; сокращает разговор, попытки ещё идут</item>
+    </plurals>
+    <string name="crewmateQuietShorteningUnread">%1$s; непрочитанные указания: %2$s</string>
     <string name="crewmateReport">Отчёт</string>
     <string name="crewmateRoutedAgain">Модели %1$s больше нет ни на одном уровне в Настройках, поэтому эта задача теперь использует модель %2$s</string>
     <string name="crewmateRunning">выполняется…</string>

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "codex-summaries-over-http",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A busy computer can shorten a ChatGPT conversation",
+      "body": "Summaries from ChatGPT models now arrive in a way a busy computer can keep up with, so shortening a long conversation no longer loses the summary and starts over. If every attempt still fails, the crewmate continues in a new conversation the next time something wakes it.",
+      "picture": {
+        "dark": "codex-summaries-over-http-dark.webp",
+        "light": "codex-summaries-over-http-light.webp",
+        "alt": "A task's Activity: quiet while its conversation is being shortened, then continued in a new one because the conversation was full."
+      },
+      "noDocsSite": "No docs site page describes how a conversation is summarized.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

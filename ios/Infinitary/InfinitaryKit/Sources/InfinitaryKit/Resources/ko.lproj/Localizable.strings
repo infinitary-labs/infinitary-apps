@@ -1431,6 +1431,7 @@
 "crewmatePlan" = "계획";
 "crewmateProgress" = "진행 상황";
 "crewmateQueued" = "대기 중";
+"crewmateQuietShorteningUnread" = "%1$@. 읽지 않은 지시: %2$@";
 "crewmateReport" = "보고";
 "crewmateRoutedAgain" = "%1$@이(가) 설정의 어떤 수준에도 없어서 이 작업은 이제 %2$@을(를) 사용합니다";
 "crewmateRunning" = "실행 중…";

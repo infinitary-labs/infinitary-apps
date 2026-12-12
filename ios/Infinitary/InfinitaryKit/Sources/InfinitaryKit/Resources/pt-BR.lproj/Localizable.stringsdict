@@ -1245,6 +1245,24 @@
       <string>A mensagem para %2$@ foi guardada, mas %1$ld imagens depois das quatro primeiras não chegaram à sua pasta. Envie-as de novo se forem necessárias.</string>
     </dict>
   </dict>
+  <key>crewmateQuietShortening</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>sem atividade há %1$ld minuto; pode estar travado; está encurtando a conversa, as tentativas continuam</string>
+      <key>many</key>
+      <string>sem atividade há %1$ld de minutos; pode estar travado; está encurtando a conversa, as tentativas continuam</string>
+      <key>other</key>
+      <string>sem atividade há %1$ld minutos; pode estar travado; está encurtando a conversa, as tentativas continuam</string>
+    </dict>
+  </dict>
   <key>devicesCarryStayed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

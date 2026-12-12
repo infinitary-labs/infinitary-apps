@@ -1383,6 +1383,26 @@
       <string>Сообщение члену экипажа %2$@ сохранено, но %1$ld изображения сверх первых четырёх не попали в его папку. Отправьте их ещё раз, если они нужны.</string>
     </dict>
   </dict>
+  <key>crewmateQuietShortening</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>нет событий %1$ld минуту; возможно, завис; сокращает разговор, попытки ещё идут</string>
+      <key>few</key>
+      <string>нет событий %1$ld минуты; возможно, завис; сокращает разговор, попытки ещё идут</string>
+      <key>many</key>
+      <string>нет событий %1$ld минут; возможно, завис; сокращает разговор, попытки ещё идут</string>
+      <key>other</key>
+      <string>нет событий %1$ld минуты; возможно, завис; сокращает разговор, попытки ещё идут</string>
+    </dict>
+  </dict>
   <key>devicesCarryStayed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

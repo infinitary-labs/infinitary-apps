@@ -1640,6 +1640,10 @@
     <string name="crewmatePlan">计划</string>
     <string name="crewmateProgress">进度</string>
     <string name="crewmateQueued">排队中</string>
+    <plurals name="crewmateQuietShortening">
+        <item quantity="other">已 %1$s 分钟没有动静；可能卡住了；正在缩短对话，仍在尝试</item>
+    </plurals>
+    <string name="crewmateQuietShorteningUnread">%1$s；未读指示：%2$s</string>
     <string name="crewmateReport">汇报</string>
     <string name="crewmateRoutedAgain">%1$s 已不在设置中的任何级别里，所以这个任务现在改用 %2$s</string>
     <string name="crewmateRunning">运行中…</string>

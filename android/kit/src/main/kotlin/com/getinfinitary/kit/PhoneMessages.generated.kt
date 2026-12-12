@@ -1505,6 +1505,8 @@ object PhoneMessages {
     fun `crewmatePlan`(): String = PhoneWords.format("crewmatePlan", listOf())
     fun `crewmateProgress`(): String = PhoneWords.format("crewmateProgress", listOf())
     fun `crewmateQueued`(): String = PhoneWords.format("crewmateQueued", listOf())
+    fun `crewmateQuietShortening`(`count`: Int): String = PhoneWords.format("crewmateQuietShortening", listOf(`count`), count = `count`)
+    fun `crewmateQuietShorteningUnread`(`quiet`: String, `steers`: String): String = PhoneWords.format("crewmateQuietShorteningUnread", listOf(`quiet`, `steers`))
     fun `crewmateReport`(): String = PhoneWords.format("crewmateReport", listOf())
     fun `crewmateRoutedAgain`(`left`: String, `model`: String): String = PhoneWords.format("crewmateRoutedAgain", listOf(`left`, `model`))
     fun `crewmateRunning`(): String = PhoneWords.format("crewmateRunning", listOf())

@@ -1431,6 +1431,7 @@
 "crewmatePlan" = "الخطة";
 "crewmateProgress" = "التقدّم";
 "crewmateQueued" = "في قائمة الانتظار";
+"crewmateQuietShorteningUnread" = "%1$@؛ توجيهات غير مقروءة: %2$@";
 "crewmateReport" = "التقرير";
 "crewmateRoutedAgain" = "لم يعد %1$@ في أي مستوى في الإعدادات، لذا تستخدم هذه المهمة الآن %2$@";
 "crewmateRunning" = "قيد التشغيل…";

@@ -61,6 +61,11 @@
   "crewmatePlan": "プラン",
   "crewmateProgress": "進捗",
   "crewmateQueued": "待機中",
+  "crewmateQuietShortening": {
+    "plural": "count",
+    "other": "{count}分間反応がありません。止まっている可能性があります。会話を短縮中で、試行はまだ続いています"
+  },
+  "crewmateQuietShorteningUnread": "{quiet}。未読の指示: {steers}",
   "crewmateReport": "報告",
   "crewmateRoutedAgain": "{left} は設定のどのレベルにもなくなったため、このタスクは今後 {model} を使います",
   "crewmateRunning": "実行中…",

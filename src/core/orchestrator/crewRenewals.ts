@@ -16,15 +16,15 @@ import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMove
  */
 export const CONTEXT_CONTINUE_TEXT =
   "Carry on with your task from where its record shows it stands.";
-/** The task's timeline line when a new conversation replaces one over the model's context limit. */
+/** The task's timeline line when a new conversation replaces one a full one (`contextSpent`, or an overflow). */
 const CONTEXT_RENEWED_NOTE =
-  "its conversation reached the model's context limit, so it continues in a new one; the earlier one is kept";
+  "its conversation was full, so it continues in a new one; the earlier one is kept";
 
 /**
  * A crewmate's conversation let go for a fresh one (docs/inbox.md, "Stuck at
  * its provider"; docs/firstmate-runaway-hardening.md, "Conversation length"):
  * the first mate told once of a task stuck at its provider, its `unstick`
- * answer, and a conversation over the model's context limit renewed so the
+ * answer, and a full conversation renewed so the
  * task carries on. The fresh conversation's turn runs through `CrewTurns`;
  * shares the crew's state through `CrewCore`.
  */
@@ -144,7 +144,7 @@ export class CrewRenewals {
    * unstick): `restart` lets the conversation go and opens a fresh one told
    * why, which serves its brief and the kept guidance; `move` moves it to
    * the app's pick off the provider that refused it. A task whose
-   * conversation is over the model's context limit (`contextSpent`) takes
+   * conversation is full (`contextSpent`) takes
    * `restart` too. A `move` that carries the provider's refusal, as the
    * first mate read it in the crewmate's report, moves the task whether or
    * not it is stuck, and holds the account it ran on (`moveOffRefused`).
@@ -166,7 +166,15 @@ export class CrewRenewals {
         text: `A provider's refusal goes with unstick move, which moves ${handle} off that provider; nothing changed.`,
       };
     if (words) return this.moveOffRefused(record, words);
-    const full = how === "restart" && this.core.tasks.get(taskId)?.contextSpent === true;
+    if (TaskService.isClosed(record)) {
+      this.core.sessions.fullConversations.delete(record.sessionFile ?? "");
+      // i18n-exempt: a tool answer served to the agent, not shown to a person
+      return { ok: false, text: `${handle} is closed, so nothing changed.` };
+    }
+    const full =
+      how === "restart" &&
+      (this.core.tasks.get(taskId)?.contextSpent === true ||
+        this.core.sessions.fullConversations.has(record.sessionFile ?? ""));
     if (!full && !this.core.options.inbox.stuck(taskId))
       return { ok: false, text: `${handle} is not stuck at its provider, so nothing changed.` };
     if (how === "move") {
@@ -328,7 +336,7 @@ export class CrewRenewals {
   }
 
   /**
-   * A conversation over the model's context limit is let go, and the
+   * A full conversation is let go, and the
    * crewmate opens a fresh one through the restart path, which tells it why
    * and serves its brief and where the earlier transcript is kept. It runs
    * for two callers: a turn the limit failed in a conversation that is not
@@ -375,7 +383,7 @@ export class CrewRenewals {
             task: { id: task.id, title: task.title },
             crewmate: task.crewmate,
             error: capWithOverflow(
-              `its conversation reached the model's context limit, and a new one could not open: ${message}`,
+              `its conversation was full, and a new one could not open: ${message}`,
               "turn-error",
             ),
           },

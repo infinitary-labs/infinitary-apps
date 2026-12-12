@@ -1245,6 +1245,24 @@
       <string>Le message pour %2$@ est conservé, mais %1$ld images après les quatre premières n’ont pas atteint son dossier. Renvoyez-les si elles sont utiles.</string>
     </dict>
   </dict>
+  <key>crewmateQuietShortening</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>silencieux depuis %1$ld minute ; peut-être bloqué ; sa conversation est en cours de raccourcissement, les tentatives continuent</string>
+      <key>many</key>
+      <string>silencieux depuis %1$ld de minutes ; peut-être bloqué ; sa conversation est en cours de raccourcissement, les tentatives continuent</string>
+      <key>other</key>
+      <string>silencieux depuis %1$ld minutes ; peut-être bloqué ; sa conversation est en cours de raccourcissement, les tentatives continuent</string>
+    </dict>
+  </dict>
   <key>devicesCarryStayed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

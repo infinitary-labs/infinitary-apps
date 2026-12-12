@@ -1431,6 +1431,7 @@
 "crewmatePlan" = "План";
 "crewmateProgress" = "Прогресс";
 "crewmateQueued" = "в очереди";
+"crewmateQuietShorteningUnread" = "%1$@; непрочитанные указания: %2$@";
 "crewmateReport" = "Отчёт";
 "crewmateRoutedAgain" = "Модели %1$@ больше нет ни на одном уровне в Настройках, поэтому эта задача теперь использует модель %2$@";
 "crewmateRunning" = "выполняется…";

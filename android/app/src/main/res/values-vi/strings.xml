@@ -1640,6 +1640,10 @@
     <string name="crewmatePlan">Kế hoạch</string>
     <string name="crewmateProgress">Tiến độ</string>
     <string name="crewmateQueued">đang xếp hàng</string>
+    <plurals name="crewmateQuietShortening">
+        <item quantity="other">im lặng %1$s phút; có thể bị kẹt; đang rút gọn cuộc trò chuyện, các lần thử vẫn đang chạy</item>
+    </plurals>
+    <string name="crewmateQuietShorteningUnread">%1$s; chỉ dẫn chưa đọc: %2$s</string>
     <string name="crewmateReport">Báo cáo</string>
     <string name="crewmateRoutedAgain">%1$s không còn nằm ở mức nào trong Cài đặt nữa, nên tác vụ này hiện dùng %2$s</string>
     <string name="crewmateRunning">đang chạy…</string>

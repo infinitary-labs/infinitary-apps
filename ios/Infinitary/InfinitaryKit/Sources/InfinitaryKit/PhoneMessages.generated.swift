@@ -1505,6 +1505,8 @@ public enum PhoneMessages {
     public static func `crewmatePlan`() -> String { PhoneWords.format("crewmatePlan", []) }
     public static func `crewmateProgress`() -> String { PhoneWords.format("crewmateProgress", []) }
     public static func `crewmateQueued`() -> String { PhoneWords.format("crewmateQueued", []) }
+    public static func `crewmateQuietShortening`(`count`: Int) -> String { PhoneWords.format("crewmateQuietShortening", [`count`]) }
+    public static func `crewmateQuietShorteningUnread`(`quiet`: String, `steers`: String) -> String { PhoneWords.format("crewmateQuietShorteningUnread", [`quiet`, `steers`]) }
     public static func `crewmateReport`() -> String { PhoneWords.format("crewmateReport", []) }
     public static func `crewmateRoutedAgain`(`left`: String, `model`: String) -> String { PhoneWords.format("crewmateRoutedAgain", [`left`, `model`]) }
     public static func `crewmateRunning`() -> String { PhoneWords.format("crewmateRunning", []) }
@@ -8909,6 +8911,8 @@ extension PhoneWords {
         "crewmatePlan": [],
         "crewmateProgress": [],
         "crewmateQueued": [],
+        "crewmateQuietShortening": ["count"],
+        "crewmateQuietShorteningUnread": ["quiet", "steers"],
         "crewmateReport": [],
         "crewmateRoutedAgain": ["left", "model"],
         "crewmateRunning": [],
@@ -14880,6 +14884,7 @@ extension PhoneWords {
         "crewmateEarlier": "count",
         "crewmateMoreLines": "count",
         "crewmatePicturesMissing": "count",
+        "crewmateQuietShortening": "count",
         "devicesCarryStayed": "count",
         "devicesHomeLeftNothing": "count",
         "devicesHomeLeftRunning": "count",

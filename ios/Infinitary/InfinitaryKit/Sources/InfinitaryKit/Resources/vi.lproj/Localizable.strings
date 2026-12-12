@@ -1431,6 +1431,7 @@
 "crewmatePlan" = "Kế hoạch";
 "crewmateProgress" = "Tiến độ";
 "crewmateQueued" = "đang xếp hàng";
+"crewmateQuietShorteningUnread" = "%1$@; chỉ dẫn chưa đọc: %2$@";
 "crewmateReport" = "Báo cáo";
 "crewmateRoutedAgain" = "%1$@ không còn nằm ở mức nào trong Cài đặt nữa, nên tác vụ này hiện dùng %2$@";
 "crewmateRunning" = "đang chạy…";

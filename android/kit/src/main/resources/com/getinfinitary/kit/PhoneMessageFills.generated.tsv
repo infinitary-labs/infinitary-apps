@@ -1499,6 +1499,8 @@ crewmatePlaceholderWorking
 crewmatePlan		
 crewmateProgress		
 crewmateQueued		
+crewmateQuietShortening	count	count
+crewmateQuietShorteningUnread	quiet,steers	
 crewmateReport		
 crewmateRoutedAgain	left,model	
 crewmateRunning		

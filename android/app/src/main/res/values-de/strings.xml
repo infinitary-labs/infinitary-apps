@@ -1709,6 +1709,11 @@
     <string name="crewmatePlan">Plan</string>
     <string name="crewmateProgress">Fortschritt</string>
     <string name="crewmateQueued">eingereiht</string>
+    <plurals name="crewmateQuietShortening">
+        <item quantity="one">seit %1$s Minute still; hängt vielleicht; kürzt gerade seine Unterhaltung, Versuche laufen noch</item>
+        <item quantity="other">seit %1$s Minuten still; hängt vielleicht; kürzt gerade seine Unterhaltung, Versuche laufen noch</item>
+    </plurals>
+    <string name="crewmateQuietShorteningUnread">%1$s; ungelesene Lenkhinweise: %2$s</string>
     <string name="crewmateReport">Bericht</string>
     <string name="crewmateRoutedAgain">%1$s ist in den Einstellungen auf keiner Stufe mehr, deshalb nutzt diese Aufgabe jetzt %2$s</string>
     <string name="crewmateRunning">läuft …</string>

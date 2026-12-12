@@ -1,6 +1,7 @@
 import { resolve as resolvePath } from "node:path";
 import type { FmEvent } from "@shared/events";
 import { reportSummary } from "@shared/feed";
+import { said, saidLine, saidPart } from "@shared/i18n/said";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { cutText } from "@shared/textCut";
 import { interruptedJobNote } from "../bootRecovery";
@@ -35,7 +36,7 @@ import { RunWatcher } from "./runWatch";
 import { TAG_LOOK_MS } from "./tagWaits";
 import { ModelWaitError, NotAcceptedError } from "./taskMoves";
 import type { Ticker } from "./ticker";
-import { afterAttempts, type OpenCallFact } from "./turnWakes";
+import { afterAttempts, callFact, isShortening, type OpenCallFact } from "./turnWakes";
 import {
   guidanceOf,
   laneText,
@@ -613,6 +614,13 @@ export class CrewWatch {
     const ids = this.core.turns.deliverRows(taskId, due);
     try {
       const resumed = await this.core.sessions.resumeTask(taskId);
+      // Asked of what opened, not the record: the lane may pick another transcript. A full one
+      // takes no words; its rows go back unspent to the conversation that replaces it.
+      if (resumed.contextSpent) {
+        this.core.options.inbox.reparkUndelivered(ids);
+        this.core.turns.deliverPendingToTask(resumed);
+        return;
+      }
       void this.core.turns.runTurn(resumed, laneTurnText(due), ids, pictures.images, {
         rows: due,
       });
@@ -925,7 +933,10 @@ export class CrewWatch {
       .map((call) => {
         const at = requests.findIndex((request) => request.tool === call.tool);
         const step = at >= 0 ? requests.splice(at, 1)[0]?.step : undefined;
-        return { tool: call.tool, since: call.since, ...(step ? { step } : {}) };
+        return callFact(
+          { tool: call.tool, since: call.since, ...(step ? { step } : {}) },
+          task.session?.modelRef()?.provider,
+        );
       });
   }
 
@@ -1029,11 +1040,20 @@ export class CrewWatch {
           ? [`${unread.length} steer${unread.length === 1 ? "" : "s"} unread`]
           : []),
       ];
-      this.core.options.tasks.note(
-        task.id,
-        `quiet for ${minutes} minutes; may be stuck${waits.length > 0 ? `; ${waits.join("; ")}` : ""}`,
-        { news: true },
-      );
+      if (isShortening(calls)) {
+        const quiet = saidPart("crewmateQuietShortening", { count: minutes });
+        const line = saidLine(
+          unread.length > 0
+            ? said("crewmateQuietShorteningUnread", { quiet, steers: String(unread.length) })
+            : said("crewmateQuietShortening", { count: minutes }),
+        );
+        this.core.options.tasks.note(task.id, line.text, { news: true, data: { said: line.said } });
+      } else
+        this.core.options.tasks.note(
+          task.id,
+          `quiet for ${minutes} minutes; may be stuck${waits.length > 0 ? `; ${waits.join("; ")}` : ""}`,
+          { news: true },
+        );
       this.core.routeCrewEvent(
         task.id,
         {

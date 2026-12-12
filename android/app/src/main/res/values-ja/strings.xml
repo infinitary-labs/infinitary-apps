@@ -1640,6 +1640,10 @@
     <string name="crewmatePlan">プラン</string>
     <string name="crewmateProgress">進捗</string>
     <string name="crewmateQueued">待機中</string>
+    <plurals name="crewmateQuietShortening">
+        <item quantity="other">%1$s分間反応がありません。止まっている可能性があります。会話を短縮中で、試行はまだ続いています</item>
+    </plurals>
+    <string name="crewmateQuietShorteningUnread">%1$s。未読の指示: %2$s</string>
     <string name="crewmateReport">報告</string>
     <string name="crewmateRoutedAgain">%1$s は設定のどのレベルにもなくなったため、このタスクは今後 %2$s を使います</string>
     <string name="crewmateRunning">実行中…</string>

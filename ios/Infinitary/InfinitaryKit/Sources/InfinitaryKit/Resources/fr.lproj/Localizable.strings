@@ -1431,6 +1431,7 @@
 "crewmatePlan" = "Plan";
 "crewmateProgress" = "Avancement";
 "crewmateQueued" = "en attente";
+"crewmateQuietShorteningUnread" = "%1$@ ; consignes d’orientation non lues : %2$@";
 "crewmateReport" = "Rapport";
 "crewmateRoutedAgain" = "%1$@ n’est plus dans aucun niveau des Réglages, donc cette tâche utilise désormais %2$@";
 "crewmateRunning" = "en cours…";

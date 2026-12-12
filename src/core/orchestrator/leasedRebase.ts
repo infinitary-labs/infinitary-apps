@@ -4,6 +4,18 @@ import { join } from "node:path";
 import { pushBatch } from "../batches/combine";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
 
+// i18n-exempt: every answer below is served to the crewmate in the merge answer, never shown to a person
+const WORDS = {
+  unread: (branch: string, base: string, why: string) =>
+    `could not read ${branch} and ${base} from origin: ${why}`,
+  moved: (branch: string) => WORDS.moved(branch),
+  notBehind: (branch: string, base: string) => WORDS.notBehind(branch, base),
+  conflicts: (branch: string, base: string, why: string) =>
+    `${branch} does not rebase onto ${base} cleanly: ${why}`,
+  movedDuring: (branch: string) => WORDS.movedDuring(branch),
+  unknown: (branch: string) => WORDS.unknown(branch),
+} as const;
+
 /** The rebase did not run or did not land: nothing was written where the project lives. */
 export class RebaseRefused extends Error {
   constructor(message: string) {
@@ -48,26 +60,22 @@ export async function leasedRebase(input: {
       `+refs/heads/${branch}:${headRef}`,
       `+refs/heads/${base}:${baseRef}`,
     ]).catch((caught: unknown) => {
-      throw new RebaseRefused(
-        `could not read ${branch} and ${base} from origin: ${message(caught)}`,
-      );
+      throw new RebaseRefused(WORDS.unread(branch, base, message(caught)));
     });
     if ((await git(repoDir, ["rev-parse", headRef])).trim() !== expectedHead)
-      throw new RebaseRefused(
-        `${branch} is no longer at the checked version, so nothing was rebased`,
-      );
+      throw new RebaseRefused(WORDS.moved(branch));
     const behind = await git(repoDir, ["merge-base", "--is-ancestor", baseRef, expectedHead]).then(
       () => false,
       () => true,
     );
-    if (!behind) throw new RebaseRefused(`${branch} is not behind ${base}, so nothing was rebased`);
+    if (!behind) throw new RebaseRefused(WORDS.notBehind(branch, base));
     await git(repoDir, ["worktree", "add", "--quiet", "--detach", dir, expectedHead]);
     added = true;
     try {
       await git(dir, [...APP_GIT_IDENTITY, "rebase", "--quiet", "--no-verify", baseRef]);
     } catch (caught) {
       await git(dir, ["rebase", "--abort"]).catch(() => undefined);
-      throw new RebaseRefused(`${branch} does not rebase onto ${base} cleanly: ${message(caught)}`);
+      throw new RebaseRefused(WORDS.conflicts(branch, base, message(caught)));
     }
     const headSha = (await git(dir, ["rev-parse", "HEAD"])).trim();
     try {
@@ -79,10 +87,8 @@ export async function leasedRebase(input: {
       );
       if (there === headSha) return { headSha };
       if (there === expectedHead || /stale info|rejected/i.test(message(caught)))
-        throw new RebaseRefused(`${branch} moved while it was rebased, so nothing was written`);
-      throw new RebaseUncertain(
-        `the update of ${branch} may have landed; read it again, never send it again`,
-      );
+        throw new RebaseRefused(WORDS.movedDuring(branch));
+      throw new RebaseUncertain(WORDS.unknown(branch));
     }
     return { headSha };
   } finally {

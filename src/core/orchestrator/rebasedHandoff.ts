@@ -15,11 +15,9 @@ export function rebaseEligible(
   forge: Forge,
   pull: ForgePull,
   head: string,
-  own: boolean,
   repoDir: string | undefined,
 ): boolean {
   return (
-    own &&
     forge.rebasesBehind === true &&
     repoDir !== undefined &&
     pull.readiness === "behind" &&
@@ -43,16 +41,49 @@ export function rebaseEligible(
  * `recorded` is a merge request that already left under this approval (the
  * 405 path): its attempt exists, so the look records nothing more.
  */
-export async function rebasedHandoff(input: {
+export type RebaseContext = {
   forge: Forge;
   change: ForgeChange;
-  pull: ForgePull;
-  repoDir: string;
-  recorded: boolean;
+  /** The project's folder, set only for the task's own change. */
+  repoDir: string | undefined;
+  pullOf(forge: Forge, number: number): Promise<ForgePull>;
   guard: MergeGuard | undefined;
   boundary: MergeBoundary | undefined;
   rebase?: typeof leasedRebase;
-}): Promise<MergeAttempt> {
+};
+
+/** What a rebase of the task's own change needs, read from the merge in flight. */
+export function rebaseContext(
+  context: {
+    pullOf(forge: Forge, number: number): Promise<ForgePull>;
+    options: { rebase?: typeof leasedRebase };
+  },
+  fields: Omit<RebaseContext, "pullOf" | "rebase">,
+): RebaseContext {
+  return {
+    ...fields,
+    pullOf: (forge, number) => context.pullOf(forge, number),
+    rebase: context.options.rebase,
+  };
+}
+
+/** The project's folder, where this Mac's git reads a task's branch; undefined when it is unavailable. */
+export function rebaseHome(
+  context: {
+    projectDir(repoId: string | null | undefined, repoDir: string | null | undefined): string;
+  },
+  record: { repoId?: string | null; repoDir?: string | null },
+): string | undefined {
+  try {
+    return context.projectDir(record.repoId, record.repoDir);
+  } catch {
+    return undefined;
+  }
+}
+
+export async function rebasedHandoff(
+  input: RebaseContext & { pull: ForgePull; recorded: boolean },
+): Promise<MergeAttempt> {
   const { forge, change, pull, guard, boundary } = input;
   const head = guard?.head ?? change.headSha;
   const earlier = guard?.unresolved?.();
@@ -68,7 +99,7 @@ export async function rebasedHandoff(input: {
   const label = forge.label(change);
   try {
     const rebased = await (input.rebase ?? leasedRebase)({
-      repoDir: input.repoDir,
+      repoDir: input.repoDir as string,
       branch: change.branch,
       base: pull.base as string,
       expectedHead: head,
@@ -115,31 +146,12 @@ export async function rebasedHandoff(input: {
  */
 export async function rebasedAfter405(
   caught: unknown,
-  input: {
-    forge: Forge;
-    change: ForgeChange;
-    own: boolean;
-    repoDir: string | undefined;
-    pullOf(forge: Forge, number: number): Promise<ForgePull>;
-    guard: MergeGuard | undefined;
-    boundary: MergeBoundary | undefined;
-    rebase?: typeof leasedRebase;
-  },
+  input: RebaseContext,
 ): Promise<MergeAttempt | undefined> {
   const { forge, change } = input;
   if (!(caught instanceof ForgeMergeRefusal) || caught.status !== 405) return undefined;
   if (change.number === undefined) return undefined;
   const pull = await input.pullOf(forge, change.number).catch(() => undefined);
-  if (!pull || !rebaseEligible(forge, pull, change.headSha, input.own, input.repoDir))
-    return undefined;
-  return rebasedHandoff({
-    forge,
-    change,
-    pull,
-    repoDir: input.repoDir as string,
-    recorded: true,
-    guard: input.guard,
-    boundary: input.boundary,
-    rebase: input.rebase,
-  });
+  if (!pull || !rebaseEligible(forge, pull, change.headSha, input.repoDir)) return undefined;
+  return rebasedHandoff({ ...input, pull, recorded: true });
 }

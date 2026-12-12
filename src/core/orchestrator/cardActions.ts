@@ -36,10 +36,11 @@ import { SECRET_ASK_CARD_WORDS, SECRET_USE_CARD, secretRowsProblem } from "@shar
 import type { TaskBrowserHandle } from "@shared/taskBrowser";
 import { ACTION_VALUE_MAX_BYTES } from "../../shared/plugins/bridge";
 import { askedFromAView, askingViewLists } from "../askedFromAView";
-import { THROUGH_THE_COMMAND, throughNow } from "../askedFromTheCommand";
+import { askedFromTheCommand, THROUGH_THE_COMMAND, throughNow } from "../askedFromTheCommand";
 import { keepFiles, keepImages } from "../attachments";
 import { browserPolicyResult, isOpenBrowser } from "../browser/browserPolicy";
 import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
+import { CARD_DRAFTS_CHANGE } from "../connection/cardCompatibility";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { IntegrationAskTaken } from "../integrations";
 import { type MessageFile, withKeptFiles, withPastedFiles } from "../overflow";
@@ -172,7 +173,7 @@ export class CardActions {
   ): CardThread {
     const reply: Exclude<typeof payload, string> =
       typeof payload === "string" ? { text: payload } : payload;
-    return this.replyToCard(
+    const thread = this.replyToCard(
       cardId,
       reply.text ?? "",
       reply.images,
@@ -184,6 +185,12 @@ export class CardActions {
       projectFilter,
       reply.attachedFiles,
     );
+    // A window or the phone sends its card field whole and empties it. The
+    // captain's command sends words typed elsewhere, and a view that keeps no
+    // drafts sent a field of its own, so the field the draft keeps stays.
+    if (!askedFromTheCommand() && (!askedFromAView() || askingViewLists(CARD_DRAFTS_CHANGE)))
+      this.core.options.emptyCardField?.(thread.cardId);
+    return thread;
   }
 
   /**

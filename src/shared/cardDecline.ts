@@ -1,5 +1,6 @@
 import { DECLINE_ACTION_ID, DECLINE_LABEL } from "./cardLeave.ts";
 import { type Card, type CardAction, cardPresentation, mergeEffectOf } from "./cards.ts";
+import { readMergeCardOp } from "./mergeCardOps.ts";
 
 /**
  * The app's Decline on a decision (INF-3108): a first mate's or crewmate's
@@ -12,7 +13,11 @@ import { type Card, type CardAction, cardPresentation, mergeEffectOf } from "./c
 export function appDeclineOf(card: Pick<Card, "author" | "actions">): CardAction | undefined {
   if (cardPresentation(card) !== "decision") return undefined;
   const ownWayOut = card.actions.some(
-    (action) => action.declines || action.id === DECLINE_ACTION_ID || mergeEffectOf(action),
+    (action) =>
+      action.declines ||
+      action.id === DECLINE_ACTION_ID ||
+      mergeEffectOf(action) ||
+      readMergeCardOp(action.effect)?.kind === "defer",
   );
   if (ownWayOut) return undefined;
   return { id: DECLINE_ACTION_ID, label: DECLINE_LABEL, variant: "ghost", declines: true };

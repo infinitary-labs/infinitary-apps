@@ -164,6 +164,11 @@ type Built = {
   actionId: string;
   /** What a press on the app's integration approval card carries beside its choice. */
   gesture?: { id: string; offerId?: string };
+  /**
+   * The button of the confirmation the app raises for this press, as for a
+   * merge card's Discard (issue #467), pressed next with an empty field.
+   */
+  confirm?: string;
 };
 
 /** A crewmate's request card for its browser, the host's saved sign-in on it when `saved`. */
@@ -316,7 +321,7 @@ const KINDS: { name: string; reader: Reader; build: () => Promise<Built> }[] = [
         ],
       });
       await h.endTurn();
-      return { ...h, cardId: h.openCard().id, actionId: "discard" };
+      return { ...h, cardId: h.openCard().id, actionId: "discard", confirm: "confirm-discard" };
     },
   },
   {
@@ -600,6 +605,15 @@ describe("words typed beside a card button reach exactly one reader, once", () =
     );
     await tick();
     await tick();
+    if (h.confirm) {
+      const asked = h.supervisor.cards
+        .snapshot()
+        .find((card) => card.author === "host" && card.taskId === taskId);
+      expect(asked?.actions.map((action) => action.id)).toContain(h.confirm);
+      h.supervisor.cardActions.act(asked?.id ?? "", h.confirm);
+      await tick();
+      await tick();
+    }
     listening();
     const heard = {
       firstmate: h.ops.slice(before).filter((line) => line.includes(words)).length,

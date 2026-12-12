@@ -389,7 +389,7 @@ export class MergeReviews {
       };
     }
     if (review.skips) return this.mergeSkippingRules(taskId, review, guard);
-    // A merge GitHub refused because the main branch moved is tried again
+    // A merge refused with a `ForgeBaseMoved` is tried again
     // as the task's own merge is (`ChangeMerge.merge`): each try reads the
     // pull request until GitHub decides, and sends only where it may merge.
     let attempt = await this.mergeNamed(taskId, review, guard);
@@ -666,8 +666,8 @@ export class MergeReviews {
 
   /**
    * Re-read a review's pull request. `ok` means it still matches and may
-   * merge. At the captain's click, or before a merge GitHub refused because
-   * the main branch moved is sent again (`click`), a pull request GitHub has
+   * merge. At the captain's click, or before a merge refused with a
+   * `ForgeBaseMoved` is sent again (`click`), a pull request GitHub has
    * not decided on yet is read again until it decides (`readDecided`).
    */
   private async readReviewTarget(
@@ -797,7 +797,7 @@ export class MergeReviews {
    * names, read again by its number, sent once at the reviewed version (or
    * the version a declared repair carried the approval to). A story
    * published on that pull request must still be the published one.
-   * `settle` follows a refusal because the main branch moved.
+   * `settle` follows a `ForgeBaseMoved` refusal.
    */
   private async mergeNamed(
     taskId: string,

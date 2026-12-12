@@ -53,6 +53,10 @@ struct PhoneAddressSheet: View {
                 .textFieldStyle(.phone).keyboardType(.numberPad)
                 .onSubmit(submit)
                 .accessibilityIdentifier("ssh-port")
+            if let problem = model.addressProblem {
+                Text(problem).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
+                    .accessibilityIdentifier("ssh-problem")
+            }
             onThisNetwork
             PhoneChoiceRow {
                 Button(PhoneMessages.phoneCommonContinue(), action: submit).buttonStyle(PhoneChoiceStyle(.primary))
@@ -125,7 +129,11 @@ struct PhoneAddressSheet: View {
         port = computer.port == 22 ? "" : String(computer.port)
     }
 
-    private func submit() { if !address.isEmpty { model.joinByAddress(address, port: port) } }
+    private func submit() {
+        guard !address.isEmpty else { return }
+        model.joinByAddress(address, port: port)
+        if model.addressProblem != nil { dismissPhoneKeyboard() }
+    }
 
     // INF-1312: each step says what it has to say, then its reason, then its buttons in one row, the default last.
     @ViewBuilder private func step(_ join: AddressJoin) -> some View {

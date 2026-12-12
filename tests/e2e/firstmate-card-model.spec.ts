@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { type LaunchedApp, launchApp } from "./launch";
-import { resizeWindow } from "./layout";
+import { minimumWindowSize, resizeWindow } from "./layout";
 import { MOCK_MODEL_LABEL, MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
 import { regionShot } from "./pictures";
 import { promptInput } from "./prompt";
@@ -47,7 +47,7 @@ test("the first mate's decision shows its model and applied effort on the home a
       "data-remote-control",
       "in-reach",
     );
-    await resizeWindow(guest.app, guest.page, { width: 940, height: 790 });
+    await resizeWindow(guest.app, guest.page, await minimumWindowSize(guest.app));
     const pairedCard = shownCard(guest.page, FM_SIGN_OFF_CARD_TITLE);
     await expect(pairedCard.locator("[data-model-chip]")).toHaveText(label);
     const author = pairedCard.locator("[data-card-meta]");

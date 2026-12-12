@@ -21,7 +21,6 @@ import {
   type LiveValidation,
   validationConsentWords,
 } from "@shared/liveValidation";
-import { isForkReview } from "@shared/mergeReview";
 import {
   type CaptainAction,
   captainActionResult,
@@ -49,6 +48,7 @@ import { renderFollowupBrief } from "../orchestrator/intentBrief";
 import {
   currentChange,
   placeStories,
+  reviewStoryNumber,
   storyLedgerOf,
   storyLedgers,
   storyNeverSent,
@@ -433,10 +433,8 @@ export class TaskDeliveries {
       record.delivery,
       record.branch,
       branch ?? currentChange(record.delivery, record.branch).branch,
-      record.delivery?.checkTarget &&
-        isForkReview(record.delivery.checkTarget) &&
-        (!branch || branch === record.delivery.checkTarget.branch)
-        ? record.delivery.checkTarget.number
+      !branch || branch === record.delivery?.checkTarget?.branch
+        ? reviewStoryNumber(record.delivery)
         : undefined,
     );
   }
@@ -461,10 +459,8 @@ export class TaskDeliveries {
       const target = branch ?? currentChange(record.delivery, record.branch).branch;
       const ledgers = storyLedgers(record.delivery);
       const forkNumber =
-        record.delivery?.checkTarget &&
-        isForkReview(record.delivery.checkTarget) &&
-        target === record.delivery.checkTarget.branch
-          ? record.delivery.checkTarget.number
+        target === record.delivery?.checkTarget?.branch
+          ? reviewStoryNumber(record.delivery)
           : undefined;
       const previous = storyLedgerOf(record.delivery, record.branch, target, forkNumber);
       const next = {
@@ -505,7 +501,6 @@ export class TaskDeliveries {
         throw new Error(`${to} keeps a story of its own.`);
       if (!storyNeverSent(source))
         throw new Error(`The story of ${from} was sent where the project lives and stays with it.`);
-      const target = record.delivery?.checkTarget;
       this.writer.patch(id, {
         delivery: this.writer.mergeDelivery(
           record,
@@ -516,7 +511,7 @@ export class TaskDeliveries {
             ],
             record.branch,
             currentChange(record.delivery, record.branch).branch,
-            target && isForkReview(target) ? target.number : undefined,
+            reviewStoryNumber(record.delivery),
           ),
         ),
         updatedAt: this.writer.now(),

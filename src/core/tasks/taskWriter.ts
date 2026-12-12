@@ -1,10 +1,14 @@
-import { isForkReview } from "@shared/mergeReview";
 import { deliveryForRecord } from "@shared/repos";
 import type { WorkShape } from "@shared/routingPolicy";
 import type { TaskTime } from "@shared/taskTime";
 import { askedFromTheCommand, THROUGH_THE_COMMAND } from "../askedFromTheCommand";
 import { AskStore } from "../storage/askStore";
-import { currentChange, placeStories, storyLedgers } from "../storage/changeProjection";
+import {
+  currentChange,
+  placeStories,
+  reviewStoryNumber,
+  storyLedgers,
+} from "../storage/changeProjection";
 import type { AppDatabase } from "../storage/db";
 import { ProjectStore } from "../storage/projectStore";
 import {
@@ -529,9 +533,7 @@ export class TaskWriter {
           storyLedgers(delivery),
           record.branch,
           currentChange(delivery, record.branch).branch,
-          delivery.checkTarget && isForkReview(delivery.checkTarget)
-            ? delivery.checkTarget.number
-            : undefined,
+          reviewStoryNumber(delivery),
         ),
       );
     // Kept files own the bytes. CI polls and event rows never copy transcripts.

@@ -27,8 +27,8 @@ import type { PanelCardBodyProps, PanelSource } from "../plugins/contributions";
 import { FrameMount, PANEL_UNRESPONSIVE_LINE } from "../plugins/frames/FrameMount";
 import { windowGesture } from "../plugins/frames/frameActivation";
 import {
-  GESTURE_FOCUS_FRAMES,
   focusFrame,
+  GESTURE_FOCUS_FRAMES,
   whenFrameHoldsFocus,
 } from "../plugins/frames/frameFocus";
 import { describeFocus, noteFrameLink, openFrameLink } from "../plugins/frames/frameLink";

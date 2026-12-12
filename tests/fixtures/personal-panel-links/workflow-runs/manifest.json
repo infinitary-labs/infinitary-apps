@@ -1,0 +1,7 @@
+{
+  "api": 2,
+  "title": "Workflow runs",
+  "placement": { "x": "right", "y": "top" },
+  "cards": { "runs": { "view": "runs", "title": "All workflow runs" } },
+  "header": [{ "id": "runs", "icon": "list", "label": "View all runs", "emits": "runs" }]
+}

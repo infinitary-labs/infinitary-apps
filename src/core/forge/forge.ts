@@ -684,6 +684,14 @@ export interface Forge {
     beforeSend?: () => void,
   ): Promise<MergeAnswer | undefined>;
   /**
+   * Bring a change that is behind its target up to date on the host itself
+   * (GitLab's rebase of a merge request), and answer the version it now
+   * has. That version is new: its checks run again, so nothing merges it
+   * until they pass. Absent on a host whose merge takes a change as it is,
+   * or where the branch is brought up to date in the working copy.
+   */
+  bringUpToDate?(change: ForgeChange): Promise<{ headSha: string }>;
+  /**
    * Whether the host's own merge queue holds this change now. Read, never
    * written: a change the host removed from its queue is not sent again by
    * a retry. Absent on a host whose branches have no merge queue of their own.

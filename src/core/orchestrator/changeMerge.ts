@@ -500,6 +500,15 @@ export class ChangeMerge {
         this.checks.observeReview(taskId, pull);
         const kept = this.options.tasks.get(taskId)?.delivery?.pullReview;
         const held = readinessStop(forge, pull, { head }, kept);
+        if (held && held.stop === "behind" && forge.bringUpToDate) {
+          const rebased = await forge.bringUpToDate(change);
+          return {
+            ok: false,
+            text: `Cannot merge yet: ${forge.label(change)} was behind the main branch, so ${forge.place ?? "the host"} rebased it; it is now at ${rebased.headSha}, its checks run again, and it merges once they pass.`,
+            plain: "it was behind the main branch and has been rebased, so its checks run again",
+            stop: "moved",
+          };
+        }
         if (held) return held;
       }
       // The review this merge's own checks read just now, not the one the card

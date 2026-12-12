@@ -136,6 +136,8 @@ type JobJson = {
 const GITLAB_DEFAULT_PER_PAGE = 20;
 /** The most job pages one pipeline's reading follows (100 per page). */
 const MAX_JOB_PAGES = 5;
+/** The most reads of a merge request while GitLab rebases it. */
+const REBASE_READS = 30;
 /** The most merged-result commits one reading opens to find the head among their parents. */
 const MAX_MERGE_COMMIT_READS = 6;
 
@@ -518,26 +520,39 @@ export class GitLabForge implements Forge {
     const body = change.squashMessage ?? change.body?.trim() ?? "";
     // `sha` is GitLab's guard: the merge is refused (409) if the merge
     // request moved on after its checks were read.
-    let answer = (await this.client.request(
-      "PUT",
-      `${this.mergeRequestPath(iid)}/merge`,
-      // A batch merges without squash, so each change keeps its own commit; a
-      // merge commit, where the project writes one, takes the batch's title.
-      // A rebase merge is the same request: a fast-forward project writes no
-      // merge commit and ignores the message.
-      way === "squash"
-        ? {
-            sha: headSha,
-            squash: true,
-            squash_commit_message: body ? `${title}\n\n${body}` : title,
-          }
-        : {
-            sha: headSha,
-            squash: false,
-            merge_commit_message: body ? `${title}\n\n${body}` : title,
-          },
-      GITLAB_READ_MAX_BYTES,
-    )) as MergeRequestJson | null;
+    let answer = (await this.client
+      .request(
+        "PUT",
+        `${this.mergeRequestPath(iid)}/merge`,
+        // A batch merges without squash, so each change keeps its own commit; a
+        // merge commit, where the project writes one, takes the batch's title.
+        // A rebase merge is the same request: a fast-forward project writes no
+        // merge commit and ignores the message.
+        way === "squash"
+          ? {
+              sha: headSha,
+              squash: true,
+              squash_commit_message: body ? `${title}\n\n${body}` : title,
+            }
+          : {
+              sha: headSha,
+              squash: false,
+              merge_commit_message: body ? `${title}\n\n${body}` : title,
+            },
+        GITLAB_READ_MAX_BYTES,
+      )
+      .catch(async (caught: unknown) => {
+        // A 405 on a request that is behind its target is GitLab asking for a
+        // rebase; the host does it and the new version waits for its checks.
+        if (!(caught instanceof ForgeError) || caught.failure !== "refused") throw caught;
+        const behind = await this.mergeRequest(iid).catch(() => undefined);
+        if (behind?.detailed_merge_status !== "need_rebase") throw caught;
+        const { headSha: rebased } = await this.bringUpToDate(change);
+        throw new ForgeError(
+          "refused",
+          `!${iid} was behind its target, so ${this.place} rebased it; it is now at ${rebased}, its checks run again, and it merges once they pass`,
+        );
+      })) as MergeRequestJson | null;
     const unbound =
       answer?.iid !== iid && (typeof answer?.iid === "number" || answer?.state === "merged");
     if (answer?.state !== "merged" || unbound) {
@@ -582,6 +597,41 @@ export class GitLabForge implements Forge {
       ...(from ? { from } : {}),
       ...(mergedHead ? { mergedHead } : {}),
     };
+  }
+
+  /**
+   * GitLab rebases the merge request itself and answers at once while it
+   * works, so the request is read until it says the rebase ended. The
+   * rebase writes new commits, so the answer is a version whose pipeline has
+   * not run: the caller never merges it.
+   */
+  async bringUpToDate(change: ForgeChange): Promise<{ headSha: string }> {
+    this.requireMaintainer();
+    const iid = numbered(change, this.place);
+    await this.client.request(
+      "PUT",
+      `${this.mergeRequestPath(iid)}/rebase`,
+      undefined,
+      GITLAB_READ_MAX_BYTES,
+    );
+    const gap = this.options.rebaseGapMs ?? 2_000;
+    for (let read = 0; read < REBASE_READS; read += 1) {
+      if (read > 0 && gap > 0) await new Promise((resolve) => setTimeout(resolve, gap));
+      const request = (await this.read(
+        `${this.mergeRequestPath(iid)}?include_rebase_in_progress=true`,
+      )) as (MergeRequestJson & { rebase_in_progress?: boolean }) | null;
+      if (!request || request.iid !== iid) throw unreadable(this.place, `merge request !${iid}`);
+      if (request.rebase_in_progress) continue;
+      if (request.merge_error)
+        throw new ForgeError(
+          "refused",
+          `${this.place} could not rebase !${iid}: ${request.merge_error}`,
+        );
+      if (typeof request.sha === "string" && isFullCommitId(request.sha))
+        return { headSha: request.sha };
+      throw unreadable(this.place, `merge request !${iid}`);
+    }
+    throw new ForgeError("transient", `${this.place} is still rebasing !${iid}`);
   }
 
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {

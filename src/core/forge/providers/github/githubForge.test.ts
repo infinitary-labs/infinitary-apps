@@ -665,37 +665,12 @@ describe("GitHubForge", () => {
   });
 
   it("keeps the same-workflow/event boundaries of a later run's decision (captain F26, FI3-585, INF-4584)", async () => {
-    type Run = {
-      id: number;
-      workflow: number;
-      event: string;
-      status: string;
-      conclusion?: string;
-    };
-    type Check = {
-      id?: number;
-      name: string;
-      status: string;
-      conclusion: string | null;
-      suite?: number;
-    };
+    type Run = { id: number; workflow: number; event: string; status: string };
+    type Check = { name: string; status: string; conclusion: string | null; suite?: number };
     let workflowRuns: Run[] = [];
     let checks: Check[] = [];
     let runsAnswer: { status: number; json: unknown } | undefined;
-    // Run 41's linux-checks job, cancelled before a runner took it.
-    const unstarted = {
-      id: 4100,
-      run_id: 41,
-      status: "completed",
-      conclusion: "cancelled",
-      runner_id: null as number | null,
-      runner_name: null,
-      steps: [] as unknown[],
-    };
     const { forge, seen } = await stub({
-      "GET /repos/octo/meter/actions/runs/41/jobs": () => ({
-        json: { total_count: 1, jobs: [unstarted] },
-      }),
       "GET /repos/octo/meter/commits/feedbeef/check-runs": () => ({
         json: {
           check_runs: checks.map(({ suite, ...run }) =>
@@ -716,7 +691,6 @@ describe("GitHubForge", () => {
               pull_requests: run.event === "pull_request" ? [{ number: 23 }] : [],
               run_number: run.id,
               status: run.status,
-              ...(run.conclusion ? { conclusion: run.conclusion } : {}),
               head_sha: "feedbeef",
             })),
           },
@@ -724,10 +698,8 @@ describe("GitHubForge", () => {
     });
     const change = { number: 23, url: null, branch: "b", headSha: "feedbeef" };
     // Observe the filtered facts through the same summary the app uses, not a returned verdict.
-    const read = async (
-      target: { number?: number; url: null; branch: string; headSha: string } = change,
-    ) => {
-      const facts = await forge.checks(target);
+    const read = async () => {
+      const facts = await forge.checks(change);
       return {
         ...facts,
         overall: checkSnapshotSummary({
@@ -746,20 +718,13 @@ describe("GitHubForge", () => {
       status,
     });
     const check = (suite: number, conclusion: string | null, status = "completed"): Check => ({
-      id: suite * 100,
       name: "linux-checks",
       status,
       conclusion,
       suite: suite * 10,
     });
-    const lint: Check = { name: "lint", status: "completed", conclusion: "success" };
-    const cancelledCi: Run = { ...ci(42), conclusion: "cancelled" };
     const actionsReads = () =>
-      seen.filter(
-        (request) =>
-          request.url.startsWith("/repos/octo/meter/actions/runs") &&
-          !request.url.includes("/jobs"),
-      ).length;
+      seen.filter((request) => request.url.startsWith("/repos/octo/meter/actions/runs")).length;
 
     // Read the workflow list once even without a cancellation: waiting jobs
     // may not have created checks yet.
@@ -795,22 +760,8 @@ describe("GitHubForge", () => {
         { name: "workflow (run 42)", state: "pending" },
       ],
     });
-    // Finished without it, the cancellation counts unless the later run
-    // passed and the job never started (INF-12323); a failure always counts.
-    workflowRuns = [cancelledCi, ci(41)];
-    expect((await read()).overall).toBe("red");
-    workflowRuns = [{ ...ci(42), conclusion: "success" }, ci(41)];
-    expect(await read()).toMatchObject({
-      overall: "green",
-      items: [{ name: "lint", state: "success" }],
-    });
-    // A job that started, as one past its timeout-minutes, keeps holding.
-    unstarted.runner_id = 9;
-    unstarted.steps = [{ number: 1 }];
-    expect((await read()).overall).toBe("red");
-    unstarted.runner_id = null;
-    unstarted.steps = [];
-    checks = [check(41, "failure"), lint];
+    // Finished without it, the cancellation still counts.
+    workflowRuns = [ci(42), ci(41)];
     expect((await read()).overall).toBe("red");
 
     // The latest run's cancellation or failure counts, whatever passed before it.
@@ -828,10 +779,6 @@ describe("GitHubForge", () => {
         checks = [check(41, earlier), check(42, "success")];
         expect((await read()).overall).toBe("red");
       }
-      // Nor does a passing run there, read as a branch where every event's runs count.
-      workflowRuns = [{ ...later, id: 43, conclusion: "success" }, cancelledCi, ci(41)];
-      checks = [check(41, "cancelled"), lint];
-      expect((await read({ url: null, branch: "b", headSha: "feedbeef" })).overall).toBe("red");
     }
     // A check the app cannot place in a workflow run counts as it reads.
     workflowRuns = [ci(42), ci(41)];

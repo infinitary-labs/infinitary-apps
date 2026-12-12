@@ -304,4 +304,88 @@ describe("an earlier workflow run's checks", () => {
     );
     expect(await read()).toMatchObject({ overall: "red", words: "7 passed · 1 failed" });
   });
+
+  it("sets aside a never-started cancelled job only for a passing run of its own workflow and event (INF-12323)", async () => {
+    type Run = { id: number; workflow: number; event: string; conclusion: string };
+    let workflowRuns: Run[] = [];
+    let earlier = "cancelled";
+    // Run 41's linux-checks job, cancelled before a runner took it.
+    const job = {
+      id: 4100,
+      run_id: 41,
+      status: "completed",
+      conclusion: "cancelled",
+      runner_id: null as number | null,
+      runner_name: null,
+      steps: [] as unknown[],
+    };
+    const { forge } = await stub({
+      "GET /repos/octo/meter/commits/feedbeef/check-runs": () => ({
+        json: {
+          check_runs: [
+            {
+              id: 4100,
+              name: "linux-checks",
+              status: "completed",
+              conclusion: earlier,
+              check_suite: { id: 410 },
+            },
+            { id: 9, name: "lint", status: "completed", conclusion: "success" },
+          ],
+        },
+      }),
+      "GET /repos/octo/meter/commits/feedbeef/status": () => ({ json: { statuses: [] } }),
+      "GET /repos/octo/meter/actions/runs": () => ({
+        json: {
+          total_count: workflowRuns.length,
+          workflow_runs: workflowRuns.map((run) => ({
+            ...run,
+            check_suite_id: run.id * 10,
+            workflow_id: run.workflow,
+            run_number: run.id,
+            status: "completed",
+            head_sha: "feedbeef",
+          })),
+        },
+      }),
+      "GET /repos/octo/meter/actions/runs/41/jobs": () => ({
+        json: { total_count: 1, jobs: [job] },
+      }),
+    });
+    // Read as a branch with no number, where every event's runs reach the reader.
+    const read = async () => {
+      const facts = await forge.checks({ url: null, branch: "b", headSha: "feedbeef" });
+      return checkSnapshotSummary({ headSha: "feedbeef", ...facts, absenceDeclared: false })
+        .overall;
+    };
+    const run = (id: number, conclusion: string, workflow = 7, event = "pull_request"): Run => ({
+      id,
+      workflow,
+      event,
+      conclusion,
+    });
+    const first = run(41, "cancelled");
+
+    // A later run of its workflow and event that passed without its name sets it aside.
+    workflowRuns = [run(42, "success"), first];
+    expect(await read()).toBe("green");
+    // One that finished cancelled does not.
+    workflowRuns = [run(42, "cancelled"), first];
+    expect(await read()).toBe("red");
+    // Nor does a passing run of another workflow or another event.
+    for (const other of [run(43, "success", 8), run(43, "success", 7, "push")]) {
+      workflowRuns = [other, run(42, "cancelled"), first];
+      expect(await read()).toBe("red");
+    }
+    // A job that started, as one GitHub cancels past its timeout-minutes, keeps holding.
+    workflowRuns = [run(42, "success"), first];
+    job.runner_id = 9;
+    job.steps = [{ number: 1 }];
+    expect(await read()).toBe("red");
+    // So does a failure, whatever its job record says.
+    job.runner_id = null;
+    job.steps = [];
+    earlier = "failure";
+    expect(await read()).toBe("red");
+  });
 });

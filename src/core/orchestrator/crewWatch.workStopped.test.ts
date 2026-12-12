@@ -228,4 +228,11 @@ describe("the work-stopped wake", () => {
     expect(stopped()).toHaveLength(1);
     expect(stopped()[0]).toContain("The last program to end was node");
   });
+
+  it("gives no wake when a program ended but the programs left still use the processor", async () => {
+    const { check, stopped } = await stalledTurn(benchEnded({ cpuCores: 0.8 }));
+    await check(15);
+    await check(45);
+    expect(stopped()).toHaveLength(0);
+  });
 });

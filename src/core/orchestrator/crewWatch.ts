@@ -10,6 +10,7 @@ import { crewmateJobEndWake, type JobExit } from "../jobs/jobManager";
 import { capWithOverflow } from "../overflow";
 import { errorText } from "../personal/errorText";
 import { NotOpenThere } from "../placed/crewMachines";
+import { QUIET_CPU } from "../placed/quietStretch";
 import type { Told } from "../session/conversationRules";
 import type { AnsweredRead } from "../session/openReads";
 import { LOCAL_MACHINE_ID } from "../session/session";
@@ -828,7 +829,7 @@ export class CrewWatch {
    * The work-stopped wake: a turn whose
    * open call has had no result for `WORK_STOPPED_MS` after the work beside it
    * stopped. A program that lived a minute and ended while the call was open,
-   * with no event since, or programs that had worked and then used under
+   * with no event since while what is left used under `QUIET_CPU` of a core, or programs that had worked and then used under
    * `QUIET_CPU` of a core for that long, stopped it. One wake for each quiet
    * stretch, which an event of the turn ends. The app only tells the first
    * mate: a quiet download looks the same, so the wake lists what still runs.
@@ -848,7 +849,9 @@ export class CrewWatch {
       endedAt !== undefined &&
       ended.agoMs >= WORK_STOPPED_MS &&
       endedAt > oldest.since &&
-      endedAt > task.lastEventAt
+      endedAt > task.lastEventAt &&
+      work.cpuCores !== undefined &&
+      work.cpuCores < QUIET_CPU
         ? "ended"
         : (work.quietMs ?? 0) >= WORK_STOPPED_MS &&
             now - task.lastEventAt >= WORK_STOPPED_MS &&

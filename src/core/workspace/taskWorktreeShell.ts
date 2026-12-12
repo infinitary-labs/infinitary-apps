@@ -52,17 +52,8 @@ export async function openTaskWorktreeShell(
   sources: WorktreeShellSources,
   open: (path: string) => Promise<boolean>,
 ): Promise<boolean> {
-  const before = await checkedTaskWorktree(id, sources);
-  if (!before) return false;
   const current = await checkedTaskWorktree(id, sources);
-  if (
-    !current ||
-    current.path !== before.path ||
-    current.device !== before.device ||
-    current.inode !== before.inode
-  )
-    return false;
-  return open(current.path);
+  return current ? open(current.path) : false;
 }
 
 export async function checkedTaskWorktree(
@@ -124,35 +115,6 @@ export async function checkedTaskWorktree(
       latest.branch !== task.branch ||
       latestRepo?.path !== repo.path ||
       latestRepo.kind !== "project"
-    )
-      return undefined;
-    const latestFolder = await sources.copy(latest);
-    if (!latestFolder || (await realpath(latestFolder)) !== worktree) return undefined;
-    if ((await git(worktree, ["symbolic-ref", "--quiet", "--short", "HEAD"])) !== task.branch)
-      return undefined;
-    const latestList = await git(repoPath, ["worktree", "list", "--porcelain", "-z"], {
-      trim: false,
-    });
-    if (!latestList.split("\0\0").slice(1).includes(match)) return undefined;
-    if ((await sources.consoleUid()) !== sources.uid) return undefined;
-    const lastInfo = await stat(worktree);
-    const lastTask = sources.task(id);
-    const lastRepo = sources.repo(task.repoId);
-    if (
-      lastInfo.dev !== info.dev ||
-      lastInfo.ino !== info.ino ||
-      lastInfo.uid !== sources.uid ||
-      lastTask?.kind !== "work" ||
-      lastTask.id !== id ||
-      lastTask.status !== "active" ||
-      lastTask.workspaceState !== "present" ||
-      lastTask.shape?.computer_move ||
-      lastTask.deviceId !== task.deviceId ||
-      lastTask.repoId !== task.repoId ||
-      lastTask.repoDir !== task.repoDir ||
-      lastTask.branch !== task.branch ||
-      lastRepo?.path !== repo.path ||
-      lastRepo.kind !== "project"
     )
       return undefined;
     return { path: worktree, device: info.dev, inode: info.ino };

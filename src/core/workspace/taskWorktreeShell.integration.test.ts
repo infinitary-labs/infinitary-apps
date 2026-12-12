@@ -90,7 +90,7 @@ it("accepts a linked worktree with spaces and refuses closed, moved, remote and 
       task.id,
       {
         ...sources,
-        task: () => (++activationReads <= 3 ? task : { ...task, status: "done" as const }),
+        task: () => (++activationReads === 1 ? task : { ...task, status: "done" as const }),
       },
       open,
     ),
@@ -111,7 +111,7 @@ it("accepts a linked worktree with spaces and refuses closed, moved, remote and 
       ...sources,
       task: () => (closed ? { ...task, status: "done" as const } : task),
       copy: async () => {
-        if (++copyReads === 2) closed = true;
+        if (++copyReads === 1) closed = true;
         return worktree;
       },
     }),
@@ -122,7 +122,7 @@ it("accepts a linked worktree with spaces and refuses closed, moved, remote and 
     await checkedTaskWorktree(task.id, {
       ...sources,
       copy: async () => {
-        if (++branchReads === 2) await git(worktree, ["checkout", "-b", "inf/reused"]);
+        if (++branchReads === 1) await git(worktree, ["checkout", "-b", "inf/reused"]);
         return worktree;
       },
     }),

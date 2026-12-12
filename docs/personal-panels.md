@@ -137,7 +137,7 @@ On iPhone, iPad and Android, panels can read the feed but cannot open its attach
 Availability is a snapshot, not permission to launch: the host verifies the task and its linked working copy again when opening.
 The host resolves the task's current copy through the computer port and checks its registered project, canonical root, task branch, linked-worktree membership and interactive account.
 It refuses a task that closes, moves, loses its copy or has its copy replaced while those checks run.
-Only the home desktop can open a supported local terminal; no panel supplies a path, executable or shell command.
+Only the home desktop on macOS can open a local terminal; no panel supplies a path, executable or shell command.
 A panel that declares the read gets `worktreeShell.open(taskId)`; it returns false unless a fresh click or key in that panel's own frame is taken once, and the host's verification still succeeds.
 A draft or a panel on another computer cannot launch it.
 A live work row also says which of the six moves it allows now and why not (`PanelTaskRow.moves`), and whether its waiting card merges (`waitingCardMerges`); a panel that asked for `moves` makes one with `tasks.run` on the captain's click or key, and a panel that reads the board points at tasks with `point` and sees what the captain has open in `view` (`docs/ui-plugins.md`, "A panel's cards").

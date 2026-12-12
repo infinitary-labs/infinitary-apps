@@ -6817,15 +6817,10 @@
     <string name="settingsSubscriptionsSwitchMoves">%1$s のタスクは %2$s に移り、新しい会話を始めます。</string>
     <string name="settingsSubscriptionsSwitchNoneActive">アクティブな %1$s アカウントはありません。</string>
     <string name="settingsSubscriptionsUseOnAll">すべてのプロジェクト</string>
-    <string name="settingsSubscriptionsUseOnCancel">キャンセル</string>
     <plurals name="settingsSubscriptionsUseOnCount">
         <item quantity="other">%1$s 件のプロジェクト</item>
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">%1$s の使用先</string>
-    <string name="settingsSubscriptionsUseOnNone">プロジェクトを 1 つ以上選んでください</string>
-    <string name="settingsSubscriptionsUseOnProjects">プロジェクト</string>
-    <string name="settingsSubscriptionsUseOnSave">保存</string>
-    <string name="settingsSubscriptionsUseOnSelected">選んだプロジェクト</string>
     <string name="settingsSubscriptionsUseOnTagTitle">%1$s でのみ使用</string>
     <string name="settingsSummaryPointAutomatic">自動</string>
     <string name="settingsSummaryPointDescriptionAutomatic">一等航海士と乗組員は会話が %1$s トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。</string>

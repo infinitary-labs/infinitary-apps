@@ -11,10 +11,10 @@ import {
 } from "../../src/renderer/src/accounts/UseOnPanel";
 
 // docs/keyboard.md, "A new feature": the account Use on picker works from
-// the keyboard alone. It opens with focus on its first choice, Selected
-// projects and a project are picked by keys past the search and its two
-// buttons, Save sends that list, and Escape closes it unsaved with focus
-// back on what opened it.
+// the keyboard alone. It opens with focus on its checked choice, All
+// projects here; Selected projects and a project are picked by keys past
+// the search and its two buttons, Save sends that list, and Escape closes
+// it unsaved with focus back on what opened it.
 
 const PROJECTS = [
   { id: "proj-acme", name: "acme-api", key: "ACME" },
@@ -45,7 +45,7 @@ function Harness({ saves }: { saves: (string[] | null)[] }) {
   );
 }
 
-test("the Use on checklist takes focus, picks and saves by keys, and Escape gives focus back unsaved", async () => {
+test("the Use on picker takes focus, picks and saves by keys, and Escape gives focus back unsaved", async () => {
   const mount = document.createElement("div");
   document.body.append(mount);
   const root = createRoot(mount);
@@ -61,9 +61,7 @@ test("the Use on checklist takes focus, picks and saves by keys, and Escape give
     // Escape closes it unsaved and focus returns to the opener.
     opener()?.focus();
     await userEvent.keyboard("{Enter}");
-    await expect
-      .poll(() => document.activeElement === radio(m.settingsSubscriptionsUseOnAll()))
-      .toBe(true);
+    await expect.poll(() => document.activeElement === radio(m.projectsPickerAll())).toBe(true);
     await userEvent.keyboard("{Escape}");
     await expect.poll(() => mount.querySelector("[data-use-on]")).toBeNull();
     expect(document.activeElement).toBe(opener());
@@ -71,11 +69,9 @@ test("the Use on checklist takes focus, picks and saves by keys, and Escape give
 
     // Arrow to Selected projects, tick the first project, Save.
     await userEvent.keyboard("{Enter}");
-    await expect
-      .poll(() => document.activeElement === radio(m.settingsSubscriptionsUseOnAll()))
-      .toBe(true);
+    await expect.poll(() => document.activeElement === radio(m.projectsPickerAll())).toBe(true);
     await userEvent.keyboard("{ArrowRight}");
-    await expect.poll(() => radio(m.settingsSubscriptionsUseOnSelected())?.checked).toBe(true);
+    await expect.poll(() => radio(m.projectsPickerSelected())?.checked).toBe(true);
     await userEvent.keyboard("{Tab}");
     expect(document.activeElement?.hasAttribute("data-projects-picker-search")).toBe(true);
     await userEvent.keyboard("{Tab}");
@@ -88,7 +84,7 @@ test("the Use on checklist takes focus, picks and saves by keys, and Escape give
     );
     await userEvent.keyboard(" ");
     await userEvent.keyboard("{Tab}{Tab}");
-    expect(document.activeElement?.textContent).toContain(m.settingsSubscriptionsUseOnSave());
+    expect(document.activeElement?.textContent).toContain(m.projectsPickerSave());
     await userEvent.keyboard("{Enter}");
     await expect.poll(() => saves).toEqual([["proj-acme"]]);
     await expect.poll(() => mount.querySelector("[data-use-on]")).toBeNull();
@@ -100,9 +96,9 @@ test("the Use on checklist takes focus, picks and saves by keys, and Escape give
 });
 
 // The captain's account Use on ask (docs/subscriptions-tab.md, "Use on"): a save this Mac's
-// account refused keeps the checklist open with the refusal's words and reads no list; a save
+// account refused keeps the picker open with the refusal's words and reads no list; a save
 // that went through closes it and reads the account list again.
-test("a refused save keeps the checklist open with its words, and a saved one reads the list again", async () => {
+test("a refused save keeps the picker open with its words, and a saved one reads the list again", async () => {
   const mount = document.createElement("div");
   document.body.append(mount);
   const root = createRoot(mount);
@@ -118,11 +114,11 @@ test("a refused save keeps the checklist open with its words, and a saved one re
   );
   const allChoice = () =>
     [...mount.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find(
-      (input) => input.parentElement?.textContent === m.settingsSubscriptionsUseOnAll(),
+      (input) => input.parentElement?.textContent === m.projectsPickerAll(),
     );
   const save = () =>
     [...mount.querySelectorAll("button")].find((button) =>
-      button.textContent?.includes(m.settingsSubscriptionsUseOnSave()),
+      button.textContent?.includes(m.projectsPickerSave()),
     );
   let closed = false;
   try {

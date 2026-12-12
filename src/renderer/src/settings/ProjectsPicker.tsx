@@ -83,7 +83,10 @@ export function ProjectsPicker({
   name: string;
   /** The question it asks, naming what it sets ("Show Tasks in"). */
   legend: string;
-  /** The projects it offers: every project not archived. */
+  /**
+   * The projects it offers: every project not archived, plus any archived
+   * one the caller keeps listed so it can be unticked, as Use on does.
+   */
   projects: readonly PickerProject[];
   /** The saved list, or undefined for All projects. */
   saved: readonly string[] | undefined;

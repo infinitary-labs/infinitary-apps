@@ -2190,7 +2190,6 @@
   "settingsSubscriptionsSwitchMoves": "Les tâches sur {from} passent sur {to} et commencent une nouvelle conversation.",
   "settingsSubscriptionsSwitchNoneActive": "Aucun compte {provider} n'est actif.",
   "settingsSubscriptionsUseOnAll": "Tous les projets",
-  "settingsSubscriptionsUseOnCancel": "Annuler",
   "settingsSubscriptionsUseOnCount": {
     "plural": "count",
     "one": "{count} projet",
@@ -2198,10 +2197,6 @@
     "other": "{count} projets"
   },
   "settingsSubscriptionsUseOnLegend": "Utiliser {account} pour",
-  "settingsSubscriptionsUseOnNone": "Choisissez au moins un projet",
-  "settingsSubscriptionsUseOnProjects": "Projets",
-  "settingsSubscriptionsUseOnSave": "Enregistrer",
-  "settingsSubscriptionsUseOnSelected": "Projets choisis",
   "settingsSubscriptionsUseOnTagTitle": "Utilisé seulement pour {projects}",
   "settingsSummaryPointAutomatic": "Automatique",
   "settingsSummaryPointDescriptionAutomatic": "Votre second et l’équipage résument une conversation à {tokens} jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.",

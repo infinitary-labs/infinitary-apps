@@ -6137,12 +6137,7 @@
 "settingsSubscriptionsSwitchMoves" = "%1$@ のタスクは %2$@ に移り、新しい会話を始めます。";
 "settingsSubscriptionsSwitchNoneActive" = "アクティブな %1$@ アカウントはありません。";
 "settingsSubscriptionsUseOnAll" = "すべてのプロジェクト";
-"settingsSubscriptionsUseOnCancel" = "キャンセル";
 "settingsSubscriptionsUseOnLegend" = "%1$@ の使用先";
-"settingsSubscriptionsUseOnNone" = "プロジェクトを 1 つ以上選んでください";
-"settingsSubscriptionsUseOnProjects" = "プロジェクト";
-"settingsSubscriptionsUseOnSave" = "保存";
-"settingsSubscriptionsUseOnSelected" = "選んだプロジェクト";
 "settingsSubscriptionsUseOnTagTitle" = "%1$@ でのみ使用";
 "settingsSummaryPointAutomatic" = "自動";
 "settingsSummaryPointDescriptionAutomatic" = "一等航海士と乗組員は会話が %1$@ トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。";

@@ -4,7 +4,7 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import type { RowMenuItem } from "../design";
 import { useRestLabel } from "../design/core/restLabel";
-import { ProjectsPicker } from "../settings/ProjectsPicker";
+import { type PickerProject, ProjectsPicker } from "../settings/ProjectsPicker";
 
 /**
  * Use on (docs/subscriptions-tab.md, "Use on"): the menu item, the quiet tag
@@ -12,7 +12,7 @@ import { ProjectsPicker } from "../settings/ProjectsPicker";
  * `useOn` is All projects; a list names the projects by id.
  */
 
-export type UseOnProject = { id: string; name: string; key: string };
+export type UseOnProject = PickerProject;
 
 /** What a row needs to offer Use on; `off` dims the item, saying why. */
 export type UseOnOffer = {

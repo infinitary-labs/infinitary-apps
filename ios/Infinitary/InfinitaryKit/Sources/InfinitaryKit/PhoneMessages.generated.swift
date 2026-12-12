@@ -6368,13 +6368,8 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsSwitchMoves`(`from`: String, `to`: String) -> String { PhoneWords.format("settingsSubscriptionsSwitchMoves", [`from`, `to`]) }
     public static func `settingsSubscriptionsSwitchNoneActive`(`provider`: String) -> String { PhoneWords.format("settingsSubscriptionsSwitchNoneActive", [`provider`]) }
     public static func `settingsSubscriptionsUseOnAll`() -> String { PhoneWords.format("settingsSubscriptionsUseOnAll", []) }
-    public static func `settingsSubscriptionsUseOnCancel`() -> String { PhoneWords.format("settingsSubscriptionsUseOnCancel", []) }
     public static func `settingsSubscriptionsUseOnCount`(`count`: Int) -> String { PhoneWords.format("settingsSubscriptionsUseOnCount", [`count`]) }
     public static func `settingsSubscriptionsUseOnLegend`(`account`: String) -> String { PhoneWords.format("settingsSubscriptionsUseOnLegend", [`account`]) }
-    public static func `settingsSubscriptionsUseOnNone`() -> String { PhoneWords.format("settingsSubscriptionsUseOnNone", []) }
-    public static func `settingsSubscriptionsUseOnProjects`() -> String { PhoneWords.format("settingsSubscriptionsUseOnProjects", []) }
-    public static func `settingsSubscriptionsUseOnSave`() -> String { PhoneWords.format("settingsSubscriptionsUseOnSave", []) }
-    public static func `settingsSubscriptionsUseOnSelected`() -> String { PhoneWords.format("settingsSubscriptionsUseOnSelected", []) }
     public static func `settingsSubscriptionsUseOnTagTitle`(`projects`: String) -> String { PhoneWords.format("settingsSubscriptionsUseOnTagTitle", [`projects`]) }
     public static func `settingsSummaryPointAutomatic`() -> String { PhoneWords.format("settingsSummaryPointAutomatic", []) }
     public static func `settingsSummaryPointDescriptionAutomatic`(`tokens`: String) -> String { PhoneWords.format("settingsSummaryPointDescriptionAutomatic", [`tokens`]) }
@@ -13770,13 +13765,8 @@ extension PhoneWords {
         "settingsSubscriptionsSwitchMoves": ["from", "to"],
         "settingsSubscriptionsSwitchNoneActive": ["provider"],
         "settingsSubscriptionsUseOnAll": [],
-        "settingsSubscriptionsUseOnCancel": [],
         "settingsSubscriptionsUseOnCount": ["count"],
         "settingsSubscriptionsUseOnLegend": ["account"],
-        "settingsSubscriptionsUseOnNone": [],
-        "settingsSubscriptionsUseOnProjects": [],
-        "settingsSubscriptionsUseOnSave": [],
-        "settingsSubscriptionsUseOnSelected": [],
         "settingsSubscriptionsUseOnTagTitle": ["projects"],
         "settingsSummaryPointAutomatic": [],
         "settingsSummaryPointDescriptionAutomatic": ["tokens"],

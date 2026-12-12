@@ -2151,17 +2151,12 @@
   "settingsSubscriptionsSwitchMoves": "Aufgaben auf {from} wechseln zu {to} und beginnen eine neue Unterhaltung.",
   "settingsSubscriptionsSwitchNoneActive": "Kein {provider}-Konto ist aktiv.",
   "settingsSubscriptionsUseOnAll": "Alle Projekte",
-  "settingsSubscriptionsUseOnCancel": "Abbrechen",
   "settingsSubscriptionsUseOnCount": {
     "plural": "count",
     "one": "{count} Projekt",
     "other": "{count} Projekte"
   },
   "settingsSubscriptionsUseOnLegend": "{account} verwenden für",
-  "settingsSubscriptionsUseOnNone": "Mindestens ein Projekt auswählen",
-  "settingsSubscriptionsUseOnProjects": "Projekte",
-  "settingsSubscriptionsUseOnSave": "Speichern",
-  "settingsSubscriptionsUseOnSelected": "Ausgewählte Projekte",
   "settingsSubscriptionsUseOnTagTitle": "Nur für {projects} verwendet",
   "settingsSummaryPointAutomatic": "Automatisch",
   "settingsSummaryPointDescriptionAutomatic": "Dein erster Offizier und die Crew fassen eine Unterhaltung bei {tokens} Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.",

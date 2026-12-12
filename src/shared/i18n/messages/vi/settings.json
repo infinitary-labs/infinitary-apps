@@ -2112,16 +2112,11 @@
   "settingsSubscriptionsSwitchMoves": "Các tác vụ trên {from} chuyển sang {to} và bắt đầu một cuộc trò chuyện mới.",
   "settingsSubscriptionsSwitchNoneActive": "Chưa có tài khoản {provider} nào đang dùng.",
   "settingsSubscriptionsUseOnAll": "Tất cả dự án",
-  "settingsSubscriptionsUseOnCancel": "Hủy",
   "settingsSubscriptionsUseOnCount": {
     "plural": "count",
     "other": "{count} dự án"
   },
   "settingsSubscriptionsUseOnLegend": "Dùng {account} cho",
-  "settingsSubscriptionsUseOnNone": "Chọn ít nhất một dự án",
-  "settingsSubscriptionsUseOnProjects": "Dự án",
-  "settingsSubscriptionsUseOnSave": "Lưu",
-  "settingsSubscriptionsUseOnSelected": "Dự án đã chọn",
   "settingsSubscriptionsUseOnTagTitle": "Chỉ dùng cho {projects}",
   "settingsSummaryPointAutomatic": "Tự động",
   "settingsSummaryPointDescriptionAutomatic": "Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc {tokens} token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.",

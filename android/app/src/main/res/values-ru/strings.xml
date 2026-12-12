@@ -7495,7 +7495,6 @@
     <string name="settingsSubscriptionsSwitchMoves">Задачи на аккаунте %1$s перейдут на %2$s и начнут новый разговор.</string>
     <string name="settingsSubscriptionsSwitchNoneActive">Ни один аккаунт %1$s не активен.</string>
     <string name="settingsSubscriptionsUseOnAll">Все проекты</string>
-    <string name="settingsSubscriptionsUseOnCancel">Отменить</string>
     <plurals name="settingsSubscriptionsUseOnCount">
         <item quantity="one">%1$s проект</item>
         <item quantity="few">%1$s проекта</item>
@@ -7503,10 +7502,6 @@
         <item quantity="other">%1$s проекта</item>
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">Где использовать аккаунт %1$s</string>
-    <string name="settingsSubscriptionsUseOnNone">Выберите хотя бы один проект</string>
-    <string name="settingsSubscriptionsUseOnProjects">Проекты</string>
-    <string name="settingsSubscriptionsUseOnSave">Сохранить</string>
-    <string name="settingsSubscriptionsUseOnSelected">Выбранные проекты</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Используется только в проектах: %1$s</string>
     <string name="settingsSummaryPointAutomatic">Автоматически</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Ваш старпом и экипаж делают сводку разговора, когда в нём набирается %1$s токенов, или раньше — у моделей, которые после меньшего порога берут дороже.</string>

@@ -7947,7 +7947,6 @@
     <string name="settingsSubscriptionsSwitchMoves">تنتقل المهام على %1$s إلى %2$s وتبدأ محادثة جديدة.</string>
     <string name="settingsSubscriptionsSwitchNoneActive">لا يوجد حساب %1$s نشط.</string>
     <string name="settingsSubscriptionsUseOnAll">كل المشاريع</string>
-    <string name="settingsSubscriptionsUseOnCancel">إلغاء</string>
     <plurals name="settingsSubscriptionsUseOnCount">
         <item quantity="zero">%1$s مشروع</item>
         <item quantity="one">مشروع واحد</item>
@@ -7957,10 +7956,6 @@
         <item quantity="other">%1$s مشروع</item>
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">استخدام %1$s في</string>
-    <string name="settingsSubscriptionsUseOnNone">اختر مشروعًا واحدًا على الأقل</string>
-    <string name="settingsSubscriptionsUseOnProjects">المشاريع</string>
-    <string name="settingsSubscriptionsUseOnSave">حفظ</string>
-    <string name="settingsSubscriptionsUseOnSelected">مشاريع مختارة</string>
     <string name="settingsSubscriptionsUseOnTagTitle">يُستخدم فقط في %1$s</string>
     <string name="settingsSummaryPointAutomatic">تلقائي</string>
     <string name="settingsSummaryPointDescriptionAutomatic">يلخّص نائب القبطان والطاقم المحادثة عند %1$s من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.</string>

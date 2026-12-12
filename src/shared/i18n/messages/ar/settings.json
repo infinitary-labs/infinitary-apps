@@ -2307,7 +2307,6 @@
   "settingsSubscriptionsSwitchMoves": "تنتقل المهام على {from} إلى {to} وتبدأ محادثة جديدة.",
   "settingsSubscriptionsSwitchNoneActive": "لا يوجد حساب {provider} نشط.",
   "settingsSubscriptionsUseOnAll": "كل المشاريع",
-  "settingsSubscriptionsUseOnCancel": "إلغاء",
   "settingsSubscriptionsUseOnCount": {
     "plural": "count",
     "zero": "{count} مشروع",
@@ -2318,10 +2317,6 @@
     "other": "{count} مشروع"
   },
   "settingsSubscriptionsUseOnLegend": "استخدام {account} في",
-  "settingsSubscriptionsUseOnNone": "اختر مشروعًا واحدًا على الأقل",
-  "settingsSubscriptionsUseOnProjects": "المشاريع",
-  "settingsSubscriptionsUseOnSave": "حفظ",
-  "settingsSubscriptionsUseOnSelected": "مشاريع مختارة",
   "settingsSubscriptionsUseOnTagTitle": "يُستخدم فقط في {projects}",
   "settingsSummaryPointAutomatic": "تلقائي",
   "settingsSummaryPointDescriptionAutomatic": "يلخّص نائب القبطان والطاقم المحادثة عند {tokens} من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.",

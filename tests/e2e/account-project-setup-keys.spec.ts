@@ -72,11 +72,16 @@ test("INF-8793: the next account asks once, with All projects selected and a key
       .locator("[data-account-name]")
       .evaluate((node) => node.getBoundingClientRect().left);
     expect(Math.abs(legendLeft - nameLeft)).toBeLessThan(1);
-    const all = question.getByRole("radio", { name: m.settingsSubscriptionsUseOnAll() });
-    const selected = question.getByRole("radio", { name: m.settingsSubscriptionsUseOnSelected() });
+    const all = question.getByRole("radio", { name: m.projectsPickerAll() });
+    const selected = question.getByRole("radio", { name: m.projectsPickerSelected() });
     await expect(all).toBeChecked();
     await expect(all).toBeFocused();
-    const project = list.getByRole("checkbox", { name: "studio-site", exact: true });
+    const studio = (await page.evaluate(() => window.infinitary.projects.list())).find(
+      (each) => each.name === "studio-site",
+    );
+    if (!studio) throw new Error("The studio-site project is missing.");
+    // By its row's id, since the row reads the project's name, then its key.
+    const project = list.locator(`[data-projects-picker-project="${studio.id}"] input`);
     await expect(project).toHaveCount(0);
     await page.keyboard.press("ArrowRight");
     await expect(selected).toBeChecked();
@@ -99,7 +104,7 @@ test("INF-8793: the next account asks once, with All projects selected and a key
     await page.keyboard.press("Space");
     await page.keyboard.press("Tab");
     const save = list.locator("[data-use-on]").getByRole("button", {
-      name: m.settingsSubscriptionsUseOnSave(),
+      name: m.projectsPickerSave(),
       exact: true,
     });
     await expect(save).toBeFocused();

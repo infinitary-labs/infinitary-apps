@@ -2151,17 +2151,12 @@
   "settingsSubscriptionsSwitchMoves": "Tasks on {from} move to {to} and start a new conversation.",
   "settingsSubscriptionsSwitchNoneActive": "No {provider} account is active.",
   "settingsSubscriptionsUseOnAll": "All projects",
-  "settingsSubscriptionsUseOnCancel": "Cancel",
   "settingsSubscriptionsUseOnCount": {
     "plural": "count",
     "one": "{count} project",
     "other": "{count} projects"
   },
   "settingsSubscriptionsUseOnLegend": "Use {account} on",
-  "settingsSubscriptionsUseOnNone": "Choose at least one project",
-  "settingsSubscriptionsUseOnProjects": "Projects",
-  "settingsSubscriptionsUseOnSave": "Save",
-  "settingsSubscriptionsUseOnSelected": "Selected projects",
   "settingsSubscriptionsUseOnTagTitle": "Used only on {projects}",
   "settingsSummaryPointAutomatic": "Automatic",
   "settingsSummaryPointDescriptionAutomatic": "Your first mate and crew summarize a conversation at {tokens} tokens, or sooner where a model charges more past a lower point.",

@@ -6137,12 +6137,7 @@
 "settingsSubscriptionsSwitchMoves" = "Las tareas de %1$@ pasan a %2$@ y comienzan una nueva conversación.";
 "settingsSubscriptionsSwitchNoneActive" = "No hay ninguna cuenta de %1$@ activa.";
 "settingsSubscriptionsUseOnAll" = "Todos los proyectos";
-"settingsSubscriptionsUseOnCancel" = "Cancelar";
 "settingsSubscriptionsUseOnLegend" = "Usar %1$@ en";
-"settingsSubscriptionsUseOnNone" = "Elige al menos un proyecto";
-"settingsSubscriptionsUseOnProjects" = "Proyectos";
-"settingsSubscriptionsUseOnSave" = "Guardar";
-"settingsSubscriptionsUseOnSelected" = "Proyectos elegidos";
 "settingsSubscriptionsUseOnTagTitle" = "Solo se usa en %1$@";
 "settingsSummaryPointAutomatic" = "Automático";
 "settingsSummaryPointDescriptionAutomatic" = "Tu primer oficial y la tripulación resumen una conversación a los %1$@ tokens, o antes si un modelo cobra más a partir de un punto más bajo.";

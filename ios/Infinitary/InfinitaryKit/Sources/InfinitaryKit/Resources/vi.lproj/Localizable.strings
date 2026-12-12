@@ -6137,12 +6137,7 @@
 "settingsSubscriptionsSwitchMoves" = "Các tác vụ trên %1$@ chuyển sang %2$@ và bắt đầu một cuộc trò chuyện mới.";
 "settingsSubscriptionsSwitchNoneActive" = "Chưa có tài khoản %1$@ nào đang dùng.";
 "settingsSubscriptionsUseOnAll" = "Tất cả dự án";
-"settingsSubscriptionsUseOnCancel" = "Hủy";
 "settingsSubscriptionsUseOnLegend" = "Dùng %1$@ cho";
-"settingsSubscriptionsUseOnNone" = "Chọn ít nhất một dự án";
-"settingsSubscriptionsUseOnProjects" = "Dự án";
-"settingsSubscriptionsUseOnSave" = "Lưu";
-"settingsSubscriptionsUseOnSelected" = "Dự án đã chọn";
 "settingsSubscriptionsUseOnTagTitle" = "Chỉ dùng cho %1$@";
 "settingsSummaryPointAutomatic" = "Tự động";
 "settingsSummaryPointDescriptionAutomatic" = "Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$@ token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.";

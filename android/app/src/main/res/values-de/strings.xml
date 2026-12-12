@@ -7043,16 +7043,11 @@
     <string name="settingsSubscriptionsSwitchMoves">Aufgaben auf %1$s wechseln zu %2$s und beginnen eine neue Unterhaltung.</string>
     <string name="settingsSubscriptionsSwitchNoneActive">Kein %1$s-Konto ist aktiv.</string>
     <string name="settingsSubscriptionsUseOnAll">Alle Projekte</string>
-    <string name="settingsSubscriptionsUseOnCancel">Abbrechen</string>
     <plurals name="settingsSubscriptionsUseOnCount">
         <item quantity="one">%1$s Projekt</item>
         <item quantity="other">%1$s Projekte</item>
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">%1$s verwenden für</string>
-    <string name="settingsSubscriptionsUseOnNone">Mindestens ein Projekt auswählen</string>
-    <string name="settingsSubscriptionsUseOnProjects">Projekte</string>
-    <string name="settingsSubscriptionsUseOnSave">Speichern</string>
-    <string name="settingsSubscriptionsUseOnSelected">Ausgewählte Projekte</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Nur für %1$s verwendet</string>
     <string name="settingsSummaryPointAutomatic">Automatisch</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Dein erster Offizier und die Crew fassen eine Unterhaltung bei %1$s Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.</string>

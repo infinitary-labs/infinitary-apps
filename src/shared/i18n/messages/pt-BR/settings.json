@@ -2190,7 +2190,6 @@
   "settingsSubscriptionsSwitchMoves": "As tarefas em {from} passam para {to} e começam uma nova conversa.",
   "settingsSubscriptionsSwitchNoneActive": "Nenhuma conta {provider} está ativa.",
   "settingsSubscriptionsUseOnAll": "Todos os projetos",
-  "settingsSubscriptionsUseOnCancel": "Cancelar",
   "settingsSubscriptionsUseOnCount": {
     "plural": "count",
     "one": "{count} projeto",
@@ -2198,10 +2197,6 @@
     "other": "{count} projetos"
   },
   "settingsSubscriptionsUseOnLegend": "Usar {account} em",
-  "settingsSubscriptionsUseOnNone": "Escolha pelo menos um projeto",
-  "settingsSubscriptionsUseOnProjects": "Projetos",
-  "settingsSubscriptionsUseOnSave": "Salvar",
-  "settingsSubscriptionsUseOnSelected": "Projetos escolhidos",
   "settingsSubscriptionsUseOnTagTitle": "Usada só em {projects}",
   "settingsSummaryPointAutomatic": "Automático",
   "settingsSummaryPointDescriptionAutomatic": "Seu imediato e a tripulação resumem uma conversa em {tokens} tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.",

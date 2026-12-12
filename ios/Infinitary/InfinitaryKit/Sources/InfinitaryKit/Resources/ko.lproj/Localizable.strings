@@ -6139,12 +6139,7 @@
 "settingsSubscriptionsSwitchMoves" = "%1$@의 작업은 %2$@(으)로 옮겨져 새 대화를 시작해요.";
 "settingsSubscriptionsSwitchNoneActive" = "활성 %1$@ 계정이 없어요.";
 "settingsSubscriptionsUseOnAll" = "모든 프로젝트";
-"settingsSubscriptionsUseOnCancel" = "취소";
 "settingsSubscriptionsUseOnLegend" = "%1$@ 사용 범위";
-"settingsSubscriptionsUseOnNone" = "프로젝트를 하나 이상 고르세요";
-"settingsSubscriptionsUseOnProjects" = "프로젝트";
-"settingsSubscriptionsUseOnSave" = "저장";
-"settingsSubscriptionsUseOnSelected" = "선택한 프로젝트";
 "settingsSubscriptionsUseOnTagTitle" = "%1$@에만 사용";
 "settingsSummaryPointAutomatic" = "자동";
 "settingsSummaryPointDescriptionAutomatic" = "일등항해사와 선원들은 대화가 %1$@토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.";

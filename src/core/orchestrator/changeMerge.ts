@@ -75,15 +75,16 @@ export type { MergeBoundary, MergeGuard, MergeStop, PrOutcome } from "./mergeOut
 
 /**
  * Backoff between put-in attempts retried for a transient host/network
- * failure, or for a refusal because the main branch moved while it merged.
+ * failure, or for a typed refusal that may pass once the host has read the
+ * change again (`ForgeBaseMoved`).
  */
 export const MERGE_RETRY_DELAYS_MS = [300, 900];
 
 /**
  * The gaps between reads of a pull request while GitHub has not decided
  * whether it can merge (INF-457): after the captain's click on a pull
- * request the task did not open, and before a merge GitHub refused because
- * the main branch moved is sent again. GitHub answers `mergeable: null`
+ * request the task did not open, and before a merge refused with a
+ * `ForgeBaseMoved` is sent again. GitHub answers `mergeable: null`
  * while a check it has just started works out a test merge, often just
  * after the default branch moved, and asks to be read again shortly. Half a
  * minute in all; still undecided after the last read, nothing is sent.
@@ -95,9 +96,8 @@ export const sleep = (ms: number): Promise<void> =>
 
 /**
  * A merge attempt with what decides whether it is tried again: `transient`
- * a hiccup, `dispatched` a request that went out, `baseMoved` a refusal
- * because the main branch moved while it merged, with nothing else read
- * that stops it. None of them leaves the merge.
+ * a hiccup, `dispatched` a request that went out, `baseMoved` a
+ * `ForgeBaseMoved` refusal, with nothing else read that stops it. None of them leaves the merge.
  */
 export type MergeAttempt = PrOutcome & {
   transient?: boolean;
@@ -196,8 +196,8 @@ export class ChangeMerge {
    *
    * A network/host hiccup on either the recheck or the put-in itself is not
    * a verdict about the change - it is retried a couple of times with a
-   * short backoff before giving up. So is a refusal because the main branch
-   * moved while the host merged: each try after it reads the pull request
+   * short backoff before giving up. So is a `ForgeBaseMoved` refusal (GitHub's
+   * moved base, or GitLab's bare 405): each try after it reads the pull request
    * until the host has decided, and sends only where it says the change may
    * merge. A durable refusal (checks actually failed, a stale head, branch
    * protection, a conflict) is never retried here: it returns straight away
@@ -249,7 +249,7 @@ export class ChangeMerge {
   }
 
   /**
-   * One try. `settle` follows a refusal because the main branch moved: the
+   * One try. `settle` follows a `ForgeBaseMoved` refusal: the
    * pull request is read until the host decides, and only a change it says
    * may merge is sent, the captain's own click included.
    */
@@ -550,7 +550,7 @@ export class ChangeMerge {
         ? await this.refusalStop(forge, guard, caught, message, taskId)
         : undefined;
       const stop = unbound ? "outcome" : refusal;
-      // The main branch moved while the host merged: tried again unless the
+      // A refusal that may pass once the host reads again: tried again unless the
       // pull request's own state already says why it cannot merge.
       const baseMoved =
         caught instanceof ForgeBaseMoved && (stop === undefined || stop === "computing");
@@ -1482,6 +1482,7 @@ export class ChangeMerge {
     ) {
       return "moved";
     }
+    let readComputing = false;
     try {
       if (guard.prNumber !== undefined) {
         const pull = await this.context.pullOf(forge, guard.prNumber);
@@ -1490,11 +1491,13 @@ export class ChangeMerge {
           taskId === undefined ? undefined : this.options.tasks.get(taskId)?.delivery?.pullReview;
         const held = readinessStop(forge, pull, guard, kept);
         if (held?.stop && held.stop !== "computing") return held.stop;
+        readComputing = held?.stop === "computing";
       }
     } catch {
       // The read is evidence only; the refusal itself still speaks.
     }
-    if (caught instanceof ForgeBaseMoved) return "computing";
+    if (caught instanceof ForgeBaseMoved && (caught.holdsApproval || readComputing))
+      return "computing";
     return isMergeConflict(message) ? "conflict" : undefined;
   }
 

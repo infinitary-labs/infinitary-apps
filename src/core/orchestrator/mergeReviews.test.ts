@@ -1411,6 +1411,32 @@ describe("the captain's click on a pull request the task did not open, while Git
       `putIn ${PR94.branch} ${PR94.headSha}`,
     ]);
   });
+
+  // GitLab's bare 405 on a reviewed request that keeps reading clean: tried
+  // again as the task's own merge is, then reported as a refusal, never as a
+  // send whose outcome is unknown.
+  it("retries a bare 405 that reads clean, then reports it as a refusal", async () => {
+    const { forge, click } = await adopted(
+      Array.from({ length: 40 }, () => ({ readiness: "clean" })),
+    );
+    forge.putIn = async (change, head) => {
+      forge.calls.push(`putIn ${change.branch} ${head}`);
+      throw new ForgeBaseMoved(
+        "GitLab answered 405 to PUT /projects/x/merge_requests/94/merge: 405 Method Not Allowed",
+        false,
+      );
+    };
+    const outcome = await click({
+      head: PR94.headSha,
+      prNumber: PR94.number,
+      unattended: true,
+      beforeDispatch: () => undefined,
+    });
+    expect(outcome.ok).toBe(false);
+    expect(outcome.stop).toBeUndefined();
+    expect(outcome.problem).toContain("405 Method Not Allowed");
+    expect(forge.calls.filter((call) => call.startsWith("putIn")).length).toBeGreaterThan(1);
+  });
 });
 
 describe("a review's click on a project that gets batches of the person's own (docs/forge.md, \"Batches of your own\")", () => {

@@ -6822,15 +6822,10 @@
     <string name="settingsSubscriptionsSwitchMoves">%1$s의 작업은 %2$s(으)로 옮겨져 새 대화를 시작해요.</string>
     <string name="settingsSubscriptionsSwitchNoneActive">활성 %1$s 계정이 없어요.</string>
     <string name="settingsSubscriptionsUseOnAll">모든 프로젝트</string>
-    <string name="settingsSubscriptionsUseOnCancel">취소</string>
     <plurals name="settingsSubscriptionsUseOnCount">
         <item quantity="other">프로젝트 %1$s개</item>
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">%1$s 사용 범위</string>
-    <string name="settingsSubscriptionsUseOnNone">프로젝트를 하나 이상 고르세요</string>
-    <string name="settingsSubscriptionsUseOnProjects">프로젝트</string>
-    <string name="settingsSubscriptionsUseOnSave">저장</string>
-    <string name="settingsSubscriptionsUseOnSelected">선택한 프로젝트</string>
     <string name="settingsSubscriptionsUseOnTagTitle">%1$s에만 사용</string>
     <string name="settingsSummaryPointAutomatic">자동</string>
     <string name="settingsSummaryPointDescriptionAutomatic">일등항해사와 선원들은 대화가 %1$s토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.</string>

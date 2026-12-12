@@ -17,7 +17,7 @@ source:
   "#amazon-bedrock-through-your-organization":
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
-    "8049cabb52c45143"
+    "6a1e6a723f6a7bfc"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -205,6 +205,7 @@ Sus ajustes van primero, cada uno con un interruptor que muestra si está activa
 - **En pausa** detiene todo el trabajo en esta cuenta mientras su interruptor está activado.
 - **Usar en** fija qué proyectos pueden usar esta cuenta: **Todos los proyectos**, la opción predeterminada, o **Proyectos elegidos**, que marcas en una lista que se abre bajo la fila.
   Una cuenta limitada muestra cuántos son, por ejemplo **2 proyectos**.
+  Busca por el nombre o la clave de un proyecto, o usa **Elegir todos los mostrados**.
 - **Desconectar** quita la cuenta de Infinitary.
 
 El trabajo de un proyecto usa solo cuentas en **Todos los proyectos** o que lo incluyen, en este ordenador y en tus otros ordenadores.

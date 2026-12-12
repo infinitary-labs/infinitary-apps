@@ -6142,12 +6142,7 @@
 "settingsSubscriptionsSwitchMoves" = "Les tâches sur %1$@ passent sur %2$@ et commencent une nouvelle conversation.";
 "settingsSubscriptionsSwitchNoneActive" = "Aucun compte %1$@ n'est actif.";
 "settingsSubscriptionsUseOnAll" = "Tous les projets";
-"settingsSubscriptionsUseOnCancel" = "Annuler";
 "settingsSubscriptionsUseOnLegend" = "Utiliser %1$@ pour";
-"settingsSubscriptionsUseOnNone" = "Choisissez au moins un projet";
-"settingsSubscriptionsUseOnProjects" = "Projets";
-"settingsSubscriptionsUseOnSave" = "Enregistrer";
-"settingsSubscriptionsUseOnSelected" = "Projets choisis";
 "settingsSubscriptionsUseOnTagTitle" = "Utilisé seulement pour %1$@";
 "settingsSummaryPointAutomatic" = "Automatique";
 "settingsSummaryPointDescriptionAutomatic" = "Votre second et l’équipage résument une conversation à %1$@ jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.";

@@ -6142,12 +6142,7 @@
 "settingsSubscriptionsSwitchMoves" = "%1$@ 上的任務會移到 %2$@，並開始新對話。";
 "settingsSubscriptionsSwitchNoneActive" = "目前沒有 %1$@ 帳號。";
 "settingsSubscriptionsUseOnAll" = "所有專案";
-"settingsSubscriptionsUseOnCancel" = "取消";
 "settingsSubscriptionsUseOnLegend" = "%1$@ 用於";
-"settingsSubscriptionsUseOnNone" = "至少選擇一個專案";
-"settingsSubscriptionsUseOnProjects" = "專案";
-"settingsSubscriptionsUseOnSave" = "儲存";
-"settingsSubscriptionsUseOnSelected" = "選定的專案";
 "settingsSubscriptionsUseOnTagTitle" = "僅用於 %1$@";
 "settingsSummaryPointAutomatic" = "自動";
 "settingsSummaryPointDescriptionAutomatic" = "你的大副和船員會在對話達到 %1$@ 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。";

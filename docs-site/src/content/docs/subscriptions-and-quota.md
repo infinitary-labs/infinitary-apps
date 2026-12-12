@@ -156,6 +156,7 @@ Its settings come first, each with a switch that shows whether it is on; picking
 - **Paused** stops all work on this account while its switch is on.
 - **Use on** sets which projects may use this account: **All projects**, the default, or **Selected projects**, ticked in a list that opens under the row.
   A limited account shows how many, such as **2 projects**.
+  Search by a project's name or key, or use **Select all shown**.
 - **Disconnect** removes the account from Infinitary.
 
 A project's work uses only accounts set to **All projects** or that list it, on this computer and on your other computers.

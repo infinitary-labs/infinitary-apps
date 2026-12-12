@@ -2230,7 +2230,6 @@
   "settingsSubscriptionsSwitchMoves": "Задачи на аккаунте {from} перейдут на {to} и начнут новый разговор.",
   "settingsSubscriptionsSwitchNoneActive": "Ни один аккаунт {provider} не активен.",
   "settingsSubscriptionsUseOnAll": "Все проекты",
-  "settingsSubscriptionsUseOnCancel": "Отменить",
   "settingsSubscriptionsUseOnCount": {
     "plural": "count",
     "one": "{count} проект",
@@ -2239,10 +2238,6 @@
     "other": "{count} проекта"
   },
   "settingsSubscriptionsUseOnLegend": "Где использовать аккаунт {account}",
-  "settingsSubscriptionsUseOnNone": "Выберите хотя бы один проект",
-  "settingsSubscriptionsUseOnProjects": "Проекты",
-  "settingsSubscriptionsUseOnSave": "Сохранить",
-  "settingsSubscriptionsUseOnSelected": "Выбранные проекты",
   "settingsSubscriptionsUseOnTagTitle": "Используется только в проектах: {projects}",
   "settingsSummaryPointAutomatic": "Автоматически",
   "settingsSummaryPointDescriptionAutomatic": "Ваш старпом и экипаж делают сводку разговора, когда в нём набирается {tokens} токенов, или раньше — у моделей, которые после меньшего порога берут дороже.",

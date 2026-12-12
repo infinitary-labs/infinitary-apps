@@ -2113,16 +2113,11 @@
   "settingsSubscriptionsSwitchMoves": "{from} 上的任務會移到 {to}，並開始新對話。",
   "settingsSubscriptionsSwitchNoneActive": "目前沒有 {provider} 帳號。",
   "settingsSubscriptionsUseOnAll": "所有專案",
-  "settingsSubscriptionsUseOnCancel": "取消",
   "settingsSubscriptionsUseOnCount": {
     "plural": "count",
     "other": "{count} 個專案"
   },
   "settingsSubscriptionsUseOnLegend": "{account} 用於",
-  "settingsSubscriptionsUseOnNone": "至少選擇一個專案",
-  "settingsSubscriptionsUseOnProjects": "專案",
-  "settingsSubscriptionsUseOnSave": "儲存",
-  "settingsSubscriptionsUseOnSelected": "選定的專案",
   "settingsSubscriptionsUseOnTagTitle": "僅用於 {projects}",
   "settingsSummaryPointAutomatic": "自動",
   "settingsSummaryPointDescriptionAutomatic": "你的大副和船員會在對話達到 {tokens} 個 token 時摘要；若模型在更低的位置開始加價，就提早摘要。",

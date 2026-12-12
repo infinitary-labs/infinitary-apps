@@ -1784,7 +1784,7 @@ In the 2026-09 release cuts, side-rails' collapse and settings cases and forge-s
 
 - The setup a test needs is its own.
   `side-rails.spec.ts` launches a fresh app per test, and a case that needs the docked home commissions its task through `commissionFirstTask`.
-  `forge-signin.spec.ts` arranges each case's projects, GitHub stand-in and sign-in (`arrange({ signedIn })`).
+  `forge-signin.spec.ts`, `forge-signin-reads.spec.ts` and `forge-signin-health.spec.ts` arrange each case's projects, GitHub stand-in and sign-in (`arrange({ signedIn })`, over the shared `forgeSigninFixtures.ts`).
   `claude-seat.spec.ts` gives each case a test-scoped app, HOME and mock provider, asserts an empty card/task state before the case, and attaches the starting and resulting state.
   `task-record.spec.ts` shares only its app launch; every case commissions its own reported task, including before its restart, and record/worktree reads stay keyed to that task.
 - Sharing one app across a file (`beforeAll`) saves launches; it is never a prerequisite.

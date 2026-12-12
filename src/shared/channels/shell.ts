@@ -93,6 +93,12 @@ export const shellChannels = {
     request: z.tuple([runbookFolderRequestSchema]),
     response: okSchema,
   },
+  "inf:tasks:open-worktree-shell": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(64)]),
+    response: z.boolean(),
+  },
   // The Kept working files folder (docs/task-retention.md), shown only by a
   // window on the first mate's own computer, where the folder is.
   "inf:app:open-kept-files": {

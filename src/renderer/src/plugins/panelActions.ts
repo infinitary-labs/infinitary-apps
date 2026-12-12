@@ -14,6 +14,7 @@ import {
 import {
   PANEL_KEY_CLICK_ACTION,
   PANEL_OPEN_ATTACHMENT_ACTION,
+  PANEL_WORKTREE_SHELL_ACTION,
 } from "@shared/plugins/panelActionIds";
 import { z } from "zod";
 import { remindOfPanelClick } from "../app/keyReminderState";
@@ -148,6 +149,7 @@ export function framePanelActions(page: FramePanelPage): {
   const actions = [
     ...(card === undefined ? PANEL_CARD_ACTIONS : PANEL_CARD_VIEW_ACTIONS),
     ...(points ? PANEL_POINT_ACTIONS : []),
+    ...(page.reads.includes("tasks.worktree-shells") ? [PANEL_WORKTREE_SHELL_ACTION] : []),
     ...(page.reads.includes("feed.recent") ? [PANEL_LINE_PEEK_ACTION] : []),
     PANEL_DRAFT_ACTION,
     PANEL_OPEN_SETTINGS_ACTION,
@@ -165,6 +167,11 @@ export function framePanelActions(page: FramePanelPage): {
   return {
     actions,
     onAction: async (id, value) => {
+      if (id === PANEL_WORKTREE_SHELL_ACTION && page.reads.includes("tasks.worktree-shells")) {
+        if (draft || !(await takeFrameGesture(frame))) return false;
+        const taskId = z.string().min(1).max(64).parse(value);
+        return window.infinitary.tasks.openWorktreeShell(taskId);
+      }
       if (id === PANEL_SERVER_ACTION && server) {
         const call = serverCallSchema.parse(value);
         return server(call.action, call.input);

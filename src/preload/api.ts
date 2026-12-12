@@ -526,6 +526,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     tasks: {
       viewAttachment: (id) => invoke("inf:tasks:view-attachment", id),
       saveAttachment: (id) => invoke("inf:tasks:save-attachment", id),
+      openWorktreeShell: (taskId) => invoke("inf:tasks:open-worktree-shell", taskId),
       board: (read) => (read ? invoke("inf:tasks:board", read) : invoke("inf:tasks:board")),
       detail: (taskId) => invoke("inf:tasks:detail", taskId),
       opened: (taskId) => invoke("inf:tasks:opened", taskId),

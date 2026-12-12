@@ -14,6 +14,8 @@ import { hostPlatform } from "@core/platform";
 import { recordStarPageOpened } from "@core/releaseNotes/starAsk";
 import { writePrivateFile } from "@core/secrets/custody";
 import { readStandIns } from "@core/standIns";
+import { localWorktreeShellSources } from "@core/workspace/localWorktreeShell";
+import { openTaskWorktreeShell } from "@core/workspace/taskWorktreeShell";
 import { CHOSEN_FILES_MAX } from "@shared/attachments";
 import { type CardFileSaved, taskFileKey } from "@shared/cardFiles";
 import * as m from "@shared/i18n/messages.generated";
@@ -50,6 +52,7 @@ import {
 import type { KeyReminderStore } from "../keyReminders";
 import type { WorkLocalYes } from "../localYesWork";
 import { noticedCard, takeNotifiedCard } from "../notifiedCard";
+import { openTaskWorktreeTerminal } from "../openTaskWorktreeTerminal";
 import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
@@ -352,6 +355,16 @@ export function registerIpc(options: IpcOptions): void {
     const error = await systemShell.openPath(folder);
     if (error) throw new Error("The system could not open this folder. Try again.");
     return { ok: true as const };
+  });
+
+  handleInvoke("inf:tasks:open-worktree-shell", rendererSource, async (_event, taskId) => {
+    const services = shell.core()?.services;
+    if (shell.thisMac().role === "view" || !services) return false;
+    return openTaskWorktreeShell(
+      taskId,
+      localWorktreeShellSources(services.tasks, services.repos, services.computerPort),
+      openTaskWorktreeTerminal,
+    );
   });
 
   handleInvoke("inf:app:open-kept-files", rendererSource, async () => {

@@ -74,6 +74,7 @@ export type PanelReadName =
   | "computers.resources"
   | "quota.snapshot"
   | "tasks.board"
+  | "tasks.worktree-shells"
   | "tasks.detail"
   | "tasks.search"
   | "tasks.attachments"
@@ -726,6 +727,11 @@ export type PanelSettings<N extends PanelSettingName = PanelSettingName> = {
   [K in N]: PanelSettingValues[K];
 };
 
+export type PanelWorktreeShellEligibility = {
+  taskId: string;
+  availability: "available" | "unavailable";
+}[];
+
 /** The value each read delivers. */
 export type PanelReadValue<N extends PanelReadName> = N extends "computers.resources"
   ? PanelComputerResources
@@ -733,12 +739,14 @@ export type PanelReadValue<N extends PanelReadName> = N extends "computers.resou
     ? PanelQuotaSnapshot
     : N extends "tasks.board"
       ? PanelTaskBoard
-      : N extends "tasks.detail"
-        ? PanelTaskDetail
-        : N extends "tasks.search"
-          ? PanelTaskSearch
-          : N extends "tasks.attachments"
-            ? PanelTaskAttachment[]
+      : N extends "tasks.worktree-shells"
+        ? PanelWorktreeShellEligibility
+        : N extends "tasks.detail"
+          ? PanelTaskDetail
+          : N extends "tasks.search"
+            ? PanelTaskSearch
+            : N extends "tasks.attachments"
+              ? PanelTaskAttachment[]
             : N extends "forge.changes"
               ? PanelForgeChanges
               : N extends "automation.list"
@@ -1460,6 +1468,8 @@ export type PanelProps = {
   files: PanelShownFiles;
   /** Opens a captain-facing task attachment by its opaque id on a genuine press. */
   attachments?: { open: (id: string) => Promise<boolean> };
+  /** Opens an active task's verified local working copy on a fresh press. */
+  worktreeShell?: { open: (taskId: string) => Promise<boolean> };
   /** The shell's theme; the design tokens already follow it. */
   theme: PanelTheme;
   /** The cards this panel puts up on the main card stack (emitCard). */

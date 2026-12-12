@@ -939,6 +939,8 @@ export type FirstmateApi = {
   tasks: {
     viewAttachment: (id: string) => Promise<AttachmentViewAnswer>;
     saveAttachment: (id: string) => Promise<CardFileSaved>;
+    /** Opens a verified local task working copy in the system terminal. */
+    openWorktreeShell: (taskId: string) => Promise<boolean>;
     /**
      * The live board a client resyncs from; live updates ride onBoard.
      * `{ closed: false }` reads it without its closed rows (`boardWithoutClosed`).

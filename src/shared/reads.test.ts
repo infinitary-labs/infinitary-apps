@@ -48,6 +48,7 @@ describe("the read catalog", () => {
       "tasks.detail",
       "tasks.keys",
       "tasks.search",
+      "tasks.worktree-shells",
       "update.status",
       "usage.reporting",
       "usage.summary",

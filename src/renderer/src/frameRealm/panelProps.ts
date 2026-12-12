@@ -34,7 +34,7 @@ import {
   PANEL_SERVER_ACTION,
   type PanelFrameConfig,
 } from "@shared/plugins/frameDocument";
-import { PANEL_OPEN_ATTACHMENT_ACTION } from "@shared/plugins/panelActionIds";
+import { PANEL_OPEN_ATTACHMENT_ACTION, PANEL_WORKTREE_SHELL_ACTION } from "@shared/plugins/panelActionIds";
 import { KEY_COMMAND_ATTRIBUTE } from "../app/keyClick";
 
 /**
@@ -92,6 +92,14 @@ export function framePanelProps(
           throw new Error(`"${config.id}" has no server.ts`);
         },
     reads: frameReads(config, bridge, warn),
+    ...(config.reads.includes("tasks.worktree-shells")
+      ? {
+          worktreeShell: {
+            open: async (taskId: string) =>
+              (await bridge.action(PANEL_WORKTREE_SHELL_ACTION, taskId)) === true,
+          },
+        }
+      : {}),
     files: {
       show: config.server
         ? async (id: string) =>

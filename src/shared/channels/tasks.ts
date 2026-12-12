@@ -28,6 +28,7 @@ import {
   taskBrowserSizeSchema,
 } from "../taskBrowser";
 import { taskBoardReadSchema, taskBoardSchema, taskDetailSchema, taskViewSchema } from "../tasks";
+import { worktreeShellEligibilitySchema } from "../worktreeShell";
 import { type ChannelDeclaration, okSchema } from "./common";
 
 /** The feed, the crew's counts, the task board and records, and a task's browser. */
@@ -102,6 +103,13 @@ export const taskChannels = {
     reach: "views",
     request: z.tuple([taskBoardReadSchema.optional()]),
     response: taskBoardSchema,
+  },
+  "inf:tasks:worktree-shells": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: worktreeShellEligibilitySchema,
   },
   // The first mate's show-task (primitives/app-actions.md): the captain's
   // window opens the task's record, as a panel's point.openTask does, and

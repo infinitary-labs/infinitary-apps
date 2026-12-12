@@ -133,6 +133,13 @@ A panel that declares this read opens one with `attachments.open(id)` on the cap
 An unavailable attachment cannot open, and unknown availability means its work computer is reachable but its kept copy has not yet been read.
 A file the viewer cannot draw opens a Save-only view with its name and size; Save copies it into Downloads with the usual quarantine mark where the platform supports it and never runs it.
 On iPhone, iPad and Android, panels can read the feed but cannot open its attachments yet; the captain chose a separate phone follow-up.
+`tasks.worktree-shells` reports each active work task's local shell availability by task ID, without a path; a view on another computer always receives unavailable.
+Availability is a snapshot, not permission to launch: the host verifies the task and its linked working copy again when opening.
+The host resolves the task's current copy through the computer port and checks its registered project, canonical root, task branch, linked-worktree membership and interactive account.
+It refuses a task that closes, moves, loses its copy or has its copy replaced while those checks run.
+Only the home desktop can open a supported local terminal; no panel supplies a path, executable or shell command.
+A panel that declares the read gets `worktreeShell.open(taskId)`; it returns false unless a fresh click or key in that panel's own frame is taken once, and the host's verification still succeeds.
+A draft or a panel on another computer cannot launch it.
 A live work row also says which of the six moves it allows now and why not (`PanelTaskRow.moves`), and whether its waiting card merges (`waitingCardMerges`); a panel that asked for `moves` makes one with `tasks.run` on the captain's click or key, and a panel that reads the board points at tasks with `point` and sees what the captain has open in `view` (`docs/ui-plugins.md`, "A panel's cards").
 A row another computer runs says where (`PanelTaskRow.place`): that computer by name, where after its project ("on Mac mini"), and `outOfReach` while open or underway work's computer is out of reach (`docs/helper.md`, "Runs on").
 `connecting` comes with `outOfReach` while that computer's connection is being made, and a panel reads it first.

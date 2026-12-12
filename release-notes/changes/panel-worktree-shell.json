@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "panel-worktree-shell",
+      "kind": "feature",
+      "title": "Open a task's working copy in a terminal",
+      "body": "A personal panel can offer a terminal for an active task's verified local working copy. Working copies on another computer remain unavailable.",
+      "area": "tasks",
+      "noPicture": "The change adds a panel capability without adding or changing a built-in view.",
+      "noDocsSite": "The public site does not document the personal panel programming interface.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

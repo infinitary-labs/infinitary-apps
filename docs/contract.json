@@ -79929,6 +79929,39 @@
         ]
       }
     },
+    "inf:tasks:worktree-shells": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "taskId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "availability": {
+              "type": "string",
+              "enum": [
+                "available",
+                "unavailable"
+              ]
+            }
+          },
+          "required": [
+            "taskId",
+            "availability"
+          ]
+        }
+      }
+    },
     "inf:tasks:show": {
       "effect": "change",
       "reach": "home",
@@ -138085,6 +138118,7 @@
                       "computers.resources",
                       "quota.snapshot",
                       "tasks.board",
+                      "tasks.worktree-shells",
                       "tasks.detail",
                       "tasks.search",
                       "tasks.attachments",
@@ -138774,6 +138808,7 @@
                       "computers.resources",
                       "quota.snapshot",
                       "tasks.board",
+                      "tasks.worktree-shells",
                       "tasks.detail",
                       "tasks.search",
                       "tasks.attachments",
@@ -139592,6 +139627,7 @@
                       "computers.resources",
                       "quota.snapshot",
                       "tasks.board",
+                      "tasks.worktree-shells",
                       "tasks.detail",
                       "tasks.search",
                       "tasks.attachments",
@@ -172316,6 +172352,7 @@
                       "computers.resources",
                       "quota.snapshot",
                       "tasks.board",
+                      "tasks.worktree-shells",
                       "tasks.detail",
                       "tasks.search",
                       "tasks.attachments",
@@ -173005,6 +173042,7 @@
                       "computers.resources",
                       "quota.snapshot",
                       "tasks.board",
+                      "tasks.worktree-shells",
                       "tasks.detail",
                       "tasks.search",
                       "tasks.attachments",
@@ -173683,6 +173721,7 @@
                       "computers.resources",
                       "quota.snapshot",
                       "tasks.board",
+                      "tasks.worktree-shells",
                       "tasks.detail",
                       "tasks.search",
                       "tasks.attachments",

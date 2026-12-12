@@ -103,6 +103,7 @@ export const PANEL_READ_NAMES = [
   "computers.resources",
   "quota.snapshot",
   "tasks.board",
+  "tasks.worktree-shells",
   "tasks.detail",
   "tasks.search",
   "tasks.attachments",

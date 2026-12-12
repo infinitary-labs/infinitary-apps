@@ -512,6 +512,14 @@ export const readCatalog = {
     description:
       "The live task board: open, underway, and recently closed work. `closed: false` leaves out the closed rows a reader has no use for yet.",
   }),
+  "tasks.worktree-shells": entry({
+    channel: "inf:tasks:worktree-shells",
+    args: noArgs,
+    toRequest: () => [],
+    invalidate: { pushes: ["inf:tasks", "inf:tasks:delta"], pollMs: 30_000 },
+    // i18n-exempt: read descriptions are served to panel authors, not displayed as app copy.
+    description: "Local shell availability for active task worktrees, without their paths.",
+  }),
   "tasks.detail": entry({
     channel: "inf:tasks:detail",
     args: taskArgs,

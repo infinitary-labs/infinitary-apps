@@ -91,6 +91,7 @@ import {
   isHeldEntry,
   listLines,
   listRests,
+  NONE_SHOWN,
   newCardIndex,
   offeredViews,
   pagedIndex,
@@ -357,6 +358,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const showView = useShellStore((s) => s.showView);
   const lightListRow = useShellStore((s) => s.lightListRow);
   const openListRow = useShellStore((s) => s.openListRow);
+  const openNewListRow = useShellStore((s) => s.openNewListRow);
   const focusCard = useShellStore((s) => s.focusCard);
   const pressNote = useShellStore((s) => s.pressNote);
   const letThroughCardIds = useShellStore((s) => s.letThroughCardIds);
@@ -819,7 +821,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const unreadIndex = heldIndex ?? index;
   const unread = unreadAround(shown, unreadIndex, unreadCardIds);
   const unreadEntry = shown[unreadIndex];
-  const newLeft = newCardIndex(shown, unreadIndex, unreadCardIds, newPass) >= 0;
+  // The resting list shows no entry, so "N new" can open its lit row too.
+  const newLeft =
+    newCardIndex(shown, listing ? NONE_SHOWN : unreadIndex, unreadCardIds, newPass) >= 0;
   const leaving = stage.revealed || departed ? (stage.outgoing?.key ?? null) : null;
   // Capture readiness when the departure starts; becoming ready later must
   // not restart a drop already in progress. A prepared page that drew held
@@ -1239,11 +1243,12 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     else prevCard();
   };
   // "N new" is a jump: the stage crossfades and the number changes at once.
+  // On the resting list it opens the new card in front of the list, as a row press does.
   const showNew = () => {
+    if (listing) return openNewListRow();
     const to = newCardIndex(shown, unreadIndex, unreadCardIds, newPass);
     const entry = shown[to];
     if (!entry) return;
-    if (listing) return lightListRow(to);
     turned.current = { to: entry.id, dir: 0 };
     showNewCard(unreadEntry?.id);
   };
@@ -1516,6 +1521,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           newKeys={newKeys}
           viewSwitch={viewSwitch}
           listing={listing || conversationOn}
+          resting={listing}
         >
           {lines && card && !sideColumns && (
             <div ref={listRef} data-card-list-stage="" style={depth(!listing, listWidth, sliding)}>

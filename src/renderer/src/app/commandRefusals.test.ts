@@ -421,6 +421,25 @@ describe("why a window command cannot run now", () => {
     expect(commandRefusal("cards.next-new", undrawn, CLEAR)).toBeNull();
   });
 
+  // The list view's bug: the resting list shows no card, so the key opens its lit row
+  // when that row is the only new card, as the list's "1 new" does.
+  it("shows the next new card on the resting list when only the lit row is new", () => {
+    const resting = { ...HOME, unreadCardIds: ["a"], cardView: "list" as const, listOpen: false };
+    expect(commandRefusal("cards.next-new", resting, CLEAR)).toBeNull();
+    // Opened in front of the list, the card is shown, as in the stack.
+    expect(commandRefusal("cards.next-new", { ...resting, listOpen: true }, CLEAR)).toBe(
+      m.refuseNoOtherCardIsNew(),
+    );
+    // Side by side, or under the conversation, the list does not rest, so the
+    // key counts from the shown card as the stage's "N new" does.
+    expect(commandRefusal("cards.next-new", { ...resting, viewBand: 2 }, CLEAR)).toBe(
+      m.refuseNoOtherCardIsNew(),
+    );
+    expect(commandRefusal("cards.next-new", { ...resting, conversation: {} }, CLEAR)).toBe(
+      m.refuseNoOtherCardIsNew(),
+    );
+  });
+
   it("holds every shell command while the dictation key is picked, and all but its own while search is open", () => {
     const picking = { ...HOME, pickingDictationKey: true, view: "settings" as const };
     expect(commandRefusal("commands.search", picking, CLEAR)).toBe(

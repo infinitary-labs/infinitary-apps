@@ -2,6 +2,7 @@ import type { Card } from "@shared/cards";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { takeCharacterNotice } from "../character/emoteSignal";
 import {
+  listRests,
   NO_NEW_PASS,
   newCardIndex,
   newPassAfter,
@@ -175,6 +176,52 @@ describe('"N new" on the stack (INF-4541)', () => {
     expect(shownId()).toBe("e");
     press();
     expect(shownId()).toBe("e");
+  });
+});
+
+// The list view's bug: on the resting list "1 new" opened nothing, even when the new card was
+// the lit row. The resting list shows no card, so a press opens the first new row, lit or not,
+// in front of the list as a row press does.
+describe('"N new" on the resting list', () => {
+  const state = () => useShellStore.getState();
+  const restingList = (cards: Card[], lit: number) => {
+    state().applyCards(cards);
+    useShellStore.setState({ cardView: "list", listOpen: false });
+    state().lightListRow(lit);
+    expect(listRests(state())).toBe(true);
+  };
+  const opened = () => (listRests(state()) ? undefined : shownEntry(state())?.id);
+  beforeEach(resetShell);
+  afterEach(resetShell);
+
+  it("opens the lit row when it is the only new card", () => {
+    restingList(
+      [
+        card({ id: "outline", status: "ready", actions: DECIDE, seen: true, createdAt: 1 }),
+        card({ id: "status", status: "ready", seen: false, createdAt: 2 }),
+      ],
+      1,
+    );
+    expect(state().unreadCardIds).toEqual(["status"]);
+    state().openNewListRow();
+    expect(opened()).toBe("status");
+    expect(state().unreadCardIds).toEqual([]);
+  });
+
+  it("opens the first new row while a read row is lit, and the next new row on the next press", () => {
+    restingList(
+      [
+        card({ id: "a", status: "ready", actions: DECIDE, seen: true, createdAt: 1 }),
+        card({ id: "b", status: "ready", actions: DECIDE, seen: false, createdAt: 2 }),
+        card({ id: "c", status: "ready", actions: DECIDE, seen: false, createdAt: 3 }),
+      ],
+      0,
+    );
+    state().openNewListRow();
+    expect(opened()).toBe("b");
+    state().showList();
+    state().openNewListRow();
+    expect(opened()).toBe("c");
   });
 });
 

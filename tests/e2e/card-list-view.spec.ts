@@ -90,6 +90,14 @@ test("the card list opens a card, goes back, and returns once the card is handle
     await expect(shownCard(page, seeds[0].title)).toHaveCount(0);
     await expect(page.locator("[data-card-list-count]")).toHaveText("5 cards");
 
+    // The list view's bug, a press on its "N new" that opened nothing: it opens
+    // the first new card in front of the list, as a row press does, and Esc goes
+    // back with that row lit.
+    await page.locator("[data-card-new]").click();
+    await expect(shownCard(page, seeds[1].title)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(litRow(page)).toContainText(seeds[1].title);
+
     // A row press opens its card in front of the list; Esc goes back with that row lit.
     await rows(page).nth(1).click();
     await expect(shownCard(page, seeds[1].title)).toBeVisible();
@@ -134,6 +142,14 @@ test("the card list opens a card, goes back, and returns once the card is handle
     await row(seeds[4].title).locator("[data-answer-done-control]").click();
     await expect(rows(page)).toHaveCount(2);
     await expect(list(page)).toBeVisible();
+    await expect(litRow(page)).toContainText(seeds[2].title);
+
+    // The lit row is now the only new card. The resting list shows no card, so
+    // "1 new" opens that row too, and so does its key, ⌥⇧⌘].
+    await expect(page.locator("[data-card-new]")).toHaveText("1 new");
+    await pressWindowKey(first.app, "]", ["meta", "alt", "shift"]);
+    await expect(shownCard(page, seeds[2].title)).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(litRow(page)).toContainText(seeds[2].title);
   } finally {
     await first.close();

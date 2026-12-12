@@ -1016,7 +1016,14 @@ export class MergeReviews {
         ? "outcome"
         : guard
           ? (refusal ??
-            (sent ? "outcome" : isTransientForgeFailure(caught) ? "transient" : undefined))
+            // A typed refusal the host answered in words is no unknown outcome.
+            (caught instanceof ForgeBaseMoved
+              ? undefined
+              : sent
+                ? "outcome"
+                : isTransientForgeFailure(caught)
+                  ? "transient"
+                  : undefined))
           : refusal;
       return {
         ok: false,

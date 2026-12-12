@@ -106,6 +106,7 @@ public enum PhoneMessages {
     public static func `accountsCustomApiApproveCertificates`() -> String { PhoneWords.format("accountsCustomApiApproveCertificates", []) }
     public static func `accountsCustomApiApproveTitle`(`name`: String) -> String { PhoneWords.format("accountsCustomApiApproveTitle", [`name`]) }
     public static func `accountsCustomApiAuthKey`() -> String { PhoneWords.format("accountsCustomApiAuthKey", []) }
+    public static func `accountsCustomApiBackground`() -> String { PhoneWords.format("accountsCustomApiBackground", []) }
     public static func `accountsCustomApiBudget`() -> String { PhoneWords.format("accountsCustomApiBudget", []) }
     public static func `accountsCustomApiBudgetHint`() -> String { PhoneWords.format("accountsCustomApiBudgetHint", []) }
     public static func `accountsCustomApiCache`() -> String { PhoneWords.format("accountsCustomApiCache", []) }
@@ -337,6 +338,7 @@ public enum PhoneMessages {
     public static func `accountsCustomApiSavePlanAll`(`count`: Int) -> String { PhoneWords.format("accountsCustomApiSavePlanAll", [`count`]) }
     public static func `accountsCustomApiSavePlanNone`(`kept`: String) -> String { PhoneWords.format("accountsCustomApiSavePlanNone", [`kept`]) }
     public static func `accountsCustomApiSavePlanSome`(`count`: Int, `kept`: String) -> String { PhoneWords.format("accountsCustomApiSavePlanSome", [`count`, `kept`]) }
+    public static func `accountsCustomApiSaved`() -> String { PhoneWords.format("accountsCustomApiSaved", []) }
     public static func `accountsCustomApiSavedKeyKept`() -> String { PhoneWords.format("accountsCustomApiSavedKeyKept", []) }
     public static func `accountsCustomApiSavedReasoning`() -> String { PhoneWords.format("accountsCustomApiSavedReasoning", []) }
     public static func `accountsCustomApiSavedValueKept`() -> String { PhoneWords.format("accountsCustomApiSavedValueKept", []) }
@@ -7509,6 +7511,7 @@ extension PhoneWords {
         "accountsCustomApiApproveCertificates": [],
         "accountsCustomApiApproveTitle": ["name"],
         "accountsCustomApiAuthKey": [],
+        "accountsCustomApiBackground": [],
         "accountsCustomApiBudget": [],
         "accountsCustomApiBudgetHint": [],
         "accountsCustomApiCache": [],
@@ -7740,6 +7743,7 @@ extension PhoneWords {
         "accountsCustomApiSavePlanAll": ["count"],
         "accountsCustomApiSavePlanNone": ["kept"],
         "accountsCustomApiSavePlanSome": ["count", "kept"],
+        "accountsCustomApiSaved": [],
         "accountsCustomApiSavedKeyKept": [],
         "accountsCustomApiSavedReasoning": [],
         "accountsCustomApiSavedValueKept": [],

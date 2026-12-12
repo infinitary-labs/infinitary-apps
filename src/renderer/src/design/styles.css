@@ -192,8 +192,8 @@ html[data-rails-folded-for-prompt] {
 }
 /* Expanded panels reserve card clearance. The headers of panels the person
    collapsed, or too tall even unlifted, stay on their rail but do not narrow the window-centered card or thread pair. The
-   create-your-own-panel slot reserves it as an expanded panel does, so a
-   wide card never covers it.
+   create-your-own-panel slot's full box reserves it as an expanded panel does, so a
+   wide card never covers it; its compact row reserves none, as a header.
    A held panel (`data-side-panel-held`: open at the rail's full height,
    folded or gathered into More only to clear the input, by the lift or the
    header-only fallback) still counts as expanded: this ask sets the input's width, so its lines and the
@@ -206,7 +206,7 @@ html:has(
         :not([data-side-panel-collapsed], [hidden]),
         [data-side-panel-held]
       ),
-      [data-create-panel-slot]:not([hidden])
+      [data-create-panel-slot="full"]:not([hidden])
     )
 ) {
   --rail-docked-left: var(--rail-width);
@@ -352,10 +352,11 @@ html[data-card-maximized] [data-prompt-notices] {
 }
 
 /* The create-your-own-panel slot (docs/first-launch.md; design skill
-   components/panel/Panel.prompt.md): an empty outline a panel wide at the
-   top of the left rail, with no title row, chevron or attribution. It
-   fades in over --dur-med, a cut under reduced motion; hover lifts it and
-   makes the outline solid. Hide sits in its top right corner. */
+   components/panel/Panel.prompt.md): an outline a panel wide at the top of
+   the left rail, with no title row, chevron or attribution. It fades in
+   over --dur-med, a cut under reduced motion; hover lifts it and makes the
+   outline solid. The full box has Hide in its top corner; the compact row
+   is a panel header high, with Hide at its end. */
 [data-create-panel-slot] {
   position: relative;
   flex: 0 0 auto;
@@ -384,6 +385,31 @@ html[data-card-maximized] [data-prompt-notices] {
   transition:
     background var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out);
+}
+[data-create-panel-slot-title] {
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+}
+[data-create-panel-slot="compact"] {
+  height: var(--rail-header-height);
+}
+[data-create-panel-slot="compact"] > [data-create-panel-slot-ask] {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  padding-inline: var(--space-4) var(--space-8);
+  text-align: start;
+}
+[data-create-panel-slot="compact"] [data-create-panel-slot-title] {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+[data-create-panel-slot="compact"] > [data-create-panel-slot-hide] {
+  top: 0;
+  bottom: 0;
+  align-items: center;
 }
 [data-create-panel-slot-ask]:hover {
   background: var(--bg-2);

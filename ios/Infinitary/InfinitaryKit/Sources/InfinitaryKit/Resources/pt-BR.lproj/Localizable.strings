@@ -2805,6 +2805,10 @@
 "panelCommandNothingToShow" = "%1$@ não tem nada para mostrar";
 "panelCommandRecording" = "Há uma gravação em andamento";
 "panelCouldNotOpen" = "Não foi possível abrir este painel. %1$@";
+"panelCreateAnother" = "Crie outro painel";
+"panelCreateDraft" = "Crie um painel que mostre ";
+"panelCreateHint" = "Diga ao seu imediato o que ele deve mostrar";
+"panelCreateTitle" = "Crie seu próprio painel";
 "panelExpand" = "Expandir %1$@";
 "panelExpandFolded" = "Expandir %1$@ · recolhido por falta de espaço";
 "panelFailingAsk" = "Perguntar ao imediato";

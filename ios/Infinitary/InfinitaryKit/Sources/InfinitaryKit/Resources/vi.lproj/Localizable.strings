@@ -2805,6 +2805,10 @@
 "panelCommandNothingToShow" = "%1$@ không có gì để hiển thị";
 "panelCommandRecording" = "Đang có bản ghi đang chạy";
 "panelCouldNotOpen" = "Không thể mở bảng này. %1$@";
+"panelCreateAnother" = "Tạo thêm một bảng";
+"panelCreateDraft" = "Hãy làm cho tôi một bảng hiển thị ";
+"panelCreateHint" = "Nói với thuyền phó bảng này nên hiển thị gì";
+"panelCreateTitle" = "Tạo bảng của riêng bạn";
 "panelExpand" = "Mở rộng %1$@";
 "panelExpandFolded" = "Mở rộng %1$@ · thu gọn để chừa chỗ";
 "panelFailingAsk" = "Hỏi thuyền phó";

@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "ff78e25c6348225f"
+    "ec71e4633fb95832"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#turn-your-panels-off":
@@ -100,6 +100,7 @@ Un tripulante lo construye con las propias piezas de la app, así que se ve como
 
 Cuando tu tripulación ha terminado tres tareas, aparece un recuadro vacío **Crea tu propio panel** en la parte superior de la barra izquierda.
 Haz clic en él para empezar el pedido en el cuadro de mensaje.
+Cuando ya tienes un panel propio, el recuadro pasa a ser una línea **Crea otro panel** que funciona igual.
 Haz clic en su **Ocultar** para retirarlo para siempre.
 
 Un panel que pediste aparece en la parte superior de la barra izquierda a menos que digas dónde.

@@ -83,6 +83,7 @@ A crewmate builds it from the app's own parts, so it looks like the rest of Infi
 
 After your crew has finished three tasks, an empty **Create your own panel** box appears at the top of the left rail.
 Click it to start the ask in the message box.
+Once you have a panel of your own, the box becomes a one-line **Create another panel** row that works the same way.
 Click its **Hide** to put it away for good.
 
 A panel you asked for lands at the top of the left rail unless you say where.

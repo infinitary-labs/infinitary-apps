@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "ff78e25c6348225f"
+    "ec71e4633fb95832"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#turn-your-panels-off":
@@ -100,6 +100,7 @@ Um tripulante o cria com as próprias peças do app, então ele fica com a mesma
 
 Depois que sua tripulação termina três tarefas, uma caixa vazia **Crie seu próprio painel** aparece no alto da barra lateral esquerda.
 Clique nela para começar o pedido na caixa de mensagem.
+Quando você já tem um painel seu, a caixa vira uma linha **Crie outro painel** que funciona do mesmo jeito.
 Clique em **Ocultar** nela para tirá-la de vez.
 
 Um painel que você pediu fica no alto da barra lateral esquerda, a não ser que você diga onde.

@@ -86499,6 +86499,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This panel could not be opened. ${failure2}`;
   }
+  function panelCreateAnother() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء لوحة أخرى`;
+      case "de":
+        return `Weiteres Panel erstellen`;
+      case "es":
+        return `Crea otro panel`;
+      case "fr":
+        return `Créez un autre panneau`;
+      case "ja":
+        return `別のパネルを作る`;
+      case "ko":
+        return `패널 하나 더 만들기`;
+      case "pt-BR":
+        return `Crie outro painel`;
+      case "ru":
+        return `Создать ещё одну панель`;
+      case "vi":
+        return `Tạo thêm một bảng`;
+      case "zh-Hans":
+        return `再创建一个面板`;
+      case "zh-Hant":
+        return `再建立一個面板`;
+      case "en-XA":
+        return `[Çŕéáţé áñöţĥéŕ þáñéļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create another panel‬`;
+    }
+    return `Create another panel`;
+  }
+  function panelCreateDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اصنع لي لوحة تعرض `;
+      case "de":
+        return `Bau mir ein Panel, das Folgendes zeigt: `;
+      case "es":
+        return `Hazme un panel que muestre `;
+      case "fr":
+        return `Fais-moi un panneau qui affiche `;
+      case "ja":
+        return `次の内容を表示するパネルを作って：`;
+      case "ko":
+        return `다음을 보여 주는 패널을 만들어 줘: `;
+      case "pt-BR":
+        return `Crie um painel que mostre `;
+      case "ru":
+        return `Сделай мне панель, которая показывает `;
+      case "vi":
+        return `Hãy làm cho tôi một bảng hiển thị `;
+      case "zh-Hans":
+        return `给我做一个面板，显示`;
+      case "zh-Hant":
+        return `幫我做一個面板，顯示`;
+      case "en-XA":
+        return `[Ṁáķé ɱé á þáñéļ ţĥáţ šĥöŵš  ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Make me a panel that shows ‬`;
+    }
+    return `Make me a panel that shows `;
+  }
+  function panelCreateHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أخبر نائب القبطان بما يجب أن تعرضه هذه اللوحة`;
+      case "de":
+        return `Sag deinem ersten Offizier, was es zeigen soll`;
+      case "es":
+        return `Dile a tu primer oficial qué debe mostrar`;
+      case "fr":
+        return `Dites à votre second ce qu’il doit afficher`;
+      case "ja":
+        return `何を表示するかを一等航海士に伝えます`;
+      case "ko":
+        return `무엇을 보여 줄지 일등항해사에게 말하세요`;
+      case "pt-BR":
+        return `Diga ao seu imediato o que ele deve mostrar`;
+      case "ru":
+        return `Скажите старпому, что здесь должно быть`;
+      case "vi":
+        return `Nói với thuyền phó bảng này nên hiển thị gì`;
+      case "zh-Hans":
+        return `告诉大副这里应该显示什么`;
+      case "zh-Hant":
+        return `告訴大副這裡應該顯示什麼`;
+      case "en-XA":
+        return `[Ţéļļ ýöûŕ ƒîŕšţ ɱáţé ŵĥáţ ţĥîš šĥöûļð šĥöŵ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tell your first mate what this should show‬`;
+    }
+    return `Tell your first mate what this should show`;
+  }
+  function panelCreateTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء لوحتك الخاصة`;
+      case "de":
+        return `Eigenes Panel erstellen`;
+      case "es":
+        return `Crea tu propio panel`;
+      case "fr":
+        return `Créez votre propre panneau`;
+      case "ja":
+        return `自分のパネルを作る`;
+      case "ko":
+        return `나만의 패널 만들기`;
+      case "pt-BR":
+        return `Crie seu próprio painel`;
+      case "ru":
+        return `Создать свою панель`;
+      case "vi":
+        return `Tạo bảng của riêng bạn`;
+      case "zh-Hans":
+        return `创建你自己的面板`;
+      case "zh-Hant":
+        return `建立你自己的面板`;
+      case "en-XA":
+        return `[Çŕéáţé ýöûŕ öŵñ þáñéļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create your own panel‬`;
+    }
+    return `Create your own panel`;
+  }
   function panelExpand(input2) {
     const title = input2.title;
     switch (currentLanguage()) {
@@ -212240,6 +212364,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelCommandNothingToShow,
     panelCommandRecording,
     panelCouldNotOpen,
+    panelCreateAnother,
+    panelCreateDraft,
+    panelCreateHint,
+    panelCreateTitle,
     panelExpand,
     panelExpandFolded,
     panelFailingAsk,
@@ -218284,6 +218412,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelCommandNothingToShow": ["title"],
     "panelCommandRecording": [],
     "panelCouldNotOpen": ["failure"],
+    "panelCreateAnother": [],
+    "panelCreateDraft": [],
+    "panelCreateHint": [],
+    "panelCreateTitle": [],
     "panelExpand": ["title"],
     "panelExpandFolded": ["title"],
     "panelFailingAsk": [],

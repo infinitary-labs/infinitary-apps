@@ -2916,6 +2916,10 @@ panelCommandHidden	title
 panelCommandNothingToShow	title	
 panelCommandRecording		
 panelCouldNotOpen	failure	
+panelCreateAnother		
+panelCreateDraft		
+panelCreateHint		
+panelCreateTitle		
 panelExpand	title	
 panelExpandFolded	title	
 panelFailingAsk		

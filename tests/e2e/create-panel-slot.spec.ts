@@ -2,10 +2,12 @@ import { expect, type Page, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
-import { CREATE_PANEL_DRAFT, CREATE_PANEL_SLOT_ID } from "../../src/shared/createPanelSlot";
+import { CREATE_PANEL_SLOT_ID } from "../../src/shared/createPanelSlot";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { MOCK_PANEL_ID, MOCK_PANEL_TITLE } from "./crewScripts";
 import { type LaunchedApp, launchApp } from "./launch";
+import { tokenPx } from "./layout";
 import { startMockProvider } from "./mockProvider";
 import { promptInput } from "./prompt";
 import {
@@ -20,13 +22,26 @@ import { regionAfter } from "./windowKeys";
  * The create-your-own-panel slot (docs/first-launch.md): once three of the
  * captain's crewmates have finished their tasks, an empty slot at the top
  * of the left rail invites a panel of their own. Its click starts the ask
- * in the message box; the panel built from it lands where the slot was, and
- * the slot leaves while that panel exists. The rule's facts are
- * createPanelSlot.test.ts's, the click's createPanelSlotStore.test.ts's,
+ * in the message box; once the panel built from it lands, the slot stays as
+ * one header-high row that reserves no card room, until its Hide. The rule's
+ * facts are createPanelSlot.test.ts's, the click's createPanelSlotStore.test.ts's,
  * and "hide it" core.projects.test.ts's.
  */
 
 const slot = (page: Page) => page.locator("[data-create-panel-slot]");
+const slotHeight = async (page: Page) => (await slot(page).boundingBox())?.height;
+const dockedLeft = (page: Page) =>
+  page.evaluate(() =>
+    Number.parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--rail-docked-left"),
+    ),
+  );
+const CREATE_PANEL_DRAFT = m.panelCreateDraft();
+/** The full box stands taller than the one-header row. */
+const expectFullBox = async (page: Page) => {
+  const header = await tokenPx(page, "--rail-header-height");
+  await expect.poll(() => slotHeight(page)).toBeGreaterThan(header);
+};
 
 /** The window has read the first-run record, so an absent slot is a decision, not a wait. */
 async function firstRunRead(page: Page): Promise<number | null> {
@@ -92,9 +107,9 @@ test("a profile shows no slot until its third crewmate finishes, which brings it
   }
 });
 
-test("after three finished crewmates the slot starts the ask, leaves for the panel it built, and comes back until its Hide", async () => {
+test("after three finished crewmates the slot starts the ask, stays as a row beside the panel it built, and goes at its Hide", async () => {
   // One story: each step starts where the last left the slot and the panel.
-  test.setTimeout(4 * 60_000);
+  test.setTimeout(5 * 60_000);
   const userDataDir = withFinishedCrewmates(3);
   const mockProvider = await startMockProvider({ scenarios: [personalPanels, answerTask] });
   let live: LaunchedApp = await launchApp({ userDataDir, reuseMockProvider: mockProvider });
@@ -109,6 +124,8 @@ test("after three finished crewmates the slot starts the ask, leaves for the pan
     await test.step("a profile whose crewmates already finished three tasks sees the slot at the top of the left rail", async () => {
       const { page } = live;
       await expect(slot(page)).toBeVisible();
+      await expect(slot(page)).toHaveAccessibleName(m.panelCreateTitle());
+      await expectFullBox(page);
     });
 
     await test.step("from the keyboard it starts the ask, keeping the words already typed", async () => {
@@ -130,22 +147,67 @@ test("after three finished crewmates the slot starts the ask, leaves for the pan
       await expect(slot(page)).toBeVisible();
     });
 
-    await test.step("sent, the ask builds a panel where the slot was, and the slot leaves", async () => {
+    await test.step("sent, the ask builds a panel, and the slot becomes a row above it", async () => {
       const { page } = live;
       await page.keyboard.press("End");
       await page.keyboard.press("Enter");
       await expect(panel()).toBeVisible({ timeout: 45_000 });
-      await expect(slot(page)).toHaveCount(0);
+      await expect(slot(page)).toHaveAccessibleName(m.panelCreateAnother());
+      const header = await tokenPx(page, "--rail-header-height");
+      await expect.poll(() => slotHeight(page)).toBe(header);
+      const row = await slot(page).boundingBox();
+      const below = await panel().boundingBox();
+      expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThanOrEqual(below?.y ?? 0);
       // The crewmate reports and its task closes: the running dot goes.
       await expect(panel().locator("[data-side-panel-running]")).toHaveCount(0, {
         timeout: 30_000,
       });
     });
 
-    await test.step("a relaunch keeps the slot away while that panel exists", async () => {
+    await test.step("a relaunch keeps the row while that panel exists", async () => {
+      await relaunch();
+      await expect(panel()).toBeVisible({ timeout: 45_000 });
+      await expect(slot(live.page)).toHaveAccessibleName(m.panelCreateAnother());
+    });
+
+    await test.step("the row reserves no card room, so a collapsed panel leaves the cards their width", async () => {
+      const { page } = live;
+      await expect.poll(() => dockedLeft(page)).toBeGreaterThan(0);
+      const chevron = panel().locator("[data-side-panel-chevron]");
+      await chevron.click();
+      await expect(chevron).toHaveAttribute("aria-expanded", "false");
+      await expect(slot(page)).toBeVisible();
+      await expect.poll(() => dockedLeft(page)).toBe(0);
+    });
+
+    await test.step("from the keyboard the row starts the same ask", async () => {
+      const { app, page } = live;
+      const input = promptInput(page);
+      await input.click();
+      await input.fill(MOCK_PANEL_TITLE);
+      expect(await regionAfter(app, page, "main-message", "F6")).toBe("panel");
+      await expect(slot(page).locator("[data-create-panel-slot-ask]")).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(input).toBeFocused();
+      await expect(input).toHaveValue(`${CREATE_PANEL_DRAFT}${MOCK_PANEL_TITLE}`);
+      await input.fill("");
+    });
+
+    await test.step("the row's Hide keeps the slot away across a relaunch, until it is shown again", async () => {
+      await slot(live.page).getByRole("button", { name: m.panelHide() }).click();
+      await expect(slot(live.page)).toHaveCount(0);
+      await expect
+        .poll(() => live.page.evaluate(() => window.infinitary.settings.getLayout()))
+        .toMatchObject({ hiddenPanels: { [CREATE_PANEL_SLOT_ID]: true } });
       await relaunch();
       await expect(panel()).toBeVisible({ timeout: 45_000 });
       await expect(slot(live.page)).toHaveCount(0);
+      await live.page.evaluate(async () => {
+        const layout = await window.infinitary.settings.getLayout();
+        await window.infinitary.settings.setLayout({ ...layout, hiddenPanels: {} });
+      });
+      await relaunch();
+      await expect(slot(live.page)).toHaveAccessibleName(m.panelCreateAnother());
     });
 
     await test.step("removing the panel brings the slot back, and its Hide keeps it away for good", async () => {
@@ -156,6 +218,8 @@ test("after three finished crewmates the slot starts the ask, leaves for the pan
       await input.press("Enter");
       await expect(panel()).toHaveCount(0, { timeout: 30_000 });
       await expect(slot(page)).toBeVisible();
+      await expect(slot(page)).toHaveAccessibleName(m.panelCreateTitle());
+      await expectFullBox(page);
       await slot(page).getByRole("button", { name: "Hide" }).click();
       await expect(slot(page)).toHaveCount(0);
       await expect

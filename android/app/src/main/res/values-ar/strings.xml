@@ -3703,6 +3703,10 @@
     <string name="panelCommandNothingToShow">ليس لدى %1$s ما يعرضه</string>
     <string name="panelCommandRecording">يجري تسجيل الآن</string>
     <string name="panelCouldNotOpen">تعذّر فتح هذه اللوحة. %1$s</string>
+    <string name="panelCreateAnother">إنشاء لوحة أخرى</string>
+    <string name="panelCreateDraft">اصنع لي لوحة تعرض\u0020</string>
+    <string name="panelCreateHint">أخبر نائب القبطان بما يجب أن تعرضه هذه اللوحة</string>
+    <string name="panelCreateTitle">إنشاء لوحتك الخاصة</string>
     <string name="panelExpand">توسيع %1$s</string>
     <string name="panelExpandFolded">توسيع %1$s · مطوية لتوفير المساحة</string>
     <string name="panelFailingAsk">اسأل نائب القبطان</string>

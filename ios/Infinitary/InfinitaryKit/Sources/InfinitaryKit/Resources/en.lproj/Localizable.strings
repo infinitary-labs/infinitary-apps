@@ -2805,6 +2805,10 @@
 "panelCommandNothingToShow" = "%1$@ has nothing to show";
 "panelCommandRecording" = "A recording is running";
 "panelCouldNotOpen" = "This panel could not be opened. %1$@";
+"panelCreateAnother" = "Create another panel";
+"panelCreateDraft" = "Make me a panel that shows ";
+"panelCreateHint" = "Tell your first mate what this should show";
+"panelCreateTitle" = "Create your own panel";
 "panelExpand" = "Expand %1$@";
 "panelExpandFolded" = "Expand %1$@ · folded for room";
 "panelFailingAsk" = "Ask the first mate";

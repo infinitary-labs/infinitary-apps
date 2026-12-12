@@ -98,7 +98,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   Nothing on a rail is drawn under the message box: where the window-centred box reaches into a rail's columns on a narrow page, a rail with an expanded panel, or one folded only for that room, ends above the box and its last-turn lane (with no room there for its headers, it keeps its height as headers only: `docs/renderer.md`, "The header-only fallback"), and the box stands on a collapsed header at a rail's foot.
   A feed that gets shorter there keeps its newest line in sight.
   Rails carry contributed UX (the plugin system's `side-panel` slot); the app's own feed is the one panel on the left, and the now panel the one on the right.
-  Once three of the captain's crewmates have finished their tasks and the captain has no panel of their own, the left rail opens with the create-your-own-panel slot, an empty dashed outline that invites one (`components/panel/Panel.prompt.md`); a panel of the captain's that names no place lands there.
+  Once three of the captain's crewmates have finished their tasks, the left rail opens with the create-your-own-panel slot, a dashed outline that invites a panel: an empty box until the captain has one of their own, then one header-high row (`components/panel/Panel.prompt.md`); a panel of the captain's that names no place lands at the top of the left rail, under it.
   A panel declares its size: `content` hugs what it shows, `fill` takes the rail height its siblings leave.
   The app never attributes its own panels; a third party's panel carries its name in the header.
 - **Subscriptions** - users add AI subscriptions (Claude, Codex, Grok, Kimi Code, Copilot, OpenCode Go) and connect OpenRouter with a browser sign-in or API key.

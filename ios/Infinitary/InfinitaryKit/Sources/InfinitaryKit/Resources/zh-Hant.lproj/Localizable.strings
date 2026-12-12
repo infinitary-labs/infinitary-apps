@@ -2805,6 +2805,10 @@
 "panelCommandNothingToShow" = "「%1$@」沒有可顯示的內容";
 "panelCommandRecording" = "正在錄音";
 "panelCouldNotOpen" = "無法開啟這個面板。%1$@";
+"panelCreateAnother" = "再建立一個面板";
+"panelCreateDraft" = "幫我做一個面板，顯示";
+"panelCreateHint" = "告訴大副這裡應該顯示什麼";
+"panelCreateTitle" = "建立你自己的面板";
 "panelExpand" = "展開 %1$@";
 "panelExpandFolded" = "展開 %1$@ · 已收合以騰出空間";
 "panelFailingAsk" = "問大副";

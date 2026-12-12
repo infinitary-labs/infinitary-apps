@@ -3367,6 +3367,10 @@
     <string name="panelCommandNothingToShow">%1$s n’a rien à afficher</string>
     <string name="panelCommandRecording">Un enregistrement est en cours</string>
     <string name="panelCouldNotOpen">Ce panneau n’a pas pu être ouvert. %1$s</string>
+    <string name="panelCreateAnother">Créez un autre panneau</string>
+    <string name="panelCreateDraft">Fais-moi un panneau qui affiche\u0020</string>
+    <string name="panelCreateHint">Dites à votre second ce qu’il doit afficher</string>
+    <string name="panelCreateTitle">Créez votre propre panneau</string>
     <string name="panelExpand">Déplier %1$s</string>
     <string name="panelExpandFolded">Déplier %1$s · replié faute de place</string>
     <string name="panelFailingAsk">Demander au second</string>

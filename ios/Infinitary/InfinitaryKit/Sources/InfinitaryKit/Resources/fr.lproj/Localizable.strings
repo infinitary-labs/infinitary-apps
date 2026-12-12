@@ -2805,6 +2805,10 @@
 "panelCommandNothingToShow" = "%1$@ n’a rien à afficher";
 "panelCommandRecording" = "Un enregistrement est en cours";
 "panelCouldNotOpen" = "Ce panneau n’a pas pu être ouvert. %1$@";
+"panelCreateAnother" = "Créez un autre panneau";
+"panelCreateDraft" = "Fais-moi un panneau qui affiche ";
+"panelCreateHint" = "Dites à votre second ce qu’il doit afficher";
+"panelCreateTitle" = "Créez votre propre panneau";
 "panelExpand" = "Déplier %1$@";
 "panelExpandFolded" = "Déplier %1$@ · replié faute de place";
 "panelFailingAsk" = "Demander au second";

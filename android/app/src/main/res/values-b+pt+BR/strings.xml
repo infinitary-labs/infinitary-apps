@@ -3367,6 +3367,10 @@
     <string name="panelCommandNothingToShow">%1$s não tem nada para mostrar</string>
     <string name="panelCommandRecording">Há uma gravação em andamento</string>
     <string name="panelCouldNotOpen">Não foi possível abrir este painel. %1$s</string>
+    <string name="panelCreateAnother">Crie outro painel</string>
+    <string name="panelCreateDraft">Crie um painel que mostre\u0020</string>
+    <string name="panelCreateHint">Diga ao seu imediato o que ele deve mostrar</string>
+    <string name="panelCreateTitle">Crie seu próprio painel</string>
     <string name="panelExpand">Expandir %1$s</string>
     <string name="panelExpandFolded">Expandir %1$s · recolhido por falta de espaço</string>
     <string name="panelFailingAsk">Perguntar ao imediato</string>

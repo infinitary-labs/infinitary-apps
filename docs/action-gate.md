@@ -75,7 +75,7 @@ Reads, searches and the program's own tool search still run without asking; the 
 The session answers each request through the same `CrewGate` as Antigravity, with Grok Build's shape (`GROK_GATE`, `src/core/cursorAgent/cursorAgentGate.ts`): it picks only an allow-once option, never an always one, and the gate's words for each stopped call lead the crewmate's next prompt.
 Grok Build ends the turn on its own once a call is refused, answering the prompt `cancelled` with no cancel from the session, which ends that turn stopped, not failed.
 The program's questions carry no `locations`, so an edit's path for the first step comes from the file its tool names in `rawInput` (`grokLocated`); an edit naming none never passes.
-The person's hooks run first at each question, with the call named as Claude Code names it (`grokHooked`, [hooks](hooks.md)).
+The organization's hooks, then the person's, run first at each question, with the call named as Claude Code names it (`grokHooked`, [hooks](hooks.md)).
 A call runs as an app tool only when its kind is `other` and the program's `rawInput` is of variant `MCPTool` naming one of the session's own tools after the app's server (`infinitary__report`), the tool the program's `use_tool` runs (`grokAppToolCall`); the title is the model's words, so it never counts.
 Infinitary's reviewer stays on for Cursor: the program runs in its default mode, which asks rather than reviews.
 

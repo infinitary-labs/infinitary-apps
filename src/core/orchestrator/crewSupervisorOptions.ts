@@ -973,6 +973,11 @@ export type CrewSupervisorOptions = {
    * recommendation, and a question the captain picked keeps their pick.
    */
   prefillCard?: (cardId: string, lifecycle: string | undefined, answers: CardAnswer[]) => void;
+  /**
+   * Empties an open card's draft words and notes once a reply took them from
+   * the card's field, through the drafts' one writer (`CardDrafts.replied`).
+   */
+  emptyCardField?: (cardId: string) => void;
   presentationChanged?: () => void;
   crewSpeed?: (model: { provider: string; id: string }) => import("@shared/crewSpeed").CrewSpeed;
   /** A model by the name Settings → Models gives it (`ModelSlots.nameOf`); its id when absent. */

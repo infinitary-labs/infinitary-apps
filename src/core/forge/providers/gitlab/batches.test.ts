@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { passed, REPO, setup } from "../../../../../tests/helpers/batchesHarness";
-import { ForgeMergeRefusal } from "../../forge";
+import { ForgeBaseMoved } from "../../forge";
 import { BATCH_STORIES_MARKER } from "../../presentationText";
 import { GitLabForge } from "./gitlabForge";
 
@@ -489,15 +489,15 @@ describe("a GitLab merge request that is behind its target", () => {
   };
   const mr = `${API}/merge_requests/12`;
 
-  it("never writes a rebase: a 405 of the merge itself is a typed refusal that carries its status", async () => {
+  it("never writes a rebase: a 405 of the merge itself is a base-moved refusal that holds no approval", async () => {
     const { forge, calls } = forgeAnswering(({ method, path }) =>
       method === "PUT" && path === `${mr}/merge`
         ? Response.json({ message: "405 Method Not Allowed" }, { status: 405 })
         : notFound(),
     );
     const caught = await forge.putIn(change, head, "rebase").catch((error: unknown) => error);
-    expect(caught).toBeInstanceOf(ForgeMergeRefusal);
-    expect(caught).toMatchObject({ status: 405 });
+    expect(caught).toBeInstanceOf(ForgeBaseMoved);
+    expect(caught).toMatchObject({ failure: "refused", holdsApproval: false });
     expect(calls.map(({ method, path }) => `${method} ${path}`)).toEqual([`PUT ${mr}/merge`]);
   });
 });

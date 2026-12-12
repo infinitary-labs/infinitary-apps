@@ -1,4 +1,4 @@
-import { type Forge, type ForgeChange, ForgeMergeRefusal, type ForgePull } from "../forge";
+import { type Forge, ForgeBaseMoved, type ForgeChange, type ForgePull } from "../forge";
 import type { MergeAttempt } from "./changeMerge";
 import { leasedRebase, RebaseRefused, RebaseUncertain } from "./leasedRebase";
 import type { MergeBoundary, MergeGuard } from "./mergeOutcome";
@@ -92,10 +92,6 @@ export async function rebasedHandoff(
   const hold = guard?.held?.();
   // i18n-exempt: served to the crewmate in the merge answer, stays English
   if (hold) return { ok: false, text: `Cannot merge yet: ${hold}.`, stop: "guidance" };
-  const refused =
-    guard?.beforeDispatch(head, input.recorded) ?? boundary?.beforeDispatch(head, input.recorded);
-  // i18n-exempt: served to the crewmate in the merge answer, stays English
-  if (refused) return { ok: false, text: `Cannot merge yet: ${refused}.`, stop: "guidance" };
   const label = forge.label(change);
   try {
     const rebased = await (input.rebase ?? leasedRebase)({
@@ -103,6 +99,11 @@ export async function rebasedHandoff(
       branch: change.branch,
       base: pull.base as string,
       expectedHead: head,
+      // The approval's last look, and the attempt it records, come right before the write.
+      beforeWrite: () =>
+        guard?.held?.() ??
+        guard?.beforeDispatch(head, input.recorded) ??
+        boundary?.beforeDispatch(head, input.recorded),
     });
     // i18n-exempt: served to the crewmate in the merge answer, stays English
     const text = `Cannot merge yet: ${label} was behind the main branch, so its branch was rebased and updated only because it was still at ${head}; it is now at ${rebased.headSha}. Fetch that version, check that your checkout holds nothing the rebase left out, move your checkout onto it without pushing again, and declare the repair; the merge goes only once its checks pass and the approval covers it.`;
@@ -138,8 +139,9 @@ export async function rebasedHandoff(
 }
 
 /**
- * The host's own HTTP 405 on the merge request itself (`ForgeMergeRefusal`,
- * shared with the 405 recovery of a merge the host cannot take yet), for a
+ * GitLab's bare 405 on the merge PUT (`ForgeBaseMoved` with `holdsApproval`
+ * false, raised in `gitlab/client.ts` and shared with the retry of a merge the
+ * host cannot take yet; GitHub's holds the approval and never rebases), for a
  * task's own change it reads as behind at the version merged: rebased
  * instead. Any other refusal, or a change that moved, is undefined and keeps
  * its ordinary answer.
@@ -149,7 +151,7 @@ export async function rebasedAfter405(
   input: RebaseContext,
 ): Promise<MergeAttempt | undefined> {
   const { forge, change } = input;
-  if (!(caught instanceof ForgeMergeRefusal) || caught.status !== 405) return undefined;
+  if (!(caught instanceof ForgeBaseMoved) || caught.holdsApproval) return undefined;
   if (change.number === undefined) return undefined;
   const pull = await input.pullOf(forge, change.number).catch(() => undefined);
   if (!pull || !rebaseEligible(forge, pull, change.headSha, input.repoDir)) return undefined;

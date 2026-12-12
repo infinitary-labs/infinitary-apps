@@ -1,3 +1,4 @@
+import { approvesSecretUses } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import {
   SECRET_DEVICE_WORDS,
@@ -82,7 +83,15 @@ function useOpenSecrets(): [SecretsView | null, (action: SecretAction) => void, 
 }
 
 /** The line under a paired phone's, Mac's or Windows PC's summary and its switch, or nothing while Secrets are not open. */
-export function PhoneApprovals({ paired, name }: { paired: string; name: string }) {
+export function PhoneApprovals({
+  device,
+  paired,
+  name,
+}: {
+  device: Parameters<typeof approvesSecretUses>[0];
+  paired: string;
+  name: string;
+}) {
   const [view, act, busy] = useOpenSecrets();
   // In a window on another computer the switch is that computer's own window's (docs/secrets.md).
   const there = useShellStore((s) => (isView(s.thisMac) ? s.thisMac.name : null));
@@ -116,7 +125,8 @@ export function PhoneApprovals({ paired, name }: { paired: string; name: string 
     },
     [],
   );
-  if (!view || !approval) return null;
+  // An Android phone whose app did not say it approves keeps the switch only while it is set up or asked.
+  if (!view || !approval || !approvesSecretUses(device, approval.state !== "off")) return null;
   const checked = approval.state !== "off";
   // Setting up and stopping approvals each save under this computer's own
   // confirmation, so the switch is off where it cannot confirm the person.

@@ -234425,6 +234425,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * `phone-tailscale` is sent the list without it.
      */
     phoneTailscale: phoneTailscaleSchema.optional(),
+    /**
+     * A phone whose last hello listed `phone-secret-approvals`: its app can set
+     * up an approval key and allow or refuse secret uses with it (docs/secrets.md,
+     * "Remote decisions"). Absent from a phone whose last hello did not, from
+     * every other device, and from a view that does not list the change.
+     */
+    approvesSecrets: literal(true).optional(),
     /** How many tasks run there now. */
     tasks: number().int().nonnegative().optional(),
     /** The projects whose Runs on names it. */

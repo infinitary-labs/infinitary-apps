@@ -115,6 +115,13 @@ export const ANDROID_SYSTEM = contractChange("android-system");
 const ANDROID_UNREAD = "androidSystem";
 
 /**
+ * A phone's last hello listed that its app can approve secret uses
+ * (`phone-secret-approvals.md`). An older view's strict device list cannot
+ * read `approvesSecrets`, so `unreadLook` names it and `lookFor` leaves it out.
+ */
+export const PHONE_SECRET_APPROVALS = contractChange("phone-secret-approvals");
+
+/**
  * A switch the organization's policy keeps closed reads fixed for `policy`
  * (`remote-allow-list.md`). An older view's strict device list cannot read
  * that reason, so `unreadLook` names it and the switch reaches it off with no
@@ -138,6 +145,7 @@ const DEVICE_FIELDS = [
   "tailscaleCaller",
   "abilities",
   "phoneTailscale",
+  "approvesSecrets",
 ];
 
 /** A skipped question's answer marked as a skip (`card-answer-skipped.md`). */
@@ -333,7 +341,7 @@ export function threadLinesFor(
  * so are a device's `updateWork` (`work-update-saving`), `updating`
  * (`computer-updating`), `restarting` (`computer-restarting`) and
  * `systemPackage` (`system-package-hello`), `ownName` (`device-saved-names`), `phoneTailscale`
- * (`phone-tailscale`), `packageOrder`, `packageLine`
+ * (`phone-tailscale`), `approvesSecrets` (`phone-secret-approvals`), `packageOrder`, `packageLine`
  * and `packageLineUbuntu` (`package-install-order`) on the device list, and an update question's
  * `line` (`package-install-order`) and a password question's `continues` (`update-save-limit`),
  * whose answer then saves as Update does.

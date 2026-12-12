@@ -116,3 +116,66 @@ describe("an Android phone at pairing", () => {
     expect(readFileSync(join(dir, "android.json"), "utf8")).toBe("{ not json");
   });
 });
+
+/**
+ * Whether an Android phone's app can approve secret uses
+ * (`src/shared/contract-changes/phone-secret-approvals.md`): the home keeps
+ * what the phone's last hello listed, and the device row carries it.
+ */
+describe("an Android phone's secret approvals", () => {
+  function paired() {
+    const found = pairingIn();
+    const claimed = claimAsPixel(found.pairing, "mac");
+    if (!claimed.ok) throw new Error("the claim was refused");
+    const [device] = found.pairing.list();
+    if (!device) throw new Error("no device listed");
+    return { ...found, id: device.id };
+  }
+
+  it("says nothing on the row until a hello lists the change, then says it", () => {
+    const { pairing, id } = paired();
+    expect(pairing.list()[0]).not.toHaveProperty("approvesSecrets");
+    pairing.noteSystem(id, { system: "android", approvesSecrets: true });
+    expect(pairing.list()[0]).toMatchObject({ system: "android", approvesSecrets: true });
+  });
+
+  it("drops it when the phone's next hello no longer lists the change", () => {
+    const { pairing, id } = paired();
+    pairing.noteSystem(id, { system: "android", approvesSecrets: true });
+    pairing.noteSystem(id, { system: "android", approvesSecrets: false });
+    expect(pairing.list()[0]).not.toHaveProperty("approvesSecrets");
+  });
+
+  it("keeps it across a restart and forgets it when the phone is removed", () => {
+    const { pairing, id, dir } = paired();
+    pairing.noteSystem(id, { system: "android", approvesSecrets: true });
+    const again = pairingIn(dir).pairing;
+    expect(again.list()[0]).toMatchObject({ approvesSecrets: true });
+    again.remove(id);
+    expect(JSON.parse(readFileSync(join(dir, "secret-approvals.json"), "utf8"))).toEqual({
+      version: 1,
+      devices: [],
+    });
+  });
+
+  it("leaves the systems file as a build from before the change reads it", () => {
+    const { pairing, id, dir } = paired();
+    pairing.noteSystem(id, { system: "android", approvesSecrets: true });
+    expect(() =>
+      olderSystemsFile.parse(JSON.parse(readFileSync(join(dir, "systems.json"), "utf8"))),
+    ).not.toThrow();
+  });
+
+  it("reads no phone as approving when its file cannot be read, and leaves the file as it is", () => {
+    const { pairing, id, dir } = paired();
+    pairing.noteSystem(id, { system: "android", approvesSecrets: true });
+    writeFileSync(join(dir, "secret-approvals.json"), "{ not json");
+    const again = pairingIn(dir);
+    expect(again.pairing.list()[0]).not.toHaveProperty("approvesSecrets");
+    expect(again.problems).toEqual([
+      "Which phones can approve secret uses cannot be read; none reads as one.",
+    ]);
+    again.pairing.noteSystem(id, { system: "android", approvesSecrets: true });
+    expect(readFileSync(join(dir, "secret-approvals.json"), "utf8")).toBe("{ not json");
+  });
+});

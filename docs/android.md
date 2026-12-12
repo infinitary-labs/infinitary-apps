@@ -28,6 +28,12 @@ Each feature the captain approved for the iPhone beyond the desktop has an Andro
 | Shortcuts: Message your first mate, Check what's waiting and Open a waiting card (`docs/ios.md`, "Shortcuts") | The same three actions as app shortcuts, with the same send limits and the same answers when the computer is out of reach. |
 | The sample (`docs/ios.md`, "The sample") | The same sample cards and tasks on the first screen, before the phone joins a computer. |
 
+## Approving secret uses from the phone
+
+An Android app says `phone-secret-approvals` in its hello only once it can offer an approval key and sign a decision (`src/shared/contract-changes/phone-secret-approvals.md`).
+Until it does, Settings -> Devices draws no Approves secret uses switch on its row, since the switch would wait for a key the app cannot offer; the iPhone app approves in every build, so its row keeps the switch.
+An Android phone already set up to approve, or being asked, keeps the switch so Stop approvals stays reachable (`docs/secrets.md`, "Remote decisions").
+
 ## Phases
 
 | Phase | What it builds | Where people get it | Gate |

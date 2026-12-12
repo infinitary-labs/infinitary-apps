@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "android-approves-switch-hidden",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Settings, Devices no longer offers Approves secret uses on an Android app that cannot approve",
+      "body": "An Android phone's row showed the Approves secret uses switch even when its app had no way to approve, so turning it on waited for a key that never came. The switch now shows on an Android phone only when its app says it can approve, or when the phone is already set up or being asked, so Stop approvals stays within reach. iPhones and computers keep the switch as before.",
+      "noPicture": "A switch no longer appears on one kind of phone row; nothing new is drawn, so there is no picture of it.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

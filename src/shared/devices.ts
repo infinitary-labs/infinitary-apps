@@ -149,13 +149,23 @@ export function installItThereWords(label: string): string {
  * Windows PC. A desktop signs with Touch ID, a password or Windows Hello;
  * it cannot sign here when Can control your first mate is off. Linux Secret
  * Service does not bind the key to a confirmation of the person.
+ *
+ * An Android phone counts only when its last hello said its app can approve
+ * (`approvesSecrets`), or when `engaged` says it is already set up to approve
+ * or is being asked, so a phone that began approving keeps a way to stop
+ * whatever its app says now. An iPhone approves in every build.
  */
-export function approvesSecretUses(device: {
-  kind: DeviceKind;
-  system?: DeviceSystem | undefined;
-  abilities?: DeviceAbilities | undefined;
-}): boolean {
+export function approvesSecretUses(
+  device: {
+    kind: DeviceKind;
+    system?: DeviceSystem | undefined;
+    abilities?: DeviceAbilities | undefined;
+    approvesSecrets?: boolean | undefined;
+  },
+  engaged = false,
+): boolean {
   if (device.abilities?.control.on === false) return false;
+  if (device.system === "android") return device.approvesSecrets === true || engaged;
   return (
     isPhone(device) ||
     ((device.system === "macos" || device.system === "windows") && deviceControls(device.kind))
@@ -845,6 +855,13 @@ export const deviceViewSchema = z.strictObject({
    * `phone-tailscale` is sent the list without it.
    */
   phoneTailscale: phoneTailscaleSchema.optional(),
+  /**
+   * A phone whose last hello listed `phone-secret-approvals`: its app can set
+   * up an approval key and allow or refuse secret uses with it (docs/secrets.md,
+   * "Remote decisions"). Absent from a phone whose last hello did not, from
+   * every other device, and from a view that does not list the change.
+   */
+  approvesSecrets: z.literal(true).optional(),
   /** How many tasks run there now. */
   tasks: z.number().int().nonnegative().optional(),
   /** The projects whose Runs on names it. */

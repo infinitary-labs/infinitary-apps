@@ -556,6 +556,8 @@ A `systems.json` this build cannot read is left as it is, and every device reads
 An Android phone is kept in `systems.json` as `ios`, a word an older build reads, and named in `devices/android.json` beside it (`ANDROID_FILE`, `src/core/devices/pairingRecords.ts`), a file an older build never opens.
 So an older build, for instance a release beside an alpha that share the folder, reads an Android phone as a phone that only controls, and every other device as before.
 A build that cannot read `android.json` reads each Android phone as an iPhone, still a phone, and leaves the file as it is.
+Which phones' last hello listed `phone-secret-approvals` is in `devices/secret-approvals.json` (`APPROVING_PHONES_FILE`), a file of its own that an older build never opens.
+A build that cannot read it reads no phone as one whose app can approve, so an Android phone shows the Approves secret uses switch only while it is set up or being asked, and leaves the file as it is.
 The format revision therefore stays at 1.
 
 ## A left note with only its device

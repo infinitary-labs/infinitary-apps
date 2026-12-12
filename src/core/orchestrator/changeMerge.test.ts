@@ -19,6 +19,7 @@ import {
   ForgeError,
   type ForgePull,
   type ForgeReadiness,
+  ForgeMergeRefusal,
   ForgeStatusError,
   ForgeWriteError,
   unconfirmedMerge,
@@ -1070,12 +1071,36 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
         return { outcome, forge };
       };
       const { outcome, forge } = await refused(
-        new ForgeStatusError("refused", "GitLab answered 405 to PUT merge", 405),
+        new ForgeMergeRefusal(
+          new ForgeStatusError("refused", "GitLab answered 405 to PUT merge", 405),
+        ),
       );
       expect(outcome).toMatchObject({ stop: "moved" });
       expect(forge.calls.filter((call) => call.startsWith("bringUpToDate"))).toHaveLength(1);
-      const other = await refused(new ForgeStatusError("refused", "GitLab answered 409", 409));
+      const other = await refused(
+        new ForgeMergeRefusal(new ForgeStatusError("refused", "GitLab answered 409", 409)),
+      );
       expect(other.forge.calls.some((call) => call.startsWith("bringUpToDate"))).toBe(false);
+      // A 405 of a read around the merge is no refusal of the merge itself.
+      const around = await refused(
+        new ForgeStatusError("refused", "GitLab answered 405 to GET", 405),
+      );
+      expect(around.forge.calls.some((call) => call.startsWith("bringUpToDate"))).toBe(false);
+    });
+
+    it("answers an uncertain rebase as an outcome to read back, never to send again", async () => {
+      class UncertainForge extends RebasingForge {
+        override async bringUpToDate(): Promise<{ headSha: string }> {
+          throw new ForgeWriteError("uncertain", "transient", "the rebase may have started");
+        }
+      }
+      const { service, forge, guard } = await pinned(new UncertainForge());
+      forge.readiness = "behind";
+      expect(await service.merges.merge("ab12cd34", guard())).toMatchObject({
+        ok: false,
+        stop: "outcome",
+        noResend: true,
+      });
     });
 
     it("keeps the plain stop on a host that cannot rebase it", async () => {

@@ -11,6 +11,8 @@ import {
   type ForgeCheckState,
   type ForgeComment,
   ForgeError,
+  ForgeMergeRefusal,
+  ForgeStatusError,
   type ForgeLocation,
   type ForgePull,
   type ForgePullOptions,
@@ -520,26 +522,30 @@ export class GitLabForge implements Forge {
     const body = change.squashMessage ?? change.body?.trim() ?? "";
     // `sha` is GitLab's guard: the merge is refused (409) if the merge
     // request moved on after its checks were read.
-    let answer = (await this.client.request(
-      "PUT",
-      `${this.mergeRequestPath(iid)}/merge`,
-      // A batch merges without squash, so each change keeps its own commit; a
-      // merge commit, where the project writes one, takes the batch's title.
-      // A rebase merge is the same request: a fast-forward project writes no
-      // merge commit and ignores the message.
-      way === "squash"
-        ? {
-            sha: headSha,
-            squash: true,
-            squash_commit_message: body ? `${title}\n\n${body}` : title,
-          }
-        : {
-            sha: headSha,
-            squash: false,
-            merge_commit_message: body ? `${title}\n\n${body}` : title,
-          },
-      GITLAB_READ_MAX_BYTES,
-    )) as MergeRequestJson | null;
+    let answer = (await this.client
+      .request(
+        "PUT",
+        `${this.mergeRequestPath(iid)}/merge`,
+        // A batch merges without squash, so each change keeps its own commit; a
+        // merge commit, where the project writes one, takes the batch's title.
+        // A rebase merge is the same request: a fast-forward project writes no
+        // merge commit and ignores the message.
+        way === "squash"
+          ? {
+              sha: headSha,
+              squash: true,
+              squash_commit_message: body ? `${title}\n\n${body}` : title,
+            }
+          : {
+              sha: headSha,
+              squash: false,
+              merge_commit_message: body ? `${title}\n\n${body}` : title,
+            },
+        GITLAB_READ_MAX_BYTES,
+      )
+      .catch((caught: unknown) => {
+        throw caught instanceof ForgeStatusError ? new ForgeMergeRefusal(caught) : caught;
+      })) as MergeRequestJson | null;
     const unbound =
       answer?.iid !== iid && (typeof answer?.iid === "number" || answer?.state === "merged");
     if (answer?.state !== "merged" || unbound) {

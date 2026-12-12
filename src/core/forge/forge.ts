@@ -367,6 +367,18 @@ export class ForgeStatusError extends ForgeError {
 }
 
 /**
+ * The host's refusal of the merge request itself (the merge PUT), as opposed
+ * to a settings read or a confirmation read that failed around it: the only
+ * answer a caller may act on by rewriting the branch.
+ */
+export class ForgeMergeRefusal extends ForgeStatusError {
+  constructor(from: ForgeStatusError) {
+    super(from.failure, from.message, from.status);
+    this.name = "ForgeMergeRefusal";
+  }
+}
+
+/**
  * GitHub answered a read with a redirect to a repository by its number,
  * which is how it answers an address a repository moved or was renamed
  * from. The gateway follows no redirect; `path` is where it pointed,

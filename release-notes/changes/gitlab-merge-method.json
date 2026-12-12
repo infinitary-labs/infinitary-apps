@@ -5,7 +5,7 @@
       "kind": "improvement",
       "area": "projects",
       "title": "GitLab merge requests that fell behind are rebased for you",
-      "body": "When a GitLab merge request of your own is behind the main branch, the app rebases its branch for you, but only if the branch is still at the version you approved and the project's address is an https one on the server's default port; other addresses keep the existing hand-rebase step. The rebased version waits for the crewmate to confirm it and for its checks before it merges. Projects that merge by fast-forward are now read correctly too.",
+      "body": "When a GitLab merge request of your own is behind the main branch, the app rebases its branch for you, but only if the branch is still at the version you approved and the project's saved address is an https one on the server's default port; other addresses keep the existing hand-rebase step. The rebased version waits for the crewmate to confirm it and for its checks before it merges. Projects that merge by fast-forward are now read correctly too.",
       "provenance": {
         "origin": "change"
       },

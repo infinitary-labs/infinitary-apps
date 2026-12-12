@@ -592,7 +592,7 @@ A GitLab project's direct-pr task delivers the way a GitHub one does: the crewma
   - no matching pipeline yields an empty list, not an expected check inferred from earlier heads or project history; A read GitLab refuses or answers unreadably fails the reading; it is never taken as no checks.
 - **A merge request behind its target** is rebased by the app, never by GitLab's unversioned rebase endpoint (`rebasesBehind`, `leasedRebase`), for a task's own change only: one the host reads as behind at the approved version and whose source it names as the project itself (a fork or an unnamed source is never rewritten).
   This is the one path that rebases; a refusal of the merge itself, a 405 included, never starts it and keeps its own answer.
-  The merge PUT is unchanged: a squash sends `squash: true` and `squash_commit_message`, a merge without squash sends `squash: false` and `merge_commit_message`, and GitLab refuses with a 409 when the request moved.
+  The merge PUT is unchanged ("Its merge" below).
   The rebase runs in a scratch repository that holds only what it fetched.
   The project folder is asked only where origin is, as git resolves it for a fetch and for a push (`insteadOf` and `pushInsteadOf` included), and both addresses must be the project's own repository (`Forge.holdsRemote`); those two addresses are the only ones the fetch, the push and the read back use, so another origin refuses before anything is read.
   The folder's refs, worktrees and hooks take no part, and the rebase and push run without hooks, without moving other refs and without following tags.
@@ -604,8 +604,10 @@ A GitLab project's direct-pr task delivers the way a GitHub one does: the crewma
   The rebased branch is a new version: the crewmate fetches it, checks that its checkout holds nothing the rebase left out, moves onto it without pushing, and declares the repair; it merges only once its checks pass and the approval covers it, or a new approval is given.
 - **Its readiness** (`pull`) reads `detailed_merge_status`: `mergeable` is clean; `conflict` (or `has_conflicts`) is a conflict; `need_rebase` is behind; a draft is a draft; an approval, a discussion, a required pipeline or another rule is blocked; GitLab still checking, or a status the app does not know, is computing.
   A server older than `detailed_merge_status` answers `merge_status`.
-- **Its merge** (`putIn`) asks `PUT /merge_requests/<N>/merge` with `sha` (GitLab refuses 409 when the merge request moved on), `squash: true` and the squash commit message `<title>`, a blank line and the description.
-  A saved story ("Saved change stories" below) supplies its author’s chosen subject and body instead of the request title and description.
+- **Its merge** (`putIn`) asks `PUT /merge_requests/<N>/merge` with `sha` (GitLab refuses 409 when the merge request moved on) and either `squash: true` with `squash_commit_message` or `squash: false` with `merge_commit_message`, depending on the way the project allows.
+  A fast-forward project writes no merge commit and ignores its message.
+  The message uses the request title and, when present, a blank line and the description.
+  A saved story ("Saved change stories" below) supplies its author's chosen subject and body instead of the request title and description.
   A 200 is not a merge on its own: an answer that does not read merged is read back once; a merge request GitLab has locked while it merges is a transient answer the merge path reads back again, and anything else but merged is refused with GitLab's `merge_error`.
   A locked merge request reads open and computing, never closed.
   GitLab's 405, 409 and 422 are `refused`; the kept approval reads the merge request's own readiness for the cause, and the feed recognises 422 "Branch cannot be merged" as a conflict.

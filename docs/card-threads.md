@@ -568,7 +568,7 @@ Cancellation and terminal session failure retire the task's open cards through `
   `threadWait.test.ts`, `CardThread.test.tsx` and `workPosture.test.ts` own the wait per posture, its words and the row; `cardActions.settle.test.ts` and `crewmateCards.completion.test.ts` the typed hold on the posture and the checks refusal's thread answer.
 - `cardActions.settle.test.ts` ("the card thread") - the steer's shape and its `via: "thread"` record, the refusals, the host's revision line, the crewmate's own reply, the whose-turn fact, the context facts, a first mate card routing to a captain turn, and an image on a crewmate steer.
 - `firstmateAgent.capture.test.ts` - the about-card line and the prose capture at turn end.
-- `cardStore.test.ts`, `reportSort.test.ts`, `threadGeometry.test.ts`, `observeService.test.ts` / `observe.frame.test.ts` (threads on the detail header).
+- `cardStore.test.ts`, `reportSort.test.ts`, `threadGeometry.test.ts`, `observeService.test.ts` / `tests/browser/observe-frame-detail.test.ts` (threads on the detail header).
 
 ## Notes moved from AGENTS.md
 

@@ -276,6 +276,9 @@ On the phone, a body's link still checks `isSafeCardHref` before leaving the fra
 
 A template script runs in its frame, not the renderer's realm: it sees `window.inf` and nothing of the app.
 `tsconfig.frames.json` checks `src/renderer/src/plugins/**/*.frame.js` as JavaScript against the bridge's own types (`FrameBridgeApi`) and the shared schemas, and the renderer project never sees them.
+A frame runs its template's script inline as one classic script, so a program written as modules is imported by its entry with `?frame-script`.
+`scripts/frame-script.ts` then bundles the entry and every module it imports into that one script, in the renderer build and in Vitest alike, and `pnpm dev` reloads it when any of them changes.
+Observe's program is written that way (`observe.frame.js` and the modules beside it); the task record's is one file read as text.
 Since the one plugin vehicle (Phase A item 6) only Observe and the task record are templates; the rail panels are ordinary panel folders ("The app's own panels are ordinary folders" below).
 Vitest loads the design tokens as text for the stylesheet (`css: true` in `vitest.config.ts`); without it every `.css?raw` import is blank.
 

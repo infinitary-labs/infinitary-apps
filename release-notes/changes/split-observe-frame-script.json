@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "split-observe-frame-script",
+      "reason": "Internal: the Observe pane's frame program is written as several modules that the build bundles into the one script the pane already ran, and the tests cover what the pane draws; nothing a person sees changes."
+    }
+  ]
+}

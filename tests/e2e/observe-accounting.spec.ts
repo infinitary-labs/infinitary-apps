@@ -97,7 +97,7 @@ test("reads mixed-model task usage independently from the transcript model", asy
     expect(mixed.usage?.records).toBe(3);
     expect(mixed.usage?.models?.map((model) => model.model)).toEqual(["haiku", "opus", "luna"]);
     await expect(header.locator("[data-model-chip]")).toContainText(mixed.model ?? "");
-    await expect(header.locator("[data-observe-model-usage] > div")).toHaveCount(3);
+    await expect(header.locator("[data-observe-model-usage] tbody tr")).toHaveCount(4);
 
     await frame.locator('[data-observe-session="unknown"]').dispatchEvent("click");
     await expect(header).toContainText(UNKNOWN_TITLE);
@@ -118,7 +118,7 @@ test("reads mixed-model task usage independently from the transcript model", asy
       priced: 1,
       reported: { input: 2, output: 1, cacheRead: 1, cacheWrite: 1 },
     });
-    await expect(header.locator("[data-observe-model-usage] > div")).toHaveCount(1);
+    await expect(header.locator("[data-observe-model-usage] tbody tr")).toHaveCount(2);
   } finally {
     await launched.close();
   }

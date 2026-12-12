@@ -1,7 +1,7 @@
 import type { Forge, ForgeChange, ForgePull } from "../forge";
 import type { MergeAttempt } from "./changeMerge";
 import { leasedRebase, RebaseRefused, RebaseUncertain, RebaseWithheld } from "./leasedRebase";
-import type { MergeGuard } from "./mergeOutcome";
+import type { MergeBoundary, MergeGuard } from "./mergeOutcome";
 
 /** The host proves the request's source is the project's own: GitLab names another project `gitlab-project:<id>`. */
 const OTHER_PROJECT = "gitlab-project:";
@@ -27,6 +27,8 @@ export function rebaseEligible(
     guard.place !== undefined &&
     guard.head === head &&
     repoDir !== undefined &&
+    pull.state === "open" &&
+    !pull.merged &&
     pull.readiness === "behind" &&
     pull.headSha === head &&
     pull.base !== undefined &&
@@ -51,6 +53,8 @@ export function rebaseEligible(
  */
 export type RebaseContext = {
   forge: Forge;
+  /** The merge's own last policy look (`SettleService.mergeBoundary`), run again before the write. */
+  boundary: MergeBoundary | undefined;
   change: ForgeChange;
   /** The project's folder, set only for the task's own change. */
   repoDir: string | undefined;
@@ -91,7 +95,7 @@ export function rebaseHome(
 export async function rebasedHandoff(
   input: RebaseContext & { pull: ForgePull; held: MergeAttempt },
 ): Promise<MergeAttempt> {
-  const { forge, change, pull, guard } = input;
+  const { forge, change, pull, guard, boundary } = input;
   const place = guard?.place;
   const head = guard?.head ?? change.headSha;
   const earlier = guard?.unresolved?.();
@@ -108,10 +112,12 @@ export async function rebasedHandoff(
       base: pull.base as string,
       expectedHead: head,
       holdsRemote: (address) => place !== undefined && forge.holdsRemote?.(address, place) === true,
-      // The approval's last look, and the unbound attempt naming the branch and
+      // The approval's last look, the merge's own policy look, and the unbound attempt naming the branch and
       // the version it will hold, come right before the write.
       beforeWrite: (to) =>
-        guard?.held?.() ?? guard?.beforeDispatch(head, false, { branch: change.branch, to }),
+        guard?.held?.() ??
+        boundary?.beforeDispatch(head, true) ??
+        guard?.beforeDispatch(head, false, { branch: change.branch, to }),
     });
     // i18n-exempt: served to the crewmate in the merge answer, stays English
     const text = `Cannot merge yet: ${label} was behind the main branch, so its branch was rebased and updated only because it was still at ${head}; it is now at ${rebased.headSha}. Fetch that version, check that your checkout holds nothing the rebase left out, move your checkout onto it without pushing again, and declare the repair; the merge goes only once its checks pass and the approval covers it.`;

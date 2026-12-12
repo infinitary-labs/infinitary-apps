@@ -164,7 +164,9 @@ fun PanelView(page: PanelPage, tag: String, modifier: Modifier) {
     val dark = LocalDark.current
     val colorTheme = LocalColorTheme.current
     val scale = PhoneTextSize.scale(LocalConfiguration.current.fontScale)
-    key(page.generation) {
+    // A card's page released while its card stayed in the row (another card showed for a moment) comes back as a new page
+    // at generation 0: keyed on the generation alone, the old holder would keep the destroyed view and never load the new.
+    key(page, page.generation) {
         AndroidView(
             modifier = modifier.testTag(tag),
             factory = { context ->

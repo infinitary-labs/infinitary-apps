@@ -97,7 +97,11 @@ export async function readGitLabMergeRequestComments(
   );
   return fresh.map(({ note, discussion, first }) => {
     const position = note.position;
-    const path = position?.new_path ?? position?.old_path;
+    // A note on a line only the old side has is on the old file, which a rename gives another name.
+    const oldSide = position?.new_line == null && position?.old_line != null;
+    const path = oldSide
+      ? (position?.old_path ?? position?.new_path)
+      : (position?.new_path ?? position?.old_path);
     const line = position?.new_line ?? position?.old_line;
     return {
       id: note.id as number,

@@ -43,7 +43,7 @@ export type LaunchedApp = {
   connectionPort: number;
   mockProvider?: MockProviderServer;
   diagnosticsDir: string;
-  close: () => Promise<void>;
+  close: () => Promise<Closed>;
 };
 
 /**
@@ -296,8 +296,14 @@ export function defaultClaudeStubDir(userDataDir: string): string {
  */
 const CLOSE_GRACE_MS = 20_000;
 
+/**
+ * How a close ended: `quit` when the app's process and its output ended within
+ * the grace, `killed` when they had not and the harness killed the process.
+ */
+export type Closed = "quit" | "killed";
+
 /** A launched app's process, read while Playwright still holds the app, and its one close. */
-type Watched = { child: ChildProcess; closing?: Promise<void> };
+type Watched = { child: ChildProcess; closing?: Promise<Closed> };
 
 const watchedApps = new WeakMap<ElectronApplication, Watched>();
 
@@ -310,7 +316,16 @@ const watchedApps = new WeakMap<ElectronApplication, Watched>();
 function watch(app: ElectronApplication): Watched {
   let watched = watchedApps.get(app);
   if (!watched) {
-    watched = { child: app.process() };
+    const child = app.process();
+    // Playwright opens two more pipes to Electron, its descriptors 3 and 4,
+    // for a browser's debugging transport, which an Electron launch never
+    // uses, and its close waits for every pipe to end. On Linux each program
+    // the app starts inherits both, since Node passes a parent's inherited
+    // descriptors on there, so a program left running at the quit, such as
+    // an approved Secrets run (docs/secrets.md, "Journal and
+    // reconciliation"), would hold the close until it ended.
+    for (const pipe of child.stdio.slice(3)) pipe?.destroy();
+    watched = { child };
     watchedApps.set(app, watched);
   }
   return watched;
@@ -339,14 +354,14 @@ const SHELL_READY_MS = 30_000;
  * step's own failure is the one reported. An app that already quit by
  * itself has nothing left to close.
  */
-export function closeApp(app: ElectronApplication): Promise<void> {
+export function closeApp(app: ElectronApplication): Promise<Closed> {
   const watched = watch(app);
   watched.closing ??= quit(app, watched.child);
   return watched.closing;
 }
 
-async function quit(app: ElectronApplication, child: ChildProcess): Promise<void> {
-  if (ended(child)) return;
+async function quit(app: ElectronApplication, child: ChildProcess): Promise<Closed> {
+  if (ended(child)) return "quit";
   let settled = false;
   const graceful = app.close().then(
     () => {
@@ -363,13 +378,14 @@ async function quit(app: ElectronApplication, child: ChildProcess): Promise<void
       void graceful.finally(() => timer.cancel());
     }),
   ]);
-  if (settled) return;
+  if (settled) return "quit";
   console.warn(`[e2e] the app did not quit within ${CLOSE_GRACE_MS}ms; killing it`);
   child.kill("SIGKILL");
   await new Promise<void>((resolve) => {
     if (ended(child)) resolve();
     else child.once("exit", () => resolve());
   });
+  return "killed";
 }
 
 /**
@@ -713,7 +729,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     throw error;
   }
   const readyAt = performance.now();
-  let closing: Promise<void> | undefined;
+  let closing: Promise<Closed> | undefined;
   return {
     app,
     page,
@@ -728,7 +744,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
         const closingAt = performance.now();
         diagnostics.threads(watch(app).child.pid, "before closing");
         diagnostics.snapshot();
-        await closeApp(app);
+        const closed = await closeApp(app);
         diagnostics.snapshot();
         diagnostics.stop();
         if (ownsMockProvider) {
@@ -746,6 +762,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
             }),
           );
         }
+        return closed;
       })();
       return closing;
     },

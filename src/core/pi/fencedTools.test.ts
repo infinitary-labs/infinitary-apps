@@ -18,7 +18,13 @@ describe("an unsafe data reader's fenced read", () => {
     copyFileSync(join(VIEWABLE, file), join(cwd, file));
     const read = fencedPiReadTools(cwd).find((tool) => tool.name === "read") as ToolDefinition;
 
-    const result = await read.execute("call-1", { path: file }, undefined, undefined, undefined as never);
+    const result = await read.execute(
+      "call-1",
+      { path: file },
+      undefined,
+      undefined,
+      undefined as never,
+    );
 
     expect(result.content).toEqual([
       { type: "text", text: `Read image file [${mimeType}]` },

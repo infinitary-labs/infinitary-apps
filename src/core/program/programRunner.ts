@@ -701,6 +701,8 @@ export type CrewProgramsHost = {
   resolveGraphPlacement: TaskIntake["resolveGraphPlacement"];
   notifyOp: FirstmateHooks["notifyOp"];
   broadcastCrewCounts(): void;
+  /** Take a closed task's open cards down and send the window the new stack. */
+  retireTaskCards(taskId: string, reason: string, options?: { keepNotes?: boolean }): void;
   sweepGates(now: number): Promise<void>;
   /** Steer a task's crewmate: the one that started a program hears it first. */
   steer(taskId: string, wake: TypedWake): Promise<unknown>;
@@ -1012,6 +1014,10 @@ export class CrewPrograms {
         text: "its script finished",
       });
     }
+    // This close bypasses TaskClosing, so it retires the program's cards
+    // itself: a card left on a closed task, such as its cost limit card,
+    // refuses every button (issue 526).
+    this.host.retireTaskCards(program.id, error ? "failed" : "finished", { keepNotes: !error });
     this.boundTold.delete(program.id);
     this.host.broadcastCrewCounts();
     // The crewmate whose task waits on it hears its close as that wait's end (always-wait).

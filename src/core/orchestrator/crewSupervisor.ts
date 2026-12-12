@@ -772,6 +772,10 @@ export class CrewSupervisor {
       resolveGraphPlacement: (input) => this.intake.resolveGraphPlacement(input),
       notifyOp: (wake, origin, taskId) => this.hooks.notifyOp(wake, origin, taskId),
       broadcastCrewCounts: () => this.facts.broadcastCrewCounts(),
+      retireTaskCards: (taskId, reason, retire) => {
+        this.cards.retireTaskCards(taskId, reason, retire);
+        this.cards.scheduleBroadcast();
+      },
       sweepGates: (at) => this.watch.sweepGates(at),
       steer: (taskId, wake) => this.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),
     });

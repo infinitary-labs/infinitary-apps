@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "program-cost-card-retires",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A spending limit card leaves when its program ends",
+      "body": "When work split into several parts passed its spending limit and then ended, its spending limit card stayed up, and every button on it said its task was no longer open. The card now comes down when that work ends, like the cards of any other task that closes.",
+      "noPicture": "Nothing new is drawn: the card that stayed up is simply gone once the work ends.",
+      "noDocsSite": "No docs site page describes when the spending limit card leaves; the card now behaves like every other card of a task that closes.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

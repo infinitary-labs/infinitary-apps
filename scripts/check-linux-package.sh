@@ -448,7 +448,7 @@ case "$SYSTEM" in
     in_box "command -v git"
     journey_in_box /usr/bin/infinitary
     package_in_box "dnf install -y sudo shadow-utils util-linux"
-    password_free "dnf remove -y infinitary" "dnf install -y '$RPM'" "rpm -U --replacepkgs '$RPM'"
+    password_free "dnf remove -y infinitary" "dnf install -y '$RPM'" "rpm -U --replacepkgs --nosignature '$RPM'"
     ;;
   opensuse)
     start_box

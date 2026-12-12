@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "3e6642ea58927cab"
+    "b096ffbb793e9037"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -76,7 +76,8 @@ Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
   Schalte ihn ein, um in Einstellungen → **Projekte** gebündelte Pull Requests für ein Projekt zu wählen.
   Sein Panel **Bündel** kann die Bündel eines Projekts starten, pausieren, fortsetzen und stoppen.
   Siehe [Projekte](/de/projects/#how-changes-reach-your-project).
-- **Pull-Request-Kommentare**: Ein Crewmitglied beantwortet Kommentare zu seinem Pull Request, bis er zusammengeführt ist.
+- **Pull-Request-Kommentare**: Ein Crewmitglied beantwortet Kommentare zu seinem Pull Request oder seinem GitLab-Merge-Request, bis er zusammengeführt ist.
+  Auf GitLab antwortet es in der Diskussion und löst sie, sobald die Korrektur gepusht ist.
   Eindeutige Korrekturen macht es selbst, unklare bringt es dir als Entscheidung.
 - **Externe Arbeitselemente**: Wenn Arbeit ein Issue, Ticket oder eine Anfrage beantwortet, die außerhalb von Infinitary liegt, antwortet eine eigene Aufgabe auf dieses Element und schließt es, sobald die Arbeit ausgeliefert ist.
   Jede Antwort und jedes Schließen wartet auf deinen Klick, sofern du es nicht erlaubt hast.

@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "3e6642ea58927cab"
+    "b096ffbb793e9037"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -76,7 +76,8 @@ Seis empiezan desactivados hasta que los activas: **Batched pull requests**, **P
   Actívalo para elegir solicitudes de incorporación de cambios por lotes para un proyecto en Configuración → **Proyectos**.
   Su panel **Lotes** puede empezar, pausar, reanudar y detener los lotes de un proyecto.
   Consulta [Proyectos](/es/projects/#how-changes-reach-your-project).
-- **Pull request comments**: un tripulante responde los comentarios de su solicitud de incorporación de cambios hasta que se fusiona.
+- **Pull request comments**: un tripulante responde los comentarios de su solicitud de incorporación de cambios, o de su merge request de GitLab, hasta que se fusiona.
+  En GitLab responde dentro de la discusión y la resuelve una vez enviada la corrección.
   Hace por sí mismo las correcciones claras, y te trae las dudosas como una elección.
 - **Outside work items**: cuando un trabajo responde a una incidencia, un ticket o una solicitud guardada fuera de Infinitary, una tarea propia responde a ese elemento y lo cierra cuando el trabajo se publica.
   Cada respuesta o cierre espera tu clic, salvo que lo hayas permitido.

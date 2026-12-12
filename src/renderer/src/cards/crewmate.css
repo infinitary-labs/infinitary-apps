@@ -244,8 +244,32 @@
   margin-top: 2px;
 }
 .fm-crew-block .text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   margin-top: var(--space-1);
+}
+.fm-crew-block .text .p {
+  margin: 0;
   white-space: pre-wrap;
+}
+.fm-crew-block .text .h {
+  color: var(--fg-1);
+  font-weight: var(--weight-semibold);
+}
+.fm-crew-block .text ul,
+.fm-crew-block .text ol {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+.fm-crew-block .text strong {
+  color: var(--fg-1);
+  font-weight: var(--weight-semibold);
+}
+.fm-crew-block .text code {
+  color: var(--fg-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
 }
 .fm-crew-block .act {
   margin-top: var(--space-2);

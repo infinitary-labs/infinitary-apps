@@ -17,7 +17,7 @@ source:
   "#amazon-bedrock-through-your-organization":
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
-    "8049cabb52c45143"
+    "6a1e6a723f6a7bfc"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -205,6 +205,7 @@ Amazon Bedrock 要求（包括直接傳送到 AWS 的要求）不再經過你電
 - **已暫停** 的開關打開時，這個帳號上的所有工作都會停止。
 - **用於** 設定哪些專案可以使用這個帳號：預設的 **所有專案**，或在列下方開啟的清單裡勾選的 **選定的專案**。
   受限的帳號會顯示數量，例如 **2 個專案**。
+  可依專案名稱或鍵搜尋，或使用 **全選顯示的專案**。
 - **中斷連結** 會把這個帳號從 Infinitary 移除。
 
 專案的工作只使用設為 **所有專案** 或列出該專案的帳號，在這台電腦和你的其他電腦上都是如此。

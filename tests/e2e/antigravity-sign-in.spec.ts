@@ -308,7 +308,7 @@ test("a folder Antigravity account checks offers with no Google page, and its ro
       // Save keeps All projects so the account remains unrestricted for the rest of this journey.
       const useOn = list.locator("[data-use-on]");
       await pressKey(
-        useOn.getByRole("button", { name: m.settingsSubscriptionsUseOnSave(), exact: true }),
+        useOn.getByRole("button", { name: m.projectsPickerSave(), exact: true }),
         "Enter",
       );
       await expect(useOn).toHaveCount(0);

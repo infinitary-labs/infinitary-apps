@@ -6142,12 +6142,7 @@
 "settingsSubscriptionsSwitchMoves" = "تنتقل المهام على %1$@ إلى %2$@ وتبدأ محادثة جديدة.";
 "settingsSubscriptionsSwitchNoneActive" = "لا يوجد حساب %1$@ نشط.";
 "settingsSubscriptionsUseOnAll" = "كل المشاريع";
-"settingsSubscriptionsUseOnCancel" = "إلغاء";
 "settingsSubscriptionsUseOnLegend" = "استخدام %1$@ في";
-"settingsSubscriptionsUseOnNone" = "اختر مشروعًا واحدًا على الأقل";
-"settingsSubscriptionsUseOnProjects" = "المشاريع";
-"settingsSubscriptionsUseOnSave" = "حفظ";
-"settingsSubscriptionsUseOnSelected" = "مشاريع مختارة";
 "settingsSubscriptionsUseOnTagTitle" = "يُستخدم فقط في %1$@";
 "settingsSummaryPointAutomatic" = "تلقائي";
 "settingsSummaryPointDescriptionAutomatic" = "يلخّص نائب القبطان والطاقم المحادثة عند %1$@ من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.";

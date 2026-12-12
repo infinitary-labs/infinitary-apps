@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-one-plus-icon",
+      "reason": "The Android app's icon list keeps one plus icon where two changes each added the same one, so the app builds again; the icon and every screen that draws it look the same."
+    }
+  ]
+}

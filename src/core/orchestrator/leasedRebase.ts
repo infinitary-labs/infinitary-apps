@@ -54,6 +54,9 @@ const ISOLATED = [
   "rebase.updateRefs=false",
   "-c",
   "push.followTags=false",
+  // The route was proven for this address: a redirect would reach another one.
+  "-c",
+  "http.followRedirects=false",
 ];
 
 /** The leased rebase, as a seam a test stands in for. */

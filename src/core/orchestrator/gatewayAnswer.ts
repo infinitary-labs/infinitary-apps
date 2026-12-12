@@ -1,3 +1,4 @@
+import { cutText } from "@shared/textCut";
 import { keepFields } from "../forge/answerFields";
 import type { ForgeApi, ForgeApiResponse } from "../forge/api";
 
@@ -73,7 +74,7 @@ export function rendered(
     });
   const notes = [
     ...said,
-    longest > cutAt!
+    cutAt !== undefined && longest > cutAt
       ? // i18n-exempt: a note in the gateway answer served to the crewmate
         `A text of ${longest} characters is cut at ${cutAt}: the answer is one object, and the rest does not fit the read limit.`
       : undefined,
@@ -112,7 +113,7 @@ export function rendered(
 function cutStrings(value: unknown, at: number, seen: (length: number) => void): unknown {
   if (typeof value === "string") {
     seen(value.length);
-    return value.length > at ? value.slice(0, at) : value;
+    return cutText(value, at);
   }
   if (Array.isArray(value)) return value.map((item) => cutStrings(item, at, seen));
   if (value !== null && typeof value === "object")
@@ -128,10 +129,10 @@ function cutStrings(value: unknown, at: number, seen: (length: number) => void):
  * accepted, so the receipt keeps each top-level fact and the ids of the
  * lists' items, never the words, and says it is a receipt.
  */
-export function receiptOf(response: ForgeApiResponse): ForgeApiResponse {
+export function receiptOf(response: ForgeApiResponse | null, status: number): ForgeApiResponse {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(response.body);
+    parsed = JSON.parse(response?.body ?? "");
   } catch {
     parsed = null;
   }
@@ -149,7 +150,12 @@ export function receiptOf(response: ForgeApiResponse): ForgeApiResponse {
         );
     }
   return {
+    requestId: null,
+    rateLimit: null,
+    retryAfterSeconds: null,
+    link: null,
     ...response,
+    status,
     body: JSON.stringify({
       ...kept,
       // i18n-exempt: a note in the gateway answer served to the crewmate

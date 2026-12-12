@@ -307,4 +307,25 @@ describe("GitLab merge request comments for the comment wake", () => {
     expect(asked[0]).toContain("per_page=20&page=1");
     expect(asked.some((path) => path.includes("per_page=1&"))).toBe(true);
   });
+
+  // The captain chose bounded recovery with a call bound: a reading that
+  // runs out of reads keeps the notes it read, and is never taken for complete.
+  it("keeps the notes already read when its reads run out, and refuses a reading with nothing new", async () => {
+    const first = Array.from({ length: 3 }, (_, index) => ({
+      id: `d${index}`,
+      notes: [{ id: 300 + index, body: "words", author: user(WRITER, "maintainer") }],
+    }));
+    const get = async (path: string) => {
+      const query = new URL(`https://x${path}`).searchParams;
+      if (query.get("page") === "1" && query.get("per_page") === "20")
+        return { body: first, next: 2 };
+      throw new OversizedRead("too large");
+    };
+    const { roleOf } = reader();
+    const read = await readGitLabMergeRequestComments(get, MR, async () => ME, roleOf);
+    expect(read.map((comment) => comment.id)).toEqual([300, 301, 302]);
+    await expect(
+      readGitLabMergeRequestComments(get, MR, async () => ME, roleOf, new Set([300, 301, 302])),
+    ).rejects.toThrow(/too many reads/);
+  });
 });

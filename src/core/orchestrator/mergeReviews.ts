@@ -209,7 +209,8 @@ export class MergeReviews {
       selectedChangeWords(),
       ...(recorded ? [authorRecordWords(authorRecord, pull.headSha)] : []),
       ...(story ? [authorStoryWords(story.missing)] : []),
-      ...(isForkReview(review)
+      ...(isForkReview(review) &&
+      (located.elsewhere || !taskContributesUpstream(record, located.repo))
         ? [
             `This change comes from a contributor's fork. Read its code before running it. Check out the reviewed commit unchanged, then ${appTool("prepare_change")} and ${appTool("open_change")} with presentation to publish the crew's story in a comment and the merged commit, keeping the contributor's description.`,
             "Offer this contributor change with asks_first on its merge effect: the captain's click authorizes merging this version. A later push needs a new review and a new click.",

@@ -1,6 +1,6 @@
 # The action gate
 
-Every tool call a crewmate makes passes one action gate, on every model: Claude's client, Pi and Antigravity.
+Every tool call a crewmate makes passes one action gate, on every model: Claude's client, Pi, Antigravity and Cursor through Grok Build.
 The gate reads the crew's approval mode, the person's Crew actions pick within the organization's policy ([managed policy](managed-policy.md), "Approval modes"), and decides whether the call runs.
 A crewmate on any model can therefore work under every mode, and routing leaves no model out for the mode.
 
@@ -67,10 +67,22 @@ A call runs as an app tool when the tool name the program sets on it names one o
 Infinitary's reviewer stays on for Antigravity, since nothing tells the app that the program is forced to review calls on its own: the program runs on the crewmate's own settings folder, the app reads no review mode from it, and the hooks file makes it ask about every call rather than decide one alone.
 A call the program refuses on its own still never runs.
 
+### Cursor
+
+A Cursor crewmate's program, Grok Build, asks over ACP's `session/request_permission` before a call it does not run on its own.
+To make it ask before every command, edit, MCP tool and web fetch, the account's `config.toml` holds an `ask` rule for each of those tool classes and turns remembered grants off (`cursorAgentConfig`, `src/core/cursorAgent/cursorAgentFolder.ts`): an `ask` rule outranks the program's own list of read-only commands and every `allow` rule, a working copy's included.
+Reads, searches and the program's own tool search still run without asking; the gate's first step passes a read, and the agent needs the tool search to reach the app's tools.
+The session answers each request through the same `CrewGate` as Antigravity, with Grok Build's shape (`GROK_GATE`, `src/core/cursorAgent/cursorAgentGate.ts`): it picks only an allow-once option, never an always one, and the gate's words for each stopped call lead the crewmate's next prompt.
+Grok Build ends the turn on its own once a call is refused, answering the prompt `cancelled` with no cancel from the session, which ends that turn stopped, not failed.
+The program's questions carry no `locations`, so an edit's path for the first step comes from the file its tool names in `rawInput` (`grokLocated`); an edit naming none never passes.
+The organization's hooks, then the person's, run first at each question, with the call named as Claude Code names it (`grokHooked`, [hooks](hooks.md)).
+A call runs as an app tool only when its kind is `other` and the program's `rawInput` is of variant `MCPTool` naming one of the session's own tools after the app's server (`infinitary__report`), the tool the program's `use_tool` runs (`grokAppToolCall`); the title is the model's words, so it never counts.
+Infinitary's reviewer stays on for Cursor: the program runs in its default mode, which asks rather than reviews.
+
 ## The reviewer
 
 Under Automatic review a call with no first-step pass goes to the reviewer, a decision model use, `action-review` (`src/core/decisions/actionReview.ts`, [decision models](decision-models.md)).
-It is asked on the decision model the person picked in Settings, like every decision use, for a crewmate on any model or computer: on Pi, on Claude whose own review is not forced, on Antigravity, or on a computer that runs work.
+It is asked on the decision model the person picked in Settings, like every decision use, for a crewmate on any model or computer: on Pi, on Claude whose own review is not forced, on Antigravity, on Cursor, or on a computer that runs work.
 A native or provider model answers it only once the person approved that model's current screen (`DECISION_APPROVAL_VERSION`), which names task details, replies, conversation and code; when no model answers, or the use is off or unapproved, the review is `failed` and the call runs only on the captain's yes.
 It is handed:
 
@@ -105,7 +117,7 @@ The set holds calls in the shape each runtime sends, the injected instructions a
 
 ## The captain's yes
 
-A stopped call's words give its action key, `act-` and the first 12 hex characters of the SHA-256 of its tool and whole canonical input (`keyOf`), so only the same call matches; the runtime computes it from the whole input, never the part the reviewer reads, and leaves out a Claude shell call's `description`, the model's own words for the command.
+A stopped call's words give its action key, `act-` and the first 12 hex characters of the SHA-256 of its tool and whole canonical input (`keyOf`), so only the same call matches; the runtime computes it from the whole input, never the part the reviewer reads, and leaves out the `description` of a Claude or Cursor shell call (`Bash`, `run_terminal_command`), the model's own words for the command.
 A home asked by an older computer, which sends no key, keys the carried input (`actionKey`).
 The crewmate asks on a consent card whose `allows.gate` names that key; the captain's click keeps it with the task's other yeses (`captainAllowances`).
 The host draws the call itself on that card, its tool and its whole input as the gate stopped it, from the task's timeline (`stoppedCall`, `gateStrip`), in place of the strip a kept yes gets, so the captain sees what the yes lets run, never only the crewmate's words for it.
@@ -131,4 +143,4 @@ A pass, Full access and a call the model's own reviewer decides add no line.
 
 A stopped call reaches the first mate through the existing repetition wake (`possible-repetition`, `src/core/storage/taskRepetitionStore.ts`), with no counter of the gate's own.
 A stopped call's tool result is a failed result that names its action key, so the same call stopped three times is three identical failed completions of one operation, which wakes the first mate as any failing repeat does.
-The wake reads Claude's and Pi's saved conversations (`sessionCompletionStore.ts`); an Antigravity crewmate's calls, stopped or not, are not read there, so its repeated stops wake no one.
+The wake reads Claude's and Pi's saved conversations (`sessionCompletionStore.ts`); an Antigravity or Cursor crewmate's calls, stopped or not, are not read there, so their repeated stops wake no one.

@@ -10,6 +10,8 @@ source:
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
+  "#your-cursor-plan-through-grok-build":
+    "651e02d1133de541"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -19,7 +21,7 @@ source:
   "#choose-which-account-does-what":
     "8049cabb52c45143"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "cc88f151564b8f78"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -137,6 +139,25 @@ Infinitary 會在啟動時、每隔幾小時以及你在設定中開啟 **智慧
 Antigravity 的 Orchestrator 模型只能在 Antigravity 內使用，因此不包含在內。
 它的額度在你的船員使用它時每五分鐘讀取一次，你開啟 **智慧** 或按 **重新整理** 時也會讀取。
 
+## 透過 Grok Build 使用 Cursor 方案 {#your-cursor-plan-through-grok-build}
+
+如果你的電腦上安裝了 Cursor 的代理程式 Grok Build，**新增帳號** 也會提供 **Cursor**，讓你的船員使用你 Cursor 方案裡的模型工作，例如 Claude、GPT、Gemini、Grok、Kimi 和 GLM 模型。
+沒有安裝時，**Cursor** 按鈕會保持關閉，並提示先安裝 Grok Build。
+Cursor 只執行船員，而且只在你登入的那台電腦上執行：你的大副和讀取外部資料的船員會使用你的其他帳號。
+配對的工作電腦也可以使用自己安裝的 Grok Build 和自己的 Cursor 登入。
+
+登入前，Infinitary 會引用 Cursor 的可接受使用政策，該政策禁止「through automated or non-human means, whether through a bot, script, or otherwise」存取其服務。
+Cursor 可能會把其他 App 執行的船員視為這種存取；如果它認定某種使用違反其條款，可能會暫停或終止你的帳號。
+由你的雇主付費的方案，也要遵守你的雇主與 Cursor 的協議。
+在你按下 **使用 Cursor 登入** 之前，什麼都不會開始。
+
+Grok Build 自己的登入會在瀏覽器中開啟 Cursor 的頁面，並把該帳號登入到 Infinitary 為它保留的資料夾中，與你終端機使用的登入分開，因此 Infinitary 永遠看不到你的密碼或權杖。
+Grok Build 也在那裡執行，所以不會載入你自己的規則、技能、掛鉤或 MCP 伺服器；如果它要從專案之外載入任何內容，船員就不會啟動，並告訴你要移除什麼。
+你的船員執行的指令仍然使用你自己的家目錄，以及你自己的 git 和 SSH 設定。
+每個 Cursor 帳號都必須是你自己的方案，每台電腦同一時間只有一個處於啟用狀態，Infinitary 永遠不會自行在帳號之間輪換。
+船員的第一次工作階段會顯示你的方案提供哪些模型，此後清單以它為準。
+Infinitary 不讀取 Cursor 方案的額度，所以它那一列沒有用量條。
+
 ## 查看方案額度 {#read-your-plans-allowance}
 
 <img class="picture-dark" src="/pictures/subscriptions-dark.webp" alt="設定的智慧等級部分：AI 訂閱方案裡的兩個帳號 Codex 和 Claude，各有一個對話量表和一個每週量表，Codex 帳號上還有 1 次已儲存的重設；下方是新增帳號的按鈕、連線檔案那一列和大副的模型。" width="1048" height="524" />
@@ -219,7 +240,7 @@ Amazon Bedrock 要求（包括直接傳送到 AWS 的要求）不再經過你電
 當供應商開始為你的某個帳號提供新模型時，它會出現在 **模型** 的 **未使用** 底下，你的動態也會有一行告訴你。
 Infinitary 會在啟動時、大約每四小時、你的方案變更後不久，以及你打開 **智慧等級** 時檢查每個帳號的模型。
 檢查不會送出任何提示詞，所以不會用掉你的額度。
-Amazon Bedrock 與自訂 API 連線不會這樣檢查。
+Amazon Bedrock、自訂 API 連線與 Cursor 不會這樣檢查。
 要立即檢查某個帳號，打開它的 **⋯** 選單並選擇 **檢查新模型**。
 這不佔用額度，之後該列會顯示 **剛剛已檢查**，或說明無法檢查的原因。
 

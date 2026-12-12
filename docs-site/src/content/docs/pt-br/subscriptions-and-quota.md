@@ -10,6 +10,8 @@ source:
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
+  "#your-cursor-plan-through-grok-build":
+    "651e02d1133de541"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -19,7 +21,7 @@ source:
   "#choose-which-account-does-what":
     "8049cabb52c45143"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "cc88f151564b8f78"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -137,6 +139,25 @@ O Infinitary pergunta ao Antigravity quais modelos Gemini o seu plano oferece qu
 Os modelos Orchestrator do Antigravity ficam de fora porque funcionam só dentro do Antigravity.
 A cota é lida a cada cinco minutos enquanto sua tripulação trabalha nela, e quando você abre **Inteligência** ou toca em **Atualizar**.
 
+## Seu plano do Cursor pelo Grok Build {#your-cursor-plan-through-grok-build}
+
+Se o Grok Build, o programa de agentes do Cursor, estiver instalado no seu computador, **Adicionar conta** também oferece **Cursor**, para que seus tripulantes trabalhem com os modelos do seu plano do Cursor, como os de Claude, GPT, Gemini, Grok, Kimi e GLM.
+Sem ele, o botão **Cursor** fica desativado e diz para instalar o Grok Build primeiro.
+O Cursor executa só tripulantes, e só no computador em que você faz login: seu imediato e os tripulantes que leem dados de fora usam suas outras contas.
+Um computador de trabalho emparelhado também pode usar sua própria instalação do Grok Build e seu próprio login do Cursor.
+
+Antes de você fazer login, o Infinitary cita a política de uso aceitável do Cursor, que proíbe acessar o serviço “through automated or non-human means, whether through a bot, script, or otherwise”.
+O Cursor pode considerar tripulantes executados por outro app como esse tipo de acesso e, se decidir que um uso viola os termos, pode suspender ou encerrar sua conta.
+Um plano pago pelo seu empregador também segue o acordo do seu empregador com o Cursor.
+Nada começa até você clicar em **Fazer login com o Cursor**.
+
+O próprio login do Grok Build abre a página do Cursor no seu navegador e faz o login da conta numa pasta que o Infinitary mantém para ela, separada do login que seu terminal usa, então o Infinitary nunca vê sua senha nem seus tokens.
+O Grok Build também roda ali, então não carrega nenhuma das suas próprias regras, skills, hooks ou servidores MCP; se fosse carregar algum de fora do projeto, o tripulante não começa e diz o que remover.
+Os comandos dos seus tripulantes continuam usando sua própria pasta pessoal, com suas próprias configurações de git e SSH.
+Cada conta do Cursor precisa ser o seu próprio plano, só uma fica ativa por vez em cada computador, e o Infinitary nunca alterna entre contas sozinho.
+A primeira sessão de um tripulante mostra quais modelos seu plano oferece, e a partir daí a lista acompanha o que ela mostra.
+O Infinitary não lê a franquia de um plano do Cursor, então a linha dele não mostra medidor.
+
 ## Ver a franquia do seu plano {#read-your-plans-allowance}
 
 <img class="picture-dark" src="/pictures/subscriptions-dark.webp" alt="Ajustes, seção Inteligência: duas contas em Assinaturas de IA, Codex e Claude, cada uma com um medidor da sessão e um medidor semanal, e uma redefinição salva na conta do Codex, depois os botões Adicionar conta, a linha Arquivo de conexões e Modelo do imediato." width="1048" height="524" />
@@ -219,7 +240,7 @@ Uma etiqueta **imediato** marca essa conta.
 Quando um provedor começa a oferecer um modelo novo a uma das suas contas, ele aparece em **Sem uso** em **Modelos**, e uma linha no seu feed avisa.
 O Infinitary verifica os modelos de cada conta ao iniciar, mais ou menos a cada quatro horas, logo depois que o seu plano muda e quando você abre **Inteligência**.
 Uma verificação não envia nenhum prompt, então não gasta nada da sua franquia.
-Conexões do Amazon Bedrock e de API personalizada não são verificadas assim.
+Conexões do Amazon Bedrock e de API personalizada, e o Cursor, não são verificadas assim.
 Para verificar uma conta na hora, abra o menu **⋯** dela e escolha **Verificar novos modelos**.
 Isso não usa a franquia, e a linha mostra **Verificado agora mesmo** ou por que a verificação não pôde ser feita.
 

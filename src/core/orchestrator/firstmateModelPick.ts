@@ -84,10 +84,10 @@ export function resolveModel(
   const chosen = options.settings.getFirstmateModel();
   // Leftover Anthropic sessions stay on disk; they are not offered until
   // API-key support lands, so pick a new default rather than crashing.
-  // A pin onto a provider this build no longer offers (Cursor), has off for
-  // now, or runs crewmates only on (Antigravity) is the same as a leftover
-  // Anthropic pin: derive a default instead of opening a session that
-  // cannot run.
+  // A pin onto a provider this build no longer offers (the retired `cursor`),
+  // has off for now, or runs crewmates only on (Antigravity, `cursor-agent`)
+  // is the same as a leftover Anthropic pin: derive a default instead of
+  // opening a session that cannot run.
   if (
     chosen &&
     chosen.provider !== "anthropic" &&
@@ -106,9 +106,9 @@ export function resolveModel(
 
 /**
  * The saved first mate model whose provider the build still offers but runs
- * crewmates only on (Antigravity): the next attach moves it to the Auto pick
- * and says so (`FirstmateSeat.doCreateSession`). A provider that is retired
- * or off for now is not one; it has its own words.
+ * crewmates only on (Antigravity, `cursor-agent`): the next attach moves it
+ * to the Auto pick and says so (`FirstmateSeat.doCreateSession`). A provider
+ * that is retired or off for now is not one; it has its own words.
  */
 export function crewOnlyFirstmate(options: ModelPickOptions): ModelRef | undefined {
   const chosen = options.settings.getFirstmateModel();

@@ -228,6 +228,9 @@ export const TRACKED_FAMILIES: Readonly<
   // Copilot serves several makers' families, filtered to what the account
   // may use; each family's newest generation is its row, as elsewhere.
   "github-copilot": "every",
+  // A Cursor plan serves many makers' families through Grok Build, the
+  // models the program offers the sign-in (docs/cursor-agent-client.md).
+  "cursor-agent": "every",
   // OpenCode Go serves many makers' families too.
   "opencode-go": "every",
   // OpenRouter lists 388 ids from 47 vendors. Its own `~…-latest` aliases

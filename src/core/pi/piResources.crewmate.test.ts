@@ -694,7 +694,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
   it("carries no backend's mechanics in the core; each placement appends its own note", () => {
     const core = buildCrewmateSystemPrompt();
     expect(core).not.toContain("3 seconds");
-    for (const backend of ["pi", "claude"] as const) {
+    for (const backend of ["pi", "claude", "cursor-agent"] as const) {
       const note = crewmateBackendNote(backend);
       expect(buildCrewmateSystemPrompt(backend)).toBe(`${core}\n\n${note}`);
     }
@@ -755,6 +755,20 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     for (const name of listed ?? []) expect(served).toContain(name);
     expect(note).toContain(`the app's tool server named ${CLAUDE_SEAT_TOOL_SERVER}`);
     expect(note).toContain("never sleep waiting on pull request checks");
+    expect(note).toContain("wait for no approval");
+  });
+
+  // Outside request #379: Grok Build names an MCP tool `<server>__<tool>`
+  // (its tool calls named the program check's `probe_echo` on server `probe`
+  // as `probe__probe_echo`) and may keep it behind its own tool search.
+  it("names the app's tools to a Cursor crewmate as Grok Build names them, and asks it to search for one its list does not show", () => {
+    const served = new Set(CREWMATE_TOOLS.map((tool) => tool.name));
+    const note = crewmateBackendNote("cursor-agent");
+    const listed = note.match(/Your outputs are the app's tools - (.*?) - /)?.[1]?.split(", ");
+    expect(listed?.length).toBeGreaterThan(0);
+    for (const name of listed ?? []) expect(served).toContain(name);
+    expect(note).toContain("call it as infinitary__<name>");
+    expect(note).toContain("search your tools for that name");
     expect(note).toContain("wait for no approval");
   });
 });

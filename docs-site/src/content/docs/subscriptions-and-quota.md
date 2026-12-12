@@ -88,6 +88,25 @@ Infinitary asks Antigravity which Gemini models your plan offers when it starts,
 Antigravity's Orchestrator models are left out because they work only inside Antigravity.
 Its allowance is read every five minutes while your crew works on it, and when you open **Intelligence** or press **Refresh**.
 
+## Your Cursor plan through Grok Build
+
+If Grok Build, Cursor's agent program, is installed on your computer, **Add account** also offers **Cursor**, so your crewmates can work on the models in your Cursor plan, such as Claude, GPT, Gemini, Grok, Kimi and GLM models.
+Without it, the **Cursor** button stays off and says to install Grok Build first.
+Cursor runs crewmates only, on the computer where you sign in: your first mate and crewmates that read outside data use your other accounts.
+A paired computer that runs work can also use its own Grok Build installation and Cursor sign-in.
+
+Before you sign in, Infinitary quotes Cursor's acceptable use policy, which forbids accessing its service "through automated or non-human means, whether through a bot, script, or otherwise".
+Cursor may count crewmates run by another app as such access, and if it decides a use breaks its terms, it can suspend or end your account.
+A plan your employer pays for also follows your employer's agreement with Cursor.
+Nothing starts until you press **Sign in with Cursor**.
+
+Grok Build's own sign-in opens Cursor's page in your browser and signs the account in to a folder Infinitary keeps for it, separate from the sign-in your terminal uses, so Infinitary never sees your password or tokens.
+Grok Build runs there too, so it loads none of your own rules, skills, hooks or MCP servers; if it would load any from outside the project, the crewmate does not start and says what to remove.
+The commands your crewmates run still use your own home folder, with your own git and SSH settings.
+Each Cursor account must be your own plan, only one is active at a time on each computer, and Infinitary never rotates between accounts by itself.
+A crewmate's first session shows which models your plan offers, and the list follows it from then on.
+Infinitary reads no allowance for a Cursor plan, so its row shows no meter.
+
 ## Read your plan's allowance
 
 <img class="picture-dark" src="/pictures/subscriptions-dark.webp" alt="Settings, Intelligence section: two accounts in AI subscriptions, Codex and Claude, each with a session meter and a weekly meter, and one saved reset on the Codex account, then the Add account buttons, the Connection file row and First mate model." width="1048" height="524" />
@@ -170,7 +189,7 @@ A **firstmate** tag marks that account.
 When a provider starts offering one of your accounts a new model, it appears under **Not in use** in **Models**, and a line in your feed says so.
 Infinitary checks each account's models when it starts, about every four hours, soon after your plan changes, and when you open **Intelligence**.
 A check sends no prompt, so it uses none of your allowance.
-Amazon Bedrock and custom API connections are not checked this way.
+Amazon Bedrock, custom API connections and Cursor are not checked this way.
 To check one account right away, open its **⋯** menu and choose **Check for new models**.
 It uses no allowance, and the row then says **Checked just now** or why the check could not run.
 

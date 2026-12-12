@@ -1,7 +1,8 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
+import type { OfferedModel } from "../acp/acpReading";
 import type { CatalogReader, ServedModel } from "../models/servedModels";
-import { isOfferedAntigravityModel, type OfferedModel } from "./acpReading";
+import { isOfferedAntigravityModel } from "./geminiChoice";
 
 /**
  * Infinitary's shipped Antigravity catalog (docs/model-lists.md): what an

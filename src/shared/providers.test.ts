@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ANTIGRAVITY_PROVIDER_ID } from "./antigravity";
+import { CURSOR_AGENT_PROVIDER_ID } from "./cursorAgent";
 import {
   BEDROCK_PROVIDER_ID,
   backendForProvider,
@@ -15,7 +16,7 @@ import {
 import { isSensedProvider, QUOTA_TO_PI_PROVIDER, quotaSnapshotViewSchema } from "./quota";
 
 describe("PROVIDER_CATALOG", () => {
-  it("offers Amazon Bedrock as a distinct built-in provider alongside the existing eight", () => {
+  it("offers Amazon Bedrock as a distinct built-in provider alongside the existing nine", () => {
     expect(PROVIDER_CATALOG.map((entry) => entry.id)).toEqual([
       "openai-codex",
       "xai",
@@ -24,6 +25,7 @@ describe("PROVIDER_CATALOG", () => {
       "github-copilot",
       "opencode-go",
       ANTIGRAVITY_PROVIDER_ID,
+      CURSOR_AGENT_PROVIDER_ID,
       "openrouter",
       BEDROCK_PROVIDER_ID,
     ]);
@@ -36,6 +38,7 @@ describe("PROVIDER_CATALOG", () => {
       "Copilot",
       "OpenCode Go",
       "Antigravity",
+      "Cursor",
       "OpenRouter",
       "Amazon Bedrock",
     ]);
@@ -51,10 +54,11 @@ describe("PROVIDER_CATALOG", () => {
     expect(isOfferedProvider("openrouter")).toBe(true);
   });
 
-  it("serves every subscription through Pi, Claude and Antigravity the exceptions (captain, 2026-09-24, 2026-11-11)", () => {
+  it("serves every subscription through Pi, Claude and Antigravity the exceptions (captain, 2026-09-24, 2026-11-11), and a Cursor plan through Grok Build (outside request #379)", () => {
     expect(PROVIDER_CATALOG.filter((entry) => entry.backend !== "pi").map((e) => e.id)).toEqual([
       CLAUDE_PROVIDER_ID,
       ANTIGRAVITY_PROVIDER_ID,
+      CURSOR_AGENT_PROVIDER_ID,
     ]);
     // Cursor left: not offered, and a stored account for it is
     // retired rather than read as a Pi provider. Kimi Code and Copilot came back (INF-560).
@@ -65,6 +69,11 @@ describe("PROVIDER_CATALOG", () => {
     expect(isOfferedProvider("cursor")).toBe(false);
     expect(isRetiredProvider("cursor")).toBe(true);
     expect(isPiProvider("cursor")).toBe(false);
+    // A Cursor plan came back under a new id, so the retired backend's
+    // stored accounts stay skipped (outside request #379).
+    expect(isOfferedProvider(CURSOR_AGENT_PROVIDER_ID)).toBe(true);
+    expect(isRetiredProvider(CURSOR_AGENT_PROVIDER_ID)).toBe(false);
+    expect(backendForProvider(CURSOR_AGENT_PROVIDER_ID)).toBe("cursor-agent");
     // Antigravity came back after Google's new terms (INF-7957's approved
     // plan), so an account saved before its removal loads again.
     expect(isRetiredProvider(ANTIGRAVITY_PROVIDER_ID)).toBe(false);
@@ -101,15 +110,19 @@ describe("PROVIDER_CATALOG", () => {
     expect(githubEnterpriseHost("company")).toBeNull();
   });
 
-  // Intent: INF-11256's approved plan - Antigravity runs crewmates only.
-  it("lets every offered provider run the crew, and every one but Antigravity the Firstmate, Claude (W1) included", () => {
+  // Intent: INF-11256's approved plan - Antigravity runs crewmates only; outside request #379 - Cursor runs crewmates only.
+  it("lets every offered provider run the crew, and every one but Antigravity and Cursor the Firstmate, Claude (W1) included", () => {
     for (const entry of PROVIDER_CATALOG) {
-      expect(providerServesRole(entry.id, "firstmate")).toBe(entry.id !== ANTIGRAVITY_PROVIDER_ID);
+      expect(providerServesRole(entry.id, "firstmate")).toBe(
+        entry.id !== ANTIGRAVITY_PROVIDER_ID && entry.id !== CURSOR_AGENT_PROVIDER_ID,
+      );
       expect(providerServesRole(entry.id, "crewmate")).toBe(true);
     }
     expect(providerServesRole(CLAUDE_PROVIDER_ID, "firstmate")).toBe(true);
     expect(providerServesRole(ANTIGRAVITY_PROVIDER_ID, "firstmate")).toBe(false);
     expect(providerServesRole(ANTIGRAVITY_PROVIDER_ID, "crewmate")).toBe(true);
+    expect(providerServesRole(CURSOR_AGENT_PROVIDER_ID, "firstmate")).toBe(false);
+    expect(providerServesRole(CURSOR_AGENT_PROVIDER_ID, "crewmate")).toBe(true);
     // A custom provider from models.json is outside the catalog but rides
     // the base Pi runtime, so it serves both roles; a retired one serves none.
     expect(providerServesRole("fm-mock", "firstmate")).toBe(true);

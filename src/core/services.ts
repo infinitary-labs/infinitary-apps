@@ -534,7 +534,7 @@ export async function createServices(
     jobs,
     vault,
     served,
-    antigravity,
+    own,
     loginFolders: claudeLoginFolders,
     recordClaudeRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
     onLimitRefused: (accountId) => homeQuota.limitRefused(accountId),
@@ -1306,7 +1306,6 @@ export async function createServices(
   const { providerViews, computerPort } = startHomeComputerPort({
     own,
     auth,
-    claudeBackend,
     forgeSignIns,
     homeQuota,
     settings,

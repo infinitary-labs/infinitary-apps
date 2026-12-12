@@ -1,5 +1,12 @@
 import type { ChildProcess } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
@@ -9,11 +16,13 @@ import {
   type Page,
 } from "@playwright/test";
 import { CONNECTION_PORT } from "@shared/connection";
+import { SETTING_PREFIXES } from "@shared/envSettings";
 import type { PresetId } from "@shared/keyPresets";
 import { withoutAwsEnvironment } from "../../src/shared/awsEnvironment";
 import { budgetTimer } from "../helpers/budgets";
 import { claimedPort } from "../helpers/claimedPort";
 import { standInDnsSd } from "../helpers/dnsSdStandIn";
+import { issueStoreReference } from "../helpers/launchedStore";
 import { withoutRunnerSession } from "../helpers/runnerSession";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedMockModelCatalog } from "./accountFixtures";
@@ -282,6 +291,20 @@ export type LaunchOptions = {
    * that hears on opening that it was removed does (`pickKeyPreset`).
    */
   startsOver?: boolean;
+  /**
+   * Makes the data folder new inside `parent`, where it outlives this run's
+   * scratch folders, and once the app says it opened that folder, leaves the
+   * store reference there (`tests/helpers/launchedStore.ts`), for a check
+   * outside Playwright that runs only on a store this launcher ran the app
+   * on, such as the Cursor backend's live check on the account the app's own
+   * sign-in made there. A launch that also names a data, work or home
+   * folder, a shell or a shell startup file of its own is refused before
+   * anything starts (`refuseOtherFolders`), and the app's work folder is the
+   * store's, its login shell the system's own sh and its shells' startup
+   * files the scratch home's, whatever the runner's environment names
+   * (`hermeticEnv`'s `confined`).
+   */
+  storeReference?: { parent: string };
 };
 
 /** Where the default Claude stub lives in a run's userData (its Keychain record too). */
@@ -439,14 +462,17 @@ async function connectionPort(userDataDir: string): Promise<number> {
  * it: a throwaway data folder and HOME, Pi offline, and every reach to this
  * computer's own network and privacy log stood in. `launchApp` adds its
  * voice, microphone and Claude stand-ins; a spec that starts the built app
- * as a command of its own (`<app> run`) starts it in this one too.
+ * as a command of its own (`<app> run`) starts it in this one too. A
+ * `confined` start also pins the app's work folder, its login shell and its
+ * shells' startup files, never what the runner's own environment names.
  */
 export function hermeticEnv(input: {
   userDataDir: string;
   homeDir: string;
   loopbackPort: string;
+  confined?: boolean;
 }): Record<string, string> {
-  const { userDataDir, homeDir, loopbackPort } = input;
+  const { userDataDir, homeDir, loopbackPort, confined } = input;
   return {
     // Nothing of the session that ran the tests (tests/helpers/runnerSession.ts),
     // even when this launch runs outside the e2e global setup.
@@ -541,7 +567,76 @@ export function hermeticEnv(input: {
     // the journeys expect (docs/i18n.md, "The language choice").
     INFINITARY_LANGUAGE: "en",
     INFINITARY_CONNECTION_LOOPBACK_PORT: loopbackPort,
+    ...(confined
+      ? {
+          // The folder the app would choose inside its store were none named (src/main/workContext.ts).
+          ...Object.fromEntries(
+            SETTING_PREFIXES.map((prefix) => [
+              `${prefix}HELPER_DATA_DIR`,
+              join(userDataDir, "work"),
+            ]),
+          ),
+          // The login shell the app asks for its search path as it starts
+          // (`$SHELL`, src/core/userBin.ts) is the system's own sh, never the
+          // runner's: each shell reads startup files from roots of its own,
+          // such as fish's snippets on XDG_DATA_DIRS. Windows asks none.
+          ...(process.platform === "win32" ? {} : { SHELL: "/bin/sh" }),
+          // Its shells read startup files from the scratch home alone: zsh,
+          // which the app's other shells may still be, from ZDOTDIR ahead of
+          // HOME, bash the file BASH_ENV names, sh, dash and ksh the one ENV
+          // names, and an empty name names none.
+          ZDOTDIR: homeDir,
+          BASH_ENV: "",
+          ENV: "",
+        }
+      : {}),
   };
+}
+
+/**
+ * The settings naming a folder, a file or a shell a confined start would
+ * read as the person's own: its data and work folders, its home under each
+ * name a system or a shell reads it by, its login shell and each shell's
+ * startup root. What the launch sets wins for each (`hermeticEnv`), so its
+ * caller may name none.
+ */
+const CONFINED_SETTINGS = [
+  ...["USER_DATA_DIR", "HELPER_DATA_DIR"].flatMap((setting) =>
+    SETTING_PREFIXES.map((prefix) => `${prefix}${setting}`),
+  ),
+  "HOME",
+  "CFFIXED_USER_HOME",
+  "XDG_CONFIG_HOME",
+  "XDG_CACHE_HOME",
+  "XDG_DATA_HOME",
+  "SHELL",
+  "ZDOTDIR",
+  "BASH_ENV",
+  "ENV",
+];
+
+/**
+ * Refuses a launch that leaves a store reference when its caller names a
+ * data, work or home folder, a shell or a shell startup file of its own, as
+ * a folder to reuse, in the app's environment or as Chromium's switch: any
+ * of them would win over what the launch makes, so the app would open
+ * another folder, possibly the person's own or a computer's joined work, or
+ * its login shell would run the person's startup files, before the
+ * reference's check after it starts could refuse it.
+ */
+function refuseOtherFolders(options: LaunchOptions): void {
+  const named = [
+    ...(options.userDataDir ? ["userDataDir"] : []),
+    ...(options.homeDir ? ["homeDir"] : []),
+    ...CONFINED_SETTINGS.filter((setting) => options.env?.[setting] !== undefined),
+    // Chromium reads a switch after `--`, `-` or, on Windows, `/`.
+    ...(options.args ?? []).filter((arg) => /^(--?|\/)user-data-dir(=|$)/i.test(arg)),
+  ];
+  if (named.length > 0) {
+    throw new Error(
+      `A store reference goes only with folders this launch makes; it names another: ${named.join(", ")}.`,
+    );
+  }
 }
 
 /**
@@ -553,11 +648,14 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   const startedAt = performance.now();
   if (options.entry && options.packaged)
     throw new Error("A custom main entry is not a packaged launch.");
+  if (options.storeReference) refuseOtherFolders(options);
   const appDir = builtAppDir();
   // Throwaway dirs survive `close()`: a relaunch test reads the same
   // userData after the first app has quit. scratchDir removes them when this
   // Playwright worker exits, inside the run's private TMPDIR either way.
-  const userDataDir = options.userDataDir ?? scratchDir("infinitary-e2e-");
+  const userDataDir = options.storeReference
+    ? mkdtempSync(join(options.storeReference.parent, "infinitary-store-"))
+    : (options.userDataDir ?? scratchDir("infinitary-e2e-"));
   const homeDir = options.homeDir ?? scratchDir("infinitary-home-");
   options.prepareHome?.(homeDir);
 
@@ -632,7 +730,12 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
       ...(options.args ?? []),
     ],
     env: {
-      ...hermeticEnv({ userDataDir, homeDir, loopbackPort }),
+      ...hermeticEnv({
+        userDataDir,
+        homeDir,
+        loopbackPort,
+        confined: options.storeReference !== undefined,
+      }),
       INFINITARY_VOICE_MODEL_READY: options.voiceModelReady === false ? "0" : "1",
       // macOS's microphone answer is the spec's, never this Mac's own
       // (src/main/voice/micAccess.ts); a spec names another in `env`.
@@ -703,6 +806,11 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     const keys = options.keys ?? "legacy";
     if (options.shell !== false && keys !== "new-profile")
       await pickKeyPreset(page, keys, { startsOver: options.startsOver === true });
+    if (options.storeReference) {
+      await issueStoreReference(userDataDir, () =>
+        app.evaluate(({ app: electron }) => electron.getPath("userData")),
+      );
+    }
   } catch (error) {
     diagnostics.threads(watch(app).child.pid, "before closing a launch that failed");
     diagnostics.snapshot();

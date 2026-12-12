@@ -14,6 +14,7 @@ import { ClaudeAuthBackend } from "../claude/claudeAuth";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { servedLists } from "../computers/signInsReport";
+import type { CursorAgentHome } from "../cursorAgent/cursorAgentHome";
 import { absentKeychain, type HostKeychain } from "../host";
 import { type AccountStoreOptions, CATALOG_REFRESH_EVERY_MS } from "../models/accountStore";
 import { appPathsFor } from "../paths";
@@ -62,6 +63,8 @@ export type ComputerAccounts = {
   antigravitySessions?: ReturnType<AntigravityHome["sessions"]>;
   /** What this start's move onto one Antigravity account did (`AntigravityHome.moved`). */
   antigravityMoved?: () => AntigravityMoved | undefined;
+  /** Crewmates on this computer's own Grok Build and Cursor sign-in (docs/cursor-agent-client.md). */
+  cursorAgentSessions?: ReturnType<CursorAgentHome["sessions"]>;
   speedCapabilities?: (accountId: string, id: string) => readonly CrewSpeed[] | undefined;
   speedExpiresAt?: (accountId: string, id: string) => number | undefined;
   /** What this computer can sign in to, with why it cannot (Claude Code not installed). */
@@ -124,6 +127,7 @@ export type ComputerAccountsOptions = {
   dataDir: string;
   clientVersion?: string;
   antigravity?: ConstructorParameters<typeof AntigravityHome>[0];
+  cursorAgent?: ConstructorParameters<typeof CursorAgentHome>[0];
   onAllowance: (snapshot: QuotaSnapshotView) => void;
   /** The allowance's requests; the providers' own endpoints unless a test stands in its own. */
   http?: QuotaHttp;
@@ -194,6 +198,7 @@ export async function startComputerAccounts(
     paths: { accountsDir },
     ...(options.clientVersion ? { clientVersion: options.clientVersion } : {}),
     ...(options.antigravity ? { antigravity: options.antigravity } : {}),
+    ...(options.cursorAgent ? { cursorAgent: options.cursorAgent } : {}),
     store: {
       pi,
       backends: [claude],
@@ -218,8 +223,9 @@ export async function startComputerAccounts(
     health,
     allowance: sensor,
     antigravity,
+    cursorAgent,
   } = own;
-  const providers = () => providerViewsOf(vault, base, [claude, antigravity.backend]);
+  const providers = () => providerViewsOf(vault, base, own.backends);
   const pushed = new PushedQuotaStore();
   // What sessions here said of each account's windows, laid over every
   // reading here as the home lays its own (`OwnAllowance.pushedWords`), so
@@ -345,6 +351,12 @@ export async function startComputerAccounts(
     vault,
     antigravitySessions: antigravity.sessions(options.clientVersion ?? "0.0.0", served),
     antigravityMoved: () => antigravity.moved(),
+    cursorAgentSessions: cursorAgent.sessions(
+      options.clientVersion ?? "0.0.0",
+      served,
+      vault,
+      noteCutOff,
+    ),
     readModels: readAccount,
     setKeepGoingOnCredits: (accountId, on) =>
       sensor.setKeepGoingOnCredits(accountId, on, stamped()),

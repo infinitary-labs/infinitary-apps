@@ -9,6 +9,7 @@ import {
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
+import type { CursorAgentHome } from "../cursorAgent/cursorAgentHome";
 import type { JobManager } from "../jobs/jobManager";
 import type { AccountStore } from "../models/accountStore";
 import type { AppPaths } from "../paths";
@@ -36,7 +37,7 @@ export function startHomeSessionFactories({
   jobs,
   vault,
   served,
-  antigravity,
+  own,
   loginFolders,
   recordClaudeRateLimit,
   onLimitRefused,
@@ -50,7 +51,11 @@ export function startHomeSessionFactories({
   jobs: Pick<JobManager, "run">;
   vault: AccountStore["vault"];
   served: AccountStore["served"];
-  antigravity: Pick<AntigravityHome, "sessions">;
+  /** The programs crewmates run through (`createOwnAccounts`). */
+  own: {
+    antigravity: Pick<AntigravityHome, "sessions">;
+    cursorAgent: Pick<CursorAgentHome, "sessions">;
+  };
   loginFolders: () => string[];
   recordClaudeRateLimit: NonNullable<
     Parameters<typeof createClaudeSessionFactory>[0]["onRateLimit"]
@@ -95,6 +100,8 @@ export function startHomeSessionFactories({
       }),
     ),
     // Crewmates on the person's installed Antigravity (docs/antigravity-client.md).
-    antigravity: bounds.factory(antigravity.sessions(version, served)),
+    antigravity: bounds.factory(own.antigravity.sessions(version, served)),
+    // Crewmates on a Cursor plan through the installed Grok Build (docs/cursor-agent-client.md).
+    "cursor-agent": bounds.factory(own.cursorAgent.sessions(version, served, vault, noteCutOff)),
   };
 }

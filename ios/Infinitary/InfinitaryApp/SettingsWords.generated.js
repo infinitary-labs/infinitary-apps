@@ -6818,6 +6818,287 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use your Google AI plan`;
   }
+  function accountsCursorAgentLinkPolicy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سياسة الاستخدام المقبول من Cursor`;
+      case "de":
+        return `Cursors Richtlinie zur zulässigen Nutzung`;
+      case "es":
+        return `Política de uso aceptable de Cursor`;
+      case "fr":
+        return `Politique d’utilisation acceptable de Cursor`;
+      case "ja":
+        return `Cursor の許容利用ポリシー`;
+      case "ko":
+        return `Cursor 허용 사용 정책`;
+      case "pt-BR":
+        return `Política de uso aceitável do Cursor`;
+      case "ru":
+        return `Правила допустимого использования Cursor`;
+      case "vi":
+        return `Chính sách sử dụng được chấp nhận của Cursor`;
+      case "zh-Hans":
+        return `Cursor 可接受使用政策`;
+      case "zh-Hant":
+        return `Cursor 可接受使用政策`;
+      case "en-XA":
+        return `[Çûŕšöŕ'š áççéþţáƀļé ûšé þöļîçý ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cursor's acceptable use policy‬`;
+    }
+    return `Cursor's acceptable use policy`;
+  }
+  function accountsCursorAgentLinkTerms() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شروط Cursor`;
+      case "de":
+        return `Cursors Bedingungen`;
+      case "es":
+        return `Condiciones de Cursor`;
+      case "fr":
+        return `Conditions de Cursor`;
+      case "ja":
+        return `Cursor の規約`;
+      case "ko":
+        return `Cursor 약관`;
+      case "pt-BR":
+        return `Termos do Cursor`;
+      case "ru":
+        return `Условия Cursor`;
+      case "vi":
+        return `Điều khoản của Cursor`;
+      case "zh-Hans":
+        return `Cursor 条款`;
+      case "zh-Hant":
+        return `Cursor 條款`;
+      case "en-XA":
+        return `[Çûŕšöŕ'š ţéŕɱš ~~~~~]`;
+      case "ar-XB":
+        return `‮Cursor's terms‬`;
+    }
+    return `Cursor's terms`;
+  }
+  function accountsCursorAgentNotNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس الآن`;
+      case "de":
+        return `Nicht jetzt`;
+      case "es":
+        return `Ahora no`;
+      case "fr":
+        return `Pas maintenant`;
+      case "ja":
+        return `今はしない`;
+      case "ko":
+        return `나중에`;
+      case "pt-BR":
+        return `Agora não`;
+      case "ru":
+        return `Не сейчас`;
+      case "vi":
+        return `Để sau`;
+      case "zh-Hans":
+        return `暂不`;
+      case "zh-Hant":
+        return `暫不`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮Not now‬`;
+    }
+    return `Not now`;
+  }
+  function accountsCursorAgentSignInGo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سجّل الدخول باستخدام Cursor`;
+      case "de":
+        return `Mit Cursor anmelden`;
+      case "es":
+        return `Iniciar sesión con Cursor`;
+      case "fr":
+        return `Se connecter avec Cursor`;
+      case "ja":
+        return `Cursor でサインイン`;
+      case "ko":
+        return `Cursor로 로그인`;
+      case "pt-BR":
+        return `Fazer login com o Cursor`;
+      case "ru":
+        return `Войти через Cursor`;
+      case "vi":
+        return `Đăng nhập bằng Cursor`;
+      case "zh-Hans":
+        return `使用 Cursor 登录`;
+      case "zh-Hant":
+        return `使用 Cursor 登入`;
+      case "en-XA":
+        return `[Šîĝñ îñ ŵîţĥ Çûŕšöŕ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sign in with Cursor‬`;
+    }
+    return `Sign in with Cursor`;
+  }
+  function accountsCursorAgentWarningRule(input) {
+    const rule = input.rule;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحظر سياسة الاستخدام المقبول من Cursor «${rule}». قد تَعُدّ Cursor أفراد الطاقم الذين يشغّلهم تطبيق آخر وصولًا من هذا النوع.`;
+      case "de":
+        return `Cursors Richtlinie zur zulässigen Nutzung verbietet „${rule}“. Cursor kann Crewmitglieder, die eine andere App ausführt, als solchen Zugriff werten.`;
+      case "es":
+        return `La política de uso aceptable de Cursor prohíbe «${rule}». Cursor puede considerar ese tipo de acceso a los tripulantes que ejecuta otra app.`;
+      case "fr":
+        return `La politique d’utilisation acceptable de Cursor interdit « ${rule} ». Cursor peut considérer comme un tel accès les équipiers qu’une autre app fait tourner.`;
+      case "ja":
+        return `Cursor の許容利用ポリシーは「${rule}」を禁じています。Cursor は、ほかのアプリが動かす乗組員をそのようなアクセスとみなす場合があります。`;
+      case "ko":
+        return `Cursor 허용 사용 정책은 “${rule}”을(를) 금지해요. Cursor는 다른 앱이 실행하는 선원을 이런 접근으로 볼 수 있어요.`;
+      case "pt-BR":
+        return `A política de uso aceitável do Cursor proíbe “${rule}”. O Cursor pode considerar tripulantes executados por outro app como esse tipo de acesso.`;
+      case "ru":
+        return `Правила допустимого использования Cursor запрещают «${rule}». Cursor может счесть таким доступом членов экипажа, которых запускает другое приложение.`;
+      case "vi":
+        return `Chính sách sử dụng được chấp nhận của Cursor cấm “${rule}”. Cursor có thể coi các thủy thủ do ứng dụng khác chạy là kiểu truy cập đó.`;
+      case "zh-Hans":
+        return `Cursor 的可接受使用政策禁止“${rule}”。Cursor 可能会把其他应用运行的船员视为这种访问。`;
+      case "zh-Hant":
+        return `Cursor 的可接受使用政策禁止「${rule}」。Cursor 可能會把其他 App 執行的船員視為這種存取。`;
+      case "en-XA":
+        return `[Çûŕšöŕ'š áççéþţáƀļé ûšé þöļîçý ƒöŕƀîðš “${rule}”. Çûŕšöŕ ɱáý çöûñţ çŕéŵɱáţéš ŕûñ ƀý áñöţĥéŕ áþþ áš šûçĥ áççéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cursor's acceptable use policy forbids “‬${rule}‮”. Cursor may count crewmates run by another app as such access.‬`;
+    }
+    return `Cursor's acceptable use policy forbids “${rule}”. Cursor may count crewmates run by another app as such access.`;
+  }
+  function accountsCursorAgentWarningRuns(input) {
+    const here = input.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل أفراد الطاقم على النماذج في خطة Cursor الخاصة بك، عبر Grok Build، برنامج الوكلاء من Cursor على ${here}، وتسجيل دخولك إلى Cursor.`;
+      case "de":
+        return `Crewmitglieder arbeiten mit den Modellen deines Cursor-Tarifs, über Grok Build, Cursors Agentenprogramm auf ${here}, und deine eigene Cursor-Anmeldung.`;
+      case "es":
+        return `Los tripulantes usan los modelos de tu plan de Cursor, a través de Grok Build, el programa de agentes de Cursor en ${here}, y tu propio inicio de sesión de Cursor.`;
+      case "fr":
+        return `Les équipiers utilisent les modèles de votre forfait Cursor, via Grok Build, le programme d’agent de Cursor sur ${here}, et votre propre connexion Cursor.`;
+      case "ja":
+        return `乗組員は、${here} にある Cursor のエージェントプログラム Grok Build と、あなた自身の Cursor サインインを通じて、Cursor のプランのモデルで動きます。`;
+      case "ko":
+        return `선원들은 ${here}에 있는 Cursor의 에이전트 프로그램 Grok Build와 본인의 Cursor 로그인을 통해 Cursor 요금제의 모델로 일해요.`;
+      case "pt-BR":
+        return `Os tripulantes usam os modelos do seu plano do Cursor, pelo Grok Build, o programa de agentes do Cursor em ${here}, e com o seu próprio login do Cursor.`;
+      case "ru":
+        return `Члены экипажа работают на моделях из вашего тарифа Cursor — через Grok Build, агентскую программу Cursor на ${here}, и ваш собственный вход в Cursor.`;
+      case "vi":
+        return `Các thủy thủ chạy trên các mô hình trong gói Cursor của bạn, thông qua Grok Build, chương trình tác nhân của Cursor trên ${here}, và tài khoản đăng nhập Cursor của chính bạn.`;
+      case "zh-Hans":
+        return `船员通过 ${here} 上 Cursor 的智能体程序 Grok Build 和你自己的 Cursor 登录，使用你 Cursor 套餐中的模型。`;
+      case "zh-Hant":
+        return `船員會透過 ${here} 上 Cursor 的代理程式 Grok Build 和你自己的 Cursor 登入，使用你 Cursor 方案中的模型。`;
+      case "en-XA":
+        return `[Çŕéŵɱáţéš ŕûñ öñ ţĥé ɱöðéļš îñ ýöûŕ Çûŕšöŕ þļáñ, ţĥŕöûĝĥ Ĝŕöķ Ɓûîļð, Çûŕšöŕ'š áĝéñţ þŕöĝŕáɱ öñ ${here}, áñð ýöûŕ öŵñ Çûŕšöŕ šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crewmates run on the models in your Cursor plan, through Grok Build, Cursor's agent program on ‬${here}‮, and your own Cursor sign-in.‬`;
+    }
+    return `Crewmates run on the models in your Cursor plan, through Grok Build, Cursor's agent program on ${here}, and your own Cursor sign-in.`;
+  }
+  function accountsCursorAgentWarningSignIn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجّل صفحة Cursor نفسها دخولك، في مجلد يحتفظ به Infinitary لـ Grok Build، ولا يرى Infinitary كلمة مرورك أو رموزك أبدًا.`;
+      case "de":
+        return `Cursors eigene Seite meldet dich an, in einem Ordner, den Infinitary für Grok Build anlegt, und Infinitary sieht nie dein Passwort oder deine Tokens.`;
+      case "es":
+        return `La propia página de Cursor inicia tu sesión, en una carpeta que Infinitary guarda para Grok Build, e Infinitary nunca ve tu contraseña ni tus tokens.`;
+      case "fr":
+        return `C’est la page de Cursor qui vous connecte, dans un dossier qu’Infinitary garde pour Grok Build, et Infinitary ne voit jamais votre mot de passe ni vos jetons.`;
+      case "ja":
+        return `サインインは Cursor 自身のページで、Infinitary が Grok Build 用に用意したフォルダの中で行われ、Infinitary がパスワードやトークンを見ることはありません。`;
+      case "ko":
+        return `로그인은 Infinitary가 Grok Build용으로 두는 폴더에서 Cursor의 페이지가 직접 처리하고, Infinitary는 비밀번호나 토큰을 절대 보지 않아요.`;
+      case "pt-BR":
+        return `A própria página do Cursor faz o seu login, numa pasta que o Infinitary mantém para o Grok Build, e o Infinitary nunca vê sua senha nem seus tokens.`;
+      case "ru":
+        return `Вход выполняет собственная страница Cursor, в папке, которую Infinitary держит для Grok Build, и Infinitary никогда не видит ваш пароль или токены.`;
+      case "vi":
+        return `Chính trang của Cursor thực hiện việc đăng nhập, trong một thư mục Infinitary giữ cho Grok Build, và Infinitary không bao giờ thấy mật khẩu hay mã thông báo của bạn.`;
+      case "zh-Hans":
+        return `由 Cursor 自己的页面为你登录，登录保存在 Infinitary 为 Grok Build 保留的文件夹中，Infinitary 永远看不到你的密码或令牌。`;
+      case "zh-Hant":
+        return `由 Cursor 自己的頁面為你登入，登入保存在 Infinitary 為 Grok Build 保留的資料夾中，Infinitary 永遠看不到你的密碼或權杖。`;
+      case "en-XA":
+        return `[Çûŕšöŕ'š öŵñ þáĝé šîĝñš ýöû îñ, îñ á ƒöļðéŕ Îñƒîñîţáŕý ķééþš ƒöŕ Ĝŕöķ Ɓûîļð, áñð Îñƒîñîţáŕý ñéṽéŕ šééš ýöûŕ þáššŵöŕð öŕ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cursor's own page signs you in, in a folder Infinitary keeps for Grok Build, and Infinitary never sees your password or tokens.‬`;
+    }
+    return `Cursor's own page signs you in, in a folder Infinitary keeps for Grok Build, and Infinitary never sees your password or tokens.`;
+  }
+  function accountsCursorAgentWarningSuspend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا رأت Cursor أن استخدامًا ما يخالف شروطها، فيمكنها تعليق حسابك أو إنهاؤه. وتخضع الخطة التي تدفع جهة عملك ثمنها أيضًا لاتفاق جهة عملك مع Cursor.`;
+      case "de":
+        return `Wenn Cursor eine Nutzung als Verstoß gegen seine Bedingungen einstuft, kann es dein Konto sperren oder kündigen. Ein Tarif, den dein Arbeitgeber bezahlt, folgt außerdem dessen Vereinbarung mit Cursor.`;
+      case "es":
+        return `Si Cursor decide que un uso incumple sus condiciones, puede suspender o cerrar tu cuenta. Un plan que paga tu empresa también sigue el acuerdo de tu empresa con Cursor.`;
+      case "fr":
+        return `Si Cursor estime qu’un usage enfreint ses conditions, il peut suspendre ou fermer votre compte. Un forfait payé par votre employeur suit aussi l’accord de votre employeur avec Cursor.`;
+      case "ja":
+        return `Cursor が規約違反と判断した場合、アカウントが停止または解約されることがあります。勤務先が支払うプランには、勤務先と Cursor との契約も適用されます。`;
+      case "ko":
+        return `Cursor가 약관 위반이라고 판단하면 계정을 정지하거나 해지할 수 있어요. 회사가 비용을 내는 요금제는 회사와 Cursor 사이의 계약도 따라요.`;
+      case "pt-BR":
+        return `Se o Cursor decidir que um uso viola os termos, pode suspender ou encerrar sua conta. Um plano pago pelo seu empregador também segue o acordo do seu empregador com o Cursor.`;
+      case "ru":
+        return `Если Cursor решит, что какое-то использование нарушает его условия, он может приостановить или закрыть ваш аккаунт. Тариф, который оплачивает ваш работодатель, также подчиняется соглашению работодателя с Cursor.`;
+      case "vi":
+        return `Nếu Cursor cho rằng một cách sử dụng vi phạm điều khoản, họ có thể tạm ngưng hoặc chấm dứt tài khoản của bạn. Gói do nơi bạn làm việc trả tiền cũng tuân theo thỏa thuận giữa nơi đó với Cursor.`;
+      case "zh-Hans":
+        return `如果 Cursor 认定某种使用违反其条款，可能会暂停或终止你的账户。由你的雇主付费的套餐还要遵守你的雇主与 Cursor 的协议。`;
+      case "zh-Hant":
+        return `如果 Cursor 認定某種使用違反其條款，可能會暫停或終止你的帳號。由你的雇主付費的方案，也要遵守你的雇主與 Cursor 的協議。`;
+      case "en-XA":
+        return `[Îƒ Çûŕšöŕ ðéçîðéš á ûšé ƀŕéáķš îţš ţéŕɱš, îţ çáñ šûšþéñð öŕ éñð ýöûŕ áççöûñţ. Å þļáñ ýöûŕ éɱþļöýéŕ þáýš ƒöŕ áļšö ƒöļļöŵš ýöûŕ éɱþļöýéŕ'š áĝŕééɱéñţ ŵîţĥ Çûŕšöŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If Cursor decides a use breaks its terms, it can suspend or end your account. A plan your employer pays for also follows your employer's agreement with Cursor.‬`;
+    }
+    return `If Cursor decides a use breaks its terms, it can suspend or end your account. A plan your employer pays for also follows your employer's agreement with Cursor.`;
+  }
+  function accountsCursorAgentWarningTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدم خطة Cursor الخاصة بك`;
+      case "de":
+        return `Deinen Cursor-Tarif nutzen`;
+      case "es":
+        return `Usa tu plan de Cursor`;
+      case "fr":
+        return `Utiliser votre forfait Cursor`;
+      case "ja":
+        return `Cursor のプランを使う`;
+      case "ko":
+        return `Cursor 요금제 사용하기`;
+      case "pt-BR":
+        return `Use seu plano do Cursor`;
+      case "ru":
+        return `Использование тарифа Cursor`;
+      case "vi":
+        return `Dùng gói Cursor của bạn`;
+      case "zh-Hans":
+        return `使用你的 Cursor 套餐`;
+      case "zh-Hant":
+        return `使用你的 Cursor 方案`;
+      case "en-XA":
+        return `[Ûšé ýöûŕ Çûŕšöŕ þļáñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use your Cursor plan‬`;
+    }
+    return `Use your Cursor plan`;
+  }
   function automationEventsSkipped() {
     switch (currentLanguage()) {
       case "ar":
@@ -19233,6 +19514,58 @@ ${events}` : prompt;
       return ANTIGRAVITY_SIGN_IN_WORDS.notNow;
     }
   };
+  const CURSOR_AGENT_PROVIDER_ID = "cursor-agent";
+  const CURSOR_ACCEPTABLE_USE_URL = "https://cursor.com/acceptable-use-policy";
+  const CURSOR_TERMS_URL = "https://cursor.com/terms-of-service";
+  const CURSOR_AUTOMATION_RULE = "Accessing the Service through automated or non-human means, whether through a bot, script, or otherwise";
+  const CURSOR_AGENT_SIGN_IN_WORDS = {
+    get title() {
+      return accountsCursorAgentWarningTitle();
+    },
+    sentencesAt(here = HERE.this) {
+      return [
+        accountsCursorAgentWarningRuns({ here }),
+        accountsCursorAgentWarningSignIn(),
+        accountsCursorAgentWarningRule({ rule: CURSOR_AUTOMATION_RULE }),
+        accountsCursorAgentWarningSuspend()
+      ];
+    },
+    get sentences() {
+      return this.sentencesAt();
+    },
+    get policy() {
+      return accountsCursorAgentLinkPolicy();
+    },
+    get terms() {
+      return accountsCursorAgentLinkTerms();
+    },
+    get go() {
+      return accountsCursorAgentSignInGo();
+    },
+    get notNow() {
+      return accountsCursorAgentNotNow();
+    }
+  };
+  const CURSOR_AGENT_SIGN_IN_WARNING = {
+    get title() {
+      return CURSOR_AGENT_SIGN_IN_WORDS.title;
+    },
+    get sentences() {
+      return CURSOR_AGENT_SIGN_IN_WORDS.sentences;
+    },
+    get links() {
+      return [
+        { label: CURSOR_AGENT_SIGN_IN_WORDS.policy, url: CURSOR_ACCEPTABLE_USE_URL },
+        { label: CURSOR_AGENT_SIGN_IN_WORDS.terms, url: CURSOR_TERMS_URL }
+      ];
+    },
+    get go() {
+      return CURSOR_AGENT_SIGN_IN_WORDS.go;
+    },
+    get notNow() {
+      return CURSOR_AGENT_SIGN_IN_WORDS.notNow;
+    }
+  };
   const unavailableSchema = object({
     note: string(),
     detail: string(),
@@ -19315,7 +19648,7 @@ ${events}` : prompt;
     /** Set when this sign-in flow offered Pi's headless device_code method. */
     deviceCodeOption: boolean().optional()
   });
-  _enum(["pi", "claude", "antigravity"]);
+  _enum(["pi", "claude", "antigravity", "cursor-agent"]);
   const CLAUDE_PROVIDER_ID = "anthropic-claude";
   const BEDROCK_PROVIDER_ID = "amazon-bedrock";
   const OPENCODE_GO_PROVIDER_ID = "opencode-go";
@@ -19411,6 +19744,21 @@ ${events}` : prompt;
       // The program's own search tool (INF-10079).
       crewSearch: { tool: "search_web" }
       // i18n-exempt: a tool's own name
+    },
+    {
+      // Cursor's own installed Grok Build program, in its mode for other
+      // apps, on the person's own Cursor sign-in in a folder the app keeps
+      // (outside request #379): crewmates only, and the sign-in quotes
+      // Cursor's acceptable use policy before it starts.
+      id: CURSOR_AGENT_PROVIDER_ID,
+      name: "Cursor",
+      // i18n-exempt: a product's own name
+      tier: "subscription",
+      backend: "cursor-agent",
+      roles: ["crewmate"],
+      accountMode: "one_active",
+      signInWarning: CURSOR_AGENT_SIGN_IN_WARNING,
+      crewSearch: null
     },
     {
       id: "openrouter",

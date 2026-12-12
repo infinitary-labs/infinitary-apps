@@ -10,6 +10,8 @@ source:
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
+  "#your-cursor-plan-through-grok-build":
+    "651e02d1133de541"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -19,7 +21,7 @@ source:
   "#choose-which-account-does-what":
     "8049cabb52c45143"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "cc88f151564b8f78"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -137,6 +139,25 @@ Infinitary fragt Antigravity beim Start, alle paar Stunden und wenn du in den Ei
 Die Orchestrator-Modelle von Antigravity werden ausgelassen, weil sie nur in Antigravity funktionieren.
 Sein Kontingent wird alle fünf Minuten gelesen, solange deine Crew damit arbeitet, und wenn du **Intelligenz** öffnest oder auf **Aktualisieren** drückst.
 
+## Dein Cursor-Tarif über Grok Build {#your-cursor-plan-through-grok-build}
+
+Wenn Grok Build, Cursors Agent-Programm, auf deinem Computer installiert ist, bietet **Konto hinzufügen** auch **Cursor** an, damit deine Crewmitglieder mit den Modellen deines Cursor-Tarifs arbeiten können, etwa mit Claude-, GPT-, Gemini-, Grok-, Kimi- und GLM-Modellen.
+Ohne das Programm bleibt die Schaltfläche **Cursor** aus und sagt, dass du zuerst Grok Build installieren musst.
+Cursor führt nur Crewmitglieder aus, und nur auf dem Computer, auf dem du dich anmeldest: Dein erster Offizier und Crewmitglieder, die Daten von außen lesen, nutzen deine anderen Konten.
+Ein gekoppelter Arbeitscomputer kann auch seine eigene Grok-Build-Installation und Cursor-Anmeldung verwenden.
+
+Bevor du dich anmeldest, zitiert Infinitary Cursors Richtlinie zur zulässigen Nutzung, die den Zugriff auf den Dienst „through automated or non-human means, whether through a bot, script, or otherwise“ verbietet.
+Cursor kann Crewmitglieder, die eine andere App ausführt, als solchen Zugriff werten, und wenn Cursor eine Nutzung als Verstoß gegen seine Bedingungen einstuft, kann es dein Konto sperren oder kündigen.
+Ein Tarif, den dein Arbeitgeber bezahlt, folgt außerdem dessen Vereinbarung mit Cursor.
+Nichts startet, bevor du auf **Mit Cursor anmelden** drückst.
+
+Die eigene Anmeldung von Grok Build öffnet Cursors Seite in deinem Browser und meldet das Konto in einem Ordner an, den Infinitary dafür anlegt, getrennt von der Anmeldung deines Terminals, sodass Infinitary dein Passwort oder deine Tokens nie sieht.
+Grok Build läuft ebenfalls dort und lädt deshalb keine deiner eigenen Regeln, Skills, Hooks oder MCP-Server; würde es welche von außerhalb des Projekts laden, startet das Crewmitglied nicht und sagt, was du entfernen musst.
+Die Befehle deiner Crewmitglieder nutzen weiterhin deinen eigenen Benutzerordner mit deinen eigenen Git- und SSH-Einstellungen.
+Jedes Cursor-Konto muss dein eigener Tarif sein, auf jedem Computer ist immer nur eines aktiv, und Infinitary wechselt niemals von selbst zwischen Konten.
+Die erste Sitzung eines Crewmitglieds zeigt, welche Modelle dein Tarif anbietet, und die Liste folgt ihr von da an.
+Infinitary liest für einen Cursor-Tarif kein Kontingent, daher zeigt seine Zeile keine Anzeige.
+
 ## Das Kontingent deines Tarifs ablesen {#read-your-plans-allowance}
 
 <img class="picture-dark" src="/pictures/subscriptions-dark.webp" alt="Einstellungen, Bereich Intelligenz: zwei Konten in KI-Abos, Codex und Claude, jedes mit einer Sitzungsanzeige und einer Wochenanzeige, und ein gespeicherter Reset beim Codex-Konto, darunter die Schaltflächen „Konto hinzufügen“, die Zeile Verbindungsdatei und Modell des ersten Offiziers." width="1048" height="524" />
@@ -219,7 +240,7 @@ Ein Etikett **Offizier** markiert dieses Konto.
 Wenn ein Anbieter einem deiner Konten ein neues Modell anbietet, erscheint es unter **Nicht in Gebrauch** in **Modelle**, und eine Zeile in deinem Feed sagt es dir.
 Infinitary prüft die Modelle jedes Kontos beim Start, etwa alle vier Stunden, kurz nachdem sich dein Tarif ändert, und wenn du **Intelligenz** öffnest.
 Eine Prüfung sendet keinen Prompt und verbraucht daher nichts von deinem Kontingent.
-Amazon Bedrock und Verbindungen über eine eigene API werden so nicht geprüft.
+Amazon Bedrock, Verbindungen über eine eigene API und Cursor werden so nicht geprüft.
 Um ein Konto sofort zu prüfen, öffne sein Menü **⋯** und wähle **Nach neuen Modellen suchen**.
 Das verbraucht kein Kontingent, und die Zeile sagt danach **Gerade geprüft** oder warum die Prüfung nicht laufen konnte.
 

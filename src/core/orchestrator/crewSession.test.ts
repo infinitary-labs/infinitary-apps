@@ -540,6 +540,22 @@ it("keeps an Antigravity conversation's resume token apart from a Claude one's",
   });
 });
 
+// Outside request #379 (`docs/cursor-agent-client.md`, "The record"): a Cursor crewmate
+// resumes by a prefixed token, so neither a bare id nor another backend's token reopens
+// as one, and its token reopens on no other backend.
+it("keeps a Cursor conversation's resume token apart from a Claude or Antigravity one's", () => {
+  const sessionId = "019af3c2-7b1e-7d40-9a51-3c6f0e2b8d17";
+  const token = crewmateResumeToken({ backend: "cursor-agent", sessionId });
+  expect(token).toBe(`cursor-agent:${sessionId}`);
+  expect(crewmateResume(token, "cursor-agent")).toEqual({ backend: "cursor-agent", sessionId });
+  expect(crewmateResume(token, "claude")).toBeUndefined();
+  expect(crewmateResume(token, "antigravity")).toBeUndefined();
+  expect(crewmateResume(sessionId, "cursor-agent")).toBeUndefined();
+  expect(
+    crewmateResume(crewmateResumeToken({ backend: "antigravity", sessionId }), "cursor-agent"),
+  ).toBeUndefined();
+});
+
 const BROWSE_ONLY_TO_USE =
   "Open this task's browser only to use a page, such as signing in, clicking or filling a form, never to search or to read a page your shell can fetch.";
 

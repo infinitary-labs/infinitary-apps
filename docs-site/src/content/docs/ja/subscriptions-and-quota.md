@@ -10,6 +10,8 @@ source:
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
+  "#your-cursor-plan-through-grok-build":
+    "651e02d1133de541"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -19,7 +21,7 @@ source:
   "#choose-which-account-does-what":
     "8049cabb52c45143"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "cc88f151564b8f78"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -137,6 +139,25 @@ Infinitary は起動時、数時間ごと、設定の **インテリジェンス
 Antigravity の Orchestrator モデルは Antigravity 内でのみ動作するため、対象外です。
 利用枠は、クルーが使っている間は 5 分ごとに、また **インテリジェンス** を開いたときや **更新** を押したときに読み取られます。
 
+## Grok Build を通じた Cursor プラン {#your-cursor-plan-through-grok-build}
+
+コンピューターに Cursor のエージェントプログラム Grok Build がインストールされていると、**アカウントを追加** に **Cursor** も表示され、乗組員が Cursor プランのモデル（Claude、GPT、Gemini、Grok、Kimi、GLM のモデルなど）で作業できます。
+インストールされていなければ **Cursor** ボタンはオフのままで、先に Grok Build をインストールするよう案内します。
+Cursor が動かすのは乗組員だけで、サインインしたコンピューターの上だけです。一等航海士と、外部のデータを読む乗組員は、ほかのアカウントを使います。
+ペアリングした作業用コンピュータも、自分の Grok Build と Cursor ログインを使用できます。
+
+サインインの前に、Infinitary は Cursor の許容利用ポリシーを引用します。このポリシーは、サービスに「through automated or non-human means, whether through a bot, script, or otherwise」でアクセスすることを禁じています。
+Cursor は、ほかのアプリが動かす乗組員をそのようなアクセスとみなす場合があり、規約違反と判断した場合はアカウントを停止または解約することがあります。
+勤務先が支払うプランには、勤務先と Cursor との契約も適用されます。
+**Cursor でサインイン** を押すまで、何も始まりません。
+
+Grok Build 自身のサインインがブラウザで Cursor のページを開き、Infinitary がそのアカウント用に用意したフォルダにサインインします。ターミナルのサインインとは別なので、Infinitary がパスワードやトークンを見ることはありません。
+Grok Build もそこで動くので、あなた自身のルール、スキル、フック、MCP サーバーは読み込みません。プロジェクトの外から何かを読み込もうとする場合、乗組員は開始せず、何を取り除けばよいかを伝えます。
+乗組員が実行するコマンドは、引き続きあなた自身のホームフォルダと、git や SSH の設定を使います。
+各 Cursor アカウントはあなた自身のプランである必要があり、各コンピューターで同時に有効なのは 1 つだけで、Infinitary が自分でアカウントを切り替えることはありません。
+乗組員の最初のセッションでプランが提供するモデルがわかり、それ以降の一覧はそれに従います。
+Infinitary は Cursor プランの利用枠を読まないため、その行にメーターは表示されません。
+
 ## プランの利用枠を確認する {#read-your-plans-allowance}
 
 <img class="picture-dark" src="/pictures/subscriptions-dark.webp" alt="設定の「インテリジェンス」セクション：AI サブスクリプションにある Codex と Claude の 2 つのアカウント。それぞれにセッションのメーターと週のメーターがあり、Codex アカウントには保存済みのリセットが 1 回分あります。その下にアカウントを追加するボタン、接続ファイルの行、一等航海士のモデルがあります。" width="1048" height="524" />
@@ -220,7 +241,7 @@ Amazon Bedrock のリクエストは、AWS に直接送るものも含めて、�
 プロバイダーがアカウントに新しいモデルを提供し始めると、そのモデルは **モデル** の **未使用** に表示され、フィードの 1 行がそれを知らせます。
 Infinitary は各アカウントのモデルを、起動時、約 4 時間ごと、プランが変わった少し後、そして **インテリジェンス** を開いたときに確認します。
 確認ではプロンプトを送らないので、利用枠は使いません。
-Amazon Bedrock とカスタム API の接続は、この方法では確認しません。
+Amazon Bedrock とカスタム API の接続、そして Cursor は、この方法では確認しません。
 1 つのアカウントをすぐに確認するには、その **⋯** メニューを開いて **新しいモデルを確認** を選びます。
 利用枠は使わず、行には **たった今確認しました** か、確認できなかった理由が表示されます。
 

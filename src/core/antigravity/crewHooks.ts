@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { GateRuntime } from "@shared/actionGate";
 import {
   afterCall,
   afterWords,
@@ -56,15 +57,6 @@ export async function writeCrewHooks(home: string, platform: NodeJS.Platform): P
 type Json = Record<string, unknown>;
 type Answer = { outcome: { outcome: "selected"; optionId: string } | { outcome: "cancelled" } };
 
-/** A protocol tool call's name, or its kind when it has none. */
-function toolOf(call: Json): string {
-  return typeof call.name === "string" && call.name !== ""
-    ? call.name
-    : typeof call.kind === "string"
-      ? call.kind
-      : "tool";
-}
-
 /** The program's answer picking the option of `kind`, or cancelling when it offers none. */
 export function pickOption(options: readonly Json[], kind: "allow_once" | "reject_once"): Answer {
   const pick = options.find((option) => option.kind === kind);
@@ -109,10 +101,38 @@ export function appToolCall(call: Json, own: ReadonlySet<string>): boolean {
 }
 
 /**
+ * How one program's permission questions read to the action gate: the
+ * runtime it asks as, the tool a call is recorded and keyed under, whether
+ * a call is one of the session's own app tools (`own`), and the call as the
+ * gate's first step reads it, where the program writes an edit's path
+ * somewhere other than `locations`.
+ */
+export type CrewGateShape = {
+  runtime: GateRuntime;
+  tool: (call: Json) => string;
+  appTool: (call: Json, own: ReadonlySet<string>) => boolean;
+  located?: (call: Json) => Json;
+  /** The call as a person's hooks read it, when the program names it apart from the protocol. */
+  hooked?: (call: Json) => Json;
+};
+
+/** Antigravity's questions: the program's own tool name, else the protocol's kind. */
+export const ANTIGRAVITY_GATE: CrewGateShape = {
+  runtime: "antigravity",
+  tool: (call) =>
+    typeof call.name === "string" && call.name !== ""
+      ? call.name
+      : typeof call.kind === "string"
+        ? call.kind
+        : "tool",
+  appTool: appToolCall,
+};
+
+/**
  * The action gate's answers to a crewmate's program (docs/action-gate.md,
- * "Antigravity"). A call runs once, never always: a remembered grant would
- * skip the gate on the next such call and leave rules behind in the
- * program's settings.
+ * "Antigravity" and "Cursor"). A call runs once, never always: a remembered
+ * grant would skip the gate on the next such call and leave rules behind in
+ * the program's settings.
  */
 export class CrewGate {
   /**
@@ -122,6 +142,8 @@ export class CrewGate {
   private stopped: string[] = [];
   /** Each call the program began and has not reported done, as it named it, for the after-call hooks. */
   private readonly calls = new Map<string, Json>();
+  /** Each call the gate refused, which never ran, so no after-call hook reads it. */
+  private readonly refused = new Set<string>();
 
   constructor(
     /** The session's spec, with the program's conversation id, which a person's hook reads as its session. */
@@ -131,6 +153,7 @@ export class CrewGate {
     > & {
       sessionId?: string;
     },
+    private readonly shape: CrewGateShape = ANTIGRAVITY_GATE,
   ) {}
 
   private hooks(): CrewHooks | undefined {
@@ -138,23 +161,34 @@ export class CrewGate {
     return hooks ? { ...hooks, sessionId: () => this.spec().sessionId ?? "" } : undefined;
   }
 
+  private hookedCall(call: Json): Json {
+    return this.shape.hooked?.(call) ?? this.shape.located?.(call) ?? call;
+  }
+
   private actionOf(call: Json, tool: string) {
     const spec = this.spec();
+    const own = new Set(spec.tools.map((each) => each.name));
     return gateAction(
-      "antigravity",
+      this.shape.runtime,
       tool,
       call.rawInput ?? {},
-      acpPass(spec.cwd, call, appToolCall(call, new Set(spec.tools.map((each) => each.name)))),
+      acpPass(spec.cwd, this.shape.located?.(call) ?? call, this.shape.appTool(call, own)),
     );
   }
 
   async answer(toolCall: unknown, options: readonly Json[]): Promise<Answer> {
     const call = typeof toolCall === "object" && toolCall !== null ? (toolCall as Json) : {};
-    const tool = toolOf(call);
+    const tool = this.shape.tool(call);
     const spec = this.spec();
     const action = this.actionOf(call, tool);
-    // The person's hooks read the call whole, by the protocol's kind and locations.
-    const ran = await beforeCall(this.hooks(), "antigravity", spec.cwd, tool, call);
+    // The person's hooks read the call whole, as the program's shape names it for them.
+    const ran = await beforeCall(
+      this.hooks(),
+      this.shape.runtime,
+      spec.cwd,
+      tool,
+      this.hookedCall(call),
+    );
     const verdict = await gateCall(
       spec.approval?.(),
       spec.actionGate,
@@ -170,6 +204,7 @@ export class CrewGate {
     if (said) this.stopped.push(said);
     if (verdict.run) return pickOption(options, "allow_once");
     if (verdict.text) this.stopped.push(verdict.text);
+    if (spec.hooks && typeof call.toolCallId === "string") this.refused.add(call.toolCallId);
     return pickOption(options, "reject_once");
   }
 
@@ -185,8 +220,15 @@ export class CrewGate {
     const hooks = this.hooks();
     if (!hooks) return { fails: false };
     const spec = this.spec();
-    const tool = toolOf(call);
-    const ran = await afterCall(hooks, "antigravity", spec.cwd, tool, call, result);
+    const tool = this.shape.tool(call);
+    const ran = await afterCall(
+      hooks,
+      this.shape.runtime,
+      spec.cwd,
+      tool,
+      this.hookedCall(call),
+      result,
+    );
     const words = afterWords(ran);
     if (words) this.stopped.push(words);
     if (ran.fail)
@@ -211,6 +253,7 @@ export class CrewGate {
   ended(id: string, result: string, fail: () => unknown): void {
     const call = this.calls.get(id);
     this.calls.delete(id);
+    if (this.refused.delete(id)) return;
     if (call)
       void this.after(call, result).then(({ fails }) => {
         if (fails) fail();

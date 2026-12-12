@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { AcpToolServer } from "../src/core/antigravity/acpToolServer";
+import { AcpToolServer } from "../src/core/acp/acpToolServer";
 import {
   AGY_CUSTOMIZATION_BUDGET,
   agyCut,
   agyFieldGuide,
   agyListTokens,
   agyNotEnabled,
+  agyServedTool,
   agyTokens,
 } from "../src/core/antigravity/toolBudget";
 import { CREWMATE_TOOLS } from "../src/core/pi/crewmateTaskTools";
@@ -27,7 +28,7 @@ import { firstmateTools } from "./helpers/firstmateTools";
 const CEILING = 17_000;
 
 function servedBy(tools: readonly BoundTool[]) {
-  return new AcpToolServer(tools).served;
+  return new AcpToolServer(tools, agyServedTool).served;
 }
 
 describe("Antigravity's tool budget", () => {

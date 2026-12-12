@@ -1,4 +1,3 @@
-import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOffClass } from "@shared/authFailure";
 import { isRepairAssessment } from "@shared/checkRepair";
 import { isCustomApiProvider } from "@shared/customApi";
@@ -36,6 +35,7 @@ import type { TaskPlace } from "@shared/tasks";
 import { resolveWorkComputer, takesNoNewWorkWords } from "@shared/workComputer";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { contractChange } from "../connection/contractChanges";
+import { CURSOR_AGENT_ON_COMPUTERS } from "../cursorAgent/placedContract";
 import { providerWord } from "../placed/placedAccounts";
 import type { PreparedRouteOptions, RouteOptions, RouteResult, Router } from "../routing/router";
 import type { PiModelRef } from "../routing/routingEngine";
@@ -309,15 +309,20 @@ export class TaskPlacement {
     reattach = false,
   ): Promise<SessionBinding> {
     if (!provider) return this.options.bind(undefined, undefined);
-    const antigravity = backendForProvider(provider) === "antigravity";
-    if (antigravity) {
-      if (!this.options.machines?.listsChange?.(machine, ANTIGRAVITY_ON_COMPUTERS))
+    // Antigravity and Cursor run there on that computer's own program and
+    // sign-in, once both sides list the change that carries them.
+    const backend = backendForProvider(provider);
+    const ownProgram =
+      backend === "antigravity" || backend === "cursor-agent" ? backend : undefined;
+    if (ownProgram) {
+      const change =
+        ownProgram === "antigravity" ? ANTIGRAVITY_ON_COMPUTERS : CURSOR_AGENT_ON_COMPUTERS;
+      if (!this.options.machines?.listsChange?.(machine, change))
         throw new Error(m.accountsConnectUpdateThere());
-      if (reattach)
-        return { backend: "antigravity", accountId: selectedAccount ?? ANTIGRAVITY_PROVIDER_ID };
+      if (reattach) return { backend: ownProgram, accountId: selectedAccount ?? provider };
     }
     const pool =
-      selectedAccount && !antigravity
+      selectedAccount && !ownProgram
         ? undefined
         : await this.options.machines?.served(machine, false, taskId);
     const there =
@@ -330,15 +335,16 @@ export class TaskPlacement {
       );
     if (backendForProvider(provider) === "claude")
       return { backend: "claude", accountId: there ?? "claude" };
-    if (antigravity) {
+    if (ownProgram) {
       const own = pool?.accounts.get(provider);
+      const here = this.options.machines?.nameOf?.(machine) ?? COMPUTER.one;
       if (!own)
         throw new Error(
-          m.accountsAntigravitySignedOut({
-            here: this.options.machines?.nameOf?.(machine) ?? COMPUTER.one,
-          }),
+          ownProgram === "antigravity"
+            ? m.accountsAntigravitySignedOut({ here })
+            : m.accountsCursorAgentSignedOut({ here }),
         );
-      return { backend: "antigravity", accountId: own };
+      return { backend: ownProgram, accountId: own };
     }
     // Only the control-plane runtime is needed here. The provider's checked
     // connection belongs to that computer, and is resolved by bindHere there.

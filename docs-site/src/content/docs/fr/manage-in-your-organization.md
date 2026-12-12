@@ -13,7 +13,7 @@ source:
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "2fc2ce8159f19529"
   "#download-the-samples":
     "056a924464d3f6ae"
   "#where-the-policy-lives":
@@ -167,6 +167,7 @@ Chaque liste contient au plus 64 règles, et toutes les listes ensemble au plus 
 Un hook est une commande qui vérifie chaque action d’un équipier, avant ou après son exécution, et peut l’arrêter.
 `hooks` fixe les hooks de votre organisation, sous la même forme que le réglage `hooks` de Claude Code, pour que vous puissiez reprendre les hooks que votre organisation donne déjà à Claude Code.
 Ils s’exécutent avant les hooks propres à chaque personne, à chaque action qu’ils couvrent, sur chaque modèle qu’utilise l’équipage, que la personne ait activé **Hooks** ou non.
+Sur les modèles Cursor, les lectures et les recherches ne passent par aucun hook avant l’action.
 `allowManagedHooksOnly` à `true` ne garde que les hooks de votre organisation : les hooks propres à chaque personne et ceux de ses projets cessent de s’exécuter, et **Hooks** dans Réglages affiche **Désactivé** et ne peut pas être modifié tant que la clé reste en place.
 
 ```json

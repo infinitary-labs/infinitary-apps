@@ -10,6 +10,8 @@ source:
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
+  "#your-cursor-plan-through-grok-build":
+    "651e02d1133de541"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -19,7 +21,7 @@ source:
   "#choose-which-account-does-what":
     "8049cabb52c45143"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "cc88f151564b8f78"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -137,6 +139,25 @@ Infinitary demande à Antigravity quels modèles Gemini votre forfait propose au
 Les modèles Orchestrator d’Antigravity sont écartés car ils ne fonctionnent que dans Antigravity.
 Son quota est lu toutes les cinq minutes pendant que votre équipage travaille dessus, et quand vous ouvrez **Intelligence** ou appuyez sur **Actualiser**.
 
+## Votre forfait Cursor via Grok Build {#your-cursor-plan-through-grok-build}
+
+Si Grok Build, le programme d’agent de Cursor, est installé sur votre ordinateur, **Ajouter un compte** propose aussi **Cursor**, pour que vos équipiers travaillent avec les modèles de votre forfait Cursor, comme ceux de Claude, GPT, Gemini, Grok, Kimi et GLM.
+Sans lui, le bouton **Cursor** reste désactivé et indique d’installer d’abord Grok Build.
+Cursor ne fait tourner que des équipiers, et seulement sur l’ordinateur où vous vous connectez : votre second et les équipiers qui lisent des données extérieures utilisent vos autres comptes.
+Un ordinateur de travail jumelé peut aussi utiliser sa propre installation de Grok Build et sa propre connexion Cursor.
+
+Avant que vous vous connectiez, Infinitary cite la politique d’utilisation acceptable de Cursor, qui interdit d’accéder à son service « through automated or non-human means, whether through a bot, script, or otherwise ».
+Cursor peut considérer comme un tel accès les équipiers qu’une autre app fait tourner, et s’il estime qu’un usage enfreint ses conditions, il peut suspendre ou fermer votre compte.
+Un forfait payé par votre employeur suit aussi l’accord de votre employeur avec Cursor.
+Rien ne démarre avant que vous appuyiez sur **Se connecter avec Cursor**.
+
+La connexion propre à Grok Build ouvre la page de Cursor dans votre navigateur et connecte le compte dans un dossier qu’Infinitary garde pour lui, séparé de la connexion qu’utilise votre terminal, si bien qu’Infinitary ne voit jamais votre mot de passe ni vos jetons.
+Grok Build tourne aussi là, donc il ne charge aucune de vos propres règles, compétences, hooks ou serveurs MCP ; s’il devait en charger depuis l’extérieur du projet, l’équipier ne démarre pas et indique quoi retirer.
+Les commandes de vos équipiers utilisent toujours votre propre dossier personnel, avec vos propres réglages git et SSH.
+Chaque compte Cursor doit être votre propre forfait, un seul est actif à la fois sur chaque ordinateur, et Infinitary ne passe jamais d’un compte à l’autre de lui-même.
+La première session d’un équipier montre quels modèles votre forfait propose, et la liste la suit ensuite.
+Infinitary ne lit aucune allocation pour un forfait Cursor, donc sa ligne n’affiche pas de jauge.
+
 ## Lire l’allocation de votre forfait {#read-your-plans-allowance}
 
 <img class="picture-dark" src="/pictures/subscriptions-dark.webp" alt="Réglages, section Intelligence : deux comptes dans Abonnements d’IA, Codex et Claude, chacun avec une jauge de session et une jauge hebdomadaire, et une réinitialisation enregistrée sur le compte Codex, puis les boutons Ajouter un compte, la ligne Fichier de connexions et Modèle du second." width="1048" height="524" />
@@ -219,7 +240,7 @@ Une étiquette **second** signale ce compte.
 Quand un fournisseur propose un nouveau modèle à l’un de vos comptes, il apparaît sous **Inutilisés** dans **Modèles**, et une ligne de votre fil vous le signale.
 Infinitary vérifie les modèles de chaque compte au démarrage, environ toutes les quatre heures, peu après un changement de votre forfait, et quand vous ouvrez **Intelligence**.
 Une vérification n’envoie aucun prompt, elle ne consomme donc rien de votre allocation.
-Les connexions Amazon Bedrock et d’API personnalisée ne sont pas vérifiées ainsi.
+Les connexions Amazon Bedrock et d’API personnalisée, ainsi que Cursor, ne sont pas vérifiées ainsi.
 Pour vérifier un compte tout de suite, ouvrez son menu **⋯** et choisissez **Rechercher de nouveaux modèles**.
 Cela n’utilise pas l’allocation, et la ligne indique ensuite **Vérifié à l’instant** ou pourquoi la vérification n’a pas pu se faire.
 

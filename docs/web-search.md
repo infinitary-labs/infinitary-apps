@@ -38,6 +38,7 @@ What a crewmate session is served is read when it opens (`servedWebSearch`, `cre
   A Claude crewmate opened while its row is off has WebSearch taken away and is served the app's `web_search` instead.
 - A Codex crewmate is served the app's `web_search`, whose first row is its own Codex row, so its part 2 search (`docs/task-browser.md`, "Finding pages without the browser") follows the Codex switch at every call.
 - An Antigravity crewmate keeps its program's own search, which the list does not govern.
+- A Cursor crewmate's program starts with its own web search and fetch turned off (`docs/cursor-agent-client.md`, "Tools"), so it searches only with the app's `web_search`.
 - Every other crewmate is served the app's `web_search` while any row it may reach is on.
 - With every row off or unreachable, a crewmate has no search tool and reads the no-search-tool line (`crewmateSearchLine`, `src/core/pi/piResources.ts`).
 

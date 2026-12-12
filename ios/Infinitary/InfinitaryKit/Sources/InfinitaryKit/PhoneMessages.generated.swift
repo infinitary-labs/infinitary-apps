@@ -92,6 +92,40 @@ public enum PhoneMessages {
     public static func `accountsConnectUpdateThere`() -> String { PhoneWords.format("accountsConnectUpdateThere", []) }
     public static func `accountsCopyCodeButton`() -> String { PhoneWords.format("accountsCopyCodeButton", []) }
     public static func `accountsCopyCodeCopying`() -> String { PhoneWords.format("accountsCopyCodeCopying", []) }
+    public static func `accountsCursorAgentBusy`() -> String { PhoneWords.format("accountsCursorAgentBusy", []) }
+    public static func `accountsCursorAgentEnded`() -> String { PhoneWords.format("accountsCursorAgentEnded", []) }
+    public static func `accountsCursorAgentInstallFirst`() -> String { PhoneWords.format("accountsCursorAgentInstallFirst", []) }
+    public static func `accountsCursorAgentLinkPolicy`() -> String { PhoneWords.format("accountsCursorAgentLinkPolicy", []) }
+    public static func `accountsCursorAgentLinkTerms`() -> String { PhoneWords.format("accountsCursorAgentLinkTerms", []) }
+    public static func `accountsCursorAgentLoginFinish`() -> String { PhoneWords.format("accountsCursorAgentLoginFinish", []) }
+    public static func `accountsCursorAgentLoginKeyRefused`() -> String { PhoneWords.format("accountsCursorAgentLoginKeyRefused", []) }
+    public static func `accountsCursorAgentLoginNoToken`() -> String { PhoneWords.format("accountsCursorAgentLoginNoToken", []) }
+    public static func `accountsCursorAgentLoginOpening`() -> String { PhoneWords.format("accountsCursorAgentLoginOpening", []) }
+    public static func `accountsCursorAgentLoginTimedOut`() -> String { PhoneWords.format("accountsCursorAgentLoginTimedOut", []) }
+    public static func `accountsCursorAgentLoginUnfinished`() -> String { PhoneWords.format("accountsCursorAgentLoginUnfinished", []) }
+    public static func `accountsCursorAgentMissing`(`here`: String) -> String { PhoneWords.format("accountsCursorAgentMissing", [`here`]) }
+    public static func `accountsCursorAgentModelNotOffered`(`model`: String) -> String { PhoneWords.format("accountsCursorAgentModelNotOffered", [`model`]) }
+    public static func `accountsCursorAgentModelUnconfirmed`(`model`: String) -> String { PhoneWords.format("accountsCursorAgentModelUnconfirmed", [`model`]) }
+    public static func `accountsCursorAgentNoOneShot`() -> String { PhoneWords.format("accountsCursorAgentNoOneShot", []) }
+    public static func `accountsCursorAgentNoReader`() -> String { PhoneWords.format("accountsCursorAgentNoReader", []) }
+    public static func `accountsCursorAgentNoTools`(`here`: String) -> String { PhoneWords.format("accountsCursorAgentNoTools", [`here`]) }
+    public static func `accountsCursorAgentNotIsolated`(`found`: String, `here`: String) -> String { PhoneWords.format("accountsCursorAgentNotIsolated", [`found`, `here`]) }
+    public static func `accountsCursorAgentNotNow`() -> String { PhoneWords.format("accountsCursorAgentNotNow", []) }
+    public static func `accountsCursorAgentNotReopened`() -> String { PhoneWords.format("accountsCursorAgentNotReopened", []) }
+    public static func `accountsCursorAgentRepositorySkillsOff`(`here`: String) -> String { PhoneWords.format("accountsCursorAgentRepositorySkillsOff", [`here`]) }
+    public static func `accountsCursorAgentSignInGo`() -> String { PhoneWords.format("accountsCursorAgentSignInGo", []) }
+    public static func `accountsCursorAgentSignedOut`(`here`: String) -> String { PhoneWords.format("accountsCursorAgentSignedOut", [`here`]) }
+    public static func `accountsCursorAgentStopped`() -> String { PhoneWords.format("accountsCursorAgentStopped", []) }
+    public static func `accountsCursorAgentStoppedSaying`(`detail`: String) -> String { PhoneWords.format("accountsCursorAgentStoppedSaying", [`detail`]) }
+    public static func `accountsCursorAgentTooOld`(`here`: String, `version`: String) -> String { PhoneWords.format("accountsCursorAgentTooOld", [`here`, `version`]) }
+    public static func `accountsCursorAgentTurnLimit`(`reason`: String) -> String { PhoneWords.format("accountsCursorAgentTurnLimit", [`reason`]) }
+    public static func `accountsCursorAgentTurnLimitUnknown`() -> String { PhoneWords.format("accountsCursorAgentTurnLimitUnknown", []) }
+    public static func `accountsCursorAgentUnchecked`(`here`: String) -> String { PhoneWords.format("accountsCursorAgentUnchecked", [`here`]) }
+    public static func `accountsCursorAgentWarningRule`(`rule`: String) -> String { PhoneWords.format("accountsCursorAgentWarningRule", [`rule`]) }
+    public static func `accountsCursorAgentWarningRuns`(`here`: String) -> String { PhoneWords.format("accountsCursorAgentWarningRuns", [`here`]) }
+    public static func `accountsCursorAgentWarningSignIn`() -> String { PhoneWords.format("accountsCursorAgentWarningSignIn", []) }
+    public static func `accountsCursorAgentWarningSuspend`() -> String { PhoneWords.format("accountsCursorAgentWarningSuspend", []) }
+    public static func `accountsCursorAgentWarningTitle`() -> String { PhoneWords.format("accountsCursorAgentWarningTitle", []) }
     public static func `accountsCustomApiAccessRefused`() -> String { PhoneWords.format("accountsCustomApiAccessRefused", []) }
     public static func `accountsCustomApiAddByHand`() -> String { PhoneWords.format("accountsCustomApiAddByHand", []) }
     public static func `accountsCustomApiAddHeader`() -> String { PhoneWords.format("accountsCustomApiAddHeader", []) }
@@ -7473,6 +7507,40 @@ extension PhoneWords {
         "accountsConnectUpdateThere": [],
         "accountsCopyCodeButton": [],
         "accountsCopyCodeCopying": [],
+        "accountsCursorAgentBusy": [],
+        "accountsCursorAgentEnded": [],
+        "accountsCursorAgentInstallFirst": [],
+        "accountsCursorAgentLinkPolicy": [],
+        "accountsCursorAgentLinkTerms": [],
+        "accountsCursorAgentLoginFinish": [],
+        "accountsCursorAgentLoginKeyRefused": [],
+        "accountsCursorAgentLoginNoToken": [],
+        "accountsCursorAgentLoginOpening": [],
+        "accountsCursorAgentLoginTimedOut": [],
+        "accountsCursorAgentLoginUnfinished": [],
+        "accountsCursorAgentMissing": ["here"],
+        "accountsCursorAgentModelNotOffered": ["model"],
+        "accountsCursorAgentModelUnconfirmed": ["model"],
+        "accountsCursorAgentNoOneShot": [],
+        "accountsCursorAgentNoReader": [],
+        "accountsCursorAgentNoTools": ["here"],
+        "accountsCursorAgentNotIsolated": ["found", "here"],
+        "accountsCursorAgentNotNow": [],
+        "accountsCursorAgentNotReopened": [],
+        "accountsCursorAgentRepositorySkillsOff": ["here"],
+        "accountsCursorAgentSignInGo": [],
+        "accountsCursorAgentSignedOut": ["here"],
+        "accountsCursorAgentStopped": [],
+        "accountsCursorAgentStoppedSaying": ["detail"],
+        "accountsCursorAgentTooOld": ["here", "version"],
+        "accountsCursorAgentTurnLimit": ["reason"],
+        "accountsCursorAgentTurnLimitUnknown": [],
+        "accountsCursorAgentUnchecked": ["here"],
+        "accountsCursorAgentWarningRule": ["rule"],
+        "accountsCursorAgentWarningRuns": ["here"],
+        "accountsCursorAgentWarningSignIn": [],
+        "accountsCursorAgentWarningSuspend": [],
+        "accountsCursorAgentWarningTitle": [],
         "accountsCustomApiAccessRefused": [],
         "accountsCustomApiAddByHand": [],
         "accountsCustomApiAddHeader": [],

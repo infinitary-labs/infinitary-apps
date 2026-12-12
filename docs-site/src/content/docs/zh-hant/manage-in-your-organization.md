@@ -13,7 +13,7 @@ source:
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "2fc2ce8159f19529"
   "#download-the-samples":
     "056a924464d3f6ae"
   "#where-the-policy-lives":
@@ -167,6 +167,7 @@ description: 給管理員看的。透過 Mac 設定描述檔、Windows 群組原
 Hook 是一條指令，會在船員的每項操作執行之前或之後檢查這項操作，並且可以停止它。
 `hooks` 設定你的組織的 Hook，格式和 Claude Code 自己的 `hooks` 設定相同，所以你可以直接沿用你的組織已經給 Claude Code 的 Hook。
 它們會先於每個人自己的 Hook 執行，在它們涵蓋的每項操作上執行，也在船員使用的每個模型上執行，無論這個人是否開啟了 **Hook**。
+在 Cursor 模型上，讀取和搜尋不會經過操作前的 Hook。
 把 `allowManagedHooksOnly` 設為 `true` 就只保留你的組織的 Hook：每個人自己的 Hook 和其專案中的 Hook 都不再執行，設定中的 **Hook** 顯示 **關閉**，在這個鍵被刪除之前無法變更。
 
 ```json

@@ -10,6 +10,8 @@ source:
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
     "0a5175a6617a3ed8"
+  "#your-cursor-plan-through-grok-build":
+    "651e02d1133de541"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -19,7 +21,7 @@ source:
   "#choose-which-account-does-what":
     "8049cabb52c45143"
   "#new-models":
-    "b1f2cf4c64080fe7"
+    "cc88f151564b8f78"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -137,6 +139,25 @@ Infinitary hỏi Antigravity xem gói của bạn cung cấp những mô hình G
 Các mô hình Orchestrator của Antigravity không được đưa vào vì chúng chỉ hoạt động bên trong Antigravity.
 Hạn mức của nó được đọc mỗi năm phút khi đội của bạn làm việc trên đó, và khi bạn mở **Trí tuệ** hoặc nhấn **Làm mới**.
 
+## Gói Cursor của bạn qua Grok Build {#your-cursor-plan-through-grok-build}
+
+Nếu Grok Build, chương trình agent của Cursor, đã được cài trên máy tính của bạn, **Thêm tài khoản** cũng có **Cursor**, để các thủy thủ có thể làm việc trên các mô hình trong gói Cursor của bạn, như các mô hình Claude, GPT, Gemini, Grok, Kimi và GLM.
+Nếu chưa cài, nút **Cursor** sẽ tắt và nhắc bạn cài Grok Build trước.
+Cursor chỉ chạy thủy thủ, và chỉ trên máy tính nơi bạn đăng nhập: thuyền phó và các thủy thủ đọc dữ liệu bên ngoài dùng các tài khoản khác của bạn.
+Một máy tính đã ghép nối chạy công việc cũng có thể dùng bản cài Grok Build và đăng nhập Cursor của chính nó.
+
+Trước khi bạn đăng nhập, Infinitary trích dẫn chính sách sử dụng được chấp nhận của Cursor, vốn cấm truy cập dịch vụ “through automated or non-human means, whether through a bot, script, or otherwise”.
+Cursor có thể coi các thủy thủ do ứng dụng khác chạy là kiểu truy cập đó, và nếu Cursor cho rằng một cách sử dụng vi phạm điều khoản, họ có thể tạm ngưng hoặc chấm dứt tài khoản của bạn.
+Gói do nơi bạn làm việc trả tiền cũng tuân theo thỏa thuận giữa nơi đó với Cursor.
+Không có gì bắt đầu cho đến khi bạn nhấn **Đăng nhập bằng Cursor**.
+
+Chính quy trình đăng nhập của Grok Build mở trang của Cursor trong trình duyệt và đăng nhập tài khoản vào một thư mục Infinitary giữ riêng cho nó, tách khỏi phiên đăng nhập mà terminal của bạn dùng, nên Infinitary không bao giờ thấy mật khẩu hay mã thông báo của bạn.
+Grok Build cũng chạy ở đó, nên nó không tải quy tắc, kỹ năng, hook hay máy chủ MCP nào của riêng bạn; nếu nó định tải thứ gì từ ngoài dự án, thủy thủ sẽ không bắt đầu và cho biết cần gỡ gì.
+Các lệnh thủy thủ chạy vẫn dùng thư mục nhà của chính bạn, với thiết lập git và SSH của bạn.
+Mỗi tài khoản Cursor phải là gói của chính bạn, mỗi máy tính chỉ có một tài khoản hoạt động tại một thời điểm, và Infinitary không bao giờ tự chuyển giữa các tài khoản.
+Phiên đầu tiên của một thủy thủ cho thấy gói của bạn có những mô hình nào, và từ đó danh sách theo những gì phiên ấy cho thấy.
+Infinitary không đọc hạn mức của gói Cursor, nên hàng của nó không có thanh đo.
+
 ## Xem hạn mức gói của bạn {#read-your-plans-allowance}
 
 <img class="picture-dark" src="/pictures/subscriptions-dark.webp" alt="Cài đặt, mục Trí tuệ: hai tài khoản trong Gói đăng ký AI, Codex và Claude, mỗi tài khoản có một đồng hồ theo phiên và một đồng hồ theo tuần, cùng một lượt đặt lại đã lưu trên tài khoản Codex, tiếp theo là các nút Thêm tài khoản, hàng Tệp kết nối và Mô hình của thuyền phó." width="1048" height="524" />
@@ -219,7 +240,7 @@ Một nhãn **thuyền phó** đánh dấu tài khoản đó.
 Khi một nhà cung cấp bắt đầu cung cấp một mô hình mới cho một trong các tài khoản của bạn, mô hình đó xuất hiện dưới **Không dùng** trong **Mô hình**, và một dòng trong Hoạt động sẽ báo điều đó.
 Infinitary kiểm tra các mô hình của mỗi tài khoản khi khởi động, khoảng bốn giờ một lần, ngay sau khi gói của bạn thay đổi, và khi bạn mở **Trí tuệ**.
 Một lần kiểm tra không gửi yêu cầu nào, nên không dùng chút hạn mức nào của bạn.
-Amazon Bedrock và các kết nối API tùy chỉnh không được kiểm tra theo cách này.
+Amazon Bedrock, các kết nối API tùy chỉnh và Cursor không được kiểm tra theo cách này.
 Để kiểm tra một tài khoản ngay lập tức, mở menu **⋯** của tài khoản và chọn **Kiểm tra mô hình mới**.
 Việc này không dùng hạn mức, và sau đó hàng sẽ ghi **Vừa kiểm tra xong** hoặc lý do lần kiểm tra không chạy được.
 

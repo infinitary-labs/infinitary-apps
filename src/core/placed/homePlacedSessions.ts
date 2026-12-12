@@ -69,6 +69,9 @@ export function startHomePlacedSessions({
     profiles: {
       pi: sessionFactories.pi.controlProfile,
       ...(sessionFactories.antigravity ? { antigravity: ANTIGRAVITY_CONTROL_PROFILE } : {}),
+      ...(sessionFactories["cursor-agent"]
+        ? { "cursor-agent": sessionFactories["cursor-agent"].controlProfile }
+        : {}),
       ...(sessionFactories.claude ? { claude: sessionFactories.claude.controlProfile } : {}),
     },
     deviceName: (deviceId) => deviceById(deviceId)?.name,

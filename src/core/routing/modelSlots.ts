@@ -22,7 +22,7 @@ import { catalogEntry, providerServesRole } from "@shared/providers";
 import type { ModelsCatalogView } from "@shared/quota";
 import { servedModelKey } from "@shared/quota";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
-import { isOfferedAntigravityModel } from "../antigravity/acpReading";
+import { isOfferedAntigravityModel } from "../antigravity/geminiChoice";
 import { openingReasoning } from "../session/session";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { PiModelRef, SlottedRef } from "./routingEngine";
@@ -191,10 +191,11 @@ export class ModelSlots {
   }
 
   /**
-   * `routable`'s ladder over the providers that can answer the first mate: a
-   * provider that runs crewmates only (Antigravity) keeps its starter rows,
-   * and over the whole pool those rows alone would hide every other
-   * subscription from the first mate, such as an OpenRouter key with none.
+   * `routable`'s ladder over the providers that can answer the first mate.
+   * Models of a provider that runs crewmates only (Antigravity,
+   * `cursor-agent`) are left out before a rung is chosen, so their rows, a
+   * starter row or one a person placed, never hide every other subscription
+   * from the first mate, such as an OpenRouter key with none.
    */
   firstmateRoutable(available: PiModelRef[]): ReturnType<ModelSlots["routable"]> {
     return this.routable(

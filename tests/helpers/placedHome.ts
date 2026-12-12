@@ -41,7 +41,7 @@ import type { TypedWake } from "../../src/core/orchestrator/wakes";
 import { WorkflowEvidenceService } from "../../src/core/orchestrator/workflowEvidence";
 import { type AppPaths, appPathsFor, crewmateCardPicturesDir } from "../../src/core/paths";
 import type { PlacedBrowserSink } from "../../src/core/placed/crewMachines";
-import { PlacedSessions } from "../../src/core/placed/placedSessions";
+import { PlacedSessions, type PlacedSessionsOptions } from "../../src/core/placed/placedSessions";
 import { WorkDevices } from "../../src/core/placed/workDevices";
 import type { QuotaCatalogModel } from "../../src/core/quota/auth";
 import type { QuotaService } from "../../src/core/quota/quotaService";
@@ -53,11 +53,7 @@ import type { PiModelRef } from "../../src/core/routing/routingEngine";
 import type { Runbooks } from "../../src/core/runbooks/runbooks";
 import type { SecretsCommand } from "../../src/core/secrets/requests";
 import { homePersonalSetOver } from "../../src/core/session/homePersonalSet";
-import type {
-  ControlProfile,
-  SessionBinding,
-  SessionFactory,
-} from "../../src/core/session/session";
+import type { SessionBinding, SessionFactory } from "../../src/core/session/session";
 import type { SecretUsesElsewhere } from "../../src/core/session/tools";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { type AppDatabase, openDatabase } from "../../src/core/storage/db";
@@ -182,7 +178,7 @@ export function startPlacedHome(options: {
   /** The package this Mac's connection sends a computer for its system (`startConnection`'s `build`). */
   build?: Parameters<typeof startConnection>[0]["build"];
   /** The backends' control planes, as this Mac's factories declare them. */
-  profiles: { pi: ControlProfile; claude?: ControlProfile; antigravity?: ControlProfile };
+  profiles: PlacedSessionsOptions["profiles"];
   /** Where each project lives, for the crew's change and artifact tools. */
   forgeFor?: (repo: ForgeRepo | undefined, fallbackDir?: string) => Forge;
   /**

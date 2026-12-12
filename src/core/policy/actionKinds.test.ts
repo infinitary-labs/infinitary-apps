@@ -115,6 +115,23 @@ describe("the action key", () => {
     expect(actionKey(one)).toBe(actionKey(two));
   });
 
+  // The same yes, for a Cursor crewmate's command in Grok Build 2.0.15's live shape.
+  it("keys a Cursor command said in other words as one call, and another command as another", () => {
+    const shell = (command: string, description: string) =>
+      gateAction(
+        "cursor-agent",
+        "run_terminal_command",
+        { variant: "Bash", command, description, is_background: false },
+        undefined,
+      );
+    expect(actionKey(shell('echo "$HOME"', "Print home directory"))).toBe(
+      actionKey(shell('echo "$HOME"', "Show the home folder")),
+    );
+    expect(actionKey(shell('echo "$HOME"', "Print home directory"))).not.toBe(
+      actionKey(shell("echo $PATH", "Print home directory")),
+    );
+  });
+
   it("keys two long calls that differ only past the cut as two calls", () => {
     const head = "x".repeat(GATE_INPUT_MAX + 10);
     const one = gateAction("pi", "write", { path: "/tmp/a", content: `${head}A` }, undefined);

@@ -207,13 +207,20 @@ function cutInput(whole: string): string {
     : whole;
 }
 
+/** The shell tools whose input carries the model's own `description` of the command. */
+// i18n-exempt: the client's tool names.
+const DESCRIBED_SHELLS: Readonly<Partial<Record<GateRuntime, string>>> = {
+  claude: "Bash",
+  "cursor-agent": "run_terminal_command",
+};
+
 /**
- * The input a call's key is made from: Claude's shell call less its
- * `description`, the model's own words for the command, so the same command
- * said another way is still the call the captain said yes to.
+ * The input a call's key is made from: a shell call less its `description`,
+ * the model's own words for the command, so the same command said another
+ * way is still the call the captain said yes to.
  */
 function keyedInput(runtime: GateRuntime, tool: string, input: unknown): unknown {
-  if (runtime !== "claude" || tool !== "Bash" || typeof input !== "object" || input === null)
+  if (DESCRIBED_SHELLS[runtime] !== tool || typeof input !== "object" || input === null)
     return input;
   const { description: _description, ...rest } = input as Json;
   return rest;

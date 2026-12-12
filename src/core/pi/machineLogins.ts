@@ -1,4 +1,5 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID, keepsOneAccount } from "@shared/providers";
@@ -6,15 +7,18 @@ import type { AccountLoginRequest, AccountRef } from "../accounts/accountBackend
 
 /**
  * The providers whose sign-in runs their vendor's own program on this
- * computer, by the name their words use: Claude Code, and the installed
- * Antigravity (docs/antigravity-client.md). Each keeps each account's login
- * in a folder of its own (`docs/claude-client.md`, `docs/antigravity-client.md`)
- * and runs one sign-in at a time.
+ * computer, by the name their words use: Claude Code, the installed
+ * Antigravity (docs/antigravity-client.md) and the installed Grok Build for
+ * a Cursor plan (docs/cursor-agent-client.md). Each keeps each account's
+ * login in a folder of its own (`docs/claude-client.md`,
+ * `docs/antigravity-client.md`, `docs/cursor-agent-client.md`) and runs one
+ * sign-in at a time.
  */
 // i18n-exempt: product names, and the start of an Error the sign-in throws, as main's Claude one
 const MACHINE_LOGINS: Readonly<Record<string, { aSignIn: string }>> = {
   [CLAUDE_PROVIDER_ID]: { aSignIn: "A Claude sign-in" },
   [ANTIGRAVITY_PROVIDER_ID]: { aSignIn: "An Antigravity sign-in" },
+  [CURSOR_AGENT_PROVIDER_ID]: { aSignIn: "A Cursor sign-in" },
 };
 
 /** The one sign-in each machine-login provider may run at a time (`AccountVault`). */

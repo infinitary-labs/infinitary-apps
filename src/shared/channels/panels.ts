@@ -10,6 +10,7 @@ import { PANEL_KEPT_FILE_ID } from "../personal/keptFiles";
 import {
   panelIntegrationsRequestSchema,
   panelIntegrationsResponseSchema,
+  panelRecoverySchema,
   personalIdSchema,
   personalInvokeOptionsSchema,
   personalInvokeResultSchema,
@@ -135,6 +136,13 @@ export const panelChannels = {
     reach: "views",
     request: z.tuple([personalStoreRequestSchema]),
     response: personalStoreResponseSchema,
+  },
+  "inf:plugins:recover": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([personalIdSchema, panelRecoverySchema.shape.version, z.boolean()]),
+    response: z.boolean(),
   },
   // The captain's Retry on a panel whose background work the app stopped
   // (INF-2205 piece B): the stop goes and the panel starts again. False when

@@ -5,7 +5,7 @@ source:
   "#the-apps-own-panels":
     "34f3e368de2569f9"
   "#arrange-your-panels":
-    "03bec221a1bf3117"
+    "ba75d0fb4565e239"
   "#remove-a-panel":
     "2ff4bf3ec6a9225b"
   "#use-the-keyboard":
@@ -66,6 +66,10 @@ Un panel que ocultas se queda en la lista de **Configuración**, para que puedas
 Cuando una barra se queda sin espacio, los paneles más cercanos a su centro se pliegan primero.
 Si ni siquiera caben sus encabezados, una fila como **2 más** enumera el resto.
 Elige uno ahí para devolverlo a la barra.
+
+Si un cambio impide que se cargue un panel, elige **Usar la última versión que funcionó** en **Configuración** → **Paneles**.
+Tus archivos no cambian.
+Elige **Deshacer** para volver a usarlos.
 
 ## Quitar un panel {#remove-a-panel}
 

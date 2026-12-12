@@ -381,6 +381,12 @@ export const panelFailingReadSchema = z.object({
 });
 export type PanelFailingRead = z.infer<typeof panelFailingReadSchema>;
 
+export const panelRecoverySchema = z.object({
+  version: z.string().regex(/^[a-f0-9]{16}$/),
+  selected: z.boolean(),
+});
+export type PanelRecoveryState = z.infer<typeof panelRecoverySchema>;
+
 export const personalExtensionViewSchema = z.object({
   id: personalIdSchema,
   /** Where it came from, stamped by the host (Phase A item 1). */
@@ -457,6 +463,7 @@ export const personalExtensionViewSchema = z.object({
     })
     .nullable(),
   error: personalErrorSchema.nullable(),
+  recovery: panelRecoverySchema.optional(),
   /**
    * The app stopped its background work (INF-2205 piece B): it went silent
    * or ended on its own. The stop holds across reloads and restarts until

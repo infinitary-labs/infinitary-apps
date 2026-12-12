@@ -5564,6 +5564,9 @@ public enum PhoneMessages {
     public static func `settingsPanelsMore`() -> String { PhoneWords.format("settingsPanelsMore", []) }
     public static func `settingsPanelsNone`() -> String { PhoneWords.format("settingsPanelsNone", []) }
     public static func `settingsPanelsNothing`() -> String { PhoneWords.format("settingsPanelsNothing", []) }
+    public static func `settingsPanelsRecover`() -> String { PhoneWords.format("settingsPanelsRecover", []) }
+    public static func `settingsPanelsRecovered`() -> String { PhoneWords.format("settingsPanelsRecovered", []) }
+    public static func `settingsPanelsRecovery`() -> String { PhoneWords.format("settingsPanelsRecovery", []) }
     public static func `settingsPanelsReset`() -> String { PhoneWords.format("settingsPanelsReset", []) }
     public static func `settingsPanelsResetConfirm`() -> String { PhoneWords.format("settingsPanelsResetConfirm", []) }
     public static func `settingsPanelsRightBottom`() -> String { PhoneWords.format("settingsPanelsRightBottom", []) }
@@ -5574,6 +5577,7 @@ public enum PhoneMessages {
     public static func `settingsPanelsShow`(`title`: String) -> String { PhoneWords.format("settingsPanelsShow", [`title`]) }
     public static func `settingsPanelsShown`() -> String { PhoneWords.format("settingsPanelsShown", []) }
     public static func `settingsPanelsTop`() -> String { PhoneWords.format("settingsPanelsTop", []) }
+    public static func `settingsPanelsUndo`() -> String { PhoneWords.format("settingsPanelsUndo", []) }
     public static func `settingsPanelsWaitsForKnowledge`() -> String { PhoneWords.format("settingsPanelsWaitsForKnowledge", []) }
     public static func `settingsPanelsWaitsForRule`() -> String { PhoneWords.format("settingsPanelsWaitsForRule", []) }
     public static func `settingsPersonalResourcesPolicyRefused`() -> String { PhoneWords.format("settingsPersonalResourcesPolicyRefused", []) }
@@ -12945,6 +12949,9 @@ extension PhoneWords {
         "settingsPanelsMore": [],
         "settingsPanelsNone": [],
         "settingsPanelsNothing": [],
+        "settingsPanelsRecover": [],
+        "settingsPanelsRecovered": [],
+        "settingsPanelsRecovery": [],
         "settingsPanelsReset": [],
         "settingsPanelsResetConfirm": [],
         "settingsPanelsRightBottom": [],
@@ -12955,6 +12962,7 @@ extension PhoneWords {
         "settingsPanelsShow": ["title"],
         "settingsPanelsShown": [],
         "settingsPanelsTop": [],
+        "settingsPanelsUndo": [],
         "settingsPanelsWaitsForKnowledge": [],
         "settingsPanelsWaitsForRule": [],
         "settingsPersonalResourcesPolicyRefused": [],

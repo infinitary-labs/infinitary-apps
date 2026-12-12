@@ -5,7 +5,7 @@ source:
   "#the-apps-own-panels":
     "34f3e368de2569f9"
   "#arrange-your-panels":
-    "03bec221a1bf3117"
+    "ba75d0fb4565e239"
   "#remove-a-panel":
     "2ff4bf3ec6a9225b"
   "#use-the-keyboard":
@@ -66,6 +66,10 @@ Um painel que você oculta continua na lista em **Ajustes**, então você pode m
 Quando falta espaço em uma barra lateral, os painéis mais perto do meio dela se recolhem primeiro.
 Se nem os cabeçalhos deles couberem, uma linha como **mais 2** lista o resto.
 Escolha um ali para trazê-lo de volta à barra lateral.
+
+Se um painel parar de carregar após uma alteração, escolha **Usar a última versão que funcionou** em **Ajustes** → **Painéis**.
+Seus arquivos não mudam.
+Escolha **Desfazer** para voltar a usá-los.
 
 ## Remover um painel {#remove-a-panel}
 

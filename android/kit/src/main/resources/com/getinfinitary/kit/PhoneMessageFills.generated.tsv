@@ -5558,6 +5558,9 @@ settingsPanelsLeftTop
 settingsPanelsMore		
 settingsPanelsNone		
 settingsPanelsNothing		
+settingsPanelsRecover		
+settingsPanelsRecovered		
+settingsPanelsRecovery		
 settingsPanelsReset		
 settingsPanelsResetConfirm		
 settingsPanelsRightBottom		
@@ -5568,6 +5571,7 @@ settingsPanelsRunbooks
 settingsPanelsShow	title	
 settingsPanelsShown		
 settingsPanelsTop		
+settingsPanelsUndo		
 settingsPanelsWaitsForKnowledge		
 settingsPanelsWaitsForRule		
 settingsPersonalResourcesPolicyRefused		

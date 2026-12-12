@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "recover-personal-panel",
+      "kind": "improvement",
+      "area": "other",
+      "title": "Bring back a panel that stopped loading",
+      "body": "If an edit stops your panel from loading, open Settings, then Panels. Choose Use last working version to bring it back without changing your files. Choose Undo to use your current files again.",
+      "picture": {
+        "dark": "recover-personal-panel-dark.webp",
+        "light": "recover-personal-panel-light.webp",
+        "alt": "The Tokyo panel in Settings with a button to use its last working version"
+      },
+      "docsSite": ["panels"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

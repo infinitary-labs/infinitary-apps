@@ -5,7 +5,7 @@ source:
   "#the-apps-own-panels":
     "34f3e368de2569f9"
   "#arrange-your-panels":
-    "03bec221a1bf3117"
+    "ba75d0fb4565e239"
   "#remove-a-panel":
     "2ff4bf3ec6a9225b"
   "#use-the-keyboard":
@@ -66,6 +66,10 @@ Một bảng bạn ẩn vẫn ở trong danh sách trong **Cài đặt**, để 
 Khi một thanh bên hết chỗ, các bảng gần giữa thanh nhất sẽ được gấp lại trước.
 Nếu ngay cả phần đầu của chúng cũng không vừa, một hàng như **Thêm 2** liệt kê các bảng còn lại.
 Chọn một bảng ở đó để đưa nó trở lại thanh bên.
+
+Nếu một thay đổi khiến bảng không tải được, hãy chọn **Dùng phiên bản hoạt động gần nhất** trong **Cài đặt** → **Bảng**.
+Các tệp của bạn vẫn giữ nguyên.
+Chọn **Hoàn tác** để dùng lại các tệp hiện tại.
 
 ## Gỡ bỏ một bảng {#remove-a-panel}
 

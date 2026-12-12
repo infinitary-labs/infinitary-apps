@@ -6176,6 +6176,9 @@
     <string name="settingsPanelsMore">In the More row</string>
     <string name="settingsPanelsNone">No panels</string>
     <string name="settingsPanelsNothing">Nothing to show right now</string>
+    <string name="settingsPanelsRecover">Use last working version</string>
+    <string name="settingsPanelsRecovered">Showing the last working version. Undo to use your current files.</string>
+    <string name="settingsPanelsRecovery">This panel can’t load. You can show its last working version without changing your files.</string>
     <string name="settingsPanelsReset">Reset to defaults</string>
     <string name="settingsPanelsResetConfirm">Confirm reset</string>
     <string name="settingsPanelsRightBottom">Right rail, bottom</string>
@@ -6186,6 +6189,7 @@
     <string name="settingsPanelsShow">Show %1$s</string>
     <string name="settingsPanelsShown">Shown</string>
     <string name="settingsPanelsTop">Top</string>
+    <string name="settingsPanelsUndo">Undo</string>
     <string name="settingsPanelsWaitsForKnowledge">Shows once there is knowledge</string>
     <string name="settingsPanelsWaitsForRule">Shows when a rule is saved</string>
     <string name="settingsPersonalResourcesPolicyRefused">Your organization\'s policy turns off global instructions and skills on this computer, so they stay off.</string>

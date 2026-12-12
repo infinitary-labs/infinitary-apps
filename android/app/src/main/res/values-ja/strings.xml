@@ -5971,6 +5971,9 @@
     <string name="settingsPanelsMore">「その他」の行にあります</string>
     <string name="settingsPanelsNone">パネルなし</string>
     <string name="settingsPanelsNothing">今は表示するものがありません</string>
+    <string name="settingsPanelsRecover">前回動作したバージョンを使う</string>
+    <string name="settingsPanelsRecovered">前回動作したバージョンを表示しています。取り消すと現在のファイルが使われます。</string>
+    <string name="settingsPanelsRecovery">このパネルを読み込めません。ファイルを変更せずに、前回動作したバージョンを表示できます。</string>
     <string name="settingsPanelsReset">初期設定に戻す</string>
     <string name="settingsPanelsResetConfirm">リセットを確定</string>
     <string name="settingsPanelsRightBottom">右のパネル列、下</string>
@@ -5981,6 +5984,7 @@
     <string name="settingsPanelsShow">%1$s を表示</string>
     <string name="settingsPanelsShown">表示</string>
     <string name="settingsPanelsTop">上</string>
+    <string name="settingsPanelsUndo">取り消す</string>
     <string name="settingsPanelsWaitsForKnowledge">ナレッジができると表示されます</string>
     <string name="settingsPanelsWaitsForRule">ルールが保存されると表示されます</string>
     <string name="settingsPersonalResourcesPolicyRefused">組織のポリシーにより、このコンピューターでは全体の指示とスキルがオフになっているため、オフのままです。</string>

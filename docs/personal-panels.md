@@ -518,3 +518,14 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The reason always travels (`panelsOffLine`): an off switch with no reason reads as a setting the captain forgot.
   Observe gained the fourth kind for it.
   `tests/e2e/personal-panels-hardening.spec.ts` is the acceptance, and its crash fixture is a real SIGKILL before the settle, not a stubbed counter.
+
+## Returning to a working drawing
+
+For a personal panel running from its working folder, the home keeps the exact sources of its last compiled drawing, including imports and card views, in `cache/personal/.recovery/<id>`.
+This cache starts empty and belongs to `PanelRecovery`, which forgets the choice and sources on removal or a cache purge.
+A compile failure still leaves the panel off the rail by default.
+When a saved drawing exists, Settings → Panels offers Use last working version.
+The home recompiles the saved sources, checks the hash against the offered version and records the selection only after both checks pass.
+The selection stays through a restart until Undo returns to the working files, even if they still fail.
+Neither action changes the panel's files, manifest, permissions, store or background code.
+Drafts, placed builds, installed panels and runbook panels follow their own paths and never take this choice.

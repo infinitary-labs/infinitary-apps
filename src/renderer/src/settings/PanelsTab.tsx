@@ -26,6 +26,7 @@ import { createRemoveFlow, removablePanel, useRemoveFlow } from "../plugins/pane
 import { RemoveQuestion } from "../plugins/RemoveQuestion";
 import { railFolds } from "../plugins/railFolds";
 import { railStore, useRailLayout } from "../plugins/railStore";
+import { PanelRecoveryRows } from "./PanelRecoveryRows";
 import { RowKeptLine, RowRemoveButton } from "./PanelRowRemove";
 import {
   GROUP_WORDS,
@@ -293,6 +294,7 @@ export function PanelsTab() {
       >
         {PANELS_WORDS.intro}
       </p>
+      <PanelRecoveryRows />
       <div
         data-panels-rails=""
         style={{

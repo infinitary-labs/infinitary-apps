@@ -1408,6 +1408,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:plugins:invoke": (extensionId, action, input, options) =>
       services.personal.invoke(extensionId, action, input, options),
     "inf:plugins:db": (request) => services.personal.storeRequest(request),
+    "inf:plugins:recover": (id, version, selected) =>
+      services.personal.recover(id, version, selected),
     "inf:plugins:retry": (extensionId, options) => services.personal.retry(extensionId, options),
     "inf:plugins:update": (extensionId) => services.personal.askUpdate(extensionId),
     "inf:plugins:ask-firstmate": (extensionId) => services.personal.askFirstmate(extensionId),

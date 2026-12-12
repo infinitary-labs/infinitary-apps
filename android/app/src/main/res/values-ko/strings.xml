@@ -5971,6 +5971,9 @@
     <string name="settingsPanelsMore">‘더 보기’ 줄에 있음</string>
     <string name="settingsPanelsNone">패널 없음</string>
     <string name="settingsPanelsNothing">지금은 보여 줄 것이 없어요</string>
+    <string name="settingsPanelsRecover">마지막으로 작동한 버전 사용</string>
+    <string name="settingsPanelsRecovered">마지막으로 작동한 버전을 표시하고 있어요. 실행을 취소하면 현재 파일을 사용해요.</string>
+    <string name="settingsPanelsRecovery">이 패널을 불러올 수 없어요. 파일을 변경하지 않고 마지막으로 작동한 버전을 표시할 수 있어요.</string>
     <string name="settingsPanelsReset">기본값으로 재설정</string>
     <string name="settingsPanelsResetConfirm">재설정 확인</string>
     <string name="settingsPanelsRightBottom">오른쪽 레일, 아래</string>
@@ -5981,6 +5984,7 @@
     <string name="settingsPanelsShow">%1$s 표시</string>
     <string name="settingsPanelsShown">표시됨</string>
     <string name="settingsPanelsTop">위</string>
+    <string name="settingsPanelsUndo">실행 취소</string>
     <string name="settingsPanelsWaitsForKnowledge">지식이 생기면 나타나요</string>
     <string name="settingsPanelsWaitsForRule">규칙을 저장하면 나타나요</string>
     <string name="settingsPersonalResourcesPolicyRefused">조직의 정책이 이 컴퓨터에서 전역 지침과 스킬을 꺼서, 꺼진 채로 있어요.</string>

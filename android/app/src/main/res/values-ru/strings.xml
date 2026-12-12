@@ -6586,6 +6586,9 @@
     <string name="settingsPanelsMore">В строке «Ещё»</string>
     <string name="settingsPanelsNone">Нет панелей</string>
     <string name="settingsPanelsNothing">Сейчас нечего показать</string>
+    <string name="settingsPanelsRecover">Использовать последнюю рабочую версию</string>
+    <string name="settingsPanelsRecovered">Показана последняя рабочая версия. Отмените выбор, чтобы использовать текущие файлы.</string>
+    <string name="settingsPanelsRecovery">Не удалось загрузить панель. Можно показать последнюю рабочую версию, не меняя файлы.</string>
     <string name="settingsPanelsReset">Сбросить к исходным</string>
     <string name="settingsPanelsResetConfirm">Подтвердить сброс</string>
     <string name="settingsPanelsRightBottom">Правая колонка, внизу</string>
@@ -6596,6 +6599,7 @@
     <string name="settingsPanelsShow">Показать панель «%1$s»</string>
     <string name="settingsPanelsShown">Показана</string>
     <string name="settingsPanelsTop">Вверху</string>
+    <string name="settingsPanelsUndo">Отменить</string>
     <string name="settingsPanelsWaitsForKnowledge">Появится, когда будут знания</string>
     <string name="settingsPanelsWaitsForRule">Появится, когда будет сохранено правило</string>
     <string name="settingsPersonalResourcesPolicyRefused">Политика вашей организации отключает глобальные инструкции и навыки на этом компьютере, поэтому они остаются отключёнными.</string>

@@ -5354,6 +5354,9 @@
 "settingsPanelsMore" = "Na linha Mais";
 "settingsPanelsNone" = "Nenhum painel";
 "settingsPanelsNothing" = "Nada para mostrar agora";
+"settingsPanelsRecover" = "Usar a última versão que funcionou";
+"settingsPanelsRecovered" = "A última versão que funcionou está em uso. Desfaça a escolha para usar os arquivos atuais.";
+"settingsPanelsRecovery" = "Não foi possível carregar este painel. Você pode mostrar a última versão que funcionou sem alterar seus arquivos.";
 "settingsPanelsReset" = "Redefinir para o padrão";
 "settingsPanelsResetConfirm" = "Confirmar redefinição";
 "settingsPanelsRightBottom" = "Barra lateral direita, embaixo";
@@ -5364,6 +5367,7 @@
 "settingsPanelsShow" = "Mostrar %1$@";
 "settingsPanelsShown" = "Visível";
 "settingsPanelsTop" = "Em cima";
+"settingsPanelsUndo" = "Desfazer";
 "settingsPanelsWaitsForKnowledge" = "Aparece quando houver conhecimento";
 "settingsPanelsWaitsForRule" = "Aparece quando uma regra é salva";
 "settingsPersonalResourcesPolicyRefused" = "A política da sua organização desativa as instruções e habilidades globais neste computador, então elas continuam desativadas.";

@@ -74,6 +74,10 @@ export type CompileOptions = {
   extensionDir: string;
   kind: PersonalModuleKind;
   cacheRoot: string;
+  /** Optional receiver of the exact sources behind a successful drawing. */
+  sources?: Map<string, string>;
+  /** A saved drawing must still compile to this version before writing output. */
+  expectedHash?: string;
 };
 
 export type CompiledModule = {
@@ -177,6 +181,10 @@ export async function compilePersonalModule(options: CompileOptions): Promise<Co
   }
   const ordered = [...modules.values()].sort((a, b) => a.relative.localeCompare(b.relative));
   const hash = contentHash(options.kind, ordered);
+  if (options.expectedHash !== undefined && options.expectedHash !== hash) {
+    // i18n-exempt: compiler diagnostic for the panel log and the agent; Settings shows its own refusal.
+    throw new PersonalCompileError(options.extensionId, entry, "saved panel version changed");
+  }
   const outputDir = join(options.cacheRoot, options.extensionId, hash);
   const entryPath = join(outputDir, outputName(relativeInside(extensionRoot, entry)));
   if (!existsSync(entryPath)) {
@@ -186,6 +194,8 @@ export async function compilePersonalModule(options: CompileOptions): Promise<Co
       await writeFile(target, module.output, "utf8");
     }
   }
+  if (options.sources)
+    for (const module of ordered) options.sources.set(module.relative, module.source);
   return {
     hash,
     outputDir,

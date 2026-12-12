@@ -6176,6 +6176,9 @@
     <string name="settingsPanelsMore">In der Zeile „Mehr“</string>
     <string name="settingsPanelsNone">Keine Panels</string>
     <string name="settingsPanelsNothing">Gerade nichts anzuzeigen</string>
+    <string name="settingsPanelsRecover">Letzte funktionierende Version verwenden</string>
+    <string name="settingsPanelsRecovered">Du siehst die letzte funktionierende Version. Mache die Auswahl rückgängig, um deine aktuellen Dateien zu verwenden.</string>
+    <string name="settingsPanelsRecovery">Dieses Panel lässt sich nicht laden. Du kannst die letzte funktionierende Version anzeigen, ohne deine Dateien zu ändern.</string>
     <string name="settingsPanelsReset">Auf Standard zurücksetzen</string>
     <string name="settingsPanelsResetConfirm">Zurücksetzen bestätigen</string>
     <string name="settingsPanelsRightBottom">Rechte Leiste, unten</string>
@@ -6186,6 +6189,7 @@
     <string name="settingsPanelsShow">%1$s anzeigen</string>
     <string name="settingsPanelsShown">Angezeigt</string>
     <string name="settingsPanelsTop">Oben</string>
+    <string name="settingsPanelsUndo">Rückgängig</string>
     <string name="settingsPanelsWaitsForKnowledge">Erscheint, sobald es Wissen gibt</string>
     <string name="settingsPanelsWaitsForRule">Erscheint, sobald eine Regel gespeichert ist</string>
     <string name="settingsPersonalResourcesPolicyRefused">Die Richtlinie deiner Organisation schaltet globale Anweisungen und Skills auf diesem Computer aus, deshalb bleiben sie aus.</string>

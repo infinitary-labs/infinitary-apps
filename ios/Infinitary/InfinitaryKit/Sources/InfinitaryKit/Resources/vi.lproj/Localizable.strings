@@ -5354,6 +5354,9 @@
 "settingsPanelsMore" = "Trong hàng Thêm";
 "settingsPanelsNone" = "Không có bảng nào";
 "settingsPanelsNothing" = "Hiện chưa có gì để hiển thị";
+"settingsPanelsRecover" = "Dùng phiên bản hoạt động gần nhất";
+"settingsPanelsRecovered" = "Đang hiển thị phiên bản hoạt động gần nhất. Hãy hoàn tác để dùng các tệp hiện tại.";
+"settingsPanelsRecovery" = "Không thể tải bảng này. Bạn có thể hiển thị phiên bản hoạt động gần nhất mà không thay đổi tệp.";
 "settingsPanelsReset" = "Đặt lại mặc định";
 "settingsPanelsResetConfirm" = "Xác nhận đặt lại";
 "settingsPanelsRightBottom" = "Thanh bên phải, phía dưới";
@@ -5364,6 +5367,7 @@
 "settingsPanelsShow" = "Hiện %1$@";
 "settingsPanelsShown" = "Đang hiện";
 "settingsPanelsTop" = "Trên";
+"settingsPanelsUndo" = "Hoàn tác";
 "settingsPanelsWaitsForKnowledge" = "Hiện ra khi đã có kiến thức";
 "settingsPanelsWaitsForRule" = "Hiện ra khi có quy tắc được lưu";
 "settingsPersonalResourcesPolicyRefused" = "Chính sách của tổ chức bạn tắt chỉ dẫn và kỹ năng chung trên máy tính này, nên chúng vẫn tắt.";

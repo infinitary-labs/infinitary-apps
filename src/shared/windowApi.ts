@@ -1508,6 +1508,7 @@ export type FirstmateApi = {
       onSnapshot: (listener: (snapshot: PersonalSnapshot) => void) => () => void;
       /** What the window did with each panel, for `place_panel` and the surfaces list. */
       reportMounts: (mounts: PanelMounts) => Promise<{ ok: true }>;
+      recover: (extensionId: string, version: string, selected: boolean) => Promise<boolean>;
       /** The captain's Retry on a panel whose background work the app stopped. */
       retry: (extensionId: string, options?: PersonalInvokeOptions) => Promise<boolean>;
       /** The captain's Update panel on a panel whose background work the app refused. */

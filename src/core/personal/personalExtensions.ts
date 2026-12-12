@@ -17,6 +17,7 @@ import {
   PANEL_READ_NAMES,
   type PanelIntegrationsRequest,
   type PanelIntegrationsResponse,
+  type PanelRecoveryState,
   PERSONAL_REFUSED_MAX,
   PERSONAL_STORE_MAX_BYTES,
   type PersonalError,
@@ -78,6 +79,7 @@ import {
 import { PanelEvents, type PanelListening } from "./panelEvents";
 import { type LiveTurnCommit, PanelLiveBuilds } from "./panelLiveBuilds";
 import { PanelReadCounting } from "./panelReadCounting";
+import { PanelRecovery } from "./panelRecovery";
 import type { PersonalExtensionsOptions } from "./personalExtensionsOptions";
 import { retiredViewsLine } from "./retiredViews";
 import { seedPersonalWorkspace } from "./workspace";
@@ -192,6 +194,7 @@ type Loaded = {
   views: string[];
   manifest: PersonalManifest;
   panel: CompiledModule | null;
+  recovery?: PanelRecoveryState;
   server: PanelRuntime | null;
   serverHash: string | null;
   /** The host stopped its background work, and the stop still holds (INF-2205 piece B). */
@@ -425,6 +428,28 @@ export class PersonalExtensions {
 
   snapshot(): PersonalSnapshot {
     return this.lastSnapshot;
+  }
+
+  async recover(id: string, version: string, selected: boolean): Promise<boolean> {
+    const changed = await this.serialWrite(async () => {
+      const entry = this.loaded.get(id);
+      if (
+        !entry?.recovery ||
+        entry.recovery.version !== version ||
+        entry.recovery.selected === selected
+      )
+        return false;
+      const current = () =>
+        this.enabled &&
+        !this.disposed &&
+        this.loaded.get(id) === entry &&
+        !this.liveTasks.size &&
+        !this.placed.has(id);
+      if (!current()) return false;
+      return new PanelRecovery(this.options.cacheRoot, id).choose(version, selected, current);
+    }).catch(() => false);
+    if (changed) await this.refresh();
+    return changed;
   }
 
   private ownerOf(slice: string): Loaded | undefined {
@@ -777,6 +802,7 @@ export class PersonalExtensions {
       keptSharedState ??= this.options.installed?.list().some((panel) => panel.id === id);
       if (!keptSharedState) this.options.store.clearExtension(id);
       await this.options.keptFiles?.clear(id);
+      await new PanelRecovery(this.options.cacheRoot, id).clear();
       return { removed: true, committed, ...(keptSharedState ? { keptSharedState } : {}) };
     });
     if (result.removed) await this.refresh();
@@ -1210,16 +1236,45 @@ export class PersonalExtensions {
     const retired = "error" in manifest && manifest.retired === true;
 
     if (!retired && (await isFile(join(dir, PERSONAL_ENTRY_FILES.panel)))) {
+      const recovery =
+        slice === id && dir === join(this.options.workspaceDir, id) && !next.error
+          ? new PanelRecovery(this.options.cacheRoot, id)
+          : null;
+      const state = await recovery?.read().catch((error) => {
+        this.log(errorText(error));
+        return undefined;
+      });
+      const sources = new Map<string, string>();
+      if (state?.selected) next.recovery = state;
       try {
-        next.panel = await compilePersonalModule({
-          extensionId: id,
-          extensionDir: dir,
-          kind: "panel",
-          cacheRoot: this.options.cacheRoot,
-        });
+        next.panel =
+          state?.selected && recovery
+            ? await recovery.compile(state.version)
+            : await compilePersonalModule({
+                sources,
+                extensionId: id,
+                extensionDir: dir,
+                kind: "panel",
+                cacheRoot: this.options.cacheRoot,
+              });
       } catch (error) {
+        if (state) next.recovery = state;
         next.error ??= compileError("panel", id, "panel.tsx", error);
         this.log(`personal: ${next.error.message}`);
+      }
+      if (recovery && state !== undefined && next.panel && !state?.selected) {
+        const panel = next.panel;
+        if (state?.version !== panel.hash)
+          await this.serialWrite(async () => {
+            if (
+              !this.enabled ||
+              this.disposed ||
+              generation !== this.generation ||
+              !(await this.hasOwnFolder(id))
+            )
+              return;
+            await recovery.remember(await recovery.read(), panel, sources);
+          }).catch((error) => this.log(errorText(error)));
       }
     }
     next.views = next.panel?.views ?? [];
@@ -1529,6 +1584,7 @@ export class PersonalExtensions {
           }
         : null,
       error: entry.error,
+      ...(entry.recovery ? { recovery: entry.recovery } : {}),
       ...(entry.paused !== null
         ? {
             paused: {

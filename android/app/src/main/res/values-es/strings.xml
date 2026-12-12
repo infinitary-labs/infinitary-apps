@@ -6381,6 +6381,9 @@
     <string name="settingsPanelsMore">En la fila Más</string>
     <string name="settingsPanelsNone">Sin paneles</string>
     <string name="settingsPanelsNothing">Nada que mostrar por ahora</string>
+    <string name="settingsPanelsRecover">Usar la última versión que funcionó</string>
+    <string name="settingsPanelsRecovered">Se muestra la última versión que funcionó. Deshaz la selección para usar tus archivos actuales.</string>
+    <string name="settingsPanelsRecovery">No se puede cargar este panel. Puedes mostrar la última versión que funcionó sin cambiar tus archivos.</string>
     <string name="settingsPanelsReset">Restablecer los valores predeterminados</string>
     <string name="settingsPanelsResetConfirm">Confirmar el restablecimiento</string>
     <string name="settingsPanelsRightBottom">Barra derecha, abajo</string>
@@ -6391,6 +6394,7 @@
     <string name="settingsPanelsShow">Mostrar %1$s</string>
     <string name="settingsPanelsShown">Visible</string>
     <string name="settingsPanelsTop">Arriba</string>
+    <string name="settingsPanelsUndo">Deshacer</string>
     <string name="settingsPanelsWaitsForKnowledge">Aparece cuando haya conocimiento</string>
     <string name="settingsPanelsWaitsForRule">Aparece cuando se guarda una regla</string>
     <string name="settingsPersonalResourcesPolicyRefused">La política de tu organización desactiva las instrucciones y habilidades globales en esta computadora, así que siguen desactivadas.</string>

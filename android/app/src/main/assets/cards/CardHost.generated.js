@@ -150435,6 +150435,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Nothing to show right now`;
   }
+  function settingsPanelsRecover() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدم آخر إصدار عمل بنجاح`;
+      case "de":
+        return `Letzte funktionierende Version verwenden`;
+      case "es":
+        return `Usar la última versión que funcionó`;
+      case "fr":
+        return `Utiliser la dernière version qui fonctionnait`;
+      case "ja":
+        return `前回動作したバージョンを使う`;
+      case "ko":
+        return `마지막으로 작동한 버전 사용`;
+      case "pt-BR":
+        return `Usar a última versão que funcionou`;
+      case "ru":
+        return `Использовать последнюю рабочую версию`;
+      case "vi":
+        return `Dùng phiên bản hoạt động gần nhất`;
+      case "zh-Hans":
+        return `使用上次可用的版本`;
+      case "zh-Hant":
+        return `使用上次可用的版本`;
+      case "en-XA":
+        return `[Ûšé ļášţ ŵöŕķîñĝ ṽéŕšîöñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use last working version‬`;
+    }
+    return `Use last working version`;
+  }
+  function settingsPanelsRecovered() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُعرض آخر إصدار عمل بنجاح. تراجع لاستخدام ملفاتك الحالية.`;
+      case "de":
+        return `Du siehst die letzte funktionierende Version. Mache die Auswahl rückgängig, um deine aktuellen Dateien zu verwenden.`;
+      case "es":
+        return `Se muestra la última versión que funcionó. Deshaz la selección para usar tus archivos actuales.`;
+      case "fr":
+        return `La dernière version qui fonctionnait est affichée. Annulez pour utiliser vos fichiers actuels.`;
+      case "ja":
+        return `前回動作したバージョンを表示しています。取り消すと現在のファイルが使われます。`;
+      case "ko":
+        return `마지막으로 작동한 버전을 표시하고 있어요. 실행을 취소하면 현재 파일을 사용해요.`;
+      case "pt-BR":
+        return `A última versão que funcionou está em uso. Desfaça a escolha para usar os arquivos atuais.`;
+      case "ru":
+        return `Показана последняя рабочая версия. Отмените выбор, чтобы использовать текущие файлы.`;
+      case "vi":
+        return `Đang hiển thị phiên bản hoạt động gần nhất. Hãy hoàn tác để dùng các tệp hiện tại.`;
+      case "zh-Hans":
+        return `正在显示上次可用的版本。撤销后将使用当前文件。`;
+      case "zh-Hant":
+        return `正在顯示上次可用的版本。復原後會使用目前的檔案。`;
+      case "en-XA":
+        return `[Šĥöŵîñĝ ţĥé ļášţ ŵöŕķîñĝ ṽéŕšîöñ. Ûñðö ţö ûšé ýöûŕ çûŕŕéñţ ƒîļéš. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Showing the last working version. Undo to use your current files.‬`;
+    }
+    return `Showing the last working version. Undo to use your current files.`;
+  }
+  function settingsPanelsRecovery() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تحميل هذه اللوحة. يمكنك عرض آخر إصدار عمل بنجاح من دون تغيير ملفاتك.`;
+      case "de":
+        return `Dieses Panel lässt sich nicht laden. Du kannst die letzte funktionierende Version anzeigen, ohne deine Dateien zu ändern.`;
+      case "es":
+        return `No se puede cargar este panel. Puedes mostrar la última versión que funcionó sin cambiar tus archivos.`;
+      case "fr":
+        return `Impossible de charger ce panneau. Vous pouvez afficher la dernière version qui fonctionnait sans modifier vos fichiers.`;
+      case "ja":
+        return `このパネルを読み込めません。ファイルを変更せずに、前回動作したバージョンを表示できます。`;
+      case "ko":
+        return `이 패널을 불러올 수 없어요. 파일을 변경하지 않고 마지막으로 작동한 버전을 표시할 수 있어요.`;
+      case "pt-BR":
+        return `Não foi possível carregar este painel. Você pode mostrar a última versão que funcionou sem alterar seus arquivos.`;
+      case "ru":
+        return `Не удалось загрузить панель. Можно показать последнюю рабочую версию, не меняя файлы.`;
+      case "vi":
+        return `Không thể tải bảng này. Bạn có thể hiển thị phiên bản hoạt động gần nhất mà không thay đổi tệp.`;
+      case "zh-Hans":
+        return `面板无法加载。你可以显示上次可用的版本，文件保持不变。`;
+      case "zh-Hant":
+        return `無法載入面板。你可以顯示上次可用的版本，檔案會維持原樣。`;
+      case "en-XA":
+        return `[Ţĥîš þáñéļ çáñ’ţ ļöáð. Ýöû çáñ šĥöŵ îţš ļášţ ŵöŕķîñĝ ṽéŕšîöñ ŵîţĥöûţ çĥáñĝîñĝ ýöûŕ ƒîļéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This panel can’t load. You can show its last working version without changing your files.‬`;
+    }
+    return `This panel can’t load. You can show its last working version without changing your files.`;
+  }
   function settingsPanelsReset() {
     switch (currentLanguage()) {
       case "ar":
@@ -150745,6 +150838,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Top‬`;
     }
     return `Top`;
+  }
+  function settingsPanelsUndo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تراجع`;
+      case "de":
+        return `Rückgängig`;
+      case "es":
+        return `Deshacer`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `取り消す`;
+      case "ko":
+        return `실행 취소`;
+      case "pt-BR":
+        return `Desfazer`;
+      case "ru":
+        return `Отменить`;
+      case "vi":
+        return `Hoàn tác`;
+      case "zh-Hans":
+        return `撤销`;
+      case "zh-Hant":
+        return `復原`;
+      case "en-XA":
+        return `[Ûñðö ~~]`;
+      case "ar-XB":
+        return `‮Undo‬`;
+    }
+    return `Undo`;
   }
   function settingsPanelsWaitsForKnowledge() {
     switch (currentLanguage()) {
@@ -214981,6 +215105,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsMore,
     settingsPanelsNone,
     settingsPanelsNothing,
+    settingsPanelsRecover,
+    settingsPanelsRecovered,
+    settingsPanelsRecovery,
     settingsPanelsReset,
     settingsPanelsResetConfirm,
     settingsPanelsRightBottom,
@@ -214991,6 +215118,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsShow,
     settingsPanelsShown,
     settingsPanelsTop,
+    settingsPanelsUndo,
     settingsPanelsWaitsForKnowledge,
     settingsPanelsWaitsForRule,
     settingsPersonalResourcesPolicyRefused,
@@ -221050,6 +221178,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsMore": [],
     "settingsPanelsNone": [],
     "settingsPanelsNothing": [],
+    "settingsPanelsRecover": [],
+    "settingsPanelsRecovered": [],
+    "settingsPanelsRecovery": [],
     "settingsPanelsReset": [],
     "settingsPanelsResetConfirm": [],
     "settingsPanelsRightBottom": [],
@@ -221060,6 +221191,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsShow": ["title"],
     "settingsPanelsShown": [],
     "settingsPanelsTop": [],
+    "settingsPanelsUndo": [],
     "settingsPanelsWaitsForKnowledge": [],
     "settingsPanelsWaitsForRule": [],
     "settingsPersonalResourcesPolicyRefused": [],
@@ -231928,6 +232060,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The captain pressed Ask the first mate for this row, and the first mate was told. */
     asked: boolean()
   });
+  const panelRecoverySchema = object({
+    version: string().regex(/^[a-f0-9]{16}$/),
+    selected: boolean()
+  });
   const personalExtensionViewSchema = object({
     id: personalIdSchema,
     /** Where it came from, stamped by the host (Phase A item 1). */
@@ -232002,6 +232138,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       background: array(object({ id: string(), everyMs: number() }))
     }).nullable(),
     error: personalErrorSchema.nullable(),
+    recovery: panelRecoverySchema.optional(),
     /**
      * The app stopped its background work (INF-2205 piece B): it went silent
      * or ended on its own. The stop holds across reloads and restarts until

@@ -6996,6 +6996,9 @@
     <string name="settingsPanelsMore">في صف «المزيد»</string>
     <string name="settingsPanelsNone">لا توجد لوحات</string>
     <string name="settingsPanelsNothing">لا شيء لعرضه الآن</string>
+    <string name="settingsPanelsRecover">استخدم آخر إصدار عمل بنجاح</string>
+    <string name="settingsPanelsRecovered">يُعرض آخر إصدار عمل بنجاح. تراجع لاستخدام ملفاتك الحالية.</string>
+    <string name="settingsPanelsRecovery">تعذّر تحميل هذه اللوحة. يمكنك عرض آخر إصدار عمل بنجاح من دون تغيير ملفاتك.</string>
     <string name="settingsPanelsReset">إعادة التعيين إلى الافتراضي</string>
     <string name="settingsPanelsResetConfirm">تأكيد إعادة التعيين</string>
     <string name="settingsPanelsRightBottom">الشريط الأيمن، أسفل</string>
@@ -7006,6 +7009,7 @@
     <string name="settingsPanelsShow">إظهار %1$s</string>
     <string name="settingsPanelsShown">ظاهرة</string>
     <string name="settingsPanelsTop">أعلى</string>
+    <string name="settingsPanelsUndo">تراجع</string>
     <string name="settingsPanelsWaitsForKnowledge">تظهر عند وجود معرفة</string>
     <string name="settingsPanelsWaitsForRule">تظهر عند حفظ قاعدة</string>
     <string name="settingsPersonalResourcesPolicyRefused">تُوقف سياسة مؤسستك التعليمات والمهارات العامة على هذا الحاسوب، لذا تبقى متوقفة.</string>

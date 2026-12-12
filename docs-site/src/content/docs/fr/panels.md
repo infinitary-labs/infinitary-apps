@@ -5,7 +5,7 @@ source:
   "#the-apps-own-panels":
     "34f3e368de2569f9"
   "#arrange-your-panels":
-    "03bec221a1bf3117"
+    "ba75d0fb4565e239"
   "#remove-a-panel":
     "2ff4bf3ec6a9225b"
   "#use-the-keyboard":
@@ -66,6 +66,10 @@ Un panneau que vous masquez reste dans la liste des **Réglages**, pour que vous
 Quand une colonne manque de place, les panneaux les plus proches de son milieu se replient d’abord.
 Si même leurs en-têtes ne tiennent pas, une ligne comme **2 de plus** liste les autres.
 Choisissez-en un là pour le ramener sur la colonne.
+
+Si un panneau ne se charge plus après une modification, choisissez **Utiliser la dernière version qui fonctionnait** dans **Réglages** → **Panneaux**.
+Vos fichiers restent intacts.
+Choisissez **Annuler** pour les réutiliser.
 
 ## Retirer un panneau {#remove-a-panel}
 

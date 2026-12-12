@@ -132200,6 +132200,22 @@
                     }
                   ]
                 },
+                "recovery": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{16}$"
+                    },
+                    "selected": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "selected"
+                  ]
+                },
                 "stopped": {
                   "type": "object",
                   "properties": {
@@ -132885,6 +132901,22 @@
                     {
                       "type": "null"
                     }
+                  ]
+                },
+                "recovery": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{16}$"
+                    },
+                    "selected": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "selected"
                   ]
                 },
                 "stopped": {
@@ -134177,6 +134209,34 @@
             ]
           }
         }
+      }
+    },
+    "inf:plugins:recover": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 48,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          {
+            "type": "boolean"
+          }
+        ],
+        "items": false,
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "response": {
+        "type": "boolean"
       }
     },
     "inf:plugins:retry": {
@@ -166011,6 +166071,22 @@
                     }
                   ]
                 },
+                "recovery": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{16}$"
+                    },
+                    "selected": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "selected"
+                  ]
+                },
                 "stopped": {
                   "type": "object",
                   "properties": {
@@ -166696,6 +166772,22 @@
                     {
                       "type": "null"
                     }
+                  ]
+                },
+                "recovery": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{16}$"
+                    },
+                    "selected": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "selected"
                   ]
                 },
                 "stopped": {

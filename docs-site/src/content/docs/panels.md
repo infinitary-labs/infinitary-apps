@@ -50,6 +50,10 @@ When a rail runs out of room, the panels nearest its middle fold first.
 If even their headers do not fit, a row such as **2 more** lists the rest.
 Pick one there to bring it back to the rail.
 
+Under **Settings** → **Panels**, choose **Use last working version** if a change stops one of your panels from loading.
+Your files stay as they are.
+Choose **Undo** to use them again.
+
 ## Remove a panel
 
 You can remove a panel you asked for, or one you added.

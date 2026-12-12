@@ -5971,6 +5971,9 @@
     <string name="settingsPanelsMore">Trong hàng Thêm</string>
     <string name="settingsPanelsNone">Không có bảng nào</string>
     <string name="settingsPanelsNothing">Hiện chưa có gì để hiển thị</string>
+    <string name="settingsPanelsRecover">Dùng phiên bản hoạt động gần nhất</string>
+    <string name="settingsPanelsRecovered">Đang hiển thị phiên bản hoạt động gần nhất. Hãy hoàn tác để dùng các tệp hiện tại.</string>
+    <string name="settingsPanelsRecovery">Không thể tải bảng này. Bạn có thể hiển thị phiên bản hoạt động gần nhất mà không thay đổi tệp.</string>
     <string name="settingsPanelsReset">Đặt lại mặc định</string>
     <string name="settingsPanelsResetConfirm">Xác nhận đặt lại</string>
     <string name="settingsPanelsRightBottom">Thanh bên phải, phía dưới</string>
@@ -5981,6 +5984,7 @@
     <string name="settingsPanelsShow">Hiện %1$s</string>
     <string name="settingsPanelsShown">Đang hiện</string>
     <string name="settingsPanelsTop">Trên</string>
+    <string name="settingsPanelsUndo">Hoàn tác</string>
     <string name="settingsPanelsWaitsForKnowledge">Hiện ra khi đã có kiến thức</string>
     <string name="settingsPanelsWaitsForRule">Hiện ra khi có quy tắc được lưu</string>
     <string name="settingsPersonalResourcesPolicyRefused">Chính sách của tổ chức bạn tắt chỉ dẫn và kỹ năng chung trên máy tính này, nên chúng vẫn tắt.</string>

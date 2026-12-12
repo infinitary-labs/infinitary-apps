@@ -5,7 +5,7 @@ source:
   "#the-apps-own-panels":
     "34f3e368de2569f9"
   "#arrange-your-panels":
-    "03bec221a1bf3117"
+    "ba75d0fb4565e239"
   "#remove-a-panel":
     "2ff4bf3ec6a9225b"
   "#use-the-keyboard":
@@ -66,6 +66,10 @@ Ein Panel, das du ausblendest, bleibt in der Liste unter **Einstellungen**, soda
 Wenn einer Leiste der Platz ausgeht, klappen zuerst die Panels in ihrer Mitte zusammen.
 Passen auch deren Kopfzeilen nicht mehr, listet eine Zeile wie **2 weitere** den Rest auf.
 Wähl dort eines aus, um es zurück auf die Leiste zu holen.
+
+Wenn ein Panel nach einer Änderung nicht mehr lädt, wähle unter **Einstellungen** → **Panels** die Option **Letzte funktionierende Version verwenden**.
+Deine Dateien bleiben unverändert.
+Mit **Rückgängig** verwendest du wieder die aktuellen Dateien.
 
 ## Ein Panel entfernen {#remove-a-panel}
 

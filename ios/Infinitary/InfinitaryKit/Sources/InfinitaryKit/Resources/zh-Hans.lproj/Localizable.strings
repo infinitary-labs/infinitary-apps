@@ -5354,6 +5354,9 @@
 "settingsPanelsMore" = "在“更多”一行中";
 "settingsPanelsNone" = "没有面板";
 "settingsPanelsNothing" = "目前没有可显示的内容";
+"settingsPanelsRecover" = "使用上次可用的版本";
+"settingsPanelsRecovered" = "正在显示上次可用的版本。撤销后将使用当前文件。";
+"settingsPanelsRecovery" = "面板无法加载。你可以显示上次可用的版本，文件保持不变。";
 "settingsPanelsReset" = "恢复默认";
 "settingsPanelsResetConfirm" = "确认重置";
 "settingsPanelsRightBottom" = "右侧栏，底部";
@@ -5364,6 +5367,7 @@
 "settingsPanelsShow" = "显示 %1$@";
 "settingsPanelsShown" = "已显示";
 "settingsPanelsTop" = "顶部";
+"settingsPanelsUndo" = "撤销";
 "settingsPanelsWaitsForKnowledge" = "有知识后显示";
 "settingsPanelsWaitsForRule" = "保存规则后显示";
 "settingsPersonalResourcesPolicyRefused" = "你的组织的策略在这台电脑上关闭了全局说明和技能，所以它们保持关闭。";

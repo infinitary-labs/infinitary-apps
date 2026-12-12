@@ -5971,6 +5971,9 @@
     <string name="settingsPanelsMore">在“更多”一行中</string>
     <string name="settingsPanelsNone">没有面板</string>
     <string name="settingsPanelsNothing">目前没有可显示的内容</string>
+    <string name="settingsPanelsRecover">使用上次可用的版本</string>
+    <string name="settingsPanelsRecovered">正在显示上次可用的版本。撤销后将使用当前文件。</string>
+    <string name="settingsPanelsRecovery">面板无法加载。你可以显示上次可用的版本，文件保持不变。</string>
     <string name="settingsPanelsReset">恢复默认</string>
     <string name="settingsPanelsResetConfirm">确认重置</string>
     <string name="settingsPanelsRightBottom">右侧栏，底部</string>
@@ -5981,6 +5984,7 @@
     <string name="settingsPanelsShow">显示 %1$s</string>
     <string name="settingsPanelsShown">已显示</string>
     <string name="settingsPanelsTop">顶部</string>
+    <string name="settingsPanelsUndo">撤销</string>
     <string name="settingsPanelsWaitsForKnowledge">有知识后显示</string>
     <string name="settingsPanelsWaitsForRule">保存规则后显示</string>
     <string name="settingsPersonalResourcesPolicyRefused">你的组织的策略在这台电脑上关闭了全局说明和技能，所以它们保持关闭。</string>

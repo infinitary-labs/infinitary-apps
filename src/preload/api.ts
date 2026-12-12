@@ -1058,6 +1058,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         list: () => invoke("inf:plugins:personal:list"),
         onSnapshot: (listener) => subscribe("inf:plugins:personal", listener),
         reportMounts: (mounts) => invoke("inf:plugins:personal:mounts", mounts),
+        recover: (id, version, selected) => invoke("inf:plugins:recover", id, version, selected),
         retry: (extensionId, options) => invoke("inf:plugins:retry", extensionId, options),
         update: (extensionId) => invoke("inf:plugins:update", extensionId),
         askFirstmate: (extensionId) => invoke("inf:plugins:ask-firstmate", extensionId),

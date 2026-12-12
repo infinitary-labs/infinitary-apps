@@ -25,7 +25,7 @@ import {
 import type { MergeAuthorization } from "../storage/taskRecords";
 import type { TaskSeed } from "../tasks/seedTask";
 import type { MergeGuard } from "./changeMerge";
-import { RebaseRefused, RebaseUncertain } from "./leasedRebase";
+import { RebaseRefused, RebaseUncertain, RebaseWithheld } from "./leasedRebase";
 import { MERGE_CHECKS_HOLD_REASON } from "./mergeAuthorization";
 
 // Integration budget (docs/test-cohorts.md): real git plus the put-in's own
@@ -817,6 +817,9 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
     readonly rebasesBehind = true;
     /** Where the request's source lives, as the host names it. */
     headRepo: string | undefined = "x/y";
+    holdsRemote(address: string): boolean {
+      return address === "https://gitlab.com/x/y.git";
+    }
     override async pull(number: number) {
       return { ...(await super.pull(number)), headRepo: this.headRepo };
     }
@@ -829,7 +832,7 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
     const asked: { branch: string; base: string; expectedHead: string }[] = [];
     const rebase: NonNullable<Parameters<typeof setup>[0]>["rebase"] = async (input) => {
       const refusal = input.beforeWrite?.();
-      if (refusal) throw new RebaseRefused(refusal);
+      if (refusal) throw new RebaseWithheld(refusal);
       asked.push({ branch: input.branch, base: input.base, expectedHead: input.expectedHead });
       return answer();
     };
@@ -1100,24 +1103,15 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       expect(asked).toEqual([]);
     });
 
-    it("is rebased after the merge request's own 405 only, recording no second attempt", async () => {
-      const run = async (error: Error) => {
-        const { rebase, asked } = rebaseStub();
-        const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
-        forge.refusals = [error];
-        forge.readiness = "behind";
-        const outcome = await service.merges.merge("ab12cd34", guard({ unattended: false }));
-        return { outcome, forge, asked };
-      };
-      const own = await run(new ForgeBaseMoved("GitLab answered 405 to PUT merge", false));
-      expect(own.outcome).toMatchObject({ stop: "moved" });
-      expect(own.outcome.mergeTask).toBeUndefined();
-      expect(own.asked).toHaveLength(1);
-      const other = await run(new ForgeError("refused", "GitLab answered 409 to PUT merge"));
-      expect(other.asked).toEqual([]);
-      // GitHub's moved base holds the approval and is never a rebase.
-      const github = await run(new ForgeBaseMoved("Base branch was modified"));
-      expect(github.asked).toEqual([]);
+    it("never rebases because of a 405: the merge request's refusal keeps its own answer", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.refusals = [new ForgeError("refused", "GitLab answered 405 to PUT merge")];
+      forge.readiness = "clean";
+      const outcome = await service.merges.merge("ab12cd34", guard({ unattended: false }));
+      expect(outcome).toMatchObject({ ok: false });
+      expect(outcome.stop).not.toBe("moved");
+      expect(asked).toEqual([]);
     });
 
     it("is never rebased when the request's source is not the project itself", async () => {
@@ -1132,29 +1126,51 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       }
     });
 
-    it("answers an uncertain update as an outcome to read back, never to send again", async () => {
-      const { rebase } = rebaseStub(async () => {
+    it("answers an uncertain update as an outcome kept on its attempt, and a retry writes nothing", async () => {
+      const { rebase, asked } = rebaseStub(async () => {
         throw new RebaseUncertain("the update may have landed");
       });
       const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
       forge.readiness = "behind";
-      expect(await service.merges.merge("ab12cd34", guard())).toMatchObject({
+      let unbound = false;
+      const kept = guard({
+        markUnbound: () => {
+          unbound = true;
+        },
+        unresolved: () => (unbound ? "the rebase of the branch is unread" : undefined),
+      });
+      expect(await service.merges.merge("ab12cd34", kept)).toMatchObject({
         ok: false,
         stop: "outcome",
         noResend: true,
       });
+      expect(unbound).toBe(true);
+      expect(await service.merges.merge("ab12cd34", kept)).toMatchObject({ stop: "outcome" });
+      expect(asked).toHaveLength(1);
+      expect(forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([]);
     });
 
-    it("answers a branch that moved or does not rebase as a refusal that sent nothing", async () => {
+    it("keeps the existing repair stop for a branch that does not rebase or moved, sending nothing", async () => {
       const { rebase } = rebaseStub(async () => {
-        throw new RebaseRefused(
-          "fm/task-ab12cd34 moved while it was rebased, so nothing was written",
-        );
+        throw new RebaseRefused("fm/task-ab12cd34 does not rebase onto main cleanly");
       });
       const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
       forge.readiness = "behind";
       const outcome = await service.merges.merge("ab12cd34", guard());
-      expect(outcome).toMatchObject({ ok: false, stop: "refused" });
+      expect(outcome).toMatchObject({ ok: false, stop: "behind" });
+      expect(outcome.text).not.toContain("does not rebase");
+      expect(forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([]);
+    });
+
+    it("answers a withdrawn approval with the approval's own reason, not a rebase instruction", async () => {
+      const { rebase } = rebaseStub();
+      const { service, forge, guard, refuseDispatch } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      refuseDispatch("the approval was withdrawn");
+      const outcome = await service.merges.merge("ab12cd34", guard());
+      expect(outcome).toMatchObject({ ok: false, stop: "guidance" });
+      expect(outcome.text).toContain("the approval was withdrawn");
+      expect(outcome.text).not.toContain("push it");
     });
 
     it("keeps the plain stop on a host that does not ask the app to rebase", async () => {

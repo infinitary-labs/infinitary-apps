@@ -1,6 +1,6 @@
 import type { MergeWay, MergeWays } from "@shared/batches";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
-import { branchComparePage, forgePlace } from "@shared/forge";
+import { branchComparePage, forgeOf, forgePlace } from "@shared/forge";
 import type { ForgeProject } from "@shared/forges";
 import type { ForgeApi } from "../../api";
 import {
@@ -182,6 +182,13 @@ export class GitLabForge implements Forge {
   readonly place: string;
   readonly hasChecks = true;
   readonly rebasesBehind = true;
+
+  holdsRemote(address: string): boolean {
+    const own = `${this.location.owner}/${this.location.name}`.toLowerCase();
+    const found = forgeOf(address);
+    if (found.host !== this.host.toLowerCase() || !found.owner || !found.name) return false;
+    return `${found.owner}/${found.name}`.toLowerCase() === own;
+  }
   readonly nestedNamespace = true;
   /** Pipelines, job logs and artifacts archives, by pipeline and job ids. */
   readonly workflows: GitLabWorkflows;

@@ -5137,6 +5137,7 @@
     <string name="settingsDecisionsKeyNotKept">機密暫時無法保存金鑰。請開啟設定 → 機密，然後重新新增金鑰。</string>
     <string name="settingsDecisionsKeyPlaceholder">你的 %1$s 金鑰</string>
     <string name="settingsDecisionsKeyRejected">金鑰被拒 · 正在使用你自己的一個模型</string>
+    <string name="settingsDecisionsKeySaving">正在儲存金鑰…</string>
     <string name="settingsDecisionsKeysFrom">金鑰可在 %1$s 取得</string>
     <string name="settingsDecisionsLastAnswer">上次回覆 %2$s · %1$s 個 token</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · 已開啟</string>

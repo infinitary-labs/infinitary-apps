@@ -56,6 +56,7 @@ import { integrationHandlers } from "./dispatcher/integrationHandlers";
 import { knowledgeHandlers } from "./dispatcher/knowledgeHandlers";
 import { localYesHandlers } from "./dispatcher/localYesHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
+import { createQueue, DECISION_CHANNELS } from "./dispatcher/queues";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
 import { signInActionHandlers } from "./dispatcher/signInActions";
@@ -1450,8 +1451,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   let catalogTail = Promise.resolve();
   // A large model download must not hold unrelated Settings writes behind it.
   // Its own queue still takes the readiness snapshot after the previous download.
-  let voiceTail = Promise.resolve();
-  let setupTail = Promise.resolve();
+  const voiceQueue = createQueue();
+  const setupQueue = createQueue();
+  // A sign-in left unfinished holds `catalogTail`; no Decisions write (`DECISION_CHANNELS`) waits on it.
+  const decisionsQueue = createQueue();
   const commandTails = new Map<string, Promise<void>>();
   /** Each window's own changes, in order (`route`). */
   const windowTails = new Map<string, Promise<void>>();
@@ -1624,20 +1627,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       }
     }
     if (channel === "inf:repos:setup") {
-      const result = setupTail.then(() => dispatch(channel, rawArgs, actor));
-      setupTail = result.then(
-        () => undefined,
-        () => undefined,
-      );
-      return result;
+      return setupQueue(() => dispatch(channel, rawArgs, actor));
     }
+    if (DECISION_CHANNELS.has(channel))
+      return decisionsQueue(() => dispatch(channel, rawArgs, actor));
     if (channel === "inf:voice:ensure-model") {
-      const result = voiceTail.then(() => dispatch(channel, rawArgs, actor));
-      voiceTail = result.then(
-        () => undefined,
-        () => undefined,
-      );
-      return result;
+      return voiceQueue(() => dispatch(channel, rawArgs, actor));
     }
     // A change asked of a paired Mac's window, by the first mate or a panel
     // pressed there, waits on that connection, so

@@ -4559,6 +4559,7 @@
 "settingsDecisionsKeyNotKept" = "Secretos no pudo guardar la clave ahora. Abre Configuración → Secretos y vuelve a agregar la clave.";
 "settingsDecisionsKeyPlaceholder" = "Tu clave de %1$@";
 "settingsDecisionsKeyRejected" = "clave rechazada · se usa uno de tus propios modelos";
+"settingsDecisionsKeySaving" = "Guardando la clave…";
 "settingsDecisionsKeysFrom" = "Las claves se obtienen en %1$@";
 "settingsDecisionsLastAnswer" = "última respuesta %2$@ · %1$@ tokens";
 "settingsDecisionsLineNative" = "%1$@ · %2$@ · activado";

@@ -5329,6 +5329,7 @@
     <string name="settingsDecisionsKeyNotKept">Geheimnisse konnte den Schlüssel gerade nicht aufbewahren. Öffne Einstellungen → Geheimnisse und füge den Schlüssel dann erneut hinzu.</string>
     <string name="settingsDecisionsKeyPlaceholder">Dein %1$s-Schlüssel</string>
     <string name="settingsDecisionsKeyRejected">Schlüssel abgelehnt · eines deiner eigenen Modelle wird verwendet</string>
+    <string name="settingsDecisionsKeySaving">Schlüssel wird gespeichert …</string>
     <string name="settingsDecisionsKeysFrom">Schlüssel bekommst du unter %1$s</string>
     <string name="settingsDecisionsLastAnswer">letzte Antwort %2$s · %1$s Tokens</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · an</string>

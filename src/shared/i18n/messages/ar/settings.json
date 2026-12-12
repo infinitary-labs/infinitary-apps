@@ -423,6 +423,7 @@
   "settingsDecisionsKeyNotKept": "تعذّر على الأسرار حفظ المفتاح الآن. افتح الإعدادات ← الأسرار، ثم أضف المفتاح مرة أخرى.",
   "settingsDecisionsKeyPlaceholder": "مفتاحك من {vendor}",
   "settingsDecisionsKeyRejected": "رُفض المفتاح · يُستخدم أحد نماذجك",
+  "settingsDecisionsKeySaving": "جارٍ حفظ المفتاح…",
   "settingsDecisionsKeysFrom": "تأتي المفاتيح من {url}",
   "settingsDecisionsLastAnswer": "آخر إجابة {value} · {tokens} رمز",
   "settingsDecisionsLineNative": "{model} · {vendor} · مفعّل",

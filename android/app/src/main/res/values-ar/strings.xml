@@ -6097,6 +6097,7 @@
     <string name="settingsDecisionsKeyNotKept">تعذّر على الأسرار حفظ المفتاح الآن. افتح الإعدادات ← الأسرار، ثم أضف المفتاح مرة أخرى.</string>
     <string name="settingsDecisionsKeyPlaceholder">مفتاحك من %1$s</string>
     <string name="settingsDecisionsKeyRejected">رُفض المفتاح · يُستخدم أحد نماذجك</string>
+    <string name="settingsDecisionsKeySaving">جارٍ حفظ المفتاح…</string>
     <string name="settingsDecisionsKeysFrom">تأتي المفاتيح من %1$s</string>
     <string name="settingsDecisionsLastAnswer">آخر إجابة %2$s · %1$s رمز</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · مفعّل</string>

@@ -4756,6 +4756,7 @@ object PhoneMessages {
     fun `settingsDecisionsKeyNotKept`(): String = PhoneWords.format("settingsDecisionsKeyNotKept", listOf())
     fun `settingsDecisionsKeyPlaceholder`(`vendor`: String): String = PhoneWords.format("settingsDecisionsKeyPlaceholder", listOf(`vendor`))
     fun `settingsDecisionsKeyRejected`(): String = PhoneWords.format("settingsDecisionsKeyRejected", listOf())
+    fun `settingsDecisionsKeySaving`(): String = PhoneWords.format("settingsDecisionsKeySaving", listOf())
     fun `settingsDecisionsKeysFrom`(`url`: String): String = PhoneWords.format("settingsDecisionsKeysFrom", listOf(`url`))
     fun `settingsDecisionsLastAnswer`(`tokens`: String, `value`: String): String = PhoneWords.format("settingsDecisionsLastAnswer", listOf(`tokens`, `value`))
     fun `settingsDecisionsLineNative`(`model`: String, `vendor`: String): String = PhoneWords.format("settingsDecisionsLineNative", listOf(`model`, `vendor`))

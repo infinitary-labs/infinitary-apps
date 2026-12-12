@@ -403,6 +403,7 @@
   "settingsDecisionsKeyNotKept": "Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.",
   "settingsDecisionsKeyPlaceholder": "Your {vendor} key",
   "settingsDecisionsKeyRejected": "key rejected · using one of your own models",
+  "settingsDecisionsKeySaving": "Saving the key…",
   "settingsDecisionsKeysFrom": "Keys come from {url}",
   "settingsDecisionsLastAnswer": "last answer {value} · {tokens} tokens",
   "settingsDecisionsLineNative": "{model} · {vendor} · on",

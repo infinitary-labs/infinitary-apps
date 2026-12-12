@@ -408,6 +408,7 @@
   "settingsDecisionsKeyNotKept": "Segredos não conseguiu guardar a chave agora. Abra Ajustes → Segredos e adicione a chave de novo.",
   "settingsDecisionsKeyPlaceholder": "Sua chave do {vendor}",
   "settingsDecisionsKeyRejected": "chave recusada · usando um dos seus próprios modelos",
+  "settingsDecisionsKeySaving": "Salvando a chave…",
   "settingsDecisionsKeysFrom": "As chaves vêm de {url}",
   "settingsDecisionsLastAnswer": "última resposta {value} · {tokens} tokens",
   "settingsDecisionsLineNative": "{model} · {vendor} · ativado",

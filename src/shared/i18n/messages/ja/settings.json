@@ -398,6 +398,7 @@
   "settingsDecisionsKeyNotKept": "シークレットが今キーを保管できませんでした。設定 → シークレットを開いてから、もう一度キーを追加してください。",
   "settingsDecisionsKeyPlaceholder": "{vendor} のキー",
   "settingsDecisionsKeyRejected": "キーが拒否されました · 自分のモデルの1つを使用中",
+  "settingsDecisionsKeySaving": "キーを保存しています…",
   "settingsDecisionsKeysFrom": "キーは {url} で取得できます",
   "settingsDecisionsLastAnswer": "前回の応答 {value} · {tokens}トークン",
   "settingsDecisionsLineNative": "{model} · {vendor} · オン",

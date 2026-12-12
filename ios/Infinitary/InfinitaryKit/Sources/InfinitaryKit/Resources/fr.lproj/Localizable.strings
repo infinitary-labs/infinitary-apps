@@ -4559,6 +4559,7 @@
 "settingsDecisionsKeyNotKept" = "Secrets n’a pas pu garder la clé pour l’instant. Ouvrez Réglages → Secrets, puis ajoutez de nouveau la clé.";
 "settingsDecisionsKeyPlaceholder" = "Votre clé %1$@";
 "settingsDecisionsKeyRejected" = "clé refusée · un de vos propres modèles est utilisé";
+"settingsDecisionsKeySaving" = "Enregistrement de la clé…";
 "settingsDecisionsKeysFrom" = "Les clés s’obtiennent sur %1$@";
 "settingsDecisionsLastAnswer" = "dernière réponse %2$@ · %1$@ jetons";
 "settingsDecisionsLineNative" = "%1$@ · %2$@ · activé";

@@ -6883,6 +6883,7 @@ shellVoiceConsent	size
 shellVoiceDownload		
 shellVoiceDownloadFailed		
 shellVoiceDownloading		
+shellVoiceLimitReached	minutes	
 shellVoiceManaged		
 shellVoiceMicOffDesktop		
 shellVoiceMicOffMac		

@@ -1,9 +1,17 @@
 {
-  "entries": [],
-  "exclusions": [
+  "entries": [
     {
       "id": "gitlab-merge-method",
-      "reason": "A GitLab project's merge method is read into the merges it allows; the merge request sent is unchanged, so nothing a person sees differs."
+      "kind": "improvement",
+      "area": "projects",
+      "title": "GitLab merge requests that fell behind are rebased for you",
+      "body": "When a GitLab merge request of your own is behind the main branch, the app asks GitLab to rebase it instead of leaving that to the crewmate, and the rebased version waits for its checks before it merges. Projects that merge by fast-forward are now read correctly too.",
+      "provenance": {
+        "origin": "change"
+      },
+      "noPicture": "No screen changes: a GitLab merge request's branch is updated on GitLab and the crewmate is told in the merge answer.",
+      "noDocsSite": "No docs site page describes how a GitLab merge request is kept up to date."
     }
-  ]
+  ],
+  "exclusions": []
 }

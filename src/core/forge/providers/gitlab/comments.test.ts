@@ -328,4 +328,26 @@ describe("GitLab merge request comments for the comment wake", () => {
       readGitLabMergeRequestComments(get, MR, async () => ME, roleOf, new Set([300, 301, 302])),
     ).rejects.toThrow(/too many reads/);
   });
+
+  // The same bound reached in the middle of a narrowed page keeps what that page had already read.
+  it("keeps the discussions a narrowed page read before the reads ran out", async () => {
+    const all = Array.from({ length: 1000 }, (_, index) => ({
+      id: `d${index}`,
+      notes: [{ id: 1000 + index, body: "words", author: user(WRITER, "maintainer") }],
+    }));
+    const get = async (path: string) => {
+      const query = new URL(`https://x${path}`).searchParams;
+      const size = Number(query.get("per_page"));
+      const page = Number(query.get("page"));
+      // The first page reads whole; every later one is too large until it is one discussion.
+      if (size === 20 && page === 1) return { body: all.slice(0, 20), next: 2 };
+      if (size > 1) throw new OversizedRead("too large");
+      return { body: all.slice(page - 1, page), next: page < all.length ? page + 1 : null };
+    };
+    const { roleOf } = reader();
+    const read = await readGitLabMergeRequestComments(get, MR, async () => ME, roleOf);
+    // 400 reads: the first page, 15 pages at 25 reads each, and 19 discussions of the next one.
+    expect(read).toHaveLength(20 + 15 * 20 + 19);
+    expect(read[0]?.id).toBe(1000);
+  });
 });

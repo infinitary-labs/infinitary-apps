@@ -117,12 +117,17 @@ describe("comments on a GitLab merge request", () => {
     expect(h.wakes("invite").map((wake) => wake.comments.map((c) => c.id))).toEqual([
       [801, 802, 803, 804, 805, 806],
     ]);
-    // A later note arrives behind the huge ones and still wakes at the wide page.
+    // A later note arrives on a wide page after the huge ones, and still wakes.
+    for (let index = 0; index < 20; index++)
+      h.discussions.push({
+        id: `filler${index}`,
+        notes: [{ id: 1000 + index, body: "ok", author: maintainer }],
+      });
     h.discussions.push({ id: "later", notes: [{ id: 807, body: "more", author: maintainer }] });
     await h.delivery().comments.readTask("invite");
     expect(h.wakes("invite").map((wake) => wake.comments.map((c) => c.id))).toEqual([
       [801, 802, 803, 804, 805, 806],
-      [807],
+      [807, ...Array.from({ length: 20 }, (_, index) => 1000 + index)],
     ]);
     const base = "/projects/group%2Fapp/merge_requests/4";
     const words = JSON.parse(
@@ -136,6 +141,15 @@ describe("comments on a GitLab merge request", () => {
     expect(
       (await h.read.run({ path: `${base}/discussions/big801`, fields: ["id", "notes"] })).text,
     ).toMatch(/exceeds the 256 KiB read limit/);
+    // A receipt keeps at most 100 ids of a list, so it fits the limit it exists for.
+    const crowded = h.discussions.find((d) => d.id === "small");
+    for (let index = 0; index < 150; index++)
+      crowded?.notes.push({ id: 5000 + index, body: "r", author: maintainer });
+    h.answers.resolvePadding = 1024 * 1024;
+    const crowdedReceipt = JSON.parse(
+      (await h.write.run({ method: "PUT", path: `${base}/discussions/small?resolved=true` })).text,
+    );
+    expect(crowdedReceipt.body.notes).toHaveLength(100);
     h.answers.resolvePadding = 26 * 1024 * 1024;
     const resolved = JSON.parse(
       (await h.write.run({ method: "PUT", path: `${base}/discussions/big801?resolved=true` })).text,

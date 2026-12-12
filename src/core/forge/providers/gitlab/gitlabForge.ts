@@ -207,14 +207,18 @@ export class GitLabForge implements Forge {
   readonly hasChecks = true;
   readonly rebasesBehind = true;
 
-  holdsRemote(address: string, place: { host: string; owner: string; name: string }): boolean {
+  holdsRemote(
+    address: string,
+    place: { host: string; owner: string; name: string; origin?: string },
+  ): boolean {
     if (place.host.toLowerCase() !== this.host.toLowerCase()) return false;
     const route = routeOf(address);
-    return (
-      route !== undefined &&
-      route.host === this.host.toLowerCase() &&
-      route.path === `${place.owner}/${place.name}`.toLowerCase()
-    );
+    if (!route) return false;
+    // The saved publication origin names the service, port included; one that
+    // is not an https address (ssh) names no port, so only the default one passes.
+    const saved = place.origin ? routeOf(place.origin) : undefined;
+    const service = saved ? saved.host : this.host.toLowerCase();
+    return route.host === service && route.path === `${place.owner}/${place.name}`.toLowerCase();
   }
   readonly nestedNamespace = true;
   /** Pipelines, job logs and artifacts archives, by pipeline and job ids. */

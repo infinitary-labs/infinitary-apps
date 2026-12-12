@@ -693,7 +693,10 @@ export interface Forge {
    */
   readonly rebasesBehind?: boolean;
   /** Whether a Git address, as git resolves it, is the repository the approval names: same service, port and path. */
-  holdsRemote?(address: string, place: { host: string; owner: string; name: string }): boolean;
+  holdsRemote?(
+    address: string,
+    place: { host: string; owner: string; name: string; origin?: string },
+  ): boolean;
   /**
    * Whether the host's own merge queue holds this change now. Read, never
    * written: a change the host removed from its queue is not sent again by

@@ -518,6 +518,33 @@ describe("a GitLab merge request that is behind its target", () => {
     expect(forge.holdsRemote(address, place)).toBe(own);
   });
 
+  it.each([
+    [
+      "https://gitlab.example.com:8443/acme/meter.git",
+      "https://gitlab.example.com:8443/acme/meter.git",
+      true,
+    ],
+    [
+      "https://gitlab.example.com/acme/meter.git",
+      "https://gitlab.example.com:8443/acme/meter.git",
+      false,
+    ],
+    [
+      "https://gitlab.example.com:8443/acme/meter.git",
+      "https://gitlab.example.com/acme/meter.git",
+      false,
+    ],
+    ["https://gitlab.example.com/acme/meter.git", "git@gitlab.example.com:acme/meter.git", true],
+    [
+      "https://gitlab.example.com:8443/acme/meter.git",
+      "git@gitlab.example.com:acme/meter.git",
+      false,
+    ],
+  ])("reads %s against the saved publication origin %s: %s", (address, origin, own) => {
+    const { forge } = forgeAnswering(() => notFound());
+    expect(forge.holdsRemote(address, { ...place, origin })).toBe(own);
+  });
+
   it("holds no address for another project than the approval names", () => {
     const { forge } = forgeAnswering(() => notFound());
     expect(

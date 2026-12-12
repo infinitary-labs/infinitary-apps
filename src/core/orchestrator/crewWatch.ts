@@ -69,6 +69,9 @@ const TURN_WALL_CLOCK_MS = JOB_BOUND_MS;
 
 const WATCHDOG_TICK_MS = 60 * 1000;
 
+/** How long a call stays without a result after its work stopped before the first mate hears of it. */
+export const WORK_STOPPED_MS = 10 * 60 * 1000;
+
 function listSome(items: string[], limit = 5): string {
   const shown = items.slice(0, limit).join(", ");
   return items.length > limit ? `${shown}, and ${items.length - limit} more` : shown;
@@ -779,9 +782,13 @@ export class CrewWatch {
    */
   checkQuietTasks(now: number): void {
     for (const task of this.core.tasks.values()) {
-      if (!task.turn.busy) continue;
+      if (!task.turn.busy) {
+        this.workStopped.delete(task.id);
+        continue;
+      }
       // A turn on a computer out of reach goes on there, unseen here: not stuck.
       if (this.core.facts.outOfReach(task.id)) continue;
+      this.checkWorkStopped(task, now);
       // Quiet this long, the live session is asked whether the turn still
       // works, again after each such quiet stretch, whatever jobs run: a job
       // can outlive the turn that started it (INF-2332). A task on another
@@ -812,6 +819,59 @@ export class CrewWatch {
       }
       this.quietAlerts(task, now);
     }
+  }
+
+  /** The quiet stretch each task's work-stopped wake went for, in memory: a restart may tell it once more, which the inbox's `once` stops. */
+  private readonly workStopped = new Map<string, string>();
+
+  /**
+   * The work-stopped wake: a turn whose
+   * open call has had no result for `WORK_STOPPED_MS` after the work beside it
+   * stopped. A program that lived a minute and ended while the call was open,
+   * with no event since, or programs that had worked and then used under
+   * `QUIET_CPU` of a core for that long, stopped it. One wake for each quiet
+   * stretch, which an event of the turn ends. The app only tells the first
+   * mate: a quiet download looks the same, so the wake lists what still runs.
+   */
+  private checkWorkStopped(task: TaskRuntime, now: number): void {
+    const calls = this.openCallFacts(task);
+    const oldest = calls[0];
+    if (!oldest) return;
+    const work = this.core.options.taskWork?.(task.id);
+    if (!work) return;
+    const ended = work.lastEnded;
+    const endedAt = ended ? now - ended.agoMs : undefined;
+    const why =
+      ended &&
+      endedAt !== undefined &&
+      ended.agoMs >= WORK_STOPPED_MS &&
+      endedAt > oldest.since &&
+      endedAt > task.lastEventAt
+        ? "ended"
+        : (work.quietMs ?? 0) >= WORK_STOPPED_MS &&
+            now - task.lastEventAt >= WORK_STOPPED_MS &&
+            work.programs.length > 0
+          ? "idle"
+          : undefined;
+    if (!why) return;
+    const stretch = `${task.turnStartedAt}:${task.lastEventAt}`;
+    if (this.workStopped.get(task.id) === stretch) return;
+    this.workStopped.set(task.id, stretch);
+    this.core.routeCrewEvent(
+      task.id,
+      {
+        once: `work-stopped:${task.id}:${stretch}`,
+        facts: {
+          kind: "work-stopped",
+          task: { id: task.id, title: task.title },
+          crewmate: task.crewmate,
+          why,
+          calls,
+          work,
+        },
+      },
+      "agent",
+    );
   }
 
   /**
@@ -926,7 +986,12 @@ export class CrewWatch {
       .map((call) => {
         const at = requests.findIndex((request) => request.tool === call.tool);
         const step = at >= 0 ? requests.splice(at, 1)[0]?.step : undefined;
-        return { tool: call.tool, since: call.since, ...(step ? { step } : {}) };
+        return {
+          tool: call.tool,
+          since: call.since,
+          ...(step ? { step } : {}),
+          ...(call.command ? { command: call.command } : {}),
+        };
       });
   }
 
@@ -984,6 +1049,7 @@ export class CrewWatch {
         this.core.starts.clientJobStart(task.id) !== undefined;
       const job = running ? this.core.starts.oldestJob(task.id) : undefined;
       const calls = this.openCallFacts(task);
+      const work = this.core.options.taskWork?.(task.id);
       this.core.routeCrewEvent(
         task.id,
         {
@@ -1001,6 +1067,7 @@ export class CrewWatch {
                 }
               : {}),
             ...(calls.length > 0 ? { calls } : {}),
+            ...(work ? { work } : {}),
           },
         },
         "agent",
@@ -1016,6 +1083,7 @@ export class CrewWatch {
     if (quietFor >= QUIET_CARD_MS && task.quietLevel < 2 && !task.quietAsk && !answered) {
       task.quietLevel = 2;
       const calls = this.openCallFacts(task);
+      const work = this.core.options.taskWork?.(task.id);
       const unread = task.unreadSteers;
       const queued = task.queuedSteers;
       for (const steer of queued) steer.woken = true;
@@ -1042,6 +1110,7 @@ export class CrewWatch {
             crewmate: task.crewmate,
             minutes,
             ...(calls.length > 0 ? { calls } : {}),
+            ...(work ? { work } : {}),
             ...(unread.length > 0
               ? { steers: { count: unread.length, since: unread[0]?.since ?? now } }
               : {}),

@@ -254,6 +254,11 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     taskId: z.string(),
     callId: z.string(),
     toolName: z.string(),
+    /**
+     * A shell call's command, cut to `OPEN_COMMAND_CHARS`, so a quiet turn's
+     * wake can say what its open call runs. Absent for every other tool.
+     */
+    command: z.string().optional(),
   }),
   z.object({
     type: z.literal("tool_end"),

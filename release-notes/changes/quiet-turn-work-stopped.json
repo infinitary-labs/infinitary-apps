@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "quiet-turn-work-stopped",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Your first mate hears when a quiet crewmate's work has stopped",
+      "body": "When a crewmate has waited on one command for a long time with no result, your first mate is now told which command, which programs the task still runs, how much processor they used and which program ended last. If the work beside the command ended, or the programs that were working went idle, and the command still has not returned ten minutes later, your first mate is told once and looks at it straight away instead of waiting for the job's expected length. Claude crewmates are also told to start long commands in the background so the app can see them.",
+      "noPicture": "The change is in what your first mate is told about a stalled crewmate; no view or layout changes.",
+      "noDocsSite": "The docs site does not describe the first mate's quiet-crewmate wakes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

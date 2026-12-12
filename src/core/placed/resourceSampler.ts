@@ -23,6 +23,7 @@ import {
   processResources,
 } from "./processResources";
 import { processRoots } from "./processRoots";
+import { TaskWorkTracker } from "./taskWork";
 import { folderOwners, readWorkingFolders } from "./workingFolders";
 
 export type CpuWindow = { epoch: string; start: number; end: number };
@@ -61,6 +62,7 @@ export class ResourceSampler {
   private readonly epoch = randomUUID();
   private sequence = 0;
   private readonly attribution = new ProcessAttribution();
+  private readonly work = new TaskWorkTracker();
   private readonly disk: DiskWatch | undefined;
   private readonly brake?: DiskBrake;
   private pending: Promise<ResourceObservation> | undefined;
@@ -299,7 +301,8 @@ export class ResourceSampler {
             await this.folderOwners(lastProcesses, diskTasks, lastPass?.folders),
           )
         : new Map<number, string>();
-      const processes =
+      this.work.update(lastProcesses, diskAndProcessOwners, at);
+      const measured =
         firstProcesses && lastProcesses
           ? processResources(
               firstProcesses,
@@ -309,6 +312,16 @@ export class ResourceSampler {
               firstAt,
             )
           : { status: "unknown" as const };
+      const processes =
+        measured.status === "sampled"
+          ? {
+              ...measured,
+              tasks: measured.tasks.map((task) => {
+                const work = this.work.facts(task.taskId, at);
+                return work ? { ...task, work } : task;
+              }),
+            }
+          : measured;
       const memory = await this.options.memory();
       if (!memory || !validResourceMemory(memory)) return unknown("unavailable");
       const space = this.diskReading;

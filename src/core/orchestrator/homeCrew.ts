@@ -183,7 +183,10 @@ export function startHomeCrew({
   placed: PlacedSessions;
   takesNoWorkUntilUpdated: HomeDevices["takesNoWorkUntilUpdated"];
   reachOf: HomeDevices["reachOf"];
-  homeDevices: Pick<HomeDevices, "recallUpdateCard" | "updatingOf" | "restartingOf" | "signIns">;
+  homeDevices: Pick<
+    HomeDevices,
+    "recallUpdateCard" | "updatingOf" | "restartingOf" | "signIns" | "computerResources"
+  >;
   crewBinder: SessionBinder;
   vault: AccountVault;
   classifier: DecisionKindClassifier;
@@ -425,6 +428,13 @@ export function startHomeCrew({
       void forgeSignIns.checkHealth();
     },
     jobEnds,
+    taskWork: (taskId) => {
+      const reading = homeDevices.computerResources.read(tasks.get(taskId)?.deviceId ?? null);
+      if (reading.status !== "fresh" || reading.observation.status !== "sampled") return undefined;
+      const processes = reading.observation.processes;
+      if (processes?.status !== "sampled") return undefined;
+      return processes.tasks.find((share) => share.taskId === taskId)?.work;
+    },
     hasRunningJobs: (taskId) =>
       jobs.hasRunningJobs(taskId) ||
       computerLoads.hasTask(taskId, tasks.get(taskId)?.deviceId ?? null),

@@ -100,6 +100,37 @@ export const FSEVENTSD_AUTO_OFF_ORDER = "inf:computer:fseventsd-auto-off";
 export const fseventsdAutoOffResultSchema = z.enum(["off", "cancelled", "failed"]);
 export type FseventsdAutoOffResult = z.infer<typeof fseventsdAutoOffResultSchema>;
 
+/** The span a task's work facts cover, and the quiet that ends a stretch's wait, in milliseconds. */
+export const TASK_WORK_WINDOW_MS = 600_000;
+
+/**
+ * What a task's programs have been doing, measured on the computer that runs
+ * them: program names only, never process numbers, arguments or paths, and
+ * durations rather than clock times, so no clock crosses the connection.
+ */
+export const taskWorkSchema = z.object({
+  /** Distinct names of the task's running programs, most numerous first. */
+  programs: z.array(z.string().min(1).max(64)).max(8),
+  /** Mean processor equivalents over `windowMs`; absent while any program's use is unreadable. */
+  cpuCores: z.number().nonnegative().optional(),
+  /** How much of `TASK_WORK_WINDOW_MS` the task has been watched for. */
+  windowMs: z.number().int().nonnegative().max(TASK_WORK_WINDOW_MS),
+  /**
+   * How long the programs have used under `QUIET_CPU` of a core on average,
+   * once they were seen working (`nextQuietStretch`); absent until then.
+   */
+  quietMs: z.number().int().nonnegative().optional(),
+  /** The program that ended last after living at least a minute, and how long ago. */
+  lastEnded: z
+    .object({
+      name: z.string().min(1).max(64),
+      agoMs: z.number().int().nonnegative(),
+      livedMs: z.number().int().nonnegative(),
+    })
+    .optional(),
+});
+export type TaskWork = z.infer<typeof taskWorkSchema>;
+
 const processShareSchema = z.object({
   processCount: z.number().int().nonnegative(),
   residentBytes: bytes,
@@ -110,7 +141,9 @@ export const processResourcesSchema = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("sampled"),
     processCount: z.number().int().nonnegative(),
-    tasks: z.array(processShareSchema.extend({ taskId: z.string().min(1) })),
+    tasks: z.array(
+      processShareSchema.extend({ taskId: z.string().min(1), work: taskWorkSchema.optional() }),
+    ),
     other: processShareSchema,
   }),
   z.object({ status: z.literal("unknown") }),

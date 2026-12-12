@@ -1,4 +1,10 @@
-import { type Forge, type ForgeChange, type ForgePull, ForgeStatusError } from "../forge";
+import {
+  type Forge,
+  type ForgeChange,
+  ForgeMergeRefusal,
+  type ForgePull,
+  ForgeWriteError,
+} from "../forge";
 import type { MergeBoundary, MergeGuard, PrOutcome } from "./mergeOutcome";
 
 /**
@@ -19,13 +25,26 @@ export async function rebasedHandoff(
   const refused = guard?.beforeDispatch(head, true) ?? boundary?.beforeDispatch(head, true);
   // i18n-exempt: served to the crewmate in the merge answer, stays English
   if (refused) return { ok: false, text: `Cannot merge yet: ${refused}.`, stop: "guidance" };
-  const rebased = await forge.bringUpToDate?.(change, head);
+  const rebased = await forge.bringUpToDate?.(change, head).catch((caught: unknown) => {
+    if (!(caught instanceof ForgeWriteError) || caught.outcome !== "uncertain") throw caught;
+    return caught;
+  });
+  if (rebased instanceof ForgeWriteError)
+    // The rebase may have run: later attempts only read the branch, never send it again.
+    return {
+      ok: false,
+      // i18n-exempt: served to the crewmate in the merge answer, stays English
+      text: `Cannot merge yet: ${rebased.message}`,
+      problem: rebased.message,
+      noResend: true,
+      stop: "outcome",
+    };
   // i18n-exempt: served to the crewmate in the merge answer, stays English
   if (!rebased) return { ok: false, text: "Cannot merge: the host cannot rebase it." };
   // i18n-exempt: served to the crewmate in the merge answer, stays English
   const place = forge.place ?? "the host";
   // i18n-exempt: served to the crewmate in the merge answer, stays English
-  const text = `Cannot merge yet: ${forge.label(change)} was behind the main branch, so ${place} rebased its branch; it is now at ${rebased.headSha}. Fetch that version without pushing again, check it, and declare the repair; the merge goes only once its checks pass and the approval covers it.`;
+  const text = `Cannot merge yet: ${forge.label(change)} was behind the main branch, so ${place} rebased its branch; it is now at ${rebased.headSha}. Fetch that version, check that your checkout holds nothing the host's rebase left out, move your checkout onto it without pushing again, and declare the repair; the merge goes only once its checks pass and the approval covers it.`;
   return {
     ok: false,
     text,
@@ -48,7 +67,7 @@ export async function rebasedAfter405(
   guard: MergeGuard | undefined,
   boundary: MergeBoundary | undefined,
 ): Promise<PrOutcome | undefined> {
-  if (!(caught instanceof ForgeStatusError) || caught.status !== 405 || !forge.bringUpToDate)
+  if (!(caught instanceof ForgeMergeRefusal) || caught.status !== 405 || !forge.bringUpToDate)
     return undefined;
   if (change.number === undefined) return undefined;
   const pull = await context.pullOf(forge, change.number).catch(() => undefined);

@@ -87,6 +87,7 @@ export {
   ForgeAllowanceSpent,
   ForgeBaseMoved,
   ForgeError,
+  ForgeMergeRefusal,
   ForgeMergeUnconfirmed,
   ForgeMovedError,
   ForgeStatusError,

@@ -220,6 +220,8 @@ It shares the runner's shared memory (`--ipc host`), as an app shares its comput
 
 Each zypper, dnf and pacman call in the install checks, including Fedora's store cases and the AppImage's dependencies, runs under a five-minute limit inside its container.
 The check retries once after a failed or timed-out call and fails if the retry fails; it does not treat a failed Fedora query as a missing store.
+The download hosts of openSUSE, `download.opensuse.org` and `cdn.opensuse.org`, send each file on to a mirror they list for it, and a listed mirror can answer 404 for a file the repository's own index names while the hosts keep sending the same country to it for five minutes.
+So before a zypper retry the check points every openSUSE repository at `downloadcontent.opensuse.org`, which serves the same files itself, in the repositories' own files and in the index of Leap's openSUSE service, which rewrites them on every zypper call (`scripts/package-check-attempts.sh`); the first try reads the repositories the image ships, as a person's would.
 The install, open and crew-turn step has a 30-minute limit on x64 and arm64, separate from the artifact fetch.
 
 On each, `tests/installed/installed-package.spec.ts` opens the installed app as its desktop entry does, on the runner's virtual screen with a throwaway HOME, profile and mock model provider (`playwright.installed.config.ts`, never the journey suite's).

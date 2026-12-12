@@ -523,6 +523,8 @@ export class GitLabForge implements Forge {
       `${this.mergeRequestPath(iid)}/merge`,
       // A batch merges without squash, so each change keeps its own commit; a
       // merge commit, where the project writes one, takes the batch's title.
+      // A rebase merge is the same request: a fast-forward project writes no
+      // merge commit and ignores the message.
       way === "squash"
         ? {
             sha: headSha,
@@ -705,14 +707,26 @@ export class GitLabForge implements Forge {
   }
 
   /**
-   * GitLab's squash setting decides: "Require" allows only a squash, "Do not
-   * allow" none. Its merge without squash keeps every commit under each of
-   * its merge methods, so it is the one way a batch of several merges.
+   * GitLab's squash setting and merge method decide. "Require" squash allows
+   * only a squash, "Do not allow" none. Without squash, a project whose merge
+   * method is fast-forward (`ff`) writes no merge commit, so it merges only
+   * by rebase; `merge` writes one, so it never merges by rebase; and
+   * `rebase_merge` rebases then writes one, so it allows both. Each of them
+   * keeps every commit, so they are the ways a batch of several merges.
    */
   async mergeWays(): Promise<MergeWays> {
-    const project = (await this.read(this.projectPath())) as { squash_option?: string } | null;
+    const project = (await this.read(this.projectPath())) as {
+      squash_option?: string;
+      merge_method?: string;
+    } | null;
     const option = project?.squash_option ?? "default_off";
-    return { squash: option !== "never", rebase: false, merge: option !== "always" };
+    const method = project?.merge_method ?? "merge";
+    const keeps = option !== "always";
+    return {
+      squash: option !== "never",
+      rebase: keeps && method !== "merge",
+      merge: keeps && method !== "ff",
+    };
   }
 
   async teamQueueLeftovers(): Promise<TeamQueueLeftovers> {

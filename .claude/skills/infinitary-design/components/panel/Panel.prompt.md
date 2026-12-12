@@ -55,7 +55,8 @@ A count or two, never a sentence; nothing at all rather than "0 items".
 A panel whose news is a stream (Activity) may instead say its newest line, which takes the title's place: a `FeedLine` row - a 5 px dot in its tone, the task key in mono `--fg-3`, the words in `--text-sm` `--fg-2` cut with an ellipsis - and the short parts after it at the right.
 The header stays one row tall; the line is a chromeless button that opens the panel, and resting the pointer reads it whole.
 The title, the line's words, its age and the short parts each centre their letters on the dot and the chevron (readme, Type: one line beside a dot or an icon).
-A new line rises in over `--dur-med` by `--move-stack` as the one it replaces lifts out over `--dur-fast`; with no line, the title is back.
+An ordinary update rises in over `--dur-med` by `--move-stack` as the one it replaces lifts out over `--dur-fast`; with no line, the title is back.
+When you switch projects, Activity's first update for that selection replaces the header without animation (`docs/ui-plugins.md`, "A side panel on the frame vehicle").
 
 **Pointing at a task.**
 A panel that lists the captain's tasks draws each row with the app's own `TaskStatusMark` and status words, and its rows act as a Tasks row does: a click opens the task (its waiting card forward, or its record), and resting on it opens the crew summary beside the panel - or, in one of its cards on the stack, beside the row itself, as on the task board - joined by the same hairline, its beat and fade the Tasks row's.

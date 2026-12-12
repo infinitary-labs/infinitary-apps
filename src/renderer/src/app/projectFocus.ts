@@ -30,6 +30,8 @@ export type ProjectFocusState = {
   projectNames: ReadonlyMap<string, string>;
   /** The focus that holds now; null is All projects. */
   focus: string | null;
+  /** Distinguishes returning to a project from staying on it. */
+  visit: number;
   /** Whether the pill shows: two projects or more. */
   shown: boolean;
   /** Tasks waiting on the captain in other projects than the focused one. */
@@ -49,10 +51,10 @@ let open = false;
 let openAsk = 0;
 let rest: string | null = null;
 let started = false;
-let snapshot: ProjectFocusState = compute();
+let snapshot: ProjectFocusState = compute(null);
 const listeners = new Set<() => void>();
 
-function compute(): ProjectFocusState {
+function compute(previous: ProjectFocusState | null): ProjectFocusState {
   const saved = railStore.focusedProject();
   // Before the board is read the saved focus holds, so a restart never
   // paints All projects on the way to the project it was focused on.
@@ -61,6 +63,7 @@ function compute(): ProjectFocusState {
     pills,
     projectNames,
     focus,
+    visit: previous ? previous.visit + Number(previous.focus !== focus) : 0,
     shown: pills ? pillShown(pills) : false,
     elsewhere: pills ? waitingElsewhere(pills, focus) : 0,
     open,
@@ -70,7 +73,7 @@ function compute(): ProjectFocusState {
 }
 
 function notify(): void {
-  snapshot = compute();
+  snapshot = compute(snapshot);
   for (const listener of listeners) listener();
 }
 

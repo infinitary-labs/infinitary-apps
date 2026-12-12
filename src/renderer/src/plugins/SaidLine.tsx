@@ -1,10 +1,11 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { PanelSummaryLine } from "@shared/personal/contracts";
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FeedLine } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { motionEase, motionToken } from "../design/motion";
-import { peekFeedLine } from "./panelPoint";
+import { peekFeedLine, sameRecordedFeedLine } from "./panelPoint";
+import { type LineTransition, panelRail } from "./panelRail";
 import { taskPeek } from "./point/taskPeek";
 
 /** Each line holds the header at least this long while newer lines wait. */
@@ -17,7 +18,7 @@ function lineKey(line: PanelSummaryLine): string {
   return `${line.tone ?? ""}|${line.lead ?? ""}|${line.line}`;
 }
 
-type Shown = { line: PanelSummaryLine; gen: number };
+type Shown = { line: PanelSummaryLine; gen: number; rise: boolean };
 
 /**
  * The line a collapsed panel said it holds (`PanelSummaryLine`), in its
@@ -25,29 +26,31 @@ type Shown = { line: PanelSummaryLine; gen: number };
  * (a dot in its tone, the lead in mono, the words cut with an ellipsis),
  * as a button that opens the panel. Resting the pointer reads it whole.
  *
- * The line it shows on mounting is already there, so it rests; a newer one
+ * The line shown on mounting rests. An ordinary update with new words
  * rises in over `--dur-med` while the one it replaces lifts out over
  * `--dur-fast`. Each holds the header `SAID_LINE_DWELL_MS`, and a burst
  * keeps only its newest `SAID_LINE_QUEUE_KEEP`. Under reduced motion the
- * shared rule zeroes both durations, so every move is a cut.
+ * shared rule zeroes both durations, so every move is a cut. When the
+ * selected project changes, built-in Activity holds the shown line still
+ * until the matching reply replaces or clears it without animation.
  *
- * Each line is a new element, so a line that holds focus hands it to the
- * one replacing it: a person who tabbed to the line keeps their place, and
- * a key pressed on it reaches the newer line, in the same commit that
- * removed the old one. Whether it held focus is read in that commit, as the
- * old line leaves, not when the swap was scheduled: React draws the swap a
- * task later, and a Shift+Tab can land on the old line in between.
+ * A replacement row takes keyboard focus if the old row held it. This
+ * check runs as the old row leaves, not when the swap was scheduled:
+ * React draws the swap a task later, and Shift+Tab can land on the old row
+ * in between.
  */
 export function SaidLine({
   line,
+  transition,
   panelTitle,
   onOpen,
 }: {
   line: PanelSummaryLine;
+  transition?: LineTransition;
   panelTitle: string;
   onOpen: () => void;
 }) {
-  const [shown, setShown] = useState<Shown>({ line, gen: 0 });
+  const [shown, setShown] = useState<Shown>({ line, gen: 0, rise: false });
   const [outgoing, setOutgoing] = useState<Shown | null>(null);
   const queue = useRef<PanelSummaryLine[]>([]);
   const shownRef = useRef(shown);
@@ -60,8 +63,32 @@ export function SaidLine({
   const latest = useRef(line);
   latest.current = line;
   const said = lineKey(line);
+  const lastTransition = useRef(transition);
+  useLayoutEffect(() => {
+    const firstAnswer = typeof transition === "number" && transition !== lastTransition.current;
+    lastTransition.current = transition;
+    if (transition !== "hold" && !firstAnswer) return;
+    window.clearTimeout(pump.current);
+    pump.current = undefined;
+    queue.current = [];
+    setOutgoing(null);
+    const before = shownRef.current;
+    const newWords = lineKey(line) !== lineKey(before.line);
+    if (newWords) lastShownAt.current = Date.now();
+    if (line === before.line && !before.rise) return;
+    const settled = { line, gen: before.gen + Number(newWords), rise: false };
+    shownRef.current = settled;
+    setShown(settled);
+  }, [line, transition]);
+  useLayoutEffect(() => {
+    if (typeof transition === "number" && shown === shownRef.current)
+      panelRail.noteActivityPaint(transition, shown.line);
+  }, [shown, transition]);
+  const activity = transition !== undefined;
+  useLayoutEffect(() => (activity ? panelRail.forgetActivityPaint : undefined), [activity]);
 
   useEffect(() => {
+    if (transition === "hold") return;
     const last = queue.current.at(-1) ?? shownRef.current.line;
     if (lineKey(last) === said) return;
     queue.current = [...queue.current, latest.current].slice(-SAID_LINE_QUEUE_KEEP);
@@ -70,7 +97,7 @@ export function SaidLine({
       const upcoming = queue.current.shift();
       if (!upcoming) return;
       const replaced = shownRef.current;
-      const entering = { line: upcoming, gen: replaced.gen + 1 };
+      const entering = { line: upcoming, gen: replaced.gen + 1, rise: true };
       shownRef.current = entering;
       lastShownAt.current = Date.now();
       setOutgoing(replaced);
@@ -81,7 +108,7 @@ export function SaidLine({
       const wait = Math.max(0, lastShownAt.current + SAID_LINE_DWELL_MS - Date.now());
       pump.current = window.setTimeout(next, wait);
     }
-  }, [said]);
+  }, [said, transition]);
   useEffect(() => () => window.clearTimeout(pump.current), []);
 
   return (
@@ -98,7 +125,7 @@ export function SaidLine({
       <Row
         key={`in-${shown.gen}`}
         line={shown.line}
-        entering={shown.gen > 0}
+        entering={shown.rise}
         handOff={handOff}
         panelTitle={panelTitle}
         onOpen={onOpen}
@@ -126,8 +153,6 @@ function Row({
   onLeft?: () => void;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
-  // One move per row, as it mounts: it enters or leaves once.
-  const move = useRef(leaving ? "leave" : entering ? "enter" : null);
   const left = useRef(onLeft);
   // React runs a removed row's cleanup before it takes the row's button out
   // of the page, and the new row's layout effect later in the same commit:
@@ -147,16 +172,15 @@ function Row({
   }, [handOff]);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || move.current === null) return;
-    const leave = move.current === "leave";
-    const duration = motionToken(el, leave ? "--dur-fast" : "--dur-med");
+    if (!el || (!entering && !leaving)) return;
+    const duration = motionToken(el, leaving ? "--dur-fast" : "--dur-med");
     if (duration <= 0) {
-      if (leave) left.current?.();
+      if (leaving) left.current?.();
       return;
     }
     const rise = motionToken(el, "--move-stack");
     const motion = el.animate(
-      leave
+      leaving
         ? [
             { opacity: 1, transform: "none" },
             { opacity: 0, transform: `translateY(${-rise / 2}px)` },
@@ -167,37 +191,42 @@ function Row({
           ],
       { duration, easing: motionEase(el), fill: "both" },
     );
-    if (leave)
+    if (leaving)
       motion.finished.then(
         () => left.current?.(),
         () => {},
       );
     return () => motion.cancel();
-  }, []);
+  }, [entering, leaving]);
   const words = line.lead ? `${line.lead} ${line.line}` : line.line;
   const lineFit = useOverflowTitle(leaving || line.feed ? undefined : words);
   const quiet = useRef(false);
-  const held = useRef<ReturnType<typeof taskPeek.get>>(null);
-  const rest = (node: HTMLElement | null) => {
-    const page = ref.current?.closest<HTMLElement>("[data-side-panel]");
-    if (!page || !line.feed || leaving) return;
-    if (!node) {
-      if (held.current && taskPeek.get() === held.current) taskPeek.release(page);
-      held.current = null;
-      return;
-    }
-    if (quiet.current) return;
-    const { top, right, bottom, left } = node.getBoundingClientRect();
-    peekFeedLine({ line: line.feed, box: { top, right, bottom, left } }, page, null);
-    held.current = taskPeek.get();
-  };
-  useEffect(() => {
-    const page = ref.current?.closest<HTMLElement>("[data-side-panel]");
-    return () => {
-      if (line.feed && page && held.current && taskPeek.get() === held.current)
-        taskPeek.release(page);
-    };
-  }, [line.feed]);
+  const held = useRef<ReturnType<typeof peekFeedLine>>(null);
+  const release = useCallback(() => {
+    const peek = held.current;
+    held.current = null;
+    if (peek && taskPeek.get() === peek) taskPeek.release(peek.page);
+  }, []);
+  const rest = useCallback(
+    (node: HTMLElement | null) => {
+      if (!node || !line.feed) return release();
+      const page = node.closest<HTMLElement>("[data-side-panel]");
+      if (!page || leaving || quiet.current) return;
+      const { top, right, bottom, left } = node.getBoundingClientRect();
+      held.current = peekFeedLine(
+        { line: line.feed, box: { top, right, bottom, left } },
+        page,
+        null,
+      );
+    },
+    [leaving, line.feed, release],
+  );
+  useLayoutEffect(() => {
+    const peek = held.current;
+    if (!peek || taskPeek.get() !== peek) return;
+    if (!line.feed || !peek.line || !sameRecordedFeedLine(line.feed, peek.line)) rest(ref.current);
+  }, [line.feed, rest]);
+  useLayoutEffect(() => release, [release]);
   return (
     <button
       ref={ref}

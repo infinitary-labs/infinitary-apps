@@ -190,7 +190,8 @@ export default function ActivityPanel({ reads, asks, rail, point, view }: PanelP
   // string, so a board push that moves no project filters nothing again.
   const [projects, setProjects] = useState<readonly PanelProject[] | null>(null);
   useEffect(() => reads.subscribe("tasks.board", (board) => setProjects(board.projects)), [reads]);
-  const focusKey = focusedKeyOf(projects, view.focusedProjectId);
+  const under = view.focusedProjectId;
+  const focusKey = focusedKeyOf(projects, under);
   const lines = useMemo(
     () => (allLines === null ? null : linesInFocus(allLines, focusKey)),
     [allLines, focusKey],
@@ -242,7 +243,8 @@ export default function ActivityPanel({ reads, asks, rail, point, view }: PanelP
 
   const newest = lines?.at(-1) ?? null;
   useEffect(() => {
-    if (!rail || lines === null) return;
+    // A new selection does not have an answer until the board can resolve its project key.
+    if (!rail || lines === null || (under !== null && focusKey === null)) return;
     if (newest === null) {
       rail.summarize([{ text: "quiet" }]);
       return;
@@ -256,7 +258,7 @@ export default function ActivityPanel({ reads, asks, rail, point, view }: PanelP
       },
       { text: feedRelativeAge(newest.at, now) },
     ]);
-  }, [rail, lines, newest, now]);
+  }, [rail, lines, newest, now, under, focusKey]);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(timer);

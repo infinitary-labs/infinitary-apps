@@ -1,5 +1,10 @@
 import { feedLineSchema } from "@shared/feed";
-import { PANEL_DRAFT_MAX, type PanelPoint, type PanelView } from "@shared/personal/contracts";
+import {
+  PANEL_DRAFT_MAX,
+  type PanelFeedLine,
+  type PanelPoint,
+  type PanelView,
+} from "@shared/personal/contracts";
 import { pointNeedsBoardMessage } from "@shared/personal/manifest";
 import {
   PANEL_DRAFT_ACTION,
@@ -19,7 +24,7 @@ import { pluginHost } from "./host";
 import { useLitTaskId } from "./point/litTask";
 import { openTask } from "./point/openTask";
 import { beginPointing, offersSettingsSection, settingsPlaceState } from "./point/settingsPlace";
-import { taskPeek } from "./point/taskPeek";
+import { type PanelPeek, taskPeek } from "./point/taskPeek";
 import { boardOnScreen, feedOnScreen, searchedTask, searchedTaskByKey } from "./reads/appExecutor";
 
 /**
@@ -257,32 +262,41 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
   };
 }
 
+export function sameRecordedFeedLine(a: PanelFeedLine, b: PanelFeedLine): boolean {
+  return (
+    a.at === b.at &&
+    a.text === b.text &&
+    a.kind === b.kind &&
+    a.taskKey === b.taskKey &&
+    a.event === b.event
+  );
+}
+
 /** Host chrome and a panel's checked pointing share the same recorded-line lookup. */
 export function peekFeedLine(
   peek: Parameters<PanelPoint["peekLine"]>[0],
   page: HTMLElement,
   pageFrame: HTMLIFrameElement | null,
-): void {
+): PanelPeek | null {
   const asked = peek?.line;
-  const line =
-    asked &&
-    feedOnScreen().find(
-      (row) =>
-        row.at === asked.at &&
-        row.text === asked.text &&
-        row.kind === asked.kind &&
-        row.taskKey === asked.taskKey &&
-        row.event === asked.event,
-    );
+  const line = asked && feedOnScreen().find((row) => sameRecordedFeedLine(row, asked));
   if (!line || !peek) {
     taskPeek.release(page);
-    return;
+    return null;
   }
   const task =
     line.taskKey &&
     (boardOnScreen()?.tasks.find((row) => row.key === line.taskKey) ??
       searchedTaskByKey(line.taskKey));
   taskPeek.set({ taskId: task ? task.id : null, line, box: peek.box, page, pageFrame });
+  const shown = taskPeek.get();
+  return shown &&
+    "page" in shown &&
+    shown.page === page &&
+    shown.pageFrame === pageFrame &&
+    shown.line === line
+    ? shown
+    : null;
 }
 
 /**

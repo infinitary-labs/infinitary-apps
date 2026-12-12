@@ -134,10 +134,13 @@ function FramePanel({
   // The keys its commands have now, a new value only when one changed.
   const keysKey = JSON.stringify(frameKeys(state));
   const keys = useMemo(() => JSON.parse(keysKey) as PanelProps["keys"], [keysKey]);
-  const collapsed = cardId === null && frameRail(state, bridge).collapsed;
+  const collapsed =
+    cardId === null && (state as { collapsed?: unknown } | null)?.collapsed === true;
+  const activitySummaryAction = (state as { activitySummaryAction?: string } | null)
+    ?.activitySummaryAction;
   const rail = useMemo(
-    () => (cardId === null ? frameRail({ collapsed }, bridge) : undefined),
-    [cardId, collapsed, bridge],
+    () => (cardId === null ? frameRail({ collapsed, activitySummaryAction }, bridge) : undefined),
+    [cardId, collapsed, activitySummaryAction, bridge],
   );
   const onRail = cardId === null;
   return (

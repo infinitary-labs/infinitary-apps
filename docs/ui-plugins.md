@@ -293,8 +293,11 @@ Auto-height panel documents leave vertical scrolling to the host from birth, pre
 A Tier-2 panel's frame paints its own data over the bridge; what the host needs to know is only whether there is anything to show, because a hidden panel takes no width and an empty rail is zero-width.
 The host no longer reads a panel's data to decide: a panel whose manifest says `presence: { "code": true }` starts off its rail, its page running, until its own code says `rail.show(true)` ("A collapsed panel speaks for itself" below), so its own subscription is the one read.
 The Tasks panel says it while the board has a row it would list; Activity declares no presence and is always docked - the dock is present and collapsed on a fresh window, its collapsed header reading its title and `quiet` until the first line (`79a59c2`, `af06b16`; captain-confirmed 2026-09-19; `tests/e2e/side-rails.spec.ts` pins it).
-From the first line on, the collapsed header shows the newest line in the title's place, with its age at the right, and keeps it until a newer one comes, after a relaunch too (FI3-1223; the captain approved the plan of FI3-1222: "when there is a line shown, can we remove the "ACTIVITY" prefix?").
-Every line shows there, the captain's own included.
+In a steady project selection, the collapsed header shows new updates in the title's place, with their age at the right.
+It includes the captain's lines and keeps the latest update across a relaunch.
+When you switch projects, Activity holds the displayed line still until it can answer for that selection.
+The first answer replaces it without animation: the latest update for the selection, or the title and `quiet` if there is none.
+Replies for earlier selections do not update the header or More.
 
 The host's own panels carry no attribution: `registerPlugin(manifest, bindings, { firstParty: true })` marks the built-in plugin, and `SidePanelChrome` renders the title alone for it.
 Every other plugin is attributed by its manifest name, as D5 rule 4 says.
@@ -686,7 +689,8 @@ Every panel of the one shape keeps its body mounted while its dock is collapsed 
   The line takes the title's place while it shows (`SaidLine.tsx`, `[data-panel-summary-line]`), drawn as the activity feed draws a row: a dot in its tone, the lead in mono, the words cut with an ellipsis, the short parts after it at the right.
   The section keeps its title as its name, and the chevron still reads Expand and the title.
   The line is a button named Open and the title, the whole line its description, so resting the pointer reads it whole and a click or Enter opens the panel.
-  A line with new words rises in over `--dur-med` by `--move-stack` while the one it replaces lifts out over `--dur-fast`; each holds the header at least 0.7 seconds and a burst keeps its newest two, the removed whisper's timing (`git show 2044d5ca^:src/renderer/src/app/wisp.ts`).
+  An ordinary update with new words rises in over `--dur-med` by `--move-stack` while the line it replaces lifts out over `--dur-fast`; each holds the header at least 0.7 seconds and a burst keeps its newest two, the removed whisper's timing (`git show 2044d5ca^:src/renderer/src/app/wisp.ts`).
+  A project switch is not new activity: [Activity's first answer for that selection](#a-side-panel-on-the-frame-vehicle) replaces the header without animation.
   The line on mounting rests, and reduced motion makes both moves a cut.
   A line that holds focus as a newer one replaces it hands focus to the newer line, read as the old line leaves in the commit that draws the swap, so a Shift+Tab that lands on it while the swap waits to draw keeps its place (`tests/browser/collapsed-line-focus-swap.test.tsx`).
 - `rail.show(shown, why?)`: only a panel whose `presence` is `{ "code": true }` decides; it starts off its rail until it says `show(true)`, and off it, its section stays in the rail, `hidden`, its page running.

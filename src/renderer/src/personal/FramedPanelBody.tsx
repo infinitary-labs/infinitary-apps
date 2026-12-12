@@ -19,6 +19,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { usePanelKeys } from "../app/keyHints";
+import { projectFocus, useProjectFocus } from "../app/projectFocus";
 import { useShellStore } from "../app/store";
 import type { PanelCardBodyProps, PanelSource } from "../plugins/contributions";
 import { FrameMount, PANEL_UNRESPONSIVE_LINE } from "../plugins/frames/FrameMount";
@@ -344,9 +345,30 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
   const collapsed = usePanelCollapsed(id) && !draft;
   // The keys its commands have now; a draft's commands reach nothing, so it has none.
   const keys = usePanelKeys(draft ? null : id);
+  const { visit } = useProjectFocus();
+  const activity = source === "builtin" && id === "activity";
+  // The visit rides the action name, leaving the full value limit to the summary.
+  const activitySummaryAction = activity ? `rail.summarize:${visit}` : undefined;
+  const actions = useMemo(
+    () =>
+      activitySummaryAction
+        ? page.actions.map((action) =>
+            action === "rail.summarize" ? activitySummaryAction : action,
+          )
+        : page.actions,
+    [activitySummaryAction, page.actions],
+  );
   const state = useMemo(
-    () => ({ asks: asks.counts, askedBy: asks.via, focus, view, collapsed, keys }),
-    [asks, focus, view, collapsed, keys],
+    () => ({
+      asks: asks.counts,
+      askedBy: asks.via,
+      focus,
+      view,
+      collapsed,
+      keys,
+      activitySummaryAction,
+    }),
+    [asks, focus, view, collapsed, keys, activitySummaryAction],
   );
   return (
     <div
@@ -364,8 +386,16 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
           pluginId,
           reads: grants.reads,
           grant: grants.grant,
-          actions: page.actions,
-          onAction: (actionId, value) => page.onAction(actionId, value),
+          actions,
+          onAction: (actionId, value) => {
+            if (activity && actionId.startsWith("rail.summarize")) {
+              const current = projectFocus.state().visit;
+              if (actionId === `rail.summarize:${current}`)
+                panelRail.summarize(drawn, value, current);
+              return undefined;
+            }
+            return page.onAction(actionId, value);
+          },
           store,
           state,
           onBorn: () => setBorn(true),

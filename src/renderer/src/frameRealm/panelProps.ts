@@ -287,13 +287,15 @@ export function frameRail(
   bridge: FrameBridgeApi,
   warn: (...args: unknown[]) => void = (...args) => console.warn(...args),
 ): PanelRail {
-  const collapsed = (state as { collapsed?: unknown } | null)?.collapsed === true;
+  const view = state as { collapsed?: unknown; activitySummaryAction?: string } | null;
+  const scoped = view?.activitySummaryAction;
   return {
-    collapsed,
+    collapsed: view?.collapsed === true,
     summarize: (parts) => {
-      bridge
-        .action("rail.summarize", parts)
-        .catch((error: unknown) => warn("rail.summarize:", error));
+      bridge.action(scoped ?? "rail.summarize", parts).catch((error: { code?: unknown }) => {
+        // The host withdraws Activity's old action when the selection moves.
+        if (!scoped || error.code !== "action_not_declared") warn("rail.summarize:", error);
+      });
     },
     show: (shown, why) => {
       bridge

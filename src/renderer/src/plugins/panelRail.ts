@@ -2,6 +2,7 @@ import { feedLineSchema } from "@shared/feed";
 import type { PanelRail, PanelSummaryLine, PanelSummaryPart } from "@shared/personal/contracts";
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
+import { projectFocus } from "../app/projectFocus";
 
 /**
  * A panel on its rail, from its own code (FI3-1014 piece 5; the captain's
@@ -70,8 +71,14 @@ export function summaryLine(summary: readonly PanelSummaryPart[]): PanelSummaryL
   return summary.find((part): part is PanelSummaryLine => "line" in part) ?? null;
 }
 
+/** A visit cuts on its first answer only; the default is the ordinary news queue. */
+export type LineTransition = "hold" | number | undefined;
+
+type ActivityAnswer = { visit: number; painted?: PanelSummaryLine };
+
 export type RailSaid = {
   summary: PanelSummaryPart[] | null;
+  activity?: ActivityAnswer | undefined;
   /** Whether a panel whose own code decides is on its rail; undefined until it says. */
   shown: boolean | undefined;
   /** Off its rail, why, in its own words; null when it said none. */
@@ -108,15 +115,45 @@ export const panelRail = {
   get(panel: string): RailSaid {
     return said.get(panel) ?? NOTHING_SAID;
   },
+  header(
+    said: RailSaid,
+    visit?: number,
+  ): {
+    summary: RailSaid["summary"];
+    transition: LineTransition;
+  } {
+    if (visit === undefined) return { summary: said.summary, transition: undefined };
+    if (said.activity?.visit === visit) return { summary: said.summary, transition: visit };
+    const painted = said.activity?.painted;
+    if (!painted) return { summary: said.summary, transition: "hold" };
+    const parts = said.summary ?? [];
+    const summary = summaryLine(parts)
+      ? parts.map((part) => ("line" in part ? painted : part))
+      : [painted];
+    return { summary, transition: "hold" };
+  },
+  noteActivityPaint(visit: number, line: PanelSummaryLine): void {
+    const activity = panelRail.get("activity").activity;
+    if (activity?.visit === visit && activity.painted !== line)
+      write("activity", { activity: { visit, painted: line } });
+  },
+  forgetActivityPaint(): void {
+    const activity = panelRail.get("activity").activity;
+    // A dock moved while Activity is answering keeps the painted line, not queued news.
+    if (activity?.painted && activity.visit === projectFocus.state().visit)
+      write("activity", { activity: { visit: activity.visit } });
+  },
   /** What the panel holds, checked like any input from a panel. */
-  summarize(panel: string, parts: unknown): void {
+  summarize(panel: string, parts: unknown, visit?: number): void {
     const parsed = summarySchema.safeParse(parts);
     if (!parsed.success) {
       throw new Error(
         `rail.summarize: at most ${PANEL_SUMMARY_PARTS_MAX} parts of at most ${PANEL_SUMMARY_TEXT_MAX} characters, one of them may be a line of at most ${PANEL_SUMMARY_LINE_MAX}, or null`,
       );
     }
-    write(panel, { summary: parsed.data });
+    const previous = panelRail.get(panel).activity;
+    const activity = visit === undefined ? undefined : { ...previous, visit };
+    write(panel, { summary: parsed.data, activity });
   },
   /**
    * Shows or hides a panel whose own code decides, and off its rail, why;

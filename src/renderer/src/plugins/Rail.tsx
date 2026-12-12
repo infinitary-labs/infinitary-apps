@@ -11,6 +11,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useProjectFocus } from "../app/projectFocus";
 import { FOOT_COUNT, HEADER_COUNT, HEADERS_ONLY } from "../app/promptFoot";
 import { RowMenu } from "../design/core/RowMenu";
 import { focusWithRing } from "../design/focus";
@@ -24,7 +25,13 @@ import { askToRemovePanel } from "./PanelRemoveBar";
 import { pushPanelFocus } from "./panelCards";
 import { pressPanel, promptRemoveZone, railTargets, railZones, shownOnRail } from "./panelDrag";
 import { isPanelRemoveKey, PANEL_MOVE_KEYS, PANEL_REMOVE_KEYS, panelStepOf } from "./panelMoveKeys";
-import { panelRail, type RailSaid, summaryLine, useRailSaid } from "./panelRail";
+import {
+  type LineTransition,
+  panelRail,
+  type RailSaid,
+  summaryLine,
+  useRailSaid,
+} from "./panelRail";
 import { removablePanel } from "./panelRemoveQuestion";
 import { railFolds, useRailFolds } from "./railFolds";
 import { headersOnlyRoom, heldByLift, type RailRoom, railRoom } from "./railRoom";
@@ -55,6 +62,7 @@ export function Rail({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const layout = useRailLayout();
+  const { visit } = useProjectFocus();
   const [, setSaidVersion] = useState(0);
   useEffect(() => panelRail.subscribe(() => setSaidVersion((version) => version + 1)), []);
   // The ladder's folds live in one store, which the window's answer about
@@ -168,6 +176,7 @@ export function Rail({
           key={panel.id}
           panel={panel}
           theme={theme}
+          activityVisit={panel.firstParty && panel.id === "activity" ? visit : undefined}
           folded={room.folded.has(panel.id)}
           held={room.held?.has(panel.id) === true}
           overflow={room.hidden.has(panel.id)}
@@ -233,12 +242,14 @@ function focusPanelFrame(id: string): void {
 function PanelMount({
   panel,
   theme,
+  activityVisit,
   folded,
   held,
   overflow,
 }: {
   panel: SidePanelContribution;
   theme: FrameTheme;
+  activityVisit: number | undefined;
   folded: boolean;
   held: boolean;
   overflow: boolean;
@@ -267,7 +278,8 @@ function PanelMount({
   const said = useRailSaid(panel.id);
   const speaks = panel.rail !== undefined;
   const offRail = panel.rail?.decides === true && said.shown !== true;
-  const summary = collapsed && speaks ? said.summary : null;
+  const { summary, transition } = panelRail.header(said, activityVisit);
+  const compact = collapsed && speaks ? summary : null;
   const toggle = () => {
     setReveal(true);
     if (folded) railStore.expand(panel.id);
@@ -350,11 +362,16 @@ function PanelMount({
       collapsed={collapsed}
       onToggleCollapsed={toggle}
       compact={
-        summary ? (
-          <SaidSummary summary={summary} panelTitle={panel.title} onOpen={toggle} />
+        compact ? (
+          <SaidSummary
+            summary={compact}
+            transition={transition}
+            panelTitle={panel.title}
+            onOpen={toggle}
+          />
         ) : undefined
       }
-      compactReplacesTitle={summary !== null && summaryLine(summary) !== null}
+      compactReplacesTitle={compact !== null && summaryLine(compact) !== null}
       headerTool={
         panel.header?.length ? (
           <PanelHeaderButtons panel={panel} collapsed={collapsed} />
@@ -419,10 +436,12 @@ function TemplatePanelBody({
  */
 function SaidSummary({
   summary,
+  transition,
   panelTitle,
   onOpen,
 }: {
   summary: NonNullable<RailSaid["summary"]>;
+  transition: LineTransition;
   panelTitle: string;
   onOpen: () => void;
 }) {
@@ -431,7 +450,7 @@ function SaidSummary({
   if (!line) return <SaidParts parts={parts} fit />;
   return (
     <>
-      <SaidLine line={line} panelTitle={panelTitle} onOpen={onOpen} />
+      <SaidLine line={line} transition={transition} panelTitle={panelTitle} onOpen={onOpen} />
       {parts.length > 0 && (
         <SaidParts
           parts={parts}

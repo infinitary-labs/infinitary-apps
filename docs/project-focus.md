@@ -49,7 +49,8 @@ A project with nothing waiting, nothing working and nothing idle reads dimmer.
 - The first mate hears the filter with every message the captain sends (below).
 - Activity lists only the lines about the focused project's tasks and the lines about no task: the captain's own turns, the first mate's and the app's (the captain's answer to INF-1091's question 3, "Hide them while focus is on").
   A line's task key says its project, because a task's key starts with its project's key and a project's key never changes, so a line about a task the board no longer lists follows the same rule (`linesInFocus`).
-  Collapsed, its header shows the newest line it keeps.
+  Collapsed, its header keeps the displayed line still when you switch projects, then shows the newest line for the new selection or returns to the title if there is none.
+  The first answer for a selection appears without animation, and a reply for an earlier selection does not update the header or More.
 - The card stack holds other projects' cards back (below).
 - The Conversation card and the strip above the message box show only the rounds about the focused project and those about no project (below, "The conversation").
 - Every project still notifies.

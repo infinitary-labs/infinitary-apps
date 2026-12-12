@@ -1590,8 +1590,10 @@ declare module "@infinitary/contracts" {
    * The newest thing a collapsed panel holds, as one line that takes its
    * title's place in the header: a dot in the line's tone, a short lead in
    * mono (a task's key), then the words, cut where the header runs out and
-   * read whole while the pointer rests on them. A new line rises in and the
-   * one it replaces lifts out; a click on it, or Enter, opens the panel.
+   * read whole while the pointer rests on them. An ordinary update with new
+   * words rises in as the old line lifts out. The built-in Activity panel
+   * replaces the line without animation when it answers a project switch.
+   * A click on the line, or Enter, opens the panel.
    */
   export type PanelSummaryLine = {
     /** The words, at most 500 characters. */

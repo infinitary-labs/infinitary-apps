@@ -44,16 +44,20 @@ function forgeAnswering(answer: (call: Call) => Response) {
 const notFound = () => Response.json({ message: "404 Not Found" }, { status: 404 });
 
 describe("the merges a GitLab project allows", () => {
-  // GitLab's four squash settings, as a project's `squash_option` answers them.
+  // The squash setting and merge method a project's own answer carries.
   it.each([
-    ["default_off", { squash: true, rebase: false, merge: true }],
-    ["default_on", { squash: true, rebase: false, merge: true }],
-    ["always", { squash: true, rebase: false, merge: false }],
-    ["never", { squash: false, rebase: false, merge: true }],
-  ])("reads squash setting %s as %j", async (squash_option, ways) => {
+    ["default_off", "merge", { squash: true, rebase: false, merge: true }],
+    ["default_on", "merge", { squash: true, rebase: false, merge: true }],
+    ["always", "merge", { squash: true, rebase: false, merge: false }],
+    ["never", "merge", { squash: false, rebase: false, merge: true }],
+    ["default_off", "rebase_merge", { squash: true, rebase: true, merge: true }],
+    ["default_off", "ff", { squash: true, rebase: true, merge: false }],
+    ["never", "ff", { squash: false, rebase: true, merge: false }],
+    ["always", "ff", { squash: true, rebase: false, merge: false }],
+  ])("reads squash setting %s with merge method %s as %j", async (squash_option, merge_method, ways) => {
     const { forge } = forgeAnswering(({ path }) =>
       path === API
-        ? Response.json({ id: 7, path_with_namespace: "acme/meter", squash_option })
+        ? Response.json({ id: 7, path_with_namespace: "acme/meter", squash_option, merge_method })
         : notFound(),
     );
     expect(await forge.mergeWays()).toEqual(ways);

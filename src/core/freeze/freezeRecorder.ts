@@ -111,9 +111,10 @@ const schedulingSchema = z.object({
 
 /**
  * The newest time the computer slept before or during a stall, as the
- * watchdog saw it: its wall clock ran on while its monotonic clock, which
- * stops while the computer sleeps, did not. A clock set by hand reads the
- * same way.
+ * watchdog saw it: it went the freeze line without running, its own work
+ * aside, or its wall clock ran on past its monotonic clock by the line, and
+ * the system recorded a wake inside that pause. On Linux a clock set forward
+ * by hand reads the same way.
  */
 const sleepSchema = z.object({
   wokeAt: z.string(),
@@ -160,7 +161,9 @@ const frameSchema = z.object({
  * spent under half the stall on its own processor, so it was waiting on
  * something outside JavaScript and the names were read after the wait;
  * `late`, the names were read only after the stall had ended, from code that
- * ran later.
+ * ran later. `waking` says it began as the computer woke from sleep, before
+ * the main thread had beaten again: the process still waking, which the
+ * tally counts as no freeze.
  */
 export const freezeLineSchema = z.object({
   incidentId: z.string().optional(),
@@ -175,6 +178,7 @@ export const freezeLineSchema = z.object({
   captureRequestedAt: z.string().optional(),
   capturedAt: z.string().optional(),
   uncertain: z.enum(["waited", "late"]).optional(),
+  waking: z.literal(true).optional(),
   // Optional for old records and processes with no windows to read.
   window: windowStateSchema.optional(),
   speed: speedSchema.optional(),
@@ -206,6 +210,7 @@ export const freezeIncidentSchema = z.union([
     build: sourceIdentitySchema.optional(),
     captureRequestedAt: z.string().optional(),
     capturedAt: z.string().optional(),
+    waking: z.literal(true).optional(),
     window: windowStateSchema.optional(),
     speed: speedSchema.optional(),
     step: stepSchema.optional(),
@@ -293,8 +298,14 @@ export class FreezeRecorder {
   private collections: GCProfiler | undefined;
   private write: ReturnType<typeof setInterval> | undefined;
   private stopSteps: (() => void) | undefined;
-  /** When the run's awake time was last added to the tally, on the monotonic clock. */
+  /** When the run's awake time was last added to the tally, on `awake`. */
   private ranUntil = 0;
+  /**
+   * The awake clock in milliseconds: the watchdog's, which leaves out every
+   * pause of the whole process, or with no watchdog the monotonic clock,
+   * which on a Mac runs on through sleep.
+   */
+  private awake: () => number = () => performance.now();
   private readonly memory: MemoryRecorder | undefined;
   /**
    * The speed probe's result, kept so neither the bundler nor V8 drops its
@@ -346,17 +357,19 @@ export class FreezeRecorder {
         if (ended.length) this.options.onVersionsEnded?.(ended);
       });
     };
+    const worker = takeWatchdog();
+    const awakeClock = new BigInt64Array(new SharedArrayBuffer(8));
+    this.awake = worker ? () => Number(Atomics.load(awakeClock, 0)) / 1e6 : () => performance.now();
     if (tally && !this.write) {
       tally.startRun();
       tally.flush();
-      this.ranUntil = performance.now();
+      this.ranUntil = this.awake();
       this.write = setInterval(() => {
         this.addRunning();
         tally.flush();
       }, TALLY_WRITE_MS);
       this.write.unref();
     }
-    const worker = takeWatchdog();
     if (!worker) {
       versionsEnded();
       return;
@@ -394,6 +407,7 @@ export class FreezeRecorder {
         passMaxLines: PASS_RECORD_MAX_LINES,
         childEnv: this.options.childEnv,
         beatClock,
+        awakeClock,
       },
     });
     // A run's end is always followed by a mark, so it rides with that mark.
@@ -490,7 +504,7 @@ export class FreezeRecorder {
   }
 
   private addRunning(): void {
-    const now = performance.now();
+    const now = this.awake();
     this.options.tally?.ran(now - this.ranUntil);
     this.ranUntil = now;
   }

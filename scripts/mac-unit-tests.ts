@@ -72,6 +72,8 @@ export const MAC_UNIT_FILES = [
   "tests/mac-app-launcher.test.ts",
   // ImageIO's conversion of the App Store's pictures (scripts/app-store-opaque.swift).
   "tests/app-store-pictures.test.ts",
+  // The freeze recorder's waking mark reads a Mac's kernel wake record.
+  "src/core/freeze/freezeRecorder.integration.test.ts",
   // The live Mac catalog retains its existing offline/opt-in behavior.
   "src/core/pi/piCatalogProbe.test.ts",
 ] as const;

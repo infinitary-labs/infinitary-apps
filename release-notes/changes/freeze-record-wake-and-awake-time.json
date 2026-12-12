@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "freeze-record-wake-and-awake-time",
+      "reason": "The alpha-only freeze recorder now marks a stall that begins as the computer wakes as waking and leaves it out of its per-version tally, and counts awake time with a clock that leaves sleep out on a Mac too; it changes the local diagnostic record and the counts the first mate hears, and nothing a person sees or does."
+    }
+  ]
+}

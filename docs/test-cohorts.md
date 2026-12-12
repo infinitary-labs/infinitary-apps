@@ -144,7 +144,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 
 | File | Depends on | Budget |
 | --- | --- | --- |
-| `src/core/freeze/freezeRecorder.integration.test.ts` | a worker thread watching the test's own main thread on the real clock, which the test holds busy and waiting, once after loading 30 MB of source | 10 s (Mac fastest per case 1.1 s, 1.4 s with the source) |
+| `src/core/freeze/freezeRecorder.integration.test.ts` | a worker thread watching the test's own main thread on the real clock, which the test holds busy and waiting, once after loading 30 MB of source; the two pause cases build the recorder with Vite and pause a disposable process for a second, one with a stand-in sysctl answering the Mac kernel's wake time | 10 s (Mac fastest per case 1.1 s, 1.4 s with the source); 15 s for each pause case (Mac fastest 2.6 s) |
 | `tests/scale-check.test.ts` | a record of the captain's size seeded through the app's writers (3,400 closed tasks, then 13,600), and the first mate, the crew's minute pass and the board read over it | 300 s (Mac fastest 33 s, on a loaded host) |
 | `tests/browser-fresh-home.test.ts` | the browser layer's fresh and seeded homes: a real core booted twice on throwaway folders, which asks a login shell for its search path and runs git | 5 s default (Linux check slowest case 0.40 s, Mac fastest per case 0.77 s) |
 | `tests/frame-lib.test.ts` | a Vite build of the frame realm's library under `NODE_ENV=development`, as `pnpm dev` starts it | 10 s (Mac fastest 2.0 s) |

@@ -38,7 +38,7 @@ const versionSchema = z.object({
   build: sourceIdentitySchema.optional(),
   /** Runs of this version the recorder started. */
   runs: z.number().int().nonnegative(),
-  /** Time those runs were awake, on the monotonic clock, which a sleeping computer stops. */
+  /** Time those runs were awake: the monotonic clock less every pause of the whole process, such as sleep. */
   runningMs: z.number().nonnegative(),
   /** Completed stalls, their time between heartbeats and their main thread processor time. */
   stalls: z.number().int().nonnegative(),
@@ -267,8 +267,14 @@ export class FreezeTally {
     if (ms > 0) this.send({ ran: ms });
   }
 
-  /** Counts one completed or recovered unfinished stall toward its own build's version. */
+  /**
+   * Counts one completed or recovered unfinished stall toward its own build's
+   * version. A completed stall marked `waking` is the computer still waking,
+   * no freeze; an unfinished one counts, since how it would have ended is
+   * unknown.
+   */
   add(line: FreezeIncident): void {
+    if ("wallMs" in line && line.waking) return;
     this.send({ add: line });
   }
 

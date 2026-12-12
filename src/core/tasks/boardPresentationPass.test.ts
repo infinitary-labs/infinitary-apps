@@ -269,6 +269,7 @@ describe("a card or load change's board update (INF-12309)", () => {
   });
 
   // Bounded check: every order of up to three changes from six kinds (258 orders).
+  // Each order builds a fresh world, so on a hosted Linux runner it outlasts vitest's 5 s default.
   it("equals a board built from nothing once the pass has run, after every order of up to three changes", async () => {
     const stale: string[] = [];
     for (const order of orders(3)) {
@@ -291,7 +292,7 @@ describe("a card or load change's board update (INF-12309)", () => {
       }
     }
     expect(stale).toEqual([]);
-  });
+  }, 60_000);
 
   it("covers every presentation source", () => {
     const sources: Record<PresentationSource, true> = {

@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "5d43118fa2735990"
+    "392a2df04b26948a"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -247,6 +247,9 @@ Việc gộp, bí mật, chi tiêu, đăng nhập và những sự đồng ý kh
 **Độ kỹ lưỡng** đặt mức độ kiểm tra công việc kỹ đến đâu: **Nhanh**, **Mặc định** hoặc **Cẩn thận**.
 Phần mô tả của một pull request chứa bản mô tả của thay đổi, không có dòng ẩn nào.
 Trên GitHub, một thay đổi **Cẩn thận** kết thúc phần mô tả bằng một bản ghi rà soát, được ẩn khỏi trang, chỉ khi các kiểm tra của dự án có đọc bản ghi đó.
+
+Khi một dự án trên GitHub hoặc GitLab có mẫu pull request trong các tệp của mình, một thủy thủ điền mẫu đó ở phía trên bản mô tả của thay đổi.
+Thủy thủ bỏ qua những câu hỏi mà bản mô tả đã trả lời và chỉ đánh dấu những ô đúng.
 
 **Công khai sự hỗ trợ của AI** được bật cho một dự án có các thay đổi đi qua pull request.
 Khi một thủy thủ rà soát pull request của người khác, bình luận nó đăng sẽ mở đầu bằng một dòng cho biết một thủy thủ của Infinitary đã viết bình luận đó.

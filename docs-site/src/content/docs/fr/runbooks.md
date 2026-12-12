@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "3e6642ea58927cab"
+    "3735004d0b1b7710"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -61,7 +61,7 @@ Six restent désactivées jusqu’à ce que vous les activiez : **Demandes de t
 **Nettoyage de l’ordinateur** n’est désactivée au départ que sur une nouvelle installation : si vous utilisiez déjà Infinitary, elle garde le réglage que vous aviez.
 
 - **Flux de travail courants** : la façon dont votre second aborde la planification, la construction, les corrections et les recherches.
-- **Jugement de livraison** : la façon dont les équipiers jugent les vérifications, les réparations et le moment où une modification est prête à fusionner, pour le travail qui passe par une demande de tirage.
+- **Jugement de livraison** : la façon dont les équipiers jugent les vérifications, les réparations et le moment où une modification est prête à fusionner et la façon dont sa description suit le modèle de demande de tirage du projet, pour le travail qui passe par une demande de tirage.
 - **Règles de test** : ce qu’il faut tester quand un équipier planifie ou modifie un projet.
 - **Niveaux de soin** : ce que chaque niveau demande à une modification : **Rapide**, **Par défaut** et **Minutieux**.
   Voir [Soin](/fr/tasks-and-crewmates/#rigor).

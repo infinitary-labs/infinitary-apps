@@ -959,6 +959,10 @@ The captain’s F26 choice made it so for a cancelled duplicate, and INF-4584 fo
 A check in another workflow or event still counts, and so does the latest run's own failure or cancellation, whatever passed before it.
 So a newer request at the version replaces every check it shares a name with: a retry there asks for the same selection again, or reruns the failed job, never a narrower one.
 While that later run has not created the check, it reads pending; the reading does not invent a successful check.
+Once every later run finished without a check of its name, the earlier check counts as it reads, with one exception: a cancelled check holds nothing once one of those later runs passed (INF-12323).
+GitHub names a matrix job it cancels before its list expands by its unexpanded template, such as `${{ (inputs.trigger || 'Manual request') }} · Android journeys (emulator; job ${{ matrix.number }}/${{ needs.request.outputs.count }})`, which no later run makes, so a workflow whose concurrency group cancels duplicate requests would otherwise hold a version every later request passed.
+A failed, timed-out or action-required check still needs a later check of its name, and only a later run that passed sets a cancelled check aside this way.
+GitLab reads only the newest pipeline on each ref and Bitbucket the newest status per key, so neither keeps an earlier run's check to decide.
 The reading identifies incomplete lists rather than inventing a check for a physical read limit.
 An empty hosted reading, or one where every check skipped, stays pending and watched until checks run or the crew records positive, exact-version absence evidence through `absentChecks`, with `pull` or, for the task's own pull request, alone (INF-1955: `CheckChangeTool.declareOwnAbsence` matches it to the pull request the task's branch holds, by number, branch and version, and stores it on an owned merge review).
 A declaration the record cannot match - no open pull request yet, another version, a host that runs no checks - is refused in words, never dropped; the merge card's checks hold names the declaration when an empty or all-skipped reading holds the card.

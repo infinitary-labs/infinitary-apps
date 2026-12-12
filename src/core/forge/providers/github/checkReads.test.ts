@@ -2,6 +2,7 @@ import { setCurrentLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { describe, expect, it } from "vitest";
 import { stub } from "../../../../../tests/helpers/githubForgeStub";
+import { checkSnapshotSummary } from "../../../../shared/checkSnapshot";
 
 describe("GitHub pull request check ownership (issue #89)", () => {
   it.each([true, false])(
@@ -152,4 +153,117 @@ describe("GitHub pull request check ownership (issue #89)", () => {
       );
     },
   );
+});
+
+describe("an earlier workflow run's checks", () => {
+  it("lets later passing runs decide a cancelled matrix check that kept its template name (INF-12323)", async () => {
+    // The Android workflow's runs at the stalled version as GitHub listed
+    // them: the workflow's concurrency cancelled two of three identical
+    // requests before their matrix expanded, and three later runs passed.
+    const head = "800210ea1e751e235d5896065f0b39c6d047f6a7";
+    const android = 440057129;
+    const [r388, r387, r384, r383, r382, r381] = [
+      132143973280, 132143530130, 132139068460, 132134971326, 132134960193, 132134949859,
+    ];
+    const runs: [number, string, number, number, string][] = [
+      [48880445153, "android · affected request", 388, r388, "success"],
+      [48880275467, "android", 387, r387, "success"],
+      [48878624471, "android", 384, r384, "success"],
+      [48877116974, "android", 383, r383, "success"],
+      [48877113114, "android", 382, r382, "cancelled"],
+      [48877109588, "android", 381, r381, "cancelled"],
+    ];
+    const template =
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: GitHub names a matrix job it cancelled before expanding it this way.
+      "${{ (inputs.trigger || 'Manual request') }} · Android journeys (emulator; job ${{ matrix.number }}/${{ needs.request.outputs.count }})";
+    const build = "Manual request · Android build, JVM tests and pictures (Linux)";
+    const choose = "Manual request · Choose the Android journeys (Linux)";
+    const journeys = (job: string) => `Manual request · Android journeys (emulator; job ${job})`;
+    const checkRuns: [number, string, string][] = [
+      [r388, journeys("1/4"), "success"],
+      [r388, journeys("2/4"), "success"],
+      [r388, journeys("3/4"), "success"],
+      [r388, journeys("4/4"), "success"],
+      [r388, build, "success"],
+      [r388, choose, "success"],
+      [r387, journeys("1/1"), "success"],
+      [r387, choose, "success"],
+      [r387, build, "success"],
+      [r384, journeys("1/1"), "success"],
+      [r384, build, "success"],
+      [r384, choose, "success"],
+      [r383, journeys("1/1"), "success"],
+      [r383, choose, "success"],
+      [r383, build, "success"],
+      [r382, template, "cancelled"],
+      [r382, choose, "cancelled"],
+      [r382, build, "cancelled"],
+      [r381, template, "cancelled"],
+      [r381, choose, "cancelled"],
+      [r381, build, "cancelled"],
+    ];
+    let latest: { status: string; conclusion: string | null } = {
+      status: "completed",
+      conclusion: "success",
+    };
+    let later = runs;
+    let checks = checkRuns;
+    const { forge } = await stub({
+      [`GET /repos/octo/meter/commits/${head}/check-runs`]: () => ({
+        json: {
+          total_count: checks.length,
+          check_runs: checks.map(([suite, name, conclusion]) => ({
+            name,
+            status: "completed",
+            conclusion,
+            check_suite: { id: suite },
+          })),
+        },
+      }),
+      [`GET /repos/octo/meter/commits/${head}/status`]: () => ({ json: { statuses: [] } }),
+      "GET /repos/octo/meter/actions/runs": () => ({
+        json: {
+          total_count: later.length,
+          workflow_runs: later.map(([id, name, run_number, check_suite_id, conclusion], at) => ({
+            id,
+            name,
+            run_number,
+            workflow_id: android,
+            event: "workflow_dispatch",
+            check_suite_id,
+            head_sha: head,
+            ...(at === 0 ? latest : { status: "completed", conclusion }),
+          })),
+        },
+      }),
+    });
+    const branch = "inf/repo-rule-android-journey-harness-and-phase-1-bd1b";
+    const read = async () => {
+      const facts = await forge.checks({ url: null, branch, headSha: head });
+      return checkSnapshotSummary({ headSha: head, ...facts, absenceDeclared: false });
+    };
+
+    // Run 388's six checks and run 387's single-job journeys; every other
+    // name a later run repeats is decided there.
+    expect(await read()).toMatchObject({ overall: "green", words: "7 passed" });
+
+    // While a later run is still going, the cancelled check waits for it.
+    latest = { status: "in_progress", conclusion: null };
+    expect((await read()).overall).toBe("pending");
+
+    // Only cancelled runs after it: no passing run stands behind the drop.
+    latest = { status: "completed", conclusion: "success" };
+    later = runs.slice(4);
+    checks = checkRuns.filter(([suite]) => suite === r382 || suite === r381);
+    expect(await read()).toMatchObject({ overall: "red", words: "3 cancelled" });
+
+    // A failure keeps holding: a later run that passed without its name decides nothing.
+    later = runs;
+    checks = checkRuns.map(([suite, name, conclusion]) =>
+      suite === r382 && name === template
+        ? ([suite, name, "failure"] as [number, string, string])
+        : ([suite, name, conclusion] as [number, string, string]),
+    );
+    expect(await read()).toMatchObject({ overall: "red", words: "7 passed · 1 failed" });
+  });
 });

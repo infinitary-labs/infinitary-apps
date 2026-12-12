@@ -443,8 +443,10 @@ export class GitHubChecks {
    * (captain F26), or a failed request retried by a new one (INF-4584), as a
    * rerun's newest attempt decides inside one run. While the later run has
    * not created that check it reads pending; finished without one, the
-   * earlier check counts as it reads. A check the app cannot place in a
-   * workflow run counts as it reads, facts preserved.
+   * earlier check counts as it reads, except a cancelled one once a later run
+   * passed: GitHub names a matrix job it cancelled before expanding by its
+   * unexpanded template, which no later run makes (INF-12323). A check the
+   * app cannot place in a workflow run counts as it reads, facts preserved.
    */
   private withoutSupersededRuns(
     runs: CheckRunJson[],
@@ -491,10 +493,14 @@ export class GitHubChecks {
       });
       if (decided) return [];
       // The later run holds no check of this name yet: pending until it
-      // does, and as it read if the later run finished without one.
-      return later.some((next) => next.status !== "completed")
-        ? [{ name: check.name, state: "pending" }]
-        : [check];
+      // does, and as it read if the later run finished without one. A run
+      // that passed must stand behind the drop: a later run cancelled before
+      // any job holds no check that would read red in its place.
+      if (later.some((next) => next.status !== "completed"))
+        return [{ name: check.name, state: "pending" }];
+      if (check.state === "cancelled" && later.some((next) => next.conclusion === "success"))
+        return [];
+      return [check];
     });
   }
 }

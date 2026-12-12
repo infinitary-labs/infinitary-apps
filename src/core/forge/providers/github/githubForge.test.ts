@@ -665,7 +665,13 @@ describe("GitHubForge", () => {
   });
 
   it("keeps the same-workflow/event boundaries of a later run's decision (captain F26, FI3-585, INF-4584)", async () => {
-    type Run = { id: number; workflow: number; event: string; status: string };
+    type Run = {
+      id: number;
+      workflow: number;
+      event: string;
+      status: string;
+      conclusion?: string;
+    };
     type Check = { name: string; status: string; conclusion: string | null; suite?: number };
     let workflowRuns: Run[] = [];
     let checks: Check[] = [];
@@ -691,6 +697,7 @@ describe("GitHubForge", () => {
               pull_requests: run.event === "pull_request" ? [{ number: 23 }] : [],
               run_number: run.id,
               status: run.status,
+              ...(run.conclusion ? { conclusion: run.conclusion } : {}),
               head_sha: "feedbeef",
             })),
           },
@@ -760,8 +767,16 @@ describe("GitHubForge", () => {
         { name: "workflow (run 42)", state: "pending" },
       ],
     });
-    // Finished without it, the cancellation still counts.
-    workflowRuns = [ci(42), ci(41)];
+    // Finished without it, the cancellation counts unless the later run
+    // passed (INF-12323); a failure always counts.
+    workflowRuns = [{ ...ci(42), conclusion: "cancelled" }, ci(41)];
+    expect((await read()).overall).toBe("red");
+    workflowRuns = [{ ...ci(42), conclusion: "success" }, ci(41)];
+    expect(await read()).toMatchObject({
+      overall: "green",
+      items: [{ name: "lint", state: "success" }],
+    });
+    checks = [check(41, "failure"), { name: "lint", status: "completed", conclusion: "success" }];
     expect((await read()).overall).toBe("red");
 
     // The latest run's cancellation or failure counts, whatever passed before it.

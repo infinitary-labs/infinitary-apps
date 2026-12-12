@@ -15,6 +15,8 @@ struct PhoneCrewScene: View {
     /// INF-2566: the scene's motion and drawing live on their own render thread; this view only hands it inputs.
     @State private var renderer = PhoneSceneRenderer()
     @State private var rosters = PhoneSceneRoster.Cache()
+    /// Counts the holds that ran out, so the scene reads its roster again though the board said nothing.
+    @State private var holdsEnded = 0
     @State private var visible = false
     @State private var preview: PhoneTask?
     @State private var computerPreview: String?
@@ -28,6 +30,7 @@ struct PhoneCrewScene: View {
     @State private var selectedCrew: String?
 
     var body: some View {
+        let _ = holdsEnded
         let roster = rosters.read(board: session.board, presence: session.computers, homeName: session.mac.name,
                                   inReach: session.contact == "in-reach", generation: session.sceneGeneration, revision: session.workRevision,
                                   grouping: session.crewGrouping, focus: session.projectFocus)
@@ -104,6 +107,11 @@ struct PhoneCrewScene: View {
                         .padding(PhoneTheme.space3)
                 }
             }
+        }
+        .task(id: roster.holdEnd) {
+            guard let end = roster.holdEnd else { return }
+            try? await Task.sleep(for: .seconds(max(0, end - Date.timeIntervalSinceReferenceDate)))
+            if !Task.isCancelled { holdsEnded += 1 }
         }
         .onAppear { visible = true; syncClock() }
         .onDisappear { visible = false; stopBrowsing(); syncClock(); CharacterCues.left(renderer.character) }

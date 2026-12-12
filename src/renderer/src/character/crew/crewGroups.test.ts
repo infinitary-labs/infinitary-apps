@@ -3,6 +3,7 @@ import type { FmEvent } from "@shared/events";
 import { describe, expect, it } from "vitest";
 import { ComputerOrbits, HOME_COMPUTER } from "./computers";
 import {
+  ACTIVE_HOLD_MS,
   builtInProject,
   type CrewGroupingInput,
   type GroupProject,
@@ -16,7 +17,9 @@ import { lightFrame, OUT_OF_FOCUS_LIGHT, restedLight } from "./focusLight";
 // project"), as the captain approved it on INF-6955: the middle ring holds the
 // only project of their own with crew, else the focused one; "the default
 // built-in projects should always stay with first mate"; an away computer's
-// crew keep its frozen group.
+// crew keep its frozen group. The order follows #398 as its maintainer
+// narrowed it on review: working projects' groups come first, held there five
+// minutes after they stop, and the middle rule stays as it is.
 
 const PROJECTS: GroupProject[] = [
   { id: "scratch", name: "Scratch", builtIn: true },
@@ -39,13 +42,14 @@ const input = (focus: string | null = null): CrewGroupingInput => ({
   projectOf: (id) => PROJECT_OF[id],
   focus,
 });
-const crewAt = (id: string) => ({
+const crewAt = (id: string, working = true) => ({
   id,
   computer: id.endsWith("-home") ? HOME_COMPUTER : id.endsWith("-studio") ? "studio" : "away-mac",
   away: id.endsWith("-away"),
+  working,
 });
 const groupsOf = (focus: string | null, ids: string[]) => {
-  const crew = ids.map(crewAt);
+  const crew = ids.map((id) => crewAt(id));
   const plan = groupPlanOf(input(focus), crew);
   if (!plan) throw new Error("Expected a plan");
   return {
@@ -73,7 +77,7 @@ describe("the group rule", () => {
       "scratch-studio",
       "workspace-home",
     ]);
-    expect(plan).toEqual({ middle: "website", groups: [] });
+    expect(plan).toEqual({ middle: "website", active: ["website"], groups: [] });
     expect(new Set(Object.values(groups))).toEqual(new Set([HOME_COMPUTER]));
   });
 
@@ -81,6 +85,7 @@ describe("the group rule", () => {
     const { plan, groups } = groupsOf(null, ["shop-home", "web-studio", "scratch-studio"]);
     expect(plan).toEqual({
       middle: null,
+      active: ["website", "shop"],
       groups: [
         { id: "project:website", name: "website" },
         { id: "project:shop", name: "shop" },
@@ -125,6 +130,48 @@ describe("the group rule", () => {
 
   it("groups by computer while the board names no projects", () => {
     expect(groupPlanOf({ ...input(), projects: [] }, [crewAt("web-home")])).toBeNull();
+  });
+});
+
+describe("working projects first", () => {
+  const more: GroupProject[] = [
+    ...PROJECTS,
+    { id: "docs", name: "docs", builtIn: false },
+    { id: "api", name: "api", builtIn: false },
+  ];
+  const byName = {
+    ...input(),
+    projects: more,
+    projectOf: (id: string) => PROJECT_OF[id] ?? id.split("-")[0],
+  };
+
+  it("puts working projects' groups before idle ones, each in the board's order", () => {
+    const plan = groupPlanOf(byName, [
+      crewAt("web-home", false),
+      crewAt("shop-home"),
+      crewAt("docs-studio", false),
+      crewAt("api-studio"),
+    ]);
+    expect(plan?.groups.map((group) => group.id)).toEqual([
+      "project:shop",
+      "project:api",
+      "project:website",
+      "project:docs",
+    ]);
+  });
+
+  it("keeps a held project in front, and an away computer's working crew put none there", () => {
+    const crew = [crewAt("web-home", false), crewAt("shop-home", false), crewAt("web-away")];
+    expect(groupPlanOf(input(), crew)?.active).toEqual([]);
+    expect(groupPlanOf(input(), crew, new Set(["shop"]))?.groups.map((g) => g.id)).toEqual([
+      "project:shop",
+      "project:website",
+    ]);
+  });
+
+  it("seats a lone project with crew with the first mate while its crew are idle", () => {
+    const plan = groupPlanOf(byName, [crewAt("web-home", false), crewAt("web-studio", false)]);
+    expect(plan).toEqual({ middle: "website", active: [], groups: [] });
   });
 });
 
@@ -376,6 +423,62 @@ describe("the stage grouped by project", () => {
     model.setGrouping(input("website"));
     expect(look("web-home")).toEqual({ group: HOME_COMPUTER, work: 0, wait: 1, batch: false });
     expect(look("web-studio")).toEqual({ group: HOME_COMPUTER, work: 0, wait: 1, batch: true });
+  });
+
+  const order = (model: ComputerOrbits) => model.clusters().map((cluster) => cluster.id);
+
+  it("keeps a project's group in front for five minutes after its last crewmate stops", () => {
+    const model = stage(["web-home", "web-studio", "shop-home"]);
+    model.update(1000);
+    model.setStatus("web-home", "idle");
+    // One crewmate of the project still works, so no hold starts.
+    expect(model.holdEnd()).toBeNull();
+    model.setStatus("web-studio", "idle");
+    expect(model.holdEnd()).toBe(1000 + ACTIVE_HOLD_MS);
+    model.update(ACTIVE_HOLD_MS);
+    expect(order(model)).toEqual([HOME_COMPUTER, "project:website", "project:shop"]);
+    model.update(1000 + ACTIVE_HOLD_MS);
+    expect(order(model)).toEqual([HOME_COMPUTER, "project:shop", "project:website"]);
+    expect(model.holdEnd()).toBeNull();
+  });
+
+  it("drops a project's hold when its crewmate works again", () => {
+    const model = stage(["web-home", "shop-home"]);
+    model.update(1000);
+    model.setStatus("web-home", "idle");
+    model.update(60_000);
+    model.setStatus("web-home", "working");
+    expect(model.holdEnd()).toBeNull();
+    model.update(2 * ACTIVE_HOLD_MS);
+    expect(order(model)).toEqual([HOME_COMPUTER, "project:website", "project:shop"]);
+  });
+
+  // A reduced-motion stage draws no further frames, so only the stage clock moves.
+  it("ends a run-out hold by the stage clock without a frame", () => {
+    let time = 0;
+    const model = new ComputerOrbits(0, Math.random, () => time);
+    for (const id of ["web-home", "shop-home"]) {
+      model.setPlacement(id, null);
+      model.spawn(id, "working", 0, true, "high");
+    }
+    model.settleBootRoster(0);
+    model.setGrouping(input());
+    model.setStatus("web-home", "idle");
+    time = ACTIVE_HOLD_MS - 1;
+    model.settleHolds();
+    expect(order(model)).toEqual([HOME_COMPUTER, "project:website", "project:shop"]);
+    time = ACTIVE_HOLD_MS;
+    model.settleHolds();
+    expect(order(model)).toEqual([HOME_COMPUTER, "project:shop", "project:website"]);
+  });
+
+  it("keeps a lone project's idle crew on the first mate's ring past the hold", () => {
+    const model = stage(["web-home", "web-studio"]);
+    model.setStatus("web-home", "idle");
+    model.setStatus("web-studio", "idle");
+    model.update(2 * ACTIVE_HOLD_MS);
+    expect(model.groupOf("web-home")).toBe(HOME_COMPUTER);
+    expect(model.groupOf("web-studio")).toBe(HOME_COMPUTER);
   });
 
   it("goes back to each computer's group when the switch turns off", () => {

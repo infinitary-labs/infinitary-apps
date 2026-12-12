@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "working-projects-first",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Working projects come first when the crew is grouped by project",
+      "body": "With Group crew animation by project on, the groups of projects with a crewmate working now come before the others, so they fill the first page. A project keeps that place for five minutes after its last crewmate stops.",
+      "noPicture": "Only the order of the project groups changes; each group looks as it did.",
+      "docsSite": ["settings"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

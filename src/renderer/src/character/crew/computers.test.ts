@@ -7,6 +7,7 @@ import {
 import type { DeviceView } from "@shared/devices";
 import { describe, expect, it } from "vitest";
 import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER } from "./computers";
+import { ACTIVE_HOLD_MS } from "./crewGroups";
 import { lightFrame, OUT_OF_FOCUS_LIGHT, restedLight } from "./focusLight";
 import { crewHit } from "./hover";
 import { markOf, programMarks, stageMarks } from "./marks";
@@ -788,5 +789,43 @@ describe("the multi-computer stage (FI3-1519)", () => {
     }
     expect(model.has("late")).toBe(true);
     expect(model.present().filter((id) => id === "late")).toHaveLength(1);
+  });
+});
+
+// #398 as its maintainer narrowed it on review: working projects' groups come
+// first, and a new page starts only when a page holds five groups.
+describe("the pages of projects grouped by project", () => {
+  const names = ["api", "docs", "infra", "mobile", "shop", "site", "tools", "web"];
+  function projects(working: string[], idle: string[]) {
+    const model = new ComputerOrbits(0);
+    for (const name of [...idle, ...working]) seed(model, name, null);
+    model.settleBootRoster(0);
+    model.setGrouping({
+      grouping: "project",
+      projects: names.map((name) => ({ id: name, name, builtIn: false })),
+      projectOf: (id) => id,
+      focus: null,
+    });
+    for (const name of idle) model.setStatus(name, "idle");
+    // Past the hold of every project that was idle from the start.
+    model.update(2 * ACTIVE_HOLD_MS, true);
+    return model;
+  }
+  const paged = (model: ComputerOrbits) =>
+    Array.from({ length: model.pages }, (_, page) => {
+      model.setPage(page);
+      model.update(2 * ACTIVE_HOLD_MS, true);
+      return model.labeled().map((cluster) => cluster.name);
+    });
+
+  it("fills pages of five with working projects first", () => {
+    expect(paged(projects(["shop", "web"], ["api", "docs", "infra", "mobile", "site"]))).toEqual([
+      ["shop", "web", "api", "docs", "infra"],
+      ["mobile", "site"],
+    ]);
+  });
+
+  it("keeps a working and an idle project on one page", () => {
+    expect(paged(projects(["web"], ["api"]))).toEqual([["web", "api"]]);
   });
 });

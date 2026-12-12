@@ -7,6 +7,7 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { seedProject } from "../../src/core/workspace/seedProject";
 import { COMPUTERS_PER_PAGE } from "../../src/renderer/src/character/crew/computers";
 import type { DeviceGrant } from "../../src/shared/devices";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
 import { clusterFixture } from "./clusterFixture";
@@ -15,6 +16,7 @@ import { launchApp } from "./launch";
 import { expectClearOf, intersects, type Rect, resizeWindow, within } from "./layout";
 import { promptInput } from "./prompt";
 import { expandDock, expectRecordBody, hideRecord, recordCard } from "./rails";
+import { ACTIVE_PROJECT_MARKER, activeProjectTurn } from "./scenarios/activeProjectTurn";
 import { settingRow } from "./settings";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
 
@@ -437,6 +439,75 @@ test("grouping the crew animation by project seats each project's crew together 
     } finally {
       if (connected) await connection.close();
     }
+  } finally {
+    await app.close();
+  }
+});
+
+const SIX_PROJECTS = ["api", "docs", "infra", "mobile", "shop", "website"];
+
+/** The project page controls' whole text: the two buttons and the page number, with no page name between. */
+function pageControls(page: number, pages: number): RegExp {
+  const words = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(
+    `^\\s*${words(m.crewPreviousProjects())}\\s*${page} / ${pages}\\s*${words(m.crewNextProjects())}\\s*$`,
+  );
+}
+
+/** Six projects in the board's order, each with one idle crewmate on the home computer. */
+function sixProjectFixture(): string {
+  const dir = clusterFixture([0]);
+  const db = openDatabase(dir);
+  const tasks = new TaskService({ db, strict: true });
+  SIX_PROJECTS.forEach((name, i) => {
+    seedProject(db, { id: `repo-${name}`, name, path: join(dir, name), addedAt: i + 1 });
+    const worktreeDir = join(dir, "crew", name);
+    mkdirSync(worktreeDir, { recursive: true });
+    seedTask(tasks, {
+      id: `${name}-home`,
+      title: `Work on ${name}`,
+      status: "idle",
+      repoId: `repo-${name}`,
+      worktreeDir,
+      sessionFile: join(dir, "crew", `${name}.jsonl`),
+      outcome: "Waiting for the captain.",
+    });
+  });
+  db.close();
+  return dir;
+}
+
+// #398 as its maintainer narrowed it on review: a working project's group
+// moves onto the first page, a new page starts only when one holds five
+// groups, and the page controls show the page number alone.
+test("grouped by project, a working project's group moves onto the first page", async () => {
+  const app = await launchApp({
+    userDataDir: sixProjectFixture(),
+    withMockProvider: true,
+    scenarios: [activeProjectTurn],
+  });
+  try {
+    const { page } = app;
+    await runFromSearch(app.app, page, "crew-grouping.toggle");
+    const groups = page.locator('[data-computer-cluster^="project:"]');
+    const pages = page.getByRole("navigation", { name: m.crewProjectGroups() });
+    await expect
+      .poll(async () => (await groups.allTextContents()).sort())
+      .toEqual(SIX_PROJECTS.slice(0, 5));
+    await expect(pages).toHaveText(pageControls(1, 2));
+
+    await page.evaluate(
+      (words) => window.infinitary.task.steer("website-home", words),
+      ACTIVE_PROJECT_MARKER,
+    );
+    await expect
+      .poll(async () => (await groups.allTextContents()).sort())
+      .toEqual(["api", "docs", "infra", "mobile", "website"]);
+    await expect(pages).toHaveText(pageControls(1, 2));
+
+    await page.getByRole("button", { name: m.crewNextProjects() }).click();
+    await expect.poll(async () => groups.allTextContents()).toEqual(["shop"]);
+    await expect(pages).toHaveText(pageControls(2, 2));
   } finally {
     await app.close();
   }

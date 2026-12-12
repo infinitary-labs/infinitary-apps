@@ -28,10 +28,14 @@ class PhoneCrewGroupsTest {
         for (roster in rosters) {
             val name = roster["name"].text!!
             val projectOf = roster["crew"].list.mapNotNull { m -> m["project"].text?.let { m["id"].text!! to it } }.toMap()
-            val crew = roster["crew"].list.map { PhoneCrewGroups.Crew(it["id"].text!!, it["computer"].text!!, it["away"].bool!!) }
-            val plan = PhoneCrewGroups.plan(roster["grouping"].text!!, projects, { projectOf[it] }, roster["focus"].text, crew)
+            val crew = roster["crew"].list.map {
+                PhoneCrewGroups.Crew(it["id"].text!!, it["computer"].text!!, it["away"].bool!!, it["working"].bool!!)
+            }
+            val held = roster["held"].list.map { it.text!! }.toSet()
+            val plan = PhoneCrewGroups.plan(roster["grouping"].text!!, projects, { projectOf[it] }, roster["focus"].text, crew, held)
             val desktop = roster["plan"].takeUnless { it.isNull }
             assertEquals(name, desktop?.get("middle")?.text, plan?.middle)
+            assertEquals(name, desktop?.get("active")?.list?.map { it.text }, plan?.active)
             assertEquals(name, desktop?.get("groups")?.list?.map { it["id"].text }, plan?.groups?.map { it.id })
             assertEquals(name, desktop?.get("groups")?.list?.map { it["name"].text }, plan?.groups?.map { it.name })
             val groups = roster["groups"].takeUnless { it.isNull }
@@ -54,6 +58,28 @@ class PhoneCrewGroupsTest {
         mapOf("id" to "north", "name" to "north-pier", "repo" to mapOf("name" to "north-pier", "kind" to "git")),
         mapOf("id" to "south", "name" to "south-pier", "repo" to mapOf("name" to "south-pier", "kind" to "git")),
     )
+
+    /**
+     * #398 as its maintainer narrowed it on review: a project's group stays in front five minutes after its last crewmate
+     * stops, though the board says nothing more, then falls behind the working ones.
+     */
+    @Test
+    fun aStoppedProjectsGroupStaysInFrontForFiveMinutes() {
+        fun board(north: String, seq: Int) = SceneBoards.board(
+            seq, listOf(SceneBoards.task("north-crew", "north", 0.0, "activity" to north), SceneBoards.task("south-crew", "south")), piers,
+        )
+        val cache = PhoneSceneRoster.Cache()
+        fun read(board: SceneBoard, revision: Int, now: Double) = cache.read(board, emptyList(), "Mac", true, 1, revision, "project", null, now)
+        val working = read(board("running", 1), 1, 0.0)
+        assertEquals(listOf("home", "project:north", "project:south"), working.computers.map { it.id })
+        assertNull(working.holdEnd)
+        val stopped = board("idle", 2)
+        assertEquals(310.0, read(stopped, 2, 10.0).holdEnd)
+        assertEquals(listOf("home", "project:north", "project:south"), read(stopped, 2, 309.0).computers.map { it.id })
+        val ended = read(stopped, 2, 310.0)
+        assertEquals(listOf("home", "project:south", "project:north"), ended.computers.map { it.id })
+        assertNull(ended.holdEnd)
+    }
 
     /**
      * docs/crew-orbits.md, "Grouping by project": a program draws once, where its live parts run, as the desktop's

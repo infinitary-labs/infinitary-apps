@@ -9,12 +9,15 @@ import type { SupernovaFrame } from "../supernova";
 import type { WarpFrame } from "../warp";
 import { type Program, programShare } from "./constellation";
 import {
+  ACTIVE_HOLD_MS,
   type CrewGroupingInput,
+  type GroupCrew,
   type GroupPlan,
   groupOf,
   groupPlanOf,
   HOME_GROUP,
   PROJECT_GROUP,
+  workingProjectsOf,
 } from "./crewGroups";
 import {
   CrewOrbit,
@@ -126,9 +129,27 @@ export class ComputerOrbits extends CrewOrbit {
   private boardProjectOf: CrewGroupingInput["projectOf"] = () => undefined;
   private plan: GroupPlan | null = null;
   private rosterKey = "";
-  constructor(now: number, random: () => number = Math.random) {
+  /** The projects with a crewmate working at the last plan. */
+  private working = new Set<string>();
+  /** When each project that stopped working leaves the front, in stage time. */
+  private holds = new Map<string, number>();
+  private readonly stageTime: () => number;
+  constructor(now: number, random: () => number = Math.random, stageTime?: () => number) {
     super(now, undefined, random, "adaptive");
     this.clock = now;
+    this.stageTime = stageTime ?? (() => this.clock);
+  }
+  /** When the next held project leaves the front, in stage time; null while none is held. */
+  holdEnd(): number | null {
+    return this.holds.size > 0 ? Math.min(...this.holds.values()) : null;
+  }
+  /** Reorders the groups once a hold has run out; a stage that renders no frames calls this on a timer. */
+  settleHolds(): void {
+    if (this.holdDue()) this.regroup();
+  }
+  private holdDue(): boolean {
+    const end = this.holdEnd();
+    return end !== null && end <= this.stageTime();
   }
   get multiple(): boolean {
     return this.computers().length > 1 && this.present().every((id) => this.placement.has(id));
@@ -252,7 +273,7 @@ export class ComputerOrbits extends CrewOrbit {
    */
   groupOf(id: string): string {
     if (!this.plan || !this.grouping) return this.computerOf(id);
-    const crew = this.groupCrew(id);
+    const crew = this.crewPlace(id);
     // A closing task's board row goes before its fall home starts, so a
     // crewmate the board named once and stops naming keeps the group it sits
     // in, the first mate's ring included, and falls home from there instead of
@@ -274,15 +295,36 @@ export class ComputerOrbits extends CrewOrbit {
     if (computer === HOME_COMPUTER) return false;
     return this.devices.find((d) => d.id === computer)?.inReach !== true;
   }
-  private groupCrew(id: string): { id: string; computer: string; away: boolean } {
+  private crewPlace(id: string): Omit<GroupCrew, "working"> {
     const computer = this.computerOf(id);
     return { id, computer, away: this.away(computer) };
   }
+  /** Reads the orbit that holds the crewmate now: `statusOf` reads the group this plan decides. */
+  private groupCrew(id: string): GroupCrew {
+    const owner = this.owners.get(id);
+    const status =
+      owner === HOME_COMPUTER
+        ? super.statusOf(id)
+        : this.locals.get(owner ?? "")?.model.statusOf(id);
+    return { ...this.crewPlace(id), working: status === "working" };
+  }
   private planFor(ids: readonly string[]): GroupPlan | null {
-    return groupPlanOf(
-      this.grouping,
-      ids.map((id) => this.groupCrew(id)),
-    );
+    const crew = ids.map((id) => this.groupCrew(id));
+    if (this.grouping?.grouping === "project") this.hold(workingProjectsOf(this.grouping, crew));
+    else {
+      this.working.clear();
+      this.holds.clear();
+    }
+    return groupPlanOf(this.grouping, crew, new Set(this.holds.keys()));
+  }
+  /** Starts a hold for each project that stopped working, and ends the ones worked again or run out. */
+  private hold(working: Set<string>): void {
+    const now = this.stageTime();
+    for (const project of this.working)
+      if (!working.has(project)) this.holds.set(project, now + ACTIVE_HOLD_MS);
+    for (const [project, end] of this.holds)
+      if (working.has(project) || end <= now) this.holds.delete(project);
+    this.working = working;
   }
   /**
    * Settles the plan for the roster as it stands and moves each crewmate
@@ -313,8 +355,11 @@ export class ComputerOrbits extends CrewOrbit {
       for (const [id, group] of this.owners)
         if (group.startsWith(PROJECT_GROUP) && this.locals.get(group)?.model.has(id))
           listed.add(group);
+      const active = new Set(this.plan.active);
+      const behind = (id: string) => Number(!active.has(id));
       const groups = (this.grouping?.projects ?? [])
         .filter((project) => listed.has(PROJECT_GROUP + project.id))
+        .sort((a, b) => behind(a.id) - behind(b.id))
         .map((project) => ({ id: PROJECT_GROUP + project.id, name: project.name }));
       // The first mate's ring holds crew from every computer now, so it takes
       // the name of the middle project sitting there, or none (the captain's
@@ -634,6 +679,14 @@ export class ComputerOrbits extends CrewOrbit {
   override setStatus(id: string, status: CrewStatus): void {
     if (this.isHome(id)) super.setStatus(id, status);
     else this.local(this.groupOf(id)).model.setStatus(id, status);
+    if (this.grouping?.grouping !== "project") return;
+    const working = workingProjectsOf(
+      this.grouping,
+      this.present().map((each) => this.groupCrew(each)),
+    );
+    // A project that starts or stops working moves its group to or from the front.
+    if (working.size !== this.working.size || [...working].some((each) => !this.working.has(each)))
+      this.regroup();
   }
   private captainIds: string[] = [];
   /** Every orbit hears the whole set; each paints only the crew it holds. */
@@ -719,8 +772,12 @@ export class ComputerOrbits extends CrewOrbit {
   ): OrbitFrame {
     const dt = Math.min(Math.max(0, now - this.clock) / 1000, 0.05);
     this.clock = now;
-    // A crewmate arriving or gone can change the middle project, and with it others' groups.
-    if (this.grouping?.grouping === "project" && this.present().join() !== this.rosterKey)
+    // A crewmate arriving or gone can change the middle project, and with it
+    // others' groups; a hold running out moves a group back in the order.
+    if (
+      this.grouping?.grouping === "project" &&
+      (this.present().join() !== this.rosterKey || this.holdDue())
+    )
       this.regroup();
     const legacy = super.update(now, settled, rush, warp, supernova, meteors);
     this.settleSeats(dt, settled);

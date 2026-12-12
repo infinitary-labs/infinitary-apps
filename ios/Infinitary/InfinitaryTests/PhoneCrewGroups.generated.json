@@ -26,17 +26,20 @@
       "name": "by computer",
       "grouping": "computer",
       "focus": null,
+      "held": [],
       "crew": [
         {
           "id": "web-home",
           "computer": "home",
           "away": false,
+          "working": true,
           "project": "website"
         },
         {
           "id": "shop-studio",
           "computer": "studio",
           "away": false,
+          "working": true,
           "project": "shop"
         }
       ],
@@ -47,34 +50,42 @@
       "name": "one project of the person's own",
       "grouping": "project",
       "focus": null,
+      "held": [],
       "crew": [
         {
           "id": "web-home",
           "computer": "home",
           "away": false,
+          "working": true,
           "project": "website"
         },
         {
           "id": "web-studio",
           "computer": "studio",
           "away": false,
+          "working": true,
           "project": "website"
         },
         {
           "id": "scratch-studio",
           "computer": "studio",
           "away": false,
+          "working": true,
           "project": "scratch"
         },
         {
           "id": "workspace-home",
           "computer": "home",
           "away": false,
+          "working": true,
           "project": "workspace"
         }
       ],
       "plan": {
         "middle": "website",
+        "active": [
+          "website"
+        ],
         "groups": []
       },
       "groups": {
@@ -88,40 +99,50 @@
       "name": "two projects, nothing focused",
       "grouping": "project",
       "focus": null,
+      "held": [],
       "crew": [
         {
           "id": "web-home",
           "computer": "home",
           "away": false,
+          "working": true,
           "project": "website"
         },
         {
           "id": "web-studio",
           "computer": "studio",
           "away": false,
+          "working": true,
           "project": "website"
         },
         {
           "id": "shop-home",
           "computer": "home",
           "away": false,
+          "working": true,
           "project": "shop"
         },
         {
           "id": "shop-studio",
           "computer": "studio",
           "away": false,
+          "working": true,
           "project": "shop"
         },
         {
           "id": "scratch-studio",
           "computer": "studio",
           "away": false,
+          "working": true,
           "project": "scratch"
         }
       ],
       "plan": {
         "middle": null,
+        "active": [
+          "website",
+          "shop"
+        ],
         "groups": [
           {
             "id": "project:website",
@@ -145,34 +166,43 @@
       "name": "two projects, one focused",
       "grouping": "project",
       "focus": "shop",
+      "held": [],
       "crew": [
         {
           "id": "web-home",
           "computer": "home",
           "away": false,
+          "working": true,
           "project": "website"
         },
         {
           "id": "web-studio",
           "computer": "studio",
           "away": false,
+          "working": true,
           "project": "website"
         },
         {
           "id": "shop-home",
           "computer": "home",
           "away": false,
+          "working": true,
           "project": "shop"
         },
         {
           "id": "shop-studio",
           "computer": "studio",
           "away": false,
+          "working": true,
           "project": "shop"
         }
       ],
       "plan": {
         "middle": "shop",
+        "active": [
+          "website",
+          "shop"
+        ],
         "groups": [
           {
             "id": "project:website",
@@ -191,28 +221,36 @@
       "name": "a built-in project focused",
       "grouping": "project",
       "focus": "scratch",
+      "held": [],
       "crew": [
         {
           "id": "web-home",
           "computer": "home",
           "away": false,
+          "working": true,
           "project": "website"
         },
         {
           "id": "shop-studio",
           "computer": "studio",
           "away": false,
+          "working": true,
           "project": "shop"
         },
         {
           "id": "scratch-studio",
           "computer": "studio",
           "away": false,
+          "working": true,
           "project": "scratch"
         }
       ],
       "plan": {
         "middle": null,
+        "active": [
+          "website",
+          "shop"
+        ],
         "groups": [
           {
             "id": "project:website",
@@ -234,34 +272,43 @@
       "name": "an away computer's crew",
       "grouping": "project",
       "focus": null,
+      "held": [],
       "crew": [
         {
           "id": "web-home",
           "computer": "home",
           "away": false,
+          "working": true,
           "project": "website"
         },
         {
           "id": "shop-studio",
           "computer": "studio",
           "away": false,
+          "working": true,
           "project": "shop"
         },
         {
           "id": "web-away",
           "computer": "away-mac",
           "away": true,
+          "working": true,
           "project": "website"
         },
         {
           "id": "shop-away",
           "computer": "away-mac",
           "away": true,
+          "working": true,
           "project": "shop"
         }
       ],
       "plan": {
         "middle": null,
+        "active": [
+          "website",
+          "shop"
+        ],
         "groups": [
           {
             "id": "project:website",
@@ -284,28 +331,36 @@
       "name": "a project the board does not name yet",
       "grouping": "project",
       "focus": null,
+      "held": [],
       "crew": [
         {
           "id": "web-home",
           "computer": "home",
           "away": false,
+          "working": true,
           "project": "website"
         },
         {
           "id": "shop-home",
           "computer": "home",
           "away": false,
+          "working": true,
           "project": "shop"
         },
         {
           "id": "shop-studio",
           "computer": "studio",
           "away": false,
+          "working": true,
           "project": "gone"
         }
       ],
       "plan": {
         "middle": null,
+        "active": [
+          "website",
+          "shop"
+        ],
         "groups": [
           {
             "id": "project:website",
@@ -321,6 +376,171 @@
         "web-home": "project:website",
         "shop-home": "project:shop",
         "shop-studio": "studio"
+      }
+    },
+    {
+      "name": "an idle project after a working one",
+      "grouping": "project",
+      "focus": null,
+      "held": [],
+      "crew": [
+        {
+          "id": "web-home",
+          "computer": "home",
+          "away": false,
+          "working": false,
+          "project": "website"
+        },
+        {
+          "id": "shop-home",
+          "computer": "home",
+          "away": false,
+          "working": true,
+          "project": "shop"
+        }
+      ],
+      "plan": {
+        "middle": null,
+        "active": [
+          "shop"
+        ],
+        "groups": [
+          {
+            "id": "project:shop",
+            "name": "shop"
+          },
+          {
+            "id": "project:website",
+            "name": "website"
+          }
+        ]
+      },
+      "groups": {
+        "web-home": "project:website",
+        "shop-home": "project:shop"
+      }
+    },
+    {
+      "name": "a stopped project still held",
+      "grouping": "project",
+      "focus": null,
+      "held": [
+        "shop"
+      ],
+      "crew": [
+        {
+          "id": "web-home",
+          "computer": "home",
+          "away": false,
+          "working": false,
+          "project": "website"
+        },
+        {
+          "id": "shop-home",
+          "computer": "home",
+          "away": false,
+          "working": false,
+          "project": "shop"
+        }
+      ],
+      "plan": {
+        "middle": null,
+        "active": [
+          "shop"
+        ],
+        "groups": [
+          {
+            "id": "project:shop",
+            "name": "shop"
+          },
+          {
+            "id": "project:website",
+            "name": "website"
+          }
+        ]
+      },
+      "groups": {
+        "web-home": "project:website",
+        "shop-home": "project:shop"
+      }
+    },
+    {
+      "name": "a lone project with idle crew",
+      "grouping": "project",
+      "focus": "shop",
+      "held": [],
+      "crew": [
+        {
+          "id": "web-home",
+          "computer": "home",
+          "away": false,
+          "working": false,
+          "project": "website"
+        },
+        {
+          "id": "web-studio",
+          "computer": "studio",
+          "away": false,
+          "working": false,
+          "project": "website"
+        }
+      ],
+      "plan": {
+        "middle": "website",
+        "active": [],
+        "groups": []
+      },
+      "groups": {
+        "web-home": "home",
+        "web-studio": "home"
+      }
+    },
+    {
+      "name": "an away computer's working crew",
+      "grouping": "project",
+      "focus": null,
+      "held": [],
+      "crew": [
+        {
+          "id": "web-away",
+          "computer": "away-mac",
+          "away": true,
+          "working": true,
+          "project": "website"
+        },
+        {
+          "id": "web-home",
+          "computer": "home",
+          "away": false,
+          "working": false,
+          "project": "website"
+        },
+        {
+          "id": "shop-home",
+          "computer": "home",
+          "away": false,
+          "working": false,
+          "project": "shop"
+        }
+      ],
+      "plan": {
+        "middle": null,
+        "active": [],
+        "groups": [
+          {
+            "id": "project:website",
+            "name": "website"
+          },
+          {
+            "id": "project:shop",
+            "name": "shop"
+          }
+        ]
+      },
+      "groups": {
+        "web-away": "away-mac",
+        "web-home": "project:website",
+        "shop-home": "project:shop"
       }
     }
   ]

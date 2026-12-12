@@ -8,11 +8,11 @@ import InfinitaryKit
 final class PhoneCrewGroupsTests: XCTestCase {
     func testThePhonesGroupsMatchTheDesktopsForEachRoster() throws {
         struct Project: Decodable { let id: String; let name: String; let builtIn: Bool }
-        struct Member: Decodable { let id: String; let computer: String; let away: Bool; let project: String? }
+        struct Member: Decodable { let id: String; let computer: String; let away: Bool; let working: Bool; let project: String? }
         struct Group: Decodable { let id: String; let name: String }
-        struct Plan: Decodable { let middle: String?; let groups: [Group] }
+        struct Plan: Decodable { let middle: String?; let active: [String]; let groups: [Group] }
         struct Roster: Decodable {
-            let name: String; let grouping: String; let focus: String?
+            let name: String; let grouping: String; let focus: String?; let held: [String]
             let crew: [Member]; let plan: Plan?; let groups: [String: String]?
         }
         struct Readings: Decodable { let projects: [Project]; let rosters: [Roster] }
@@ -21,10 +21,11 @@ final class PhoneCrewGroupsTests: XCTestCase {
         let projects = readings.projects.map { PhoneCrewGroups.Project(id: $0.id, name: $0.name, builtIn: $0.builtIn) }
         for roster in readings.rosters {
             let projectOf = Dictionary(uniqueKeysWithValues: roster.crew.compactMap { m in m.project.map { (m.id, $0) } })
-            let crew = roster.crew.map { PhoneCrewGroups.Crew(id: $0.id, computer: $0.computer, away: $0.away) }
+            let crew = roster.crew.map { PhoneCrewGroups.Crew(id: $0.id, computer: $0.computer, away: $0.away, working: $0.working) }
             let plan = PhoneCrewGroups.plan(grouping: roster.grouping, projects: projects, projectOf: { projectOf[$0] },
-                                            focus: roster.focus, crew: crew)
+                                            focus: roster.focus, crew: crew, held: Set(roster.held))
             XCTAssertEqual(plan?.middle, roster.plan?.middle, roster.name)
+            XCTAssertEqual(plan?.active, roster.plan?.active, roster.name)
             XCTAssertEqual(plan?.groups.map(\.id), roster.plan?.groups.map(\.id), roster.name)
             XCTAssertEqual(plan?.groups.map(\.name), roster.plan?.groups.map(\.name), roster.name)
             guard let plan, let groups = roster.groups else {
@@ -35,6 +36,37 @@ final class PhoneCrewGroupsTests: XCTestCase {
                                groups[member.id], "\(roster.name), \(member.id)")
             }
         }
+    }
+
+    /// #398 as its maintainer narrowed it on review: a project's group stays in front five minutes after its last
+    /// crewmate stops, though the board says nothing more, then falls behind the working ones.
+    @MainActor func testAStoppedProjectsGroupStaysInFrontForFiveMinutes() throws {
+        func task(_ id: String, _ project: String, activity: String) -> [String: Any] {
+            ["id": id, "key": id, "projectId": project, "kind": "work", "title": id, "status": "active",
+             "createdAt": 0.0, "blockedBy": [String](), "activity": activity]
+        }
+        func board(north: String, seq: Int) throws -> PhoneBoard {
+            let json: [String: Any] = [
+                "seq": seq, "links": [[String: Any]](),
+                "tasks": [task("north-crew", "north", activity: north), task("south-crew", "south", activity: "running")],
+                "projects": ["north", "south"].map { ["id": $0, "name": $0, "repo": ["name": $0, "kind": "git"]] as [String: Any] },
+            ]
+            return try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
+        }
+        let cache = PhoneSceneRoster.Cache()
+        func read(_ board: PhoneBoard, at now: Double) -> PhoneSceneRoster {
+            cache.read(board: board, presence: [], homeName: "Mac", inReach: true, generation: 1, revision: board.seq,
+                       grouping: "project", now: now)
+        }
+        let working = read(try board(north: "running", seq: 1), at: 0)
+        XCTAssertEqual(working.computers.map(\.id), ["home", "project:north", "project:south"])
+        XCTAssertNil(working.holdEnd)
+        let stopped = try board(north: "idle", seq: 2)
+        XCTAssertEqual(read(stopped, at: 10).holdEnd, 310)
+        XCTAssertEqual(read(stopped, at: 309).computers.map(\.id), ["home", "project:north", "project:south"])
+        let ended = read(stopped, at: 310)
+        XCTAssertEqual(ended.computers.map(\.id), ["home", "project:south", "project:north"])
+        XCTAssertNil(ended.holdEnd)
     }
 
     /// docs/crew-orbits.md, "Grouping by project": a program draws once, where its live parts run, as the desktop's

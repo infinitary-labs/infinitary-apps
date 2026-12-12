@@ -32,7 +32,8 @@
  * `windowGesture` still counts it for as long as it would have lasted, so a
  * press that brings focus back from a frame is still his own press to the
  * window's own gates. Frame native actions instead take a fresh gesture once;
- * page presses and shell-initiated frame focus moves void that entitlement.
+ * page presses that can leave focus in a frame and shell-initiated frame
+ * focus moves void that entitlement.
  */
 
 import { giveFocusBack } from "./frameFocus";

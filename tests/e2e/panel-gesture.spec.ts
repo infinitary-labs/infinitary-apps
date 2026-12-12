@@ -171,6 +171,28 @@ window.testGestureGate = { guardFrameActivation, takeFrameGesture, focusFrame };
         }),
       )
       .toBe(true);
+    await app.evaluate(async ({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find(
+        (item) => item.getTitle() === "Gesture gate fixture",
+      );
+      if (!window) throw new Error("The gesture fixture window did not open");
+      await window.webContents.mainFrame.executeJavaScript(
+        "window.pageGestureActive = null; document.querySelector('#gesture-test-overlay button').focus()",
+        false,
+      );
+    });
+    await page.keyboard.press("Enter");
+    await expect
+      .poll(() =>
+        app.evaluate(async ({ BrowserWindow }) => {
+          const window = BrowserWindow.getAllWindows().find(
+            (item) => item.getTitle() === "Gesture gate fixture",
+          );
+          if (!window) throw new Error("The gesture fixture window did not open");
+          return window.webContents.mainFrame.executeJavaScript("window.pageGestureActive", false);
+        }),
+      )
+      .toBe(true);
     await page.mouse.click(40, 40);
     await expect.poll(results).toEqual([{ name: "gesture-a", accepted: true }]);
     await page.keyboard.press("Enter");

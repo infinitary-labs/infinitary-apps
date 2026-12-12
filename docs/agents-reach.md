@@ -105,6 +105,7 @@ One with no project runs in an empty folder of its own, `crewmates/<taskId>/read
 
 - Its session is fenced (`SessionSpec.fenced`): no shell, no file change and no browser, on both kinds of model session; its one way onto the web is `web_read` (below).
   Pi serves only its read, grep and ls tools (`fencedPiReadTools`): read and ls check every path they open, and grep checks its search root and leaves the files beneath it to ripgrep, which follows no links out of it.
+  Read also checks the path it sniffs for a picture's type, so it returns a picture in the working copy as an image, as Pi's own read does, never as its bytes in text.
   It leaves out find, which runs its own search program unasked, and stages no runbook or personal skills, which sit outside the working copy.
   Claude serves only Read, Grep and Glob, and a gate before each call refuses a path outside the working copy (`claudeFenceHook`); no skill is staged, since a plugin can bring hooks and servers of its own.
   A path's links are followed before the check, and a `~` path is refused whole (`outsideWorkingCopy`, `src/core/session/fencedReads.ts`).

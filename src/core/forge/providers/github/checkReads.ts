@@ -22,7 +22,7 @@ type CheckRunJson = {
   completed_at?: string | null;
 };
 
-type AllocationRecoveryJob = {
+type ActionsJob = {
   id: number;
   name: string;
   run_id: number;
@@ -33,6 +33,17 @@ type AllocationRecoveryJob = {
   runner_name?: string | null;
   steps?: unknown[];
 };
+
+/** A job GitHub cancelled before a runner took it: no runner and no steps. */
+function neverStarted(job: ActionsJob) {
+  return (
+    job.status === "completed" &&
+    job.conclusion === "cancelled" &&
+    !job.runner_id &&
+    !job.runner_name &&
+    job.steps?.length === 0
+  );
+}
 
 type StatusJson = {
   id?: number;
@@ -364,9 +375,9 @@ export class GitHubChecks {
           )
         : [];
       if (completed && !proofChecks.length) continue;
-      const attempt = await this.options.pages<AllocationRecoveryJob>(
+      const attempt = await this.options.pages<ActionsJob>(
         `${this.options.repoPath}/actions/runs/${run.id}/attempts/${run.run_attempt}/jobs`,
-        (page) => (page as { jobs?: AllocationRecoveryJob[] }).jobs ?? [],
+        (page) => (page as { jobs?: ActionsJob[] }).jobs ?? [],
       );
       if (!attempt.complete) continue;
       const current = attempt.items.filter(
@@ -411,15 +422,7 @@ export class GitHubChecks {
       }
       for (const candidate of cancelled) {
         const original = candidate.id === undefined ? undefined : byId.get(candidate.id);
-        if (
-          original?.name !== candidate.name ||
-          original.status !== "completed" ||
-          original.conclusion !== "cancelled" ||
-          original.runner_id ||
-          original.runner_name ||
-          original.steps?.length !== 0
-        )
-          continue;
+        if (original?.name !== candidate.name || !neverStarted(original)) continue;
         const passed = completed && replacements.has(original.id);
         if (completed && !passed) continue;
         const annotations = await this.options.pages<{ message?: string }>(
@@ -523,17 +526,17 @@ export class GitHubChecks {
 
   /**
    * The jobs of a workflow run's latest attempt that GitHub cancelled before
-   * a runner took them: no runner and no steps, the facts allocation recovery
-   * reads too. A job's id is its check's id. A list GitHub refuses or cuts
-   * short proves no job unstarted, so the checks count as they read; a
-   * passing hiccup or a refused sign-in fails the reading instead.
+   * a runner took them, as allocation recovery reads them. A job's id is its
+   * check's id. A list GitHub refuses or cuts short proves no job unstarted,
+   * so the checks count as they read; a passing hiccup or a refused sign-in
+   * fails the reading instead.
    */
   private async unstartedJobs(run: number): Promise<Set<number>> {
-    let listed: { items: AllocationRecoveryJob[]; complete: boolean };
+    let listed: { items: ActionsJob[]; complete: boolean };
     try {
-      listed = await this.options.pages<AllocationRecoveryJob>(
+      listed = await this.options.pages<ActionsJob>(
         `${this.options.repoPath}/actions/runs/${run}/jobs`,
-        (page) => (page as { jobs?: AllocationRecoveryJob[] }).jobs ?? [],
+        (page) => (page as { jobs?: ActionsJob[] }).jobs ?? [],
       );
     } catch (caught) {
       if (
@@ -546,17 +549,7 @@ export class GitHubChecks {
     }
     if (!listed.complete) return new Set();
     return new Set(
-      listed.items
-        .filter(
-          (job) =>
-            job.run_id === run &&
-            job.status === "completed" &&
-            job.conclusion === "cancelled" &&
-            !job.runner_id &&
-            !job.runner_name &&
-            job.steps?.length === 0,
-        )
-        .map((job) => job.id),
+      listed.items.filter((job) => job.run_id === run && neverStarted(job)).map((job) => job.id),
     );
   }
 }

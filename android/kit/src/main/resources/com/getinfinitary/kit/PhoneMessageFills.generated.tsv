@@ -6367,13 +6367,8 @@ settingsSubscriptionsSwitchGroup	provider
 settingsSubscriptionsSwitchMoves	from,to	
 settingsSubscriptionsSwitchNoneActive	provider	
 settingsSubscriptionsUseOnAll		
-settingsSubscriptionsUseOnCancel		
 settingsSubscriptionsUseOnCount	count	count
 settingsSubscriptionsUseOnLegend	account	
-settingsSubscriptionsUseOnNone		
-settingsSubscriptionsUseOnProjects		
-settingsSubscriptionsUseOnSave		
-settingsSubscriptionsUseOnSelected		
 settingsSubscriptionsUseOnTagTitle	projects	
 settingsSummaryPointAutomatic		
 settingsSummaryPointDescriptionAutomatic	tokens	

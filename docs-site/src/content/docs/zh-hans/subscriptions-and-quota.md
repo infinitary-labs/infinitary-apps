@@ -17,7 +17,7 @@ source:
   "#amazon-bedrock-through-your-organization":
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
-    "8049cabb52c45143"
+    "6a1e6a723f6a7bfc"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -205,6 +205,7 @@ Amazon Bedrock 请求（包括直接发往 AWS 的请求）不再经过你电脑
 - **已暂停** 的开关打开时，这个账户上的所有工作都会停止。
 - **用于** 设置哪些项目可以使用这个账户：默认的 **所有项目**，或在行下方打开的列表里勾选的 **选定的项目**。
   受限的账户会显示数量，例如 **2 个项目**。
+  可按项目名称或键搜索，或使用“**全选显示的项目**”。
 - **断开连接** 把这个账户从 Infinitary 中移除。
 
 项目的工作只使用设为 **所有项目** 或列出了该项目的账户，在这台电脑和你的其他电脑上都是如此。

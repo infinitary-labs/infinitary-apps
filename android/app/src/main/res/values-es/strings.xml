@@ -7274,17 +7274,12 @@
     <string name="settingsSubscriptionsSwitchMoves">Las tareas de %1$s pasan a %2$s y comienzan una nueva conversación.</string>
     <string name="settingsSubscriptionsSwitchNoneActive">No hay ninguna cuenta de %1$s activa.</string>
     <string name="settingsSubscriptionsUseOnAll">Todos los proyectos</string>
-    <string name="settingsSubscriptionsUseOnCancel">Cancelar</string>
     <plurals name="settingsSubscriptionsUseOnCount">
         <item quantity="one">%1$s proyecto</item>
         <item quantity="many">%1$s de proyectos</item>
         <item quantity="other">%1$s proyectos</item>
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">Usar %1$s en</string>
-    <string name="settingsSubscriptionsUseOnNone">Elige al menos un proyecto</string>
-    <string name="settingsSubscriptionsUseOnProjects">Proyectos</string>
-    <string name="settingsSubscriptionsUseOnSave">Guardar</string>
-    <string name="settingsSubscriptionsUseOnSelected">Proyectos elegidos</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Solo se usa en %1$s</string>
     <string name="settingsSummaryPointAutomatic">Automático</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Tu primer oficial y la tripulación resumen una conversación a los %1$s tokens, o antes si un modelo cobra más a partir de un punto más bajo.</string>

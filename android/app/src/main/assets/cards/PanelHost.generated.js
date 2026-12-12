@@ -177506,37 +177506,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `All projects`;
   }
-  function settingsSubscriptionsUseOnCancel() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إلغاء`;
-      case "de":
-        return `Abbrechen`;
-      case "es":
-        return `Cancelar`;
-      case "fr":
-        return `Annuler`;
-      case "ja":
-        return `キャンセル`;
-      case "ko":
-        return `취소`;
-      case "pt-BR":
-        return `Cancelar`;
-      case "ru":
-        return `Отменить`;
-      case "vi":
-        return `Hủy`;
-      case "zh-Hans":
-        return `取消`;
-      case "zh-Hant":
-        return `取消`;
-      case "en-XA":
-        return `[Çáñçéļ ~~]`;
-      case "ar-XB":
-        return `‮Cancel‬`;
-    }
-    return `Cancel`;
-  }
   function settingsSubscriptionsUseOnCount(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -177678,130 +177647,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Use ‬${account}‮ on‬`;
     }
     return `Use ${account} on`;
-  }
-  function settingsSubscriptionsUseOnNone() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `اختر مشروعًا واحدًا على الأقل`;
-      case "de":
-        return `Mindestens ein Projekt auswählen`;
-      case "es":
-        return `Elige al menos un proyecto`;
-      case "fr":
-        return `Choisissez au moins un projet`;
-      case "ja":
-        return `プロジェクトを 1 つ以上選んでください`;
-      case "ko":
-        return `프로젝트를 하나 이상 고르세요`;
-      case "pt-BR":
-        return `Escolha pelo menos um projeto`;
-      case "ru":
-        return `Выберите хотя бы один проект`;
-      case "vi":
-        return `Chọn ít nhất một dự án`;
-      case "zh-Hans":
-        return `至少选择一个项目`;
-      case "zh-Hant":
-        return `至少選擇一個專案`;
-      case "en-XA":
-        return `[Çĥööšé áţ ļéášţ öñé þŕöĵéçţ ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Choose at least one project‬`;
-    }
-    return `Choose at least one project`;
-  }
-  function settingsSubscriptionsUseOnProjects() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `المشاريع`;
-      case "de":
-        return `Projekte`;
-      case "es":
-        return `Proyectos`;
-      case "fr":
-        return `Projets`;
-      case "ja":
-        return `プロジェクト`;
-      case "ko":
-        return `프로젝트`;
-      case "pt-BR":
-        return `Projetos`;
-      case "ru":
-        return `Проекты`;
-      case "vi":
-        return `Dự án`;
-      case "zh-Hans":
-        return `项目`;
-      case "zh-Hant":
-        return `專案`;
-      case "en-XA":
-        return `[Þŕöĵéçţš ~~~]`;
-      case "ar-XB":
-        return `‮Projects‬`;
-    }
-    return `Projects`;
-  }
-  function settingsSubscriptionsUseOnSave() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `حفظ`;
-      case "de":
-        return `Speichern`;
-      case "es":
-        return `Guardar`;
-      case "fr":
-        return `Enregistrer`;
-      case "ja":
-        return `保存`;
-      case "ko":
-        return `저장`;
-      case "pt-BR":
-        return `Salvar`;
-      case "ru":
-        return `Сохранить`;
-      case "vi":
-        return `Lưu`;
-      case "zh-Hans":
-        return `保存`;
-      case "zh-Hant":
-        return `儲存`;
-      case "en-XA":
-        return `[Šáṽé ~~]`;
-      case "ar-XB":
-        return `‮Save‬`;
-    }
-    return `Save`;
-  }
-  function settingsSubscriptionsUseOnSelected() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `مشاريع مختارة`;
-      case "de":
-        return `Ausgewählte Projekte`;
-      case "es":
-        return `Proyectos elegidos`;
-      case "fr":
-        return `Projets choisis`;
-      case "ja":
-        return `選んだプロジェクト`;
-      case "ko":
-        return `선택한 프로젝트`;
-      case "pt-BR":
-        return `Projetos escolhidos`;
-      case "ru":
-        return `Выбранные проекты`;
-      case "vi":
-        return `Dự án đã chọn`;
-      case "zh-Hans":
-        return `选定的项目`;
-      case "zh-Hant":
-        return `選定的專案`;
-      case "en-XA":
-        return `[Šéļéçţéð þŕöĵéçţš ~~~~~~]`;
-      case "ar-XB":
-        return `‮Selected projects‬`;
-    }
-    return `Selected projects`;
   }
   function settingsSubscriptionsUseOnTagTitle(input2) {
     const projects = input2.projects;
@@ -216902,13 +216747,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsSwitchMoves,
     settingsSubscriptionsSwitchNoneActive,
     settingsSubscriptionsUseOnAll,
-    settingsSubscriptionsUseOnCancel,
     settingsSubscriptionsUseOnCount,
     settingsSubscriptionsUseOnLegend,
-    settingsSubscriptionsUseOnNone,
-    settingsSubscriptionsUseOnProjects,
-    settingsSubscriptionsUseOnSave,
-    settingsSubscriptionsUseOnSelected,
     settingsSubscriptionsUseOnTagTitle,
     settingsSummaryPointAutomatic,
     settingsSummaryPointDescriptionAutomatic,
@@ -222994,13 +222834,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsSwitchMoves": ["from", "to"],
     "settingsSubscriptionsSwitchNoneActive": ["provider"],
     "settingsSubscriptionsUseOnAll": [],
-    "settingsSubscriptionsUseOnCancel": [],
     "settingsSubscriptionsUseOnCount": ["count"],
     "settingsSubscriptionsUseOnLegend": ["account"],
-    "settingsSubscriptionsUseOnNone": [],
-    "settingsSubscriptionsUseOnProjects": [],
-    "settingsSubscriptionsUseOnSave": [],
-    "settingsSubscriptionsUseOnSelected": [],
     "settingsSubscriptionsUseOnTagTitle": ["projects"],
     "settingsSummaryPointAutomatic": [],
     "settingsSummaryPointDescriptionAutomatic": ["tokens"],

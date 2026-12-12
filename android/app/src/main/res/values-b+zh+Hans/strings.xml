@@ -6822,15 +6822,10 @@
     <string name="settingsSubscriptionsSwitchMoves">%1$s 上的任务会移到 %2$s，并开始新对话。</string>
     <string name="settingsSubscriptionsSwitchNoneActive">当前没有 %1$s 账户。</string>
     <string name="settingsSubscriptionsUseOnAll">所有项目</string>
-    <string name="settingsSubscriptionsUseOnCancel">取消</string>
     <plurals name="settingsSubscriptionsUseOnCount">
         <item quantity="other">%1$s 个项目</item>
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">%1$s 用于</string>
-    <string name="settingsSubscriptionsUseOnNone">至少选择一个项目</string>
-    <string name="settingsSubscriptionsUseOnProjects">项目</string>
-    <string name="settingsSubscriptionsUseOnSave">保存</string>
-    <string name="settingsSubscriptionsUseOnSelected">选定的项目</string>
     <string name="settingsSubscriptionsUseOnTagTitle">仅用于 %1$s</string>
     <string name="settingsSummaryPointAutomatic">自动</string>
     <string name="settingsSummaryPointDescriptionAutomatic">你的大副和船员在对话达到 %1$s 个 token 时总结；若模型在更低的位置开始加价，则提前总结。</string>

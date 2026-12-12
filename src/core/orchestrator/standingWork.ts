@@ -323,7 +323,7 @@ function passedOverChanges(
  * line when they pass (`keptMergeRests`): neither it nor a change in line
  * behind it is passed over while it rests.
  */
-function restsOnChecks(delivery: TaskRecord["delivery"]): boolean {
+function restsOnChecks(delivery: TaskRecord["delivery"] | undefined): boolean {
   return delivery?.mergeAuthorization?.waiting?.on === "checks" && keptMergeRests(delivery);
 }
 

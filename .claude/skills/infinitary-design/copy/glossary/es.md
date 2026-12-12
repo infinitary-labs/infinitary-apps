@@ -129,8 +129,8 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | MCP service (one turned on in a Google Cloud project) | servicio MCP | "el servicio MCP de Gmail", off is "desactivado", turn on is "activar". |
 | median (Usage, Cost per task) | mediana | The middle task of a week's finished tasks; never "average". |
 | merge | fusionar, fusión | GitHub's Spanish docs say "fusionar una solicitud de incorporación de cambios"; the noun is "fusión" ("Tu fusión queda pendiente"). |
-| merge request (GitLab's pull request) | merge request | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | merge queue (the host's own) | cola de fusión | |
+| merge request (GitLab's pull request) | merge request | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | Merges on its own / Asks first | Fusiona por su cuenta / Pregunta antes | |
 | message box | cuadro de mensaje | |
 | middle half (Usage, Cost per task) | mitad central | The band between the quarter and three-quarter marks of a week's tasks. |

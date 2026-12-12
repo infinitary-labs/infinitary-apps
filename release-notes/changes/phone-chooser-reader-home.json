@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-chooser-reader-home",
+      "reason": "Test-only: the phone chooser's earlier-batch-version tests give the batch-record reader the runner's HOME, so they pass where python3 on PATH is a version manager's shim; no app or CI behavior changes."
+    }
+  ]
+}

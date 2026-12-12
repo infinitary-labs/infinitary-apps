@@ -1523,6 +1523,9 @@ describe("a last pass built on an earlier batch version", () => {
   const reader = (api: string) =>
     recordedBatchVersions(root, {
       PATH: process.env.PATH,
+      // A python3 shim first on PATH, such as asdf's, finds its interpreter from HOME and exits before Python starts
+      // without one, which the reader takes as an unread record.
+      HOME: process.env.HOME,
       GITHUB_REPOSITORY: "infinitary-labs/infinitary-apps",
       GITHUB_API_URL: api,
       BATCH_RUNS_TOKEN: "token-of-this-run",

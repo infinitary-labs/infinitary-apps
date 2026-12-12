@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { passed, REPO, setup } from "../../../../../tests/helpers/batchesHarness";
-import { ForgeBaseMoved } from "../../forge";
 import { BATCH_STORIES_MARKER } from "../../presentationText";
 import { GitLabForge } from "./gitlabForge";
 
@@ -476,8 +475,8 @@ it.each(["write", "unmerged-write", "fallback", "unreadable"] as const)(
 );
 
 // Intent: the captain's chosen way for a GitLab request behind its target: the app rebases the
-// task's own branch itself under a lease, never through GitLab's unversioned rebase call.
-// The provider only tells the orchestrator that the merge request itself was refused with 405.
+// task's own branch itself under a lease, never through GitLab's unversioned rebase call, and a
+// 405 on the merge keeps its plain refusal (INA-32 owns its retry).
 describe("a GitLab merge request that is behind its target", () => {
   const head = "c7e9d1f3b5a79d1c7e2a4b6f8091a3c5e7d9f1b3";
   const change = {
@@ -489,15 +488,27 @@ describe("a GitLab merge request that is behind its target", () => {
   };
   const mr = `${API}/merge_requests/12`;
 
-  it("never writes a rebase: a 405 of the merge itself is a base-moved refusal that holds no approval", async () => {
+  it("never writes a rebase: a 405 of the merge itself stays a plain refusal", async () => {
     const { forge, calls } = forgeAnswering(({ method, path }) =>
       method === "PUT" && path === `${mr}/merge`
         ? Response.json({ message: "405 Method Not Allowed" }, { status: 405 })
         : notFound(),
     );
-    const caught = await forge.putIn(change, head, "rebase").catch((error: unknown) => error);
-    expect(caught).toBeInstanceOf(ForgeBaseMoved);
-    expect(caught).toMatchObject({ failure: "refused", holdsApproval: false });
+    await expect(forge.putIn(change, head, "rebase")).rejects.toMatchObject({
+      failure: "refused",
+    });
     expect(calls.map(({ method, path }) => `${method} ${path}`)).toEqual([`PUT ${mr}/merge`]);
+  });
+
+  it.each([
+    ["https://gitlab.example.com/acme/meter.git", true],
+    ["git@gitlab.example.com:acme/meter.git", true],
+    ["https://gitlab.example.com/Acme/Meter", true],
+    ["https://gitlab.example.com/other/meter.git", false],
+    ["https://gitlab.com/acme/meter.git", false],
+    ["/tmp/acme/meter", false],
+  ])("reads %s as the project's own repository: %s", (address, own) => {
+    const { forge } = forgeAnswering(() => notFound());
+    expect(forge.holdsRemote(address)).toBe(own);
   });
 });

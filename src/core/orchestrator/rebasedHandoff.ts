@@ -1,6 +1,6 @@
-import { type Forge, ForgeBaseMoved, type ForgeChange, type ForgePull } from "../forge";
+import type { Forge, ForgeChange, ForgePull } from "../forge";
 import type { MergeAttempt } from "./changeMerge";
-import { leasedRebase, RebaseRefused, RebaseUncertain } from "./leasedRebase";
+import { leasedRebase, RebaseRefused, RebaseUncertain, RebaseWithheld } from "./leasedRebase";
 import type { MergeBoundary, MergeGuard } from "./mergeOutcome";
 
 /** The host proves the request's source is the project's own: GitLab names another project `gitlab-project:<id>`. */
@@ -19,6 +19,7 @@ export function rebaseEligible(
 ): boolean {
   return (
     forge.rebasesBehind === true &&
+    forge.holdsRemote !== undefined &&
     repoDir !== undefined &&
     pull.readiness === "behind" &&
     pull.headSha === head &&
@@ -38,8 +39,9 @@ export function rebaseEligible(
  * one until the crewmate has declared the repair and its checks pass
  * (docs/forge.md, "A merge request behind its target").
  *
- * `recorded` is a merge request that already left under this approval (the
- * 405 path): its attempt exists, so the look records nothing more.
+ * A rebase that did not run (a conflict, a branch that moved, an origin that is
+ * not the project's own) answers with `held`, the existing "behind" stop that
+ * sends the crewmate to repair it by hand.
  */
 export type RebaseContext = {
   forge: Forge;
@@ -82,7 +84,7 @@ export function rebaseHome(
 }
 
 export async function rebasedHandoff(
-  input: RebaseContext & { pull: ForgePull; recorded: boolean },
+  input: RebaseContext & { pull: ForgePull; held: MergeAttempt },
 ): Promise<MergeAttempt> {
   const { forge, change, pull, guard, boundary } = input;
   const head = guard?.head ?? change.headSha;
@@ -99,11 +101,10 @@ export async function rebasedHandoff(
       branch: change.branch,
       base: pull.base as string,
       expectedHead: head,
+      holdsRemote: (address) => forge.holdsRemote?.(address) === true,
       // The approval's last look, and the attempt it records, come right before the write.
       beforeWrite: () =>
-        guard?.held?.() ??
-        guard?.beforeDispatch(head, input.recorded) ??
-        boundary?.beforeDispatch(head, input.recorded),
+        guard?.held?.() ?? guard?.beforeDispatch(head) ?? boundary?.beforeDispatch(head),
     });
     // i18n-exempt: served to the crewmate in the merge answer, stays English
     const text = `Cannot merge yet: ${label} was behind the main branch, so its branch was rebased and updated only because it was still at ${head}; it is now at ${rebased.headSha}. Fetch that version, check that your checkout holds nothing the rebase left out, move your checkout onto it without pushing again, and declare the repair; the merge goes only once its checks pass and the approval covers it.`;
@@ -116,7 +117,9 @@ export async function rebasedHandoff(
       dispatched: true,
     };
   } catch (caught) {
-    if (caught instanceof RebaseUncertain)
+    if (caught instanceof RebaseUncertain) {
+      // The attempt recorded right before the write stays: a kept approval waits on its outcome.
+      guard?.markUnbound?.();
       return {
         ok: false,
         // i18n-exempt: served to the crewmate in the merge answer, stays English
@@ -126,34 +129,11 @@ export async function rebasedHandoff(
         noResend: true,
         dispatched: true,
       };
-    if (caught instanceof RebaseRefused)
-      return {
-        ok: false,
-        // i18n-exempt: served to the crewmate in the merge answer, stays English
-        text: `Cannot merge yet: ${caught.message}. Rebase it in your working copy and push it.`,
-        problem: caught.message,
-        stop: "refused",
-      };
+    }
+    // i18n-exempt: served to the crewmate in the merge answer, stays English
+    if (caught instanceof RebaseWithheld)
+      return { ok: false, text: `Cannot merge yet: ${caught.message}.`, stop: "guidance" };
+    if (caught instanceof RebaseRefused) return input.held;
     throw caught;
   }
-}
-
-/**
- * GitLab's bare 405 on the merge PUT (`ForgeBaseMoved` with `holdsApproval`
- * false, raised in `gitlab/client.ts` and shared with the retry of a merge the
- * host cannot take yet; GitHub's holds the approval and never rebases), for a
- * task's own change it reads as behind at the version merged: rebased
- * instead. Any other refusal, or a change that moved, is undefined and keeps
- * its ordinary answer.
- */
-export async function rebasedAfter405(
-  caught: unknown,
-  input: RebaseContext,
-): Promise<MergeAttempt | undefined> {
-  const { forge, change } = input;
-  if (!(caught instanceof ForgeBaseMoved) || caught.holdsApproval) return undefined;
-  if (change.number === undefined) return undefined;
-  const pull = await input.pullOf(forge, change.number).catch(() => undefined);
-  if (!pull || !rebaseEligible(forge, pull, change.headSha, input.repoDir)) return undefined;
-  return rebasedHandoff({ ...input, pull, recorded: true });
 }

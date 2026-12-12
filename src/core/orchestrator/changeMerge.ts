@@ -381,7 +381,7 @@ export class ChangeMerge {
     }
     const { change, forge } = checked;
     let dispatched = false;
-    let behindPull: ForgePull | undefined;
+    let behindHold: { pull: ForgePull; held: MergeAttempt } | undefined;
     let ownDir: string | undefined;
     const rebasing = () =>
       behind.rebaseContext(this.context, { forge, change, repoDir: ownDir, guard, boundary });
@@ -453,7 +453,7 @@ export class ChangeMerge {
         const kept = this.options.tasks.get(taskId)?.delivery?.pullReview;
         const held = readinessStop(forge, pull, { head }, kept);
         if (held?.stop === "behind" && behind.rebaseEligible(forge, pull, head, ownDir))
-          behindPull = pull;
+          behindHold = { pull, held };
         else if (held) return held;
       }
       // The review this merge's own checks read just now, not the one the card
@@ -509,8 +509,7 @@ export class ChangeMerge {
       const way = await wayToSend(forge, publishedChange);
       const held = guard?.held?.();
       if (held) return { ok: false, text: `Cannot merge yet: ${held}.`, stop: "guidance" };
-      if (behindPull)
-        return behind.rebasedHandoff({ ...rebasing(), pull: behindPull, recorded: false });
+      if (behindHold) return behind.rebasedHandoff({ ...rebasing(), ...behindHold });
       const leaving = atDispatch(
         forge,
         guard,
@@ -550,8 +549,6 @@ export class ChangeMerge {
           stop: "withdrawn",
         };
       }
-      const rebased = await behind.rebasedAfter405(caught, rebasing());
-      if (rebased) return rebased;
       const message = caught instanceof Error ? caught.message : String(caught);
       const repoId = this.options.tasks.get(taskId)?.repoId;
       // A failed confirmation read cannot undo a write that already left.

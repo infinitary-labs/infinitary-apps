@@ -3,7 +3,7 @@ import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { leasedRebase, RebaseRefused } from "./leasedRebase";
+import { leasedRebase, RebaseRefused, RebaseUncertain, RebaseWithheld } from "./leasedRebase";
 
 vi.setConfig({ testTimeout: 15_000 });
 
@@ -64,6 +64,7 @@ describe("a behind branch's leased rebase", () => {
       branch: "inf/work",
       base: "main",
       expectedHead: p.head,
+      holdsRemote: (a) => a === p.remote,
     });
     expect(run(p.remote, "rev-parse", "inf/work")).toBe(headSha);
     expect(headSha).not.toBe(p.head);
@@ -81,7 +82,13 @@ describe("a behind branch's leased rebase", () => {
     run(p.work, "push", "-q", "origin", "inf/work");
     const moved = run(p.remote, "rev-parse", "inf/work");
     await expect(
-      leasedRebase({ repoDir: p.work, branch: "inf/work", base: "main", expectedHead: p.head }),
+      leasedRebase({
+        repoDir: p.work,
+        branch: "inf/work",
+        base: "main",
+        expectedHead: p.head,
+        holdsRemote: (a) => a === p.remote,
+      }),
     ).rejects.toThrow(RebaseRefused);
     expect(run(p.remote, "rev-parse", "inf/work")).toBe(moved);
   });
@@ -89,7 +96,13 @@ describe("a behind branch's leased rebase", () => {
   it("writes nothing when the branch is not behind", async () => {
     const p = project();
     await expect(
-      leasedRebase({ repoDir: p.work, branch: "inf/work", base: "main", expectedHead: p.head }),
+      leasedRebase({
+        repoDir: p.work,
+        branch: "inf/work",
+        base: "main",
+        expectedHead: p.head,
+        holdsRemote: (a) => a === p.remote,
+      }),
     ).rejects.toThrow("not behind");
     expect(run(p.remote, "rev-parse", "inf/work")).toBe(p.head);
   });
@@ -103,7 +116,13 @@ describe("a behind branch's leased rebase", () => {
     run(p.work, "push", "-q", "origin", "inf/work");
     const head = run(p.work, "rev-parse", "HEAD");
     await expect(
-      leasedRebase({ repoDir: p.work, branch: "inf/work", base: "main", expectedHead: head }),
+      leasedRebase({
+        repoDir: p.work,
+        branch: "inf/work",
+        base: "main",
+        expectedHead: head,
+        holdsRemote: (a) => a === p.remote,
+      }),
     ).rejects.toThrow("does not rebase");
     expect(run(p.remote, "rev-parse", "inf/work")).toBe(head);
     expect(run(p.work, "worktree", "list").split("\n")).toHaveLength(1);
@@ -118,9 +137,10 @@ describe("a behind branch's leased rebase", () => {
         branch: "inf/work",
         base: "main",
         expectedHead: p.head,
+        holdsRemote: (a) => a === p.remote,
         beforeWrite: () => "the approval was withdrawn",
       }),
-    ).rejects.toThrow("the approval was withdrawn");
+    ).rejects.toThrow(RebaseWithheld);
     expect(run(p.remote, "rev-parse", "inf/work")).toBe(p.head);
   });
 
@@ -136,20 +156,73 @@ describe("a behind branch's leased rebase", () => {
       branch: "inf/work",
       base: "main",
       expectedHead: p.head,
+      holdsRemote: (a) => a === p.remote,
     });
     expect(run(p.work, "for-each-ref")).toBe(refs);
     expect(run(p.work, "worktree", "list").split("\n")).toHaveLength(1);
   });
 
-  it("answers a refused push as nothing written when a read shows the branch unchanged", async () => {
+  it("answers a push the remote refuses as uncertain, never as nothing written", async () => {
     const p = project();
     p.advanceMain();
     const hook = join(p.remote, "hooks", "pre-receive");
     writeFileSync(hook, "#!/bin/sh\nexit 1\n");
     chmodSync(hook, 0o755);
     await expect(
-      leasedRebase({ repoDir: p.work, branch: "inf/work", base: "main", expectedHead: p.head }),
-    ).rejects.toThrow(RebaseRefused);
+      leasedRebase({
+        repoDir: p.work,
+        branch: "inf/work",
+        base: "main",
+        expectedHead: p.head,
+        holdsRemote: (a) => a === p.remote,
+      }),
+    ).rejects.toThrow(RebaseUncertain);
+    expect(run(p.remote, "rev-parse", "inf/work")).toBe(p.head);
+  });
+
+  it("holds the lease on the checked head: a branch that moves after the fetch is never overwritten", async () => {
+    const p = project();
+    p.advanceMain();
+    let moved = "";
+    await expect(
+      leasedRebase({
+        repoDir: p.work,
+        branch: "inf/work",
+        base: "main",
+        expectedHead: p.head,
+        holdsRemote: (a) => a === p.remote,
+        beforeWrite: () => {
+          run(p.work, "checkout", "-q", "inf/work");
+          p.commit("late.txt", "late\n");
+          run(p.work, "push", "-q", "origin", "inf/work");
+          moved = run(p.remote, "rev-parse", "inf/work");
+          return undefined;
+        },
+      }),
+    ).rejects.toThrow(RebaseUncertain);
+    expect(run(p.remote, "rev-parse", "inf/work")).toBe(moved);
+  });
+
+  it("reads and writes only the project's own repository: another fetch or push address refuses before anything is read", async () => {
+    const p = project();
+    p.advanceMain();
+    const other = join(scratchDir("infinitary-leased-other-"), "other.git");
+    mkdirSync(other);
+    run(other, "init", "--bare", "-q");
+    const ask = () =>
+      leasedRebase({
+        repoDir: p.work,
+        branch: "inf/work",
+        base: "main",
+        expectedHead: p.head,
+        holdsRemote: (a) => a === p.remote,
+      });
+    run(p.work, "remote", "set-url", "--push", "origin", other);
+    await expect(ask()).rejects.toThrow(RebaseRefused);
+    run(p.work, "remote", "set-url", "--push", "origin", p.remote);
+    run(p.work, "config", `url.${other}.insteadOf`, p.remote);
+    await expect(ask()).rejects.toThrow(RebaseRefused);
+    expect(run(other, "for-each-ref")).toBe("");
     expect(run(p.remote, "rev-parse", "inf/work")).toBe(p.head);
   });
 });

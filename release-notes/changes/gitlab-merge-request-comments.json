@@ -9,7 +9,8 @@
       "noPicture": "This changes what a crewmate is told and can do on a GitLab merge request, not how any view looks.",
       "provenance": {
         "origin": "change"
-      }
+      },
+      "noDocsSite": "The projects page already says a crew wakes on new comments on a GitLab pull request, and the Pull request comments runbook entry stays as written."
     }
   ],
   "exclusions": []

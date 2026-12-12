@@ -1260,7 +1260,7 @@ export class CrewWatch {
     // i18n-exempt: an answer served to the first mate's tool, never shown to a person
     return {
       ok: true,
-      text: `Held ${name}'s running turn until ${new Date(hold.until).toISOString()}: ${reason}. No repeat wake or stall card comes before then; if the turn is still running with no event at that time, you hear once. An event of the turn does not end the hold; the turn's end does.`,
+      text: `Held ${name}'s running turn until ${new Date(hold.until).toISOString()}: ${reason}. No repeat wake or stall card comes before then; if the turn has had no event for 20 minutes at that time, you hear once; a turn still sending events ends the hold silently. An event of the turn does not end the hold; the turn's end does.`,
     };
   }
 

@@ -1,6 +1,7 @@
 import { AS_BUILT_WORDS, DEFAULT_WORDS } from "@shared/plugins/bridge";
 import { frameFontUrl, PANEL_ROOT_ID } from "@shared/plugins/frameDocument";
 import revealsCss from "../../design/reveals.css?raw";
+import scrollbarsCss from "../../design/scrollbars.css?raw";
 import colorsCss from "../../design/tokens/colors.css?raw";
 import effectsCss from "../../design/tokens/effects.css?raw";
 import fontsCss from "../../design/tokens/fonts.css?raw";
@@ -649,6 +650,7 @@ export function frameStylesheet(): string {
     spacingCss,
     effectsCss,
     revealsCss,
+    scrollbarsCss,
     frameFontFaces(),
     FRAME_BASE_STYLE,
   ].join("\n");
@@ -707,6 +709,7 @@ export function panelStylesheet(autoHeight = false): string {
     spacingCss,
     effectsCss,
     revealsCss,
+    scrollbarsCss,
     frameFontFaces(),
     PANEL_BASE_STYLE,
   ].join("\n");

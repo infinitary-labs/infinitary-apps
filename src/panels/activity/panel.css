@@ -42,6 +42,8 @@
 }
 [data-feed-scroller]::-webkit-scrollbar-thumb {
   background: var(--fg-3);
+  border: 0;
+  border-radius: 0;
 }
 [data-feed-scroller]::-webkit-scrollbar-button {
   display: none;

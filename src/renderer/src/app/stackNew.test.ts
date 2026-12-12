@@ -233,3 +233,136 @@ describe('"N new" over generated stacks with no seen mark landing', () => {
     }
   });
 });
+
+// INA-131, the captain's ask: pressing "N new" in the list view should take you to the new cards.
+describe('"N new" in the list view', () => {
+  const row = (id: string, seen: boolean) =>
+    card({ id, status: "ready", body: id, createdAt: 1_000_000_000_000, actions: DECIDE, seen });
+  beforeEach(resetShell);
+  afterEach(resetShell);
+
+  it("lights each new row in list order, opens and marks nothing, then has none left", () => {
+    useShellStore
+      .getState()
+      .applyCards([row("a", true), row("b", false), row("c", true), row("d", false)]);
+    useShellStore.setState({ cardView: "list", listOpen: false, cardIndex: 0 });
+    const unread = [...useShellStore.getState().unreadCardIds];
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(1);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(3);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(3);
+    const s = useShellStore.getState();
+    expect(s.listOpen).toBe(false);
+    expect(s.unreadCardIds).toEqual(unread);
+    expect(s.newPass).toEqual(NO_NEW_PASS);
+  });
+
+  it("starts after the lit row, then comes back to earlier new rows", () => {
+    useShellStore
+      .getState()
+      .applyCards([row("a", true), row("b", false), row("c", true), row("d", false)]);
+    useShellStore.setState({ cardView: "list", listOpen: false, cardIndex: 2 });
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(3);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(1);
+  });
+
+  // INA-131: a newer update that arrives while a row is lit is new to the walk again.
+  it("lights a row again whose update arrived while it was lit", () => {
+    const own = (id: string, update = `${id}-1`) =>
+      card({
+        id,
+        status: "ready",
+        body: id,
+        createdAt: 1_000_000_000_000,
+        actions: DECIDE,
+        lifecycleId: `${id}-life`,
+        currentUpdateId: update,
+        currentUpdateSeen: false,
+      });
+    useShellStore.getState().applyCards([own("a"), own("b"), own("c"), own("d")]);
+    useShellStore.setState({ cardView: "list", listOpen: false, cardIndex: 0 });
+    useShellStore.getState().walkListNew();
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(2);
+    useShellStore.getState().applyCards([own("a"), own("b"), own("c", "c-2"), own("d")]);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(3);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(2);
+  });
+
+  // The captain's pick on the starting row (INA-131 review): revisit it only if it gets a new update.
+  it("revisits the starting row only when it got a newer update, even before the first press", () => {
+    const own = (id: string, update = `${id}-1`) =>
+      card({
+        id,
+        status: "ready",
+        body: id,
+        createdAt: 1_000_000_000_000,
+        actions: DECIDE,
+        lifecycleId: `${id}-life`,
+        currentUpdateId: update,
+        currentUpdateSeen: false,
+      });
+    useShellStore.getState().applyCards([own("a"), own("b"), own("c")]);
+    useShellStore.setState({ cardView: "list", listOpen: false });
+    useShellStore.getState().lightListRow(0);
+    useShellStore.getState().applyCards([own("a", "a-2"), own("b"), own("c")]);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(1);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(2);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(0);
+    useShellStore.getState().walkListNew();
+    expect(useShellStore.getState().cardIndex).toBe(0);
+  });
+
+  // The captain's pick on the starting row: the row the list opens with, lit by no one's input.
+  it("revisits an automatically lit starting row exactly once, and only if it got an update", () => {
+    const own = (id: string, update = `${id}-1`) =>
+      card({
+        id,
+        status: "ready",
+        body: id,
+        createdAt: 1_000_000_000_000,
+        actions: DECIDE,
+        lifecycleId: `${id}-life`,
+        currentUpdateId: update,
+        currentUpdateSeen: false,
+      });
+    const open = () => {
+      resetShell();
+      useShellStore.getState().applyCards([own("a"), own("b"), own("c")]);
+      useShellStore.setState({ cardView: "list", listOpen: false });
+    };
+    const presses = () => {
+      const at: number[] = [];
+      for (let i = 0; i < 4; i++) {
+        useShellStore.getState().walkListNew();
+        at.push(useShellStore.getState().cardIndex);
+      }
+      return at;
+    };
+    open();
+    useShellStore.getState().applyCards([own("a", "a-2"), own("b"), own("c")]);
+    expect(presses()).toEqual([1, 2, 0, 0]);
+    open();
+    expect(presses()).toEqual([1, 2, 2, 2]);
+    // An update that lands while the list is hidden is already in the version it lights.
+    open();
+    useShellStore.setState({ listOpen: true });
+    useShellStore.getState().applyCards([own("a", "a-2"), own("b"), own("c")]);
+    useShellStore.setState({ listOpen: false });
+    expect(presses()).toEqual([1, 2, 2, 2]);
+    open();
+    useShellStore.setState({ view: "settings" });
+    useShellStore.getState().applyCards([own("a", "a-2"), own("b"), own("c")]);
+    useShellStore.setState({ view: "home" });
+    expect(presses()).toEqual([1, 2, 2, 2]);
+  });
+});

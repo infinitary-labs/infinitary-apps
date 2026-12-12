@@ -90,6 +90,7 @@ import {
   dismissalSuccessor,
   isHeldEntry,
   listLines,
+  listNewIndex,
   listRests,
   newCardIndex,
   offeredViews,
@@ -363,6 +364,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const letThroughFocus = useShellStore((s) => s.letThroughFocus);
   const goingAsideCardIds = useShellStore((s) => s.goingAsideCardIds);
   const newPass = useShellStore((s) => s.newPass);
+  const listNewWalk = useShellStore((s) => s.listNewWalk);
+  const walkListNew = useShellStore((s) => s.walkListNew);
   const noteNewDrawn = useShellStore((s) => s.noteNewDrawn);
   // How the pager's last move went, for the page number's slide; it counts
   // only for the entry that move brought up.
@@ -816,10 +819,13 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // drawing a person can still read until the stage starts its reveal.
   const heldIndex = heldPagerIndex(stage.revealed, outgoingIndex);
   const pendingPage = heldIndex !== null;
-  const unreadIndex = heldIndex ?? index;
+  const unreadIndex = listing ? index : (heldIndex ?? index);
   const unread = unreadAround(shown, unreadIndex, unreadCardIds);
   const unreadEntry = shown[unreadIndex];
-  const newLeft = newCardIndex(shown, unreadIndex, unreadCardIds, newPass) >= 0;
+  const newLeft =
+    (listing
+      ? listNewIndex(shown, unreadIndex, unreadCardIds, listNewWalk)
+      : newCardIndex(shown, unreadIndex, unreadCardIds, newPass)) >= 0;
   const leaving = stage.revealed || departed ? (stage.outgoing?.key ?? null) : null;
   // Capture readiness when the departure starts; becoming ready later must
   // not restart a drop already in progress. A prepared page that drew held
@@ -1238,12 +1244,12 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     if (dir === 1) nextCard();
     else prevCard();
   };
-  // "N new" is a jump: the stage crossfades and the number changes at once.
   const showNew = () => {
+    if (listing) return walkListNew();
+    // In the stack "N new" is a jump: the stage crossfades and the number changes at once.
     const to = newCardIndex(shown, unreadIndex, unreadCardIds, newPass);
     const entry = shown[to];
     if (!entry) return;
-    if (listing) return lightListRow(to);
     turned.current = { to: entry.id, dir: 0 };
     showNewCard(unreadEntry?.id);
   };
@@ -1516,6 +1522,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           newKeys={newKeys}
           viewSwitch={viewSwitch}
           listing={listing || conversationOn}
+          newPlain={conversationOn && !listing}
         >
           {lines && card && !sideColumns && (
             <div ref={listRef} data-card-list-stage="" style={depth(!listing, listWidth, sliding)}>

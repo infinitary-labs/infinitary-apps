@@ -37,7 +37,7 @@ import { keepWordsByFirstMate } from "./firstMateWords";
 import { followOverlayLending } from "./lendDraft";
 import { conversationFocus, projectFocus } from "./projectFocus";
 import { mirrorCardAnswers } from "./savedCardAnswers";
-import { shownEntry, withoutKey } from "./stack";
+import { listRests, newKey, shownEntry, stackOf, withoutKey } from "./stack";
 import { openNotifiedCard, type StackSlice, stackSlice } from "./stackActions";
 import { STRIP_ROUNDS } from "./strip";
 import { type VoiceSlice, voiceSlice } from "./voice";
@@ -823,4 +823,33 @@ useShellStore.subscribe((state, previous) =>
 useShellStore.subscribe((state, previous) => {
   if (previous.view === "settings" && state.view !== "settings" && state.accountArrival)
     useShellStore.setState({ accountArrival: null });
+});
+
+// The list's "N new" walk leaves a row at the version it was lit at, so an update that lands
+// while the row is lit is new to it (`listNewWalkAfter`). The record starts when a row becomes
+// the one the resting list lights, however it got there, and ends when the list stops resting:
+// an update that landed while the list was hidden, under a card, the conversation or Settings, is already in the version the list lights.
+useShellStore.subscribe((state, previous) => {
+  const moved =
+    state.cards !== previous.cards ||
+    state.cardIndex !== previous.cardIndex ||
+    state.cardView !== previous.cardView ||
+    state.listOpen !== previous.listOpen ||
+    state.conversation !== previous.conversation ||
+    state.viewBand !== previous.viewBand ||
+    state.view !== previous.view ||
+    state.thisMac !== previous.thisMac ||
+    state.records !== previous.records ||
+    state.heldBackCardIds !== previous.heldBackCardIds;
+  if (!moved) return;
+  // Settings and a control-off view unmount the board (App.tsx `board`), the list with it.
+  const board =
+    state.view === "home" && !(state.thisMac?.role === "view" && state.thisMac.controlOff === true);
+  const lit = board && listRests(state) ? stackOf(state)[Math.max(0, state.cardIndex)] : undefined;
+  if (!lit) {
+    if (state.listLit !== null) useShellStore.setState({ listLit: null });
+    return;
+  }
+  if (state.listLit?.id !== lit.id)
+    useShellStore.setState({ listLit: { id: lit.id, key: newKey(lit) } });
 });

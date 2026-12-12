@@ -466,6 +466,48 @@ export function newPassAfter(
   };
 }
 
+/**
+ * The row a press on "N new" lights in the list view: the first new row
+ * after the lit one (else from the top) that no earlier press walked to, or -1 when
+ * none is left. The list keeps its own `walked` memory (`listNewWalk`) apart
+ * from the stack's `NewPass`, and never goes round, so after one pass the
+ * badge goes away and only the row dots stay (INF-7399).
+ */
+export function listNewIndex(
+  shown: readonly StackEntry[],
+  index: number,
+  unread: readonly string[],
+  walked: readonly string[],
+): number {
+  const eligible = (entry: StackEntry, i: number) =>
+    i !== index && unread.includes(entry.id) && !walked.includes(newKey(entry));
+  const after = shown.findIndex((entry, i) => i > index && eligible(entry, i));
+  return after >= 0 ? after : shown.findIndex(eligible);
+}
+
+/** The version of a row when it was lit: what the walk remembers of the row it leaves. */
+export type ListLit = { id: string; key: string };
+
+/**
+ * The list's walk memory after a press lit `to` from `from`, kept to rows
+ * still new. The row left counts as visited at the version it was lit at
+ * (`lit`), not the version it holds now, so an update that arrived while it
+ * was lit stays eligible; a row lit without that record counts at its
+ * current version.
+ */
+export function listNewWalkAfter(
+  shown: readonly StackEntry[],
+  from: StackEntry | undefined,
+  lit: ListLit | null,
+  to: StackEntry,
+  unread: readonly string[],
+  walked: readonly string[],
+): string[] {
+  const still = new Set(shown.filter((entry) => unread.includes(entry.id)).map(newKey));
+  const left = from === undefined ? [] : [lit?.id === from.id ? lit.key : newKey(from)];
+  return [...new Set([...walked, ...left, newKey(to)].filter((key) => still.has(key)))];
+}
+
 /** `pass` with `entry`'s body noted as drawn at rest while shown. */
 export function newPassDrawn(pass: NewPass, entry: StackEntry): NewPass {
   const key = newKey(entry);

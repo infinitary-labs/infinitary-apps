@@ -556,6 +556,16 @@ describe("a GitLab merge request that is behind its target", () => {
     });
     expect(stuck.calls.filter((call) => call.method === "PUT")).toHaveLength(1);
 
+    // A read that does not say the rebase ended is no confirmation, even at a new version.
+    const silent = forgeAnswering(({ method, path, query }) => {
+      if (method === "PUT") return accepted();
+      if (path === mr && !query) return Response.json(behind);
+      return path === mr ? Response.json({ iid: 12, sha: rebased }) : notFound();
+    });
+    await expect(silent.forge.bringUpToDate(change, head)).rejects.toMatchObject({
+      outcome: "uncertain",
+    });
+
     const lost = forgeAnswering(({ method, path }) =>
       method === "PUT"
         ? Response.json({ message: "bad gateway" }, { status: 502 })

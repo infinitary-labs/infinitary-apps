@@ -7,7 +7,7 @@ import {
 } from "@shared/personal/mounts";
 import { DEFAULT_LAYOUT, type Layout } from "@shared/preferences";
 import { READ_NAMES } from "@shared/reads";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useShellStore } from "../app/store";
 import { panelBodies } from "../personal/panelBodies";
 import { PersonalPlugins } from "../personal/personalPlugins";
@@ -20,6 +20,18 @@ import { railFolds } from "./railFolds";
 import { railRefusals } from "./railRefusals";
 import { type RailRoomPanel, railRoom } from "./railRoom";
 import { railStore } from "./railStore";
+
+// The real focus's first subscriber opens the window's task board read,
+// which needs the preload's `window.infinitary`; a unit run has no window.
+// These tests give the focus to readPanelMounts directly, so its change
+// feed stands in as one that never moves.
+vi.mock("../app/projectFocus", async (original) => {
+  const real = await original<typeof import("../app/projectFocus")>();
+  return {
+    ...real,
+    projectFocus: { ...real.projectFocus, subscribe: () => () => {} },
+  };
+});
 
 /**
  * The window's answer about its panels (INF-607, docs/personal-panels.md

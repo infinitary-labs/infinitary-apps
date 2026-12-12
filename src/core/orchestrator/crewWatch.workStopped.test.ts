@@ -172,6 +172,17 @@ describe("the work-stopped wake", () => {
     expect(quiet).toContain("The last program to end was node");
   });
 
+  it("names the open call's command and the task's programs in the long-turn wake", async () => {
+    const { check, ops } = await stalledTurn(benchEnded({ cpuCores: 0.02 }));
+    await check(125);
+    const long = ops.find((line) => line.includes("has been on one turn for"));
+    expect(long).toContain("has been on one turn for 2.1 hours.");
+    expect(long).toContain(`running \`${WAIT_LOOP}\``);
+    expect(long).toContain("Its programs now: bash, sleep.");
+    expect(long).toContain("They used 0.02 of a core over the last 10 minutes.");
+    expect(long).toContain("The last program to end was node");
+  });
+
   it("gives no wake while a program the task started still works, however long the call is open", async () => {
     const { check, stopped } = await stalledTurn(() => ({
       programs: ["node"],

@@ -169,7 +169,7 @@ The host's `move` message presses a movement command's key where focus is in the
 A card's page is born HELD (FI3-871; `docs/renderer.md` "Held preparation"): its builder marks it, its scripts and animations wait for the host's `activate` (`FrameController.activate`, which only a card body calls), and a held page's `resize` carries `held`.
 A panel's page is never held; this too moved the hash.
 The bridge keeps the element that last had focus in its document and a text field's caret; the host's `focus` message, sent right after the host gave the frame focus back, puts focus back there, in a panel's frame as in a card's.
-The host counts a gesture that opens something over the window or in the browser, or moves the captain's focus (`image`, a task's `open`, a card body's `link`, `escape`), only from a frame that holds the window's focus (`whenFrameHoldsFocus`).
+The host counts a gesture that opens something over the window or in the browser, or moves the captain's focus (`image`, a task's `open`, `link` from a card body or a committed personal panel's rail or shown card, `escape`), only from a frame that holds the window's focus (`whenFrameHoldsFocus`).
 That moved the hash again.
 A document's MARKUP can be refreshed in place (FI3-1093): the host's `markup` message carries it anew (`FrameMountSpec.markup`, pushed after every `ready` and on every change), and the bridge rewrites only what differs - an attribute, a text, an element that is not the one in its place - so every node the refresh leaves alone is the same node afterwards.
 Only a card's fact strip asks for it (`CardFactsFrame`): the host rewrites its facts every minute while the checks' running time grows, and a new document under a press on its pull request link ended that press in another document, so no click came.
@@ -270,9 +270,12 @@ The request opens the system browser of the desktop window that received the ges
 A draft, installed panel or built-in panel gains no link opener through this route.
 `tests/e2e/personal-panel-links.spec.ts` checks the personal rail and card at the desktop browser handoff.
 Every step that stops it leaves one quiet line on the console, `[infinitary] link <address>: <what happened>`.
-When the captain's own press on the shown card (or a past card or task record) hits an address the card gate (`isSafeCardHref`) or the main-process gate (`inf:app:open-external`) refuses, the card also shows a short notice in its attachment strip (`CardRefusedLink`) naming the refused address in mono with Copy and Dismiss, rather than failing silently to the console; an unadmitted or unfocused frame never raises that notice, and opening an allowed link or switching cards clears it.
+On a shown task card, past task card or task record, an address refused by the card gate (`isSafeCardHref`) or the main-process gate (`inf:app:open-external`) also raises a notice (`CardRefusedLink`) with Copy and Dismiss after the captain's own press.
+An unadmitted or unfocused frame never raises that notice, and opening an allowed link or switching cards clears it.
+The personal panel's rail and card report refusals only to the console.
 The window says it heard the frame (`FrameController.receive`), or why it dropped the message first: outside the envelope, from a document the frame no longer shows, or after the frame was gone.
-A card frame's host then says why it did not open it - not an address a card may open (`isSafeCardHref`), its card not the one on screen, or its frame not holding the window's focus, naming what held it (`whenFrameHoldsFocus`) - or that it is opening it, and why the main process refused or the system could not.
+The shared opener says whether it opens the link or refuses it for an unsafe address, a frame no longer admitted, or missing focus, naming what held focus (`whenFrameHoldsFocus`).
+A personal panel also logs `not opened, the window had no user gesture` when it receives an otherwise admissible link without window activation.
 The main process says when `inf:app:open-external` refuses an address (answering `{ ok: false, refused: true }`) or the system fails to open it.
 An address longer than the frame's `link` message can carry stays words, including one the author already wrote as a link, so that press never becomes a message the window drops.
 A click that leaves no line at all never became a `link` message in its frame.

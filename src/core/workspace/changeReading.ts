@@ -138,6 +138,9 @@ export function normalizeChangeDiff(diff: string): string {
     .join("\n");
 }
 
+/** The branches taken as the default, in this order, where origin declares none. */
+export const USUAL_DEFAULT_BRANCHES = ["main", "master"];
+
 /**
  * The branch a new task starts from: `origin`'s declared default when git
  * knows it, else `main` or `master` where either exists, else whatever the
@@ -155,7 +158,7 @@ export async function defaultBranchName(repo: string): Promise<string> {
   } catch {
     // origin/HEAD is only set by a clone; many repositories never have it.
   }
-  for (const name of ["main", "master"]) {
+  for (const name of USUAL_DEFAULT_BRANCHES) {
     if (
       (await resolveCommit(repo, `refs/remotes/origin/${name}`)) ||
       (await resolveCommit(repo, `refs/heads/${name}`))

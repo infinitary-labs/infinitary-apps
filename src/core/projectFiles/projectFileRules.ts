@@ -12,8 +12,9 @@ import {
 import type { Scheduler } from "../orchestrator/scheduler";
 import type { TypedWake } from "../orchestrator/wakes";
 import type { ScheduleRecord } from "../storage/scheduleStore";
+import type { git } from "../workspace/git";
 import { projectFaultWords } from "./faultWords";
-import { commitsLanded, commitsTouching, readProjectFolder } from "./readFolder";
+import { commitsLanded, commitsTouching, gitAskedOnce, readProjectFolder } from "./readFolder";
 
 /**
  * Rules a repository's own files declare (docs/project-files.md): each
@@ -44,9 +45,15 @@ export type ProjectFileRulesOptions = {
   projectOf: (repoId: string) => { id: string; key: string; name: string } | undefined;
   /**
    * The default branch's commit in a repository's folder; `fetch` first
-   * brings it up to date with where the project lives, as before a run.
+   * brings it up to date with where the project lives, as before a run, and
+   * `look` may answer again what the last look was told. It `stayed` when
+   * nothing git answers from changed since that look.
    */
-  head: (repoDir: string, fetch: boolean) => Promise<string>;
+  head: (
+    repoDir: string,
+    fetch: boolean,
+    look: boolean,
+  ) => Promise<{ sha: string; stayed: boolean }>;
   /** The commits merges the captain clicked landed on the repository's default branch, as receipts name them. */
   captainMerges: (repoId: string) => readonly string[];
   /** Wakes the first mate (the faults wake, once per commit). */
@@ -91,12 +98,17 @@ type Reading = {
   head?: string;
   fetchedAt?: number;
   running?: Promise<void>;
-  /** The read after the running one, shared by its askers; it fetches when any asker wanted it. */
-  again?: { fetch: boolean; done: Promise<void> };
+  /**
+   * The read after the running one, shared by its askers; it fetches when any
+   * asker wanted it, and is a look only when every asker only looks.
+   */
+  again?: { fetch: boolean; look: boolean; done: Promise<void> };
   pending: Map<string, PendingFileRule>;
   settingsPending?: PendingFileSettings;
   faults?: RepositoryFaults;
   told?: string;
+  /** What git said of the commit last read, kept for the looks while a change waits. */
+  ask?: ReturnType<typeof gitAskedOnce>;
 };
 
 export class ProjectFileRules {
@@ -121,8 +133,9 @@ export class ProjectFileRules {
 
   /**
    * One look: a repository that left the app retires its rules, and each
-   * repository still here is read again in the background, which reads
-   * nothing new while its default branch stayed and no change waits.
+   * repository still here is read again in the background, which starts no
+   * git while nothing git answers from changed. A change that waits is
+   * decided again each time: a merge of the captain's may be told late.
    */
   tick(): void {
     const here = new Set(this.options.repositories().map((repo) => repo.id));
@@ -131,7 +144,7 @@ export class ProjectFileRules {
       if (repoId && !here.has(repoId)) this.options.scheduler.retireFileRule(record.id);
     }
     for (const repoId of this.readings.keys()) if (!here.has(repoId)) this.readings.delete(repoId);
-    for (const repoId of here) void this.read(repoId, { fetch: false });
+    for (const repoId of here) void this.read(repoId, { fetch: false, look: true });
   }
 
   /**
@@ -197,30 +210,33 @@ export class ProjectFileRules {
    * read after it, which every asker meanwhile shares: the running read may
    * have started before what the asker needs, such as a fetch or a click.
    */
-  read(repoId: string, ask: { fetch: boolean }): Promise<void> {
+  read(repoId: string, ask: { fetch: boolean; look?: boolean }): Promise<void> {
+    const { fetch, look = false } = ask;
     const reading = this.readingOf(repoId);
     if (reading.running) {
       if (reading.again) {
-        reading.again.fetch ||= ask.fetch;
+        reading.again.fetch ||= fetch;
+        reading.again.look &&= look;
         return reading.again.done;
       }
-      const again: { fetch: boolean; done: Promise<void> } = {
-        fetch: ask.fetch,
+      const again: NonNullable<Reading["again"]> = {
+        fetch,
+        look,
         done: reading.running.then(() => {
           reading.again = undefined;
-          return this.read(repoId, { fetch: again.fetch });
+          return this.read(repoId, { fetch: again.fetch, look: again.look });
         }),
       };
       reading.again = again;
       return again.done;
     }
-    const run = this.readOnce(repoId, reading, ask.fetch)
+    const run = this.readOnce(repoId, reading, fetch, look)
       .catch(() => {
         // An unreadable folder or default branch changes nothing; the rules
         // keep what they last applied, and a due rule runs it.
       })
       .finally(() => {
-        if (ask.fetch) reading.fetchedAt = this.options.now();
+        if (fetch) reading.fetchedAt = this.options.now();
         reading.running = undefined;
       });
     reading.running = run;
@@ -236,15 +252,22 @@ export class ProjectFileRules {
     return reading;
   }
 
-  private async readOnce(repoId: string, reading: Reading, fetch: boolean): Promise<void> {
+  private async readOnce(
+    repoId: string,
+    reading: Reading,
+    fetch: boolean,
+    look: boolean,
+  ): Promise<void> {
     const repo = this.options.repositories().find((each) => each.id === repoId);
     if (!repo) return;
-    const head = await this.options.head(repo.path, fetch);
+    const { sha: head, stayed } = await this.options.head(repo.path, fetch, look);
     if (head === reading.head && reading.pending.size === 0 && !reading.settingsPending) {
       this.followProject(repoId);
       return;
     }
-    const folder = parseProjectFolder(await readProjectFolder(repo.path, head), {
+    const ask = (stayed && reading.ask) || gitAskedOnce();
+    reading.ask = ask;
+    const folder = parseProjectFolder(await readProjectFolder(repo.path, head, ask), {
       zone: this.options.zone(),
     });
     // A repository taken off the app while git answered keeps no rules;
@@ -262,9 +285,11 @@ export class ProjectFileRules {
     const pending = new Map<string, PendingFileRule>();
     let landed: Promise<Set<string>> | undefined;
     const approved = () => {
-      landed ??= this.approvedCommits(repo.path, repoId);
+      landed ??= this.approvedCommits(repo.path, repoId, ask);
       return landed;
     };
+    const approvedSince = (from: string | undefined, paths: readonly string[]) =>
+      this.approvedChange(repo.path, from, head, paths, approved, ask);
     for (const [key, entry] of folder.rules) {
       const record = current(key);
       if ("faults" in entry) {
@@ -286,9 +311,7 @@ export class ProjectFileRules {
         } else if (record.state === "draft" || sameText(record, rule)) {
           if (record.source?.commit !== head || !sameText(record, rule))
             this.options.scheduler.applyFileRule(record.id, rule, head);
-        } else if (
-          await this.approvedChange(repo.path, record.source?.commit, head, rule.paths, approved)
-        ) {
+        } else if (await approvedSince(record.source?.commit, rule.paths)) {
           this.options.scheduler.applyFileRule(record.id, rule, head, { captain: true });
         } else {
           pending.set(key, { commit: head, rule });
@@ -301,21 +324,14 @@ export class ProjectFileRules {
       const record = current(key);
       if (!record || folder.rules.has(key)) continue;
       if (record.state === "draft") this.options.scheduler.retireFileRule(record.id);
-      else if (
-        await this.approvedChange(repo.path, record.source?.commit, head, rulePaths(key), approved)
-      )
+      else if (await approvedSince(record.source?.commit, rulePaths(key)))
         this.options.scheduler.retireFileRule(record.id);
       else pending.set(key, { commit: head, removed: true });
     }
-    reading.settingsPending = await this.settingsAt(
-      repoId,
-      repo.path,
-      head,
-      folder.settings,
-      approved,
-    );
+    reading.settingsPending = await this.settingsAt(repoId, head, folder.settings, approvedSince);
     reading.head = head;
     reading.pending = pending;
+    if (pending.size === 0 && !reading.settingsPending) reading.ask = undefined;
     reading.faults = { repoId, commit: head, faults };
     this.followProject(repoId);
     if (faults.length > 0 && reading.told !== head) {
@@ -362,10 +378,9 @@ export class ProjectFileRules {
    */
   private async settingsAt(
     repoId: string,
-    repoDir: string,
     head: string,
     settings: ProjectFileSettings | undefined,
-    approved: () => Promise<Set<string>>,
+    approvedSince: (from: string | undefined, paths: readonly string[]) => Promise<boolean>,
   ): Promise<PendingFileSettings | undefined> {
     const store = this.options.settings;
     if (!store) return undefined;
@@ -377,9 +392,7 @@ export class ProjectFileRules {
       else pending = { commit: head, settings };
     } else if (sameSettings(applied.settings, settings)) {
       if (applied.commit !== head) store.apply(repoId, head, settings);
-    } else if (
-      await this.approvedChange(repoDir, applied.commit, head, [PROJECT_SETTINGS_PATH], approved)
-    )
+    } else if (await approvedSince(applied.commit, [PROJECT_SETTINGS_PATH]))
       store.apply(repoId, head, settings);
     else pending = { commit: head, settings };
     store.wait(repoId, pending);
@@ -403,21 +416,26 @@ export class ProjectFileRules {
     head: string,
     paths: readonly string[],
     approved: () => Promise<Set<string>>,
+    ask: typeof git,
   ): Promise<boolean> {
     if (!from) return false;
-    const touching = await commitsTouching(repoDir, from, head, paths);
+    const touching = await commitsTouching(repoDir, from, head, paths, ask);
     if (!touching) return false;
     if (touching.length === 0) return true;
     const set = await approved();
     return touching.every((commit) => set.has(commit));
   }
 
-  private async approvedCommits(repoDir: string, repoId: string): Promise<Set<string>> {
+  private async approvedCommits(
+    repoDir: string,
+    repoId: string,
+    ask: typeof git,
+  ): Promise<Set<string>> {
     const set = new Set<string>();
     for (const sha of this.options.captainMerges(repoId)) {
       let landed = this.landed.get(sha);
       if (!landed) {
-        const read = await commitsLanded(repoDir, sha);
+        const read = await commitsLanded(repoDir, sha, ask);
         if (!read) continue;
         landed = read;
         this.landed.set(sha, landed);

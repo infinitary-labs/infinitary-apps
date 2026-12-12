@@ -61,6 +61,7 @@ import {
   workTips,
   worktreeTree,
 } from "./unmergedWork";
+import { UnmovedBranches } from "./unmovedBranch";
 import { WorktreePool, type WorktreePoolOptions } from "./worktreePool";
 
 const execFileAsync = promisify(execFile);
@@ -109,6 +110,8 @@ export type DispatchBase = {
   ref: string;
   fetch: "fetched" | "failed" | "none";
   fetchError?: string;
+  /** This computer's branch is ahead of origin's, so git's configuration chose between them. */
+  ahead?: true;
 };
 
 /** A warm tree from the pool, or a new one; with the base and the time it took. */
@@ -300,6 +303,7 @@ export class WorkspaceService {
   private readonly refreshQueues = new Map<string, Promise<unknown>>();
   /** One fetch from `origin` at a time per repository (`fetchDefaultBranch`). */
   private readonly fetchQueues = new Map<string, Promise<unknown>>();
+  private readonly unmoved = new UnmovedBranches();
 
   constructor(
     private readonly paths: WorkspacePaths,
@@ -881,10 +885,17 @@ export class WorkspaceService {
   /**
    * The commit a project's own `.infinitary` files are read at: the host's
    * default branch even while a working branch is set (docs/forge.md, "The
-   * working branch").
+   * working branch"), and whether a look finds it `stayed` (`UnmovedBranches`).
    */
-  async projectFilesHead(repoDir: string, fetch: boolean): Promise<string> {
-    return (await this.dispatchBase(repoDir, "origin", { fetch, hostDefault: true })).sha;
+  async projectFilesHead(
+    repoDir: string,
+    fetch: boolean,
+    look = false,
+  ): Promise<{ sha: string; stayed: boolean }> {
+    const ask = () => this.dispatchBase(repoDir, "origin", { fetch, hostDefault: true });
+    if (look && !fetch) return this.unmoved.defaultCommit(repoDir, ask);
+    this.unmoved.forget(repoDir);
+    return { sha: (await ask()).sha, stayed: false };
   }
 
   /**
@@ -962,14 +973,14 @@ export class WorkspaceService {
           ),
       );
     const localAhead =
-      samePush &&
       local !== null &&
       remote !== null &&
       local !== remote &&
       (await isAncestor(repo, remote, local));
-    if (remote && !localAhead)
-      return { sha: remote, ref: `${remoteName}/${name}`, fetch, ...failure };
-    if (local) return { sha: local, ref: name, fetch, ...failure };
+    const ahead = localAhead ? { ahead: true as const } : {};
+    if (remote && !(localAhead && samePush))
+      return { sha: remote, ref: `${remoteName}/${name}`, fetch, ...failure, ...ahead };
+    if (local) return { sha: local, ref: name, fetch, ...failure, ...ahead };
     if (configured) throw new Error(m.projectsWorkingBranchMissing({ branch: configured }));
     return {
       sha: await git(repo, ["rev-parse", "--verify", "HEAD^{commit}"]),

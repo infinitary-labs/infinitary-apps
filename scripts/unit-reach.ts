@@ -1050,6 +1050,12 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path) => path === "src/core/orchestrator/publicationRepo.ts",
     readers: ["tests/gitlabMergeReview.test.ts"],
   },
+  // The kept default branch is read through workspaceService.ts (a hub over
+  // TWO_HOP_IMPORTER_CAP), which alone imports it.
+  {
+    owns: (path) => path === "src/core/workspace/unmovedBranch.ts",
+    readers: ["src/core/workspace/workingBranchDispatch.test.ts"],
+  },
   // The workflow tests read every workflow's job names through
   // tests/helpers/ciJobNames.ts: a renamed job failed cut-stop.test.ts.
   {

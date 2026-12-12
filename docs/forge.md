@@ -1073,7 +1073,8 @@ The merge card still follows the branch the working copy has checked out: the an
 `prepare_change`, `open_change` with no `branch` and the saved-story merge card act on the selected numbered contributor request while a fork review is current, except when `open_change` explicitly names a project or another branch.
 On an upstream contribution, a numbered fork selection identifies the pull request, not a maintainer role.
 With no project and either no branch or the selected branch, `open_change` requires that exact request on the configured fork and publishes in its description, never in a review comment.
-The author’s own fork keeps the branch’s description history, matched by source repository ID or, when absent, by the fork’s full name. The contribution note reads the story back from the description.
+The author’s own fork keeps the branch’s description history, matched by source repository ID or, when absent, by the fork’s full name.
+The contribution note reads the story back from the description.
 For a selected contributor review, `show_merge_card` stops before setup, commit or host reads and directs the crewmate to `prepare_change`, `open_change` with `presentation` and `emit_card` with `presentation` and `asks_first` on its merge effect.
 For task-authored changes, those tools and `show_merge_card` act on the branch the working copy has checked out, and the task's own branch only when none is (INF-3717).
 `open_change` makes the change it opened or answered current only once it succeeds, so a refused call leaves the current change as it was; the merge card makes the change whose story it shows current, since its merge acts on the current change.

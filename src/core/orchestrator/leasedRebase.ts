@@ -8,12 +8,15 @@ import { APP_GIT_IDENTITY, git } from "../workspace/git";
 const WORDS = {
   unread: (branch: string, base: string, why: string) =>
     `could not read ${branch} and ${base} from origin: ${why}`,
-  moved: (branch: string) => WORDS.moved(branch),
-  notBehind: (branch: string, base: string) => WORDS.notBehind(branch, base),
+  moved: (branch: string) =>
+    `${branch} is no longer at the checked version, so nothing was rebased`,
+  notBehind: (branch: string, base: string) =>
+    `${branch} is not behind ${base}, so nothing was rebased`,
   conflicts: (branch: string, base: string, why: string) =>
     `${branch} does not rebase onto ${base} cleanly: ${why}`,
-  movedDuring: (branch: string) => WORDS.movedDuring(branch),
-  unknown: (branch: string) => WORDS.unknown(branch),
+  movedDuring: (branch: string) => `${branch} moved while it was rebased, so nothing was written`,
+  unknown: (branch: string) =>
+    `the update of ${branch} may have landed; read it again, never send it again`,
 } as const;
 
 /** The rebase did not run or did not land: nothing was written where the project lives. */

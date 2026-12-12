@@ -1,4 +1,8 @@
-import { TASK_WORK_WINDOW_MS, type TaskWork } from "@shared/resources";
+import {
+  type ComputerResourceReading,
+  TASK_WORK_WINDOW_MS,
+  type TaskWork,
+} from "@shared/resources";
 import type { ProcessReading } from "./processResources";
 import { nextQuietStretch, type QuietStretch } from "./quietStretch";
 
@@ -124,4 +128,19 @@ export class TaskWorkTracker {
 
 function fresh(at: number): TaskState {
   return { spent: [], cpu: new Map(), readable: true, seen: new Map(), firstAt: at };
+}
+
+/**
+ * A task's work facts from its computer's last reading of the resources, when
+ * the reading is fresh and its process table was sampled: a stale reading, a
+ * failed one or an older computer that sends none gives nothing, never zero use.
+ */
+export function workFromReading(
+  reading: ComputerResourceReading,
+  taskId: string,
+): TaskWork | undefined {
+  if (reading.status !== "fresh" || reading.observation.status !== "sampled") return undefined;
+  const processes = reading.observation.processes;
+  if (processes?.status !== "sampled") return undefined;
+  return processes.tasks.find((share) => share.taskId === taskId)?.work;
 }

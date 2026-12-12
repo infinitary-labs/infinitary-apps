@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   groupsFromJobs,
   imagesFromSystemInformation,
+  processesFromSystemInformation,
   vmmemWslResidentBytes,
   type WindowsImage,
 } from "./windowsProcesses";
@@ -96,5 +97,22 @@ describe("each Windows program's image name from the system's table (#698)", () 
         [NODE].map(({ resident, ...row }) => ({ ...row, residentBytes: resident })),
       ),
     ).toBeUndefined();
+  });
+});
+
+describe("each Windows program's name in the process table a task's work row reads", () => {
+  it("names each program from its image name, cut to 64 characters", () => {
+    const long = { pid: 3100, name: `${"x".repeat(70)}.exe`, resident: 1_000_000 };
+    const rows = processesFromSystemInformation(table([VMMEM_WSL, NODE, long]), BASE) ?? [];
+    expect(rows.map(({ pid, name }) => ({ pid, name }))).toEqual([
+      { pid: 7756, name: "vmmemWSL" },
+      { pid: 2004, name: "node.exe" },
+      { pid: 3100, name: "x".repeat(64) },
+    ]);
+  });
+
+  it("gives a program no name when the buffer's address is not known", () => {
+    const rows = processesFromSystemInformation(table([NODE])) ?? [];
+    expect(rows.map((row) => row.name)).toEqual([undefined]);
   });
 });

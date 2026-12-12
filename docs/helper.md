@@ -696,7 +696,7 @@ These readings are observations only, never a scheduling commitment, a physical-
 The optional `processes` observation carries the process count and each task’s processor equivalents, resident bytes and process count, plus everything else as `other`.
 An absent field is an older computer; `unknown` is a failed process-table read, never zero use.
 Process identifiers, arguments, paths, usernames and environments never cross the connection; a task's row may carry the short names of its programs, their processor use over the last ten minutes and the last to end, as durations with no clock (`TaskWork`).
-The names are `/proc` `comm` on Linux and `ps`'s `ucomm` on a Mac; Windows gives none.
+The names are `/proc` `comm` on Linux and `ps`'s `ucomm` on a Mac, and the image name in the system's process table on Windows, each cut to 64 characters.
 `ProcessRoots` owns explicit process roots registered by every shell job, including a synchronous one, and every coding Claude client.
 `ProcessAttribution` walks parent links and registered groups, retaining observed ownership across reparenting only while the process birth stamp is unchanged.
 Each process contributes once; a nested explicit root owns its subtree.

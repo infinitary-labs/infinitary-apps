@@ -132,8 +132,17 @@ export async function leasedRebase(input: {
       .catch(() => {
         throw new RebaseRefused(WORDS.noOrigin(branch));
       });
-    const effective = async (args: string[]) =>
-      (await git(dir, ["remote", "get-url", ...args, "pinned"]).catch(() => "")).trim();
+    // Git sends a push to every effective push address and reads every fetch
+    // address, so exactly one of each must resolve, and it is the checked one.
+    const effective = async (args: string[]) => {
+      const all = (
+        await git(dir, ["remote", "get-url", "--all", ...args, "pinned"]).catch(() => "")
+      )
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+      return all.length === 1 ? (all[0] as string) : "";
+    };
     const fetchRoute = await effective([]);
     const pushRoute = await effective(["--push"]);
     if (
@@ -144,6 +153,22 @@ export async function leasedRebase(input: {
     )
       throw new RebaseRefused(WORDS.noOrigin(branch));
     const network = [...ISOLATED, ...redirectBan([fetchRoute, pushRoute])];
+    // A matching address-specific rule in the person's own configuration, with a
+    // user name the ban above does not carry, can still allow redirects: read the
+    // effective value for each checked address and refuse unless it is a ban.
+    // The address is an argument here, so a failure is reworded, never quoted.
+    for (const route of new Set([fetchRoute, pushRoute])) {
+      // A local path has no redirects to ban.
+      if (!/^https?:/i.test(route)) continue;
+      const value = await git(dir, [
+        ...network,
+        "config",
+        "--get-urlmatch",
+        "http.followRedirects",
+        route,
+      ]).catch(() => "");
+      if (value.trim() !== "false") throw new RebaseRefused(WORDS.noOrigin(branch));
+    }
     await git(
       dir,
       [

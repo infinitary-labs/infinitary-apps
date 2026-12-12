@@ -85,6 +85,7 @@ Khi cửa sổ đang thu về một dự án khác, bảng rời thanh bên và 
 Chọn một dự án của bảng hoặc **Tất cả dự án** để đưa bảng về đúng chỗ cũ.
 Mỗi bảng bắt đầu ở **Tất cả dự án**, nên hiện với mọi bộ lọc.
 Bạn cũng có thể nhờ thuyền phó, chẳng hạn "chỉ hiện Tác vụ trong dự án trang web của tôi".
+Một bảng mới bạn nhờ làm cho vài dự án của mình sẽ bắt đầu chỉ ở các dự án đó, và ghi chú của nó nói cách đổi lại.
 
 ## Gỡ bỏ một bảng {#remove-a-panel}
 

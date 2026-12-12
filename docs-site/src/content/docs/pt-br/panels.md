@@ -85,6 +85,7 @@ Enquanto a janela está concentrada em outro projeto, o painel sai da barra late
 Escolha um dos projetos dele ou **Todos os projetos** para trazer o painel de volta ao mesmo lugar.
 Todo painel começa em **Todos os projetos**, que o mostra com qualquer filtro.
 Você também pode pedir ao seu imediato, por exemplo "mostre Tarefas só no meu projeto do site".
+Um painel novo que você pede sobre alguns dos seus projetos começa só neles, e a nota dele diz como mudar isso.
 
 ## Remover um painel {#remove-a-panel}
 

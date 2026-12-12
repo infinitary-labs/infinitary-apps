@@ -60,16 +60,17 @@ const ISOLATED = [
 ];
 
 /**
- * The redirect ban for the checked routes themselves. Git gives a matching
- * `http.<url>.followRedirects` from the person's own configuration priority
- * over the general key, and a `-c` entry for the same address is read last,
- * so each checked address, with and without any sign-in in it, is banned by
- * its own entry; the person's configuration and sign-in stay as they are.
+ * The redirect ban for the checked routes, for the calls that reach the
+ * network only. Git gives a matching `http.<url>.followRedirects` from the
+ * person's own configuration priority over the general key, and a `-c` entry
+ * for the same address is read last. The entry names the address without any
+ * sign-in in it (a pattern without a user matches every user), so no secret is
+ * copied into a command line or the error that quotes it; the person's own
+ * configuration and sign-in stay as they are.
  */
 function redirectBan(routes: readonly string[]): string[] {
   const addresses = new Set<string>();
   for (const route of routes) {
-    addresses.add(route);
     try {
       const url = new URL(route);
       url.username = "";
@@ -142,11 +143,11 @@ export async function leasedRebase(input: {
       !input.holdsRemote(pushRoute)
     )
       throw new RebaseRefused(WORDS.noOrigin(branch));
-    const isolated = [...ISOLATED, ...redirectBan([fetchRoute, pushRoute])];
+    const network = [...ISOLATED, ...redirectBan([fetchRoute, pushRoute])];
     await git(
       dir,
       [
-        ...isolated,
+        ...network,
         "fetch",
         "--quiet",
         "--no-tags",
@@ -170,9 +171,9 @@ export async function leasedRebase(input: {
       () => true,
     );
     if (!behind) throw new RebaseRefused(WORDS.notBehind(branch, base));
-    await git(dir, [...isolated, "checkout", "--quiet", "--detach", expectedHead]);
+    await git(dir, [...ISOLATED, "checkout", "--quiet", "--detach", expectedHead]);
     try {
-      await git(dir, [...isolated, ...APP_GIT_IDENTITY, "rebase", "--quiet", "refs/rebase/base"]);
+      await git(dir, [...ISOLATED, ...APP_GIT_IDENTITY, "rebase", "--quiet", "refs/rebase/base"]);
     } catch {
       throw new RebaseRefused(WORDS.conflicts(branch, base));
     }
@@ -183,7 +184,7 @@ export async function leasedRebase(input: {
       await git(
         dir,
         [
-          ...isolated,
+          ...network,
           "push",
           "--quiet",
           "--no-verify",
@@ -197,7 +198,7 @@ export async function leasedRebase(input: {
     } catch {
       // Only a read says whether the update landed; a failed push whose branch
       // is not read back as the new version stays uncertain and is never sent again.
-      const there = await git(dir, [...isolated, "ls-remote", "pinned", ref], {
+      const there = await git(dir, [...network, "ls-remote", "pinned", ref], {
         timeoutMs: REMOTE_TIMEOUT_MS,
       }).then(
         (out) => out.trim().split(/\s+/)[0] || undefined,

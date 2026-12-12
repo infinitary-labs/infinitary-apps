@@ -19,6 +19,7 @@ import {
   ForgeError,
   type ForgePull,
   type ForgeReadiness,
+  ForgeStatusError,
   ForgeWriteError,
   unconfirmedMerge,
 } from "../forge";
@@ -811,6 +812,14 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
     }
   }
 
+  /** A host that rebases a behind change itself, as GitLab does. */
+  class RebasingForge extends PinnedForge {
+    async bringUpToDate(change: Parameters<FakeForge["putIn"]>[0], expectedHead: string) {
+      this.calls.push(`bringUpToDate ${change.branch} ${expectedHead}`);
+      return { headSha: "rebased01" };
+    }
+  }
+
   /** A branch with a merge queue of GitHub's own: a merge request is taken into it, never merged at once. */
   class QueueBranchForge extends PinnedForge {
     queued = false;
@@ -1025,6 +1034,54 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       expect(outcome).toMatchObject({ ok: false, stop: "computing" });
       expect(outcome.problem).toContain("Base branch was modified");
       expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(3);
+    });
+  });
+
+  // Intent: a crewmate need not rebase by hand, yet nothing merges a version
+  // the approval and the checks never covered.
+  describe("a task's own change that its host reads as behind", () => {
+    it("is rebased once on the host, after the approval look, and merges nothing", async () => {
+      const { service, forge, guard } = await pinned(new RebasingForge());
+      forge.readiness = "behind";
+      const outcome = await service.merges.merge("ab12cd34", guard());
+      expect(outcome).toMatchObject({ ok: false, stop: "moved" });
+      expect(outcome.text).toContain("rebased01");
+      expect(outcome.text).toContain("declare the repair");
+      expect(forge.calls.filter((call) => call.startsWith("bringUpToDate"))).toEqual([
+        "bringUpToDate fm/task-ab12cd34 feedbeef",
+      ]);
+      expect(forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([]);
+    });
+
+    it("is not rebased when the approval's last look withdraws it", async () => {
+      const { service, forge, guard, refuseDispatch } = await pinned(new RebasingForge());
+      forge.readiness = "behind";
+      refuseDispatch("the approval was withdrawn");
+      expect(await service.merges.merge("ab12cd34", guard())).toMatchObject({ ok: false });
+      expect(forge.calls.some((call) => call.startsWith("bringUpToDate"))).toBe(false);
+    });
+
+    it("is rebased after the host's own 405 only, never after another refusal", async () => {
+      const refused = async (error: Error) => {
+        const { service, forge, guard } = await pinned(new RebasingForge());
+        forge.refusals = [error];
+        forge.readiness = "behind";
+        const outcome = await service.merges.merge("ab12cd34", guard({ unattended: false }));
+        return { outcome, forge };
+      };
+      const { outcome, forge } = await refused(
+        new ForgeStatusError("refused", "GitLab answered 405 to PUT merge", 405),
+      );
+      expect(outcome).toMatchObject({ stop: "moved" });
+      expect(forge.calls.filter((call) => call.startsWith("bringUpToDate"))).toHaveLength(1);
+      const other = await refused(new ForgeStatusError("refused", "GitLab answered 409", 409));
+      expect(other.forge.calls.some((call) => call.startsWith("bringUpToDate"))).toBe(false);
+    });
+
+    it("keeps the plain stop on a host that cannot rebase it", async () => {
+      const { service, forge, guard } = await pinned();
+      forge.readiness = "behind";
+      expect(await service.merges.merge("ab12cd34", guard())).toMatchObject({ stop: "behind" });
     });
   });
 

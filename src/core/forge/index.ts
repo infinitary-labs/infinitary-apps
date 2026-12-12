@@ -89,6 +89,7 @@ export {
   ForgeBaseMoved,
   ForgeError,
   ForgeMovedError,
+  ForgeStatusError,
   ForgeWriteError,
   hostWaitAfter,
   isFullCommitId,

@@ -9,7 +9,13 @@ import {
   gatewayAnswerBytes,
   type ReleaseUpload,
 } from "../../api";
-import { ForgeError, type ForgeFailure, ForgeWriteError, isSignInForgeFailure } from "../../forge";
+import {
+  ForgeError,
+  type ForgeFailure,
+  ForgeStatusError,
+  ForgeWriteError,
+  isSignInForgeFailure,
+} from "../../forge";
 import { RELEASE_UPLOAD_TIMEOUT_MS } from "../../releaseFile";
 import { gitlabReleaseFileCalls } from "./api";
 
@@ -146,7 +152,7 @@ export class GitLabClient {
         if (failure === "sign-in") this.options.onSignInRejected?.();
         throw new ForgeError(failure, what);
       }
-      throw new ForgeError(failureOf(response.status), what);
+      throw new ForgeStatusError(failureOf(response.status), what, response.status);
     }
     const text = await this.bounded(response, maxBytes);
     if (!text) return { body: null, total };

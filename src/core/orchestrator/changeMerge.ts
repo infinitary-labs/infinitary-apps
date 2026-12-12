@@ -86,6 +86,7 @@ import {
   requestAtRepo,
   savedRequestAtRepo,
 } from "./publicationRepo";
+import { rebasedAfter405, rebasedHandoff } from "./rebasedHandoff";
 import { carryPassedReview, taskChangeReader } from "./reviewCarry";
 import { sendForReview } from "./reviewDraftSend";
 import { admittedStack } from "./stackApproval";
@@ -436,6 +437,8 @@ export class ChangeMerge {
     }
     const { change, forge } = checked;
     let send: MergeSend | undefined;
+    let behindAtPreflight = false;
+    let ownChange = false;
     try {
       const record = this.options.tasks.get(taskId);
       const target = record?.delivery?.checkTarget;
@@ -443,6 +446,7 @@ export class ChangeMerge {
       // A selected request may live in another project; only the task's own
       // branch can use its working copy to verify the range.
       const own = !fork && change.branch === record?.branch;
+      ownChange = own;
       if (own && record && !record.delivery?.presentation) await this.context.branchHome(record);
       // Another change is read in the project it is in (INF-2510).
       const elsewhere =
@@ -500,17 +504,9 @@ export class ChangeMerge {
         this.checks.observeReview(taskId, pull);
         const kept = this.options.tasks.get(taskId)?.delivery?.pullReview;
         const held = readinessStop(forge, pull, { head }, kept);
-        if (held && held.stop === "behind" && forge.bringUpToDate) {
-          const rebased = await forge.bringUpToDate(change);
-          // i18n-exempt: served to the crewmate in the merge answer, stays English
-          return {
-            ok: false,
-            text: `Cannot merge yet: ${forge.label(change)} was behind the main branch, so ${forge.place ?? "the host"} rebased it; it is now at ${rebased.headSha}, its checks run again, and it merges once they pass.`,
-            plain: "it was behind the main branch and has been rebased, so its checks run again",
-            stop: "moved",
-          };
-        }
-        if (held) return held;
+        // An own change behind is rebased on the host after the approval checks.
+        if (held?.stop === "behind" && own && forge.bringUpToDate) behindAtPreflight = true;
+        else if (held) return held;
       }
       // The review this merge's own checks read just now, not the one the card
       // showed: Activity names it as skipped only while that read still holds
@@ -565,6 +561,7 @@ export class ChangeMerge {
       const way = await wayToSend(forge, publishedChange);
       const held = guard?.held?.();
       if (held) return { ok: false, text: `Cannot merge yet: ${held}.`, stop: "guidance" };
+      if (behindAtPreflight) return rebasedHandoff(forge, publishedChange, guard, boundary);
       send = await sendMerge(forge, publishedChange, publishedChange.headSha, way, {
         prepare: (sent) =>
           atDispatch(
@@ -616,6 +613,9 @@ export class ChangeMerge {
         return { ok: false, text: `Cannot merge yet: ${caught.message}.`, stop: caught.stop };
       return withdrawnOutcome(caught.refusal ?? caught.message);
     }
+    const rebased =
+      ownChange && (await rebasedAfter405(caught, forge, change, this.context, guard, boundary));
+    if (rebased) return rebased;
     const message = caught instanceof Error ? caught.message : String(caught);
     const repoId = this.options.tasks.get(taskId)?.repoId;
 

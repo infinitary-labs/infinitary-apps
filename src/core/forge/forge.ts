@@ -354,6 +354,18 @@ export class ForgeError extends Error {
   }
 }
 
+/** A refusal that carries the host's exact HTTP status, for a caller that acts on one status only. */
+export class ForgeStatusError extends ForgeError {
+  constructor(
+    failure: ForgeFailure,
+    message: string,
+    readonly status: number,
+  ) {
+    super(failure, message);
+    this.name = "ForgeStatusError";
+  }
+}
+
 /**
  * GitHub answered a read with a redirect to a repository by its number,
  * which is how it answers an address a repository moved or was renamed
@@ -684,13 +696,14 @@ export interface Forge {
     beforeSend?: () => void,
   ): Promise<MergeAnswer | undefined>;
   /**
-   * Bring a change that is behind its target up to date on the host itself
-   * (GitLab's rebase of a merge request), and answer the version it now
-   * has. That version is new: its checks run again, so nothing merges it
-   * until they pass. Absent on a host whose merge takes a change as it is,
-   * or where the branch is brought up to date in the working copy.
+   * Rebase a task's own change that is behind its target, on the host
+   * (GitLab's rebase of a merge request), once, only while the request is
+   * still at `expectedHead`, open and behind. Answers the new version, whose
+   * checks have not run. An outcome the host did not confirm throws a
+   * `ForgeWriteError` that is `uncertain` and is never sent again. Absent
+   * where the branch is brought up to date in the working copy.
    */
-  bringUpToDate?(change: ForgeChange): Promise<{ headSha: string }>;
+  bringUpToDate?(change: ForgeChange, expectedHead: string): Promise<{ headSha: string }>;
   /**
    * Whether the host's own merge queue holds this change now. Read, never
    * written: a change the host removed from its queue is not sent again by

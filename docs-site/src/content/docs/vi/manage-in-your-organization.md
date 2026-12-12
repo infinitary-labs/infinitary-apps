@@ -13,7 +13,7 @@ source:
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "2fc2ce8159f19529"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -181,6 +181,7 @@ Mỗi danh sách chứa tối đa 64 quy tắc, và tất cả danh sách cộng
 Hook là một lệnh kiểm tra từng thao tác một thủy thủ thực hiện, trước hoặc sau khi thao tác chạy, và có thể dừng thao tác đó.
 `hooks` đặt hook của tổ chức bạn, theo cùng dạng với cài đặt `hooks` của chính Claude Code, nên bạn có thể chép sang các hook mà tổ chức bạn đã đặt cho Claude Code.
 Chúng chạy trước hook riêng của mỗi người, ở mọi thao tác chúng bao quát, trên mọi mô hình thủy thủ đoàn dùng, dù người đó có bật **Hook** hay không.
+Trên các mô hình Cursor, thao tác đọc và tìm kiếm không đi qua hook trước thao tác.
 `allowManagedHooksOnly` đặt thành `true` chỉ giữ hook của tổ chức bạn: hook riêng của mỗi người và hook trong dự án của họ ngừng chạy, và **Hook** trong Cài đặt hiện **Tắt** và không thể thay đổi cho tới khi khóa này bị gỡ.
 
 ```json

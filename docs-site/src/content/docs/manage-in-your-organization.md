@@ -108,6 +108,7 @@ Each list holds at most 64 rules, and all the lists together at most 16,000 char
 A hook is a command that checks each action a crewmate takes, before or after it runs, and can stop it.
 `hooks` sets your organization's hooks, in the same shape as Claude Code's own `hooks` setting, so you can copy over the hooks your organization already gives Claude Code.
 They run before each person's own hooks, at every action they cover, on every model the crew uses, whether or not the person turned **Hooks** on.
+On Cursor models, reads and searches meet no before-action hook.
 `allowManagedHooksOnly` set to `true` keeps only your organization's hooks: each person's own hooks and their projects' hooks stop running, and **Hooks** in Settings reads **Off** and cannot be changed until the key goes.
 
 ```json

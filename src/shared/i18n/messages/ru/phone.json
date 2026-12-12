@@ -677,6 +677,8 @@
   "phoneSettingsCapabilityRead": "Читает карточки, Активность и задачи. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",
   "phoneSettingsConversationStays": "Разговор остаётся на вашем компьютере.",
+  "phoneSettingsCrewAnimation": "Анимация команды",
+  "phoneSettingsCrewAnimationScope": "Рисует кольцо команды на этом телефоне. Если выключено, середина остаётся неподвижной, а панели Задачи и Активность по-прежнему считают команду.",
   "phoneSettingsCrewGrouping": "Группировать анимацию экипажа по проектам",
   "phoneSettingsCrewGroupingScope": "Члены экипажа каждого проекта кружат вместе в анимации экипажа, на каком бы компьютере они ни работали. Задаётся на компьютере {computer}, поэтому его окна тоже следуют этой настройке.",
   "phoneSettingsDevices": "Устройства",

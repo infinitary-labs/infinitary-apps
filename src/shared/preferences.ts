@@ -171,6 +171,14 @@ export const appearanceSchema = z.strictObject({
   /** Missing on older installs means on, as on a fresh install. */
   showCrewModelNames: z.boolean().optional(),
   /**
+   * Whether the window draws the crew animation: the ring, its crew and its
+   * motion (docs/crew-orbits.md, "Showing and hiding the crew"). Missing
+   * means shown, on a fresh install and on an older one. The core keeps it in
+   * its own `crew-animation` row while it is off, so an older build never
+   * meets it and the `appearance` row stays one it parses.
+   */
+  showCrew: z.boolean().optional(),
+  /**
    * How the crew animation groups the crew (docs/crew-orbits.md, "Grouping
    * by project"): by the computer each runs on, or by project. Missing means
    * by computer, on a fresh install and an older one. The core keeps it in a

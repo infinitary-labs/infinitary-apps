@@ -3396,6 +3396,8 @@
 "phoneSettingsCapabilityRead" = "يقرأ البطاقات والنشاط والمهام. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "تبقى المحادثة على حاسوبك.";
+"phoneSettingsCrewAnimation" = "الرسوم المتحركة للطاقم";
+"phoneSettingsCrewAnimationScope" = "يرسم حلقة الطاقم على هذا الهاتف. عند الإيقاف يبقى الوسط ساكنًا، وتواصل لوحتا المهام والنشاط عدّ الطاقم.";
 "phoneSettingsCrewGrouping" = "تجميع رسوم الطاقم المتحركة حسب المشروع";
 "phoneSettingsCrewGroupingScope" = "يدور طاقم كل مشروع معًا في رسوم الطاقم المتحركة، أيًّا كان الحاسوب الذي يشغّله. يُضبط على %1$@، فتتبعه نوافذه أيضًا.";
 "phoneSettingsDevices" = "الأجهزة";
@@ -3928,6 +3930,7 @@
 "refuseShowATaggableTasksRecordFirst" = "اعرض أولًا سجل مهمة لمشروعها وسوم";
 "refuseTabIsOnComputer" = "%2$@ على %1$@";
 "refuseThatTabIsAlreadyShown" = "علامة التبويب هذه معروضة بالفعل";
+"refuseTheCrewAnimationIsOff" = "الرسوم المتحركة للطاقم متوقفة";
 "refuseThereIsNoOtherTabToGo" = "لا توجد علامة تبويب أخرى للانتقال إليها";
 "refuseThereIsOnlyOneProject" = "يوجد مشروع واحد فقط";
 "refuseTheseAreTheFirstComputers" = "هذه الحواسيب الأولى";
@@ -4203,6 +4206,8 @@
 "settingsAppearanceCardSizeDescription" = "اختر كيف تُفتح البطاقات. يظل بإمكانك تغيير حجم كل بطاقة.";
 "settingsAppearanceCardUsual" = "عادي";
 "settingsAppearanceCardWide" = "عريض";
+"settingsAppearanceCrewAnimation" = "الرسوم المتحركة للطاقم";
+"settingsAppearanceCrewAnimationDescription" = "يرسم حلقة الطاقم وحركتها في وسط النافذة. عند الإيقاف يبقى الوسط ساكنًا، وتواصل لوحتا المهام والنشاط عدّ الطاقم.";
 "settingsAppearanceCrewGroupedByComputer" = "جُمّعت رسوم الطاقم المتحركة حسب الحاسوب";
 "settingsAppearanceCrewGroupedByProject" = "جُمّعت رسوم الطاقم المتحركة حسب المشروع";
 "settingsAppearanceCrewGrouping" = "تجميع رسوم الطاقم المتحركة حسب المشروع";

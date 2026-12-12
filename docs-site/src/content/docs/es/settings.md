@@ -7,7 +7,7 @@ source:
   "#general":
     "5fa44a2d21dde264"
   "#appearance":
-    "edcfa9907ae23156"
+    "efb09241fb2c491f"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -109,6 +109,7 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
   Aun así puedes cambiar el tamaño de cada tarjeta.
 - **Mantener las tarjetas maximizadas** mantiene maximizada cada tarjeta después de que maximizas una, hasta que restauras una.
 - **Mostrar las vistas lado a lado en ventanas anchas** está activado de forma predeterminada y muestra la lista de tarjetas, la tarjeta y la conversación como columnas en una ventana ancha.
+- **Animación del equipo** dibuja el anillo de tu equipo en el centro de la ventana, en este Mac y en tu teléfono. Activada de forma predeterminada; desactivada, el centro queda quieto y los paneles Tareas y Actividad siguen contando al equipo. Los dos interruptores del equipo de abajo solo aparecen mientras está activada.
 - **Nombres de los modelos de la tripulación** muestra los nombres de los modelos mientras tus tripulantes usan una sola órbita.
 - **Agrupar la animación de la tripulación por proyecto** junta a los tripulantes de cada proyecto en la animación de la tripulación, sea cual sea la computadora que los ejecuta.
   Viene desactivado y aparece mientras tengas dos proyectos o más.

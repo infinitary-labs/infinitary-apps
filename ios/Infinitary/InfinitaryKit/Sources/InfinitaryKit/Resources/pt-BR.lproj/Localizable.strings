@@ -3396,6 +3396,8 @@
 "phoneSettingsCapabilityRead" = "Lê cartões, Atividade e tarefas. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "A conversa fica no seu computador.";
+"phoneSettingsCrewAnimation" = "Animação da equipe";
+"phoneSettingsCrewAnimationScope" = "Desenha o anel da equipe neste telefone. Desligada, o centro fica parado e os painéis Tarefas e Atividade continuam contando a equipe.";
 "phoneSettingsCrewGrouping" = "Agrupar a animação da tripulação por projeto";
 "phoneSettingsCrewGroupingScope" = "Na animação da tripulação, os tripulantes de cada projeto orbitam juntos, seja qual for o computador que os executa. Definido em %1$@, então as janelas dele também seguem.";
 "phoneSettingsDevices" = "Dispositivos";
@@ -3928,6 +3930,7 @@
 "refuseShowATaggableTasksRecordFirst" = "Mostre primeiro o registro de uma tarefa cujo projeto tenha etiquetas";
 "refuseTabIsOnComputer" = "%2$@ está em %1$@";
 "refuseThatTabIsAlreadyShown" = "Essa aba já está sendo mostrada";
+"refuseTheCrewAnimationIsOff" = "A animação da equipe está desligada";
 "refuseThereIsNoOtherTabToGo" = "Não há outra aba para onde ir";
 "refuseThereIsOnlyOneProject" = "Há apenas um projeto";
 "refuseTheseAreTheFirstComputers" = "Estes são os primeiros computadores";
@@ -4203,6 +4206,8 @@
 "settingsAppearanceCardSizeDescription" = "Escolha como os cartões abrem. Você ainda pode redimensionar cada cartão.";
 "settingsAppearanceCardUsual" = "Normal";
 "settingsAppearanceCardWide" = "Largo";
+"settingsAppearanceCrewAnimation" = "Animação da equipe";
+"settingsAppearanceCrewAnimationDescription" = "Desenha o anel da equipe e seu movimento no centro da janela. Desligada, o centro fica parado e os painéis Tarefas e Atividade continuam contando a equipe.";
 "settingsAppearanceCrewGroupedByComputer" = "Animação da tripulação agrupada por computador";
 "settingsAppearanceCrewGroupedByProject" = "Animação da tripulação agrupada por projeto";
 "settingsAppearanceCrewGrouping" = "Agrupar a animação da tripulação por projeto";

@@ -56,6 +56,8 @@
   "settingsAppearanceCardSizeDescription": "Wähle, wie Karten sich öffnen. Du kannst die Größe jeder Karte trotzdem ändern.",
   "settingsAppearanceCardUsual": "Normal",
   "settingsAppearanceCardWide": "Breit",
+  "settingsAppearanceCrewAnimation": "Crew-Animation",
+  "settingsAppearanceCrewAnimationDescription": "Zeichnet den Ring der Crew und ihre Bewegung in der Mitte des Fensters. Aus bleibt die Mitte still, und die Bereiche Aufgaben und Aktivität zählen die Crew weiter.",
   "settingsAppearanceCrewGroupedByComputer": "Crew-Animation nach Computer gruppiert",
   "settingsAppearanceCrewGroupedByProject": "Crew-Animation nach Projekt gruppiert",
   "settingsAppearanceCrewGrouping": "Crew-Animation nach Projekt gruppieren",

@@ -8,15 +8,16 @@ import { answerStack, shownEntry, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
- * The first mate and the crew draw 60 frames a second while they can be
- * seen and do no frame work while they cannot (docs/renderer.md, "When the
- * figures can be seen"). The captain: "keep 60fps but when window is not
- * visible then we should pause the work". Chromium marks the page hidden
- * for a minimized, hidden or covered window or one on another Space; the
- * main process reports a locked screen, a sleeping display or a screen
- * saver as nobody present; and the figures stop once they have faded
- * behind the card stack, where their state name still follows the first
- * mate.
+ * The crew draws 60 frames a second while it can be seen and does no frame
+ * work while it cannot (docs/renderer.md, "When the figures can be seen").
+ * The captain: "keep 60fps but when window is not visible then we should
+ * pause the work". Chromium marks the page hidden for a minimized, hidden or
+ * covered window or one on another Space; the main process reports a locked
+ * screen, a sleeping display or a screen saver as nobody present; and the
+ * figures stop once they have faded behind the card stack, where the first
+ * mate's state name still follows its turn. The first mate itself is one
+ * still frame, so only the crew has frames to pause (the captain: with the
+ * crew ring on, the first mate keeps one still frame).
  */
 
 const TITLE = "Nightly backup";
@@ -64,10 +65,9 @@ async function framesOverHalfASecond(): Promise<Counted> {
   };
 }
 
-/** Both figures drew on most of the window's frames over half a second. */
-async function bothDraw(when: string): Promise<void> {
+/** The crew drew on most of the window's frames over half a second. */
+async function crewDraws(when: string): Promise<void> {
   const counted = await framesOverHalfASecond();
-  expect(counted.firstmate, `first mate's frames ${when}`).toBeGreaterThan(15);
   expect(counted.crew, `crew's frames ${when}`).toBeGreaterThan(15);
 }
 
@@ -98,19 +98,19 @@ test("the figures draw while they can be seen and run no frames while the page i
   nearCrew();
 
   // Section: shown, both loops draw on the frames the window gives them.
-  await bothDraw("while shown");
+  await crewDraws("while shown");
 
   // Section: the page hidden, as Chromium reads a minimized, hidden or covered window.
   pageHidden(true);
   await noFrames("while the page is hidden");
   pageHidden(false);
-  await bothDraw("once the page shows again");
+  await crewDraws("once the page shows again");
 
   // Section: nobody present, as main reports a locked screen or a sleeping display.
   bridge.push("inf:window:presence", { away: true, watched: true });
   await noFrames("while nobody is present");
   bridge.push("inf:window:presence", { away: false, watched: true });
-  await bothDraw("once someone is back");
+  await crewDraws("once someone is back");
 
   // Section: a card on the stack; once the figures have faded behind it, no frames.
   bridge.push("inf:cards", saved);
@@ -125,14 +125,6 @@ test("the figures draw while they can be seen and run no frames while the page i
     .toBe("First mate - working");
   bridge.push("inf:events", [{ type: "firstmate_state", busy: false }]);
   await expect.poll(label, { message: "the turn ends behind the stack" }).toBe("First mate - idle");
-  // An emote plays out on its own clock: its name shows, then idle once its time is up.
-  bridge.push("inf:events", [{ type: "firstmate_emote", emote: "celebrate" }]);
-  await expect
-    .poll(label, { message: "an emote starts behind the stack" })
-    .toBe("First mate - celebrate");
-  await expect
-    .poll(label, { message: "the emote ends behind the stack", timeout: 10_000 })
-    .toBe("First mate - idle");
   await noFrames("after the turn behind the stack");
 
   // Section: Settings and back with the card still up. The figures mount
@@ -148,11 +140,19 @@ test("the figures draw while they can be seen and run no frames while the page i
   await expect
     .poll(() => drawings.crew - before.crew, { message: "the crew drew once behind the stack" })
     .toBeGreaterThan(0);
-  await noFrames("behind the stack after coming back from Settings");
+  // The still first mate's one repaint on mount lands in the frame the mount
+  // scheduled, so the reading waits for the page to fall quiet rather than
+  // taking the repaint for a loop.
+  await expect
+    .poll(async () => (await framesOverHalfASecond()).all, {
+      message: "frames behind the stack after coming back from Settings",
+      timeout: 5_000,
+    })
+    .toBe(0);
 
-  // Section: the card leaves and both figures draw again.
+  // Section: the card leaves and the crew draws again.
   bridge.push("inf:cards", []);
   await expect.poll(() => shownEntry()).toBeNull();
-  await bothDraw("once the card leaves");
+  await crewDraws("once the card leaves");
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 }, 60_000);

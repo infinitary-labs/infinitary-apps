@@ -19,8 +19,8 @@ import { openWindow } from "./window";
  * the counters see the stage, and the sentence after it must not.
  */
 
-/** The stage's components, by the names they render under. */
-const STAGE = ["HomeMate", "Firstmate"] as const;
+/** The stage's components, by the names they render under: the middle holds the still first mate. */
+const STAGE = ["HomeMate", "FirstmateStill"] as const;
 type Runs = Record<(typeof STAGE)[number], number>;
 
 type Coverage = {
@@ -76,7 +76,7 @@ test("typing a sentence in the message box does not render the stage again for e
     await expect.poll(() => messageBox()?.value).toBe("p");
   });
   expect(draft.HomeMate).toBeGreaterThan(0);
-  expect(draft.Firstmate).toBeGreaterThan(0);
+  expect(draft.FirstmateStill).toBeGreaterThan(0);
 
   // The rest of the sentence only reaches the character's own frames, as each key's count.
   const rest = "lease inspect the current desktop while I type this sentence";

@@ -592,6 +592,7 @@ export class SettingsStore {
       ...(ambient.data?.on && this.get("ambient-paused") === true ? { ambientPaused: true } : {}),
       ...(this.get("ambient-away-plays") === true ? { ambientPlaysWhenAway: true } : {}),
       ...(this.get("crew-grouping") === "project" ? { crewGrouping: "project" as const } : {}),
+      ...(this.get("crew-animation") === false ? { showCrew: false } : {}),
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
       ...(ambient.success
@@ -625,8 +626,9 @@ export class SettingsStore {
    * style goes to `ambient-style` the same way. Keep playing while away is
    * `ambient-away-plays`, kept only while on, and grouping the crew by
    * project is `crew-grouping`, kept only while chosen, as the list view is
-   * `card-view`, and side-by-side views are `side-by-side-views`, kept only
-   * while off. A look saved paused, by this
+   * `card-view`, side-by-side views are `side-by-side-views`, and the crew
+   * animation switched off is `crew-animation`, each kept only while off. A
+   * look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own
    * styles and color themes are never saved here: they are the one list every
@@ -661,6 +663,7 @@ export class SettingsStore {
       colorTheme,
       ownColorThemes: _ownThemes,
       crewGrouping,
+      showCrew,
       cardView,
       sideBySideViews,
       usageWrapped,
@@ -687,6 +690,9 @@ export class SettingsStore {
     else this.remove("ambient-away-plays");
     if (crewGrouping === "project") this.set("crew-grouping", "project");
     else this.remove("crew-grouping");
+    // Off is the only state worth a row: a look without it draws the crew.
+    if (showCrew === false) this.set("crew-animation", false);
+    else this.remove("crew-animation");
     if (cardView === "list") this.set("card-view", "list");
     else this.remove("card-view");
     if (sideBySideViews === false) this.set("side-by-side-views", false);

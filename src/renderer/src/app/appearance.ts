@@ -57,6 +57,8 @@ export type AppearanceSlice = {
   setSize: (size: UiSize) => void;
   washStrength: number;
   showCrewModelNames: boolean;
+  /** Whether the middle draws the crew animation (docs/crew-orbits.md, "Showing and hiding the crew"). */
+  showCrew: boolean;
   /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping by project"). */
   crewGrouping: CrewGrouping;
   /** Whether the main stage shows the stack or the list of its cards (docs/renderer.md, "The list view"). */
@@ -108,6 +110,7 @@ export type AppearanceSlice = {
   setTheme: (theme: Theme) => void;
   setWashStrength: (strength: number) => void;
   setShowCrewModelNames: (shown: boolean) => void;
+  setShowCrew: (shown: boolean) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
   setCardView: (view: CardView) => void;
   setSideBySideViews: (on: boolean) => void;
@@ -136,6 +139,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     size: appearance.size ?? 100,
     washStrength: appearance.washStrength ?? DEFAULT_APPEARANCE.washStrength ?? 0,
     showCrewModelNames: appearance.showCrewModelNames ?? true,
+    showCrew: appearance.showCrew ?? true,
     crewGrouping: appearance.crewGrouping ?? "computer",
     // The card overlay always shows the stack, one card alone, whatever view
     // the window keeps (docs/card-overlay.md). A save starts from the look on
@@ -231,6 +235,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         size: s.size,
         washStrength: s.washStrength,
         showCrewModelNames: s.showCrewModelNames,
+        showCrew: s.showCrew,
         crewGrouping: s.crewGrouping,
         cardView: s.cardView,
         sideBySideViews: s.sideBySideViews,
@@ -261,6 +266,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     size: 100,
     washStrength: DEFAULT_APPEARANCE.washStrength ?? 0,
     showCrewModelNames: DEFAULT_APPEARANCE.showCrewModelNames ?? true,
+    showCrew: DEFAULT_APPEARANCE.showCrew ?? true,
     crewGrouping: "computer",
     cardView: "stack",
     sideBySideViews: true,
@@ -329,6 +335,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setShowCrewModelNames: (showCrewModelNames) => {
       set({ showCrewModelNames });
       saveAppearance("showCrewModelNames", { showCrewModelNames });
+    },
+    setShowCrew: (showCrew) => {
+      set({ showCrew });
+      saveAppearance("showCrew", { showCrew });
     },
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });

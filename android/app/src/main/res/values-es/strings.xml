@@ -4078,6 +4078,8 @@
     <string name="phoneSettingsCapabilityRead">Lee tarjetas, Actividad y tareas. %1$s</string>
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">La conversación se queda en tu computadora.</string>
+    <string name="phoneSettingsCrewAnimation">Animación del equipo</string>
+    <string name="phoneSettingsCrewAnimationScope">Dibuja el anillo del equipo en este teléfono. Desactivada, el centro queda quieto y los paneles Tareas y Actividad siguen contando al equipo.</string>
     <string name="phoneSettingsCrewGrouping">Agrupar la animación de la tripulación por proyecto</string>
     <string name="phoneSettingsCrewGroupingScope">En la animación de la tripulación, los tripulantes de cada proyecto orbitan juntos, sea cual sea la computadora que los ejecuta. Se ajusta en %1$s, así que sus ventanas también lo siguen.</string>
     <string name="phoneSettingsDevices">Dispositivos</string>
@@ -4795,6 +4797,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Primero muestra el registro de una tarea cuyo proyecto tenga etiquetas</string>
     <string name="refuseTabIsOnComputer">%2$s está en %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Esa pestaña ya se muestra</string>
+    <string name="refuseTheCrewAnimationIsOff">La animación del equipo está desactivada</string>
     <string name="refuseThereIsNoOtherTabToGo">No hay otra pestaña a la que ir</string>
     <string name="refuseThereIsOnlyOneProject">Solo hay un proyecto</string>
     <string name="refuseTheseAreTheFirstComputers">Estas son las primeras computadoras</string>
@@ -5140,6 +5143,8 @@
     <string name="settingsAppearanceCardSizeDescription">Elige cómo se abren las tarjetas. Igual puedes cambiar el tamaño de cada una.</string>
     <string name="settingsAppearanceCardUsual">Habitual</string>
     <string name="settingsAppearanceCardWide">Ancha</string>
+    <string name="settingsAppearanceCrewAnimation">Animación del equipo</string>
+    <string name="settingsAppearanceCrewAnimationDescription">Dibuja el anillo del equipo y su movimiento en el centro de la ventana. Desactivada, el centro queda quieto y los paneles Tareas y Actividad siguen contando al equipo.</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Animación de la tripulación agrupada por computadora</string>
     <string name="settingsAppearanceCrewGroupedByProject">Animación de la tripulación agrupada por proyecto</string>
     <string name="settingsAppearanceCrewGrouping">Agrupar la animación de la tripulación por proyecto</string>

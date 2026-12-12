@@ -3806,6 +3806,8 @@
     <string name="phoneSettingsCapabilityRead">讀取卡片、動態和任務。%1$s</string>
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">對話會留在你的電腦上。</string>
+    <string name="phoneSettingsCrewAnimation">船員動畫</string>
+    <string name="phoneSettingsCrewAnimationScope">在這台手機上畫船員的圓環。關閉後中央靜止，任務和活動面板仍會統計船員。</string>
     <string name="phoneSettingsCrewGrouping">按專案分組船員動畫</string>
     <string name="phoneSettingsCrewGroupingScope">在船員動畫中，每個專案的船員一起環繞，無論它們在哪台電腦上執行。此設定保存在 %1$s 上，因此它的視窗也會跟著變。</string>
     <string name="phoneSettingsDevices">裝置</string>
@@ -4449,6 +4451,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">請先顯示一項所在專案有標籤的任務的紀錄</string>
     <string name="refuseTabIsOnComputer">%2$s 在 %1$s 上</string>
     <string name="refuseThatTabIsAlreadyShown">那個分頁已經顯示</string>
+    <string name="refuseTheCrewAnimationIsOff">船員動畫已關閉</string>
     <string name="refuseThereIsNoOtherTabToGo">沒有其他分頁可以前往</string>
     <string name="refuseThereIsOnlyOneProject">只有一個專案</string>
     <string name="refuseTheseAreTheFirstComputers">這已經是最前面的電腦</string>
@@ -4766,6 +4769,8 @@
     <string name="settingsAppearanceCardSizeDescription">選擇卡片開啟時的大小。你仍然可以調整每張卡片的大小。</string>
     <string name="settingsAppearanceCardUsual">一般</string>
     <string name="settingsAppearanceCardWide">寬</string>
+    <string name="settingsAppearanceCrewAnimation">船員動畫</string>
+    <string name="settingsAppearanceCrewAnimationDescription">在視窗中央畫船員的圓環及其運動。關閉後中央靜止，任務和活動面板仍會統計船員。</string>
     <string name="settingsAppearanceCrewGroupedByComputer">船員動畫已按電腦分組</string>
     <string name="settingsAppearanceCrewGroupedByProject">船員動畫已按專案分組</string>
     <string name="settingsAppearanceCrewGrouping">按專案分組船員動畫</string>

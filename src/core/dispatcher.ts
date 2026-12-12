@@ -58,6 +58,7 @@ import { localYesHandlers } from "./dispatcher/localYesHandlers";
 import { projectHandlers } from "./dispatcher/projectHandlers";
 import { moveRepositories } from "./dispatcher/repositoryMove";
 import { resetHandlers } from "./dispatcher/resetHandlers";
+import { showCrewHandlers } from "./dispatcher/showCrewHandlers";
 import { signInActionHandlers } from "./dispatcher/signInActions";
 import type { CoreEventSink } from "./events";
 import { SignInRequiredError, signInRefusal } from "./forge";
@@ -1092,6 +1093,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     ...appearanceHandlers(services),
     ...crewGroupingHandlers(services, (look) => outer("inf:settings:appearance:set", [look])),
+    ...showCrewHandlers(services, (look) => outer("inf:settings:appearance:set", [look])),
 
     // What a panel reads of each named setting (`settings.current`): the
     // line's own current answer, cut to its panel value (src/shared/panelSettings.ts).

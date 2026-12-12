@@ -633,6 +633,8 @@
   "phoneSettingsCapabilityRead": "Reads cards, Activity and tasks. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",
   "phoneSettingsConversationStays": "Conversation stays on your computer.",
+  "phoneSettingsCrewAnimation": "Crew animation",
+  "phoneSettingsCrewAnimationScope": "Draw the crew's ring on this phone. Off leaves the middle still, and the Tasks and Activity panels still count the crew.",
   "phoneSettingsCrewGrouping": "Group crew animation by project",
   "phoneSettingsCrewGroupingScope": "Each project's crew orbit together in the crew animation, whichever computer runs them. Set on {computer}, so its windows follow it too.",
   "phoneSettingsDevices": "Devices",

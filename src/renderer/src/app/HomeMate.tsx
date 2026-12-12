@@ -1,5 +1,5 @@
 import { HERE } from "@shared/deviceNames";
-import { memo, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { memo, type ReactNode, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { setCharacterBehindCards } from "../character/behindCards";
 import { CrewOrbit } from "../character/crew/CrewOrbit";
 import { builtInProject } from "../character/crew/crewGroups";
@@ -7,7 +7,7 @@ import { crewOrbit } from "../character/crew/crewSignal";
 import type { SummaryRoom } from "../character/crew/hover";
 import { useBoardProjects, useCrewBoard } from "../character/crew/useCrewBoard";
 import { requestStageClearedFidget } from "../character/emoteSignal";
-import { Firstmate } from "../character/Firstmate";
+import { FirstmateStill } from "../character/FirstmateStill";
 import { motionToken } from "../design/motion";
 import { RAIL_CONTENTS_SELECTOR } from "../plugins/railRoom";
 import { useCardUp } from "./LastTurn";
@@ -101,6 +101,11 @@ export const HomeMate = memo(function HomeMate() {
   const thisMac = useShellStore((s) => s.thisMac);
   const homeName = thisMac?.role === "view" ? thisMac.name : HERE.This;
   useSyncExternalStore(orbit.subscribe, () => orbit.version);
+  // The switch that hides the crew (docs/crew-orbits.md, "Showing and hiding
+  // the crew"): off, no ring is mounted; on, the ring is drawn and the first
+  // mate still holds one settled frame, because the captain asked that only
+  // the ring's own crew move.
+  const showCrew = useShellStore((s) => s.showCrew);
   useEffect(() => {
     let heard = false;
     const off = window.infinitary.devices.onDevices((devices) => {
@@ -202,6 +207,40 @@ export const HomeMate = memo(function HomeMate() {
     const timer = window.setTimeout(() => setCharacterBehindCards(true), duration);
     return () => window.clearTimeout(timer);
   }, [showCards]);
+  const mate = (
+    <FirstmateStill
+      listening={listening}
+      busy={firstmateBusy}
+      folding={firstmateFolding}
+      foldStarts={firstmateFoldStarts}
+      hidden={showCards}
+      size={300}
+      kick={readKick}
+      submitSignal={submitted}
+      theme={theme}
+    />
+  );
+  // The ring draws around the same still frame; with the crew animation off the
+  // frame stands alone.
+  const ring = (still: ReactNode) =>
+    showCrew ? (
+      <CrewOrbit
+        model={orbit}
+        names={showNames ? names : undefined}
+        facts={facts}
+        onOpen={openRecord}
+        summaryRoom={crewSummaryRoom}
+        observeSummaryRoom={observeCrewSummaryRoom}
+        interactive={!showCards}
+        theme={theme}
+        teach={teach}
+        focus={crewFocus}
+      >
+        {still}
+      </CrewOrbit>
+    ) : (
+      still
+    );
   return (
     <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
       <div
@@ -218,30 +257,10 @@ export const HomeMate = memo(function HomeMate() {
           transition: `opacity var(--dur-slow) var(--ease-out), visibility 0s ${showCards ? "var(--dur-slow)" : "0s"},${STAGE_LIFT_EASE}`,
         }}
       >
-        <CrewOrbit
-          model={orbit}
-          names={showNames ? names : undefined}
-          facts={facts}
-          onOpen={openRecord}
-          summaryRoom={crewSummaryRoom}
-          observeSummaryRoom={observeCrewSummaryRoom}
-          interactive={!showCards}
-          theme={theme}
-          teach={teach}
-          focus={crewFocus}
-        >
-          <Firstmate
-            listening={listening}
-            busy={firstmateBusy}
-            folding={firstmateFolding}
-            foldStarts={firstmateFoldStarts}
-            hidden={showCards}
-            size={300}
-            kick={readKick}
-            submitSignal={submitted}
-            theme={theme}
-          />
-        </CrewOrbit>
+        {/* One element either way, so a prop can never reach the ring's middle
+            and not the bare stage (docs/crew-orbits.md, "Showing and hiding
+            the crew"). */}
+        {ring(mate)}
       </div>
     </div>
   );

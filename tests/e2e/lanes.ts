@@ -5,6 +5,7 @@
  * shared. New suites default to the serial desktop lane until reviewed here.
  */
 export const RENDERER_SUITES = [
+  "crew-animation-switch.spec.ts",
   "crew-orbit.spec.ts",
   "activity-updates.spec.ts",
   "last-turn.spec.ts",

@@ -90,9 +90,12 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
   You can still resize each card.
 - **Keep cards maximized** keeps every card maximized after you maximize one, until you restore one.
 - **Show views side by side on wide windows** is on by default and shows the card list, the card and the conversation as columns on a wide window.
+- **Crew animation** draws your crew's ring in the middle of the window, on this Mac and on your phone.
+  It is on by default; switched off, the middle holds still with your first mate alone, and the Tasks and Activity panels still count the crew.
 - **Crew model names** shows model names while your crewmates use only one orbit.
+  It shows while **Crew animation** is on.
 - **Group crew animation by project** seats each project's crew together in the crew animation, whichever computer runs them.
-  It is off by default, and shows while you have two projects or more.
+  It is off by default, and shows while you have two projects or more and **Crew animation** is on.
   Command search and your first mate can switch it too.
 - **Window wash**, on a Mac, sets how much of the theme color covers the blurred background.
   40% is the default, which keeps words readable over a bright desktop.

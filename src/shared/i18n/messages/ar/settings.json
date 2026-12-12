@@ -64,6 +64,8 @@
   "settingsAppearanceCardSizeDescription": "اختر كيف تُفتح البطاقات. يظل بإمكانك تغيير حجم كل بطاقة.",
   "settingsAppearanceCardUsual": "عادي",
   "settingsAppearanceCardWide": "عريض",
+  "settingsAppearanceCrewAnimation": "الرسوم المتحركة للطاقم",
+  "settingsAppearanceCrewAnimationDescription": "يرسم حلقة الطاقم وحركتها في وسط النافذة. عند الإيقاف يبقى الوسط ساكنًا، وتواصل لوحتا المهام والنشاط عدّ الطاقم.",
   "settingsAppearanceCrewGroupedByComputer": "جُمّعت رسوم الطاقم المتحركة حسب الحاسوب",
   "settingsAppearanceCrewGroupedByProject": "جُمّعت رسوم الطاقم المتحركة حسب المشروع",
   "settingsAppearanceCrewGrouping": "تجميع رسوم الطاقم المتحركة حسب المشروع",

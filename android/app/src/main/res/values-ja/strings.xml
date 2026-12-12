@@ -3806,6 +3806,8 @@
     <string name="phoneSettingsCapabilityRead">カード、アクティビティ、タスクを読み込みます。%1$s</string>
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">会話はコンピューターに残ります。</string>
+    <string name="phoneSettingsCrewAnimation">クルーのアニメーション</string>
+    <string name="phoneSettingsCrewAnimationScope">このスマートフォンにクルーのリングを描きます。オフにすると中央は静止したままになり、タスクとアクティビティのパネルは引き続きクルーを数えます。</string>
     <string name="phoneSettingsCrewGrouping">乗組員のアニメーションをプロジェクトごとにまとめる</string>
     <string name="phoneSettingsCrewGroupingScope">乗組員のアニメーションで、どのコンピューターで動いていても、プロジェクトごとの乗組員が一緒に周回します。%1$s で設定されるため、そのウインドウも同じになります。</string>
     <string name="phoneSettingsDevices">デバイス</string>
@@ -4449,6 +4451,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">先にタグのあるプロジェクトのタスクの記録を表示してください</string>
     <string name="refuseTabIsOnComputer">%2$s は %1$s にあります</string>
     <string name="refuseThatTabIsAlreadyShown">そのタブはすでに表示されています</string>
+    <string name="refuseTheCrewAnimationIsOff">クルーのアニメーションはオフです</string>
     <string name="refuseThereIsNoOtherTabToGo">移動できる他のタブがありません</string>
     <string name="refuseThereIsOnlyOneProject">プロジェクトは1つだけです</string>
     <string name="refuseTheseAreTheFirstComputers">最初のコンピューターを表示しています</string>
@@ -4766,6 +4769,8 @@
     <string name="settingsAppearanceCardSizeDescription">カードを開くときの大きさを選びます。各カードのサイズはあとから変更できます。</string>
     <string name="settingsAppearanceCardUsual">通常</string>
     <string name="settingsAppearanceCardWide">ワイド</string>
+    <string name="settingsAppearanceCrewAnimation">クルーのアニメーション</string>
+    <string name="settingsAppearanceCrewAnimationDescription">ウィンドウ中央にクルーのリングとその動きを描きます。オフにすると中央は静止したままになり、タスクとアクティビティのパネルは引き続きクルーを数えます。</string>
     <string name="settingsAppearanceCrewGroupedByComputer">乗組員のアニメーションをコンピューターごとにまとめました</string>
     <string name="settingsAppearanceCrewGroupedByProject">乗組員のアニメーションをプロジェクトごとにまとめました</string>
     <string name="settingsAppearanceCrewGrouping">乗組員のアニメーションをプロジェクトごとにまとめる</string>

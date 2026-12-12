@@ -102162,6 +102162,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `That tab is already shown`;
   }
+  function refuseTheCrewAnimationIsOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرسوم المتحركة للطاقم متوقفة`;
+      case "de":
+        return `Die Crew-Animation ist aus`;
+      case "es":
+        return `La animación del equipo está desactivada`;
+      case "fr":
+        return `L'animation de l'équipage est désactivée`;
+      case "ja":
+        return `クルーのアニメーションはオフです`;
+      case "ko":
+        return `크루 애니메이션이 꺼져 있습니다`;
+      case "pt-BR":
+        return `A animação da equipe está desligada`;
+      case "ru":
+        return `Анимация команды выключена`;
+      case "vi":
+        return `Hoạt ảnh thủy thủ đoàn đang tắt`;
+      case "zh-Hans":
+        return `船员动画已关闭`;
+      case "zh-Hant":
+        return `船員動畫已關閉`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵ áñîɱáţîöñ îš öƒƒ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crew animation is off‬`;
+    }
+    return `The crew animation is off`;
+  }
   function refuseThereIsNoOtherTabToGo() {
     switch (currentLanguage()) {
       case "ar":
@@ -112320,6 +112351,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Wide‬`;
     }
     return `Wide`;
+  }
+  function settingsAppearanceCrewAnimation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرسوم المتحركة للطاقم`;
+      case "de":
+        return `Crew-Animation`;
+      case "es":
+        return `Animación del equipo`;
+      case "fr":
+        return `Animation de l'équipage`;
+      case "ja":
+        return `クルーのアニメーション`;
+      case "ko":
+        return `크루 애니메이션`;
+      case "pt-BR":
+        return `Animação da equipe`;
+      case "ru":
+        return `Анимация команды`;
+      case "vi":
+        return `Hoạt ảnh thủy thủ đoàn`;
+      case "zh-Hans":
+        return `船员动画`;
+      case "zh-Hant":
+        return `船員動畫`;
+      case "en-XA":
+        return `[Çŕéŵ áñîɱáţîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Crew animation‬`;
+    }
+    return `Crew animation`;
+  }
+  function settingsAppearanceCrewAnimationDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يرسم حلقة الطاقم وحركتها في وسط النافذة. عند الإيقاف يبقى الوسط ساكنًا، وتواصل لوحتا المهام والنشاط عدّ الطاقم.`;
+      case "de":
+        return `Zeichnet den Ring der Crew und ihre Bewegung in der Mitte des Fensters. Aus bleibt die Mitte still, und die Bereiche Aufgaben und Aktivität zählen die Crew weiter.`;
+      case "es":
+        return `Dibuja el anillo del equipo y su movimiento en el centro de la ventana. Desactivada, el centro queda quieto y los paneles Tareas y Actividad siguen contando al equipo.`;
+      case "fr":
+        return `Dessine l'anneau de l'équipage et son mouvement au centre de la fenêtre. Désactivée, le centre reste immobile et les panneaux Tâches et Activité comptent toujours l'équipage.`;
+      case "ja":
+        return `ウィンドウ中央にクルーのリングとその動きを描きます。オフにすると中央は静止したままになり、タスクとアクティビティのパネルは引き続きクルーを数えます。`;
+      case "ko":
+        return `창 가운데에 크루의 링과 움직임을 그립니다. 끄면 가운데가 멈춰 있고 작업 및 활동 패널은 계속 크루를 셉니다.`;
+      case "pt-BR":
+        return `Desenha o anel da equipe e seu movimento no centro da janela. Desligada, o centro fica parado e os painéis Tarefas e Atividade continuam contando a equipe.`;
+      case "ru":
+        return `Рисует кольцо команды и его движение в середине окна. Если выключено, середина остаётся неподвижной, а панели Задачи и Активность по-прежнему считают команду.`;
+      case "vi":
+        return `Vẽ vòng tròn của thủy thủ đoàn và chuyển động của nó ở giữa cửa sổ. Khi tắt, phần giữa đứng yên, còn bảng Công việc và Hoạt động vẫn đếm thủy thủ đoàn.`;
+      case "zh-Hans":
+        return `在窗口中央画船员的圆环及其运动。关闭后中央静止，任务和活动面板仍会统计船员。`;
+      case "zh-Hant":
+        return `在視窗中央畫船員的圓環及其運動。關閉後中央靜止，任務和活動面板仍會統計船員。`;
+      case "en-XA":
+        return `[Ðŕáŵ ţĥé çŕéŵ'š ŕîñĝ áñð îţš ɱöţîöñ îñ ţĥé ɱîððļé öƒ ţĥé ŵîñðöŵ. Öƒƒ ļéáṽéš ţĥé ɱîððļé šţîļļ, áñð ţĥé Ţášķš áñð Åçţîṽîţý þáñéļš šţîļļ çöûñţ ţĥé çŕéŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Draw the crew's ring and its motion in the middle of the window. Off leaves the middle still, and the Tasks and Activity panels still count the crew.‬`;
+    }
+    return `Draw the crew's ring and its motion in the middle of the window. Off leaves the middle still, and the Tasks and Activity panels still count the crew.`;
   }
   function settingsAppearanceCrewGroupedByComputer() {
     switch (currentLanguage()) {
@@ -211813,6 +211906,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseShowATaggableTasksRecordFirst,
     refuseTabIsOnComputer,
     refuseThatTabIsAlreadyShown,
+    refuseTheCrewAnimationIsOff,
     refuseThereIsNoOtherTabToGo,
     refuseThereIsOnlyOneProject,
     refuseTheseAreTheFirstComputers,
@@ -212102,6 +212196,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCardSizeDescription,
     settingsAppearanceCardUsual,
     settingsAppearanceCardWide,
+    settingsAppearanceCrewAnimation,
+    settingsAppearanceCrewAnimationDescription,
     settingsAppearanceCrewGroupedByComputer,
     settingsAppearanceCrewGroupedByProject,
     settingsAppearanceCrewGrouping,
@@ -217830,6 +217926,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseShowATaggableTasksRecordFirst": [],
     "refuseTabIsOnComputer": ["computer", "tab"],
     "refuseThatTabIsAlreadyShown": [],
+    "refuseTheCrewAnimationIsOff": [],
     "refuseThereIsNoOtherTabToGo": [],
     "refuseThereIsOnlyOneProject": [],
     "refuseTheseAreTheFirstComputers": [],
@@ -218119,6 +218216,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCardSizeDescription": [],
     "settingsAppearanceCardUsual": [],
     "settingsAppearanceCardWide": [],
+    "settingsAppearanceCrewAnimation": [],
+    "settingsAppearanceCrewAnimationDescription": [],
     "settingsAppearanceCrewGroupedByComputer": [],
     "settingsAppearanceCrewGroupedByProject": [],
     "settingsAppearanceCrewGrouping": [],
@@ -229676,6 +229775,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "window-wash": true,
     "window-size": true,
     "crew-model-names": true,
+    "crew-animation": true,
     "crew-grouping": true,
     "side-by-side-views": true,
     "ambient-music": true,

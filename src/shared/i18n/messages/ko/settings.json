@@ -54,6 +54,8 @@
   "settingsAppearanceCardSizeDescription": "카드가 열릴 때의 크기를 골라요. 카드마다 크기를 따로 바꿀 수도 있어요.",
   "settingsAppearanceCardUsual": "보통",
   "settingsAppearanceCardWide": "넓게",
+  "settingsAppearanceCrewAnimation": "크루 애니메이션",
+  "settingsAppearanceCrewAnimationDescription": "창 가운데에 크루의 링과 움직임을 그립니다. 끄면 가운데가 멈춰 있고 작업 및 활동 패널은 계속 크루를 셉니다.",
   "settingsAppearanceCrewGroupedByComputer": "선원 애니메이션을 컴퓨터별로 묶었어요",
   "settingsAppearanceCrewGroupedByProject": "선원 애니메이션을 프로젝트별로 묶었어요",
   "settingsAppearanceCrewGrouping": "선원 애니메이션을 프로젝트별로 묶기",

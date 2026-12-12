@@ -7,7 +7,7 @@ source:
   "#general":
     "5fa44a2d21dde264"
   "#appearance":
-    "edcfa9907ae23156"
+    "efb09241fb2c491f"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -107,6 +107,7 @@ Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **T
   Bạn vẫn có thể đổi kích thước từng thẻ.
 - **Giữ thẻ ở trạng thái phóng to** giữ mọi thẻ ở trạng thái phóng to sau khi bạn phóng to một thẻ, cho đến khi bạn thu nhỏ lại một thẻ.
 - **Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng** bật sẵn và hiển thị danh sách thẻ, thẻ và cuộc trò chuyện thành các cột trên cửa sổ rộng.
+- **Hoạt ảnh thủy thủ đoàn** vẽ vòng tròn của thủy thủ đoàn ở giữa cửa sổ, trên Mac này và trên điện thoại của bạn. Mặc định bật; khi tắt, phần giữa đứng yên và bảng Công việc và Hoạt động vẫn đếm thủy thủ đoàn. Hai công tắc thủy thủ đoàn bên dưới chỉ hiện khi nó đang bật.
 - **Tên mô hình của thủy thủ đoàn** hiện tên mô hình khi các thủy thủ của bạn chỉ dùng một quỹ đạo.
 - **Nhóm hoạt ảnh thủy thủ đoàn theo dự án** xếp thủy thủ đoàn của mỗi dự án ngồi cùng nhau trong hoạt ảnh thủy thủ đoàn, dù máy tính nào đang chạy họ.
   Mặc định công tắc này tắt, và chỉ hiện khi bạn có từ hai dự án trở lên.

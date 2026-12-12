@@ -60,6 +60,8 @@
   "settingsAppearanceCardSizeDescription": "Выберите, каким размером открываются карточки. Размер каждой карточки можно изменить и потом.",
   "settingsAppearanceCardUsual": "Обычный",
   "settingsAppearanceCardWide": "Широкий",
+  "settingsAppearanceCrewAnimation": "Анимация команды",
+  "settingsAppearanceCrewAnimationDescription": "Рисует кольцо команды и его движение в середине окна. Если выключено, середина остаётся неподвижной, а панели Задачи и Активность по-прежнему считают команду.",
   "settingsAppearanceCrewGroupedByComputer": "Анимация экипажа сгруппирована по компьютерам",
   "settingsAppearanceCrewGroupedByProject": "Анимация экипажа сгруппирована по проектам",
   "settingsAppearanceCrewGrouping": "Группировать анимацию экипажа по проектам",

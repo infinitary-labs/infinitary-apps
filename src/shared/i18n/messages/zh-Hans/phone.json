@@ -611,6 +611,8 @@
   "phoneSettingsCapabilityRead": "读取卡片、动态和任务。{update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",
   "phoneSettingsConversationStays": "对话保留在你的电脑上。",
+  "phoneSettingsCrewAnimation": "船员动画",
+  "phoneSettingsCrewAnimationScope": "在这台手机上画船员的圆环。关闭后中央静止，任务和活动面板仍会统计船员。",
   "phoneSettingsCrewGrouping": "按项目分组船员动画",
   "phoneSettingsCrewGroupingScope": "在船员动画中，每个项目的船员一起环绕，无论它们在哪台电脑上运行。此设置保存在 {computer} 上，因此它的窗口也会跟随。",
   "phoneSettingsDevices": "设备",

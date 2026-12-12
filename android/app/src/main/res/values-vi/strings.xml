@@ -3806,6 +3806,8 @@
     <string name="phoneSettingsCapabilityRead">Đọc thẻ, Hoạt động và tác vụ. %1$s</string>
     <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
     <string name="phoneSettingsConversationStays">Cuộc trò chuyện vẫn nằm trên máy tính của bạn.</string>
+    <string name="phoneSettingsCrewAnimation">Hoạt ảnh thủy thủ đoàn</string>
+    <string name="phoneSettingsCrewAnimationScope">Vẽ vòng tròn của thủy thủ đoàn trên điện thoại này. Khi tắt, phần giữa đứng yên, còn bảng Công việc và Hoạt động vẫn đếm thủy thủ đoàn.</string>
     <string name="phoneSettingsCrewGrouping">Nhóm hoạt ảnh thủy thủ đoàn theo dự án</string>
     <string name="phoneSettingsCrewGroupingScope">Thủy thủ đoàn của từng dự án sẽ xoay quanh nhau trong hoạt ảnh, bất kể máy tính nào đang chạy. Thiết lập này lưu trên %1$s, nên các cửa sổ trên máy đó cũng áp dụng theo.</string>
     <string name="phoneSettingsDevices">Thiết bị</string>
@@ -4449,6 +4451,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Hãy mở hồ sơ của một tác vụ thuộc dự án có nhãn trước</string>
     <string name="refuseTabIsOnComputer">%2$s nằm trên %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Thẻ mục đó đang hiển thị rồi</string>
+    <string name="refuseTheCrewAnimationIsOff">Hoạt ảnh thủy thủ đoàn đang tắt</string>
     <string name="refuseThereIsNoOtherTabToGo">Không có thẻ mục nào khác để chuyển tới</string>
     <string name="refuseThereIsOnlyOneProject">Chỉ có một dự án duy nhất</string>
     <string name="refuseTheseAreTheFirstComputers">Đây là các máy tính đầu tiên</string>
@@ -4766,6 +4769,8 @@
     <string name="settingsAppearanceCardSizeDescription">Chọn cách thẻ mở ra. Bạn vẫn có thể đổi kích thước từng thẻ.</string>
     <string name="settingsAppearanceCardUsual">Thường</string>
     <string name="settingsAppearanceCardWide">Rộng</string>
+    <string name="settingsAppearanceCrewAnimation">Hoạt ảnh thủy thủ đoàn</string>
+    <string name="settingsAppearanceCrewAnimationDescription">Vẽ vòng tròn của thủy thủ đoàn và chuyển động của nó ở giữa cửa sổ. Khi tắt, phần giữa đứng yên, còn bảng Công việc và Hoạt động vẫn đếm thủy thủ đoàn.</string>
     <string name="settingsAppearanceCrewGroupedByComputer">Hình động thủy thủ đoàn nhóm theo máy tính</string>
     <string name="settingsAppearanceCrewGroupedByProject">Hình động thủy thủ đoàn nhóm theo dự án</string>
     <string name="settingsAppearanceCrewGrouping">Nhóm hình động thủy thủ đoàn theo dự án</string>

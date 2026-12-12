@@ -655,6 +655,8 @@
   "phoneSettingsCapabilityRead": "Lê cartões, Atividade e tarefas. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",
   "phoneSettingsConversationStays": "A conversa fica no seu computador.",
+  "phoneSettingsCrewAnimation": "Animação da equipe",
+  "phoneSettingsCrewAnimationScope": "Desenha o anel da equipe neste telefone. Desligada, o centro fica parado e os painéis Tarefas e Atividade continuam contando a equipe.",
   "phoneSettingsCrewGrouping": "Agrupar a animação da tripulação por projeto",
   "phoneSettingsCrewGroupingScope": "Na animação da tripulação, os tripulantes de cada projeto orbitam juntos, seja qual for o computador que os executa. Definido em {computer}, então as janelas dele também seguem.",
   "phoneSettingsDevices": "Dispositivos",

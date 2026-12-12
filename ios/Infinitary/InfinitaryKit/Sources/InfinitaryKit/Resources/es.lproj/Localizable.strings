@@ -3396,6 +3396,8 @@
 "phoneSettingsCapabilityRead" = "Lee tarjetas, Actividad y tareas. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "La conversación se queda en tu computadora.";
+"phoneSettingsCrewAnimation" = "Animación del equipo";
+"phoneSettingsCrewAnimationScope" = "Dibuja el anillo del equipo en este teléfono. Desactivada, el centro queda quieto y los paneles Tareas y Actividad siguen contando al equipo.";
 "phoneSettingsCrewGrouping" = "Agrupar la animación de la tripulación por proyecto";
 "phoneSettingsCrewGroupingScope" = "En la animación de la tripulación, los tripulantes de cada proyecto orbitan juntos, sea cual sea la computadora que los ejecuta. Se ajusta en %1$@, así que sus ventanas también lo siguen.";
 "phoneSettingsDevices" = "Dispositivos";
@@ -3928,6 +3930,7 @@
 "refuseShowATaggableTasksRecordFirst" = "Primero muestra el registro de una tarea cuyo proyecto tenga etiquetas";
 "refuseTabIsOnComputer" = "%2$@ está en %1$@";
 "refuseThatTabIsAlreadyShown" = "Esa pestaña ya se muestra";
+"refuseTheCrewAnimationIsOff" = "La animación del equipo está desactivada";
 "refuseThereIsNoOtherTabToGo" = "No hay otra pestaña a la que ir";
 "refuseThereIsOnlyOneProject" = "Solo hay un proyecto";
 "refuseTheseAreTheFirstComputers" = "Estas son las primeras computadoras";
@@ -4203,6 +4206,8 @@
 "settingsAppearanceCardSizeDescription" = "Elige cómo se abren las tarjetas. Igual puedes cambiar el tamaño de cada una.";
 "settingsAppearanceCardUsual" = "Habitual";
 "settingsAppearanceCardWide" = "Ancha";
+"settingsAppearanceCrewAnimation" = "Animación del equipo";
+"settingsAppearanceCrewAnimationDescription" = "Dibuja el anillo del equipo y su movimiento en el centro de la ventana. Desactivada, el centro queda quieto y los paneles Tareas y Actividad siguen contando al equipo.";
 "settingsAppearanceCrewGroupedByComputer" = "Animación de la tripulación agrupada por computadora";
 "settingsAppearanceCrewGroupedByProject" = "Animación de la tripulación agrupada por proyecto";
 "settingsAppearanceCrewGrouping" = "Agrupar la animación de la tripulación por proyecto";

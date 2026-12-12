@@ -13,6 +13,7 @@ import {
 import {
   crewGroupingValue,
   crewModelNamesValue,
+  showCrewValue,
   sideBySideValue,
   sizeValue,
   washValue,
@@ -65,6 +66,21 @@ export const appearanceLines = {
     toRequest: (v, current) => [{ ...(current as Appearance), showCrewModelNames: v.visible }],
     readValue: crewModelNamesValue,
     done: (v) => `crew model names ${v.visible ? "shown" : "hidden"}`,
+  },
+  "crew-animation": {
+    fields: ["showCrew"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    // The phone's switch saves through this action's own write.
+    channels: ["inf:settings:crew-animation:set"],
+    value: z.strictObject({ visible: z.boolean() }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "The crew animation in the middle of the window, when asked: visible true draws the crew's ring with its crew and their motion (the default); visible false hides it and leaves the middle still, with the counts still in the Tasks and Activity panels. One switch for the whole product: the Mac window and the phone draw the crew by it.",
+    toRequest: (v, current) => [{ ...(current as Appearance), showCrew: v.visible }],
+    readValue: showCrewValue,
+    done: (v) => `crew animation ${v.visible ? "shown" : "hidden"}`,
   },
   "side-by-side-views": {
     fields: ["sideBySideViews"],

@@ -1180,6 +1180,7 @@ export type PanelChangeSetting =
   | "card-size"
   | "copy-stop"
   | "cost-limit"
+  | "crew-animation"
   | "crew-grouping"
   | "crew-model-names"
   | "crew-reasoning"

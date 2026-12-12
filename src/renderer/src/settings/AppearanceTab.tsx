@@ -163,6 +163,8 @@ export function AppearanceTab() {
   const sideBySideViews = useShellStore((s) => s.sideBySideViews);
   const setSideBySideViews = useShellStore((s) => s.setSideBySideViews);
   const showCrewModelNames = useShellStore((s) => s.showCrewModelNames);
+  const showCrew = useShellStore((s) => s.showCrew);
+  const setShowCrew = useShellStore((s) => s.setShowCrew);
   const setShowCrewModelNames = useShellStore((s) => s.setShowCrewModelNames);
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const setCrewGrouping = useShellStore((s) => s.setCrewGrouping);
@@ -256,19 +258,34 @@ export function AppearanceTab() {
           }
         />
         <SettingRow
-          id="crew-model-names"
-          error={errorFor("showCrewModelNames")}
-          title={m.settingsAppearanceCrewModelNames()}
-          description={m.settingsAppearanceCrewModelNamesDescription()}
+          id="crew-animation"
+          error={errorFor("showCrew")}
+          title={m.settingsAppearanceCrewAnimation()}
+          description={m.settingsAppearanceCrewAnimationDescription()}
           control={
             <Switch
-              checked={showCrewModelNames}
-              aria-label={m.settingsAppearanceCrewModelNames()}
-              onChange={setShowCrewModelNames}
+              checked={showCrew}
+              aria-label={m.settingsAppearanceCrewAnimation()}
+              onChange={setShowCrew}
             />
           }
         />
-        {(projectsShown || crewGrouping === "project") && (
+        {showCrew && (
+          <SettingRow
+            id="crew-model-names"
+            error={errorFor("showCrewModelNames")}
+            title={m.settingsAppearanceCrewModelNames()}
+            description={m.settingsAppearanceCrewModelNamesDescription()}
+            control={
+              <Switch
+                checked={showCrewModelNames}
+                aria-label={m.settingsAppearanceCrewModelNames()}
+                onChange={setShowCrewModelNames}
+              />
+            }
+          />
+        )}
+        {showCrew && (projectsShown || crewGrouping === "project") && (
           <SettingRow
             id="crew-grouping"
             error={errorFor("crewGrouping")}

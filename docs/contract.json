@@ -91892,6 +91892,9 @@
           "showCrewModelNames": {
             "type": "boolean"
           },
+          "showCrew": {
+            "type": "boolean"
+          },
           "crewGrouping": {
             "type": "string",
             "enum": [
@@ -104742,6 +104745,9 @@
               "showCrewModelNames": {
                 "type": "boolean"
               },
+              "showCrew": {
+                "type": "boolean"
+              },
               "crewGrouping": {
                 "type": "string",
                 "enum": [
@@ -106730,6 +106736,9 @@
           "showCrewModelNames": {
             "type": "boolean"
           },
+          "showCrew": {
+            "type": "boolean"
+          },
           "crewGrouping": {
             "type": "string",
             "enum": [
@@ -108620,6 +108629,61 @@
         ]
       }
     },
+    "inf:settings:crew-animation:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "visible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "visible"
+        ]
+      }
+    },
+    "inf:settings:crew-animation:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "visible": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "visible"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "visible": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "visible"
+        ]
+      }
+    },
     "inf:settings:current": {
       "effect": "read",
       "reach": "views",
@@ -109313,6 +109377,9 @@
                 "maximum": 100
               },
               "showCrewModelNames": {
+                "type": "boolean"
+              },
+              "showCrew": {
                 "type": "boolean"
               },
               "crewGrouping": {
@@ -129392,6 +129459,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-animation",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -130079,6 +130147,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-animation",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -131006,6 +131075,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-animation",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -163095,6 +163165,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-animation",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -163782,6 +163853,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-animation",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -164569,6 +164641,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-animation",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -164924,6 +164997,9 @@
                 "maximum": 100
               },
               "showCrewModelNames": {
+                "type": "boolean"
+              },
+              "showCrew": {
                 "type": "boolean"
               },
               "crewGrouping": {

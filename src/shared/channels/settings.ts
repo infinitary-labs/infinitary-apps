@@ -212,6 +212,22 @@ export const settingsChannels = {
     request: z.tuple([z.strictObject({ grouping: crewGroupingSchema })]),
     response: z.strictObject({ grouping: crewGroupingSchema }),
   },
+  // Whether the middle draws the crew animation alone (`crew-animation`),
+  // which the phone's Appearance reads and sets: one switch for both apps.
+  "inf:settings:crew-animation:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.strictObject({ visible: z.boolean() }),
+  },
+  "inf:settings:crew-animation:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.strictObject({ visible: z.boolean() })]),
+    response: z.strictObject({ visible: z.boolean() }),
+  },
   // The settings a panel reads (`settings.current`, primitives/live-reads.md):
   // each named line's panel value, by name, and never a line without one.
   "inf:settings:current": {

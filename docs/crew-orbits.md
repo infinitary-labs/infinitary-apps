@@ -7,6 +7,17 @@ There is no permanent orbit guide.
 Model-name labels are described below; their visibility does not change the formation or motion.
 The pointer does: near it the whole stage slows, and on a crewmate it pauses and that crewmate's summary opens ("Slowing near the pointer and the crewmate summary" below).
 
+## Showing and hiding the crew
+
+Settings → Appearance's **Crew animation** switch draws the ring or hides it, and it is on when the app is new (the captain: "ok can you revert because I think its sensible to be able to enable it via settings and disable it as well for users").
+It is one setting for the whole product: `showCrew` in the saved look (`src/shared/preferences.ts`), written by the window's switch, by the phone's Appearance sheet and by the first mate's `crew-animation` action, so the Mac window and the phone's crew scene draw, or stop drawing, together (`docs/saved-data-compatibility.md`, "The crew animation's switch").
+
+Off, the middle mounts no ring at all: `HomeMate` draws the first mate alone through `FirstmateStill` (`src/renderer/src/character/FirstmateStill.tsx`), the one settled frame the painter draws under Reduce Motion.
+On, the ring is drawn and the same still frame sits in its middle: only the ring's own crew move (the captain: "no turning of first mate also as option", and before it "firstmate hexagon should not move nor be animated").
+The mark beside Working holds its ember and never turns, whichever way the switch stands.
+The model below still runs, and what the ring carried stays reachable in the Tasks and Activity panels, so hiding the drawing never hides a task, a wait or a count.
+The switches that only shape the drawing - crew model names and grouping by project - show in Settings only while the crew animation is on.
+
 ## Approved configuration
 
 The captain's submitted settings and answers are preserved in `tests/fixtures/crew-orbits/growing-ring-settings.json`, from INF-1179's Approve and build (captain: "let's only allow 2 orbits. just keep packing the two orbits after 48?").

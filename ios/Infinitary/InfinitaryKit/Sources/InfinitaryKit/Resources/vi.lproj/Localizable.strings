@@ -3396,6 +3396,8 @@
 "phoneSettingsCapabilityRead" = "Đọc thẻ, Hoạt động và tác vụ. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "Cuộc trò chuyện vẫn nằm trên máy tính của bạn.";
+"phoneSettingsCrewAnimation" = "Hoạt ảnh thủy thủ đoàn";
+"phoneSettingsCrewAnimationScope" = "Vẽ vòng tròn của thủy thủ đoàn trên điện thoại này. Khi tắt, phần giữa đứng yên, còn bảng Công việc và Hoạt động vẫn đếm thủy thủ đoàn.";
 "phoneSettingsCrewGrouping" = "Nhóm hoạt ảnh thủy thủ đoàn theo dự án";
 "phoneSettingsCrewGroupingScope" = "Thủy thủ đoàn của từng dự án sẽ xoay quanh nhau trong hoạt ảnh, bất kể máy tính nào đang chạy. Thiết lập này lưu trên %1$@, nên các cửa sổ trên máy đó cũng áp dụng theo.";
 "phoneSettingsDevices" = "Thiết bị";
@@ -3928,6 +3930,7 @@
 "refuseShowATaggableTasksRecordFirst" = "Hãy mở hồ sơ của một tác vụ thuộc dự án có nhãn trước";
 "refuseTabIsOnComputer" = "%2$@ nằm trên %1$@";
 "refuseThatTabIsAlreadyShown" = "Thẻ mục đó đang hiển thị rồi";
+"refuseTheCrewAnimationIsOff" = "Hoạt ảnh thủy thủ đoàn đang tắt";
 "refuseThereIsNoOtherTabToGo" = "Không có thẻ mục nào khác để chuyển tới";
 "refuseThereIsOnlyOneProject" = "Chỉ có một dự án duy nhất";
 "refuseTheseAreTheFirstComputers" = "Đây là các máy tính đầu tiên";
@@ -4203,6 +4206,8 @@
 "settingsAppearanceCardSizeDescription" = "Chọn cách thẻ mở ra. Bạn vẫn có thể đổi kích thước từng thẻ.";
 "settingsAppearanceCardUsual" = "Thường";
 "settingsAppearanceCardWide" = "Rộng";
+"settingsAppearanceCrewAnimation" = "Hoạt ảnh thủy thủ đoàn";
+"settingsAppearanceCrewAnimationDescription" = "Vẽ vòng tròn của thủy thủ đoàn và chuyển động của nó ở giữa cửa sổ. Khi tắt, phần giữa đứng yên, còn bảng Công việc và Hoạt động vẫn đếm thủy thủ đoàn.";
 "settingsAppearanceCrewGroupedByComputer" = "Hình động thủy thủ đoàn nhóm theo máy tính";
 "settingsAppearanceCrewGroupedByProject" = "Hình động thủy thủ đoàn nhóm theo dự án";
 "settingsAppearanceCrewGrouping" = "Nhóm hình động thủy thủ đoàn theo dự án";

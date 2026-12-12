@@ -53,6 +53,7 @@ const HOME: RefusalState = {
   secretsCrewOff: false,
   pendingCardActions: {},
   lastTurn: { you: "Is it done?", reply: { text: "Not yet." } },
+  showCrew: true,
 };
 const CLEAR: WindowFacts = { dialogOpen: false };
 
@@ -381,6 +382,24 @@ describe("why a window command cannot run now", () => {
     const lone = { ...HOME, cards: [card("a")] };
     expect(commandRefusal("cards.previous", lone, CLEAR)).toBe(m.refuseThisIsTheOnlyCard());
     expect(commandRefusal("cards.next", lone, CLEAR)).toBe(m.refuseThisIsTheOnlyCard());
+  });
+
+  // The captain's answer on the ring, to enable it via settings and disable it
+  // as well: with the crew animation off no ring is mounted, so the commands
+  // that only act on it are refused rather than doing nothing.
+  it("refuses the crew's own commands while the crew animation is off", () => {
+    const off = { ...HOME, cards: [], showCrew: false };
+    const two = { ...CLEAR, computers: { page: 1, pages: 2 } };
+    expect(commandRefusal("crew.browse", off, CLEAR)).toBe(m.refuseTheCrewAnimationIsOff());
+    expect(commandRefusal("computers.previous", off, two)).toBe(m.refuseTheCrewAnimationIsOff());
+    expect(commandRefusal("computers.next", off, two)).toBe(m.refuseTheCrewAnimationIsOff());
+    expect(commandRefusal("crew-grouping.toggle", off, CLEAR)).toBe(
+      m.refuseTheCrewAnimationIsOff(),
+    );
+    // With the ring drawn they run as before.
+    const on = { ...HOME, cards: [] };
+    expect(commandRefusal("computers.previous", on, two)).toBeNull();
+    expect(commandRefusal("crew-grouping.toggle", on, CLEAR)).toBeNull();
   });
 
   // INF-6955's approved plan: the crew's page commands say projects while

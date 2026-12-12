@@ -3531,6 +3531,8 @@ phoneSettingsCapabilityFull
 phoneSettingsCapabilityRead	update	
 phoneSettingsComputerSummary	computer,reach	
 phoneSettingsConversationStays		
+phoneSettingsCrewAnimation		
+phoneSettingsCrewAnimationScope		
 phoneSettingsCrewGrouping		
 phoneSettingsCrewGroupingScope	computer	
 phoneSettingsDevices		
@@ -4100,6 +4102,7 @@ refuseShowAStartedTasksRecordFirst
 refuseShowATaggableTasksRecordFirst		
 refuseTabIsOnComputer	computer,tab	
 refuseThatTabIsAlreadyShown		
+refuseTheCrewAnimationIsOff		
 refuseThereIsNoOtherTabToGo		
 refuseThereIsOnlyOneProject		
 refuseTheseAreTheFirstComputers		
@@ -4389,6 +4392,8 @@ settingsAppearanceCardSize
 settingsAppearanceCardSizeDescription		
 settingsAppearanceCardUsual		
 settingsAppearanceCardWide		
+settingsAppearanceCrewAnimation		
+settingsAppearanceCrewAnimationDescription		
 settingsAppearanceCrewGroupedByComputer		
 settingsAppearanceCrewGroupedByProject		
 settingsAppearanceCrewGrouping		

@@ -54,6 +54,8 @@
   "settingsAppearanceCardSizeDescription": "カードを開くときの大きさを選びます。各カードのサイズはあとから変更できます。",
   "settingsAppearanceCardUsual": "通常",
   "settingsAppearanceCardWide": "ワイド",
+  "settingsAppearanceCrewAnimation": "クルーのアニメーション",
+  "settingsAppearanceCrewAnimationDescription": "ウィンドウ中央にクルーのリングとその動きを描きます。オフにすると中央は静止したままになり、タスクとアクティビティのパネルは引き続きクルーを数えます。",
   "settingsAppearanceCrewGroupedByComputer": "乗組員のアニメーションをコンピューターごとにまとめました",
   "settingsAppearanceCrewGroupedByProject": "乗組員のアニメーションをプロジェクトごとにまとめました",
   "settingsAppearanceCrewGrouping": "乗組員のアニメーションをプロジェクトごとにまとめる",

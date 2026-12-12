@@ -493,6 +493,8 @@ On `anthropic-messages`, Pi ignores sampling settings and they stay listed as no
 
 A key the request policy owns is dropped and listed as not used, named with its path, such as `samplingParams.messages`: `model`, `stream`, `stream_options`, `messages`, `input`, `instructions`, `prompt`, `tools`, `tool_choice`, `max_tokens`, `max_completion_tokens`, `max_output_tokens`, `store`, `previous_response_id`, `conversation`, `background`, `service_tier`, `metadata`, `prompt_cache_key` and `prompt_cache_retention` (`CUSTOM_RESERVED_REQUEST_KEYS`).
 Pi merges sampling fields over the named request fields, so without this a file could replace the conversation or the output limit.
+`prompt_cache_options` is dropped and listed the same way, and the request policy also removes it from every request (`CUSTOM_REMOVED_REQUEST_KEYS`): the app's Responses policy never lets Pi send it, so only a sampling field could choose a cache the person did not.
+It is not refused in a saved connection, so one saved with it before still loads.
 
 The account owner (`CustomApiAccountOwner.applyDefinition`) compares each good reading with what was approved:
 

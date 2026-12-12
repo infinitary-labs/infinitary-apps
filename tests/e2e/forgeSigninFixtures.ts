@@ -16,7 +16,8 @@ import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { served } from "./providerRequest";
 
-const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" }).toString().trim();
+export const git = (...args: string[]) =>
+  execFileSync("git", args, { stdio: "pipe" }).toString().trim();
 
 export function seedGitHubProject(dir: string, origin: string, remote?: string) {
   git("init", "--initial-branch=main", dir);

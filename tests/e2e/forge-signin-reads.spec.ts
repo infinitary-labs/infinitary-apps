@@ -72,6 +72,7 @@ import { githubChange } from "./scenarios/githubChange";
 import { mergeWriteGuard } from "./scenarios/mergeWriteGuard";
 import { unsafeDataReader } from "./scenarios/unsafeDataReader";
 import { shownCard } from "./stack";
+import { pressKey, typeInto } from "./windowKeys";
 
 /**
  * The GitHub sign-in's reads and writes by a crewmate and the first mate

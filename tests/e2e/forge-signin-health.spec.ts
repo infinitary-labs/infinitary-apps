@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { cardLabelKey, parsePlainLabelRows } from "../../scripts/interaction-metrics";
 import { presentationCommitMessage } from "../../src/core/forge";
+import { PERSONAL_WORKSPACE_NAME } from "../../src/core/paths";
 import {
   FORGE_SECTION_WORDS,
   forgeKeyPage,
@@ -44,6 +45,8 @@ import {
   forgeSignin,
   LOCATE_PROJECTS_PROMPT_MARKER,
   MOCK_LOCATED_CARD_TITLE,
+  MOCK_PROJECT_LIVES_CARD_TITLE,
+  PROJECT_LIVES_PROMPT_MARKER,
 } from "./scenarios/forgeSignin";
 import { forgeSigninReads } from "./scenarios/forgeSigninReads";
 import {
@@ -55,6 +58,7 @@ import {
 import { mergeWriteGuard } from "./scenarios/mergeWriteGuard";
 import { unsafeDataReader } from "./scenarios/unsafeDataReader";
 import { expectNoCard, factsStrip, noteDone, shownCard } from "./stack";
+import { pressKey } from "./windowKeys";
 
 /**
  * What the GitHub sign-in does over time: when GitHub stops accepting it, a

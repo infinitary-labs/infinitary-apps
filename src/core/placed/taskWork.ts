@@ -7,7 +7,7 @@ import { nextQuietStretch, type QuietStretch } from "./quietStretch";
  * loop's `sleep` and `pgrep` begin and end every half minute and say nothing
  * about the work beside them.
  */
-export const ENDED_MIN_LIVED_MS = 60_000;
+export const ENDED_AFTER_LIVED_MS = 60_000;
 
 /** An ended program is kept this long, then forgotten. */
 const ENDED_KEPT_MS = 3_600_000;
@@ -64,7 +64,7 @@ export class TaskWorkTracker {
       if (now.has(key)) continue;
       state.seen.delete(key);
       const lived = seen.last - seen.first;
-      if (seen.name && lived >= ENDED_MIN_LIVED_MS && (!state.ended || at >= state.ended.at))
+      if (seen.name && lived >= ENDED_AFTER_LIVED_MS && (!state.ended || at >= state.ended.at))
         state.ended = { name: seen.name, at, livedMs: lived };
     }
     for (const [key, row] of now) {

@@ -233,9 +233,10 @@ describe("GitLab merge request comments for the comment wake", () => {
     expect(asked).toHaveLength(2);
     expect(read.map((comment) => comment.id)).toContain(9003);
     const endless = async () => ({ body: [], next: 2 });
-    await expect(
-      readGitLabMergeRequestComments(endless, MR, async () => ME, roleOf),
-    ).rejects.toMatchObject({ failure: "transient" });
+    // A list that never ends is reported incomplete, never taken for an empty one.
+    const unfinished = await readGitLabMergeRequestComments(endless, MR, async () => ME, roleOf);
+    expect(unfinished).toHaveLength(0);
+    expect(unfinished.incomplete).toMatch(/run past 50 pages/);
   });
 
   it("takes no name for a bot, and tells the app's own story notes from notes that quote them", async () => {
@@ -310,7 +311,7 @@ describe("GitLab merge request comments for the comment wake", () => {
 
   // The captain chose bounded recovery with a call bound: a reading that
   // runs out of reads keeps the notes it read, and is never taken for complete.
-  it("keeps the notes already read when its reads run out, and refuses a reading with nothing new", async () => {
+  it("keeps the notes already read when its reads run out, and says the reading is incomplete with notes found or not", async () => {
     const first = Array.from({ length: 3 }, (_, index) => ({
       id: `d${index}`,
       notes: [{ id: 300 + index, body: "words", author: user(WRITER, "maintainer") }],
@@ -324,9 +325,16 @@ describe("GitLab merge request comments for the comment wake", () => {
     const { roleOf } = reader();
     const read = await readGitLabMergeRequestComments(get, MR, async () => ME, roleOf);
     expect(read.map((comment) => comment.id)).toEqual([300, 301, 302]);
-    await expect(
-      readGitLabMergeRequestComments(get, MR, async () => ME, roleOf, new Set([300, 301, 302])),
-    ).rejects.toThrow(/too many reads/);
+    expect(read.incomplete).toMatch(/too many reads/);
+    const none = await readGitLabMergeRequestComments(
+      get,
+      MR,
+      async () => ME,
+      roleOf,
+      new Set([300, 301, 302]),
+    );
+    expect(none).toHaveLength(0);
+    expect(none.incomplete).toMatch(/too many reads/);
   });
 
   // The same bound reached in the middle of a narrowed page keeps what that page had already read.
@@ -348,6 +356,7 @@ describe("GitLab merge request comments for the comment wake", () => {
     const read = await readGitLabMergeRequestComments(get, MR, async () => ME, roleOf);
     // 400 reads: the first page, 15 pages at 25 reads each, and 19 discussions of the next one.
     expect(read).toHaveLength(20 + 15 * 20 + 19);
+    expect(read.incomplete).toMatch(/too many reads/);
     expect(read[0]?.id).toBe(1000);
   });
 });

@@ -6,7 +6,7 @@ import {
   type PullCommentFact,
 } from "@shared/pullComments";
 import type { RepoView } from "@shared/repos";
-import type { Forge, ForgePull, ForgePullComment } from "../forge";
+import { type Forge, ForgeError, type ForgePull, type ForgePullComment } from "../forge";
 import { currentChange } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
@@ -59,6 +59,7 @@ export class PullComments {
     if (read.fresh.length > 0)
       this.wake(taskId, numberLabel(forge, number), number, read.fresh.map(factOf));
     this.options.tasks.delivery.recordChangeEvidence(taskId, { commentCursor: read.cursor });
+    reportIncomplete(read);
   }
 
   /**
@@ -132,6 +133,7 @@ export class PullComments {
         commentCursor: read.cursor,
       });
     }
+    reportIncomplete(read);
   }
 
   /**
@@ -147,7 +149,9 @@ export class PullComments {
     pull: ForgePull,
     cursor: CommentCursor | undefined,
     sent: () => ReadonlySet<number>,
-  ): Promise<{ fresh: ForgePullComment[]; cursor: CommentCursor } | undefined> {
+  ): Promise<
+    { fresh: ForgePullComment[]; cursor: CommentCursor; incomplete?: string } | undefined
+  > {
     if (!forge.pullComments) return undefined;
     if (
       !forge.commentsIgnoreUpdatedAt &&
@@ -170,6 +174,7 @@ export class PullComments {
     for (const comment of comments) seen.add(comment.id);
     return {
       fresh,
+      ...(comments.incomplete !== undefined ? { incomplete: comments.incomplete } : {}),
       cursor: {
         number: pull.number,
         ...(pull.updatedAt !== undefined ? { updatedAt: pull.updatedAt } : {}),
@@ -193,6 +198,15 @@ export class PullComments {
       once,
     });
   }
+}
+
+/**
+ * A reading the host could not carry to its end: the comments it read have woken
+ * and are kept, and the failure then reaches the caller's log, so a pass is never
+ * recorded as a complete one.
+ */
+function reportIncomplete(read: { incomplete?: string }): void {
+  if (read.incomplete !== undefined) throw new ForgeError("transient", read.incomplete);
 }
 
 /** Whether the guidance the task's crewmate was served asks for the comment wake. */

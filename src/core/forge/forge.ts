@@ -179,6 +179,13 @@ export type ForgePullComment = import("@shared/pullComments").PullCommentFact & 
   empty?: true;
 };
 
+/**
+ * A reading's comments. `incomplete` says why the list was not read to its end
+ * (a host's page or call bound); the comments it holds are real, and the rest are
+ * read on a later pass, so the watcher still wakes for these and then reports it.
+ */
+export type ForgePullComments = ForgePullComment[] & { incomplete?: string };
+
 /** One of the app's own comments on a pull request, with its words: an id to rewrite or delete it by. */
 export type ForgeComment = { id: number; body: string };
 
@@ -613,7 +620,7 @@ export interface Forge {
     number: number,
     since?: string,
     seen?: ReadonlySet<number>,
-  ): Promise<ForgePullComment[]>;
+  ): Promise<ForgePullComments>;
   /**
    * Set on a host whose pull request time can stand still while a comment
    * arrives: its reading asks for the comments at every pass instead of

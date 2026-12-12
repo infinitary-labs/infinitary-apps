@@ -30,6 +30,8 @@ export type Note = {
   body: string;
   author: { id: number; username: string };
   position?: object;
+  /** Another text of the note, to show a cut leaves it whole. */
+  extra?: string;
 };
 export type Discussion = { id: string; notes: Note[]; resolved?: boolean };
 

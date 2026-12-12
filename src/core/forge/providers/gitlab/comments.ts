@@ -1,5 +1,5 @@
 import type { CommentRelation } from "@shared/pullComments";
-import { ForgeError, type ForgePullComment } from "../../forge";
+import { ForgeError, type ForgePullComments } from "../../forge";
 import { BATCH_STORIES_MARKER } from "../../presentationText";
 import { OversizedRead } from "./client";
 
@@ -119,7 +119,7 @@ export async function readGitLabMergeRequestComments(
   viewer: () => Promise<number | undefined>,
   roleOf: (userId: number) => Promise<number | undefined>,
   seen?: ReadonlySet<number>,
-): Promise<ForgePullComment[]> {
+): Promise<ForgePullComments> {
   // Compact facts only: a note's words are dropped as each page arrives, since many large pages can follow.
   const rows: {
     note: NoteRow;
@@ -163,37 +163,38 @@ export async function readGitLabMergeRequestComments(
     .filter(({ note }) => Number.isSafeInteger(note.id) && note.system !== true)
     .filter(({ note }) => !seen?.has(note.id as number))
     .sort((a, b) => (a.note.id ?? 0) - (b.note.id ?? 0));
-  if (fresh.length === 0) {
-    // Nothing new and the list not read to its end: never taken for complete.
-    if (incomplete) throw new ForgeError("transient", incomplete);
-    return [];
-  }
+  // A list not read to its end is never taken for complete, with notes found or not.
+  const tag = (comments: ForgePullComments): ForgePullComments =>
+    incomplete === undefined ? comments : Object.assign(comments, { incomplete });
+  if (fresh.length === 0) return tag([]);
   const me = await viewer();
   const roles = await writeRoles(
     roleOf,
     fresh.map(({ note }) => note.author),
     me,
   );
-  return fresh.map(({ note, discussion, first, story }) => {
-    const position = note.position;
-    // A note on a line only the old side has is on the old file, which a rename gives another name.
-    const oldSide = position?.new_line == null && position?.old_line != null;
-    const path = oldSide
-      ? (position?.old_path ?? position?.new_path)
-      : (position?.new_path ?? position?.old_path);
-    const line = position?.new_line ?? position?.old_line;
-    return {
-      id: note.id as number,
-      kind: position ? ("line" as const) : ("comment" as const),
-      author: note.author?.username || note.author?.name || "",
-      relation: relationOf(note.author, me, roles),
-      ...(path ? { path } : {}),
-      ...(typeof line === "number" ? { line } : {}),
-      ...(first !== undefined && first !== note.id ? { replyTo: first } : {}),
-      ...(discussion ? { discussion } : {}),
-      ...(story && me !== undefined && note.author?.id === me ? { story: true as const } : {}),
-    };
-  });
+  return tag(
+    fresh.map(({ note, discussion, first, story }) => {
+      const position = note.position;
+      // A note on a line only the old side has is on the old file, which a rename gives another name.
+      const oldSide = position?.new_line == null && position?.old_line != null;
+      const path = oldSide
+        ? (position?.old_path ?? position?.new_path)
+        : (position?.new_path ?? position?.old_path);
+      const line = position?.new_line ?? position?.old_line;
+      return {
+        id: note.id as number,
+        kind: position ? ("line" as const) : ("comment" as const),
+        author: note.author?.username || note.author?.name || "",
+        relation: relationOf(note.author, me, roles),
+        ...(path ? { path } : {}),
+        ...(typeof line === "number" ? { line } : {}),
+        ...(first !== undefined && first !== note.id ? { replyTo: first } : {}),
+        ...(discussion ? { discussion } : {}),
+        ...(story && me !== undefined && note.author?.id === me ? { story: true as const } : {}),
+      };
+    }),
+  );
 }
 
 /** A body that opens as the app's own story note or a batch's continuation note; only the signed-in account's counts. */

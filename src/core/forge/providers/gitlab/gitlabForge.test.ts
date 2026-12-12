@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
+import { ForgeBaseMoved } from "../../forge";
 import { GitLabForge } from "./gitlabForge";
 
 /**
@@ -283,6 +284,27 @@ describe("GitLabForge", () => {
       failure: "refused",
       message: `${HOST} did not confirm the merge of !4: The merge could not be finished`,
     });
+  });
+
+  it("raises GitLab's 405 on a merge as a base-moved refusal, and no other 405", async () => {
+    const { forge } = forgeAnswering(() =>
+      Response.json({ message: "405 Method Not Allowed" }, { status: 405 }),
+    );
+    const change = {
+      number: 4,
+      url: null,
+      branch: "fm/task-1",
+      headSha: "a".repeat(40),
+      title: "fix: the meter",
+      body: "",
+    };
+    await expect(forge.putIn(change, change.headSha, "squash")).rejects.toMatchObject({
+      name: "ForgeBaseMoved",
+      failure: "refused",
+      message: `${HOST} answered 405 to PUT ${PROJECT}/merge_requests/4/merge: 405 Method Not Allowed`,
+    });
+    await expect(forge.pull(4)).rejects.toMatchObject({ failure: "refused" });
+    await expect(forge.pull(4)).rejects.not.toBeInstanceOf(ForgeBaseMoved);
   });
 
   it("reads GitLab's 401 on a merge as a permission while GitLab still answers for the key", async () => {

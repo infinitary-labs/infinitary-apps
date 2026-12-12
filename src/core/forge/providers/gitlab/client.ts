@@ -10,7 +10,13 @@ import {
   gatewayAnswerBytes,
   type ReleaseUpload,
 } from "../../api";
-import { ForgeError, type ForgeFailure, ForgeWriteError, isSignInForgeFailure } from "../../forge";
+import {
+  ForgeBaseMoved,
+  ForgeError,
+  type ForgeFailure,
+  ForgeWriteError,
+  isSignInForgeFailure,
+} from "../../forge";
 import { RELEASE_UPLOAD_TIMEOUT_MS } from "../../releaseFile";
 import { gitlabReleaseFileCalls } from "./api";
 
@@ -147,6 +153,12 @@ export class GitLabClient {
         if (failure === "sign-in") this.options.onSignInRejected?.();
         throw new ForgeError(failure, what);
       }
+      // GitLab answers a merge it cannot take right now with a bare 405
+      // whose words never say why (still computing, or the target moved).
+      // The merge reads the request again before it sends once more and
+      // stops on whatever cause that read finds.
+      if (response.status === 405 && method === "PUT" && MERGE_PATH.test(path.split("?")[0] ?? ""))
+        throw new ForgeBaseMoved(what);
       throw new ForgeError(failureOf(response.status), what);
     }
     const text = await this.bounded(response, maxBytes);
@@ -542,6 +554,8 @@ export class GitLabClient {
     }
   }
 }
+
+const MERGE_PATH = /\/merge_requests\/\d+\/merge$/;
 
 function failureOf(status: number): ForgeFailure {
   if (status === 403) return "permission";

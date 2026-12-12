@@ -6840,7 +6840,7 @@
     <string name="settingsSharingRecordsWaiting">Decision records waiting to send</string>
     <string name="settingsSharingRecordsWaitingNewest">Decision records waiting to send (newest %1$s of %2$s)</string>
     <string name="settingsSharingTerms">The terms</string>
-    <string name="settingsSharingUpdateCheck">Whatever Diagnostics says, the update check also tells Infinitary Labs whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID.</string>
+    <string name="settingsSharingUpdateCheck">Whatever Diagnostics says, the update check also tells Infinitary Labs whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID. Infinitary also makes a few other requests on its own, none with the install ID: to Infinitary’s download server for updates and for builds for your other computers, to Infinitary’s push relay for a paired phone’s notifications, to pi.dev for model lists, to GitHub for starting model levels and whether you starred Infinitary, and to Exa for your crew’s web searches while Exa Free is on.</string>
     <string name="settingsSharingWhatWouldLeave">What would leave %1$s</string>
     <string name="settingsSoundAmbientMusic">Ambient music</string>
     <string name="settingsSoundAmbientMusicDescription">Calm music, procedurally generated on your computer as it plays, so it never loops. It follows the crew and chimes when something waits for you.</string>

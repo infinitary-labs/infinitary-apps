@@ -7284,7 +7284,7 @@
     <string name="settingsSharingRecordsWaiting">Записи решений, ожидающие отправки</string>
     <string name="settingsSharingRecordsWaitingNewest">Записи решений, ожидающие отправки (последние %1$s из %2$s)</string>
     <string name="settingsSharingTerms">Условия</string>
-    <string name="settingsSharingUpdateCheck">Независимо от «Диагностики», проверка обновлений также сообщает Infinitary Labs, проверяло ли приложение Infinitary на этом компьютере обновления сегодня и в этом месяце, чтобы считать, сколько компьютеров им пользуются. Идентификатора она не передаёт.</string>
+    <string name="settingsSharingUpdateCheck">Независимо от «Диагностики», проверка обновлений также сообщает Infinitary Labs, проверяло ли приложение Infinitary на этом компьютере обновления сегодня и в этом месяце, чтобы считать, сколько компьютеров им пользуются. Идентификатора она не передаёт. Infinitary также сам отправляет ещё несколько запросов, ни один из них не содержит идентификатор установки: серверу загрузок Infinitary — об обновлениях и сборках для других ваших компьютеров, серверу пересылки уведомлений Infinitary — для уведомлений привязанного телефона, pi.dev — о списках моделей, GitHub — о начальных уровнях моделей и о том, поставили ли вы Infinitary звезду, и Exa — с веб-поиском вашего экипажа, пока включён Exa Free.</string>
     <string name="settingsSharingWhatWouldLeave">Что покинет %1$s</string>
     <string name="settingsSoundAmbientMusic">Фоновая музыка</string>
     <string name="settingsSoundAmbientMusicDescription">Спокойная музыка, которую ваш компьютер создаёт прямо во время звучания, поэтому она никогда не повторяется по кругу. Она следует за работой экипажа и подаёт сигнал, когда что-то ждёт вас.</string>

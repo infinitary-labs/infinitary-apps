@@ -120,6 +120,15 @@ It downloads a new version only when you choose to update.
 You can also press **Check for updates** yourself.
 See [Update and remove Infinitary](/update-and-remove/).
 
+## Other requests Infinitary makes on its own
+
+Infinitary makes a few more requests without your asking, whatever the **Diagnostics** switch says, and none carries an install ID.
+Our download server is asked for updates and for the version to put on another computer you add; on a Mac, the update check’s address carries your computer’s clock time.
+Our notification relay is asked once a day for a sealed note a phone you added may have left, by a value that stays the same for that phone; the relay cannot open the note.
+pi.dev is asked every four hours for the model lists of the providers you connected, by provider, system and chip.
+GitHub is asked once a day for the model levels a new setup starts with and, while you are signed in to GitHub, whether you starred Infinitary.
+A search with **Exa Free**, which is on until you turn it off, sends the words searched for to Exa, as [Web searches your crew makes](#web-searches-your-crew-makes) says.
+
 ## Dictation
 
 Dictation turns your voice into words on your computer.
@@ -128,7 +137,7 @@ The first time you use it, it asks before a one-time download of its speech mode
 ## Diagnostics, the one switch that sends to us
 
 Settings → **General** → **Sharing** has the **Diagnostics** switch.
-It is the only switch that sends anything to us; the one thing that reaches us without it is the update check's first-of-the-day and first-of-the-month note above, which **Sharing** also describes.
+It is the only switch that sends anything to us; what reaches us without it is the update check’s first-of-the-day and first-of-the-month note and the [other requests Infinitary makes on its own](#other-requests-infinitary-makes-on-its-own) above, which **Sharing** also names.
 It is on unless you turn it off, and nothing in the app depends on it.
 
 On your first launch, a notice under the message box says what it sends, with **Turn off** and **OK**.

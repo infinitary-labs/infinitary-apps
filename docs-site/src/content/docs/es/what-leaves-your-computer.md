@@ -24,10 +24,12 @@ source:
     "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
+  "#other-requests-infinitary-makes-on-its-own":
+    "ad9bbbac38c84f17"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "725af5d6bf7195e8"
+    "d1f45680cc8b0740"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -153,6 +155,15 @@ Solo descarga una versión nueva cuando eliges actualizar.
 También puedes presionar **Buscar actualizaciones** tú mismo.
 Consulta [Actualizar y quitar Infinitary](/es/update-and-remove/).
 
+## Otras solicitudes que Infinitary hace por su cuenta {#other-requests-infinitary-makes-on-its-own}
+
+Infinitary hace algunas solicitudes más sin que se lo pidas, diga lo que diga el interruptor **Diagnósticos**, y ninguna lleva un ID de instalación.
+A nuestro servidor de descargas se le piden las actualizaciones y la versión para otra computadora que agregues; en una Mac, la dirección de la búsqueda de actualizaciones lleva la hora del reloj de tu computadora.
+A nuestro relé de notificaciones se le pide una vez al día una nota sellada que pudo dejar un teléfono que agregaste, con un valor que no cambia para ese teléfono; el relé no puede abrir la nota.
+A pi.dev se le piden cada cuatro horas las listas de modelos de los proveedores que conectaste, con el proveedor, el sistema y el chip.
+A GitHub se le piden una vez al día los niveles de modelos con los que empieza una configuración nueva y, mientras tengas la sesión iniciada en GitHub, si marcaste Infinitary con una estrella.
+Una búsqueda con **Exa Free**, que está activado hasta que lo desactives, envía a Exa las palabras buscadas, como dice [Búsquedas web de tu tripulación](#web-searches-your-crew-makes).
+
 ## Dictado {#dictation}
 
 El dictado convierte tu voz en palabras en tu computadora.
@@ -161,7 +172,7 @@ La primera vez que lo usas, pregunta antes de una descarga única de su modelo d
 ## Diagnósticos, el único interruptor que nos envía algo {#diagnostics-the-one-switch-that-sends-to-us}
 
 Configuración → **General** → **Compartir** tiene el interruptor **Diagnósticos**.
-Es el único interruptor que nos envía algo; lo único que nos llega sin él es el aviso de la primera búsqueda de actualizaciones del día y del mes descrito arriba, que **Compartir** también describe.
+Es el único interruptor que nos envía algo; sin él nos llegan el aviso de la primera búsqueda de actualizaciones del día y del mes y las [otras solicitudes que Infinitary hace por su cuenta](#other-requests-infinitary-makes-on-its-own), descritos arriba, que **Compartir** también nombra.
 Está activado a menos que lo desactives, y nada en la app depende de él.
 
 En tu primer inicio, un aviso debajo del cuadro de mensaje dice lo que envía, con **Desactivar** y **Aceptar**.

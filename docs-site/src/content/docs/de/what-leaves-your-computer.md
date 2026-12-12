@@ -24,10 +24,12 @@ source:
     "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
+  "#other-requests-infinitary-makes-on-its-own":
+    "ad9bbbac38c84f17"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "725af5d6bf7195e8"
+    "d1f45680cc8b0740"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -153,6 +155,15 @@ Eine neue Version lädt es nur herunter, wenn du dich zum Aktualisieren entschei
 Du kannst auch selbst **Nach Updates suchen** drücken.
 Siehe [Infinitary aktualisieren und entfernen](/de/update-and-remove/).
 
+## Weitere Anfragen, die Infinitary von sich aus stellt {#other-requests-infinitary-makes-on-its-own}
+
+Infinitary stellt ungefragt einige weitere Anfragen, was auch immer der Schalter **Diagnose** sagt, und keine enthält eine Installations-ID.
+Unser Download-Server wird nach Updates gefragt und nach der Version für einen weiteren Computer, den du hinzufügst; auf einem Mac enthält die Adresse der Suche nach Updates die Uhrzeit deines Computers.
+Unser Mitteilungs-Relay wird einmal am Tag nach einer versiegelten Notiz gefragt, die ein von dir hinzugefügtes Telefon hinterlassen haben kann, mit einem Wert, der für dieses Telefon gleich bleibt; das Relay kann die Notiz nicht öffnen.
+pi.dev wird alle vier Stunden nach den Modelllisten der Anbieter gefragt, die du verbunden hast, mit Anbieter, System und Chip.
+GitHub wird einmal am Tag nach den Modellstufen gefragt, mit denen eine neue Einrichtung beginnt, und, solange du bei GitHub angemeldet bist, danach, ob du Infinitary einen Stern gegeben hast.
+Eine Suche mit **Exa Free**, das eingeschaltet ist, bis du es ausschaltest, sendet die Suchwörter an Exa, wie [Websuchen deiner Crew](#web-searches-your-crew-makes) beschreibt.
+
 ## Diktat {#dictation}
 
 Das Diktat verwandelt deine Stimme auf deinem Computer in Worte.
@@ -161,7 +172,7 @@ Bei der ersten Nutzung fragt es, bevor es einmalig sein Sprachmodell herunterlä
 ## Diagnose, der eine Schalter, der etwas an uns sendet {#diagnostics-the-one-switch-that-sends-to-us}
 
 Einstellungen → **Allgemein** → **Teilen** hat den Schalter **Diagnose**.
-Er ist der einzige Schalter, der etwas an uns sendet; das Einzige, was uns ohne ihn erreicht, ist der Hinweis zum ersten Tag und ersten Monat bei der Suche nach Updates oben, den **Teilen** ebenfalls beschreibt.
+Er ist der einzige Schalter, der etwas an uns sendet; ohne ihn erreichen uns der Hinweis zum ersten Tag und ersten Monat bei der Suche nach Updates und die [weiteren Anfragen, die Infinitary von sich aus stellt](#other-requests-infinitary-makes-on-its-own), oben, die **Teilen** ebenfalls nennt.
 Er ist eingeschaltet, solange du ihn nicht ausschaltest, und nichts in der App hängt von ihm ab.
 
 Beim ersten Start sagt ein Hinweis unter dem Nachrichtenfeld, was er sendet, mit **Ausschalten** und **OK**.

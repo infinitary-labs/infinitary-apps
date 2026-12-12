@@ -24,10 +24,12 @@ source:
     "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
+  "#other-requests-infinitary-makes-on-its-own":
+    "ad9bbbac38c84f17"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "725af5d6bf7195e8"
+    "d1f45680cc8b0740"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -153,6 +155,15 @@ Infinitary 每隔幾小時，會從發布版本的地方檢查有沒有更新的
 你也可以自己按 **檢查更新**。
 請看 [更新與移除 Infinitary](/zh-hant/update-and-remove/)。
 
+## Infinitary 自行送出的其他請求 {#other-requests-infinitary-makes-on-its-own}
+
+無論 **診斷** 開關怎麼設定，Infinitary 還會在你沒有要求的情況下送出另外幾種請求，其中都不含安裝 ID。
+它會向我們的下載伺服器查詢更新，以及供你加入的另一台電腦使用的版本；在 Mac 上，更新檢查的網址帶有你電腦時鐘的時間。
+它每天一次向我們的通知中繼伺服器查詢你加入的手機是否留下了密封的留言，查詢時使用一個對這支手機保持不變的值；中繼伺服器無法打開留言。
+它每四小時向 pi.dev 查詢你已連接的供應商的模型清單，其中帶有供應商、系統和晶片。
+它每天一次向 GitHub 查詢新設定開始時使用的模型等級，並在你登入 GitHub 期間查詢你是否給 Infinitary 加了星號。
+**Exa Free** 在你關閉之前一直開啟，用它搜尋時，搜尋的字詞會傳給 Exa，如同[你的船員發出的網頁搜尋](#web-searches-your-crew-makes)所說。
+
 ## 聽寫 {#dictation}
 
 聽寫會在你的電腦上把你的聲音轉成文字。
@@ -161,7 +172,7 @@ Infinitary 每隔幾小時，會從發布版本的地方檢查有沒有更新的
 ## 診斷，唯一一個會傳東西給我們的開關 {#diagnostics-the-one-switch-that-sends-to-us}
 
 設定 → **一般** → **分享** 裡有 **診斷** 開關。
-它是唯一一個會傳東西給我們的開關；沒有它也會傳到我們這裡的，只有上面提到的更新檢查每天第一次和每月第一次的說明，**分享** 裡也有描述。
+它是唯一一個會傳東西給我們的開關；沒有它也會傳到我們這裡的，有上面提到的更新檢查每天第一次和每月第一次的說明，以及 [Infinitary 自行送出的其他請求](#other-requests-infinitary-makes-on-its-own)，**分享** 裡也列出了它們。
 除非你關閉它，否則它是開啟的，而程式裡沒有任何功能依賴它。
 
 第一次啟動時，訊息框下方的通知會說明它傳送什麼，並附上 **關閉** 和 **好**。

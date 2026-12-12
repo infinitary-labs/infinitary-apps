@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "sharing-names-background-requests",
+      "kind": "improvement",
+      "title": "Sharing names the requests Infinitary makes on its own",
+      "body": "Settings → General → Sharing now names the requests Infinitary makes whatever the Diagnostics switch says, such as update checks, a paired phone’s notifications and model list refreshes, and says none carries the install ID. What the app sends is unchanged.",
+      "area": "settings",
+      "noPicture": "The change is one more sentence of small text under the Sharing switches, which a picture would not set apart.",
+      "docsSite": ["what-leaves-your-computer"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

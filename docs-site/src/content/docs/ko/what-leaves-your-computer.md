@@ -24,10 +24,12 @@ source:
     "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
+  "#other-requests-infinitary-makes-on-its-own":
+    "ad9bbbac38c84f17"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "725af5d6bf7195e8"
+    "d1f45680cc8b0740"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -159,6 +161,15 @@ Infinitary는 몇 시간마다 릴리스가 게시되는 곳에서 새 버전이
 **업데이트 확인**을 직접 누를 수도 있어요.
 [Infinitary 업데이트와 제거](/ko/update-and-remove/)를 보세요.
 
+## Infinitary가 스스로 보내는 그 밖의 요청 {#other-requests-infinitary-makes-on-its-own}
+
+Infinitary는 **진단** 스위치와 상관없이, 선장님이 요청하지 않아도 몇 가지 요청을 더 보내요. 어느 것에도 설치 ID는 담기지 않아요.
+저희 다운로드 서버에는 업데이트와, 선장님이 추가하는 다른 컴퓨터에 넣을 버전을 물어봐요. Mac에서는 업데이트 확인 주소에 컴퓨터 시계의 시각이 담겨요.
+저희 알림 중계 서버에는 선장님이 추가한 휴대폰이 남겼을 수 있는 봉인된 쪽지가 있는지 하루에 한 번 물어봐요. 이때 그 휴대폰에 대해 바뀌지 않는 값을 써요. 중계 서버는 쪽지를 열 수 없어요.
+pi.dev에는 선장님이 연결한 제공자의 모델 목록을 네 시간마다 물어봐요. 제공자, 시스템, 칩이 전해져요.
+GitHub에는 새 설정이 처음 쓰는 모델 수준을 하루에 한 번 물어보고, GitHub에 로그인해 있는 동안에는 Infinitary에 별을 줬는지도 물어봐요.
+**Exa Free**는 끄기 전까지 켜져 있고, 이것으로 검색하면 [선원들의 웹 검색](#web-searches-your-crew-makes)에서 말한 대로 검색어가 Exa로 가요.
+
 ## 받아쓰기 {#dictation}
 
 받아쓰기는 컴퓨터 안에서 목소리를 글로 바꿔요.
@@ -167,7 +178,7 @@ Infinitary는 몇 시간마다 릴리스가 게시되는 곳에서 새 버전이
 ## 진단, 저희에게 보내는 단 하나의 스위치 {#diagnostics-the-one-switch-that-sends-to-us}
 
 설정 → **일반** → **공유**에 **진단** 스위치가 있어요.
-저희에게 무언가를 보내는 스위치는 이것 하나뿐이에요. 이 스위치 없이 저희에게 닿는 것은 위에서 말한 업데이트 확인의 하루 첫 확인과 한 달 첫 확인 표시뿐이고, **공유**에서도 이를 설명해요.
+저희에게 무언가를 보내는 스위치는 이것 하나뿐이에요. 이 스위치 없이 저희에게 닿는 것은 위에서 말한 업데이트 확인의 하루 첫 확인과 한 달 첫 확인 표시, 그리고 [Infinitary가 스스로 보내는 그 밖의 요청](#other-requests-infinitary-makes-on-its-own)이고, **공유**에서도 이를 알려요.
 끄지 않는 한 켜져 있고, 앱의 어떤 기능도 이 스위치에 기대지 않아요.
 
 처음 실행할 때 메시지 상자 아래의 안내가 무엇을 보내는지 알려 주고, **끄기**와 **확인**이 있어요.

@@ -24,10 +24,12 @@ source:
     "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
+  "#other-requests-infinitary-makes-on-its-own":
+    "ad9bbbac38c84f17"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "725af5d6bf7195e8"
+    "d1f45680cc8b0740"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -153,6 +155,15 @@ Việc này diễn ra bất kể công tắc **Chẩn đoán** đang thế nào,
 Bạn cũng có thể tự nhấn **Kiểm tra bản cập nhật**.
 Xem [Cập nhật và gỡ bỏ Infinitary](/vi/update-and-remove/).
 
+## Các yêu cầu khác mà Infinitary tự gửi {#other-requests-infinitary-makes-on-its-own}
+
+Infinitary gửi thêm một vài yêu cầu mà không cần bạn yêu cầu, bất kể công tắc **Chẩn đoán** đang thế nào, và không yêu cầu nào kèm mã cài đặt.
+Máy chủ tải xuống của chúng tôi được hỏi về bản cập nhật và về phiên bản cho một máy tính khác mà bạn thêm; trên máy Mac, địa chỉ của lần kiểm tra bản cập nhật kèm giờ trên đồng hồ máy tính của bạn.
+Máy chủ chuyển tiếp thông báo của chúng tôi được hỏi mỗi ngày một lần về một ghi chú đã niêm phong mà điện thoại bạn thêm có thể đã để lại, bằng một giá trị không đổi đối với điện thoại đó; máy chủ chuyển tiếp không mở được ghi chú.
+pi.dev được hỏi bốn giờ một lần về danh sách mô hình của các nhà cung cấp bạn đã kết nối, kèm nhà cung cấp, hệ điều hành và chip.
+GitHub được hỏi mỗi ngày một lần về các mức mô hình mà một thiết lập mới bắt đầu dùng và, khi bạn đang đăng nhập GitHub, về việc bạn đã gắn sao cho Infinitary hay chưa.
+Một lần tìm kiếm bằng **Exa Free**, vốn bật cho đến khi bạn tắt, gửi các từ tìm kiếm đến Exa, như [Những lần thủy thủ đoàn tìm kiếm trên web](#web-searches-your-crew-makes) đã nêu.
+
 ## Đọc chính tả {#dictation}
 
 Đọc chính tả chuyển giọng nói của bạn thành chữ ngay trên máy tính của bạn.
@@ -161,7 +172,7 @@ Lần đầu bạn dùng, tính năng này hỏi trước khi tải xuống mộ
 ## Chẩn đoán, công tắc duy nhất gửi đến chúng tôi {#diagnostics-the-one-switch-that-sends-to-us}
 
 Cài đặt → **Chung** → **Chia sẻ** có công tắc **Chẩn đoán**.
-Đây là công tắc duy nhất gửi bất cứ thứ gì đến chúng tôi; thứ duy nhất đến với chúng tôi khi không có nó là ghi chú lần đầu trong ngày và lần đầu trong tháng của lần kiểm tra bản cập nhật ở trên, điều mà **Chia sẻ** cũng mô tả.
+Đây là công tắc duy nhất gửi bất cứ thứ gì đến chúng tôi; những thứ đến với chúng tôi khi không có nó là ghi chú lần đầu trong ngày và lần đầu trong tháng của lần kiểm tra bản cập nhật và [các yêu cầu khác mà Infinitary tự gửi](#other-requests-infinitary-makes-on-its-own) ở trên, điều mà **Chia sẻ** cũng nêu.
 Công tắc này bật trừ khi bạn tắt, và không có gì trong ứng dụng phụ thuộc vào nó.
 
 Ở lần khởi chạy đầu tiên, một thông báo dưới ô tin nhắn cho biết công tắc này gửi những gì, kèm **Tắt** và **OK**.

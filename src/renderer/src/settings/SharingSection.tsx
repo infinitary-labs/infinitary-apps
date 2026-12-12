@@ -160,8 +160,9 @@ export function SharingSectionView({
             }
           />
         ) : null}
-        {/* The one thing that leaves for us whatever the switches say: the update
-            check's active mark (docs/sharing.md, "The update check's active mark"). */}
+        {/* What leaves whatever the switches say: the update check's active mark and the
+            requests the app makes on its own (docs/sharing.md, "Requests that run
+            whatever the switches say"). */}
         <p
           data-sharing-update-check
           style={{ margin: 0, fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}

@@ -1909,7 +1909,7 @@
   "settingsSharingRecordsWaiting": "送信待ちの判断記録",
   "settingsSharingRecordsWaitingNewest": "送信待ちの判断記録（{total}件中、最新の{shown}件）",
   "settingsSharingTerms": "規約",
-  "settingsSharingUpdateCheck": "診断の設定にかかわらず、アップデートの確認では、このコンピューターの Infinitary が今日と今月すでに確認したかどうかも Infinitary Labs に伝わります。Infinitary を使っているコンピューターの台数を数えるためで、ID は含まれません。",
+  "settingsSharingUpdateCheck": "診断の設定にかかわらず、アップデートの確認では、このコンピューターの Infinitary が今日と今月すでに確認したかどうかも Infinitary Labs に伝わります。Infinitary を使っているコンピューターの台数を数えるためで、ID は含まれません。 Infinitary はこのほかにも、いくつかのリクエストを自動で送ります。いずれもインストール ID は含みません。送信先は、アップデートとほかのコンピューター用のビルドを確認する Infinitary のダウンロードサーバー、ペアリングしたスマートフォンへの通知を扱う Infinitary のプッシュ中継サーバー、モデルの一覧を取得する pi.dev、モデルの初期レベルと Infinitary にスターを付けたかどうかを確認する GitHub、そして Exa Free がオンの間に乗組員のウェブ検索を受け取る Exa です。",
   "settingsSharingWhatWouldLeave": "{place} から送られる内容",
   "settingsSoundAmbientMusic": "アンビエント音楽",
   "settingsSoundAmbientMusicDescription": "あなたのコンピューターで再生しながらプロシージャル生成する穏やかな音楽なので、ループしません。乗組員の動きに合わせて変わり、あなたを待つものがあるとチャイムが鳴ります。",

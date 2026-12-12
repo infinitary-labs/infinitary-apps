@@ -7062,7 +7062,7 @@
     <string name="settingsSharingRecordsWaiting">Registros de decisões aguardando envio</string>
     <string name="settingsSharingRecordsWaitingNewest">Registros de decisões aguardando envio (os %1$s mais recentes de %2$s)</string>
     <string name="settingsSharingTerms">Os termos</string>
-    <string name="settingsSharingUpdateCheck">Seja qual for o Diagnóstico, a verificação de atualizações também informa à Infinitary Labs se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID.</string>
+    <string name="settingsSharingUpdateCheck">Seja qual for o Diagnóstico, a verificação de atualizações também informa à Infinitary Labs se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID. O Infinitary também faz por conta própria algumas outras solicitações, nenhuma com o ID de instalação: ao servidor de downloads do Infinitary, para atualizações e para as versões dos seus outros computadores; ao relay de notificações do Infinitary, para as notificações de um celular pareado; a pi.dev, para as listas de modelos; ao GitHub, para os níveis iniciais dos modelos e para saber se você marcou o Infinitary com uma estrela; e à Exa, para as pesquisas na web da sua tripulação enquanto o Exa Free estiver ligado.</string>
     <string name="settingsSharingWhatWouldLeave">O que sairia de %1$s</string>
     <string name="settingsSoundAmbientMusic">Música ambiente</string>
     <string name="settingsSoundAmbientMusicDescription">Música tranquila, gerada proceduralmente no seu computador enquanto toca, então nunca se repete. A música acompanha a tripulação e toca um sino quando algo espera por você.</string>

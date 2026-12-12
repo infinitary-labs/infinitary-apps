@@ -18,8 +18,9 @@ Two switches on Settings → General → Sharing are the only switches that send
 | Contribution | Off | Redacted records of the first mate's own decisions: the R2 `decided` task events, in the shapes the corpus export packages, run through the same redaction | Nowhere yet. The switch is absent from every build until the terms are published (`DATA_TERMS.published`), and there is no sender - the seam is `contributionSender` on the service |
 
 Whatever the switches say, the update check an installed copy already makes carries a yes/no active mark ("The update check's active mark" below), and the section says so in a line under them.
-The one other thing that reaches a service of ours is a card notification for a paired phone that turned them on, sealed under that phone's key so we cannot read it, through the push relay (`docs/phone-push.md`, and the draft terms' section 2).
+A card notification for a paired phone that turned them on also reaches a service of ours, sealed under that phone's key so we cannot read it, through the push relay (`docs/phone-push.md`, and the draft terms' section 2).
 That relay is the one service of ours a person's work passes through, and it cannot open what it forwards.
+The app makes eight more requests on its own that read neither switch; "Requests that run whatever the switches say" below names each one, where it goes and what it carries.
 When built-in Tailscale is turned on in Settings → Devices (off by default), Tailscale's log upload stays off (`ts_omit_logtail`), while Tailscale's coordination server learns the device's name, addresses and online times.
 A `/feedback` report is not a switch: the person reads it whole and publishes it themselves, as a public issue on Infinitary's own project (`docs/feedback.md`).
 
@@ -40,6 +41,7 @@ Three rules:
    A random (version 4) UUID from `crypto.randomUUID`, minted at boot the first time Diagnostics is on, derived from nothing about the person or the machine.
    Turning Diagnostics off drops it (and everything waiting); turning it back on mints a new, unrelated one.
    It is what lets daily and weekly actives, the first-run funnel and retention count per install.
+   It is the one identifier an event carries, not the one stable value a service of ours holds: the push relay keeps each paired phone's push address and grant, and is asked for that phone's letter box ("Requests that run whatever the switches say" below), none of which rides an event or is tied to the install ID.
    The update check reads the release feed whatever the switches say, and carries no identifier: the Mac updater library's own per-install ID is neither sent nor kept (`docs/alpha.md`, "Update channels"), and its active mark (below) is a yes/no, not an ID.
 
 The check is `diagnosticDataViolation`; `buildDiagnosticBody` refuses to build anything that fails it, and the wire client re-checks every body it is handed against the whole shape (`diagnosticBodyViolation` in `src/core/telemetry.ts`), so nothing outside the policy leaves even through a caller that builds its own.
@@ -55,11 +57,31 @@ Days and months are Pacific, the stats page's own day, so a copy counts at most 
   The copy keeps only the last day and month it marked, in `active-mark.json` in the data root, written once the server answered; a failed or offline read, or a missing feed, leaves the mark for the next read.
   There is no counter, no ID and no time of day.
 - Only an installed copy sends it, and only to the download server: a direct Mac copy's feed read (`src/main/host/macUpdates.ts` sets it on the update library's request headers for the check alone, so a download never carries it), and a Linux package's read of the builds file, never its fallback to the tap.
-  A Homebrew copy reads its tap on GitHub, a Windows copy reads nothing, and a development, source or test run marks nothing.
+  A Homebrew copy reads its tap on GitHub, a Windows copy reads the builds file from the download server with no mark, and a development, source or test run marks nothing.
   The project's own checks that open a packaged copy with a fresh data folder (`scripts/check-app-launch.sh`, `scripts/check-user-data-dir.sh` and the Linux package checks' `tests/installed/installedApp.ts`) write today's `active-mark.json` there first, so they are never counted.
 - `src/core/update/activeMark.test.ts`, `src/core/update/updateChecker.test.ts` and `src/main/host/macUpdateFeed.test.ts` hold the days, the months, the read it rides and the reads it never rides.
 
 Settings → General → Sharing says it in a line under the switches, and the alpha notice and the privacy policy say it too.
+
+### Requests that run whatever the switches say
+
+Besides the update check's active mark and the sealed card push above, the app makes these requests on its own.
+None reads the Diagnostics switch, and none carries the install ID or an event.
+Each server also sees the computer's network address and the time of the request, as with any request.
+
+| Request | When | Where it goes | What it carries |
+| --- | --- | --- | --- |
+| A paired phone's letter box read (`src/core/phoneLetters.ts`; `docs/phone-push.md`, "Letters") | Once a day for each phone the computer keeps a registration or a kept key for, and once more right after the relay refuses that phone's grant; a refused phone's box is read until 30 days after that grant would have expired | The push relay Infinitary Labs, Inc. operates | The box: a value derived from the sealing key the phone handed this computer, the same on every read, which the relay cannot tie to a person |
+| The build lookup for another computer (`src/core/devices/publishedBuilds.ts`) | When the app looks up the build of its own version to put on another computer, which the device list can start without a click | The download server's builds file, then the tap on GitHub, and a build's `.sha256` file beside its download | No ID; the `.sha256` file's address names the version, the system and the chip |
+| A Windows copy's update read (`readBuildsOffer` in `src/core/update/updateChecker.ts`) | Every update check | The download server's builds file; the tap on GitHub when that read fails or answers 404 | No mark and no ID |
+| A direct Mac copy's feed read | Every update check | The download server | Beside the active mark, a `noCache` query the update library adds: this computer's clock in milliseconds, in base 32 |
+| The model catalog refresh (`src/core/pi/modelRuntime.ts`; `docs/model-lists.md`) | Every four hours while the app is open, for each enabled Pi account | pi.dev | The provider's id in the address, and Pi's user agent, which names its version, the system and the chip |
+| An Exa Free web search (`src/core/search/exaSearch.ts`) | When a crewmate searches the web and Exa Free is the source that answers; Exa Free is on until the person turns it off in Settings → Intelligence | Exa, at mcp.exa.ai | The words searched for, which Exa may keep; no account and no key |
+| The starter list read, for the starting model levels (`src/core/models/servedStarters.ts`; `docs/model-lists.md`, "The served starter list") | Once a day at most, in every build | A raw file of the tap on GitHub | Nothing but the request |
+| The star read (`src/core/forge/starRead.ts`) | Once a day at most, while the person is signed in to GitHub and the star ask is still open | GitHub's API, never a service of ours | The person's GitHub sign-in, asking whether they starred Infinitary's project |
+
+Settings → General → Sharing names them in the line under the switches, and the alpha notice names them too.
+A change that adds a request the app makes on its own, or changes what one carries, moves this table, that line and the notice together.
 
 ### The events
 

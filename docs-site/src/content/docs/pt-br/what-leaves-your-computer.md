@@ -24,10 +24,12 @@ source:
     "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
+  "#other-requests-infinitary-makes-on-its-own":
+    "ad9bbbac38c84f17"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "725af5d6bf7195e8"
+    "d1f45680cc8b0740"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -153,6 +155,15 @@ Ele só baixa uma nova versão quando você escolhe atualizar.
 Você também pode pressionar **Verificar atualizações** por conta própria.
 Veja [Atualizar e remover o Infinitary](/pt-br/update-and-remove/).
 
+## Outras solicitações que o Infinitary faz por conta própria {#other-requests-infinitary-makes-on-its-own}
+
+O Infinitary faz mais algumas solicitações sem você pedir, seja qual for a posição do botão **Diagnóstico**, e nenhuma leva um ID de instalação.
+Nosso servidor de downloads é consultado sobre atualizações e sobre a versão para outro computador que você adicionar; em um Mac, o endereço da verificação de atualização leva a hora do relógio do seu computador.
+Nosso relay de notificações é consultado uma vez por dia sobre um recado lacrado que um celular que você adicionou pode ter deixado, com um valor que não muda para esse celular; o relay não consegue abrir o recado.
+pi.dev é consultado a cada quatro horas sobre as listas de modelos dos provedores que você conectou, com o provedor, o sistema e o chip.
+O GitHub é consultado uma vez por dia sobre os níveis de modelos com que uma configuração nova começa e, enquanto você estiver conectado ao GitHub, se você marcou o Infinitary com uma estrela.
+Uma pesquisa com o **Exa Free**, que fica ligado até você desligar, envia à Exa as palavras pesquisadas, como diz [Pesquisas na web que sua tripulação faz](#web-searches-your-crew-makes).
+
 ## Ditado {#dictation}
 
 O Ditado transforma sua voz em palavras no seu computador.
@@ -161,7 +172,7 @@ Na primeira vez que você o usa, ele pergunta antes de baixar, uma única vez, o
 ## Diagnóstico, o único botão que envia para nós {#diagnostics-the-one-switch-that-sends-to-us}
 
 Ajustes → **Geral** → **Compartilhamento** tem o botão **Diagnóstico**.
-É o único botão que envia algo para nós; a única coisa que chega até nós sem ele é o aviso de primeira do dia e primeira do mês da verificação de atualização, descrito acima, que **Compartilhamento** também explica.
+É o único botão que envia algo para nós; sem ele chegam até nós o aviso de primeira do dia e primeira do mês da verificação de atualização e as [outras solicitações que o Infinitary faz por conta própria](#other-requests-infinitary-makes-on-its-own), descritos acima, que **Compartilhamento** também cita.
 Ele fica ligado a menos que você o desligue, e nada no app depende dele.
 
 Na sua primeira abertura, um aviso abaixo da caixa de mensagem diz o que ele envia, com **Desativar** e **OK**.

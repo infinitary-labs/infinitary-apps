@@ -24,10 +24,12 @@ source:
     "6feac234b8e86d24"
   "#update-checks":
     "dc02838934dd39d1"
+  "#other-requests-infinitary-makes-on-its-own":
+    "ad9bbbac38c84f17"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "725af5d6bf7195e8"
+    "d1f45680cc8b0740"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -153,6 +155,15 @@ Une nouvelle version n’est téléchargée que lorsque vous choisissez de mettr
 Vous pouvez aussi appuyer vous-même sur **Rechercher les mises à jour**.
 Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/).
 
+## Les autres requêtes qu’Infinitary envoie de lui-même {#other-requests-infinitary-makes-on-its-own}
+
+Infinitary envoie quelques autres requêtes sans que vous le demandiez, quel que soit l’interrupteur **Diagnostics**, et aucune ne contient d’identifiant d’installation.
+Notre serveur de téléchargement est interrogé pour les mises à jour et pour la version destinée à un autre ordinateur que vous ajoutez ; sur un Mac, l’adresse de la recherche de mises à jour contient l’heure de l’horloge de votre ordinateur.
+Notre relais de notifications est interrogé une fois par jour pour une note scellée qu’un téléphone que vous avez ajouté a pu laisser, avec une valeur qui reste la même pour ce téléphone ; le relais ne peut pas ouvrir la note.
+pi.dev est interrogé toutes les quatre heures pour les listes de modèles des fournisseurs que vous avez connectés, avec le fournisseur, le système et la puce.
+GitHub est interrogé une fois par jour pour les niveaux de modèles avec lesquels démarre une nouvelle configuration et, tant que vous êtes connecté à GitHub, pour savoir si vous avez attribué une étoile à Infinitary.
+Une recherche avec **Exa Free**, activé tant que vous ne le désactivez pas, envoie les mots recherchés à Exa, comme l’indique [Les recherches web de votre équipage](#web-searches-your-crew-makes).
+
 ## La dictée {#dictation}
 
 La dictée transforme votre voix en mots sur votre ordinateur.
@@ -161,7 +172,7 @@ La première fois que vous l’utilisez, elle demande avant de télécharger une
 ## Diagnostics, le seul interrupteur qui nous envoie quelque chose {#diagnostics-the-one-switch-that-sends-to-us}
 
 Réglages → **Général** → **Partage** contient l’interrupteur **Diagnostics**.
-C’est le seul interrupteur qui nous envoie quoi que ce soit ; la seule chose qui nous parvient sans lui est la mention « première du jour » et « première du mois » de la recherche de mises à jour ci-dessus, que **Partage** décrit aussi.
+C’est le seul interrupteur qui nous envoie quoi que ce soit ; sans lui nous parviennent la mention « première du jour » et « première du mois » de la recherche de mises à jour et les [autres requêtes qu’Infinitary envoie de lui-même](#other-requests-infinitary-makes-on-its-own), ci-dessus, que **Partage** nomme aussi.
 Il est activé sauf si vous le désactivez, et rien dans l’app n’en dépend.
 
 À votre premier lancement, un avis sous la zone de message indique ce qu’il envoie, avec **Désactiver** et **OK**.

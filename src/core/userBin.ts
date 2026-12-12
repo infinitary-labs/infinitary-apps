@@ -43,8 +43,8 @@ export function programFiles(
   env: NodeJS.ProcessEnv,
   platform: string,
 ): string[] {
-  if (platform !== "win32") return [join(dir, name)];
-  const bare = win32.join(dir, name);
+  const bare = join(dir, name);
+  if (platform !== "win32") return [bare];
   const endings = (env.PATHEXT || WINDOWS_PROGRAM_ENDINGS)
     .split(";")
     .filter((ending) => ending.startsWith("."));

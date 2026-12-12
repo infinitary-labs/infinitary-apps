@@ -1,3 +1,4 @@
+import { win32 } from "node:path";
 import { describe, expect, it } from "vitest";
 import { missingWindowsProgram } from "./windowsProgram";
 
@@ -27,7 +28,8 @@ const look = {
     PATH: 'C:\\Windows\\System32;"C:\\Program Files\\nodejs";;C:\\tools',
     PATHEXT: ".COM;.EXE;.BAT;.CMD",
   },
-  isFile: async (path: string) => FILES.has(path.toLowerCase()),
+  // Off Windows, Node joins a folder and a name with a forward slash.
+  isFile: async (path: string) => FILES.has(win32.normalize(path).toLowerCase()),
 };
 
 const missing = (line: string) => missingWindowsProgram(line, look);

@@ -31,7 +31,8 @@
  * The page's own reading of the captain's gesture survives the spending:
  * `windowGesture` still counts it for as long as it would have lasted, so a
  * press that brings focus back from a frame is still his own press to the
- * window's own gates.
+ * window's own gates. Frame native actions instead take a fresh gesture once;
+ * page presses and shell-initiated frame focus moves void that entitlement.
  */
 
 import { giveFocusBack } from "./frameFocus";
@@ -101,10 +102,9 @@ function focusNotice(event: MessageEvent): boolean | null {
 }
 
 /**
- * Spends the page's user activation each time focus comes back to the
- * window's own page, while a frame holds focus each time the pointer moves
- * over the page's own content, and each time focus moves from one frame to
- * another.
+ * Spends activation on focus changes and pointer crossings, and voids a
+ * frame's one-shot entitlement on the page's own trusted presses. A page
+ * press can leave focus in a frame when its default focus change is prevented.
  */
 export function guardFrameActivation(): () => void {
   // The frame the page last saw holding focus, or null while the page held it.
@@ -128,6 +128,9 @@ export function guardFrameActivation(): () => void {
   };
   const pointer = () => {
     if (focusedFrame() !== null) spend();
+  };
+  const pagePress = (event: Event) => {
+    if (event.isTrusted) voidGesture();
   };
   const look = (event: MessageEvent) => {
     if (event.data?.type === "typing") return;
@@ -156,11 +159,15 @@ export function guardFrameActivation(): () => void {
   window.addEventListener("focus", focus);
   window.addEventListener("blur", blur);
   window.addEventListener("pointermove", pointer, true);
+  window.addEventListener("pointerdown", pagePress, true);
+  window.addEventListener("keydown", pagePress, true);
   window.addEventListener("message", look);
   return () => {
     window.removeEventListener("focus", focus);
     window.removeEventListener("blur", blur);
     window.removeEventListener("pointermove", pointer, true);
+    window.removeEventListener("pointerdown", pagePress, true);
+    window.removeEventListener("keydown", pagePress, true);
     window.removeEventListener("message", look);
   };
 }

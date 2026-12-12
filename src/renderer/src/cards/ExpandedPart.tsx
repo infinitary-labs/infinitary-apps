@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FocusEdge } from "../app/stage/CardEdges";
 import { HEADING_STYLE, useViewerFade, ViewerShell } from "../design/cards/ViewerShell";
 import { focusWithRing } from "../design/focus";
+import { focusFrame } from "../plugins/frames/frameFocus";
 import { HtmlCardBody } from "./PrototypeBody";
 
 /**
@@ -106,7 +107,7 @@ export function ExpandedPart({ title, body, index, state, theme, onClose }: Expa
           onDrawn={() => {
             // Focus goes into the copy once it is drawn, where the part's keys are.
             const frame = dialogRef.current?.querySelector("iframe");
-            if (frame && document.activeElement === dialogRef.current) frame.focus();
+            if (frame && document.activeElement === dialogRef.current) focusFrame(frame);
           }}
         />
       </div>

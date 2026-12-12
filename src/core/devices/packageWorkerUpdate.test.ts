@@ -127,7 +127,8 @@ describe("a joined Linux computer on its system package", () => {
 // for every update: the home updates first, on a click, and every other
 // computer catches up to the home's version, never one of its own choosing.
 describe("a joined Ubuntu package computer whose updates need no password", () => {
-  function rootUpdater(allowed: boolean) {
+  /** `refuses` is what the updater says when its run fails, as a refused or failed root run does. */
+  function rootUpdater(allowed: boolean, refuses?: string) {
     const ran: [string, string][] = [];
     const updater: RootUpdater = {
       ships: () => true,
@@ -136,6 +137,7 @@ describe("a joined Ubuntu package computer whose updates need no password", () =
       turnOff: async () => {},
       run: async (channel, version) => {
         ran.push([channel, version]);
+        if (refuses) throw new Error(refuses);
         return version;
       },
     };
@@ -219,6 +221,23 @@ describe("a joined Ubuntu package computer whose updates need no password", () =
     await expect.poll(() => at.view()?.inReach).toBe(true);
     await expect(at.computers.update(at.deviceId)).rejects.toThrow();
     expect(root.ran).toEqual([]);
+  });
+
+  it("answers failed when its root run fails, restarting nothing and remembering no new version", async () => {
+    const at = await world({ fromAnotherMac: true, inDataFolder: true });
+    const root = rootUpdater(
+      true,
+      "The release source names no package this computer can install.",
+    );
+    at.start({ appVersion: "0.1.20", systemPackage: true, rootUpdater: root.updater });
+    await expect.poll(() => at.view()?.inReach).toBe(true);
+    await expect(at.computers.update(at.deviceId)).rejects.toThrow();
+    expect(root.ran).toEqual([["stable", HOME_APP]]);
+    expect(at.view()).toMatchObject({
+      inReach: true,
+      otherVersion: { app: "0.1.20", than: "older" },
+    });
+    expect(readUpdateMarker(dirname(at.dataDir))).toBeNull();
   });
 
   it("without the yes, stays a system package the card asks a password for, and runs no updater", async () => {

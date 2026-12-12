@@ -27,6 +27,7 @@ import {
   changeHostOf,
   changeRequestHost,
   changeRequestKind,
+  publicHostOfSshPort,
   serverFactsAt,
 } from "./forgeKinds.ts";
 
@@ -202,6 +203,14 @@ export function forgeOf(
   if (named && namedKind !== "git") {
     host = named;
     kind = namedKind;
+  }
+  // GitHub's SSH-over-HTTPS-port host serves github.com's repositories. An
+  // alias of that spelling in the person's SSH config keeps the host it names
+  // (git reaches that one), so this only reads a host nothing else named.
+  const overPort = kind === "git" && located.ssh ? publicHostOfSshPort(named ?? host) : undefined;
+  if (overPort) {
+    host = overPort;
+    kind = kindOfHost(host, known);
   }
   const segments = located.path
     .replace(/\/+$/, "")

@@ -20,7 +20,12 @@ describe("forgeOf", () => {
   });
 
   it("reads every GitHub URL shape the same way", () => {
-    const github = { kind: "github", host: "github.com", owner: "o", name: "r" };
+    const github = {
+      kind: "github",
+      host: "github.com",
+      owner: "o",
+      name: "r",
+    };
     for (const origin of [
       "https://github.com/o/r.git",
       "https://github.com/o/r",
@@ -136,7 +141,11 @@ describe("a host on the person's own server", () => {
  */
 describe("an SSH host alias", () => {
   const sshHostName = (alias: string) =>
-    ({ "gh-work": "github.com", "corp-git": "github.corp.example", box: "git.example.com" })[alias];
+    ({
+      "gh-work": "github.com",
+      "corp-git": "github.corp.example",
+      box: "git.example.com",
+    })[alias];
 
   it("reads an ssh address through an alias as the forge the alias names", () => {
     for (const origin of [
@@ -154,6 +163,35 @@ describe("an SSH host alias", () => {
     expect(forgeOf("git@corp-git:acme/meter.git", known, sshHostName)).toMatchObject({
       kind: "github",
       host: "github.corp.example",
+    });
+  });
+
+  // #585: SSH over port 443 reaches GitHub at ssh.github.com, which read as a plain Git host.
+  it("reads GitHub's SSH-over-HTTPS-port host as github.com, directly and through an alias", () => {
+    const expected = {
+      kind: "github",
+      host: "github.com",
+      owner: "o",
+      name: "n",
+    };
+    expect(forgeOf("ssh://git@ssh.github.com:443/o/n.git")).toEqual(expected);
+    expect(forgeOf("git@ssh.github.com:o/n.git")).toEqual(expected);
+    expect(
+      forgeOf("git@gh-443:o/n.git", [], (alias) =>
+        alias === "gh-443" ? "ssh.github.com" : undefined,
+      ),
+    ).toEqual(expected);
+    // The SSH config may point the literal name elsewhere, so it is still read as an alias.
+    expect(sshAliasOf("ssh://git@ssh.github.com:443/o/n.git")).toBe("ssh.github.com");
+    const known = [{ host: "github.corp.example", kind: "github" as const }];
+    const pointed = (alias: string) =>
+      alias === "ssh.github.com" ? "github.corp.example" : undefined;
+    expect(forgeOf("git@ssh.github.com:o/n.git", known, pointed)).toMatchObject({
+      kind: "github",
+      host: "github.corp.example",
+    });
+    expect(forgeOf("https://ssh.github.com/o/n.git")).toMatchObject({
+      kind: "git",
     });
   });
 
@@ -190,7 +228,10 @@ describe("an SSH host alias", () => {
     } finally {
       installSshHostName(undefined);
     }
-    expect(forgeOf("git@corp-git:acme/meter.git")).toMatchObject({ kind: "git", host: "corp-git" });
+    expect(forgeOf("git@corp-git:acme/meter.git")).toMatchObject({
+      kind: "git",
+      host: "corp-git",
+    });
   });
 
   it("asks the core's known hosts only for an alias no name or caller's list makes a forge, and never from inside that read", () => {

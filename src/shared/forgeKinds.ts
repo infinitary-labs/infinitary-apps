@@ -29,6 +29,13 @@ export type SignInHost = {
   kind: SignInKind;
   /** The kind's public host, whose name alone makes it this kind. */
   publicHost: string;
+  /**
+   * The host the vendor serves its SSH on port 443 for networks that block
+   * port 22; it names the public host's repositories, so an ssh address
+   * through it lives on `publicHost`. Absent where the vendor documents none
+   * this table has confirmed.
+   */
+  sshOverHttpsHost?: string;
   /** The integration a server of this kind is signed in to as, one row per server. */
   serverIntegration: ServerIntegrationKind;
   serverIdPrefix: string;
@@ -120,6 +127,7 @@ export const CHANGE_REQUEST_HOSTS: Readonly<Record<ChangeRequestKind, ChangeRequ
   github: {
     kind: "github",
     publicHost: "github.com",
+    sshOverHttpsHost: "ssh.github.com",
     serverIntegration: "github-enterprise",
     serverIdPrefix: "ghe",
     publicHostIsServerRow: false,
@@ -330,4 +338,10 @@ export function changePageUrl(
       ? server.projectPage(project.slice(0, slash), project.slice(slash + 1))
       : project;
   return `https://${host}/${page}/${changeHostOf(kind).requestPath}/${number}`;
+}
+
+/** The public host an SSH-over-HTTPS-port host serves (`ssh.github.com` is `github.com`), else undefined. */
+export function publicHostOfSshPort(host: string): string | undefined {
+  return Object.values(CHANGE_REQUEST_HOSTS).find((entry) => entry.sshOverHttpsHost === host)
+    ?.publicHost;
 }

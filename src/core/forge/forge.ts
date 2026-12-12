@@ -708,14 +708,12 @@ export interface Forge {
     beforeSend?: () => void,
   ): Promise<MergeAnswer | undefined>;
   /**
-   * Rebase a task's own change that is behind its target, on the host
-   * (GitLab's rebase of a merge request), once, only while the request is
-   * still at `expectedHead`, open and behind. Answers the new version, whose
-   * checks have not run. An outcome the host did not confirm throws a
-   * `ForgeWriteError` that is `uncertain` and is never sent again. Absent
-   * where the branch is brought up to date in the working copy.
+   * The host holds a request that is behind its target until its branch is
+   * rebased, and the app does that itself for a task's own change, in the
+   * working copy with a lease on the approved version (`leasedRebase`).
+   * Absent where the host merges a behind request itself.
    */
-  bringUpToDate?(change: ForgeChange, expectedHead: string): Promise<{ headSha: string }>;
+  readonly rebasesBehind?: boolean;
   /**
    * Whether the host's own merge queue holds this change now. Read, never
    * written: a change the host removed from its queue is not sent again by

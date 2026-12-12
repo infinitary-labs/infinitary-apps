@@ -5,11 +5,11 @@
       "kind": "improvement",
       "area": "projects",
       "title": "GitLab merge requests that fell behind are rebased for you",
-      "body": "When a GitLab merge request of your own is behind the main branch, the app asks GitLab to rebase it instead of leaving that to the crewmate, and the rebased version waits for the crewmate to confirm it and for its checks before it merges. Projects that merge by fast-forward are now read correctly too.",
+      "body": "When a GitLab merge request of your own is behind the main branch, the app rebases its branch for you, but only if the branch is still at the version you approved, and the rebased version waits for the crewmate to confirm it and for its checks before it merges. Projects that merge by fast-forward are now read correctly too.",
       "provenance": {
         "origin": "change"
       },
-      "noPicture": "No screen changes: a GitLab merge request's branch is updated on GitLab and the crewmate is told in the merge answer.",
+      "noPicture": "No screen changes: a GitLab merge request's branch is updated where the project lives and the crewmate is told in the merge answer.",
       "noDocsSite": "No docs site page describes how a GitLab merge request is kept up to date."
     }
   ],

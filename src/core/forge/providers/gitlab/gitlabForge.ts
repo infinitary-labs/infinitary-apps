@@ -138,8 +138,6 @@ type JobJson = {
 const GITLAB_DEFAULT_PER_PAGE = 20;
 /** The most job pages one pipeline's reading follows (100 per page). */
 const MAX_JOB_PAGES = 5;
-/** The most reads of a merge request while GitLab rebases it. */
-const REBASE_READS = 30;
 /** The most merged-result commits one reading opens to find the head among their parents. */
 const MAX_MERGE_COMMIT_READS = 6;
 
@@ -185,6 +183,7 @@ export class GitLabForge implements Forge {
   /** "GitLab", or a self-hosted server's own address. */
   readonly place: string;
   readonly hasChecks = true;
+  readonly rebasesBehind = true;
   readonly nestedNamespace = true;
   /** Pipelines, job logs and artifacts archives, by pipeline and job ids. */
   readonly workflows: GitLabWorkflows;
@@ -590,75 +589,6 @@ export class GitLabForge implements Forge {
       ...(from ? { from } : {}),
       ...(mergedHead ? { mergedHead } : {}),
     };
-  }
-
-  /**
-   * GitLab's rebase endpoint takes no expected version, so the request is
-   * read first and refused unless it is open, behind and still at
-   * `expectedHead`: a push since then is never rewritten. The rebase is sent
-   * once. GitLab answers while it works, so the request is then only read,
-   * and the rebase counts as done when GitLab says it is no longer in
-   * progress, with no error, at a version other than the old one. A lost
-   * answer or a rebase still running after the reads is `uncertain`, never
-   * sent again.
-   */
-  async bringUpToDate(change: ForgeChange, expectedHead: string): Promise<{ headSha: string }> {
-    this.requireMaintainer();
-    const iid = numbered(change, this.place);
-    const before = await this.mergeRequest(iid);
-    if (
-      before.state !== "opened" ||
-      before.sha !== expectedHead ||
-      before.detailed_merge_status !== "need_rebase"
-    )
-      throw new ForgeError(
-        "refused",
-        // i18n-exempt: served to the crewmate in the merge answer, stays English
-        `${this.label(change)} is no longer open, behind and at the checked version, so nothing was rebased`,
-        true,
-      );
-    try {
-      await this.client.request(
-        "PUT",
-        `${this.mergeRequestPath(iid)}/rebase`,
-        undefined,
-        GITLAB_READ_MAX_BYTES,
-      );
-    } catch (caught) {
-      if (caught instanceof ForgeError && caught.failure !== "transient") throw caught;
-      throw new ForgeWriteError(
-        "uncertain",
-        "transient",
-        // i18n-exempt: served to the crewmate in the merge answer, stays English
-        `the rebase of ${this.label(change)} may have started on ${this.place}; read it again, never send it again`,
-      );
-    }
-    const gap = this.options.rebaseGapMs ?? 2_000;
-    for (let read = 0; read < REBASE_READS; read += 1) {
-      if (read > 0 && gap > 0) await new Promise((resolve) => setTimeout(resolve, gap));
-      const request = (await this.read(
-        `${this.mergeRequestPath(iid)}?include_rebase_in_progress=true`,
-      ).catch(() => null)) as (MergeRequestJson & { rebase_in_progress?: boolean }) | null;
-      if (!request || request.iid !== iid || request.rebase_in_progress !== false) continue;
-      if (request.merge_error)
-        throw new ForgeError(
-          "refused",
-          // i18n-exempt: served to the crewmate in the merge answer, stays English
-          `${this.place} could not rebase !${iid}: ${request.merge_error}`,
-        );
-      if (
-        typeof request.sha === "string" &&
-        isFullCommitId(request.sha) &&
-        request.sha !== expectedHead
-      )
-        return { headSha: request.sha };
-    }
-    throw new ForgeWriteError(
-      "uncertain",
-      "transient",
-      // i18n-exempt: served to the crewmate in the merge answer, stays English
-      `${this.place} did not confirm the rebase of !${iid}; read its branch again, never send the rebase again`,
-    );
   }
 
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {

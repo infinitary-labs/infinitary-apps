@@ -15,6 +15,7 @@ import type { InboxStore } from "../storage/inboxStore";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
+import { approvalReview, batchTakes } from "./batchMembership";
 import type { ChangePresentations } from "./changePresentations";
 import { BATCH_SENT_BACK_WORDS, type RunBatchFacts } from "./deliveryWakes";
 import type { FirstmateAgent } from "./firstmateAgent";
@@ -27,7 +28,6 @@ import {
   standInFront,
   standingApprovals,
   standingAuthorization,
-  taskPull,
 } from "./mergeAuthorization";
 import { approvalOwner } from "./mergeIssuerWords";
 import type { PullComments } from "./pullComments";
@@ -96,26 +96,16 @@ export function createOwnBatches(owners: {
   };
 }): Batches {
   const { tasks, forgeFor } = owners;
-  // The standing approval, or one queued behind it, that covers this version of the task's own branch.
-  // A saved-story card's approval names the review only by its pull request, as selectCovered reads it.
   const reviewOf = (record: TaskRecord, entry: MergeAuthorization) =>
-    entry.review ??
-    taskPull(record, tasks.changesFor(record.id), entry.target.prNumber, {
-      repoId: entry.target.repoId,
-      branch: entry.target.branch,
-    })?.review;
+    approvalReview(tasks, record, entry);
+  // The standing approval, or one queued behind it, that covers this version of the task's own branch.
   const approval = (taskId: string, head: string) => {
     const record = tasks.get(taskId);
     const top = standingAuthorization(record?.delivery);
     if (!record || TaskService.isClosed(record) || !top) return undefined;
-    // A reviewed outside pull request joins only where its review read that it does.
-    return [top, ...(top.queued ?? [])].find((entry) => {
-      const review = reviewOf(record, entry);
-      return (
-        (review ? review.batch === true : entry.target.branch === record.branch) &&
-        candidateHead(entry) === head
-      );
-    });
+    return [top, ...(top.queued ?? [])].find(
+      (entry) => batchTakes(tasks, record, entry) && candidateHead(entry) === head,
+    );
   };
   const named = (repo: RepoView | undefined, entry: BatchSendBack) => {
     const change =

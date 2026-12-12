@@ -7,6 +7,7 @@
  */
 
 import type { BatchChange, BatchRecord } from "@shared/batches";
+import type { MergeReview } from "@shared/mergeReview";
 import { describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { declareFirstmateSteps, RULE_STEP } from "../../../tests/helpers/firstmateStepStory";
@@ -974,6 +975,7 @@ describe("the standing list", () => {
         status: "completed",
         outcome: "Approved.",
         branch,
+        repoId: PROJECT,
       });
       const own = kept.target.branch === standingApproval().target.branch;
       seedDelivery(f.tasks, id, {
@@ -1116,6 +1118,38 @@ describe("the standing list", () => {
       ids = f.read().rows.map((row) => row.taskId);
       expect(ids).toContain("repaired");
       expect(ids).not.toContain("alone");
+    });
+
+    it("lists an outside pull request approved on its saved-story card, whose approval names its review only by number, as the batch would take it", () => {
+      const f = dec11();
+      const head = "5d4c3b2a1908f7e6d5c4b3a291807f6e5d4c3b2a";
+      const review = {
+        id: "review-111",
+        kind: "github",
+        host: "github.com",
+        owner: "acme",
+        name: "meter",
+        number: 111,
+        headSha: head,
+        headRepo: "contributor/meter",
+        base: "main",
+        branch: "date-parsing",
+        method: "squash",
+        title: "fix(parser): accept a trailing Z",
+        at: 1,
+        batch: true,
+      } satisfies MergeReview;
+      const kept = approval(APPROVED_11625, head, { on: "checks", head, at: STOPPED });
+      approved(
+        f,
+        "review01",
+        { ...kept, target: { ...kept.target, branch: "date-parsing", prNumber: 111 } },
+        { checkTarget: review },
+      );
+      expect(f.read().rows.find((row) => row.taskId === "review01")).toMatchObject({
+        kind: "passed-over",
+        place: "out-of-line",
+      });
     });
 
     it("leaves out a kept approval and a change in line approved after the newest batch formed, and the dependents once the front change is back in line", () => {

@@ -7,6 +7,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { liveFirstmateTask } from "../tasks/firstmateTasks";
 import { TaskService } from "../tasks/taskService";
 import { keyOrId } from "../tasks/taskWriter";
+import { batchTakes } from "./batchMembership";
 import type { IdleLadder } from "./idleLadder";
 import { type KeptMergeStop, keptMergeStop } from "./keptMergeStop";
 import { keptMergeRests } from "./mergeAuthorization";
@@ -325,14 +326,15 @@ function passedOverChanges(
  * and two batches formed without it while no row listed it.
  */
 function outOfLine(
+  tasks: TaskService,
   record: TaskRecord,
   projects: ReadonlyMap<string, BatchedProject>,
 ): Unmarked | undefined {
   const kept = record.delivery?.mergeAuthorization;
   if (kept?.status !== "standing") return;
-  // Only an approval the batch takes, by its own rule (`ownBatches.ts`): a reviewed pull
-  // request that merges alone, or a change opened in another project, never joins a batch.
-  if (kept.review ? kept.review.batch !== true : kept.target.branch !== record.branch) return;
+  // Only an approval the batch takes, by its own rule: a reviewed pull request that merges
+  // alone, or a change opened in another project, never joins a batch.
+  if (!batchTakes(tasks, record, kept)) return;
   const project = projects.get(kept.target.repoId);
   if (!project || kept.at >= project.formed || project.carried.has(record.id)) return;
   // A kept merge resting on checks still running clean, as after an accepted repair, is
@@ -364,7 +366,7 @@ function passedOver(
 ): Unmarked | undefined {
   if (record.activity !== "idle" || record.backlogSince != null) return;
   const line = lines.get(record.id);
-  if (!line) return outOfLine(record, projects);
+  if (!line) return outOfLine(tasks, record, projects);
   const key = (taskId: string) => {
     const task = tasks.get(taskId);
     return task ? keyOrId(task) : taskId;

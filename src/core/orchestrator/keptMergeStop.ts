@@ -1,7 +1,7 @@
 import { isBatchCheckName } from "@shared/batches";
 import { failsAllowed, isRedCheckState } from "@shared/checkSnapshot";
 import type { MergeWait, TaskDelivery } from "../storage/taskRecordTypes";
-import { candidateHead } from "./mergeAuthorization";
+import { candidateHead, keptMergeRests } from "./mergeAuthorization";
 
 /**
  * Where a task's standing kept merge stopped, in the host's own typed facts: the wait its
@@ -37,4 +37,18 @@ export function keptMergeStop(
         ]
       : [];
   return { on, head, red };
+}
+
+/**
+ * The stop an idle nudge names: only a kept merge that stopped, never one waiting in a line
+ * (`queue`, `host-queue`) or resting on checks still running clean (`keptMergeRests`), which
+ * moves on its own. The ladder still nudges such a task once its builder has a newer version
+ * or owes a send-back, and that nudge asks it to finish as before.
+ */
+export function stoppedKeptMerge(
+  delivery: TaskDelivery | null | undefined,
+): KeptMergeStop | undefined {
+  const stop = keptMergeStop(delivery);
+  if (!stop || stop.on === "queue" || stop.on === "host-queue") return undefined;
+  return keptMergeRests(delivery) ? undefined : stop;
 }

@@ -186,13 +186,11 @@ export type IdleFacts =
       report?: string;
     };
 
-export const IDLE_NUDGE_TEXT =
-  "You stopped with nothing running and nothing up for the captain to decide. Either finish - report under the five headings and emit your merge card - or say what blocks you.";
-
-/** The plain nudge's opening, for a task whose kept merge stopped (`keptMergeStop`). */
+/** The plain, step and answer nudges' one opening; a stopped kept merge's nudge is it alone. */
 // i18n-exempt: served to the crewmate, never shown to a person
-const IDLE_STOPPED_TEXT =
-  "You stopped with nothing running and nothing up for the captain to decide.";
+const IDLE_OPENING = "You stopped with nothing running and nothing up for the captain to decide.";
+
+export const IDLE_NUDGE_TEXT = `${IDLE_OPENING} Either finish - report under the five headings and emit your merge card - or say what blocks you.`;
 
 /**
  * What a declared internal step is told it is (FI3-801): its brief makes
@@ -206,7 +204,7 @@ const STEP_FINISH_WORDS =
   "report the whole answer, if your report does not carry it yet, or say what blocks you. If it already does, nothing is left for you: say so in one line, and the first mate decides the next step.";
 
 /** The nudge to a task the Firstmate declared an internal step (`shape.internal_step`). */
-export const IDLE_STEP_NUDGE_TEXT = `You stopped with nothing running and nothing up for the captain to decide. ${STEP_ANSWER_WORDS} Either ${STEP_FINISH_WORDS}`;
+export const IDLE_STEP_NUDGE_TEXT = `${IDLE_OPENING} ${STEP_ANSWER_WORDS} Either ${STEP_FINISH_WORDS}`;
 
 /**
  * A captain-asked answer task shows its outcome on a card marked answering.
@@ -224,7 +222,7 @@ function answerFinishWords(mode?: AppToolWordsMode): string {
 }
 
 function idleAnswerNudgeText(mode?: AppToolWordsMode): string {
-  return `You stopped with nothing running and nothing up for the captain to decide. ${ANSWER_WORDS} Either post that card, or ${answerFinishWords(mode)}`;
+  return `${IDLE_OPENING} ${ANSWER_WORDS} Either post that card, or ${answerFinishWords(mode)}`;
 }
 
 export const IDLE_ANSWER_NUDGE_TEXT = idleAnswerNudgeText("tools");
@@ -423,7 +421,7 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
     if (facts.step) return `${IDLE_STEP_NUDGE_TEXT}${stop}`;
     if (facts.answer) return `${idleAnswerNudgeText()}${stop}`;
     // A change already approved owes no merge card: the stop says what it owes instead.
-    return facts.stop ? `${IDLE_STOPPED_TEXT}${stop}` : IDLE_NUDGE_TEXT;
+    return facts.stop ? `${IDLE_OPENING}${stop}` : IDLE_NUDGE_TEXT;
   },
   "idle-stall": (facts, wake) => {
     const state = facts.thread

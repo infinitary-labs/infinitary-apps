@@ -39,7 +39,7 @@ import {
   type RunningJob,
   timedWaitOver,
 } from "./jobWakes";
-import { keptMergeStop } from "./keptMergeStop";
+import { stoppedKeptMerge } from "./keptMergeStop";
 import { keptMergeRestsNow } from "./mergeAuthorization";
 import { NextMove } from "./nextMove";
 import { recoveredWake, stillDownOnce, stillDownWake } from "./outageWakes";
@@ -728,7 +728,7 @@ export class IdleLadder {
       [],
       deliversAnswer(record),
       false,
-      keptMergeStop(record?.delivery),
+      stoppedKeptMerge(record?.delivery),
     );
   }
 
@@ -1223,7 +1223,7 @@ export class IdleLadder {
       waiting,
       deliversAnswer(record),
       waiting.some((card) => this.host.ownMergeCard?.(card.id) !== undefined),
-      keptMergeStop(record.delivery),
+      stoppedKeptMerge(record.delivery),
     );
     this.host.tasks.turns.recordRecovery(record.id, { rung: 1, count: 0, at: now });
     this.host.recordSort(

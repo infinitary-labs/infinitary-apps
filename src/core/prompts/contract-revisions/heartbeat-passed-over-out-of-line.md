@@ -8,7 +8,7 @@ What the first mate and the crew are now served:
 - A change in line built on such a task is a `passed-over` row too, naming that task in `waits_behind`, the changes in line between in `via`, and that task's own kept merge stop in `behind_merge_stopped_on`, `behind_stopped_at` and `behind_red_checks`.
 - The block's `note` names both.
 - The Heartbeat runbook's guide, its one home, says under Act: trust those fields over a report's summary, act on the task a `waits_behind` row names, steer a rerun or a fix of a red check that is not the change's own, and otherwise bring the captain the way past that exists: Merge anyway where offered, or a question on that task's own card whose answer `update_task` override can cite.
-- The crewmate's idle nudge (rung 1 and the stall card's Nudge, with or without a note, but not the thread nudge), its one home for this rule, names its kept merge's stop and the red checks of the host's reading of that version when its kept merge has stopped, and tells it to read that reading with check_change before it answers.
+- The crewmate's idle nudge (rung 1 and the stall card's Nudge, with or without a note, but not the thread nudge), its one home for this rule, names its kept merge's stop and the red checks of the host's reading of that version when its kept merge has stopped (never while it waits in a line or rests on clean checks still running), and tells it to read that reading with check_change before it answers.
 
 The core and every tool description are unchanged, so the fixed context does not grow; the guide's words cost only while the runbook is on, and the nudge's only when a kept merge has stopped.
 

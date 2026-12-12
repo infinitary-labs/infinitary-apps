@@ -465,6 +465,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/workspace/commitName.test.ts` | real git, at the run's own priority | 5 s default |
 | `src/core/workspace/projectContributions.test.ts` | disposable upstream and fork repositories, real fetch and branch pushes at the run's own priority | 15 s (Linux batch fastest of six runs 2.4 s, a prepared task kept on a detached checkout) |
 | `src/core/forge/signIns.test.ts` | the app's git sign-in helper script | 5 s default |
+| `src/core/forge/signIns.windows.test.ts` | Windows only: real git with schannel, the Git install's openssl and its `usr/bin` shell (the helper script's Unix branch runs there under a `uname` stand-in), a local HTTPS host on loopback, a stand-in `gh.exe` in a folder with spaces, the app's git helper | 20 s on git, 60 s for the case |
 | `src/core/pi/personalizeTool.test.ts` | real git | 5 s default |
 | `src/core/plugins/pluginInstaller.test.ts` | real git at the run's own priority, npm pack (a local registry that answers nothing), tar | 10 s on the npm test, 5 s default for the rest |
 | `src/main/host/darwinKeychain.scratch.test.ts` | `security` (opt-in, `INFINITARY_SCRATCH_KEYCHAIN_PROBE=1`) | 120 s on the opt-in unlock test, 5 s default for the rest |

@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "windows-github-cli-sign-in",
+      "kind": "fix",
+      "area": "settings",
+      "title": "GitHub CLI sign-in works on Windows",
+      "body": "A Windows computer with GitHub CLI installed now offers \"Use GitHub CLI\" in Settings. The sign-in is kept across restarts and Git uses it for your projects.",
+      "picture": {
+        "dark": "windows-github-cli-sign-in-dark.webp",
+        "light": "windows-github-cli-sign-in-light.webp",
+        "alt": "Settings under the GitHub code, offering Use GitHub CLI when gh.exe is installed"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

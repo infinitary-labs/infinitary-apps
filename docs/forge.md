@@ -304,6 +304,9 @@ GitHub lists GitHub CLI among the GitHub-owned apps a person may authorize even 
 It is a third way inside the one sign-in store, so everything above `ForgeSignIns.token` - the forges, the gateway, the workflow tools, the panels, the crew's tools and the first mate's facts - is unchanged.
 
 - **Finding it** (`githubCli.ts`): GitHub CLI on the search path the app captured (`keptProgramLookup` over `hostEnv()`), never installed or updated by the app.
+  On Windows the lookup is for `gh.exe` by that exact name, never `gh.cmd` or `gh.bat` (a native launch cannot run them), and the kept path is written with forward slashes (`C:/Program Files/GitHub CLI/gh.exe`): a backslash is JSON-escaped in the file, which the git helper's line tools cannot read back.
+  Only Windows accepts that drive form, in `isGitHubCliPath` and in the helper (which checks `uname` for Git for Windows); on Linux and macOS it names a path relative to the working directory, so the sign-in is refused there.
+  `normalizeGitHubCliPath` makes the forward-slash form on Windows before it is kept.
   The answer is kept, since the sign-in list asks on every build: looked up again at once when the search path changes, and otherwise checked again off the main thread once it is a minute old.
   `INFINITARY_GITHUB_CLI` stands in for it in dev and e2e only - a program's path, or `none` - and the e2e launcher sets `none`, so no test finds the one installed on the Mac it runs on.
 - **Choosing it** (`ForgeSignIns.signInWithCli`, `inf:forges:sign-in-cli`): one line under the GitHub code aside, and under the GitHub Enterprise key form, shown only while GitHub CLI is found (`ForgesView.githubCli`); nothing asks GitHub CLI until the click.

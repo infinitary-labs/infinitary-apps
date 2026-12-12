@@ -17,6 +17,7 @@ import { MOCK_PROVIDER_ID, mockModelsJson } from "../../tests/e2e/mockModels";
 import { fakeHost, listening, quotaFixture, waitFor } from "../../tests/helpers/bootedCore";
 import { recordNewerMigration } from "../../tests/helpers/database";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../tests/helpers/taskDelivery";
 import { PrivateSites } from "./browser/privateSites";
 import { WebSignIns } from "./browser/webSignIns";
 import { createKeyIdentity } from "./devices/identity";
@@ -1354,5 +1355,67 @@ describe("Batched pull requests across the update that starts it off", () => {
       offerInUse(BATCHED_PULL_REQUESTS_OFFER, ["meter"]),
     );
     expect(await batches(next)).toBe(true);
+  }, 60_000);
+});
+
+/**
+ * A merge card saved open for a change that reaches the repository's own
+ * rule files names each rule by its name, so the card's restore reads the
+ * rules before the home's scheduler exists. The rules are the schedule
+ * store's, which the crew can read from the start (docs/automation.md).
+ */
+describe("a saved merge card whose change reaches the project's rule files", () => {
+  let core: Core | undefined;
+  let userDataDir: string;
+
+  afterEach(async () => {
+    await core?.dispose();
+    core = undefined;
+    await catalogRefreshesSettled();
+    rmSync(userDataDir, { recursive: true, force: true });
+  });
+
+  it("restores at the next launch with the project files line drawn", async () => {
+    userDataDir = scratchDir("infinitary-core-merge-files-");
+    process.env.PI_OFFLINE = "1";
+    const earlier = await startCore(fakeHost(userDataDir).host);
+    core = earlier;
+    const { repo } = await earlier.services.repos.setup({ kind: "init", name: "harbour" });
+    const now = Date.now();
+    seedTask(earlier.services.tasks, {
+      id: "t-rules",
+      title: "Reword the intake rule",
+      status: "completed",
+      repoId: repo.id,
+    });
+    seedDelivery(earlier.services.tasks, "t-rules", {
+      mode: "queue-pr",
+      headSha: "a".repeat(40),
+      changeLines: {
+        head: "a".repeat(40),
+        base: "b".repeat(40),
+        added: 4,
+        deleted: 1,
+        at: now,
+        projectFiles: [{ path: ".infinitary/rules/outside-intake.md", change: "edit" }],
+      },
+    });
+    earlier.services.supervisor.cards.hostCards.raiseHostCard({
+      id: "card-merge-rules",
+      title: "Reword the intake rule",
+      meta: "the app",
+      body: '<p>Ready to merge.</p><div class="inf-facts" data-facts></div>',
+      taskId: "t-rules",
+      actions: [{ id: "merge", label: "Merge", effect: { kind: "merge", after: "close" } }],
+    });
+    await earlier.dispose();
+
+    const next = await startCore(fakeHost(userDataDir).host);
+    core = next;
+    const card = (await next.dispatch("inf:cards:list", [])).find(
+      (each) => each.id === "card-merge-rules",
+    );
+    expect(card?.body).toContain("data-project-files");
+    expect(card?.body).toContain("outside-intake");
   }, 60_000);
 });

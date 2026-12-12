@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "kept-recording-address-accepted",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A recording the app already kept is no longer refused as a link",
+      "body": "A card can now show a demo recording the app already kept, a merge card's story included: its figure names the app's own recording and poster, and the check that reads the figure accepts them instead of refusing a URL. The playback check also waits longer on a busy computer before it refuses a recording it cannot show.",
+      "noPicture": "No screen changes: the same Play button appears under a poster that was refused before.",
+      "noDocsSite": "The cards page already says a demo recording has a play button; nothing it says changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

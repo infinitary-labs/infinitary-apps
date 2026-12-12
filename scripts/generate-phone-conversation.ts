@@ -220,8 +220,13 @@ try {
     // The core draws card ids and offer ids at random; each gets a stable stand-in, the same one wherever it recurs.
     const stable = new Map<string, string>();
     const files = new Map<string, string>();
+    // The fixture must name this run's folder the same way on every computer; JSON escapes the Windows separator.
+    const escapedKept = JSON.stringify(kept).slice(1, -1);
     const text = `${JSON.stringify(reading, null, 2)}\n`
-      .replaceAll(kept, "/kept")
+      .replaceAll(escapedKept, "/kept")
+      .replace(/(\/kept)((?:[\\/]+[A-Za-z0-9._-]+)+)/g, (_, root: string, tail: string) =>
+        `${root}${tail.replace(/[\\/]+/g, "/")}`,
+      )
       .replace(/(\/kept\/overflow\/[a-z-]+-)([0-9a-f]{8})\.txt/g, (_, name, id) => {
         if (!files.has(id)) files.set(id, String(files.size + 1).padStart(8, "0"));
         return `${name}${files.get(id)}.txt`;

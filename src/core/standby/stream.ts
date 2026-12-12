@@ -7,8 +7,11 @@ import {
   mkdirSync,
   readFileSync,
   rmSync,
+  type StatsListener,
   statSync,
+  unwatchFile,
   watch,
+  watchFile,
   writeFileSync,
 } from "node:fs";
 import { copyFile, open, readFile } from "node:fs/promises";
@@ -46,6 +49,7 @@ import {
   listRecordInTurns,
   RECORD_ROOTS,
 } from "../homeMove/record";
+import { hostPlatformProfile } from "../platform";
 import type { AppDatabase } from "../storage/db";
 import { type CopyFile, CopySender } from "./copyPacks";
 import { packPages } from "./keeper";
@@ -152,6 +156,13 @@ const PIECE = PLACED_COPY_CHUNK_BYTES;
  */
 const RESCAN_MS = 60_000;
 /**
+ * How often a database's log is read for its size and time where a watch
+ * cannot name its writes: on Windows a write through the handle SQLite keeps
+ * open names nothing, on the file's watch or its folder's.
+ */
+const LOG_POLL_MS = 1_000;
+const LOGS_UNNAMED = hostPlatformProfile().windows;
+/**
  * How long the home first waits before asking a computer that cannot keep a
  * copy yet, or one that refused, again; each failure in a row doubles it, to
  * at most the look over's interval.
@@ -213,7 +224,7 @@ export class StandbyStream {
    * file added or removed in it, never one written, so a save to a log at
    * the data folder's top would wait for the look over.
    */
-  private readonly logWatchers = new Map<string, FSWatcher>();
+  private readonly logWatchers = new Map<string, { close: () => void }>();
   /** Each other database touched since the last flush, taken once for every copy. */
   private readNow = new Map<string, Promise<{ data: Buffer; sha256: string } | null>>();
   /**
@@ -883,6 +894,18 @@ export class StandbyStream {
       if (this.logWatchers.has(db.path)) continue;
       const wal = `${this.abs(db.path)}-wal`;
       if (!existsSync(wal)) continue;
+      if (LOGS_UNNAMED) {
+        const listener: StatsListener = (now, before) => {
+          if (now.size === before.size && now.mtimeMs === before.mtimeMs && now.ino === before.ino)
+            return;
+          if (now.ino !== before.ino) this.unwatchLog(db.path);
+          this.dirty.add(db.path);
+          this.schedule();
+        };
+        watchFile(wal, { persistent: false, interval: LOG_POLL_MS }, listener);
+        this.logWatchers.set(db.path, { close: () => unwatchFile(wal, listener) });
+        continue;
+      }
       try {
         const watcher = watch(wal, { persistent: false }, (event) => {
           if (event === "rename") this.unwatchLog(db.path);

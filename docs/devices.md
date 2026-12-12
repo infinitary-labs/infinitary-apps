@@ -1173,6 +1173,7 @@ The record still has one writer, the first mate on its home, and nothing here ho
 Each named computer first takes one full copy, then every change right after the home saves it, in one numbered stream that every copy follows at its own pace.
 The home starts a new stream each time it starts, and a copy on another stream takes a full copy.
 A change of a database the home writes in WAL mode, the record's database and knowledge, is the pages its commit wrote, read from the database's log as plain bytes (`readWal`, `src/core/standby/wal.ts`).
+The home hears a commit through a watch on each log; on Windows, where a write through the handle SQLite keeps open names nothing to any watch, it reads each log's size and time every second instead (`LOG_POLL_MS`).
 While any computer is named the home folds the log back itself, right after reading it to its end in the same turn, once as many pages gathered as SQLite's own threshold; SQLite would otherwise fold it and begin it again at any write, and pages not yet read would be lost.
 A log that began again unread anyway starts a new stream.
 So does a change the home cannot keep on its disk, or a turn that could not read the record's changes: every copy then takes a full copy rather than miss one.

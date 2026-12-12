@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "standby-copy-windows-saves",
+      "kind": "fix",
+      "title": "A Windows PC's saves reach your standby copies within seconds",
+      "body": "When your first mate lives on a Windows PC and another computer keeps a copy to take over, each save now reaches that copy within about a second, even when nothing else is happening. Before, a save on a quiet Windows PC could wait up to a minute.",
+      "area": "devices",
+      "noPicture": "Nothing on screen changes; the copy on the other computer only catches up sooner.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

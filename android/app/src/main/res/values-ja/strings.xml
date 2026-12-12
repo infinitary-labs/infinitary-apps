@@ -7229,6 +7229,9 @@
     <string name="settleMergingChange">%1$s をマージ中</string>
     <string name="settleMergingChangeAfterTurn">担当の乗組員が今の作業を終えたら %1$s をマージします</string>
     <string name="settleProjectAddressChanged">プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。</string>
+    <string name="settleRebaseRefused">最新の状態にできませんでした。git が処理を始めず、理由はタスクのタイムラインにあります</string>
+    <string name="settleTaskWorktreeOtherBranch">このタスクのフォルダーは別のブランチにあります。まずタスクのブランチに戻してください</string>
+    <string name="settleTaskWorktreeUncommitted">このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください</string>
     <string name="shellAmbientPlay">環境音楽を再生</string>
     <string name="shellAmbientQuiet">話している間は消音</string>
     <string name="shellAmbientStop">環境音楽を停止</string>

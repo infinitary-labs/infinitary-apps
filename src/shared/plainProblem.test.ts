@@ -173,12 +173,24 @@ describe("plainProblem", () => {
         "your project is not on a named branch - switch to one first",
       ],
       [
-        "Merging fm/task-1 into main hit a conflict; resolve it manually. CONFLICT (content)",
+        "Rebasing fm/task-1 onto main hit a conflict; resolve it manually. CONFLICT in README.md",
         "could not bring it up to date - the work and your project changed the same place",
       ],
       [
         "main is checked out at /work/video-script; switch that folder to another branch first.",
         "the branch it merges into is open in another folder - switch that folder to another branch first",
+      ],
+      [
+        "The task's worktree has uncommitted changes; commit or stash them first.",
+        "the task's folder has edits that are not committed yet - commit or set them aside first",
+      ],
+      [
+        "The task's worktree is on main, not inf/fix-login.",
+        "the task's folder is on another branch - switch it back to the task's branch first",
+      ],
+      [
+        "Rebasing inf/fix-login onto main failed: error: cannot lock ref 'refs/heads/inf/fix-login'",
+        "could not bring it up to date - git would not start it, and the reason is on the task's timeline",
       ],
     ];
     for (const [raw, line] of cases) expect(plainProblem(raw), raw).toBe(line);

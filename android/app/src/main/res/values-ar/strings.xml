@@ -8404,6 +8404,9 @@
     <string name="settleMergingChange">جارٍ دمج %1$s</string>
     <string name="settleMergingChangeAfterTurn">سيُدمج %1$s بعد أن ينهي فرد الطاقم ما يفعله</string>
     <string name="settleProjectAddressChanged">تغيّر عنوان المشروع. اعرض بطاقة دمج جديدة.</string>
+    <string name="settleRebaseRefused">تعذّر تحديثه إلى الأحدث - لم يبدأ git، والسبب في سجل المهمة</string>
+    <string name="settleTaskWorktreeOtherBranch">مجلد هذه المهمة على فرع آخر - أعده أولًا إلى فرع المهمة</string>
+    <string name="settleTaskWorktreeUncommitted">في مجلد هذه المهمة تعديلات لم تُحفظ بعد - احفظها أو ضعها جانبًا أولًا</string>
     <string name="shellAmbientPlay">تشغيل الموسيقى المحيطية</string>
     <string name="shellAmbientQuiet">هدوء أثناء حديثك</string>
     <string name="shellAmbientStop">إيقاف الموسيقى المحيطية</string>

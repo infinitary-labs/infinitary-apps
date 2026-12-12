@@ -155,8 +155,8 @@ describe("a replacement naming runbook decides every name", () => {
     writeFileSync(join(home, "notes.md"), "moved\n");
     await git(home, ["add", "-A"]);
     await git(home, ["commit", "-m", "[DOCS] Move main"]);
-    expect(await workspace.landTaskWork(task)).toEqual({ mode: "merge", into: "main" });
-    expect(await subject(home)).toBe("[APP] integrate task work");
+    expect(await workspace.landTaskWork(task)).toEqual({ mode: "fast-forward", into: "main" });
+    expect(await subject(home)).toBe("[APP] Add the export");
     const kept = await workspace.createTaskWorktree("team2222");
     writeFileSync(join(kept.cwd, "draft.md"), "draft\n");
     expect(await workspace.keepUnlandedWork(kept, { keepAlways: true })).not.toBeNull();

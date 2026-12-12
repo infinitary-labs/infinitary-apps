@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "rebase-when-integrating-task-work",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Landing a task rebases it instead of adding a merge commit",
+      "body": "When the crew finishes a task in a project that lives only on this computer, it now rebases the task's branch onto the branch work goes into and fast-forwards that branch. Your history gains the task's own commits, with no integration merge commit, and a conflict is still reported with nothing moved.",
+      "noPicture": "This changes the commits written into your project, which the app does not show on screen; there is no view to photograph.",
+      "noDocsSite": "No docs site page describes a project's local landing or the commits it writes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

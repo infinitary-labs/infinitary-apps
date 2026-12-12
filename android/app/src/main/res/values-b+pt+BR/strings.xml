@@ -7699,6 +7699,9 @@
     <string name="settleMergingChange">Mesclando %1$s</string>
     <string name="settleMergingChangeAfterTurn">Mesclando %1$s assim que o tripulante terminar o que está fazendo</string>
     <string name="settleProjectAddressChanged">O endereço do projeto mudou. Mostre um novo cartão de mesclagem.</string>
+    <string name="settleRebaseRefused">não foi possível colocá-lo em dia - o git não iniciou e o motivo está na linha do tempo da tarefa</string>
+    <string name="settleTaskWorktreeOtherBranch">a pasta desta tarefa está em outro branch - volte-a primeiro para o branch da tarefa</string>
+    <string name="settleTaskWorktreeUncommitted">a pasta desta tarefa tem alterações que ainda não foram confirmadas - confirme-as ou guarde-as primeiro</string>
     <string name="shellAmbientPlay">Reproduzir música ambiente</string>
     <string name="shellAmbientQuiet">Em silêncio enquanto você fala</string>
     <string name="shellAmbientStop">Parar música ambiente</string>

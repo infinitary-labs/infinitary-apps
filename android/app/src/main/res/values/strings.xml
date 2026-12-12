@@ -7464,6 +7464,9 @@
     <string name="settleMergingChange">Merging %1$s</string>
     <string name="settleMergingChangeAfterTurn">Merging %1$s once its crewmate finishes what it is doing</string>
     <string name="settleProjectAddressChanged">The project address changed. Show a new merge card.</string>
+    <string name="settleRebaseRefused">could not bring it up to date - git would not start it, and the reason is on the task\'s timeline</string>
+    <string name="settleTaskWorktreeOtherBranch">the task\'s folder is on another branch - switch it back to the task\'s branch first</string>
+    <string name="settleTaskWorktreeUncommitted">the task\'s folder has edits that are not committed yet - commit or set them aside first</string>
     <string name="shellAmbientPlay">Play ambient music</string>
     <string name="shellAmbientQuiet">Quiet while you talk</string>
     <string name="shellAmbientStop">Stop ambient music</string>

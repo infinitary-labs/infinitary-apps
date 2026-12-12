@@ -6522,6 +6522,9 @@
 "settleMergingChange" = "正在合并 %1$@";
 "settleMergingChangeAfterTurn" = "等它的船员做完手头的事，就合并 %1$@";
 "settleProjectAddressChanged" = "项目地址已更改。请显示一张新的合并卡片。";
+"settleRebaseRefused" = "无法更新到最新——git 没有开始，原因在任务的动态里";
+"settleTaskWorktreeOtherBranch" = "这个任务所在的文件夹在另一个分支上——请先把它切回任务的分支";
+"settleTaskWorktreeUncommitted" = "这个任务的文件夹有尚未提交的改动——请先提交或暂存它们";
 "shellAmbientPlay" = "播放环境音乐";
 "shellAmbientQuiet" = "说话时静音";
 "shellAmbientStop" = "停止环境音乐";

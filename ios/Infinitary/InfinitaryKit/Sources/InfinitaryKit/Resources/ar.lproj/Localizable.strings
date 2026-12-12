@@ -6522,6 +6522,9 @@
 "settleMergingChange" = "جارٍ دمج %1$@";
 "settleMergingChangeAfterTurn" = "سيُدمج %1$@ بعد أن ينهي فرد الطاقم ما يفعله";
 "settleProjectAddressChanged" = "تغيّر عنوان المشروع. اعرض بطاقة دمج جديدة.";
+"settleRebaseRefused" = "تعذّر تحديثه إلى الأحدث - لم يبدأ git، والسبب في سجل المهمة";
+"settleTaskWorktreeOtherBranch" = "مجلد هذه المهمة على فرع آخر - أعده أولًا إلى فرع المهمة";
+"settleTaskWorktreeUncommitted" = "في مجلد هذه المهمة تعديلات لم تُحفظ بعد - احفظها أو ضعها جانبًا أولًا";
 "shellAmbientPlay" = "تشغيل الموسيقى المحيطية";
 "shellAmbientQuiet" = "هدوء أثناء حديثك";
 "shellAmbientStop" = "إيقاف الموسيقى المحيطية";

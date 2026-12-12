@@ -7229,6 +7229,9 @@
     <string name="settleMergingChange">正在合併 %1$s</string>
     <string name="settleMergingChangeAfterTurn">等負責的船員做完手邊的事，就合併 %1$s</string>
     <string name="settleProjectAddressChanged">專案位址已變更。請顯示一張新的合併卡片。</string>
+    <string name="settleRebaseRefused">無法更新到最新，git 沒有開始，原因在任務的動態裡</string>
+    <string name="settleTaskWorktreeOtherBranch">這個任務所在的資料夾在另一個分支上，請先把它切回任務的分支</string>
+    <string name="settleTaskWorktreeUncommitted">這個任務的資料夾有尚未提交的變更，請先提交或暫存它們</string>
     <string name="shellAmbientPlay">播放環境音樂</string>
     <string name="shellAmbientQuiet">說話時靜音</string>
     <string name="shellAmbientStop">停止環境音樂</string>

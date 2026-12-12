@@ -34,5 +34,8 @@
   "settleMergingAfterTurn": "Mesclando assim que o tripulante terminar o que está fazendo",
   "settleMergingChange": "Mesclando {change}",
   "settleMergingChangeAfterTurn": "Mesclando {change} assim que o tripulante terminar o que está fazendo",
-  "settleProjectAddressChanged": "O endereço do projeto mudou. Mostre um novo cartão de mesclagem."
+  "settleProjectAddressChanged": "O endereço do projeto mudou. Mostre um novo cartão de mesclagem.",
+  "settleRebaseRefused": "não foi possível colocá-lo em dia - o git não iniciou e o motivo está na linha do tempo da tarefa",
+  "settleTaskWorktreeOtherBranch": "a pasta desta tarefa está em outro branch - volte-a primeiro para o branch da tarefa",
+  "settleTaskWorktreeUncommitted": "a pasta desta tarefa tem alterações que ainda não foram confirmadas - confirme-as ou guarde-as primeiro"
 }

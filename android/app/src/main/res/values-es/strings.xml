@@ -7699,6 +7699,9 @@
     <string name="settleMergingChange">Fusionando %1$s</string>
     <string name="settleMergingChangeAfterTurn">Fusionando %1$s cuando su tripulante termine lo que está haciendo</string>
     <string name="settleProjectAddressChanged">La dirección del proyecto cambió. Muestra una nueva tarjeta de fusión.</string>
+    <string name="settleRebaseRefused">no se pudo poner al día - git no lo inició, y el motivo está en la cronología de la tarea</string>
+    <string name="settleTaskWorktreeOtherBranch">la carpeta de esta tarea está en otra rama: vuelve a ponerla en la rama de la tarea primero</string>
+    <string name="settleTaskWorktreeUncommitted">la carpeta de esta tarea tiene cambios sin confirmar: confírmalos o guárdalos aparte primero</string>
     <string name="shellAmbientPlay">Reproducir música ambiental</string>
     <string name="shellAmbientQuiet">En silencio mientras hablas</string>
     <string name="shellAmbientStop">Detener música ambiental</string>

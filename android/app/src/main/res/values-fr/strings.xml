@@ -7699,6 +7699,9 @@
     <string name="settleMergingChange">Fusion de %1$s</string>
     <string name="settleMergingChangeAfterTurn">Fusion de %1$s dès que son équipier aura fini ce qu’il fait</string>
     <string name="settleProjectAddressChanged">L’adresse du projet a changé. Affichez une nouvelle carte de fusion.</string>
+    <string name="settleRebaseRefused">impossible de le mettre à jour – git ne l\'a pas commencé, la raison figure dans la chronologie de la tâche</string>
+    <string name="settleTaskWorktreeOtherBranch">le dossier de cette tâche est sur une autre branche – remettez-le d\'abord sur la branche de la tâche</string>
+    <string name="settleTaskWorktreeUncommitted">le dossier de cette tâche a des modifications non validées – validez-les ou mettez-les de côté d\'abord</string>
     <string name="shellAmbientPlay">Lire la musique d’ambiance</string>
     <string name="shellAmbientQuiet">En silence pendant que vous parlez</string>
     <string name="shellAmbientStop">Arrêter la musique d’ambiance</string>

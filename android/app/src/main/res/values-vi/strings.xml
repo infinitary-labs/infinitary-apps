@@ -7229,6 +7229,9 @@
     <string name="settleMergingChange">Đang gộp %1$s</string>
     <string name="settleMergingChangeAfterTurn">Sẽ gộp %1$s ngay khi thủy thủ hoàn tất việc đang làm</string>
     <string name="settleProjectAddressChanged">Địa chỉ dự án đã thay đổi. Hãy hiển thị một thẻ gộp mới.</string>
+    <string name="settleRebaseRefused">không thể cập nhật lên bản mới nhất - git không bắt đầu, lý do nằm trong dòng thời gian của tác vụ</string>
+    <string name="settleTaskWorktreeOtherBranch">thư mục của tác vụ này đang ở nhánh khác - hãy đưa nó về nhánh của tác vụ trước</string>
+    <string name="settleTaskWorktreeUncommitted">thư mục của tác vụ này có thay đổi chưa được commit - hãy commit hoặc tạm cất chúng trước</string>
     <string name="shellAmbientPlay">Phát nhạc nền</string>
     <string name="shellAmbientQuiet">Giảm tiếng khi bạn nói</string>
     <string name="shellAmbientStop">Dừng nhạc nền</string>

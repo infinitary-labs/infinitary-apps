@@ -1,13 +1,15 @@
+import { mkdtemp, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { git } from "./git";
 
 /**
  * Lands `head` on the branch `into` of `repoDir` while the folder has
  * another branch checked out (INF-7250's finding 4), never touching the
- * folder's files: a fast-forward or a merge commit written with
- * `merge-tree` and `commit-tree`, and the branch moves only from `target`,
- * the commit read (`update-ref` with its old value), never forced. `check`
- * runs before each write, as the in-folder merge runs it. A conflict throws
- * the same words the in-folder merge does and moves nothing.
+ * folder's files: the branch moves only from `target`, the commit read
+ * (`update-ref` with its old value), never forced, which the caller's rebase
+ * of `head` onto `target` has made a fast-forward (`rebaseOnto`). It has
+ * refused first when a folder holds `into` (`checkedOutAt`).
  */
 export async function landBesideFolder(input: {
   repoDir: string;
@@ -15,70 +17,22 @@ export async function landBesideFolder(input: {
   into: string;
   target: string;
   head: string;
-  message: string;
-  check: () => void;
-}): Promise<"fast-forward" | "merge"> {
+}): Promise<"fast-forward"> {
   const { repoDir, branch, into, target, head } = input;
-  // Moving a branch a working copy has checked out would leave that copy's
-  // files behind its branch.
-  const holder = await checkedOutAt(repoDir, into);
-  if (holder)
-    throw new Error(
-      `${into} is checked out at ${holder}; switch that folder to another branch first.`,
-    );
   const ref = `refs/heads/${into}`;
   // i18n-exempt: the reflog's line, read only through git.
-  const reason = `infinitary: merge ${branch}`;
-  input.check();
-  if (await isAncestor(repoDir, target, head)) {
-    await git(repoDir, ["update-ref", "-m", reason, ref, head, target]);
-    return "fast-forward";
-  }
-  input.check();
-  let tree: string;
-  try {
-    tree = await git(repoDir, [
-      "merge-tree",
-      "--write-tree",
-      "--name-only",
-      "--no-messages",
-      target,
-      head,
-    ]);
-  } catch (caught) {
-    const failure = caught as { code?: unknown; stdout?: unknown };
-    if (failure.code !== 1) throw caught;
-    // On a conflict merge-tree prints the tree, then each conflicted path once.
-    const paths = String(failure.stdout ?? "")
-      .split("\n")
-      .slice(1)
-      .map((line) => line.trim())
-      .filter(Boolean);
-    throw new Error(
-      `Merging ${branch} into ${into} hit a conflict; resolve it manually.${paths.length ? ` CONFLICT in ${paths.join(", ")}` : ""}`,
-    );
-  }
-  const commit = await git(repoDir, [
-    "commit-tree",
-    tree.split("\n")[0] ?? "",
-    "-p",
-    target,
-    "-p",
-    head,
-    "-m",
-    input.message,
-  ]);
-  await git(repoDir, ["update-ref", "-m", reason, ref, commit, target]);
-  return "merge";
+  const reason = `infinitary: land ${branch}`;
+  await git(repoDir, ["update-ref", "-m", reason, ref, head, target]);
+  return "fast-forward";
 }
 
 /**
  * The folder of a working copy of `repo` that has `branch` checked out, or
  * undefined when none does. The project's own folder counts too: it reaches
  * here only on another branch, so holding `branch` now means the person
- * switched it during the merge.
+ * switched it during the landing.
  */
-async function checkedOutAt(repo: string, branch: string): Promise<string | undefined> {
+export async function checkedOutAt(repo: string, branch: string): Promise<string | undefined> {
   const list = await git(repo, ["worktree", "list", "--porcelain"]).catch(() => "");
   const held = `refs/heads/${branch}`;
   for (const entry of list.split("\n\n")) {
@@ -88,6 +42,137 @@ async function checkedOutAt(repo: string, branch: string): Promise<string | unde
       return path;
   }
   return undefined;
+}
+
+/**
+ * Replays `branch`'s commits onto `target` and answers the branch's head,
+ * `head` itself when it descends from `target` already: in the worktree that
+ * holds `branch`, so its files follow the replay, or, when no worktree here
+ * holds it (a task that ran on another computer), in a scratch worktree the
+ * branch is moved from afterwards. A conflict aborts the rebase, so the
+ * branch reads as it did before, and throws the words the landing reports.
+ */
+export async function rebaseOnto(input: {
+  repoDir: string;
+  branch: string;
+  into: string;
+  target: string;
+  head: string;
+}): Promise<string> {
+  const { repoDir, branch, into, target, head } = input;
+  if (await isAncestor(repoDir, target, head)) return head;
+  const holder = await checkedOutAt(repoDir, branch);
+  if (!holder) return replayInScratchWorktree(input);
+  const current = await git(holder, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(() => "");
+  if (current !== branch)
+    throw new Error(`The task's worktree is on ${current || "no branch"}, not ${branch}.`);
+  const dirty = await git(holder, ["status", "--porcelain"]);
+  if (dirty) {
+    throw new Error("The task's worktree has uncommitted changes; commit or stash them first.");
+  }
+  try {
+    await git(holder, ["rebase", target]);
+  } catch (failure) {
+    throw await conflictAt(holder, branch, into, failure);
+  }
+  return git(holder, ["rev-parse", "HEAD"]);
+}
+
+async function replayInScratchWorktree(input: {
+  repoDir: string;
+  branch: string;
+  into: string;
+  target: string;
+  head: string;
+}): Promise<string> {
+  const { repoDir, branch, into, target, head } = input;
+  const scratch = await mkdtemp(join(tmpdir(), "infinitary-land-"));
+  try {
+    await git(repoDir, ["worktree", "add", "--quiet", "--detach", scratch, head]);
+    try {
+      await git(scratch, ["rebase", target]);
+    } catch (failure) {
+      throw await conflictAt(scratch, branch, into, failure);
+    }
+    const landed = await git(scratch, ["rev-parse", "HEAD"]);
+    // The branch follows its replayed commits, so its work reads as landed.
+    await git(repoDir, [
+      "update-ref",
+      "-m",
+      // i18n-exempt: the reflog's line, read only through git.
+      `infinitary: rebase ${branch}`,
+      `refs/heads/${branch}`,
+      landed,
+      head,
+    ]);
+    return landed;
+  } finally {
+    await git(repoDir, ["worktree", "remove", "--force", scratch]).catch(() => {});
+    await rm(scratch, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+/**
+ * The words for a rebase that stopped: a rebase in progress is aborted and
+ * its clashing paths named; one git never started, such as a hook or a lock
+ * refusing, keeps the branch as it was and reports git's own first line, so it
+ * never reads as a conflict.
+ */
+async function conflictAt(
+  worktree: string,
+  branch: string,
+  into: string,
+  failure: unknown,
+): Promise<Error> {
+  const paths = await git(worktree, ["diff", "--name-only", "--diff-filter=U"]).catch(() => "");
+  const files = paths
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (!files.length && !(await rebaseInProgress(worktree)))
+    return new Error(
+      // i18n-exempt: git's own line for the task's record, never shown as app words.
+      `Rebasing ${branch} onto ${into} failed: ${gitFirstLine(failure)}`,
+    );
+  await git(worktree, ["rebase", "--abort"]).catch(() => {});
+  return new Error(
+    `Rebasing ${branch} onto ${into} hit a conflict; resolve it manually.${files.length ? ` CONFLICT in ${files.join(", ")}` : ""}`,
+  );
+}
+
+/** Whether `worktree` holds a rebase git stopped partway, at a conflict or an edit. */
+export async function rebaseInProgress(worktree: string): Promise<boolean> {
+  for (const state of ["rebase-merge", "rebase-apply"]) {
+    const dir = await git(worktree, [
+      "rev-parse",
+      "--path-format=absolute",
+      "--git-path",
+      state,
+    ]).catch(() => "");
+    if (
+      dir &&
+      (await stat(dir).then(
+        () => true,
+        () => false,
+      ))
+    )
+      return true;
+  }
+  return false;
+}
+
+/**
+ * Git's own first line about a failure: gitProcess writes the command it ran,
+ * then what git said, which is the part a person can act on.
+ */
+function gitFirstLine(failure: unknown): string {
+  const message = failure instanceof Error ? failure.message : String(failure);
+  const lines = message
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  // i18n-exempt: gitProcess's prefix on what git said, matched rather than shown.
+  return lines.find((line) => !line.startsWith("Command failed:")) ?? "";
 }
 
 async function isAncestor(repo: string, ancestor: string, descendant: string): Promise<boolean> {

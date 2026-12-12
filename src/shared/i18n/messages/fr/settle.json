@@ -34,5 +34,8 @@
   "settleMergingAfterTurn": "Fusion dès que son équipier aura fini ce qu’il fait",
   "settleMergingChange": "Fusion de {change}",
   "settleMergingChangeAfterTurn": "Fusion de {change} dès que son équipier aura fini ce qu’il fait",
-  "settleProjectAddressChanged": "L’adresse du projet a changé. Affichez une nouvelle carte de fusion."
+  "settleProjectAddressChanged": "L’adresse du projet a changé. Affichez une nouvelle carte de fusion.",
+  "settleRebaseRefused": "impossible de le mettre à jour – git ne l'a pas commencé, la raison figure dans la chronologie de la tâche",
+  "settleTaskWorktreeOtherBranch": "le dossier de cette tâche est sur une autre branche – remettez-le d'abord sur la branche de la tâche",
+  "settleTaskWorktreeUncommitted": "le dossier de cette tâche a des modifications non validées – validez-les ou mettez-les de côté d'abord"
 }

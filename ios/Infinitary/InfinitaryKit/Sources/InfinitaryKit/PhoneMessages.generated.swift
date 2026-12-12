@@ -6762,6 +6762,9 @@ public enum PhoneMessages {
     public static func `settleMergingChange`(`change`: String) -> String { PhoneWords.format("settleMergingChange", [`change`]) }
     public static func `settleMergingChangeAfterTurn`(`change`: String) -> String { PhoneWords.format("settleMergingChangeAfterTurn", [`change`]) }
     public static func `settleProjectAddressChanged`() -> String { PhoneWords.format("settleProjectAddressChanged", []) }
+    public static func `settleRebaseRefused`() -> String { PhoneWords.format("settleRebaseRefused", []) }
+    public static func `settleTaskWorktreeOtherBranch`() -> String { PhoneWords.format("settleTaskWorktreeOtherBranch", []) }
+    public static func `settleTaskWorktreeUncommitted`() -> String { PhoneWords.format("settleTaskWorktreeUncommitted", []) }
     public static func `shellAmbientPlay`() -> String { PhoneWords.format("shellAmbientPlay", []) }
     public static func `shellAmbientQuiet`() -> String { PhoneWords.format("shellAmbientQuiet", []) }
     public static func `shellAmbientStop`() -> String { PhoneWords.format("shellAmbientStop", []) }
@@ -14166,6 +14169,9 @@ extension PhoneWords {
         "settleMergingChange": ["change"],
         "settleMergingChangeAfterTurn": ["change"],
         "settleProjectAddressChanged": [],
+        "settleRebaseRefused": [],
+        "settleTaskWorktreeOtherBranch": [],
+        "settleTaskWorktreeUncommitted": [],
         "shellAmbientPlay": [],
         "shellAmbientQuiet": [],
         "shellAmbientStop": [],

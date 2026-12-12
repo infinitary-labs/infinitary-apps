@@ -34,5 +34,8 @@
   "settleMergingAfterTurn": "担当の乗組員が今の作業を終えたらマージします",
   "settleMergingChange": "{change} をマージ中",
   "settleMergingChangeAfterTurn": "担当の乗組員が今の作業を終えたら {change} をマージします",
-  "settleProjectAddressChanged": "プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。"
+  "settleProjectAddressChanged": "プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。",
+  "settleRebaseRefused": "最新の状態にできませんでした。git が処理を始めず、理由はタスクのタイムラインにあります",
+  "settleTaskWorktreeOtherBranch": "このタスクのフォルダーは別のブランチにあります。まずタスクのブランチに戻してください",
+  "settleTaskWorktreeUncommitted": "このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください"
 }

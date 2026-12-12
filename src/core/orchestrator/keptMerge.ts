@@ -473,7 +473,7 @@ export class KeptMerge {
         !pull.merged &&
         (pull.mergeNamesNoVersion ||
           current.attempt?.unconfirmed ||
-          (current.attempt?.unbound && !branchMoved(current.attempt, pull))))
+          (current.attempt?.unbound && !branchLanded(current, pull))))
     ) {
       const retries = (current.retries ?? 0) + 1;
       // The host refused the read of the merge it took, or no longer keeps
@@ -699,7 +699,7 @@ export class KeptMerge {
           (pull.merged ||
             pull.state !== "open" ||
             pull.mergeTaskFailed !== undefined ||
-            branchMoved(send.attempt, pull));
+            branchLandedAfter(send.attempt, pull));
         if (!settled) {
           const retries = (due?.retries ?? 0) + 1;
           this.unsettledReads.set(key, { retries, retryAt: retryAfter("outcome", retries, now) });
@@ -707,7 +707,13 @@ export class KeptMerge {
           continue;
         }
         this.unsettledReads.delete(key);
-        if (!this.leaveUnsettled(record.id, send.attempt.token, false) || !pull?.merged) continue;
+        // A merge of the request made elsewhere is not a merge this branch update sent.
+        if (
+          !this.leaveUnsettled(record.id, send.attempt.token, false) ||
+          !pull?.merged ||
+          send.attempt.rebase
+        )
+          continue;
         const named = this.host.tasks.get(record.id);
         // Said where it was read, and against the version that send was
         // approved at: a push after that click is told (INF-5193).
@@ -824,13 +830,19 @@ export class KeptMerge {
 }
 
 /**
- * The app's own update of the branch was read back from the request's source:
- * at any version but the one sent from, it is no longer waiting on that write.
- * An old version proves nothing, so it keeps waiting and sends nothing.
+ * The app's own update of a branch, read back from the request's source: only
+ * the version it proposed proves it landed, and nothing else releases the
+ * wait, except that a repair the approval accepted since moved what it covers
+ * past the version sent from, so that write can never be sent under it again.
+ * Any other version proves nothing, so the wait stays read-only.
  */
-function branchMoved(
-  attempt: NonNullable<MergeAuthorization["attempt"]>,
-  pull: ForgePull,
-): boolean {
-  return attempt.rebase !== undefined && pull.headSha !== attempt.head;
+function branchLanded(approval: MergeAuthorization, pull: ForgePull): boolean {
+  const { attempt } = approval;
+  if (!attempt?.rebase) return false;
+  return pull.headSha === attempt.rebase.to || candidateHead(approval) !== attempt.head;
+}
+
+/** The same read for a send that outlived its approval: only the proposed version proves it. */
+function branchLandedAfter(attempt: NonNullable<MergeAuthorization["attempt"]>, pull: ForgePull) {
+  return attempt.rebase !== undefined && pull.headSha === attempt.rebase.to;
 }

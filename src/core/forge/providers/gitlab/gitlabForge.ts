@@ -176,32 +176,23 @@ const REF_STATUS_SOURCES = new Set([
 ]);
 
 /**
- * Where a Git address reaches: its service with any port other than the
- * scheme's own, and its repository path. Only https and ssh addresses have
- * one; the service's own web and ssh ports are the only ones a project's
- * address is known by, so any other port is another service.
+ * Where an https Git address reaches: its service, with any port other than
+ * https's own, and its repository path. Nothing else is proven: an ssh address
+ * (the scp form included) names a host and port the person's own ssh
+ * configuration may answer for another service, so it has no route here and
+ * the branch stays on the crew's repair path.
  */
 function routeOf(address: string): { host: string; path: string } | undefined {
-  const scp = address.includes("://") ? null : /^(?:[^@/\s]+@)?([^:/\s]+):(\S+)$/.exec(address);
-  let host: string;
-  let path: string;
-  if (scp) {
-    host = scp[1] as string;
-    path = scp[2] as string;
-  } else {
-    let url: URL;
-    try {
-      url = new URL(address);
-    } catch {
-      return undefined;
-    }
-    if (url.protocol !== "https:" && url.protocol !== "ssh:") return undefined;
-    host = url.host;
-    path = url.pathname;
+  let url: URL;
+  try {
+    url = new URL(address);
+  } catch {
+    return undefined;
   }
+  if (url.protocol !== "https:") return undefined;
   return {
-    host: host.toLowerCase(),
-    path: path
+    host: url.host.toLowerCase(),
+    path: url.pathname
       .replace(/^\/+|\/+$/g, "")
       .replace(/\.git$/, "")
       .toLowerCase(),

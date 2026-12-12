@@ -503,8 +503,9 @@ describe("a GitLab merge request that is behind its target", () => {
   const place = { host: HOST, owner: "acme", name: "meter" };
   it.each([
     ["https://gitlab.example.com/acme/meter.git", true],
-    ["git@gitlab.example.com:acme/meter.git", true],
-    ["ssh://git@gitlab.example.com/acme/meter.git", true],
+    // An ssh address may be answered for by the person's own ssh configuration: no route is proven.
+    ["git@gitlab.example.com:acme/meter.git", false],
+    ["ssh://git@gitlab.example.com/acme/meter.git", false],
     ["https://gitlab.example.com/Acme/Meter", true],
     ["https://gitlab.example.com/other/meter.git", false],
     ["https://gitlab.example.com:8443/acme/meter.git", false],

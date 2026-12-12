@@ -440,7 +440,7 @@ export class ChangeMerge {
     let behindHold: { pull: ForgePull; held: MergeAttempt } | undefined;
     let ownDir: string | undefined;
     const rebasing = () =>
-      behind.rebaseContext(this.context, { forge, change, repoDir: ownDir, guard });
+      behind.rebaseContext(this.context, { forge, change, repoDir: ownDir, guard, boundary });
     try {
       const record = this.options.tasks.get(taskId);
       const target = record?.delivery?.checkTarget;
@@ -515,7 +515,7 @@ export class ChangeMerge {
           number: guard?.prNumber ?? change.number,
         });
         const held = pull && readinessStop(forge, pull, { head: guard?.head ?? change.headSha });
-        if (pull && held) behindHold = { pull, held };
+        if (pull && held?.stop === "behind") behindHold = { pull, held };
       }
       // The review this merge's own checks read just now, not the one the card
       // showed: Activity names it as skipped only while that read still holds

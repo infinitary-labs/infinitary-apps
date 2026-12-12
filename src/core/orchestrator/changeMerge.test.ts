@@ -1195,6 +1195,32 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       expect(asked).toHaveLength(1);
     });
 
+    it("never rebases a request that is closed or merged, whatever its detailed status reads", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      const open = forge.pull.bind(forge);
+      forge.pull = async (number) => ({ ...(await open(number)), state: "closed" as const });
+      expect(await service.merges.merge("ab12cd34", guard(saved))).toMatchObject({ ok: false });
+      // The click's own read finds a closed request and leaves the merge as it was.
+      await service.merges.merge("ab12cd34", guard({ ...saved, unattended: false }));
+      expect(asked).toEqual([]);
+    });
+
+    it("writes nothing when the merge's own policy look refuses after the rebase was prepared", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      const outcome = await service.merges.merge("ab12cd34", guard(saved), {
+        unattended: true,
+        beforeDispatch: () => "the policy changed",
+      });
+      expect(outcome).toMatchObject({ ok: false });
+      expect(outcome.text).toContain("the policy changed");
+      expect(asked).toEqual([]);
+      expect(forge.calls.filter((call) => call.startsWith("beforeDispatch"))).toEqual([]);
+    });
+
     it("leaves a merge with no saved approval at this version on the existing stop, rewriting nothing", async () => {
       const { rebase, asked } = rebaseStub();
       const { service, forge, guard } = await pinned(new RebasingForge(), rebase);

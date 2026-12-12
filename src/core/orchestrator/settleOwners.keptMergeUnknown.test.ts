@@ -1320,6 +1320,11 @@ it("reads an interrupted branch update from the branch after a restart, writes i
   await supervisor.settling.kept.runMergeAuthorization(h.taskId);
   expect(writes).toBe(1);
   expect(kept()).toMatchObject({ status: "standing", attempt: { unbound: true } });
+  // A version that is neither is an unrelated move: it proves nothing about the write either.
+  h.forge.headSha = "8".repeat(40);
+  await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+  expect(kept()).toMatchObject({ status: "standing", attempt: { unbound: true } });
+  expect(writes).toBe(1);
   // The branch reads at the new version: the update landed, and the approval covers the old one.
   h.forge.headSha = REBASED;
   await supervisor.settling.kept.runMergeAuthorization(h.taskId);

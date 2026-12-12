@@ -99,8 +99,12 @@ export async function leasedRebase(input: {
     // Git applies the person's own address rewrites again in this repository,
     // so the routes are read back from a remote made here and checked again;
     // the fetch, the push and the read back then use that remote by name.
-    await git(dir, ["remote", "add", "pinned", fetchUrl]);
-    await git(dir, ["remote", "set-url", "--push", "pinned", pushUrl]);
+    // A failure here would quote the addresses, which may carry a sign-in.
+    await git(dir, ["remote", "add", "pinned", fetchUrl])
+      .then(() => git(dir, ["remote", "set-url", "--push", "pinned", pushUrl]))
+      .catch(() => {
+        throw new RebaseRefused(WORDS.noOrigin(branch));
+      });
     const effective = async (args: string[]) =>
       (await git(dir, ["remote", "get-url", ...args, "pinned"]).catch(() => "")).trim();
     const fetchRoute = await effective([]);

@@ -43,7 +43,7 @@ import { PairingAdded } from "../devices/pairingAdded";
 import { ADDED_ADDRESSES_FILE } from "../devices/pairingRecords";
 import { rewriteDatabases } from "../folderMove/rewrite";
 import type { SecretCustody } from "../secrets/custody";
-import { keepHalf, readStandbyLock } from "../standby/lock";
+import { keepHalf, lockReady, readStandbyLock } from "../standby/lock";
 import { makeLock } from "../standby/sealedSecrets";
 import { git } from "../workspace/git";
 import {
@@ -680,9 +680,19 @@ export class IncomingHomeMove {
       ownRecord: existsSync(join(homeData, "firstmate.db")),
       firstMateRunning: await this.firstMateRunning(),
       background: this.options.background,
-      secrets: { lock: this.options.lock !== undefined, own: keepsSecrets(homeData) },
+      secrets: { ...(await this.lockFacts()), own: keepsSecrets(homeData) },
       leftBytes: this.leftBytes(),
     };
+  }
+
+  private async lockFacts(): Promise<{ lock: boolean; writable?: boolean }> {
+    const custody = this.options.lock;
+    if (!custody) return { lock: false };
+    const writable = await lockReady(custody);
+    // A store holding its key is never asked what it lacks (docs/secrets.md);
+    // one with nowhere to keep a first key has no lock to offer, locked or not.
+    if (!writable && (await custody.setup?.())) return { lock: false };
+    return { lock: true, writable };
   }
 
   private async receive(piece: {

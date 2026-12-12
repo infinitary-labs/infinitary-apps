@@ -22,6 +22,14 @@ export type SignInStandInOptions = {
   register?: boolean;
   /** Each renewal hands a new lasting key and ends the one before. */
   rotate?: boolean;
+  /**
+   * The sign-in's document lists `offline_access`, a code asked without it gets
+   * no lasting key, and the server's 401 names no scope, so only the server's
+   * own document does (issue #799).
+   */
+  offline?: boolean;
+  /** The `prompt` the sign-in's page address already carries, written as in its query. */
+  prompt?: string;
   /** Seconds an access key lasts. */
   lifetime?: number;
   /** Addresses the sign-in's document names in place of its own, as a hostile or broken one might. */
@@ -150,7 +158,9 @@ export async function serveSignIn<Server extends SignedInServer>(
     const accessToken = token();
     access.add(accessToken);
     let refreshToken = refresh;
-    if (!refreshToken || options.rotate) {
+    const withheld =
+      options.offline && !refresh && !code.scope?.split(" ").includes("offline_access");
+    if (!withheld && (!refreshToken || options.rotate)) {
       if (refreshToken) lasting.delete(refreshToken);
       refreshToken = token();
       lasting.add(refreshToken);
@@ -160,7 +170,7 @@ export async function serveSignIn<Server extends SignedInServer>(
       access_token: accessToken,
       token_type: "Bearer",
       expires_in: options.lifetime ?? 3600,
-      ...(refresh && !options.rotate ? {} : { refresh_token: refreshToken }),
+      ...(!refreshToken || (refresh && !options.rotate) ? {} : { refresh_token: refreshToken }),
       ...(scope ? { scope } : {}),
     };
   };
@@ -175,13 +185,14 @@ export async function serveSignIn<Server extends SignedInServer>(
         if (options.silent) return;
         json(reply, 200, {
           issuer,
-          authorization_endpoint: `${issuer}/authorize`,
+          authorization_endpoint: `${issuer}/authorize${options.prompt === undefined ? "" : `?prompt=${options.prompt}`}`,
           token_endpoint: options.endpoints?.token ?? `${issuer}/token`,
           revocation_endpoint: `${issuer}/revoke`,
           ...(options.register === false ? {} : { registration_endpoint: `${issuer}/register` }),
           response_types_supported: ["code"],
           grant_types_supported: ["authorization_code", "refresh_token"],
           code_challenge_methods_supported: ["S256"],
+          ...(options.offline ? { scopes_supported: [...SCOPE.split(" "), "offline_access"] } : {}),
           token_endpoint_auth_methods_supported: [options.clientAuth ?? "none"],
           authorization_response_iss_parameter_supported: true,
         });
@@ -325,8 +336,9 @@ export async function serveSignIn<Server extends SignedInServer>(
     const bearer = /^Bearer (.+)$/.exec(request.headers.authorization ?? "")?.[1];
     if (standIn.hold?.(bearer, reply)) return true;
     if (bearer && access.has(bearer) && !options.refuseKeys) return false;
+    const named = options.offline || options.listed ? "" : `, scope="${SCOPE}"`;
     reply.writeHead(401, {
-      "www-authenticate": `Bearer resource_metadata="${notesOrigin}/.well-known/oauth-protected-resource/mcp"${options.listed ? "" : `, scope="${SCOPE}"`}`,
+      "www-authenticate": `Bearer resource_metadata="${notesOrigin}/.well-known/oauth-protected-resource/mcp"${named}`,
     });
     reply.end();
     return true;

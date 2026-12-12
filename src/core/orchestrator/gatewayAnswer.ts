@@ -1,6 +1,6 @@
 import { cutText } from "@shared/textCut";
 import { keepFields } from "../forge/answerFields";
-import { API_RESPONSE_MAX_BYTES, type ForgeApi, type ForgeApiResponse } from "../forge/api";
+import type { ForgeApi, ForgeApiResponse } from "../forge/api";
 
 /**
  * What the gateway serves a task of a host's answer (`docs/forge.md`, "The
@@ -133,10 +133,13 @@ function cutStrings(
 const RECEIPT_IDS = 100;
 
 /**
- * What a write answered, as a receipt, when its success passed the read
- * limit: GitLab answers a resolve with the whole discussion. The write was
- * accepted, so the receipt keeps each top-level fact and the ids of the
- * lists' items, never the words, and says it is a receipt.
+ * What a write answered, as a receipt, when its success passed the read limit
+ * (GitLab answers a resolve with the whole discussion). The write was
+ * accepted, so the receipt is the known status and, when the answer was read,
+ * the discussion's typed facts (its id, `resolved`, `individual_note`) and the
+ * first valid note ids; never the words. With no body to read it is the status
+ * alone and says no id was kept. Its size is bounded by what it keeps: short
+ * facts and at most `RECEIPT_IDS` numbers.
  */
 export function receiptOf(response: ForgeApiResponse | null, status: number): ForgeApiResponse {
   let parsed: unknown;
@@ -145,33 +148,23 @@ export function receiptOf(response: ForgeApiResponse | null, status: number): Fo
   } catch {
     parsed = null;
   }
+  const facts = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed);
+  const found = facts ? (parsed as Record<string, unknown>) : {};
   const kept: Record<string, unknown> = {};
-  // For each list, how many of its ids the receipt keeps (the first ones, in order) of how many it had.
-  const ids: Record<string, { kept: number; of: number }> = {};
-  if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed))
-    for (const [key, item] of Object.entries(parsed)) {
-      if (item === null || ["string", "number", "boolean"].includes(typeof item)) {
-        // A long text is the words around the write, not its receipt.
-        if (typeof item !== "string" || item.length <= 200) kept[key] = item;
-      } else if (Array.isArray(item)) {
-        // A long list keeps its first ids only, so the receipt fits the read limit.
-        ids[key] = { kept: Math.min(item.length, RECEIPT_IDS), of: item.length };
-        kept[key] = item
-          .slice(0, RECEIPT_IDS)
-          .map((entry) =>
-            entry !== null && typeof entry === "object" && "id" in entry
-              ? { id: (entry as { id: unknown }).id }
-              : null,
-          );
-      }
-    }
+  if (typeof found.id === "string" && found.id.length <= 200) kept.id = found.id;
+  for (const flag of ["resolved", "individual_note"])
+    if (typeof found[flag] === "boolean") kept[flag] = found[flag];
+  const noteIds = Array.isArray(found.notes)
+    ? found.notes.flatMap((note) => {
+        const id = (note as { id?: unknown } | null)?.id;
+        return typeof id === "number" && Number.isSafeInteger(id) && id > 0 ? [id] : [];
+      })
+    : [];
+  const heldIds = noteIds.slice(0, RECEIPT_IDS);
   // i18n-exempt: a note in the gateway answer served to the crewmate
-  const receipt =
-    "The write was accepted. Its answer passed the read limit, so only its short facts and the first ids of each list are kept; `ids` names how many of each list are kept, and a list absent from it has none.";
-  let text = JSON.stringify({ ...kept, receipt, ids });
-  // Many keys could still pass the limit the receipt exists to fit; then it keeps no id and says so.
-  if (Buffer.byteLength(text) > API_RESPONSE_MAX_BYTES / 2)
-    text = JSON.stringify({ receipt, ids: {} });
+  const receipt = facts
+    ? "The write was accepted. Its answer passed the read limit, so this keeps only the discussion's id and state and the first note ids; `noteIds` says how many of the answer's valid note ids are kept."
+    : "The write was accepted. Its answer passed the read limit and could not be read, so only its status is kept and no id.";
   return {
     requestId: null,
     rateLimit: null,
@@ -179,7 +172,16 @@ export function receiptOf(response: ForgeApiResponse | null, status: number): Fo
     link: null,
     ...response,
     status,
-    body: text,
+    body: JSON.stringify({
+      ...kept,
+      ...(facts
+        ? {
+            notes: heldIds.map((id) => ({ id })),
+            noteIds: { kept: heldIds.length, of: noteIds.length },
+          }
+        : {}),
+      receipt,
+    }),
   };
 }
 

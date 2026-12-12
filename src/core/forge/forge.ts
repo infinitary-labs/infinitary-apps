@@ -181,8 +181,9 @@ export type ForgePullComment = import("@shared/pullComments").PullCommentFact & 
 
 /**
  * A reading's comments. `incomplete` says why the list was not read to its end
- * (a host's page or call bound); the comments it holds are real, and the rest are
- * read on a later pass, so the watcher still wakes for these and then reports it.
+ * (a host's page or call bound, or a discussion too large to read); the comments it
+ * holds are real, so the watcher wakes for these and then reports it. A later poll
+ * starts over rather than resuming, so what was left out stays out while the cause stands.
  */
 export type ForgePullComments = ForgePullComment[] & { incomplete?: string };
 

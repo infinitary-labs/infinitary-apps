@@ -144,25 +144,33 @@ describe("comments on a GitLab merge request", () => {
     expect(
       (await h.read.run({ path: `${base}/discussions/big801`, fields: ["id", "notes"] })).text,
     ).toMatch(/exceeds the 256 KiB read limit/);
-    // A receipt keeps at most 100 ids of a list, so it fits the limit it exists for.
+    // A receipt keeps at most 100 note ids and fits the limit it exists for.
     const crowded = h.discussions.find((d) => d.id === "small");
     for (let index = 0; index < 150; index++)
       crowded?.notes.push({ id: 5000 + index, body: "r", author: maintainer });
     h.answers.resolvePadding = 1024 * 1024;
-    const crowdedReceipt = JSON.parse(
-      (await h.write.run({ method: "PUT", path: `${base}/discussions/small?resolved=true` })).text,
-    );
+    const crowdedText = (
+      await h.write.run({ method: "PUT", path: `${base}/discussions/small?resolved=true` })
+    ).text;
+    expect(Buffer.byteLength(crowdedText)).toBeLessThanOrEqual(256 * 1024);
+    const crowdedReceipt = JSON.parse(crowdedText);
     expect(crowdedReceipt.body.notes).toHaveLength(100);
-    expect(crowdedReceipt.body.ids).toEqual({ notes: { kept: 100, of: 151 } });
+    expect(crowdedReceipt.body.noteIds).toEqual({ kept: 100, of: 151 });
+    expect(crowdedReceipt.body.resolved).toBe(true);
+    // Past the 25 MiB hold the body is gone: the status alone is kept, and no id.
     h.answers.resolvePadding = 26 * 1024 * 1024;
-    const resolved = JSON.parse(
-      (await h.write.run({ method: "PUT", path: `${base}/discussions/big801?resolved=true` })).text,
-    );
+    const resolvedText = (
+      await h.write.run({ method: "PUT", path: `${base}/discussions/big801?resolved=true` })
+    ).text;
+    expect(Buffer.byteLength(resolvedText)).toBeLessThanOrEqual(256 * 1024);
+    const resolved = JSON.parse(resolvedText);
     expect(resolved).toMatchObject({
       status: 200,
       ok: true,
       body: { receipt: expect.any(String) },
     });
+    expect(resolved.body.notes).toBeUndefined();
+    expect(resolved.body.noteIds).toBeUndefined();
     expect(h.discussions[0]?.resolved).toBe(true);
   });
 

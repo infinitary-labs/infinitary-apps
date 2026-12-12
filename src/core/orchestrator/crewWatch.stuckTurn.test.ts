@@ -142,6 +142,18 @@ describe("the busy-turn ladder", () => {
     });
   });
 
+  it("settles the task as discarded when the card's Discard is pressed", async () => {
+    const { at, cards, supervisor, taskId } = await quietTurn();
+    await at(21);
+    await at(51);
+    await at(81);
+    const settle = vi.spyOn(supervisor.settling.settle, "reportCardSettle");
+    supervisor.cardActions.act(stallCardId(taskId), "discard");
+    await tick();
+    expect(settle).toHaveBeenCalledWith(taskId, "discard", undefined, undefined);
+    expect(cards().map((card) => card.id)).not.toContain(stallCardId(taskId));
+  });
+
   it("folds the two-hour wake in: a running job silences the ladder for two hours, then it climbs", async () => {
     const jobStart = Date.now();
     const { at, wakes, ops } = await quietTurn({

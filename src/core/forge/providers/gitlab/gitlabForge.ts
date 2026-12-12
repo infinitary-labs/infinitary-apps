@@ -550,6 +550,7 @@ export class GitLabForge implements Forge {
         const { headSha: rebased } = await this.bringUpToDate(change);
         throw new ForgeError(
           "refused",
+          // i18n-exempt: served to the crewmate in the merge answer, stays English
           `!${iid} was behind its target, so ${this.place} rebased it; it is now at ${rebased}, its checks run again, and it merges once they pass`,
         );
       })) as MergeRequestJson | null;
@@ -620,15 +621,19 @@ export class GitLabForge implements Forge {
       const request = (await this.read(
         `${this.mergeRequestPath(iid)}?include_rebase_in_progress=true`,
       )) as (MergeRequestJson & { rebase_in_progress?: boolean }) | null;
-      if (!request || request.iid !== iid) throw unreadable(this.place, `merge request !${iid}`);
+      if (!request || request.iid !== iid)
+        // i18n-exempt: names the request in an error served to the crewmate
+        throw unreadable(this.place, `merge request !${iid}`);
       if (request.rebase_in_progress) continue;
       if (request.merge_error)
         throw new ForgeError(
           "refused",
+          // i18n-exempt: served to the crewmate in the merge answer, stays English
           `${this.place} could not rebase !${iid}: ${request.merge_error}`,
         );
       if (typeof request.sha === "string" && isFullCommitId(request.sha))
         return { headSha: request.sha };
+      // i18n-exempt: names the request in an error served to the crewmate
       throw unreadable(this.place, `merge request !${iid}`);
     }
     throw new ForgeError("transient", `${this.place} is still rebasing !${iid}`);

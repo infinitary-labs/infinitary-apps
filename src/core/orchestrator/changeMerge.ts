@@ -502,6 +502,7 @@ export class ChangeMerge {
         const held = readinessStop(forge, pull, { head }, kept);
         if (held && held.stop === "behind" && forge.bringUpToDate) {
           const rebased = await forge.bringUpToDate(change);
+          // i18n-exempt: served to the crewmate in the merge answer, stays English
           return {
             ok: false,
             text: `Cannot merge yet: ${forge.label(change)} was behind the main branch, so ${forge.place ?? "the host"} rebased it; it is now at ${rebased.headSha}, its checks run again, and it merges once they pass.`,

@@ -18,6 +18,7 @@ import { basename, dirname, extname, join, relative, resolve, sep } from "node:p
 import * as m from "@shared/i18n/messages.generated";
 import { type EffectivePolicy, PolicyLocked, type PolicyLocks } from "@shared/managedPolicy";
 import { runbookName } from "@shared/runbookWords";
+import { FINDER_METADATA } from "../../shared/finderMetadata";
 import {
   crewSectionsOf,
   type NamingRule,
@@ -314,6 +315,8 @@ export class Runbooks {
     ];
     for (const { dir, source } of folders) {
       try {
+        // Checked here, not in the listing, so an entry that cannot be read fails alone.
+        if (basename(dir) === FINDER_METADATA && lstatSync(dir).isFile()) continue;
         const manifest = checkRunbookFiles(dir);
         // An added runbook is its record's, whose folder bears its id: files
         // changed to name another never borrow that one's grants or data.
@@ -936,7 +939,7 @@ function textFiles(root: string, prefix = ""): Record<string, string> {
     const stat = lstatSync(join(root, file));
     if (stat.isSymbolicLink()) throw new Error("A runbook cannot link outside its folder.");
     if (stat.isDirectory()) Object.assign(files, textFiles(root, file));
-    else if (stat.isFile()) {
+    else if (stat.isFile() && name !== FINDER_METADATA) {
       const full = join(root, file);
       if (extname(name).toLowerCase() === ".md") {
         const rendered = renderAppToolMentions(readFileSync(full, "utf8"));

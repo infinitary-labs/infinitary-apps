@@ -1,6 +1,7 @@
 import { readdirSync, realpathSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { Spelling } from "@shared/codeNames";
+import { FINDER_METADATA } from "@shared/finderMetadata";
 import { type BuildFlavor, olderUserDataFolders, userDataFolderOf } from "@shared/userDataFolders";
 import { isWordState } from "@shared/wordProfiles";
 import { isProfileRetired, RETIRED_PROFILE_MARKER } from "../storage/retiredProfile";
@@ -56,7 +57,7 @@ export function verifiedStage(to: string, from: string): string | undefined {
  */
 export const NOT_SAVED_WORK: ReadonlySet<string> = new Set([
   "update-channel.json",
-  ".DS_Store",
+  FINDER_METADATA,
   MOVE_RECORD,
   RETIRED_PROFILE_MARKER,
 ]);

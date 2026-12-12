@@ -1412,16 +1412,23 @@ export class GithubGatewayService {
     const kind = apiDialectAt(forge.kind, forge.host);
     const write = kind ? KIND_REST[kind].commentWrite : undefined;
     if (!write?.test((rest.split("?")[0] ?? "").replace(/\/+$/, ""))) return;
-    let id: unknown;
+    let ids: number[];
     try {
-      id = responseObject(response).id;
+      const answer = responseObject(response);
+      // A new GitLab discussion answers with the notes it opened.
+      const notes = Array.isArray(answer.notes) ? answer.notes : [];
+      ids = [answer.id, ...notes.map((note) => (note as { id?: unknown } | null)?.id)].filter(
+        (id): id is number => typeof id === "number",
+      );
     } catch {
       return;
     }
-    if (typeof id !== "number") return;
     const sent = this.options.tasks.get(taskId)?.delivery?.sentComments ?? [];
-    if (!sent.includes(id))
-      this.options.tasks.delivery.recordChangeEvidence(taskId, { sentComments: [...sent, id] });
+    const added = ids.filter((id) => !sent.includes(id));
+    if (added.length > 0)
+      this.options.tasks.delivery.recordChangeEvidence(taskId, {
+        sentComments: [...sent, ...added],
+      });
   }
 
   /** Watch only exact run identities from successful own-project writes, never guess by version. */
@@ -1642,6 +1649,8 @@ const KIND_REST: Record<
     description: { path: /^merge_requests\/(\d+)$/, method: "PUT", fields: ["description"] },
     startsPipeline: "pipeline",
     retryNamesRun: true,
+    // A note, a new discussion or a reply in one; a discussion's own id is text, its notes' ids are numbers.
+    commentWrite: /^merge_requests\/\d+\/(?:notes|discussions(?:\/[^/]+\/notes)?)$/,
     numberedProject: {
       path: /^\/projects\/\d+(?:\/|$)/,
       hint: "name it by its URL-encoded path instead",

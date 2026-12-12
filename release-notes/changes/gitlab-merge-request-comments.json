@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "gitlab-merge-request-comments",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "A crewmate hears new comments on its GitLab merge request, and can reply to and resolve them",
+      "body": "With the Pull request comments runbook on, a crewmate working through a GitLab merge request is now woken by new discussion notes there, as it already is on GitHub, and is told which discussion each belongs to. Its own replies no longer wake it, and it can resolve a discussion it has fixed. Before, it had to read the notes and post replies with hand-built calls.",
+      "noPicture": "This changes what a crewmate is told and can do on a GitLab merge request, not how any view looks.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

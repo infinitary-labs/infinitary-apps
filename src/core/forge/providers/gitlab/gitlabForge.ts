@@ -14,6 +14,7 @@ import {
   ForgeError,
   type ForgeLocation,
   type ForgePull,
+  type ForgePullComment,
   type ForgeReadiness,
   ForgeWriteError,
   isFullCommitId,
@@ -23,6 +24,7 @@ import {
 import { gitLabReleaseUpload, nextGitLabPagePath, parseGitLabApiRequest } from "./api";
 import { GitLabAttachments, gitlabStoryDestination } from "./attachments";
 import { GITLAB_READ_MAX_BYTES, GitLabClient, type GitLabOptions } from "./client";
+import { readGitLabMergeRequestComments } from "./comments";
 import { GitLabContributions } from "./contributions";
 import { GitLabProjects } from "./projects";
 import { gitlabDraftAsks, gitlabReview, gitlabRulesRequire } from "./reviews";
@@ -694,14 +696,44 @@ export class GitLabForge implements Forge {
     await this.close(change);
   }
 
-  async ownComments(number: number, marker: string): Promise<ForgeComment[]> {
+  /** The merge request's discussion notes changed since `since`, for the comment wake. */
+  async pullComments(
+    number: number,
+    since?: string,
+    seen?: ReadonlySet<number>,
+  ): Promise<ForgePullComment[]> {
+    return readGitLabMergeRequestComments(
+      (path) => this.read(path),
+      this.mergeRequestPath(number),
+      () => this.viewerId(),
+      async (user) => {
+        try {
+          const member = (await this.read(`${this.projectPath()}/members/all/${user}`)) as {
+            access_level?: number;
+          } | null;
+          return member?.access_level;
+        } catch (caught) {
+          if (caught instanceof ForgeError && caught.failure === "not-found") return undefined;
+          throw caught;
+        }
+      },
+      since,
+      seen,
+    );
+  }
+
+  private async viewerId(): Promise<number | undefined> {
     this.userId ??= (this.read("/user") as Promise<{ id?: number } | null>).then(
       (user) => user?.id,
     );
-    const me = await this.userId.catch((caught: unknown) => {
+    return this.userId.catch((caught: unknown) => {
       this.userId = undefined;
       throw caught;
     });
+  }
+
+  async ownComments(number: number, marker: string): Promise<ForgeComment[]> {
+    const me = await this.viewerId();
     // With no account to match, every note would read as someone else's and be written again.
     if (me === undefined) throw unreadable(this.place, "the signed-in account");
     const found: ForgeComment[] = [];

@@ -34,6 +34,8 @@ export type PullCommentFact = {
   line?: number;
   /** The line comment this one answers. */
   replyTo?: number;
+  /** The thread the comment belongs to, on a host that names one by an id of its own (a GitLab discussion). */
+  discussion?: string;
 };
 
 /**

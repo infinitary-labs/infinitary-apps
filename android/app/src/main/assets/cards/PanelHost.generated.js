@@ -204285,33 +204285,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function updatePasswordFreeAskHint() {
     switch (currentLanguage()) {
       case "ar":
-        return `تُطلب كلمة مرورك هذه المرة فقط. يسمح ذلك لهذا الحساب بتشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا أحدث حزمة منشورة له.`;
+        return `تُطلب كلمة مرورك هذه المرة فقط. يسمح ذلك لهذا الحساب بتشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا حزمة أحدث نشرتها Infinitary.`;
       case "de":
-        return `Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto Infinitarys eigenen Updater ausführen, der nur sein neuestes veröffentlichtes Paket installiert.`;
+        return `Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
       case "es":
-        return `Se pide tu contraseña esta única vez. Permite que esta cuenta ejecute el actualizador propio de Infinitary, que solo instala su paquete publicado más reciente.`;
+        return `Se pide tu contraseña esta única vez. Permite que esta cuenta ejecute el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.`;
       case "fr":
-        return `Votre mot de passe est demandé cette seule fois. Ce compte peut alors lancer le programme de mise à jour d’Infinitary, qui n’installe que son dernier paquet publié.`;
+        return `Votre mot de passe est demandé cette seule fois. Ce compte peut alors lancer le programme de mise à jour d’Infinitary, qui n’installe qu’un paquet plus récent publié par Infinitary.`;
       case "ja":
-        return `パスワードを求めるのは今回だけです。このアカウントが Infinitary 自身のアップデーターを実行できるようになります。アップデーターは公開済みの最新パッケージだけをインストールします。`;
+        return `パスワードを求めるのは今回だけです。このアカウントが Infinitary 自身のアップデーターを実行できるようになります。アップデーターはInfinitary が公開した、より新しいパッケージだけをインストールします。`;
       case "ko":
-        return `암호는 이번 한 번만 물어봐요. 이 계정이 Infinitary 자체 업데이터를 실행할 수 있게 되며, 업데이터는 공개된 최신 패키지만 설치해요.`;
+        return `암호는 이번 한 번만 물어봐요. 이 계정이 Infinitary 자체 업데이터를 실행할 수 있게 되며, 업데이터는 Infinitary가 공개한 더 새로운 패키지만 설치해요.`;
       case "pt-BR":
-        return `Sua senha é pedida só desta vez. Isso permite que esta conta execute o atualizador do próprio Infinitary, que instala apenas o pacote publicado mais recente.`;
+        return `Sua senha é pedida só desta vez. Isso permite que esta conta execute o atualizador do próprio Infinitary, que instala apenas um pacote mais novo publicado pelo Infinitary.`;
       case "ru":
-        return `Пароль запрашивается только в этот раз. После этого учётная запись может запускать собственную программу обновления Infinitary, которая устанавливает только самый новый опубликованный пакет.`;
+        return `Пароль запрашивается только в этот раз. После этого учётная запись может запускать собственную программу обновления Infinitary, которая устанавливает только более новый пакет, опубликованный Infinitary.`;
       case "vi":
-        return `Mật khẩu chỉ được hỏi lần này. Tài khoản này sẽ được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới nhất đã công bố.`;
+        return `Mật khẩu chỉ được hỏi lần này. Tài khoản này sẽ được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới hơn do Infinitary công bố.`;
       case "zh-Hans":
-        return `只在这一次需要你的密码。之后这个账户可以运行 Infinitary 自带的更新程序，它只会安装最新发布的包。`;
+        return `只在这一次需要你的密码。之后这个账户可以运行 Infinitary 自带的更新程序，它只会安装 Infinitary 发布的更新版本的包。`;
       case "zh-Hant":
-        return `只有這一次需要你的密碼。之後這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝最新發布的套件。`;
+        return `只有這一次需要你的密碼。之後這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝 Infinitary 發布的較新版本套件。`;
       case "en-XA":
-        return `[Ýöûŕ þáššŵöŕð îš ášķéð ţĥîš öñçé. Îţ ļéţš ţĥîš áççöûñţ ŕûñ Îñƒîñîţáŕý'š öŵñ ûþðáţéŕ, ŵĥîçĥ îñšţáļļš öñļý îţš ñéŵéšţ þûƀļîšĥéð þáçķáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ þáššŵöŕð îš ášķéð ţĥîš öñçé. Îţ ļéţš ţĥîš áççöûñţ ŕûñ Îñƒîñîţáŕý'š öŵñ ûþðáţéŕ, ŵĥîçĥ îñšţáļļš öñļý á ñéŵéŕ þáçķáĝé Îñƒîñîţáŕý þûƀļîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your password is asked this once. It lets this account run Infinitary's own updater, which installs only its newest published package.‬`;
+        return `‮Your password is asked this once. It lets this account run Infinitary's own updater, which installs only a newer package Infinitary published.‬`;
     }
-    return `Your password is asked this once. It lets this account run Infinitary's own updater, which installs only its newest published package.`;
+    return `Your password is asked this once. It lets this account run Infinitary's own updater, which installs only a newer package Infinitary published.`;
   }
   function updatePasswordFreeHelp() {
     switch (currentLanguage()) {
@@ -204378,33 +204378,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function updatePasswordFreeOn() {
     switch (currentLanguage()) {
       case "ar":
-        return `تُثبَّت التحديثات دون كلمة مرور. يستطيع هذا الحساب تشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا أحدث حزمة منشورة له.`;
+        return `تُثبَّت التحديثات دون كلمة مرور. يستطيع هذا الحساب تشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا حزمة أحدث نشرتها Infinitary.`;
       case "de":
-        return `Updates werden ohne Passwort installiert. Dieses Konto darf Infinitarys eigenen Updater ausführen, der nur sein neuestes veröffentlichtes Paket installiert.`;
+        return `Updates werden ohne Passwort installiert. Dieses Konto darf Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
       case "es":
-        return `Las actualizaciones se instalan sin contraseña. Esta cuenta puede ejecutar el actualizador propio de Infinitary, que solo instala su paquete publicado más reciente.`;
+        return `Las actualizaciones se instalan sin contraseña. Esta cuenta puede ejecutar el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.`;
       case "fr":
-        return `Les mises à jour s’installent sans mot de passe. Ce compte peut lancer le programme de mise à jour d’Infinitary, qui n’installe que son dernier paquet publié.`;
+        return `Les mises à jour s’installent sans mot de passe. Ce compte peut lancer le programme de mise à jour d’Infinitary, qui n’installe qu’un paquet plus récent publié par Infinitary.`;
       case "ja":
-        return `アップデートはパスワードなしでインストールされます。このアカウントは Infinitary 自身のアップデーターを実行でき、アップデーターは公開済みの最新パッケージだけをインストールします。`;
+        return `アップデートはパスワードなしでインストールされます。このアカウントは Infinitary 自身のアップデーターを実行でき、アップデーターはInfinitary が公開した、より新しいパッケージだけをインストールします。`;
       case "ko":
-        return `업데이트를 암호 없이 설치해요. 이 계정은 Infinitary 자체 업데이터를 실행할 수 있고, 업데이터는 공개된 최신 패키지만 설치해요.`;
+        return `업데이트를 암호 없이 설치해요. 이 계정은 Infinitary 자체 업데이터를 실행할 수 있고, 업데이터는 Infinitary가 공개한 더 새로운 패키지만 설치해요.`;
       case "pt-BR":
-        return `As atualizações são instaladas sem senha. Esta conta pode executar o atualizador do próprio Infinitary, que instala apenas o pacote publicado mais recente.`;
+        return `As atualizações são instaladas sem senha. Esta conta pode executar o atualizador do próprio Infinitary, que instala apenas um pacote mais novo publicado pelo Infinitary.`;
       case "ru":
-        return `Обновления устанавливаются без пароля. Эта учётная запись может запускать собственную программу обновления Infinitary, которая устанавливает только самый новый опубликованный пакет.`;
+        return `Обновления устанавливаются без пароля. Эта учётная запись может запускать собственную программу обновления Infinitary, которая устанавливает только более новый пакет, опубликованный Infinitary.`;
       case "vi":
-        return `Bản cập nhật được cài không cần mật khẩu. Tài khoản này được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới nhất đã công bố.`;
+        return `Bản cập nhật được cài không cần mật khẩu. Tài khoản này được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới hơn do Infinitary công bố.`;
       case "zh-Hans":
-        return `更新安装时无需密码。这个账户可以运行 Infinitary 自带的更新程序，它只会安装最新发布的包。`;
+        return `更新安装时无需密码。这个账户可以运行 Infinitary 自带的更新程序，它只会安装 Infinitary 发布的更新版本的包。`;
       case "zh-Hant":
-        return `更新安裝時無需密碼。這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝最新發布的套件。`;
+        return `更新安裝時無需密碼。這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝 Infinitary 發布的較新版本套件。`;
       case "en-XA":
-        return `[Ûþðáţéš îñšţáļļ ŵîţĥ ñö þáššŵöŕð. Ţĥîš áççöûñţ ɱáý ŕûñ Îñƒîñîţáŕý'š öŵñ ûþðáţéŕ, ŵĥîçĥ îñšţáļļš öñļý îţš ñéŵéšţ þûƀļîšĥéð þáçķáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ûþðáţéš îñšţáļļ ŵîţĥ ñö þáššŵöŕð. Ţĥîš áççöûñţ ɱáý ŕûñ Îñƒîñîţáŕý'š öŵñ ûþðáţéŕ, ŵĥîçĥ îñšţáļļš öñļý á ñéŵéŕ þáçķáĝé Îñƒîñîţáŕý þûƀļîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Updates install with no password. This account may run Infinitary's own updater, which installs only its newest published package.‬`;
+        return `‮Updates install with no password. This account may run Infinitary's own updater, which installs only a newer package Infinitary published.‬`;
     }
-    return `Updates install with no password. This account may run Infinitary's own updater, which installs only its newest published package.`;
+    return `Updates install with no password. This account may run Infinitary's own updater, which installs only a newer package Infinitary published.`;
   }
   function updatePasswordFreeTurnOff() {
     switch (currentLanguage()) {

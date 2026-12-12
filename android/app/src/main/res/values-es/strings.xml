@@ -8151,10 +8151,10 @@
     <string name="updateNotFollowed">Esta app ya no sigue esa versión, así que no se instaló nada.</string>
     <string name="updateNotInstalled">No se pudo instalar la actualización, así que no cambió nada.</string>
     <string name="updatePasswordFreeAsk">Desde ahora, instalar las actualizaciones sin contraseña</string>
-    <string name="updatePasswordFreeAskHint">Se pide tu contraseña esta única vez. Permite que esta cuenta ejecute el actualizador propio de Infinitary, que solo instala su paquete publicado más reciente.</string>
+    <string name="updatePasswordFreeAskHint">Se pide tu contraseña esta única vez. Permite que esta cuenta ejecute el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.</string>
     <string name="updatePasswordFreeHelp">Para que las actualizaciones se instalen sin contraseña, ejecuta esto una vez. Pide tu contraseña esta única vez:</string>
     <string name="updatePasswordFreeLine">En una computadora sin pantalla, ejecuta esto una vez para actualizar sin contraseña:</string>
-    <string name="updatePasswordFreeOn">Las actualizaciones se instalan sin contraseña. Esta cuenta puede ejecutar el actualizador propio de Infinitary, que solo instala su paquete publicado más reciente.</string>
+    <string name="updatePasswordFreeOn">Las actualizaciones se instalan sin contraseña. Esta cuenta puede ejecutar el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.</string>
     <string name="updatePasswordFreeTurnOff">Desactivar</string>
     <string name="updateRootAllowFailed">Infinitary no pudo activar las actualizaciones sin contraseña, así que no se instaló nada.</string>
     <string name="updateRootAsksAgain">Esta computadora vuelve a pedir tu contraseña para las actualizaciones, así que no se instaló nada. Instala de nuevo para que te la pida.</string>

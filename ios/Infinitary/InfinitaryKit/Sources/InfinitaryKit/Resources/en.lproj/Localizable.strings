@@ -6929,10 +6929,10 @@
 "updateNotFollowed" = "This app no longer follows that version, so nothing was installed.";
 "updateNotInstalled" = "The update could not be installed, so nothing changed.";
 "updatePasswordFreeAsk" = "From now on, install updates with no password";
-"updatePasswordFreeAskHint" = "Your password is asked this once. It lets this account run Infinitary's own updater, which installs only its newest published package.";
+"updatePasswordFreeAskHint" = "Your password is asked this once. It lets this account run Infinitary's own updater, which installs only a newer package Infinitary published.";
 "updatePasswordFreeHelp" = "So its updates install with no password, run this once. It asks your password this once:";
 "updatePasswordFreeLine" = "On a computer with no screen, run this once to update with no password:";
-"updatePasswordFreeOn" = "Updates install with no password. This account may run Infinitary's own updater, which installs only its newest published package.";
+"updatePasswordFreeOn" = "Updates install with no password. This account may run Infinitary's own updater, which installs only a newer package Infinitary published.";
 "updatePasswordFreeTurnOff" = "Turn off";
 "updateRootAllowFailed" = "Infinitary could not turn on updates with no password, so nothing was installed.";
 "updateRootAsksAgain" = "This computer asks for your password for updates again, so nothing was installed. Install again to be asked.";

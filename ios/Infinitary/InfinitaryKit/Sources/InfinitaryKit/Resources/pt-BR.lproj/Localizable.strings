@@ -6929,10 +6929,10 @@
 "updateNotFollowed" = "Este app não segue mais essa versão, então nada foi instalado.";
 "updateNotInstalled" = "Não foi possível instalar a atualização, então nada mudou.";
 "updatePasswordFreeAsk" = "A partir de agora, instalar atualizações sem senha";
-"updatePasswordFreeAskHint" = "Sua senha é pedida só desta vez. Isso permite que esta conta execute o atualizador do próprio Infinitary, que instala apenas o pacote publicado mais recente.";
+"updatePasswordFreeAskHint" = "Sua senha é pedida só desta vez. Isso permite que esta conta execute o atualizador do próprio Infinitary, que instala apenas um pacote mais novo publicado pelo Infinitary.";
 "updatePasswordFreeHelp" = "Para que as atualizações sejam instaladas sem senha, execute isto uma vez. Sua senha é pedida só desta vez:";
 "updatePasswordFreeLine" = "Em um computador sem tela, execute isto uma vez para atualizar sem senha:";
-"updatePasswordFreeOn" = "As atualizações são instaladas sem senha. Esta conta pode executar o atualizador do próprio Infinitary, que instala apenas o pacote publicado mais recente.";
+"updatePasswordFreeOn" = "As atualizações são instaladas sem senha. Esta conta pode executar o atualizador do próprio Infinitary, que instala apenas um pacote mais novo publicado pelo Infinitary.";
 "updatePasswordFreeTurnOff" = "Desativar";
 "updateRootAllowFailed" = "O Infinitary não conseguiu ativar as atualizações sem senha, então nada foi instalado.";
 "updateRootAsksAgain" = "Este computador voltou a pedir sua senha para as atualizações, então nada foi instalado. Instale de novo para que ela seja pedida.";

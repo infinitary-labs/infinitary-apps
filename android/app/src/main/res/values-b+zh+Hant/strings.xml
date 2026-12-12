@@ -7663,10 +7663,10 @@
     <string name="updateNotFollowed">此 App 不再跟隨該版本，所以沒有安裝任何內容。</string>
     <string name="updateNotInstalled">無法安裝更新，所以沒有任何變化。</string>
     <string name="updatePasswordFreeAsk">從現在起，安裝更新時不再需要密碼</string>
-    <string name="updatePasswordFreeAskHint">只有這一次需要你的密碼。之後這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝最新發布的套件。</string>
+    <string name="updatePasswordFreeAskHint">只有這一次需要你的密碼。之後這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝 Infinitary 發布的較新版本套件。</string>
     <string name="updatePasswordFreeHelp">要讓更新無需密碼即可安裝，請執行一次以下命令。只有這一次需要你的密碼：</string>
     <string name="updatePasswordFreeLine">在沒有螢幕的電腦上，執行一次以下命令即可免密碼更新：</string>
-    <string name="updatePasswordFreeOn">更新安裝時無需密碼。這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝最新發布的套件。</string>
+    <string name="updatePasswordFreeOn">更新安裝時無需密碼。這個帳號可以執行 Infinitary 自帶的更新程式，它只會安裝 Infinitary 發布的較新版本套件。</string>
     <string name="updatePasswordFreeTurnOff">關閉</string>
     <string name="updateRootAllowFailed">Infinitary 無法開啟免密碼更新，因此未安裝任何內容。</string>
     <string name="updateRootAsksAgain">這台電腦更新時又需要你的密碼了，因此未安裝任何內容。再次安裝即可輸入密碼。</string>

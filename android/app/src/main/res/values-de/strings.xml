@@ -7907,10 +7907,10 @@
     <string name="updateNotFollowed">Diese App folgt dieser Version nicht mehr, daher wurde nichts installiert.</string>
     <string name="updateNotInstalled">Das Update konnte nicht installiert werden, daher hat sich nichts geändert.</string>
     <string name="updatePasswordFreeAsk">Updates ab jetzt ohne Passwort installieren</string>
-    <string name="updatePasswordFreeAskHint">Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto Infinitarys eigenen Updater ausführen, der nur sein neuestes veröffentlichtes Paket installiert.</string>
+    <string name="updatePasswordFreeAskHint">Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.</string>
     <string name="updatePasswordFreeHelp">Damit Updates ohne Passwort installiert werden, führe dies einmal aus. Es fragt dieses eine Mal nach deinem Passwort:</string>
     <string name="updatePasswordFreeLine">Auf einem Computer ohne Bildschirm führe dies einmal aus, um ohne Passwort zu aktualisieren:</string>
-    <string name="updatePasswordFreeOn">Updates werden ohne Passwort installiert. Dieses Konto darf Infinitarys eigenen Updater ausführen, der nur sein neuestes veröffentlichtes Paket installiert.</string>
+    <string name="updatePasswordFreeOn">Updates werden ohne Passwort installiert. Dieses Konto darf Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.</string>
     <string name="updatePasswordFreeTurnOff">Ausschalten</string>
     <string name="updateRootAllowFailed">Infinitary konnte Updates ohne Passwort nicht einschalten, daher wurde nichts installiert.</string>
     <string name="updateRootAsksAgain">Dieser Computer fragt bei Updates wieder nach deinem Passwort, daher wurde nichts installiert. Installiere erneut, um gefragt zu werden.</string>

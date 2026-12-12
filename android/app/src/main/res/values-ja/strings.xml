@@ -7663,10 +7663,10 @@
     <string name="updateNotFollowed">このアプリはそのバージョンに追従しなくなったため、何もインストールされませんでした。</string>
     <string name="updateNotInstalled">アップデートをインストールできなかったため、何も変わっていません。</string>
     <string name="updatePasswordFreeAsk">今後、アップデートをパスワードなしでインストールする</string>
-    <string name="updatePasswordFreeAskHint">パスワードを求めるのは今回だけです。このアカウントが Infinitary 自身のアップデーターを実行できるようになります。アップデーターは公開済みの最新パッケージだけをインストールします。</string>
+    <string name="updatePasswordFreeAskHint">パスワードを求めるのは今回だけです。このアカウントが Infinitary 自身のアップデーターを実行できるようになります。アップデーターはInfinitary が公開した、より新しいパッケージだけをインストールします。</string>
     <string name="updatePasswordFreeHelp">アップデートをパスワードなしでインストールするには、これを一度実行します。パスワードを求めるのは今回だけです:</string>
     <string name="updatePasswordFreeLine">画面のないコンピューターでは、これを一度実行するとパスワードなしでアップデートできます:</string>
-    <string name="updatePasswordFreeOn">アップデートはパスワードなしでインストールされます。このアカウントは Infinitary 自身のアップデーターを実行でき、アップデーターは公開済みの最新パッケージだけをインストールします。</string>
+    <string name="updatePasswordFreeOn">アップデートはパスワードなしでインストールされます。このアカウントは Infinitary 自身のアップデーターを実行でき、アップデーターはInfinitary が公開した、より新しいパッケージだけをインストールします。</string>
     <string name="updatePasswordFreeTurnOff">オフにする</string>
     <string name="updateRootAllowFailed">パスワードなしのアップデートをオンにできなかったため、何もインストールしませんでした。</string>
     <string name="updateRootAsksAgain">このコンピューターはアップデートに再びパスワードを求めるようになったため、何もインストールしませんでした。もう一度インストールするとパスワードを求められます。</string>

@@ -7663,10 +7663,10 @@
     <string name="updateNotFollowed">Ứng dụng này không còn theo phiên bản đó nữa, nên không có gì được cài đặt.</string>
     <string name="updateNotInstalled">Không cài được bản cập nhật, nên không có gì thay đổi.</string>
     <string name="updatePasswordFreeAsk">Từ nay, cài đặt bản cập nhật không cần mật khẩu</string>
-    <string name="updatePasswordFreeAskHint">Mật khẩu chỉ được hỏi lần này. Tài khoản này sẽ được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới nhất đã công bố.</string>
+    <string name="updatePasswordFreeAskHint">Mật khẩu chỉ được hỏi lần này. Tài khoản này sẽ được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới hơn do Infinitary công bố.</string>
     <string name="updatePasswordFreeHelp">Để bản cập nhật được cài không cần mật khẩu, hãy chạy lệnh này một lần. Mật khẩu chỉ được hỏi lần này:</string>
     <string name="updatePasswordFreeLine">Trên máy tính không có màn hình, hãy chạy lệnh này một lần để cập nhật không cần mật khẩu:</string>
-    <string name="updatePasswordFreeOn">Bản cập nhật được cài không cần mật khẩu. Tài khoản này được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới nhất đã công bố.</string>
+    <string name="updatePasswordFreeOn">Bản cập nhật được cài không cần mật khẩu. Tài khoản này được chạy trình cập nhật riêng của Infinitary, vốn chỉ cài gói mới hơn do Infinitary công bố.</string>
     <string name="updatePasswordFreeTurnOff">Tắt</string>
     <string name="updateRootAllowFailed">Infinitary không bật được cập nhật không cần mật khẩu, nên chưa có gì được cài đặt.</string>
     <string name="updateRootAsksAgain">Máy tính này lại yêu cầu mật khẩu khi cập nhật, nên chưa có gì được cài đặt. Hãy cài đặt lại để được hỏi mật khẩu.</string>

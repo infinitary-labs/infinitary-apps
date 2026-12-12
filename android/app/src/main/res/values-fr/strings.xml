@@ -8151,10 +8151,10 @@
     <string name="updateNotFollowed">Cette app ne suit plus cette version : rien n’a été installé.</string>
     <string name="updateNotInstalled">La mise à jour n’a pas pu être installée : rien n’a changé.</string>
     <string name="updatePasswordFreeAsk">Désormais, installer les mises à jour sans mot de passe</string>
-    <string name="updatePasswordFreeAskHint">Votre mot de passe est demandé cette seule fois. Ce compte peut alors lancer le programme de mise à jour d’Infinitary, qui n’installe que son dernier paquet publié.</string>
+    <string name="updatePasswordFreeAskHint">Votre mot de passe est demandé cette seule fois. Ce compte peut alors lancer le programme de mise à jour d’Infinitary, qui n’installe qu’un paquet plus récent publié par Infinitary.</string>
     <string name="updatePasswordFreeHelp">Pour que les mises à jour s’installent sans mot de passe, exécutez ceci une fois. Votre mot de passe est demandé cette seule fois :</string>
     <string name="updatePasswordFreeLine">Sur un ordinateur sans écran, exécutez ceci une fois pour mettre à jour sans mot de passe :</string>
-    <string name="updatePasswordFreeOn">Les mises à jour s’installent sans mot de passe. Ce compte peut lancer le programme de mise à jour d’Infinitary, qui n’installe que son dernier paquet publié.</string>
+    <string name="updatePasswordFreeOn">Les mises à jour s’installent sans mot de passe. Ce compte peut lancer le programme de mise à jour d’Infinitary, qui n’installe qu’un paquet plus récent publié par Infinitary.</string>
     <string name="updatePasswordFreeTurnOff">Désactiver</string>
     <string name="updateRootAllowFailed">Infinitary n’a pas pu activer les mises à jour sans mot de passe ; rien n’a donc été installé.</string>
     <string name="updateRootAsksAgain">Cet ordinateur demande de nouveau votre mot de passe pour les mises à jour ; rien n’a donc été installé. Installez de nouveau pour qu’il vous soit demandé.</string>

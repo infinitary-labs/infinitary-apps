@@ -923,7 +923,11 @@ export class CrewToolHooks {
       case "tool_start": {
         task.answeredAt = this.core.now();
         task.requestSince = undefined;
-        task.openCalls.set(event.callId, { tool: event.toolName, since: this.core.now() });
+        task.openCalls.set(event.callId, {
+          tool: event.toolName,
+          since: this.core.now(),
+          ...(event.command ? { command: event.command } : {}),
+        });
         break;
       }
       case "tool_end": {

@@ -350,7 +350,7 @@ describe("a process window measured from its passes", () => {
 });
 
 /**
- * INA-7 part 2, "quiet-turn-facts": a task's share of the resource reading carries
+ * The work-stopped wake: a task's share of the resource reading carries
  * the names of the programs it has running, so a wake names them. Fixture: the
  * two-pass shape above, one `node` program working in the task's own folder.
  */

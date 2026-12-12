@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { type ProcessReading, readProcesses } from "./processResources";
 import { TaskWorkTracker } from "./taskWork";
 
-// INA-7 part 2, "quiet-turn-facts": a wake names the task's programs, their processor
+// The work-stopped wake: a wake names the task's programs, their processor
 // use, and the last program to end. These tests read this computer's real process table,
 // with a task's programs standing for a bench a crewmate started beside its wait loop.
 

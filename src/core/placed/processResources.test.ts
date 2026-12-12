@@ -248,7 +248,7 @@ describe("a Linux process row from /proc", () => {
     expect(row(4170)?.bornMs).toBe(Date.parse("2026-12-07T23:46:57.880Z"));
   });
 
-  // INA-7 part 2: a wake names the task's programs, by the short name the table gives.
+  // The work-stopped wake: a wake names the task's programs, by the short name the table gives.
   it("names a program by its short name, as /proc gives it between the parentheses", () => {
     expect(row(4173)?.name).toBe("MainThread");
     expect(row(4175)?.name).toBe("sleep");

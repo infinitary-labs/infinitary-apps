@@ -2,7 +2,7 @@ import { computerResourceReadingSchema, type TaskWork } from "@shared/resources"
 import { describe, expect, it } from "vitest";
 import { workFromReading } from "./taskWork";
 
-// INA-7 part 2, "quiet-turn-facts": the home reads a task's work facts from the
+// The work-stopped wake: the home reads a task's work facts from the
 // reading of the computer the task runs on; a reading that is not fresh, or that
 // an older computer sent without them, gives none.
 const WORK: TaskWork = {

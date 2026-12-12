@@ -16,8 +16,8 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
-import { TaskWorkTracker } from "../placed/taskWork";
 import type { ProcessReading } from "../placed/processResources";
+import { TaskWorkTracker } from "../placed/taskWork";
 import { QUIET_CARD_MS } from "./crewWatch";
 
 fakeCrewTimersEachTest();
@@ -173,7 +173,7 @@ describe("the work-stopped wake", () => {
   });
 
   it("gives no wake while a program the task started still works, however long the call is open", async () => {
-    const { check, stopped } = await stalledTurn((now, start) => ({
+    const { check, stopped } = await stalledTurn(() => ({
       programs: ["node"],
       windowMs: 10 * MINUTE,
       cpuCores: 0.9,

@@ -72,7 +72,7 @@ export { withMoves } from "./taskView";
  * everything. The cached board equals a build from nothing once the pass
  * a change asked for has run (`taskProtocol.cache.test.ts` pins it after
  * every shape of write, `boardPresentationPass.test.ts` after every order
- * of card, load and project changes).
+ * of up to three card, load, project and write changes).
  *
  * The board is the LIVE set (open, active, closed within BOARD_RECENT_MS,
  * and the parents of those) plus every pinned task whatever its age, which
@@ -119,14 +119,16 @@ export function taskChangeTriggers(change: TaskChange): string[] {
 /**
  * Whether a presentation change leaves the live rows to the presentation
  * pass (`WorkPresentation`) instead of the next board update. A card or a
- * computer's load moves only live rows' facts (posture, waits, place), and
- * the pass reads every live row's facts and republishes those the board
- * lacks, so the board update re-reading every shown row's facts too ran that
- * work twice, and made the update after a card change cost three times one
- * after a task write on a long record (INF-12309). A
- * project's change moves the repository name on closed rows as well, which
- * the pass never reads, and an unnamed change may move anything, so those
- * keep the board update's re-read.
+ * computer's load moves live rows' facts (posture, waits, place, a standing
+ * move), and the pass reads every live row's facts and republishes those the
+ * board lacks; of the closed rows, only one still holding a computer move has
+ * facts these move (its pause blockers, reach and messages), which the update
+ * reads again (`BoardReads.recheckMoves`). The board update re-reading every
+ * shown row's facts too ran that work twice, and made the update after a
+ * card change cost three times one after a task write on a long record
+ * (INF-12309). A project's change moves the repository name on closed rows
+ * as well, which the pass never reads, and an unnamed change may move
+ * anything, so those keep the board update's re-read.
  */
 export function presentationForPass(change: TaskChange): boolean {
   const by = change.presentationBy;

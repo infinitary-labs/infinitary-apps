@@ -123,7 +123,8 @@ function world() {
         : undefined,
     computerMove: (record: TaskRecord) => {
       const move = record.shape?.computer_move;
-      return move
+      // As the real reading: an undoing move shows nothing.
+      return move && move.phase !== "undoing"
         ? {
             computerMove: {
               from: move.from,
@@ -159,12 +160,12 @@ function world() {
     }
   };
   const row = (id: string) => protocol.board().tasks.find((view) => view.id === id);
-  expect(protocol.board().tasks.map((view) => view.id).sort()).toEqual([
-    "active",
-    "done",
-    "moved",
-    "open",
-  ]);
+  expect(
+    protocol
+      .board()
+      .tasks.map((view) => view.id)
+      .sort(),
+  ).toEqual(["active", "done", "moved", "open"]);
   return {
     tasks,
     host,
@@ -268,7 +269,7 @@ describe("a card or load change's board update (INF-12309)", () => {
   });
 
   // Bounded check: every order of up to three changes from six kinds (258 orders).
-  it("equals a board built from nothing once the pass has run, after every order of changes", async () => {
+  it("equals a board built from nothing once the pass has run, after every order of up to three changes", async () => {
     const stale: string[] = [];
     for (const order of orders(3)) {
       const w = world();

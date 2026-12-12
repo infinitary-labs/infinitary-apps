@@ -173,7 +173,7 @@ export async function leasedRebase(input: {
     } catch {
       // Only a read says whether the update landed; a failed push whose branch
       // is not read back as the new version stays uncertain and is never sent again.
-      const there = await git(dir, ["ls-remote", "pinned", ref], {
+      const there = await git(dir, [...ISOLATED, "ls-remote", "pinned", ref], {
         timeoutMs: REMOTE_TIMEOUT_MS,
       }).then(
         (out) => out.trim().split(/\s+/)[0] || undefined,

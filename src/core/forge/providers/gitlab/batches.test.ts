@@ -500,7 +500,12 @@ describe("a GitLab merge request that is behind its target", () => {
     expect(calls.map(({ method, path }) => `${method} ${path}`)).toEqual([`PUT ${mr}/merge`]);
   });
 
-  const place = { host: HOST, owner: "acme", name: "meter" };
+  const place = {
+    host: HOST,
+    owner: "acme",
+    name: "meter",
+    origin: "https://gitlab.example.com/acme/meter.git",
+  };
   it.each([
     ["https://gitlab.example.com/acme/meter.git", true],
     // An ssh address may be answered for by the person's own ssh configuration: no route is proven.
@@ -543,6 +548,17 @@ describe("a GitLab merge request that is behind its target", () => {
   ])("reads %s against the saved publication origin %s: %s", (address, origin, own) => {
     const { forge } = forgeAnswering(() => notFound());
     expect(forge.holdsRemote(address, { ...place, origin })).toBe(own);
+  });
+
+  it("proves no route for an approval that saved no publication origin", () => {
+    const { forge } = forgeAnswering(() => notFound());
+    expect(
+      forge.holdsRemote("https://gitlab.example.com/acme/meter.git", {
+        host: HOST,
+        owner: "acme",
+        name: "meter",
+      }),
+    ).toBe(false);
   });
 
   it("holds no address for another project than the approval names", () => {

@@ -3,7 +3,7 @@ import { basename } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type ProcessReading, readProcesses } from "./processResources";
-import { ENDED_AFTER_LIVED_MS, TaskWorkTracker } from "./taskWork";
+import { TaskWorkTracker } from "./taskWork";
 
 // INA-7 part 2, "quiet-turn-facts": a wake names the task's programs, their processor
 // use, and the last program to end. These tests read this computer's real process table,
@@ -66,11 +66,11 @@ describe("TaskWorkTracker", () => {
     const tracker = new TaskWorkTracker();
     await wait(300);
     tracker.update(await table(owner), owner, 0);
-    tracker.update(await table(owner), owner, ENDED_AFTER_LIVED_MS - 1);
+    tracker.update(await table(owner), owner, 59_000);
     child.kill("SIGKILL");
     await goneFrom(owner);
-    tracker.update(await table(owner), owner, ENDED_AFTER_LIVED_MS + 30_000);
-    expect(tracker.facts("task-1", ENDED_AFTER_LIVED_MS + 30_000)?.lastEnded).toBeUndefined();
+    tracker.update(await table(owner), owner, 90_000);
+    expect(tracker.facts("task-1", 90_000)?.lastEnded).toBeUndefined();
   });
 
   it("reports quiet only after the programs worked, from a program that then idles", async () => {

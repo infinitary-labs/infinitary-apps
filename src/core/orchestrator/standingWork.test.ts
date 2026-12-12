@@ -1120,6 +1120,31 @@ describe("the standing list", () => {
       expect(ids).not.toContain("alone");
     });
 
+    it("leaves out the five behind INF-11625 while its rerun's checks still run clean, and lists them again once a check fails", () => {
+      const f = dec11();
+      // The guide's own advice: the cancelled check reruns at the stopped version.
+      const rerun = (state: "pending" | "failure") => ({
+        headSha: V625,
+        items: [
+          { name: "android (debug)", state: "success" as const },
+          { name: CANCELLED, state },
+          { name: "unit", state: "success" as const },
+        ],
+        complete: true,
+        absenceDeclared: false,
+      });
+      seedDelivery(f.tasks, "inf-11625", { checks: rerun("pending") });
+      expect(f.read().rows.filter((row) => row.kind === "passed-over")).toEqual([]);
+
+      seedDelivery(f.tasks, "inf-11625", { checks: rerun("failure") });
+      expect(
+        f
+          .read()
+          .rows.map((row) => row.taskId)
+          .sort(),
+      ).toEqual(["inf-11625", "inf-11628", "inf-11629", "inf-11630", "inf-11632", "inf-11633"]);
+    });
+
     it("lists an outside pull request approved on its saved-story card, whose approval names its review only by number, as the batch would take it", () => {
       const f = dec11();
       const head = "5d4c3b2a1908f7e6d5c4b3a291807f6e5d4c3b2a";

@@ -302,7 +302,7 @@ function passedOverChanges(
       if (change.at >= formed || carried.has(change.taskId)) continue;
       if (change.after !== undefined && !closed(change.after)) {
         const behind = lineBehind(record, change.taskId, closed);
-        if (!behind) continue;
+        if (!behind || restsOnChecks(host.tasks.get(behind.taskId)?.delivery)) continue;
         found.set(change.taskId, {
           project: name,
           change,
@@ -315,6 +315,16 @@ function passedOverChanges(
     }
   }
   return found;
+}
+
+/**
+ * A kept merge resting on checks still running clean, as after an accepted
+ * repair or a rerun of a cancelled check, moves on its own and goes back in
+ * line when they pass (`keptMergeRests`): neither it nor a change in line
+ * behind it is passed over while it rests.
+ */
+function restsOnChecks(delivery: TaskRecord["delivery"]): boolean {
+  return delivery?.mergeAuthorization?.waiting?.on === "checks" && keptMergeRests(delivery);
 }
 
 /**
@@ -337,9 +347,7 @@ function outOfLine(
   if (!batchTakes(tasks, record, kept)) return;
   const project = projects.get(kept.target.repoId);
   if (!project || kept.at >= project.formed || project.carried.has(record.id)) return;
-  // A kept merge resting on checks still running clean, as after an accepted repair, is
-  // moving on its own and goes back in line when they pass (`keptMergeRests`).
-  if (kept.waiting?.on === "checks" && keptMergeRests(record.delivery)) return;
+  if (restsOnChecks(record.delivery)) return;
   const { record: batch } = project;
   if (batch.line.some((change) => change.taskId === record.id)) return;
   if (batch.open?.members.some((member) => member.taskId === record.id)) return;

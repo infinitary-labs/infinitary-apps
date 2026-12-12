@@ -186,7 +186,7 @@ export type IdleFacts =
       report?: string;
     };
 
-/** The plain, step and answer nudges' one opening; a stopped kept merge's nudge is it alone. */
+/** The plain, step and answer nudges' one opening; a stopped kept merge's nudge is it followed by the stop's words, with no ask to finish. */
 // i18n-exempt: served to the crewmate, never shown to a person
 const IDLE_OPENING = "You stopped with nothing running and nothing up for the captain to decide.";
 

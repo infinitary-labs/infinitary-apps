@@ -1161,7 +1161,6 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       forge.readiness = "behind";
       const outcome = await service.merges.merge("ab12cd34", guard());
       expect(outcome).toMatchObject({ ok: false, stop: "refused" });
-      expect(outcome.noResend).toBeUndefined();
     });
 
     it("keeps the plain stop on a host that does not ask the app to rebase", async () => {

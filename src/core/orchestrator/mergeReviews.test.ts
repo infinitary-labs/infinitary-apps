@@ -1416,7 +1416,9 @@ describe("the captain's click on a pull request the task did not open, while Git
   // again as the task's own merge is, then reported as a refusal, never as a
   // send whose outcome is unknown.
   it("retries a bare 405 that reads clean, then reports it as a refusal", async () => {
-    const { forge, click } = await adopted(Array.from({ length: 40 }, () => ({ readiness: "clean" })));
+    const { forge, click } = await adopted(
+      Array.from({ length: 40 }, () => ({ readiness: "clean" })),
+    );
     forge.putIn = async (change, head) => {
       forge.calls.push(`putIn ${change.branch} ${head}`);
       throw new ForgeBaseMoved(

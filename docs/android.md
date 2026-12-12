@@ -100,6 +100,7 @@ Sign-in opens Tailscale's own page in a Custom Tab, never a typed key, and names
 A person without an account sees that a free Tailscale account is needed with a link to `https://login.tailscale.com/start`, and an expired key shows **Sign in again**.
 Tailscale's coordination server still learns device names, addresses, and when devices are online.
 The device runs while the app is in front and stops 30 seconds after it leaves, unless a sign-in page is open over it.
+The dropped-messages job ("Card alerts") also dials through it while it reads the kept computers with the app closed, and stops it when the reads end.
 On an ABI the library is not built for (32-bit x86), the section says Tailscale is not available on this phone.
 
 A dial round dials saved and nearby addresses directly first; when Tailscale in this app is on, it asks for the device's loopback SOCKS5 port after a 1.5 s lead (`PhoneTailscaleRoutePolicy.TAILSCALE_LEAD_MS`), waiting for a starting device until the round's 10 seconds end, and dials the computer's Tailscale addresses (`100.64.0.0/10` or `.ts.net`) through it; the first to open wins.

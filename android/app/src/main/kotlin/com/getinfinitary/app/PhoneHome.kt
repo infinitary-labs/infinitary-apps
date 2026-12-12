@@ -576,19 +576,27 @@ class PhoneHome(
      * holds for the computer it shows in front and on one of its own for each other, and its alerts are posted or
      * cancelled to match its cards (`PhonePushes.resynced`). A computer not in reach within `RESYNC_REACH_MS` keeps the
      * alerts it has.
+     *
+     * The job usually runs with no window shown, so a dial through Tailscale in this app starts the device; once the
+     * reads end it stops again, as `back()` would stop it, unless a window shows, a sign-in page covers the app or
+     * `back()`'s own short wait still runs.
      */
     suspend fun resync() {
         val alerts = alerts ?: return
-        for (mac in _kept.value.all) {
-            val shown = (_screen.value as? Screen.Joined)?.session?.takeIf { onScreen.shown && !it.isSample && it.mac.value.pin == mac.pin }
-            val session = shown ?: PhoneSession(mac, PinnedDialer({ mac.pin }, keys), scope, appVersion, tailscale = tailscaleRoute)
-                .also { it.start() }
-            try {
-                val reached = withTimeoutOrNull(RESYNC_REACH_MS) { session.reach.first { it == PhoneReach.InReach } } != null
-                if (reached) alerts.pushes.resynced(session.cards.value, mac.pin).forEach(alerts::post)
-            } finally {
-                if (session !== shown) session.stop()
+        try {
+            for (mac in _kept.value.all) {
+                val shown = (_screen.value as? Screen.Joined)?.session?.takeIf { onScreen.shown && !it.isSample && it.mac.value.pin == mac.pin }
+                val session = shown ?: PhoneSession(mac, PinnedDialer({ mac.pin }, keys), scope, appVersion, tailscale = tailscaleRoute)
+                    .also { it.start() }
+                try {
+                    val reached = withTimeoutOrNull(RESYNC_REACH_MS) { session.reach.first { it == PhoneReach.InReach } } != null
+                    if (reached) alerts.pushes.resynced(session.cards.value, mac.pin).forEach(alerts::post)
+                } finally {
+                    if (session !== shown) session.stop()
+                }
             }
+        } finally {
+            if (!onScreen.shown && !signingIn && tailscaleAway?.isActive != true) tailscale.deactivate()
         }
     }
 

@@ -3,7 +3,7 @@
     {
       "id": "gitlab-merge-405-retry",
       "kind": "fix",
-      "area": "forge",
+      "area": "projects",
       "title": "A GitLab merge that answers 405 is read again and sent once more",
       "body": "When GitLab refuses a merge request's merge with a bare 405, the app now reads the merge request again and sends the merge once more if it reads clean, as it already does on GitHub. Before, the merge stopped and needed a hand step.",
       "noPicture": "This changes how a refused GitLab merge is retried, not how any view looks.",

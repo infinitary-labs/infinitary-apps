@@ -34,8 +34,14 @@ const missing = (line: string) => missingWindowsProgram(line, look);
 
 describe("a hook line's program on Windows", () => {
   it.each([
-    ['"C:\\Program Files\\NoSuchVendor\\command-guard.exe"', "C:\\Program Files\\NoSuchVendor\\command-guard.exe"],
-    ['"C:\\Program Files\\Acme\\missing-guard.exe" --check', "C:\\Program Files\\Acme\\missing-guard.exe"],
+    [
+      '"C:\\Program Files\\NoSuchVendor\\command-guard.exe"',
+      "C:\\Program Files\\NoSuchVendor\\command-guard.exe",
+    ],
+    [
+      '"C:\\Program Files\\Acme\\missing-guard.exe" --check',
+      "C:\\Program Files\\Acme\\missing-guard.exe",
+    ],
     ["C:\\no-such-folder\\guard.exe", "C:\\no-such-folder\\guard.exe"],
     ["C:/no-such-folder/guard.exe", "C:/no-such-folder/guard.exe"],
     ["C:\\Program Files\\Acme\\command-guard.exe --check", "C:\\Program"],
@@ -51,7 +57,7 @@ describe("a hook line's program on Windows", () => {
     ['"C:\\Program Files\\Acme\\command-guard.exe" --check', "an absolute path"],
     ["C:\\tools\\guard", "an absolute path without its ending, which PATHEXT adds"],
     ["whoami /all", "a name on the search path, with its ending"],
-    ["node -e \"process.exit(1)\"", "a name in a quoted folder of the search path"],
+    ['node -e "process.exit(1)"', "a name in a quoted folder of the search path"],
     ["guard.cmd", "a name with its ending, on the search path"],
     ["local-check", "a name in the working folder, before the search path"],
     ["scripts\\lint", "a path relative to the working folder"],
@@ -79,10 +85,18 @@ describe("a hook line's program on Windows", () => {
   it("looks up only the last command, whose exit code is the line's", async () => {
     const guard = '"C:\\Program Files\\NoSuchVendor\\command-guard.exe"';
     expect(await missing(`${guard} & exit 0`)).toBeUndefined();
-    expect(await missing(`echo checking & ${guard}`)).toBe("C:\\Program Files\\NoSuchVendor\\command-guard.exe");
-    expect(await missing(`echo {} | ${guard} --stdin`)).toBe("C:\\Program Files\\NoSuchVendor\\command-guard.exe");
-    expect(await missing(`whoami && ${guard}`)).toBe("C:\\Program Files\\NoSuchVendor\\command-guard.exe");
-    expect(await missing(`(echo a & ${guard})`)).toBe("C:\\Program Files\\NoSuchVendor\\command-guard.exe");
+    expect(await missing(`echo checking & ${guard}`)).toBe(
+      "C:\\Program Files\\NoSuchVendor\\command-guard.exe",
+    );
+    expect(await missing(`echo {} | ${guard} --stdin`)).toBe(
+      "C:\\Program Files\\NoSuchVendor\\command-guard.exe",
+    );
+    expect(await missing(`whoami && ${guard}`)).toBe(
+      "C:\\Program Files\\NoSuchVendor\\command-guard.exe",
+    );
+    expect(await missing(`(echo a & ${guard})`)).toBe(
+      "C:\\Program Files\\NoSuchVendor\\command-guard.exe",
+    );
   });
 
   it("leaves a name or relative path after another command to cmd.exe, which an earlier cd or set can move", async () => {
@@ -98,7 +112,9 @@ describe("a hook line's program on Windows", () => {
 
   it("reads a separator inside quotes or after an escape as part of the line", async () => {
     expect(await missing('"C:\\Program Files\\Acme\\command-guard.exe" "a & b"')).toBeUndefined();
-    expect(await missing('"C:\\Program Files\\Acme\\command-guard.exe" a ^& acme-guard')).toBeUndefined();
+    expect(
+      await missing('"C:\\Program Files\\Acme\\command-guard.exe" a ^& acme-guard'),
+    ).toBeUndefined();
   });
 
   it("looks only where cmd.exe looks when PATH and PATHEXT are unset", async () => {

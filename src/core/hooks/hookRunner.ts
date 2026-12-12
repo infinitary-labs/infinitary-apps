@@ -64,8 +64,9 @@ export async function runHook(
   const absent = windows ? await missingWindowsProgram(line, { cwd: context.cwd, env }) : undefined;
   // i18n-exempt: served to the crewmate model as why its call stopped.
   if (absent !== undefined) return { ran: false, why: "start", detail: `${absent} was not found` };
-  // i18n-exempt: served to the crewmate model as why its call stopped.
-  if (context.signal?.aborted) return { ran: false, why: "start", detail: "the call was cancelled" };
+  if (context.signal?.aborted)
+    // i18n-exempt: served to the crewmate model as why its call stopped.
+    return { ran: false, why: "start", detail: "the call was cancelled" };
   return new Promise<HookEnd>((done) => {
     let stdout = "";
     let stderr = "";

@@ -228,11 +228,12 @@ describe("a behind branch's leased rebase", () => {
   });
 
   it.each([
-    ["by default", false],
-    ["with the person's own address-specific policy allowing redirects", true],
+    ["by default", false, false],
+    ["with the person's own address-specific policy allowing redirects", true, false],
+    ["with a sign-in in the address, none of it reaching the outcome", true, true],
   ])(
     "never follows a redirect from the proven address to another one, %s",
-    async (_, inherited) => {
+    async (_, inherited, signedIn) => {
       const p = project();
       p.advanceMain();
       let elsewhere = 0;
@@ -249,13 +250,15 @@ describe("a behind branch's leased rebase", () => {
         res.end();
       });
       await new Promise<void>((resolve) => proven.listen(0, "127.0.0.1", resolve));
-      const url = `http://127.0.0.1:${(proven.address() as { port: number }).port}/acme/meter.git`;
+      const host = `127.0.0.1:${(proven.address() as { port: number }).port}`;
+      const bare = `http://${host}/acme/meter.git`;
+      const url = signedIn ? `http://token:sekrit@${host}/acme/meter.git` : bare;
       run(p.work, "remote", "set-url", "origin", url);
       const saved = { count: process.env.GIT_CONFIG_COUNT };
       if (inherited) {
         // Git reads an address-specific entry before the general key the app passes.
         process.env.GIT_CONFIG_COUNT = "1";
-        process.env.GIT_CONFIG_KEY_0 = `http.${url}.followRedirects`;
+        process.env.GIT_CONFIG_KEY_0 = `http.${bare}.followRedirects`;
         process.env.GIT_CONFIG_VALUE_0 = "true";
       }
       try {
@@ -269,9 +272,18 @@ describe("a behind branch's leased rebase", () => {
           }),
         ).rejects.toThrow(RebaseRefused);
         expect(elsewhere).toBe(0);
+        await expect(
+          leasedRebase({
+            repoDir: p.work,
+            branch: "inf/work",
+            base: "main",
+            expectedHead: p.head,
+            holdsRemote: (a) => a === url,
+          }),
+        ).rejects.not.toThrow(/sekrit/);
       } finally {
-        process.env.GIT_CONFIG_COUNT = saved.count;
         if (saved.count === undefined) delete process.env.GIT_CONFIG_COUNT;
+        else process.env.GIT_CONFIG_COUNT = saved.count;
         delete process.env.GIT_CONFIG_KEY_0;
         delete process.env.GIT_CONFIG_VALUE_0;
         proven.close();

@@ -48,8 +48,6 @@ export type GitLabOptions = {
   apiBaseUrl: string;
   fetch?: typeof fetch;
   onSignInRejected?: () => void;
-  /** Pause between reads of a rebase in progress; tests set it to 0. */
-  rebaseGapMs?: number;
 };
 
 /** The most a delivery read (a merge request, a pipeline's jobs) may answer. */

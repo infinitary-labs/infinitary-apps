@@ -1,77 +1,145 @@
-import {
-  type Forge,
-  type ForgeChange,
-  ForgeMergeRefusal,
-  type ForgePull,
-  ForgeWriteError,
-} from "../forge";
+import { type Forge, type ForgeChange, ForgeMergeRefusal, type ForgePull } from "../forge";
 import type { MergeAttempt } from "./changeMerge";
+import { leasedRebase, RebaseRefused, RebaseUncertain } from "./leasedRebase";
 import type { MergeBoundary, MergeGuard } from "./mergeOutcome";
 
+/** The host proves the request's source is the project's own: GitLab names another project `gitlab-project:<id>`. */
+const OTHER_PROJECT = "gitlab-project:";
+
 /**
- * Rebase a task's own change on the host and hand the new version to the
- * crewmate. The approval and the checks cover the old version, so nothing
- * merges the new one until the crewmate has fetched it, checked it and
- * declared the repair, and its checks pass (docs/forge.md, "A merge request
- * behind its target").
+ * A task's own change the host reads as behind, still at the approved
+ * version and sourced from the project itself: the only change the app
+ * rebases. Anything else keeps its existing repair path.
  */
-export async function rebasedHandoff(
+export function rebaseEligible(
   forge: Forge,
-  change: ForgeChange,
-  guard: MergeGuard | undefined,
-  boundary: MergeBoundary | undefined,
-): Promise<MergeAttempt> {
-  const head = guard?.head ?? change.headSha;
-  // `mark` true: the last look of the approval, with nothing recorded, since no merge goes out.
-  const refused = guard?.beforeDispatch(head, true) ?? boundary?.beforeDispatch(head, true);
-  // i18n-exempt: served to the crewmate in the merge answer, stays English
-  if (refused) return { ok: false, text: `Cannot merge yet: ${refused}.`, stop: "guidance" };
-  const rebased = await forge.bringUpToDate?.(change, head).catch((caught: unknown) => {
-    if (!(caught instanceof ForgeWriteError) || caught.outcome !== "uncertain") throw caught;
-    return caught;
-  });
-  if (rebased instanceof ForgeWriteError)
-    // The rebase may have run: later attempts only read the branch, never send it again.
-    return {
-      ok: false,
-      // i18n-exempt: served to the crewmate in the merge answer, stays English
-      text: `Cannot merge yet: ${rebased.message}`,
-      problem: rebased.message,
-      noResend: true,
-      stop: "outcome",
-    };
-  // i18n-exempt: served to the crewmate in the merge answer, stays English
-  if (!rebased) return { ok: false, text: "Cannot merge: the host cannot rebase it." };
-  // i18n-exempt: served to the crewmate in the merge answer, stays English
-  const place = forge.place ?? "the host";
-  // i18n-exempt: served to the crewmate in the merge answer, stays English
-  const text = `Cannot merge yet: ${forge.label(change)} was behind the main branch, so ${place} rebased its branch; it is now at ${rebased.headSha}. Fetch that version, check that your checkout holds nothing the host's rebase left out, move your checkout onto it without pushing again, and declare the repair; the merge goes only once its checks pass and the approval covers it.`;
-  return {
-    ok: false,
-    text,
-    // i18n-exempt: served to the crewmate in the merge answer, stays English
-    plain: "it was behind the main branch and has been rebased on the host",
-    stop: "moved",
-  };
+  pull: ForgePull,
+  head: string,
+  own: boolean,
+  repoDir: string | undefined,
+): boolean {
+  return (
+    own &&
+    forge.rebasesBehind === true &&
+    repoDir !== undefined &&
+    pull.readiness === "behind" &&
+    pull.headSha === head &&
+    pull.base !== undefined &&
+    pull.headRepo !== undefined &&
+    !pull.headRepo.startsWith(OTHER_PROJECT)
+  );
 }
 
 /**
- * The host's own HTTP 405 on a merge of a task's own change that it reads as
- * behind, at the version merged: rebased instead. Any other refusal, or a
- * change that moved, is undefined and keeps its ordinary answer.
+ * Rebase a task's own change in a scratch checkout and update its branch
+ * with a lease on the approved version (`leasedRebase`), then hand the new
+ * version to the crewmate. The approval's last look and the attempt it
+ * records come before the write; an outcome that is not known keeps the
+ * attempt (`stop: "outcome"`), so nothing sends the rebase a second time.
+ * The approval and the checks cover the old version: nothing merges the new
+ * one until the crewmate has declared the repair and its checks pass
+ * (docs/forge.md, "A merge request behind its target").
+ *
+ * `recorded` is a merge request that already left under this approval (the
+ * 405 path): its attempt exists, so the look records nothing more.
+ */
+export async function rebasedHandoff(input: {
+  forge: Forge;
+  change: ForgeChange;
+  pull: ForgePull;
+  repoDir: string;
+  recorded: boolean;
+  guard: MergeGuard | undefined;
+  boundary: MergeBoundary | undefined;
+  rebase?: typeof leasedRebase;
+}): Promise<MergeAttempt> {
+  const { forge, change, pull, guard, boundary } = input;
+  const head = guard?.head ?? change.headSha;
+  const earlier = guard?.unresolved?.();
+  // i18n-exempt: served to the crewmate in the merge answer, stays English
+  if (earlier) return { ok: false, text: `Cannot merge yet: ${earlier}.`, stop: "outcome" };
+  const hold = guard?.held?.();
+  // i18n-exempt: served to the crewmate in the merge answer, stays English
+  if (hold) return { ok: false, text: `Cannot merge yet: ${hold}.`, stop: "guidance" };
+  const refused =
+    guard?.beforeDispatch(head, input.recorded) ?? boundary?.beforeDispatch(head, input.recorded);
+  // i18n-exempt: served to the crewmate in the merge answer, stays English
+  if (refused) return { ok: false, text: `Cannot merge yet: ${refused}.`, stop: "guidance" };
+  const label = forge.label(change);
+  try {
+    const rebased = await (input.rebase ?? leasedRebase)({
+      repoDir: input.repoDir,
+      branch: change.branch,
+      base: pull.base as string,
+      expectedHead: head,
+    });
+    // i18n-exempt: served to the crewmate in the merge answer, stays English
+    const text = `Cannot merge yet: ${label} was behind the main branch, so its branch was rebased and updated only because it was still at ${head}; it is now at ${rebased.headSha}. Fetch that version, check that your checkout holds nothing the rebase left out, move your checkout onto it without pushing again, and declare the repair; the merge goes only once its checks pass and the approval covers it.`;
+    return {
+      ok: false,
+      text,
+      // i18n-exempt: served to the crewmate in the merge answer, stays English
+      plain: "it was behind the main branch and has been rebased",
+      stop: "moved",
+      dispatched: true,
+    };
+  } catch (caught) {
+    if (caught instanceof RebaseUncertain)
+      return {
+        ok: false,
+        // i18n-exempt: served to the crewmate in the merge answer, stays English
+        text: `Cannot merge yet: ${caught.message}`,
+        problem: caught.message,
+        stop: "outcome",
+        noResend: true,
+        dispatched: true,
+      };
+    if (caught instanceof RebaseRefused)
+      return {
+        ok: false,
+        // i18n-exempt: served to the crewmate in the merge answer, stays English
+        text: `Cannot merge yet: ${caught.message}. Rebase it in your working copy and push it.`,
+        problem: caught.message,
+        stop: "refused",
+      };
+    throw caught;
+  }
+}
+
+/**
+ * The host's own HTTP 405 on the merge request itself (`ForgeMergeRefusal`,
+ * shared with the 405 recovery of a merge the host cannot take yet), for a
+ * task's own change it reads as behind at the version merged: rebased
+ * instead. Any other refusal, or a change that moved, is undefined and keeps
+ * its ordinary answer.
  */
 export async function rebasedAfter405(
   caught: unknown,
-  forge: Forge,
-  change: ForgeChange,
-  context: { pullOf(forge: Forge, number: number): Promise<ForgePull> },
-  guard: MergeGuard | undefined,
-  boundary: MergeBoundary | undefined,
+  input: {
+    forge: Forge;
+    change: ForgeChange;
+    own: boolean;
+    repoDir: string | undefined;
+    pullOf(forge: Forge, number: number): Promise<ForgePull>;
+    guard: MergeGuard | undefined;
+    boundary: MergeBoundary | undefined;
+    rebase?: typeof leasedRebase;
+  },
 ): Promise<MergeAttempt | undefined> {
-  if (!(caught instanceof ForgeMergeRefusal) || caught.status !== 405 || !forge.bringUpToDate)
-    return undefined;
+  const { forge, change } = input;
+  if (!(caught instanceof ForgeMergeRefusal) || caught.status !== 405) return undefined;
   if (change.number === undefined) return undefined;
-  const pull = await context.pullOf(forge, change.number).catch(() => undefined);
-  if (pull?.readiness !== "behind" || pull.headSha !== change.headSha) return undefined;
-  return rebasedHandoff(forge, change, guard, boundary);
+  const pull = await input.pullOf(forge, change.number).catch(() => undefined);
+  if (!pull || !rebaseEligible(forge, pull, change.headSha, input.own, input.repoDir))
+    return undefined;
+  return rebasedHandoff({
+    forge,
+    change,
+    pull,
+    repoDir: input.repoDir as string,
+    recorded: true,
+    guard: input.guard,
+    boundary: input.boundary,
+    rebase: input.rebase,
+  });
 }

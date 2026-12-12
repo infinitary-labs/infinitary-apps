@@ -77,7 +77,7 @@ import {
   requestAtRepo,
   savedRequestAtRepo,
 } from "./publicationRepo";
-import { rebasedAfter405, rebasedHandoff } from "./rebasedHandoff";
+import { rebasedAfter405, rebasedHandoff, rebaseEligible } from "./rebasedHandoff";
 import { carryPassedReview, taskChangeReader } from "./reviewCarry";
 import { sendForReview } from "./reviewDraftSend";
 import { admittedStack } from "./stackApproval";
@@ -403,8 +403,9 @@ export class ChangeMerge {
     }
     const { change, forge } = checked;
     let dispatched = false;
-    let behindAtPreflight = false;
+    let behindAtPreflight: ForgePull | undefined;
     let ownChange = false;
+    let ownDir: string | undefined;
     try {
       const record = this.options.tasks.get(taskId);
       const target = record?.delivery?.checkTarget;
@@ -413,6 +414,12 @@ export class ChangeMerge {
       // branch can use its working copy to verify the range.
       const own = !fork && change.branch === record?.branch;
       ownChange = own;
+      if (own && record)
+        try {
+          ownDir = this.context.projectDir(record.repoId, record.repoDir);
+        } catch {
+          ownDir = undefined;
+        }
       if (own && record && !record.delivery?.presentation) await this.context.branchHome(record);
       // Another change is read in the project it is in (INF-2510).
       const elsewhere =
@@ -470,8 +477,10 @@ export class ChangeMerge {
         this.checks.observeReview(taskId, pull);
         const kept = this.options.tasks.get(taskId)?.delivery?.pullReview;
         const held = readinessStop(forge, pull, { head }, kept);
-        // An own change behind is rebased on the host after the approval checks.
-        if (held?.stop === "behind" && own && forge.bringUpToDate) behindAtPreflight = true;
+        // An own change behind is rebased after the approval's last look, when
+        // it is still at the approved version and the project's own branch.
+        if (held?.stop === "behind" && rebaseEligible(forge, pull, head, own, ownDir))
+          behindAtPreflight = pull;
         else if (held) return held;
       }
       // The review this merge's own checks read just now, not the one the card
@@ -527,7 +536,17 @@ export class ChangeMerge {
       const way = await wayToSend(forge, publishedChange);
       const held = guard?.held?.();
       if (held) return { ok: false, text: `Cannot merge yet: ${held}.`, stop: "guidance" };
-      if (behindAtPreflight) return rebasedHandoff(forge, publishedChange, guard, boundary);
+      if (behindAtPreflight && ownDir)
+        return rebasedHandoff({
+          forge,
+          change: publishedChange,
+          pull: behindAtPreflight,
+          repoDir: ownDir,
+          recorded: false,
+          guard,
+          boundary,
+          rebase: this.options.rebase,
+        });
       const leaving = atDispatch(
         forge,
         guard,
@@ -566,7 +585,17 @@ export class ChangeMerge {
         };
       }
       const rebased =
-        ownChange && (await rebasedAfter405(caught, forge, change, this.context, guard, boundary));
+        ownChange &&
+        (await rebasedAfter405(caught, {
+          forge,
+          change,
+          own: ownChange,
+          repoDir: ownDir,
+          pullOf: (f, n) => this.context.pullOf(f, n),
+          guard,
+          boundary,
+          rebase: this.options.rebase,
+        }));
       if (rebased) return rebased;
       const message = caught instanceof Error ? caught.message : String(caught);
       const repoId = this.options.tasks.get(taskId)?.repoId;

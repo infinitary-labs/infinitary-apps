@@ -15,6 +15,7 @@ import { changeHostOf, changePageUrl } from "@shared/forgeKinds";
 import { isForkReview, type MergeReview } from "@shared/mergeReview";
 import type { RepoKind } from "@shared/repos";
 import type { TaskPullRequest } from "@shared/tasks";
+import { contributionLinesAt } from "@shared/upstreamChangeLines";
 import type { TaskDelivery, TaskRecord } from "./taskRecords";
 
 /**
@@ -393,6 +394,8 @@ function checksAt(delivery: TaskDelivery, head: string): ChangeChecks | null {
     if (delivery.ciStartedAt !== undefined) checks.startedAt = delivery.ciStartedAt;
     if (delivery.ciFinishedAt !== undefined) checks.finishedAt = delivery.ciFinishedAt;
   }
+  const upstreamLines = contributionLinesAt(delivery, head);
+  if (upstreamLines) checks.upstreamLines = upstreamLines;
   if (delivery.changeLines?.head === head) {
     const { base, added, deleted, at } = delivery.changeLines;
     checks.lines = { base, added, deleted, at };
@@ -649,6 +652,8 @@ function factsFor(
     ...(named && delivery.prUrl ? { prUrl: delivery.prUrl } : {}),
     ...(named && delivery.changeLabel ? { changeLabel: delivery.changeLabel } : {}),
     ...(named && delivery.prBase ? { prBase: delivery.prBase } : {}),
+    ...(named && delivery.contribution ? { contribution: delivery.contribution } : {}),
+    ...(named && delivery.upstreamLines ? { upstreamLines: delivery.upstreamLines } : {}),
     mergeReviews: reviews,
     ...(approval?.target.prNumber === number ? { mergeAuthorization: approval } : {}),
     completionOffers: (delivery.completionOffers ?? []).filter(

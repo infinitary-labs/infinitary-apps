@@ -50,6 +50,7 @@ import {
   reviewWho,
 } from "@shared/pullReview";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
+import { contributionLinesAt, usesGitHubContributionLines } from "@shared/upstreamChangeLines";
 import {
   BATCH_CHECK_WORDS,
   CHECK_WORDS,
@@ -749,21 +750,26 @@ export class SettleFacts {
         draft ? ` · ${saidMark(said("settleChangeDraft"))}` : "",
       );
     }
-    // What the whole offered change adds and deletes (INF-820), read from
-    // git by the host, beside the change it measures: the signed counts in
-    // the open, the words on rest. Shown only while it was read at the
-    // version on offer; an unread change shows nothing, never a zero.
-    // Files the project marks generated are counted apart and named after
-    // the written lines, so a regenerated table neither swells the count nor
-    // hides.
-    const lines = factsDelivery?.changeLines;
+    // GitHub contributions never substitute a local comparison for the numbered request's totals.
+    // Generated local files stay separate so regeneration cannot swell the written-line count.
+    const localLines = factsDelivery?.changeLines;
+    const lines = usesGitHubContributionLines(
+      factsDelivery,
+      scoped?.branch ?? record.branch ?? undefined,
+      record.repoId ? this.options.repos.get(record.repoId)?.host : undefined,
+    )
+      ? contributionLinesAt(factsDelivery, offered)
+      : localLines;
     if (lines && (offered === undefined || lines.head === offered)) {
-      const made = lines.generated;
+      const made = "generated" in lines ? lines.generated : undefined;
+      const shortWords =
+        changeLinesShortWords(lines.added, lines.deleted) +
+        ("files" in lines ? ` · ${saidMark(said("cardFilesAll", { count: lines.files }))}` : "");
       ref(
         "lines",
         made
-          ? `${changeLinesShortWords(lines.added, lines.deleted)} · ${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
-          : changeLinesShortWords(lines.added, lines.deleted),
+          ? `${shortWords} · ${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
+          : shortWords,
         made
           ? `${changeLinesWords(lines.added, lines.deleted)} · ${englishOf(said("settleLinesGeneratedRest", { lines: changeLinesWords(made.added, made.deleted) }))}`
           : changeLinesWords(lines.added, lines.deleted),
@@ -772,11 +778,13 @@ export class SettleFacts {
     // What merging changes in the repository's own rules (docs/project-files.md,
     // "On a merge card"), from the paths the same reading found.
     const filesLine =
-      part === "whole" && lines?.projectFiles && (offered === undefined || lines.head === offered)
+      part === "whole" &&
+      localLines?.projectFiles &&
+      (offered === undefined || localLines.head === offered)
         ? this.projectFilesLine(
             record.repoId ?? undefined,
-            lines.projectFiles,
-            lines.projectSettings ?? [],
+            localLines.projectFiles,
+            localLines.projectSettings ?? [],
           )
         : "";
     if (!scoped) this.readChangeLines(record);
@@ -809,7 +817,7 @@ export class SettleFacts {
   /**
    * When a card targets a change other than the task's current one (issue #619),
    * build a scoped delivery view from that change's own `ChangeRecord`, omitting
-   * current-only facts such as line counts. Returns undefined when `target` is
+   * current-only facts such as local line counts. Returns undefined when `target` is
    * already the task's current change.
    */
   private resolveNonCurrentTarget(
@@ -961,7 +969,7 @@ export class SettleFacts {
       });
     })()
       .catch(() => {
-        // An unreadable change keeps no reading: the strip shows no Lines cell.
+        // A failed local read leaves any matching upstream reading independent.
       })
       .finally(() => {
         this.readingLines.delete(record.id);
@@ -1112,6 +1120,9 @@ function nonCurrentDelivery(
       ...(prUrl ? { prUrl } : {}),
       ...(changeLabel ? { changeLabel } : {}),
       ...(headSha ? { headSha } : {}),
+      ...(change?.base ? { prBase: change.base } : {}),
+      ...(record.delivery?.contribution ? { contribution: record.delivery.contribution } : {}),
+      ...(checks?.upstreamLines ? { upstreamLines: checks.upstreamLines } : {}),
       ...(checks?.state ? { ci: checks.state } : {}),
       ...(checks?.snapshot ? { checks: checks.snapshot } : {}),
       ...(checks?.at !== undefined

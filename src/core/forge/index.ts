@@ -89,6 +89,7 @@ export {
   ForgeError,
   ForgeMergeUnconfirmed,
   ForgeMovedError,
+  ForgeStatusError,
   ForgeWriteError,
   isFullCommitId,
   isRedCheckState,

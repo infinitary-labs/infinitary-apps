@@ -146,6 +146,13 @@ describe("the review record at the end of a published story", () => {
       ).toMatchObject({ revision: story.revision });
       expect(call).not.toHaveBeenCalled();
       expect(checked).not.toContain("publish the crew's story in a comment");
+
+      // A numbered check can also select a stranger's fork on the same upstream task.
+      const foreign = { ...pull, number: 25, headRepo: "another/y", headRepoId: 100 };
+      Object.assign(at.forge, { pull: async () => foreign });
+      const warning = await at.service.checkTool.checkForCrew(task.id, { pull: foreign.number });
+      expect(warning).toContain("Read its code before running it");
+      expect(warning).not.toContain("publish the crew's story in a comment");
     },
   );
 });

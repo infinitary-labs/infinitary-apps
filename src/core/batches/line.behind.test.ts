@@ -170,21 +170,33 @@ describe("a change in line names the task out of the line it waits behind", () =
       home.heard.taskNotes.filter((note) => note.taskId === BUILT.taskId).map((note) => note.text);
     const formedWithout =
       "A new batch formed without this change. Waiting for INF-11625, which is not in line: its checks have not all passed. No batch carries this change until that task's change is back in line or that task closes.";
+    const third: BatchChange = {
+      ...OTHER,
+      taskId: "task-12316",
+      branch: "inf/settings-row-label",
+      head: "b".repeat(40),
+      at: 4_500,
+    };
     home.approve(BUILT);
     home.approve(OTHER);
+    home.approve(third);
     await home.pass();
-    expect(home.members()).toEqual([OTHER.taskId]);
+    expect(home.members()).toEqual([OTHER.taskId, third.taskId]);
     expect(notes()).toEqual([formedWithout]);
-    // The same batch read again forms nothing new.
+    // One change leaving combines the same batch again: no new batch formed, so no second note.
+    const first = home.open();
+    await home.batches.withdraw(REPO, third.taskId);
     await home.pass();
+    expect(home.open()).toMatchObject({ number: first.number, branch: first.branch });
+    expect(home.members()).toEqual([OTHER.taskId]);
     expect(notes()).toEqual([formedWithout]);
     home.host.report([passed("build")]);
     home.host.ready("clean");
     await home.pass();
     expect(home.place(OTHER)).toMatchObject({ state: "merged" });
-    home.approve({ ...OTHER, taskId: "task-12316", head: "f".repeat(40), at: 6_000 });
+    home.approve({ ...third, head: "c".repeat(40), at: 6_000 });
     await home.pass();
-    expect(home.members()).toEqual(["task-12316"]);
+    expect(home.members()).toEqual([third.taskId]);
     expect(notes()).toEqual([formedWithout, formedWithout]);
   });
 });

@@ -355,6 +355,7 @@ function openCallsText(calls: readonly OpenCallFact[] | undefined): string {
 
 function minutesWords(ms: number): string {
   const minutes = Math.max(1, Math.round(ms / 60_000));
+  // i18n-exempt: a wake served to the first mate, not shown to a person
   return minutes === 1 ? "1 minute" : `${minutes} minutes`;
 }
 
@@ -372,10 +373,12 @@ function workText(work: TaskWork | undefined): string {
       : "None of its programs is running now.",
   ];
   if (work.cpuCores !== undefined)
+    // i18n-exempt: a wake served to the first mate, not shown to a person
     parts.push(
       `They used ${work.cpuCores.toFixed(2)} of a core over the last ${minutesWords(work.windowMs)}.`,
     );
   if (work.lastEnded)
+    // i18n-exempt: a wake served to the first mate, not shown to a person
     parts.push(
       `The last program to end was ${work.lastEnded.name}, ${minutesWords(work.lastEnded.agoMs)} ago, after ${minutesWords(work.lastEnded.livedMs)} of running.`,
     );

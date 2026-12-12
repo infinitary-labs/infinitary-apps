@@ -3244,6 +3244,7 @@
     <string name="panelChangeStartAtLogin">Start at login</string>
     <string name="panelChangeSummaryPoint">When long conversations are summarized</string>
     <string name="panelChangeTheme">Theme</string>
+    <string name="panelChangeTimeFormat">Time format</string>
     <string name="panelChangeUpdateChannel">Which updates you get</string>
     <string name="panelChangeUpdateCheck">Check for updates</string>
     <string name="panelChangeUsageUnit">How usage is counted</string>
@@ -5015,6 +5016,11 @@
     <string name="settingsAppearanceThemeOwnRemoveNamed">Remove %1$s</string>
     <string name="settingsAppearanceThemeYours">Yours</string>
     <string name="settingsAppearanceThemeYoursNote">Your own themes are on every computer. Removing one takes it off all of them, and a computer wearing it goes back to Dark or Light.</string>
+    <string name="settingsAppearanceTimeFormat">Time format</string>
+    <string name="settingsAppearanceTimeFormat12">12-hour</string>
+    <string name="settingsAppearanceTimeFormat24">24-hour</string>
+    <string name="settingsAppearanceTimeFormatComputer">Follow this computer</string>
+    <string name="settingsAppearanceTimeFormatDescription">Choose the clock every time in the app is written on.</string>
     <string name="settingsAppearanceWash">Window wash</string>
     <string name="settingsAppearanceWashDescription">How much of the theme color covers the blurred background. 40%% is the default.</string>
     <string name="settingsAppearanceWashValue">%1$s%% opacity</string>

@@ -70,6 +70,7 @@
   "panelChangeStartAtLogin": "登入時啟動",
   "panelChangeSummaryPoint": "長對話何時摘要",
   "panelChangeTheme": "主題",
+  "panelChangeTimeFormat": "時間格式",
   "panelChangeUpdateChannel": "接收哪些更新",
   "panelChangeUpdateCheck": "檢查更新",
   "panelChangeUsageUnit": "用量的計量方式",

@@ -77,14 +77,66 @@ export function setComputerLocale(tag: string | null | undefined): void {
   computerLocale = readableLocale(tag);
 }
 
+/** The clock the captain chose in Appearance; none follows the computer's locale. */
+export type TimeFormat = "24h" | "12h";
+
+let timeFormat: TimeFormat | undefined;
+
+const timeFormatListeners = new Set<() => void>();
+
+/**
+ * Sets the clock every time this process writes uses; undefined follows the
+ * computer's locale. A listener hears a change, so a window draws what it
+ * wrote with the old clock again.
+ */
+export function setTimeFormat(choice: TimeFormat | undefined): void {
+  if (choice === timeFormat) return;
+  timeFormat = choice;
+  for (const listener of timeFormatListeners) listener();
+}
+
+export function onTimeFormatChange(listener: () => void): () => void {
+  timeFormatListeners.add(listener);
+  return () => timeFormatListeners.delete(listener);
+}
+
+export function currentTimeFormat(): TimeFormat | undefined {
+  return timeFormat;
+}
+
+/**
+ * `tag` with the chosen clock as its `-u-hc-` hour-cycle extension, so every
+ * date-time call that names the locale, and a frame that reads its
+ * `data-locale`, writes that clock with no option of its own. A call that
+ * names `hour12` or `hourCycle` itself still wins.
+ */
+function withHourCycle(tag: string | undefined): string | undefined {
+  if (timeFormat === undefined) return tag;
+  const base = tag ?? new Intl.DateTimeFormat().resolvedOptions().locale;
+  try {
+    return new Intl.Locale(base, { hourCycle: timeFormat === "24h" ? "h23" : "h12" }).toString();
+  } catch {
+    return tag;
+  }
+}
+
 /**
  * The locale for dates and times written in the computer's own forms
  * (docs/i18n.md, "Dates and times"): in English the computer's own
  * preferred locale, named explicitly, since the packaged Mac app keeps only
  * the shipped languages' folders and the runtime's own default would fall
  * back to US forms; undefined when none was set; and the chosen language's
- * tag otherwise. `tag` names another language than the process's own.
+ * tag otherwise. `tag` names another language than the process's own. The
+ * chosen time format (`setTimeFormat`) rides along as its hour cycle.
  */
 export function regionalLocale(tag: string = language): string | undefined {
-  return tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag);
+  return withHourCycle(tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag));
+}
+
+/** Whether the clock this process writes counts 24 hours: the chosen format, else the computer's locale's own. */
+export function usesTwentyFourHours(): boolean {
+  if (timeFormat !== undefined) return timeFormat === "24h";
+  const cycle = new Intl.DateTimeFormat(regionalLocale(), { hour: "numeric" }).resolvedOptions()
+    .hourCycle;
+  return cycle === "h23" || cycle === "h24";
 }

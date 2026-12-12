@@ -2794,6 +2794,7 @@
 "panelChangeStartAtLogin" = "Ouvrir à la connexion";
 "panelChangeSummaryPoint" = "Quand les longues conversations sont résumées";
 "panelChangeTheme" = "Thème";
+"panelChangeTimeFormat" = "Format de l'heure";
 "panelChangeUpdateChannel" = "Les mises à jour que vous recevez";
 "panelChangeUpdateCheck" = "Rechercher des mises à jour";
 "panelChangeUsageUnit" = "L’unité d’utilisation";
@@ -4257,6 +4258,11 @@
 "settingsAppearanceThemeOwnRemoveNamed" = "Supprimer %1$@";
 "settingsAppearanceThemeYours" = "Les vôtres";
 "settingsAppearanceThemeYoursNote" = "Vos thèmes à vous sont sur tous vos ordinateurs. En supprimer un le supprime de tous, et un ordinateur qui le porte revient à Sombre ou Clair.";
+"settingsAppearanceTimeFormat" = "Format de l'heure";
+"settingsAppearanceTimeFormat12" = "12 heures";
+"settingsAppearanceTimeFormat24" = "24 heures";
+"settingsAppearanceTimeFormatComputer" = "Suivre cet ordinateur";
+"settingsAppearanceTimeFormatDescription" = "Choisissez l'horloge sur laquelle toutes les heures de l'app sont écrites.";
 "settingsAppearanceWash" = "Voile de la fenêtre";
 "settingsAppearanceWashDescription" = "La part de la couleur du thème qui couvre l’arrière-plan flou. 40 %% est la valeur par défaut.";
 "settingsAppearanceWashValue" = "%1$@ %% d’opacité";

@@ -489,6 +489,11 @@ The appearance it hands a view carries `cardView` only for a view whose hello li
 Showing the views side by side on wide windows (`docs/renderer.md`, "Side-by-side views") is the `side-by-side-views` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows one view.
 The appearance it hands a view carries `sideBySideViews` only for a view whose hello lists the `side-by-side-views` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
+## Time format
+
+The clock the captain chose (`docs/i18n.md`, "Dates and times") is the `time-format` settings row, written only while a clock is chosen, so a profile with nothing chosen needs no migration and an older build ignores the row and follows the computer's locale.
+The appearance it hands a view carries `timeFormat` only for a view whose hello lists the `time-format` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+
 ## Sizes below 100%
 
 Size's 80% and 90% (`docs/renderer.md`, "Whole-window size") live in the `smaller-size` settings row, written only while the size is below 100%, while the `appearance` row keeps 100%.

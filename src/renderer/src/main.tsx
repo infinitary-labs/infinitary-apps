@@ -1,3 +1,4 @@
+import { setTimeFormat } from "@shared/i18n/current";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { followAmbientMusic } from "./ambient/ambient";
@@ -71,6 +72,12 @@ void Promise.all([hydratePreferences(), documentLanguage()]).then(async ([, comp
         if (state.language !== previous.language) void listener();
       }),
   );
+  // The chosen clock writes every time the window words, before the first
+  // paint and after each change (docs/i18n.md, "Dates and times").
+  setTimeFormat(useShellStore.getState().timeFormat ?? undefined);
+  useShellStore.subscribe((state, previous) => {
+    if (state.timeFormat !== previous.timeFormat) setTimeFormat(state.timeFormat ?? undefined);
+  });
   // The chosen fonts, set on the document before the first paint and
   // followed after (docs/fonts.md).
   followFonts(

@@ -7,6 +7,7 @@ import {
   type Appearance,
   crewGroupingSchema,
   defaultCardSizeSchema,
+  timeFormatSchema,
   uiSizeSchema,
   washStrengthSchema,
 } from "./preferences";
@@ -15,6 +16,7 @@ import {
   crewModelNamesValue,
   sideBySideValue,
   sizeValue,
+  timeFormatValue,
   washValue,
 } from "./settingValues";
 import { DEFAULT_USAGE_UNIT, usageUnitSchema } from "./usage";
@@ -172,6 +174,30 @@ export const appearanceLines = {
     },
     readValue: (current) => ({ language: (current as Appearance).language ?? null }),
     done: (v) => `language ${v.language ?? "default"}`,
+  },
+  "time-format": {
+    fields: ["timeFormat"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ format: timeFormatSchema.nullable() }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "The clock the app writes times on, when asked: 24h or 12h, or null to follow the computer's locale (the default). It changes only how times read in the app's own screens and panels, never any saved time.",
+    // No format follows the computer: the core removes the saved choice.
+    toRequest: (v, current) => {
+      const { timeFormat: _was, ...rest } = current as Appearance;
+      return [v.format === null ? rest : { ...rest, timeFormat: v.format }];
+    },
+    readValue: timeFormatValue,
+    done: (v) =>
+      `${m.settingsAppearanceTimeFormat()}: ${
+        v.format === "24h"
+          ? m.settingsAppearanceTimeFormat24()
+          : v.format === "12h"
+            ? m.settingsAppearanceTimeFormat12()
+            : m.settingsAppearanceTimeFormatComputer()
+      }`,
   },
   "usage-unit": {
     fields: ["usageUnit"],

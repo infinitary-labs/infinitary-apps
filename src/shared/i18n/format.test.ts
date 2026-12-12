@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { currentDirection, setCurrentLanguage } from "./current.ts";
+import { clockTime } from "../quota.ts";
+import {
+  currentDirection,
+  setComputerLocale,
+  setCurrentLanguage,
+  setTimeFormat,
+} from "./current.ts";
 import {
   formatDate,
   formatDateTime,
@@ -32,6 +38,47 @@ describe("in English", () => {
     expect(formatTime(AT)).toBe(new Date(AT).toLocaleTimeString());
     expect(formatDateTime(AT)).toBe(new Date(AT).toLocaleString());
     expect(formatLanguageDate(AT, options)).toBe(new Date(AT).toLocaleDateString("en-US", options));
+  });
+});
+
+// The captain's ask (24-hour times everywhere, Automation and Weekly limits
+// included): the chosen clock decides every time the helpers and the
+// allowance words write, and following the computer leaves the locale's own.
+describe("the chosen time format", () => {
+  const evening = new Date(2026, 10, 11, 18, 5).getTime();
+  const afternoon = new Date(2026, 10, 11, 14, 0).getTime();
+
+  afterEach(() => {
+    setTimeFormat(undefined);
+    setComputerLocale(undefined);
+  });
+
+  it("writes 24-hour times when chosen, whatever the computer's locale", () => {
+    setComputerLocale("en-US");
+    setTimeFormat("24h");
+    expect(formatTime(evening, { hour: "2-digit", minute: "2-digit" })).toBe("18:05");
+    expect(clockTime(evening)).toBe("18:05");
+    expect(clockTime(afternoon)).toBe("14:00");
+  });
+
+  it("writes 12-hour times when chosen, even on a 24-hour locale", () => {
+    setComputerLocale("sk-SK");
+    setTimeFormat("12h");
+    expect(formatTime(evening, { hour: "numeric", minute: "2-digit" })).toMatch(/^6:05\s?PM$/i);
+    expect(clockTime(evening)).toBe("6:05pm");
+    expect(clockTime(afternoon)).toBe("2pm");
+  });
+
+  it("follows the computer's locale when none is chosen", () => {
+    setComputerLocale("en-US");
+    expect(clockTime(evening)).toBe("6:05pm");
+    setComputerLocale("sk-SK");
+    expect(clockTime(evening)).toBe("18:05");
+  });
+
+  it("lets a call that names its own clock keep it", () => {
+    setTimeFormat("24h");
+    expect(formatTime(evening, { hour: "numeric", hour12: true })).toMatch(/PM/i);
   });
 });
 

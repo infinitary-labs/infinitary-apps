@@ -77,6 +77,7 @@ import {
   personalPanelsSchema,
   splitSize,
   themeSchema,
+  timeFormatSchema,
 } from "@shared/preferences";
 import {
   type PiModelRefView,
@@ -163,6 +164,8 @@ const cardMaximizeRowSchema = z.strictObject({
 
 /** The `language` row: the language the captain chose (docs/i18n.md, "The language choice"). */
 const languageRowSchema = z.strictObject({ language: languageChoiceSchema });
+/** The `time-format` row: the clock the captain chose, kept only while one is chosen. */
+const timeFormatRowSchema = z.strictObject({ format: timeFormatSchema });
 
 /** The `usage-wrapped` row: the Wrapped view's last options (docs/usage.md, "Wrapped"). */
 const usageWrappedRowSchema = z.strictObject({ choices: usageWrappedSavedSchema });
@@ -576,6 +579,7 @@ export class SettingsStore {
     }
     const maximize = cardMaximizeRowSchema.safeParse(this.get("card-maximize"));
     const language = languageRowSchema.safeParse(this.get("language"));
+    const timeFormat = timeFormatRowSchema.safeParse(this.get("time-format"));
     const fonts = fontsRowSchema.safeParse(this.get("fonts"));
     const wrapped = usageWrappedRowSchema.safeParse(this.get("usage-wrapped"));
     const opened = usageWrappedOpenedRowSchema.safeParse(this.get("usage-wrapped-opened"));
@@ -593,6 +597,7 @@ export class SettingsStore {
         ? { keepCardsMaximized: maximize.data.keep, cardsMaximized: maximize.data.maximized }
         : {}),
       ...(language.success ? { language: language.data.language } : {}),
+      ...(timeFormat.success ? { timeFormat: timeFormat.data.format } : {}),
       ...(fonts.success && Object.keys(fonts.data.fonts).length > 0
         ? { fonts: fonts.data.fonts }
         : {}),
@@ -625,7 +630,8 @@ export class SettingsStore {
    * them keeps the saved ones. The language goes to its own row too
    * (`language`), and a look without it follows the computer again: the
    * window always writes the whole look, so a missing language is the
-   * captain's choice to follow the computer. The fonts go to their own row
+   * captain's choice to follow the computer. The time format goes to its own
+   * row (`time-format`) the same way. The fonts go to their own row
    * (`fonts`) the same way, and a look without them takes Infinitary's own.
    * The ambient music's switch and volume go to their own row
    * (`ambient-music`), and a look without them keeps the saved ones; its
@@ -650,6 +656,7 @@ export class SettingsStore {
   setAppearance(appearance: Appearance): void {
     const {
       language: _saved,
+      timeFormat: _savedTimeFormat,
       fonts: _savedFonts,
       colorTheme: _savedColorTheme,
       ...was
@@ -658,6 +665,7 @@ export class SettingsStore {
       keepCardsMaximized,
       cardsMaximized,
       language,
+      timeFormat,
       fonts,
       ambientMusic,
       ambientPaused: _paused,
@@ -702,6 +710,8 @@ export class SettingsStore {
     else this.set("color-theme", { theme: colorTheme, base: look.theme });
     if (language === undefined) this.remove("language");
     else this.set("language", { language });
+    if (timeFormat === undefined) this.remove("time-format");
+    else this.set("time-format", { format: timeFormat });
     if (fonts === undefined || Object.keys(fonts).length === 0) this.remove("fonts");
     else this.set("fonts", { fonts });
     if (size.below === undefined) this.remove("smaller-size");

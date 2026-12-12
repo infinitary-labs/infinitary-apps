@@ -196,6 +196,7 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     title: m.settingsAppearanceKeepMaximized,
   },
   { section: "appearance", item: "side-by-side-views", title: m.settingsAppearanceSideBySide },
+  { section: "appearance", item: "time-format", title: m.settingsAppearanceTimeFormat },
   { section: "appearance", item: "crew-model-names", title: m.settingsAppearanceCrewModelNames },
   {
     section: "appearance",

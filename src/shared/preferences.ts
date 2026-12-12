@@ -94,6 +94,13 @@ export const languageChoiceSchema = z
   .max(35)
   .regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
 
+/**
+ * The clock every time is written on (docs/i18n.md, "Dates and times"); none
+ * follows the computer's locale.
+ */
+export const timeFormatSchema = z.enum(["24h", "12h"]);
+export type TimeFormat = z.infer<typeof timeFormatSchema>;
+
 /** How loud the ambient music plays, in whole percent. */
 export const ambientVolumeSchema = z.number().int().min(0).max(100);
 export const DEFAULT_AMBIENT_VOLUME = 40;
@@ -246,6 +253,12 @@ export const appearanceSchema = z.strictObject({
    * cards maximized, so an older build never meets it.
    */
   language: languageChoiceSchema.optional(),
+  /**
+   * The clock times are written on, 24-hour or 12-hour; missing follows the
+   * computer's locale. The core keeps it in a row of its own, so an older
+   * build never meets it.
+   */
+  timeFormat: timeFormatSchema.optional(),
   /**
    * The fonts the app, what the crew writes and code are written in
    * (docs/fonts.md); missing means Infinitary's own. The core keeps them in a

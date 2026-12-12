@@ -2794,6 +2794,7 @@
 "panelChangeStartAtLogin" = "Start at login";
 "panelChangeSummaryPoint" = "When long conversations are summarized";
 "panelChangeTheme" = "Theme";
+"panelChangeTimeFormat" = "Time format";
 "panelChangeUpdateChannel" = "Which updates you get";
 "panelChangeUpdateCheck" = "Check for updates";
 "panelChangeUsageUnit" = "How usage is counted";
@@ -4257,6 +4258,11 @@
 "settingsAppearanceThemeOwnRemoveNamed" = "Remove %1$@";
 "settingsAppearanceThemeYours" = "Yours";
 "settingsAppearanceThemeYoursNote" = "Your own themes are on every computer. Removing one takes it off all of them, and a computer wearing it goes back to Dark or Light.";
+"settingsAppearanceTimeFormat" = "Time format";
+"settingsAppearanceTimeFormat12" = "12-hour";
+"settingsAppearanceTimeFormat24" = "24-hour";
+"settingsAppearanceTimeFormatComputer" = "Follow this computer";
+"settingsAppearanceTimeFormatDescription" = "Choose the clock every time in the app is written on.";
 "settingsAppearanceWash" = "Window wash";
 "settingsAppearanceWashDescription" = "How much of the theme color covers the blurred background. 40%% is the default.";
 "settingsAppearanceWashValue" = "%1$@%% opacity";

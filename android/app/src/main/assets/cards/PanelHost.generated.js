@@ -6539,6 +6539,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crew-model-names": true,
     "crew-grouping": true,
     "side-by-side-views": true,
+    "time-format": true,
     "ambient-music": true,
     // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
     "ambient-own-style": true,
@@ -6713,8 +6714,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return languageFormatTag(language);
   }
   let computerLocale;
+  function withHourCycle(tag) {
+    return tag;
+  }
   function regionalLocale(tag = language) {
-    return tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag);
+    return withHourCycle(tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag));
   }
   function formatNumber(value, options) {
     return value.toLocaleString(languageLocale(), options);
@@ -86395,6 +86399,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Theme`;
   }
+  function panelChangeTimeFormat() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنسيق الوقت`;
+      case "de":
+        return `Zeitformat`;
+      case "es":
+        return `Formato de hora`;
+      case "fr":
+        return `Format de l'heure`;
+      case "ja":
+        return `時刻の形式`;
+      case "ko":
+        return `시간 형식`;
+      case "pt-BR":
+        return `Formato de hora`;
+      case "ru":
+        return `Формат времени`;
+      case "vi":
+        return `Định dạng giờ`;
+      case "zh-Hans":
+        return `时间格式`;
+      case "zh-Hant":
+        return `時間格式`;
+      case "en-XA":
+        return `[Ţîɱé ƒöŕɱáţ ~~~~]`;
+      case "ar-XB":
+        return `‮Time format‬`;
+    }
+    return `Time format`;
+  }
   function panelChangeUpdateChannel() {
     switch (currentLanguage()) {
       case "ar":
@@ -114348,6 +114383,161 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your own themes are on every computer. Removing one takes it off all of them, and a computer wearing it goes back to Dark or Light.‬`;
     }
     return `Your own themes are on every computer. Removing one takes it off all of them, and a computer wearing it goes back to Dark or Light.`;
+  }
+  function settingsAppearanceTimeFormat() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنسيق الوقت`;
+      case "de":
+        return `Zeitformat`;
+      case "es":
+        return `Formato de hora`;
+      case "fr":
+        return `Format de l'heure`;
+      case "ja":
+        return `時刻の形式`;
+      case "ko":
+        return `시간 형식`;
+      case "pt-BR":
+        return `Formato de hora`;
+      case "ru":
+        return `Формат времени`;
+      case "vi":
+        return `Định dạng giờ`;
+      case "zh-Hans":
+        return `时间格式`;
+      case "zh-Hant":
+        return `時間格式`;
+      case "en-XA":
+        return `[Ţîɱé ƒöŕɱáţ ~~~~]`;
+      case "ar-XB":
+        return `‮Time format‬`;
+    }
+    return `Time format`;
+  }
+  function settingsAppearanceTimeFormat12() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `12 ساعة`;
+      case "de":
+        return `12 Stunden`;
+      case "es":
+        return `12 horas`;
+      case "fr":
+        return `12 heures`;
+      case "ja":
+        return `12時間制`;
+      case "ko":
+        return `12시간제`;
+      case "pt-BR":
+        return `12 horas`;
+      case "ru":
+        return `12-часовой`;
+      case "vi":
+        return `12 giờ`;
+      case "zh-Hans":
+        return `12 小时制`;
+      case "zh-Hant":
+        return `12 小時制`;
+      case "en-XA":
+        return `[12-ĥöûŕ ~~~]`;
+      case "ar-XB":
+        return `‮12-hour‬`;
+    }
+    return `12-hour`;
+  }
+  function settingsAppearanceTimeFormat24() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `24 ساعة`;
+      case "de":
+        return `24 Stunden`;
+      case "es":
+        return `24 horas`;
+      case "fr":
+        return `24 heures`;
+      case "ja":
+        return `24時間制`;
+      case "ko":
+        return `24시간제`;
+      case "pt-BR":
+        return `24 horas`;
+      case "ru":
+        return `24-часовой`;
+      case "vi":
+        return `24 giờ`;
+      case "zh-Hans":
+        return `24 小时制`;
+      case "zh-Hant":
+        return `24 小時制`;
+      case "en-XA":
+        return `[24-ĥöûŕ ~~~]`;
+      case "ar-XB":
+        return `‮24-hour‬`;
+    }
+    return `24-hour`;
+  }
+  function settingsAppearanceTimeFormatComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتباع هذا الكمبيوتر`;
+      case "de":
+        return `Diesem Computer folgen`;
+      case "es":
+        return `Seguir este equipo`;
+      case "fr":
+        return `Suivre cet ordinateur`;
+      case "ja":
+        return `このコンピュータに従う`;
+      case "ko":
+        return `이 컴퓨터를 따름`;
+      case "pt-BR":
+        return `Seguir este computador`;
+      case "ru":
+        return `Как на этом компьютере`;
+      case "vi":
+        return `Theo máy tính này`;
+      case "zh-Hans":
+        return `跟随此电脑`;
+      case "zh-Hant":
+        return `跟隨此電腦`;
+      case "en-XA":
+        return `[Ƒöļļöŵ ţĥîš çöɱþûţéŕ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Follow this computer‬`;
+    }
+    return `Follow this computer`;
+  }
+  function settingsAppearanceTimeFormatDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر نظام الساعة الذي تُكتب به كل الأوقات في التطبيق.`;
+      case "de":
+        return `Wähle die Uhr, nach der alle Zeiten in der App geschrieben werden.`;
+      case "es":
+        return `Elige el reloj con el que la app escribe todas las horas.`;
+      case "fr":
+        return `Choisissez l'horloge sur laquelle toutes les heures de l'app sont écrites.`;
+      case "ja":
+        return `アプリ内のすべての時刻の表記方法を選びます。`;
+      case "ko":
+        return `앱에서 모든 시간을 표시하는 시계 방식을 선택하세요.`;
+      case "pt-BR":
+        return `Escolha o relógio em que todas as horas do app são escritas.`;
+      case "ru":
+        return `Выберите, в каком формате приложение показывает всё время.`;
+      case "vi":
+        return `Chọn kiểu đồng hồ để ứng dụng hiển thị mọi thời gian.`;
+      case "zh-Hans":
+        return `选择应用中所有时间使用的时钟制式。`;
+      case "zh-Hant":
+        return `選擇應用程式中所有時間使用的時鐘制式。`;
+      case "en-XA":
+        return `[Çĥööšé ţĥé çļöçķ éṽéŕý ţîɱé îñ ţĥé áþþ îš ŵŕîţţéñ öñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choose the clock every time in the app is written on.‬`;
+    }
+    return `Choose the clock every time in the app is written on.`;
   }
   function settingsAppearanceWash() {
     switch (currentLanguage()) {
@@ -214056,6 +214246,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeStartAtLogin,
     panelChangeSummaryPoint,
     panelChangeTheme,
+    panelChangeTimeFormat,
     panelChangeUpdateChannel,
     panelChangeUpdateCheck,
     panelChangeUsageUnit,
@@ -214825,6 +215016,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceThemeOwnRemoveNamed,
     settingsAppearanceThemeYours,
     settingsAppearanceThemeYoursNote,
+    settingsAppearanceTimeFormat,
+    settingsAppearanceTimeFormat12,
+    settingsAppearanceTimeFormat24,
+    settingsAppearanceTimeFormatComputer,
+    settingsAppearanceTimeFormatDescription,
     settingsAppearanceWash,
     settingsAppearanceWashDescription,
     settingsAppearanceWashValue,
@@ -220143,6 +220339,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeStartAtLogin": [],
     "panelChangeSummaryPoint": [],
     "panelChangeTheme": [],
+    "panelChangeTimeFormat": [],
     "panelChangeUpdateChannel": [],
     "panelChangeUpdateCheck": [],
     "panelChangeUsageUnit": [],
@@ -220912,6 +221109,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceThemeOwnRemoveNamed": ["name"],
     "settingsAppearanceThemeYours": [],
     "settingsAppearanceThemeYoursNote": [],
+    "settingsAppearanceTimeFormat": [],
+    "settingsAppearanceTimeFormat12": [],
+    "settingsAppearanceTimeFormat24": [],
+    "settingsAppearanceTimeFormatComputer": [],
+    "settingsAppearanceTimeFormatDescription": [],
     "settingsAppearanceWash": [],
     "settingsAppearanceWashDescription": [],
     "settingsAppearanceWashValue": ["percent"],

@@ -2794,6 +2794,7 @@
 "panelChangeStartAtLogin" = "登录时启动";
 "panelChangeSummaryPoint" = "长对话何时总结";
 "panelChangeTheme" = "主题";
+"panelChangeTimeFormat" = "时间格式";
 "panelChangeUpdateChannel" = "接收哪些更新";
 "panelChangeUpdateCheck" = "检查更新";
 "panelChangeUsageUnit" = "用量的计量方式";
@@ -4257,6 +4258,11 @@
 "settingsAppearanceThemeOwnRemoveNamed" = "移除 %1$@";
 "settingsAppearanceThemeYours" = "你的";
 "settingsAppearanceThemeYoursNote" = "你自己的主题在每台电脑上都有。移除一个会从所有电脑上移除它，正在使用它的电脑会回到深色或浅色。";
+"settingsAppearanceTimeFormat" = "时间格式";
+"settingsAppearanceTimeFormat12" = "12 小时制";
+"settingsAppearanceTimeFormat24" = "24 小时制";
+"settingsAppearanceTimeFormatComputer" = "跟随此电脑";
+"settingsAppearanceTimeFormatDescription" = "选择应用中所有时间使用的时钟制式。";
 "settingsAppearanceWash" = "窗口底色";
 "settingsAppearanceWashDescription" = "主题颜色覆盖模糊背景的程度。默认为 40%%。";
 "settingsAppearanceWashValue" = "%1$@%% 不透明度";

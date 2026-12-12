@@ -31,6 +31,55 @@ const NO_CHOICE = "";
  */
 const STEP_KEYS = new Set(["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
 
+/** Whether the time format control held the focus when it applied a choice, so the window drawn again takes it back. */
+let timeFormatHadFocus = false;
+
+/**
+ * The time format row (docs/i18n.md, "Dates and times"): follow the computer's
+ * locale, or write every time on a 24-hour or a 12-hour clock. A change draws
+ * the window again so each time already shown is written anew.
+ */
+function TimeFormatRow() {
+  const timeFormat = useShellStore((s) => s.timeFormat);
+  const setTimeFormat = useShellStore((s) => s.setTimeFormat);
+  const error = useShellStore((s) =>
+    s.appearanceError?.choice === "timeFormat" ? s.appearanceError.message : null,
+  );
+  const row = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!timeFormatHadFocus) return;
+    timeFormatHadFocus = false;
+    row.current?.querySelector<HTMLInputElement>("input[type=radio]:checked")?.focus();
+  }, []);
+  return (
+    <div ref={row}>
+      <SettingRow
+        id="time-format"
+        error={error}
+        title={m.settingsAppearanceTimeFormat()}
+        description={m.settingsAppearanceTimeFormatDescription()}
+        control={
+          <GroupedPills
+            name={m.settingsAppearanceTimeFormat()}
+            htmlName="time-format"
+            value={timeFormat ?? "computer"}
+            options={[
+              { value: "computer", label: m.settingsAppearanceTimeFormatComputer() },
+              { value: "24h", label: m.settingsAppearanceTimeFormat24() },
+              { value: "12h", label: m.settingsAppearanceTimeFormat12() },
+            ]}
+            onChange={(next) => {
+              timeFormatHadFocus = row.current?.contains(document.activeElement) ?? false;
+              useShellStore.setState({ settingsSection: "appearance" });
+              setTimeFormat(next === "computer" ? null : next);
+            }}
+          />
+        }
+      />
+    </div>
+  );
+}
+
 /**
  * The language row (docs/i18n.md, "The language choice"): the default
  * language, or one of the catalog's languages, each named in its own words.
@@ -329,6 +378,7 @@ export function AppearanceTab() {
           detail={<ThemeTiles />}
           control={null}
         />
+        <TimeFormatRow />
         {/* Below the rows above, so they stay on screen in the smallest window. */}
         <FontRows />
         {/* Last, so the rows above stay on screen in the smallest window. */}

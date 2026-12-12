@@ -2911,6 +2911,7 @@ public enum PhoneMessages {
     public static func `panelChangeStartAtLogin`() -> String { PhoneWords.format("panelChangeStartAtLogin", []) }
     public static func `panelChangeSummaryPoint`() -> String { PhoneWords.format("panelChangeSummaryPoint", []) }
     public static func `panelChangeTheme`() -> String { PhoneWords.format("panelChangeTheme", []) }
+    public static func `panelChangeTimeFormat`() -> String { PhoneWords.format("panelChangeTimeFormat", []) }
     public static func `panelChangeUpdateChannel`() -> String { PhoneWords.format("panelChangeUpdateChannel", []) }
     public static func `panelChangeUpdateCheck`() -> String { PhoneWords.format("panelChangeUpdateCheck", []) }
     public static func `panelChangeUsageUnit`() -> String { PhoneWords.format("panelChangeUsageUnit", []) }
@@ -4451,6 +4452,11 @@ public enum PhoneMessages {
     public static func `settingsAppearanceThemeOwnRemoveNamed`(`name`: String) -> String { PhoneWords.format("settingsAppearanceThemeOwnRemoveNamed", [`name`]) }
     public static func `settingsAppearanceThemeYours`() -> String { PhoneWords.format("settingsAppearanceThemeYours", []) }
     public static func `settingsAppearanceThemeYoursNote`() -> String { PhoneWords.format("settingsAppearanceThemeYoursNote", []) }
+    public static func `settingsAppearanceTimeFormat`() -> String { PhoneWords.format("settingsAppearanceTimeFormat", []) }
+    public static func `settingsAppearanceTimeFormat12`() -> String { PhoneWords.format("settingsAppearanceTimeFormat12", []) }
+    public static func `settingsAppearanceTimeFormat24`() -> String { PhoneWords.format("settingsAppearanceTimeFormat24", []) }
+    public static func `settingsAppearanceTimeFormatComputer`() -> String { PhoneWords.format("settingsAppearanceTimeFormatComputer", []) }
+    public static func `settingsAppearanceTimeFormatDescription`() -> String { PhoneWords.format("settingsAppearanceTimeFormatDescription", []) }
     public static func `settingsAppearanceWash`() -> String { PhoneWords.format("settingsAppearanceWash", []) }
     public static func `settingsAppearanceWashDescription`() -> String { PhoneWords.format("settingsAppearanceWashDescription", []) }
     public static func `settingsAppearanceWashValue`(`percent`: String) -> String { PhoneWords.format("settingsAppearanceWashValue", [`percent`]) }
@@ -10314,6 +10320,7 @@ extension PhoneWords {
         "panelChangeStartAtLogin": [],
         "panelChangeSummaryPoint": [],
         "panelChangeTheme": [],
+        "panelChangeTimeFormat": [],
         "panelChangeUpdateChannel": [],
         "panelChangeUpdateCheck": [],
         "panelChangeUsageUnit": [],
@@ -11854,6 +11861,11 @@ extension PhoneWords {
         "settingsAppearanceThemeOwnRemoveNamed": ["name"],
         "settingsAppearanceThemeYours": [],
         "settingsAppearanceThemeYoursNote": [],
+        "settingsAppearanceTimeFormat": [],
+        "settingsAppearanceTimeFormat12": [],
+        "settingsAppearanceTimeFormat24": [],
+        "settingsAppearanceTimeFormatComputer": [],
+        "settingsAppearanceTimeFormatDescription": [],
         "settingsAppearanceWash": [],
         "settingsAppearanceWashDescription": [],
         "settingsAppearanceWashValue": ["percent"],

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { quotaBudgetSchema } from "./budget";
+import { usesTwentyFourHours } from "./i18n/current";
 import { panelSignInNameSchema } from "./panelSignIns";
 import type {
   PanelQuotaProvider,
@@ -27,11 +28,17 @@ export {
  * one formatter, shared by the usage readings the core builds and the
  * waiting line a card thread derives (docs/card-threads.md).
  */
-/** A moment's local time of day the way the allowance words write it: "6pm", "2:30pm". */
+/**
+ * A moment's local time of day the way the allowance words write it: "6pm",
+ * "2:30pm", or "18:00" and "14:30" on a 24-hour clock (docs/i18n.md, "Dates
+ * and times").
+ */
 export function clockTime(at: number): string {
   const date = new Date(at);
   const hours = date.getHours();
   const minutes = date.getMinutes();
+  if (usesTwentyFourHours())
+    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
   const hour12 = hours % 12 || 12;
   const suffix = hours < 12 ? "am" : "pm";
   return minutes === 0

@@ -3244,6 +3244,7 @@
     <string name="panelChangeStartAtLogin">Beim Anmelden starten</string>
     <string name="panelChangeSummaryPoint">Wann lange Unterhaltungen zusammengefasst werden</string>
     <string name="panelChangeTheme">Design</string>
+    <string name="panelChangeTimeFormat">Zeitformat</string>
     <string name="panelChangeUpdateChannel">Welche Updates du bekommst</string>
     <string name="panelChangeUpdateCheck">Nach Updates suchen</string>
     <string name="panelChangeUsageUnit">Wie die Nutzung gezählt wird</string>
@@ -5015,6 +5016,11 @@
     <string name="settingsAppearanceThemeOwnRemoveNamed">%1$s entfernen</string>
     <string name="settingsAppearanceThemeYours">Deine</string>
     <string name="settingsAppearanceThemeYoursNote">Deine eigenen Designs gibt es auf jedem Computer. Wenn du eines entfernst, verschwindet es von allen, und ein Computer, der es trägt, kehrt zu Dunkel oder Hell zurück.</string>
+    <string name="settingsAppearanceTimeFormat">Zeitformat</string>
+    <string name="settingsAppearanceTimeFormat12">12 Stunden</string>
+    <string name="settingsAppearanceTimeFormat24">24 Stunden</string>
+    <string name="settingsAppearanceTimeFormatComputer">Diesem Computer folgen</string>
+    <string name="settingsAppearanceTimeFormatDescription">Wähle die Uhr, nach der alle Zeiten in der App geschrieben werden.</string>
     <string name="settingsAppearanceWash">Fenstertönung</string>
     <string name="settingsAppearanceWashDescription">Wie stark die Designfarbe den unscharfen Hintergrund überdeckt. 40 %% ist der Standard.</string>
     <string name="settingsAppearanceWashValue">%1$s %% Deckkraft</string>

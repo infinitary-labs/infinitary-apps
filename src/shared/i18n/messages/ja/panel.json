@@ -70,6 +70,7 @@
   "panelChangeStartAtLogin": "ログイン時に起動",
   "panelChangeSummaryPoint": "長い会話を要約するタイミング",
   "panelChangeTheme": "テーマ",
+  "panelChangeTimeFormat": "時刻の形式",
   "panelChangeUpdateChannel": "受け取るアップデート",
   "panelChangeUpdateCheck": "アップデートを確認",
   "panelChangeUsageUnit": "使用量の単位",

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "time-format",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Choose a 24-hour or 12-hour clock for every time",
+      "body": "Settings, Appearance has a new Time format row: follow this computer, 24-hour or 12-hour. Your choice reaches every time Infinitary writes, including when a Weekly limits allowance resets and the times in Automation. Following the computer now also gives Weekly limits a 24-hour reset time on a computer that uses one.",
+      "noPicture": "The change is one row of three choices in Settings, Appearance and a different clock in times already shown; the row is described in the docs site page.",
+      "docsSite": [
+        "settings"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

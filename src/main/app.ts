@@ -35,7 +35,7 @@ import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
 import { APP_IDENTITIES, OWN_IDENTITY, readSpellings } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { computerLanguagesArgument } from "@shared/fonts";
-import { setComputerLocale } from "@shared/i18n/current";
+import { setComputerLocale, setTimeFormat } from "@shared/i18n/current";
 import {
   languageArgument,
   localeArgument,
@@ -1278,8 +1278,12 @@ export async function startApp(
       await speakLanguage(
         chosenLanguage(shell.preferences.get().appearance.language, systemLanguage),
       );
+      // The clock the captain chose writes every time the main process and the
+      // core word (docs/i18n.md, "Dates and times").
+      setTimeFormat(shell.preferences.get().appearance.timeFormat);
       shell.preferences.subscribe((value) => {
         void speakLanguage(chosenLanguage(value.appearance.language, systemLanguage));
+        setTimeFormat(value.appearance.timeFormat);
       });
       // The host serves model files; download policy and the trail run through core dispatch.
       // A panel drawn in the frame realm reads the lib this build made

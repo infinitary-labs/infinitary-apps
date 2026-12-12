@@ -3356,6 +3356,7 @@
     <string name="panelChangeStartAtLogin">Abrir ao iniciar a sessão</string>
     <string name="panelChangeSummaryPoint">Quando conversas longas são resumidas</string>
     <string name="panelChangeTheme">Tema</string>
+    <string name="panelChangeTimeFormat">Formato de hora</string>
     <string name="panelChangeUpdateChannel">Quais atualizações você recebe</string>
     <string name="panelChangeUpdateCheck">Verificar atualizações</string>
     <string name="panelChangeUsageUnit">Como o uso é contado</string>
@@ -5204,6 +5205,11 @@
     <string name="settingsAppearanceThemeOwnRemoveNamed">Remover %1$s</string>
     <string name="settingsAppearanceThemeYours">Seus</string>
     <string name="settingsAppearanceThemeYoursNote">Seus temas próprios estão em todos os computadores. Remover um tira ele de todos, e um computador que o esteja usando volta para Escuro ou Claro.</string>
+    <string name="settingsAppearanceTimeFormat">Formato de hora</string>
+    <string name="settingsAppearanceTimeFormat12">12 horas</string>
+    <string name="settingsAppearanceTimeFormat24">24 horas</string>
+    <string name="settingsAppearanceTimeFormatComputer">Seguir este computador</string>
+    <string name="settingsAppearanceTimeFormatDescription">Escolha o relógio em que todas as horas do app são escritas.</string>
     <string name="settingsAppearanceWash">Véu da janela</string>
     <string name="settingsAppearanceWashDescription">Quanto da cor do tema cobre o fundo desfocado. 40%% é o padrão.</string>
     <string name="settingsAppearanceWashValue">%1$s%% de opacidade</string>

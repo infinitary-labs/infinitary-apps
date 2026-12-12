@@ -3132,6 +3132,7 @@
     <string name="panelChangeStartAtLogin">ログイン時に起動</string>
     <string name="panelChangeSummaryPoint">長い会話を要約するタイミング</string>
     <string name="panelChangeTheme">テーマ</string>
+    <string name="panelChangeTimeFormat">時刻の形式</string>
     <string name="panelChangeUpdateChannel">受け取るアップデート</string>
     <string name="panelChangeUpdateCheck">アップデートを確認</string>
     <string name="panelChangeUsageUnit">使用量の単位</string>
@@ -4826,6 +4827,11 @@
     <string name="settingsAppearanceThemeOwnRemoveNamed">%1$s を削除</string>
     <string name="settingsAppearanceThemeYours">あなたのテーマ</string>
     <string name="settingsAppearanceThemeYoursNote">自分のテーマはすべてのコンピュータにあります。削除するとすべてから消え、そのテーマを使っているコンピュータはダークまたはライトに戻ります。</string>
+    <string name="settingsAppearanceTimeFormat">時刻の形式</string>
+    <string name="settingsAppearanceTimeFormat12">12時間制</string>
+    <string name="settingsAppearanceTimeFormat24">24時間制</string>
+    <string name="settingsAppearanceTimeFormatComputer">このコンピュータに従う</string>
+    <string name="settingsAppearanceTimeFormatDescription">アプリ内のすべての時刻の表記方法を選びます。</string>
     <string name="settingsAppearanceWash">ウインドウの色合い</string>
     <string name="settingsAppearanceWashDescription">ぼかした背景をテーマの色がどれだけ覆うかを設定します。標準は40%%です。</string>
     <string name="settingsAppearanceWashValue">不透明度%1$s%%</string>

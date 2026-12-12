@@ -3356,6 +3356,7 @@
     <string name="panelChangeStartAtLogin">Ouvrir à la connexion</string>
     <string name="panelChangeSummaryPoint">Quand les longues conversations sont résumées</string>
     <string name="panelChangeTheme">Thème</string>
+    <string name="panelChangeTimeFormat">Format de l\'heure</string>
     <string name="panelChangeUpdateChannel">Les mises à jour que vous recevez</string>
     <string name="panelChangeUpdateCheck">Rechercher des mises à jour</string>
     <string name="panelChangeUsageUnit">L’unité d’utilisation</string>
@@ -5204,6 +5205,11 @@
     <string name="settingsAppearanceThemeOwnRemoveNamed">Supprimer %1$s</string>
     <string name="settingsAppearanceThemeYours">Les vôtres</string>
     <string name="settingsAppearanceThemeYoursNote">Vos thèmes à vous sont sur tous vos ordinateurs. En supprimer un le supprime de tous, et un ordinateur qui le porte revient à Sombre ou Clair.</string>
+    <string name="settingsAppearanceTimeFormat">Format de l\'heure</string>
+    <string name="settingsAppearanceTimeFormat12">12 heures</string>
+    <string name="settingsAppearanceTimeFormat24">24 heures</string>
+    <string name="settingsAppearanceTimeFormatComputer">Suivre cet ordinateur</string>
+    <string name="settingsAppearanceTimeFormatDescription">Choisissez l\'horloge sur laquelle toutes les heures de l\'app sont écrites.</string>
     <string name="settingsAppearanceWash">Voile de la fenêtre</string>
     <string name="settingsAppearanceWashDescription">La part de la couleur du thème qui couvre l’arrière-plan flou. 40 %% est la valeur par défaut.</string>
     <string name="settingsAppearanceWashValue">%1$s %% d’opacité</string>

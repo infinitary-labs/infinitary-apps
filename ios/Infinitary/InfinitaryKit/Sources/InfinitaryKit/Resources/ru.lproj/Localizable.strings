@@ -2794,6 +2794,7 @@
 "panelChangeStartAtLogin" = "Запускать при входе в систему";
 "panelChangeSummaryPoint" = "Когда длинные разговоры сжимаются в сводку";
 "panelChangeTheme" = "Тема";
+"panelChangeTimeFormat" = "Формат времени";
 "panelChangeUpdateChannel" = "Какие обновления вы получаете";
 "panelChangeUpdateCheck" = "Проверить наличие обновлений";
 "panelChangeUsageUnit" = "Как считается использование";
@@ -4257,6 +4258,11 @@
 "settingsAppearanceThemeOwnRemoveNamed" = "Удалить тему %1$@";
 "settingsAppearanceThemeYours" = "Ваши";
 "settingsAppearanceThemeYoursNote" = "Ваши собственные темы есть на каждом компьютере. Удалённая тема исчезает со всех, а компьютер, где она выбрана, возвращается к тёмной или светлой.";
+"settingsAppearanceTimeFormat" = "Формат времени";
+"settingsAppearanceTimeFormat12" = "12-часовой";
+"settingsAppearanceTimeFormat24" = "24-часовой";
+"settingsAppearanceTimeFormatComputer" = "Как на этом компьютере";
+"settingsAppearanceTimeFormatDescription" = "Выберите, в каком формате приложение показывает всё время.";
 "settingsAppearanceWash" = "Тонировка окна";
 "settingsAppearanceWashDescription" = "Насколько цвет темы закрывает размытый фон. По умолчанию — 40 %%.";
 "settingsAppearanceWashValue" = "Непрозрачность %1$@ %%";

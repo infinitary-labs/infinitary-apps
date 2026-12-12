@@ -166,6 +166,26 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().sideBySideViews).toBeUndefined();
   });
 
+  // The captain's ask (24-hour times everywhere): the chosen clock is kept in
+  // its own row, which an older build's stricter look never meets; following
+  // the computer is no row, and a later write of the look keeps the choice.
+  it("keeps the chosen time format only in its own row", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+    expect(settings.getAppearance().timeFormat).toBeUndefined();
+    settings.setAppearance({ theme: "dark", timeFormat: "24h" });
+    expect(readRow("time-format")).toBeDefined();
+    expect(String((readRow("appearance") as { value: string }).value)).not.toContain("timeFormat");
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect(new SettingsStore(db).getAppearance().timeFormat).toBeUndefined();
+    settings.setAppearance({ theme: "light", timeFormat: "12h" });
+    expect(new SettingsStore(db).getAppearance().timeFormat).toBe("12h");
+    settings.setAppearance({ theme: "light" });
+    expect(readRow("time-format")).toBeUndefined();
+  });
+
   // #430's approved plan: Size gains 90% and 80%, kept in a row of their own
   // while the appearance row keeps 100, because an older build reads that row
   // strictly and would reset the whole look on a size it does not know.

@@ -95825,6 +95825,13 @@
             "maxLength": 35,
             "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
           },
+          "timeFormat": {
+            "type": "string",
+            "enum": [
+              "24h",
+              "12h"
+            ]
+          },
           "fonts": {
             "type": "object",
             "properties": {
@@ -108701,6 +108708,13 @@
                 "maxLength": 35,
                 "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
               },
+              "timeFormat": {
+                "type": "string",
+                "enum": [
+                  "24h",
+                  "12h"
+                ]
+              },
               "fonts": {
                 "type": "object",
                 "properties": {
@@ -110662,6 +110676,13 @@
             "minLength": 2,
             "maxLength": 35,
             "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          },
+          "timeFormat": {
+            "type": "string",
+            "enum": [
+              "24h",
+              "12h"
+            ]
           },
           "fonts": {
             "type": "object",
@@ -113301,6 +113322,13 @@
                 "minLength": 2,
                 "maxLength": 35,
                 "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+              },
+              "timeFormat": {
+                "type": "string",
+                "enum": [
+                  "24h",
+                  "12h"
+                ]
               },
               "fonts": {
                 "type": "object",
@@ -131942,6 +131970,7 @@
                       "crew-model-names",
                       "crew-grouping",
                       "side-by-side-views",
+                      "time-format",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -132629,6 +132658,7 @@
                       "crew-model-names",
                       "crew-grouping",
                       "side-by-side-views",
+                      "time-format",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -133556,6 +133586,7 @@
                       "crew-model-names",
                       "crew-grouping",
                       "side-by-side-views",
+                      "time-format",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -165753,6 +165784,7 @@
                       "crew-model-names",
                       "crew-grouping",
                       "side-by-side-views",
+                      "time-format",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -166440,6 +166472,7 @@
                       "crew-model-names",
                       "crew-grouping",
                       "side-by-side-views",
+                      "time-format",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -167227,6 +167260,7 @@
                       "crew-model-names",
                       "crew-grouping",
                       "side-by-side-views",
+                      "time-format",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -169375,6 +169409,13 @@
                 "minLength": 2,
                 "maxLength": 35,
                 "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+              },
+              "timeFormat": {
+                "type": "string",
+                "enum": [
+                  "24h",
+                  "12h"
+                ]
               },
               "fonts": {
                 "type": "object",

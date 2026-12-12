@@ -24,8 +24,11 @@ var PhoneSettingsWords = (function(exports) {
     return languageFormatTag(language$1);
   }
   let computerLocale;
+  function withHourCycle(tag) {
+    return tag;
+  }
   function regionalLocale(tag = language$1) {
-    return tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag);
+    return withHourCycle(tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag));
   }
   function getEnumValues(entries) {
     const numericValues = Object.values(entries).filter((v) => typeof v === "number");

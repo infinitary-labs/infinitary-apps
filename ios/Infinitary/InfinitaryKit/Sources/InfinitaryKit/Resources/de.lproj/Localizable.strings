@@ -2794,6 +2794,7 @@
 "panelChangeStartAtLogin" = "Beim Anmelden starten";
 "panelChangeSummaryPoint" = "Wann lange Unterhaltungen zusammengefasst werden";
 "panelChangeTheme" = "Design";
+"panelChangeTimeFormat" = "Zeitformat";
 "panelChangeUpdateChannel" = "Welche Updates du bekommst";
 "panelChangeUpdateCheck" = "Nach Updates suchen";
 "panelChangeUsageUnit" = "Wie die Nutzung gezählt wird";
@@ -4257,6 +4258,11 @@
 "settingsAppearanceThemeOwnRemoveNamed" = "%1$@ entfernen";
 "settingsAppearanceThemeYours" = "Deine";
 "settingsAppearanceThemeYoursNote" = "Deine eigenen Designs gibt es auf jedem Computer. Wenn du eines entfernst, verschwindet es von allen, und ein Computer, der es trägt, kehrt zu Dunkel oder Hell zurück.";
+"settingsAppearanceTimeFormat" = "Zeitformat";
+"settingsAppearanceTimeFormat12" = "12 Stunden";
+"settingsAppearanceTimeFormat24" = "24 Stunden";
+"settingsAppearanceTimeFormatComputer" = "Diesem Computer folgen";
+"settingsAppearanceTimeFormatDescription" = "Wähle die Uhr, nach der alle Zeiten in der App geschrieben werden.";
 "settingsAppearanceWash" = "Fenstertönung";
 "settingsAppearanceWashDescription" = "Wie stark die Designfarbe den unscharfen Hintergrund überdeckt. 40 %% ist der Standard.";
 "settingsAppearanceWashValue" = "%1$@ %% Deckkraft";

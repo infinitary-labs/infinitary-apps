@@ -3132,6 +3132,7 @@
     <string name="panelChangeStartAtLogin">Khởi chạy khi đăng nhập</string>
     <string name="panelChangeSummaryPoint">Thời điểm tóm tắt các cuộc trò chuyện dài</string>
     <string name="panelChangeTheme">Chủ đề</string>
+    <string name="panelChangeTimeFormat">Định dạng giờ</string>
     <string name="panelChangeUpdateChannel">Loại bản cập nhật bạn nhận</string>
     <string name="panelChangeUpdateCheck">Kiểm tra bản cập nhật</string>
     <string name="panelChangeUsageUnit">Cách tính mức sử dụng</string>
@@ -4826,6 +4827,11 @@
     <string name="settingsAppearanceThemeOwnRemoveNamed">Gỡ bỏ %1$s</string>
     <string name="settingsAppearanceThemeYours">Của bạn</string>
     <string name="settingsAppearanceThemeYoursNote">Các chủ đề của riêng bạn có trên mọi máy tính. Gỡ bỏ một chủ đề sẽ xóa nó khỏi tất cả máy tính, và máy tính đang dùng chủ đề đó sẽ quay lại Tối hoặc Sáng.</string>
+    <string name="settingsAppearanceTimeFormat">Định dạng giờ</string>
+    <string name="settingsAppearanceTimeFormat12">12 giờ</string>
+    <string name="settingsAppearanceTimeFormat24">24 giờ</string>
+    <string name="settingsAppearanceTimeFormatComputer">Theo máy tính này</string>
+    <string name="settingsAppearanceTimeFormatDescription">Chọn kiểu đồng hồ để ứng dụng hiển thị mọi thời gian.</string>
     <string name="settingsAppearanceWash">Lớp phủ cửa sổ</string>
     <string name="settingsAppearanceWashDescription">Mức độ màu chủ đề phủ lên nền mờ. Mặc định là 40%%.</string>
     <string name="settingsAppearanceWashValue">Độ mờ %1$s%%</string>

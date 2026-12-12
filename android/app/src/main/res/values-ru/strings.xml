@@ -3468,6 +3468,7 @@
     <string name="panelChangeStartAtLogin">Запускать при входе в систему</string>
     <string name="panelChangeSummaryPoint">Когда длинные разговоры сжимаются в сводку</string>
     <string name="panelChangeTheme">Тема</string>
+    <string name="panelChangeTimeFormat">Формат времени</string>
     <string name="panelChangeUpdateChannel">Какие обновления вы получаете</string>
     <string name="panelChangeUpdateCheck">Проверить наличие обновлений</string>
     <string name="panelChangeUsageUnit">Как считается использование</string>
@@ -5393,6 +5394,11 @@
     <string name="settingsAppearanceThemeOwnRemoveNamed">Удалить тему %1$s</string>
     <string name="settingsAppearanceThemeYours">Ваши</string>
     <string name="settingsAppearanceThemeYoursNote">Ваши собственные темы есть на каждом компьютере. Удалённая тема исчезает со всех, а компьютер, где она выбрана, возвращается к тёмной или светлой.</string>
+    <string name="settingsAppearanceTimeFormat">Формат времени</string>
+    <string name="settingsAppearanceTimeFormat12">12-часовой</string>
+    <string name="settingsAppearanceTimeFormat24">24-часовой</string>
+    <string name="settingsAppearanceTimeFormatComputer">Как на этом компьютере</string>
+    <string name="settingsAppearanceTimeFormatDescription">Выберите, в каком формате приложение показывает всё время.</string>
     <string name="settingsAppearanceWash">Тонировка окна</string>
     <string name="settingsAppearanceWashDescription">Насколько цвет темы закрывает размытый фон. По умолчанию — 40 %%.</string>
     <string name="settingsAppearanceWashValue">Непрозрачность %1$s %%</string>

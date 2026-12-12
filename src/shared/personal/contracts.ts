@@ -1227,6 +1227,7 @@ export type PanelChangeSetting =
   | "start-at-login"
   | "summary-point"
   | "theme"
+  | "time-format"
   | "update-channel"
   | "update-check"
   | "usage-unit"

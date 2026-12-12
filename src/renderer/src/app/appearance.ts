@@ -12,6 +12,7 @@ import {
   DEFAULT_APPEARANCE,
   type DefaultCardSize,
   type Theme,
+  type TimeFormat,
   type UiSize,
 } from "@shared/preferences";
 import { DEFAULT_USAGE_UNIT, type UsageUnit } from "@shared/usage";
@@ -88,6 +89,9 @@ export type AppearanceSlice = {
    * follow the computer (docs/i18n.md, "The language choice").
    */
   language: string | null;
+  /** The clock the captain chose, or null to follow the computer (docs/i18n.md, "Dates and times"). */
+  timeFormat: TimeFormat | null;
+  setTimeFormat: (timeFormat: TimeFormat | null) => void;
   setLanguage: (language: string | null) => void;
   /**
    * The fonts the captain chose for the app, reading and code; a slot left
@@ -151,6 +155,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     usageWrapped: appearance.usageWrapped ?? null,
     usageWrappedOpened: appearance.usageWrappedOpened ?? null,
     language: appearance.language ?? null,
+    timeFormat: appearance.timeFormat ?? null,
     fonts: appearance.fonts ?? NO_FONTS,
   } satisfies Partial<ShellState>;
   return Object.fromEntries(
@@ -243,6 +248,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ...(s.usageWrapped ? { usageWrapped: s.usageWrapped } : {}),
         ...(s.usageWrappedOpened ? { usageWrappedOpened: s.usageWrappedOpened } : {}),
         ...(s.language ? { language: s.language } : {}),
+        ...(s.timeFormat ? { timeFormat: s.timeFormat } : {}),
         ...(Object.keys(s.fonts).length > 0 ? { fonts: s.fonts } : {}),
       };
       return window.infinitary.settings.setAppearance({ ...saved, ...change });
@@ -273,6 +279,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     usageWrapped: null,
     usageWrappedOpened: null,
     language: null,
+    timeFormat: null,
     fonts: NO_FONTS,
     appearanceError: null,
     applyAppearance: (appearance) => appearanceSave.apply(appearance),
@@ -391,8 +398,13 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
       set({ usageWrappedOpened });
       saveAppearance("usageWrappedOpened", { usageWrappedOpened });
     },
-    // Following the computer is a look with no language: the core removes
+    // Following the computer is a look with no time format: the core removes
     // the saved choice (src/core/storage/settingsStore.ts).
+    setTimeFormat: (timeFormat) => {
+      set({ timeFormat });
+      saveAppearance("timeFormat", { timeFormat: timeFormat ?? undefined });
+    },
+    // The same holds for the language.
     setLanguage: (language) => {
       set({ language });
       saveAppearance("language", { language: language ?? undefined });

@@ -3692,6 +3692,7 @@
     <string name="panelChangeStartAtLogin">التشغيل عند تسجيل الدخول</string>
     <string name="panelChangeSummaryPoint">متى تُلخَّص المحادثات الطويلة</string>
     <string name="panelChangeTheme">السمة</string>
+    <string name="panelChangeTimeFormat">تنسيق الوقت</string>
     <string name="panelChangeUpdateChannel">التحديثات التي تصلك</string>
     <string name="panelChangeUpdateCheck">التحقق من التحديثات</string>
     <string name="panelChangeUsageUnit">طريقة احتساب الاستخدام</string>
@@ -5771,6 +5772,11 @@
     <string name="settingsAppearanceThemeOwnRemoveNamed">إزالة %1$s</string>
     <string name="settingsAppearanceThemeYours">سماتك</string>
     <string name="settingsAppearanceThemeYoursNote">سماتك الخاصة موجودة على كل حاسوب. إزالة إحداها تزيلها من جميعها، والحاسوب الذي يستخدمها يعود إلى داكنة أو فاتحة.</string>
+    <string name="settingsAppearanceTimeFormat">تنسيق الوقت</string>
+    <string name="settingsAppearanceTimeFormat12">12 ساعة</string>
+    <string name="settingsAppearanceTimeFormat24">24 ساعة</string>
+    <string name="settingsAppearanceTimeFormatComputer">اتباع هذا الكمبيوتر</string>
+    <string name="settingsAppearanceTimeFormatDescription">اختر نظام الساعة الذي تُكتب به كل الأوقات في التطبيق.</string>
     <string name="settingsAppearanceWash">تلوين النافذة</string>
     <string name="settingsAppearanceWashDescription">مقدار ما يغطيه لون السمة من الخلفية المموّهة. القيمة الافتراضية 40%%.</string>
     <string name="settingsAppearanceWashValue">عتامة %1$s%%</string>

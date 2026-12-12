@@ -2905,6 +2905,7 @@ panelChangeSideBySideViews
 panelChangeStartAtLogin		
 panelChangeSummaryPoint		
 panelChangeTheme		
+panelChangeTimeFormat		
 panelChangeUpdateChannel		
 panelChangeUpdateCheck		
 panelChangeUsageUnit		
@@ -4445,6 +4446,11 @@ settingsAppearanceThemeOwnRemove
 settingsAppearanceThemeOwnRemoveNamed	name	
 settingsAppearanceThemeYours		
 settingsAppearanceThemeYoursNote		
+settingsAppearanceTimeFormat		
+settingsAppearanceTimeFormat12		
+settingsAppearanceTimeFormat24		
+settingsAppearanceTimeFormatComputer		
+settingsAppearanceTimeFormatDescription		
 settingsAppearanceWash		
 settingsAppearanceWashDescription		
 settingsAppearanceWashValue	percent	

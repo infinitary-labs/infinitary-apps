@@ -70,6 +70,7 @@
   "panelChangeStartAtLogin": "Запускать при входе в систему",
   "panelChangeSummaryPoint": "Когда длинные разговоры сжимаются в сводку",
   "panelChangeTheme": "Тема",
+  "panelChangeTimeFormat": "Формат времени",
   "panelChangeUpdateChannel": "Какие обновления вы получаете",
   "panelChangeUpdateCheck": "Проверить наличие обновлений",
   "panelChangeUsageUnit": "Как считается использование",

@@ -190,6 +190,7 @@ export const IDLE_NUDGE_TEXT =
   "You stopped with nothing running and nothing up for the captain to decide. Either finish - report under the five headings and emit your merge card - or say what blocks you.";
 
 /** The plain nudge's opening, for a task whose kept merge stopped (`keptMergeStop`). */
+// i18n-exempt: served to the crewmate, never shown to a person
 const IDLE_STOPPED_TEXT =
   "You stopped with nothing running and nothing up for the captain to decide.";
 

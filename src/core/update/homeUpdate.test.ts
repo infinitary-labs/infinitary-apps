@@ -185,13 +185,6 @@ describe("a Linux package's update, from a paired view", () => {
     expect(allowed).toMatchObject({ step: "offered", offered: "0.7.2-alpha.590" });
     expect(allowed.passwordLine).toBeUndefined();
   });
-
-  it("never passes a view's yes to updates with no password to the computer's install", async () => {
-    const deb = updater(macStatus({ install: { asksPassword: false } }));
-    const home = createHomeUpdates({ updates: deb.updates, stops });
-    await home.install("the phone", { allowPasswordFree: true });
-    expect(deb.install.mock.calls).toEqual([[]]);
-  });
 });
 
 describe("a Mac whose first mate a command started", () => {

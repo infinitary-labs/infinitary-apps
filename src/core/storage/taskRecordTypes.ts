@@ -429,6 +429,7 @@ export type MergeAuthorization = {
    * `unconfirmed` is a merge the host took and could not confirm (`MergeAnswer.unconfirmed`),
    * such as GitHub's background merge whose result could not be read: it may still land, so
    * it is read-only the same way.
+   * `rebase` names a branch update, whose open request releases the wait only once the branch reads at another version than `head`.
    */
   attempt?: {
     token: string;
@@ -437,6 +438,12 @@ export type MergeAuthorization = {
     task?: string;
     unbound?: true;
     unconfirmed?: true;
+    /**
+     * The app's own update of the task's behind branch from `head` to `to`,
+     * recorded unbound before the push: an interrupted push is read back
+     * from the branch's version, never sent again (`KeptMerge.reconcileAttempt`).
+     */
+    rebase?: { branch: string; to: string };
   };
   /**
    * Merges sent under earlier approvals of the task's other pull requests,

@@ -690,8 +690,8 @@ export interface Forge {
    * merges a behind request itself.
    */
   readonly rebasesBehind?: boolean;
-  /** Whether a Git address, as git resolves it for a fetch and a push, is this project's own repository. */
-  holdsRemote?(address: string): boolean;
+  /** Whether a Git address, as git resolves it, is the repository the approval names: same service, port and path. */
+  holdsRemote?(address: string, place: { host: string; owner: string; name: string }): boolean;
   /**
    * Whether the host's own merge queue holds this change now. Read, never
    * written: a change the host removed from its queue is not sent again by

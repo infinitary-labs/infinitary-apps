@@ -38,6 +38,7 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { createChangeDelivery } from "./changeDelivery";
 import { otherMergedFacts } from "./changeMerge";
+import { type LeasedRebase, RebaseUncertain } from "./leasedRebase";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -1270,4 +1271,62 @@ describe("a merge the host's merge queue made after the app handed it over (INF-
       await h.supervisor.disposeAll();
     },
   );
+});
+
+// Intent: the captain's "one guarded rebase path": a branch update the app made that was
+// interrupted is recorded on the existing kept attempt before the write, read back from the
+// branch after a restart without writing again, and the rebased version merges nothing.
+it("reads an interrupted branch update from the branch after a restart, writes it once, and merges nothing at the new version", async () => {
+  const REBASED = "9".repeat(40);
+  let writes = 0;
+  const rebase: LeasedRebase = async (input) => {
+    expect(input.beforeWrite?.(REBASED)).toBeUndefined();
+    writes += 1;
+    throw new RebaseUncertain("the update of the branch may have landed");
+  };
+  const h = await approved({ kind: "gitlab", rebase });
+  h.forge.rebasesBehind = true;
+  h.forge.headRepo = "group/sub/r";
+  h.forge.holdsRemote = () => true;
+  h.forge.readiness = "behind";
+  h.supervisor.cardActions.act(h.card.id, "merge");
+  await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("outcome"));
+  expect(writes).toBe(1);
+  expect(h.authorization()?.attempt).toMatchObject({
+    head: APPROVED,
+    unbound: true,
+    rebase: { to: REBASED },
+  });
+  await h.supervisor.disposeAll();
+  const tasks = new TaskService({ db: h.db, strict: true });
+  const delivery = createChangeDelivery({ tasks, repos: h.repos, forgeFor: () => h.forge, rebase });
+  const supervisor = reboot(
+    { paths: h.paths, db: h.db, workspace: h.workspace },
+    vi.fn(async () => fakeCrewmate()),
+    {
+      repos: h.repos,
+      tasks,
+      mergePullRequest: (id, guard, beforeDispatch) =>
+        delivery.merges.merge(id, guard, beforeDispatch),
+      mergeReview: (id, reviewId, guard) => delivery.reviews.mergeReview(id, reviewId, guard),
+      reviewGate: (id, reviewId) => delivery.reviews.reviewGate(id, reviewId),
+      readPull: (id, number, mergeTask, place) =>
+        delivery.merges.pullState(id, number, mergeTask, place),
+    },
+  );
+  supervisor.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
+  const kept = () => tasks.get(h.taskId)?.delivery?.mergeAuthorization;
+  // The branch still reads at the version sent from: that proves nothing, so it only waits.
+  await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+  expect(writes).toBe(1);
+  expect(kept()).toMatchObject({ status: "standing", attempt: { unbound: true } });
+  // The branch reads at the new version: the update landed, and the approval covers the old one.
+  h.forge.headSha = REBASED;
+  await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+  await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+  expect(kept()).toMatchObject({ status: "standing" });
+  expect(kept()?.attempt).toBeUndefined();
+  expect(writes).toBe(1);
+  expect(h.forge.sends).toBe(0);
+  await supervisor.disposeAll();
 });

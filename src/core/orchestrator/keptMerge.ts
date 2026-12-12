@@ -415,7 +415,8 @@ export class KeptMerge {
    * is marked unbound or unconfirmed (a merge the host took and could not
    * confirm, which may still land), or the host's merge names no version.
    * Then open proves nothing and it waits like an unreadable one, never
-   * sending again, until it reads merged or closed;
+   * sending again, until it reads merged or closed, except that a branch update the app made (`attempt.rebase`) is read from the
+   * request's source: any version but the one it was sent from releases the wait;
    * a host refusing the read of the merge it took (`attempt.task`) keeps
    * that wait, and the host's own word that the merge it took failed
    * (`ForgePull.mergeTaskFailed`) ends it: nothing went in, so the task
@@ -470,7 +471,9 @@ export class KeptMerge {
       !pull ||
       (pull.state === "open" &&
         !pull.merged &&
-        (pull.mergeNamesNoVersion || current.attempt?.unbound || current.attempt?.unconfirmed))
+        (pull.mergeNamesNoVersion ||
+          current.attempt?.unconfirmed ||
+          (current.attempt?.unbound && !branchMoved(current.attempt, pull))))
     ) {
       const retries = (current.retries ?? 0) + 1;
       // The host refused the read of the merge it took, or no longer keeps
@@ -692,7 +695,11 @@ export class KeptMerge {
         }
         // The host's own word that the merge failed settles it too: nothing went in.
         const settled =
-          pull && (pull.merged || pull.state !== "open" || pull.mergeTaskFailed !== undefined);
+          pull &&
+          (pull.merged ||
+            pull.state !== "open" ||
+            pull.mergeTaskFailed !== undefined ||
+            branchMoved(send.attempt, pull));
         if (!settled) {
           const retries = (due?.retries ?? 0) + 1;
           this.unsettledReads.set(key, { retries, retryAt: retryAfter("outcome", retries, now) });
@@ -814,4 +821,16 @@ export class KeptMerge {
       });
     }
   }
+}
+
+/**
+ * The app's own update of the branch was read back from the request's source:
+ * at any version but the one sent from, it is no longer waiting on that write.
+ * An old version proves nothing, so it keeps waiting and sends nothing.
+ */
+function branchMoved(
+  attempt: NonNullable<MergeAuthorization["attempt"]>,
+  pull: ForgePull,
+): boolean {
+  return attempt.rebase !== undefined && pull.headSha !== attempt.head;
 }

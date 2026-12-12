@@ -125,6 +125,10 @@ export class KeptForge implements Forge {
   sends = 0;
   /** The host's merge names no version, as Bitbucket's does (`Forge.mergeNamesNoVersion`). */
   mergeNamesNoVersion?: true;
+  /** A host that has the app rebase a behind request, with the source it names for the request. */
+  rebasesBehind?: boolean;
+  headRepo?: string;
+  holdsRemote?(address: string, place: { host: string; owner: string; name: string }): boolean;
   /** The merges the host took and then said failed, by its own reference to each. */
   refusedTasks = new Set<string>();
   async mergeTaskRefused(_number: number, task: string) {
@@ -220,6 +224,7 @@ export class KeptForge implements Forge {
       headSha: this.headSha,
       base: "main",
       readiness: this.readiness,
+      ...(this.headRepo ? { headRepo: this.headRepo } : {}),
       ...(this.review ? { review: this.review } : {}),
       ...(this.mergeNamesNoVersion ? { mergeNamesNoVersion: true as const } : {}),
       ...(this.referencedBranch
@@ -274,6 +279,8 @@ export async function approved(
   where: {
     forgeFor?: (repo: import("@core/forge").ForgeRepo | undefined, own: KeptForge) => Forge;
     kind?: "github" | "gitlab";
+    /** The leased rebase's stand-in, where a behind request is rebased by the app. */
+    rebase?: import("@core/orchestrator/leasedRebase").LeasedRebase;
     referenced?: boolean;
     internalStep?: boolean;
     /** Serve the bundled runbooks, so a care edit's notice carries the guidance it selects. */
@@ -424,6 +431,7 @@ export async function approved(
     lineageFacts: async () => facts,
     // As the home wires it (`startHomeChangeDelivery`).
     mergeQuestionOn: () => harness.supervisor.mergeDirections?.enabled() === true,
+    ...(where.rebase ? { rebase: where.rebase } : {}),
     ...(presentations ? { presentations: presentations(harness.tasks) } : {}),
   });
   const { dir } = gitRepo("meter");

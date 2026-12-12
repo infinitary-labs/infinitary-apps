@@ -166,7 +166,14 @@ export type MergeGuard = {
    * same token, so no later open read of the pull request sends it again.
    */
   markUnconfirmed?: () => void;
-  beforeDispatch: (head: string, mark?: boolean) => string | undefined;
+  /**
+   * `rebase` records the app's update of the task's branch instead of a merge: its attempt is unbound from the start.
+   */
+  beforeDispatch: (
+    head: string,
+    mark?: boolean,
+    rebase?: { branch: string; to: string },
+  ) => string | undefined;
 };
 
 export function withdrawnOutcome(why: string | SettleRefusal): PrOutcome {

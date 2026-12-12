@@ -440,7 +440,7 @@ export class ChangeMerge {
     let behindHold: { pull: ForgePull; held: MergeAttempt } | undefined;
     let ownDir: string | undefined;
     const rebasing = () =>
-      behind.rebaseContext(this.context, { forge, change, repoDir: ownDir, guard, boundary });
+      behind.rebaseContext(this.context, { forge, change, repoDir: ownDir, guard });
     try {
       const record = this.options.tasks.get(taskId);
       const target = record?.delivery?.checkTarget;
@@ -487,10 +487,9 @@ export class ChangeMerge {
       // A host whose merge names no version is read this way on every merge,
       // the captain's own click included: its merge would not hold to the
       // version or, for an owner's sign-in, to the branch's rules.
-      if (
-        hasChangeRequests(forge.kind) &&
-        (guard?.unattended || boundary?.unattended || settle || forge.mergeNamesNoVersion)
-      ) {
+      const readsAlways =
+        guard?.unattended || boundary?.unattended || settle || forge.mergeNamesNoVersion;
+      if (hasChangeRequests(forge.kind) && readsAlways) {
         if (change.number === undefined)
           return { ok: false, text: "Cannot merge: the pull request identity is missing." };
         const number = guard?.prNumber ?? change.number;
@@ -506,9 +505,17 @@ export class ChangeMerge {
         this.checks.observeReview(taskId, pull);
         const kept = this.options.tasks.get(taskId)?.delivery?.pullReview;
         const held = readinessStop(forge, pull, { head }, kept);
-        if (held?.stop === "behind" && behind.rebaseEligible(forge, pull, head, ownDir))
+        if (held?.stop === "behind" && behind.rebaseEligible(forge, pull, head, ownDir, guard))
           behindHold = { pull, held };
         else if (held) return held;
+      } else if (hasChangeRequests(forge.kind) && change.number !== undefined) {
+        // The captain's click reads a behind request too where the app rebases one.
+        const pull = await behind.probe({
+          ...rebasing(),
+          number: guard?.prNumber ?? change.number,
+        });
+        const held = pull && readinessStop(forge, pull, { head: guard?.head ?? change.headSha });
+        if (pull && held) behindHold = { pull, held };
       }
       // The review this merge's own checks read just now, not the one the card
       // showed: Activity names it as skipped only while that read still holds

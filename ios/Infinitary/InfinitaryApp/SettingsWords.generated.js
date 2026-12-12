@@ -20821,6 +20821,7 @@ ${events}` : prompt;
     github: {
       kind: "github",
       publicHost: "github.com",
+      sshOverHttpsHost: "ssh.github.com",
       serverIntegration: "github-enterprise",
       serverIdPrefix: "ghe",
       publicHostIsServerRow: false,

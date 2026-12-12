@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "gitlab-merge-method",
+      "reason": "A GitLab project's merge method is read into the merges it allows; the merge request sent is unchanged, so nothing a person sees differs."
+    }
+  ]
+}

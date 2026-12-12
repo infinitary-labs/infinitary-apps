@@ -19,7 +19,7 @@ import { type KeptPullReview, type PullReview, reviewHolds, reviewWho } from "@s
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import { branchWorkGoesInto, resolvedWorkBranch } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
-import { loopNotePlain } from "../batches/line";
+import { behindNotePlain, loopNotePlain } from "../batches/line";
 import {
   BATCH_WAITING_WORDS,
   type Forge,
@@ -828,6 +828,16 @@ export class ChangeMerge {
           stop: "queue",
         };
       }
+      if (place?.state === "waiting" && place.behind) {
+        const note = behindNotePlain(place.behind);
+        return {
+          ok: false,
+          // i18n-exempt: served to the crewmate in the merge answer, stays English
+          text: `Approved and in line: ${note}. The change stays in line until that task's change is back in line or that task closes, then merges with this project's next batch, as one commit of its own.`,
+          plain: note,
+          stop: "queue",
+        };
+      }
       return {
         ok: false,
         text: `Approved and in line: ${BATCH_WAITING_WORDS.toLowerCase()}. The change merges with this project's next batch, as one commit of its own.`,
@@ -950,6 +960,16 @@ export class ChangeMerge {
         ok: false,
         // i18n-exempt: served to the crewmate in the merge answer, stays English
         text: `Approved and in line: ${note}. ${numberLabel(forge, review.number)} stays in line until that loop breaks, then merges with this project's next batch, which carries its author's own commits unchanged under a merge commit.`,
+        plain: note,
+        stop: "queue",
+      };
+    }
+    if (place?.state === "waiting" && place.behind) {
+      const note = behindNotePlain(place.behind);
+      return {
+        ok: false,
+        // i18n-exempt: served to the crewmate in the merge answer, stays English
+        text: `Approved and in line: ${note}. ${numberLabel(forge, review.number)} stays in line until that task's change is back in line or that task closes, then merges with this project's next batch, which carries its author's own commits unchanged under a merge commit.`,
         plain: note,
         stop: "queue",
       };

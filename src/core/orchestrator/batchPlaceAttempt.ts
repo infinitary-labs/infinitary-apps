@@ -1,6 +1,6 @@
 import { englishOf, said } from "@shared/i18n/said";
 import type { Batches } from "../batches/batches";
-import { loopNotePlain } from "../batches/line";
+import { behindNotePlain, loopNotePlain } from "../batches/line";
 import { BATCH_WAITING_WORDS, type Forge } from "../forge";
 import { numberLabel } from "./changeContext";
 import type { MergeAttempt, MergeGuard } from "./changeMerge";
@@ -40,6 +40,16 @@ export function batchPlaceAttempt(
       ok: false,
       // i18n-exempt: served to the crewmate in the merge answer, stays English
       text: `Cannot merge yet: ${note}. The change stays in line until that loop breaks, then goes in this project's next batch.`,
+      plain: note,
+      stop: "queue",
+    };
+  }
+  if (place?.state === "waiting" && place.behind) {
+    const note = behindNotePlain(place.behind);
+    return {
+      ok: false,
+      // i18n-exempt: served to the crewmate in the merge answer, stays English
+      text: `Cannot merge yet: ${note}. The change stays in line until that task's change is back in line or that task closes, then goes in this project's next batch.`,
       plain: note,
       stop: "queue",
     };

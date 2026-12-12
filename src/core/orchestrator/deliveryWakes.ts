@@ -15,6 +15,7 @@ import type {
 import { INTEGRATION_APPROVAL_WORDS } from "@shared/integrations";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { appTool } from "../axi/appToolWords";
+import { behindNotePlain, type LineBehind } from "../batches/line";
 import { INTEGRATIONS_COMMAND } from "../integrations/commandWords";
 import type { SecretAskEnded } from "../secrets/asks";
 import type { SecretBringEnded } from "../secrets/bring";
@@ -178,6 +179,8 @@ export type DeliveryFacts =
       line: "queue" | "host-queue";
       /** The approved version that waits. */
       head: string;
+      /** The task out of the batch line it waits behind, by key, when the steer went (`LineBehind`). */
+      behind?: LineBehind;
     }
   | {
       /**
@@ -1129,8 +1132,12 @@ export function mergeLineWake(
   approval: { id: string },
   line: "queue" | "host-queue",
   head: string,
+  behind?: LineBehind,
 ): TypedWake {
-  return { facts: { kind: "merge-line", line, head }, once: mergeLineOnce(approval, line) };
+  return {
+    facts: { kind: "merge-line", line, head, ...(behind ? { behind } : {}) },
+    once: mergeLineOnce(approval, line),
+  };
 }
 
 /**
@@ -1390,7 +1397,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
     `${facts.replaced.key} "${facts.replaced.title}", which you heard was dropped, goes on in ${facts.dependency.key} "${facts.dependency.title}", so your task waits on ${facts.dependency.key} now and its close steers you. If you carried on without that work, check what your task still needs from it.`,
   "merge-line": (facts) =>
     facts.line === "queue"
-      ? `Your change at ${facts.head} is approved and waits in line for this project's next batch of approved changes. The app merges it with that batch once the batch's checks pass, so this wait is not a stall and nothing is needed from you for it: do not put up another merge card or ask the captain to merge again. If the batch leaves your change out, sends it back, or fails its checks with your change alone in it, you are woken with what to do. Finish any other remaining work, then end your turn.`
+      ? `Your change at ${facts.head} is approved and waits in line for this project's next batch of approved changes.${facts.behind ? ` Right now ${behindNotePlain(facts.behind)}, so the line holds your change until that task's change is back in line or that task closes.` : ""} The app merges it with that batch once the batch's checks pass, so this wait is not a stall and nothing is needed from you for it: do not put up another merge card or ask the captain to merge again. If the batch leaves your change out, sends it back, or fails its checks with your change alone in it, you are woken with what to do. Finish any other remaining work, then end your turn.`
       : `The project's host took your change at ${facts.head} into the merge queue of its branch. It merges it once the queue's checks pass, and the task closes then, so this wait is not a stall and nothing is needed from you for it: do not put up another merge card or ask the captain to merge again. If the host removes it from the queue without merging it, you are woken with what to do. Finish any other remaining work, then end your turn.`,
   "repair-assessed": (facts) => renderRepairAssessed(facts),
 };

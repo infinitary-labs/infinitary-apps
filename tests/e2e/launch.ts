@@ -297,8 +297,18 @@ export function defaultClaudeStubDir(userDataDir: string): string {
 const CLOSE_GRACE_MS = 20_000;
 
 /**
- * How a close ended: `quit` when the app's process and its output ended within
- * the grace, `killed` when they had not and the harness killed the process.
+ * How long the app's output pipes get to close once its process has ended, in
+ * load time (`budgetTimer`). Chromium's helpers hold copies of them and end
+ * with the app. On Linux a program the app started inherits the app's own
+ * descriptors and can keep a helper alive past the quit, so a program left
+ * running, such as an approved Secrets run (docs/secrets.md, "Journal and
+ * reconciliation"), would otherwise hold the close until it ended by itself.
+ */
+const OUTPUT_DRAIN_MS = 2_000;
+
+/**
+ * How a close ended: `quit` when the app's process ended within the grace,
+ * `killed` when it had not and the harness killed it.
  */
 export type Closed = "quit" | "killed";
 
@@ -316,16 +326,7 @@ const watchedApps = new WeakMap<ElectronApplication, Watched>();
 function watch(app: ElectronApplication): Watched {
   let watched = watchedApps.get(app);
   if (!watched) {
-    const child = app.process();
-    // Playwright opens two more pipes to Electron, its descriptors 3 and 4,
-    // for a browser's debugging transport, which an Electron launch never
-    // uses, and its close waits for every pipe to end. On Linux each program
-    // the app starts inherits both, since Node passes a parent's inherited
-    // descriptors on there, so a program left running at the quit, such as
-    // an approved Secrets run (docs/secrets.md, "Journal and
-    // reconciliation"), would hold the close until it ended.
-    for (const pipe of child.stdio.slice(3)) pipe?.destroy();
-    watched = { child };
+    watched = { child: app.process() };
     watchedApps.set(app, watched);
   }
   return watched;
@@ -363,6 +364,8 @@ export function closeApp(app: ElectronApplication): Promise<Closed> {
 async function quit(app: ElectronApplication, child: ChildProcess): Promise<Closed> {
   if (ended(child)) return "quit";
   let settled = false;
+  // Playwright's close ends only once the process has exited and every pipe
+  // to it has closed, so the process's own exit is watched beside it.
   const graceful = app.close().then(
     () => {
       settled = true;
@@ -371,21 +374,38 @@ async function quit(app: ElectronApplication, child: ChildProcess): Promise<Clos
       settled = true;
     },
   );
-  await Promise.race([
-    graceful,
-    new Promise<void>((resolve) => {
-      const timer = budgetTimer(resolve, CLOSE_GRACE_MS).unref();
-      void graceful.finally(() => timer.cancel());
-    }),
-  ]);
-  if (settled) return "quit";
-  console.warn(`[e2e] the app did not quit within ${CLOSE_GRACE_MS}ms; killing it`);
-  child.kill("SIGKILL");
-  await new Promise<void>((resolve) => {
+  const exited = new Promise<void>((resolve) => {
     if (ended(child)) resolve();
     else child.once("exit", () => resolve());
   });
+  await within(Promise.race([graceful, exited]), CLOSE_GRACE_MS);
+  if (settled) return "quit";
+  if (ended(child)) {
+    await within(graceful, OUTPUT_DRAIN_MS);
+    if (!settled) {
+      console.warn(
+        `[e2e] the app quit, but another process still held its output ${OUTPUT_DRAIN_MS}ms later; closing the harness's ends`,
+      );
+      for (const pipe of child.stdio) pipe?.destroy();
+      await within(graceful, OUTPUT_DRAIN_MS);
+    }
+    return "quit";
+  }
+  console.warn(`[e2e] the app did not quit within ${CLOSE_GRACE_MS}ms; killing it`);
+  child.kill("SIGKILL");
+  await exited;
   return "killed";
+}
+
+/** Waits for `work`, or for `ms` of load time, whichever comes first. */
+function within(work: Promise<unknown>, ms: number): Promise<void> {
+  return Promise.race([
+    work.then(() => undefined),
+    new Promise<void>((resolve) => {
+      const timer = budgetTimer(resolve, ms).unref();
+      void work.finally(() => timer.cancel());
+    }),
+  ]);
 }
 
 /**

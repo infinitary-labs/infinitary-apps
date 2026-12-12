@@ -208,16 +208,42 @@ describe("an earlier workflow run's checks", () => {
     };
     let later = runs;
     let checks = checkRuns;
-    const { forge } = await stub({
+    // A check's id is its job's: run 382's template job as GitHub's jobs list
+    // gave it, cancelled with no runner and no steps.
+    const id = (at: number) => 60_000 + at;
+    const stalled = id(checkRuns.findIndex(([suite, name]) => suite === r382 && name === template));
+    let stalledJob: { runner_id: number | null; runner_name: string | null; steps: unknown[] } = {
+      runner_id: null,
+      runner_name: null,
+      steps: [],
+    };
+    const { forge, seen } = await stub({
       [`GET /repos/octo/meter/commits/${head}/check-runs`]: () => ({
         json: {
           total_count: checks.length,
           check_runs: checks.map(([suite, name, conclusion]) => ({
+            id: id(checkRuns.findIndex((row) => row[0] === suite && row[1] === name)),
             name,
             status: "completed",
             conclusion,
             check_suite: { id: suite },
           })),
+        },
+      }),
+      "GET /repos/octo/meter/actions/runs/48877113114/jobs": () => ({
+        json: {
+          total_count: 1,
+          jobs: [
+            {
+              id: stalled,
+              name: template,
+              run_id: 48877113114,
+              run_attempt: 1,
+              status: "completed",
+              conclusion: "cancelled",
+              ...stalledJob,
+            },
+          ],
         },
       }),
       [`GET /repos/octo/meter/commits/${head}/status`]: () => ({ json: { statuses: [] } }),
@@ -246,6 +272,17 @@ describe("an earlier workflow run's checks", () => {
     // Run 388's six checks and run 387's single-job journeys; every other
     // name a later run repeats is decided there.
     expect(await read()).toMatchObject({ overall: "green", words: "7 passed" });
+    // Only the run left with an undecided cancelled check has its jobs read.
+    const jobReads = () => seen.filter(({ url }) => url.includes("/jobs")).map(({ url }) => url);
+    expect(jobReads()).toEqual([
+      "/repos/octo/meter/actions/runs/48877113114/jobs?per_page=100&page=1",
+    ]);
+
+    // A job that had started, as one GitHub cancels past its timeout-minutes
+    // does, keeps holding though later runs passed.
+    stalledJob = { runner_id: 7, runner_name: "android-emulator-1", steps: [{ number: 1 }] };
+    expect(await read()).toMatchObject({ overall: "red", words: "7 passed · 1 cancelled" });
+    stalledJob = { runner_id: null, runner_name: null, steps: [] };
 
     // While a later run is still going, the cancelled check waits for it.
     latest = { status: "in_progress", conclusion: null };

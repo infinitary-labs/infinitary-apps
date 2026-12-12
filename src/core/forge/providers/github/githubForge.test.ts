@@ -672,11 +672,30 @@ describe("GitHubForge", () => {
       status: string;
       conclusion?: string;
     };
-    type Check = { name: string; status: string; conclusion: string | null; suite?: number };
+    type Check = {
+      id?: number;
+      name: string;
+      status: string;
+      conclusion: string | null;
+      suite?: number;
+    };
     let workflowRuns: Run[] = [];
     let checks: Check[] = [];
     let runsAnswer: { status: number; json: unknown } | undefined;
+    // Run 41's linux-checks job, cancelled before a runner took it.
+    const unstarted = {
+      id: 4100,
+      run_id: 41,
+      status: "completed",
+      conclusion: "cancelled",
+      runner_id: null as number | null,
+      runner_name: null,
+      steps: [] as unknown[],
+    };
     const { forge, seen } = await stub({
+      "GET /repos/octo/meter/actions/runs/41/jobs": () => ({
+        json: { total_count: 1, jobs: [unstarted] },
+      }),
       "GET /repos/octo/meter/commits/feedbeef/check-runs": () => ({
         json: {
           check_runs: checks.map(({ suite, ...run }) =>
@@ -727,6 +746,7 @@ describe("GitHubForge", () => {
       status,
     });
     const check = (suite: number, conclusion: string | null, status = "completed"): Check => ({
+      id: suite * 100,
       name: "linux-checks",
       status,
       conclusion,
@@ -735,7 +755,11 @@ describe("GitHubForge", () => {
     const lint: Check = { name: "lint", status: "completed", conclusion: "success" };
     const cancelledCi: Run = { ...ci(42), conclusion: "cancelled" };
     const actionsReads = () =>
-      seen.filter((request) => request.url.startsWith("/repos/octo/meter/actions/runs")).length;
+      seen.filter(
+        (request) =>
+          request.url.startsWith("/repos/octo/meter/actions/runs") &&
+          !request.url.includes("/jobs"),
+      ).length;
 
     // Read the workflow list once even without a cancellation: waiting jobs
     // may not have created checks yet.
@@ -772,7 +796,7 @@ describe("GitHubForge", () => {
       ],
     });
     // Finished without it, the cancellation counts unless the later run
-    // passed (INF-12323); a failure always counts.
+    // passed and the job never started (INF-12323); a failure always counts.
     workflowRuns = [cancelledCi, ci(41)];
     expect((await read()).overall).toBe("red");
     workflowRuns = [{ ...ci(42), conclusion: "success" }, ci(41)];
@@ -780,6 +804,12 @@ describe("GitHubForge", () => {
       overall: "green",
       items: [{ name: "lint", state: "success" }],
     });
+    // A job that started, as one past its timeout-minutes, keeps holding.
+    unstarted.runner_id = 9;
+    unstarted.steps = [{ number: 1 }];
+    expect((await read()).overall).toBe("red");
+    unstarted.runner_id = null;
+    unstarted.steps = [];
     checks = [check(41, "failure"), lint];
     expect((await read()).overall).toBe("red");
 

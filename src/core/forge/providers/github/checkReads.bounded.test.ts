@@ -6,12 +6,20 @@ import { GitHubChecks } from "./checkReads";
 // version (INF-12323, after captain F26 and INF-4584). The rule, written from
 // the approved plan before the code: for runs of one workflow started by one
 // event at one version, a version reads green only when every run finished
-// and each check name's newest check passed, except that a newest check that
-// was cancelled holds nothing once a later run of that workflow and event
-// passed; a failed, timed-out or action-required check is decided only by a
-// later check of its name.
+// and each check name's newest check passed, except that a newest check whose
+// job was cancelled before it started holds nothing once a later run of that
+// workflow and event passed; a failed, timed-out or action-required check, or
+// one cancelled after it started, is decided only by a later check of its name.
 type RunState = "in_progress" | "success" | "failure" | "cancelled";
-type CheckState = "absent" | "success" | "cancelled" | "failure" | "timed_out" | "action_required";
+/** `unstarted` is a job cancelled before a runner took it; `cancelled` one stopped after. */
+type CheckState =
+  | "absent"
+  | "success"
+  | "unstarted"
+  | "cancelled"
+  | "failure"
+  | "timed_out"
+  | "action_required";
 type Run = { state: RunState; checks: CheckState[] };
 
 const HEAD = "800210ea1e751e235d5896065f0b39c6d047f6a7";
@@ -29,7 +37,7 @@ function expected(runs: Run[], names: number): "green" | "red" | "pending" {
       continue;
     }
     const passedLater = runs.slice(newest + 1).some((run) => run.state === "success");
-    if (state === "cancelled" && passedLater) continue;
+    if (state === "unstarted" && passedLater) continue;
     return "red";
   }
   // A reading left with no check at all stays pending (the empty-reading rule).
@@ -53,14 +61,33 @@ async function overall(runs: Run[]) {
         ? []
         : [
             {
+              id: 10_000 + at * 10 + name,
               name: `job ${name}`,
               status: "completed",
-              conclusion: state,
+              conclusion: state === "unstarted" ? "cancelled" : state,
               check_suite: { id: 1000 + at },
             },
           ],
     ),
   );
+  const jobsOf = (path: string) => {
+    const at = Number(/\/actions\/runs\/(\d+)\/jobs$/.exec(path)?.[1]) - 100;
+    return (runs[at]?.checks ?? []).flatMap((state, name) =>
+      state === "absent"
+        ? []
+        : [
+            {
+              id: 10_000 + at * 10 + name,
+              run_id: 100 + at,
+              status: "completed",
+              conclusion: state === "unstarted" ? "cancelled" : state,
+              runner_id: state === "unstarted" ? null : 1,
+              runner_name: state === "unstarted" ? null : "runner",
+              steps: state === "unstarted" ? [] : [{ number: 1 }],
+            },
+          ],
+    );
+  };
   const checks = new GitHubChecks({
     place: "GitHub",
     repoPath: "/repos/octo/meter",
@@ -69,7 +96,9 @@ async function overall(runs: Run[]) {
     pages: async <T>(path: string, itemsOf: (page: unknown) => T[]) => ({
       items: path.endsWith("/check-runs")
         ? itemsOf({ check_runs: checkRuns })
-        : itemsOf({ statuses: [] }),
+        : path.endsWith("/jobs")
+          ? itemsOf({ jobs: jobsOf(path) })
+          : itemsOf({ statuses: [] }),
       complete: true,
     }),
   } as ConstructorParameters<typeof GitHubChecks>[0]);
@@ -106,8 +135,8 @@ async function sweep(runStates: RunState[], checkStates: CheckState[], names: nu
 const RUN_STATES: RunState[] = ["in_progress", "success", "failure", "cancelled"];
 
 describe("an earlier run's check against later runs of its workflow (bounded)", () => {
-  it("every case of up to 3 runs and 2 check names, each passed, cancelled, failed or missing", async () => {
-    expect(await sweep(RUN_STATES, ["absent", "success", "cancelled", "failure"], 2)).toBe(
+  it("every case of up to 3 runs and 2 check names, each passed, cancelled unstarted, failed or missing", async () => {
+    expect(await sweep(RUN_STATES, ["absent", "success", "unstarted", "failure"], 2)).toBe(
       64 + 64 ** 2 + 64 ** 3,
     );
   }, 120_000);
@@ -116,11 +145,12 @@ describe("an earlier run's check against later runs of its workflow (bounded)", 
     const states: CheckState[] = [
       "absent",
       "success",
+      "unstarted",
       "cancelled",
       "failure",
       "timed_out",
       "action_required",
     ];
-    expect(await sweep(RUN_STATES, states, 1)).toBe(24 + 24 ** 2 + 24 ** 3);
+    expect(await sweep(RUN_STATES, states, 1)).toBe(28 + 28 ** 2 + 28 ** 3);
   });
 });

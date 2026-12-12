@@ -36,7 +36,10 @@ export function lineBehind(
   return undefined;
 }
 
-/** Why the task a change waits behind is out of the line, from its own kept merge wait. */
+/**
+ * Why a task's kept merge waits, from its typed wait: why the task a change waits behind is
+ * out of the line, and the crewmate's own stop in its idle nudge (`mergeWaitWords`).
+ */
 const BEHIND_WAIT_WORDS: Record<MergeWait, string> = {
   // i18n-exempt: a batch check's status words are served to models, which read English.
   conflict: "it conflicts with newer work",

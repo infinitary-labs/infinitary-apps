@@ -1201,6 +1201,39 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     expect(nudge).toContain(`these checks red: ${JSON.stringify(cancelled)}`);
   });
 
+  // INF-12323: once the merge click resolves the merge card, no card is up, so the plain
+  // nudge goes, and it asked for "your merge card". With the kept merge stopped it names the
+  // stop and the red checks instead.
+  it("names the kept merge's stop in the plain nudge with no card up, never asking for a merge card (INF-12323)", async () => {
+    const { crewmate, ledgerFacts, tasks, taskId, at } = await stopped();
+    const head = "800210e".padEnd(40, "0");
+    seedDelivery(tasks, taskId, {
+      mode: "queue-pr",
+      headSha: head,
+      mergeAuthorization: standingApproval({
+        approvedHead: head,
+        waiting: { on: "checks", head, at: 1 },
+      }),
+      checks: {
+        headSha: head,
+        items: [{ name: "lint", state: "failure" }],
+        complete: true,
+        absenceDeclared: false,
+      },
+    });
+
+    await at(minutes(10));
+    expect(ledgerFacts.at(-1)).toEqual({
+      kind: "idle-nudge",
+      thread: false,
+      stop: { on: "checks", head, red: ["lint"] },
+    });
+    const nudge = crewmate.promptCalls.at(-1);
+    expect(nudge).toContain(`it stopped at ${head} because its checks have not all passed`);
+    expect(nudge).toContain('these checks red: "lint"');
+    expect(nudge).not.toContain("emit your merge card");
+  });
+
   // INF-1732: INF-1718's crewmate was nudged for a completion card on an
   // answer task, said "The task is finished" in prose, and its task stayed
   // open. An answer task's nudge names the finished flag instead.

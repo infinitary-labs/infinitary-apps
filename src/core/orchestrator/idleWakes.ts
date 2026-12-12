@@ -44,7 +44,7 @@ export type IdleFacts =
       answer?: true;
       /** A card in `waiting` offers a merge of the task's own change (INF-8206). */
       merge?: true;
-      /** Where the task's kept merge stopped, beside its note (`keptMergeStop`, INF-12323). */
+      /** Where the task's kept merge stopped, when the nudge is not about a thread (`keptMergeStop`, INF-12323). */
       stop?: KeptMergeStop;
     }
   | {
@@ -189,6 +189,10 @@ export type IdleFacts =
 export const IDLE_NUDGE_TEXT =
   "You stopped with nothing running and nothing up for the captain to decide. Either finish - report under the five headings and emit your merge card - or say what blocks you.";
 
+/** The plain nudge's opening, for a task whose kept merge stopped (`keptMergeStop`). */
+const IDLE_STOPPED_TEXT =
+  "You stopped with nothing running and nothing up for the captain to decide.";
+
 /**
  * What a declared internal step is told it is (FI3-801): its brief makes
  * its report the answer the next step builds on and takes no completion
@@ -244,7 +248,7 @@ export function idleNoteNudgeText(
 }
 
 /**
- * The kept merge's stop beside its note (INF-12323): on Dec 11 the nudge named only the
+ * The kept merge's stop in the nudge (INF-12323): on Dec 11 the nudge named only the
  * merge note, and its crewmate answered from an earlier summary that every check passed
  * while one cancelled check in the host's reading kept the change out of every batch.
  */
@@ -255,7 +259,7 @@ function keptMergeStopWords(stop: KeptMergeStop): string {
         ` The host's own reading of that version has these checks red: ${stop.red.map((name) => JSON.stringify(name)).join(", ")}.`
       : "";
   // i18n-exempt: served to the crewmate, never shown to a person
-  return `The captain's kept approval of your change has not merged: it stopped at ${stop.head} because ${mergeWaitWords(stop.on)}.${red} Read that reading with ${appTool("check_change")} before you answer, never an earlier report's summary. When a red check is not your change's own, such as a cancelled duplicate run, rerun it or fix it; when only the captain can pass it, ${appTool("report")} with needs_firstmate naming it.`;
+  return `The kept approval of your change has not merged: it stopped at ${stop.head} because ${mergeWaitWords(stop.on)}.${red} Read that reading with ${appTool("check_change")} before you answer, never an earlier report's summary. When a red check is not your change's own, such as a cancelled duplicate run, rerun it or fix it; when only the captain can pass it, ${appTool("report")} with needs_firstmate naming it.`;
 }
 
 function idleThreadNudgeDefault(mode?: AppToolWordsMode): string {
@@ -358,7 +362,7 @@ export function idleNudge(
       ...(thread && waiting.length > 0 ? { waiting: [...waiting] } : {}),
       ...(thread && merge ? { merge: true as const } : {}),
       ...(note && !thread ? { note } : {}),
-      ...(note && !thread && stop ? { stop } : {}),
+      ...(!thread && stop ? { stop } : {}),
       ...(step && !thread ? { step: true as const } : {}),
       ...(answer && !step && !thread ? { answer: true as const } : {}),
     },
@@ -414,8 +418,11 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
     if (facts.thread) return idleThreadNudgeText(facts.waiting, facts.merge === true);
     if (facts.note)
       return idleNoteNudgeText(facts.note, facts.step === true, facts.answer, facts.stop);
-    if (facts.step) return IDLE_STEP_NUDGE_TEXT;
-    return facts.answer ? idleAnswerNudgeText() : IDLE_NUDGE_TEXT;
+    const stop = facts.stop ? ` ${keptMergeStopWords(facts.stop)}` : "";
+    if (facts.step) return `${IDLE_STEP_NUDGE_TEXT}${stop}`;
+    if (facts.answer) return `${idleAnswerNudgeText()}${stop}`;
+    // A change already approved owes no merge card: the stop says what it owes instead.
+    return facts.stop ? `${IDLE_STOPPED_TEXT}${stop}` : IDLE_NUDGE_TEXT;
   },
   "idle-stall": (facts, wake) => {
     const state = facts.thread

@@ -957,18 +957,29 @@ describe("the standing list", () => {
       at,
       ...(after ? { after } : {}),
     });
-    /** A started, idle task whose turn ended with its kept merge standing. */
+    /**
+     * A started, idle task whose turn ended with its kept merge standing, approved on its own
+     * branch unless `kept` names another.
+     */
     const approved = (
       f: ReturnType<typeof fixture>,
       id: string,
       kept: MergeAuthorization,
       delivery: Partial<TaskDelivery> = {},
     ) => {
-      const task = seedTask(f.tasks, { id, title: id, status: "completed", outcome: "Approved." });
+      const branch = `inf/${id}`;
+      const task = seedTask(f.tasks, {
+        id,
+        title: id,
+        status: "completed",
+        outcome: "Approved.",
+        branch,
+      });
+      const own = kept.target.branch === standingApproval().target.branch;
       seedDelivery(f.tasks, id, {
         mode: "queue-pr",
         headSha: kept.approvedHead,
-        mergeAuthorization: kept,
+        mergeAuthorization: own ? { ...kept, target: { ...kept.target, branch } } : kept,
         ...delivery,
       });
       f.tasks.turns.markIdle(id);
@@ -1056,21 +1067,55 @@ describe("the standing list", () => {
         once: `standing:${BATCH_1235}:0`,
       });
       const key = (id: string) => f.tasks.get(id)?.key;
+      const stop = { on: "checks", head: V625, red: [CANCELLED] };
       for (const id of ["inf-11628", "inf-11629", "inf-11630"])
         expect(rows.find((row) => row.taskId === id)).toMatchObject({
           place: "line",
-          behind: { key: key("inf-11625") },
+          behind: { key: key("inf-11625"), stop },
         });
       for (const id of ["inf-11632", "inf-11633"])
         expect(rows.find((row) => row.taskId === id)).toMatchObject({
           place: "line",
-          behind: { key: key("inf-11625"), via: [key("inf-11628")] },
+          behind: { key: key("inf-11625"), via: [key("inf-11628")], stop },
         });
 
       const text = standingWorkText(f.tasks, f.read(), BATCH_1235 + HOUR);
       expect(text).toContain("merge_stopped_on: checks");
       expect(text).toContain(CANCELLED);
       expect(text).toContain(`waits_behind: ${key("inf-11625")}`);
+      expect(text).toContain("behind_merge_stopped_on: checks");
+    });
+
+    it("leaves out a kept approval resting on clean checks still running, as after an accepted repair, and one that merges alone, and lists the first once its checks fail", () => {
+      const f = dec11();
+      const repaired = "9".repeat(40);
+      const running = (state: "pending" | "failure") => ({
+        headSha: repaired,
+        items: [{ name: "unit", state }],
+        complete: true,
+        absenceDeclared: false,
+      });
+      approved(
+        f,
+        "repaired",
+        approval(APPROVED_11625, repaired, { on: "checks", head: repaired, at: STOPPED }),
+        { checks: running("pending") },
+      );
+      // Approved on a branch other than its task's own, as a change opened in another project.
+      const elsewhere = approval(APPROVED_11625, "8".repeat(40), {
+        on: "checks",
+        head: "8".repeat(40),
+        at: STOPPED,
+      });
+      approved(f, "alone", { ...elsewhere, target: { ...elsewhere.target, branch: "inf/other" } });
+      let ids = f.read().rows.map((row) => row.taskId);
+      expect(ids).not.toContain("repaired");
+      expect(ids).not.toContain("alone");
+
+      seedDelivery(f.tasks, "repaired", { checks: running("failure") });
+      ids = f.read().rows.map((row) => row.taskId);
+      expect(ids).toContain("repaired");
+      expect(ids).not.toContain("alone");
     });
 
     it("leaves out a kept approval and a change in line approved after the newest batch formed, and the dependents once the front change is back in line", () => {

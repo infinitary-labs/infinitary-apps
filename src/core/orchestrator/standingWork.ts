@@ -3,12 +3,13 @@ import { formatDurationShort } from "@shared/quotaSignals";
 import { encode } from "@toon-format/toon";
 import { lineBehind } from "../batches/lineBehind";
 import type { InboxStore } from "../storage/inboxStore";
-import type { MergeWait, TaskRecord } from "../storage/taskRecords";
+import type { TaskRecord } from "../storage/taskRecords";
 import { liveFirstmateTask } from "../tasks/firstmateTasks";
 import { TaskService } from "../tasks/taskService";
 import { keyOrId } from "../tasks/taskWriter";
 import type { IdleLadder } from "./idleLadder";
-import { keptMergeStop } from "./keptMergeStop";
+import { type KeptMergeStop, keptMergeStop } from "./keptMergeStop";
+import { keptMergeRests } from "./mergeAuthorization";
 import { startedBuilding } from "./nextMove";
 import { readerSavedLine, servedTaskTitle, withReaderDataReminder } from "./readerData";
 
@@ -132,8 +133,11 @@ export type StandingRow =
             place: "line";
             /** When its version was approved into the line. */
             inLineSince: number;
-            /** The task out of the line it waits behind, by key (`lineBehind`), with the changes in line between. */
-            behind?: { key: string; via?: string[] };
+            /**
+             * The task out of the line it waits behind, by key (`lineBehind`), with the changes
+             * in line between and where that task's own kept merge stopped.
+             */
+            behind?: { key: string; via?: string[]; stop?: KeptMergeStop };
           }
         | {
             /** Its kept approval stands with no change in the line or the open batch. */
@@ -141,7 +145,7 @@ export type StandingRow =
             /** When the captain approved it. */
             approvedAt: number;
             /** Where its kept merge stopped, from the host's own facts (`keptMergeStop`). */
-            stop?: { on: MergeWait; head: string; red: string[] };
+            stop?: KeptMergeStop;
           }
       ))
   | (RowBase & {
@@ -326,8 +330,14 @@ function outOfLine(
 ): Unmarked | undefined {
   const kept = record.delivery?.mergeAuthorization;
   if (kept?.status !== "standing") return;
+  // Only an approval the batch takes, by its own rule (`ownBatches.ts`): a reviewed pull
+  // request that merges alone, or a change opened in another project, never joins a batch.
+  if (kept.review ? kept.review.batch !== true : kept.target.branch !== record.branch) return;
   const project = projects.get(kept.target.repoId);
   if (!project || kept.at >= project.formed || project.carried.has(record.id)) return;
+  // A kept merge resting on checks still running clean, as after an accepted repair, is
+  // moving on its own and goes back in line when they pass (`keptMergeRests`).
+  if (kept.waiting?.on === "checks" && keptMergeRests(record.delivery)) return;
   const { record: batch } = project;
   if (batch.line.some((change) => change.taskId === record.id)) return;
   if (batch.open?.members.some((member) => member.taskId === record.id)) return;
@@ -360,7 +370,10 @@ function passedOver(
     return task ? keyOrId(task) : taskId;
   };
   const chain = line.behind?.map(key);
+  const behindId = line.behind?.at(-1);
   const behindKey = chain?.at(-1);
+  const behindStop =
+    behindId !== undefined ? keptMergeStop(tasks.get(behindId)?.delivery) : undefined;
   return {
     kind: "passed-over",
     taskId: record.id,
@@ -371,7 +384,13 @@ function passedOver(
     place: "line",
     inLineSince: line.change.at,
     ...(chain && behindKey
-      ? { behind: { key: behindKey, ...(chain.length > 1 ? { via: chain.slice(0, -1) } : {}) } }
+      ? {
+          behind: {
+            key: behindKey,
+            ...(chain.length > 1 ? { via: chain.slice(0, -1) } : {}),
+            ...(behindStop ? { stop: behindStop } : {}),
+          },
+        }
       : {}),
   };
 }
@@ -566,6 +585,19 @@ export function standingWorkText(tasks: TaskService, list: StandingWork, now: nu
     servedTaskTitle({ id: task.taskId, title: task.title }, tasks.graph, "line");
   const reason = (row: { taskId: string; reason: string }) =>
     readerSavedLine(`standing:${row.taskId}:reason`, row.reason);
+  // Check names come from where the project lives, so they ride between reader-data marks.
+  const stopFields = (taskId: string, stop: KeptMergeStop, prefix: "" | "behind_") => ({
+    [`${prefix}merge_stopped_on`]: stop.on,
+    [`${prefix}stopped_at`]: stop.head,
+    ...(stop.red.length > 0
+      ? {
+          [`${prefix}red_checks`]: readerSavedLine(
+            `standing:${taskId}:${prefix}red-checks`,
+            stop.red.join(", "),
+          ),
+        }
+      : {}),
+  });
   const fields = (row: StandingRow) => {
     switch (row.kind) {
       case "parked-part":
@@ -587,6 +619,7 @@ export function standingWorkText(tasks: TaskService, list: StandingWork, now: nu
                 ? {
                     waits_behind: row.behind.key,
                     ...(row.behind.via ? { via: row.behind.via } : {}),
+                    ...(row.behind.stop ? stopFields(row.taskId, row.behind.stop, "behind_") : {}),
                   }
                 : {}),
             }
@@ -594,20 +627,7 @@ export function standingWorkText(tasks: TaskService, list: StandingWork, now: nu
               project: row.project,
               out_of_line: true,
               approved_at: iso(row.approvedAt),
-              ...(row.stop
-                ? {
-                    merge_stopped_on: row.stop.on,
-                    stopped_at: row.stop.head,
-                    ...(row.stop.red.length > 0
-                      ? {
-                          red_checks: readerSavedLine(
-                            `standing:${row.taskId}:red-checks`,
-                            row.stop.red.join(", "),
-                          ),
-                        }
-                      : {}),
-                  }
-                : {}),
+              ...(row.stop ? stopFields(row.taskId, row.stop, "") : {}),
             };
       case "firstmate-task":
         return {

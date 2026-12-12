@@ -228,12 +228,13 @@ describe("a behind branch's leased rebase", () => {
   });
 
   it.each([
-    ["by default", false, false],
-    ["with the person's own address-specific policy allowing redirects", true, false],
-    ["with a sign-in in the address, none of it reaching the outcome", true, true],
+    ["by default", false, false, false],
+    ["with the person's own address-specific policy allowing redirects", true, false, false],
+    ["with a sign-in in the address, none of it reaching the outcome", true, true, false],
+    ["with a policy for that user name allowing redirects", true, true, true],
   ])(
     "never follows a redirect from the proven address to another one, %s",
-    async (_, inherited, signedIn) => {
+    async (_, inherited, signedIn, userSpecific) => {
       const p = project();
       p.advanceMain();
       let elsewhere = 0;
@@ -258,7 +259,7 @@ describe("a behind branch's leased rebase", () => {
       if (inherited) {
         // Git reads an address-specific entry before the general key the app passes.
         process.env.GIT_CONFIG_COUNT = "1";
-        process.env.GIT_CONFIG_KEY_0 = `http.${bare}.followRedirects`;
+        process.env.GIT_CONFIG_KEY_0 = `http.${userSpecific ? url : bare}.followRedirects`;
         process.env.GIT_CONFIG_VALUE_0 = "true";
       }
       try {
@@ -363,5 +364,33 @@ describe("a behind branch's leased rebase", () => {
       proven.close();
       other.close();
     }
+  });
+
+  it("sends nothing when more than one push destination resolves for the scratch remote", async () => {
+    const p = project();
+    p.advanceMain();
+    const other = join(scratchDir("infinitary-leased-other-"), "other.git");
+    mkdirSync(other);
+    run(other, "init", "--bare", "-q");
+    process.env.GIT_CONFIG_COUNT = "1";
+    process.env.GIT_CONFIG_KEY_0 = "remote.pinned.pushurl";
+    process.env.GIT_CONFIG_VALUE_0 = other;
+    try {
+      await expect(
+        leasedRebase({
+          repoDir: p.work,
+          branch: "inf/work",
+          base: "main",
+          expectedHead: p.head,
+          holdsRemote: (a) => a === p.remote,
+        }),
+      ).rejects.toThrow(RebaseRefused);
+    } finally {
+      delete process.env.GIT_CONFIG_COUNT;
+      delete process.env.GIT_CONFIG_KEY_0;
+      delete process.env.GIT_CONFIG_VALUE_0;
+    }
+    expect(run(other, "for-each-ref")).toBe("");
+    expect(run(p.remote, "rev-parse", "inf/work")).toBe(p.head);
   });
 });

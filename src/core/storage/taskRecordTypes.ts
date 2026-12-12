@@ -325,6 +325,8 @@ export type MergeAuthorization = {
     host: string;
     owner: string;
     name: string;
+    /** The task's saved publication origin: the service and port a branch rewrite may reach. */
+    origin?: string;
     /**
      * Absent for a pushed branch with no pull request of its own: it merges
      * in this person's batch (docs/forge.md, "Batches of your own").

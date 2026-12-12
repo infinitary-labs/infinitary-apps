@@ -651,6 +651,9 @@ export class KeptApproval {
         host: offer.host,
         owner: offer.owner,
         name: offer.name,
+        ...(record.delivery?.publicationOrigin
+          ? { origin: record.delivery.publicationOrigin }
+          : {}),
         prNumber: baseline.prNumber,
         branch:
           review?.branch ?? pull?.branch ?? currentChange(record.delivery, record.branch).branch,

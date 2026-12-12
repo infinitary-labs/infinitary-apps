@@ -42,8 +42,8 @@ import {
   isTransientForgeFailure,
   requestLinkAtRepo,
 } from "../forge";
-import { gitFailure } from "../workspace/git";
 import type { MergeWait } from "../storage/taskRecordTypes";
+import { gitFailure } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import {
   type batchVersionIn,
@@ -86,7 +86,6 @@ import {
   hasMemberRefusal,
   heldVersions,
   hold,
-  behindNoteWords,
   type LinePlace,
   nextBatchAt,
   pausedAt,
@@ -104,6 +103,7 @@ import {
   withBases,
   withdraw,
 } from "./line";
+import { behindNoteWords } from "./lineBehind";
 import { BatchMerges, memberName } from "./merge";
 import { BATCH_NO_CHECKS_WAKE_MS, batchRunsNoChecks, noneStartedOn } from "./noChecks";
 import { BatchPractice, type BatchPracticeSnapshot } from "./practice";
@@ -469,12 +469,7 @@ export class Batches {
    * A loop's changes are named by key here, so every word built from it names them alike.
    */
   standing(repoId: string, taskId: string, head: string): Standing | undefined {
-    const place = standing(
-      this.record(repoId),
-      taskId,
-      head,
-      (id) => !this.options.live(id),
-    );
+    const place = standing(this.record(repoId), taskId, head, (id) => !this.options.live(id));
     if (place?.state !== "waiting") return place;
     const name = (id: string) => this.options.name?.(id) ?? id;
     if (place.behind) {

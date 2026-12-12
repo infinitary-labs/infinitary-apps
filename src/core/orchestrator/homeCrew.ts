@@ -216,10 +216,7 @@ export function startHomeCrew({
   githubGateway: GithubGatewayService;
   panelAsks: HomeIntegrations["panelAsks"];
   workflowEvidence: WorkflowEvidenceService;
-  batches: Pick<
-    import("../batches/batches").Batches,
-    "record" | "stackDisposition" | "standing"
-  >;
+  batches: Pick<import("../batches/batches").Batches, "record" | "stackDisposition" | "standing">;
   forgeFor: HomeForges["forgeFor"];
   leftoverPrograms: LeftoverPrograms;
   step: <T>(name: string, run: () => T) => T;

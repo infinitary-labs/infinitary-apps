@@ -150,11 +150,9 @@ describe("a change in line names the task out of the line it waits behind", () =
       "Waiting for INF-11628, which waits for INF-11625, which is not in line: its checks have not all passed",
     );
     expect(
-      batchPlaceAttempt(
-        home.forge,
-        home.batches.standing(REPO, BUILT.taskId, BUILT.head),
-        { head: BUILT.head },
-      ),
+      batchPlaceAttempt(home.forge, home.batches.standing(REPO, BUILT.taskId, BUILT.head), {
+        head: BUILT.head,
+      }),
     ).toMatchObject({
       ok: false,
       plain: "it waits for INF-11625, which is not in line: its checks have not all passed",

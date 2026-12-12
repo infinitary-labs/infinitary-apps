@@ -190,7 +190,7 @@ describe("a Linux package's update, from a paired view", () => {
     const deb = updater(macStatus({ install: { asksPassword: false } }));
     const home = createHomeUpdates({ updates: deb.updates, stops });
     await home.install("the phone", { allowPasswordFree: true });
-    expect(deb.install.mock.calls).toEqual([[undefined]]);
+    expect(deb.install.mock.calls).toEqual([[]]);
   });
 });
 

@@ -106,7 +106,7 @@ window.testGestureGate = { guardFrameActivation, takeFrameGesture };`,
         if (!window) throw new Error("The app window did not open");
         const main = window.webContents.mainFrame;
         const result = await main.executeJavaScript("window.testGestureResults", false);
-        if (result.length) return result;
+        if (Array.isArray(result) && result.length) return result;
         const frame = main.framesInSubtree.find((item) => item.name === "gesture-a");
         return {
           result,
@@ -116,6 +116,11 @@ window.testGestureGate = { guardFrameActivation, takeFrameGesture };`,
       });
     await page.mouse.click(40, 40);
     await expect.poll(results).toEqual([{ name: "gesture-a", accepted: true }]);
+    await page.keyboard.press("Enter");
+    await expect.poll(results).toEqual([
+      { name: "gesture-a", accepted: true },
+      { name: "gesture-a", accepted: true },
+    ]);
     await app.evaluate(async ({ BrowserWindow }) => {
       const window = BrowserWindow.getAllWindows()[0];
       if (!window) throw new Error("The app window did not open");
@@ -125,6 +130,7 @@ window.testGestureGate = { guardFrameActivation, takeFrameGesture };`,
       await a.executeJavaScript("parent.postMessage('test-attachment-open', '*')", false);
     });
     await expect.poll(results).toEqual([
+      { name: "gesture-a", accepted: true },
       { name: "gesture-a", accepted: true },
       { name: "gesture-a", accepted: false },
     ]);
@@ -138,6 +144,7 @@ window.testGestureGate = { guardFrameActivation, takeFrameGesture };`,
       await a.executeJavaScript("parent.postMessage('test-attachment-open', '*')", false);
     });
     await expect.poll(results).toEqual([
+      { name: "gesture-a", accepted: true },
       { name: "gesture-a", accepted: true },
       { name: "gesture-a", accepted: false },
       { name: "gesture-a", accepted: false },

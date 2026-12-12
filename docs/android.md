@@ -100,6 +100,7 @@ Sign-in opens Tailscale's own page in a Custom Tab, never a typed key, and names
 A person without an account sees that a free Tailscale account is needed with a link to `https://login.tailscale.com/start`, and an expired key shows **Sign in again**.
 Tailscale's coordination server still learns device names, addresses, and when devices are online.
 The device runs while the app is in front and stops 30 seconds after it leaves, unless a sign-in page is open over it.
+The dropped-messages job ("Card alerts") also dials through it while it reads the kept computers with the app closed, and stops it when the reads end.
 On an ABI the library is not built for (32-bit x86), the section says Tailscale is not available on this phone.
 
 A dial round dials saved and nearby addresses directly first; when Tailscale in this app is on, it asks for the device's loopback SOCKS5 port after a 1.5 s lead (`PhoneTailscaleRoutePolicy.TAILSCALE_LEAD_MS`), waiting for a starting device until the round's 10 seconds end, and dials the computer's Tailscale addresses (`100.64.0.0/10` or `.ts.net`) through it; the first to open wins.
@@ -212,9 +213,35 @@ The strip under the panel, or under its card on Home, shows Waiting for your com
 
 ### Settings
 
-Settings opens from the bar's leading button: your computers with Leave and Forget and Add another computer ("Several computers"), Appearance, and the app's version.
+Settings opens from the bar's leading button: your computers with Leave and Forget and Add another computer ("Several computers"), Appearance, Notifications ("Card alerts"), and the app's version.
 Appearance offers Device, Dark, Light, the built-in color themes and the computer's own themes, set on this phone only.
 Text size follows the system font scale into cards through `text-scale`, and the language is Android's per-app language on Android 13 and later and the phone's language before that.
+
+### Card alerts
+
+A new card or reply on a kept computer reaches the phone as an alert while the app is closed, sealed end to end as the iPhone's card pushes are (`docs/phone-push.md`, "An Android phone"; `docs/ios.md`, "Card pushes").
+The app carries `firebase-messaging` alone, with no Analytics: its public Firebase config is in `res/values/firebase.xml`, as the google-services plugin would write it, so Firebase starts with no network call, and FCM starts only once the person turns alerts on (`firebase_messaging_auto_init_enabled` is off).
+The config's API key is restricted to the app's package with two signing certificates, the committed debug keystore's (`android/app/debug.keystore`) and Play App Signing's ("The one-time Play setup", step 7), and to the Firebase Installations and FCM registration APIs; a build signed under any other certificate gets no FCM token.
+
+- **The ask.**
+  The first welcome from a computer that takes alerts shows one sentence, naming Google as the relay's way to the phone; Turn on then asks Android's own question on Android 13 and later, once.
+  Not now stays until Settings' Turn on.
+- **The registration.**
+  `PhonePushes` keeps one FCM token and the relay's grant for every kept computer, and a sealing key of its own for each; each welcome hands that computer `inf:devices:push` with `service: "fcm"` only when its hello lists `phone-push-fcm`, and null while alerts are off.
+  A new token asks the relay for a grant, which arrives through FCM, and each kept computer gets a renew letter; leaving or forgetting a computer writes it a stop letter, and forgetting the last gives up the token.
+  The keys, token and grant are kept in one file in the no-backup folder, sealed under an AES key Android Keystore makes and never lets out (`CardAlertStore`).
+- **An alert.**
+  `CardAlertService` opens each data message with each kept computer's key and posts the card's title and words on the one Cards channel, naming the computer under the title while the phone keeps more than one; a card push no kept key opens posts "A card is ready", and nothing makes a network call.
+  Nothing is posted while the app is in front with that computer in reach, since Home shows the card; a tap shows that computer and opens the card.
+  A withdrawal cancels the alerts of the pushes it names, and each welcome, and each change to the shown computer's cards, cancels its alerts for cards seen or gone.
+- **Dropped messages.**
+  FCM keeps at most 100 messages for a phone it cannot reach and then drops them all, card pushes and withdrawals alike, and the relay keeps each withdrawal a day, so they count toward that limit; `onDeletedMessages` schedules a job that reads each kept computer afresh once a network is there, cancels its alerts for cards no longer due, and posts one for each due card that shows none.
+- **Without Google Play services.**
+  The app works, alerts stay off, and Settings says they need Google Play services.
+  Alerts through UnifiedPush, for phones without Google Play services, are a later part open to contributors.
+
+Settings' Notifications says whether alerts are on for the computer shown, offers Turn on or Android's own notification settings for the app, and names a computer whose hello lacks `phone-push-fcm` for an update.
+The `push` part (`PushJourney`) joins the test home, turns alerts on, reads the kept record back through a fresh `CardAlertStore`, hands the app the stand-in relay's FCM messages as FCM's service would, sees no alert while Home shows that computer, sees a withdrawal cancel only the seen card's alert, opens the other alert's card and relaunches with no second ask; every other journey leaves alerts out (`CardAlerts.isolated`), as the iPhone's isolated checks do, and the benchmarks' join answers Not now; `PhonePushesTest` checks opening, withdrawing, the registration, letters and the resync against the computer's own sealed fixtures.
 
 ### Keyboard
 
@@ -336,6 +363,7 @@ The crew does the setup after merge; the captain gives only the sign-ins and the
 5. On the repository, the crew creates the `android-release` environment through GitHub's API, allows deployments only from `main`, and sets `ANDROID_UPLOAD_KEYSTORE` (the keystore in base64), `ANDROID_UPLOAD_KEY_PASSWORD` and `PLAY_SERVICE_ACCOUNT_JSON` from Secrets with `infinitary-secrets-axi inject`.
 6. Play takes a new app's first bundle only from Play Console: the crew dispatches with `hand_upload`, which builds, checks and keeps the signed bundle without sending it, and uploads that bundle to the internal track in the task's browser.
    Every later upload goes through the workflow.
+7. Once Play App Signing holds the app's signing key, the crew reads that certificate's SHA-1 in Play Console's App integrity page and adds it, beside the debug certificate's, to the Firebase Android API key's Android app restriction in Google Cloud's Credentials page, so builds Play signs get FCM tokens ("Card alerts").
 
 ### The listing
 
@@ -408,7 +436,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `fold` | `testLayoutFollowsTheFold` | Phase 3 |
 | `take-over` | `testTakeOverFromThePhone` | Phase 2 |
 | `move-reach` | `testMoveReachFromThePhone` | Phase 2 |
-| `push` | `testCardPushes` | Phase 2 |
+| `push` | `testCardPushes` | `PushJourney` |
 | `homes` | `testSeveralComputers` | `HomesJourney` |
 | `weak-link` | `PhoneWeakLinkTests` (kit tests) | Phase 1, as JVM kit tests |
 | `sent-rows` | `testSentPicturesAndFiles` | `SentRowsJourney` |

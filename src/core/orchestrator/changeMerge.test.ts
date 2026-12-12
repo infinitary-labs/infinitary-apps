@@ -17,10 +17,8 @@ import {
   type ForgeChange,
   type ForgeCheckState,
   ForgeError,
-  ForgeMergeRefusal,
   type ForgePull,
   type ForgeReadiness,
-  ForgeStatusError,
   ForgeWriteError,
   unconfirmedMerge,
 } from "../forge";
@@ -830,6 +828,8 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
   ) {
     const asked: { branch: string; base: string; expectedHead: string }[] = [];
     const rebase: NonNullable<Parameters<typeof setup>[0]>["rebase"] = async (input) => {
+      const refusal = input.beforeWrite?.();
+      if (refusal) throw new RebaseRefused(refusal);
       asked.push({ branch: input.branch, base: input.base, expectedHead: input.expectedHead });
       return answer();
     };
@@ -1109,21 +1109,15 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
         const outcome = await service.merges.merge("ab12cd34", guard({ unattended: false }));
         return { outcome, forge, asked };
       };
-      const own = await run(
-        new ForgeMergeRefusal(
-          new ForgeStatusError("refused", "GitLab answered 405 to PUT merge", 405),
-        ),
-      );
+      const own = await run(new ForgeBaseMoved("GitLab answered 405 to PUT merge", false));
       expect(own.outcome).toMatchObject({ stop: "moved" });
       expect(own.outcome.mergeTask).toBeUndefined();
       expect(own.asked).toHaveLength(1);
-      const other = await run(
-        new ForgeMergeRefusal(new ForgeStatusError("refused", "GitLab answered 409", 409)),
-      );
+      const other = await run(new ForgeError("refused", "GitLab answered 409 to PUT merge"));
       expect(other.asked).toEqual([]);
-      // A 405 of a read around the merge is no refusal of the merge itself.
-      const around = await run(new ForgeStatusError("refused", "GitLab answered 405 to GET", 405));
-      expect(around.asked).toEqual([]);
+      // GitHub's moved base holds the approval and is never a rebase.
+      const github = await run(new ForgeBaseMoved("Base branch was modified"));
+      expect(github.asked).toEqual([]);
     });
 
     it("is never rebased when the request's source is not the project itself", async () => {

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -107,5 +107,49 @@ describe("a behind branch's leased rebase", () => {
     ).rejects.toThrow("does not rebase");
     expect(run(p.remote, "rev-parse", "inf/work")).toBe(head);
     expect(run(p.work, "worktree", "list").split("\n")).toHaveLength(1);
+  });
+
+  it("writes nothing when the approval's last look refuses right before the push", async () => {
+    const p = project();
+    p.advanceMain();
+    await expect(
+      leasedRebase({
+        repoDir: p.work,
+        branch: "inf/work",
+        base: "main",
+        expectedHead: p.head,
+        beforeWrite: () => "the approval was withdrawn",
+      }),
+    ).rejects.toThrow("the approval was withdrawn");
+    expect(run(p.remote, "rev-parse", "inf/work")).toBe(p.head);
+  });
+
+  it("never touches the project folder: no refs, no worktree, no hooks", async () => {
+    const p = project();
+    p.advanceMain();
+    const refs = run(p.work, "for-each-ref");
+    const hook = join(p.work, ".git", "hooks", "pre-push");
+    writeFileSync(hook, "#!/bin/sh\nexit 1\n");
+    chmodSync(hook, 0o755);
+    await leasedRebase({
+      repoDir: p.work,
+      branch: "inf/work",
+      base: "main",
+      expectedHead: p.head,
+    });
+    expect(run(p.work, "for-each-ref")).toBe(refs);
+    expect(run(p.work, "worktree", "list").split("\n")).toHaveLength(1);
+  });
+
+  it("answers a refused push as nothing written when a read shows the branch unchanged", async () => {
+    const p = project();
+    p.advanceMain();
+    const hook = join(p.remote, "hooks", "pre-receive");
+    writeFileSync(hook, "#!/bin/sh\nexit 1\n");
+    chmodSync(hook, 0o755);
+    await expect(
+      leasedRebase({ repoDir: p.work, branch: "inf/work", base: "main", expectedHead: p.head }),
+    ).rejects.toThrow(RebaseRefused);
+    expect(run(p.remote, "rev-parse", "inf/work")).toBe(p.head);
   });
 });

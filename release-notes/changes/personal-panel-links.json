@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "personal-panel-links",
+      "kind": "fix",
+      "title": "Links in your panels open in the browser",
+      "body": "Click a supported link or press Enter on it in your panel or its card to open it in your browser.",
+      "area": "other",
+      "noPicture": "The panel and its card look the same; the result is the handoff to the system browser.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

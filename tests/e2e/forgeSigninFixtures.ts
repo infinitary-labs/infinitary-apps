@@ -213,3 +213,16 @@ export async function askFirstmate(
 
 export const section = (page: Page) => page.locator("[data-integrations]");
 export const codeOf = (page: Page) => page.locator("[data-code-step-code]");
+
+/**
+ * The words the sign-in specs assert on, re-exported here so only
+ * `forge-signin.spec.ts` imports the vocabulary directly: a module more than
+ * the selection cap's journeys import counts as a hub and stops selecting
+ * its importers (scripts/affected-journeys.ts).
+ */
+export {
+  CHECK_WORDS,
+  MERGE_WORDS,
+  PROJECT_DELIVERY_WORDS,
+  sendWriteWords,
+} from "../../src/shared/vocabulary";

@@ -10,7 +10,6 @@ import {
   feedUnsafeDataReaderReported,
 } from "../../src/shared/i18n/messages.generated";
 import { ASK_ROW_WORDS, INTEGRATION_APPROVAL_WORDS } from "../../src/shared/integrations";
-import { sendWriteWords } from "../../src/shared/vocabulary";
 import { NEVER_SENT_AGAIN } from "../../src/shared/writeAsk";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
 import {
@@ -37,6 +36,7 @@ import {
   askFirstmate as askFirstmateOn,
   git,
   send,
+  sendWriteWords,
 } from "./forgeSigninFixtures";
 import { cardBody } from "./frames";
 import {

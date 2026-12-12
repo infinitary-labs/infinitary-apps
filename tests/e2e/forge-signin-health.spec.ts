@@ -15,16 +15,18 @@ import {
   LOCAL_PROJECTS_UNAFFECTED,
 } from "../../src/shared/forges";
 import { INTEGRATIONS_WORDS } from "../../src/shared/integrations";
-import { CHECK_WORDS, MERGE_WORDS, PROJECT_DELIVERY_WORDS } from "../../src/shared/vocabulary";
 import { BUNDLED_NAMING } from "../helpers/namingRunbook";
 import {
   type ArrangeOptions,
   arrangeSignin,
+  CHECK_WORDS,
   codeOf,
   git,
   healthLines as healthLinesIn,
+  MERGE_WORDS,
   openIntegrations,
   openProjects,
+  PROJECT_DELIVERY_WORDS,
   send,
 } from "./forgeSigninFixtures";
 import { cardBody } from "./frames";

@@ -1,13 +1,16 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { basename } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { type ProcessReading, readProcesses } from "./processResources";
 import { ENDED_AFTER_LIVED_MS, TaskWorkTracker } from "./taskWork";
 
 // INA-7 part 2, "quiet-turn-facts": a wake names the task's programs, their processor
 // use, and the last program to end. These tests read this computer's real process table,
 // with a task's programs standing for a bench a crewmate started beside its wait loop.
+
+// Slowest case measured live: 1.9 s on this Linux computer; five times that, rounded up to 5 s.
+vi.setConfig({ testTimeout: 10_000 });
 
 const children: ChildProcess[] = [];
 afterEach(() => {

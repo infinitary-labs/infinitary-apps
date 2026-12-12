@@ -13,7 +13,7 @@ source:
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "2fc2ce8159f19529"
   "#download-the-samples":
     "056a924464d3f6ae"
   "#where-the-policy-lives":
@@ -167,6 +167,7 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 钩子是一条命令，它会在船员的每项操作运行之前或之后检查这项操作，并且可以停止它。
 `hooks` 设置你的组织的钩子，格式与 Claude Code 自己的 `hooks` 设置相同，所以你可以直接照搬你的组织已经给 Claude Code 的钩子。
 它们会先于每个人自己的钩子运行，在它们涵盖的每项操作上运行，也在船员使用的每个模型上运行，无论这个人是否打开了“**钩子**”。
+在 Cursor 模型上，读取和搜索不会经过操作前的钩子。
 把 `allowManagedHooksOnly` 设为 `true` 就只保留你的组织的钩子：每个人自己的钩子和其项目中的钩子都不再运行，设置中的“**钩子**”显示“**关闭**”，在这个键被删除之前无法更改。
 
 ```json

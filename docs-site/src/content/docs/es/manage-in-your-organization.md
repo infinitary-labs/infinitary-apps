@@ -13,7 +13,7 @@ source:
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "2fc2ce8159f19529"
   "#download-the-samples":
     "056a924464d3f6ae"
   "#where-the-policy-lives":
@@ -167,6 +167,7 @@ Cada lista contiene como máximo 64 reglas, y todas las listas juntas como máxi
 Un hook es un comando que revisa cada acción que realiza un tripulante, antes o después de que se ejecute, y puede detenerla.
 `hooks` establece los hooks de tu organización, con la misma forma que el ajuste `hooks` propio de Claude Code, así que puedes copiar los hooks que tu organización ya le da a Claude Code.
 Se ejecutan antes que los hooks propios de cada persona, en cada acción que cubren, con cada modelo que usa la tripulación, tenga la persona **Hooks** activado o no.
+En los modelos de Cursor, las lecturas y las búsquedas no pasan por ningún hook previo a la acción.
 `allowManagedHooksOnly` en `true` conserva solo los hooks de tu organización: los hooks propios de cada persona y los de sus proyectos dejan de ejecutarse, y **Hooks** en Configuración muestra **Desactivado** y no se puede cambiar hasta que la clave desaparezca.
 
 ```json

@@ -19,7 +19,7 @@ import { served } from "./providerRequest";
 export const git = (...args: string[]) =>
   execFileSync("git", args, { stdio: "pipe" }).toString().trim();
 
-export function seedGitHubProject(dir: string, origin: string, remote?: string) {
+function seedGitHubProject(dir: string, origin: string, remote?: string) {
   git("init", "--initial-branch=main", dir);
   git("-C", dir, "config", "user.name", "Test");
   git("-C", dir, "config", "user.email", "test@localhost");

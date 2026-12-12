@@ -14,8 +14,8 @@ import { focusWithRing } from "../design/focus";
  * search by name or key, a count, Select all shown, Clear and a scrolling
  * list with the chosen projects first. A chosen project stays chosen while
  * the search hides it. Save is off until Selected names a project, and
- * Escape or Cancel closes it unsaved. Built from Use on's checklist
- * (`../accounts/UseOnPanel.tsx`) for a hundred projects.
+ * Escape or Cancel closes it unsaved. Built for a hundred projects; Settings
+ * → Panels and an account's Use on (`../accounts/UseOnPanel.tsx`) both open it.
  */
 
 export type PickerProject = { id: string; name: string; key: string };

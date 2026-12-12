@@ -80,7 +80,14 @@ test("INF-8793: the next account asks once, with All projects selected and a key
     await expect(project).toHaveCount(0);
     await page.keyboard.press("ArrowRight");
     await expect(selected).toBeChecked();
-    const boxes = list.locator("[data-use-on-projects]").getByRole("checkbox");
+    const picker = list.locator("[data-use-on]");
+    await page.keyboard.press("Tab");
+    await expect(picker.locator("[data-projects-picker-search]")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(picker.locator("[data-projects-picker-select-shown]")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(picker.locator("[data-projects-picker-clear]")).toBeFocused();
+    const boxes = picker.locator("[data-projects-picker-list]").getByRole("checkbox");
     const preceding = await boxes.count();
     for (let index = 0; index < preceding; index++) {
       await page.keyboard.press("Tab");

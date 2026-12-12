@@ -6,6 +6,9 @@
 // A third prints, ungraded, the same measures with the first mate in a
 // program of its own beside the window, against the window running it
 // itself, with INF-1450's fast-typing check timed to the screen.
+// A fourth prints, ungraded, the task-detail reads of a long task's record
+// open while its crewmate works, their build and whole core time, and the
+// stalls beside them.
 import { execFileSync } from "node:child_process";
 import { createReadStream, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -16,9 +19,10 @@ import { type ElectronApplication, expect, type Page, test } from "@playwright/t
 import { FREEZE_THRESHOLD_MS, type FreezeIncident } from "../../src/core/freeze/freezeRecorder";
 import { appPathsFor } from "../../src/core/paths";
 import { RUN_MARKER, RunMarkerSchema } from "../../src/main/runCommand";
-import { readFreezes } from "../helpers/freezeRecord";
+import { CARD_REPLY_MAX_CHARS } from "../../src/shared/cardAnswers";
+import { readFreezes, readPasses } from "../helpers/freezeRecord";
 import { scratchDir } from "../helpers/scratchDirs";
-import { seedCaptainSizedRecord } from "./captainSizedRecord";
+import { prose, seedCaptainSizedRecord } from "./captainSizedRecord";
 import { waitForFirstmateIdle } from "./crew";
 import { cardBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
@@ -41,6 +45,17 @@ import {
   cardPictures,
   PICTURE_CARD_TITLES,
 } from "./scenarios/cardPictures";
+import {
+  ACTION_ROUNDS,
+  ACTIONS_PER_ROUND,
+  BOARD_CREW_MARKER,
+  BOARD_CREW_SIZE,
+  LONG_RECORD_MARKER,
+  longRecordCrew,
+  NOTE_ROUNDS,
+  NOTES_PER_ROUND,
+  pacedLooksAnswered,
+} from "./scenarios/longRecordCrew";
 import {
   TASK_BROWSER_READY_WORDS,
   TASK_BROWSER_WATCH_MARKER,
@@ -837,4 +852,256 @@ test("the window beside the first mate in its own program, against the window ru
     test.info().outputPath("two-programs-latency.json"),
     JSON.stringify(reports, null, 2),
   );
+});
+
+/** How many whole minute passes the long record's measure spans. */
+const LONG_RECORD_PASSES = 3;
+/**
+ * The field record's steers: 42 of them carried 0.72 MB. Each steer sent from
+ * the window holds at most a card reply's words.
+ */
+const LONG_RECORD_STEERS = 42;
+const STEER_CHARS = CARD_REPLY_MAX_CHARS;
+/**
+ * The least paces the measure holds the stand-ins to, a minute: the long
+ * task's crewmate calls a tool every 15 seconds and the two board crewmates
+ * each change the board once a minute, so fewer reads never come from a
+ * stand-in that stopped.
+ */
+const LEAST_TOOL_CALLS_A_MINUTE = 3;
+const LEAST_BOARD_CHANGES_A_MINUTE = 1;
+/** How many task-detail reads the window asks back to back, traced, after the measure. */
+const DETAIL_ROUND_TRIPS = 10;
+/**
+ * The step the minute pass record tallies for each task-detail read's
+ * build (docs/freeze-recorder.md); an unqueued read's runs inside its
+ * `message:` step, whose tally would count the same reads again.
+ */
+const DETAIL_STEP = "handler:inf:tasks:detail";
+
+type LongRecordRead = { id: string; key: string; bytes: number; actions: number; events: number };
+
+/** The long task's record as the window reads it: its answer's size and the history it holds. */
+function longRecordRead(page: Page, title: string): Promise<LongRecordRead | null> {
+  return page.evaluate(async (wanted) => {
+    const row = (await window.infinitary.tasks.board()).tasks.find((task) => task.title === wanted);
+    if (!row) return null;
+    const detail = await window.infinitary.tasks.detail(row.id);
+    return {
+      id: row.id,
+      key: row.key,
+      bytes: new TextEncoder().encode(JSON.stringify(detail)).length,
+      actions: (detail.timeline ?? []).filter(
+        (reading) => reading.entry.content.kind === "session-action",
+      ).length,
+      events: detail.events.length,
+    };
+  }, title);
+}
+
+// A field record of an alpha (0.8.17-alpha.151) put 72% of its main thread
+// stall time in answering the window's task-detail reads of one long task
+// while its crewmate worked: a 3.5-4.7 MB answer built twice for each
+// trigger, where the start and the end of each of that crewmate's tool
+// calls, about 3.8 a minute, and each change of the board are triggers.
+// This prints, ungraded, the same measures on a record that size, so each
+// repair of those reads shows its before and after on one Mac. The history
+// is checked against what the stand-in wrote, never against the answer,
+// which a repair may narrow.
+test("a long task's record open while its crewmate works: task-detail reads, their core time and stalls", {
+  tag: [PERF_TAG, MAC_ONLY_TAG],
+}, async () => {
+  test.setTimeout(900_000);
+  const userDataDir = scratchDir("infinitary-latency-long-record-");
+  const paths = appPathsFor(userDataDir);
+  const launched = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    scenarios: [longRecordCrew],
+    env: { INFINITARY_FREEZE_RECORDER: "1" },
+  });
+  const { app, page } = launched;
+  try {
+    await waitForFirstmateIdle(page);
+    const title = `${LONG_RECORD_MARKER} of the history work`;
+    await timedAsk(page, `${SPAWN_PROMPT_MARKER} ${title}`, 60_000);
+    // The crewmate writes the history through the app first, a batch a
+    // request, and paces its look-ups only once all of it is written.
+    await expect
+      .poll(pacedLooksAnswered, {
+        timeout: 300_000,
+        intervals: [2_000],
+        message: `the long task's crewmate writes ${ACTION_ROUNDS * ACTIONS_PER_ROUND} actions and ${NOTE_ROUNDS * NOTES_PER_ROUND} progress lines`,
+      })
+      .toBeGreaterThan(0);
+    // The captain's steers, as long as the field record's, sent from the window.
+    const record = await longRecordRead(page, title);
+    if (!record) throw new Error("The long task left the board.");
+    const steered = [];
+    for (let n = 0; n < LONG_RECORD_STEERS; n += 1)
+      steered.push(
+        await page.evaluate(([id, text]) => window.infinitary.task.steer(id, text), [
+          record.id,
+          prose(STEER_CHARS, n),
+        ] as const),
+      );
+    expect(
+      steered.filter((sent) => !sent.ok),
+      "every steer reaches the long task",
+    ).toEqual([]);
+    const before = await longRecordRead(page, title);
+    const boardCrew: string[] = [];
+    for (let n = 1; n <= BOARD_CREW_SIZE; n += 1) {
+      const crewTitle = `${BOARD_CREW_MARKER} ${n}`;
+      await timedAsk(page, `${SPAWN_PROMPT_MARKER} ${crewTitle}`, 60_000);
+      boardCrew.push(crewTitle);
+    }
+    const boardCrewIds = await page.evaluate(
+      async (titles) =>
+        (await window.infinitary.tasks.board()).tasks
+          .filter((task) => titles.includes(task.title))
+          .map((task) => task.id),
+      boardCrew,
+    );
+    expect(boardCrewIds, "the crewmates changing the board").toHaveLength(BOARD_CREW_SIZE);
+
+    // The long task's record open in the record card, as the captain kept it.
+    await expandDock(page, "now");
+    await pressRow(page, record.key);
+    await expect(recordCard(page)).toHaveAttribute("data-task-record", record.id);
+    await expectRecordBody(page);
+    await page.evaluate(
+      ({ longId, crewIds }) => {
+        const heard = { toolCalls: 0, boardChanges: 0 };
+        window.infinitary.events.on((event) => {
+          if (event.type === "tool_start" && event.taskId === longId) heard.toolCalls += 1;
+          if (event.type === "task_event" && crewIds.includes(event.taskId))
+            heard.boardChanges += 1;
+        });
+        (window as unknown as { __longRecordHeard: typeof heard }).__longRecordHeard = heard;
+      },
+      { longId: record.id, crewIds: boardCrewIds },
+    );
+    const opened = Date.now();
+
+    // Whole minute passes from the record's opening on: a pass's line holds
+    // every step from its start to the next pass's start, and is written
+    // when the next pass starts.
+    const passesSince = () =>
+      readPasses(paths.passRecordPath).filter((pass) => Date.parse(pass.at) >= opened);
+    await expect
+      .poll(() => passesSince().length, {
+        timeout: (LONG_RECORD_PASSES + 2) * 60_000,
+        intervals: [5_000],
+        message: `${LONG_RECORD_PASSES + 1} minute passes after the record opened`,
+      })
+      .toBeGreaterThanOrEqual(LONG_RECORD_PASSES + 1);
+    const heard = await page.evaluate(
+      () =>
+        (window as unknown as { __longRecordHeard: { toolCalls: number; boardChanges: number } })
+          .__longRecordHeard,
+    );
+    const heardMinutes = (Date.now() - opened) / 60_000;
+    await expect(recordCard(page)).toHaveAttribute("data-task-record", record.id);
+    const after = await longRecordRead(page, title);
+    // The tallied step times only the answer's build; its text, digest and
+    // send run after it. So the window asks a run of reads back to back while
+    // the app's main thread is traced, and its top-level tasks over that run,
+    // other work there included, are the core's whole time for those reads.
+    const tracePath = test.info().outputPath("long-record-reads.trace.json");
+    await app.evaluate(async ({ contentTracing }, config) => {
+      await contentTracing.startRecording(config);
+    }, TRACE);
+    const roundTripMs = await page.evaluate(
+      async ({ id, count }) => {
+        const took: number[] = [];
+        for (let n = 0; n < count; n += 1) {
+          const began = performance.now();
+          await window.infinitary.tasks.detail(id);
+          took.push(performance.now() - began);
+        }
+        return took;
+      },
+      { id: record.id, count: DETAIL_ROUND_TRIPS },
+    );
+    await app.evaluate(async ({ contentTracing }, path) => {
+      await contentTracing.stopRecording(path);
+    }, tracePath);
+    const traced = await readTrace(tracePath);
+    const coreMs = outermostMs(
+      traced.slices.filter((slice) => traced.threads.get(slice.key) === "CrBrowserMain"),
+    ).reduce((sum, ms) => sum + ms, 0);
+
+    const passes = passesSince().slice(0, LONG_RECORD_PASSES + 1);
+    const from = Date.parse(passes[0]?.at ?? "");
+    const to = Date.parse(passes.at(-1)?.at ?? "");
+    const minutes = (to - from) / 60_000;
+    const tallied = (name: string) =>
+      passes
+        .slice(0, LONG_RECORD_PASSES)
+        .flatMap((pass) => pass.tallied ?? [])
+        .filter((step) => step.name === name);
+    const builds = tallied(DETAIL_STEP);
+    const reads = builds.reduce((sum, step) => sum + step.runs, 0);
+    const build = {
+      reads,
+      readsPerMinute: reads / minutes,
+      msPerRead: reads ? builds.reduce((sum, step) => sum + step.syncMs, 0) / reads : 0,
+      longestMs: Math.max(0, ...builds.map((step) => step.maxSyncMs)),
+    };
+    const stalls = readFreezes(paths.freezeRecordPath).filter((line) =>
+      within(line, [{ from, to }]),
+    );
+
+    const toolCallsAMinute = heard.toolCalls / heardMinutes;
+    const boardChangesAMinute = heard.boardChanges / heardMinutes;
+    const sortedTrips = [...roundTripMs].sort((a, b) => a - b);
+    console.log(
+      `[perf] long record: the window reads ${before?.actions ?? 0} actions and ${before?.events ?? 0} task events, a ${before?.bytes ?? 0} byte task-detail answer (${after?.bytes ?? 0} bytes at the end)`,
+    );
+    console.log(
+      `[perf] long record: its crewmate called ${toolCallsAMinute.toFixed(1)} tools a minute; the other tasks changed the board ${boardChangesAMinute.toFixed(1)} times a minute`,
+    );
+    console.log(
+      `[perf] long record over ${minutes.toFixed(1)} minutes: ${build.readsPerMinute.toFixed(1)} task-detail reads a minute, each answer built in ${build.msPerRead.toFixed(1)} ms of core time (longest ${build.longestMs.toFixed(1)} ms)`,
+    );
+    console.log(
+      `[perf] long record: ${DETAIL_ROUND_TRIPS} reads back to back took ${(coreMs / DETAIL_ROUND_TRIPS).toFixed(1)} ms of the core's main thread each, built and sent; each round trip from the window, median ${(sortedTrips[sortedTrips.length >> 1] ?? 0).toFixed(1)} ms, longest ${(sortedTrips.at(-1) ?? 0).toFixed(1)} ms`,
+    );
+    console.log(
+      `[perf] long record: ${stalls.length} main thread stalls of ${FREEZE_THRESHOLD_MS} ms or more, ${(stalls.length / minutes).toFixed(1)} a minute`,
+    );
+    for (const line of stalls) console.log(`[perf] long record stall: ${described(line)}`);
+    writeFileSync(
+      test.info().outputPath("long-record-latency.json"),
+      JSON.stringify(
+        {
+          before,
+          after,
+          heard,
+          heardMinutes,
+          minutes,
+          build,
+          coreMsPerRead: coreMs / DETAIL_ROUND_TRIPS,
+          roundTripMs,
+          stalls: stalls.map(described),
+        },
+        null,
+        2,
+      ),
+    );
+    expect(
+      toolCallsAMinute,
+      "the long task's crewmate's tool calls a minute",
+    ).toBeGreaterThanOrEqual(LEAST_TOOL_CALLS_A_MINUTE);
+    expect(boardChangesAMinute, "the board's changes a minute").toBeGreaterThanOrEqual(
+      LEAST_BOARD_CHANGES_A_MINUTE,
+    );
+    expect(
+      build.reads,
+      "the window read the open record's task detail during the measure",
+    ).toBeGreaterThan(0);
+  } finally {
+    await launched.close();
+  }
 });

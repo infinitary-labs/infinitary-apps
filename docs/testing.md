@@ -2246,6 +2246,12 @@ It also prints, ungraded, the window's start, its memory, a core request's round
 A second test, also printed and ungraded, times a crewmate's card picture from the card reaching the window to its picture drawn, and twelve changes of a page a task's browser shows from the change to its picture in the window's view, and writes `picture-latency.json`.
 A third test, printed and ungraded, measures the window beside the first mate in its own program against the window running it itself (INF-1352's plan, piece 7): the memory of each program and the two together, the window's start, a core request's round trip, the first mate's answer, a key's round trip and 30 bursts of fast typing timed from each key to the screen drawn after it, while the stand-in crew writes; it starts the command through a stand-in service manager (`tests/e2e/serviceManagerStandIn.ts`) and writes `two-programs-latency.json`.
 The app ticks at its own period, so a minute pass may or may not fall in a stretch; judge a measure near its bar over several runs.
+A fourth test, printed and ungraded, measures a long task's record open in the record card while its crewmate works, the reads a field record of an alpha put most of its stall time in.
+Its stand-in crewmate (`tests/e2e/scenarios/longRecordCrew.ts`) first writes 3,000 actions and 432 progress lines through the app, the window sends it 42 long steers, a task-detail answer over 4 MB, and it then calls a tool every 15 seconds while two other stand-in crewmates each change the board once a minute.
+Over three whole minute passes after the record opens, it prints the task-detail reads a minute and each answer's build time, from the minute pass record's tallied `handler:inf:tasks:detail` step (`docs/freeze-recorder.md`, "Work outside the pass"), the answer's bytes, the paces it heard and every freeze-recorder stall, and fails when the long task's crewmate called fewer than 3 tools a minute or the board changed less than once a minute, since a stopped stand-in would look like fewer reads.
+The build ends before the answer's text, digest and send, so after the measure the window asks ten reads back to back under a trace of the app's main thread and prints that thread's time per read, built and sent, and writes `long-record-latency.json`.
+It checks the history against what the stand-in wrote, never against the answer, so a repair that narrows the answer still runs it.
+A repair of those reads runs it on the same Mac before and after (`-g "long task's record"`), and names both runs' numbers.
 
 ## The local scoreboard
 

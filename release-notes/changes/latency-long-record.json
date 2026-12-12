@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "latency-long-record",
+      "reason": "Add an ungraded perf test that measures task-detail reads of a long task record open while its crewmate works; it changes only how the project is checked."
+    }
+  ]
+}

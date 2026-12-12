@@ -56,13 +56,17 @@ const ISOLATED = [
   "push.followTags=false",
 ];
 
+/** The leased rebase, as a seam a test stands in for. */
+export type LeasedRebase = typeof leasedRebase;
+
 /**
  * Rebase a branch onto its target in a scratch repository and update it where
  * the project lives with a lease on `expectedHead`: the host's own ref check
  * refuses the update when the branch moved, so a push made after the approval
  * is never rewritten. The project's folder is only asked where origin is, as
- * git resolves it for a fetch and for a push; both must be the project's own
- * repository (`holdsRemote`), and those two addresses are the only ones the
+ * git resolves it for a fetch and for a push, and again in the scratch
+ * repository; each must be the approved project's own repository
+ * (`holdsRemote`), and a remote made there from them is the only route the
  * fetch, the push and the read back use. The work, its refs and its hooks
  * take no part. `beforeWrite` is the approval's last look, run after
  * everything that can fail locally and right before the push; an answer
@@ -75,7 +79,8 @@ export async function leasedRebase(input: {
   base: string;
   expectedHead: string;
   holdsRemote: (address: string) => boolean;
-  beforeWrite?: () => string | undefined;
+  /** The approval's last look and the record of the write, given the version about to be pushed. */
+  beforeWrite?: (to: string) => string | undefined;
 }): Promise<{ headSha: string }> {
   const { repoDir, branch, base, expectedHead } = input;
   const dir = await mkdtemp(join(tmpdir(), "infinitary-rebase-"));
@@ -91,6 +96,22 @@ export async function leasedRebase(input: {
       throw new RebaseRefused(WORDS.noOrigin(branch));
     const ref = `refs/heads/${branch}`;
     await git(dir, ["init", "--quiet"]);
+    // Git applies the person's own address rewrites again in this repository,
+    // so the routes are read back from a remote made here and checked again;
+    // the fetch, the push and the read back then use that remote by name.
+    await git(dir, ["remote", "add", "pinned", fetchUrl]);
+    await git(dir, ["remote", "set-url", "--push", "pinned", pushUrl]);
+    const effective = async (args: string[]) =>
+      (await git(dir, ["remote", "get-url", ...args, "pinned"]).catch(() => "")).trim();
+    const fetchRoute = await effective([]);
+    const pushRoute = await effective(["--push"]);
+    if (
+      !fetchRoute ||
+      !pushRoute ||
+      !input.holdsRemote(fetchRoute) ||
+      !input.holdsRemote(pushRoute)
+    )
+      throw new RebaseRefused(WORDS.noOrigin(branch));
     await git(
       dir,
       [
@@ -98,7 +119,7 @@ export async function leasedRebase(input: {
         "fetch",
         "--quiet",
         "--no-tags",
-        fetchUrl,
+        "pinned",
         `+${ref}:refs/rebase/head`,
         `+refs/heads/${base}:refs/rebase/base`,
       ],
@@ -125,7 +146,7 @@ export async function leasedRebase(input: {
       throw new RebaseRefused(WORDS.conflicts(branch, base));
     }
     const headSha = (await git(dir, ["rev-parse", "HEAD"])).trim();
-    const withheld = input.beforeWrite?.();
+    const withheld = input.beforeWrite?.(headSha);
     if (withheld) throw new RebaseWithheld(withheld);
     try {
       await git(
@@ -137,7 +158,7 @@ export async function leasedRebase(input: {
           "--no-verify",
           "--no-follow-tags",
           `--force-with-lease=${ref}:${expectedHead}`,
-          pushUrl,
+          "pinned",
           `${headSha}:${ref}`,
         ],
         { timeoutMs: REMOTE_TIMEOUT_MS },
@@ -145,7 +166,7 @@ export async function leasedRebase(input: {
     } catch {
       // Only a read says whether the update landed; a failed push whose branch
       // is not read back as the new version stays uncertain and is never sent again.
-      const there = await git(dir, ["ls-remote", fetchUrl, ref], {
+      const there = await git(dir, ["ls-remote", "pinned", ref], {
         timeoutMs: REMOTE_TIMEOUT_MS,
       }).then(
         (out) => out.trim().split(/\s+/)[0] || undefined,

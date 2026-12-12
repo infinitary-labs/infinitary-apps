@@ -500,15 +500,27 @@ describe("a GitLab merge request that is behind its target", () => {
     expect(calls.map(({ method, path }) => `${method} ${path}`)).toEqual([`PUT ${mr}/merge`]);
   });
 
+  const place = { host: HOST, owner: "acme", name: "meter" };
   it.each([
     ["https://gitlab.example.com/acme/meter.git", true],
     ["git@gitlab.example.com:acme/meter.git", true],
+    ["ssh://git@gitlab.example.com/acme/meter.git", true],
     ["https://gitlab.example.com/Acme/Meter", true],
     ["https://gitlab.example.com/other/meter.git", false],
+    ["https://gitlab.example.com:8443/acme/meter.git", false],
+    ["ssh://git@gitlab.example.com:2222/acme/meter.git", false],
+    ["http://gitlab.example.com/acme/meter.git", false],
     ["https://gitlab.com/acme/meter.git", false],
     ["/tmp/acme/meter", false],
-  ])("reads %s as the project's own repository: %s", (address, own) => {
+  ])("reads %s as the approved repository: %s", (address, own) => {
     const { forge } = forgeAnswering(() => notFound());
-    expect(forge.holdsRemote(address)).toBe(own);
+    expect(forge.holdsRemote(address, place)).toBe(own);
+  });
+
+  it("holds no address for another project than the approval names", () => {
+    const { forge } = forgeAnswering(() => notFound());
+    expect(
+      forge.holdsRemote("https://gitlab.example.com/acme/meter.git", { ...place, name: "other" }),
+    ).toBe(false);
   });
 });

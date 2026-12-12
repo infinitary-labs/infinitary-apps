@@ -705,8 +705,10 @@ describe("GitHubForge", () => {
     });
     const change = { number: 23, url: null, branch: "b", headSha: "feedbeef" };
     // Observe the filtered facts through the same summary the app uses, not a returned verdict.
-    const read = async () => {
-      const facts = await forge.checks(change);
+    const read = async (
+      target: { number?: number; url: null; branch: string; headSha: string } = change,
+    ) => {
+      const facts = await forge.checks(target);
       return {
         ...facts,
         overall: checkSnapshotSummary({
@@ -796,10 +798,10 @@ describe("GitHubForge", () => {
         checks = [check(41, earlier), check(42, "success")];
         expect((await read()).overall).toBe("red");
       }
-      // Nor does a run there that passed set aside a check this workflow cancelled.
+      // Nor does a passing run there, read as a branch where every event's runs count.
       workflowRuns = [{ ...later, id: 43, conclusion: "success" }, cancelledCi, ci(41)];
       checks = [check(41, "cancelled"), lint];
-      expect((await read()).overall).toBe("red");
+      expect((await read({ url: null, branch: "b", headSha: "feedbeef" })).overall).toBe("red");
     }
     // A check the app cannot place in a workflow run counts as it reads.
     workflowRuns = [ci(42), ci(41)];

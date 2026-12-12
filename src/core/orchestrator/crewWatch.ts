@@ -821,7 +821,7 @@ export class CrewWatch {
     }
   }
 
-  /** The quiet stretch each task's work-stopped wake went for, in memory: a restart may tell it once more, which the inbox's `once` stops. */
+  /** The quiet stretch each task's work-stopped wake went for, in memory: the inbox's `once` key stops a repeat after a restart. */
   private readonly workStopped = new Map<string, string>();
 
   /**
@@ -837,6 +837,8 @@ export class CrewWatch {
     const calls = this.openCallFacts(task);
     const oldest = calls[0];
     if (!oldest) return;
+    // A run waiting in its computer's heavy-run line is alive, as the quiet wake counts it.
+    if (this.core.options.lineRun?.(task.id)) return;
     const work = this.core.options.taskWork?.(task.id);
     if (!work) return;
     const ended = work.lastEnded;

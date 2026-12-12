@@ -370,7 +370,7 @@ function workText(work: TaskWork | undefined): string {
   const parts = [
     work.programs.length > 0
       ? `Its programs now: ${work.programs.join(", ")}.`
-      : "None of its programs is running now.",
+      : "No program the app can name is running for it now.",
   ];
   if (work.cpuCores !== undefined)
     // i18n-exempt: a wake served to the first mate, not shown to a person
@@ -406,7 +406,7 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
     `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" has been on one turn for ${facts.hours} hours.${facts.job ? ` Its background job runs since ${isoOf(facts.job.since)}: ${facts.job.command}. A running job shows the job works, not the turn.` : ""}${openCallsText(facts.calls)}${workText(facts.work)}`,
   "work-stopped": (facts) =>
     // i18n-exempt: a wake served to the first mate, not shown to a person
-    `[fm-op] the work beside ${facts.crewmate}'s open call on task ${facts.task.id} "${facts.task.title}" has stopped, and the call has not returned ${facts.why === "ended" ? "ten minutes after a program of the task ended" : "after ten minutes in which the task's programs used under 0.05 of a core"}. Its open calls: ${callsList(facts.calls)}.${workText(facts.work)} Settle it now, not at the job's expected length: look at what the call waits on with a read-only command, and interrupt the crewmate with a steer saying what to do instead if nothing it waits on can end the call, such as a wait loop that matches itself. A program that only waits on the network can look the same, so a program still listed above and a reason to expect its end is a reason to look again later, not to dismiss this.`,
+    `[fm-op] the work beside ${facts.crewmate}'s open call on task ${facts.task.id} "${facts.task.title}" has stopped, and no result has reached the app from the call ${facts.why === "ended" ? "ten minutes after a program of the task ended" : "after ten minutes in which the task's programs used under 0.05 of a core"}. Its open calls: ${callsList(facts.calls)}.${workText(facts.work)} Settle it now, not at the job's expected length: look at what the call waits on with a read-only command, and interrupt the crewmate with a steer saying what to do instead if nothing it waits on can end the call, such as a wait loop that matches itself. A program that only waits on the network can look the same, so a program still listed above and a reason to expect its end is a reason to look again later, not to dismiss this.`,
   "steer-unread": (facts) =>
     `[fm-op] a steer handed to ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" at ${isoOf(facts.since)} is still unread after two quiet checks.${facts.calls.length > 0 ? ` Its open calls: ${callsList(facts.calls)}. The turn reads the steer only once a call returns. ${LISTED_CALL_CAUTION}` : " The turn has no open call the app can see."} You can wait, or interrupt the turn so the steer goes into its next turn.`,
   "steer-queued": (facts) =>

@@ -34,6 +34,7 @@ import type { PiAuthService } from "../pi/piAuth";
 import { accountLimits } from "../placed/accountLimits";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
 import { accountKeyOn, accountOnKey } from "../placed/placedAccounts";
+import { workFromReading } from "../placed/taskWork";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { taskPolicy } from "../policy/computerPolicies";
 import type { ProgramQuestions } from "../program/programQuestions";
@@ -428,13 +429,8 @@ export function startHomeCrew({
       void forgeSignIns.checkHealth();
     },
     jobEnds,
-    taskWork: (taskId) => {
-      const reading = homeDevices.computerResources.read(tasks.get(taskId)?.deviceId ?? null);
-      if (reading.status !== "fresh" || reading.observation.status !== "sampled") return undefined;
-      const processes = reading.observation.processes;
-      if (processes?.status !== "sampled") return undefined;
-      return processes.tasks.find((share) => share.taskId === taskId)?.work;
-    },
+    taskWork: (taskId) =>
+      workFromReading(homeDevices.computerResources.read(tasks.get(taskId)?.deviceId ?? null), taskId),
     hasRunningJobs: (taskId) =>
       jobs.hasRunningJobs(taskId) ||
       computerLoads.hasTask(taskId, tasks.get(taskId)?.deviceId ?? null),

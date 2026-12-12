@@ -6,6 +6,7 @@
  * are the facts one computer's sampler gives (`taskWork.test.ts` reads real ones).
  */
 
+import type { LoadRun } from "@shared/load";
 import type { TaskWork } from "@shared/resources";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -15,6 +16,8 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { TaskWorkTracker } from "../placed/taskWork";
+import type { ProcessReading } from "../placed/processResources";
 import { QUIET_CARD_MS } from "./crewWatch";
 
 fakeCrewTimersEachTest();
@@ -23,11 +26,14 @@ const MINUTE = 60_000;
 const WAIT_LOOP = 'until ! pgrep -f "src/cli.js bench"; do sleep 30; done';
 
 /** A turn inside a wait loop's call, with the program readings `work` gives for a time. */
-async function stalledTurn(work: (now: number, start: number) => TaskWork | undefined) {
+async function stalledTurn(
+  work: (now: number, start: number) => TaskWork | undefined,
+  options: Parameters<typeof setup>[1] = {},
+) {
   const crewmate = fakeCrewmate();
   let start = 0;
   let clock = 0;
-  const made = setup(crewmate, { taskWork: () => work(clock, start) });
+  const made = setup(crewmate, { ...options, taskWork: () => work(clock, start) });
   const { taskId } = await made.supervisor.intake.commission({
     title: "Run the bench",
     intent: intentOf("run the bench"),
@@ -164,5 +170,62 @@ describe("the work-stopped wake", () => {
     expect(quiet).toContain("Its programs now: bash, sleep.");
     expect(quiet).toContain("They used 0.02 of a core over the last 10 minutes.");
     expect(quiet).toContain("The last program to end was node");
+  });
+
+  it("gives no wake while a program the task started still works, however long the call is open", async () => {
+    const { check, stopped } = await stalledTurn((now, start) => ({
+      programs: ["node"],
+      windowMs: 10 * MINUTE,
+      cpuCores: 0.9,
+      quietMs: 0,
+    }));
+    await check(15);
+    await check(60);
+    expect(stopped()).toHaveLength(0);
+  });
+
+  it("gives no wake while the task's run waits in its computer's heavy-run line", async () => {
+    const waiting = { state: "waiting", ageMs: 40 * MINUTE, ahead: 2 } as LoadRun;
+    const { check, stopped } = await stalledTurn(
+      (now, start) => ({
+        programs: ["node"],
+        windowMs: 10 * MINUTE,
+        cpuCores: 0,
+        quietMs: Math.max(0, now - (start + 3 * MINUTE)),
+      }),
+      { lineRun: () => waiting },
+    );
+    await check(30);
+    expect(stopped()).toHaveLength(0);
+  });
+
+  // The tracker is the one each computer's sampler runs: its readings of a bench that
+  // worked and then ended reach the wake through the home's taskWork option.
+  it("names the program from the tracker's readings of a bench that ended", async () => {
+    const tracker = new TaskWorkTracker();
+    const bench = (cpuMs: number): ProcessReading => ({
+      pid: 4100,
+      parent: 1,
+      group: 4100,
+      started: "start-1",
+      name: "node",
+      cpuMs,
+      residentBytes: 80_000_000,
+    });
+    const owners = new Map([[4100, "task"]]);
+    let clock = 0;
+    const { check, stopped } = await stalledTurn((at, start) => {
+      const now = at - start;
+      for (; clock <= now; clock += 2_000) {
+        const alive = clock < 5 * MINUTE;
+        tracker.update(alive ? [bench(clock)] : [], owners, clock);
+      }
+      return tracker.facts("task", now);
+    });
+    await check(14);
+    expect(stopped()).toHaveLength(0);
+    await check(15);
+    expect(stopped()).toHaveLength(1);
+    expect(stopped()[0]).toContain("The last program to end was node");
   });
 });

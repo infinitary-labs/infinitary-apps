@@ -397,8 +397,21 @@ export type MergeAuthorization = {
    * `task` is the host's own reference to a merge it took and has not
    * confirmed, which a later read asks how it ended.
    * `unbound` keeps identity failures read-only even on a host naming a merge version.
+   * `rebase` names a branch update, whose open request releases the wait only once the branch reads at another version than `head`.
    */
-  attempt?: { token: string; head: string; at: number; task?: string; unbound?: true };
+  attempt?: {
+    token: string;
+    head: string;
+    at: number;
+    task?: string;
+    unbound?: true;
+    /**
+     * The app's own update of the task's behind branch from `head` to `to`,
+     * recorded unbound before the push: an interrupted push is read back
+     * from the branch's version, never sent again (`KeptMerge.reconcileAttempt`).
+     */
+    rebase?: { branch: string; to: string };
+  };
   /**
    * Merges sent under earlier approvals of the task's other pull requests,
    * or of this one, whose outcome was never read back, kept by pull request

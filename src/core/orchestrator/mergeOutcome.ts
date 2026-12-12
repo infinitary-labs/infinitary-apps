@@ -144,5 +144,12 @@ export type MergeGuard = {
   place?: { host: string; owner: string; name: string };
   /** The dispatch token outlives its approval, so identity evidence follows that token. */
   markUnbound?: () => void;
-  beforeDispatch: (head: string, mark?: boolean) => string | undefined;
+  /**
+   * `rebase` records the app's update of the task's branch instead of a merge: its attempt is unbound from the start.
+   */
+  beforeDispatch: (
+    head: string,
+    mark?: boolean,
+    rebase?: { branch: string; to: string },
+  ) => string | undefined;
 };

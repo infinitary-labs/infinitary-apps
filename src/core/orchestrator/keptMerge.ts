@@ -361,7 +361,8 @@ export class KeptMerge {
    * open clears the token and runs every gate again, except when the attempt
    * is marked unbound or the host's merge names no version. Then open proves
    * nothing and it waits like an unreadable one, never sending again, until
-   * it reads merged or closed;
+   * it reads merged or closed, except that a branch update the app made (`attempt.rebase`) is read from the
+   * request's source: any version but the one it was sent from releases the wait;
    * a host refusing the read of the merge it took (`attempt.task`) keeps
    * that wait.
    */
@@ -396,7 +397,8 @@ export class KeptMerge {
       !pull ||
       (pull.state === "open" &&
         !pull.merged &&
-        (pull.mergeNamesNoVersion || current.attempt?.unbound))
+        (pull.mergeNamesNoVersion ||
+          (current.attempt?.unbound && !branchMoved(current.attempt, pull))))
     ) {
       const retries = (current.retries ?? 0) + 1;
       // The host refused the read of the merge it took: the merge may have
@@ -609,7 +611,8 @@ export class KeptMerge {
         } catch {
           pull = undefined;
         }
-        const settled = pull && (pull.merged || pull.state !== "open");
+        const settled =
+          pull && (pull.merged || pull.state !== "open" || branchMoved(send.attempt, pull));
         if (!settled) {
           const retries = (due?.retries ?? 0) + 1;
           this.unsettledReads.set(key, { retries, retryAt: retryAfter("outcome", retries, now) });
@@ -710,4 +713,16 @@ export class KeptMerge {
       });
     }
   }
+}
+
+/**
+ * The app's own update of the branch was read back from the request's source:
+ * at any version but the one sent from, it is no longer waiting on that write.
+ * An old version proves nothing, so it keeps waiting and sends nothing.
+ */
+function branchMoved(
+  attempt: NonNullable<MergeAuthorization["attempt"]>,
+  pull: ForgePull,
+): boolean {
+  return attempt.rebase !== undefined && pull.headSha !== attempt.head;
 }

@@ -1,7 +1,7 @@
 import type { Forge, ForgeChange, ForgePull } from "../forge";
 import type { MergeAttempt } from "./changeMerge";
 import { leasedRebase, RebaseRefused, RebaseUncertain, RebaseWithheld } from "./leasedRebase";
-import type { MergeBoundary, MergeGuard } from "./mergeOutcome";
+import type { MergeGuard } from "./mergeOutcome";
 
 /** The host proves the request's source is the project's own: GitLab names another project `gitlab-project:<id>`. */
 const OTHER_PROJECT = "gitlab-project:";
@@ -16,10 +16,16 @@ export function rebaseEligible(
   pull: ForgePull,
   head: string,
   repoDir: string | undefined,
+  guard: MergeGuard | undefined,
 ): boolean {
   return (
     forge.rebasesBehind === true &&
     forge.holdsRemote !== undefined &&
+    // A saved approval at this version, naming the project it covers, is what
+    // the write, its record and the route are bound to.
+    guard?.approval !== undefined &&
+    guard.place !== undefined &&
+    guard.head === head &&
     repoDir !== undefined &&
     pull.readiness === "behind" &&
     pull.headSha === head &&
@@ -50,7 +56,6 @@ export type RebaseContext = {
   repoDir: string | undefined;
   pullOf(forge: Forge, number: number): Promise<ForgePull>;
   guard: MergeGuard | undefined;
-  boundary: MergeBoundary | undefined;
   rebase?: typeof leasedRebase;
 };
 
@@ -86,7 +91,8 @@ export function rebaseHome(
 export async function rebasedHandoff(
   input: RebaseContext & { pull: ForgePull; held: MergeAttempt },
 ): Promise<MergeAttempt> {
-  const { forge, change, pull, guard, boundary } = input;
+  const { forge, change, pull, guard } = input;
+  const place = guard?.place;
   const head = guard?.head ?? change.headSha;
   const earlier = guard?.unresolved?.();
   // i18n-exempt: served to the crewmate in the merge answer, stays English
@@ -101,10 +107,11 @@ export async function rebasedHandoff(
       branch: change.branch,
       base: pull.base as string,
       expectedHead: head,
-      holdsRemote: (address) => forge.holdsRemote?.(address) === true,
-      // The approval's last look, and the attempt it records, come right before the write.
-      beforeWrite: () =>
-        guard?.held?.() ?? guard?.beforeDispatch(head) ?? boundary?.beforeDispatch(head),
+      holdsRemote: (address) => place !== undefined && forge.holdsRemote?.(address, place) === true,
+      // The approval's last look, and the unbound attempt naming the branch and
+      // the version it will hold, come right before the write.
+      beforeWrite: (to) =>
+        guard?.held?.() ?? guard?.beforeDispatch(head, false, { branch: change.branch, to }),
     });
     // i18n-exempt: served to the crewmate in the merge answer, stays English
     const text = `Cannot merge yet: ${label} was behind the main branch, so its branch was rebased and updated only because it was still at ${head}; it is now at ${rebased.headSha}. Fetch that version, check that your checkout holds nothing the rebase left out, move your checkout onto it without pushing again, and declare the repair; the merge goes only once its checks pass and the approval covers it.`;
@@ -118,8 +125,7 @@ export async function rebasedHandoff(
     };
   } catch (caught) {
     if (caught instanceof RebaseUncertain) {
-      // The attempt recorded right before the write stays: a kept approval waits on its outcome.
-      guard?.markUnbound?.();
+      // The unbound attempt recorded right before the write stays: a kept approval reads the branch.
       return {
         ok: false,
         // i18n-exempt: served to the crewmate in the merge answer, stays English
@@ -136,4 +142,19 @@ export async function rebasedHandoff(
     if (caught instanceof RebaseRefused) return input.held;
     throw caught;
   }
+}
+
+/**
+ * The captain's own click, which reads nothing else of the host before it
+ * sends: where the app rebases a behind request and a saved approval at this
+ * version covers it, the request is read once for that. A read that cannot be
+ * made, or any answer but an eligible behind request, leaves the merge as it was.
+ */
+export async function probe(
+  input: RebaseContext & { number: number },
+): Promise<ForgePull | undefined> {
+  const { forge, guard } = input;
+  if (forge.rebasesBehind !== true || guard?.approval === undefined) return undefined;
+  const pull = await input.pullOf(forge, input.number).catch(() => undefined);
+  return pull && rebaseEligible(forge, pull, guard.head, input.repoDir, guard) ? pull : undefined;
 }

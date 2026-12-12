@@ -1,6 +1,6 @@
 import type { MergeWay, MergeWays } from "@shared/batches";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
-import { branchComparePage, forgeOf, forgePlace } from "@shared/forge";
+import { branchComparePage, forgePlace } from "@shared/forge";
 import type { ForgeProject } from "@shared/forges";
 import { requireNamed } from "../../../workspace/naming";
 import type { ForgeApi } from "../../api";
@@ -136,6 +136,39 @@ const PIPELINE_ENDED = new Set(["success", "failed", "canceled", "canceling", "s
 /** A merge request's own refs: its head, its merged result, its merge train. */
 const MERGE_REQUEST_REF = /^refs\/merge-requests\/(\d+)\/(head|merge|train)$/;
 
+/**
+ * Where a Git address reaches: its service with any port other than the
+ * scheme's own, and its repository path. Only https and ssh addresses have
+ * one; the service's own web and ssh ports are the only ones a project's
+ * address is known by, so any other port is another service.
+ */
+function routeOf(address: string): { host: string; path: string } | undefined {
+  const scp = address.includes("://") ? null : /^(?:[^@/\s]+@)?([^:/\s]+):(\S+)$/.exec(address);
+  let host: string;
+  let path: string;
+  if (scp) {
+    host = scp[1] as string;
+    path = scp[2] as string;
+  } else {
+    let url: URL;
+    try {
+      url = new URL(address);
+    } catch {
+      return undefined;
+    }
+    if (url.protocol !== "https:" && url.protocol !== "ssh:") return undefined;
+    host = url.host;
+    path = url.pathname;
+  }
+  return {
+    host: host.toLowerCase(),
+    path: path
+      .replace(/^\/+|\/+$/g, "")
+      .replace(/\.git$/, "")
+      .toLowerCase(),
+  };
+}
+
 export class GitLabForge implements Forge {
   readonly kind = "gitlab" as const;
   readonly host: string;
@@ -144,11 +177,14 @@ export class GitLabForge implements Forge {
   readonly hasChecks = true;
   readonly rebasesBehind = true;
 
-  holdsRemote(address: string): boolean {
-    const own = `${this.location.owner}/${this.location.name}`.toLowerCase();
-    const found = forgeOf(address);
-    if (found.host !== this.host.toLowerCase() || !found.owner || !found.name) return false;
-    return `${found.owner}/${found.name}`.toLowerCase() === own;
+  holdsRemote(address: string, place: { host: string; owner: string; name: string }): boolean {
+    if (place.host.toLowerCase() !== this.host.toLowerCase()) return false;
+    const route = routeOf(address);
+    return (
+      route !== undefined &&
+      route.host === this.host.toLowerCase() &&
+      route.path === `${place.owner}/${place.name}`.toLowerCase()
+    );
   }
   readonly nestedNamespace = true;
   /** Pipelines, job logs and artifacts archives, by pipeline and job ids. */

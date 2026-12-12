@@ -917,7 +917,7 @@ export class KeptApproval {
         };
       },
       markUnbound: () => this.markUnbound(taskId, sent),
-      beforeDispatch: (dispatchHead, mark) => {
+      beforeDispatch: (dispatchHead, mark, rebase) => {
         const record = this.host.tasks.get(taskId);
         const now = standingAuthorization(record?.delivery);
         if (!record || TaskService.isClosed(record)) return "the task closed";
@@ -941,7 +941,12 @@ export class KeptApproval {
         this.host.tasks.delivery.recordPermissionRecords(taskId, {
           mergeAuthorization: {
             ...now,
-            attempt: { token: sent, head: dispatchHead, at: this.host.now() },
+            attempt: {
+              token: sent,
+              head: dispatchHead,
+              at: this.host.now(),
+              ...(rebase ? { unbound: true as const, rebase } : {}),
+            },
           },
         });
         return undefined;

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const fixture = vi.hoisted(() => ({
   samples: new Float32Array(1600).fill(0.2), // 0.1 s, below the hold threshold
-  transcribe: vi.fn(async () => "hello captain"),
+  transcribe: vi.fn(async (_samples: Float32Array) => "hello captain"),
   preparing: null as Promise<{ samples: Float32Array; silent: boolean }> | null,
   stop: vi.fn(),
   recorder: null as null | {
@@ -155,5 +155,83 @@ describe("a recording in pieces", () => {
     expect(await voiceController.finish()).toBe("last piece");
     expect(opened.onPieceFailed).toHaveBeenCalledOnce();
     expect(opened.onPiece).toHaveBeenCalledExactlyOnceWith("second piece");
+  });
+});
+
+// Formal verification, bounded check. The rule, from INF-12338's answer ("each
+// new piece's words follow at the caret"): a recording's words land in the
+// order they were spoken - every piece's before any later piece's, and the
+// last piece's after all of them - whatever order the transcriptions are
+// ready to come back in. Every order of resolving the transcriptions in
+// flight, for recordings of up to 4 pieces before the last, runs on the real
+// controller.
+describe("the order a long recording's words land in", () => {
+  beforeEach(() => {
+    vi.stubGlobal("requestAnimationFrame", () => 1);
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+  });
+
+  const flush = () => new Promise((settled) => setTimeout(settled, 0));
+
+  /** Runs one recording of `pieces` pieces, resolving in-flight transcriptions as `choices` picks. */
+  async function run(
+    pieces: number,
+    choices: number[],
+  ): Promise<{ words: string[]; branching: number[] }> {
+    const pending: Array<{ text: string; resolve: (text: string) => void }> = [];
+    fixture.transcribe.mockReset();
+    fixture.transcribe.mockImplementation(
+      (samples: Float32Array) =>
+        new Promise<string>((resolve) => pending.push({ text: `${samples.length}`, resolve })),
+    );
+    const words: string[] = [];
+    const opened = listening();
+    opened.onPiece.mockImplementation((text: string) => words.push(text));
+    await voiceController.start(opened);
+    for (let piece = 1; piece <= pieces; piece++) {
+      fixture.recorder?.onPiece?.(
+        Promise.resolve({ samples: new Float32Array(piece * 16000), silent: false }),
+      );
+    }
+    let finished = false;
+    const result = voiceController.finish().then((text) => {
+      finished = true;
+      if (text) words.push(text);
+    });
+    const branching: number[] = [];
+    for (let step = 0; ; step++) {
+      await flush();
+      if (finished) break;
+      if (pending.length === 0) throw new Error("A transcription never started");
+      branching.push(pending.length);
+      const [next] = pending.splice(choices[step] ?? 0, 1);
+      next?.resolve(next.text);
+    }
+    await result;
+    return { words, branching };
+  }
+
+  it("lands every piece in spoken order, the last piece after them all, for every order up to 4 pieces", async () => {
+    let orders = 0;
+    for (let pieces = 0; pieces <= 4; pieces++) {
+      const spoken = [
+        ...Array.from({ length: pieces }, (_, i) => `${(i + 1) * 16000}`),
+        `${fixture.samples.length}`,
+      ];
+      // Depth-first over every choice of which in-flight transcription comes back next.
+      const stack: number[][] = [[]];
+      while (stack.length > 0) {
+        const choices = stack.pop() ?? [];
+        const { words, branching } = await run(pieces, choices);
+        orders++;
+        expect(words).toEqual(spoken);
+        for (let step = choices.length; step < branching.length; step++) {
+          for (let other = 1; other < (branching[step] ?? 1); other++) {
+            stack.push([...choices, ...Array(step - choices.length).fill(0), other]);
+          }
+        }
+      }
+    }
+    expect(orders).toBeGreaterThanOrEqual(5);
   });
 });

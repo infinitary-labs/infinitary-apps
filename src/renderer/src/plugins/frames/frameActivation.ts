@@ -44,6 +44,7 @@ function pageActive(): boolean {
 }
 
 let spentAt: number | null = null;
+let takenAt = Number.NEGATIVE_INFINITY;
 
 /**
  * Spends the page's activation, and with it every frame's, entirely in
@@ -69,6 +70,22 @@ function spend(): void {
 export function windowGesture(): boolean {
   if (pageActive()) return true;
   return spentAt !== null && performance.now() - spentAt < ACTIVATION_LIFESPAN_MS;
+}
+
+export function takeGesture(): boolean {
+  const now = performance.now();
+  const fresh =
+    pageActive() ||
+    (spentAt !== null && spentAt > takenAt && now - spentAt < ACTIVATION_LIFESPAN_MS);
+  if (!fresh) return false;
+  spend();
+  takenAt = performance.now();
+  return true;
+}
+
+export function voidGesture(): void {
+  spend();
+  takenAt = performance.now();
 }
 
 function focusedFrame(): HTMLIFrameElement | null {

@@ -46,6 +46,7 @@ async function readPage(
   budget: { calls: number },
 ): Promise<{ discussions: DiscussionRow[]; next: number | null }> {
   if (++budget.calls > RECOVERY_CALLS)
+    // i18n-exempt: a log line for the watcher
     throw new ReadBound("merge request discussions took too many reads");
   try {
     const answer = await list(`${mergeRequestPath}/discussions?per_page=${size}&page=${page}`);
@@ -136,6 +137,7 @@ export async function readGitLabMergeRequestComments(
   let page: number | null = 1;
   try {
     for (let read = 0; page !== null; read++) {
+      // i18n-exempt: a log line for the watcher
       if (read === PAGES) throw new ReadBound(`merge request discussions run past ${PAGES} pages`);
       const answer = await readPage(list, mergeRequestPath, PAGE, page, budget);
       for (const discussion of answer.discussions) {

@@ -224,7 +224,7 @@ describe("an earlier workflow run's checks", () => {
       "GET /repos/octo/meter/actions/runs": () => ({
         json: {
           total_count: later.length,
-          workflow_runs: later.map(([id, name, run_number, check_suite_id, conclusion], at) => ({
+          workflow_runs: later.map(([id, name, run_number, check_suite_id, conclusion]) => ({
             id,
             name,
             run_number,
@@ -232,7 +232,7 @@ describe("an earlier workflow run's checks", () => {
             event: "workflow_dispatch",
             check_suite_id,
             head_sha: head,
-            ...(at === 0 ? latest : { status: "completed", conclusion }),
+            ...(id === 48880445153 ? latest : { status: "completed", conclusion }),
           })),
         },
       }),
@@ -251,7 +251,8 @@ describe("an earlier workflow run's checks", () => {
     latest = { status: "in_progress", conclusion: null };
     expect((await read()).overall).toBe("pending");
 
-    // Only cancelled runs after it: no passing run stands behind the drop.
+    // With only the two cancelled runs listed, run 382 is the newest and its
+    // own cancelled checks hold.
     latest = { status: "completed", conclusion: "success" };
     later = runs.slice(4);
     checks = checkRuns.filter(([suite]) => suite === r382 || suite === r381);

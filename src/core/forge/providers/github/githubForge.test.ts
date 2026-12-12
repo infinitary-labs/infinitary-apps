@@ -730,6 +730,8 @@ describe("GitHubForge", () => {
       conclusion,
       suite: suite * 10,
     });
+    const lint: Check = { name: "lint", status: "completed", conclusion: "success" };
+    const cancelledCi: Run = { ...ci(42), conclusion: "cancelled" };
     const actionsReads = () =>
       seen.filter((request) => request.url.startsWith("/repos/octo/meter/actions/runs")).length;
 
@@ -769,14 +771,14 @@ describe("GitHubForge", () => {
     });
     // Finished without it, the cancellation counts unless the later run
     // passed (INF-12323); a failure always counts.
-    workflowRuns = [{ ...ci(42), conclusion: "cancelled" }, ci(41)];
+    workflowRuns = [cancelledCi, ci(41)];
     expect((await read()).overall).toBe("red");
     workflowRuns = [{ ...ci(42), conclusion: "success" }, ci(41)];
     expect(await read()).toMatchObject({
       overall: "green",
       items: [{ name: "lint", state: "success" }],
     });
-    checks = [check(41, "failure"), { name: "lint", status: "completed", conclusion: "success" }];
+    checks = [check(41, "failure"), lint];
     expect((await read()).overall).toBe("red");
 
     // The latest run's cancellation or failure counts, whatever passed before it.
@@ -794,6 +796,10 @@ describe("GitHubForge", () => {
         checks = [check(41, earlier), check(42, "success")];
         expect((await read()).overall).toBe("red");
       }
+      // Nor does a run there that passed set aside a check this workflow cancelled.
+      workflowRuns = [{ ...later, id: 43, conclusion: "success" }, cancelledCi, ci(41)];
+      checks = [check(41, "cancelled"), lint];
+      expect((await read()).overall).toBe("red");
     }
     // A check the app cannot place in a workflow run counts as it reads.
     workflowRuns = [ci(42), ci(41)];

@@ -25,7 +25,7 @@ source:
   "#update-checks":
     "dc02838934dd39d1"
   "#other-requests-infinitary-makes-on-its-own":
-    "ad9bbbac38c84f17"
+    "d2b5dd715df1bbb4"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
@@ -164,7 +164,7 @@ Infinitary는 몇 시간마다 릴리스가 게시되는 곳에서 새 버전이
 ## Infinitary가 스스로 보내는 그 밖의 요청 {#other-requests-infinitary-makes-on-its-own}
 
 Infinitary는 **진단** 스위치와 상관없이, 선장님이 요청하지 않아도 몇 가지 요청을 더 보내요. 어느 것에도 설치 ID는 담기지 않아요.
-저희 다운로드 서버에는 업데이트와, 선장님이 추가하는 다른 컴퓨터에 넣을 버전을 물어봐요. Mac에서는 업데이트 확인 주소에 컴퓨터 시계의 시각이 담겨요.
+저희 다운로드 서버나 GitHub에는 업데이트와, 선장님이 추가하는 다른 컴퓨터에 넣을 버전을 물어봐요. Mac에서는 업데이트 확인 주소에 컴퓨터 시계의 시각이 담겨요.
 저희 알림 중계 서버에는 선장님이 추가한 휴대폰이 남겼을 수 있는 봉인된 쪽지가 있는지 하루에 한 번 물어봐요. 이때 그 휴대폰에 대해 바뀌지 않는 값을 써요. 중계 서버는 쪽지를 열 수 없어요.
 pi.dev에는 선장님이 연결한 제공자의 모델 목록을 네 시간마다 물어봐요. 제공자, 시스템, 칩이 전해져요.
 GitHub에는 새 설정이 처음 쓰는 모델 수준을 하루에 한 번 물어보고, GitHub에 로그인해 있는 동안에는 Infinitary에 별을 줬는지도 물어봐요.

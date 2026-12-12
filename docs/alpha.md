@@ -47,7 +47,7 @@ The host enables native replacement only for an installed release Mac, not a dev
   The native library's channel setter enables downgrades, so the adapter explicitly disables them afterward.
 - **No identifier.**
   Unpatched, `electron-updater` keeps a random per-install ID in the data folder (`.updaterId`) and sends it as `x-user-staging-id` with every feed read, whatever the Diagnostics switch says.
-  Our patch of it (`patches/electron-updater@6.8.9.patch`) sends none, so Diagnostics' install ID stays the one identifier that leaves for us (`docs/sharing.md`).
+  Our patch of it (`patches/electron-updater@6.8.9.patch`) sends none, so Diagnostics' install ID stays the one identifier an event or an update read carries (`docs/sharing.md`).
   The adapter puts every copy in every release, since the library's staged-rollout check would otherwise mint that ID for a feed naming a `stagingPercentage`, which our feeds never name.
   It removes a `.updaterId` an earlier version left, from the folder the library used.
   `src/main/host/macUpdateFeed.test.ts` reads a feed through the adapter and the patched library and holds all three.

@@ -25,7 +25,7 @@ source:
   "#update-checks":
     "dc02838934dd39d1"
   "#other-requests-infinitary-makes-on-its-own":
-    "ad9bbbac38c84f17"
+    "d2b5dd715df1bbb4"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
@@ -158,7 +158,7 @@ Siehe [Infinitary aktualisieren und entfernen](/de/update-and-remove/).
 ## Weitere Anfragen, die Infinitary von sich aus stellt {#other-requests-infinitary-makes-on-its-own}
 
 Infinitary stellt ungefragt einige weitere Anfragen, was auch immer der Schalter **Diagnose** sagt, und keine enthält eine Installations-ID.
-Unser Download-Server wird nach Updates gefragt und nach der Version für einen weiteren Computer, den du hinzufügst; auf einem Mac enthält die Adresse der Suche nach Updates die Uhrzeit deines Computers.
+Unser Download-Server oder GitHub wird nach Updates gefragt und nach der Version für einen weiteren Computer, den du hinzufügst; auf einem Mac enthält die Adresse der Suche nach Updates die Uhrzeit deines Computers.
 Unser Mitteilungs-Relay wird einmal am Tag nach einer versiegelten Notiz gefragt, die ein von dir hinzugefügtes Telefon hinterlassen haben kann, mit einem Wert, der für dieses Telefon gleich bleibt; das Relay kann die Notiz nicht öffnen.
 pi.dev wird alle vier Stunden nach den Modelllisten der Anbieter gefragt, die du verbunden hast, mit Anbieter, System und Chip.
 GitHub wird einmal am Tag nach den Modellstufen gefragt, mit denen eine neue Einrichtung beginnt, und, solange du bei GitHub angemeldet bist, danach, ob du Infinitary einen Stern gegeben hast.

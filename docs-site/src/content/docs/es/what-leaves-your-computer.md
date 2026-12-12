@@ -25,7 +25,7 @@ source:
   "#update-checks":
     "dc02838934dd39d1"
   "#other-requests-infinitary-makes-on-its-own":
-    "ad9bbbac38c84f17"
+    "d2b5dd715df1bbb4"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
@@ -158,7 +158,7 @@ Consulta [Actualizar y quitar Infinitary](/es/update-and-remove/).
 ## Otras solicitudes que Infinitary hace por su cuenta {#other-requests-infinitary-makes-on-its-own}
 
 Infinitary hace algunas solicitudes más sin que se lo pidas, diga lo que diga el interruptor **Diagnósticos**, y ninguna lleva un ID de instalación.
-A nuestro servidor de descargas se le piden las actualizaciones y la versión para otra computadora que agregues; en una Mac, la dirección de la búsqueda de actualizaciones lleva la hora del reloj de tu computadora.
+A nuestro servidor de descargas, o a GitHub, se le piden las actualizaciones y la versión para otra computadora que agregues; en una Mac, la dirección de la búsqueda de actualizaciones lleva la hora del reloj de tu computadora.
 A nuestro relé de notificaciones se le pide una vez al día una nota sellada que pudo dejar un teléfono que agregaste, con un valor que no cambia para ese teléfono; el relé no puede abrir la nota.
 A pi.dev se le piden cada cuatro horas las listas de modelos de los proveedores que conectaste, con el proveedor, el sistema y el chip.
 A GitHub se le piden una vez al día los niveles de modelos con los que empieza una configuración nueva y, mientras tengas la sesión iniciada en GitHub, si marcaste Infinitary con una estrella.

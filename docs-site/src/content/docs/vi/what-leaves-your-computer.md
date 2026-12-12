@@ -25,7 +25,7 @@ source:
   "#update-checks":
     "dc02838934dd39d1"
   "#other-requests-infinitary-makes-on-its-own":
-    "ad9bbbac38c84f17"
+    "d2b5dd715df1bbb4"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
@@ -158,7 +158,7 @@ Xem [Cập nhật và gỡ bỏ Infinitary](/vi/update-and-remove/).
 ## Các yêu cầu khác mà Infinitary tự gửi {#other-requests-infinitary-makes-on-its-own}
 
 Infinitary gửi thêm một vài yêu cầu mà không cần bạn yêu cầu, bất kể công tắc **Chẩn đoán** đang thế nào, và không yêu cầu nào kèm mã cài đặt.
-Máy chủ tải xuống của chúng tôi được hỏi về bản cập nhật và về phiên bản cho một máy tính khác mà bạn thêm; trên máy Mac, địa chỉ của lần kiểm tra bản cập nhật kèm giờ trên đồng hồ máy tính của bạn.
+Máy chủ tải xuống của chúng tôi, hoặc GitHub, được hỏi về bản cập nhật và về phiên bản cho một máy tính khác mà bạn thêm; trên máy Mac, địa chỉ của lần kiểm tra bản cập nhật kèm giờ trên đồng hồ máy tính của bạn.
 Máy chủ chuyển tiếp thông báo của chúng tôi được hỏi mỗi ngày một lần về một ghi chú đã niêm phong mà điện thoại bạn thêm có thể đã để lại, bằng một giá trị không đổi đối với điện thoại đó; máy chủ chuyển tiếp không mở được ghi chú.
 pi.dev được hỏi bốn giờ một lần về danh sách mô hình của các nhà cung cấp bạn đã kết nối, kèm nhà cung cấp, hệ điều hành và chip.
 GitHub được hỏi mỗi ngày một lần về các mức mô hình mà một thiết lập mới bắt đầu dùng và, khi bạn đang đăng nhập GitHub, về việc bạn đã gắn sao cho Infinitary hay chưa.

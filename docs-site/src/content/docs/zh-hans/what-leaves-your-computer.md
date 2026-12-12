@@ -25,7 +25,7 @@ source:
   "#update-checks":
     "dc02838934dd39d1"
   "#other-requests-infinitary-makes-on-its-own":
-    "ad9bbbac38c84f17"
+    "d2b5dd715df1bbb4"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
@@ -158,7 +158,7 @@ Infinitary 每隔几个小时会从发布版本的地方检查是否有新版本
 ## Infinitary 自行发出的其他请求 {#other-requests-infinitary-makes-on-its-own}
 
 无论“**诊断**”开关如何设置，Infinitary 还会在你没有要求的情况下发出另外几种请求，其中都不含安装 ID。
-它会向我们的下载服务器查询更新，以及供你添加的另一台电脑使用的版本；在 Mac 上，检查更新的地址中带有你电脑时钟的时间。
+它会向我们的下载服务器或 GitHub 查询更新，以及供你添加的另一台电脑使用的版本；在 Mac 上，检查更新的地址中带有你电脑时钟的时间。
 它每天一次向我们的通知中转服务器查询你添加的手机是否留下了密封的留言，查询时使用一个对这部手机保持不变的值；中转服务器无法打开留言。
 它每四个小时向 pi.dev 查询你已连接的服务商的模型列表，其中带有服务商、系统和芯片。
 它每天一次向 GitHub 查询新设置开始时使用的模型级别，并在你登录 GitHub 期间查询你是否给 Infinitary 加了星标。

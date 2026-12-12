@@ -25,7 +25,7 @@ source:
   "#update-checks":
     "dc02838934dd39d1"
   "#other-requests-infinitary-makes-on-its-own":
-    "ad9bbbac38c84f17"
+    "d2b5dd715df1bbb4"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
@@ -158,7 +158,7 @@ Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/).
 ## Les autres requêtes qu’Infinitary envoie de lui-même {#other-requests-infinitary-makes-on-its-own}
 
 Infinitary envoie quelques autres requêtes sans que vous le demandiez, quel que soit l’interrupteur **Diagnostics**, et aucune ne contient d’identifiant d’installation.
-Notre serveur de téléchargement est interrogé pour les mises à jour et pour la version destinée à un autre ordinateur que vous ajoutez ; sur un Mac, l’adresse de la recherche de mises à jour contient l’heure de l’horloge de votre ordinateur.
+Notre serveur de téléchargement, ou GitHub, est interrogé pour les mises à jour et pour la version destinée à un autre ordinateur que vous ajoutez ; sur un Mac, l’adresse de la recherche de mises à jour contient l’heure de l’horloge de votre ordinateur.
 Notre relais de notifications est interrogé une fois par jour pour une note scellée qu’un téléphone que vous avez ajouté a pu laisser, avec une valeur qui reste la même pour ce téléphone ; le relais ne peut pas ouvrir la note.
 pi.dev est interrogé toutes les quatre heures pour les listes de modèles des fournisseurs que vous avez connectés, avec le fournisseur, le système et la puce.
 GitHub est interrogé une fois par jour pour les niveaux de modèles avec lesquels démarre une nouvelle configuration et, tant que vous êtes connecté à GitHub, pour savoir si vous avez attribué une étoile à Infinitary.

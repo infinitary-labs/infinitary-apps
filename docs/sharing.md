@@ -71,7 +71,7 @@ Each server also sees the computer's network address and the time of the request
 
 | Request | When | Where it goes | What it carries |
 | --- | --- | --- | --- |
-| A paired phone's letter box read (`src/core/phoneLetters.ts`; `docs/phone-push.md`, "Letters") | Once a day for each phone the computer keeps a registration or a kept key for, and once more right after the relay refuses that phone's grant; a refused phone's box is read until 30 days after that grant would have expired | The push relay Infinitary Labs, Inc. operates | The box: a value derived from the sealing key the phone handed this computer, the same on every read, which the relay cannot tie to a person |
+| A paired phone's letter box read (`src/core/phoneLetters.ts`; `docs/phone-push.md`, "Letters") | Once a day for each phone the computer keeps a registration or a kept key for, and once more right after the relay refuses that phone's grant; a refused phone's box is read until 30 days after that grant would have expired | The push relay Infinitary Labs, Inc. operates | The box: a value derived from the sealing key the phone handed this computer, the same on every read, which names neither the phone nor the person |
 | The build lookup for another computer (`src/core/devices/publishedBuilds.ts`) | When the app looks up the build of its own version to put on another computer, which the device list can start without a click | The download server's builds file, then the tap on GitHub, and a build's `.sha256` file beside its download | No ID; the `.sha256` file's address names the version, the system and the chip |
 | A Windows copy's update read (`readBuildsOffer` in `src/core/update/updateChecker.ts`) | Every update check | The download server's builds file; the tap on GitHub when that read fails or answers 404 | No mark and no ID |
 | A direct Mac copy's feed read | Every update check | The download server | Beside the active mark, a `noCache` query the update library adds: this computer's clock in milliseconds, in base 32 |
@@ -80,8 +80,8 @@ Each server also sees the computer's network address and the time of the request
 | The starter list read, for the starting model levels (`src/core/models/servedStarters.ts`; `docs/model-lists.md`, "The served starter list") | Once a day at most, in every build | A raw file of the tap on GitHub | Nothing but the request |
 | The star read (`src/core/forge/starRead.ts`) | Once a day at most, while the person is signed in to GitHub and the star ask is still open | GitHub's API, never a service of ours | The person's GitHub sign-in, asking whether they starred Infinitary's project |
 
-Settings → General → Sharing names them in the line under the switches, and the alpha notice names them too.
-A change that adds a request the app makes on its own, or changes what one carries, moves this table, that line and the notice together.
+Settings → General → Sharing names them in the line under the switches, and the alpha notice and the docs site's page `what-leaves-your-computer` name them too.
+A change that adds a request the app makes on its own, or changes what one carries, moves this table, that line, the notice and that page together.
 
 ### The events
 

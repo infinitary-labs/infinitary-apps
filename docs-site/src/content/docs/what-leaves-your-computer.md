@@ -123,7 +123,7 @@ See [Update and remove Infinitary](/update-and-remove/).
 ## Other requests Infinitary makes on its own
 
 Infinitary makes a few more requests without your asking, whatever the **Diagnostics** switch says, and none carries an install ID.
-Our download server is asked for updates and for the version to put on another computer you add; on a Mac, the update check’s address carries your computer’s clock time.
+Our download server, or GitHub, is asked for updates and for the version to put on another computer you add; on a Mac, the update check’s address carries your computer’s clock time.
 Our notification relay is asked once a day for a sealed note a phone you added may have left, by a value that stays the same for that phone; the relay cannot open the note.
 pi.dev is asked every four hours for the model lists of the providers you connected, by provider, system and chip.
 GitHub is asked once a day for the model levels a new setup starts with and, while you are signed in to GitHub, whether you starred Infinitary.

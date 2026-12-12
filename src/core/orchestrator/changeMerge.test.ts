@@ -956,6 +956,24 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       expect(outcome.problem).toContain("Base branch was modified");
       expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(3);
     });
+
+    // GitLab's bare 405 also answers a block its readiness never shows (an
+    // unresolved discussion), so a merge request still reading clean after
+    // the last try is reported as a refusal, not held on computing.
+    it("reports a refusal that holds no approval when the request still reads clean after every try", async () => {
+      const { service, forge, guard } = await pinned();
+      const bare = () =>
+        new ForgeBaseMoved(
+          "GitLab answered 405 to PUT /projects/x/merge_requests/23/merge: 405 Method Not Allowed",
+          false,
+        );
+      forge.refusals = [bare(), bare(), bare()];
+      const outcome = await service.merges.merge("ab12cd34", guard());
+      expect(outcome.ok).toBe(false);
+      expect(outcome.stop).toBeUndefined();
+      expect(outcome.problem).toContain("405 Method Not Allowed");
+      expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(3);
+    });
   });
 
   it("never sends a merge twice: an answer that never came is read back first", async () => {

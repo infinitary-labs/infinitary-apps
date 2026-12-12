@@ -286,9 +286,17 @@ describe("GitLabForge", () => {
     });
   });
 
-  it("raises GitLab's 405 on a merge as a base-moved refusal, and no other 405", async () => {
-    const { forge } = forgeAnswering(() =>
-      Response.json({ message: "405 Method Not Allowed" }, { status: 405 }),
+  it("raises GitLab's 405 on a merge as a base-moved refusal that holds no approval, and no other 405", async () => {
+    const { forge } = forgeAnswering((method) =>
+      method === "PUT"
+        ? Response.json({ message: "405 Method Not Allowed" }, { status: 405 })
+        : Response.json(
+            request({
+              draft: true,
+              title: "Draft: fix: the meter",
+              detailed_merge_status: "mergeable",
+            }),
+          ),
     );
     const change = {
       number: 4,
@@ -297,14 +305,19 @@ describe("GitLabForge", () => {
       headSha: "a".repeat(40),
       title: "fix: the meter",
       body: "",
+      draft: true,
     };
-    await expect(forge.putIn(change, change.headSha, "squash")).rejects.toMatchObject({
-      name: "ForgeBaseMoved",
+    const merging = forge.putIn(change, change.headSha, "squash");
+    await expect(merging).rejects.toBeInstanceOf(ForgeBaseMoved);
+    await expect(merging).rejects.toMatchObject({
       failure: "refused",
+      holdsApproval: false,
       message: `${HOST} answered 405 to PUT ${PROJECT}/merge_requests/4/merge: 405 Method Not Allowed`,
     });
-    await expect(forge.pull(4)).rejects.toMatchObject({ failure: "refused" });
-    await expect(forge.pull(4)).rejects.not.toBeInstanceOf(ForgeBaseMoved);
+    // The same status to a PUT that is not a merge stays an ordinary refusal.
+    const readying = forge.markReady(change, () => {});
+    await expect(readying).rejects.toMatchObject({ failure: "refused" });
+    await expect(readying).rejects.not.toBeInstanceOf(ForgeBaseMoved);
   });
 
   it("reads GitLab's 401 on a merge as a permission while GitLab still answers for the key", async () => {

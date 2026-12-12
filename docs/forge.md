@@ -533,7 +533,7 @@ A GitLab project's direct-pr task delivers the way a GitHub one does: the crewma
   A saved story ("Saved change stories" below) gives its plain summary and the footers the naming runbook names in the description's place.
   A 200 is not a merge on its own: an answer that does not read merged is read back once; a merge request GitLab has locked while it merges is a transient answer the merge path reads back again, and anything else but merged is refused with GitLab's `merge_error`.
   A locked merge request reads open and computing, never closed.
-  GitLab's 405, 409 and 422 are `refused` (a 405 to a merge is a `ForgeBaseMoved`, below); the kept approval reads the merge request's own readiness for the cause, and the feed recognises 422 "Branch cannot be merged" as a conflict.
+  GitLab's 405, 409 and 422 are `refused` (a 405 to a direct merge is a `ForgeBaseMoved`, below); the kept approval reads the merge request's own readiness for the cause, and the feed recognises 422 "Branch cannot be merged" as a conflict.
 - **A 401 is not always a sign-in.**
   GitLab answers 401 when a working key may not accept a merge request; the client then asks `GET /user` with the same key, and a key GitLab still answers for makes the refusal `permission`, while only a key it refuses there is `sign-in` and asks the health service to look again.
 - **Its words** name the host: "Merged !4 on GitLab.", "gitlab.example.com holds it for a required review or another rule on the main branch", "the app's GitLab sign-in is needed" - `forgePlace` and the forge's label, never GitHub by default.
@@ -2201,7 +2201,8 @@ The deadline is an `AbortSignal.timeout`, so a unit test counts it on its worker
 
 A forge throws `ForgeError` with a `failure`: `transient` (any 5xx or the host unreachable - `ChangeMerge.merge` retries these quietly), `sign-in` (a 401), `permission` (a 403, never retried; a spent hourly allowance, a 403 or 429 with no calls left, is a `ForgeAllowanceSpent` carrying the reset time, which the timed reads wait for), `not-found`, `refused` (a stale head, a default branch that moved on, branch protection), `unsupported`.
 GitHub's 405 "Base branch was modified" to a merge request is a `ForgeBaseMoved`, still `refused`: the default branch moved while GitHub merged, which says nothing about the change.
-GitLab's 405 to `PUT .../merge_requests/{iid}/merge` is a `ForgeBaseMoved` too: its words never say why (still computing, or the target moved), so the merge reads the request again and stops on whatever cause that read finds.
+A direct merge on GitLab that answers a bare 405 is a `ForgeBaseMoved` too, with `holdsApproval` false: its words give no cause, so the merge reads the request again and sends once more with the same short backoff only where it reads clean.
+Still refused after the last try, it is reported as any other refusal, not held on `computing`, since GitLab also answers 405 for a block its readiness never shows, such as an unresolved discussion.
 A merge that meets it is sent again with the same short backoff, each try reading the pull request until GitHub decides (`UNDECIDED_REREAD_MS`) and sending only when it reads clean at the approved head, the captain's own click included; a conflict or another stop it reads then stops the merge as it would any other time.
 Still refused after the last try, a kept approval waits on `computing`, which the host reads again on its own and which wakes no one.
 The raw words stay on the error for the record and `plainProblem`; the kind is what code decides on.

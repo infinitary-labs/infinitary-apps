@@ -1482,6 +1482,7 @@ export class ChangeMerge {
     ) {
       return "moved";
     }
+    let readComputing = false;
     try {
       if (guard.prNumber !== undefined) {
         const pull = await this.context.pullOf(forge, guard.prNumber);
@@ -1490,11 +1491,13 @@ export class ChangeMerge {
           taskId === undefined ? undefined : this.options.tasks.get(taskId)?.delivery?.pullReview;
         const held = readinessStop(forge, pull, guard, kept);
         if (held?.stop && held.stop !== "computing") return held.stop;
+        readComputing = held?.stop === "computing";
       }
     } catch {
       // The read is evidence only; the refusal itself still speaks.
     }
-    if (caught instanceof ForgeBaseMoved) return "computing";
+    if (caught instanceof ForgeBaseMoved && (caught.holdsApproval || readComputing))
+      return "computing";
     return isMergeConflict(message) ? "conflict" : undefined;
   }
 

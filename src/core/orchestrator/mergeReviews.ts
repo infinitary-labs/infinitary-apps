@@ -210,7 +210,8 @@ export class MergeReviews {
       ...(recorded ? [authorRecordWords(authorRecord, pull.headSha)] : []),
       ...(story ? [authorStoryWords(story.missing)] : []),
       ...(isForkReview(review)
-        ? ["This change comes from a fork. Read its code before running it."]
+        ? // i18n-exempt: this safety warning goes to the crewmate reading the pull request.
+          ["This change comes from a fork. Read its code before running it."]
         : []),
       ...(isForkReview(review) &&
       (located.elsewhere || !taskContributesUpstream(record, located.repo))

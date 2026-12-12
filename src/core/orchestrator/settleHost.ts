@@ -256,6 +256,8 @@ export type SettleServiceHost = {
     prNumber: number,
     mergeTask?: string,
     place?: { host: string; owner: string; name: string },
+    /** A branch the app updated: its own head is read by name (`ForgePull.sourceHead`). */
+    branch?: string,
   ) => Promise<ForgePull | undefined>;
   /**
    * The merge card a pull request `readPull` read merged can show, or why it

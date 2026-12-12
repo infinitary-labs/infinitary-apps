@@ -269,6 +269,8 @@ export type ForgePull = {
    * in its words: nothing went in, so that merge's outcome is known.
    */
   mergeTaskFailed?: string;
+  /** The source branch's own head, read by name when the caller asked (`ChangeMerge.pullState`'s `branch`). */
+  sourceHead?: string;
 };
 
 /**

@@ -530,8 +530,8 @@ export function startHomeCrew({
           : integrations.sendTaken(rowId, taken, choice, picked),
     panelAskAnswered: (askId, declined) => panelAsks.answered(askId, declined),
     reviewGate: (taskId, reviewId) => changeDelivery.reviews.reviewGate(taskId, reviewId),
-    readPull: (taskId, prNumber, mergeTask, place) =>
-      changeDelivery.merges.pullState(taskId, prNumber, mergeTask, place),
+    readPull: (taskId, prNumber, mergeTask, place, branch) =>
+      changeDelivery.merges.pullState(taskId, prNumber, mergeTask, place, branch),
     mergedStory: (taskId, pull) => changeDelivery.merges.mergedStory(taskId, pull),
     closePullRequest: (taskId) => changeDelivery.merges.close(taskId),
     checkCi: (taskId) => changeDelivery.checks.readForOffer(taskId),

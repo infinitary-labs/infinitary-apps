@@ -509,7 +509,6 @@ export class ChangeMerge {
           behindHold = { pull, held };
         else if (held) return held;
       } else if (hasChangeRequests(forge.kind) && change.number !== undefined) {
-        // The captain's click reads a behind request too where the app rebases one.
         const pull = await behind.probe({
           ...rebasing(),
           number: guard?.prNumber ?? change.number,
@@ -1181,6 +1180,7 @@ export class ChangeMerge {
     prNumber: number,
     mergeTask?: string,
     place?: { host: string; owner: string; name: string },
+    branch?: string,
   ): Promise<ForgePull | undefined> {
     const record = this.options.tasks.get(taskId);
     if (!record) return undefined;
@@ -1203,7 +1203,8 @@ export class ChangeMerge {
     if (!own) return undefined;
     const forge = this.options.forgeFor(own);
     if (!forge.pull) return undefined;
-    const pull = await this.context.pullOf(forge, prNumber);
+    const read = await this.context.pullOf(forge, prNumber);
+    const pull = await behind.withSourceHead(forge, read, branch);
     // A merge the host took and had not confirmed, still open: the host's
     // own word on that merge says whether it failed.
     if (!mergeTask || pull.state !== "open" || pull.merged) return pull;

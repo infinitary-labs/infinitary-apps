@@ -1288,6 +1288,7 @@ it("reads an interrupted branch update from the branch after a restart, writes i
   h.forge.rebasesBehind = true;
   h.forge.headRepo = "group/sub/r";
   h.forge.holdsRemote = () => true;
+  h.forge.branchHead = async () => h.forge.sourceSha ?? h.forge.headSha;
   h.forge.readiness = "behind";
   h.supervisor.cardActions.act(h.card.id, "merge");
   await vi.waitFor(() => expect(h.authorization()?.waiting?.on).toBe("outcome"));
@@ -1310,8 +1311,8 @@ it("reads an interrupted branch update from the branch after a restart, writes i
         delivery.merges.merge(id, guard, beforeDispatch),
       mergeReview: (id, reviewId, guard) => delivery.reviews.mergeReview(id, reviewId, guard),
       reviewGate: (id, reviewId) => delivery.reviews.reviewGate(id, reviewId),
-      readPull: (id, number, mergeTask, place) =>
-        delivery.merges.pullState(id, number, mergeTask, place),
+      readPull: (id, number, mergeTask, place, branch) =>
+        delivery.merges.pullState(id, number, mergeTask, place, branch),
     },
   );
   supervisor.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
@@ -1320,6 +1321,12 @@ it("reads an interrupted branch update from the branch after a restart, writes i
   await supervisor.settling.kept.runMergeAuthorization(h.taskId);
   expect(writes).toBe(1);
   expect(kept()).toMatchObject({ status: "standing", attempt: { unbound: true } });
+  // The request's own snapshot names the proposed version while the branch itself reads elsewhere.
+  h.forge.headSha = REBASED;
+  h.forge.sourceSha = APPROVED;
+  await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+  expect(kept()).toMatchObject({ status: "standing", attempt: { unbound: true } });
+  h.forge.sourceSha = undefined;
   // A version that is neither is an unrelated move: it proves nothing about the write either.
   h.forge.headSha = "8".repeat(40);
   await supervisor.settling.kept.runMergeAuthorization(h.taskId);

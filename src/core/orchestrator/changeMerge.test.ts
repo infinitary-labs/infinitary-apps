@@ -1221,6 +1221,18 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       expect(forge.calls.filter((call) => call.startsWith("beforeDispatch"))).toEqual([]);
     });
 
+    it("waits on an unread send another task left while the rebase was prepared, writing nothing", async () => {
+      const { rebase, asked } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      let calls = 0;
+      // Clear at the first look and unread at the last, after the rebase was prepared.
+      const unresolved = () => (++calls > 1 ? "another send of this request is unread" : undefined);
+      const outcome = await service.merges.merge("ab12cd34", guard({ ...saved, unresolved }));
+      expect(outcome).toMatchObject({ ok: false, stop: "outcome" });
+      expect(asked).toEqual([]);
+    });
+
     it("leaves a merge with no saved approval at this version on the existing stop, rewriting nothing", async () => {
       const { rebase, asked } = rebaseStub();
       const { service, forge, guard } = await pinned(new RebasingForge(), rebase);

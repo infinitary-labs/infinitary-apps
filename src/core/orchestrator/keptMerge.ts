@@ -416,7 +416,7 @@ export class KeptMerge {
    * confirm, which may still land), or the host's merge names no version.
    * Then open proves nothing and it waits like an unreadable one, never
    * sending again, until it reads merged or closed, except that a branch update the app made (`attempt.rebase`) is read from the
-   * request's source: any version but the one it was sent from releases the wait;
+   * branch itself: only the version it proposed releases the wait, and any other proves nothing;
    * a host refusing the read of the merge it took (`attempt.task`) keeps
    * that wait, and the host's own word that the merge it took failed
    * (`ForgePull.mergeTaskFailed`) ends it: nothing went in, so the task
@@ -429,7 +429,13 @@ export class KeptMerge {
       const number = authorization.target.prNumber;
       pull =
         readPull && number !== undefined
-          ? await readPull(taskId, number, authorization.attempt?.task, authorization.target)
+          ? await readPull(
+              taskId,
+              number,
+              authorization.attempt?.task,
+              authorization.target,
+              authorization.attempt?.rebase?.branch,
+            )
           : undefined;
     } catch {
       pull = undefined;
@@ -689,7 +695,13 @@ export class KeptMerge {
           pull =
             number === undefined
               ? undefined
-              : await readPull(record.id, number, send.attempt.task, send.target);
+              : await readPull(
+                  record.id,
+                  number,
+                  send.attempt.task,
+                  send.target,
+                  send.attempt.rebase?.branch,
+                );
         } catch {
           pull = undefined;
         }
@@ -830,7 +842,8 @@ export class KeptMerge {
 }
 
 /**
- * The app's own update of a branch, read back from the request's source: only
+ * The app's own update of a branch, read back from the branch itself by name
+ * (`ForgePull.sourceHead`), never from the request's snapshot of it: only
  * the version it proposed proves it landed, and nothing else releases the
  * wait, except that a repair the approval accepted since moved what it covers
  * past the version sent from, so that write can never be sent under it again.
@@ -839,10 +852,10 @@ export class KeptMerge {
 function branchLanded(approval: MergeAuthorization, pull: ForgePull): boolean {
   const { attempt } = approval;
   if (!attempt?.rebase) return false;
-  return pull.headSha === attempt.rebase.to || candidateHead(approval) !== attempt.head;
+  return pull.sourceHead === attempt.rebase.to || candidateHead(approval) !== attempt.head;
 }
 
 /** The same read for a send that outlived its approval: only the proposed version proves it. */
 function branchLandedAfter(attempt: NonNullable<MergeAuthorization["attempt"]>, pull: ForgePull) {
-  return attempt.rebase !== undefined && pull.headSha === attempt.rebase.to;
+  return attempt.rebase !== undefined && pull.sourceHead === attempt.rebase.to;
 }

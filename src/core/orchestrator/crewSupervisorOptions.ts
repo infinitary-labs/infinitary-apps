@@ -742,6 +742,8 @@ export type CrewSupervisorOptions = {
     prNumber: number,
     mergeTask?: string,
     place?: { host: string; owner: string; name: string },
+    /** A branch the app updated: its own head is read by name (`ForgePull.sourceHead`). */
+    branch?: string,
   ) => Promise<ForgePull | undefined>;
   /** The merge card a pull request read merged outside the app can show, or why none (INF-3799). */
   mergedStory?: (taskId: string, pull: ForgePull) => MergedStory | undefined;

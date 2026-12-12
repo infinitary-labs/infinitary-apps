@@ -429,7 +429,7 @@ export type MergeAuthorization = {
    * `unconfirmed` is a merge the host took and could not confirm (`MergeAnswer.unconfirmed`),
    * such as GitHub's background merge whose result could not be read: it may still land, so
    * it is read-only the same way.
-   * `rebase` names a branch update, whose open request releases the wait only once the branch reads at another version than `head`.
+   * `rebase` names a branch update, whose open request releases the wait only once the branch itself reads at `to`, or a repair moved what the approval covers past `head`.
    */
   attempt?: {
     token: string;

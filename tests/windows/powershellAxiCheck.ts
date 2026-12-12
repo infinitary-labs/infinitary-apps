@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { createServer as createHttpsServer } from "node:https";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
@@ -231,7 +231,8 @@ async function cancelOwnRun(
  * Shared Windows PowerShell 5.1 + PowerShell 7 verification for INF-9314 part 2:
  * runs every crew `.cmd` launcher by name via `PATHEXT`, checks quotes/spaces/JSON,
  * checks that `infinitary-axi` has no launcher and is refused at the local door
- * even with `INFINITARY_AXI_KEY` cleared, and verifies `infinitary-load-axi run`
+ * even with `INFINITARY_AXI_KEY` cleared, whether `INFINITARY_DATA` names the
+ * data folder or a bare run finds it under `%APPDATA%`, and verifies `infinitary-load-axi run`
  * claims its crew-shell Windows job and admits/releases its heavy run.
  */
 export async function verifyPowerShellTaskCommands(options: {
@@ -243,7 +244,10 @@ export async function verifyPowerShellTaskCommands(options: {
   if (shells.length === 0) throw new Error("Expected at least one PowerShell to check.");
 
   const dir = scratchDir("infinitary-windows-ps-");
-  const dataDir = join(dir, "data");
+  // The folder the Windows app keeps its data in, %APPDATA%\infinitary, under a
+  // stand-in %APPDATA% so a bare run can find the door there.
+  const appData = join(dir, "AppData", "Roaming");
+  const dataDir = join(appData, "infinitary");
   const line = new LoadLine({ stateFile: join(dir, "load.json") });
   line.observe(ADMIT_READING, null);
   const fresh = setInterval(() => line.observe(ADMIT_READING, null), 1_000);
@@ -478,6 +482,29 @@ export async function verifyPowerShellTaskCommands(options: {
       ) {
         throw new Error(
           `${ps.name} expected local door crew refusal (status=${doorAttempt.status}): stdout=${doorAttempt.stdout} stderr=${doorAttempt.stderr}`,
+        );
+      }
+
+      // 2b. A bare run, as the software factory's hand-off starts it (Git's sh, no
+      // INFINITARY_DATA), finds the door at %APPDATA%\infinitary\local-door and reaches
+      // it over pinned TLS: only the door's own refusal words prove the request got
+      // there. HOME and XDG_CONFIG_HOME name empty folders so no older answer in the
+      // lookup can find a door by luck.
+      const bareHome = join(dir, "bare-home");
+      mkdirSync(bareHome, { recursive: true });
+      const bareAttempt = await runPsNative(
+        ps.exe,
+        `$env:INFINITARY_AXI_KEY=''; Remove-Item Env:INFINITARY_DATA, Env:INFINITARY_INBOX, Env:XDG_CONFIG_HOME -ErrorAction SilentlyContinue; $env:HOME='${bareHome}'; $env:APPDATA='${appData}'; & '${bashPath}' '${posixCaptain}'`,
+        env,
+        dir,
+      );
+      if (
+        bareAttempt.status !== 1 ||
+        bareAttempt.stdout.includes("NO_CHANNEL") ||
+        !bareAttempt.stdout.includes(CREW_REFUSED)
+      ) {
+        throw new Error(
+          `${ps.name} expected a bare run to reach the door under %APPDATA% and hear its crew refusal (status=${bareAttempt.status}): stdout=${bareAttempt.stdout} stderr=${bareAttempt.stderr}`,
         );
       }
 

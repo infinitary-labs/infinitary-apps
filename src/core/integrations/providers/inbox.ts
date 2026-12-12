@@ -13,7 +13,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, win32 } from "node:path";
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import { formatDateTime } from "@shared/i18n/format";
@@ -167,16 +167,24 @@ export type InboxOptions = {
 
 /**
  * The data folder the launcher reads when `INFINITARY_DATA` names none: the
- * release's own, `~/Library/Application Support/infinitary` on a Mac and
- * `$XDG_CONFIG_HOME/infinitary` (or `~/.config`) on Linux, as
- * `resources/axi-bin/infinitary-axi` writes it.
+ * release's own, `~/Library/Application Support/infinitary` on a Mac,
+ * `%APPDATA%\infinitary` on Windows and `$XDG_CONFIG_HOME/infinitary` (or
+ * `~/.config`) on Linux, as `resources/axi-bin/infinitary-axi` reads it.
+ * `appData` is the run's `APPDATA` variable, the launcher's own source for the
+ * Windows folder; without it the launcher falls through to `~/.config`.
  */
-export function launcherDataDir(platform: string, home: string, xdgConfigHome?: string): string {
-  const appData =
+export function launcherDataDir(
+  platform: string,
+  home: string,
+  xdgConfigHome?: string,
+  appData?: string,
+): string {
+  if (platform === "win32" && appData?.trim()) return win32.join(appData.trim(), "infinitary");
+  const base =
     platform === "darwin"
       ? join(home, "Library", "Application Support")
       : xdgConfigHome?.trim() || join(home, ".config");
-  return join(appData, "infinitary");
+  return join(base, "infinitary");
 }
 
 /** A path as a POSIX shell reads it inside single quotes. */

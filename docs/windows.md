@@ -26,6 +26,7 @@ Removing Infinitary in Windows Settings keeps the saved work: `deleteAppDataOnUn
 Nothing the app does afterwards needs administrator rights either: every link the app makes to a folder is a junction, which a standard account may make, where a folder symlink would need Developer Mode (`folderLinkType` in `src/core/platform.ts`).
 The projects folder links an adopted project that way (`src/core/workspace/repoRegistry.ts`), and so does a Claude crewmate's staged skills: its working copy's, its personal ones and the runbooks' (`src/core/claude/claudeProjectResources.ts`).
 The inbox's one-click link for `infinitary-axi` goes into `/usr/local/bin`, a folder Windows does not have, so Settings offers no link there and shows the command's full path.
+Run through Git's sh with no `INFINITARY_DATA`, the command reads the app's local door in `%APPDATA%\infinitary\local-door`, the installed app's own data folder, so Settings' box adds no `INFINITARY_DATA` to that path (`launcherDataDir`, `src/core/integrations/providers/inbox.ts`).
 
 ## Git for Windows
 
@@ -134,7 +135,7 @@ That journey checks, in order:
 4. Launched again with the mock provider and the `tests/windows/windowsCrew.ts` scenario, the app adds a small Node project whose origin is a bare copy elsewhere on the PC, so it runs on Automatic.
    Its task starts on the PC with none of Automatic's checks refusing it, the task's activity says Automatic chose this computer, and the PC's own reading is fresh with a memory figure.
    Its crewmate runs `git status`, `pnpm install`, one test file, a build and a task command in that Git's Git Bash, plus a task command by name from Windows PowerShell, each step printing its mark only when it succeeded.
-   The job also unpacks a pinned portable PowerShell 7 zip (checked by its SHA-256 in `windows.yml`, never installed system-wide) so the journey checks every crew `.cmd` launcher in the installed app from both Windows PowerShell 5.1 and PowerShell 7: bare-name lookup, JSON and quoted arguments, `infinitary-load-axi run` claiming its crew-shell Windows job, and `infinitary-axi` having no launcher and staying refused at the local door (`tests/windows/powershellAxiCheck.ts`).
+   The job also unpacks a pinned portable PowerShell 7 zip (checked by its SHA-256 in `windows.yml`, never installed system-wide) so the journey checks every crew `.cmd` launcher in the installed app from both Windows PowerShell 5.1 and PowerShell 7: bare-name lookup, JSON and quoted arguments, `infinitary-load-axi run` claiming its crew-shell Windows job, and `infinitary-axi` having no launcher, staying refused at the local door, and finding that door under `%APPDATA%` when run bare through Git's sh (`tests/windows/powershellAxiCheck.ts`).
    The crewmate then starts a background job whose program starts a child; cancelling the task ends both.
    During the data-folder takeover check, the journey brings the app forward with one desktop click on its drag strip if needed and verifies foreground ownership before pressing Ctrl+Q.
    The input evidence distinguishes a missing or lost window from failure to bring an existing window forward; the journey still checks that the app exits without starting anything else.

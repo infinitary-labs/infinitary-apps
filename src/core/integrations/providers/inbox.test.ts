@@ -12,7 +12,7 @@ import { FIRSTMATE_RECIPIENT, InboxStore } from "../../storage/inboxStore";
 import { ScheduleStore } from "../../storage/scheduleStore";
 import { INFINITARY_COMMAND } from "../commandWords";
 import { IntegrationSettingsStore, IntegrationsService } from "../index";
-import { INBOX_ID, Inbox, type OldNameWarning } from "./inbox";
+import { INBOX_ID, Inbox, launcherDataDir, type OldNameWarning } from "./inbox";
 
 /**
  * INF-1214, direction A (the captain's "Approve and build" with all seven
@@ -355,5 +355,52 @@ describe("the inbox", () => {
       receipts: { state: string }[];
     };
     expect(receipts.receipts.filter((line) => line.state === "recorded")).toHaveLength(2);
+  });
+});
+
+/**
+ * INA-12, filed from INA-11 at the captain's pick: a bare `infinitary-axi` run through
+ * Git's sh on Windows (no `INFINITARY_DATA`) reads the door under %APPDATA%\infinitary
+ * (resources/axi-bin/infinitary-axi), so Settings' command box, which names a data folder only
+ * where the launcher would not find it, must call that folder the release's own on Windows.
+ */
+describe("the data folder the launcher reads when nothing names one", () => {
+  const appData = "C:\\Users\\Max\\AppData\\Roaming";
+
+  it("is the folder under the platform's application data, as the launcher reads it", () => {
+    expect(launcherDataDir("win32", "C:\\Users\\Max", undefined, appData)).toBe(
+      "C:\\Users\\Max\\AppData\\Roaming\\infinitary",
+    );
+    expect(launcherDataDir("darwin", "/Users/max")).toBe(
+      join("/Users/max", "Library", "Application Support", "infinitary"),
+    );
+    expect(launcherDataDir("linux", "/home/max")).toBe(join("/home/max", ".config", "infinitary"));
+    expect(launcherDataDir("linux", "/home/max", "/home/max/cfg")).toBe(
+      join("/home/max/cfg", "infinitary"),
+    );
+  });
+
+  it("is the launcher's last answer on Windows when %APPDATA% is not set", () => {
+    expect(launcherDataDir("win32", "/c/Users/Max", undefined, "")).toBe(
+      join("/c/Users/Max", ".config", "infinitary"),
+    );
+  });
+
+  it("leaves the command box naming no data folder for the Windows release, and one for another run's", () => {
+    const root = scratchDir("infinitary-inbox-win-");
+    const command =
+      "C:\\Users\\Max\\AppData\\Local\\Programs\\infinitary\\resources\\axi-bin\\infinitary-axi";
+    const boxLine = (dataDir: string) =>
+      new Inbox({
+        dir: join(root, "integrations", INBOX_ID),
+        dataDir,
+        command,
+        defaultDataDir: launcherDataDir("win32", "C:\\Users\\Max", undefined, appData),
+        linkDir: join(root, "bin"),
+      }).doorView().line;
+    expect(boxLine(`${appData}\\infinitary`)).toBe(`'${command}'`);
+    expect(boxLine(`${appData}\\infinitary-dev`)).toBe(
+      `INFINITARY_DATA='${appData}\\infinitary-dev' '${command}'`,
+    );
   });
 });

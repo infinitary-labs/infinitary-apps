@@ -104,6 +104,7 @@ export function startHomeIntegrations(options: {
       host.app.platform,
       hostEnv().HOME ?? homedir(),
       hostEnv().XDG_CONFIG_HOME,
+      hostEnv().APPDATA,
     ),
     linkDir: standIns.inboxLinkDir || "/usr/local/bin",
     ...(host.app.packaged && host.app.platform === "linux" ? { installedDir: "/usr/bin" } : {}),

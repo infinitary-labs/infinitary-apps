@@ -1,9 +1,9 @@
 /**
- * The work-stopped wake (INA-7 part 2, "quiet-turn-facts"): a turn's open call
+ * The work-stopped wake: a turn's open call
  * with no result ten minutes after the work beside it stopped, told once per
  * quiet stretch, and the facts the quiet wake carries beside it. Each case
  * drives a real CrewSupervisor through the crew harness; the program readings
- * are the facts one computer's sampler gives (`taskWork.test.ts` reads real ones).
+ * are the facts one computer's sampler gives (`taskWork.integration.test.ts` reads real ones).
  */
 
 import type { LoadRun } from "@shared/load";

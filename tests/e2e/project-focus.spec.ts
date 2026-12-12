@@ -24,7 +24,14 @@ import { heroShot, regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { latestServedTurn, servedContext } from "./providerRequest";
-import { activityFrame, dockSummary, dockSummaryParts, expandDock, nowFrame } from "./rails";
+import {
+  activityFrame,
+  dockFrameElement,
+  dockSummary,
+  dockSummaryParts,
+  expandDock,
+  nowFrame,
+} from "./rails";
 import { readSavedData } from "./savedData";
 import {
   backgroundPosture,
@@ -789,6 +796,12 @@ test("a panel set to one project leaves its rail under a focus on another, says 
     await expect(tasksPanel(page)).toBeVisible();
     // A collapsed panel draws no page, so open Tasks to see its page stay while it is off.
     await expandDock(page, "now");
+    // A hidden page runs no animation frame and never marks itself drawn, so
+    // Tasks draws here, before the focus takes it off; its mount id then
+    // tells the same page from a new one.
+    await expect(nowFrame(page).locator("body")).toHaveCount(1);
+    const tasksMount = (await dockFrameElement(page, "now").getAttribute("data-frame-mount")) ?? "";
+    expect(tasksMount).not.toBe("");
 
     await test.step("P on the Tasks row opens the picker under it, and Save sets Tasks to website", async () => {
       await runFromSearch(app, page, "settings.panels");
@@ -825,7 +838,7 @@ test("a panel set to one project leaves its rail under a focus on another, says 
       await expect(pill(page)).toContainText("infinitary");
       await expect(tasksPanel(page)).toHaveAttribute("data-side-panel-off-rail", "");
       await expect(tasksPanel(page)).toBeHidden();
-      await expect(nowFrame(page).locator("body")).toHaveCount(1);
+      await expect(dockFrameElement(page, "now")).toHaveAttribute("data-frame-mount", tasksMount);
       await expect(page.locator('[data-side-panel="activity"]')).toBeVisible();
       await runFromSearch(app, page, "settings.panels");
       await expect(tasksRow(page)).toHaveAttribute("data-panels-state", "off-in-focus");
@@ -839,6 +852,7 @@ test("a panel set to one project leaves its rail under a focus on another, says 
       await expect(pill(page)).toContainText("website");
       await expect(tasksPanel(page)).toBeVisible();
       await expect(tasksPanel(page)).not.toHaveAttribute("data-side-panel-off-rail", "");
+      await expect(dockFrameElement(page, "now")).toHaveAttribute("data-frame-mount", tasksMount);
       await pick(page, "INF");
       await expect(tasksPanel(page)).toBeHidden();
       await runFromSearch(app, page, "project-focus.clear");

@@ -91,6 +91,11 @@ export function behindNotePlain(behind: LineBehind): string {
   return `it waits for ${behindChain(behind)}`;
 }
 
+/** Why a kept merge waits, as "its checks have not all passed": "it"/"its" is the approved change. */
+export function mergeWaitWords(wait: MergeWait): string {
+  return BEHIND_WAIT_WORDS[wait];
+}
+
 function behindChain(behind: LineBehind): string {
   const why = behind.wait ? `: ${BEHIND_WAIT_WORDS[behind.wait]}` : "";
   // i18n-exempt: a batch check's status words are served to models, which read English.

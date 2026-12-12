@@ -13,6 +13,7 @@ import { declareFirstmateSteps, RULE_STEP } from "../../../tests/helpers/firstma
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { InboxStore } from "../storage/inboxStore";
+import type { MergeAuthorization, TaskDelivery } from "../storage/taskRecords";
 import { liveFirstmateTasks } from "../tasks/firstmateTasks";
 import { startPlan } from "../tasks/planChain";
 import { seedTask } from "../tasks/seedTask";
@@ -59,7 +60,7 @@ function fixture(ladder: Partial<IdleLadderHost> = {}) {
     ...ladder,
   });
   /** The projects the list reads batch lines from. */
-  const projects: { name: string; batch?: BatchRecord }[] = [];
+  const projects: { id: string; name: string; batch?: BatchRecord }[] = [];
   const read = () =>
     standingWork({ tasks, inbox, waits, repos: { list: () => projects } }, clock.now);
   /** A part filed on request that the first mate recorded the captain's stop on. */
@@ -820,7 +821,7 @@ describe("the standing list", () => {
         leftOut: [],
         formed: APPROVED_AT - 2 * HOUR,
       };
-      f.projects.push({ name: "infinitary", batch });
+      f.projects.push({ id: "infinitary", name: "infinitary", batch });
       f.at(BATCH_1172 - T0 - 60_000);
       expect(
         f.waits.witnesses("phone-time", f.tasks.get("phone-time")?.idleSince ?? 0),
@@ -845,6 +846,7 @@ describe("the standing list", () => {
           title: "Show where a task's time went on the phone",
           since: BATCH_1172,
           project: "infinitary",
+          place: "line",
           inLineSince: APPROVED_AT,
           new: true,
           once: `standing:${BATCH_1172}:0`,
@@ -855,22 +857,28 @@ describe("the standing list", () => {
 
       f.at(BATCH_1184 - T0);
       const { open: _merged, ...ended } = batch;
-      f.projects[0] = { name: "infinitary", batch: { ...ended, formed: BATCH_1184 } };
+      f.projects[0] = {
+        id: "infinitary",
+        name: "infinitary",
+        batch: { ...ended, formed: BATCH_1184 },
+      };
       expect(f.read().rows).toMatchObject([
         { kind: "passed-over", since: BATCH_1184, new: true, once: `standing:${BATCH_1184}:0` },
       ]);
     });
 
-    it("leaves out a change approved after the newest batch formed, one that batch carried before it came back to the line, and one built on open work", () => {
+    it("leaves out a change approved after the newest batch formed, one that batch carried before it came back to the line, and one built on open work whose change is in line", () => {
       const f = resting();
       seedTask(f.tasks, { id: "base-work", title: "The work it builds on", status: "running" });
       for (const id of ["returned", "stacked"]) rest(f, id, id);
       f.projects.push({
+        id: "infinitary",
         name: "infinitary",
         batch: {
           line: [
             inLine("returned", APPROVED_AT),
             inLine("stacked", APPROVED_AT, { after: "base-work" }),
+            inLine("base-work", BATCH_1172 + 60_000),
             inLine("phone-time", BATCH_1172 + 60_000),
           ],
           receipts: [],
@@ -892,12 +900,16 @@ describe("the standing list", () => {
       expect(f.read().rows).toEqual([]);
       // Once the work it builds on closes, a batch that formed without it passed it over.
       f.merge("base-work");
-      expect(f.read().rows).toMatchObject([{ kind: "passed-over", taskId: "stacked" }]);
+      expect(f.read().rows).toMatchObject([
+        { kind: "passed-over", taskId: "stacked", place: "line" },
+      ]);
+      expect(f.read().rows[0]).not.toHaveProperty("behind");
     });
 
     it("renders the row with its project and when it joined the line", () => {
       const f = resting();
       f.projects.push({
+        id: "infinitary",
         name: "infinitary",
         batch: {
           line: [inLine("phone-time", APPROVED_AT)],
@@ -912,7 +924,178 @@ describe("the standing list", () => {
       expect(text).toContain(
         `passed-over,${f.task.key},Show where a task's time went on the phone,"2026-12-11T09:01:00.000Z",3h,true,infinitary,"2026-12-11T06:40:00.000Z"`,
       );
-      expect(text).toContain("changes in a batch line that a newer batch formed without");
+      expect(text).toContain("approved changes a newer batch formed without");
+    });
+  });
+
+  describe("approved work out of the line, and the changes in line behind it (INF-12323)", () => {
+    // Dec 11, in UTC: INF-11625 approved at 12:30 PM Pacific, its kept merge
+    // refused at 1:57 PM on one cancelled Android check at 800210e, and
+    // batches #1229 (2:39 PM) and #1235 (5:53 PM) formed without it and the
+    // five approved changes in line built on it.
+    const APPROVED_11625 = Date.UTC(2026, 11, 11, 20, 30);
+    const STOPPED = Date.UTC(2026, 11, 11, 21, 57);
+    const BATCH_1229 = Date.UTC(2026, 11, 11, 22, 39);
+    const BATCH_1235 = Date.UTC(2026, 11, 12, 1, 53);
+    const V625 = "800210e".padEnd(40, "0");
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: a cancelled matrix run keeps its unexpanded name in the host's reading
+    const CANCELLED = "android (${{ matrix.target }})";
+    const PROJECT = "infinitary";
+    const approval = (at: number, head: string, waiting: MergeAuthorization["waiting"]) =>
+      standingApproval({
+        at,
+        approvedHead: head,
+        target: { ...standingApproval().target, repoId: PROJECT, prNumber: undefined },
+        ...(waiting ? { waiting } : {}),
+      });
+    const change = (taskId: string, at: number, after?: string): BatchChange => ({
+      taskId,
+      branch: `inf/${taskId}`,
+      head: taskId.padEnd(40, "0"),
+      title: `feat(android): ${taskId}`,
+      body: "Android work.",
+      at,
+      ...(after ? { after } : {}),
+    });
+    /** A started, idle task whose turn ended with its kept merge standing. */
+    const approved = (
+      f: ReturnType<typeof fixture>,
+      id: string,
+      kept: MergeAuthorization,
+      delivery: Partial<TaskDelivery> = {},
+    ) => {
+      const task = seedTask(f.tasks, { id, title: id, status: "completed", outcome: "Approved." });
+      seedDelivery(f.tasks, id, {
+        mode: "queue-pr",
+        headSha: kept.approvedHead,
+        mergeAuthorization: kept,
+        ...delivery,
+      });
+      f.tasks.turns.markIdle(id);
+      return task;
+    };
+    const dec11 = () => {
+      const f = fixture();
+      f.at(APPROVED_11625 - T0);
+      const front = approved(
+        f,
+        "inf-11625",
+        approval(APPROVED_11625, V625, { on: "checks", head: V625, at: STOPPED }),
+        {
+          checks: {
+            headSha: V625,
+            items: [
+              { name: "android (debug)", state: "success" },
+              { name: CANCELLED, state: "cancelled" },
+              { name: "unit", state: "success" },
+            ],
+            complete: true,
+            absenceDeclared: false,
+          },
+        },
+      );
+      const built = [
+        ["inf-11628", "inf-11625"],
+        ["inf-11629", "inf-11625"],
+        ["inf-11630", "inf-11625"],
+        ["inf-11632", "inf-11628"],
+        ["inf-11633", "inf-11628"],
+      ] as const;
+      const line: BatchChange[] = [];
+      for (const [id, after] of built) {
+        const inLineAt = APPROVED_11625 + 34 * 60_000;
+        const entry = change(id, inLineAt, after);
+        line.push(entry);
+        approved(
+          f,
+          id,
+          approval(inLineAt, entry.head, { on: "queue", head: entry.head, at: inLineAt }),
+        );
+      }
+      const batch: BatchRecord = {
+        line,
+        receipts: [],
+        leftOut: [],
+        formed: BATCH_1235,
+        finished: [1229, 1235].map((number) => ({
+          number,
+          formed: number === 1229 ? BATCH_1229 : BATCH_1235,
+          ended: (number === 1229 ? BATCH_1229 : BATCH_1235) + HOUR,
+          outcome: "merged" as const,
+          members: [{ taskId: `other-${number}`, title: "Another approved change" }],
+          holds: 0,
+        })),
+      };
+      f.projects.push({ id: PROJECT, name: PROJECT, batch });
+      f.at(BATCH_1235 - T0 + HOUR);
+      return { ...f, front, batch, built };
+    };
+
+    it("lists the kept approval out of the line with its stop and red check, and each of the five behind it naming the task it waits behind", () => {
+      const f = dec11();
+      const rows = f.read().rows;
+      expect(rows.map((row) => row.taskId).sort()).toEqual([
+        "inf-11625",
+        "inf-11628",
+        "inf-11629",
+        "inf-11630",
+        "inf-11632",
+        "inf-11633",
+      ]);
+      expect(rows.find((row) => row.taskId === "inf-11625")).toEqual({
+        kind: "passed-over",
+        taskId: "inf-11625",
+        key: f.front.key,
+        title: "inf-11625",
+        since: BATCH_1235,
+        project: PROJECT,
+        place: "out-of-line",
+        approvedAt: APPROVED_11625,
+        stop: { on: "checks", head: V625, red: [CANCELLED] },
+        new: true,
+        once: `standing:${BATCH_1235}:0`,
+      });
+      const key = (id: string) => f.tasks.get(id)?.key;
+      for (const id of ["inf-11628", "inf-11629", "inf-11630"])
+        expect(rows.find((row) => row.taskId === id)).toMatchObject({
+          place: "line",
+          behind: { key: key("inf-11625") },
+        });
+      for (const id of ["inf-11632", "inf-11633"])
+        expect(rows.find((row) => row.taskId === id)).toMatchObject({
+          place: "line",
+          behind: { key: key("inf-11625"), via: [key("inf-11628")] },
+        });
+
+      const text = standingWorkText(f.tasks, f.read(), BATCH_1235 + HOUR);
+      expect(text).toContain("merge_stopped_on: checks");
+      expect(text).toContain(CANCELLED);
+      expect(text).toContain(`waits_behind: ${key("inf-11625")}`);
+    });
+
+    it("leaves out a kept approval and a change in line approved after the newest batch formed, and the dependents once the front change is back in line", () => {
+      const f = dec11();
+      const late = BATCH_1235 + 10 * 60_000;
+      approved(
+        f,
+        "late-out",
+        approval(late, "e".repeat(40), { on: "checks", head: "e".repeat(40), at: late }),
+      );
+      const lateIn = change("late-in", late, "late-out");
+      f.batch.line.push(lateIn);
+      approved(
+        f,
+        "late-in",
+        approval(late, lateIn.head, { on: "queue", head: lateIn.head, at: late }),
+      );
+      const ids = f.read().rows.map((row) => row.taskId);
+      expect(ids).not.toContain("late-out");
+      expect(ids).not.toContain("late-in");
+      expect(ids).toHaveLength(6);
+
+      // INF-11625's change back in line ahead of the next batch: the five wait in turn again.
+      f.batch.line.unshift(change("inf-11625", BATCH_1235 + HOUR));
+      expect(f.read().rows.filter((row) => row.kind === "passed-over")).toEqual([]);
     });
   });
 

@@ -251,7 +251,8 @@ export function idleNoteNudgeText(
 function keptMergeStopWords(stop: KeptMergeStop): string {
   const red =
     stop.red.length > 0
-      ? ` The host's own reading of that version has these checks red: ${stop.red.map((name) => JSON.stringify(name)).join(", ")}.`
+      ? // i18n-exempt: served to the crewmate, never shown to a person
+        ` The host's own reading of that version has these checks red: ${stop.red.map((name) => JSON.stringify(name)).join(", ")}.`
       : "";
   // i18n-exempt: served to the crewmate, never shown to a person
   return `The captain's kept approval of your change has not merged: it stopped at ${stop.head} because ${mergeWaitWords(stop.on)}.${red} Read that reading with ${appTool("check_change")} before you answer, never an earlier report's summary. When a red check is not your change's own, such as a cancelled duplicate run, rerun it or fix it; when only the captain can pass it, ${appTool("report")} with needs_firstmate naming it.`;

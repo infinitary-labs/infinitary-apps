@@ -66,6 +66,15 @@ describe("the built-in plugin", () => {
     expect(recordTemplate('x"><b>').html).toContain('data-task-id="x&quot;&gt;&lt;b&gt;"');
   });
 
+  it("serves the Observe program, written as modules, as the one classic script its frame accepts", () => {
+    // A frame runs its template's script inline, where an import or export
+    // statement is a syntax error (docs/ui-plugins.md, "Frame scripts are
+    // their own compilation").
+    const moduleStatement = /^\s*(import|export)\b/m;
+    expect(frameTemplateSchema.safeParse(observeTemplate).success).toBe(true);
+    expect(observeTemplate.script).not.toMatch(moduleStatement);
+  });
+
   it("offers General, Appearance, Panels, Keyboard, Projects, Intelligence, Usage, Secrets, Devices, then the gated Observe tab", () => {
     const host = appLikeHost();
     const remove = registerBuiltinPlugin(host);

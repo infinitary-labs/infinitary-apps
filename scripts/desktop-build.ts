@@ -38,6 +38,7 @@ export const DESKTOP_BUILD: readonly string[] = [
   "scripts/bundled-packages.ts",
   "scripts/ascii-source.ts",
   "scripts/frame-lib.ts",
+  "scripts/frame-script.ts",
   "scripts/copy-ort-assets.mjs",
   "scripts/clone-or-copy.ts",
   "scripts/ensure-electron-installed.mjs",
@@ -73,11 +74,15 @@ export const BUILD_SCRIPTS_THAT_SHIP_NOTHING: Readonly<Record<string, string>> =
 
 const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/;
 
+/** The characters an entry means literally that a regular expression reads as syntax. */
+const REGEXP_SYNTAX = /[.+?^${}()|[\]\\]/g;
+
 function matches(entry: string, path: string): boolean {
   if (entry.endsWith("/")) return path.startsWith(entry);
   if (!entry.includes("*")) return path === entry;
-  const pattern = entry.split("*").map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"));
-  return new RegExp(`^${pattern.join("[^/]*")}$`).test(path);
+  const pattern = entry.split("*").map((part) => part.replace(REGEXP_SYNTAX, "\\$&"));
+  const glob = new RegExp(`^${pattern.join("[^/]*")}$`);
+  return glob.test(path);
 }
 
 export function isDesktopPath(path: string): boolean {
@@ -170,6 +175,9 @@ function packageVersions(text: string | null): Record<string, string | null> {
   return versions;
 }
 
+/** A top-level key of electron-builder.yml, which starts at the first column. */
+const TOP_LEVEL_KEY = /^([A-Za-z0-9_]+):/;
+
 /**
  * electron-builder.yml's top-level settings, each as its lines without
  * comment lines or blank lines. The file is a mapping whose keys start at the
@@ -181,7 +189,7 @@ function builderSettings(text: string | null): Map<string, string> {
   for (const line of (text ?? "").split("\n")) {
     const trimmed = line.trim();
     if (trimmed === "" || trimmed.startsWith("#")) continue;
-    const top = /^([A-Za-z0-9_]+):/.exec(line);
+    const top = TOP_LEVEL_KEY.exec(line);
     if (top) {
       key = top[1] as string;
       settings.set(key, "");

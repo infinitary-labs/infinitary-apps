@@ -41,7 +41,7 @@ The preload still exposes the methods (the frozen API is one shape); the gate is
 ## Implementation (phase 1 of the UI plugin system)
 
 Observe is the app's first Tier-2 contribution (`docs/ui-plugins.md`): a template in a sandboxed frame the shell serves, not a React tab.
-The pane is `src/renderer/src/plugins/builtin/observe/observe.html` (markup and its own stylesheet, tokens only) plus `observe.frame.js` (the frame script, checked as JavaScript against the bridge's types), and it reads through the read catalog alone: `observe.sessions` (polled every 2s and on fleet events), `observe.session` (the selected id), and `observe.live` (the selected session's in-flight turn, which the core now holds in `src/core/observe/liveBuffer.ts` - so a pane opened mid-turn sees the stream).
+The pane is `src/renderer/src/plugins/builtin/observe/observe.html` (markup and its own stylesheet, tokens only) plus `observe.frame.js` (the frame program's entry, which imports the `*.frame.js` modules beside it; all are checked as JavaScript against the bridge's types and bundled into the one script the frame runs), and it reads through the read catalog alone: `observe.sessions` (polled every 2s and on fleet events), `observe.session` (the selected id), and `observe.live` (the selected session's in-flight turn, which the core now holds in `src/core/observe/liveBuffer.ts` - so a pane opened mid-turn sees the stream).
 Selecting a row is a resubscription with a new id, never an action.
 The e2e (`tests/e2e/dev-observe.spec.ts`) drives it through `iframe[title="Observe"]`.
 
@@ -236,6 +236,7 @@ Streaming follows the bottom only while the reader is there; changing sessions r
 Arrow keys, Home and End reach offscreen sessions; Enter selects.
 Browser find and cross-window text selection only cover mounted rows, not the full history.
 `tests/e2e/observe-windowing.spec.ts` exercises 6,581 turns and 280 crew records through the built app; `tests/browser/observe-frame.test.ts` exercises live updates, resize, compaction, focus and selection through the real frame program in the browser layer.
+`observe-frame-list.test.ts` and `observe-frame-detail.test.ts` beside it pin what the list and the detail pane draw.
 
 ## Live vs historical
 

@@ -17,10 +17,10 @@ import {
   type ForgeChange,
   type ForgeCheckState,
   ForgeError,
+  ForgeMergeRefusal,
   ForgeMergeUnconfirmed,
   type ForgePull,
   type ForgeReadiness,
-  ForgeMergeRefusal,
   ForgeStatusError,
   ForgeWriteError,
 } from "../forge";

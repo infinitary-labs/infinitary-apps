@@ -43,7 +43,10 @@ describe("a task's work facts from its computer's reading", () => {
 
   it("returns nothing for a reading that is not fresh", () => {
     expect(
-      workFromReading(computerResourceReadingSchema.parse({ status: "unknown", reason: "stale" }), "b"),
+      workFromReading(
+        computerResourceReadingSchema.parse({ status: "unknown", reason: "stale" }),
+        "b",
+      ),
     ).toBeUndefined();
   });
 });

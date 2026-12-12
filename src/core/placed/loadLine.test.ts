@@ -795,8 +795,9 @@ describe("reservations that nothing uses", () => {
     clock.now = 1_800;
     f.line.observe(busy, shell, began);
     expect(f.line.snapshot().runs).toMatchObject([{ id: outer.id, state: "running" }]);
-    expect(f.journal().filter((entry) => entry.event === "release" || entry.event === "exited"))
-      .toEqual([]);
+    expect(
+      f.journal().filter((entry) => entry.event === "release" || entry.event === "exited"),
+    ).toEqual([]);
 
     // The build ends and the nested journey setup asks inside the same group.
     rows = [...shell, ...run];

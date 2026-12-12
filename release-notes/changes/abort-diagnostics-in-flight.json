@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "abort-diagnostics-in-flight",
+      "reason": "Abort the one Diagnostics request already on the wire when the switch goes off or the policy locks; nothing on screen changes."
+    }
+  ]
+}

@@ -117,6 +117,40 @@ describe("createTelemetryClient", () => {
     expect(await client.send(body)).toBe(true);
   });
 
+  // The audit of what leaves with Diagnostics off: the sender must be able
+  // to cancel a request already on the wire.
+  it("cancels a request on the wire when the caller aborts, and reports it unaccepted", async () => {
+    let cancelled = false;
+    const fetchImpl = vi.fn(
+      (_url: string | URL | Request, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            cancelled = true;
+            reject(init.signal?.reason);
+          });
+        }),
+    ) as unknown as typeof fetch;
+    const client = createTelemetryClient({
+      enabled: true,
+      host: "https://a.example.com",
+      websiteID: "site-1",
+      version: "1.0.0",
+      fetch: fetchImpl,
+    });
+    const body = buildDiagnosticBody(
+      { websiteID: "site-1", version: "1.0.0" },
+      { name: "app_launch", data: {} },
+      INSTALL_ID,
+      Date.UTC(2026, 8, 22, 15),
+    );
+    const caller = new AbortController();
+    const sent = client.send(body, caller.signal);
+    expect(cancelled).toBe(false);
+    caller.abort();
+    expect(await sent).toBe(false);
+    expect(cancelled).toBe(true);
+  });
+
   it("posts an event's body to the endpoint and reports whether it was accepted", async () => {
     const calls: { url: string; body: string; userAgent: string | null }[] = [];
     let status = 200;

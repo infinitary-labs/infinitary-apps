@@ -15,6 +15,10 @@ import { SharingService } from "./sharingService";
  * refused, turning it off is taken; and only the policy's release brings the
  * person's own switch back.
  *
+ * And the audit of what leaves with Diagnostics off, as one sentence: once
+ * the person turns the switch off or the service hears the lock, no request
+ * is left on the wire unaborted, whatever came before.
+ *
  * The policy's read can turn locked before its notice lands (the owner
  * reads the file, then tells each subscriber in turn), so `lockRead` turns
  * the read alone: in that gap nothing new may be kept and no send may start,
@@ -32,9 +36,12 @@ class Wire implements TelemetryClient {
   sent = 0;
   /** What the endpoint answers; false keeps events waiting. */
   accept = false;
-  async send(): Promise<boolean> {
+  /** The signal of each request not yet answered; `undefined` is one nobody can abort. */
+  onWire: (AbortSignal | undefined)[] = [];
+  async send(_body: Record<string, unknown>, signal?: AbortSignal): Promise<boolean> {
     this.sent += 1;
-    return this.accept;
+    this.onWire.push(signal);
+    return this.accept && !signal?.aborted;
   }
   async close(): Promise<void> {}
 }
@@ -148,11 +155,14 @@ describe("while the policy turns Diagnostics off, nothing is kept or sent", () =
             break;
           case "settle":
             await settle();
+            wire.onWire = [];
             break;
         }
         const row = settings.getSharing().diagnostics;
         const view = service.get();
         if (row.enabled !== personOn) fail(at, `the kept switch is ${row.enabled}`);
+        if ((!personOn || (locked && noticed)) && wire.onWire.some((signal) => !signal?.aborted))
+          fail(at, "a request stays on the wire unaborted");
         if (locked) {
           if (wire.sent !== sentBefore) fail(at, "a send started while locked");
           if (view.diagnostics.enabled || view.diagnosticsLocked !== true)

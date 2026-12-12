@@ -74,8 +74,9 @@ export interface TelemetryClient {
   /**
    * Resolves true only when the endpoint accepted it; never throws. A body
    * outside the policy (`diagnosticBodyViolation`) is refused unsent.
+   * Aborting `signal` cancels the request and resolves false.
    */
-  send(body: Record<string, unknown>): Promise<boolean>;
+  send(body: Record<string, unknown>, signal?: AbortSignal): Promise<boolean>;
   close(timeoutMs?: number): Promise<void>;
 }
 
@@ -286,8 +287,8 @@ class HttpTelemetryClient implements TelemetryClient {
     this.userAgent = `${config.app || DEFAULT_APP}/${config.version} telemetry`;
   }
 
-  send(body: Record<string, unknown>): Promise<boolean> {
-    if (this.closed) return Promise.resolve(false);
+  send(body: Record<string, unknown>, signal?: AbortSignal): Promise<boolean> {
+    if (this.closed || signal?.aborted) return Promise.resolve(false);
     // The allowlist holds at the wire itself, whoever built the body.
     if (diagnosticBodyViolation(body)) return Promise.resolve(false);
     let text: string;
@@ -296,7 +297,7 @@ class HttpTelemetryClient implements TelemetryClient {
     } catch {
       return Promise.resolve(false);
     }
-    const request = this.fire(text);
+    const request = this.fire(text, signal);
     this.inFlight.add(request);
     void request.finally(() => this.inFlight.delete(request));
     return request;
@@ -314,7 +315,8 @@ class HttpTelemetryClient implements TelemetryClient {
     ]);
   }
 
-  private async fire(body: string): Promise<boolean> {
+  private async fire(body: string, signal?: AbortSignal): Promise<boolean> {
+    const timeout = AbortSignal.timeout(this.timeoutMs);
     try {
       const response = await this.fetchImpl(this.endpoint, {
         method: "POST",
@@ -323,7 +325,7 @@ class HttpTelemetryClient implements TelemetryClient {
           "User-Agent": this.userAgent,
         },
         body,
-        signal: AbortSignal.timeout(this.timeoutMs),
+        signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
       });
       try {
         await response.body?.cancel?.();

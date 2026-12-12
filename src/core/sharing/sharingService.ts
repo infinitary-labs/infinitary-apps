@@ -127,7 +127,8 @@ export class SharingService {
   private readonly diagnosticsLocked: () => boolean;
   private sentDiagnostics: DiagnosticRecord[] = [];
   /** An event on the wire right now: sends go one at a time, oldest first. */
-  private sending = false;
+  /** The one Diagnostics request on the wire; aborting it is how off and a lock reach it. */
+  private flight: AbortController | null = null;
   private retry: ReturnType<typeof setInterval> | null = null;
 
   constructor(options: SharingServiceOptions) {
@@ -192,6 +193,7 @@ export class SharingService {
     const state = this.state();
     if (state[channel].enabled === enabled) return this.get();
     if (channel === "diagnostics") {
+      if (!enabled) this.stopFlight();
       // Off drops the install ID and everything waiting; back on is a new,
       // unrelated ID, so the two stretches cannot be joined.
       this.write({
@@ -393,6 +395,7 @@ export class SharingService {
     const state = this.state();
     const diagnostics = state.diagnostics;
     if (this.diagnosticsLocked()) {
+      this.stopFlight();
       if (
         diagnostics.installId !== null ||
         diagnostics.pending.length > 0 ||
@@ -425,7 +428,7 @@ export class SharingService {
    * entry the policy no longer allows is dropped unsent.
    */
   private flushDiagnostics(): void {
-    if (this.sending || !this.open("diagnostics")) return;
+    if (this.flight || !this.open("diagnostics")) return;
     const state = this.state();
     const entry = state.diagnostics.pending[0];
     if (!entry) return;
@@ -435,13 +438,17 @@ export class SharingService {
       this.flushDiagnostics();
       return;
     }
-    this.sending = true;
-    void this.raw.send(record.body).then((accepted) => {
-      this.sending = false;
+    const flight = new AbortController();
+    this.flight = flight;
+    void this.raw.send(record.body, flight.signal).then((accepted) => {
+      // Stopped while it flew: its answer counts for nothing, and a later
+      // request may already be on the wire.
+      if (this.flight !== flight) return;
+      this.flight = null;
       if (!accepted) return;
       this.sentDiagnostics = [...this.sentDiagnostics, record].slice(-DIAGNOSTICS_SENT_KEEP);
       const latest = this.state();
-      // Off (or off and on) while it flew: the row's list is already empty.
+      // Its phone left while it flew: the entry is already gone.
       const pending = [...latest.diagnostics.pending];
       const index = pending.findIndex(
         (waiting) =>
@@ -451,6 +458,12 @@ export class SharingService {
       this.write(this.withDiagnostics(latest, { pending, sentAt: entry.at }));
       this.flushDiagnostics();
     });
+  }
+
+  /** Cancel the request on the wire, so nothing carrying a dropped ID finishes. */
+  private stopFlight(): void {
+    this.flight?.abort();
+    this.flight = null;
   }
 
   /** The body a waiting event goes as, with this install's ID; null when the policy refuses it. */

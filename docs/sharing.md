@@ -167,6 +167,7 @@ The address a request comes from is the endpoint's configuration to drop, not th
    The viewer's "waiting to send" is those events built by the same function, so it is byte for byte what the wire carries; the most recent sent ones stay listed under "sent".
 3. **The opt-out stops everything.**
    Off, `record` builds and keeps nothing, the install ID is gone and what waited is dropped.
+   A request on the wire when the switch goes off, or when the service hears the policy lock, is aborted, and its answer is ignored.
    A row someone wrote "off" stays off across upgrades and relaunches, and a `sharing` row that exists but cannot be read counts as off, never as the default (`SettingsStore.getSharing`).
    Setting `INFINITARY_TELEMETRY` to `0`, `false` or `off` in the app's environment (`resolveTelemetryConfig` in `src/core/telemetry.ts`) also empties the destination, so nothing is built or sent whatever the switch says; this is the opt-out for a person who wants it fixed before the first launch, and a build with no destination keeps nothing either.
    It does not stop the update check's active mark, which has no switch ("The update check's active mark").

@@ -15,6 +15,7 @@ import { FactDot, PlanMark } from "../design/core/TaskFacts";
 import { useWindowedRows } from "../design/core/windowedRows";
 import { useCardFind } from "./cardFind";
 import { cardOfBlock } from "./crewmateState";
+import { SaidText } from "./SaidText";
 import { SentRows } from "./SentRows";
 
 /**
@@ -399,9 +400,12 @@ export function CrewmateLines({
       {live && (
         <div className="fm-crew-row">
           <Line line={{ kind: "live", id: "live" }} mark={<Dot />} tone="hot">
-            <div className="fm-crew-said fm-crew-live" data-crew-live="">
-              {live}
-            </div>
+            <SaidText
+              className="fm-crew-said"
+              data-crew-live=""
+              text={live}
+              tail={<span className="fm-crew-caret" aria-hidden="true" />}
+            />
           </Line>
         </div>
       )}
@@ -436,7 +440,7 @@ const Row = memo(function Row({
     case "said":
       return (
         <Line line={line} mark={<Dot />}>
-          <div className="fm-crew-said">{line.text}</div>
+          <SaidText className="fm-crew-said" text={line.text} />
         </Line>
       );
     case "tool":

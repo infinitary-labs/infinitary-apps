@@ -227,41 +227,58 @@ describe("a behind branch's leased rebase", () => {
     expect(run(p.remote, "rev-parse", "inf/work")).toBe(p.head);
   });
 
-  it("never follows a redirect from the proven address to another one", async () => {
-    const p = project();
-    p.advanceMain();
-    let elsewhere = 0;
-    const other = createServer((_req, res) => {
-      elsewhere += 1;
-      res.statusCode = 404;
-      res.end();
-    });
-    await new Promise<void>((resolve) => other.listen(0, "127.0.0.1", resolve));
-    const away = (other.address() as { port: number }).port;
-    const proven = createServer((req, res) => {
-      res.statusCode = 301;
-      res.setHeader("location", `http://127.0.0.1:${away}${req.url}`);
-      res.end();
-    });
-    await new Promise<void>((resolve) => proven.listen(0, "127.0.0.1", resolve));
-    const url = `http://127.0.0.1:${(proven.address() as { port: number }).port}/acme/meter.git`;
-    run(p.work, "remote", "set-url", "origin", url);
-    try {
-      await expect(
-        leasedRebase({
-          repoDir: p.work,
-          branch: "inf/work",
-          base: "main",
-          expectedHead: p.head,
-          holdsRemote: (a) => a === url,
-        }),
-      ).rejects.toThrow(RebaseRefused);
-      expect(elsewhere).toBe(0);
-    } finally {
-      proven.close();
-      other.close();
-    }
-  });
+  it.each([
+    ["by default", false],
+    ["with the person's own address-specific policy allowing redirects", true],
+  ])(
+    "never follows a redirect from the proven address to another one, %s",
+    async (_, inherited) => {
+      const p = project();
+      p.advanceMain();
+      let elsewhere = 0;
+      const other = createServer((_req, res) => {
+        elsewhere += 1;
+        res.statusCode = 404;
+        res.end();
+      });
+      await new Promise<void>((resolve) => other.listen(0, "127.0.0.1", resolve));
+      const away = (other.address() as { port: number }).port;
+      const proven = createServer((req, res) => {
+        res.statusCode = 301;
+        res.setHeader("location", `http://127.0.0.1:${away}${req.url}`);
+        res.end();
+      });
+      await new Promise<void>((resolve) => proven.listen(0, "127.0.0.1", resolve));
+      const url = `http://127.0.0.1:${(proven.address() as { port: number }).port}/acme/meter.git`;
+      run(p.work, "remote", "set-url", "origin", url);
+      const saved = { count: process.env.GIT_CONFIG_COUNT };
+      if (inherited) {
+        // Git reads an address-specific entry before the general key the app passes.
+        process.env.GIT_CONFIG_COUNT = "1";
+        process.env.GIT_CONFIG_KEY_0 = `http.${url}.followRedirects`;
+        process.env.GIT_CONFIG_VALUE_0 = "true";
+      }
+      try {
+        await expect(
+          leasedRebase({
+            repoDir: p.work,
+            branch: "inf/work",
+            base: "main",
+            expectedHead: p.head,
+            holdsRemote: (a) => a === url,
+          }),
+        ).rejects.toThrow(RebaseRefused);
+        expect(elsewhere).toBe(0);
+      } finally {
+        process.env.GIT_CONFIG_COUNT = saved.count;
+        if (saved.count === undefined) delete process.env.GIT_CONFIG_COUNT;
+        delete process.env.GIT_CONFIG_KEY_0;
+        delete process.env.GIT_CONFIG_VALUE_0;
+        proven.close();
+        other.close();
+      }
+    },
+  );
 
   it("reads a failed push back without following a redirect: an unverified address never confirms it", async () => {
     const p = project();

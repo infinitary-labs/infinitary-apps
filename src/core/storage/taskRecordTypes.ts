@@ -397,7 +397,7 @@ export type MergeAuthorization = {
    * `task` is the host's own reference to a merge it took and has not
    * confirmed, which a later read asks how it ended.
    * `unbound` keeps identity failures read-only even on a host naming a merge version.
-   * `rebase` names a branch update, whose open request releases the wait only once the branch reads at another version than `head`.
+   * `rebase` names a branch update, whose open request releases the wait only once the branch itself reads at `to`, or a repair moved what the approval covers past `head`.
    */
   attempt?: {
     token: string;

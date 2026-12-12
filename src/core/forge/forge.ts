@@ -228,6 +228,8 @@ export type ForgePull = {
    * pull request's: it does not confirm either, so nothing is sent again.
    */
   mergeTaskRefused?: true;
+  /** The source branch's own head, read by name when the caller asked (`ChangeMerge.pullState`'s `branch`). */
+  sourceHead?: string;
 };
 
 /**

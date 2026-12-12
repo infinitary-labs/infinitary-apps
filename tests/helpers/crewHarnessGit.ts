@@ -128,6 +128,9 @@ export class KeptForge implements Forge {
   /** A host that has the app rebase a behind request, with the source it names for the request. */
   rebasesBehind?: boolean;
   headRepo?: string;
+  /** Where the source branch itself reads when it is not at the request's own `headSha`. */
+  sourceSha?: string;
+  branchHead?(branch: string): Promise<string>;
   holdsRemote?(address: string, place: { host: string; owner: string; name: string }): boolean;
   /** The merges the host took and then said failed, by its own reference to each. */
   refusedTasks = new Set<string>();

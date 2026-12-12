@@ -97,6 +97,8 @@ export async function rebasedHandoff(
 ): Promise<MergeAttempt> {
   const { forge, change, pull, guard, boundary } = input;
   const place = guard?.place;
+  // An outcome another task left unread while the rebase was prepared waits; any other look is guidance.
+  let unread = false;
   const head = guard?.head ?? change.headSha;
   const earlier = guard?.unresolved?.();
   // i18n-exempt: served to the crewmate in the merge answer, stays English
@@ -114,10 +116,16 @@ export async function rebasedHandoff(
       holdsRemote: (address) => place !== undefined && forge.holdsRemote?.(address, place) === true,
       // The approval's last look, the merge's own policy look, and the unbound attempt naming the branch and
       // the version it will hold, come right before the write.
-      beforeWrite: (to) =>
-        guard?.held?.() ??
-        boundary?.beforeDispatch(head, true) ??
-        guard?.beforeDispatch(head, false, { branch: change.branch, to }),
+      beforeWrite: (to) => {
+        const earlier = guard?.unresolved?.();
+        unread = earlier !== undefined;
+        return (
+          earlier ??
+          guard?.held?.() ??
+          boundary?.beforeDispatch(head, true) ??
+          guard?.beforeDispatch(head, false, { branch: change.branch, to })
+        );
+      },
     });
     // i18n-exempt: served to the crewmate in the merge answer, stays English
     const text = `Cannot merge yet: ${label} was behind the main branch, so its branch was rebased and updated only because it was still at ${head}; it is now at ${rebased.headSha}. Fetch that version, check that your checkout holds nothing the rebase left out, move your checkout onto it without pushing again, and declare the repair; the merge goes only once its checks pass and the approval covers it.`;
@@ -144,7 +152,11 @@ export async function rebasedHandoff(
     }
     // i18n-exempt: served to the crewmate in the merge answer, stays English
     if (caught instanceof RebaseWithheld)
-      return { ok: false, text: `Cannot merge yet: ${caught.message}.`, stop: "guidance" };
+      return {
+        ok: false,
+        text: `Cannot merge yet: ${caught.message}.`,
+        stop: unread ? "outcome" : "guidance",
+      };
     if (caught instanceof RebaseRefused) return input.held;
     throw caught;
   }
@@ -163,4 +175,14 @@ export async function probe(
   if (forge.rebasesBehind !== true || guard?.approval === undefined) return undefined;
   const pull = await input.pullOf(forge, input.number).catch(() => undefined);
   return pull && rebaseEligible(forge, pull, guard.head, input.repoDir, guard) ? pull : undefined;
+}
+
+/** The request with its source branch's own head read by name, apart from the request's snapshot of it. */
+export async function withSourceHead(
+  forge: Forge,
+  pull: ForgePull,
+  branch: string | undefined,
+): Promise<ForgePull> {
+  const sourceHead = branch ? await forge.branchHead?.(branch).catch(() => undefined) : undefined;
+  return sourceHead ? { ...pull, sourceHead } : pull;
 }

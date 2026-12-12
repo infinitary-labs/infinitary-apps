@@ -5,7 +5,8 @@ import {
   type ForgePull,
   ForgeWriteError,
 } from "../forge";
-import type { MergeBoundary, MergeGuard, PrOutcome } from "./mergeOutcome";
+import type { MergeAttempt } from "./changeMerge";
+import type { MergeBoundary, MergeGuard } from "./mergeOutcome";
 
 /**
  * Rebase a task's own change on the host and hand the new version to the
@@ -19,7 +20,7 @@ export async function rebasedHandoff(
   change: ForgeChange,
   guard: MergeGuard | undefined,
   boundary: MergeBoundary | undefined,
-): Promise<PrOutcome> {
+): Promise<MergeAttempt> {
   const head = guard?.head ?? change.headSha;
   // `mark` true: the last look of the approval, with nothing recorded, since no merge goes out.
   const refused = guard?.beforeDispatch(head, true) ?? boundary?.beforeDispatch(head, true);
@@ -66,7 +67,7 @@ export async function rebasedAfter405(
   context: { pullOf(forge: Forge, number: number): Promise<ForgePull> },
   guard: MergeGuard | undefined,
   boundary: MergeBoundary | undefined,
-): Promise<PrOutcome | undefined> {
+): Promise<MergeAttempt | undefined> {
   if (!(caught instanceof ForgeMergeRefusal) || caught.status !== 405 || !forge.bringUpToDate)
     return undefined;
   if (change.number === undefined) return undefined;

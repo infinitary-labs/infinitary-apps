@@ -629,6 +629,7 @@ export class KeptApproval {
         ? originalStackBase(this.host.tasks, record, repo, baseline.headSha)
         : undefined;
     const boundReview = review ?? (pull?.review?.repoId ? pull.review : undefined);
+    const baselineOrigin = "destination" in baseline ? baseline.destination?.origin : undefined;
     return {
       version: 1,
       id: randomUUID(),
@@ -651,9 +652,8 @@ export class KeptApproval {
         host: offer.host,
         owner: offer.owner,
         name: offer.name,
-        ...(record.delivery?.publicationOrigin
-          ? { origin: record.delivery.publicationOrigin }
-          : {}),
+        // The destination the offer was verified against (`matchesOfferDestination`).
+        ...(baselineOrigin ? { origin: baselineOrigin } : {}),
         prNumber: baseline.prNumber,
         branch:
           review?.branch ?? pull?.branch ?? currentChange(record.delivery, record.branch).branch,

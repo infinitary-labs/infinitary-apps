@@ -213,12 +213,18 @@ export class GitLabForge implements Forge {
   ): boolean {
     if (place.host.toLowerCase() !== this.host.toLowerCase()) return false;
     const route = routeOf(address);
-    // Without the saved publication origin no service and port is proven.
+    // Without the saved publication origin no service is proven.
     if (!route || !place.origin) return false;
-    // An origin that is not an https address (ssh) names no port, so only the default one passes.
+    // The API that approves the request and reads the branch back reaches this
+    // forge's host on its default port, so a Git address on any other port, or a
+    // saved origin that names one, cannot be proven the same service.
     const saved = routeOf(place.origin);
-    const service = saved ? saved.host : this.host.toLowerCase();
-    return route.host === service && route.path === `${place.owner}/${place.name}`.toLowerCase();
+    const service = this.host.toLowerCase();
+    return (
+      route.host === service &&
+      (saved === undefined || saved.host === service) &&
+      route.path === `${place.owner}/${place.name}`.toLowerCase()
+    );
   }
   readonly nestedNamespace = true;
   /** Pipelines, job logs and artifacts archives, by pipeline and job ids. */

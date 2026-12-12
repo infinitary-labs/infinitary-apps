@@ -524,10 +524,12 @@ describe("a GitLab merge request that is behind its target", () => {
   });
 
   it.each([
+    // The API that approves the request and reads the branch back is reached on the default
+    // port, so a Git route on another port is not proven to be the same service.
     [
       "https://gitlab.example.com:8443/acme/meter.git",
       "https://gitlab.example.com:8443/acme/meter.git",
-      true,
+      false,
     ],
     [
       "https://gitlab.example.com/acme/meter.git",

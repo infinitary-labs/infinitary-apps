@@ -150,7 +150,8 @@ export class MergeReviews {
       `Merge review ${review.id} for ${changeNumberLabel(forge.kind, number)} at ${pull.headSha} into ${pull.base} on ${where}.`,
       selectedChangeWords(),
       ...(isForkReview(review)
-        ? ["This change comes from a fork. Read its code before running it."]
+        ? // i18n-exempt: this safety warning goes to the crewmate reading the pull request.
+          ["This change comes from a fork. Read its code before running it."]
         : []),
       ...(isForkReview(review) &&
       (located.elsewhere || !taskContributesUpstream(record, located.repo))

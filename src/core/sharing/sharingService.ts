@@ -126,8 +126,10 @@ export class SharingService {
   private readonly newInstallId: () => string;
   private readonly diagnosticsLocked: () => boolean;
   private sentDiagnostics: DiagnosticRecord[] = [];
-  /** An event on the wire right now: sends go one at a time, oldest first. */
-  /** The one Diagnostics request on the wire; aborting it is how off and a lock reach it. */
+  /**
+   * The one Diagnostics request on the wire: sends go one at a time, oldest
+   * first, and aborting it is how off and a lock reach it.
+   */
   private flight: AbortController | null = null;
   private retry: ReturnType<typeof setInterval> | null = null;
 

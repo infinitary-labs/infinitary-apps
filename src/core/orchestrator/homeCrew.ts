@@ -35,6 +35,7 @@ import { accountLimits } from "../placed/accountLimits";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
 import { accountKeyOn, accountOnKey } from "../placed/placedAccounts";
 import type { PlacedSessions } from "../placed/placedSessions";
+import { workFromReading } from "../placed/taskWork";
 import { taskPolicy } from "../policy/computerPolicies";
 import type { ProgramQuestions } from "../program/programQuestions";
 import type { HomeQuota } from "../quota/homeQuota";
@@ -183,7 +184,10 @@ export function startHomeCrew({
   placed: PlacedSessions;
   takesNoWorkUntilUpdated: HomeDevices["takesNoWorkUntilUpdated"];
   reachOf: HomeDevices["reachOf"];
-  homeDevices: Pick<HomeDevices, "recallUpdateCard" | "updatingOf" | "restartingOf" | "signIns">;
+  homeDevices: Pick<
+    HomeDevices,
+    "recallUpdateCard" | "updatingOf" | "restartingOf" | "signIns" | "computerResources"
+  >;
   crewBinder: SessionBinder;
   vault: AccountVault;
   classifier: DecisionKindClassifier;
@@ -425,6 +429,11 @@ export function startHomeCrew({
       void forgeSignIns.checkHealth();
     },
     jobEnds,
+    taskWork: (taskId) =>
+      workFromReading(
+        homeDevices.computerResources.read(tasks.get(taskId)?.deviceId ?? null),
+        taskId,
+      ),
     hasRunningJobs: (taskId) =>
       jobs.hasRunningJobs(taskId) ||
       computerLoads.hasTask(taskId, tasks.get(taskId)?.deviceId ?? null),

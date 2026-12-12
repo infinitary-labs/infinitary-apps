@@ -1,6 +1,7 @@
 import { type ClaudeSignal, type CutOff, classifyClaudeSignal } from "@shared/authFailure";
 import type { FmEvent, FmModelUsage, FmUsage } from "@shared/events";
 import { boundsNothing } from "@shared/quotaSignals";
+import { shellCommandOf } from "@shared/shellCommand";
 import type { ClientBackgroundTask } from "../session/session";
 
 /**
@@ -342,7 +343,8 @@ function toolStartEvents(
     const toolName = typeof block.name === "string" ? block.name : undefined;
     if (!callId || !toolName) continue;
     state.toolNames.set(callId, toolName);
-    events.push({ type: "tool_start", taskId, callId, toolName });
+    const command = shellCommandOf(block.input);
+    events.push({ type: "tool_start", taskId, callId, toolName, ...(command ? { command } : {}) });
   }
   return events;
 }

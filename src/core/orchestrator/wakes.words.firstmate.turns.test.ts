@@ -213,7 +213,7 @@ const CASES: WordsCases<FirstmateTurnWakeKind> = {
         },
       },
       words:
-        '[fm-op] crewmate 61 on task 479823ee "Restructure the wakes file" has produced no events for 20 minutes; it may be stuck. It is inside Bash since 2026-11-05T18:32:08.000Z, github_read since 2026-11-05T18:32:38.000Z. 2 steers handed over since 2026-11-05T18:33:08.000Z not read yet: the turn reads a steer only once its open call returns. You can steer or interrupt it.',
+        '[fm-op] crewmate 61 on task 479823ee "Restructure the wakes file" has produced no events for 20 minutes; it may be stuck. Its open calls: no result from Bash since 2026-11-05T18:32:08.000Z, no result from github_read since 2026-11-05T18:32:38.000Z. A call listed with no result may already have returned: check the crewmate\'s saved session before treating it as hung. 2 steers handed over since 2026-11-05T18:33:08.000Z not read yet: the turn reads a steer only once its open call returns. You can steer or interrupt it.',
     },
     {
       name: "one steer waiting and no call",
@@ -257,10 +257,60 @@ const CASES: WordsCases<FirstmateTurnWakeKind> = {
         '[fm-op] crewmate 61 on task 479823ee "Restructure the wakes file" has produced no events for 20 minutes; it may be stuck. Its turn before this one also went quiet and was interrupted. Besides another interrupt, you can cancel it and start the work again, or tell the captain. You can steer or interrupt it.',
     },
     {
+      name: "an open call that runs a command, beside programs",
+      wake: {
+        facts: {
+          kind: "quiet",
+          task: TASK,
+          crewmate: "crewmate 61",
+          minutes: 20,
+          calls: [{ tool: "Bash", since: AT, command: "pnpm vitest run" }],
+          work: {
+            programs: ["node", "bash"],
+            windowMs: 600_000,
+            cpuCores: 1.25,
+            quietMs: 0,
+          },
+        },
+      },
+      words:
+        '[fm-op] crewmate 61 on task 479823ee "Restructure the wakes file" has produced no events for 20 minutes; it may be stuck. Its open calls: no result from Bash since 2026-11-05T18:32:08.000Z running `pnpm vitest run`. A call listed with no result may already have returned: check the crewmate\'s saved session before treating it as hung. Its programs now: node, bash. They used 1.25 of a core over the last 10 minutes. You can steer or interrupt it.',
+    },
+    {
       name: "nothing open",
       wake: { facts: { kind: "quiet", task: TASK, crewmate: "crewmate 61", minutes: 20 } },
       words:
         '[fm-op] crewmate 61 on task 479823ee "Restructure the wakes file" has produced no events for 20 minutes; it may be stuck. You can steer or interrupt it.',
+    },
+  ],
+  "work-stopped": [
+    // The December 11 stall: a bench started by nohup ended, and the wait loop's
+    // pgrep matched its own shell, so the call never returned.
+    {
+      name: "a program ended beside a wait loop that cannot end",
+      wake: {
+        facts: {
+          kind: "work-stopped",
+          task: TASK,
+          crewmate: "crewmate 61",
+          why: "ended",
+          calls: [
+            {
+              tool: "Bash",
+              since: AT,
+              command: 'until ! pgrep -f "src/cli.js bench"; do sleep 30; done',
+            },
+          ],
+          work: {
+            programs: ["bash", "sleep"],
+            windowMs: 600_000,
+            cpuCores: 0.004,
+            lastEnded: { name: "node", agoMs: 660_000, livedMs: 1_320_000 },
+          },
+        },
+      },
+      words:
+        '[fm-op] the work beside crewmate 61\'s open call on task 479823ee "Restructure the wakes file" has stopped, and no result has reached the app from the call ten minutes after a program of the task ended. Its open calls: no result from Bash since 2026-11-05T18:32:08.000Z running `until ! pgrep -f "src/cli.js bench"; do sleep 30; done`. Its programs now: bash, sleep. They used 0.00 of a core over the last 10 minutes. The last program to end was node, 11 minutes ago, after 22 minutes of running. Settle it now, not at the job\'s expected length: look at what the call waits on with a read-only command, and interrupt the crewmate with a steer saying what to do instead if nothing it waits on can end the call, such as a wait loop that matches itself. A program that only waits on the network can look the same, so a program still listed above and a reason to expect its end is a reason to look again later, not to dismiss this.',
     },
   ],
   "long-turn": [
@@ -277,7 +327,7 @@ const CASES: WordsCases<FirstmateTurnWakeKind> = {
         },
       },
       words:
-        '[fm-op] crewmate 61 on task 479823ee "Restructure the wakes file" has been on one turn for 2.5 hours. Its background job runs since 2026-11-05T18:32:08.000Z: pnpm vitest run. A running job shows the job works, not the turn. It is inside Bash since 2026-11-05T18:33:08.000Z.',
+        '[fm-op] crewmate 61 on task 479823ee "Restructure the wakes file" has been on one turn for 2.5 hours. Its background job runs since 2026-11-05T18:32:08.000Z: pnpm vitest run. A running job shows the job works, not the turn. Its open calls: no result from Bash since 2026-11-05T18:33:08.000Z. A call listed with no result may already have returned: check the crewmate\'s saved session before treating it as hung.',
     },
     {
       name: "bare",
@@ -299,7 +349,7 @@ const CASES: WordsCases<FirstmateTurnWakeKind> = {
         },
       },
       words:
-        '[fm-op] a steer handed to crewmate 61 on task 479823ee "Restructure the wakes file" at 2026-11-05T18:32:08.000Z is still unread after two quiet checks. It waits behind Bash since 2026-11-05T18:22:08.000Z, and the turn reads it only once that call returns. You can wait, or interrupt the turn so the steer goes into its next turn.',
+        '[fm-op] a steer handed to crewmate 61 on task 479823ee "Restructure the wakes file" at 2026-11-05T18:32:08.000Z is still unread after two quiet checks. Its open calls: no result from Bash since 2026-11-05T18:22:08.000Z. The turn reads the steer only once a call returns. A call listed with no result may already have returned: check the crewmate\'s saved session before treating it as hung. You can wait, or interrupt the turn so the steer goes into its next turn.',
     },
     {
       // INF-7527 part B: the home's request names the step it is at.
@@ -320,7 +370,7 @@ const CASES: WordsCases<FirstmateTurnWakeKind> = {
         },
       },
       words:
-        '[fm-op] a steer handed to crewmate 61 on task 479823ee "Restructure the wakes file" at 2026-11-05T18:32:08.000Z is still unread after two quiet checks. It waits behind check_change since 2026-11-05T18:22:08.000Z (the home is at: reading the default branch\'s checks), and the turn reads it only once that call returns. You can wait, or interrupt the turn so the steer goes into its next turn.',
+        "[fm-op] a steer handed to crewmate 61 on task 479823ee \"Restructure the wakes file\" at 2026-11-05T18:32:08.000Z is still unread after two quiet checks. Its open calls: no result from check_change since 2026-11-05T18:22:08.000Z (the home is at: reading the default branch's checks). The turn reads the steer only once a call returns. A call listed with no result may already have returned: check the crewmate's saved session before treating it as hung. You can wait, or interrupt the turn so the steer goes into its next turn.",
     },
     {
       name: "behind no call",

@@ -248,6 +248,35 @@ describe("a Linux process row from /proc", () => {
     expect(row(4170)?.bornMs).toBe(Date.parse("2026-12-07T23:46:57.880Z"));
   });
 
+  // The work-stopped wake: a wake names the task's programs, by the short name the table gives.
+  it("names a program by its short name, as /proc gives it between the parentheses", () => {
+    expect(row(4173)?.name).toBe("MainThread");
+    expect(row(4175)?.name).toBe("sleep");
+    const spaced = linuxProcess(
+      4180,
+      STAT[4175]?.[0]?.replace("4175 (sleep) Z", "4180 (tmux: server) S") ?? "",
+      "0 0 0 0 0 0 0",
+      4096,
+      100,
+      bootMs,
+    );
+    expect(spaced?.name).toBe("tmux: server");
+  });
+
+  it("names a Mac's program from ps's ucomm after the state, spaces and all, keeping the birth stamp", () => {
+    const rows = processesFromPs(
+      [
+        "  118     1   118   1:17.87  45040 Tue Oct 27 11:03:36 2026 Ss   node",
+        "  119     1   119   0:01.46   6320 Tue Oct 27 11:03:37 2026 S    Google Chrome Helper",
+        "  120     1   120   0:00.00      0 Tue Oct 27 11:03:38 2026 Z    sleep",
+      ].join("\n"),
+    );
+    expect(rows?.map((row) => row.name)).toEqual(["node", "Google Chrome Helper", "sleep"]);
+    expect(rows?.[0]?.started).toBe("Tue Oct 27 11:03:36 2026");
+    expect(rows?.[2]?.exited).toBe(true);
+    expect(rows?.[0]?.exited).toBeUndefined();
+  });
+
   it("leaves processor time and birth unknown without the host's clock ticks", () => {
     const [stat, statm] = STAT[4173] ?? ["", ""];
     const untimed = linuxProcess(4173, stat, statm, 4096, undefined, bootMs);

@@ -348,3 +348,74 @@ describe("a process window measured from its passes", () => {
     expect(observation.processes.other.cpuCores).toBeCloseTo(500 / 3_250, 10);
   });
 });
+
+/**
+ * The work-stopped wake: a task's share of the resource reading carries
+ * the names of the programs it has running, so a wake names them. Fixture: the
+ * two-pass shape above, one `node` program working in the task's own folder.
+ */
+describe("a task's share carries its work facts", () => {
+  it("names the program the task has running", async () => {
+    let clock = 0;
+    let reads = 0;
+    const dataDir = mkdtempSync(join(tmpdir(), "inf-sampler-work-"));
+    const row = (cpuMs: number) => ({
+      pid: 4173,
+      parent: 4168,
+      group: 4168,
+      started: "linux:31750",
+      bornMs: 1_796_687_217_880,
+      name: "node",
+      cpuMs,
+      residentBytes: 50136 * 1024,
+    });
+    const folders = new Map([[4173, "/tasks/task/temp"]]);
+    const passes: ProcessPass[] = [
+      { rows: [row(1310)], began: 3_000, ended: 3_100, beganWall: 1_796_687_300_000, folders },
+      { rows: [row(1810)], began: 6_250, ended: 6_350, beganWall: 1_796_687_303_250, folders },
+    ];
+    const sampler = new ResourceSampler({
+      memory: () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 3 * 1024 ** 3 }),
+      cpus: () => [
+        {
+          model: "Recorded CPU",
+          speed: 0,
+          times: { user: ++reads * 70, nice: 0, sys: reads * 120, idle: reads * 60, irq: 0 },
+        },
+      ],
+      processes: async () => {
+        const pass = passes.shift();
+        if (!pass) throw new Error("No pass left");
+        clock = pass.ended + (passes.length ? 400 : 1_900);
+        return pass;
+      },
+      now: () => clock,
+      wait: async (ms) => {
+        clock += ms;
+      },
+      disk: {
+        roots: [{ path: "/work", location: { kind: "work-area" as const } }],
+        tasks: () => [
+          {
+            taskId: "task",
+            root: "/tasks/task",
+            temp: "/tasks/task/temp",
+            evidence: "/tasks/task/evidence",
+          },
+        ],
+        pauses: new DiskPauses(dataDir),
+        discovery: async (paths) => new Map(paths.map((path) => [path, null])),
+      },
+    });
+    try {
+      const observation = await sampler.read();
+      if (observation.status !== "sampled" || observation.processes?.status !== "sampled")
+        throw new Error("Process observation unavailable");
+      const share = observation.processes.tasks.find((one) => one.taskId === "task");
+      expect(share?.work?.programs).toEqual(["node"]);
+    } finally {
+      sampler.dispose();
+      rmSync(dataDir, { recursive: true, force: true });
+    }
+  });
+});

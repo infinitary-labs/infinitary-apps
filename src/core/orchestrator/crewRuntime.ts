@@ -317,7 +317,7 @@ export type TaskRuntime = {
    * it began (INF-2603): what a quiet turn waits on, named whoever started
    * the call.
    */
-  openCalls: Map<string, { tool: string; since: number }>;
+  openCalls: Map<string, { tool: string; since: number; command?: string }>;
   /**
    * The steers handed into the turn that its session has not read yet,
    * oldest first: one is read once the session says so (`input_read`), or

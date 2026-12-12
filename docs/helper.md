@@ -695,7 +695,8 @@ These readings are observations only, never a scheduling commitment, a physical-
 
 The optional `processes` observation carries the process count and each task’s processor equivalents, resident bytes and process count, plus everything else as `other`.
 An absent field is an older computer; `unknown` is a failed process-table read, never zero use.
-Process identifiers, arguments, paths, usernames and environments never cross the connection.
+Process identifiers, arguments, paths, usernames and environments never cross the connection; a task's row may carry the short names of its programs, their processor use over the last ten minutes and the last to end, as durations with no clock (`TaskWork`).
+The names are `/proc` `comm` on Linux and `ps`'s `ucomm` on a Mac, and the image name in the system's process table on Windows, each cut to 64 characters.
 `ProcessRoots` owns explicit process roots registered by every shell job, including a synchronous one, and every coding Claude client.
 `ProcessAttribution` walks parent links and registered groups, retaining observed ownership across reparenting only while the process birth stamp is unchanged.
 Each process contributes once; a nested explicit root owns its subtree.
@@ -945,6 +946,8 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
 - **What a quiet turn waits on (INF-2603).**
   The supervisor follows every call a turn has open from its `tool_start` and `tool_end` events, and every steer handed to the turn until the session's `input_read` says the turn read it.
   The quiet note, the first mate's `quiet` and `long-turn` wakes and the crew status (`waiting`) name each open call and when it started, and any steer still unread behind it.
+  A call is listed from its start until its end is heard, so every reader says what the app has heard, never that the turn is inside the call: `no result from <tool> for <time>` in the note and the status, `no result from <tool> since <time>` in the context row and the wakes (`noResultFrom`, `src/core/orchestrator/openCallWords.ts`), and the quiet, long-turn and steer-unread wakes add that a listed call may already have returned, so the first mate checks the crewmate's saved session before treating it as hung.
+  `claudeFastCalls.integration.test.ts` shows the installed (else the SDK's own) client's every end reaching the app before the model's next answer, so a call stays listed only when its end did not reach the app.
   For a turn with no call open, the `quiet` wake and the crew status name the model request it waits on, from the session's `request_started`; a tool call's arguments streaming in count as events, so a model writing one long call is not quiet.
   Guidance kept on the lane for the next turn, as a review's always is (`docs/delivery-rigor.md`), is named there as queued too; the inbox sweep leaves it on the lane until the turn ends.
   Guidance queued after the quiet stretch's `quiet` wake went wakes the first mate once at the next twenty-minute pass (`steer-queued`), saying an interrupt lets it in; guidance that wake already named wakes nothing more.
@@ -954,6 +957,11 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   On this Mac a read open since the quiet stretch began is answered; on a computer that runs work the home asks `inf:session:answer-reads` with the newest event it has taken (`through`), and that computer answers each read that began by that event, so neither clock decides.
   The timeline notes each read answered, and no "may be stuck" alert goes on that pass.
   A steer still unread at the next twenty-minute pass wakes the first mate once (`steer-unread`), naming what it waits behind.
+  A shell call's start event carries its command on one line, cut to 200 characters (`shellCommandOf`, `src/shared/shellCommand.ts`), so an open call is named with what it runs; no other argument of a call is carried.
+  The `quiet` and `long-turn` wakes also carry what the task's programs are doing (`TaskWork`, `src/shared/resources.ts`), from the resource reading of the computer that runs the task: their names, the processor they used over the last ten minutes and the last program to end after living a minute, how long ago (`TaskWorkTracker`, `src/core/placed/taskWork.ts`).
+  A task whose computer has no fresh reading, or whose process table could not be read, gets none of these words, never zero use.
+  The `work-stopped` wake goes once per quiet stretch of a turn with a call open and no result for ten minutes after the work beside it stopped (`WORK_STOPPED_MS`, `checkWorkStopped`): a program that lived a minute ended after the call began with no event since and the programs left used under `QUIET_CPU` of a core, or the programs that had worked used under `QUIET_CPU` of a core for ten minutes (`nextQuietStretch`) while the turn was quiet that long; it holds while the task's run waits in its computer's heavy-run line, which counts as alive.
+  The wake only tells the first mate, whose prompt says a quiet wake is a stall to settle by a read-only look or an interrupt and a steer; a download that waits on the network can look the same, so the wake lists the programs that still run.
   The two-hour wake goes even while a background job runs, naming the job and any open call.
   A steer reaches a turn the crewmate carries on by itself: the computer delivers it while the live session streams, not only while a prompt it took runs.
 - **The home's limit on a request (INF-7527 part B).**

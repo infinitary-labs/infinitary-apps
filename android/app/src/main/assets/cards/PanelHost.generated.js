@@ -235854,6 +235854,26 @@ ${FRAME_KEYBOARD_SCRIPT}
   ]);
   const FSEVENTSD_AUTO_OFF_ORDER = "inf:computer:fseventsd-auto-off";
   _enum(["off", "cancelled", "failed"]);
+  const TASK_WORK_WINDOW_MS = 6e5;
+  const taskWorkSchema = object({
+    /** Distinct names of the task's running programs, most numerous first. */
+    programs: array(string().min(1).max(64)).max(8),
+    /** Mean processor equivalents over `windowMs`; absent while any program's use is unreadable. */
+    cpuCores: number().nonnegative().optional(),
+    /** How much of `TASK_WORK_WINDOW_MS` the task has been watched for. */
+    windowMs: number().int().nonnegative().max(TASK_WORK_WINDOW_MS),
+    /**
+     * How long the programs have used under `QUIET_CPU` of a core on average,
+     * once they were seen working (`nextQuietStretch`); absent until then.
+     */
+    quietMs: number().int().nonnegative().optional(),
+    /** The program that ended last after living at least a minute, and how long ago. */
+    lastEnded: object({
+      name: string().min(1).max(64),
+      agoMs: number().int().nonnegative(),
+      livedMs: number().int().nonnegative()
+    }).optional()
+  });
   const processShareSchema = object({
     processCount: number().int().nonnegative(),
     residentBytes: bytes,
@@ -235864,7 +235884,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     object({
       status: literal("sampled"),
       processCount: number().int().nonnegative(),
-      tasks: array(processShareSchema.extend({ taskId: string().min(1) })),
+      tasks: array(
+        processShareSchema.extend({ taskId: string().min(1), work: taskWorkSchema.optional() })
+      ),
       other: processShareSchema
     }),
     object({ status: literal("unknown") })
@@ -238145,7 +238167,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       type: literal("tool_start"),
       taskId: string(),
       callId: string(),
-      toolName: string()
+      toolName: string(),
+      /**
+       * A shell call's command, cut to `OPEN_COMMAND_CHARS`, so a quiet turn's
+       * wake can say what its open call runs. Absent for every other tool.
+       */
+      command: string().optional()
     }),
     object({
       type: literal("tool_end"),

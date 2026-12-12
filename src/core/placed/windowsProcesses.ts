@@ -70,6 +70,9 @@ const PARAMETERS_CURRENT_DIRECTORY = 0x38;
 /** The longest path `QueryFullProcessImageNameW` and a working folder can hold, in characters. */
 const PATH_CHARACTERS = 32_768;
 
+/** The longest program name a task's work row carries (`TaskWork.programs`). */
+const PROGRAM_NAME_CHARACTERS = 64;
+
 /** A Windows birth stamp: its 100 ns ticks since 1601, which the system never repeats for a number. */
 export function windowsBirth(createTime: bigint): string {
   return `win:${createTime}`;
@@ -81,9 +84,13 @@ export function windowsBirth(createTime: bigint): string {
  * changes: once that parent ends, the number can name a later program, so a
  * parent born after its child, or no longer listed, is no parent (0), and
  * walking up from a program stops there, as it stops at the first process
- * on a Mac. The system idle process (0) is no program.
+ * on a Mac. The system idle process (0) is no program. With `base`, the
+ * buffer's address, each row also carries its image name.
  */
-export function processesFromSystemInformation(buffer: Buffer): ProcessReading[] | null {
+export function processesFromSystemInformation(
+  buffer: Buffer,
+  base?: bigint,
+): ProcessReading[] | null {
   const rows: (ProcessReading & { created: bigint })[] = [];
   for (let offset = 0; offset + SPI.workingSet + 8 <= buffer.length; ) {
     const pid = Number(buffer.readBigUInt64LE(offset + SPI.pid));
@@ -92,8 +99,10 @@ export function processesFromSystemInformation(buffer: Buffer): ProcessReading[]
       const cpu =
         buffer.readBigInt64LE(offset + SPI.userTime) +
         buffer.readBigInt64LE(offset + SPI.kernelTime);
+      const name = base === undefined ? null : imageNameAt(buffer, offset, base);
       const row = {
         pid,
+        ...(name ? { name: name.slice(0, PROGRAM_NAME_CHARACTERS) } : {}),
         parent: Number(buffer.readBigUInt64LE(offset + SPI.parent)),
         group: 0,
         started: windowsBirth(created),
@@ -366,7 +375,7 @@ function systemInformationBuffer(): Buffer | null {
 /** The whole process table in one answer, or null when the system would not give it. */
 export function readWindowsTable(): ProcessReading[] | null {
   const buffer = systemInformationBuffer();
-  return buffer ? processesFromSystemInformation(buffer) : null;
+  return buffer ? processesFromSystemInformation(buffer, koffi.address(buffer)) : null;
 }
 
 /** Image names from the same table, or null when the system would not give it. */

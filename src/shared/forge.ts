@@ -176,7 +176,7 @@ export function sshAliasOf(origin: string | null | undefined): string | undefine
   const located = locate(origin?.trim() ?? "");
   if (!located?.ssh) return undefined;
   const host = located.host.toLowerCase().replace(/^www\./, "");
-  return kindByName(publicHostOfSshPort(host) ?? host) ? undefined : host;
+  return kindByName(host) ? undefined : host;
 }
 
 /**
@@ -194,18 +194,23 @@ export function forgeOf(
   const located = locate(raw);
   if (!located) return { kind: "git", host: null };
   let host = located.host.toLowerCase().replace(/^www\./, "");
-  // ssh.github.com serves github.com's repositories, so the address lives on github.com; the origin stays as written.
-  if (located.ssh) host = publicHostOfSshPort(host) ?? host;
   let kind = kindOfHost(host, known);
   // Only a forge is taken from the alias: an alias naming a plain host keeps
   // the name the person wrote, which is the one git and their sign-ins use.
   const reading = sshHostName ? { read: sshHostName, known: () => [] } : installed;
-  const read = kind === "git" && located.ssh ? reading?.read(host)?.toLowerCase() : undefined;
-  const named = read && (publicHostOfSshPort(read) ?? read);
+  const named = kind === "git" && located.ssh ? reading?.read(host)?.toLowerCase() : undefined;
   const namedKind = named && named !== host ? aliasKind(named, known, reading?.known) : "git";
   if (named && namedKind !== "git") {
     host = named;
     kind = namedKind;
+  }
+  // GitHub's SSH-over-HTTPS-port host serves github.com's repositories. An
+  // alias of that spelling in the person's SSH config keeps the host it names
+  // (git reaches that one), so this only reads a host nothing else named.
+  const overPort = kind === "git" && located.ssh ? publicHostOfSshPort(named ?? host) : undefined;
+  if (overPort) {
+    host = overPort;
+    kind = kindOfHost(host, known);
   }
   const segments = located.path
     .replace(/\/+$/, "")

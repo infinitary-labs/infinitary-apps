@@ -286,7 +286,7 @@ A person with two GitHub accounts often reaches one through an alias in their SS
 
 - **What it is**: an ssh address (scp-like `git@host:path`, or `ssh://`) whose host reads as a plain Git host is read as the host its alias names, when that host is a forge by the rules above: a public host, a `.ghe.com` host or a known host.
   The project is then that forge's, and its pull requests, checks and merges go through that forge's API and sign-in like any other project there.
-  GitHub's SSH-over-HTTPS-port host, `ssh.github.com` (port 443, for networks that block port 22), reads as `github.com` whether an address or an alias names it (`sshOverHttpsHost` in `src/shared/forgeKinds.ts`); GitLab's and Bitbucket's equivalents are not read yet.
+  GitHub's SSH-over-HTTPS-port host, `ssh.github.com` (port 443, for networks that block port 22), reads as `github.com` whether an address or an alias names it, unless the SSH config points that spelling at another host, which then wins as for any alias (`sshOverHttpsHost` in `src/shared/forgeKinds.ts`); GitLab's and Bitbucket's equivalents are not read yet.
   An alias naming a plain Git host, an address that is not ssh, and a host already known as a forge keep the host as written.
 - **What git keeps**: the origin stays the address the person wrote, so fetches and pushes keep going through the alias and the key it names.
   Only where the project lives changes, never how git reaches it.

@@ -5,10 +5,16 @@
       "kind": "fix",
       "area": "projects",
       "title": "A GitHub project reached over SSH on port 443 now shows its pull requests and checks",
-      "body": "A project whose address uses GitHub's SSH-over-HTTPS-port host, ssh.github.com, or an SSH alias for it, is now read as living on GitHub. Before, it was treated as a plain Git host, so its pull requests and checks never showed. Your address stays as you wrote it, so Git keeps using your own key.",
-      "noPicture": "No screen changes: the project's existing pull request and check views now appear for such an address.",
+      "body": "A project whose address uses GitHub's SSH-over-HTTPS-port host, ssh.github.com, or an SSH alias for it, is now read as living on GitHub. Before, it was treated as a plain Git host, so its pull requests and checks never showed, and Settings, Projects now offers its Require pull request checks switch. Your address stays as you wrote it, so Git keeps using your own key.",
+      "picture": {
+        "dark": "ssh-over-https-port-reads-as-github-dark.webp",
+        "light": "ssh-over-https-port-reads-as-github-light.webp",
+        "alt": "A project's repository settings showing the Require pull request checks switch for a GitHub project reached over SSH on port 443"
+      },
       "noDocsSite": "The docs site page on projects does not describe SSH aliases; docs/forge.md carries the rule.",
-      "provenance": { "origin": "change" }
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []

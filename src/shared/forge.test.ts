@@ -181,7 +181,15 @@ describe("an SSH host alias", () => {
         alias === "gh-443" ? "ssh.github.com" : undefined,
       ),
     ).toEqual(expected);
-    expect(sshAliasOf("ssh://git@ssh.github.com:443/o/n.git")).toBeUndefined();
+    // The SSH config may point the literal name elsewhere, so it is still read as an alias.
+    expect(sshAliasOf("ssh://git@ssh.github.com:443/o/n.git")).toBe("ssh.github.com");
+    const known = [{ host: "github.corp.example", kind: "github" as const }];
+    const pointed = (alias: string) =>
+      alias === "ssh.github.com" ? "github.corp.example" : undefined;
+    expect(forgeOf("git@ssh.github.com:o/n.git", known, pointed)).toMatchObject({
+      kind: "github",
+      host: "github.corp.example",
+    });
     expect(forgeOf("https://ssh.github.com/o/n.git")).toMatchObject({
       kind: "git",
     });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ForgeError } from "../../forge";
+import { OversizedRead } from "./client";
 import { readGitLabMergeRequestComments } from "./comments";
 
 // The task's intent (the captain's "i get the feeling that gh is fully
@@ -267,5 +268,43 @@ describe("GitLab merge request comments for the comment wake", () => {
       { id: 3, relation: "you", story: undefined },
       { id: 4, relation: "can-write", story: undefined },
     ]);
+  });
+
+  // The captain chose bounded recovery: a page over the read bound is read
+  // again in narrower pages, so one large note does not hide the others.
+  it("reads a page over the byte bound again in narrower pages, and leaves out only a discussion too large alone", async () => {
+    const all = Array.from({ length: 12 }, (_, index) => ({
+      id: `d${index}`,
+      individual_note: true,
+      notes: [
+        {
+          id: 200 + index,
+          body: "words",
+          system: false,
+          author: user(WRITER, "maintainer"),
+          created_at: "2026-12-01T09:00:00.000Z",
+          updated_at: "2026-12-01T09:00:00.000Z",
+        },
+      ],
+    }));
+    const asked: string[] = [];
+    // Past 3 discussions a page is too large, and the 8th (index 7) is too large alone.
+    const get = async (path: string) => {
+      asked.push(path);
+      const query = new URL(`https://x${path}`).searchParams;
+      const size = Number(query.get("per_page"));
+      const page = Number(query.get("page"));
+      const slice = all.slice((page - 1) * size, page * size);
+      if (slice.length > 3 || slice.some((entry) => entry.id === "d7"))
+        throw new OversizedRead("too large");
+      return { body: slice, next: page * size < all.length ? page + 1 : null };
+    };
+    const { roleOf } = reader();
+    const read = await readGitLabMergeRequestComments(get, MR, async () => ME, roleOf);
+    expect(read.map((comment) => comment.id)).toEqual([
+      200, 201, 202, 203, 204, 205, 206, 208, 209, 210, 211,
+    ]);
+    expect(asked[0]).toContain("per_page=20&page=1");
+    expect(asked.some((path) => path.includes("per_page=1&"))).toBe(true);
   });
 });

@@ -45,7 +45,7 @@ import { progressCounter } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
-import { render, rendered } from "./gatewayAnswer";
+import { receiptOf, render, rendered } from "./gatewayAnswer";
 import {
   type KeepReason,
   notStandingWords,
@@ -499,10 +499,12 @@ export class GithubGatewayService {
         );
       };
       let outcome: string | OversizedAnswer;
+      let heldResponse: ForgeApiResponse | null = null;
       try {
         outcome = serve(await this.send(caller, api, route.method, path));
       } catch (caught) {
         if (!(caught instanceof OversizedAnswer)) throw caught;
+        heldResponse = caught.answer;
         outcome =
           fields && caught.answer && caught.answer.status < 300
             ? serve(caught.answer, true)
@@ -518,11 +520,18 @@ export class GithubGatewayService {
       // A reader's answer, or one that keeps fields, is measured as rendered,
       // so a page can still miss by its estimate; each try must ask for fewer
       // items, so the tries end.
-      if ("refused" in smaller || (served !== undefined && smaller.perPage >= served))
+      if ("refused" in smaller || (served !== undefined && smaller.perPage >= served)) {
+        // One object past the limit whose fields a read names is returned with its longest texts cut.
+        if (fields && most === undefined && heldResponse && heldResponse.status < 300)
+          for (let cut = 200_000; cut >= 1000; cut = Math.floor(cut / 2)) {
+            const text = rendered(heldResponse, api, paged, fields, cut).text;
+            if (Buffer.byteLength(text) <= API_RESPONSE_MAX_BYTES) return text;
+          }
         throw new ForgeError(
           "refused",
           `${over} ${"refused" in smaller ? smaller.refused : "No smaller page fits."}${most === undefined ? "" : READER_NARROW}`,
         );
+      }
       path = api.route("GET", smaller.path).path;
       served = smaller.perPage;
     }
@@ -600,16 +609,24 @@ export class GithubGatewayService {
             replaces: input.replaces,
           });
         const dispatched = await this.dispatchBaseline(taskId, target, route, parsed);
-        const response = await this.send(
-          taskId,
-          api,
-          route.method,
-          route.path,
-          body,
-          input.validationEffect,
-          forge.host ?? GITHUB_HOST,
-          integrationAllowed,
-        );
+        let response: ForgeApiResponse;
+        try {
+          response = await this.send(
+            taskId,
+            api,
+            route.method,
+            route.path,
+            body,
+            input.validationEffect,
+            forge.host ?? GITHUB_HOST,
+            integrationAllowed,
+          );
+        } catch (caught) {
+          // The host acted: a success too long to read is a receipt, never a refusal.
+          if (!(caught instanceof OversizedAnswer) || !caught.answer || caught.answer.status >= 300)
+            throw caught;
+          response = receiptOf(caught.answer);
+        }
         if (integrationAllowed && response.status >= 500)
           throw new IntegrationOutcomeUnknown(render(response, api));
         if (integrationAllowed && response.status >= 300)

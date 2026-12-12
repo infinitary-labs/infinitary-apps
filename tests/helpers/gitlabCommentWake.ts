@@ -89,7 +89,14 @@ export function setup(tasks_ = ["invite", "docs"]) {
         detailed_merge_status: "mergeable",
         title: "t",
       });
-    if (rest === "discussions" && method === "GET") return json(discussions);
+    if (rest === "discussions" && method === "GET") {
+      // GitLab pages by per_page and page, and names the next page in X-Next-Page.
+      const size = Number(url.searchParams.get("per_page") ?? 20);
+      const page = Number(url.searchParams.get("page") ?? 1);
+      const answer = json(discussions.slice((page - 1) * size, page * size));
+      if (page * size < discussions.length) answer.headers.set("x-next-page", String(page + 1));
+      return answer;
+    }
     const single = rest.match(/^notes\/(\d+)$/);
     if (single && method === "GET") {
       const note = discussions.flatMap((d) => d.notes).find((n) => n.id === Number(single[1]));

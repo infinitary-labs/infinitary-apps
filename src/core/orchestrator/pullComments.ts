@@ -10,6 +10,7 @@ import type { Forge, ForgePull, ForgePullComment } from "../forge";
 import { currentChange } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
+import { git } from "../workspace/git";
 import { type ChangeContext, numberLabel } from "./changeContext";
 import { observePullReview } from "./pullReviews";
 
@@ -96,9 +97,11 @@ export class PullComments {
     const touched = (member: BatchMember): Promise<string[]> => {
       let found = files.get(member.commit);
       if (!found) {
-        found = forge.commitFiles
-          ? forge.commitFiles(member.commit).catch(() => [])
-          : Promise.resolve([]);
+        found = (
+          forge.commitFiles
+            ? forge.commitFiles(member.commit)
+            : changedPaths(input.repo.path, member.commit)
+        ).catch(() => []);
         files.set(member.commit, found);
       }
       return found;
@@ -206,4 +209,25 @@ function factOf(comment: ForgePullComment): PullCommentFact {
     ...(comment.replyTo !== undefined ? { replyTo: comment.replyTo } : {}),
     ...(comment.discussion !== undefined ? { discussion: comment.discussion } : {}),
   };
+}
+
+/**
+ * The paths a commit changes against its first parent, read from the
+ * project's own copy: complete where a host's own diff may stop at a file
+ * limit and still answer. A commit the copy does not hold names none, which
+ * hands its comments to every change.
+ */
+async function changedPaths(repoDir: string, commit: string): Promise<string[]> {
+  const out = await git(repoDir, [
+    "diff-tree",
+    "--root",
+    "--no-commit-id",
+    "--name-only",
+    "-r",
+    "-m",
+    "--first-parent",
+    "-z",
+    commit,
+  ]);
+  return out.split("\0").filter(Boolean);
 }

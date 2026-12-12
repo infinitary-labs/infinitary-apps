@@ -451,6 +451,7 @@
         "!src/core/orchestrator/crewmatePrograms.test.ts",
         "!src/core/orchestrator/crewTurns.whoseTurn.test.ts",
         "!src/core/orchestrator/crewTurns.workspace.test.ts",
+        "!src/core/forge/providers/gitlab/commentWake.git.test.ts",
         "!src/core/orchestrator/crewWatch.git.test.ts",
         "!src/core/orchestrator/idleLadder.waits.test.ts",
         "!src/core/orchestrator/idleLadder.mergeLine.test.ts",

@@ -12,7 +12,12 @@ import { BATCH_STORIES_MARKER } from "../../presentationText";
  * story comment; they never leave this reader.
  */
 
-const PAGE = 100;
+/**
+ * Discussions per page. A page carries every note's words, so a long review
+ * is read in small pages, each bounded at `GITLAB_READ_MAX_BYTES`, rather than
+ * through the raw tool's 256 KiB limit.
+ */
+const PAGE = 20;
 
 /** Pages read per reading. GitLab pages discussions before it hides the ones a reader may not see, so a short page can still have a successor: the reading follows the next page it names, and a longer list is unreadable, never taken for complete. */
 const PAGES = 50;
@@ -23,7 +28,8 @@ const STORY_MARKER = "<!-- infinitary-story:";
 /** Developer, the lowest role that may push: Guest and Reporter may not. */
 const DEVELOPER = 30;
 
-type Author = { id?: number; username?: string; name?: string; bot?: boolean } | null;
+/** GitLab's REST note author is its basic user: no bot flag, so anyone but the signed-in person is judged by project access. */
+type Author = { id?: number; username?: string; name?: string } | null;
 
 type NoteRow = {
   id?: number;
@@ -36,8 +42,6 @@ type NoteRow = {
     new_line?: number | null;
     old_line?: number | null;
   } | null;
-  created_at?: string;
-  updated_at?: string;
 };
 
 type DiscussionRow = { id?: string; notes?: NoteRow[] };
@@ -46,8 +50,9 @@ type DiscussionRow = { id?: string; notes?: NoteRow[] };
 type List = (path: string) => Promise<{ body: unknown; next: number | null }>;
 
 /**
- * The notes changed at or after `since`, oldest first by id, leaving out
- * those in `seen`, which an earlier reading already read. `viewer` reads
+ * Every note not in `seen` (read by an earlier reading), oldest first by id;
+ * GitLab's own last-changed time stands still too long to rest on, so
+ * `seen` alone keeps a note to one wake. `viewer` reads
  * the signed-in account's id, and `roleOf` an author's effective access
  * level in the project (undefined when none); both are asked only when a
  * note is left to describe, so a reading with nothing new costs the
@@ -59,7 +64,6 @@ export async function readGitLabMergeRequestComments(
   mergeRequestPath: string,
   viewer: () => Promise<number | undefined>,
   roleOf: (userId: number) => Promise<number | undefined>,
-  since?: string,
   seen?: ReadonlySet<number>,
 ): Promise<ForgePullComment[]> {
   const rows: { note: NoteRow; discussion: string | undefined; first: number | undefined }[] = [];
@@ -82,10 +86,6 @@ export async function readGitLabMergeRequestComments(
   }
   const fresh = rows
     .filter(({ note }) => Number.isSafeInteger(note.id) && note.system !== true)
-    .filter(({ note }) => {
-      const changed = note.updated_at ?? note.created_at;
-      return !since || (changed !== undefined && Date.parse(changed) >= Date.parse(since));
-    })
     .filter(({ note }) => !seen?.has(note.id as number))
     .sort((a, b) => (a.note.id ?? 0) - (b.note.id ?? 0));
   if (fresh.length === 0) return [];
@@ -113,11 +113,6 @@ export async function readGitLabMergeRequestComments(
   });
 }
 
-/** A bot only where GitLab says so: a name is no proof, and anyone else is judged by their project access. */
-function isBot(author: Author | undefined): boolean {
-  return author?.bot === true;
-}
-
 /** The app's own story note or a batch's continuation note, written under the signed-in account. */
 function isStory(note: NoteRow, viewer: number | undefined): boolean {
   if (viewer === undefined || note.author?.id !== viewer) return false;
@@ -125,38 +120,11 @@ function isStory(note: NoteRow, viewer: number | undefined): boolean {
   return body.includes(STORY_MARKER) || body.trimStart().startsWith(BATCH_STORIES_MARKER);
 }
 
-/**
- * The files one commit changes, for routing a batch's line note to its
- * change: the paths of the commit's diff, new and old.
- */
-export async function readGitLabCommitFiles(
-  list: List,
-  projectPath: string,
-  sha: string,
-): Promise<string[]> {
-  const files = new Set<string>();
-  let page: number | null = 1;
-  for (let read = 0; page !== null; read++) {
-    if (read === PAGES) throw new ForgeError("transient", `commit ${sha} changes too many files`);
-    const answer = await list(
-      `${projectPath}/repository/commits/${encodeURIComponent(sha)}/diff?per_page=${PAGE}&page=${page}`,
-    );
-    if (!Array.isArray(answer.body))
-      throw new ForgeError("transient", `the files commit ${sha} changes could not be read`);
-    for (const entry of answer.body as { new_path?: unknown; old_path?: unknown }[])
-      for (const path of [entry.new_path, entry.old_path])
-        if (typeof path === "string" && path) files.add(path);
-    page = answer.next;
-  }
-  return [...files];
-}
-
 function relationOf(
   author: Author | undefined,
   viewer: number | undefined,
   roles: ReadonlyMap<number, boolean>,
 ): CommentRelation {
-  if (isBot(author)) return "bot";
   if (author?.id !== undefined && author.id === viewer) return "you";
   return author?.id !== undefined && roles.get(author.id) ? "can-write" : "cannot-write";
 }
@@ -168,7 +136,7 @@ async function writeRoles(
 ): Promise<Map<number, boolean>> {
   const ids = new Set<number>();
   for (const author of authors)
-    if (author?.id !== undefined && author.id !== viewer && !isBot(author)) ids.add(author.id);
+    if (author?.id !== undefined && author.id !== viewer) ids.add(author.id);
   const roles = new Map<number, boolean>();
   await Promise.all(
     [...ids].map(async (id) => {

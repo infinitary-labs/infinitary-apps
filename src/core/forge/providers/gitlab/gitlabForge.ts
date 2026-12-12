@@ -24,7 +24,7 @@ import {
 import { gitLabReleaseUpload, nextGitLabPagePath, parseGitLabApiRequest } from "./api";
 import { GitLabAttachments, gitlabStoryDestination } from "./attachments";
 import { GITLAB_READ_MAX_BYTES, GitLabClient, type GitLabOptions } from "./client";
-import { readGitLabCommitFiles, readGitLabMergeRequestComments } from "./comments";
+import { readGitLabMergeRequestComments } from "./comments";
 import { GitLabContributions } from "./contributions";
 import { GitLabProjects } from "./projects";
 import { gitlabDraftAsks, gitlabReview, gitlabRulesRequire } from "./reviews";
@@ -705,11 +705,11 @@ export class GitLabForge implements Forge {
   /** The merge request's discussion notes the wake has not read; `seen` alone dedupes, never a time. */
   async pullComments(
     number: number,
-    _since?: string,
+    _since: string | undefined,
     seen?: ReadonlySet<number>,
   ): Promise<ForgePullComment[]> {
     return readGitLabMergeRequestComments(
-      (path) => this.client.list(path),
+      (path) => this.client.list(path, GITLAB_READ_MAX_BYTES),
       this.mergeRequestPath(number),
       () => this.viewerId(),
       async (user) => {
@@ -723,14 +723,8 @@ export class GitLabForge implements Forge {
           throw caught;
         }
       },
-      undefined,
       seen,
     );
-  }
-
-  /** The files one commit changes, for a batch's line notes. */
-  commitFiles(sha: string): Promise<string[]> {
-    return readGitLabCommitFiles((path) => this.client.list(path), this.projectPath(), sha);
   }
 
   private async viewerId(): Promise<number | undefined> {

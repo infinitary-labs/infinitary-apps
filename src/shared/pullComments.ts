@@ -32,7 +32,7 @@ export type PullCommentFact = {
   /** The file a line comment is on, and its line when the host gave one. */
   path?: string;
   line?: number;
-  /** The line comment this one answers. */
+  /** The comment this one answers: a line comment, or the note that opened a GitLab discussion. */
   replyTo?: number;
   /** The thread the comment belongs to, on a host that names one by an id of its own (a GitLab discussion). */
   discussion?: string;

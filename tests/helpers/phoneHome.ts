@@ -2514,9 +2514,9 @@ export async function startPhoneHome(
           break;
         }
         case "POST shared-seen-mark": {
-          const card = core.services.supervisor.cards
-            .snapshot()
-            .find((card) => card.title === "Latency findings")!;
+          const { title = "Latency findings" } = JSON.parse((await controlBody(request)) || "{}");
+          const cards = core.services.supervisor.cards;
+          const card = cards.snapshot().find((card) => card.title === title)!;
           await core.dispatch("inf:cards:seen-update", [
             card.id,
             card.lifecycleId!,

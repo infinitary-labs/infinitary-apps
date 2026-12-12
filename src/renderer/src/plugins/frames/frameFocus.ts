@@ -1,6 +1,7 @@
 import type { MoveKey } from "@shared/keyboard";
 import { available } from "../../app/focusRecovery";
 import { hearOut } from "../../app/presses";
+import { takeGesture, voidGesture } from "./frameActivation";
 import type { FrameController } from "./frameController";
 import {
   ANSWER_LIMIT_MS,
@@ -111,6 +112,7 @@ export function takeFocusFromFrame(target: HTMLElement, take: (target: HTMLEleme
 export function giveFocusBack(target: Element | null): boolean {
   if (!(target instanceof HTMLElement) || target === document.body || !available(target))
     return false;
+  if (target instanceof HTMLIFrameElement) voidGesture();
   target.focus({ preventScroll: true });
   if (document.activeElement !== target) return false;
   if (target instanceof HTMLIFrameElement) controllerOf(target)?.returnFocus();
@@ -131,6 +133,7 @@ function giveClickedFocusBack(frame: HTMLIFrameElement): boolean {
   const named = document.activeElement;
   if (named instanceof HTMLIFrameElement && named !== frame) named.blur();
   admitFrame(frame);
+  voidGesture();
   frame.contentWindow?.focus();
   if (document.activeElement !== frame) return false;
   controllerOf(frame)?.returnFocus();
@@ -147,6 +150,7 @@ function giveClickedFocusBack(frame: HTMLIFrameElement): boolean {
  */
 export function focusFrame(frame: HTMLIFrameElement | null): void {
   if (!frame) return;
+  voidGesture();
   if (document.activeElement === frame) frame.blur();
   frame.focus({ preventScroll: true });
 }
@@ -365,6 +369,10 @@ export async function focusIsIn(frame: HTMLIFrameElement | null): Promise<boolea
 async function provedFocusIn(frame: HTMLIFrameElement | null): Promise<boolean> {
   if (frame) await askPresses(frame, ANSWER_LIMIT_MS).soon;
   return holdsAdmittedFocus(frame);
+}
+
+export async function takeFrameGesture(frame: () => HTMLIFrameElement | null): Promise<boolean> {
+  return (await frameHoldsFocus(frame)) && takeGesture();
 }
 
 async function chromiumFocusIn(frame: HTMLIFrameElement | null): Promise<boolean> {

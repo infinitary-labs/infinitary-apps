@@ -541,7 +541,18 @@ describe("a GitLab merge request that is behind its target", () => {
       "https://gitlab.example.com/acme/meter.git",
       false,
     ],
-    ["https://gitlab.example.com/acme/meter.git", "git@gitlab.example.com:acme/meter.git", true],
+    // A saved origin the app cannot read as an https route proves no service.
+    ["https://gitlab.example.com/acme/meter.git", "git@gitlab.example.com:acme/meter.git", false],
+    [
+      "https://gitlab.example.com/acme/meter.git",
+      "ssh://git@gitlab.example.com:2222/acme/meter.git",
+      false,
+    ],
+    [
+      "https://gitlab.example.com/acme/meter.git",
+      "http://gitlab.example.com:8080/acme/meter.git",
+      false,
+    ],
     [
       "https://gitlab.example.com:8443/acme/meter.git",
       "git@gitlab.example.com:acme/meter.git",

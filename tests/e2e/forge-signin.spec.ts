@@ -34,18 +34,26 @@ import {
   CONTINUE_CHANGE_CARD_TITLE,
   CONTINUE_CHANGE_PROMPT_MARKER,
   CONTINUE_CHANGE_TITLE,
+  continueChange,
   MOCK_CONTINUE_CHANGE,
   MOCK_CONTINUE_STORY,
 } from "./scenarios/continueChange";
-import { LOCATE_PROJECTS_PROMPT_MARKER, MOCK_LOCATED_CARD_TITLE } from "./scenarios/forgeSignin";
+import {
+  forgeSignin,
+  LOCATE_PROJECTS_PROMPT_MARKER,
+  MOCK_LOCATED_CARD_TITLE,
+} from "./scenarios/forgeSignin";
+import { forgeSigninReads } from "./scenarios/forgeSigninReads";
 import {
   GITHUB_CHANGE_PROMPT_MARKER,
+  githubChange,
   MOCK_GITHUB_CHANGE,
   MOCK_GITHUB_CHANGE_CARD_TITLE,
 } from "./scenarios/githubChange";
+import { mergeWriteGuard } from "./scenarios/mergeWriteGuard";
+import { unsafeDataReader } from "./scenarios/unsafeDataReader";
 import { assertSettingsFits } from "./settings";
 import { clickInBody, factsStrip, noteDone, shownCard } from "./stack";
-
 import { focusOn, pressKey } from "./windowKeys";
 
 /**

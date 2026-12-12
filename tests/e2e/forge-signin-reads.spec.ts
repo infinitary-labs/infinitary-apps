@@ -61,7 +61,16 @@ import {
   readerMarked,
 } from "./readerJourney";
 import { readSavedData } from "./savedData";
-import { WORKFLOW_DISPATCH_MARKER, WORKFLOW_EVIDENCE_MARKER } from "./scenarios/forgeSignin";
+import { continueChange } from "./scenarios/continueChange";
+import {
+  forgeSignin,
+  WORKFLOW_DISPATCH_MARKER,
+  WORKFLOW_EVIDENCE_MARKER,
+} from "./scenarios/forgeSignin";
+import { forgeSigninReads } from "./scenarios/forgeSigninReads";
+import { githubChange } from "./scenarios/githubChange";
+import { mergeWriteGuard } from "./scenarios/mergeWriteGuard";
+import { unsafeDataReader } from "./scenarios/unsafeDataReader";
 import { shownCard } from "./stack";
 
 /**

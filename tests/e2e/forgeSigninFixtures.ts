@@ -11,6 +11,7 @@ import { launchClaudeCrew } from "./claudeCrew";
 import { waitForFirstmateIdle } from "./crew";
 import { type GitHubStub, seedGitHubSignIn, startGitHubStub } from "./githubStub";
 import { type LaunchedApp, launchApp } from "./launch";
+import type { Scenario } from "./mockProvider";
 import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { served } from "./providerRequest";
@@ -124,11 +125,12 @@ export async function arrangeSignin(
   const env = { ...github.env, ...(githubCli ? { INFINITARY_GITHUB_CLI: githubCli } : {}) };
   let launched: LaunchedApp | undefined;
   try {
-    launched = claude
+    const started = claude
       ? await launchClaudeCrew({ scenarios, userDataDir, env })
       : await launchApp({ withMockProvider: true, scenarios, userDataDir, env });
+    launched = started;
     // The system browser, replaced by a recorder: nothing here opens a page.
-    await launched.app.evaluate(({ shell }) => {
+    await started.app.evaluate(({ shell }) => {
       const opened: string[] = [];
       (globalThis as { __fmOpened?: string[] }).__fmOpened = opened;
       shell.openExternal = async (url: string) => {
@@ -137,10 +139,10 @@ export async function arrangeSignin(
     });
     if (signedIn) {
       await expect
-        .poll(() => signInStates(launched.page), { timeout: 15_000 })
+        .poll(() => signInStates(started.page), { timeout: 15_000 })
         .toEqual([["github.com", "ok"]]);
     }
-    return { launched, github, userDataDir, bare };
+    return { launched: started, github, userDataDir, bare };
   } catch (error) {
     await launched?.close();
     await github.close();

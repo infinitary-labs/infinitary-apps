@@ -39,6 +39,7 @@ import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { addedProjects, openProject, projectLine } from "./projects";
 import { putInLine } from "./rails";
 import { MOCK_GITHUB_STORY } from "./scenarios/changeStory";
+import { continueChange } from "./scenarios/continueChange";
 import {
   forgeSignin,
   LOCATE_PROJECTS_PROMPT_MARKER,
@@ -47,10 +48,12 @@ import {
 import { forgeSigninReads } from "./scenarios/forgeSigninReads";
 import {
   GITHUB_CHANGE_PROMPT_MARKER,
+  githubChange,
   MOCK_GITHUB_CHANGE,
   MOCK_GITHUB_CHANGE_CARD_TITLE,
 } from "./scenarios/githubChange";
 import { mergeWriteGuard } from "./scenarios/mergeWriteGuard";
+import { unsafeDataReader } from "./scenarios/unsafeDataReader";
 import { expectNoCard, factsStrip, noteDone, shownCard } from "./stack";
 
 /**

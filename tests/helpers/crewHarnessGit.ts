@@ -131,7 +131,10 @@ export class KeptForge implements Forge {
   /** Where the source branch itself reads when it is not at the request's own `headSha`. */
   sourceSha?: string;
   branchHead?(branch: string): Promise<string>;
-  holdsRemote?(address: string, place: { host: string; owner: string; name: string }): boolean;
+  holdsRemote?(
+    address: string,
+    place: { host: string; owner: string; name: string; origin?: string },
+  ): boolean;
   /** The merges the host took and then said failed, by its own reference to each. */
   refusedTasks = new Set<string>();
   async mergeTaskRefused(_number: number, task: string) {

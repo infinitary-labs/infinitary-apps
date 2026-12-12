@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
@@ -256,6 +256,79 @@ describe("a behind branch's leased rebase", () => {
           holdsRemote: (a) => a === url,
         }),
       ).rejects.toThrow(RebaseRefused);
+      expect(elsewhere).toBe(0);
+    } finally {
+      proven.close();
+      other.close();
+    }
+  });
+
+  it("reads a failed push back without following a redirect: an unverified address never confirms it", async () => {
+    const p = project();
+    p.advanceMain();
+    let elsewhere = 0;
+    const other = createServer((_req, res) => {
+      elsewhere += 1;
+      res.statusCode = 404;
+      res.end();
+    });
+    await new Promise<void>((resolve) => other.listen(0, "127.0.0.1", resolve));
+    const away = (other.address() as { port: number }).port;
+    let redirect = false;
+    // Serves the project's reads over smart http; pushes are refused and,
+    // once `redirect` is set, every read is sent to the other server.
+    const proven = createServer((req, res) => {
+      const url = new URL(req.url ?? "/", "http://x");
+      if (redirect) {
+        res.statusCode = 301;
+        res.setHeader("location", `http://127.0.0.1:${away}${req.url}`);
+        res.end();
+        return;
+      }
+      if (
+        url.searchParams.get("service") === "git-receive-pack" ||
+        /receive-pack/.test(url.pathname)
+      ) {
+        res.statusCode = 403;
+        res.end();
+        return;
+      }
+      const v2 = req.headers["git-protocol"] === "version=2";
+      const child = spawn(
+        "git",
+        [
+          "upload-pack",
+          "--stateless-rpc",
+          ...(req.method === "GET" ? ["--advertise-refs"] : []),
+          p.remote,
+        ],
+        { env: { ...process.env, GIT_PROTOCOL: String(req.headers["git-protocol"] ?? "") } },
+      );
+      res.setHeader(
+        "content-type",
+        `application/x-git-upload-pack-${req.method === "GET" ? "advertisement" : "result"}`,
+      );
+      if (req.method === "GET" && !v2) res.write("001e# service=git-upload-pack\n0000");
+      child.stdout.pipe(res);
+      req.pipe(child.stdin);
+    });
+    await new Promise<void>((resolve) => proven.listen(0, "127.0.0.1", resolve));
+    const url = `http://127.0.0.1:${(proven.address() as { port: number }).port}/acme/meter.git`;
+    run(p.work, "remote", "set-url", "origin", url);
+    try {
+      await expect(
+        leasedRebase({
+          repoDir: p.work,
+          branch: "inf/work",
+          base: "main",
+          expectedHead: p.head,
+          holdsRemote: (a) => a === url,
+          beforeWrite: () => {
+            redirect = true;
+            return undefined;
+          },
+        }),
+      ).rejects.toThrow(RebaseUncertain);
       expect(elsewhere).toBe(0);
     } finally {
       proven.close();

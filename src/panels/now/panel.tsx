@@ -698,7 +698,10 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     [asks, setFolded],
   );
 
+  const narrowed = typed !== "" || pressedTag !== null;
   const toggle = (group: ListGroup) => {
+    // Search and tag matches force Working open, so a press must not change its saved fold.
+    if (group === "working" && narrowed) return;
     if (isTagGroup(group)) toggleTagGroup(group);
     else if (isPriorityGroup(group)) togglePriorityGroup(group);
     else {
@@ -712,8 +715,6 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // The groups as painted: typed words show every match, even in a group
   // the captain left collapsed.
   const doneLeftOut = board ? leftOutDone(board, project) : 0;
-  // A pressed tag opens the folded groups, as typed words do.
-  const narrowed = typed !== "" || pressedTag !== null;
   useEffect(() => {
     if (narrowed || expanded.has("landed")) setWantsClosed(true);
   }, [narrowed, expanded]);

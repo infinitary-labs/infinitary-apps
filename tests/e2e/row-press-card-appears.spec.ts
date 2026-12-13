@@ -96,22 +96,38 @@ test("Working remembers both folds without hiding Waiting on you", async () => {
   try {
     const list = () => nowFrame(launched.page);
     const heading = () => list().locator('[data-now-group-header="working"]');
+    const waitingRow = () =>
+      list().locator('[data-now-group="waiting"] [data-now-row="press-waiting"]');
+    const workingRow = () => list().locator('[data-now-row="press-idle"]');
+    const pressHeading = () => heading().evaluate((button: HTMLElement) => button.click());
     const check = async (open: boolean) => {
+      await expect(waitingRow()).toBeVisible();
       await expect(heading()).toHaveAttribute("aria-expanded", String(open));
       await expect(heading().locator("[data-now-count]")).toHaveText("1");
-      await expect(list().locator('[data-now-row="press-idle"]')).toHaveCount(open ? 1 : 0);
-      await expect(
-        list().locator('[data-now-group="waiting"] [data-now-row="press-waiting"]'),
-      ).toBeVisible();
+      await expect(workingRow()).toHaveCount(open ? 1 : 0);
     };
     await expandDock(launched.page, "now");
     await check(true);
     for (const open of [false, true]) {
-      await heading().evaluate((button: HTMLElement) => button.click());
+      await pressHeading();
       await check(open);
       await launched.close();
       launched = await launchApp(options);
       await expandDock(launched.page, "now");
+      await check(open);
+
+      // A match forces Working open; its heading must not silently reverse the saved fold.
+      await launched.page
+        .locator('[data-side-panel="now"]')
+        .getByRole("button", { name: "Search tasks" })
+        .click();
+      const query = list().locator("[data-now-query]");
+      await query.fill("Mend the sails");
+      await expect(waitingRow()).toHaveCount(0);
+      await expect(workingRow()).toBeVisible();
+      await pressHeading();
+      await expect(workingRow()).toBeVisible();
+      await query.clear();
       await check(open);
     }
   } finally {

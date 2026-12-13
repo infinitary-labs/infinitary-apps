@@ -328,7 +328,7 @@ The list is one Tab stop, and the arrows move through it (the app's `docs/keyboa
 The arrows ↑ and ↓ move between the rows and the headers of the groups that open and close, Home and End go to the ends, → opens a closed group and steps into it, ← closes an open one and goes up from a row to its header, and Enter opens the row's task as a click does.
 On a task with rows listed under it, ← collapses it and → expands it before anything else; from a part, ← goes to the row it is listed under, and from there on as before.
 On a backlog row, → moves to its Start, Enter or Space presses it, ← goes back to the row, and ↑ and ↓ move on as from the row; the Start is no Tab stop of its own.
-A task that starts from there moves to Queued, then Working, and focus follows its row.
+A task that starts from there moves to Queued, then Working, and focus follows its row unless Working is folded, when focus goes to the Working header.
 The header of a group that is always open is a label, not a stop.
 In the search, ↓ goes to the first match, and F6 brings focus to the row it was last on.
 The tag row is one stop after the project chips (Tags, above).

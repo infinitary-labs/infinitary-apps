@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-five-hour-limit",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Antigravity's five-hour limit now shows beside its weekly one",
+      "body": "The Subscriptions tab showed only Antigravity's weekly allowance and dropped the shorter five-hour limit, so a spent five-hour limit looked like free quota. It now shows both.",
+      "noPicture": "The change is in which limits the app reads from Antigravity; no screen looks different apart from the extra meter.",
+      "noDocsSite": "No docs site page describes Antigravity's individual limits.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

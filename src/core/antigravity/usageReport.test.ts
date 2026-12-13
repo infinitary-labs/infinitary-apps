@@ -26,6 +26,26 @@ describe("the Antigravity usage report", () => {
     expect(weekly?.at).toBe(NOW);
   });
 
+  it("reads the Gemini group's five-hour limit as the plan's five_hour window", () => {
+    // Intent: the captain's issue - the program's "5h" bucket was dropped. Real answer, trimmed.
+    const report = JSON.parse(REPORT);
+    report.command.data.groups[0].buckets.push({
+      id: "gemini-5h",
+      name: "Five Hour Limit Remaining",
+      window: "5h",
+      remaining_fraction: 0,
+      reset_time: "2026-12-13T22:41:54Z",
+    });
+    const windows = parseUsageReport(JSON.stringify(report), NOW);
+
+    expect(windows?.map((w) => w.windowId)).toEqual(["seven_day", "five_hour"]);
+    expect(windows?.[1]).toMatchObject({
+      status: "rejected",
+      utilization: 1,
+      resetsAt: Date.parse("2026-12-13T22:41:54Z"),
+    });
+  });
+
   it("reads a spent Gemini limit as refused", () => {
     const spent = REPORT.replace("0.9783080220222473", "0");
 
@@ -51,7 +71,7 @@ describe("the Antigravity usage report", () => {
   });
 
   it("leaves out a window whose name it does not know, even one an object carries itself", () => {
-    // A window id goes to the quota store as text; only "weekly" is known.
+    // A window id goes to the quota store as text; only "weekly" and "5h" are known.
     const unknown = JSON.parse(REPORT);
     for (const group of unknown.command.data.groups) {
       group.buckets = ["constructor", "toString", "five_hour"].map((window) => ({

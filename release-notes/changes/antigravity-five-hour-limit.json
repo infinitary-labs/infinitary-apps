@@ -6,9 +6,15 @@
       "area": "subscriptions",
       "title": "Antigravity's five-hour limit now shows beside its weekly one",
       "body": "The Subscriptions tab showed only Antigravity's weekly allowance and dropped the shorter five-hour limit, so a spent five-hour limit looked like free quota. It now shows both.",
-      "noPicture": "The Subscriptions row draws each pushed window as one more meter in its existing layout, so the five-hour limit adds a meter and no new layout.",
       "noDocsSite": "No docs site page describes Antigravity's individual limits.",
-      "provenance": { "origin": "change" }
+      "provenance": {
+        "origin": "change"
+      },
+      "picture": {
+        "dark": "antigravity-five-hour-limit-dark.webp",
+        "light": "antigravity-five-hour-limit-light.webp",
+        "alt": "Settings, Intelligence, the Antigravity row showing a Session meter at 0% beside its Weekly meter at 74%"
+      }
     }
   ]
 }

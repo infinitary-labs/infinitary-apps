@@ -4756,7 +4756,6 @@ public enum PhoneMessages {
     public static func `settingsDecisionsDisclosureChoice`() -> String { PhoneWords.format("settingsDecisionsDisclosureChoice", []) }
     public static func `settingsDecisionsDisclosureCost`() -> String { PhoneWords.format("settingsDecisionsDisclosureCost", []) }
     public static func `settingsDecisionsDisclosureShared`() -> String { PhoneWords.format("settingsDecisionsDisclosureShared", []) }
-    public static func `settingsDecisionsGoogleChoice`(`model`: String) -> String { PhoneWords.format("settingsDecisionsGoogleChoice", [`model`]) }
     public static func `settingsDecisionsGoogleCost`(`model`: String, `price`: String) -> String { PhoneWords.format("settingsDecisionsGoogleCost", [`model`, `price`]) }
     public static func `settingsDecisionsGoogleShared`(`model`: String, `vendor`: String) -> String { PhoneWords.format("settingsDecisionsGoogleShared", [`model`, `vendor`]) }
     public static func `settingsDecisionsHeading`() -> String { PhoneWords.format("settingsDecisionsHeading", []) }
@@ -4768,6 +4767,9 @@ public enum PhoneMessages {
     public static func `settingsDecisionsLastAnswer`(`tokens`: String, `value`: String) -> String { PhoneWords.format("settingsDecisionsLastAnswer", [`tokens`, `value`]) }
     public static func `settingsDecisionsLineNative`(`model`: String, `vendor`: String) -> String { PhoneWords.format("settingsDecisionsLineNative", [`model`, `vendor`]) }
     public static func `settingsDecisionsModelPrice`(`model`: String, `price`: String) -> String { PhoneWords.format("settingsDecisionsModelPrice", [`model`, `price`]) }
+    public static func `settingsDecisionsNativeChoice`(`model`: String) -> String { PhoneWords.format("settingsDecisionsNativeChoice", [`model`]) }
+    public static func `settingsDecisionsNativeCost`(`model`: String, `vendor`: String) -> String { PhoneWords.format("settingsDecisionsNativeCost", [`model`, `vendor`]) }
+    public static func `settingsDecisionsNativeShared`(`model`: String, `vendor`: String) -> String { PhoneWords.format("settingsDecisionsNativeShared", [`model`, `vendor`]) }
     public static func `settingsDecisionsPicker`() -> String { PhoneWords.format("settingsDecisionsPicker", []) }
     public static func `settingsDecisionsProviderChoice`() -> String { PhoneWords.format("settingsDecisionsProviderChoice", []) }
     public static func `settingsDecisionsProviderCostAccount`(`model`: String, `price`: String, `provider`: String) -> String { PhoneWords.format("settingsDecisionsProviderCostAccount", [`model`, `price`, `provider`]) }
@@ -12163,7 +12165,6 @@ extension PhoneWords {
         "settingsDecisionsDisclosureChoice": [],
         "settingsDecisionsDisclosureCost": [],
         "settingsDecisionsDisclosureShared": [],
-        "settingsDecisionsGoogleChoice": ["model"],
         "settingsDecisionsGoogleCost": ["model", "price"],
         "settingsDecisionsGoogleShared": ["model", "vendor"],
         "settingsDecisionsHeading": [],
@@ -12175,6 +12176,9 @@ extension PhoneWords {
         "settingsDecisionsLastAnswer": ["tokens", "value"],
         "settingsDecisionsLineNative": ["model", "vendor"],
         "settingsDecisionsModelPrice": ["model", "price"],
+        "settingsDecisionsNativeChoice": ["model"],
+        "settingsDecisionsNativeCost": ["model", "vendor"],
+        "settingsDecisionsNativeShared": ["model", "vendor"],
         "settingsDecisionsPicker": [],
         "settingsDecisionsProviderChoice": [],
         "settingsDecisionsProviderCostAccount": ["model", "price", "provider"],

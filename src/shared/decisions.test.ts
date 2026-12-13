@@ -11,8 +11,23 @@ import {
   offeredDecisionModels,
   providerDecisionConsent,
 } from "./decisions";
+import { inLanguage } from "./i18n/current";
+import { loadLanguage } from "./i18n/load";
 
 describe("decision consent wording", () => {
+  it.each(["ru", "vi"])("localizes all three Jev disclosures in %s", async (language) => {
+    // The reported dialogs had translated labels but English answers in every row.
+    const jev = DECISION_MODEL_CATALOG.find((row) => row.id === "jev");
+    if (!jev) throw new Error("the catalog has no Jev row");
+    await loadLanguage(language);
+    const english = inLanguage("en", () => decisionConsent(jev));
+    const localized = inLanguage(language, () => decisionConsent(jev));
+    for (const [index, row] of localized.entries()) {
+      expect(row).not.toBe(english[index]);
+      expect(row).toContain(jev.name);
+    }
+  });
+
   it("treats a decision model like the person's other models, naming who answers and who pays", () => {
     // Intent: the captain asked the approval screen to stop promising no
     // code, no transcripts and no files - decision models are like the

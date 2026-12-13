@@ -340,20 +340,20 @@ export const DEFAULT_DECISIONS: DecisionsSettings = {
  * makes no claim on the vendor's behalf about what happens next.
  */
 export function decisionConsent(row: DecisionModelCatalogRow): DecisionConsentText {
+  const words = { model: row.name, vendor: row.vendor };
   // The app cannot tell a free-tier key from a billed one, so the Shared row
   // warns that a free-tier key lets Google use what is sent.
   if (row.id === "gemini") {
-    const words = { model: row.name, vendor: row.vendor, price: decisionPrice(row.inputPrice) };
     return [
       m.settingsDecisionsGoogleShared(words),
-      m.settingsDecisionsGoogleChoice(words),
-      m.settingsDecisionsGoogleCost(words),
+      m.settingsDecisionsNativeChoice(words),
+      m.settingsDecisionsGoogleCost({ ...words, price: decisionPrice(row.inputPrice) }),
     ];
   }
   return [
-    `${row.name} (${row.vendor}) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code.`,
-    `Turn off any use in the Decisions list, or remove ${row.name}.`,
-    `${row.vendor} charges your key per token. If ${row.name} cannot answer, your own models answer instead.`,
+    m.settingsDecisionsNativeShared(words),
+    m.settingsDecisionsNativeChoice(words),
+    m.settingsDecisionsNativeCost(words),
   ];
 }
 

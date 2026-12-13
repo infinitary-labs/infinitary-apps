@@ -4559,7 +4559,6 @@
 "settingsDecisionsDisclosureChoice" = "Your choice";
 "settingsDecisionsDisclosureCost" = "Cost";
 "settingsDecisionsDisclosureShared" = "Shared";
-"settingsDecisionsGoogleChoice" = "Turn off any use in the Decisions list, or remove %1$@.";
 "settingsDecisionsGoogleCost" = "A free-tier key costs nothing and Google caps it. A billed key pays $%2$@ per million input tokens. If %1$@ cannot answer, your own models answer instead.";
 "settingsDecisionsGoogleShared" = "%1$@ (%2$@) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.";
 "settingsDecisionsHeading" = "Decisions";
@@ -4571,6 +4570,9 @@
 "settingsDecisionsLastAnswer" = "last answer %2$@ · %1$@ tokens";
 "settingsDecisionsLineNative" = "%1$@ · %2$@ · on";
 "settingsDecisionsModelPrice" = "%1$@ · $%2$@ / million input tokens";
+"settingsDecisionsNativeChoice" = "Turn off any use in the Decisions list, or remove %1$@.";
+"settingsDecisionsNativeCost" = "%2$@ charges your key per token. If %1$@ cannot answer, your own models answer instead.";
+"settingsDecisionsNativeShared" = "%1$@ (%2$@) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code.";
 "settingsDecisionsPicker" = "Choose the model that answers decisions";
 "settingsDecisionsProviderChoice" = "Turn off any use in the Decisions list, or choose another decision model.";
 "settingsDecisionsProviderCostAccount" = "Your %3$@ account pays $%2$@ per million input tokens; output is free. If %1$@ cannot answer, your own models answer instead.";

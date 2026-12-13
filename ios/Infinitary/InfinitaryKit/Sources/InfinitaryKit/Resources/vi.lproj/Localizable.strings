@@ -4559,7 +4559,6 @@
 "settingsDecisionsDisclosureChoice" = "Lựa chọn của bạn";
 "settingsDecisionsDisclosureCost" = "Chi phí";
 "settingsDecisionsDisclosureShared" = "Dữ liệu được chia sẻ";
-"settingsDecisionsGoogleChoice" = "Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc gỡ bỏ %1$@.";
 "settingsDecisionsGoogleCost" = "Khóa gói miễn phí không tốn phí và Google đặt giới hạn cho nó. Khóa có tính phí trả $%2$@ cho mỗi triệu token đầu vào. Nếu %1$@ không thể trả lời, các mô hình của bạn sẽ trả lời thay.";
 "settingsDecisionsGoogleShared" = "%1$@ (%2$@) trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn. Với khóa gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.";
 "settingsDecisionsHeading" = "Quyết định";
@@ -4571,6 +4570,9 @@
 "settingsDecisionsLastAnswer" = "câu trả lời gần nhất %2$@ · %1$@ token";
 "settingsDecisionsLineNative" = "%1$@ · %2$@ · đang bật";
 "settingsDecisionsModelPrice" = "%1$@ · $%2$@ / triệu token đầu vào";
+"settingsDecisionsNativeChoice" = "Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc gỡ bỏ %1$@.";
+"settingsDecisionsNativeCost" = "%2$@ tính phí theo từng token bạn dùng với khóa của mình. Nếu %1$@ không thể trả lời, các mô hình của bạn sẽ trả lời thay.";
+"settingsDecisionsNativeShared" = "%1$@ (%2$@) trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn.";
 "settingsDecisionsPicker" = "Chọn mô hình trả lời các quyết định";
 "settingsDecisionsProviderChoice" = "Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc chọn mô hình quyết định khác.";
 "settingsDecisionsProviderCostAccount" = "Tài khoản %3$@ của bạn trả $%2$@ cho mỗi triệu token đầu vào; đầu ra miễn phí. Nếu %1$@ không thể trả lời, các mô hình của bạn sẽ trả lời thay.";

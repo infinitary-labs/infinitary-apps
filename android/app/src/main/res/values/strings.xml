@@ -5329,7 +5329,6 @@
     <string name="settingsDecisionsDisclosureChoice">Your choice</string>
     <string name="settingsDecisionsDisclosureCost">Cost</string>
     <string name="settingsDecisionsDisclosureShared">Shared</string>
-    <string name="settingsDecisionsGoogleChoice">Turn off any use in the Decisions list, or remove %1$s.</string>
     <string name="settingsDecisionsGoogleCost">A free-tier key costs nothing and Google caps it. A billed key pays $%2$s per million input tokens. If %1$s cannot answer, your own models answer instead.</string>
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) answers Infinitary\'s decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.</string>
     <string name="settingsDecisionsHeading">Decisions</string>
@@ -5341,6 +5340,9 @@
     <string name="settingsDecisionsLastAnswer">last answer %2$s · %1$s tokens</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · on</string>
     <string name="settingsDecisionsModelPrice">%1$s · $%2$s / million input tokens</string>
+    <string name="settingsDecisionsNativeChoice">Turn off any use in the Decisions list, or remove %1$s.</string>
+    <string name="settingsDecisionsNativeCost">%2$s charges your key per token. If %1$s cannot answer, your own models answer instead.</string>
+    <string name="settingsDecisionsNativeShared">%1$s (%2$s) answers Infinitary\'s decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code.</string>
     <string name="settingsDecisionsPicker">Choose the model that answers decisions</string>
     <string name="settingsDecisionsProviderChoice">Turn off any use in the Decisions list, or choose another decision model.</string>
     <string name="settingsDecisionsProviderCostAccount">Your %3$s account pays $%2$s per million input tokens; output is free. If %1$s cannot answer, your own models answer instead.</string>

@@ -5521,7 +5521,6 @@
     <string name="settingsDecisionsDisclosureChoice">Tu elección</string>
     <string name="settingsDecisionsDisclosureCost">Costo</string>
     <string name="settingsDecisionsDisclosureShared">Compartido</string>
-    <string name="settingsDecisionsGoogleChoice">Desactiva cualquier uso en la lista de Decisiones o quita %1$s.</string>
     <string name="settingsDecisionsGoogleCost">Una clave del nivel gratuito no cuesta nada y Google la limita. Una clave con facturación paga $%2$s por millón de tokens de entrada. Si %1$s no puede responder, responden tus propios modelos.</string>
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) responde las preguntas de decisión de Infinitary, como tus otros modelos. Las preguntas pueden incluir detalles de tareas, tus respuestas, la conversación cercana y código. Con una clave del nivel gratuito, Google puede usar lo que se envía para mejorar sus productos, y personas pueden leerlo.</string>
     <string name="settingsDecisionsHeading">Decisiones</string>
@@ -5533,6 +5532,9 @@
     <string name="settingsDecisionsLastAnswer">última respuesta %2$s · %1$s tokens</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · activado</string>
     <string name="settingsDecisionsModelPrice">%1$s · $%2$s / millón de tokens de entrada</string>
+    <string name="settingsDecisionsNativeChoice">Desactiva cualquier uso en la lista de Decisiones o quita %1$s.</string>
+    <string name="settingsDecisionsNativeCost">%2$s cobra por cada token que uses con tu clave. Si %1$s no puede responder, responden tus propios modelos.</string>
+    <string name="settingsDecisionsNativeShared">%1$s (%2$s) responde las preguntas de decisión de Infinitary, como tus otros modelos. Las preguntas pueden incluir detalles de tareas, tus respuestas, la conversación cercana y código.</string>
     <string name="settingsDecisionsPicker">Elige el modelo que responde las decisiones</string>
     <string name="settingsDecisionsProviderChoice">Desactiva cualquier uso en la lista de Decisiones o elige otro modelo de decisiones.</string>
     <string name="settingsDecisionsProviderCostAccount">Tu cuenta de %3$s paga $%2$s por millón de tokens de entrada; la salida es gratis. Si %1$s no puede responder, responden tus propios modelos.</string>

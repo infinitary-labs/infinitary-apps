@@ -5137,7 +5137,6 @@
     <string name="settingsDecisionsDisclosureChoice">你的選擇</string>
     <string name="settingsDecisionsDisclosureCost">費用</string>
     <string name="settingsDecisionsDisclosureShared">分享的內容</string>
-    <string name="settingsDecisionsGoogleChoice">在決定清單中關閉任一用途，或移除 %1$s。</string>
     <string name="settingsDecisionsGoogleCost">免費層級的金鑰不收費，Google 設有上限。計費金鑰按每百萬輸入 token $%2$s 付費。如果 %1$s 無法回答，由你自己的模型回答。</string>
     <string name="settingsDecisionsGoogleShared">%1$s（%2$s）像你的其他模型一樣回答 Infinitary 的決定問題。問題可能包含任務詳情、你的回覆、附近的對話和程式碼。使用免費層級的金鑰時，Google 可能會用所傳送的內容改進其產品，也可能有人閱讀。</string>
     <string name="settingsDecisionsHeading">決定</string>
@@ -5149,6 +5148,9 @@
     <string name="settingsDecisionsLastAnswer">上次回覆 %2$s · %1$s 個 token</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · 已開啟</string>
     <string name="settingsDecisionsModelPrice">%1$s · $%2$s / 百萬輸入 token</string>
+    <string name="settingsDecisionsNativeChoice">在決定清單中關閉任一用途，或移除 %1$s。</string>
+    <string name="settingsDecisionsNativeCost">%2$s 按你的金鑰使用的 token 數量計費。如果 %1$s 無法回答，由你自己的模型回答。</string>
+    <string name="settingsDecisionsNativeShared">%1$s（%2$s）像你的其他模型一樣回答 Infinitary 的決定問題。問題可能包含任務詳情、你的回覆、附近的對話和程式碼。</string>
     <string name="settingsDecisionsPicker">選擇回覆決定的模型</string>
     <string name="settingsDecisionsProviderChoice">在決定清單中關閉任一用途，或選擇另一個決定模型。</string>
     <string name="settingsDecisionsProviderCostAccount">你的 %3$s 帳號按每百萬輸入 token $%2$s 付費；輸出免費。如果 %1$s 無法回答，由你自己的模型回答。</string>

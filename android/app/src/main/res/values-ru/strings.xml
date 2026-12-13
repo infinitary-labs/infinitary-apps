@@ -5713,7 +5713,6 @@
     <string name="settingsDecisionsDisclosureChoice">Ваш выбор</string>
     <string name="settingsDecisionsDisclosureCost">Стоимость</string>
     <string name="settingsDecisionsDisclosureShared">Что передаётся</string>
-    <string name="settingsDecisionsGoogleChoice">Выключите любое применение в списке «Решения» или удалите %1$s.</string>
     <string name="settingsDecisionsGoogleCost">Ключ бесплатного уровня ничего не стоит, и Google ограничивает его. За платный ключ списывается $%2$s за миллион входных токенов. Если %1$s не может ответить, отвечают ваши собственные модели.</string>
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код. С ключом бесплатного уровня Google может использовать отправленное для улучшения своих продуктов, и люди могут это читать.</string>
     <string name="settingsDecisionsHeading">Решения</string>
@@ -5725,6 +5724,9 @@
     <string name="settingsDecisionsLastAnswer">последний ответ: %2$s · токенов: %1$s</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · вкл.</string>
     <string name="settingsDecisionsModelPrice">%1$s · $%2$s / млн входных токенов</string>
+    <string name="settingsDecisionsNativeChoice">Выключите любое применение в списке «Решения» или удалите %1$s.</string>
+    <string name="settingsDecisionsNativeCost">%2$s взимает плату за каждый токен, использованный с вашим ключом. Если %1$s не может ответить, отвечают ваши собственные модели.</string>
+    <string name="settingsDecisionsNativeShared">%1$s (%2$s) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код.</string>
     <string name="settingsDecisionsPicker">Выберите модель, которая отвечает на решения</string>
     <string name="settingsDecisionsProviderChoice">Выключите любое применение в списке «Решения» или выберите другую модель решений.</string>
     <string name="settingsDecisionsProviderCostAccount">С вашего аккаунта %3$s списывается $%2$s за миллион входных токенов; выходные токены бесплатны. Если модель %1$s не может ответить, вместо неё отвечают ваши модели.</string>

@@ -124008,38 +124008,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Shared`;
   }
-  function settingsDecisionsGoogleChoice(input2) {
-    const model = input2.model;
-    switch (currentLanguage()) {
-      case "ar":
-        return `أوقف أي استخدام في قائمة القرارات، أو أزل ${model}.`;
-      case "de":
-        return `Schalte jede Verwendung in der Liste unter Entscheidungen aus oder entferne ${model}.`;
-      case "es":
-        return `Desactiva cualquier uso en la lista de Decisiones o quita ${model}.`;
-      case "fr":
-        return `Désactivez n’importe quel usage dans la liste Décisions, ou retirez ${model}.`;
-      case "ja":
-        return `判断の一覧で用途をオフにするか、${model} を削除してください。`;
-      case "ko":
-        return `결정 목록에서 원하는 용도를 끄거나 ${model}을 제거하세요.`;
-      case "pt-BR":
-        return `Desative qualquer uso na lista de Decisões ou remova ${model}.`;
-      case "ru":
-        return `Выключите любое применение в списке «Решения» или удалите ${model}.`;
-      case "vi":
-        return `Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc gỡ bỏ ${model}.`;
-      case "zh-Hans":
-        return `在决定列表中关闭任一用途，或移除 ${model}。`;
-      case "zh-Hant":
-        return `在決定清單中關閉任一用途，或移除 ${model}。`;
-      case "en-XA":
-        return `[Ţûŕñ öƒƒ áñý ûšé îñ ţĥé Ðéçîšîöñš ļîšţ, öŕ ŕéɱöṽé ${model}. ~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Turn off any use in the Decisions list, or remove ‬${model}‮.‬`;
-    }
-    return `Turn off any use in the Decisions list, or remove ${model}.`;
-  }
   function settingsDecisionsGoogleCost(input2) {
     const model = input2.model;
     const price = input2.price;
@@ -124393,6 +124361,104 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model}‮ · $‬${price}‮ / million input tokens‬`;
     }
     return `${model} · $${price} / million input tokens`;
+  }
+  function settingsDecisionsNativeChoice(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف أي استخدام في قائمة القرارات، أو أزل ${model}.`;
+      case "de":
+        return `Schalte jede Verwendung in der Liste unter Entscheidungen aus oder entferne ${model}.`;
+      case "es":
+        return `Desactiva cualquier uso en la lista de Decisiones o quita ${model}.`;
+      case "fr":
+        return `Désactivez n’importe quel usage dans la liste Décisions, ou retirez ${model}.`;
+      case "ja":
+        return `判断の一覧で用途をオフにするか、${model} を削除してください。`;
+      case "ko":
+        return `결정 목록에서 원하는 용도를 끄거나 ${model}을 제거하세요.`;
+      case "pt-BR":
+        return `Desative qualquer uso na lista de Decisões ou remova ${model}.`;
+      case "ru":
+        return `Выключите любое применение в списке «Решения» или удалите ${model}.`;
+      case "vi":
+        return `Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc gỡ bỏ ${model}.`;
+      case "zh-Hans":
+        return `在决定列表中关闭任一用途，或移除 ${model}。`;
+      case "zh-Hant":
+        return `在決定清單中關閉任一用途，或移除 ${model}。`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ áñý ûšé îñ ţĥé Ðéçîšîöñš ļîšţ, öŕ ŕéɱöṽé ${model}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn off any use in the Decisions list, or remove ‬${model}‮.‬`;
+    }
+    return `Turn off any use in the Decisions list, or remove ${model}.`;
+  }
+  function settingsDecisionsNativeCost(input2) {
+    const model = input2.model;
+    const vendor = input2.vendor;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحاسبك ${vendor} على كل رمز يُستخدم بمفتاحك. إذا لم يستطع ${model} الإجابة، تجيب نماذجك بدلًا منه.`;
+      case "de":
+        return `${vendor} rechnet die Nutzung deines Schlüssels pro Token ab. Wenn ${model} nicht antworten kann, antworten stattdessen deine eigenen Modelle.`;
+      case "es":
+        return `${vendor} cobra por cada token que uses con tu clave. Si ${model} no puede responder, responden tus propios modelos.`;
+      case "fr":
+        return `${vendor} facture chaque jeton utilisé avec votre clé. Si ${model} ne peut pas répondre, vos propres modèles répondent à sa place.`;
+      case "ja":
+        return `${vendor} はキーの使用量に応じてトークン単位で課金します。${model} が答えられないときは、自分のモデルが代わりに答えます。`;
+      case "ko":
+        return `${vendor}는 키로 사용한 토큰 수에 따라 요금을 청구해요. ${model}가 답하지 못하면 선장님의 모델이 대신 답해요.`;
+      case "pt-BR":
+        return `A ${vendor} cobra por token usado com sua chave. Se ${model} não puder responder, seus próprios modelos respondem no lugar.`;
+      case "ru":
+        return `${vendor} взимает плату за каждый токен, использованный с вашим ключом. Если ${model} не может ответить, отвечают ваши собственные модели.`;
+      case "vi":
+        return `${vendor} tính phí theo từng token bạn dùng với khóa của mình. Nếu ${model} không thể trả lời, các mô hình của bạn sẽ trả lời thay.`;
+      case "zh-Hans":
+        return `${vendor} 按你的密钥使用的 token 数量计费。如果 ${model} 无法回答，由你自己的模型回答。`;
+      case "zh-Hant":
+        return `${vendor} 按你的金鑰使用的 token 數量計費。如果 ${model} 無法回答，由你自己的模型回答。`;
+      case "en-XA":
+        return `[${vendor} çĥáŕĝéš ýöûŕ ķéý þéŕ ţöķéñ. Îƒ ${model} çáññöţ áñšŵéŕ, ýöûŕ öŵñ ɱöðéļš áñšŵéŕ îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${vendor}‮ charges your key per token. If ‬${model}‮ cannot answer, your own models answer instead.‬`;
+    }
+    return `${vendor} charges your key per token. If ${model} cannot answer, your own models answer instead.`;
+  }
+  function settingsDecisionsNativeShared(input2) {
+    const model = input2.model;
+    const vendor = input2.vendor;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجيب ${model} (${vendor}) عن أسئلة القرارات في Infinitary، مثل نماذجك الأخرى. قد تتضمن الأسئلة تفاصيل المهام وردودك والمحادثة المجاورة والشيفرة.`;
+      case "de":
+        return `${model} (${vendor}) beantwortet die Entscheidungsfragen von Infinitary, wie deine anderen Modelle. Fragen können Aufgabendetails, deine Antworten, das Gespräch drumherum und Code enthalten.`;
+      case "es":
+        return `${model} (${vendor}) responde las preguntas de decisión de Infinitary, como tus otros modelos. Las preguntas pueden incluir detalles de tareas, tus respuestas, la conversación cercana y código.`;
+      case "fr":
+        return `${model} (${vendor}) répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code.`;
+      case "ja":
+        return `${model}（${vendor}）は、ほかのモデルと同じように Infinitary の判断の質問に答えます。質問にはタスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。`;
+      case "ko":
+        return `${model}(${vendor})는 다른 모델처럼 Infinitary의 결정 질문에 답해요. 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요.`;
+      case "pt-BR":
+        return `${model} (${vendor}) responde às perguntas de decisão do Infinitary, como seus outros modelos. As perguntas podem incluir detalhes de tarefas, suas respostas, a conversa ao redor e código.`;
+      case "ru":
+        return `${model} (${vendor}) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код.`;
+      case "vi":
+        return `${model} (${vendor}) trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn.`;
+      case "zh-Hans":
+        return `${model}（${vendor}）像你的其他模型一样回答 Infinitary 的决定问题。问题可能包含任务详情、你的回复、附近的对话和代码。`;
+      case "zh-Hant":
+        return `${model}（${vendor}）像你的其他模型一樣回答 Infinitary 的決定問題。問題可能包含任務詳情、你的回覆、附近的對話和程式碼。`;
+      case "en-XA":
+        return `[${model} (${vendor}) áñšŵéŕš Îñƒîñîţáŕý'š ðéçîšîöñ ǫûéšţîöñš, ļîķé ýöûŕ öţĥéŕ ɱöðéļš. Ǫûéšţîöñš çáñ îñçļûðé ţášķ ðéţáîļš, ýöûŕ ŕéþļîéš, ñéáŕƀý çöñṽéŕšáţîöñ áñð çöðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ (‬${vendor}‮) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code.‬`;
+    }
+    return `${model} (${vendor}) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code.`;
   }
   function settingsDecisionsPicker() {
     switch (currentLanguage()) {
@@ -215126,7 +215192,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsDisclosureChoice,
     settingsDecisionsDisclosureCost,
     settingsDecisionsDisclosureShared,
-    settingsDecisionsGoogleChoice,
     settingsDecisionsGoogleCost,
     settingsDecisionsGoogleShared,
     settingsDecisionsHeading,
@@ -215138,6 +215203,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsLastAnswer,
     settingsDecisionsLineNative,
     settingsDecisionsModelPrice,
+    settingsDecisionsNativeChoice,
+    settingsDecisionsNativeCost,
+    settingsDecisionsNativeShared,
     settingsDecisionsPicker,
     settingsDecisionsProviderChoice,
     settingsDecisionsProviderCostAccount,
@@ -221213,7 +221281,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsDisclosureChoice": [],
     "settingsDecisionsDisclosureCost": [],
     "settingsDecisionsDisclosureShared": [],
-    "settingsDecisionsGoogleChoice": ["model"],
     "settingsDecisionsGoogleCost": ["model", "price"],
     "settingsDecisionsGoogleShared": ["model", "vendor"],
     "settingsDecisionsHeading": [],
@@ -221225,6 +221292,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsLastAnswer": ["tokens", "value"],
     "settingsDecisionsLineNative": ["model", "vendor"],
     "settingsDecisionsModelPrice": ["model", "price"],
+    "settingsDecisionsNativeChoice": ["model"],
+    "settingsDecisionsNativeCost": ["model", "vendor"],
+    "settingsDecisionsNativeShared": ["model", "vendor"],
     "settingsDecisionsPicker": [],
     "settingsDecisionsProviderChoice": [],
     "settingsDecisionsProviderCostAccount": ["model", "price", "provider"],

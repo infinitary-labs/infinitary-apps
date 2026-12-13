@@ -5521,7 +5521,6 @@
     <string name="settingsDecisionsDisclosureChoice">Votre choix</string>
     <string name="settingsDecisionsDisclosureCost">Coût</string>
     <string name="settingsDecisionsDisclosureShared">Partagé</string>
-    <string name="settingsDecisionsGoogleChoice">Désactivez n’importe quel usage dans la liste Décisions, ou retirez %1$s.</string>
     <string name="settingsDecisionsGoogleCost">Une clé de l’offre gratuite ne coûte rien et Google la plafonne. Une clé facturée paie $%2$s par million de jetons en entrée. Si %1$s ne peut pas répondre, vos propres modèles répondent à sa place.</string>
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code. Avec une clé de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.</string>
     <string name="settingsDecisionsHeading">Décisions</string>
@@ -5533,6 +5532,9 @@
     <string name="settingsDecisionsLastAnswer">dernière réponse %2$s · %1$s jetons</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · activé</string>
     <string name="settingsDecisionsModelPrice">%1$s · $%2$s / million de jetons en entrée</string>
+    <string name="settingsDecisionsNativeChoice">Désactivez n’importe quel usage dans la liste Décisions, ou retirez %1$s.</string>
+    <string name="settingsDecisionsNativeCost">%2$s facture chaque jeton utilisé avec votre clé. Si %1$s ne peut pas répondre, vos propres modèles répondent à sa place.</string>
+    <string name="settingsDecisionsNativeShared">%1$s (%2$s) répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code.</string>
     <string name="settingsDecisionsPicker">Choisir le modèle qui répond aux décisions</string>
     <string name="settingsDecisionsProviderChoice">Désactivez n’importe quel usage dans la liste Décisions, ou choisissez un autre modèle de décision.</string>
     <string name="settingsDecisionsProviderCostAccount">Votre compte %3$s paie $%2$s par million de jetons en entrée ; la sortie est gratuite. Si %1$s ne peut pas répondre, vos propres modèles répondent à sa place.</string>

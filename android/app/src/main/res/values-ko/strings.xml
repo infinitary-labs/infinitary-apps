@@ -5137,7 +5137,6 @@
     <string name="settingsDecisionsDisclosureChoice">선장님의 선택</string>
     <string name="settingsDecisionsDisclosureCost">비용</string>
     <string name="settingsDecisionsDisclosureShared">공유되는 것</string>
-    <string name="settingsDecisionsGoogleChoice">결정 목록에서 원하는 용도를 끄거나 %1$s을 제거하세요.</string>
     <string name="settingsDecisionsGoogleCost">무료 등급 키는 비용이 없고 Google이 한도를 둬요. 결제가 설정된 키는 입력 토큰 100만 개당 $%2$s를 내요. %1$s이 답하지 못하면 선장님의 모델이 대신 답해요.</string>
     <string name="settingsDecisionsGoogleShared">%1$s(%2$s)은 다른 모델처럼 Infinitary의 결정 질문에 답해요. 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요. 무료 등급 키라면 Google이 보낸 내용을 제품 개선에 쓸 수 있고, 사람이 읽을 수도 있어요.</string>
     <string name="settingsDecisionsHeading">결정</string>
@@ -5149,6 +5148,9 @@
     <string name="settingsDecisionsLastAnswer">마지막 답 %2$s · 토큰 %1$s개</string>
     <string name="settingsDecisionsLineNative">%1$s · %2$s · 켜짐</string>
     <string name="settingsDecisionsModelPrice">%1$s · 입력 토큰 100만 개당 $%2$s</string>
+    <string name="settingsDecisionsNativeChoice">결정 목록에서 원하는 용도를 끄거나 %1$s을 제거하세요.</string>
+    <string name="settingsDecisionsNativeCost">%2$s는 키로 사용한 토큰 수에 따라 요금을 청구해요. %1$s가 답하지 못하면 선장님의 모델이 대신 답해요.</string>
+    <string name="settingsDecisionsNativeShared">%1$s(%2$s)는 다른 모델처럼 Infinitary의 결정 질문에 답해요. 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요.</string>
     <string name="settingsDecisionsPicker">결정에 답할 모델 고르기</string>
     <string name="settingsDecisionsProviderChoice">결정 목록에서 원하는 용도를 끄거나 다른 결정 모델을 고르세요.</string>
     <string name="settingsDecisionsProviderCostAccount">%3$s 계정이 입력 토큰 100만 개당 $%2$s를 내요. 출력은 무료예요. %1$s이 답하지 못하면 선장님의 모델이 대신 답해요.</string>

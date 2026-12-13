@@ -287,17 +287,17 @@ function whenFrameHoldsFocus(
  * page goes on naming that frame when the captain's click moves focus
  * straight into another one (`focusFrame`, `giveFocusBack`), so a page that never names
  * this frame asks where Chromium itself has focus (`inf:frames:focused`),
- * which only his click or key moves into a frame (FRAME_ALLOW).
+ * which only his click or key moves into a frame (FRAME_ALLOW). Even when
+ * the page names the frame, Chromium must confirm it still holds focus.
  */
-export function frameHoldsFocus(frame: () => HTMLIFrameElement | null): Promise<boolean> {
-  return new Promise((resolve) =>
-    whenFrameHoldsFocus(
-      frame,
-      () => resolve(true),
-      GESTURE_FOCUS_FRAMES,
-      () => resolve(chromiumFocusIn(frame())),
-    ),
+export async function frameHoldsFocus(frame: () => HTMLIFrameElement | null): Promise<boolean> {
+  const element = frame();
+  if (!element) return false;
+  await new Promise<void>((resolve) =>
+    whenFrameHoldsFocus(() => element, resolve, GESTURE_FOCUS_FRAMES, resolve),
   );
+  if (frame() !== element || !(await chromiumFocusIn(element))) return false;
+  return frame() === element;
 }
 
 /**
@@ -314,10 +314,7 @@ export function whenFrameHeld(
 }
 
 export async function takeFrameGesture(frame: () => HTMLIFrameElement | null): Promise<boolean> {
-  const element = frame();
-  if (!element || !(await frameHoldsFocus(() => element)) || frame() !== element) return false;
-  if (!(await chromiumFocusIn(element)) || frame() !== element) return false;
-  return takeGesture();
+  return (await frameHoldsFocus(frame)) && takeGesture();
 }
 
 async function chromiumFocusIn(frame: HTMLIFrameElement | null): Promise<boolean> {

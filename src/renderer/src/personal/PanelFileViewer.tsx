@@ -1,4 +1,4 @@
-import type { FileView } from "@shared/fileViewer";
+import type { AttachmentViewAnswer, FileView } from "@shared/fileViewer";
 import { useState, useSyncExternalStore } from "react";
 import { cardFileNotSavedWords, cardFileSavedWords } from "../cards/cardFileWords";
 import { FileViewer } from "../cards/FileViewer";
@@ -11,7 +11,7 @@ import { giveFocusBack } from "../plugins/frames/frameFocus";
  */
 type Showing = {
   fileId: string;
-  view: FileView;
+  view: FileView | Extract<AttachmentViewAnswer, { saveOnly: true }>;
   frame: HTMLIFrameElement | null;
   seq: number;
 } & ({ source: "panel"; panel: string } | { source: "attachment" });
@@ -81,7 +81,8 @@ function ShownFile({ showing: current }: { showing: Showing }) {
   return (
     <FileViewer
       name={name}
-      open={() => Promise.resolve(view)}
+      saveOnlyBytes={"saveOnly" in view ? view.bytes : undefined}
+      open={() => Promise.resolve("saveOnly" in view ? { refused: view.reason } : view)}
       saving={saving}
       saveLine={saveLine}
       onSave={() => {

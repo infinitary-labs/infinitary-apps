@@ -76,6 +76,7 @@ import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./ca
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { chooseChromiumPasswordStore } from "./chromiumPasswordStore";
 import { commandStarter, letViewAgentGo, moveLoginToCommand } from "./commandStarter";
+import { removeAbandonedFileViews } from "./frames/fileViewCleanup";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
@@ -1410,7 +1411,9 @@ export async function startApp(
           panelLibrary: (version) => shell.panelLibrary(version),
         },
       });
-      const fileViews = windowFileViews(shell, frameLib.pins);
+      const fileViewsDir = join(app.getPath("userData"), "file-views");
+      await removeAbandonedFileViews(fileViewsDir);
+      const fileViews = windowFileViews(shell, frameLib.pins, fileViewsDir);
       const reminders = new KeyReminderStore(join(app.getPath("userData"), "key-reminders.json"));
       keyReminders = reminders;
       reminders.subscribe((value) => broadcast("inf:keyboard:reminders", value));

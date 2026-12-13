@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "panel-task-attachments",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Your panels can open task attachments",
+      "body": "A personal panel can list files your crew offered on task cards and open one in the app's viewer when you press it. The panel sees a label and its source task, not the file's location or contents. The app checks that the file is still offered and verifies the whole copy before opening it.",
+      "noPicture": "This adds a capability for personal panels without placing a panel or changing the viewer.",
+      "docsSite": ["panels"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

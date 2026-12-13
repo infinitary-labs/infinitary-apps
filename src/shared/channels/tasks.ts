@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cardFilePieceSchema, cardFileSavedSchema } from "../cardFiles";
 import {
   crewLiveSchema,
   crewPictureSchema,
@@ -7,12 +8,14 @@ import {
 } from "../crewTranscript";
 import { crewCountsSchema } from "../events";
 import { feedLineSchema } from "../feed";
+import { fileViewAnswerSchema } from "../fileViewer";
 import { panelReadSchema } from "../panelSignIns";
 import {
   privateSiteChangeSchema,
   privateSiteSchema,
   privateSitesViewSchema,
 } from "../privateSites";
+import { taskAttachmentsSchema } from "../taskAttachments";
 import {
   savedSignInsViewSchema,
   TASK_BROWSER_ASK_ANSWERS,
@@ -36,6 +39,39 @@ import { type ChannelDeclaration, okSchema } from "./common";
 export const TASK_KEYS_PER_READ = 500;
 
 export const taskChannels = {
+  "inf:tasks:attachments": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: taskAttachmentsSchema,
+  },
+  "inf:tasks:save-attachment": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().regex(/^[a-f0-9]{32}$/)]),
+    response: cardFileSavedSchema,
+  },
+  "inf:tasks:view-attachment": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().regex(/^[a-f0-9]{32}$/)]),
+    response: fileViewAnswerSchema,
+  },
+  "inf:tasks:attachment-check": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().regex(/^[a-f0-9]{32}$/)]),
+    response: z.boolean(),
+  },
+  "inf:tasks:attachment-piece": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().regex(/^[a-f0-9]{32}$/), z.number().int().nonnegative()]),
+    response: cardFilePieceSchema,
+  },
   // `{ panel: true }` reads it as a panel or a card is handed it, each
   // Claude sign-in email written as its account's name (`panel-read-names.md`).
   "inf:feed:recent": {

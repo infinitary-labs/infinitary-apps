@@ -440,14 +440,24 @@ export function registerIpc(options: IpcOptions): void {
     });
   });
   // The file viewer: each byte through `inf:cards:file`, as a Save reads it.
+  handleInvoke("inf:tasks:save-attachment", rendererSource, (_event, id) =>
+    saveIntoDownloads({
+      folder: app.getPath("downloads"),
+      read: (offset) => shell.dispatch("inf:tasks:attachment-piece", [id, offset]),
+      mark: markDownload,
+    }),
+  );
+  handleInvoke("inf:tasks:view-attachment", rendererSource, (_event, id) =>
+    fileViews.openAttachment(id),
+  );
   handleInvoke("inf:cards:view-file", rendererSource, (_event, cardId, fileId) =>
     fileViews.open(cardId, fileId),
   );
   handleInvoke("inf:cards:view-piece", rendererSource, (_event, viewId, offset) =>
     fileViews.pdfPiece(viewId, offset),
   );
-  handleInvoke("inf:cards:view-close", rendererSource, (_event, viewId) => {
-    fileViews.close(viewId);
+  handleInvoke("inf:cards:view-close", rendererSource, async (_event, viewId) => {
+    await fileViews.close(viewId);
     return { ok: true as const };
   });
   // A file a panel's server kept, on the captain's press in that panel's page

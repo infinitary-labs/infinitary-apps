@@ -15,7 +15,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "ff78e25c6348225f"
   "#files-a-panel-shows":
-    "6168c3b263e83377"
+    "da79972c8ba94393"
   "#panels-from-your-projects":
     "ea85538008423599"
   "#turn-your-panels-off":
@@ -142,6 +142,8 @@ Pasa las páginas y haz zoom en un PDF con las flechas y + o -, reproduce un vid
 **Guardar** copia el archivo en tu carpeta Descargas.
 El panel guarda su propia copia de cada archivo, hasta 2 GB, y suelta primero las más antiguas.
 Sus copias se van cuando quitas el panel.
+En tu computadora, un panel personal también puede listar los archivos que tu tripulación ofreció en tarjetas de tareas y abrirlos cuando pulses.
+Infinitary comprueba el archivo ofrecido y su copia completa antes de abrirlo.
 En tu iPhone o iPad, el archivo se abre en el visor de tu teléfono, como [los archivos de una tarjeta](/es/iphone-and-ipad/#open-a-cards-files).
 
 ## Paneles de tus proyectos {#panels-from-your-projects}

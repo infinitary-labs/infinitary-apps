@@ -1,4 +1,7 @@
 import { randomBytes } from "node:crypto";
+import { mkdir, mkdtemp, open, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { stageWhole } from "@core/files/stageWhole";
 import { CARD_FILE_PIECE_BYTES, type CardFilePiece } from "@shared/cardFiles";
 import {
   FILE_VIEW_FILE_PATH,
@@ -67,6 +70,7 @@ type OpenView = FileView & {
   sha256: string;
   document: ServedFrameDocument;
   pieces: Map<number, Uint8Array>;
+  cleanup?: () => Promise<void>;
 };
 
 /** The viewer's own document: its policy, its import map, its one module, and what it shows as data. */
@@ -115,14 +119,20 @@ export function windowFileViews(
       channel: "inf:cards:file" | "inf:plugins:kept-file",
       args: [string, string, number],
     ): Promise<CardFilePiece>;
+    dispatch(channel: "inf:tasks:attachment-piece", args: [string, number]): Promise<CardFilePiece>;
+    dispatch(channel: "inf:tasks:attachment-check", args: [string]): Promise<boolean>;
   },
   pins: FrameLibPins | undefined,
+  stagingDir: string,
 ): FileViews {
   return new FileViews(
     (cardId, fileId, offset) => core.dispatch("inf:cards:file", [cardId, fileId, offset]),
     () => pins,
     undefined,
     (panelId, fileId, offset) => core.dispatch("inf:plugins:kept-file", [panelId, fileId, offset]),
+    stagingDir,
+    (id, offset) => core.dispatch("inf:tasks:attachment-piece", [id, offset]),
+    (id) => core.dispatch("inf:tasks:attachment-check", [id]),
   );
 }
 
@@ -134,6 +144,9 @@ export class FileViews {
     private readonly pins: () => FrameLibPins | undefined,
     private readonly mint: () => string = () => randomBytes(16).toString("hex"),
     private readonly readKept?: ReadKeptFilePiece,
+    private readonly stagingDir?: string,
+    private readonly readAttachment?: (id: string, offset: number) => Promise<CardFilePiece>,
+    private readonly checkAttachment?: (id: string) => Promise<boolean>,
   ) {}
 
   /**
@@ -154,8 +167,70 @@ export class FileViews {
     return this.openFrom((offset) => readKept(panelId, fileId, offset));
   }
 
+  openAttachment(id: string): Promise<FileViewAnswer> {
+    const readAttachment = this.readAttachment;
+    const checkAttachment = this.checkAttachment;
+    if (!readAttachment || !checkAttachment) return Promise.resolve({ refused: "unreadable" });
+    return this.openVerifiedFrom(
+      (offset) => readAttachment(id, offset),
+      () => checkAttachment(id),
+    );
+  }
+
+  private async openVerifiedFrom(
+    readSource: (offset: number) => Promise<CardFilePiece>,
+    confirm: () => Promise<boolean>,
+  ): Promise<FileViewAnswer> {
+    if (!this.stagingDir) return { refused: "unreadable" };
+    let folder: string | undefined;
+    try {
+      const first = await readSource(0);
+      const type = viewableType(Buffer.from(first.data, "base64").subarray(0, VIEWABLE_HEAD_BYTES));
+      if (!type) return { refused: "not-viewable" };
+      if (!withinViewLimit(type.kind, first.bytes)) return { refused: "too-large" };
+      await mkdir(this.stagingDir, { recursive: true, mode: 0o700 });
+      folder = await mkdtemp(join(this.stagingDir, `view-${process.pid}-`));
+      const path = join(folder, "file");
+      await stageWhole({
+        path,
+        first,
+        read: readSource,
+        name: first.name,
+      });
+      const current = await readSource(0);
+      if (
+        current.name !== first.name ||
+        current.bytes !== first.bytes ||
+        current.sha256 !== first.sha256
+      ) {
+        await rm(folder, { recursive: true, force: true });
+        return { refused: "unreadable" };
+      }
+      const viewFolder = folder;
+      const cleanup = () => rm(viewFolder, { recursive: true, force: true });
+      const read = async (offset: number): Promise<CardFilePiece> => {
+        const handle = await open(path, "r");
+        try {
+          const data = Buffer.alloc(Math.min(CARD_FILE_PIECE_BYTES, first.bytes - offset));
+          const { bytesRead } = await handle.read(data, 0, data.length, offset);
+          return { ...first, offset, data: data.subarray(0, bytesRead).toString("base64") };
+        } finally {
+          await handle.close();
+        }
+      };
+      const result = await this.openFrom(read, cleanup, confirm);
+      if ("refused" in result) await cleanup();
+      return result;
+    } catch {
+      if (folder) await rm(folder, { recursive: true, force: true });
+      return { refused: "unreadable" };
+    }
+  }
+
   private async openFrom(
     read: (offset: number) => Promise<CardFilePiece>,
+    cleanup?: () => Promise<void>,
+    confirm?: () => Promise<boolean>,
   ): Promise<FileViewAnswer> {
     let first: CardFilePiece;
     try {
@@ -179,11 +254,13 @@ export class FileViews {
       sha256: first.sha256,
       document: buildFileViewerDocument(view, pins),
       pieces: new Map([[0, new Uint8Array(data)]]),
+      ...(cleanup ? { cleanup } : {}),
     };
+    if (confirm && !(await confirm())) return { refused: "unreadable" };
     this.views.set(id, opened);
     while (this.views.size > MAX_VIEWS) {
       const oldest = this.views.keys().next().value as string;
-      this.views.delete(oldest);
+      await this.close(oldest);
     }
     return {
       id,
@@ -195,8 +272,10 @@ export class FileViews {
     };
   }
 
-  close(id: string): void {
+  async close(id: string): Promise<void> {
+    const view = this.views.get(id);
     this.views.delete(id);
+    await view?.cleanup?.();
   }
 
   /** The viewer document a view's host answers at its root. */

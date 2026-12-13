@@ -127,6 +127,9 @@ A panel declares it like any read; nothing in it asks where the project lives.
 
 `tasks.detail` (FI3-1014 piece 4) reads one task in full by the id the board gave it, `reads.subscribe("tasks.detail", { id }, listener)`: its row, brief, latest report, and while Drop task applies the `dropEffects` a drop sends back as its review.
 `tasks.search` (piece 7) is the app's own search over every task, closed ones included, `reads.subscribe("tasks.search", { query }, listener)`: the rows it found, so a panel's Find reaches done and dropped work the board no longer lists, and the panel may open and point at what it found.
+`tasks.attachments` offers at most 50 recent files explicitly offered to the captain on task cards, newest first, with an opaque id, label, source task, offered time and availability; it never sends paths, digests or file bytes to the panel.
+A panel that declares this read opens one with `attachments.open(id)` on the captain's click or key; the host rechecks the offered revision and kept copy, stages the entire file privately, verifies its size and digest, and opens only that copy in the app's viewer.
+An unavailable attachment cannot open, and unknown availability means its work computer is reachable but its kept copy has not yet been read.
 A live work row also says which of the six moves it allows now and why not (`PanelTaskRow.moves`), and whether its waiting card merges (`waitingCardMerges`); a panel that asked for `moves` makes one with `tasks.run` on the captain's click or key, and a panel that reads the board points at tasks with `point` and sees what the captain has open in `view` (`docs/ui-plugins.md`, "A panel's cards").
 A row another computer runs says where (`PanelTaskRow.place`): that computer by name, where after its project ("on Mac mini"), and `outOfReach` while open or underway work's computer is out of reach (`docs/helper.md`, "Runs on").
 `connecting` comes with `outOfReach` while that computer's connection is being made, and a panel reads it first.
@@ -477,6 +480,7 @@ In the frame realm: a sandboxed frame at a host of its own, loading the app's ow
 | `reads.subscribe(name, cb)` | the reads its manifest lists | the reads the captain agreed to |
 | `reads.subscribe("sql", query, cb)` | its manifest's views | the views the captain agreed to |
 | `store` | its slice | its slice, bound by the host - a panel names keys, never whose slice |
+| `attachments.open(id)` | a task attachment from its declared `tasks.attachments` read, on the captain's press | unavailable |
 | `invoke` | its `server.ts` actions | rejects: no server code runs |
 | `theme` | the shell's theme | the same, pushed over the bridge |
 | `cards` | its cards on the stack (`docs/ui-plugins.md`, "A panel's cards"), through the card actions, at the front only while its frame holds the captain's focus | the same |

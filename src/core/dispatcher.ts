@@ -1047,6 +1047,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:crew:counts": () => services.supervisor.facts.crewCounts(),
 
+    "inf:tasks:attachments": () => services.taskAttachments.feed(),
+    "inf:tasks:attachment-check": (id) => services.taskAttachments.check(id),
+    "inf:tasks:attachment-piece": (id, offset) => services.taskAttachments.piece(id, offset),
     "inf:tasks:board": (read) => services.taskProtocol.board(read),
 
     "inf:tasks:detail": (taskId, read) => namedFor(read, services.taskProtocol.detail(taskId)),

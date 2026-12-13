@@ -11,6 +11,10 @@ import { parseUsageReport } from "./usageReport";
  */
 
 const REPORT = readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8");
+const FIVE_HOUR_REPORT = readFileSync(
+  "tests/fixtures/antigravity/usage-report-five-hour.json",
+  "utf8",
+);
 const NOW = Date.parse("2026-11-12T05:40:00Z");
 
 describe("the Antigravity usage report", () => {
@@ -27,16 +31,10 @@ describe("the Antigravity usage report", () => {
   });
 
   it("reads the Gemini group's five-hour limit as the plan's five_hour window", () => {
-    // Intent: the captain's issue - the program's "5h" bucket was dropped. Real answer, trimmed.
-    const report = JSON.parse(REPORT);
-    report.command.data.groups[0].buckets.push({
-      id: "gemini-5h",
-      name: "Five Hour Limit Remaining",
-      window: "5h",
-      remaining_fraction: 0,
-      reset_time: "2026-12-13T22:41:54Z",
-    });
-    const windows = parseUsageReport(JSON.stringify(report), NOW);
+    // Intent: the five-hour limit the program reports as window "5h" was dropped.
+    // The fixture is the program's real answer from a Gemini account whose
+    // five-hour limit was spent.
+    const windows = parseUsageReport(FIVE_HOUR_REPORT, NOW);
 
     expect(windows?.map((w) => w.windowId)).toEqual(["seven_day", "five_hour"]);
     expect(windows?.[1]).toMatchObject({
@@ -49,7 +47,10 @@ describe("the Antigravity usage report", () => {
   it("reads a spent Gemini limit as refused", () => {
     const spent = REPORT.replace("0.9783080220222473", "0");
 
-    expect(parseUsageReport(spent, NOW)?.[0]).toMatchObject({ status: "rejected", utilization: 1 });
+    expect(parseUsageReport(spent, NOW)?.[0]).toMatchObject({
+      status: "rejected",
+      utilization: 1,
+    });
   });
 
   it("reads nothing from an answer that is not the usage report", () => {

@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
-import { readFile, stat } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { mkdtemp, readFile, rm, stat, truncate, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { cardFileId } from "@shared/cardFiles";
+import { PDF_VIEW_MAX_BYTES } from "@shared/viewableFiles";
 import { expect, it } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
 import { seedTask } from "../tasks/seedTask";
@@ -79,6 +83,55 @@ it("returns the newest 50 offered reports without their private file data", asyn
     );
   } finally {
     cards.dispose();
+  }
+});
+
+// The approved attachment feed must report files the viewer cannot show honestly.
+it("reports a PDF beyond the viewer size limit as unsupported", async () => {
+  const root = await mkdtemp(join(tmpdir(), "inf-attachment-large-"));
+  const { tasks, cardStore, make } = setup();
+  const cards = make();
+  try {
+    const path = join(root, "report.pdf");
+    await writeFile(path, await readFile("tests/fixtures/pdf/boiler-service-report.pdf"));
+    await truncate(path, PDF_VIEW_MAX_BYTES + 1);
+    const hash = createHash("sha256");
+    for await (const chunk of createReadStream(path)) hash.update(chunk);
+    const sha256 = hash.digest("hex");
+    seedTask(tasks, { id: "large-report", title: "Large service report", status: "idle" });
+    cards.emitCrewmateCard(
+      "large-report",
+      {
+        title: "Service report",
+        body: "<p>Report attached.</p>",
+        actions: [],
+        files: [
+          {
+            id: cardFileId("large-report", sha256),
+            name: "report.pdf",
+            bytes: PDF_VIEW_MAX_BYTES + 1,
+            sha256,
+            path,
+            kind: "pdf",
+          },
+        ],
+      },
+      "model",
+    );
+    cards.closeOut({ kind: "crewmate", taskId: "large-report" }, "report");
+    const offers = new TaskAttachmentOffers(
+      cardStore,
+      (id) => cards.shown(id),
+      (id) => tasks.get(id),
+      async () => "available",
+    );
+    const feed = new TaskAttachments((reference) => offers.lookup(reference)).feed(
+      await offers.list(),
+    );
+    expect(feed[0]?.viewability).toBe("unsupported");
+  } finally {
+    cards.dispose();
+    await rm(root, { recursive: true, force: true });
   }
 });
 

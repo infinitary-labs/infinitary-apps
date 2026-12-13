@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { matchesGlob, resolve } from "node:path";
+import { createRequire } from "node:module";
+import { dirname, join, matchesGlob, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { batchBase } from "./affected-phone.ts";
 import { checkCommands } from "./check.ts";
@@ -16,6 +17,26 @@ import {
 } from "./heavy-run-place.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
 import { rebaseRecheck, recordProof, workingTree } from "./rebase-recheck.ts";
+
+const require = createRequire(import.meta.url);
+
+/**
+ * Biome's CLI entry, started with `process.execPath`. Spawned as the bare name
+ * `pnpm` it never starts on Windows: the search path holds an extensionless
+ * shell script and a `.cmd`, and Node's spawn cannot launch either without a
+ * shell (INA-4).
+ */
+export function biomeBin(): string {
+  return require.resolve("@biomejs/biome/bin/biome");
+}
+
+/**
+ * ESLint's CLI entry, started with `process.execPath`, for the same reason as
+ * `biomeBin`.
+ */
+export function eslintBin(): string {
+  return join(dirname(require.resolve("eslint/package.json")), "bin", "eslint.js");
+}
 
 /**
  * The quick check a crewmate runs before every push (INF-2588's report, fix 1;
@@ -170,19 +191,38 @@ export interface Step {
  * them it checks, as it does for the whole-project Biome in `pnpm check`: its
  * `files.includes` and the languages it knows. A list of extensions here
  * dropped .mjs sources, so a formatting slip in one passed this
- * check and failed the pull request's (INF-3297).
+ * check and failed the pull request's (INF-3297). Starts Biome through Node on
+ * its package entry, not `pnpm exec`, so the step runs on Windows too (INA-4).
  */
 export function biomeStep(files: string[]): Step | undefined {
   if (!files.length) return undefined;
   return {
     label: "biome",
-    command: "pnpm",
+    command: process.execPath,
     args: [
-      "exec",
-      "biome",
+      biomeBin(),
       "check",
       "--no-errors-on-unmatched",
       "--files-ignore-unknown=true",
+      ...files,
+    ],
+  };
+}
+
+/**
+ * The adherence lint on the branch's changed renderer files. Starts ESLint
+ * through Node on its package entry, not `pnpm exec` (INA-4).
+ */
+export function adherenceStep(files: string[]): Step | undefined {
+  if (!files.length) return undefined;
+  return {
+    label: "adherence",
+    command: process.execPath,
+    args: [
+      eslintBin(),
+      "--config",
+      "eslint.adherence.config.mjs",
+      "--no-config-lookup",
       ...files,
     ],
   };
@@ -311,19 +351,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (scope === "full") {
       const biome = biomeStep(files);
       if (biome) steps.push(biome);
-      if (renderer.length)
-        steps.push({
-          label: "adherence",
-          command: "pnpm",
-          args: [
-            "exec",
-            "eslint",
-            "--config",
-            "eslint.adherence.config.mjs",
-            "--no-config-lookup",
-            ...renderer,
-          ],
-        });
+      const adherence = adherenceStep(renderer);
+      if (adherence) steps.push(adherence);
       for (const args of checkScripts(scripts.check ?? ""))
         steps.push({ label: args.join(" "), command: "node", args });
       // The pull request's first step. It reads commits, so it waits for the

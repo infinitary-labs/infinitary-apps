@@ -23,6 +23,7 @@ import {
 import {
   APPROVED,
   approved,
+  cleanFacts,
   gitRepo,
   KeptForge,
   REPAIRED,
@@ -1276,7 +1277,7 @@ describe("a merge the host's merge queue made after the app handed it over (INF-
 // Intent: the captain's "one guarded rebase path": a branch update the app made that was
 // interrupted is recorded on the existing kept attempt before the write, read back from the
 // branch after a restart without writing again, and the rebased version merges nothing.
-it("reads an interrupted branch update from the branch after a restart, writes it once, and merges nothing at the new version", async () => {
+it("reads an interrupted branch update from the branch after a restart, writes it once, and merges the new version only after its checks and an accepted repair", async () => {
   const REBASED = "9".repeat(40);
   let writes = 0;
   const rebase: LeasedRebase = async (input) => {
@@ -1300,13 +1301,22 @@ it("reads an interrupted branch update from the branch after a restart, writes i
   });
   await h.supervisor.disposeAll();
   const tasks = new TaskService({ db: h.db, strict: true });
-  const delivery = createChangeDelivery({ tasks, repos: h.repos, forgeFor: () => h.forge, rebase });
+  const resumed = fakeCrewmate();
+  const delivery = createChangeDelivery({
+    tasks,
+    repos: h.repos,
+    forgeFor: () => h.forge,
+    rebase,
+    validateRange: async () => {},
+    lineageFacts: async () => cleanFacts,
+  });
   const supervisor = reboot(
     { paths: h.paths, db: h.db, workspace: h.workspace },
-    vi.fn(async () => fakeCrewmate()),
+    vi.fn(async () => resumed),
     {
       repos: h.repos,
       tasks,
+      checkCi: (id) => delivery.checks.readForOffer(id),
       mergePullRequest: (id, guard, beforeDispatch) =>
         delivery.merges.merge(id, guard, beforeDispatch),
       mergeReview: (id, reviewId, guard) => delivery.reviews.mergeReview(id, reviewId, guard),
@@ -1340,5 +1350,51 @@ it("reads an interrupted branch update from the branch after a restart, writes i
   expect(kept()?.attempt).toBeUndefined();
   expect(writes).toBe(1);
   expect(h.forge.sends).toBe(0);
+  // The record of the update outlives its attempt: if the branch reads at the old version again
+  // and still behind, the same approval never sends the update a second time.
+  expect(kept()?.rebaseSent).toEqual([APPROVED]);
+  // The stop at the new version woke its crewmate; the runs below wait until its turn ends.
+  resumed.finishPrompt();
+  await tick();
+  h.forge.headSha = APPROVED;
+  await delivery.checks.readForOffer(h.taskId);
+  await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+  await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+  expect(writes).toBe(1);
+  expect(h.forge.sends).toBe(0);
+  // At the new version the checks pass, but the approval still covers the old one: nothing merges.
+  h.forge.headSha = REBASED;
+  h.forge.readiness = "clean";
+  h.forge.states = ["success"];
+  await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+  expect(h.forge.sends).toBe(0);
+  // The repair is accepted but the new version's checks have not passed: still nothing merges.
+  h.forge.states = ["pending"];
+  await delivery.checkTool.checkForCrew(h.taskId, {
+    conflictRepair: {
+      fromHead: APPROVED,
+      toHead: REBASED,
+      newBase: "mainmoved003",
+      impact: "none",
+      changedPaths: [],
+      evidence: "git range-diff shows the approved commit unchanged on the newer base",
+      validation: "pnpm test src/meter.test.ts at the rebased head",
+    },
+  });
+  // The declaration wakes the crewmate again; the merge waits until its turn ends.
+  resumed.finishPrompt();
+  await tick();
+  await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+  expect(h.forge.sends).toBe(0);
+  expect(kept()).toMatchObject({ status: "standing" });
+  // Both hold: exactly one merge, at the rebased version.
+  h.forge.states = ["success"];
+  await vi.waitFor(async () => {
+    await supervisor.settling.kept.runMergeAuthorization(h.taskId);
+    expect(kept()?.status).toBe("consumed");
+  });
+  expect(h.forge.sends).toBe(1);
+  expect(h.forge.merges).toEqual([REBASED]);
+  expect(writes).toBe(1);
   await supervisor.disposeAll();
 });

@@ -26,6 +26,8 @@ export function rebaseEligible(
     guard?.approval !== undefined &&
     guard.place !== undefined &&
     guard.head === head &&
+    // One update from a version under an approval, whatever the branch reads after it.
+    guard.rebaseSent !== true &&
     repoDir !== undefined &&
     pull.state === "open" &&
     !pull.merged &&

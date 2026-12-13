@@ -448,6 +448,13 @@ export type MergeAuthorization = {
     rebase?: { branch: string; to: string };
   };
   /**
+   * The versions the app updated the task's behind branch from under this
+   * approval, recorded with the attempt before the write and kept after the
+   * attempt is read back or cleared: a branch update goes out at most once
+   * from a version under one approval, whatever the branch reads afterwards.
+   */
+  rebaseSent?: string[];
+  /**
    * Merges sent under earlier approvals of the task's other pull requests,
    * or of this one, whose outcome was never read back, kept by pull request
    * through every approval that replaces them; a later approval of that pull

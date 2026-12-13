@@ -159,6 +159,8 @@ export type MergeGuard = {
   unresolved?: () => string | undefined;
   /** Where the approved pull request lives: what a read-back reads, never the selected project. */
   place?: { host: string; owner: string; name: string; origin?: string };
+  /** This approval already updated the branch from this version: it is never updated from it again. */
+  rebaseSent?: boolean;
   /** The dispatch token outlives its approval, so identity evidence follows that token. */
   markUnbound?: () => void;
   /**

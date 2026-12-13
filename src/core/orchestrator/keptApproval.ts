@@ -938,6 +938,7 @@ export class KeptApproval {
       unattended,
       approvedAt: authorization.at,
       place: authorization.target,
+      rebaseSent: authorization.rebaseSent?.includes(head) === true,
       unresolved: () =>
         this.unresolvedSend(taskId, authorization.target, sent)
           ? // i18n-exempt: served in the merge answer, stays English
@@ -1009,10 +1010,15 @@ export class KeptApproval {
           return "a new merge card is up";
         }
         if (mark) return undefined;
+        // Read from the approval as it stands now, not as this guard was made.
+        if (rebase && now.rebaseSent?.includes(dispatchHead))
+          // i18n-exempt: served in the merge answer, stays English
+          return "this approval already updated the branch from this version";
         sent = randomUUID();
         this.host.tasks.delivery.recordPermissionRecords(taskId, {
           mergeAuthorization: {
             ...now,
+            ...(rebase ? { rebaseSent: [...(now.rebaseSent ?? []), dispatchHead] } : {}),
             attempt: {
               token: sent,
               head: dispatchHead,

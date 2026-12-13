@@ -15,7 +15,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "ff78e25c6348225f"
   "#files-a-panel-shows":
-    "73d84040cb4bd861"
+    "5f153341415772d9"
   "#panels-from-your-projects":
     "ea85538008423599"
   "#turn-your-panels-off":
@@ -145,6 +145,7 @@ Sus copias se van cuando quitas el panel.
 En tu iPhone o iPad, el archivo se abre en el visor de tu teléfono, como [los archivos de una tarjeta](/es/iphone-and-ipad/#open-a-cards-files).
 En tu computadora, un panel personal también puede listar los archivos que tu tripulación ofreció en tarjetas de tareas y abrirlos cuando pulses.
 Infinitary comprueba el archivo ofrecido y su copia completa antes de abrirlo.
+Si el visor no puede mostrar un archivo, muestra su nombre y tamaño con un botón **Guardar**.
 
 ## Paneles de tus proyectos {#panels-from-your-projects}
 

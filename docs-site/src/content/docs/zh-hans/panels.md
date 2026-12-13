@@ -15,7 +15,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "ff78e25c6348225f"
   "#files-a-panel-shows":
-    "73d84040cb4bd861"
+    "5f153341415772d9"
   "#panels-from-your-projects":
     "ea85538008423599"
   "#turn-your-panels-off":
@@ -145,6 +145,7 @@ Infinitary 会先问你：“**移除**”会把面板连同它保存的数据�
 在 iPhone 或 iPad 上，文件会改在手机自带的查看器中打开，和[卡片上的文件](/zh-hans/iphone-and-ipad/#open-a-cards-files)一样。
 在电脑上，个人面板也可以列出船员在任务卡片上提供的文件，并在你点击时打开。
 Infinitary 会在打开前检查提供的文件及其完整副本。
+如果查看器无法显示文件，它会显示文件名、大小和 **保存** 按钮。
 
 ## 来自你的项目的面板 {#panels-from-your-projects}
 

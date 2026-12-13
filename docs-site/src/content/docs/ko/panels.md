@@ -15,7 +15,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "ff78e25c6348225f"
   "#files-a-panel-shows":
-    "73d84040cb4bd861"
+    "5f153341415772d9"
   "#panels-from-your-projects":
     "ea85538008423599"
   "#turn-your-panels-off":
@@ -145,6 +145,7 @@ PDF는 화살표 키와 + 또는 -로 페이지를 넘기고 확대하며, 동�
 iPhone이나 iPad에서는 [카드의 파일](/ko/iphone-and-ipad/#open-a-cards-files)처럼 파일이 휴대폰의 뷰어에서 열려요.
 컴퓨터에서는 개인 패널에 선원들이 작업 카드에서 제공한 파일을 나열하고 눌러서 열 수도 있어요.
 Infinitary는 파일을 열기 전에 제공된 파일과 완전한 사본을 확인해요.
+뷰어에서 파일을 표시할 수 없으면 파일 이름과 크기, **저장** 버튼이 표시돼요.
 
 ## 내 프로젝트에서 온 패널 {#panels-from-your-projects}
 

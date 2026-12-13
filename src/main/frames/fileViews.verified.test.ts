@@ -7,6 +7,50 @@ import { expect, it } from "vitest";
 import { FileViews } from "./fileViews";
 import { bytesHash } from "./frameMounts";
 
+// The captain chose a Save-only viewer for an attachment the viewer cannot draw.
+it("returns Save-only metadata only after verifying an offered archive", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "inf-file-view-archive-"));
+  try {
+    const original = await readFile("tests/fixtures/forge/measurement.zip");
+    const sha256 = createHash("sha256").update(original).digest("hex");
+    let bytes = original;
+    let offered = true;
+    const views = new FileViews(
+      async () => {
+        throw new Error("No card file");
+      },
+      () => ({ "viewer/view.mjs": bytesHash(Buffer.from("viewer")) }),
+      undefined,
+      undefined,
+      join(dir, "staged"),
+      async (_id, offset) => ({
+        name: "measurement.zip",
+        bytes: original.length,
+        sha256,
+        offset,
+        data: bytes.subarray(offset, offset + CARD_FILE_PIECE_BYTES).toString("base64"),
+      }),
+      async () => offered,
+    );
+    expect(await views.openAttachment("attachment")).toEqual({
+      saveOnly: true,
+      name: "measurement.zip",
+      bytes: original.length,
+      reason: "not-viewable",
+    });
+    expect(await readdir(join(dir, "staged"))).toEqual([]);
+    offered = false;
+    expect(await views.openAttachment("attachment")).toEqual({ refused: "unreadable" });
+    offered = true;
+    bytes = Buffer.from(original);
+    bytes[bytes.length - 1] = (bytes[bytes.length - 1] ?? 0) ^ 1;
+    expect(await views.openAttachment("attachment")).toEqual({ refused: "unreadable" });
+    expect(await readdir(join(dir, "staged"))).toEqual([]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 // The captain asked that a panel open only the verified task attachment.
 it("refuses a changed kept copy and serves the checked copy after the source changes", async () => {
   const dir = await mkdtemp(join(tmpdir(), "inf-file-view-"));
@@ -50,7 +94,8 @@ it("refuses a changed kept copy and serves the checked copy after the source cha
     await writeFile(source, original);
     const result = await views.openAttachment("attachment");
     expect(result).toMatchObject({ kind: "pdf", name: "report.pdf" });
-    if ("refused" in result) throw new Error("The verified report did not open");
+    if ("refused" in result || "saveOnly" in result)
+      throw new Error("The verified report did not open");
     await writeFile(source, changed);
     const [folder] = await readdir(join(dir, "staged"));
     if (!folder) throw new Error("The verified copy was not kept");

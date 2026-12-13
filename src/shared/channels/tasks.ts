@@ -8,7 +8,7 @@ import {
 } from "../crewTranscript";
 import { crewCountsSchema } from "../events";
 import { feedLineSchema } from "../feed";
-import { fileViewAnswerSchema } from "../fileViewer";
+import { attachmentViewAnswerSchema } from "../fileViewer";
 import { panelReadSchema } from "../panelSignIns";
 import {
   privateSiteChangeSchema,
@@ -56,7 +56,7 @@ export const taskChannels = {
     effect: "change",
     surface: "host",
     request: z.tuple([z.string().regex(/^[a-f0-9]{32}$/)]),
-    response: fileViewAnswerSchema,
+    response: attachmentViewAnswerSchema,
   },
   "inf:tasks:attachment-check": {
     effect: "read",

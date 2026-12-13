@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { armWatchdog, isFreezeRecorderEnabled } from "../core/freeze/watchdog";
 import { hostPlatform } from "../core/platform";
+import { startWithoutCopying } from "../core/programStart";
 import { trustComputerRootsInBackground } from "../core/trustedRoots";
 import { appExecutable } from "./appExecutable";
 import { compileCacheBuild, startCompileCache } from "./compileCache";
@@ -46,6 +47,10 @@ installMainProcessErrorHandlers();
 // loaded later listens for its signal (./faultSignals.ts): a listener would
 // freeze it at full processor use instead.
 keepFaultSignalsFatal();
+
+// On Linux a program started with a fork holds the main thread longer the more
+// memory the app has, so git and GitHub CLI start without one from here on.
+if (hostPlatform() === "linux") await startWithoutCopying();
 
 // Every mode below, the app, its windowless run and the work mode included,
 // makes its TLS contexts after this line, and each reads the default when it

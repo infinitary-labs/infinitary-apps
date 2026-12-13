@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "linux-git-without-pauses",
+      "kind": "fix",
+      "area": "other",
+      "title": "Infinitary on Linux pauses far less when it starts git",
+      "body": "On a Linux computer, Infinitary stood still for a moment whenever it started git or GitHub CLI, and longer the more memory it used. It now starts them in a way that pauses it much less, however much memory it uses. On a computer that does not allow this, the pause stays as it was. It also starts git far less often while your projects' main branches stay where they are.",
+      "noPicture": "Nothing on screen looks different; only the pauses are shorter.",
+      "noDocsSite": "No docs site page describes how Infinitary starts git or how often it looks at a project's main branch.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

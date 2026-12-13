@@ -1,7 +1,7 @@
-import { execFile } from "node:child_process";
 import { settingFrom } from "@shared/envSettings";
 import { hostEnv } from "../hostEnv";
 import { keptProgramLookup } from "../userBin";
+import { runGitProcess } from "../workspace/gitProcess";
 
 /**
  * GitHub CLI's own sign-in, for a person whose organization blocks
@@ -50,39 +50,37 @@ export function isGitHubCliPath(path: string): boolean {
 /** A token GitHub CLI prints: one line of letters, digits and underscores, as GitHub issues them. */
 const TOKEN = /^[A-Za-z0-9_]{1,1024}$/;
 
-export function readGitHubCliToken(
+export async function readGitHubCliToken(
   program: string,
   host: string,
   env: NodeJS.ProcessEnv = hostEnv(),
 ): Promise<GitHubCliToken> {
-  return new Promise((resolve) => {
-    execFile(
-      program,
-      ["auth", "token", "--hostname", host],
-      { timeout: GITHUB_CLI_TIMEOUT_MS, env, windowsHide: true },
-      (error, stdout, stderr) => {
-        if (error) {
-          const code = (error as NodeJS.ErrnoException).code;
-          if (code === "ENOENT" || code === "EACCES") {
-            resolve({ problem: "missing", reason: `GitHub CLI was not found at ${program}` });
-          } else if ((error as { killed?: boolean }).killed) {
-            resolve({ problem: "failed", reason: "GitHub CLI did not answer in time" });
-          } else if (/no oauth token|not logged in/i.test(String(stderr))) {
-            resolve({ problem: "none", reason: `GitHub CLI holds no sign-in for ${host}` });
-          } else {
-            resolve({ problem: "failed", reason: `GitHub CLI exited with ${String(code)}` });
-          }
-          return;
-        }
-        const token = String(stdout).trim();
-        resolve(
-          TOKEN.test(token)
-            ? { token }
-            : { problem: "none", reason: `GitHub CLI holds no sign-in for ${host}` },
-        );
-      },
-    );
-  });
+  let printed: string;
+  try {
+    printed = await runGitProcess(program, ["auth", "token", "--hostname", host], {
+      env,
+      maxBuffer: 1024 * 1024,
+      timeoutMs: GITHUB_CLI_TIMEOUT_MS,
+      // What it started may be asking the person, as for a Keychain item on a
+      // Mac: that question stays open for them.
+      stopAlone: true,
+    });
+  } catch (error) {
+    const { code, killed, stderr } = error as NodeJS.ErrnoException & {
+      killed?: boolean;
+      stderr?: string;
+    };
+    if (code === "ENOENT" || code === "EACCES")
+      return { problem: "missing", reason: `GitHub CLI was not found at ${program}` };
+    if (killed) return { problem: "failed", reason: "GitHub CLI did not answer in time" };
+    if (/no oauth token|not logged in/i.test(String(stderr)))
+      return { problem: "none", reason: `GitHub CLI holds no sign-in for ${host}` };
+    return { problem: "failed", reason: `GitHub CLI exited with ${String(code)}` };
+  }
+  const token = printed.trim();
+  return TOKEN.test(token)
+    ? { token }
+    : { problem: "none", reason: `GitHub CLI holds no sign-in for ${host}` };
 }
 
 /**

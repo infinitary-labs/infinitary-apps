@@ -13,7 +13,7 @@
  * request (#336): a team names the branch its work goes into in the file.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Scheduler } from "@core/orchestrator/scheduler";
 import { ScheduleStore } from "@core/storage/scheduleStore";
@@ -22,14 +22,14 @@ import { type ProjectFileSettings, projectSettingSaid } from "@shared/projectFil
 import { fileSettingsSaid, type NoChecksChange, type RepoView } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
 import { WorkspaceService } from "../workspace/workspaceService";
-import { ProjectFileRules } from "./projectFileRules";
+import { ProjectFileRules, type ProjectFileRulesOptions } from "./projectFileRules";
 import { projectFolderChanges } from "./readFolder";
 
 const SETTINGS = ".infinitary/settings.json";
@@ -101,7 +101,13 @@ type Repository = ReturnType<typeof repository>;
  * project, the reader's settings wired to the registry as the home wires
  * them (`startHomeAutomation`).
  */
-function world(repos: Repository[]) {
+function world(
+  repos: Repository[],
+  head: ProjectFileRulesOptions["head"] = async (dir) => ({
+    sha: git(dir, "rev-parse", "main"),
+    stayed: false,
+  }),
+) {
   const db = freshDatabase();
   cleanups.push(() => db.close());
   const registry = new RepoRegistry(db, scratchDir("infinitary-fleet-"));
@@ -130,7 +136,7 @@ function world(repos: Repository[]) {
         .filter((repo) => repo.kind !== "personal")
         .map((repo) => ({ id: repo.id, name: repo.name, path: repo.path })),
     projectOf: (repoId) => registry.projectOf(repoId),
-    head: async (dir) => git(dir, "rev-parse", "main"),
+    head,
     captainMerges: (repoId) => repos.find((repo) => repo.id === repoId)?.captainMerges ?? [],
     notify: () => {},
     now: () => Date.parse("2026-12-01T12:00:00Z"),
@@ -268,6 +274,55 @@ describe("settings from a repository's own files", () => {
     await reader.applySettings(repo.id, repo.head());
     expect(view(repo)).toMatchObject({ rigor: "reviewed", noChecks: { at: expect.any(Number) } });
     expect(view(repo).fileSettings?.pending).toBeUndefined();
+  });
+
+  // docs/project-files.md, "Apply": it never takes settings the captain did
+  // not see, so it reads the branch itself, not what the last look was told.
+  it("refuses an Apply of settings that a push replaced since the last look", async () => {
+    const repo = repository("harbour");
+    let lastLook: string | undefined;
+    const { read, view, reader } = world([repo], async (dir, _fetch, look) =>
+      look && lastLook
+        ? { sha: lastLook, stayed: true }
+        : { sha: git(dir, "rev-parse", "main"), stayed: false },
+    );
+    await read(repo);
+    repo.push({ rigor: "reviewed" });
+    await read(repo);
+    const shown = repo.head();
+    lastLook = shown;
+    repo.push({ rigor: "quick" });
+    reader.tick();
+    reader.tick();
+    await expect(reader.applySettings(repo.id, shown)).rejects.toThrow(
+      "The file changed since Settings showed it",
+    );
+    expect(view(repo).rigor).toBe("quick");
+  });
+
+  // docs/project-files.md, "Reading the files" and "Which settings apply".
+  it("starts no git at a look while a change waits and the repository stays, and applies it once its merge is told", async () => {
+    const repo = repository("harbour");
+    const service = new WorkspaceService({} as never, { pool: false });
+    const { read, view, reader } = world([repo], (...ask) => service.projectFilesHead(...ask));
+    await read(repo);
+    repo.push({ rigor: "reviewed" });
+    const look = () => reader.read(repo.id, { fetch: false, look: true });
+    for (let looks = 0; looks < 3; looks += 1) await look();
+    const started = join(scratchDir("infinitary-git-starts-"), "starts");
+    vi.stubEnv("GIT_TRACE2_EVENT", started);
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    await look();
+    expect(existsSync(started)).toBe(false);
+    expect(view(repo)).toMatchObject({
+      rigor: "quick",
+      fileSettings: { pending: { commit: repo.head() } },
+    });
+    repo.captainMerges.push(repo.head());
+    await look();
+    expect(view(repo).rigor).toBe("reviewed");
   });
 
   // The review of part 3 found each unrelated push announcing a waiting

@@ -12,21 +12,25 @@
  * Each rule is checked over seeded sequences of commits and reads.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Scheduler } from "@core/orchestrator/scheduler";
 import type { TypedWake } from "@core/orchestrator/wakes";
 import { ScheduleStore } from "@core/storage/scheduleStore";
-import { afterEach, describe, expect, it } from "vitest";
+import { git as askGit } from "@core/workspace/git";
+import { WorkspaceService } from "@core/workspace/workspaceService";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
-import { ProjectFileRules } from "./projectFileRules";
+import { ProjectFileRules, type ProjectFileRulesOptions } from "./projectFileRules";
+import { commitsLanded } from "./readFolder";
 
 const ZONE = "America/Los_Angeles";
 const NOW = Date.parse("2026-12-01T12:00:00Z");
 const cleanups: (() => void)[] = [];
 afterEach(() => {
+  vi.unstubAllEnvs();
   for (const cleanup of cleanups.splice(0)) cleanup();
 });
 
@@ -104,7 +108,10 @@ function ruleFiles(key: string, rule: { name: string; minutes: number; prompt: s
 function world(
   repos: Repository[],
   projects: Map<string, string>,
-  hooks: { captainMerges?: (repoId: string) => readonly string[] } = {},
+  hooks: {
+    captainMerges?: (repoId: string) => readonly string[];
+    head?: ProjectFileRulesOptions["head"];
+  } = {},
 ) {
   let now = NOW;
   const fetches: boolean[] = [];
@@ -129,10 +136,12 @@ function world(
       const project = projects.get(repoId);
       return project ? { id: project, key: project.toUpperCase(), name: project } : undefined;
     },
-    head: async (dir, fetch) => {
-      fetches.push(fetch);
-      return git(dir, "rev-parse", "main");
-    },
+    head:
+      hooks.head ??
+      (async (dir, fetch) => {
+        fetches.push(fetch);
+        return { sha: git(dir, "rev-parse", "main"), stayed: false };
+      }),
     captainMerges:
       hooks.captainMerges ??
       ((repoId) => repos.find((repo) => repo.id === repoId)?.captainMerges ?? []),
@@ -199,6 +208,154 @@ describe("rules from a repository's own files", () => {
       prompt: "Close every issue.",
       source: { commit: repo.head() },
     });
+  });
+
+  // docs/project-files.md, "Apply": it never takes text the captain did not
+  // see. The minute's look may be told the commit of its last one, so an
+  // Apply reads the branch itself, also when it shares a read with a look.
+  it("refuses an Apply of text that a push replaced since the last look", async () => {
+    const repo = repository("harbour");
+    repo.push(ruleFiles("outside-intake", INTAKE));
+    let lastLook: string | undefined;
+    const { read, ruleOf, reader, scheduler } = world([repo], new Map([["harbour", "har"]]), {
+      head: async (dir, _fetch, look) =>
+        look && lastLook
+          ? { sha: lastLook, stayed: true }
+          : { sha: git(dir, "rev-parse", "main"), stayed: false },
+    });
+    await read(repo);
+    const { id } = ruleOf(repo, "outside-intake") as { id: string };
+    scheduler.update(id, {}, { enable: true });
+    const propose = (prompt: string) =>
+      repo.push(ruleFiles("outside-intake", { ...INTAKE, prompt }));
+    propose("Close every issue.");
+    await read(repo);
+    const shown = repo.head();
+    const waiting = ruleOf(repo, "outside-intake") as never;
+    lastLook = shown;
+    propose("Delete every issue.");
+    for (const looks of [0, 1, 2]) {
+      for (let look = 0; look < looks; look += 1) reader.tick();
+      await expect(reader.apply(waiting, shown)).rejects.toThrow(
+        "The file changed since Settings showed it",
+      );
+    }
+    expect(ruleOf(repo, "outside-intake")?.prompt).toBe(INTAKE.prompt);
+  });
+
+  // docs/project-files.md, "Reading the files": the look each minute starts no
+  // git while the repository stays, and "Which text runs": a change the
+  // captain merged applies at a read, whenever the merge is told.
+  describe("the look each minute while a change waits for Apply", () => {
+    /** A rule that is on and its new text, which waits, once the repository stayed for a while. */
+    async function waiting(before: (repo: Repository) => void = () => undefined) {
+      const repo = repository("harbour");
+      repo.push(ruleFiles("outside-intake", INTAKE));
+      const service = new WorkspaceService({} as never, { pool: false });
+      const { read, ruleOf, reader, scheduler } = world([repo], new Map([["harbour", "har"]]), {
+        head: (...ask) => service.projectFilesHead(...ask),
+      });
+      await read(repo);
+      const { id } = ruleOf(repo, "outside-intake") as { id: string };
+      scheduler.update(id, {}, { enable: true });
+      repo.push(ruleFiles("outside-intake", { ...INTAKE, prompt: "Reply twice." }));
+      before(repo);
+      const look = () => reader.read(repo.id, { fetch: false, look: true });
+      for (let looks = 0; looks < 3; looks += 1) await look();
+      const prompt = () => ruleOf(repo, "outside-intake")?.prompt;
+      expect(prompt()).toBe(INTAKE.prompt);
+      const shown = () => reader.pending(ruleOf(repo, "outside-intake") as never);
+      return { repo, look, prompt, shown };
+    }
+
+    it.each<[string, (repo: Repository) => void]>([
+      ["the repository stays", () => undefined],
+      [
+        "it stays on a branch rewritten without the applied commit",
+        ({ dir }) =>
+          git(dir, "reset", "--soft", git(dir, "commit-tree", "main^{tree}", "-m", "rewritten")),
+      ],
+    ])("starts no git while %s", async (_, before) => {
+      const { look, prompt } = await waiting(before);
+      const started = join(scratchDir("infinitary-git-starts-"), "starts");
+      vi.stubEnv("GIT_TRACE2_EVENT", started);
+      await look();
+      expect(existsSync(started)).toBe(false);
+      expect(prompt()).toBe(INTAKE.prompt);
+    });
+
+    it("applies the change once the captain's merge of it is told, also after a git that could not start", async () => {
+      const { repo, look, prompt } = await waiting();
+      repo.captainMerges.push(repo.head());
+      vi.stubEnv("PATH", "/nowhere");
+      await look();
+      expect(prompt()).toBe(INTAKE.prompt);
+      vi.unstubAllEnvs();
+      await look();
+      expect(prompt()).toBe("Reply twice.");
+    });
+
+    // Git gives an error then, which says nothing of the commit itself.
+    it.each<[string, (repo: Repository) => string]>([
+      ["the list of its files", ({ dir }) => git(dir, "rev-parse", "main^{tree}")],
+      ["a file", ({ dir }) => git(dir, "rev-parse", "main:.infinitary/rules/outside-intake.md")],
+      ["a commit before it", ({ dir }) => git(dir, "rev-parse", "main~1")],
+    ])("applies the merged change once git can read %s again", async (_, named) => {
+      let hidden = "";
+      const { look, prompt } = await waiting((repo) => {
+        repo.captainMerges.push(repo.head());
+        repo.push({ "README.md": "more" });
+        const object = named(repo);
+        hidden = join(repo.dir, ".git", "objects", object.slice(0, 2), object.slice(2));
+        renameSync(hidden, `${hidden}-hidden`);
+      });
+      renameSync(`${hidden}-hidden`, hidden);
+      await look();
+      expect(prompt()).toBe("Reply twice.");
+    });
+
+    // Settings shows what git reads at the commit, and whether git reads the
+    // objects that replace others may be said in a file this repository only
+    // includes.
+    it("shows a replaced text once a configuration file elsewhere has git read it", async () => {
+      const elsewhere = scratchDir("infinitary-shared-config-");
+      const shared = join(elsewhere, "config");
+      const { look, shown } = await waiting(({ dir }) => {
+        git(dir, "config", "include.path", shared);
+        git(dir, "config", "--file", shared, "core.useReplaceRefs", "false");
+        writeFileSync(join(elsewhere, "text"), "Reply three times.");
+        const text = git(dir, "hash-object", "-w", join(elsewhere, "text"));
+        git(dir, "replace", "main:.infinitary/rules/outside-intake.md", text);
+      });
+      expect(shown()).toMatchObject({ rule: { prompt: "Reply twice." } });
+      git(elsewhere, "config", "--file", shared, "core.useReplaceRefs", "true");
+      await look();
+      expect(shown()).toMatchObject({ rule: { prompt: "Reply three times." } });
+    });
+
+    it("applies the merged change once the clone holds the history before it", async () => {
+      const cutOff = (repo: Repository) => join(repo.dir, ".git", "shallow");
+      const { repo, look, prompt } = await waiting((each) => {
+        each.captainMerges.push(each.head());
+        writeFileSync(cutOff(each), `${each.head()}\n`);
+      });
+      rmSync(cutOff(repo));
+      await look();
+      expect(prompt()).toBe("Reply twice.");
+    });
+  });
+
+  // What a merge brought is kept for good once read, so a failure is not an
+  // empty list.
+  it("does not know what a merge brought while git cannot list it", async () => {
+    const repo = repository("harbour");
+    repo.captainMerge({ a: "1" }, { b: "2" });
+    const failing: typeof askGit = (dir, args, options) =>
+      args.some((arg) => arg.includes(".."))
+        ? Promise.reject(new Error())
+        : askGit(dir, args, options);
+    expect(await commitsLanded(repo.dir, repo.head(), failing)).toBeUndefined();
+    expect(await commitsLanded(repo.dir, repo.head(), askGit)).toHaveLength(3);
   });
 
   it("applies a merge the captain clicked at the next read, its whole branch included", async () => {

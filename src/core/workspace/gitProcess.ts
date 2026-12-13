@@ -1,15 +1,18 @@
-import { spawn } from "node:child_process";
 import { hostPlatform } from "../platform";
+import { startProgram } from "../programStart";
 
 /**
- * One git process the host runs (`git.ts`), and its output: the whole of
- * stdout, at most `maxBuffer` bytes a stream. A failure carries `stdout`,
- * `stderr`, `cmd`, the exit `code`, the `signal` that ended it and
- * `killed` once the time limit stopped it, as `execFile`'s did; an abort
- * rejects with an `AbortError`.
+ * One git process the host runs (`git.ts`), or GitHub CLI asked for git's
+ * sign-in (`githubCli.ts`), and its output: the whole of stdout, at most
+ * `maxBuffer` bytes a stream. A failure carries `stdout`, `stderr`, `cmd`,
+ * the exit `code`, the `signal` that ended it and `killed` once the time
+ * limit stopped it, as `execFile`'s did; an abort rejects with an
+ * `AbortError`.
  *
  * A run that can be stopped - a time limit or an abort signal - leads a
- * process group of its own, and a stop ends the whole group. Git starts
+ * process group of its own, and a stop ends the whole group, except where
+ * `stopAlone` asks otherwise, or git ended before and only a helper holds its
+ * output: that stop ends the run alone, with what git said. Git starts
  * its remote helpers as its own children: `git remote-http` and the
  * `git-remote-http` under it for an http origin, `ssh` for an ssh one.
  * Stopping git alone left them running with no parent, holding the host's
@@ -26,29 +29,35 @@ export function runGitProcess(
     maxBuffer: number;
     timeoutMs?: number;
     signal?: AbortSignal;
+    /** The run leads no group, and a stop ends it alone, not what it started. */
+    stopAlone?: boolean;
   },
 ): Promise<string> {
-  const { maxBuffer, timeoutMs, signal } = options;
+  const { maxBuffer, timeoutMs, signal, stopAlone = false } = options;
   const cmd = [file, ...args].join(" ");
-  const ownGroup = (Boolean(timeoutMs) || signal !== undefined) && hostPlatform() !== "win32";
+  const stoppable = Boolean(timeoutMs) || signal !== undefined;
+  const ownGroup = stoppable && !stopAlone && hostPlatform() !== "win32";
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(Object.assign(abortError(signal), { cmd, stdout: "", stderr: "" }));
       return;
     }
-    const child = spawn(file, args, { env: options.env, detached: ownGroup });
+    const child = startProgram(file, args, { env: options.env, detached: ownGroup });
     const output = { stdout: [] as Buffer[], stderr: [] as Buffer[] };
     const bytes = { stdout: 0, stderr: 0 };
     let failure: Error | undefined;
     let killed = false;
     let settled = false;
     const stop = (why?: Error): void => {
-      if (killed || child.exitCode !== null || child.signalCode !== null) return;
+      if (killed) return;
       killed = true;
       failure ??= why;
-      // Its helpers hold these pipes too: the run ends when git does.
-      child.stdout.destroy();
-      child.stderr.destroy();
+      // Its helpers hold these pipes too: the run ends when git does, or now
+      // where a helper outlived it.
+      child.stdout?.destroy();
+      child.stderr?.destroy();
+      // With none of its group left, the number may be another program's.
+      if (child.exitCode !== null || child.signalCode !== null) return;
       try {
         if (ownGroup && child.pid !== undefined) process.kill(-child.pid, "SIGTERM");
         else child.kill("SIGTERM");
@@ -80,7 +89,7 @@ export function runGitProcess(
       reject(Object.assign(error, { cmd, stdout, stderr }));
     };
     for (const stream of ["stdout", "stderr"] as const) {
-      child[stream].on("data", (chunk: Buffer) => {
+      child[stream]?.on("data", (chunk: Buffer) => {
         const room = maxBuffer - bytes[stream];
         bytes[stream] += chunk.length;
         output[stream].push(chunk.length > room ? chunk.subarray(0, Math.max(room, 0)) : chunk);
@@ -93,12 +102,21 @@ export function runGitProcess(
     }
     child.on("error", (caught) => {
       failure ??= caught;
-      child.stdout.destroy();
-      child.stderr.destroy();
+      child.stdout?.destroy();
+      child.stderr?.destroy();
       settle(null, null);
     });
     child.once("close", settle);
   });
+}
+
+/**
+ * Whether a failed run is git's plain no, which it gives with exit code 1. It
+ * can end with the same code where it could not read a commit, and then names
+ * that error.
+ */
+export function saidNo(failure: { code?: unknown; stderr?: string }): boolean {
+  return failure.code === 1 && !failure.stderr;
 }
 
 function abortError(signal: AbortSignal): Error {

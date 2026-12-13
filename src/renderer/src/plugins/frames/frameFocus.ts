@@ -314,7 +314,10 @@ export function whenFrameHeld(
 }
 
 export async function takeFrameGesture(frame: () => HTMLIFrameElement | null): Promise<boolean> {
-  return (await frameHoldsFocus(frame)) && takeGesture();
+  const element = frame();
+  if (!element || !(await frameHoldsFocus(() => element)) || frame() !== element) return false;
+  if (!(await chromiumFocusIn(element)) || frame() !== element) return false;
+  return takeGesture();
 }
 
 async function chromiumFocusIn(frame: HTMLIFrameElement | null): Promise<boolean> {

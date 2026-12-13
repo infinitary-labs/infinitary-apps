@@ -494,6 +494,43 @@ window.testGestureGate = { guardFrameActivation, frameHoldsFocus, takeFrameGestu
       { name: "gesture-a", accepted: false },
       { name: "gesture-a", accepted: false },
     ]);
+    await app.evaluate(async ({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find(
+        (item) => item.getTitle() === "Gesture gate fixture",
+      );
+      if (!window) throw new Error("The gesture fixture window did not open");
+      const main = window.webContents.mainFrame;
+      await main.executeJavaScript("window.testGestureResults = []", false);
+      const a = main.framesInSubtree.find((frame) => frame.name === "gesture-a");
+      if (!a) throw new Error("The first frame did not load");
+      await a.executeJavaScript(
+        `let sent = 0; const timer = setInterval(() => { parent.postMessage('test-attachment-open', '*'); if (++sent === 100) clearInterval(timer); }, 5)`,
+        false,
+      );
+    });
+    await page.mouse.move(40, 190, { steps: 20 });
+    await expect
+      .poll(() => frameBState("document.querySelector('button').matches(':hover')"))
+      .toBe(true);
+    await page.mouse.click(40, 190);
+    await expect.poll(async () => (await results()).length).toBe(100);
+    expect(await results()).toEqual(
+      Array.from({ length: 100 }, () => ({ name: "gesture-a", accepted: false })),
+    );
+    await app.evaluate(async ({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find(
+        (item) => item.getTitle() === "Gesture gate fixture",
+      );
+      if (!window) throw new Error("The gesture fixture window did not open");
+      const b = window.webContents.mainFrame.framesInSubtree.find(
+        (frame) => frame.name === "gesture-b",
+      );
+      if (!b) throw new Error("The second frame did not load");
+      await b.executeJavaScript("parent.postMessage('test-attachment-open', '*')", false);
+    });
+    await expect
+      .poll(async () => (await results()).at(-1))
+      .toEqual({ name: "gesture-b", accepted: true });
   } finally {
     await launched.close();
   }

@@ -192,6 +192,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "focus-recovery.spec.ts",
       "card-task-keys.spec.ts",
       "panel-gesture.spec.ts",
+      "panel-focus-gates.spec.ts",
       "panel-settings-change.spec.ts",
       "panel-kept-files.spec.ts",
       "row-press-card-appears.spec.ts",

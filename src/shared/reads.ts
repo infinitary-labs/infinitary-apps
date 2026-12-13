@@ -472,6 +472,14 @@ export const readCatalog = {
   // lands (P4: the now panel paints a row within one coalescing window of
   // the write) rather than re-reading on every task event; a detail
   // re-reads only when ITS task changes or gains a timeline event.
+  "tasks.attachments": entry({
+    channel: "inf:tasks:attachments",
+    args: noArgs,
+    toRequest: () => [],
+    invalidate: { pushes: ["inf:cards", "inf:tasks", "inf:tasks:delta"], pollMs: 60_000 },
+    // i18n-exempt: This read description is served to panel authors and agents.
+    description: "Recent captain-facing task attachments, without paths or file contents.",
+  }),
   "tasks.board": entry({
     channel: "inf:tasks:board",
     // `closed: false` asks for the board without its closed rows: a reader

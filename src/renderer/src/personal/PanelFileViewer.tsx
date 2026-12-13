@@ -4,24 +4,12 @@ import { cardFileNotSavedWords, cardFileSavedWords } from "../cards/cardFileWord
 import { FileViewer } from "../cards/FileViewer";
 import { giveFocusBack } from "../plugins/frames/frameFocus";
 
-/**
- * A file a panel's server kept, shown in the app's own viewer
- * (docs/personal-panels.md, "Files a panel shows"): a page of the panel asks
- * with `props.files.show(id)`, which opens it here only from the captain's
- * own click or key in that page (`framePanelActions`). The panel's frame
- * never loads the file: the viewer reads it through the core, from that
- * panel's own kept files alone. The view opens before anything shows, so a
- * file the panel does not keep shows nothing at all. One file shows at a
- * time; Close gives focus back to the frame that asked.
- */
-
 type Showing = {
-  panel: string;
   fileId: string;
   view: FileView;
   frame: HTMLIFrameElement | null;
   seq: number;
-};
+} & ({ source: "panel"; panel: string } | { source: "attachment" });
 
 let showing: Showing | null = null;
 let shown = 0;
@@ -44,7 +32,18 @@ export async function showPanelFile(
   const view = await window.infinitary.plugins.viewKeptFile(panel, fileId);
   if ("refused" in view) return false;
   shown += 1;
-  set({ panel, fileId, view, frame, seq: shown });
+  set({ source: "panel", panel, fileId, view, frame, seq: shown });
+  return true;
+}
+
+export async function showTaskAttachment(
+  fileId: string,
+  frame: HTMLIFrameElement | null,
+): Promise<boolean> {
+  const view = await window.infinitary.tasks.viewAttachment(fileId);
+  if ("refused" in view) return false;
+  shown += 1;
+  set({ source: "attachment", fileId, view, frame, seq: shown });
   return true;
 }
 
@@ -72,7 +71,7 @@ export function PanelFileViewer() {
 function ShownFile({ showing: current }: { showing: Showing }) {
   const [saving, setSaving] = useState(false);
   const [saveLine, setSaveLine] = useState<string | undefined>(undefined);
-  const { panel, fileId, view, frame } = current;
+  const { fileId, view, frame } = current;
   const { name } = view;
   return (
     <FileViewer
@@ -83,8 +82,11 @@ function ShownFile({ showing: current }: { showing: Showing }) {
       onSave={() => {
         if (saving) return;
         setSaving(true);
-        window.infinitary.plugins
-          .saveKeptFile(panel, fileId)
+        const save =
+          current.source === "attachment"
+            ? window.infinitary.tasks.saveAttachment(fileId)
+            : window.infinitary.plugins.saveKeptFile(current.panel, fileId);
+        save
           .then(
             (saved) => setSaveLine(cardFileSavedWords(saved.savedAs)),
             () => setSaveLine(cardFileNotSavedWords(name)),

@@ -15,7 +15,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "ff78e25c6348225f"
   "#files-a-panel-shows":
-    "6168c3b263e83377"
+    "da79972c8ba94393"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: Panneaux
@@ -140,6 +140,8 @@ Tournez les pages et zoomez dans un PDF avec les flèches et + ou -, lisez une v
 **Enregistrer** copie le fichier dans votre dossier Téléchargements.
 Le panneau garde sa propre copie de chaque fichier, jusqu’à 2 Go, et laisse partir les plus anciennes en premier.
 Ses copies partent quand vous retirez le panneau.
+Sur votre ordinateur, un panneau personnel peut aussi lister les fichiers proposés par votre équipage sur des cartes de tâches et les ouvrir à votre demande.
+Infinitary vérifie le fichier proposé et sa copie complète avant de l’ouvrir.
 Sur votre iPhone ou iPad, le fichier s’ouvre plutôt dans le visualiseur de votre téléphone, comme [les fichiers d’une carte](/fr/iphone-and-ipad/#open-a-cards-files).
 
 ## Désactiver vos panneaux {#turn-your-panels-off}

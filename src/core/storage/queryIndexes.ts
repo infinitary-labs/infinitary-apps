@@ -368,6 +368,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     sql: "CREATE INDEX captain_asks_typed ON captain_asks (typed_card_id, typed_line) WHERE typed_card_id IS NOT NULL",
   },
   {
+    name: "card_observations_available_offers",
+    table: "card_observations",
+    sql: "CREATE INDEX card_observations_available_offers ON card_observations (recorded_at DESC, seq DESC) WHERE kind = 'availability' AND task_id IS NOT NULL AND json_extract(payload_json, '$.state') = 'available'",
+  },
+  {
     name: "card_observations_captain_actions",
     table: "card_observations",
     sql: "CREATE INDEX card_observations_captain_actions ON card_observations (recorded_at) WHERE kind = 'action' AND actor = 'captain'",

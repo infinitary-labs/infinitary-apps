@@ -362,15 +362,22 @@ export class CardEvidenceStore {
   }
 
   lastAvailableOffer(cardId: string, lifecycleId: string): string | undefined {
+    return this.latestAvailableOffer(cardId, lifecycleId)?.offerId;
+  }
+
+  latestAvailableOffer(
+    cardId: string,
+    lifecycleId: string,
+  ): { offerId: string; at: number } | undefined {
     const row = this.db
       .prepare(
-        `SELECT offer_id FROM card_observations
+        `SELECT offer_id, recorded_at FROM card_observations
          WHERE card_id = ? AND lifecycle_id = ? AND kind = 'availability'
            AND json_extract(payload_json, '$.state') = 'available'
          ORDER BY seq DESC LIMIT 1`,
       )
-      .get(cardId, lifecycleId) as { offer_id: string | null } | undefined;
-    return row?.offer_id ?? undefined;
+      .get(cardId, lifecycleId) as { offer_id: string | null; recorded_at: number } | undefined;
+    return row?.offer_id ? { offerId: row.offer_id, at: row.recorded_at } : undefined;
   }
 
   /**

@@ -11,10 +11,13 @@ import {
   PANEL_SERVER_ACTION,
   type PanelBodySaid,
 } from "@shared/plugins/frameDocument";
-import { PANEL_KEY_CLICK_ACTION } from "@shared/plugins/panelActionIds";
+import {
+  PANEL_KEY_CLICK_ACTION,
+  PANEL_OPEN_ATTACHMENT_ACTION,
+} from "@shared/plugins/panelActionIds";
 import { z } from "zod";
 import { remindOfPanelClick } from "../app/keyReminderState";
-import { frameHoldsFocus } from "./frames/frameFocus";
+import { frameHoldsFocus, takeFrameGesture } from "./frames/frameFocus";
 import { framePanelCardAction, PANEL_CARD_ACTIONS, PANEL_CARD_VIEW_ACTIONS } from "./panelCards";
 import {
   framePointAction,
@@ -70,6 +73,7 @@ export type FramePanelPage = {
    * with none, which keeps no file.
    */
   showFile?: (fileId: string) => Promise<boolean>;
+  openAttachment?: (fileId: string) => Promise<boolean>;
   /**
    * Its calls on the captain's integrations (docs/integrations.md,
    * "Panels"); absent for one of the app's own, which reaches none.
@@ -138,7 +142,8 @@ export function framePanelActions(page: FramePanelPage): {
   const changes = (page.settings?.length ?? 0) > 0;
   const settings = frameSettingsAction(panelSettings(panel, gate));
   const rail = frameRailAction(drawn, page.decides);
-  const { server, onBody, integrations, showFile } = page;
+  const { server, onBody, integrations, showFile, openAttachment } = page;
+  const attachments = !draft && page.reads.includes("tasks.attachments") && !!openAttachment;
   const onPage = card === undefined;
   const actions = [
     ...(card === undefined ? PANEL_CARD_ACTIONS : PANEL_CARD_VIEW_ACTIONS),
@@ -152,6 +157,7 @@ export function framePanelActions(page: FramePanelPage): {
     ...(onPage && onBody ? [PANEL_BODY_ACTION] : []),
     ...(server ? [PANEL_SERVER_ACTION] : []),
     ...(showFile ? [PANEL_FILES_SHOW_ACTION] : []),
+    ...(attachments ? [PANEL_OPEN_ATTACHMENT_ACTION] : []),
     ...(integrations ? [PANEL_INTEGRATIONS_ACTION] : []),
     // A draft is out of the captain's sight: no click of the captain's is ever on it.
     ...(draft ? [] : [PANEL_KEY_CLICK_ACTION]),
@@ -168,6 +174,14 @@ export function framePanelActions(page: FramePanelPage): {
         // The viewer covers the window: only the captain's own click or key in this page opens it.
         if (!(await gate())) return false;
         return showFile(fileId);
+      }
+      if (id === PANEL_OPEN_ATTACHMENT_ACTION && attachments && openAttachment) {
+        if (!(await takeFrameGesture(frame))) return false;
+        const fileId = z
+          .string()
+          .regex(/^[a-f0-9]{32}$/)
+          .parse(value);
+        return openAttachment(fileId);
       }
       if (id === PANEL_INTEGRATIONS_ACTION && integrations) {
         return integrations(panelIntegrationsRequestSchema.parse(value));

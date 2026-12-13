@@ -77028,6 +77028,150 @@
         ]
       }
     },
+    "inf:tasks:attachments": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "maxItems": 50,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "task": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "title"
+              ]
+            },
+            "at": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "availability": {
+              "type": "string",
+              "enum": [
+                "available",
+                "unavailable",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "task",
+            "at",
+            "availability"
+          ]
+        }
+      }
+    },
+    "inf:tasks:attachment-check": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "boolean"
+      }
+    },
+    "inf:tasks:attachment-piece": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bytes",
+          "sha256",
+          "offset",
+          "data"
+        ]
+      }
+    },
     "inf:feed:recent": {
       "effect": "read",
       "reach": "views",
@@ -137934,6 +138078,7 @@
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
+                      "tasks.attachments",
                       "feed.recent",
                       "forge.changes",
                       "automation.list",
@@ -138622,6 +138767,7 @@
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
+                      "tasks.attachments",
                       "feed.recent",
                       "forge.changes",
                       "automation.list",
@@ -139439,6 +139585,7 @@
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
+                      "tasks.attachments",
                       "feed.recent",
                       "forge.changes",
                       "automation.list",
@@ -172162,6 +172309,7 @@
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
+                      "tasks.attachments",
                       "feed.recent",
                       "forge.changes",
                       "automation.list",
@@ -172850,6 +172998,7 @@
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
+                      "tasks.attachments",
                       "feed.recent",
                       "forge.changes",
                       "automation.list",
@@ -173527,6 +173676,7 @@
                       "tasks.board",
                       "tasks.detail",
                       "tasks.search",
+                      "tasks.attachments",
                       "feed.recent",
                       "forge.changes",
                       "automation.list",

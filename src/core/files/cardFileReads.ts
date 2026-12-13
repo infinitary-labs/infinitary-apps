@@ -70,6 +70,10 @@ export class CardFileReads {
   async piece(cardId: string, fileId: string, offset: number): Promise<CardFilePiece> {
     const file = this.options.card(cardId)?.files?.find((one) => one.id === fileId);
     if (!file) throw new Error("This card no longer carries that file.");
+    return this.offeredPiece(cardId, file, offset);
+  }
+
+  async offeredPiece(cardId: string, file: CardFile, offset: number): Promise<CardFilePiece> {
     if (offset > file.bytes) throw new Error("That piece is past the end of the file.");
     const data = file.computer
       ? await this.remotePiece(cardId, file, file.computer, offset)

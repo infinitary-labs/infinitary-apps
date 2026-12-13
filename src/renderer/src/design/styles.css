@@ -415,7 +415,21 @@ html[data-card-maximized] [data-prompt-notices] {
    same in every theme and falls under 3:1 over the tinted material. */
 [data-voice-input-field]::placeholder {
   text-align: center;
-  color: var(--fg-3);
+  color: var(--fg-2);
+}
+
+[data-character-frame]::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--accent-glow), transparent);
+  opacity: calc(0.32 * var(--halo-boost));
+}
+
+html:not([data-window-material="translucent"]) [data-prompt-dock] {
+  --composer-surface: var(--bg-1);
+  --composer-shadow: var(--shadow-card);
 }
 
 /* Stage reveals never own geometry, the pager, or close-out. Keyed surfaces

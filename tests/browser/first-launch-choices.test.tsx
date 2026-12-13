@@ -1,7 +1,8 @@
 import * as m from "@shared/i18n/messages.generated";
 import { NEARBY_OFF } from "@shared/nearbyMacs";
+import { SMALLEST_WINDOW } from "@shared/smallestWindow";
 import { expect, test } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import {
   GATE_CHOICES,
   GATE_COMMANDS,
@@ -50,6 +51,11 @@ test("the welcome asks where the first mate lives, and each choice opens its own
   expect(gate.querySelector("[data-gate-later]")?.textContent).toBe(gateMoveLater());
   expect(gate.querySelector("[data-connect-provider]")).toBeNull();
   expect(gate.querySelector("[data-join-another-mac]")).toBeNull();
+  // All three choices and the move hint fit without scrolling.
+  expect(gate.scrollHeight).toBeLessThanOrEqual(gate.clientHeight + 2);
+  await page.viewport(SMALLEST_WINDOW.width, SMALLEST_WINDOW.height);
+  expect(gate.scrollHeight).toBeLessThanOrEqual(gate.clientHeight + 2);
+  await openSize();
   cards[0]?.focus();
   await userEvent.keyboard("{ArrowRight}");
   expect(document.activeElement).toBe(cards[1]);

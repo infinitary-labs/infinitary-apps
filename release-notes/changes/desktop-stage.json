@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "desktop-stage",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "More room for setup and your first task on desktop",
+      "body": "Icons mark the three computer choices. After setup, four shortcuts line up above the message box. A brighter outline shows when you can type.",
+      "picture": {
+        "dark": "desktop-stage-dark.webp",
+        "light": "desktop-stage-light.webp",
+        "alt": "The first mate above four task shortcuts in two columns and the focused message box."
+      },
+      "noDocsSite": "The desktop layout changes. The setup steps and keyboard controls stay the same.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

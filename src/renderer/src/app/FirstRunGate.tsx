@@ -50,6 +50,7 @@ import {
   gateWhere,
   MAC_COMMAND,
 } from "./firstRunGateWords";
+import { LaunchIcon } from "./LaunchIcon";
 import { useShellStore } from "./store";
 import "./firstRunGate.css";
 
@@ -528,7 +529,10 @@ function GateChoices({ onPick }: { onPick: (choice: GateChoice) => void }) {
             onClick={() => onPick(choice)}
             onKeyDown={move}
           >
-            <span className="fm-gate-choice-name">{words.name}</span>
+            <span className="fm-gate-choice-name">
+              <LaunchIcon action={choice} />
+              {words.name}
+            </span>
             <span className="fm-gate-choice-line">{words.line}</span>
           </button>
         );

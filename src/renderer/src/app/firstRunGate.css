@@ -2,6 +2,10 @@
    the character, above the disabled input. The block centres in that band,
    follows the room notices need, and dissolves over --dur-slow on close. */
 
+:root:has(.fm-gate[data-open="true"] .fm-gate-choices, .fm-stage-greeting) {
+  --launch-lift: clamp(80px, 240px - 20vh, 96px);
+}
+
 .fm-gate {
   /* A window overlay like the card layer: the character and the input are
      window-centred, so the caption must be too - never the stage's centre,
@@ -11,7 +15,7 @@
   /* A refused notice can lift the input. Keep setup above it, with at
      least one scrollable band even in the smallest window. */
   top: min(
-    calc(50% + 56px),
+    calc(50% + 56px - var(--launch-lift, 0px)),
     calc(
       100% -
       var(--prompt-floor) -
@@ -55,7 +59,7 @@
 .fm-gate-display {
   margin: 0;
   font-size: var(--text-xl);
-  font-weight: var(--weight-light);
+  font-weight: var(--weight-medium);
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-tight);
   color: var(--fg-1);
@@ -74,29 +78,54 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
-  width: min(720px, 100%);
+  width: min(800px, 100%);
 }
 
 .fm-gate-choice {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: var(--space-2) var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-4);
   text-align: start;
   font: inherit;
   color: var(--fg-2);
   background: var(--bg-1);
   border: 1px solid var(--line-1);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
   cursor: pointer;
   transition:
     background var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out);
 }
 
-.fm-gate-choice:hover {
-  background: var(--bg-2);
-  border-color: var(--line-2);
+.fm-gate-choice-name,
+.fm-stage-greeting-starter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.fm-gate-choice-name svg,
+.fm-stage-greeting-starter svg {
+  flex: none;
+  color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fm-gate-choice:hover,
+  .fm-stage-greeting-starter:hover:enabled {
+    background: var(--bg-2);
+    border-color: var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fm-gate-choice:active,
+  .fm-stage-greeting-starter:active:enabled {
+    scale: var(--scale-arrive);
+  }
 }
 
 .fm-gate-choice-name {
@@ -206,6 +235,9 @@
 /* Short windows keep the Mac choice and a fresh check's cost visible in
    the scrolling band. Other subscription guidance can yield to the chips. */
 @media (max-height: 719px) {
+  .fm-gate-choice {
+    padding: var(--space-2) var(--space-3);
+  }
   .fm-gate-inner,
   .fm-gate-check {
     gap: var(--space-2);
@@ -263,14 +295,16 @@ html:has(.fm-gate[data-sign-in-step][data-open="true"]) [data-prompt-dock] {
 }
 
 .fm-stage-greeting-starters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  width: min(560px, 100%);
+  text-align: start;
   gap: var(--space-2);
   max-width: 100%;
 }
 
 .fm-stage-greeting-starter {
+  text-align: start;
   padding: var(--space-2) var(--space-3);
   font: inherit;
   font-size: var(--text-sm);
@@ -282,12 +316,8 @@ html:has(.fm-gate[data-sign-in-step][data-open="true"]) [data-prompt-dock] {
   cursor: pointer;
   transition:
     background var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out);
-}
-
-.fm-stage-greeting-starter:hover:not(:disabled) {
-  background: var(--bg-2);
-  border-color: var(--accent);
 }
 
 .fm-stage-greeting-starter:disabled,

@@ -6,6 +6,7 @@ import { isView } from "../devices/viewWords";
 import { startFirstmateMove } from "../settings/firstmateMove";
 import { mainMessageRefusal } from "./composer";
 import { useCardUp } from "./LastTurn";
+import { LaunchIcon } from "./LaunchIcon";
 import { pickProjectFolder } from "./projectFolder";
 import { useShellStore } from "./store";
 import "./firstRunGate.css";
@@ -88,6 +89,7 @@ export function StageGreeting() {
               disabled={busy}
               onClick={() => pressStarter(starter.id, starter.words)}
             >
+              <LaunchIcon action={starter.id} />
               {starter.label}
             </button>
           ))}

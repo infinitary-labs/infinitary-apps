@@ -563,16 +563,14 @@ export function VoiceInput({
     minHeight: "var(--prompt-height)",
     padding: `0 ${ROW_GAP}px`,
     borderRadius: "var(--prompt-radius)",
-    // Clear over the window material (docs/translucent-window.md): the
-    // hairline is the shell, the tint behind it the surface.
-    background: "transparent",
-    border: `1px solid ${drop.over ? "var(--accent)" : recording || focus ? "var(--line-2)" : "var(--line-1)"}`,
+    background: "var(--composer-surface, transparent)",
+    border: `1px solid ${drop.over || (focus && !disabled) ? "var(--accent)" : recording ? "var(--line-2)" : "var(--line-1)"}`,
     boxShadow:
       recording || drop.over
         ? "var(--glow-accent)"
-        : focus
-          ? "var(--focus-ring)"
-          : "var(--shadow-1)",
+        : focus && !disabled
+          ? "var(--focus-ring), var(--composer-shadow, var(--shadow-1))"
+          : "var(--composer-shadow, var(--shadow-1))",
     transition:
       "border-color var(--dur-med) var(--ease-out),box-shadow var(--dur-med) var(--ease-out)",
     ...style,

@@ -225,7 +225,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   Chinese, Japanese, Korean and Arabic take this computer's own typeface for their script after Space Grotesk and JetBrains Mono, with tracking at zero, and Russian takes it for Cyrillic with the brand's own tracking (`tokens/typography.css`).
 - **Backgrounds:** the window is translucent on macOS (the app's `docs/translucent-window.md`): native under-window material on shown Macs, tinted once by the body with `--material-tint` at the chosen wash opacity (40% by default); the app paints no other window-sized surface, no imagery, no gradients except a barely-there radial glow behind the first mate (`--accent-glow` at low opacity, lifted by `--halo-boost`).
   No textures, no patterns.
-  Panels stay chromeless on the tint and the voice input's shell is its hairline alone; cards paint solid `--bg-2` without blur; only modal overlays keep their own blur.
+  Panels stay chromeless on the tint and the voice input's shell on translucent windows is its hairline alone; cards paint solid `--bg-2` without blur; only modal overlays keep their own blur.
   Hairlines (`--line-1`) and tertiary text (`--fg-3`) are set for the material, not the opaque void.
   Reduce transparency in macOS accessibility brings the opaque `--bg-0` back.
   While Settings shows, the same one tint rises to at least 65%, and a stronger wash is kept (`components/core/SettingsTabs.prompt.md`, "On the see-through window").
@@ -321,6 +321,9 @@ One accent-blue arc runs from the app to Applications over "Drag to Applications
 The window has no wizard, license dialog or motion, and its title is just "Infinitary".
 The artwork source is `packaging/build/dmg-background.svg`, with literal colors because the sky and sunrise are not theme colors.
 `scripts/render-dmg-background.mjs` renders it with the skill's Space Grotesk to `dmg-background.png` and `dmg-background@2x.png`, which the disk image joins into one Retina picture.
+
+## Desktop stage
+On first launch, lift the character and caption together to leave room for setup. Pair each choice and task starter with an ice-cyan outline icon. Keep the message box clear on translucent windows. On opaque windows use a raised pill with a brighter edge on focus.
 
 ## ICONOGRAPHY
 - **Icon set:** [Lucide](https://lucide.dev) via CDN (`lucide` UMD), stroke 1.5, sized 14–18px, colored `currentColor`.

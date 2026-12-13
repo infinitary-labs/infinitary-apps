@@ -15,7 +15,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "ff78e25c6348225f"
   "#files-a-panel-shows":
-    "da79972c8ba94393"
+    "73d84040cb4bd861"
   "#panels-from-your-projects":
     "ea85538008423599"
   "#turn-your-panels-off":
@@ -142,9 +142,9 @@ Passe as páginas e dê zoom em um PDF com as setas e + ou -, reproduza um víde
 **Salvar** copia o arquivo para a sua pasta Downloads.
 O painel guarda sua própria cópia de cada arquivo, até 2 GB, e descarta as mais antigas primeiro.
 As cópias vão embora quando você remove o painel.
+No seu iPhone ou iPad, o arquivo abre no visualizador do seu celular, como [os arquivos de um cartão](/pt-br/iphone-and-ipad/#open-a-cards-files).
 No computador, um painel pessoal também pode listar arquivos que sua tripulação ofereceu em cartões de tarefas e abri-los quando você clicar.
 O Infinitary verifica o arquivo oferecido e sua cópia completa antes de abri-lo.
-No seu iPhone ou iPad, o arquivo abre no visualizador do seu celular, como [os arquivos de um cartão](/pt-br/iphone-and-ipad/#open-a-cards-files).
 
 ## Painéis dos seus projetos {#panels-from-your-projects}
 

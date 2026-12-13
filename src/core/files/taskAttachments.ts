@@ -20,22 +20,23 @@ function keyOf(item: Reference): string {
 
 export function safeTaskAttachmentLabel(name: string): string {
   const last = name.split(/[\\/]/).at(-1) ?? "";
-  return Array.from(last)
-    .filter((character) => {
-      const code = character.codePointAt(0) ?? 0;
-      return !(
-        code < 32 ||
-        (code >= 0x7f && code <= 0x9f) ||
-        code === 0x061c ||
-        code === 0x200e ||
-        code === 0x200f ||
-        (code >= 0x202a && code <= 0x202e) ||
-        (code >= 0x2066 && code <= 0x206f)
-      );
-    })
-    .slice(0, 160)
-    .join("")
-    .trim();
+  let label = "";
+  for (const character of last) {
+    const code = character.codePointAt(0) ?? 0;
+    if (
+      code < 32 ||
+      (code >= 0x7f && code <= 0x9f) ||
+      code === 0x061c ||
+      code === 0x200e ||
+      code === 0x200f ||
+      (code >= 0x202a && code <= 0x202e) ||
+      (code >= 0x2066 && code <= 0x206f)
+    )
+      continue;
+    if (label.length + character.length > 160) break;
+    label += character;
+  }
+  return label.trim();
 }
 
 function sameFile(a: CardFile, b: CardFile): boolean {
@@ -87,6 +88,12 @@ export class TaskAttachments {
         task: { ...item.task },
         at: item.at,
         availability: item.availability,
+        viewability:
+          item.file.kind === undefined
+            ? "unknown"
+            : item.file.kind === "other"
+              ? "unsupported"
+              : "viewable",
       });
       if (result.length === TASK_ATTACHMENTS_MAX) break;
     }

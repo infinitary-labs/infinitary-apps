@@ -289079,7 +289079,8 @@ ${FRAME_KEYBOARD_SCRIPT}
       title: string().min(1).max(500)
     }),
     at: number().int().nonnegative(),
-    availability: _enum(["available", "unavailable", "unknown"])
+    availability: _enum(["available", "unavailable", "unknown"]),
+    viewability: _enum(["viewable", "unsupported", "unknown"])
   });
   array(taskAttachmentSchema).max(TASK_ATTACHMENTS_MAX);
   const MESSAGE_PICTURES_MAX_BYTES = 25 * 1024 * 1024;

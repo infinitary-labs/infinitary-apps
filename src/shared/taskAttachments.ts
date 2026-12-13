@@ -13,6 +13,7 @@ export const taskAttachmentSchema = z.strictObject({
   }),
   at: z.number().int().nonnegative(),
   availability: z.enum(["available", "unavailable", "unknown"]),
+  viewability: z.enum(["viewable", "unsupported", "unknown"]),
 }) satisfies z.ZodType<PanelTaskAttachment>;
 export type TaskAttachment = PanelTaskAttachment;
 export const taskAttachmentsSchema = z.array(taskAttachmentSchema).max(TASK_ATTACHMENTS_MAX);

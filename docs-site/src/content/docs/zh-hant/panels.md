@@ -15,7 +15,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "ff78e25c6348225f"
   "#files-a-panel-shows":
-    "da79972c8ba94393"
+    "73d84040cb4bd861"
   "#panels-from-your-projects":
     "ea85538008423599"
   "#turn-your-panels-off":
@@ -142,9 +142,9 @@ Infinitary 會先問你：**移除** 會把面板連同它儲存的資料一起�
 **儲存** 會把檔案複製到你的「下載項目」檔案夾。
 面板會為每個檔案保留自己的副本，最多 2 GB，最舊的先刪。
 移除面板時，它的副本也會刪除。
+在 iPhone 或 iPad 上，檔案會改在手機內建的檢視器中開啟，和[卡片上的檔案](/zh-hant/iphone-and-ipad/#open-a-cards-files)一樣。
 在電腦上，個人面板也可以列出船員在任務卡片上提供的檔案，並在你點按時開啟。
 Infinitary 會在開啟前檢查提供的檔案及其完整副本。
-在 iPhone 或 iPad 上，檔案會改在手機內建的檢視器中開啟，和[卡片上的檔案](/zh-hant/iphone-and-ipad/#open-a-cards-files)一樣。
 
 ## 來自你的專案的面板 {#panels-from-your-projects}
 

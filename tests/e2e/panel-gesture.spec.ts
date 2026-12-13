@@ -227,7 +227,8 @@ window.testGestureGate = { guardFrameActivation, frameHoldsFocus, takeFrameGestu
         false,
       );
     });
-    await page.mouse.move(40, 190);
+    // A path gives Chromium's frame hit-test updates time to reach the pointer before the press.
+    await page.mouse.move(40, 190, { steps: 20 });
     await expect
       .poll(() => frameBState("document.querySelector('button').matches(':hover')"))
       .toBe(true);

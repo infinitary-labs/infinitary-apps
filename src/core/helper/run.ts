@@ -303,6 +303,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ...(options.resourceMemory
       ? { memory: () => options.resourceMemory?.({ lineHoldsRun: () => loadLine.active }) ?? null }
       : {}),
+    gpus: options.resourceGpus,
     fseventsd: fileEventsFixture
       ? fseventsdFixture(fileEventsFixture)
       : isolatedResources

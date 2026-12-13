@@ -88,7 +88,12 @@ import { helperWords } from "./words";
  */
 export type CliContext = Pick<
   HostCapabilities,
-  "mediaProbe" | "typefaceProbe" | "resourceMemory" | "diskDiscovery" | "setAsideProcess"
+  | "mediaProbe"
+  | "typefaceProbe"
+  | "resourceMemory"
+  | "resourceGpus"
+  | "diskDiscovery"
+  | "setAsideProcess"
 > &
   Partial<Pick<HostCapabilities, "keychain" | "processesGone">> & {
     /** The desktop notification that asks for the yes at this computer (docs/managed-policy.md, "A yes on this computer"). */
@@ -736,6 +741,7 @@ async function runCommand(
         ...(context.mediaProbe ? { mediaProbe: context.mediaProbe } : {}),
         ...(context.typefaceProbe ? { typefaceProbe: context.typefaceProbe } : {}),
         ...(context.resourceMemory ? { resourceMemory: context.resourceMemory } : {}),
+        ...(context.resourceGpus ? { resourceGpus: context.resourceGpus } : {}),
         ...(context.browser
           ? { browser: { ...context.browser, ...browserLookup(place.packaged) } }
           : {}),

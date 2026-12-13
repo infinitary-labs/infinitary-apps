@@ -1,8 +1,9 @@
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import type { FseventsdReading, ResourceObservation } from "@shared/resources";
-import { RESOURCE_ORDER } from "@shared/resources";
+import { panelComputerResources, RESOURCE_ORDER } from "@shared/resources";
 import { describe, expect, it } from "vitest";
 import { ComputerResources } from "./computerResources";
+import { ResourceSampler } from "./resourceSampler";
 import type { WorkDevices } from "./workDevices";
 
 /**
@@ -90,6 +91,108 @@ describe("the file change service reading follows Computer cleanup", () => {
     const { resources, workAsks } = resourcesFor(false, []);
     expect(daemonOf(await resources.refresh("older-mac"))).toBeUndefined();
     expect(workAsks).toEqual([[]]);
+    resources.dispose();
+  });
+});
+
+/** Each computer's GPU reaches panels through the shared reading, from the home's own sampler and from a paired work computer's reply. */
+describe("the shared reading carries graphics", () => {
+  const gpu = {
+    utilization: 0.34,
+    memoryUsedBytes: 3100 * 1024 ** 2,
+    memoryTotalBytes: 24564 * 1024 ** 2,
+  };
+  const sampler = (gpus: () => Promise<never[] | (typeof gpu)[]>) => {
+    let idle = 10;
+    let clock = 0;
+    return new ResourceSampler({
+      memory: () => ({
+        totalBytes: 8 * 1024 ** 3,
+        freeBytes: 2 * 1024 ** 3,
+        availableBytes: 3 * 1024 ** 3,
+      }),
+      gpus,
+      cpus: () => [
+        { model: "t", speed: 1, times: { user: 1, nice: 0, sys: 1, idle: idle++, irq: 0 } },
+      ],
+      now: () => clock,
+      wait: async (ms) => {
+        clock += ms;
+      },
+    });
+  };
+  /** The work computer answers from a real sampler of its own, through the same order the home asks. */
+  const home = (gpus: () => Promise<never[] | (typeof gpu)[]>) => {
+    const helper = sampler(gpus);
+    return new ComputerResources({
+      local: sampler(gpus),
+      work: {
+        ask: async (_id: string, channel: string) => {
+          expect(channel).toBe(RESOURCE_ORDER);
+          return JSON.parse(JSON.stringify(await helper.read()));
+        },
+        inReach: () => true,
+        version: () => ({ contract: PROTOCOL_VERSION, changes: [] }),
+        onWorkDevice: () => () => {},
+      } as unknown as WorkDevices,
+      now: () => 1_000,
+    });
+  };
+
+  it("hands a panel the home's and a work computer's devices", async () => {
+    const resources = home(async () => [gpu]);
+    // Lets the first probe complete, so a later sample can carry its reading.
+    await resources.refresh(null);
+    await resources.refresh("work");
+    const view = {
+      computers: [
+        { computerId: null, label: "home", reading: await resources.refresh(null) },
+        { computerId: "work", label: "work", reading: await resources.refresh("work") },
+      ],
+    };
+    const gpusOf = panelComputerResources(view).computers.map(({ reading }) =>
+      reading.status === "fresh" ? reading.observation.gpus : "not fresh",
+    );
+    expect(gpusOf).toEqual([[gpu], [gpu]]);
+    resources.dispose();
+  });
+
+  it("keeps CPU and RAM readable when the home's GPU query fails", async () => {
+    const resources = home(async () => Promise.reject(new Error("driver")));
+    for (const computer of [null, "work"]) {
+      await resources.refresh(computer);
+      const reading = await resources.refresh(computer);
+      expect(reading).toMatchObject({ status: "fresh", memoryUsedBytes: 5 * 1024 ** 3 });
+      expect(reading.status === "fresh" && reading.observation).not.toHaveProperty("gpus");
+    }
+    resources.dispose();
+  });
+
+  it("drops a graphics reading once its own age passes the window, keeping fresh CPU and RAM", async () => {
+    let clock = 1_000;
+    const resources = new ComputerResources({
+      local: {
+        read: async () => ({ ...sampled(), gpus: [gpu], gpuAgeMs: 6_000 }),
+      },
+      work: {
+        inReach: () => true,
+        version: () => ({ contract: PROTOCOL_VERSION, changes: [] }),
+        onWorkDevice: () => () => {},
+      } as unknown as WorkDevices,
+      now: () => clock,
+    });
+    const gpusAt = async (later: number) => {
+      clock = 1_000 + later;
+      const reading = resources.read(null);
+      return reading.status === "fresh"
+        ? { gpus: reading.observation.gpus, ageMs: reading.ageMs }
+        : reading;
+    };
+    await resources.refresh(null);
+    // 6 s old when published, 3 s since the ask: within the 10 s window.
+    expect(await gpusAt(3_000)).toEqual({ gpus: [gpu], ageMs: 3_000 });
+    // CPU and RAM are 5 s old and fresh; the graphics reading is 11 s old and goes.
+    expect(await gpusAt(5_000)).toEqual({ gpus: undefined, ageMs: 5_000 });
     resources.dispose();
   });
 });

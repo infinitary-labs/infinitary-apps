@@ -4,7 +4,7 @@ import type { MachineLoginOutcome } from "@shared/accounts";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import type { DeviceGrant, HomeFirewall } from "@shared/devices";
 import type { WorkInvokeChannel } from "@shared/ipc";
-import type { ResourceMemory, ResourceMemoryGate } from "@shared/resources";
+import type { ResourceGpu, ResourceMemory, ResourceMemoryGate } from "@shared/resources";
 import type { CopyOrderChannel } from "@shared/standbyPeers";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import type { WebSocket } from "ws";
@@ -91,6 +91,7 @@ export type StartHelperOptions = {
   typefaceProbe?: TypefaceProbe;
   /** Host memory observations, independent of accounts and conversations. */
   resourceMemory?: (gate?: ResourceMemoryGate) => Promise<ResourceMemory | null>;
+  resourceGpus?: () => Promise<ResourceGpu[] | null>;
   /**
    * This computer's browser engine and command process, which its tasks'
    * own browsers run on (docs/task-browser.md, "On another computer");

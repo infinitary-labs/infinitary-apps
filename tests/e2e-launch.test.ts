@@ -1,10 +1,11 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { accessSync, constants, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { delimiter, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
 import { readStandIns } from "../src/core/standIns";
+import { nvidiaSmiStandIn } from "../src/main/host/resourceGpu";
 import { PHONE_PUSH_RELAY } from "../src/shared/phonePush";
-import { builtAppDir, hermeticEnv } from "./e2e/launch";
+import { builtAppDir, hermeticEnv, noGpuToolPath } from "./e2e/launch";
 import { scratchDir } from "./helpers/scratchDirs";
 
 const temporaryDirs: string[] = [];
@@ -70,4 +71,25 @@ describe("the hermetic environment", () => {
 
     expect(asked).toBe("http://127.0.0.1:9/v1/push");
   });
+
+  it("names an inert program for the graphics reader, so no unpackaged run asks the installed one", () => {
+    const dir = temporaryCheckout();
+    const env = hermeticEnv({ userDataDir: dir, homeDir: dir, loopbackPort: "40123" });
+
+    expect(nvidiaSmiStandIn(env, false)).toBe("/bin/false");
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "puts a no-device nvidia-smi ahead of the caller's search path on a packaged launch",
+    () => {
+      const dir = temporaryCheckout();
+      const fallback = join(dir, "fallback-bin");
+      const dirs = noGpuToolPath(dir, fallback).split(delimiter);
+
+      expect(dirs[0]).toBe(join(dir, "no-gpu-bin"));
+      expect(dirs[1]).toBe(fallback);
+      expect(readFileSync(join(dirs[0] ?? "", "nvidia-smi"), "utf8")).toBe("#!/bin/sh\nexit 1\n");
+      expect(() => accessSync(join(dirs[0] ?? "", "nvidia-smi"), constants.X_OK)).not.toThrow();
+    },
+  );
 });

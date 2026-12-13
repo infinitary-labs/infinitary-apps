@@ -85,6 +85,13 @@ export const OPEN_BY_DEFAULT: ReadonlySet<PanelGroup> = new Set([
   "earlier",
 ]);
 
+export const WORKING_OPEN_KEY = "workingOpen";
+
+/** Working starts open like Waiting on you, but only Working can be folded. */
+export function canFoldGroup(group: ListGroup): boolean {
+  return group === "working" || isGatheredGroup(group) || !OPEN_BY_DEFAULT.has(group);
+}
+
 /** How deep a child row indents at most. */
 export const MAX_DEPTH = 3;
 

@@ -27,6 +27,7 @@ import { reconcileBoard, reconcileRows } from "./reconcile";
 import { painted } from "./row";
 import {
   COLLAPSED_KEY,
+  canFoldGroup,
   collapsedIdsOf,
   earlierRowsOf,
   foldedRowsOf,
@@ -69,6 +70,7 @@ import {
   tagGroupKey,
   tagGroupsOf,
   tagProjectOf,
+  WORKING_OPEN_KEY,
 } from "./rows";
 import {
   BOARD_TAGS_COMMAND,
@@ -80,14 +82,21 @@ import {
 
 export { Group } from "./group";
 
+function withGroupOpen(current: ReadonlySet<PanelGroup>, group: PanelGroup, open: boolean) {
+  const next = new Set(current);
+  if (open) next.add(group);
+  else next.delete(group);
+  return next;
+}
+
 /**
  * The Tasks panel (task-system design section 10, P4; the design skill's
  * NowPanel for the look): an ordinary panel folder (docs/ui-plugins.md,
  * "The app's own panels are ordinary folders"), compiled by the panel
  * compiler into the app's pinned library and drawn in its own page like a
  * panel added from elsewhere, on the API every panel gets. It reads the
- * live board (`tasks.board`) and paints rows for "waiting on you" and
- * "working", with the other groups collapsed to a count.
+ * live board (`tasks.board`). Working starts open and keeps its fold in
+ * the panel store; Backlog and Done start folded on each launch.
  *
  * Its own code says whether it shows and what it holds (`rail`): it is on
  * its rail once the board holds an ask's record or a row it lists, and
@@ -159,7 +168,7 @@ export { Group } from "./group";
 
 export default function TasksPanel({ reads, point, view, asks, rail, tasks, store }: PanelProps) {
   const [board, setBoard] = useState<PanelTaskBoard | null>(null);
-  const [expanded, setExpanded] = useState<ReadonlySet<PanelGroup>>(() => new Set());
+  const [expanded, setExpanded] = useState(OPEN_BY_DEFAULT);
   const [found, setFound] = useState<{ query: string; tasks: PanelTaskRow[] }>({
     query: "",
     tasks: [],
@@ -307,6 +316,8 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     let live = true;
     const readers: Record<string, (value: unknown) => void> = {
       [COLLAPSED_KEY]: (value) => setCollapsed(new Set(collapsedIdsOf(value))),
+      [WORKING_OPEN_KEY]: (value) =>
+        setExpanded((current) => withGroupOpen(current, "working", value !== false)),
       [GROUPING_KEY]: (value) => setGrouping(groupingOf(value)),
       [OPEN_TAG_GROUPS_KEY]: (value) => setOpenTagGroups(new Set(openTagGroupsOf(value))),
       [OPEN_PRIORITY_GROUPS_KEY]: (value) =>
@@ -690,15 +701,12 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   const toggle = (group: ListGroup) => {
     if (isTagGroup(group)) toggleTagGroup(group);
     else if (isPriorityGroup(group)) togglePriorityGroup(group);
-    else toggleGroup(group);
+    else {
+      const open = !expanded.has(group);
+      setExpanded((current) => withGroupOpen(current, group, open));
+      if (group === "working") void store.set(WORKING_OPEN_KEY, open).catch(() => {});
+    }
   };
-  const toggleGroup = (group: PanelGroup) =>
-    setExpanded((current) => {
-      const next = new Set(current);
-      if (next.has(group)) next.delete(group);
-      else next.add(group);
-      return next;
-    });
   const openTask = useCallback((taskId: string) => void point.openTask(taskId), [point]);
 
   // The groups as painted: typed words show every match, even in a group
@@ -714,8 +722,8 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       (group) => (rows.get(group) ?? []).length > 0 || (group === "landed" && doneLeftOut > 0),
     ).map((group) => ({
       group: group as ListGroup,
-      open: narrowed || OPEN_BY_DEFAULT.has(group) || expanded.has(group),
-      collapsible: !OPEN_BY_DEFAULT.has(group),
+      open: narrowed || expanded.has(group),
+      collapsible: canFoldGroup(group),
       taskIds: (folded.get(group)?.shown ?? []).map((row) => row.task.id),
       foldedTaskIds: foldedRowsOf(group, rows.get(group) ?? []).map((row) => row.task.id),
       byTag: false,
@@ -1006,7 +1014,10 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
               onChange={(event) => setQuery(event.currentTarget.value)}
               onKeyDown={(event) => {
                 if (event.key !== "ArrowDown" || event.nativeEvent.isComposing) return;
-                const first = navItems[0];
+                // The Working heading must not take the first match's place in search.
+                const top = navItems[0];
+                const first =
+                  top?.kind === "group" && top.group === "working" && top.open ? navItems[1] : top;
                 if (!first) return;
                 event.preventDefault();
                 focusStop(first.key);

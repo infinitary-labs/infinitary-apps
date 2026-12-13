@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "efaed21c967abc09"
+    "fe206d6176873376"
   "#the-mark-beside-each-task":
     "b439081ad954bb46"
   "#the-task-board":
@@ -47,6 +47,7 @@ Tarefas, à direita da janela, lista suas tarefas conforme onde cada uma está:
 
 - **Aguardando você**: um cartão da tarefa precisa da sua decisão.
 - **Trabalhando**: um tripulante está nela agora.
+  Clique em **Trabalhando** para ocultar ou mostrar as tarefas desse grupo sem ocultar **Aguardando você**.
   Uma tarefa que só outra pessoa pode mover, como os mantenedores de outro projeto, aparece por último em **aguardando outras pessoas**, e uma que você adiou até dizer aparece em **adiado por você**; nenhuma conta como trabalhando.
   Uma tarefa que você adiou sai de **adiado por você** assim que volta a trabalhar por conta própria.
 - **Na fila**: ela começa sozinha assim que aquilo que ela aguarda estiver concluído, como outra tarefa.

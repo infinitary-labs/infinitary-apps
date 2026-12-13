@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "fold-working-tasks",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "Fold Working to focus on decisions",
+      "body": "Click Working in Tasks to hide its rows and keep Waiting on you in view. Click again to show them. Infinitary remembers your choice after a restart, and search still finds hidden tasks.",
+      "picture": {
+        "dark": "fold-working-tasks-dark.webp",
+        "light": "fold-working-tasks-light.webp",
+        "alt": "The Tasks panel shows a decision under Waiting on you and three tasks folded under Working."
+      },
+      "docsSite": ["tasks-and-crewmates"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { groupNavKey, type NavGroup, nowNavItems, nowNavMove, rovingKey, rowNavKey } from "./nav";
+import { canFoldGroup } from "./rows";
 
 /**
  * The Tasks list's keys (docs/keyboard.md, "Lists and Settings"): one Tab
@@ -8,8 +9,8 @@ import { groupNavKey, type NavGroup, nowNavItems, nowNavMove, rovingKey, rowNavK
  */
 
 const GROUPS: NavGroup[] = [
-  { group: "waiting", open: true, collapsible: false, taskIds: ["w1"] },
-  { group: "working", open: true, collapsible: false, taskIds: ["u1", "u2"] },
+  { group: "waiting", open: true, collapsible: canFoldGroup("waiting"), taskIds: ["w1"] },
+  { group: "working", open: true, collapsible: canFoldGroup("working"), taskIds: ["u1", "u2"] },
   { group: "backlog", open: false, collapsible: true, taskIds: ["c1", "c2"] },
   { group: "landed", open: true, collapsible: true, taskIds: ["l1"] },
 ];
@@ -20,6 +21,7 @@ describe("the Tasks list's stops", () => {
   it("are the rows of open groups and the headers that open and close, in the order painted", () => {
     expect(keys).toEqual([
       rowNavKey("w1"),
+      groupNavKey("working"),
       rowNavKey("u1"),
       rowNavKey("u2"),
       groupNavKey("backlog"),
@@ -88,7 +90,12 @@ describe("a key in the Tasks list", () => {
     expect(nowNavMove(ITEMS, rowNavKey("u1"), "ArrowDown")).toEqual({
       focus: rowNavKey("u2"),
     });
-    expect(nowNavMove(ITEMS, rowNavKey("u1"), "ArrowUp")).toEqual({ focus: rowNavKey("w1") });
+    expect(nowNavMove(ITEMS, rowNavKey("u1"), "ArrowUp")).toEqual({
+      focus: groupNavKey("working"),
+    });
+    expect(nowNavMove(ITEMS, groupNavKey("working"), "ArrowUp")).toEqual({
+      focus: rowNavKey("w1"),
+    });
     expect(nowNavMove(ITEMS, rowNavKey("w1"), "ArrowUp")).toBeNull();
     expect(nowNavMove(ITEMS, rowNavKey("l1"), "ArrowDown")).toBeNull();
   });
@@ -112,7 +119,10 @@ describe("a key in the Tasks list", () => {
     expect(nowNavMove(ITEMS, rowNavKey("l1"), "ArrowLeft")).toEqual({
       focus: groupNavKey("landed"),
     });
-    expect(nowNavMove(ITEMS, rowNavKey("u1"), "ArrowLeft")).toBeNull();
+    expect(nowNavMove(ITEMS, rowNavKey("u1"), "ArrowLeft")).toEqual({
+      focus: groupNavKey("working"),
+    });
+    expect(nowNavMove(ITEMS, rowNavKey("w1"), "ArrowLeft")).toBeNull();
     expect(nowNavMove(ITEMS, rowNavKey("u1"), "ArrowRight")).toBeNull();
   });
 

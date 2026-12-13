@@ -3,7 +3,7 @@ source:
   start:
     "806201a37b5f0720"
   "#where-a-task-stands":
-    "efaed21c967abc09"
+    "fe206d6176873376"
   "#the-mark-beside-each-task":
     "b439081ad954bb46"
   "#the-task-board":
@@ -46,8 +46,9 @@ Die Belege und anderen Arbeitsdateien eines Crewmitglieds bleiben eine Woche nac
 Aufgaben, rechts im Fenster, listet deine Aufgaben danach auf, wo sie stehen:
 
 - **Wartet auf dich**: Eine Karte der Aufgabe braucht deine Entscheidung.
-- **Arbeitet**: Ein Crewmitglied arbeitet gerade daran.
-  Eine Aufgabe, die nur jemand anderes weiterbringen kann, etwa die Maintainer eines anderen Projekts, steht zuletzt unter **wartet auf andere**, und eine, die du bis zu deinem Wort verschoben hast, unter **von dir verschoben**; keine von beiden zählt bei „Arbeitet“ mit.
+- **In Arbeit**: Ein Crewmitglied arbeitet gerade daran.
+  Klicke auf **In Arbeit**, um die Aufgaben der Gruppe ein- oder auszublenden, ohne **Wartet auf dich** auszublenden.
+  Eine Aufgabe, die nur jemand anderes weiterbringen kann, etwa die Maintainer eines anderen Projekts, steht zuletzt unter **wartet auf andere**, und eine, die du bis zu deinem Wort verschoben hast, unter **von dir verschoben**; keine von beiden zählt bei „In Arbeit“ mit.
   Eine Aufgabe, die du verschoben hast, verlässt **von dir verschoben**, sobald sie von selbst wieder an die Arbeit geht.
 - **Eingereiht**: Sie startet von selbst, sobald erledigt ist, worauf sie wartet, zum Beispiel eine andere Aufgabe.
 - **Backlog**: Sie wartet darauf, dass du sie startest.

@@ -88,6 +88,37 @@ function seeded(): string {
   return userDataDir;
 }
 
+// #1334: pressing Working must leave the pending decision in reach, including after a restart.
+test("Working remembers both folds without hiding Waiting on you", async () => {
+  test.setTimeout(120_000);
+  const options = { userDataDir: seeded(), withMockProvider: true };
+  let launched = await launchApp(options);
+  try {
+    const list = () => nowFrame(launched.page);
+    const heading = () => list().locator('[data-now-group-header="working"]');
+    const check = async (open: boolean) => {
+      await expect(heading()).toHaveAttribute("aria-expanded", String(open));
+      await expect(heading().locator("[data-now-count]")).toHaveText("1");
+      await expect(list().locator('[data-now-row="press-idle"]')).toHaveCount(open ? 1 : 0);
+      await expect(
+        list().locator('[data-now-group="waiting"] [data-now-row="press-waiting"]'),
+      ).toBeVisible();
+    };
+    await expandDock(launched.page, "now");
+    await check(true);
+    for (const open of [false, true]) {
+      await heading().evaluate((button: HTMLElement) => button.click());
+      await check(open);
+      await launched.close();
+      launched = await launchApp(options);
+      await expandDock(launched.page, "now");
+      await check(open);
+    }
+  } finally {
+    await launched.close();
+  }
+});
+
 test("a click on a Tasks row opens its task while the card pointed at just before appears", async () => {
   test.setTimeout(90_000);
   const launched = await launchApp({ userDataDir: seeded(), withMockProvider: true });

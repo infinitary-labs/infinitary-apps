@@ -140,6 +140,15 @@ test("F6 and Shift+F6 go round the window's parts, and the arrows move through t
       );
       let at = await focusedRegion(page);
       while (at !== "panel:now") at = await regionAfter(app, page, at, "F6");
+      // Working opens by default but its heading is now a stop before the first row (#1334).
+      const working = nowFrame(page).locator('[data-now-group-header="working"]');
+      await expect(working).toBeFocused();
+      await page.keyboard.press("ArrowLeft");
+      await expect(working).toHaveAttribute("aria-expanded", "false");
+      await expect(nowFrame(page).locator("[data-now-row]")).toHaveCount(0);
+      await page.keyboard.press("ArrowRight");
+      await expect(working).toHaveAttribute("aria-expanded", "true");
+      await page.keyboard.press("ArrowRight");
       await expect.poll(() => focusedRowKey(page)).not.toBeNull();
       const first = await focusedRowKey(page);
       await expect(rowSummary(page)).toBeVisible();
@@ -148,6 +157,8 @@ test("F6 and Shift+F6 go round the window's parts, and the arrows move through t
       const second = await focusedRowKey(page);
       await expect(rowSummary(page)).toBeVisible();
       await page.keyboard.press("Home");
+      await expect(working).toBeFocused();
+      await page.keyboard.press("ArrowDown");
       await expect.poll(() => focusedRowKey(page)).toBe(first);
       await page.keyboard.press("Escape");
       await expect(rowSummary(page)).toBeHidden();

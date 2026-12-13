@@ -34,6 +34,7 @@ import {
   PANEL_SERVER_ACTION,
   type PanelFrameConfig,
 } from "@shared/plugins/frameDocument";
+import { PANEL_OPEN_ATTACHMENT_ACTION } from "@shared/plugins/panelActionIds";
 import { KEY_COMMAND_ATTRIBUTE } from "../app/keyClick";
 
 /**
@@ -99,6 +100,14 @@ export function framePanelProps(
             throw new Error(`"${config.id}" has no server.ts, so it keeps no file to show`);
           },
     },
+    ...(config.reads.includes("tasks.attachments")
+      ? {
+          attachments: {
+            open: async (id: string) =>
+              (await bridge.action(PANEL_OPEN_ATTACHMENT_ACTION, id)) === true,
+          },
+        }
+      : {}),
     cards: frameCards(bridge),
     asks: frameAsks(bridge),
     point: framePoint(config, bridge, warn),

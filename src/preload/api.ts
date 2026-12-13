@@ -630,6 +630,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       counts: () => invoke("inf:crew:counts"),
     },
     tasks: {
+      viewAttachment: (id) => invoke("inf:tasks:view-attachment", id),
+      saveAttachment: (id) => invoke("inf:tasks:save-attachment", id),
       board: (read) => (read ? invoke("inf:tasks:board", read) : invoke("inf:tasks:board")),
       detail: (taskId) => invoke("inf:tasks:detail", taskId),
       opened: (taskId) => invoke("inf:tasks:opened", taskId),

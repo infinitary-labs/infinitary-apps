@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { constants, createReadStream } from "node:fs";
-import { copyFile, link, lstat, mkdir, open, realpath, rm } from "node:fs/promises";
+import { copyFile, link, lstat, mkdir, realpath, rm } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import {
   CARD_FILE_PIECE_BYTES,
@@ -8,6 +8,7 @@ import {
   type CardFileSaved,
   type CardFilesSaved,
 } from "@shared/cardFiles";
+import { stageWhole } from "./stageWhole";
 
 /**
  * Saves a card's file for the captain into Downloads on the computer whose
@@ -102,31 +103,8 @@ export async function saveIntoDownloads(options: {
     return { savedAs: name, path: existing };
   }
   const part = join(folder, `.${name}.${randomBytes(6).toString("hex")}.part`);
-  const handle = await open(part, "wx", 0o600);
-  const hash = createHash("sha256");
-  let offset = 0;
+  await stageWhole({ path: part, first, read: options.read, name });
   try {
-    let piece: CardFilePiece = first;
-    for (;;) {
-      if (piece.offset !== offset || piece.sha256 !== sha256 || piece.bytes !== bytes)
-        throw new Error(`${name} changed while it was saved. Save it again.`);
-      const data = Buffer.from(piece.data, "base64");
-      if (data.length === 0) break;
-      await handle.write(data, 0, data.length, offset);
-      hash.update(data);
-      offset += data.length;
-      if (offset >= bytes) break;
-      piece = await options.read(offset);
-    }
-  } catch (error) {
-    await handle.close();
-    await rm(part, { force: true });
-    throw error;
-  }
-  await handle.close();
-  try {
-    if (offset !== bytes || hash.digest("hex") !== sha256)
-      throw new Error(`${name} did not arrive whole. Save it again.`);
     await options.mark?.(part);
     for (let n = 1; n <= NUMBERED_NAMES; n++) {
       const savedAs = numbered(name, n);

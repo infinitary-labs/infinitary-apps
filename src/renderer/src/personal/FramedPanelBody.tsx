@@ -34,7 +34,7 @@ import { viewPanelChanges } from "../plugins/panelSettings";
 import { FRAME_PANEL_MAX_AUTO_HEIGHT } from "../plugins/Rail";
 import { usePanelCollapsed } from "../plugins/railStore";
 import { settleTypedAhead } from "../plugins/typedAhead";
-import { showPanelFile } from "./PanelFileViewer";
+import { showPanelFile, showTaskAttachment } from "./PanelFileViewer";
 import { PanelStatusMark } from "./PanelStatusMark";
 import { panelBodies } from "./panelBodies";
 import { PanelStoppedLine } from "./panelBoundary";
@@ -241,6 +241,9 @@ function usePage(content: FramedPanelContent, card?: string) {
             showFile: (fileId: string, frame: HTMLIFrameElement | null) =>
               showPanelFile(id, fileId, frame),
           }
+        : {}),
+      ...(personal && !draft
+        ? { openAttachment: (fileId: string) => showTaskAttachment(fileId, frame()) }
         : {}),
       ...(own ? {} : { integrations: integrationsCall(id, draft) }),
       ...(onBody ? { onBody } : {}),

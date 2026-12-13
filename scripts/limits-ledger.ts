@@ -9,6 +9,9 @@ export const physical = (way: string): LimitEntry => ({ rests: "physical limit",
  * its way out; those of `src/core` are in `limits-ledger-core.ts`.
  */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  "src/shared/taskAttachments.ts": {
+    TASK_ATTACHMENTS_MAX: physical("the feed keeps its newest 50 offers within one response; older files remain on their task cards"),
+  },
   // What a person types into Settings, Community's Find (docs/personal-panels.md, "Finding one").
   "src/shared/listings.ts": {
     LISTED_WORDS_MAX: physical(

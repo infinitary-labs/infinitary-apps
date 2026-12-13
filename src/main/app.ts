@@ -91,6 +91,7 @@ import { keepCrashFile } from "./crashFile";
 import { watchThroughShippedProgram } from "./folderWatchProgram";
 import { BrowserFrames } from "./frames/browserFrames";
 import { readCardLibrary } from "./frames/cardLibraries";
+import { removeAbandonedFileViews } from "./frames/fileViewCleanup";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
@@ -1542,7 +1543,9 @@ export async function startApp(
         },
         library: (name) => readCardLibrary(shell.pictures(), name),
       });
-      const fileViews = windowFileViews(shell, frameLib.pins);
+      const fileViewsDir = join(app.getPath("userData"), "file-views");
+      await removeAbandonedFileViews(fileViewsDir);
+      const fileViews = windowFileViews(shell, frameLib.pins, fileViewsDir);
       const reminders = new KeyReminderStore(join(app.getPath("userData"), "key-reminders.json"));
       keyReminders = reminders;
       reminders.subscribe((value) => broadcast("inf:keyboard:reminders", value));

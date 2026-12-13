@@ -172,6 +172,8 @@ Tournez les pages et zoomez dans un PDF avec les flèches et + ou -, lisez une v
 Le panneau garde sa propre copie de chaque fichier, jusqu’à 2 Go, et laisse partir les plus anciennes en premier.
 Ses copies partent quand vous retirez le panneau.
 Si le panneau a lu votre contenu Google ou X, chaque copie part aussi 30 jours après que le panneau l’a gardée pour la dernière fois, ou dès que vous supprimez ce contenu dans Réglages → **Intégrations**.
+Sur votre ordinateur, un panneau personnel peut aussi lister les fichiers proposés par votre équipage sur des cartes de tâches et les ouvrir à votre demande.
+Infinitary vérifie le fichier proposé et sa copie complète avant de l’ouvrir.
 Sur votre iPhone ou iPad, le fichier s’ouvre plutôt dans le visualiseur de votre téléphone, comme [les fichiers d’une carte](/fr/iphone-and-ipad/#open-a-cards-files).
 
 ## Ce qu’un panneau peut lire {#what-a-panel-can-read}

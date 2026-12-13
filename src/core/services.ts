@@ -1,4 +1,7 @@
-import { join } from "node:path";
+import { stat } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { cardFileStoredName } from "@shared/cardFiles";
+import { deviceLabel } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { saidLine } from "@shared/i18n/said";
@@ -36,6 +39,8 @@ import type { CoreEventSink } from "./events";
 import { startHomeFeedback } from "./feedback/feedbackHost";
 import { homeCardFileReads } from "./files/cardFileReads";
 import { startHomeFiles } from "./files/homeFiles";
+import { TaskAttachmentAccess } from "./files/taskAttachmentAccess";
+import { TaskAttachmentOffers } from "./files/taskAttachmentOffers";
 import { startFirstLaunch } from "./firstLaunch";
 import { startHomeForges } from "./forge/homeForges";
 import { startHomeSignIns } from "./forge/signInValues";
@@ -1607,6 +1612,24 @@ async function buildServices(
     quota.start();
   }
   presentation.startEnded();
+  const cardFiles = homeCardFileReads((cardId) => cardStore.get(cardId), paths, files);
+  const attachmentOffers = new TaskAttachmentOffers(
+    cardStore,
+    (cardId) => supervisor.cards.shown(cardId),
+    (taskId) => tasks.get(taskId),
+    async (file, taskId) => {
+      if (file.computer) return workDevices.inReach(file.computer) ? "unknown" : "unavailable";
+      try {
+        const kept = await stat(
+          join(crewmateCardPicturesDir(paths, taskId), cardFileStoredName(file.id)),
+        );
+        return kept.isFile() && kept.size === file.bytes ? "available" : "unavailable";
+      } catch {
+        return "unavailable";
+      }
+    },
+  );
+  const taskAttachments = new TaskAttachmentAccess(attachmentOffers, cardFiles);
   startTimings.mark("firstmate-wiring");
   startTimings.finish();
   return {
@@ -1621,7 +1644,8 @@ async function buildServices(
     unsentWords,
     recordDatabase: db,
     onDisk,
-    cardFiles: homeCardFileReads((cardId) => cardStore.get(cardId), paths, files),
+    cardFiles,
+    taskAttachments,
     cardDrafts,
     captainPlaces,
     timeline,

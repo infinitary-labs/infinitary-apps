@@ -172,9 +172,9 @@ Infinitary 每天檢查一次你從公開清單加入的內容是否有新版本
 面板會為每個檔案保留自己的副本，最多 2 GB，最舊的先刪。
 移除面板時，它的副本也會刪除。
 如果面板讀過你的 Google 或 X 內容，每個副本還會在面板最後一次保留它的 30 天後刪除，或在你於設定 → **整合** 中刪除這些內容時立即刪除。
+在 iPhone 或 iPad 上，檔案會改在手機內建的檢視器中開啟，和[卡片上的檔案](/zh-hant/iphone-and-ipad/#open-a-cards-files)一樣。
 在電腦上，個人面板也可以列出船員在任務卡片上提供的檔案，並在你點按時開啟。
 Infinitary 會在開啟前檢查提供的檔案及其完整副本。
-在 iPhone 或 iPad 上，檔案會改在手機內建的檢視器中開啟，和[卡片上的檔案](/zh-hant/iphone-and-ipad/#open-a-cards-files)一樣。
 
 ## 面板能讀取什麼 {#what-a-panel-can-read}
 

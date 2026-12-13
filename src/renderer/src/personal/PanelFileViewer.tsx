@@ -4,6 +4,11 @@ import { cardFileNotSavedWords, cardFileSavedWords } from "../cards/cardFileWord
 import { FileViewer } from "../cards/FileViewer";
 import { giveFocusBack } from "../plugins/frames/frameFocus";
 
+/**
+ * Kept files and task attachments open in the app's viewer on a panel press.
+ * The panel frame never receives file bytes. The window shows one file at a
+ * time, and closing it returns focus to the frame that asked.
+ */
 type Showing = {
   fileId: string;
   view: FileView;

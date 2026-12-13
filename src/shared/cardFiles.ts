@@ -9,7 +9,8 @@ import { CARD_FILE_KINDS } from "./viewableFiles.ts";
  * kept copy is - never the bytes. The bytes move only when the captain
  * clicks Save, into Downloads on the computer whose window was clicked, or
  * View, into the app's file viewer while it is open, or presses Open on a
- * phone, which shows the file while its viewer is open.
+ * phone, which shows the file while its viewer is open, or opens an offered
+ * task attachment from a personal panel into a verified private viewer copy.
  *
  * A file's id is SELF-LOCATING like a picture's: `<taskId>-<32 hex>`, the
  * hex the first half of its sha256, and its copy is `<id>.file` in the

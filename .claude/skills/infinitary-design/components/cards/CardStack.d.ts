@@ -21,6 +21,8 @@ export interface CardStackProps {
   };
   /** The list rests in front, or the conversation is on the stage: the pager shows the count in place of the arrows. */
   listing?: boolean;
+  /** The list rests in front, showing no card: "N new" counts every new card, the lit row's included, and a press opens the first. */
+  resting?: boolean;
   width?: number | string;
   /** The currently visible card (a ResponseCard). One at a time, always. */
   children?: React.ReactNode;

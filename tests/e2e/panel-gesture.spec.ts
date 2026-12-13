@@ -154,7 +154,26 @@ window.testGestureGate = { guardFrameActivation, frameHoldsFocus, takeFrameGestu
         `document.querySelector('button').addEventListener('click', () => parent.postMessage('test-attachment-open', '*'))`,
         false,
       );
+      const b = main.framesInSubtree.find((frame) => frame.name === "gesture-b");
+      if (!b) throw new Error("The second frame did not load");
+      await b.executeJavaScript(
+        `window.testPresses = 0; document.addEventListener('pointerdown', () => window.testPresses++)`,
+        false,
+      );
     });
+    const frameBState = (expression: string) =>
+      app.evaluate(async ({ BrowserWindow }, expression) => {
+        const window = BrowserWindow.getAllWindows().find(
+          (item) => item.getTitle() === "Gesture gate fixture",
+        );
+        if (!window) throw new Error("The gesture fixture window did not open");
+        const b = window.webContents.mainFrame.framesInSubtree.find(
+          (frame) => frame.name === "gesture-b",
+        );
+        if (!b) throw new Error("The second frame did not load");
+        return b.executeJavaScript(expression, false);
+      }, expression);
+    const pressesInB = () => frameBState("window.testPresses");
     const results = () =>
       app.evaluate(async ({ BrowserWindow }) => {
         const window = BrowserWindow.getAllWindows().find(
@@ -208,6 +227,10 @@ window.testGestureGate = { guardFrameActivation, frameHoldsFocus, takeFrameGestu
         false,
       );
     });
+    await page.mouse.move(40, 190);
+    await expect
+      .poll(() => frameBState("document.querySelector('button').matches(':hover')"))
+      .toBe(true);
     await page.mouse.click(40, 190);
     await app.evaluate(async ({ BrowserWindow }) => {
       const window = BrowserWindow.getAllWindows().find(
@@ -220,6 +243,7 @@ window.testGestureGate = { guardFrameActivation, frameHoldsFocus, takeFrameGestu
       if (!a) throw new Error("The first frame did not load");
       await a.executeJavaScript("parent.postMessage('test-attachment-open', '*')", false);
     });
+    await expect.poll(pressesInB).toBe(1);
     await expect.poll(results).toEqual([{ name: "gesture-a", accepted: false }]);
     await app.evaluate(async ({ BrowserWindow }) => {
       const window = BrowserWindow.getAllWindows().find(
@@ -258,6 +282,7 @@ window.testGestureGate = { guardFrameActivation, frameHoldsFocus, takeFrameGestu
       if (!a) throw new Error("The first frame did not load");
       await a.executeJavaScript("parent.postMessage('test-panel-focus', '*')", false);
     });
+    await expect.poll(pressesInB).toBe(2);
     await expect
       .poll(() =>
         app.evaluate(async ({ BrowserWindow }) => {

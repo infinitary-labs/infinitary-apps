@@ -181,7 +181,11 @@ window.testGestureGate = { guardFrameActivation, frameHoldsFocus, takeFrameGestu
         );
         if (!window) throw new Error("The app window did not open");
         const main = window.webContents.mainFrame;
-        return main.executeJavaScript("window.testGestureResults", false);
+        return (await main.executeJavaScript("window.testGestureResults", false)) as {
+          name: string;
+          accepted?: boolean;
+          error?: string;
+        }[];
       });
     await page.mouse.click(40, 350);
     await expect

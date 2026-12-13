@@ -688,9 +688,10 @@ A GitLab project's direct-pr task delivers the way a GitHub one does: the crewma
   An ssh address, the scp form included, has no proven route, since the person's own ssh configuration may answer for another service, so it refuses before anything is read and the branch stays on the crew's repair path.
   A remote made in the scratch repository from them is then the only route the fetch, the push and the read back use.
   Git does not follow a redirect from that address to another, in the fetch, the push and the read back of a failed push alike.
-  An address with a user name or password in it stays on the crew's repair path before scratch setup, since Git would receive it as a command argument; a sign-in held by a credential helper is not in the address and is unaffected.
+  The automatic path refuses at two points: an address with a user name or password in it, as the project folder resolves it, is refused before scratch setup, and the addresses the scratch remote resolves are checked again for the same, before any is used on the network or in the redirect read.
+  Git would receive such an address as a command argument; a sign-in held by a credential helper is not in the address and is unaffected.
   They pass the general `http.followRedirects=false` and, for each checked address, an `http.<address>.followRedirects=false` entry.
-  Git gives a more specific matching rule, such as one for a user name, priority over those whatever their order, so before any network call the app reads the effective `http.followRedirects` for each checked address and refuses unless it is `false`.
+  Git gives a more specific matching rule priority over those whatever their order, so before any network call the app reads the effective `http.followRedirects` for each checked address and refuses unless it is `false`; a rule for a user name cannot match, since the admitted addresses have none.
   Exactly one fetch address and one push address must resolve for the scratch remote, since Git pushes to every push address, and each is the checked one.
   The local checkout and rebase take no network option, and the person's configuration and sign-in stay as they are.
   The folder's refs, worktrees and hooks take no part, and the rebase and push run without hooks, without moving other refs and without following tags.

@@ -187,7 +187,17 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "src/renderer/src/plugins/frames/frameFocus.ts",
       "src/renderer/src/plugins/frames/frameActivation.ts",
     ],
-    specs: ["frame-focus.spec.ts", "focus-recovery.spec.ts", "card-task-keys.spec.ts", "panel-gesture.spec.ts"],
+    specs: [
+      "frame-focus.spec.ts",
+      "focus-recovery.spec.ts",
+      "card-task-keys.spec.ts",
+      "panel-gesture.spec.ts",
+      "panel-settings-change.spec.ts",
+      "panel-kept-files.spec.ts",
+      "row-press-card-appears.spec.ts",
+      "panel-cards.spec.ts",
+      "panel-tasks.spec.ts",
+    ],
   },
   {
     paths: ["src/core/devices/"],

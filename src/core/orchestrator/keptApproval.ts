@@ -1013,7 +1013,7 @@ export class KeptApproval {
         // Read from the approval as it stands now, not as this guard was made.
         if (rebase && now.rebaseSent?.includes(dispatchHead))
           // i18n-exempt: served in the merge answer, stays English
-          return "this approval already updated the branch from this version";
+          return "this approval already attempted a branch update from this version";
         sent = randomUUID();
         this.host.tasks.delivery.recordPermissionRecords(taskId, {
           mergeAuthorization: {

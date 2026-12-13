@@ -724,7 +724,7 @@ A kept merge approval keeps its approved version, its repairs and an attempt who
 A newly unbound write keeps an optional `unbound` fact on that same attempt: after restart, an open read cannot permit a resend.
 A merge the host took and could not confirm keeps an optional `unconfirmed` fact there the same way.
 Older attempts without that fact keep their existing reconciliation behavior.
-A kept approval also keeps an optional `rebaseSent` list of the versions the app updated the task's branch from under it; an approval saved without it has sent no such update.
+A kept approval also keeps an optional `rebaseSent` list of the versions the app attempted to update the task's branch from under it, recorded right before the push; it records an attempt, not that the branch changed, and an approval saved without it has attempted none.
 The migration makes no consent: a permission is only one the profile already held, and nothing is sent, granted or resumed by the move.
 An unreadable delivery or settle stays where it was saved, read as before.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").

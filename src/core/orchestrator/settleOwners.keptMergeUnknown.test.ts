@@ -1276,7 +1276,8 @@ describe("a merge the host's merge queue made after the app handed it over (INF-
 
 // Intent: the captain's "one guarded rebase path": a branch update the app made that was
 // interrupted is recorded on the existing kept attempt before the write, read back from the
-// branch after a restart without writing again, and the rebased version merges nothing.
+// branch after a restart without writing again, and the recovered version merges only when it has both
+// passing checks and an accepted repair: either one alone holds.
 it("reads an interrupted branch update from the branch after a restart, writes it once, and merges the new version only after its checks and an accepted repair", async () => {
   const REBASED = "9".repeat(40);
   let writes = 0;

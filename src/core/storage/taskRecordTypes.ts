@@ -448,10 +448,11 @@ export type MergeAuthorization = {
     rebase?: { branch: string; to: string };
   };
   /**
-   * The versions the app updated the task's behind branch from under this
-   * approval, recorded with the attempt before the write and kept after the
-   * attempt is read back or cleared: a branch update goes out at most once
-   * from a version under one approval, whatever the branch reads afterwards.
+   * The versions the app tried to update the task's behind branch from under
+   * this approval, recorded with the attempt right before the push and kept
+   * after the attempt is read back or cleared. It records that a push was
+   * attempted, not that the branch changed: a push goes out at most once from
+   * a version under one approval, whatever the branch reads afterwards.
    */
   rebaseSent?: string[];
   /**

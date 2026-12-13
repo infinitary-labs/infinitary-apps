@@ -130,7 +130,7 @@ export async function leasedRebase(input: {
     // Git applies the person's own address rewrites again in this repository,
     // so the routes are read back from a remote made here and checked again;
     // the fetch, the push and the read back then use that remote by name.
-    // A failure here would quote the addresses, which may carry a sign-in.
+    // The addresses carry no sign-in here (refused above), so none can be quoted.
     await git(dir, ["remote", "add", "pinned", fetchUrl])
       .then(() => git(dir, ["remote", "set-url", "--push", "pinned", pushUrl]))
       .catch(() => {
@@ -161,10 +161,10 @@ export async function leasedRebase(input: {
     )
       throw new RebaseRefused(WORDS.noOrigin(branch));
     const network = [...ISOLATED, ...redirectBan([fetchRoute, pushRoute])];
-    // A matching address-specific rule in the person's own configuration, with a
-    // user name the ban above does not carry, can still allow redirects: read the
-    // effective value for each checked address and refuse unless it is a ban.
-    // The address is an argument here and carries no sign-in; a failure is reworded anyway.
+    // A matching address-specific rule in the person's own configuration can
+    // still allow redirects: read the effective value for each checked address
+    // and refuse unless it is a ban. The addresses have no user name, so a rule
+    // for a user name cannot match them.
     for (const route of new Set([fetchRoute, pushRoute])) {
       // A local path has no redirects to ban.
       if (!/^https?:/i.test(route)) continue;

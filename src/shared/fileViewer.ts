@@ -81,6 +81,17 @@ export const fileViewAnswerSchema = z.union([
 ]);
 export type FileViewAnswer = z.infer<typeof fileViewAnswerSchema>;
 
+export const attachmentViewAnswerSchema = z.union([
+  fileViewAnswerSchema,
+  z.strictObject({
+    saveOnly: z.literal(true),
+    name: z.string().min(1).max(255),
+    bytes: z.number().int().positive(),
+    reason: z.enum(["not-viewable", "too-large"]),
+  }),
+]);
+export type AttachmentViewAnswer = z.infer<typeof attachmentViewAnswerSchema>;
+
 const finite = z.number().finite();
 
 /** What the frame tells the window: each message is checked before the window reads it. */

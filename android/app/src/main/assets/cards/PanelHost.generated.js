@@ -260433,9 +260433,18 @@ ${FRAME_KEYBOARD_SCRIPT}
     bytes: number().int().positive()
   });
   const FILE_VIEW_REFUSALS = ["not-viewable", "too-large", "unreadable"];
-  union([
+  const fileViewAnswerSchema = union([
     fileViewSchema,
     strictObject({ refused: _enum(FILE_VIEW_REFUSALS) })
+  ]);
+  union([
+    fileViewAnswerSchema,
+    strictObject({
+      saveOnly: literal(true),
+      name: string().min(1).max(255),
+      bytes: number().int().positive(),
+      reason: _enum(["not-viewable", "too-large"])
+    })
   ]);
   const finite = number().finite();
   discriminatedUnion("type", [

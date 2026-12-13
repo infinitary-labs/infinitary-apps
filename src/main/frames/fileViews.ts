@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { stageWhole } from "@core/files/stageWhole";
 import { CARD_FILE_PIECE_BYTES, type CardFilePiece } from "@shared/cardFiles";
 import {
+  type AttachmentViewAnswer,
   FILE_VIEW_FILE_PATH,
   FILE_VIEWER_ENTRY,
   FILE_VIEWER_LIB_DIR,
@@ -37,7 +38,8 @@ import { mediaResponse } from "./mediaResponse";
  * The first piece decides: its first bytes must still say a kind the viewer
  * shows (`viewableType`), whatever the card recorded, within the viewer's
  * limit. Otherwise a card file's row keeps Save alone and the window says
- * why, and a panel's file opens nothing: its page's `files.show` answers false.
+ * why, and a panel's kept file opens nothing: its page's `files.show` answers false.
+ * An offered task attachment instead opens a Save-only state after whole-file verification.
  */
 
 /** Reads one piece of a card's file, as `inf:cards:file` answers it. */
@@ -167,7 +169,7 @@ export class FileViews {
     return this.openFrom((offset) => readKept(panelId, fileId, offset));
   }
 
-  openAttachment(id: string): Promise<FileViewAnswer> {
+  openAttachment(id: string): Promise<AttachmentViewAnswer> {
     const readAttachment = this.readAttachment;
     const checkAttachment = this.checkAttachment;
     if (!readAttachment || !checkAttachment) return Promise.resolve({ refused: "unreadable" });
@@ -180,14 +182,17 @@ export class FileViews {
   private async openVerifiedFrom(
     readSource: (offset: number) => Promise<CardFilePiece>,
     confirm: () => Promise<boolean>,
-  ): Promise<FileViewAnswer> {
+  ): Promise<AttachmentViewAnswer> {
     if (!this.stagingDir) return { refused: "unreadable" };
     let folder: string | undefined;
     try {
       const first = await readSource(0);
       const type = viewableType(Buffer.from(first.data, "base64").subarray(0, VIEWABLE_HEAD_BYTES));
-      if (!type) return { refused: "not-viewable" };
-      if (!withinViewLimit(type.kind, first.bytes)) return { refused: "too-large" };
+      const reason = !type
+        ? "not-viewable"
+        : !withinViewLimit(type.kind, first.bytes)
+          ? "too-large"
+          : undefined;
       await mkdir(this.stagingDir, { recursive: true, mode: 0o700 });
       folder = await mkdtemp(join(this.stagingDir, `view-${process.pid}-`));
       const path = join(folder, "file");
@@ -205,6 +210,14 @@ export class FileViews {
       ) {
         await rm(folder, { recursive: true, force: true });
         return { refused: "unreadable" };
+      }
+      if (reason) {
+        if (!(await confirm())) {
+          await rm(folder, { recursive: true, force: true });
+          return { refused: "unreadable" };
+        }
+        await rm(folder, { recursive: true, force: true });
+        return { saveOnly: true, name: first.name, bytes: first.bytes, reason };
       }
       const viewFolder = folder;
       const cleanup = () => rm(viewFolder, { recursive: true, force: true });

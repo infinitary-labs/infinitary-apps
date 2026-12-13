@@ -23,9 +23,10 @@ export function placeAsks(
   store: IntegrationSettingsStore,
   row: PlaceRow,
   spec: IntegrationActionSpec,
+  readChosen: () => Record<string, string[]> | undefined = () => store.chosenAsks(),
 ): boolean {
   if (!row.binding.asksItself?.effects.includes(spec.effect)) return false;
-  const chosen = store.chosenAsks();
+  const chosen = readChosen();
   return chosen !== undefined && !chosen[row.ref]?.includes(spec.name);
 }
 

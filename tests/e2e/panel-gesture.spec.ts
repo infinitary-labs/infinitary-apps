@@ -193,6 +193,51 @@ window.testGestureGate = { guardFrameActivation, takeFrameGesture, focusFrame };
         }),
       )
       .toBe(true);
+    await app.evaluate(async ({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find(
+        (item) => item.getTitle() === "Gesture gate fixture",
+      );
+      if (!window) throw new Error("The gesture fixture window did not open");
+      await window.webContents.mainFrame.executeJavaScript(
+        "window.testGestureGate.focusFrame(document.querySelector('[name=gesture-a]'))",
+        false,
+      );
+    });
+    await page.mouse.click(40, 190);
+    await app.evaluate(async ({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find(
+        (item) => item.getTitle() === "Gesture gate fixture",
+      );
+      if (!window) throw new Error("The gesture fixture window did not open");
+      const a = window.webContents.mainFrame.framesInSubtree.find(
+        (frame) => frame.name === "gesture-a",
+      );
+      if (!a) throw new Error("The first frame did not load");
+      await a.executeJavaScript("parent.postMessage('test-attachment-open', '*')", false);
+    });
+    await expect.poll(results).toEqual([{ name: "gesture-a", accepted: false }]);
+    await app.evaluate(async ({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find(
+        (item) => item.getTitle() === "Gesture gate fixture",
+      );
+      if (!window) throw new Error("The gesture fixture window did not open");
+      const b = window.webContents.mainFrame.framesInSubtree.find(
+        (frame) => frame.name === "gesture-b",
+      );
+      if (!b) throw new Error("The second frame did not load");
+      await b.executeJavaScript("parent.postMessage('test-attachment-open', '*')", false);
+    });
+    await expect.poll(results).toEqual([
+      { name: "gesture-a", accepted: false },
+      { name: "gesture-b", accepted: true },
+    ]);
+    await app.evaluate(async ({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find(
+        (item) => item.getTitle() === "Gesture gate fixture",
+      );
+      if (!window) throw new Error("The gesture fixture window did not open");
+      await window.webContents.mainFrame.executeJavaScript("window.testGestureResults = []", false);
+    });
     await page.mouse.click(40, 40);
     await expect.poll(results).toEqual([{ name: "gesture-a", accepted: true }]);
     await page.keyboard.press("Enter");

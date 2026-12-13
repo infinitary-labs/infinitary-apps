@@ -15,7 +15,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "ff78e25c6348225f"
   "#files-a-panel-shows":
-    "73d84040cb4bd861"
+    "5f153341415772d9"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: Panels
@@ -143,6 +143,7 @@ Seine Kopien verschwinden, wenn du das Panel entfernst.
 Auf deinem iPhone oder iPad öffnet sich die Datei stattdessen in der Vorschau deines Telefons, wie [die Dateien einer Karte](/de/iphone-and-ipad/#open-a-cards-files).
 Auf deinem Computer kann ein persönliches Panel auch Dateien auflisten, die deine Crew auf Aufgabenkarten angeboten hat, und sie auf deinen Klick öffnen.
 Infinitary prüft die angebotene Datei und ihre vollständige Kopie vor dem Öffnen.
+Kann die Vorschau eine Datei nicht anzeigen, zeigt sie stattdessen deren Namen und Größe mit einer Schaltfläche **Speichern**.
 
 ## Deine Panels ausschalten {#turn-your-panels-off}
 

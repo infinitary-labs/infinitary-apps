@@ -15,7 +15,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "ff78e25c6348225f"
   "#files-a-panel-shows":
-    "73d84040cb4bd861"
+    "5f153341415772d9"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: Painéis
@@ -143,6 +143,7 @@ As cópias vão embora quando você remove o painel.
 No seu iPhone ou iPad, o arquivo abre no visualizador do seu celular, como [os arquivos de um cartão](/pt-br/iphone-and-ipad/#open-a-cards-files).
 No computador, um painel pessoal também pode listar arquivos que sua tripulação ofereceu em cartões de tarefas e abri-los quando você clicar.
 O Infinitary verifica o arquivo oferecido e sua cópia completa antes de abri-lo.
+Se o visualizador não puder mostrar um arquivo, ele mostra o nome e o tamanho com um botão **Salvar**.
 
 ## Desativar seus painéis {#turn-your-panels-off}
 

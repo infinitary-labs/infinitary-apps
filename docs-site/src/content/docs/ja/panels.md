@@ -15,7 +15,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "ff78e25c6348225f"
   "#files-a-panel-shows":
-    "73d84040cb4bd861"
+    "5f153341415772d9"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: パネル
@@ -143,6 +143,7 @@ PDF は矢印キーと + または - でページ送りとズームができ、�
 iPhone や iPad では、[カードのファイル](/ja/iphone-and-ipad/#open-a-cards-files) と同じように、ファイルはスマートフォンのビューアで開きます。
 パソコンでは、個人用パネルに乗組員がタスクのカードで渡したファイルを一覧表示し、押して開くこともできます。
 Infinitary は開く前に、渡されたファイルとその完全なコピーを確認します。
+ビューアで表示できないファイルは、名前とサイズが表示され、**保存**ボタンから保存できます。
 
 ## パネルをオフにする {#turn-your-panels-off}
 

@@ -15,7 +15,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "ff78e25c6348225f"
   "#files-a-panel-shows":
-    "73d84040cb4bd861"
+    "5f153341415772d9"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: Bảng
@@ -143,6 +143,7 @@ Các bản sao của nó biến mất khi bạn gỡ bỏ bảng.
 Trên iPhone hoặc iPad, tệp mở trong trình xem của điện thoại, giống như [tệp của thẻ](/vi/iphone-and-ipad/#open-a-cards-files).
 Trên máy tính, bảng cá nhân cũng có thể liệt kê các tệp thủy thủ đoàn đưa trên thẻ tác vụ và mở chúng khi bạn nhấn.
 Infinitary kiểm tra tệp được đưa và bản sao đầy đủ trước khi mở.
+Nếu trình xem không thể hiển thị tệp, nó sẽ hiện tên, kích thước và nút **Lưu**.
 
 ## Tắt các bảng của bạn {#turn-your-panels-off}
 

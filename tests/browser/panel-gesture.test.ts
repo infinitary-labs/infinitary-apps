@@ -16,7 +16,6 @@ test("takes a real click only once", async () => {
   expect(results).toEqual([true, false]);
 });
 
-// A voided press cannot authorize a later action.
 test("voiding a press prevents it from authorizing a later action", async () => {
   const button = document.createElement("button");
   button.textContent = "Move focus";

@@ -16,8 +16,8 @@ test("a frame cannot reuse a press or spend another frame's press", async () => 
   const gate = await esbuild.build({
     stdin: {
       contents: `import { guardFrameActivation } from './src/renderer/src/plugins/frames/frameActivation';
-import { focusFrame, takeFrameGesture } from './src/renderer/src/plugins/frames/frameFocus';
-window.testGestureGate = { guardFrameActivation, takeFrameGesture, focusFrame };`,
+import { focusFrame, frameHoldsFocus, takeFrameGesture } from './src/renderer/src/plugins/frames/frameFocus';
+window.testGestureGate = { guardFrameActivation, frameHoldsFocus, takeFrameGesture, focusFrame };`,
       resolveDir: process.cwd(),
       sourcefile: "gesture-gate.ts",
       loader: "ts",
@@ -81,6 +81,7 @@ window.testGestureGate = { guardFrameActivation, takeFrameGesture, focusFrame };
         // biome-ignore lint/plugin/e2e-frame-door: The test creates the frames whose gesture boundary it checks.
         `
         window.testGestureResults = [];
+        window.testPanelFocusResults = [];
         window.pageGestureActive = null;
         window.testGestureGate.guardFrameActivation();
         const overlay = document.createElement('div');
@@ -103,9 +104,13 @@ window.testGestureGate = { guardFrameActivation, takeFrameGesture, focusFrame };
         }
         document.body.append(overlay);
         window.addEventListener('message', async event => {
-          if (event.data !== 'test-attachment-open') return;
+          if (event.data !== 'test-attachment-open' && event.data !== 'test-panel-focus') return;
           const child = [...overlay.querySelectorAll('iframe')].find(frame => frame.contentWindow === event.source);
           if (!child) return;
+          if (event.data === 'test-panel-focus') {
+            window.testPanelFocusResults.push({ name: child.name, accepted: await window.testGestureGate.frameHoldsFocus(() => child) });
+            return;
+          }
           try {
             const accepted = await window.testGestureGate.takeFrameGesture(() => child);
             window.testGestureResults.push({ name: child.name, accepted });
@@ -231,6 +236,70 @@ window.testGestureGate = { guardFrameActivation, takeFrameGesture, focusFrame };
       { name: "gesture-a", accepted: false },
       { name: "gesture-b", accepted: true },
     ]);
+    await app.evaluate(async ({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find(
+        (item) => item.getTitle() === "Gesture gate fixture",
+      );
+      if (!window) throw new Error("The gesture fixture window did not open");
+      await window.webContents.mainFrame.executeJavaScript(
+        "window.testGestureGate.focusFrame(document.querySelector('[name=gesture-a]'))",
+        false,
+      );
+    });
+    await page.mouse.click(40, 190);
+    await app.evaluate(async ({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find(
+        (item) => item.getTitle() === "Gesture gate fixture",
+      );
+      if (!window) throw new Error("The gesture fixture window did not open");
+      const a = window.webContents.mainFrame.framesInSubtree.find(
+        (frame) => frame.name === "gesture-a",
+      );
+      if (!a) throw new Error("The first frame did not load");
+      await a.executeJavaScript("parent.postMessage('test-panel-focus', '*')", false);
+    });
+    await expect
+      .poll(() =>
+        app.evaluate(async ({ BrowserWindow }) => {
+          const window = BrowserWindow.getAllWindows().find(
+            (item) => item.getTitle() === "Gesture gate fixture",
+          );
+          if (!window) throw new Error("The gesture fixture window did not open");
+          return window.webContents.mainFrame.executeJavaScript(
+            "window.testPanelFocusResults",
+            false,
+          );
+        }),
+      )
+      .toEqual([{ name: "gesture-a", accepted: false }]);
+    await app.evaluate(async ({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find(
+        (item) => item.getTitle() === "Gesture gate fixture",
+      );
+      if (!window) throw new Error("The gesture fixture window did not open");
+      const b = window.webContents.mainFrame.framesInSubtree.find(
+        (frame) => frame.name === "gesture-b",
+      );
+      if (!b) throw new Error("The second frame did not load");
+      await b.executeJavaScript("parent.postMessage('test-panel-focus', '*')", false);
+    });
+    await expect
+      .poll(() =>
+        app.evaluate(async ({ BrowserWindow }) => {
+          const window = BrowserWindow.getAllWindows().find(
+            (item) => item.getTitle() === "Gesture gate fixture",
+          );
+          if (!window) throw new Error("The gesture fixture window did not open");
+          return window.webContents.mainFrame.executeJavaScript(
+            "window.testPanelFocusResults",
+            false,
+          );
+        }),
+      )
+      .toEqual([
+        { name: "gesture-a", accepted: false },
+        { name: "gesture-b", accepted: true },
+      ]);
     await app.evaluate(async ({ BrowserWindow }) => {
       const window = BrowserWindow.getAllWindows().find(
         (item) => item.getTitle() === "Gesture gate fixture",

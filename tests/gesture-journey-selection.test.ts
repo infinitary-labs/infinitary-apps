@@ -45,6 +45,7 @@ it("selects panel action journeys when frame focus changes", () => {
     read,
   });
   for (const file of [
+    "panel-focus-gates.spec.ts",
     "panel-settings-change.spec.ts",
     "panel-kept-files.spec.ts",
     "row-press-card-appears.spec.ts",

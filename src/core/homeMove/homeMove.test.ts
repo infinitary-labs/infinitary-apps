@@ -1406,81 +1406,88 @@ function seeded(seed: number): () => number {
 }
 
 describe("the record crossing in packs", () => {
-  it("sends many small files to an order, each landing whole, with eight orders at most on their way and progress said once per order", async () => {
-    const old = oldHome();
-    const evidence = join(old.userData, "crewmates", "task-1", "evidence");
-    mkdirSync(join(evidence, "notes"), { recursive: true });
-    mkdirSync(join(evidence, "reports"), { recursive: true });
-    const written = new Map<string, Buffer>();
-    // Keep the notes contiguous in the walk so they hit the file limit independently of the byte limit.
-    for (let n = 0; n <= FILES_PER_ORDER; n++)
-      written.set(`notes/${n}.txt`, Buffer.from(`note ${n}\n`.repeat(8)));
-    // Two reports cannot share a pack; there is still work queued when the flight window fills.
-    for (let n = 0; n <= HOME_MOVE_ORDERS_IN_FLIGHT; n++)
-      written.set(`reports/${n}.txt`, Buffer.alloc(PACK_BYTES / 2 + 1, `report ${n}\n`));
-    for (const [name, bytes] of written) writeFileSync(join(evidence, name), bytes);
-    const to = destination();
-    const packs: { files: number; bytes: number; deflated: boolean }[] = [];
-    let onTheirWay = 0;
-    let most = 0;
-    let released = false;
-    const held: (() => void)[] = [];
-    const { outgoing, progress } = move(old, to, {
-      ask: async (_id, channel, args) => {
-        if (channel === HOME_PACK_ORDER) {
-          const [order] = args as [{ files?: RecordFile[]; deflated: boolean }];
-          if (order.files)
-            packs.push({
-              files: order.files.length,
-              bytes: order.files.reduce((sum, file) => sum + file.size, 0),
-              deflated: order.deflated,
-            });
-          onTheirWay += 1;
-          most = Math.max(most, onTheirWay);
-          // The first orders are held on their way until no more would start.
-          if (order.files && !released)
-            await new Promise<void>((release) => {
-              held.push(release);
-              if (onTheirWay < HOME_MOVE_ORDERS_IN_FLIGHT) return;
-              released = true;
-              setTimeout(() => {
-                for (const each of held) each();
-              }, 50);
-            });
-        }
-        try {
-          const answer = await to.incoming.answer(
-            channel as HomeMoveOrderChannel,
-            JSON.parse(JSON.stringify(args)),
-          );
-          return JSON.parse(JSON.stringify(answer));
-        } finally {
-          if (channel === HOME_PACK_ORDER) onTheirWay -= 1;
-        }
-      },
-    });
-    await outgoing.start("mini");
-    expect(await finished(progress)).toMatchObject({ stage: "moved" });
-    const differing = [...written].filter(
-      ([name, bytes]) =>
-        !readFileSync(join(to.homeData, "crewmates", "task-1", "evidence", name)).equals(bytes),
-    );
-    expect(differing.map(([name]) => name)).toEqual([]);
-    const recordBytes = [...written.values()].reduce((sum, bytes) => sum + bytes.length, 0);
-    const firstPass =
-      Math.ceil(recordBytes / PACK_BYTES) + Math.ceil(written.size / FILES_PER_ORDER);
-    expect(packs.length).toBeLessThanOrEqual(2 * firstPass + 2);
-    for (const pack of packs) {
-      expect(pack.files).toBeLessThanOrEqual(FILES_PER_ORDER);
-      expect(pack.bytes).toBeLessThanOrEqual(PACK_BYTES);
-    }
-    expect(packs.some((pack) => pack.files === FILES_PER_ORDER)).toBe(true);
-    // Text compresses: each pack of it crossed deflated.
-    expect(packs.every((pack) => pack.deflated)).toBe(true);
-    expect(most).toBe(HOME_MOVE_ORDERS_IN_FLIGHT);
-    const counted = progress.filter((step) => step.done !== undefined);
-    expect(counted.length).toBeLessThanOrEqual(packs.length + 2 * 2);
-  });
+  it.each([
+    { limit: "file count", notes: FILES_PER_ORDER + 1, reports: 0 },
+    { limit: "byte count and flight window", notes: 0, reports: HOME_MOVE_ORDERS_IN_FLIGHT + 1 },
+  ])(
+    "sends many small files to an order and lands each whole (by $limit)",
+    async ({ notes, reports }) => {
+      const old = oldHome();
+      const evidence = join(old.userData, "crewmates", "task-1", "evidence");
+      mkdirSync(join(evidence, "notes"), { recursive: true });
+      mkdirSync(join(evidence, "reports"), { recursive: true });
+      const written = new Map<string, Buffer>();
+      // Keep the notes contiguous in the walk so they hit the file limit independently of the byte limit.
+      for (let n = 0; n < notes; n++)
+        written.set(`notes/${n}.txt`, Buffer.from(`note ${n}\n`.repeat(8)));
+      // Two reports cannot share a pack; there is still work queued when the flight window fills.
+      for (let n = 0; n < reports; n++)
+        written.set(`reports/${n}.txt`, Buffer.alloc(PACK_BYTES / 2 + 1, `report ${n}\n`));
+      for (const [name, bytes] of written) writeFileSync(join(evidence, name), bytes);
+      const to = destination();
+      const packs: { files: number; bytes: number; deflated: boolean }[] = [];
+      let onTheirWay = 0;
+      let most = 0;
+      let released = false;
+      const held: (() => void)[] = [];
+      const { outgoing, progress } = move(old, to, {
+        projects: () => [],
+        ask: async (_id, channel, args) => {
+          if (channel === HOME_PACK_ORDER) {
+            const [order] = args as [{ files?: RecordFile[]; deflated: boolean }];
+            if (order.files)
+              packs.push({
+                files: order.files.length,
+                bytes: order.files.reduce((sum, file) => sum + file.size, 0),
+                deflated: order.deflated,
+              });
+            onTheirWay += 1;
+            most = Math.max(most, onTheirWay);
+            // The first orders are held on their way until no more would start.
+            if (reports && order.files && !released)
+              await new Promise<void>((release) => {
+                held.push(release);
+                if (onTheirWay < HOME_MOVE_ORDERS_IN_FLIGHT) return;
+                released = true;
+                setTimeout(() => {
+                  for (const each of held) each();
+                }, 50);
+              });
+          }
+          try {
+            const answer = await to.incoming.answer(
+              channel as HomeMoveOrderChannel,
+              JSON.parse(JSON.stringify(args)),
+            );
+            return JSON.parse(JSON.stringify(answer));
+          } finally {
+            if (channel === HOME_PACK_ORDER) onTheirWay -= 1;
+          }
+        },
+      });
+      await outgoing.start("mini");
+      expect(await finished(progress)).toMatchObject({ stage: "moved" });
+      const differing = [...written].filter(
+        ([name, bytes]) =>
+          !readFileSync(join(to.homeData, "crewmates", "task-1", "evidence", name)).equals(bytes),
+      );
+      expect(differing.map(([name]) => name)).toEqual([]);
+      const recordBytes = [...written.values()].reduce((sum, bytes) => sum + bytes.length, 0);
+      const firstPass =
+        Math.ceil(recordBytes / PACK_BYTES) + Math.ceil(written.size / FILES_PER_ORDER);
+      expect(packs.length).toBeLessThanOrEqual(2 * firstPass + 2);
+      for (const pack of packs) {
+        expect(pack.files).toBeLessThanOrEqual(FILES_PER_ORDER);
+        expect(pack.bytes).toBeLessThanOrEqual(PACK_BYTES);
+      }
+      if (notes) expect(packs.some((pack) => pack.files === FILES_PER_ORDER)).toBe(true);
+      // Text compresses: each pack of it crossed deflated.
+      expect(packs.every((pack) => pack.deflated)).toBe(true);
+      if (reports) expect(most).toBe(HOME_MOVE_ORDERS_IN_FLIGHT);
+      const counted = progress.filter((step) => step.done !== undefined);
+      expect(counted.length).toBeLessThanOrEqual(packs.length + 2 * 2);
+    },
+  );
 
   it("keeps nothing of a pack whose bytes did not arrive whole, and its arrive refuses a file it never kept whole", async () => {
     const to = destination();

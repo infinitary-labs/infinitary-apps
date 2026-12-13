@@ -175,6 +175,7 @@ Se o painel leu seu conteúdo do Google ou do X, cada cópia também vai embora 
 No seu iPhone ou iPad, o arquivo abre no visualizador do seu celular, como [os arquivos de um cartão](/pt-br/iphone-and-ipad/#open-a-cards-files).
 No computador, um painel pessoal também pode listar arquivos que sua tripulação ofereceu em cartões de tarefas e abri-los quando você clicar.
 O Infinitary verifica o arquivo oferecido e sua cópia completa antes de abri-lo.
+Se o visualizador não puder mostrar um arquivo, ele mostra o nome e o tamanho com um botão **Salvar**.
 
 ## O que um painel pode ler {#what-a-panel-can-read}
 

@@ -175,6 +175,7 @@ Nếu bảng đã đọc nội dung Google hoặc X của bạn, mỗi bản sao
 Trên iPhone hoặc iPad, tệp mở trong trình xem của điện thoại, giống như [tệp của thẻ](/vi/iphone-and-ipad/#open-a-cards-files).
 Trên máy tính, bảng cá nhân cũng có thể liệt kê các tệp thủy thủ đoàn đưa trên thẻ tác vụ và mở chúng khi bạn nhấn.
 Infinitary kiểm tra tệp được đưa và bản sao đầy đủ trước khi mở.
+Nếu trình xem không thể hiển thị tệp, nó sẽ hiện tên, kích thước và nút **Lưu**.
 
 ## Những gì một bảng có thể đọc {#what-a-panel-can-read}
 

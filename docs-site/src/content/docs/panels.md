@@ -175,6 +175,7 @@ If the panel has read your Google or X content, each copy also goes 30 days afte
 On your iPhone or iPad, the file opens in your phone's own viewer instead, as [a card's files](/iphone-and-ipad/#open-a-cards-files) do.
 On your desktop, a personal panel can also list files your crew offered on task cards and open them on your press.
 Infinitary checks the offered file and its complete copy before opening it.
+If the viewer cannot show a file, it shows its name and size with a **Save** button instead.
 
 ## What a panel can read
 

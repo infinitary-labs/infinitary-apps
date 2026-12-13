@@ -175,6 +175,7 @@ Hat das Panel deine Google- oder X-Inhalte gelesen, verschwindet jede Kopie auch
 Auf deinem iPhone oder iPad öffnet sich die Datei stattdessen in der Vorschau deines Telefons, wie [die Dateien einer Karte](/de/iphone-and-ipad/#open-a-cards-files).
 Auf deinem Computer kann ein persönliches Panel auch Dateien auflisten, die deine Crew auf Aufgabenkarten angeboten hat, und sie auf deinen Klick öffnen.
 Infinitary prüft die angebotene Datei und ihre vollständige Kopie vor dem Öffnen.
+Kann die Vorschau eine Datei nicht anzeigen, zeigt sie stattdessen deren Namen und Größe mit einer Schaltfläche **Speichern**.
 
 ## Was ein Panel lesen kann {#what-a-panel-can-read}
 

@@ -43,7 +43,7 @@ vi.mock("../homeMove/record", async (importOriginal) => {
   return {
     ...real,
     hashFile: async (abs: string) => {
-      if (slowHash.path && abs.endsWith(slowHash.path)) {
+      if (slowHash.path && abs.replaceAll("\\", "/").endsWith(slowHash.path)) {
         slowHash.onStart?.();
         await slowHash.done;
       }

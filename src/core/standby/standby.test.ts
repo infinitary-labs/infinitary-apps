@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import {
   appendFileSync,
-  chmodSync,
   existsSync,
   mkdirSync,
   type PathLike,
@@ -58,16 +57,41 @@ import { TAKE_OVER_WORDS } from "./words";
 
 /**
  * While `silent` names a folder, every watch watches that empty folder
- * instead, so it names nothing, as a watch on a Mac may for a second or
- * more after a write.
+ * instead, and every poll a file never there, so it names nothing, as a
+ * watch on a Mac may for a second or more after a write. While `refused`
+ * names a folder, writing a file in it fails as a disk that refuses it does:
+ * a folder's mode refuses nothing on Windows.
  */
-const watching = vi.hoisted(() => ({ silent: null as string | null }));
+const watching = vi.hoisted(() => ({
+  silent: null as string | null,
+  refused: null as string | null,
+}));
 
 vi.mock("node:fs", async (load) => {
   const actual = await load<typeof import("node:fs")>();
+  const { join: joined, resolve } = await import("node:path");
   const watch = ((path: PathLike, ...rest: unknown[]) =>
     Reflect.apply(actual.watch, actual, [watching.silent ?? path, ...rest])) as typeof actual.watch;
-  return { ...actual, watch };
+  const polled = new Map<unknown, PathLike>();
+  const watchFile = ((path: PathLike, ...rest: unknown[]) => {
+    const at = watching.silent ? joined(watching.silent, "never-there") : path;
+    polled.set(rest.at(-1), at);
+    return Reflect.apply(actual.watchFile, actual, [at, ...rest]);
+  }) as typeof actual.watchFile;
+  const unwatchFile = ((path: PathLike, listener?: unknown) => {
+    const at = polled.get(listener) ?? path;
+    polled.delete(listener);
+    return Reflect.apply(actual.unwatchFile, actual, [at, listener]);
+  }) as typeof actual.unwatchFile;
+  const writeFileSync = ((file: unknown, ...rest: unknown[]) => {
+    const refused = watching.refused;
+    if (refused && typeof file === "string" && resolve(file).startsWith(resolve(refused)))
+      throw Object.assign(new Error(`EACCES: permission denied, open '${file}'`), {
+        code: "EACCES",
+      });
+    return Reflect.apply(actual.writeFileSync, actual, [file, ...rest]);
+  }) as typeof actual.writeFileSync;
+  return { ...actual, watch, watchFile, unwatchFile, writeFileSync };
 });
 
 /** Until the test ends, every watch the stream starts names nothing, so a change reaches it only through `rescan` or `flush`. */
@@ -86,6 +110,7 @@ const opened: { close: () => void }[] = [];
 afterEach(() => {
   for (const each of opened.splice(0).reverse()) each.close();
   watching.silent = null;
+  watching.refused = null;
 });
 
 function home(): Home {
@@ -321,7 +346,8 @@ describe("keeping a copy on other computers", () => {
     s.name("one", true);
     await until(() => state("one")?.state === "in-sync", "in sync");
     const before = readStandbyState(one.workDir).seq;
-    // The record's main database sits at the data folder's top, whose own watch on a Mac names no write.
+    // The record's main database sits at the data folder's top, whose own watch on a Mac names no write;
+    // on Windows neither that watch nor the log's own names one.
     seedTask(at.tasks, { id: "alone", title: "Alone", status: "queued" });
     await until(() => readStandbyState(one.workDir).seq > before, "the save in the copy");
     await until(() => state("one")?.state === "in-sync", "in sync again");
@@ -422,12 +448,12 @@ describe("keeping a copy on other computers", () => {
     s.start();
     s.name("one", true);
     await until(() => state("one")?.state === "in-sync", "in sync");
-    chmodSync(join(stagingDir, "log"), 0o500);
+    watching.refused = join(stagingDir, "log");
     try {
       seedTask(at.tasks, { id: "unkept", title: "Unkept", status: "queued" });
       s.flush();
     } finally {
-      chmodSync(join(stagingDir, "log"), 0o700);
+      watching.refused = null;
     }
     seedTask(at.tasks, { id: "kept", title: "Kept", status: "queued" });
     s.flush();

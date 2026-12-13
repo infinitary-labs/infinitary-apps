@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { CardFile } from "@shared/cardFiles";
 import { TASK_ATTACHMENTS_MAX, type TaskAttachment } from "@shared/taskAttachments";
+import { viewableKindOf } from "@shared/viewableFiles";
 
 export type OfferedTaskAttachment = {
   cardId: string;
@@ -91,9 +92,9 @@ export class TaskAttachments {
         viewability:
           item.file.kind === undefined
             ? "unknown"
-            : item.file.kind === "other"
-              ? "unsupported"
-              : "viewable",
+            : viewableKindOf(item.file)
+              ? "viewable"
+              : "unsupported",
       });
       if (result.length === TASK_ATTACHMENTS_MAX) break;
     }

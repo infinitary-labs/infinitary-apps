@@ -683,6 +683,7 @@ declare module "@infinitary/contracts" {
     task: { id: string; key: string; title: string };
     at: number;
     availability: "available" | "unavailable" | "unknown";
+    viewability: "viewable" | "unsupported" | "unknown";
   };
 
   // --- knowledge, in every build ----------------------------------------------

@@ -1388,7 +1388,9 @@ export async function startApp(
         },
       });
       const fileViewsDir = join(app.getPath("userData"), "file-views");
-      await removeAbandonedFileViews(fileViewsDir);
+      await removeAbandonedFileViews(fileViewsDir).catch((error: unknown) => {
+        console.warn("[file viewer] Could not remove an abandoned staged copy:", error);
+      });
       const fileViews = windowFileViews(shell, frameLib.pins, fileViewsDir);
       const reminders = new KeyReminderStore(join(app.getPath("userData"), "key-reminders.json"));
       keyReminders = reminders;

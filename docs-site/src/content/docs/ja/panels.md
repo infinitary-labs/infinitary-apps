@@ -15,7 +15,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "ff78e25c6348225f"
   "#files-a-panel-shows":
-    "da79972c8ba94393"
+    "73d84040cb4bd861"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: パネル
@@ -140,9 +140,9 @@ PDF は矢印キーと + または - でページ送りとズームができ、�
 **保存** はファイルをダウンロードフォルダーにコピーします。
 パネルは各ファイルのコピーを 2 GB まで自分で持ち、古いものから手放します。
 パネルを削除すると、そのコピーも消えます。
+iPhone や iPad では、[カードのファイル](/ja/iphone-and-ipad/#open-a-cards-files) と同じように、ファイルはスマートフォンのビューアで開きます。
 パソコンでは、個人用パネルに乗組員がタスクのカードで渡したファイルを一覧表示し、押して開くこともできます。
 Infinitary は開く前に、渡されたファイルとその完全なコピーを確認します。
-iPhone や iPad では、[カードのファイル](/ja/iphone-and-ipad/#open-a-cards-files) と同じように、ファイルはスマートフォンのビューアで開きます。
 
 ## パネルをオフにする {#turn-your-panels-off}
 

@@ -685,6 +685,7 @@ export type PanelTaskAttachment = {
   task: { id: string; key: string; title: string };
   at: number;
   availability: "available" | "unavailable" | "unknown";
+  viewability: "viewable" | "unsupported" | "unknown";
 };
 
 // The knowledge reads' types live in their own file, which the generator

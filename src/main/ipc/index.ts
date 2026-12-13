@@ -436,7 +436,6 @@ export function registerIpc(options: IpcOptions): void {
       mark: markDownload,
     });
   });
-  // The file viewer: each byte through `inf:cards:file`, as a Save reads it.
   handleInvoke("inf:tasks:save-attachment", rendererSource, (_event, id) =>
     saveIntoDownloads({
       folder: app.getPath("downloads"),
@@ -447,6 +446,7 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:tasks:view-attachment", rendererSource, (_event, id) =>
     fileViews.openAttachment(id),
   );
+  // The file viewer: each byte through `inf:cards:file`, as a Save reads it.
   handleInvoke("inf:cards:view-file", rendererSource, (_event, cardId, fileId) =>
     fileViews.open(cardId, fileId),
   );

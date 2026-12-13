@@ -77088,6 +77088,14 @@
                 "unavailable",
                 "unknown"
               ]
+            },
+            "viewability": {
+              "type": "string",
+              "enum": [
+                "viewable",
+                "unsupported",
+                "unknown"
+              ]
             }
           },
           "required": [
@@ -77095,7 +77103,8 @@
             "label",
             "task",
             "at",
-            "availability"
+            "availability",
+            "viewability"
           ]
         }
       }

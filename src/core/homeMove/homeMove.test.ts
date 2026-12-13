@@ -1405,18 +1405,19 @@ function seeded(seed: number): () => number {
   };
 }
 
-// The record-packs part of INF-9988's plan: a record of 1.39 million small
-// files took 12.7 hours to reach 88%, one file per round trip.
 describe("the record crossing in packs", () => {
   it("sends many small files to an order, each landing whole, with eight orders at most on their way and progress said once per order", async () => {
     const old = oldHome();
-    // Evidence files of a crewmate as a record holds them: a thousand of 40 KB, and five thousand short ones.
     const evidence = join(old.userData, "crewmates", "task-1", "evidence");
-    mkdirSync(evidence, { recursive: true });
+    mkdirSync(join(evidence, "notes"), { recursive: true });
+    mkdirSync(join(evidence, "reports"), { recursive: true });
     const written = new Map<string, Buffer>();
-    for (let n = 0; n < 1000; n++)
-      written.set(`report-${n}.txt`, Buffer.from(`line ${n} of the run's log\n`.repeat(1600)));
-    for (let n = 0; n < 5000; n++) written.set(`note-${n}.json`, Buffer.from(`{"n":${n}}\n`));
+    // Keep the notes contiguous in the walk so they hit the file limit independently of the byte limit.
+    for (let n = 0; n <= FILES_PER_ORDER; n++)
+      written.set(`notes/${n}.txt`, Buffer.from(`note ${n}\n`.repeat(8)));
+    // Two reports cannot share a pack; there is still work queued when the flight window fills.
+    for (let n = 0; n <= HOME_MOVE_ORDERS_IN_FLIGHT; n++)
+      written.set(`reports/${n}.txt`, Buffer.alloc(PACK_BYTES / 2 + 1, `report ${n}\n`));
     for (const [name, bytes] of written) writeFileSync(join(evidence, name), bytes);
     const to = destination();
     const packs: { files: number; bytes: number; deflated: boolean }[] = [];
@@ -1465,7 +1466,6 @@ describe("the record crossing in packs", () => {
         !readFileSync(join(to.homeData, "crewmates", "task-1", "evidence", name)).equals(bytes),
     );
     expect(differing.map(([name]) => name)).toEqual([]);
-    // 40 MB and 5,000 more files cross in a few dozen orders, never 6,000.
     const recordBytes = [...written.values()].reduce((sum, bytes) => sum + bytes.length, 0);
     const firstPass =
       Math.ceil(recordBytes / PACK_BYTES) + Math.ceil(written.size / FILES_PER_ORDER);
@@ -1576,20 +1576,20 @@ describe("the record crossing in packs", () => {
 
   it("lets the packs on their way end before the destination's folder goes when the move is cancelled during the record copy", async () => {
     const old = oldHome();
-    // Forty files of a quarter order each: more packs than may be on their way at once.
     const evidence = join(old.userData, "crewmates", "task-1", "evidence");
     mkdirSync(evidence, { recursive: true });
-    for (let n = 0; n < 40; n++)
-      writeFileSync(join(evidence, `run-${n}.log`), randomBytes(PACK_BYTES / 4 - 1));
+    // The uncompressed size forces one report per pack without putting megabytes in each JSON order.
+    for (let n = 0; n <= HOME_MOVE_ORDERS_IN_FLIGHT; n++)
+      writeFileSync(join(evidence, `run-${n}.log`), Buffer.alloc(PACK_BYTES / 2 + 1, n));
     const to = destination();
     const arriving = join(to.homeData, "work", HOME_ARRIVING_DIR);
-    let onTheirWay = 0;
     let cancelled = false;
     let startedAfter = 0;
     let unanswered = 0;
     const abandonedWith: number[] = [];
     const held: (() => void)[] = [];
     let everHeld = 0;
+    let abandonAnswered = false;
     const releaseRest = () => {
       for (const each of held.splice(0)) each();
     };
@@ -1600,20 +1600,17 @@ describe("the record crossing in packs", () => {
           releaseRest();
         }
         const pack = channel === HOME_PACK_ORDER && !!(args as [{ files?: RecordFile[] }])[0].files;
-        if (pack) unanswered += 1;
+        const first = pack && everHeld === 0;
         if (pack) {
+          unanswered += 1;
           if (cancelled) startedAfter += 1;
-          onTheirWay += 1;
           await new Promise<void>((release) => {
             held.push(release);
             everHeld += 1;
-            if (onTheirWay < HOME_MOVE_ORDERS_IN_FLIGHT) return;
+            if (everHeld !== HOME_MOVE_ORDERS_IN_FLIGHT) return;
             cancelled = true;
             outgoing.cancel();
-            // One pack is answered at once, which frees a place; the rest stay on
-            // their way a while, or until the destination is told to drop the move.
             held.shift()?.();
-            setTimeout(releaseRest, 300);
           });
         }
         try {
@@ -1621,9 +1618,12 @@ describe("the record crossing in packs", () => {
             channel as HomeMoveOrderChannel,
             JSON.parse(JSON.stringify(args)),
           );
+          if (channel === HOME_ABANDON_ORDER) abandonAnswered = true;
           return JSON.parse(JSON.stringify(answer));
         } finally {
           if (pack) unanswered -= 1;
+          // Give the sender the first freed place while the remaining orders still await answers.
+          if (first) setImmediate(releaseRest);
         }
       },
     });
@@ -1631,71 +1631,88 @@ describe("the record crossing in packs", () => {
     expect(await finished(progress)).toMatchObject({ stage: "cancelled" });
     expect(everHeld).toBe(HOME_MOVE_ORDERS_IN_FLIGHT);
     expect(startedAfter).toBe(0);
-    // The destination is told to drop the move only once every pack on its way was answered.
-    await vi.waitFor(() => expect(abandonedWith.length).toBeGreaterThan(0));
+    await vi.waitFor(() => expect(abandonAnswered).toBe(true));
+    expect(abandonedWith.length).toBeGreaterThan(0);
     expect(abandonedWith).toEqual(abandonedWith.map(() => 0));
-    await vi.waitFor(() => expect(filesUnder(arriving)).toEqual([]));
-    // Nothing lands later either.
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    // Every pack answered before abandon, so none can write after this check.
     expect(filesUnder(arriving)).toEqual([]);
   });
 
-  // Formal verification, property test: reading back a pack gives exactly the
-  // bytes that were packed, and a pack with any byte changed keeps nothing.
-  it("keeps exactly the bytes each file of a pack names, and nothing of a pack with any byte changed", async () => {
-    const seed = 9988;
-    const random = seeded(seed);
-    const pick = (n: number) => Math.floor(random() * n);
-    const to = destination();
-    for (let index = 0; index < 150; index++) {
-      const move = randomUUID();
-      const count = 1 + pick(24);
-      const files: { path: string; bytes: Buffer }[] = [];
-      let total = 0;
-      for (let n = 0; n < count; n++) {
-        // Empty, one byte, a short line, or up to 200 KB; text that compresses, or bytes that do not.
-        const size = [0, 1, 1 + pick(2_000), pick(200_000)][pick(4)] as number;
-        if (total + size > PACK_BYTES) break;
-        total += size;
-        const bytes =
-          random() < 0.5
-            ? randomBytes(size)
-            : Buffer.from(`{"turn":${n},"text":"the footer"}\n`.repeat(1 + size / 16)).subarray(
-                0,
-                size,
-              );
-        files.push({ path: `crewmates/task-${pick(4)}/evidence/${n}-${pick(1e6)}.bin`, bytes });
+  const seed = 9988;
+  it.each(packBatches(seed))(
+    "keeps exactly the bytes each file of a pack names, and nothing of a pack with any byte changed (from case $first)",
+    async ({ cases }) => {
+      const to = destination();
+      // Packs in the same move share a received list, but the corrupt packs must never write to it.
+      const goodMove = randomUUID();
+      const badMove = randomUUID();
+      const kept = join(to.homeData, "work", HOME_ARRIVING_DIR, goodMove, "files");
+      const rejected = join(to.homeData, "work", HOME_ARRIVING_DIR, badMove, "files");
+      try {
+        for (const { index, entries, change } of cases) {
+          const files = entries.map(({ path, random, size }, n) => ({
+            path,
+            bytes: random
+              ? randomBytes(size)
+              : Buffer.alloc(size, `{"turn":${n},"text":"the footer"}\n`),
+          }));
+          const order = await packOf(goodMove, files);
+          expect(await to.incoming.answer(HOME_PACK_ORDER, [order])).toEqual({
+            kept: files.length,
+          });
+          const differing = files.filter(
+            (file) => !readFileSync(join(kept, ...file.path.split("/"))).equals(file.bytes),
+          );
+          expect(
+            differing.map((file) => file.path),
+            `seed ${seed} case ${index}`,
+          ).toEqual([]);
+          if (!change) continue;
+          const raw = Buffer.concat(files.map((file) => file.bytes));
+          raw.writeUInt8(raw.readUInt8(change.at) ^ change.xor, change.at);
+          const changed = { move: badMove, files: order.files, ...(await packBytes(raw)) };
+          await expect(
+            to.incoming.answer(HOME_PACK_ORDER, [changed]),
+            `seed ${seed} case ${index} byte ${change.at}`,
+          ).rejects.toThrow("did not arrive whole");
+          expect(filesUnder(rejected)).toEqual([]);
+        }
+      } finally {
+        for (const move of [goodMove, badMove])
+          await to.incoming.answer(HOME_ABANDON_ORDER, [{ move }]);
       }
-      expect(await to.incoming.answer(HOME_PACK_ORDER, [await packOf(move, files)])).toEqual({
-        kept: files.length,
-      });
-      const kept = join(to.homeData, "work", HOME_ARRIVING_DIR, move, "files");
-      const differing = files.filter(
-        (file) => !readFileSync(join(kept, ...file.path.split("/"))).equals(file.bytes),
-      );
-      expect(
-        differing.map((file) => file.path),
-        `seed ${seed} case ${index}`,
-      ).toEqual([]);
-      if (total === 0) continue;
-      const other = randomUUID();
-      const listed = files.map((file) => ({
-        path: file.path,
-        size: file.bytes.length,
-        sha256: sha256(file.bytes),
-      }));
-      const raw = Buffer.concat(files.map((file) => file.bytes));
-      const at = pick(raw.length);
-      raw[at] = (raw[at] as number) ^ (1 + pick(255));
-      const changed = { move: other, files: listed, ...(await packBytes(raw)) };
-      await expect(
-        to.incoming.answer(HOME_PACK_ORDER, [changed]),
-        `seed ${seed} case ${index} byte ${at}`,
-      ).rejects.toThrow("did not arrive whole");
-      expect(filesUnder(join(to.homeData, "work", HOME_ARRIVING_DIR, other, "files"))).toEqual([]);
-    }
-  });
+    },
+  );
 });
+
+function packBatches(seed: number) {
+  const random = seeded(seed);
+  const pick = (n: number) => Math.floor(random() * n);
+  const cases = Array.from({ length: 150 }, (_, index) => {
+    const count = 1 + pick(24);
+    const entries: { path: string; size: number; random: boolean }[] = [];
+    let total = 0;
+    for (let n = 0; n < count; n++) {
+      // Empty, one byte, a short line, or up to 200 KB; text that compresses, or bytes that do not.
+      const sizes = [0, 1, 1 + pick(2_000), pick(200_000)];
+      const size = sizes[pick(sizes.length)];
+      if (size === undefined) throw new RangeError("Seeded size is out of range");
+      if (total + size > PACK_BYTES) break;
+      total += size;
+      const incompressible = random() < 0.5;
+      const path = `crewmates/task-${pick(4)}/evidence/${index}-${n}-${pick(1e6)}.bin`;
+      entries.push({ path, size, random: incompressible });
+    }
+    const change = total > 0 ? { at: pick(total), xor: 1 + pick(255) } : null;
+    return { index, entries, change };
+  });
+  // One seed still defines all 150 cases; each group is bounded independently by the test budget.
+  const casesPerBatch = 15;
+  return Array.from({ length: Math.ceil(cases.length / casesPerBatch) }, (_, batch) => {
+    const first = batch * casesPerBatch;
+    return { first, cases: cases.slice(first, first + casesPerBatch) };
+  });
+}
 
 // Intent: INF-13018 Fix 3. After a move, two local servers started a Node the new
 // computer did not have, and the Ready list said nothing; it now asks that computer.

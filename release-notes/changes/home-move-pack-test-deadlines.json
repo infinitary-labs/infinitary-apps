@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "home-move-pack-test-deadlines",
+      "reason": "Only the fixtures and scheduling of the Home move pack-copy integration tests change; the app behaves as before."
+    }
+  ]
+}

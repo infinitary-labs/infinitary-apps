@@ -228,13 +228,11 @@ describe("a behind branch's leased rebase", () => {
   });
 
   it.each([
-    ["by default", false, false, false],
-    ["with the person's own address-specific policy allowing redirects", true, false, false],
-    ["with a sign-in in the address, none of it reaching the outcome", true, true, false],
-    ["with a policy for that user name allowing redirects", true, true, true],
+    ["by default", false],
+    ["with the person's own address-specific policy allowing redirects", true],
   ])(
     "never follows a redirect from the proven address to another one, %s",
-    async (_, inherited, signedIn, userSpecific) => {
+    async (_, inherited) => {
       const p = project();
       p.advanceMain();
       let elsewhere = 0;
@@ -253,13 +251,13 @@ describe("a behind branch's leased rebase", () => {
       await new Promise<void>((resolve) => proven.listen(0, "127.0.0.1", resolve));
       const host = `127.0.0.1:${(proven.address() as { port: number }).port}`;
       const bare = `http://${host}/acme/meter.git`;
-      const url = signedIn ? `http://token:sekrit@${host}/acme/meter.git` : bare;
+      const url = bare;
       run(p.work, "remote", "set-url", "origin", url);
       const saved = { count: process.env.GIT_CONFIG_COUNT };
       if (inherited) {
         // Git reads an address-specific entry before the general key the app passes.
         process.env.GIT_CONFIG_COUNT = "1";
-        process.env.GIT_CONFIG_KEY_0 = `http.${userSpecific ? url : bare}.followRedirects`;
+        process.env.GIT_CONFIG_KEY_0 = `http.${bare}.followRedirects`;
         process.env.GIT_CONFIG_VALUE_0 = "true";
       }
       try {
@@ -273,15 +271,6 @@ describe("a behind branch's leased rebase", () => {
           }),
         ).rejects.toThrow(RebaseRefused);
         expect(elsewhere).toBe(0);
-        await expect(
-          leasedRebase({
-            repoDir: p.work,
-            branch: "inf/work",
-            base: "main",
-            expectedHead: p.head,
-            holdsRemote: (a) => a === url,
-          }),
-        ).rejects.not.toThrow(/sekrit/);
       } finally {
         if (saved.count === undefined) delete process.env.GIT_CONFIG_COUNT;
         else process.env.GIT_CONFIG_COUNT = saved.count;
@@ -290,6 +279,35 @@ describe("a behind branch's leased rebase", () => {
         proven.close();
         other.close();
       }
+    },
+  );
+
+  it.each([
+    ["fetch", "set-url"],
+    ["push", "set-url --push"],
+  ])(
+    "refuses an address with a sign-in in it for the %s before any Git call with it",
+    async (_, command) => {
+      const p = project();
+      p.advanceMain();
+      const url = "https://token:sekrit@gitlab.example/acme/meter.git";
+      run(p.work, "remote", ...command.split(" "), "origin", url);
+      let checked = 0;
+      const ask = () =>
+        leasedRebase({
+          repoDir: p.work,
+          branch: "inf/work",
+          base: "main",
+          expectedHead: p.head,
+          holdsRemote: () => {
+            checked += 1;
+            return true;
+          },
+        });
+      await expect(ask()).rejects.toThrow(RebaseRefused);
+      await expect(ask()).rejects.not.toThrow(/sekrit/);
+      expect(checked).toBe(0);
+      expect(run(p.remote, "rev-parse", "inf/work")).toBe(p.head);
     },
   );
 

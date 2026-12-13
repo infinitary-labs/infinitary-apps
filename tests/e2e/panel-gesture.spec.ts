@@ -535,6 +535,63 @@ window.testGestureGate = { guardFrameActivation, frameHoldsFocus, takeFrameGestu
     await expect
       .poll(async () => (await results()).at(-1))
       .toEqual({ name: "gesture-b", accepted: true });
+
+    await app.evaluate(async ({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find(
+        (item) => item.getTitle() === "Gesture gate fixture",
+      );
+      if (!window) throw new Error("The gesture fixture window did not open");
+      await window.webContents.mainFrame.executeJavaScript("window.testGestureResults = []", false);
+    });
+    await page.mouse.move(40, 40, { steps: 20 });
+    await page.mouse.click(40, 40);
+    await expect.poll(results).toEqual([{ name: "gesture-a", accepted: true }]);
+    await app.evaluate(({ BrowserWindow }) => {
+      const other = new BrowserWindow({ show: true });
+      other.focus();
+      Reflect.set(globalThis, "gestureFocusOther", other);
+    });
+    await expect
+      .poll(() =>
+        app.evaluate(
+          ({ BrowserWindow }) =>
+            BrowserWindow.getFocusedWindow() === Reflect.get(globalThis, "gestureFocusOther"),
+        ),
+      )
+      .toBe(true);
+    await app.evaluate(({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find(
+        (item) => item.getTitle() === "Gesture gate fixture",
+      );
+      if (!window) throw new Error("The gesture fixture window did not open");
+      window.focus();
+      const other = Reflect.get(globalThis, "gestureFocusOther") as InstanceType<
+        typeof BrowserWindow
+      >;
+      other.close();
+    });
+    await expect
+      .poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getFocusedWindow()?.getTitle()))
+      .toBe("Gesture gate fixture");
+    const activation = await app.evaluate(async ({ BrowserWindow }) => {
+      const window = BrowserWindow.getAllWindows().find(
+        (item) => item.getTitle() === "Gesture gate fixture",
+      );
+      if (!window) throw new Error("The gesture fixture window did not open");
+      const a = window.webContents.mainFrame.framesInSubtree.find(
+        (frame) => frame.name === "gesture-a",
+      );
+      if (!a) throw new Error("The first frame did not load");
+      return a.executeJavaScript(
+        "const active = navigator.userActivation.isActive; document.querySelector('button').click(); active",
+        false,
+      );
+    });
+    expect(activation).toBe(false);
+    await expect.poll(results).toEqual([
+      { name: "gesture-a", accepted: true },
+      { name: "gesture-a", accepted: false },
+    ]);
   } finally {
     await launched.close();
   }

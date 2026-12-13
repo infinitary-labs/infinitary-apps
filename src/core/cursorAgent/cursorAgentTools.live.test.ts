@@ -315,7 +315,8 @@ describe.runIf(LIVE)("Cursor on this computer's Grok Build", () => {
 
   // docs/action-gate.md, "Cursor": under Ask first the program asks before
   // each command and edit, an edit inside the working copy passes the
-  // gate's first step, and a stopped call ends nothing but itself.
+  // gate's first step, and a stopped call ends its turn without a cancel
+  // from the session, with the gate's words leading the next prompt.
   it.runIf(runs("gate"))(
     "asks the action gate under Ask first: an edit in the working copy runs and a command stops",
     async () => {

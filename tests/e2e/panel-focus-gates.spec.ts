@@ -30,7 +30,24 @@ test("a panel cannot act as focused while Chromium focuses another panel", async
     const frameB = await panelElement(page, "gate-b").getAttribute("name");
     if (!frameA || !frameB) throw new Error("The panel frames are not named");
     // e2e-frame-actions: native -- The first frame's own press brings its card forward.
+    await a.locator("[data-gate-a]").hover();
+    await expect
+      .poll(() =>
+        app.evaluate(async ({ BrowserWindow }, name) => {
+          const frame = BrowserWindow.getAllWindows()
+            .flatMap((window) => window.webContents.mainFrame.framesInSubtree)
+            .find((item) => item.name === name);
+          if (!frame) throw new Error("Frame A is missing");
+          return frame.executeJavaScript(
+            "document.querySelector('[data-gate-a]').matches(':hover')",
+            false,
+          );
+        }, frameA),
+      )
+      .toBe(true);
     await a.locator("[data-gate-a]").click();
+    await expect(a.locator("[data-gate-presses]")).toHaveText("1");
+    await expect(a.locator("[data-gate-card-answer]")).toHaveText("emitted");
     await expect(shownPanelCard(page, "gate-a", "base-card")).toBeVisible();
     await focusOn(panelElement(page, "gate-a"));
     // e2e-frame-actions: native -- The press gives frame B actual Chromium focus.

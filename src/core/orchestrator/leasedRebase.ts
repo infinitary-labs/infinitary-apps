@@ -63,24 +63,26 @@ const ISOLATED = [
  * The redirect ban for the checked routes, for the calls that reach the
  * network only. Git gives a matching `http.<url>.followRedirects` from the
  * person's own configuration priority over the general key, and a `-c` entry
- * for the same address is read last. The entry names the address without any
- * sign-in in it (a pattern without a user matches every user), so no secret is
- * copied into a command line or the error that quotes it; the person's own
- * configuration and sign-in stay as they are.
+ * for the same address is read last. A route reaching here carries no sign-in
+ * (`carriesSignIn`), so naming it in an argument copies no secret.
  */
 function redirectBan(routes: readonly string[]): string[] {
-  const addresses = new Set<string>();
-  for (const route of routes) {
-    try {
-      const url = new URL(route);
-      url.username = "";
-      url.password = "";
-      addresses.add(url.toString());
-    } catch {
-      // A route holdsRemote accepted is a URL; one that is not adds no entry.
-    }
+  return [...new Set(routes)].flatMap((route) => ["-c", `http.${route}.followRedirects=false`]);
+}
+
+/**
+ * An address with a user name or password in it. Git would receive it as a
+ * command argument, which a process listing and a quoted failure both show,
+ * so such a route stays on the crew's repair path; a sign-in held by a
+ * credential helper is not in the address and is unaffected.
+ */
+function carriesSignIn(address: string): boolean {
+  try {
+    const url = new URL(address);
+    return url.username !== "" || url.password !== "";
+  } catch {
+    return false;
   }
-  return [...addresses].flatMap((address) => ["-c", `http.${address}.followRedirects=false`]);
 }
 
 /** The leased rebase, as a seam a test stands in for. */
@@ -119,6 +121,8 @@ export async function leasedRebase(input: {
       );
     const fetchUrl = await read([]);
     const pushUrl = await read(["--push"]);
+    if (carriesSignIn(fetchUrl) || carriesSignIn(pushUrl))
+      throw new RebaseRefused(WORDS.noOrigin(branch));
     if (!fetchUrl || !pushUrl || !input.holdsRemote(fetchUrl) || !input.holdsRemote(pushUrl))
       throw new RebaseRefused(WORDS.noOrigin(branch));
     const ref = `refs/heads/${branch}`;
@@ -132,8 +136,10 @@ export async function leasedRebase(input: {
       .catch(() => {
         throw new RebaseRefused(WORDS.noOrigin(branch));
       });
-    // Git sends a push to every effective push address and reads every fetch
-    // address, so exactly one of each must resolve, and it is the checked one.
+    // Git sends a push to every effective push address; a fetch from one named
+    // remote uses its first address. Exactly one of each must resolve, so an
+    // ambiguous configuration is refused rather than guessed at, and it is the
+    // checked one.
     const effective = async (args: string[]) => {
       const all = (
         await git(dir, ["remote", "get-url", "--all", ...args, "pinned"]).catch(() => "")
@@ -148,6 +154,8 @@ export async function leasedRebase(input: {
     if (
       !fetchRoute ||
       !pushRoute ||
+      carriesSignIn(fetchRoute) ||
+      carriesSignIn(pushRoute) ||
       !input.holdsRemote(fetchRoute) ||
       !input.holdsRemote(pushRoute)
     )
@@ -156,7 +164,7 @@ export async function leasedRebase(input: {
     // A matching address-specific rule in the person's own configuration, with a
     // user name the ban above does not carry, can still allow redirects: read the
     // effective value for each checked address and refuse unless it is a ban.
-    // The address is an argument here, so a failure is reworded, never quoted.
+    // The address is an argument here and carries no sign-in; a failure is reworded anyway.
     for (const route of new Set([fetchRoute, pushRoute])) {
       // A local path has no redirects to ban.
       if (!/^https?:/i.test(route)) continue;

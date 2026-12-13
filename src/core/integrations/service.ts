@@ -873,8 +873,9 @@ Do not repeat this call; read ${name} to check what happened first.`
    * "Names"), so a rename in Settings never strands it.
    */
   private panelUse(panel: PanelCaller, row: Row, rows?: Row[]): PanelIntegrationUse | undefined {
+    const current = rows ?? this.rows();
     return panel.uses.find((use) => {
-      const named = this.find(use.integration, rows);
+      const named = this.find(use.integration, current);
       return "connection" in named && named.connection.id === row.connection.id;
     });
   }
@@ -937,10 +938,12 @@ Do not repeat this call; read ${name} to check what happened first.`
         const rows = this.rows();
         const row = this.find(name, rows);
         if (!("connection" in row)) return row;
-        const unnamed = this.panelRefusal(panel, row, undefined, rows);
-        if (unnamed) return unnamed;
         const use = narrowed(row, rows);
-        if (!use) return this.showRow(row, this.projectionReads());
+        if (!use)
+          return {
+            text: undeclaredIntegrationMessage(this.names.rowName(row)),
+            refused: "refused",
+          };
         const shown = this.showRow(row, this.projectionReads());
         const { keys: _keys, ...rest } = shown;
         return {

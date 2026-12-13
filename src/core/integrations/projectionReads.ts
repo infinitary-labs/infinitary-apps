@@ -41,7 +41,6 @@ function listedAction(spec: IntegrationActionSpec, rule: string): Record<string,
   return { name: spec.name, rule, ...(required.length > 0 ? { required } : {}) };
 }
 
-/** Format the first mate's roster line directly from row metadata without reading per-action rules. */
 export function rosterLineOf(
   rows: readonly Row[],
   nameOf: (row: Row) => string,
@@ -64,7 +63,6 @@ export function rosterLineOf(
     .join("; ");
 }
 
-/** Format one roster entry directly from row metadata and a single action-rule pass. */
 export function rosterEntryOf(
   row: Row,
   name: string,
@@ -91,7 +89,6 @@ export function rosterEntryOf(
   };
 }
 
-/** Format one `show` answer directly from row metadata and a single action-rule pass. */
 export function showRowOf(
   row: Row,
   name: string,

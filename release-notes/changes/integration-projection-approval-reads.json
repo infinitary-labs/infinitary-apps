@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "settings",
       "title": "Stops pauses when checking integration approvals",
-      "body": "Infinitary now reads saved integration action approvals once per view or list instead of re-reading them for every action, removing repeated pauses when many integration actions are connected while keeping fresh checks on every call.",
+      "body": "Infinitary now avoids re-reading saved integration action approvals for every action when building views and lists, removing repeated pauses when many integration actions are connected while keeping fresh checks on every call.",
       "noPicture": "This fix removes background pauses and changes nothing visible on screen.",
       "provenance": {
         "origin": "change"

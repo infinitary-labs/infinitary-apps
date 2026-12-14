@@ -237237,6 +237237,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "point.openRecord",
     "point.peekTask",
     "point.showCard",
+    "point.openCard",
     "point.aim",
     "point.focusProject"
   ];

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "panels-open-any-card-of-a-task",
+      "kind": "feature",
+      "area": "other",
+      "title": "A panel can open any card of a task, as the task does",
+      "body": "A panel a crewmate builds for you, such as a history of your cards, can now open the card you click itself: a card still up comes forward, a card you put aside comes back, and an answered or closed card opens as it was, the same way the task's Cards tab opens it. Two cards with the same title open as the two cards they are.",
+      "noPicture": "Nothing changes on screen until a panel uses it; the card that opens is the same card the task's Cards tab opens.",
+      "noDocsSite": "The panels page explains what panels are and how to ask for one, not what a panel can point at.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

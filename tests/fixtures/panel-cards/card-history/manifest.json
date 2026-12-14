@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "title": "Card history",
+  "placement": { "x": "left", "y": "top" },
+  "reads": ["tasks.board", "tasks.detail"],
+  "sql": ["v_task_events_v1"],
+  "cards": {
+    "history": { "view": "history", "title": "All cards", "width": "regular" }
+  },
+  "header": [{ "id": "all", "icon": "list", "label": "All cards", "emits": "history" }]
+}

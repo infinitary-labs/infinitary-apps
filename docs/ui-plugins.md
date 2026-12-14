@@ -435,6 +435,7 @@ A manifest naming a view this version does not publish mounts nothing, with the 
 `views.test.ts` pins every view's column list.
 1.1 appended `v_tasks_v1.basis`, the task the work builds on as the record names it (`docs/task-record.md`).
 1.3 added `v_task_time_v1`, each finished task's time as its close kept it, one row per task and lane (`docs/task-record.md`, "A finished task's time, kept").
+1.4 appended `v_task_events_v1.card_id`: the card a `card_raised` or `card_resolved` line is about, the id `point.openCard` opens, and null on every other line, whose `ref` stays unpublished.
 
 **The read**: catalog entry `sql` (`src/shared/reads.ts`), args `{ sql, params? }` strict (4 KB of SQL, 32 params) over `inf:sql:query` (`PROTOCOL_VERSION` 1.29.0).
 The views a query may reach are the plugin's GRANT, added by the host - `ReadGrant`, passed by the read executor to `toRequest` - never by the subscriber.
@@ -602,6 +603,8 @@ A panel that reads `tasks.board` gets `PanelProps.point` (`src/renderer/src/plug
 - `peekTask({ taskId, box, part? } | null)` rests on a task: `part: "project"` rests on a task key's project part and opens the summary of the project the window reads for that task (#311), never one the page names; the box is in the page's own pixels, the host adds where the page's frame currently sits, and the crew summary opens beside the panel on its rail, as a Tasks row's does, or on the stack beside the box itself, as the task board's tiles' always have (`PanelPeek` in `plugins/point/taskPeek.ts`, drawn by `PeekSummary` as `[data-point-summary]`).
   A frame resizing after the page reports its row repositions the summary from those page coordinates, so a shorter row moving into Backlog keeps its hairline.
 - `showCard(cardId)` brings a task's waiting card forward, by the `waitingCardId` the read gave, and answers whether it came forward.
+- `openCard(taskId, cardId)` opens any one card of a task the read lists, as that task's record opens it from its Cards tab (`openListedCard` in `src/renderer/src/cards/openListedCard.ts`, which the record uses too): it reads the task's own card list (`tasks.detail`'s `cards`, `PanelTaskCard`) at the call, and only a card on it comes forward - an open one where it is, a put-aside one restored first, a closed one as the read-only past card; it answers whether one came forward.
+  A card history names each row by the id `tasks.detail`'s `cards` or `v_task_events_v1.card_id` gives, so two cards of one title open as two.
 - `aim(taskId | null)`, in a card view only, aims the captain's next message: while that card is the shown entry, `submit` sends its aim as the turn's task, as a shown record does (`PanelCardEntry.aim`).
 - `draft(text)` starts the captain's next message: one line of at most 500 characters at the head of the main message field, the keyboard there and the caret after it, what the captain had typed kept after it (`beginDraft`, as the Create panel slot starts one); nothing is sent until the captain sends it.
   It names nothing of the app's, so every panel has it, whatever it reads (`PANEL_DRAFT_ACTION`); it answers false while the message field is held, a recording for one.

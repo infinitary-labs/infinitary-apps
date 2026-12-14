@@ -29,7 +29,7 @@ let latestPointing = 0;
 
 /**
  * A pointing at a place begins (the first mate's show-task or show-settings,
- * a panel's point.openRecord or point.openSettings): the answer says whether
+ * a panel's point.openRecord, point.openCard or point.openSettings): the answer says whether
  * it is still the newest when its own checks finish, so a slow check never
  * moves the window after a later pointing has.
  */

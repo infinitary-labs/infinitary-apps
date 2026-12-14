@@ -36,7 +36,7 @@ vi.mock("../app/projectFocus", () => ({
 const opened = vi.fn(async (_value: { taskId: string; cardId?: string }) => {});
 vi.mock("./point/openTask", () => ({ openTask: (value: never) => opened(value) }));
 
-const { panelPoint, panelViewKey, panelViewOf } = await import("./panelPoint");
+const { framePointAction, panelPoint, panelViewKey, panelViewOf } = await import("./panelPoint");
 const { panelPeekBox, taskPeek } = await import("./point/taskPeek");
 const { pluginHost } = await import("./host");
 
@@ -201,6 +201,131 @@ describe("point", () => {
     await expect(panelPoint("desk", page(false)).showCard("card-decide")).resolves.toBe(false);
     await expect(panelPoint("desk", page(true)).showCard("card-decide")).resolves.toBe(true);
     expect(focusCard).toHaveBeenCalledTimes(1);
+  });
+
+  // The captain's "Clicking a card should bring up the card itself as if I'm
+  // clicking it from the task": a panel opens any card of a task it was
+  // shown, as that task's Cards tab does, and nothing else.
+  describe("opening one card of a task, as its record's Cards tab does", () => {
+    /** Each card, the task that owns it, and how its record lists it. */
+    const CARDS = {
+      "card-decide": { task: "t-waits", state: "open", title: "Pick a name" },
+      "card-aside": { task: "t-waits", state: "put aside", title: "Read the plan" },
+      "card-chosen": { task: "t-waits", state: "answered", title: "Pick a name" },
+      "card-withdrawn": { task: "t-waits", state: "closed", title: "Read the plan" },
+      "card-own": { task: "t-open", state: "open", title: "Check the run" },
+      "card-past": { task: "t-closed", state: "answered", title: "Ship it" },
+      "card-hidden": { task: "t-gone", state: "open", title: "Not shown" },
+    } as const;
+    type CardId = keyof typeof CARDS;
+    const rowOf = (id: CardId) => {
+      const { state, title } = CARDS[id];
+      const open = state === "open" || state === "put aside";
+      return {
+        id,
+        kind: "decision" as const,
+        title,
+        state: open ? ("open" as const) : ("closed" as const),
+        ...(state === "put aside" ? { minimized: true as const } : {}),
+        ...(state === "answered" ? { ending: "You chose Approve" } : {}),
+        ...(state === "closed" ? { ending: "Withdrawn" } : {}),
+        at: 1,
+      };
+    };
+    const detailOf = (taskId: string) => ({
+      cards: (Object.keys(CARDS) as CardId[]).filter((id) => CARDS[id].task === taskId).map(rowOf),
+    });
+    const focusCard = vi.fn((_id: string, _since?: number) => true);
+    const showPast = vi.fn(async (_id: string) => ({}));
+    let realFocus: unknown;
+    beforeEach(() => {
+      focusCard.mockClear();
+      showPast.mockClear();
+      realFocus = shell().focusCard;
+      useShellStore.setState({ focusCard } as never);
+      vi.stubGlobal("window", {
+        infinitary: {
+          tasks: { detail: async (id: string) => detailOf(id) },
+          cards: { showPast },
+        },
+      });
+    });
+    afterEach(() => {
+      useShellStore.setState({ focusCard: realFocus } as never);
+      vi.unstubAllGlobals();
+    });
+
+    // Bounded check: every page, read grant, click state, task and card.
+    it("opens a card only of a task the panel was shown, only that task's own, only from a click", async () => {
+      const tasks = ["t-waits", "t-open", "t-closed", "t-gone"];
+      const cardIds = [...(Object.keys(CARDS) as CardId[]), "card-unknown"];
+      let cases = 0;
+      for (const card of [undefined, "r"])
+        for (const searches of [false, true])
+          for (const clicked of [false, true])
+            for (const taskId of tasks)
+              for (const cardId of cardIds) {
+                focusCard.mockClear();
+                showPast.mockClear();
+                cases += 1;
+                const reads = searches ? ["tasks.board", "tasks.search"] : ["tasks.board"];
+                const point = panelPoint("history", { ...page(clicked, card), reads });
+                const shown =
+                  taskId === "t-waits" ||
+                  taskId === "t-open" ||
+                  (searches && taskId === "t-closed");
+                const owned = cardId in CARDS && CARDS[cardId as CardId].task === taskId;
+                const opens = shown && clicked && owned;
+                const label = JSON.stringify({ card, searches, clicked, taskId, cardId });
+                await expect(point.openCard(taskId, cardId), label).resolves.toBe(opens);
+                const state = owned ? CARDS[cardId as CardId].state : null;
+                const live = opens && (state === "open" || state === "put aside");
+                expect(
+                  focusCard.mock.calls.map((call) => call[0]),
+                  label,
+                ).toEqual(live ? [cardId] : []);
+                expect(
+                  showPast.mock.calls.map((call) => call[0]),
+                  label,
+                ).toEqual(opens && !live ? [cardId] : []);
+              }
+      expect(cases).toBe(2 * 2 * 2 * 4 * 8);
+    });
+
+    it("tells two cards of one title apart by their ids", async () => {
+      const point = panelPoint("history", page(true));
+      await expect(point.openCard("t-waits", "card-decide")).resolves.toBe(true);
+      await expect(point.openCard("t-waits", "card-chosen")).resolves.toBe(true);
+      expect(focusCard.mock.calls.map((call) => call[0])).toEqual(["card-decide"]);
+      expect(showPast.mock.calls.map((call) => call[0])).toEqual(["card-chosen"]);
+    });
+
+    it("answers false when the past card cannot be read, and throws on an id that is not one", async () => {
+      showPast.mockRejectedValueOnce(new Error("No closed card"));
+      await expect(
+        panelPoint("history", page(true)).openCard("t-waits", "card-withdrawn"),
+      ).resolves.toBe(false);
+      await expect(panelPoint("history", page(true)).openCard("t-waits", "")).rejects.toThrow(
+        "point.openCard",
+      );
+      await expect(
+        panelPoint("history", { ...page(true), reads: ["feed.recent"] }).openCard(
+          "t-waits",
+          "card-decide",
+        ),
+      ).rejects.toThrow('name "tasks.board"');
+    });
+
+    it("answers a frame's openCard with the same checks", async () => {
+      const act = framePointAction(panelPoint("history", page(true)));
+      await expect(
+        act("point.openCard", { taskId: "t-waits", cardId: "card-aside" }),
+      ).resolves.toBe(true);
+      await expect(act("point.openCard", { taskId: "t-open", cardId: "card-aside" })).resolves.toBe(
+        false,
+      );
+      expect(focusCard.mock.calls.map((call) => call[0])).toEqual(["card-aside"]);
+    });
   });
 
   it("aims the turn from a card view at a task the board lists, and lets go", async () => {

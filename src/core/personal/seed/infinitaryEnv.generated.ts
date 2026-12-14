@@ -394,11 +394,31 @@ declare module "@infinitary/contracts" {
   export type PanelDropEffect = { key: string; title: string };
 
   /**
+   * One card a task showed, as its record's Cards tab lists it: \`id\` is the card's own, the one
+   * \`v_task_events_v1.card_id\` names on the task's card lines and \`point.openCard\` opens. An \`open\`
+   * card is still on the stack, \`minimized\` when the captain put it aside; a \`closed\` one opens as
+   * the read-only past card, \`ending\` saying how it ended in the captain's words.
+   */
+  export type PanelTaskCard = {
+    id: string;
+    kind: "decision" | "note";
+    title: string;
+    state: "open" | "closed";
+    minimized?: true;
+    ending?: string;
+    /** When it ended, or when an open card was put up. */
+    at: number;
+  };
+
+  /**
    * \`tasks.detail\` (\`reads.subscribe("tasks.detail", { id }, listener)\`): one task in full - its
-   * board row, the brief its crewmate ran from, its latest report, and while Drop task applies the
-   * tasks it would name. A task that is not there is a read that fails: the listener is not called.
+   * board row, the brief its crewmate ran from, its latest report, its cards, and while Drop task
+   * applies the tasks it would name. A task that is not there is a read that fails: the listener is
+   * not called.
    */
   export type PanelTaskDetail = PanelTaskRow & {
+    /** Every card it showed, newest put up first, as its record's Cards tab lists them. */
+    cards: PanelTaskCard[];
     /** The rendered brief its crewmate ran from. */
     brief: string;
     /** The latest complete report. */
@@ -1391,6 +1411,14 @@ declare module "@infinitary/contracts" {
      * \`waitingCardId\` the read gave; answers whether it came forward.
      */
     showCard: (cardId: string) => Promise<boolean>;
+    /**
+     * Opens one card of a task the read lists, open or closed, as that task's
+     * record opens it from its Cards tab: an open card comes forward, a put-aside
+     * one restored first; a closed one opens as the read-only past card. The
+     * card is named by its id (\`PanelTaskCard.id\`, \`v_task_events_v1.card_id\`)
+     * and must be one of that task's own cards; answers whether it came forward.
+     */
+    openCard: (taskId: string, cardId: string) => Promise<boolean>;
     /**
      * In a card view: while this card is the one on screen, the captain's
      * next message is about this task, as it is about a task whose record is

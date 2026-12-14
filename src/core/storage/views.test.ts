@@ -57,7 +57,7 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
     "closed_at",
     "basis",
   ],
-  v_task_events_v1: ["task_id", "key", "at", "kind", "text", "feed"],
+  v_task_events_v1: ["task_id", "key", "at", "kind", "text", "feed", "card_id"],
   v_usage_v1: [
     "id",
     "at",
@@ -416,6 +416,51 @@ describe("the published views", () => {
     const order = (rows: { at: number; text: string }[]) =>
       [...rows].sort((a, b) => a.at - b.at || a.text.localeCompare(b.text));
     expect(order(view as typeof feed)).toEqual(order(feed));
+  });
+
+  // A card history panel told two cards of one title apart only by guessing
+  // (the captain's "Clicking a card should bring up the card itself"): each
+  // card line names its card by the id `point.openCard` opens.
+  it("names each card line's card in v_task_events_v1, and no other line's ref", () => {
+    const db = migratedFixture();
+    let now = T0 + 100 * MIN;
+    const tasks = new TaskService({
+      db,
+      repos: { get: () => undefined },
+      now: () => (now += MIN),
+      strict: true,
+    });
+    // A line about something else that keeps a ref of its own.
+    db.prepare(
+      "INSERT INTO task_events (task_id, at, actor, kind, text, data_json, ref, feed) VALUES ('t-build', ?, 'firstmate', 'steered', 'steered', NULL, 'steer-7', 0)",
+    ).run(T0 + 99 * MIN);
+    tasks.capture.recordCardRaised("t-build", {
+      cardId: "card-first",
+      kind: "decision",
+      title: "Pick the export format",
+    });
+    tasks.capture.recordCardResolved("t-build", {
+      cardId: "card-first",
+      title: "Pick the export format",
+      action: "csv",
+    });
+    tasks.capture.recordCardRaised("t-build", {
+      cardId: "card-again",
+      kind: "decision",
+      title: "Pick the export format",
+    });
+    const cardLines = all(
+      db,
+      "SELECT kind, card_id FROM v_task_events_v1 WHERE task_id = 't-build' AND kind IN ('card_raised', 'card_resolved') ORDER BY at, card_id",
+    );
+    expect(cardLines).toEqual([
+      { kind: "card_raised", card_id: "card-first" },
+      { kind: "card_resolved", card_id: "card-first" },
+      { kind: "card_raised", card_id: "card-again" },
+    ]);
+    expect(all(db, "SELECT card_id FROM v_task_events_v1 WHERE kind = 'steered'")).toEqual([
+      { card_id: null },
+    ]);
   });
 
   it("puts a view back on open when it drifted from views.ts", () => {

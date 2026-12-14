@@ -183,7 +183,9 @@ A panel that reads `tasks.board` points at tasks by the ids it gave, or a closed
 `tasks.search` found: `point.openTask(id)` opens one as a Tasks row does,
 `point.openRecord(id)` opens its record even while its card waits, `point.peekTask({ taskId, box })` (the row's box from
 `getBoundingClientRect()`, or `null` to let go) opens its crew summary beside the panel, or in a card beside that row,
-`point.showCard(waitingCardId)` brings its waiting card forward, and in a card view
+`point.showCard(waitingCardId)` brings its waiting card forward, `point.openCard(taskId, cardId)`
+opens any card of that task - open, put aside, answered or closed - as the task's own Cards tab
+opens it, by the id its `tasks.detail` `cards` or `v_task_events_v1.card_id` gave, and in a card view
 `point.aim(id)` makes the captain's next message about that task while the card is shown
 (`point.aim(null)` lets go, with no click needed).
 `view.openTaskIds` and `view.shownTaskId` say which tasks he has open. With `"moves": true`

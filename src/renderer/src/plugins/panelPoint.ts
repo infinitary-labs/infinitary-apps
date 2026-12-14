@@ -14,6 +14,7 @@ import { pressesSoFar } from "../app/presses";
 import { projectFocus, useProjectFocus } from "../app/projectFocus";
 import { isHeldEntry, shownEntry } from "../app/stack";
 import { type ShellState, useShellStore } from "../app/store";
+import { openListedCard } from "../cards/openListedCard";
 import { hearFrameOut } from "./frames/frameFocus";
 import { pluginHost } from "./host";
 import { useLitTaskId } from "./point/litTask";
@@ -79,6 +80,7 @@ function pageOf(panel: string, card: string | undefined): HTMLElement | null {
 }
 
 const taskIdSchema = z.string().min(1).max(64);
+const cardIdSchema = z.string().min(1).max(128);
 const boxSchema = z.strictObject({
   top: z.number().finite(),
   right: z.number().finite(),
@@ -194,13 +196,29 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       need("showCard");
       const since = pressesSoFar();
       hearFrameOut(page.frame());
-      const id = z.string().min(1).max(128).safeParse(cardId);
+      const id = cardIdSchema.safeParse(cardId);
       if (!id.success) throw new Error("point.showCard: name the card by its waitingCardId");
       const waits = boardOnScreen()?.tasks.some(
         (task) => task.waitingCardId === id.data || task.minimizedCardId === id.data,
       );
       if (!waits || !(await page.gate())) return false;
       return useShellStore.getState().focusCard(id.data, since);
+    },
+    openCard: async (taskId, cardId) => {
+      need("openCard");
+      const since = pressesSoFar();
+      hearFrameOut(page.frame());
+      const id = idOf("openCard", taskId);
+      const card = cardIdSchema.safeParse(cardId);
+      if (!card.success)
+        throw new Error("point.openCard: name the card by its id in the task's cards");
+      const newest = beginPointing();
+      if (!listed(id) || !(await page.gate())) return false;
+      // The task's own card list, read now: the card must be one of them.
+      const detail = await window.infinitary.tasks.detail(id).catch(() => null);
+      // A later pointing meanwhile leaves the window where it is now.
+      if (!detail || !newest()) return false;
+      return openListedCard(detail.cards, card.data, since);
     },
     aim: async (taskId) => {
       need("aim");
@@ -314,6 +332,8 @@ export function framePointAction(
         return undefined;
       case "point.showCard":
         return point.showCard(arg?.cardId as string);
+      case "point.openCard":
+        return point.openCard(arg?.taskId as string, arg?.cardId as string);
       case "point.aim":
         return point.aim((arg?.taskId ?? null) as string | null);
       case "point.focusProject":

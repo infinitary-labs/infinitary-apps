@@ -44,7 +44,7 @@ Name the columns you use - never `SELECT *` into a fixed shape.
 |---|---|---|
 | `v_usage_v1` | model request (Pi) or turn (Claude) | id, at, task_id, key, title, status, activity, provider, model, account_label, input, output, cache_read, cache_write, cost |
 | `v_tasks_v1` | task | task_id, key, project_key, parent_id, kind, status, activity, closed_reason, title, goal, priority, repo_name, branch, assignee, model, provider, tier, deliverable, rigor, delivery, created_at, updated_at, started_at, closed_at |
-| `v_task_events_v1` | line on a task's timeline | task_id, key, at, kind, text, feed |
+| `v_task_events_v1` | line on a task's timeline | task_id, key, at, kind, text, feed, card_id (the card a `card_raised` or `card_resolved` line is about; null on other lines) |
 | `v_feed_v1` | line of the activity feed | at, kind, text, task_key |
 | `v_quota_windows_v1` | window of an account's plan | provider, account_label, plan, status, stale, measured_at, window_id, label, percent_remaining, pace, resets_at |
 | `v_routing_v1` | model the app chose for a task | at, task_id, key, provider, model, bucket, served, rule |

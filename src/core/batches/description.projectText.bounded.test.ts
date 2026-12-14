@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { presentationBodyLimit, presentationCommentLimit } from "../forge";
 import { BATCH_DESCRIPTION_WORDS, batchDescription, batchList } from "./description";
 
 // Intent: a bug being fixed. A batch of two or more changes carries the words each change's own
@@ -94,5 +95,47 @@ describe("the words around a batch of several's stories", () => {
     );
     expect(body.split("\n").filter((line) => line === "Data script: none")).toHaveLength(1);
     expect(body.split("\n").filter((line) => line === "Config: none")).toHaveLength(1);
+  });
+});
+
+// Intent: docs/forge.md, "Batches of your own": a story that cannot be written never keeps the
+// batch from opening, and neither do the changes' own words, which a story may carry up to
+// 12,000 characters of (`changePresentationDraftSchema`'s projectText). Three changes with that
+// much text each pass Bitbucket Cloud's description limit before any story.
+describe("a batch of several whose changes' own words pass the host's description limit", () => {
+  const BITBUCKET = {
+    description: presentationBodyLimit("bitbucket.org"),
+    comment: presentationCommentLimit("bitbucket.org"),
+  };
+  const story = (index: number) =>
+    `## Why\n${"The meter's dial reads as it shows. ".repeat(40)}${index}`;
+
+  it("leaves those words out, so the description fits and every story is still carried", () => {
+    const entries = [1, 2, 3].map((index) => ({
+      title: `fix: change ${index}`,
+      region: story(index),
+      projectText: `Checklist for change ${index}\n${`- [x] step ${index} `.repeat(1_000)}`.slice(
+        0,
+        12_000,
+      ),
+    }));
+    const { body, comments, unplaced } = batchDescription(entries, BITBUCKET);
+    expect(Array.from(body).length).toBeLessThanOrEqual(BITBUCKET.description);
+    expect(body).toContain(batchList(entries));
+    expect(body).not.toContain("Checklist for change");
+    expect(unplaced).toEqual([]);
+    const reading = [body, ...comments].join("\n");
+    for (const entry of entries) expect(reading).toContain(entry.region);
+  });
+
+  it("keeps the words that fit while the stories past the limit follow in comments", () => {
+    const entries = [1, 2, 3].map((index) => ({
+      title: `fix: change ${index}`,
+      region: story(index).repeat(20),
+      projectText: "Data script: none\nConfig: none",
+    }));
+    const { body, comments } = batchDescription(entries, BITBUCKET);
+    expect(comments.length).toBeGreaterThan(0);
+    expect(body).toContain(`${batchList(entries)}\n\nData script: none\nConfig: none`);
   });
 });

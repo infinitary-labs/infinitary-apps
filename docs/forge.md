@@ -1488,7 +1488,8 @@ A batch of several is titled in the app's plain words, `merge N approved changes
 Between the list of its changes and their stories, it carries the words each change's own pull request carries around its story (`projectText`), such as a project's required description lines, its template or the issues a change closes, in the changes' order, leaving out each line an earlier change already gave, apart from trailing spaces (`batchProjectText`).
 So a line every change carries once, such as a release-step line a project's check requires once in every pull request, appears once, and the check passes as it does on a batch of one.
 Where the project lives a description has a limit, 65,536 characters on GitHub, 1,048,576 on GitLab and 32,768 on Bitbucket (`presentationBodyLimit`), and a large batch's stories can pass it together though each fits alone (`batchDescription`, `src/core/batches/description.ts`).
-Then the description keeps the list of changes, says how many stories follow below it, and holds the stories that fit, in order.
+Then the description keeps the list of changes and the words around the stories, says how many stories follow below it, and holds the stories that fit, in order.
+When those words are so long that the description could not hold them with that sentence, it leaves them out, so the batch still opens.
 The rest follow in order in the app's own comments on the pull request, each within the host's limit on one comment (`presentationCommentLimit`) and opening with `BATCH_STORIES_MARKER`.
 Each time the description is written, the app reads its own marked comments back and keeps them in step: a changed one is rewritten, a missing one posted and one left over deleted (`BatchStories.continueIn`, `src/core/batches/stories.ts`; `Forge.ownComments`).
 So no comment carries a story the batch no longer holds, a restart writes nothing again, and a comment whose answer was lost is never posted twice.

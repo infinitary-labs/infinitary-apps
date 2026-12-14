@@ -118,22 +118,32 @@ export function batchDescription(
    */
   notes: readonly string[] = [],
 ): BatchDescription {
-  const projectText = batchProjectText(entries.map((entry) => entry.projectText));
-  const head = [
+  const plain = [
     BATCH_DESCRIPTION_WORDS.opening(entries.length),
     batchList(entries),
     ...notes,
     ...(fix === undefined ? [] : [BATCH_DESCRIPTION_WORDS.trial(fix)]),
-    ...(projectText ? [projectText] : []),
   ];
+  const projectText = batchProjectText(entries.map((entry) => entry.projectText));
+  const carrying = projectText ? [...plain, projectText] : plain;
   const stories = entries.flatMap((entry, index) =>
     entry.region === undefined
       ? []
       : [{ index, text: `# ${presentationMarkdownText(entry.title)}${SEPARATOR}${entry.region}` }],
   );
-  const whole = [...head, ...stories.map((story) => story.text)].join(SEPARATOR);
-  if (length(whole) <= limits.description)
-    return { body: whole, comments: [], unplaced: [], tooLong: [] };
+  const fits = (parts: readonly string[]) => length(parts.join(SEPARATOR)) <= limits.description;
+  const texts = stories.map((story) => story.text);
+  if (fits([...carrying, ...texts]))
+    return { body: [...carrying, ...texts].join(SEPARATOR), comments: [], unplaced: [], tooLong: [] };
+
+  // The description always keeps its head, so the changes' own words, up to 12,000 characters
+  // each, stay in it only while the head still fits with the sentence saying every story
+  // follows below; past that they are left out, so the batch still opens.
+  const head = fits([...carrying, BATCH_DESCRIPTION_WORDS.continued(stories.length)])
+    ? carrying
+    : plain;
+  if (fits([...head, ...texts]))
+    return { body: [...head, ...texts].join(SEPARATOR), comments: [], unplaced: [], tooLong: [] };
 
   // The description keeps the stories that fit in order, at least one story fewer than all,
   // with room for the sentence saying how many follow, sized as if every remaining one does.

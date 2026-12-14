@@ -105,7 +105,7 @@ class PanelPage(
     /** The page's card actions (`cards.emit`, `cards.close`, `cards.open`, `card.keep`), answered by the panels model. */
     var onCards: ((JsonElement) -> JsonElement)? = null
     /** The page's pointing at a task, a card, the message or Settings, answered with whether it happened. */
-    var onPoint: ((JsonElement) -> Boolean)? = null
+    var onPoint: (suspend (JsonElement) -> Boolean)? = null
 
     private val mount = SecureRandom().let { random -> (0 until 16).map { "0123456789abcdef"[random.nextInt(16)] }.joinToString("") }
     private var view: WebView? = null
@@ -401,7 +401,10 @@ class PanelPage(
                 val cards = onCards ?: return answer(null, PhoneMessages.`phonePanelWebCannotDo`())
                 try { answer(cards(payload ?: JsonNull)) } catch (error: PhoneError.Refused) { answer(null, error.reason) }
             }
-            "point" -> answer(JsonPrimitive(onPoint?.invoke(payload ?: JsonNull) ?: false))
+            "point" -> {
+                val point = onPoint ?: return answer(JsonPrimitive(false))
+                scope.launch { answer(JsonPrimitive(point(payload ?: JsonNull))) }
+            }
             "files" -> {
                 // The page asks only after the captain's own tap; native code reads the file, so no byte reaches the page.
                 val fileId = payload["id"].text

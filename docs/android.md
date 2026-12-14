@@ -268,7 +268,7 @@ A phone whose System WebView cannot carry web messages draws no panel, so the ta
 Every WebView of the app shares one renderer process, and every page's client claims its end (`WebRenderer`), so a renderer Android ends never ends the app: a panel's page is drawn afresh as a page that stopped answering is, and card bodies and pictures are drawn afresh at once.
 A panel as tall as its drawing counts toward the GPU's limit on the frost as a card body does ("Floating surfaces").
 A panel's taps point at the phone's own things as on the iPhone; Android's Settings has Appearance, Integrations and Devices as its section pages, so `openSettings` opens the list for `general`, Appearance, Integrations while the computer's Google row shows, or Devices while its row shows, and any other section, Automation included, or a page whose row is hidden, opens nothing and answers false.
-`openCard` brings forward a task's own card the phone holds, put aside or not, as its record's Cards row does, and answers false for a closed one, since past cards do not reach Home on Android yet.
+`openCard` reads the task's record and opens a card on its list as its Cards row does: an open card comes forward, one put aside comes back first, and a closed one is read again and opens on Home as a past card; a card not on the list answers false.
 
 ### Files a panel shows
 

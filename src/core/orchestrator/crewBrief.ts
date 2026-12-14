@@ -38,7 +38,7 @@ import { isVideoName } from "../videoFrames";
 import { isAncestor, resolveCommit } from "../workspace/changeReading";
 import { checkedOutRefFor, keptRefFor } from "../workspace/workspaceService";
 import { decisionCardsBriefLine } from "./automaticChoice";
-import { briefVideoFrames } from "./briefVideoFrames";
+import { briefVideoFrames, framedInPlace, framesElsewhereLines } from "./briefVideoFrames";
 import type { CardService } from "./cardService";
 import { otherCheckedOutBranch } from "./checkedOutHead";
 import { programsWithheld } from "./crewmatePrograms";
@@ -159,8 +159,10 @@ export function briefCarriesPictures(
   // A video's frames ride as pictures (`briefVideoFrames`).
   return (
     pictures ||
-    [...sources.flatMap((id) => tasks.capture.messageFiles(id)), ...extraFiles].some(
-      (file) => file.kind === "file" && isVideoName(file.name) && existsSync(file.path),
+    [...sources.flatMap((id) => tasks.capture.messageFiles(id)), ...extraFiles].some((file) =>
+      file.kind === "reference"
+        ? framedInPlace(file)
+        : file.kind === "file" && isVideoName(file.name) && existsSync(file.path),
     )
   );
 }
@@ -264,7 +266,12 @@ export class CrewBrief {
       binaryFiles.length > 0 ? await handOverFiles(host, binaryFiles) : undefined;
     const handedNames = new Set(binaryHanded?.handed.map((file) => file.name));
     const videos = await briefVideoFrames(
-      binaryFiles.filter((file) => handedNames.has(file.name)),
+      [
+        ...binaryFiles.filter((file) => handedNames.has(file.name)),
+        ...referencedFiles
+          .filter(framedInPlace)
+          .map((file) => ({ name: file.name, path: file.path, stays: true as const })),
+      ],
       TURN_IMAGES_MAX - riding.length,
     );
     riding.push(...videos.riding);
@@ -282,6 +289,7 @@ export class CrewBrief {
         renderPicturesSection(facts),
         binaryHanded ? handedFilesLines(binaryHanded.handed, binaryHanded.missing) : "",
         ...videos.lines,
+        ...framesElsewhereLines(referencedFiles),
         refLines,
         ...textLines,
       ]

@@ -10,6 +10,7 @@ import {
   rmdirSync,
   rmSync,
   statSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
@@ -207,7 +208,7 @@ export function clearCommandLink(input: {
   let cleared = true;
   const link = join(input.linkDir ?? COMMAND_LINK_DIR, INFINITARY_COMMAND);
   try {
-    if (lstatSync(link).isSymbolicLink() && readlinkSync(link) === input.command) rmSync(link);
+    if (lstatSync(link).isSymbolicLink() && readlinkSync(link) === input.command) unlinkSync(link);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") cleared = false;
   }

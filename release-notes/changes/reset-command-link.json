@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "reset-command-link",
+      "kind": "fix",
+      "title": "Remove an outdated command link during reset",
+      "body": "Reset removes the command link made by this copy even when its target is already missing.",
+      "area": "settings",
+      "noPicture": "The change removes a filesystem link and does not change a screen.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "repeat-test-fixtures",
+      "reason": "The remaining changes make test fixtures independent of Node paths and local account state."
+    }
+  ]
+}

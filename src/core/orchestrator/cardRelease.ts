@@ -12,6 +12,7 @@ import type { CardEvidence } from "./cardEvidence";
 import type { CardAuthorRef, CardServiceHost, CloseOut } from "./cardStackTypes";
 import type { CardStage } from "./cardStage";
 import { authorKey } from "./cardThreads";
+import { deferredMerge, setDeferredMerge } from "./deferredMerge";
 import type { ReworkVerdict } from "./reworkHold";
 
 /** What the release owner asks of the stack that composes it. */
@@ -95,6 +96,38 @@ export class CardRelease {
     this.broadcastReleased(released);
   }
 
+  reconcileTask(): void {
+    for (const card of this.cards.values()) this.reconcileDeferred(card);
+  }
+
+  reconcileDeferred(card: Card): boolean {
+    if (
+      !card.minimized ||
+      card.awaiting ||
+      !card.lifecycleId ||
+      !card.offerId ||
+      !deferredMerge(card, this.host.tasks) ||
+      this.host.cardStore.lastAvailableOffer(card.id, card.lifecycleId) !== card.offerId ||
+      this.host.mergeBehind?.(card) !== null
+    )
+      return false;
+    const { minimized: _aside, ...back } = card;
+    this.host.tasks.together(() => {
+      this.ops.saveCard(back);
+      setDeferredMerge(card, this.host.tasks, false);
+    });
+    return true;
+  }
+
+  /** Keep an ordinary put-aside until the writing author's turn ends. */
+  backAtTurnEnd(cardId: string): void {
+    const card = this.cards.get(cardId);
+    if (!card?.minimized || deferredMerge(card, this.host.tasks)) return;
+    const { minimized: _aside, ...rest } = card;
+    this.ops.saveCard(rest);
+    this.stage.hold(rest, { aside: true });
+  }
+
   /**
    * Release what a card holds for a close-out: its revisions reach the
    * record's offers, and the stage moves from the version it held to the
@@ -122,12 +155,19 @@ export class CardRelease {
     // back with it, the same as a write on a card already aside (INF-1472).
     const written = wrote || shown !== undefined || answer;
     // A write that asks what the stage last showed, with no line since,
-    // leaves it where the captain put it (INF-11335).
+    // leaves it where the captain put it (INF-11335), as does a card that
+    // waits for a current merge offer.
     const quiet =
       !answer &&
       card.lifecycleId !== undefined &&
       this.host.cardStore.quiet.next(card.id, card.lifecycleId, withAppDecline(card));
-    if (card.minimized && !card.awaiting && written && !quiet) {
+    if (
+      card.minimized &&
+      !card.awaiting &&
+      written &&
+      !quiet &&
+      !deferredMerge(card, this.host.tasks)
+    ) {
       const { minimized: _aside, ...back } = card;
       this.ops.saveCard(back);
       card = back;
@@ -155,6 +195,8 @@ export class CardRelease {
     // Only now does `shown` read this version, so its picks follow it here,
     // a returned card's included.
     this.recommendAgain(card);
+    const current = this.cards.get(card.id);
+    if (written && current) this.reconcileDeferred(current);
     return true;
   }
 
@@ -198,7 +240,11 @@ export class CardRelease {
     }
     const before = this.stage.of(card).forChecks;
     this.stage.release(card, "forMerge", "forChecks");
-    const { awaiting: _awaiting, sentBackAt: _sentBackAt, minimized: _aside, ...shown } = card;
+    const { awaiting: _awaiting, sentBackAt: _sentBackAt, minimized: _aside, ...released } = card;
+    const shown: Card =
+      card.minimized && deferredMerge(card, this.host.tasks)
+        ? { ...released, minimized: true }
+        : released;
     this.host.cardStore.transaction(() => {
       this.host.cardStore.upsert(shown);
       this.evidence.noteStage({ head: shown, shown }, "close-out", {
@@ -207,7 +253,10 @@ export class CardRelease {
       });
     });
     this.cards.set(card.id, shown);
-    this.host.cardPlaced?.(shown);
+    this.reconcileDeferred(shown);
+    const current = this.cards.get(card.id) ?? shown;
+    if (current.minimized) return true;
+    this.host.cardPlaced?.(current);
     if (card.author !== "crewmate" || !card.taskId) return true;
     const returned = this.host.cardStore
       .messages(card.id)

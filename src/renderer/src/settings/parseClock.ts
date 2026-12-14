@@ -27,6 +27,18 @@ function periodWords(locale: string): { am: string[]; pm: string[] } {
   };
 }
 
+/** The letters `locale` writes around the numbers of a time (`h`, `น.`), which the field shows and so must read. */
+function literalLetters(locale: string): string[] {
+  const format = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" });
+  const letters = [9, 14].flatMap((hour) =>
+    format
+      .formatToParts(new Date(2000, 0, 1, hour, 5))
+      .filter((part) => part.type === "literal" && /\p{L}/u.test(part.value))
+      .map((part) => plain(part.value)),
+  );
+  return [...new Set(letters)].sort((a, b) => b.length - a.length);
+}
+
 /**
  * What a person types in a time field, read as the schedule's own `HH:MM`:
  * `13:05`, `1:05 PM`, `1pm` and `0905` all mean what they say whichever clock
@@ -50,6 +62,7 @@ export function parseClock(text: string, locale = regionalLocale() ?? "en"): str
       break;
     }
   }
+  for (const letters of literalLetters(locale)) rest = rest.replace(letters, "");
   const single = /^(\d{1,2})(?::?(\d{2}))?([ap])?$/.exec(rest);
   if (!single) return null;
   const [, hourText = "", minuteText = "00", letter] = single;

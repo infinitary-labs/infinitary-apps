@@ -16,6 +16,7 @@ import {
   REVISION_TARGETS_MAX,
   splitSettleFacts,
 } from "@shared/cards";
+import { currentTimeFormat, onTimeFormatChange } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { wordSaidBody } from "@shared/i18n/said";
 import type {
@@ -36,6 +37,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { themeFrameStyle } from "../app/colorTheme";
 import { available } from "../app/focusRecovery";
@@ -1135,6 +1137,8 @@ function ScriptedCardBody(props: SrcdocProps) {
   // served document; later themes are pushed over the bridge, not re-mounted.
   // The fonts are in the document's stylesheet, so a new font mounts it anew.
   const fontsDrawn = useFontsDrawn();
+  // The clock is in the document's `data-time-format`, so a new clock mounts it anew.
+  const clockDrawn = useSyncExternalStore(onTimeFormatChange, currentTimeFormat);
   // biome-ignore lint/correctness/useExhaustiveDependencies: theme is pushed, not re-mounted; attempt is the retry trigger
   useLayoutEffect(() => {
     let current = true;
@@ -1148,6 +1152,7 @@ function ScriptedCardBody(props: SrcdocProps) {
         // A longer title is shortened to what the mount takes (INF-3887).
         title: frameTitle(title),
         theme,
+        timeFormat: clockDrawn ?? null,
         style: `${cardStylesheet()}\n${fontFrameStyle()}\n${themeFrameStyle(theme)}`,
         // The markup the agent wrote, unchanged. The host finds its inline
         // scripts and pins each one's hash into that mount's own CSP.
@@ -1178,7 +1183,7 @@ function ScriptedCardBody(props: SrcdocProps) {
       if (mountIdRef.current === mountId) mountIdRef.current = null;
       if (mountId) void window.infinitary.plugins.unmountFrame(mountId).catch(() => {});
     };
-  }, [title, template, attempt, fontsDrawn]);
+  }, [title, template, attempt, fontsDrawn, clockDrawn]);
 
   const documentKey = state.phase === "mounted" ? state.mount.url : undefined;
   const drawing = useDrawnAtWidth(frameRef, documentKey);

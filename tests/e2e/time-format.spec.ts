@@ -165,3 +165,36 @@ test("a clock change made while the conversation shows redraws its times", async
   await expect(shown).not.toContainText(/\d\s[AP]M/);
   await expect(shown).toContainText(/\d{2}:\d{2}/);
 });
+
+test("a clock change made while the card list shows redraws its arrival times", async () => {
+  const userDataDir = scratchDir("infinitary-time-format-list-");
+  const db = openDatabase(userDataDir);
+  const tasks = new TaskService({ db, strict: true });
+  const cards = new CardStore(db);
+  for (const id of ["list-a", "list-b"]) {
+    const task = seedTask(tasks, { id: `task-${id}`, title: `Task ${id}`, status: "idle" });
+    cards.upsert({
+      id,
+      title: `Approve ${id}`,
+      body: `<p>${id}</p>`,
+      author: "crewmate",
+      meta: "crewmate",
+      taskId: task.id,
+      priority: 20,
+      status: "ready",
+      actions: [{ id: "yes", label: "Approve", default: true }],
+      createdAt: Date.now(),
+    });
+  }
+  db.close();
+  launched = await launchApp({ userDataDir, withMockProvider: true, env: { TZ: "UTC" } });
+  const { app, page } = launched;
+  await setClock(page, "12h");
+  await runFromSearch(app, page, "views.left");
+  const rows = page.locator("[data-card-list-resting]").getByRole("option");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText(/\d{1,2}:\d{2}\s[AP]M/);
+  await setClock(page, "24h");
+  await expect(rows.first()).not.toContainText(/\d\s[AP]M/);
+  await expect(rows.first()).toContainText(/\d{2}:\d{2}/);
+});

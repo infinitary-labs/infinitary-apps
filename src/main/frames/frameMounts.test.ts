@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { setTimeFormat } from "@shared/i18n/current";
 import { FRAME_CSP, frameCsp } from "@shared/plugins/containment";
 import type { DocumentMountRequest } from "@shared/plugins/frameDocument";
 import { FRAME_BRIDGE_SCRIPT, FRAME_BRIDGE_SHA256 } from "@shared/plugins/frameScript";
@@ -100,6 +101,20 @@ describe("FrameMountRegistry", () => {
     expect(served?.csp).toBe(FRAME_CSP);
     expect(served?.csp).not.toContain(scriptHash(script));
     expect(served?.body).toContain(html);
+  });
+
+  it("writes a card's document on the clock its request names, else the process's own", () => {
+    const mounts = new FrameMountRegistry({ newId: () => "k1" });
+    try {
+      setTimeFormat("12h");
+      mounts.mount({ ...cardRequest("1;"), timeFormat: "24h" });
+      expect(mounts.cardDocument("k1")?.body).toContain('data-time-format="24h"');
+      mounts.clear();
+      mounts.mount(cardRequest("1;"));
+      expect(mounts.cardDocument("k1")?.body).toContain('data-time-format="12h"');
+    } finally {
+      setTimeFormat(undefined);
+    }
   });
 
   it("forgets a document on unmount and on clear", () => {

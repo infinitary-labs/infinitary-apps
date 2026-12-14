@@ -30,6 +30,17 @@ describe("a time typed in an Automation time field", () => {
     }
   });
 
+  // The English app writes the computer's own locale, whose letters around a time the field must read too.
+  it("reads the letters a computer's locale writes around a time", () => {
+    for (const [locale, text, want] of [
+      ["fr-CA", "14 h 05", "14:05"],
+      ["fr-CA", "2 h 05 p.m.", "14:05"],
+      ["bg-u-hc-h12", "2:05 ч. pm", "14:05"],
+      ["th-TH-u-hc-h23", "14:05 น.", "14:05"],
+    ] as const)
+      expect(parseClock(text, locale), `${locale} ${text}`).toBe(want);
+  });
+
   it("reads the digits the language writes", () => {
     expect(parseClock("١٤:٠٥", "ar-EG")).toBe("14:05");
   });

@@ -30,6 +30,7 @@ import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { moveOutOfReach } from "@shared/recordBar";
 import { describe, expect, it, vi } from "vitest";
 import { setup as cardServiceSetup } from "../../../tests/helpers/cardServiceHarness";
+import { deferred } from "../../../tests/helpers/deferred";
 import {
   destination,
   filesUnder,
@@ -1653,7 +1654,7 @@ describe("the record crossing in packs", () => {
     const abandonedWith: number[] = [];
     let cancelledWith: number | undefined;
     let abandonAnswered = false;
-    const repliesEnded = Promise.withResolvers<void>();
+    const repliesEnded = deferred<void>();
     const window = holdPackWindow((_admitted, held) => {
       cancelledWith = held;
       cancelled = true;

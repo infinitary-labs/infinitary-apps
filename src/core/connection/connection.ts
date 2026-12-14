@@ -97,6 +97,7 @@ import {
   SENT_PICTURES,
   threadAnswerFor,
   withoutFileKinds,
+  withSavedTimeFormat,
 } from "./cardCompatibility";
 import { describeCatchUp, watchCatchUp } from "./catchUpLog";
 import type { Client, Run } from "./connectionState";
@@ -1033,9 +1034,17 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         // desktop adapter stamps, with the contract's reach as the limit, so
         // the words it types are his own words (the captain's pick, FI3-709).
         // A computer that runs work asks as itself, by the pairing it proved.
+        // A view that cannot read the time format writes the look without it,
+        // which would otherwise reset the home's choice to the computer's.
+        const args =
+          channel === "inf:settings:appearance:set" && client.unreadLook.includes("timeFormat")
+            ? await withSavedTimeFormat(frame.args, () =>
+                dispatch("inf:settings:appearance:get", [], actor, undefined),
+              )
+            : frame.args;
         const answered = await dispatch(
           channel,
-          frame.args,
+          args,
           actor,
           client.role === "view" ? viewerOf(client) : undefined,
         );

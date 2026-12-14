@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { setComputerLocale, setCurrentLanguage } from "../i18n/current";
+import { afterEach, describe, expect, it } from "vitest";
+import { setComputerLocale, setCurrentLanguage, setTimeFormat } from "../i18n/current";
 import { FRAME_CSP } from "./containment";
 import {
   buildFrameDocument,
@@ -166,5 +166,23 @@ describe("a panel mount request", () => {
     const text = scriptSafeJson({ id: "</script><script>alert(1)</script>", n: "a&b>" });
     expect(text).not.toMatch(/[<>&]/);
     expect(JSON.parse(text)).toEqual({ id: "</script><script>alert(1)</script>", n: "a&b>" });
+  });
+});
+
+// The review of the 24-hour clock: a frame in a language other than English
+// loses the clock `data-locale` carries, so the document names it itself.
+describe("a frame document's clock", () => {
+  const parts = { csp: FRAME_CSP, theme: "dark" as const, style: "", html: "<p>x</p>" };
+  afterEach(() => setTimeFormat(undefined));
+
+  it("names the chosen clock whatever language the frame speaks", () => {
+    setTimeFormat("24h");
+    expect(buildFrameDocument({ ...parts, language: "de" })).toContain('data-time-format="24h"');
+    setTimeFormat("12h");
+    expect(buildFrameDocument({ ...parts, language: "ja" })).toContain('data-time-format="12h"');
+  });
+
+  it("names none while the computer's locale decides", () => {
+    expect(buildFrameDocument(parts)).not.toContain("data-time-format");
   });
 });

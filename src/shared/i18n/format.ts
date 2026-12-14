@@ -1,4 +1,4 @@
-import { currentLanguage, languageLocale, regionalLocale } from "./current.ts";
+import { currentLanguage, languageClockLocale, languageLocale, regionalLocale } from "./current.ts";
 import { languageFormatTag, SOURCE_LANGUAGE } from "./languages.ts";
 
 /**
@@ -60,7 +60,7 @@ export function formatLanguageDate(at: When, options?: Intl.DateTimeFormatOption
 }
 
 export function formatLanguageDateTime(at: When, options?: Intl.DateTimeFormatOptions): string {
-  return new Date(at).toLocaleString(languageLocale(), options);
+  return new Date(at).toLocaleString(languageClockLocale(), options);
 }
 
 /** A date-time formatter for a place that formats many times, in the computer's own form as `formatDate`. */

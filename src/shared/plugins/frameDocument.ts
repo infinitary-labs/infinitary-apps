@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { APP_FRAME_SCHEME } from "../csp";
-import { currentLanguage, regionalLocale } from "../i18n/current";
+import { currentLanguage, currentTimeFormat, regionalLocale } from "../i18n/current";
 import { textDirection } from "../i18n/languages";
 import { PANEL_READ_NAMES, personalIdSchema } from "../personal/manifest";
 import { sqlViewNameSchema } from "../sql";
@@ -304,6 +304,14 @@ export type FrameDocumentParts = {
 export const FRAME_LOCALE_ATTRIBUTE = "data-locale";
 
 /**
+ * Where a frame's document names the clock the captain chose (`24h` or
+ * `12h`), absent while the computer's locale decides. The frame's lib reads
+ * it for every language, since `data-locale` carries the clock only where
+ * the app speaks English.
+ */
+export const FRAME_TIME_FORMAT_ATTRIBUTE = "data-time-format";
+
+/**
  * The `lang` and `dir` a frame's document is born with: the app's language
  * and the way its text runs, so a frame's own words and its layout follow
  * the window's (docs/i18n.md, "The language fact"), and the locale its dates
@@ -311,7 +319,8 @@ export const FRAME_LOCALE_ATTRIBUTE = "data-locale";
  */
 function languageAttributes(language = currentLanguage()): string {
   const locale = regionalLocale(language);
-  return `lang="${escapeAttribute(language)}" dir="${textDirection(language)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""}`;
+  const clock = currentTimeFormat();
+  return `lang="${escapeAttribute(language)}" dir="${textDirection(language)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""}${clock ? ` ${FRAME_TIME_FORMAT_ATTRIBUTE}="${clock}"` : ""}`;
 }
 
 /** Assembles one frame document. Pure for a given language and computer locale (`regionalLocale`). */

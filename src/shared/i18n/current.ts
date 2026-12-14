@@ -120,6 +120,11 @@ function withHourCycle(tag: string | undefined): string | undefined {
   }
 }
 
+/** `languageLocale()` with the chosen clock, for dates the language writes in its own form. */
+export function languageClockLocale(): string {
+  return withHourCycle(languageLocale()) ?? languageLocale();
+}
+
 /**
  * The locale for dates and times written in the computer's own forms
  * (docs/i18n.md, "Dates and times"): in English the computer's own

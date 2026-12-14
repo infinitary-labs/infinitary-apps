@@ -1,4 +1,4 @@
-import { setComputerLocale, setCurrentLanguage } from "@shared/i18n/current";
+import { setComputerLocale, setCurrentLanguage, setTimeFormat } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { bootPanel } from "../runtime";
 
@@ -10,4 +10,8 @@ import { bootPanel } from "../runtime";
 // (docs/i18n.md, "Dates and times").
 setCurrentLanguage(document.documentElement.lang || SOURCE_LANGUAGE);
 setComputerLocale(document.documentElement.getAttribute("data-locale"));
+// `data-time-format` carries the captain's clock for every language
+// (`FRAME_TIME_FORMAT_ATTRIBUTE`), which `data-locale` carries in English only.
+const clock = document.documentElement.getAttribute("data-time-format");
+setTimeFormat(clock === "24h" || clock === "12h" ? clock : undefined);
 void bootPanel();

@@ -410,10 +410,13 @@ export type QuotaSnapshotView = z.infer<typeof quotaSnapshotViewSchema>;
  */
 export function panelQuotaSnapshot(view: QuotaSnapshotView | null): PanelQuotaSnapshot {
   if (!view) return null;
-  return { fetchedAt: view.fetchedAt, providers: view.providers.map(panelQuotaProvider) };
+  return {
+    fetchedAt: view.fetchedAt,
+    providers: view.providers.map((row) => panelQuotaProvider(row, view.fetchedAt)),
+  };
 }
 
-function panelQuotaProvider(row: QuotaProviderView): PanelQuotaProvider {
+function panelQuotaProvider(row: QuotaProviderView, now: number): PanelQuotaProvider {
   return {
     provider: row.provider,
     label: row.label,
@@ -423,17 +426,32 @@ function panelQuotaProvider(row: QuotaProviderView): PanelQuotaProvider {
     stale: row.stale,
     ...(row.measuredAt === undefined ? {} : { measuredAt: row.measuredAt }),
     ...(row.detail === undefined ? {} : { detail: row.detail }),
-    windows: row.windows.map(panelQuotaWindow),
+    windows: row.windows.map((window) => panelQuotaWindow(window, now)),
   };
 }
 
-function panelQuotaWindow(window: QuotaWindowView): PanelQuotaWindow {
+/**
+ * The reset line a view shows: worded now from the saved moment, so a clock
+ * change reaches a reading taken before it, and the provider's own text only
+ * where no moment is known.
+ */
+export function shownResetText(
+  window: Pick<QuotaWindowView, "resetText" | "resetsAtMs">,
+  now = Date.now(),
+): string | undefined {
+  if (window.resetsAtMs !== undefined)
+    return formatResetText(window.resetsAtMs, now) ?? window.resetText;
+  return window.resetText;
+}
+
+function panelQuotaWindow(window: QuotaWindowView, now: number): PanelQuotaWindow {
+  const resetText = shownResetText(window, now);
   return {
     id: window.id,
     label: window.label,
     ...(window.percentRemaining === undefined ? {} : { percentRemaining: window.percentRemaining }),
     ...(window.pace === undefined ? {} : { pace: window.pace }),
-    ...(window.resetText === undefined ? {} : { resetText: window.resetText }),
+    ...(resetText === undefined ? {} : { resetText }),
     ...(window.resetsAtMs === undefined ? {} : { resetsAtMs: window.resetsAtMs }),
     ...(window.windowSeconds === undefined ? {} : { windowSeconds: window.windowSeconds }),
   };

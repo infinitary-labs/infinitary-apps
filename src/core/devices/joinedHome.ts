@@ -23,6 +23,7 @@ import {
   panelProjectsSchema,
   splitSize,
   themeSchema,
+  timeFormatSchema,
 } from "@shared/preferences";
 import { z } from "zod";
 import { LOOPBACK_ADDRESS } from "../connection/addresses";
@@ -86,6 +87,13 @@ const colorThemeFileSchema = z.strictObject({
   theme: colorThemeSchema,
   base: themeSchema,
 });
+/**
+ * The look's time format, beside the look for the same reason: an older
+ * version reads `appearance.json` strictly and would refuse the whole look
+ * for a field it does not know. No file follows the computer's locale.
+ */
+const TIME_FORMAT_FILE = "time-format.json";
+const timeFormatFileSchema = z.strictObject({ version: z.literal(1), format: timeFormatSchema });
 /**
  * Says the look was written or read by a version with the 40% default wash,
  * so its 0% is a later choice that stays. A look an older version saved has
@@ -459,6 +467,7 @@ export class JoinedHome {
       rmSync(join(this.dir, LOOK_FILE), { force: true });
       rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
       rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
+      rmSync(join(this.dir, TIME_FORMAT_FILE), { force: true });
       rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
       rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
     }
@@ -583,8 +592,10 @@ export class JoinedHome {
       const colorTheme = this.colorTheme(saved.theme);
       const ownColorThemes = this.ownThemes();
       const size = joinSize(saved.size, this.smallerSize());
+      const timeFormat = this.timeFormat();
       const appearance = {
         ...saved,
+        ...(timeFormat === null ? {} : { timeFormat }),
         ...(size === undefined ? {} : { size }),
         ...(colorTheme === null ? {} : { colorTheme }),
         ...(ownColorThemes.length === 0 ? {} : { ownColorThemes }),
@@ -596,7 +607,7 @@ export class JoinedHome {
   }
 
   setLook(look: OwnLook): void {
-    const { colorTheme, ownColorThemes, size: chosenSize, ...rest } = look.appearance;
+    const { colorTheme, ownColorThemes, timeFormat, size: chosenSize, ...rest } = look.appearance;
     const size = splitSize(chosenSize);
     const appearance = { ...rest, ...(size.look === undefined ? {} : { size: size.look }) };
     if (size.below === undefined) rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
@@ -620,6 +631,8 @@ export class JoinedHome {
         rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
       else this.write(PANEL_PROJECTS_FILE, { version: 1, panels: panelProjects });
     }
+    if (timeFormat === undefined) rmSync(join(this.dir, TIME_FORMAT_FILE), { force: true });
+    else this.write(TIME_FORMAT_FILE, { version: 1, format: timeFormat });
     if (colorTheme === undefined) rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
     else this.write(COLOR_THEME_FILE, { version: 1, theme: colorTheme, base: appearance.theme });
     // A look without them keeps the saved ones, as the home's own store does.
@@ -699,6 +712,17 @@ export class JoinedHome {
     if (!existsSync(path)) return null;
     try {
       return panelProjectsFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).panels;
+    } catch {
+      return null;
+    }
+  }
+
+  /** The saved time format, or null when none is saved or it cannot be read. */
+  private timeFormat(): Appearance["timeFormat"] | null {
+    const path = join(this.dir, TIME_FORMAT_FILE);
+    if (!existsSync(path)) return null;
+    try {
+      return timeFormatFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).format;
     } catch {
       return null;
     }

@@ -43,6 +43,7 @@ import {
   specOf,
   weekdayToggles,
 } from "./automationWords";
+import { ClockField } from "./ClockField";
 import { ROW_GAP, SettingError } from "./settingRows";
 
 /** The fields as one group a rule from a project file reads but never edits. */
@@ -612,22 +613,15 @@ function When({
           </>
         )}
         {calendar && (
-          <Input
+          <ClockField
             aria-label={m.settingsAutomationTimeOfDay()}
-            type="time"
             value={form.time}
-            onChange={(event) => set("time", event.target.value)}
+            onChange={(time) => set("time", time)}
             style={{ width: 140 }}
           />
         )}
         {form.kind === "once" && (
-          <Input
-            aria-label={m.settingsAutomationDateAndTime()}
-            type="datetime-local"
-            value={form.at}
-            onChange={(event) => set("at", event.target.value)}
-            style={{ width: 220 }}
-          />
+          <DateAndTimeFields value={form.at} onChange={(at) => set("at", at)} />
         )}
         {calendar && (
           <ZoneSelect
@@ -715,17 +709,14 @@ function AlsoTimes({ times, onChange }: { times: string[]; onChange: (times: str
         // A field's place is its identity: two fields may briefly hold the same time.
         // biome-ignore lint/suspicious/noArrayIndexKey: see above
         <span key={index} style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
-          <Input
+          <ClockField
             ref={(field) => {
               fields.current[index] = field;
             }}
             aria-label={m.settingsAutomationTimeOfDay()}
             data-automation-also-time={index}
-            type="time"
             value={time}
-            onChange={(event) =>
-              onChange(times.map((one, at) => (at === index ? event.target.value : one)))
-            }
+            onChange={(next) => onChange(times.map((one, at) => (at === index ? next : one)))}
             style={{ width: 140 }}
           />
           <IconButton
@@ -758,7 +749,54 @@ function AlsoTimes({ times, onChange }: { times: string[]; onChange: (times: str
   );
 }
 
-/** A `time` field's value as the person's clock reads it, or the value itself when it is no time yet. */
+/**
+ * A one-time rule's moment: the date in the browser's date field and the time
+ * of day on Infinitary's clock (`ClockField`), kept as the `YYYY-MM-DDTHH:MM`
+ * the form holds. The date stays while the time is not yet one.
+ */
+function DateAndTimeFields({ value, onChange }: { value: string; onChange: (at: string) => void }) {
+  const [date, setDate] = useState(value.slice(0, 10));
+  const [time, setTime] = useState(value.slice(11, 16));
+  const [heard, setHeard] = useState(value);
+  // A moment set from outside (the saved rule) replaces the parts held here.
+  if (value !== heard) {
+    setHeard(value);
+    if (value) {
+      setDate(value.slice(0, 10));
+      setTime(value.slice(11, 16));
+    }
+  }
+  const join = (day: string, clock: string) => {
+    const next = day && clock ? `${day}T${clock}` : "";
+    setHeard(next);
+    onChange(next);
+  };
+  return (
+    <>
+      <Input
+        aria-label={m.settingsAutomationDateAndTime()}
+        type="date"
+        value={date}
+        onChange={(event) => {
+          setDate(event.target.value);
+          join(event.target.value, time);
+        }}
+        style={{ width: 160 }}
+      />
+      <ClockField
+        aria-label={m.settingsAutomationTimeOfDay()}
+        value={time}
+        onChange={(clock) => {
+          setTime(clock);
+          join(date, clock);
+        }}
+        style={{ width: 140 }}
+      />
+    </>
+  );
+}
+
+/** A time field's value as the person's clock reads it, or the value itself when it is no time yet. */
 function clockOf(value: string): string {
   const match = /^(\d{1,2}):(\d{2})$/.exec(value);
   return match ? automationClockWords(Number(match[1]), Number(match[2])) : value;

@@ -1,4 +1,4 @@
-import { formatDate, formatNumber } from "./i18n/format.ts";
+import { formatDate, formatNumber, formatTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { levelWord } from "./levelWords";
 import type { ModelChoice, ModelChoiceCandidate } from "./modelChoice";
@@ -203,10 +203,10 @@ export function couldNotTake(candidate: ModelChoiceCandidate): boolean {
   return candidate.passedOver === true;
 }
 
-/** A reset's time on a 24-hour clock, the day too when it is not today. */
+/** A reset's time of day on the chosen clock, the day too when it is not today. */
 export function resetWhen(at: number, now = Date.now()): string {
   const day = new Date(at);
-  const clock = `${String(day.getHours()).padStart(2, "0")}:${String(day.getMinutes()).padStart(2, "0")}`;
+  const clock = formatTime(day, { hour: "2-digit", minute: "2-digit" });
   return day.toDateString() === new Date(now).toDateString()
     ? clock
     : `${formatDate(day, { month: "short", day: "numeric" })}, ${clock}`;

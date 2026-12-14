@@ -29,6 +29,7 @@ import {
   SENT_PICTURES,
   threadLinesFor,
   withoutFileKinds,
+  withSavedTimeFormat,
 } from "./cardCompatibility";
 
 /** Intent: the approved desktop annotation must not break strict older desktop readers or leave phone replies blank. */
@@ -940,5 +941,23 @@ describe("what a card file's bytes said it is", () => {
   it("touches nothing else named kind, and hands back a value with no card file as it was", () => {
     const thread = { notes: [{ kind: "paragraph", excerpt: "The gauge reads 1.2 bar." }] };
     expect(withoutFileKinds(thread)).toBe(thread);
+  });
+});
+
+// The review of the 24-hour clock: a view that cannot read `timeFormat` saves
+// the look without it, which must not turn the home's choice back to the
+// computer's.
+describe("a look saved by a view without the time format", () => {
+  const saved = async () => ({ theme: "dark", timeFormat: "24h" });
+
+  it("keeps the home's saved choice", async () => {
+    expect(await withSavedTimeFormat([{ theme: "light" }], saved)).toEqual([
+      { theme: "light", timeFormat: "24h" },
+    ]);
+  });
+
+  it("leaves a look alone when the home follows the computer", async () => {
+    const args = [{ theme: "light" }];
+    expect(await withSavedTimeFormat(args, async () => ({ theme: "dark" }))).toBe(args);
   });
 });

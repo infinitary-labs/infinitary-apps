@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { panelQuotaSnapshot, type QuotaSnapshotView } from "./quota";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { setTimeFormat } from "./i18n/current";
+import { panelQuotaSnapshot, type QuotaSnapshotView, shownResetText } from "./quota";
 
 /**
  * A panel granted `quota.snapshot` is handed `PanelQuotaSnapshot` and
@@ -57,6 +58,9 @@ const reading: QuotaSnapshotView = {
 };
 
 describe("panelQuotaSnapshot", () => {
+  beforeEach(() => setTimeFormat("12h"));
+  afterEach(() => setTimeFormat(undefined));
+
   it("keeps the fields the panel contract names and leaves the account's identity out", () => {
     expect(panelQuotaSnapshot(reading)).toStrictEqual({
       fetchedAt: 1_795_000_000_000,
@@ -75,7 +79,8 @@ describe("panelQuotaSnapshot", () => {
               label: "session",
               percentRemaining: 62,
               pace: "behind",
-              resetText: "resets 6pm",
+              // Worded from the saved moment on the chosen clock, the day the reading was taken.
+              resetText: expect.stringMatching(/^resets \d{1,2}(:\d{2})?[ap]m$/),
               resetsAtMs: 1_795_010_000_000,
               windowSeconds: 18_000,
             },
@@ -145,5 +150,24 @@ describe("panelQuotaSnapshot", () => {
 
   it("answers null before the first reading", () => {
     expect(panelQuotaSnapshot(null)).toBeNull();
+  });
+});
+
+// The review of the 24-hour clock: a reading taken before a clock change
+// still says its reset on the clock now chosen, since its moment is saved.
+describe("the reset line a view shows", () => {
+  afterEach(() => setTimeFormat(undefined));
+  const resetsAtMs = new Date(2026, 10, 11, 18, 0).getTime();
+  const now = new Date(2026, 10, 11, 9, 0).getTime();
+
+  it("words the saved moment on the chosen clock, not the provider's text from before", () => {
+    setTimeFormat("24h");
+    expect(shownResetText({ resetText: "resets 6pm", resetsAtMs }, now)).toBe("resets 18:00");
+    setTimeFormat("12h");
+    expect(shownResetText({ resetText: "resets 18:00", resetsAtMs }, now)).toBe("resets 6pm");
+  });
+
+  it("keeps the provider's text where no moment is known", () => {
+    expect(shownResetText({ resetText: "resets soon" }, now)).toBe("resets soon");
   });
 });

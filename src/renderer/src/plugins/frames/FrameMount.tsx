@@ -1,3 +1,4 @@
+import { currentTimeFormat, onTimeFormatChange } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import type { FrameEntryRef, HostMessage } from "@shared/plugins/bridge";
 import { FRAME_ALLOW, FRAME_SANDBOX } from "@shared/plugins/containment";
@@ -9,7 +10,7 @@ import type {
   PanelModule,
   PanelMountRefusal,
 } from "@shared/plugins/frameDocument";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { themeFrameStyle, useThemeColorsDrawn } from "../../app/colorTheme";
 import { offerNotTypingKey } from "../../app/focusLanding";
 import { fontFrameStyle, useFontsDrawn } from "../../app/fonts";
@@ -434,6 +435,8 @@ export function FrameMount({
   // The fonts are in the document's stylesheet, so a new font mounts it anew
   // (docs/fonts.md).
   const fontsDrawn = useFontsDrawn();
+  // The clock is in the document's `data-time-format`, so a new clock mounts it anew.
+  const clockDrawn = useSyncExternalStore(onTimeFormatChange, currentTimeFormat);
   // biome-ignore lint/correctness/useExhaustiveDependencies: theme is pushed, not re-mounted; attempt is the retry
   useEffect(() => {
     let active = true;
@@ -486,7 +489,7 @@ export function FrameMount({
       active = false;
       if (mounted) void window.infinitary.plugins.unmountFrame(mounted.mountId).catch(() => {});
     };
-  }, [title, template, panelSource, layout, attempt, fontsDrawn]);
+  }, [title, template, panelSource, layout, attempt, fontsDrawn, clockDrawn]);
 
   // A mount refused while the link to the first mate was down, or while the
   // first mate beside this window was on another version around an update,

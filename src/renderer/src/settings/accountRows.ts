@@ -22,6 +22,7 @@ import {
   isKeychainValueFailure,
   isSensedProvider,
   type QuotaProviderView,
+  shownResetText,
 } from "@shared/quota";
 import { formatDurationShort, providerScopes, windowSignals } from "@shared/quotaSignals";
 import type { DeviceSignIns } from "@shared/signIns";
@@ -388,12 +389,13 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
   }
   view.meters = (row?.windows ?? []).map((window) => {
     const signals = windowSignals(window, now);
+    const resetText = shownResetText(window, now);
     return {
       id: window.id,
       label: window.label,
       ...(window.percentRemaining !== undefined ? { percent: window.percentRemaining } : {}),
       pace: window.pace ?? "unknown",
-      ...(window.resetText ? { resetText: window.resetText } : {}),
+      ...(resetText ? { resetText } : {}),
       ...(signals.kind === "measured" ? { clock: signals.timeRemainingPercent } : {}),
     };
   });
@@ -453,10 +455,9 @@ export function accountsSummary(rows: readonly Pick<RowView, "signIn">[]): strin
   return waiting === 0 ? accounts : m.settingsAccountsWaiting({ accounts, count: waiting });
 }
 
-/** When the allowance was last read, as the list's head says it after "as of": 14:05. */
+/** When the allowance was last read, as the list's head says it after "as of": 14:05 on a 24-hour clock. */
 export function clockOf(at: number): string {
-  const t = new Date(at);
-  return `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+  return formatTime(at, { hour: "2-digit", minute: "2-digit" });
 }
 
 export const DEVICE_SIGN_INS_WORDS = {

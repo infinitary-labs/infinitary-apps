@@ -427,3 +427,25 @@ it("keeps a first mate's own list as last heard until this computer joins or lea
   joined.leave({ name: "MacBook Pro", reason: "left", at: 2 });
   expect(joined.ownListCopy()).toBeNull();
 });
+
+// The review of the 24-hour clock: an older version reads appearance.json
+// strictly, so the chosen clock lives in a file beside the look and a look
+// saved without it follows the computer again.
+const olderThanTimeFormat = appearanceSchema.omit({ timeFormat: true });
+
+it("keeps a window's time format beside its look, where an older version's strict read still parses", () => {
+  const dir = scratchDir("joined-time-format-");
+  const joined = new JoinedHome(dir);
+  joined.setLook({
+    appearance: { ...DEFAULT_APPEARANCE, timeFormat: "24h" },
+    layout: DEFAULT_LAYOUT,
+  });
+  const saved = JSON.parse(readFileSync(join(dir, "appearance.json"), "utf8"));
+  expect(saved.appearance).not.toHaveProperty("timeFormat");
+  expect(olderThanTimeFormat.safeParse(saved.appearance).success).toBe(true);
+  expect(new JoinedHome(dir).look()?.appearance.timeFormat).toBe("24h");
+
+  joined.setLook({ appearance: DEFAULT_APPEARANCE, layout: DEFAULT_LAYOUT });
+  expect(existsSync(join(dir, "time-format.json"))).toBe(false);
+  expect(new JoinedHome(dir).look()?.appearance).not.toHaveProperty("timeFormat");
+});

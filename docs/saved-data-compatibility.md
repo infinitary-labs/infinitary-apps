@@ -493,6 +493,8 @@ The appearance it hands a view carries `sideBySideViews` only for a view whose h
 
 The clock the captain chose (`docs/i18n.md`, "Dates and times") is the `time-format` settings row, written only while a clock is chosen, so a profile with nothing chosen needs no migration and an older build ignores the row and follows the computer's locale.
 The appearance it hands a view carries `timeFormat` only for a view whose hello lists the `time-format` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+A view without the change saves its look without the field, which would read as following the computer, so the connection puts the home's saved choice back before it saves (`withSavedTimeFormat`).
+A computer that controls another keeps its own choice in `time-format.json` beside `appearance.json`, whose strict read by an older build then still parses; no file follows the computer.
 
 ## Sizes below 100%
 

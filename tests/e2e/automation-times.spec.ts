@@ -20,7 +20,7 @@ import { focusOn, pressKey, runFromSearch, typeInto, untilFocused } from "./wind
  * - Completion signal: the When caption's next dates, the review's words,
  *   then the rule as the app reads it (`automation.list`).
  * - Platform prerequisites: none beyond the hermetic launcher; the window's
- *   time fields follow its English (US) clock.
+ *   time fields follow Infinitary's clock, which the computer's English (US) locale sets to 12-hour.
  * - Shared resources: none; its own userData and HOME.
  */
 
@@ -63,8 +63,8 @@ test("an automation saved by keys runs at each of its times a day", async () => 
   await expect(sheet.locator("#automation-when")).toHaveValue("daily");
   const add = sheet.locator("[data-automation-add-time]");
   for (const [index, typed] of [
-    [0, "0200P"],
-    [1, "0800P"],
+    [0, "2:00 PM"],
+    [1, "8:00 PM"],
   ] as const) {
     await pressKey(add, "Enter");
     const field = sheet.locator(`[data-automation-also-time="${index}"]`);
@@ -89,12 +89,12 @@ test("an automation saved by keys runs at each of its times a day", async () => 
   await pressKey(add, "Enter");
   const twice = sheet.locator('[data-automation-also-time="2"]');
   await untilFocused(twice);
-  await typeInto(twice, "0200P");
+  await typeInto(twice, "2:00 PM");
   await expect(caption).toHaveText(m.settingsAutomationTimeTwice());
   await pressKey(sheet.locator('[data-automation-remove-time="2"]'), "Enter");
   await pressKey(add, "Enter");
   await untilFocused(twice);
-  await typeInto(twice, "0210P");
+  await typeInto(twice, "2:10 PM");
   await expect(caption).toHaveText(m.settingsAutomationTimesApart({ minutes: "15" }));
   await pressKey(sheet.locator('[data-automation-remove-time="2"]'), "Enter");
   await expect(sheet.locator("[data-automation-also-time]")).toHaveCount(2);

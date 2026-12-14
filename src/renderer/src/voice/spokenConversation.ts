@@ -39,7 +39,7 @@ export class SpokenConversation {
       this.queue.receive({
         id: event.spokenReplyId,
         askId: event.askId,
-        text: event.words ?? event.text,
+        text: event.spokenWords ?? event.words ?? event.text,
       });
     }
   }

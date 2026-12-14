@@ -87,15 +87,8 @@ const READ_TOOLS = [
 ];
 /** Card hygiene: neutral inside any turn, and self-management on its own. */
 const BOOKKEEPING_TOOLS = ["close_card"];
-/**
- * Auxiliary: the character side channel. A recorded `emote` call (the tool
- * the first mate used before its emote became a mark in its words,
- * src/core/orchestrator/emoteMarks.ts) painted a reaction and changed no
- * card, task or consult state, so it neither carries a class nor makes the
- * turn that used it unclassifiable - it drops out before the class is read,
- * exactly like whitespace.
- */
-const AUXILIARY_TOOLS = ["emote"];
+/** Auxiliary tools do not deliver an answer or change the dispatch class. */
+const AUXILIARY_TOOLS = ["emote", "compose_reply"];
 export const CARD_TOOL = "emit_card";
 /**
  * The first mate's ask to keep a secret (src/core/pi/secretTools.ts): the

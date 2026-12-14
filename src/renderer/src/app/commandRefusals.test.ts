@@ -58,6 +58,12 @@ const HOME: RefusalState = {
 const CLEAR: WindowFacts = { dialogOpen: false };
 
 describe("why a window command cannot run now", () => {
+  it("refuses speech commands unless the action can run", () => {
+    expect(commandRefusal("spoken.stop", HOME, CLEAR)).toBe("No reply is playing");
+    expect(commandRefusal("spoken.replay", HOME, CLEAR)).toBe("No reply is ready to replay");
+    expect(commandRefusal("spoken.stop", HOME, { ...CLEAR, spokenSpeaking: true })).toBeNull();
+    expect(commandRefusal("spoken.replay", HOME, { ...CLEAR, spokenReplay: true })).toBeNull();
+  });
   // INF-8998's plan, the captain's answer "Search the shown card; Find a task
   // keeps ⇧⌘F": Vim's / finds in the shown card, or a task where none is shown.
   it("refuses Find in this card or a task only when neither can run", () => {

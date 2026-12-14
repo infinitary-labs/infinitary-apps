@@ -4332,6 +4332,8 @@ object PhoneMessages {
     fun `refuseShowAStartedTaskThatCanSwitchModel`(): String = PhoneWords.format("refuseShowAStartedTaskThatCanSwitchModel", listOf())
     fun `refuseShowAStartedTasksRecordFirst`(): String = PhoneWords.format("refuseShowAStartedTasksRecordFirst", listOf())
     fun `refuseShowATaggableTasksRecordFirst`(): String = PhoneWords.format("refuseShowATaggableTasksRecordFirst", listOf())
+    fun `refuseSpokenNoReplay`(): String = PhoneWords.format("refuseSpokenNoReplay", listOf())
+    fun `refuseSpokenNotPlaying`(): String = PhoneWords.format("refuseSpokenNotPlaying", listOf())
     fun `refuseTabIsOnComputer`(`computer`: String, `tab`: String): String = PhoneWords.format("refuseTabIsOnComputer", listOf(`computer`, `tab`))
     fun `refuseThatTabIsAlreadyShown`(): String = PhoneWords.format("refuseThatTabIsAlreadyShown", listOf())
     fun `refuseThereIsNoOtherTabToGo`(): String = PhoneWords.format("refuseThereIsNoOtherTabToGo", listOf())

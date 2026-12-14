@@ -4876,6 +4876,8 @@
     <string name="refuseShowAStartedTaskThatCanSwitchModel">Zeig zuerst die Info einer gestarteten Aufgabe, die ihr Modell wechseln kann</string>
     <string name="refuseShowAStartedTasksRecordFirst">Zeig zuerst das Protokoll einer gestarteten Aufgabe</string>
     <string name="refuseShowATaggableTasksRecordFirst">Zeig zuerst das Protokoll einer Aufgabe, deren Projekt Tags hat</string>
+    <string name="refuseSpokenNoReplay">Keine Antwort zum erneuten Abspielen</string>
+    <string name="refuseSpokenNotPlaying">Keine Antwort wird abgespielt</string>
     <string name="refuseTabIsOnComputer">%2$s ist auf %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Dieser Tab wird schon angezeigt</string>
     <string name="refuseThereIsNoOtherTabToGo">Es gibt keinen anderen Tab</string>

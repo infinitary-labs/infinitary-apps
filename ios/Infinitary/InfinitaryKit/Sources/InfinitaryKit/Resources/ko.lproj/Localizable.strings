@@ -4145,6 +4145,8 @@
 "refuseShowAStartedTaskThatCanSwitchModel" = "모델을 전환할 수 있는 시작된 작업의 정보를 먼저 표시하세요";
 "refuseShowAStartedTasksRecordFirst" = "시작된 작업의 기록을 먼저 표시하세요";
 "refuseShowATaggableTasksRecordFirst" = "태그가 있는 프로젝트의 작업 기록을 먼저 표시하세요";
+"refuseSpokenNoReplay" = "다시 들을 답변이 없습니다";
+"refuseSpokenNotPlaying" = "재생 중인 답변이 없습니다";
 "refuseTabIsOnComputer" = "%2$@은(는) %1$@에 있어요";
 "refuseThatTabIsAlreadyShown" = "그 탭은 이미 표시되어 있어요";
 "refuseThereIsNoOtherTabToGo" = "이동할 다른 탭이 없어요";

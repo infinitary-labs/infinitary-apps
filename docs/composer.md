@@ -448,7 +448,8 @@ A right ⌘ press there stays the app's, as every ⌘ shortcut does, and records
 ## Spoken replies on a Mac
 
 Settings → General has a per-Mac **Spoken replies** switch, off by default, including on a Mac controlling another first mate.
-For an eligible fresh answer, the first mate prepares standalone words in addition to its normal answer or decision card; the conversation keeps those words alongside the short reply line.
+For an eligible fresh answer, the first mate prepares standalone words in addition to its normal answer or decision card; the conversation keeps those words and later updates alongside the latest short reply line.
+The app waits for answer delivery to be judged before speaking success, and says when it is still working instead of reading an uncredited answer.
 The foreground Mac that sent the message plays them using the installed Jamie (Premium) voice through the local speech process, with the text on its standard input and never in its command arguments.
 It does not send the words to a voice server or select another voice when Jamie is unavailable.
 

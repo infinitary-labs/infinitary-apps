@@ -5604,6 +5604,8 @@
     <string name="refuseShowAStartedTaskThatCanSwitchModel">اعرض أولًا معلومات مهمة بدأت ويمكنها تبديل نموذجها</string>
     <string name="refuseShowAStartedTasksRecordFirst">اعرض أولًا سجل مهمة بدأت</string>
     <string name="refuseShowATaggableTasksRecordFirst">اعرض أولًا سجل مهمة لمشروعها وسوم</string>
+    <string name="refuseSpokenNoReplay">لا يوجد رد جاهز لإعادته</string>
+    <string name="refuseSpokenNotPlaying">لا يوجد رد قيد التشغيل</string>
     <string name="refuseTabIsOnComputer">%2$s على %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">علامة التبويب هذه معروضة بالفعل</string>
     <string name="refuseThereIsNoOtherTabToGo">لا توجد علامة تبويب أخرى للانتقال إليها</string>

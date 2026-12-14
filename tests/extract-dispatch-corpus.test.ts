@@ -378,6 +378,11 @@ describe("dispatch extractor - classification", () => {
     expect(classifyTurn(["emit_card", "close_card"], ["note"]).primary).toBe("answer");
   });
 
+  it("treats supplemental spoken wording as neutral in a read or on its own", () => {
+    expect(classifyTurn(["tasks", "compose_reply"], []).primary).toBe("answer");
+    expect(classifyTurn(["compose_reply"], []).primary).toBe("none");
+  });
+
   it("resolves emit_card into answer or ask by the card kind", () => {
     expect(classifyTurn(["emit_card"], ["note"]).primary).toBe("answer");
     expect(classifyTurn(["emit_card"], ["decision"]).primary).toBe("ask");

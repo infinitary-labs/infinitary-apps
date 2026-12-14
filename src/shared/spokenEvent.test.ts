@@ -16,6 +16,7 @@ describe("replayed speech events", () => {
       words: "The report is ready.",
       askId: "ask-1",
       spokenReplyId: "reply-1",
+      spokenWords: "The report is ready.",
     };
     expect(withoutReplayedSpeech("inf:event", input, true)).toEqual({
       type: "user_turn",

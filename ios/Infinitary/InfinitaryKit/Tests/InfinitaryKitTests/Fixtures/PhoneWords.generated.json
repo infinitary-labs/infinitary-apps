@@ -3318,6 +3318,8 @@
   {"said":{"m":"refuseShowAStartedTaskThatCanSwitchModel"},"words":"Show the Info of a started task that can switch its model first"},
   {"said":{"m":"refuseShowAStartedTasksRecordFirst"},"words":"Show a started task's record first"},
   {"said":{"m":"refuseShowATaggableTasksRecordFirst"},"words":"Show the record of a task whose project has tags first"},
+  {"said":{"m":"refuseSpokenNoReplay"},"words":"No reply is ready to replay"},
+  {"said":{"m":"refuseSpokenNotPlaying"},"words":"No reply is playing"},
   {"said":{"m":"refuseTabIsOnComputer","a":{"computer":"‹computer›","tab":"‹tab›"}},"words":"‹tab› is on ‹computer›"},
   {"said":{"m":"refuseThatTabIsAlreadyShown"},"words":"That tab is already shown"},
   {"said":{"m":"refuseThereIsNoOtherTabToGo"},"words":"There is no other tab to go to"},

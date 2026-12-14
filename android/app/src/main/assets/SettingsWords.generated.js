@@ -27929,6 +27929,8 @@ ${events}` : prompt;
       words: string().optional(),
       /** Identity of a freshly authored standalone reply, not present on saved history reads. */
       spokenReplyId: string().optional(),
+      /** Fresh spoken update when the readable words also include earlier replies. */
+      spokenWords: string().optional(),
       /** Taken back before any turn read it (src/shared/lastTurn.ts). */
       withdrawn: literal(true).optional(),
       /**

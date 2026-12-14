@@ -2,10 +2,15 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { MacSpeech } from "./macSpeech";
+import { MacSpeech, speechDeadlineMs } from "./macSpeech";
 
 // INA-21: use the named installed voice locally, with reply text on stdin only.
 describe("Mac speech", () => {
+  it("allows long accepted replies more time while keeping a bounded deadline", () => {
+    expect(speechDeadlineMs(20)).toBe(300_000);
+    expect(speechDeadlineMs(16_000)).toBe(16_060_000);
+  });
+
   it("sends made-up reply text through stdin to the selected voice", async () => {
     const dir = scratchDir("speech-");
     const observation = join(dir, "observed.json");

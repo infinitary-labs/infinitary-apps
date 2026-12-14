@@ -4694,6 +4694,8 @@
     <string name="refuseShowAStartedTaskThatCanSwitchModel">Hãy mở phần Thông tin của một tác vụ đã khởi chạy có thể chuyển mô hình trước</string>
     <string name="refuseShowAStartedTasksRecordFirst">Hãy mở hồ sơ của một tác vụ đã khởi chạy trước</string>
     <string name="refuseShowATaggableTasksRecordFirst">Hãy mở hồ sơ của một tác vụ thuộc dự án có nhãn trước</string>
+    <string name="refuseSpokenNoReplay">Không có câu trả lời để nghe lại</string>
+    <string name="refuseSpokenNotPlaying">Không có câu trả lời đang phát</string>
     <string name="refuseTabIsOnComputer">%2$s nằm trên %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Thẻ mục đó đang hiển thị rồi</string>
     <string name="refuseThereIsNoOtherTabToGo">Không có thẻ mục nào khác để chuyển tới</string>

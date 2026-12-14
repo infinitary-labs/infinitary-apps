@@ -4145,6 +4145,8 @@
 "refuseShowAStartedTaskThatCanSwitchModel" = "Hãy mở phần Thông tin của một tác vụ đã khởi chạy có thể chuyển mô hình trước";
 "refuseShowAStartedTasksRecordFirst" = "Hãy mở hồ sơ của một tác vụ đã khởi chạy trước";
 "refuseShowATaggableTasksRecordFirst" = "Hãy mở hồ sơ của một tác vụ thuộc dự án có nhãn trước";
+"refuseSpokenNoReplay" = "Không có câu trả lời để nghe lại";
+"refuseSpokenNotPlaying" = "Không có câu trả lời đang phát";
 "refuseTabIsOnComputer" = "%2$@ nằm trên %1$@";
 "refuseThatTabIsAlreadyShown" = "Thẻ mục đó đang hiển thị rồi";
 "refuseThereIsNoOtherTabToGo" = "Không có thẻ mục nào khác để chuyển tới";

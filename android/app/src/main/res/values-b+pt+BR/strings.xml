@@ -5058,6 +5058,8 @@
     <string name="refuseShowAStartedTaskThatCanSwitchModel">Mostre primeiro a Info de uma tarefa iniciada que possa trocar de modelo</string>
     <string name="refuseShowAStartedTasksRecordFirst">Mostre primeiro o registro de uma tarefa iniciada</string>
     <string name="refuseShowATaggableTasksRecordFirst">Mostre primeiro o registro de uma tarefa cujo projeto tenha etiquetas</string>
+    <string name="refuseSpokenNoReplay">Não há resposta para ouvir novamente</string>
+    <string name="refuseSpokenNotPlaying">Nenhuma resposta está sendo reproduzida</string>
     <string name="refuseTabIsOnComputer">%2$s está em %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Essa aba já está sendo mostrada</string>
     <string name="refuseThereIsNoOtherTabToGo">Não há outra aba para onde ir</string>

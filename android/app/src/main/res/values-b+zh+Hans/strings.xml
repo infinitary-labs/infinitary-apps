@@ -4694,6 +4694,8 @@
     <string name="refuseShowAStartedTaskThatCanSwitchModel">请先显示一个已开始且可以切换模型的任务的信息</string>
     <string name="refuseShowAStartedTasksRecordFirst">请先显示一个已开始任务的记录</string>
     <string name="refuseShowATaggableTasksRecordFirst">请先显示一个所在项目有标签的任务的记录</string>
+    <string name="refuseSpokenNoReplay">没有可重听的回复</string>
+    <string name="refuseSpokenNotPlaying">没有正在播放的回复</string>
     <string name="refuseTabIsOnComputer">%2$s 在 %1$s 上</string>
     <string name="refuseThatTabIsAlreadyShown">该标签页已在显示</string>
     <string name="refuseThereIsNoOtherTabToGo">没有其他标签页可前往</string>

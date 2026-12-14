@@ -4694,6 +4694,8 @@
     <string name="refuseShowAStartedTaskThatCanSwitchModel">先に、モデルを切り替えられる開始済みタスクの情報を表示してください</string>
     <string name="refuseShowAStartedTasksRecordFirst">先に開始済みのタスクの記録を表示してください</string>
     <string name="refuseShowATaggableTasksRecordFirst">先にタグのあるプロジェクトのタスクの記録を表示してください</string>
+    <string name="refuseSpokenNoReplay">もう一度聞ける返答はありません</string>
+    <string name="refuseSpokenNotPlaying">読み上げ中の返答はありません</string>
     <string name="refuseTabIsOnComputer">%2$s は %1$s にあります</string>
     <string name="refuseThatTabIsAlreadyShown">そのタブはすでに表示されています</string>
     <string name="refuseThereIsNoOtherTabToGo">移動できる他のタブがありません</string>

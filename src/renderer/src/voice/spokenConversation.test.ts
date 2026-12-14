@@ -33,13 +33,22 @@ describe("spoken conversation attribution", () => {
     });
     expect(started).toEqual(["My complete answer."]);
     c.event({
+      type: "firstmate_reply",
+      text: "Updated",
+      words: "My complete answer.\n\nThe update is ready.",
+      spokenWords: "The update is ready.",
+      askId: "mine",
+      spokenReplyId: "update",
+    });
+    expect(started).toEqual(["My complete answer.", "The update is ready."]);
+    c.event({
       type: "user_turn",
       text: "Newer question",
       askId: "newer",
       spokenInputId: "elsewhere",
     });
     c.event({ type: "firstmate_reply", text: "Old follow-up", askId: "mine", spokenReplyId: "r3" });
-    expect(started).toEqual(["My complete answer."]);
+    expect(started).toEqual(["My complete answer.", "The update is ready."]);
   });
 
   it("does not arm inputs started while muted or after disconnection", () => {

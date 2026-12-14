@@ -70,6 +70,13 @@ describe("authored first mate replies", () => {
       expect(f.tasks.capture.getAsk(receipt.askId!)?.delivery).toBe("retrying"),
     );
     expect(f.tasks.capture.getAsk(receipt.askId)?.acceptedAt).toBeNull();
+    const spoken = f.events.filter(
+      (event) => event.type === "firstmate_reply" && event.spokenReplyId,
+    );
+    expect(spoken).toContainEqual(expect.objectContaining({ text: "Still working on this" }));
+    expect(spoken).not.toContainEqual(
+      expect.objectContaining({ words: "The report is ready. No other action is needed." }),
+    );
   });
 
   it("attributes a relevant follow-up to the still-current ask", async () => {
@@ -83,6 +90,9 @@ describe("authored first mate replies", () => {
       title: "Report check started",
       body: "<p>The report is being checked.</p>",
       actions: [],
+    });
+    await toolsOf(f.specs).get("compose_reply")?.execute("initial", {
+      text: "The report check started. The last page is still being checked.",
     });
     f.session.emitTurnEnd("The report check started.");
     f.session.resolveNextPrompt();
@@ -102,9 +112,14 @@ describe("authored first mate replies", () => {
           type: "firstmate_reply",
           askId,
           spokenReplyId: expect.any(String),
-          words: "The report check finished. No changes are needed.",
+          words:
+            "The report check started. The last page is still being checked.\n\nThe report check finished. No changes are needed.",
+          spokenWords: "The report check finished. No changes are needed.",
         }),
       ),
+    );
+    expect(f.tasks.capture.lastTurn()?.reply?.words).toBe(
+      "The report check started. The last page is still being checked.\n\nThe report check finished. No changes are needed.",
     );
   });
 
@@ -143,6 +158,74 @@ describe("authored first mate replies", () => {
     expect(
       f.events.filter((event) => event.type === "firstmate_reply" && event.spokenReplyId),
     ).toEqual([]);
+  });
+
+  it("does not present a named older update as the newer message's answer in a mixed turn", async () => {
+    const f = setup({ silent: true });
+    await f.agent.converse("What happened to the report?");
+    const first = f.events.find((event) => event.type === "user_turn");
+    if (!first || first.type !== "user_turn" || !first.askId)
+      throw new Error("Missing input receipt");
+    f.session.holdSteers();
+    await f.agent.converse("What is the next step?");
+    f.session.readSteers();
+    await toolsOf(f.specs).get("compose_reply")?.execute("old", {
+      ask_id: first.askId,
+      text: "The old report is finished.",
+    });
+    await toolsOf(f.specs).get("emit_card")?.execute("new", {
+      title: "Next step",
+      body: "<p>Wait for the check.</p>",
+      actions: [],
+    });
+    f.session.emitTurnEnd("The old report is finished.");
+    f.session.resolveNextPrompt();
+    await vi.waitFor(() =>
+      expect(f.events).toContainEqual({ type: "firstmate_state", busy: false }),
+    );
+    const latest = f.events.filter((event) => event.type === "user_turn").at(-1);
+    if (!latest || latest.type !== "user_turn" || !latest.askId)
+      throw new Error("Missing newer receipt");
+    expect(latest.askId).not.toBe(first.askId);
+    expect(f.tasks.capture.getAsk(latest.askId)?.delivery).toBe("covered");
+    const spoken = f.events.filter(
+      (event) => event.type === "firstmate_reply" && event.spokenReplyId,
+    );
+    expect(spoken).not.toContainEqual(
+      expect.objectContaining({ text: "The old report is finished." }),
+    );
+    expect(spoken).not.toContainEqual(
+      expect.objectContaining({ words: "The old report is finished." }),
+    );
+  });
+
+  it("reports a failed mixed turn to the newer ask even when old wording was composed", async () => {
+    const f = setup({ silent: true });
+    await f.agent.converse("What happened to the report?");
+    const first = f.events.find((event) => event.type === "user_turn");
+    if (!first || first.type !== "user_turn" || !first.askId)
+      throw new Error("Missing input receipt");
+    f.session.holdSteers();
+    await f.agent.converse("What is the next step?");
+    f.session.readSteers();
+    const latest = f.events.filter((event) => event.type === "user_turn").at(-1);
+    if (!latest || latest.type !== "user_turn" || !latest.askId)
+      throw new Error("Missing newer receipt");
+    await toolsOf(f.specs)
+      .get("compose_reply")
+      ?.execute("old", { ask_id: first.askId, text: "The old report is finished." });
+    f.session.emitTurnFailed("The connection failed.");
+    f.session.resolveNextPrompt();
+    await vi.waitFor(() =>
+      expect(f.events).toContainEqual(
+        expect.objectContaining({
+          type: "firstmate_reply",
+          askId: latest.askId,
+          problem: true,
+          spokenReplyId: expect.any(String),
+        }),
+      ),
+    );
   });
 
   it("keeps a standalone answer with the short line when the turn settles", async () => {

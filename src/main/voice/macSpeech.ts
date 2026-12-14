@@ -7,6 +7,11 @@ export type SpeechResult = "finished" | "unavailable" | "failed" | "cancelled";
 type SpeechCommand = { program: string; prefix: string[]; platform?: NodeJS.Platform };
 type ChildResult = { ok: boolean; output: string };
 
+export function speechDeadlineMs(characters: number): number {
+  // Numeric and punctuation-heavy text can take much longer to speak than ordinary prose.
+  return Math.max(300_000, 60_000 + characters * 1_000);
+}
+
 /** Local, cancellable speech; the text is never passed as a command argument. */
 export class MacSpeech {
   private generation = 0;
@@ -34,7 +39,7 @@ export class MacSpeech {
     if (!/^Jamie \(Premium\)\s/mu.test(voices.output)) return "unavailable";
 
     // i18n-exempt: this is the exact macOS voice identifier, not displayed text.
-    const spoken = await this.run(["-v", "Jamie (Premium)"], text, 300_000);
+    const spoken = await this.run(["-v", "Jamie (Premium)"], text, speechDeadlineMs(text.length));
     if (generation !== this.generation) return "cancelled";
     return spoken.ok ? "finished" : "failed";
   }

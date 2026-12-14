@@ -156600,6 +156600,9 @@
                                 "spokenReplyId": {
                                   "type": "string"
                                 },
+                                "spokenWords": {
+                                  "type": "string"
+                                },
                                 "withdrawn": {
                                   "type": "boolean",
                                   "const": true
@@ -163699,6 +163702,9 @@
                 "type": "string"
               },
               "spokenReplyId": {
+                "type": "string"
+              },
+              "spokenWords": {
                 "type": "string"
               },
               "withdrawn": {

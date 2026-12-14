@@ -4145,6 +4145,8 @@
 "refuseShowAStartedTaskThatCanSwitchModel" = "請先顯示一項已開始且可以切換模型的任務資訊";
 "refuseShowAStartedTasksRecordFirst" = "請先顯示一項已開始任務的紀錄";
 "refuseShowATaggableTasksRecordFirst" = "請先顯示一項所在專案有標籤的任務的紀錄";
+"refuseSpokenNoReplay" = "沒有可重聽的回覆";
+"refuseSpokenNotPlaying" = "沒有正在播放的回覆";
 "refuseTabIsOnComputer" = "%2$@ 在 %1$@ 上";
 "refuseThatTabIsAlreadyShown" = "那個分頁已經顯示";
 "refuseThereIsNoOtherTabToGo" = "沒有其他分頁可以前往";

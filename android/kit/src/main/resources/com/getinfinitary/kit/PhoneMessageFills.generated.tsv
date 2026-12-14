@@ -4326,6 +4326,8 @@ refuseShowAStartedTaskThatCanMove
 refuseShowAStartedTaskThatCanSwitchModel		
 refuseShowAStartedTasksRecordFirst		
 refuseShowATaggableTasksRecordFirst		
+refuseSpokenNoReplay		
+refuseSpokenNotPlaying		
 refuseTabIsOnComputer	computer,tab	
 refuseThatTabIsAlreadyShown		
 refuseThereIsNoOtherTabToGo		

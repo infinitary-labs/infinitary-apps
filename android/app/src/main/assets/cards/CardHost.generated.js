@@ -116327,6 +116327,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Show the record of a task whose project has tags first`;
   }
+  function refuseSpokenNoReplay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد رد جاهز لإعادته`;
+      case "de":
+        return `Keine Antwort zum erneuten Abspielen`;
+      case "es":
+        return `No hay respuesta para repetir`;
+      case "fr":
+        return `Aucune réponse à réécouter`;
+      case "ja":
+        return `もう一度聞ける返答はありません`;
+      case "ko":
+        return `다시 들을 답변이 없습니다`;
+      case "pt-BR":
+        return `Não há resposta para ouvir novamente`;
+      case "ru":
+        return `Нет ответа для повтора`;
+      case "vi":
+        return `Không có câu trả lời để nghe lại`;
+      case "zh-Hans":
+        return `没有可重听的回复`;
+      case "zh-Hant":
+        return `沒有可重聽的回覆`;
+      case "en-XA":
+        return `[Ñö ŕéþļý îš ŕéáðý ţö ŕéþļáý ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No reply is ready to replay‬`;
+    }
+    return `No reply is ready to replay`;
+  }
+  function refuseSpokenNotPlaying() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد رد قيد التشغيل`;
+      case "de":
+        return `Keine Antwort wird abgespielt`;
+      case "es":
+        return `No se está reproduciendo ninguna respuesta`;
+      case "fr":
+        return `Aucune réponse en cours de lecture`;
+      case "ja":
+        return `読み上げ中の返答はありません`;
+      case "ko":
+        return `재생 중인 답변이 없습니다`;
+      case "pt-BR":
+        return `Nenhuma resposta está sendo reproduzida`;
+      case "ru":
+        return `Ответ не воспроизводится`;
+      case "vi":
+        return `Không có câu trả lời đang phát`;
+      case "zh-Hans":
+        return `没有正在播放的回复`;
+      case "zh-Hant":
+        return `沒有正在播放的回覆`;
+      case "en-XA":
+        return `[Ñö ŕéþļý îš þļáýîñĝ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮No reply is playing‬`;
+    }
+    return `No reply is playing`;
+  }
   function refuseTabIsOnComputer(input2) {
     const computer = input2.computer;
     const tab = input2.tab;
@@ -241778,6 +241840,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseShowAStartedTaskThatCanSwitchModel,
     refuseShowAStartedTasksRecordFirst,
     refuseShowATaggableTasksRecordFirst,
+    refuseSpokenNoReplay,
+    refuseSpokenNotPlaying,
     refuseTabIsOnComputer,
     refuseThatTabIsAlreadyShown,
     refuseThereIsNoOtherTabToGo,
@@ -248237,6 +248301,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseShowAStartedTaskThatCanSwitchModel": [],
     "refuseShowAStartedTasksRecordFirst": [],
     "refuseShowATaggableTasksRecordFirst": [],
+    "refuseSpokenNoReplay": [],
+    "refuseSpokenNotPlaying": [],
     "refuseTabIsOnComputer": ["computer", "tab"],
     "refuseThatTabIsAlreadyShown": [],
     "refuseThereIsNoOtherTabToGo": [],
@@ -271441,6 +271507,8 @@ ${startersHtml()}`;
       words: string().optional(),
       /** Identity of a freshly authored standalone reply, not present on saved history reads. */
       spokenReplyId: string().optional(),
+      /** Fresh spoken update when the readable words also include earlier replies. */
+      spokenWords: string().optional(),
       /** Taken back before any turn read it (src/shared/lastTurn.ts). */
       withdrawn: literal(true).optional(),
       /**

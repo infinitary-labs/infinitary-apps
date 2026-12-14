@@ -689,6 +689,8 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     words: z.string().optional(),
     /** Identity of a freshly authored standalone reply, not present on saved history reads. */
     spokenReplyId: z.string().optional(),
+    /** Fresh spoken update when the readable words also include earlier replies. */
+    spokenWords: z.string().optional(),
     /** Taken back before any turn read it (src/shared/lastTurn.ts). */
     withdrawn: z.literal(true).optional(),
     /**
@@ -863,6 +865,7 @@ export function withoutReplayedSpeech(
   const copy = { ...event };
   delete copy.spokenInputId;
   delete copy.spokenReplyId;
+  delete copy.spokenWords;
   return copy;
 }
 

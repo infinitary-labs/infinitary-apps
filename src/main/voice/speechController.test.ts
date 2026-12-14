@@ -4,6 +4,7 @@ import type { SpeechResult } from "./macSpeech";
 import { SpeechController } from "./speechController";
 
 class Window extends EventEmitter {
+  webContents = new EventEmitter();
   focused = true;
   isFocused(): boolean {
     return this.focused;
@@ -68,6 +69,33 @@ describe("local speech ownership", () => {
     controller.stopFor(owner);
     expect(await result).toBe("cancelled");
     expect(stops).toBe(1);
+  });
+
+  it("cancels the owner when its main document reloads or renderer exits", async () => {
+    for (const event of ["did-start-navigation", "render-process-gone"] as const) {
+      let finish: ((value: SpeechResult) => void) | undefined;
+      let stopped = false;
+      const controller = new SpeechController(
+        {
+          say: () =>
+            new Promise((resolve) => {
+              finish = resolve;
+            }),
+          stop: () => {
+            stopped = true;
+            finish?.("cancelled");
+          },
+        },
+        () => true,
+      );
+      const window = new Window();
+      const result = controller.speak(window, "The report is ready.");
+      if (event === "did-start-navigation")
+        window.webContents.emit(event, {}, "app://home", false, true);
+      else window.webContents.emit(event, {});
+      expect(stopped).toBe(true);
+      expect(await result).toBe("cancelled");
+    }
   });
 
   it("cancels the owner when the window loses focus", async () => {

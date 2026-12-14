@@ -1,13 +1,17 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { writePrivate } from "@core/devices/identity";
+import { hostPlatform } from "@core/platform";
 
 /** This computer alone keeps its spoken-reply switch. */
 export class SpokenReplySettings {
   private enabled: boolean;
   private readonly listeners = new Set<(enabled: boolean) => void>();
 
-  constructor(private readonly path: string) {
+  constructor(
+    private readonly path: string,
+    private readonly platform: () => NodeJS.Platform = hostPlatform,
+  ) {
     try {
       const value: unknown = JSON.parse(readFileSync(path, "utf8"));
       this.enabled =
@@ -18,10 +22,12 @@ export class SpokenReplySettings {
   }
 
   get(): boolean {
-    return this.enabled;
+    return this.platform() === "darwin" && this.enabled;
   }
 
   set(enabled: boolean): boolean {
+    if (this.platform() !== "darwin")
+      throw new Error("Spoken replies are not available on this computer.");
     if (!enabled) {
       this.enabled = false;
       this.publish();

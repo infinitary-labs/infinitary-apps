@@ -7,6 +7,9 @@ import type { ActionName } from "@shared/actions";
 import type { AttachmentRef } from "@shared/attachments";
 import { AUTOMATIC_EMOTE_WORDS, type HostReplyEmote } from "@shared/emotes";
 import { isFeedbackRequest } from "@shared/feedback";
+import { inLanguage } from "@shared/i18n/current";
+import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
+import * as m from "@shared/i18n/messages.generated";
 import type { LastTurnReply } from "@shared/lastTurn";
 import { ridingAndMore } from "@shared/pictureSets";
 import { plainProblem } from "@shared/plainProblem";
@@ -1614,16 +1617,6 @@ export class FirstmateAgent {
       failed && cutOff?.class === "signed_out" && this.seat.boundAccountId
         ? this.options.flagship?.accessOf(this.seat.boundAccountId)
         : undefined;
-    this.replyToLastMessage(
-      [...this.turn.read],
-      failed
-        ? plainProblem(
-            end.failure?.error,
-            cutOff ? { cutOff, ...(access ? { access } : {}) } : undefined,
-          )
-        : undefined,
-    );
-    this.options.broadcastEvent({ type: "firstmate_state", busy: false });
     if (!failed && threadAnswer) {
       for (const cardId of repliedUnder) {
         try {
@@ -1644,6 +1637,17 @@ export class FirstmateAgent {
     const unread = [...this.unreadAsks];
     this.unreadAsks.clear();
     this.delivery.endTurn({ asks: readAsks, held: failed || pausing, unread });
+    this.replyToLastMessage(
+      [...this.turn.read],
+      failed
+        ? plainProblem(
+            end.failure?.error,
+            cutOff ? { cutOff, ...(access ? { access } : {}) } : undefined,
+          )
+        : undefined,
+      true,
+    );
+    this.options.broadcastEvent({ type: "firstmate_state", busy: false });
     this.takeBacks.ended(readAsks);
     this.turn.pendingReads = [];
     this.turn.read.clear();
@@ -1662,29 +1666,82 @@ export class FirstmateAgent {
    * that closed with no words where nothing took effect, leaves the line as
    * it is.
    */
-  private replyToLastMessage(read: readonly string[], problem: string | undefined): void {
-    const text = problem ?? replyLine(this.turn.replyFacts);
-    const words = problem ? undefined : replyWords(this.turn.replyFacts);
-    const followUp = !problem && read.length === 0 ? this.turn.replyFacts.answerAskId : undefined;
+  private replyToLastMessage(
+    read: readonly string[],
+    problem: string | undefined,
+    judged = false,
+  ): void {
+    const named = this.turn.replyFacts.answerAskId;
+    const latest = this.options.tasks.capture.latestAskId();
+    const target = problem
+      ? latest && read.includes(latest)
+        ? latest
+        : undefined
+      : (named ?? (latest && read.includes(latest) ? latest : undefined));
+    const matches = Boolean(
+      target && target === latest && (read.length === 0 || read.includes(target)),
+    );
+    if (named && !matches && !problem) return;
+    const delivery = target ? this.options.tasks.capture.getAsk(target)?.delivery : undefined;
+    const pending = judged && matches && !problem && delivery !== "covered";
+    const text = pending
+      ? inLanguage(SOURCE_LANGUAGE, () =>
+          delivery === "unresolved" ? m.cardAskNoticeTitle() : m.panelStillWorking(),
+        )
+      : (problem ?? replyLine(this.turn.replyFacts));
+    const words =
+      pending && delivery === "unresolved"
+        ? inLanguage(
+            SOURCE_LANGUAGE,
+            () => `${m.cardAskNoticeTitle()}. ${m.cardAskNoticeClosing()}`,
+          )
+        : problem || pending || (named && !matches)
+          ? undefined
+          : replyWords(this.turn.replyFacts);
+    const authored = Boolean(
+      matches &&
+        (problem || pending || (judged && delivery === "covered" && this.turn.replyFacts.answer)),
+    );
     if (text)
       this.keepReplyLine(
-        followUp ? [followUp] : read,
+        !problem && named && matches ? [named] : read,
         problem
           ? { text, problem: true }
-          : { text, eligibility: "completed", ...(words ? { words } : {}) },
-        !problem && Boolean(this.turn.replyFacts.answer),
+          : { text, eligibility: pending ? "queued" : "completed", ...(words ? { words } : {}) },
+        authored,
+        authored,
       );
   }
 
-  private keepReplyLine(read: readonly string[], reply: LastTurnReply, authored = false): void {
+  private keepReplyLine(
+    read: readonly string[],
+    reply: LastTurnReply,
+    authored = false,
+    followUp = false,
+  ): void {
     try {
       for (const askId of this.takeBacks.replyTargets(read)) {
-        this.options.tasks.capture.setAskReply(askId, reply);
+        const previous = followUp ? this.options.tasks.capture.lastTurn()?.reply : undefined;
+        const previousWords =
+          previous?.eligibility === "queued" && !previous.words
+            ? undefined
+            : (previous?.words ?? previous?.text);
+        const nextWords = reply.words ?? reply.text;
+        const kept =
+          previousWords && previousWords !== nextWords
+            ? { ...reply, words: `${previousWords}\n\n${nextWords}` }
+            : reply;
+        this.options.tasks.capture.setAskReply(askId, kept);
         this.options.broadcastEvent({
           type: "firstmate_reply",
-          ...reply,
+          ...kept,
           askId,
-          ...(authored ? { spokenReplyId: randomUUID() } : {}),
+          ...(authored
+            ? {
+                spokenReplyId: randomUUID(),
+                ...(kept.words !== reply.words ? { spokenWords: nextWords } : {}),
+              }
+            : {}),
         });
       }
     } catch (caught) {

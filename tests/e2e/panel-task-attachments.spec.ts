@@ -14,7 +14,10 @@ import { appPathsFor, crewmateCardPicturesDir } from "../../src/core/paths";
 import { openDatabase } from "../../src/core/storage/db";
 import { keepHandoverFiles } from "../../src/core/tasks/handoverFiles";
 import { seedTask } from "../../src/core/tasks/seedTask";
-import { cardFileSavedWords } from "../../src/renderer/src/cards/cardFileWords";
+import {
+  cardFileNotSavedWords,
+  cardFileSavedWords,
+} from "../../src/renderer/src/cards/cardFileWords";
 import { fileSizeWords } from "../../src/shared/attachments";
 import { cardFileId, cardFileStoredName, cardFileTask } from "../../src/shared/cardFiles";
 import { setup } from "../helpers/cardServiceHarness";
@@ -124,12 +127,23 @@ const revisionScenario: Scenario =
   };
 
 const ARCHIVE = "measurement.zip";
+const WITHDRAW_ARCHIVE = "withdraw the measurement archive";
 const archive = readFileSync(resolve("tests/fixtures/forge/measurement.zip"));
 const archiveScenario: Scenario =
   () =>
-  ({ body, isFirstmate, wantsStream }) => {
+  ({ body, latestUserTail, isFirstmate, wantsStream }) => {
     if (isFirstmate || !wantsStream || !body.includes("hand me the measurement archive"))
       return undefined;
+    if (latestUserTail.includes(WITHDRAW_ARCHIVE)) {
+      if (calledTool(latestUserTail, "close_card")) return { text: "The archive was withdrawn." };
+      const cardId = latestUserTail.match(/\((card-[\w-]+)\)/)?.[1];
+      if (!cardId) throw new Error("The withdrawal reply did not name its card");
+      return {
+        threadHeld: [
+          { name: "close_card", args: { card_id: cardId, reason: "The archive was withdrawn." } },
+        ],
+      };
+    }
     if (!calledTool(body, "bash"))
       return { calls: writeFilesCalls([{ path: `shots/${ARCHIVE}`, bytes: archive }]) };
     if (shellJobsRunning(body)) return { text: "The archive is still being written." };
@@ -237,6 +251,53 @@ test("opens an offered archive without saving until the viewer's Save press", as
 test("a saved archive carries the Mac quarantine mark", { tag: MAC_ONLY_TAG }, async () => {
   test.skip(process.platform !== "darwin", "macOS quarantine is a Mac-specific file attribute");
   await archiveJourney(true);
+});
+
+// A withdrawn offer must no longer save through an already-open Save-only viewer.
+test("a withdrawn archive cannot be saved from its open viewer", async () => {
+  const userDataDir = scratchDir("infinitary-e2e-panel-archive-withdrawal-");
+  seedPersonalWorkspace(
+    userDataDir,
+    join(process.cwd(), "tests/fixtures/personal-attachments", PANEL),
+    PANEL,
+  );
+  const launched = await launchApp({
+    userDataDir,
+    scenarios: [archiveScenario],
+    withMockProvider: true,
+  });
+  try {
+    const { page, app, homeDir, mockProvider } = launched;
+    if (!mockProvider) throw new Error("The disposable provider did not start");
+    const downloads = await app.evaluate(({ app: electron }) => electron.getPath("downloads"));
+    expect(downloads.startsWith(homeDir)).toBe(true);
+    const before = existsSync(downloads) ? readdirSync(downloads).sort() : [];
+    const body = panelBody(page, PANEL);
+    await expect(body.locator("[data-fixture]")).toBeVisible({ timeout: 30_000 });
+    const input = promptInput(page);
+    await input.fill(`${SPAWN_PROMPT_MARKER} hand me the measurement archive`);
+    await input.press("Enter");
+    await expect(cardBody(page, "The measurement archive is ready").locator("body")).toBeVisible();
+    const button = body.getByRole("button", { name: new RegExp(ARCHIVE) });
+    await expect(button).toBeVisible();
+    const reply = cardReply(page);
+    await reply.field.fill(WITHDRAW_ARCHIVE);
+    await reply.send.click();
+    await expect.poll(() => mockProvider.heldThreadAnswers(), { timeout: 30_000 }).toBe(1);
+    await pressKey(button, "Enter");
+    const viewer = page.locator("[data-file-viewer]");
+    await expect(viewer).toBeVisible();
+    await expect(viewer.locator("[data-file-view-frame]")).toHaveCount(0);
+    mockProvider.releaseThreadAnswer();
+    await expect(button).toHaveCount(0, { timeout: 30_000 });
+    await pressKey(viewer.locator("[data-file-viewer-save]"), "Enter");
+    await expect(viewer.locator("[data-file-viewer-saved]")).toHaveText(
+      cardFileNotSavedWords(ARCHIVE),
+    );
+    expect(existsSync(downloads) ? readdirSync(downloads).sort() : []).toEqual(before);
+  } finally {
+    await launched.close();
+  }
 });
 
 // The captain asked for a personal panel to open offered task attachments on a press.
@@ -484,6 +545,50 @@ test("the panel receives only the newest fifty offered files and shows five", as
     await expect(body.locator("[data-fixture-open-attempts]")).toHaveText("2");
     await expect(body.locator("[data-fixture-open-result]")).toHaveText("false");
     await expect(launched.page.locator("[data-file-viewer]")).toHaveCount(0);
+  } finally {
+    await launched.close();
+  }
+});
+
+// Purging task data removes its kept card files and their offers.
+test("purging task data removes the offered attachment and refuses its old ID", async () => {
+  const userDataDir = scratchDir("infinitary-e2e-panel-purge-");
+  seedPersonalWorkspace(
+    userDataDir,
+    join(process.cwd(), "tests/fixtures/personal-attachments", PANEL),
+    PANEL,
+  );
+  const launched = await launchApp({
+    userDataDir,
+    scenarios: [reportScenario],
+    withMockProvider: true,
+  });
+  try {
+    const { page } = launched;
+    const body = panelBody(page, PANEL);
+    await expect(body.locator("[data-fixture]")).toBeVisible({ timeout: 30_000 });
+    const input = promptInput(page);
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${PROMPT}`);
+    await input.press("Enter");
+    await expect(cardBody(page, TITLE).locator("body")).toBeVisible({ timeout: 30_000 });
+    const offered = body.getByRole("button", { name: new RegExp(FILE) });
+    await expect(offered).toBeVisible();
+    const offeredId = await offered.getAttribute("data-fixture-file");
+    if (!offeredId) throw new Error("The offered attachment had no ID");
+    await noteDone(page).click();
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("button", { name: "Purge", exact: true }).click();
+    await page.getByRole("button", { name: "Confirm purge" }).click();
+    await expect(page.locator('[data-setting="purge-task-data"]')).toContainText("purged", {
+      ignoreCase: true,
+      timeout: 30_000,
+    });
+    await page.keyboard.press("Escape");
+    await expect(body.getByRole("button", { name: new RegExp(FILE) })).toHaveCount(0);
+    await body.locator("[data-fixture-saved-id]").fill(offeredId);
+    await pressKey(body.locator("[data-fixture-saved-open]"), "Enter");
+    await expect(body.locator("[data-fixture-open-result]")).toHaveText("false");
+    await expect(page.locator("[data-file-viewer]")).toHaveCount(0);
   } finally {
     await launched.close();
   }

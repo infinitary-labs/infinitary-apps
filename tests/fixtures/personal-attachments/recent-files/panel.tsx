@@ -8,6 +8,7 @@ export default function RecentFiles({ reads, attachments }: PanelProps) {
   const [attempts, setAttempts] = useState(0);
   const [double, setDouble] = useState("not tried");
   const [doubleFocus, setDoubleFocus] = useState("not tried");
+  const [savedId, setSavedId] = useState("");
   const firstId = useRef<string | null>(null);
   if (!firstId.current && files[0]) firstId.current = files[0].id;
   const open = (id: string) => {
@@ -64,6 +65,17 @@ export default function RecentFiles({ reads, attachments }: PanelProps) {
         onClick={() => firstId.current && open(firstId.current)}
       >
         Open first file again
+      </button>
+      <label>
+        Saved attachment ID
+        <input
+          data-fixture-saved-id=""
+          value={savedId}
+          onChange={(event) => setSavedId(event.target.value)}
+        />
+      </label>
+      <button type="button" data-fixture-saved-open="" onClick={() => open(savedId)}>
+        Open saved ID
       </button>
       <button
         type="button"

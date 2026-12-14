@@ -285,28 +285,22 @@ test("a personal panel opens an offered task report without receiving its privat
         }, frameName),
       )
       .toBe(0);
-    await app.evaluate(({ BrowserWindow }) => {
-      const other = new BrowserWindow({ show: true });
-      other.focus();
-      Reflect.set(globalThis, "attachmentFocusOther", other);
-    });
     await expect
       .poll(() =>
-        app.evaluate(
-          ({ BrowserWindow }) =>
-            BrowserWindow.getFocusedWindow() === Reflect.get(globalThis, "attachmentFocusOther"),
-        ),
+        app.evaluate(async ({ BrowserWindow }, name) => {
+          const window = BrowserWindow.getAllWindows().find((item) =>
+            item.webContents.mainFrame.framesInSubtree.some((frame) => frame.name === name),
+          );
+          const frame = window?.webContents.mainFrame.framesInSubtree.find(
+            (item) => item.name === name,
+          );
+          return {
+            frame: window?.webContents.focusedFrame?.name === name,
+            document: frame ? await frame.executeJavaScript("document.hasFocus()", false) : false,
+          };
+        }, frameName),
       )
-      .toBe(true);
-    await app.evaluate(({ BrowserWindow }, name) => {
-      const window = BrowserWindow.getAllWindows().find((item) =>
-        item.webContents.mainFrame.framesInSubtree.some((frame) => frame.name === name),
-      );
-      if (!window) throw new Error("The attachment panel window is missing");
-      window.focus();
-      const other = Reflect.get(globalThis, "attachmentFocusOther") as { close: () => void };
-      other.close();
-    }, frameName);
+      .toEqual({ frame: true, document: true });
     const activation = await app.evaluate(async ({ BrowserWindow }, name) => {
       const window = BrowserWindow.getAllWindows().find((item) =>
         item.webContents.mainFrame.framesInSubtree.some((frame) => frame.name === name),
@@ -330,6 +324,7 @@ test("a personal panel opens an offered task report without receiving its privat
     await expect(viewer).toHaveCount(0);
     await pressKey(body.locator("[data-fixture-double-open]"), "Enter");
     await expect(viewer).toBeVisible();
+    await expect(body.locator("[data-fixture-double-focus]")).toHaveText("true,true");
     await expect(body.locator("[data-fixture-double]")).toHaveText("true,false");
     await page.keyboard.press("Escape");
     await expect(viewer).toHaveCount(0);

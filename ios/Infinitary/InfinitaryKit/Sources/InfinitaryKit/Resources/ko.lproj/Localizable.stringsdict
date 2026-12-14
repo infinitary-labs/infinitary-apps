@@ -969,6 +969,20 @@
       <string>%2$@에게 보낸 메시지는 저장됐지만, 처음 4장 이후의 그림 중 %1$ld장이 폴더에 도착하지 않았어요. 필요하면 다시 보내세요.</string>
     </dict>
   </dict>
+  <key>crewmateQuietShortening</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld분 동안 조용해요. 멈췄을 수 있어요. 대화를 줄이는 중이며 시도가 계속되고 있어요</string>
+    </dict>
+  </dict>
   <key>devicesCarryStayed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

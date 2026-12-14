@@ -31,13 +31,16 @@ export type CodexRequest = {
  * stops it for length as the service does when it reaches the allowance,
  * reporting `output` tokens written; `silent` sends nothing at all, as a
  * service still reading a long request does, until the client gives up;
- * `refused` fails it with the service's HTTP status and error message.
+ * `refused` fails it with the service's HTTP status and error message;
+ * `dropped` closes the connection part way through the reply, as the
+ * service does to a reader it gave up on.
  */
 export type CodexAnswer =
   | { text: string; stop: "complete" }
   | { text: string; stop: "length"; output: number }
   | { silent: true }
-  | { refused: { status: number; message: string } };
+  | { refused: { status: number; message: string } }
+  | { stop: "dropped" };
 
 export type CodexStandIn = {
   url: string;
@@ -54,6 +57,11 @@ function writeAnswer(res: ServerResponse, answer: CodexAnswer, inputTokens: numb
   if ("refused" in answer) {
     res.writeHead(answer.refused.status, { "content-type": "application/json" });
     res.end(JSON.stringify({ error: { message: answer.refused.message } }));
+    return;
+  }
+  if (answer.stop === "dropped") {
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    res.write(frame({ type: "response.created", response: { id: "resp_1" } }), () => res.destroy());
     return;
   }
   const cut = answer.stop === "length";

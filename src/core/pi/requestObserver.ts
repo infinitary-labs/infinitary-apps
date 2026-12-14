@@ -87,8 +87,9 @@ export function observeRequests(
   const observe = (...[model, context, options]: Parameters<ModelRuntime["streamSimple"]>) => {
     const counts = readsCounts(model.api) ? reportedCounts() : undefined;
     let forwarded = false;
-    // Pi's completeSummarization alone requests retention "none"; turns
-    // and cache warms never name it in the request options.
+    // Pi's completeSummarization, the one path every summary call takes, is
+    // the only sender of retention "none"; a turn or a cache warm (a copy
+    // of a turn's options) never names it.
     const summary = options?.cacheRetention === "none";
     const request: ObservedRequest = {
       seq: sent++,
@@ -107,6 +108,10 @@ export function observeRequests(
     if (requests.length > KEPT_REQUESTS) requests.shift();
     const source = runtime.streamSimple(model, context, {
       ...options,
+      // A Codex summary is thousands of small events: over a WebSocket a busy
+      // event loop reads them too slowly to answer the provider's keep-alive in
+      // time, and the whole summary is lost. A summary reuses no connection.
+      ...(summary && model.api === "openai-codex-responses" ? { transport: "sse" as const } : {}),
       onProviderStreamEvent: async (data, served) => {
         forwarded = true;
         if (counts) readReportedCounts(model.api, data, counts);

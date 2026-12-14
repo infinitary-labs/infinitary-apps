@@ -145,6 +145,8 @@ const failures = (events: readonly SessionEvent[]) =>
   events.filter((event) => event.type === "turn_failed");
 const closings = (events: readonly SessionEvent[]) =>
   events.flatMap((event) => (event.type === "turn_closed" && event.text ? [event.text] : []));
+const spentSummaries = (events: readonly SessionEvent[]) =>
+  events.filter((event) => event.type === "tool_end" && event.attemptsSpent);
 /** Whether a prompt sent a summary before its first turn request: the size check's own summary. */
 const summarizedFirst = (sent: Sent) => sent.requests[0]?.summary === true;
 
@@ -212,6 +214,28 @@ it("sends a message that fits when the summary before it fails", async () => {
   ]);
   expect(failures(tried?.events ?? [])).toEqual([]);
   expect(closings(tried?.events ?? [])).toEqual(["Aye."]);
+  // One attempt that was not retried says nothing about the next one.
+  expect(spentSummaries(tried?.events ?? [])).toEqual([]);
+});
+
+// The ask: when every attempt of a compaction fails, the conversation is marked full.
+it("says every attempt was used when a summary loses its connection on each of them", {
+  timeout: 60_000,
+}, async () => {
+  const fm = await open(
+    (request) => (request.summary ? { stop: "dropped" } : honest(request)),
+    "crewmate",
+    500_000,
+  );
+  const prompts: Sent[] = [];
+  while (!prompts.some(summarizedFirst) && prompts.length < 60)
+    prompts.push(...(await grow(fm, 1, STEP)));
+  const tried = prompts.at(-1);
+  // The first attempt and the session spec's two retries, then the message itself.
+  expect(tried?.requests.map((request) => request.summary)).toEqual([true, true, true, false]);
+  expect(spentSummaries(tried?.events ?? [])).toEqual([
+    expect.objectContaining({ toolName: "compact_context", isError: true }),
+  ]);
 });
 
 it("ends the conversation at the next message, with nothing sent, once the summary before a fitting one failed at the limit", async () => {

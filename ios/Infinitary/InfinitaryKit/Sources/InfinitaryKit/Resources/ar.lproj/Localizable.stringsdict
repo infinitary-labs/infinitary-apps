@@ -1659,6 +1659,30 @@
       <string>الرسالة إلى %2$@ محفوظة، لكن %1$ld صورة بعد الصور الأربع الأولى لم تصل إلى مجلده. أعد إرسالها إن احتاج إليها.</string>
     </dict>
   </dict>
+  <key>crewmateQuietShortening</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا أحداث منذ %1$ld دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة</string>
+      <key>one</key>
+      <string>لا أحداث منذ %1$ld دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة</string>
+      <key>two</key>
+      <string>لا أحداث منذ %1$ld دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة</string>
+      <key>few</key>
+      <string>لا أحداث منذ %1$ld دقائق؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة</string>
+      <key>many</key>
+      <string>لا أحداث منذ %1$ld دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة</string>
+      <key>other</key>
+      <string>لا أحداث منذ %1$ld دقيقة؛ ربما توقف؛ يختصر محادثته والمحاولات مستمرة</string>
+    </dict>
+  </dict>
   <key>devicesCarryStayed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

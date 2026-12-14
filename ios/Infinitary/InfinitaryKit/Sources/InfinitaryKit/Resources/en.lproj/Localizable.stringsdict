@@ -1107,6 +1107,22 @@
       <string>The message to %2$@ is kept, but %1$ld pictures past the first four did not reach its folder. Send them again if they are needed.</string>
     </dict>
   </dict>
+  <key>crewmateQuietShortening</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>quiet for %1$ld minute; may be stuck; shortening its conversation, attempts still running</string>
+      <key>other</key>
+      <string>quiet for %1$ld minutes; may be stuck; shortening its conversation, attempts still running</string>
+    </dict>
+  </dict>
   <key>devicesCarryStayed</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

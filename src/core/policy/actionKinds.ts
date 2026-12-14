@@ -179,9 +179,12 @@ export function acpPass(cwd: string, call: Json, appTool: boolean): GatePass | u
 /**
  * Where a call its first step passed as an edit writes, each path relative to
  * the working copy with `/` between folders: the file a Claude or Pi write or
- * edit tool names, or each location of an Antigravity edit (`input` is then
- * the protocol's whole call, as `acpPass` reads it). A shell command's writes
- * are never here: only the command knows where it wrote.
+ * edit tool names, or each location of an Antigravity or Cursor edit (`input`
+ * is then the protocol's whole call, as `acpPass` reads it). Grok Build sends a
+ * Cursor edit with no locations, so `input` must be the call its gate shape
+ * located (`grokLocated`, which names the file from `rawInput`), the same one
+ * the gate classified. A shell command's writes are never here: only the
+ * command knows where it wrote.
  */
 export function editedPaths(
   runtime: GateRuntime,

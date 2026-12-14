@@ -7,8 +7,11 @@ import { BATCH_STORIES_MARKER, presentationMarkdownText } from "../forge";
  */
 export type BatchLimits = { description: number; comment: number };
 
-/** A change of the batch, in its order, with its story when it could be written. */
-export type BatchEntry = { title: string; region?: string };
+/**
+ * A change of the batch, in its order, with its story when it could be written and the
+ * words its own pull request would carry around that story (`ChangePresentation.projectText`).
+ */
+export type BatchEntry = { title: string; region?: string; projectText?: string };
 
 export type BatchDescription = {
   body: string;
@@ -60,14 +63,45 @@ export const BATCH_DESCRIPTION_WORDS = {
 export const batchList = (entries: readonly Pick<BatchEntry, "title">[]) =>
   entries.map((entry) => `- ${entry.title}`).join("\n");
 
+/**
+ * The words the changes' own pull requests would carry around their stories, such as a
+ * project's required description lines, its template or the issues a change closes, as one
+ * text for a batch of several, in the changes' order. A line an earlier change already gave
+ * is left out, so a line each change carries once, such as a required line a project check
+ * counts and refuses when repeated, appears once; a change's own text otherwise keeps every
+ * line as written, as a batch of one carries it. Lines that differ only in trailing spaces
+ * are one line, since such a check reads them alike. Blank lines only separate, so none
+ * leads, trails or follows another.
+ */
+export function batchProjectText(texts: readonly (string | undefined)[]): string {
+  const earlier = new Set<string>();
+  const lines: string[] = [];
+  const gap = () => {
+    if (lines.length > 0 && lines.at(-1) !== "") lines.push("");
+  };
+  for (const text of texts) {
+    const own = (text ?? "").split(/\r?\n/);
+    gap();
+    for (const line of own) {
+      const key = line.trimEnd();
+      if (key === "") gap();
+      else if (!earlier.has(key)) lines.push(line);
+    }
+    for (const line of own) earlier.add(line.trimEnd());
+  }
+  if (lines.at(-1) === "") lines.pop();
+  return lines.join("\n");
+}
+
 /** Characters as the hosts count them: by code point. */
 const length = (text: string) => Array.from(text).length;
 const SEPARATOR = "\n\n";
 
 /**
  * A batch of several's description as the host can hold it (docs/forge.md,
- * "Batches of your own"): the changes listed in order, then each one's story
- * under its title. When the stories pass the host's description limit, the
+ * "Batches of your own"): the changes listed in order, the words their own
+ * pull requests carry around their stories (`batchProjectText`), then each
+ * one's story under its title. When the stories pass the host's description limit, the
  * description keeps the list and the stories that fit, in order, and says
  * how many follow; the rest follow in order in comments, each within the
  * host's comment limit. A story too long for a comment of its own is left
@@ -84,11 +118,13 @@ export function batchDescription(
    */
   notes: readonly string[] = [],
 ): BatchDescription {
+  const projectText = batchProjectText(entries.map((entry) => entry.projectText));
   const head = [
     BATCH_DESCRIPTION_WORDS.opening(entries.length),
     batchList(entries),
     ...notes,
     ...(fix === undefined ? [] : [BATCH_DESCRIPTION_WORDS.trial(fix)]),
+    ...(projectText ? [projectText] : []),
   ];
   const stories = entries.flatMap((entry, index) =>
     entry.region === undefined

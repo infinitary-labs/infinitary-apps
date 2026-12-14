@@ -21,6 +21,13 @@ export type ProcessReading = {
    */
   groupStarted?: string;
   started: string;
+  /**
+   * The program's own short name (`node`, `bash`), never its arguments or
+   * path; absent where the table does not give one. It tells a task's
+   * programs apart in a wake and never leaves the computer it ran on in a
+   * reading except as the name of a program the task has running.
+   */
+  name?: string;
   /** Wall-clock birth, at the stamp's whole-second precision or finer; absent when unreadable. */
   bornMs?: number;
   cpuMs?: number;
@@ -76,18 +83,25 @@ export function processesFromPs(text: string): ProcessReading[] | null {
     if (!line.trim()) continue;
     const match = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s+(.+?)\s*$/.exec(line);
     if (!match) return null;
-    const birth = match[6] ?? "";
-    const state = /\s+([A-Za-z+<>-]+)$/.exec(birth);
+    const tail = match[6] ?? "";
+    // lstart ends in its year; the state and the short program name follow it.
+    const stamped = /^(.*?\s\d{1,2}:\d\d:\d\d\s+\d{4})(?:\s+([A-Za-z+<>-]+))?(?:\s+(\S.*?))?$/.exec(
+      tail,
+    );
+    const birth = stamped ? (stamped[1] ?? tail) : tail;
+    const state = stamped ? stamped[2] : /\s+([A-Za-z+<>-]+)$/.exec(tail)?.[1];
+    const name = stamped?.[3];
     const row = {
       pid: Number(match[1]),
       parent: Number(match[2]),
       group: Number(match[3]),
       cpuMs: cpuTime(match[4] ?? ""),
       residentBytes: Number(match[5]) * 1024,
-      started: state ? birth.slice(0, state.index) : birth,
-      bornMs: Date.parse(state ? birth.slice(0, state.index) : birth),
-      ...(state?.[1]?.includes("Z") || state?.[1]?.includes("X") ? { exited: true } : {}),
-      ...(state?.[1]?.includes("T") || state?.[1]?.includes("t") ? { stopped: true } : {}),
+      started: birth,
+      bornMs: Date.parse(birth),
+      ...(name ? { name } : {}),
+      ...(state?.includes("Z") || state?.includes("X") ? { exited: true } : {}),
+      ...(state?.includes("T") || state?.includes("t") ? { stopped: true } : {}),
     };
     if (
       !Number.isSafeInteger(row.pid) ||
@@ -218,10 +232,13 @@ export function linuxProcess(
   )
     return undefined;
   const time = ticks === undefined ? undefined : linuxProcessTime(stat, ticks);
+  const open = stat.indexOf("(");
+  const name = open >= 0 && open < end ? stat.slice(open + 1, end) : "";
   return {
     pid,
     parent,
     group,
+    ...(name ? { name } : {}),
     started: `linux:${born}`,
     residentBytes: pages * pageSize,
     ...(time
@@ -289,7 +306,7 @@ async function psPass(): Promise<ProcessReading[] | null> {
   try {
     const { stdout } = await exec(
       "/bin/ps",
-      ["-axo", "pid=,ppid=,pgid=,time=,rss=,lstart=,stat="],
+      ["-axo", "pid=,ppid=,pgid=,time=,rss=,lstart=,stat=,ucomm="],
       {
         env: hostEnv({ LC_ALL: "C" }),
         encoding: "utf8",

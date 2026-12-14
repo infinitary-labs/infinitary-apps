@@ -114,7 +114,7 @@ describe("CrewSupervisor", () => {
 
     const quiet = ops.find((line) => line.includes("may be stuck"));
     expect(quiet).toContain(
-      `It is inside bash since ${new Date(start).toISOString().slice(0, 16)}`,
+      `no result from bash since ${new Date(start).toISOString().slice(0, 16)}`,
     );
     expect(quiet).toContain("1 steer handed over since");
     expect(
@@ -122,24 +122,47 @@ describe("CrewSupervisor", () => {
         .timeline(taskId)
         .some(
           (event) =>
-            event.text?.includes("may be stuck; inside bash for") &&
+            event.text?.includes("may be stuck; no result from bash for") &&
             event.text.includes("1 steer unread"),
         ),
     ).toBe(true);
     expect(supervisor.facts.crewStatus(taskId)[0]?.waiting).toMatch(
-      /^inside bash .*; 1 steer unread /,
+      /^no result from bash .*; 1 steer unread /,
     );
     expect(ops.some((line) => line.includes("still unread"))).toBe(false);
     supervisor.watch.checkQuietTasks(start + 2 * QUIET_CARD_MS + 120_000);
     await tick();
     const unread = ops.filter((line) => line.includes("still unread after two quiet checks"));
     expect(unread).toHaveLength(1);
-    expect(unread[0]).toContain("It waits behind bash since");
+    expect(unread[0]).toContain("Its open calls: no result from bash since");
     supervisor.watch.checkQuietTasks(start + 3 * QUIET_CARD_MS + 180_000);
     await tick();
     expect(ops.filter((line) => line.includes("still unread after two quiet checks"))).toHaveLength(
       1,
     );
+  });
+
+  // A call that already returned is not listed, so the note and the crew
+  // status answer carry no call words.
+  it("names no call for a quiet turn whose only call already ended", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor, tasks } = setup(crewmate);
+    const { taskId } = await supervisor.intake.commission({
+      title: "Run the phone tests",
+      intent: intentOf("run the phone tests"),
+    });
+    await tick();
+    const start = Date.now();
+    crewmate.emit({ type: "tool_start", taskId, callId: "call-1", toolName: "bash" });
+    crewmate.emit({ type: "tool_end", taskId, callId: "call-1", toolName: "bash", isError: false });
+
+    supervisor.watch.checkQuietTasks(start + QUIET_CARD_MS + 60_000);
+    await tick();
+
+    const notes = tasks.timeline(taskId).map((event) => event.text ?? "");
+    expect(notes.at(-1)).toBe("quiet for 21 minutes; may be stuck");
+    expect(notes.some((text) => text.includes("no result from"))).toBe(false);
+    expect(supervisor.facts.crewStatus(taskId)[0]?.waiting).toBeUndefined();
   });
 
   // INF-2603, the captain's answer "Keep it for the 20-minute alert; the
@@ -168,7 +191,7 @@ describe("CrewSupervisor", () => {
     expect(long).toContain(
       `Its background job runs since ${new Date(jobStart).toISOString()}: pnpm test:phone.`,
     );
-    expect(long).toContain("It is inside Agent since");
+    expect(long).toContain("no result from Agent since");
     expect(ops.some((line) => line.includes("may be stuck"))).toBe(false);
   });
 });

@@ -81,6 +81,7 @@ export type FirstmateWakeKind =
   | "guidance-set-aside"
   | "quiet"
   | "long-turn"
+  | "work-stopped"
   | "steer-unread"
   | "steer-queued"
   | "request-limit"

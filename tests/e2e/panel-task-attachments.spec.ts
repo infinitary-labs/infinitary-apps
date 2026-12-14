@@ -163,6 +163,9 @@ test("opens an offered archive without saving until the viewer's Save press", as
   });
   try {
     const { page, app, homeDir } = launched;
+    const downloads = await app.evaluate(({ app: electron }) => electron.getPath("downloads"));
+    expect(downloads.startsWith(homeDir)).toBe(true);
+    const beforeSave = existsSync(downloads) ? readdirSync(downloads).sort() : [];
     const body = panelBody(page, PANEL);
     await expect(body.locator("[data-fixture]")).toBeVisible({ timeout: 30_000 });
     const input = promptInput(page);
@@ -180,10 +183,8 @@ test("opens an offered archive without saving until the viewer's Save press", as
       cardFileStoredName(fileId),
     );
     await expect(body.locator("[data-fixture-auto]")).toHaveText("refused");
-    const downloads = await app.evaluate(({ app: electron }) => electron.getPath("downloads"));
-    expect(downloads.startsWith(homeDir)).toBe(true);
+    expect(existsSync(downloads) ? readdirSync(downloads).sort() : []).toEqual(beforeSave);
     const saved = join(downloads, ARCHIVE);
-    const beforeSave = existsSync(downloads) ? readdirSync(downloads).sort() : [];
     expect(beforeSave).not.toContain(ARCHIVE);
     await pressKey(button, "Enter");
     const viewer = page.locator("[data-file-viewer]");

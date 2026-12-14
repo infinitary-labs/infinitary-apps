@@ -391,6 +391,17 @@ describe("containerCpu", () => {
     ).toEqual({ logicalCpus: 4, idleFraction: 0.125 });
   });
 
+  it("keeps the node's idle share when no quota level has a usage counter", () => {
+    expect(
+      containerCpu(
+        { logicalCpus: 48, idleFraction: 0.6 },
+        { cpuLimit: 4, cpuLevels: [{ limit: 4 }] },
+        { cpuLimit: 4, cpuLevels: [{ limit: 4 }] },
+        2000,
+      ),
+    ).toEqual({ logicalCpus: 4, idleFraction: 0.6 });
+  });
+
   it("leaves a node without a quota as it read", () => {
     const node = { logicalCpus: 8, idleFraction: 0.7 };
     expect(containerCpu(node, undefined, undefined, 2000)).toBe(node);

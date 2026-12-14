@@ -375,8 +375,8 @@ export class ResourceSampler {
  * quotas leave unused over the window, not the node's idle share, which other
  * containers fill. Each level that sets a quota is judged by its own usage,
  * as a parent's quota is shared with its other groups, and the level with
- * the least free processors rules. A level with no usage counter counts as
- * unused, which can only overstate the idle part.
+ * the least free processors rules. A level with no usage counter is left out, and with none
+ * measured the node's idle share stands.
  */
 export function containerCpu(
   node: { logicalCpus: number; idleFraction: number },
@@ -391,10 +391,14 @@ export function containerCpu(
   if (!before || before.length !== levels.length || sampleMs <= 0)
     return { logicalCpus, idleFraction: node.idleFraction };
   let free = logicalCpus;
+  let measured = false;
   levels.forEach((level, index) => {
     const start = before[index]?.usageUsec;
     if (start === undefined || level.usageUsec === undefined || level.usageUsec < start) return;
+    measured = true;
     free = Math.min(free, level.limit - (level.usageUsec - start) / (sampleMs * 1000));
   });
+  // With no level measured, the node's idle share is the only reading; calling the container idle would over-assign it.
+  if (!measured) return { logicalCpus, idleFraction: node.idleFraction };
   return { logicalCpus, idleFraction: Math.min(1, Math.max(0, free / logicalCpus)) };
 }

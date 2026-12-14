@@ -4097,6 +4097,9 @@
                       "title": {
                         "type": "string"
                       },
+                      "squashSubject": {
+                        "type": "string"
+                      },
                       "body": {
                         "type": "string"
                       },
@@ -4266,6 +4269,9 @@
                             "type": "string"
                           },
                           "title": {
+                            "type": "string"
+                          },
+                          "squashSubject": {
                             "type": "string"
                           },
                           "body": {
@@ -4531,6 +4537,9 @@
                                   "title": {
                                     "type": "string"
                                   },
+                                  "squashSubject": {
+                                    "type": "string"
+                                  },
                                   "body": {
                                     "type": "string"
                                   },
@@ -4794,6 +4803,9 @@
                                 "type": "string"
                               },
                               "title": {
+                                "type": "string"
+                              },
+                              "squashSubject": {
                                 "type": "string"
                               },
                               "body": {
@@ -5133,6 +5145,9 @@
                           "title": {
                             "type": "string"
                           },
+                          "squashSubject": {
+                            "type": "string"
+                          },
                           "body": {
                             "type": "string"
                           },
@@ -5399,6 +5414,9 @@
                                       "type": "string"
                                     },
                                     "title": {
+                                      "type": "string"
+                                    },
+                                    "squashSubject": {
                                       "type": "string"
                                     },
                                     "body": {
@@ -6615,6 +6633,9 @@
                         "title": {
                           "type": "string"
                         },
+                        "squashSubject": {
+                          "type": "string"
+                        },
                         "body": {
                           "type": "string"
                         },
@@ -6784,6 +6805,9 @@
                               "type": "string"
                             },
                             "title": {
+                              "type": "string"
+                            },
+                            "squashSubject": {
                               "type": "string"
                             },
                             "body": {
@@ -7049,6 +7073,9 @@
                                     "title": {
                                       "type": "string"
                                     },
+                                    "squashSubject": {
+                                      "type": "string"
+                                    },
                                     "body": {
                                       "type": "string"
                                     },
@@ -7312,6 +7339,9 @@
                                   "type": "string"
                                 },
                                 "title": {
+                                  "type": "string"
+                                },
+                                "squashSubject": {
                                   "type": "string"
                                 },
                                 "body": {
@@ -7651,6 +7681,9 @@
                             "title": {
                               "type": "string"
                             },
+                            "squashSubject": {
+                              "type": "string"
+                            },
                             "body": {
                               "type": "string"
                             },
@@ -7917,6 +7950,9 @@
                                         "type": "string"
                                       },
                                       "title": {
+                                        "type": "string"
+                                      },
+                                      "squashSubject": {
                                         "type": "string"
                                       },
                                       "body": {
@@ -9503,6 +9539,9 @@
                     "title": {
                       "type": "string"
                     },
+                    "squashSubject": {
+                      "type": "string"
+                    },
                     "body": {
                       "type": "string"
                     },
@@ -9672,6 +9711,9 @@
                           "type": "string"
                         },
                         "title": {
+                          "type": "string"
+                        },
+                        "squashSubject": {
                           "type": "string"
                         },
                         "body": {
@@ -9937,6 +9979,9 @@
                                 "title": {
                                   "type": "string"
                                 },
+                                "squashSubject": {
+                                  "type": "string"
+                                },
                                 "body": {
                                   "type": "string"
                                 },
@@ -10200,6 +10245,9 @@
                               "type": "string"
                             },
                             "title": {
+                              "type": "string"
+                            },
+                            "squashSubject": {
                               "type": "string"
                             },
                             "body": {
@@ -10539,6 +10587,9 @@
                         "title": {
                           "type": "string"
                         },
+                        "squashSubject": {
+                          "type": "string"
+                        },
                         "body": {
                           "type": "string"
                         },
@@ -10805,6 +10856,9 @@
                                     "type": "string"
                                   },
                                   "title": {
+                                    "type": "string"
+                                  },
+                                  "squashSubject": {
                                     "type": "string"
                                   },
                                   "body": {
@@ -11909,6 +11963,9 @@
                     "title": {
                       "type": "string"
                     },
+                    "squashSubject": {
+                      "type": "string"
+                    },
                     "body": {
                       "type": "string"
                     },
@@ -12078,6 +12135,9 @@
                           "type": "string"
                         },
                         "title": {
+                          "type": "string"
+                        },
+                        "squashSubject": {
                           "type": "string"
                         },
                         "body": {
@@ -12343,6 +12403,9 @@
                                 "title": {
                                   "type": "string"
                                 },
+                                "squashSubject": {
+                                  "type": "string"
+                                },
                                 "body": {
                                   "type": "string"
                                 },
@@ -12606,6 +12669,9 @@
                               "type": "string"
                             },
                             "title": {
+                              "type": "string"
+                            },
+                            "squashSubject": {
                               "type": "string"
                             },
                             "body": {
@@ -12945,6 +13011,9 @@
                         "title": {
                           "type": "string"
                         },
+                        "squashSubject": {
+                          "type": "string"
+                        },
                         "body": {
                           "type": "string"
                         },
@@ -13211,6 +13280,9 @@
                                     "type": "string"
                                   },
                                   "title": {
+                                    "type": "string"
+                                  },
+                                  "squashSubject": {
                                     "type": "string"
                                   },
                                   "body": {
@@ -15789,6 +15861,11 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "processesLeft": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -15947,6 +16024,10 @@
               "type": "boolean"
             },
             "homeWork": {
+              "type": "boolean",
+              "const": true
+            },
+            "joinFailed": {
               "type": "boolean",
               "const": true
             },
@@ -16627,6 +16708,10 @@
                 "type": "boolean"
               },
               "homeWork": {
+                "type": "boolean",
+                "const": true
+              },
+              "joinFailed": {
                 "type": "boolean",
                 "const": true
               },
@@ -17779,6 +17864,10 @@
                 "type": "boolean",
                 "const": true
               },
+              "joinFailed": {
+                "type": "boolean",
+                "const": true
+              },
               "remoteLogin": {
                 "type": "string",
                 "minLength": 1,
@@ -18475,6 +18564,61 @@
               ]
             }
           },
+          "missing": {
+            "type": "object",
+            "properties": {
+              "providers": {
+                "maxItems": 32,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
+              },
+              "forges": {
+                "maxItems": 16,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "host": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "host",
+                    "name"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "providers",
+              "forges"
+            ]
+          },
           "canGiveAddress": {
             "type": "boolean",
             "const": true
@@ -18545,6 +18689,185 @@
         "required": [
           "ok",
           "text"
+        ]
+      }
+    },
+    "inf:home-move:now": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "deviceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "tasks",
+                  "copying",
+                  "stopping",
+                  "arriving",
+                  "moved",
+                  "failed",
+                  "cancelled"
+                ]
+              },
+              "done": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "startHere": {
+                "type": "boolean",
+                "const": true
+              },
+              "move": {
+                "type": "object",
+                "properties": {
+                  "startedAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "pausedAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "steps": {
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "tasks",
+                            "projects",
+                            "list",
+                            "copy",
+                            "last",
+                            "start"
+                          ]
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "next",
+                            "now",
+                            "waiting",
+                            "failed",
+                            "done"
+                          ]
+                        },
+                        "share": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "fill": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "done": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "bytes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "ofBytes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "startedAt": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "endedAt": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "phase": {
+                          "type": "string",
+                          "enum": [
+                            "check",
+                            "place",
+                            "clone",
+                            "starting"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "state",
+                        "share",
+                        "fill"
+                      ]
+                    }
+                  },
+                  "rate": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "secretsStay": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "steps"
+                ]
+              }
+            },
+            "required": [
+              "deviceId",
+              "name",
+              "stage",
+              "text"
+            ]
+          },
+          {
+            "type": "null"
+          }
         ]
       }
     },
@@ -19865,6 +20188,12 @@
                         "disableBuiltInBrowserEngine": {
                           "type": "boolean"
                         },
+                        "disableBrowserDownloads": {
+                          "type": "boolean"
+                        },
+                        "disableBrowserHttpOverride": {
+                          "type": "boolean"
+                        },
                         "allowedApprovalModes": {
                           "maxItems": 256,
                           "type": "array",
@@ -19874,6 +20203,38 @@
                           }
                         },
                         "allowRemoteAccess": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "browserAllowedUrls": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "browserBlockedUrls": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "browserRequestHeaders": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "allowedInstallSources": {
                           "maxItems": 256,
                           "type": "array",
                           "items": {
@@ -19992,6 +20353,22 @@
                         },
                         "allowManagedHooksOnly": {
                           "type": "boolean"
+                        },
+                        "allowedMcpServers": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "deniedMcpTools": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
                         }
                       }
                     },
@@ -20090,6 +20467,12 @@
                         "disableBuiltInBrowserEngine": {
                           "type": "boolean"
                         },
+                        "disableBrowserDownloads": {
+                          "type": "boolean"
+                        },
+                        "disableBrowserHttpOverride": {
+                          "type": "boolean"
+                        },
                         "allowedApprovalModes": {
                           "maxItems": 256,
                           "type": "array",
@@ -20099,6 +20482,38 @@
                           }
                         },
                         "allowRemoteAccess": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "browserAllowedUrls": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "browserBlockedUrls": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "browserRequestHeaders": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "allowedInstallSources": {
                           "maxItems": 256,
                           "type": "array",
                           "items": {
@@ -20217,6 +20632,22 @@
                         },
                         "allowManagedHooksOnly": {
                           "type": "boolean"
+                        },
+                        "allowedMcpServers": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "deniedMcpTools": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
                         }
                       }
                     },
@@ -20339,6 +20770,14 @@
                     "default": false,
                     "type": "boolean"
                   },
+                  "disableBrowserDownloads": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "disableBrowserHttpOverride": {
+                    "default": false,
+                    "type": "boolean"
+                  },
                   "allowedApprovalModes": {
                     "default": null,
                     "anyOf": [
@@ -20355,6 +20794,52 @@
                     ]
                   },
                   "allowRemoteAccess": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "browserAllowedUrls": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "browserBlockedUrls": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "browserRequestHeaders": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "allowedInstallSources": {
                     "default": null,
                     "anyOf": [
                       {
@@ -20497,6 +20982,34 @@
                   "allowManagedHooksOnly": {
                     "default": false,
                     "type": "boolean"
+                  },
+                  "allowedMcpServers": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "maxItems": 144,
+                        "type": "array",
+                        "items": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "deniedMcpTools": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
                   }
                 }
               }
@@ -20811,6 +21324,10 @@
             "type": "boolean"
           },
           "homeWork": {
+            "type": "boolean",
+            "const": true
+          },
+          "joinFailed": {
             "type": "boolean",
             "const": true
           },
@@ -21471,6 +21988,10 @@
             "type": "boolean",
             "const": true
           },
+          "joinFailed": {
+            "type": "boolean",
+            "const": true
+          },
           "remoteLogin": {
             "type": "string",
             "minLength": 1,
@@ -22039,6 +22560,10 @@
             "type": "boolean"
           },
           "homeWork": {
+            "type": "boolean",
+            "const": true
+          },
+          "joinFailed": {
             "type": "boolean",
             "const": true
           },
@@ -22964,6 +23489,10 @@
                 "type": "boolean"
               },
               "homeWork": {
+                "type": "boolean",
+                "const": true
+              },
+              "joinFailed": {
                 "type": "boolean",
                 "const": true
               },
@@ -24541,6 +25070,9 @@
                     "title": {
                       "type": "string"
                     },
+                    "squashSubject": {
+                      "type": "string"
+                    },
                     "body": {
                       "type": "string"
                     },
@@ -24710,6 +25242,9 @@
                           "type": "string"
                         },
                         "title": {
+                          "type": "string"
+                        },
+                        "squashSubject": {
                           "type": "string"
                         },
                         "body": {
@@ -24975,6 +25510,9 @@
                                 "title": {
                                   "type": "string"
                                 },
+                                "squashSubject": {
+                                  "type": "string"
+                                },
                                 "body": {
                                   "type": "string"
                                 },
@@ -25238,6 +25776,9 @@
                               "type": "string"
                             },
                             "title": {
+                              "type": "string"
+                            },
+                            "squashSubject": {
                               "type": "string"
                             },
                             "body": {
@@ -25577,6 +26118,9 @@
                         "title": {
                           "type": "string"
                         },
+                        "squashSubject": {
+                          "type": "string"
+                        },
                         "body": {
                           "type": "string"
                         },
@@ -25843,6 +26387,9 @@
                                     "type": "string"
                                   },
                                   "title": {
+                                    "type": "string"
+                                  },
+                                  "squashSubject": {
                                     "type": "string"
                                   },
                                   "body": {
@@ -32759,6 +33306,19 @@
             "model": {
               "type": "string"
             },
+            "modelEffort": {
+              "type": "string",
+              "enum": [
+                "off",
+                "minimal",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "default"
+              ]
+            },
             "place": {
               "type": "string"
             },
@@ -34538,6 +35098,19 @@
               "model": {
                 "type": "string"
               },
+              "modelEffort": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "default"
+                ]
+              },
               "place": {
                 "type": "string"
               },
@@ -36043,6 +36616,19 @@
               },
               "model": {
                 "type": "string"
+              },
+              "modelEffort": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "default"
+                ]
               },
               "body": {
                 "type": "string"
@@ -40173,6 +40759,19 @@
               "model": {
                 "type": "string"
               },
+              "modelEffort": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "default"
+                ]
+              },
               "body": {
                 "type": "string"
               },
@@ -42096,6 +42695,19 @@
           },
           "model": {
             "type": "string"
+          },
+          "modelEffort": {
+            "type": "string",
+            "enum": [
+              "off",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "default"
+            ]
           },
           "body": {
             "type": "string"
@@ -54555,6 +55167,40 @@
                   "minLength": 64,
                   "maxLength": 64
                 },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -54606,6 +55252,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -54757,7 +55407,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -55246,6 +55902,40 @@
                   "minLength": 64,
                   "maxLength": 64
                 },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -55297,6 +55987,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -55448,7 +56142,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -55895,6 +56595,40 @@
                   "minLength": 64,
                   "maxLength": 64
                 },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -55946,6 +56680,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -56097,7 +56835,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -56879,6 +57623,40 @@
                   "minLength": 64,
                   "maxLength": 64
                 },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -56930,6 +57708,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -57081,7 +57863,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -57516,6 +58304,40 @@
                   "minLength": 64,
                   "maxLength": 64
                 },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -57567,6 +58389,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -57718,7 +58544,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -58169,6 +59001,40 @@
                   "minLength": 64,
                   "maxLength": 64
                 },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -58220,6 +59086,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -58371,7 +59241,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -58820,6 +59696,40 @@
                   "minLength": 64,
                   "maxLength": 64
                 },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -58871,6 +59781,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -59022,7 +59936,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -59517,6 +60437,40 @@
                       "minLength": 64,
                       "maxLength": 64
                     },
+                    "runsAt": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "program"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "address"
+                            },
+                            "host": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 255
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "host"
+                          ]
+                        }
+                      ]
+                    },
                     "actions": {
                       "type": "array",
                       "items": {
@@ -59568,6 +60522,10 @@
                               "label",
                               "at"
                             ]
+                          },
+                          "blocked": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -59719,7 +60677,13 @@
                     },
                     "held": {
                       "type": "string",
-                      "const": "loopback-policy"
+                      "enum": [
+                        "loopback-policy"
+                      ]
+                    },
+                    "blocked": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "client": {
                       "type": "object",
@@ -60160,6 +61124,40 @@
                   "minLength": 64,
                   "maxLength": 64
                 },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -60211,6 +61209,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -60362,7 +61364,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -60806,6 +61814,40 @@
                   "minLength": 64,
                   "maxLength": 64
                 },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -60857,6 +61899,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -61008,7 +62054,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -61472,6 +62524,40 @@
                       "minLength": 64,
                       "maxLength": 64
                     },
+                    "runsAt": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "program"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "address"
+                            },
+                            "host": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 255
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "host"
+                          ]
+                        }
+                      ]
+                    },
                     "actions": {
                       "type": "array",
                       "items": {
@@ -61523,6 +62609,10 @@
                               "label",
                               "at"
                             ]
+                          },
+                          "blocked": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -61674,7 +62764,13 @@
                     },
                     "held": {
                       "type": "string",
-                      "const": "loopback-policy"
+                      "enum": [
+                        "loopback-policy"
+                      ]
+                    },
+                    "blocked": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "client": {
                       "type": "object",
@@ -62174,6 +63270,40 @@
                   "minLength": 64,
                   "maxLength": 64
                 },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -62225,6 +63355,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -62376,7 +63510,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -62804,6 +63944,40 @@
                   "minLength": 64,
                   "maxLength": 64
                 },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -62855,6 +64029,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -63006,7 +64184,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -66763,6 +67947,27 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "use": {
+                        "type": "string"
+                      },
+                      "answers": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "question": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "question",
+                            "value"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -66847,6 +68052,27 @@
                         },
                         "at": {
                           "type": "number"
+                        },
+                        "use": {
+                          "type": "string"
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "question": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "question",
+                              "value"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -66944,6 +68170,27 @@
                         },
                         "at": {
                           "type": "number"
+                        },
+                        "use": {
+                          "type": "string"
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "question": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "question",
+                              "value"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -67385,6 +68632,27 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "use": {
+                        "type": "string"
+                      },
+                      "answers": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "question": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "question",
+                            "value"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -67469,6 +68737,27 @@
                         },
                         "at": {
                           "type": "number"
+                        },
+                        "use": {
+                          "type": "string"
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "question": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "question",
+                              "value"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -67566,6 +68855,27 @@
                         },
                         "at": {
                           "type": "number"
+                        },
+                        "use": {
+                          "type": "string"
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "question": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "question",
+                              "value"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -67887,6 +69197,27 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "use": {
+                        "type": "string"
+                      },
+                      "answers": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "question": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "question",
+                            "value"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -67971,6 +69302,27 @@
                         },
                         "at": {
                           "type": "number"
+                        },
+                        "use": {
+                          "type": "string"
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "question": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "question",
+                              "value"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -68068,6 +69420,27 @@
                         },
                         "at": {
                           "type": "number"
+                        },
+                        "use": {
+                          "type": "string"
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "question": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "question",
+                              "value"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -68385,6 +69758,27 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "use": {
+                        "type": "string"
+                      },
+                      "answers": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "question": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "question",
+                            "value"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -68469,6 +69863,27 @@
                         },
                         "at": {
                           "type": "number"
+                        },
+                        "use": {
+                          "type": "string"
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "question": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "question",
+                              "value"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -68566,6 +69981,27 @@
                         },
                         "at": {
                           "type": "number"
+                        },
+                        "use": {
+                          "type": "string"
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "question": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "question",
+                              "value"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -68903,6 +70339,27 @@
                       },
                       "at": {
                         "type": "number"
+                      },
+                      "use": {
+                        "type": "string"
+                      },
+                      "answers": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "question": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "question",
+                            "value"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -68987,6 +70444,27 @@
                         },
                         "at": {
                           "type": "number"
+                        },
+                        "use": {
+                          "type": "string"
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "question": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "question",
+                              "value"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -69084,6 +70562,27 @@
                         },
                         "at": {
                           "type": "number"
+                        },
+                        "use": {
+                          "type": "string"
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "question": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "question",
+                              "value"
+                            ]
+                          }
                         }
                       },
                       "required": [
@@ -74922,6 +76421,9 @@
                 "title": {
                   "type": "string"
                 },
+                "shortTitle": {
+                  "type": "string"
+                },
                 "goal": {
                   "anyOf": [
                     {
@@ -77241,6 +78743,9 @@
           "title": {
             "type": "string"
           },
+          "shortTitle": {
+            "type": "string"
+          },
           "goal": {
             "anyOf": [
               {
@@ -79462,6 +80967,9 @@
                   ]
                 },
                 "title": {
+                  "type": "string"
+                },
+                "shortTitle": {
                   "type": "string"
                 },
                 "goal": {
@@ -84995,6 +86503,14 @@
                       "insecure"
                     ]
                   },
+                  "policyBlocked": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "httpLocked": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "session": {
                     "type": "string"
                   },
@@ -86835,6 +88351,9 @@
               ]
             },
             "title": {
+              "type": "string"
+            },
+            "shortTitle": {
               "type": "string"
             },
             "goal": {
@@ -89056,6 +90575,9 @@
               ]
             },
             "title": {
+              "type": "string"
+            },
+            "shortTitle": {
               "type": "string"
             },
             "goal": {
@@ -92413,6 +93935,12 @@
                     "disableBuiltInBrowserEngine": {
                       "type": "boolean"
                     },
+                    "disableBrowserDownloads": {
+                      "type": "boolean"
+                    },
+                    "disableBrowserHttpOverride": {
+                      "type": "boolean"
+                    },
                     "allowedApprovalModes": {
                       "maxItems": 256,
                       "type": "array",
@@ -92422,6 +93950,38 @@
                       }
                     },
                     "allowRemoteAccess": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserAllowedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserBlockedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserRequestHeaders": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "allowedInstallSources": {
                       "maxItems": 256,
                       "type": "array",
                       "items": {
@@ -92540,6 +94100,22 @@
                     },
                     "allowManagedHooksOnly": {
                       "type": "boolean"
+                    },
+                    "allowedMcpServers": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "deniedMcpTools": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
                     }
                   }
                 },
@@ -92639,6 +94215,12 @@
                     "disableBuiltInBrowserEngine": {
                       "type": "boolean"
                     },
+                    "disableBrowserDownloads": {
+                      "type": "boolean"
+                    },
+                    "disableBrowserHttpOverride": {
+                      "type": "boolean"
+                    },
                     "allowedApprovalModes": {
                       "maxItems": 256,
                       "type": "array",
@@ -92648,6 +94230,38 @@
                       }
                     },
                     "allowRemoteAccess": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserAllowedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserBlockedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserRequestHeaders": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "allowedInstallSources": {
                       "maxItems": 256,
                       "type": "array",
                       "items": {
@@ -92766,6 +94380,22 @@
                     },
                     "allowManagedHooksOnly": {
                       "type": "boolean"
+                    },
+                    "allowedMcpServers": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "deniedMcpTools": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
                     }
                   }
                 },
@@ -92889,6 +94519,14 @@
                 "default": false,
                 "type": "boolean"
               },
+              "disableBrowserDownloads": {
+                "default": false,
+                "type": "boolean"
+              },
+              "disableBrowserHttpOverride": {
+                "default": false,
+                "type": "boolean"
+              },
               "allowedApprovalModes": {
                 "default": null,
                 "anyOf": [
@@ -92905,6 +94543,52 @@
                 ]
               },
               "allowRemoteAccess": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "browserAllowedUrls": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "browserBlockedUrls": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "browserRequestHeaders": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "allowedInstallSources": {
                 "default": null,
                 "anyOf": [
                   {
@@ -93053,6 +94737,34 @@
               "allowManagedHooksOnly": {
                 "default": false,
                 "type": "boolean"
+              },
+              "allowedMcpServers": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "maxItems": 144,
+                    "type": "array",
+                    "items": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "deniedMcpTools": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
               }
             },
             "required": [
@@ -93066,13 +94778,21 @@
               "disableClaudePluginSkills",
               "disableRepositorySkills",
               "disableBuiltInBrowserEngine",
+              "disableBrowserDownloads",
+              "disableBrowserHttpOverride",
               "allowedApprovalModes",
               "allowRemoteAccess",
+              "browserAllowedUrls",
+              "browserBlockedUrls",
+              "browserRequestHeaders",
+              "allowedInstallSources",
               "autoReview",
               "updateChannel",
               "runbooks",
               "hooks",
-              "allowManagedHooksOnly"
+              "allowManagedHooksOnly",
+              "allowedMcpServers",
+              "deniedMcpTools"
             ]
           }
         },
@@ -94030,6 +95750,15 @@
           },
           "showCrewModelNames": {
             "type": "boolean"
+          },
+          "crewLabels": {
+            "type": "string",
+            "enum": [
+              "model",
+              "key",
+              "short",
+              "off"
+            ]
           },
           "crewGrouping": {
             "type": "string",
@@ -106881,6 +108610,15 @@
               "showCrewModelNames": {
                 "type": "boolean"
               },
+              "crewLabels": {
+                "type": "string",
+                "enum": [
+                  "model",
+                  "key",
+                  "short",
+                  "off"
+                ]
+              },
               "crewGrouping": {
                 "type": "string",
                 "enum": [
@@ -108869,6 +110607,15 @@
           "showCrewModelNames": {
             "type": "boolean"
           },
+          "crewLabels": {
+            "type": "string",
+            "enum": [
+              "model",
+              "key",
+              "short",
+              "off"
+            ]
+          },
           "crewGrouping": {
             "type": "string",
             "enum": [
@@ -110767,7 +112514,7 @@
         "prefixItems": [
           {
             "minItems": 1,
-            "maxItems": 11,
+            "maxItems": 12,
             "type": "array",
             "items": {
               "type": "string",
@@ -110777,6 +112524,7 @@
                 "window-wash",
                 "window-size",
                 "crew-model-names",
+                "crew-labels",
                 "ambient-music",
                 "notifications",
                 "cost-limit",
@@ -111507,6 +113255,15 @@
               },
               "showCrewModelNames": {
                 "type": "boolean"
+              },
+              "crewLabels": {
+                "type": "string",
+                "enum": [
+                  "model",
+                  "key",
+                  "short",
+                  "off"
+                ]
               },
               "crewGrouping": {
                 "type": "string",
@@ -114808,6 +116565,10 @@
               "type": "boolean",
               "const": true
             },
+            "policyBlocked": {
+              "type": "boolean",
+              "const": true
+            },
             "policyLocked": {
               "type": "boolean",
               "const": true
@@ -114899,6 +116660,10 @@
               "type": "boolean",
               "const": true
             },
+            "policyBlocked": {
+              "type": "boolean",
+              "const": true
+            },
             "policyLocked": {
               "type": "boolean",
               "const": true
@@ -114983,6 +116748,98 @@
               "type": "string"
             },
             "policyOff": {
+              "type": "boolean",
+              "const": true
+            },
+            "policyBlocked": {
+              "type": "boolean",
+              "const": true
+            },
+            "policyLocked": {
+              "type": "boolean",
+              "const": true
+            },
+            "policyReplacedBy": {
+              "type": "string"
+            },
+            "panels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title"
+                ]
+              }
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "description",
+            "enabled"
+          ]
+        }
+      }
+    },
+    "inf:settings:runbooks:remove": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "path": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "builtin",
+                "installed",
+                "personal"
+              ]
+            },
+            "error": {
+              "type": "string"
+            },
+            "policyOff": {
+              "type": "boolean",
+              "const": true
+            },
+            "policyBlocked": {
               "type": "boolean",
               "const": true
             },
@@ -119019,6 +120876,13 @@
               "other"
             ]
           },
+          "desktop": {
+            "type": "string",
+            "enum": [
+              "none",
+              "remote"
+            ]
+          },
           "setup": {
             "type": "string",
             "enum": [
@@ -119871,6 +121735,13 @@
               "nix",
               "package",
               "other"
+            ]
+          },
+          "desktop": {
+            "type": "string",
+            "enum": [
+              "none",
+              "remote"
             ]
           },
           "setup": {
@@ -121207,6 +123078,13 @@
               "nix",
               "package",
               "other"
+            ]
+          },
+          "desktop": {
+            "type": "string",
+            "enum": [
+              "none",
+              "remote"
             ]
           },
           "setup": {
@@ -131940,6 +133818,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -132627,6 +134506,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -133554,6 +135434,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -134348,6 +136229,10 @@
             "sharedData": {
               "type": "boolean",
               "const": true
+            },
+            "blocked": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [
@@ -134406,6 +136291,10 @@
                 ]
               },
               "sharedData": {
+                "type": "boolean",
+                "const": true
+              },
+              "blocked": {
                 "type": "boolean",
                 "const": true
               }
@@ -137263,6 +139152,12 @@
                       ]
                     }
                   },
+                  "stepsNow": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
                   "planParts": {
                     "type": "array",
                     "items": {
@@ -137278,6 +139173,10 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 64
+                        },
+                        "short_title": {
+                          "type": "string",
+                          "minLength": 1
                         },
                         "goal": {
                           "type": "string",
@@ -137832,6 +139731,9 @@
                   "title": {
                     "type": "string"
                   },
+                  "shortTitle": {
+                    "type": "string"
+                  },
                   "goal": {
                     "type": "string"
                   },
@@ -137915,6 +139817,9 @@
                 "type": "object",
                 "properties": {
                   "title": {
+                    "type": "string"
+                  },
+                  "shortTitle": {
                     "type": "string"
                   },
                   "goal": {
@@ -139754,6 +141659,23 @@
                   "title": {
                     "type": "string"
                   },
+                  "squash": {
+                    "type": "object",
+                    "properties": {
+                      "subject": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "body": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "subject",
+                      "body"
+                    ],
+                    "additionalProperties": false
+                  },
                   "base": {
                     "type": "string",
                     "pattern": "^[0-9a-f]{40,64}$"
@@ -141046,6 +142968,29 @@
                       "replaceRegion": {
                         "type": "string",
                         "maxLength": 200000
+                      },
+                      "squash": {
+                        "type": "object",
+                        "properties": {
+                          "subject": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "reading": {
+                            "type": "string",
+                            "minLength": 64,
+                            "maxLength": 64
+                          }
+                        },
+                        "required": [
+                          "subject",
+                          "body",
+                          "reading"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "additionalProperties": false
@@ -141139,6 +143084,23 @@
                       },
                       "title": {
                         "type": "string"
+                      },
+                      "squash": {
+                        "type": "object",
+                        "properties": {
+                          "subject": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "body": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "subject",
+                          "body"
+                        ],
+                        "additionalProperties": false
                       },
                       "base": {
                         "type": "string",
@@ -148794,6 +150756,9 @@
                                     }
                                   }
                                 },
+                                "serverReason": {
+                                  "type": "string"
+                                },
                                 "bypassWithheld": {
                                   "type": "boolean",
                                   "const": true
@@ -151112,6 +153077,9 @@
                                         }
                                       }
                                     },
+                                    "serverReason": {
+                                      "type": "string"
+                                    },
                                     "bypassWithheld": {
                                       "type": "boolean",
                                       "const": true
@@ -151593,6 +153561,14 @@
                               "insecure"
                             ]
                           },
+                          "policyBlocked": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "httpLocked": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "session": {
                             "type": "string"
                           },
@@ -151938,6 +153914,57 @@
         "properties": {
           "installedOnly": {
             "type": "boolean"
+          },
+          "rules": {
+            "type": "object",
+            "properties": {
+              "browserBlockedUrls": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "browserAllowedUrls": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "browserRequestHeaders": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "disableBrowserDownloads": {
+                "default": false,
+                "type": "boolean"
+              },
+              "disableBrowserHttpOverride": {
+                "default": false,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "browserBlockedUrls",
+              "browserAllowedUrls",
+              "browserRequestHeaders",
+              "disableBrowserDownloads",
+              "disableBrowserHttpOverride"
+            ]
           }
         },
         "required": [
@@ -155828,6 +157855,9 @@
                   }
                 }
               },
+              "serverReason": {
+                "type": "string"
+              },
               "bypassWithheld": {
                 "type": "boolean",
                 "const": true
@@ -157819,6 +159849,19 @@
             },
             "model": {
               "type": "string"
+            },
+            "modelEffort": {
+              "type": "string",
+              "enum": [
+                "off",
+                "minimal",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "default"
+              ]
             },
             "place": {
               "type": "string"
@@ -161182,6 +163225,9 @@
                 "title": {
                   "type": "string"
                 },
+                "shortTitle": {
+                  "type": "string"
+                },
                 "goal": {
                   "anyOf": [
                     {
@@ -163450,6 +165496,9 @@
                   ]
                 },
                 "title": {
+                  "type": "string"
+                },
+                "shortTitle": {
                   "type": "string"
                 },
                 "goal": {
@@ -165751,6 +167800,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -166438,6 +168488,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -167225,6 +169276,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -167581,6 +169633,15 @@
               },
               "showCrewModelNames": {
                 "type": "boolean"
+              },
+              "crewLabels": {
+                "type": "string",
+                "enum": [
+                  "model",
+                  "key",
+                  "short",
+                  "off"
+                ]
               },
               "crewGrouping": {
                 "type": "string",
@@ -170252,6 +172313,40 @@
                   "minLength": 64,
                   "maxLength": 64
                 },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -170303,6 +172398,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -170454,7 +172553,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -170955,6 +173060,10 @@
               "type": "boolean"
             },
             "homeWork": {
+              "type": "boolean",
+              "const": true
+            },
+            "joinFailed": {
               "type": "boolean",
               "const": true
             },
@@ -172152,6 +174261,11 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "processesLeft": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -172504,6 +174618,12 @@
                     "disableBuiltInBrowserEngine": {
                       "type": "boolean"
                     },
+                    "disableBrowserDownloads": {
+                      "type": "boolean"
+                    },
+                    "disableBrowserHttpOverride": {
+                      "type": "boolean"
+                    },
                     "allowedApprovalModes": {
                       "maxItems": 256,
                       "type": "array",
@@ -172513,6 +174633,38 @@
                       }
                     },
                     "allowRemoteAccess": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserAllowedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserBlockedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserRequestHeaders": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "allowedInstallSources": {
                       "maxItems": 256,
                       "type": "array",
                       "items": {
@@ -172631,6 +174783,22 @@
                     },
                     "allowManagedHooksOnly": {
                       "type": "boolean"
+                    },
+                    "allowedMcpServers": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "deniedMcpTools": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
                     }
                   }
                 },
@@ -172730,6 +174898,12 @@
                     "disableBuiltInBrowserEngine": {
                       "type": "boolean"
                     },
+                    "disableBrowserDownloads": {
+                      "type": "boolean"
+                    },
+                    "disableBrowserHttpOverride": {
+                      "type": "boolean"
+                    },
                     "allowedApprovalModes": {
                       "maxItems": 256,
                       "type": "array",
@@ -172739,6 +174913,38 @@
                       }
                     },
                     "allowRemoteAccess": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserAllowedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserBlockedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserRequestHeaders": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "allowedInstallSources": {
                       "maxItems": 256,
                       "type": "array",
                       "items": {
@@ -172857,6 +175063,22 @@
                     },
                     "allowManagedHooksOnly": {
                       "type": "boolean"
+                    },
+                    "allowedMcpServers": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "deniedMcpTools": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
                     }
                   }
                 },
@@ -172980,6 +175202,14 @@
                 "default": false,
                 "type": "boolean"
               },
+              "disableBrowserDownloads": {
+                "default": false,
+                "type": "boolean"
+              },
+              "disableBrowserHttpOverride": {
+                "default": false,
+                "type": "boolean"
+              },
               "allowedApprovalModes": {
                 "default": null,
                 "anyOf": [
@@ -172996,6 +175226,52 @@
                 ]
               },
               "allowRemoteAccess": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "browserAllowedUrls": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "browserBlockedUrls": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "browserRequestHeaders": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "allowedInstallSources": {
                 "default": null,
                 "anyOf": [
                   {
@@ -173144,6 +175420,34 @@
               "allowManagedHooksOnly": {
                 "default": false,
                 "type": "boolean"
+              },
+              "allowedMcpServers": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "maxItems": 144,
+                    "type": "array",
+                    "items": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "deniedMcpTools": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
               }
             },
             "required": [
@@ -173157,13 +175461,21 @@
               "disableClaudePluginSkills",
               "disableRepositorySkills",
               "disableBuiltInBrowserEngine",
+              "disableBrowserDownloads",
+              "disableBrowserHttpOverride",
               "allowedApprovalModes",
               "allowRemoteAccess",
+              "browserAllowedUrls",
+              "browserBlockedUrls",
+              "browserRequestHeaders",
+              "allowedInstallSources",
               "autoReview",
               "updateChannel",
               "runbooks",
               "hooks",
-              "allowManagedHooksOnly"
+              "allowManagedHooksOnly",
+              "allowedMcpServers",
+              "deniedMcpTools"
             ]
           }
         },
@@ -173326,6 +175638,117 @@
           "startHere": {
             "type": "boolean",
             "const": true
+          },
+          "move": {
+            "type": "object",
+            "properties": {
+              "startedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "pausedAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "steps": {
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "enum": [
+                        "tasks",
+                        "projects",
+                        "list",
+                        "copy",
+                        "last",
+                        "start"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "next",
+                        "now",
+                        "waiting",
+                        "failed",
+                        "done"
+                      ]
+                    },
+                    "share": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "fill": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "done": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "ofBytes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "startedAt": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "endedAt": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "check",
+                        "place",
+                        "clone",
+                        "starting"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "state",
+                    "share",
+                    "fill"
+                  ]
+                }
+              },
+              "rate": {
+                "type": "number",
+                "minimum": 0
+              },
+              "secretsStay": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "steps"
+            ]
           }
         },
         "required": [
@@ -176020,6 +178443,10 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 255
+            },
+            "projectUnanswered": {
+              "type": "boolean",
+              "const": true
             },
             "signIns": {
               "anyOf": [
@@ -188492,6 +190919,14 @@
                               "insecure"
                             ]
                           },
+                          "policyBlocked": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "httpLocked": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "session": {
                             "type": "string"
                           },
@@ -191162,6 +193597,56 @@
           ]
         }
       },
+      "inf:home:programs": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "minItems": 1,
+              "maxItems": 64,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "program": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "path": {
+                    "type": "string",
+                    "maxLength": 32768
+                  }
+                },
+                "required": [
+                  "program"
+                ]
+              }
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "missing": {
+              "maxItems": 64,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          "required": [
+            "missing"
+          ]
+        }
+      },
       "inf:home:dial": {
         "effect": "read",
         "request": {
@@ -191223,6 +193708,64 @@
           },
           "required": [
             "addresses"
+          ]
+        }
+      },
+      "inf:home:arrive-steps": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "move": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "required": [
+                "move"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "phase": {
+                  "type": "string",
+                  "enum": [
+                    "check",
+                    "place",
+                    "clone",
+                    "starting"
+                  ]
+                },
+                "done": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "phase"
+              ]
+            },
+            {
+              "type": "null"
+            }
           ]
         }
       },
@@ -193176,6 +195719,11 @@
                   "quietMs": {
                     "type": "integer",
                     "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "processesLeft": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
                     "maximum": 9007199254740991
                   }
                 },

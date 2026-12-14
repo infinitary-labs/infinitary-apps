@@ -60,6 +60,16 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     readers: [
       "src/core/orchestrator/taskMoves.test.ts",
       "src/core/orchestrator/taskMoves.computer.test.ts",
+      "src/core/orchestrator/taskMoves.computerRecovery.test.ts",
+      "src/core/orchestrator/taskMoves.computerUnavailable.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === "src/core/workspace/reviewRevision.ts",
+    readers: [
+      "src/core/helper/workingCopies.test.ts",
+      "src/core/orchestrator/reviews.version.test.ts",
+      "src/core/workspace/workspaceService.test.ts",
     ],
   },
   // The tests that route a task again off a model that left every level reach
@@ -176,6 +186,13 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/orchestrator/mergeReviews.test.ts",
     ],
   },
+  // The GitLab merge review test reaches the forge barrel through
+  // tests/helpers/prCiHarness.ts, a hub over TWO_HOP_IMPORTER_CAP since its
+  // 26th test importer (changePublication.deliveryMove.test.ts).
+  {
+    owns: (path) => path === "src/core/forge/index.ts",
+    readers: ["tests/gitlabMergeReview.test.ts"],
+  },
   // A placed computer's working copy is published through the delivery that
   // tests/helpers/placedHome.ts builds: an address guard refused its stand-in.
   {
@@ -275,6 +292,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/devices/dialTarget.test.ts",
       "src/core/devices/packageWorkerUpdate.test.ts",
       "src/core/devices/pairing.test.ts",
+      "src/core/devices/pairingRecords.test.ts",
       "src/core/devices/remoteLogin.test.ts",
       "src/core/devices/remoteLoginDownload.test.ts",
       "src/core/devices/remoteLoginForward.test.ts",
@@ -310,6 +328,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/devices/packageWorkerUpdate.test.ts",
       "src/core/devices/pairing.test.ts",
       "src/core/devices/pairingAndroid.test.ts",
+      "src/core/devices/pairingRecords.test.ts",
       "src/core/devices/remoteLogin.test.ts",
       "src/core/devices/remoteLoginUbuntu.test.ts",
       "src/core/devices/resetFarewells.test.ts",
@@ -360,6 +379,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     readers: [
       "src/core/devices/computers.test.ts",
       "src/core/devices/pairing.test.ts",
+      "src/core/devices/pairingRecords.test.ts",
       "src/core/devices/remoteLoginFound.test.ts",
       "src/core/helper/helper.test.ts",
       "src/core/placed/placedComputers.test.ts",
@@ -460,12 +480,15 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/orchestrator/sharedCards.test.ts",
       "src/core/orchestrator/startedFromCard.test.ts",
       "src/core/orchestrator/taskMoves.computer.test.ts",
+      "src/core/orchestrator/taskMoves.computerRecovery.test.ts",
+      "src/core/orchestrator/taskMoves.computerUnavailable.test.ts",
       "src/core/orchestrator/workPosture.test.ts",
       "src/core/placed/placedAccounts.test.ts",
       "src/core/placed/placedCallbacks.test.ts",
       "src/core/placed/placedCutOff.test.ts",
       "src/core/placed/placedRunsOn.test.ts",
       "src/core/placed/placedSignIns.test.ts",
+      "src/core/plugins/installSources.installer.test.ts",
       "src/core/plugins/pluginInstaller.test.ts",
       "src/core/releaseNotes/startup.test.ts",
       "src/core/sentFiles.test.ts",
@@ -585,6 +608,8 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/orchestrator/startedFromCard.test.ts",
       "src/core/orchestrator/starts.placedAccount.test.ts",
       "src/core/orchestrator/taskMoves.computer.test.ts",
+      "src/core/orchestrator/taskMoves.computerRecovery.test.ts",
+      "src/core/orchestrator/taskMoves.computerUnavailable.test.ts",
       "src/core/pi/codingSession.roomCut.test.ts",
       "src/core/pi/codingSession.summaryFits.test.ts",
       "src/core/placed/moveLeavesLine.test.ts",
@@ -595,6 +620,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/placed/placedRestartRecovery.test.ts",
       "src/core/placed/placedRunsOn.test.ts",
       "src/core/placed/placedSignIns.test.ts",
+      "src/core/plugins/installSources.installer.test.ts",
       "src/core/plugins/pluginInstaller.test.ts",
       "src/core/releaseNotes/startup.test.ts",
       "src/core/sentFiles.test.ts",
@@ -941,12 +967,15 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/orchestrator/taskMoves.claudeSwitch.test.ts",
       "src/core/orchestrator/taskMoves.claudeSwitchThere.test.ts",
       "src/core/orchestrator/taskMoves.computer.test.ts",
+      "src/core/orchestrator/taskMoves.computerRecovery.test.ts",
+      "src/core/orchestrator/taskMoves.computerUnavailable.test.ts",
       "src/core/orchestrator/turnOrigins.test.ts",
       "src/core/orchestrator/updateSaveLimit.test.ts",
       "src/core/orchestrator/workShape.test.ts",
       "src/core/pi/cardLint.test.ts",
       "src/core/placed/placedOutside.test.ts",
       "src/core/placed/placedReach.test.ts",
+      "src/core/plugins/installSources.installer.test.ts",
       "src/core/plugins/pluginInstaller.test.ts",
       "src/core/sentFiles.test.ts",
       "src/core/storage/cardColumnMigrations.test.ts",
@@ -1222,6 +1251,13 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path, root) => axiProcessBundle(root).has(path),
     readers: ["src/core/axi/secretTaskFolder.test.ts", "src/core/axi/secretAskStatus.test.ts"],
   },
+  // The resume tests reach the transfer through move wiring and OutgoingHomeMove,
+  // beyond two hops. They exercise shared cancellation, reuse and interrupted copies.
+  {
+    owns: (path) =>
+      path === "src/core/homeMove/outgoingRecord.ts" || path === "src/core/homeMove/outgoingRun.ts",
+    readers: ["src/core/homeMove/resume.test.ts"],
+  },
   // The protected Secrets owner keeps its brokered uses and the archives it
   // seals for a backup, a copy or a move in owners behind its own methods, a
   // hub over TWO_HOP_IMPORTER_CAP, so the tests that drive them, through it or
@@ -1266,6 +1302,85 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
   {
     owns: (path) => path === "src/core/secrets/vault.ts",
     readers: ["src/core/secrets/settings.test.ts"],
+  },
+  // The owners split out of `ChangePresentations`, a hub over `TWO_HOP_IMPORTER_CAP`:
+  // the tests an edit to it selects, which no import walk reaches them from.
+  {
+    owns: (path) =>
+      /^src\/core\/orchestrator\/(storyAttachments|storyHostWords|storyRetainedMedia)\.ts$/.test(path),
+    readers: [
+      "src/core/core.capture.test.ts",
+      "src/core/orchestrator/changeCutover.test.ts",
+      "src/core/orchestrator/changePresentations.contributor.test.ts",
+      "src/core/orchestrator/changePresentations.deliveryMove.test.ts",
+      "src/core/orchestrator/changePresentations.files.test.ts",
+      "src/core/orchestrator/changePresentations.issue.test.ts",
+      "src/core/orchestrator/changePresentations.part.test.ts",
+      "src/core/orchestrator/changePresentations.sections.test.ts",
+      "src/core/orchestrator/changePresentations.test.ts",
+      "src/core/orchestrator/changePresentations.words.test.ts",
+      "src/core/orchestrator/changePublication.test.ts",
+      "src/core/orchestrator/changeRebuild.local.git.test.ts",
+      "src/core/orchestrator/changeRebuild.test.ts",
+      "src/core/orchestrator/ownBatchBranch.bounded.test.ts",
+      "src/core/orchestrator/ownBatchChange.held.test.ts",
+      "src/core/orchestrator/ownBatchChange.ownPull.test.ts",
+      "src/core/orchestrator/ownBatchChange.test.ts",
+      "src/core/orchestrator/ownBatches.test.ts",
+      "src/core/orchestrator/ownBatchesWords.test.ts",
+      "src/core/orchestrator/reviewHandoff.test.ts",
+      "src/core/orchestrator/sinceSeen.test.ts",
+      "src/core/orchestrator/stackApproval.test.ts",
+      "src/core/orchestrator/taskOwnBranch.resolver.test.ts",
+      "src/core/orchestrator/taskOwnBranch.test.ts",
+      "src/core/orchestrator/workingBranchMerge.test.ts",
+      "src/core/placed/placedAccounts.test.ts",
+      "src/core/placed/placedCutOff.test.ts",
+      "src/core/placed/placedRebuild.test.ts",
+      "src/core/placed/placedRestartRecovery.test.ts",
+      "src/core/placed/placedRunsOn.test.ts",
+      "src/core/placed/placedSignIns.test.ts",
+      "src/core/session/refusalSites.test.ts",
+      "src/core/workspace/projectContributions.test.ts",
+      "tests/affected-journeys.test.ts",
+      "tests/githubStub.test.ts",
+      "tests/gitlabStub.test.ts",
+    ],
+  },
+  // The owners split out of `TaskDeliveries`, a hub over `TWO_HOP_IMPORTER_CAP`:
+  // the tests an edit to it selects, and the after-merge tests that reach these
+  // owners through it from three hops away.
+  {
+    owns: (path) =>
+      path === "src/core/tasks/afterMergeSteps.ts" || path === "src/core/tasks/mergeClick.ts",
+    readers: [
+      "src/core/batches/line.test.ts",
+      "src/core/core.capture.test.ts",
+      "src/core/forge/providers/bitbucket/workflows.test.ts",
+      "src/core/forge/providers/github/runChecks.test.ts",
+      "src/core/forge/providers/github/runDiagnosis.test.ts",
+      "src/core/orchestrator/changeCutover.test.ts",
+      "src/core/orchestrator/changePresentations.files.test.ts",
+      "src/core/orchestrator/changePresentations.part.test.ts",
+      "src/core/orchestrator/changePresentations.sections.test.ts",
+      "src/core/orchestrator/changePresentations.test.ts",
+      "src/core/orchestrator/changePublication.test.ts",
+      "src/core/orchestrator/firstmateAgent.turns.test.ts",
+      "src/core/orchestrator/hostOps.test.ts",
+      "src/core/orchestrator/ownBatchAfterMerge.test.ts",
+      "src/core/orchestrator/reviewHandoff.test.ts",
+      "src/core/orchestrator/runWatch.test.ts",
+      "src/core/orchestrator/settleCardFacts.test.ts",
+      "src/core/orchestrator/settleFeed.test.ts",
+      "src/core/orchestrator/starts.classify.test.ts",
+      "src/core/orchestrator/taskMoves.test.ts",
+      "src/core/orchestrator/taskTitles.test.ts",
+      "src/core/session/refusalSites.test.ts",
+      "src/core/tasks/afterMergeSteps.test.ts",
+      "tests/githubStub.test.ts",
+      "tests/gitlabStub.test.ts",
+      "tests/replay-captain-session.test.ts",
+    ],
   },
 ];
 

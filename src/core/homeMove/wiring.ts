@@ -5,8 +5,10 @@ import { deviceLabel, deviceRunsWork, wordedDeviceLabel } from "@shared/devices"
 import {
   HOME_DIAL_ORDER,
   HOME_MOVE_ADDED_ADDRESS_CHANGE,
+  HOME_MOVE_ARRIVE_STEPS_CHANGE,
   HOME_MOVE_CHANGE,
   HOME_MOVE_PACKS_CHANGE,
+  HOME_MOVE_PROGRAMS_CHANGE,
   HOME_MOVE_REACH_CHANGE,
   HOME_MOVE_REACH_DEVICES_CHANGE,
   HOME_MOVE_REACH_PHONE_CHANGE,
@@ -28,11 +30,13 @@ import { localNetworkRefused } from "../devices/nearby";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
+import { type McpRuns, parseRuns } from "../integrations/providers/mcp/runs";
 import { hostPlatform } from "../platform";
 import { sealedFor } from "../standby/sealedSecrets";
 import { readStandIns } from "../standIns";
 import type { ViewWindows } from "../viewWindows";
 import { DEVICE_REACH_WAIT_MS, type DevicesReachHost, devicesReach } from "./devicesReach";
+import { serviceBeside } from "./joinHere";
 import { leaveBehind } from "./leaveBehind";
 import { type HomeHandOver, type LocalTask, OutgoingHomeMove } from "./outgoing";
 import { pinnedReach, pinnedReachThrough } from "./reach";
@@ -174,8 +178,10 @@ export function outgoingHomeMove(
     ownName,
     computer: (deviceId) => {
       const device = services.computers.list().find((each) => each.id === deviceId);
-      // Named as its row in Settings, Devices names it.
-      return device && !device.homeWork
+      // Named as its row in Settings, Devices names it. This computer's own
+      // work service, beside the first mate after a join that failed, is no
+      // computer to move to.
+      return device && device.id !== serviceBeside(userData, (id) => services.devices.keyPinOf(id))
         ? {
             name: deviceLabel(device),
             shown: wordedDeviceLabel(device),
@@ -213,6 +219,11 @@ export function outgoingHomeMove(
       false,
     speaksResume: (deviceId) =>
       services.workDevices.version(deviceId)?.changes?.includes(HOME_MOVE_RESUME_CHANGE) ?? false,
+    speaksPrograms: (deviceId) =>
+      services.workDevices.version(deviceId)?.changes?.includes(HOME_MOVE_PROGRAMS_CHANGE) ?? false,
+    speaksArriveSteps: (deviceId) =>
+      services.workDevices.version(deviceId)?.changes?.includes(HOME_MOVE_ARRIVE_STEPS_CHANGE) ??
+      false,
     pinOf: (deviceId) => services.devices.keyPinOf(deviceId),
     dial: pinnedReach,
     // A window here dials a Tailscale address through this built-in Tailscale after the move, so the check does too.
@@ -297,6 +308,15 @@ export function outgoingHomeMove(
     },
     forges: () =>
       services.forges.view().signIns.map((signIn) => ({ host: signIn.host, name: signIn.name })),
+    firstMateProvider: () => services.settings.getFirstmateModel()?.provider ?? null,
+    signInsThere: async (deviceId) => {
+      const there = await services.deviceSignIns.signInsOf(deviceId);
+      if (!there) return null;
+      return {
+        providers: there.accounts.map((account) => account.providerId),
+        forges: (there.forges?.signIns ?? []).map((signIn) => signIn.host),
+      };
+    },
     sshComputers: () =>
       services.devices.sshConnections().map((each) => {
         const device = services.computers.list().find((one) => one.id === each.deviceId);
@@ -335,6 +355,25 @@ export function outgoingHomeMove(
             ...(inSecrets ? { inSecrets } : {}),
           };
         }),
+    localServers: () =>
+      services.integrations.view().integrations.flatMap((integration) => {
+        if (integration.kind !== "mcp" || integration.runs === undefined) return [];
+        let runs: McpRuns;
+        try {
+          runs = parseRuns(integration.runs);
+        } catch {
+          return [];
+        }
+        if (runs.kind !== "program") return [];
+        const path = runs.env.PATH;
+        return [
+          {
+            name: integration.name,
+            program: runs.command,
+            ...(path === undefined ? {} : { path }),
+          },
+        ];
+      }),
     dictationOn: () => services.settings.getDictation().enabled,
     quiesce: () => quiesce(services, stopCopies),
     hold: (why) => services.workDevices.hold(why),

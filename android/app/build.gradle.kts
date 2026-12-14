@@ -56,6 +56,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Android's pseudo-locales en-XA and ar-XB, which the resource compiler writes from the English strings.xml:
+            // under en-XA every catalog word reads bracketed, so the languages journey finds a word that skipped the
+            // catalog, as the iPhone's does under Apple's pseudo-languages. The release bundle ships neither
+            // (docs/android-build.md, "Words").
+            isPseudoLocalesEnabled = true
+        }
         release {
             // R8 runs in full mode, AGP's default since 8.0. The bundle also carries the Baseline Profiles the
             // libraries ship, such as Compose's, and the app's own under src/main/generated/baselineProfiles.
@@ -144,6 +151,7 @@ dependencies {
     implementation(libs.browser)
     implementation(libs.haze)
     implementation(libs.haze.blur)
+    implementation(libs.biometric)
     // Installs the Baseline Profile on phones whose store did not, so the scene and Home start compiled.
     implementation(libs.profileinstaller)
     implementation(platform(libs.firebase.bom))

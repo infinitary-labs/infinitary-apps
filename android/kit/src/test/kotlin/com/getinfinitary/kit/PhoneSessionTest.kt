@@ -136,7 +136,8 @@ class PhoneSessionTest {
         h.welcome(second, seq = 1, catchUp = "replay")
         assertEquals(PhoneReach.CatchingUp, h.session.reach.value)
         assertEquals(PhoneCatchUp.Replay, h.session.catchingUp.value)
-        assertTrue("A replay sends no first reads again", second.invokes.isEmpty())
+        // The message area's rounds are read at each reach, as on the iPhone (INF-6366); no first read is sent again.
+        assertEquals("A replay sends no first reads again", listOf(PhoneRequest.`conversation`.raw), second.invokes.map { it["channel"].text })
         val withoutChart = JsonArray(home.list.filter { it["id"].text != "c-chart" })
         second.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to withoutChart)
         runCurrent()
@@ -316,6 +317,48 @@ class PhoneSessionTest {
     }
 
     /**
+     * INF-11813, as the iPhone's `owedSightings`: a sighting the computer refused is sent again once a reconnect brings it
+     * back in reach, so a card the person read does not stay new; one for a card the computer has marked since is let go.
+     */
+    @Test fun aRefusedSightingIsSentAgainOnceTheComputerIsBackInReach() = runTest {
+        val h = harness()
+        val first = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(first, 0, "reload")
+        h.answer(first)
+        fun sightings(computer: Computer) = computer.invokes.filter { it["channel"].text == PhoneCardRequest.`seenUpdate`.raw }
+        fun refuse(computer: Computer) {
+            computer.frame("t" to "result", "id" to sightings(computer).last()["id"].whole, "ok" to false, "error" to mapOf("message" to "This home does not take the sighting"))
+            runCurrent()
+        }
+        h.session.markSeen(h.session.cards.value.first { it.id == "c-chart" })
+        runCurrent()
+        refuse(first)
+        h.session.markSeen(h.session.cards.value.first { it.id == "c-buoys" })
+        runCurrent()
+        refuse(first)
+        assertFalse("A refused card stays new", h.session.cards.value.first { it.id == "c-chart" }.currentUpdateSeen)
+        assertEquals(2, sightings(first).size)
+
+        // The computer marked the buoys card seen while the phone was away, as when the person read it there.
+        val buoysMarked = JsonArray(home.list.map { card ->
+            if (card["id"].text == "c-buoys") JsonObject(card as JsonObject + ("currentUpdateSeen" to JsonPrimitive(true))) else card
+        })
+        val second = h.computer()
+        first.cancel(1001)
+        advanceTimeBy(PhoneSession.PATIENCE_MS + 1)
+        runCurrent()
+        h.welcome(second, 0, "reload")
+        assertTrue("Nothing goes before the computer is back in reach", sightings(second).isEmpty())
+        h.answer(second, buoysMarked)
+        assertEquals(PhoneReach.InReach, h.session.reach.value)
+        assertEquals("Only the chart's sighting is owed",
+            listOf(JsonArray(listOf(JsonPrimitive("c-chart"), JsonPrimitive("life-chart-1"), JsonPrimitive("update-chart-1")))),
+            sightings(second).map { it["args"] })
+    }
+
+    /**
      * INF-11856, the iPhone's new-card notice (`docs/ios.md`, "Notifications"): the cards of the first read are learned,
      * not announced; a card that arrives later is named by the notice once the computer's Notifications switch reads on,
      * and reading that card takes the notice down.
@@ -469,6 +512,35 @@ class PhoneSessionTest {
         val refused = runCatching { h.session.change(PhoneCardRequest.`close`, listOf(JsonPrimitive("c-chart"))) }.exceptionOrNull()
         assertEquals(PhoneError.Unavailable, refused)
         assertEquals(PhoneMessages.`phoneSessionOutOfReach`(), h.session.changeRefusal)
+    }
+
+    /**
+     * INF-11839: a card's choice tapped once the computer is out of reach comes back with the words that say changes
+     * are off, as the iPhone's `settle` takes an unavailable change back, and never the join screen's words.
+     */
+    @Test fun aChoiceTappedOutOfReachComesBackWithTheChangesOffWords() = runTest {
+        val h = harness()
+        val computer = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        h.answer(computer)
+        computer.cancel(1001)
+        advanceTimeBy(PhoneSession.PATIENCE_MS + 1)
+        runCurrent()
+        assertEquals(PhoneReach.Lost, h.session.reach.value)
+        var restored = false
+        val refused = runCatching {
+            h.session.change(
+                PhoneIntent.Kind.Choose("c-chart", "life-chart-1", "offer-chart-1"), PhoneCardRequest.`act`,
+                listOf(JsonPrimitive("c-chart"), JsonPrimitive("approve")), restore = { restored = true },
+            )
+        }.exceptionOrNull()
+        assertEquals(PhoneError.Unavailable, refused)
+        assertEquals(PhoneMessages.`phoneSessionOutOfReach`(), h.session.changeNotice.value?.words)
+        assertEquals("c-chart", h.session.changeNotice.value?.place)
+        assertEquals("The card comes back to the stage", listOf("c-chart", "c-buoys", "c-tide"), h.session.cards.value.map { it.id })
+        assertTrue("The reply's words come back", restored)
     }
 
     /** Review finding: a dial that opened just after the round's limit closed its channel crashed the app. */

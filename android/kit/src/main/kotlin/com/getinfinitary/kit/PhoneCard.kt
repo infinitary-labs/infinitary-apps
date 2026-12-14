@@ -10,15 +10,33 @@ import java.util.UUID
 /** One of the computer's cards, read whole; the fields Home reads are named here, the rest stays in `value`. */
 class PhoneCard private constructor(val value: JsonObject) {
     val id: String get() = value["id"].text!!
+
+    /**
+     * The welcome card the app wrote itself, and a card whose body carries the fact its title was saved from, read their
+     * title in the app's language, as the Mac's `wordedTitle` and the iPhone's `PhoneCard.title`.
+     */
     val title: String
         get() {
             val saved = value["title"].text!!
             return if (saved == PhoneContract.welcomeTitle && body.contains(PhoneContract.welcomeBodyMark)) {
                 PhoneMessages.`welcomeTitle`()
-            } else saved
+            } else PhoneWords.cardText(saved, body)
         }
+
+    /**
+     * A button's label in the app's language when the body carries the fact it was saved from, as the Mac's
+     * `wordedCardText` and the iPhone's `label(of:)`; null for a button that has none.
+     */
+    fun label(action: JsonElement): String? = action["label"].text?.let { PhoneWords.cardText(it, body) }
+
     val author: String get() = value["author"].text!!
     val meta: String? get() = value["meta"].text
+    val firstmateModelChip: String? get() {
+        if (author != "firstmate") return null
+        val model = value["model"].text ?: return null
+        val level = value["modelEffort"].text?.let { PhoneTaskFacts.levelWords[it] } ?: return model
+        return PhoneMessages.cardModelAndEffort(level = level, model = model)
+    }
     /** INF-2714: the first mate's own answer, whose head says first mate and names no task, as the Mac's `firstmateOwnCard`. */
     val isFirstmateOwn: Boolean get() = author == "firstmate" && meta == "firstmate"
     val body: String get() = value["body"].text!!
@@ -32,6 +50,27 @@ class PhoneCard private constructor(val value: JsonObject) {
     val currentUpdateSeen: Boolean get() = value["currentUpdateSeen"].flag
     val actions: List<JsonElement> get() = value["actions"].list
     val isPast: Boolean get() = !value["ending"].isNull
+
+    /**
+     * The ending as a past card's line words it, as the iPhone's `endingForWords`: the evidence actor "frame" names that
+     * frame's author, never the captain, and the chosen button's label reads as the card's buttons do (`label`). The
+     * ending in `value` stays as the computer sent it, the record of who chose.
+     */
+    val endingForWords: JsonElement?
+        get() {
+            val ending = value["ending"] as? JsonObject ?: return value["ending"]
+            val words = ending.toMutableMap()
+            if (ending["by"].text == "frame") words["by"] = JsonPrimitive(if (author == "crewmate") "crewmate" else "firstmate")
+            ending["label"].text?.let { words["label"] = JsonPrimitive(PhoneWords.cardText(it, body)) }
+            return JsonObject(words)
+        }
+
+    /** A past card's ending as its line reads, in words (`endingForWords`, then the contract's `PhonePastEnding`). */
+    val endingWords: String?
+        get() {
+            val ending = endingForWords as? JsonObject ?: return null
+            return PhonePastEnding.words(ending["how"].text, ending["by"].text, ending["label"].text)
+        }
     val minimized: Boolean get() = value["minimized"].flag
 
     /** The panel card this row entry stands for, or null for one of the computer's cards. */
@@ -65,6 +104,36 @@ class PhoneCard private constructor(val value: JsonObject) {
         return !isPast && (reading["answered"].numeric ?: 0.0) < of
     }
 
+    /**
+     * Whether the card's author is at work on it, as the iPhone's `working(firstmateBusy:taskActivity:)` reads it: the
+     * first mate's own cards, and those it answers, while it is busy; a crewmate's while its task runs or starts.
+     */
+    fun working(firstmateBusy: Boolean, taskActivity: String?): Boolean {
+        if (isPast) return false
+        val firstmateAnswers = value["replies"] != JsonPrimitive(false) && value["answeredBy"].text == "firstmate"
+        if (author == "firstmate" || firstmateAnswers) return firstmateBusy
+        return taskActivity == "running" || taskActivity == "starting"
+    }
+
+    /** The task whose activity says whether its author works: none for the first mate's own card (INF-2714). */
+    val workTaskId: String? get() = if (isFirstmateOwn) null else taskId ?: reviewTaskId
+
+    /**
+     * The lines the card's back shows, as the iPhone's `messages`: a past card's own, or else the computer's [thread]. A card
+     * its author ended carries the computer's app line among them by when it ended (INF-3071), so a line written after it,
+     * naming the work a reply started, reads under it.
+     */
+    fun messages(thread: JsonElement?): List<JsonElement> {
+        if (isPast) return value["messages"].list
+        val lines = thread["messages"].list
+        val ended = value["ended"]
+        val line = ended["line"].text ?: return lines
+        val at = ended["at"].numeric ?: Double.POSITIVE_INFINITY
+        val split = lines.indexOfFirst { (it["at"].numeric ?: 0.0) > at }.takeIf { it >= 0 } ?: lines.size
+        val app = PhoneJson.obj("who" to JsonPrimitive("host"), "text" to JsonPrimitive(line), "at" to ended["at"])
+        return lines.take(split) + app + lines.drop(split)
+    }
+
     override fun equals(other: Any?): Boolean = other is PhoneCard && other.value == value
     override fun hashCode(): Int = value.hashCode()
 
@@ -90,7 +159,9 @@ class PhoneCard private constructor(val value: JsonObject) {
             "panelCard" to PhoneJson.obj("panel" to JsonPrimitive(entry.panel), "id" to JsonPrimitive(entry.id), "revision" to JsonPrimitive(entry.revision)),
         ))
 
-        fun canSendReply(text: String): Boolean = text.isNotBlank() && text.length <= PhoneLimits.reply
+        /** A reply goes when its words fit and words wait, or a photo or note waits in the field to go with them. */
+        fun canSendReply(text: String, carriesMore: Boolean = false): Boolean =
+            text.length <= PhoneLimits.reply && (text.isNotBlank() || carriesMore)
 
         /**
          * A plan card's Critique (#426): its press starts a critique and leaves the card up for its choice, so it is

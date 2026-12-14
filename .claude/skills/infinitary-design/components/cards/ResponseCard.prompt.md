@@ -12,6 +12,7 @@ A card whose author ran on a model names it as the model chip (`ModelChip`, `../
 In a narrow card, where the kind chips leave too little room for the key and the whole chip, the meta line moves under the chips as one line that starts at their left edge, while close and the other corner buttons keep the top right, level with the chips.
 On that line of its own, a chip that still does not fit after the key and the place moves under them, so the chip never breaks its name letter by letter and nothing in the head is drawn over anything else.
 The model rides as its own field, never inside the meta text.
+On a first mate-authored card the chip adds that version's known reasoning level, and the short “first mate” author label keeps its width like a task key: the chip wraps rather than hiding who wrote the card.
 A crewmate's card from a task sorted as a quick answer wears the Quick answer mark, "Quick answer", right after the kind chip (INF-4344): `<Badge tone="outline">` in the UI face, a quiet outline chip that is never cut short, never a control and no Tab stop, so it says the card is a quick answer and Look deeper gives a fuller one.
 The app sets it from the task's recorded kind, never the author and never the card's words; the crewmate's own closing line, beginning "Quick answer.", says what it did not check and what Look deeper adds.
 On the phone the same words sit right after the kind label, in the model chip's outline capsule.
@@ -202,6 +203,10 @@ Rows that were not saved still offer `Save`.
 On the phone each file is the same row with `Open` in place of `Save`, folding the same way with no `Save all`: while it reads, the line reads `1.2 MB of 3.4 MB` with a progress bar under the row and `Cancel` in place of `Open`, and a failure keeps the name and size and reads its words on a line under them in `--fg-1`; folded, a file still opening keeps its row; the file then shows in the system viewer, with Share.
 A past card draws the same rows from the card's latest version, on the desktop and the phone.
 
+**A refused press.**
+When the app refuses a button's press, its reason reads in `--danger` at `--text-sm` with `role="alert"` at the top of the strip of host chrome between the body and the action row (below), so it stays in view beside the buttons however far the body is scrolled.
+The card keeps its buttons; a card with no body (`bare`) reads it in place of the body.
+
 **A live attachment.**
 A card may carry one live thing the app owns and its author labels: a crewmate's door to its task's own browser (`TaskBrowser.prompt.md`, "From a card"), which may open a page from its task's project, such as a finished game's `Play`.
 It is a strip of host chrome between the body and the action row, on a decision and a note alike: a `--line-1` hairline above it, `--space-2` above and below, 16 px at its sides like the action row, `--text-xs`.
@@ -238,6 +243,8 @@ Under the key a `--text-xs` `--fg-3` line says every bar is drawn the same lengt
 When every part and step starts as the captain approves, the bars would all start at one place, so the host draws no track, key or bar note: the rows sit in a plain list of two columns, the number and the words, `--space-2` apart with no rules between them, and an existing task already done gets no row of its own.
 Each line is a saved fact, so the Mac and the phone word it in their own language.
 Right after it, the plan's steps only the captain can do sit in their own `--line-1` / `--radius-m` panel (`.inf-plan-steps`) under "Steps only you can do" in `--warn`, each step's title and target in `--fg-1`, its consequence in `--fg-2`, and under it, when the step names one, its “Why only you” line in `--fg-2`.
+Each step then says when it asks in `--fg-2`, a saved fact as every line here: on a card without parts, “Asks you once you approve” or its wait; for a step filed at once, “Its own card is up now”, or that it comes up once its work is done, or that it already closed.
+A step that runs in the captain's terminal ends with a closed native disclosure, “The command it runs”, holding the whole command in a `pre.inf-mono`; Copy and Run in Terminal stay on the step's own card.
 At the end of the body on a card whose button sends something where the project lives, the host draws what the click sends, once (`.inf-call`): a `--line-1` / `--radius-m` panel with the `h6` micro label naming where it goes, the call in `--font-mono`, and one `--text-sm` line in `--fg-3`.
 For a merge past the branch rules it reads the pull request, its version and squash, then one row per rule it may skip with its rule set in `--fg-3` and one `--warn` row per failed check, and the host names the button `Merge, skipping the rules`; the author's `Not now` stays beside it.
 For a write a crewmate asks to send (`request_write`) it reads the method and path, then the JSON body in a `pre` on `--bg-1` with `--radius-s`, at most 240 px tall and scrolled inside, and the host names the button `Send it to GitHub` after the host's own name, or `Submit feedback` for a `/feedback` draft; the author's `Not now` stays beside it.
@@ -405,6 +412,7 @@ Hide only hides; the saved card, its thread and its record keep everything.
   The first row, `--text-xs` mono `--fg-3`, uppercase: a `PAST` mark in `--accent`, the task key where the card has a task, then how it ended and when: `You chose Approve and build`, `Closed without choosing`, `Withdrawn by its author`, `Taken down when the task ended`, `Taken down by the app`, `Closed as a duplicate`; the time reads absolute (`2 Oct, 18:14`).
   `You chose` is only the captain's own click on a footer button; a choice the body's own script made reads in its card author's name, `Your first mate chose Keep this chart` or `Its crewmate chose Keep this chart`.
   The strip carries no button but Hide.
+  A first mate card with a recorded writer shows its saved model chip below this strip, above its title; the strip itself does not change.
   Words: past card, never version, lifecycle or resolution.
 - **The body is the version the captain last saw**, in the normal card frame, with its figures and pictures.
   A newer saved revision the captain never saw is not shown.
@@ -413,6 +421,7 @@ Hide only hides; the saved card, its thread and its record keep everything.
   The footer shows the actions the card offered, in their place, all `disabled` and dimmed to `--fg-3`; the one the captain chose is marked `✓` with the `--accent` hairline and stays at full contrast.
   A card that ended without a choice marks none.
   No button on a past card runs an effect or resolves the card; its file rows still Save or Open from the kept copy, and acting on the card itself means talking to the first mate while it is shown.
+  So a draft starter in the body (`data-inf-draft`) still puts its words in the message box, unsent, as on a live card, while every other body button is disabled and dimmed to `--fg-3` with a `--line-1` border, as the footer's are.
 - **The thread is read-only beside the card** when it has messages (the same pair placement as a live thread) and has no reply row; a card with no thread draws no column.
   Closing the thread column is not offered.
 - **Keyboard.**
@@ -429,9 +438,9 @@ The host writes it as the body document's own last part, an `inf-panel` below th
 Beside the risk chart it keeps its border clear of the chart, as any panel does.
 The strip draws nothing when the card has neither required captain actions nor after-merge steps.
 The required captain actions come first, under the lead “After merging, you need to…” in `--warn`, the only tinted words in the strip: they are work only the captain can do.
-A card that merges nothing, such as a plan card, draws its steps for the captain in the same strip at the start of its body under the lead “Steps only you can do” in `--warn`, since no merge comes first; a merge card keeps the merge lead and the end of its body after its buttons go, read from its risk chart (`stepsWaitForMerge`).
-A plan card that declares parts draws those steps in its body instead, beside when each part starts, and the strip leaves them out.
-Each names its action, target and consequence in the normal body size, followed by its “Why only you” line when available, with no count, disclosure or truncation.
+A card that merges nothing draws its steps for the captain in the same strip at the start of its body under the lead “Steps only you can do” in `--warn`, since no merge comes first; a merge card keeps the merge lead and the end of its body after its buttons go, read from its risk chart (`stepsWaitForMerge`).
+A plan card, and any card with a step filed at once, draws those steps in its body instead, in the `.inf-plan-steps` panel after its words and questions, and the strip leaves them out.
+In the strip each names its action, target and consequence in the normal body size, followed by its “Why only you” line when available, with no count, disclosure or truncation.
 After successful merging, each independent obligation gets a decision card that repeats the reason beside its inert instructions, with a specific confirmation and Not now.
 Deferred obligations remain under Waiting on you in Tasks with Show the card; manual results read Confirmed by you and observed results Checked by your first mate.
 

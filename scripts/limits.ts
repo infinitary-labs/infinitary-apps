@@ -136,6 +136,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the effective policy still counts every address; Settings lists the first 16, and an administrator who names more serves them from one",
     ),
   },
+  // Each address filter read once (docs/managed-policy.md, "The crew's browser").
+  "src/shared/urlFilters.ts": {
+    PARSED_MAX: physical(
+      "past 4,096 distinct entries the cache starts again empty and entries are read again as asked; nothing is refused",
+    ),
+  },
   // A policy is a few kilobytes; the cap keeps a wrong address from filling the core's memory.
   // The yes at a computer (docs/managed-policy.md, "A yes on this computer"):
   // its asks wait in its own process and its file, and its door reads one
@@ -321,6 +327,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
     WORKFLOW_INLINE_STEPS_LIMIT: physical(
       "summarizes passing steps by state and always lists every non-success step; full steps remain on the direct read_workflow tool",
+    ),
+  },
+  "src/core/axi/cli.ts": {
+    // axi.md's truncation principle, in the plan the captain approved and docs/axi-commands.md records.
+    REFUSAL_QUOTE_MAX_CHARACTERS: record(
+      "only shortens what a refusal echoes back; the caller already holds its whole argument, and the refusal names its length",
     ),
   },
   "src/core/axi/commandDoor.ts": {
@@ -983,6 +995,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/main/host/chrome/chromeEngine.ts": {
     MIN_CHROME_MAJOR: outside("an older Chrome opens the task browser in the built-in engine, logged as too-old"),
+    MIN_MAC_CHROME_MAJOR: outside(
+      "an older Chrome or Edge on a Mac opens the task browser in the next installed browser or the built-in engine, logged as too-old",
+    ),
   },
   "src/main/host/pageProtocol.ts": {
     FULL_PAGE_MAX_HEIGHT: physical("cut at 8,000 px without saying so; scroll and photograph the rest"),
@@ -1119,6 +1134,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/shared/homeMove.ts": {
     HOME_MOVE_TEXT_MAX: record(
       "the home cuts a longer line to it with an ellipsis (`homeMoveText`), the firewall's command before the addresses so a cut loses addresses",
+    ),
+    // An older or newer destination checks `inf:home:programs` against this schema (`home-move-programs`).
+    HOME_PROGRAMS_MAX: record(
+      "the Ready list asks about the first local servers only and names no missing program for the rest; each still shows in Settings, Integrations",
     ),
   },
   "src/shared/emotes.ts": {
@@ -1257,6 +1276,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/taskTitle.ts": {
     TASK_TITLE_MAX: physical("an author is refused naming 64 and its length; a host title ends on a whole word"),
+    // The captain asked for "a short max-3-word desc of the task" and approved
+    // INF-13224's plan, which sets the room at three words and 24 characters.
+    SHORT_TITLE_MAX: {
+      rests: "consent",
+      way: "an author is refused naming the room and its length and says it shorter; a task with none reads its title's first three words",
+    },
   },
   "src/shared/usage.ts": {
     USAGE_TASKS_MAX: physical("none yet: Show more stops at 5,000; older tasks are not listed"),

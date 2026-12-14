@@ -1731,6 +1731,78 @@
       <string>%2$ld خطوة أخرى لم تبدأ · يبقى نائب القبطان يعمل على %1$@</string>
     </dict>
   </dict>
+  <key>devicesMoveStepAboutFiles</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا ملفات</string>
+      <key>one</key>
+      <string>نحو ملف واحد</string>
+      <key>two</key>
+      <string>نحو ملفين</string>
+      <key>few</key>
+      <string>نحو %1$ld ملفات</string>
+      <key>many</key>
+      <string>نحو %1$ld ملفًا</string>
+      <key>other</key>
+      <string>نحو %1$ld ملف</string>
+    </dict>
+  </dict>
+  <key>devicesMoveStepFiles</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا ملفات</string>
+      <key>one</key>
+      <string>ملف واحد</string>
+      <key>two</key>
+      <string>ملفان</string>
+      <key>few</key>
+      <string>%1$ld ملفات</string>
+      <key>many</key>
+      <string>%1$ld ملفًا</string>
+      <key>other</key>
+      <string>%1$ld ملف</string>
+    </dict>
+  </dict>
+  <key>devicesMoveStepProjectCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا مشاريع</string>
+      <key>one</key>
+      <string>مشروع واحد</string>
+      <key>two</key>
+      <string>مشروعان</string>
+      <key>few</key>
+      <string>%1$ld مشاريع</string>
+      <key>many</key>
+      <string>%1$ld مشروعًا</string>
+      <key>other</key>
+      <string>%1$ld مشروع</string>
+    </dict>
+  </dict>
   <key>feedBatchFormedMany</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4611,6 +4683,30 @@
       <string>في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل %1$ld دقيقة.</string>
     </dict>
   </dict>
+  <key>settingsDecisionsAnswerTagsFit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld وسم يناسب</string>
+      <key>one</key>
+      <string>%1$ld وسم يناسب</string>
+      <key>two</key>
+      <string>%1$ld وسمان يناسبان</string>
+      <key>few</key>
+      <string>%1$ld وسوم تناسب</string>
+      <key>many</key>
+      <string>%1$ld وسمًا يناسب</string>
+      <key>other</key>
+      <string>%1$ld وسم يناسب</string>
+    </dict>
+  </dict>
   <key>settingsDevicesCarryAsk</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4969,6 +5065,30 @@
       <string>%1$ld إجراءً</string>
       <key>other</key>
       <string>%1$ld إجراء</string>
+    </dict>
+  </dict>
+  <key>settingsIntegrationsHomeLine</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيلات الدخول هذه.</string>
+      <key>one</key>
+      <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيل الدخول هذا.</string>
+      <key>two</key>
+      <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيلات الدخول هذه.</string>
+      <key>few</key>
+      <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيلات الدخول هذه.</string>
+      <key>many</key>
+      <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيلات الدخول هذه.</string>
+      <key>other</key>
+      <string>حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$@ عبر تسجيلات الدخول هذه.</string>
     </dict>
   </dict>
   <key>settingsPhonePauseAllAsk</key>
@@ -5905,6 +6025,30 @@
       <string>الأول في الدور · المتاح: %2$ld معالج و%1$@ غيغابايت</string>
       <key>other</key>
       <string>الأول في الدور · المتاح: %2$ld معالج و%1$@ غيغابايت</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceRunProgramEnded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
+      <key>one</key>
+      <string>انتهى البرنامج على %1$@ · بقيت عملية واحدة</string>
+      <key>two</key>
+      <string>انتهى البرنامج على %1$@ · بقيت عمليتان</string>
+      <key>few</key>
+      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عمليات</string>
+      <key>many</key>
+      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
+      <key>other</key>
+      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

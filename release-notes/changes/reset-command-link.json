@@ -8,6 +8,15 @@
       "area": "settings",
       "noPicture": "The change removes a filesystem link and does not change a screen.",
       "provenance": { "origin": "change" }
+    },
+    {
+      "id": "disk-writer-mapped-files",
+      "kind": "fix",
+      "title": "Keep disk writer detection working on busy Macs",
+      "body": "Disk diagnosis and its safety pause can identify open writers when many files are mapped into memory.",
+      "area": "devices",
+      "noPicture": "The change affects background disk readings and does not change a screen.",
+      "provenance": { "origin": "change" }
     }
   ],
   "exclusions": [

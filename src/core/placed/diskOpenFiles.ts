@@ -129,7 +129,8 @@ export async function readDiskOpenFiles(
     case "darwin": {
       const uid = process.getuid?.();
       if (uid === undefined) return [];
-      const text = await readLsof(["-u", String(uid), "-F0pcftasnDi"], {
+      // Mapped files have no numeric descriptor and can exhaust the output limit before real descriptors.
+      const text = await readLsof(["-a", "-u", String(uid), "-d", "^mem", "-F0pcftasnDi"], {
         timeoutMs: 3_000,
         maxBuffer: 16 * 1024 * 1024,
         requireComplete,

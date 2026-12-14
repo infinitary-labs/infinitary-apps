@@ -2,6 +2,7 @@
   "terminalStepClose": "O resultado foi para o cartão da etapa. Pressione Return para fechar esta janela.",
   "terminalStepCommand": "O comando, exatamente como será executado:",
   "terminalStepExited": "Pronto. Status de saída:",
+  "terminalStepFilled": "O comando da etapa está no prompt abaixo. Pressione Return para executá-lo, ou feche esta janela para cancelar.",
   "terminalStepFolder": "Pasta: {folder}",
   "terminalStepFolderEdits": "Essa pasta tem alterações não confirmadas, então nada foi executado.",
   "terminalStepFolderMissing": "Essa pasta não está aqui, então nada foi executado.",

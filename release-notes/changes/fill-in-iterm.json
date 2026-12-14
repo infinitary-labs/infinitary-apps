@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "fill-in-iterm",
+      "kind": "feature",
+      "title": "Fill in a step's command in iTerm",
+      "body": "A step that runs in your terminal now offers Fill in iTerm on a Mac. It opens a new iTerm window with the command already typed at a zsh prompt, in the step's folder, using your zsh settings. Nothing runs until you press Return there, and whether it succeeded comes back to the card. A line you change first runs as your own command and leaves the step waiting.",
+      "area": "cards",
+      "picture": {
+        "dark": "fill-in-iterm-dark.webp",
+        "light": "fill-in-iterm-light.webp",
+        "alt": "A terminal step's card for a darwin-rebuild command, with Fill in iTerm beside Run in Terminal and a line saying it fills the command in at an iTerm prompt without running it"
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

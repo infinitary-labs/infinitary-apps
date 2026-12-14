@@ -1110,11 +1110,16 @@
     <string name="cardRequiredActionTerminalClosed">Không có gì chạy: terminal đã đóng trước khi bạn nhấn Return.</string>
     <string name="cardRequiredActionTerminalCompletes">Bước này hoàn tất khi lệnh kết thúc với mã trạng thái 0.</string>
     <string name="cardRequiredActionTerminalDeclined">Không có gì chạy: đã gõ thứ khác trước khi nhấn Return.</string>
+    <string name="cardRequiredActionTerminalFill">Điền vào iTerm</string>
+    <string name="cardRequiredActionTerminalFillChanged">Một lệnh khác đã chạy trong iTerm trước lệnh của bước, nên bước vẫn đang chờ.</string>
+    <string name="cardRequiredActionTerminalFillWhere">Nhấn Điền vào iTerm trong cửa sổ Infinitary trên %1$s để đặt lệnh này vào dấu nhắc iTerm ở đó mà không chạy nó. Lệnh chỉ chạy khi bạn nhấn Return trong iTerm.</string>
+    <string name="cardRequiredActionTerminalFilling">Đang mở iTerm trên %1$s với lệnh được điền sẵn. Không có gì chạy cho đến khi bạn nhấn Return ở đó.</string>
     <string name="cardRequiredActionTerminalFolder">Trong thư mục %1$s</string>
     <string name="cardRequiredActionTerminalFolderEdits">Không có gì chạy: thư mục của bước này có thay đổi chưa commit.</string>
     <string name="cardRequiredActionTerminalFolderMissing">Không có gì chạy: thư mục của bước này không có trên %1$s.</string>
     <string name="cardRequiredActionTerminalFolderVersion">Không có gì chạy: thư mục của bước này ở phiên bản khác với phiên bản bước đã nêu.</string>
     <string name="cardRequiredActionTerminalIRanIt">Tôi đã chạy</string>
+    <string name="cardRequiredActionTerminalNoITerm">iTerm không mở trên %1$s. Hãy dùng Chạy trong Terminal, hoặc sao chép lệnh.</string>
     <string name="cardRequiredActionTerminalNoTerminal">Không có terminal nào mở trên %1$s. Hãy sao chép lệnh và tự chạy ở đó.</string>
     <string name="cardRequiredActionTerminalOlder">%1$s đang chạy Infinitary bản cũ, không mở được bước này. Hãy cập nhật, hoặc sao chép lệnh và chạy ở đó.</string>
     <string name="cardRequiredActionTerminalOpen">Bước này đã được mở trong terminal của bạn trên %1$s.</string>
@@ -7675,6 +7680,7 @@
     <string name="terminalStepClose">Kết quả đã gửi tới thẻ của bước. Nhấn Return để đóng cửa sổ này.</string>
     <string name="terminalStepCommand">Lệnh, đúng như sẽ chạy:</string>
     <string name="terminalStepExited">Xong. Mã trạng thái thoát:</string>
+    <string name="terminalStepFilled">Lệnh của bước nằm ở dấu nhắc bên dưới. Nhấn Return để chạy, hoặc đóng cửa sổ này để hủy.</string>
     <string name="terminalStepFolder">Thư mục: %1$s</string>
     <string name="terminalStepFolderEdits">Thư mục đó có thay đổi chưa commit, nên không có gì chạy.</string>
     <string name="terminalStepFolderMissing">Thư mục đó không có ở đây, nên không có gì chạy.</string>

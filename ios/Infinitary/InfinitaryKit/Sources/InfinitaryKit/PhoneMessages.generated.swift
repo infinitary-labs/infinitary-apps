@@ -1004,11 +1004,16 @@ public enum PhoneMessages {
     public static func `cardRequiredActionTerminalClosed`() -> String { PhoneWords.format("cardRequiredActionTerminalClosed", []) }
     public static func `cardRequiredActionTerminalCompletes`() -> String { PhoneWords.format("cardRequiredActionTerminalCompletes", []) }
     public static func `cardRequiredActionTerminalDeclined`() -> String { PhoneWords.format("cardRequiredActionTerminalDeclined", []) }
+    public static func `cardRequiredActionTerminalFill`() -> String { PhoneWords.format("cardRequiredActionTerminalFill", []) }
+    public static func `cardRequiredActionTerminalFillChanged`() -> String { PhoneWords.format("cardRequiredActionTerminalFillChanged", []) }
+    public static func `cardRequiredActionTerminalFillWhere`(`computers`: String) -> String { PhoneWords.format("cardRequiredActionTerminalFillWhere", [`computers`]) }
+    public static func `cardRequiredActionTerminalFilling`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionTerminalFilling", [`computer`]) }
     public static func `cardRequiredActionTerminalFolder`(`folder`: String) -> String { PhoneWords.format("cardRequiredActionTerminalFolder", [`folder`]) }
     public static func `cardRequiredActionTerminalFolderEdits`() -> String { PhoneWords.format("cardRequiredActionTerminalFolderEdits", []) }
     public static func `cardRequiredActionTerminalFolderMissing`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionTerminalFolderMissing", [`computer`]) }
     public static func `cardRequiredActionTerminalFolderVersion`() -> String { PhoneWords.format("cardRequiredActionTerminalFolderVersion", []) }
     public static func `cardRequiredActionTerminalIRanIt`() -> String { PhoneWords.format("cardRequiredActionTerminalIRanIt", []) }
+    public static func `cardRequiredActionTerminalNoITerm`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionTerminalNoITerm", [`computer`]) }
     public static func `cardRequiredActionTerminalNoTerminal`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionTerminalNoTerminal", [`computer`]) }
     public static func `cardRequiredActionTerminalOlder`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionTerminalOlder", [`computer`]) }
     public static func `cardRequiredActionTerminalOpen`(`computer`: String) -> String { PhoneWords.format("cardRequiredActionTerminalOpen", [`computer`]) }
@@ -7189,6 +7194,7 @@ public enum PhoneMessages {
     public static func `terminalStepClose`() -> String { PhoneWords.format("terminalStepClose", []) }
     public static func `terminalStepCommand`() -> String { PhoneWords.format("terminalStepCommand", []) }
     public static func `terminalStepExited`() -> String { PhoneWords.format("terminalStepExited", []) }
+    public static func `terminalStepFilled`() -> String { PhoneWords.format("terminalStepFilled", []) }
     public static func `terminalStepFolder`(`folder`: String) -> String { PhoneWords.format("terminalStepFolder", [`folder`]) }
     public static func `terminalStepFolderEdits`() -> String { PhoneWords.format("terminalStepFolderEdits", []) }
     public static func `terminalStepFolderMissing`() -> String { PhoneWords.format("terminalStepFolderMissing", []) }
@@ -8527,11 +8533,16 @@ extension PhoneWords {
         "cardRequiredActionTerminalClosed": [],
         "cardRequiredActionTerminalCompletes": [],
         "cardRequiredActionTerminalDeclined": [],
+        "cardRequiredActionTerminalFill": [],
+        "cardRequiredActionTerminalFillChanged": [],
+        "cardRequiredActionTerminalFillWhere": ["computers"],
+        "cardRequiredActionTerminalFilling": ["computer"],
         "cardRequiredActionTerminalFolder": ["folder"],
         "cardRequiredActionTerminalFolderEdits": [],
         "cardRequiredActionTerminalFolderMissing": ["computer"],
         "cardRequiredActionTerminalFolderVersion": [],
         "cardRequiredActionTerminalIRanIt": [],
+        "cardRequiredActionTerminalNoITerm": ["computer"],
         "cardRequiredActionTerminalNoTerminal": ["computer"],
         "cardRequiredActionTerminalOlder": ["computer"],
         "cardRequiredActionTerminalOpen": ["computer"],
@@ -14712,6 +14723,7 @@ extension PhoneWords {
         "terminalStepClose": [],
         "terminalStepCommand": [],
         "terminalStepExited": [],
+        "terminalStepFilled": [],
         "terminalStepFolder": ["folder"],
         "terminalStepFolderEdits": [],
         "terminalStepFolderMissing": [],

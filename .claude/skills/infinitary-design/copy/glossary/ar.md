@@ -173,6 +173,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | preset (keyboard) | الإعداد المسبق | |
 | priority: urgent / high / normal / low (a task's) | عاجلة / عالية / عادية / منخفضة | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | مشروع | Plural "مشاريع". |
+| prompt (a terminal's) | سطر الأوامر | Where a terminal waits for a command, as in Fill in iTerm. |
 | prompt (an automation's words) | الرسالة | What the first mate gets. |
 | prototype | تجربة أولية | "نموذج" names a model. |
 | provider | مزوّد | |

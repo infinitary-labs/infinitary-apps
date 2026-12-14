@@ -945,11 +945,16 @@
 "cardRequiredActionTerminalClosed" = "何も実行されませんでした。Return キーを押す前にターミナルが閉じられました。";
 "cardRequiredActionTerminalCompletes" = "コマンドが終了ステータス 0 で終わると、このステップは完了します。";
 "cardRequiredActionTerminalDeclined" = "何も実行されませんでした。Return キーの前に別の文字が入力されました。";
+"cardRequiredActionTerminalFill" = "iTerm に入力";
+"cardRequiredActionTerminalFillChanged" = "iTerm でステップのコマンドより先に別のコマンドが実行されたため、ステップはまだ待っています。";
+"cardRequiredActionTerminalFillWhere" = "%1$@ の Infinitary のウインドウで「iTerm に入力」を押すと、このコマンドを実行せずにそこの iTerm のプロンプトに入力します。iTerm で Return キーを押したときだけ実行されます。";
+"cardRequiredActionTerminalFilling" = "%1$@ で iTerm を開き、コマンドを入力しています。そこで Return キーを押すまで何も実行されません。";
 "cardRequiredActionTerminalFolder" = "フォルダー %1$@ で";
 "cardRequiredActionTerminalFolderEdits" = "何も実行されませんでした。このステップのフォルダーに未コミットの変更があります。";
 "cardRequiredActionTerminalFolderMissing" = "何も実行されませんでした。このステップのフォルダーが %1$@ にありません。";
 "cardRequiredActionTerminalFolderVersion" = "何も実行されませんでした。このステップのフォルダーが、ステップの指定とは別のバージョンです。";
 "cardRequiredActionTerminalIRanIt" = "実行しました";
+"cardRequiredActionTerminalNoITerm" = "%1$@ で iTerm が開きませんでした。「ターミナルで実行」を使うか、コマンドをコピーしてください。";
 "cardRequiredActionTerminalNoTerminal" = "%1$@ でターミナルが開きませんでした。コマンドをコピーして、そこで自分で実行してください。";
 "cardRequiredActionTerminalOlder" = "%1$@ の Infinitary は古く、このステップを開けません。アップデートするか、コマンドをコピーしてそこで実行してください。";
 "cardRequiredActionTerminalOpen" = "このステップはすでに %1$@ のターミナルで開いています。";
@@ -6940,6 +6945,7 @@
 "terminalStepClose" = "結果はステップのカードに送られました。このウインドウを閉じるには Return キーを押してください。";
 "terminalStepCommand" = "実行されるとおりのコマンド:";
 "terminalStepExited" = "完了。終了ステータス:";
+"terminalStepFilled" = "ステップのコマンドは下のプロンプトに入力されています。実行するには Return キーを押してください。キャンセルするにはこのウインドウを閉じてください。";
 "terminalStepFolder" = "フォルダー: %1$@";
 "terminalStepFolderEdits" = "そのフォルダーに未コミットの変更があるため、何も実行されませんでした。";
 "terminalStepFolderMissing" = "そのフォルダーがここにないため、何も実行されませんでした。";

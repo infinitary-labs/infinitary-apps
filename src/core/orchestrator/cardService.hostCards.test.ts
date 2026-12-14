@@ -21,7 +21,7 @@ import {
   moveLabel,
   PROVIDER_SIGN_IN_TITLE,
 } from "./hostCards";
-import { requiredActionCard } from "./requiredActionCard";
+import { REQUIRED_ACTION_TERMINAL_FILL, requiredActionCard } from "./requiredActionCard";
 
 /**
  * Guardrails for the cards the host itself puts up (INF-2625's plan,
@@ -682,6 +682,60 @@ describe("host cards", () => {
     // Presenting the shown generation again writes nothing.
     expect(cards.presentRequiredAction(row.id)).toBe(true);
     expect(offers()).toBe(1);
+    cards.dispose();
+  });
+  // The captain's ask for Fill in iTerm (docs/required-actions.md, "Fill in
+  // iTerm"): a step's card offers it only while one of its Macs fills it in,
+  // and the sweep revises a shown card as a computer connects or updates.
+  it("adds and removes Fill in iTerm on a shown step's card as its Mac starts or stops filling it in", () => {
+    const { tasks, make } = setup();
+    const cards = make();
+    let buildBoxFills = false;
+    tasks.delivery.terminalComputers.set(() => [
+      { id: "this-mac", name: "MacBook Pro", opens: true, fills: false },
+      { id: "dev-1", name: "Studio", opens: true, fills: buildBoxFills },
+    ]);
+    seedTask(tasks, { id: "dop209", title: "Install the signing helper", status: "completed" });
+    tasks.delivery.declareRequiredActions(
+      "dop209",
+      {
+        cardId: "card-dop209-1",
+        offerId: "offer-1",
+        actions: [
+          {
+            id: "install-helper",
+            target: "Studio",
+            title: "Install the signing helper on Studio",
+            consequence: "Until then Studio cannot sign the nightly build.",
+            instructions: ["Run the installer as an administrator."],
+            criterion: "The helper answers its version.",
+            prerequisites: [],
+            completion: { kind: "terminal" },
+            terminal: { command: "sudo ./install-helper.sh", on: ["this-mac", "dev-1"] },
+          },
+        ],
+      },
+      true,
+    );
+    const row = tasks.listOpen().find((task) => task.delivery?.captainAction);
+    if (!row) throw new Error("no required action");
+    expect(cards.presentRequiredAction(row.id)).toBe(true);
+    const cardId = tasks.get(row.id)?.delivery?.captainAction?.cardId ?? "";
+    const fill = () =>
+      cards.get(cardId)?.actions?.find((action) => action.id === REQUIRED_ACTION_TERMINAL_FILL);
+    expect(fill()).toBeUndefined();
+
+    buildBoxFills = true;
+    cards.refreshRequiredActionWaiters(row.id);
+    const effect = fill()?.effect;
+    expect(effect?.kind === "host" && JSON.parse(effect.arg ?? "")).toMatchObject({
+      on: ["dev-1"],
+      fill: true,
+    });
+
+    buildBoxFills = false;
+    cards.refreshRequiredActionWaiters(row.id);
+    expect(fill()).toBeUndefined();
     cards.dispose();
   });
 });

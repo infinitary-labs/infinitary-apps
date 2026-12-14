@@ -102,22 +102,8 @@ export function posixWrapper(input: WrapperInput): string {
     line("w_not_run", w.notRun),
     line("w_exited", w.exited),
     line("w_close", w.close),
-    `  finish() { printf '%s\\n' "$1" > "$dir/status.tmp" && mv -f "$dir/status.tmp" "$dir/status"; }`,
-    `  close_prompt() { printf '\\n%s' "$w_close"; IFS= read -r _ || true; }`,
-    `  trap 'finish "not-run closed"; exit 129' HUP`,
-    `  printf '%s\\n' "$$" > "$dir/pid"`,
-    `  printf '\\n%s\\n' "$w_from"`,
-    `  if [ -n "$folder" ]; then`,
-    `    printf '%s\\n' "$w_folder"`,
-    `    if ! cd "$folder" 2>/dev/null; then printf '%s\\n' "$w_folder_missing"; finish "not-run folder-missing"; close_prompt; return; fi`,
-    `    if [ -n "$version" ]; then`,
-    `      head=$(git rev-parse HEAD 2>/dev/null) || head=""`,
-    `      if [ "$head" != "$version" ]; then printf '%s %s\\n' "$w_folder_version" "$head"; finish "not-run folder-version $head"; close_prompt; return; fi`,
-    `      edits=$(git status --porcelain 2>/dev/null) || edits="unreadable"`,
-    `      if [ -n "$edits" ]; then printf '%s\\n' "$w_folder_edits"; finish "not-run folder-edits"; close_prompt; return; fi`,
-    `      printf '%s\\n' "$w_version"`,
-    "    fi",
-    "  fi",
+    ...posixOpening(),
+    ...posixFolderChecks(),
     `  printf '\\n%s\\n\\n' "$w_command"`,
     `  printf '%s\\n' "$command"`,
     `  printf '\\n%s ' "$w_press"`,
@@ -136,6 +122,45 @@ export function posixWrapper(input: WrapperInput): string {
     "infinitary_step; exit 0",
     "",
   ].join("\n");
+}
+
+/**
+ * The lines every `/bin/sh` script a step opens starts with, inside its
+ * function: `finish` writes the result by a rename, so the app never reads
+ * half of it; a hang-up before the command is a closed window; `pid` names
+ * the process the app watches; then the step's title.
+ */
+export function posixOpening(): string[] {
+  // i18n-exempt: shell code; every word a person reads comes from `words`.
+  return [
+    `  finish() { printf '%s\\n' "$1" > "$dir/status.tmp" && mv -f "$dir/status.tmp" "$dir/status"; }`,
+    `  close_prompt() { printf '\\n%s' "$w_close"; IFS= read -r _ || true; }`,
+    `  trap 'finish "not-run closed"; exit 129' HUP`,
+    `  printf '%s\\n' "$$" > "$dir/pid"`,
+    `  printf '\\n%s\\n' "$w_from"`,
+  ];
+}
+
+/**
+ * The folder checks, before anything is offered: a folder that is missing,
+ * at another commit than `version` or with uncommitted edits ends the script
+ * with its reason; a folder that passes is the working folder.
+ */
+export function posixFolderChecks(): string[] {
+  // i18n-exempt: shell code; every word a person reads comes from `words`.
+  return [
+    `  if [ -n "$folder" ]; then`,
+    `    printf '%s\\n' "$w_folder"`,
+    `    if ! cd "$folder" 2>/dev/null; then printf '%s\\n' "$w_folder_missing"; finish "not-run folder-missing"; close_prompt; return; fi`,
+    `    if [ -n "$version" ]; then`,
+    `      head=$(git rev-parse HEAD 2>/dev/null) || head=""`,
+    `      if [ "$head" != "$version" ]; then printf '%s %s\\n' "$w_folder_version" "$head"; finish "not-run folder-version $head"; close_prompt; return; fi`,
+    `      edits=$(git status --porcelain 2>/dev/null) || edits="unreadable"`,
+    `      if [ -n "$edits" ]; then printf '%s\\n' "$w_folder_edits"; finish "not-run folder-edits"; close_prompt; return; fi`,
+    `      printf '%s\\n' "$w_version"`,
+    "    fi",
+    "  fi",
+  ];
 }
 
 /**

@@ -188,6 +188,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | priority: urgent / high / normal / low (a task's) | Срочно / Высокий / Обычный / Низкий | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | проект | |
 | Projects (Settings section) | Проекты | |
+| prompt (a terminal's) | строка | Where a terminal waits for a command, as in Fill in iTerm. |
 | prompt (an automation's words) | сообщение | What the first mate gets; the plain word over "промпт". |
 | provider | провайдер | |
 | pull request | пул-реквест | Masculine, the word Russian developers use; "PR #N" stays in mono. |

@@ -2,6 +2,7 @@
   "terminalStepClose": "ذهبت النتيجة إلى بطاقة الخطوة. اضغط Return لإغلاق هذه النافذة.",
   "terminalStepCommand": "الأمر، تمامًا كما سيعمل:",
   "terminalStepExited": "تم. حالة الخروج:",
+  "terminalStepFilled": "أمر الخطوة مكتوب في سطر الأوامر أدناه. اضغط Return لتشغيله، أو أغلق هذه النافذة للإلغاء.",
   "terminalStepFolder": "المجلد: {folder}",
   "terminalStepFolderEdits": "في هذا المجلد تعديلات غير محفوظة، لذا لم يعمل شيء.",
   "terminalStepFolderMissing": "هذا المجلد غير موجود هنا، لذا لم يعمل شيء.",

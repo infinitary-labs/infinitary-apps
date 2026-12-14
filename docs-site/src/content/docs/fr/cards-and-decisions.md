@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "025ed1270e1337c3"
+    "141632acfb85ff3c"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartes et décisions
@@ -326,6 +326,8 @@ Dans la fenêtre d’Infinitary sur un ordinateur que l’étape nomme, **Exécu
 Votre terminal affiche à nouveau la commande et ne l’exécute que lorsque vous appuyez sur Retour ; fermer la fenêtre n’exécute rien.
 Son issue revient dans le fil de la carte avec la fin de sa sortie, et une étape terminée par la réussite de sa commande se termine d’elle-même.
 Dans une fenêtre sur un autre ordinateur, ou sur votre téléphone, la carte indique où appuyer sur **Exécuter dans Terminal**.
+Sur un Mac, **Remplir dans iTerm** ouvre une nouvelle fenêtre iTerm avec la commande déjà écrite à une invite zsh, dans le dossier de l’étape ; le zsh du Mac y démarre avec vos réglages zsh, quel que soit le shell que vous utilisez au quotidien.
+Rien ne s’exécute avant que vous y appuyiez sur Retour ; sa réussite revient dans le fil de la carte, et une ligne modifiée avant ne compte pas comme la commande de l’étape.
 
 ## Cartes passées {#past-cards}
 

@@ -945,11 +945,16 @@
 "cardRequiredActionTerminalClosed" = "Nothing ran: the terminal closed before you pressed Return.";
 "cardRequiredActionTerminalCompletes" = "The step completes when the command exits with status 0.";
 "cardRequiredActionTerminalDeclined" = "Nothing ran: something other than Return was typed first.";
+"cardRequiredActionTerminalFill" = "Fill in iTerm";
+"cardRequiredActionTerminalFillChanged" = "Another command ran in iTerm before the step's own, so the step still waits.";
+"cardRequiredActionTerminalFillWhere" = "Press Fill in iTerm in Infinitary's window on %1$@ to put this command at an iTerm prompt there without running it. It runs only when you press Return in iTerm.";
+"cardRequiredActionTerminalFilling" = "Opening iTerm on %1$@ with the command filled in. Nothing runs until you press Return there.";
 "cardRequiredActionTerminalFolder" = "In the folder %1$@";
 "cardRequiredActionTerminalFolderEdits" = "Nothing ran: the step's folder has uncommitted edits.";
 "cardRequiredActionTerminalFolderMissing" = "Nothing ran: the step's folder is not on %1$@.";
 "cardRequiredActionTerminalFolderVersion" = "Nothing ran: the step's folder is at another version than the step names.";
 "cardRequiredActionTerminalIRanIt" = "I ran it";
+"cardRequiredActionTerminalNoITerm" = "iTerm did not open on %1$@. Use Run in Terminal, or copy the command.";
 "cardRequiredActionTerminalNoTerminal" = "No terminal opened on %1$@. Copy the command and run it there yourself.";
 "cardRequiredActionTerminalOlder" = "%1$@ runs an older Infinitary that cannot open this step. Update it, or copy the command and run it there.";
 "cardRequiredActionTerminalOpen" = "This step is already open in your terminal on %1$@.";
@@ -6940,6 +6945,7 @@
 "terminalStepClose" = "Its result went to the step's card. Press Return to close this window.";
 "terminalStepCommand" = "The command, exactly as it will run:";
 "terminalStepExited" = "Done. Exit status:";
+"terminalStepFilled" = "The step's command is at the prompt below. Press Return to run it, or close this window to cancel.";
 "terminalStepFolder" = "Folder: %1$@";
 "terminalStepFolderEdits" = "That folder has uncommitted edits, so nothing ran.";
 "terminalStepFolderMissing" = "That folder is not here, so nothing ran.";

@@ -29,6 +29,8 @@ export type RequiredActionProvenance = {
   waitEnded?: (taskId: string) => { tag?: string; unmerged?: string[] };
   /** A computer's name by the id a terminal step names it with; absent, the card shows the id. */
   computerName?: (id: string) => string;
+  /** Whether a computer a terminal step names fills it in at an iTerm prompt; absent, none does. */
+  computerFills?: (id: string) => boolean;
   /**
    * The files on the version of the card a requirement's offer recorded, as the captain saw
    * them (docs/required-actions.md, "The step's own card"); absent or undefined, none.
@@ -51,6 +53,7 @@ export function requiredActionProvenance(
       };
     },
     computerName: (id) => tasks.delivery.terminalComputers.name(id),
+    computerFills: (id) => tasks.delivery.terminalComputers.fills(id),
     ...(cards
       ? {
           offerFiles: (offerId: string) => {
@@ -92,6 +95,7 @@ export function requiredActionCard(
   const site = crewBrowserSite(action);
   const ended = provenance?.waitEnded?.(taskId);
   const name = provenance?.computerName ?? ((id: string) => id);
+  const fillOn = terminal?.on.filter((id) => provenance?.computerFills?.(id)) ?? [];
   const files = stepFiles(action, provenance);
   return {
     id: action.cardId,
@@ -115,7 +119,7 @@ export function requiredActionCard(
       requirements
         .map(
           ({ action: entry, source, corrections }) =>
-            `<section><p>${e(entry.consequence)}</p>${entry.whyOnlyYou ? saidMark(said("cardWhyOnlyYou", { reason: entry.whyOnlyYou }), "p") : ""}<p>On ${e(entry.target)}</p><ol>${entry.instructions.map((instruction) => `<li>${e(instruction)}</li>`).join("")}</ol>${entry.terminal ? terminalBlock(entry.terminal, name) : ""}<p>Complete when: ${e(entry.criterion)}</p>${provenance ? provenanceLines(provenance.filedFrom(source), corrections ?? []) : ""}</section>`,
+            `<section><p>${e(entry.consequence)}</p>${entry.whyOnlyYou ? saidMark(said("cardWhyOnlyYou", { reason: entry.whyOnlyYou }), "p") : ""}<p>On ${e(entry.target)}</p><ol>${entry.instructions.map((instruction) => `<li>${e(instruction)}</li>`).join("")}</ol>${entry.terminal ? terminalBlock(entry.terminal, name, fillOn) : ""}<p>Complete when: ${e(entry.criterion)}</p>${provenance ? provenanceLines(provenance.filedFrom(source), corrections ?? []) : ""}</section>`,
         )
         .join("") +
       (provenance?.waitingOn?.(taskId) ?? [])
@@ -169,6 +173,26 @@ export function requiredActionCard(
             },
           ]
         : []),
+      // The same press for the step's Macs that fill it in at an iTerm prompt, unrun.
+      ...(fillOn.length
+        ? [
+            {
+              id: REQUIRED_ACTION_TERMINAL_FILL,
+              label: m.cardRequiredActionTerminalFill(),
+              variant: "secondary" as const,
+              effect: {
+                kind: "host" as const,
+                op: TERMINAL_STEP_OP,
+                arg: JSON.stringify({
+                  task: taskId,
+                  generation: action.generation,
+                  on: fillOn,
+                  fill: true,
+                } satisfies TerminalStepPress),
+              },
+            },
+          ]
+        : []),
       ...(ranCompletes
         ? []
         : manual
@@ -203,6 +227,7 @@ export function requiredActionCard(
 
 export const REQUIRED_ACTION_CREW_BROWSER = "crew-browser";
 export const REQUIRED_ACTION_TERMINAL = "run-in-terminal";
+export const REQUIRED_ACTION_TERMINAL_FILL = "fill-in-iterm";
 
 /** The step's terminal command: shared requirements of one step declare the same one. */
 export function terminalOf(action: CaptainAction | undefined): RequiredActionTerminal | undefined {
@@ -210,13 +235,15 @@ export function terminalOf(action: CaptainAction | undefined): RequiredActionTer
 }
 
 /**
- * The command whole, in mono, with Copy, then where Run in Terminal opens it
- * and the folder and version it runs in: every window shows this, so a
- * window that cannot open the terminal still carries the exact text.
+ * The command whole, in mono, with Copy, then where Run in Terminal opens it,
+ * where Fill in iTerm fills it in, and the folder and version it runs in:
+ * every window shows this, so a window that cannot open the terminal still
+ * carries the exact text.
  */
 function terminalBlock(
   terminal: NonNullable<RequiredAction["terminal"]>,
   name: (id: string) => string,
+  fillOn: readonly string[],
 ): string {
   const e = escapeCardText;
   const computers = terminal.on.map(name).join(", ");
@@ -227,6 +254,12 @@ function terminalBlock(
     saidMark(said("cardNoteCopy"), "button", 'type="button" data-inf-copy') +
     "</figure>" +
     saidMark(said("cardRequiredActionTerminalWhere", { computers }), "p") +
+    (fillOn.length
+      ? saidMark(
+          said("cardRequiredActionTerminalFillWhere", { computers: fillOn.map(name).join(", ") }),
+          "p",
+        )
+      : "") +
     (terminal.folder
       ? saidMark(said("cardRequiredActionTerminalFolder", { folder: terminal.folder }), "p")
       : "") +

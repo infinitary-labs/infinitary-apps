@@ -1,7 +1,11 @@
 import type { CaptainAction, RequiredAction } from "@shared/requiredActions";
 import { TERMINAL_STEP_OP } from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
-import { REQUIRED_ACTION_TERMINAL, requiredActionCard } from "./requiredActionCard";
+import {
+  REQUIRED_ACTION_TERMINAL,
+  REQUIRED_ACTION_TERMINAL_FILL,
+  requiredActionCard,
+} from "./requiredActionCard";
 
 // The #399 plan (docs/required-actions.md, "A step that runs in your
 // terminal"): a step's card draws its command whole in mono with Copy, the
@@ -90,5 +94,44 @@ describe("a terminal step's card", () => {
       [REQUIRED_ACTION_TERMINAL, false],
       ["confirm", true],
     ]);
+  });
+});
+
+// The captain's ask: a button on the card that opens iTerm and fills in the
+// command (docs/required-actions.md, "Fill in iTerm"), shown for the step's
+// computers that are Macs able to fill it in, never as the default.
+describe("Fill in iTerm on a terminal step's card", () => {
+  const filling = (fills: string[]) =>
+    requiredActionCard("task-1", step({ kind: "terminal" }), 10, {
+      filedFrom: () => "INF-1",
+      computerName: (id) => NAMES[id] ?? id,
+      computerFills: (id) => fills.includes(id),
+    });
+
+  it("offers Fill in iTerm beside Run in Terminal for the step's Macs that fill it in", () => {
+    const { actions, body } = filling(["dev-1"]);
+    const fill = actions.find((action) => action.id === REQUIRED_ACTION_TERMINAL_FILL);
+    expect(fill).toMatchObject({ label: "Fill in iTerm", variant: "secondary" });
+    expect(fill?.default).toBeUndefined();
+    expect(fill?.effect).toEqual({
+      kind: "host",
+      op: TERMINAL_STEP_OP,
+      arg: JSON.stringify({ task: "task-1", generation: 3, on: ["dev-1"], fill: true }),
+    });
+    expect(actions.map((action) => action.id)).toEqual([
+      "defer",
+      "failed",
+      REQUIRED_ACTION_TERMINAL,
+      REQUIRED_ACTION_TERMINAL_FILL,
+    ]);
+    expect(body).toContain(
+      "Press Fill in iTerm in Infinitary's window on Build box to put this command at an iTerm prompt there without running it. It runs only when you press Return in iTerm.",
+    );
+  });
+
+  it("offers no Fill in iTerm when none of the step's computers fills it in", () => {
+    const { actions, body } = filling([]);
+    expect(actions.map((action) => action.id)).not.toContain(REQUIRED_ACTION_TERMINAL_FILL);
+    expect(body).not.toContain("Fill in iTerm");
   });
 });

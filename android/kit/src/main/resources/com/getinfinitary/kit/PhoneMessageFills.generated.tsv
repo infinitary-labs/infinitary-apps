@@ -998,11 +998,16 @@ cardRequiredActionTagFound	tag
 cardRequiredActionTerminalClosed		
 cardRequiredActionTerminalCompletes		
 cardRequiredActionTerminalDeclined		
+cardRequiredActionTerminalFill		
+cardRequiredActionTerminalFillChanged		
+cardRequiredActionTerminalFillWhere	computers	
+cardRequiredActionTerminalFilling	computer	
 cardRequiredActionTerminalFolder	folder	
 cardRequiredActionTerminalFolderEdits		
 cardRequiredActionTerminalFolderMissing	computer	
 cardRequiredActionTerminalFolderVersion		
 cardRequiredActionTerminalIRanIt		
+cardRequiredActionTerminalNoITerm	computer	
 cardRequiredActionTerminalNoTerminal	computer	
 cardRequiredActionTerminalOlder	computer	
 cardRequiredActionTerminalOpen	computer	
@@ -7183,6 +7188,7 @@ taskWaitOnUpdate	on
 terminalStepClose		
 terminalStepCommand		
 terminalStepExited		
+terminalStepFilled		
 terminalStepFolder	folder	
 terminalStepFolderEdits		
 terminalStepFolderMissing		

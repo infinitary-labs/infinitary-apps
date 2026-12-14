@@ -1,12 +1,20 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { outputTail, type TerminalStepResult, type TerminalStepRun } from "@shared/terminalStep";
 import { getWorkDisplay, type WorkDisplay } from "../helper/workDisplay";
 import { hostEnv } from "../hostEnv";
+import {
+  FILL_COMMAND,
+  FILL_LAUNCHER,
+  FILL_ZDOTDIR,
+  type FillerWords,
+  posixFiller,
+  zshStartup,
+} from "./filler";
 import { posixWrapper, powershellWrapper, readStatus, type WrapperWords } from "./wrapper";
 
 /** The words the wrapper prints, from this computer's catalog. */
@@ -29,6 +37,16 @@ export function wrapperWords(
     close: m.terminalStepClose(),
   };
 }
+
+/** The words Fill in iTerm's window prints, from this computer's catalog. */
+export function fillerWords(
+  run: Pick<TerminalStepRun, "title" | "folder" | "version">,
+): FillerWords {
+  return { ...wrapperWords(run), filled: m.terminalStepFilled() };
+}
+
+/** iTerm's bundle id, which LaunchServices finds wherever iTerm is installed. */
+export const ITERM_BUNDLE = "com.googlecode.iterm2";
 
 /** A program and its arguments that open `file` in the person's own terminal. */
 export type OpenCommand = { program: string; args: string[] };
@@ -113,25 +131,46 @@ export type OpenerOptions = {
   pollMs?: number;
   /** How long a run may wait for the person before its outcome is unknown. */
   waitMs?: number;
+  /** How long iTerm may take to start Fill in iTerm's launcher (`START_MS`). */
+  startMs?: number;
   signal?: AbortSignal;
 };
 
 const DAY_MS = 86_400_000;
+/**
+ * An iTerm that has not started Fill in iTerm's launcher by now never will:
+ * it asks "OK to run" before it runs a file it was handed, and a person who
+ * cancels leaves nothing that ends.
+ */
+const START_MS = 600_000;
+/** How long a launch already under way has to name its process once its file is retired. */
+const RETIRE_GRACE_MS = 5_000;
 
 /**
  * Opens one step in the person's own terminal and waits for how it ended:
  * a fresh private folder holds the wrapper and, once the person acts, its
  * result; the folder goes once the result is read. Nothing here runs the
- * command: only the wrapper does, after the person's Return.
+ * command: only the wrapper does, after the person's Return, or for Fill in
+ * iTerm (`run.fill`), the person's own shell, when they press Return on it.
  */
 export async function runInTerminal(
   run: TerminalStepRun,
   options: OpenerOptions,
 ): Promise<TerminalStepResult> {
   const env = terminalEnv(hostEnv(), getWorkDisplay());
+  // Fill in iTerm is offered only for a Mac; any other computer has no iTerm to open.
+  if (run.fill && options.platform !== "darwin") return { status: "no-terminal" };
   const dir = await mkdtemp(join(tmpdir(), "infinitary-step-"));
   try {
     await chmod(dir, 0o700);
+    if (run.fill) {
+      const file = await writeFiller(dir, run);
+      const open = options.standIn
+        ? { program: options.standIn, args: [file] }
+        : { program: "/usr/bin/open", args: ["-b", ITERM_BUNDLE, file] };
+      if (!(await started(open, env))) return { status: "no-terminal" };
+      return await waitForResult(dir, options, file);
+    }
     const windows = options.platform === "win32";
     const file = join(dir, windows ? "step.ps1" : "step.command");
     const input = {
@@ -153,6 +192,30 @@ export async function runInTerminal(
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => undefined);
   }
+}
+
+/**
+ * Fill in iTerm's files in the private folder (docs/required-actions.md,
+ * "Fill in iTerm"): the command as data, the zsh startup folder and the
+ * launcher iTerm opens. Returns the launcher's path.
+ */
+async function writeFiller(dir: string, run: TerminalStepRun): Promise<string> {
+  const input = {
+    dir,
+    command: run.command,
+    ...(run.folder ? { folder: run.folder } : {}),
+    ...(run.version ? { version: run.version } : {}),
+    words: fillerWords(run),
+  };
+  const launcher = posixFiller(input);
+  await writeFile(join(dir, FILL_COMMAND), run.command, { mode: 0o600 });
+  const zdot = join(dir, FILL_ZDOTDIR);
+  await mkdir(zdot, { mode: 0o700 });
+  for (const [name, text] of Object.entries(zshStartup(input)))
+    await writeFile(join(zdot, name), text, { mode: 0o600 });
+  const file = join(dir, FILL_LAUNCHER);
+  await writeFile(file, launcher, { mode: 0o700 });
+  return file;
 }
 
 /**
@@ -184,12 +247,33 @@ function started(open: OpenCommand, env: NodeJS.ProcessEnv): Promise<boolean> {
   });
 }
 
-async function waitForResult(dir: string, options: OpenerOptions): Promise<TerminalStepResult> {
+/**
+ * Reads the private folder until the file the terminal was handed says how
+ * it ended. Fill in iTerm's launcher (`retire`), which iTerm starts only
+ * after its own "OK to run", is retired by a rename when it has not started
+ * within `startMs`, so a late OK finds nothing to run; a start already
+ * under way names its process within a moment and is waited for as usual.
+ * Run in Terminal's file waits for its start as long as for its result.
+ */
+async function waitForResult(
+  dir: string,
+  options: OpenerOptions,
+  retire?: string,
+): Promise<TerminalStepResult> {
   const deadline = Date.now() + (options.waitMs ?? DAY_MS);
   const poll = options.pollMs ?? 1_000;
+  const startBy = Date.now() + (options.startMs ?? START_MS);
+  let retired: number | undefined;
   while (Date.now() < deadline && !options.signal?.aborted) {
     const result = await readResult(dir);
     if (result) return result;
+    if (!existsSync(join(dir, "pid"))) {
+      if (retire && retired === undefined && Date.now() >= startBy) {
+        await rename(retire, `${retire}.retired`).catch(() => undefined);
+        retired = Date.now();
+      } else if (retired !== undefined && Date.now() >= retired + RETIRE_GRACE_MS)
+        return (await readResult(dir)) ?? { status: "not-run", reason: "closed" };
+    }
     if (await ended(dir)) {
       // The wrapper may have written its word just before it ended.
       const late = await readResult(dir);

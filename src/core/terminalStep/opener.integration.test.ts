@@ -149,4 +149,26 @@ describe.skipIf(process.platform === "win32")("opening a step in a terminal", ()
     expect(await result).toEqual({ status: "unknown" });
     await endGroup(group);
   });
+
+  // Review finding: the start deadline is Fill in iTerm's alone, so Run in
+  // Terminal keeps waiting for a terminal that starts its file late.
+  it("runs a step the terminal started late, as Run in Terminal always has", async () => {
+    const root = scratchDir("infinitary-terminal-opener-");
+    const mark = join(root, "ran");
+    const typed = join(root, "typed");
+    writeFileSync(typed, "\n");
+    // Opens nothing at once; the terminal starts the file a second later, past the start window, and Return follows.
+    const program = join(root, "open");
+    writeFileSync(
+      program,
+      `#!/bin/sh\n( sleep 1; SHELL=/bin/sh /bin/sh "$1" < '${typed}' > /dev/null 2>&1 ) &\n`,
+      { mode: 0o700 },
+    );
+    const result = await runInTerminal(
+      { ...RUN, command: `touch '${mark}'` },
+      { platform: process.platform, standIn: program, pollMs: 50, startMs: 200 },
+    );
+    expect(result).toMatchObject({ status: "ran", exit: 0 });
+    expect(existsSync(mark)).toBe(true);
+  });
 });

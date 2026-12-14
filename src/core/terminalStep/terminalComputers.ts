@@ -13,6 +13,11 @@ export class TerminalComputerList {
     this.computers = computers;
   }
 
+  /** Whether a computer is a Mac that fills a step in at an iTerm prompt now. */
+  fills(id: string): boolean {
+    return this.computers?.().find((computer) => computer.id === id)?.fills === true;
+  }
+
   /** A computer's name, or its id when the home no longer knows it. */
   name(id: string): string {
     return this.computers?.().find((computer) => computer.id === id)?.name ?? id;

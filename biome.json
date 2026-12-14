@@ -432,6 +432,7 @@
         "!src/core/placed/fseventsdRestart.integration.test.ts",
         "!src/core/terminalStep/wrapper.integration.test.ts",
         "!src/core/terminalStep/opener.integration.test.ts",
+        "!src/core/terminalStep/filler.integration.test.ts",
         "!src/core/placed/processResources.integration.test.ts",
         "!src/core/placed/computerNotices.integration.test.ts",
         "!src/core/placed/diskBrake.integration.test.ts",

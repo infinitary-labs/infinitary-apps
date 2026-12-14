@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "025ed1270e1337c3"
+    "141632acfb85ff3c"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Tarjetas y decisiones
@@ -326,6 +326,8 @@ En la ventana de Infinitary en un ordenador que nombra el paso, **Ejecutar en Te
 Tu terminal vuelve a mostrar el comando y solo lo ejecuta cuando pulsas Return; cerrar la ventana no ejecuta nada.
 Cómo terminó vuelve al hilo de la tarjeta con el final de su salida, y un paso que se completa cuando su comando tiene éxito se completa solo.
 En una ventana en otro ordenador, o en tu teléfono, la tarjeta dice dónde pulsar **Ejecutar en Terminal**.
+En un Mac, **Rellenar en iTerm** abre una ventana nueva de iTerm con el comando ya escrito en una línea de zsh, en la carpeta del paso; allí arranca el zsh del Mac con tu configuración de zsh, uses el shell que uses a diario.
+No se ejecuta nada hasta que pulsas Return allí; si salió bien vuelve al hilo de la tarjeta, y una línea que cambies antes no cuenta como el comando del paso.
 
 ## Tarjetas anteriores {#past-cards}
 

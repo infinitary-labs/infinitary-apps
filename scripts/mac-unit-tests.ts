@@ -20,6 +20,8 @@ export const MAC_UNIT_FILES = [
   "tests/install-clones.test.ts",
   // macOS's second path to every folder on its data volume (/System/Volumes/Data).
   "src/core/files/fileReach.test.ts",
+  // Fill in iTerm's shell is a Mac's own /bin/zsh, read under its /etc/zshrc in a pseudo-terminal.
+  "src/core/terminalStep/filler.integration.test.ts",
   // Real macOS tools: taskpolicy, nc, bundled git, and Mac remote commands.
   "src/core/utilityQos.test.ts",
   "src/core/jobs/jobManager.test.ts",

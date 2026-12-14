@@ -1272,11 +1272,16 @@
     <string name="cardRequiredActionTerminalClosed">Ничего не выполнено: терминал закрылся до того, как вы нажали Return.</string>
     <string name="cardRequiredActionTerminalCompletes">Шаг выполнен, когда команда завершится с кодом 0.</string>
     <string name="cardRequiredActionTerminalDeclined">Ничего не выполнено: сначала было введено что-то кроме Return.</string>
+    <string name="cardRequiredActionTerminalFill">Вставить в iTerm</string>
+    <string name="cardRequiredActionTerminalFillChanged">В iTerm сначала выполнилась другая команда, а не команда шага, поэтому шаг всё ещё ждёт.</string>
+    <string name="cardRequiredActionTerminalFillWhere">Нажмите «Вставить в iTerm» в окне Infinitary на компьютере %1$s, чтобы вставить эту команду в строку iTerm, не выполняя её. Она выполнится, только когда вы нажмёте Return в iTerm.</string>
+    <string name="cardRequiredActionTerminalFilling">Открываем iTerm на компьютере %1$s с уже вставленной командой. Ничего не выполнится, пока вы не нажмёте там Return.</string>
     <string name="cardRequiredActionTerminalFolder">В папке %1$s</string>
     <string name="cardRequiredActionTerminalFolderEdits">Ничего не выполнено: в папке шага есть незафиксированные правки.</string>
     <string name="cardRequiredActionTerminalFolderMissing">Ничего не выполнено: папки шага нет на компьютере %1$s.</string>
     <string name="cardRequiredActionTerminalFolderVersion">Ничего не выполнено: папка шага на другой версии, чем указана в шаге.</string>
     <string name="cardRequiredActionTerminalIRanIt">Команда выполнена</string>
+    <string name="cardRequiredActionTerminalNoITerm">iTerm не открылся на компьютере %1$s. Используйте «Выполнить в Терминале» или скопируйте команду.</string>
     <string name="cardRequiredActionTerminalNoTerminal">На компьютере %1$s не открылся терминал. Скопируйте команду и выполните её там сами.</string>
     <string name="cardRequiredActionTerminalOlder">На компьютере %1$s стоит старая версия Infinitary, которая не может открыть этот шаг. Обновите её или скопируйте команду и выполните её там.</string>
     <string name="cardRequiredActionTerminalOpen">Этот шаг уже открыт в вашем терминале на компьютере %1$s.</string>
@@ -8407,6 +8412,7 @@
     <string name="terminalStepClose">Результат отправлен на карточку шага. Нажмите Return, чтобы закрыть это окно.</string>
     <string name="terminalStepCommand">Команда — ровно так, как она выполнится:</string>
     <string name="terminalStepExited">Готово. Код завершения:</string>
+    <string name="terminalStepFilled">Команда шага стоит в строке ниже. Нажмите Return, чтобы выполнить, или закройте это окно, чтобы отменить.</string>
     <string name="terminalStepFolder">Папка: %1$s</string>
     <string name="terminalStepFolderEdits">В этой папке есть незафиксированные правки, поэтому ничего не выполнено.</string>
     <string name="terminalStepFolderMissing">Этой папки здесь нет, поэтому ничего не выполнено.</string>

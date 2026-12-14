@@ -2,6 +2,7 @@
   "terminalStepClose": "Kết quả đã gửi tới thẻ của bước. Nhấn Return để đóng cửa sổ này.",
   "terminalStepCommand": "Lệnh, đúng như sẽ chạy:",
   "terminalStepExited": "Xong. Mã trạng thái thoát:",
+  "terminalStepFilled": "Lệnh của bước nằm ở dấu nhắc bên dưới. Nhấn Return để chạy, hoặc đóng cửa sổ này để hủy.",
   "terminalStepFolder": "Thư mục: {folder}",
   "terminalStepFolderEdits": "Thư mục đó có thay đổi chưa commit, nên không có gì chạy.",
   "terminalStepFolderMissing": "Thư mục đó không có ở đây, nên không có gì chạy.",

@@ -135,7 +135,7 @@ The step's card shows the command whole, in mono, with Copy, then where to press
 Copy selects the command's own text and copies the selection, since a card's frame has no clipboard permission of its own.
 For completion `terminal` the card says the step completes when the command exits with status 0, and offers no confirmation button of its own.
 
-Run in Terminal shows only in a window in front of a computer the step names (`terminalStepFor`, `src/core/connection/terminalStepCompatibility.ts`):
+Run in Terminal, and Fill in iTerm ("Fill in iTerm" below), show only in a window in front of a computer the step names (`terminalStepFor`, `src/core/connection/terminalStepCompatibility.ts`):
 
 | Where the captain is | What the card offers | Why |
 | --- | --- | --- |
@@ -168,6 +168,25 @@ Any other outcome offers the step again, as It failed does; a non-zero exit and 
 A terminal that ends with no word of its own, such as a killed one or a window closed without a hang-up signal, reads as a closed window before Return and as unknown once the command started; the wrapper's process number and a mark it leaves before the command tell the two apart.
 A run whose result can no longer arrive, because the app restarted while it waited, is offered again at the next start with an unknown outcome.
 A wait the first mate puts on the step while its run is out, such as work it needs, a tag or an outside event, keeps the run on the step, and when the run ends with the wait still holding, the step waits as blocked and its card comes back once the wait clears (`TaskDeliveries.dropTerminalRun`).
+
+### Fill in iTerm
+
+A step's card also offers Fill in iTerm, beside Run in Terminal, for the step's computers that are Macs able to fill it in: the home when it is a Mac, and a paired Mac that runs work and lists the `terminal-step-fill` change (`TerminalComputerList.fills`, `src/shared/contract-changes/terminal-step-fill.md`).
+Its press carries `fill` and names only those computers, so a window shows it only in front of one of them, and the card names them where to press it; it is never the card's default.
+The sweep that redraws a shown step's body redraws its choices with it, so the button follows a Mac that connects, updates or goes away after the card went up (`CardRequiredActions.refreshRequiredActionWaiters`).
+The run goes as Run in Terminal's does, with `fill` on the run and the order.
+
+The opener writes the command as data, a private zsh startup folder and a launcher into the private folder, and hands the launcher to iTerm by its bundle id through `/usr/bin/open`, with no Apple Events or typed keys (`posixFiller`, `zshStartup`, `src/core/terminalStep/filler.ts`).
+Before it runs a file it was handed, iTerm asks its own "OK to run", which Infinitary cannot answer.
+A launcher iTerm has not started ten minutes after the press, such as one whose "OK to run" was cancelled, is renamed so a late OK finds nothing, and reads as a closed window unless its start was already under way; Run in Terminal's file has no such limit (`waitForResult`).
+The launcher prints the step's title, folder and version and refuses a folder that is not ready, as the wrapper does, then becomes the Mac's `/bin/zsh` as a login shell with the private startup folder in front of the person's.
+Each private startup file reads the person's own file of that name from where zsh would have read it, so the window holds their prompt, history, hooks and options, then the last one goes back to the step's folder and adds line editor hooks that fill the command in when the editor first starts and keep each line it accepts; each takes its hook's place and first calls the person's own widget there, whatever it returns, so the folder is checked and the line filled after their widgets run, and the line kept is the one their widgets sent.
+The person's own startup files and first prompt hooks may leave the folder or change it, so startup and again that first start go back to the step's folder and check its version and edits; a folder it cannot go back to or that no longer passes refuses as the launcher does, and the line stays empty.
+Nothing runs it but the person's Return: everything the editor accepted since the fill, each line a continuation prompt took included, is compared with the command, and only the unedited command, taken from a command's own start, counts as the step's.
+That run's exit status comes back as `ran` with no output, since the person's own shell keeps it, from the next prompt or, for a command that ends the shell itself, from `zshexit`, except status 1, which zsh also gives when a hang-up ends it, so that one reads as unknown; any other first input runs as the person's own and comes back as not the step's command (`declined`), which offers the step again and wakes no one.
+A window closed before Return reads as closed and one closed during the command as unknown, as for Run in Terminal; a Mac without iTerm reads as no terminal, and the thread says iTerm did not open.
+The thread says iTerm is opening when the press starts, and the result says how it went.
+After its first result the shell is the person's own: the hooks come out and nothing more is read from the private folder.
 
 ## Confirmation and deferral
 

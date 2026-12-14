@@ -945,11 +945,16 @@
 "cardRequiredActionTerminalClosed" = "Rien ne s’est exécuté : le terminal s’est fermé avant que vous appuyiez sur Retour.";
 "cardRequiredActionTerminalCompletes" = "L’étape est terminée quand la commande se termine avec le statut 0.";
 "cardRequiredActionTerminalDeclined" = "Rien ne s’est exécuté : autre chose que Retour a été tapé d’abord.";
+"cardRequiredActionTerminalFill" = "Remplir dans iTerm";
+"cardRequiredActionTerminalFillChanged" = "Une autre commande que celle de l’étape s’est exécutée d’abord dans iTerm, donc l’étape attend toujours.";
+"cardRequiredActionTerminalFillWhere" = "Choisissez Remplir dans iTerm dans la fenêtre d’Infinitary sur %1$@ pour écrire cette commande à une invite iTerm sans l’exécuter. Elle ne s’exécute que lorsque vous appuyez sur Retour dans iTerm.";
+"cardRequiredActionTerminalFilling" = "Ouverture d’iTerm sur %1$@ avec la commande déjà écrite. Rien ne s’exécute avant que vous y appuyiez sur Retour.";
 "cardRequiredActionTerminalFolder" = "Dans le dossier %1$@";
 "cardRequiredActionTerminalFolderEdits" = "Rien ne s’est exécuté : le dossier de l’étape contient des modifications non validées.";
 "cardRequiredActionTerminalFolderMissing" = "Rien ne s’est exécuté : le dossier de l’étape n’est pas sur %1$@.";
 "cardRequiredActionTerminalFolderVersion" = "Rien ne s’est exécuté : le dossier de l’étape est à une autre version que celle qu’elle indique.";
 "cardRequiredActionTerminalIRanIt" = "Je l’ai exécutée";
+"cardRequiredActionTerminalNoITerm" = "iTerm ne s’est pas ouvert sur %1$@. Utilisez Exécuter dans Terminal, ou copiez la commande.";
 "cardRequiredActionTerminalNoTerminal" = "Aucun terminal ne s’est ouvert sur %1$@. Copiez la commande et exécutez-la vous-même là-bas.";
 "cardRequiredActionTerminalOlder" = "%1$@ utilise une version plus ancienne d’Infinitary qui ne peut pas ouvrir cette étape. Mettez-la à jour, ou copiez la commande et exécutez-la là-bas.";
 "cardRequiredActionTerminalOpen" = "Cette étape est déjà ouverte dans votre terminal sur %1$@.";
@@ -6940,6 +6945,7 @@
 "terminalStepClose" = "Son résultat est allé sur la carte de l’étape. Appuyez sur Retour pour fermer cette fenêtre.";
 "terminalStepCommand" = "La commande, exactement telle qu’elle s’exécutera :";
 "terminalStepExited" = "Terminé. Statut de sortie :";
+"terminalStepFilled" = "La commande de l’étape est à l’invite ci-dessous. Appuyez sur Retour pour l’exécuter, ou fermez cette fenêtre pour annuler.";
 "terminalStepFolder" = "Dossier : %1$@";
 "terminalStepFolderEdits" = "Ce dossier contient des modifications non validées, donc rien ne s’est exécuté.";
 "terminalStepFolderMissing" = "Ce dossier n’est pas ici, donc rien ne s’est exécuté.";

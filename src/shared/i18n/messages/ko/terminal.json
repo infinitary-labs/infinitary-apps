@@ -2,6 +2,7 @@
   "terminalStepClose": "결과는 단계 카드로 보냈어요. 이 창을 닫으려면 Return 키를 누르세요.",
   "terminalStepCommand": "실행될 명령 그대로:",
   "terminalStepExited": "완료. 종료 상태:",
+  "terminalStepFilled": "단계의 명령이 아래 프롬프트에 입력되어 있어요. 실행하려면 Return 키를 누르고, 취소하려면 이 창을 닫으세요.",
   "terminalStepFolder": "폴더: {folder}",
   "terminalStepFolderEdits": "그 폴더에 커밋하지 않은 변경이 있어서 아무것도 실행되지 않았어요.",
   "terminalStepFolderMissing": "그 폴더가 여기 없어서 아무것도 실행되지 않았어요.",

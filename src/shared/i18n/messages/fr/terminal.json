@@ -2,6 +2,7 @@
   "terminalStepClose": "Son résultat est allé sur la carte de l’étape. Appuyez sur Retour pour fermer cette fenêtre.",
   "terminalStepCommand": "La commande, exactement telle qu’elle s’exécutera :",
   "terminalStepExited": "Terminé. Statut de sortie :",
+  "terminalStepFilled": "La commande de l’étape est à l’invite ci-dessous. Appuyez sur Retour pour l’exécuter, ou fermez cette fenêtre pour annuler.",
   "terminalStepFolder": "Dossier : {folder}",
   "terminalStepFolderEdits": "Ce dossier contient des modifications non validées, donc rien ne s’est exécuté.",
   "terminalStepFolderMissing": "Ce dossier n’est pas ici, donc rien ne s’est exécuté.",

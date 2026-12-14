@@ -1380,11 +1380,16 @@
     <string name="cardRequiredActionTerminalClosed">لم يعمل شيء: أُغلقت الطرفية قبل أن تضغط Return.</string>
     <string name="cardRequiredActionTerminalCompletes">تكتمل الخطوة عندما ينتهي الأمر بالحالة 0.</string>
     <string name="cardRequiredActionTerminalDeclined">لم يعمل شيء: كُتب شيء آخر غير Return أولًا.</string>
+    <string name="cardRequiredActionTerminalFill">تعبئة في iTerm</string>
+    <string name="cardRequiredActionTerminalFillChanged">عمل أمر آخر في iTerm قبل أمر الخطوة نفسه، لذا ما زالت الخطوة تنتظر.</string>
+    <string name="cardRequiredActionTerminalFillWhere">اضغط ‏«تعبئة في iTerm» في نافذة Infinitary على %1$s لوضع هذا الأمر في سطر أوامر iTerm هناك دون تشغيله. لا يعمل إلا عندما تضغط Return في iTerm.</string>
+    <string name="cardRequiredActionTerminalFilling">جارٍ فتح iTerm على %1$s مع كتابة الأمر فيه. لن يعمل شيء حتى تضغط Return هناك.</string>
     <string name="cardRequiredActionTerminalFolder">في المجلد %1$s</string>
     <string name="cardRequiredActionTerminalFolderEdits">لم يعمل شيء: في مجلد الخطوة تعديلات غير محفوظة.</string>
     <string name="cardRequiredActionTerminalFolderMissing">لم يعمل شيء: مجلد الخطوة غير موجود على %1$s.</string>
     <string name="cardRequiredActionTerminalFolderVersion">لم يعمل شيء: مجلد الخطوة على إصدار غير الذي تذكره الخطوة.</string>
     <string name="cardRequiredActionTerminalIRanIt">شغّلته</string>
+    <string name="cardRequiredActionTerminalNoITerm">لم يُفتح iTerm على %1$s. استخدم ‏«تشغيل في الطرفية»، أو انسخ الأمر.</string>
     <string name="cardRequiredActionTerminalNoTerminal">لم تُفتح طرفية على %1$s. انسخ الأمر وشغّله هناك بنفسك.</string>
     <string name="cardRequiredActionTerminalOlder">يعمل على %1$s إصدار أقدم من Infinitary لا يستطيع فتح هذه الخطوة. حدّثه، أو انسخ الأمر وشغّله هناك.</string>
     <string name="cardRequiredActionTerminalOpen">هذه الخطوة مفتوحة بالفعل في الطرفية على %1$s.</string>
@@ -8895,6 +8900,7 @@
     <string name="terminalStepClose">ذهبت النتيجة إلى بطاقة الخطوة. اضغط Return لإغلاق هذه النافذة.</string>
     <string name="terminalStepCommand">الأمر، تمامًا كما سيعمل:</string>
     <string name="terminalStepExited">تم. حالة الخروج:</string>
+    <string name="terminalStepFilled">أمر الخطوة مكتوب في سطر الأوامر أدناه. اضغط Return لتشغيله، أو أغلق هذه النافذة للإلغاء.</string>
     <string name="terminalStepFolder">المجلد: %1$s</string>
     <string name="terminalStepFolderEdits">في هذا المجلد تعديلات غير محفوظة، لذا لم يعمل شيء.</string>
     <string name="terminalStepFolderMissing">هذا المجلد غير موجود هنا، لذا لم يعمل شيء.</string>

@@ -945,11 +945,16 @@
 "cardRequiredActionTerminalClosed" = "Ничего не выполнено: терминал закрылся до того, как вы нажали Return.";
 "cardRequiredActionTerminalCompletes" = "Шаг выполнен, когда команда завершится с кодом 0.";
 "cardRequiredActionTerminalDeclined" = "Ничего не выполнено: сначала было введено что-то кроме Return.";
+"cardRequiredActionTerminalFill" = "Вставить в iTerm";
+"cardRequiredActionTerminalFillChanged" = "В iTerm сначала выполнилась другая команда, а не команда шага, поэтому шаг всё ещё ждёт.";
+"cardRequiredActionTerminalFillWhere" = "Нажмите «Вставить в iTerm» в окне Infinitary на компьютере %1$@, чтобы вставить эту команду в строку iTerm, не выполняя её. Она выполнится, только когда вы нажмёте Return в iTerm.";
+"cardRequiredActionTerminalFilling" = "Открываем iTerm на компьютере %1$@ с уже вставленной командой. Ничего не выполнится, пока вы не нажмёте там Return.";
 "cardRequiredActionTerminalFolder" = "В папке %1$@";
 "cardRequiredActionTerminalFolderEdits" = "Ничего не выполнено: в папке шага есть незафиксированные правки.";
 "cardRequiredActionTerminalFolderMissing" = "Ничего не выполнено: папки шага нет на компьютере %1$@.";
 "cardRequiredActionTerminalFolderVersion" = "Ничего не выполнено: папка шага на другой версии, чем указана в шаге.";
 "cardRequiredActionTerminalIRanIt" = "Команда выполнена";
+"cardRequiredActionTerminalNoITerm" = "iTerm не открылся на компьютере %1$@. Используйте «Выполнить в Терминале» или скопируйте команду.";
 "cardRequiredActionTerminalNoTerminal" = "На компьютере %1$@ не открылся терминал. Скопируйте команду и выполните её там сами.";
 "cardRequiredActionTerminalOlder" = "На компьютере %1$@ стоит старая версия Infinitary, которая не может открыть этот шаг. Обновите её или скопируйте команду и выполните её там.";
 "cardRequiredActionTerminalOpen" = "Этот шаг уже открыт в вашем терминале на компьютере %1$@.";
@@ -6940,6 +6945,7 @@
 "terminalStepClose" = "Результат отправлен на карточку шага. Нажмите Return, чтобы закрыть это окно.";
 "terminalStepCommand" = "Команда — ровно так, как она выполнится:";
 "terminalStepExited" = "Готово. Код завершения:";
+"terminalStepFilled" = "Команда шага стоит в строке ниже. Нажмите Return, чтобы выполнить, или закройте это окно, чтобы отменить.";
 "terminalStepFolder" = "Папка: %1$@";
 "terminalStepFolderEdits" = "В этой папке есть незафиксированные правки, поэтому ничего не выполнено.";
 "terminalStepFolderMissing" = "Этой папки здесь нет, поэтому ничего не выполнено.";

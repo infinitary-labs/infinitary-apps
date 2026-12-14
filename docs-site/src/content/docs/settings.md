@@ -94,7 +94,7 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
 - **Keep cards maximized** keeps every card maximized after you maximize one, until you restore one.
 - **Show views side by side on wide windows** is on by default and shows the card list, the card and the conversation as columns on a wide window.
 - **Crew model names** shows model names while your crewmates use only one orbit.
-- **Group crew animation by project** seats each project's crew together in the crew animation, whichever computer runs them.
+- **Group crew animation by project** seats each project's crew together in the crew animation, whichever computer runs them. Projects with a crewmate working come first, and keep that place for five minutes after it stops.
   It is off by default, and shows while you have two projects or more.
   Command search and your first mate can switch it too.
 - **Window wash**, on a Mac, sets how much of the theme color covers the blurred background.

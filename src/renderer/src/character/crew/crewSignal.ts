@@ -28,8 +28,30 @@ let shared: ComputerOrbits | null = null;
 
 /** The one orbit the home view paints. */
 export function crewOrbit(): ComputerOrbits {
-  if (!shared) shared = new ComputerOrbits(stageNow());
+  if (!shared) {
+    shared = new ComputerOrbits(stageNow(), Math.random, stageNow);
+    wakeForHolds(shared);
+  }
   return shared;
+}
+
+/** A reduced-motion still draws no further frames, so a project's hold ends on a timer. */
+function wakeForHolds(orbit: ComputerOrbits): void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const arm = () => {
+    clearTimeout(timer);
+    const end = orbit.holdEnd();
+    if (end === null) return;
+    // The stage clock can run slow, so an early wake arms again, never in a spin.
+    timer = setTimeout(
+      () => {
+        orbit.settleHolds();
+        arm();
+      },
+      Math.max(1000, end - stageNow()),
+    );
+  };
+  orbit.subscribe(arm);
 }
 
 /** How many crewmates are working now, on every computer: the ambient music's crew level. */

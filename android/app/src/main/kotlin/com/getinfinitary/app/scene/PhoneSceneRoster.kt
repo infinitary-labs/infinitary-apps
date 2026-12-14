@@ -23,6 +23,7 @@ class PhoneSceneRoster(
     seats: Map<String, SeatBook>? = null,
     grouping: String = "computer",
     focus: String? = null,
+    projectsHeld: Set<String> = emptySet(),
 ) {
     /**
      * Keeps prepared geometry outside the render loop and remembers only programs actually seen running. Read it from one
@@ -36,21 +37,24 @@ class PhoneSceneRoster(
         private var key: Key? = null
         private var value: PhoneSceneRoster? = null
         private var retained: Map<String, Set<String>> = emptyMap()
+        private var holds = PhoneCrewGroups.Holds()
 
+        /** `now` is in seconds, the clock a held project's five minutes run on. */
         fun read(
             board: SceneBoard?, presence: List<PhoneComputerPresence>, homeName: String, inReach: Boolean, generation: Int, revision: Int,
-            grouping: String = "computer", focus: String? = null,
+            grouping: String = "computer", focus: String? = null, now: Double = System.currentTimeMillis() / 1000.0,
         ): PhoneSceneRoster {
             val next = Key(revision, generation, presence, homeName, inReach, grouping, focus)
             val had = value
-            if (key == next && had != null) return had
-            // Programs are remembered by the group their parts ran in, so a new grouping remembers afresh.
-            if (key?.generation != generation || key?.grouping != grouping) retained = emptyMap()
+            if (key == next && had != null && (holds.next?.let { it > now } ?: true)) return had
+            // Programs are remembered by the group their parts ran in, so a new grouping remembers afresh; holds too.
+            if (key?.generation != generation || key?.grouping != grouping) { retained = emptyMap(); holds = PhoneCrewGroups.Holds() }
             val tasks = board?.tasks.orEmpty()
             val roots = tasks.filter { it.program == true && (it.status == "active" || it.status == "open") }.map { it.id }.toSet()
             retained = retained.filterKeys { it in roots }
             val crew = tasks.filter { it.kind == "work" && it.status == "active" && it.program != true }
-            val grouped = PhoneCrewGroups.read(board, crew, presence, grouping, focus)
+            if (grouping == "project") holds.settle(PhoneCrewGroups.working(board, crew, presence), now)
+            val grouped = PhoneCrewGroups.read(board, crew, presence, grouping, focus, holds.projects)
             // A program with live parts draws where they run now, and only there, as the desktop's routePrograms: a focus
             // or a finished project can move them between a project's group and the first mate's ring. One with none
             // keeps where its parts last ran.
@@ -70,7 +74,8 @@ class PhoneSceneRoster(
             }
             // Seats are remembered from the last read of a real board, as the desktop remembers them; a new scene seats everyone afresh.
             val books = if (key?.generation == generation && key?.grouping == grouping && (had?.sequence ?: -1) >= 0) had?.books else null
-            val roster = PhoneSceneRoster(board, presence, homeName, inReach, generation, drawn, books, grouping, focus)
+            val roster = PhoneSceneRoster(board, presence, homeName, inReach, generation, drawn, books, grouping, focus, holds.projects)
+            roster.holdEnd = holds.next
             if (had != null && key?.generation == generation) {
                 // Keep the panned extent while work departs; a removal must not clip its flight or move the viewport.
                 val left = max(roster.homeX, had.homeX); val right = max(roster.width - roster.homeX, had.width - had.homeX)
@@ -180,6 +185,9 @@ class PhoneSceneRoster(
      */
     val groups: Map<String, String>
     val byProject get() = groups.isNotEmpty()
+
+    /** When the next held project leaves the front, so the scene reads again then; null while none is held. */
+    var holdEnd: Double? = null
     val computers: List<Computer>
     var width: Double
     var height: Double
@@ -191,7 +199,7 @@ class PhoneSceneRoster(
     init {
         val all = allTasks
         val programs = all.filter { it.program == true && (it.status == "active" || it.status == "open") }
-        val plan = PhoneCrewGroups.read(board, tasks, presence, grouping, focus)
+        val plan = PhoneCrewGroups.read(board, tasks, presence, grouping, focus, projectsHeld)
         val planGroups = plan?.second.orEmpty()
         groups = planGroups
         val groupOf = { task: SceneTask -> planGroups[task.id] ?: computerID(task) }
@@ -200,7 +208,7 @@ class PhoneSceneRoster(
         // The fixed stars, as the desktop's pinnedCrewOf reads them: the Tasks list's own Pinned rows, in its order.
         val pinnedOrder = board?.pinnedOrder.orEmpty()
         val held = grouped.keys + retainedPrograms.values.flatten()
-        // Grouped by project, as the desktop's: home, each project group in the board's order, then each away computer.
+        // Grouped by project, as the desktop's: home, each working or held project's group, each other one, then each away computer.
         val projectGroups = plan?.first?.groups.orEmpty().map { it.id }.filter { it in held }
         val ids = listOf("home") + projectGroups + held.filter { it != "home" && it !in projectGroups }.sorted()
         val groupNames = HashMap<String, String>(); for (g in plan?.first?.groups.orEmpty()) groupNames.putIfAbsent(g.id, g.name)

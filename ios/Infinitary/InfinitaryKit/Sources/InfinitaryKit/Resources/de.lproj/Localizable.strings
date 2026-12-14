@@ -1032,6 +1032,13 @@
 "cardStandingStripLead" = "%1$@ bittet deinen ersten Offizier außerdem, dies als dauerhafte Vorgabe für dieses Projekt zu behalten";
 "cardStandingStripNote" = "Spätere Schreibvorgänge, die es abdeckt, gehen ohne Rückfrage raus. Bitte deinen ersten Offizier, es zurückzunehmen.";
 "cardStandingYes" = "Ja, und dauerhaft erlauben";
+"cardStuckTurnBacklog" = "In den Backlog";
+"cardStuckTurnCalls" = "Die App hat kein Ergebnis erhalten von: %1$@.";
+"cardStuckTurnChoices" = "Unterbrechen und anstoßen hält den Durchgang an und sagt ihm, er soll fertig werden oder sagen, was im Weg steht. In den Backlog verschiebt ihn mit erhaltener Arbeit, bis du ihn startest. Verwerfen beendet ihn und wirft seine Arbeit weg. Für alles andere antworte hier.";
+"cardStuckTurnDiscard" = "Verwerfen";
+"cardStuckTurnInterrupt" = "Unterbrechen und anstoßen";
+"cardStuckTurnOpening" = "Sein Durchgang läuft noch, hat aber seit %1$@ keine Ereignisse erzeugt. Dein erster Offizier wurde informiert, und seitdem hat nichts ihn in Gang gebracht.";
+"cardStuckTurnTitle" = "%2$@ hat seit %1$@ keine Ereignisse mehr";
 "cardTabStripLabel" = "Aufgabenkarte";
 "cardThreadAddFiles" = "Dateien zu dieser Antwort hinzufügen";
 "cardThreadCard" = "Karte";

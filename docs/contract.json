@@ -15257,6 +15257,63 @@
                                           "taskId": {
                                             "type": "string",
                                             "minLength": 1
+                                          },
+                                          "work": {
+                                            "type": "object",
+                                            "properties": {
+                                              "programs": {
+                                                "maxItems": 8,
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 64
+                                                }
+                                              },
+                                              "cpuCores": {
+                                                "type": "number",
+                                                "minimum": 0
+                                              },
+                                              "windowMs": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 600000
+                                              },
+                                              "quietMs": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              "lastEnded": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "name": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 64
+                                                  },
+                                                  "agoMs": {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 9007199254740991
+                                                  },
+                                                  "livedMs": {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 9007199254740991
+                                                  }
+                                                },
+                                                "required": [
+                                                  "name",
+                                                  "agoMs",
+                                                  "livedMs"
+                                                ]
+                                              }
+                                            },
+                                            "required": [
+                                              "programs",
+                                              "windowMs"
+                                            ]
                                           }
                                         },
                                         "required": [
@@ -33884,6 +33941,7 @@
                               "add-project",
                               "decline-project",
                               "continue-task",
+                              "interrupt-nudge-task",
                               "backlog-task",
                               "move-task",
                               "switch-claude-account",
@@ -35676,6 +35734,7 @@
                                 "add-project",
                                 "decline-project",
                                 "continue-task",
+                                "interrupt-nudge-task",
                                 "backlog-task",
                                 "move-task",
                                 "switch-claude-account",
@@ -83518,6 +83577,63 @@
                                               "taskId": {
                                                 "type": "string",
                                                 "minLength": 1
+                                              },
+                                              "work": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "programs": {
+                                                    "maxItems": 8,
+                                                    "type": "array",
+                                                    "items": {
+                                                      "type": "string",
+                                                      "minLength": 1,
+                                                      "maxLength": 64
+                                                    }
+                                                  },
+                                                  "cpuCores": {
+                                                    "type": "number",
+                                                    "minimum": 0
+                                                  },
+                                                  "windowMs": {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 600000
+                                                  },
+                                                  "quietMs": {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 9007199254740991
+                                                  },
+                                                  "lastEnded": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                      "name": {
+                                                        "type": "string",
+                                                        "minLength": 1,
+                                                        "maxLength": 64
+                                                      },
+                                                      "agoMs": {
+                                                        "type": "integer",
+                                                        "minimum": 0,
+                                                        "maximum": 9007199254740991
+                                                      },
+                                                      "livedMs": {
+                                                        "type": "integer",
+                                                        "minimum": 0,
+                                                        "maximum": 9007199254740991
+                                                      }
+                                                    },
+                                                    "required": [
+                                                      "name",
+                                                      "agoMs",
+                                                      "livedMs"
+                                                    ]
+                                                  }
+                                                },
+                                                "required": [
+                                                  "programs",
+                                                  "windowMs"
+                                                ]
                                               }
                                             },
                                             "required": [
@@ -138143,6 +138259,7 @@
                                     "add-project",
                                     "decline-project",
                                     "continue-task",
+                                    "interrupt-nudge-task",
                                     "backlog-task",
                                     "move-task",
                                     "switch-claude-account",
@@ -149327,6 +149444,9 @@
                                 },
                                 "toolName": {
                                   "type": "string"
+                                },
+                                "command": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -156420,6 +156540,9 @@
               },
               "toolName": {
                 "type": "string"
+              },
+              "command": {
+                "type": "string"
               }
             },
             "required": [
@@ -160233,6 +160356,7 @@
                               "add-project",
                               "decline-project",
                               "continue-task",
+                              "interrupt-nudge-task",
                               "backlog-task",
                               "move-task",
                               "switch-claude-account",
@@ -173332,6 +173456,63 @@
                                           "taskId": {
                                             "type": "string",
                                             "minLength": 1
+                                          },
+                                          "work": {
+                                            "type": "object",
+                                            "properties": {
+                                              "programs": {
+                                                "maxItems": 8,
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string",
+                                                  "minLength": 1,
+                                                  "maxLength": 64
+                                                }
+                                              },
+                                              "cpuCores": {
+                                                "type": "number",
+                                                "minimum": 0
+                                              },
+                                              "windowMs": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 600000
+                                              },
+                                              "quietMs": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              "lastEnded": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "name": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "maxLength": 64
+                                                  },
+                                                  "agoMs": {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 9007199254740991
+                                                  },
+                                                  "livedMs": {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 9007199254740991
+                                                  }
+                                                },
+                                                "required": [
+                                                  "name",
+                                                  "agoMs",
+                                                  "livedMs"
+                                                ]
+                                              }
+                                            },
+                                            "required": [
+                                              "programs",
+                                              "windowMs"
+                                            ]
                                           }
                                         },
                                         "required": [
@@ -196591,6 +196772,63 @@
                               "taskId": {
                                 "type": "string",
                                 "minLength": 1
+                              },
+                              "work": {
+                                "type": "object",
+                                "properties": {
+                                  "programs": {
+                                    "maxItems": 8,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    }
+                                  },
+                                  "cpuCores": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "windowMs": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 600000
+                                  },
+                                  "quietMs": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "lastEnded": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64
+                                      },
+                                      "agoMs": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "livedMs": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "name",
+                                      "agoMs",
+                                      "livedMs"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "programs",
+                                  "windowMs"
+                                ]
                               }
                             },
                             "required": [

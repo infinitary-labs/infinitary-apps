@@ -1218,6 +1218,13 @@
     <string name="cardStandingStripLead">%1$sを押すと、この内容をこのプロジェクトの方針として保持するよう一等航海士にも依頼します</string>
     <string name="cardStandingStripNote">これに該当する今後の書き込みは確認なしで送信されます。取り消すには一等航海士に伝えてください。</string>
     <string name="cardStandingYes">はい、今後も許可する</string>
+    <string name="cardStuckTurnBacklog">バックログへ戻す</string>
+    <string name="cardStuckTurnCalls">アプリは次の呼び出しの結果を受け取っていません: %1$s。</string>
+    <string name="cardStuckTurnChoices">「中断して促す」はターンを止め、終わらせるか妨げを伝えるよう指示します。「バックログへ戻す」は作業を残したまま、開始するまで保留します。「破棄」は終了して作業を捨てます。それ以外はここに返信してください。</string>
+    <string name="cardStuckTurnDiscard">破棄</string>
+    <string name="cardStuckTurnInterrupt">中断して促す</string>
+    <string name="cardStuckTurnOpening">ターンはまだ実行中ですが、%1$s の間イベントがありません。一等航海士には知らせてあり、その後も動いていません。</string>
+    <string name="cardStuckTurnTitle">%2$s は %1$s の間イベントがありません</string>
     <string name="cardTabStripLabel">タスクカード</string>
     <string name="cardThreadAddFiles">この返信にファイルを追加</string>
     <string name="cardThreadCard">カード</string>

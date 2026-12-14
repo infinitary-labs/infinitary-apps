@@ -114,7 +114,7 @@ describe("CrewSupervisor", () => {
 
     const quiet = ops.find((line) => line.includes("may be stuck"));
     expect(quiet).toContain(
-      `It is inside bash since ${new Date(start).toISOString().slice(0, 16)}`,
+      `no result from bash since ${new Date(start).toISOString().slice(0, 16)}`,
     );
     expect(quiet).toContain("1 steer handed over since");
     expect(
@@ -122,19 +122,19 @@ describe("CrewSupervisor", () => {
         .timeline(taskId)
         .some(
           (event) =>
-            event.text?.includes("may be stuck; inside bash for") &&
+            event.text?.includes("may be stuck; no result from bash for") &&
             event.text.includes("1 steer unread"),
         ),
     ).toBe(true);
     expect(supervisor.facts.crewStatus(taskId)[0]?.waiting).toMatch(
-      /^inside bash .*; 1 steer unread /,
+      /^no result from bash .*; 1 steer unread /,
     );
     expect(ops.some((line) => line.includes("still unread"))).toBe(false);
     supervisor.watch.checkQuietTasks(start + 2 * QUIET_CARD_MS + 120_000);
     await tick();
     const unread = ops.filter((line) => line.includes("still unread after two quiet checks"));
     expect(unread).toHaveLength(1);
-    expect(unread[0]).toContain("It waits behind bash since");
+    expect(unread[0]).toContain("Its open calls: no result from bash since");
     supervisor.watch.checkQuietTasks(start + 3 * QUIET_CARD_MS + 180_000);
     await tick();
     expect(ops.filter((line) => line.includes("still unread after two quiet checks"))).toHaveLength(
@@ -142,9 +142,34 @@ describe("CrewSupervisor", () => {
     );
   });
 
+  // A call that already returned is not listed, so the note and the crew
+  // status answer carry no call words.
+  it("names no call for a quiet turn whose only call already ended", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor, tasks } = setup(crewmate);
+    const { taskId } = await supervisor.intake.commission({
+      title: "Run the phone tests",
+      intent: intentOf("run the phone tests"),
+    });
+    await tick();
+    const start = Date.now();
+    crewmate.emit({ type: "tool_start", taskId, callId: "call-1", toolName: "bash" });
+    crewmate.emit({ type: "tool_end", taskId, callId: "call-1", toolName: "bash", isError: false });
+
+    supervisor.watch.checkQuietTasks(start + QUIET_CARD_MS + 60_000);
+    await tick();
+
+    const notes = tasks.timeline(taskId).map((event) => event.text ?? "");
+    expect(notes.at(-1)).toBe("quiet for 21 minutes; may be stuck");
+    expect(notes.some((text) => text.includes("no result from"))).toBe(false);
+    expect(supervisor.facts.crewStatus(taskId)[0]?.waiting).toBeUndefined();
+  });
+
   // INF-2603, the captain's answer "Keep it for the 20-minute alert; the
-  // two-hour wake fires anyway, naming the job and any open call".
-  it("keeps a running job's silence for the quiet alert, and wakes at two hours naming the job and the open call (INF-2603)", async () => {
+  // two-hour wake fires anyway, naming the job and any open call"; the
+  // stuck-turn ladder folded that wake in: past two hours a job no longer
+  // silences the quiet wake, which names the open call.
+  it("keeps a running job's silence for the quiet alert, and wakes past two hours naming the open call (INF-2603)", async () => {
     const crewmate = fakeCrewmate();
     const jobStart = Date.now();
     const { supervisor, ops } = setup(crewmate, {
@@ -164,12 +189,9 @@ describe("CrewSupervisor", () => {
 
     supervisor.watch.checkQuietTasks(jobStart + 125 * 60_000);
     await tick();
-    const long = ops.find((line) => line.includes("has been on one turn for"));
-    expect(long).toContain(
-      `Its background job runs since ${new Date(jobStart).toISOString()}: pnpm test:phone.`,
-    );
-    expect(long).toContain("It is inside Agent since");
-    expect(ops.some((line) => line.includes("may be stuck"))).toBe(false);
+    const quiet = ops.filter((line) => line.includes("may be stuck"));
+    expect(quiet).toHaveLength(1);
+    expect(quiet[0]).toContain("no result from Agent since");
   });
 });
 
@@ -291,7 +313,7 @@ describe("the quiet-crewmate watchdog (P4)", () => {
     expect(ops.some((line) => line.includes("may be stuck"))).toBe(false);
   });
 
-  it("escalates the wall-clock bound once, as a wake, after the quiet wake", async () => {
+  it("repeats the quiet wake once when nothing followed it, never as a separate two-hour wake", async () => {
     const crewmate = fakeCrewmate();
     const { supervisor, cards, ops } = setup(crewmate);
     const { taskId } = await supervisor.intake.commission({
@@ -306,11 +328,12 @@ describe("the quiet-crewmate watchdog (P4)", () => {
     supervisor.watch.checkQuietTasks(start + 122 * MIN);
     await tick();
     expect(cards()).toEqual([]);
-    const hours = ops.filter((line) => line.includes("hours"));
-    expect(hours).toHaveLength(1);
-    expect(hours[0]).toContain(
-      `[fm-op] crewmate 1 on task ${taskId} "Marathon" has been on one turn for`,
+    const stuck = ops.filter((line) => line.includes("may be stuck"));
+    expect(stuck).toHaveLength(2);
+    expect(stuck[1]).toContain(
+      `[fm-op] crewmate 1 on task ${taskId} "Marathon" has produced no events`,
     );
+    expect(stuck[1]).toContain("repeats the wake");
   });
 });
 
@@ -747,7 +770,7 @@ describe("the served text of every remaining wake (the typed envelope, P3)", () 
     ]);
   });
 
-  it("the quiet watchdog and the wall-clock bound", async () => {
+  it("the quiet watchdog and its repeat", async () => {
     const crewmate = fakeCrewmate();
     const { supervisor, ops } = setup(crewmate);
     const { taskId } = await supervisor.intake.commission({
@@ -761,7 +784,7 @@ describe("the served text of every remaining wake (the typed envelope, P3)", () 
     await tick();
     expect(ops).toEqual([
       `[fm-op] crewmate 1 on task ${taskId} "Marathon" has produced no events for 21 minutes; it may be stuck. You can steer or interrupt it.`,
-      `[fm-op] crewmate 1 on task ${taskId} "Marathon" has been on one turn for 2.1 hours.`,
+      `[fm-op] crewmate 1 on task ${taskId} "Marathon" has produced no events for 125 minutes; it may be stuck. This repeats the wake sent thirty minutes ago, which nothing you did followed: no steer, interrupt or hold. If it goes on, a stall card goes to the captain thirty minutes from now. You can steer or interrupt it.`,
     ]);
   });
 
@@ -1018,12 +1041,12 @@ describe("the served text of every remaining wake (the typed envelope, P3)", () 
       "task-failed",
       "dead-gate",
       "quiet",
-      "long-turn",
     ]);
     expect(payloads.every((payload) => !("text" in payload))).toBe(true);
     // The dead wait built again, as the tick builds it, is not new information.
     await supervisor.watch.sweepGates(Date.now());
-    expect(inbox.allFor(FIRSTMATE_RECIPIENT)).toHaveLength(4);
+    // The first quiet wake has not been handed to the first mate, so the ladder's repeat waits.
+    expect(inbox.allFor(FIRSTMATE_RECIPIENT)).toHaveLength(3);
   });
 
   it("a crewmate's lane holds the host's steers as typed facts until its turn ends", async () => {

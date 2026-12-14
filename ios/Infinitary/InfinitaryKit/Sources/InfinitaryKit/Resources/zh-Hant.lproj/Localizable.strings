@@ -1032,6 +1032,13 @@
 "cardStandingStripLead" = "%1$@還會請你的大副把這句話保存為此專案的長期指引";
 "cardStandingStripNote" = "之後它涵蓋的寫入會直接送出，不再問你。要收回，請告訴你的大副。";
 "cardStandingYes" = "同意，並長期有效";
+"cardStuckTurnBacklog" = "移回待辦清單";
+"cardStuckTurnCalls" = "應用程式尚未收到以下呼叫的結果：%1$@。";
+"cardStuckTurnChoices" = "「中斷並提醒」會停止這一輪，並請它完成或說明阻礙。「移回待辦清單」會保留其工作並擱置，直到你再次啟動。「捨棄」會結束它並丟掉其工作。其他情況請在此回覆。";
+"cardStuckTurnDiscard" = "捨棄";
+"cardStuckTurnInterrupt" = "中斷並提醒";
+"cardStuckTurnOpening" = "這一輪仍在執行，但已有 %1$@ 沒有產生事件。已通知你的大副，此後仍沒有任何進展。";
+"cardStuckTurnTitle" = "%2$@ 已有 %1$@ 沒有任何事件";
 "cardTabStripLabel" = "任務卡片";
 "cardThreadAddFiles" = "在這則回覆加入檔案";
 "cardThreadCard" = "卡片";

@@ -39323,6 +39323,227 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Yes, and make it standing`;
   }
+  function cardStuckTurnBacklog() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العودة إلى قائمة المهام المؤجلة`;
+      case "de":
+        return `In den Backlog`;
+      case "es":
+        return `Volver a pendientes`;
+      case "fr":
+        return `Remettre en réserve`;
+      case "ja":
+        return `バックログへ戻す`;
+      case "ko":
+        return `백로그로 보내기`;
+      case "pt-BR":
+        return `Voltar para o backlog`;
+      case "ru":
+        return `Вернуть в бэклог`;
+      case "vi":
+        return `Đưa về kho chờ`;
+      case "zh-Hans":
+        return `移回待办列表`;
+      case "zh-Hant":
+        return `移回待辦清單`;
+      case "en-XA":
+        return `[Ɓáçķ ţö ƀáçķļöĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Back to backlog‬`;
+    }
+    return `Back to backlog`;
+  }
+  function cardStuckTurnCalls(input2) {
+    const calls = input2.calls;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تصل إلى التطبيق أي نتيجة من: ${calls}.`;
+      case "de":
+        return `Die App hat kein Ergebnis erhalten von: ${calls}.`;
+      case "es":
+        return `La app no ha recibido resultado de: ${calls}.`;
+      case "fr":
+        return `L’app n’a reçu aucun résultat de : ${calls}.`;
+      case "ja":
+        return `アプリは次の呼び出しの結果を受け取っていません: ${calls}。`;
+      case "ko":
+        return `앱이 결과를 받지 못한 호출: ${calls}.`;
+      case "pt-BR":
+        return `O app não recebeu resultado de: ${calls}.`;
+      case "ru":
+        return `Приложение не получило результата от: ${calls}.`;
+      case "vi":
+        return `Ứng dụng chưa nhận được kết quả từ: ${calls}.`;
+      case "zh-Hans":
+        return `应用尚未收到以下调用的结果：${calls}。`;
+      case "zh-Hant":
+        return `應用程式尚未收到以下呼叫的結果：${calls}。`;
+      case "en-XA":
+        return `[Ţĥé áþþ ĥáš ĥéáŕð ñö ŕéšûļţ ƒŕöɱ: ${calls}. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app has heard no result from: ‬${calls}‮.‬`;
+    }
+    return `The app has heard no result from: ${calls}.`;
+  }
+  function cardStuckTurnChoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `«المقاطعة والتنبيه» توقف الجولة وتطلب منه الإنهاء أو ذكر ما يعيقه. «العودة إلى قائمة المهام المؤجلة» تركنه مع حفظ عمله حتى تبدأه. «تجاهل» ينهيه ويتخلص من عمله. لأي شيء آخر، رد هنا.`;
+      case "de":
+        return `Unterbrechen und anstoßen hält den Durchgang an und sagt ihm, er soll fertig werden oder sagen, was im Weg steht. In den Backlog verschiebt ihn mit erhaltener Arbeit, bis du ihn startest. Verwerfen beendet ihn und wirft seine Arbeit weg. Für alles andere antworte hier.`;
+      case "es":
+        return `Interrumpir y avisar detiene el turno y le dice que termine o que diga qué se lo impide. Volver a pendientes lo aparca con su trabajo guardado hasta que lo inicies. Descartar lo termina y tira su trabajo. Para cualquier otra cosa, responde aquí.`;
+      case "fr":
+        return `Interrompre et relancer arrête le tour et lui dit de finir ou de dire ce qui le bloque. Remettre en réserve le met de côté avec son travail conservé jusqu’à ce que vous le lanciez. Abandonner le termine et jette son travail. Pour tout le reste, répondez ici.`;
+      case "ja":
+        return `「中断して促す」はターンを止め、終わらせるか妨げを伝えるよう指示します。「バックログへ戻す」は作業を残したまま、開始するまで保留します。「破棄」は終了して作業を捨てます。それ以外はここに返信してください。`;
+      case "ko":
+        return `중단하고 재촉하기는 차례를 멈추고 끝내거나 막힌 이유를 말하도록 합니다. 백로그로 보내기는 작업을 보존한 채 시작할 때까지 보류합니다. 폐기는 종료하고 작업을 버립니다. 그 밖의 일은 여기에 답장하세요.`;
+      case "pt-BR":
+        return `Interromper e cutucar para o turno e diz para terminar ou dizer o que está atrapalhando. Voltar para o backlog guarda o trabalho até você iniciar. Descartar encerra e joga o trabalho fora. Para qualquer outra coisa, responda aqui.`;
+      case "ru":
+        return `«Прервать и подтолкнуть» останавливает ход и просит закончить или сказать, что мешает. «Вернуть в бэклог» откладывает задачу с сохранённой работой, пока вы её не запустите. «Отбросить» завершает её и выбрасывает работу. По любому другому поводу ответьте здесь.`;
+      case "vi":
+        return `Ngắt và nhắc sẽ dừng lượt và bảo nó hoàn thành hoặc nói điều gì đang cản trở. Đưa về kho chờ sẽ cất nó cùng công việc đã làm cho đến khi bạn bắt đầu lại. Hủy bỏ sẽ kết thúc và bỏ công việc của nó. Với mọi việc khác, hãy trả lời tại đây.`;
+      case "zh-Hans":
+        return `“中断并提醒”会停止这一轮，并让它完成或说明阻碍。“移回待办列表”会保留其工作并搁置，直到你再次启动。“丢弃”会结束它并丢掉其工作。其他情况请在此回复。`;
+      case "zh-Hant":
+        return `「中斷並提醒」會停止這一輪，並請它完成或說明阻礙。「移回待辦清單」會保留其工作並擱置，直到你再次啟動。「捨棄」會結束它並丟掉其工作。其他情況請在此回覆。`;
+      case "en-XA":
+        return `[Îñţéŕŕûþţ áñð ñûðĝé šţöþš ţĥé ţûŕñ áñð ţéļļš îţ ţö ƒîñîšĥ öŕ šáý ŵĥáţ îš îñ îţš ŵáý. Ɓáçķ ţö ƀáçķļöĝ þáŕķš îţ ŵîţĥ îţš ŵöŕķ ķéþţ ûñţîļ ýöû šţáŕţ îţ. Ðîšçáŕð éñðš îţ áñð ţĥŕöŵš îţš ŵöŕķ áŵáý. Ƒöŕ áñýţĥîñĝ éļšé, ŕéþļý ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Interrupt and nudge stops the turn and tells it to finish or say what is in its way. Back to backlog parks it with its work kept until you start it. Discard ends it and throws its work away. For anything else, reply here.‬`;
+    }
+    return `Interrupt and nudge stops the turn and tells it to finish or say what is in its way. Back to backlog parks it with its work kept until you start it. Discard ends it and throws its work away. For anything else, reply here.`;
+  }
+  function cardStuckTurnDiscard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجاهل`;
+      case "de":
+        return `Verwerfen`;
+      case "es":
+        return `Descartar`;
+      case "fr":
+        return `Abandonner`;
+      case "ja":
+        return `破棄`;
+      case "ko":
+        return `폐기`;
+      case "pt-BR":
+        return `Descartar`;
+      case "ru":
+        return `Отбросить`;
+      case "vi":
+        return `Hủy bỏ`;
+      case "zh-Hans":
+        return `丢弃`;
+      case "zh-Hant":
+        return `捨棄`;
+      case "en-XA":
+        return `[Ðîšçáŕð ~~~]`;
+      case "ar-XB":
+        return `‮Discard‬`;
+    }
+    return `Discard`;
+  }
+  function cardStuckTurnInterrupt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مقاطعة وتنبيه`;
+      case "de":
+        return `Unterbrechen und anstoßen`;
+      case "es":
+        return `Interrumpir y avisar`;
+      case "fr":
+        return `Interrompre et relancer`;
+      case "ja":
+        return `中断して促す`;
+      case "ko":
+        return `중단하고 재촉하기`;
+      case "pt-BR":
+        return `Interromper e cutucar`;
+      case "ru":
+        return `Прервать и подтолкнуть`;
+      case "vi":
+        return `Ngắt và nhắc`;
+      case "zh-Hans":
+        return `中断并提醒`;
+      case "zh-Hant":
+        return `中斷並提醒`;
+      case "en-XA":
+        return `[Îñţéŕŕûþţ áñð ñûðĝé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Interrupt and nudge‬`;
+    }
+    return `Interrupt and nudge`;
+  }
+  function cardStuckTurnOpening(input2) {
+    const duration2 = input2.duration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تزال جولته قيد التشغيل لكنها لم تنتج أي حدث منذ ${duration2}. تم إبلاغ نائب القبطان ولم يتحرك شيء منذ ذلك الحين.`;
+      case "de":
+        return `Sein Durchgang läuft noch, hat aber seit ${duration2} keine Ereignisse erzeugt. Dein erster Offizier wurde informiert, und seitdem hat nichts ihn in Gang gebracht.`;
+      case "es":
+        return `Su turno sigue en marcha, pero no ha producido eventos en ${duration2}. Tu primer oficial fue avisado y nada lo ha movido desde entonces.`;
+      case "fr":
+        return `Son tour est toujours en cours, mais il n’a produit aucun événement depuis ${duration2}. Votre second a été prévenu et rien ne l’a fait avancer depuis.`;
+      case "ja":
+        return `ターンはまだ実行中ですが、${duration2} の間イベントがありません。一等航海士には知らせてあり、その後も動いていません。`;
+      case "ko":
+        return `차례는 아직 실행 중이지만 ${duration2} 동안 이벤트가 없었습니다. 일등항해사에게 알렸지만 그 뒤로도 움직이지 않았습니다.`;
+      case "pt-BR":
+        return `O turno continua em andamento, mas não produziu eventos em ${duration2}. O seu imediato foi avisado e nada o moveu desde então.`;
+      case "ru":
+        return `Ход всё ещё идёт, но событий нет уже ${duration2}. Ваш старпом был предупреждён, и с тех пор ничто не сдвинуло работу.`;
+      case "vi":
+        return `Lượt của nó vẫn đang chạy nhưng không tạo sự kiện nào trong ${duration2}. Thuyền phó của bạn đã được báo và từ đó chưa có gì làm nó chuyển động.`;
+      case "zh-Hans":
+        return `这一轮仍在运行，但已有 ${duration2} 没有产生事件。已通知你的大副，此后仍没有任何进展。`;
+      case "zh-Hant":
+        return `這一輪仍在執行，但已有 ${duration2} 沒有產生事件。已通知你的大副，此後仍沒有任何進展。`;
+      case "en-XA":
+        return `[Îţš ţûŕñ îš šţîļļ ŕûññîñĝ, ƀûţ îţ ĥáš þŕöðûçéð ñö éṽéñţš ƒöŕ ${duration2}. Ýöûŕ ƒîŕšţ ɱáţé ŵáš ţöļð áñð ñöţĥîñĝ ĥáš ɱöṽéð îţ šîñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its turn is still running, but it has produced no events for ‬${duration2}‮. Your first mate was told and nothing has moved it since.‬`;
+    }
+    return `Its turn is still running, but it has produced no events for ${duration2}. Your first mate was told and nothing has moved it since.`;
+  }
+  function cardStuckTurnTitle(input2) {
+    const duration2 = input2.duration;
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا أحداث في «${title}» منذ ${duration2}`;
+      case "de":
+        return `${title} hat seit ${duration2} keine Ereignisse mehr`;
+      case "es":
+        return `${title} lleva ${duration2} sin eventos`;
+      case "fr":
+        return `${title} n’a eu aucun événement depuis ${duration2}`;
+      case "ja":
+        return `${title} は ${duration2} の間イベントがありません`;
+      case "ko":
+        return `${title}에 ${duration2} 동안 이벤트가 없습니다`;
+      case "pt-BR":
+        return `${title} está há ${duration2} sem eventos`;
+      case "ru":
+        return `У «${title}» нет событий уже ${duration2}`;
+      case "vi":
+        return `${title} không có sự kiện nào trong ${duration2}`;
+      case "zh-Hans":
+        return `${title} 已有 ${duration2} 没有任何事件`;
+      case "zh-Hant":
+        return `${title} 已有 ${duration2} 沒有任何事件`;
+      case "en-XA":
+        return `[${title} ĥáš ĥáð ñö éṽéñţš ƒöŕ ${duration2} ~~~~~~~~]`;
+      case "ar-XB":
+        return `${title}‮ has had no events for ‬${duration2}`;
+    }
+    return `${title} has had no events for ${duration2}`;
+  }
   function cardTabStripLabel() {
     switch (currentLanguage()) {
       case "ar":
@@ -216945,6 +217166,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardStandingStripLead,
     cardStandingStripNote,
     cardStandingYes,
+    cardStuckTurnBacklog,
+    cardStuckTurnCalls,
+    cardStuckTurnChoices,
+    cardStuckTurnDiscard,
+    cardStuckTurnInterrupt,
+    cardStuckTurnOpening,
+    cardStuckTurnTitle,
     cardTabStripLabel,
     cardThreadAddFiles,
     cardThreadCard,
@@ -223161,6 +223389,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardStandingStripLead": ["button"],
     "cardStandingStripNote": [],
     "cardStandingYes": [],
+    "cardStuckTurnBacklog": [],
+    "cardStuckTurnCalls": ["calls"],
+    "cardStuckTurnChoices": [],
+    "cardStuckTurnDiscard": [],
+    "cardStuckTurnInterrupt": [],
+    "cardStuckTurnOpening": ["duration"],
+    "cardStuckTurnTitle": ["duration", "title"],
     "cardTabStripLabel": [],
     "cardThreadAddFiles": [],
     "cardThreadCard": [],
@@ -228892,6 +229127,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "add-project",
     "decline-project",
     "continue-task",
+    "interrupt-nudge-task",
     "backlog-task",
     "move-task",
     "switch-claude-account",
@@ -245218,6 +245454,26 @@ ${startersHtml()}`;
   ]);
   const FSEVENTSD_AUTO_OFF_ORDER = "inf:computer:fseventsd-auto-off";
   _enum(["off", "cancelled", "failed"]);
+  const TASK_WORK_WINDOW_MS = 6e5;
+  const taskWorkSchema = object({
+    /** Distinct names of the task's running programs, most numerous first. */
+    programs: array(string().min(1).max(64)).max(8),
+    /** Mean processor equivalents over `windowMs`; absent while any program's use is unreadable. */
+    cpuCores: number().nonnegative().optional(),
+    /** How much of `TASK_WORK_WINDOW_MS` the task has been watched for. */
+    windowMs: number().int().nonnegative().max(TASK_WORK_WINDOW_MS),
+    /**
+     * How long the programs have used under `QUIET_CPU` of a core on average,
+     * once they were seen working (`nextQuietStretch`); absent until then.
+     */
+    quietMs: number().int().nonnegative().optional(),
+    /** The program that ended last after living at least a minute, and how long ago. */
+    lastEnded: object({
+      name: string().min(1).max(64),
+      agoMs: number().int().nonnegative(),
+      livedMs: number().int().nonnegative()
+    }).optional()
+  });
   const processShareSchema = object({
     processCount: number().int().nonnegative(),
     residentBytes: bytes,
@@ -245228,7 +245484,9 @@ ${startersHtml()}`;
     object({
       status: literal("sampled"),
       processCount: number().int().nonnegative(),
-      tasks: array(processShareSchema.extend({ taskId: string().min(1) })),
+      tasks: array(
+        processShareSchema.extend({ taskId: string().min(1), work: taskWorkSchema.optional() })
+      ),
       other: processShareSchema
     }),
     object({ status: literal("unknown") })
@@ -247516,7 +247774,12 @@ ${startersHtml()}`;
       type: literal("tool_start"),
       taskId: string(),
       callId: string(),
-      toolName: string()
+      toolName: string(),
+      /**
+       * A shell call's command, cut to `OPEN_COMMAND_CHARS`, so a quiet turn's
+       * wake can say what its open call runs. Absent for every other tool.
+       */
+      command: string().optional()
     }),
     object({
       type: literal("tool_end"),

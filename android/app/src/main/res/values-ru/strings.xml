@@ -1401,6 +1401,13 @@
     <string name="cardStandingStripLead">«%1$s» также просит вашего старпома сохранить это как постоянное указание для этого проекта</string>
     <string name="cardStandingStripNote">Последующие записи, на которые оно распространяется, будут выполняться без вопросов. Чтобы отменить его, попросите об этом старпома.</string>
     <string name="cardStandingYes">Да, и сделать постоянным</string>
+    <string name="cardStuckTurnBacklog">Вернуть в бэклог</string>
+    <string name="cardStuckTurnCalls">Приложение не получило результата от: %1$s.</string>
+    <string name="cardStuckTurnChoices">«Прервать и подтолкнуть» останавливает ход и просит закончить или сказать, что мешает. «Вернуть в бэклог» откладывает задачу с сохранённой работой, пока вы её не запустите. «Отбросить» завершает её и выбрасывает работу. По любому другому поводу ответьте здесь.</string>
+    <string name="cardStuckTurnDiscard">Отбросить</string>
+    <string name="cardStuckTurnInterrupt">Прервать и подтолкнуть</string>
+    <string name="cardStuckTurnOpening">Ход всё ещё идёт, но событий нет уже %1$s. Ваш старпом был предупреждён, и с тех пор ничто не сдвинуло работу.</string>
+    <string name="cardStuckTurnTitle">У «%2$s» нет событий уже %1$s</string>
     <string name="cardTabStripLabel">Карточка задачи</string>
     <string name="cardThreadAddFiles">Добавить файлы к этому ответу</string>
     <string name="cardThreadCard">карточка</string>

@@ -1032,6 +1032,13 @@
 "cardStandingStripLead" = "%1$@ demande aussi à votre second de garder ceci comme consigne permanente pour ce projet";
 "cardStandingStripNote" = "Les écritures suivantes qu’elle couvre partent sans vous demander. Demandez à votre second de la retirer.";
 "cardStandingYes" = "Oui, et de façon permanente";
+"cardStuckTurnBacklog" = "Remettre en réserve";
+"cardStuckTurnCalls" = "L’app n’a reçu aucun résultat de : %1$@.";
+"cardStuckTurnChoices" = "Interrompre et relancer arrête le tour et lui dit de finir ou de dire ce qui le bloque. Remettre en réserve le met de côté avec son travail conservé jusqu’à ce que vous le lanciez. Abandonner le termine et jette son travail. Pour tout le reste, répondez ici.";
+"cardStuckTurnDiscard" = "Abandonner";
+"cardStuckTurnInterrupt" = "Interrompre et relancer";
+"cardStuckTurnOpening" = "Son tour est toujours en cours, mais il n’a produit aucun événement depuis %1$@. Votre second a été prévenu et rien ne l’a fait avancer depuis.";
+"cardStuckTurnTitle" = "%2$@ n’a eu aucun événement depuis %1$@";
 "cardTabStripLabel" = "Carte de la tâche";
 "cardThreadAddFiles" = "Ajouter des fichiers à cette réponse";
 "cardThreadCard" = "carte";

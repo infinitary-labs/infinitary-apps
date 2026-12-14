@@ -300,8 +300,20 @@ export type TaskRuntime = {
    * until the turn's first model request records it on the usage ledger.
    */
   wokenBy?: string;
-  /** 0 = active, 1 = quiet feed line sent, 2 = quiet card raised. */
-  quietLevel: 0 | 1 | 2;
+  /**
+   * The busy-turn ladder's rung (`CrewWatch.quietAlerts`): 0 = active, 1 = quiet
+   * feed line sent, 2 = the first wake went, 3 = its repeat went, 4 = the stall
+   * card is up. An event of the turn starts it over.
+   */
+  quietLevel: 0 | 1 | 2 | 3 | 4;
+  /** When the ladder's newest wake to the first mate went; the next rung waits thirty minutes after it. */
+  quietWokeAt?: number;
+  /**
+   * The first mate's hold on this running turn, in memory only since a turn
+   * does not outlive a restart: the ladder's repeat and card wait for
+   * `until`, and one wake goes if the turn is still running then.
+   */
+  turnHold?: { until: number; reason: string; since: number };
   /** When the watchdog last asked the live session whether this quiet turn still works (INF-2332). */
   confirmedAt?: number;
   /**
@@ -310,14 +322,12 @@ export type TaskRuntime = {
    * here (INF-2332).
    */
   quietAsk?: true;
-  /** The 2h wall-clock escalation fired for this turn. */
-  wallClockEscalated: boolean;
   /**
    * The calls the turn has open now, by call id, each by its tool and when
    * it began (INF-2603): what a quiet turn waits on, named whoever started
    * the call.
    */
-  openCalls: Map<string, { tool: string; since: number }>;
+  openCalls: Map<string, { tool: string; since: number; command?: string }>;
   /**
    * The steers handed into the turn that its session has not read yet,
    * oldest first: one is read once the session says so (`input_read`), or

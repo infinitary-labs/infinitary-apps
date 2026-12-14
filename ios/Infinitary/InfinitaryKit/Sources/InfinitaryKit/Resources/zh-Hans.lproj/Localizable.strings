@@ -1032,6 +1032,13 @@
 "cardStandingStripLead" = "%1$@还会请你的大副把这句话保存为此项目的长期指引";
 "cardStandingStripNote" = "之后它涵盖的写入会直接发送，不再问你。要收回，请告诉你的大副。";
 "cardStandingYes" = "同意，并长期有效";
+"cardStuckTurnBacklog" = "移回待办列表";
+"cardStuckTurnCalls" = "应用尚未收到以下调用的结果：%1$@。";
+"cardStuckTurnChoices" = "“中断并提醒”会停止这一轮，并让它完成或说明阻碍。“移回待办列表”会保留其工作并搁置，直到你再次启动。“丢弃”会结束它并丢掉其工作。其他情况请在此回复。";
+"cardStuckTurnDiscard" = "丢弃";
+"cardStuckTurnInterrupt" = "中断并提醒";
+"cardStuckTurnOpening" = "这一轮仍在运行，但已有 %1$@ 没有产生事件。已通知你的大副，此后仍没有任何进展。";
+"cardStuckTurnTitle" = "%2$@ 已有 %1$@ 没有任何事件";
 "cardTabStripLabel" = "任务卡片";
 "cardThreadAddFiles" = "向这条回复添加文件";
 "cardThreadCard" = "卡片";

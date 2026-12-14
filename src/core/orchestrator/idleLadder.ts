@@ -25,7 +25,7 @@ import { crewHoldWays, idleStallWays } from "./holds";
 import { AccountHolds, type AccountServeability, type TaskAccount } from "./idleAccountHolds";
 import { idleCardFacts } from "./idleCardFacts";
 import { DependencySteers, type TaskWait } from "./idleDependencySteers";
-import { raiseStallCard } from "./idleStallCard";
+import { raiseStallCard, raiseStuckTurnCard } from "./idleStallCard";
 import { stallCardId, stallCardTitle } from "./idleStallCardNames";
 import { finishedOpenOnce, finishedOpenWake, idleNudge, type WakeNote } from "./idleWakes";
 import {
@@ -125,7 +125,7 @@ function deliversAnswer(record: TaskRecord | undefined): boolean {
 export { stallCardId, stallCardTitle };
 
 /** The timeline events that are the Firstmate acting on a task (the ladder's "ignored" test). */
-const FIRSTMATE_ACTS: ReadonlySet<string> = new Set([
+export const FIRSTMATE_ACTS: ReadonlySet<string> = new Set([
   "steered",
   "interrupted",
   "card_raised",
@@ -719,9 +719,9 @@ export class IdleLadder {
   }
 
   /** The stall card's Nudge: the nudge, naming the newest note up on the task, as rung 1 does. */
-  nudgeFor(taskId: string): TypedWake {
+  nudgeFor(taskId: string, interrupted?: { quietMs: number; calls: string[] }): TypedWake {
     const record = this.host.tasks.get(taskId);
-    return idleNudge(
+    const nudge = idleNudge(
       false,
       this.noteFor(taskId),
       declaredStep(record),
@@ -730,6 +730,9 @@ export class IdleLadder {
       false,
       stoppedKeptMerge(record?.delivery),
     );
+    return interrupted && nudge.facts.kind === "idle-nudge"
+      ? { ...nudge, facts: { ...nudge.facts, interrupted } }
+      : nudge;
   }
 
   private cardOpen(id: string): boolean {
@@ -1449,6 +1452,21 @@ export class IdleLadder {
     return newest.kind === "report"
       ? { kind: "report", excerpt: capWithOverflow(newest.text, "task-report") }
       : { kind: "failed", excerpt: capWithOverflow(newest.text, "turn-error") };
+  }
+
+  /**
+   * The stall card for a running turn gone quiet (`raiseStuckTurnCard`); the
+   * busy-turn ladder raises it. False, with no card, while a decision card
+   * already waits on the captain, as for an idle task.
+   */
+  raiseStuckTurnCard(
+    record: TaskRecord,
+    now: number,
+    quiet: { quietMs: number; calls: readonly string[] },
+  ): boolean {
+    if (this.witnesses(record.id, now).decisionCardOpen) return false;
+    raiseStuckTurnCard(this.host, record, now, quiet);
+    return true;
   }
 
   /**

@@ -46,6 +46,8 @@ export type IdleFacts =
       merge?: true;
       /** Where the task's kept merge stopped, when the nudge is not about a thread (`keptMergeStop`, INF-12323). */
       stop?: KeptMergeStop;
+      /** The captain interrupted a running turn that had gone quiet (the stall card's Interrupt and nudge): how long it was quiet and its calls with no result. */
+      interrupted?: { quietMs: number; calls: string[] };
     }
   | {
       /** Rung 2 (and its repeat): an idle crewmate nobody is moving. */
@@ -412,8 +414,20 @@ export function finishedOpenWake(
   };
 }
 
+/** The nudge after the captain interrupted a quiet running turn: what was cut, so the crewmate reads it before going on. */
+function interruptedNudgeText(quiet: { quietMs: number; calls: string[] }): string {
+  // i18n-exempt: served to the crewmate, never shown to a person
+  const calls =
+    quiet.calls.length > 0
+      ? ` The app had heard ${quiet.calls.map((call) => `no result from ${call}`).join(" and ")}.`
+      : "";
+  // i18n-exempt: served to the crewmate, never shown to a person
+  return `The captain interrupted your turn: it had produced no events for ${formatDurationShort(quiet.quietMs)}.${calls} What you were waiting on did not finish, so check what it was doing before you start it again, then carry on with the task or say what blocks you.`;
+}
+
 export const IDLE_WORDS: KindWords<IdleFacts> = {
   "idle-nudge": (facts) => {
+    if (facts.interrupted) return interruptedNudgeText(facts.interrupted);
     if (facts.thread) return idleThreadNudgeText(facts.waiting, facts.merge === true);
     if (facts.note)
       return idleNoteNudgeText(facts.note, facts.step === true, facts.answer, facts.stop);

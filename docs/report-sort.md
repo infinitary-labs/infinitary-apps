@@ -386,6 +386,12 @@ The ladder holds its clock at each tick the wake still waits (`InboxStore.holdsU
   While it is up the task is the captain's turn and nothing repeats.
   It leaves on a choice (putting it away keeps its card minimized, and the task's standing line stays), when the task moves (a new turn retires it, unless a reply under it still waits on the first mate's answer), when the task goes back to the backlog, or when the task closes.
 
+**A busy turn on the same rungs**: a turn that is running and sends no events climbs the same 20, 50 and 80 minute rungs from its last event, kept on the task's runtime (`quietLevel`, `quietWokeAt`; `CrewWatch.checkQuietTasks`, `docs/helper.md` "What a quiet turn waits on").
+The 20-minute `quiet` wake, its repeat at 50 minutes when no steer, interrupt or hold followed, and at 80 minutes the host's stall card `card-stall-<task>` (`IdleLadder.raiseStuckTurnCard`) with Interrupt and nudge, Back to backlog and Discard.
+Interrupt and nudge is the host op `interrupt-nudge-task`: it interrupts the turn as the captain and then sends the idle nudge with the interrupt's own words (`interrupted` on `idle-nudge`: how long the turn was quiet and the calls the app had no result from), through the same path as `continue-task`.
+A first mate hold on a running turn with an expected end pauses the repeat and the card until that time and wakes once if the turn has had no event for 20 minutes then (`hold-missed`; a turn still sending events ends the hold silently).
+The card waits while a decision card of the task is open, goes when the turn sends an event, and the idle ladder's own rungs read only a task with no turn running.
+
 **Parking an unchanged blocker** (INF-3143, the captain's direction A, "Park it where it shows up"): every Nudge or steer starts a new episode, so a blocker no steer can change would run the ladder again and again.
 The backlog is where such a task rests: the stall card's Back to backlog and the stall wake's park way (`update_task` `start_policy` on-request) both run `HostOps.moveToBacklog`, which takes the stall card down, and no rung of the ladder reads a task in the backlog.
 The first mate parks a stalled task on its own judgment when the blocker is one no steer will change, as well as when the captain asks.

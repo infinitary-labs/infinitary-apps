@@ -1218,6 +1218,13 @@
     <string name="cardStandingStripLead">%1$s cũng yêu cầu thuyền phó của bạn giữ điều này làm chỉ dẫn cố định cho dự án này</string>
     <string name="cardStandingStripNote">Những thao tác ghi sau này thuộc phạm vi đó sẽ chạy mà không cần hỏi bạn. Hãy bảo thuyền phó nếu bạn muốn rút lại.</string>
     <string name="cardStandingYes">Có, và đặt làm chỉ dẫn cố định</string>
+    <string name="cardStuckTurnBacklog">Đưa về kho chờ</string>
+    <string name="cardStuckTurnCalls">Ứng dụng chưa nhận được kết quả từ: %1$s.</string>
+    <string name="cardStuckTurnChoices">Ngắt và nhắc sẽ dừng lượt và bảo nó hoàn thành hoặc nói điều gì đang cản trở. Đưa về kho chờ sẽ cất nó cùng công việc đã làm cho đến khi bạn bắt đầu lại. Hủy bỏ sẽ kết thúc và bỏ công việc của nó. Với mọi việc khác, hãy trả lời tại đây.</string>
+    <string name="cardStuckTurnDiscard">Hủy bỏ</string>
+    <string name="cardStuckTurnInterrupt">Ngắt và nhắc</string>
+    <string name="cardStuckTurnOpening">Lượt của nó vẫn đang chạy nhưng không tạo sự kiện nào trong %1$s. Thuyền phó của bạn đã được báo và từ đó chưa có gì làm nó chuyển động.</string>
+    <string name="cardStuckTurnTitle">%2$s không có sự kiện nào trong %1$s</string>
     <string name="cardTabStripLabel">Thẻ tác vụ</string>
     <string name="cardThreadAddFiles">Thêm tệp vào phản hồi này</string>
     <string name="cardThreadCard">thẻ</string>

@@ -1032,6 +1032,13 @@
 "cardStandingStripLead" = "%1$@ también pide a tu primer oficial que guarde esto como una directriz permanente para este proyecto";
 "cardStandingStripNote" = "Las escrituras posteriores que cubra se envían sin preguntarte. Pide a tu primer oficial que lo retire.";
 "cardStandingYes" = "Sí, y que sea permanente";
+"cardStuckTurnBacklog" = "Volver a pendientes";
+"cardStuckTurnCalls" = "La app no ha recibido resultado de: %1$@.";
+"cardStuckTurnChoices" = "Interrumpir y avisar detiene el turno y le dice que termine o que diga qué se lo impide. Volver a pendientes lo aparca con su trabajo guardado hasta que lo inicies. Descartar lo termina y tira su trabajo. Para cualquier otra cosa, responde aquí.";
+"cardStuckTurnDiscard" = "Descartar";
+"cardStuckTurnInterrupt" = "Interrumpir y avisar";
+"cardStuckTurnOpening" = "Su turno sigue en marcha, pero no ha producido eventos en %1$@. Tu primer oficial fue avisado y nada lo ha movido desde entonces.";
+"cardStuckTurnTitle" = "%2$@ lleva %1$@ sin eventos";
 "cardTabStripLabel" = "Tarjeta de la tarea";
 "cardThreadAddFiles" = "Agregar archivos a esta respuesta";
 "cardThreadCard" = "tarjeta";

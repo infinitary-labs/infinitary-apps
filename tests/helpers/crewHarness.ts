@@ -320,6 +320,8 @@ export type SetupExtras = {
   quotaGateCleared?: (ref: string, deviceId: string | null) => boolean | Promise<boolean>;
   quotaGateRefValid?: (ref: string) => boolean;
   hasRunningJobs?: (taskId: string) => boolean;
+  /** What the task's programs are doing, as its computer's resource reading gives it. */
+  taskWork?: (taskId: string) => import("@shared/resources").TaskWork | undefined;
   /** The task's run waiting in its computer's heavy-run line; absent, none. */
   lineRun?: CrewSupervisorOptions["lineRun"];
   /** A task's administrator policy (docs/managed-policy.md); absent, nothing is turned off. */
@@ -730,6 +732,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.quotaGateCleared ? { quotaGateCleared: extras.quotaGateCleared } : {}),
     ...(extras.quotaGateRefValid ? { quotaGateRefValid: extras.quotaGateRefValid } : {}),
     ...(extras.hasRunningJobs ? { hasRunningJobs: extras.hasRunningJobs } : {}),
+    ...(extras.taskWork ? { taskWork: extras.taskWork } : {}),
     ...(extras.moveChangedLine ? { moveChangedLine: extras.moveChangedLine } : {}),
     ...(extras.restartingOf ? { restartingOf: extras.restartingOf } : {}),
     ...(extras.oldestRunningJob ? { oldestRunningJob: extras.oldestRunningJob } : {}),

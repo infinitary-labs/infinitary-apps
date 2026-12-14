@@ -195,3 +195,81 @@ export function raiseStallCard(
     },
   );
 }
+
+/**
+ * The stall card for a turn that is still running and has gone quiet
+ * (the busy-turn ladder, `crewWatch.ts`): the first mate's two wakes about
+ * it went unanswered, so the card asks the captain, as rung 3 does for an
+ * idle task. Its first choice interrupts the running turn and nudges it, the
+ * only thing that reaches a turn inside one long call; the other two are the
+ * idle card's. It leaves when the turn produces an event, as the idle one
+ * leaves when the task moves (`IdleLadder.withdrawStallCard`).
+ */
+export function raiseStuckTurnCard(
+  host: StallCardHost,
+  record: TaskRecord,
+  now: number,
+  quiet: { quietMs: number; calls: readonly string[] },
+): void {
+  const id = stallCardId(record.id);
+  const duration = formatDurationShort(quiet.quietMs);
+  const card: Card = {
+    id,
+    taskId: record.id,
+    author: "host",
+    priority: HOST_CARD_PRIORITY,
+    title: m.cardStuckTurnTitle({ title: record.title, duration }),
+    meta: "",
+    body: [
+      `<p>${m.cardStuckTurnOpening({ duration })}</p>`,
+      quiet.calls.length > 0
+        ? `<p>${m.cardStuckTurnCalls({ calls: escapeCardText(quiet.calls.join(", ")) })}</p>`
+        : "",
+      pullRequestLine(record),
+      `<p>${m.cardStuckTurnChoices()}</p>`,
+    ].join(""),
+    answeredBy: "firstmate",
+    actions: [
+      {
+        id: "interrupt-nudge",
+        label: m.cardStuckTurnInterrupt(),
+        variant: "primary",
+        default: true,
+        effect: { kind: "host", op: "interrupt-nudge-task", arg: record.id },
+      },
+      {
+        id: "backlog",
+        label: m.cardStuckTurnBacklog(),
+        variant: "secondary",
+        effect: { kind: "host", op: "backlog-task", arg: record.id },
+      },
+      {
+        id: "discard",
+        label: m.cardStuckTurnDiscard(),
+        variant: "danger",
+        danger: true,
+        effect: { kind: "settle", mode: "discard" },
+      },
+    ],
+    status: "ready",
+    createdAt: now,
+  };
+  // i18n-exempt: the ledger's record, read by the first mate
+  host.recordSort(
+    record.id,
+    record.title,
+    `host card ${id}: "${card.title}"`,
+    "captain",
+    "two wakes about this quiet running turn went unanswered; the host raised its own card.",
+    "idle-card",
+    () => {
+      host.raiseCard(card);
+      host.tasks.capture.recordCardRaised(record.id, {
+        cardId: id,
+        kind: cardWord(card),
+        title: card.title,
+        actor: "host",
+      });
+    },
+  );
+}

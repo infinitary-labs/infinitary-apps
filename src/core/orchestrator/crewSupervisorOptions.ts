@@ -8,6 +8,7 @@ import type { FmEvent } from "@shared/events";
 import type { IntegrationApprovalChoice, IntegrationRule } from "@shared/integrations";
 import type { LoadRun } from "@shared/load";
 import type { RepoView } from "@shared/repos";
+import type { TaskWork } from "@shared/resources";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import type {
   OfferedSignIn,
@@ -583,6 +584,13 @@ export type CrewSupervisorOptions = {
   quotaGateRefValid?: (ref: string) => boolean;
   /** A task's running background jobs count as liveness (R2 + P4). */
   hasRunningJobs?: (taskId: string) => boolean;
+  /**
+   * What the task's programs are doing on the computer it runs on, from that
+   * computer's newest fresh resource reading; none when no such reading
+   * reached the home (an older computer, an unreadable table, an expired
+   * reading), which a wake leaves out and never reads as zero use.
+   */
+  taskWork?: (taskId: string) => TaskWork | undefined;
   /**
    * The app's job ends, over its saved job rows (`JobStore`), so a Claude
    * client's background tasks outlive a crash. Absent, the crew keeps its

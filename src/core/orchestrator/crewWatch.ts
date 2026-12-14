@@ -10,6 +10,7 @@ import { crewmateJobEndWake, type JobExit } from "../jobs/jobManager";
 import { capWithOverflow } from "../overflow";
 import { errorText } from "../personal/errorText";
 import { NotOpenThere } from "../placed/crewMachines";
+import { QUIET_CPU } from "../placed/quietStretch";
 import type { Told } from "../session/conversationRules";
 import type { AnsweredRead } from "../session/openReads";
 import { LOCAL_MACHINE_ID } from "../session/session";
@@ -26,9 +27,10 @@ import { recordLocalTip, recordUnpushed } from "./checkedOutHead";
 import { CheckWatcher } from "./checkWatch";
 import type { CrewCore } from "./crewCore";
 import { inTaskWords, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
-import { JOB_BOUND_MS } from "./idleLadder";
+import { FIRSTMATE_ACTS, IDLE_IGNORED_MS, JOB_BOUND_MS } from "./idleLadder";
 import { retireLeftoverBranches } from "./leftoverBranches";
 import { MainCheckWatcher } from "./mainCheckWake";
+import { noResultFrom } from "./openCallWords";
 import { refusedKind } from "./promptContext";
 import { sendQuietLooks } from "./quietLook";
 import { RunWatcher } from "./runWatch";
@@ -63,10 +65,17 @@ export const QUIET_FEED_MS = 10 * 60 * 1000;
 
 export const QUIET_CARD_MS = 20 * 60 * 1000;
 
-/** A turn's wall-clock bound; a background job counts as moving for the same (idleLadder.ts). */
+/** The ladder's repeat wake and its stall card: the idle ladder's 50 and 80 minute rungs (`idleLadder.ts`). */
+export const QUIET_REPEAT_MS = 50 * 60 * 1000;
+export const QUIET_STALL_MS = 80 * 60 * 1000;
+
+/** A background job counts as the turn moving for this long and no longer (idleLadder.ts). */
 const TURN_WALL_CLOCK_MS = JOB_BOUND_MS;
 
 const WATCHDOG_TICK_MS = 60 * 1000;
+
+/** How long a call stays without a result after its work stopped before the first mate hears of it. */
+export const WORK_STOPPED_MS = 10 * 60 * 1000;
 
 function listSome(items: string[], limit = 5): string {
   const shown = items.slice(0, limit).join(", ");
@@ -279,7 +288,10 @@ export class CrewWatch {
    */
   noteTaskActivity(task: TaskRuntime): void {
     task.lastEventAt = this.core.now();
+    // The turn moved: a stall card the ladder raised for it is moot.
+    if (task.quietLevel === 4) this.core.ladder.withdrawStallCard(task.id);
     task.quietLevel = 0;
+    task.quietWokeAt = undefined;
     task.waitNamed = undefined;
   }
 
@@ -798,15 +810,20 @@ export class CrewWatch {
    * as interrupted. A turn that goes on has its wait named (`nameWait`):
    * each of the app's own reads still open is answered "ask again" so the
    * turn goes on, and otherwise a wake names what it waits on; a turn past
-   * the wall-clock bound escalates once more, naming its job and open call.
-   * The Firstmate holds interrupt_crewmate, so the wake is the whole
-   * escalation - no host card (cards/tasks/agents P0, WI-3).
+   * the ladder repeats the wake at fifty minutes and, if that goes
+   * unanswered, raises the idle ladder's stall card at eighty
+   * (`quietAlerts`). The first mate's hold on the running turn pauses the
+   * repeat and the card.
    */
   checkQuietTasks(now: number): void {
     for (const task of this.core.tasks.values()) {
-      if (!task.turn.busy) continue;
+      if (!task.turn.busy) {
+        this.workStopped.delete(task.id);
+        continue;
+      }
       // A turn on a computer out of reach goes on there, unseen here: not stuck.
       if (this.core.facts.outOfReach(task.id)) continue;
+      this.checkWorkStopped(task, now);
       // Quiet this long, the live session is asked whether the turn still
       // works, again after each such quiet stretch, whatever jobs run: a job
       // can outlive the turn that started it (INF-2332). A task on another
@@ -837,6 +854,63 @@ export class CrewWatch {
       }
       this.quietAlerts(task, now);
     }
+  }
+
+  /** The quiet stretch each task's work-stopped wake went for, in memory: the inbox's `once` key stops a repeat after a restart. */
+  private readonly workStopped = new Map<string, string>();
+
+  /**
+   * The work-stopped wake: a turn whose
+   * open call has had no result for `WORK_STOPPED_MS` after the work beside it
+   * stopped. A program that lived a minute and ended while the call was open,
+   * with no event since while what is left used under `QUIET_CPU` of a core, or programs that had worked and then used under
+   * `QUIET_CPU` of a core for that long, stopped it. One wake for each quiet
+   * stretch, which an event of the turn ends. The app only tells the first
+   * mate: a quiet download looks the same, so the wake lists what still runs.
+   */
+  private checkWorkStopped(task: TaskRuntime, now: number): void {
+    const calls = this.openCallFacts(task);
+    const oldest = calls[0];
+    if (!oldest) return;
+    // A run waiting in its computer's heavy-run line is alive, as the quiet wake counts it.
+    if (this.core.options.lineRun?.(task.id)) return;
+    const work = this.core.options.taskWork?.(task.id);
+    if (!work) return;
+    const ended = work.lastEnded;
+    const endedAt = ended ? now - ended.agoMs : undefined;
+    const why =
+      ended &&
+      endedAt !== undefined &&
+      ended.agoMs >= WORK_STOPPED_MS &&
+      endedAt > oldest.since &&
+      endedAt > task.lastEventAt &&
+      work.cpuCores !== undefined &&
+      work.cpuCores < QUIET_CPU
+        ? "ended"
+        : (work.quietMs ?? 0) >= WORK_STOPPED_MS &&
+            now - task.lastEventAt >= WORK_STOPPED_MS &&
+            work.programs.length > 0
+          ? "idle"
+          : undefined;
+    if (!why) return;
+    const stretch = `${task.turnStartedAt}:${task.lastEventAt}`;
+    if (this.workStopped.get(task.id) === stretch) return;
+    this.workStopped.set(task.id, stretch);
+    this.core.routeCrewEvent(
+      task.id,
+      {
+        once: `work-stopped:${task.id}:${stretch}`,
+        facts: {
+          kind: "work-stopped",
+          task: { id: task.id, title: task.title },
+          crewmate: task.crewmate,
+          why,
+          calls,
+          work,
+        },
+      },
+      "agent",
+    );
   }
 
   /**
@@ -939,6 +1013,16 @@ export class CrewWatch {
     return !this.isReview(task) && task.session?.controlProfile.steer !== "followup-queue";
   }
 
+  /** How long a running turn has been quiet and the calls it has no result from, for the nudge after an interrupt. */
+  quietFacts(taskId: string): { quietMs: number; calls: string[] } | undefined {
+    const task = this.core.tasks.get(taskId);
+    if (!task?.turn.busy) return undefined;
+    return {
+      quietMs: this.core.now() - task.lastEventAt,
+      calls: this.openCallFacts(task).map((call) => call.tool),
+    };
+  }
+
   /**
    * What a turn has open now, oldest first, for a wake (INF-2603), each of
    * the app's own calls with the step the home's request for it is at
@@ -951,7 +1035,12 @@ export class CrewWatch {
       .map((call) => {
         const at = requests.findIndex((request) => request.tool === call.tool);
         const step = at >= 0 ? requests.splice(at, 1)[0]?.step : undefined;
-        return { tool: call.tool, since: call.since, ...(step ? { step } : {}) };
+        return {
+          tool: call.tool,
+          since: call.since,
+          ...(step ? { step } : {}),
+          ...(call.command ? { command: call.command } : {}),
+        };
       });
   }
 
@@ -973,9 +1062,7 @@ export class CrewWatch {
     const now = this.core.now();
     const age = (since: number) => formatDurationShort(Math.max(0, now - since));
     const parts = [
-      ...calls.map(
-        (call) => `inside ${call.tool} ${age(call.since)}${call.step ? ` at ${call.step}` : ""}`,
-      ),
+      ...calls.map((call) => noResultFrom(call.tool, `for ${age(call.since)}`, call.step)),
       ...(steers > 0
         ? [
             `${steers} steer${steers === 1 ? "" : "s"} unread ${age(task.unreadSteers[0]?.since ?? now)}`,
@@ -1000,88 +1087,52 @@ export class CrewWatch {
 
   private quietAlerts(task: TaskRuntime, now: number): void {
     if (!task.turn.busy) return;
-    // Two hours on one turn escalates whatever runs (INF-2603): a job
-    // proves the job works, not that the turn does. The wake names the job
-    // and what the turn has open.
-    if (now - task.turnStartedAt >= TURN_WALL_CLOCK_MS && !task.wallClockEscalated) {
-      task.wallClockEscalated = true;
-      const hours = Math.round(((now - task.turnStartedAt) / 3_600_000) * 10) / 10;
-      const running =
-        this.core.options.hasRunningJobs?.(task.id) === true ||
-        this.core.starts.clientJobStart(task.id) !== undefined;
-      const job = running ? this.core.starts.oldestJob(task.id) : undefined;
-      const calls = this.openCallFacts(task);
-      this.core.routeCrewEvent(
-        task.id,
-        {
-          facts: {
-            kind: "long-turn",
-            task: { id: task.id, title: task.title },
-            crewmate: task.crewmate,
-            hours,
-            ...(job
-              ? {
-                  job: {
-                    command: cutText(job.command.replace(/\s+/g, " "), 80),
-                    since: job.startedAt,
-                  },
-                }
-              : {}),
-            ...(calls.length > 0 ? { calls } : {}),
-          },
-        },
-        "agent",
-      );
+    // A running background job is proof of life (R2): a quiet turn that is
+    // waiting on its own build is not stuck - for the turn's first two
+    // hours, past which a job proves the job works, not that the turn does
+    // (INF-2603) and the ladder runs as it does with none.
+    if (
+      this.core.options.hasRunningJobs?.(task.id) &&
+      now - task.turnStartedAt < TURN_WALL_CLOCK_MS
+    )
+      return;
+    // The hold pauses the repeat and the card only; the first wake and the note still go.
+    const hold = task.turnHold;
+    if (hold && now >= hold.until) {
+      this.holdMissed(task, hold, now);
+      return;
     }
-    // A running background job is proof of life (R2): a quiet turn that
-    // is waiting on its own build is not stuck.
-    if (this.core.options.hasRunningJobs?.(task.id)) return;
+    const held = hold !== undefined;
     const quietFor = now - task.lastEventAt;
     const minutes = Math.round(quietFor / 60_000);
     // A read the check just answered moves the turn on; the next check names it if not.
     const answered = task.readsAnsweredAt !== undefined && task.readsAnsweredAt >= task.lastEventAt;
     if (quietFor >= QUIET_CARD_MS && task.quietLevel < 2 && !task.quietAsk && !answered) {
       task.quietLevel = 2;
-      const calls = this.openCallFacts(task);
-      const unread = task.unreadSteers;
-      const queued = task.queuedSteers;
-      for (const steer of queued) steer.woken = true;
-      const request = calls.length === 0 ? task.requestSince : undefined;
-      const waits = [
-        ...calls.map(
-          (call) => `inside ${call.tool} for ${formatDurationShort(Math.max(0, now - call.since))}`,
-        ),
-        ...(unread.length > 0
-          ? [`${unread.length} steer${unread.length === 1 ? "" : "s"} unread`]
-          : []),
-      ];
-      this.core.options.tasks.note(
-        task.id,
-        `quiet for ${minutes} minutes; may be stuck${waits.length > 0 ? `; ${waits.join("; ")}` : ""}`,
-        { news: true },
-      );
-      this.core.routeCrewEvent(
-        task.id,
-        {
-          facts: {
-            kind: "quiet",
-            task: { id: task.id, title: task.title },
-            crewmate: task.crewmate,
-            minutes,
-            ...(calls.length > 0 ? { calls } : {}),
-            ...(unread.length > 0
-              ? { steers: { count: unread.length, since: unread[0]?.since ?? now } }
-              : {}),
-            ...(request !== undefined ? { request } : {}),
-            ...(queued.length > 0
-              ? { queued: { count: queued.length, since: queued[0]?.since ?? now } }
-              : {}),
-            ...(task.quietStops ? { stopped: task.quietStops } : {}),
-            ...(this.takesSteersMidTurn(task) ? {} : { steerWaits: true }),
-          },
-        },
-        "agent",
-      );
+      this.wakeQuiet(task, now, minutes, false);
+    } else if (
+      task.quietLevel >= 2 &&
+      task.quietLevel < 4 &&
+      quietFor >= QUIET_STALL_MS &&
+      !held &&
+      !task.quietAsk &&
+      // A first mate that only acted after the wake has no repeat to ignore.
+      (task.quietLevel === 3 || this.firstmateActedSince(task.id, task.quietWokeAt ?? 0)) &&
+      !this.firstmateAttention(task, now)
+    ) {
+      this.raiseStuckTurnCard(task, now, minutes);
+    } else if (
+      task.quietLevel === 2 &&
+      quietFor >= QUIET_REPEAT_MS &&
+      !held &&
+      !task.quietAsk &&
+      !this.firstmateAttention(task, now)
+    ) {
+      // The repeat goes only if nothing followed the first wake: a steer,
+      // an interrupt or a hold of the first mate's means it is on it.
+      task.quietLevel = 3;
+      if (!this.firstmateActedSince(task.id, task.quietWokeAt ?? 0))
+        this.wakeQuiet(task, now, minutes, true);
     } else if (quietFor >= QUIET_FEED_MS && task.quietLevel < 1) {
       // The task's own timeline says so; the feed stays silent, since a
       // quiet turn gives the captain nothing to do yet (INF-3060 finding
@@ -1089,6 +1140,201 @@ export class CrewWatch {
       task.quietLevel = 1;
       this.core.options.tasks.note(task.id, `quiet for ${minutes} minutes`, { news: true });
     }
+  }
+
+  /**
+   * The first mate's wake for a quiet turn: the twenty-minute one, or its
+   * repeat at fifty when nothing followed the first (`again`).
+   */
+  private wakeQuiet(task: TaskRuntime, now: number, minutes: number, again: boolean): void {
+    task.quietWokeAt = now;
+    const calls = this.openCallFacts(task);
+    const work = this.core.options.taskWork?.(task.id);
+    const unread = task.unreadSteers;
+    const queued = task.queuedSteers;
+    for (const steer of queued) steer.woken = true;
+    const request = calls.length === 0 ? task.requestSince : undefined;
+    const waits = [
+      ...calls.map((call) =>
+        noResultFrom(call.tool, `for ${formatDurationShort(Math.max(0, now - call.since))}`),
+      ),
+      ...(unread.length > 0
+        ? [`${unread.length} steer${unread.length === 1 ? "" : "s"} unread`]
+        : []),
+    ];
+    this.core.options.tasks.note(
+      task.id,
+      // i18n-exempt: a timeline note, which stays English like the file's other notes until notes are saved as facts
+      `${again ? "still quiet" : "quiet"} for ${minutes} minutes; may be stuck${waits.length > 0 ? `; ${waits.join("; ")}` : ""}`,
+      { news: true },
+    );
+    this.core.routeCrewEvent(
+      task.id,
+      {
+        facts: {
+          kind: "quiet",
+          task: { id: task.id, title: task.title },
+          crewmate: task.crewmate,
+          minutes,
+          ...(again ? { again: true } : {}),
+          ...(calls.length > 0 ? { calls } : {}),
+          ...(work ? { work } : {}),
+          ...(unread.length > 0
+            ? { steers: { count: unread.length, since: unread[0]?.since ?? now } }
+            : {}),
+          ...(request !== undefined ? { request } : {}),
+          ...(queued.length > 0
+            ? { queued: { count: queued.length, since: queued[0]?.since ?? now } }
+            : {}),
+          ...(task.quietStops ? { stopped: task.quietStops } : {}),
+          ...(this.takesSteersMidTurn(task) ? {} : { steerWaits: true }),
+        },
+      },
+      "agent",
+    );
+  }
+
+  /**
+   * Whether the first mate acted on the task since `since`: a steer, an
+   * interrupt, a card or an answer, as the idle ladder counts its acts.
+   */
+  private firstmateActedSince(taskId: string, since: number): boolean {
+    return this.core.options.tasks
+      .timeline(taskId)
+      .some(
+        (event) =>
+          event.actor === "firstmate" && FIRSTMATE_ACTS.has(event.kind) && event.at >= since,
+      );
+  }
+
+  /**
+   * Whether the ladder's next rung still waits for the first mate: its
+   * newest wake or act is under thirty minutes old, as the idle ladder
+   * counts a wake ignored, or the wake has not been handed to it yet, which
+   * keeps the clock where it is.
+   */
+  private firstmateAttention(task: TaskRuntime, now: number): boolean {
+    if (this.core.options.inbox.holdsUndelivered(FIRSTMATE_RECIPIENT, task.id)) {
+      task.quietWokeAt = now;
+      return true;
+    }
+    const acted = this.core.options.tasks
+      .timeline(task.id)
+      .filter((event) => event.actor === "firstmate" && FIRSTMATE_ACTS.has(event.kind))
+      .at(-1)?.at;
+    const since = Math.max(task.quietWokeAt ?? 0, acted ?? 0);
+    return now - since < IDLE_IGNORED_MS;
+  }
+
+  /**
+   * Eighty quiet minutes in, the first mate's wakes went unanswered: the
+   * idle ladder's stall card (`card-stall-<task>`) goes up for the captain,
+   * with the turn running, so its first choice interrupts it.
+   */
+  private raiseStuckTurnCard(task: TaskRuntime, now: number, minutes: number): void {
+    const record = this.core.options.tasks.get(task.id);
+    if (!record) return;
+    // A decision card already waits on the captain, as it does for an idle task: no second card, and the rung stays for the next pass.
+    if (
+      !this.core.ladder.raiseStuckTurnCard(record, now, {
+        quietMs: now - task.lastEventAt,
+        calls: this.openCallFacts(task).map((call) => call.tool),
+      })
+    )
+      return;
+    task.quietLevel = 4;
+    this.core.options.tasks.note(
+      task.id,
+      // i18n-exempt: a timeline note, which stays English like the file's other notes until notes are saved as facts
+      `quiet for ${minutes} minutes and nothing moved it; raised the stall card`,
+      { news: true },
+    );
+  }
+
+  /** Whether the task has a turn running on this home. */
+  turnRunning(taskId: string): boolean {
+    return this.core.tasks.get(taskId)?.turn.busy === true;
+  }
+
+  /**
+   * The first mate's hold on a running turn (`update_task` hold): the
+   * ladder's repeat and card wait for `until`, and one wake goes if the turn
+   * is still quiet-running then (`holdMissed`). The work-stopped wake is
+   * not paused. Refused for a turn that is not running here.
+   */
+  holdTurn(taskId: string, hold: { until: number; reason: string }): { ok: boolean; text: string } {
+    const task = this.core.tasks.get(taskId);
+    const name = this.core.options.tasks.get(taskId)?.key || taskId;
+    // i18n-exempt: a refusal and an answer served to the first mate's tool, never shown to a person
+    if (!task?.turn.busy)
+      return { ok: false, text: `${name} has no turn running here; hold it once it starts.` };
+    const now = this.core.now();
+    // i18n-exempt: a refusal served to the first mate's tool, never shown to a person
+    if (!Number.isFinite(hold.until) || hold.until <= now)
+      return { ok: false, text: "That time has already passed; give a time still to come." };
+    // i18n-exempt: a refusal served to the first mate's tool, never shown to a person
+    if (!hold.reason.trim())
+      return { ok: false, text: "Give the hold's reason: what the turn waits for." };
+    const reason = cutText(hold.reason.trim(), 200);
+    task.turnHold = { until: hold.until, reason, since: now };
+    this.core.options.tasks.note(
+      task.id,
+      // i18n-exempt: a timeline note, which stays English like the file's other notes until notes are saved as facts
+      `Its running turn is held until ${new Date(hold.until).toISOString()}: ${reason}`,
+      { news: false },
+    );
+    // i18n-exempt: an answer served to the first mate's tool, never shown to a person
+    return {
+      ok: true,
+      text: `Held ${name}'s running turn until ${new Date(hold.until).toISOString()}: ${reason}. No repeat wake or stall card comes before then; if the turn has had no event for 20 minutes at that time, you hear once; a turn still sending events ends the hold silently. An event of the turn does not end the hold; the turn's end does.`,
+    };
+  }
+
+  /** Lift the hold on a running turn; false when it has none. */
+  liftTurnHold(taskId: string): boolean {
+    const task = this.core.tasks.get(taskId);
+    if (!task?.turn.busy || !task.turnHold) return false;
+    task.turnHold = undefined;
+    task.quietWokeAt = this.core.now();
+    // i18n-exempt: a timeline note, which stays English like the file's other notes until notes are saved as facts
+    this.core.options.tasks.note(task.id, "Hold on its running turn lifted", { news: false });
+    return true;
+  }
+
+  /** The held time came with the turn still running: one wake, and the ladder goes on from there. */
+  private holdMissed(
+    task: TaskRuntime,
+    hold: NonNullable<TaskRuntime["turnHold"]>,
+    now: number,
+  ): void {
+    task.turnHold = undefined;
+    // A turn that sent an event lately is not stuck: the hold ends with no wake, and the ladder goes on from its last event.
+    if (now - task.lastEventAt < QUIET_CARD_MS) return;
+    task.quietWokeAt = now;
+    // This wake stands as the first or the repeat; the card follows the one that goes ignored.
+    // A turn already at the card stays there, so the card is never raised twice.
+    if (task.quietLevel < 2) task.quietLevel = 2;
+    else if (task.quietLevel === 2) task.quietLevel = 3;
+    const calls = this.openCallFacts(task);
+    const work = this.core.options.taskWork?.(task.id);
+    this.core.routeCrewEvent(
+      task.id,
+      {
+        once: `hold-missed:${task.id}:${task.turnStartedAt}:${hold.until}`,
+        facts: {
+          kind: "hold-missed",
+          task: { id: task.id, title: task.title },
+          crewmate: task.crewmate,
+          until: hold.until,
+          reason: hold.reason,
+          minutes: Math.round((now - task.lastEventAt) / 60_000),
+          ...(calls.length > 0 ? { calls } : {}),
+          ...(work ? { work } : {}),
+          ...(this.takesSteersMidTurn(task) ? {} : { steerWaits: true }),
+        },
+      },
+      "agent",
+    );
   }
 
   /**

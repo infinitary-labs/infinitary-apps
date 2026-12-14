@@ -1340,6 +1340,13 @@
     <string name="cardStandingStripLead">%1$s también pide a tu primer oficial que guarde esto como una directriz permanente para este proyecto</string>
     <string name="cardStandingStripNote">Las escrituras posteriores que cubra se envían sin preguntarte. Pide a tu primer oficial que lo retire.</string>
     <string name="cardStandingYes">Sí, y que sea permanente</string>
+    <string name="cardStuckTurnBacklog">Volver a pendientes</string>
+    <string name="cardStuckTurnCalls">La app no ha recibido resultado de: %1$s.</string>
+    <string name="cardStuckTurnChoices">Interrumpir y avisar detiene el turno y le dice que termine o que diga qué se lo impide. Volver a pendientes lo aparca con su trabajo guardado hasta que lo inicies. Descartar lo termina y tira su trabajo. Para cualquier otra cosa, responde aquí.</string>
+    <string name="cardStuckTurnDiscard">Descartar</string>
+    <string name="cardStuckTurnInterrupt">Interrumpir y avisar</string>
+    <string name="cardStuckTurnOpening">Su turno sigue en marcha, pero no ha producido eventos en %1$s. Tu primer oficial fue avisado y nada lo ha movido desde entonces.</string>
+    <string name="cardStuckTurnTitle">%2$s lleva %1$s sin eventos</string>
     <string name="cardTabStripLabel">Tarjeta de la tarea</string>
     <string name="cardThreadAddFiles">Agregar archivos a esta respuesta</string>
     <string name="cardThreadCard">tarjeta</string>

@@ -10,6 +10,7 @@ import {
 } from "@shared/events";
 import { isMessageTooBig } from "@shared/plainProblem";
 import { BEDROCK_PROVIDER_ID } from "@shared/providers";
+import { shellCommandOf } from "@shared/shellCommand";
 import type { SessionEvent } from "../session/session";
 import { bedrockCode } from "./bedrock";
 import { reportedCountsOf } from "./usagePresence";
@@ -50,12 +51,14 @@ export function fmEventsFromPiEvent(event: unknown, taskId: string, provider?: s
       return [];
     }
     case "tool_execution_start": {
+      const command = shellCommandOf(typed.args);
       return [
         {
           type: "tool_start",
           taskId,
           callId: String(typed.toolCallId),
           toolName: String(typed.toolName),
+          ...(command ? { command } : {}),
         },
       ];
     }

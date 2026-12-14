@@ -51,6 +51,15 @@ type HoldRulesHost = {
   endHold(taskId: string, ruleId: string, events: string): boolean;
   /** End the task's hold on an app update, saying what was installed (`IdleLadder.endHoldOnEvent`). */
   endUpdateHold(taskId: string, installed: string): boolean;
+  /** Whether the task has a turn running here, which a hold on it takes a time for. */
+  turnRunning?(taskId: string): boolean;
+  /**
+   * Hold a task's running turn until its expected end (`CrewWatch.holdTurn`):
+   * the quiet ladder's repeat and card wait for it. Absent where no crew runs the turn.
+   */
+  holdTurn?(taskId: string, hold: { until: number; reason: string }): { ok: boolean; text: string };
+  /** Lift the hold on a running turn; false when it has none. */
+  liftTurnHold?(taskId: string): boolean;
   /** Tell the first mate, once, that nothing watches for an unstarted part's outside event any more. */
   unwatched?(task: TaskRecord, waitsFor: string, watched: HoldEvent | undefined): void;
 };
@@ -200,7 +209,15 @@ export class HoldRules {
     hold: HoldInput | null,
   ): Promise<{ ok: boolean; text: string }> {
     const turns = this.host.tasks.turns;
-    if (hold === null) return turns.hold(taskId, null);
+    if (hold === null) {
+      return this.host.liftTurnHold?.(taskId)
+        ? {
+            ok: true,
+            // i18n-exempt: a tool answer served to the first mate, not shown to a person
+            text: `Lifted the hold on ${this.host.tasks.get(taskId)?.key || taskId}'s running turn.`,
+          }
+        : turns.hold(taskId, null);
+    }
     // An unstarted part waiting for its outside event watches for the event named, with no time.
     const part = this.host.tasks.get(taskId);
     if (hold.onEvent && part && eventStartWait(part)) {
@@ -216,6 +233,31 @@ export class HoldRules {
       if (refusal) return { ok: false, text: refusal };
       this.awaitEvent(part, hold.reason);
       return this.watchStart(taskId, hold.onEvent, hold.reason);
+    }
+    // A started task whose turn is running is held for the turn's expected end:
+    // only the quiet ladder reads it, so a time alone names it.
+    const running = this.host.tasks.get(taskId);
+    if (
+      this.host.turnRunning?.(taskId) === true &&
+      running?.kind === "work" &&
+      running.status === "active" &&
+      running.backlogSince == null &&
+      (running.activity === "running" || running.activity === "starting")
+    ) {
+      if (hold.onEvent || hold.onUpdate)
+        return {
+          ok: false,
+          // i18n-exempt: a tool answer served to the first mate, not shown to a person
+          text: `${running.key || taskId} has a turn running; hold it with a time alone, its expected end, or hold it once that turn ends.`,
+        };
+      if (hold.until === undefined)
+        return {
+          ok: false,
+          // i18n-exempt: a tool answer served to the first mate, not shown to a person
+          text: "hold.until takes the running turn's expected end, an ISO time such as 2026-11-20T09:00:00-08:00.",
+        };
+      if (this.host.holdTurn)
+        return this.host.holdTurn(taskId, { until: hold.until, reason: hold.reason });
     }
     const until = hold.until;
     if (until === undefined)

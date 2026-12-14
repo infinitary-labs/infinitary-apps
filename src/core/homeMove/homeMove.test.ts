@@ -1637,7 +1637,8 @@ describe("the record crossing in packs", () => {
     expect(open()).toBeLessThanOrEqual(before);
   });
 
-  it("lets the packs on their way end before the destination's folder goes when the move is cancelled during the record copy", async () => {
+  const firstReplies = ["rejected", "successful"] as const;
+  it.each(firstReplies)("settles packs on cancel (first reply %s)", async (firstReply) => {
     const old = oldHome();
     const evidence = join(old.userData, "crewmates", "task-1", "evidence");
     mkdirSync(evidence, { recursive: true });
@@ -1676,7 +1677,8 @@ describe("the record crossing in packs", () => {
         }
         try {
           if (pack) await window.hold();
-          if (first) throw new Error("First pack did not answer after cancellation");
+          if (first && firstReply === "rejected")
+            throw new Error("First pack did not answer after cancellation");
           const answer = await to.incoming.answer(
             channel as HomeMoveOrderChannel,
             JSON.parse(JSON.stringify(args)),
@@ -1685,7 +1687,7 @@ describe("the record crossing in packs", () => {
           return JSON.parse(JSON.stringify(answer));
         } finally {
           if (pack && --unanswered === 0) repliesEnded.resolve();
-          // The rejected reply wakes the queued job before the other replies are released.
+          // The first reply wakes the queued job before the other replies are released.
           if (first) setImmediate(window.releaseRest);
         }
       },

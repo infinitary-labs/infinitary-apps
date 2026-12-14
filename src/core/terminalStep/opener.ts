@@ -131,16 +131,16 @@ export type OpenerOptions = {
   pollMs?: number;
   /** How long a run may wait for the person before its outcome is unknown. */
   waitMs?: number;
-  /** How long the terminal may take to start the file it was handed (`START_MS`). */
+  /** How long iTerm may take to start Fill in iTerm's launcher (`START_MS`). */
   startMs?: number;
   signal?: AbortSignal;
 };
 
 const DAY_MS = 86_400_000;
 /**
- * A terminal that has not started the file by now never will: iTerm asks
- * "OK to run" before it runs a file it was handed, and a person who cancels
- * leaves nothing that ends.
+ * An iTerm that has not started Fill in iTerm's launcher by now never will:
+ * it asks "OK to run" before it runs a file it was handed, and a person who
+ * cancels leaves nothing that ends.
  */
 const START_MS = 600_000;
 /** How long a launch already under way has to name its process once its file is retired. */
@@ -169,7 +169,7 @@ export async function runInTerminal(
         ? { program: options.standIn, args: [file] }
         : { program: "/usr/bin/open", args: ["-b", ITERM_BUNDLE, file] };
       if (!(await started(open, env))) return { status: "no-terminal" };
-      return await waitForResult(dir, file, options);
+      return await waitForResult(dir, options, file);
     }
     const windows = options.platform === "win32";
     const file = join(dir, windows ? "step.ps1" : "step.command");
@@ -188,7 +188,7 @@ export async function runInTerminal(
       : openCommand(file, options.platform, env, onPath(env));
     if (!open) return { status: "no-terminal" };
     if (!(await started(open, env))) return { status: "no-terminal" };
-    return await waitForResult(dir, file, options);
+    return await waitForResult(dir, options);
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => undefined);
   }
@@ -249,14 +249,16 @@ function started(open: OpenCommand, env: NodeJS.ProcessEnv): Promise<boolean> {
 
 /**
  * Reads the private folder until the file the terminal was handed says how
- * it ended. A file the terminal never started within `startMs` is retired
- * by a rename, so a late "OK to run" finds nothing to run; a start already
+ * it ended. Fill in iTerm's launcher (`retire`), which iTerm starts only
+ * after its own "OK to run", is retired by a rename when it has not started
+ * within `startMs`, so a late OK finds nothing to run; a start already
  * under way names its process within a moment and is waited for as usual.
+ * Run in Terminal's file waits for its start as long as for its result.
  */
 async function waitForResult(
   dir: string,
-  file: string,
   options: OpenerOptions,
+  retire?: string,
 ): Promise<TerminalStepResult> {
   const deadline = Date.now() + (options.waitMs ?? DAY_MS);
   const poll = options.pollMs ?? 1_000;
@@ -266,8 +268,8 @@ async function waitForResult(
     const result = await readResult(dir);
     if (result) return result;
     if (!existsSync(join(dir, "pid"))) {
-      if (retired === undefined && Date.now() >= startBy) {
-        await rename(file, `${file}.retired`).catch(() => undefined);
+      if (retire && retired === undefined && Date.now() >= startBy) {
+        await rename(retire, `${retire}.retired`).catch(() => undefined);
         retired = Date.now();
       } else if (retired !== undefined && Date.now() >= retired + RETIRE_GRACE_MS)
         return (await readResult(dir)) ?? { status: "not-run", reason: "closed" };

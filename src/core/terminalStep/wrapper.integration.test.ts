@@ -1,8 +1,9 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { scratchGit } from "../../../tests/helpers/scratchGit";
 import { hostEnv } from "../hostEnv";
 import { command, random } from "./stepCommands.fixture";
 import { posixWrapper, powershellQuote, powershellWrapper, type WrapperWords } from "./wrapper";
@@ -90,16 +91,7 @@ describe.skipIf(process.platform === "win32")("a terminal step's wrapper", () =>
 
   it("refuses a folder off its version or with uncommitted edits before asking for Return", () => {
     const repo = scratchDir("infinitary-terminal-step-repo-");
-    const git = (...args: string[]) =>
-      execFileSync("git", ["-C", repo, ...args], {
-        env: hostEnv({
-          GIT_AUTHOR_NAME: "Step",
-          GIT_AUTHOR_EMAIL: "step@example.com",
-          GIT_COMMITTER_NAME: "Step",
-          GIT_COMMITTER_EMAIL: "step@example.com",
-        }),
-        encoding: "utf8",
-      }).trim();
+    const git = scratchGit(repo);
     git("init", "-q");
     writeFileSync(join(repo, "flake.nix"), "{ }\n");
     git("add", "flake.nix");

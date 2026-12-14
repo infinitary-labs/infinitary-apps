@@ -106,14 +106,19 @@ export type PtyStep =
  * given in the pseudo-terminal, with a person's own zsh home, in the
  * background as iTerm's window outlives the open that started it.
  */
-export function ptyITerm(root: string, steps: PtyStep[]): string {
+export function ptyITerm(
+  root: string,
+  steps: PtyStep[],
+  /** Seconds before it starts the launcher, as a late "OK to run" does. */
+  delay = 0,
+): string {
   const { home } = personHome(root);
   const driver = join(root, "driver.py");
   writeFileSync(driver, PTY_DRIVER);
   const program = join(root, "iterm");
   writeFileSync(
     program,
-    `#!/bin/sh\n( env -u ZDOTDIR HOME='${home}' TERM=xterm-256color python3 -I '${driver}' "$1" '${JSON.stringify(steps)}' > /dev/null 2>&1 & )\n`,
+    `#!/bin/sh\n( sleep ${delay}; env -u ZDOTDIR HOME='${home}' TERM=xterm-256color python3 -I '${driver}' "$1" '${JSON.stringify(steps)}' > /dev/null 2>&1 ) > /dev/null 2>&1 &\n`,
     { mode: 0o700 },
   );
   return program;

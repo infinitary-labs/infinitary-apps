@@ -83,7 +83,7 @@ function readTheirs(name: string): string[] {
 /**
  * The private zsh startup folder: each file reads the person's own, so the
  * window is their shell with their prompt, history and hooks, and the last
- * one puts the step's command in the line editor with `print -z`. The
+ * one has the line editor take the step's command as its first line. The
  * functions are defined in `.zshenv`, before any of the person's files, so
  * none of their aliases can change what they say; each command they call is
  * a builtin or reached past aliases and functions.
@@ -95,9 +95,10 @@ function readTheirs(name: string): string[] {
  * <status>`; a command that ends the shell itself writes it from
  * `zshexit`, except status 1, which a hang-up gives too. Any other input runs as the
  * person's own and writes `not-run declined`. Either way the hooks come out
- * after their first word. The person's own startup files may move the
- * shell away from the step's folder, so the fill goes back to it and checks
- * its version and edits again, or refuses as the launcher would.
+ * after their first word. The person's own startup files and first prompt
+ * hooks may move the shell away from the step's folder, so startup and
+ * again the editor's first start go back to it and check its version and
+ * edits, or refuse as the launcher would.
  */
 export function zshStartup(
   input: Pick<FillerInput, "dir" | "folder" | "version" | "words">,
@@ -126,8 +127,9 @@ export function zshStartup(
     "  precmd_functions=(${precmd_functions:#_inf_precmd})",
     // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh's own expansion, as the startup file holds it
     "  zshexit_functions=(${zshexit_functions:#_inf_zshexit})",
+    "  add-zle-hook-widget -d line-init _inf_line_init 2>/dev/null",
     "  add-zle-hook-widget -d line-finish _inf_line_finish 2>/dev/null",
-    "  unset _inf_dir _inf_folder _inf_version _inf_w_missing _inf_w_version _inf_w_edits _inf_command _inf_accepted _inf_ran",
+    "  unset _inf_dir _inf_folder _inf_version _inf_w_missing _inf_w_version _inf_w_edits _inf_command _inf_accepted _inf_ran _inf_why _inf_say",
     "}",
     // Each line the editor accepts, a continuation prompt's included, adds to what Return sent.
     "_inf_line_finish() {",
@@ -166,31 +168,51 @@ export function zshStartup(
     '  builtin print -r -- "$2"',
     '  _inf_finish "$1"',
     "}",
+    // Puts the shell in the step's folder and checks its version and edits; on a refusal,
+    // _inf_why holds the status and _inf_say the words. Arguments go to cd.
+    "_inf_place() {",
+    "  emulate -L zsh",
+    "  [[ -n $_inf_folder ]] || return 0",
+    '  if [[ $PWD != "$_inf_folder" ]] && ! builtin cd "$@" -- "$_inf_folder" 2>/dev/null; then',
+    '    typeset -g _inf_why="not-run folder-missing" _inf_say=$_inf_w_missing; return 1',
+    "  fi",
+    "  [[ -n $_inf_version ]] || return 0",
+    "  local head edits",
+    "  head=$(\\command git rev-parse HEAD 2>/dev/null) || head=",
+    '  if [[ $head != "$_inf_version" ]]; then',
+    '    typeset -g _inf_why="not-run folder-version $head" _inf_say="$_inf_w_version $head"; return 1',
+    "  fi",
+    "  edits=$(\\command git status --porcelain 2>/dev/null) || edits=unreadable",
+    '  if [[ -n $edits ]]; then typeset -g _inf_why="not-run folder-edits" _inf_say=$_inf_w_edits; return 1; fi',
+    "}",
     "_inf_start() {",
     "  emulate -L zsh",
-    "  if [[ -n $_inf_folder ]]; then",
-    '    if [[ $PWD != "$_inf_folder" ]] && ! builtin cd -- "$_inf_folder" 2>/dev/null; then',
-    '      _inf_refuse "not-run folder-missing" "$_inf_w_missing"; return',
-    "    fi",
-    "    if [[ -n $_inf_version ]]; then",
-    "      local head edits",
-    "      head=$(\\command git rev-parse HEAD 2>/dev/null) || head=",
-    '      if [[ $head != "$_inf_version" ]]; then',
-    '        _inf_refuse "not-run folder-version $head" "$_inf_w_version $head"; return',
-    "      fi",
-    "      edits=$(\\command git status --porcelain 2>/dev/null) || edits=unreadable",
-    '      if [[ -n $edits ]]; then _inf_refuse "not-run folder-edits" "$_inf_w_edits"; return; fi',
-    "    fi",
-    "  fi",
+    '  if ! _inf_place; then _inf_refuse "$_inf_why" "$_inf_say"; return; fi',
     // read -d '' keeps every byte, trailing newlines included, and ends at the file's end with status 1.
     "  typeset -g _inf_command= _inf_accepted=",
     "  IFS= builtin read -r -d '' _inf_command < \"$_inf_dir/command\"",
     "  autoload -Uz add-zle-hook-widget",
+    "  add-zle-hook-widget line-init _inf_line_init",
     "  add-zle-hook-widget line-finish _inf_line_finish",
     "  preexec_functions=(_inf_preexec $preexec_functions)",
     "  precmd_functions=(_inf_precmd $precmd_functions)",
     "  zshexit_functions=(_inf_zshexit $zshexit_functions)",
-    '  builtin print -rz -- "$_inf_command"',
+    "}",
+    // The first prompt's own hooks, the person's precmd among them, run after startup and may
+    // move the shell or touch the folder, so the line is filled only once the editor starts,
+    // after the last check; the hook dispatcher reads its list first, so removing it here is safe.
+    "_inf_line_init() {",
+    "  emulate -L zsh",
+    "  add-zle-hook-widget -d line-init _inf_line_init",
+    "  local here=$PWD",
+    "  if ! _inf_place -q; then",
+    "    zle -I",
+    '    _inf_refuse "$_inf_why" "$_inf_say"',
+    "    return",
+    "  fi",
+    '  [[ $PWD == "$here" ]] || zle reset-prompt',
+    "  BUFFER=$_inf_command",
+    "  CURSOR=$#BUFFER",
     "}",
     ...readTheirs(".zshenv"),
     "",

@@ -12,6 +12,7 @@ import {
   SHOWN_PROMPT,
 } from "../../../tests/helpers/ptyZsh";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { scratchGit } from "../../../tests/helpers/scratchGit";
 import { hostEnv } from "../hostEnv";
 import { FILL_COMMAND, FILL_ZDOTDIR, type FillerWords, posixFiller, zshStartup } from "./filler";
 import { runInTerminal } from "./opener";
@@ -90,6 +91,16 @@ const readThenClose = ({ read }: { read: string }): PtyStep[] => [
   { file: read },
   { hangup: true },
 ];
+
+/** A git folder with one commit, as a step pinned to a version names it; returns that commit. */
+function pinnedFolder(folder: string): string {
+  const git = scratchGit(folder);
+  git("init", "-q");
+  writeFileSync(join(folder, "flake.nix"), "{}\n");
+  git("add", "flake.nix");
+  git("commit", "-q", "-m", "flake");
+  return git("rev-parse", "HEAD");
+}
 
 const SEED = 399;
 const CASES = 24;
@@ -221,13 +232,7 @@ describe.runIf(process.platform === "darwin")("Fill in iTerm's shell", () => {
 
   it("fills nothing when the person's startup leaves edits in a pinned folder", () => {
     const folder = scratchDir("infinitary-fill-folder-");
-    const git = (...args: string[]) =>
-      spawnSync("git", ["-C", folder, ...args], { encoding: "utf8", env: hostEnv() }).stdout.trim();
-    git("init", "-q");
-    writeFileSync(join(folder, "flake.nix"), "{}\n");
-    git("add", "flake.nix");
-    git("-c", "user.name=Step", "-c", "user.email=step@example.com", "commit", "-q", "-m", "flake");
-    const version = git("rev-parse", "HEAD");
+    const version = pinnedFolder(folder);
     const filled = fill("echo hi", readThenClose, {
       folder,
       version,
@@ -239,9 +244,49 @@ describe.runIf(process.platform === "darwin")("Fill in iTerm's shell", () => {
     expect(filled.shown).toContain(WORDS.folderEdits);
   });
 
+  // Review finding: a person's precmd runs after every startup file, at the
+  // first prompt, so the line goes in only once that prompt's hooks are done.
+  it("fills the line in the step's folder after the person's prompt hook moves the shell", () => {
+    const folder = scratchDir("infinitary-fill-folder-");
+    const mark = join(scratchDir("infinitary-fill-mark-"), "ran");
+    const text = `printf '%s' "$PWD" > ${mark}; (exit 3)`;
+    const filled = fill(
+      text,
+      ({ read }) => [
+        { prompt: SHOWN_PROMPT, count: 1 },
+        { send: READ_BUFFER },
+        { file: read },
+        { send: "\r" },
+        { prompt: SHOWN_PROMPT, count: 2 },
+        { send: "exit\r" },
+      ],
+      { folder, rc: ["precmd() { builtin cd / }"] },
+    );
+    expect(filled.failure).toBe("");
+    expect(filled.buffer).toBe(text);
+    expect(filled.pwd).toBe(folder);
+    expect(readFileSync(mark, "utf8")).toBe(folder);
+    expect(filled.status).toBe("ran 3\n");
+  });
+
+  it("fills nothing when the person's prompt hook leaves edits in a pinned folder", () => {
+    const folder = scratchDir("infinitary-fill-folder-");
+    const version = pinnedFolder(folder);
+    const filled = fill("echo hi", readThenClose, {
+      folder,
+      version,
+      rc: [`precmd() { builtin print edit >| ${JSON.stringify(join(folder, "flake.nix"))} }`],
+    });
+    expect(filled.failure).toBe("");
+    expect(filled.buffer).toBe("");
+    expect(filled.status).toBe("not-run folder-edits\n");
+    expect(filled.shown).toContain(WORDS.folderEdits);
+  });
+
   // The opener's own fill path, with a stand-in for iTerm that runs the
   // launcher it was handed in the pseudo-terminal, as iTerm runs it.
-  const standInITerm = (steps: PtyStep[]) => ptyITerm(scratchDir("infinitary-fill-iterm-"), steps);
+  const standInITerm = (steps: PtyStep[], delay?: number) =>
+    ptyITerm(scratchDir("infinitary-fill-iterm-"), steps, delay);
   const RUN = {
     runId: "run-1",
     task: "task-1",
@@ -264,6 +309,30 @@ describe.runIf(process.platform === "darwin")("Fill in iTerm's shell", () => {
     );
     expect(result).toEqual({ status: "ran", exit: 0, output: "" });
     expect(existsSync(mark)).toBe(true);
+  });
+
+  // Review finding: iTerm asks "OK to run" before it runs a file it was
+  // handed, and a person who cancels leaves no process that ends, so the
+  // step must not wait a day before it can be pressed again.
+  it("retires a launcher iTerm did not start in time, so a late OK to run runs nothing", {
+    timeout: 30_000,
+  }, async () => {
+    const mark = join(scratchDir("infinitary-fill-mark-"), "ran");
+    const standIn = standInITerm(
+      [
+        { prompt: SHOWN_PROMPT, count: 1 },
+        { send: "\r" },
+        { prompt: SHOWN_PROMPT, count: 2 },
+        { hangup: true },
+      ],
+      1,
+    );
+    const result = await runInTerminal(
+      { ...RUN, command: `touch ${mark}` },
+      { platform: "darwin", standIn, pollMs: 50, waitMs: 30_000, startMs: 200 },
+    );
+    expect(result).toEqual({ status: "not-run", reason: "closed" });
+    expect(existsSync(mark)).toBe(false);
   });
 
   it("hears a window closed before Return as nothing run", async () => {

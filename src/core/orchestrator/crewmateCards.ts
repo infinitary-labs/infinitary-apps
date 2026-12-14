@@ -566,7 +566,10 @@ export class CrewmateCards {
     presentationChecked?: { revision: number; head: string },
   ): string | Promise<string> {
     const stopped = allowsStop(input, () => this.options.tasks.timeline(task.id));
-    const reviewBuilderId = reviewCardBuilder(this.options.tasks.get(task.id), input.actions.length);
+    const reviewBuilderId = reviewCardBuilder(
+      this.options.tasks.get(task.id),
+      input.actions.length,
+    );
     const validationTaskId = input.validationDecision ? (reviewBuilderId ?? task.id) : task.id;
     const asked = mergeOf(input.actions);
     // The version a card shows: its saved story's, once the story is read
@@ -1006,7 +1009,7 @@ export class CrewmateCards {
       if (input.validationDecision) {
         const offered = this.host.cards.get(id);
         if (!offered?.offerId) throw new Error("The validation decision has no kept offer.");
-        for (const request of reviewValidation.validationRequestsOf(input.validationDecision))
+        for (const request of validationRequestsOf(input.validationDecision))
           this.options.tasks.delivery.recordLiveValidation(
             validationTaskId,
             {
@@ -1668,7 +1671,6 @@ export class CrewmateCards {
     if (record.shape?.in_place) return;
     this.options.tasks.delivery.recordCardRefusal(task.id, refusal);
   }
-
 
   private isAnswerTask(taskId: string): boolean {
     return deliverableOf(this.options.tasks.get(taskId)) === "answer";

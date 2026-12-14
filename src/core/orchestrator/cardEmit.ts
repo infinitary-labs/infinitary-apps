@@ -32,8 +32,8 @@ import type { CardServiceHost, CardStack } from "./cardStackTypes";
 import type { CardThreads } from "./cardThreads";
 import { waitingCardWords } from "./idleWakes";
 import type { PutOffs } from "./putOffs";
-import { revisionLineWords } from "./revisionLine";
 import { reviewCardBuilder } from "./reviewValidation";
+import { revisionLineWords } from "./revisionLine";
 import { emittedSettleFacts, settleFactsTargetOf } from "./settleCardFacts";
 
 /**

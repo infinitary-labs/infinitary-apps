@@ -528,7 +528,9 @@ export function recordValidation(
             ))
         )
       )
-        fail("One decision approves only one validation request, the gaps of one version, or the checks bound to a review finding.");
+        fail(
+          "One decision approves only one validation request, the gaps of one version, or the checks bound to a review finding.",
+        );
       if (permission.request.kind === "gap" && !standingGap(state, permission))
         fail("The required gap changed; report and ask about the current gap.");
       if (

@@ -844,7 +844,6 @@ function crewmateCardParamsFor(mode?: AppToolWordsMode) {
           description: crewCardActionsDescription(mode),
         },
       ),
-
     ),
     body: Type.Optional(sharedCardParams.body),
     risk: Type.Optional(riskParam),
@@ -856,7 +855,12 @@ function crewmateCardParamsFor(mode?: AppToolWordsMode) {
         {
           request: Type.String(),
           action: Type.String(),
-          checks: Type.Optional(Type.Array(Type.String(), { description: "Other check requests on the reviewed builder, approved by the same action." })),
+          checks: Type.Optional(
+            Type.Array(Type.String(), {
+              description:
+                "Other check requests on the reviewed builder, approved by the same action.",
+            }),
+          ),
           gaps: Type.Optional(
             Type.Array(Type.String(), {
               description: "Other gaps of this version, on one checklist.",

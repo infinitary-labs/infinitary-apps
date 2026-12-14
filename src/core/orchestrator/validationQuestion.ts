@@ -12,7 +12,12 @@ import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 
 /** A card's binding to recorded validation requests (`emit_card.validation_request`). */
-export type ValidationBinding = { request: string; action: string; gaps?: string[]; checks?: string[] };
+export type ValidationBinding = {
+  request: string;
+  action: string;
+  gaps?: string[];
+  checks?: string[];
+};
 
 /**
  * The card a validation question goes up as: its id once shown, when it
@@ -30,7 +35,11 @@ export function stackAsks(cards: { get(id: string): Card | undefined }): ShownQu
   return (cardId, action) => cards.get(cardId)?.actions.some((item) => item.id === action) ?? false;
 }
 
-export function validationRequestsOf(binding: { request: string; gaps?: string[]; checks?: string[] }): string[] {
+export function validationRequestsOf(binding: {
+  request: string;
+  gaps?: string[];
+  checks?: string[];
+}): string[] {
   return [binding.request, ...(binding.gaps ?? []), ...(binding.checks ?? [])];
 }
 

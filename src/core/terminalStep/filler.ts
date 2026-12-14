@@ -127,32 +127,38 @@ export function zshStartup(
     "  precmd_functions=(${precmd_functions:#_inf_precmd})",
     // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh's own expansion, as the startup file holds it
     "  zshexit_functions=(${zshexit_functions:#_inf_zshexit})",
-    "  add-zle-hook-widget -d line-init _inf_line_init 2>/dev/null",
-    "  add-zle-hook-widget -d line-finish _inf_line_finish 2>/dev/null",
-    "  unset _inf_dir _inf_folder _inf_version _inf_w_missing _inf_w_version _inf_w_edits _inf_command _inf_accepted _inf_ran _inf_why _inf_say",
+    "  _inf_unwrap zle-line-init _inf_line_init _inf_their_line_init",
+    "  _inf_unwrap zle-line-finish _inf_line_finish _inf_their_line_finish",
+    "  unset _inf_dir _inf_folder _inf_version _inf_w_missing _inf_w_version _inf_w_edits _inf_command _inf_accepted _inf_ran _inf_why _inf_say _inf_filled",
     "}",
-    // Each line the editor accepts, a continuation prompt's included, adds to what Return sent;
-    // a first line taken anywhere but a command's own start makes the whole no command of the step's.
-    "_inf_line_finish() {",
+    // Our editor widget takes a hook's place and calls the widget that held it first, whatever
+    // that one returns: zsh's own hook list stops at a widget that fails, and a widget run after
+    // ours could still move the shell or change the line. Without the -w, the one it calls
+    // sees the hook's own name in WIDGET, as zsh's hook list reads it.
+    "_inf_wrap() {",
     "  emulate -L zsh",
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh's own expansion, as the startup file holds it
+    "  (( ${+widgets[$1]} )) && zle -A $1 $3",
+    "  zle -N $1 $2",
+    "}",
+    // Gives the hook back to the widget it held, unless something has taken it since.
+    "_inf_unwrap() {",
+    "  emulate -L zsh",
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh's own expansion, as the startup file holds it
+    "  [[ ${widgets[$1]-} == user:$2 ]] || return 0",
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh's own expansion, as the startup file holds it
+    "  if (( ${+widgets[$3]} )); then zle -A $3 $1; zle -D $3; else zle -D $1; fi",
+    "}",
+    // Each line the editor accepts, a continuation prompt's included, adds to what Return sent,
+    // as the person's own widgets left it; a first line taken anywhere but a command's own start
+    // makes the whole no command of the step's.
+    "_inf_line_finish() {",
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh's own expansion, as the startup file holds it
+    '  if (( ${+widgets[_inf_their_line_finish]} )); then zle _inf_their_line_finish -f nolast -N -- "$@" || :; fi',
+    "  emulate -L zsh",
+    "  [[ -n $_inf_dir ]] || return 0",
     "  [[ -z $_inf_accepted && $CONTEXT != start ]] && typeset -g _inf_accepted=$'\\n'",
     "  typeset -g _inf_accepted=$_inf_accepted$BUFFER$'\\n'",
-    "}",
-    // The hook dispatcher runs a hook's widgets by their number and stops at the first that
-    // fails, so ours goes first: a person's own widget that fails can then neither stop the
-    // fill nor hide a line from the capture. Theirs keep their order behind it.
-    "_inf_hook_first() {",
-    "  emulate -L zsh",
-    "  add-zle-hook-widget $1 $2",
-    "  local -a hooks moved",
-    "  local entry",
-    "  zstyle -a zle-$1 widgets hooks",
-    "  moved=(0:$2)",
-    "  for entry in $hooks; do",
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh's own expansion, as the startup file holds it
-    "    [[ ${entry#*:} == $2 ]] || moved+=($(( ${entry%%:*} + 1 )):${entry#*:})",
-    "  done",
-    "  zstyle -- zle-$1 widgets $moved",
     "}",
     "_inf_preexec() {",
     "  emulate -L zsh",
@@ -209,19 +215,22 @@ export function zshStartup(
     // read -d '' keeps every byte, trailing newlines included, and ends at the file's end with status 1.
     "  typeset -g _inf_command= _inf_accepted=",
     "  IFS= builtin read -r -d '' _inf_command < \"$_inf_dir/command\"",
-    "  autoload -Uz add-zle-hook-widget",
-    "  _inf_hook_first line-init _inf_line_init",
-    "  _inf_hook_first line-finish _inf_line_finish",
+    "  zmodload zsh/zleparameter",
+    "  _inf_wrap zle-line-init _inf_line_init _inf_their_line_init",
+    "  _inf_wrap zle-line-finish _inf_line_finish _inf_their_line_finish",
     "  preexec_functions=(_inf_preexec $preexec_functions)",
     "  precmd_functions=(_inf_precmd $precmd_functions)",
     "  zshexit_functions=(_inf_zshexit $zshexit_functions)",
     "}",
-    // The first prompt's own hooks, the person's precmd among them, run after startup and may
-    // move the shell or touch the folder, so the line is filled only once the editor starts,
-    // after the last check; the hook dispatcher reads its list first, so removing it here is safe.
+    // The first prompt's own hooks, the person's precmd and editor widgets among them, run after
+    // startup and may move the shell or touch the folder, so the line is filled only after them,
+    // following the last check.
     "_inf_line_init() {",
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh's own expansion, as the startup file holds it
+    '  if (( ${+widgets[_inf_their_line_init]} )); then zle _inf_their_line_init -f nolast -N -- "$@" || :; fi',
     "  emulate -L zsh",
-    "  add-zle-hook-widget -d line-init _inf_line_init",
+    "  [[ -n $_inf_dir && -z $_inf_filled ]] || return 0",
+    "  typeset -g _inf_filled=1",
     "  local here=$PWD",
     "  if ! _inf_place -q; then",
     "    zle -I",

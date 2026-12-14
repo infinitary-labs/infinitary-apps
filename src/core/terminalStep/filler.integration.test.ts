@@ -244,9 +244,9 @@ describe.runIf(process.platform === "darwin")("Fill in iTerm's shell", () => {
     expect(filled.shown).toContain(WORDS.folderEdits);
   });
 
-  // Review finding: zsh's hook dispatcher stops at the first widget that
-  // fails, so a person's own editor widgets must stop neither the fill nor
-  // the capture of the line Return sends.
+  // Review findings: zsh's hook list stops at the first widget that fails,
+  // and a person's own editor widget can move the shell or change the line,
+  // so the fill and the capture run after theirs, whatever theirs return.
   it("fills the line even when the person's own line-init widget fails", () => {
     const filled = fill("echo hi", readThenClose, {
       rc: ["person_init() { return 1 }", "zle -N zle-line-init person_init"],
@@ -272,6 +272,46 @@ describe.runIf(process.platform === "darwin")("Fill in iTerm's shell", () => {
       },
     );
     expect(filled.failure).toBe("");
+    expect(filled.running).toBe(false);
+    expect(filled.status).toBe("not-run declined\n");
+  });
+
+  it("fills the line in the step's folder after the person's own line-init widget moves the shell", () => {
+    const folder = scratchDir("infinitary-fill-folder-");
+    const mark = join(scratchDir("infinitary-fill-mark-"), "ran");
+    const text = `printf '%s' "$PWD" > ${mark}; (exit 3)`;
+    const filled = fill(
+      text,
+      ({ read }) => [
+        { prompt: SHOWN_PROMPT, count: 1 },
+        { send: READ_BUFFER },
+        { file: read },
+        { send: "\r" },
+        { prompt: SHOWN_PROMPT, count: 2 },
+        { send: "exit\r" },
+      ],
+      { folder, rc: ["person_init() { builtin cd / }", "zle -N zle-line-init person_init"] },
+    );
+    expect(filled.failure).toBe("");
+    expect(filled.buffer).toBe(text);
+    expect(readFileSync(mark, "utf8")).toBe(folder);
+    expect(filled.status).toBe("ran 3\n");
+  });
+
+  it("counts the line the person's own line-finish widget sent, not the filled one", () => {
+    const mark = join(scratchDir("infinitary-fill-mark-"), "ran");
+    const filled = fill(
+      `touch ${mark}`,
+      () => [
+        { prompt: SHOWN_PROMPT, count: 1 },
+        { send: "\r" },
+        { prompt: SHOWN_PROMPT, count: 2 },
+        { send: "exit\r" },
+      ],
+      { rc: ["person_finish() { BUFFER=true }", "zle -N zle-line-finish person_finish"] },
+    );
+    expect(filled.failure).toBe("");
+    expect(existsSync(mark)).toBe(false);
     expect(filled.running).toBe(false);
     expect(filled.status).toBe("not-run declined\n");
   });

@@ -274,6 +274,7 @@ export class FrameMountRegistry {
     const body = buildFrameDocument({
       csp,
       theme: request.theme,
+      timeFormat: request.timeFormat ?? null,
       title: request.title,
       style: request.style,
       html,
@@ -371,6 +372,7 @@ export class FrameMountRegistry {
     const body = buildPanelDocument({
       csp,
       theme: request.theme,
+      timeFormat: request.timeFormat ?? null,
       title: request.title,
       style: request.style,
       importMap,

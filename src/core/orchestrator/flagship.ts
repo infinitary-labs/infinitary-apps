@@ -17,6 +17,7 @@ import {
   formatResetText,
   type QuotaSnapshotView,
   savedResetsNow,
+  shownResetText,
 } from "@shared/quota";
 import { allowanceSpent } from "@shared/quotaSignals";
 import { usedOn } from "../../shared/accountUseOn";
@@ -569,7 +570,7 @@ export class Flagship {
     const bounding = [...row.windows]
       .filter((window) => typeof window.percentRemaining === "number")
       .sort((a, b) => (a.percentRemaining ?? 0) - (b.percentRemaining ?? 0))[0];
-    return bounding?.resetText;
+    return bounding ? shownResetText(bounding) : undefined;
   }
 
   /**

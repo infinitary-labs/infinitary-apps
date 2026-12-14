@@ -43,7 +43,7 @@ import {
   specOf,
   weekdayToggles,
 } from "./automationWords";
-import { ClockField } from "./ClockField";
+import { ClockField, clockText } from "./ClockField";
 import { ROW_GAP, SettingError } from "./settingRows";
 
 /** The fields as one group a rule from a project file reads but never edits. */
@@ -721,7 +721,7 @@ function AlsoTimes({ times, onChange }: { times: string[]; onChange: (times: str
             style={{ width: 140 }}
           />
           <IconButton
-            label={m.settingsAutomationRemoveTime({ time: clockOf(time) })}
+            label={m.settingsAutomationRemoveTime({ time: clockText(time) })}
             data-automation-remove-time={index}
             size={24}
             onClick={() => {
@@ -775,7 +775,7 @@ function DateAndTimeFields({ value, onChange }: { value: string; onChange: (at: 
   return (
     <>
       <Input
-        aria-label={m.settingsAutomationDateAndTime()}
+        aria-label={m.settingsAutomationDate()}
         type="date"
         value={date}
         onChange={(event) => {
@@ -795,12 +795,6 @@ function DateAndTimeFields({ value, onChange }: { value: string; onChange: (at: 
       />
     </>
   );
-}
-
-/** A time field's value as the person's clock reads it, or the value itself when it is no time yet. */
-function clockOf(value: string): string {
-  const match = /^(\d{1,2}):(\d{2})$/.exec(value);
-  return match ? automationClockWords(Number(match[1]), Number(match[2])) : value;
 }
 
 /**

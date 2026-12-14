@@ -101,7 +101,7 @@
   "settingsAutomationCard": "Cartão: {title}",
   "settingsAutomationClockHere": "O relógio deste computador",
   "settingsAutomationClockThere": "O relógio de {where}",
-  "settingsAutomationDateAndTime": "Data e horário",
+  "settingsAutomationDate": "Data",
   "settingsAutomationDelete": "Excluir",
   "settingsAutomationDeleteForGood": "Excluir de vez",
   "settingsAutomationDeliveryCancelled": "Cancelada",

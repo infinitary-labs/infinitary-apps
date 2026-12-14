@@ -1,5 +1,6 @@
 import { showsStageGreeting } from "@shared/firstRun";
-import { memo, useCallback, useRef, useState } from "react";
+import { currentTimeFormat, onTimeFormatChange } from "@shared/i18n/current";
+import { memo, useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { FirstRunGate } from "./FirstRunGate";
 import { useListening } from "./HomeMate";
 import { useCardUp } from "./LastTurn";
@@ -14,6 +15,8 @@ import { useShellStore } from "./store";
  * Firstmate's word, and outranks the caption).
  */
 export const HomeScreen = memo(function HomeScreen() {
+  // `memo` stops `LanguageRoot`'s redraw, so the stage's card times hear a clock change here.
+  useSyncExternalStore(onTimeFormatChange, currentTimeFormat);
   const firstRun = useShellStore((s) => s.firstRun);
   const gateOpen = firstRun?.gateOpen === true;
   const showCards = useCardUp();

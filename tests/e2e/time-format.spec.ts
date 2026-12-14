@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
+import { CardStore } from "../../src/core/storage/cardStore";
+import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
 import { scratchDir } from "../helpers/scratchDirs";
+import { conversation } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { heroShot } from "./pictures";
 import { settingsSection } from "./settings";
+import { shownCard } from "./stack";
 import { focusOn, pressKey, runFromSearch, typeInto, untilFocused } from "./windowKeys";
 
 /**
@@ -27,6 +33,8 @@ test("the chosen clock writes Automation's times and a clock change keeps the dr
   launched = await launchApp({
     userDataDir: scratchDir("infinitary-time-format-"),
     withMockProvider: true,
+    // A neutral zone keeps this computer's own out of the release picture.
+    env: { TZ: "UTC" },
   });
   const { app, page } = launched;
   const choose = (timeFormat: "24h" | "12h" | undefined) =>
@@ -82,4 +90,78 @@ test("the chosen clock writes Automation's times and a clock change keeps the dr
   await expect(time).not.toHaveAttribute("aria-invalid", "true");
 
   await heroShot(app, page, { region: time, anchors: [name, caption], name: "time-format" });
+});
+
+const setClock = (page: LaunchedApp["page"], timeFormat: "24h" | "12h", language?: string) =>
+  page.evaluate(
+    async ([next, speak]) => {
+      const saved = await window.infinitary.settings.getAppearance();
+      await window.infinitary.settings.setAppearance({
+        ...saved,
+        timeFormat: next as "24h" | "12h",
+        ...(speak ? { language: speak } : {}),
+      });
+    },
+    [timeFormat, language] as const,
+  );
+
+test("a time field reads back the times its own language writes", async () => {
+  launched = await launchApp({
+    userDataDir: scratchDir("infinitary-time-format-ko-"),
+    withMockProvider: true,
+    env: { TZ: "UTC" },
+  });
+  const { app, page } = launched;
+  // Settings stays open through the language change, so the English search finds it first.
+  await runFromSearch(app, page, "settings.automation");
+  await setClock(page, "12h", "ko");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+  // The language change draws Settings again from its first section.
+  await page.getByRole("tab", { name: "자동화", exact: true }).click();
+  const tab = settingsSection(page, "automation");
+  const create = tab.locator("[data-automation-new]");
+  await create.click();
+  const sheet = tab.locator('[data-automation-sheet="new"]');
+  const time = sheet.locator("[data-automation-time]");
+  await expect(time).toHaveValue("오전 9:00");
+  await focusOn(time);
+  await pressKey(time, "ControlOrMeta+a");
+  await typeInto(time, "오후 2:05");
+  await focusOn(sheet.locator("#automation-name"));
+  await expect(time).toHaveValue("오후 2:05");
+  await expect(time).not.toHaveAttribute("aria-invalid", "true");
+});
+
+test("a clock change made while the conversation shows redraws its times", async () => {
+  const userDataDir = scratchDir("infinitary-time-format-stage-");
+  const db = openDatabase(userDataDir);
+  const tasks = new TaskService({ db, strict: true });
+  const task = seedTask(tasks, { id: "task-clock", title: "Write the guide", status: "idle" });
+  new CardStore(db).upsert({
+    id: "clock-1",
+    title: "Approve the outline",
+    body: "<p>Approve the outline</p>",
+    author: "crewmate",
+    meta: "crewmate",
+    taskId: task.id,
+    priority: 20,
+    status: "ready",
+    actions: [{ id: "yes", label: "Approve", default: true }],
+    createdAt: Date.now(),
+  });
+  db.close();
+  launched = await launchApp({ userDataDir, withMockProvider: true, env: { TZ: "UTC" } });
+  const { app, page } = launched;
+  await setClock(page, "12h");
+  await shownCard(page, "Approve the outline")
+    .locator("[data-card-actions] button", { hasText: "Approve" })
+    .click();
+  await runFromSearch(app, page, "views.right");
+  await runFromSearch(app, page, "views.right");
+  const shown = conversation(page);
+  await expect(shown).toBeVisible();
+  await expect(shown).toContainText(/\d{1,2}:\d{2}\s[AP]M/);
+  await setClock(page, "24h");
+  await expect(shown).not.toContainText(/\d\s[AP]M/);
+  await expect(shown).toContainText(/\d{2}:\d{2}/);
 });

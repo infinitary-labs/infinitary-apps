@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { APP_FRAME_SCHEME } from "../csp";
-import { currentLanguage, currentTimeFormat, regionalLocale } from "../i18n/current";
+import {
+  currentLanguage,
+  currentTimeFormat,
+  regionalLocale,
+  type TimeFormat,
+} from "../i18n/current";
 import { textDirection } from "../i18n/languages";
 import { PANEL_READ_NAMES, personalIdSchema } from "../personal/manifest";
 import { sqlViewNameSchema } from "../sql";
@@ -73,6 +78,12 @@ const frameMountBaseSchema = z.strictObject({
   /** Names the frame in the host's chrome and in its document title. */
   title: z.string().min(1).max(FRAME_TITLE_MAX),
   theme: frameThemeSchema,
+  /**
+   * The window's clock when it mounts, `null` while it follows the computer.
+   * It travels in the request, since a clock change remounts the frame in
+   * the same commit as the store change, before the main process has saved it.
+   */
+  timeFormat: z.enum(["24h", "12h"]).nullable().optional(),
   /** The design system's frame stylesheet: tokens, fonts, base rules. */
   style: z
     .string()
@@ -292,6 +303,8 @@ export type FrameDocumentParts = {
   held?: boolean;
   /** The language the document speaks, the app's own unless named (docs/i18n.md, "The language fact"). */
   language?: string;
+  /** The window's clock; null follows the computer, and absent is this process's own choice. */
+  timeFormat?: TimeFormat | null;
 };
 
 /**
@@ -317,18 +330,18 @@ export const FRAME_TIME_FORMAT_ATTRIBUTE = "data-time-format";
  * the window's (docs/i18n.md, "The language fact"), and the locale its dates
  * and times take (`FRAME_LOCALE_ATTRIBUTE`).
  */
-function languageAttributes(language = currentLanguage()): string {
-  const locale = regionalLocale(language);
-  const clock = currentTimeFormat();
+function languageAttributes(language = currentLanguage(), timeFormat?: TimeFormat | null): string {
+  const clock = timeFormat === undefined ? (currentTimeFormat() ?? null) : timeFormat;
+  const locale = regionalLocale(language, clock);
   return `lang="${escapeAttribute(language)}" dir="${textDirection(language)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""}${clock ? ` ${FRAME_TIME_FORMAT_ATTRIBUTE}="${clock}"` : ""}`;
 }
 
-/** Assembles one frame document. Pure for a given language and computer locale (`regionalLocale`). */
+/** Assembles one frame document. Pure for a given language, clock and computer locale (`regionalLocale`). */
 export function buildFrameDocument(parts: FrameDocumentParts): string {
   const theme = escapeAttribute(parts.theme);
   return [
     "<!doctype html>",
-    `<html ${languageAttributes(parts.language)} data-theme="${theme}"${parts.held ? " data-inf-held" : ""}>`,
+    `<html ${languageAttributes(parts.language, parts.timeFormat)} data-theme="${theme}"${parts.held ? " data-inf-held" : ""}>`,
     "<head>",
     `<meta http-equiv="Content-Security-Policy" content="${escapeAttribute(parts.csp)}">`,
     '<meta charset="utf-8">',
@@ -366,6 +379,8 @@ export type PanelDocumentParts = {
   libHost?: string;
   /** The language the document speaks, the app's own unless named. */
   language?: string;
+  /** The window's clock; null follows the computer, and absent is this process's own choice. */
+  timeFormat?: TimeFormat | null;
 };
 
 /** JSON text safe inside a `<script>` element: nothing in it can close the element. */
@@ -387,7 +402,7 @@ export function buildPanelDocument(parts: PanelDocumentParts): string {
   const theme = escapeAttribute(parts.theme);
   return [
     "<!doctype html>",
-    `<html ${languageAttributes(parts.language)} data-theme="${theme}">`,
+    `<html ${languageAttributes(parts.language, parts.timeFormat)} data-theme="${theme}">`,
     "<head>",
     `<meta http-equiv="Content-Security-Policy" content="${escapeAttribute(parts.csp)}">`,
     '<meta charset="utf-8">',

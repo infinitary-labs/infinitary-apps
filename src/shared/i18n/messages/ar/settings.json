@@ -107,7 +107,7 @@
   "settingsAutomationCard": "بطاقة: {title}",
   "settingsAutomationClockHere": "ساعة هذا الحاسوب",
   "settingsAutomationClockThere": "ساعة {where}",
-  "settingsAutomationDateAndTime": "التاريخ والوقت",
+  "settingsAutomationDate": "التاريخ",
   "settingsAutomationDelete": "حذف",
   "settingsAutomationDeleteForGood": "حذف نهائي",
   "settingsAutomationDeliveryCancelled": "أُلغيت",

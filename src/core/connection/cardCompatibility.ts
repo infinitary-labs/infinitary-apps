@@ -475,7 +475,6 @@ function without(appearance: unknown, unread: readonly string[]): unknown {
   );
 }
 
-/** The look a view reads: without the choices it cannot read, and 100 for a size below 100 it does not know. */
 /**
  * The look a view without `time-format` saves, with the home's saved choice put
  * back: that view cannot read the field, so it writes a look without it, and
@@ -491,6 +490,7 @@ export async function withSavedTimeFormat(
   return [{ ...args[0], timeFormat: saved.timeFormat }, ...args.slice(1)];
 }
 
+/** The look a view reads: without the choices it cannot read, and 100 for a size below 100 it does not know. */
 function appearanceFor(appearance: unknown, unread: readonly string[]): unknown {
   const kept = without(appearance, unread);
   if (!unread.includes(SIZES_BELOW_100) || !kept || typeof kept !== "object") return kept;

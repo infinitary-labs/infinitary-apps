@@ -1,5 +1,6 @@
+import { setTimeFormat } from "@shared/i18n/current";
 import type { QuotaSnapshotView } from "@shared/quota";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ModelRuntime } from "../pi/types";
 import { Flagship, type FlagshipVaultView } from "./flagship";
 import {
@@ -235,6 +236,35 @@ describe("Flagship", () => {
     expect(flagship.deriveForProvider("openai-codex")).toBe("acct_ok");
     expect(flagship.sibling("acct_ok")).toBeUndefined();
     expect(flagship.resolveAccountId("openai-codex")).toBe("acct_ok");
+  });
+
+  // INA-15: a reset line the ladder shows follows the chosen clock, not the text stored with the reading.
+  it("words the reset it names from the saved moment on the chosen clock", () => {
+    const reset = new Date(2026, 7, 17, 18, 0).getTime();
+    const base = snapshot([{ accountId: "acct_a", percent: 0, resetText: "resets 6pm" }]);
+    const [provider] = base.providers;
+    const [window] = provider?.windows ?? [];
+    const quota = {
+      latest: () => ({
+        ...base,
+        fetchedAt: new Date(2026, 7, 17, 12, 0).getTime(),
+        providers: [{ ...provider, windows: [{ ...window, resetsAtMs: reset }] }],
+      }),
+    } as unknown as ConstructorParameters<typeof Flagship>[0]["quota"];
+    const flagship = new Flagship({
+      vault: vaultOf([{ id: "acct_a", providerId: "openai-codex", label: "A", enabled: true }]),
+      settings: settingsOf("acct_a"),
+      quota,
+      baseRuntime,
+    });
+    vi.useFakeTimers({ now: new Date(2026, 7, 17, 12, 0), toFake: ["Date"] });
+    setTimeFormat("24h");
+    try {
+      expect(flagship.resetText("acct_a")).toBe("resets 18:00");
+    } finally {
+      setTimeFormat(undefined);
+      vi.useRealTimers();
+    }
   });
 
   it("finds a sibling with measured headroom for the rung-1 rebind", () => {

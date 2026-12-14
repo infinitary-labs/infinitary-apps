@@ -185,4 +185,15 @@ describe("a frame document's clock", () => {
   it("names none while the computer's locale decides", () => {
     expect(buildFrameDocument(parts)).not.toContain("data-time-format");
   });
+
+  // A clock change remounts a frame before the main process has saved it, so the request's clock decides.
+  it("takes the clock the mount request carries over this process's own", () => {
+    setTimeFormat("12h");
+    const html = buildFrameDocument({ ...parts, language: "en", timeFormat: "24h" });
+    expect(html).toContain('data-time-format="24h"');
+    expect(html).toMatch(/data-locale="[^"]*-u-hc-h23/);
+    const following = buildFrameDocument({ ...parts, language: "en", timeFormat: null });
+    expect(following).not.toContain("data-time-format");
+    expect(following).not.toContain("-u-hc-");
+  });
 });

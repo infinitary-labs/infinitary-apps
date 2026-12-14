@@ -449,6 +449,7 @@ export function FrameMount({
           kind: "panel" as const,
           title,
           theme,
+          timeFormat: clockDrawn ?? null,
           style: `${panelStylesheet(layout === "auto")}\n${fontFrameStyle()}\n${themeFrameStyle(theme)}`,
           panel: panelSource.module,
           config: panelSource.config,
@@ -456,6 +457,7 @@ export function FrameMount({
       : {
           title,
           theme,
+          timeFormat: clockDrawn ?? null,
           style: `${frameStylesheet()}\n${fontFrameStyle()}\n${themeFrameStyle(theme)}`,
           template: template as FrameTemplate,
         };

@@ -97,7 +97,7 @@
   "settingsAutomationCard": "카드: {title}",
   "settingsAutomationClockHere": "이 컴퓨터의 시계",
   "settingsAutomationClockThere": "{where}의 시계",
-  "settingsAutomationDateAndTime": "날짜와 시간",
+  "settingsAutomationDate": "날짜",
   "settingsAutomationDelete": "삭제",
   "settingsAutomationDeleteForGood": "영구 삭제",
   "settingsAutomationDeliveryCancelled": "취소됨",

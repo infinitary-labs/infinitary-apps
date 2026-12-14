@@ -99,7 +99,7 @@
   "settingsAutomationCard": "Card: {title}",
   "settingsAutomationClockHere": "This computer's clock",
   "settingsAutomationClockThere": "The clock on {where}",
-  "settingsAutomationDateAndTime": "Date and time",
+  "settingsAutomationDate": "Date",
   "settingsAutomationDelete": "Delete",
   "settingsAutomationDeleteForGood": "Delete for good",
   "settingsAutomationDeliveryCancelled": "Cancelled",

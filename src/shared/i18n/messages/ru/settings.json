@@ -103,7 +103,7 @@
   "settingsAutomationCard": "Карточка: {title}",
   "settingsAutomationClockHere": "Часы этого компьютера",
   "settingsAutomationClockThere": "Часы компьютера {where}",
-  "settingsAutomationDateAndTime": "Дата и время",
+  "settingsAutomationDate": "Дата",
   "settingsAutomationDelete": "Удалить",
   "settingsAutomationDeleteForGood": "Удалить насовсем",
   "settingsAutomationDeliveryCancelled": "Отменено",

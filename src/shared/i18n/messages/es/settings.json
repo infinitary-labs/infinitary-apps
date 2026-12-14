@@ -101,7 +101,7 @@
   "settingsAutomationCard": "Tarjeta: {title}",
   "settingsAutomationClockHere": "El reloj de esta computadora",
   "settingsAutomationClockThere": "El reloj de {where}",
-  "settingsAutomationDateAndTime": "Fecha y hora",
+  "settingsAutomationDate": "Fecha",
   "settingsAutomationDelete": "Eliminar",
   "settingsAutomationDeleteForGood": "Eliminar para siempre",
   "settingsAutomationDeliveryCancelled": "Cancelada",

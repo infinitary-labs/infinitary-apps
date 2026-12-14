@@ -99,7 +99,7 @@
   "settingsAutomationCard": "Karte: {title}",
   "settingsAutomationClockHere": "Die Uhr dieses Computers",
   "settingsAutomationClockThere": "Die Uhr auf {where}",
-  "settingsAutomationDateAndTime": "Datum und Uhrzeit",
+  "settingsAutomationDate": "Datum",
   "settingsAutomationDelete": "Löschen",
   "settingsAutomationDeleteForGood": "Endgültig löschen",
   "settingsAutomationDeliveryCancelled": "Zurückgenommen",

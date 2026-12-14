@@ -97,7 +97,7 @@
   "settingsAutomationCard": "卡片：{title}",
   "settingsAutomationClockHere": "这台电脑的时钟",
   "settingsAutomationClockThere": "{where} 上的时钟",
-  "settingsAutomationDateAndTime": "日期和时间",
+  "settingsAutomationDate": "日期",
   "settingsAutomationDelete": "删除",
   "settingsAutomationDeleteForGood": "永久删除",
   "settingsAutomationDeliveryCancelled": "已取消",

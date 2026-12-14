@@ -8,9 +8,12 @@ import { panelQuotaSnapshot, type QuotaSnapshotView, shownResetText } from "./qu
  * the account's id and the identity the provider reported among them, and
  * labels the Claude account with its sign-in email, as the vault does.
  */
+// Local moments, so the reset falls on the day of the reading in every time zone.
+const FETCHED_AT = new Date(2026, 10, 26, 12, 0).getTime();
+const RESETS_AT = new Date(2026, 10, 26, 18, 0).getTime();
 const reading: QuotaSnapshotView = {
   generatedAt: "2026-11-26T00:00:00.000Z",
-  fetchedAt: 1_795_000_000_000,
+  fetchedAt: FETCHED_AT,
   providers: [
     {
       provider: "claude",
@@ -32,7 +35,7 @@ const reading: QuotaSnapshotView = {
           percentRemaining: 62,
           pace: "behind",
           resetText: "resets 6pm",
-          resetsAtMs: 1_795_010_000_000,
+          resetsAtMs: RESETS_AT,
           startsAtMs: 1_794_992_000_000,
           windowSeconds: 18_000,
         },
@@ -63,7 +66,7 @@ describe("panelQuotaSnapshot", () => {
 
   it("keeps the fields the panel contract names and leaves the account's identity out", () => {
     expect(panelQuotaSnapshot(reading)).toStrictEqual({
-      fetchedAt: 1_795_000_000_000,
+      fetchedAt: FETCHED_AT,
       providers: [
         {
           provider: "claude",
@@ -79,9 +82,8 @@ describe("panelQuotaSnapshot", () => {
               label: "session",
               percentRemaining: 62,
               pace: "behind",
-              // Worded from the saved moment on the chosen clock, the day the reading was taken.
-              resetText: expect.stringMatching(/^resets \d{1,2}(:\d{2})?[ap]m$/),
-              resetsAtMs: 1_795_010_000_000,
+              resetText: "resets 6pm",
+              resetsAtMs: RESETS_AT,
               windowSeconds: 18_000,
             },
           ],

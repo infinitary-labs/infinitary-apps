@@ -110,11 +110,14 @@ export function currentTimeFormat(): TimeFormat | undefined {
  * `data-locale`, writes that clock with no option of its own. A call that
  * names `hour12` or `hourCycle` itself still wins.
  */
-function withHourCycle(tag: string | undefined): string | undefined {
-  if (timeFormat === undefined) return tag;
+function withHourCycle(
+  tag: string | undefined,
+  clock: TimeFormat | null = timeFormat ?? null,
+): string | undefined {
+  if (clock === null) return tag;
   const base = tag ?? new Intl.DateTimeFormat().resolvedOptions().locale;
   try {
-    return new Intl.Locale(base, { hourCycle: timeFormat === "24h" ? "h23" : "h12" }).toString();
+    return new Intl.Locale(base, { hourCycle: clock === "24h" ? "h23" : "h12" }).toString();
   } catch {
     return tag;
   }
@@ -134,8 +137,11 @@ export function languageClockLocale(): string {
  * tag otherwise. `tag` names another language than the process's own. The
  * chosen time format (`setTimeFormat`) rides along as its hour cycle.
  */
-export function regionalLocale(tag: string = language): string | undefined {
-  return withHourCycle(tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag));
+export function regionalLocale(
+  tag: string = language,
+  clock: TimeFormat | null = timeFormat ?? null,
+): string | undefined {
+  return withHourCycle(tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag), clock);
 }
 
 /** Whether the clock this process writes counts 24 hours: the chosen format, else the computer's locale's own. */

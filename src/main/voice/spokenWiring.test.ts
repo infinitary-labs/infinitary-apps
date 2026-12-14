@@ -1,8 +1,8 @@
 import { EventEmitter } from "node:events";
 import { describe, expect, it } from "vitest";
 import { SpokenConversation } from "../../renderer/src/voice/spokenConversation";
-import { SpeechController } from "./speechController";
 import type { SpeechResult } from "./macSpeech";
+import { SpeechController } from "./speechController";
 
 // INA-21: a reply belongs to its sender and stops at the conversation boundary.
 describe("spoken reply across the conversation and native owner", () => {

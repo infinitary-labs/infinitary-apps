@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { offerDictationField } from "../voice/dictationFields";
-import { voiceController } from "../voice/voiceController";
 import * as spokenRuntime from "../voice/spokenRuntime";
+import { voiceController } from "../voice/voiceController";
 import { TRANSCRIBE_FAILED } from "./composer";
 import { useShellStore } from "./store";
 import { resetShell, settle } from "./storeTestKit";

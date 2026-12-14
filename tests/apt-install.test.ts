@@ -40,7 +40,7 @@ const XDOTOOL_MISSING = [
 function install(
   args: string[],
   plan: { output: string; status: number },
-  options: { stallRefresh?: boolean; refreshStatus?: number } = {},
+  options: { stallRefresh?: boolean; refreshStatus?: number; roundedDeadline?: boolean } = {},
 ) {
   const root = scratchDir("inf-apt-install-");
   const bin = join(root, "bin");
@@ -75,11 +75,13 @@ function install(
     { mode: 0o755 },
   );
   let script = "scripts/apt-install.sh";
-  if (options.stallRefresh || options.refreshStatus !== undefined) {
+  if (options.stallRefresh || options.refreshStatus !== undefined || options.roundedDeadline) {
     script = join(root, "apt-install.sh");
-    const source = readFileSync("scripts/apt-install.sh", "utf8")
+    let source = readFileSync("scripts/apt-install.sh", "utf8")
       .replace("quiet=90", "quiet=1")
       .replace("tries=3", "tries=1");
+    if (options.roundedDeadline)
+      source = source.replace("started=$SECONDS", "started=$((SECONDS - quiet))");
     writeFileSync(script, source);
   }
   const result = spawnSync("bash", [script, ...args], {
@@ -130,6 +132,17 @@ it("keeps the failed refresh status without starting an install", () => {
   expect(
     result.calls.some((call) => call.startsWith("apt-get -o DPkg::Lock::Timeout=-1 install")),
   ).toBe(false);
+});
+
+it.for([0, 100])("keeps refresh status %i at a rounded deadline", (refreshStatus) => {
+  const result = install(
+    DESKTOP,
+    { output: XDOTOOL_MISSING, status: 0 },
+    { refreshStatus, roundedDeadline: true },
+  );
+  expect(result.error).toBeUndefined();
+  expect(result.status).toBe(refreshStatus);
+  expect(result.calls).toContain(REFRESH);
 });
 
 it("downloads and installs nothing when the machine already has every package named", () => {

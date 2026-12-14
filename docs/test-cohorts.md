@@ -308,6 +308,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/journey-checkouts.test.ts` | the four checkout steps against a local Git remote with exact versions, named bases and unrelated branches; no network or signing | 25 s |
 | `tests/journey-timing-workflow.test.ts` | real git checkouts and the workflow's Node export command over the captured Linux timing report; no network or signing | 5 s default |
 | `tests/mac-check-lock.test.ts` | actual workflow commands and the `test:phone` package script, held Node workloads checking concurrent starts, failure status and cancellation, on macOS/Linux | 5 s default |
+| `tests/node-stand-in.test.ts` | a copied Node executable under a spaced path starts a stand-in and preserves its name, arguments and input | 10 s |
 | `tests/virtual-mac-phone.test.ts` | Node tool-cache installation, guest-service settings, clean shutdown, runtime import and phone scripts against stand-ins, real git, bash and tar on a scratch working copy | 5 s default |
 | `tests/phone-release-process.test.ts` | the dispatched release command, temporary key fixtures and stand-in Xcode/upload commands; no signing or network | 5 s default |
 | `tests/run-evidence-playwright.test.ts` | two overlapping Playwright runs of a fixture config through the e2e global setup, its microphone check off; the build guard (node, `ps`) under one held run | 15 s |

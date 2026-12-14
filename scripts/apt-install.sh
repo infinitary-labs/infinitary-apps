@@ -79,8 +79,8 @@ refresh_lists() {
       printf '%s\n' "$line"
     else
       status=$?
-      # Bash 3 reports both EOF and a read timeout as 1.
-      if [ "$status" -gt 128 ] || [ "$((SECONDS - started))" -ge "$quiet" ]; then status=124; fi
+      # Bash 3 reports both EOF and a read timeout as 1, and SECONDS rounds to whole seconds.
+      if [ "$status" -gt 128 ] || { [ "$((SECONDS - started))" -ge "$quiet" ] && sudo kill -0 "$pid" 2>/dev/null; }; then status=124; fi
       break
     fi
   done

@@ -45,6 +45,7 @@ test("a panel cannot act as focused while Chromium focuses another panel", async
         }, frameA),
       )
       .toBe(true);
+    // e2e-frame-actions: native -- The card needs a real press in the focused frame.
     await a.locator("[data-gate-a]").click();
     await expect(a.locator("[data-gate-presses]")).toHaveText("1");
     await expect(a.locator("[data-gate-card-answer]")).toHaveText("emitted");

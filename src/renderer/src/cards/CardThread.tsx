@@ -1077,6 +1077,9 @@ export function MessageList({
           flex: 1,
           minHeight: 0,
           overflowY: "auto",
+          // A scrollbar appearing is not a new card width: rewrapping messages and resetting
+          // the status line's height hold would move the whole card during a reply.
+          scrollbarGutter: status !== undefined ? "stable" : undefined,
           padding: `${LIST_PAD_TOP}px 16px 10px`,
           display: "flex",
           flexDirection: "column",

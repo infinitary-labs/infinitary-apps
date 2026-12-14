@@ -1,6 +1,6 @@
 import type { Card, CardMessage, CardThread } from "@shared/cards";
 import type { TaskBoard, TaskView } from "@shared/tasks";
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { seededHome } from "./freshHome";
@@ -76,6 +76,11 @@ test("a crewmate card's height never goes down from the waiting line to working 
   await page.viewport(1280, 800);
   await openWindow(bridge);
   await expect.element(page.getByRole("region", { name: TITLE, exact: true })).toBeVisible();
+  // Exercise a scrollbar that takes room even on systems that overlay it.
+  const scrollbar = document.createElement("style");
+  scrollbar.textContent = "[data-thread-messages]::-webkit-scrollbar { width: 15px; }";
+  document.head.append(scrollbar);
+  onTestFinished(() => scrollbar.remove());
 
   const field = inShown("[data-card-reply] textarea");
   await userEvent.click(field);

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "steady-card-reply-scrollbar",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Cards stop jumping as a reply comes in",
+      "body": "A card stays steady as its thread starts or stops scrolling while you wait for an answer.",
+      "noPicture": "A still picture cannot show whether the card jumps between reply states.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

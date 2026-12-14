@@ -59,9 +59,18 @@ function searchPathFiles(name: string, env: NodeJS.ProcessEnv, platform: string)
     .flatMap((dir) => programFiles(dir, name, env, platform));
 }
 
+/** Where program `name` is on the search path, as `programFiles` names its files. */
+export function programOnSearchPath(
+  name: string,
+  env: NodeJS.ProcessEnv,
+  platform: string,
+): string | undefined {
+  return searchPathFiles(name, env, platform).find(isExecutable);
+}
+
 /** Whether program `name` is on the search path, as `programFiles` names its files. */
 export function onSearchPath(name: string, env: NodeJS.ProcessEnv, platform: string): boolean {
-  return searchPathFiles(name, env, platform).some(isExecutable);
+  return programOnSearchPath(name, env, platform) !== undefined;
 }
 
 /** `onSearchPath` without holding the thread while each file is checked. */

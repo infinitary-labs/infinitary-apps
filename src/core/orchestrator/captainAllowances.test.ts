@@ -343,7 +343,7 @@ describe("a yes the captain gave on a crewmate's card", () => {
       ],
       validationDecision: { request: "account-approval", action: "approve" },
     });
-    if (!cardId) throw new Error("the review card was not shown");
+    if (typeof cardId !== "string") throw new Error("the review card was not shown");
     await endTurn(reviewer, reviewId, "The check waits on your choice.");
     await tick();
     expect(

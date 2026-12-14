@@ -60,9 +60,11 @@ export function retireCheckQuestions(
     return card && reviewedTaskOf(card, tasks) === taskId;
   });
   const revise = hasReviewCard
-    ? ` and ask on your own card through ${appTool("emit_card")}.validation_request`
+    ? // i18n-exempt: served only to the crewmate in the report tool's receipt
+      ` and ask on your own card through ${appTool("emit_card")}.validation_request`
     : retired.some((ask) => ask.card)
-      ? ` and revise that same card through ${appTool("emit_card")}.validation_request`
+      ? // i18n-exempt: served only to the crewmate in the report tool's receipt
+        ` and revise that same card through ${appTool("emit_card")}.validation_request`
       : "";
   // i18n-exempt: served only to the crewmate in the report tool's receipt
   return `. ${lines.join(" ")} To run a check that still needs approval, record a new check request with a new id${revise}; a change to a field a card did not show keeps its question`;

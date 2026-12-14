@@ -2,11 +2,9 @@ import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { once } from "node:events";
 import { constants, copyFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it } from "vitest";
 import { writeNodeStandIn } from "./helpers/nodeStandIn";
 import { scratchDir } from "./helpers/scratchDirs";
-
-vi.setConfig({ testTimeout: 10_000 });
 
 let child: ChildProcessWithoutNullStreams | undefined;
 afterEach(() => {

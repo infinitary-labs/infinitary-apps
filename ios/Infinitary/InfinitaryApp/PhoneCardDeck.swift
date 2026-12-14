@@ -763,6 +763,10 @@ extension PhoneCards {
         switch outcome {
         case .openMenu(let rows):
             openDeckMenu(for: card, rows: rows)
+        case .pressAction(let action) where PhoneMergeCardChoice.staysOpen(action, on: card, confirmsDiscard: session.homeConfirmsMergeDiscard):
+            // The computer keeps the card open for this choice, so it goes by its button path and the card stays.
+            glideDeckBack(speed: velocity)
+            deckBridge.runDirectAction?(action)
         case .pressAction(let action):
             let label = card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback()
             commitDeckThrow(card: card, side: side, target: .action(action, label: label), label: label, speed: velocity)
@@ -1052,9 +1056,11 @@ extension PhoneCards {
             return
         }
         let state = currentDeckCardState()
-        // Choices handled on the computer or through Secrets custody run their exact button path immediately.
+        // Choices handled on the computer, through Secrets custody, or kept open by the computer run their exact button
+        // path immediately.
         if PhoneSwipeDecision.onMac(rowItem.action, on: live)
-            || PhoneSwipeDecision.isSecretAction(rowItem.action, isSecretsApproval: state.isSecretsApproval) {
+            || PhoneSwipeDecision.isSecretAction(rowItem.action, isSecretsApproval: state.isSecretsApproval)
+            || PhoneMergeCardChoice.staysOpen(rowItem.action, on: live, confirmsDiscard: session.homeConfirmsMergeDiscard) {
             glideDeckBack(speed: nil)
             deckBridge.runDirectAction?(rowItem.action)
             return

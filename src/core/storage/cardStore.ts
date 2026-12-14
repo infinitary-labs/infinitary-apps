@@ -246,6 +246,11 @@ export class CardStore {
     );
   }
 
+  /** False once the database closed: work queued before the close reads nothing. */
+  isOpen(): boolean {
+    return this.db.open;
+  }
+
   /** Factual new-input notification inside the enclosing write, not a history scan. */
   onCaptainInteraction(listener: (observation: string) => void): () => void {
     return this.evidence.onCaptainInteraction(listener);

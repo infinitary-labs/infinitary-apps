@@ -41,6 +41,7 @@ import {
   sh,
   VERSION,
 } from "../../../tests/helpers/homeMoveHarness";
+import { holdPackWindow } from "../../../tests/helpers/homeMovePackWindow";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { DeviceOutOfReachError } from "../connection/connection";
 import type { CoreServices } from "../coreServices";
@@ -52,7 +53,7 @@ import { TaskService } from "../tasks/taskService";
 import { HOME_ARRIVING_DIR } from "./arriving";
 import { leaveBehind } from "./leaveBehind";
 import { START_HERE_OFFER_MS } from "./outgoing";
-import { Inflight, PACK_BYTES, packBytes, readLines, readManifest } from "./packs";
+import { PACK_BYTES, packBytes, readLines, readManifest } from "./packs";
 import { movePending } from "./pendingMove";
 import { MOVED_AWAY_DIR, restoreAside, setAsideRecord } from "./record";
 import {
@@ -1403,61 +1404,6 @@ function seeded(seed: number): () => number {
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function holdPackWindow(atWindow: (admitted: number, held: number) => void) {
-  const replies: (() => void)[] = [];
-  let queued = 0;
-  let active = 0;
-  let opened = false;
-  const open = () => {
-    // Completed jobs from earlier in the copy no longer occupy the window.
-    if (
-      opened ||
-      active + queued <= HOME_MOVE_ORDERS_IN_FLIGHT ||
-      replies.length < HOME_MOVE_ORDERS_IN_FLIGHT
-    )
-      return;
-    opened = true;
-    atWindow(active, replies.length);
-  };
-  const run = Inflight.prototype.run;
-  const watch = vi.spyOn(Inflight.prototype, "run").mockImplementation(function (
-    this: Inflight,
-    task,
-  ) {
-    let started = false;
-    queued += 1;
-    const scheduled = run.call(this, async () => {
-      started = true;
-      queued -= 1;
-      active += 1;
-      try {
-        await task();
-      } finally {
-        active -= 1;
-      }
-    });
-    open();
-    return scheduled.finally(() => {
-      if (!started) queued -= 1;
-    });
-  });
-  return {
-    watch,
-    hold: async () => {
-      if (opened) return;
-      await new Promise<void>((release) => {
-        replies.push(release);
-        open();
-      });
-    },
-    releaseFirst: () => replies.shift()?.(),
-    releaseRest: () => {
-      opened = true;
-      for (const release of replies.splice(0)) release();
-    },
   };
 }
 

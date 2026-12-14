@@ -1873,6 +1873,10 @@
     <string name="commandSizeLarger">تكبير كل شيء</string>
     <string name="commandSizeReset">العودة إلى الحجم المعتاد</string>
     <string name="commandSizeSmaller">تصغير كل شيء</string>
+    <string name="commandSpokenReplay">إعادة الرد</string>
+    <string name="commandSpokenReplayWords">إعادة الرد</string>
+    <string name="commandSpokenStop">إيقاف الكلام</string>
+    <string name="commandSpokenStopWords">إيقاف الكلام</string>
     <string name="commandTaskCloseDone">إغلاق المهمة كمنجزة</string>
     <string name="commandTaskCloseDoneWords">تم, إنهاء, منتهية, مكتملة, إغلاق, سجل, مهمة</string>
     <string name="commandTaskEditTags">تعديل وسوم المهمة</string>
@@ -7018,6 +7022,8 @@
     <string name="settingsGeneralResetting">جارٍ إعادة التعيين…</string>
     <string name="settingsGeneralShowInDock">الإظهار في Dock</string>
     <string name="settingsGeneralShowInDockDescription">الإيقاف يخفي أيقونة Dock مع بقاء النافذة.</string>
+    <string name="settingsGeneralSpokenReplies">الردود الصوتية</string>
+    <string name="settingsGeneralSpokenRepliesDescription">استمع إلى الردود على هذا الـ Mac بصوت Jamie (Premium). يبقى النص والبطاقات متاحين.</string>
     <string name="settingsGeneralStartAtLogin">البدء عند تسجيل الدخول</string>
     <string name="settingsGeneralStartAtLoginDescription">تشغيل Infinitary عند تسجيل دخولك.</string>
     <plurals name="settingsGeneralTasksPurged">
@@ -8987,6 +8993,10 @@
     <string name="shellSettingSearchGroup">الإعدادات</string>
     <string name="shellSettingSearchHint">مفاتيح الأسهم للاختيار · Enter للفتح · Escape للرجوع</string>
     <string name="shellSettingSearchLabel">البحث في الإعدادات</string>
+    <string name="shellSpokenRepliesFailed">تعذّر تشغيل الصوت. لا يزال بإمكانك قراءة الرد.</string>
+    <string name="shellSpokenRepliesReplay">إعادة الرد</string>
+    <string name="shellSpokenRepliesStop">إيقاف الكلام</string>
+    <string name="shellSpokenRepliesUnavailable">الصوت غير متاح. لا يزال بإمكانك قراءة الرد.</string>
     <string name="shellTopBarBack">رجوع</string>
     <string name="shellTopBarCloseWindow">إغلاق النافذة</string>
     <string name="shellTopBarMaximize">تكبير</string>

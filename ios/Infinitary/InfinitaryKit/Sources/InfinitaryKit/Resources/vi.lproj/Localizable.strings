@@ -1334,6 +1334,10 @@
 "commandSizeLarger" = "Phóng to mọi thứ";
 "commandSizeReset" = "Trở về kích cỡ bình thường";
 "commandSizeSmaller" = "Thu nhỏ mọi thứ";
+"commandSpokenReplay" = "Nghe lại câu trả lời";
+"commandSpokenReplayWords" = "Nghe lại câu trả lời";
+"commandSpokenStop" = "Dừng nói";
+"commandSpokenStopWords" = "Dừng nói";
 "commandTaskCloseDone" = "Đóng tác vụ là đã xong";
 "commandTaskCloseDoneWords" = "xong, hoàn tất, hoàn thành, đóng, hồ sơ, tác vụ";
 "commandTaskEditTags" = "Sửa nhãn của tác vụ";
@@ -5311,6 +5315,8 @@
 "settingsGeneralResetting" = "Đang đặt lại…";
 "settingsGeneralShowInDock" = "Hiện trên Dock";
 "settingsGeneralShowInDockDescription" = "Tắt để ẩn biểu tượng trên Dock trong khi cửa sổ vẫn mở.";
+"settingsGeneralSpokenReplies" = "Câu trả lời bằng giọng nói";
+"settingsGeneralSpokenRepliesDescription" = "Nghe câu trả lời trên máy Mac này bằng Jamie (Premium). Văn bản và thẻ vẫn dùng được.";
 "settingsGeneralStartAtLogin" = "Khởi chạy khi đăng nhập";
 "settingsGeneralStartAtLoginDescription" = "Mở Infinitary khi bạn đăng nhập vào máy tính.";
 "settingsGeneralYourPanels" = "Bảng của bạn";
@@ -6984,6 +6990,10 @@
 "shellSettingSearchGroup" = "Cài đặt";
 "shellSettingSearchHint" = "Phím mũi tên chọn · Enter mở · Escape quay lại";
 "shellSettingSearchLabel" = "Tìm trong Cài đặt";
+"shellSpokenRepliesFailed" = "Không thể phát giọng nói. Bạn vẫn có thể đọc câu trả lời.";
+"shellSpokenRepliesReplay" = "Nghe lại câu trả lời";
+"shellSpokenRepliesStop" = "Dừng nói";
+"shellSpokenRepliesUnavailable" = "Không có giọng nói. Bạn vẫn có thể đọc câu trả lời.";
 "shellTopBarBack" = "Quay lại";
 "shellTopBarCloseWindow" = "Đóng cửa sổ";
 "shellTopBarMaximize" = "Phóng to";

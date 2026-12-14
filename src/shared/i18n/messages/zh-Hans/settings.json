@@ -1010,6 +1010,8 @@
   "settingsGeneralResetting": "正在重置…",
   "settingsGeneralShowInDock": "在程序坞中显示",
   "settingsGeneralShowInDockDescription": "关闭后会隐藏程序坞图标，窗口仍会保留。",
+  "settingsGeneralSpokenReplies": "语音回复",
+  "settingsGeneralSpokenRepliesDescription": "在这台 Mac 上使用 Jamie（Premium）听回复。文字和卡片仍然可用。",
   "settingsGeneralStartAtLogin": "登录时启动",
   "settingsGeneralStartAtLoginDescription": "登录时启动 Infinitary。",
   "settingsGeneralTasksPurged": {

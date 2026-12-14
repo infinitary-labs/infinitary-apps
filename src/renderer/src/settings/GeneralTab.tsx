@@ -529,6 +529,32 @@ function StopCommandRow() {
   );
 }
 
+function SpokenRepliesRow() {
+  const save = useSettingSave(() => window.infinitary.voice.spokenReplies());
+  useEffect(() => {
+    void save.refresh();
+    return window.infinitary.voice.onSpokenReplies(save.apply);
+  }, [save.refresh, save.apply]);
+  return (
+    <SettingRow
+      id="spoken-replies"
+      title={m.settingsGeneralSpokenReplies()}
+      description={m.settingsGeneralSpokenRepliesDescription()}
+      error={save.error}
+      control={
+        <Switch
+          aria-label={m.settingsGeneralSpokenReplies()}
+          checked={save.value ?? false}
+          disabled={save.value === null || save.saving}
+          onChange={(enabled) =>
+            void save.save(() => window.infinitary.voice.setSpokenReplies(enabled))
+          }
+        />
+      }
+    />
+  );
+}
+
 export function GeneralTab() {
   // On a computer that controls another, its login, Dock, dictation and panels
   // are that computer's own: their rows stay off this tab (docs/view.md).
@@ -668,6 +694,7 @@ export function GeneralTab() {
         <CrewActionsRow />
         <HooksRow />
         {!remote && <DictationRow />}
+        {thisDesktop().dock && <SpokenRepliesRow />}
         {!remote && <YourPanelsRow />}
         <KeptFilesRow remote={remote} purges={purges} />
         <SettingRow

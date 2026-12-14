@@ -5,6 +5,7 @@ import { deviceUpdateCardOfOffer } from "@shared/deviceUpdateNudge";
 import type { HostReplyEmote } from "@shared/emotes";
 import { cardWordsMark, saidMark } from "@shared/i18n/said";
 import { shortTaskTitle } from "@shared/taskTitle";
+import { Type } from "typebox";
 import { loadImages } from "../attachments";
 import { seatTool, seatWords } from "../axi/appToolWords";
 import type { CoreDispatch } from "../dispatcher";
@@ -40,7 +41,7 @@ import { createTaskTools } from "../pi/taskTools";
 import { secretAskCardId } from "../secrets/askCard";
 import { pageToolAnswers } from "../session/answerPages";
 import type { WritingModel } from "../session/session";
-import { type BoundTool, bindTool } from "../session/tools";
+import { type BoundTool, bindTool, boundTool } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
@@ -702,6 +703,27 @@ export function buildFirstmateTools(
     },
   };
   const tools = [
+    boundTool({
+      name: "compose_reply",
+      label: "Compose reply",
+      description:
+        "After delivering the answer through the normal card or other required action, write supplemental standalone wording for reading and listening. Preparing this wording does not answer or settle the ask. Start with the answer or verified state; say what happened, what did not happen, important caveats and what comes next. For a decision, give your recommendation and reason, the consequence that matters, and say the card is where the person can act. Never imply an approval or action happened when it did not. Do not narrate the card, background notices or tools. Use this for an answer or relevant follow-up, then close with the usual short reply line.",
+      parameters: Type.Object({
+        text: Type.String({ minLength: 1, maxLength: 16000 }),
+        ask_id: Type.Optional(
+          Type.String({
+            minLength: 1,
+            maxLength: 128,
+            description: "For a relevant follow-up, the active message's ask id.",
+          }),
+        ),
+      }),
+      run: ({ text, ask_id }) => {
+        host.turn.replyFacts.answer = text.trim();
+        host.turn.replyFacts.answerAskId = ask_id;
+        return { text: "Reply prepared for this turn." };
+      },
+    }),
     // The emit_card boundary runs the card lint: attach-first, the
     // carded-task refusal (WI-12), the settle-needs-a-task check, and the
     // shape rules (WI-11). A refused card returns corrective text and is

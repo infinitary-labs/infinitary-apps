@@ -39,6 +39,7 @@ export type SettingsPlace = {
   drawnOn?:
     | "home"
     | "dock"
+    | "local-dock"
     | "command"
     | "resets"
     | "material"
@@ -117,6 +118,12 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     title: m.settingsGeneralDictation,
     words: m.settingsPlaceWordsDictation,
     drawnOn: "home",
+  },
+  {
+    section: "general",
+    item: "spoken-replies",
+    title: m.settingsGeneralSpokenReplies,
+    drawnOn: "local-dock",
   },
   { section: "general", item: "your-panels", title: m.settingsGeneralYourPanels, drawnOn: "home" },
   { section: "general", item: "kept-working-files", title: m.settingsGeneralKeptFiles },

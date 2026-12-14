@@ -51,7 +51,7 @@ import {
 } from "@shared/contractFeatures";
 import { HERE, HOME } from "@shared/deviceNames";
 import { type DeviceFold, splitDialAddress, type ThisMac } from "@shared/devices";
-import { replayedPointing } from "@shared/events";
+import { replayedPointing, withoutReplayedSpeech } from "@shared/events";
 import { HOME_UPDATE_STATUS, homeUpdateSchema } from "@shared/homeUpdate";
 import * as m from "@shared/i18n/messages.generated";
 import {
@@ -76,9 +76,12 @@ import type { TailscaleStatus } from "@shared/tailscale";
 import {
   answerKeyReminders,
   answerLocalTailscale,
+  answerSpokenReplies,
   answerWindowAsk,
   isLocalTailscaleWindowChannel,
+  isSpokenRepliesWindowChannel,
   type WindowKeyReminders,
+  type WindowSpokenReplies,
 } from "@shared/windowAnswer";
 import { WINDOW_ASK_LIVE, WINDOW_ONLY_CHANNELS, windowAskSchema } from "@shared/windowAsks";
 import {
@@ -369,6 +372,7 @@ export type ViewBackendOptions = {
   onSetUpWork?: () => void;
   /** This Mac's own key reminder, which the first mate there may ask this window to switch. */
   keyReminders?: () => WindowKeyReminders | null;
+  spokenReplies?: () => WindowSpokenReplies | null;
   /**
    * Whether nobody uses this app now (docs/view.md, "Following the home's
    * version"): no window of it in front and none holding words not yet sent.
@@ -659,7 +663,9 @@ export class ViewBackend {
         if (VIEW_PUSHES.has(channel as PushChannel) && !replayedPointing(channel, pushed, replayed))
           options.broadcast(
             channel as PushChannel,
-            channel === "inf:plugins:personal" ? withoutDrafts(payload) : payload,
+            channel === "inf:plugins:personal"
+              ? withoutDrafts(payload)
+              : withoutReplayedSpeech(channel, payload, replayed),
           );
       },
       onLive: (channel, payload) => {
@@ -700,9 +706,11 @@ export class ViewBackend {
                       options.dialTailscale ? pinnedReachThrough(options.dialTailscale) : null,
                       options.remoteAccessSignal,
                     )
-                  : WINDOW_ONLY_CHANNELS.has(asked)
-                    ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
-                    : this.dispatch(asked as CoreInvokeChannel, [...args]),
+                  : isSpokenRepliesWindowChannel(asked)
+                    ? Promise.resolve(answerSpokenReplies(options.spokenReplies?.(), asked, args))
+                    : WINDOW_ONLY_CHANNELS.has(asked)
+                      ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
+                      : this.dispatch(asked as CoreInvokeChannel, [...args]),
             (id, answer) => this.link.invoke("inf:view:answer", [id, answer]),
           );
         // A streamed reply piece or a tool's start or end, outside the numbering.
@@ -717,6 +725,8 @@ export class ViewBackend {
       // window goes from out of reach to catching up with no moment of live
       // between.
       onWelcoming: (catchUp, missed) => {
+        if (this.welcomedOnce && !this.background)
+          options.broadcast("inf:spoken-replies:reset", null);
         this.replaying = catchUp === "replay" && missed > 0;
         if (catchUp === "reload") this.caughtUp += 1;
         // A return, replayed or not and however short the drop: the window
@@ -755,7 +765,11 @@ export class ViewBackend {
         }
       },
       // Catching up with the other Mac's version ends with the connection it read it on.
-      onDropped: () => this.follows.lost(),
+      onDropped: () => {
+        if (this.welcomedOnce && !this.background)
+          options.broadcast("inf:spoken-replies:reset", null);
+        this.follows.lost();
+      },
       onReplayed: () => {
         if (!this.replaying) return;
         this.replaying = false;

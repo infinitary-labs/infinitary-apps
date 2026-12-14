@@ -1538,6 +1538,10 @@
     <string name="commandSizeLarger">모두 크게</string>
     <string name="commandSizeReset">원래 크기로</string>
     <string name="commandSizeSmaller">모두 작게</string>
+    <string name="commandSpokenReplay">답변 다시 듣기</string>
+    <string name="commandSpokenReplayWords">답변 다시 듣기</string>
+    <string name="commandSpokenStop">말하기 중지</string>
+    <string name="commandSpokenStopWords">말하기 중지</string>
     <string name="commandTaskCloseDone">작업을 완료로 닫기</string>
     <string name="commandTaskCloseDoneWords">완료, 마치기, 끝남, 종료, 닫기, 기록, 작업</string>
     <string name="commandTaskEditTags">작업의 태그 편집</string>
@@ -5953,6 +5957,8 @@
     <string name="settingsGeneralResetting">재설정하는 중…</string>
     <string name="settingsGeneralShowInDock">Dock에 표시</string>
     <string name="settingsGeneralShowInDockDescription">끄면 창은 그대로 두고 Dock 아이콘만 숨겨요.</string>
+    <string name="settingsGeneralSpokenReplies">음성 답변</string>
+    <string name="settingsGeneralSpokenRepliesDescription">이 Mac에서 Jamie (Premium) 음성으로 답변을 듣습니다. 텍스트와 카드는 계속 사용할 수 있습니다.</string>
     <string name="settingsGeneralStartAtLogin">로그인 시 시작</string>
     <string name="settingsGeneralStartAtLoginDescription">로그인하면 Infinitary를 실행해요.</string>
     <plurals name="settingsGeneralTasksPurged">
@@ -7737,6 +7743,10 @@
     <string name="shellSettingSearchGroup">설정</string>
     <string name="shellSettingSearchHint">화살표 키로 고르기 · Enter로 열기 · Escape로 돌아가기</string>
     <string name="shellSettingSearchLabel">설정 검색</string>
+    <string name="shellSpokenRepliesFailed">음성을 재생하지 못했습니다. 답변을 읽을 수 있습니다.</string>
+    <string name="shellSpokenRepliesReplay">답변 다시 듣기</string>
+    <string name="shellSpokenRepliesStop">말하기 중지</string>
+    <string name="shellSpokenRepliesUnavailable">음성을 사용할 수 없습니다. 답변을 읽을 수 있습니다.</string>
     <string name="shellTopBarBack">뒤로</string>
     <string name="shellTopBarCloseWindow">창 닫기</string>
     <string name="shellTopBarMaximize">최대화</string>

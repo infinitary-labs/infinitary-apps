@@ -1182,6 +1182,11 @@
                     "minLength": 0,
                     "maxLength": 20000
                   },
+                  "spokenInputId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
                   "files": {
                     "maxItems": 4,
                     "type": "array",
@@ -44769,6 +44774,11 @@
                   "text": {
                     "type": "string",
                     "maxLength": 4000
+                  },
+                  "spokenInputId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
                   },
                   "files": {
                     "maxItems": 4,
@@ -156512,6 +156522,9 @@
                                 "text": {
                                   "type": "string"
                                 },
+                                "spokenInputId": {
+                                  "type": "string"
+                                },
                                 "through": {
                                   "type": "string",
                                   "const": "command"
@@ -156582,6 +156595,9 @@
                                   ]
                                 },
                                 "words": {
+                                  "type": "string"
+                                },
+                                "spokenReplyId": {
                                   "type": "string"
                                 },
                                 "withdrawn": {
@@ -163607,6 +163623,9 @@
               "text": {
                 "type": "string"
               },
+              "spokenInputId": {
+                "type": "string"
+              },
               "through": {
                 "type": "string",
                 "const": "command"
@@ -163677,6 +163696,9 @@
                 ]
               },
               "words": {
+                "type": "string"
+              },
+              "spokenReplyId": {
                 "type": "string"
               },
               "withdrawn": {

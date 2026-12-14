@@ -1010,6 +1010,8 @@
   "settingsGeneralResetting": "リセット中…",
   "settingsGeneralShowInDock": "Dock に表示",
   "settingsGeneralShowInDockDescription": "オフにすると、ウインドウはそのままで Dock のアイコンが非表示になります。",
+  "settingsGeneralSpokenReplies": "音声による返答",
+  "settingsGeneralSpokenRepliesDescription": "このMacでJamie（Premium）の声を使って返答を聞きます。テキストとカードも引き続き使えます。",
   "settingsGeneralStartAtLogin": "サインイン時に起動",
   "settingsGeneralStartAtLoginDescription": "サインインしたときに Infinitary を起動します。",
   "settingsGeneralTasksPurged": {

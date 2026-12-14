@@ -1605,6 +1605,10 @@
     <string name="commandSizeLarger">Alles größer machen</string>
     <string name="commandSizeReset">Zur üblichen Größe zurückkehren</string>
     <string name="commandSizeSmaller">Alles kleiner machen</string>
+    <string name="commandSpokenReplay">Antwort erneut hören</string>
+    <string name="commandSpokenReplayWords">Antwort erneut hören</string>
+    <string name="commandSpokenStop">Vorlesen stoppen</string>
+    <string name="commandSpokenStopWords">Vorlesen stoppen</string>
     <string name="commandTaskCloseDone">Aufgabe als erledigt schließen</string>
     <string name="commandTaskCloseDoneWords">erledigt, fertig, beenden, abgeschlossen, abschließen, schließen, Protokoll, Aufgabe</string>
     <string name="commandTaskEditTags">Tags der Aufgabe bearbeiten</string>
@@ -6166,6 +6170,8 @@
     <string name="settingsGeneralResetting">Wird zurückgesetzt …</string>
     <string name="settingsGeneralShowInDock">Im Dock anzeigen</string>
     <string name="settingsGeneralShowInDockDescription">Aus blendet das Dock-Symbol aus, das Fenster bleibt.</string>
+    <string name="settingsGeneralSpokenReplies">Gesprochene Antworten</string>
+    <string name="settingsGeneralSpokenRepliesDescription">Antworten auf diesem Mac mit Jamie (Premium) hören. Text und Karten bleiben verfügbar.</string>
     <string name="settingsGeneralStartAtLogin">Bei Anmeldung starten</string>
     <string name="settingsGeneralStartAtLoginDescription">Infinitary öffnen, wenn du dich anmeldest.</string>
     <plurals name="settingsGeneralTasksPurged">
@@ -7987,6 +7993,10 @@
     <string name="shellSettingSearchGroup">Einstellungen</string>
     <string name="shellSettingSearchHint">Pfeiltasten wählen · Enter öffnet · Esc geht zurück</string>
     <string name="shellSettingSearchLabel">Einstellungen suchen</string>
+    <string name="shellSpokenRepliesFailed">Die Stimme konnte nicht abgespielt werden. Die Antwort bleibt lesbar.</string>
+    <string name="shellSpokenRepliesReplay">Antwort erneut hören</string>
+    <string name="shellSpokenRepliesStop">Vorlesen stoppen</string>
+    <string name="shellSpokenRepliesUnavailable">Die Stimme ist nicht verfügbar. Die Antwort bleibt lesbar.</string>
     <string name="shellTopBarBack">Zurück</string>
     <string name="shellTopBarCloseWindow">Fenster schließen</string>
     <string name="shellTopBarMaximize">Maximieren</string>

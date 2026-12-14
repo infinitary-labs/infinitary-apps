@@ -1334,6 +1334,10 @@
 "commandSizeLarger" = "すべてを大きく表示";
 "commandSizeReset" = "通常のサイズに戻す";
 "commandSizeSmaller" = "すべてを小さく表示";
+"commandSpokenReplay" = "返答をもう一度聞く";
+"commandSpokenReplayWords" = "返答をもう一度聞く";
+"commandSpokenStop" = "読み上げを止める";
+"commandSpokenStopWords" = "読み上げを止める";
 "commandTaskCloseDone" = "タスクを完了として閉じる";
 "commandTaskCloseDoneWords" = "完了, 終了, 済み, 閉じる, 記録, タスク";
 "commandTaskEditTags" = "タスクのタグを編集";
@@ -5311,6 +5315,8 @@
 "settingsGeneralResetting" = "リセット中…";
 "settingsGeneralShowInDock" = "Dock に表示";
 "settingsGeneralShowInDockDescription" = "オフにすると、ウインドウはそのままで Dock のアイコンが非表示になります。";
+"settingsGeneralSpokenReplies" = "音声による返答";
+"settingsGeneralSpokenRepliesDescription" = "このMacでJamie（Premium）の声を使って返答を聞きます。テキストとカードも引き続き使えます。";
 "settingsGeneralStartAtLogin" = "サインイン時に起動";
 "settingsGeneralStartAtLoginDescription" = "サインインしたときに Infinitary を起動します。";
 "settingsGeneralYourPanels" = "あなたのパネル";
@@ -6984,6 +6990,10 @@
 "shellSettingSearchGroup" = "設定";
 "shellSettingSearchHint" = "矢印キーで選択 · Enter で開く · Escape で戻る";
 "shellSettingSearchLabel" = "設定を検索";
+"shellSpokenRepliesFailed" = "音声を再生できませんでした。返答はテキストで読めます。";
+"shellSpokenRepliesReplay" = "返答をもう一度聞く";
+"shellSpokenRepliesStop" = "読み上げを止める";
+"shellSpokenRepliesUnavailable" = "音声を利用できません。返答はテキストで読めます。";
 "shellTopBarBack" = "戻る";
 "shellTopBarCloseWindow" = "ウインドウを閉じる";
 "shellTopBarMaximize" = "最大化";

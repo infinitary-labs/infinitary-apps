@@ -10,7 +10,7 @@ import type { ClientTailscaleDialer } from "@core/tailscale/clientDialer";
 import type { UpdateChecker } from "@core/update/updateChecker";
 import type { PushChannel } from "@shared/ipc";
 import type { KeySystem } from "@shared/platform";
-import type { WindowKeyReminders } from "@shared/windowAnswer";
+import type { WindowKeyReminders, WindowSpokenReplies } from "@shared/windowAnswer";
 import type { AttendanceOptions } from "./attendance";
 import type { BesideOptions, BesideWindow } from "./besideWindow";
 import type { LocalWindow, LocalWindowOptions } from "./view/localWindow";
@@ -57,6 +57,7 @@ export type ShellOptions = {
   joined: JoinedHome;
   /** This computer's key reminder, once the window's profile has one (`./keyReminders.ts`). */
   keyReminders?: () => WindowKeyReminders | null;
+  spokenReplies?: () => WindowSpokenReplies | null;
   /**
    * This user's work folder (docs/helper.md, "Where it keeps its data"): a
    * Mac that runs its home's work keeps its grant there, which this app

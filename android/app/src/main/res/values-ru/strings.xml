@@ -1739,6 +1739,10 @@
     <string name="commandSizeLarger">Увеличить всё</string>
     <string name="commandSizeReset">Вернуть обычный размер</string>
     <string name="commandSizeSmaller">Уменьшить всё</string>
+    <string name="commandSpokenReplay">Повторить ответ</string>
+    <string name="commandSpokenReplayWords">Повторить ответ</string>
+    <string name="commandSpokenStop">Остановить речь</string>
+    <string name="commandSpokenStopWords">Остановить речь</string>
     <string name="commandTaskCloseDone">Закрыть задачу как выполненную</string>
     <string name="commandTaskCloseDoneWords">готово, завершить, завершена, выполнена, закрыть, журнал, задача</string>
     <string name="commandTaskEditTags">Изменить метки задачи</string>
@@ -6592,6 +6596,8 @@
     <string name="settingsGeneralResetting">Сброс…</string>
     <string name="settingsGeneralShowInDock">Показывать в Dock</string>
     <string name="settingsGeneralShowInDockDescription">Если выключено, значок в Dock скрыт, а окно остаётся.</string>
+    <string name="settingsGeneralSpokenReplies">Голосовые ответы</string>
+    <string name="settingsGeneralSpokenRepliesDescription">Слушайте ответы на этом Mac голосом Jamie (Premium). Текст и карточки останутся доступны.</string>
     <string name="settingsGeneralStartAtLogin">Запускать при входе в систему</string>
     <string name="settingsGeneralStartAtLoginDescription">Запускать Infinitary при входе в систему.</string>
     <plurals name="settingsGeneralTasksPurged">
@@ -8487,6 +8493,10 @@
     <string name="shellSettingSearchGroup">Настройки</string>
     <string name="shellSettingSearchHint">Стрелки — выбор · Enter — открыть · Escape — назад</string>
     <string name="shellSettingSearchLabel">Поиск настроек</string>
+    <string name="shellSpokenRepliesFailed">Не удалось воспроизвести голос. Ответ можно прочитать.</string>
+    <string name="shellSpokenRepliesReplay">Повторить ответ</string>
+    <string name="shellSpokenRepliesStop">Остановить речь</string>
+    <string name="shellSpokenRepliesUnavailable">Голос недоступен. Ответ можно прочитать.</string>
     <string name="shellTopBarBack">Назад</string>
     <string name="shellTopBarCloseWindow">Закрыть окно</string>
     <string name="shellTopBarMaximize">Развернуть</string>

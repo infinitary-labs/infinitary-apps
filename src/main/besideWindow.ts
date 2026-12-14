@@ -9,7 +9,7 @@ import { AskedInstall } from "@core/update/homeUpdate";
 import type { UpdateChecker } from "@core/update/updateChecker";
 import type { CommandNotice } from "@shared/commandNotice";
 import { dictationSettingsSchema } from "@shared/dictation";
-import { replayedPointing } from "@shared/events";
+import { replayedPointing, withoutReplayedSpeech } from "@shared/events";
 import {
   type CoreInvokeChannel,
   type InvokeResponse,
@@ -29,7 +29,7 @@ import {
 } from "@shared/ownWindow";
 import { type ShellPreferences, shellPreferencesSchema } from "@shared/preferences";
 import type { UpdateStatus } from "@shared/update";
-import type { WindowKeyReminders } from "@shared/windowAnswer";
+import type { WindowKeyReminders, WindowSpokenReplies } from "@shared/windowAnswer";
 import {
   commandNotice,
   entryWaitMs,
@@ -157,6 +157,7 @@ export type BesideWindowOptions = {
   updates: UpdateChecker;
   /** This computer's key reminder, which the first mate asks of this window (`src/shared/windowAnswer.ts`). */
   keyReminders?: () => WindowKeyReminders | null;
+  spokenReplies?: () => WindowSpokenReplies | null;
   openPage?: (url: string) => Promise<void>;
   /** Starts the app again; `startHere` as this computer's own first mate, whatever start entry is in place. */
   relaunch: (how?: { startHere?: boolean; letGoJob?: boolean }) => void;
@@ -329,6 +330,7 @@ export class BesideWindow {
     this.window = new LocalWindow({
       door: beside.door,
       ...(options.keyReminders ? { keyReminders: options.keyReminders } : {}),
+      ...(options.spokenReplies ? { spokenReplies: options.spokenReplies } : {}),
       broadcast: (channel, payload, replayed) => this.heard(channel, payload, replayed),
       onReload: () => {
         this.notices.startOver();
@@ -805,7 +807,8 @@ export class BesideWindow {
         break;
       default:
     }
-    if (!replayedPointing(channel, payload, replayed)) this.options.broadcast(channel, payload);
+    if (!replayedPointing(channel, payload, replayed))
+      this.options.broadcast(channel, withoutReplayedSpeech(channel, payload, replayed));
   }
 
   /** Answers one thing the first mate asked of this computer's window, from this program. */

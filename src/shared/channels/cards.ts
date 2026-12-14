@@ -397,6 +397,7 @@ export const cardChannels = {
         z.string(),
         z.object({
           text: z.string().max(CARD_REPLY_MAX_CHARS).optional(),
+          spokenInputId: z.string().min(1).max(128).optional(),
           files: pastedFilesSchema.optional(),
           attachedFiles: messageFilesSchema.optional(),
           images: messagePicturesSchema.optional(),

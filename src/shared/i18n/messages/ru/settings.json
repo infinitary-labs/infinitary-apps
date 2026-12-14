@@ -1067,6 +1067,8 @@
   "settingsGeneralResetting": "Сброс…",
   "settingsGeneralShowInDock": "Показывать в Dock",
   "settingsGeneralShowInDockDescription": "Если выключено, значок в Dock скрыт, а окно остаётся.",
+  "settingsGeneralSpokenReplies": "Голосовые ответы",
+  "settingsGeneralSpokenRepliesDescription": "Слушайте ответы на этом Mac голосом Jamie (Premium). Текст и карточки останутся доступны.",
   "settingsGeneralStartAtLogin": "Запускать при входе в систему",
   "settingsGeneralStartAtLoginDescription": "Запускать Infinitary при входе в систему.",
   "settingsGeneralTasksPurged": {

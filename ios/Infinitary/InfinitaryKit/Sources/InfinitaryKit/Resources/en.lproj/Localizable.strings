@@ -1334,6 +1334,10 @@
 "commandSizeLarger" = "Make everything larger";
 "commandSizeReset" = "Return to the usual size";
 "commandSizeSmaller" = "Make everything smaller";
+"commandSpokenReplay" = "Replay reply";
+"commandSpokenReplayWords" = "Replay reply";
+"commandSpokenStop" = "Stop speaking";
+"commandSpokenStopWords" = "Stop speaking";
 "commandTaskCloseDone" = "Close the task as done";
 "commandTaskCloseDoneWords" = "done, finish, finished, complete, close, record, task";
 "commandTaskEditTags" = "Edit the task's tags";
@@ -5311,6 +5315,8 @@
 "settingsGeneralResetting" = "Resetting…";
 "settingsGeneralShowInDock" = "Show in dock";
 "settingsGeneralShowInDockDescription" = "Off hides the dock icon while the window stays.";
+"settingsGeneralSpokenReplies" = "Spoken replies";
+"settingsGeneralSpokenRepliesDescription" = "Hear replies on this Mac with Jamie (Premium). Text and cards stay available.";
 "settingsGeneralStartAtLogin" = "Start at login";
 "settingsGeneralStartAtLoginDescription" = "Launch Infinitary when you sign in.";
 "settingsGeneralYourPanels" = "Your panels";
@@ -6984,6 +6990,10 @@
 "shellSettingSearchGroup" = "Settings";
 "shellSettingSearchHint" = "Arrow keys choose · Enter opens · Escape goes back";
 "shellSettingSearchLabel" = "Search settings";
+"shellSpokenRepliesFailed" = "Voice could not play. You can still read the reply.";
+"shellSpokenRepliesReplay" = "Replay reply";
+"shellSpokenRepliesStop" = "Stop speaking";
+"shellSpokenRepliesUnavailable" = "Voice is unavailable. You can still read the reply.";
 "shellTopBarBack" = "Back";
 "shellTopBarCloseWindow" = "Close window";
 "shellTopBarMaximize" = "Maximize";

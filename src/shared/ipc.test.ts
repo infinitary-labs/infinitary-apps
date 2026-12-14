@@ -436,6 +436,10 @@ describe("ipc contract", () => {
       // The save sheet for Secrets history, metadata only, on the window the
       // captain chose it in (docs/secrets.md).
       "inf:secrets:export",
+      "inf:spoken-replies:get",
+      "inf:spoken-replies:say",
+      "inf:spoken-replies:set",
+      "inf:spoken-replies:stop",
       "inf:tasks:open-worktree-shell",
       "inf:tasks:save-attachment",
       "inf:tasks:view-attachment",
@@ -478,6 +482,8 @@ describe("ipc contract", () => {
       "inf:keyboard:keymap",
       "inf:keyboard:recorded",
       "inf:keyboard:reminders",
+      "inf:spoken-replies:changed",
+      "inf:spoken-replies:reset",
       "inf:keyboard:next",
       // INF-7063's approved plan: the card overlay's switch, and its panel told to let go.
       "inf:overlay:settings",

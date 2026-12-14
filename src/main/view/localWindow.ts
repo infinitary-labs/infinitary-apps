@@ -9,7 +9,14 @@ import {
 } from "@core/devices/homeLink";
 import type { DeviceGrant } from "@shared/devices";
 import type { CoreInvokeChannel, InvokeResponse, PushChannel } from "@shared/ipc";
-import { answerKeyReminders, answerWindowAsk, type WindowKeyReminders } from "@shared/windowAnswer";
+import {
+  answerKeyReminders,
+  answerSpokenReplies,
+  answerWindowAsk,
+  isSpokenRepliesWindowChannel,
+  type WindowKeyReminders,
+  type WindowSpokenReplies,
+} from "@shared/windowAnswer";
 import { WINDOW_ASK_LIVE, WINDOW_ASK_WORDS, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
 import { callsHere } from "../callsHere";
 import { BrowserWatches, isBrowserWatchChannel } from "./browserWatches";
@@ -53,6 +60,7 @@ export type LocalWindowOptions = {
   onWelcome?: () => void;
   /** This computer's key reminder, which the first mate may ask this window to switch. */
   keyReminders?: () => WindowKeyReminders | null;
+  spokenReplies?: () => WindowSpokenReplies | null;
   /** Opens the link; tests stand in their own. */
   link?: (options: HomeLinkOptions) => Link;
 };
@@ -126,7 +134,9 @@ export class LocalWindow {
             LOCAL_CLIENT,
             async (asked, args) => {
               if (!WINDOW_ONLY_CHANNELS.has(asked)) throw new Error(WINDOW_ASK_WORDS.notAsked);
-              return answerKeyReminders(options.keyReminders?.(), asked, args);
+              return isSpokenRepliesWindowChannel(asked)
+                ? answerSpokenReplies(options.spokenReplies?.(), asked, args)
+                : answerKeyReminders(options.keyReminders?.(), asked, args);
             },
             (id, answer) => this.link.invoke("inf:view:answer", [id, answer]),
           );
@@ -137,6 +147,12 @@ export class LocalWindow {
           options.broadcast("inf:computers:resources", payload, false);
         // An open card's draft another window changed, outside the numbering.
         if (channel === "inf:cards:draft") options.broadcast("inf:cards:draft", payload, false);
+      },
+      onDropped: () => {
+        if (this.welcomedOnce) options.broadcast("inf:spoken-replies:reset", null, false);
+      },
+      onWelcoming: () => {
+        if (this.welcomedOnce) options.broadcast("inf:spoken-replies:reset", null, false);
       },
       onCaughtUp: (catchUp) => {
         // A new connection: the first mate forgot every watch with the last one.

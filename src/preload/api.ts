@@ -803,6 +803,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       enabled: () => invoke("inf:knowledge:enabled"),
     },
     voice: {
+      spokenReplies: () => invoke("inf:spoken-replies:get"),
+      setSpokenReplies: (enabled) => invoke("inf:spoken-replies:set", enabled),
+      onSpokenReplies: (listener) => subscribe("inf:spoken-replies:changed", listener),
+      onSpokenReset: (listener) => subscribe("inf:spoken-replies:reset", listener),
+      speakReply: (text) => invoke("inf:spoken-replies:say", text),
+      stopReply: () => invoke("inf:spoken-replies:stop"),
       status: () => invoke("inf:voice:status"),
       ensureModel: () => invoke("inf:voice:ensure-model"),
       micAccess: () => invoke("inf:voice:mic-access"),

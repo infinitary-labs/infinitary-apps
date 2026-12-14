@@ -60,6 +60,30 @@ export type OpenExternalResult = z.infer<typeof openExternalResultSchema>;
 
 /** The window's own shell: first launch, keys, window controls, files, voice and watching a task's browser. */
 export const shellChannels = {
+  "inf:spoken-replies:get": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.boolean(),
+  },
+  "inf:spoken-replies:set": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.boolean()]),
+    response: z.boolean(),
+  },
+  "inf:spoken-replies:say": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(16_000)]),
+    response: z.enum(["finished", "unavailable", "failed", "cancelled"]),
+  },
+  "inf:spoken-replies:stop": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
   // The first launch (docs/first-launch.md): whether the stage carries the
   // gate, and the two once-only moments the input's hint follows.
   "inf:app:first-run": {

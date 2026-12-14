@@ -1400,6 +1400,10 @@ commandSettingsUsageWords
 commandSizeLarger		
 commandSizeReset		
 commandSizeSmaller		
+commandSpokenReplay		
+commandSpokenReplayWords		
+commandSpokenStop		
+commandSpokenStopWords		
 commandTaskCloseDone		
 commandTaskCloseDoneWords		
 commandTaskEditTags		
@@ -5523,6 +5527,8 @@ settingsGeneralResetUnreached	home
 settingsGeneralResetting		
 settingsGeneralShowInDock		
 settingsGeneralShowInDockDescription		
+settingsGeneralSpokenReplies		
+settingsGeneralSpokenRepliesDescription		
 settingsGeneralStartAtLogin		
 settingsGeneralStartAtLoginDescription		
 settingsGeneralTasksPurged	count	count
@@ -7233,6 +7239,10 @@ shellReducedMotionWaveformText
 shellSettingSearchGroup		
 shellSettingSearchHint		
 shellSettingSearchLabel		
+shellSpokenRepliesFailed		
+shellSpokenRepliesReplay		
+shellSpokenRepliesStop		
+shellSpokenRepliesUnavailable		
 shellTopBarBack		
 shellTopBarCloseWindow		
 shellTopBarMaximize		

@@ -1334,6 +1334,10 @@
 "commandSizeLarger" = "全部放大";
 "commandSizeReset" = "回到一般大小";
 "commandSizeSmaller" = "全部縮小";
+"commandSpokenReplay" = "重聽回覆";
+"commandSpokenReplayWords" = "重聽回覆";
+"commandSpokenStop" = "停止朗讀";
+"commandSpokenStopWords" = "停止朗讀";
 "commandTaskCloseDone" = "將任務以完成關閉";
 "commandTaskCloseDoneWords" = "完成, 結束, 已完成, 做完, 關閉, 紀錄, 任務";
 "commandTaskEditTags" = "編輯任務的標籤";
@@ -5311,6 +5315,8 @@
 "settingsGeneralResetting" = "正在重設…";
 "settingsGeneralShowInDock" = "在 Dock 中顯示";
 "settingsGeneralShowInDockDescription" = "關閉後會隱藏 Dock 圖像，視窗仍會保留。";
+"settingsGeneralSpokenReplies" = "語音回覆";
+"settingsGeneralSpokenRepliesDescription" = "在這台 Mac 上使用 Jamie（Premium）聽取回覆。文字和卡片仍可使用。";
 "settingsGeneralStartAtLogin" = "登入時啟動";
 "settingsGeneralStartAtLoginDescription" = "登入時啟動 Infinitary。";
 "settingsGeneralYourPanels" = "你的面板";
@@ -6984,6 +6990,10 @@
 "shellSettingSearchGroup" = "設定";
 "shellSettingSearchHint" = "方向鍵選擇 · Enter 開啟 · Escape 返回";
 "shellSettingSearchLabel" = "搜尋設定";
+"shellSpokenRepliesFailed" = "無法播放語音。你仍可閱讀回覆。";
+"shellSpokenRepliesReplay" = "重聽回覆";
+"shellSpokenRepliesStop" = "停止朗讀";
+"shellSpokenRepliesUnavailable" = "語音無法使用。你仍可閱讀回覆。";
 "shellTopBarBack" = "返回";
 "shellTopBarCloseWindow" = "關閉視窗";
 "shellTopBarMaximize" = "最大化";

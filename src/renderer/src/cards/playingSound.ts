@@ -19,7 +19,9 @@ export const useCardSound = create<{
   playing: boolean;
   /** Whether a demo recording with sound is playing now: the ambient music hushes for it too. */
   demo: boolean;
-}>(() => ({ sound: null, playing: false, demo: false }));
+  /** Whether the local first mate reply is speaking. */
+  speech: boolean;
+}>(() => ({ sound: null, playing: false, demo: false, speech: false }));
 
 export function setDemoSounding(on: boolean): void {
   useCardSound.setState({ demo: on });

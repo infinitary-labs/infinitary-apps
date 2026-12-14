@@ -145,6 +145,7 @@ import {
   packagedFlavor,
   readPackageJsonAt,
 } from "./userDataDir";
+import { SpokenReplySettings } from "./voice/spokenReplySettings";
 import { createVoiceHelper, speechPlace } from "./voice/voiceHelper";
 import { VoiceModelService } from "./voice/voiceModelService";
 import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
@@ -1052,8 +1053,10 @@ export async function startApp(
         const now = programIdentity(programPath);
         return programAtStart !== null && now !== null && now !== programAtStart;
       };
+      const spokenReplies = new SpokenReplySettings(join(dataDir, "spoken-replies.json"));
       const shell: Shell = new Shell({
         keyReminders: () => keyReminders,
+        spokenReplies: () => spokenReplies,
         keySystem: desktop.keys,
         policy,
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
@@ -1426,6 +1429,7 @@ export async function startApp(
         dataDir,
         shell,
         keyReminders: reminders,
+        spokenReplies,
         cardOverlay,
         host,
         frameMounts,

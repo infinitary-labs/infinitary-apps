@@ -15,6 +15,10 @@ import { AUTOMATIC_EMOTE_WORDS } from "@shared/emotes";
  */
 export type ReplyFacts = {
   closing?: string;
+  /** Standalone answer authored for reading and listening. */
+  answer?: string;
+  /** The active message named for an asynchronous follow-up. */
+  answerAskId?: string;
   /** Latest shown or revised card title. */
   latest?: string;
   /** Latest app-written reply, used only when the Firstmate gave no words. */
@@ -30,13 +34,12 @@ export function replyLine(facts: ReplyFacts): string | undefined {
 }
 
 /**
- * The closing words as the Firstmate wrote them, line breaks kept, when they
- * are the reply line and differ from it: the conversation shows them
- * (docs/composer.md "The conversation"). Otherwise nothing, and it shows
- * the line.
+ * The authored standalone answer, or the closing words when no answer was
+ * authored, with line breaks kept. The conversation shows these words when
+ * they differ from the short line (docs/composer.md "The conversation").
  */
 export function replyWords(facts: ReplyFacts): string | undefined {
-  const words = facts.closing?.trim();
+  const words = facts.answer?.trim() || facts.closing?.trim();
   const line = replyLine(facts);
   return words && line !== undefined && words !== line ? words : undefined;
 }

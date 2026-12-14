@@ -57,7 +57,10 @@ import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
 import type { Shell } from "../shell";
+import { MacSpeech } from "../voice/macSpeech";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
+import { SpeechController } from "../voice/speechController";
+import type { SpokenReplySettings } from "../voice/spokenReplySettings";
 import { controlWindow, windowState } from "../windowControls";
 import { pushWindows } from "../windows";
 import { markDownload } from "./downloadMark";
@@ -99,6 +102,7 @@ export type IpcOptions = {
   shell: Shell;
   /** The key reminder's switch and the keys pressed (docs/keyboard.md, "The key reminder"). */
   keyReminders: KeyReminderStore;
+  spokenReplies: SpokenReplySettings;
   /** The card overlay's switch, key and panel (docs/card-overlay.md). */
   cardOverlay: CardOverlayHost;
   host: HostCapabilities;
@@ -127,6 +131,32 @@ export function registerIpc(options: IpcOptions): void {
     reset,
     workLocalYes,
   } = options;
+
+  const spokenSettings = options.spokenReplies;
+  const spoken = new SpeechController(
+    new MacSpeech(),
+    () => spokenSettings.get() && !presenceWatch().presence().away,
+  );
+  presenceWatch().listen(({ away }) => {
+    if (away) spoken.stop();
+  });
+  spokenSettings.subscribe((enabled) => {
+    if (!enabled) spoken.stop();
+    broadcast("inf:spoken-replies:changed", enabled);
+  });
+  handleInvoke("inf:spoken-replies:get", rendererSource, () => spokenSettings.get());
+  handleInvoke("inf:spoken-replies:set", rendererSource, (_event, enabled) =>
+    spokenSettings.set(enabled),
+  );
+  handleInvoke("inf:spoken-replies:say", rendererSource, (event, text) => {
+    const owner = BrowserWindow.fromWebContents(event.sender);
+    return owner ? spoken.speak(owner, text) : "unavailable";
+  });
+  handleInvoke("inf:spoken-replies:stop", rendererSource, (event) => {
+    const owner = BrowserWindow.fromWebContents(event.sender);
+    if (owner) spoken.stopFor(owner);
+    return { ok: true as const };
+  });
 
   // The protocol proper: one adapter over the dispatcher, with no
   // per-channel knowledge beyond the program-only skip below. A channel

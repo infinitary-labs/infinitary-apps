@@ -105,6 +105,7 @@ export const PANEL_CHANGES = {
   "kept-files": ["destructive", "A shorter time deletes kept working files at once"],
   "panels-switch": ["consent", "The panels switch is the captain's consent to run panels at all"],
   dictation: true,
+  "spoken-replies": ["window", "The spoken-reply switch belongs to the local Mac window"],
   "firstmate-model": true,
   "firstmate-account": true,
   "crew-slots": true,

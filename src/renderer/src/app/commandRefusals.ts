@@ -552,6 +552,8 @@ const REFUSALS: Readonly<
       : revertible(s.lastTurn, Date.now())
         ? null
         : m.refuseNoMessageToRevert(),
+  "spoken.stop": () => null,
+  "spoken.replay": () => null,
   "settings.runbooks": () => null,
   "runbooks.open-folder": (s) =>
     isView(s.thisMac) ? m.refuseRunbooksFolderOn({ computer: s.thisMac.name }) : null,

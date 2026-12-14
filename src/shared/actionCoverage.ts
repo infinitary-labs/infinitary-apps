@@ -679,6 +679,14 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
  */
 // i18n-exempt: coverage reasons, read by the coverage check and its tests, never shown
 export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionException>> = {
+  "inf:spoken-replies:say": [
+    "window",
+    "Plays the active window's fresh authored reply locally; it does not change a setting",
+  ],
+  "inf:spoken-replies:stop": [
+    "window",
+    "Stops the requesting window's current spoken reply; it does not change a setting",
+  ],
   "inf:devices:join": [
     "credential",
     `Joins the first mate on another ${COMPUTER.one} with the link its person pasted; the link is a credential`,

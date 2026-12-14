@@ -79,6 +79,7 @@ function shouldHush(): boolean {
     useShellStore.getState().recording ||
     sound.playing ||
     sound.demo ||
+    sound.speech ||
     useCallStore.getState().state !== "idle"
   );
 }
@@ -231,7 +232,12 @@ export function followAmbientMusic(): void {
       follow();
   });
   useCardSound.subscribe((state, previous) => {
-    if (state.playing !== previous.playing || state.demo !== previous.demo) follow();
+    if (
+      state.playing !== previous.playing ||
+      state.demo !== previous.demo ||
+      state.speech !== previous.speech
+    )
+      follow();
   });
   useCallStore.subscribe((state, previous) => {
     if ((state.state === "idle") !== (previous.state === "idle")) follow();

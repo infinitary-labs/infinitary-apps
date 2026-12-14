@@ -1538,6 +1538,10 @@
     <string name="commandSizeLarger">Phóng to mọi thứ</string>
     <string name="commandSizeReset">Trở về kích cỡ bình thường</string>
     <string name="commandSizeSmaller">Thu nhỏ mọi thứ</string>
+    <string name="commandSpokenReplay">Nghe lại câu trả lời</string>
+    <string name="commandSpokenReplayWords">Nghe lại câu trả lời</string>
+    <string name="commandSpokenStop">Dừng nói</string>
+    <string name="commandSpokenStopWords">Dừng nói</string>
     <string name="commandTaskCloseDone">Đóng tác vụ là đã xong</string>
     <string name="commandTaskCloseDoneWords">xong, hoàn tất, hoàn thành, đóng, hồ sơ, tác vụ</string>
     <string name="commandTaskEditTags">Sửa nhãn của tác vụ</string>
@@ -5953,6 +5957,8 @@
     <string name="settingsGeneralResetting">Đang đặt lại…</string>
     <string name="settingsGeneralShowInDock">Hiện trên Dock</string>
     <string name="settingsGeneralShowInDockDescription">Tắt để ẩn biểu tượng trên Dock trong khi cửa sổ vẫn mở.</string>
+    <string name="settingsGeneralSpokenReplies">Câu trả lời bằng giọng nói</string>
+    <string name="settingsGeneralSpokenRepliesDescription">Nghe câu trả lời trên máy Mac này bằng Jamie (Premium). Văn bản và thẻ vẫn dùng được.</string>
     <string name="settingsGeneralStartAtLogin">Khởi chạy khi đăng nhập</string>
     <string name="settingsGeneralStartAtLoginDescription">Mở Infinitary khi bạn đăng nhập vào máy tính.</string>
     <plurals name="settingsGeneralTasksPurged">
@@ -7737,6 +7743,10 @@
     <string name="shellSettingSearchGroup">Cài đặt</string>
     <string name="shellSettingSearchHint">Phím mũi tên chọn · Enter mở · Escape quay lại</string>
     <string name="shellSettingSearchLabel">Tìm trong Cài đặt</string>
+    <string name="shellSpokenRepliesFailed">Không thể phát giọng nói. Bạn vẫn có thể đọc câu trả lời.</string>
+    <string name="shellSpokenRepliesReplay">Nghe lại câu trả lời</string>
+    <string name="shellSpokenRepliesStop">Dừng nói</string>
+    <string name="shellSpokenRepliesUnavailable">Không có giọng nói. Bạn vẫn có thể đọc câu trả lời.</string>
     <string name="shellTopBarBack">Quay lại</string>
     <string name="shellTopBarCloseWindow">Đóng cửa sổ</string>
     <string name="shellTopBarMaximize">Phóng to</string>

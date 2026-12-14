@@ -114,7 +114,7 @@ export function AmbientSoundControl() {
   const volume = useShellStore((s) => s.ambientVolume);
   const setVolume = useShellStore((s) => s.setAmbientVolume);
   const recording = useShellStore((s) => s.recording);
-  const sound = useCardSound((s) => s.playing || s.demo);
+  const sound = useCardSound((s) => s.playing || s.demo || s.speech);
   const onCall = useCallStore((s) => s.state !== "idle");
   const hushed = !off && (recording || sound || onCall);
   const error = useShellStore((s) =>

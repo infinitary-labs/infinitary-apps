@@ -1334,6 +1334,10 @@
 "commandSizeLarger" = "Aumentar tudo";
 "commandSizeReset" = "Voltar ao tamanho normal";
 "commandSizeSmaller" = "Diminuir tudo";
+"commandSpokenReplay" = "Ouvir resposta novamente";
+"commandSpokenReplayWords" = "Ouvir resposta novamente";
+"commandSpokenStop" = "Parar fala";
+"commandSpokenStopWords" = "Parar fala";
 "commandTaskCloseDone" = "Encerrar a tarefa como concluída";
 "commandTaskCloseDoneWords" = "concluído, concluir, terminar, terminado, completo, encerrar, fechar, registro, tarefa";
 "commandTaskEditTags" = "Editar as etiquetas da tarefa";
@@ -5311,6 +5315,8 @@
 "settingsGeneralResetting" = "Redefinindo…";
 "settingsGeneralShowInDock" = "Mostrar no Dock";
 "settingsGeneralShowInDockDescription" = "Desligado oculta o ícone do Dock, e a janela continua.";
+"settingsGeneralSpokenReplies" = "Respostas faladas";
+"settingsGeneralSpokenRepliesDescription" = "Ouça respostas neste Mac com Jamie (Premium). O texto e os cartões continuam disponíveis.";
 "settingsGeneralStartAtLogin" = "Abrir ao fazer login";
 "settingsGeneralStartAtLoginDescription" = "Abre o Infinitary quando você faz login.";
 "settingsGeneralYourPanels" = "Seus painéis";
@@ -6984,6 +6990,10 @@
 "shellSettingSearchGroup" = "Ajustes";
 "shellSettingSearchHint" = "Setas escolhem · Enter abre · Esc volta";
 "shellSettingSearchLabel" = "Buscar nos Ajustes";
+"shellSpokenRepliesFailed" = "Não foi possível reproduzir a voz. Você ainda pode ler a resposta.";
+"shellSpokenRepliesReplay" = "Ouvir resposta novamente";
+"shellSpokenRepliesStop" = "Parar fala";
+"shellSpokenRepliesUnavailable" = "A voz não está disponível. Você ainda pode ler a resposta.";
 "shellTopBarBack" = "Voltar";
 "shellTopBarCloseWindow" = "Fechar a janela";
 "shellTopBarMaximize" = "Maximizar";

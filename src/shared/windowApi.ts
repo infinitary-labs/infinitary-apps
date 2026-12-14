@@ -1257,6 +1257,12 @@ export type FirstmateApi = {
     enabled: () => Promise<{ enabled: boolean; held: boolean }>;
   };
   voice: {
+    spokenReplies: () => Promise<boolean>;
+    setSpokenReplies: (enabled: boolean) => Promise<boolean>;
+    onSpokenReplies: (listener: (enabled: boolean) => void) => () => void;
+    onSpokenReset: (listener: () => void) => () => void;
+    speakReply: (text: string) => Promise<"finished" | "unavailable" | "failed" | "cancelled">;
+    stopReply: () => Promise<{ ok: true }>;
     status: () => Promise<VoiceStatus>;
     ensureModel: () => Promise<{ ok: true }>;
     micAccess: () => Promise<{ access: MicAccess }>;

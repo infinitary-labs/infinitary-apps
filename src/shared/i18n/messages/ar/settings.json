@@ -1105,6 +1105,8 @@
   "settingsGeneralResetting": "جارٍ إعادة التعيين…",
   "settingsGeneralShowInDock": "الإظهار في Dock",
   "settingsGeneralShowInDockDescription": "الإيقاف يخفي أيقونة Dock مع بقاء النافذة.",
+  "settingsGeneralSpokenReplies": "الردود الصوتية",
+  "settingsGeneralSpokenRepliesDescription": "استمع إلى الردود على هذا الـ Mac بصوت Jamie (Premium). يبقى النص والبطاقات متاحين.",
   "settingsGeneralStartAtLogin": "البدء عند تسجيل الدخول",
   "settingsGeneralStartAtLoginDescription": "تشغيل Infinitary عند تسجيل دخولك.",
   "settingsGeneralTasksPurged": {

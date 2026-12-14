@@ -94,6 +94,13 @@ it("lists only the rows this kind of window draws", () => {
   expect(items("", facts({ thisMac: { ...HOME, byCommand: true } }))).toContain("stop-command");
 });
 
+// INA-21: the local Mac can opt in even when controlling another first mate.
+it("finds spoken replies on a Mac, including a controlling window", () => {
+  expect(items("spoken replies")).toEqual(["spoken-replies"]);
+  expect(items("spoken replies", facts({ thisMac: VIEW }))).toEqual(["spoken-replies"]);
+  expect(items("spoken replies", facts({ dock: false }))).toEqual([]);
+});
+
 // #385's plan, part 3: offered only where its section shows.
 it("lists no row of a section the window does not show", () => {
   const shown = facts({ sectionLabel: (id) => (id === "appearance" ? undefined : SECTIONS[id]) });

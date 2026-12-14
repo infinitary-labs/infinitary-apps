@@ -43,6 +43,7 @@ import { checkModels, offersModelCheck } from "../settings/modelChecks";
 import { startSecretsMove } from "../settings/secretsMove";
 import { signInsInSecrets } from "../settings/WebsiteSignInsSection";
 import { askWrapped } from "../settings/wrappedAsk";
+import { replaySpokenReply, stopSpokenReply } from "../voice/spokenRuntime";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
 import { callRefusal, mainMessageRefusal } from "./composer";
@@ -600,6 +601,8 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     s.showView("conversation");
   },
   "message.take-back": () => void useShellStore.getState().takeBackLast(),
+  "spoken.stop": stopSpokenReply,
+  "spoken.replay": replaySpokenReply,
   "settings.runbooks": () => openSettingsAt("runbooks", "[data-runbooks] button"),
   "runbooks.open-folder": () =>
     openSettingsAt("runbooks", "[data-runbooks-open-folder]", (button) => button.click()),

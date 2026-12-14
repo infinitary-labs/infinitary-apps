@@ -110,6 +110,8 @@ type TurnPayload =
   | string
   | {
       text?: string;
+      /** Ephemeral token the sending window uses to recognize this receipt. */
+      spokenInputId?: string;
       /** Readable receipt when the model needs a more detailed card projection. */
       receipt?: string;
       /** Set only at the trusted new-input boundary, before decoration. */
@@ -416,6 +418,7 @@ export class FirstmateAgent {
         projectFilter,
         kept,
         captainPlace,
+        spokenInputId,
       ) => {
         void this.converse(
           {
@@ -428,6 +431,7 @@ export class FirstmateAgent {
             ...(line !== undefined ? { aboutLine: line } : {}),
             projectFilter,
             ...(captainPlace ? { captainPlace } : {}),
+            ...(spokenInputId ? { spokenInputId } : {}),
           },
           kept,
         );
@@ -597,7 +601,13 @@ export class FirstmateAgent {
     if (typeof turn !== "string") turn.onAsk?.(ask.id);
     // The feed line is the receipt: fire before session work so submit
     // is visible even when Firstmate is already mid-turn (steer path).
-    this.options.broadcastEvent(receiptOf(ask));
+    const receipt = receiptOf(ask);
+    this.options.broadcastEvent({
+      ...receipt,
+      ...(typeof turn !== "string" && turn.spokenInputId
+        ? { spokenInputId: turn.spokenInputId }
+        : {}),
+    });
     // Opening made this message current; a turn already running has not read
     // it, so its tools must keep crediting the message that turn read, on the
     // app's /feedback path too.
@@ -1655,20 +1665,27 @@ export class FirstmateAgent {
   private replyToLastMessage(read: readonly string[], problem: string | undefined): void {
     const text = problem ?? replyLine(this.turn.replyFacts);
     const words = problem ? undefined : replyWords(this.turn.replyFacts);
+    const followUp = !problem && read.length === 0 ? this.turn.replyFacts.answerAskId : undefined;
     if (text)
       this.keepReplyLine(
-        read,
+        followUp ? [followUp] : read,
         problem
           ? { text, problem: true }
           : { text, eligibility: "completed", ...(words ? { words } : {}) },
+        !problem && Boolean(this.turn.replyFacts.answer),
       );
   }
 
-  private keepReplyLine(read: readonly string[], reply: LastTurnReply): void {
+  private keepReplyLine(read: readonly string[], reply: LastTurnReply, authored = false): void {
     try {
       for (const askId of this.takeBacks.replyTargets(read)) {
         this.options.tasks.capture.setAskReply(askId, reply);
-        this.options.broadcastEvent({ type: "firstmate_reply", ...reply, askId });
+        this.options.broadcastEvent({
+          type: "firstmate_reply",
+          ...reply,
+          askId,
+          ...(authored ? { spokenReplyId: randomUUID() } : {}),
+        });
       }
     } catch (caught) {
       console.warn("[firstmate] the reply line could not be kept:", caught);

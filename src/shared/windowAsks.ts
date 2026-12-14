@@ -18,6 +18,8 @@ export const WINDOW_CHANNELS = [
   "inf:update:channel",
   "inf:keyboard:reminders",
   "inf:keyboard:reminders:set",
+  "inf:spoken-replies:get",
+  "inf:spoken-replies:set",
   "inf:devices:local-tailscale:get",
   "inf:devices:local-tailscale:set",
   "inf:devices:local-tailscale:logout",
@@ -33,6 +35,8 @@ export function isWindowChannel(channel: string): channel is WindowChannel {
 export const WINDOW_ONLY_CHANNELS: ReadonlySet<string> = new Set([
   "inf:keyboard:reminders",
   "inf:keyboard:reminders:set",
+  "inf:spoken-replies:get",
+  "inf:spoken-replies:set",
   "inf:devices:local-tailscale:get",
   "inf:devices:local-tailscale:set",
   "inf:devices:local-tailscale:logout",

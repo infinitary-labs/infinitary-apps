@@ -185,6 +185,7 @@ export class CardActions {
       undefined,
       projectFilter,
       reply.attachedFiles,
+      reply.spokenInputId,
     );
     // A window or the phone sends its card field whole and empties it. The
     // captain's command sends words typed elsewhere, and a view that keeps no
@@ -223,6 +224,7 @@ export class CardActions {
     /** The project filter the captain's window or phone sent with it; absent keeps the last one. */
     projectFilter?: ProjectFilter | null,
     attachedFiles?: readonly TurnFile[],
+    spokenInputId?: string,
   ): CardThread {
     const id = cardId.trim();
     // An ended card keeps its reply field (INF-3071): the words reach its
@@ -332,19 +334,20 @@ export class CardActions {
           ? [typed, ...noteTexts(notes ?? [])].filter(Boolean).join("\n")
           : undefined;
       const place = this.core.options.captainPlaces?.place();
-      this.core
-        .hooks()
-        .converseAboutCard?.(
-          id,
-          context,
-          hasImages ? images : undefined,
-          pasted,
-          receipt,
-          asked.id,
-          projectFilter,
-          kept,
-          ...(place ? [place] : []),
-        );
+      const converse = this.core.hooks().converseAboutCard;
+      const args = [
+        id,
+        context,
+        hasImages ? images : undefined,
+        pasted,
+        receipt,
+        asked.id,
+        projectFilter,
+        kept,
+      ] as const;
+      if (spokenInputId) converse?.(...args, place, spokenInputId);
+      else if (place) converse?.(...args, place);
+      else converse?.(...args);
       return this.core.cards.thread(id);
     }
     const taskId = card.taskId;

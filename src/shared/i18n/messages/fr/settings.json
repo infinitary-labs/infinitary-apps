@@ -1048,6 +1048,8 @@
   "settingsGeneralResetting": "Réinitialisation…",
   "settingsGeneralShowInDock": "Afficher dans le Dock",
   "settingsGeneralShowInDockDescription": "Désactivé, l’icône du Dock est masquée et la fenêtre reste.",
+  "settingsGeneralSpokenReplies": "Réponses vocales",
+  "settingsGeneralSpokenRepliesDescription": "Écoutez les réponses sur ce Mac avec Jamie (Premium). Le texte et les cartes restent disponibles.",
   "settingsGeneralStartAtLogin": "Ouvrir à la connexion",
   "settingsGeneralStartAtLoginDescription": "Lancer Infinitary quand vous vous connectez.",
   "settingsGeneralTasksPurged": {

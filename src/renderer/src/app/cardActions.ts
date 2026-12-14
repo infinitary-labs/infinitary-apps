@@ -55,6 +55,7 @@ import { openReaderSheet } from "../settings/AllowanceReaderSheet";
 import { arrivalOf } from "../settings/accountArrival";
 import { landingOf } from "../settings/settingsLanding";
 import { askWrapped } from "../settings/wrappedAsk";
+import { beginSpokenInput, interruptSpokenInput } from "../voice/spokenRuntime";
 import { readCardsAgain } from "./cardsReadAgain";
 import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
 import { pressesSoFar } from "./presses";
@@ -392,6 +393,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     openedThreadIds: [],
     requestColumns: {},
     actOnCard: async (cardId, actionId, source = "chrome", value, collect, mounted, input) => {
+      interruptSpokenInput();
       const offered = get().cards.find((card) => card.id === cardId);
       if (get().pendingCardActions[cardId] || !offered) return;
       const thisMac = get().thisMac;
@@ -736,12 +738,15 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
             ? s.closedThreadIds.filter((id) => id !== cardId)
             : s.closedThreadIds,
       })),
-    setReplyDraft: (cardId, text) =>
+    setReplyDraft: (cardId, text) => {
+      if (text !== (get().replyDrafts[cardId] ?? "")) interruptSpokenInput();
       set((s) => ({
         replyDrafts: { ...s.replyDrafts, [cardId]: text },
         replyErrors: withoutKey(s.replyErrors, cardId),
-      })),
-    attachReplyPaste: (cardId, text, name) =>
+      }));
+    },
+    attachReplyPaste: (cardId, text, name) => {
+      if (text) interruptSpokenInput();
       set((s) => {
         const held = s.replyPastes[cardId] ?? [];
         const refusal = pasteRefusal(text, held.length);
@@ -756,7 +761,8 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
                 ],
               },
             };
-      }),
+      });
+    },
     removeReplyPaste: (cardId, id) =>
       set((s) => ({
         replyPastes: {
@@ -767,6 +773,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     attachReplyFiles: (cardId, items) => {
       const { taken, leftOver } = takeFilesWithinBudget(get().replyFiles[cardId] ?? [], items);
       if (taken.length > 0) {
+        interruptSpokenInput();
         set((s) => ({
           replyFiles: { ...s.replyFiles, [cardId]: [...(s.replyFiles[cardId] ?? []), ...taken] },
           replyErrors: withoutKey(s.replyErrors, cardId),
@@ -784,7 +791,8 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
               : withoutKey(s.replyFiles, cardId),
         };
       }),
-    attachReplyImages: (cardId, items) =>
+    attachReplyImages: (cardId, items) => {
+      if (items.length) interruptSpokenInput();
       set((s) => {
         const held = s.replyImages[cardId] ?? [];
         // Each marked picture of the queued notes rides the reply as one of its pictures.
@@ -798,7 +806,8 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
             ? { replyNotices: { ...s.replyNotices, [cardId]: picturesRefusal(sets) } }
             : {}),
         };
-      }),
+      });
+    },
     showReplyNotice: (cardId, notice) =>
       set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: notice } })),
     dismissReplyNotice: (cardId) =>
@@ -890,6 +899,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         // The window's project filter rides a reply too: the first mate hears
         // it under its own card, a crewmate's ignores it (docs/project-focus.md).
         const filter = messageProjectFilter();
+        const spokenInputId = beginSpokenInput();
         // Sending hands the turn to the author; the card stays where it is.
         const payload =
           images.length > 0 ||
@@ -898,9 +908,11 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           answers?.length ||
           notes.length > 0 ||
           filter.focusedProjectId ||
-          filter.allProjects
+          filter.allProjects ||
+          spokenInputId
             ? {
                 text: text || undefined,
+                ...(spokenInputId ? { spokenInputId } : {}),
                 ...filter,
                 ...(notes.length ? { notes } : {}),
                 ...(files.length ? { files } : {}),

@@ -302,6 +302,7 @@ export class QueuedStarts {
         taskId,
         shape,
         options.message?.attachments,
+        options.message?.files,
       );
       const choice =
         automatic && repo

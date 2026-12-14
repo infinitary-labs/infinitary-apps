@@ -327,7 +327,7 @@ describe("a yes the captain gave on a crewmate's card", () => {
     const live = await plannedChecks(h, [OWN_ACCOUNT]);
     await live.check("account-approval", OWN_ACCOUNT.id);
     await endTurn(h.crewmate, h.taskId, "The check is ready for review.");
-    await h.supervisor.intake.commission({
+    const { taskId: reviewId } = await h.supervisor.intake.commission({
       title: "Review the sign-in fix",
       intent: intentOf("review the sign-in fix"),
       repoId: "sign-in",
@@ -343,7 +343,19 @@ describe("a yes the captain gave on a crewmate's card", () => {
       ],
       validationDecision: { request: "account-approval", action: "approve" },
     });
+    if (!cardId) throw new Error("the review card was not shown");
     await tick();
+    expect(h.supervisor.cards.snapshot().find((card) => card.id === cardId)?.actions).toHaveLength(
+      2,
+    );
+    const asked = h.supervisor.cards.addMessage(cardId, "captain", "The check is ready.").id;
+    const answer = h.supervisor.cards.replyFromCrewmate(reviewId, {
+      cardId,
+      text: "The check is ready.",
+      answersMessage: asked,
+      settles: "the check is ready",
+    });
+    expect(answer).toMatch(/^Nothing was written: /);
     expect(h.supervisor.cards.snapshot().find((card) => card.id === cardId)?.actions).toHaveLength(
       2,
     );

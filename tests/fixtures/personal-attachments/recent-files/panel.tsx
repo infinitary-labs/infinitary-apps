@@ -7,6 +7,7 @@ export default function RecentFiles({ reads, attachments }: PanelProps) {
   const [opened, setOpened] = useState("not tried");
   const [attempts, setAttempts] = useState(0);
   const [double, setDouble] = useState("not tried");
+  const [doubleFocus, setDoubleFocus] = useState("not tried");
   const firstId = useRef<string | null>(null);
   if (!firstId.current && files[0]) firstId.current = files[0].id;
   const open = (id: string) => {
@@ -35,7 +36,10 @@ export default function RecentFiles({ reads, attachments }: PanelProps) {
       <output data-fixture-open-result="">{opened}</output>
       <output data-fixture-open-attempts="">{attempts}</output>
       <output data-fixture-double="">{double}</output>
-      <button type="button" data-fixture-focus="">Focus this panel</button>
+      <output data-fixture-double-focus="">{doubleFocus}</output>
+      <button type="button" data-fixture-focus="">
+        Focus this panel
+      </button>
       {files[0] && (
         <button
           type="button"
@@ -43,11 +47,12 @@ export default function RecentFiles({ reads, attachments }: PanelProps) {
           onClick={() => {
             const id = files[0]?.id;
             if (!id || !attachments) return;
-            void (async () => {
-              const first = await attachments.open(id);
-              const second = await attachments.open(id);
-              setDouble(`${first},${second}`);
-            })();
+            const firstFocus = document.hasFocus();
+            const first = attachments.open(id);
+            const secondFocus = document.hasFocus();
+            const second = attachments.open(id);
+            setDoubleFocus(`${firstFocus},${secondFocus}`);
+            void Promise.all([first, second]).then(([a, b]) => setDouble(`${a},${b}`));
           }}
         >
           Open twice

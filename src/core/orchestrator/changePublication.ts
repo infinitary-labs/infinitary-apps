@@ -47,6 +47,7 @@ import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
+import { taskContributesUpstream } from "./workShape";
 
 /**
  * The branch the task's working copy has checked out, read where the task
@@ -424,7 +425,11 @@ export class ChangePublication {
     if ("said" in located) throw new Error(located.said);
     if (!this.options.presentations) throw new Error("Saved change stories are unavailable.");
     const target = located.record.delivery?.checkTarget;
-    const fork = target && isForkReview(target) ? target : undefined;
+    const selectedFork = target && isForkReview(target) ? target : undefined;
+    const contribution =
+      selectedFork && !located.elsewhere && taskContributesUpstream(located.record, located.repo);
+    if (contribution) selectedRequest ??= selectedFork.number;
+    const fork = contribution ? undefined : selectedFork;
     const forge = fork
       ? forkStoryForge(located.forge, fork, taskId, contributorDisclosureLine(located.repo))
       : located.forge;
@@ -532,6 +537,7 @@ export class ChangePublication {
    */
   async open(taskId: string, input: OpenChangeInput, selectedRequest?: number): Promise<string> {
     const selected = this.options.tasks.get(taskId)?.delivery?.checkTarget;
+    let contributionBranch: string | undefined;
     if (
       selected &&
       isForkReview(selected) &&
@@ -540,37 +546,44 @@ export class ChangePublication {
     ) {
       const located = this.context.locate(taskId, "open");
       if ("said" in located) return located.said;
-      try {
-        if (
-          !this.options.presentations ||
-          input.presentation === undefined ||
-          input.body !== undefined
-        )
-          return `Prepare the contributor review story with ${appTool("prepare_change")}, then pass presentation to ${appTool("open_change")}. The contributor's description stays unchanged.`;
-        if (input.base !== undefined && input.base !== selected.base)
-          return "The reviewed contributor change keeps its destination branch.";
-        const forge = forkStoryForge(
-          located.forge,
-          selected,
-          taskId,
-          contributorDisclosureLine(located.repo),
-        );
-        const change = await this.options.presentations.publish(
-          taskId,
-          input.presentation,
-          forge,
-          selected.branch,
-          input.title,
-          "passed",
-          input.recovery,
-          input.around,
-        );
-        await this.checks.run(taskId, "crewmate");
-        return `Published the crew's story in a comment on ${numberLabel(forge, selected.number)}. The contributor's description is unchanged. ${change.url ?? ""}`;
-      } catch (caught) {
-        if (isSignInForgeFailure(caught))
-          return crewSignInText(this.context.signInFact(located.forge, located.record.repoId));
-        return `Could not publish the contributor review story: ${caught instanceof Error ? caught.message : String(caught)}`;
+      // A numbered check identifies the source fork, not whether we speak for the maintainer.
+      // The contribution's fork-scoped lookup must find this exact request before any write.
+      if (!located.elsewhere && taskContributesUpstream(located.record, located.repo)) {
+        selectedRequest ??= selected.number;
+        contributionBranch = selected.branch;
+      } else {
+        try {
+          if (
+            !this.options.presentations ||
+            input.presentation === undefined ||
+            input.body !== undefined
+          )
+            return `Prepare the contributor review story with ${appTool("prepare_change")}, then pass presentation to ${appTool("open_change")}. The contributor's description stays unchanged.`;
+          if (input.base !== undefined && input.base !== selected.base)
+            return "The reviewed contributor change keeps its destination branch.";
+          const forge = forkStoryForge(
+            located.forge,
+            selected,
+            taskId,
+            contributorDisclosureLine(located.repo),
+          );
+          const change = await this.options.presentations.publish(
+            taskId,
+            input.presentation,
+            forge,
+            selected.branch,
+            input.title,
+            "passed",
+            input.recovery,
+            input.around,
+          );
+          await this.checks.run(taskId, "crewmate");
+          return `Published the crew's story in a comment on ${numberLabel(forge, selected.number)}. The contributor's description is unchanged. ${change.url ?? ""}`;
+        } catch (caught) {
+          if (isSignInForgeFailure(caught))
+            return crewSignInText(this.context.signInFact(located.forge, located.record.repoId));
+          return `Could not publish the contributor review story: ${caught instanceof Error ? caught.message : String(caught)}`;
+        }
       }
     }
     const contribution = await this.options.prepareContribution?.(taskId);
@@ -589,6 +602,7 @@ export class ChangePublication {
     // merge card shows (INF-3717 piece 1); the task's own with none.
     const branch =
       input.branch?.trim() ||
+      contributionBranch ||
       ((await this.presentationBranch(taskId, "own").catch(() => undefined)) ?? located.branch);
     const own = branch === record.branch;
     const base = input.base?.trim() || undefined;

@@ -33,6 +33,7 @@ export class SentTally {
       ([carried, { frames, bytes }]) =>
         `${carried} ${frames} ${frames === 1 ? "frame" : "frames"} ${size(bytes)}`,
     );
+    // i18n-exempt: a line in the home's own log, never shown in the app
     return `sent to ${views} ${views === 1 ? "view" : "views"} in the last minute: ${parts.join(", ")}`;
   }
 }

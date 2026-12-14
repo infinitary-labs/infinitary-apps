@@ -4,6 +4,7 @@ import { Readable, Writable } from "node:stream";
 import { cardSchema } from "@shared/cards";
 import { FETCH_SOURCE_PATH } from "@shared/connection";
 import type { DeviceGrant } from "@shared/devices";
+import type { ComputerResourcesView } from "@shared/resources";
 import { describe, expect, it } from "vitest";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { home, standInCore } from "../../../tests/helpers/connectionHome";
@@ -201,7 +202,7 @@ describe("pacing and liveness", () => {
     const link = await slowLink(at.at, 64 * 1024);
     try {
       const device = await connectClient(grant, { dial: link.dial });
-      const readings = Array.from({ length: 200 }, (_, round) => ({
+      const readings: ComputerResourcesView[] = Array.from({ length: 200 }, (_, round) => ({
         computers: [
           {
             computerId: null,
@@ -213,9 +214,9 @@ describe("pacing and liveness", () => {
                 id: `9b2f4c1e-6a3d-4e8b-9f17-${String(round).padStart(4, "0")}${String(ahead).padStart(8, "0")}`,
                 taskId: `eed0f${String(ahead).padStart(3, "0")}`,
                 demand: { cpu: 4, memoryBytes: 8 * 1024 ** 3 },
-                state: "waiting",
+                state: "waiting" as const,
                 ahead,
-                reason: "line",
+                reason: "line" as const,
               })),
             },
           },

@@ -80,7 +80,7 @@ refresh_lists() {
     else
       status=$?
       # Bash 3 reports both EOF and a read timeout as 1, and SECONDS rounds to whole seconds.
-      if [ "$status" -gt 128 ] || { [ "$((SECONDS - started))" -ge "$quiet" ] && sudo kill -0 "$pid" 2>/dev/null; }; then status=124; fi
+      if [ "$status" -gt 128 ] || { [ "${BASH_VERSINFO[0]}" -lt 4 ] && [ "$((SECONDS - started))" -ge "$quiet" ] && sudo kill -0 "$pid" 2>/dev/null; }; then status=124; fi
       break
     fi
   done

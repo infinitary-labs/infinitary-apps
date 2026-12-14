@@ -40,7 +40,13 @@ const XDOTOOL_MISSING = [
 function install(
   args: string[],
   plan: { output: string; status: number },
-  options: { stallRefresh?: boolean; refreshStatus?: number; roundedDeadline?: boolean } = {},
+  options: {
+    stallRefresh?: boolean;
+    refreshStatus?: number;
+    roundedDeadline?: boolean;
+    closeBeforeExit?: boolean;
+    modernRead?: boolean;
+  } = {},
 ) {
   const root = scratchDir("inf-apt-install-");
   const bin = join(root, "bin");
@@ -69,19 +75,26 @@ function install(
       'echo "apt-get $*" >> "$CALLS"',
       'case " $* " in',
       '  *" --simulate "*) printf "%s\\n" "$PLAN"; exit "$PLAN_STATUS" ;;',
-      '  *" update "*) if [ "$STALL_REFRESH" = 1 ]; then exec sleep 10; fi; echo "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease"; exit "$REFRESH_STATUS" ;;',
+      '  *" update "*) if [ "$STALL_REFRESH" = 1 ]; then exec sleep 10; fi; echo "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease"; if [ "$CLOSE_BEFORE_EXIT" = 1 ]; then exec 1>&- 2>&-; sleep 1; fi; exit "$REFRESH_STATUS" ;;',
       "esac",
     ].join("\n"),
     { mode: 0o755 },
   );
   let script = "scripts/apt-install.sh";
-  if (options.stallRefresh || options.refreshStatus !== undefined || options.roundedDeadline) {
+  if (
+    options.stallRefresh ||
+    options.refreshStatus !== undefined ||
+    options.roundedDeadline ||
+    options.modernRead
+  ) {
     script = join(root, "apt-install.sh");
     let source = readFileSync("scripts/apt-install.sh", "utf8")
       .replace("quiet=90", "quiet=1")
       .replace("tries=3", "tries=1");
     if (options.roundedDeadline)
       source = source.replace("started=$SECONDS", "started=$((SECONDS - quiet))");
+    if (options.modernRead)
+      source = source.replace(['"$', '{BASH_VERSINFO[0]}" -lt 4'].join(""), "4 -lt 4");
     writeFileSync(script, source);
   }
   const result = spawnSync("bash", [script, ...args], {
@@ -93,6 +106,7 @@ function install(
       PLAN: plan.output,
       PLAN_STATUS: String(plan.status),
       STALL_REFRESH: options.stallRefresh ? "1" : "0",
+      CLOSE_BEFORE_EXIT: options.closeBeforeExit ? "1" : "0",
       REFRESH_STATUS: String(options.refreshStatus ?? 0),
     },
     timeout: options.stallRefresh ? 8_000 : undefined,
@@ -144,6 +158,25 @@ it.for([0, 100])("keeps refresh status %i at a rounded deadline", (refreshStatus
   expect(result.status).toBe(refreshStatus);
   expect(result.calls).toContain(REFRESH);
 });
+
+it.for([0, 100])(
+  "keeps modern Bash EOF status %i while the refresh still runs",
+  (refreshStatus) => {
+    const result = install(
+      DESKTOP,
+      { output: XDOTOOL_MISSING, status: 0 },
+      {
+        refreshStatus,
+        roundedDeadline: true,
+        closeBeforeExit: true,
+        modernRead: true,
+      },
+    );
+    expect(result.error).toBeUndefined();
+    expect(result.status).toBe(refreshStatus);
+    expect(result.stdout).not.toContain("has stalled");
+  },
+);
 
 it("downloads and installs nothing when the machine already has every package named", () => {
   const result = install(DESKTOP, { output: ALL_THERE, status: 0 });

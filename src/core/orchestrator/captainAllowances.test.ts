@@ -355,7 +355,7 @@ describe("a yes the captain gave on a crewmate's card", () => {
       answersMessage: asked,
       settles: "the check is ready",
     });
-    expect(answer).toMatch(/^Nothing was written: /);
+    expect(answer).toContain("only the captain's click sends or allows");
     expect(h.supervisor.cards.snapshot().find((card) => card.id === cardId)?.actions).toHaveLength(
       2,
     );

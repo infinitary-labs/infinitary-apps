@@ -371,10 +371,12 @@ export class ResourceSampler {
 }
 
 /**
- * A container's processors are its quota, and its idle share is what the
- * container left unused of that quota over the window, not the node's idle
- * share, which other containers fill. With a quota but no usage counter the
- * node's idle share stands, which can only overstate the idle part.
+ * A container's processors are its quota, and its idle share is what its
+ * quotas leave unused over the window, not the node's idle share, which other
+ * containers fill. Each level that sets a quota is judged by its own usage,
+ * as a parent's quota is shared with its other groups, and the level with
+ * the least free processors rules. A level with no usage counter counts as
+ * unused, which can only overstate the idle part.
  */
 export function containerCpu(
   node: { logicalCpus: number; idleFraction: number },
@@ -383,12 +385,16 @@ export function containerCpu(
   sampleMs: number,
 ): { logicalCpus: number; idleFraction: number } {
   const logicalCpus = limitedProcessors(node.logicalCpus, last);
-  const limit = last?.cpuLimit;
-  if (limit === undefined || logicalCpus >= node.logicalCpus) return node;
-  const before = first?.cpuUsageUsec;
-  const after = last?.cpuUsageUsec;
-  if (before === undefined || after === undefined || after < before || sampleMs <= 0)
+  const levels = last?.cpuLevels;
+  if (!levels || logicalCpus >= node.logicalCpus) return node;
+  const before = first?.cpuLevels;
+  if (!before || before.length !== levels.length || sampleMs <= 0)
     return { logicalCpus, idleFraction: node.idleFraction };
-  const busy = (after - before) / (sampleMs * 1000 * Math.min(limit, logicalCpus));
-  return { logicalCpus, idleFraction: Math.min(1, Math.max(0, 1 - busy)) };
+  let free = logicalCpus;
+  levels.forEach((level, index) => {
+    const start = before[index]?.usageUsec;
+    if (start === undefined || level.usageUsec === undefined || level.usageUsec < start) return;
+    free = Math.min(free, level.limit - (level.usageUsec - start) / (sampleMs * 1000));
+  });
+  return { logicalCpus, idleFraction: Math.min(1, Math.max(0, free / logicalCpus)) };
 }

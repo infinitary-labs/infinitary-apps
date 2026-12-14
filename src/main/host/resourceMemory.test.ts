@@ -277,7 +277,7 @@ describe("a container's memory cap on Linux", () => {
 
   it("makes installed memory the cap and available the room the container has left", () => {
     expect(
-      withCgroupMemory(node, { memoryLimitBytes: 16 * GIB, memoryUsedBytes: 5 * GIB }),
+      withCgroupMemory(node, { memoryLimitBytes: 16 * GIB, memoryRoomBytes: 11 * GIB }),
     ).toEqual({ totalBytes: 16 * GIB, freeBytes: 11 * GIB, availableBytes: 11 * GIB });
   });
 
@@ -285,7 +285,7 @@ describe("a container's memory cap on Linux", () => {
     expect(
       withCgroupMemory(
         { totalBytes: 87 * GIB, freeBytes: GIB, availableBytes: 2 * GIB },
-        { memoryLimitBytes: 16 * GIB, memoryUsedBytes: GIB },
+        { memoryLimitBytes: 16 * GIB, memoryRoomBytes: 15 * GIB },
       ).availableBytes,
     ).toBe(2 * GIB);
   });

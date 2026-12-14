@@ -360,11 +360,35 @@ describe("containerCpu", () => {
     expect(
       containerCpu(
         { logicalCpus: 48, idleFraction: 0.95 },
-        { cpuLimit: 4, cpuUsageUsec: 10_000_000 },
-        { cpuLimit: 4, cpuUsageUsec: 14_000_000 },
+        { cpuLimit: 4, cpuLevels: [{ limit: 4, usageUsec: 10_000_000 }] },
+        { cpuLimit: 4, cpuLevels: [{ limit: 4, usageUsec: 14_000_000 }] },
         2000,
       ),
     ).toEqual({ logicalCpus: 4, idleFraction: 0.5 });
+  });
+
+  // The leaf used 1 CPU-second of 4 available in 2 s, but its parent's 4-CPU quota was filled by siblings: 7 CPU-seconds.
+  it("takes the level with the least free processors, a shared parent's included", () => {
+    expect(
+      containerCpu(
+        { logicalCpus: 48, idleFraction: 0.95 },
+        {
+          cpuLimit: 4,
+          cpuLevels: [
+            { limit: 4, usageUsec: 0 },
+            { limit: 4, usageUsec: 0 },
+          ],
+        },
+        {
+          cpuLimit: 4,
+          cpuLevels: [
+            { limit: 4, usageUsec: 1_000_000 },
+            { limit: 4, usageUsec: 7_000_000 },
+          ],
+        },
+        2000,
+      ),
+    ).toEqual({ logicalCpus: 4, idleFraction: 0.125 });
   });
 
   it("leaves a node without a quota as it read", () => {

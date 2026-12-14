@@ -9,14 +9,18 @@ import { join } from "node:path";
  * "A container's limits").
  */
 export type CgroupLimits = {
-  /** Processors the container may keep busy, fractional (`cpu.max` quota over period); absent with no limit. */
+  /** Processors the container may keep busy, fractional (`cpu.max` quota over period): the least of every level; absent with no limit. */
   cpuLimit?: number;
-  /** Cumulative processor time of the container in microseconds, for the idle share of its limit. */
-  cpuUsageUsec?: number;
-  /** Memory cap in bytes; absent with no limit. */
+  /** Each level that sets a quota, with that level's own cumulative processor time in microseconds. */
+  cpuLevels?: { limit: number; usageUsec?: number }[];
+  /** Memory cap in bytes: the least of every level; absent with no limit. */
   memoryLimitBytes?: number;
-  /** Memory the container holds that cannot be given back: its usage less inactive file cache. */
-  memoryUsedBytes?: number;
+  /**
+   * The least, over every level that sets a cap, of its cap less that level's
+   * own working set (usage less inactive file cache). A parent's cap is
+   * shared with its other groups, so a level's room comes from its own usage.
+   */
+  memoryRoomBytes?: number;
 };
 
 /** Reads one file as text, or nothing for a file that is absent or unreadable. */
@@ -101,40 +105,59 @@ function smaller(a: number | undefined, b: number | undefined): number | undefin
   return Math.min(a, b);
 }
 
+type Level = {
+  cpu?: number;
+  cpuUsageUsec?: number;
+  memory?: number;
+  working?: number;
+};
+
 /**
  * A limit applies when it is set on the process's own group or any group
- * above it; the smallest wins. Usage comes from the nearest group that
- * reports it.
+ * above it. Each such level is judged by its own usage, since the groups
+ * under a shared parent fill the parent's cap together.
  */
+function fromLevels(levels: Level[]): CgroupLimits | undefined {
+  const limits: CgroupLimits = {};
+  for (const level of levels) {
+    if (level.cpu !== undefined) {
+      limits.cpuLimit = smaller(limits.cpuLimit, level.cpu);
+      limits.cpuLevels = [
+        ...(limits.cpuLevels ?? []),
+        {
+          limit: level.cpu,
+          ...(level.cpuUsageUsec === undefined ? {} : { usageUsec: level.cpuUsageUsec }),
+        },
+      ];
+    }
+    if (level.memory !== undefined) {
+      limits.memoryLimitBytes = smaller(limits.memoryLimitBytes, level.memory);
+      limits.memoryRoomBytes = smaller(
+        limits.memoryRoomBytes,
+        Math.max(0, level.memory - (level.working ?? 0)),
+      );
+    }
+  }
+  return limits.cpuLimit === undefined && limits.memoryLimitBytes === undefined
+    ? undefined
+    : limits;
+}
+
 function readV2(root: string, path: string, read: CgroupRead): CgroupLimits | undefined {
   const mount = join(root, "sys/fs/cgroup");
   if (read(join(mount, "cgroup.controllers")) === undefined) return undefined;
-  const limits: CgroupLimits = {};
-  let hasLimit = false;
-  for (const dir of chain(mount, path)) {
-    const cpu = cpuLimitFromCpuMax(read(join(dir, "cpu.max")));
-    const memory = memoryLimitFromText(read(join(dir, "memory.max")));
-    if (cpu !== undefined) {
-      limits.cpuLimit = smaller(limits.cpuLimit, cpu);
-      hasLimit = true;
-    }
-    if (memory !== undefined) {
-      limits.memoryLimitBytes = smaller(limits.memoryLimitBytes, memory);
-      hasLimit = true;
-    }
-  }
-  const own = chain(mount, path);
-  for (const dir of own) {
-    const used = workingSetBytes(
-      read(join(dir, "memory.current")),
-      read(join(dir, "memory.stat")),
-      "inactive_file",
-    );
-    const usage = statValue(read(join(dir, "cpu.stat")), "usage_usec");
-    if (limits.memoryUsedBytes === undefined && used !== undefined) limits.memoryUsedBytes = used;
-    if (limits.cpuUsageUsec === undefined && usage !== undefined) limits.cpuUsageUsec = usage;
-  }
-  return hasLimit ? limits : undefined;
+  return fromLevels(
+    chain(mount, path).map((dir) => ({
+      cpu: cpuLimitFromCpuMax(read(join(dir, "cpu.max"))),
+      cpuUsageUsec: statValue(read(join(dir, "cpu.stat")), "usage_usec"),
+      memory: memoryLimitFromText(read(join(dir, "memory.max"))),
+      working: workingSetBytes(
+        read(join(dir, "memory.current")),
+        read(join(dir, "memory.stat")),
+        "inactive_file",
+      ),
+    })),
+  );
 }
 
 function readV1(
@@ -143,51 +166,33 @@ function readV1(
   read: CgroupRead,
 ): CgroupLimits | undefined {
   const base = join(root, "sys/fs/cgroup");
-  const limits: CgroupLimits = {};
-  let hasLimit = false;
   const cpuPath = paths.get("cpu") ?? paths.get("cpuacct") ?? "/";
   const cpuMount = ["cpu,cpuacct", "cpu", "cpuacct"]
     .map((name) => join(base, name))
     .find((dir) => read(join(dir, "cpu.cfs_period_us")) !== undefined);
-  if (cpuMount) {
-    for (const dir of chain(cpuMount, cpuPath)) {
-      const cpu = cpuLimitFromCfs(
-        read(join(dir, "cpu.cfs_quota_us")),
-        read(join(dir, "cpu.cfs_period_us")),
-      );
-      if (cpu !== undefined) {
-        limits.cpuLimit = smaller(limits.cpuLimit, cpu);
-        hasLimit = true;
-      }
-    }
-    for (const dir of chain(cpuMount, paths.get("cpuacct") ?? cpuPath)) {
-      const nanos = positiveInteger(read(join(dir, "cpuacct.usage")));
-      if (nanos !== undefined) {
-        limits.cpuUsageUsec = Math.floor(nanos / 1000);
-        break;
-      }
-    }
-  }
-  const memoryMount = join(base, "memory");
-  for (const dir of chain(memoryMount, paths.get("memory") ?? "/")) {
-    const memory = memoryLimitFromText(read(join(dir, "memory.limit_in_bytes")));
-    if (memory !== undefined) {
-      limits.memoryLimitBytes = smaller(limits.memoryLimitBytes, memory);
-      hasLimit = true;
-    }
-  }
-  for (const dir of chain(memoryMount, paths.get("memory") ?? "/")) {
-    const used = workingSetBytes(
-      read(join(dir, "memory.usage_in_bytes")),
-      read(join(dir, "memory.stat")),
-      "total_inactive_file",
-    );
-    if (used !== undefined) {
-      limits.memoryUsedBytes = used;
-      break;
-    }
-  }
-  return hasLimit ? limits : undefined;
+  const cpuLevels: Level[] = cpuMount
+    ? chain(cpuMount, cpuPath).map((dir) => {
+        const nanos = positiveInteger(read(join(dir, "cpuacct.usage")));
+        return {
+          cpu: cpuLimitFromCfs(
+            read(join(dir, "cpu.cfs_quota_us")),
+            read(join(dir, "cpu.cfs_period_us")),
+          ),
+          cpuUsageUsec: nanos === undefined ? undefined : Math.floor(nanos / 1000),
+        };
+      })
+    : [];
+  const memoryLevels: Level[] = chain(join(base, "memory"), paths.get("memory") ?? "/").map(
+    (dir) => ({
+      memory: memoryLimitFromText(read(join(dir, "memory.limit_in_bytes"))),
+      working: workingSetBytes(
+        read(join(dir, "memory.usage_in_bytes")),
+        read(join(dir, "memory.stat")),
+        "total_inactive_file",
+      ),
+    }),
+  );
+  return fromLevels([...cpuLevels, ...memoryLevels]);
 }
 
 /** Each controller's group path from `/proc/self/cgroup`, with v2's as `""`. */

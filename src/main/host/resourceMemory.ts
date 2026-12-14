@@ -221,7 +221,7 @@ export function withCgroupMemory(
 ): ResourceMemory {
   const cap = limits?.memoryLimitBytes;
   if (cap === undefined || cap >= base.totalBytes) return base;
-  const room = Math.max(0, cap - (limits?.memoryUsedBytes ?? 0));
+  const room = Math.min(cap, limits?.memoryRoomBytes ?? cap);
   const available = Math.min(base.availableBytes ?? cap, room);
   const reading: ResourceMemory = {
     ...base,

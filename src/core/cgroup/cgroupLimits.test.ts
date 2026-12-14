@@ -54,9 +54,9 @@ describe("a container's limits from its cgroup files", () => {
   it("reads 4 CPUs and 16 GiB from a cgroup v2 pod, with usage as the working set", () => {
     expect(readCgroupLimits(reader(podV2))).toEqual({
       cpuLimit: 4,
+      cpuLevels: [{ limit: 4, usageUsec: 91_000_000 }],
       memoryLimitBytes: 16 * 1024 ** 3,
-      memoryUsedBytes: 6 * 1024 ** 3 - 1024 ** 3,
-      cpuUsageUsec: 91_000_000,
+      memoryRoomBytes: 16 * 1024 ** 3 - (6 * 1024 ** 3 - 1024 ** 3),
     });
   });
 
@@ -71,9 +71,9 @@ describe("a container's limits from its cgroup files", () => {
   it("reads a cgroup v1 container's quota and cap at its own path, ignoring the unlimited root", () => {
     expect(readCgroupLimits(reader(podV1))).toEqual({
       cpuLimit: 2.5,
+      cpuLevels: [{ limit: 2.5, usageUsec: 5_000_000 }],
       memoryLimitBytes: 8 * 1024 ** 3,
-      memoryUsedBytes: 3 * 1024 ** 3 - 536870912,
-      cpuUsageUsec: 5_000_000,
+      memoryRoomBytes: 8 * 1024 ** 3 - (3 * 1024 ** 3 - 536870912),
     });
   });
 
@@ -85,6 +85,23 @@ describe("a container's limits from its cgroup files", () => {
       "/sys/fs/cgroup/kubepods/pod1/abc/memory.max": "max\n",
     };
     expect(readCgroupLimits(reader(nested))?.memoryLimitBytes).toBe(4 * 1024 ** 3);
+  });
+
+  it("counts a parent's cap against the parent's usage, which its sibling groups fill", () => {
+    const GIB = 1024 ** 3;
+    const shared = {
+      ...unlimitedV2,
+      "/proc/self/cgroup": "0::/kubepods/pod1/abc\n",
+      "/sys/fs/cgroup/kubepods/pod1/memory.max": `${4 * GIB}\n`,
+      "/sys/fs/cgroup/kubepods/pod1/memory.current": `${3.5 * GIB}\n`,
+      "/sys/fs/cgroup/kubepods/pod1/cpu.max": "200000 100000\n",
+      "/sys/fs/cgroup/kubepods/pod1/cpu.stat": "usage_usec 70000000\n",
+      "/sys/fs/cgroup/kubepods/pod1/abc/memory.current": `${0.5 * GIB}\n`,
+      "/sys/fs/cgroup/kubepods/pod1/abc/cpu.stat": "usage_usec 1000000\n",
+    };
+    const limits = readCgroupLimits(reader(shared));
+    expect(limits?.memoryRoomBytes).toBe(0.5 * GIB);
+    expect(limits?.cpuLevels).toEqual([{ limit: 2, usageUsec: 70_000_000 }]);
   });
 });
 

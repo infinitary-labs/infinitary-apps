@@ -92,7 +92,7 @@ import { keepPlanShown, withPlanCritique } from "./planCritiques";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
 import { skipRulesStrip, writeAskStrip } from "./requestStrips";
-import { checkReviewBinding, refuseRebinding, reviewCardBuilder } from "./reviewValidation";
+import { checkReviewBinding, reviewCardBuilder } from "./reviewValidation";
 import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
 import { contributionStatusLine, pendingMergeLine } from "./settleWords";
@@ -715,7 +715,6 @@ export class CrewmateCards {
         const binding = input.validationDecision;
         if (binding) {
           const requests = validationRequestsOf(binding);
-          refuseRebinding(reviewBuilderId, requests, current, this.host.cards);
           refuseValidationBinding(
             input,
             binding,

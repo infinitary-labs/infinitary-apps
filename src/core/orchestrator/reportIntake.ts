@@ -471,7 +471,12 @@ export class ReportIntake {
     const approvedFrom = approvedFromYes(input, recorded, kept);
     const retired =
       input.kind === "plan" && recorded
-        ? retireCheckQuestions(retiredCheckAsks(before, recorded), owner.id, this.host.cards)
+        ? retireCheckQuestions(
+            retiredCheckAsks(before, recorded),
+            owner.id,
+            this.host.cards,
+            this.host.tasks,
+          )
         : "";
     // i18n-exempt: served only to agents as the report tool's receipt
     const recordedAt =

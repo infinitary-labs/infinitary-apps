@@ -58,7 +58,11 @@ export class CardDecisionActions {
         repoKind: record.repoId ? this.core.options.repos.get(record.repoId)?.kind : undefined,
         unsafeDataReader: record.shape?.unsafe_data_reader === true,
       },
-      ...cardConsents(record.delivery, card.id),
+      ...cardConsents(
+        record.delivery,
+        card.id,
+        reviewed ? tasks.get(reviewed)?.delivery : record.delivery,
+      ),
     };
   }
 

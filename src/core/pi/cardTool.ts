@@ -869,7 +869,7 @@ function crewmateCardParamsFor(mode?: AppToolWordsMode) {
         },
         {
           description:
-            "Bind an approval action to a recorded validation request; only the captain's click grants it, never a merge.",
+            "Bind an approval action to a recorded validation request; only the captain's click grants it, never a merge. A review finding may bind its builder's exact check requests in checks; that yes covers only those checks on that builder and its continuing work.",
         },
       ),
     ),

@@ -320,6 +320,49 @@ describe("a yes the captain gave on a crewmate's card", () => {
       expect(h.tasks.get(h.taskId)?.delivery?.mergeAuthorization).toBeUndefined();
     },
   );
+  it("INA-34: a review check waits for the captain and retires when its shown resources change", async () => {
+    const reviewer = fakeCrewmate();
+    const h = await startedTask([reviewer], true);
+    h.repos.configure("sign-in", { decisionCards: "choose" });
+    const live = await plannedChecks(h, [OWN_ACCOUNT]);
+    await live.check("account-approval", OWN_ACCOUNT.id);
+    await endTurn(h.crewmate, h.taskId, "The check is ready for review.");
+    await h.supervisor.intake.commission({
+      title: "Review the sign-in fix",
+      intent: intentOf("review the sign-in fix"),
+      repoId: "sign-in",
+      shape: { review_of: h.taskId },
+    });
+    await vi.waitFor(() => expect(h.specs[1]).toBeDefined());
+    const cardId = await h.specs[1]?.onCard?.({
+      title: "Approve the sign-in check?",
+      body: "<p>The check uses your account.</p>",
+      actions: [
+        { id: "approve", label: "Approve", default: true },
+        { id: "hold", label: "Not now" },
+      ],
+      validationDecision: { request: "account-approval", action: "approve" },
+    });
+    await tick();
+    expect(h.supervisor.cards.snapshot().find((card) => card.id === cardId)?.actions).toHaveLength(
+      2,
+    );
+    expect(h.tasks.get(h.taskId)?.delivery?.liveValidation?.permissions[0]?.state).toBe(
+      "requested",
+    );
+    const receipt = await h.specs[0]?.onReport?.("The check uses another account.", undefined, {
+      validation: {
+        kind: "plan",
+        previousRevision: 1,
+        reason: "The check uses a different account.",
+        scenarios: [{ ...OWN_ACCOUNT, resources: "A different account" }],
+      },
+    });
+    expect(h.supervisor.cards.snapshot().find((card) => card.id === cardId)?.actions).toHaveLength(
+      0,
+    );
+    expect(receipt).toContain("ask on your own card");
+  });
   it("INA-3: a review cannot replace an open builder check approval", async () => {
     const reviewer = fakeCrewmate();
     const h = await startedTask([reviewer], true);
@@ -344,7 +387,7 @@ describe("a yes the captain gave on a crewmate's card", () => {
         ],
         validationDecision: { request: "account-approval", action: "approve" },
       }),
-    ).rejects.toThrow("open approval card");
+    ).rejects.toThrow("already asked on card");
     h.supervisor.cardActions.act(builderCard.id, "approve", "chrome");
     expect(h.tasks.get(h.taskId)?.delivery?.liveValidation?.permissions[0]?.state).toBe("approved");
   });

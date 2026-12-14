@@ -1012,6 +1012,8 @@ export class CardActions {
     // whole list it now reads; a yes to a check joins that list (INF-4446).
     if (allowanceOffer && card.taskId) this.core.overrides.allowedNoticed(card.taskId);
     if (checkYes && asked) this.core.overrides.allowedNoticed(asked);
+    // INF-11899 part G: the first mate's card answered the task's gaps,
+    // which its crewmate never saw, so the app tells it what was accepted.
     if (validationDecision && card.author === "firstmate" && card.taskId)
       this.gapsDecidedNotice(card.taskId, card.id);
     const choice: WakeChoice = {

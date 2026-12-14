@@ -28,4 +28,5 @@ A project with `forge=gerrit` or `forge=external` has no counterpart and is reco
 ## Tests
 
 `src/core/runbooks/runbooks.test.ts` checks that `from-firstmate` sits after `bring-secrets` in `BUILTIN_RUNBOOK_ORDER`, starts on by default, serves `guide.md` to the first mate only while enabled, serves no crew section to ordinary sessions, stages `SKILL.md`, `home.md`, `mapping.md`, `live-work.md` and `inventory.schema.json` whole on demand, compiles `inventory.schema.json` with Ajv2020 against a sample inventory and ties its `rigor` and `delivery` enums to `rigorSchema` and `repoDeliverySchema`, and withdraws both guide and skill when turned off.
+It also holds that the guide files every imported row `on-request` and never lets the first mate start or restart one (the captain starts each by hand).
 `src/shared/runbookWords.test.ts` holds its catalog name and description in English equal to `runbook.json`.

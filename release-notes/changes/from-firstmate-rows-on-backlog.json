@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "from-firstmate-rows-on-backlog",
+      "kind": "fix",
+      "title": "Work moved from kunchenguid/firstmate waits for you to start it",
+      "body": "After Bring these over, every queued task from kunchenguid/firstmate now lands on the backlog and starts only when you start it. Before, dozens could start at once and overload the computer.",
+      "area": "projects",
+      "noPicture": "The change is when moved tasks start; no view changed.",
+      "docsSite": ["from-firstmate"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

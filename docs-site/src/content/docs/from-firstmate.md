@@ -23,6 +23,7 @@ If you did not name a folder, your first mate asks for its path in one line and 
 - **Projects**: each registered project with a local clone becomes a project in Settings → **Projects**, with suggested delivery, merge and rigor settings based on its posture in `kunchenguid/firstmate`.
   A clean clone with a remote lands as a fresh clone in your projects folder; a project with no remote or with local-only changes is linked where it sits, with a note saying so.
 - **Queued tasks**: queued items become planned tasks, keeping dependencies and notes, and items held for your decision become plan tasks that ask you on a card.
+  Every one lands on the backlog and starts only when you start it.
 - **Standing preferences**: preferences from `data/captain.md` and second-mate scopes are offered one by one so you pick what becomes a standing direction.
   A preference that would let agents act without asking is never pre-selected.
 - **Secrets files**: `.env` files are offered by path only and never opened during the move.

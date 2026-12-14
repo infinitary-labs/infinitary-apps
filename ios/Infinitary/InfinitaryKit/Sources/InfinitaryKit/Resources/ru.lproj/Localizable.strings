@@ -947,7 +947,7 @@
 "cardRequiredActionTerminalFill" = "Вставить в iTerm";
 "cardRequiredActionTerminalFillChanged" = "В iTerm сначала выполнилась другая команда, а не команда шага, поэтому шаг всё ещё ждёт.";
 "cardRequiredActionTerminalFillWhere" = "Нажмите «Вставить в iTerm» в окне Infinitary на компьютере %1$@, чтобы вставить эту команду в строку iTerm, не выполняя её. Она выполнится, только когда вы нажмёте Return в iTerm.";
-"cardRequiredActionTerminalFilled" = "iTerm открыт на компьютере %1$@, команда уже вставлена. Ничего не выполнится, пока вы не нажмёте там Return.";
+"cardRequiredActionTerminalFilling" = "Открываем iTerm на компьютере %1$@ с уже вставленной командой. Ничего не выполнится, пока вы не нажмёте там Return.";
 "cardRequiredActionTerminalFolder" = "В папке %1$@";
 "cardRequiredActionTerminalFolderEdits" = "Ничего не выполнено: в папке шага есть незафиксированные правки.";
 "cardRequiredActionTerminalFolderMissing" = "Ничего не выполнено: папки шага нет на компьютере %1$@.";

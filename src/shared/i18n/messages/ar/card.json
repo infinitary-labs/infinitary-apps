@@ -607,7 +607,7 @@
   "cardRequiredActionTerminalFill": "تعبئة في iTerm",
   "cardRequiredActionTerminalFillChanged": "عمل أمر آخر في iTerm قبل أمر الخطوة نفسه، لذا ما زالت الخطوة تنتظر.",
   "cardRequiredActionTerminalFillWhere": "اضغط ‏«تعبئة في iTerm» في نافذة Infinitary على {computers} لوضع هذا الأمر في سطر أوامر iTerm هناك دون تشغيله. لا يعمل إلا عندما تضغط Return في iTerm.",
-  "cardRequiredActionTerminalFilled": "فُتح iTerm على {computer} والأمر مكتوب فيه. لن يعمل شيء حتى تضغط Return هناك.",
+  "cardRequiredActionTerminalFilling": "جارٍ فتح iTerm على {computer} مع كتابة الأمر فيه. لن يعمل شيء حتى تضغط Return هناك.",
   "cardRequiredActionTerminalFolder": "في المجلد {folder}",
   "cardRequiredActionTerminalFolderEdits": "لم يعمل شيء: في مجلد الخطوة تعديلات غير محفوظة.",
   "cardRequiredActionTerminalFolderMissing": "لم يعمل شيء: مجلد الخطوة غير موجود على {computer}.",

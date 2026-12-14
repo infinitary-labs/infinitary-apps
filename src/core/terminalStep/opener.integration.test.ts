@@ -149,4 +149,29 @@ describe.skipIf(process.platform === "win32")("opening a step in a terminal", ()
     expect(await result).toEqual({ status: "unknown" });
     await endGroup(group);
   });
+
+  // Review finding: iTerm asks "OK to run" before it runs a file it was
+  // handed, and a person who cancels leaves no process that ends, so the
+  // step must not wait a day before it can be pressed again.
+  it("hears that nothing ran when the terminal never started the file, and retires it", {
+    timeout: 30_000,
+  }, async () => {
+    const root = scratchDir("infinitary-terminal-opener-");
+    const mark = join(root, "ran");
+    const typed = join(root, "typed");
+    writeFileSync(typed, "\n");
+    // Opens nothing at once; a late "OK to run" starts the file after the start window, and Return follows.
+    const program = join(root, "open");
+    writeFileSync(
+      program,
+      `#!/bin/sh\n( sleep 1; SHELL=/bin/sh /bin/sh "$1" < '${typed}' > /dev/null 2>&1 ) &\n`,
+      { mode: 0o700 },
+    );
+    const result = await runInTerminal(
+      { ...RUN, command: `touch '${mark}'` },
+      { platform: process.platform, standIn: program, pollMs: 50, startMs: 200 },
+    );
+    expect(result).toEqual({ status: "not-run", reason: "closed" });
+    expect(existsSync(mark)).toBe(false);
+  });
 });

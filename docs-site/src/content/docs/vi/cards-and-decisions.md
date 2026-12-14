@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "aba4f3fc0a6e8656"
+    "141632acfb85ff3c"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Thẻ và quyết định
@@ -326,7 +326,7 @@ Trong cửa sổ Infinitary trên một máy tính mà bước đó nêu, **Ch�
 Terminal hiện lại lệnh và chỉ chạy khi bạn nhấn Return; đóng cửa sổ thì không có gì chạy.
 Kết quả quay về luồng của thẻ cùng phần cuối đầu ra, và một bước hoàn tất khi lệnh thành công sẽ tự hoàn tất.
 Trong cửa sổ trên máy tính khác, hoặc trên điện thoại, thẻ cho biết nơi nhấn **Chạy trong Terminal**.
-Trên Mac, **Điền vào iTerm** mở một cửa sổ iTerm mới với lệnh đã được gõ sẵn ở dấu nhắc shell của bạn, trong thư mục của bước.
+Trên Mac, **Điền vào iTerm** mở một cửa sổ iTerm mới với lệnh đã được gõ sẵn ở dấu nhắc zsh, trong thư mục của bước; ở đó zsh của Mac khởi động với cài đặt zsh của bạn, dù hằng ngày bạn dùng shell nào.
 Không có gì chạy cho đến khi bạn nhấn Return ở đó; kết quả thành công hay không quay về chuỗi tin nhắn của thẻ, và một dòng bạn sửa trước sẽ không được tính là lệnh của bước.
 
 ## Thẻ đã qua {#past-cards}

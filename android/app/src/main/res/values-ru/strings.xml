@@ -1274,7 +1274,7 @@
     <string name="cardRequiredActionTerminalFill">Вставить в iTerm</string>
     <string name="cardRequiredActionTerminalFillChanged">В iTerm сначала выполнилась другая команда, а не команда шага, поэтому шаг всё ещё ждёт.</string>
     <string name="cardRequiredActionTerminalFillWhere">Нажмите «Вставить в iTerm» в окне Infinitary на компьютере %1$s, чтобы вставить эту команду в строку iTerm, не выполняя её. Она выполнится, только когда вы нажмёте Return в iTerm.</string>
-    <string name="cardRequiredActionTerminalFilled">iTerm открыт на компьютере %1$s, команда уже вставлена. Ничего не выполнится, пока вы не нажмёте там Return.</string>
+    <string name="cardRequiredActionTerminalFilling">Открываем iTerm на компьютере %1$s с уже вставленной командой. Ничего не выполнится, пока вы не нажмёте там Return.</string>
     <string name="cardRequiredActionTerminalFolder">В папке %1$s</string>
     <string name="cardRequiredActionTerminalFolderEdits">Ничего не выполнено: в папке шага есть незафиксированные правки.</string>
     <string name="cardRequiredActionTerminalFolderMissing">Ничего не выполнено: папки шага нет на компьютере %1$s.</string>

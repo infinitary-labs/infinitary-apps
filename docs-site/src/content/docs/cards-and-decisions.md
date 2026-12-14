@@ -285,7 +285,7 @@ In Infinitary's window on a computer the step names, **Run in Terminal** opens t
 Your terminal shows the command again and runs it only when you press Return; closing the window runs nothing.
 How it ended comes back to the card's thread with the end of its output, and a step that is done when its command succeeds completes on its own.
 In a window on another computer, or on your phone, the card says where to press **Run in Terminal**.
-On a Mac, **Fill in iTerm** opens a new iTerm window with the command already typed at your own shell's prompt, in the step's folder.
+On a Mac, **Fill in iTerm** opens a new iTerm window with the command already typed at a zsh prompt, in the step's folder; the Mac's zsh starts there with your zsh settings, whichever shell you use day to day.
 Nothing runs until you press Return there; whether it succeeded comes back to the card's thread, and a line you changed first counts as not the step's command.
 
 ## Past cards

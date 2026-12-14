@@ -42,18 +42,19 @@ const WORDS: FillerWords = {
 function fill(
   text: string,
   steps: (paths: { read: string; root: string }) => PtyStep[],
-  extra: { folder?: string; version?: string } = {},
+  extra: { folder?: string; version?: string; rc?: string[] } = {},
 ) {
   const root = scratchDir("infinitary-fill-");
   const dir = join(root, "step");
   mkdirSync(join(dir, FILL_ZDOTDIR), { recursive: true, mode: 0o700 });
-  const input = { dir, command: text, words: WORDS, ...extra };
+  const { rc, ...where } = extra;
+  const input = { dir, command: text, words: WORDS, ...where };
   writeFileSync(join(dir, FILL_COMMAND), text);
   for (const [name, body] of Object.entries(zshStartup(input)))
     writeFileSync(join(dir, FILL_ZDOTDIR, name), body);
   const launcher = join(dir, "step.command");
   writeFileSync(launcher, posixFiller(input), { mode: 0o700 });
-  const { home, read } = personHome(root);
+  const { home, read } = personHome(root, rc);
   const driver = join(root, "driver.py");
   writeFileSync(driver, PTY_DRIVER);
   const env = hostEnv({
@@ -167,6 +168,75 @@ describe.runIf(process.platform === "darwin")("Fill in iTerm's shell", () => {
     expect(filled.status).toBe("not-run folder-missing\n");
     expect(filled.shown).toContain(WORDS.folderMissing);
     expect(filled.shown).not.toContain(SHOWN_PROMPT);
+  });
+
+  it("counts a continuation line as not the step's command, even one that types the command", () => {
+    const mark = join(scratchDir("infinitary-fill-mark-"), "ran");
+    // The filled line becomes an unfinished `true ||`; the step's own text then goes in at the continuation prompt.
+    const filled = fill(`touch ${mark}`, () => [
+      { prompt: SHOWN_PROMPT, count: 1 },
+      { send: `${KILL_LINE}true ||\r` },
+      { prompt: "cmdor> ", count: 1 },
+      { send: `touch ${mark}\r` },
+      { prompt: SHOWN_PROMPT, count: 2 },
+      { send: "exit\r" },
+    ]);
+    expect(filled.failure).toBe("");
+    expect(filled.running).toBe(false);
+    expect(filled.status).toBe("not-run declined\n");
+  });
+
+  it("keeps the exit status of a step's command that ends the shell itself", () => {
+    const filled = fill("exit 3", () => [{ prompt: SHOWN_PROMPT, count: 1 }, { send: "\r" }]);
+    expect(filled.failure).toBe("");
+    expect(filled.running).toBe(true);
+    expect(filled.status).toBe("ran 3\n");
+  });
+
+  it("writes no result for a window closed while the step's command runs", () => {
+    const root = scratchDir("infinitary-fill-mark-");
+    const started = join(root, "started");
+    const filled = fill(`touch ${started}; sleep 30`, () => [
+      { prompt: SHOWN_PROMPT, count: 1 },
+      { send: "\r" },
+      { file: started },
+      { hangup: true },
+    ]);
+    expect(filled.failure).toBe("");
+    expect(filled.running).toBe(true);
+    expect(filled.status).toBeUndefined();
+  });
+
+  it("fills nothing when the person's startup leaves a step's folder it cannot go back to", () => {
+    const folder = scratchDir("infinitary-fill-folder-");
+    const filled = fill("echo hi", readThenClose, {
+      folder,
+      rc: [`\\command rmdir ${JSON.stringify(folder)}`],
+    });
+    expect(filled.failure).toBe("");
+    expect(filled.buffer).toBe("");
+    expect(filled.status).toBe("not-run folder-missing\n");
+    expect(filled.shown).toContain(WORDS.folderMissing);
+  });
+
+  it("fills nothing when the person's startup leaves edits in a pinned folder", () => {
+    const folder = scratchDir("infinitary-fill-folder-");
+    const git = (...args: string[]) =>
+      spawnSync("git", ["-C", folder, ...args], { encoding: "utf8", env: hostEnv() }).stdout.trim();
+    git("init", "-q");
+    writeFileSync(join(folder, "flake.nix"), "{}\n");
+    git("add", "flake.nix");
+    git("-c", "user.name=Step", "-c", "user.email=step@example.com", "commit", "-q", "-m", "flake");
+    const version = git("rev-parse", "HEAD");
+    const filled = fill("echo hi", readThenClose, {
+      folder,
+      version,
+      rc: [`builtin print edit >| ${JSON.stringify(join(folder, "flake.nix"))}`],
+    });
+    expect(filled.failure).toBe("");
+    expect(filled.buffer).toBe("");
+    expect(filled.status).toBe("not-run folder-edits\n");
+    expect(filled.shown).toContain(WORDS.folderEdits);
   });
 
   // The opener's own fill path, with a stand-in for iTerm that runs the

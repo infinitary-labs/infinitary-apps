@@ -947,7 +947,7 @@
 "cardRequiredActionTerminalFill" = "Fill in iTerm";
 "cardRequiredActionTerminalFillChanged" = "Another command ran in iTerm before the step's own, so the step still waits.";
 "cardRequiredActionTerminalFillWhere" = "Press Fill in iTerm in Infinitary's window on %1$@ to put this command at an iTerm prompt there without running it. It runs only when you press Return in iTerm.";
-"cardRequiredActionTerminalFilled" = "Opened iTerm on %1$@ with the command filled in. Nothing runs until you press Return there.";
+"cardRequiredActionTerminalFilling" = "Opening iTerm on %1$@ with the command filled in. Nothing runs until you press Return there.";
 "cardRequiredActionTerminalFolder" = "In the folder %1$@";
 "cardRequiredActionTerminalFolderEdits" = "Nothing ran: the step's folder has uncommitted edits.";
 "cardRequiredActionTerminalFolderMissing" = "Nothing ran: the step's folder is not on %1$@.";

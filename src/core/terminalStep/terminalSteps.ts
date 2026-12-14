@@ -160,7 +160,7 @@ export class TerminalSteps {
     this.host.say(
       action.cardId,
       run.fill
-        ? m.cardRequiredActionTerminalFilled({ computer })
+        ? m.cardRequiredActionTerminalFilling({ computer })
         : m.cardRequiredActionTerminalOpened({ computer }),
     );
     let result: TerminalStepResult;

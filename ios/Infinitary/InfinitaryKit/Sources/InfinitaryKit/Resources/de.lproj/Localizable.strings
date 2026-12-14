@@ -947,7 +947,7 @@
 "cardRequiredActionTerminalFill" = "In iTerm eintragen";
 "cardRequiredActionTerminalFillChanged" = "In iTerm lief zuerst ein anderer Befehl als der des Schritts, daher wartet der Schritt weiter.";
 "cardRequiredActionTerminalFillWhere" = "Wähle „In iTerm eintragen“ im Infinitary-Fenster auf %1$@, um diesen Befehl dort in eine iTerm-Eingabezeile zu setzen, ohne ihn auszuführen. Er läuft erst, wenn du in iTerm Return drückst.";
-"cardRequiredActionTerminalFilled" = "iTerm auf %1$@ mit dem eingetragenen Befehl geöffnet. Nichts läuft, bevor du dort Return drückst.";
+"cardRequiredActionTerminalFilling" = "iTerm wird auf %1$@ mit dem eingetragenen Befehl geöffnet. Nichts läuft, bevor du dort Return drückst.";
 "cardRequiredActionTerminalFolder" = "Im Ordner %1$@";
 "cardRequiredActionTerminalFolderEdits" = "Nichts lief: Der Ordner des Schritts hat nicht übernommene Änderungen.";
 "cardRequiredActionTerminalFolderMissing" = "Nichts lief: Der Ordner des Schritts ist nicht auf %1$@.";

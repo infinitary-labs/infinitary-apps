@@ -1000,7 +1000,7 @@ cardRequiredActionTerminalDeclined
 cardRequiredActionTerminalFill		
 cardRequiredActionTerminalFillChanged		
 cardRequiredActionTerminalFillWhere	computers	
-cardRequiredActionTerminalFilled	computer	
+cardRequiredActionTerminalFilling	computer	
 cardRequiredActionTerminalFolder	folder	
 cardRequiredActionTerminalFolderEdits		
 cardRequiredActionTerminalFolderMissing	computer	

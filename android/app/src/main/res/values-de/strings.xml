@@ -1166,7 +1166,7 @@
     <string name="cardRequiredActionTerminalFill">In iTerm eintragen</string>
     <string name="cardRequiredActionTerminalFillChanged">In iTerm lief zuerst ein anderer Befehl als der des Schritts, daher wartet der Schritt weiter.</string>
     <string name="cardRequiredActionTerminalFillWhere">Wähle „In iTerm eintragen“ im Infinitary-Fenster auf %1$s, um diesen Befehl dort in eine iTerm-Eingabezeile zu setzen, ohne ihn auszuführen. Er läuft erst, wenn du in iTerm Return drückst.</string>
-    <string name="cardRequiredActionTerminalFilled">iTerm auf %1$s mit dem eingetragenen Befehl geöffnet. Nichts läuft, bevor du dort Return drückst.</string>
+    <string name="cardRequiredActionTerminalFilling">iTerm wird auf %1$s mit dem eingetragenen Befehl geöffnet. Nichts läuft, bevor du dort Return drückst.</string>
     <string name="cardRequiredActionTerminalFolder">Im Ordner %1$s</string>
     <string name="cardRequiredActionTerminalFolderEdits">Nichts lief: Der Ordner des Schritts hat nicht übernommene Änderungen.</string>
     <string name="cardRequiredActionTerminalFolderMissing">Nichts lief: Der Ordner des Schritts ist nicht auf %1$s.</string>

@@ -35860,37 +35860,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Press Fill in iTerm in Infinitary's window on ${computers} to put this command at an iTerm prompt there without running it. It runs only when you press Return in iTerm.`;
   }
-  function cardRequiredActionTerminalFilled(input2) {
+  function cardRequiredActionTerminalFilling(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
       case "ar":
-        return `فُتح iTerm على ${computer} والأمر مكتوب فيه. لن يعمل شيء حتى تضغط Return هناك.`;
+        return `جارٍ فتح iTerm على ${computer} مع كتابة الأمر فيه. لن يعمل شيء حتى تضغط Return هناك.`;
       case "de":
-        return `iTerm auf ${computer} mit dem eingetragenen Befehl geöffnet. Nichts läuft, bevor du dort Return drückst.`;
+        return `iTerm wird auf ${computer} mit dem eingetragenen Befehl geöffnet. Nichts läuft, bevor du dort Return drückst.`;
       case "es":
-        return `iTerm abierto en ${computer} con el comando ya escrito. No se ejecuta nada hasta que pulses Return allí.`;
+        return `Abriendo iTerm en ${computer} con el comando ya escrito. No se ejecuta nada hasta que pulses Return allí.`;
       case "fr":
-        return `iTerm ouvert sur ${computer} avec la commande déjà écrite. Rien ne s’exécute avant que vous y appuyiez sur Retour.`;
+        return `Ouverture d’iTerm sur ${computer} avec la commande déjà écrite. Rien ne s’exécute avant que vous y appuyiez sur Retour.`;
       case "ja":
-        return `${computer} で iTerm を開き、コマンドを入力しました。そこで Return キーを押すまで何も実行されません。`;
+        return `${computer} で iTerm を開き、コマンドを入力しています。そこで Return キーを押すまで何も実行されません。`;
       case "ko":
-        return `${computer}에서 명령이 입력된 iTerm을 열었어요. 거기서 Return 키를 누르기 전에는 아무것도 실행되지 않아요.`;
+        return `${computer}에서 명령이 입력된 iTerm을 여는 중이에요. 거기서 Return 키를 누르기 전에는 아무것도 실행되지 않아요.`;
       case "pt-BR":
-        return `iTerm aberto em ${computer} com o comando já preenchido. Nada é executado até você pressionar Return lá.`;
+        return `Abrindo o iTerm em ${computer} com o comando já preenchido. Nada é executado até você pressionar Return lá.`;
       case "ru":
-        return `iTerm открыт на компьютере ${computer}, команда уже вставлена. Ничего не выполнится, пока вы не нажмёте там Return.`;
+        return `Открываем iTerm на компьютере ${computer} с уже вставленной командой. Ничего не выполнится, пока вы не нажмёте там Return.`;
       case "vi":
-        return `Đã mở iTerm trên ${computer} với lệnh được điền sẵn. Không có gì chạy cho đến khi bạn nhấn Return ở đó.`;
+        return `Đang mở iTerm trên ${computer} với lệnh được điền sẵn. Không có gì chạy cho đến khi bạn nhấn Return ở đó.`;
       case "zh-Hans":
-        return `已在 ${computer} 上打开 iTerm 并填好命令。在那里按下 Return 键之前，什么都不会运行。`;
+        return `正在 ${computer} 上打开 iTerm 并填好命令。在那里按下 Return 键之前，什么都不会运行。`;
       case "zh-Hant":
-        return `已在 ${computer} 上開啟 iTerm 並填好指令。在那裡按下 Return 鍵之前，什麼都不會執行。`;
+        return `正在 ${computer} 上開啟 iTerm 並填好指令。在那裡按下 Return 鍵之前，什麼都不會執行。`;
       case "en-XA":
-        return `[Öþéñéð îŢéŕɱ öñ ${computer} ŵîţĥ ţĥé çöɱɱáñð ƒîļļéð îñ. Ñöţĥîñĝ ŕûñš ûñţîļ ýöû þŕéšš Ŕéţûŕñ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Öþéñîñĝ îŢéŕɱ öñ ${computer} ŵîţĥ ţĥé çöɱɱáñð ƒîļļéð îñ. Ñöţĥîñĝ ŕûñš ûñţîļ ýöû þŕéšš Ŕéţûŕñ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Opened iTerm on ‬${computer}‮ with the command filled in. Nothing runs until you press Return there.‬`;
+        return `‮Opening iTerm on ‬${computer}‮ with the command filled in. Nothing runs until you press Return there.‬`;
     }
-    return `Opened iTerm on ${computer} with the command filled in. Nothing runs until you press Return there.`;
+    return `Opening iTerm on ${computer} with the command filled in. Nothing runs until you press Return there.`;
   }
   function cardRequiredActionTerminalFolder(input2) {
     const folder = input2.folder;
@@ -216410,7 +216410,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRequiredActionTerminalFill,
     cardRequiredActionTerminalFillChanged,
     cardRequiredActionTerminalFillWhere,
-    cardRequiredActionTerminalFilled,
+    cardRequiredActionTerminalFilling,
     cardRequiredActionTerminalFolder,
     cardRequiredActionTerminalFolderEdits,
     cardRequiredActionTerminalFolderMissing,
@@ -222612,7 +222612,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRequiredActionTerminalFill": [],
     "cardRequiredActionTerminalFillChanged": [],
     "cardRequiredActionTerminalFillWhere": ["computers"],
-    "cardRequiredActionTerminalFilled": ["computer"],
+    "cardRequiredActionTerminalFilling": ["computer"],
     "cardRequiredActionTerminalFolder": ["folder"],
     "cardRequiredActionTerminalFolderEdits": [],
     "cardRequiredActionTerminalFolderMissing": ["computer"],

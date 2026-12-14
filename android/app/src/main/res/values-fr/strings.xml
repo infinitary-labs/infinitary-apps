@@ -1220,7 +1220,7 @@
     <string name="cardRequiredActionTerminalFill">Remplir dans iTerm</string>
     <string name="cardRequiredActionTerminalFillChanged">Une autre commande que celle de l’étape s’est exécutée d’abord dans iTerm, donc l’étape attend toujours.</string>
     <string name="cardRequiredActionTerminalFillWhere">Choisissez Remplir dans iTerm dans la fenêtre d’Infinitary sur %1$s pour écrire cette commande à une invite iTerm sans l’exécuter. Elle ne s’exécute que lorsque vous appuyez sur Retour dans iTerm.</string>
-    <string name="cardRequiredActionTerminalFilled">iTerm ouvert sur %1$s avec la commande déjà écrite. Rien ne s’exécute avant que vous y appuyiez sur Retour.</string>
+    <string name="cardRequiredActionTerminalFilling">Ouverture d’iTerm sur %1$s avec la commande déjà écrite. Rien ne s’exécute avant que vous y appuyiez sur Retour.</string>
     <string name="cardRequiredActionTerminalFolder">Dans le dossier %1$s</string>
     <string name="cardRequiredActionTerminalFolderEdits">Rien ne s’est exécuté : le dossier de l’étape contient des modifications non validées.</string>
     <string name="cardRequiredActionTerminalFolderMissing">Rien ne s’est exécuté : le dossier de l’étape n’est pas sur %1$s.</string>

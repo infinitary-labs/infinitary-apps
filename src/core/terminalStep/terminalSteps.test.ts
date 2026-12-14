@@ -288,10 +288,24 @@ describe("Fill in iTerm", () => {
     expect(f.opened[0]?.computer).toBe("this-mac");
     expect(f.opened[0]?.run).toMatchObject({ command: COMMAND, fill: true });
     expect(f.said).toEqual([
-      "Opened iTerm on Studio with the command filled in. Nothing runs until you press Return there.",
+      "Opening iTerm on Studio with the command filled in. Nothing runs until you press Return there.",
       "It ran in your terminal on Studio and exited with status 0.",
     ]);
     expect(f.completed).toHaveLength(1);
+  });
+
+  it("sends the run with fill to a paired Mac that fills it in", async () => {
+    const f = setup({
+      on: ["dev-1"],
+      front: ["dev-1"],
+      computers: [{ id: "dev-1", name: "Build box", opens: true, fills: true }],
+    });
+    const onBuildBox = JSON.stringify({ task: "task-1", generation: 2, on: ["dev-1"], fill: true });
+    expect(f.steps.check(onBuildBox, "task-1", true)).toBeUndefined();
+    await f.steps.start(onBuildBox);
+    expect(f.opened).toHaveLength(1);
+    expect(f.opened[0]?.computer).toBe("dev-1");
+    expect(f.opened[0]?.run).toMatchObject({ command: COMMAND, fill: true });
   });
 
   it("refuses a press whose button and fill disagree, or a computer that does not fill", () => {

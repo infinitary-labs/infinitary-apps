@@ -1382,7 +1382,7 @@
     <string name="cardRequiredActionTerminalFill">تعبئة في iTerm</string>
     <string name="cardRequiredActionTerminalFillChanged">عمل أمر آخر في iTerm قبل أمر الخطوة نفسه، لذا ما زالت الخطوة تنتظر.</string>
     <string name="cardRequiredActionTerminalFillWhere">اضغط ‏«تعبئة في iTerm» في نافذة Infinitary على %1$s لوضع هذا الأمر في سطر أوامر iTerm هناك دون تشغيله. لا يعمل إلا عندما تضغط Return في iTerm.</string>
-    <string name="cardRequiredActionTerminalFilled">فُتح iTerm على %1$s والأمر مكتوب فيه. لن يعمل شيء حتى تضغط Return هناك.</string>
+    <string name="cardRequiredActionTerminalFilling">جارٍ فتح iTerm على %1$s مع كتابة الأمر فيه. لن يعمل شيء حتى تضغط Return هناك.</string>
     <string name="cardRequiredActionTerminalFolder">في المجلد %1$s</string>
     <string name="cardRequiredActionTerminalFolderEdits">لم يعمل شيء: في مجلد الخطوة تعديلات غير محفوظة.</string>
     <string name="cardRequiredActionTerminalFolderMissing">لم يعمل شيء: مجلد الخطوة غير موجود على %1$s.</string>

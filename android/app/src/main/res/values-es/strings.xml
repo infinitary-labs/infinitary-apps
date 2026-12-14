@@ -1220,7 +1220,7 @@
     <string name="cardRequiredActionTerminalFill">Rellenar en iTerm</string>
     <string name="cardRequiredActionTerminalFillChanged">En iTerm se ejecutó otro comando antes que el del paso, así que el paso sigue esperando.</string>
     <string name="cardRequiredActionTerminalFillWhere">Pulsa Rellenar en iTerm en la ventana de Infinitary en %1$s para escribir este comando en una línea de iTerm allí sin ejecutarlo. Solo se ejecuta cuando pulsas Return en iTerm.</string>
-    <string name="cardRequiredActionTerminalFilled">iTerm abierto en %1$s con el comando ya escrito. No se ejecuta nada hasta que pulses Return allí.</string>
+    <string name="cardRequiredActionTerminalFilling">Abriendo iTerm en %1$s con el comando ya escrito. No se ejecuta nada hasta que pulses Return allí.</string>
     <string name="cardRequiredActionTerminalFolder">En la carpeta %1$s</string>
     <string name="cardRequiredActionTerminalFolderEdits">No se ejecutó nada: la carpeta del paso tiene cambios sin confirmar.</string>
     <string name="cardRequiredActionTerminalFolderMissing">No se ejecutó nada: la carpeta del paso no está en %1$s.</string>

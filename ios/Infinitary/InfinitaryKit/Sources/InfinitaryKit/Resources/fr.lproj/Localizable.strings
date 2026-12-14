@@ -947,7 +947,7 @@
 "cardRequiredActionTerminalFill" = "Remplir dans iTerm";
 "cardRequiredActionTerminalFillChanged" = "Une autre commande que celle de l’étape s’est exécutée d’abord dans iTerm, donc l’étape attend toujours.";
 "cardRequiredActionTerminalFillWhere" = "Choisissez Remplir dans iTerm dans la fenêtre d’Infinitary sur %1$@ pour écrire cette commande à une invite iTerm sans l’exécuter. Elle ne s’exécute que lorsque vous appuyez sur Retour dans iTerm.";
-"cardRequiredActionTerminalFilled" = "iTerm ouvert sur %1$@ avec la commande déjà écrite. Rien ne s’exécute avant que vous y appuyiez sur Retour.";
+"cardRequiredActionTerminalFilling" = "Ouverture d’iTerm sur %1$@ avec la commande déjà écrite. Rien ne s’exécute avant que vous y appuyiez sur Retour.";
 "cardRequiredActionTerminalFolder" = "Dans le dossier %1$@";
 "cardRequiredActionTerminalFolderEdits" = "Rien ne s’est exécuté : le dossier de l’étape contient des modifications non validées.";
 "cardRequiredActionTerminalFolderMissing" = "Rien ne s’est exécuté : le dossier de l’étape n’est pas sur %1$@.";

@@ -529,7 +529,7 @@
   "cardRequiredActionTerminalFill": "Preencher no iTerm",
   "cardRequiredActionTerminalFillChanged": "Outro comando foi executado no iTerm antes do comando da etapa, então a etapa continua esperando.",
   "cardRequiredActionTerminalFillWhere": "Toque em Preencher no iTerm na janela do Infinitary em {computers} para colocar este comando em um prompt do iTerm lá sem executá-lo. Ele só é executado quando você pressiona Return no iTerm.",
-  "cardRequiredActionTerminalFilled": "iTerm aberto em {computer} com o comando já preenchido. Nada é executado até você pressionar Return lá.",
+  "cardRequiredActionTerminalFilling": "Abrindo o iTerm em {computer} com o comando já preenchido. Nada é executado até você pressionar Return lá.",
   "cardRequiredActionTerminalFolder": "Na pasta {folder}",
   "cardRequiredActionTerminalFolderEdits": "Nada foi executado: a pasta da etapa tem alterações não confirmadas.",
   "cardRequiredActionTerminalFolderMissing": "Nada foi executado: a pasta da etapa não está em {computer}.",

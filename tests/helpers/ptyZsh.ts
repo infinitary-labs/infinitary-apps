@@ -18,7 +18,11 @@ export const KILL_LINE = "\x15"; // Ctrl-U: zsh's emacs keymap clears the whole 
  * and runs, aliases words a script might call, adds its own hooks, changes
  * folder, and binds the key that writes the buffer and the shell's state.
  */
-export function personHome(root: string): { home: string; config: string; read: string } {
+export function personHome(
+  root: string,
+  /** More lines at the end of the person's `.zshrc`. */
+  rc: string[] = [],
+): { home: string; config: string; read: string } {
   const home = join(root, "home");
   const config = join(home, ".config", "zsh");
   mkdirSync(config, { recursive: true });
@@ -47,6 +51,7 @@ export function personHome(root: string): { home: string; config: string; read: 
       "zle -N read_buffer",
       "bindkey -e",
       "bindkey '^X^B' read_buffer",
+      ...rc,
       "",
     ].join("\n"),
   );

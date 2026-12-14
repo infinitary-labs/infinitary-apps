@@ -947,7 +947,7 @@
 "cardRequiredActionTerminalFill" = "Điền vào iTerm";
 "cardRequiredActionTerminalFillChanged" = "Một lệnh khác đã chạy trong iTerm trước lệnh của bước, nên bước vẫn đang chờ.";
 "cardRequiredActionTerminalFillWhere" = "Nhấn Điền vào iTerm trong cửa sổ Infinitary trên %1$@ để đặt lệnh này vào dấu nhắc iTerm ở đó mà không chạy nó. Lệnh chỉ chạy khi bạn nhấn Return trong iTerm.";
-"cardRequiredActionTerminalFilled" = "Đã mở iTerm trên %1$@ với lệnh được điền sẵn. Không có gì chạy cho đến khi bạn nhấn Return ở đó.";
+"cardRequiredActionTerminalFilling" = "Đang mở iTerm trên %1$@ với lệnh được điền sẵn. Không có gì chạy cho đến khi bạn nhấn Return ở đó.";
 "cardRequiredActionTerminalFolder" = "Trong thư mục %1$@";
 "cardRequiredActionTerminalFolderEdits" = "Không có gì chạy: thư mục của bước này có thay đổi chưa commit.";
 "cardRequiredActionTerminalFolderMissing" = "Không có gì chạy: thư mục của bước này không có trên %1$@.";

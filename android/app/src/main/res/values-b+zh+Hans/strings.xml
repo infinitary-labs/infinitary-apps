@@ -1112,7 +1112,7 @@
     <string name="cardRequiredActionTerminalFill">填入 iTerm</string>
     <string name="cardRequiredActionTerminalFillChanged">iTerm 中先运行了另一条命令，而不是这一步的命令，所以这一步仍在等待。</string>
     <string name="cardRequiredActionTerminalFillWhere">在 %1$s 上的 Infinitary 窗口中按“填入 iTerm”，即可把这条命令填到那里的 iTerm 提示符处而不运行。只有在 iTerm 中按下 Return 键后才会运行。</string>
-    <string name="cardRequiredActionTerminalFilled">已在 %1$s 上打开 iTerm 并填好命令。在那里按下 Return 键之前，什么都不会运行。</string>
+    <string name="cardRequiredActionTerminalFilling">正在 %1$s 上打开 iTerm 并填好命令。在那里按下 Return 键之前，什么都不会运行。</string>
     <string name="cardRequiredActionTerminalFolder">在文件夹 %1$s 中</string>
     <string name="cardRequiredActionTerminalFolderEdits">什么都没有运行：此步骤的文件夹有未提交的改动。</string>
     <string name="cardRequiredActionTerminalFolderMissing">什么都没有运行：%1$s 上没有此步骤的文件夹。</string>

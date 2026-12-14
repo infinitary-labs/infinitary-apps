@@ -1112,7 +1112,7 @@
     <string name="cardRequiredActionTerminalFill">iTerm に入力</string>
     <string name="cardRequiredActionTerminalFillChanged">iTerm でステップのコマンドより先に別のコマンドが実行されたため、ステップはまだ待っています。</string>
     <string name="cardRequiredActionTerminalFillWhere">%1$s の Infinitary のウインドウで「iTerm に入力」を押すと、このコマンドを実行せずにそこの iTerm のプロンプトに入力します。iTerm で Return キーを押したときだけ実行されます。</string>
-    <string name="cardRequiredActionTerminalFilled">%1$s で iTerm を開き、コマンドを入力しました。そこで Return キーを押すまで何も実行されません。</string>
+    <string name="cardRequiredActionTerminalFilling">%1$s で iTerm を開き、コマンドを入力しています。そこで Return キーを押すまで何も実行されません。</string>
     <string name="cardRequiredActionTerminalFolder">フォルダー %1$s で</string>
     <string name="cardRequiredActionTerminalFolderEdits">何も実行されませんでした。このステップのフォルダーに未コミットの変更があります。</string>
     <string name="cardRequiredActionTerminalFolderMissing">何も実行されませんでした。このステップのフォルダーが %1$s にありません。</string>

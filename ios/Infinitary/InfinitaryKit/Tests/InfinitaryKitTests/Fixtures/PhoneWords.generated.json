@@ -950,7 +950,7 @@
   {"said":{"m":"cardRequiredActionTerminalFill"},"words":"Fill in iTerm"},
   {"said":{"m":"cardRequiredActionTerminalFillChanged"},"words":"Another command ran in iTerm before the step's own, so the step still waits."},
   {"said":{"m":"cardRequiredActionTerminalFillWhere","a":{"computers":"‹computers›"}},"words":"Press Fill in iTerm in Infinitary's window on ‹computers› to put this command at an iTerm prompt there without running it. It runs only when you press Return in iTerm."},
-  {"said":{"m":"cardRequiredActionTerminalFilled","a":{"computer":"‹computer›"}},"words":"Opened iTerm on ‹computer› with the command filled in. Nothing runs until you press Return there."},
+  {"said":{"m":"cardRequiredActionTerminalFilling","a":{"computer":"‹computer›"}},"words":"Opening iTerm on ‹computer› with the command filled in. Nothing runs until you press Return there."},
   {"said":{"m":"cardRequiredActionTerminalFolder","a":{"folder":"‹folder›"}},"words":"In the folder ‹folder›"},
   {"said":{"m":"cardRequiredActionTerminalFolderEdits"},"words":"Nothing ran: the step's folder has uncommitted edits."},
   {"said":{"m":"cardRequiredActionTerminalFolderMissing","a":{"computer":"‹computer›"}},"words":"Nothing ran: the step's folder is not on ‹computer›."},

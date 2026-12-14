@@ -230,7 +230,7 @@ test("Fill in iTerm fills the command in at a zsh prompt and completes the step 
       .toEqual(
         expect.arrayContaining([
           expect.stringMatching(
-            /^Opened iTerm on .+ with the command filled in\. Nothing runs until you press Return there\.$/,
+            /^Opening iTerm on .+ with the command filled in\. Nothing runs until you press Return there\.$/,
           ),
           expect.stringMatching(/^It ran in your terminal on .+ and exited with status 0\.$/),
         ]),

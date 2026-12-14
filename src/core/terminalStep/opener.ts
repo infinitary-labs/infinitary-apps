@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
@@ -131,10 +131,20 @@ export type OpenerOptions = {
   pollMs?: number;
   /** How long a run may wait for the person before its outcome is unknown. */
   waitMs?: number;
+  /** How long the terminal may take to start the file it was handed (`START_MS`). */
+  startMs?: number;
   signal?: AbortSignal;
 };
 
 const DAY_MS = 86_400_000;
+/**
+ * A terminal that has not started the file by now never will: iTerm asks
+ * "OK to run" before it runs a file it was handed, and a person who cancels
+ * leaves nothing that ends.
+ */
+const START_MS = 600_000;
+/** How long a launch already under way has to name its process once its file is retired. */
+const RETIRE_GRACE_MS = 5_000;
 
 /**
  * Opens one step in the person's own terminal and waits for how it ended:
@@ -159,7 +169,7 @@ export async function runInTerminal(
         ? { program: options.standIn, args: [file] }
         : { program: "/usr/bin/open", args: ["-b", ITERM_BUNDLE, file] };
       if (!(await started(open, env))) return { status: "no-terminal" };
-      return await waitForResult(dir, options);
+      return await waitForResult(dir, file, options);
     }
     const windows = options.platform === "win32";
     const file = join(dir, windows ? "step.ps1" : "step.command");
@@ -178,7 +188,7 @@ export async function runInTerminal(
       : openCommand(file, options.platform, env, onPath(env));
     if (!open) return { status: "no-terminal" };
     if (!(await started(open, env))) return { status: "no-terminal" };
-    return await waitForResult(dir, options);
+    return await waitForResult(dir, file, options);
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => undefined);
   }
@@ -237,12 +247,31 @@ function started(open: OpenCommand, env: NodeJS.ProcessEnv): Promise<boolean> {
   });
 }
 
-async function waitForResult(dir: string, options: OpenerOptions): Promise<TerminalStepResult> {
+/**
+ * Reads the private folder until the file the terminal was handed says how
+ * it ended. A file the terminal never started within `startMs` is retired
+ * by a rename, so a late "OK to run" finds nothing to run; a start already
+ * under way names its process within a moment and is waited for as usual.
+ */
+async function waitForResult(
+  dir: string,
+  file: string,
+  options: OpenerOptions,
+): Promise<TerminalStepResult> {
   const deadline = Date.now() + (options.waitMs ?? DAY_MS);
   const poll = options.pollMs ?? 1_000;
+  const startBy = Date.now() + (options.startMs ?? START_MS);
+  let retired: number | undefined;
   while (Date.now() < deadline && !options.signal?.aborted) {
     const result = await readResult(dir);
     if (result) return result;
+    if (!existsSync(join(dir, "pid"))) {
+      if (retired === undefined && Date.now() >= startBy) {
+        await rename(file, `${file}.retired`).catch(() => undefined);
+        retired = Date.now();
+      } else if (retired !== undefined && Date.now() >= retired + RETIRE_GRACE_MS)
+        return (await readResult(dir)) ?? { status: "not-run", reason: "closed" };
+    }
     if (await ended(dir)) {
       // The wrapper may have written its word just before it ended.
       const late = await readResult(dir);

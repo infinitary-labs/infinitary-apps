@@ -1166,7 +1166,7 @@
     <string name="cardRequiredActionTerminalFill">Fill in iTerm</string>
     <string name="cardRequiredActionTerminalFillChanged">Another command ran in iTerm before the step\'s own, so the step still waits.</string>
     <string name="cardRequiredActionTerminalFillWhere">Press Fill in iTerm in Infinitary\'s window on %1$s to put this command at an iTerm prompt there without running it. It runs only when you press Return in iTerm.</string>
-    <string name="cardRequiredActionTerminalFilled">Opened iTerm on %1$s with the command filled in. Nothing runs until you press Return there.</string>
+    <string name="cardRequiredActionTerminalFilling">Opening iTerm on %1$s with the command filled in. Nothing runs until you press Return there.</string>
     <string name="cardRequiredActionTerminalFolder">In the folder %1$s</string>
     <string name="cardRequiredActionTerminalFolderEdits">Nothing ran: the step\'s folder has uncommitted edits.</string>
     <string name="cardRequiredActionTerminalFolderMissing">Nothing ran: the step\'s folder is not on %1$s.</string>

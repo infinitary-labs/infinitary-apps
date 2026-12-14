@@ -1112,7 +1112,7 @@
     <string name="cardRequiredActionTerminalFill">iTerm에 입력</string>
     <string name="cardRequiredActionTerminalFillChanged">iTerm에서 단계의 명령보다 다른 명령이 먼저 실행돼서 단계는 아직 기다리고 있어요.</string>
     <string name="cardRequiredActionTerminalFillWhere">%1$s의 Infinitary 창에서 iTerm에 입력을 누르면 이 명령을 실행하지 않고 그곳의 iTerm 프롬프트에 입력해요. iTerm에서 Return 키를 눌러야만 실행돼요.</string>
-    <string name="cardRequiredActionTerminalFilled">%1$s에서 명령이 입력된 iTerm을 열었어요. 거기서 Return 키를 누르기 전에는 아무것도 실행되지 않아요.</string>
+    <string name="cardRequiredActionTerminalFilling">%1$s에서 명령이 입력된 iTerm을 여는 중이에요. 거기서 Return 키를 누르기 전에는 아무것도 실행되지 않아요.</string>
     <string name="cardRequiredActionTerminalFolder">%1$s 폴더에서</string>
     <string name="cardRequiredActionTerminalFolderEdits">아무것도 실행되지 않았어요. 이 단계의 폴더에 커밋하지 않은 변경이 있어요.</string>
     <string name="cardRequiredActionTerminalFolderMissing">아무것도 실행되지 않았어요. 이 단계의 폴더가 %1$s에 없어요.</string>

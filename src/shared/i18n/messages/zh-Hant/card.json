@@ -477,7 +477,7 @@
   "cardRequiredActionTerminalFill": "填入 iTerm",
   "cardRequiredActionTerminalFillChanged": "iTerm 中先執行了另一行指令，而不是這個步驟的指令，所以這個步驟仍在等待。",
   "cardRequiredActionTerminalFillWhere": "在 {computers} 上的 Infinitary 視窗中按「填入 iTerm」，即可把這行指令填到那裡的 iTerm 提示字元處而不執行。只有在 iTerm 中按下 Return 鍵後才會執行。",
-  "cardRequiredActionTerminalFilled": "已在 {computer} 上開啟 iTerm 並填好指令。在那裡按下 Return 鍵之前，什麼都不會執行。",
+  "cardRequiredActionTerminalFilling": "正在 {computer} 上開啟 iTerm 並填好指令。在那裡按下 Return 鍵之前，什麼都不會執行。",
   "cardRequiredActionTerminalFolder": "在資料夾 {folder} 中",
   "cardRequiredActionTerminalFolderEdits": "什麼都沒有執行：此步驟的資料夾有未提交的變更。",
   "cardRequiredActionTerminalFolderMissing": "什麼都沒有執行：{computer} 上沒有此步驟的資料夾。",

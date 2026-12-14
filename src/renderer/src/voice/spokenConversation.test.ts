@@ -51,6 +51,42 @@ describe("spoken conversation attribution", () => {
     expect(started).toEqual(["My complete answer.", "The update is ready."]);
   });
 
+  it("speaks a fresh delivery status only for the active conversation", () => {
+    const started: string[] = [];
+    const c = new SpokenConversation(
+      (text) => started.push(text),
+      () => {},
+    );
+    c.setEligibility(true);
+    c.beginInput("here");
+    c.event({
+      type: "user_turn",
+      text: "Where is the report?",
+      askId: "mine",
+      spokenInputId: "here",
+    });
+    c.event({
+      type: "firstmate_speech",
+      askId: "other",
+      text: "Still working on this",
+      spokenReplyId: "wrong",
+    });
+    c.event({ type: "firstmate_speech", askId: "mine", text: "Still working on this" });
+    c.event({
+      type: "firstmate_speech",
+      askId: "mine",
+      text: "Still working on this",
+      spokenReplyId: "fresh",
+    });
+    c.event({
+      type: "firstmate_speech",
+      askId: "mine",
+      text: "Still working on this",
+      spokenReplyId: "fresh",
+    });
+    expect(started).toEqual(["Still working on this"]);
+  });
+
   it("does not arm inputs started while muted or after disconnection", () => {
     const started: string[] = [];
     const c = new SpokenConversation(

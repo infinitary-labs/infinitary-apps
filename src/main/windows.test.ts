@@ -1,6 +1,8 @@
 import { EventEmitter } from "node:events";
 import type { BrowserWindow } from "electron";
 import { describe, expect, it, vi } from "vitest";
+import { speakFromWindow } from "./voice/speechAdmission";
+import { SpeechController } from "./voice/speechController";
 import {
   appWindows,
   markMainWindow,
@@ -70,6 +72,27 @@ describe("a window starting over", () => {
     expect(pushWindows()).toEqual([joining]);
     expect(joining.webContents.listenerCount("did-navigate")).toBe(0);
     expect(joining.webContents.listenerCount("did-stop-loading")).toBe(0);
+  });
+
+  it("refuses late speech from the page leaving during a first mate switch", async () => {
+    const contents = Object.assign(new EventEmitter(), {
+      reload: vi.fn(),
+      isDestroyed: () => false,
+    });
+    const joining = Object.assign(new EventEmitter(), {
+      isDestroyed: () => false,
+      isFocused: () => true,
+      webContents: contents,
+    }) as unknown as BrowserWindow;
+    all.windows = [joining];
+    const say = vi.fn(async () => "finished" as const);
+    const speech = new SpeechController({ say, stop: vi.fn() }, () => true);
+    startWindowsOver();
+    expect(await speakFromWindow(speech, joining, "The old report is ready.")).toBe("unavailable");
+    expect(say).not.toHaveBeenCalled();
+    contents.emit("did-navigate");
+    expect(await speakFromWindow(speech, joining, "The new report is ready.")).toBe("finished");
+    expect(say).toHaveBeenCalledWith("The new report is ready.");
   });
 
   it("is in pushes again when its start-over ends without the app's new page", () => {

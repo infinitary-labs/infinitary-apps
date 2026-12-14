@@ -73,9 +73,57 @@ describe("authored first mate replies", () => {
     const spoken = f.events.filter(
       (event) => event.type === "firstmate_reply" && event.spokenReplyId,
     );
-    expect(spoken).toContainEqual(expect.objectContaining({ text: "Still working on this" }));
+    expect(f.tasks.capture.lastTurn()?.reply?.text).toBe("The report is ready.");
+    expect(f.events).toContainEqual(
+      expect.objectContaining({
+        type: "firstmate_speech",
+        askId: receipt.askId,
+        text: "Still working on this",
+        spokenReplyId: expect.any(String),
+      }),
+    );
     expect(spoken).not.toContainEqual(
       expect.objectContaining({ words: "The report is ready. No other action is needed." }),
+    );
+  });
+
+  it("does not invent a written reply when an uncredited turn has no line", async () => {
+    const f = setup({ silent: true });
+    await f.agent.converse("What happened to the report?");
+    await toolsOf(f.specs)
+      .get("compose_reply")
+      ?.execute("answer", { text: "The report is ready." });
+    f.session.emitTurnEnd("");
+    f.session.resolveNextPrompt();
+    await vi.waitFor(() =>
+      expect(f.events.some((event) => event.type === "firstmate_speech")).toBe(true),
+    );
+    expect(f.tasks.capture.lastTurn()?.reply).toBeNull();
+    expect(f.events.filter((event) => event.type === "firstmate_reply")).toEqual([]);
+  });
+
+  it("keeps a full written answer when a later update has no composed speech", async () => {
+    const f = setup({ silent: true });
+    await f.agent.converse("What happened to the report?");
+    const receipt = f.events.find((event) => event.type === "user_turn");
+    if (!receipt || receipt.type !== "user_turn" || !receipt.askId)
+      throw new Error("Missing input receipt");
+    f.tasks.capture.setAskReply(receipt.askId, {
+      text: "Checking the report.",
+      words: "The report check started. The last page still needs review.",
+    });
+    await toolsOf(f.specs).get("emit_card")?.execute("card", {
+      title: "Report",
+      body: "<p>The report is checked.</p>",
+      actions: [],
+    });
+    f.session.emitTurnEnd("The report is checked.");
+    f.session.resolveNextPrompt();
+    await vi.waitFor(() =>
+      expect(f.tasks.capture.lastTurn()?.reply?.text).toBe("The report is checked."),
+    );
+    expect(f.tasks.capture.lastTurn()?.reply?.words).toContain(
+      "The report check started. The last page still needs review.",
     );
   });
 

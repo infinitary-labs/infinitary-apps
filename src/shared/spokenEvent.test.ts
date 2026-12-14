@@ -30,5 +30,17 @@ describe("replayed speech events", () => {
       askId: "ask-1",
     });
     expect(withoutReplayedSpeech("inf:event", reply, false)).toEqual(reply);
+    expect(
+      withoutReplayedSpeech(
+        "inf:event",
+        {
+          type: "firstmate_speech",
+          askId: "ask-1",
+          text: "Still working on this",
+          spokenReplyId: "status-1",
+        },
+        true,
+      ),
+    ).toEqual({ type: "firstmate_speech", askId: "ask-1", text: "Still working on this" });
   });
 });

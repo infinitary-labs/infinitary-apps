@@ -35,6 +35,8 @@ export class SpokenConversation {
         this.pending = null;
         this.queue.activate(event.askId);
       }
+    } else if (event.type === "firstmate_speech" && event.spokenReplyId) {
+      this.queue.receive({ id: event.spokenReplyId, askId: event.askId, text: event.text });
     } else if (event.type === "firstmate_reply" && event.spokenReplyId && event.askId) {
       this.queue.receive({
         id: event.spokenReplyId,

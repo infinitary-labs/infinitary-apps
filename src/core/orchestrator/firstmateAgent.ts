@@ -1684,48 +1684,43 @@ export class FirstmateAgent {
     if (named && !matches && !problem) return;
     const delivery = target ? this.options.tasks.capture.getAsk(target)?.delivery : undefined;
     const pending = judged && matches && !problem && delivery !== "covered";
-    const text = pending
-      ? inLanguage(SOURCE_LANGUAGE, () =>
-          delivery === "unresolved" ? m.cardAskNoticeTitle() : m.panelStillWorking(),
-        )
-      : (problem ?? replyLine(this.turn.replyFacts));
+    const text = problem ?? replyLine(this.turn.replyFacts);
     const words =
-      pending && delivery === "unresolved"
-        ? inLanguage(
-            SOURCE_LANGUAGE,
-            () => `${m.cardAskNoticeTitle()}. ${m.cardAskNoticeClosing()}`,
-          )
-        : problem || pending || (named && !matches)
-          ? undefined
-          : replyWords(this.turn.replyFacts);
+      problem || pending || (named && !matches) ? undefined : replyWords(this.turn.replyFacts);
+    if (pending && target) {
+      const status = inLanguage(SOURCE_LANGUAGE, () =>
+        delivery === "unresolved"
+          ? `${m.cardAskNoticeTitle()}. ${m.cardAskNoticeClosing()}`
+          : m.panelStillWorking(),
+      );
+      this.options.broadcastEvent({
+        type: "firstmate_speech",
+        askId: target,
+        text: status,
+        spokenReplyId: randomUUID(),
+      });
+    }
     const authored = Boolean(
-      matches &&
-        (problem || pending || (judged && delivery === "covered" && this.turn.replyFacts.answer)),
+      matches && (problem || (judged && delivery === "covered" && this.turn.replyFacts.answer)),
     );
     if (text)
       this.keepReplyLine(
         !problem && named && matches ? [named] : read,
         problem
           ? { text, problem: true }
-          : { text, eligibility: pending ? "queued" : "completed", ...(words ? { words } : {}) },
-        authored,
+          : { text, eligibility: "completed", ...(words ? { words } : {}) },
         authored,
       );
   }
 
-  private keepReplyLine(
-    read: readonly string[],
-    reply: LastTurnReply,
-    authored = false,
-    followUp = false,
-  ): void {
+  private keepReplyLine(read: readonly string[], reply: LastTurnReply, authored = false): void {
     try {
       for (const askId of this.takeBacks.replyTargets(read)) {
-        const previous = followUp ? this.options.tasks.capture.lastTurn()?.reply : undefined;
-        const previousWords =
-          previous?.eligibility === "queued" && !previous.words
-            ? undefined
-            : (previous?.words ?? previous?.text);
+        const previous =
+          askId === this.options.tasks.capture.latestAskId()
+            ? this.options.tasks.capture.lastTurn()?.reply
+            : undefined;
+        const previousWords = previous?.words;
         const nextWords = reply.words ?? reply.text;
         const kept =
           previousWords && previousWords !== nextWords

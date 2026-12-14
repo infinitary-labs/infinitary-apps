@@ -700,6 +700,13 @@ export const fmEventSchema = z.discriminatedUnion("type", [
      */
     askId: z.string().optional(),
   }),
+  /** A fresh audio-only delivery status; written reply lines remain independent. */
+  z.object({
+    type: z.literal("firstmate_speech"),
+    askId: z.string(),
+    text: z.string(),
+    spokenReplyId: z.string().optional(),
+  }),
   /**
    * The Firstmate's words so far in the running model request of the turn
    * that read the captain's newest message, emote marks taken out, each
@@ -861,7 +868,12 @@ export function withoutReplayedSpeech(
   if (!replayed || channel !== "inf:event" || !payload || typeof payload !== "object")
     return payload;
   const event = payload as Record<string, unknown>;
-  if (event.type !== "user_turn" && event.type !== "firstmate_reply") return payload;
+  if (
+    event.type !== "user_turn" &&
+    event.type !== "firstmate_reply" &&
+    event.type !== "firstmate_speech"
+  )
+    return payload;
   const copy = { ...event };
   delete copy.spokenInputId;
   delete copy.spokenReplyId;

@@ -59,6 +59,7 @@ import type { RendererSourceOptions } from "../security/rendererSource";
 import type { Shell } from "../shell";
 import { MacSpeech } from "../voice/macSpeech";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
+import { speakFromWindow } from "../voice/speechAdmission";
 import { SpeechController } from "../voice/speechController";
 import type { SpokenReplySettings } from "../voice/spokenReplySettings";
 import { controlWindow, windowState } from "../windowControls";
@@ -150,7 +151,7 @@ export function registerIpc(options: IpcOptions): void {
   );
   handleInvoke("inf:spoken-replies:say", rendererSource, (event, text) => {
     const owner = BrowserWindow.fromWebContents(event.sender);
-    return owner ? spoken.speak(owner, text) : "unavailable";
+    return speakFromWindow(spoken, owner, text);
   });
   handleInvoke("inf:spoken-replies:stop", rendererSource, (event) => {
     const owner = BrowserWindow.fromWebContents(event.sender);

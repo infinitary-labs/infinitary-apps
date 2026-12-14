@@ -1,5 +1,6 @@
+import { hasChangeRequests } from "@shared/forge";
 import type { Forge, ForgeChange, ForgePull } from "../forge";
-import type { MergeAttempt } from "./changeMerge";
+import type { MergeAttempt, readinessStop } from "./changeMerge";
 import { leasedRebase, RebaseRefused, RebaseUncertain, RebaseWithheld } from "./leasedRebase";
 import type { MergeBoundary, MergeGuard } from "./mergeOutcome";
 
@@ -170,13 +171,16 @@ export async function rebasedHandoff(
  * version covers it, the request is read once for that. A read that cannot be
  * made, or any answer but an eligible behind request, leaves the merge as it was.
  */
-export async function probe(
-  input: RebaseContext & { number: number },
-): Promise<ForgePull | undefined> {
-  const { forge, guard } = input;
+export async function probeRebaseHold(
+  { forge, guard, change, pullOf, repoDir }: RebaseContext,
+  stopFor: typeof readinessStop,
+): Promise<{ pull: ForgePull; held: MergeAttempt } | undefined> {
+  if (!hasChangeRequests(forge.kind) || change.number === undefined) return undefined;
   if (forge.rebasesBehind !== true || guard?.approval === undefined) return undefined;
-  const pull = await input.pullOf(forge, input.number).catch(() => undefined);
-  return pull && rebaseEligible(forge, pull, guard.head, input.repoDir, guard) ? pull : undefined;
+  const pull = await pullOf(forge, guard.prNumber ?? change.number).catch(() => undefined);
+  if (!pull || !rebaseEligible(forge, pull, guard.head, repoDir, guard)) return undefined;
+  const held = stopFor(forge, pull, { head: guard.head });
+  return held?.stop === "behind" ? { pull, held } : undefined;
 }
 
 /** The request with its source branch's own head read by name, apart from the request's snapshot of it. */

@@ -508,14 +508,7 @@ export class ChangeMerge {
         if (held?.stop === "behind" && behind.rebaseEligible(forge, pull, head, ownDir, guard))
           behindHold = { pull, held };
         else if (held) return held;
-      } else if (hasChangeRequests(forge.kind) && change.number !== undefined) {
-        const pull = await behind.probe({
-          ...rebasing(),
-          number: guard?.prNumber ?? change.number,
-        });
-        const held = pull && readinessStop(forge, pull, { head: guard?.head ?? change.headSha });
-        if (pull && held?.stop === "behind") behindHold = { pull, held };
-      }
+      } else behindHold = await behind.probeRebaseHold(rebasing(), readinessStop);
       // The review this merge's own checks read just now, not the one the card
       // showed: Activity names it as skipped only while that read still holds
       // it, so an approval since, or a read the host could not answer, gives

@@ -338,6 +338,33 @@ describe("merge-card discard confirmation (issue #467)", () => {
     await restarted.disposeAll();
   });
 
+  // A local-only change's rework commit is recorded only as its working
+  // copy's tip, never as a push (#483): a commit after the first press must
+  // retire the confirmation, or Confirm discards a version never shown
+  // (review finding discard-binding-local-tip).
+  it("retires a confirmation when a local-only change gets a newer commit", async () => {
+    const { supervisor, workspace, tasks, cards, cardStore, taskId, original } = await readyMerge();
+    tasks.delivery.recordChangeEvidence(taskId, {
+      localTip: { head: "a4880805827478f502d7f2daa64687885bbb2085", at: Date.now() },
+    });
+    supervisor.cardActions.act(original.id, "discard");
+    await tick();
+    const question = confirmation(cards, taskId)!;
+    vi.advanceTimersByTime(1);
+    tasks.delivery.recordChangeEvidence(taskId, {
+      localTip: { head: "b4425fc66ec3cef230f3f52730a2e57b10510511", at: Date.now() },
+    });
+    await tick();
+    expect(cardStore.chosenAction(question.id)).toBe("superseded");
+    expect(() => supervisor.cardActions.act(question.id, "confirm-discard")).toThrow(
+      "This action changed or still waits for other work. Read its current card before confirming.",
+    );
+    expect(workspace.removeTaskWorktree).not.toHaveBeenCalled();
+    expect(cardStore.chosenAction(original.id)).toBeUndefined();
+    expect(tasks.get(taskId)?.status).not.toBe("dropped");
+    expect(cards().some((card) => card.id === original.id)).toBe(true);
+  });
+
   it("refuses a confirmation when the current change moved", async () => {
     const { supervisor, workspace, tasks, cards, cardStore, taskId, original } = await readyMerge();
     supervisor.cardActions.act(original.id, "discard");

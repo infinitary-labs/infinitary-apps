@@ -62,6 +62,8 @@ export function discardBinding(
     url: delivery?.prUrl,
     head: delivery?.headSha,
     unpushed: delivery?.unpushed,
+    // A local-only change records a rework commit only here (#483).
+    local: delivery?.localTip?.head,
     target: delivery?.checkTarget,
     token: delivery?.discardChangeToken,
   });

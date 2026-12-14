@@ -3493,7 +3493,7 @@
   {"said":{"m":"settingsAutomationCard","a":{"title":"‹title›"}},"words":"Card: ‹title›"},
   {"said":{"m":"settingsAutomationClockHere"},"words":"This computer's clock"},
   {"said":{"m":"settingsAutomationClockThere","a":{"where":"‹where›"}},"words":"The clock on ‹where›"},
-  {"said":{"m":"settingsAutomationDateAndTime"},"words":"Date and time"},
+  {"said":{"m":"settingsAutomationDate"},"words":"Date"},
   {"said":{"m":"settingsAutomationDelete"},"words":"Delete"},
   {"said":{"m":"settingsAutomationDeleteForGood"},"words":"Delete for good"},
   {"said":{"m":"settingsAutomationDeliveryCancelled"},"words":"Cancelled"},

@@ -5789,7 +5789,7 @@
     <string name="settingsAutomationCard">بطاقة: %1$s</string>
     <string name="settingsAutomationClockHere">ساعة هذا الحاسوب</string>
     <string name="settingsAutomationClockThere">ساعة %1$s</string>
-    <string name="settingsAutomationDateAndTime">التاريخ والوقت</string>
+    <string name="settingsAutomationDate">التاريخ</string>
     <string name="settingsAutomationDelete">حذف</string>
     <string name="settingsAutomationDeleteForGood">حذف نهائي</string>
     <string name="settingsAutomationDeliveryCancelled">أُلغيت</string>

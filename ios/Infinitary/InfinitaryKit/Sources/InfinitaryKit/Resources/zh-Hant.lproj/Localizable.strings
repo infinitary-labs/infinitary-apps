@@ -4275,7 +4275,7 @@
 "settingsAutomationCard" = "卡片：%1$@";
 "settingsAutomationClockHere" = "這台電腦的時鐘";
 "settingsAutomationClockThere" = "%1$@ 上的時鐘";
-"settingsAutomationDateAndTime" = "日期和時間";
+"settingsAutomationDate" = "日期";
 "settingsAutomationDelete" = "刪除";
 "settingsAutomationDeleteForGood" = "永久刪除";
 "settingsAutomationDeliveryCancelled" = "已取消";

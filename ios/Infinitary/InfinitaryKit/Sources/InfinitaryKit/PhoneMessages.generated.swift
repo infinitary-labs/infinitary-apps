@@ -4469,7 +4469,7 @@ public enum PhoneMessages {
     public static func `settingsAutomationCard`(`title`: String) -> String { PhoneWords.format("settingsAutomationCard", [`title`]) }
     public static func `settingsAutomationClockHere`() -> String { PhoneWords.format("settingsAutomationClockHere", []) }
     public static func `settingsAutomationClockThere`(`where`: String) -> String { PhoneWords.format("settingsAutomationClockThere", [`where`]) }
-    public static func `settingsAutomationDateAndTime`() -> String { PhoneWords.format("settingsAutomationDateAndTime", []) }
+    public static func `settingsAutomationDate`() -> String { PhoneWords.format("settingsAutomationDate", []) }
     public static func `settingsAutomationDelete`() -> String { PhoneWords.format("settingsAutomationDelete", []) }
     public static func `settingsAutomationDeleteForGood`() -> String { PhoneWords.format("settingsAutomationDeleteForGood", []) }
     public static func `settingsAutomationDeliveryCancelled`() -> String { PhoneWords.format("settingsAutomationDeliveryCancelled", []) }
@@ -11878,7 +11878,7 @@ extension PhoneWords {
         "settingsAutomationCard": ["title"],
         "settingsAutomationClockHere": [],
         "settingsAutomationClockThere": ["where"],
-        "settingsAutomationDateAndTime": [],
+        "settingsAutomationDate": [],
         "settingsAutomationDelete": [],
         "settingsAutomationDeleteForGood": [],
         "settingsAutomationDeliveryCancelled": [],

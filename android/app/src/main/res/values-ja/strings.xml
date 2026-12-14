@@ -4844,7 +4844,7 @@
     <string name="settingsAutomationCard">カード：%1$s</string>
     <string name="settingsAutomationClockHere">このコンピューターの時計</string>
     <string name="settingsAutomationClockThere">%1$s の時計</string>
-    <string name="settingsAutomationDateAndTime">日付と時刻</string>
+    <string name="settingsAutomationDate">日付</string>
     <string name="settingsAutomationDelete">削除</string>
     <string name="settingsAutomationDeleteForGood">完全に削除</string>
     <string name="settingsAutomationDeliveryCancelled">キャンセル済み</string>

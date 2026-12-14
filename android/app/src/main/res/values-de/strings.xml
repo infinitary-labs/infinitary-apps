@@ -5033,7 +5033,7 @@
     <string name="settingsAutomationCard">Karte: %1$s</string>
     <string name="settingsAutomationClockHere">Die Uhr dieses Computers</string>
     <string name="settingsAutomationClockThere">Die Uhr auf %1$s</string>
-    <string name="settingsAutomationDateAndTime">Datum und Uhrzeit</string>
+    <string name="settingsAutomationDate">Datum</string>
     <string name="settingsAutomationDelete">Löschen</string>
     <string name="settingsAutomationDeleteForGood">Endgültig löschen</string>
     <string name="settingsAutomationDeliveryCancelled">Zurückgenommen</string>

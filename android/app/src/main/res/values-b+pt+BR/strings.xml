@@ -5222,7 +5222,7 @@
     <string name="settingsAutomationCard">Cartão: %1$s</string>
     <string name="settingsAutomationClockHere">O relógio deste computador</string>
     <string name="settingsAutomationClockThere">O relógio de %1$s</string>
-    <string name="settingsAutomationDateAndTime">Data e horário</string>
+    <string name="settingsAutomationDate">Data</string>
     <string name="settingsAutomationDelete">Excluir</string>
     <string name="settingsAutomationDeleteForGood">Excluir de vez</string>
     <string name="settingsAutomationDeliveryCancelled">Cancelada</string>

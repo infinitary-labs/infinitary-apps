@@ -4275,7 +4275,7 @@
 "settingsAutomationCard" = "Cartão: %1$@";
 "settingsAutomationClockHere" = "O relógio deste computador";
 "settingsAutomationClockThere" = "O relógio de %1$@";
-"settingsAutomationDateAndTime" = "Data e horário";
+"settingsAutomationDate" = "Data";
 "settingsAutomationDelete" = "Excluir";
 "settingsAutomationDeleteForGood" = "Excluir de vez";
 "settingsAutomationDeliveryCancelled" = "Cancelada";

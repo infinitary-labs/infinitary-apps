@@ -6714,11 +6714,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return languageFormatTag(language);
   }
   let computerLocale;
-  function withHourCycle(tag) {
-    return tag;
+  function withHourCycle(tag, clock2 = null) {
+    if (clock2 === null) return tag;
+    const base = tag ?? new Intl.DateTimeFormat().resolvedOptions().locale;
+    try {
+      return new Intl.Locale(base, { hourCycle: clock2 === "24h" ? "h23" : "h12" }).toString();
+    } catch {
+      return tag;
+    }
   }
-  function regionalLocale(tag = language) {
-    return withHourCycle(tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag));
+  function regionalLocale(tag = language, clock2 = null) {
+    return withHourCycle(tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag), clock2);
   }
   function usesTwentyFourHours() {
     const cycle = new Intl.DateTimeFormat(regionalLocale(), { hour: "numeric" }).resolvedOptions().hourCycle;
@@ -114918,36 +114924,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The clock on ${where}`;
   }
-  function settingsAutomationDateAndTime() {
+  function settingsAutomationDate() {
     switch (currentLanguage()) {
       case "ar":
-        return `التاريخ والوقت`;
+        return `التاريخ`;
       case "de":
-        return `Datum und Uhrzeit`;
+        return `Datum`;
       case "es":
-        return `Fecha y hora`;
+        return `Fecha`;
       case "fr":
-        return `Date et heure`;
+        return `Date`;
       case "ja":
-        return `日付と時刻`;
+        return `日付`;
       case "ko":
-        return `날짜와 시간`;
+        return `날짜`;
       case "pt-BR":
-        return `Data e horário`;
+        return `Data`;
       case "ru":
-        return `Дата и время`;
+        return `Дата`;
       case "vi":
-        return `Ngày và giờ`;
+        return `Ngày`;
       case "zh-Hans":
-        return `日期和时间`;
+        return `日期`;
       case "zh-Hant":
-        return `日期和時間`;
+        return `日期`;
       case "en-XA":
-        return `[Ðáţé áñð ţîɱé ~~~~~]`;
+        return `[Ðáţé ~~]`;
       case "ar-XB":
-        return `‮Date and time‬`;
+        return `‮Date‬`;
     }
-    return `Date and time`;
+    return `Date`;
   }
   function settingsAutomationDelete() {
     switch (currentLanguage()) {
@@ -215037,7 +215043,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationCard,
     settingsAutomationClockHere,
     settingsAutomationClockThere,
-    settingsAutomationDateAndTime,
+    settingsAutomationDate,
     settingsAutomationDelete,
     settingsAutomationDeleteForGood,
     settingsAutomationDeliveryCancelled,
@@ -221130,7 +221136,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationCard": ["title"],
     "settingsAutomationClockHere": [],
     "settingsAutomationClockThere": ["where"],
-    "settingsAutomationDateAndTime": [],
+    "settingsAutomationDate": [],
     "settingsAutomationDelete": [],
     "settingsAutomationDeleteForGood": [],
     "settingsAutomationDeliveryCancelled": [],
@@ -232881,6 +232887,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Names the frame in the host's chrome and in its document title. */
     title: string().min(1).max(FRAME_TITLE_MAX),
     theme: frameThemeSchema,
+    /**
+     * The window's clock when it mounts, `null` while it follows the computer.
+     * It travels in the request, since a clock change remounts the frame in
+     * the same commit as the store change, before the main process has saved it.
+     */
+    timeFormat: _enum(["24h", "12h"]).nullable().optional(),
     /** The design system's frame stylesheet: tokens, fonts, base rules. */
     style: string().max(FRAME_TEMPLATE_MAX_BYTES).refine(withoutClosingTag("style"), "a </style> tag")
   });
@@ -233004,9 +233016,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
   }
   const FRAME_LOCALE_ATTRIBUTE = "data-locale";
-  function languageAttributes(language2 = currentLanguage()) {
-    const locale = regionalLocale(language2);
-    return `lang="${escapeAttribute(language2)}" dir="${textDirection(language2)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""}${""}`;
+  const FRAME_TIME_FORMAT_ATTRIBUTE = "data-time-format";
+  function languageAttributes(language2 = currentLanguage(), timeFormat) {
+    const clock2 = timeFormat === void 0 ? null : timeFormat;
+    const locale = regionalLocale(language2, clock2);
+    return `lang="${escapeAttribute(language2)}" dir="${textDirection(language2)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""}${clock2 ? ` ${FRAME_TIME_FORMAT_ATTRIBUTE}="${clock2}"` : ""}`;
   }
   const PANEL_ROOT_ID = "inf-panel-root";
   const PANEL_CONFIG_ID = "inf-panel-config";
@@ -233017,7 +233031,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     const theme = escapeAttribute(parts.theme);
     return [
       "<!doctype html>",
-      `<html ${languageAttributes(parts.language)} data-theme="${theme}">`,
+      `<html ${languageAttributes(parts.language, parts.timeFormat)} data-theme="${theme}">`,
       "<head>",
       `<meta http-equiv="Content-Security-Policy" content="${escapeAttribute(parts.csp)}">`,
       '<meta charset="utf-8">',

@@ -24,11 +24,17 @@ var PhoneSettingsWords = (function(exports) {
     return languageFormatTag(language$1);
   }
   let computerLocale;
-  function withHourCycle(tag) {
-    return tag;
+  function withHourCycle(tag, clock2 = null) {
+    if (clock2 === null) return tag;
+    const base = tag ?? new Intl.DateTimeFormat().resolvedOptions().locale;
+    try {
+      return new Intl.Locale(base, { hourCycle: clock2 === "24h" ? "h23" : "h12" }).toString();
+    } catch {
+      return tag;
+    }
   }
-  function regionalLocale(tag = language$1) {
-    return withHourCycle(tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag));
+  function regionalLocale(tag = language$1, clock2 = null) {
+    return withHourCycle(tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag), clock2);
   }
   function usesTwentyFourHours() {
     const cycle = new Intl.DateTimeFormat(regionalLocale(), { hour: "numeric" }).resolvedOptions().hourCycle;

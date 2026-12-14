@@ -5033,7 +5033,7 @@
     <string name="settingsAutomationCard">Card: %1$s</string>
     <string name="settingsAutomationClockHere">This computer\'s clock</string>
     <string name="settingsAutomationClockThere">The clock on %1$s</string>
-    <string name="settingsAutomationDateAndTime">Date and time</string>
+    <string name="settingsAutomationDate">Date</string>
     <string name="settingsAutomationDelete">Delete</string>
     <string name="settingsAutomationDeleteForGood">Delete for good</string>
     <string name="settingsAutomationDeliveryCancelled">Cancelled</string>

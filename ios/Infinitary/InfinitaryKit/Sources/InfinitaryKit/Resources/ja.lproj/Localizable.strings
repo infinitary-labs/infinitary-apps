@@ -4275,7 +4275,7 @@
 "settingsAutomationCard" = "カード：%1$@";
 "settingsAutomationClockHere" = "このコンピューターの時計";
 "settingsAutomationClockThere" = "%1$@ の時計";
-"settingsAutomationDateAndTime" = "日付と時刻";
+"settingsAutomationDate" = "日付";
 "settingsAutomationDelete" = "削除";
 "settingsAutomationDeleteForGood" = "完全に削除";
 "settingsAutomationDeliveryCancelled" = "キャンセル済み";

@@ -4275,7 +4275,7 @@
 "settingsAutomationCard" = "Karte: %1$@";
 "settingsAutomationClockHere" = "Die Uhr dieses Computers";
 "settingsAutomationClockThere" = "Die Uhr auf %1$@";
-"settingsAutomationDateAndTime" = "Datum und Uhrzeit";
+"settingsAutomationDate" = "Datum";
 "settingsAutomationDelete" = "Löschen";
 "settingsAutomationDeleteForGood" = "Endgültig löschen";
 "settingsAutomationDeliveryCancelled" = "Zurückgenommen";

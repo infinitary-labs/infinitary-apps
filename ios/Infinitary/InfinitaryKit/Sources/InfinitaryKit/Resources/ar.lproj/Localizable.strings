@@ -4275,7 +4275,7 @@
 "settingsAutomationCard" = "بطاقة: %1$@";
 "settingsAutomationClockHere" = "ساعة هذا الحاسوب";
 "settingsAutomationClockThere" = "ساعة %1$@";
-"settingsAutomationDateAndTime" = "التاريخ والوقت";
+"settingsAutomationDate" = "التاريخ";
 "settingsAutomationDelete" = "حذف";
 "settingsAutomationDeleteForGood" = "حذف نهائي";
 "settingsAutomationDeliveryCancelled" = "أُلغيت";

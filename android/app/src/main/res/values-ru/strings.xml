@@ -5411,7 +5411,7 @@
     <string name="settingsAutomationCard">Карточка: %1$s</string>
     <string name="settingsAutomationClockHere">Часы этого компьютера</string>
     <string name="settingsAutomationClockThere">Часы компьютера %1$s</string>
-    <string name="settingsAutomationDateAndTime">Дата и время</string>
+    <string name="settingsAutomationDate">Дата</string>
     <string name="settingsAutomationDelete">Удалить</string>
     <string name="settingsAutomationDeleteForGood">Удалить насовсем</string>
     <string name="settingsAutomationDeliveryCancelled">Отменено</string>

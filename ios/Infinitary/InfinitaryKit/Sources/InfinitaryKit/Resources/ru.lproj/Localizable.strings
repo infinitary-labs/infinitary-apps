@@ -4275,7 +4275,7 @@
 "settingsAutomationCard" = "Карточка: %1$@";
 "settingsAutomationClockHere" = "Часы этого компьютера";
 "settingsAutomationClockThere" = "Часы компьютера %1$@";
-"settingsAutomationDateAndTime" = "Дата и время";
+"settingsAutomationDate" = "Дата";
 "settingsAutomationDelete" = "Удалить";
 "settingsAutomationDeleteForGood" = "Удалить насовсем";
 "settingsAutomationDeliveryCancelled" = "Отменено";

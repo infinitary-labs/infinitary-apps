@@ -4275,7 +4275,7 @@
 "settingsAutomationCard" = "Thẻ: %1$@";
 "settingsAutomationClockHere" = "Đồng hồ của máy tính này";
 "settingsAutomationClockThere" = "Đồng hồ trên %1$@";
-"settingsAutomationDateAndTime" = "Ngày và giờ";
+"settingsAutomationDate" = "Ngày";
 "settingsAutomationDelete" = "Xóa";
 "settingsAutomationDeleteForGood" = "Xóa vĩnh viễn";
 "settingsAutomationDeliveryCancelled" = "Đã hủy";

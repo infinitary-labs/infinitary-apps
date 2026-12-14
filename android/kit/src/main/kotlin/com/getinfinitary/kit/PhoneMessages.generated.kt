@@ -4469,7 +4469,7 @@ object PhoneMessages {
     fun `settingsAutomationCard`(`title`: String): String = PhoneWords.format("settingsAutomationCard", listOf(`title`))
     fun `settingsAutomationClockHere`(): String = PhoneWords.format("settingsAutomationClockHere", listOf())
     fun `settingsAutomationClockThere`(`where`: String): String = PhoneWords.format("settingsAutomationClockThere", listOf(`where`))
-    fun `settingsAutomationDateAndTime`(): String = PhoneWords.format("settingsAutomationDateAndTime", listOf())
+    fun `settingsAutomationDate`(): String = PhoneWords.format("settingsAutomationDate", listOf())
     fun `settingsAutomationDelete`(): String = PhoneWords.format("settingsAutomationDelete", listOf())
     fun `settingsAutomationDeleteForGood`(): String = PhoneWords.format("settingsAutomationDeleteForGood", listOf())
     fun `settingsAutomationDeliveryCancelled`(): String = PhoneWords.format("settingsAutomationDeliveryCancelled", listOf())

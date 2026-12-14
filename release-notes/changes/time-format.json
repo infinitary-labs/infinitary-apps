@@ -5,13 +5,17 @@
       "kind": "feature",
       "area": "settings",
       "title": "Choose a 24-hour or 12-hour clock for every time",
-      "body": "Settings, Appearance has a new Time format row: follow this computer, 24-hour or 12-hour. Your choice reaches every time Infinitary writes, including when a Weekly limits allowance resets and the times in Automation. Following the computer now also gives Weekly limits a 24-hour reset time on a computer that uses one.",
-      "noPicture": "The change is one row of three choices in Settings, Appearance and a different clock in times already shown; the row is described in the docs site page.",
+      "body": "Settings, Appearance has a new Time format row: follow this computer, 24-hour or 12-hour. Your choice reaches every time this computer writes, including when a Weekly limits allowance resets and the times in Automation, whose time fields now read and show times on that clock. Following the computer now also gives Weekly limits a 24-hour reset time on a computer that uses one. The iPhone, iPad and Android apps keep following their own device's clock.",
       "docsSite": [
         "settings"
       ],
       "provenance": {
         "origin": "change"
+      },
+      "picture": {
+        "dark": "time-format-dark.webp",
+        "light": "time-format-light.webp",
+        "alt": "Settings, Automation: a new rule named Morning round, set to every day at 09:05 on the 24-hour clock, with its next three runs written as 09:05"
       }
     }
   ],

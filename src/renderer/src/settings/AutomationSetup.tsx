@@ -615,6 +615,7 @@ function When({
         {calendar && (
           <ClockField
             aria-label={m.settingsAutomationTimeOfDay()}
+            data-automation-time
             value={form.time}
             onChange={(time) => set("time", time)}
             style={{ width: 140 }}

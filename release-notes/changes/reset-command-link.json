@@ -13,7 +13,7 @@
   "exclusions": [
     {
       "id": "repeat-test-fixtures",
-      "reason": "The remaining changes make test fixtures independent of Node paths and local account state."
+      "reason": "The remaining changes make test fixtures independent of Node paths, local account state and GNU tools on macOS, and keep the Linux runner helper compatible with the Mac's shell."
     }
   ]
 }

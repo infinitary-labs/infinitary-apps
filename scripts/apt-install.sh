@@ -61,23 +61,47 @@ tries=3
 # One apt-get update, its lines passed through. It answers apt-get's own exit
 # status, or 124 when apt printed nothing for $quiet seconds and was ended.
 refresh_lists() {
-  local lines pid line status=0
-  exec {lines}< <(exec sudo apt-get -o DPkg::Lock::Timeout=-1 update 2>&1)
+  local fifo_dir fifo pid started line="" status=0
+  fifo_dir="$(mktemp -d "${TMPDIR:-/tmp}/infinitary-apt.XXXXXXXX")" || return $?
+  fifo="$fifo_dir/lines"
+  trap 'rm -f "$fifo"; rmdir "$fifo_dir"' EXIT
+  if ! mkfifo "$fifo"; then
+    rmdir "$fifo_dir"
+    trap - EXIT
+    return 1
+  fi
+  sudo apt-get -o DPkg::Lock::Timeout=-1 update >"$fifo" 2>&1 &
   pid=$!
+  exec 9<"$fifo"
   while :; do
-    IFS= read -r -t "$quiet" -u "$lines" line || { status=$?; break; }
-    printf '%s\n' "$line"
+    started=$SECONDS
+    if IFS= read -r -t "$quiet" -u 9 line; then
+      printf '%s\n' "$line"
+    else
+      status=$?
+      # Bash 3 reports both EOF and a read timeout as 1.
+      if [ "$status" -gt 128 ] || [ "$((SECONDS - started))" -ge "$quiet" ]; then status=124; fi
+      break
+    fi
   done
-  if [ "$status" -gt 128 ]; then
+  if [ "$status" -eq 124 ]; then
     # sudo passes the signal on to apt-get, whose download methods end with it.
     sudo kill -TERM "$pid" 2>/dev/null || true
     wait "$pid" || true
-    exec {lines}<&-
+    exec 9<&-
+    rm -f "$fifo"
+    rmdir "$fifo_dir"
+    trap - EXIT
     return 124
   fi
   if [ -n "$line" ]; then printf '%s\n' "$line"; fi
-  exec {lines}<&-
-  wait "$pid"
+  exec 9<&-
+  status=0
+  wait "$pid" || status=$?
+  rm -f "$fifo"
+  rmdir "$fifo_dir"
+  trap - EXIT
+  return "$status"
 }
 
 names_a_file() {
@@ -141,8 +165,12 @@ until refresh_lists; do
     echo "apt-install: $what; starting it again (try $try of $tries)"
   fi
 done
-keep=(--no-upgrade)
+keep=--no-upgrade
 for arg in "$@"; do
-  if names_a_file "$arg"; then keep=(); fi
+  if names_a_file "$arg"; then keep=""; fi
 done
-sudo apt-get -o DPkg::Lock::Timeout=-1 install -y "${keep[@]}" "$@"
+if [ -n "$keep" ]; then
+  sudo apt-get -o DPkg::Lock::Timeout=-1 install -y --no-upgrade "$@"
+else
+  sudo apt-get -o DPkg::Lock::Timeout=-1 install -y "$@"
+fi

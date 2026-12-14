@@ -271518,6 +271518,13 @@ ${startersHtml()}`;
        */
       askId: string().optional()
     }),
+    /** A fresh audio-only delivery status; written reply lines remain independent. */
+    object({
+      type: literal("firstmate_speech"),
+      askId: string(),
+      text: string(),
+      spokenReplyId: string().optional()
+    }),
     /**
      * The Firstmate's words so far in the running model request of the turn
      * that read the captain's newest message, emote marks taken out, each

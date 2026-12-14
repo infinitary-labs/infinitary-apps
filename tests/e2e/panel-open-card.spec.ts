@@ -143,6 +143,18 @@ test.describe("a panel opens a task's cards as the task does", () => {
       await expect(row("card-withdrawn")).toHaveAttribute("data-history-state", "closed");
     });
 
+    await test.step("a call made without the captain's click opens nothing", async () => {
+      // A script's click carries no user activation, so the panel's openCard call reaches the real gate and is refused.
+      const shownBefore = await page.locator(SHOWN_ENTRY).getAttribute("data-stage-entry-id");
+      await row("card-chosen").dispatchEvent("click");
+      await expect(rail.locator("[data-history-said]")).toHaveText("card-chosen refused");
+      await expect(past("card-chosen")).toHaveCount(0);
+      await expect(page.locator(SHOWN_ENTRY)).toHaveAttribute(
+        "data-stage-entry-id",
+        shownBefore ?? "",
+      );
+    });
+
     await test.step("an answered card opens as its read-only past card, with the choice marked", async () => {
       // e2e-frame-actions: native -- This journey proves a real pointer in the panel opens the card.
       await row("card-chosen").click();

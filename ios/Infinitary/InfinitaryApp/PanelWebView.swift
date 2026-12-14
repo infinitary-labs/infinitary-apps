@@ -35,7 +35,7 @@ import SwiftUI
     /// The page's card actions (`cards.emit`, `cards.close`, `cards.open`, `card.keep`), answered by the panels model.
     var onCards: ((PhoneJSON) throws(PhoneRequestError) -> PhoneJSON)?
     /// The page's pointing at a task or a card, answered by the panels model with whether it happened.
-    var onPoint: ((PhoneJSON) -> Bool)?
+    var onPoint: ((PhoneJSON) async -> Bool)?
     /// The file the page's `files.show` reads and the system viewer shows (docs/ios.md, "Files a panel shows"): its read
     /// stops and its copy goes with this page.
     let files = PhoneCardFileOpening()
@@ -345,7 +345,7 @@ import SwiftUI
             catch { replyHandler(nil, error.words); return }
             replyHandler((try? answer.foundation) ?? NSNull(), nil)
         case "point":
-            replyHandler(onPoint?(payload) ?? false, nil)
+            Task { replyHandler(await onPoint?(payload) ?? false, nil) }
         case "files":
             // The page asks only after the captain's own tap; native code reads the file, so no byte reaches the page.
             guard payload["op"].text == "show", let id = payload["id"].text, panel.filesSource == "yours", panel.server != nil else {

@@ -299,9 +299,10 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
     }
 
     /**
-     * A page's pointing, from the captain's own tap in it: a task opens its record; a waiting card comes forward on Home;
-     * words start the message on Home, unsent; Settings opens at a section the phone has. Each names something the phone
-     * holds, or does nothing.
+     * A page's pointing, from the captain's own tap in it: a task opens its record; a waiting card comes forward on Home,
+     * and a task's own open card, put aside or not, comes forward as its record's Cards row brings it; words start the
+     * message on Home, unsent; Settings opens at a section the phone has. Each names something the phone holds, or does
+     * nothing.
      */
     private fun point(payload: JsonElement): Boolean = when (payload["op"].text) {
         "draft" -> {
@@ -320,6 +321,18 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
         "card" -> {
             val id = payload["cardId"].text
             if (id == null || session.cards.value.none { it.id == id && !it.isPast }) false else { session.show(id); true }
+        }
+        "openCard" -> {
+            val taskId = payload["taskId"].text
+            val board = session.taskBoard.value
+            // A card the phone holds names its task. Past cards do not reach Home on Android yet, so a closed one answers false.
+            val card = session.cards.value.firstOrNull { it.id == payload["cardId"].text && !it.isPast && it.taskId == taskId }
+            if (taskId == null || card == null || board == null || (board.tasks.none { it.id == taskId } && board.closedLeftOut == null)) false
+            else {
+                if (card.minimized) scope.launch { attempt { session.bringBack(card.id) } }
+                session.show(card.id)
+                true
+            }
         }
         else -> false
     }

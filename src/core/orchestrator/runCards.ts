@@ -137,8 +137,8 @@ export type RunCardsHost = {
   task(id: string): TaskRecord | undefined;
   /** The run a task's work came from and when that was kept, in one read (`TaskCapture.automationRunKept`). */
   runOf(taskId: string): { run: AutomationOrigin; at: number } | undefined;
-  /** Whether a captain's validation question is this card (`LiveValidation`): it keeps its own card. */
-  validationCard(task: TaskRecord, cardId: string): boolean;
+  /** Whether a captain's validation question is this card's shown offer (`LiveValidation`): it keeps its own card. */
+  validationCard(task: TaskRecord, card: Pick<Card, "id" | "offerId">): boolean;
   put(card: Card, options: { revise?: boolean }): void;
   takeDown(id: string, resolution: string): void;
 };
@@ -266,7 +266,7 @@ export class RunCards {
       const card = this.host.shown(open.id);
       if (!card || !takesRow(card, task)) continue;
       const kept = this.host.runOf(task.id);
-      if (!kept || this.host.validationCard(task, card.id)) continue;
+      if (!kept || this.host.validationCard(task, card)) continue;
       const fired = kept.run.run !== undefined ? this.firedAt?.(kept.run.run) : undefined;
       const row = { card, task, run: kept.run, at: fired ?? kept.at };
       // A card whose row alone would pass what a card may hold or send keeps its own card.

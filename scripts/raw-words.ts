@@ -559,6 +559,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/cardService.ts": 3,
   "src/core/orchestrator/cardSignOff.ts": 9,
   "src/core/orchestrator/cardThreads.ts": 40,
+  "src/core/orchestrator/cardValidationClicks.ts": 1,
   "src/core/orchestrator/cardWriteAsks.ts": 1,
   "src/core/orchestrator/changeChecks.ts": 22,
   "src/core/orchestrator/changeContext.ts": 13,

@@ -58,6 +58,7 @@ import {
   type ThreadActivity,
   type ThreadOwed,
 } from "./cardThreads";
+import { replacementAwaitsBehind } from "./cardValidationClicks";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
 import { HostCardStack } from "./hostCardStack";
 import { withHostAnswerer } from "./hostCards";
@@ -194,9 +195,23 @@ export class CardService {
       get: (id) => this.cards.get(id),
       task: (id) => host.tasks.get(id),
       runOf: (taskId) => host.tasks.capture.automationRunKept(taskId),
-      validationCard: (task, cardId) =>
-        task.delivery?.liveValidation?.permissions.some((item) => item.decision?.card === cardId) ??
-        false,
+      validationCard: (task, card) => {
+        // An ask bound to the shown or the saved offer makes the card a
+        // question, in whatever state the ask reached: the row already
+        // carries the shown offer, so the saved record is what sees a plain
+        // revision's ask, and the click door refuses its offers' clicks even
+        // once expired - a row whose send it would refuse must not be drawn
+        // sendable. An ask left on an offer that has left both the stage and
+        // the saved record holds no row.
+        const saved = this.cards.get(card.id);
+        return (
+          task.delivery?.liveValidation?.permissions.some(
+            (item) =>
+              item.decision?.card === card.id &&
+              (item.decision.offer === card.offerId || item.decision.offer === saved?.offerId),
+          ) ?? false
+        );
+      },
       put: (card, options) => this.put(card, options),
       takeDown: (id, reason) => this.takeDown(id, reason),
     });
@@ -469,6 +484,20 @@ export class CardService {
     if (card.taskId && this.answerNoteForTask(card.taskId)?.id === card.id) {
       this.finishAnswer(card.taskId, submission);
       return "done";
+    }
+    const saved = this.cards.get(card.id);
+    if (
+      replacementAwaitsBehind(card.id, { shown: card.offerId, saved: saved?.offerId }, [
+        card.taskId ? this.host.tasks.get(card.taskId)?.delivery : undefined,
+        saved?.taskId ? this.host.tasks.get(saved.taskId)?.delivery : undefined,
+      ])
+    ) {
+      // Got it on a retired note is a closing choice too: while the saved
+      // revision carries a live question, closing by id would drop it
+      // unheard, so the press brings that question to the stage instead of
+      // recording anything.
+      this.showOpenCard(card.id);
+      return undefined;
     }
     this.readNote(card, NOTE_GOT_IT_LABEL, submission, true);
     return "got-it";

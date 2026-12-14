@@ -248308,7 +248308,9 @@ ${startersHtml()}`;
       card: string(),
       offer: string(),
       action: string(),
-      lifecycle: string().optional()
+      lifecycle: string().optional(),
+      /** The rows the offer was asked with: a checklist's own row list, kept on every row's binding. */
+      rows: array(string()).optional()
     }).optional(),
     answer: object({ at: number(), action: string(), label: string() }).optional(),
     outcome: words$1.optional(),

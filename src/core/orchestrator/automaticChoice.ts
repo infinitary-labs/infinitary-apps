@@ -38,15 +38,35 @@ export type AutomaticChoiceFacts = {
  */
 export function cardConsents(
   delivery: TaskRecord["delivery"] | undefined,
-  cardId: string,
+  card: Pick<Card, "id" | "offerId">,
+  /**
+   * The same card's other offer while one waits unshown: the saved revision
+   * behind a read of the stage's card, or the shown offer behind a read of
+   * the record's. Either one's ask holds the card for the captain's click.
+   * Its delivery is the one its own card revision carried: a first mate's
+   * revision can move the card to another task while the earlier offer is
+   * still shown, and that offer's ask lives in the task it was asked on.
+   */
+  other?: { card: Pick<Card, "offerId">; delivery?: TaskRecord["delivery"] },
 ): Pick<AutomaticChoiceFacts, "allowance" | "validationDecision"> {
-  return {
-    allowance: Boolean(delivery?.allowanceOffers?.some((offer) => offer.card === cardId)),
-    validationDecision: Boolean(
-      delivery?.liveValidation?.permissions.some(
-        (permission) => permission.state === "requested" && permission.decision?.card === cardId,
+  const askingOn = (d: TaskRecord["delivery"] | undefined, offer: string | undefined) =>
+    Boolean(
+      d?.liveValidation?.permissions.some(
+        (permission) =>
+          permission.state === "requested" &&
+          permission.decision?.card === card.id &&
+          permission.decision.offer === offer,
       ),
-    ),
+    );
+  return {
+    allowance: Boolean(delivery?.allowanceOffers?.some((offer) => offer.card === card.id)),
+    // The consent is an ask bound to either offer on its own task: a re-ask
+    // saved behind the shown offer holds the card just as the shown one
+    // does, while an ask left on an offer both have replaced answers
+    // nowhere and holds no card back.
+    validationDecision:
+      askingOn(delivery, card.offerId) ||
+      (other !== undefined && askingOn(other.delivery ?? delivery, other.card.offerId)),
   };
 }
 

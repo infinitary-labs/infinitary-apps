@@ -913,14 +913,7 @@ describe("INF-1824: one approval per check and one card for a version's gaps", (
     at = head,
     ticked?: string[],
   ) {
-    let bound = state;
-    for (const request of requests)
-      bound = recordValidation(
-        bound,
-        { kind: "decision", request, card, action: "accept" },
-        { ...ctx, head: at, decision: { offer: `${card}-offer` } },
-      );
-    return decideValidation(bound, {
+    return decideValidation(bind(state, card, `${card}-offer`, requests, at), {
       card,
       offer: `${card}-offer`,
       action: "accept",
@@ -929,6 +922,24 @@ describe("INF-1824: one approval per check and one card for a version's gaps", (
       at: 5,
       ...(ticked ? { ticked } : {}),
     });
+  }
+  // The same card at one of its own offers: a revision shows a new offer, as
+  // the host's own binding does (`validationQuestion`'s record).
+  function bind(
+    state: LiveValidation,
+    card: string,
+    offer: string,
+    requests: string[],
+    at = head,
+  ): LiveValidation {
+    let bound = state;
+    for (const request of requests)
+      bound = recordValidation(
+        bound,
+        { kind: "decision", request, card, action: "accept" },
+        { ...ctx, head: at, decision: { offer } },
+      );
+    return bound;
   }
   const answeredCards = (state: LiveValidation) =>
     new Set(state.permissions.flatMap((item) => (item.answer ? [item.decision?.card] : []))).size;

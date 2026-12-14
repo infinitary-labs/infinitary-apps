@@ -34,6 +34,7 @@ import { waitingCardWords } from "./idleWakes";
 import type { PutOffs } from "./putOffs";
 import { revisionLineWords } from "./revisionLine";
 import { emittedSettleFacts, settleFactsTargetOf } from "./settleCardFacts";
+import { retiredQuestionOffer } from "./validationQuestion";
 
 /**
  * A card an agent emits (docs/card-threads.md): the first mate's through its
@@ -658,14 +659,41 @@ export class CardEmits {
    * left as a note while its crewmate asks again, and the app tells that
    * crewmate to revise the same card. The captain closing that note is not
    * their read of a finished answer, so the renewed question may come back
-   * under its id. It is that note while the newest request bound to the card
-   * expired with no answer (`TaskDeliveries.expireValidationDecision`).
+   * under its id. It is that note when the card's own offer history shows
+   * the host retiring an expired unanswered binding on it: the note the
+   * captain's closing interaction named, following the question's own offer
+   * (`TaskDeliveries.expireValidationDecision`).
    */
   private renewingValidationQuestion(past: PastCard): boolean {
-    if (!past.taskId) return false;
-    const permissions = this.host.tasks.get(past.taskId)?.delivery?.liveValidation?.permissions;
-    const newest = permissions?.findLast((item) => item.decision?.card === past.id);
-    return newest?.state === "expired" && newest.answer === undefined;
+    // The note the captain dismissed renews only the ask the host retired on
+    // that card, and neither the order requests were created in nor which
+    // binding wrote last says it - a later request can be recorded before an
+    // earlier one is shown, and a newer question can wait saved behind the
+    // note. The card's own offer history says it, read from the offer the
+    // closing interaction named: a host retirement note following a
+    // question's offer, read structurally so a note whose pictures the
+    // closing row measured still renews.
+    const observations = this.host.cardStore.observations(past.id);
+    const retired = retiredQuestionOffer(observations);
+    if (retired === undefined) return false;
+    // The binding is read on the task the retired offer recorded for itself:
+    // a first mate's revision can re-point the card at another task while
+    // the note is what the captain sees, and the old task's expired ask
+    // lives where it was asked, not on the moved card's own row.
+    const owner = observations.find(
+      (entry) => entry.kind === "offer" && entry.id === retired,
+    )?.taskId;
+    if (!owner) return false;
+    const expired =
+      this.host.tasks
+        .get(owner)
+        ?.delivery?.liveValidation?.permissions.filter(
+          (item) =>
+            item.state === "expired" &&
+            item.answer === undefined &&
+            item.decision?.card === past.id,
+        ) ?? [];
+    return expired.some((item) => item.decision?.offer === retired);
   }
 
   /**

@@ -67,6 +67,11 @@ import {
   placedNotes,
   withoutCarried,
 } from "./cardSubmissionValue";
+import {
+  recordStaleValidationRefusal,
+  replacementAwaitsBehind,
+  validationAskHoldsCard,
+} from "./cardValidationClicks";
 import { CardWriteAsks, type TakenCard } from "./cardWriteAsks";
 import { recordMergeClick } from "./carefulRepair";
 import type { CrewCore } from "./crewCore";
@@ -81,6 +86,7 @@ import { reviewHistory } from "./reviewHistory";
 import { decliningAction, parseRunCardArg, rowOwnAnswers } from "./runCards";
 import { holdsMerge, type MergeBehind } from "./settleCardFacts";
 import { askedUnderCardLine } from "./threadWords";
+import { shownValidationRows } from "./validationQuestion";
 import type { TypedWake } from "./wakes";
 
 /** Typed refusal lets non-UI consumers retain the open card rather than accept it. */
@@ -737,22 +743,60 @@ export class CardActions {
             approve?.();
           }
         : approve;
+    // A validation question is what the card asks on the offer a click can
+    // answer: the shown one. A binding left on an offer the card has
+    // replaced answers nothing and never makes a plain decision card strict.
     const validationDecision = associated?.delivery?.liveValidation?.permissions.some(
-      (item) => item.state === "requested" && item.decision?.card === card.id,
+      (item) =>
+        item.state === "requested" &&
+        item.decision?.card === card.id &&
+        item.decision.offer === card.offerId,
     );
+    const gesture = submission === undefined ? undefined : gestureSchema.safeParse(submission);
+    // The offer the captain clicked from: what the stage showed them, which
+    // a newer saved write may already have replaced.
+    const clickedOffer = gesture?.success ? gesture.data.offerId : undefined;
+    // A card that asks a validation question on any offer in play - the one
+    // it shows, the saved revision waiting behind it, or the older offer a
+    // stale click still names - answers nothing from a click that misses the
+    // live ask. A re-ask moves its binding to the saved revision while the
+    // stage keeps showing the question, and resolving the card by id then
+    // would close the newer question unheard; an expired ask holds its place
+    // for the same reason. Each offer is asked on the task its own card
+    // revision carried: a first mate's revision can move the card to another
+    // task while the earlier offer is still what the stage shows. And the
+    // refusal stands for a body's script as for the footer: a frame action
+    // is no answer to the question, and passing it through would resolve
+    // the card by id and close the live ask unheard.
+    const shownDelivery = card.taskId
+      ? this.core.options.tasks.get(card.taskId)?.delivery
+      : undefined;
+    const savedCard = this.core.cards.get(card.id);
+    const savedDelivery = savedCard?.taskId
+      ? this.core.options.tasks.get(savedCard.taskId)?.delivery
+      : undefined;
+    if (
+      replacementAwaitsBehind(card.id, { shown: card.offerId, saved: savedCard?.offerId }, [
+        shownDelivery,
+        savedDelivery,
+        associated?.delivery,
+      ]) ||
+      (!validationDecision &&
+        validationAskHoldsCard(
+          card.id,
+          { shown: card.offerId, saved: savedCard?.offerId, clicked: clickedOffer },
+          [shownDelivery, savedDelivery, associated?.delivery],
+        ))
+    ) {
+      // A closing choice - the acceptance, a Decline, any ordinary footer
+      // action - made from an offer whose own ask can no longer land while a
+      // distinct question waits on the saved offer resolves the card by id
+      // and closes that replacement unheard; it records nothing and brings
+      // the replacement to the stage.
+      this.core.cards.showOpenCard(card.id);
+      throw new CardChoiceUnavailableError("action-changed");
+    }
     if (validationDecision) {
-      if (
-        !associated?.delivery?.liveValidation?.permissions.some(
-          (item) =>
-            item.state === "requested" &&
-            item.decision?.card === card.id &&
-            item.decision.offer === card.offerId,
-        )
-      ) {
-        this.core.cards.showOpenCard(card.id);
-        throw new CardChoiceUnavailableError("action-changed");
-      }
-      const gesture = submission === undefined ? undefined : gestureSchema.safeParse(submission);
       if (
         source !== "chrome" ||
         (gesture &&
@@ -766,6 +810,9 @@ export class CardActions {
       }
       // INF-4497 finding 3: approving a checklist with no row ticked accepts
       // nothing, so it is refused and records no decision; the card stays.
+      // The checklist is the offer's own rows - what its bindings recorded
+      // when the host bound them, else the rows its shown checklist drew -
+      // never what a newer revision's re-ask left behind.
       if (
         associated?.delivery?.liveValidation &&
         card.offerId &&
@@ -773,6 +820,7 @@ export class CardActions {
           card: card.id,
           offer: card.offerId,
           action: actionId,
+          rows: shownValidationRows(card.body),
           ticked: answers?.find((answer) => answer.name === VALIDATION_GAPS_FIELD)?.values ?? [],
         })
       ) {
@@ -939,6 +987,7 @@ export class CardActions {
               label: chosen.label,
               words: choiceWords(chosen.label, card.title, anythingElseOf(answers)),
               head: associated?.delivery?.validationHead ?? "",
+              rows: shownValidationRows(card.body),
               ticked:
                 answers?.find((answer) => answer.name === VALIDATION_GAPS_FIELD)?.values ?? [],
             });
@@ -971,41 +1020,8 @@ export class CardActions {
         },
       );
     } catch (error) {
-      if (!(error instanceof StaleValidationDecisionError) || !card.taskId || !card.offerId)
-        throw error;
-      this.core.options.tasks.delivery.expireValidationDecision(
-        card.taskId,
-        card.id,
-        card.offerId,
-        error.message,
-      );
-      this.core.cards.put({
-        ...card,
-        actions: [],
-        title: "This validation question needs a new answer",
-        body: `<p>This question changed, so I accepted no answer.</p><p>The crewmate must ask about the current validation facts.</p>${card.body}`,
-      });
-      this.core.cards.showOpenCard(card.id);
-      // The app's own notice (INF-765): the captain's click was refused, so
-      // it is neither his answer nor the first mate's steer, and it reopens
-      // no cap either would.
-      void this.core.steer
-        .steerInternal(
-          card.taskId,
-          {
-            facts: {
-              kind: "validation-question-stale",
-              card: card.id,
-              reason: error.message,
-              ...(card.author === "firstmate" ? { firstmateCard: true as const } : {}),
-            },
-          },
-          { ...SUPERVISOR_STEER, cardId: card.id },
-        )
-        .catch((caught: unknown) => {
-          console.warn("[crew] stale validation notice not delivered:", caught);
-        });
-      throw new CardChoiceUnavailableError("action-changed");
+      if (!(error instanceof StaleValidationDecisionError)) throw error;
+      this.refuseStaleValidation(card, error);
     }
     // The yes waits on the crewmate's lane ahead of the choice, as the
     // whole list it now reads; a yes to a check joins that list (INF-4446).
@@ -1293,6 +1309,16 @@ export class CardActions {
       .liveWaiters(taskId)
       .filter((task) => task.delivery?.captainAction)
       .map((task) => ({ key: task.key || task.id, title: task.title }));
+  }
+
+  /**
+   * A click that came too late for its validation question: the door
+   * records the refusal on the offer the click was made on, and the window
+   * hears that the card changed (INF-765).
+   */
+  private refuseStaleValidation(card: Card, error: StaleValidationDecisionError): never {
+    recordStaleValidationRefusal(this.core, card, error);
+    throw new CardChoiceUnavailableError("action-changed");
   }
 
   private gapsDecidedNotice(taskId: string, cardId: string): void {

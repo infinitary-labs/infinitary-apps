@@ -50,6 +50,10 @@ export class CardDecisionActions {
     // setting decides it, its override included.
     const reviewed = reviewedTaskOf(card, tasks);
     const setting = tasks.decisionCardsOf((reviewed && tasks.get(reviewed)) || record);
+    // The saved revision is judged on the task its own record carries: a
+    // first mate's revision can move the card to another task while this
+    // shown offer is still what the stage shows.
+    const saved = this.core.cards.get(card.id);
     return {
       setting,
       task: {
@@ -58,7 +62,13 @@ export class CardDecisionActions {
         repoKind: record.repoId ? this.core.options.repos.get(record.repoId)?.kind : undefined,
         unsafeDataReader: record.shape?.unsafe_data_reader === true,
       },
-      ...cardConsents(record.delivery, card.id),
+      ...cardConsents(
+        record.delivery,
+        card,
+        saved
+          ? { card: saved, delivery: saved.taskId ? tasks.get(saved.taskId)?.delivery : undefined }
+          : undefined,
+      ),
     };
   }
 

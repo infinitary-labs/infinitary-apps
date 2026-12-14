@@ -389,10 +389,21 @@ export class CardThreads {
       : undefined;
   }
 
-  /** Whether the card's task keeps a consent on it outside its actions (`cardConsents`). */
+  /**
+   * Whether the card's task keeps a consent on it outside its actions
+   * (`cardConsents`): an ask bound to the card's shown or its saved offer
+   * holds it, so a plain revision waiting behind a shown question never
+   * lets an author settle that visible consent by replying.
+   */
   private consentOn(card: Card): boolean {
-    const record = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
-    const { allowance, validationDecision } = cardConsents(record?.delivery, card.id);
+    const deliveryOf = (taskId: string | undefined) =>
+      taskId ? this.host.tasks.get(taskId)?.delivery : undefined;
+    const shown = this.stack.shown(card.id);
+    const { allowance, validationDecision } = cardConsents(
+      deliveryOf(card.taskId),
+      card,
+      shown ? { card: shown, delivery: deliveryOf(shown.taskId) } : undefined,
+    );
     return allowance || validationDecision;
   }
 

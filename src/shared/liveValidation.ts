@@ -327,6 +327,8 @@ export const validationPermissionSchema = z.object({
       offer: z.string(),
       action: z.string(),
       lifecycle: z.string().optional(),
+      /** The rows the offer was asked with: a checklist's own row list, kept on every row's binding. */
+      rows: z.array(z.string()).optional(),
     })
     .optional(),
   answer: z.object({ at: z.number(), action: z.string(), label: z.string() }).optional(),

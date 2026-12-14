@@ -160,7 +160,7 @@ export function recordValidation(
       stateRevision?: number;
       effects: string[];
     };
-    decision?: { offer: string; lifecycle?: string };
+    decision?: { offer: string; lifecycle?: string; rows?: string[] };
     /** Current directions, standing override and kept yeses for this task. */
     allowances?: readonly (ValidationAllowance & Pick<CaptainAllowance, "words">)[];
     /** The task's project and branch now, which a publication approval is tied to. */
@@ -490,12 +490,18 @@ export function recordValidation(
       )
         fail("Bind an open decision to a current unanswered request.");
       // INF-1824: gaps of one version share one checklist card; any other
-      // request keeps its own decision.
+      // request keeps its own decision. One decision is the exact card offer
+      // the captain clicks (`decideValidation` counts a click only on the card
+      // and offer it was made on), so a binding left on an offer the card has
+      // since replaced answers nothing: it holds no other request's binding,
+      // whatever version that ask was made at.
+      const offer = context.decision.offer;
       const shared = state.permissions.filter(
         (other) =>
           other !== permission &&
           other.state === "requested" &&
-          other.decision?.card === input.card,
+          other.decision?.card === input.card &&
+          other.decision.offer === offer,
       );
       if (
         shared.length &&
@@ -633,13 +639,40 @@ function carryObservation(
 export class StaleValidationDecisionError extends Error {}
 
 /**
+ * The rows a shown offer was asked with: the host-recorded `rows` its own
+ * bindings carry (the binder wrote them when it bound the requests), else
+ * the rows the host drew on the shown body (`rows`, which is all an offer
+ * saved before rows were recorded carries), else the remaining bindings,
+ * which for an offer nothing has staged away from are exactly its rows.
+ */
+function shownRows(
+  asked: readonly ValidationPermission[],
+  drawn?: readonly string[],
+): readonly string[] {
+  const recorded = asked.find((permission) => permission.decision?.rows?.length)?.decision?.rows;
+  return recorded ?? (drawn?.length ? drawn : asked.map((permission) => permission.request.id));
+}
+
+/**
  * INF-4497 finding 3: whether a click is the approval of a checklist of
  * several gaps with none of its rows ticked. Such a click accepts nothing,
- * so the card refuses it rather than recording every gap declined.
+ * so the card refuses it rather than recording every gap declined. The
+ * checklist is the rows the shown offer was asked with - the host-recorded
+ * `rows` on the offer's own bindings, else the rows the host drew on the
+ * shown body (`shownValidationRows`), never how many bindings a newer
+ * revision left on this offer: a revision that re-asks part of the checklist
+ * moves those bindings away, and the row still shown stayed unticked.
  */
 export function checklistApprovesNothing(
   state: LiveValidation,
-  input: { card: string; offer: string; action: string; ticked: readonly string[] },
+  input: {
+    card: string;
+    offer: string;
+    action: string;
+    ticked: readonly string[];
+    /** The rows the shown offer carried, read off its host-drawn checklist. */
+    rows?: readonly string[];
+  },
 ): boolean {
   const asked = state.permissions.filter(
     (permission) =>
@@ -647,8 +680,9 @@ export function checklistApprovesNothing(
       permission.decision?.card === input.card &&
       permission.decision.offer === input.offer,
   );
+  const shown = shownRows(asked, input.rows);
   return (
-    asked.length > 1 &&
+    shown.length > 1 &&
     asked.some((permission) => permission.decision?.action === input.action) &&
     !asked.some((permission) => input.ticked.includes(permission.request.id))
   );
@@ -666,6 +700,8 @@ export function decideValidation(
     head: string;
     /** INF-1824: the rows ticked on a checklist of several gaps; the rest stay held. */
     ticked?: readonly string[];
+    /** The rows the shown offer carried, read off its host-drawn checklist. */
+    rows?: readonly string[];
   },
 ): LiveValidation {
   const next = structuredClone(state);
@@ -675,7 +711,9 @@ export function decideValidation(
       permission.decision?.card === input.card &&
       permission.decision.offer === input.offer,
   );
-  const checklist = asked.length > 1;
+  // The checklist is what the shown offer was asked with, which a newer
+  // revision's bindings may have trimmed without the shown card changing.
+  const checklist = shownRows(asked, input.rows).length > 1;
   for (const permission of asked) {
     const accepting =
       permission.decision?.action === input.action &&

@@ -716,6 +716,7 @@ export class CrewmateCards {
               asks: stackAsks(this.host.cards),
               owns: (other) => other.startsWith(crewmateCardId(task.id, "")),
             },
+            { state: current.delivery?.liveValidation, head },
           );
           let state = current.delivery?.liveValidation;
           for (const request of requests)
@@ -917,6 +918,7 @@ export class CrewmateCards {
             ),
             shown.actions.find((action) => action.id === input.validationDecision?.action)?.label ??
               input.validationDecision.action,
+            task.id,
           )
         : "") +
       (input.standing ? standingStrip(input.standing.covers) : "") +
@@ -995,7 +997,8 @@ export class CrewmateCards {
       if (input.validationDecision) {
         const offered = this.host.cards.get(id);
         if (!offered?.offerId) throw new Error("The validation decision has no kept offer.");
-        for (const request of validationRequestsOf(input.validationDecision))
+        const asked = validationRequestsOf(input.validationDecision);
+        for (const request of asked)
           this.options.tasks.delivery.recordLiveValidation(
             task.id,
             {
@@ -1015,6 +1018,10 @@ export class CrewmateCards {
               decision: {
                 offer: offered.offerId,
                 ...(offered.lifecycleId ? { lifecycle: offered.lifecycleId } : {}),
+                // The rows this very offer asks with, on every row's binding:
+                // a later re-ask moves a binding away, and the shown card's
+                // checklist must still be judged by the rows it went up with.
+                rows: asked,
               },
             },
           );

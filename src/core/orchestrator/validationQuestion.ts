@@ -1,5 +1,14 @@
-import { type Card, mergeEffectOf, requestWriteEffectOf, settleEffectOf } from "@shared/cards";
 import {
+  type Card,
+  type CardObservation,
+  mergeEffectOf,
+  requestWriteEffectOf,
+  settleEffectOf,
+} from "@shared/cards";
+import {
+  changedShownCheck,
+  type LiveValidation,
+  sameScenario,
   standingGap,
   VALIDATION_GAPS_FIELD,
   type ValidationPermission,
@@ -7,7 +16,10 @@ import {
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import type { EmittedCardInput } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
-import { recordValidation as checkValidationTransition } from "../tasks/liveValidation";
+import {
+  recordValidation as checkValidationTransition,
+  validationEffectClearance,
+} from "../tasks/liveValidation";
 import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 
@@ -20,18 +32,129 @@ export type ValidationBinding = { request: string; action: string; gaps?: string
  */
 export type ShownQuestion = {
   id: string | undefined;
-  asks: (cardId: string, action: string) => boolean;
+  /**
+   * Whether the card is still up asking with its bound action on the very
+   * offer the request was bound to: a card the author revised shows a new
+   * question, and the ask left on the offer it replaced lives on no card.
+   */
+  asks: (cardId: string, action: string, offer: string) => boolean;
   /** Whether a card is the asker's own, which it may revise or close. */
   owns: (cardId: string) => boolean;
 };
 
-/** Whether a card on the stack still offers an action. */
-export function stackAsks(cards: { get(id: string): Card | undefined }): ShownQuestion["asks"] {
-  return (cardId, action) => cards.get(cardId)?.actions.some((item) => item.id === action) ?? false;
+/**
+ * Whether a card on the stack still offers an action on an offer: the
+ * displayed offer answers - that is what the captain sees and clicks - and a
+ * saved revision that is not shown yet keeps its ask reserved until it is
+ * shown or written again, so a question in the stage's waiting room is not
+ * asked twice (`docs/card-evidence.md`, the shown version).
+ */
+export function stackAsks(cards: {
+  get(id: string): Card | undefined;
+  shown(id: string): Card | undefined;
+}): ShownQuestion["asks"] {
+  return (cardId, action, offer) => {
+    const asksOn = (card: Card | undefined) =>
+      card?.offerId === offer && (card.actions.some((item) => item.id === action) ?? false);
+    return asksOn(cards.shown(cardId)) || asksOn(cards.get(cardId));
+  };
+}
+
+/**
+ * The tasks whose offers a card may hold: its shown revision and its saved
+ * revision can carry different tasks - a reply-held card shows one task's
+ * offer while its saved revision asks another task's live question - so the
+ * authoring guard judges each offer against its own task, never one owner.
+ */
+export function heldAskOwners(
+  cards: {
+    shown(id: string): { taskId?: string } | undefined;
+    get(id: string): { taskId?: string } | undefined;
+  },
+  cardId: string,
+): string[] {
+  return [...new Set([cards.shown(cardId)?.taskId, cards.get(cardId)?.taskId])].filter(
+    (id): id is string => id !== undefined,
+  );
 }
 
 export function validationRequestsOf(binding: { request: string; gaps?: string[] }): string[] {
   return [binding.request, ...(binding.gaps ?? [])];
+}
+
+/**
+ * The request rows the shown offer carries: the checkbox rows the host drew
+ * for a checklist (`validationRequestStrip`), which author markup cannot
+ * carry - a card body naming the gaps field is refused at the bind - so
+ * these rows are a host fact even on an offer saved before decisions
+ * recorded them. Undefined for an offer that showed no checklist.
+ */
+export function shownValidationRows(body: string): string[] | undefined {
+  const rows: string[] = [];
+  // i18n-exempt: a pattern read by the regex engine, never shown to anyone
+  for (const row of body.matchAll(
+    new RegExp(`name="${VALIDATION_GAPS_FIELD}" value="([^"]+)"`, "g"),
+  ))
+    rows.push(row[1]!);
+  const unique = [...new Set(rows)];
+  return unique.length ? unique : undefined;
+}
+
+/**
+ * The offer a host retirement note replaced on a now-closed card's own
+ * history, starting from the offer the captain's closing interaction named:
+ * Got it records the note that was displayed, even while a newer question
+ * waits saved behind it, so the newest stored offer is not what the captain
+ * dismissed. A retirement is the host storing the note (`basis: "put"`) with
+ * the buttons of the question it just preceded taken off, and only these
+ * structural facts decide it: the closing row's body grows measured picture
+ * sizes that the stored offers never carry (`CardStore.past`), so a note's
+ * shown words are no key to what it retired (`renewingValidationQuestion`).
+ */
+export function retiredQuestionOffer(observations: readonly CardObservation[]): string | undefined {
+  const closing = observations.findLast((entry) => entry.kind === "action" && entry.payload.closes);
+  if (!closing || closing.offerId === null) return undefined;
+  const dismissed = closing.offerId;
+  const offers = observations.flatMap((entry) =>
+    entry.kind === "offer" && entry.lifecycleId === closing.lifecycleId ? [entry] : [],
+  );
+  const at = offers.findIndex((offer) => offer.id === dismissed);
+  if (at < 1) return undefined;
+  const note = offers[at]!;
+  const question = offers[at - 1]!;
+  if (note.payload.basis !== "put" || note.payload.actions.length > 0) return undefined;
+  if (question.payload.actions.length === 0) return undefined;
+  return question.id;
+}
+
+/**
+ * Whether the click door would still take a yes on this offer's ask: the
+ * same refusals `decideValidation` makes before recording one, so an ask
+ * the click could never land - a moved effect version, a scenario that
+ * moved, a review that no longer clears its effect, a gap that no longer
+ * stands - reads as replaced here too, and a replacement of it is not a
+ * second live question. Nothing is approved here.
+ */
+function askStillAnswerable(
+  state: LiveValidation,
+  held: ValidationPermission,
+  head: string,
+): boolean {
+  const scenario = state.scenarios.find((item) => item.id === held.request.scenario);
+  if (!scenario) return false;
+  if (
+    held.request.kind === "check"
+      ? changedShownCheck(held.scenario, scenario).length > 0
+      : !sameScenario(held.scenario, scenario)
+  )
+    return false;
+  if (held.request.kind === "gap") return standingGap(state, held);
+  if (held.request.kind === "effect")
+    return (
+      held.request.head === head &&
+      (held.request.preChange || !!validationEffectClearance(state, head, held.request))
+    );
+  return true;
 }
 
 /** The task's recorded requests a binding names, in its order; refused when one is not on that task. */
@@ -59,6 +182,15 @@ export function refuseValidationBinding(
   binding: ValidationBinding,
   permissions: readonly ValidationPermission[],
   shown: ShownQuestion,
+  /** The task's whole validation record and the version the emit is asked at. */
+  task: { state: LiveValidation | undefined; head: string },
+  /**
+   * The records of the tasks whose offers a card can hold - the shown and
+   * the saved revision may belong to different tasks: request ids are
+   * task-local, so each earlier task's standing ask is a different question,
+   * and answering the new one on this card would close it unheard.
+   */
+  previous?: readonly { state: LiveValidation; head: string }[],
 ): void {
   if (
     card.actions.some(
@@ -83,10 +215,45 @@ export function refuseValidationBinding(
     const decision = permissions.find(
       (item) => item.request.id === id && item.state === "requested",
     )?.decision;
-    if (decision && decision.card !== shown.id && shown.asks(decision.card, decision.action))
+    if (
+      decision &&
+      decision.card !== shown.id &&
+      shown.asks(decision.card, decision.action, decision.offer)
+    )
       throw new Error(
         `Card refused: ${id} is already asked on card ${decision.card}, which is still up, and the captain answers it there.${shown.owns(decision.card) ? " That card is yours: revise it, or close it and ask the gap here." : ""}`,
       );
+  }
+  // One live question per card (the captain's scope): a card whose shown
+  // or saved offer still asks stands with that question. A revision may
+  // re-ask the same requests on the same task or replace asks that answer
+  // nothing any more, but a distinct question - including another task's
+  // same-id request, since request ids are task-local - goes on a card of
+  // its own, where answering the question on show cannot close it unheard.
+  // Each offer is judged against its own task's record: a first-mate card
+  // carries one task's asks and is pointed elsewhere by a later emit.
+  const records: { state: LiveValidation; head: string; sameTask: boolean }[] = [];
+  if (task.state) records.push({ state: task.state, head: task.head, sameTask: true });
+  for (const prior of previous ?? [])
+    records.push({ state: prior.state, head: prior.head, sameTask: false });
+  if (shown.id) {
+    for (const record of records) {
+      for (const held of record.state.permissions) {
+        if (
+          held.state !== "requested" ||
+          held.decision?.card !== shown.id ||
+          !shown.asks(shown.id, held.decision.action, held.decision.offer) ||
+          (record.sameTask && requests.includes(held.request.id))
+        )
+          continue;
+        if (askStillAnswerable(record.state, held, record.head))
+          throw new Error(
+            record.sameTask
+              ? `Card refused: this card still asks ${held.request.id}, which the captain can still answer, so a different question goes on a card of its own.`
+              : `Card refused: this card still asks ${held.request.id} on the task it belongs to now, which the captain can still answer, so it cannot be pointed at another task's question. Let the captain answer it there, or close this card.`,
+          );
+      }
+    }
   }
   if (requests.length <= 1) return;
   if (
@@ -108,6 +275,8 @@ export function refuseValidationBinding(
 export function validationRequestStrip(
   permissions: readonly ValidationPermission[],
   approvalLabel: string,
+  /** The task whose recorded requests the strip asks about. */
+  owner: string,
 ): string {
   const permission = permissions[0] as ValidationPermission;
   const request = permission.request;
@@ -127,6 +296,11 @@ export function validationRequestStrip(
       "</dl></details>",
     ].join("");
   };
+  // The bound requests and their owning task ride the shown body: request
+  // ids are task-local, so a card re-pointed at another task asks under a
+  // new offer even when every shown word repeats, and the post-write binder
+  // never reads an ask from one task as another's (`CardEvidence.stamp`).
+  const asked = ` data-inf-validation="task:${owner} ${permissions.map((item) => item.request.id).join(" ")}"`;
   if (permissions.length > 1) {
     // INF-1824: one checklist for a version's gaps. Rows start unticked;
     // the click accepts exactly the ticked rows and keeps the rest held.
@@ -135,7 +309,7 @@ export function validationRequestStrip(
     // runs Check all: a script here would make the card a playable
     // preview, whose questions no key steps through.
     return [
-      '<section class="inf-call inf-call-gap" data-inf-call="gap">',
+      `<section class="inf-call inf-call-gap" data-inf-call="gap"${asked}>`,
       `<fieldset data-inf-options-only><legend>${escapeCardText(approvalLabel)} lets the ticked checks go ahead without live proof and keeps the rest held</legend>`,
       '<label><input type="checkbox" data-inf-check-all> Check all</label>',
       ...permissions.map(
@@ -149,7 +323,7 @@ export function validationRequestStrip(
   }
   if (request.kind === "gap") {
     return [
-      '<section class="inf-call inf-call-gap" data-inf-call="gap">',
+      `<section class="inf-call inf-call-gap" data-inf-call="gap"${asked}>`,
       `<div class="inf-call-k">${escapeCardText(approvalLabel)} lets this go ahead without live proof of</div>`,
       `<div class="inf-call-line" data-inf-call-line>${escapeCardText(permission.scenario.action)}</div>`,
       `<p class="inf-muted">${lasting}</p>`,
@@ -165,7 +339,7 @@ export function validationRequestStrip(
       ["What it uses", permission.scenario.resources ?? ""],
       ["Cost of one run", permission.scenario.cost ?? ""],
     ];
-    return `<section class="inf-panel"><h3>Check approval</h3><dl>${entries.map(([name, value]) => `<dt>${escapeCardText(name)}</dt><dd>${escapeCardText(value)}</dd>`).join("")}</dl><p>${escapeCardText(approvalLabel)} covers every later run of this check in this task, after fixes and on later versions, while each run uses only these and costs no more than this. It grants no merge permission.</p></section>`;
+    return `<section class="inf-panel"${asked}><h3>Check approval</h3><dl>${entries.map(([name, value]) => `<dt>${escapeCardText(name)}</dt><dd>${escapeCardText(value)}</dd>`).join("")}</dl><p>${escapeCardText(approvalLabel)} covers every later run of this check in this task, after fixes and on later versions, while each run uses only these and costs no more than this. It grants no merge permission.</p></section>`;
   }
   const entries: [string, string][] = [
     ["Version", request.head.slice(0, 7)],
@@ -183,7 +357,7 @@ export function validationRequestStrip(
   const exact = request.forgeWrite
     ? `<details><summary>Exact request</summary><pre>${escapeCardText(`${request.forgeWrite.host} ${request.forgeWrite.method} ${request.forgeWrite.path}\nBody SHA-256: ${request.forgeWrite.bodyDigest ?? "No body"}`)}</pre></details>`
     : "";
-  return `<section class="inf-panel"><h3>Validation action</h3><dl>${entries.map(([name, value]) => `<dt>${escapeCardText(name)}</dt><dd>${escapeCardText(value)}</dd>`).join("")}</dl>${exact}<p>This choice grants no merge permission and covers only this action.</p></section>`;
+  return `<section class="inf-panel"${asked}><h3>Validation action</h3><dl>${entries.map(([name, value]) => `<dt>${escapeCardText(name)}</dt><dd>${escapeCardText(value)}</dd>`).join("")}</dl>${exact}<p>This choice grants no merge permission and covers only this action.</p></section>`;
 }
 
 /**
@@ -200,6 +374,9 @@ export function firstmateGapQuestion(
   card: EmittedCardInput,
   now: number,
   asks: ShownQuestion["asks"],
+  /** Which tasks the card this emit revises belongs to - its shown and its
+   * saved revision may carry different tasks' offers. */
+  cardOwners?: (cardId: string) => readonly string[],
 ): { body: string; record: (cardId: string, offer: Card | undefined) => void } | undefined {
   const binding = card.validationDecision;
   if (!binding) return undefined;
@@ -220,11 +397,40 @@ export function firstmateGapQuestion(
       throw new Error(
         "Card refused: your card binds only a task's recorded gap requests. A check approval or a validation effect is asked on its builder's own card.",
       );
-    refuseValidationBinding(card, binding, permissions, {
-      id: cardId,
-      asks,
-      owns: (other) => other.startsWith("card-fm-"),
-    });
+    refuseValidationBinding(
+      card,
+      binding,
+      permissions,
+      {
+        id: cardId,
+        asks,
+        owns: (other) => other.startsWith("card-fm-"),
+      },
+      {
+        state: task.delivery?.liveValidation,
+        head,
+      },
+      // A stable card re-pointed at another task leaves its earlier tasks'
+      // asks on it - the stage may still show one task's obsolete offer
+      // while the saved revision holds another task's live question - so
+      // read those against every task that carries an offer here, never
+      // only the incoming one's.
+      cardId
+        ? (cardOwners?.(cardId) ?? [])
+            .filter((ownerId) => ownerId !== taskId)
+            .flatMap((ownerId) => {
+              const owner = tasks.get(ownerId);
+              return owner?.delivery?.liveValidation
+                ? [
+                    {
+                      state: owner.delivery.liveValidation,
+                      head: owner.delivery.validationHead ?? "",
+                    },
+                  ]
+                : [];
+            })
+        : undefined,
+    );
     head ||= permissions[0]?.request.head ?? "";
     // Refused here, before the card goes up, as the builder's card is.
     let state = task.delivery?.liveValidation;
@@ -250,9 +456,10 @@ export function firstmateGapQuestion(
   }
   const label = card.actions.find((action) => action.id === binding.action)?.label;
   return {
-    body: `${card.body}${validationRequestStrip(permissions, label ?? binding.action)}`,
+    body: `${card.body}${validationRequestStrip(permissions, label ?? binding.action, taskId)}`,
     record: (shownId, offer) => {
       if (!offer?.offerId) throw new Error("The validation decision has no kept offer.");
+      const asked = permissions.map((permission) => permission.request.id);
       for (const permission of permissions)
         tasks.delivery.recordLiveValidation(
           taskId,
@@ -267,6 +474,10 @@ export function firstmateGapQuestion(
             decision: {
               offer: offer.offerId,
               ...(offer.lifecycleId ? { lifecycle: offer.lifecycleId } : {}),
+              // The rows this offer asks with, as the builder's binder writes
+              // them: the checklist stays the offer's own, wherever its
+              // bindings move later.
+              rows: asked,
             },
           },
         );
@@ -302,7 +513,7 @@ function gapRoute(
   for (const item of state?.permissions ?? []) {
     if (item.request.kind !== "gap" || item.state !== "requested" || !state) continue;
     if (!standingGap(state, item)) continue;
-    if (item.decision && asks(item.decision.card, item.decision.action)) {
+    if (item.decision && asks(item.decision.card, item.decision.action, item.decision.offer)) {
       onOpenCards.push(`${item.request.id} on ${item.decision.card}`);
       continue;
     }

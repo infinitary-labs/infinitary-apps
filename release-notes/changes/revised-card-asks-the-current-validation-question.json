@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "revised-card-asks-the-current-validation-question",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "An approval question can ask again about the current version when the work moves on",
+      "body": "When a crewmate asks you to approve a live check or an action, and the change gets a new version while that question waits, the crewmate can now put the question for the current version on the same card, and your click answers it. Once the new question is on screen, the earlier one stops counting. Before, the card could not take the current question at all, so the change waited on a question you could no longer answer.",
+      "noPicture": "This changes when an approval question can be asked again, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

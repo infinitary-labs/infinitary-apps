@@ -30,7 +30,14 @@ export function retireCheckQuestions(
   if (!retired.length) return "";
   const lines = retired.map((ask) => {
     const card = ask.card ? cards.get(ask.card.id) : undefined;
-    const open = card?.taskId === taskId && card.actions.length > 0;
+    // The buttons come off only while the card still shows the offer the
+    // request was bound to: a card its author has since revised asks a new
+    // question, and its controls belong to that ask, not to the expired one.
+    const open =
+      !!card &&
+      card.taskId === taskId &&
+      card.actions.length > 0 &&
+      card.offerId === ask.card?.offer;
     if (card && open)
       cards.put({
         ...card,

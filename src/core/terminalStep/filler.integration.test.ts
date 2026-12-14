@@ -306,7 +306,7 @@ describe.runIf(process.platform === "darwin")("Fill in iTerm's shell", () => {
         { prompt: SHOWN_PROMPT, count: 1 },
         { send: "\r" },
         { prompt: SHOWN_PROMPT, count: 2 },
-        { send: "exit\r" },
+        { hangup: true },
       ],
       { rc: ["person_finish() { BUFFER=true }", "zle -N zle-line-finish person_finish"] },
     );

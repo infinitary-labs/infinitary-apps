@@ -59,6 +59,8 @@ export const OUTBOX_RETRY_MS = 1_000;
  * needs no built file of its own, and no build tool's helper can reach into it.
  */
 const CORE = String.raw`
+const PIECE = 64 * 1024;
+const NEWLINE = Buffer.from("\n");
 function outboxWriter(fs, post, now, retryMs) {
   const files = new Map();
   const turn = [];
@@ -120,40 +122,84 @@ function outboxWriter(fs, post, now, retryMs) {
       fs.closeSync(fd);
     }
   }
+  // Read and written 64 KB at a time, holding one line besides: an outbox
+  // that waited long while the home was out of reach can be larger than
+  // the memory this thread may use.
   function rewrite(file, entry, trim) {
-    let text;
+    let source;
     try {
-      text = fs.readFileSync(file, "utf8");
+      source = fs.openSync(file, "r");
     } catch (error) {
       if (error && error.code === "ENOENT") return;
       throw error;
     }
-    const lines = [];
-    let newest = null;
-    let last = 0;
-    for (const line of text.split("\n")) {
-      if (!line) continue;
-      let value;
-      try {
-        value = JSON.parse(line);
-      } catch {
-        continue;
-      }
-      // A line cut short, or one a failed write left twice, goes.
-      if (!value || typeof value !== "object" || !Number.isInteger(value.seq) || value.seq <= last)
-        continue;
-      last = value.seq;
-      newest = line;
-      if (value.seq > trim.kept) lines.push(line);
-    }
-    if (trim.keepNewest && lines.length === 0 && newest !== null) lines.push(newest);
     const next = file + ".next";
-    const fd = fs.openSync(next, "w", 0o600);
     try {
-      fs.writeFileSync(fd, lines.map((line) => line + "\n").join(""));
-      fs.fsyncSync(fd);
+      const fd = fs.openSync(next, "w", 0o600);
+      try {
+        let newest = null;
+        let last = 0;
+        let wrote = false;
+        let fragments = [];
+        let size = 0;
+        let out = [];
+        let outSize = 0;
+        const flush = () => {
+          if (outSize) fs.writeFileSync(fd, Buffer.concat(out, outSize));
+          out = [];
+          outSize = 0;
+        };
+        const keep = (bytes) => {
+          out.push(bytes, NEWLINE);
+          outSize += bytes.length + 1;
+          wrote = true;
+          if (outSize >= PIECE) flush();
+        };
+        const line = () => {
+          if (!size) return;
+          const bytes = Buffer.concat(fragments, size);
+          fragments = [];
+          size = 0;
+          let value;
+          try {
+            value = JSON.parse(bytes.toString("utf8"));
+          } catch {
+            return;
+          }
+          // A line cut short, or one a failed write left twice, goes.
+          if (!value || typeof value !== "object" || !Number.isInteger(value.seq) || value.seq <= last)
+            return;
+          last = value.seq;
+          newest = bytes;
+          if (value.seq > trim.kept) keep(bytes);
+        };
+        const piece = Buffer.allocUnsafe(PIECE);
+        let length;
+        while ((length = fs.readSync(source, piece, 0, piece.length, null)) > 0) {
+          let from = 0;
+          for (let i = 0; i < length; i++) {
+            if (piece[i] !== 10) continue;
+            if (i > from) {
+              fragments.push(Buffer.from(piece.subarray(from, i)));
+              size += i - from;
+            }
+            line();
+            from = i + 1;
+          }
+          if (from < length) {
+            fragments.push(Buffer.from(piece.subarray(from, length)));
+            size += length - from;
+          }
+        }
+        line();
+        if (trim.keepNewest && !wrote && newest !== null) keep(newest);
+        flush();
+        fs.fsyncSync(fd);
+      } finally {
+        fs.closeSync(fd);
+      }
     } finally {
-      fs.closeSync(fd);
+      fs.closeSync(source);
     }
     fs.renameSync(next, file);
     entry.ended = true;

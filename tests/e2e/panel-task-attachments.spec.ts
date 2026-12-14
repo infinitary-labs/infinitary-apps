@@ -28,6 +28,7 @@ import { seedPersonalWorkspace } from "./personalFixtures";
 import { promptInput } from "./prompt";
 import { answering, calledTool } from "./providerRequest";
 import { cardReply, noteDone, shownCard } from "./stack";
+import { MAC_ONLY_TAG } from "./tags";
 import { pressKey } from "./windowKeys";
 
 const PANEL = "recent-files";
@@ -149,7 +150,7 @@ const archiveScenario: Scenario =
   };
 
 // The captain chose a Save-only viewer for files the app cannot display.
-test("opens an offered archive without saving until the viewer's Save press", async () => {
+async function archiveJourney(checkMacQuarantine: boolean) {
   const userDataDir = scratchDir("infinitary-e2e-panel-archive-");
   seedPersonalWorkspace(
     userDataDir,
@@ -200,7 +201,7 @@ test("opens an offered archive without saving until the viewer's Save press", as
       cardFileSavedWords(ARCHIVE),
     );
     expect(readFileSync(saved)).toEqual(archive);
-    if (process.platform === "darwin") {
+    if (checkMacQuarantine) {
       const quarantine = execFileSync("/usr/bin/xattr", ["-p", "com.apple.quarantine", saved], {
         encoding: "utf8",
       });
@@ -227,6 +228,15 @@ test("opens an offered archive without saving until the viewer's Save press", as
   } finally {
     await launched.close();
   }
+}
+
+test("opens an offered archive without saving until the viewer's Save press", async () => {
+  await archiveJourney(false);
+});
+
+test("a saved archive carries the Mac quarantine mark", { tag: MAC_ONLY_TAG }, async () => {
+  test.skip(process.platform !== "darwin", "macOS quarantine is a Mac-specific file attribute");
+  await archiveJourney(true);
 });
 
 // The captain asked for a personal panel to open offered task attachments on a press.
@@ -265,6 +275,7 @@ test("a personal panel opens an offered task report without receiving its privat
     await pressKey(body.locator("[data-fixture-invalid]"), "Enter");
     await expect(body.locator("[data-fixture-open-result]")).toHaveText("false");
     await expect(page.locator("[data-file-viewer]")).toHaveCount(0);
+    // e2e-frame-actions: native -- Opening an attachment requires a real frame press.
     await button.click();
     const viewer = page.locator("[data-file-viewer]");
     await expect(viewer).toBeVisible();
@@ -405,7 +416,10 @@ test("the panel receives only the newest fifty offered files and shows five", as
   expect(cards.shown(hiddenCard)?.awaiting).toBe("close-out");
   cards.closeOut({ kind: "crewmate", taskId: "hidden-report" }, "report");
   cards.close(hiddenCard, { kind: "crewmate", taskId: "hidden-report" });
-  const handoverSource = join(userDataDir, "handover-only-report.pdf");
+  const handoverSource = join(
+    scratchDir("infinitary-e2e-handover-source-"),
+    "handover-only-report.pdf",
+  );
   writeFileSync(handoverSource, report);
   const handed = await keepHandoverFiles(
     [handoverSource],

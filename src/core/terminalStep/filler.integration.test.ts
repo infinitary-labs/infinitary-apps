@@ -244,6 +244,38 @@ describe.runIf(process.platform === "darwin")("Fill in iTerm's shell", () => {
     expect(filled.shown).toContain(WORDS.folderEdits);
   });
 
+  // Review finding: zsh's hook dispatcher stops at the first widget that
+  // fails, so a person's own editor widgets must stop neither the fill nor
+  // the capture of the line Return sends.
+  it("fills the line even when the person's own line-init widget fails", () => {
+    const filled = fill("echo hi", readThenClose, {
+      rc: ["person_init() { return 1 }", "zle -N zle-line-init person_init"],
+    });
+    expect(filled.failure).toBe("");
+    expect(filled.buffer).toBe("echo hi");
+  });
+
+  it("counts a continuation line as not the step's command when the person's line-finish widget fails on the first line", () => {
+    const mark = join(scratchDir("infinitary-fill-mark-"), "ran");
+    const filled = fill(
+      `touch ${mark}`,
+      () => [
+        { prompt: SHOWN_PROMPT, count: 1 },
+        { send: `${KILL_LINE}true ||\r` },
+        { prompt: "cmdor> ", count: 1 },
+        { send: `touch ${mark}\r` },
+        { prompt: SHOWN_PROMPT, count: 2 },
+        { send: "exit\r" },
+      ],
+      {
+        rc: ["person_finish() { [[ $CONTEXT != start ]] }", "zle -N zle-line-finish person_finish"],
+      },
+    );
+    expect(filled.failure).toBe("");
+    expect(filled.running).toBe(false);
+    expect(filled.status).toBe("not-run declined\n");
+  });
+
   // Review finding: a person's precmd runs after every startup file, at the
   // first prompt, so the line goes in only once that prompt's hooks are done.
   it("fills the line in the step's folder after the person's prompt hook moves the shell", () => {

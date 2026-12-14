@@ -131,10 +131,28 @@ export function zshStartup(
     "  add-zle-hook-widget -d line-finish _inf_line_finish 2>/dev/null",
     "  unset _inf_dir _inf_folder _inf_version _inf_w_missing _inf_w_version _inf_w_edits _inf_command _inf_accepted _inf_ran _inf_why _inf_say",
     "}",
-    // Each line the editor accepts, a continuation prompt's included, adds to what Return sent.
+    // Each line the editor accepts, a continuation prompt's included, adds to what Return sent;
+    // a first line taken anywhere but a command's own start makes the whole no command of the step's.
     "_inf_line_finish() {",
     "  emulate -L zsh",
+    "  [[ -z $_inf_accepted && $CONTEXT != start ]] && typeset -g _inf_accepted=$'\\n'",
     "  typeset -g _inf_accepted=$_inf_accepted$BUFFER$'\\n'",
+    "}",
+    // The hook dispatcher runs a hook's widgets by their number and stops at the first that
+    // fails, so ours goes first: a person's own widget that fails can then neither stop the
+    // fill nor hide a line from the capture. Theirs keep their order behind it.
+    "_inf_hook_first() {",
+    "  emulate -L zsh",
+    "  add-zle-hook-widget $1 $2",
+    "  local -a hooks moved",
+    "  local entry",
+    "  zstyle -a zle-$1 widgets hooks",
+    "  moved=(0:$2)",
+    "  for entry in $hooks; do",
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh's own expansion, as the startup file holds it
+    "    [[ ${entry#*:} == $2 ]] || moved+=($(( ${entry%%:*} + 1 )):${entry#*:})",
+    "  done",
+    "  zstyle -- zle-$1 widgets $moved",
     "}",
     "_inf_preexec() {",
     "  emulate -L zsh",
@@ -192,8 +210,8 @@ export function zshStartup(
     "  typeset -g _inf_command= _inf_accepted=",
     "  IFS= builtin read -r -d '' _inf_command < \"$_inf_dir/command\"",
     "  autoload -Uz add-zle-hook-widget",
-    "  add-zle-hook-widget line-init _inf_line_init",
-    "  add-zle-hook-widget line-finish _inf_line_finish",
+    "  _inf_hook_first line-init _inf_line_init",
+    "  _inf_hook_first line-finish _inf_line_finish",
     "  preexec_functions=(_inf_preexec $preexec_functions)",
     "  precmd_functions=(_inf_precmd $precmd_functions)",
     "  zshexit_functions=(_inf_zshexit $zshexit_functions)",

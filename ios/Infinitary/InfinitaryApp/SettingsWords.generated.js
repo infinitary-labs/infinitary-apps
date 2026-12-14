@@ -27896,6 +27896,8 @@ ${events}` : prompt;
     object({
       type: literal("user_turn"),
       text: string(),
+      /** Echoed only in the live receipt, so the sending window can recognize its own input. */
+      spokenInputId: string().optional(),
       /** Sent from the captain's own command, `infinitary-axi`, not the window. */
       through: throughSchema.optional(),
       /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
@@ -27925,6 +27927,8 @@ ${events}` : prompt;
       eligibility: lastTurnEligibilitySchema.optional(),
       /** The closing words as written, when they differ from `text` (src/shared/lastTurn.ts). */
       words: string().optional(),
+      /** Identity of a freshly authored standalone reply, not present on saved history reads. */
+      spokenReplyId: string().optional(),
       /** Taken back before any turn read it (src/shared/lastTurn.ts). */
       withdrawn: literal(true).optional(),
       /**

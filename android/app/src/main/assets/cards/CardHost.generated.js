@@ -52266,6 +52266,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Make everything smaller`;
   }
+  function commandSpokenReplay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة الرد`;
+      case "de":
+        return `Antwort erneut hören`;
+      case "es":
+        return `Repetir respuesta`;
+      case "fr":
+        return `Réécouter la réponse`;
+      case "ja":
+        return `返答をもう一度聞く`;
+      case "ko":
+        return `답변 다시 듣기`;
+      case "pt-BR":
+        return `Ouvir resposta novamente`;
+      case "ru":
+        return `Повторить ответ`;
+      case "vi":
+        return `Nghe lại câu trả lời`;
+      case "zh-Hans":
+        return `重听回复`;
+      case "zh-Hant":
+        return `重聽回覆`;
+      case "en-XA":
+        return `[Ŕéþļáý ŕéþļý ~~~~]`;
+      case "ar-XB":
+        return `‮Replay reply‬`;
+    }
+    return `Replay reply`;
+  }
+  function commandSpokenReplayWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة الرد`;
+      case "de":
+        return `Antwort erneut hören`;
+      case "es":
+        return `Repetir respuesta`;
+      case "fr":
+        return `Réécouter la réponse`;
+      case "ja":
+        return `返答をもう一度聞く`;
+      case "ko":
+        return `답변 다시 듣기`;
+      case "pt-BR":
+        return `Ouvir resposta novamente`;
+      case "ru":
+        return `Повторить ответ`;
+      case "vi":
+        return `Nghe lại câu trả lời`;
+      case "zh-Hans":
+        return `重听回复`;
+      case "zh-Hant":
+        return `重聽回覆`;
+      case "en-XA":
+        return `[Ŕéþļáý ŕéþļý ~~~~]`;
+      case "ar-XB":
+        return `‮Replay reply‬`;
+    }
+    return `Replay reply`;
+  }
+  function commandSpokenStop() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف الكلام`;
+      case "de":
+        return `Vorlesen stoppen`;
+      case "es":
+        return `Dejar de hablar`;
+      case "fr":
+        return `Arrêter la voix`;
+      case "ja":
+        return `読み上げを止める`;
+      case "ko":
+        return `말하기 중지`;
+      case "pt-BR":
+        return `Parar fala`;
+      case "ru":
+        return `Остановить речь`;
+      case "vi":
+        return `Dừng nói`;
+      case "zh-Hans":
+        return `停止朗读`;
+      case "zh-Hant":
+        return `停止朗讀`;
+      case "en-XA":
+        return `[Šţöþ šþéáķîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Stop speaking‬`;
+    }
+    return `Stop speaking`;
+  }
+  function commandSpokenStopWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف الكلام`;
+      case "de":
+        return `Vorlesen stoppen`;
+      case "es":
+        return `Dejar de hablar`;
+      case "fr":
+        return `Arrêter la voix`;
+      case "ja":
+        return `読み上げを止める`;
+      case "ko":
+        return `말하기 중지`;
+      case "pt-BR":
+        return `Parar fala`;
+      case "ru":
+        return `Остановить речь`;
+      case "vi":
+        return `Dừng nói`;
+      case "zh-Hans":
+        return `停止朗读`;
+      case "zh-Hant":
+        return `停止朗讀`;
+      case "en-XA":
+        return `[Šţöþ šþéáķîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Stop speaking‬`;
+    }
+    return `Stop speaking`;
+  }
   function commandTaskCloseDone() {
     switch (currentLanguage()) {
       case "ar":
@@ -159004,6 +159128,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Off hides the dock icon while the window stays.`;
   }
+  function settingsGeneralSpokenReplies() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الردود الصوتية`;
+      case "de":
+        return `Gesprochene Antworten`;
+      case "es":
+        return `Respuestas habladas`;
+      case "fr":
+        return `Réponses vocales`;
+      case "ja":
+        return `音声による返答`;
+      case "ko":
+        return `음성 답변`;
+      case "pt-BR":
+        return `Respostas faladas`;
+      case "ru":
+        return `Голосовые ответы`;
+      case "vi":
+        return `Câu trả lời bằng giọng nói`;
+      case "zh-Hans":
+        return `语音回复`;
+      case "zh-Hant":
+        return `語音回覆`;
+      case "en-XA":
+        return `[Šþöķéñ ŕéþļîéš ~~~~~]`;
+      case "ar-XB":
+        return `‮Spoken replies‬`;
+    }
+    return `Spoken replies`;
+  }
+  function settingsGeneralSpokenRepliesDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استمع إلى الردود على هذا الـ Mac بصوت Jamie (Premium). يبقى النص والبطاقات متاحين.`;
+      case "de":
+        return `Antworten auf diesem Mac mit Jamie (Premium) hören. Text und Karten bleiben verfügbar.`;
+      case "es":
+        return `Escucha las respuestas en este Mac con Jamie (Premium). El texto y las tarjetas siguen disponibles.`;
+      case "fr":
+        return `Écoutez les réponses sur ce Mac avec Jamie (Premium). Le texte et les cartes restent disponibles.`;
+      case "ja":
+        return `このMacでJamie（Premium）の声を使って返答を聞きます。テキストとカードも引き続き使えます。`;
+      case "ko":
+        return `이 Mac에서 Jamie (Premium) 음성으로 답변을 듣습니다. 텍스트와 카드는 계속 사용할 수 있습니다.`;
+      case "pt-BR":
+        return `Ouça respostas neste Mac com Jamie (Premium). O texto e os cartões continuam disponíveis.`;
+      case "ru":
+        return `Слушайте ответы на этом Mac голосом Jamie (Premium). Текст и карточки останутся доступны.`;
+      case "vi":
+        return `Nghe câu trả lời trên máy Mac này bằng Jamie (Premium). Văn bản và thẻ vẫn dùng được.`;
+      case "zh-Hans":
+        return `在这台 Mac 上使用 Jamie（Premium）听回复。文字和卡片仍然可用。`;
+      case "zh-Hant":
+        return `在這台 Mac 上使用 Jamie（Premium）聽取回覆。文字和卡片仍可使用。`;
+      case "en-XA":
+        return `[Ĥéáŕ ŕéþļîéš öñ ţĥîš Ṁáç ŵîţĥ Ĵáɱîé (Þŕéɱîûɱ). Ţéẋţ áñð çáŕðš šţáý áṽáîļáƀļé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Hear replies on this Mac with Jamie (Premium). Text and cards stay available.‬`;
+    }
+    return `Hear replies on this Mac with Jamie (Premium). Text and cards stay available.`;
+  }
   function settingsGeneralStartAtLogin() {
     switch (currentLanguage()) {
       case "ar":
@@ -219207,6 +219393,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Search settings`;
   }
+  function shellSpokenRepliesFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تشغيل الصوت. لا يزال بإمكانك قراءة الرد.`;
+      case "de":
+        return `Die Stimme konnte nicht abgespielt werden. Die Antwort bleibt lesbar.`;
+      case "es":
+        return `No se pudo reproducir la voz. Puedes leer la respuesta.`;
+      case "fr":
+        return `La voix n’a pas pu être lue. Vous pouvez lire la réponse.`;
+      case "ja":
+        return `音声を再生できませんでした。返答はテキストで読めます。`;
+      case "ko":
+        return `음성을 재생하지 못했습니다. 답변을 읽을 수 있습니다.`;
+      case "pt-BR":
+        return `Não foi possível reproduzir a voz. Você ainda pode ler a resposta.`;
+      case "ru":
+        return `Не удалось воспроизвести голос. Ответ можно прочитать.`;
+      case "vi":
+        return `Không thể phát giọng nói. Bạn vẫn có thể đọc câu trả lời.`;
+      case "zh-Hans":
+        return `无法播放语音。你仍可阅读回复。`;
+      case "zh-Hant":
+        return `無法播放語音。你仍可閱讀回覆。`;
+      case "en-XA":
+        return `[Ṽöîçé çöûļð ñöţ þļáý. Ýöû çáñ šţîļļ ŕéáð ţĥé ŕéþļý. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Voice could not play. You can still read the reply.‬`;
+    }
+    return `Voice could not play. You can still read the reply.`;
+  }
+  function shellSpokenRepliesReplay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة الرد`;
+      case "de":
+        return `Antwort erneut hören`;
+      case "es":
+        return `Repetir respuesta`;
+      case "fr":
+        return `Réécouter la réponse`;
+      case "ja":
+        return `返答をもう一度聞く`;
+      case "ko":
+        return `답변 다시 듣기`;
+      case "pt-BR":
+        return `Ouvir resposta novamente`;
+      case "ru":
+        return `Повторить ответ`;
+      case "vi":
+        return `Nghe lại câu trả lời`;
+      case "zh-Hans":
+        return `重听回复`;
+      case "zh-Hant":
+        return `重聽回覆`;
+      case "en-XA":
+        return `[Ŕéþļáý ŕéþļý ~~~~]`;
+      case "ar-XB":
+        return `‮Replay reply‬`;
+    }
+    return `Replay reply`;
+  }
+  function shellSpokenRepliesStop() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف الكلام`;
+      case "de":
+        return `Vorlesen stoppen`;
+      case "es":
+        return `Dejar de hablar`;
+      case "fr":
+        return `Arrêter la voix`;
+      case "ja":
+        return `読み上げを止める`;
+      case "ko":
+        return `말하기 중지`;
+      case "pt-BR":
+        return `Parar fala`;
+      case "ru":
+        return `Остановить речь`;
+      case "vi":
+        return `Dừng nói`;
+      case "zh-Hans":
+        return `停止朗读`;
+      case "zh-Hant":
+        return `停止朗讀`;
+      case "en-XA":
+        return `[Šţöþ šþéáķîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Stop speaking‬`;
+    }
+    return `Stop speaking`;
+  }
+  function shellSpokenRepliesUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصوت غير متاح. لا يزال بإمكانك قراءة الرد.`;
+      case "de":
+        return `Die Stimme ist nicht verfügbar. Die Antwort bleibt lesbar.`;
+      case "es":
+        return `La voz no está disponible. Puedes leer la respuesta.`;
+      case "fr":
+        return `La voix est indisponible. Vous pouvez lire la réponse.`;
+      case "ja":
+        return `音声を利用できません。返答はテキストで読めます。`;
+      case "ko":
+        return `음성을 사용할 수 없습니다. 답변을 읽을 수 있습니다.`;
+      case "pt-BR":
+        return `A voz não está disponível. Você ainda pode ler a resposta.`;
+      case "ru":
+        return `Голос недоступен. Ответ можно прочитать.`;
+      case "vi":
+        return `Không có giọng nói. Bạn vẫn có thể đọc câu trả lời.`;
+      case "zh-Hans":
+        return `语音不可用。你仍可阅读回复。`;
+      case "zh-Hant":
+        return `語音無法使用。你仍可閱讀回覆。`;
+      case "en-XA":
+        return `[Ṽöîçé îš ûñáṽáîļáƀļé. Ýöû çáñ šţîļļ ŕéáð ţĥé ŕéþļý. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Voice is unavailable. You can still read the reply.‬`;
+    }
+    return `Voice is unavailable. You can still read the reply.`;
+  }
   function shellTopBarBack() {
     switch (currentLanguage()) {
       case "ar":
@@ -239712,6 +240022,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandSizeLarger,
     commandSizeReset,
     commandSizeSmaller,
+    commandSpokenReplay,
+    commandSpokenReplayWords,
+    commandSpokenStop,
+    commandSpokenStopWords,
     commandTaskCloseDone,
     commandTaskCloseDoneWords,
     commandTaskEditTags,
@@ -242665,6 +242979,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralResetting,
     settingsGeneralShowInDock,
     settingsGeneralShowInDockDescription,
+    settingsGeneralSpokenReplies,
+    settingsGeneralSpokenRepliesDescription,
     settingsGeneralStartAtLogin,
     settingsGeneralStartAtLoginDescription,
     settingsGeneralTasksPurged,
@@ -244375,6 +244691,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellSettingSearchGroup,
     shellSettingSearchHint,
     shellSettingSearchLabel,
+    shellSpokenRepliesFailed,
+    shellSpokenRepliesReplay,
+    shellSpokenRepliesStop,
+    shellSpokenRepliesUnavailable,
     shellTopBarBack,
     shellTopBarCloseWindow,
     shellTopBarMaximize,
@@ -246161,6 +246481,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandSizeLarger": [],
     "commandSizeReset": [],
     "commandSizeSmaller": [],
+    "commandSpokenReplay": [],
+    "commandSpokenReplayWords": [],
+    "commandSpokenStop": [],
+    "commandSpokenStopWords": [],
     "commandTaskCloseDone": [],
     "commandTaskCloseDoneWords": [],
     "commandTaskEditTags": [],
@@ -249114,6 +249438,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralResetting": [],
     "settingsGeneralShowInDock": [],
     "settingsGeneralShowInDockDescription": [],
+    "settingsGeneralSpokenReplies": [],
+    "settingsGeneralSpokenRepliesDescription": [],
     "settingsGeneralStartAtLogin": [],
     "settingsGeneralStartAtLoginDescription": [],
     "settingsGeneralTasksPurged": ["count"],
@@ -250824,6 +251150,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellSettingSearchGroup": [],
     "shellSettingSearchHint": [],
     "shellSettingSearchLabel": [],
+    "shellSpokenRepliesFailed": [],
+    "shellSpokenRepliesReplay": [],
+    "shellSpokenRepliesStop": [],
+    "shellSpokenRepliesUnavailable": [],
     "shellTopBarBack": [],
     "shellTopBarCloseWindow": [],
     "shellTopBarMaximize": [],
@@ -259420,6 +259750,32 @@ ${FRAME_KEYBOARD_SCRIPT}
         return searchWords(commandMessageTakeBackWords());
       }
     },
+    "spoken.stop": {
+      get label() {
+        return commandSpokenStop();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "close",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSpokenStopWords());
+      }
+    },
+    "spoken.replay": {
+      get label() {
+        return commandSpokenReplay();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSpokenReplayWords());
+      }
+    },
     "settings.runbooks": {
       get label() {
         return commandSettingsRunbooks();
@@ -260101,6 +260457,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "kept-files": ["destructive", "A shorter time deletes kept working files at once"],
     "panels-switch": ["consent", "The panels switch is the captain's consent to run panels at all"],
     dictation: true,
+    "spoken-replies": ["window", "The spoken-reply switch belongs to the local Mac window"],
     "firstmate-model": true,
     "firstmate-account": true,
     "crew-slots": true,
@@ -271051,6 +271408,8 @@ ${startersHtml()}`;
     object({
       type: literal("user_turn"),
       text: string(),
+      /** Echoed only in the live receipt, so the sending window can recognize its own input. */
+      spokenInputId: string().optional(),
       /** Sent from the captain's own command, `infinitary-axi`, not the window. */
       through: throughSchema.optional(),
       /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
@@ -271080,6 +271439,8 @@ ${startersHtml()}`;
       eligibility: lastTurnEligibilitySchema.optional(),
       /** The closing words as written, when they differ from `text` (src/shared/lastTurn.ts). */
       words: string().optional(),
+      /** Identity of a freshly authored standalone reply, not present on saved history reads. */
+      spokenReplyId: string().optional(),
       /** Taken back before any turn read it (src/shared/lastTurn.ts). */
       withdrawn: literal(true).optional(),
       /**

@@ -66,23 +66,20 @@ describe("spoken conversation attribution", () => {
       spokenInputId: "here",
     });
     c.event({
-      type: "firstmate_speech",
-      askId: "other",
-      text: "Still working on this",
-      spokenReplyId: "wrong",
+      type: "firstmate_state",
+      busy: false,
+      spokenStatus: { askId: "other", text: "Still working on this", id: "wrong" },
     });
-    c.event({ type: "firstmate_speech", askId: "mine", text: "Still working on this" });
+    c.event({ type: "firstmate_state", busy: false });
     c.event({
-      type: "firstmate_speech",
-      askId: "mine",
-      text: "Still working on this",
-      spokenReplyId: "fresh",
+      type: "firstmate_state",
+      busy: false,
+      spokenStatus: { askId: "mine", text: "Still working on this", id: "fresh" },
     });
     c.event({
-      type: "firstmate_speech",
-      askId: "mine",
-      text: "Still working on this",
-      spokenReplyId: "fresh",
+      type: "firstmate_state",
+      busy: false,
+      spokenStatus: { askId: "mine", text: "Still working on this", id: "fresh" },
     });
     expect(started).toEqual(["Still working on this"]);
   });

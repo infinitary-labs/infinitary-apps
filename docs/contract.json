@@ -156621,29 +156621,6 @@
                               "properties": {
                                 "type": {
                                   "type": "string",
-                                  "const": "firstmate_speech"
-                                },
-                                "askId": {
-                                  "type": "string"
-                                },
-                                "text": {
-                                  "type": "string"
-                                },
-                                "spokenReplyId": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "type",
-                                "askId",
-                                "text"
-                              ]
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
                                   "const": "firstmate_writing"
                                 },
                                 "askId": {
@@ -157051,6 +157028,25 @@
                                 },
                                 "folding": {
                                   "type": "boolean"
+                                },
+                                "spokenStatus": {
+                                  "type": "object",
+                                  "properties": {
+                                    "askId": {
+                                      "type": "string"
+                                    },
+                                    "text": {
+                                      "type": "string"
+                                    },
+                                    "id": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "askId",
+                                    "text",
+                                    "id"
+                                  ]
                                 }
                               },
                               "required": [
@@ -163748,29 +163744,6 @@
             "properties": {
               "type": {
                 "type": "string",
-                "const": "firstmate_speech"
-              },
-              "askId": {
-                "type": "string"
-              },
-              "text": {
-                "type": "string"
-              },
-              "spokenReplyId": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "type",
-              "askId",
-              "text"
-            ]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
                 "const": "firstmate_writing"
               },
               "askId": {
@@ -164174,6 +164147,25 @@
               },
               "folding": {
                 "type": "boolean"
+              },
+              "spokenStatus": {
+                "type": "object",
+                "properties": {
+                  "askId": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "askId",
+                  "text",
+                  "id"
+                ]
               }
             },
             "required": [

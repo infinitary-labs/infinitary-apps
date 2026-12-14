@@ -700,13 +700,6 @@ export const fmEventSchema = z.discriminatedUnion("type", [
      */
     askId: z.string().optional(),
   }),
-  /** A fresh audio-only delivery status; written reply lines remain independent. */
-  z.object({
-    type: z.literal("firstmate_speech"),
-    askId: z.string(),
-    text: z.string(),
-    spokenReplyId: z.string().optional(),
-  }),
   /**
    * The Firstmate's words so far in the running model request of the turn
    * that read the captain's newest message, emote marks taken out, each
@@ -808,6 +801,7 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     type: z.literal("firstmate_state"),
     busy: z.boolean(),
     folding: z.boolean().optional(),
+    spokenStatus: z.object({ askId: z.string(), text: z.string(), id: z.string() }).optional(),
   }),
   /** Live crew strip counts: runtimes plus queued work. */
   z.object({
@@ -871,10 +865,11 @@ export function withoutReplayedSpeech(
   if (
     event.type !== "user_turn" &&
     event.type !== "firstmate_reply" &&
-    event.type !== "firstmate_speech"
+    event.type !== "firstmate_state"
   )
     return payload;
   const copy = { ...event };
+  delete copy.spokenStatus;
   delete copy.spokenInputId;
   delete copy.spokenReplyId;
   delete copy.spokenWords;

@@ -1637,7 +1637,7 @@ export class FirstmateAgent {
     const unread = [...this.unreadAsks];
     this.unreadAsks.clear();
     this.delivery.endTurn({ asks: readAsks, held: failed || pausing, unread });
-    this.replyToLastMessage(
+    const spokenStatus = this.replyToLastMessage(
       [...this.turn.read],
       failed
         ? plainProblem(
@@ -1647,7 +1647,11 @@ export class FirstmateAgent {
         : undefined,
       true,
     );
-    this.options.broadcastEvent({ type: "firstmate_state", busy: false });
+    this.options.broadcastEvent({
+      type: "firstmate_state",
+      busy: false,
+      ...(spokenStatus ? { spokenStatus } : {}),
+    });
     this.takeBacks.ended(readAsks);
     this.turn.pendingReads = [];
     this.turn.read.clear();
@@ -1670,7 +1674,7 @@ export class FirstmateAgent {
     read: readonly string[],
     problem: string | undefined,
     judged = false,
-  ): void {
+  ): { askId: string; text: string; id: string } | undefined {
     const named = this.turn.replyFacts.answerAskId;
     const latest = this.options.tasks.capture.latestAskId();
     const target = problem
@@ -1685,21 +1689,23 @@ export class FirstmateAgent {
     const delivery = target ? this.options.tasks.capture.getAsk(target)?.delivery : undefined;
     const pending = judged && matches && !problem && delivery !== "covered";
     const text = problem ?? replyLine(this.turn.replyFacts);
-    const words =
-      problem || pending || (named && !matches) ? undefined : replyWords(this.turn.replyFacts);
-    if (pending && target) {
-      const status = inLanguage(SOURCE_LANGUAGE, () =>
-        delivery === "unresolved"
-          ? `${m.cardAskNoticeTitle()}. ${m.cardAskNoticeClosing()}`
-          : m.panelStillWorking(),
-      );
-      this.options.broadcastEvent({
-        type: "firstmate_speech",
-        askId: target,
-        text: status,
-        spokenReplyId: randomUUID(),
-      });
-    }
+    const words = problem
+      ? undefined
+      : pending
+        ? replyWords({ ...this.turn.replyFacts, answer: undefined })
+        : (replyWords(this.turn.replyFacts) ?? this.turn.replyFacts.answer?.trim());
+    const spokenStatus =
+      pending && target
+        ? {
+            askId: target,
+            text: inLanguage(SOURCE_LANGUAGE, () =>
+              delivery === "unresolved"
+                ? `${m.cardAskNoticeTitle()}. ${m.cardAskNoticeClosing()}`
+                : m.panelStillWorking(),
+            ),
+            id: randomUUID(),
+          }
+        : undefined;
     const authored = Boolean(
       matches && (problem || (judged && delivery === "covered" && this.turn.replyFacts.answer)),
     );
@@ -1711,6 +1717,7 @@ export class FirstmateAgent {
           : { text, eligibility: "completed", ...(words ? { words } : {}) },
         authored,
       );
+    return spokenStatus;
   }
 
   private keepReplyLine(read: readonly string[], reply: LastTurnReply, authored = false): void {

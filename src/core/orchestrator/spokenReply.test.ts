@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import {
   drained,
   heldContext,
@@ -61,7 +62,7 @@ describe("authored first mate replies", () => {
     await toolsOf(f.specs).get("compose_reply")?.execute("answer", {
       text: "The report is ready. No other action is needed.",
     });
-    f.session.emitTurnEnd("The report is ready.");
+    f.session.emitTurnEnd("The report is ready.\nThe last page is still being checked.");
     f.session.resolveNextPrompt();
     const receipt = f.events.find((event) => event.type === "user_turn");
     if (!receipt || receipt.type !== "user_turn" || !receipt.askId)
@@ -73,18 +74,48 @@ describe("authored first mate replies", () => {
     const spoken = f.events.filter(
       (event) => event.type === "firstmate_reply" && event.spokenReplyId,
     );
-    expect(f.tasks.capture.lastTurn()?.reply?.text).toBe("The report is ready.");
+    expect(f.tasks.capture.lastTurn()?.reply?.text).toBe(
+      "The report is ready. The last page is still being checked.",
+    );
+    expect(f.tasks.capture.lastTurn()?.reply?.words).toBe(
+      "The report is ready.\nThe last page is still being checked.",
+    );
     expect(f.events).toContainEqual(
       expect.objectContaining({
-        type: "firstmate_speech",
-        askId: receipt.askId,
-        text: "Still working on this",
-        spokenReplyId: expect.any(String),
+        type: "firstmate_state",
+        busy: false,
+        spokenStatus: {
+          askId: receipt.askId,
+          text: "Still working on this",
+          id: expect.any(String),
+        },
       }),
     );
     expect(spoken).not.toContainEqual(
       expect.objectContaining({ words: "The report is ready. No other action is needed." }),
     );
+    const olderBatch = z.array(
+      z.discriminatedUnion("type", [
+        z.object({
+          type: z.literal("firstmate_reply"),
+          text: z.string(),
+          words: z.string().optional(),
+        }),
+        z.object({ type: z.literal("firstmate_state"), busy: z.boolean() }),
+      ]),
+    );
+    const knownUpdates = f.events.filter(
+      (event) =>
+        event.type === "firstmate_reply" ||
+        event.type === "firstmate_state" ||
+        (event as { type: string }).type === "firstmate_speech",
+    );
+    expect(olderBatch.parse(knownUpdates)).toContainEqual({ type: "firstmate_state", busy: false });
+    expect(olderBatch.parse(knownUpdates)).toContainEqual({
+      type: "firstmate_reply",
+      text: "The report is ready. The last page is still being checked.",
+      words: "The report is ready.\nThe last page is still being checked.",
+    });
   });
 
   it("does not invent a written reply when an uncredited turn has no line", async () => {
@@ -96,7 +127,9 @@ describe("authored first mate replies", () => {
     f.session.emitTurnEnd("");
     f.session.resolveNextPrompt();
     await vi.waitFor(() =>
-      expect(f.events.some((event) => event.type === "firstmate_speech")).toBe(true),
+      expect(f.events.some((event) => event.type === "firstmate_state" && event.spokenStatus)).toBe(
+        true,
+      ),
     );
     expect(f.tasks.capture.lastTurn()?.reply).toBeNull();
     expect(f.events.filter((event) => event.type === "firstmate_reply")).toEqual([]);
@@ -125,6 +158,23 @@ describe("authored first mate replies", () => {
     expect(f.tasks.capture.lastTurn()?.reply?.words).toContain(
       "The report check started. The last page still needs review.",
     );
+  });
+
+  it("records a one-line authored answer as full readable words", async () => {
+    const f = setup({ silent: true });
+    await f.agent.converse("What happened to the report?");
+    const receipt = f.events.find((event) => event.type === "user_turn");
+    if (receipt?.type !== "user_turn" || !receipt.askId) throw new Error("Missing input receipt");
+    await toolsOf(f.specs)
+      .get("emit_card")
+      ?.execute("card", { title: "Report", body: "<p>Ready.</p>", actions: [] });
+    await toolsOf(f.specs)
+      .get("compose_reply")
+      ?.execute("answer", { text: "The report is ready." });
+    f.session.emitTurnEnd("The report is ready.");
+    f.session.resolveNextPrompt();
+    await vi.waitFor(() => expect(f.agent.isBusy()).toBe(false));
+    expect(f.tasks.capture.lastTurn()?.reply?.words).toBe("The report is ready.");
   });
 
   it("attributes a relevant follow-up to the still-current ask", async () => {

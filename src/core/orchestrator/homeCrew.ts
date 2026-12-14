@@ -247,7 +247,12 @@ export function startHomeCrew({
   onCardsChanged: () => void;
   /** Late-bound: a card was placed or released onto the stack. */
   onCardPlaced: (card: import("@shared/cards").Card) => void;
-  /** What is built after the crew, read only once a hook runs. */
+  /**
+   * Late-bound reads. Most reach what is built after the crew, so only a hook
+   * that runs later may call them. `fileRules` reads the schedule store, built
+   * before the crew, which reads it while being built: restoring an open merge
+   * card names the rules its change reaches.
+   */
   later: {
     projectContributions: () => ProjectContributions;
     secrets: () => SecretsSettings;

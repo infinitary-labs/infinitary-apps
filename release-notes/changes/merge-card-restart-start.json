@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "merge-card-restart-start",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Infinitary starts again when a waiting merge card touches your project's rules",
+      "body": "If a merge card was still waiting on you and its change edited your project's own rules, Infinitary could stop right after opening and keep restarting. It now opens normally and the card shows the rules the merge would change.",
+      "noPicture": "A start that no longer fails has nothing to show.",
+      "noDocsSite": "No docs site page describes how the app starts, so none changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,12 +1,20 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import { appPathsFor, crewmateCardPicturesDir } from "../../src/core/paths";
 import { openDatabase } from "../../src/core/storage/db";
 import { keepHandoverFiles } from "../../src/core/tasks/handoverFiles";
 import { seedTask } from "../../src/core/tasks/seedTask";
+import { cardFileSavedWords } from "../../src/renderer/src/cards/cardFileWords";
 import { fileSizeWords } from "../../src/shared/attachments";
 import { cardFileId, cardFileStoredName, cardFileTask } from "../../src/shared/cardFiles";
 import { setup } from "../helpers/cardServiceHarness";
@@ -27,6 +35,20 @@ const PROMPT = "hand me the boiler service report";
 const TITLE = "The boiler service report is ready";
 const FILE = "boiler-service-report.pdf";
 const report = readFileSync(resolve("tests/fixtures/pdf/boiler-service-report.pdf"));
+
+function expectPublicFields(items: { task: object }[]) {
+  for (const item of items) {
+    expect(Object.keys(item).sort()).toEqual([
+      "at",
+      "availability",
+      "id",
+      "label",
+      "task",
+      "viewability",
+    ]);
+    expect(Object.keys(item.task).sort()).toEqual(["id", "key", "title"]);
+  }
+}
 const reportScenario: Scenario =
   () =>
   ({ body, isFirstmate, wantsStream }) => {
@@ -161,7 +183,8 @@ test("opens an offered archive without saving until the viewer's Save press", as
     const downloads = await app.evaluate(({ app: electron }) => electron.getPath("downloads"));
     expect(downloads.startsWith(homeDir)).toBe(true);
     const saved = join(downloads, ARCHIVE);
-    expect(existsSync(saved)).toBe(false);
+    const beforeSave = existsSync(downloads) ? readdirSync(downloads).sort() : [];
+    expect(beforeSave).not.toContain(ARCHIVE);
     await pressKey(button, "Enter");
     const viewer = page.locator("[data-file-viewer]");
     await expect(viewer).toBeVisible();
@@ -170,9 +193,11 @@ test("opens an offered archive without saving until the viewer's Save press", as
       fileSizeWords(archive.length),
     );
     await expect(viewer.locator("[data-file-view-frame]")).toHaveCount(0);
-    expect(existsSync(saved)).toBe(false);
+    expect(existsSync(downloads) ? readdirSync(downloads).sort() : []).toEqual(beforeSave);
     await pressKey(viewer.locator("[data-file-viewer-save]"), "Enter");
-    await expect.poll(() => existsSync(saved)).toBe(true);
+    await expect(viewer.locator("[data-file-viewer-saved]")).toHaveText(
+      cardFileSavedWords(ARCHIVE),
+    );
     expect(readFileSync(saved)).toEqual(archive);
     if (process.platform === "darwin") {
       const quarantine = execFileSync("/usr/bin/xattr", ["-p", "com.apple.quarantine", saved], {
@@ -229,6 +254,7 @@ test("a personal panel opens an offered task report without receiving its privat
     const frameName = await panelElement(page, PANEL).getAttribute("name");
     if (!frameName) throw new Error("The attachment panel frame is not named");
     const exposed = await body.locator("[data-fixture-feed]").textContent();
+    expectPublicFields(JSON.parse(exposed ?? "[]"));
     expect(exposed).not.toContain(createHash("sha256").update(report).digest("hex"));
     expect(exposed).not.toContain(userDataDir);
     expect(exposed).not.toContain('"path"');
@@ -390,6 +416,17 @@ test("the panel receives only the newest fifty offered files and shows five", as
     join(appPathsFor(userDataDir).crewmatesDir, "hidden-report", "handover-out"),
   );
   expect(handed).toHaveLength(1);
+  const handover = handed[0];
+  if (!handover) throw new Error("The handover file was not retained");
+  now += 1_000;
+  tasks.turns.recordReport("hidden-report", {
+    text: `The report is ready.\n\nFiles handed on, kept for steer_crewmate files_from hidden-report: ${handover.file} (${fileSizeWords(handover.size)}).`,
+  });
+  expect(
+    tasks
+      .timeline("hidden-report")
+      .some((event) => event.kind === "report" && event.text.includes(handover.file)),
+  ).toBe(true);
   cards.dispose();
   db.close();
   const launched = await launchApp({ userDataDir, withMockProvider: true });
@@ -409,6 +446,7 @@ test("the panel receives only the newest fifty offered files and shows five", as
       task: { title: string };
       availability: string;
     }[];
+    expectPublicFields(feed);
     expect(feed.map((item) => item.label)).toEqual(
       Array.from({ length: 50 }, (_, i) => `service-report-${52 - i}.pdf`),
     );

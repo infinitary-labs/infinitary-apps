@@ -345,9 +345,12 @@ describe("a yes the captain gave on a crewmate's card", () => {
     });
     if (!cardId) throw new Error("the review card was not shown");
     await tick();
-    expect(h.supervisor.cards.snapshot().find((card) => card.id === cardId)?.actions).toHaveLength(
-      2,
-    );
+    expect(
+      h.supervisor.cards
+        .snapshot()
+        .find((card) => card.id === cardId)
+        ?.actions.map((action) => action.id),
+    ).toEqual(expect.arrayContaining(["approve", "hold"]));
     const asked = h.supervisor.cards.addMessage(cardId, "captain", "The check is ready.").id;
     const answer = h.supervisor.cards.replyFromCrewmate(reviewId, {
       cardId,
@@ -356,9 +359,12 @@ describe("a yes the captain gave on a crewmate's card", () => {
       settles: "the check is ready",
     });
     expect(answer).toContain("only the captain's click sends or allows");
-    expect(h.supervisor.cards.snapshot().find((card) => card.id === cardId)?.actions).toHaveLength(
-      2,
-    );
+    expect(
+      h.supervisor.cards
+        .snapshot()
+        .find((card) => card.id === cardId)
+        ?.actions.map((action) => action.id),
+    ).toEqual(expect.arrayContaining(["approve", "hold"]));
     expect(h.tasks.get(h.taskId)?.delivery?.liveValidation?.permissions[0]?.state).toBe(
       "requested",
     );

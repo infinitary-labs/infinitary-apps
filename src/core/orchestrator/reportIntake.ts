@@ -475,7 +475,7 @@ export class ReportIntake {
             retiredCheckAsks(before, recorded),
             owner.id,
             this.host.cards,
-            this.host.tasks,
+            this.options.tasks,
           )
         : "";
     // i18n-exempt: served only to agents as the report tool's receipt

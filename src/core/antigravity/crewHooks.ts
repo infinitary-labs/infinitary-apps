@@ -165,6 +165,11 @@ export class CrewGate {
     return this.shape.hooked?.(call) ?? this.shape.located?.(call) ?? call;
   }
 
+  /** The call as the gate classifies it; an edit's attribution reads this same call. */
+  private locatedCall(call: Json): Json {
+    return this.shape.located?.(call) ?? call;
+  }
+
   private actionOf(call: Json, tool: string) {
     const spec = this.spec();
     const own = new Set(spec.tools.map((each) => each.name));
@@ -172,7 +177,7 @@ export class CrewGate {
       this.shape.runtime,
       tool,
       call.rawInput ?? {},
-      acpPass(spec.cwd, this.shape.located?.(call) ?? call, this.shape.appTool(call, own)),
+      acpPass(spec.cwd, this.locatedCall(call), this.shape.appTool(call, own)),
     );
   }
 
@@ -204,7 +209,8 @@ export class CrewGate {
     if (said) this.stopped.push(said);
     if (verdict.run) {
       if (action.pass === "edit")
-        for (const path of editedPaths("antigravity", spec.cwd, tool, call)) spec.edits?.(path);
+        for (const path of editedPaths(this.shape.runtime, spec.cwd, tool, this.locatedCall(call)))
+          spec.edits?.(path);
       return pickOption(options, "allow_once");
     }
     if (verdict.text) this.stopped.push(verdict.text);

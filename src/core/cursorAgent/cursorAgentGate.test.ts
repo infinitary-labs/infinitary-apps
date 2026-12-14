@@ -164,3 +164,46 @@ describe("a Cursor crewmate's gate on a refused call", () => {
     expect(after).toHaveBeenCalledTimes(1);
   });
 });
+
+// Grok Build 2.0.15 asks about an edit with no `locations`, naming its file
+// only in `rawInput` (the live gate check). The file an allowed edit writes
+// must reach the personal workspace's writer record, read from the same
+// call the gate classified, so another task's commit leaves that folder be.
+describe("a Cursor crewmate's gate on an allowed edit", () => {
+  const options = [
+    { optionId: "allow-once", name: "allow once", kind: "allow_once" },
+    { optionId: "reject-once", name: "reject once", kind: "reject_once" },
+  ];
+
+  it("tells the workspace the file an edit writes, named only in its rawInput", async () => {
+    const edits: string[] = [];
+    const gate = new CrewGate(
+      () => ({
+        cwd: "/work/project",
+        tools: [],
+        approval: () => ({ mode: "ask" }),
+        actionGate: async (action: GateAction): Promise<GateVerdict> => ({
+          run: true,
+          step: "consent",
+          key: actionKey(action),
+        }),
+        edits: (path) => edits.push(path),
+      }),
+      GROK_GATE,
+    );
+    const write = {
+      toolCallId: "toolu_write",
+      kind: "edit",
+      title: "Write notes.txt",
+      rawInput: {
+        variant: "Write",
+        file_path: "/work/project/panels/half-built/notes.txt",
+        content: "HERON\n",
+      },
+    };
+    expect(await gate.answer(write, options)).toMatchObject({
+      outcome: { optionId: "allow-once" },
+    });
+    expect(edits).toEqual(["panels/half-built/notes.txt"]);
+  });
+});

@@ -234,8 +234,9 @@ A tool's end that reports usage, or requests Observe alone records (`observed`),
 A phone is sent none of them, since it never reads them.
 A view older than major 16 whose hello does not list the change is sent each as a `push` under the newest number already sent, which moves its cursor nowhere, so it reads them as before; a major that breaks views removes that.
 
-The computers' processor and memory readings are live the same way (`computer-readings-live`): `inf:computers:resources` goes as a `live` frame, every two seconds while crew work runs or a screen asks (`docs/helper.md`, "Shared live readings").
+The computers' processor and memory readings are live the same way (`computer-readings-live`): `inf:computers:resources` goes as a `live` frame, at most once every two seconds while crew work runs or a screen asks (`docs/helper.md`, "Shared live readings").
 Each reading is whole and the next one replaces it, so a replay that skips the ones a view missed leaves nothing behind.
+In the outbox too a newer reading takes the place of one still waiting that has not begun (`Outbox.latest`), so at most one waits beside the one being written, and a waiting reading counts nothing toward `behind`: a view slower than the readings come reads the newest one and is never cut for them (#1439).
 A phone is sent none of them, since it never shows them, so they never wake it while crew work runs.
 A view older than major 16 whose hello does not list the change is sent each as a `push` under the newest number already sent, as with streamed events; a major that breaks views removes that.
 
@@ -249,7 +250,7 @@ A device whose hello does not list the change is sent none; the phone lists it (
 | --- | --- | --- |
 | 4400 | `protocol` | A frame that is not JSON text of the wire's shape, a request before `hello`, a second `hello`, or no `hello` within two heartbeats |
 | 4401 | `unpaired` | The device's pairing went - Remove, or the device's own `leave` - or the last one did |
-| 4408 | `behind` | More than 32 MiB waits to be sent to it; it comes back with its cursor |
+| 4408 | `behind` | More than 32 MiB waits to be sent to it, a waiting reading aside; it comes back with its cursor |
 | 1001 | `closing` | The home is quitting |
 
 A device whose hello lists `removal-notice` (`REMOVAL_NOTICE`, `src/shared/connection.ts`) hears `unpaired` as a frame, `{"t":"unpaired"}`, before any close.
@@ -321,11 +322,13 @@ The sender says what each frame is (`FrameAbout`): a numbered push, a `live` fra
 A push, a live frame or a result of at most one piece goes ahead of the results longer than one piece at the end of the queue that have not begun; a long result lets at most its own length go ahead of it, so a stream of pushes never keeps it waiting for good.
 A frame already begun ends whole before anything else, frames that go ahead keep their order among themselves, so pushes keep their numbered order, and nothing goes ahead of a frame sent with nothing said of it, such as a welcome or an order.
 A newer whole list (`WHOLE_LISTS`: a card list, or a whole board) replaces each older push it covers that is still waiting and has not begun, as a replay does ("Catching up"): that push goes in its own place as the empty push on `inf:replaced` under its own number, so the device's numbering stays whole.
+A live frame sent with `latest`, the computers' readings, takes the place of an older one of its key that is still waiting and has not begun, in that place, and counts nothing toward `behind` while it waits ("Live pushes").
 Results already come in whatever order the answers finish ("Requests"), and a view takes a push that lands before an older read's answer as newer than it (`src/renderer/src/plugins/reads/executor.ts`; `readCardsAgain`; Settings' device list and allowance snapshot; the phone's `supersede`).
 Waiting for the device to answer for what was sent (`Outbox.whenAnswered`, which the phone's catch-up log times) waits for the frame last in line when it is asked, however frames go ahead of it later, and a frame a newer whole list replaced is answered for as its empty push.
 
 So a device on a slow link answers every piece while a long catch-up arrives, instead of only once all of it has, and is not cut while it is still receiving.
 Before the outbox, the home's ping waited behind everything it was sending: at 1 KB/s a catch-up over about 30 to 60 KB was cut 60 seconds in and started over.
+Once a minute the home notes on its console what it handed its views' outboxes in that minute, by channel and an event by its type, in frames and bytes, largest first (`SentTally`, `src/core/connection/sentTally.ts`), so a stream that fills a view's link can be named.
 The window bounds the other direction too: a ping a device sends, and the home's pong to it, wait behind about one window rather than the whole catch-up, so a Mac's link (`src/core/devices/homeLink.ts`, a ping every 10 seconds) and the phone's own ping are answered while it arrives.
 At 1 KB/s that is about 8 seconds.
 A device that stops reading still answers nothing, and is cut within two heartbeats.

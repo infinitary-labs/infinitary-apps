@@ -21,7 +21,8 @@ import { replacedFrame, WHOLE_LISTS } from "./journal";
  * answer of at most one piece goes ahead of longer answers that have not
  * begun (`FrameAbout`), each of which lets at most its own length by, so a
  * click's answer does not wait behind a long read that has not started. A
- * frame already begun always ends whole first.
+ * frame already begun always ends whole first. A live frame sent with
+ * `latest` takes the place of an older one of its key that has not begun.
  */
 export type OutboxOptions = {
   /** The smallest piece, and the least that may go ahead of an answer. */
@@ -76,6 +77,8 @@ type Piece = {
   fin: boolean;
   /** Of a frame sent as an order (`sendOrder`), counted in `waitingOrder`. */
   order?: true;
+  /** Of a frame only its newest copy matters for (`latest`), counted in `waitingLatest`. */
+  latest?: true;
   done?: (error?: Error) => void;
 };
 /** One frame waiting: its pieces not yet written, in order. */
@@ -92,6 +95,10 @@ type Frame = {
    * own length go ahead, so a stream of pushes never keeps it waiting for good.
    */
   passed: number;
+  /** What it shows, sent with `latest`: a newer frame of the same key takes its place while it has not begun. */
+  latest?: string;
+  /** The frames it went ahead of, whose `passed` follows its length when a newer frame replaces it. */
+  passing?: Frame[];
 };
 /**
  * A ping the device has not answered: the bytes written before it, since when
@@ -127,6 +134,7 @@ export class Outbox {
   private ended = false;
   private queuedBytes = 0;
   private orderBytes = 0;
+  private latestBytes = 0;
   private written = 0;
   private answered = 0;
   private marked = 0;
@@ -171,6 +179,11 @@ export class Outbox {
     return this.orderBytes;
   }
 
+  /** Of `waiting`, the bytes of frames sent with `latest`: at most one of each key, and the one being written. */
+  get waitingLatest(): number {
+    return this.latestBytes;
+  }
+
   get unanswered(): number {
     return this.written - this.answered;
   }
@@ -187,6 +200,28 @@ export class Outbox {
 
   live(text: string, done?: (error?: Error) => void): void {
     this.write(text, false, done, "live");
+  }
+
+  /**
+   * Sends a live frame of which only the newest matters, such as the
+   * computers' readings, whatever `key` names. A newer one takes the place
+   * of the one still waiting here that has not begun, so however often they
+   * come and however slowly the device reads, at most one of each key waits
+   * here beside the one being written, and never a queue of old ones (#1439).
+   */
+  latest(key: string, text: string): void {
+    const waiting = this.queue.find((frame) => frame.latest === key && !frame.begun);
+    if (!waiting) {
+      this.write(text, false, undefined, "live", key);
+      return;
+    }
+    const data = Buffer.from(text, "utf8");
+    for (const piece of waiting.pieces) this.counted(piece, -1);
+    for (const passed of waiting.passing ?? []) passed.passed += data.length - waiting.bytes;
+    waiting.pieces = this.piecesOf(data, false, undefined, true);
+    waiting.bytes = data.length;
+    waiting.long = data.length > this.pieceSize();
+    for (const piece of waiting.pieces) this.counted(piece, 1);
   }
 
   /** Sends an order that joined through `whenClear`, its bytes counted in `waitingOrder` too. */
@@ -232,6 +267,7 @@ export class Outbox {
     order: boolean,
     done?: (error?: Error) => void,
     about?: FrameAbout,
+    latest?: string,
   ): void {
     if (this.ws.readyState !== WebSocket.OPEN || this.ended) {
       const error = this.ended
@@ -242,12 +278,13 @@ export class Outbox {
     }
     const data = Buffer.from(text, "utf8");
     const frame: Frame = {
-      pieces: this.piecesOf(data, order, done),
+      pieces: this.piecesOf(data, order, done, latest !== undefined),
       begun: false,
       about,
       bytes: data.length,
       long: data.length > this.pieceSize(),
       passed: 0,
+      ...(latest !== undefined ? { latest } : {}),
     };
     if (typeof about === "object") this.replaceOlder(about);
     this.place(frame);
@@ -256,7 +293,12 @@ export class Outbox {
   }
 
   /** The pieces `data` is written in: the pieces of one message, or a header and parts. */
-  private piecesOf(data: Buffer, order: boolean, done?: (error?: Error) => void): Piece[] {
+  private piecesOf(
+    data: Buffer,
+    order: boolean,
+    done?: (error?: Error) => void,
+    latest = false,
+  ): Piece[] {
     const pieces: Piece[] = [];
     const size = this.pieceSize();
     const parted = this.parts && data.length > size;
@@ -271,6 +313,7 @@ export class Outbox {
         data: data.subarray(at, end),
         fin: parted || last,
         ...(order ? { order: true as const } : {}),
+        ...(latest ? { latest: true as const } : {}),
         ...(last && done ? { done } : {}),
       });
       at = end;
@@ -303,7 +346,9 @@ export class Outbox {
         if (!yields) break;
         at--;
       }
-    for (const passed of this.queue.slice(at)) passed.passed += frame.bytes;
+    const passing = this.queue.slice(at);
+    for (const passed of passing) passed.passed += frame.bytes;
+    if (frame.latest !== undefined) frame.passing = passing;
     this.queue.splice(at, 0, frame);
   }
 
@@ -424,6 +469,7 @@ export class Outbox {
   private counted(piece: Piece, sign: 1 | -1): void {
     this.queuedBytes += sign * piece.data.length;
     if (piece.order) this.orderBytes += sign * piece.data.length;
+    if (piece.latest) this.latestBytes += sign * piece.data.length;
   }
 
   /** A ping naming everything written so far: the heartbeat's, and each piece's. */
@@ -547,6 +593,7 @@ export class Outbox {
     const waiting = this.queue.splice(0).flatMap((frame) => frame.pieces);
     this.queuedBytes = 0;
     this.orderBytes = 0;
+    this.latestBytes = 0;
     for (const piece of waiting)
       piece.done?.(new Error("The connection closed before this was sent."));
     for (const wait of this.awaited.splice(0)) wait.go(false);

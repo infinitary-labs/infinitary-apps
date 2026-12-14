@@ -49,9 +49,10 @@ describe("resource demand while crew work exists", () => {
 
 // INF-2420, approved on its card: a task change re-sent every computer's
 // reading to every window. It re-sends only when crew work starts or a
-// declared run moved, so a wait in the line still shows at once.
+// declared run moved. Since #1439 at most one push goes a round, so a moved
+// run goes with the round's push rather than at once.
 describe("what a task change re-sends", () => {
-  it("sends when crew work starts or a declared run moves, and nothing for other task writes", async () => {
+  it("sends when crew work starts, a moved run with the round's push, and nothing for other task writes", async () => {
     vi.useFakeTimers();
     let working = false;
     let worked = () => {};
@@ -100,6 +101,7 @@ describe("what a task change re-sends", () => {
       };
       runs = [waiting];
       worked();
+      await vi.advanceTimersByTimeAsync(RESOURCE_REFRESH_MS);
       expect(sent).toHaveLength(started + 1);
       expect(sent.at(-1)?.computers[0]?.load?.runs).toEqual([waiting]);
 
@@ -112,6 +114,70 @@ describe("what a task change re-sends", () => {
       vi.useRealTimers();
     }
   });
+});
+
+// #1439: every window viewing the home was cut together every few seconds while the home sent each
+// about 10 MB/s, as readings sent far more often than once a round would. Whatever completes or
+// changes within a round, one push goes, and it carries the state as it is when it goes.
+it("sends at most one push a round, carrying the newest runs, however often readings and tasks change", async () => {
+  vi.useFakeTimers();
+  const runs: LoadRun[] = [];
+  let worked = () => {};
+  let contact: (contact: { deviceId: string }) => void = () => {};
+  const sent: { at: number; joined: number; view: ComputerResourcesView }[] = [];
+  const feed = new ComputerResourceFeed({
+    resources: {
+      read: () => ({ status: "unknown", reason: "missing" }),
+      refresh: async () => ({ status: "unknown", reason: "missing" }),
+      sampledAt: () => undefined,
+    },
+    computers: () => [
+      { computerId: null, label: "This computer" },
+      { computerId: "shop", label: "Workshop" },
+      { computerId: "studio", label: "Studio" },
+      { computerId: "attic", label: "Attic" },
+    ],
+    onComputers: () => () => {},
+    onWork: (listener) => {
+      worked = listener;
+      return () => {};
+    },
+    onContact: (listener) => {
+      contact = listener;
+      return () => {};
+    },
+    working: () => true,
+    load: (computerId) => (computerId === null ? { status: "fresh", runs: [...runs] } : undefined),
+    emit: (view) => sent.push({ at: Date.now(), joined: runs.length, view }),
+    now: () => Date.now(),
+  });
+  try {
+    const start = Date.now();
+    // Five rounds in which a task joins this computer's line and a work computer is reached again
+    // every tenth of a round, each re-asking that computer's reading.
+    for (let step = 0; step < 50; step++) {
+      runs.push({
+        id: `9b2f4c1e-6a3d-4e8b-9f17-2c5d8a0e${String(step).padStart(4, "0")}`,
+        taskId: `eed0f${String(step).padStart(3, "0")}`,
+        demand: { cpu: 4, memoryBytes: 8 * 1024 ** 3 },
+        state: "waiting",
+        ahead: step,
+        reason: "line",
+      });
+      worked();
+      contact({ deviceId: "shop" });
+      await vi.advanceTimersByTimeAsync(RESOURCE_REFRESH_MS / 10);
+    }
+    expect(Date.now() - start).toBe(5 * RESOURCE_REFRESH_MS);
+    expect(sent.map(({ at }) => at - start)).toEqual([0, 2_000, 4_000, 6_000, 8_000, 10_000]);
+    expect(sent.map(({ view }) => view.computers[0]?.load?.runs.length)).toEqual(
+      sent.map(({ joined }) => joined),
+    );
+    expect(sent.at(-1)?.view.computers[0]?.load?.runs).toHaveLength(50);
+  } finally {
+    feed.dispose();
+    vi.useRealTimers();
+  }
 });
 
 it("polls disk only while idle and returns to full sampling when work starts", async () => {

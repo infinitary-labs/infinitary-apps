@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "readings-keep-windows-connected",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A window on another computer no longer drops every few seconds while crew work runs",
+      "body": "The computer that keeps your tasks now sends each window the computers' processor and memory readings at most once every two seconds, and only the newest when a window falls behind. Before, a window on another computer could be sent megabytes a second, lose its connection every few seconds and show that the connection went mid-request.",
+      "noPicture": "No screen changes: windows on other computers stay connected.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

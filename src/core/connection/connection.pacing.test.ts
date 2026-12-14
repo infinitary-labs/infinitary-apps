@@ -191,6 +191,56 @@ describe("pacing and liveness", () => {
     }
   });
 
+  // #1439: a window on a link slower than the computers' readings came was cut with 4408 every few seconds, since
+  // each reading waited in line and filled its outbox past the limit. Here 200 readings of about 7.8 KB come at once,
+  // about 1.5 MB, toward a home that cuts at 256 KiB and a link that takes 64 KiB a second: only the newest waits,
+  // so the window stays and reads the newest one.
+  it("keeps a window that reads more slowly than readings come, and sends it the newest", async () => {
+    const at = await home({ heartbeatMs: 250, pieceBytes: 1024, maxBufferedBytes: 256 * 1024 });
+    const grant = await at.join();
+    const link = await slowLink(at.at, 64 * 1024);
+    try {
+      const device = await connectClient(grant, { dial: link.dial });
+      const readings = Array.from({ length: 200 }, (_, round) => ({
+        computers: [
+          {
+            computerId: null,
+            label: "This computer",
+            reading: { status: "unknown", reason: "missing" },
+            load: {
+              status: "fresh",
+              runs: Array.from({ length: 50 }, (_, ahead) => ({
+                id: `9b2f4c1e-6a3d-4e8b-9f17-${String(round).padStart(4, "0")}${String(ahead).padStart(8, "0")}`,
+                taskId: `eed0f${String(ahead).padStart(3, "0")}`,
+                demand: { cpu: 4, memoryBytes: 8 * 1024 ** 3 },
+                state: "waiting",
+                ahead,
+                reason: "line",
+              })),
+            },
+          },
+        ],
+      }));
+      const bytes = readings.reduce((total, reading) => total + JSON.stringify(reading).length, 0);
+      expect(bytes).toBeGreaterThan(6 * 256 * 1024);
+      for (const reading of readings) at.events.emit("inf:computers:resources", reading);
+      const newest = readings.at(-1);
+      await Promise.race([
+        expect
+          .poll(() => device.lives.at(-1)?.payload, { timeout: 10_000, interval: 50 })
+          .toEqual(newest),
+        device.closed.then((code) => {
+          throw new Error(`The home cut the window (${code}) before the newest reading arrived`);
+        }),
+      ]);
+      expect(device.lives.length).toBeLessThan(readings.length);
+      expect(device.lives.every(({ channel }) => channel === "inf:computers:resources")).toBe(true);
+      await device.close();
+    } finally {
+      await link.close();
+    }
+  });
+
   it("still cuts a device that stops reading, though the home has more to send it", async () => {
     const at = await home({ heartbeatMs: 100, pieceBytes: 1024 });
     const grant = await at.join();

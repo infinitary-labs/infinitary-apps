@@ -30,6 +30,10 @@ export class ComputerResourceFeed {
   private stopped = false;
   /** The computers and declared runs the last push carried, to tell a task change that moved them. */
   private published: string | undefined;
+  /** When the last push went, on `now`'s clock: at most one goes per `RESOURCE_REFRESH_MS`. */
+  private pushedAt: number | undefined;
+  /** The push that waits for its round, which sends the snapshot as it is then. */
+  private waitingPush: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly options: {
@@ -63,7 +67,7 @@ export class ComputerResourceFeed {
   ) {
     const changed = () => {
       if (!this.demanded()) return;
-      // Publish missing/out-of-reach immediately, never retain an old connection's value.
+      // The round's push carries missing/out-of-reach, never an old connection's value.
       this.publish();
       this.refresh();
       if (!this.timer) this.tick();
@@ -71,7 +75,8 @@ export class ComputerResourceFeed {
     const worked = () => {
       if (!this.demanded()) return;
       if (!this.timer) return this.tick();
-      if (workKey(this.snapshot()) !== this.published) this.publish();
+      // A push that waits for its round sends the runs as they are then.
+      if (!this.waitingPush && workKey(this.snapshot()) !== this.published) this.publish();
       this.refresh();
     };
     this.stop = [
@@ -160,8 +165,10 @@ export class ComputerResourceFeed {
   dispose(): void {
     this.stopped = true;
     if (this.timer) clearTimeout(this.timer);
+    if (this.waitingPush) clearTimeout(this.waitingPush);
     this.stopIdle?.();
     this.timer = undefined;
+    this.waitingPush = undefined;
     this.started.clear();
     this.sampling.clear();
     for (const computerId of [...this.awaiting.keys()]) this.answerWaiting(computerId);
@@ -234,8 +241,40 @@ export class ComputerResourceFeed {
     for (const answer of waiting) answer();
   }
 
+  /**
+   * At most one push goes per two-second round: a round's tick, a computer's
+   * completed reading, a contact or a task change that comes within a round
+   * of the last push waits for the round's end, and only the snapshot as it
+   * is then goes. Each push is written to every window, so however often
+   * readings complete or computers and tasks change, a window's link carries
+   * one readings push a round (#1439: windows' links ran near their 32 MiB
+   * limit and were cut together).
+   */
   private publish(): void {
+    if (this.waitingPush) return;
+    const since = this.pushedAt === undefined ? undefined : this.now() - this.pushedAt;
+    if (since === undefined || since < 0 || since >= RESOURCE_REFRESH_MS) {
+      this.push();
+      return;
+    }
+    this.waitingPush = setTimeout(
+      () =>
+        this.step(
+          "resource-feed",
+          () => {
+            this.waitingPush = undefined;
+            if (this.demanded()) this.push();
+          },
+          { tally: true },
+        ),
+      RESOURCE_REFRESH_MS - since,
+    );
+    this.waitingPush.unref();
+  }
+
+  private push(): void {
     const view = this.snapshot();
+    this.pushedAt = this.now();
     this.published = workKey(view);
     this.options.emit(view);
   }

@@ -707,9 +707,10 @@ An expired refusal or observation reads stale; no raw history is kept.
 
 `ComputerResourceFeed` (`src/core/placed/computerResourceFeed.ts`) owns one demand-leased loop for all those consumers, over the existing `ComputerResources` receiver and sampler.
 It requests at most one sample per computer per two-second cadence, with the receiver's existing single-flight timeout boundary, and publishes completed readings as whole snapshots.
+It publishes at most one push per two-second round: a completed reading, a contact or a task change that comes within a round of the last push waits for the round's end, and that push carries the snapshot as it is then (#1439).
 Just before it asks for new readings it calls its `onSample` listeners, so what a listener notes there happened before every sample those readings carry; Automatic placement witnesses running tasks there (below, "Automatic starts").
-A contact change immediately publishes the invalidated state; old pending replies cannot fill a new connection's cache.
-A task change publishes only when it starts crew work or moves a computer's declared runs, so a run waiting in the line shows at once while other task writes send nothing (INF-2420).
+A contact change publishes the invalidated state with the round's push; old pending replies cannot fill a new connection's cache.
+A task change publishes only when it starts crew work or moves a computer's declared runs, so a run waiting in the line shows with the round's push while other task writes send nothing (INF-2420).
 A slow computer cannot hold another computer's completed reading back.
 The renderer shares one upstream push subscription and freezes each pushed value before fanning it out to its local readers.
 Read-catalog subscribers renew demand every five seconds; those requests return the shared cache rather than starting their own loops.

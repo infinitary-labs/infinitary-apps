@@ -106,4 +106,6 @@ export type Run = {
   readonly clients: Set<Client>;
   readonly detach: () => void;
   readonly heartbeat: NodeJS.Timeout;
+  /** Notes once a minute what was sent to views (`SentTally`). */
+  readonly noting: NodeJS.Timeout;
 };

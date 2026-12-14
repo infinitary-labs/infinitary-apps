@@ -162,6 +162,7 @@ const LOCAL_DOOR_NAME = "Infinitary local door";
 
 import { resultText } from "./heldAnswers";
 import { type FrameAbout, Outbox } from "./outbox";
+import { carriedBy, carriedOf, SENT_TALLY_MS, SentTally } from "./sentTally";
 import { holdStaged, readRequest } from "./stagedText";
 import { actionReadsFor, withoutUnreadActions } from "./taskAllow";
 import {
@@ -384,6 +385,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   const windowAsked = heldAsks<Client>();
   const workListeners = new Set<(contact: WorkDeviceContact) => void>();
   const sentListeners = new Set<(deviceId: string, bytes: number) => void>();
+  const sentToViews = new SentTally();
+  const noteSent = (client: Client, carried: string, frame: string) => {
+    if (client.role === "view")
+      sentToViews.add(client.device.id, carried, Buffer.byteLength(frame));
+  };
   const tellSent = (deviceId: string, bytes: number) => {
     for (const listener of [...sentListeners]) {
       try {
@@ -581,13 +587,24 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       perMessageDeflate: false,
       maxPayload: CONNECTION_MAX_FRAME_BYTES,
     });
-    const send = (client: Client, frame: string, about?: FrameAbout) => {
+    const send = (client: Client, frame: string, about?: FrameAbout, carried?: string) => {
       if (client.closing || client.ws.readyState !== WebSocket.OPEN) return;
       if (behind(client)) {
         cut(client, CONNECTION_CLOSE.behind, "behind");
         return;
       }
+      noteSent(client, carried ?? carriedOf(about), frame);
       client.out.send(frame, undefined, about);
+    };
+    /** A live frame only the newest of which matters (`Outbox.latest`), such as the computers' readings. */
+    const sendLatest = (client: Client, key: string, frame: string) => {
+      if (client.closing || client.ws.readyState !== WebSocket.OPEN) return;
+      if (behind(client)) {
+        cut(client, CONNECTION_CLOSE.behind, "behind");
+        return;
+      }
+      noteSent(client, key, frame);
+      client.out.latest(key, frame);
     };
     /** A frame of a phone's catch-up, counted toward it; then, once all is written, its answer. */
     const sendCatchUp = (client: Client, frame: string, about?: FrameAbout) => {
@@ -611,7 +628,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         if (mode === "none") continue;
         const spelled = channelIn(channel, client.spelling);
         if (mode === "live") {
-          send(client, JSON.stringify({ t: "live", channel: spelled, payload }), "live");
+          const text = JSON.stringify({ t: "live", channel: spelled, payload });
+          // Each reading is whole, so a newer one replaces one still waiting (#1439).
+          if (channel === READINGS_CHANNEL) sendLatest(client, channel, text);
+          else send(client, text, "live", carriedBy(channel, payload));
           continue;
         }
         // A view from before the change reads only numbered pushes: the newest
@@ -619,7 +639,12 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         const { seq } = journal;
         const about = { seq, channel, spelling: client.spelling };
         if (seq > 0)
-          send(client, JSON.stringify({ t: "push", seq, channel: spelled, payload }), about);
+          send(
+            client,
+            JSON.stringify({ t: "push", seq, channel: spelled, payload }),
+            about,
+            carriedBy(channel, payload),
+          );
       }
     };
     // Never throws into the core's emit. A push that cannot be written would
@@ -669,6 +694,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                 terminalReadsOf(client),
               ),
               { seq: entry.seq, channel, spelling: client.spelling },
+              carriedBy(channel, payload),
             );
       } catch (error) {
         onProblem(`could not send ${channel}: ${(error as Error).message}`);
@@ -699,6 +725,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         channel: channelIn("inf:browser:frame", client.spelling),
         payload: frame,
       });
+      noteSent(client, "inf:browser:frame", text);
       client.out.live(text, () => {
         if (client.pictures.get(frame.taskId) !== slot) return;
         client.pictures.delete(frame.taskId);
@@ -1418,6 +1445,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       }
     }, heartbeatMs);
     heartbeat.unref();
+    const noting = setInterval(() => {
+      const note = sentToViews.take();
+      if (note) console.info(`[connection] ${note}`);
+    }, SENT_TALLY_MS);
+    noting.unref();
 
     const started: Run = {
       servers: [],
@@ -1427,6 +1459,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       clients,
       detach,
       heartbeat,
+      noting,
       listen: async (want) => {
         const was = started.servers;
         started.servers = [];
@@ -1471,6 +1504,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     // Without the local door, a run that could not listen for devices is none.
     if (!localPart && started.servers.length === 0) {
       clearInterval(heartbeat);
+      clearInterval(noting);
       detach();
       sockets.close();
       return null;
@@ -1481,12 +1515,16 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   /**
    * More than `maxBufferedBytes` waits to reach it, here and in the socket. The
    * one order in the outbox counts for at most the half pacing leaves it: it may
-   * be a whole frame, past the limit, as the personal set is.
+   * be a whole frame, past the limit, as the personal set is. Live frames sent
+   * with `latest` count for nothing while they wait: a newer one replaces one
+   * not yet begun, so they never pile up, and a link that only falls behind on
+   * readings is never cut for them (#1439).
    */
   function behind(client: Client): boolean {
     const order = client.out.waitingOrder;
     const room = Math.min(order, maxBufferedBytes - pacing.aheadBytes);
-    return client.ws.bufferedAmount + client.out.waiting - order + room > maxBufferedBytes;
+    const waiting = client.out.waiting - client.out.waitingLatest;
+    return client.ws.bufferedAmount + waiting - order + room > maxBufferedBytes;
   }
 
   function cut(client: Client, code: number, reason: string) {
@@ -1516,6 +1554,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     if (!ending) return;
     ending.detach();
     clearInterval(ending.heartbeat);
+    clearInterval(ending.noting);
     // Stop accepting at once. HTTP requests do not hold quit open; upgraded
     // device sockets get their own bounded close handshake below.
     for (const server of ending.servers) server.close();
@@ -1556,14 +1595,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         (client) =>
           new Promise<void>((resolve) => {
             try {
-              client.out.live(
-                JSON.stringify({
-                  t: "live",
-                  channel: channelIn(channel, client.spelling),
-                  payload: typeof payload === "function" ? payload(client) : payload,
-                }),
-                () => resolve(),
-              );
+              const text = JSON.stringify({
+                t: "live",
+                channel: channelIn(channel, client.spelling),
+                payload: typeof payload === "function" ? payload(client) : payload,
+              });
+              noteSent(client, channel, text);
+              client.out.live(text, () => resolve());
             } catch {
               resolve();
             }
@@ -1695,10 +1733,15 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     liveToView: (...args) => {
       const [, channel, payload] = args;
       const windows = windowAsked.sendTo(run?.clients, args);
-      for (const client of windows)
-        client.out.live(
-          JSON.stringify({ t: "live", channel: channelIn(channel, client.spelling), payload }),
-        );
+      for (const client of windows) {
+        const text = JSON.stringify({
+          t: "live",
+          channel: channelIn(channel, client.spelling),
+          payload,
+        });
+        noteSent(client, channel, text);
+        client.out.live(text);
+      }
       return windows.length > 0;
     },
     routes: () => {

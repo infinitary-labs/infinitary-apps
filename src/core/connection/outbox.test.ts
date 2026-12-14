@@ -456,6 +456,93 @@ describe("the order the outbox writes frames in", () => {
   });
 });
 
+// #1439: the computers' readings went to every window as live frames that waited in line however many
+// came, so a link slower than they came filled toward the 32 MiB cut. A newer reading takes the
+// place of one still waiting, so one waits at most beside the one being written.
+describe("the computers' readings, of which only the newest matters", () => {
+  const readings = (waiting: number) =>
+    JSON.stringify({
+      t: "live",
+      channel: "inf:computers:resources",
+      payload: {
+        computers: [
+          {
+            computerId: null,
+            label: "This computer",
+            reading: { status: "unknown", reason: "missing" },
+            load: {
+              status: "fresh",
+              runs: Array.from({ length: waiting }, (_, ahead) => ({
+                id: `9b2f4c1e-6a3d-4e8b-9f17-2c5d8a0e${String(ahead).padStart(4, "0")}`,
+                taskId: `eed0f${String(ahead).padStart(3, "0")}`,
+                demand: { cpu: 4, memoryBytes: 8 * 1024 ** 3 },
+                state: "waiting",
+                ahead,
+                reason: "line",
+              })),
+            },
+          },
+          {
+            computerId: "shop",
+            label: "Workshop",
+            reading: { status: "unknown", reason: "out-of-reach" },
+          },
+        ],
+      },
+    });
+
+  it("keeps only the newest waiting behind the frame being written, and counts it apart", () => {
+    for (const parts of [true, false]) {
+      const { socket, out } = outbox({ pieceBytes: 256, aheadTrips: 2 });
+      out.parts = parts;
+      const read = result(1, 2_000);
+      out.send(read.text, undefined, read.about);
+      for (let waiting = 1; waiting <= 30; waiting++)
+        out.latest("inf:computers:resources", readings(waiting));
+      const newest = readings(30);
+      expect(out.waitingLatest).toBe(Buffer.byteLength(newest));
+      socket.answerAll();
+      expect(framesRead(socket, parts)).toEqual([read.text, newest]);
+      expect(out.waitingLatest).toBe(0);
+      expect(out.waiting).toBe(0);
+    }
+  });
+
+  it("lets a long read by only the newest reading's length, not the one it replaced", () => {
+    const { socket, out } = outbox({ pieceBytes: 64, aheadTrips: 2 });
+    out.parts = true;
+    const begun = result(1, 1_000);
+    const read = result(2, 1_000);
+    out.send(begun.text, undefined, begun.about);
+    out.send(read.text, undefined, read.about);
+    const first = readings(0);
+    out.latest("inf:computers:resources", first);
+    const newest = readings(3);
+    out.latest("inf:computers:resources", newest);
+    const streamed = JSON.stringify({
+      t: "live",
+      channel: "inf:event",
+      payload: { type: "assistant_delta", taskId: "eed0fad6", text: "The harbour opens at six." },
+    });
+    for (let piece = 0; piece < 3; piece++) out.send(streamed, undefined, "live");
+    socket.answerAll();
+    expect(Buffer.byteLength(read.text)).toBe(1_042);
+    expect(Buffer.byteLength(first)).toBe(300);
+    expect(Buffer.byteLength(newest)).toBe(761);
+    expect(Buffer.byteLength(streamed)).toBe(126);
+    // 1,042 B lets the 761 B reading and two 126 B pieces by, and not a third, as the
+    // 300 B reading it replaced would have.
+    expect(framesRead(socket, true)).toEqual([
+      begun.text,
+      newest,
+      streamed,
+      streamed,
+      read.text,
+      streamed,
+    ]);
+  });
+});
+
 describe("waiting for the device to answer for what was sent", () => {
   // Review of #356's fix: the phone's catch-up log heard its long read answered when a short one that went ahead was.
   it("waits for the frames sent before, however a short result goes ahead of them", () => {

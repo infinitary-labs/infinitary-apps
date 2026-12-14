@@ -46,7 +46,8 @@ function repo(dir: string): string {
   git("init", "--initial-branch=main", dir);
   git("-C", dir, "config", "user.name", "Test");
   git("-C", dir, "config", "user.email", "test@localhost");
-  git("-C", dir, "commit", "--allow-empty", "-m", "init");
+  // Unsigned whatever this computer's own git settings say, so seeding asks no signing program.
+  git("-C", dir, "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "init");
   return dir;
 }
 

@@ -280,12 +280,23 @@ test("a withdrawn archive cannot be saved from its open viewer", async () => {
     await expect(cardBody(page, "The measurement archive is ready").locator("body")).toBeVisible();
     const button = body.getByRole("button", { name: new RegExp(ARCHIVE) });
     await expect(button).toBeVisible();
+    expect(before).not.toContain(ARCHIVE);
+    const viewer = page.locator("[data-file-viewer]");
+    await pressKey(button, "Enter");
+    await expect(viewer).toBeVisible();
+    await pressKey(viewer.locator("[data-file-viewer-save]"), "Enter");
+    await expect(viewer.locator("[data-file-viewer-saved]")).toHaveText(
+      cardFileSavedWords(ARCHIVE),
+    );
+    expect(readFileSync(join(downloads, ARCHIVE))).toEqual(archive);
+    const afterOfferedSave = readdirSync(downloads).sort();
+    await page.keyboard.press("Escape");
+    await expect(viewer).toHaveCount(0);
     const reply = cardReply(page);
     await reply.field.fill(WITHDRAW_ARCHIVE);
     await reply.send.click();
     await expect.poll(() => mockProvider.heldThreadAnswers(), { timeout: 30_000 }).toBe(1);
     await pressKey(button, "Enter");
-    const viewer = page.locator("[data-file-viewer]");
     await expect(viewer).toBeVisible();
     await expect(viewer.locator("[data-file-view-frame]")).toHaveCount(0);
     mockProvider.releaseThreadAnswer();
@@ -294,7 +305,7 @@ test("a withdrawn archive cannot be saved from its open viewer", async () => {
     await expect(viewer.locator("[data-file-viewer-saved]")).toHaveText(
       cardFileNotSavedWords(ARCHIVE),
     );
-    expect(existsSync(downloads) ? readdirSync(downloads).sort() : []).toEqual(before);
+    expect(readdirSync(downloads).sort()).toEqual(afterOfferedSave);
   } finally {
     await launched.close();
   }
@@ -585,10 +596,26 @@ test("purging task data removes the offered attachment and refuses its old ID", 
     });
     await page.keyboard.press("Escape");
     await expect(body.getByRole("button", { name: new RegExp(FILE) })).toHaveCount(0);
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${PROMPT}`);
+    await input.press("Enter");
+    await expect(cardBody(page, TITLE).locator("body")).toBeVisible({ timeout: 30_000 });
+    await expect(offered).toBeVisible();
+    const replacementId = await offered.getAttribute("data-fixture-file");
+    if (!replacementId) throw new Error("The replacement attachment had no ID");
+    expect(replacementId).not.toBe(offeredId);
+    await noteDone(page).click();
+    await body.locator("[data-fixture-saved-id]").fill(replacementId);
+    await pressKey(body.locator("[data-fixture-saved-open]"), "Enter");
+    const viewer = page.locator("[data-file-viewer]");
+    await expect(viewer).toBeVisible();
+    await expect(body.locator("[data-fixture-open-result]")).toHaveText("true");
+    await page.keyboard.press("Escape");
+    await expect(viewer).toHaveCount(0);
     await body.locator("[data-fixture-saved-id]").fill(offeredId);
     await pressKey(body.locator("[data-fixture-saved-open]"), "Enter");
+    await expect(body.locator("[data-fixture-open-attempts]")).toHaveText("2");
     await expect(body.locator("[data-fixture-open-result]")).toHaveText("false");
-    await expect(page.locator("[data-file-viewer]")).toHaveCount(0);
+    await expect(viewer).toHaveCount(0);
   } finally {
     await launched.close();
   }

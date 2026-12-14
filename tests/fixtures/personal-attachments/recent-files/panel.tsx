@@ -4,6 +4,18 @@ import { useEffect, useRef, useState } from "react";
 export default function RecentFiles({ reads, attachments }: PanelProps) {
   const [files, setFiles] = useState<PanelTaskAttachment[]>([]);
   const [automatic, setAutomatic] = useState("not tried");
+  const [opened, setOpened] = useState("not tried");
+  const [attempts, setAttempts] = useState(0);
+  const [double, setDouble] = useState("not tried");
+  const firstId = useRef<string | null>(null);
+  if (!firstId.current && files[0]) firstId.current = files[0].id;
+  const open = (id: string) => {
+    setOpened("pending");
+    void attachments?.open(id).then((value) => {
+      setOpened(String(value));
+      setAttempts((count) => count + 1);
+    });
+  };
   const tried = useRef(false);
   useEffect(() => reads.subscribe("tasks.attachments", setFiles), [reads]);
   useEffect(() => {
@@ -20,9 +32,49 @@ export default function RecentFiles({ reads, attachments }: PanelProps) {
       <output data-fixture-feed hidden>
         {JSON.stringify(files)}
       </output>
+      <output data-fixture-open-result="">{opened}</output>
+      <output data-fixture-open-attempts="">{attempts}</output>
+      <output data-fixture-double="">{double}</output>
+      <button type="button" data-fixture-focus="">Focus this panel</button>
+      {files[0] && (
+        <button
+          type="button"
+          data-fixture-double-open=""
+          onClick={() => {
+            const id = files[0]?.id;
+            if (!id || !attachments) return;
+            void (async () => {
+              const first = await attachments.open(id);
+              const second = await attachments.open(id);
+              setDouble(`${first},${second}`);
+            })();
+          }}
+        >
+          Open twice
+        </button>
+      )}
+      <button
+        type="button"
+        data-fixture-first=""
+        onClick={() => firstId.current && open(firstId.current)}
+      >
+        Open first file again
+      </button>
+      <button
+        type="button"
+        data-fixture-invalid=""
+        onClick={() => open("00000000000000000000000000000000")}
+      >
+        Open unknown file
+      </button>
       {files.length === 0 && <p>No offered files</p>}
       {files.slice(0, 5).map((file) => (
-        <button key={file.id} type="button" onClick={() => void attachments?.open(file.id)}>
+        <button
+          key={file.id}
+          data-fixture-file={file.id}
+          type="button"
+          onClick={() => open(file.id)}
+        >
           {file.label} — {file.task.title}
         </button>
       ))}

@@ -257,6 +257,15 @@ The look reads names and sizes only, the app's own folders by part and task firs
 It offers finished tasks' leftovers, recommended, and files a tool makes again, never recommended; anything else large with no established owner, the first mate's record, open tasks' files and personal files are named, never offered.
 It deletes only the captain's explicit picks, after reading each owner's status again and checking the folder is the one it measured, and then measures the free space again against the short figure.
 
+### A container's limits
+
+On Linux a container's limits are what counts, not the node's.
+Inside a Kubernetes pod or another container, `/proc/meminfo` and the processor count describe the whole node, so the shared readings take the smaller of the node and the container's cgroup limits (`readCgroupLimits`, `src/core/cgroup/cgroupLimits.ts`): `cpu.max` and `memory.max` with `memory.current` on cgroup v2, `cpu.cfs_quota_us` and `memory.limit_in_bytes` with `memory.usage_in_bytes` on v1.
+A limit set on the container's own group or any group above it counts, the least wins, and `max` or a v1 value near 2^63 is no limit.
+Installed memory becomes the cap, and available memory is the node's estimate or the cap less the container's working set (usage less inactive file cache, as the kubelet counts it), whichever is less (`withCgroupMemory`).
+The sample's logical processors become the quota's whole processors, at least one, and its idle share is what the container left unused of that quota over the window, from `cpu.stat` `usage_usec` or v1 `cpuacct.usage`, since the node's idle share is filled by other containers (`containerCpu`).
+`resourceCapacity`, placement, the task browser limit and the program parts cap read these figures, so none offers a container the node's room.
+
 ## A quiet run
 
 A running run whose processes use almost no processor for 10 minutes while another run waits in its line wakes its task's crewmate once (INF-11418, the captain's "the stuck-run wake").

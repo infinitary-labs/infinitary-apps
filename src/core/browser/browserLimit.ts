@@ -1,5 +1,6 @@
 import { availableParallelism, totalmem } from "node:os";
 import { settingFrom } from "@shared/envSettings";
+import { limitedProcessors, readCgroupLimits } from "../cgroup/cgroupLimits";
 
 /**
  * How many task browsers a computer runs at once, worked out from the
@@ -11,7 +12,7 @@ import { settingFrom } from "@shared/envSettings";
 export type ComputerSize = {
   /** Installed memory, or the container's memory cap where one is set, in bytes. */
   memoryBytes: number;
-  /** Logical processors the app may use. */
+  /** Logical processors the app may use, within a container's quota. */
   processors: number;
 };
 
@@ -50,7 +51,7 @@ export function thisComputerSize(): ComputerSize {
   const cap = process.constrainedMemory();
   return {
     memoryBytes: cap > 0 && cap < installed ? cap : installed,
-    processors: availableParallelism(),
+    processors: limitedProcessors(availableParallelism(), readCgroupLimits()),
   };
 }
 

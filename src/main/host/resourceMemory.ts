@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
+import { type CgroupLimits, readCgroupLimits } from "@core/cgroup/cgroupLimits";
 import { hostEnv } from "@core/hostEnv";
 import { readVmmemWslResident } from "@core/placed/windowsProcesses";
 import { hostPlatform } from "@core/platform";
@@ -209,6 +210,28 @@ async function readLinuxSwap(): Promise<number | undefined> {
   }
 }
 
+/**
+ * A Linux reading held to the container's memory cap: installed memory is the
+ * cap, and what is available is the node's estimate or the cap less what the
+ * container holds, whichever is less. Without a cap the reading stands.
+ */
+export function withCgroupMemory(
+  base: ResourceMemory,
+  limits: CgroupLimits | undefined,
+): ResourceMemory {
+  const cap = limits?.memoryLimitBytes;
+  if (cap === undefined || cap >= base.totalBytes) return base;
+  const room = Math.max(0, cap - (limits?.memoryUsedBytes ?? 0));
+  const available = Math.min(base.availableBytes ?? cap, room);
+  const reading: ResourceMemory = {
+    ...base,
+    totalBytes: cap,
+    freeBytes: Math.min(base.freeBytes, available),
+    availableBytes: available,
+  };
+  return validResourceMemory(reading) ? reading : base;
+}
+
 export type MacMemoryFacts = {
   swapUsedBytes?: number;
   inactiveBytes?: number;
@@ -319,7 +342,10 @@ export async function readResourceMemory(
     }
     if (platform === "linux") {
       const swapUsedBytes = await readLinuxSwap();
-      return { ...reading, ...(swapUsedBytes === undefined ? {} : { swapUsedBytes }) };
+      return {
+        ...withCgroupMemory(reading, readCgroupLimits()),
+        ...(swapUsedBytes === undefined ? {} : { swapUsedBytes }),
+      };
     }
     if (platform === "darwin")
       return withMacMemoryFacts(reading, await readMacMemoryFacts(pressure));

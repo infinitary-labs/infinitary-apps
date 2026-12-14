@@ -4,6 +4,7 @@ import { type IntelligenceBucket, intelligenceBucketSchema } from "@shared/model
 import type { WorkShape, WorkShapeAsk } from "@shared/routingPolicy";
 import { shortTaskTitle } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
+import { limitedProcessors, readCgroupLimits } from "../cgroup/cgroupLimits";
 import type { HostChildProcess, HostChildSpawner } from "../host";
 import type { CrewSupervisorOptions, FirstmateHooks } from "../orchestrator/crewSupervisorOptions";
 import type { TaskIntake } from "../orchestrator/intake";
@@ -91,7 +92,10 @@ function fromLabels(from: unknown): { labels: string[] } | { refused: string } {
 }
 
 /** Parts one program keeps open at once: one per processor, as Claude's runtime does. */
-export const PROGRAM_PARTS_CAP = Math.max(1, availableParallelism());
+export const PROGRAM_PARTS_CAP = limitedProcessors(
+  Math.max(1, availableParallelism()),
+  readCgroupLimits(),
+);
 
 /** A part the runner asks the host to file. */
 export type ProgramPartAsk = {

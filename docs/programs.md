@@ -142,7 +142,7 @@ Log and phase lines fold like any other line, so a long or looping script keeps 
 
 ## Bounds
 
-Parts open at once follow this Mac's processors (`PROGRAM_PARTS_CAP`, a physical limit); a call past it waits until one of the program's open parts closes.
+Parts open at once follow this computer's processors, a container's CPU quota where one is set (`PROGRAM_PARTS_CAP`, a physical limit); a call past it waits until one of the program's open parts closes.
 The total is the captain's consent: before the program starts, the crewmate proposes `bound`, its upper bound on the script's `task()` calls, and when that number is large it asks the captain on its own card first - how large is the crewmate's judgment, never the host's.
 A call past the bound is held and nothing is filed: the `program-bound` soft hold (`src/shared/holds.ts`, `docs/delivery-rigor.md` "The holds").
 The program's timeline says it is held, and the crewmate that started it hears it once per bound value (the `program-bound` wake, `to: "crewmate"`), to ask the captain on a card, while its task is active and out of the backlog; otherwise, or for one filed before this rule, the first mate hears it instead.

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "container-limits-count",
+      "kind": "fix",
+      "area": "computers",
+      "title": "A computer in a container is sized by its limits",
+      "body": "A Linux computer that runs in a container, such as a Kubernetes pod limited to 4 processors and 16 GB, is now offered work for those limits, not for the whole machine under it. Before, it could be given more than it could hold and run out of memory.",
+      "noPicture": "This changes how much work a computer in a container is given, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

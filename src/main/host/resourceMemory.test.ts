@@ -6,6 +6,7 @@ import {
   memoryPressureStandIn,
   runningDistributionName,
   type WslExec,
+  withCgroupMemory,
   withMacMemoryFacts,
   wslMachineBelowInstalled,
   wslMachineFrom,
@@ -266,5 +267,31 @@ describe("rule 3: the app starts no wsl.exe while its line holds no run, and nev
             }
             expect(calls.length).toBeLessThanOrEqual(2);
           }
+  });
+});
+
+describe("a container's memory cap on Linux", () => {
+  const GIB = 1024 ** 3;
+  // A 48 vCPU, 87 GiB node as /proc/meminfo reports it from inside a pod capped at 16 GiB.
+  const node = { totalBytes: 87 * GIB, freeBytes: 60 * GIB, availableBytes: 80 * GIB };
+
+  it("makes installed memory the cap and available the room the container has left", () => {
+    expect(
+      withCgroupMemory(node, { memoryLimitBytes: 16 * GIB, memoryUsedBytes: 5 * GIB }),
+    ).toEqual({ totalBytes: 16 * GIB, freeBytes: 11 * GIB, availableBytes: 11 * GIB });
+  });
+
+  it("keeps the node's smaller available figure when the node is the tighter limit", () => {
+    expect(
+      withCgroupMemory(
+        { totalBytes: 87 * GIB, freeBytes: GIB, availableBytes: 2 * GIB },
+        { memoryLimitBytes: 16 * GIB, memoryUsedBytes: GIB },
+      ).availableBytes,
+    ).toBe(2 * GIB);
+  });
+
+  it("leaves a reading with no cap, or a cap past installed memory, as it was", () => {
+    expect(withCgroupMemory(node, undefined)).toBe(node);
+    expect(withCgroupMemory(node, { memoryLimitBytes: 128 * GIB })).toBe(node);
   });
 });

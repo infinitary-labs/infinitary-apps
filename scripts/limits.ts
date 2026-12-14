@@ -566,6 +566,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/helper/route.ts": {
     SOCKET_PATH_MAX_BYTES: outside("refused (no-socket); the folder is made under /tmp to fit"),
   },
+  "src/core/helper/sessionHostOutbox.ts": {
+    REPLAY_BUDGET_BYTES: physical(
+      "the task waits; it sends first once an answer frees room, and one event larger than the room still goes",
+    ),
+  },
   // A home built before plan-parts-uncapped reads at most 12 parts; this build declares no count of its own.
   "src/core/helper/toolCallbacks.ts": {
     OLDER_HOME_PLAN_PARTS_MAX: outside(

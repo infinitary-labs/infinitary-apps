@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "work-computer-catches-up-in-pieces",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A computer that runs work catches up after a long time out of reach",
+      "body": "When a computer that runs work for your first mate starts again with a long backlog of crewmate activity it has not yet sent, it now reads and sends that backlog a piece at a time. Before, it read the whole backlog into memory at once and could run out of memory and stop before it caught up. Your first mate still receives everything in the same order, once.",
+      "noPicture": "Nothing on screen changes; the computer's background service keeps running instead of stopping.",
+      "noDocsSite": "No docs site page describes how a computer that runs work sends its crewmates' activity home.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

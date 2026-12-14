@@ -14,8 +14,9 @@ import { dirname } from "node:path";
  * One append-only JSON-lines file that a quit or crash may cut mid-line:
  * the one writer of the home's ledger for a conversation on another
  * computer (`PlacedLedger`) and of that computer's own orders
- * (`PlacedTasks`). That computer's outbox is only read through it: its
- * own thread writes it (`OutboxWriter`).
+ * (`PlacedTasks`). That computer's outbox keeps the same lines, but its
+ * own thread writes it (`OutboxWriter`) and `readOutbox` reads it a piece
+ * at a time.
  *
  * - A line is one JSON value; a line that does not parse is one a stop cut
  *   short, and is read as absent.

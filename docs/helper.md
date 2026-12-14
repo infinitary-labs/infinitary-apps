@@ -827,6 +827,11 @@ A home opens one for a task whose record names this computer (`task_execution.de
     An order's answer goes once the events it recorded are synced and asked of the home, so the home reads the answer with what came before it.
     A trim keeps the newest event's line even when the home keeps it, since `state.json` is saved unsynced and may come back older after a power loss; older helpers read past that line as kept.
     A trim reads and writes the outbox 64 KB at a time, holding one line besides, so an outbox larger than the thread's memory is trimmed too.
+  - **Never held whole.**
+    A computer out of reach for long can have more events waiting than its memory holds, so the service's start and its requests never read an outbox into memory whole (`readOutbox`, `src/core/helper/outboxRead.ts`).
+    A start reads each outbox a line at a time for its newest number and an open continuation, holding none of its events; only events not yet synced stay in memory.
+    Each request reads the synced events on from the line of the last event sent, or from the file's start once a trim moved that line or the home took fewer, and carries at most 512 KB of them unless its one event is larger.
+    Every task's requests waiting on the home carry at most 8 MB together (`REPLAY_BUDGET_BYTES`); a task the budget holds back sends when an answer frees room, before the task that answered.
   - **A failed write** is taken back and tried again a second later, so no line is written twice, and nothing that waits for the outbox waits for its retry; a thread that stops on its own is started again with every write not yet done.
   - **A stop** waits for every write asked, so each recorded event is on disk before the stop ends; a removal drops what waits to be written for its task, after any write already running, before its folder goes.
   - The files are as before, so older and newer helpers read each other's folders.

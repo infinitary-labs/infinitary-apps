@@ -1,17 +1,36 @@
-import { type PlacedEvent, type PlacedEventRecord, placedEventsAnswerSchema } from "@shared/work";
-import { eventsForHome } from "../antigravity/placedContract";
+import {
+  PLACED_EVENTS_MAX_PER_REQUEST,
+  type PlacedEvent,
+  type PlacedEventRecord,
+  placedEventsAnswerSchema,
+} from "@shared/work";
+import { checkAntigravitySave, eventsForHome } from "../antigravity/placedContract";
 import { HomeLinkStoppedError } from "../devices/homeLink";
 import type { SessionEvent } from "../session/session";
+import type { OutboxPlace } from "./outboxRead";
+import { OUTBOX_RETRY_MS } from "./outboxWriter";
 import type { PlacedTaskState } from "./placedTasks";
 import type { SessionHostOptions } from "./sessionHostOptions";
 
 type Flush = { seq: number; resolve: () => void; reject: (error: Error) => void };
 
+/** The most one request carries, in outbox bytes, unless its one event is larger. */
+const REPLAY_PAGE_BYTES = 512 * 1024;
+
+/**
+ * The most every task's requests carry at once, in outbox bytes: a start
+ * after a long time out of reach sends every task's waiting events, and
+ * each request holds its events until the home answers.
+ */
+export const REPLAY_BUDGET_BYTES = 8 * 1024 * 1024;
+
 export type OutboxTask = {
   readonly task: string;
   state: PlacedTaskState;
-  /** Every event after the home's `kept`, in order. */
+  /** The events after `synced`, not yet on disk; those before it are read from the outbox. */
   outbox: PlacedEventRecord[];
+  /** The line of the newest event sent, to read the outbox on from; none read it from its start. */
+  replayed?: OutboxPlace;
   /** Events not yet asked of the outbox's writer. */
   unwritten: PlacedEventRecord[];
   /** The newest event number on disk here: only events up to it are sent (`PlacedTasks.keepEvents`). */
@@ -26,6 +45,22 @@ export type OutboxTask = {
   removed: boolean;
 };
 
+/** What a task's outbox past its `kept` says at a start (`SessionHostOutbox.fromDisk`). */
+type OnDisk = {
+  /** The newest event number, of the state or the outbox. */
+  seq: number;
+  /** Some event past `kept` is still to go. */
+  pending: boolean;
+  /** A continuation began and has not ended. */
+  continuing: boolean;
+};
+
+/** One request's events, read from the outbox, and the bytes of their lines. */
+type Page = { records: PlacedEventRecord[]; places: OutboxPlace[]; bytes: number };
+
+/** What a save's check reads of a task (`checkAntigravitySave`). */
+type SaveHeld = OutboxTask & { backend: string | null };
+
 type OutboxHost = {
   held: () => Iterable<OutboxTask>;
   now: () => number;
@@ -38,11 +73,55 @@ type OutboxHost = {
 
 export class SessionHostOutbox {
   private writeTimer: NodeJS.Immediate | undefined;
+  /** What every request asked and not yet answered carries, in outbox bytes. */
+  private replayBytes = 0;
+  /** Tasks the budget held back, oldest first: each answer sends theirs first. */
+  private heldBack: OutboxTask[] = [];
+  /** Tasks whose outbox could not be read, each waiting on its one retry. */
+  private readonly rereads = new Set<OutboxTask>();
 
   constructor(
     private readonly options: Pick<SessionHostOptions, "tasks" | "ask">,
     private readonly host: OutboxHost,
   ) {}
+
+  /**
+   * What the task's outbox past its `kept` says, read a line at a time and
+   * never held: a computer that was out of reach for long can have more
+   * events waiting than its memory holds.
+   */
+  fromDisk(task: string, state: PlacedTaskState): OnDisk {
+    // Older folders have the boundaries in their outbox but no state flag yet.
+    const found: OnDisk = {
+      seq: Math.max(state.seq, state.kept),
+      pending: false,
+      continuing: state.continuing === true,
+    };
+    this.options.tasks.scanOutbox(task, ({ seq, event }) => {
+      if (seq <= state.kept) return true;
+      found.pending = true;
+      found.seq = Math.max(found.seq, seq);
+      if (event.type === "continuation_started") found.continuing = true;
+      else if (event.type === "continuation_ended") found.continuing = false;
+      return true;
+    });
+    return found;
+  }
+
+  /**
+   * `checkAntigravitySave` over every event each task has yet to send: those
+   * up to `synced` are no longer held, only in the outbox.
+   */
+  checkSave(held: Iterable<SaveHeld>): void {
+    for (const each of held) {
+      checkAntigravitySave([each]);
+      if (each.removed || each.synced <= Math.max(each.through, each.state.kept)) continue;
+      this.options.tasks.scanOutbox(each.task, (record) => {
+        checkAntigravitySave([{ ...each, outbox: [record] }]);
+        return record.seq < each.synced;
+      });
+    }
+  }
 
   clearWriteTimer(): void {
     if (this.writeTimer) clearImmediate(this.writeTimer);
@@ -105,15 +184,35 @@ export class SessionHostOutbox {
 
   /** Sends the next events the home does not have, one request at a time. */
   pump(held: OutboxTask): void {
-    if (held.sending || held.refused || held.removed || this.host.stopped() || !this.host.live())
-      return;
+    if (held.sending || held.refused || held.removed || this.rereads.has(held)) return;
+    if (this.host.stopped() || !this.host.live()) return;
     // On disk before it is sent: what the home has not kept survives a quit,
     // and a start after a power loss never numbers an event the home holds.
-    const batch = eventsForHome(held, this.host.homeTakesAntigravity());
+    const after = Math.max(held.through, held.state.kept);
+    if (held.synced <= after) {
+      this.settleFlushes(held);
+      return;
+    }
+    const room = Math.min(REPLAY_PAGE_BYTES, REPLAY_BUDGET_BYTES - this.replayBytes);
+    if (room <= 0) {
+      if (!this.heldBack.includes(held)) this.heldBack.push(held);
+      return;
+    }
+    const page = this.readPage(held, room);
+    if (!page) return;
+    const batch = eventsForHome(
+      { ...held, outbox: page.records },
+      this.host.homeTakesAntigravity(),
+    );
     if (batch.length === 0) {
       this.settleFlushes(held);
       return;
     }
+    // The next request reads on from here once the home has these; it reads
+    // the outbox from its start when the home took fewer (`through`).
+    held.replayed = page.places[batch.length - 1];
+    const { bytes } = page;
+    this.replayBytes += bytes;
     held.sending = true;
     this.options
       .ask("inf:work:events", [{ task: held.task, events: batch }])
@@ -149,9 +248,51 @@ export class SessionHostOutbox {
       )
       .finally(() => {
         held.sending = false;
+        this.replayBytes -= bytes;
         this.settleFlushes(held);
+        for (const each of this.heldBack.splice(0)) this.pump(each);
         this.pump(held);
       });
+  }
+
+  /**
+   * The synced events past what the home has, read on from the last one
+   * sent, up to `room` bytes; none when the outbox could not be read, which
+   * is read again a second later.
+   */
+  private readPage(held: OutboxTask, room: number): Page | undefined {
+    const after = Math.max(held.through, held.state.kept);
+    const page: Page = { records: [], places: [], bytes: 0 };
+    try {
+      this.options.tasks.scanOutbox(
+        held.task,
+        (record, place) => {
+          if (record.seq <= after) return true;
+          if (record.seq > held.synced) return false;
+          const size = place.end - place.start;
+          // The first event always goes, so one larger than the room is never
+          // stuck: the requests together carry at most one event past the budget.
+          if (page.records.length > 0 && page.bytes + size > room) return false;
+          page.records.push(record);
+          page.places.push(place);
+          page.bytes += size;
+          return page.records.length < PLACED_EVENTS_MAX_PER_REQUEST;
+        },
+        held.replayed && held.replayed.seq <= after ? held.replayed : undefined,
+      );
+      return page;
+    } catch (error) {
+      // Its events wait on disk, as after a failed write (`OutboxWriter`):
+      // read again once, however often the task is pumped meanwhile.
+      // i18n-exempt: a line in this computer's own log, read in English like its others
+      this.host.log(`could not read ${held.task}'s events: ${messageOf(error)}`);
+      this.rereads.add(held);
+      setTimeout(() => {
+        this.rereads.delete(held);
+        this.pump(held);
+      }, OUTBOX_RETRY_MS).unref();
+      return undefined;
+    }
   }
 
   /**

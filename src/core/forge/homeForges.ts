@@ -58,6 +58,8 @@ import { StarRead } from "./starRead";
 export type HomeForges = {
   /** The app's own sign-ins where projects live (PR 1.2): optional, one per host. */
   signIns: ForgeSignIns;
+  /** What one host's stored app sign-in is named to do, as that host answered (`ForgeSignIns.scopesOf`). */
+  signInScopes: (host: string) => string[] | undefined;
   /** Each project's forge, by its host's kind; a kind with none here is a plain Git host. */
   forgeFor: ReturnType<typeof createForgeResolver>;
   /** A host's own GitHub or GitLab, with no project: what the gateway reads and writes as the account. */
@@ -320,6 +322,7 @@ export function startHomeForges(options: {
   });
   return {
     signIns: forgeSignIns,
+    signInScopes: (forgeHost) => forgeSignIns.scopesOf(forgeHost),
     forgeFor,
     accountForge: (forgeHost = GITHUB_COM) => {
       const kind =

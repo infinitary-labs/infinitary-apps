@@ -557,7 +557,7 @@ export class ChangePublication {
         stacked = base !== (await this.context.workBranch(located.repo, forge, record));
       } catch (caught) {
         if (isSignInForgeFailure(caught))
-          return this.openFailure(record, forge, located.repo, caught);
+          return this.openFailure(record, forge, located.repo, caught, branch);
         return BATCH_OPEN_WORDS.workBranchUnread(
           base,
           caught instanceof Error ? caught.message : String(caught),
@@ -920,7 +920,7 @@ export class ChangePublication {
         ? `A pull request for ${branch} is already open: ${changeWords(forge, change)}.${said} ${next}`
         : `Opened ${changeWords(forge, change)} for ${branch}.${said} ${next}`;
     } catch (caught) {
-      return this.openFailure(record, forge, located.repo, caught);
+      return this.openFailure(record, forge, located.repo, caught, branch);
     }
   }
 
@@ -1094,7 +1094,7 @@ export class ChangePublication {
         ? `A pull request for ${branch} in ${repo.name} is already open: ${changeWords(forge, change)}.${said} ${next}`
         : `Opened ${changeWords(forge, change)} in ${repo.name} for ${branch}.${said} ${next}`;
     } catch (caught) {
-      return this.openFailure(record, forge, repo, caught);
+      return this.openFailure(record, forge, repo, caught, branch);
     }
   }
 
@@ -1142,12 +1142,13 @@ export class ChangePublication {
   }
 
   /** What open_change says when the host or the checks refused the change, in either project. */
-  private openFailure(
+  private async openFailure(
     record: TaskRecord,
     forge: Forge,
     repo: RepoView | undefined,
     caught: unknown,
-  ): string {
+    branch: string,
+  ): Promise<string> {
     const message = caught instanceof Error ? caught.message : String(caught);
     if (isSignInForgeFailure(caught)) {
       return crewSignInText(this.context.signInFact(forge, repo?.id ?? record.repoId));
@@ -1166,6 +1167,18 @@ export class ChangePublication {
       return `${place} did not allow opening the change: ${message}. Report this as a blocker: the captain needs write access to the project there.`;
     }
     if (caught instanceof ForgeError && caught.failure === "refused") {
+      // The branch is not where the host can see it; where the stored GitHub
+      // sign-in holds no workflow scope and this version writes workflow
+      // files, the push behind it is refused by GitHub's own rule, and the
+      // crewmate needs the cause and the one way out, not just the push hint.
+      const refusal = await this.context.workflowScopeRefusal(
+        record,
+        forge,
+        undefined,
+        undefined,
+        branch,
+      );
+      if (refusal) return refusal;
       return `${place} refused to open the change: ${message}. Push your branch first (git push) if you have not, then call ${appTool("open_change")} again.`;
     }
     return `Could not open the pull request: ${message}`;

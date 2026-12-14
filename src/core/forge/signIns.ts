@@ -614,6 +614,18 @@ export class ForgeSignIns {
     return this.health.get(host)?.login ?? null;
   }
 
+  /**
+   * What the host itself named this sign-in may do, as the sign-in's own
+   * answer and later health reads kept it; undefined where nothing is on
+   * file, GitHub CLI holds it, or the host named no scopes (an answer with
+   * none stays unknown, never read as an empty grant).
+   */
+  scopesOf(host: string): string[] | undefined {
+    const record = this.options.store.read(host);
+    if (!record || record === "unreadable" || record.way === "cli") return undefined;
+    return record.scopes.length > 0 ? record.scopes : undefined;
+  }
+
   stateOf(host: string): ForgeSignInState | undefined {
     return this.health.get(host)?.state;
   }

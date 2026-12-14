@@ -676,6 +676,7 @@ export async function createServices(
     repos,
     forgeFor,
     accountForge: forges.accountForge,
+    signInScopes: forges.signInScopes,
     directions: knowledge.directions,
     placed,
     paths,

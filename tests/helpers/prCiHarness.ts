@@ -218,6 +218,8 @@ export function setup(
     forgeFor?: (repo: { origin?: string | null } | undefined) => FakeForge;
     /** The active naming runbook's rule, as the app reads it; the bundled one, on by default, unless a test names another. */
     namingRule?: () => NamingRule | null;
+    /** What one host's stored sign-in may do, as the app wires it (`ChangeDeliveryOptions`). */
+    signInScopes?: (host: string) => string[] | undefined;
     /** The line and open batch of projects that get batches of the person's own, read late as the app wires it. */
     batches?: () => Batches | undefined;
   } = {},
@@ -255,6 +257,7 @@ export function setup(
     ...(options.onNote ? { onNote: options.onNote } : {}),
     ...(options.steer ? { steer: options.steer } : {}),
     ...(options.batches ? { batches: options.batches } : {}),
+    ...(options.signInScopes ? { signInScopes: options.signInScopes } : {}),
     proofDir: (taskId) => join(paths, "proof", taskId),
   });
   return { db, tasks, repos, service, forge, paths, presentations, readHead };

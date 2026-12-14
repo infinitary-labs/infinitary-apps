@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "push-workflow-scope-named",
+      "kind": "fix",
+      "area": "settings",
+      "title": "A blocked push names the GitHub permission to grant",
+      "body": "When your GitHub sign-in was saved without the permission to save workflow files, work that changes those files could stall with only a note that the branch was not pushed. Now that work says the permission is what's missing and shows where to grant it on GitHub - signing in again alone cannot add it - and offers the sign-in again for the revoke-and-grant route.",
+      "noPicture": "The cause and the way out appear on the blocker card the crewmate already raises, in its usual shape, so no view changed.",
+      "noDocsSite": "No docs site page covers which permissions a GitHub sign-in holds.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

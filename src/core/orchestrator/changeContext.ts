@@ -39,6 +39,7 @@ import type { LineageFacts, LineageQuestion } from "./mergeAuthorization";
 import { publicationRepo, requestAtRepo, savedRequestAtRepo } from "./publicationRepo";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
 import type { TypedWake } from "./wakes";
+import { workflowScopeRefusal } from "./workflowScope";
 import { mergesInOwnBatch } from "./workShape";
 
 /**
@@ -137,6 +138,13 @@ export type ChangeDeliveryOptions = {
    * `pushed` (`CrewMachines.unpushed`); absent, none are read there.
    */
   unpushed?: (taskId: string, pushed: string) => Promise<Unpushed | undefined | null>;
+  /**
+   * What one host's stored app sign-in is named to do, as that host itself
+   * answered (`ForgeSignIns.scopesOf`); undefined where nothing is on file
+   * or the host names no scopes. The delivery path reads it to name a push
+   * GitHub will refuse for the missing workflow scope (`workflowScope.ts`).
+   */
+  signInScopes?: (host: string) => string[] | undefined;
 };
 
 /** Where a sign-in was missing, and the project it was for. */
@@ -359,6 +367,45 @@ export class ChangeContext {
       name: forge.place ?? forge.host ?? "the project's host",
       ...(repoId ? { repoId } : {}),
     };
+  }
+
+  /**
+   * The delivery-path fact GitHub itself answers with (`workflowScope.ts`):
+   * the words naming a push this host will refuse because the stored
+   * sign-in holds no workflow scope and the version creates or updates
+   * workflow files, or undefined when the typed facts do not say so. The
+   * versions are read where they are held: the task's working copy here,
+   * else the project's folder, where a branch from a computer that runs
+   * work has come home; unreadable versions name nothing.
+   */
+  async workflowScopeRefusal(
+    record: TaskRecord,
+    forge: Forge,
+    head: string | undefined,
+    pushed: string | undefined,
+    branch?: string,
+  ): Promise<string | undefined> {
+    if (this.options.signInScopes === undefined || forge.kind !== "github") return undefined;
+    const ledger = this.options.tasks.delivery.changePresentation(record.id, branch);
+    const story = ledger?.revisions.at(-1);
+    const at = head ?? story?.head;
+    if (!at) return undefined;
+    const dirs: (string | undefined)[] = [record.worktreeDir];
+    try {
+      dirs.push(this.projectDir(record.repoId, record.repoDir));
+    } catch {
+      // No project folder here: the working copy is all there is to read.
+    }
+    return workflowScopeRefusal({
+      kind: forge.kind,
+      host: forge.host,
+      place: forge.place,
+      head: at,
+      base: story?.base,
+      pushed,
+      dirs,
+      signInScopes: this.options.signInScopes,
+    });
   }
 
   /**

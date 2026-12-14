@@ -41,6 +41,7 @@ export function startHomeChangeDelivery({
   repos,
   forgeFor,
   accountForge,
+  signInScopes,
   directions,
   placed,
   paths,
@@ -59,6 +60,8 @@ export function startHomeChangeDelivery({
   repos: RepoRegistry;
   forgeFor: ConstructorParameters<typeof WorkflowEvidenceService>[0]["forgeFor"];
   accountForge: ConstructorParameters<typeof GithubGatewayService>[0]["accountForge"];
+  /** What one host's stored app sign-in may do, as that host answered (`ChangeDeliveryOptions`). */
+  signInScopes: (host: string) => string[] | undefined;
   /** The standing directions, whose heard captain-origin rows a kept write may name as its yes. */
   directions: Pick<StandingDirections, "standing">;
   placed: Pick<
@@ -146,6 +149,7 @@ export function startHomeChangeDelivery({
     workspace,
     presentations,
     prepareContribution,
+    signInScopes,
     // The forge seam (git integration PR 1.1): GitHub is the REST forge with
     // the app's own GitHub sign-in (PR 1.2), read at each request. A 401
     // asks the sign-in service to look again; its health read is the proof.

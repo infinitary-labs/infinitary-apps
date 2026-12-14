@@ -347,7 +347,16 @@ export class MergeCardSteps {
         if (isSignInForgeFailure(caught)) return signIn(forge);
         if (!(caught instanceof ForgeError)) return stop("push", wordsOf(caught), "app");
       }
-      if (pushed !== head)
+      if (pushed !== head) {
+        // GitHub refuses a push that writes workflow files with a sign-in
+        // that holds no workflow scope, and the refusal only reaches the
+        // crewmate as git's rejected ref: name the cause and carry the one
+        // way out before repeating that nothing is pushed (BUA-41's night).
+        const taskRecord = options.tasks.get(taskId);
+        const refusal = taskRecord
+          ? await this.context.workflowScopeRefusal(taskRecord, forge, head, pushed, branch)
+          : undefined;
+        if (refusal) return stop("push", `${branch}: ${refusal}`, "captain");
         return stop(
           "push",
           pushed
@@ -355,6 +364,7 @@ export class MergeCardSteps {
             : `${branch} is not pushed where the project lives. Push it (git push).`,
           "crewmate",
         );
+      }
     }
 
     // 4. Review and live proof at this version, when the task has them.

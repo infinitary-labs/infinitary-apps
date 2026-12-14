@@ -2,6 +2,7 @@
   "terminalStepClose": "Su resultado se envió a la tarjeta del paso. Pulsa Return para cerrar esta ventana.",
   "terminalStepCommand": "El comando, exactamente como se ejecutará:",
   "terminalStepExited": "Listo. Estado de salida:",
+  "terminalStepFilled": "El comando del paso está en la línea de abajo. Pulsa Return para ejecutarlo, o cierra esta ventana para cancelar.",
   "terminalStepFolder": "Carpeta: {folder}",
   "terminalStepFolderEdits": "Esa carpeta tiene cambios sin confirmar, así que no se ejecutó nada.",
   "terminalStepFolderMissing": "Esa carpeta no está aquí, así que no se ejecutó nada.",

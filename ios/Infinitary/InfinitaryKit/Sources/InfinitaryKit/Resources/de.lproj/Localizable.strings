@@ -944,11 +944,16 @@
 "cardRequiredActionTerminalClosed" = "Nichts lief: Das Terminal wurde geschlossen, bevor du Return gedrückt hast.";
 "cardRequiredActionTerminalCompletes" = "Der Schritt ist erledigt, wenn der Befehl mit Status 0 endet.";
 "cardRequiredActionTerminalDeclined" = "Nichts lief: Vor Return wurde etwas anderes eingegeben.";
+"cardRequiredActionTerminalFill" = "In iTerm eintragen";
+"cardRequiredActionTerminalFillChanged" = "In iTerm lief zuerst ein anderer Befehl als der des Schritts, daher wartet der Schritt weiter.";
+"cardRequiredActionTerminalFillWhere" = "Wähle „In iTerm eintragen“ im Infinitary-Fenster auf %1$@, um diesen Befehl dort in eine iTerm-Eingabezeile zu setzen, ohne ihn auszuführen. Er läuft erst, wenn du in iTerm Return drückst.";
+"cardRequiredActionTerminalFilled" = "iTerm auf %1$@ mit dem eingetragenen Befehl geöffnet. Nichts läuft, bevor du dort Return drückst.";
 "cardRequiredActionTerminalFolder" = "Im Ordner %1$@";
 "cardRequiredActionTerminalFolderEdits" = "Nichts lief: Der Ordner des Schritts hat nicht übernommene Änderungen.";
 "cardRequiredActionTerminalFolderMissing" = "Nichts lief: Der Ordner des Schritts ist nicht auf %1$@.";
 "cardRequiredActionTerminalFolderVersion" = "Nichts lief: Der Ordner des Schritts ist auf einer anderen Version als der, die der Schritt nennt.";
 "cardRequiredActionTerminalIRanIt" = "Ich habe ihn ausgeführt";
+"cardRequiredActionTerminalNoITerm" = "iTerm hat sich auf %1$@ nicht geöffnet. Nutze „Im Terminal ausführen“ oder kopiere den Befehl.";
 "cardRequiredActionTerminalNoTerminal" = "Auf %1$@ hat sich kein Terminal geöffnet. Kopiere den Befehl und führe ihn dort selbst aus.";
 "cardRequiredActionTerminalOlder" = "Auf %1$@ läuft ein älteres Infinitary, das diesen Schritt nicht öffnen kann. Aktualisiere es oder kopiere den Befehl und führe ihn dort aus.";
 "cardRequiredActionTerminalOpen" = "Dieser Schritt ist bereits in deinem Terminal auf %1$@ geöffnet.";
@@ -6933,6 +6938,7 @@
 "terminalStepClose" = "Das Ergebnis ging an die Karte des Schritts. Drücke Return, um dieses Fenster zu schließen.";
 "terminalStepCommand" = "Der Befehl, genau so, wie er ausgeführt wird:";
 "terminalStepExited" = "Fertig. Exit-Status:";
+"terminalStepFilled" = "Der Befehl des Schritts steht in der Eingabezeile unten. Drücke Return, um ihn auszuführen, oder schließe dieses Fenster, um abzubrechen.";
 "terminalStepFolder" = "Ordner: %1$@";
 "terminalStepFolderEdits" = "Dieser Ordner hat nicht übernommene Änderungen, also lief nichts.";
 "terminalStepFolderMissing" = "Dieser Ordner ist hier nicht vorhanden, also lief nichts.";

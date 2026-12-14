@@ -51,7 +51,7 @@ import type { PluginConsentHandler, ProjectSetupHandler } from "./crewSupervisor
 import { stallCardId } from "./idleLadder";
 import { awaitsGo } from "./readyGo";
 import { crewRefusedOf } from "./refusedAccounts";
-import { REQUIRED_ACTION_TERMINAL } from "./requiredActionCard";
+import { REQUIRED_ACTION_TERMINAL, REQUIRED_ACTION_TERMINAL_FILL } from "./requiredActionCard";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
 
@@ -223,7 +223,7 @@ export class HostOps {
   }
 
   /**
-   * Refuses a press of Run in Terminal before its card closes, and passes
+   * Refuses a press of Run in Terminal or Fill in iTerm before its card closes, and passes
    * every other choice: it opens only from the step's own button, in a window
    * in front of a computer the step names (docs/required-actions.md, "A step
    * that runs in your terminal"); elsewhere the card stays up and says where.
@@ -234,10 +234,11 @@ export class HostOps {
     cardTaskId: string | undefined,
   ): void {
     if (chosen.effect?.kind !== "host" || chosen.effect.op !== TERMINAL_STEP_OP) return;
-    if (source !== "chrome" || chosen.id !== REQUIRED_ACTION_TERMINAL)
+    const fill = chosen.id === REQUIRED_ACTION_TERMINAL_FILL;
+    if (source !== "chrome" || (chosen.id !== REQUIRED_ACTION_TERMINAL && !fill))
       throw new CardChoiceUnavailableError("undeclared");
     const refusal: TerminalStepRefusal | undefined = this.terminalSteps
-      ? this.terminalSteps.check(chosen.effect.arg, cardTaskId)
+      ? this.terminalSteps.check(chosen.effect.arg, cardTaskId, fill)
       : { refused: "changed" };
     if (refusal?.refused === "changed") throw new CardChoiceUnavailableError("action-changed");
     if (refusal) throw new Error(refusal.words);

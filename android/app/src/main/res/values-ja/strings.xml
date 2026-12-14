@@ -1109,11 +1109,16 @@
     <string name="cardRequiredActionTerminalClosed">何も実行されませんでした。Return キーを押す前にターミナルが閉じられました。</string>
     <string name="cardRequiredActionTerminalCompletes">コマンドが終了ステータス 0 で終わると、このステップは完了します。</string>
     <string name="cardRequiredActionTerminalDeclined">何も実行されませんでした。Return キーの前に別の文字が入力されました。</string>
+    <string name="cardRequiredActionTerminalFill">iTerm に入力</string>
+    <string name="cardRequiredActionTerminalFillChanged">iTerm でステップのコマンドより先に別のコマンドが実行されたため、ステップはまだ待っています。</string>
+    <string name="cardRequiredActionTerminalFillWhere">%1$s の Infinitary のウインドウで「iTerm に入力」を押すと、このコマンドを実行せずにそこの iTerm のプロンプトに入力します。iTerm で Return キーを押したときだけ実行されます。</string>
+    <string name="cardRequiredActionTerminalFilled">%1$s で iTerm を開き、コマンドを入力しました。そこで Return キーを押すまで何も実行されません。</string>
     <string name="cardRequiredActionTerminalFolder">フォルダー %1$s で</string>
     <string name="cardRequiredActionTerminalFolderEdits">何も実行されませんでした。このステップのフォルダーに未コミットの変更があります。</string>
     <string name="cardRequiredActionTerminalFolderMissing">何も実行されませんでした。このステップのフォルダーが %1$s にありません。</string>
     <string name="cardRequiredActionTerminalFolderVersion">何も実行されませんでした。このステップのフォルダーが、ステップの指定とは別のバージョンです。</string>
     <string name="cardRequiredActionTerminalIRanIt">実行しました</string>
+    <string name="cardRequiredActionTerminalNoITerm">%1$s で iTerm が開きませんでした。「ターミナルで実行」を使うか、コマンドをコピーしてください。</string>
     <string name="cardRequiredActionTerminalNoTerminal">%1$s でターミナルが開きませんでした。コマンドをコピーして、そこで自分で実行してください。</string>
     <string name="cardRequiredActionTerminalOlder">%1$s の Infinitary は古く、このステップを開けません。アップデートするか、コマンドをコピーしてそこで実行してください。</string>
     <string name="cardRequiredActionTerminalOpen">このステップはすでに %1$s のターミナルで開いています。</string>
@@ -7668,6 +7673,7 @@
     <string name="terminalStepClose">結果はステップのカードに送られました。このウインドウを閉じるには Return キーを押してください。</string>
     <string name="terminalStepCommand">実行されるとおりのコマンド:</string>
     <string name="terminalStepExited">完了。終了ステータス:</string>
+    <string name="terminalStepFilled">ステップのコマンドは下のプロンプトに入力されています。実行するには Return キーを押してください。キャンセルするにはこのウインドウを閉じてください。</string>
     <string name="terminalStepFolder">フォルダー: %1$s</string>
     <string name="terminalStepFolderEdits">そのフォルダーに未コミットの変更があるため、何も実行されませんでした。</string>
     <string name="terminalStepFolderMissing">そのフォルダーがここにないため、何も実行されませんでした。</string>

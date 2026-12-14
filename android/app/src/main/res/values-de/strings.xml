@@ -1163,11 +1163,16 @@
     <string name="cardRequiredActionTerminalClosed">Nichts lief: Das Terminal wurde geschlossen, bevor du Return gedrückt hast.</string>
     <string name="cardRequiredActionTerminalCompletes">Der Schritt ist erledigt, wenn der Befehl mit Status 0 endet.</string>
     <string name="cardRequiredActionTerminalDeclined">Nichts lief: Vor Return wurde etwas anderes eingegeben.</string>
+    <string name="cardRequiredActionTerminalFill">In iTerm eintragen</string>
+    <string name="cardRequiredActionTerminalFillChanged">In iTerm lief zuerst ein anderer Befehl als der des Schritts, daher wartet der Schritt weiter.</string>
+    <string name="cardRequiredActionTerminalFillWhere">Wähle „In iTerm eintragen“ im Infinitary-Fenster auf %1$s, um diesen Befehl dort in eine iTerm-Eingabezeile zu setzen, ohne ihn auszuführen. Er läuft erst, wenn du in iTerm Return drückst.</string>
+    <string name="cardRequiredActionTerminalFilled">iTerm auf %1$s mit dem eingetragenen Befehl geöffnet. Nichts läuft, bevor du dort Return drückst.</string>
     <string name="cardRequiredActionTerminalFolder">Im Ordner %1$s</string>
     <string name="cardRequiredActionTerminalFolderEdits">Nichts lief: Der Ordner des Schritts hat nicht übernommene Änderungen.</string>
     <string name="cardRequiredActionTerminalFolderMissing">Nichts lief: Der Ordner des Schritts ist nicht auf %1$s.</string>
     <string name="cardRequiredActionTerminalFolderVersion">Nichts lief: Der Ordner des Schritts ist auf einer anderen Version als der, die der Schritt nennt.</string>
     <string name="cardRequiredActionTerminalIRanIt">Ich habe ihn ausgeführt</string>
+    <string name="cardRequiredActionTerminalNoITerm">iTerm hat sich auf %1$s nicht geöffnet. Nutze „Im Terminal ausführen“ oder kopiere den Befehl.</string>
     <string name="cardRequiredActionTerminalNoTerminal">Auf %1$s hat sich kein Terminal geöffnet. Kopiere den Befehl und führe ihn dort selbst aus.</string>
     <string name="cardRequiredActionTerminalOlder">Auf %1$s läuft ein älteres Infinitary, das diesen Schritt nicht öffnen kann. Aktualisiere es oder kopiere den Befehl und führe ihn dort aus.</string>
     <string name="cardRequiredActionTerminalOpen">Dieser Schritt ist bereits in deinem Terminal auf %1$s geöffnet.</string>
@@ -7912,6 +7917,7 @@
     <string name="terminalStepClose">Das Ergebnis ging an die Karte des Schritts. Drücke Return, um dieses Fenster zu schließen.</string>
     <string name="terminalStepCommand">Der Befehl, genau so, wie er ausgeführt wird:</string>
     <string name="terminalStepExited">Fertig. Exit-Status:</string>
+    <string name="terminalStepFilled">Der Befehl des Schritts steht in der Eingabezeile unten. Drücke Return, um ihn auszuführen, oder schließe dieses Fenster, um abzubrechen.</string>
     <string name="terminalStepFolder">Ordner: %1$s</string>
     <string name="terminalStepFolderEdits">Dieser Ordner hat nicht übernommene Änderungen, also lief nichts.</string>
     <string name="terminalStepFolderMissing">Dieser Ordner ist hier nicht vorhanden, also lief nichts.</string>

@@ -265,3 +265,88 @@ describe("Run in Terminal", () => {
     expect(f.offered).toEqual(["task-1"]);
   });
 });
+
+// The captain's ask: a card button that opens iTerm with the command filled
+// in, unrun (docs/required-actions.md, "Fill in iTerm"). Its press carries
+// `fill` and only the step's Macs that fill it in.
+describe("Fill in iTerm", () => {
+  const macs: TerminalStepComputer[] = [
+    { id: "this-mac", name: "Studio", opens: true, fills: true },
+    { id: "dev-1", name: "Build box", opens: true, fills: false },
+  ];
+  const fillPress = JSON.stringify({ task: "task-1", generation: 2, on: ["this-mac"], fill: true });
+
+  it("sends the run with fill and says the command waits at the iTerm prompt", async () => {
+    const f = setup({
+      on: ["this-mac", "dev-1"],
+      front: ["this-mac"],
+      computers: macs,
+      result: { status: "ran", exit: 0, output: "" },
+    });
+    expect(f.steps.check(fillPress, "task-1", true)).toBeUndefined();
+    await f.steps.start(fillPress);
+    expect(f.opened[0]?.computer).toBe("this-mac");
+    expect(f.opened[0]?.run).toMatchObject({ command: COMMAND, fill: true });
+    expect(f.said).toEqual([
+      "Opened iTerm on Studio with the command filled in. Nothing runs until you press Return there.",
+      "It ran in your terminal on Studio and exited with status 0.",
+    ]);
+    expect(f.completed).toHaveLength(1);
+  });
+
+  it("refuses a press whose button and fill disagree, or a computer that does not fill", () => {
+    const f = setup({ on: ["this-mac", "dev-1"], front: ["this-mac", "dev-1"], computers: macs });
+    expect(f.steps.check(fillPress, "task-1", false)).toEqual({ refused: "changed" });
+    expect(f.steps.check(f.press, "task-1", true)).toEqual({ refused: "changed" });
+    const onBuildBox = JSON.stringify({ task: "task-1", generation: 2, on: ["dev-1"], fill: true });
+    expect(f.steps.check(onBuildBox, "task-1", true)).toEqual({ refused: "changed" });
+    const elsewhere = JSON.stringify({
+      task: "task-1",
+      generation: 2,
+      on: ["build-2"],
+      fill: true,
+    });
+    expect(f.steps.check(elsewhere, "task-1", true)).toEqual({ refused: "changed" });
+  });
+
+  it("names the step's Macs that fill it in for a window in front of none of them", () => {
+    const f = setup({ on: ["this-mac", "dev-1"], front: ["dev-1"], computers: macs });
+    expect(f.steps.check(fillPress, "task-1", true)).toEqual({
+      refused: "words",
+      words:
+        "Press Fill in iTerm in Infinitary's window on Studio to put this command at an iTerm prompt there without running it. It runs only when you press Return in iTerm.",
+    });
+  });
+
+  it("says another command ran first when the filled line was changed, waking no one", async () => {
+    const f = setup({
+      on: ["this-mac"],
+      front: ["this-mac"],
+      computers: macs,
+      result: { status: "not-run", reason: "declined" },
+    });
+    f.steps.check(fillPress, "task-1", true);
+    await f.steps.start(fillPress);
+    expect(f.said.at(-1)).toBe(
+      "Another command ran in iTerm before the step's own, so the step still waits.",
+    );
+    expect(f.completed).toEqual([]);
+    expect(f.offered).toEqual(["task-1"]);
+    expect(f.told).toEqual([]);
+  });
+
+  it("says iTerm did not open, and offers the step again", async () => {
+    const f = setup({
+      on: ["this-mac"],
+      front: ["this-mac"],
+      computers: macs,
+      result: { status: "no-terminal" },
+    });
+    f.steps.check(fillPress, "task-1", true);
+    await f.steps.start(fillPress);
+    expect(f.said.at(-1)).toBe(
+      "iTerm did not open on Studio. Use Run in Terminal, or copy the command.",
+    );
+    expect(f.offered).toEqual(["task-1"]);
+  });
+});

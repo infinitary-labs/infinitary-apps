@@ -4,6 +4,8 @@ import { contractChange } from "./contractChanges";
 
 /** A step that runs in the captain's terminal (`terminal-step.md`). */
 export const TERMINAL_STEP = contractChange("terminal-step");
+/** Fill in iTerm, a step's command filled in at an iTerm prompt (`terminal-step-fill.md`). */
+export const TERMINAL_STEP_FILL = contractChange("terminal-step-fill");
 
 /**
  * What a window reads of a terminal step: whether it lists the change, and

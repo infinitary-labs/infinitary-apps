@@ -170,6 +170,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | priority: urgent / high / normal / low (a task's) | 緊急 / 高 / 通常 / 低 | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | private network | プライベートネットワーク | A network that joins computers wherever they are. |
 | project | プロジェクト | Standard. |
+| prompt (a terminal's) | プロンプト | Where a terminal waits for a command, as in Fill in iTerm. |
 | provider | プロバイダー | Long-vowel mark per current Microsoft and Apple style. |
 | pull request | プルリクエスト | GitHub's own Japanese interface says プルリクエスト. |
 | purge (task data) | 消去 | Settings → General's button and its confirm; distinct from 削除 for a device. |

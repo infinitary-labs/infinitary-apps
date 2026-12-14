@@ -36001,6 +36001,132 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Nothing ran: something other than Return was typed first.`;
   }
+  function cardRequiredActionTerminalFill() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعبئة في iTerm`;
+      case "de":
+        return `In iTerm eintragen`;
+      case "es":
+        return `Rellenar en iTerm`;
+      case "fr":
+        return `Remplir dans iTerm`;
+      case "ja":
+        return `iTerm に入力`;
+      case "ko":
+        return `iTerm에 입력`;
+      case "pt-BR":
+        return `Preencher no iTerm`;
+      case "ru":
+        return `Вставить в iTerm`;
+      case "vi":
+        return `Điền vào iTerm`;
+      case "zh-Hans":
+        return `填入 iTerm`;
+      case "zh-Hant":
+        return `填入 iTerm`;
+      case "en-XA":
+        return `[Ƒîļļ îñ îŢéŕɱ ~~~~~]`;
+      case "ar-XB":
+        return `‮Fill in iTerm‬`;
+    }
+    return `Fill in iTerm`;
+  }
+  function cardRequiredActionTerminalFillChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عمل أمر آخر في iTerm قبل أمر الخطوة نفسه، لذا ما زالت الخطوة تنتظر.`;
+      case "de":
+        return `In iTerm lief zuerst ein anderer Befehl als der des Schritts, daher wartet der Schritt weiter.`;
+      case "es":
+        return `En iTerm se ejecutó otro comando antes que el del paso, así que el paso sigue esperando.`;
+      case "fr":
+        return `Une autre commande que celle de l’étape s’est exécutée d’abord dans iTerm, donc l’étape attend toujours.`;
+      case "ja":
+        return `iTerm でステップのコマンドより先に別のコマンドが実行されたため、ステップはまだ待っています。`;
+      case "ko":
+        return `iTerm에서 단계의 명령보다 다른 명령이 먼저 실행돼서 단계는 아직 기다리고 있어요.`;
+      case "pt-BR":
+        return `Outro comando foi executado no iTerm antes do comando da etapa, então a etapa continua esperando.`;
+      case "ru":
+        return `В iTerm сначала выполнилась другая команда, а не команда шага, поэтому шаг всё ещё ждёт.`;
+      case "vi":
+        return `Một lệnh khác đã chạy trong iTerm trước lệnh của bước, nên bước vẫn đang chờ.`;
+      case "zh-Hans":
+        return `iTerm 中先运行了另一条命令，而不是这一步的命令，所以这一步仍在等待。`;
+      case "zh-Hant":
+        return `iTerm 中先執行了另一行指令，而不是這個步驟的指令，所以這個步驟仍在等待。`;
+      case "en-XA":
+        return `[Åñöţĥéŕ çöɱɱáñð ŕáñ îñ îŢéŕɱ ƀéƒöŕé ţĥé šţéþ'š öŵñ, šö ţĥé šţéþ šţîļļ ŵáîţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Another command ran in iTerm before the step's own, so the step still waits.‬`;
+    }
+    return `Another command ran in iTerm before the step's own, so the step still waits.`;
+  }
+  function cardRequiredActionTerminalFillWhere(input2) {
+    const computers = input2.computers;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط ‏«تعبئة في iTerm» في نافذة Infinitary على ${computers} لوضع هذا الأمر في سطر أوامر iTerm هناك دون تشغيله. لا يعمل إلا عندما تضغط Return في iTerm.`;
+      case "de":
+        return `Wähle „In iTerm eintragen“ im Infinitary-Fenster auf ${computers}, um diesen Befehl dort in eine iTerm-Eingabezeile zu setzen, ohne ihn auszuführen. Er läuft erst, wenn du in iTerm Return drückst.`;
+      case "es":
+        return `Pulsa Rellenar en iTerm en la ventana de Infinitary en ${computers} para escribir este comando en una línea de iTerm allí sin ejecutarlo. Solo se ejecuta cuando pulsas Return en iTerm.`;
+      case "fr":
+        return `Choisissez Remplir dans iTerm dans la fenêtre d’Infinitary sur ${computers} pour écrire cette commande à une invite iTerm sans l’exécuter. Elle ne s’exécute que lorsque vous appuyez sur Retour dans iTerm.`;
+      case "ja":
+        return `${computers} の Infinitary のウインドウで「iTerm に入力」を押すと、このコマンドを実行せずにそこの iTerm のプロンプトに入力します。iTerm で Return キーを押したときだけ実行されます。`;
+      case "ko":
+        return `${computers}의 Infinitary 창에서 iTerm에 입력을 누르면 이 명령을 실행하지 않고 그곳의 iTerm 프롬프트에 입력해요. iTerm에서 Return 키를 눌러야만 실행돼요.`;
+      case "pt-BR":
+        return `Toque em Preencher no iTerm na janela do Infinitary em ${computers} para colocar este comando em um prompt do iTerm lá sem executá-lo. Ele só é executado quando você pressiona Return no iTerm.`;
+      case "ru":
+        return `Нажмите «Вставить в iTerm» в окне Infinitary на компьютере ${computers}, чтобы вставить эту команду в строку iTerm, не выполняя её. Она выполнится, только когда вы нажмёте Return в iTerm.`;
+      case "vi":
+        return `Nhấn Điền vào iTerm trong cửa sổ Infinitary trên ${computers} để đặt lệnh này vào dấu nhắc iTerm ở đó mà không chạy nó. Lệnh chỉ chạy khi bạn nhấn Return trong iTerm.`;
+      case "zh-Hans":
+        return `在 ${computers} 上的 Infinitary 窗口中按“填入 iTerm”，即可把这条命令填到那里的 iTerm 提示符处而不运行。只有在 iTerm 中按下 Return 键后才会运行。`;
+      case "zh-Hant":
+        return `在 ${computers} 上的 Infinitary 視窗中按「填入 iTerm」，即可把這行指令填到那裡的 iTerm 提示字元處而不執行。只有在 iTerm 中按下 Return 鍵後才會執行。`;
+      case "en-XA":
+        return `[Þŕéšš Ƒîļļ îñ îŢéŕɱ îñ Îñƒîñîţáŕý'š ŵîñðöŵ öñ ${computers} ţö þûţ ţĥîš çöɱɱáñð áţ áñ îŢéŕɱ þŕöɱþţ ţĥéŕé ŵîţĥöûţ ŕûññîñĝ îţ. Îţ ŕûñš öñļý ŵĥéñ ýöû þŕéšš Ŕéţûŕñ îñ îŢéŕɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Fill in iTerm in Infinitary's window on ‬${computers}‮ to put this command at an iTerm prompt there without running it. It runs only when you press Return in iTerm.‬`;
+    }
+    return `Press Fill in iTerm in Infinitary's window on ${computers} to put this command at an iTerm prompt there without running it. It runs only when you press Return in iTerm.`;
+  }
+  function cardRequiredActionTerminalFilled(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فُتح iTerm على ${computer} والأمر مكتوب فيه. لن يعمل شيء حتى تضغط Return هناك.`;
+      case "de":
+        return `iTerm auf ${computer} mit dem eingetragenen Befehl geöffnet. Nichts läuft, bevor du dort Return drückst.`;
+      case "es":
+        return `iTerm abierto en ${computer} con el comando ya escrito. No se ejecuta nada hasta que pulses Return allí.`;
+      case "fr":
+        return `iTerm ouvert sur ${computer} avec la commande déjà écrite. Rien ne s’exécute avant que vous y appuyiez sur Retour.`;
+      case "ja":
+        return `${computer} で iTerm を開き、コマンドを入力しました。そこで Return キーを押すまで何も実行されません。`;
+      case "ko":
+        return `${computer}에서 명령이 입력된 iTerm을 열었어요. 거기서 Return 키를 누르기 전에는 아무것도 실행되지 않아요.`;
+      case "pt-BR":
+        return `iTerm aberto em ${computer} com o comando já preenchido. Nada é executado até você pressionar Return lá.`;
+      case "ru":
+        return `iTerm открыт на компьютере ${computer}, команда уже вставлена. Ничего не выполнится, пока вы не нажмёте там Return.`;
+      case "vi":
+        return `Đã mở iTerm trên ${computer} với lệnh được điền sẵn. Không có gì chạy cho đến khi bạn nhấn Return ở đó.`;
+      case "zh-Hans":
+        return `已在 ${computer} 上打开 iTerm 并填好命令。在那里按下 Return 键之前，什么都不会运行。`;
+      case "zh-Hant":
+        return `已在 ${computer} 上開啟 iTerm 並填好指令。在那裡按下 Return 鍵之前，什麼都不會執行。`;
+      case "en-XA":
+        return `[Öþéñéð îŢéŕɱ öñ ${computer} ŵîţĥ ţĥé çöɱɱáñð ƒîļļéð îñ. Ñöţĥîñĝ ŕûñš ûñţîļ ýöû þŕéšš Ŕéţûŕñ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Opened iTerm on ‬${computer}‮ with the command filled in. Nothing runs until you press Return there.‬`;
+    }
+    return `Opened iTerm on ${computer} with the command filled in. Nothing runs until you press Return there.`;
+  }
   function cardRequiredActionTerminalFolder(input2) {
     const folder = input2.folder;
     switch (currentLanguage()) {
@@ -36157,6 +36283,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮I ran it‬`;
     }
     return `I ran it`;
+  }
+  function cardRequiredActionTerminalNoITerm(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُفتح iTerm على ${computer}. استخدم ‏«تشغيل في الطرفية»، أو انسخ الأمر.`;
+      case "de":
+        return `iTerm hat sich auf ${computer} nicht geöffnet. Nutze „Im Terminal ausführen“ oder kopiere den Befehl.`;
+      case "es":
+        return `iTerm no se abrió en ${computer}. Usa Ejecutar en Terminal o copia el comando.`;
+      case "fr":
+        return `iTerm ne s’est pas ouvert sur ${computer}. Utilisez Exécuter dans Terminal, ou copiez la commande.`;
+      case "ja":
+        return `${computer} で iTerm が開きませんでした。「ターミナルで実行」を使うか、コマンドをコピーしてください。`;
+      case "ko":
+        return `${computer}에서 iTerm이 열리지 않았어요. 터미널에서 실행을 쓰거나 명령을 복사하세요.`;
+      case "pt-BR":
+        return `O iTerm não abriu em ${computer}. Use Executar no Terminal ou copie o comando.`;
+      case "ru":
+        return `iTerm не открылся на компьютере ${computer}. Используйте «Выполнить в Терминале» или скопируйте команду.`;
+      case "vi":
+        return `iTerm không mở trên ${computer}. Hãy dùng Chạy trong Terminal, hoặc sao chép lệnh.`;
+      case "zh-Hans":
+        return `${computer} 上没有打开 iTerm。请使用“在终端中运行”，或拷贝这条命令。`;
+      case "zh-Hant":
+        return `${computer} 上沒有開啟 iTerm。請使用「在終端機中執行」，或拷貝這行指令。`;
+      case "en-XA":
+        return `[îŢéŕɱ ðîð ñöţ öþéñ öñ ${computer}. Ûšé Ŕûñ îñ Ţéŕɱîñáļ, öŕ çöþý ţĥé çöɱɱáñð. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮iTerm did not open on ‬${computer}‮. Use Run in Terminal, or copy the command.‬`;
+    }
+    return `iTerm did not open on ${computer}. Use Run in Terminal, or copy the command.`;
   }
   function cardRequiredActionTerminalNoTerminal(input2) {
     const computer = input2.computer;
@@ -204207,6 +204365,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Done. Exit status:`;
   }
+  function terminalStepFilled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أمر الخطوة مكتوب في سطر الأوامر أدناه. اضغط Return لتشغيله، أو أغلق هذه النافذة للإلغاء.`;
+      case "de":
+        return `Der Befehl des Schritts steht in der Eingabezeile unten. Drücke Return, um ihn auszuführen, oder schließe dieses Fenster, um abzubrechen.`;
+      case "es":
+        return `El comando del paso está en la línea de abajo. Pulsa Return para ejecutarlo, o cierra esta ventana para cancelar.`;
+      case "fr":
+        return `La commande de l’étape est à l’invite ci-dessous. Appuyez sur Retour pour l’exécuter, ou fermez cette fenêtre pour annuler.`;
+      case "ja":
+        return `ステップのコマンドは下のプロンプトに入力されています。実行するには Return キーを押してください。キャンセルするにはこのウインドウを閉じてください。`;
+      case "ko":
+        return `단계의 명령이 아래 프롬프트에 입력되어 있어요. 실행하려면 Return 키를 누르고, 취소하려면 이 창을 닫으세요.`;
+      case "pt-BR":
+        return `O comando da etapa está no prompt abaixo. Pressione Return para executá-lo, ou feche esta janela para cancelar.`;
+      case "ru":
+        return `Команда шага стоит в строке ниже. Нажмите Return, чтобы выполнить, или закройте это окно, чтобы отменить.`;
+      case "vi":
+        return `Lệnh của bước nằm ở dấu nhắc bên dưới. Nhấn Return để chạy, hoặc đóng cửa sổ này để hủy.`;
+      case "zh-Hans":
+        return `这一步的命令已在下方提示符处。按 Return 键运行，或关闭此窗口以取消。`;
+      case "zh-Hant":
+        return `這個步驟的指令已在下方提示字元處。按 Return 鍵執行，或關閉此視窗以取消。`;
+      case "en-XA":
+        return `[Ţĥé šţéþ'š çöɱɱáñð îš áţ ţĥé þŕöɱþţ ƀéļöŵ. Þŕéšš Ŕéţûŕñ ţö ŕûñ îţ, öŕ çļöšé ţĥîš ŵîñðöŵ ţö çáñçéļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The step's command is at the prompt below. Press Return to run it, or close this window to cancel.‬`;
+    }
+    return `The step's command is at the prompt below. Press Return to run it, or close this window to cancel.`;
+  }
   function terminalStepFolder(input2) {
     const folder = input2.folder;
     switch (currentLanguage()) {
@@ -216453,11 +216642,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRequiredActionTerminalClosed,
     cardRequiredActionTerminalCompletes,
     cardRequiredActionTerminalDeclined,
+    cardRequiredActionTerminalFill,
+    cardRequiredActionTerminalFillChanged,
+    cardRequiredActionTerminalFillWhere,
+    cardRequiredActionTerminalFilled,
     cardRequiredActionTerminalFolder,
     cardRequiredActionTerminalFolderEdits,
     cardRequiredActionTerminalFolderMissing,
     cardRequiredActionTerminalFolderVersion,
     cardRequiredActionTerminalIRanIt,
+    cardRequiredActionTerminalNoITerm,
     cardRequiredActionTerminalNoTerminal,
     cardRequiredActionTerminalOlder,
     cardRequiredActionTerminalOpen,
@@ -221471,6 +221665,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     terminalStepClose,
     terminalStepCommand,
     terminalStepExited,
+    terminalStepFilled,
     terminalStepFolder,
     terminalStepFolderEdits,
     terminalStepFolderMissing,
@@ -222649,11 +222844,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRequiredActionTerminalClosed": [],
     "cardRequiredActionTerminalCompletes": [],
     "cardRequiredActionTerminalDeclined": [],
+    "cardRequiredActionTerminalFill": [],
+    "cardRequiredActionTerminalFillChanged": [],
+    "cardRequiredActionTerminalFillWhere": ["computers"],
+    "cardRequiredActionTerminalFilled": ["computer"],
     "cardRequiredActionTerminalFolder": ["folder"],
     "cardRequiredActionTerminalFolderEdits": [],
     "cardRequiredActionTerminalFolderMissing": ["computer"],
     "cardRequiredActionTerminalFolderVersion": [],
     "cardRequiredActionTerminalIRanIt": [],
+    "cardRequiredActionTerminalNoITerm": ["computer"],
     "cardRequiredActionTerminalNoTerminal": ["computer"],
     "cardRequiredActionTerminalOlder": ["computer"],
     "cardRequiredActionTerminalOpen": ["computer"],
@@ -227667,6 +227867,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "terminalStepClose": [],
     "terminalStepCommand": [],
     "terminalStepExited": [],
+    "terminalStepFilled": [],
     "terminalStepFolder": ["folder"],
     "terminalStepFolderEdits": [],
     "terminalStepFolderMissing": [],
@@ -230636,7 +230837,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     task: string().min(1),
     generation: number().int().positive(),
     /** The computers the button may show on, so each window can drop it elsewhere. */
-    on: array(computerId).min(1)
+    on: array(computerId).min(1),
+    /** Fill in iTerm: the command waits at an iTerm prompt instead of in the wrapper. */
+    fill: literal(true).optional()
   });
   const TERMINAL_STEP_ORDER = "inf:computer:terminal-step";
   const terminalStepRunSchema = object({
@@ -230646,7 +230849,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     title: string().min(1).max(200),
     command: string().min(1),
     folder: string().min(1).max(1024).optional(),
-    version: string().optional()
+    version: string().optional(),
+    /** Fill the command in at a new iTerm window's prompt, unrun (`terminal-step-fill.md`). */
+    fill: literal(true).optional()
   });
   discriminatedUnion("status", [
     object({

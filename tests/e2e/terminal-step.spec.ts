@@ -1,10 +1,11 @@
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import type { RequiredAction } from "../../src/shared/requiredActions";
+import { ptyITerm, SHOWN_PROMPT } from "../helpers/ptyZsh";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { launchApp } from "./launch";
@@ -12,6 +13,7 @@ import { resizeWindow } from "./layout";
 import { readInMain } from "./mainProcess";
 import { expandDock, nowRow, openGroup, pressRow } from "./rails";
 import { clickInBody, shownCard } from "./stack";
+import { MAC_ONLY_TAG } from "./tags";
 
 /**
  * A step only the captain can do that runs in their own terminal (the #399
@@ -21,7 +23,10 @@ import { clickInBody, shownCard } from "./stack";
  * running the shipped wrapper under /bin/sh and pressing Return - and how it
  * ended comes back to the step's thread. Exit 0 completes the step; exit 3
  * offers it again. A window in front of none of its computers gets no button,
- * and the card names where to press it.
+ * and the card names where to press it. On a Mac, Fill in iTerm (the
+ * captain's ask for a button that opens iTerm with the command filled in;
+ * docs/required-actions.md, "Fill in iTerm") puts the command at a prompt
+ * of the person's own zsh and runs it only on their Return.
  */
 
 const TITLE = "Rebuild this Mac's system";
@@ -74,13 +79,14 @@ function seed(userDataDir: string, command: string, on: string[]): { key: string
   }
 }
 
-async function open(command: string, on: string[]) {
+async function open(
+  command: string,
+  on: string[],
+  opener = standInOpener(scratchDir("infinitary-terminal-opener-")),
+) {
   const userDataDir = scratchDir("infinitary-terminal-step-");
   const row = seed(userDataDir, command, on);
-  const launched = await launchApp({
-    userDataDir,
-    env: { INFINITARY_TERMINAL_OPENER: standInOpener(scratchDir("infinitary-terminal-opener-")) },
-  });
+  const launched = await launchApp({ userDataDir, env: { INFINITARY_TERMINAL_OPENER: opener } });
   const { app, page } = launched;
   await resizeWindow(app, page, { width: 1280, height: 900 });
   await expandDock(page, "now");
@@ -193,6 +199,51 @@ test("a window in front of none of the step's computers names where to press Run
     }, stepCard(row.id));
     expect(refused).toContain("Press Run in Terminal in Infinitary's window on build-box.");
     await expect(shownCard(page, "Rebuild this Mac's system")).toBeVisible();
+  } finally {
+    await launched.close();
+  }
+});
+
+test("Fill in iTerm fills the command in at a zsh prompt and completes the step after Return", {
+  tag: MAC_ONLY_TAG,
+}, async () => {
+  test.skip(process.platform !== "darwin", "Fill in iTerm is offered only on a Mac");
+  const root = scratchDir("infinitary-terminal-iterm-");
+  const mark = join(root, "ran");
+  // The stand-in iTerm waits for the filled prompt, presses Return, then closes the window.
+  const iterm = ptyITerm(root, [
+    { prompt: SHOWN_PROMPT, count: 1 },
+    { send: "\r" },
+    { prompt: SHOWN_PROMPT, count: 2 },
+    { hangup: true },
+  ]);
+  const { launched, page, card, row } = await open(`touch '${mark}'`, ["this-mac"], iterm);
+  try {
+    await expect(
+      cardBody(page, TITLE).getByText(
+        /^Press Fill in iTerm in Infinitary's window on .+ to put this command at an iTerm prompt there without running it\. It runs only when you press Return in iTerm\.$/,
+      ),
+    ).toBeVisible();
+    await card.getByRole("button", { name: /^Fill in iTerm/ }).click();
+    await expect
+      .poll(() => thread(page, row.id))
+      .toEqual(
+        expect.arrayContaining([
+          expect.stringMatching(
+            /^Opened iTerm on .+ with the command filled in\. Nothing runs until you press Return there\.$/,
+          ),
+          expect.stringMatching(/^It ran in your terminal on .+ and exited with status 0\.$/),
+        ]),
+      );
+    expect(existsSync(mark)).toBe(true);
+    await expect
+      .poll(
+        async () =>
+          (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
+            (task) => task.key === row.key,
+          )?.status,
+      )
+      .toBe("done");
   } finally {
     await launched.close();
   }

@@ -944,11 +944,16 @@
 "cardRequiredActionTerminalClosed" = "Nada foi executado: o terminal foi fechado antes de você pressionar Return.";
 "cardRequiredActionTerminalCompletes" = "A etapa é concluída quando o comando termina com status 0.";
 "cardRequiredActionTerminalDeclined" = "Nada foi executado: algo diferente de Return foi digitado antes.";
+"cardRequiredActionTerminalFill" = "Preencher no iTerm";
+"cardRequiredActionTerminalFillChanged" = "Outro comando foi executado no iTerm antes do comando da etapa, então a etapa continua esperando.";
+"cardRequiredActionTerminalFillWhere" = "Toque em Preencher no iTerm na janela do Infinitary em %1$@ para colocar este comando em um prompt do iTerm lá sem executá-lo. Ele só é executado quando você pressiona Return no iTerm.";
+"cardRequiredActionTerminalFilled" = "iTerm aberto em %1$@ com o comando já preenchido. Nada é executado até você pressionar Return lá.";
 "cardRequiredActionTerminalFolder" = "Na pasta %1$@";
 "cardRequiredActionTerminalFolderEdits" = "Nada foi executado: a pasta da etapa tem alterações não confirmadas.";
 "cardRequiredActionTerminalFolderMissing" = "Nada foi executado: a pasta da etapa não está em %1$@.";
 "cardRequiredActionTerminalFolderVersion" = "Nada foi executado: a pasta da etapa está em outra versão que não a indicada pela etapa.";
 "cardRequiredActionTerminalIRanIt" = "Eu executei";
+"cardRequiredActionTerminalNoITerm" = "O iTerm não abriu em %1$@. Use Executar no Terminal ou copie o comando.";
 "cardRequiredActionTerminalNoTerminal" = "Nenhum terminal foi aberto em %1$@. Copie o comando e execute-o lá você mesmo.";
 "cardRequiredActionTerminalOlder" = "%1$@ usa uma versão mais antiga do Infinitary que não consegue abrir esta etapa. Atualize-a, ou copie o comando e execute-o lá.";
 "cardRequiredActionTerminalOpen" = "Esta etapa já está aberta no seu terminal em %1$@.";
@@ -6933,6 +6938,7 @@
 "terminalStepClose" = "O resultado foi para o cartão da etapa. Pressione Return para fechar esta janela.";
 "terminalStepCommand" = "O comando, exatamente como será executado:";
 "terminalStepExited" = "Pronto. Status de saída:";
+"terminalStepFilled" = "O comando da etapa está no prompt abaixo. Pressione Return para executá-lo, ou feche esta janela para cancelar.";
 "terminalStepFolder" = "Pasta: %1$@";
 "terminalStepFolderEdits" = "Essa pasta tem alterações não confirmadas, então nada foi executado.";
 "terminalStepFolderMissing" = "Essa pasta não está aqui, então nada foi executado.";

@@ -135,8 +135,11 @@ export function isAbsoluteFolder(folder: string): boolean {
   return /^\//.test(folder) || /^[A-Za-z]:[\\/]/.test(folder) || /^\\\\[^\\]/.test(folder);
 }
 
-/** A computer a step may name, as the home knows it now. */
-export type TerminalComputer = { id: string; name: string };
+/**
+ * A computer a step may name, as the home knows it now; `fills` for a Mac
+ * whose Infinitary can fill a step's command in at an iTerm prompt.
+ */
+export type TerminalComputer = { id: string; name: string; fills?: boolean };
 
 /**
  * The refusal for a step's computers the home does not know, naming every
@@ -153,13 +156,18 @@ export function unknownComputersRefusal(
   return `Required action ${actionId}: terminal.on names ${unknown.map((id) => `"${id}"`).join(", ")}, which is no computer of this first mate's. Name one or more of: ${known.map((computer) => `${computer.id} (${computer.name})`).join(", ")}.`; // i18n-exempt: a refusal served to the model stays English
 }
 
-/** The host op the step's Run in Terminal button carries (`TerminalStepPress` as JSON). */
+/**
+ * The host op the step's Run in Terminal and Fill in iTerm buttons carry
+ * (`TerminalStepPress` as JSON).
+ */
 export const TERMINAL_STEP_OP = "run-terminal-step" as const;
 export const terminalStepPressSchema = z.object({
   task: z.string().min(1),
   generation: z.number().int().positive(),
   /** The computers the button may show on, so each window can drop it elsewhere. */
   on: z.array(computerId).min(1),
+  /** Fill in iTerm: the command waits at an iTerm prompt instead of in the wrapper. */
+  fill: z.literal(true).optional(),
 });
 export type TerminalStepPress = z.infer<typeof terminalStepPressSchema>;
 
@@ -173,6 +181,8 @@ export const terminalStepRunSchema = z.object({
   command: z.string().min(1),
   folder: z.string().min(1).max(1024).optional(),
   version: z.string().optional(),
+  /** Fill the command in at a new iTerm window's prompt, unrun (`terminal-step-fill.md`). */
+  fill: z.literal(true).optional(),
 });
 export type TerminalStepRun = z.infer<typeof terminalStepRunSchema>;
 

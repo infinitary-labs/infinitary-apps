@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openCommand, terminalEnv } from "./opener";
+import { openCommand, runInTerminal, terminalEnv } from "./opener";
 
 // The #399 plan's openers (docs/required-actions.md, "Opening it"): each
 // system's own file opener or terminal, or none, so the card keeps Copy.
@@ -92,5 +92,14 @@ describe("the terminal a step opens in", () => {
     const session = { DISPLAY: ":0", XAUTHORITY: "/home/sam/.Xauthority" };
     expect(terminalEnv(session, { display: ":99", session: {} })).toBe(session);
     expect(terminalEnv(session, undefined)).toBe(session);
+  });
+
+  // Fill in iTerm is offered only for a Mac (docs/required-actions.md, "Fill in iTerm").
+  it("opens no iTerm on a computer that is not a Mac", async () => {
+    const run = { runId: "r", task: "t", generation: 1, title: "Step", command: "echo hi" };
+    for (const platform of ["linux", "win32"] as const)
+      expect(await runInTerminal({ ...run, fill: true }, { platform })).toEqual({
+        status: "no-terminal",
+      });
   });
 });

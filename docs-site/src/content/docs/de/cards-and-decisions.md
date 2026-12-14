@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "025ed1270e1337c3"
+    "aba4f3fc0a6e8656"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Karten und Entscheidungen
@@ -326,6 +326,8 @@ Im Infinitary-Fenster auf einem Computer, den der Schritt nennt, öffnet **Im Te
 Dein Terminal zeigt den Befehl noch einmal und führt ihn erst aus, wenn du Return drückst; das Fenster zu schließen führt nichts aus.
 Wie er endete, kommt mit dem Ende seiner Ausgabe in den Verlauf der Karte zurück, und ein Schritt, der mit dem Erfolg seines Befehls erledigt ist, wird von selbst erledigt.
 In einem Fenster auf einem anderen Computer oder auf deinem Telefon sagt die Karte, wo du **Im Terminal ausführen** drückst.
+Auf einem Mac öffnet **In iTerm eintragen** ein neues iTerm-Fenster, in dem der Befehl schon in der Eingabezeile deiner eigenen Shell steht, im Ordner des Schritts.
+Nichts läuft, bevor du dort Return drückst; ob er gelungen ist, kommt in den Verlauf der Karte, und eine Zeile, die du vorher änderst, zählt nicht als Befehl des Schritts.
 
 ## Frühere Karten {#past-cards}
 

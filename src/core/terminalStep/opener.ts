@@ -1,12 +1,20 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { outputTail, type TerminalStepResult, type TerminalStepRun } from "@shared/terminalStep";
 import { getWorkDisplay, type WorkDisplay } from "../helper/workDisplay";
 import { hostEnv } from "../hostEnv";
+import {
+  FILL_COMMAND,
+  FILL_LAUNCHER,
+  FILL_ZDOTDIR,
+  type FillerWords,
+  posixFiller,
+  zshStartup,
+} from "./filler";
 import { posixWrapper, powershellWrapper, readStatus, type WrapperWords } from "./wrapper";
 
 /** The words the wrapper prints, from this computer's catalog. */
@@ -29,6 +37,16 @@ export function wrapperWords(
     close: m.terminalStepClose(),
   };
 }
+
+/** The words Fill in iTerm's window prints, from this computer's catalog. */
+export function fillerWords(
+  run: Pick<TerminalStepRun, "title" | "folder" | "version">,
+): FillerWords {
+  return { ...wrapperWords(run), filled: m.terminalStepFilled() };
+}
+
+/** iTerm's bundle id, which LaunchServices finds wherever iTerm is installed. */
+export const ITERM_BUNDLE = "com.googlecode.iterm2";
 
 /** A program and its arguments that open `file` in the person's own terminal. */
 export type OpenCommand = { program: string; args: string[] };
@@ -122,16 +140,27 @@ const DAY_MS = 86_400_000;
  * Opens one step in the person's own terminal and waits for how it ended:
  * a fresh private folder holds the wrapper and, once the person acts, its
  * result; the folder goes once the result is read. Nothing here runs the
- * command: only the wrapper does, after the person's Return.
+ * command: only the wrapper does, after the person's Return, or for Fill in
+ * iTerm (`run.fill`), the person's own shell, when they press Return on it.
  */
 export async function runInTerminal(
   run: TerminalStepRun,
   options: OpenerOptions,
 ): Promise<TerminalStepResult> {
   const env = terminalEnv(hostEnv(), getWorkDisplay());
+  // Fill in iTerm is offered only for a Mac; any other computer has no iTerm to open.
+  if (run.fill && options.platform !== "darwin") return { status: "no-terminal" };
   const dir = await mkdtemp(join(tmpdir(), "infinitary-step-"));
   try {
     await chmod(dir, 0o700);
+    if (run.fill) {
+      const file = await writeFiller(dir, run);
+      const open = options.standIn
+        ? { program: options.standIn, args: [file] }
+        : { program: "/usr/bin/open", args: ["-b", ITERM_BUNDLE, file] };
+      if (!(await started(open, env))) return { status: "no-terminal" };
+      return await waitForResult(dir, options);
+    }
     const windows = options.platform === "win32";
     const file = join(dir, windows ? "step.ps1" : "step.command");
     const input = {
@@ -153,6 +182,30 @@ export async function runInTerminal(
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => undefined);
   }
+}
+
+/**
+ * Fill in iTerm's files in the private folder (docs/required-actions.md,
+ * "Fill in iTerm"): the command as data, the zsh startup folder and the
+ * launcher iTerm opens. Returns the launcher's path.
+ */
+async function writeFiller(dir: string, run: TerminalStepRun): Promise<string> {
+  const input = {
+    dir,
+    command: run.command,
+    ...(run.folder ? { folder: run.folder } : {}),
+    ...(run.version ? { version: run.version } : {}),
+    words: fillerWords(run),
+  };
+  const launcher = posixFiller(input);
+  await writeFile(join(dir, FILL_COMMAND), run.command, { mode: 0o600 });
+  const zdot = join(dir, FILL_ZDOTDIR);
+  await mkdir(zdot, { mode: 0o700 });
+  for (const [name, text] of Object.entries(zshStartup(input)))
+    await writeFile(join(zdot, name), text, { mode: 0o600 });
+  const file = join(dir, FILL_LAUNCHER);
+  await writeFile(file, launcher, { mode: 0o700 });
+  return file;
 }
 
 /**

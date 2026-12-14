@@ -2,6 +2,7 @@
   "terminalStepClose": "结果已发送到步骤的卡片。按 Return 键关闭此窗口。",
   "terminalStepCommand": "命令，与将要运行的完全一致：",
   "terminalStepExited": "完成。退出状态：",
+  "terminalStepFilled": "这一步的命令已在下方提示符处。按 Return 键运行，或关闭此窗口以取消。",
   "terminalStepFolder": "文件夹：{folder}",
   "terminalStepFolderEdits": "那个文件夹有未提交的改动，所以什么都没有运行。",
   "terminalStepFolderMissing": "这里没有那个文件夹，所以什么都没有运行。",

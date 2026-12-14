@@ -167,6 +167,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | private network | 私人網路 | A network that joins computers wherever they are. |
 | program (a set of task parts) | 程序 | Kept apart from 程式, which means the app. |
 | project | 專案 | Taiwan's word; 項目 is the mainland form and is avoided. |
+| prompt (a terminal's) | 提示字元 | Where a terminal waits for a command, as in Fill in iTerm. |
 | provider | 供應商 | Allowed name on the bill. |
 | pull request | pull request | Kept in English as GitHub shows it in Taiwan; Microsoft's 提取要求 is avoided as unfamiliar. |
 | purge (task data) | 清除 | Settings → General's button and its confirm; distinct from 移除 for a device. |

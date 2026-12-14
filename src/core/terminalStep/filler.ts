@@ -1,0 +1,177 @@
+import {
+  posixFolderChecks,
+  posixOpening,
+  printable,
+  refuseUnprintable,
+  shellQuote,
+  type WrapperInput,
+  type WrapperWords,
+} from "./wrapper";
+
+/** The words Fill in iTerm's window prints before the prompt: the wrapper's, and where the command waits. */
+export type FillerWords = WrapperWords & {
+  /** "The step's command is at the prompt below. ..." */
+  filled: string;
+};
+
+export type FillerInput = Omit<WrapperInput, "words"> & { words: FillerWords };
+
+/** The zsh startup folder Fill in iTerm's shell starts with, inside the private folder. */
+export const FILL_ZDOTDIR = "zdot";
+/** The file in the private folder holding the command, read by the shell as data. */
+export const FILL_COMMAND = "command";
+/** The `.command` file iTerm opens. */
+export const FILL_LAUNCHER = "step.command";
+
+/**
+ * The script iTerm runs for Fill in iTerm (docs/required-actions.md, "Fill
+ * in iTerm"): the same opening and folder checks as Run in Terminal's
+ * wrapper, then it becomes the person's own zsh, as a login shell, with the
+ * private folder's startup files in front of theirs. Nothing here runs the
+ * command: the startup files put it in the line editor and only the
+ * person's Return runs it. The process keeps its number through `exec`, so
+ * `pid` names the shell the app watches.
+ */
+export function posixFiller(input: FillerInput): string {
+  refuseUnprintable(input);
+  const q = shellQuote;
+  const w = input.words;
+  const line = (name: string, text: string | undefined) =>
+    `  ${name}=${q(text === undefined ? "" : printable(text))}`;
+  // i18n-exempt: shell code; every word a person reads comes from `words`.
+  return [
+    "#!/bin/sh",
+    "infinitary_fill() {",
+    `  dir=${q(input.dir)}`,
+    `  folder=${q(input.folder ?? "")}`,
+    `  version=${q(input.version ?? "")}`,
+    line("w_from", w.from),
+    line("w_folder", w.folder),
+    line("w_version", w.version),
+    line("w_folder_missing", w.folderMissing),
+    line("w_folder_version", w.folderVersion),
+    line("w_folder_edits", w.folderEdits),
+    line("w_close", w.close),
+    line("w_filled", w.filled),
+    ...posixOpening(),
+    ...posixFolderChecks(),
+    `  printf '\\n%s\\n\\n' "$w_filled"`,
+    // zsh reads its startup files from ZDOTDIR; the person's own folder rides along to be read in turn.
+    `  exec env ZDOTDIR="$dir/${FILL_ZDOTDIR}" INFINITARY_FILL_HOME="\${ZDOTDIR:-$HOME}" INFINITARY_FILL_SET="\${ZDOTDIR+1}" /bin/zsh -il`,
+    "}",
+    "infinitary_fill; exit 0",
+    "",
+  ].join("\n");
+}
+
+/**
+ * The startup file `name` reads the person's own file of that name from
+ * the folder zsh would have read it from, with ZDOTDIR set to that folder
+ * while it runs, and notes where ZDOTDIR points after it, since a person's
+ * `.zshenv` may move it.
+ */
+function readTheirs(name: string): string[] {
+  // i18n-exempt: shell code
+  return [
+    "ZDOTDIR=$_inf_home",
+    `[[ -r $ZDOTDIR/${name} ]] && builtin source -- "$ZDOTDIR/${name}"`,
+    "_inf_home=$ZDOTDIR",
+    "ZDOTDIR=$_inf_zdot",
+  ];
+}
+
+/**
+ * The private zsh startup folder: each file reads the person's own, so the
+ * window is their shell with their prompt, history and hooks, and the last
+ * one puts the step's command in the line editor with `print -z`. The
+ * functions are defined in `.zshenv`, before any of the person's files, so
+ * none of their aliases can change what they say; each command they call is
+ * a builtin or reached past aliases and functions.
+ *
+ * Return on the unedited line runs it: `preexec` compares the line the
+ * editor accepted with the command and leaves `running`, and the next
+ * `precmd`, first in line so it reads the command's own status, writes
+ * `ran <status>`. Any other line runs as the person's own and writes
+ * `not-run declined`. Either way the hooks come out after their first word.
+ */
+export function zshStartup(input: Pick<FillerInput, "dir" | "folder">): Record<string, string> {
+  const q = shellQuote;
+  // i18n-exempt: shell code; this shell prints no words of its own.
+  const zshenv = [
+    "_inf_zdot=$ZDOTDIR",
+    // Kept in the environment until startup ends, so a zsh a person's file starts reads theirs too.
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh's own expansion, as the startup file holds it
+    "_inf_home=${INFINITARY_FILL_HOME:-$HOME}",
+    "_inf_set=$INFINITARY_FILL_SET",
+    `typeset -g _inf_dir=${q(input.dir)}`,
+    `typeset -g _inf_folder=${q(input.folder ?? "")}`,
+    "_inf_finish() {",
+    "  emulate -L zsh",
+    '  builtin print -r -- "$1" >| "$_inf_dir/status.tmp" && \\command mv -f -- "$_inf_dir/status.tmp" "$_inf_dir/status"',
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh's own expansion, as the startup file holds it
+    "  preexec_functions=(${preexec_functions:#_inf_preexec})",
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh's own expansion, as the startup file holds it
+    "  precmd_functions=(${precmd_functions:#_inf_precmd})",
+    "  add-zle-hook-widget -d line-finish _inf_line_finish 2>/dev/null",
+    "  unset _inf_dir _inf_folder _inf_command _inf_accepted _inf_ran",
+    "}",
+    "_inf_line_finish() { typeset -g _inf_accepted=$BUFFER }",
+    "_inf_preexec() {",
+    "  emulate -L zsh",
+    "  if [[ -n $_inf_ran ]]; then return; fi",
+    '  if [[ $_inf_accepted == "$_inf_command" ]]; then',
+    '    : >| "$_inf_dir/running"',
+    "    typeset -g _inf_ran=1",
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: zsh's own expansion, as the startup file holds it
+    "    preexec_functions=(${preexec_functions:#_inf_preexec})",
+    "  else",
+    '    _inf_finish "not-run declined"',
+    "  fi",
+    "}",
+    "_inf_precmd() {",
+    "  local code=$?",
+    "  emulate -L zsh",
+    "  [[ -n $_inf_ran ]] || return $code",
+    '  _inf_finish "ran $code"',
+    "  return $code",
+    "}",
+    "_inf_start() {",
+    "  emulate -L zsh",
+    '  if [[ -n $_inf_folder && $PWD != "$_inf_folder" ]]; then builtin cd -- "$_inf_folder"; fi',
+    // read -d '' keeps every byte, trailing newlines included, and ends at the file's end with status 1.
+    "  typeset -g _inf_command=",
+    "  IFS= builtin read -r -d '' _inf_command < \"$_inf_dir/command\"",
+    "  autoload -Uz add-zle-hook-widget",
+    "  add-zle-hook-widget line-finish _inf_line_finish",
+    "  preexec_functions=(_inf_preexec $preexec_functions)",
+    "  precmd_functions=(_inf_precmd $precmd_functions)",
+    '  builtin print -rz -- "$_inf_command"',
+    "}",
+    ...readTheirs(".zshenv"),
+    "",
+  ];
+  // /etc/zshrc names the history file by ZDOTDIR, which is this folder while it runs.
+  // i18n-exempt: shell code; this shell prints no words of its own.
+  const zshrc = [
+    'if [[ $HISTFILE == "$_inf_zdot/.zsh_history" ]]; then HISTFILE=$_inf_home/.zsh_history; fi',
+    ...readTheirs(".zshrc"),
+    "",
+  ];
+  // i18n-exempt: shell code; this shell prints no words of its own.
+  const zlogin = [
+    ...readTheirs(".zlogin"),
+    // ZDOTDIR goes back to what the person's shell would hold: theirs, or unset.
+    "if [[ -n $_inf_set ]]; then export ZDOTDIR=$_inf_home",
+    'elif [[ $_inf_home != "$HOME" ]]; then typeset +x ZDOTDIR=$_inf_home',
+    "else unset ZDOTDIR; fi",
+    "unset _inf_zdot _inf_home _inf_set INFINITARY_FILL_HOME INFINITARY_FILL_SET",
+    "_inf_start",
+    "",
+  ];
+  return {
+    ".zshenv": zshenv.join("\n"),
+    ".zprofile": [...readTheirs(".zprofile"), ""].join("\n"),
+    ".zshrc": zshrc.join("\n"),
+    ".zlogin": zlogin.join("\n"),
+  };
+}

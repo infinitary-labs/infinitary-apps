@@ -5,7 +5,7 @@ import {
   terminalStepResultSchema,
 } from "@shared/terminalStep";
 import { listsChange } from "../connection/contractChanges";
-import { TERMINAL_STEP } from "../connection/terminalStepCompatibility";
+import { TERMINAL_STEP, TERMINAL_STEP_FILL } from "../connection/terminalStepCompatibility";
 import { askedInFrontOf } from "../devices/askedInFrontOf";
 import type { DevicePairing } from "../devices/pairing";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
@@ -18,9 +18,10 @@ import { runInTerminal } from "./opener";
 import { type TerminalStepComputer, TerminalSteps } from "./terminalSteps";
 
 /**
- * Run in Terminal on the home (docs/required-actions.md, "A step that runs
- * in your terminal"): the computers a step may name - the home and each
- * paired computer that runs work, never a phone - the click's gate and
+ * Run in Terminal and Fill in iTerm on the home (docs/required-actions.md,
+ * "A step that runs in your terminal"): the computers a step may name - the
+ * home and each paired computer that runs work, never a phone - and which of
+ * them are Macs that fill a step in at an iTerm prompt, the click's gate and
  * start, the home's own opener and the order to a computer that runs work.
  */
 export function startTerminalSteps({
@@ -41,15 +42,19 @@ export function startTerminalSteps({
   tell: (wake: TypedWake) => void;
 }): TerminalSteps {
   const computers = (): TerminalStepComputer[] => [
-    { id: TERMINAL_HOME_ID, name: homeName(), opens: true },
+    { id: TERMINAL_HOME_ID, name: homeName(), opens: true, fills: hostPlatform() === "darwin" },
     ...devices
       .list()
       .filter((device) => deviceRunsWork(device.kind) && !isPhone(device))
-      .map((device) => ({
-        id: device.id,
-        name: device.name,
-        opens: listsChange(workDevices.version(device.id)?.changes, TERMINAL_STEP),
-      })),
+      .map((device) => {
+        const changes = workDevices.version(device.id)?.changes;
+        return {
+          id: device.id,
+          name: device.name,
+          opens: listsChange(changes, TERMINAL_STEP),
+          fills: device.system === "macos" && listsChange(changes, TERMINAL_STEP_FILL),
+        };
+      }),
   ];
   tasks.delivery.terminalComputers.set(computers);
   const steps = new TerminalSteps({

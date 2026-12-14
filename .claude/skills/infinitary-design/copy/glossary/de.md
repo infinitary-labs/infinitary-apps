@@ -166,6 +166,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | preset (keyboard) | Vorlage | |
 | priority: urgent / high / normal / low (a task's) | Dringend / Hoch / Normal / Niedrig | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | project | Projekt | |
+| prompt (a terminal's) | Eingabezeile | Where a terminal waits for a command, as in Fill in iTerm; plain word over "Prompt". |
 | prompt (an automation's words) | Nachricht | What the first mate gets; plain word over "Prompt". |
 | provider | Anbieter | |
 | pull request | Pull Request | Masculine, as GitHub's German docs say it ("der Pull Request"). |

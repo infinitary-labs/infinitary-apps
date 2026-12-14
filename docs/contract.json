@@ -194157,6 +194157,10 @@
                 },
                 "version": {
                   "type": "string"
+                },
+                "fill": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [

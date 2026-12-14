@@ -37,7 +37,7 @@ source:
   "#critique-a-plan":
     "b0dd380476e9a04a"
   "#things-only-you-can-do":
-    "025ed1270e1337c3"
+    "aba4f3fc0a6e8656"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartões e decisões
@@ -326,6 +326,8 @@ Na janela do Infinitary em um computador que a etapa indica, **Executar no Termi
 Seu terminal mostra o comando de novo e só o executa quando você pressiona Return; fechar a janela não executa nada.
 Como terminou volta para a conversa do cartão com o final da saída, e uma etapa concluída pelo sucesso do comando se conclui sozinha.
 Em uma janela em outro computador, ou no seu celular, o cartão diz onde tocar em **Executar no Terminal**.
+Em um Mac, **Preencher no iTerm** abre uma nova janela do iTerm com o comando já digitado no prompt do seu próprio shell, na pasta da etapa.
+Nada é executado até você pressionar Return lá; se deu certo volta para a conversa do cartão, e uma linha que você mudar antes não conta como o comando da etapa.
 
 ## Cartões anteriores {#past-cards}
 

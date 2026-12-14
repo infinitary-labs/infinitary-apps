@@ -18,6 +18,8 @@ export type TerminalStepComputer = {
   name: string;
   /** False for a computer that runs work on an Infinitary from before terminal steps. */
   opens: boolean;
+  /** True for a Mac whose Infinitary can fill a step in at an iTerm prompt (`terminal-step-fill.md`). */
+  fills?: boolean;
 };
 
 export type TerminalStepsHost = {
@@ -43,11 +45,11 @@ export type TerminalStepsHost = {
 };
 
 /**
- * Run in Terminal on a step's card (docs/required-actions.md, "A step that
- * runs in your terminal"): the click checks the step is the one the card
- * shows and the window stands in front of a computer it names, then opens
- * it there; how it ended goes to the step's thread, completes a terminal
- * step on exit 0, and offers any other outcome again as It failed does.
+ * Run in Terminal and Fill in iTerm on a step's card (docs/required-actions.md,
+ * "A step that runs in your terminal"): the click checks the step is the one
+ * the card shows and the window stands in front of a computer it names, then
+ * opens it there; how it ended goes to the step's thread, completes a
+ * terminal step on exit 0, and offers any other outcome again as It failed does.
  */
 export class TerminalSteps {
   /** The computer each pressed step opens on, from its click's check to its start. */
@@ -76,11 +78,16 @@ export class TerminalSteps {
    * Refuses a press before its card closes: `changed` for a press that is not
    * the step the card shows now, or the words to show for a window in front
    * of none of its computers (naming where to press), a computer that cannot
-   * open it, or a step already open in a terminal.
+   * open it, or a step already open in a terminal. `fill` is whether the
+   * pressed button was Fill in iTerm, which its press must say too.
    */
-  check(arg: string | undefined, cardTaskId: string | undefined): TerminalStepRefusal | undefined {
+  check(
+    arg: string | undefined,
+    cardTaskId: string | undefined,
+    fill = false,
+  ): TerminalStepRefusal | undefined {
     const press = this.press(arg);
-    if (!press) return { refused: "changed" };
+    if (!press || (press.fill === true) !== fill) return { refused: "changed" };
     const task = this.host.task(press.task);
     const action = task?.action;
     const terminal = action?.requirements.find((entry) => entry.action.terminal)?.action.terminal;
@@ -91,7 +98,10 @@ export class TerminalSteps {
       action.generation !== press.generation ||
       action.presentedGeneration !== press.generation ||
       !this.host.ready(press.task) ||
-      terminal.on.join("\n") !== press.on.join("\n")
+      // Fill in iTerm names only the step's computers that can fill it in.
+      (fill
+        ? !press.on.every((id) => terminal.on.includes(id))
+        : terminal.on.join("\n") !== press.on.join("\n"))
     )
       return { refused: "changed" };
     const open = this.running.get(press.task);
@@ -100,14 +110,16 @@ export class TerminalSteps {
         refused: "words",
         words: m.cardRequiredActionTerminalOpen({ computer: this.name(open) }),
       };
-    const here = terminal.on.find((id) => this.host.inFrontOf(id));
-    if (!here)
+    const here = press.on.find((id) => this.host.inFrontOf(id));
+    if (!here) {
+      const computers = press.on.map((id) => this.name(id)).join(", ");
       return {
         refused: "words",
-        words: m.cardRequiredActionTerminalWhere({
-          computers: terminal.on.map((id) => this.name(id)).join(", "),
-        }),
+        words: fill
+          ? m.cardRequiredActionTerminalFillWhere({ computers })
+          : m.cardRequiredActionTerminalWhere({ computers }),
       };
+    }
     const computer = this.host.computers().find((entry) => entry.id === here);
     if (!computer) return { refused: "changed" };
     if (!computer.opens)
@@ -115,6 +127,8 @@ export class TerminalSteps {
         refused: "words",
         words: m.cardRequiredActionTerminalOlder({ computer: computer.name }),
       };
+    // A computer that no longer fills, since its card went up: the card is not the step's now.
+    if (fill && !computer.fills) return { refused: "changed" };
     this.chosen.set(press.task, here);
     return undefined;
   }
@@ -138,11 +152,17 @@ export class TerminalSteps {
       command: terminal.command,
       ...(terminal.folder ? { folder: terminal.folder } : {}),
       ...(terminal.version ? { version: terminal.version } : {}),
+      ...(press.fill ? { fill: true as const } : {}),
     };
     const computer = this.name(computerId);
     this.running.set(press.task, computerId);
     this.host.opened(press.task, { runId: run.runId, computer: computerId });
-    this.host.say(action.cardId, m.cardRequiredActionTerminalOpened({ computer }));
+    this.host.say(
+      action.cardId,
+      run.fill
+        ? m.cardRequiredActionTerminalFilled({ computer })
+        : m.cardRequiredActionTerminalOpened({ computer }),
+    );
     let result: TerminalStepResult;
     try {
       result = await this.host.open(computerId, run);
@@ -170,7 +190,7 @@ export class TerminalSteps {
   private heard(
     taskId: string,
     action: CaptainAction,
-    run: Pick<TerminalStepRun, "runId" | "generation">,
+    run: Pick<TerminalStepRun, "runId" | "generation" | "fill">,
     computerId: string,
     result: TerminalStepResult,
   ): void {
@@ -197,7 +217,10 @@ export class TerminalSteps {
     if (result.status === "not-run") {
       const words = {
         closed: m.cardRequiredActionTerminalClosed(),
-        declined: m.cardRequiredActionTerminalDeclined(),
+        // In iTerm the person's other line ran as their own; it was not the step's command.
+        declined: run.fill
+          ? m.cardRequiredActionTerminalFillChanged()
+          : m.cardRequiredActionTerminalDeclined(),
         "folder-missing": m.cardRequiredActionTerminalFolderMissing({ computer }),
         "folder-version": m.cardRequiredActionTerminalFolderVersion(),
         "folder-edits": m.cardRequiredActionTerminalFolderEdits(),
@@ -214,7 +237,9 @@ export class TerminalSteps {
     }
     say(
       result.status === "no-terminal"
-        ? m.cardRequiredActionTerminalNoTerminal({ computer })
+        ? run.fill
+          ? m.cardRequiredActionTerminalNoITerm({ computer })
+          : m.cardRequiredActionTerminalNoTerminal({ computer })
         : m.cardRequiredActionTerminalUnknown({ computer }),
     );
     this.host.offerAgain(taskId);

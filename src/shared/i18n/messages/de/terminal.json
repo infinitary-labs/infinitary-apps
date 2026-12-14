@@ -2,6 +2,7 @@
   "terminalStepClose": "Das Ergebnis ging an die Karte des Schritts. Drücke Return, um dieses Fenster zu schließen.",
   "terminalStepCommand": "Der Befehl, genau so, wie er ausgeführt wird:",
   "terminalStepExited": "Fertig. Exit-Status:",
+  "terminalStepFilled": "Der Befehl des Schritts steht in der Eingabezeile unten. Drücke Return, um ihn auszuführen, oder schließe dieses Fenster, um abzubrechen.",
   "terminalStepFolder": "Ordner: {folder}",
   "terminalStepFolderEdits": "Dieser Ordner hat nicht übernommene Änderungen, also lief nichts.",
   "terminalStepFolderMissing": "Dieser Ordner ist hier nicht vorhanden, also lief nichts.",

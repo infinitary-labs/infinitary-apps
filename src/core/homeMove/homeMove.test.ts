@@ -51,7 +51,7 @@ import { TaskService } from "../tasks/taskService";
 import { HOME_ARRIVING_DIR } from "./arriving";
 import { leaveBehind } from "./leaveBehind";
 import { START_HERE_OFFER_MS } from "./outgoing";
-import { PACK_BYTES, packBytes, readLines, readManifest } from "./packs";
+import { Inflight, PACK_BYTES, packBytes, readLines, readManifest } from "./packs";
 import { movePending } from "./pendingMove";
 import { MOVED_AWAY_DIR, restoreAside, setAsideRecord } from "./record";
 import {
@@ -1405,6 +1405,61 @@ function seeded(seed: number): () => number {
   };
 }
 
+function holdPackWindow(atWindow: (admitted: number, held: number) => void) {
+  const replies: (() => void)[] = [];
+  let queued = 0;
+  let active = 0;
+  let opened = false;
+  const open = () => {
+    // Completed jobs from earlier in the copy no longer occupy the window.
+    if (
+      opened ||
+      active + queued <= HOME_MOVE_ORDERS_IN_FLIGHT ||
+      replies.length < HOME_MOVE_ORDERS_IN_FLIGHT
+    )
+      return;
+    opened = true;
+    atWindow(active, replies.length);
+  };
+  const run = Inflight.prototype.run;
+  const watch = vi.spyOn(Inflight.prototype, "run").mockImplementation(function (
+    this: Inflight,
+    task,
+  ) {
+    let started = false;
+    queued += 1;
+    const scheduled = run.call(this, async () => {
+      started = true;
+      queued -= 1;
+      active += 1;
+      try {
+        await task();
+      } finally {
+        active -= 1;
+      }
+    });
+    open();
+    return scheduled.finally(() => {
+      if (!started) queued -= 1;
+    });
+  });
+  return {
+    watch,
+    hold: async () => {
+      if (opened) return;
+      await new Promise<void>((release) => {
+        replies.push(release);
+        open();
+      });
+    },
+    releaseFirst: () => replies.shift()?.(),
+    releaseRest: () => {
+      opened = true;
+      for (const release of replies.splice(0)) release();
+    },
+  };
+}
+
 describe("the record crossing in packs", () => {
   it.each([
     { limit: "file count", notes: FILES_PER_ORDER + 1, reports: 0 },
@@ -1428,13 +1483,21 @@ describe("the record crossing in packs", () => {
       const packs: { files: number; bytes: number; deflated: boolean }[] = [];
       let onTheirWay = 0;
       let most = 0;
-      let released = false;
-      const held: (() => void)[] = [];
+      let admittedAtWindow: number | undefined;
+      const window = reports
+        ? holdPackWindow((admitted) => {
+            admittedAtWindow = admitted;
+            window?.releaseRest();
+          })
+        : undefined;
+      using _watch = window?.watch;
       const { outgoing, progress } = move(old, to, {
         projects: () => [],
         ask: async (_id, channel, args) => {
+          let bulk = false;
           if (channel === HOME_PACK_ORDER) {
             const [order] = args as [{ files?: RecordFile[]; deflated: boolean }];
+            bulk = order.files !== undefined;
             if (order.files)
               packs.push({
                 files: order.files.length,
@@ -1443,18 +1506,9 @@ describe("the record crossing in packs", () => {
               });
             onTheirWay += 1;
             most = Math.max(most, onTheirWay);
-            // The first orders are held on their way until no more would start.
-            if (reports && order.files && !released)
-              await new Promise<void>((release) => {
-                held.push(release);
-                if (onTheirWay < HOME_MOVE_ORDERS_IN_FLIGHT) return;
-                released = true;
-                setTimeout(() => {
-                  for (const each of held) each();
-                }, 50);
-              });
           }
           try {
+            if (window && bulk) await window.hold();
             const answer = await to.incoming.answer(
               channel as HomeMoveOrderChannel,
               JSON.parse(JSON.stringify(args)),
@@ -1466,7 +1520,13 @@ describe("the record crossing in packs", () => {
         },
       });
       await outgoing.start("mini");
-      expect(await finished(progress)).toMatchObject({ stage: "moved" });
+      const outcome = await finished(progress).finally(() => window?.releaseRest());
+      if (reports) expect(admittedAtWindow).toBe(HOME_MOVE_ORDERS_IN_FLIGHT);
+      for (const pack of packs) {
+        expect(pack.files).toBeLessThanOrEqual(FILES_PER_ORDER);
+        expect(pack.bytes).toBeLessThanOrEqual(PACK_BYTES);
+      }
+      expect(outcome).toMatchObject({ stage: "moved" });
       const differing = [...written].filter(
         ([name, bytes]) =>
           !readFileSync(join(to.homeData, "crewmates", "task-1", "evidence", name)).equals(bytes),
@@ -1476,10 +1536,6 @@ describe("the record crossing in packs", () => {
       const firstPass =
         Math.ceil(recordBytes / PACK_BYTES) + Math.ceil(written.size / FILES_PER_ORDER);
       expect(packs.length).toBeLessThanOrEqual(2 * firstPass + 2);
-      for (const pack of packs) {
-        expect(pack.files).toBeLessThanOrEqual(FILES_PER_ORDER);
-        expect(pack.bytes).toBeLessThanOrEqual(PACK_BYTES);
-      }
       if (notes) expect(packs.some((pack) => pack.files === FILES_PER_ORDER)).toBe(true);
       // Text compresses: each pack of it crossed deflated.
       expect(packs.every((pack) => pack.deflated)).toBe(true);
@@ -1594,33 +1650,33 @@ describe("the record crossing in packs", () => {
     let startedAfter = 0;
     let unanswered = 0;
     const abandonedWith: number[] = [];
-    const held: (() => void)[] = [];
-    let everHeld = 0;
+    let cancelledWith: number | undefined;
     let abandonAnswered = false;
-    const releaseRest = () => {
-      for (const each of held.splice(0)) each();
-    };
+    const repliesEnded = Promise.withResolvers<void>();
+    const window = holdPackWindow((_admitted, held) => {
+      cancelledWith = held;
+      cancelled = true;
+      outgoing.cancel();
+      window.releaseFirst();
+    });
+    using _watch = window.watch;
     const { outgoing, progress } = move(old, to, {
       ask: async (_id, channel, args) => {
         if (channel === HOME_ABANDON_ORDER) {
           abandonedWith.push(unanswered);
-          releaseRest();
+          window.releaseRest();
+          // Even when abandon was premature, discard the scratch move after its pending writes.
+          if (unanswered) await repliesEnded.promise;
         }
         const pack = channel === HOME_PACK_ORDER && !!(args as [{ files?: RecordFile[] }])[0].files;
-        const first = pack && everHeld === 0;
+        const first = pack && !cancelled && unanswered === 0;
         if (pack) {
           unanswered += 1;
           if (cancelled) startedAfter += 1;
-          await new Promise<void>((release) => {
-            held.push(release);
-            everHeld += 1;
-            if (everHeld !== HOME_MOVE_ORDERS_IN_FLIGHT) return;
-            cancelled = true;
-            outgoing.cancel();
-            held.shift()?.();
-          });
         }
         try {
+          if (pack) await window.hold();
+          if (first) throw new Error("First pack did not answer after cancellation");
           const answer = await to.incoming.answer(
             channel as HomeMoveOrderChannel,
             JSON.parse(JSON.stringify(args)),
@@ -1628,17 +1684,21 @@ describe("the record crossing in packs", () => {
           if (channel === HOME_ABANDON_ORDER) abandonAnswered = true;
           return JSON.parse(JSON.stringify(answer));
         } finally {
-          if (pack) unanswered -= 1;
-          // Give the sender the first freed place while the remaining orders still await answers.
-          if (first) setImmediate(releaseRest);
+          if (pack && --unanswered === 0) repliesEnded.resolve();
+          // The rejected reply wakes the queued job before the other replies are released.
+          if (first) setImmediate(window.releaseRest);
         }
       },
     });
-    await outgoing.start("mini");
-    expect(await finished(progress)).toMatchObject({ stage: "cancelled" });
-    expect(everHeld).toBe(HOME_MOVE_ORDERS_IN_FLIGHT);
+    try {
+      await outgoing.start("mini");
+      expect(await finished(progress)).toMatchObject({ stage: "cancelled" });
+      await vi.waitFor(() => expect(abandonAnswered).toBe(true));
+    } finally {
+      window.releaseRest();
+    }
+    expect(cancelledWith).toBe(HOME_MOVE_ORDERS_IN_FLIGHT);
     expect(startedAfter).toBe(0);
-    await vi.waitFor(() => expect(abandonAnswered).toBe(true));
     expect(abandonedWith.length).toBeGreaterThan(0);
     expect(abandonedWith).toEqual(abandonedWith.map(() => 0));
     // Every pack answered before abandon, so none can write after this check.

@@ -93,7 +93,7 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
   You can still resize each card.
 - **Keep cards maximized** keeps every card maximized after you maximize one, until you restore one.
 - **Show views side by side on wide windows** is on by default and shows the card list, the card and the conversation as columns on a wide window.
-- **Time format** writes every time on this computer, including Weekly limits, Monitoring and Automation, on a 24-hour or a 12-hour clock, and Automation's time fields read times on that clock. It follows your computer by default. The phone apps keep following their own device's clock.
+- **Time format** writes every time in Infinitary, including Weekly limits and Automation, on a 24-hour or a 12-hour clock. It follows your computer by default.
 - **Crew model names** shows model names while your crewmates use only one orbit.
 - **Group crew animation by project** seats each project's crew together in the crew animation, whichever computer runs them.
   It is off by default, and shows while you have two projects or more.

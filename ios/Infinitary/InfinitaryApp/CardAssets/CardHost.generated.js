@@ -6480,6 +6480,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function regionalLocale(tag = language) {
     return withHourCycle(tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag));
   }
+  function usesTwentyFourHours() {
+    const cycle = new Intl.DateTimeFormat(regionalLocale(), { hour: "numeric" }).resolvedOptions().hourCycle;
+    return cycle === "h23" || cycle === "h24";
+  }
   function formatNumber(value, options) {
     return value.toLocaleString(languageLocale(), options);
   }
@@ -233240,7 +233244,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const FRAME_LOCALE_ATTRIBUTE = "data-locale";
   function languageAttributes(language2 = currentLanguage()) {
     const locale = regionalLocale(language2);
-    return `lang="${escapeAttribute(language2)}" dir="${textDirection(language2)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""}`;
+    return `lang="${escapeAttribute(language2)}" dir="${textDirection(language2)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""}${""}`;
   }
   function buildFrameDocument(parts) {
     const theme = escapeAttribute(parts.theme);
@@ -240715,6 +240719,24 @@ ${startersHtml()}`;
     name: string().min(1)
   });
   const panelReadSchema = object({ panel: literal(true) });
+  function clockTime(at) {
+    const date2 = new Date(at);
+    const hours = date2.getHours();
+    const minutes = date2.getMinutes();
+    if (usesTwentyFourHours())
+      return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+    const hour12 = hours % 12 || 12;
+    const suffix = hours < 12 ? "am" : "pm";
+    return minutes === 0 ? `${hour12}${suffix}` : `${hour12}:${String(minutes).padStart(2, "0")}${suffix}`;
+  }
+  function formatResetText(resetsAtMs, now) {
+    if (!Number.isFinite(resetsAtMs)) return void 0;
+    const reset = new Date(resetsAtMs);
+    const nowDate = new Date(now);
+    if (reset.toDateString() === nowDate.toDateString()) return `resets ${clockTime(resetsAtMs)}`;
+    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    return `resets ${days[reset.getDay()]}`;
+  }
   const quotaWindowViewSchema = object({
     id: string(),
     label: string(),
@@ -240871,9 +240893,12 @@ ${startersHtml()}`;
   });
   function panelQuotaSnapshot(view) {
     if (!view) return null;
-    return { fetchedAt: view.fetchedAt, providers: view.providers.map(panelQuotaProvider) };
+    return {
+      fetchedAt: view.fetchedAt,
+      providers: view.providers.map((row) => panelQuotaProvider(row, view.fetchedAt))
+    };
   }
-  function panelQuotaProvider(row) {
+  function panelQuotaProvider(row, now) {
     return {
       provider: row.provider,
       label: row.label,
@@ -240883,16 +240908,22 @@ ${startersHtml()}`;
       stale: row.stale,
       ...row.measuredAt === void 0 ? {} : { measuredAt: row.measuredAt },
       ...row.detail === void 0 ? {} : { detail: row.detail },
-      windows: row.windows.map(panelQuotaWindow)
+      windows: row.windows.map((window2) => panelQuotaWindow(window2, now))
     };
   }
-  function panelQuotaWindow(window2) {
+  function shownResetText(window2, now = Date.now()) {
+    if (window2.resetsAtMs !== void 0)
+      return formatResetText(window2.resetsAtMs, now) ?? window2.resetText;
+    return window2.resetText;
+  }
+  function panelQuotaWindow(window2, now) {
+    const resetText = shownResetText(window2, now);
     return {
       id: window2.id,
       label: window2.label,
       ...window2.percentRemaining === void 0 ? {} : { percentRemaining: window2.percentRemaining },
       ...window2.pace === void 0 ? {} : { pace: window2.pace },
-      ...window2.resetText === void 0 ? {} : { resetText: window2.resetText },
+      ...resetText === void 0 ? {} : { resetText },
       ...window2.resetsAtMs === void 0 ? {} : { resetsAtMs: window2.resetsAtMs },
       ...window2.windowSeconds === void 0 ? {} : { windowSeconds: window2.windowSeconds }
     };

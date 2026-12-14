@@ -30,6 +30,10 @@ var PhoneSettingsWords = (function(exports) {
   function regionalLocale(tag = language$1) {
     return withHourCycle(tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag));
   }
+  function usesTwentyFourHours() {
+    const cycle = new Intl.DateTimeFormat(regionalLocale(), { hour: "numeric" }).resolvedOptions().hourCycle;
+    return cycle === "h23" || cycle === "h24";
+  }
   function getEnumValues(entries) {
     const numericValues = Object.values(entries).filter((v) => typeof v === "number");
     const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
@@ -19527,6 +19531,24 @@ ${events}` : prompt;
      */
     usingDefaults: boolean()
   });
+  function clockTime(at) {
+    const date2 = new Date(at);
+    const hours = date2.getHours();
+    const minutes = date2.getMinutes();
+    if (usesTwentyFourHours())
+      return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+    const hour12 = hours % 12 || 12;
+    const suffix = hours < 12 ? "am" : "pm";
+    return minutes === 0 ? `${hour12}${suffix}` : `${hour12}:${String(minutes).padStart(2, "0")}${suffix}`;
+  }
+  function formatResetText(resetsAtMs, now) {
+    if (!Number.isFinite(resetsAtMs)) return void 0;
+    const reset = new Date(resetsAtMs);
+    const nowDate = new Date(now);
+    if (reset.toDateString() === nowDate.toDateString()) return `resets ${clockTime(resetsAtMs)}`;
+    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    return `resets ${days[reset.getDay()]}`;
+  }
   const quotaWindowViewSchema = object({
     id: string(),
     label: string(),
@@ -19697,6 +19719,11 @@ ${events}` : prompt;
      */
     panelSignInNames: array(panelSignInNameSchema).optional()
   });
+  function shownResetText(window, now = Date.now()) {
+    if (window.resetsAtMs !== void 0)
+      return formatResetText(window.resetsAtMs, now) ?? window.resetText;
+    return window.resetText;
+  }
   const catalogModelViewSchema = object({
     /** Quota provider id. */
     provider: string(),
@@ -25902,12 +25929,13 @@ ${events}` : prompt;
     }
     view.meters = (row?.windows ?? []).map((window) => {
       const signals = windowSignals(window, now);
+      const resetText = shownResetText(window, now);
       return {
         id: window.id,
         label: window.label,
         ...window.percentRemaining !== void 0 ? { percent: window.percentRemaining } : {},
         pace: window.pace ?? "unknown",
-        ...window.resetText ? { resetText: window.resetText } : {},
+        ...resetText ? { resetText } : {},
         ...signals.kind === "measured" ? { clock: signals.timeRemainingPercent } : {}
       };
     });
@@ -25942,8 +25970,7 @@ ${events}` : prompt;
     return waiting === 0 ? accounts : settingsAccountsWaiting({ accounts, count: waiting });
   }
   function clockOf(at) {
-    const t = new Date(at);
-    return `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+    return formatTime(at, { hour: "2-digit", minute: "2-digit" });
   }
   const DEVICE_SIGN_INS_WORDS = {
     own: (where) => settingsDevicesSignInsOwn({ where }),

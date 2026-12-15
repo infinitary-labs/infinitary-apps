@@ -100,14 +100,18 @@ function assertCustomGeneration(input: CustomGeneration): void {
 
 export const customToolName = /^[A-Za-z_][A-Za-z0-9_-]{0,63}$/;
 /**
- * A call id is a short name, then optionally Pi's `|` item part or LiteLLM's
- * `__thought__` signature: a LiteLLM proxy in front of Vertex AI writes a
- * Gemini thought signature into the id, base64 whose size grows with the
- * conversation (about 700 characters in a check, over 6,600 in a long crewmate
- * session), and needs the id back unchanged to read it.
+ * A call id is a plain name of letters, digits, `_` and `-`, optionally with
+ * Pi's `|` item part or LiteLLM's `__thought__` signature. Neither OpenAI's nor
+ * Anthropic's published API caps a plain id's length, and a gateway may pack
+ * the model's signed reasoning into one (about 2,100 characters from one
+ * gateway), so a plain id is accepted up to the signature's limit. A LiteLLM
+ * proxy in front of Vertex AI writes a Gemini thought signature into the id,
+ * base64 whose size grows with the conversation (about 700 characters in a
+ * check, over 6,600 in a long crewmate session), and needs the id back
+ * unchanged to read it.
  */
 export const customCallId =
-  /^[A-Za-z0-9_-]{1,128}(?:\|[A-Za-z0-9_+/=.-]{1,512}|__thought__[A-Za-z0-9_+/=.-]{1,65536})?$/;
+  /^(?:[A-Za-z0-9_-]{1,65536}|[A-Za-z0-9_-]{1,128}(?:\|[A-Za-z0-9_+/=.-]{1,512}|__thought__[A-Za-z0-9_+/=.-]{1,65536}))$/;
 const toolName = customToolName;
 
 function assertPairedHistory(messages: readonly Message[]): void {

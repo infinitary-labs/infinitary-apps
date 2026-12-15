@@ -111,6 +111,10 @@ export type ReviewsHost = {
  * FI3-663): what a reviewer is briefed with, how its typed verdict lands on
  * the builder, and how an assessment's verdict decides the kept merge.
  */
+/** Host circuit-breaker caps for Careful/reviewed loops (SCR-1089). */
+export const MAX_CODE_REVIEW_ROUNDS = 3;
+export const MAX_PROOF_REVIEW_ROUNDS = 2;
+
 export class Reviews {
   private readonly preparingAssessments = new Set<string>();
   /**
@@ -979,6 +983,24 @@ export class Reviews {
           sameFilesOf(this.options.tasks.get(builder.id)?.delivery),
         ).ready
       ) {
+        if (validation.reviews.length >= MAX_PROOF_REVIEW_ROUNDS) {
+          this.host.notifyOp(
+            {
+              facts: {
+                kind: "report",
+                task: builderTask,
+                crewmate: task.crewmate,
+                excerpt,
+                filed: [],
+                cards: this.host.cards.shownCards(task.id),
+                needsFirstmate: `Proof loop cap reached (${validation.reviews.length} proof rounds at ${shortSha} without accepted live validation): escalate or raise one captain triage card instead of running another proof round.`,
+              },
+            },
+            "crewmate-report",
+            builder.id,
+          );
+          return;
+        }
         this.options.tasks.delivery.recordChangeEvidence(task.id, { passedHead: sha });
         await this.deliverToBuilder(builder, {
           facts: {
@@ -1035,9 +1057,14 @@ export class Reviews {
       feed: false,
       data: { reviewTaskId: task.id },
     });
-    const history = earlierHistory(
-      reviewHistory(this.options.tasks, this.options.tasks.get(builder.id) ?? builder),
+    const allHistory = reviewHistory(
+      this.options.tasks,
+      this.options.tasks.get(builder.id) ?? builder,
     );
+    const history = earlierHistory(allHistory);
+    const unresolvedCodeRounds = allHistory.filter(
+      (entry) => entry.kind === "round" && entry.verdict !== "pass",
+    ).length;
     const verdictFacts: ReviewVerdictFacts = {
       kind: "review-verdict",
       task: reviewTask,
@@ -1050,23 +1077,42 @@ export class Reviews {
       ...(history.length > 0 ? { history } : {}),
     };
     const fixes = (typed.findings ?? [])
-      .filter((finding) => finding.action === "auto-fix" && finding.severity === "error")
+      .filter((finding) => finding.action === "auto-fix" && finding.severity !== "info")
       .map(renderFinding);
-    if (fixes.length > 0)
-      await this.deliverToBuilder(builder, {
-        facts: {
-          kind: "review-handoff",
-          from: task.key,
-          head: sha,
-          stage: "fix",
-          ...(lines ? { lines } : {}),
-          excerpt,
-          findings: fixes,
-          history,
-          round: this.roundsOf(builder),
-        },
-        once: `review-fix:${task.id}:${sha}:${typed.revision}`,
-      });
+    if (fixes.length > 0) {
+      if (unresolvedCodeRounds >= MAX_CODE_REVIEW_ROUNDS) {
+        this.host.notifyOp(
+          {
+            facts: {
+              kind: "report",
+              task: builderTask,
+              crewmate: task.crewmate,
+              excerpt,
+              filed: [],
+              cards: this.host.cards.shownCards(task.id),
+              needsFirstmate: `Review loop cap reached (${unresolvedCodeRounds} unresolved code rounds at ${shortSha}): escalate the builder model if repeat findings exceed 30%, or raise one captain triage card for warning/scope churn.`,
+            },
+          },
+          "crewmate-report",
+          builder.id,
+        );
+      } else {
+        await this.deliverToBuilder(builder, {
+          facts: {
+            kind: "review-handoff",
+            from: task.key,
+            head: sha,
+            stage: "fix",
+            ...(lines ? { lines } : {}),
+            excerpt,
+            findings: fixes,
+            history,
+            round: this.roundsOf(builder),
+          },
+          once: `review-fix:${task.id}:${sha}:${typed.revision}`,
+        });
+      }
+    }
     // A finding for the captain goes back to the reviewer that read the
     // change, which puts it to them on its own card (INF-4338's direction
     // D); the first mate is not on that path.
@@ -1096,7 +1142,7 @@ export class Reviews {
     // verdict and its summary remain on the builder's record for its next read.
     if (
       verdict === "blocked" ||
-      typed.findings?.some((finding) => finding.action === "no-op" && finding.severity === "error")
+      typed.findings?.some((finding) => finding.action === "no-op" && finding.severity !== "info")
     )
       this.host.notifyOp({ facts: verdictFacts }, "crewmate-report", task.id);
   }

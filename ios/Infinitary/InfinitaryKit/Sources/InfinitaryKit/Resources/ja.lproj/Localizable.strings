@@ -5131,6 +5131,10 @@
 "settingsFontReading" = "読むためのフォント";
 "settingsFontReadingDescription" = "乗組員がカードに書く文章です。";
 "settingsFontSameAsApp" = "アプリのフォントと同じ";
+"settingsForgeAccountSame" = "%2$@ はすでに%1$@にサインインしています。ブラウザで別のアカウントとして%1$@にサインインしてから、もう一度お試しください。";
+"settingsForgeAccountsLine" = "%1$@ が既定のアカウントです。各リポジトリは、プッシュできるアカウントとして動作します。変更は設定のプロジェクトで行えます。";
+"settingsForgeAddAccount" = "別の%1$@アカウントを追加";
+"settingsForgeAddAccountAside" = "先にブラウザで、追加したいアカウントとして%1$@にサインインしてください。コードのページは、ブラウザがサインインしているアカウントを使います。";
 "settingsForgeBrowserGitlabAdd" = "新しいアプリケーションを追加";
 "settingsForgeBrowserGitlabApplicationId" = "アプリケーションID";
 "settingsForgeBrowserGitlabConfidential" = "機密";
@@ -5162,6 +5166,9 @@
 "settingsForgeDeviceRole" = "クローンしてプッシュ";
 "settingsForgeKeyDataCenterScopes" = "トークンに Project read と Repository write の権限を付与します。";
 "settingsForgeKeyNotDataCenter" = "%1$@ は Bitbucket Data Center 8.19 以降として応答しませんでした。アドレスを確認してください。";
+"settingsForgeKeySameAccount" = "%1$@ にはそのアカウントのサインインがすでにあります。別のアカウントでキーを作成してください。";
+"settingsForgeMakeDefault" = "既定にする";
+"settingsForgeMakeDefaultLabel" = "%2$@ を%1$@の既定のアカウントにする";
 "settingsForgeMakeKey" = "%1$@ でキーを作成";
 "settingsForgeNewCode" = "新しいコードを取得";
 "settingsForgeNotSignedIn" = "%1$@ にサインインしていません";
@@ -5173,6 +5180,7 @@
 "settingsForgeSignInAgainState" = "再サインインが必要";
 "settingsForgeSignInTo" = "%1$@ にサインイン";
 "settingsForgeSignOut" = "サインアウト";
+"settingsForgeSignOutAccountLabel" = "%2$@ を%1$@からサインアウト";
 "settingsForgeSignedIn" = "サインイン済み";
 "settingsForgeSignedInChecking" = "サインイン済み · 確認中";
 "settingsForgeSignedInUnreachable" = "サインイン済み · %1$@ に接続できませんでした";
@@ -5703,6 +5711,9 @@
 "settingsPrivateSitesLead" = "タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。この一覧はすべてのコンピューターに適用されます。";
 "settingsPrivateSitesOpen" = "サイト";
 "settingsPrivateSitesTitle" = "プライベートサイト";
+"settingsProjectsAccountDescription" = "このリポジトリのプルリクエスト、チェック、HTTPS経由のgit、コミットは、このアカウントとして動作します。";
+"settingsProjectsAccountLabel" = "GitHubアカウント";
+"settingsProjectsAccountTitle" = "GitHubアカウント";
 "settingsProjectsAccounts" = "アカウント";
 "settingsProjectsAccountsDescription" = "このプロジェクトの作業に使えるアカウントです。アカウントの使用先は 設定 → インテリジェンス で変更します。";
 "settingsProjectsAccountsLine" = "アカウント: %1$@";
@@ -6721,6 +6732,7 @@
 "settleMergingChange" = "%1$@ をマージ中";
 "settleMergingChangeAfterTurn" = "担当の乗組員が今の作業を終えたら %1$@ をマージします";
 "settleProjectAddressChanged" = "プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。";
+"settleProjectNotFoundAsAccount" = "%1$@ としてはプロジェクトが見つかりませんでした - 設定の連携でサインインしている別のアカウントのものかもしれません";
 "shellAmbientPlay" = "環境音楽を再生";
 "shellAmbientQuiet" = "話している間は消音";
 "shellAmbientStop" = "環境音楽を停止";

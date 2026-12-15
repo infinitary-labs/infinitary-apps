@@ -19,12 +19,15 @@ type Connection = Pick<ForgeSignInView, "host" | "commitIdentity" | "identityRev
 export function CommitsAs({
   connection,
   deviceId,
+  login,
   hostName,
   where,
 }: {
   connection: Connection;
   /** The computer that keeps it; absent for the first mate's computer. */
   deviceId?: string;
+  /** Another account of the host, by login; absent for the default's. */
+  login?: string;
   hostName: string;
   where: string;
 }) {
@@ -42,7 +45,10 @@ export function CommitsAs({
     });
   };
   return (
-    <div data-commit-identity={connection.host}>
+    <div
+      data-commit-identity={connection.host}
+      {...(login ? { "data-commit-identity-account": login } : {})}
+    >
       <div className="fm-forges-row fm-forges-identity" data-commit-identity-row="">
         <span aria-hidden="true" />
         <span className="fm-forges-identity-label">{m.settingsForgeCommitsAs()}</span>
@@ -81,6 +87,7 @@ export function CommitsAs({
           clearable={saved !== null}
           revision={revision}
           deviceId={deviceId}
+          login={login}
           where={where}
           onClose={close}
         />
@@ -95,6 +102,7 @@ function CommitIdentityForm({
   clearable,
   revision,
   deviceId,
+  login,
   where,
   onClose,
 }: {
@@ -104,6 +112,7 @@ function CommitIdentityForm({
   clearable: boolean;
   revision: string;
   deviceId: string | undefined;
+  login: string | undefined;
   where: string;
   onClose: () => void;
 }) {
@@ -121,7 +130,7 @@ function CommitIdentityForm({
     setBusy(true);
     setError(false);
     try {
-      await window.infinitary.forges.setCommitIdentity(host, value, revision, deviceId);
+      await window.infinitary.forges.setCommitIdentity(host, value, revision, deviceId, login);
       onClose();
     } catch {
       setError(true);

@@ -305,6 +305,7 @@ export async function createServices(
     beforeAct,
   });
   startTimings.mark("forges");
+  repos.chooseCloneAccount(forges.prepareClone);
   const forgeSignIns = forges.signIns;
   const forgeFor = forges.forgeFor;
   knownForgeHosts = () => forgeSignIns.knownHosts();

@@ -24,6 +24,9 @@ type SignInActionChannel = Extract<
   | "inf:forges:cancel"
   | "inf:forges:commit-identity"
   | "inf:forges:sign-out"
+  | "inf:forges:add-account"
+  | "inf:forges:make-default"
+  | "inf:forges:repo-account"
 >;
 
 export type SignInActionHandlers = {
@@ -50,6 +53,11 @@ export function signInActionHandlers(
   const bridge = {
     stoppable: helpers.stoppable,
     claudeSignInEnded: (accountId: string) => services.claudeSignInEnded(accountId),
+  };
+
+  // Several accounts of a host live on this computer only; a computer that runs work keeps one.
+  const homeOnly = (deviceId: string | undefined) => {
+    if (deviceId) throw new Error("Another GitHub account is kept on this computer only.");
   };
 
   return {
@@ -111,12 +119,34 @@ export function signInActionHandlers(
       await at(deviceId).forges.cancel();
       return services.forges.view();
     },
-    "inf:forges:commit-identity": async (host, identity, revision, deviceId) => {
-      await at(deviceId).forges.setCommitIdentity(host, identity, revision);
+    "inf:forges:commit-identity": async (host, identity, revision, deviceId, login) => {
+      if (login) {
+        homeOnly(deviceId);
+        services.forges.setCommitIdentity(host, identity, revision, login);
+      } else await at(deviceId).forges.setCommitIdentity(host, identity, revision);
       return services.forges.view();
     },
-    "inf:forges:sign-out": async (host, deviceId) => {
-      await at(deviceId).forges.signOut(host);
+    "inf:forges:sign-out": async (host, deviceId, login) => {
+      if (login) {
+        homeOnly(deviceId);
+        services.forges.signOut(host, login);
+      } else await at(deviceId).forges.signOut(host);
+      return services.forges.view();
+    },
+    "inf:forges:add-account": (host) => services.forges.signIn(host, { add: true }),
+    "inf:forges:make-default": (host, login) => {
+      services.forges.makeDefault(host, login);
+      return services.forges.view();
+    },
+    "inf:forges:repo-account": (host, fullName, login) => {
+      const slash = fullName.lastIndexOf("/");
+      if (slash < 1) throw new Error(`Not a repository: ${fullName}`);
+      services.forges.setRepoAccount(
+        host,
+        fullName.slice(0, slash),
+        fullName.slice(slash + 1),
+        login,
+      );
       return services.forges.view();
     },
   };

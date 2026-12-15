@@ -41,7 +41,29 @@ case $host in
   '' | .* | *..* | *[!a-z0-9.-]*) exit 1 ;;
 esac
 
+# A host with several accounts has git send the repository's path too
+# (credential.<url>.useHttpPath, src/core/hostEnv.ts): the file
+# $dir/$host/repo-accounts says which account acts for that repository, one
+# "owner/name<TAB>login" line each, all lower case. A repository with no line,
+# or whose account is gone, is the host's default account.
 file=$dir/$host/sign-in.json
+repo=${url#https://}
+case $repo in
+  */*) repo=${repo#*/} ;;
+  *) repo= ;;
+esac
+repo=$(printf '%s' "$repo" | tr 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'abcdefghijklmnopqrstuvwxyz')
+repo=${repo%/}
+repo=${repo%.git}
+if [ -n "$repo" ] && [ -f "$dir/$host/repo-accounts" ]; then
+  login=$(awk -F'\t' -v key="$repo" '$1 == key { print $2; exit }' "$dir/$host/repo-accounts")
+  case $login in
+    '' | .* | *..* | *[!a-z0-9._-]*) login= ;;
+  esac
+  if [ -n "$login" ] && [ -f "$dir/$host/accounts/$login/sign-in.json" ]; then
+    file=$dir/$host/accounts/$login/sign-in.json
+  fi
+fi
 [ -f "$file" ] || exit 1
 way=$(sed -n 's/.*"way":"\([^"\\]*\)".*/\1/p' "$file" | head -n 1)
 if [ "$way" = cli ]; then

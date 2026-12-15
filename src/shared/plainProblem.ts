@@ -27,6 +27,9 @@ import { englishOf, type SaidPart, saidPart } from "./i18n/said.ts";
  * the words (sign-in, allowance, slow down) are skipped.
  */
 
+/** What a clone refused as not found appends when the app tried a named account (`RepoRegistry`). */
+export const CLONE_ACCOUNT_NOTE = /Infinitary tried as the account (\S+) on \S+\./;
+
 /** A host the git and forge rules below could not reach, by address or by its answer. */
 const HOST_UNREACHED_LINE = "could not reach the project's host - try again";
 
@@ -88,7 +91,7 @@ type Rule = {
    * language, kept as a fact so a saved line is worded where it is shown
    * (docs/i18n.md, "Saved facts").
    */
-  line: string | SaidPart;
+  line: string | SaidPart | ((error: string) => SaidPart);
   /** The rule reads a cut-off class out of words; a typed failure never uses it. */
   readsClass?: true;
 };
@@ -156,6 +159,15 @@ const GIT_RULES: readonly Rule[] = [
         error,
       ),
     line: `the project's host did not accept the sign-in on ${HERE.this}`,
+  },
+  {
+    // The clone says which GitHub account it tried as (`CLONE_ACCOUNT_NOTE`);
+    // a private repository of another account reads as not found, never as refused.
+    test: (error) => /remote: Repository not found/.test(error) && CLONE_ACCOUNT_NOTE.test(error),
+    line: (error) =>
+      saidPart("settleProjectNotFoundAsAccount", {
+        login: CLONE_ACCOUNT_NOTE.exec(error)?.[1] ?? "",
+      }),
   },
   {
     test: (error) => /remote: Repository not found|Could not resolve to a Repository/.test(error),
@@ -333,7 +345,9 @@ export function plainProblemSaid(
   const raw = error?.trim() ?? "";
   if (!raw) return PLAIN_PROBLEM_FALLBACK;
   const rules = typed ? WORD_RULES : RULES;
-  return rules.find((rule) => rule.test(raw))?.line ?? PLAIN_PROBLEM_FALLBACK;
+  const rule = rules.find((one) => one.test(raw));
+  if (!rule) return PLAIN_PROBLEM_FALLBACK;
+  return typeof rule.line === "function" ? rule.line(raw) : rule.line;
 }
 
 /**

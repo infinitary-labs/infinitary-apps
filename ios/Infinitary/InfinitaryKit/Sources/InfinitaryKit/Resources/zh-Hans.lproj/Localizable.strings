@@ -5131,6 +5131,10 @@
 "settingsFontReading" = "阅读字体";
 "settingsFontReadingDescription" = "船员在卡片上写的内容。";
 "settingsFontSameAsApp" = "与应用字体相同";
+"settingsForgeAccountSame" = "%2$@ 已登录 %1$@。请在浏览器中以另一个账户登录 %1$@，然后重试。";
+"settingsForgeAccountsLine" = "%1$@ 是默认账户。每个仓库使用能向其推送的账户；可在“设置”的“项目”中更改。";
+"settingsForgeAddAccount" = "添加另一个 %1$@ 账户";
+"settingsForgeAddAccountAside" = "请先在浏览器中以另一个账户登录 %1$@：验证码页面使用浏览器当前登录的账户。";
 "settingsForgeBrowserGitlabAdd" = "添加新应用";
 "settingsForgeBrowserGitlabApplicationId" = "应用程序 ID";
 "settingsForgeBrowserGitlabConfidential" = "机密";
@@ -5162,6 +5166,9 @@
 "settingsForgeDeviceRole" = "克隆并推送";
 "settingsForgeKeyDataCenterScopes" = "为令牌授予 Project read 和 Repository write 权限。";
 "settingsForgeKeyNotDataCenter" = "%1$@ 没有像 Bitbucket Data Center 8.19 或更新版本那样响应。请检查地址。";
+"settingsForgeKeySameAccount" = "%1$@ 已有该账户的登录。请用另一个账户创建密钥。";
+"settingsForgeMakeDefault" = "设为默认";
+"settingsForgeMakeDefaultLabel" = "将 %2$@ 设为 %1$@ 的默认账户";
 "settingsForgeMakeKey" = "在 %1$@ 上生成密钥";
 "settingsForgeNewCode" = "获取新代码";
 "settingsForgeNotSignedIn" = "未登录 %1$@";
@@ -5173,6 +5180,7 @@
 "settingsForgeSignInAgainState" = "需重新登录";
 "settingsForgeSignInTo" = "登录 %1$@";
 "settingsForgeSignOut" = "退出登录";
+"settingsForgeSignOutAccountLabel" = "将 %2$@ 从 %1$@ 退出登录";
 "settingsForgeSignedIn" = "已登录";
 "settingsForgeSignedInChecking" = "已登录 · 正在检查";
 "settingsForgeSignedInUnreachable" = "已登录 · 无法连接 %1$@";
@@ -5703,6 +5711,9 @@
 "settingsPrivateSitesLead" = "任务浏览器可以打开的、位于你的办公室、家庭或 VPN 网络上的网站。此列表适用于你的所有电脑。";
 "settingsPrivateSitesOpen" = "网站";
 "settingsPrivateSitesTitle" = "私有网站";
+"settingsProjectsAccountDescription" = "此仓库的拉取请求、检查、HTTPS 上的 git 和提交都以该账户进行。";
+"settingsProjectsAccountLabel" = "GitHub 账户";
+"settingsProjectsAccountTitle" = "GitHub 账户";
 "settingsProjectsAccounts" = "账户";
 "settingsProjectsAccountsDescription" = "此项目的工作可以使用的账户。在 设置 → 智能 中更改账户的“用于”。";
 "settingsProjectsAccountsLine" = "账户：%1$@";
@@ -6721,6 +6732,7 @@
 "settleMergingChange" = "正在合并 %1$@";
 "settleMergingChangeAfterTurn" = "等它的船员做完手头的事，就合并 %1$@";
 "settleProjectAddressChanged" = "项目地址已更改。请显示一张新的合并卡片。";
+"settleProjectNotFoundAsAccount" = "以 %1$@ 的身份找不到该项目 - 它可能属于在“设置”的“集成”中登录的另一个账户";
 "shellAmbientPlay" = "播放环境音乐";
 "shellAmbientQuiet" = "说话时静音";
 "shellAmbientStop" = "停止环境音乐";

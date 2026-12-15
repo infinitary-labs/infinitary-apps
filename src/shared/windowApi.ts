@@ -1402,13 +1402,21 @@ export type FirstmateApi = {
     signInWithKey: (input: ForgeKeySignIn, deviceId?: string) => Promise<ForgeKeySignInResult>;
     signInWithCli: (address: string, deviceId?: string) => Promise<ForgeCliSignInResult>;
     cancel: (deviceId?: string) => Promise<ForgesView>;
+    /** `login` names another account of the host (kept on the first mate's computer only); absent, the default's. */
     setCommitIdentity: (
       host: string,
       identity: CommitIdentity | null,
       revision: string,
       deviceId?: string,
+      login?: string,
     ) => Promise<ForgesView>;
-    signOut: (host: string, deviceId?: string) => Promise<ForgesView>;
+    signOut: (host: string, deviceId?: string, login?: string) => Promise<ForgesView>;
+    /** Another account on a host that has one signed in: its code, and how it ends on `onChange`. */
+    addAccount: (host: string) => Promise<ForgeSignInFlow>;
+    /** Another account of the host becomes its default. */
+    makeDefault: (host: string, login: string) => Promise<ForgesView>;
+    /** Which account acts for `owner/name` on the host: a login, or null for the default's. */
+    setRepoAccount: (host: string, fullName: string, login: string | null) => Promise<ForgesView>;
     /** The person's open proposed changes there, newest first (the `forge.changes` read). */
     changes: () => Promise<ForgeChangesView>;
     onChange: (listener: (view: ForgesView) => void) => () => void;

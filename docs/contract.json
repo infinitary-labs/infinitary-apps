@@ -29371,6 +29371,10 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 1024
+              },
+              "add": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -29420,7 +29424,8 @@
                   "key",
                   "refused",
                   "unreachable",
-                  "not-server"
+                  "not-server",
+                  "same-account"
                 ]
               },
               "host": {
@@ -53407,6 +53412,10 @@
                   "enum": [
                     "cli"
                   ]
+                },
+                "extra": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -53511,6 +53520,10 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -53552,6 +53565,14 @@
                       "unreachable",
                       "answer"
                     ]
+                  },
+                  "already": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -53566,6 +53587,22 @@
           },
           "githubCli": {
             "type": "boolean"
+          },
+          "repoAccounts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 100
+              }
+            }
           }
         },
         "required": [
@@ -53754,6 +53791,10 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "add": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -53842,6 +53883,10 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "add": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -53889,6 +53934,10 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 1024
+              },
+              "add": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -53943,7 +53992,8 @@
                   "key",
                   "refused",
                   "unreachable",
-                  "not-server"
+                  "not-server",
+                  "same-account"
                 ]
               },
               "host": {
@@ -54178,6 +54228,10 @@
                   "enum": [
                     "cli"
                   ]
+                },
+                "extra": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -54282,6 +54336,10 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -54323,6 +54381,14 @@
                       "unreachable",
                       "answer"
                     ]
+                  },
+                  "already": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -54337,6 +54403,22 @@
           },
           "githubCli": {
             "type": "boolean"
+          },
+          "repoAccounts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 100
+              }
+            }
           }
         },
         "required": [
@@ -54396,11 +54478,16 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
           }
         ],
         "items": false,
         "minItems": 3,
-        "maxItems": 4
+        "maxItems": 5
       },
       "response": {
         "type": "object",
@@ -54518,6 +54605,10 @@
                   "enum": [
                     "cli"
                   ]
+                },
+                "extra": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -54622,6 +54713,10 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -54663,6 +54758,14 @@
                       "unreachable",
                       "answer"
                     ]
+                  },
+                  "already": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -54677,6 +54780,22 @@
           },
           "githubCli": {
             "type": "boolean"
+          },
+          "repoAccounts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 100
+              }
+            }
           }
         },
         "required": [
@@ -54702,10 +54821,404 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
           }
         ],
         "items": false,
         "minItems": 1,
+        "maxItems": 3
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "signIns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "login": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "needs_reauth",
+                    "unavailable",
+                    "unknown"
+                  ]
+                },
+                "commitIdentity": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "pattern": "^[^<>\\p{Cc}]+$"
+                        },
+                        "email": {
+                          "type": "string",
+                          "maxLength": 254,
+                          "format": "email",
+                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "email"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "const": "unreadable"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "identityRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
+                "projects": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "since": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "applicationId": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "server": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "browser": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "name"
+                  ]
+                },
+                "way": {
+                  "type": "string",
+                  "enum": [
+                    "cli"
+                  ]
+                },
+                "extra": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "host",
+                "name",
+                "login",
+                "state",
+                "projects",
+                "since"
+              ]
+            }
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "server": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "browser": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "name"
+                  ]
+                }
+              },
+              "required": [
+                "host",
+                "name"
+              ]
+            }
+          },
+          "servers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "browser": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "kind",
+                "name"
+              ]
+            }
+          },
+          "flow": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253
+                  },
+                  "userCode": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "verificationUri": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "expiresAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "host",
+                  "userCode",
+                  "verificationUri",
+                  "expiresAt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ended": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253
+                  },
+                  "end": {
+                    "type": "string",
+                    "enum": [
+                      "expired",
+                      "failed"
+                    ]
+                  },
+                  "problem": {
+                    "type": "string",
+                    "enum": [
+                      "not-allowed",
+                      "client",
+                      "scope",
+                      "not-found",
+                      "unreachable",
+                      "answer"
+                    ]
+                  },
+                  "already": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "host",
+                  "end"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "githubCli": {
+            "type": "boolean"
+          },
+          "repoAccounts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 100
+              }
+            }
+          }
+        },
+        "required": [
+          "signIns",
+          "hosts",
+          "flow",
+          "ended"
+        ]
+      }
+    },
+    "inf:forges:add-account": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "host": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253
+          },
+          "userCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "verificationUri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "add": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "host",
+          "userCode",
+          "verificationUri",
+          "expiresAt"
+        ]
+      }
+    },
+    "inf:forges:make-default": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        ],
+        "items": false,
+        "minItems": 2,
         "maxItems": 2
       },
       "response": {
@@ -54824,6 +55337,10 @@
                   "enum": [
                     "cli"
                   ]
+                },
+                "extra": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -54928,6 +55445,10 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -54969,6 +55490,14 @@
                       "unreachable",
                       "answer"
                     ]
+                  },
+                  "already": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -54983,6 +55512,372 @@
           },
           "githubCli": {
             "type": "boolean"
+          },
+          "repoAccounts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 100
+              }
+            }
+          }
+        },
+        "required": [
+          "signIns",
+          "hosts",
+          "flow",
+          "ended"
+        ]
+      }
+    },
+    "inf:forges:repo-account": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253
+          },
+          {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "signIns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "login": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "needs_reauth",
+                    "unavailable",
+                    "unknown"
+                  ]
+                },
+                "commitIdentity": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "pattern": "^[^<>\\p{Cc}]+$"
+                        },
+                        "email": {
+                          "type": "string",
+                          "maxLength": 254,
+                          "format": "email",
+                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "email"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "const": "unreadable"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "identityRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
+                "projects": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "since": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "applicationId": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "server": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "browser": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "name"
+                  ]
+                },
+                "way": {
+                  "type": "string",
+                  "enum": [
+                    "cli"
+                  ]
+                },
+                "extra": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "host",
+                "name",
+                "login",
+                "state",
+                "projects",
+                "since"
+              ]
+            }
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 253
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "server": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "browser": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "name"
+                  ]
+                }
+              },
+              "required": [
+                "host",
+                "name"
+              ]
+            }
+          },
+          "servers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "browser": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "kind",
+                "name"
+              ]
+            }
+          },
+          "flow": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253
+                  },
+                  "userCode": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "verificationUri": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "expiresAt": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "host",
+                  "userCode",
+                  "verificationUri",
+                  "expiresAt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ended": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 253
+                  },
+                  "end": {
+                    "type": "string",
+                    "enum": [
+                      "expired",
+                      "failed"
+                    ]
+                  },
+                  "problem": {
+                    "type": "string",
+                    "enum": [
+                      "not-allowed",
+                      "client",
+                      "scope",
+                      "not-found",
+                      "unreachable",
+                      "answer"
+                    ]
+                  },
+                  "already": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "host",
+                  "end"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "githubCli": {
+            "type": "boolean"
+          },
+          "repoAccounts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 100
+              }
+            }
           }
         },
         "required": [
@@ -174566,6 +175461,10 @@
                   "enum": [
                     "cli"
                   ]
+                },
+                "extra": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -174670,6 +175569,10 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -174711,6 +175614,14 @@
                       "unreachable",
                       "answer"
                     ]
+                  },
+                  "already": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "add": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -174725,6 +175636,22 @@
           },
           "githubCli": {
             "type": "boolean"
+          },
+          "repoAccounts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 100
+              }
+            }
           }
         },
         "required": [
@@ -188594,6 +189521,10 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 1024
+                },
+                "add": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -188643,7 +189574,8 @@
                     "key",
                     "refused",
                     "unreachable",
-                    "not-server"
+                    "not-server",
+                    "same-account"
                   ]
                 },
                 "host": {

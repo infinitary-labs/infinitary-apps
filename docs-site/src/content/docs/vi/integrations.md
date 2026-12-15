@@ -5,7 +5,7 @@ source:
   "#where-integrations-live":
     "d14ffdb898f6a1da"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "b04272ea2607adcb"
+    "bca873b2dbbc5778"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
@@ -87,6 +87,12 @@ Nếu một máy tính khác chạy công việc cho bạn, máy đó có nhóm 
 Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 
 Đăng xuất khỏi GitHub sẽ dừng việc clone dự án riêng tư và tạo pull request cho đến khi bạn đăng nhập lại.
+
+Dưới một hàng GitHub, **Thêm tài khoản GitHub khác** đăng nhập một tài khoản thứ hai.
+Hãy đăng nhập GitHub trong trình duyệt bằng tài khoản đó trước, vì trang mã dùng tài khoản mà trình duyệt đang đăng nhập.
+Một tài khoản là tài khoản mặc định, và **Đặt làm mặc định** đổi sang tài khoản khác.
+Mỗi kho lưu trữ hoạt động bằng tài khoản có thể đẩy lên đó; đổi trên trang của dự án trong **Cài đặt → Dự án**.
+Git qua SSH vẫn dùng khóa của riêng bạn.
 
 ## Google: Gmail, Lịch, Drive, Tài liệu và Trang tính {#google-gmail-calendar-drive-docs-and-sheets}
 

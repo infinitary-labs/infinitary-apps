@@ -5341,6 +5341,10 @@ public enum PhoneMessages {
     public static func `settingsFontReading`() -> String { PhoneWords.format("settingsFontReading", []) }
     public static func `settingsFontReadingDescription`() -> String { PhoneWords.format("settingsFontReadingDescription", []) }
     public static func `settingsFontSameAsApp`() -> String { PhoneWords.format("settingsFontSameAsApp", []) }
+    public static func `settingsForgeAccountSame`(`host`: String, `login`: String) -> String { PhoneWords.format("settingsForgeAccountSame", [`host`, `login`]) }
+    public static func `settingsForgeAccountsLine`(`login`: String) -> String { PhoneWords.format("settingsForgeAccountsLine", [`login`]) }
+    public static func `settingsForgeAddAccount`(`name`: String) -> String { PhoneWords.format("settingsForgeAddAccount", [`name`]) }
+    public static func `settingsForgeAddAccountAside`(`name`: String) -> String { PhoneWords.format("settingsForgeAddAccountAside", [`name`]) }
     public static func `settingsForgeBrowserGitlabAdd`() -> String { PhoneWords.format("settingsForgeBrowserGitlabAdd", []) }
     public static func `settingsForgeBrowserGitlabApplicationId`() -> String { PhoneWords.format("settingsForgeBrowserGitlabApplicationId", []) }
     public static func `settingsForgeBrowserGitlabConfidential`() -> String { PhoneWords.format("settingsForgeBrowserGitlabConfidential", []) }
@@ -5372,6 +5376,9 @@ public enum PhoneMessages {
     public static func `settingsForgeDeviceRole`() -> String { PhoneWords.format("settingsForgeDeviceRole", []) }
     public static func `settingsForgeKeyDataCenterScopes`() -> String { PhoneWords.format("settingsForgeKeyDataCenterScopes", []) }
     public static func `settingsForgeKeyNotDataCenter`(`host`: String) -> String { PhoneWords.format("settingsForgeKeyNotDataCenter", [`host`]) }
+    public static func `settingsForgeKeySameAccount`(`host`: String) -> String { PhoneWords.format("settingsForgeKeySameAccount", [`host`]) }
+    public static func `settingsForgeMakeDefault`() -> String { PhoneWords.format("settingsForgeMakeDefault", []) }
+    public static func `settingsForgeMakeDefaultLabel`(`host`: String, `login`: String) -> String { PhoneWords.format("settingsForgeMakeDefaultLabel", [`host`, `login`]) }
     public static func `settingsForgeMakeKey`(`host`: String) -> String { PhoneWords.format("settingsForgeMakeKey", [`host`]) }
     public static func `settingsForgeNewCode`() -> String { PhoneWords.format("settingsForgeNewCode", []) }
     public static func `settingsForgeNotSignedIn`(`host`: String) -> String { PhoneWords.format("settingsForgeNotSignedIn", [`host`]) }
@@ -5383,6 +5390,7 @@ public enum PhoneMessages {
     public static func `settingsForgeSignInAgainState`() -> String { PhoneWords.format("settingsForgeSignInAgainState", []) }
     public static func `settingsForgeSignInTo`(`host`: String) -> String { PhoneWords.format("settingsForgeSignInTo", [`host`]) }
     public static func `settingsForgeSignOut`() -> String { PhoneWords.format("settingsForgeSignOut", []) }
+    public static func `settingsForgeSignOutAccountLabel`(`host`: String, `login`: String) -> String { PhoneWords.format("settingsForgeSignOutAccountLabel", [`host`, `login`]) }
     public static func `settingsForgeSignedIn`() -> String { PhoneWords.format("settingsForgeSignedIn", []) }
     public static func `settingsForgeSignedInChecking`() -> String { PhoneWords.format("settingsForgeSignedInChecking", []) }
     public static func `settingsForgeSignedInUnreachable`(`host`: String) -> String { PhoneWords.format("settingsForgeSignedInUnreachable", [`host`]) }
@@ -5921,6 +5929,9 @@ public enum PhoneMessages {
     public static func `settingsPrivateSitesLead`() -> String { PhoneWords.format("settingsPrivateSitesLead", []) }
     public static func `settingsPrivateSitesOpen`() -> String { PhoneWords.format("settingsPrivateSitesOpen", []) }
     public static func `settingsPrivateSitesTitle`() -> String { PhoneWords.format("settingsPrivateSitesTitle", []) }
+    public static func `settingsProjectsAccountDescription`() -> String { PhoneWords.format("settingsProjectsAccountDescription", []) }
+    public static func `settingsProjectsAccountLabel`() -> String { PhoneWords.format("settingsProjectsAccountLabel", []) }
+    public static func `settingsProjectsAccountTitle`() -> String { PhoneWords.format("settingsProjectsAccountTitle", []) }
     public static func `settingsProjectsAccounts`() -> String { PhoneWords.format("settingsProjectsAccounts", []) }
     public static func `settingsProjectsAccountsDescription`() -> String { PhoneWords.format("settingsProjectsAccountsDescription", []) }
     public static func `settingsProjectsAccountsLine`(`accounts`: String) -> String { PhoneWords.format("settingsProjectsAccountsLine", [`accounts`]) }
@@ -6966,6 +6977,7 @@ public enum PhoneMessages {
     public static func `settleMergingChange`(`change`: String) -> String { PhoneWords.format("settleMergingChange", [`change`]) }
     public static func `settleMergingChangeAfterTurn`(`change`: String) -> String { PhoneWords.format("settleMergingChangeAfterTurn", [`change`]) }
     public static func `settleProjectAddressChanged`() -> String { PhoneWords.format("settleProjectAddressChanged", []) }
+    public static func `settleProjectNotFoundAsAccount`(`login`: String) -> String { PhoneWords.format("settleProjectNotFoundAsAccount", [`login`]) }
     public static func `shellAmbientPlay`() -> String { PhoneWords.format("shellAmbientPlay", []) }
     public static func `shellAmbientQuiet`() -> String { PhoneWords.format("shellAmbientQuiet", []) }
     public static func `shellAmbientStop`() -> String { PhoneWords.format("shellAmbientStop", []) }
@@ -12951,6 +12963,10 @@ extension PhoneWords {
         "settingsFontReading": [],
         "settingsFontReadingDescription": [],
         "settingsFontSameAsApp": [],
+        "settingsForgeAccountSame": ["host", "login"],
+        "settingsForgeAccountsLine": ["login"],
+        "settingsForgeAddAccount": ["name"],
+        "settingsForgeAddAccountAside": ["name"],
         "settingsForgeBrowserGitlabAdd": [],
         "settingsForgeBrowserGitlabApplicationId": [],
         "settingsForgeBrowserGitlabConfidential": [],
@@ -12982,6 +12998,9 @@ extension PhoneWords {
         "settingsForgeDeviceRole": [],
         "settingsForgeKeyDataCenterScopes": [],
         "settingsForgeKeyNotDataCenter": ["host"],
+        "settingsForgeKeySameAccount": ["host"],
+        "settingsForgeMakeDefault": [],
+        "settingsForgeMakeDefaultLabel": ["host", "login"],
         "settingsForgeMakeKey": ["host"],
         "settingsForgeNewCode": [],
         "settingsForgeNotSignedIn": ["host"],
@@ -12993,6 +13012,7 @@ extension PhoneWords {
         "settingsForgeSignInAgainState": [],
         "settingsForgeSignInTo": ["host"],
         "settingsForgeSignOut": [],
+        "settingsForgeSignOutAccountLabel": ["host", "login"],
         "settingsForgeSignedIn": [],
         "settingsForgeSignedInChecking": [],
         "settingsForgeSignedInUnreachable": ["host"],
@@ -13531,6 +13551,9 @@ extension PhoneWords {
         "settingsPrivateSitesLead": [],
         "settingsPrivateSitesOpen": [],
         "settingsPrivateSitesTitle": [],
+        "settingsProjectsAccountDescription": [],
+        "settingsProjectsAccountLabel": [],
+        "settingsProjectsAccountTitle": [],
         "settingsProjectsAccounts": [],
         "settingsProjectsAccountsDescription": [],
         "settingsProjectsAccountsLine": ["accounts"],
@@ -14576,6 +14599,7 @@ extension PhoneWords {
         "settleMergingChange": ["change"],
         "settleMergingChangeAfterTurn": ["change"],
         "settleProjectAddressChanged": [],
+        "settleProjectNotFoundAsAccount": ["login"],
         "shellAmbientPlay": [],
         "shellAmbientQuiet": [],
         "shellAmbientStop": [],

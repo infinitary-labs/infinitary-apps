@@ -6159,6 +6159,10 @@
     <string name="settingsFontReading">Fuente de lectura</string>
     <string name="settingsFontReadingDescription">Lo que la tripulación escribe en las tarjetas.</string>
     <string name="settingsFontSameAsApp">La misma que la fuente de la app</string>
+    <string name="settingsForgeAccountSame">%2$s ya ha iniciado sesión en %1$s. Inicia sesión en %1$s en tu navegador con otra cuenta e inténtalo de nuevo.</string>
+    <string name="settingsForgeAccountsLine">%1$s es la cuenta predeterminada. Cada repositorio actúa como la cuenta que puede hacer push en él; cámbialo en Ajustes, Proyectos.</string>
+    <string name="settingsForgeAddAccount">Añadir otra cuenta de %1$s</string>
+    <string name="settingsForgeAddAccountAside">Inicia sesión primero en %1$s en tu navegador con la otra cuenta: la página del código usa la cuenta con la que tu navegador ha iniciado sesión.</string>
     <string name="settingsForgeBrowserGitlabAdd">Añadir nueva aplicación</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID de aplicación</string>
     <string name="settingsForgeBrowserGitlabConfidential">Confidencial</string>
@@ -6190,6 +6194,9 @@
     <string name="settingsForgeDeviceRole">clona e inserta</string>
     <string name="settingsForgeKeyDataCenterScopes">Dale al token los permisos Project read y Repository write.</string>
     <string name="settingsForgeKeyNotDataCenter">%1$s no respondió como Bitbucket Data Center 8.19 o posterior. Revisa la dirección.</string>
+    <string name="settingsForgeKeySameAccount">%1$s ya tiene un inicio de sesión para esa cuenta. Crea una clave con otra cuenta.</string>
+    <string name="settingsForgeMakeDefault">Hacer predeterminada</string>
+    <string name="settingsForgeMakeDefaultLabel">Hacer de %2$s la cuenta predeterminada de %1$s</string>
     <string name="settingsForgeMakeKey">Crear una clave en %1$s</string>
     <string name="settingsForgeNewCode">Obtener un código nuevo</string>
     <string name="settingsForgeNotSignedIn">sin sesión iniciada en %1$s</string>
@@ -6201,6 +6208,7 @@
     <string name="settingsForgeSignInAgainState">vuelve a iniciar sesión</string>
     <string name="settingsForgeSignInTo">Iniciar sesión en %1$s</string>
     <string name="settingsForgeSignOut">Cerrar sesión</string>
+    <string name="settingsForgeSignOutAccountLabel">Cerrar la sesión de %2$s en %1$s</string>
     <string name="settingsForgeSignedIn">sesión iniciada</string>
     <string name="settingsForgeSignedInChecking">sesión iniciada · comprobando</string>
     <string name="settingsForgeSignedInUnreachable">sesión iniciada · no se pudo conectar con %1$s</string>
@@ -6771,6 +6779,9 @@
     <string name="settingsPrivateSitesLead">Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas pueden abrir. La lista se aplica en todas tus computadoras.</string>
     <string name="settingsPrivateSitesOpen">Sitio</string>
     <string name="settingsPrivateSitesTitle">Sitios privados</string>
+    <string name="settingsProjectsAccountDescription">Las pull requests, las comprobaciones, git por HTTPS y los commits de este repositorio actúan como esta cuenta.</string>
+    <string name="settingsProjectsAccountLabel">Cuenta de GitHub</string>
+    <string name="settingsProjectsAccountTitle">Cuenta de GitHub</string>
     <string name="settingsProjectsAccounts">Cuentas</string>
     <string name="settingsProjectsAccountsDescription">Las cuentas en las que puede ejecutarse el trabajo de este proyecto. Cambia el «Usar en» de una cuenta en Configuración → Inteligencia.</string>
     <string name="settingsProjectsAccountsLine">Cuentas: %1$s</string>
@@ -7924,6 +7935,7 @@
     <string name="settleMergingChange">Fusionando %1$s</string>
     <string name="settleMergingChangeAfterTurn">Fusionando %1$s cuando su tripulante termine lo que está haciendo</string>
     <string name="settleProjectAddressChanged">La dirección del proyecto cambió. Muestra una nueva tarjeta de fusión.</string>
+    <string name="settleProjectNotFoundAsAccount">no se encontró el proyecto como %1$s - puede pertenecer a otra cuenta con sesión iniciada en Configuración, Integraciones</string>
     <string name="shellAmbientPlay">Reproducir música ambiental</string>
     <string name="shellAmbientQuiet">En silencio mientras hablas</string>
     <string name="shellAmbientStop">Detener música ambiental</string>

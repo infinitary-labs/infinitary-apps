@@ -5954,6 +5954,10 @@
     <string name="settingsFontReading">Leseschrift</string>
     <string name="settingsFontReadingDescription">Was die Crew auf Karten schreibt.</string>
     <string name="settingsFontSameAsApp">Wie die App-Schrift</string>
+    <string name="settingsForgeAccountSame">%2$s ist bereits bei %1$s angemeldet. Melden Sie sich im Browser mit einem anderen Konto bei %1$s an und versuchen Sie es erneut.</string>
+    <string name="settingsForgeAccountsLine">%1$s ist das Standardkonto. Jedes Repository handelt als das Konto, das darin pushen kann; ändern Sie das unter Einstellungen, Projekte.</string>
+    <string name="settingsForgeAddAccount">Weiteres %1$s-Konto hinzufügen</string>
+    <string name="settingsForgeAddAccountAside">Melden Sie sich zuerst in Ihrem Browser bei %1$s mit dem anderen Konto an: Die Codeseite verwendet das Konto, mit dem Ihr Browser angemeldet ist.</string>
     <string name="settingsForgeBrowserGitlabAdd">Neue Anwendung hinzufügen</string>
     <string name="settingsForgeBrowserGitlabApplicationId">Anwendungs-ID</string>
     <string name="settingsForgeBrowserGitlabConfidential">Vertraulich</string>
@@ -5985,6 +5989,9 @@
     <string name="settingsForgeDeviceRole">klont und pusht</string>
     <string name="settingsForgeKeyDataCenterScopes">Gib dem Token die Berechtigungen Project read und Repository write.</string>
     <string name="settingsForgeKeyNotDataCenter">%1$s hat nicht wie Bitbucket Data Center 8.19 oder neuer geantwortet. Prüf die Adresse.</string>
+    <string name="settingsForgeKeySameAccount">Für dieses Konto besteht bei %1$s bereits eine Anmeldung. Erstellen Sie einen Schlüssel mit einem anderen Konto.</string>
+    <string name="settingsForgeMakeDefault">Als Standard festlegen</string>
+    <string name="settingsForgeMakeDefaultLabel">%2$s zum Standardkonto für %1$s machen</string>
     <string name="settingsForgeMakeKey">Einen Schlüssel auf %1$s erstellen</string>
     <string name="settingsForgeNewCode">Neuen Code holen</string>
     <string name="settingsForgeNotSignedIn">nicht bei %1$s angemeldet</string>
@@ -5996,6 +6003,7 @@
     <string name="settingsForgeSignInAgainState">erneut anmelden</string>
     <string name="settingsForgeSignInTo">Bei %1$s anmelden</string>
     <string name="settingsForgeSignOut">Abmelden</string>
+    <string name="settingsForgeSignOutAccountLabel">%2$s von %1$s abmelden</string>
     <string name="settingsForgeSignedIn">angemeldet</string>
     <string name="settingsForgeSignedInChecking">angemeldet · wird geprüft</string>
     <string name="settingsForgeSignedInUnreachable">angemeldet · %1$s nicht erreichbar</string>
@@ -6558,6 +6566,9 @@
     <string name="settingsPrivateSitesLead">Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser öffnen dürfen. Die Liste gilt auf all deinen Computern.</string>
     <string name="settingsPrivateSitesOpen">Website</string>
     <string name="settingsPrivateSitesTitle">Private Websites</string>
+    <string name="settingsProjectsAccountDescription">Pull Requests, Prüfungen, Git über HTTPS und Commits für dieses Repository handeln als dieses Konto.</string>
+    <string name="settingsProjectsAccountLabel">GitHub-Konto</string>
+    <string name="settingsProjectsAccountTitle">GitHub-Konto</string>
     <string name="settingsProjectsAccounts">Konten</string>
     <string name="settingsProjectsAccountsDescription">Die Konten, mit denen die Arbeit dieses Projekts laufen darf. „Verwenden für“ eines Kontos änderst du unter Einstellungen → Intelligenz.</string>
     <string name="settingsProjectsAccountsLine">Konten: %1$s</string>
@@ -7684,6 +7695,7 @@
     <string name="settleMergingChange">%1$s wird zusammengeführt</string>
     <string name="settleMergingChangeAfterTurn">%1$s wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist</string>
     <string name="settleProjectAddressChanged">Die Projektadresse hat sich geändert. Zeige eine neue Merge-Karte an.</string>
+    <string name="settleProjectNotFoundAsAccount">das Projekt wurde als %1$s nicht gefunden - es gehört vielleicht zu einem anderen Konto, das unter Einstellungen, Integrationen angemeldet ist</string>
     <string name="shellAmbientPlay">Hintergrundmusik abspielen</string>
     <string name="shellAmbientQuiet">Leise, während du sprichst</string>
     <string name="shellAmbientStop">Hintergrundmusik stoppen</string>

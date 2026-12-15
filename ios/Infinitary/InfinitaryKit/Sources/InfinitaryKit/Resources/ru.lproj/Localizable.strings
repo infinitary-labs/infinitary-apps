@@ -5131,6 +5131,10 @@
 "settingsFontReading" = "Шрифт для чтения";
 "settingsFontReadingDescription" = "То, что экипаж пишет в карточках.";
 "settingsFontSameAsApp" = "Как шрифт приложения";
+"settingsForgeAccountSame" = "%2$@ уже выполнен вход в %1$@. Войдите в %1$@ в браузере под другим аккаунтом и повторите попытку.";
+"settingsForgeAccountsLine" = "%1$@ — аккаунт по умолчанию. Каждый репозиторий работает от аккаунта, который может в него отправлять изменения; это меняется в Настройках, Проекты.";
+"settingsForgeAddAccount" = "Добавить ещё один аккаунт %1$@";
+"settingsForgeAddAccountAside" = "Сначала войдите в %1$@ в браузере под другим аккаунтом: страница с кодом использует аккаунт, под которым вошёл ваш браузер.";
 "settingsForgeBrowserGitlabAdd" = "Добавить новое приложение";
 "settingsForgeBrowserGitlabApplicationId" = "ID приложения";
 "settingsForgeBrowserGitlabConfidential" = "Конфиденциально";
@@ -5162,6 +5166,9 @@
 "settingsForgeDeviceRole" = "клонирует и отправляет";
 "settingsForgeKeyDataCenterScopes" = "Дайте токену права «Project read» и «Repository write».";
 "settingsForgeKeyNotDataCenter" = "Сервер %1$@ ответил не так, как Bitbucket Data Center 8.19 или новее. Проверьте адрес.";
+"settingsForgeKeySameAccount" = "Для этого аккаунта в %1$@ вход уже выполнен. Создайте ключ под другим аккаунтом.";
+"settingsForgeMakeDefault" = "Сделать основным";
+"settingsForgeMakeDefaultLabel" = "Сделать %2$@ основным аккаунтом %1$@";
 "settingsForgeMakeKey" = "Создать ключ на %1$@";
 "settingsForgeNewCode" = "Получить новый код";
 "settingsForgeNotSignedIn" = "вход в %1$@ не выполнен";
@@ -5173,6 +5180,7 @@
 "settingsForgeSignInAgainState" = "нужно войти снова";
 "settingsForgeSignInTo" = "Войти в %1$@";
 "settingsForgeSignOut" = "Выйти";
+"settingsForgeSignOutAccountLabel" = "Выйти из %1$@ как %2$@";
 "settingsForgeSignedIn" = "вход выполнен";
 "settingsForgeSignedInChecking" = "вход выполнен · проверка";
 "settingsForgeSignedInUnreachable" = "вход выполнен · не удалось связаться с %1$@";
@@ -5703,6 +5711,9 @@
 "settingsPrivateSitesLead" = "Сайты в вашей офисной, домашней сети или в сети VPN, которые могут открывать браузеры задач. Список действует на всех ваших компьютерах.";
 "settingsPrivateSitesOpen" = "Сайт";
 "settingsPrivateSitesTitle" = "Частные сайты";
+"settingsProjectsAccountDescription" = "Pull request, проверки, git по HTTPS и коммиты этого репозитория работают от этого аккаунта.";
+"settingsProjectsAccountLabel" = "Аккаунт GitHub";
+"settingsProjectsAccountTitle" = "Аккаунт GitHub";
 "settingsProjectsAccounts" = "Аккаунты";
 "settingsProjectsAccountsDescription" = "Аккаунты, на которых может выполняться работа этого проекта. Изменить «Использовать в» для аккаунта можно в разделе «Настройки → Интеллект».";
 "settingsProjectsAccountsLine" = "Аккаунты: %1$@";
@@ -6721,6 +6732,7 @@
 "settleMergingChange" = "Идёт слияние %1$@";
 "settleMergingChangeAfterTurn" = "Слияние %1$@ выполнится, когда член экипажа закончит текущую работу";
 "settleProjectAddressChanged" = "Адрес проекта изменился. Покажите новую карточку слияния.";
+"settleProjectNotFoundAsAccount" = "проект не найден под аккаунтом %1$@ - возможно, он принадлежит другому аккаунту, в который выполнен вход в Настройки, Интеграции";
 "shellAmbientPlay" = "Включить фоновую музыку";
 "shellAmbientQuiet" = "Тише, пока вы говорите";
 "shellAmbientStop" = "Выключить фоновую музыку";

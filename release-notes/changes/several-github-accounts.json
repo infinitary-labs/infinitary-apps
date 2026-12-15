@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "several-github-accounts",
+      "kind": "feature",
+      "title": "Use several GitHub accounts, each repository with its own",
+      "body": "If you have more than one GitHub account, Settings, Integrations now lets you sign in to another one under GitHub, or GitHub Enterprise, and make any of them the default. Each repository uses the account that can push to it, so a private repository of your second account clones and opens pull requests as that account. Settings, Projects lets you change a repository's account, and Commits as follows it. When a clone cannot be read, the message names the account it tried.",
+      "area": "settings",
+      "noPicture": "A second account's row and the per-repository account select need a signed-in second GitHub account, which no capture here has.",
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

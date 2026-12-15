@@ -44,6 +44,7 @@ import { integrationEventLabel } from "./automationParts";
 import { CommitsAs } from "./CommitsAs";
 import { ComputerGroup } from "./ComputerGroup";
 import { landOnForge } from "./forgeLanding";
+import { GitHubAccounts } from "./GitHubAccounts";
 import { IntegrationRow, type IntegrationRowPlace } from "./IntegrationRow";
 import { splitIntegrations } from "./integrationSplit";
 import "./integrations.css";
@@ -237,6 +238,15 @@ export function IntegrationsTab() {
     setStarting(true);
     void window.infinitary.forges
       .signIn(INTEGRATIONS_SIGN_IN_HOST)
+      .catch(() => undefined)
+      .finally(() => setStarting(false));
+  }, []);
+
+  const addAccount = useCallback((host: string) => {
+    setError(null);
+    setStarting(true);
+    void window.infinitary.forges
+      .addAccount(host)
       .catch(() => undefined)
       .finally(() => setStarting(false));
   }, []);
@@ -504,7 +514,7 @@ export function IntegrationsTab() {
         ...forges,
         hosts: [{ host: INTEGRATIONS_SIGN_IN_HOST, name: "GitHub" }, ...forges.hosts],
       }}
-      onRetry={signIn}
+      onRetry={(host, add) => (add ? addAccount(host) : signIn())}
       githubCli={forges.githubCli === true}
     />
   );
@@ -727,6 +737,20 @@ export function IntegrationsTab() {
           />
         )}
         {forge && <CommitsAs connection={forge} hostName={integration.name} where={homeWhere} />}
+        {forge && (forge.host === INTEGRATIONS_SIGN_IN_HOST || forge.server?.kind === "github") && (
+          <GitHubAccounts
+            forges={forges}
+            host={forge.host}
+            name={integration.name}
+            where={homeWhere}
+            adding={starting || forges.flow?.host === forge.host}
+            onAdd={() =>
+              forge.host === INTEGRATIONS_SIGN_IN_HOST
+                ? addAccount(forge.host)
+                : hostSignIn.connect(forge.host, true)
+            }
+          />
+        )}
         {integration.host && hostSignIn.asideFor(integration.host)}
         {integration.kind === "github" && aside}
         {integration.kind === "google" && setupAside}

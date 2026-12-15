@@ -5,7 +5,7 @@ source:
   "#where-integrations-live":
     "d14ffdb898f6a1da"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "b04272ea2607adcb"
+    "bca873b2dbbc5778"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
@@ -87,6 +87,12 @@ Wenn ein anderer Computer Arbeit für dich ausführt, hat er hier seine eigene G
 Siehe [Deine anderen Computer](/de/your-other-computers/).
 
 Wenn du dich bei GitHub abmeldest, funktionieren private Klone und Pull Requests erst wieder, wenn du dich erneut anmeldest.
+
+Unter einer GitHub-Zeile meldet **Weiteres GitHub-Konto hinzufügen** ein zweites Konto an.
+Melde dich zuerst in deinem Browser mit diesem Konto bei GitHub an, denn die Codeseite verwendet das Konto, mit dem dein Browser angemeldet ist.
+Ein Konto ist das Standardkonto, und **Als Standard festlegen** ändert, welches.
+Jedes Repository handelt als das Konto, das darin pushen kann; ändere das auf der Seite des Projekts unter **Einstellungen → Projekte**.
+Git über SSH nutzt weiterhin deine eigenen Schlüssel.
 
 ## Google: Gmail, Kalender, Drive, Docs und Tabellen {#google-gmail-calendar-drive-docs-and-sheets}
 

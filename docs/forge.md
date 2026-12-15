@@ -252,6 +252,41 @@ GitHub, each GitLab host and each GitHub Enterprise host are shown in Settings -
   Each other computer's own GitHub, GitHub Enterprise and GitLab sign-ins are rows there too ("A computer's own sign-in" below), and Projects holds no sign-in; with no integrations and no such row, the tab shows its quiet line and connect chips.
   The first launch never shows it.
 
+## Several accounts on a host
+
+GitHub, on github.com and as GitHub Enterprise, keeps more than one sign-in on this computer, because a person's repositories can belong to different accounts and a private repository of another account is "not found" to the first (issue 585).
+GitLab and Bitbucket stay one account per host.
+
+- **The store.**
+  The default account keeps its files where they always were, `forges/<host>/sign-in.json` and `commit-identity.json`, so a build that knows one account per host reads them as before.
+  Another account lives in `forges/<host>/accounts/<login in lower case>/` with the same two files (0700 directory, 0600 files) and is addressed by the key `<host>/<login>`; `ForgeSignInStore.dirFor` resolves both, and `src/core/forge/accountKeys.ts` owns the key and the login's shape.
+  **Make default** swaps two accounts' files, writing each whole before the old copy goes, so a sign-in file is always there; signing the default out promotes another account into its place.
+  `ForgeSignIns` keys its health, renewal, CLI token and server memory by account key, so a short-lived sign-in renews one account at a time and its refresh token is spent once.
+- **Adding one** (`inf:forges:add-account`, `ForgeSignIns.signIn(host, { add })`, or a key sign-in with `add`): the same device flow or key, stored under the login it proves.
+  A login the host already holds ends as `already` (a key sign-in as `same-account`) and changes nothing.
+  GitHub's code page uses the account the person's browser is signed in as, so Settings says to sign in to GitHub as the other account there first.
+  Only the home computer adds accounts; another computer's own sign-in stays one per host.
+- **Each repository carries one account.**
+  `forges/<host>/repo-accounts` holds one line, `owner/name<TAB>login`, in lower case, and no secret; the app is its only writer (`RepoAccounts`), and the git helper reads it.
+  A repository with no line acts as the default.
+  `chooseRepoAccount` (`repoAccountChoice.ts`) picks when a repository is added or an account joins: the account named like the owner wins without a read; else the default if it can push, else the first account that can push, else one that can read.
+  Reach is `GET /repos/{owner}/{name}` with each account's token and its `permissions.push`; an answer that could not be had (`unknown`) decides nothing, so a later try may choose.
+  A saved choice is never picked again, and Settings -> Projects changes it per repository (`inf:forges:repo-account`).
+  This is a file beside the sign-ins and not a column on the repository row, so it has no migration and the git helper needs no database.
+- **What the account serves.**
+  The account serves the repository's API calls (`HomeForges.accountOf`), the project and open-change lists (merged across accounts, a repository listed once), its HTTPS git, and Commits as: the identity of that account's `commit-identity.json` (`commitIdentity(host, login)`, passed by `sessionCommitName` with the task's remote).
+  SSH git keeps the person's own keys and agent, as before.
+- **HTTPS git.**
+  A host with two or more accounts adds `credential.https://<host>.useHttpPath=true` to `GIT_CONFIG_PARAMETERS` (`gitHttpPathParameters`, `src/core/hostEnv.ts`), so git's askpass prompt carries the repository's path; `resources/git-askpass` reads it, looks the repository up in `repo-accounts`, and answers with that account's sign-in file, else the default's.
+  `hostEnv.gitSignIn.test.ts` proves it against a real git and a local HTTPS host: each repository is answered with its own account, and one whose account signed out is answered with the default.
+- **A clone no account can read** (`RepoRegistry.clone`) says which account it tried: a "Repository not found" gains the line `Infinitary tried as the account <login> on <host>.`, and `plainProblem` words it as "the project could not be found as <login> - it may belong to another account signed in under Settings, Integrations".
+- **Where an extra account shows.**
+  Settings -> Integrations lists each extra account under the host's row (`GitHubAccounts.tsx`) with its state, **Make default**, **Sign out** and its own Commits as; Settings -> Projects shows a **GitHub account** select on a repository of a host with two or more accounts (`RepoAccount.tsx`).
+  Both are ordinary buttons and a select, reached with Tab.
+- **What stays with the default account.**
+  The task wait `forge-sign-in:<host>` and the host card `card-forge-<host>` follow the default account alone; another account that needs signing in again shows in its own Settings row and in the feed, and its repositories fail with the sign-in refusal until it does.
+  GitHub CLI's sign-in serves the default account only.
+
 ## Hosts on your own server
 
 GitHub Enterprise - GitHub Enterprise Server, or GitHub Enterprise Cloud on its own `<name>.ghe.com` - is GitHub on the person's own server.

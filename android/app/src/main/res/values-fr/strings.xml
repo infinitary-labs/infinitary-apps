@@ -6159,6 +6159,10 @@
     <string name="settingsFontReading">Police de lecture</string>
     <string name="settingsFontReadingDescription">Ce que l’équipage écrit sur les cartes.</string>
     <string name="settingsFontSameAsApp">Comme la police de l’app</string>
+    <string name="settingsForgeAccountSame">%2$s est déjà connecté à %1$s. Connectez-vous à %1$s dans votre navigateur avec un autre compte, puis réessayez.</string>
+    <string name="settingsForgeAccountsLine">%1$s est le compte par défaut. Chaque dépôt agit avec le compte qui peut y pousser ; modifiez-le dans Réglages, Projets.</string>
+    <string name="settingsForgeAddAccount">Ajouter un autre compte %1$s</string>
+    <string name="settingsForgeAddAccountAside">Connectez-vous d’abord à %1$s dans votre navigateur avec l’autre compte : la page du code utilise le compte auquel votre navigateur est connecté.</string>
     <string name="settingsForgeBrowserGitlabAdd">Ajouter une nouvelle application</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID de l’application</string>
     <string name="settingsForgeBrowserGitlabConfidential">Confidentiel</string>
@@ -6190,6 +6194,9 @@
     <string name="settingsForgeDeviceRole">clone et pousse</string>
     <string name="settingsForgeKeyDataCenterScopes">Donnez au jeton les autorisations Project read et Repository write.</string>
     <string name="settingsForgeKeyNotDataCenter">%1$s n’a pas répondu comme Bitbucket Data Center 8.19 ou plus récent. Vérifiez l’adresse.</string>
+    <string name="settingsForgeKeySameAccount">%1$s a déjà une connexion pour ce compte. Créez une clé avec un autre compte.</string>
+    <string name="settingsForgeMakeDefault">Définir par défaut</string>
+    <string name="settingsForgeMakeDefaultLabel">Faire de %2$s le compte %1$s par défaut</string>
     <string name="settingsForgeMakeKey">Créer une clé sur %1$s</string>
     <string name="settingsForgeNewCode">Obtenir un nouveau code</string>
     <string name="settingsForgeNotSignedIn">non connecté à %1$s</string>
@@ -6201,6 +6208,7 @@
     <string name="settingsForgeSignInAgainState">à reconnecter</string>
     <string name="settingsForgeSignInTo">Se connecter à %1$s</string>
     <string name="settingsForgeSignOut">Se déconnecter</string>
+    <string name="settingsForgeSignOutAccountLabel">Déconnecter %2$s de %1$s</string>
     <string name="settingsForgeSignedIn">connecté</string>
     <string name="settingsForgeSignedInChecking">connecté · vérification</string>
     <string name="settingsForgeSignedInUnreachable">connecté · impossible de joindre %1$s</string>
@@ -6771,6 +6779,9 @@
     <string name="settingsPrivateSitesLead">Les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches peuvent ouvrir. La liste s’applique à tous vos ordinateurs.</string>
     <string name="settingsPrivateSitesOpen">Site</string>
     <string name="settingsPrivateSitesTitle">Sites privés</string>
+    <string name="settingsProjectsAccountDescription">Les pull requests, les vérifications, git en HTTPS et les commits de ce dépôt agissent avec ce compte.</string>
+    <string name="settingsProjectsAccountLabel">Compte GitHub</string>
+    <string name="settingsProjectsAccountTitle">Compte GitHub</string>
     <string name="settingsProjectsAccounts">Comptes</string>
     <string name="settingsProjectsAccountsDescription">Les comptes sur lesquels le travail de ce projet peut tourner. Modifiez le réglage « Utiliser pour » d’un compte dans Réglages → Intelligence.</string>
     <string name="settingsProjectsAccountsLine">Comptes : %1$s</string>
@@ -7924,6 +7935,7 @@
     <string name="settleMergingChange">Fusion de %1$s</string>
     <string name="settleMergingChangeAfterTurn">Fusion de %1$s dès que son équipier aura fini ce qu’il fait</string>
     <string name="settleProjectAddressChanged">L’adresse du projet a changé. Affichez une nouvelle carte de fusion.</string>
+    <string name="settleProjectNotFoundAsAccount">le projet est introuvable en tant que %1$s - il appartient peut-être à un autre compte connecté dans Réglages, Intégrations</string>
     <string name="shellAmbientPlay">Lire la musique d’ambiance</string>
     <string name="shellAmbientQuiet">En silence pendant que vous parlez</string>
     <string name="shellAmbientStop">Arrêter la musique d’ambiance</string>

@@ -43,6 +43,14 @@ const CARD_CLICKS: ActionException = ["consent", "Captain card clicks"];
 /** Operations which are not app settings, with the reason they stay outside the table. */
 // i18n-exempt: coverage reasons, read by the coverage check and its tests, never shown
 export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionException>> = {
+  "inf:forges:make-default": [
+    "credential",
+    "Which of the captain's own GitHub sign-ins is the default; a choice among sign-ins made in Settings, Integrations",
+  ],
+  "inf:forges:repo-account": [
+    "credential",
+    "Which of the captain's own GitHub sign-ins acts for one repository; chosen in Settings, Projects",
+  ],
   "inf:secrets:entry": [
     "credential",
     "The captain's trusted secure entry; never a first mate operation or an agent-authored form",

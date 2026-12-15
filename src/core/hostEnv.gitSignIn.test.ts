@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { ForgeSignInStore } from "./forge";
+import { RepoAccounts } from "./forge/repoAccounts";
 import { configureBundledGit, configureGitSignIn, hostEnv } from "./hostEnv";
 import { resolveBundledGit } from "./workspace/bundledGit";
 
@@ -96,11 +97,11 @@ function setup(signedIn: boolean, port: number) {
   return { home, globalConfig };
 }
 
-function lsRemote(port: number, globalConfig: string, home: string) {
+function lsRemote(port: number, globalConfig: string, home: string, repo = "o/r") {
   return new Promise<{ code: number | null; stderr: string }>((resolve) => {
     const child = execFile(
       "git",
-      ["ls-remote", `https://127.0.0.1:${port}/o/r.git`],
+      ["ls-remote", `https://127.0.0.1:${port}/${repo}.git`],
       {
         cwd: home,
         env: hostEnv({
@@ -166,6 +167,49 @@ describe.each(gits)("$name under the app", ({ bundled }) => {
     expect(result.code).not.toBe(0);
     expect(host.auths).toContain("oauth2:glpat_server_key");
     expect(host.auths.join("\n")).not.toContain("not-the-app");
+  });
+
+  // Issue 585: a person with two GitHub accounts needs each repository to act as the one that owns it.
+  it("answers each repository with its own account on a host with two, and the default for any other", async () => {
+    const host = await challengingHost();
+    const { home, globalConfig } = setup(true, host.port);
+    const store = new ForgeSignInStore(join(home, "forges"));
+    store.write("127.0.0.1/work-account", {
+      token: "gho_work_account",
+      scopes: [],
+      login: "Work-Account",
+      createdAt: 2,
+    });
+    const accounts = new RepoAccounts(store);
+    accounts.set("127.0.0.1", "Acme", "Api", "Work-Account");
+    configureGitSignIn({
+      askpass: ASKPASS,
+      signInDir: store.root,
+      hosts: [`127.0.0.1:${host.port}`],
+      pathHosts: () => [`127.0.0.1:${host.port}`],
+    });
+    await lsRemote(host.port, globalConfig, home, "acme/api");
+    await lsRemote(host.port, globalConfig, home, "o/r");
+    expect(host.auths).toContain("x-access-token:gho_work_account");
+    expect(host.auths).toContain("x-access-token:gho_app_sign_in");
+    expect(host.auths.indexOf("x-access-token:gho_work_account")).toBeLessThan(
+      host.auths.indexOf("x-access-token:gho_app_sign_in"),
+    );
+  });
+
+  it("falls back to the default account when a repository's account was signed out", async () => {
+    const host = await challengingHost();
+    const { home, globalConfig } = setup(true, host.port);
+    const store = new ForgeSignInStore(join(home, "forges"));
+    new RepoAccounts(store).set("127.0.0.1", "o", "r", "gone-account");
+    configureGitSignIn({
+      askpass: ASKPASS,
+      signInDir: store.root,
+      hosts: [`127.0.0.1:${host.port}`],
+      pathHosts: () => [`127.0.0.1:${host.port}`],
+    });
+    await lsRemote(host.port, globalConfig, home);
+    expect(host.auths).toContain("x-access-token:gho_app_sign_in");
   });
 
   it("gives a host with no sign-in here nothing, and fails without waiting on a prompt", async () => {

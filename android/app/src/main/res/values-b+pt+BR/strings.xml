@@ -6159,6 +6159,10 @@
     <string name="settingsFontReading">Fonte de leitura</string>
     <string name="settingsFontReadingDescription">O que a tripulação escreve nos cartões.</string>
     <string name="settingsFontSameAsApp">A mesma do app</string>
+    <string name="settingsForgeAccountSame">%2$s já está conectado ao %1$s. Entre no %1$s no navegador com outra conta e tente de novo.</string>
+    <string name="settingsForgeAccountsLine">%1$s é a conta padrão. Cada repositório age como a conta que pode fazer push nele; mude isso em Ajustes, Projetos.</string>
+    <string name="settingsForgeAddAccount">Adicionar outra conta do %1$s</string>
+    <string name="settingsForgeAddAccountAside">Entre primeiro no %1$s no navegador com a outra conta: a página do código usa a conta em que o navegador está conectado.</string>
     <string name="settingsForgeBrowserGitlabAdd">Adicionar nova aplicação</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID do aplicativo</string>
     <string name="settingsForgeBrowserGitlabConfidential">Confidencial</string>
@@ -6190,6 +6194,9 @@
     <string name="settingsForgeDeviceRole">clona e faz push</string>
     <string name="settingsForgeKeyDataCenterScopes">Dê ao token as permissões Project read e Repository write.</string>
     <string name="settingsForgeKeyNotDataCenter">%1$s não respondeu como o Bitbucket Data Center 8.19 ou mais recente. Confira o endereço.</string>
+    <string name="settingsForgeKeySameAccount">O %1$s já tem uma conexão para essa conta. Crie uma chave com outra conta.</string>
+    <string name="settingsForgeMakeDefault">Tornar padrão</string>
+    <string name="settingsForgeMakeDefaultLabel">Tornar %2$s a conta padrão do %1$s</string>
     <string name="settingsForgeMakeKey">Criar uma chave no %1$s</string>
     <string name="settingsForgeNewCode">Obter um novo código</string>
     <string name="settingsForgeNotSignedIn">sem login no %1$s</string>
@@ -6201,6 +6208,7 @@
     <string name="settingsForgeSignInAgainState">faça login de novo</string>
     <string name="settingsForgeSignInTo">Fazer login no %1$s</string>
     <string name="settingsForgeSignOut">Sair</string>
+    <string name="settingsForgeSignOutAccountLabel">Desconectar %2$s do %1$s</string>
     <string name="settingsForgeSignedIn">com login</string>
     <string name="settingsForgeSignedInChecking">com login · verificando</string>
     <string name="settingsForgeSignedInUnreachable">com login · não foi possível alcançar o %1$s</string>
@@ -6771,6 +6779,9 @@
     <string name="settingsPrivateSitesLead">Sites da rede do seu escritório, da sua casa ou da sua VPN que os navegadores das tarefas podem abrir. A lista vale em todos os seus computadores.</string>
     <string name="settingsPrivateSitesOpen">Site</string>
     <string name="settingsPrivateSitesTitle">Sites privados</string>
+    <string name="settingsProjectsAccountDescription">Pull requests, verificações, git por HTTPS e commits deste repositório agem como esta conta.</string>
+    <string name="settingsProjectsAccountLabel">Conta do GitHub</string>
+    <string name="settingsProjectsAccountTitle">Conta do GitHub</string>
     <string name="settingsProjectsAccounts">Contas</string>
     <string name="settingsProjectsAccountsDescription">As contas em que o trabalho deste projeto pode rodar. Mude o “Usar em” de uma conta em Ajustes → Inteligência.</string>
     <string name="settingsProjectsAccountsLine">Contas: %1$s</string>
@@ -7924,6 +7935,7 @@
     <string name="settleMergingChange">Mesclando %1$s</string>
     <string name="settleMergingChangeAfterTurn">Mesclando %1$s assim que o tripulante terminar o que está fazendo</string>
     <string name="settleProjectAddressChanged">O endereço do projeto mudou. Mostre um novo cartão de mesclagem.</string>
+    <string name="settleProjectNotFoundAsAccount">o projeto não foi encontrado como %1$s - ele pode pertencer a outra conta conectada em Ajustes, Integrações</string>
     <string name="shellAmbientPlay">Reproduzir música ambiente</string>
     <string name="shellAmbientQuiet">Em silêncio enquanto você fala</string>
     <string name="shellAmbientStop">Parar música ambiente</string>

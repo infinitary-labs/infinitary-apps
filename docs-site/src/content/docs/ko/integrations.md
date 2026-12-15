@@ -5,7 +5,7 @@ source:
   "#where-integrations-live":
     "d14ffdb898f6a1da"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "b04272ea2607adcb"
+    "bca873b2dbbc5778"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
@@ -87,6 +87,12 @@ Infinitary가 이 로그인으로 프로젝트를 복제하고 변경을 제안�
 [다른 컴퓨터](/ko/your-other-computers/)를 보세요.
 
 GitHub에서 로그아웃하면 다시 로그인할 때까지 비공개 복제와 끌어오기 요청이 멈춰요.
+
+GitHub 줄 아래의 **다른 GitHub 계정 추가**로 두 번째 계정에 로그인해요.
+코드 페이지는 브라우저가 로그인한 계정을 쓰므로, 먼저 브라우저에서 그 계정으로 GitHub에 로그인하세요.
+계정 하나가 기본 계정이고, **기본으로 설정**으로 어느 계정인지 바꿀 수 있어요.
+각 저장소는 푸시할 수 있는 계정으로 동작해요. 바꾸려면 **설정 → 프로젝트**의 프로젝트 페이지에서 바꾸세요.
+SSH로 하는 git은 계속 당신의 키를 써요.
 
 ## Google: Gmail, Calendar, 드라이브, 문서, 스프레드시트 {#google-gmail-calendar-drive-docs-and-sheets}
 

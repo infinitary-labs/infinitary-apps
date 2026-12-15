@@ -5131,6 +5131,10 @@
 "settingsFontReading" = "Leseschrift";
 "settingsFontReadingDescription" = "Was die Crew auf Karten schreibt.";
 "settingsFontSameAsApp" = "Wie die App-Schrift";
+"settingsForgeAccountSame" = "%2$@ ist bereits bei %1$@ angemeldet. Melden Sie sich im Browser mit einem anderen Konto bei %1$@ an und versuchen Sie es erneut.";
+"settingsForgeAccountsLine" = "%1$@ ist das Standardkonto. Jedes Repository handelt als das Konto, das darin pushen kann; ändern Sie das unter Einstellungen, Projekte.";
+"settingsForgeAddAccount" = "Weiteres %1$@-Konto hinzufügen";
+"settingsForgeAddAccountAside" = "Melden Sie sich zuerst in Ihrem Browser bei %1$@ mit dem anderen Konto an: Die Codeseite verwendet das Konto, mit dem Ihr Browser angemeldet ist.";
 "settingsForgeBrowserGitlabAdd" = "Neue Anwendung hinzufügen";
 "settingsForgeBrowserGitlabApplicationId" = "Anwendungs-ID";
 "settingsForgeBrowserGitlabConfidential" = "Vertraulich";
@@ -5162,6 +5166,9 @@
 "settingsForgeDeviceRole" = "klont und pusht";
 "settingsForgeKeyDataCenterScopes" = "Gib dem Token die Berechtigungen Project read und Repository write.";
 "settingsForgeKeyNotDataCenter" = "%1$@ hat nicht wie Bitbucket Data Center 8.19 oder neuer geantwortet. Prüf die Adresse.";
+"settingsForgeKeySameAccount" = "Für dieses Konto besteht bei %1$@ bereits eine Anmeldung. Erstellen Sie einen Schlüssel mit einem anderen Konto.";
+"settingsForgeMakeDefault" = "Als Standard festlegen";
+"settingsForgeMakeDefaultLabel" = "%2$@ zum Standardkonto für %1$@ machen";
 "settingsForgeMakeKey" = "Einen Schlüssel auf %1$@ erstellen";
 "settingsForgeNewCode" = "Neuen Code holen";
 "settingsForgeNotSignedIn" = "nicht bei %1$@ angemeldet";
@@ -5173,6 +5180,7 @@
 "settingsForgeSignInAgainState" = "erneut anmelden";
 "settingsForgeSignInTo" = "Bei %1$@ anmelden";
 "settingsForgeSignOut" = "Abmelden";
+"settingsForgeSignOutAccountLabel" = "%2$@ von %1$@ abmelden";
 "settingsForgeSignedIn" = "angemeldet";
 "settingsForgeSignedInChecking" = "angemeldet · wird geprüft";
 "settingsForgeSignedInUnreachable" = "angemeldet · %1$@ nicht erreichbar";
@@ -5703,6 +5711,9 @@
 "settingsPrivateSitesLead" = "Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser öffnen dürfen. Die Liste gilt auf all deinen Computern.";
 "settingsPrivateSitesOpen" = "Website";
 "settingsPrivateSitesTitle" = "Private Websites";
+"settingsProjectsAccountDescription" = "Pull Requests, Prüfungen, Git über HTTPS und Commits für dieses Repository handeln als dieses Konto.";
+"settingsProjectsAccountLabel" = "GitHub-Konto";
+"settingsProjectsAccountTitle" = "GitHub-Konto";
 "settingsProjectsAccounts" = "Konten";
 "settingsProjectsAccountsDescription" = "Die Konten, mit denen die Arbeit dieses Projekts laufen darf. „Verwenden für“ eines Kontos änderst du unter Einstellungen → Intelligenz.";
 "settingsProjectsAccountsLine" = "Konten: %1$@";
@@ -6721,6 +6732,7 @@
 "settleMergingChange" = "%1$@ wird zusammengeführt";
 "settleMergingChangeAfterTurn" = "%1$@ wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist";
 "settleProjectAddressChanged" = "Die Projektadresse hat sich geändert. Zeige eine neue Merge-Karte an.";
+"settleProjectNotFoundAsAccount" = "das Projekt wurde als %1$@ nicht gefunden - es gehört vielleicht zu einem anderen Konto, das unter Einstellungen, Integrationen angemeldet ist";
 "shellAmbientPlay" = "Hintergrundmusik abspielen";
 "shellAmbientQuiet" = "Leise, während du sprichst";
 "shellAmbientStop" = "Hintergrundmusik stoppen";

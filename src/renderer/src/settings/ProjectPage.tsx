@@ -60,6 +60,7 @@ import {
   PROJECT_ROW_WORDS,
 } from "./projectsWords";
 import { RemoveProject } from "./RemoveProject";
+import { RepoAccountControl, useRepoAccount } from "./RepoAccount";
 import { RunsOnControl, runsOnDescription } from "./RunsOn";
 import { ROW_GAP, SETTINGS_TOP_PAD_PX, SettingError } from "./settingRows";
 
@@ -574,6 +575,7 @@ function RepositorySettings({
     repo.batch?.ways !== undefined &&
     !keepsCommits(repo.batch.ways);
   const autonomyLabel = repo.autonomy ? AUTONOMY_WORDS.putsInItself : AUTONOMY_WORDS.asksFirst;
+  const repoAccount = useRepoAccount(repo);
   const changes = (
     <>
       {!personal && <FileSettingsWaiting repo={repo} />}
@@ -779,6 +781,13 @@ function RepositorySettings({
       />
       {!personal && repo.host && hasChangeRequests(repo.host.kind) && (
         <ContributorDisclosure repo={repo} onPatch={onPatch} />
+      )}
+      {!personal && repoAccount && (
+        <PolicyRow
+          title={m.settingsProjectsAccountTitle()}
+          description={m.settingsProjectsAccountDescription()}
+          control={<RepoAccountControl account={repoAccount} />}
+        />
       )}
     </>
   );

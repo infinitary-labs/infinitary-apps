@@ -292,8 +292,11 @@ export function startHomeCrew({
       if (isFolderRepair(facts) && facts.started_in === cwd) return resolveCommitName(cwd);
       // At first open the record holds no branch name yet; the task id finds the marked branch.
       const branch = task?.branch;
-      return sessionCommitName(cwd, branch ? { branch } : { taskId }, (host) =>
-        forgeSignIns.commitIdentity(host),
+      return sessionCommitName(cwd, branch ? { branch } : { taskId }, (host, repo) =>
+        forgeSignIns.commitIdentity(
+          host,
+          repo ? forgeSignIns.repoAccounts.get(host, repo.owner, repo.name) : undefined,
+        ),
       );
     },
     mergeDecision: {

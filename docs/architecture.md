@@ -873,7 +873,7 @@ The app's own sign-in to the host a project lives on - GitHub, for now - is a SI
   `INFINITARY_GITHUB_OAUTH_URL` and `INFINITARY_GITHUB_API_URL` point it at a local stub in dev and e2e only.
 - **The store.**
   `userData/forges/<host>/sign-in.json`, 0700 directory, 0600 file (`src/core/forge/signIns.ts`).
-  One per host.
+  One default per host; a GitHub host may hold other accounts beside it in `accounts/<login>/`, each repository acting as one of them (`docs/forge.md`, "Several accounts on a host").
   Signing out deletes the directory; an OAuth App with no secret cannot revoke from the app, so the person revokes on GitHub's own page.
 - **GitHub CLI's sign-in.**
   A GitHub host may instead sign in through the person's own GitHub CLI, for an organization that blocks third-party OAuth apps: the file then names the way (`cli`) and the program's path, never a token, and `ForgeSignIns.token` and the git helper ask the program at the moment a sign-in is needed (`docs/forge.md`, "GitHub CLI's sign-in").

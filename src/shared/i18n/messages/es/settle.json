@@ -34,5 +34,6 @@
   "settleMergingAfterTurn": "Fusionando cuando su tripulante termine lo que está haciendo",
   "settleMergingChange": "Fusionando {change}",
   "settleMergingChangeAfterTurn": "Fusionando {change} cuando su tripulante termine lo que está haciendo",
-  "settleProjectAddressChanged": "La dirección del proyecto cambió. Muestra una nueva tarjeta de fusión."
+  "settleProjectAddressChanged": "La dirección del proyecto cambió. Muestra una nueva tarjeta de fusión.",
+  "settleProjectNotFoundAsAccount": "no se encontró el proyecto como {login} - puede pertenecer a otra cuenta con sesión iniciada en Configuración, Integraciones"
 }

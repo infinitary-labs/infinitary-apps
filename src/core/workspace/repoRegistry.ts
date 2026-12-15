@@ -1332,6 +1332,17 @@ export class RepoRegistry {
     return { id: projectId, name, was: project.name };
   }
 
+  private accountForClone:
+    | ((origin: string) => Promise<{ host: string; login: string } | undefined>)
+    | undefined;
+
+  /** Where a clone learns which account of its host acts for it, once the forges are up. */
+  chooseCloneAccount(
+    choose: (origin: string) => Promise<{ host: string; login: string } | undefined>,
+  ): void {
+    this.accountForClone = choose;
+  }
+
   private async clone(
     originRaw: string,
     name: string | undefined,
@@ -1367,7 +1378,14 @@ export class RepoRegistry {
     }
     const repoName = this.uniqueName(name ?? nameFromOrigin(origin), parent);
     const target = join(parent, repoName);
-    const cloned = await cloneProject(origin, target, { bare: false, timeoutMs: CLONE_TIMEOUT_MS });
+    // The account that acts for this repository is chosen before git asks for it (`HomeForges.prepareClone`).
+    const account = await this.accountForClone?.(origin);
+    const cloned = await cloneProject(origin, target, {
+      bare: false,
+      timeoutMs: CLONE_TIMEOUT_MS,
+    }).catch((caught: unknown) => {
+      throw account ? namingAccount(caught, account) : caught;
+    });
     this.linkFromFleetRoot(parent, repoName);
     // An empty remote's answer here: seed it like init so task worktrees can branch.
     const createdInitialCommit = cloned.empty && (await this.ensureInitialCommit(target));
@@ -1724,4 +1742,18 @@ function sameOrInside(path: string, parent: string): boolean {
 function nameFromOrigin(origin: string): string {
   const tail = origin.replace(/\/+$/, "").split(/[/:]/).at(-1) ?? "repo";
   return tail.replace(/\.git$/, "");
+}
+
+/**
+ * A clone the host answered "Repository not found" says which account it
+ * tried: a private repository of another account reads as not found, and
+ * the person needs to know it may be theirs on another sign-in
+ * (`plainProblem`, issue 585).
+ */
+function namingAccount(caught: unknown, account: { host: string; login: string }): unknown {
+  if (!(caught instanceof Error) || !/Repository not found/.test(caught.message)) return caught;
+  return new Error(
+    `${caught.message}\nInfinitary tried as the account ${account.login} on ${account.host}.`,
+    { cause: caught },
+  );
 }

@@ -50,6 +50,8 @@ export type ForgeLocation = {
   dir: string;
   /** A verified fork that supplies task branches while requests target this location. */
   source?: { id: number; fullName: string };
+  /** Which of the host's signed-in accounts acts, when a caller names one; else the repository's saved account. */
+  account?: string;
 };
 
 export type ForgeChange = {

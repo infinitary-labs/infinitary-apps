@@ -206,6 +206,12 @@ export type GitSignInEnv = {
   askpass: string;
   signInDir: string;
   hosts: readonly string[] | (() => readonly string[]);
+  /**
+   * The hosts with two or more accounts: git then sends each repository's
+   * path to the helper (`useHttpPath`), which answers that repository's
+   * account (`repo-accounts`, `resources/git-askpass`).
+   */
+  pathHosts?: () => readonly string[];
 };
 
 let gitSignIn: GitSignInEnv | undefined;
@@ -221,11 +227,22 @@ export function gitHelperResetParameters(): string[] {
   return hosts.map((host) => `'credential.https://${host}.helper='`);
 }
 
+/** The `GIT_CONFIG_PARAMETERS` entries that make git hand the helper the repository's path. */
+export function gitHttpPathParameters(): string[] {
+  return (gitSignIn?.pathHosts?.() ?? []).map(
+    (host) => `'credential.https://${host}.useHttpPath=true'`,
+  );
+}
+
 /** The git half of every child's environment (see `configureGitSignIn`). */
 export function gitSignInEnv(): NodeJS.ProcessEnv {
   if (!gitSignIn) return {};
   const inherited = process.env.GIT_CONFIG_PARAMETERS?.trim();
-  const parameters = [...(inherited ? [inherited] : []), ...gitHelperResetParameters()];
+  const parameters = [
+    ...(inherited ? [inherited] : []),
+    ...gitHelperResetParameters(),
+    ...gitHttpPathParameters(),
+  ];
   return {
     GIT_TERMINAL_PROMPT: "0",
     GIT_ASKPASS: gitSignIn.askpass,

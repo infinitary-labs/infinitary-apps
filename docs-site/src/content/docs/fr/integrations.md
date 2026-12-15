@@ -5,7 +5,7 @@ source:
   "#where-integrations-live":
     "d14ffdb898f6a1da"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "b04272ea2607adcb"
+    "bca873b2dbbc5778"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
@@ -87,6 +87,12 @@ Si un autre ordinateur exécute du travail pour vous, il a son propre groupe ici
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 
 Se déconnecter de GitHub arrête les clonages privés et les demandes de tirage jusqu’à ce que vous vous reconnectiez.
+
+Sous une ligne GitHub, **Ajouter un autre compte GitHub** connecte un second compte.
+Connectez-vous d’abord à GitHub dans votre navigateur avec ce compte, car la page du code utilise le compte auquel votre navigateur est connecté.
+Un compte est le compte par défaut, et **Définir par défaut** change lequel.
+Chaque dépôt agit avec le compte qui peut y pousser ; modifiez-le sur la page du projet, dans **Réglages → Projets**.
+Git en SSH continue d’utiliser vos propres clés.
 
 ## Google : Gmail, Agenda, Drive, Docs et Sheets {#google-gmail-calendar-drive-docs-and-sheets}
 

@@ -5131,6 +5131,10 @@
 "settingsFontReading" = "Fonte de leitura";
 "settingsFontReadingDescription" = "O que a tripulação escreve nos cartões.";
 "settingsFontSameAsApp" = "A mesma do app";
+"settingsForgeAccountSame" = "%2$@ já está conectado ao %1$@. Entre no %1$@ no navegador com outra conta e tente de novo.";
+"settingsForgeAccountsLine" = "%1$@ é a conta padrão. Cada repositório age como a conta que pode fazer push nele; mude isso em Ajustes, Projetos.";
+"settingsForgeAddAccount" = "Adicionar outra conta do %1$@";
+"settingsForgeAddAccountAside" = "Entre primeiro no %1$@ no navegador com a outra conta: a página do código usa a conta em que o navegador está conectado.";
 "settingsForgeBrowserGitlabAdd" = "Adicionar nova aplicação";
 "settingsForgeBrowserGitlabApplicationId" = "ID do aplicativo";
 "settingsForgeBrowserGitlabConfidential" = "Confidencial";
@@ -5162,6 +5166,9 @@
 "settingsForgeDeviceRole" = "clona e faz push";
 "settingsForgeKeyDataCenterScopes" = "Dê ao token as permissões Project read e Repository write.";
 "settingsForgeKeyNotDataCenter" = "%1$@ não respondeu como o Bitbucket Data Center 8.19 ou mais recente. Confira o endereço.";
+"settingsForgeKeySameAccount" = "O %1$@ já tem uma conexão para essa conta. Crie uma chave com outra conta.";
+"settingsForgeMakeDefault" = "Tornar padrão";
+"settingsForgeMakeDefaultLabel" = "Tornar %2$@ a conta padrão do %1$@";
 "settingsForgeMakeKey" = "Criar uma chave no %1$@";
 "settingsForgeNewCode" = "Obter um novo código";
 "settingsForgeNotSignedIn" = "sem login no %1$@";
@@ -5173,6 +5180,7 @@
 "settingsForgeSignInAgainState" = "faça login de novo";
 "settingsForgeSignInTo" = "Fazer login no %1$@";
 "settingsForgeSignOut" = "Sair";
+"settingsForgeSignOutAccountLabel" = "Desconectar %2$@ do %1$@";
 "settingsForgeSignedIn" = "com login";
 "settingsForgeSignedInChecking" = "com login · verificando";
 "settingsForgeSignedInUnreachable" = "com login · não foi possível alcançar o %1$@";
@@ -5703,6 +5711,9 @@
 "settingsPrivateSitesLead" = "Sites da rede do seu escritório, da sua casa ou da sua VPN que os navegadores das tarefas podem abrir. A lista vale em todos os seus computadores.";
 "settingsPrivateSitesOpen" = "Site";
 "settingsPrivateSitesTitle" = "Sites privados";
+"settingsProjectsAccountDescription" = "Pull requests, verificações, git por HTTPS e commits deste repositório agem como esta conta.";
+"settingsProjectsAccountLabel" = "Conta do GitHub";
+"settingsProjectsAccountTitle" = "Conta do GitHub";
 "settingsProjectsAccounts" = "Contas";
 "settingsProjectsAccountsDescription" = "As contas em que o trabalho deste projeto pode rodar. Mude o “Usar em” de uma conta em Ajustes → Inteligência.";
 "settingsProjectsAccountsLine" = "Contas: %1$@";
@@ -6721,6 +6732,7 @@
 "settleMergingChange" = "Mesclando %1$@";
 "settleMergingChangeAfterTurn" = "Mesclando %1$@ assim que o tripulante terminar o que está fazendo";
 "settleProjectAddressChanged" = "O endereço do projeto mudou. Mostre um novo cartão de mesclagem.";
+"settleProjectNotFoundAsAccount" = "o projeto não foi encontrado como %1$@ - ele pode pertencer a outra conta conectada em Ajustes, Integrações";
 "shellAmbientPlay" = "Reproduzir música ambiente";
 "shellAmbientQuiet" = "Em silêncio enquanto você fala";
 "shellAmbientStop" = "Parar música ambiente";

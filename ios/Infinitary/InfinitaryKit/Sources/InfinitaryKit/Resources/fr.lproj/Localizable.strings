@@ -5131,6 +5131,10 @@
 "settingsFontReading" = "Police de lecture";
 "settingsFontReadingDescription" = "Ce que l’équipage écrit sur les cartes.";
 "settingsFontSameAsApp" = "Comme la police de l’app";
+"settingsForgeAccountSame" = "%2$@ est déjà connecté à %1$@. Connectez-vous à %1$@ dans votre navigateur avec un autre compte, puis réessayez.";
+"settingsForgeAccountsLine" = "%1$@ est le compte par défaut. Chaque dépôt agit avec le compte qui peut y pousser ; modifiez-le dans Réglages, Projets.";
+"settingsForgeAddAccount" = "Ajouter un autre compte %1$@";
+"settingsForgeAddAccountAside" = "Connectez-vous d’abord à %1$@ dans votre navigateur avec l’autre compte : la page du code utilise le compte auquel votre navigateur est connecté.";
 "settingsForgeBrowserGitlabAdd" = "Ajouter une nouvelle application";
 "settingsForgeBrowserGitlabApplicationId" = "ID de l’application";
 "settingsForgeBrowserGitlabConfidential" = "Confidentiel";
@@ -5162,6 +5166,9 @@
 "settingsForgeDeviceRole" = "clone et pousse";
 "settingsForgeKeyDataCenterScopes" = "Donnez au jeton les autorisations Project read et Repository write.";
 "settingsForgeKeyNotDataCenter" = "%1$@ n’a pas répondu comme Bitbucket Data Center 8.19 ou plus récent. Vérifiez l’adresse.";
+"settingsForgeKeySameAccount" = "%1$@ a déjà une connexion pour ce compte. Créez une clé avec un autre compte.";
+"settingsForgeMakeDefault" = "Définir par défaut";
+"settingsForgeMakeDefaultLabel" = "Faire de %2$@ le compte %1$@ par défaut";
 "settingsForgeMakeKey" = "Créer une clé sur %1$@";
 "settingsForgeNewCode" = "Obtenir un nouveau code";
 "settingsForgeNotSignedIn" = "non connecté à %1$@";
@@ -5173,6 +5180,7 @@
 "settingsForgeSignInAgainState" = "à reconnecter";
 "settingsForgeSignInTo" = "Se connecter à %1$@";
 "settingsForgeSignOut" = "Se déconnecter";
+"settingsForgeSignOutAccountLabel" = "Déconnecter %2$@ de %1$@";
 "settingsForgeSignedIn" = "connecté";
 "settingsForgeSignedInChecking" = "connecté · vérification";
 "settingsForgeSignedInUnreachable" = "connecté · impossible de joindre %1$@";
@@ -5703,6 +5711,9 @@
 "settingsPrivateSitesLead" = "Les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches peuvent ouvrir. La liste s’applique à tous vos ordinateurs.";
 "settingsPrivateSitesOpen" = "Site";
 "settingsPrivateSitesTitle" = "Sites privés";
+"settingsProjectsAccountDescription" = "Les pull requests, les vérifications, git en HTTPS et les commits de ce dépôt agissent avec ce compte.";
+"settingsProjectsAccountLabel" = "Compte GitHub";
+"settingsProjectsAccountTitle" = "Compte GitHub";
 "settingsProjectsAccounts" = "Comptes";
 "settingsProjectsAccountsDescription" = "Les comptes sur lesquels le travail de ce projet peut tourner. Modifiez le réglage « Utiliser pour » d’un compte dans Réglages → Intelligence.";
 "settingsProjectsAccountsLine" = "Comptes : %1$@";
@@ -6721,6 +6732,7 @@
 "settleMergingChange" = "Fusion de %1$@";
 "settleMergingChangeAfterTurn" = "Fusion de %1$@ dès que son équipier aura fini ce qu’il fait";
 "settleProjectAddressChanged" = "L’adresse du projet a changé. Affichez une nouvelle carte de fusion.";
+"settleProjectNotFoundAsAccount" = "le projet est introuvable en tant que %1$@ - il appartient peut-être à un autre compte connecté dans Réglages, Intégrations";
 "shellAmbientPlay" = "Lire la musique d’ambiance";
 "shellAmbientQuiet" = "En silence pendant que vous parlez";
 "shellAmbientStop" = "Arrêter la musique d’ambiance";

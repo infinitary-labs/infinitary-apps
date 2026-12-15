@@ -5,7 +5,7 @@ source:
   "#where-integrations-live":
     "d14ffdb898f6a1da"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "b04272ea2607adcb"
+    "bca873b2dbbc5778"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
@@ -87,6 +87,12 @@ Si otra computadora hace trabajo para ti, tiene aquí su propio grupo, con su pr
 Consulta [Tus otras computadoras](/es/your-other-computers/).
 
 Cerrar sesión en GitHub detiene los clones privados y las solicitudes de incorporación de cambios hasta que vuelvas a iniciar sesión.
+
+Bajo una fila de GitHub, **Añadir otra cuenta de GitHub** inicia sesión con una segunda cuenta.
+Inicia sesión primero en GitHub en tu navegador con esa cuenta, porque la página del código usa la cuenta con la que tu navegador ha iniciado sesión.
+Una cuenta es la predeterminada, y **Hacer predeterminada** cambia cuál.
+Cada repositorio actúa como la cuenta que puede hacer push en él; cámbialo en la página del proyecto, en **Configuración → Proyectos**.
+Git por SSH sigue usando tus propias claves.
 
 ## Google: Gmail, Calendar, Drive, Documentos y Hojas de cálculo {#google-gmail-calendar-drive-docs-and-sheets}
 

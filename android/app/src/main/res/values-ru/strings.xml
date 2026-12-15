@@ -6364,6 +6364,10 @@
     <string name="settingsFontReading">Шрифт для чтения</string>
     <string name="settingsFontReadingDescription">То, что экипаж пишет в карточках.</string>
     <string name="settingsFontSameAsApp">Как шрифт приложения</string>
+    <string name="settingsForgeAccountSame">%2$s уже выполнен вход в %1$s. Войдите в %1$s в браузере под другим аккаунтом и повторите попытку.</string>
+    <string name="settingsForgeAccountsLine">%1$s — аккаунт по умолчанию. Каждый репозиторий работает от аккаунта, который может в него отправлять изменения; это меняется в Настройках, Проекты.</string>
+    <string name="settingsForgeAddAccount">Добавить ещё один аккаунт %1$s</string>
+    <string name="settingsForgeAddAccountAside">Сначала войдите в %1$s в браузере под другим аккаунтом: страница с кодом использует аккаунт, под которым вошёл ваш браузер.</string>
     <string name="settingsForgeBrowserGitlabAdd">Добавить новое приложение</string>
     <string name="settingsForgeBrowserGitlabApplicationId">ID приложения</string>
     <string name="settingsForgeBrowserGitlabConfidential">Конфиденциально</string>
@@ -6395,6 +6399,9 @@
     <string name="settingsForgeDeviceRole">клонирует и отправляет</string>
     <string name="settingsForgeKeyDataCenterScopes">Дайте токену права «Project read» и «Repository write».</string>
     <string name="settingsForgeKeyNotDataCenter">Сервер %1$s ответил не так, как Bitbucket Data Center 8.19 или новее. Проверьте адрес.</string>
+    <string name="settingsForgeKeySameAccount">Для этого аккаунта в %1$s вход уже выполнен. Создайте ключ под другим аккаунтом.</string>
+    <string name="settingsForgeMakeDefault">Сделать основным</string>
+    <string name="settingsForgeMakeDefaultLabel">Сделать %2$s основным аккаунтом %1$s</string>
     <string name="settingsForgeMakeKey">Создать ключ на %1$s</string>
     <string name="settingsForgeNewCode">Получить новый код</string>
     <string name="settingsForgeNotSignedIn">вход в %1$s не выполнен</string>
@@ -6406,6 +6413,7 @@
     <string name="settingsForgeSignInAgainState">нужно войти снова</string>
     <string name="settingsForgeSignInTo">Войти в %1$s</string>
     <string name="settingsForgeSignOut">Выйти</string>
+    <string name="settingsForgeSignOutAccountLabel">Выйти из %1$s как %2$s</string>
     <string name="settingsForgeSignedIn">вход выполнен</string>
     <string name="settingsForgeSignedInChecking">вход выполнен · проверка</string>
     <string name="settingsForgeSignedInUnreachable">вход выполнен · не удалось связаться с %1$s</string>
@@ -6984,6 +6992,9 @@
     <string name="settingsPrivateSitesLead">Сайты в вашей офисной, домашней сети или в сети VPN, которые могут открывать браузеры задач. Список действует на всех ваших компьютерах.</string>
     <string name="settingsPrivateSitesOpen">Сайт</string>
     <string name="settingsPrivateSitesTitle">Частные сайты</string>
+    <string name="settingsProjectsAccountDescription">Pull request, проверки, git по HTTPS и коммиты этого репозитория работают от этого аккаунта.</string>
+    <string name="settingsProjectsAccountLabel">Аккаунт GitHub</string>
+    <string name="settingsProjectsAccountTitle">Аккаунт GitHub</string>
     <string name="settingsProjectsAccounts">Аккаунты</string>
     <string name="settingsProjectsAccountsDescription">Аккаунты, на которых может выполняться работа этого проекта. Изменить «Использовать в» для аккаунта можно в разделе «Настройки → Интеллект».</string>
     <string name="settingsProjectsAccountsLine">Аккаунты: %1$s</string>
@@ -8164,6 +8175,7 @@
     <string name="settleMergingChange">Идёт слияние %1$s</string>
     <string name="settleMergingChangeAfterTurn">Слияние %1$s выполнится, когда член экипажа закончит текущую работу</string>
     <string name="settleProjectAddressChanged">Адрес проекта изменился. Покажите новую карточку слияния.</string>
+    <string name="settleProjectNotFoundAsAccount">проект не найден под аккаунтом %1$s - возможно, он принадлежит другому аккаунту, в который выполнен вход в Настройки, Интеграции</string>
     <string name="shellAmbientPlay">Включить фоновую музыку</string>
     <string name="shellAmbientQuiet">Тише, пока вы говорите</string>
     <string name="shellAmbientStop">Выключить фоновую музыку</string>

@@ -126,6 +126,7 @@ export const integrationLines = {
     channels: [
       "inf:integrations:sign-in",
       "inf:forges:sign-in",
+      "inf:forges:add-account",
       "inf:forges:sign-in-key",
       "inf:forges:sign-in-browser",
       "inf:forges:sign-in-cli",

@@ -91,6 +91,8 @@ export const forgeSignInViewSchema = z
     server: forgeServerViewSchema.optional(),
     /** The sign-in is GitHub CLI's, asked each time it is needed; absent for the app's own. */
     way: z.enum(["cli"]).optional(),
+    /** Another account on a host that has a default one; absent on the default's row. */
+    extra: z.literal(true).optional(),
   })
   .strict();
 export type ForgeSignInView = z.infer<typeof forgeSignInViewSchema>;
@@ -116,6 +118,8 @@ export const forgeSignInFlowSchema = z
     userCode: z.string().min(1).max(32),
     verificationUri: z.string().url(),
     expiresAt: z.number().int().nonnegative(),
+    /** The code adds another account to the host instead of replacing its sign-in. */
+    add: z.literal(true).optional(),
   })
   .strict();
 export type ForgeSignInFlow = z.infer<typeof forgeSignInFlowSchema>;
@@ -152,6 +156,10 @@ export const forgeSignInEndSchema = z
     end: z.enum(["expired", "failed"]),
     /** Why a browser sign-in could not start, as the host answered; absent when it gave no reason. */
     problem: forgeStartProblemSchema.optional(),
+    /** The login that was already signed in here, when a second sign-in came back as the same account. */
+    already: z.string().max(100).optional(),
+    /** The sign-in that ended was adding another account. */
+    add: z.literal(true).optional(),
   })
   .strict();
 export type ForgeSignInEnd = z.infer<typeof forgeSignInEndSchema>;
@@ -166,6 +174,8 @@ export const forgesViewSchema = z
     ended: forgeSignInEndSchema.nullable(),
     /** GitHub CLI is installed on this computer, so a GitHub host can sign in through it. */
     githubCli: z.boolean().optional(),
+    /** Per host with two or more accounts: each repository's account by its lower-case `owner/name`. */
+    repoAccounts: z.record(z.string(), z.record(z.string(), z.string().max(100))).optional(),
   })
   .strict();
 export type ForgesView = z.infer<typeof forgesViewSchema>;
@@ -202,6 +212,8 @@ export const forgeKeySignInSchema = z
     kind: z.string().min(1).max(32),
     address: z.string().min(1).max(2000),
     key: z.string().min(1).max(1024),
+    /** The key adds another account to a host that has one, instead of replacing its sign-in. */
+    add: z.literal(true).optional(),
   })
   .strict();
 export type ForgeKeySignIn = z.infer<typeof forgeKeySignInSchema>;
@@ -276,6 +288,7 @@ export const forgeKeyProblemSchema = z.enum([
   "refused",
   "unreachable",
   "not-server",
+  "same-account",
 ]);
 export type ForgeKeyProblem = z.infer<typeof forgeKeyProblemSchema>;
 
@@ -447,6 +460,8 @@ export function forgeKeyProblemText(
       return `${where} did not accept that key. Make a new one and try again.`;
     case "unreachable":
       return `Could not reach ${where}. Check the address and your connection.`;
+    case "same-account":
+      return m.settingsForgeKeySameAccount({ host: where });
     case "not-server":
       if (host && serverFactsAt(server.kind, host))
         return m.settingsForgeKeyNotDataCenter({ host });

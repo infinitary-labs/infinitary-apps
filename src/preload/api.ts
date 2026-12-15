@@ -981,14 +981,22 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
           ? invoke("inf:forges:sign-in-cli", address, deviceId)
           : invoke("inf:forges:sign-in-cli", address),
       cancel: (deviceId) => invoke("inf:forges:cancel", ...optionalTail(deviceId)),
-      setCommitIdentity: (host, identity, revision, deviceId) =>
-        deviceId
-          ? invoke("inf:forges:commit-identity", host, identity, revision, deviceId)
-          : invoke("inf:forges:commit-identity", host, identity, revision),
-      signOut: (host, deviceId) =>
-        deviceId
-          ? invoke("inf:forges:sign-out", host, deviceId)
-          : invoke("inf:forges:sign-out", host),
+      setCommitIdentity: (host, identity, revision, deviceId, login) =>
+        login
+          ? invoke("inf:forges:commit-identity", host, identity, revision, deviceId, login)
+          : deviceId
+            ? invoke("inf:forges:commit-identity", host, identity, revision, deviceId)
+            : invoke("inf:forges:commit-identity", host, identity, revision),
+      signOut: (host, deviceId, login) =>
+        login
+          ? invoke("inf:forges:sign-out", host, deviceId, login)
+          : deviceId
+            ? invoke("inf:forges:sign-out", host, deviceId)
+            : invoke("inf:forges:sign-out", host),
+      addAccount: (host) => invoke("inf:forges:add-account", host),
+      makeDefault: (host, login) => invoke("inf:forges:make-default", host, login),
+      setRepoAccount: (host, fullName, login) =>
+        invoke("inf:forges:repo-account", host, fullName, login),
       changes: () => invoke("inf:forges:changes"),
       onChange: (listener) => subscribe("inf:forges", listener),
     },

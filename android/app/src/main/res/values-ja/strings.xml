@@ -5749,6 +5749,10 @@
     <string name="settingsFontReading">読むためのフォント</string>
     <string name="settingsFontReadingDescription">乗組員がカードに書く文章です。</string>
     <string name="settingsFontSameAsApp">アプリのフォントと同じ</string>
+    <string name="settingsForgeAccountSame">%2$s はすでに%1$sにサインインしています。ブラウザで別のアカウントとして%1$sにサインインしてから、もう一度お試しください。</string>
+    <string name="settingsForgeAccountsLine">%1$s が既定のアカウントです。各リポジトリは、プッシュできるアカウントとして動作します。変更は設定のプロジェクトで行えます。</string>
+    <string name="settingsForgeAddAccount">別の%1$sアカウントを追加</string>
+    <string name="settingsForgeAddAccountAside">先にブラウザで、追加したいアカウントとして%1$sにサインインしてください。コードのページは、ブラウザがサインインしているアカウントを使います。</string>
     <string name="settingsForgeBrowserGitlabAdd">新しいアプリケーションを追加</string>
     <string name="settingsForgeBrowserGitlabApplicationId">アプリケーションID</string>
     <string name="settingsForgeBrowserGitlabConfidential">機密</string>
@@ -5780,6 +5784,9 @@
     <string name="settingsForgeDeviceRole">クローンしてプッシュ</string>
     <string name="settingsForgeKeyDataCenterScopes">トークンに Project read と Repository write の権限を付与します。</string>
     <string name="settingsForgeKeyNotDataCenter">%1$s は Bitbucket Data Center 8.19 以降として応答しませんでした。アドレスを確認してください。</string>
+    <string name="settingsForgeKeySameAccount">%1$s にはそのアカウントのサインインがすでにあります。別のアカウントでキーを作成してください。</string>
+    <string name="settingsForgeMakeDefault">既定にする</string>
+    <string name="settingsForgeMakeDefaultLabel">%2$s を%1$sの既定のアカウントにする</string>
     <string name="settingsForgeMakeKey">%1$s でキーを作成</string>
     <string name="settingsForgeNewCode">新しいコードを取得</string>
     <string name="settingsForgeNotSignedIn">%1$s にサインインしていません</string>
@@ -5791,6 +5798,7 @@
     <string name="settingsForgeSignInAgainState">再サインインが必要</string>
     <string name="settingsForgeSignInTo">%1$s にサインイン</string>
     <string name="settingsForgeSignOut">サインアウト</string>
+    <string name="settingsForgeSignOutAccountLabel">%2$s を%1$sからサインアウト</string>
     <string name="settingsForgeSignedIn">サインイン済み</string>
     <string name="settingsForgeSignedInChecking">サインイン済み · 確認中</string>
     <string name="settingsForgeSignedInUnreachable">サインイン済み · %1$s に接続できませんでした</string>
@@ -6345,6 +6353,9 @@
     <string name="settingsPrivateSitesLead">タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。この一覧はすべてのコンピューターに適用されます。</string>
     <string name="settingsPrivateSitesOpen">サイト</string>
     <string name="settingsPrivateSitesTitle">プライベートサイト</string>
+    <string name="settingsProjectsAccountDescription">このリポジトリのプルリクエスト、チェック、HTTPS経由のgit、コミットは、このアカウントとして動作します。</string>
+    <string name="settingsProjectsAccountLabel">GitHubアカウント</string>
+    <string name="settingsProjectsAccountTitle">GitHubアカウント</string>
     <string name="settingsProjectsAccounts">アカウント</string>
     <string name="settingsProjectsAccountsDescription">このプロジェクトの作業に使えるアカウントです。アカウントの使用先は 設定 → インテリジェンス で変更します。</string>
     <string name="settingsProjectsAccountsLine">アカウント: %1$s</string>
@@ -7444,6 +7455,7 @@
     <string name="settleMergingChange">%1$s をマージ中</string>
     <string name="settleMergingChangeAfterTurn">担当の乗組員が今の作業を終えたら %1$s をマージします</string>
     <string name="settleProjectAddressChanged">プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。</string>
+    <string name="settleProjectNotFoundAsAccount">%1$s としてはプロジェクトが見つかりませんでした - 設定の連携でサインインしている別のアカウントのものかもしれません</string>
     <string name="shellAmbientPlay">環境音楽を再生</string>
     <string name="shellAmbientQuiet">話している間は消音</string>
     <string name="shellAmbientStop">環境音楽を停止</string>

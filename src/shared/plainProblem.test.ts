@@ -88,6 +88,11 @@ describe("plainProblem", () => {
         "remote: Repository not found.\nfatal: repository 'https://github.com/o/r.git/' not found",
         missing,
       ],
+      // Issue 585: a clone the app ran as a named account says which one.
+      [
+        "remote: Repository not found.\nfatal: repository 'https://github.com/o/r.git/' not found\nInfinitary tried as the account work-account on github.com.",
+        "the project could not be found as work-account - it may belong to another account signed in under Settings, Integrations",
+      ],
       ["GraphQL: Could not resolve to a Repository with the name 'o/r'. (repository)", missing],
       [
         "fatal: unable to access 'https://github.com/o/r.git/': Could not resolve host: github.com",

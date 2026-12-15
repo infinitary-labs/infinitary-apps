@@ -6774,6 +6774,10 @@
     <string name="settingsFontReading">خط القراءة</string>
     <string name="settingsFontReadingDescription">ما يكتبه الطاقم على البطاقات.</string>
     <string name="settingsFontSameAsApp">مثل خط التطبيق</string>
+    <string name="settingsForgeAccountSame">%2$s مسجَّل الدخول بالفعل إلى %1$s. سجّل الدخول إلى %1$s في المتصفح بحساب مختلف ثم حاول مرة أخرى.</string>
+    <string name="settingsForgeAccountsLine">%1$s هو الحساب الافتراضي. يعمل كل مستودع بالحساب القادر على الدفع إليه؛ غيّر ذلك في الإعدادات، المشاريع.</string>
+    <string name="settingsForgeAddAccount">إضافة حساب %1$s آخر</string>
+    <string name="settingsForgeAddAccountAside">سجّل الدخول أولًا إلى %1$s في متصفحك بالحساب الآخر: تستخدم صفحة الرمز الحساب الذي سجّل متصفحك الدخول به.</string>
     <string name="settingsForgeBrowserGitlabAdd">إضافة تطبيق جديد</string>
     <string name="settingsForgeBrowserGitlabApplicationId">معرّف التطبيق</string>
     <string name="settingsForgeBrowserGitlabConfidential">سري</string>
@@ -6805,6 +6809,9 @@
     <string name="settingsForgeDeviceRole">يستنسخ ويدفع</string>
     <string name="settingsForgeKeyDataCenterScopes">امنح الرمز صلاحيتي Project read وRepository write.</string>
     <string name="settingsForgeKeyNotDataCenter">لم يستجب %1$s كما يستجيب Bitbucket Data Center 8.19 أو أحدث. تحقّق من العنوان.</string>
+    <string name="settingsForgeKeySameAccount">لدى %1$s تسجيل دخول لهذا الحساب بالفعل. أنشئ مفتاحًا بحساب مختلف.</string>
+    <string name="settingsForgeMakeDefault">اجعله الافتراضي</string>
+    <string name="settingsForgeMakeDefaultLabel">اجعل %2$s حساب %1$s الافتراضي</string>
     <string name="settingsForgeMakeKey">إنشاء مفتاح على %1$s</string>
     <string name="settingsForgeNewCode">الحصول على رمز جديد</string>
     <string name="settingsForgeNotSignedIn">غير مسجّل الدخول إلى %1$s</string>
@@ -6816,6 +6823,7 @@
     <string name="settingsForgeSignInAgainState">سجّل الدخول مجددًا</string>
     <string name="settingsForgeSignInTo">تسجيل الدخول إلى %1$s</string>
     <string name="settingsForgeSignOut">تسجيل الخروج</string>
+    <string name="settingsForgeSignOutAccountLabel">تسجيل خروج %2$s من %1$s</string>
     <string name="settingsForgeSignedIn">مسجّل الدخول</string>
     <string name="settingsForgeSignedInChecking">مسجّل الدخول · جارٍ التحقق</string>
     <string name="settingsForgeSignedInUnreachable">مسجّل الدخول · تعذّر الوصول إلى %1$s</string>
@@ -7410,6 +7418,9 @@
     <string name="settingsPrivateSitesLead">مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام فتحها. تنطبق القائمة على كل حواسيبك.</string>
     <string name="settingsPrivateSitesOpen">موقع</string>
     <string name="settingsPrivateSitesTitle">المواقع الخاصة</string>
+    <string name="settingsProjectsAccountDescription">تعمل طلبات السحب والفحوص وgit عبر HTTPS وعمليات الإيداع لهذا المستودع بهذا الحساب.</string>
+    <string name="settingsProjectsAccountLabel">حساب GitHub</string>
+    <string name="settingsProjectsAccountTitle">حساب GitHub</string>
     <string name="settingsProjectsAccounts">الحسابات</string>
     <string name="settingsProjectsAccountsDescription">الحسابات التي يمكن أن يعمل عليها عمل هذا المشروع. غيّر «الاستخدام في» لحساب من الإعدادات ← الذكاء.</string>
     <string name="settingsProjectsAccountsLine">الحسابات: %1$s</string>
@@ -8644,6 +8655,7 @@
     <string name="settleMergingChange">جارٍ دمج %1$s</string>
     <string name="settleMergingChangeAfterTurn">سيُدمج %1$s بعد أن ينهي فرد الطاقم ما يفعله</string>
     <string name="settleProjectAddressChanged">تغيّر عنوان المشروع. اعرض بطاقة دمج جديدة.</string>
+    <string name="settleProjectNotFoundAsAccount">تعذّر العثور على المشروع بصفة %1$s - قد يكون تابعًا لحساب آخر مسجَّل الدخول إليه في الإعدادات، التكاملات</string>
     <string name="shellAmbientPlay">تشغيل الموسيقى المحيطية</string>
     <string name="shellAmbientQuiet">هدوء أثناء حديثك</string>
     <string name="shellAmbientStop">إيقاف الموسيقى المحيطية</string>

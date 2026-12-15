@@ -34,5 +34,6 @@
   "settleMergingAfterTurn": "担当の乗組員が今の作業を終えたらマージします",
   "settleMergingChange": "{change} をマージ中",
   "settleMergingChangeAfterTurn": "担当の乗組員が今の作業を終えたら {change} をマージします",
-  "settleProjectAddressChanged": "プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。"
+  "settleProjectAddressChanged": "プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。",
+  "settleProjectNotFoundAsAccount": "{login} としてはプロジェクトが見つかりませんでした - 設定の連携でサインインしている別のアカウントのものかもしれません"
 }

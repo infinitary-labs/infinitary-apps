@@ -34,5 +34,6 @@
   "settleMergingAfterTurn": "سيتم الدمج بعد أن ينهي فرد الطاقم ما يفعله",
   "settleMergingChange": "جارٍ دمج {change}",
   "settleMergingChangeAfterTurn": "سيُدمج {change} بعد أن ينهي فرد الطاقم ما يفعله",
-  "settleProjectAddressChanged": "تغيّر عنوان المشروع. اعرض بطاقة دمج جديدة."
+  "settleProjectAddressChanged": "تغيّر عنوان المشروع. اعرض بطاقة دمج جديدة.",
+  "settleProjectNotFoundAsAccount": "تعذّر العثور على المشروع بصفة {login} - قد يكون تابعًا لحساب آخر مسجَّل الدخول إليه في الإعدادات، التكاملات"
 }

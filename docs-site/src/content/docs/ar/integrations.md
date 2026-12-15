@@ -5,7 +5,7 @@ source:
   "#where-integrations-live":
     "d14ffdb898f6a1da"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "b04272ea2607adcb"
+    "bca873b2dbbc5778"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
@@ -87,6 +87,12 @@ description: ربط GitHub وGitLab وBitbucket وGoogle وخوادم MCP كي �
 راجع [حواسيبك الأخرى](/ar/your-other-computers/).
 
 يؤدي تسجيل الخروج من GitHub إلى إيقاف الاستنساخ الخاص وطلبات السحب حتى تسجّل الدخول مجددًا.
+
+تحت صف GitHub، يسجّل **إضافة حساب GitHub آخر** الدخول بحساب ثانٍ.
+سجّل الدخول إلى GitHub في متصفحك بهذا الحساب أولًا، لأن صفحة الرمز تستخدم الحساب الذي سجّل متصفحك الدخول به.
+أحد الحسابات هو الافتراضي، ويغيّره **اجعله الافتراضي**.
+يعمل كل مستودع بالحساب القادر على الدفع إليه؛ غيّر ذلك في صفحة المشروع ضمن **الإعدادات ← المشاريع**.
+يواصل git عبر SSH استخدام مفاتيحك أنت.
 
 ## Google: Gmail وCalendar وDrive وDocs وSheets {#google-gmail-calendar-drive-docs-and-sheets}
 

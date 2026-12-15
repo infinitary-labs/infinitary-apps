@@ -5,7 +5,7 @@ source:
   "#where-integrations-live":
     "d14ffdb898f6a1da"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "b04272ea2607adcb"
+    "bca873b2dbbc5778"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
@@ -87,6 +87,12 @@ Infinitary がこのサインインを使ってプロジェクトをクローン
 [ほかのコンピューター](/ja/your-other-computers/)を参照してください。
 
 GitHub からサインアウトすると、もう一度サインインするまで、非公開のクローンとプルリクエストが止まります。
+
+GitHub の行の下で、**別のGitHubアカウントを追加** を押すと、2つ目のアカウントでサインインします。
+コードのページはブラウザがサインインしているアカウントを使うので、先にブラウザでそのアカウントとして GitHub にサインインしておきます。
+1つのアカウントが既定で、**既定にする** でどれにするかを変えられます。
+各リポジトリは、プッシュできるアカウントとして動作します。変更は **設定 → プロジェクト** のプロジェクトのページで行います。
+SSH 経由の git は、これまでどおりあなた自身のキーを使います。
 
 ## Google：Gmail、カレンダー、ドライブ、ドキュメント、スプレッドシート {#google-gmail-calendar-drive-docs-and-sheets}
 

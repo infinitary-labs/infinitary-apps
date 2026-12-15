@@ -5335,6 +5335,10 @@ settingsFontOwn	font
 settingsFontReading		
 settingsFontReadingDescription		
 settingsFontSameAsApp		
+settingsForgeAccountSame	host,login	
+settingsForgeAccountsLine	login	
+settingsForgeAddAccount	name	
+settingsForgeAddAccountAside	name	
 settingsForgeBrowserGitlabAdd		
 settingsForgeBrowserGitlabApplicationId		
 settingsForgeBrowserGitlabConfidential		
@@ -5366,6 +5370,9 @@ settingsForgeConnecting
 settingsForgeDeviceRole		
 settingsForgeKeyDataCenterScopes		
 settingsForgeKeyNotDataCenter	host	
+settingsForgeKeySameAccount	host	
+settingsForgeMakeDefault		
+settingsForgeMakeDefaultLabel	host,login	
 settingsForgeMakeKey	host	
 settingsForgeNewCode		
 settingsForgeNotSignedIn	host	
@@ -5377,6 +5384,7 @@ settingsForgeSignInAgainSay
 settingsForgeSignInAgainState		
 settingsForgeSignInTo	host	
 settingsForgeSignOut		
+settingsForgeSignOutAccountLabel	host,login	
 settingsForgeSignedIn		
 settingsForgeSignedInChecking		
 settingsForgeSignedInUnreachable	host	
@@ -5915,6 +5923,9 @@ settingsPrivateSitesEmpty
 settingsPrivateSitesLead		
 settingsPrivateSitesOpen		
 settingsPrivateSitesTitle		
+settingsProjectsAccountDescription		
+settingsProjectsAccountLabel		
+settingsProjectsAccountTitle		
 settingsProjectsAccounts		
 settingsProjectsAccountsDescription		
 settingsProjectsAccountsLine	accounts	
@@ -6960,6 +6971,7 @@ settleMergingAfterTurn
 settleMergingChange	change	
 settleMergingChangeAfterTurn	change	
 settleProjectAddressChanged		
+settleProjectNotFoundAsAccount	login	
 shellAmbientPlay		
 shellAmbientQuiet		
 shellAmbientStop		

@@ -114,6 +114,20 @@ describe("a crewmate session's commit name", () => {
     expect(await commitWithStandIn(saved())).toBe(fallback);
   });
 
+  // Issue 585: the identity comes from the account the repository acts as.
+  it("asks for the identity of the account its repository acts as, by the owner and name of the task's remote", async () => {
+    const run = (...args: string[]) => execFileSync("git", ["-C", repo, ...args]);
+    run("remote", "add", "origin", "https://github.com/some-org/private.git");
+    run("config", "branch.main.remote", "origin");
+    const asked: Array<{ host: string; repo?: { owner: string; name: string } }> = [];
+    const name = await sessionCommitName(repo, { branch: "main" }, (host, repoName) => {
+      asked.push({ host, repo: repoName });
+      return { name: "Home Example", email: "home@example.invalid" };
+    });
+    expect(asked).toEqual([{ host: "github.com", repo: { owner: "some-org", name: "private" } }]);
+    expect(name).toEqual({ name: "Home Example", email: "home@example.invalid" });
+  });
+
   it("commits under the person's saved name whatever name the command passes", async () => {
     writeFileSync(
       join(home, ".gitconfig"),

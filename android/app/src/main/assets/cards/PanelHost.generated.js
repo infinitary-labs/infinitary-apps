@@ -143465,6 +143465,135 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Same as the app font`;
   }
+  function settingsForgeAccountSame(input2) {
+    const host = input2.host;
+    const login = input2.login;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${login} مسجَّل الدخول بالفعل إلى ${host}. سجّل الدخول إلى ${host} في المتصفح بحساب مختلف ثم حاول مرة أخرى.`;
+      case "de":
+        return `${login} ist bereits bei ${host} angemeldet. Melden Sie sich im Browser mit einem anderen Konto bei ${host} an und versuchen Sie es erneut.`;
+      case "es":
+        return `${login} ya ha iniciado sesión en ${host}. Inicia sesión en ${host} en tu navegador con otra cuenta e inténtalo de nuevo.`;
+      case "fr":
+        return `${login} est déjà connecté à ${host}. Connectez-vous à ${host} dans votre navigateur avec un autre compte, puis réessayez.`;
+      case "ja":
+        return `${login} はすでに${host}にサインインしています。ブラウザで別のアカウントとして${host}にサインインしてから、もう一度お試しください。`;
+      case "ko":
+        return `${login} 계정은 이미 ${host}에 로그인되어 있습니다. 브라우저에서 다른 계정으로 ${host}에 로그인한 뒤 다시 시도하세요.`;
+      case "pt-BR":
+        return `${login} já está conectado ao ${host}. Entre no ${host} no navegador com outra conta e tente de novo.`;
+      case "ru":
+        return `${login} уже выполнен вход в ${host}. Войдите в ${host} в браузере под другим аккаунтом и повторите попытку.`;
+      case "vi":
+        return `${login} đã đăng nhập vào ${host}. Hãy đăng nhập ${host} trong trình duyệt bằng tài khoản khác rồi thử lại.`;
+      case "zh-Hans":
+        return `${login} 已登录 ${host}。请在浏览器中以另一个账户登录 ${host}，然后重试。`;
+      case "zh-Hant":
+        return `${login} 已登入 ${host}。請在瀏覽器中以另一個帳號登入 ${host}，然後再試一次。`;
+      case "en-XA":
+        return `[${login} îš áļŕéáðý šîĝñéð îñ ţö ${host}. Šîĝñ îñ ţö ${host} îñ ýöûŕ ƀŕöŵšéŕ áš á ðîƒƒéŕéñţ áççöûñţ, ţĥéñ ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${login}‮ is already signed in to ‬${host}‮. Sign in to ‬${host}‮ in your browser as a different account, then try again.‬`;
+    }
+    return `${login} is already signed in to ${host}. Sign in to ${host} in your browser as a different account, then try again.`;
+  }
+  function settingsForgeAccountsLine(input2) {
+    const login = input2.login;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${login} هو الحساب الافتراضي. يعمل كل مستودع بالحساب القادر على الدفع إليه؛ غيّر ذلك في الإعدادات، المشاريع.`;
+      case "de":
+        return `${login} ist das Standardkonto. Jedes Repository handelt als das Konto, das darin pushen kann; ändern Sie das unter Einstellungen, Projekte.`;
+      case "es":
+        return `${login} es la cuenta predeterminada. Cada repositorio actúa como la cuenta que puede hacer push en él; cámbialo en Ajustes, Proyectos.`;
+      case "fr":
+        return `${login} est le compte par défaut. Chaque dépôt agit avec le compte qui peut y pousser ; modifiez-le dans Réglages, Projets.`;
+      case "ja":
+        return `${login} が既定のアカウントです。各リポジトリは、プッシュできるアカウントとして動作します。変更は設定のプロジェクトで行えます。`;
+      case "ko":
+        return `${login} 계정이 기본 계정입니다. 각 저장소는 푸시할 수 있는 계정으로 동작하며, 설정의 프로젝트에서 바꿀 수 있습니다.`;
+      case "pt-BR":
+        return `${login} é a conta padrão. Cada repositório age como a conta que pode fazer push nele; mude isso em Ajustes, Projetos.`;
+      case "ru":
+        return `${login} — аккаунт по умолчанию. Каждый репозиторий работает от аккаунта, который может в него отправлять изменения; это меняется в Настройках, Проекты.`;
+      case "vi":
+        return `${login} là tài khoản mặc định. Mỗi kho lưu trữ hoạt động bằng tài khoản có thể đẩy lên đó; đổi trong Cài đặt, Dự án.`;
+      case "zh-Hans":
+        return `${login} 是默认账户。每个仓库使用能向其推送的账户；可在“设置”的“项目”中更改。`;
+      case "zh-Hant":
+        return `${login} 是預設帳號。每個儲存庫會使用可推送到它的帳號；可在「設定」的「專案」中變更。`;
+      case "en-XA":
+        return `[${login} îš ţĥé ðéƒáûļţ áççöûñţ. Éáçĥ ŕéþöšîţöŕý áçţš áš ţĥé áççöûñţ ţĥáţ çáñ þûšĥ ţö îţ; çĥáñĝé ţĥáţ îñ Šéţţîñĝš, Þŕöĵéçţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${login}‮ is the default account. Each repository acts as the account that can push to it; change that in Settings, Projects.‬`;
+    }
+    return `${login} is the default account. Each repository acts as the account that can push to it; change that in Settings, Projects.`;
+  }
+  function settingsForgeAddAccount(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة حساب ${name} آخر`;
+      case "de":
+        return `Weiteres ${name}-Konto hinzufügen`;
+      case "es":
+        return `Añadir otra cuenta de ${name}`;
+      case "fr":
+        return `Ajouter un autre compte ${name}`;
+      case "ja":
+        return `別の${name}アカウントを追加`;
+      case "ko":
+        return `다른 ${name} 계정 추가`;
+      case "pt-BR":
+        return `Adicionar outra conta do ${name}`;
+      case "ru":
+        return `Добавить ещё один аккаунт ${name}`;
+      case "vi":
+        return `Thêm tài khoản ${name} khác`;
+      case "zh-Hans":
+        return `添加另一个 ${name} 账户`;
+      case "zh-Hant":
+        return `新增另一個 ${name} 帳號`;
+      case "en-XA":
+        return `[Åðð áñöţĥéŕ ${name} áççöûñţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add another ‬${name}‮ account‬`;
+    }
+    return `Add another ${name} account`;
+  }
+  function settingsForgeAddAccountAside(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سجّل الدخول أولًا إلى ${name} في متصفحك بالحساب الآخر: تستخدم صفحة الرمز الحساب الذي سجّل متصفحك الدخول به.`;
+      case "de":
+        return `Melden Sie sich zuerst in Ihrem Browser bei ${name} mit dem anderen Konto an: Die Codeseite verwendet das Konto, mit dem Ihr Browser angemeldet ist.`;
+      case "es":
+        return `Inicia sesión primero en ${name} en tu navegador con la otra cuenta: la página del código usa la cuenta con la que tu navegador ha iniciado sesión.`;
+      case "fr":
+        return `Connectez-vous d’abord à ${name} dans votre navigateur avec l’autre compte : la page du code utilise le compte auquel votre navigateur est connecté.`;
+      case "ja":
+        return `先にブラウザで、追加したいアカウントとして${name}にサインインしてください。コードのページは、ブラウザがサインインしているアカウントを使います。`;
+      case "ko":
+        return `먼저 브라우저에서 다른 계정으로 ${name}에 로그인하세요. 코드 페이지는 브라우저가 로그인한 계정을 사용합니다.`;
+      case "pt-BR":
+        return `Entre primeiro no ${name} no navegador com a outra conta: a página do código usa a conta em que o navegador está conectado.`;
+      case "ru":
+        return `Сначала войдите в ${name} в браузере под другим аккаунтом: страница с кодом использует аккаунт, под которым вошёл ваш браузер.`;
+      case "vi":
+        return `Hãy đăng nhập ${name} trong trình duyệt bằng tài khoản còn lại trước: trang mã dùng tài khoản mà trình duyệt đang đăng nhập.`;
+      case "zh-Hans":
+        return `请先在浏览器中以另一个账户登录 ${name}：验证码页面使用浏览器当前登录的账户。`;
+      case "zh-Hant":
+        return `請先在瀏覽器中以另一個帳號登入 ${name}：驗證碼頁面會使用瀏覽器目前登入的帳號。`;
+      case "en-XA":
+        return `[Ɓé šîĝñéð îñ ţö ${name} îñ ýöûŕ ƀŕöŵšéŕ áš ţĥé öţĥéŕ áççöûñţ ƒîŕšţ: îţš çöðé þáĝé ûšéš ţĥé áççöûñţ ýöûŕ ƀŕöŵšéŕ îš šîĝñéð îñ áš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Be signed in to ‬${name}‮ in your browser as the other account first: its code page uses the account your browser is signed in as.‬`;
+    }
+    return `Be signed in to ${name} in your browser as the other account first: its code page uses the account your browser is signed in as.`;
+  }
   function settingsForgeBrowserGitlabAdd() {
     switch (currentLanguage()) {
       case "ar":
@@ -144445,6 +144574,102 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${host} did not answer as Bitbucket Data Center 8.19 or newer does. Check the address.`;
   }
+  function settingsForgeKeySameAccount(input2) {
+    const host = input2.host;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى ${host} تسجيل دخول لهذا الحساب بالفعل. أنشئ مفتاحًا بحساب مختلف.`;
+      case "de":
+        return `Für dieses Konto besteht bei ${host} bereits eine Anmeldung. Erstellen Sie einen Schlüssel mit einem anderen Konto.`;
+      case "es":
+        return `${host} ya tiene un inicio de sesión para esa cuenta. Crea una clave con otra cuenta.`;
+      case "fr":
+        return `${host} a déjà une connexion pour ce compte. Créez une clé avec un autre compte.`;
+      case "ja":
+        return `${host} にはそのアカウントのサインインがすでにあります。別のアカウントでキーを作成してください。`;
+      case "ko":
+        return `${host}에는 해당 계정의 로그인이 이미 있습니다. 다른 계정으로 키를 만드세요.`;
+      case "pt-BR":
+        return `O ${host} já tem uma conexão para essa conta. Crie uma chave com outra conta.`;
+      case "ru":
+        return `Для этого аккаунта в ${host} вход уже выполнен. Создайте ключ под другим аккаунтом.`;
+      case "vi":
+        return `${host} đã có đăng nhập cho tài khoản đó. Hãy tạo khóa bằng tài khoản khác.`;
+      case "zh-Hans":
+        return `${host} 已有该账户的登录。请用另一个账户创建密钥。`;
+      case "zh-Hant":
+        return `${host} 已有該帳號的登入。請用另一個帳號建立金鑰。`;
+      case "en-XA":
+        return `[${host} áļŕéáðý ĥáš á šîĝñ-îñ ƒöŕ ţĥáţ áççöûñţ. Ṁáķé á ķéý áš á ðîƒƒéŕéñţ áççöûñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${host}‮ already has a sign-in for that account. Make a key as a different account.‬`;
+    }
+    return `${host} already has a sign-in for that account. Make a key as a different account.`;
+  }
+  function settingsForgeMakeDefault() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اجعله الافتراضي`;
+      case "de":
+        return `Als Standard festlegen`;
+      case "es":
+        return `Hacer predeterminada`;
+      case "fr":
+        return `Définir par défaut`;
+      case "ja":
+        return `既定にする`;
+      case "ko":
+        return `기본으로 설정`;
+      case "pt-BR":
+        return `Tornar padrão`;
+      case "ru":
+        return `Сделать основным`;
+      case "vi":
+        return `Đặt làm mặc định`;
+      case "zh-Hans":
+        return `设为默认`;
+      case "zh-Hant":
+        return `設為預設`;
+      case "en-XA":
+        return `[Ṁáķé ðéƒáûļţ ~~~~]`;
+      case "ar-XB":
+        return `‮Make default‬`;
+    }
+    return `Make default`;
+  }
+  function settingsForgeMakeDefaultLabel(input2) {
+    const host = input2.host;
+    const login = input2.login;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اجعل ${login} حساب ${host} الافتراضي`;
+      case "de":
+        return `${login} zum Standardkonto für ${host} machen`;
+      case "es":
+        return `Hacer de ${login} la cuenta predeterminada de ${host}`;
+      case "fr":
+        return `Faire de ${login} le compte ${host} par défaut`;
+      case "ja":
+        return `${login} を${host}の既定のアカウントにする`;
+      case "ko":
+        return `${login}을(를) ${host} 기본 계정으로 설정`;
+      case "pt-BR":
+        return `Tornar ${login} a conta padrão do ${host}`;
+      case "ru":
+        return `Сделать ${login} основным аккаунтом ${host}`;
+      case "vi":
+        return `Đặt ${login} làm tài khoản ${host} mặc định`;
+      case "zh-Hans":
+        return `将 ${login} 设为 ${host} 的默认账户`;
+      case "zh-Hant":
+        return `將 ${login} 設為 ${host} 的預設帳號`;
+      case "en-XA":
+        return `[Ṁáķé ${login} ţĥé ðéƒáûļţ ${host} áççöûñţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Make ‬${login}‮ the default ‬${host}‮ account‬`;
+    }
+    return `Make ${login} the default ${host} account`;
+  }
   function settingsForgeMakeKey(input2) {
     const host = input2.host;
     switch (currentLanguage()) {
@@ -144792,6 +145017,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Sign out‬`;
     }
     return `Sign out`;
+  }
+  function settingsForgeSignOutAccountLabel(input2) {
+    const host = input2.host;
+    const login = input2.login;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل خروج ${login} من ${host}`;
+      case "de":
+        return `${login} von ${host} abmelden`;
+      case "es":
+        return `Cerrar la sesión de ${login} en ${host}`;
+      case "fr":
+        return `Déconnecter ${login} de ${host}`;
+      case "ja":
+        return `${login} を${host}からサインアウト`;
+      case "ko":
+        return `${host}에서 ${login} 로그아웃`;
+      case "pt-BR":
+        return `Desconectar ${login} do ${host}`;
+      case "ru":
+        return `Выйти из ${host} как ${login}`;
+      case "vi":
+        return `Đăng xuất ${login} khỏi ${host}`;
+      case "zh-Hans":
+        return `将 ${login} 从 ${host} 退出登录`;
+      case "zh-Hant":
+        return `將 ${login} 從 ${host} 登出`;
+      case "en-XA":
+        return `[Šîĝñ ${login} öûţ öƒ ${host} ~~~~~]`;
+      case "ar-XB":
+        return `‮Sign ‬${login}‮ out of ‬${host}`;
+    }
+    return `Sign ${login} out of ${host}`;
   }
   function settingsForgeSignedIn() {
     switch (currentLanguage()) {
@@ -162272,6 +162530,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Private sites‬`;
     }
     return `Private sites`;
+  }
+  function settingsProjectsAccountDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل طلبات السحب والفحوص وgit عبر HTTPS وعمليات الإيداع لهذا المستودع بهذا الحساب.`;
+      case "de":
+        return `Pull Requests, Prüfungen, Git über HTTPS und Commits für dieses Repository handeln als dieses Konto.`;
+      case "es":
+        return `Las pull requests, las comprobaciones, git por HTTPS y los commits de este repositorio actúan como esta cuenta.`;
+      case "fr":
+        return `Les pull requests, les vérifications, git en HTTPS et les commits de ce dépôt agissent avec ce compte.`;
+      case "ja":
+        return `このリポジトリのプルリクエスト、チェック、HTTPS経由のgit、コミットは、このアカウントとして動作します。`;
+      case "ko":
+        return `이 저장소의 풀 리퀘스트, 확인, HTTPS git, 커밋은 이 계정으로 동작합니다.`;
+      case "pt-BR":
+        return `Pull requests, verificações, git por HTTPS e commits deste repositório agem como esta conta.`;
+      case "ru":
+        return `Pull request, проверки, git по HTTPS и коммиты этого репозитория работают от этого аккаунта.`;
+      case "vi":
+        return `Pull request, kiểm tra, git qua HTTPS và commit của kho lưu trữ này hoạt động bằng tài khoản này.`;
+      case "zh-Hans":
+        return `此仓库的拉取请求、检查、HTTPS 上的 git 和提交都以该账户进行。`;
+      case "zh-Hant":
+        return `此儲存庫的拉取請求、檢查、HTTPS 上的 git 與提交都會以該帳號進行。`;
+      case "en-XA":
+        return `[Þûļļ ŕéǫûéšţš, çĥéçķš, ĝîţ öṽéŕ ĤŢŢÞŠ áñð çöɱɱîţš ƒöŕ ţĥîš ŕéþöšîţöŕý áçţ áš ţĥîš áççöûñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Pull requests, checks, git over HTTPS and commits for this repository act as this account.‬`;
+    }
+    return `Pull requests, checks, git over HTTPS and commits for this repository act as this account.`;
+  }
+  function settingsProjectsAccountLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حساب GitHub`;
+      case "de":
+        return `GitHub-Konto`;
+      case "es":
+        return `Cuenta de GitHub`;
+      case "fr":
+        return `Compte GitHub`;
+      case "ja":
+        return `GitHubアカウント`;
+      case "ko":
+        return `GitHub 계정`;
+      case "pt-BR":
+        return `Conta do GitHub`;
+      case "ru":
+        return `Аккаунт GitHub`;
+      case "vi":
+        return `Tài khoản GitHub`;
+      case "zh-Hans":
+        return `GitHub 账户`;
+      case "zh-Hant":
+        return `GitHub 帳號`;
+      case "en-XA":
+        return `[ĜîţĤûƀ áççöûñţ ~~~~~]`;
+      case "ar-XB":
+        return `‮GitHub account‬`;
+    }
+    return `GitHub account`;
+  }
+  function settingsProjectsAccountTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حساب GitHub`;
+      case "de":
+        return `GitHub-Konto`;
+      case "es":
+        return `Cuenta de GitHub`;
+      case "fr":
+        return `Compte GitHub`;
+      case "ja":
+        return `GitHubアカウント`;
+      case "ko":
+        return `GitHub 계정`;
+      case "pt-BR":
+        return `Conta do GitHub`;
+      case "ru":
+        return `Аккаунт GitHub`;
+      case "vi":
+        return `Tài khoản GitHub`;
+      case "zh-Hans":
+        return `GitHub 账户`;
+      case "zh-Hant":
+        return `GitHub 帳號`;
+      case "en-XA":
+        return `[ĜîţĤûƀ áççöûñţ ~~~~~]`;
+      case "ar-XB":
+        return `‮GitHub account‬`;
+    }
+    return `GitHub account`;
   }
   function settingsProjectsAccounts() {
     switch (currentLanguage()) {
@@ -197119,6 +197470,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The project address changed. Show a new merge card.`;
   }
+  function settleProjectNotFoundAsAccount(input2) {
+    const login = input2.login;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر العثور على المشروع بصفة ${login} - قد يكون تابعًا لحساب آخر مسجَّل الدخول إليه في الإعدادات، التكاملات`;
+      case "de":
+        return `das Projekt wurde als ${login} nicht gefunden - es gehört vielleicht zu einem anderen Konto, das unter Einstellungen, Integrationen angemeldet ist`;
+      case "es":
+        return `no se encontró el proyecto como ${login} - puede pertenecer a otra cuenta con sesión iniciada en Configuración, Integraciones`;
+      case "fr":
+        return `le projet est introuvable en tant que ${login} - il appartient peut-être à un autre compte connecté dans Réglages, Intégrations`;
+      case "ja":
+        return `${login} としてはプロジェクトが見つかりませんでした - 設定の連携でサインインしている別のアカウントのものかもしれません`;
+      case "ko":
+        return `${login} 계정으로는 프로젝트를 찾을 수 없어요 - 설정의 통합에서 로그인한 다른 계정의 프로젝트일 수 있어요`;
+      case "pt-BR":
+        return `o projeto não foi encontrado como ${login} - ele pode pertencer a outra conta conectada em Ajustes, Integrações`;
+      case "ru":
+        return `проект не найден под аккаунтом ${login} - возможно, он принадлежит другому аккаунту, в который выполнен вход в Настройки, Интеграции`;
+      case "vi":
+        return `không tìm thấy dự án với tư cách ${login} - có thể nó thuộc về một tài khoản khác đã đăng nhập trong Cài đặt, Tích hợp`;
+      case "zh-Hans":
+        return `以 ${login} 的身份找不到该项目 - 它可能属于在“设置”的“集成”中登录的另一个账户`;
+      case "zh-Hant":
+        return `以 ${login} 的身分找不到該專案 - 它可能屬於在「設定」的「整合」中登入的另一個帳號`;
+      case "en-XA":
+        return `[ţĥé þŕöĵéçţ çöûļð ñöţ ƀé ƒöûñð áš ${login} - îţ ɱáý ƀéļöñĝ ţö áñöţĥéŕ áççöûñţ šîĝñéð îñ ûñðéŕ Šéţţîñĝš, Îñţéĝŕáţîöñš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the project could not be found as ‬${login}‮ - it may belong to another account signed in under Settings, Integrations‬`;
+    }
+    return `the project could not be found as ${login} - it may belong to another account signed in under Settings, Integrations`;
+  }
   function shellAmbientPlay() {
     switch (currentLanguage()) {
       case "ar":
@@ -222590,6 +222973,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsFontReading,
     settingsFontReadingDescription,
     settingsFontSameAsApp,
+    settingsForgeAccountSame,
+    settingsForgeAccountsLine,
+    settingsForgeAddAccount,
+    settingsForgeAddAccountAside,
     settingsForgeBrowserGitlabAdd,
     settingsForgeBrowserGitlabApplicationId,
     settingsForgeBrowserGitlabConfidential,
@@ -222621,6 +223008,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsForgeDeviceRole,
     settingsForgeKeyDataCenterScopes,
     settingsForgeKeyNotDataCenter,
+    settingsForgeKeySameAccount,
+    settingsForgeMakeDefault,
+    settingsForgeMakeDefaultLabel,
     settingsForgeMakeKey,
     settingsForgeNewCode,
     settingsForgeNotSignedIn,
@@ -222632,6 +223022,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsForgeSignInAgainState,
     settingsForgeSignInTo,
     settingsForgeSignOut,
+    settingsForgeSignOutAccountLabel,
     settingsForgeSignedIn,
     settingsForgeSignedInChecking,
     settingsForgeSignedInUnreachable,
@@ -223170,6 +223561,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPrivateSitesLead,
     settingsPrivateSitesOpen,
     settingsPrivateSitesTitle,
+    settingsProjectsAccountDescription,
+    settingsProjectsAccountLabel,
+    settingsProjectsAccountTitle,
     settingsProjectsAccounts,
     settingsProjectsAccountsDescription,
     settingsProjectsAccountsLine,
@@ -224215,6 +224609,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleMergingChange,
     settleMergingChangeAfterTurn,
     settleProjectAddressChanged,
+    settleProjectNotFoundAsAccount,
     shellAmbientPlay,
     shellAmbientQuiet,
     shellAmbientStop,
@@ -228880,6 +229275,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsFontReading": [],
     "settingsFontReadingDescription": [],
     "settingsFontSameAsApp": [],
+    "settingsForgeAccountSame": ["host", "login"],
+    "settingsForgeAccountsLine": ["login"],
+    "settingsForgeAddAccount": ["name"],
+    "settingsForgeAddAccountAside": ["name"],
     "settingsForgeBrowserGitlabAdd": [],
     "settingsForgeBrowserGitlabApplicationId": [],
     "settingsForgeBrowserGitlabConfidential": [],
@@ -228911,6 +229310,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsForgeDeviceRole": [],
     "settingsForgeKeyDataCenterScopes": [],
     "settingsForgeKeyNotDataCenter": ["host"],
+    "settingsForgeKeySameAccount": ["host"],
+    "settingsForgeMakeDefault": [],
+    "settingsForgeMakeDefaultLabel": ["host", "login"],
     "settingsForgeMakeKey": ["host"],
     "settingsForgeNewCode": [],
     "settingsForgeNotSignedIn": ["host"],
@@ -228922,6 +229324,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsForgeSignInAgainState": [],
     "settingsForgeSignInTo": ["host"],
     "settingsForgeSignOut": [],
+    "settingsForgeSignOutAccountLabel": ["host", "login"],
     "settingsForgeSignedIn": [],
     "settingsForgeSignedInChecking": [],
     "settingsForgeSignedInUnreachable": ["host"],
@@ -229460,6 +229863,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPrivateSitesLead": [],
     "settingsPrivateSitesOpen": [],
     "settingsPrivateSitesTitle": [],
+    "settingsProjectsAccountDescription": [],
+    "settingsProjectsAccountLabel": [],
+    "settingsProjectsAccountTitle": [],
     "settingsProjectsAccounts": [],
     "settingsProjectsAccountsDescription": [],
     "settingsProjectsAccountsLine": ["accounts"],
@@ -230505,6 +230911,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleMergingChange": ["change"],
     "settleMergingChangeAfterTurn": ["change"],
     "settleProjectAddressChanged": [],
+    "settleProjectNotFoundAsAccount": ["login"],
     "shellAmbientPlay": [],
     "shellAmbientQuiet": [],
     "shellAmbientStop": [],
@@ -244069,7 +244476,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     applicationId: string().max(256).optional(),
     server: forgeServerViewSchema.optional(),
     /** The sign-in is GitHub CLI's, asked each time it is needed; absent for the app's own. */
-    way: _enum(["cli"]).optional()
+    way: _enum(["cli"]).optional(),
+    /** Another account on a host that has a default one; absent on the default's row. */
+    extra: literal(true).optional()
   }).strict();
   const forgeHostViewSchema = object({
     host: string().min(1).max(253),
@@ -244080,7 +244489,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     host: string().min(1).max(253),
     userCode: string().min(1).max(32),
     verificationUri: string().url(),
-    expiresAt: number().int().nonnegative()
+    expiresAt: number().int().nonnegative(),
+    /** The code adds another account to the host instead of replacing its sign-in. */
+    add: literal(true).optional()
   }).strict();
   const forgeStartProblemSchema = _enum([
     "not-allowed",
@@ -244094,7 +244505,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     host: string().min(1).max(253),
     end: _enum(["expired", "failed"]),
     /** Why a browser sign-in could not start, as the host answered; absent when it gave no reason. */
-    problem: forgeStartProblemSchema.optional()
+    problem: forgeStartProblemSchema.optional(),
+    /** The login that was already signed in here, when a second sign-in came back as the same account. */
+    already: string().max(100).optional(),
+    /** The sign-in that ended was adding another account. */
+    add: literal(true).optional()
   }).strict();
   object({
     signIns: array(forgeSignInViewSchema),
@@ -244104,7 +244519,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     flow: forgeSignInFlowSchema.nullable(),
     ended: forgeSignInEndSchema.nullable(),
     /** GitHub CLI is installed on this computer, so a GitHub host can sign in through it. */
-    githubCli: boolean().optional()
+    githubCli: boolean().optional(),
+    /** Per host with two or more accounts: each repository's account by its lower-case `owner/name`. */
+    repoAccounts: record(string(), record(string(), string().max(100))).optional()
   }).strict();
   const forgeProjectSchema = object({
     fullName: string(),
@@ -244120,7 +244537,9 @@ ${FRAME_KEYBOARD_SCRIPT}
   const forgeKeySignInSchema = object({
     kind: string().min(1).max(32),
     address: string().min(1).max(2e3),
-    key: string().min(1).max(1024)
+    key: string().min(1).max(1024),
+    /** The key adds another account to a host that has one, instead of replacing its sign-in. */
+    add: literal(true).optional()
   }).strict();
   const forgeBrowserSignInSchema = object({
     kind: string().min(1).max(32),
@@ -244133,7 +244552,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     "key",
     "refused",
     "unreachable",
-    "not-server"
+    "not-server",
+    "same-account"
   ]);
   discriminatedUnion("ok", [
     object({ ok: literal(true), host: string().min(1).max(253) }).strict(),
@@ -246241,6 +246661,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     text: string(),
     tools: array(observeLiveToolSchema)
   });
+  const CLONE_ACCOUNT_NOTE = /Infinitary tried as the account (\S+) on \S+\./;
   const HOST_UNREACHED_LINE = "could not reach the project's host - try again";
   const FORGE_PLACE = String.raw`(?:GitHub|GitLab|[a-z0-9-]+(?:\.[a-z0-9-]+)+)`;
   const ANSWERED = `^${FORGE_PLACE} answered`;
@@ -246295,6 +246716,14 @@ ${FRAME_KEYBOARD_SCRIPT}
         error2
       ),
       line: `the project's host did not accept the sign-in on ${HERE.this}`
+    },
+    {
+      // The clone says which GitHub account it tried as (`CLONE_ACCOUNT_NOTE`);
+      // a private repository of another account reads as not found, never as refused.
+      test: (error2) => /remote: Repository not found/.test(error2) && CLONE_ACCOUNT_NOTE.test(error2),
+      line: (error2) => /* @__PURE__ */ saidPart("settleProjectNotFoundAsAccount", {
+        login: CLONE_ACCOUNT_NOTE.exec(error2)?.[1] ?? ""
+      })
     },
     {
       test: (error2) => /remote: Repository not found|Could not resolve to a Repository/.test(error2),

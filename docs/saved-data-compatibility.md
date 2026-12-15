@@ -261,6 +261,14 @@ Files written before it read the same.
 An older build reads such a file as unreadable, because it has no token: the row reads "signed in · checking", git gets no answer and fails at once, and the sign-in card asks for GitHub; nothing is rewritten or deleted, so the sign-in works again in a build that knows the way.
 The format revision therefore stays at 1.
 
+## Several accounts on a GitHub host
+
+The default account's `forges/<host>/sign-in.json` and `commit-identity.json` stay where they were and read as before.
+Another account's two files live under `forges/<host>/accounts/<login>/`, and `forges/<host>/repo-accounts` maps each repository to a login (`docs/forge.md`, "Several accounts on a host").
+An older build never reads either of the two new places: it sees the default account alone, so every repository acts as the default and a private repository of another account fails to clone as it did before; nothing is rewritten or deleted, and the accounts work again in a build that knows them.
+A **Make default** swap an older build then sees is a whole, valid sign-in file, since each account's files are written whole before the old copy goes.
+The format revision therefore stays at 1.
+
 ## MCP server keys in Secrets
 
 Where Secrets is offered, an MCP server's line in `integrations/mcp.json` names each key as `NAME={secret:REF}` instead of its value, and at launch a line saved before moves its values into Secrets once (`docs/integrations.md`, "MCP servers").

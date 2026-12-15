@@ -5,7 +5,7 @@ source:
   "#where-integrations-live":
     "d14ffdb898f6a1da"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "b04272ea2607adcb"
+    "bca873b2dbbc5778"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
@@ -87,6 +87,12 @@ Se outro computador roda trabalho para você, ele tem seu próprio grupo aqui, c
 Veja [Seus outros computadores](/pt-br/your-other-computers/).
 
 Sair do GitHub interrompe clones privados e solicitações de pull até você fazer login de novo.
+
+Sob uma linha do GitHub, **Adicionar outra conta do GitHub** entra com uma segunda conta.
+Entre primeiro no GitHub no navegador com essa conta, porque a página do código usa a conta em que o navegador está conectado.
+Uma conta é a padrão, e **Tornar padrão** muda qual.
+Cada repositório age como a conta que pode fazer push nele; mude isso na página do projeto, em **Ajustes → Projetos**.
+O git por SSH continua usando as suas próprias chaves.
 
 ## Google: Gmail, Agenda, Drive, Documentos e Planilhas {#google-gmail-calendar-drive-docs-and-sheets}
 

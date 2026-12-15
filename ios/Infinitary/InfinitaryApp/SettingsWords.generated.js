@@ -22903,7 +22903,9 @@ ${events}` : prompt;
     applicationId: string().max(256).optional(),
     server: forgeServerViewSchema.optional(),
     /** The sign-in is GitHub CLI's, asked each time it is needed; absent for the app's own. */
-    way: _enum(["cli"]).optional()
+    way: _enum(["cli"]).optional(),
+    /** Another account on a host that has a default one; absent on the default's row. */
+    extra: literal(true).optional()
   }).strict();
   const forgeHostViewSchema = object({
     host: string().min(1).max(253),
@@ -22914,7 +22916,9 @@ ${events}` : prompt;
     host: string().min(1).max(253),
     userCode: string().min(1).max(32),
     verificationUri: string().url(),
-    expiresAt: number().int().nonnegative()
+    expiresAt: number().int().nonnegative(),
+    /** The code adds another account to the host instead of replacing its sign-in. */
+    add: literal(true).optional()
   }).strict();
   const forgeStartProblemSchema = _enum([
     "not-allowed",
@@ -22928,7 +22932,11 @@ ${events}` : prompt;
     host: string().min(1).max(253),
     end: _enum(["expired", "failed"]),
     /** Why a browser sign-in could not start, as the host answered; absent when it gave no reason. */
-    problem: forgeStartProblemSchema.optional()
+    problem: forgeStartProblemSchema.optional(),
+    /** The login that was already signed in here, when a second sign-in came back as the same account. */
+    already: string().max(100).optional(),
+    /** The sign-in that ended was adding another account. */
+    add: literal(true).optional()
   }).strict();
   object({
     signIns: array(forgeSignInViewSchema),
@@ -22938,7 +22946,9 @@ ${events}` : prompt;
     flow: forgeSignInFlowSchema.nullable(),
     ended: forgeSignInEndSchema.nullable(),
     /** GitHub CLI is installed on this computer, so a GitHub host can sign in through it. */
-    githubCli: boolean().optional()
+    githubCli: boolean().optional(),
+    /** Per host with two or more accounts: each repository's account by its lower-case `owner/name`. */
+    repoAccounts: record(string(), record(string(), string().max(100))).optional()
   }).strict();
   const forgeProjectSchema = object({
     fullName: string(),
@@ -22954,7 +22964,9 @@ ${events}` : prompt;
   const forgeKeySignInSchema = object({
     kind: string().min(1).max(32),
     address: string().min(1).max(2e3),
-    key: string().min(1).max(1024)
+    key: string().min(1).max(1024),
+    /** The key adds another account to a host that has one, instead of replacing its sign-in. */
+    add: literal(true).optional()
   }).strict();
   const forgeBrowserSignInSchema = object({
     kind: string().min(1).max(32),
@@ -22967,7 +22979,8 @@ ${events}` : prompt;
     "key",
     "refused",
     "unreachable",
-    "not-server"
+    "not-server",
+    "same-account"
   ]);
   discriminatedUnion("ok", [
     object({ ok: literal(true), host: string().min(1).max(253) }).strict(),

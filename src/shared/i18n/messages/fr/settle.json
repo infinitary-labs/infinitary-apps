@@ -34,5 +34,6 @@
   "settleMergingAfterTurn": "Fusion dès que son équipier aura fini ce qu’il fait",
   "settleMergingChange": "Fusion de {change}",
   "settleMergingChangeAfterTurn": "Fusion de {change} dès que son équipier aura fini ce qu’il fait",
-  "settleProjectAddressChanged": "L’adresse du projet a changé. Affichez une nouvelle carte de fusion."
+  "settleProjectAddressChanged": "L’adresse du projet a changé. Affichez une nouvelle carte de fusion.",
+  "settleProjectNotFoundAsAccount": "le projet est introuvable en tant que {login} - il appartient peut-être à un autre compte connecté dans Réglages, Intégrations"
 }

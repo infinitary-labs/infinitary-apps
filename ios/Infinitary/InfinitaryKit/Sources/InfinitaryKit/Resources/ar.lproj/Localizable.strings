@@ -5131,6 +5131,10 @@
 "settingsFontReading" = "خط القراءة";
 "settingsFontReadingDescription" = "ما يكتبه الطاقم على البطاقات.";
 "settingsFontSameAsApp" = "مثل خط التطبيق";
+"settingsForgeAccountSame" = "%2$@ مسجَّل الدخول بالفعل إلى %1$@. سجّل الدخول إلى %1$@ في المتصفح بحساب مختلف ثم حاول مرة أخرى.";
+"settingsForgeAccountsLine" = "%1$@ هو الحساب الافتراضي. يعمل كل مستودع بالحساب القادر على الدفع إليه؛ غيّر ذلك في الإعدادات، المشاريع.";
+"settingsForgeAddAccount" = "إضافة حساب %1$@ آخر";
+"settingsForgeAddAccountAside" = "سجّل الدخول أولًا إلى %1$@ في متصفحك بالحساب الآخر: تستخدم صفحة الرمز الحساب الذي سجّل متصفحك الدخول به.";
 "settingsForgeBrowserGitlabAdd" = "إضافة تطبيق جديد";
 "settingsForgeBrowserGitlabApplicationId" = "معرّف التطبيق";
 "settingsForgeBrowserGitlabConfidential" = "سري";
@@ -5162,6 +5166,9 @@
 "settingsForgeDeviceRole" = "يستنسخ ويدفع";
 "settingsForgeKeyDataCenterScopes" = "امنح الرمز صلاحيتي Project read وRepository write.";
 "settingsForgeKeyNotDataCenter" = "لم يستجب %1$@ كما يستجيب Bitbucket Data Center 8.19 أو أحدث. تحقّق من العنوان.";
+"settingsForgeKeySameAccount" = "لدى %1$@ تسجيل دخول لهذا الحساب بالفعل. أنشئ مفتاحًا بحساب مختلف.";
+"settingsForgeMakeDefault" = "اجعله الافتراضي";
+"settingsForgeMakeDefaultLabel" = "اجعل %2$@ حساب %1$@ الافتراضي";
 "settingsForgeMakeKey" = "إنشاء مفتاح على %1$@";
 "settingsForgeNewCode" = "الحصول على رمز جديد";
 "settingsForgeNotSignedIn" = "غير مسجّل الدخول إلى %1$@";
@@ -5173,6 +5180,7 @@
 "settingsForgeSignInAgainState" = "سجّل الدخول مجددًا";
 "settingsForgeSignInTo" = "تسجيل الدخول إلى %1$@";
 "settingsForgeSignOut" = "تسجيل الخروج";
+"settingsForgeSignOutAccountLabel" = "تسجيل خروج %2$@ من %1$@";
 "settingsForgeSignedIn" = "مسجّل الدخول";
 "settingsForgeSignedInChecking" = "مسجّل الدخول · جارٍ التحقق";
 "settingsForgeSignedInUnreachable" = "مسجّل الدخول · تعذّر الوصول إلى %1$@";
@@ -5703,6 +5711,9 @@
 "settingsPrivateSitesLead" = "مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام فتحها. تنطبق القائمة على كل حواسيبك.";
 "settingsPrivateSitesOpen" = "موقع";
 "settingsPrivateSitesTitle" = "المواقع الخاصة";
+"settingsProjectsAccountDescription" = "تعمل طلبات السحب والفحوص وgit عبر HTTPS وعمليات الإيداع لهذا المستودع بهذا الحساب.";
+"settingsProjectsAccountLabel" = "حساب GitHub";
+"settingsProjectsAccountTitle" = "حساب GitHub";
 "settingsProjectsAccounts" = "الحسابات";
 "settingsProjectsAccountsDescription" = "الحسابات التي يمكن أن يعمل عليها عمل هذا المشروع. غيّر «الاستخدام في» لحساب من الإعدادات ← الذكاء.";
 "settingsProjectsAccountsLine" = "الحسابات: %1$@";
@@ -6721,6 +6732,7 @@
 "settleMergingChange" = "جارٍ دمج %1$@";
 "settleMergingChangeAfterTurn" = "سيُدمج %1$@ بعد أن ينهي فرد الطاقم ما يفعله";
 "settleProjectAddressChanged" = "تغيّر عنوان المشروع. اعرض بطاقة دمج جديدة.";
+"settleProjectNotFoundAsAccount" = "تعذّر العثور على المشروع بصفة %1$@ - قد يكون تابعًا لحساب آخر مسجَّل الدخول إليه في الإعدادات، التكاملات";
 "shellAmbientPlay" = "تشغيل الموسيقى المحيطية";
 "shellAmbientQuiet" = "هدوء أثناء حديثك";
 "shellAmbientStop" = "إيقاف الموسيقى المحيطية";

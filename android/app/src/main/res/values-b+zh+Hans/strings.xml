@@ -5749,6 +5749,10 @@
     <string name="settingsFontReading">阅读字体</string>
     <string name="settingsFontReadingDescription">船员在卡片上写的内容。</string>
     <string name="settingsFontSameAsApp">与应用字体相同</string>
+    <string name="settingsForgeAccountSame">%2$s 已登录 %1$s。请在浏览器中以另一个账户登录 %1$s，然后重试。</string>
+    <string name="settingsForgeAccountsLine">%1$s 是默认账户。每个仓库使用能向其推送的账户；可在“设置”的“项目”中更改。</string>
+    <string name="settingsForgeAddAccount">添加另一个 %1$s 账户</string>
+    <string name="settingsForgeAddAccountAside">请先在浏览器中以另一个账户登录 %1$s：验证码页面使用浏览器当前登录的账户。</string>
     <string name="settingsForgeBrowserGitlabAdd">添加新应用</string>
     <string name="settingsForgeBrowserGitlabApplicationId">应用程序 ID</string>
     <string name="settingsForgeBrowserGitlabConfidential">机密</string>
@@ -5780,6 +5784,9 @@
     <string name="settingsForgeDeviceRole">克隆并推送</string>
     <string name="settingsForgeKeyDataCenterScopes">为令牌授予 Project read 和 Repository write 权限。</string>
     <string name="settingsForgeKeyNotDataCenter">%1$s 没有像 Bitbucket Data Center 8.19 或更新版本那样响应。请检查地址。</string>
+    <string name="settingsForgeKeySameAccount">%1$s 已有该账户的登录。请用另一个账户创建密钥。</string>
+    <string name="settingsForgeMakeDefault">设为默认</string>
+    <string name="settingsForgeMakeDefaultLabel">将 %2$s 设为 %1$s 的默认账户</string>
     <string name="settingsForgeMakeKey">在 %1$s 上生成密钥</string>
     <string name="settingsForgeNewCode">获取新代码</string>
     <string name="settingsForgeNotSignedIn">未登录 %1$s</string>
@@ -5791,6 +5798,7 @@
     <string name="settingsForgeSignInAgainState">需重新登录</string>
     <string name="settingsForgeSignInTo">登录 %1$s</string>
     <string name="settingsForgeSignOut">退出登录</string>
+    <string name="settingsForgeSignOutAccountLabel">将 %2$s 从 %1$s 退出登录</string>
     <string name="settingsForgeSignedIn">已登录</string>
     <string name="settingsForgeSignedInChecking">已登录 · 正在检查</string>
     <string name="settingsForgeSignedInUnreachable">已登录 · 无法连接 %1$s</string>
@@ -6345,6 +6353,9 @@
     <string name="settingsPrivateSitesLead">任务浏览器可以打开的、位于你的办公室、家庭或 VPN 网络上的网站。此列表适用于你的所有电脑。</string>
     <string name="settingsPrivateSitesOpen">网站</string>
     <string name="settingsPrivateSitesTitle">私有网站</string>
+    <string name="settingsProjectsAccountDescription">此仓库的拉取请求、检查、HTTPS 上的 git 和提交都以该账户进行。</string>
+    <string name="settingsProjectsAccountLabel">GitHub 账户</string>
+    <string name="settingsProjectsAccountTitle">GitHub 账户</string>
     <string name="settingsProjectsAccounts">账户</string>
     <string name="settingsProjectsAccountsDescription">此项目的工作可以使用的账户。在 设置 → 智能 中更改账户的“用于”。</string>
     <string name="settingsProjectsAccountsLine">账户：%1$s</string>
@@ -7444,6 +7455,7 @@
     <string name="settleMergingChange">正在合并 %1$s</string>
     <string name="settleMergingChangeAfterTurn">等它的船员做完手头的事，就合并 %1$s</string>
     <string name="settleProjectAddressChanged">项目地址已更改。请显示一张新的合并卡片。</string>
+    <string name="settleProjectNotFoundAsAccount">以 %1$s 的身份找不到该项目 - 它可能属于在“设置”的“集成”中登录的另一个账户</string>
     <string name="shellAmbientPlay">播放环境音乐</string>
     <string name="shellAmbientQuiet">说话时静音</string>
     <string name="shellAmbientStop">停止环境音乐</string>

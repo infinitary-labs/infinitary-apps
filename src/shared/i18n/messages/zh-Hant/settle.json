@@ -34,5 +34,6 @@
   "settleMergingAfterTurn": "等負責的船員做完手邊的事，就會合併",
   "settleMergingChange": "正在合併 {change}",
   "settleMergingChangeAfterTurn": "等負責的船員做完手邊的事，就合併 {change}",
-  "settleProjectAddressChanged": "專案位址已變更。請顯示一張新的合併卡片。"
+  "settleProjectAddressChanged": "專案位址已變更。請顯示一張新的合併卡片。",
+  "settleProjectNotFoundAsAccount": "以 {login} 的身分找不到該專案 - 它可能屬於在「設定」的「整合」中登入的另一個帳號"
 }

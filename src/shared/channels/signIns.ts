@@ -454,6 +454,8 @@ export const signInChannels = {
       commitIdentitySchema.nullable(),
       z.string().length(64),
       DEVICE,
+      // Another account of the host, by login; absent for the default's.
+      z.string().min(1).max(100).optional(),
     ]),
     response: forgesViewSchema,
   },
@@ -463,7 +465,37 @@ export const signInChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string().min(1).max(253), DEVICE]),
+    // The third element signs one account of the host out, by login; absent, the default's.
+    request: z.tuple([z.string().min(1).max(253), DEVICE, z.string().min(1).max(100).optional()]),
+    response: forgesViewSchema,
+  },
+  // Another GitHub account on a host that has one signed in: the host's
+  // device flow again, its result kept beside the default (`several-github-accounts`).
+  "inf:forges:add-account": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(253)]),
+    response: forgeSignInFlowSchema,
+  },
+  // Another account of the host becomes its default.
+  "inf:forges:make-default": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(253), z.string().min(1).max(100)]),
+    response: forgesViewSchema,
+  },
+  // Which account acts for a repository: `owner/name` and a login, or null for the default's.
+  "inf:forges:repo-account": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([
+      z.string().min(1).max(253),
+      z.string().min(3).max(200),
+      z.string().min(1).max(100).nullable(),
+    ]),
     response: forgesViewSchema,
   },
   // The person's open proposed changes where their projects live, read

@@ -34,5 +34,6 @@
   "settleMergingAfterTurn": "Sẽ gộp ngay khi thủy thủ hoàn tất việc đang làm",
   "settleMergingChange": "Đang gộp {change}",
   "settleMergingChangeAfterTurn": "Sẽ gộp {change} ngay khi thủy thủ hoàn tất việc đang làm",
-  "settleProjectAddressChanged": "Địa chỉ dự án đã thay đổi. Hãy hiển thị một thẻ gộp mới."
+  "settleProjectAddressChanged": "Địa chỉ dự án đã thay đổi. Hãy hiển thị một thẻ gộp mới.",
+  "settleProjectNotFoundAsAccount": "không tìm thấy dự án với tư cách {login} - có thể nó thuộc về một tài khoản khác đã đăng nhập trong Cài đặt, Tích hợp"
 }

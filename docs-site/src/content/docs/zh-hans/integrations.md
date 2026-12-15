@@ -5,7 +5,7 @@ source:
   "#where-integrations-live":
     "d14ffdb898f6a1da"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "b04272ea2607adcb"
+    "bca873b2dbbc5778"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
@@ -87,6 +87,12 @@ Infinitary 如何用它克隆项目和提交改动，请参阅[项目](/zh-hans/
 请参阅[你的其他电脑](/zh-hans/your-other-computers/)。
 
 退出 GitHub 登录后，私有仓库的克隆和拉取请求都会停止，直到你重新登录。
+
+在 GitHub 一行下方，**添加另一个 GitHub 账户** 会登录第二个账户。
+请先在浏览器中以该账户登录 GitHub，因为验证码页面使用浏览器当前登录的账户。
+其中一个账户是默认账户，**设为默认** 可以更换是哪一个。
+每个仓库使用能向其推送的账户；可在 **设置 → 项目** 中该项目的页面更改。
+通过 SSH 的 git 仍然使用你自己的密钥。
 
 ## Google：Gmail、Calendar、云端硬盘、文档和表格 {#google-gmail-calendar-drive-docs-and-sheets}
 

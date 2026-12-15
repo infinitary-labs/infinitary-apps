@@ -5131,6 +5131,10 @@
 "settingsFontReading" = "Reading font";
 "settingsFontReadingDescription" = "What the crew writes on cards.";
 "settingsFontSameAsApp" = "Same as the app font";
+"settingsForgeAccountSame" = "%2$@ is already signed in to %1$@. Sign in to %1$@ in your browser as a different account, then try again.";
+"settingsForgeAccountsLine" = "%1$@ is the default account. Each repository acts as the account that can push to it; change that in Settings, Projects.";
+"settingsForgeAddAccount" = "Add another %1$@ account";
+"settingsForgeAddAccountAside" = "Be signed in to %1$@ in your browser as the other account first: its code page uses the account your browser is signed in as.";
 "settingsForgeBrowserGitlabAdd" = "Add new application";
 "settingsForgeBrowserGitlabApplicationId" = "Application ID";
 "settingsForgeBrowserGitlabConfidential" = "Confidential";
@@ -5162,6 +5166,9 @@
 "settingsForgeDeviceRole" = "clones and pushes";
 "settingsForgeKeyDataCenterScopes" = "Give the token Project read and Repository write permissions.";
 "settingsForgeKeyNotDataCenter" = "%1$@ did not answer as Bitbucket Data Center 8.19 or newer does. Check the address.";
+"settingsForgeKeySameAccount" = "%1$@ already has a sign-in for that account. Make a key as a different account.";
+"settingsForgeMakeDefault" = "Make default";
+"settingsForgeMakeDefaultLabel" = "Make %2$@ the default %1$@ account";
 "settingsForgeMakeKey" = "Make a key on %1$@";
 "settingsForgeNewCode" = "Get a new code";
 "settingsForgeNotSignedIn" = "not signed in to %1$@";
@@ -5173,6 +5180,7 @@
 "settingsForgeSignInAgainState" = "sign in again";
 "settingsForgeSignInTo" = "Sign in to %1$@";
 "settingsForgeSignOut" = "Sign out";
+"settingsForgeSignOutAccountLabel" = "Sign %2$@ out of %1$@";
 "settingsForgeSignedIn" = "signed in";
 "settingsForgeSignedInChecking" = "signed in · checking";
 "settingsForgeSignedInUnreachable" = "signed in · could not reach %1$@";
@@ -5703,6 +5711,9 @@
 "settingsPrivateSitesLead" = "Sites on your office, home or VPN network that task browsers may open. The list applies on all your computers.";
 "settingsPrivateSitesOpen" = "Site";
 "settingsPrivateSitesTitle" = "Private sites";
+"settingsProjectsAccountDescription" = "Pull requests, checks, git over HTTPS and commits for this repository act as this account.";
+"settingsProjectsAccountLabel" = "GitHub account";
+"settingsProjectsAccountTitle" = "GitHub account";
 "settingsProjectsAccounts" = "Accounts";
 "settingsProjectsAccountsDescription" = "The accounts this project's work may run on. Change an account's Use on in Settings → Intelligence.";
 "settingsProjectsAccountsLine" = "Accounts: %1$@";
@@ -6721,6 +6732,7 @@
 "settleMergingChange" = "Merging %1$@";
 "settleMergingChangeAfterTurn" = "Merging %1$@ once its crewmate finishes what it is doing";
 "settleProjectAddressChanged" = "The project address changed. Show a new merge card.";
+"settleProjectNotFoundAsAccount" = "the project could not be found as %1$@ - it may belong to another account signed in under Settings, Integrations";
 "shellAmbientPlay" = "Play ambient music";
 "shellAmbientQuiet" = "Quiet while you talk";
 "shellAmbientStop" = "Stop ambient music";

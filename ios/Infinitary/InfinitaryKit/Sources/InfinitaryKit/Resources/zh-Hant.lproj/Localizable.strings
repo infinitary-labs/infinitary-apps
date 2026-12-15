@@ -5131,6 +5131,10 @@
 "settingsFontReading" = "閱讀字體";
 "settingsFontReadingDescription" = "船員在卡片上寫的內容。";
 "settingsFontSameAsApp" = "與應用程式字體相同";
+"settingsForgeAccountSame" = "%2$@ 已登入 %1$@。請在瀏覽器中以另一個帳號登入 %1$@，然後再試一次。";
+"settingsForgeAccountsLine" = "%1$@ 是預設帳號。每個儲存庫會使用可推送到它的帳號；可在「設定」的「專案」中變更。";
+"settingsForgeAddAccount" = "新增另一個 %1$@ 帳號";
+"settingsForgeAddAccountAside" = "請先在瀏覽器中以另一個帳號登入 %1$@：驗證碼頁面會使用瀏覽器目前登入的帳號。";
 "settingsForgeBrowserGitlabAdd" = "新增應用程式";
 "settingsForgeBrowserGitlabApplicationId" = "應用程式 ID";
 "settingsForgeBrowserGitlabConfidential" = "機密";
@@ -5162,6 +5166,9 @@
 "settingsForgeDeviceRole" = "複製並推送";
 "settingsForgeKeyDataCenterScopes" = "為權杖授予 Project read 和 Repository write 權限。";
 "settingsForgeKeyNotDataCenter" = "%1$@ 沒有像 Bitbucket Data Center 8.19 或更新版本那樣回應。請檢查位址。";
+"settingsForgeKeySameAccount" = "%1$@ 已有該帳號的登入。請用另一個帳號建立金鑰。";
+"settingsForgeMakeDefault" = "設為預設";
+"settingsForgeMakeDefaultLabel" = "將 %2$@ 設為 %1$@ 的預設帳號";
 "settingsForgeMakeKey" = "在 %1$@ 上產生金鑰";
 "settingsForgeNewCode" = "取得新代碼";
 "settingsForgeNotSignedIn" = "尚未登入 %1$@";
@@ -5173,6 +5180,7 @@
 "settingsForgeSignInAgainState" = "需要重新登入";
 "settingsForgeSignInTo" = "登入 %1$@";
 "settingsForgeSignOut" = "登出";
+"settingsForgeSignOutAccountLabel" = "將 %2$@ 從 %1$@ 登出";
 "settingsForgeSignedIn" = "已登入";
 "settingsForgeSignedInChecking" = "已登入 · 正在檢查";
 "settingsForgeSignedInUnreachable" = "已登入 · 無法連絡 %1$@";
@@ -5703,6 +5711,9 @@
 "settingsPrivateSitesLead" = "任務瀏覽器可以開啟的、位於你的辦公室、家庭或 VPN 網路上的網站。此清單適用於你的所有電腦。";
 "settingsPrivateSitesOpen" = "網站";
 "settingsPrivateSitesTitle" = "私人網站";
+"settingsProjectsAccountDescription" = "此儲存庫的拉取請求、檢查、HTTPS 上的 git 與提交都會以該帳號進行。";
+"settingsProjectsAccountLabel" = "GitHub 帳號";
+"settingsProjectsAccountTitle" = "GitHub 帳號";
 "settingsProjectsAccounts" = "帳號";
 "settingsProjectsAccountsDescription" = "這個專案的工作可以使用的帳號。在 設定 → 智慧等級 中變更帳號的「用於」。";
 "settingsProjectsAccountsLine" = "帳號：%1$@";
@@ -6721,6 +6732,7 @@
 "settleMergingChange" = "正在合併 %1$@";
 "settleMergingChangeAfterTurn" = "等負責的船員做完手邊的事，就合併 %1$@";
 "settleProjectAddressChanged" = "專案位址已變更。請顯示一張新的合併卡片。";
+"settleProjectNotFoundAsAccount" = "以 %1$@ 的身分找不到該專案 - 它可能屬於在「設定」的「整合」中登入的另一個帳號";
 "shellAmbientPlay" = "播放環境音樂";
 "shellAmbientQuiet" = "說話時靜音";
 "shellAmbientStop" = "停止環境音樂";

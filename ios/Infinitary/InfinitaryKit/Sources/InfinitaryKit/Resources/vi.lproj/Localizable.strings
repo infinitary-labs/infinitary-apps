@@ -5131,6 +5131,10 @@
 "settingsFontReading" = "Phông chữ đọc";
 "settingsFontReadingDescription" = "Nội dung thủy thủ đoàn viết trên các thẻ.";
 "settingsFontSameAsApp" = "Giống phông chữ ứng dụng";
+"settingsForgeAccountSame" = "%2$@ đã đăng nhập vào %1$@. Hãy đăng nhập %1$@ trong trình duyệt bằng tài khoản khác rồi thử lại.";
+"settingsForgeAccountsLine" = "%1$@ là tài khoản mặc định. Mỗi kho lưu trữ hoạt động bằng tài khoản có thể đẩy lên đó; đổi trong Cài đặt, Dự án.";
+"settingsForgeAddAccount" = "Thêm tài khoản %1$@ khác";
+"settingsForgeAddAccountAside" = "Hãy đăng nhập %1$@ trong trình duyệt bằng tài khoản còn lại trước: trang mã dùng tài khoản mà trình duyệt đang đăng nhập.";
 "settingsForgeBrowserGitlabAdd" = "Thêm ứng dụng mới";
 "settingsForgeBrowserGitlabApplicationId" = "ID ứng dụng";
 "settingsForgeBrowserGitlabConfidential" = "Bảo mật";
@@ -5162,6 +5166,9 @@
 "settingsForgeDeviceRole" = "clone và đẩy lên";
 "settingsForgeKeyDataCenterScopes" = "Cấp cho mã thông báo quyền đọc Dự án và quyền ghi Kho lưu trữ.";
 "settingsForgeKeyNotDataCenter" = "%1$@ không phản hồi như Bitbucket Data Center 8.19 trở lên. Hãy kiểm tra lại địa chỉ.";
+"settingsForgeKeySameAccount" = "%1$@ đã có đăng nhập cho tài khoản đó. Hãy tạo khóa bằng tài khoản khác.";
+"settingsForgeMakeDefault" = "Đặt làm mặc định";
+"settingsForgeMakeDefaultLabel" = "Đặt %2$@ làm tài khoản %1$@ mặc định";
 "settingsForgeMakeKey" = "Tạo khóa trên %1$@";
 "settingsForgeNewCode" = "Lấy mã mới";
 "settingsForgeNotSignedIn" = "chưa đăng nhập vào %1$@";
@@ -5173,6 +5180,7 @@
 "settingsForgeSignInAgainState" = "đăng nhập lại";
 "settingsForgeSignInTo" = "Đăng nhập vào %1$@";
 "settingsForgeSignOut" = "Đăng xuất";
+"settingsForgeSignOutAccountLabel" = "Đăng xuất %2$@ khỏi %1$@";
 "settingsForgeSignedIn" = "đã đăng nhập";
 "settingsForgeSignedInChecking" = "đã đăng nhập · đang kiểm tra";
 "settingsForgeSignedInUnreachable" = "đã đăng nhập · không thể liên lạc với %1$@";
@@ -5703,6 +5711,9 @@
 "settingsPrivateSitesLead" = "Các trang trong mạng văn phòng, gia đình hoặc VPN mà trình duyệt tác vụ được phép mở. Danh sách này áp dụng trên tất cả máy tính của bạn.";
 "settingsPrivateSitesOpen" = "Trang web";
 "settingsPrivateSitesTitle" = "Trang riêng tư";
+"settingsProjectsAccountDescription" = "Pull request, kiểm tra, git qua HTTPS và commit của kho lưu trữ này hoạt động bằng tài khoản này.";
+"settingsProjectsAccountLabel" = "Tài khoản GitHub";
+"settingsProjectsAccountTitle" = "Tài khoản GitHub";
 "settingsProjectsAccounts" = "Tài khoản";
 "settingsProjectsAccountsDescription" = "Các tài khoản có thể dùng để chạy công việc của dự án này. Đổi mục Dùng cho của từng tài khoản trong Cài đặt → Trí tuệ.";
 "settingsProjectsAccountsLine" = "Tài khoản: %1$@";
@@ -6721,6 +6732,7 @@
 "settleMergingChange" = "Đang gộp %1$@";
 "settleMergingChangeAfterTurn" = "Sẽ gộp %1$@ ngay khi thủy thủ hoàn tất việc đang làm";
 "settleProjectAddressChanged" = "Địa chỉ dự án đã thay đổi. Hãy hiển thị một thẻ gộp mới.";
+"settleProjectNotFoundAsAccount" = "không tìm thấy dự án với tư cách %1$@ - có thể nó thuộc về một tài khoản khác đã đăng nhập trong Cài đặt, Tích hợp";
 "shellAmbientPlay" = "Phát nhạc nền";
 "shellAmbientQuiet" = "Giảm tiếng khi bạn nói";
 "shellAmbientStop" = "Dừng nhạc nền";

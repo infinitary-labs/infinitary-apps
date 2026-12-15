@@ -34,5 +34,6 @@
   "settleMergingAfterTurn": "Wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist",
   "settleMergingChange": "{change} wird zusammengeführt",
   "settleMergingChangeAfterTurn": "{change} wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist",
-  "settleProjectAddressChanged": "Die Projektadresse hat sich geändert. Zeige eine neue Merge-Karte an."
+  "settleProjectAddressChanged": "Die Projektadresse hat sich geändert. Zeige eine neue Merge-Karte an.",
+  "settleProjectNotFoundAsAccount": "das Projekt wurde als {login} nicht gefunden - es gehört vielleicht zu einem anderen Konto, das unter Einstellungen, Integrationen angemeldet ist"
 }

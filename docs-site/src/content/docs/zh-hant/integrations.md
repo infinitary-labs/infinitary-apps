@@ -5,7 +5,7 @@ source:
   "#where-integrations-live":
     "d14ffdb898f6a1da"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "b04272ea2607adcb"
+    "bca873b2dbbc5778"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#mcp-servers":
@@ -87,6 +87,12 @@ Infinitary 如何用它來複製專案、提出變更，請看 [專案](/zh-hant
 請看 [你的其他電腦](/zh-hant/your-other-computers/)。
 
 登出 GitHub 後，在你重新登入之前，私人存放庫的複製和 pull request 都會停止。
+
+在 GitHub 那一列下方，**新增另一個 GitHub 帳號** 會登入第二個帳號。
+請先在瀏覽器中以該帳號登入 GitHub，因為驗證碼頁面會使用瀏覽器目前登入的帳號。
+其中一個帳號是預設帳號，**設為預設** 可以更換是哪一個。
+每個儲存庫會使用可推送到它的帳號；可在 **設定 → 專案** 中該專案的頁面變更。
+透過 SSH 的 git 仍然使用你自己的金鑰。
 
 ## Google：Gmail、日曆、雲端硬碟、文件和試算表 {#google-gmail-calendar-drive-docs-and-sheets}
 

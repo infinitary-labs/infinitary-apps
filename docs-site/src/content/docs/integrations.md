@@ -57,6 +57,12 @@ See [Your other computers](/your-other-computers/).
 
 Signing out of GitHub stops private clones and pull requests until you sign in again.
 
+Under a GitHub row, **Add another GitHub account** signs in a second account.
+Sign in to GitHub in your browser as that account first, because the code page uses the account your browser is signed in as.
+One account is the default, and **Make default** changes which.
+Each repository acts as the account that can push to it; change that on the project's page in **Settings → Projects**.
+Git over SSH keeps using your own keys.
+
 ## Google: Gmail, Calendar, Drive, Docs and Sheets
 
 Google is one sign-in for Gmail, Calendar, Drive, Docs and Sheets.

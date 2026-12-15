@@ -5749,6 +5749,10 @@
     <string name="settingsFontReading">閱讀字體</string>
     <string name="settingsFontReadingDescription">船員在卡片上寫的內容。</string>
     <string name="settingsFontSameAsApp">與應用程式字體相同</string>
+    <string name="settingsForgeAccountSame">%2$s 已登入 %1$s。請在瀏覽器中以另一個帳號登入 %1$s，然後再試一次。</string>
+    <string name="settingsForgeAccountsLine">%1$s 是預設帳號。每個儲存庫會使用可推送到它的帳號；可在「設定」的「專案」中變更。</string>
+    <string name="settingsForgeAddAccount">新增另一個 %1$s 帳號</string>
+    <string name="settingsForgeAddAccountAside">請先在瀏覽器中以另一個帳號登入 %1$s：驗證碼頁面會使用瀏覽器目前登入的帳號。</string>
     <string name="settingsForgeBrowserGitlabAdd">新增應用程式</string>
     <string name="settingsForgeBrowserGitlabApplicationId">應用程式 ID</string>
     <string name="settingsForgeBrowserGitlabConfidential">機密</string>
@@ -5780,6 +5784,9 @@
     <string name="settingsForgeDeviceRole">複製並推送</string>
     <string name="settingsForgeKeyDataCenterScopes">為權杖授予 Project read 和 Repository write 權限。</string>
     <string name="settingsForgeKeyNotDataCenter">%1$s 沒有像 Bitbucket Data Center 8.19 或更新版本那樣回應。請檢查位址。</string>
+    <string name="settingsForgeKeySameAccount">%1$s 已有該帳號的登入。請用另一個帳號建立金鑰。</string>
+    <string name="settingsForgeMakeDefault">設為預設</string>
+    <string name="settingsForgeMakeDefaultLabel">將 %2$s 設為 %1$s 的預設帳號</string>
     <string name="settingsForgeMakeKey">在 %1$s 上產生金鑰</string>
     <string name="settingsForgeNewCode">取得新代碼</string>
     <string name="settingsForgeNotSignedIn">尚未登入 %1$s</string>
@@ -5791,6 +5798,7 @@
     <string name="settingsForgeSignInAgainState">需要重新登入</string>
     <string name="settingsForgeSignInTo">登入 %1$s</string>
     <string name="settingsForgeSignOut">登出</string>
+    <string name="settingsForgeSignOutAccountLabel">將 %2$s 從 %1$s 登出</string>
     <string name="settingsForgeSignedIn">已登入</string>
     <string name="settingsForgeSignedInChecking">已登入 · 正在檢查</string>
     <string name="settingsForgeSignedInUnreachable">已登入 · 無法連絡 %1$s</string>
@@ -6345,6 +6353,9 @@
     <string name="settingsPrivateSitesLead">任務瀏覽器可以開啟的、位於你的辦公室、家庭或 VPN 網路上的網站。此清單適用於你的所有電腦。</string>
     <string name="settingsPrivateSitesOpen">網站</string>
     <string name="settingsPrivateSitesTitle">私人網站</string>
+    <string name="settingsProjectsAccountDescription">此儲存庫的拉取請求、檢查、HTTPS 上的 git 與提交都會以該帳號進行。</string>
+    <string name="settingsProjectsAccountLabel">GitHub 帳號</string>
+    <string name="settingsProjectsAccountTitle">GitHub 帳號</string>
     <string name="settingsProjectsAccounts">帳號</string>
     <string name="settingsProjectsAccountsDescription">這個專案的工作可以使用的帳號。在 設定 → 智慧等級 中變更帳號的「用於」。</string>
     <string name="settingsProjectsAccountsLine">帳號：%1$s</string>
@@ -7444,6 +7455,7 @@
     <string name="settleMergingChange">正在合併 %1$s</string>
     <string name="settleMergingChangeAfterTurn">等負責的船員做完手邊的事，就合併 %1$s</string>
     <string name="settleProjectAddressChanged">專案位址已變更。請顯示一張新的合併卡片。</string>
+    <string name="settleProjectNotFoundAsAccount">以 %1$s 的身分找不到該專案 - 它可能屬於在「設定」的「整合」中登入的另一個帳號</string>
     <string name="shellAmbientPlay">播放環境音樂</string>
     <string name="shellAmbientQuiet">說話時靜音</string>
     <string name="shellAmbientStop">停止環境音樂</string>

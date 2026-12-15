@@ -87,7 +87,13 @@ export function forgeRowView(signIn: Pick<ForgeSignInView, "state" | "name">): {
 }
 
 /** Server sign-in setup on screen: the host it is for ("" for a new address) and the kind of server. */
-export type KeyForm = { host: string; server: ForgeServerView; method?: "key" };
+export type KeyForm = {
+  host: string;
+  server: ForgeServerView;
+  method?: "key";
+  /** The key adds another account to the host instead of replacing its sign-in. */
+  add?: true;
+};
 
 /**
  * The host forms other than github.com, whose device-code flow the
@@ -218,11 +224,12 @@ export function useForgeHostSignIn() {
     hasChips: chips.length + servers.length > 0,
     /** Whether a code or key form for a host not yet signed in draws in the foot. */
     footOpen: flowInFoot || keyInFoot,
-    connect: (host: string) => {
+    connect: (host: string, add = false) => {
       const known = [...view.hosts, ...view.signIns].find((entry) => entry.host === host);
       openKeyForm({
         host,
         server: known?.server ?? SERVER_VIEWS[changeRequestHostAt(host)?.kind ?? "github"],
+        ...(add ? { add: true as const } : {}),
       });
     },
     asideFor: (host: string) => (
@@ -359,7 +366,12 @@ export function KeyAside({
     setChecking(true);
     setProblem("");
     try {
-      const input = { kind: form.server.kind, address, key };
+      const input = {
+        kind: form.server.kind,
+        address,
+        key,
+        ...(form.add ? { add: true as const } : {}),
+      };
       const result = await (computer
         ? computer.signIn(input)
         : window.infinitary.forges.signInWithKey(input));
@@ -489,7 +501,8 @@ export function ForgeSignInStep({
   githubCli = false,
 }: {
   view: ForgesView;
-  onRetry: (host: string) => void;
+  /** Asks for a new code; `add` is true when the flow that ended was adding another account. */
+  onRetry: (host: string, add?: boolean) => void;
   /** Offer GitHub CLI's sign-in under the code: a GitHub host, with GitHub CLI on this computer. */
   githubCli?: boolean;
 }) {
@@ -497,9 +510,14 @@ export function ForgeSignInStep({
     view.hosts.find((entry) => entry.host === host)?.name ??
     view.signIns.find((entry) => entry.host === host)?.name ??
     host;
-  const step = forgeFlow(view, (host) => m.settingsForgeUnreachable({ host: name(host) }));
+  const step = forgeFlow(view, (host) =>
+    view.ended?.already
+      ? m.settingsForgeAccountSame({ login: view.ended.already, host: name(host) })
+      : m.settingsForgeUnreachable({ host: name(host) }),
+  );
   if (!step) return null;
   const host = step.providerId;
+  const add = (view.flow ?? view.ended)?.add === true;
   return (
     <SignInStep
       flow={step}
@@ -507,10 +525,15 @@ export function ForgeSignInStep({
       page={name(host)}
       onAnswer={() => {}}
       onCancel={() => void window.infinitary.forges.cancel()}
-      onNewCode={() => onRetry(host)}
-      onRetry={() => onRetry(host)}
+      onNewCode={() => onRetry(host, add)}
+      onRetry={() => onRetry(host, add)}
     >
-      {githubCli && <GitHubCliLine address={host} />}
+      {add && (
+        <p className="fm-forges-identity-hint">
+          {m.settingsForgeAddAccountAside({ name: name(host) })}
+        </p>
+      )}
+      {githubCli && !add && <GitHubCliLine address={host} />}
     </SignInStep>
   );
 }

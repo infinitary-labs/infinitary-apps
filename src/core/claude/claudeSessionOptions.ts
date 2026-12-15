@@ -15,6 +15,7 @@ import { claudeEnvFor } from "./claudeCli";
 import { type ClaudeClientExit, claudeClientSpawn } from "./claudeClientProcess";
 import {
   CLAUDE_REMOVED_CLIENT_TOOLS,
+  CLAUDE_TOOL_SEARCH_TOOL,
   CLAUDE_WEB_SEARCH_TOOL,
   claudeKeptClientSkills,
   claudeSkillHooksGate,
@@ -451,7 +452,16 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       // The rest of the coding set's client tools: the ones a crewmate never
       // gets are removed, and the tools plugin sends each one off the kept
       // list by name only (`claudeClientTools.ts`).
-      ...(fenced ? { tools: [...CLAUDE_FENCED_TOOLS] } : coding ? {} : { tools: [] }),
+      // A seat that mounts the person's connectors also gets the client's
+      // ToolSearch: the client then defers every connector tool behind it,
+      // where without it each request would carry every connector's tools
+      // inline (hundreds for a person with many), while the app's own tools,
+      // registered always-load, still go whole.
+      ...(fenced
+        ? { tools: [...CLAUDE_FENCED_TOOLS] }
+        : coding
+          ? {}
+          : { tools: connectors ? [CLAUDE_TOOL_SEARCH_TOOL] : [] }),
       ...(coding && !fenced
         ? {
             // Off with Claude's row of the Web search list, or where the

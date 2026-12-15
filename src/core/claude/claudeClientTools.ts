@@ -308,6 +308,10 @@ export function claudeSkillHooksGate(plugins: readonly string[]): HookCallback {
 // i18n-exempt: the client's own tool name
 export const CLAUDE_WEB_SEARCH_TOOL = "WebSearch";
 
+/** The client's tool that loads a deferred tool's definition by name or search. */
+// i18n-exempt: the client's own tool name
+export const CLAUDE_TOOL_SEARCH_TOOL = "ToolSearch";
+
 /** What a WebSearch call refused by `claudeWebSearchGate` answers; the activity line reads it as nothing searched. */
 // i18n-exempt: served to the crewmate's model as a refused call
 export const WEB_SEARCH_OFF_REFUSAL =

@@ -48,6 +48,7 @@ The client loads them in the background as the session starts, so the first requ
 Settings sources stay empty, so a working copy's `.mcp.json`, a plugin's servers, the project settings that would approve them and every hook stay out (`claudeConnectors.integration.test.ts`).
 The servers a person adds with `claude mcp add` stay out too: the client reads them only with the user settings source, which also brings that person's hooks and environment.
 A fenced reader, Pi, Antigravity and the app's one-shot calls mount none.
+The client sends a connector's tools by name only and loads one through its ToolSearch when the session asks for it, so a person with hundreds of connector tools does not send them all in each request; a crewmate has ToolSearch among its kept client tools, and the seat, which has no other client tool, gets ToolSearch while it mounts connectors, its own app tools still sent whole.
 The client starts a connector on the computer that runs the session, with that computer's own sign-in for the account, so a computer that runs work mounts the connectors its account has there.
 
 A connector's call reaches a service outside the working copy, so its server's own read-only mark decides how it runs:
@@ -123,7 +124,7 @@ It also covers plugins in disposable homes with a version 2 install record and a
 The Pi coding resource tests and Claude boxed-client integration tests inspect actual provider requests and skill loading, with personal hooks, environment and MCP kept out.
 They also serve a turned-on plugin read through the real settings reader: Pi lists its skill by its bare name with its folder named, and the boxed Claude client lists `<plugin>:<skill>`, loads it with `${CLAUDE_PLUGIN_ROOT}` naming a script that exists, and runs none of the plugin's hooks or MCP servers.
 `claudeConnectors.integration.test.ts` boxes the SDK's own client with a server planted in the working copy's `.mcp.json` and one in the account folder's own settings: with the switch on and off, the crewmate's turn runs and neither server starts.
-Its seat case runs the first mate's seat options beside a stand-in connector added in the test only: the seat's request carries the connector's tools with no ToolSearch, the read-only one runs, and the unmarked one is refused before it reaches the server.
+Its seat case runs the first mate's seat options, with the whole first mate tool set, beside a stand-in connector of 302 tools added in the test only: the seat's request carries the app's tools whole and none of the connector's, the seat loads two through ToolSearch, the read-only one runs, and the unmarked one is refused before it reaches the server.
 `claudeActionGate.test.ts` and `claudeConnectors.test.ts` hold the crewmate's and the seat's answers to a connector's marked, unmarked and unknown tools.
 `tests/e2e/personal-resources.spec.ts` turns on the switch by keyboard, checks a crewmate's served prompt and verifies the saved choice across a restart.
 Placed-session tests hold the flag's production sender and receiver to the same contract.

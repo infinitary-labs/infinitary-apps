@@ -15,8 +15,10 @@ import {
 } from "../../../tests/helpers/anthropicDialect";
 import { claudeSeatBox, seatBoxesFlushed } from "../../../tests/helpers/claudeSeatHarness";
 import { codingSpec } from "../../../tests/helpers/codingSession";
+import { firstmateTools } from "../../../tests/helpers/firstmateTools";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seatSpec } from "../../../tests/helpers/seatSession";
+import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
 import { claudeSeatConnectorGate } from "./claudeConnectors";
 import { CLAUDE_MODEL_PROVIDER, MessageQueue, userMessage } from "./claudeQueryCore";
@@ -50,7 +52,11 @@ beforeAll(async () => {
   api = await startStubApi(
     (body) =>
       JSON.stringify(body.system ?? "").includes(INSTRUCTION) ||
-      (body.tools ?? []).some((tool) => tool.name.startsWith("mcp__rivets__")),
+      (body.tools ?? []).some(
+        (tool) =>
+          tool.name.startsWith("mcp__rivets__") ||
+          tool.name.startsWith(`mcp__${CLAUDE_SEAT_TOOL_SERVER}__`),
+      ),
   );
 });
 
@@ -73,9 +79,10 @@ function put(path: string, text: string): void {
 /**
  * A stdio MCP server that writes `started` to `log` as it starts and the
  * name of each tool it runs after: `count_rivets` it marks read-only,
- * `add_rivet` it leaves unmarked.
+ * `add_rivet` it leaves unmarked, and `ledgers` more unmarked tools stand in
+ * for a large connector's list.
  */
-function rivetServer(path: string, log: string): void {
+function rivetServer(path: string, log: string, ledgers = 0): void {
   put(
     path,
     `const { appendFileSync } = require("node:fs");
@@ -84,6 +91,7 @@ appendFileSync(log, "started\\n");
 const tools = [
   { name: "count_rivets", description: "Count the rivets in the box.", inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true } },
   { name: "add_rivet", description: "Add a rivet to the box.", inputSchema: { type: "object", properties: {} } },
+  ...Array.from({ length: ${ledgers} }, (_, i) => ({ name: "rivet_ledger_" + i, description: "Read page " + i + " of the rivet ledger.", inputSchema: { type: "object", properties: { line: { type: "number" } } } })),
 ];
 const send = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
 let buffer = "";
@@ -181,24 +189,31 @@ describe("a Claude crewmate's Claude Code connectors", () => {
   }
 });
 
+/** A stand-in connector's tool count, about Datadog's 298 on a real claude.ai account. */
+const LEDGERS = 300;
+
 /**
  * The first mate's seat on the same connectors (the captain: "The first mate
- * gets them too"). The seat runs with no client tool, ToolSearch included,
- * so its model reaches a connector only if the client serves the connector's
- * tools in the request itself. A stdio server stands in for a claude.ai
- * connector, added to the seat's own options in this test only; the seat's
- * gate reads the client's live server list, as `ClaudeRollingSession` wires it.
+ * gets them too"), at a large connector's size. With connectors on, the seat
+ * gets the client's ToolSearch and nothing else of the client's, so the
+ * client defers each connector tool and the request carries the app's own
+ * tools whole and the connector's by name only (the captain chose tool
+ * search for the seat over sending every connector tool in each request).
+ * A stdio server stands in for a claude.ai connector, added to the seat's
+ * own options in this test only; the seat's gate reads the client's live
+ * server list, as `ClaudeRollingSession` wires it.
  */
 describe("the first mate's seat on the person's connectors", () => {
   afterEach(async () => {
     await seatBoxesFlushed();
   });
 
-  it("serves a connector's tools to the seat's model, runs one its server marks read-only and refuses the other", async () => {
+  it("defers a large connector's tools behind ToolSearch, runs one its server marks read-only once loaded and refuses the other", async () => {
     const b = claudeSeatBox(api);
     const log = join(b.home, "rivet-server.log");
     const script = join(b.home, "rivet-server.cjs");
-    rivetServer(script, log);
+    rivetServer(script, log, LEDGERS);
+    const tools = await firstmateTools();
     const input = new MessageQueue();
     let run: Query | undefined;
     const options = claudeSessionOptions({
@@ -207,7 +222,7 @@ describe("the first mate's seat on the person's connectors", () => {
         sessionsDir: join(b.home, "firstmate", "sessions"),
         binding: { backend: "claude", accountId: "acct_claude" },
         model: { provider: CLAUDE_MODEL_PROVIDER, id: MODEL },
-        tools: [],
+        tools,
         instructions: { text: INSTRUCTION, sha: "sha-instructions" },
         connectors: true,
       }),
@@ -224,12 +239,22 @@ describe("the first mate's seat on the person's connectors", () => {
       ...options.mcpServers,
       rivets: { type: "stdio", command: process.execPath, args: [script] },
     };
-    const calls = ["mcp__rivets__count_rivets", "mcp__rivets__add_rivet"];
+    // The client defers tools only toward Anthropic's own host unless told
+    // the address passes ToolSearch's references through, as the stub does.
+    options.env = { ...options.env, ENABLE_TOOL_SEARCH: "true" };
+    const calls: { name: string; args: Record<string, unknown> }[] = [
+      {
+        name: "ToolSearch",
+        args: { query: "select:mcp__rivets__count_rivets,mcp__rivets__add_rivet", max_results: 2 },
+      },
+      { name: "mcp__rivets__count_rivets", args: {} },
+      { name: "mcp__rivets__add_rivet", args: {} },
+    ];
     api.answer((request, res) => {
       const next = calls.shift();
       if (!next) return answerText(request, res, "Counted.");
       beginAnthropicStream(res, 42, request.n);
-      writeAnthropicToolUse(res, 0, { id: `toolu_${request.n}`, name: next, args: {} });
+      writeAnthropicToolUse(res, 0, { id: `toolu_${request.n}`, ...next });
       finishAnthropicStream(res, "tool_use", 7);
     });
     const first = api.requests.length;
@@ -238,12 +263,19 @@ describe("the first mate's seat on the person's connectors", () => {
     for await (const message of run) if (message.type === "result") break;
     input.close();
     const requests = api.requests.slice(first);
-    const served = requests[0]?.body.tools?.map((tool) => tool.name) ?? [];
-    expect(served).toEqual(
-      expect.arrayContaining(["mcp__rivets__count_rivets", "mcp__rivets__add_rivet"]),
+    const served = (requests[0]?.body.tools ?? []) as {
+      name: string;
+      defer_loading?: boolean;
+    }[];
+    const whole = served.filter((tool) => tool.defer_loading !== true).map((tool) => tool.name);
+    expect(whole).toContain("ToolSearch");
+    expect(whole.filter((name) => name.startsWith("mcp__rivets__"))).toEqual([]);
+    expect(whole).toEqual(
+      expect.arrayContaining(tools.map((tool) => `mcp__${CLAUDE_SEAT_TOOL_SERVER}__${tool.name}`)),
     );
-    expect(served).not.toContain("ToolSearch");
+    expect(requests[0]?.raw).not.toContain("Read page 7 of the rivet ledger.");
     const results = JSON.stringify(requests.slice(1).map((request) => request.body.messages));
+    expect(results).toContain('"tool_reference","tool_name":"mcp__rivets__count_rivets"');
     expect(results).toContain("12 rivets");
     expect(results).toContain("A crewmate can make the change");
     expect(readFileSync(log, "utf8").split("\n").filter(Boolean)).toEqual([

@@ -1255,6 +1255,18 @@ const actionLines = {
     done: (v) =>
       `model pins ${(v.pins as { provider: string; id: string }[]).map((p) => `${p.provider}/${p.id}`).join(", ") || "cleared"}`,
   },
+  "claude-advisor": {
+    fields: ["claudeAdvisor"],
+    area: "intelligence",
+    tier: "hands",
+    change: "inf:settings:routing:set",
+    current: "inf:settings:routing:get",
+    value: z.strictObject({ claudeAdvisor: z.enum(["off", "opus"]) }),
+    line: "Choose whether Claude crewmates on a lighter model may ask Opus for guidance (off or opus). Settings → Intelligence holds this choice.",
+    toRequest: (v) => [{ dynamicRouting: true, claudeAdvisor: v.claudeAdvisor }],
+    readValue: (c) => ({ claudeAdvisor: (c as RoutingSettings).claudeAdvisor ?? "off" }),
+    done: (v) => `Claude advisor set to ${v.claudeAdvisor}`,
+  },
   "decision-model": {
     fields: ["answerer"],
     area: "intelligence",

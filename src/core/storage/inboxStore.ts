@@ -358,7 +358,10 @@ const NOT_DAYBREAK_HELD = `NOT EXISTS (SELECT 1 FROM inbox_daybreak_holds held
 export class InboxStore {
   daybreakHold(recipient: string): DaybreakHold | undefined {
     const row = this.db
-      .prepare("SELECT request_id, detail_json FROM inbox_daybreak_holds WHERE recipient = ?")
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person
+        "SELECT request_id, detail_json FROM inbox_daybreak_holds WHERE recipient = ?",
+      )
       .get(recipient) as { request_id: string; detail_json: string } | undefined;
     if (!row) return undefined;
     const hold = daybreakHoldSchema.parse(JSON.parse(row.detail_json));
@@ -395,7 +398,10 @@ export class InboxStore {
   releaseDaybreak(recipient: string, requestId: string): boolean {
     const released =
       this.db
-        .prepare("DELETE FROM inbox_daybreak_holds WHERE recipient = ? AND request_id = ?")
+        .prepare(
+          // i18n-exempt: SQL, never shown to a person
+          "DELETE FROM inbox_daybreak_holds WHERE recipient = ? AND request_id = ?",
+        )
         .run(recipient, requestId).changes > 0;
     if (released) this.changed();
     return released;

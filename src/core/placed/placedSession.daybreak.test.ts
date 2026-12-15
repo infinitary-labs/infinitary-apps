@@ -76,6 +76,7 @@ function setup(daybreakHold?: DaybreakHold) {
     },
     inReach: () => source.inReach,
     takesIdleLetGo: () => true,
+    takesFirstSteer: () => false,
     copy: async () => {},
     interrupted: () => "The worker stopped.",
     unheard: () => "The turn's end did not arrive.",

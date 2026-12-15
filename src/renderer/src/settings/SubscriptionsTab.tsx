@@ -307,11 +307,20 @@ export function SubscriptionsTab() {
     // The shortlist follows the routing pool, which moves when an account
     // attaches or the live catalog refreshes.
     void slotSave.refresh();
+    // The routing settings poll too, so an Advisor pick saved on another
+    // view shows here without reopening Settings.
+    void routingSave.refresh();
     // The Decisions group polls with the rest: a native model's row can
     // turn to `key rejected` from a background classification, and the row
     // is the only place that state is shown.
     void decisionSave.refresh();
-  }, [accountsSave.refresh, accountSave.refresh, slotSave.refresh, decisionSave.refresh]);
+  }, [
+    accountsSave.refresh,
+    accountSave.refresh,
+    slotSave.refresh,
+    routingSave.refresh,
+    decisionSave.refresh,
+  ]);
 
   useEffect(() => {
     refresh();

@@ -3,22 +3,28 @@ import { Scheduler } from "../../src/core/orchestrator/scheduler";
 import { openDatabase } from "../../src/core/storage/db";
 import { ScheduleStore } from "../../src/core/storage/scheduleStore";
 import { scratchDir } from "../helpers/scratchDirs";
+import { seedAccountRegistry, seedAccountStore } from "./accountFixtures";
+import { launchSignedInClaude } from "./claudeAccount";
 import { panelBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
+import { writeMockClaudeClient } from "./mockClaudeClient";
 import { heroShot } from "./pictures";
+import { seedQuotaFixture } from "./quotaFixtures";
 import { settingsSection } from "./settings";
 import { focusOn, pressKey, runFromSearch, typeInto, untilFocused } from "./windowKeys";
 
 /**
  * The Time format choice (docs/i18n.md, "Dates and times"): a person who picks
  * the 24-hour clock sees Automation's time field and its next-run preview on
- * it, a time typed there reads on either clock, and a change made from another
- * surface redraws the times without losing an unsaved rule.
+ * it, a time typed there reads on either clock, a change made from another
+ * surface redraws the times without losing an unsaved rule, the pick on the
+ * Appearance row reaches the Automation panel and the Weekly limits reset
+ * lines with no restart, and it is still chosen after a restart.
  *
- * - Data: none before the launch; the rule is only drafted.
- * - Completion signal: the time field's text and the When caption's words.
+ * - Data: the editor journeys draft a rule and save nothing; the panel journey seeds a once-rule through the Scheduler; the limits journey seeds a signed-in Claude account and a quota reading that resets later today.
+ * - Completion signal: the time field's text and the When caption's words; the panel's next-run text; the meter's reset words; the appearance read back after a restart.
  * - Platform prerequisites: the hermetic launcher; the computer's locale is English (US), a 12-hour clock.
- * - Shared resources: none; its own userData and HOME.
+ * - Shared resources: none; each journey has its own userData and HOME.
  */
 
 let launched: LaunchedApp | undefined;
@@ -130,9 +136,8 @@ test("a time field reads back the times its own language writes", async () => {
   await expect(time).not.toHaveAttribute("aria-invalid", "true");
 });
 
-// The captain's ask: every time in the panels on the 24-hour clock. The choice is made
-// on the Appearance row, as a person makes it, so the frame's mount takes the window's
-// clock before the main process has saved it.
+// The captain's ask: every time in the panels on the 24-hour clock. A pick on the
+// Appearance row reaches the panel's own page with no restart.
 test("the Appearance row's choice writes the Automation panel's next run", async () => {
   const userDataDir = scratchDir("infinitary-time-format-panel-");
   const db = openDatabase(userDataDir);
@@ -177,11 +182,14 @@ test("the Appearance row's choice writes the Automation panel's next run", async
 test("the chosen clock is still chosen after the app restarts", async () => {
   const userDataDir = scratchDir("infinitary-time-format-restart-");
   const first = await launchApp({ userDataDir, withMockProvider: true });
-  await first.page.evaluate(async () => {
-    const saved = await window.infinitary.settings.getAppearance();
-    await window.infinitary.settings.setAppearance({ ...saved, timeFormat: "24h" });
-  });
-  await first.close();
+  try {
+    await first.page.evaluate(async () => {
+      const saved = await window.infinitary.settings.getAppearance();
+      await window.infinitary.settings.setAppearance({ ...saved, timeFormat: "24h" });
+    });
+  } finally {
+    await first.close();
+  }
   launched = await launchApp({ userDataDir, withMockProvider: true });
   await expect
     .poll(() =>
@@ -190,4 +198,94 @@ test("the chosen clock is still chosen after the app restarts", async () => {
       ),
     )
     .toBe("24h");
+});
+
+// The captain's ask names the monitoring panels: the Weekly limits meters word their reset
+// from the saved moment, so the pick redraws them with no restart.
+test("the Appearance row's choice writes the Weekly limits reset time", async () => {
+  const accountId = "acct_clock1";
+  const now = Date.now();
+  const endOfDay = Date.UTC(
+    new Date(now).getUTCFullYear(),
+    new Date(now).getUTCMonth(),
+    new Date(now).getUTCDate(),
+    23,
+    59,
+  );
+  // Same UTC day as now, so the line is a clock time and not a weekday.
+  const resetsAtMs = Math.min(now + 5 * 60_000, endOfDay);
+  const reset = new Date(resetsAtMs);
+  const hours = reset.getUTCHours();
+  const minutes = String(reset.getUTCMinutes()).padStart(2, "0");
+  const twentyFour = `resets ${String(hours).padStart(2, "0")}:${minutes}`;
+  const twelve = `resets ${hours % 12 || 12}:${minutes}${hours < 12 ? "am" : "pm"}`;
+  const fixtureDir = seedQuotaFixture(scratchDir("infinitary-time-format-quota-"), {
+    generatedAt: new Date(now).toISOString(),
+    fetchedAt: now,
+    providers: [
+      {
+        provider: "claude",
+        label: "Claude",
+        accountId,
+        accountLabel: "Personal Max",
+        plan: "Max",
+        status: "ok",
+        stale: false,
+        windows: [
+          {
+            id: "seven_day",
+            label: "weekly",
+            percentRemaining: 41,
+            pace: "behind",
+            resetText: "resets Mon",
+            resetsAtMs,
+            windowSeconds: 604_800,
+          },
+        ],
+      },
+    ],
+  });
+  const userDataDir = scratchDir("infinitary-time-format-limits-");
+  seedAccountStore(userDataDir, "anthropic-claude", accountId, { recursive: true, mode: 0o700 });
+  seedAccountRegistry(
+    userDataDir,
+    [
+      {
+        id: accountId,
+        providerId: "anthropic-claude",
+        kind: "subscription_oauth",
+        label: "Personal Max",
+        enabled: true,
+        createdAt: Date.parse("2026-08-01T00:00:00Z"),
+      },
+    ],
+    {},
+  );
+  launched = await launchSignedInClaude(accountId, {
+    withMockProvider: true,
+    userDataDir,
+    env: {
+      TZ: "UTC",
+      INFINITARY_QUOTA_FIXTURE_DIR: fixtureDir,
+      INFINITARY_CLAUDE_CLI: writeMockClaudeClient(scratchDir("infinitary-claude-stub-")),
+    },
+  });
+  const { page } = launched;
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const meter = page.locator(`[data-account-row="${accountId}"]`).getByTestId("quota-micro-meter");
+
+  const pick = async (label: "24-hour" | "12-hour") => {
+    await page.getByRole("tab", { name: "Appearance", exact: true }).click();
+    const choice = page
+      .getByRole("radiogroup", { name: "Time format", exact: true })
+      .getByRole("radio", { name: label, exact: true });
+    await choice.check();
+    await expect(choice).toBeChecked();
+    await page.getByRole("tab", { name: "Intelligence", exact: true }).click();
+  };
+
+  await pick("24-hour");
+  await expect(meter).toHaveAttribute("aria-label", new RegExp(`${twentyFour}$`));
+  await pick("12-hour");
+  await expect(meter).toHaveAttribute("aria-label", new RegExp(`${twelve}$`));
 });

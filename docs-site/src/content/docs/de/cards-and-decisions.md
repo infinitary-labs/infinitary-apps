@@ -258,6 +258,10 @@ Eine lange Adresse bricht innerhalb der Karte um.
 Eine Adresse, die die App nicht öffnen kann, bleibt als Text stehen, in der Karte und in ihrem Verlauf, damit sie nie wie ein Link aussieht, der nichts tut.
 Eine Adresse im Verlauf einer Karte, in deinen Antworten und in denen der Crew, öffnet sich genauso.
 
+Auch ein Pfad zu einer Datei oder einem Ordner auf deinem Computer, etwa ~/Downloads/report.pdf, ist ein Link, in einer Karte, in ihrem Verlauf und auf der Karte einer Aufgabe.
+Klicke ihn an oder drücke auf ihm Enter, um ihn markiert in seinem Ordner im Finder oder im Dateimanager deines Computers zu zeigen; die Datei öffnet sich dabei nie.
+Ein Pfad zu etwas, das nicht auf dem Computer vor dir liegt, bleibt als Text stehen, und auf deinem iPhone oder iPad bleibt jeder Pfad Text.
+
 ## Karten zum Zusammenführen {#merge-cards}
 
 Wenn eine Änderung bereit ist, bringt ihr Crewmitglied eine Karte zum Zusammenführen.

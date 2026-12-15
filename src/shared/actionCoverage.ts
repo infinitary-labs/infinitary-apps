@@ -775,6 +775,14 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "Opens a page in the browser of the computer whose window asked; the first mate puts a link on a card",
   ],
+  "inf:app:local-paths": [
+    "window",
+    "Reads which paths a card, thread or record writes name an item on the computer whose window asked",
+  ],
+  "inf:app:reveal-path": [
+    "window",
+    "Shows an item a card, thread or record names in its folder on the computer whose window asked",
+  ],
   "inf:app:open-kept-files": [
     "window",
     "Shows the Kept working files folder on the first mate's computer whose window asked",

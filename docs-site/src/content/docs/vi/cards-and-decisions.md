@@ -258,6 +258,10 @@ Một địa chỉ dài sẽ xuống dòng bên trong thẻ.
 Một địa chỉ mà ứng dụng không mở được sẽ giữ nguyên là chữ, trong thẻ và trong chuỗi trao đổi, để không bao giờ trông như một liên kết không làm gì cả.
 Một địa chỉ trong chuỗi trao đổi của thẻ, trong câu trả lời của bạn và của thủy thủ đoàn, cũng mở theo cách đó.
 
+Một đường dẫn tới tệp hoặc thư mục trên máy tính của bạn, chẳng hạn ~/Downloads/report.pdf, cũng là một liên kết, trong thẻ, trong chuỗi trao đổi của thẻ và trên thẻ của một tác vụ.
+Nhấp hoặc nhấn Enter vào nó để hiện nó, được chọn sẵn trong thư mục của nó, trong Finder hoặc trình quản lý tệp của máy tính; nó không bao giờ mở tệp.
+Một đường dẫn tới thứ không có trên máy tính trước mặt bạn sẽ giữ nguyên là chữ, và trên iPhone hoặc iPad mọi đường dẫn đều giữ nguyên là chữ.
+
 ## Thẻ gộp {#merge-cards}
 
 Khi một thay đổi đã sẵn sàng, thủy thủ của nó mang đến một thẻ gộp.

@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { importChosenFile, inspectPath } from "@core/attachments";
 import type { BrowserViewer } from "@core/browser/browserViews";
@@ -58,6 +59,7 @@ import { controlWindow, windowState } from "../windowControls";
 import { pushWindows } from "../windows";
 import { markDownload } from "./downloadMark";
 import { eventBatch } from "./eventBatch";
+import { existingLocalPaths, revealLocalPath } from "./localPaths";
 import { pictureFile } from "./pictureSave";
 import { forwardInvoke, handleInvoke } from "./registry";
 import { SavedCardFileStore } from "./savedCardFiles";
@@ -348,6 +350,17 @@ export function registerIpc(options: IpcOptions): void {
     if (error) throw new Error("The system could not open this folder. Try again.");
     return { ok: true as const };
   });
+
+  // Paths are read on the computer whose window asked, where its file browser is.
+  handleInvoke("inf:app:local-paths", rendererSource, (_event, written) =>
+    existingLocalPaths(written, { home: homedir() }),
+  );
+  handleInvoke("inf:app:reveal-path", rendererSource, (_event, written) =>
+    revealLocalPath(written, {
+      home: homedir(),
+      showItemInFolder: (path) => systemShell.showItemInFolder(path),
+    }),
+  );
 
   handleInvoke("inf:app:open-kept-files", rendererSource, async () => {
     // The Kept working files folder is on the first mate's computer, so only a window there opens it.

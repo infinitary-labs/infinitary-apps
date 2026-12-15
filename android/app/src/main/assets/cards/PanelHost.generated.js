@@ -235187,6 +235187,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const URL_CLOSERS = { ")": "(", "]": "[", "}": "{" };
   const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "::1", "[::1]"];
   const LOCALHOST_SUFFIX = ".localhost";
+  const LOCAL_PATH_MAX = 1024;
+  const LOCAL_PATH_BEFORE = " 	\n\r\"'`([{>=,;";
+  const LOCAL_PATH_AFTER = " 	\n\r\"'`)]}>.,;:!?";
   const TASK_KEY_IN_TEXT = "(?<![A-Za-z0-9_-])[A-Z0-9]{2,4}-[0-9]{1,9}(?![A-Za-z0-9_-])";
   const TASK_KEY_EXACT = /^[A-Z0-9]{2,4}-[0-9]{1,9}$/;
   const NET_METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"];
@@ -235634,6 +235637,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       type: literal("entry"),
       document: string(),
       id: string().regex(KNOWLEDGE_ID_EXACT)
+    }),
+    /** A click or Enter on a linked path: show it in its folder. */
+    object({
+      fm: fmMarker,
+      type: literal("path"),
+      document: string(),
+      path: string().min(1).max(LOCAL_PATH_MAX)
     }),
     object({ fm: fmMarker, type: literal("pong"), seq: correlationId }),
     frameAnswersSchema.extend({
@@ -237202,6 +237212,51 @@ ${FRAME_TAG_SCRIPT}
   function entryLink(target) {
     return target && target.closest ? target.closest("a[data-inf-entry]") : null;
   }
+  function pathLink(target) {
+    return target && target.closest ? target.closest("a[data-inf-path]") : null;
+  }
+  function openPath(link) {
+    post({ type: "path", path: link.getAttribute("data-inf-path") });
+  }
+  function pathAt(text, at) {
+    if (at > 0 && PATH_BEFORE.indexOf(text.charAt(at - 1)) < 0) return null;
+    for (var i = 0; i < localPaths.known.length; i++) {
+      var path = localPaths.known[i];
+      var end = at + path.length;
+      if (text.slice(at, end) === path && (end >= text.length || PATH_AFTER.indexOf(text.charAt(end)) >= 0)) return path;
+    }
+    return null;
+  }
+  function writesPath(text) {
+    for (var i = 0; i < localPaths.known.length; i++) if (text.indexOf(localPaths.known[i]) >= 0) return true;
+    return false;
+  }
+  // Links the paths in a text node, longest first (localPaths.known is kept so); answers the text nodes left around them.
+  function linkPaths(node) {
+    var text = node.nodeValue;
+    var parts = null;
+    var rest = [];
+    var cursor = 0;
+    var at = 0;
+    while (at < text.length) {
+      var path = pathAt(text, at);
+      if (!path) { at += 1; continue; }
+      parts = parts || document.createDocumentFragment();
+      if (at > cursor) rest.push(parts.appendChild(document.createTextNode(text.slice(cursor, at))));
+      var link = document.createElement("a");
+      link.setAttribute("data-inf-path", path);
+      link.setAttribute("role", "link");
+      link.setAttribute("tabindex", "0");
+      link.textContent = path;
+      parts.appendChild(link);
+      at += path.length;
+      cursor = at;
+    }
+    if (!parts) return [node];
+    if (cursor < text.length) rest.push(parts.appendChild(document.createTextNode(text.slice(cursor))));
+    node.parentNode.replaceChild(parts, node);
+    return rest;
+  }
   // The address the words start with, its trailing punctuation and any
   // closing bracket it did not open left out (linkify's trimTrailingUrlPunctuation).
   function addressIn(raw) {
@@ -237343,12 +237398,12 @@ ${FRAME_TAG_SCRIPT}
   }
   function linkWords() {
     var named = keys.known || entries.known;
-    if ((!named && !addresses.on) || !document.body) return;
+    if ((!named && !addresses.on && !localPaths.known) || !document.body) return;
     var found = [];
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (var node = walker.nextNode(); node; node = walker.nextNode()) {
       var words = node.nodeValue;
-      if (!(named && words.indexOf("-") >= 0) && !(addresses.on && words.indexOf("://") >= 0)) continue;
+      if (!(named && words.indexOf("-") >= 0) && !(addresses.on && words.indexOf("://") >= 0) && !(localPaths.known && writesPath(words))) continue;
       if (!node.parentElement || node.parentElement.closest(UNLINKED)) continue;
       found.push(node);
     }
@@ -237356,6 +237411,13 @@ ${FRAME_TAG_SCRIPT}
     found.forEach(function (text) {
       var rest = addresses.on ? linkAddresses(text) : [text];
       if (rest[0] !== text) linked = true;
+      if (localPaths.known) {
+        rest = rest.reduce(function (left, part) {
+          var after = linkPaths(part);
+          if (after[0] !== part) linked = true;
+          return left.concat(after);
+        }, []);
+      }
       if (named) rest.forEach(function (part) { if (linkText(part)) linked = true; });
     });
     if (!linked) return;
@@ -237385,7 +237447,7 @@ ${FRAME_TAG_SCRIPT}
       keyWatch.takeRecords();
       sizeWatch.takeRecords();
     }
-    if (keys.known || entries.known || addresses.on) linkWords();
+    if (keys.known || entries.known || addresses.on || localPaths.known) linkWords();
     tagPictures();
     if (decorateDemos()) {
       // A demo the body's own script added: its button is part of that change.
@@ -237465,6 +237527,11 @@ ${FRAME_TAG_SCRIPT}
     if (event.key === "Enter" && reference && reference === event.target) {
       event.preventDefault();
       openEntry(reference);
+    }
+    var path = pathLink(event.target);
+    if (event.key === "Enter" && path && path === event.target) {
+      event.preventDefault();
+      openPath(path);
     }
   }, true);`;
   const DIAGRAM_WORDS_WAIT_MS = 500;
@@ -238204,7 +238271,7 @@ ${FRAME_TAG_SCRIPT}
   function cursorActionAt(words, c) {
     var pt = visualPoint(words, c), el = pt && pt.node.parentElement;
     if (!el) return null;
-    return el.closest("a[href], button, [data-inf-action], [data-inf-draft], [data-inf-log], [data-inf-task], [data-inf-entry], summary");
+    return el.closest("a[href], button, [data-inf-action], [data-inf-draft], [data-inf-log], [data-inf-task], [data-inf-entry], [data-inf-path], summary");
   }
   // The words a tradeoff chart draws for a charted option, where the cursor lands in its place.
   function chartMarkOf(control) {
@@ -238612,7 +238679,7 @@ ${FRAME_TAG_SCRIPT}
       }
       var action = cursorActionAt(words, c);
       if (action) {
-        if (action.matches("a[href], [data-inf-task], [data-inf-entry], [data-inf-log]")) {
+        if (action.matches("a[href], [data-inf-task], [data-inf-entry], [data-inf-path], [data-inf-log]")) {
           var ar = action.getBoundingClientRect();
           post({ type: "visual-moved", top: Math.max(0, ar.top + window.scrollY), height: Math.max(0, ar.height), focus: "frame" });
           action.click();
@@ -238797,9 +238864,12 @@ ${FRAME_TAG_SCRIPT}
   var LOOPBACK_HOSTS = ${JSON.stringify(LOOPBACK_HOSTS)};
   var LOCALHOST_SUFFIX = ${JSON.stringify(LOCALHOST_SUFFIX)};
   var ADDRESS_MAX = ${FRAME_LINK_HREF_MAX};
+  var PATH_BEFORE = ${JSON.stringify(LOCAL_PATH_BEFORE)};
+  var PATH_AFTER = ${JSON.stringify(LOCAL_PATH_AFTER)};
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
   var addresses = { on: false };
+  var localPaths = { known: null };
   var caps = { pictures: false, escape: false, expand: false, sound: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
@@ -239088,6 +239158,14 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         refreshEntries();
         linkWords();
       }
+    } else if (data.type === "paths") {
+      var written = (Array.isArray(data.paths) ? data.paths : []).filter(function (path) {
+        return typeof path === "string" && path.length > 0;
+      });
+      written.sort(function (one, other) { return other.length - one.length; });
+      localPaths.known = written.length > 0 ? written : null;
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", linkWords, { once: true });
+      else linkWords();
     } else if (data.type === "keys") {
       caps.pictures = data.pictures === true;
       caps.escape = data.escape === true;
@@ -239402,6 +239480,12 @@ ${FRAME_PRESS_SCRIPT}
     if (reference) {
       event.preventDefault();
       openEntry(reference);
+      return;
+    }
+    var shownPath = pathLink(target);
+    if (shownPath) {
+      event.preventDefault();
+      openPath(shownPath);
       return;
     }
     var link = target && target.closest ? target.closest("a[href]") : null;
@@ -250865,6 +250949,11 @@ ${FRAME_KEYBOARD_SCRIPT}
       this.spec = { ...this.spec, taskKeys: keys };
       if (this.ready && keys) this.port.post({ fm: V, type: "tasks", keys: [...keys] });
     }
+    /** Pushes the paths a body links; a document not yet born gets them on its `ready`. */
+    setLocalPaths(paths) {
+      this.spec = { ...this.spec, localPaths: paths };
+      if (this.ready && paths) this.port.post({ fm: V, type: "paths", paths: [...paths] });
+    }
     /** Pushes the key a rest elsewhere lights; a document not yet born gets it on its `ready`. */
     setLitKey(key) {
       if ((this.spec.litKey ?? null) === key) return;
@@ -250956,6 +251045,9 @@ ${FRAME_KEYBOARD_SCRIPT}
             this.port.post({ fm: V, type: "tasks", keys: [...this.spec.taskKeys] });
           }
           if (this.spec.litKey) this.port.post({ fm: V, type: "lit", key: this.spec.litKey });
+          if (this.spec.localPaths) {
+            this.port.post({ fm: V, type: "paths", paths: [...this.spec.localPaths] });
+          }
           if (this.spec.entryRefs) {
             this.port.post({ fm: V, type: "entries", entries: [...this.spec.entryRefs] });
           }
@@ -251090,6 +251182,11 @@ ${FRAME_KEYBOARD_SCRIPT}
           if (message.document !== this.documentId) return;
           if (!this.spec.entryRefs?.some((ref) => ref.id === message.id)) return;
           this.spec.onEntry?.(message.id);
+          return;
+        case "path":
+          if (message.document !== this.documentId) return;
+          if (!this.spec.localPaths?.includes(message.path)) return;
+          this.spec.onPath?.(message.path);
           return;
         case "image":
           if (message.index < message.pictures.length) {

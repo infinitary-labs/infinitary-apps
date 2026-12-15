@@ -258,6 +258,10 @@ Una dirección larga se ajusta dentro de la tarjeta.
 Una dirección que la app no puede abrir se queda como texto, en la tarjeta y en su hilo, para que nunca parezca un enlace que no hace nada.
 Una dirección en el hilo de una tarjeta, en tus respuestas y en las de la tripulación, se abre de la misma manera.
 
+Una ruta a un archivo o una carpeta de tu computadora, como ~/Downloads/report.pdf, también es un enlace, en una tarjeta, en su hilo y en la tarjeta de una tarea.
+Haz clic en ella o pulsa Intro sobre ella para mostrarla, seleccionada en su carpeta, en el Finder o en el explorador de archivos de tu computadora; nunca abre el archivo.
+Una ruta a algo que no está en la computadora que tienes delante se queda como texto, y en tu iPhone o iPad toda ruta se queda como texto.
+
 ## Tarjetas de fusión {#merge-cards}
 
 Cuando un cambio está listo, su tripulante trae una tarjeta de fusión.

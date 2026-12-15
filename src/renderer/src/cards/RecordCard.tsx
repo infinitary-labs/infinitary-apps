@@ -37,6 +37,7 @@ import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { CardRefusedLink } from "./CardRefusedLink";
 import { closeCardFindFrom } from "./cardFind";
 import { recordOpenSections, recordReadingPlaceId, useCardReadingPlace } from "./cardReadingPlace";
+import { revealPath, useLocalPaths } from "./localPaths";
 import type { HtmlCardBody } from "./PrototypeBody";
 import { RecordCost } from "./RecordCost";
 import { RecordAttention, RecordDelivered, RecordGoal, RecordRelations } from "./RecordHead";
@@ -216,6 +217,7 @@ export function RecordCard({
   const parentKey = useParentKey(detail?.parentId ?? null);
   const words = useMemo(() => recordWords(detail, parentKey), [detail, parentKey]);
   const links = useTaskLinks(words, taskId);
+  const localPaths = useLocalPaths(words);
 
   // The record is ready once its facts are loaded and its body frame has
   // drawn, or it could not be read. The card stays unseen until then, so it
@@ -623,6 +625,13 @@ export function RecordCard({
               },
               taskKeys: links.keys,
               litKey: links.lit,
+              localPaths,
+              // Only the captain's own click or Enter shows an item in its folder.
+              onPath: (path) =>
+                whenFrameHoldsFocus(
+                  () => recordBody.current?.querySelector("iframe") ?? null,
+                  () => revealPath(path),
+                ),
               onTask: (point, frame) => {
                 const run = () =>
                   taskKeyGesture(point, {

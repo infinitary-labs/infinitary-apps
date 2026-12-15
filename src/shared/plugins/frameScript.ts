@@ -10,6 +10,7 @@ import {
   URL_IN_TEXT,
   URL_TRAILING_PUNCTUATION,
 } from "../linkify";
+import { LOCAL_PATH_AFTER, LOCAL_PATH_BEFORE } from "../localPaths";
 import { TASK_KEY_IN_TEXT } from "../taskKeys";
 import { FRAME_BRIDGE_VERSION, FRAME_LOG_NAME_MAX } from "./bridge";
 import { FRAME_ANNOTATION_SCRIPT } from "./frameAnnotationScript";
@@ -233,9 +234,12 @@ export const FRAME_BRIDGE_SCRIPT = `(function () {
   var LOOPBACK_HOSTS = ${JSON.stringify(LOOPBACK_HOSTS)};
   var LOCALHOST_SUFFIX = ${JSON.stringify(LOCALHOST_SUFFIX)};
   var ADDRESS_MAX = ${FRAME_LINK_HREF_MAX};
+  var PATH_BEFORE = ${JSON.stringify(LOCAL_PATH_BEFORE)};
+  var PATH_AFTER = ${JSON.stringify(LOCAL_PATH_AFTER)};
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
   var addresses = { on: false };
+  var localPaths = { known: null };
   var caps = { pictures: false, escape: false, expand: false, sound: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
@@ -524,6 +528,14 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         refreshEntries();
         linkWords();
       }
+    } else if (data.type === "paths") {
+      var written = (Array.isArray(data.paths) ? data.paths : []).filter(function (path) {
+        return typeof path === "string" && path.length > 0;
+      });
+      written.sort(function (one, other) { return other.length - one.length; });
+      localPaths.known = written.length > 0 ? written : null;
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", linkWords, { once: true });
+      else linkWords();
     } else if (data.type === "keys") {
       caps.pictures = data.pictures === true;
       caps.escape = data.escape === true;
@@ -839,6 +851,12 @@ ${FRAME_PRESS_SCRIPT}
     if (reference) {
       event.preventDefault();
       openEntry(reference);
+      return;
+    }
+    var shownPath = pathLink(target);
+    if (shownPath) {
+      event.preventDefault();
+      openPath(shownPath);
       return;
     }
     var link = target && target.closest ? target.closest("a[href]") : null;

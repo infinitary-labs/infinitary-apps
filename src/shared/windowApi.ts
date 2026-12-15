@@ -38,6 +38,7 @@ import type {
   Idle,
   OpenExternalResult,
   Presence,
+  RevealPathResult,
   WindowControl,
   WindowState,
 } from "./channels/shell";
@@ -273,6 +274,10 @@ export type FirstmateApi = {
     noteCrewWord: (word: CrewWord) => Promise<FirstRunView>;
     /** Open an https (or http loopback) URL in the system browser; reports refusal when the gate declines the address. */
     openExternal: (url: string) => Promise<OpenExternalResult>;
+    /** Which of these paths, as words write them, name an item on this window's computer. */
+    localPaths: (written: string[]) => Promise<string[]>;
+    /** Shows the item a path names selected in its folder, in the system's file browser. */
+    revealPath: (written: string) => Promise<RevealPathResult>;
     /** The system's folder picker: the chosen folder, or null when cancelled. */
     chooseFolder: (startAt?: string) => Promise<string | null>;
     /** The system's picker for one file: its path, or null when cancelled. */

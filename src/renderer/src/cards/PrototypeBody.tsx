@@ -70,6 +70,7 @@ import {
   knowledgeReferenceGesture,
   useKnowledgeLinks,
 } from "./knowledgeLinks";
+import { revealPath, useLocalPaths } from "./localPaths";
 import {
   buildPrototypeSrcdoc,
   CHANGE_GUTTER_PX,
@@ -338,6 +339,8 @@ type SrcdocProps = Omit<BodyProps, "inset"> & {
   links?: TaskLinks;
   /** The knowledge entries the body cites (docs/knowledge.md, "References in an answer"). */
   knowledge?: KnowledgeLinks;
+  /** The paths the body writes that name an item on this computer (`useLocalPaths`). */
+  localPaths?: readonly string[];
   /**
    * Keeps the first document and refreshes its markup in place
    * (`FrameMountSpec.markup`), so a press on the frame survives the body
@@ -436,6 +439,8 @@ export function HtmlCardBody({ inset: chrome, lead, trail, ...saved }: BodyProps
   const links = useTaskLinks(given.body);
   // The knowledge it cites opens the Knowledge browser's inspector, where a build keeps knowledge.
   const knowledge = useKnowledgeLinks(given.body);
+  // The paths it writes show their item in its folder, where this computer has one.
+  const localPaths = useLocalPaths(given.body);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const measured = useChromeInset(wrapperRef, chrome?.from, chrome?.gap ?? 0);
   // The chrome's box rides its own spacer at the start of the body, so the
@@ -484,9 +489,9 @@ export function HtmlCardBody({ inset: chrome, lead, trail, ...saved }: BodyProps
       }
     >
       {vehicle === "mount" ? (
-        <ScriptedCardBody {...props} links={links} knowledge={knowledge} />
+        <ScriptedCardBody {...props} links={links} knowledge={knowledge} localPaths={localPaths} />
       ) : (
-        <SrcdocCardBody {...props} links={links} knowledge={knowledge} />
+        <SrcdocCardBody {...props} links={links} knowledge={knowledge} localPaths={localPaths} />
       )}
     </div>
   );
@@ -796,6 +801,9 @@ function cardFrameSpec(
           },
         }
       : {}),
+    localPaths: props.localPaths ?? [],
+    // Showing an item in its folder takes the captain to the file browser: only the captain's own click or Enter.
+    onPath: (path) => fromCaptain(() => revealPath(path)),
     ...(onUnresponsive ? { onUnresponsive } : {}),
   };
 }

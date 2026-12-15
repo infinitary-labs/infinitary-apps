@@ -217,6 +217,10 @@ A long address wraps inside the card.
 An address the app cannot open stays as words, in the card and in its thread, so it never looks like a link that does nothing.
 An address in a card's thread, in your replies and in the crew's, opens the same way.
 
+A path to a file or folder on your computer, such as ~/Downloads/report.pdf, is a link too, in a card, in its thread and on a task's card.
+Click it or press Enter on it to show it, selected in its folder, in Finder or your computer's file browser; it never opens the file.
+A path to something that is not on the computer in front of you stays as words, and on your iPhone or iPad every path stays as words.
+
 ## Merge cards
 
 When a change is ready, its crewmate brings a merge card.

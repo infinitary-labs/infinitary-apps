@@ -332,6 +332,8 @@ describe("ipc contract", () => {
     expect([...HOST_INVOKE_CHANNELS].sort()).toEqual([
       "inf:app:choose-file",
       "inf:app:choose-folder",
+      // A path a card, thread or record writes is on the window's own computer (docs/card-threads.md).
+      "inf:app:local-paths",
       "inf:app:open-external",
       "inf:app:open-kept-files",
       "inf:app:open-runbook-folder",
@@ -339,6 +341,7 @@ describe("ipc contract", () => {
       // Reset Infinitary quits this program and starts it again (docs/reset.md).
       "inf:app:reset",
       "inf:app:restart-command",
+      "inf:app:reveal-path",
       // Wrapped's save sheet, on the window the person pressed Save picture in (docs/usage.md).
       "inf:app:save-picture",
       "inf:app:start-here",

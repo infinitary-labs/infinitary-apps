@@ -206,6 +206,17 @@ export type FrameMountSpec = {
    */
   onEntry?: (id: string) => void;
   /**
+   * The paths a card body or a task's record writes that name an item on
+   * this window's computer (`useLocalPaths`): pushed like the task keys,
+   * so the bridge links each one. A mount without them links none.
+   */
+  localPaths?: readonly string[];
+  /**
+   * A click or Enter on a linked path. Only for a path this mount's
+   * document was told, so a frame can show no item its words do not name.
+   */
+  onPath?: (path: string) => void;
+  /**
    * An Escape nothing in a card body used (docs/keyboard.md, "Cards and
    * frames"): the document asks to be left for its card. Only a mount that
    * hears it is told to send it, and only its current document is heard;
@@ -622,6 +633,12 @@ export class FrameController {
     if (this.ready && keys) this.port.post({ fm: V, type: "tasks", keys: [...keys] });
   }
 
+  /** Pushes the paths a body links; a document not yet born gets them on its `ready`. */
+  setLocalPaths(paths: readonly string[] | undefined): void {
+    this.spec = { ...this.spec, localPaths: paths };
+    if (this.ready && paths) this.port.post({ fm: V, type: "paths", paths: [...paths] });
+  }
+
   /** Pushes the key a rest elsewhere lights; a document not yet born gets it on its `ready`. */
   setLitKey(key: string | null): void {
     if ((this.spec.litKey ?? null) === key) return;
@@ -738,6 +755,9 @@ export class FrameController {
           this.port.post({ fm: V, type: "tasks", keys: [...this.spec.taskKeys] });
         }
         if (this.spec.litKey) this.port.post({ fm: V, type: "lit", key: this.spec.litKey });
+        if (this.spec.localPaths) {
+          this.port.post({ fm: V, type: "paths", paths: [...this.spec.localPaths] });
+        }
         if (this.spec.entryRefs) {
           this.port.post({ fm: V, type: "entries", entries: [...this.spec.entryRefs] });
         }
@@ -906,6 +926,11 @@ export class FrameController {
         if (message.document !== this.documentId) return;
         if (!this.spec.entryRefs?.some((ref) => ref.id === message.id)) return;
         this.spec.onEntry?.(message.id);
+        return;
+      case "path":
+        if (message.document !== this.documentId) return;
+        if (!this.spec.localPaths?.includes(message.path)) return;
+        this.spec.onPath?.(message.path);
         return;
       case "image":
         if (message.index < message.pictures.length) {

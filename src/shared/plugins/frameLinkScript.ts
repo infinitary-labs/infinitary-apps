@@ -56,12 +56,66 @@
  * the document changes. A press on one is any link's: the bridge's click
  * handler posts `link`, and the host opens it only from the captain's own
  * press.
+ *
+ * Its LOCAL PATHS are linked once the host names them (`paths`): the paths
+ * the words write that name an item on the window's computer, as written
+ * (src/shared/localPaths.ts). The bridge wraps each where text writes it,
+ * after addresses and before keys, so a key inside a path stays part of it,
+ * in `<a data-inf-path>` (role link, in the tab order), only where it starts
+ * and ends as a path in words does (`localPaths.ts`'s `splitLocalPaths`,
+ * whose twin `linkPaths` is), and posts the one-way `path` message on a
+ * click or Enter. A path only shows its item in its folder: it has no rest.
  */
 export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     return target && target.closest ? target.closest("a[data-inf-task]") : null;
   }
   function entryLink(target) {
     return target && target.closest ? target.closest("a[data-inf-entry]") : null;
+  }
+  function pathLink(target) {
+    return target && target.closest ? target.closest("a[data-inf-path]") : null;
+  }
+  function openPath(link) {
+    post({ type: "path", path: link.getAttribute("data-inf-path") });
+  }
+  function pathAt(text, at) {
+    if (at > 0 && PATH_BEFORE.indexOf(text.charAt(at - 1)) < 0) return null;
+    for (var i = 0; i < localPaths.known.length; i++) {
+      var path = localPaths.known[i];
+      var end = at + path.length;
+      if (text.slice(at, end) === path && (end >= text.length || PATH_AFTER.indexOf(text.charAt(end)) >= 0)) return path;
+    }
+    return null;
+  }
+  function writesPath(text) {
+    for (var i = 0; i < localPaths.known.length; i++) if (text.indexOf(localPaths.known[i]) >= 0) return true;
+    return false;
+  }
+  // Links the paths in a text node, longest first (localPaths.known is kept so); answers the text nodes left around them.
+  function linkPaths(node) {
+    var text = node.nodeValue;
+    var parts = null;
+    var rest = [];
+    var cursor = 0;
+    var at = 0;
+    while (at < text.length) {
+      var path = pathAt(text, at);
+      if (!path) { at += 1; continue; }
+      parts = parts || document.createDocumentFragment();
+      if (at > cursor) rest.push(parts.appendChild(document.createTextNode(text.slice(cursor, at))));
+      var link = document.createElement("a");
+      link.setAttribute("data-inf-path", path);
+      link.setAttribute("role", "link");
+      link.setAttribute("tabindex", "0");
+      link.textContent = path;
+      parts.appendChild(link);
+      at += path.length;
+      cursor = at;
+    }
+    if (!parts) return [node];
+    if (cursor < text.length) rest.push(parts.appendChild(document.createTextNode(text.slice(cursor))));
+    node.parentNode.replaceChild(parts, node);
+    return rest;
   }
   // The address the words start with, its trailing punctuation and any
   // closing bracket it did not open left out (linkify's trimTrailingUrlPunctuation).
@@ -204,12 +258,12 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
   }
   function linkWords() {
     var named = keys.known || entries.known;
-    if ((!named && !addresses.on) || !document.body) return;
+    if ((!named && !addresses.on && !localPaths.known) || !document.body) return;
     var found = [];
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (var node = walker.nextNode(); node; node = walker.nextNode()) {
       var words = node.nodeValue;
-      if (!(named && words.indexOf("-") >= 0) && !(addresses.on && words.indexOf("://") >= 0)) continue;
+      if (!(named && words.indexOf("-") >= 0) && !(addresses.on && words.indexOf("://") >= 0) && !(localPaths.known && writesPath(words))) continue;
       if (!node.parentElement || node.parentElement.closest(UNLINKED)) continue;
       found.push(node);
     }
@@ -217,6 +271,13 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     found.forEach(function (text) {
       var rest = addresses.on ? linkAddresses(text) : [text];
       if (rest[0] !== text) linked = true;
+      if (localPaths.known) {
+        rest = rest.reduce(function (left, part) {
+          var after = linkPaths(part);
+          if (after[0] !== part) linked = true;
+          return left.concat(after);
+        }, []);
+      }
       if (named) rest.forEach(function (part) { if (linkText(part)) linked = true; });
     });
     if (!linked) return;
@@ -246,7 +307,7 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
       keyWatch.takeRecords();
       sizeWatch.takeRecords();
     }
-    if (keys.known || entries.known || addresses.on) linkWords();
+    if (keys.known || entries.known || addresses.on || localPaths.known) linkWords();
     tagPictures();
     if (decorateDemos()) {
       // A demo the body's own script added: its button is part of that change.
@@ -326,5 +387,10 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     if (event.key === "Enter" && reference && reference === event.target) {
       event.preventDefault();
       openEntry(reference);
+    }
+    var path = pathLink(event.target);
+    if (event.key === "Enter" && path && path === event.target) {
+      event.preventDefault();
+      openPath(path);
     }
   }, true);`;

@@ -499,6 +499,15 @@ A message's words link every recorded task's key (`KeyedText`) and every address
 The split is `splitCardBodyUrls` in `src/shared/linkify.ts`, so trailing punctuation and an unmatched closing bracket stay outside the link, and a key inside an address stays part of it.
 A click or Enter on the address, only the captain's own, opens it in the default browser through the app's opener; the phone's thread splits a message the same way (`docs/ios.md`, "Cards on the phone").
 
+### Paths in words
+
+A card body, its thread and a task's record link each local path their words write that names a file or folder on the computer whose window shows them: `/Users/me/report.pdf`, `~/Downloads`, or `C:\Users\me` on a Windows PC.
+The window offers the host every stretch of words that may be a path (`localPathCandidates` in `src/shared/localPaths.ts`), each from a place a path may start up to each of its next few spaces, since a folder name may hold one ("Application Support"), and the host answers which of them name an item there (`inf:app:local-paths`), so a path with nothing there stays words and a path that names an item only on another computer never links.
+A thread splits its words at those paths with `splitLocalPaths`, the longest first, and only where a path starts and ends as one in words does, so `/tmp/a` never links inside `/tmp/ab`; a card body's and a record's frames are told them in the bridge's `paths` message and split their text the same way (`linkPaths`, `src/shared/plugins/frameLinkScript.ts`), after addresses and before task keys.
+A click or Enter on the path, only the captain's own, asks the host to show the item selected in its folder in the system's file browser (`inf:app:reveal-path`, `shell.showItemInFolder`): it never opens or runs the item, so a path a card writes can do no more than a person browsing to it would.
+The host checks again that the item is there, and a frame's `path` message counts only for a path its mount was told.
+The phone links no path: its host sends no `paths` message.
+
 A request card for the captain's help in a task's browser has a second place: beside the page in the browser view opened from it, as a column of its own with the card on top, its thread under it and its field at the foot (`docs/task-browser.md`, "The request beside the page").
 
 ### Collapsing the thread

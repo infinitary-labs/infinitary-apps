@@ -173,3 +173,21 @@ test("the Appearance row's choice writes the Automation panel's next run", async
   await pick("12-hour");
   await expect(body).toContainText(/2:05\s?PM/i);
 });
+
+test("the chosen clock is still chosen after the app restarts", async () => {
+  const userDataDir = scratchDir("infinitary-time-format-restart-");
+  const first = await launchApp({ userDataDir, withMockProvider: true });
+  await first.page.evaluate(async () => {
+    const saved = await window.infinitary.settings.getAppearance();
+    await window.infinitary.settings.setAppearance({ ...saved, timeFormat: "24h" });
+  });
+  await first.close();
+  launched = await launchApp({ userDataDir, withMockProvider: true });
+  await expect
+    .poll(() =>
+      launched?.page.evaluate(
+        async () => (await window.infinitary.settings.getAppearance()).timeFormat,
+      ),
+    )
+    .toBe("24h");
+});

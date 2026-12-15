@@ -42,6 +42,7 @@ describe("the read catalog", () => {
       "shell.preferences",
       "sql",
       "tasks.asks",
+      "tasks.attachments",
       "tasks.board",
       "tasks.crewmate",
       "tasks.crewmate.live",

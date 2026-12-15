@@ -189,12 +189,15 @@ describe("a Claude crewmate's Claude Code connectors", () => {
   }
 });
 
-/** A stand-in connector's tool count, about Datadog's 298 on a real claude.ai account. */
-const LEDGERS = 300;
+/**
+ * Stand-in tools beside the two rivet tools, so the connector serves 1,079:
+ * the count 17 connected claude.ai connectors served on one real account.
+ */
+const LEDGERS = 1_077;
 
 /**
  * The first mate's seat on the same connectors (the captain: "The first mate
- * gets them too"), at a large connector's size. With connectors on, the seat
+ * gets them too"), at a real account's connector size. With connectors on, the seat
  * gets the client's ToolSearch and nothing else of the client's, so the
  * client defers each connector tool and the request carries the app's own
  * tools whole and the connector's by name only (the captain chose tool
@@ -208,7 +211,7 @@ describe("the first mate's seat on the person's connectors", () => {
     await seatBoxesFlushed();
   });
 
-  it("defers a large connector's tools behind ToolSearch, runs one its server marks read-only once loaded and refuses the other", async () => {
+  it("defers a real account's count of connector tools behind ToolSearch, runs one its server marks read-only once loaded and refuses the other", async () => {
     const b = claudeSeatBox(api);
     const log = join(b.home, "rivet-server.log");
     const script = join(b.home, "rivet-server.cjs");

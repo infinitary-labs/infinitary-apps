@@ -134,6 +134,8 @@ export function deviceComputer(options: DeviceComputerOptions, deviceId: string)
 
 function setThere(signIns: DeviceSignIns, deviceId: string, change: AccountChange) {
   switch (change.kind) {
+    case "daybreak":
+      return signIns.setDaybreak(deviceId, change.accountId, change.on);
     case "keep-going":
       return signIns.keepGoing(deviceId, change.accountId, change.on);
     case "allowance-reader":

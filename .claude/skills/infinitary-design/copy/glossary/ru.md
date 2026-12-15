@@ -78,6 +78,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Crew actions | Действия экипажа | Settings → General's setting |
 | crewmate | член экипажа | Masculine, plural "члены экипажа"; "его член экипажа". |
 | custom API | свой API | A connection to a model server the person adds; "Добавить свой API". |
+| Daybreak Blue | Daybreak Blue | OpenAI’s named access program; keep its product spelling. |
 | decision / note (card kinds) | решение / заметка | |
 | Decision cards (a project setting) | «Карточки решений» | Its values: «Спрашивать меня», «Рекомендовать варианты», «Решать автоматически». |
 | decision records | записи решений | Kept apart from "журнал", the task record; "redacted" is "скрыто". |

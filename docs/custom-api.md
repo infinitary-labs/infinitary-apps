@@ -12,6 +12,8 @@ Chat Completions, Responses and Anthropic Messages are explicit protocol choices
 Anthropic Messages (FI3-1754) runs Pi's own Anthropic adapter through the same guarded transport: `POST {base}/messages` with `x-api-key` and `anthropic-version: 2023-06-01` (fixed keys send no `Authorization`), and `GET {base}/models` the same way; token commands send both credential headers as described below.
 The base address ends in `/v1` like the others, and Pi's adapter is given a base without it because it appends `/v1/messages` itself.
 Responses defaults to `store:false`; only connection-specific retention consent can permit omission, never `store:true` or server-saved continuation.
+A direct OpenAI Responses connection can separately enable the account's Daybreak Blue policy; compatible gateways and other protocols cannot (`docs/daybreak.md`).
+That choice does not change destination, credential or retention consent, and API organization/project approval is separate from Codex subscription access.
 
 The complete connection flow is exposed from **Intelligence → Add account**, first setup and a connection's **Edit**, using the same bounded, focus-contained dialog (`CustomApiDialog`); Escape closes the dialog alone, not Settings around it.
 The same form adds a connection for a computer that runs work, from that computer's Add account row (`docs/helper.md`, "Its own sign-ins").

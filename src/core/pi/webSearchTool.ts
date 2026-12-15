@@ -21,5 +21,8 @@ export const WEB_SEARCH_TOOL = crewmateTool({
   }),
   bind: ({ onWebSearch }) =>
     onWebSearch &&
-    (async (params, signal) => ({ text: await callWithSignal(onWebSearch, [params], signal) })),
+    (async (params, signal) => {
+      const answer = await callWithSignal(onWebSearch, [params], signal);
+      return typeof answer === "string" ? { text: answer } : answer;
+    }),
 });

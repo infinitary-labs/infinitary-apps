@@ -1,5 +1,6 @@
 import { ownSearchRow } from "@shared/webSearch";
 import { contractChange } from "../connection/contractChanges";
+import { webSearchToolAnswer } from "../search/webSearchService";
 import { LOCAL_MACHINE_ID, type SessionBinding } from "../session/session";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -61,7 +62,7 @@ export function crewWebSearch(
     ...(served.routed
       ? {
           onWebSearch: async (input: { query: string }, signal?: AbortSignal) =>
-            (await service.search(caller, input.query, signal)).text,
+            webSearchToolAnswer(await service.search(caller, input.query, signal)),
         }
       : {}),
     ...(!here && (served.routed || served.providerSearch)

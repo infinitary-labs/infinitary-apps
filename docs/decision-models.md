@@ -38,7 +38,7 @@ decisions.decide(
 ): Promise<Record<string, DecisionAnswer>>
 ```
 
-An answer is `{ value, outcome, source?, version, reason?, detail? }`.
+An answer is `{ value, outcome, source?, version, reason?, detail?, daybreakFailure?, partialText? }`.
 
 There is **no `confidence` and no distribution** on the interface.
 That is the captain's own call (report section 10): the adapter path cannot supply one honestly, and a field one implementation fakes and the other fills is exactly the kind later code learns to trust.
@@ -50,6 +50,8 @@ What replaces it:
   A `failed` answer still carries `value` - the abstention - so no caller ever handles an absent answer.
 - **`reason`** is the short machine word for a failure (`timeout`, `no-model`, `rate-limited`, `key-rejected`, `schema`), so a caller records WHY without parsing prose.
 - **`detail`** is free prose for the record: a native model's own certainty (`p=0.93`), or the note that one failed and the adapter answered instead.
+- **`daybreakFailure`** retains the typed request that stopped an adapted operation, including its account/model and requested, sent and reported selection.
+  **`partialText`** keeps that failed call's visible output as evidence, never as the question's value.
 
 A native model that measures its certainty keeps it INSIDE its implementation, uses it to decide when to answer the abstention, and writes it to `detail`.
 It never crosses the interface.
@@ -82,6 +84,12 @@ Then it asks the whole set in one call (`renderTogetherInstruction`): each quest
 That call carries no answer-only output cap, because its reply grows with the set.
 `parseTogether` reads each line against its own question's options, so a missing, repeated or unreadable line fails only its own question, with `unparsed` as its reason, and a failed call fails them all.
 Every other consumer leaves it unset; the tagging question (`decisions/tagQuestion.ts`) is the one built to be asked together, and `docs/task-tags-eval.md` measures both.
+
+A typed Daybreak failure ends that adapted operation's remaining calls, with `daybreak` as its failure reason.
+Already completed question results remain intact; unsent questions receive their abstention and the originating failure, without a source attribution, partial output or usage of their own.
+A failed combined call retains its visible output with the same failure on each answer, without parsing it into choices.
+The stop is local to the operation: an independent call still reads its selected account's own policy.
+This does not change native-provider fallback or ordinary unparsed/provider failures, and it does not disable the account's Daybreak setting.
 
 The question is one of the session contract's three presets (the seat's and the crewmate's are the others, `docs/architecture.md` §2): the adapter takes the same `SessionFactories` pair the agent and the supervisor open on (`services.ts`), and binds a candidate's account through a `SessionBinder` (`session/binding.ts`), the account-to-binding step the flagship and the supervisor use too.
 Its walk, rendering, parsing, ledger and wall clock stay the adapter's; the factory sees only the spec.

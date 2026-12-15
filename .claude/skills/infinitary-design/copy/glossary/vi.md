@@ -72,6 +72,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | crew's browser (a task's own browser) | trình duyệt của thủy thủ đoàn | |
 | crewmate | thủy thủ | Pairs directly with thuyền trưởng, thuyền phó and thủy thủ đoàn. |
 | custom API | API tùy chỉnh | |
+| Daybreak Blue | Daybreak Blue | OpenAI’s named access program; keep its product spelling. |
 | decision record | bản ghi quyết định | What Contribution sends; "đã ẩn thông tin riêng" for redacted. |
 | default (a card question's option a skip sends) | mặc định | The option a skipped card question sends: "{count} mặc định". |
 | delivery | bàn giao | The record label "Bàn giao". |

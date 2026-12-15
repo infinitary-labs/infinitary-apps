@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { chmodSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { isIP } from "node:net";
 import { join } from "node:path";
@@ -637,6 +637,23 @@ export class CustomApiAccountOwner {
     const live = this.requireLive(accountId);
     return { ...this.viewStored(live.stored, enabled, accountId), label };
   }
+  /** Only destination metadata leaves the connection's credential owner. */
+  requestRoute(
+    accountId: string,
+  ): { baseUrl: string; protocol: CustomApiInput["protocol"] } | undefined {
+    const live = this.live.get(accountId);
+    if (!live || live.closed) return undefined;
+    return { baseUrl: live.stored.input.baseUrl, protocol: live.stored.input.protocol };
+  }
+
+  /** A saved credential change invalidates opt-in without exposing a credential outside its owner. */
+  credentialIdentity(accountId: string): string | undefined {
+    const live = this.live.get(accountId);
+    return live && !live.closed
+      ? createHash("sha256").update(credentialOf(live.stored.input)).digest("hex")
+      : undefined;
+  }
+
   /** The saved connection's allowance reader, if its Save carried one. */
   allowanceReader(accountId: string): string | undefined {
     return this.live.get(accountId)?.stored.input.allowanceReader;

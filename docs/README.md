@@ -91,6 +91,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 
 - `quota.md`: how quota is read, renewed, reported and derived.
 - `model-lists.md`: lean model lists and what each provider's catalog becomes in the app.
+- `daybreak.md`: the optional account-scoped Daybreak Blue choice, per-request confirmation and stopped-operation recovery.
 - `custom-api.md`: custom API connections.
 - `claude-client.md`: the Claude client the person installed, and how it is found, checked and run.
 - `claude-model-probe.md`: the live Claude model-catalog probe.

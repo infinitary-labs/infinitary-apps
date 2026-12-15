@@ -1146,7 +1146,7 @@
     {
       "from": "pi",
       "to": "storage",
-      "why": "reads sessions, cards and schedules"
+      "why": "reads sessions, cards and schedules, and protects saved account policies"
     },
     {
       "from": "pi",
@@ -1206,7 +1206,7 @@
     {
       "from": "placed",
       "to": "pi",
-      "why": "keeps card pictures from there"
+      "why": "keeps card pictures from there and enforces request-bound Daybreak holds and explicit remote recovery"
     },
     {
       "from": "placed",
@@ -2875,6 +2875,62 @@
     }
   ],
   "machines": [
+    {
+      "name": "a Daybreak request",
+      "in": "pi",
+      "about": "One account-local adapter attempt's choice, payload and provider confirmation",
+      "states": ["requested", "sent", "confirmed", "unconfirmed", "failed"],
+      "moves": [
+        {
+          "from": "requested",
+          "to": "sent",
+          "why": "the supported payload receives the snapshotted override under the same login",
+          "by": "pi"
+        },
+        {
+          "from": "requested",
+          "to": "unconfirmed",
+          "why": "completion arrives without a sent override",
+          "by": "pi"
+        },
+        {
+          "from": "requested",
+          "to": "failed",
+          "why": "the route, payload or login is refused, or the attempt ends without confirmation",
+          "by": "pi"
+        },
+        {
+          "from": "sent",
+          "to": "sent",
+          "why": "another payload callback retains the same attempt's choice",
+          "by": "pi"
+        },
+        {
+          "from": "sent",
+          "to": "confirmed",
+          "why": "the matching completed response reports Daybreak Blue",
+          "by": "pi"
+        },
+        {
+          "from": "sent",
+          "to": "unconfirmed",
+          "why": "completion reports another program, no program or a different response identity",
+          "by": "pi"
+        },
+        {
+          "from": "sent",
+          "to": "failed",
+          "why": "the attempt is refused, interrupted or ends without completion",
+          "by": "pi"
+        },
+        {
+          "from": "confirmed",
+          "to": "failed",
+          "why": "a later adapter error or invalid reuse prevents successful completion",
+          "by": "pi"
+        }
+      ]
+    },
     {
       "name": "Mac file change service restart offer",
       "in": "placed",

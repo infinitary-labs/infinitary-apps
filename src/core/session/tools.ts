@@ -608,7 +608,7 @@ export type CrewmateToolDelegate = {
    * The app's routed web search, run on the crewmate's own computer from the
    * Web search list as it stands at the call (docs/web-search.md).
    */
-  onWebSearch?: (input: { query: string }, signal?: AbortSignal) => Promise<string>;
+  onWebSearch?: (input: { query: string }, signal?: AbortSignal) => Promise<string | ToolOutput>;
   /**
    * A picture from a Codex plan, run on the crewmate's own computer with the
    * Image generation switch and the allowance read at the call
@@ -699,6 +699,7 @@ export type SecretUsesElsewhere = {
 
 export type ToolOutput = {
   text: string;
+  isError?: boolean;
   images?: ReadonlyArray<{ data: string; mimeType: string }>;
   /**
    * A structured record Pi keeps beside the result in its transcript. No
@@ -895,7 +896,11 @@ export function bindTool<N extends string, T extends TObject>(
   return bound;
 }
 
-/** The output as a tool result's content, text first: the one layout both runtimes send. */
+/** Every backend keeps explicit failure status; reply prose is never classified as an error. */
+export function toolResult(output: ToolOutput) {
+  return { content: toolContent(output), ...(output.isError ? { isError: true } : {}) };
+}
+
 export function toolContent(output: ToolOutput) {
   return [
     { type: "text" as const, text: output.text },

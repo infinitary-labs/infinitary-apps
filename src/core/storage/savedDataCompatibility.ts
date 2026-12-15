@@ -2,7 +2,7 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** Advance this boundary before any incompatible non-database format is written. */
-export const PERSISTED_FORMAT_REVISION = 1;
+export const PERSISTED_FORMAT_REVISION = 2;
 export const SAVED_DATA_REFUSAL_TITLE = "This version cannot open your saved work";
 export const SAVED_DATA_REFUSAL_MESSAGE =
   "Your saved work was opened by a newer version of Infinitary. Keep or reinstall a compatible alpha version, or wait for a compatible stable version. Your saved work has not been changed.";
@@ -18,9 +18,9 @@ export class UnsupportedSavedDataError extends Error {
 const FORMAT_FILE = "saved-data-format.json";
 
 /** Missing is the supported legacy format; malformed or unknown is never guessed. */
-export function assertPersistedFormatsSupported(userDataDir: string): void {
+export function persistedFormatRevision(userDataDir: string): number | undefined {
   const path = join(userDataDir, FORMAT_FILE);
-  if (!existsSync(path)) return;
+  if (!existsSync(path)) return undefined;
   try {
     const value: unknown = JSON.parse(readFileSync(path, "utf8"));
     if (
@@ -30,19 +30,24 @@ export function assertPersistedFormatsSupported(userDataDir: string): void {
       !("schemaVersion" in value) ||
       value.schemaVersion !== 1 ||
       !("revision" in value) ||
-      value.revision !== PERSISTED_FORMAT_REVISION
+      (value.revision !== 1 && value.revision !== PERSISTED_FORMAT_REVISION)
     ) {
       throw new Error("unsupported format");
     }
+    return value.revision;
   } catch {
     throw new UnsupportedSavedDataError("persisted-format");
   }
 }
 
+export function assertPersistedFormatsSupported(userDataDir: string): void {
+  persistedFormatRevision(userDataDir);
+}
+
 /** Only after compatibility succeeds and database initialization completes. */
 export function recordPersistedFormat(userDataDir: string): void {
   const path = join(userDataDir, FORMAT_FILE);
-  if (existsSync(path)) return;
+  if (persistedFormatRevision(userDataDir) === PERSISTED_FORMAT_REVISION) return;
   const pending = `${path}.tmp`;
   writeFileSync(
     pending,

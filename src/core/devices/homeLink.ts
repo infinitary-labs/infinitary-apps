@@ -36,6 +36,7 @@ import {
 import { HOME_MOVED_LIVE, type HomeMoved, homeMovedSchema } from "@shared/homeMove";
 import { type CoreInvokeChannel, invokeContract, PROTOCOL_VERSION, VIEW_FLOOR } from "@shared/ipc";
 import type { LocalYesRefusalShape } from "@shared/localYes";
+import { type ErrorResult, ErrorWithDetails, errorResult } from "@shared/remoteError";
 import {
   HOME_ROUTES_LIVE,
   homeRoutesSchema,
@@ -181,7 +182,7 @@ export class HomeLinkStoppedError extends HomeOutOfReachError {
  * `src/main/view/namedHere.ts`). Its name stays Error's, so a window that
  * shows the message reads what it read before.
  */
-export class HomeRefusalError extends Error {}
+export class HomeRefusalError extends ErrorWithDetails {}
 
 export type HomeLinkOptions = {
   grant: DeviceGrant;
@@ -840,7 +841,7 @@ export class HomeLink {
           this.pending.delete(id);
           if (frame.ok)
             pending.resolve(!asked && sent?.read ? sent.read.answered(frame) : frame.value);
-          else pending.reject(new HomeRefusalError(frame.error));
+          else pending.reject(new HomeRefusalError(frame.error, frame.errorDetails));
         } else if (frame.t === "invoke") {
           void this.answer(socket, { ...frame, channel: ownChannel(frame.channel) });
         } else if (frame.t === "unpaired") {
@@ -1152,9 +1153,7 @@ export class HomeLink {
     socket: WebSocket,
     frame: Extract<HomeFrame, { t: "invoke" }>,
   ): Promise<void> {
-    let outcome:
-      | { ok: true; value: unknown }
-      | { ok: false; error: string; refusal?: LocalYesRefusalShape };
+    let outcome: { ok: true; value: unknown } | (ErrorResult & { refusal?: LocalYesRefusalShape });
     try {
       if (!this.options.onInvoke)
         throw new Error(`${frame.channel} is not a request this device answers.`);
@@ -1163,8 +1162,7 @@ export class HomeLink {
       // A wait for this computer's own person is typed, so the home reads it by its kind (`local-yes`).
       const refusal = localYesRefusalOf(error);
       outcome = {
-        ok: false,
-        error: error instanceof Error ? error.message : String(error),
+        ...errorResult(error),
         ...(refusal ? { refusal: refusal.refusal } : {}),
       };
     }

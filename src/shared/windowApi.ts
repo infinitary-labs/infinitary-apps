@@ -1331,6 +1331,7 @@ export type FirstmateApi = {
     /** Keep going on credits once the allowance is spent (docs/quota.md), on or off. */
     /** With `deviceId`, the account is that computer that runs work's own. */
     keepGoing: (accountId: string, on: boolean, deviceId?: string) => Promise<{ ok: true }>;
+    setDaybreakBlue: (accountId: string, on: boolean, deviceId?: string) => Promise<{ ok: true }>;
     /** Saves (a command) or removes (null) an account's allowance reader (docs/quota.md, "An allowance reader"). */
     setAllowanceReader: (
       accountId: string,

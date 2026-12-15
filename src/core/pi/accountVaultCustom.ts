@@ -25,6 +25,7 @@ export type AccountVaultCustomHost = {
   requireAccount(accountId: string): AccountRecord;
   refFor(account: AccountRecord): AccountRef;
   saveRegistry(): void;
+  noteLogin(accountId: string, login: string | undefined): boolean;
   status(accountId: string, options?: { refresh?: boolean }): Promise<AccountStatus>;
   runtimeFor(accountId: string): Promise<unknown>;
   removeStoreDir(providerId: string, accountId: string): void;
@@ -157,6 +158,7 @@ export class AccountVaultCustom {
       try {
         const reader = this.custom.allowanceReader(account.id);
         await this.custom.save(draftId, this.host.refFor(account), paused);
+        this.host.noteLogin(account.id, this.custom.credentialIdentity(account.id));
         account.label = label;
         this.host.saveRegistry();
         if (this.custom.allowanceReader(account.id) !== reader)

@@ -48,6 +48,8 @@ source:
     "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
+  "#daybreak-blue":
+    "1fb2df389022e7a4"
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---
@@ -429,3 +431,17 @@ Près de la limite propre d’un modèle, une conversation résume un peu avant 
 Un nombre plus bas coûte moins ; un nombre plus haut garde une plus grande part de la conversation en entier.
 Quand le nombre choisi laisse un modèle dépasser un seuil où ses requêtes coûtent plus cher, la ligne nomme ce modèle et ce seuil.
 Une conversation déjà ouverte suit un changement à son message suivant, sur vos autres ordinateurs aussi ; une conversation avec Claude le suit à son prochain démarrage.
+
+## Daybreak Blue {#daybreak-blue}
+
+Ouvrez le menu d’un compte Codex dans **Réglages → Intelligence** et activez **Daybreak Blue** uniquement si OpenAI a autorisé ce compte à l’utiliser.
+L’option est désactivée par défaut et ne concerne que ce compte sur cet ordinateur.
+Les connexions directes à l’API Responses d’OpenAI la proposent aussi ; leur organisation ou leur projet doit obtenir sa propre autorisation, distincte de celle d’un abonnement Codex.
+Un nom de modèle ou un programme annoncé ne prouve pas que l’accès est autorisé.
+Chaque requête compatible, y compris les résumés d’appui et les recherches avec le même compte, utilise le choix enregistré à son démarrage.
+La désactivation ne modifie pas une requête déjà en cours.
+Dépliez **Détails de Daybreak Blue** pour voir le choix enregistré et ce que la dernière requête a demandé, envoyé et reçu comme confirmation.
+Si le fournisseur refuse Blue, signale un autre programme ou ne confirme rien, cette opération s’arrête au lieu de changer de programme ou de compte sans le dire.
+Vérifiez le réglage et réessayez depuis la carte d’échec lorsque cette possibilité est proposée ; changer le choix seul ne reprend pas le travail arrêté.
+Un ordinateur qui ne peut pas faire respecter ce choix doit être mis à jour avant de l’utiliser.
+Les autres fournisseurs et les passerelles compatibles avec le protocole ne reçoivent pas le champ Daybreak.

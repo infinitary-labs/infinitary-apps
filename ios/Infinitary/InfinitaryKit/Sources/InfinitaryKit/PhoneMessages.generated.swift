@@ -1538,6 +1538,41 @@ public enum PhoneMessages {
     public static func `crewmateWaitsForModel`(`left`: String) -> String { PhoneWords.format("crewmateWaitsForModel", [`left`]) }
     public static func `crewmateWaitsForUpdate`(`computer`: String, `left`: String) -> String { PhoneWords.format("crewmateWaitsForUpdate", [`computer`, `left`]) }
     public static func `crewmateWorking`() -> String { PhoneWords.format("crewmateWorking", []) }
+    public static func `daybreakAwaiting`() -> String { PhoneWords.format("daybreakAwaiting", []) }
+    public static func `daybreakConfirmed`() -> String { PhoneWords.format("daybreakConfirmed", []) }
+    public static func `daybreakDetails`() -> String { PhoneWords.format("daybreakDetails", []) }
+    public static func `daybreakDiscovery`() -> String { PhoneWords.format("daybreakDiscovery", []) }
+    public static func `daybreakDiscoveryEmpty`() -> String { PhoneWords.format("daybreakDiscoveryEmpty", []) }
+    public static func `daybreakDiscoveryFailed`() -> String { PhoneWords.format("daybreakDiscoveryFailed", []) }
+    public static func `daybreakDiscoveryMissing`() -> String { PhoneWords.format("daybreakDiscoveryMissing", []) }
+    public static func `daybreakDiscoveryNoRead`() -> String { PhoneWords.format("daybreakDiscoveryNoRead", []) }
+    public static func `daybreakDiscoveryNotEntitlement`() -> String { PhoneWords.format("daybreakDiscoveryNotEntitlement", []) }
+    public static func `daybreakDiscoveryUnknown`() -> String { PhoneWords.format("daybreakDiscoveryUnknown", []) }
+    public static func `daybreakFailedAt`(`when`: String) -> String { PhoneWords.format("daybreakFailedAt", [`when`]) }
+    public static func `daybreakFailure`(`reason`: String) -> String { PhoneWords.format("daybreakFailure", [`reason`]) }
+    public static func `daybreakFailureInterrupted`() -> String { PhoneWords.format("daybreakFailureInterrupted", []) }
+    public static func `daybreakFailureLogin`() -> String { PhoneWords.format("daybreakFailureLogin", []) }
+    public static func `daybreakFailurePayload`() -> String { PhoneWords.format("daybreakFailurePayload", []) }
+    public static func `daybreakFailureRefused`() -> String { PhoneWords.format("daybreakFailureRefused", []) }
+    public static func `daybreakFailureUnconfirmed`() -> String { PhoneWords.format("daybreakFailureUnconfirmed", []) }
+    public static func `daybreakFailureUnsupported`() -> String { PhoneWords.format("daybreakFailureUnsupported", []) }
+    public static func `daybreakHelp`() -> String { PhoneWords.format("daybreakHelp", []) }
+    public static func `daybreakLabel`() -> String { PhoneWords.format("daybreakLabel", []) }
+    public static func `daybreakLastRequest`() -> String { PhoneWords.format("daybreakLastRequest", []) }
+    public static func `daybreakMessageHeld`() -> String { PhoneWords.format("daybreakMessageHeld", []) }
+    public static func `daybreakNeedsUpdate`(`computer`: String) -> String { PhoneWords.format("daybreakNeedsUpdate", [`computer`]) }
+    public static func `daybreakNoOverride`() -> String { PhoneWords.format("daybreakNoOverride", []) }
+    public static func `daybreakNoRequest`() -> String { PhoneWords.format("daybreakNoRequest", []) }
+    public static func `daybreakNotSent`() -> String { PhoneWords.format("daybreakNotSent", []) }
+    public static func `daybreakOff`() -> String { PhoneWords.format("daybreakOff", []) }
+    public static func `daybreakReadAt`(`when`: String) -> String { PhoneWords.format("daybreakReadAt", [`when`]) }
+    public static func `daybreakReported`() -> String { PhoneWords.format("daybreakReported", []) }
+    public static func `daybreakRequested`() -> String { PhoneWords.format("daybreakRequested", []) }
+    public static func `daybreakSavedChoice`() -> String { PhoneWords.format("daybreakSavedChoice", []) }
+    public static func `daybreakSelected`() -> String { PhoneWords.format("daybreakSelected", []) }
+    public static func `daybreakSent`() -> String { PhoneWords.format("daybreakSent", []) }
+    public static func `daybreakStale`() -> String { PhoneWords.format("daybreakStale", []) }
+    public static func `daybreakUnreported`() -> String { PhoneWords.format("daybreakUnreported", []) }
     public static func `devicesAbilityCardControlOff`() -> String { PhoneWords.format("devicesAbilityCardControlOff", []) }
     public static func `devicesAbilityCardControlOffTitle`(`device`: String) -> String { PhoneWords.format("devicesAbilityCardControlOffTitle", [`device`]) }
     public static func `devicesAbilityCardControlOn`() -> String { PhoneWords.format("devicesAbilityCardControlOn", []) }
@@ -9119,6 +9154,41 @@ extension PhoneWords {
         "crewmateWaitsForModel": ["left"],
         "crewmateWaitsForUpdate": ["computer", "left"],
         "crewmateWorking": [],
+        "daybreakAwaiting": [],
+        "daybreakConfirmed": [],
+        "daybreakDetails": [],
+        "daybreakDiscovery": [],
+        "daybreakDiscoveryEmpty": [],
+        "daybreakDiscoveryFailed": [],
+        "daybreakDiscoveryMissing": [],
+        "daybreakDiscoveryNoRead": [],
+        "daybreakDiscoveryNotEntitlement": [],
+        "daybreakDiscoveryUnknown": [],
+        "daybreakFailedAt": ["when"],
+        "daybreakFailure": ["reason"],
+        "daybreakFailureInterrupted": [],
+        "daybreakFailureLogin": [],
+        "daybreakFailurePayload": [],
+        "daybreakFailureRefused": [],
+        "daybreakFailureUnconfirmed": [],
+        "daybreakFailureUnsupported": [],
+        "daybreakHelp": [],
+        "daybreakLabel": [],
+        "daybreakLastRequest": [],
+        "daybreakMessageHeld": [],
+        "daybreakNeedsUpdate": ["computer"],
+        "daybreakNoOverride": [],
+        "daybreakNoRequest": [],
+        "daybreakNotSent": [],
+        "daybreakOff": [],
+        "daybreakReadAt": ["when"],
+        "daybreakReported": [],
+        "daybreakRequested": [],
+        "daybreakSavedChoice": [],
+        "daybreakSelected": [],
+        "daybreakSent": [],
+        "daybreakStale": [],
+        "daybreakUnreported": [],
         "devicesAbilityCardControlOff": [],
         "devicesAbilityCardControlOffTitle": ["device"],
         "devicesAbilityCardControlOn": [],

@@ -18,16 +18,29 @@ import {
 const USAGE_URL = "https://chatgpt.com/backend-api/wham/usage";
 const JWT_CLAIM = "https://api.openai.com/auth";
 
-export function chatgptAccountId(token: string): string | undefined {
+function codexIdentity(token: string): { account?: string; user?: string } | undefined {
   const parts = token.split(".");
   if (parts.length !== 3 || !parts[1]) return undefined;
   try {
-    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as unknown;
-    const claim = asRecord(asRecord(payload)?.[JWT_CLAIM]);
-    return asString(claim?.chatgpt_account_id);
+    const payload = asRecord(JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")));
+    const claim = asRecord(payload?.[JWT_CLAIM]);
+    return {
+      account: asString(claim?.chatgpt_account_id),
+      user: asString(claim?.chatgpt_user_id) ?? asString(payload?.sub),
+    };
   } catch {
     return undefined;
   }
+}
+
+export function chatgptAccountId(token: string): string | undefined {
+  return codexIdentity(token)?.account;
+}
+
+/** A workspace shared by two people is not the same login for an account's opt-in. */
+export function chatgptLoginId(token: string): string | undefined {
+  const identity = codexIdentity(token);
+  return identity?.account ? JSON.stringify([identity.account, identity.user ?? null]) : undefined;
 }
 
 export function parseCodexUsage(

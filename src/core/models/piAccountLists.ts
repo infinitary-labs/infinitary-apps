@@ -1,5 +1,6 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CrewSpeed } from "@shared/crewSpeed";
+import { readDaybreakPrograms } from "@shared/daybreak";
 import * as m from "@shared/i18n/messages.generated";
 import {
   backendForProvider,
@@ -259,6 +260,16 @@ export function parseCodexModelList(body: unknown): ServedModel[] | undefined {
       id,
       ...(typeof row?.display_name === "string" ? { name: row.display_name } : {}),
       ...(speeds ? { speeds } : {}),
+      ...(row && Object.hasOwn(row, "available_access_programs")
+        ? {
+            daybreak: readDaybreakPrograms(
+              row.available_access_programs !== undefined &&
+                !asRecord(row.available_access_programs)
+                ? null
+                : asRecord(row.available_access_programs)?.cyber,
+            ),
+          }
+        : {}),
     });
   }
   return out;

@@ -87,6 +87,7 @@ export async function fixture() {
   let countTokens = false;
   let lengthWithoutUsage = false;
   let answer: string | string[] = "Synthetic work answer.";
+  let accessProgram: string | undefined;
   let hold: "check" | "work" | undefined;
   let reached: (() => void) | undefined;
   let releaseHeld: (() => void) | undefined;
@@ -227,10 +228,9 @@ export async function fixture() {
             "firstmate_echo",
             '{"text":"FIRSTMATE_CUSTOM_API_OK"}',
           )
-        : (responses ? customResponsesText : customChatText)(
-            isCheck ? "FIRSTMATE_CUSTOM_API_OK" : answer,
-            usage,
-          ),
+        : responses
+          ? customResponsesText(isCheck ? "FIRSTMATE_CUSTOM_API_OK" : answer, usage, accessProgram)
+          : customChatText(isCheck ? "FIRSTMATE_CUSTOM_API_OK" : answer, usage),
     );
   });
   servers.push(server);
@@ -279,6 +279,9 @@ export async function fixture() {
     },
     answer: (text: string | string[]) => {
       answer = text;
+    },
+    reportAccessProgram: (program: string | undefined) => {
+      accessProgram = program;
     },
     refuse: (code: number) => {
       status = code;

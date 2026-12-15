@@ -956,7 +956,7 @@ export class CrewSteer {
     // for the builder and the first mate's for the one that worked last (`repairLane.ts`), on
     // every path that keeps them for its next open.
     const sender = given.actor === "supervisor" ? "host" : given.actor;
-    if (held) {
+    if (held || this.core.options.inbox.daybreakHold(taskId)) {
       if (!task?.session || task.turn.closing) {
         const refused = this.steerRefusal(taskId, given.actor);
         if (refused) throw new Error(refused);

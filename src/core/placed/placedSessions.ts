@@ -1,5 +1,7 @@
 import { existsSync, renameSync, statSync } from "node:fs";
 import { speaksChangePresentations, speaksKnowledge, speaksSeed } from "@shared/contractFeatures";
+import type { DaybreakHold } from "@shared/daybreak";
+import { DaybreakBlocked } from "@shared/daybreakWords";
 import { COMPUTER, PLACE_SAID } from "@shared/deviceNames";
 import { type ComputerReach, type ListedDevice, ownPlaceWord } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
@@ -38,6 +40,7 @@ import type {
   SessionFactory,
   SessionSpec,
 } from "../session/session";
+import type { InboxStore } from "../storage/inboxStore";
 import type { TaskRecord, TaskRetentionFields } from "../storage/taskRecords";
 import { type KeptJobs, keptJobsAt } from "../tasks/keptJobs";
 import { TaskService } from "../tasks/taskService";
@@ -129,6 +132,7 @@ export type PlacedSessionsOptions = {
    */
   beforeKept?: () => Promise<void>;
   tasks: TaskService;
+  inbox?: Pick<InboxStore, "daybreakHold" | "holdDaybreak" | "assertDaybreakOpen">;
   paths: AppPaths;
   devices: WorkDevices;
   /**
@@ -322,6 +326,8 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     };
     this.opens = new PlacedOpens(options, {
       host: () => this.host,
+      retainDaybreak: (task, deviceId, contact, blocked) =>
+        this.retainDaybreakRefusal(task, deviceId, contact, blocked),
       log: this.log,
       load: (task, deviceId) => this.load(task, deviceId),
       device: (deviceId) => this.device(deviceId),
@@ -901,9 +907,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     const device = this.device(contact.deviceId);
     device.contact += 1;
     device.refusedAt = undefined;
+    device.roster = undefined;
     awaitRoster(device);
     if (contact.contact === "gone") {
-      device.roster = undefined;
       this.personal?.forget(contact.deviceId);
       device.goneSince = this.options.now();
       device.reachedAt = undefined;
@@ -937,6 +943,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     await this.host?.letGoUpdate?.(device.id);
     const roster = await this.readRoster(device.id);
     if (this.stoppingCopies || device.contact !== contact) return;
+    this.retainDaybreakRoster(device.id, roster.tasks);
     device.roster = {
       tasksDir: roster.tasksDir,
       ...(roster.worktreesDir ? { worktreesDir: roster.worktreesDir } : {}),
@@ -1065,7 +1072,11 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     const device = this.device(deviceId);
     const contact = device.contact;
     const roster = await this.readRoster(deviceId);
-    if (device.contact !== contact) return false;
+    if (this.stoppingCopies || device.contact !== contact) return false;
+    this.retainDaybreakRoster(
+      deviceId,
+      roster.tasks.filter((entry) => entry.task === taskId),
+    );
     const entry = roster.tasks.find((each) => each.task === taskId);
     if (!entry) return false;
     const placed = this.load(taskId, deviceId);
@@ -1299,6 +1310,46 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     void closing.then(() => this.closing.delete(closing));
   }
 
+  private keepDaybreak(task: string, deviceId: string, hold: DaybreakHold): void {
+    if (this.placed.get(task)?.daybreakRecovered === hold.failure.requestId) return;
+    if (!this.options.inbox) throw new DaybreakBlocked(hold.failure, hold);
+    this.options.inbox.holdDaybreak(task, {
+      failure: hold.failure,
+      sessionId: hold.sessionId,
+      deviceId,
+    });
+  }
+
+  private retainDaybreakRoster(deviceId: string, entries: readonly PlacedRosterTask[]): void {
+    const held = entries.filter((entry) => entry.daybreakHold || entry.state?.daybreakHold);
+    const records = recordedOn(this.options.tasks, held);
+    for (const entry of held) {
+      const record = records.get(entry.task);
+      if (!record || record.deviceId !== deviceId || TaskService.isClosed(record)) continue;
+      const hold = entry.daybreakHold ?? entry.state?.daybreakHold;
+      if (hold) this.keepDaybreak(entry.task, deviceId, hold);
+    }
+  }
+
+  private async retainDaybreakRefusal(
+    task: string,
+    deviceId: string,
+    contact: number,
+    blocked: DaybreakBlocked,
+  ): Promise<void> {
+    let hold = blocked.hold;
+    if (!hold) {
+      const roster = await this.readRoster(deviceId);
+      const entry = roster.tasks.find((entry) => entry.task === task);
+      const candidate = entry?.daybreakHold ?? entry?.state?.daybreakHold;
+      hold = new DaybreakBlocked(blocked.failure, candidate).hold;
+    }
+    if (this.stoppingCopies || this.device(deviceId).contact !== contact) return;
+    const record = this.options.tasks.get(task);
+    if (!hold || !record || record.deviceId !== deviceId || TaskService.isClosed(record)) return;
+    this.keepDaybreak(task, deviceId, hold);
+  }
+
   /** What the computer holds now, read whole. */
   private async readRoster(deviceId: string): Promise<WorkOrderResponse<"inf:session:roster">> {
     const device = this.device(deviceId);
@@ -1308,6 +1359,12 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
         await this.options.devices.ask(deviceId, "inf:session:roster", []),
       );
       if (device.contact === contact) device.refusedAt = undefined;
+      // A roster already in flight when Retry attached cannot restore its old hold.
+      roster.tasks = roster.tasks.filter((entry) => {
+        const request =
+          entry.daybreakHold?.failure.requestId ?? entry.state?.daybreakHold?.failure.requestId;
+        return !request || this.placed.get(entry.task)?.daybreakRecovered !== request;
+      });
       return roster;
     } catch (caught) {
       if (device.contact === contact && this.options.devices.inReach(deviceId))

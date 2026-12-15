@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { daybreakRequestFailureSchema } from "./daybreak";
 import {
   DECISION_FIRST_APPROVAL_VERSION,
   type DecisionUseId,
@@ -134,6 +135,10 @@ export const decisionAnswerSchema = z.object({
    * place. Never parsed by a caller and never a typed field in disguise.
    */
   detail: z.string().optional(),
+  /** The originating failure, including on questions this operation never sent. */
+  daybreakFailure: daybreakRequestFailureSchema.optional(),
+  /** Visible output from the failed call, retained as evidence rather than a decision value. */
+  partialText: z.string().optional(),
 });
 export type DecisionAnswer = z.infer<typeof decisionAnswerSchema>;
 

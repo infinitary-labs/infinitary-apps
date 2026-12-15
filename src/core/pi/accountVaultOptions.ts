@@ -1,9 +1,13 @@
+import type { DaybreakDiscovery } from "@shared/daybreak";
 import type { AccountBackend } from "../accounts/accountBackend";
 import type { PiAccountBackend } from "./piAccountBackend";
 
 export type AccountVaultOptions = {
   /** The Pi backend, named because in-process Pi has extra reach (runtimes). */
   pi?: PiAccountBackend;
+  daybreakDiscovery?: (accountId: string) => { readings: DaybreakDiscovery[]; failedAt?: number };
+  /** Commit the worker's compatibility barrier before any enabled account choice becomes effective. */
+  beforeDaybreakEnable?: () => void;
   /** Every other registered backend. Pi alone is the phases 1-6 shape. */
   backends?: AccountBackend[];
   /**

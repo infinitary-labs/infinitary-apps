@@ -132,7 +132,7 @@ export type FirstmateHooks = {
   /** Premium serveability at this moment; an absent reading is not exhausted. */
   premiumCanServe?: () => boolean;
   /** Retry the last failed Firstmate turn (the error card's action). */
-  retryConverse: () => void;
+  retryConverse: (daybreakRequestId?: string) => void;
   /**
    * A captain reply on the Firstmate's own card (cards-as-threads phase 2):
    * a captain turn about that card. Optional so supervisor tests without an

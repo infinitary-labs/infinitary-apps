@@ -13,6 +13,8 @@ import { taskRecordRetirementReverseSql } from "./taskRecordRetirement";
  */
 
 export const ALL_VERSIONS = Array.from({ length: DATABASE_VERSION }, (_, index) => index + 1);
+/** Historical shape fixtures have no active holds; this is not a user-data downgrade. */
+export const REVERSE_DAYBREAK_HOLDS = "DROP TABLE inbox_daybreak_holds;\n";
 /**
  * INF-1610 piece 2's ending of each captain message, undone, with the
  * optional query indexes over its columns (INF-2061's statement check).

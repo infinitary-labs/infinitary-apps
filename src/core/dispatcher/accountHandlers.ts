@@ -11,6 +11,7 @@ type AccountHandlers = {
     | "inf:accounts:rename"
     | "inf:accounts:set-enabled"
     | "inf:accounts:keep-going"
+    | "inf:accounts:daybreak"
     | "inf:accounts:use-on"
     | "inf:accounts:pin"
     | "inf:accounts:allowance-reader"
@@ -30,6 +31,7 @@ type AccountHandlers = {
  */
 export const CHANGES_THERE: Partial<Record<string, number>> = {
   "inf:accounts:keep-going": 2,
+  "inf:accounts:daybreak": 2,
   "inf:accounts:allowance-reader": 2,
   "inf:accounts:use-on": 2,
   "inf:accounts:use-saved-resets": 2,
@@ -60,6 +62,10 @@ export function accountHandlers(services: CoreServices): AccountHandlers {
     },
     "inf:accounts:set-enabled": async (accountId, enabled, deviceId) => {
       await at(deviceId).set({ kind: "set-enabled", accountId, enabled });
+      return { ok: true as const };
+    },
+    "inf:accounts:daybreak": async (accountId, on, deviceId) => {
+      await at(deviceId).set({ kind: "daybreak", accountId, on });
       return { ok: true as const };
     },
     "inf:accounts:keep-going": async (accountId, on, deviceId) => {

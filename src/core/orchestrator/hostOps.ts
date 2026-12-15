@@ -7,6 +7,7 @@ import type {
   TaskLifecycleOp,
   TaskMoveFrom,
 } from "@shared/cards";
+import { daybreakFailureText } from "@shared/daybreakWords";
 import { softHoldWords } from "@shared/holds";
 import {
   FSEVENTSD_AUTO_OFF_OP,
@@ -304,7 +305,7 @@ export class HostOps {
         void this.terminalSteps?.start(effect.arg);
         return {};
       case "retry-firstmate":
-        this.core.hooks().retryConverse();
+        this.core.hooks().retryConverse(effect.arg);
         return {};
       case "move-flagship":
         if (effect.arg) this.core.hooks().moveFlagship?.(effect.arg);
@@ -447,6 +448,14 @@ export class HostOps {
         return {};
       }
       case "continue-task":
+        if (
+          effect.arg &&
+          (effect.daybreakRequestId !== undefined ||
+            this.core.options.inbox.daybreakHold(effect.arg))
+        ) {
+          this.core.turns.retryDaybreak(effect.arg, effect.daybreakRequestId);
+          return {};
+        }
         // The stall card's Continue: the ladder's nudge again, now with the
         // captain's authority - a new turn, which ends the episode.
         if (effect.arg) {
@@ -1290,6 +1299,8 @@ export class HostOps {
     from: "card" | typeof TASK_CARD_VIA,
     panel?: string,
   ): string | undefined {
+    const daybreak = this.core.options.inbox.daybreakHold(taskId);
+    if (daybreak) return daybreakFailureText(daybreak.failure.failure);
     if (this.core.options.inbox.stuck(taskId)?.crashes !== undefined) return m.taskMoveCrashHeld();
     void this.core.steer
       .steerCrewmate(

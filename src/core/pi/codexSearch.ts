@@ -1,9 +1,12 @@
 import type { AssistantMessage, Usage } from "@earendil-works/pi-ai";
 import { defineTool, type ToolDefinition } from "@earendil-works/pi-coding-agent";
+import type { DaybreakRequestFailure } from "@shared/daybreak";
+import { daybreakFailureText } from "@shared/daybreakWords";
 import { CODEX_PROVIDER_ID } from "@shared/providers";
 import { Type } from "typebox";
 import { readerDataAnswer } from "../orchestrator/readerData";
 import type { SessionSpec } from "../session/session";
+import { carryDaybreakPolicy, daybreakFailureOf } from "./daybreakRuntime";
 import {
   type HostedCapture,
   type HostedRunEnd,
@@ -14,6 +17,7 @@ import {
   runHostedTool,
   summedUsage,
 } from "./hostedToolSession";
+import type { ModelRuntime } from "./types";
 
 /**
  * A Codex crewmate's web search (INF-10079's approved plan, part 2, after the
@@ -49,6 +53,8 @@ export type WebSearchOutcome = {
   sources: WebSource[];
   /** Why the search failed, in the provider's words or the app's; absent when it answered. */
   failure?: string;
+  daybreakFailure?: DaybreakRequestFailure;
+  partialText?: string;
   /** What the search session's requests spent, summed, in Pi's terms. */
   usage?: Usage;
 };
@@ -209,6 +215,14 @@ export class SearchCapture implements HostedCapture {
 
 export type CodexSearchSession = HostedToolSession;
 
+export function codexSearchRuntime(runtime: ModelRuntime, capture: SearchCapture): ModelRuntime {
+  return carryDaybreakPolicy(runtime, hostedToolRuntime(runtime, capture, searchPayload));
+}
+
+export function codexSearchSpec(input: CodexSearchSession, capture: SearchCapture): SessionSpec {
+  return hostedToolSpec(input, codexSearchRuntime(input.runtime, capture), WEB_SEARCH_INSTRUCTION);
+}
+
 /** One search: never throws; a failure says why. */
 export async function runCodexSearch(
   input: CodexSearchSession,
@@ -216,11 +230,7 @@ export async function runCodexSearch(
   signal?: AbortSignal,
 ): Promise<WebSearchOutcome> {
   const capture = new SearchCapture();
-  const spec = hostedToolSpec(
-    input,
-    hostedToolRuntime(input.runtime, capture, searchPayload),
-    WEB_SEARCH_INSTRUCTION,
-  );
+  const spec = codexSearchSpec(input, capture);
   const end = await runHostedTool(
     spec,
     input.open,
@@ -231,10 +241,21 @@ export async function runCodexSearch(
   );
   const failure = searchFailure(end);
   const usage = summedUsage(capture.messages);
+  const policyFailure =
+    end.daybreakFailure ?? capture.messages.map(daybreakFailureOf).find(Boolean);
+  const partialText = policyFailure
+    ? capture.messages
+        .flatMap((message) =>
+          message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])),
+        )
+        .join("\n")
+    : undefined;
   return {
     searched: capture.searched,
     sources: capture.sources(),
     ...(failure ? { failure } : {}),
+    ...(policyFailure ? { daybreakFailure: policyFailure } : {}),
+    ...(partialText ? { partialText } : {}),
     ...(usage ? { usage } : {}),
   };
 }
@@ -261,6 +282,17 @@ export function webSearchAnswer(
 ) {
   // i18n-exempt: served to a crewmate model
   const asked = `${JSON.stringify(oneLine(query))}${source ? ` with ${source}` : ""}`;
+  if (outcome.daybreakFailure) {
+    const partial = [
+      ...(outcome.partialText ? [outcome.partialText] : []),
+      ...outcome.sources.map((page) => `${page.title}\n${page.url}\n${page.excerpt}`),
+    ].join("\n\n");
+    return {
+      // i18n-exempt: served to a crewmate model; partial findings remain outside data.
+      text: `web_search ${asked} stopped: ${oneLine(daybreakFailureText(outcome.daybreakFailure.failure))}${partial ? `\nPartial findings, not a confirmed search:\n${readerDataAnswer(partial, at)}` : ""}`,
+      isError: true,
+    };
+  }
   if (outcome.sources.length > 0) {
     const list = outcome.sources
       .map((source, index) =>

@@ -83,8 +83,11 @@ export async function readCustomApiWithPi(
     timeoutMs: PI_TIMEOUT_MS,
     signal,
     env: {},
-    onPayload: (payload) => {
-      const body = enforcePolicy(input, payload);
+    onPayload: async (payload) => {
+      const admitted = enforcePolicy(input, payload);
+      const changed = await input.onPayload?.(admitted, model);
+      // Account hooks may add a selection, never bypass connection storage or destination rules.
+      const body = enforcePolicy(input, changed ?? admitted);
       sentEffort = wireEffort(body);
       onSent?.({ reasoning: sendsReasoning(body, model) });
       const field = ["max_tokens", "max_completion_tokens", "max_output_tokens"].find(
@@ -93,9 +96,10 @@ export async function readCustomApiWithPi(
       if (field) sentMax = body[field] as number;
       return body;
     },
-    onProviderStreamEvent: (event) => {
+    onProviderStreamEvent: async (event) => {
       observeUsagePresence(event, presence);
       readReportedCounts(input.protocol, event, counts);
+      await input.onProviderStreamEvent?.(event, model);
     },
     fetch: async (request, init) => {
       try {

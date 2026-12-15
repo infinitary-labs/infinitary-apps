@@ -7,6 +7,7 @@ import type { ActionName } from "@shared/actions";
 import type { AttachmentRef } from "@shared/attachments";
 import { AUTOMATIC_EMOTE_WORDS, type HostReplyEmote } from "@shared/emotes";
 import { isFeedbackRequest } from "@shared/feedback";
+import * as m from "@shared/i18n/messages.generated";
 import type { LastTurnReply } from "@shared/lastTurn";
 import { ridingAndMore } from "@shared/pictureSets";
 import { plainProblem } from "@shared/plainProblem";
@@ -384,7 +385,11 @@ export class FirstmateAgent {
       notifyCaptainChoice: (wake, ref) => this.notifyCaptainChoice(wake, ref),
       premiumCanServe: () => premiumCanServe(this.options),
       askAgain: (askId) => this.askAgain(askId),
-      retryConverse: () => {
+      retryConverse: (daybreakRequestId) => {
+        if (this.seat.daybreakHeld || daybreakRequestId !== undefined) {
+          this.seat.retryDaybreak(daybreakRequestId);
+          return;
+        }
         this.seat.runawayRefused = false;
         this.seat.runawayStreak = 0;
         this.seat.reopenForRetry();
@@ -429,6 +434,7 @@ export class FirstmateAgent {
       checkQuiet: (now) => this.checkQuiet(now),
       pokeInbox: () => this.pokeInbox(),
     });
+    this.seat.restoreDaybreakFailureCard();
   }
 
   private witnessAcceptance(): void {
@@ -848,6 +854,7 @@ export class FirstmateAgent {
   ): Promise<void> {
     const { askId } = steer;
     const id = this.park(steer);
+    if (this.seat.daybreakHeld) return;
     this.expectRead(input.framed.text, askId ? [askId] : []);
     if (askId) this.takeBacks.handing(askId, true);
     try {
@@ -997,7 +1004,7 @@ export class FirstmateAgent {
   }
 
   /**
-   * The receipt for a captain message the paused seat keeps (FI3-592): the
+   * The receipt for a captain message a paused or Daybreak-held seat keeps (FI3-592): the
    * reply line beside the message says it at once, and one feed line per
    * message keeps it, so the captain sees where his words went even after
    * he closed the pause card, which asks only once. It names what stopped
@@ -1006,6 +1013,12 @@ export class FirstmateAgent {
    * answer-delivery retry) says nothing here.
    */
   private keptReceipt(askId: string): void {
+    if (this.seat.daybreakHeld) {
+      const text = m.daybreakMessageHeld();
+      this.keepReplyLine([askId], { text, eligibility: "queued" });
+      this.options.broadcastEvent({ type: "firstmate_note", text });
+      return;
+    }
     const paused = this.seat.paused;
     const flagship = this.options.flagship;
     if (!paused || !flagship) return;
@@ -1390,16 +1403,17 @@ export class FirstmateAgent {
     // and is due again one grace later.
     // Set by the turn's own events, which the reset above cannot see.
     const failed = end.failure !== undefined;
+    const daybreakHeld = end.failure?.daybreakFailure !== undefined;
     const cutOff = end.failure?.cutOff;
     const pausing = end.failure?.pausing ?? false;
     if (inboxRows && inboxRows.length > 0) {
       const ids = inboxRows.map((row) => row.id);
-      if (end.kind === "failed") {
+      if (end.kind === "failed" && !daybreakHeld) {
         this.options.inbox.releaseAfterProviderFailure(
           ids,
           cutOff?.resetsAt !== undefined ? { notBefore: cutOff.resetsAt } : {},
         );
-      } else if (end.kind === "broke") {
+      } else if (end.kind === "broke" && !daybreakHeld) {
         this.options.inbox.release(ids);
         if (inboxRows.some((row) => row.attempts + 1 === INBOX_ATTEMPT_MAX)) {
           // The firstmate lane never escalates to a card - operational
@@ -1410,7 +1424,7 @@ export class FirstmateAgent {
             text: `Operational updates could not be handled after ${INBOX_ATTEMPT_MAX} attempts; they retry when your first mate recovers.`,
           });
         }
-      } else {
+      } else if (end.kind === "clean") {
         this.options.inbox.ack(ids);
       }
       // A Start this turn read and did not start begins as it is.
@@ -1437,7 +1451,7 @@ export class FirstmateAgent {
           ? this.acceptedSteers.filter((entry) => !entry.askId || !this.turn.read.has(entry.askId))
           : [];
       const ids = words.map((entry) => this.park(entry));
-      if (!pausing) {
+      if (!pausing && !daybreakHeld) {
         this.options.inbox.markDelivered(ids);
         this.options.inbox.releaseAfterProviderFailure(
           ids,
@@ -1670,7 +1684,7 @@ export class FirstmateAgent {
   /** The app's own steer. Not queued, a fold's recovery stays set and a take back's gate holds alone. */
   private appSteer(input: ServedInput, first = false): void {
     const session = this.seat.session;
-    if (!session) return;
+    if (!session || this.seat.daybreakHeld) return;
     this.recoverySteers.add(input.framed.text);
     this.expectRead(input.framed.text, []);
     const text = input.framed.text;

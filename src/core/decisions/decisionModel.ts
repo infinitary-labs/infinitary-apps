@@ -35,6 +35,7 @@ import {
 } from "@shared/decisionUses";
 import {
   QUESTION_TIMEOUT_MS,
+  type QuestionTurn,
   QuestionTurns,
   type QuestionTurnsOptions,
   type QuestionUsage,
@@ -240,6 +241,18 @@ export function nativeChoiceAnswer(input: {
   return { value: choice, outcome: "answered", source, version, detail };
 }
 
+function failedQuestionAnswer(
+  question: DecisionQuestion,
+  turn: Extract<QuestionTurn, { failed: string }>,
+  version: string,
+): DecisionAnswer {
+  return {
+    ...failedAnswer(question, turn.failed, version, turn.source),
+    ...(turn.daybreakFailure ? { daybreakFailure: structuredClone(turn.daybreakFailure) } : {}),
+    ...(turn.partialText !== undefined ? { partialText: turn.partialText } : {}),
+  };
+}
+
 /**
  * One word, parsed by code, against the question's own option set. A
  * one-word answer is read as it stands; a model that wrapped its answer in
@@ -396,10 +409,26 @@ export class AdaptedDecisionModel implements DecisionModel {
       return this.askTogether(caller, state, questions, signal);
     const answers: Record<string, DecisionAnswer> = {};
     const usage: DecisionUsage[] = [];
+    let stopped: Extract<QuestionTurn, { failed: string }> | undefined;
     for (const [id, question] of Object.entries(questions)) {
+      if (stopped) {
+        answers[id] = failedQuestionAnswer(
+          question,
+          stopped,
+          questionVersion(question, renderAdapterInstruction(question)),
+        );
+        continue;
+      }
       const run = await this.ask(caller, state, question, signal);
       answers[id] = run.answer;
       usage.push(...run.usage);
+      if (run.answer.daybreakFailure) {
+        // Unsent questions share the stop, not output from a call they never made.
+        stopped = {
+          failed: "daybreak",
+          daybreakFailure: run.answer.daybreakFailure,
+        };
+      }
     }
     return { answers, usage };
   }
@@ -432,7 +461,7 @@ export class AdaptedDecisionModel implements DecisionModel {
     for (const [id, question] of Object.entries(questions)) {
       const version = questionVersion(question, instruction);
       if ("failed" in turn) {
-        answers[id] = failedAnswer(question, turn.failed, version, turn.source);
+        answers[id] = failedQuestionAnswer(question, turn, version);
         continue;
       }
       const value = parsed?.[id];
@@ -465,8 +494,7 @@ export class AdaptedDecisionModel implements DecisionModel {
       ...(named ? { named } : {}),
     });
     const usage = burnedBy(turn);
-    if ("failed" in turn)
-      return { answer: failedAnswer(question, turn.failed, version, turn.source), usage };
+    if ("failed" in turn) return { answer: failedQuestionAnswer(question, turn, version), usage };
     const value = parseOption(turn.text, adapterOptions(question));
     if (!value) {
       return { answer: failedAnswer(question, "unparsed", version, turn.source), usage };

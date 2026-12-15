@@ -38,8 +38,8 @@ The snapshot includes committed WAL state after an unclean shutdown; checking on
 
 `pnpm dev` opens the person's own folder, `<appData>/infinitary`, as the installed app does (`runFlavor`, `src/main/userDataDir.ts`).
 A newer source may migrate the record past what the installed app opens, and the guard above then refuses that app.
-So before a run from source first opens the record, and again before any run whose build would change how the record is saved, it keeps a copy to go back to in `before-source-run/` inside the folder (`keepRecordBeforeSourceRun`, `src/core/storage/sourceRunCopy.ts`): the database and its write-ahead log, the knowledge collection's, and the format marker, made while the run holds the single-instance lock and before services start.
-A build changes how the record is saved when it has a database migration the record or the knowledge collection has not had, or the record has no format marker yet (`formatChangeDue`); a database it cannot read is not one, since the guard refuses it and nothing migrates it, so it never replaces a good copy; a newer copy replaces the older one, so the copy is the record as it stood just before the newest such change.
+So before a run from source first opens the record, and again before any run whose build would change how the record is saved, it keeps a copy to go back to in `before-source-run/` inside the folder (`keepRecordBeforeSourceRun`, `src/core/storage/sourceRunCopy.ts`): the database and its write-ahead log, the knowledge collection's, the account metadata registries and the format marker, made while the run holds the single-instance lock and before services start.
+A build changes how the record is saved when it has a database migration the record or the knowledge collection has not had, or the record has no format marker yet or needs a supported non-database revision upgrade (`formatChangeDue`); a database it cannot read is not one, since the guard refuses it and nothing migrates it, so it never replaces a good copy; a newer copy replaces the older one, so the copy is the record as it stood just before the newest such change.
 A folder with no record yet keeps no copy.
 The copy is made beside its place and moved there whole, so a start that ends partway keeps the older copy and the next start copies again; while a build changes nothing in how the record is saved, no later run from source copies again.
 The run says in its terminal where the copy is and that going back means quitting Infinitary and copying those files back into the folder.
@@ -51,10 +51,10 @@ A run from source reports the package.json version, which names no release, so i
 
 ## Non-database formats
 
-The closed marker schema is `{ "schemaVersion": 1, "revision": 1 }`.
-Missing means supported legacy state.
+The current closed marker schema is `{ "schemaVersion": 1, "revision": 2 }`.
+Missing or revision 1 means supported legacy state; a successful initialization advances it to revision 2.
 Invalid, unreadable, extra-key or unknown revision metadata refuses startup rather than guessing.
-After a successful first database initialization, the app records the current boundary atomically.
+After successful database initialization, the app records the current boundary atomically.
 The marker is never rewritten on a refusal.
 
 **Before writing any future incompatible non-database format**, increase `PERSISTED_FORMAT_REVISION` in `savedDataCompatibility.ts`, define exactly which older revisions are supported/migrated, and extend compatibility tests.
@@ -64,6 +64,26 @@ Do not use app-version comparisons to substitute for either boundary.
 The window host keeps `saved-card-files/<card-id-hash>.json` under its profile, one private record per card with saved file IDs, destinations and the latest Save all folder.
 A missing record means nothing has been saved on that computer; the record is not copied to a paired device.
 The installer-owned channel marker is a different file and contract (`update-channel.json`, `docs/alpha.md` "Update channels").
+
+### Account policies and worker compatibility
+
+Revision 2 protects account policies an older desktop would ignore.
+`AccountVault` keeps the preference in the account's non-secret row and moves the single metadata registry from `accounts/registry.json` to `accounts/policy-registry.json` before the first enabled Daybreak choice is saved.
+Credential stores remain at their existing paths, with the same owners and account identities.
+The writer commits the worker grant boundary first where applicable, then moves the registry, then saves the choice, and only then makes that choice effective in memory.
+A failed later write may leave the stronger boundary in place while the choice remains off; it must not leave an enabled in-memory choice after an unsuccessful save.
+
+The canonical registry accepts its legacy version 1 during an interrupted migration and writes version 2 thereafter.
+Unknown registry versions, malformed policy values and unreadable protected registries are refused before account initialization or migration.
+A conflicting legacy registry is preserved alongside the canonical one and refused, never merged or interpreted as permission to select a different account.
+Restoration must treat the marker and canonical registry as one versioned state; copying only an old grant or an old registry over newer protected state is not a supported downgrade.
+Before-source-run copies include either registry file when present, but not credential files.
+
+Workers do not use the desktop database boundary.
+Their `JoinedHome` format-2 grant supplies the existing early old-worker refusal; the canonical registry also contains legacy join/adoption paths that can overwrite that grant ([Helper](helper.md#accounts-with-daybreak-policy)).
+A compatible worker restores the grant boundary when reopening a protected registry.
+Turning Blue off, changing a login or removing an account does not lower either compatibility boundary.
+These guards do not promise safety after deliberate replacement of all protected state or arbitrary writes by an unsupported executable, and atomic rename is not a power-loss durability guarantee.
 
 ## Folders that moved or are moving
 
@@ -232,20 +252,20 @@ A change that makes something an earlier release saved read differently adds the
 Custom connections retain the persisted `unencryptedLocalApproved` boolean and `local-no-key` credential discriminator.
 These legacy names now cover approved HTTP in every network mode, and explicit no-key in local or organization mode.
 No serialized shape changes: old local approvals retain their meaning; new public/private HTTP addresses and private no-key connections are rejected by older policy rather than reinterpreted as encrypted or authorized differently.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 Fresh preparation still requires HTTP approval for the exact reviewed destination in every mode.
 
 Extra request headers (FI3-974) add an optional `headers` list to `custom-auth.json`; a connection saved before reads it as empty and keeps its proofs.
 An older app drops the list when it reads the file, and its proofs no longer match the connection's models, so it sends nothing until the person checks again.
 A public connection whose headers stand in for its key is refused by older policy.
-The format revision stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## Custom model request fields
 
 A custom connection's model may carry an optional `requestFields` object (`maxTokensField`, `samplingParams`, `samplingParamsByThinkingLevel`) in `custom-auth.json` and in a connection file's definition.
 A model saved before has none, reads as having none and keeps its proofs: the check fingerprint adds the field only when it is present.
 An older app drops the object when it reads the file, so the model's fingerprint no longer matches and it sends nothing until the person checks it again.
-The format revision stays at 1.
+This phone registration format does not advance the persisted-format boundary.
 
 ## Integration name repairs
 
@@ -259,7 +279,7 @@ No persisted format revision changes.
 A GitHub host's `forges/<host>/sign-in.json` may name the way `cli` and GitHub CLI's `program` and hold no `token` (`docs/forge.md`, "GitHub CLI's sign-in").
 Files written before it read the same.
 An older build reads such a file as unreadable, because it has no token: the row reads "signed in · checking", git gets no answer and fails at once, and the sign-in card asks for GitHub; nothing is rewritten or deleted, so the sign-in works again in a build that knows the way.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## MCP server keys in Secrets
 
@@ -272,7 +292,7 @@ A build that cannot read `mcp.json` whole, because it is damaged or a newer buil
 An older build still opens such a vault record, since its check covers the stored fields, and lists it as a kept sign-in.
 An older build refuses a recovery archive holding a server key, because its archive schema is strict; the archive and its key stay as they are, and a build that knows the field restores them.
 Each start of such a server is journaled with `given` on its request line and no approval line, and its history item carries `given: true` with no `approval`; an older build ignores the field and shows the use with no approval words, and its recovery archive takes that history as it is.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## A Google sign-in with the person's own client
 
@@ -293,7 +313,7 @@ A damaged file reads as no connection and forgets no header, since a file that c
 A file saved before `words` existed reads as off, and a build without it ignores the field and sends no words; its next save drops the field, so going back to a newer build reads the switch as off.
 A file saved before `protocol` existed reads as OTLP/HTTP, and only a connection over gRPC writes `protocol: "grpc"`.
 A build without it ignores the field and posts OTLP/HTTP to the gRPC collector's origin, which turns it away, so its Settings → Usage warns that the crew's usage is not reaching that host; its next save drops the field, so going back to a newer build reads the connection as OTLP/HTTP until the person chooses OTLP/gRPC again.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## Web search services you add
 
@@ -315,7 +335,7 @@ A build without the list never reads the key and leaves it as it is.
 A waiting ask in `<userData>/secret-asks.json` may carry `how`, the how-to its card draws, already checked and drawn again (`docs/secrets.md`, "How to get it").
 Files written before read the same: an ask without it draws no "How to get it" part.
 An older build reads a file holding `how` as unreadable, because its schema is strict, so no ask waits there and no card comes back after the restart, and its next ask rewrites the file without them; such an asker hears nothing more of that ask.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## Card pictures with a demo recording
 
@@ -324,7 +344,7 @@ It is saved wherever pictures are, as JSON inside `cards.pictures_json` and a ca
 Cards saved before it read the same.
 An older build reads a picture list with `demo` as unreadable, because its schema is strict: it shows neither that card on the stack nor as a past card, and nothing is rewritten or deleted, so the card is there again in a build that knows the field.
 The same holds for a `demo` whose `kind` is `gif`, the single-play fallback, in a build that knew only `mp4`; its recording is a `.gif` file beside the pictures.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## Card answers with written words
 
@@ -332,7 +352,7 @@ A card answer may carry an optional `written` string (FI3-1002): the words writt
 It is saved wherever answers are, as JSON inside `cards.answers_json`, the `card_resolved` event and a card's `action` and `message_ref` observations, so no migration adds it.
 Answers saved before it read the same.
 An older build reads an answer set that has `written` as no answers at all, because its schema is strict: a past card shows no picks and a reply its whole saved text, and nothing is rewritten or misread as an option.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## Files on a merge card
 
@@ -342,7 +362,7 @@ The story is saved in the task's delivery JSON and the card's files in `cards.fi
 Stories and cards saved before it read the same.
 An older build reads a card's files with `origin` as unreadable, because its schema is strict: the card shows without its file rows, and nothing is rewritten.
 An older build refuses to show or republish a saved story with `files` for the same reason, so a change prepared with files waits for a build that knows the field, or for a new story revision without them.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## Files a panel kept
 
@@ -350,7 +370,7 @@ A panel's kept files live in `panel-files/` in the app's data folder, a folder p
 They are part of the record a home move carries and a computer that keeps a copy receives (`RECORD_ROOTS`, `docs/devices.md`), since the panel's store that names them travels too.
 They are new files, so no migration adds them; an older build never reads them, and leaves them in place until the panel is removed by a build that knows them or the Settings purge removes the data folder.
 An index that does not parse reads as empty, and the next keep rewrites it and lets go of every copy it does not name.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## What a card file is
 
@@ -358,7 +378,7 @@ A card file may carry an optional `kind`, what its own first bytes said when the
 It is saved in `cards.files_json` and in a saved story's `files`, so no migration adds it.
 A file kept before it has no `kind`: its row offers View when its name says a kind the viewer shows, and the viewer reads the file's own first bytes before it draws anything, so a file whose bytes say otherwise opens nothing and keeps Save.
 An older build reads a card file with `kind` as unreadable, because its schema is strict, so a home leaves `kind` out of every card file it sends a view or a computer whose hello or welcome does not list the change; an older build that opens the database itself shows such a card without its file rows, and nothing is rewritten.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## Sections on a story
 
@@ -366,7 +386,7 @@ A saved change story may carry optional `cardSections` (`docs/forge.md`, "A sect
 The story is saved in the task's delivery JSON, so no migration adds it, and stories saved before it read the same.
 A task's delivery may also carry `servedSectionAsks`, the card sections its crewmate's served guidance asks for, each as the ids any one of which answers it; a task without it is never refused for a missing section.
 An older build refuses to show or republish a saved story with `cardSections`, because its schema is strict, so such a change waits for a build that knows the field, or for a new story revision without it.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## Decision cards on a repository and a task
 
@@ -375,7 +395,7 @@ A task's own value is an optional `decisionCards` in its shape's live policies, 
 A value a newer build saved that this build does not know reads Ask me (`decisionCardsOf`), so an older reader never chooses on a card the newer setting would leave alone.
 An older build ignores the column and the field and asks the captain on every card.
 The app's automatic choice saves its card's resolution as `host:<action>` and adds an optional `automatic` to its `action` observation; an older build reads that resolution as an agent's close, as it reads `script:<action>`, and that observation as unreadable, because its schema is strict, so the past card reads as ended with no choice there; nothing is rewritten.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## Text files a card's choice sent
 
@@ -383,7 +403,7 @@ What a card's field sent with a choice (`ChoiceCarriedRecord`) may carry an opti
 It is saved wherever that record is, as JSON inside a card's `action` observation and its `card_resolved` event, so no migration adds it.
 Choices saved before it read the same and draw no file row.
 An older build reads a record holding `sentFiles` as unreadable, because its schema is strict, so it reads that choice as one that carried nothing; nothing is rewritten or deleted, and a build that knows the field reads it whole again.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## Attached files kept with a message or a card's choice
 
@@ -392,7 +412,7 @@ What a card's field sent with a choice (`ChoiceCarriedRecord`) may also carry an
 A task filed or started from a first-mate card choice or answer-closing choice also keeps that optional `keptFiles` array on its saved `"chose"` origin inside the task's `note` event (`data.origin.keptFiles`), so a start that waits in the queue or resumes after a relaunch still reads and hands over the copies or references.
 All three live in existing JSON columns (`captain_asks.images_json`, card `action` observations, `card_resolved` events, and `task_events` `note` events), so no migration adds them, and rows saved before them read the same.
 An older build skips `kind: "file"` and `kind: "reference"` entries in `captain_asks.images_json` (pictures and text files on the same row still read as before), ignores the extra `keptFiles` property on a saved `"chose"` origin (reading its card, choice and written words as before), and reads a `ChoiceCarriedRecord` holding `keptFiles` as unreadable because its schema is strict, so it reads that choice as having carried nothing; nothing is rewritten or deleted, and a build that knows the fields reads them whole again.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## A message's receipt for the files it sent
 
@@ -407,7 +427,7 @@ A `briefed` receipt stores each long report its brief copied as a short stand-in
 It is saved in the existing `task_events` columns, so no migration adds it.
 Receipts saved before it carry no references and read the same.
 An older build reads such a receipt's text as stored: the `tasks` query shows the stand-ins, each naming the report event a by-key read of that task lists, and nothing is rewritten or lost.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## Keys saved under the Tasks panel's old commands
 
@@ -415,7 +435,7 @@ The Tasks panel's commands were the catalog's `tasks.find`, `tasks.board`, `task
 A key a person saved under an old id, in the `keyboard` settings row or a view's look, is read as the panel command's (`RETIRED_COMMANDS` in `src/shared/keymap.ts`), unless the panel command has a saved key of its own, which wins.
 The row is never rewritten on read: the next change a person makes saves the map under the new ids, and the old ones go with it.
 An older build reads keys saved under the new ids as keys of commands it does not know: listed, running nothing, kept until Reset all keys.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## Keys that work only when not typing
 
@@ -564,7 +584,7 @@ A `systems.json` this build cannot read is left as it is, and every device reads
 An Android phone is kept in `systems.json` as `ios`, a word an older build reads, and named in `devices/android.json` beside it (`ANDROID_FILE`, `src/core/devices/pairingRecords.ts`), a file an older build never opens.
 So an older build, for instance a release beside an alpha that share the folder, reads an Android phone as a phone that only controls, and every other device as before.
 A build that cannot read `android.json` reads each Android phone as an iPhone, still a phone, and leaves the file as it is.
-The format revision therefore stays at 1.
+This format does not advance the persisted-format boundary.
 
 ## A left note with only its device
 
@@ -581,7 +601,7 @@ Which phones take withdrawals is in `devices/push-withdrawals.json`, never in `p
 An older build ignores the new file, keeps pushing cards and sends no withdrawals; it leaves the file as it is, so a phone that stopped taking withdrawals under the older build may still be sent one by a newer build until its next welcome.
 An Android phone's registration, which names FCM, is in `devices/push-fcm.json`, never in `pushes.json`, whose strict schema in an older build takes only Apple's push addresses and would read an FCM token as a file it cannot read.
 An older build ignores that file and pushes nothing to the Android phone, which hands no registration to a computer that does not list `phone-push-fcm`; a `push-fcm.json` this build cannot read is left as it is, and no phone's cards are pushed until it can be read.
-The format revision stays at 1.
+This phone registration format does not advance the persisted-format boundary.
 
 ## Learned allowance prices
 

@@ -63,6 +63,7 @@ export type AccountActions = {
   setEnabled: (account: AccountView, enabled: boolean) => Promise<unknown>;
   pin: (account: AccountView) => Promise<unknown>;
   keepGoing: (account: AccountView) => Promise<unknown>;
+  daybreak: (account: AccountView) => Promise<unknown>;
   remove: (account: AccountView) => Promise<unknown>;
   savedReset: (account: AccountView) => void;
   savedResets: (account: AccountView) => void;
@@ -352,6 +353,7 @@ export function AccountGroup({
                     onUseSavedResets: () => actions.savedResets(account),
                   }
                 : {})}
+              onDaybreak={() => void edit(account, () => actions.daybreak(account))}
               onSetEnabled={(enabled) =>
                 void edit(account, () => actions.setEnabled(account, enabled))
               }

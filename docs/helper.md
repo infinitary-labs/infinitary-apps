@@ -63,7 +63,7 @@ Until it is made, Infinitary's work is read where it is, in Firstmate 3000's fol
 | `bundles/`, `artifacts/` | A task's branch or kept work waiting for the home to read it, and the pieces of an artifact the home is writing here |
 | `pi-agent/` | Pi's own folder for the conversations held here, never `~/.pi` |
 | `personal/` | The home's personal instructions and skills as it last sent them, with the kept copies of the person's turned-on hooks under `.infinitary-hooks/` (`docs/hooks.md`), `v-<fingerprint>/` with its `.json` and the `current` link a crewmate here reads in place of this user's home folder, written by `PersonalCopy` (`src/core/helper/personalCopy.ts`), its one writer (`docs/personal-resources.md`, "One set, kept on each computer") |
-| `accounts/` | This computer's own sign-ins (below): `registry.json` and one 0700 folder per account, written by its `AccountVault`, the same writer the home keeps its own in; a Claude account's folder holds `claude-folder.json`, naming the Claude Code folder of its own in this user's home folder, or, from an earlier version, `made-login.json` for the terminal's login Infinitary made |
+| `accounts/` | This computer's own sign-ins (below): one canonical metadata registry (`registry.json`, replaced by `policy-registry.json` when account policies require it) and one 0700 folder per account, written by its `AccountVault`, the same writer the home keeps its own in; a Claude account's folder holds `claude-folder.json`, naming the Claude Code folder of its own in this user's home folder, or, from an earlier version, `made-login.json` for the terminal's login Infinitary made |
 | `claude-accounts/` | Each Claude account's records, which a removal begun outside the work's own run keeps for that run to sign out (below, "Removed"); `claude-login.json`, an earlier version's one record, moves in on the next run |
 | `forges/` | This computer's own sign-in where projects live, for its clones and pushes (below): one 0700 folder per host with its 0600 `sign-in.json`, and `health.log`, written by its `ForgeSignIns`, the same writer the home keeps its own in |
 | `pi-base/` | Pi's catalog, which says how each provider signs in; it holds no sign-in |
@@ -647,6 +647,27 @@ This version names that, and never reads it as not joined:
 
 A grant unreadable for another reason is still no grant.
 
+#### Accounts with Daybreak policy
+
+Before an account can enable Daybreak Blue, its worker writes `home.json` format 2 through `JoinedHome.protectAccountPolicies`.
+A missing or unreadable grant cannot protect enablement, so that setting change fails without enabling the account.
+The new reader accepts formats 1 and 2; ordinary grant, address and name rewrites retain format 2, including after Blue is turned off.
+An older worker that understands only format 1 refuses an intact format-2 grant before initializing sign-ins or conversations.
+The account-setting order also requires the `daybreak-blue` contract; capability-checked writes do not replace the persisted boundary.
+
+Older explicit join and window-grant adoption can replace a newer grant that their reader cannot understand.
+The grant alone therefore cannot contain those lifecycle paths.
+Before saving the enabled choice, AccountVault moves its complete non-secret registry to `accounts/policy-registry.json`.
+It moves all rows together so a legacy reader cannot pick a sibling account instead; credential folders, account ids and provider ids do not move.
+The old `registry.json` path is absent, not a second copy of the preference.
+When the compatible worker reopens this canonical registry, it restores the grant boundary before account initialization.
+If both registries exist, it refuses them without choosing, merging, deleting or rewriting either.
+Recovery must preserve both records until the person chooses a consistent restoration; it must not remove the boundary or turn Blue off automatically.
+
+These boundaries cover retained protected state, not deliberate replacement of that state or new sign-ins made through an unsupported older build.
+Atomic file replacement defines the process-interruption ordering; it is not a filesystem-independent power-loss guarantee.
+The desktop's separate saved-data marker and the pre-source-run copies are described in [Saved-data compatibility](saved-data-compatibility.md).
+
 ## Resource observations
 
 The home can ask a work-enabled computer for current resource facts through the read-only `inf:computer:resources` order (`src/shared/resources.ts`), from protocol 6.3 on.
@@ -829,7 +850,35 @@ A home opens one for a task whose record names this computer (`task_execution.de
     A trim keeps the newest event's line even when the home keeps it, since `state.json` is saved unsynced and may come back older after a power loss; older helpers read past that line as kept.
   - **A failed write** is taken back and tried again a second later, so no line is written twice, and nothing that waits for the outbox waits for its retry; a thread that stops on its own is started again with every write not yet done.
   - **A stop** waits for every write asked, so each recorded event is on disk before the stop ends; a removal drops what waits to be written for its task, after any write already running, before its folder goes.
-  - The files are as before, so older and newer helpers read each other's folders.
+  - The outbox files retain their existing format.
+    Admission-state compatibility is separate from event-log compatibility.
+- **Daybreak admission stops.**
+  `PlacedTasks` retains the first typed Daybreak failure as `daybreakHold` independently of `running` and the event outbox.
+  `SessionHost` refuses open, prompt and steer while that hold exists, including after the failed turn ends, its events are trimmed or the worker restarts.
+  A later generic error cannot replace that failure or turn its result into success; another task on the same account remains independent.
+  Missing task state is the legacy empty state, but malformed or unreadable state is not treated as empty.
+  Queued state and state returned to a caller are validated copies, so changing an object outside the writer cannot change its admission facts.
+  `readWrittenState` waits for the writer's current attempt and reads the canonical file rather than the queued-state cache.
+  A failed write can leave the previous state on disk; callers must match their exact request or recovery marker before admitting work.
+  A missing or malformed file cannot count as a saved acknowledgement.
+  Roster entries carry the retained hold independently of live session state, including after the worker restarts and its failure events have been trimmed.
+  Live and turn-end state snapshots carry their own validated copies of that hold; callers cannot mutate the worker's stop through a returned snapshot.
+  These observations require stopping, but are not acknowledgements of successful disk writes or permission to recover.
+  A typed factory refusal carries the worker's retained hold when known, including its conversation identity before the home has a `ModelSession`.
+  Invalid or mismatched optional hold metadata is discarded without discarding valid failure facts.
+  The home retains a matching marker in `InboxStore`; when the refusal lacks one, it reads the worker's roster to reconcile the same request.
+  The connected computer and current task placement determine ownership, not a device identifier inside the marker.
+  A refusal without a validated marker remains a typed stop and supplies no conversation identity.
+  A new contact clears the visible roster, and matching roster holds reach the inbox before the new roster becomes visible or wakes its waiters.
+  Confirmation reads retain matching holds too; neither a missing later marker nor an ordinary reopen clears the inbox hold.
+  Typed reopen failures stop the held proxy without passing over its account or letting it go for ordinary fallback.
+  The home's `PlacedSession` also keeps the first typed failure for that proxy's lifetime, separately from ordinary error text.
+  Open, reopen, roster and turn-end snapshots carrying a hold enter the same stop before input can cross the link, even when no separate failure event arrived.
+  A held roster snapshot does not invent a continuation from its streaming or running flags.
+  It rejects pending prompts and input waiting for reconnection before notifying failure listeners, so disposal cannot turn the failed prompt into success.
+  New input and late delivery answers check that failure; reconnect and an ordinary reopen do not release it, while abort and retirement remain available.
+  Failure facts cross as validated copies, partial output stays visible, and later wrappers or end events cannot replace the first failure.
+  This proxy state is not durable admission state: the home's inbox hold and the worker's saved hold retain that responsibility.
 - **Lost contact.**
   The turn goes on while the home is out of reach, and a tool callback waits at most 24 days (`PLACED_REQUEST_WAIT_MS`), for either provider.
   One deadline starts with each callback, including its wait for earlier events and every picture, demo piece, font and final request it sends.

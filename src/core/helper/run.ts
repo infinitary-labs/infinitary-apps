@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync } from "node:fs";
+import { appendFileSync } from "node:fs";
 import { homedir, type NetworkInterfaceInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { CONNECTION_PORT } from "@shared/connection";
@@ -77,6 +77,7 @@ import {
   ReachListener,
 } from "../homeMove/reach";
 import { hostEnv } from "../hostEnv";
+import { hasAccountRegistry } from "../pi/accountRegistry";
 import { diskPausesAt } from "../placed/diskPauses";
 import { readAutoRestart, withAutomatic } from "../placed/fseventsdAutoRestart";
 import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fseventsdReading";
@@ -769,7 +770,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
    */
   function loadOwnWork(): void {
     if (placedTasks.list().length > 0) void holding().catch(() => undefined);
-    if (existsSync(join(dataDir, "accounts", "registry.json")) || holdsForgeSignIn(dataDir))
+    if (hasAccountRegistry(join(dataDir, "accounts")) || holdsForgeSignIn(dataDir))
       void signingIn().catch((error: unknown) =>
         // i18n-exempt: a line of the work log, never shown
         log(`this computer's sign-ins did not load: ${String(error)}`),

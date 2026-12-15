@@ -40,6 +40,7 @@ export function chatFrame(delta: object, finish_reason: string | null = null): s
 export function customResponsesText(
   text: string | readonly string[],
   usage?: { input: number; output: number },
+  accessProgram?: string,
 ): string {
   const pieces = typeof text === "string" ? [text] : text;
   const item = {
@@ -59,6 +60,7 @@ export function customResponsesText(
       delta,
     })),
     usage,
+    accessProgram,
   );
 }
 
@@ -92,6 +94,7 @@ function responsesFrames(
   item: { type: string; id: string },
   deltas: object[],
   usage?: { input: number; output: number },
+  accessProgram?: string,
 ): string {
   return [
     { type: "response.created", response: { id: "resp_synthetic", status: "in_progress" } },
@@ -108,6 +111,7 @@ function responsesFrames(
         id: "resp_synthetic",
         status: "completed",
         output: [item],
+        ...(accessProgram === undefined ? {} : { access_programs: { cyber: accessProgram } }),
         ...(usage ? { usage: { input_tokens: usage.input, output_tokens: usage.output } } : {}),
       },
     },

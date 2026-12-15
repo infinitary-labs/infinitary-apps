@@ -96,6 +96,11 @@ const isolatedUnit = [
   "src/core/claude/claudeStoreLease.test.ts",
   // Importing the Claude SDK writes a process environment variable.
   "src/core/claude/claudeToolValidation.test.ts",
+  // Its in-process Claude MCP adapter imports the SDK's environment-writing module.
+  "tests/daybreakToolResults.test.ts",
+  // The lifecycle harnesses own process-wide clocks and session stand-ins.
+  "tests/daybreakFirstmate.test.ts",
+  "tests/daybreakCrew.test.ts",
   // Reads which Claude Code plugins are on through the Claude SDK's reader.
   "src/core/pi/codingSession.projectResources.test.ts",
   "tests/crewmate-fixed-context.test.ts",
@@ -106,6 +111,7 @@ const isolatedUnit = [
   "src/core/helper/sessionHostCardFiles.test.ts",
   "src/core/helper/sessionHostDeadlines.test.ts",
   "src/core/helper/sessionHostImages.test.ts",
+  "src/core/helper/sessionHostDaybreak.test.ts",
   "src/core/helper/sessionHost.idleLetGo.test.ts",
   "src/core/helper/sessionHostJobs.test.ts",
   "src/core/helper/sessionHostPersonal.test.ts",
@@ -147,6 +153,7 @@ const isolatedUnit = [
   // hooks that register once per worker, so each file that imports it runs in
   // a fresh one, or a later file's stores outlive its scratch cleanup.
   "src/core/pi/customApiAccounts.test.ts",
+  "tests/daybreakCustomRuntime.test.ts",
   "src/core/pi/customApiAccountsContext.test.ts",
   "src/core/pi/customApiFileAccounts.test.ts",
   "src/core/pi/customApiHomeAccounts.test.ts",

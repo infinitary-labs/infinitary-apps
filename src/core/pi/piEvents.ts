@@ -13,6 +13,7 @@ import { BEDROCK_PROVIDER_ID } from "@shared/providers";
 import type { SessionEvent } from "../session/session";
 import { bedrockCode } from "./bedrock";
 import { customRefusalReason } from "./customApiStream";
+import { daybreakFailureOf } from "./daybreakRuntime";
 import { reportedCountsOf } from "./usagePresence";
 
 const [COMPACTION_TOOL, RETRY_TOOL] = PROGRESS_TOOL_NAMES;
@@ -83,6 +84,7 @@ export function fmEventsFromPiEvent(event: unknown, taskId: string, provider?: s
       // event or the failure never becomes visible anywhere.
       const error = errorFromMessage(typed.message);
       if (error !== undefined) {
+        const daybreakFailure = daybreakFailureOf(typed.message);
         // xAI's 402 is the typed fact "the allowance is spent"; the reset is
         // the host's to fill from the sign-in's own reading.
         events.push({
@@ -91,13 +93,16 @@ export function fmEventsFromPiEvent(event: unknown, taskId: string, provider?: s
           ...(provider === BEDROCK_PROVIDER_ID
             ? classifyBedrockCode(bedrockCode(typed.message as AssistantMessage))
             : { error }),
-          ...serverReasonOf(typed.message),
-          ...(isOutOfCreditsRefusal(provider, error)
-            ? { cutOff: { class: "no_headroom" as const } }
-            : {}),
+          ...(!daybreakFailure ? serverReasonOf(typed.message) : {}),
+          ...(daybreakFailure
+            ? { daybreakFailure }
+            : isOutOfCreditsRefusal(provider, error)
+              ? { cutOff: { class: "no_headroom" as const } }
+              : {}),
           // Pi's overflow reading misses a request too big for the Codex
           // client's connection (`isMessageTooBig`), which is the same limit.
-          ...(isContextOverflow(typed.message as AssistantMessage) || isMessageTooBig(error)
+          ...(!daybreakFailure &&
+          (isContextOverflow(typed.message as AssistantMessage) || isMessageTooBig(error))
             ? { contextOverflow: true as const }
             : {}),
         });

@@ -109,6 +109,12 @@ function computerActions(
       ),
     keepGoing: (account) =>
       window.infinitary.accounts.keepGoing(account.id, !account.keepGoingOnCredits, deviceId),
+    daybreak: (account) =>
+      window.infinitary.accounts.setDaybreakBlue(
+        account.id,
+        account.daybreak?.enabled !== true,
+        deviceId,
+      ),
     remove: (account) => window.infinitary.accounts.remove(account.id, deviceId),
     savedReset: (account) => applySavedReset(deviceId, account.id),
     savedResets: (account) =>
@@ -245,6 +251,9 @@ export function ComputerAccountGroups({
                   ...(device.savedReset && device.flows ? {} : { savedReset: update }),
                   ...(device.autoSavedResets && device.flows ? {} : { autoResets: update }),
                   ...(device.allowanceReader ? {} : { reader: update }),
+                  ...(device.daybreak
+                    ? {}
+                    : { daybreak: m.daybreakNeedsUpdate({ computer: place.where }) }),
                 }}
                 {...(device.signIns
                   ? {
@@ -280,6 +289,16 @@ export function ComputerAccountGroups({
                     onSetEnabled={(accountId, enabled) =>
                       window.infinitary.accounts.setEnabled(accountId, enabled, device.deviceId)
                     }
+                    onDaybreak={(accountId, enabled) =>
+                      window.infinitary.accounts.setDaybreakBlue(
+                        accountId,
+                        enabled,
+                        device.deviceId,
+                      )
+                    }
+                    {...(device.daybreak
+                      ? {}
+                      : { daybreakOff: m.daybreakNeedsUpdate({ computer: place.where }) })}
                     useOn={{
                       current: customAccount(view.accountId).account?.useOn,
                       offer: {

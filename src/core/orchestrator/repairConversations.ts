@@ -96,10 +96,15 @@ export function noteSend(core: CrewCore, taskId: string, sender: Sender): void {
 export async function openOnLane(
   core: CrewCore,
   taskId: string,
-  asked: { move: MoveTarget | undefined; restart: CrewmateRestart | undefined },
+  asked: {
+    move: MoveTarget | undefined;
+    restart: CrewmateRestart | undefined;
+    keepConversation?: boolean;
+  },
   open: (move?: MoveTarget, restart?: CrewmateRestart) => Promise<TaskRuntime>,
 ): Promise<TaskRuntime> {
-  const plain = !asked.move && !asked.restart && !core.tasks.has(taskId);
+  // A request-bound recovery retries its conversation, never selects a different repair lane.
+  const plain = !asked.keepConversation && !asked.move && !asked.restart && !core.tasks.has(taskId);
   const laned = plain ? await prepareLaneOpen(core, taskId) : undefined;
   if (laned) {
     const asked = core.options.tasks.get(taskId)?.sessionFile;

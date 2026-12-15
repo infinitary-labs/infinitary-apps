@@ -380,3 +380,17 @@ Close to a model's own limit, a conversation summarizes a little sooner than its
 A lower number costs less; a higher one keeps more of the conversation in full.
 When the number you pick lets a model run past a point where its requests cost more, the row names that model and the point.
 A conversation already open follows a change at its next message, on your other computers too; a conversation with Claude follows it when it next starts.
+
+## Daybreak Blue
+
+Open a Codex account’s menu in **Settings → Intelligence** and turn on **Daybreak Blue** only if OpenAI has approved that account for it.
+It is off by default and changes only that account on that computer.
+Direct OpenAI Responses API connections also offer it; their organization or project needs its own approval, separate from a Codex subscription.
+A model name or an advertised program is not proof of access.
+Each eligible request, including supporting summaries and same-account searches, uses the choice saved when it starts.
+Turning it off does not change a request already under way.
+Expand **Daybreak Blue details** to see the saved choice and what the latest request asked for, sent and received as confirmation.
+If the provider refuses Blue, reports another program or gives no confirmation, that operation stops instead of silently switching programs or accounts.
+Review the setting and retry from the failure card when offered; changing the choice alone does not resume stopped work.
+A computer that cannot enforce this choice needs an update before it can use it.
+Other providers and protocol-compatible gateways do not receive the Daybreak field.

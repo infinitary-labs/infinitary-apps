@@ -259,9 +259,15 @@ export const signInChannels = {
     request: z.tuple([z.string(), z.boolean(), DEVICE]),
     response: okSchema,
   },
-  // Keep going on credits (docs/quota.md): the account's switch, on or off.
-  // A third element names the computer that runs work whose own account it
-  // is (`computer-keep-going`), where the switch is saved.
+  // The owning computer saves this choice; another account never inherits it.
+  "inf:accounts:daybreak": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string(), z.boolean(), DEVICE]),
+    response: okSchema,
+  },
+  // Keep going on credits (docs/quota.md): the third element names its owning computer.
   "inf:accounts:keep-going": {
     effect: "change",
     surface: "core",

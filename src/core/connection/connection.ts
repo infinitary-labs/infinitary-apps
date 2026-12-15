@@ -64,6 +64,7 @@ import {
   remoteMayConnect,
   someRemoteAllowedBy,
 } from "@shared/remoteAccess";
+import { type ErrorResult, errorFromResult, errorResult } from "@shared/remoteError";
 import { HOME_GOODBYE_LIVE, HOME_ROUTES_LIVE } from "@shared/standby";
 import type { TaskBrowserFrame } from "@shared/taskBrowser";
 import { TERMINAL_HOME_ID } from "@shared/terminalStep";
@@ -951,7 +952,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     const answer = async (client: Client, asked: Extract<ClientFrame, { t: "invoke" }>) => {
       // Read in this home's own spelling, whichever the device wrote, with each string sent ahead in place.
       const { frame, refused } = readRequest(client, asked, ownChannel, CORE_CHANNELS);
-      const reply = (outcome: { ok: true; value: unknown } | { ok: false; error: string }) => {
+      const reply = (outcome: { ok: true; value: unknown } | ErrorResult) => {
         let text: string;
         let wholeBytes: number;
         try {
@@ -1081,7 +1082,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           value: client.role === "view" ? terminalStepFor(kinds, terminalReadsOf(client)) : kinds,
         });
       } catch (error) {
-        reply({ ok: false, error: error instanceof Error ? error.message : String(error) });
+        reply(errorResult(error));
       }
     };
 
@@ -1253,7 +1254,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           if (frame.ok) waiting.resolve(frame.value);
           // A computer's person has not said yes, or said Not now (`local-yes`).
           else if (frame.refusal) waiting.reject(new LocalYesRefusal(frame.refusal));
-          else waiting.reject(new Error(frame.error));
+          else waiting.reject(errorFromResult(frame));
         } else void answer(client, frame);
       });
     };

@@ -5,8 +5,8 @@ import type { CredentialStamp } from "../accounts/credentialHealth";
 import type { ModelHold } from "./modelHolds";
 
 /**
- * One account's row in the vault's `registry.json` (`AccountVault`, its one
- * writer): non-secret metadata only.
+ * One account's row in AccountVault's canonical registry (`accountRegistry.ts`):
+ * non-secret metadata only; the vault remains its sole writer.
  */
 export type AccountRecord = {
   id: string;
@@ -43,6 +43,8 @@ export type AccountRecord = {
    * off, as on a row written before it existed.
    */
   useSavedResets?: boolean;
+  /** Explicit per-login opt-in; absent on older records means off. */
+  daybreakBlue?: boolean;
   /**
    * Use on (`src/shared/accountUseOn.ts`): the projects this account may
    * serve, by id. Absent is All projects, as on a row written before it

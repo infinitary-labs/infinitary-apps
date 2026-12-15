@@ -64,6 +64,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Crew actions | 선원들의 동작 | Settings → General's setting |
 | crewmate | 선원 | One helper; "Crewmate" as a tab label is 선원 |
 | custom API | 사용자 지정 API | A connection to a model server the person adds themselves; macOS Korean says 사용자 지정 |
+| Daybreak Blue | Daybreak Blue | OpenAI’s named access program; keep its product spelling. |
 | Decision / Note / Attention | 결정 / 알림 / 주의 | Card kinds |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | 결정 카드 / 나에게 묻기 / 기본값 추천 / 자동으로 결정 | |
 | decision records | 결정 기록 | What Contribution sends; "redacted" is 민감한 내용을 가린 |

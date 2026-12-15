@@ -5,6 +5,7 @@ import {
 } from "@earendil-works/pi-ai";
 import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
 import type { SessionSpec } from "../session/session";
+import { daybreakOptions, daybreakSelectionOf } from "./daybreakRuntime";
 import type { ModelRuntime } from "./types";
 
 const TIERS: Record<CrewSpeed, string> = {
@@ -42,6 +43,7 @@ export function speedRuntime(
   let lastConfirmed = "";
   const stream: ModelRuntime["streamSimple"] = (model, context, options) => {
     if (model.provider !== "openai-codex") return runtime.streamSimple(model, context, options);
+    options = daybreakOptions(runtime, options);
     const output = createAssistantMessageEventStream();
     void (async () => {
       const ref = { provider: model.provider, id: model.id };
@@ -135,6 +137,8 @@ export function speedRuntime(
             event.type === "error" &&
             rejected &&
             !emitted &&
+            (!daybreakSelectionOf(event.error)?.failure ||
+              daybreakSelectionOf(event.error)?.failure === "interrupted") &&
             selection.sent !== "standard" &&
             !options?.signal?.aborted
           )

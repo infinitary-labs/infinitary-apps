@@ -14,10 +14,13 @@ import { ClaudeAuthBackend } from "../claude/claudeAuth";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { servedLists } from "../computers/signInsReport";
+import { JoinedHome } from "../devices/joinedHome";
 import { absentKeychain, type HostKeychain } from "../host";
 import { type AccountStoreOptions, CATALOG_REFRESH_EVERY_MS } from "../models/accountStore";
 import { appPathsFor } from "../paths";
+import { hasPolicyRegistry, readAccountRegistry } from "../pi/accountRegistry";
 import type { AccountVault } from "../pi/accountVault";
+import { DaybreakFailure } from "../pi/daybreakRequest";
 import { PiAccountBackend } from "../pi/piAccountBackend";
 import { PiAuthService } from "../pi/piAuth";
 import { quotaEntryForPiProvider } from "../quota/auth";
@@ -37,7 +40,7 @@ import { mergeStaleProviders } from "../quota/quotaService";
  * the home's sign-ins is here, and nothing here leaves for the home but the
  * account rows and the allowance read here.
  *
- *   work/accounts/        the store: registry.json and one 0700 folder per account
+ *   work/accounts/        one metadata registry and one 0700 folder per account
  *   work/pi-base/         Pi's catalog, which says how each provider signs in
  *
  * The allowance is read here, on this computer's own clock, and renewal runs
@@ -154,6 +157,12 @@ export async function startComputerAccounts(
 ): Promise<ComputerAccounts> {
   const now = options.now ?? Date.now;
   const accountsDir = join(options.dataDir, "accounts");
+  readAccountRegistry(accountsDir);
+  const protectPolicies = () => {
+    if (!new JoinedHome(options.dataDir).protectAccountPolicies())
+      throw new DaybreakFailure("unsupported-route");
+  };
+  if (hasPolicyRegistry(accountsDir)) protectPolicies();
   const baseDir = join(options.dataDir, "pi-base");
   const base = await PiAuthService.create({
     authDir: baseDir,
@@ -196,6 +205,7 @@ export async function startComputerAccounts(
     ...(options.antigravity ? { antigravity: options.antigravity } : {}),
     store: {
       pi,
+      beforeDaybreakEnable: protectPolicies,
       backends: [claude],
       packaged: options.packaged ?? false,
       claudeConfigDir: claudeDir,

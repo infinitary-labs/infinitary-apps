@@ -18,6 +18,7 @@ import {
   parseCardMediaFileName,
   parseCardPictureFileName,
 } from "@shared/cardPictures";
+import { daybreakHoldSchema } from "@shared/daybreak";
 import { turnFailedSchema } from "@shared/events";
 import type { KeptFilesKeep } from "@shared/keptFiles";
 import {
@@ -66,6 +67,10 @@ const taskStateSchema = z.object({
   kept: z.number().int().nonnegative(),
   /** The home closed the conversation; it opens no more. */
   closed: z.boolean(),
+  /** A completed turn or trimmed outbox must not erase its request-bound admission stop. */
+  daybreakHold: daybreakHoldSchema.optional(),
+  /** Repeating an explicit Retry after a lost answer may reattach, never change its identity. */
+  daybreakRecovered: daybreakHoldSchema.optional(),
   /** The turn running when it was written, and the order that started it. */
   running: z
     .object({
@@ -375,14 +380,27 @@ export class PlacedTasks {
 
   state(task: string): PlacedTaskState {
     const unsaved = this.unsaved.get(task);
-    if (unsaved) return { ...unsaved };
+    if (unsaved) return taskStateSchema.parse(unsaved);
     try {
-      return taskStateSchema.parse(
-        JSON.parse(readFileSync(join(this.folders(task).root, "state.json"), "utf8")),
-      );
-    } catch {
-      return { ...EMPTY_STATE };
+      return this.readStateFile(task);
+    } catch (error) {
+      // Only absence is an empty task; unreadable state may contain an admission stop.
+      if (error && typeof error === "object" && "code" in error && error.code === "ENOENT")
+        return { ...EMPTY_STATE };
+      throw error;
     }
+  }
+
+  /** An idle writer may have failed; admission must compare its marker with the file, not the cache. */
+  async readWrittenState(task: string): Promise<PlacedTaskState> {
+    await this.outboxWritten(task);
+    return this.readStateFile(task);
+  }
+
+  private readStateFile(task: string): PlacedTaskState {
+    return taskStateSchema.parse(
+      JSON.parse(readFileSync(join(this.folders(task).root, "state.json"), "utf8")),
+    );
   }
 
   /**
@@ -392,9 +410,10 @@ export class PlacedTasks {
    * now, as `SessionHost`'s, is saved so.
    */
   saveState(task: string, state: PlacedTaskState): void {
-    this.unsaved.set(task, state);
+    const saved = taskStateSchema.parse(state);
+    this.unsaved.set(task, saved);
     const file = this.outboxFile(task);
-    this.outboxes.state(file, join(dirname(file), "state.json"), `${JSON.stringify(state)}\n`);
+    this.outboxes.state(file, join(dirname(file), "state.json"), `${JSON.stringify(saved)}\n`);
     if (!state.closed) return;
     this.known?.open.delete(task);
     this.known?.closed.add(task);

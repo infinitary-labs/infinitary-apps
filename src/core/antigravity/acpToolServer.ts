@@ -9,7 +9,7 @@ import {
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { validateToolArgs } from "../session/toolArgs";
-import { type BoundTool, toolContent } from "../session/tools";
+import { type BoundTool, toolResult } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { type AgyServedTool, agyServedTool } from "./toolBudget";
 
@@ -169,8 +169,8 @@ export class AcpToolServer {
       // A turn's cancel does not cut a call short: the tool's effect and its
       // answer belong together, as on the other backends.
       const output = await tool.run(checked.data);
-      this.onCall?.({ name, isError: false });
-      return { content: toolContent(output) };
+      this.onCall?.({ name, isError: output.isError === true });
+      return toolResult(output);
     } catch (caught) {
       return this.answer(name, caught instanceof Error ? caught.message : String(caught), true);
     }

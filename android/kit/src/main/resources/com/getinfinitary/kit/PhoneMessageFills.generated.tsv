@@ -1532,6 +1532,41 @@ crewmateWaiting
 crewmateWaitsForModel	left	
 crewmateWaitsForUpdate	computer,left	
 crewmateWorking		
+daybreakAwaiting		
+daybreakConfirmed		
+daybreakDetails		
+daybreakDiscovery		
+daybreakDiscoveryEmpty		
+daybreakDiscoveryFailed		
+daybreakDiscoveryMissing		
+daybreakDiscoveryNoRead		
+daybreakDiscoveryNotEntitlement		
+daybreakDiscoveryUnknown		
+daybreakFailedAt	when	
+daybreakFailure	reason	
+daybreakFailureInterrupted		
+daybreakFailureLogin		
+daybreakFailurePayload		
+daybreakFailureRefused		
+daybreakFailureUnconfirmed		
+daybreakFailureUnsupported		
+daybreakHelp		
+daybreakLabel		
+daybreakLastRequest		
+daybreakMessageHeld		
+daybreakNeedsUpdate	computer	
+daybreakNoOverride		
+daybreakNoRequest		
+daybreakNotSent		
+daybreakOff		
+daybreakReadAt	when	
+daybreakReported		
+daybreakRequested		
+daybreakSavedChoice		
+daybreakSelected		
+daybreakSent		
+daybreakStale		
+daybreakUnreported		
 devicesAbilityCardControlOff		
 devicesAbilityCardControlOffTitle	device	
 devicesAbilityCardControlOn		

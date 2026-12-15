@@ -21,6 +21,7 @@ import {
 } from "@shared/automationWords";
 import { COST_LIMIT_DEFAULT_USD, type CostLimit } from "@shared/costLimit";
 import { isCustomApiProvider } from "@shared/customApi";
+import { daybreakRequestWords } from "@shared/daybreakWords";
 import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
 import { hereAs } from "@shared/deviceNames";
 import { formatList } from "@shared/i18n/format";
@@ -180,6 +181,13 @@ export type PhoneAccountRow = {
   meters: PhoneMeter[];
   verdict?: { text: string; tone: "ok" | "danger" | "warn" | "neutral" };
   state?: { text: string; danger: boolean };
+  daybreak?: {
+    label: string;
+    choice: string;
+    outcome: string;
+    failed: boolean;
+    facts: { label: string; value: string }[];
+  };
   /** Where to sign in, on a row that waits for one: the phone starts no sign-in. */
   signIn?: string;
   /**
@@ -248,6 +256,9 @@ function accountRow(
       : undefined;
   const stateText = [view.stateText, month].filter(Boolean).join(" ");
   const stale = view.kind === "stale";
+  const policy = account.daybreak;
+  const request = policy?.last;
+  const requestWords = request && daybreakRequestWords(request);
   // The first-run sentence already says where to sign in; every other waiting row gets the line.
   const saysWhere = view.stateText === SUBSCRIPTIONS_WORDS.claudeFirstRun;
   return {
@@ -286,6 +297,23 @@ function accountRow(
       };
     }),
     ...(view.verdict ? { verdict: view.verdict } : {}),
+    ...(policy && (policy.available || policy.enabled || request)
+      ? {
+          daybreak: {
+            label: m.daybreakDetails(),
+            choice: policy.enabled ? m.daybreakSelected() : m.daybreakOff(),
+            outcome: requestWords?.outcome ?? m.daybreakNoRequest(),
+            failed: request?.phase === "failed" || request?.phase === "unconfirmed",
+            facts: requestWords
+              ? [
+                  { label: m.daybreakRequested(), value: requestWords.requested },
+                  { label: m.daybreakSent(), value: requestWords.sent },
+                  { label: m.daybreakReported(), value: requestWords.reported },
+                ]
+              : [],
+          },
+        }
+      : {}),
     ...(stateText
       ? {
           state: {

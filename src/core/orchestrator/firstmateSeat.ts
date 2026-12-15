@@ -3,6 +3,7 @@ import { mkdir, rm } from "node:fs/promises";
 import { isAuthFailureMessage } from "@shared/authFailure";
 import { CLAUDE_ACCESS_RENEW_WORDS, claudeAccessRefusedText } from "@shared/claudeAccess";
 import { isCustomApiProvider } from "@shared/customApi";
+import { daybreakFailureText } from "@shared/daybreakWords";
 import * as m from "@shared/i18n/messages.generated";
 import { isRunawayProviderError } from "@shared/plainProblem";
 import { backendForProvider, catalogEntry } from "@shared/providers";
@@ -21,6 +22,7 @@ import type {
 } from "../session/session";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { FirstmatePaused } from "../storage/settingsStore";
+import { CardChoiceUnavailableError } from "./cardActions";
 import { QUIT_SETTLE_MS } from "./crewRuntime";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
 import {
@@ -34,6 +36,7 @@ import {
 import type { buildFirstmateTools } from "./firstmateTools";
 import {
   creditsOfferSentence,
+  FIRSTMATE_FAILURE_CARD_ID,
   FIRSTMATE_MOVE_BACK_CARD_ID,
   FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS,
   FIRSTMATE_PICTURES_CARD_ID,
@@ -205,12 +208,19 @@ export class FirstmateSeat {
     void this.host.drain();
   }
 
+  private daybreakTeardown: { requestId: string; session: ModelSession } | undefined;
+
   /**
    * Let go of the rolling session; its durable identity is its JSONL file
    * plus the settings row, so the next turn re-opens it over whatever the
    * attachment resolves to then.
    */
   detach(): void {
+    const hold = this.options.inbox.daybreakHold(FIRSTMATE_RECIPIENT);
+    if (this.session && hold && this.daybreakTeardown?.requestId !== hold.failure.requestId) {
+      // Detaching stops delivery, but a later Retry still owes this producer's teardown.
+      this.daybreakTeardown = { requestId: hold.failure.requestId, session: this.session };
+    }
     this.unsubscribe?.();
     this.unsubscribe = undefined;
     this.session?.dispose();
@@ -225,6 +235,41 @@ export class FirstmateSeat {
   reopenForRetry(): void {
     if (this.host.running() || this.session?.isStreaming()) return;
     this.detach();
+  }
+
+  private retryingDaybreak = false;
+
+  retryDaybreak(requestId: string | undefined): void {
+    const hold = this.options.inbox.daybreakHold(FIRSTMATE_RECIPIENT);
+    if (!hold || hold.failure.requestId !== requestId)
+      throw new CardChoiceUnavailableError("action-changed");
+    if (this.retryingDaybreak || this.host.running() || this.session?.isStreaming())
+      throw new CardChoiceUnavailableError("not-ready");
+    const session =
+      this.daybreakTeardown?.requestId === hold.failure.requestId
+        ? this.daybreakTeardown.session
+        : this.session;
+    this.retryingDaybreak = true;
+    this.detach();
+    const recover = async () => {
+      try {
+        await session?.closed();
+      } finally {
+        this.retryingDaybreak = false;
+      }
+      if (this.disposed) return;
+      // The old request must be unable to finish after the recovery removes its durable stop.
+      if (!this.options.inbox.releaseDaybreak(FIRSTMATE_RECIPIENT, hold.failure.requestId)) return;
+      this.daybreakTeardown = undefined;
+      this.runawayRefused = false;
+      this.runawayStreak = 0;
+      await this.host.drain();
+    };
+    void recover().catch((caught) => {
+      if (this.disposed) return;
+      const message = caught instanceof Error ? caught.message : String(caught);
+      this.raiseTurnFailureCard(formatFlagshipError(session?.modelRef(), message));
+    });
   }
 
   /**
@@ -293,7 +338,35 @@ export class FirstmateSeat {
     return this.session?.recordPath() ?? null;
   }
 
+  /** The hold survives a crash between committing it and creating its recovery card. */
+  restoreDaybreakFailureCard(): void {
+    const hold = this.options.inbox.daybreakHold(FIRSTMATE_RECIPIENT);
+    if (!hold) return;
+    const existing = this.options.supervisor.cards.get(FIRSTMATE_FAILURE_CARD_ID);
+    // A matching card may explain failed teardown; keep that error rather than replace it.
+    if (
+      existing?.actions.some(
+        (action) =>
+          action.effect?.kind === "host" &&
+          action.effect.op === "retry-firstmate" &&
+          action.effect.arg === hold.failure.requestId,
+      )
+    )
+      return;
+    this.raiseTurnFailureCard(
+      formatFlagshipError(hold.failure.model, daybreakFailureText(hold.failure.failure)),
+    );
+  }
+
+  get daybreakHeld(): boolean {
+    return this.options.inbox.daybreakHold(FIRSTMATE_RECIPIENT) !== undefined;
+  }
+
   async ensureSession(): Promise<ModelSession | undefined> {
+    if (this.daybreakHeld) {
+      this.pausedAtAttach = true;
+      return undefined;
+    }
     if (this.disposed) return undefined;
     if (this.session) return this.session;
     if (this.creating) return this.creating.catch(() => undefined);
@@ -306,6 +379,10 @@ export class FirstmateSeat {
       this.session = session;
       return session;
     } catch (caught) {
+      if (this.daybreakHeld) {
+        this.pausedAtAttach = true;
+        return undefined;
+      }
       // A quit stopped the attach: nothing failed that a card should say.
       if (this.disposed) return undefined;
       failure = caught instanceof Error ? caught.message : String(caught);
@@ -356,6 +433,7 @@ export class FirstmateSeat {
         ? await this.options.flagship.resolveBinding(model.provider)
         : { backend: "pi", runtime: this.options.modelRuntime };
     if (this.disposed) throw new Error(QUIT_STOPPED_ATTACH);
+    this.options.inbox.assertDaybreakOpen(FIRSTMATE_RECIPIENT);
     const factory = this.seats[binding.backend];
     if (!factory) {
       // No factory seats this backend: the create fails like any other, so
@@ -404,6 +482,10 @@ export class FirstmateSeat {
     if (this.disposed) {
       session.dispose();
       throw new Error(QUIT_STOPPED_ATTACH);
+    }
+    if (this.daybreakHeld) {
+      session.dispose();
+      this.options.inbox.assertDaybreakOpen(FIRSTMATE_RECIPIENT);
     }
     // A session opened here - new, resumed or replaced - has read no
     // context this app can vouch for: its next input is complete.
@@ -679,7 +761,7 @@ export class FirstmateSeat {
    * waits in the durable inbox.
    */
   async admitTurn(initial: ModelSession): Promise<ModelSession | undefined> {
-    if (this.runawayRefused) return undefined;
+    if (this.daybreakHeld || this.runawayRefused) return undefined;
     let session = initial;
     // The dev-only local seat (roadmap 1.7) changed while a turn ran: this
     // idle boundary is where the rolling session moves onto it, or off it.
@@ -758,6 +840,7 @@ export class FirstmateSeat {
     accountId: string,
     pause: SeatPause,
   ): Promise<ModelSession | undefined> {
+    if (this.daybreakHeld) return undefined;
     const flagship = this.options.flagship;
     if (!flagship) return undefined;
     const label = flagship.labelOf(accountId);
@@ -1020,6 +1103,7 @@ export class FirstmateSeat {
    * its own.
    */
   checkSeat(): void {
+    if (this.daybreakHeld) return;
     const flagship = this.options.flagship;
     if (!flagship || this.localSeat) return;
     const paused = this.paused;
@@ -1338,6 +1422,10 @@ export class FirstmateSeat {
 
   /** Auth-vs-generic dispatch for every failure channel (create, throw, provider). */
   raiseSessionFailureCard(message: string): void {
+    if (this.daybreakHeld) {
+      this.raiseTurnFailureCard(formatFlagshipError(this.session?.modelRef(), message));
+      return;
+    }
     if (isAuthFailureMessage(message) || message.includes("No signed-in model")) {
       const account = this.seatAccount();
       const access = account ? this.options.flagship?.accessOf(account) : undefined;
@@ -1427,7 +1515,10 @@ export class FirstmateSeat {
     const body = this.runawayRefused
       ? `${message}\n\nFirstmate will not try again until you press Retry.`
       : message;
-    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body);
+    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(
+      body,
+      this.options.inbox.daybreakHold(FIRSTMATE_RECIPIENT)?.failure.requestId,
+    );
   }
 
   /**

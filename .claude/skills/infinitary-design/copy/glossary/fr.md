@@ -66,6 +66,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Crew actions | Actions de l’équipage | Settings → General's setting |
 | crewmate | équipier | Masculine; shorter than "membre d’équipage" and natural for one member of a crew. |
 | custom API | API personnalisée | Feminine: "une API personnalisée". |
+| Daybreak Blue | Daybreak Blue | OpenAI’s named access program; keep its product spelling. |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | Cartes de décision / Me demander / Proposer les choix par défaut / Décider automatiquement | |
 | decision record | fiche de décision | What Contribution sends, as "fiche" already names a record; "anonymisées" for redacted. |
 | default (a card question's option a skip sends) | par défaut | The option a skipped card question sends: "2 par défaut". |

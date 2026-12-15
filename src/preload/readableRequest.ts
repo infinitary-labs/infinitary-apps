@@ -204,6 +204,7 @@ export const REQUEST_COPY = {
     fallback: "Could not change whether this account keeps going on credits. Please try again.",
     prefix: "Could not change whether this account keeps going on credits: ",
   },
+  "inf:accounts:daybreak": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:accounts:allowance-reader": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:accounts:allowance-reader-check": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:accounts:budget": { fallback: m.settingsSaveFailed(), prefix: "" },

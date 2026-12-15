@@ -17,6 +17,7 @@ type PlacementDevices = Pick<
 
 export function startHomePlacedSessions({
   tasks,
+  inbox,
   paths,
   beforeAct,
   homeDevices,
@@ -36,6 +37,7 @@ export function startHomePlacedSessions({
   PlacedSessionsOptions,
   "tasks" | "paths" | "browsers" | "now" | "selectors" | "policyOf"
 > & {
+  inbox: NonNullable<PlacedSessionsOptions["inbox"]>;
   beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
   homeDevices: PlacementDevices;
   sessionFactories: SessionFactories;
@@ -57,6 +59,7 @@ export function startHomePlacedSessions({
   const deviceById = (id: string) => devices.list().find((device) => device.id === id);
   return new PlacedSessions({
     tasks,
+    inbox,
     paths,
     beforeKept: beforeAct,
     devices: workDevices,

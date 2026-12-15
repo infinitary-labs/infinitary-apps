@@ -648,6 +648,10 @@ export function SubscriptionsTab() {
       editAccount(() =>
         window.infinitary.accounts.keepGoing(account.id, !account.keepGoingOnCredits),
       ),
+    daybreak: (account) =>
+      editAccount(() =>
+        window.infinitary.accounts.setDaybreakBlue(account.id, account.daybreak?.enabled !== true),
+      ),
     remove: (account) => editAccount(() => window.infinitary.accounts.remove(account.id)),
     savedReset: applySavedReset,
     savedResets: toggleAutoResets,

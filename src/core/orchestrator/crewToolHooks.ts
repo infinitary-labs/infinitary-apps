@@ -2,6 +2,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { CheckChangeInput } from "@shared/checkRepair";
 import { type SpeedSelection, speedNote } from "@shared/crewSpeed";
+import { daybreakFailureText } from "@shared/daybreakWords";
 import { COMPUTER, HOME } from "@shared/deviceNames";
 import type { FmEvent } from "@shared/events";
 import { formatDurationShort } from "@shared/quotaSignals";
@@ -551,6 +552,27 @@ export class CrewToolHooks {
     const unsubscribe = await followCompletions(
       session,
       (event) => {
+        if (event.type === "turn_failed") {
+          if (event.daybreakFailure) {
+            const machine = this.core.facts.machineOf(task.id);
+            const hold = this.core.options.inbox.holdDaybreak(task.id, {
+              failure: event.daybreakFailure,
+              sessionId: session.sessionId,
+              deviceId: machine,
+            });
+            event = {
+              type: "turn_failed",
+              taskId: task.id,
+              error: daybreakFailureText(hold.failure.failure),
+              daybreakFailure: hold.failure,
+            };
+            this.core.turns.retainDaybreakSession(task.id, session);
+            this.core.turns.presentDaybreakFailure(task.id);
+          } else if (this.core.options.inbox.daybreakHold(task.id)) {
+            // A later SDK wrapper must not replace the policy stop with generic recovery.
+            return;
+          }
+        }
         if (event.type === "tool_observation") {
           this.core.options.tasks.observeTool(task.id, event, (notice) => {
             const queued = this.core.routeCrewEvent(
@@ -641,7 +663,7 @@ export class CrewToolHooks {
         }
         // A turn its computer's update cut is paused, never failed: its end
         // carries it on (`turnComplete`), and the feed says no failure.
-        if (event.type === "turn_failed" && task.turn.pause) {
+        if (event.type === "turn_failed" && !event.daybreakFailure && task.turn.pause) {
           task.lastTurnError ??= event.error;
           return;
         }

@@ -48,6 +48,8 @@ source:
     "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
+  "#daybreak-blue":
+    "1fb2df389022e7a4"
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -429,3 +431,17 @@ Cerca del límite propio de un modelo, una conversación resume un poco antes de
 Un número más bajo cuesta menos; uno más alto conserva completa una parte mayor de la conversación.
 Cuando el número que eliges deja que un modelo pase de un punto en el que sus solicitudes cuestan más, la fila nombra ese modelo y ese punto.
 Una conversación ya abierta sigue un cambio en su siguiente mensaje, también en tus otras computadoras; una conversación con Claude lo sigue cuando vuelve a empezar.
+
+## Daybreak Blue {#daybreak-blue}
+
+Abre el menú de una cuenta de Codex en **Ajustes → Inteligencia** y activa **Daybreak Blue** solo si OpenAI ha autorizado esa cuenta para usarlo.
+Está desactivado de forma predeterminada y solo afecta a esa cuenta en ese ordenador.
+Las conexiones directas a la API Responses de OpenAI también lo ofrecen; su organización o proyecto necesita una autorización propia, independiente de una suscripción de Codex.
+El nombre de un modelo o un programa anunciado no demuestra que tengas acceso.
+Cada solicitud compatible, incluidos los resúmenes de apoyo y las búsquedas con la misma cuenta, usa la opción guardada cuando comienza.
+Desactivarlo no cambia una solicitud que ya está en curso.
+Despliega **Detalles de Daybreak Blue** para ver la opción guardada y lo que la última solicitud pidió, envió y recibió como confirmación.
+Si el proveedor rechaza Blue, informa de otro programa o no lo confirma, esa operación se detiene en lugar de cambiar de programa o cuenta sin avisar.
+Revisa el ajuste y vuelve a intentarlo desde la tarjeta de error cuando se ofrezca; cambiar la opción por sí solo no reanuda el trabajo detenido.
+Un ordenador que no pueda respetar esta opción necesita una actualización antes de usarla.
+Los demás proveedores y las pasarelas compatibles con el protocolo no reciben el campo Daybreak.

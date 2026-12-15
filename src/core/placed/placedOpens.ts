@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { type DaybreakRetry, matchesDaybreakRetry } from "@shared/daybreak";
+import { DaybreakBlocked, daybreakFailureText, readDaybreakBlocked } from "@shared/daybreakWords";
 import { awayWord } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry } from "@shared/providers";
@@ -73,6 +75,12 @@ const STEER_FIRST = contractChange("steer-first");
 export type OpensReach = {
   /** The supervisor, once it exists. */
   host(): PlacedHost | undefined;
+  retainDaybreak(
+    task: string,
+    deviceId: string,
+    contact: number,
+    blocked: DaybreakBlocked,
+  ): Promise<void>;
   log(line: string): void;
   /** The task's state, kept from the first ask on (`loadPlaced`). */
   load(task: string, deviceId: string): Placed;
@@ -93,7 +101,7 @@ export class PlacedOpens {
   constructor(
     private readonly options: Pick<
       PlacedSessionsOptions,
-      "tasks" | "devices" | "profiles" | "reachOf" | "now" | "browsers"
+      "tasks" | "devices" | "profiles" | "reachOf" | "now" | "browsers" | "inbox"
     >,
     private readonly reach: OpensReach,
   ) {}
@@ -105,6 +113,14 @@ export class PlacedOpens {
     spec: SessionSpec,
   ): Promise<PlacedSession> {
     refuseUnheld(deviceId, backend, spec);
+    this.assertDaybreakOpen(spec.owner, deviceId, spec.daybreakRetry);
+    if (spec.daybreakRetry && !this.reach.listsChange(deviceId, contractChange("daybreak-blue")))
+      throw new ComputerBehindError(
+        "Update the computer running this task before retrying its Daybreak request.",
+        deviceId,
+        contractChange("daybreak-blue"),
+        () => !this.reach.listsChange(deviceId, contractChange("daybreak-blue")),
+      );
     const device = this.reach.device(deviceId);
     if (!this.options.devices.inReach(deviceId) || !device.roster)
       throw new DeviceOutOfReachError(
@@ -171,7 +187,13 @@ export class PlacedOpens {
     const recordDir = spec.shape.record.dir;
     placed.record.dir = recordDir;
     // The spec open there; one adopted on another model than asked has none until a reopen confirms one.
-    const { reattach: _reattach, notOpened: _notOpened, fresh: _fresh, ...opened } = placedSpec;
+    const {
+      reattach: _reattach,
+      notOpened: _notOpened,
+      fresh: _fresh,
+      daybreakRetry: _retry,
+      ...opened
+    } = placedSpec;
     if (sameModel(state.model, opened.model)) placed.spec = confirmedSpec(opened, state);
     // The first prompt can retire this marker because routing accepted the conversation before giving it words.
     let acceptedReplacement = outcome.browserlessReplacement ?? refresh;
@@ -285,7 +307,7 @@ export class PlacedOpens {
     // Follow a turn from the roster only if it belongs to the conversation the computer just
     // opened, with the open's state: a replacement resuming the same record keeps its id.
     const there = device.roster?.tasks.get(task);
-    if (there?.state?.sessionId === state.sessionId)
+    if (!spec.daybreakRetry && there?.state?.sessionId === state.sessionId)
       session.adopt({ ...there, state }, there.seq >= placed.through);
     // A report its turn already gave before this Mac restarted, once its owner listens.
     const replays = placed.replays.filter((replay) => replay.after <= placed.through);
@@ -319,6 +341,16 @@ export class PlacedOpens {
       if (ours()) this.reach.host()?.letGo?.(placed.task);
       return false;
     };
+    const hold = this.options.inbox?.daybreakHold(placed.task);
+    if (hold) {
+      placed.reopening = Promise.resolve(false);
+      return session.take({
+        type: "turn_failed",
+        taskId: placed.task,
+        error: daybreakFailureText(hold.failure.failure),
+        daybreakFailure: hold.failure,
+      });
+    }
     const previous =
       placed.spec && withToolsNow(placed.spec, this.reach.host()?.toolsNow?.(placed.task));
     if (refresh)
@@ -383,8 +415,18 @@ export class PlacedOpens {
         if (!session.letGo) this.reach.host()?.reopened(placed.task);
         return true;
       })
-      .catch((caught: unknown) => {
+      .catch(async (caught: unknown) => {
         this.reach.log(`could not open ${placed.task} there again: ${errorText(caught)}`);
+        const blocked = readDaybreakBlocked(caught);
+        if (blocked) {
+          await session.take({
+            type: "turn_failed",
+            taskId: placed.task,
+            error: daybreakFailureText(blocked.failure.failure),
+            daybreakFailure: blocked.failure,
+          });
+          return false;
+        }
         if (
           refresh &&
           (caught instanceof ComputerBehindError || caught instanceof DeviceOutOfReachError)
@@ -397,11 +439,21 @@ export class PlacedOpens {
     });
   }
 
+  private assertDaybreakOpen(task: string, deviceId: string, retry?: DaybreakRetry): void {
+    const hold = this.options.inbox?.daybreakHold(task);
+    if (retry && (!hold || hold.deviceId !== deviceId || !matchesDaybreakRetry(hold, retry)))
+      throw new Error("This Daybreak Retry no longer names the held request on this computer.");
+    if (hold && !retry) throw new DaybreakBlocked(hold.failure, hold);
+  }
+
   private async askOpen(deviceId: string, task: string, spec: PlacedSpec) {
     const placed = this.reach.load(task, deviceId);
+    const contact = this.reach.device(deviceId).contact;
     placed.asking += 1;
     try {
+      this.assertDaybreakOpen(task, deviceId, spec.daybreakRetry);
       while (placed.cleaning) await placed.cleaning;
+      this.assertDaybreakOpen(task, deviceId, spec.daybreakRetry);
       const browser = this.options.browsers?.();
       // A roster can guide the request, but only a fresh open cannot return an earlier shell.
       const roster = this.reach.device(deviceId).roster;
@@ -416,11 +468,37 @@ export class PlacedOpens {
         (!held || (held.workingCopy && !held.open && !held.closed && !held.running)) &&
         this.reach.listsChange(deviceId, FRESH_OPEN);
       const asked = freshBrowserless ? { ...spec, fresh: true as const } : spec;
-      return await openWithBrowserPolicy(deviceId, task, asked, browser, () =>
-        this.options.devices.ask(deviceId, "inf:session:open", [
+      const answer = await openWithBrowserPolicy(deviceId, task, asked, browser, () => {
+        this.assertDaybreakOpen(task, deviceId, spec.daybreakRetry);
+        return this.options.devices.ask(deviceId, "inf:session:open", [
           { orderId: `open:${task}:${randomUUID()}`, task, spec: asked },
-        ]),
-      );
+        ]);
+      });
+      if ("state" in answer && answer.state.daybreakHold)
+        throw new DaybreakBlocked(answer.state.daybreakHold.failure, answer.state.daybreakHold);
+      this.assertDaybreakOpen(task, deviceId, spec.daybreakRetry);
+      if (spec.daybreakRetry) {
+        if (
+          !("state" in answer) ||
+          !answer.state.daybreakRecovered ||
+          !matchesDaybreakRetry(answer.state.daybreakRecovered, spec.daybreakRetry)
+        )
+          throw new Error("The worker did not confirm this Daybreak recovery.");
+        placed.daybreakRecovered = spec.daybreakRetry.requestId;
+        this.reach.device(deviceId).roster?.tasks.delete(task);
+      }
+      return answer;
+    } catch (caught) {
+      const blocked = readDaybreakBlocked(caught);
+      if (!blocked) throw caught;
+      try {
+        await this.reach.retainDaybreak(task, deviceId, contact, blocked);
+      } catch (retentionFailure) {
+        // i18n-exempt: diagnostic log for a failed durable write, never a user-facing failure
+        this.reach.log(`could not retain ${task}'s Daybreak stop: ${errorText(retentionFailure)}`);
+        throw new AggregateError([retentionFailure, caught], blocked.message, { cause: blocked });
+      }
+      throw blocked;
     } finally {
       placed.asking -= 1;
     }

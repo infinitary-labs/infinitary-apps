@@ -3,6 +3,7 @@ import { useOnSchema } from "./accountUseOn";
 import { CUT_OFF_CLASSES } from "./authFailure";
 import { accountBudgetSchema } from "./budget";
 import { CLAUDE_ACCESS_SOURCES } from "./claudeAccess";
+import { daybreakDiscoverySchema, daybreakSelectionSchema } from "./daybreak";
 
 /**
  * Account views for the multi-account broker (the AccountVault). An account
@@ -59,6 +60,20 @@ export const accountViewSchema = z.object({
    * use one of its saved resets without a click. Absent is off.
    */
   useSavedResets: z.boolean().optional(),
+  /** Absent on an older computer, which cannot save or honor this policy. */
+  daybreak: z
+    .object({
+      available: z.boolean(),
+      enabled: z.boolean(),
+      last: daybreakSelectionSchema.optional(),
+      discovery: z
+        .object({
+          readings: z.array(daybreakDiscoverySchema),
+          failedAt: z.number().optional(),
+        })
+        .optional(),
+    })
+    .optional(),
   /**
    * Use on (`src/shared/accountUseOn.ts`): the projects this account may
    * serve, by id. Absent is All projects.

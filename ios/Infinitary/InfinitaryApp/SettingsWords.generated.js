@@ -7211,6 +7211,627 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation's history.`;
   }
+  function daybreakAwaiting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في انتظار تقرير اكتمال هذا الطلب.`;
+      case "de":
+        return `Warten auf die Abschlussmeldung dieser Anfrage.`;
+      case "es":
+        return `Esperando el informe de finalización de esta solicitud.`;
+      case "fr":
+        return `En attente du compte rendu de fin de cette requête.`;
+      case "ja":
+        return `このリクエストの完了報告を待っています。`;
+      case "ko":
+        return `이 요청의 완료 보고를 기다리는 중입니다.`;
+      case "pt-BR":
+        return `Aguardando o relatório de conclusão desta solicitação.`;
+      case "ru":
+        return `Ожидание отчёта о завершении этого запроса.`;
+      case "vi":
+        return `Đang chờ báo cáo hoàn tất của yêu cầu này.`;
+      case "zh-Hans":
+        return `正在等待此请求的完成报告。`;
+      case "zh-Hant":
+        return `正在等待此要求的完成回報。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ţĥîš ŕéǫûéšţ’š çöɱþļéţîöñ ŕéþöŕţ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for this request’s completion report.‬`;
+    }
+    return `Waiting for this request’s completion report.`;
+  }
+  function daybreakConfirmed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم تأكيد Blue لهذا الطلب.`;
+      case "de":
+        return `Blue für diese Anfrage bestätigt.`;
+      case "es":
+        return `Blue confirmado para esta solicitud.`;
+      case "fr":
+        return `Blue confirmé pour cette requête.`;
+      case "ja":
+        return `このリクエストで Blue が確認されました。`;
+      case "ko":
+        return `이 요청에 대해 Blue가 확인되었습니다.`;
+      case "pt-BR":
+        return `Blue confirmado para esta solicitação.`;
+      case "ru":
+        return `Blue подтверждён для этого запроса.`;
+      case "vi":
+        return `Đã xác nhận Blue cho yêu cầu này.`;
+      case "zh-Hans":
+        return `已确认此请求使用 Blue。`;
+      case "zh-Hant":
+        return `已確認此要求使用 Blue。`;
+      case "en-XA":
+        return `[Ɓļûé çöñƒîŕɱéð ƒöŕ ţĥîš ŕéǫûéšţ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Blue confirmed for this request.‬`;
+    }
+    return `Blue confirmed for this request.`;
+  }
+  function daybreakDetails() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تفاصيل Daybreak Blue`;
+      case "de":
+        return `Daybreak-Blue-Details`;
+      case "es":
+        return `Detalles de Daybreak Blue`;
+      case "fr":
+        return `Détails de Daybreak Blue`;
+      case "ja":
+        return `Daybreak Blue の詳細`;
+      case "ko":
+        return `Daybreak Blue 세부 정보`;
+      case "pt-BR":
+        return `Detalhes do Daybreak Blue`;
+      case "ru":
+        return `Сведения о Daybreak Blue`;
+      case "vi":
+        return `Chi tiết Daybreak Blue`;
+      case "zh-Hans":
+        return `Daybreak Blue 详情`;
+      case "zh-Hant":
+        return `Daybreak Blue 詳細資訊`;
+      case "en-XA":
+        return `[Ðáýƀŕéáķ Ɓļûé ðéţáîļš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Daybreak Blue details‬`;
+    }
+    return `Daybreak Blue details`;
+  }
+  function daybreakFailure(input) {
+    const reason = input.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${reason} راجع إعداد Daybreak Blue لهذا الحساب قبل المتابعة.`;
+      case "de":
+        return `${reason} Prüfe die Daybreak-Blue-Einstellung dieses Kontos, bevor du fortfährst.`;
+      case "es":
+        return `${reason} Revisa la opción Daybreak Blue de esta cuenta antes de continuar.`;
+      case "fr":
+        return `${reason} Vérifiez le réglage Daybreak Blue de ce compte avant de continuer.`;
+      case "ja":
+        return `${reason} 続行する前に、このアカウントの Daybreak Blue 設定を確認してください。`;
+      case "ko":
+        return `${reason} 계속하기 전에 이 계정의 Daybreak Blue 설정을 확인하세요.`;
+      case "pt-BR":
+        return `${reason} Revise a configuração de Daybreak Blue desta conta antes de continuar.`;
+      case "ru":
+        return `${reason} Проверьте настройку Daybreak Blue этого аккаунта перед продолжением.`;
+      case "vi":
+        return `${reason} Kiểm tra cài đặt Daybreak Blue của tài khoản này trước khi tiếp tục.`;
+      case "zh-Hans":
+        return `${reason} 继续之前，请检查此账户的 Daybreak Blue 设置。`;
+      case "zh-Hant":
+        return `${reason} 繼續之前，請檢查此帳號的 Daybreak Blue 設定。`;
+      case "en-XA":
+        return `[${reason} Ŕéṽîéŵ ţĥîš áççöûñţ’š Ðáýƀŕéáķ Ɓļûé šéţţîñĝ ƀéƒöŕé çöñţîñûîñĝ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${reason}‮ Review this account’s Daybreak Blue setting before continuing.‬`;
+    }
+    return `${reason} Review this account’s Daybreak Blue setting before continuing.`;
+  }
+  function daybreakFailureInterrupted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يكتمل طلب Daybreak Blue بنجاح.`;
+      case "de":
+        return `Die Daybreak-Blue-Anfrage wurde nicht erfolgreich abgeschlossen.`;
+      case "es":
+        return `La solicitud de Daybreak Blue no terminó correctamente.`;
+      case "fr":
+        return `La requête Daybreak Blue ne s’est pas terminée correctement.`;
+      case "ja":
+        return `Daybreak Blue のリクエストは正常に完了しませんでした。`;
+      case "ko":
+        return `Daybreak Blue 요청이 정상적으로 완료되지 않았어요.`;
+      case "pt-BR":
+        return `A solicitação de Daybreak Blue não foi concluída com sucesso.`;
+      case "ru":
+        return `Запрос Daybreak Blue не завершился успешно.`;
+      case "vi":
+        return `Yêu cầu Daybreak Blue không hoàn tất thành công.`;
+      case "zh-Hans":
+        return `Daybreak Blue 请求未成功完成。`;
+      case "zh-Hant":
+        return `Daybreak Blue 請求未成功完成。`;
+      case "en-XA":
+        return `[Ţĥé Ðáýƀŕéáķ Ɓļûé ŕéǫûéšţ ðîð ñöţ ƒîñîšĥ šûççéššƒûļļý. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Daybreak Blue request did not finish successfully.‬`;
+    }
+    return `The Daybreak Blue request did not finish successfully.`;
+  }
+  function daybreakFailureLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر تسجيل دخول الحساب بعد إعداد هذا الطلب.`;
+      case "de":
+        return `Die Anmeldung des Kontos hat sich nach der Vorbereitung dieser Anfrage geändert.`;
+      case "es":
+        return `El inicio de sesión de la cuenta cambió después de preparar esta solicitud.`;
+      case "fr":
+        return `La connexion au compte a changé après la préparation de cette requête.`;
+      case "ja":
+        return `このリクエストの準備後に、アカウントのサインインが変わりました。`;
+      case "ko":
+        return `이 요청을 준비한 뒤 계정 로그인이 변경됐어요.`;
+      case "pt-BR":
+        return `O login da conta mudou depois que esta solicitação foi preparada.`;
+      case "ru":
+        return `Вход в аккаунт изменился после подготовки этого запроса.`;
+      case "vi":
+        return `Thông tin đăng nhập của tài khoản đã thay đổi sau khi chuẩn bị yêu cầu này.`;
+      case "zh-Hans":
+        return `此请求准备好后，账户的登录已更改。`;
+      case "zh-Hant":
+        return `此請求準備好後，帳號的登入已變更。`;
+      case "en-XA":
+        return `[Ţĥé áççöûñţ’š šîĝñ-îñ çĥáñĝéð áƒţéŕ ţĥîš ŕéǫûéšţ ŵáš þŕéþáŕéð. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The account’s sign-in changed after this request was prepared.‬`;
+    }
+    return `The account’s sign-in changed after this request was prepared.`;
+  }
+  function daybreakFailurePayload() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تضمين برنامج Daybreak Blue المحدد في الطلب.`;
+      case "de":
+        return `Die Anfrage konnte das gewählte Daybreak-Blue-Programm nicht enthalten.`;
+      case "es":
+        return `La solicitud no pudo incluir el programa Daybreak Blue seleccionado.`;
+      case "fr":
+        return `La requête n’a pas pu inclure le programme Daybreak Blue sélectionné.`;
+      case "ja":
+        return `選択した Daybreak Blue プログラムをリクエストに含められませんでした。`;
+      case "ko":
+        return `선택한 Daybreak Blue 프로그램을 요청에 포함하지 못했어요.`;
+      case "pt-BR":
+        return `A solicitação não pôde incluir o programa Daybreak Blue selecionado.`;
+      case "ru":
+        return `Не удалось включить выбранную программу Daybreak Blue в запрос.`;
+      case "vi":
+        return `Yêu cầu không thể chứa chương trình Daybreak Blue đã chọn.`;
+      case "zh-Hans":
+        return `请求无法包含所选的 Daybreak Blue 计划。`;
+      case "zh-Hant":
+        return `請求無法包含所選的 Daybreak Blue 方案。`;
+      case "en-XA":
+        return `[Ţĥé ŕéǫûéšţ çöûļð ñöţ çáŕŕý ţĥé šéļéçţéð Ðáýƀŕéáķ Ɓļûé þŕöĝŕáɱ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The request could not carry the selected Daybreak Blue program.‬`;
+    }
+    return `The request could not carry the selected Daybreak Blue program.`;
+  }
+  function daybreakFailureRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض المزوّد برنامج Daybreak Blue المحدد.`;
+      case "de":
+        return `Der Anbieter hat das gewählte Daybreak-Blue-Programm abgelehnt.`;
+      case "es":
+        return `El proveedor rechazó el programa Daybreak Blue seleccionado.`;
+      case "fr":
+        return `Le fournisseur a refusé le programme Daybreak Blue sélectionné.`;
+      case "ja":
+        return `プロバイダーが選択した Daybreak Blue プログラムを拒否しました。`;
+      case "ko":
+        return `제공자가 선택한 Daybreak Blue 프로그램을 거부했어요.`;
+      case "pt-BR":
+        return `O provedor recusou o programa Daybreak Blue selecionado.`;
+      case "ru":
+        return `Провайдер отклонил выбранную программу Daybreak Blue.`;
+      case "vi":
+        return `Nhà cung cấp đã từ chối chương trình Daybreak Blue đã chọn.`;
+      case "zh-Hans":
+        return `提供商拒绝了所选的 Daybreak Blue 计划。`;
+      case "zh-Hant":
+        return `供應商拒絕了所選的 Daybreak Blue 方案。`;
+      case "en-XA":
+        return `[Ţĥé þŕöṽîðéŕ ŕéƒûšéð ţĥé šéļéçţéð Ðáýƀŕéáķ Ɓļûé þŕöĝŕáɱ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The provider refused the selected Daybreak Blue program.‬`;
+    }
+    return `The provider refused the selected Daybreak Blue program.`;
+  }
+  function daybreakFailureUnconfirmed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تؤكد هذه الاستجابة استخدام Daybreak Blue.`;
+      case "de":
+        return `Diese Antwort hat Daybreak Blue nicht bestätigt.`;
+      case "es":
+        return `Esta respuesta no confirmó Daybreak Blue.`;
+      case "fr":
+        return `Cette réponse n’a pas confirmé Daybreak Blue.`;
+      case "ja":
+        return `この応答では Daybreak Blue が確認されませんでした。`;
+      case "ko":
+        return `이 응답에서 Daybreak Blue가 확인되지 않았어요.`;
+      case "pt-BR":
+        return `Esta resposta não confirmou Daybreak Blue.`;
+      case "ru":
+        return `В этом ответе Daybreak Blue не подтверждён.`;
+      case "vi":
+        return `Phản hồi này không xác nhận Daybreak Blue.`;
+      case "zh-Hans":
+        return `此响应未确认 Daybreak Blue。`;
+      case "zh-Hant":
+        return `此回應未確認 Daybreak Blue。`;
+      case "en-XA":
+        return `[Ţĥîš ŕéšþöñšé ðîð ñöţ çöñƒîŕɱ Ðáýƀŕéáķ Ɓļûé. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This response did not confirm Daybreak Blue.‬`;
+    }
+    return `This response did not confirm Daybreak Blue.`;
+  }
+  function daybreakFailureUnsupported() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الاتصال لا يدعم Daybreak Blue.`;
+      case "de":
+        return `Diese Verbindung unterstützt Daybreak Blue nicht.`;
+      case "es":
+        return `Esta conexión no admite Daybreak Blue.`;
+      case "fr":
+        return `Cette connexion ne prend pas en charge Daybreak Blue.`;
+      case "ja":
+        return `この接続は Daybreak Blue に対応していません。`;
+      case "ko":
+        return `이 연결은 Daybreak Blue를 지원하지 않아요.`;
+      case "pt-BR":
+        return `Esta conexão não oferece suporte ao Daybreak Blue.`;
+      case "ru":
+        return `Это подключение не поддерживает Daybreak Blue.`;
+      case "vi":
+        return `Kết nối này không hỗ trợ Daybreak Blue.`;
+      case "zh-Hans":
+        return `此连接不支持 Daybreak Blue。`;
+      case "zh-Hant":
+        return `此連線不支援 Daybreak Blue。`;
+      case "en-XA":
+        return `[Ţĥîš çöññéçţîöñ ðöéš ñöţ šûþþöŕţ Ðáýƀŕéáķ Ɓļûé. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This connection does not support Daybreak Blue.‬`;
+    }
+    return `This connection does not support Daybreak Blue.`;
+  }
+  function daybreakLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Daybreak Blue`;
+      case "de":
+        return `Daybreak Blue`;
+      case "es":
+        return `Daybreak Blue`;
+      case "fr":
+        return `Daybreak Blue`;
+      case "ja":
+        return `Daybreak Blue`;
+      case "ko":
+        return `Daybreak Blue`;
+      case "pt-BR":
+        return `Daybreak Blue`;
+      case "ru":
+        return `Daybreak Blue`;
+      case "vi":
+        return `Daybreak Blue`;
+      case "zh-Hans":
+        return `Daybreak Blue`;
+      case "zh-Hant":
+        return `Daybreak Blue`;
+      case "en-XA":
+        return `[Ðáýƀŕéáķ Ɓļûé ~~~~~]`;
+      case "ar-XB":
+        return `‮Daybreak Blue‬`;
+    }
+    return `Daybreak Blue`;
+  }
+  function daybreakNoOverride() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `دون تغيير`;
+      case "de":
+        return `Keine Änderung`;
+      case "es":
+        return `Sin modificación`;
+      case "fr":
+        return `Sans modification`;
+      case "ja":
+        return `変更なし`;
+      case "ko":
+        return `변경 없음`;
+      case "pt-BR":
+        return `Sem alteração`;
+      case "ru":
+        return `Без изменений`;
+      case "vi":
+        return `Không thay đổi`;
+      case "zh-Hans":
+        return `不覆盖原有选择`;
+      case "zh-Hant":
+        return `不覆寫原有選擇`;
+      case "en-XA":
+        return `[Ñö öṽéŕŕîðé ~~~~]`;
+      case "ar-XB":
+        return `‮No override‬`;
+    }
+    return `No override`;
+  }
+  function daybreakNoRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تتوفر حالة للطلبات.`;
+      case "de":
+        return `Kein Anfragestatus verfügbar.`;
+      case "es":
+        return `No hay información sobre el estado de las solicitudes.`;
+      case "fr":
+        return `Aucun état de requête n’est disponible.`;
+      case "ja":
+        return `リクエストの状態は確認できません。`;
+      case "ko":
+        return `요청 상태를 확인할 수 없습니다.`;
+      case "pt-BR":
+        return `Nenhum status de solicitação está disponível.`;
+      case "ru":
+        return `Состояние запросов недоступно.`;
+      case "vi":
+        return `Không có thông tin trạng thái yêu cầu.`;
+      case "zh-Hans":
+        return `暂无请求状态。`;
+      case "zh-Hant":
+        return `目前沒有要求狀態。`;
+      case "en-XA":
+        return `[Ñö ŕéǫûéšţ šţáţûš îš áṽáîļáƀļé. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No request status is available.‬`;
+    }
+    return `No request status is available.`;
+  }
+  function daybreakNotSent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُرسَل`;
+      case "de":
+        return `Nicht gesendet`;
+      case "es":
+        return `No enviado`;
+      case "fr":
+        return `Non envoyé`;
+      case "ja":
+        return `未送信`;
+      case "ko":
+        return `전송하지 않음`;
+      case "pt-BR":
+        return `Não enviado`;
+      case "ru":
+        return `Не отправлено`;
+      case "vi":
+        return `Chưa gửi`;
+      case "zh-Hans":
+        return `未发送`;
+      case "zh-Hant":
+        return `未傳送`;
+      case "en-XA":
+        return `[Ñöţ šéñţ ~~~]`;
+      case "ar-XB":
+        return `‮Not sent‬`;
+    }
+    return `Not sent`;
+  }
+  function daybreakOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عند إيقافه، يبقى الاختيار المعتاد للمزوّد كما هو.`;
+      case "de":
+        return `Ausgeschaltet bleibt die normale Auswahl des Anbieters unverändert.`;
+      case "es":
+        return `Al desactivarlo, la selección habitual del proveedor no cambia.`;
+      case "fr":
+        return `La désactivation ne modifie pas la sélection habituelle du fournisseur.`;
+      case "ja":
+        return `オフにすると、プロバイダーの通常の選択は変わりません。`;
+      case "ko":
+        return `끄면 제공자의 기본 선택이 그대로 유지돼요.`;
+      case "pt-BR":
+        return `Desativar mantém a seleção normal do provedor.`;
+      case "ru":
+        return `В выключенном состоянии обычный выбор провайдера не меняется.`;
+      case "vi":
+        return `Khi tắt, lựa chọn thông thường của nhà cung cấp không thay đổi.`;
+      case "zh-Hans":
+        return `关闭时，提供商的正常选择保持不变。`;
+      case "zh-Hant":
+        return `關閉時，供應商的一般選擇維持不變。`;
+      case "en-XA":
+        return `[Öƒƒ ļéáṽéš ţĥé þŕöṽîðéŕ’š ñöŕɱáļ šéļéçţîöñ ûñçĥáñĝéð. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off leaves the provider’s normal selection unchanged.‬`;
+    }
+    return `Off leaves the provider’s normal selection unchanged.`;
+  }
+  function daybreakReported() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما أبلغ عنه المزوّد`;
+      case "de":
+        return `Vom Anbieter gemeldet`;
+      case "es":
+        return `Informado por el proveedor`;
+      case "fr":
+        return `Signalé par le fournisseur`;
+      case "ja":
+        return `プロバイダーの報告`;
+      case "ko":
+        return `제공업체 보고`;
+      case "pt-BR":
+        return `Informado pelo provedor`;
+      case "ru":
+        return `Сообщил поставщик`;
+      case "vi":
+        return `Nhà cung cấp báo cáo`;
+      case "zh-Hans":
+        return `提供商报告`;
+      case "zh-Hant":
+        return `供應商回報`;
+      case "en-XA":
+        return `[Þŕöṽîðéŕ ŕéþöŕţéð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Provider reported‬`;
+    }
+    return `Provider reported`;
+  }
+  function daybreakRequested() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المطلوب`;
+      case "de":
+        return `Angefordert`;
+      case "es":
+        return `Solicitado`;
+      case "fr":
+        return `Demandé`;
+      case "ja":
+        return `要求内容`;
+      case "ko":
+        return `요청 내용`;
+      case "pt-BR":
+        return `Solicitado`;
+      case "ru":
+        return `Запрошено`;
+      case "vi":
+        return `Đã yêu cầu`;
+      case "zh-Hans":
+        return `请求内容`;
+      case "zh-Hant":
+        return `要求內容`;
+      case "en-XA":
+        return `[Ŕéǫûéšţéð ~~~]`;
+      case "ar-XB":
+        return `‮Requested‬`;
+    }
+    return `Requested`;
+  }
+  function daybreakSelected() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم اختيار Blue؛ لا يزال كل طلب يحتاج إلى تأكيد.`;
+      case "de":
+        return `Blue ausgewählt; jede Anfrage benötigt weiterhin eine Bestätigung.`;
+      case "es":
+        return `Blue seleccionado; cada solicitud sigue necesitando confirmación.`;
+      case "fr":
+        return `Blue sélectionné ; chaque requête nécessite encore une confirmation.`;
+      case "ja":
+        return `Blue が選択されています。各リクエストには引き続き確認が必要です。`;
+      case "ko":
+        return `Blue가 선택되었습니다. 각 요청은 여전히 확인이 필요합니다.`;
+      case "pt-BR":
+        return `Blue selecionado; cada solicitação ainda precisa de confirmação.`;
+      case "ru":
+        return `Выбран Blue; каждый запрос по-прежнему требует подтверждения.`;
+      case "vi":
+        return `Đã chọn Blue; mỗi yêu cầu vẫn cần được xác nhận.`;
+      case "zh-Hans":
+        return `已选择 Blue；每个请求仍需单独确认。`;
+      case "zh-Hant":
+        return `已選擇 Blue；每個要求仍需個別確認。`;
+      case "en-XA":
+        return `[Ɓļûé šéļéçţéð; éáçĥ ŕéǫûéšţ šţîļļ ñééðš çöñƒîŕɱáţîöñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Blue selected; each request still needs confirmation.‬`;
+    }
+    return `Blue selected; each request still needs confirmation.`;
+  }
+  function daybreakSent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المُرسَل`;
+      case "de":
+        return `Gesendet`;
+      case "es":
+        return `Enviado`;
+      case "fr":
+        return `Envoyé`;
+      case "ja":
+        return `送信内容`;
+      case "ko":
+        return `전송 내용`;
+      case "pt-BR":
+        return `Enviado`;
+      case "ru":
+        return `Отправлено`;
+      case "vi":
+        return `Đã gửi`;
+      case "zh-Hans":
+        return `发送内容`;
+      case "zh-Hant":
+        return `傳送內容`;
+      case "en-XA":
+        return `[Šéñţ ~~]`;
+      case "ar-XB":
+        return `‮Sent‬`;
+    }
+    return `Sent`;
+  }
+  function daybreakUnreported() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُبلَّغ عنه`;
+      case "de":
+        return `Nicht gemeldet`;
+      case "es":
+        return `No informado`;
+      case "fr":
+        return `Non signalé`;
+      case "ja":
+        return `報告なし`;
+      case "ko":
+        return `보고되지 않음`;
+      case "pt-BR":
+        return `Não informado`;
+      case "ru":
+        return `Не сообщено`;
+      case "vi":
+        return `Chưa báo cáo`;
+      case "zh-Hans":
+        return `未报告`;
+      case "zh-Hant":
+        return `未回報`;
+      case "en-XA":
+        return `[Ñöţ ŕéþöŕţéð ~~~~]`;
+      case "ar-XB":
+        return `‮Not reported‬`;
+    }
+    return `Not reported`;
+  }
   function devicesAwayRestarting() {
     switch (currentLanguage()) {
       case "ar":
@@ -20176,6 +20797,72 @@ ${events}` : prompt;
   function isCustomApiProvider(provider) {
     return /^fm-custom-[a-f0-9]{16}$/.test(provider);
   }
+  const daybreakFailureSchema = _enum([
+    "unsupported-route",
+    "payload",
+    "changed-login",
+    "unconfirmed",
+    "refused",
+    "interrupted"
+  ]);
+  const daybreakSelectionSchema = object({
+    requestId: string(),
+    accountId: string(),
+    model: object({ provider: string(), id: string() }),
+    requested: boolean(),
+    sent: boolean(),
+    reported: string().max(128).optional(),
+    phase: _enum(["requested", "sent", "confirmed", "unconfirmed", "failed"]),
+    failure: daybreakFailureSchema.optional()
+  });
+  const daybreakRequestFailureSchema = daybreakSelectionSchema.extend({
+    requested: literal(true),
+    phase: _enum(["unconfirmed", "failed"]),
+    failure: daybreakFailureSchema
+  });
+  object({
+    failure: daybreakRequestFailureSchema,
+    sessionId: string().min(1),
+    deviceId: string().min(1).optional(),
+    heldAt: number().finite()
+  });
+  object({
+    requestId: string().min(1),
+    sessionId: string().min(1)
+  });
+  const daybreakDiscoverySchema = object({
+    accountId: string(),
+    modelId: string(),
+    readAt: number(),
+    state: _enum(["absent", "empty", "offered", "unknown", "failed"]),
+    programs: array(string().max(128)).max(64).optional(),
+    stale: boolean(),
+    failedAt: number().optional()
+  });
+  object({
+    kind: literal("daybreak"),
+    failure: daybreakRequestFailureSchema,
+    hold: unknown().optional()
+  });
+  function daybreakFailureText(code) {
+    const reason = {
+      "unsupported-route": daybreakFailureUnsupported,
+      payload: daybreakFailurePayload,
+      "changed-login": daybreakFailureLogin,
+      unconfirmed: daybreakFailureUnconfirmed,
+      refused: daybreakFailureRefused,
+      interrupted: daybreakFailureInterrupted
+    }[code]();
+    return daybreakFailure({ reason });
+  }
+  function daybreakRequestWords(selection) {
+    return {
+      requested: selection.requested ? daybreakLabel() : daybreakNoOverride(),
+      sent: selection.sent ? daybreakLabel() : daybreakNotSent(),
+      reported: selection.reported ?? daybreakUnreported(),
+      outcome: selection.failure ? daybreakFailureText(selection.failure) : selection.phase === "confirmed" ? daybreakConfirmed() : selection.phase === "unconfirmed" ? daybreakFailureUnconfirmed() : selection.phase === "failed" ? daybreakFailureInterrupted() : daybreakAwaiting()
+    };
+  }
   const DECISION_CARDS = ["ask", "recommend", "choose"];
   const decisionCardsSchema = _enum(DECISION_CARDS);
   strictObject({
@@ -22666,6 +23353,16 @@ ${events}` : prompt;
      * use one of its saved resets without a click. Absent is off.
      */
     useSavedResets: boolean().optional(),
+    /** Absent on an older computer, which cannot save or honor this policy. */
+    daybreak: object({
+      available: boolean(),
+      enabled: boolean(),
+      last: daybreakSelectionSchema.optional(),
+      discovery: object({
+        readings: array(daybreakDiscoverySchema),
+        failedAt: number().optional()
+      }).optional()
+    }).optional(),
     /**
      * Use on (`src/shared/accountUseOn.ts`): the projects this account may
      * serve, by id. Absent is All projects.
@@ -23283,11 +23980,13 @@ ${events}` : prompt;
       request: tuple([array(customHomeDefinitionSchema).max(32)])
     },
     /**
-     * Turns one of that computer's own accounts' Keep going on credits switch
-     * on or off (docs/quota.md), saved only there, from the contract change
-     * `computer-keep-going`. Only the account id and the switch cross; its
-     * rows reach the home as that computer's sign-ins, whole.
+     * Only the account id and choice cross; its owning computer checks and saves
+     * the policy. An older computer is refused before this order is sent.
      */
+    "inf:sign-ins:daybreak": {
+      request: tuple([object({ accountId: string().min(1).max(256), on: boolean() })])
+    },
+    /** Keep going on credits is saved only on the computer that owns the account. */
     "inf:sign-ins:keep-going": {
       request: tuple([object({ accountId: string().min(1).max(256), on: boolean() })])
     },
@@ -23497,6 +24196,8 @@ ${events}` : prompt;
      * means it does not, so those items stay dim.
      */
     accountSettings: boolean().optional(),
+    /** This computer honors the per-account Daybreak Blue policy (`daybreak-blue`). */
+    daybreak: boolean().optional(),
     /**
      * It uses its own Codex accounts' saved resets there (the contract change
      * `use-saved-reset`). Absent means it does not, so the item is not offered.
@@ -24661,6 +25362,8 @@ ${events}` : prompt;
      * prose only.
      */
     cutOff: cutOffSchema.optional(),
+    /** A policy failure must not take an allowance reroute or context-recovery retry. */
+    daybreakFailure: daybreakRequestFailureSchema.optional(),
     /** The backend exhausted its own context-length recovery. */
     contextOverflow: literal(true).optional(),
     /**
@@ -26673,6 +27376,9 @@ ${events}` : prompt;
     const month = spend && rowSaysMonth(account) ? spendParts(spend.find((entry) => entry.accountId === account.id)).join(" · ") : void 0;
     const stateText = [view.stateText, month].filter(Boolean).join(" ");
     const stale = view.kind === "stale";
+    const policy = account.daybreak;
+    const request = policy?.last;
+    const requestWords = request && daybreakRequestWords(request);
     const saysWhere = view.stateText === SUBSCRIPTIONS_WORDS.claudeFirstRun;
     return {
       id: account.id,
@@ -26708,6 +27414,19 @@ ${events}` : prompt;
         };
       }),
       ...view.verdict ? { verdict: view.verdict } : {},
+      ...policy && (policy.available || policy.enabled || request) ? {
+        daybreak: {
+          label: daybreakDetails(),
+          choice: policy.enabled ? daybreakSelected() : daybreakOff(),
+          outcome: requestWords?.outcome ?? daybreakNoRequest(),
+          failed: request?.phase === "failed" || request?.phase === "unconfirmed",
+          facts: requestWords ? [
+            { label: daybreakRequested(), value: requestWords.requested },
+            { label: daybreakSent(), value: requestWords.sent },
+            { label: daybreakReported(), value: requestWords.reported }
+          ] : []
+        }
+      } : {},
       ...stateText ? {
         state: {
           text: hereAs(stateText, place.who),

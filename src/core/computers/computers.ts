@@ -60,6 +60,7 @@ export type AccountChange =
   | { kind: "set-enabled"; accountId: string; enabled: boolean }
   | { kind: "pin"; providerId: string; accountId: string | null }
   | { kind: "keep-going"; accountId: string; on: boolean }
+  | { kind: "daybreak"; accountId: string; on: boolean }
   /** Saves its allowance reader there, or removes it with null (docs/quota.md, "An allowance reader"). */
   | { kind: "allowance-reader"; accountId: string; command: string | null }
   /** The projects it may serve, or null for All projects (docs/subscriptions-tab.md, "Use on"). */

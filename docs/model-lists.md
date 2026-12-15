@@ -6,6 +6,8 @@ Captain-approved 2026-09-23 ("ok ship as designed"; the proposal and its measure
 Naming every id would flood the Models board, the first mate picker and the feed.
 Naming a hand-picked few misses new generations.
 
+Codex access-program readings are kept separately from this catalog and never establish entitlement or change which models are listed (`docs/daybreak.md`, "Discovery is not confirmation").
+
 ## The listing rule
 
 `src/shared/modelListing.ts` holds the rule.

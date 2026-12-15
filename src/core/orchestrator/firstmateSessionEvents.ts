@@ -1,6 +1,8 @@
+import { daybreakFailureText } from "@shared/daybreakWords";
 import type { AgentEmote } from "@shared/emotes";
 import { PROGRESS_TOOL_NAMES } from "@shared/events";
 import type { SessionEvent } from "../session/session";
+import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { AskCapture } from "./askCapture";
 import type { DecisionCapture, ServedInput } from "./decisionCapture";
 import { EmoteMarkReader, withoutEmoteMarks, wordsSoFar } from "./emoteMarks";
@@ -138,6 +140,35 @@ export class FirstmateSessionEvents {
       this.host.options.broadcastEvent(event);
     }
     if (event.type === "turn_failed") {
+      if (event.daybreakFailure) {
+        const session = this.host.seat.session;
+        if (!session) throw new Error("A Daybreak failure must belong to an attached session");
+        const hold = this.host.options.inbox.holdDaybreak(FIRSTMATE_RECIPIENT, {
+          failure: event.daybreakFailure,
+          sessionId: session.sessionId,
+        });
+        const problem = daybreakFailureText(hold.failure.failure);
+        const error = formatFlagshipError(session.modelRef(), problem);
+        Object.assign(this.host.turn, {
+          failed: true,
+          contextOverflow: false,
+          daybreakFailure: hold.failure,
+          error,
+          failureKind: "provider",
+          cutOff: undefined,
+          pausing: false,
+        } satisfies Partial<FirstmateTurn>);
+        this.host.options.broadcastEvent({
+          type: "turn_failed",
+          taskId: event.taskId,
+          error,
+          daybreakFailure: hold.failure,
+        });
+        this.host.seat.raiseSessionFailureCard(problem);
+        return;
+      }
+      // A later wrapper error cannot turn a policy stop into generic recovery.
+      if (this.host.turn.daybreakFailure) return;
       // A provider-failed turn resolves instead of throwing, so runTurn's
       // catch never sees it - this is that failure's only path to a card
       // (auth decision or retryable error). The flag also tells runTurn to

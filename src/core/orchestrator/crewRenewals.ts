@@ -1,10 +1,13 @@
 import { englishOf, said } from "@shared/i18n/said";
 import { capWithOverflow } from "../overflow";
+import type { ModelSession } from "../session/session";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
+import { CardChoiceUnavailableError } from "./cardActions";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
+import { crewDaybreakCardId, crewDaybreakFailureCard } from "./hostCards";
 import { crashHeldWake, stuckWake } from "./outageWakes";
 import { crewRefusedCard } from "./refusedAccounts";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
@@ -25,11 +28,126 @@ const CONTEXT_RENEWED_NOTE =
  * its provider"; docs/firstmate-runaway-hardening.md, "Conversation length"):
  * the first mate told once of a task stuck at its provider, its `unstick`
  * answer, and a conversation over the model's context limit renewed so the
- * task carries on. The fresh conversation's turn runs through `CrewTurns`;
+ * task carries on. A Daybreak recovery retains its failed producers until
+ * closure and keeps its durable hold through attachment. The turn runs through `CrewTurns`;
  * shares the crew's state through `CrewCore`.
  */
 export class CrewRenewals {
+  private readonly daybreakSessions = new Map<
+    string,
+    {
+      requestId: string;
+      sessions: Set<ModelSession>;
+      retrying: boolean;
+    }
+  >();
+
   constructor(private readonly core: CrewCore) {}
+
+  retainDaybreakSession(taskId: string, session: ModelSession): void {
+    const hold = this.core.options.inbox.daybreakHold(taskId);
+    if (!hold) return;
+    let kept = this.daybreakSessions.get(taskId);
+    if (kept?.requestId !== hold.failure.requestId) {
+      kept = { requestId: hold.failure.requestId, sessions: new Set(), retrying: false };
+      this.daybreakSessions.set(taskId, kept);
+    }
+    kept.sessions.add(session);
+  }
+
+  presentDaybreakFailure(taskId: string, error?: string): void {
+    const hold = this.core.options.inbox.daybreakHold(taskId);
+    const record = this.core.options.tasks.get(taskId);
+    if (!hold || !record || TaskService.isClosed(record)) return;
+    if ((hold.deviceId ?? LOCAL_MACHINE_ID) !== this.core.facts.machineOf(taskId)) return;
+    const previous = this.core.cards.get(crewDaybreakCardId(taskId));
+    if (
+      error === undefined &&
+      previous?.actions.some(
+        (action) =>
+          action.effect?.kind === "host" &&
+          action.effect.daybreakRequestId === hold.failure.requestId,
+      )
+    )
+      return;
+    this.core.cards.put({
+      ...crewDaybreakFailureCard(record, hold.failure, error),
+      createdAt: previous?.createdAt ?? this.core.now(),
+    });
+  }
+
+  restoreDaybreakHolds(): void {
+    for (const task of this.core.options.tasks.listActive()) this.presentDaybreakFailure(task.id);
+  }
+
+  retryDaybreak(taskId: string, requestId: string | undefined): void {
+    const hold = this.core.options.inbox.daybreakHold(taskId);
+    const record = this.core.options.tasks.get(taskId);
+    if (!hold || !record || TaskService.isClosed(record) || hold.failure.requestId !== requestId)
+      throw new CardChoiceUnavailableError("action-changed");
+    if ((hold.deviceId ?? LOCAL_MACHINE_ID) !== this.core.facts.machineOf(taskId))
+      throw new CardChoiceUnavailableError("not-ready");
+    const task = this.core.tasks.get(taskId);
+    let kept = this.daybreakSessions.get(taskId);
+    if (
+      record.pendingSettle ||
+      this.core.facts.inBacklog(taskId) ||
+      task?.turn.busy ||
+      task?.turn.closing ||
+      task?.session?.isStreaming() ||
+      kept?.retrying ||
+      (task && !task.session && !kept?.sessions.size)
+    )
+      throw new CardChoiceUnavailableError("not-ready");
+    if (task?.session) {
+      this.retainDaybreakSession(taskId, task.session);
+      kept = this.daybreakSessions.get(taskId);
+    }
+    const recovery = kept ?? {
+      requestId: hold.failure.requestId,
+      sessions: new Set<ModelSession>(),
+      retrying: false,
+    };
+    this.daybreakSessions.set(taskId, recovery);
+    recovery.retrying = true;
+    if (task) {
+      this.core.sessions.releaseSession(task);
+      task.session = undefined;
+    }
+    const recover = async () => {
+      await Promise.all([...recovery.sessions].map((session) => session.closed()));
+      if (this.core.disposed()) return;
+      if (
+        this.core.options.inbox.daybreakHold(taskId)?.failure.requestId !== hold.failure.requestId
+      )
+        throw new CardChoiceUnavailableError("action-changed");
+      if (task && this.core.tasks.get(taskId) === task) this.core.tasks.delete(taskId);
+      // Keep the hold while opening, so a failed attachment cannot admit an automatic retry.
+      const resumed = await this.core.sessions.resumeTask(
+        taskId,
+        undefined,
+        undefined,
+        hold.failure.requestId,
+      );
+      if (!this.core.options.inbox.releaseDaybreak(taskId, hold.failure.requestId))
+        throw new CardChoiceUnavailableError("action-changed");
+      this.daybreakSessions.delete(taskId);
+      if (this.core.facts.deliverableRows(taskId, this.core.now()).length > 0)
+        this.core.turns.deliverPendingToTask(resumed);
+      else await this.core.turns.runTurn(resumed, CONTEXT_CONTINUE_TEXT);
+    };
+    void recover()
+      .catch((caught: unknown) => {
+        if (!this.core.disposed())
+          this.presentDaybreakFailure(
+            taskId,
+            caught instanceof Error ? caught.message : String(caught),
+          );
+      })
+      .finally(() => {
+        recovery.retrying = false;
+      });
+  }
 
   /**
    * A task stuck at its provider (docs/inbox.md, "Stuck at its provider"):

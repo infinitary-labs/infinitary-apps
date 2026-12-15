@@ -609,6 +609,7 @@ export async function createServices(
   const homeOwn = openHomeHooks(settings, paths.userData, repos, ticker.now, policy);
   const placed = startHomePlacedSessions({
     tasks,
+    inbox,
     paths,
     beforeAct,
     homeDevices,

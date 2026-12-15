@@ -18,6 +18,48 @@ Each listener has its own savepoint, so a failed listener rolls back its ancilla
 The diagnostic contains no message or exception text.
 Reads, delivery attempts and redelivery do not notify these listeners; the coalesced `onChange` notification remains the invalidation signal.
 
+## Daybreak recovery holds
+
+`InboxStore` owns Daybreak execution holds in `inbox_daybreak_holds`, separately from guidance rows.
+A live turn can fail with no inbox row, and acknowledging or withdrawing guidance does not authorize another request.
+Each hold keeps the first typed request failure, its session and optional computer identity, and when the hold was recorded.
+The home's crew event owner records the task's computer explicitly for both local and remote work; earlier holds without that identity retain their local meaning.
+The same transaction returns that lane's in-flight rows to pending and refunds their current attempt, without scheduling a provider retry.
+The first mate records the hold on the typed failure event, parks live words at settlement, and checks the hold before attachment, admission, allowance recovery or steers.
+The home's crew event owner records the hold before broadcasting the failure, even during an update pause; a later generic wrapper error cannot replace it.
+Crew turn settlement keeps the input without provider-retry accounting, context recovery or a queued move; new messages return `recorded-held` whether the previous prompt is busy or idle.
+
+`pending` and both `deliverable` reads exclude a held lane.
+`markDelivered` rejects a stale selection made before the hold, and `reassign` cannot move held guidance onto another lane.
+Ordinary `unstick`, `endOutage`, provider moves and restart recovery leave the hold intact.
+`CrewResumes` owns the per-task resume queue and Daybreak admission checks; `CrewSessions` retains attachment and checks admission again across its asynchronous steps.
+Other lanes remain usable, including ones using the same account.
+
+`releaseDaybreak` removes only the named lane's matching request identity; an already-used or stale recovery returns false.
+Its recovery caller must obtain the person's explicit retry choice and stop the failed session before releasing its lane.
+This store operation does not itself grant consent, open a session, change an account setting or replay guidance.
+The first mate's existing Retry button carries the shown failure's request identity in both its action ID and host-operation argument.
+An old action cannot acquire a newer failure's identity from the current card, and a missing or mismatched identity releases nothing.
+The first mate detaches and awaits the failed session's closure before releasing the matching hold and draining the kept input.
+A failed closure retains the hold and offers Retry with the closure error; ordinary non-Daybreak Retry keeps its existing behavior.
+The seat retains the failed session under its request identity after detachment, including detachment by another owner; repeated Retry choices still await that session's closure.
+On boot, a saved hold restores its matching Retry card even when the previous process stopped before creating it or no input is pending.
+A card for an older failure is replaced; a matching card keeps its more specific closure error.
+New input retained behind the hold gets a queued receipt naming the account setting and the existing failure card's retry; it does not start a request.
+A crew task, local or on a work computer, has a task-scoped failure card whose Retry action and host effect name the current failed request.
+Ordinary task continuation and session reopening cannot release that hold.
+Explicit recovery waits for every retained failed-session producer, including one another owner detached, and keeps the hold while reopening on the recorded model and account without automatic reselection.
+A failed closure or reopen retains the hold and reoffers Retry with the error; a matching saved card preserves that error on boot.
+After a successful attachment, matching recovery releases the hold and delivers the retained input, or starts one explicit continuation when no input is pending.
+For a remote task, the open carries the failed request and session identity to a Daybreak-capable worker; the home keeps its lane held until the worker confirms that exact recovery.
+The worker keeps its hold through failed-producer closure and replacement attachment on the same account and model, and flushes the previous failure events before returning success.
+The worker reads back its saved recovery marker before answering; a lost answer can reattach under the same identity after a restart without starting a provider request.
+The first new prompt consumes that marker, and a newer failure takes precedence over it.
+A delayed roster for the recovered request cannot reinstate its old hold on the home.
+
+The additive migration is part of the saved database history, so an older reader that lacks it refuses the database.
+Dropping the table loses recovery holds and is not a supported downgrade.
+
 ## The honest retry
 
 Captain-approved 2026-09-26 (the idle crew recovery specification, Q1: backoff forever).
@@ -90,7 +132,7 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   The spent-start and spent-allowance cut-off wakes name known reset times in the captain’s local zone; the stored `resetsAt` remains an absolute instant.
   A turn that threw still spends its attempt and is due one grace later.
   A typed cut-off pauses the seat instead of retrying (`docs/architecture.md` §16.8): the captain's live words are parked on the lane as theirs, nothing is attempted while it is paused, and the rows are due at once when it serves again or the captain chooses "Try again".
-  Any other failed seat turn puts the captain's live and steered words on the lane through the same backoff, so the row is their one copy: the failure card's Retry makes the lane due now instead of re-sending them.
+  Any other failed seat turn, except a Daybreak hold, puts the captain's live and steered words on the lane through the same backoff, so the row is their one copy: the failure card's Retry makes the lane due now instead of re-sending them.
 
 ## Stuck at its provider
 

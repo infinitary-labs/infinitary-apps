@@ -37,6 +37,8 @@ export type CustomGeneration = {
   cacheRetention?: SimpleStreamOptions["cacheRetention"];
   reasoning?: SimpleStreamOptions["reasoning"];
   sessionId?: string;
+  onPayload?: SimpleStreamOptions["onPayload"];
+  onProviderStreamEvent?: SimpleStreamOptions["onProviderStreamEvent"];
   provider?: string;
   cost?: Model<CustomApiProtocol>["cost"];
 };

@@ -53690,6 +53690,1095 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Working…`;
   }
+  function daybreakAwaiting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في انتظار تقرير اكتمال هذا الطلب.`;
+      case "de":
+        return `Warten auf die Abschlussmeldung dieser Anfrage.`;
+      case "es":
+        return `Esperando el informe de finalización de esta solicitud.`;
+      case "fr":
+        return `En attente du compte rendu de fin de cette requête.`;
+      case "ja":
+        return `このリクエストの完了報告を待っています。`;
+      case "ko":
+        return `이 요청의 완료 보고를 기다리는 중입니다.`;
+      case "pt-BR":
+        return `Aguardando o relatório de conclusão desta solicitação.`;
+      case "ru":
+        return `Ожидание отчёта о завершении этого запроса.`;
+      case "vi":
+        return `Đang chờ báo cáo hoàn tất của yêu cầu này.`;
+      case "zh-Hans":
+        return `正在等待此请求的完成报告。`;
+      case "zh-Hant":
+        return `正在等待此要求的完成回報。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ţĥîš ŕéǫûéšţ’š çöɱþļéţîöñ ŕéþöŕţ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for this request’s completion report.‬`;
+    }
+    return `Waiting for this request’s completion report.`;
+  }
+  function daybreakConfirmed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم تأكيد Blue لهذا الطلب.`;
+      case "de":
+        return `Blue für diese Anfrage bestätigt.`;
+      case "es":
+        return `Blue confirmado para esta solicitud.`;
+      case "fr":
+        return `Blue confirmé pour cette requête.`;
+      case "ja":
+        return `このリクエストで Blue が確認されました。`;
+      case "ko":
+        return `이 요청에 대해 Blue가 확인되었습니다.`;
+      case "pt-BR":
+        return `Blue confirmado para esta solicitação.`;
+      case "ru":
+        return `Blue подтверждён для этого запроса.`;
+      case "vi":
+        return `Đã xác nhận Blue cho yêu cầu này.`;
+      case "zh-Hans":
+        return `已确认此请求使用 Blue。`;
+      case "zh-Hant":
+        return `已確認此要求使用 Blue。`;
+      case "en-XA":
+        return `[Ɓļûé çöñƒîŕɱéð ƒöŕ ţĥîš ŕéǫûéšţ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Blue confirmed for this request.‬`;
+    }
+    return `Blue confirmed for this request.`;
+  }
+  function daybreakDetails() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تفاصيل Daybreak Blue`;
+      case "de":
+        return `Daybreak-Blue-Details`;
+      case "es":
+        return `Detalles de Daybreak Blue`;
+      case "fr":
+        return `Détails de Daybreak Blue`;
+      case "ja":
+        return `Daybreak Blue の詳細`;
+      case "ko":
+        return `Daybreak Blue 세부 정보`;
+      case "pt-BR":
+        return `Detalhes do Daybreak Blue`;
+      case "ru":
+        return `Сведения о Daybreak Blue`;
+      case "vi":
+        return `Chi tiết Daybreak Blue`;
+      case "zh-Hans":
+        return `Daybreak Blue 详情`;
+      case "zh-Hant":
+        return `Daybreak Blue 詳細資訊`;
+      case "en-XA":
+        return `[Ðáýƀŕéáķ Ɓļûé ðéţáîļš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Daybreak Blue details‬`;
+    }
+    return `Daybreak Blue details`;
+  }
+  function daybreakDiscovery() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البرامج المُعلنة`;
+      case "de":
+        return `Angekündigte Programme`;
+      case "es":
+        return `Programas anunciados`;
+      case "fr":
+        return `Programmes annoncés`;
+      case "ja":
+        return `案内されたプログラム`;
+      case "ko":
+        return `안내된 프로그램`;
+      case "pt-BR":
+        return `Programas anunciados`;
+      case "ru":
+        return `Объявленные программы`;
+      case "vi":
+        return `Các chương trình được công bố`;
+      case "zh-Hans":
+        return `公布的计划`;
+      case "zh-Hant":
+        return `公布的方案`;
+      case "en-XA":
+        return `[Åðṽéŕţîšéð þŕöĝŕáɱš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advertised programs‬`;
+    }
+    return `Advertised programs`;
+  }
+  function daybreakDiscoveryEmpty() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أفادت قائمة النماذج بعدم وجود برامج وصول.`;
+      case "de":
+        return `Die Modellliste meldete keine Zugangsprogramme.`;
+      case "es":
+        return `La lista de modelos indicó que no hay programas de acceso.`;
+      case "fr":
+        return `La liste des modèles a indiqué qu’aucun programme d’accès n’était proposé.`;
+      case "ja":
+        return `モデル一覧ではアクセスプログラムがないと報告されました。`;
+      case "ko":
+        return `모델 목록에서 액세스 프로그램이 없다고 보고했습니다.`;
+      case "pt-BR":
+        return `A lista de modelos informou que não há programas de acesso.`;
+      case "ru":
+        return `Список моделей сообщил об отсутствии программ доступа.`;
+      case "vi":
+        return `Danh sách mô hình báo cáo không có chương trình truy cập nào.`;
+      case "zh-Hans":
+        return `模型列表报告没有访问计划。`;
+      case "zh-Hant":
+        return `模型清單回報沒有存取方案。`;
+      case "en-XA":
+        return `[Ţĥé ɱöðéļ ļîšţ ŕéþöŕţéð ñö áççéšš þŕöĝŕáɱš. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The model list reported no access programs.‬`;
+    }
+    return `The model list reported no access programs.`;
+  }
+  function daybreakDiscoveryFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة قائمة النماذج.`;
+      case "de":
+        return `Die Modellliste konnte nicht gelesen werden.`;
+      case "es":
+        return `No se pudo leer la lista de modelos.`;
+      case "fr":
+        return `La liste des modèles n’a pas pu être lue.`;
+      case "ja":
+        return `モデル一覧を読み取れませんでした。`;
+      case "ko":
+        return `모델 목록을 읽을 수 없었습니다.`;
+      case "pt-BR":
+        return `Não foi possível ler a lista de modelos.`;
+      case "ru":
+        return `Не удалось прочитать список моделей.`;
+      case "vi":
+        return `Không thể đọc danh sách mô hình.`;
+      case "zh-Hans":
+        return `无法读取模型列表。`;
+      case "zh-Hant":
+        return `無法讀取模型清單。`;
+      case "en-XA":
+        return `[Ţĥé ɱöðéļ ļîšţ çöûļð ñöţ ƀé ŕéáð. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The model list could not be read.‬`;
+    }
+    return `The model list could not be read.`;
+  }
+  function daybreakDiscoveryMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تتضمن قائمة النماذج معلومات عن برامج الوصول.`;
+      case "de":
+        return `Die Modellliste enthielt keine Angaben zu Zugangsprogrammen.`;
+      case "es":
+        return `La lista de modelos no informó sobre programas de acceso.`;
+      case "fr":
+        return `La liste des modèles n’a fourni aucune information sur les programmes d’accès.`;
+      case "ja":
+        return `モデル一覧にはアクセスプログラムの情報がありませんでした。`;
+      case "ko":
+        return `모델 목록에 액세스 프로그램 정보가 없었습니다.`;
+      case "pt-BR":
+        return `A lista de modelos não informou programas de acesso.`;
+      case "ru":
+        return `Список моделей не содержит сведений о программах доступа.`;
+      case "vi":
+        return `Danh sách mô hình không cung cấp thông tin về chương trình truy cập.`;
+      case "zh-Hans":
+        return `模型列表未提供访问计划信息。`;
+      case "zh-Hant":
+        return `模型清單未提供存取方案資訊。`;
+      case "en-XA":
+        return `[Ţĥé ɱöðéļ ļîšţ ðîð ñöţ ŕéþöŕţ áççéšš þŕöĝŕáɱš. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The model list did not report access programs.‬`;
+    }
+    return `The model list did not report access programs.`;
+  }
+  function daybreakDiscoveryNoRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تتوفر قراءة لقائمة النماذج.`;
+      case "de":
+        return `Es liegt keine Ablesung der Modellliste vor.`;
+      case "es":
+        return `No hay ninguna lectura de la lista de modelos.`;
+      case "fr":
+        return `Aucune lecture de la liste des modèles n’est disponible.`;
+      case "ja":
+        return `モデル一覧の読み取り結果はありません。`;
+      case "ko":
+        return `모델 목록을 읽은 결과가 없습니다.`;
+      case "pt-BR":
+        return `Nenhuma leitura da lista de modelos está disponível.`;
+      case "ru":
+        return `Данные списка моделей недоступны.`;
+      case "vi":
+        return `Chưa có kết quả đọc danh sách mô hình.`;
+      case "zh-Hans":
+        return `暂无模型列表读取结果。`;
+      case "zh-Hant":
+        return `目前沒有模型清單讀取結果。`;
+      case "en-XA":
+        return `[Ñö ɱöðéļ-ļîšţ ŕéáðîñĝ îš áṽáîļáƀļé. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No model-list reading is available.‬`;
+    }
+    return `No model-list reading is available.`;
+  }
+  function daybreakDiscoveryNotEntitlement() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البرامج المُعلنة لا تؤكد صلاحية الوصول.`;
+      case "de":
+        return `Angekündigte Programme bestätigen keinen Zugang.`;
+      case "es":
+        return `Los programas anunciados no confirman el acceso.`;
+      case "fr":
+        return `Les programmes annoncés ne confirment pas l’accès.`;
+      case "ja":
+        return `案内されたプログラムはアクセス権の確認にはなりません。`;
+      case "ko":
+        return `안내된 프로그램이 액세스 권한을 확인해 주지는 않습니다.`;
+      case "pt-BR":
+        return `Os programas anunciados não confirmam o acesso.`;
+      case "ru":
+        return `Объявленные программы не подтверждают наличие доступа.`;
+      case "vi":
+        return `Các chương trình được công bố không xác nhận quyền truy cập.`;
+      case "zh-Hans":
+        return `公布的计划不代表已确认访问权限。`;
+      case "zh-Hant":
+        return `公布的方案不代表已確認存取權限。`;
+      case "en-XA":
+        return `[Åðṽéŕţîšéð þŕöĝŕáɱš ðö ñöţ çöñƒîŕɱ áççéšš. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advertised programs do not confirm access.‬`;
+    }
+    return `Advertised programs do not confirm access.`;
+  }
+  function daybreakDiscoveryUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أعادت قائمة النماذج معلومات غير معروفة عن برامج الوصول.`;
+      case "de":
+        return `Die Modellliste lieferte nicht erkannte Angaben zu Zugangsprogrammen.`;
+      case "es":
+        return `La lista de modelos devolvió información no reconocida sobre programas de acceso.`;
+      case "fr":
+        return `La liste des modèles a renvoyé des informations non reconnues sur les programmes d’accès.`;
+      case "ja":
+        return `モデル一覧から認識できないアクセスプログラム情報が返されました。`;
+      case "ko":
+        return `모델 목록에서 인식할 수 없는 액세스 프로그램 정보를 반환했습니다.`;
+      case "pt-BR":
+        return `A lista de modelos retornou informações não reconhecidas sobre programas de acesso.`;
+      case "ru":
+        return `Список моделей вернул нераспознанные сведения о программах доступа.`;
+      case "vi":
+        return `Danh sách mô hình trả về thông tin chương trình truy cập không nhận diện được.`;
+      case "zh-Hans":
+        return `模型列表返回了无法识别的访问计划信息。`;
+      case "zh-Hant":
+        return `模型清單傳回了無法辨識的存取方案資訊。`;
+      case "en-XA":
+        return `[Ţĥé ɱöðéļ ļîšţ ŕéţûŕñéð áñ ûñŕéçöĝñîžéð áççéšš-þŕöĝŕáɱ ŕéáðîñĝ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The model list returned an unrecognized access-program reading.‬`;
+    }
+    return `The model list returned an unrecognized access-program reading.`;
+  }
+  function daybreakFailedAt(input2) {
+    const when = input2.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فشل التحديث: ${when}`;
+      case "de":
+        return `Aktualisierung fehlgeschlagen: ${when}`;
+      case "es":
+        return `La actualización falló: ${when}`;
+      case "fr":
+        return `Échec de l’actualisation le ${when}`;
+      case "ja":
+        return `更新失敗日時: ${when}`;
+      case "ko":
+        return `새로고침 실패: ${when}`;
+      case "pt-BR":
+        return `Falha na atualização em ${when}`;
+      case "ru":
+        return `Обновление не удалось: ${when}`;
+      case "vi":
+        return `Làm mới thất bại: ${when}`;
+      case "zh-Hans":
+        return `刷新失败：${when}`;
+      case "zh-Hant":
+        return `重新整理失敗：${when}`;
+      case "en-XA":
+        return `[Ŕéƒŕéšĥ ƒáîļéð ${when} ~~~~~]`;
+      case "ar-XB":
+        return `‮Refresh failed ‬${when}`;
+    }
+    return `Refresh failed ${when}`;
+  }
+  function daybreakFailure(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${reason} راجع إعداد Daybreak Blue لهذا الحساب قبل المتابعة.`;
+      case "de":
+        return `${reason} Prüfe die Daybreak-Blue-Einstellung dieses Kontos, bevor du fortfährst.`;
+      case "es":
+        return `${reason} Revisa la opción Daybreak Blue de esta cuenta antes de continuar.`;
+      case "fr":
+        return `${reason} Vérifiez le réglage Daybreak Blue de ce compte avant de continuer.`;
+      case "ja":
+        return `${reason} 続行する前に、このアカウントの Daybreak Blue 設定を確認してください。`;
+      case "ko":
+        return `${reason} 계속하기 전에 이 계정의 Daybreak Blue 설정을 확인하세요.`;
+      case "pt-BR":
+        return `${reason} Revise a configuração de Daybreak Blue desta conta antes de continuar.`;
+      case "ru":
+        return `${reason} Проверьте настройку Daybreak Blue этого аккаунта перед продолжением.`;
+      case "vi":
+        return `${reason} Kiểm tra cài đặt Daybreak Blue của tài khoản này trước khi tiếp tục.`;
+      case "zh-Hans":
+        return `${reason} 继续之前，请检查此账户的 Daybreak Blue 设置。`;
+      case "zh-Hant":
+        return `${reason} 繼續之前，請檢查此帳號的 Daybreak Blue 設定。`;
+      case "en-XA":
+        return `[${reason} Ŕéṽîéŵ ţĥîš áççöûñţ’š Ðáýƀŕéáķ Ɓļûé šéţţîñĝ ƀéƒöŕé çöñţîñûîñĝ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${reason}‮ Review this account’s Daybreak Blue setting before continuing.‬`;
+    }
+    return `${reason} Review this account’s Daybreak Blue setting before continuing.`;
+  }
+  function daybreakFailureInterrupted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يكتمل طلب Daybreak Blue بنجاح.`;
+      case "de":
+        return `Die Daybreak-Blue-Anfrage wurde nicht erfolgreich abgeschlossen.`;
+      case "es":
+        return `La solicitud de Daybreak Blue no terminó correctamente.`;
+      case "fr":
+        return `La requête Daybreak Blue ne s’est pas terminée correctement.`;
+      case "ja":
+        return `Daybreak Blue のリクエストは正常に完了しませんでした。`;
+      case "ko":
+        return `Daybreak Blue 요청이 정상적으로 완료되지 않았어요.`;
+      case "pt-BR":
+        return `A solicitação de Daybreak Blue não foi concluída com sucesso.`;
+      case "ru":
+        return `Запрос Daybreak Blue не завершился успешно.`;
+      case "vi":
+        return `Yêu cầu Daybreak Blue không hoàn tất thành công.`;
+      case "zh-Hans":
+        return `Daybreak Blue 请求未成功完成。`;
+      case "zh-Hant":
+        return `Daybreak Blue 請求未成功完成。`;
+      case "en-XA":
+        return `[Ţĥé Ðáýƀŕéáķ Ɓļûé ŕéǫûéšţ ðîð ñöţ ƒîñîšĥ šûççéššƒûļļý. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Daybreak Blue request did not finish successfully.‬`;
+    }
+    return `The Daybreak Blue request did not finish successfully.`;
+  }
+  function daybreakFailureLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر تسجيل دخول الحساب بعد إعداد هذا الطلب.`;
+      case "de":
+        return `Die Anmeldung des Kontos hat sich nach der Vorbereitung dieser Anfrage geändert.`;
+      case "es":
+        return `El inicio de sesión de la cuenta cambió después de preparar esta solicitud.`;
+      case "fr":
+        return `La connexion au compte a changé après la préparation de cette requête.`;
+      case "ja":
+        return `このリクエストの準備後に、アカウントのサインインが変わりました。`;
+      case "ko":
+        return `이 요청을 준비한 뒤 계정 로그인이 변경됐어요.`;
+      case "pt-BR":
+        return `O login da conta mudou depois que esta solicitação foi preparada.`;
+      case "ru":
+        return `Вход в аккаунт изменился после подготовки этого запроса.`;
+      case "vi":
+        return `Thông tin đăng nhập của tài khoản đã thay đổi sau khi chuẩn bị yêu cầu này.`;
+      case "zh-Hans":
+        return `此请求准备好后，账户的登录已更改。`;
+      case "zh-Hant":
+        return `此請求準備好後，帳號的登入已變更。`;
+      case "en-XA":
+        return `[Ţĥé áççöûñţ’š šîĝñ-îñ çĥáñĝéð áƒţéŕ ţĥîš ŕéǫûéšţ ŵáš þŕéþáŕéð. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The account’s sign-in changed after this request was prepared.‬`;
+    }
+    return `The account’s sign-in changed after this request was prepared.`;
+  }
+  function daybreakFailurePayload() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تضمين برنامج Daybreak Blue المحدد في الطلب.`;
+      case "de":
+        return `Die Anfrage konnte das gewählte Daybreak-Blue-Programm nicht enthalten.`;
+      case "es":
+        return `La solicitud no pudo incluir el programa Daybreak Blue seleccionado.`;
+      case "fr":
+        return `La requête n’a pas pu inclure le programme Daybreak Blue sélectionné.`;
+      case "ja":
+        return `選択した Daybreak Blue プログラムをリクエストに含められませんでした。`;
+      case "ko":
+        return `선택한 Daybreak Blue 프로그램을 요청에 포함하지 못했어요.`;
+      case "pt-BR":
+        return `A solicitação não pôde incluir o programa Daybreak Blue selecionado.`;
+      case "ru":
+        return `Не удалось включить выбранную программу Daybreak Blue в запрос.`;
+      case "vi":
+        return `Yêu cầu không thể chứa chương trình Daybreak Blue đã chọn.`;
+      case "zh-Hans":
+        return `请求无法包含所选的 Daybreak Blue 计划。`;
+      case "zh-Hant":
+        return `請求無法包含所選的 Daybreak Blue 方案。`;
+      case "en-XA":
+        return `[Ţĥé ŕéǫûéšţ çöûļð ñöţ çáŕŕý ţĥé šéļéçţéð Ðáýƀŕéáķ Ɓļûé þŕöĝŕáɱ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The request could not carry the selected Daybreak Blue program.‬`;
+    }
+    return `The request could not carry the selected Daybreak Blue program.`;
+  }
+  function daybreakFailureRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض المزوّد برنامج Daybreak Blue المحدد.`;
+      case "de":
+        return `Der Anbieter hat das gewählte Daybreak-Blue-Programm abgelehnt.`;
+      case "es":
+        return `El proveedor rechazó el programa Daybreak Blue seleccionado.`;
+      case "fr":
+        return `Le fournisseur a refusé le programme Daybreak Blue sélectionné.`;
+      case "ja":
+        return `プロバイダーが選択した Daybreak Blue プログラムを拒否しました。`;
+      case "ko":
+        return `제공자가 선택한 Daybreak Blue 프로그램을 거부했어요.`;
+      case "pt-BR":
+        return `O provedor recusou o programa Daybreak Blue selecionado.`;
+      case "ru":
+        return `Провайдер отклонил выбранную программу Daybreak Blue.`;
+      case "vi":
+        return `Nhà cung cấp đã từ chối chương trình Daybreak Blue đã chọn.`;
+      case "zh-Hans":
+        return `提供商拒绝了所选的 Daybreak Blue 计划。`;
+      case "zh-Hant":
+        return `供應商拒絕了所選的 Daybreak Blue 方案。`;
+      case "en-XA":
+        return `[Ţĥé þŕöṽîðéŕ ŕéƒûšéð ţĥé šéļéçţéð Ðáýƀŕéáķ Ɓļûé þŕöĝŕáɱ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The provider refused the selected Daybreak Blue program.‬`;
+    }
+    return `The provider refused the selected Daybreak Blue program.`;
+  }
+  function daybreakFailureUnconfirmed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تؤكد هذه الاستجابة استخدام Daybreak Blue.`;
+      case "de":
+        return `Diese Antwort hat Daybreak Blue nicht bestätigt.`;
+      case "es":
+        return `Esta respuesta no confirmó Daybreak Blue.`;
+      case "fr":
+        return `Cette réponse n’a pas confirmé Daybreak Blue.`;
+      case "ja":
+        return `この応答では Daybreak Blue が確認されませんでした。`;
+      case "ko":
+        return `이 응답에서 Daybreak Blue가 확인되지 않았어요.`;
+      case "pt-BR":
+        return `Esta resposta não confirmou Daybreak Blue.`;
+      case "ru":
+        return `В этом ответе Daybreak Blue не подтверждён.`;
+      case "vi":
+        return `Phản hồi này không xác nhận Daybreak Blue.`;
+      case "zh-Hans":
+        return `此响应未确认 Daybreak Blue。`;
+      case "zh-Hant":
+        return `此回應未確認 Daybreak Blue。`;
+      case "en-XA":
+        return `[Ţĥîš ŕéšþöñšé ðîð ñöţ çöñƒîŕɱ Ðáýƀŕéáķ Ɓļûé. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This response did not confirm Daybreak Blue.‬`;
+    }
+    return `This response did not confirm Daybreak Blue.`;
+  }
+  function daybreakFailureUnsupported() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الاتصال لا يدعم Daybreak Blue.`;
+      case "de":
+        return `Diese Verbindung unterstützt Daybreak Blue nicht.`;
+      case "es":
+        return `Esta conexión no admite Daybreak Blue.`;
+      case "fr":
+        return `Cette connexion ne prend pas en charge Daybreak Blue.`;
+      case "ja":
+        return `この接続は Daybreak Blue に対応していません。`;
+      case "ko":
+        return `이 연결은 Daybreak Blue를 지원하지 않아요.`;
+      case "pt-BR":
+        return `Esta conexão não oferece suporte ao Daybreak Blue.`;
+      case "ru":
+        return `Это подключение не поддерживает Daybreak Blue.`;
+      case "vi":
+        return `Kết nối này không hỗ trợ Daybreak Blue.`;
+      case "zh-Hans":
+        return `此连接不支持 Daybreak Blue。`;
+      case "zh-Hant":
+        return `此連線不支援 Daybreak Blue。`;
+      case "en-XA":
+        return `[Ţĥîš çöññéçţîöñ ðöéš ñöţ šûþþöŕţ Ðáýƀŕéáķ Ɓļûé. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This connection does not support Daybreak Blue.‬`;
+    }
+    return `This connection does not support Daybreak Blue.`;
+  }
+  function daybreakHelp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب Daybreak Blue للجلسات المتوافقة على هذا الحساب. تحتاج كل استجابة إلى تأكيد مستقل من المزوّد.`;
+      case "de":
+        return `Daybreak Blue für geeignete Sitzungen dieses Kontos anfordern. Jede Antwort braucht eine eigene Bestätigung des Anbieters.`;
+      case "es":
+        return `Solicitar Daybreak Blue para las sesiones compatibles de esta cuenta. Cada respuesta necesita su propia confirmación del proveedor.`;
+      case "fr":
+        return `Demander Daybreak Blue pour les sessions compatibles de ce compte. Chaque réponse nécessite sa propre confirmation du fournisseur.`;
+      case "ja":
+        return `このアカウントの対応セッションで Daybreak Blue を要求します。応答ごとにプロバイダーの確認が必要です。`;
+      case "ko":
+        return `이 계정의 호환되는 세션에 Daybreak Blue를 요청해요. 각 응답마다 제공자의 확인이 필요해요.`;
+      case "pt-BR":
+        return `Solicitar Daybreak Blue para as sessões compatíveis desta conta. Cada resposta precisa de sua própria confirmação do provedor.`;
+      case "ru":
+        return `Запрашивать Daybreak Blue для совместимых сеансов этого аккаунта. Каждый ответ требует отдельного подтверждения провайдера.`;
+      case "vi":
+        return `Yêu cầu Daybreak Blue cho các phiên tương thích trên tài khoản này. Mỗi phản hồi cần có xác nhận riêng từ nhà cung cấp.`;
+      case "zh-Hans":
+        return `为此账户的兼容会话请求 Daybreak Blue。每个响应都需要提供商单独确认。`;
+      case "zh-Hant":
+        return `為此帳號的相容工作階段請求 Daybreak Blue。每個回應都需要供應商單獨確認。`;
+      case "en-XA":
+        return `[Ŕéǫûéšţ Ðáýƀŕéáķ Ɓļûé ƒöŕ éļîĝîƀļé šéššîöñš öñ ţĥîš áççöûñţ. Éáçĥ ŕéšþöñšé ñééðš îţš öŵñ þŕöṽîðéŕ çöñƒîŕɱáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Request Daybreak Blue for eligible sessions on this account. Each response needs its own provider confirmation.‬`;
+    }
+    return `Request Daybreak Blue for eligible sessions on this account. Each response needs its own provider confirmation.`;
+  }
+  function daybreakLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Daybreak Blue`;
+      case "de":
+        return `Daybreak Blue`;
+      case "es":
+        return `Daybreak Blue`;
+      case "fr":
+        return `Daybreak Blue`;
+      case "ja":
+        return `Daybreak Blue`;
+      case "ko":
+        return `Daybreak Blue`;
+      case "pt-BR":
+        return `Daybreak Blue`;
+      case "ru":
+        return `Daybreak Blue`;
+      case "vi":
+        return `Daybreak Blue`;
+      case "zh-Hans":
+        return `Daybreak Blue`;
+      case "zh-Hant":
+        return `Daybreak Blue`;
+      case "en-XA":
+        return `[Ðáýƀŕéáķ Ɓļûé ~~~~~]`;
+      case "ar-XB":
+        return `‮Daybreak Blue‬`;
+    }
+    return `Daybreak Blue`;
+  }
+  function daybreakLastRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أحدث طلب`;
+      case "de":
+        return `Letzte Anfrage`;
+      case "es":
+        return `Última solicitud`;
+      case "fr":
+        return `Dernière requête`;
+      case "ja":
+        return `最新のリクエスト`;
+      case "ko":
+        return `최근 요청`;
+      case "pt-BR":
+        return `Última solicitação`;
+      case "ru":
+        return `Последний запрос`;
+      case "vi":
+        return `Yêu cầu gần nhất`;
+      case "zh-Hans":
+        return `最近的请求`;
+      case "zh-Hant":
+        return `最近的要求`;
+      case "en-XA":
+        return `[Ļáţéšţ ŕéǫûéšţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Latest request‬`;
+    }
+    return `Latest request`;
+  }
+  function daybreakMessageHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم حفظ رسالتك. راجع إعداد Daybreak Blue لهذا الحساب، ثم أعد المحاولة من بطاقة الخطأ.`;
+      case "de":
+        return `Deine Nachricht ist gespeichert. Prüfe die Daybreak-Blue-Einstellung dieses Kontos und versuche es dann über die Fehlerkarte erneut.`;
+      case "es":
+        return `Tu mensaje está guardado. Revisa la opción Daybreak Blue de esta cuenta y vuelve a intentarlo desde la tarjeta del error.`;
+      case "fr":
+        return `Votre message est enregistré. Vérifiez le réglage Daybreak Blue de ce compte, puis réessayez depuis la carte d’erreur.`;
+      case "ja":
+        return `メッセージを保存しました。このアカウントの Daybreak Blue 設定を確認し、エラーカードから再試行してください。`;
+      case "ko":
+        return `메시지를 저장했습니다. 이 계정의 Daybreak Blue 설정을 확인한 다음 오류 카드에서 다시 시도하세요.`;
+      case "pt-BR":
+        return `Sua mensagem está salva. Revise a configuração de Daybreak Blue desta conta e tente novamente pelo cartão de erro.`;
+      case "ru":
+        return `Ваше сообщение сохранено. Проверьте настройку Daybreak Blue этого аккаунта, затем повторите попытку из карточки ошибки.`;
+      case "vi":
+        return `Tin nhắn của bạn đã được lưu. Kiểm tra cài đặt Daybreak Blue của tài khoản này, rồi thử lại từ thẻ lỗi.`;
+      case "zh-Hans":
+        return `你的消息已保存。请检查此账户的 Daybreak Blue 设置，然后从错误卡片重试。`;
+      case "zh-Hant":
+        return `你的訊息已儲存。請檢查此帳號的 Daybreak Blue 設定，然後從錯誤卡片重試。`;
+      case "en-XA":
+        return `[Ýöûŕ ɱéššáĝé îš šáṽéð. Ŕéṽîéŵ ţĥîš áççöûñţ’š Ðáýƀŕéáķ Ɓļûé šéţţîñĝ, ţĥéñ ŕéţŕý ƒŕöɱ ţĥé ƒáîļûŕé çáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your message is saved. Review this account’s Daybreak Blue setting, then retry from the failure card.‬`;
+    }
+    return `Your message is saved. Review this account’s Daybreak Blue setting, then retry from the failure card.`;
+  }
+  function daybreakNeedsUpdate(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتاج ${computer} إلى تحديث لتغيير إعدادات Daybreak Blue.`;
+      case "de":
+        return `${computer} braucht ein Update, um Daybreak-Blue-Einstellungen zu ändern.`;
+      case "es":
+        return `${computer} necesita una actualización para cambiar las opciones de Daybreak Blue.`;
+      case "fr":
+        return `Une mise à jour de ${computer} est nécessaire pour modifier les réglages Daybreak Blue.`;
+      case "ja":
+        return `Daybreak Blue 設定を変更するには、${computer} のアップデートが必要です。`;
+      case "ko":
+        return `Daybreak Blue 설정을 변경하려면 ${computer} 업데이트가 필요해요.`;
+      case "pt-BR":
+        return `${computer} precisa de uma atualização para alterar as configurações de Daybreak Blue.`;
+      case "ru":
+        return `Чтобы менять настройки Daybreak Blue, обновите компьютер ${computer}.`;
+      case "vi":
+        return `${computer} cần được cập nhật để thay đổi cài đặt Daybreak Blue.`;
+      case "zh-Hans":
+        return `${computer} 需要更新才能更改 Daybreak Blue 设置。`;
+      case "zh-Hant":
+        return `${computer} 需要更新才能變更 Daybreak Blue 設定。`;
+      case "en-XA":
+        return `[${computer} ñééðš áñ ûþðáţé ţö çĥáñĝé Ðáýƀŕéáķ Ɓļûé šéţţîñĝš. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ needs an update to change Daybreak Blue settings.‬`;
+    }
+    return `${computer} needs an update to change Daybreak Blue settings.`;
+  }
+  function daybreakNoOverride() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `دون تغيير`;
+      case "de":
+        return `Keine Änderung`;
+      case "es":
+        return `Sin modificación`;
+      case "fr":
+        return `Sans modification`;
+      case "ja":
+        return `変更なし`;
+      case "ko":
+        return `변경 없음`;
+      case "pt-BR":
+        return `Sem alteração`;
+      case "ru":
+        return `Без изменений`;
+      case "vi":
+        return `Không thay đổi`;
+      case "zh-Hans":
+        return `不覆盖原有选择`;
+      case "zh-Hant":
+        return `不覆寫原有選擇`;
+      case "en-XA":
+        return `[Ñö öṽéŕŕîðé ~~~~]`;
+      case "ar-XB":
+        return `‮No override‬`;
+    }
+    return `No override`;
+  }
+  function daybreakNoRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تتوفر حالة للطلبات.`;
+      case "de":
+        return `Kein Anfragestatus verfügbar.`;
+      case "es":
+        return `No hay información sobre el estado de las solicitudes.`;
+      case "fr":
+        return `Aucun état de requête n’est disponible.`;
+      case "ja":
+        return `リクエストの状態は確認できません。`;
+      case "ko":
+        return `요청 상태를 확인할 수 없습니다.`;
+      case "pt-BR":
+        return `Nenhum status de solicitação está disponível.`;
+      case "ru":
+        return `Состояние запросов недоступно.`;
+      case "vi":
+        return `Không có thông tin trạng thái yêu cầu.`;
+      case "zh-Hans":
+        return `暂无请求状态。`;
+      case "zh-Hant":
+        return `目前沒有要求狀態。`;
+      case "en-XA":
+        return `[Ñö ŕéǫûéšţ šţáţûš îš áṽáîļáƀļé. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No request status is available.‬`;
+    }
+    return `No request status is available.`;
+  }
+  function daybreakNotSent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُرسَل`;
+      case "de":
+        return `Nicht gesendet`;
+      case "es":
+        return `No enviado`;
+      case "fr":
+        return `Non envoyé`;
+      case "ja":
+        return `未送信`;
+      case "ko":
+        return `전송하지 않음`;
+      case "pt-BR":
+        return `Não enviado`;
+      case "ru":
+        return `Не отправлено`;
+      case "vi":
+        return `Chưa gửi`;
+      case "zh-Hans":
+        return `未发送`;
+      case "zh-Hant":
+        return `未傳送`;
+      case "en-XA":
+        return `[Ñöţ šéñţ ~~~]`;
+      case "ar-XB":
+        return `‮Not sent‬`;
+    }
+    return `Not sent`;
+  }
+  function daybreakOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عند إيقافه، يبقى الاختيار المعتاد للمزوّد كما هو.`;
+      case "de":
+        return `Ausgeschaltet bleibt die normale Auswahl des Anbieters unverändert.`;
+      case "es":
+        return `Al desactivarlo, la selección habitual del proveedor no cambia.`;
+      case "fr":
+        return `La désactivation ne modifie pas la sélection habituelle du fournisseur.`;
+      case "ja":
+        return `オフにすると、プロバイダーの通常の選択は変わりません。`;
+      case "ko":
+        return `끄면 제공자의 기본 선택이 그대로 유지돼요.`;
+      case "pt-BR":
+        return `Desativar mantém a seleção normal do provedor.`;
+      case "ru":
+        return `В выключенном состоянии обычный выбор провайдера не меняется.`;
+      case "vi":
+        return `Khi tắt, lựa chọn thông thường của nhà cung cấp không thay đổi.`;
+      case "zh-Hans":
+        return `关闭时，提供商的正常选择保持不变。`;
+      case "zh-Hant":
+        return `關閉時，供應商的一般選擇維持不變。`;
+      case "en-XA":
+        return `[Öƒƒ ļéáṽéš ţĥé þŕöṽîðéŕ’š ñöŕɱáļ šéļéçţîöñ ûñçĥáñĝéð. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off leaves the provider’s normal selection unchanged.‬`;
+    }
+    return `Off leaves the provider’s normal selection unchanged.`;
+  }
+  function daybreakReadAt(input2) {
+    const when = input2.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمت القراءة: ${when}`;
+      case "de":
+        return `Gelesen: ${when}`;
+      case "es":
+        return `Leído: ${when}`;
+      case "fr":
+        return `Lu le ${when}`;
+      case "ja":
+        return `読み取り日時: ${when}`;
+      case "ko":
+        return `읽은 시각: ${when}`;
+      case "pt-BR":
+        return `Lido em ${when}`;
+      case "ru":
+        return `Прочитано: ${when}`;
+      case "vi":
+        return `Đã đọc: ${when}`;
+      case "zh-Hans":
+        return `读取时间：${when}`;
+      case "zh-Hant":
+        return `讀取時間：${when}`;
+      case "en-XA":
+        return `[Ŕéáð ${when} ~~]`;
+      case "ar-XB":
+        return `‮Read ‬${when}`;
+    }
+    return `Read ${when}`;
+  }
+  function daybreakReported() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما أبلغ عنه المزوّد`;
+      case "de":
+        return `Vom Anbieter gemeldet`;
+      case "es":
+        return `Informado por el proveedor`;
+      case "fr":
+        return `Signalé par le fournisseur`;
+      case "ja":
+        return `プロバイダーの報告`;
+      case "ko":
+        return `제공업체 보고`;
+      case "pt-BR":
+        return `Informado pelo provedor`;
+      case "ru":
+        return `Сообщил поставщик`;
+      case "vi":
+        return `Nhà cung cấp báo cáo`;
+      case "zh-Hans":
+        return `提供商报告`;
+      case "zh-Hant":
+        return `供應商回報`;
+      case "en-XA":
+        return `[Þŕöṽîðéŕ ŕéþöŕţéð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Provider reported‬`;
+    }
+    return `Provider reported`;
+  }
+  function daybreakRequested() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المطلوب`;
+      case "de":
+        return `Angefordert`;
+      case "es":
+        return `Solicitado`;
+      case "fr":
+        return `Demandé`;
+      case "ja":
+        return `要求内容`;
+      case "ko":
+        return `요청 내용`;
+      case "pt-BR":
+        return `Solicitado`;
+      case "ru":
+        return `Запрошено`;
+      case "vi":
+        return `Đã yêu cầu`;
+      case "zh-Hans":
+        return `请求内容`;
+      case "zh-Hant":
+        return `要求內容`;
+      case "en-XA":
+        return `[Ŕéǫûéšţéð ~~~]`;
+      case "ar-XB":
+        return `‮Requested‬`;
+    }
+    return `Requested`;
+  }
+  function daybreakSavedChoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخيار المحفوظ`;
+      case "de":
+        return `Gespeicherte Auswahl`;
+      case "es":
+        return `Opción guardada`;
+      case "fr":
+        return `Choix enregistré`;
+      case "ja":
+        return `保存した選択`;
+      case "ko":
+        return `저장된 선택`;
+      case "pt-BR":
+        return `Opção salva`;
+      case "ru":
+        return `Сохранённый выбор`;
+      case "vi":
+        return `Lựa chọn đã lưu`;
+      case "zh-Hans":
+        return `已保存的选择`;
+      case "zh-Hant":
+        return `已儲存的選擇`;
+      case "en-XA":
+        return `[Šáṽéð çĥöîçé ~~~~]`;
+      case "ar-XB":
+        return `‮Saved choice‬`;
+    }
+    return `Saved choice`;
+  }
+  function daybreakSelected() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم اختيار Blue؛ لا يزال كل طلب يحتاج إلى تأكيد.`;
+      case "de":
+        return `Blue ausgewählt; jede Anfrage benötigt weiterhin eine Bestätigung.`;
+      case "es":
+        return `Blue seleccionado; cada solicitud sigue necesitando confirmación.`;
+      case "fr":
+        return `Blue sélectionné ; chaque requête nécessite encore une confirmation.`;
+      case "ja":
+        return `Blue が選択されています。各リクエストには引き続き確認が必要です。`;
+      case "ko":
+        return `Blue가 선택되었습니다. 각 요청은 여전히 확인이 필요합니다.`;
+      case "pt-BR":
+        return `Blue selecionado; cada solicitação ainda precisa de confirmação.`;
+      case "ru":
+        return `Выбран Blue; каждый запрос по-прежнему требует подтверждения.`;
+      case "vi":
+        return `Đã chọn Blue; mỗi yêu cầu vẫn cần được xác nhận.`;
+      case "zh-Hans":
+        return `已选择 Blue；每个请求仍需单独确认。`;
+      case "zh-Hant":
+        return `已選擇 Blue；每個要求仍需個別確認。`;
+      case "en-XA":
+        return `[Ɓļûé šéļéçţéð; éáçĥ ŕéǫûéšţ šţîļļ ñééðš çöñƒîŕɱáţîöñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Blue selected; each request still needs confirmation.‬`;
+    }
+    return `Blue selected; each request still needs confirmation.`;
+  }
+  function daybreakSent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المُرسَل`;
+      case "de":
+        return `Gesendet`;
+      case "es":
+        return `Enviado`;
+      case "fr":
+        return `Envoyé`;
+      case "ja":
+        return `送信内容`;
+      case "ko":
+        return `전송 내용`;
+      case "pt-BR":
+        return `Enviado`;
+      case "ru":
+        return `Отправлено`;
+      case "vi":
+        return `Đã gửi`;
+      case "zh-Hans":
+        return `发送内容`;
+      case "zh-Hant":
+        return `傳送內容`;
+      case "en-XA":
+        return `[Šéñţ ~~]`;
+      case "ar-XB":
+        return `‮Sent‬`;
+    }
+    return `Sent`;
+  }
+  function daybreakStale() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معلومات قديمة`;
+      case "de":
+        return `Veraltet`;
+      case "es":
+        return `Desactualizado`;
+      case "fr":
+        return `Obsolète`;
+      case "ja":
+        return `古い情報`;
+      case "ko":
+        return `오래된 정보`;
+      case "pt-BR":
+        return `Desatualizado`;
+      case "ru":
+        return `Устарело`;
+      case "vi":
+        return `Đã cũ`;
+      case "zh-Hans":
+        return `已过时`;
+      case "zh-Hant":
+        return `已過時`;
+      case "en-XA":
+        return `[Öûţ öƒ ðáţé ~~~~]`;
+      case "ar-XB":
+        return `‮Out of date‬`;
+    }
+    return `Out of date`;
+  }
+  function daybreakUnreported() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُبلَّغ عنه`;
+      case "de":
+        return `Nicht gemeldet`;
+      case "es":
+        return `No informado`;
+      case "fr":
+        return `Non signalé`;
+      case "ja":
+        return `報告なし`;
+      case "ko":
+        return `보고되지 않음`;
+      case "pt-BR":
+        return `Não informado`;
+      case "ru":
+        return `Не сообщено`;
+      case "vi":
+        return `Chưa báo cáo`;
+      case "zh-Hans":
+        return `未报告`;
+      case "zh-Hant":
+        return `未回報`;
+      case "en-XA":
+        return `[Ñöţ ŕéþöŕţéð ~~~~]`;
+      case "ar-XB":
+        return `‮Not reported‬`;
+    }
+    return `Not reported`;
+  }
   function devicesAbilityCardControlOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -218796,6 +219885,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateWaitsForModel,
     crewmateWaitsForUpdate,
     crewmateWorking,
+    daybreakAwaiting,
+    daybreakConfirmed,
+    daybreakDetails,
+    daybreakDiscovery,
+    daybreakDiscoveryEmpty,
+    daybreakDiscoveryFailed,
+    daybreakDiscoveryMissing,
+    daybreakDiscoveryNoRead,
+    daybreakDiscoveryNotEntitlement,
+    daybreakDiscoveryUnknown,
+    daybreakFailedAt,
+    daybreakFailure,
+    daybreakFailureInterrupted,
+    daybreakFailureLogin,
+    daybreakFailurePayload,
+    daybreakFailureRefused,
+    daybreakFailureUnconfirmed,
+    daybreakFailureUnsupported,
+    daybreakHelp,
+    daybreakLabel,
+    daybreakLastRequest,
+    daybreakMessageHeld,
+    daybreakNeedsUpdate,
+    daybreakNoOverride,
+    daybreakNoRequest,
+    daybreakNotSent,
+    daybreakOff,
+    daybreakReadAt,
+    daybreakReported,
+    daybreakRequested,
+    daybreakSavedChoice,
+    daybreakSelected,
+    daybreakSent,
+    daybreakStale,
+    daybreakUnreported,
     devicesAbilityCardControlOff,
     devicesAbilityCardControlOffTitle,
     devicesAbilityCardControlOn,
@@ -225057,6 +226181,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateWaitsForModel": ["left"],
     "crewmateWaitsForUpdate": ["computer", "left"],
     "crewmateWorking": [],
+    "daybreakAwaiting": [],
+    "daybreakConfirmed": [],
+    "daybreakDetails": [],
+    "daybreakDiscovery": [],
+    "daybreakDiscoveryEmpty": [],
+    "daybreakDiscoveryFailed": [],
+    "daybreakDiscoveryMissing": [],
+    "daybreakDiscoveryNoRead": [],
+    "daybreakDiscoveryNotEntitlement": [],
+    "daybreakDiscoveryUnknown": [],
+    "daybreakFailedAt": ["when"],
+    "daybreakFailure": ["reason"],
+    "daybreakFailureInterrupted": [],
+    "daybreakFailureLogin": [],
+    "daybreakFailurePayload": [],
+    "daybreakFailureRefused": [],
+    "daybreakFailureUnconfirmed": [],
+    "daybreakFailureUnsupported": [],
+    "daybreakHelp": [],
+    "daybreakLabel": [],
+    "daybreakLastRequest": [],
+    "daybreakMessageHeld": [],
+    "daybreakNeedsUpdate": ["computer"],
+    "daybreakNoOverride": [],
+    "daybreakNoRequest": [],
+    "daybreakNotSent": [],
+    "daybreakOff": [],
+    "daybreakReadAt": ["when"],
+    "daybreakReported": [],
+    "daybreakRequested": [],
+    "daybreakSavedChoice": [],
+    "daybreakSelected": [],
+    "daybreakSent": [],
+    "daybreakStale": [],
+    "daybreakUnreported": [],
     "devicesAbilityCardControlOff": [],
     "devicesAbilityCardControlOffTitle": ["device"],
     "devicesAbilityCardControlOn": [],
@@ -230534,7 +231693,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const hostEffectSchema = object({
     kind: literal("host"),
     op: _enum(HOST_OPS),
-    arg: string().optional()
+    arg: string().optional(),
+    /** A task Retry may release only the Daybreak failure shown on its host-authored card. */
+    daybreakRequestId: string().optional()
   });
   const cardEffectSchema = discriminatedUnion("kind", [
     settleEffectSchema,
@@ -238619,6 +239780,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "account-pause": true,
     "account-prefer": true,
     "account-use-on": true,
+    "account-daybreak": ["consent", "Selects an account's restricted provider access program"],
     "account-keep-going": ["consent", "Keep going on credits spends money past the plan"],
     "account-budget": ["consent", "Sets how much routed work may spend on a pay-per-use account"],
     "account-use-reset": ["consent", "Spends one of an account's saved resets"],
@@ -244127,6 +245289,755 @@ ${startersHtml()}`;
     partial: boolean()
   });
   const CLAUDE_ACCESS_SOURCES = ["organization", "claude-settings"];
+  const panelSignInNameSchema = object({
+    signIn: string().min(1),
+    name: string().min(1)
+  });
+  const panelReadSchema = object({ panel: literal(true) });
+  const crewSpeedSchema = _enum(["standard", "fast", "ultrafast"]);
+  object({
+    requested: crewSpeedSchema,
+    sent: crewSpeedSchema,
+    /** Only a provider reply can confirm service. */
+    confirmed: string().optional(),
+    reason: string().optional()
+  });
+  const slotSchema = _enum(["premium", "high", "medium", "low"]);
+  const slotMembershipSchema = union([slotSchema, array(slotSchema)]).transform((value) => Array.isArray(value) ? value : [value]);
+  const reasoningChoiceSchema = _enum(["low", "medium", "high", "xhigh", "max"]);
+  const reasoningCapabilitiesSchema = object({
+    levels: array(reasoningChoiceSchema),
+    fixed: _enum(["off", "default"]).optional()
+  });
+  const reasoningOverridesSchema = record(
+    string(),
+    partialRecord(slotSchema, reasoningChoiceSchema)
+  );
+  object({
+    version: literal(1),
+    /** offering → slots. An absent key or an empty array is OFF: never auto-picked, still pinnable. */
+    assignments: record(string(), slotMembershipSchema),
+    /** every offering this install has ever been offered. Seeding only touches keys absent here. */
+    seen: array(string()),
+    /** Choices survive membership changes; absent means inherit. */
+    reasoning: reasoningOverridesSchema.optional(),
+    /** Per offering, shared by every account; absent means Standard. */
+    speed: record(string(), crewSpeedSchema).optional(),
+    /**
+     * offering → when it arrived as announced news (epoch ms), for the board's
+     * "new" mark. Saved, so a later catalog read or a restart keeps the mark
+     * until the person changes the model's levels or it has had a week.
+     */
+    arrived: record(string(), number()).optional()
+  });
+  record(string(), array(string()));
+  const servedStartersSchema = object({
+    schema: literal(1),
+    starters: record(string(), record(string(), array(slotSchema)))
+  });
+  object({
+    starters: servedStartersSchema.shape.starters.nullable(),
+    checkedAt: number()
+  });
+  const slotModelViewSchema = object({
+    /** Pi provider id serving this model (never the quota id). */
+    provider: string(),
+    providerLabel: string(),
+    id: string(),
+    label: string(),
+    /** empty = off (in no slot); may carry more than one. */
+    slots: array(slotSchema),
+    reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
+    speed: crewSpeedSchema.optional(),
+    /** Union of fresh account capabilities, not a promise about a routed account. */
+    speeds: array(crewSpeedSchema).optional(),
+    reasoning: partialRecord(
+      slotSchema,
+      object({
+        chosen: reasoningChoiceSchema.optional(),
+        effective: reasoningSchema.optional()
+      })
+    ).optional(),
+    /**
+     * Arrived as announced news after this install had already seen the
+     * provider's catalog, within the last week and with its levels untouched since.
+     */
+    isNew: boolean().optional(),
+    /** The computer the model runs on, when it is not this Mac's. */
+    place: string().min(1).max(64).optional()
+  });
+  object({
+    /** The listed rows (docs/model-lists.md): what the board shows. */
+    models: array(slotModelViewSchema),
+    /**
+     * Everything else the signed-in accounts serve, for the "use a model by
+     * name" controls. Never rows on the board; choosing one keeps it, which
+     * lists it from then on.
+     */
+    byName: array(slotModelViewSchema).default([]),
+    /**
+     * True when nothing currently available is assigned, so routing is running
+     * off the starter map (or the whole signed-in pool). The surface says so.
+     */
+    usingDefaults: boolean()
+  });
+  const intelligenceBucketSchema = slotSchema;
+  const quotaWindowViewSchema = object({
+    id: string(),
+    label: string(),
+    percentRemaining: number().optional(),
+    /**
+     * Pace vocabulary: "ahead" is usage ahead of the reset
+     * clock (burning faster than linear - conserve), "behind" is usage behind
+     * the clock (allowance on track to go unused).
+     */
+    pace: _enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
+    resetText: string().optional(),
+    /**
+     * The trusted cycle evidence: the window's own reset
+     * instant and cycle length, when the vendor supplied them. Everything
+     * derived - pace, runway, spend priority - is recomputed from these at
+     * read time rather than persisted, so a stored snapshot never carries a
+     * stale projection.
+     */
+    resetsAtMs: number().optional(),
+    startsAtMs: number().optional(),
+    windowSeconds: number().optional()
+  });
+  const QUOTA_CREDIT_STATES = ["available", "spent", "off", "unknown"];
+  const quotaCreditsViewSchema = object({
+    state: _enum(QUOTA_CREDIT_STATES),
+    /** The share of a monthly spend limit used, 0–100, where the provider gives one (Claude). */
+    usedPercent: number().optional(),
+    /** The balance left, in the provider's own words (ChatGPT's "15.00"). */
+    balance: string().optional(),
+    /** The provider says the credits have no limit. */
+    unlimited: boolean().optional(),
+    /** The provider says this account is answering on credits right now. */
+    inUse: boolean().optional()
+  });
+  const quotaSavedResetsViewSchema = object({
+    available: number().int().nonnegative(),
+    applicable: number().int().nonnegative().optional()
+  });
+  const quotaProviderViewSchema = object({
+    /** Quota provider id: codex, grok, claude, copilot. */
+    provider: string(),
+    label: string(),
+    /**
+     * The vault account these windows belong to (broker phase 2). Absent only
+     * in legacy fixtures/snapshots, which render as a single unnamed account.
+     */
+    accountId: string().optional(),
+    /**
+     * The account's label as Settings shows it: the name the person gave it
+     * ("Personal", "Work #2"), or for a Claude account the email its client
+     * reports, which the vault renames it to on every read.
+     */
+    accountLabel: string().optional(),
+    /**
+     * What a panel, a card and the published views call the account, laid on
+     * by the home (`stampPanelAccountLabels`): `accountLabel`, or for a Claude
+     * account its place among the Claude accounts ("Account 2"), never its
+     * sign-in email. Absent on a reading an older home took.
+     */
+    panelAccountLabel: string().optional(),
+    plan: string().optional(),
+    /** Provider-reported identity (an email or org), when the fetch knows it. */
+    account: string().optional(),
+    /**
+     * What the sensor actually established, kept distinct so the surface can
+     * say it (quota reliability, 2026-09-04):
+     * - `ok` a real reading,
+     * - `auth_required` the terminal re-auth state (CD-3): reached only from
+     *   proof - a lapsed refresh token (`refresh_token_lapsed`) or a vendor
+     *   rejection that SURVIVED a real renewal (`rejected_after_renewal`).
+     *   The ONLY status that may say "sign in again", raise the re-auth card,
+     *   or clear a recovered card. Transient failures never take this shape,
+     * - `rate_limited` the vendor asked us to back off (`retryAfter` when given),
+     * - `unavailable` we could not find out this time (network, timeout, a
+     *   non-2xx, an unreadable store, a renewal that could not run). Transient
+     *   by assumption; last-known-good survives it,
+     * - `not_measured` Infinitary does not read a usage window for this sign-in.
+     *   NOT a claim that the credential cannot expose one,
+     * - `skipped` the account was not sensed on this pass.
+     * `error` remains only so older persisted snapshots still parse.
+     */
+    status: _enum([
+      "ok",
+      "auth_required",
+      "rate_limited",
+      "unavailable",
+      "not_measured",
+      "error",
+      "skipped"
+    ]),
+    stale: boolean(),
+    /**
+     * When these windows were actually measured. Present whenever a row is
+     * carried forward, so a stale card can state its age instead of borrowing
+     * the new snapshot's fetch time.
+     */
+    measuredAt: number().optional(),
+    /**
+     * A sanitized machine reason for a non-ok status: a code from our own
+     * vocabulary, never provider text, never a header, never a URL.
+     */
+    reason: string().optional(),
+    /** RFC 9110 Retry-After, as the vendor sent it, when it sent one. */
+    retryAfter: string().optional(),
+    windows: array(quotaWindowViewSchema),
+    /** Paying past the allowance, as the provider reports it (`quotaCreditsViewSchema`). */
+    credits: quotaCreditsViewSchema.optional(),
+    savedResets: quotaSavedResetsViewSchema.optional(),
+    /**
+     * The account's Keep going on credits switch is on, as the vault holds it
+     * (`answersOnCredits`). Absent is off.
+     */
+    keepGoingOnCredits: boolean().optional(),
+    /**
+     * Disclosed uncertainty, in the user's words, for a row with no window.
+     * The surface renders it instead of a silent blank, and it is never a
+     * substitute for a real window. It says what Infinitary did or did not do -
+     * never that a credential is incapable of exposing usage, which no test
+     * here has established.
+     */
+    detail: string().optional(),
+    /**
+     * The row is a spending budget's reading, not a reader's or a vendor's
+     * (docs/quota.md, "A spending budget"): the budget and what was counted
+     * against it this period. Absent on every other row and from an older home.
+     */
+    budget: quotaBudgetSchema.optional()
+  });
+  const accountSpendSchema = object({
+    accountId: string(),
+    cost: number().nullable(),
+    records: number().int().nonnegative(),
+    unpriced: number().int().nonnegative(),
+    uncounted: number().int().nonnegative()
+  });
+  const quotaSnapshotViewSchema = object({
+    generatedAt: string(),
+    fetchedAt: number(),
+    providers: array(quotaProviderViewSchema),
+    /**
+     * Each account's spend this month, read by the home that books every
+     * turn's usage, a computer's placed turns included; a computer's own
+     * snapshot leaves it out. Absent from an older home.
+     */
+    spend: array(accountSpendSchema).optional(),
+    /**
+     * The name each Claude sign-in email the home knows goes by in the
+     * published views' lines, laid on by the home with `panelAccountLabel`
+     * (`panelSignInNames`, src/core/quota/panelAccountLabels.ts). It holds
+     * those emails, so it never reaches a panel. Absent from an older home and
+     * from a computer's own snapshot.
+     */
+    panelSignInNames: array(panelSignInNameSchema).optional()
+  });
+  function panelQuotaSnapshot(view) {
+    if (!view) return null;
+    return { fetchedAt: view.fetchedAt, providers: view.providers.map(panelQuotaProvider) };
+  }
+  function panelQuotaProvider(row) {
+    return {
+      provider: row.provider,
+      label: row.label,
+      ...row.panelAccountLabel === void 0 ? {} : { accountLabel: row.panelAccountLabel },
+      ...row.plan === void 0 ? {} : { plan: row.plan },
+      status: row.status,
+      stale: row.stale,
+      ...row.measuredAt === void 0 ? {} : { measuredAt: row.measuredAt },
+      ...row.detail === void 0 ? {} : { detail: row.detail },
+      windows: row.windows.map(panelQuotaWindow)
+    };
+  }
+  function panelQuotaWindow(window2) {
+    return {
+      id: window2.id,
+      label: window2.label,
+      ...window2.percentRemaining === void 0 ? {} : { percentRemaining: window2.percentRemaining },
+      ...window2.pace === void 0 ? {} : { pace: window2.pace },
+      ...window2.resetText === void 0 ? {} : { resetText: window2.resetText },
+      ...window2.resetsAtMs === void 0 ? {} : { resetsAtMs: window2.resetsAtMs },
+      ...window2.windowSeconds === void 0 ? {} : { windowSeconds: window2.windowSeconds }
+    };
+  }
+  const catalogModelViewSchema = object({
+    /** Quota provider id. */
+    provider: string(),
+    id: string(),
+    label: string(),
+    effectivePercentRemaining: number().optional(),
+    paceStatus: _enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
+    /**
+     * The per-scope selection signal: positive means paid
+     * allowance is on track to reach reset unused (spend here first), zero is
+     * exact utilization, negative is overdrawn against the reset clock.
+     * Absent means unmeasurable - never rendered or ranked as zero.
+     */
+    spendPriority: number().optional(),
+    /**
+     * Whether every window bounding this scope is projected, at its observed
+     * burn, to last until its reset (INF-898): true lasts, false runs out
+     * first (or is spent). Absent means the runway is unknown.
+     */
+    lastsThroughReset: boolean().optional(),
+    /**
+     * Every allowance serving this model is spent, and an account serving it
+     * answers on credits (`answersOnCredits`): the model still routes, in the
+     * last band, after every included allowance. Absent is not on credits.
+     */
+    onCredits: boolean().optional()
+  });
+  object({
+    generatedAt: string(),
+    models: array(catalogModelViewSchema)
+  });
+  const modelPinSchema = object({ provider: string(), id: string() });
+  object({ provider: string(), id: string() });
+  object({
+    // Kept on the wire for older paired views; the home always reports true.
+    dynamicRouting: boolean(),
+    pins: array(modelPinSchema),
+    dormantPins: array(modelPinSchema).optional()
+  });
+  const ALLOWANCE_READER_COMMAND_MAX = 4096;
+  const ALLOWANCE_READER_FAILURES = [
+    "reader_failed",
+    "reader_timeout",
+    "reader_unreadable"
+  ];
+  const allowanceReaderCommandSchema = string().trim().min(1).max(ALLOWANCE_READER_COMMAND_MAX).refine((command) => !command.includes("\0"));
+  union([
+    object({
+      ok: literal(true),
+      windows: array(quotaWindowViewSchema),
+      plan: string().optional()
+    }),
+    object({ ok: literal(false), reason: _enum(ALLOWANCE_READER_FAILURES) })
+  ]);
+  const ALLOWANCE_READER_OFFER_STATES = ["offered", "started", "declined"];
+  const allowanceReaderOfferStateSchema = _enum(ALLOWANCE_READER_OFFER_STATES);
+  const allowanceReaderOfferSchema = object({
+    state: allowanceReaderOfferStateSchema,
+    at: number()
+  });
+  record(string(), allowanceReaderOfferSchema);
+  const customNetworkModeSchema = _enum(["public", "private", "local"]);
+  const customApiAnswerSchema = object({
+    address: string().max(64),
+    kind: _enum(["local", "private", "public", "reserved"])
+  });
+  const CUSTOM_API_REASON_MAX = 240;
+  const customApiFailureCategorySchema = _enum([
+    "address",
+    "destination",
+    "credential",
+    "header",
+    "redirect",
+    "key-rejected",
+    "access-refused",
+    "not-found",
+    "rate-limit",
+    "server",
+    "certificate",
+    "network",
+    "timeout",
+    "stalled",
+    "cancelled",
+    "closed",
+    "oversized",
+    "malformed",
+    "certificate-policy",
+    "incompatible",
+    "limits",
+    "context-limit"
+  ]);
+  const customProtocolSchema = _enum([
+    "openai-completions",
+    "openai-responses",
+    "anthropic-messages"
+  ]);
+  const customCacheRetentionSchema = _enum(["none", "short", "long"]);
+  object({
+    id: string(),
+    label: string(),
+    protocol: customProtocolSchema,
+    cacheRetentions: array(customCacheRetentionSchema),
+    /**
+     * The catalog entry's context window and output limit, only when it states
+     * both and the output leaves room for input. An offer the person may take for
+     * a line no server sized, never a size applied on its own.
+     */
+    sizes: object({ context: number().int().positive(), output: number().int().positive() }).optional()
+  });
+  const customPriceSchema = number().finite().nonnegative().max(1e6);
+  const customModelCostSchema = object({
+    input: customPriceSchema.optional(),
+    output: customPriceSchema.optional(),
+    cacheRead: customPriceSchema.optional(),
+    cacheWrite: customPriceSchema.optional()
+  });
+  const customCompactionSchema = object({
+    keepRecentTokens: number().int().positive().max(1e8).optional(),
+    reserveTokens: number().int().positive().max(1e8).optional()
+  });
+  const CUSTOM_THINKING_LEVELS = [
+    "off",
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ];
+  const customReasoningWaySchema = _enum([
+    "effort",
+    "chat-template",
+    "top-level",
+    "deepseek",
+    "responses",
+    "messages"
+  ]);
+  const CUSTOM_LISTED_LEVELS = ["minimal", "low", "medium", "high", "xhigh", "max"];
+  const customListedLevelSchema = _enum(CUSTOM_LISTED_LEVELS);
+  const customCheckTimeoutSchema = object({
+    level: customListedLevelSchema,
+    reached: number().int().min(1).max(CUSTOM_LISTED_LEVELS.length),
+    levels: number().int().min(1).max(CUSTOM_LISTED_LEVELS.length)
+  });
+  const customStatedReasoningSchema = object({
+    discovered: customReasoningWaySchema.optional(),
+    thinkingLevelMap: partialRecord(_enum(CUSTOM_THINKING_LEVELS), string().max(64).nullable()).optional(),
+    compat: record(string().max(64), union([boolean(), string().max(64)])).optional(),
+    /**
+     * Levels the server's list named that its check refused, on a way Find
+     * found from that list: each maps to null, and the line names them.
+     */
+    refused: array(customListedLevelSchema).max(CUSTOM_LISTED_LEVELS.length).optional(),
+    /**
+     * Find saw no way change the reply, so the listed levels were kept because
+     * the server accepted each one on the protocol's level field, not because a
+     * reply showed it reason more or less. The line says so.
+     */
+    unseen: literal(true).optional()
+  });
+  const CUSTOM_RESERVED_REQUEST_KEYS = [
+    "model",
+    "stream",
+    "stream_options",
+    "messages",
+    "input",
+    "instructions",
+    "prompt",
+    "tools",
+    "tool_choice",
+    "max_tokens",
+    "max_completion_tokens",
+    "max_output_tokens",
+    "store",
+    "previous_response_id",
+    "conversation",
+    "background",
+    "service_tier",
+    "metadata",
+    "prompt_cache_key",
+    "prompt_cache_retention"
+  ];
+  const customRequestParamsSchema = record(string().min(1).max(64), json()).refine(
+    (params) => !Object.keys(params).some(
+      (key) => CUSTOM_RESERVED_REQUEST_KEYS.includes(key)
+    )
+  );
+  const customRequestFieldsSchema = object({
+    maxTokensField: _enum(["max_tokens", "max_completion_tokens"]).optional(),
+    samplingParams: customRequestParamsSchema.optional(),
+    samplingParamsByThinkingLevel: partialRecord(_enum(CUSTOM_THINKING_LEVELS), customRequestParamsSchema).optional()
+  });
+  const customModelInputSchema = object({
+    id: string().min(1).max(256),
+    context: number().int().nonnegative(),
+    output: number().int().nonnegative(),
+    /** Absent on older connections and for Model's own: no reasoning setting is sent. */
+    reasoningProfile: string().max(512).optional(),
+    reasoningChoice: _enum(["find", "own"]).optional(),
+    cacheRetention: customCacheRetentionSchema.optional(),
+    /**
+     * What the person calls the model and what it costs, both winning over the
+     * catalog match. Neither is part of a model's check, so editing them never
+     * checks it again.
+     */
+    name: string().trim().min(1).max(128).optional(),
+    cost: customModelCostSchema.optional(),
+    /**
+     * What a connection file says the model reads. Absent (a typed line), the
+     * check tries a picture; without `image`, it sends none and the model stays text-only.
+     */
+    input: array(_enum(["text", "image"])).max(2).optional(),
+    /** A connection file's own reasoning for a model with no profile. */
+    statedReasoning: customStatedReasoningSchema.optional(),
+    /** A connection file's `compat.maxTokensField` and sampling parameters, as Pi sends them. */
+    requestFields: customRequestFieldsSchema.optional(),
+    /** Wins over the connection's, one value at a time. */
+    compaction: customCompactionSchema.optional()
+  });
+  const customHeaderInputSchema = object({
+    name: string().max(128),
+    value: string().max(8192),
+    secret: boolean()
+  });
+  const CUSTOM_API_MAX_HEADERS = 20;
+  const customApiInputSchema = object({
+    label: string().trim().min(1).max(64),
+    baseUrl: string().max(4096),
+    mode: customNetworkModeSchema,
+    protocol: customProtocolSchema,
+    /** The only secret-bearing request; never returned by any view. */
+    key: string().max(8192),
+    noKey: boolean(),
+    /** Settings-approved shell command; only its stdout token stays in memory. */
+    tokenCommand: object({ command: string().min(1), refreshSeconds: number().int().positive() }).optional(),
+    /**
+     * An allowance reader (docs/custom-api.md, "An allowance reader"): a command
+     * that asks the hub how much allowance is left, approved by the same Save
+     * as the token command it needs. Changing it checks no model.
+     */
+    allowanceReader: allowanceReaderCommandSchema.optional(),
+    /** Absent in connections saved before FI3-974. */
+    headers: array(customHeaderInputSchema).max(CUSTOM_API_MAX_HEADERS).default([]),
+    approvedDestination: string().max(4096),
+    // Legacy field name retained for saved-data compatibility; approves HTTP in any mode.
+    unencryptedLocalApproved: boolean(),
+    certificates: object({ pem: string().max(65536), fingerprints: array(string()).max(8) }).optional(),
+    allowStorageDefault: boolean(),
+    storageApproved: boolean(),
+    /** May be empty while a draft reads the server's model list; saving needs one. */
+    models: array(customModelInputSchema).max(100),
+    /** Same-address candidate only. A changed address creates a new connection. */
+    replaceAccountId: string().optional(),
+    /** Re-edit a private draft without returning its literal key to the UI. */
+    sourceDraftId: string().optional(),
+    /** Reuse the same connection's public CAs after fingerprint approval. */
+    useExistingCertificates: boolean().optional(),
+    /**
+     * The canonical address the person made an exception for, after the form
+     * told them what DNS answered: its name may then point to reserved or mixed
+     * networks. Absent, the network check refuses those answers, as always.
+     */
+    addressException: string().max(4096).optional(),
+    compaction: customCompactionSchema.optional(),
+    /**
+     * The provider's key in the connection file this connection was approved
+     * from: its identity there, so the file's later edits reach it.
+     */
+    file: string().min(1).max(256).optional(),
+    /**
+     * The first mate's computer's connection this one was approved from on a
+     * computer that runs work (its account id there), so that connection's
+     * later edits reach it. A connection follows the file or the home, never both.
+     */
+    home: string().min(1).max(256).optional()
+  });
+  const customApiConnectInputSchema = customApiInputSchema.omit({ mode: true }).extend({
+    /**
+     * On a computer that runs work, Use or Approve again from one of the first
+     * mate's computer's connections: each model line whose check counts there,
+     * as that computer holds it, with what its check found. Never a key, a
+     * secret or a fingerprint. Once the first of them passes its own check
+     * here, each other one that this computer's model list names and whose
+     * line here is the same counts as checked on the home (docs/custom-api.md,
+     * "On other computers"). An older computer drops it and checks each model.
+     */
+    homeChecks: array(
+      customModelInputSchema.extend({ readsPictures: boolean(), reasonsOnItsOwn: boolean() })
+    ).max(100).optional()
+  });
+  const customListedModelSchema = object({
+    id: string().min(1).max(256),
+    context: number().int().positive().optional(),
+    output: number().int().positive().optional(),
+    /** The server says this model takes no chat turn; the form shows it unpickable. */
+    notChat: literal(true).optional(),
+    /**
+     * The reasoning levels the server's list names for it, in Pi's order: a
+     * suggestion Find tries and Save's check proves, never an offered level.
+     */
+    reasoningLevels: array(customListedLevelSchema).min(1).max(CUSTOM_LISTED_LEVELS.length).optional()
+  });
+  const customCertificateViewSchema = object({
+    subject: string(),
+    issuer: string(),
+    fingerprint: string(),
+    validFrom: string(),
+    validTo: string()
+  });
+  const customCertificateRefusalSchema = _enum([
+    "unreadable",
+    "private-key",
+    "pkcs7",
+    "server-only",
+    "expired",
+    "too-many",
+    "duplicate",
+    "too-large"
+  ]);
+  const customCertificateSkipSchema = object({
+    subject: string(),
+    reason: _enum(["server", "expired", "duplicate"])
+  });
+  object({
+    destination: string(),
+    certificates: array(customCertificateViewSchema),
+    suggestion: string().optional(),
+    skipped: array(customCertificateSkipSchema).optional(),
+    /** The reviewed CA certificates alone, as PEM: what Save sends in place of the file. */
+    pem: string().optional(),
+    /** The file was refused whole (category `certificate-policy`), for this reason. */
+    certificateRefusal: customCertificateRefusalSchema.optional()
+  });
+  const customApiViewSchema = object({
+    draftId: string().optional(),
+    accountId: string().optional(),
+    label: string(),
+    baseUrl: string(),
+    mode: customNetworkModeSchema,
+    protocol: customProtocolSchema,
+    keyPresent: boolean(),
+    tokenCommand: object({ command: string(), refreshSeconds: number().int().positive() }).optional(),
+    tokenCommandFailed: boolean().optional(),
+    allowanceReader: string().optional(),
+    noKey: boolean(),
+    /** A secret header's value is never returned. */
+    headers: array(object({ name: string(), secret: boolean(), value: string().optional() })).default([]),
+    enabled: boolean(),
+    allowStorageDefault: boolean(),
+    /** The person made an exception for this address's DNS answers. */
+    addressException: boolean().optional(),
+    compaction: customCompactionSchema.optional(),
+    /**
+     * A connection approved from the connection file: its key there, and
+     * whether the file still says what was approved here. `changed` (its
+     * address, protocol or headers) and `missing` hold it until approved again.
+     */
+    file: object({ name: string(), state: _enum(["current", "changed", "missing"]) }).optional(),
+    /**
+     * A connection approved from the first mate's computer's own, on a computer
+     * that runs work: its account id there, and whether what that computer
+     * last sent still says what was approved here, as `file` says.
+     */
+    home: object({ name: string(), state: _enum(["current", "changed", "missing"]) }).optional(),
+    certificates: array(customCertificateViewSchema),
+    models: array(
+      customModelInputSchema.extend({
+        checked: boolean(),
+        readsPictures: boolean().optional(),
+        /** Its check saw it reason with no reasoning level sent. */
+        reasonsOnItsOwn: boolean().optional(),
+        /** Its check that counts here is the first mate's computer's, taken on Use or Approve again. */
+        checkedOnHome: boolean().optional(),
+        /**
+         * Neither the person nor the catalog prices its input or output, so its
+         * turns go unpriced (docs/usage.md, "A pay-per-use account's month").
+         */
+        unpriced: boolean().optional(),
+        state: _enum([
+          "untested",
+          "checking",
+          "checked",
+          "unreachable",
+          "key-rejected",
+          "incompatible"
+        ]),
+        failure: string().optional(),
+        /** Why the last check failed, for the form to place at the row or field at fault. */
+        category: customApiFailureCategorySchema.optional(),
+        /** The HTTP status the server answered the check with, when it answered with one. */
+        status: number().int().optional(),
+        /** A refusal's own reason: a short excerpt the transport cut and checked for echoed secrets. */
+        reason: string().max(CUSTOM_API_REASON_MAX + 1).optional(),
+        /** How long the server's Retry-After asked to wait after a rate-limit refusal. */
+        retryAfterMs: number().int().nonnegative().optional(),
+        /**
+         * The server refused the settings the line's profile sends: its first
+         * request was refused with a 4xx, and answered without reasoning or cache.
+         */
+        settingsRefused: literal(true).optional(),
+        /** The check ran out of time at this reasoning level, after the ones before it passed. */
+        timedOutAt: customCheckTimeoutSchema.optional()
+      })
+    )
+  });
+  const customHomeCheckSchema = object({
+    counts: boolean(),
+    readsPictures: boolean(),
+    reasonsOnItsOwn: boolean()
+  });
+  const customApiFailureSchema = object({
+    category: customApiFailureCategorySchema,
+    /** A base address to offer instead, when the one entered ends in an operation. */
+    suggestion: string().optional(),
+    /** `address`: the address, key or form was refused; `list`: the server's model list failed. */
+    stage: _enum(["address", "list"])
+  });
+  object({
+    view: customApiViewSchema.optional(),
+    listed: array(customListedModelSchema).optional(),
+    failure: customApiFailureSchema.optional()
+  });
+  object({
+    destination: string().optional(),
+    network: customNetworkModeSchema.optional(),
+    suggestion: string().optional(),
+    failure: customApiFailureCategorySchema.optional(),
+    /** `destination`: what DNS answered for the name, each with the network it points to. */
+    answers: array(customApiAnswerSchema).optional(),
+    /** `destination`: the person may make an exception for this address. */
+    exceptionOffered: boolean().optional()
+  });
+  const daybreakFailureSchema = _enum([
+    "unsupported-route",
+    "payload",
+    "changed-login",
+    "unconfirmed",
+    "refused",
+    "interrupted"
+  ]);
+  const daybreakSelectionSchema = object({
+    requestId: string(),
+    accountId: string(),
+    model: object({ provider: string(), id: string() }),
+    requested: boolean(),
+    sent: boolean(),
+    reported: string().max(128).optional(),
+    phase: _enum(["requested", "sent", "confirmed", "unconfirmed", "failed"]),
+    failure: daybreakFailureSchema.optional()
+  });
+  const daybreakRequestFailureSchema = daybreakSelectionSchema.extend({
+    requested: literal(true),
+    phase: _enum(["unconfirmed", "failed"]),
+    failure: daybreakFailureSchema
+  });
+  object({
+    failure: daybreakRequestFailureSchema,
+    sessionId: string().min(1),
+    deviceId: string().min(1).optional(),
+    heldAt: number().finite()
+  });
+  object({
+    requestId: string().min(1),
+    sessionId: string().min(1)
+  });
+  const daybreakDiscoverySchema = object({
+    accountId: string(),
+    modelId: string(),
+    readAt: number(),
+    state: _enum(["absent", "empty", "offered", "unknown", "failed"]),
+    programs: array(string().max(128)).max(64).optional(),
+    stale: boolean(),
+    failedAt: number().optional()
+  });
   const ACCOUNT_LABEL_MAX = 64;
   const credentialKindSchema = _enum(["subscription_oauth", "api_key"]);
   const accountViewSchema = object({
@@ -244168,6 +246079,16 @@ ${startersHtml()}`;
      * use one of its saved resets without a click. Absent is off.
      */
     useSavedResets: boolean().optional(),
+    /** Absent on an older computer, which cannot save or honor this policy. */
+    daybreak: object({
+      available: boolean(),
+      enabled: boolean(),
+      last: daybreakSelectionSchema.optional(),
+      discovery: object({
+        readings: array(daybreakDiscoverySchema),
+        failedAt: number().optional()
+      }).optional()
+    }).optional(),
     /**
      * Use on (`src/shared/accountUseOn.ts`): the projects this account may
      * serve, by id. Absent is All projects.
@@ -245339,94 +247260,6 @@ ${startersHtml()}`;
   lastRoundSchema.extend({
     previous: lastRoundSchema.nullable().optional()
   });
-  const crewSpeedSchema = _enum(["standard", "fast", "ultrafast"]);
-  object({
-    requested: crewSpeedSchema,
-    sent: crewSpeedSchema,
-    /** Only a provider reply can confirm service. */
-    confirmed: string().optional(),
-    reason: string().optional()
-  });
-  const slotSchema = _enum(["premium", "high", "medium", "low"]);
-  const slotMembershipSchema = union([slotSchema, array(slotSchema)]).transform((value) => Array.isArray(value) ? value : [value]);
-  const reasoningChoiceSchema = _enum(["low", "medium", "high", "xhigh", "max"]);
-  const reasoningCapabilitiesSchema = object({
-    levels: array(reasoningChoiceSchema),
-    fixed: _enum(["off", "default"]).optional()
-  });
-  const reasoningOverridesSchema = record(
-    string(),
-    partialRecord(slotSchema, reasoningChoiceSchema)
-  );
-  object({
-    version: literal(1),
-    /** offering → slots. An absent key or an empty array is OFF: never auto-picked, still pinnable. */
-    assignments: record(string(), slotMembershipSchema),
-    /** every offering this install has ever been offered. Seeding only touches keys absent here. */
-    seen: array(string()),
-    /** Choices survive membership changes; absent means inherit. */
-    reasoning: reasoningOverridesSchema.optional(),
-    /** Per offering, shared by every account; absent means Standard. */
-    speed: record(string(), crewSpeedSchema).optional(),
-    /**
-     * offering → when it arrived as announced news (epoch ms), for the board's
-     * "new" mark. Saved, so a later catalog read or a restart keeps the mark
-     * until the person changes the model's levels or it has had a week.
-     */
-    arrived: record(string(), number()).optional()
-  });
-  record(string(), array(string()));
-  const servedStartersSchema = object({
-    schema: literal(1),
-    starters: record(string(), record(string(), array(slotSchema)))
-  });
-  object({
-    starters: servedStartersSchema.shape.starters.nullable(),
-    checkedAt: number()
-  });
-  const slotModelViewSchema = object({
-    /** Pi provider id serving this model (never the quota id). */
-    provider: string(),
-    providerLabel: string(),
-    id: string(),
-    label: string(),
-    /** empty = off (in no slot); may carry more than one. */
-    slots: array(slotSchema),
-    reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
-    speed: crewSpeedSchema.optional(),
-    /** Union of fresh account capabilities, not a promise about a routed account. */
-    speeds: array(crewSpeedSchema).optional(),
-    reasoning: partialRecord(
-      slotSchema,
-      object({
-        chosen: reasoningChoiceSchema.optional(),
-        effective: reasoningSchema.optional()
-      })
-    ).optional(),
-    /**
-     * Arrived as announced news after this install had already seen the
-     * provider's catalog, within the last week and with its levels untouched since.
-     */
-    isNew: boolean().optional(),
-    /** The computer the model runs on, when it is not this Mac's. */
-    place: string().min(1).max(64).optional()
-  });
-  object({
-    /** The listed rows (docs/model-lists.md): what the board shows. */
-    models: array(slotModelViewSchema),
-    /**
-     * Everything else the signed-in accounts serve, for the "use a model by
-     * name" controls. Never rows on the board; choosing one keeps it, which
-     * lists it from then on.
-     */
-    byName: array(slotModelViewSchema).default([]),
-    /**
-     * True when nothing currently available is assigned, so routing is running
-     * off the starter map (or the whole signed-in pool). The surface says so.
-     */
-    usingDefaults: boolean()
-  });
-  const intelligenceBucketSchema = slotSchema;
   const remoteLoginAddressSchema = string().trim().min(1).max(255).regex(
     /^(?:(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}@)?[A-Za-z0-9_[][A-Za-z0-9_.:%[\]-]{0,190}|ssh:\/\/(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}@)?(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,190}|\[[A-Za-z0-9:.%]{2,64}\]):[1-9][0-9]{0,4})$/
   );
@@ -246888,625 +248721,6 @@ ${startersHtml()}`;
       }
     };
   }
-  const panelSignInNameSchema = object({
-    signIn: string().min(1),
-    name: string().min(1)
-  });
-  const panelReadSchema = object({ panel: literal(true) });
-  const quotaWindowViewSchema = object({
-    id: string(),
-    label: string(),
-    percentRemaining: number().optional(),
-    /**
-     * Pace vocabulary: "ahead" is usage ahead of the reset
-     * clock (burning faster than linear - conserve), "behind" is usage behind
-     * the clock (allowance on track to go unused).
-     */
-    pace: _enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
-    resetText: string().optional(),
-    /**
-     * The trusted cycle evidence: the window's own reset
-     * instant and cycle length, when the vendor supplied them. Everything
-     * derived - pace, runway, spend priority - is recomputed from these at
-     * read time rather than persisted, so a stored snapshot never carries a
-     * stale projection.
-     */
-    resetsAtMs: number().optional(),
-    startsAtMs: number().optional(),
-    windowSeconds: number().optional()
-  });
-  const QUOTA_CREDIT_STATES = ["available", "spent", "off", "unknown"];
-  const quotaCreditsViewSchema = object({
-    state: _enum(QUOTA_CREDIT_STATES),
-    /** The share of a monthly spend limit used, 0–100, where the provider gives one (Claude). */
-    usedPercent: number().optional(),
-    /** The balance left, in the provider's own words (ChatGPT's "15.00"). */
-    balance: string().optional(),
-    /** The provider says the credits have no limit. */
-    unlimited: boolean().optional(),
-    /** The provider says this account is answering on credits right now. */
-    inUse: boolean().optional()
-  });
-  const quotaSavedResetsViewSchema = object({
-    available: number().int().nonnegative(),
-    applicable: number().int().nonnegative().optional()
-  });
-  const quotaProviderViewSchema = object({
-    /** Quota provider id: codex, grok, claude, copilot. */
-    provider: string(),
-    label: string(),
-    /**
-     * The vault account these windows belong to (broker phase 2). Absent only
-     * in legacy fixtures/snapshots, which render as a single unnamed account.
-     */
-    accountId: string().optional(),
-    /**
-     * The account's label as Settings shows it: the name the person gave it
-     * ("Personal", "Work #2"), or for a Claude account the email its client
-     * reports, which the vault renames it to on every read.
-     */
-    accountLabel: string().optional(),
-    /**
-     * What a panel, a card and the published views call the account, laid on
-     * by the home (`stampPanelAccountLabels`): `accountLabel`, or for a Claude
-     * account its place among the Claude accounts ("Account 2"), never its
-     * sign-in email. Absent on a reading an older home took.
-     */
-    panelAccountLabel: string().optional(),
-    plan: string().optional(),
-    /** Provider-reported identity (an email or org), when the fetch knows it. */
-    account: string().optional(),
-    /**
-     * What the sensor actually established, kept distinct so the surface can
-     * say it (quota reliability, 2026-09-04):
-     * - `ok` a real reading,
-     * - `auth_required` the terminal re-auth state (CD-3): reached only from
-     *   proof - a lapsed refresh token (`refresh_token_lapsed`) or a vendor
-     *   rejection that SURVIVED a real renewal (`rejected_after_renewal`).
-     *   The ONLY status that may say "sign in again", raise the re-auth card,
-     *   or clear a recovered card. Transient failures never take this shape,
-     * - `rate_limited` the vendor asked us to back off (`retryAfter` when given),
-     * - `unavailable` we could not find out this time (network, timeout, a
-     *   non-2xx, an unreadable store, a renewal that could not run). Transient
-     *   by assumption; last-known-good survives it,
-     * - `not_measured` Infinitary does not read a usage window for this sign-in.
-     *   NOT a claim that the credential cannot expose one,
-     * - `skipped` the account was not sensed on this pass.
-     * `error` remains only so older persisted snapshots still parse.
-     */
-    status: _enum([
-      "ok",
-      "auth_required",
-      "rate_limited",
-      "unavailable",
-      "not_measured",
-      "error",
-      "skipped"
-    ]),
-    stale: boolean(),
-    /**
-     * When these windows were actually measured. Present whenever a row is
-     * carried forward, so a stale card can state its age instead of borrowing
-     * the new snapshot's fetch time.
-     */
-    measuredAt: number().optional(),
-    /**
-     * A sanitized machine reason for a non-ok status: a code from our own
-     * vocabulary, never provider text, never a header, never a URL.
-     */
-    reason: string().optional(),
-    /** RFC 9110 Retry-After, as the vendor sent it, when it sent one. */
-    retryAfter: string().optional(),
-    windows: array(quotaWindowViewSchema),
-    /** Paying past the allowance, as the provider reports it (`quotaCreditsViewSchema`). */
-    credits: quotaCreditsViewSchema.optional(),
-    savedResets: quotaSavedResetsViewSchema.optional(),
-    /**
-     * The account's Keep going on credits switch is on, as the vault holds it
-     * (`answersOnCredits`). Absent is off.
-     */
-    keepGoingOnCredits: boolean().optional(),
-    /**
-     * Disclosed uncertainty, in the user's words, for a row with no window.
-     * The surface renders it instead of a silent blank, and it is never a
-     * substitute for a real window. It says what Infinitary did or did not do -
-     * never that a credential is incapable of exposing usage, which no test
-     * here has established.
-     */
-    detail: string().optional(),
-    /**
-     * The row is a spending budget's reading, not a reader's or a vendor's
-     * (docs/quota.md, "A spending budget"): the budget and what was counted
-     * against it this period. Absent on every other row and from an older home.
-     */
-    budget: quotaBudgetSchema.optional()
-  });
-  const accountSpendSchema = object({
-    accountId: string(),
-    cost: number().nullable(),
-    records: number().int().nonnegative(),
-    unpriced: number().int().nonnegative(),
-    uncounted: number().int().nonnegative()
-  });
-  const quotaSnapshotViewSchema = object({
-    generatedAt: string(),
-    fetchedAt: number(),
-    providers: array(quotaProviderViewSchema),
-    /**
-     * Each account's spend this month, read by the home that books every
-     * turn's usage, a computer's placed turns included; a computer's own
-     * snapshot leaves it out. Absent from an older home.
-     */
-    spend: array(accountSpendSchema).optional(),
-    /**
-     * The name each Claude sign-in email the home knows goes by in the
-     * published views' lines, laid on by the home with `panelAccountLabel`
-     * (`panelSignInNames`, src/core/quota/panelAccountLabels.ts). It holds
-     * those emails, so it never reaches a panel. Absent from an older home and
-     * from a computer's own snapshot.
-     */
-    panelSignInNames: array(panelSignInNameSchema).optional()
-  });
-  function panelQuotaSnapshot(view) {
-    if (!view) return null;
-    return { fetchedAt: view.fetchedAt, providers: view.providers.map(panelQuotaProvider) };
-  }
-  function panelQuotaProvider(row) {
-    return {
-      provider: row.provider,
-      label: row.label,
-      ...row.panelAccountLabel === void 0 ? {} : { accountLabel: row.panelAccountLabel },
-      ...row.plan === void 0 ? {} : { plan: row.plan },
-      status: row.status,
-      stale: row.stale,
-      ...row.measuredAt === void 0 ? {} : { measuredAt: row.measuredAt },
-      ...row.detail === void 0 ? {} : { detail: row.detail },
-      windows: row.windows.map(panelQuotaWindow)
-    };
-  }
-  function panelQuotaWindow(window2) {
-    return {
-      id: window2.id,
-      label: window2.label,
-      ...window2.percentRemaining === void 0 ? {} : { percentRemaining: window2.percentRemaining },
-      ...window2.pace === void 0 ? {} : { pace: window2.pace },
-      ...window2.resetText === void 0 ? {} : { resetText: window2.resetText },
-      ...window2.resetsAtMs === void 0 ? {} : { resetsAtMs: window2.resetsAtMs },
-      ...window2.windowSeconds === void 0 ? {} : { windowSeconds: window2.windowSeconds }
-    };
-  }
-  const catalogModelViewSchema = object({
-    /** Quota provider id. */
-    provider: string(),
-    id: string(),
-    label: string(),
-    effectivePercentRemaining: number().optional(),
-    paceStatus: _enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
-    /**
-     * The per-scope selection signal: positive means paid
-     * allowance is on track to reach reset unused (spend here first), zero is
-     * exact utilization, negative is overdrawn against the reset clock.
-     * Absent means unmeasurable - never rendered or ranked as zero.
-     */
-    spendPriority: number().optional(),
-    /**
-     * Whether every window bounding this scope is projected, at its observed
-     * burn, to last until its reset (INF-898): true lasts, false runs out
-     * first (or is spent). Absent means the runway is unknown.
-     */
-    lastsThroughReset: boolean().optional(),
-    /**
-     * Every allowance serving this model is spent, and an account serving it
-     * answers on credits (`answersOnCredits`): the model still routes, in the
-     * last band, after every included allowance. Absent is not on credits.
-     */
-    onCredits: boolean().optional()
-  });
-  object({
-    generatedAt: string(),
-    models: array(catalogModelViewSchema)
-  });
-  const modelPinSchema = object({ provider: string(), id: string() });
-  object({ provider: string(), id: string() });
-  object({
-    // Kept on the wire for older paired views; the home always reports true.
-    dynamicRouting: boolean(),
-    pins: array(modelPinSchema),
-    dormantPins: array(modelPinSchema).optional()
-  });
-  const ALLOWANCE_READER_COMMAND_MAX = 4096;
-  const ALLOWANCE_READER_FAILURES = [
-    "reader_failed",
-    "reader_timeout",
-    "reader_unreadable"
-  ];
-  const allowanceReaderCommandSchema = string().trim().min(1).max(ALLOWANCE_READER_COMMAND_MAX).refine((command) => !command.includes("\0"));
-  union([
-    object({
-      ok: literal(true),
-      windows: array(quotaWindowViewSchema),
-      plan: string().optional()
-    }),
-    object({ ok: literal(false), reason: _enum(ALLOWANCE_READER_FAILURES) })
-  ]);
-  const ALLOWANCE_READER_OFFER_STATES = ["offered", "started", "declined"];
-  const allowanceReaderOfferStateSchema = _enum(ALLOWANCE_READER_OFFER_STATES);
-  const allowanceReaderOfferSchema = object({
-    state: allowanceReaderOfferStateSchema,
-    at: number()
-  });
-  record(string(), allowanceReaderOfferSchema);
-  const customNetworkModeSchema = _enum(["public", "private", "local"]);
-  const customApiAnswerSchema = object({
-    address: string().max(64),
-    kind: _enum(["local", "private", "public", "reserved"])
-  });
-  const CUSTOM_API_REASON_MAX = 240;
-  const customApiFailureCategorySchema = _enum([
-    "address",
-    "destination",
-    "credential",
-    "header",
-    "redirect",
-    "key-rejected",
-    "access-refused",
-    "not-found",
-    "rate-limit",
-    "server",
-    "certificate",
-    "network",
-    "timeout",
-    "stalled",
-    "cancelled",
-    "closed",
-    "oversized",
-    "malformed",
-    "certificate-policy",
-    "incompatible",
-    "limits",
-    "context-limit"
-  ]);
-  const customProtocolSchema = _enum([
-    "openai-completions",
-    "openai-responses",
-    "anthropic-messages"
-  ]);
-  const customCacheRetentionSchema = _enum(["none", "short", "long"]);
-  object({
-    id: string(),
-    label: string(),
-    protocol: customProtocolSchema,
-    cacheRetentions: array(customCacheRetentionSchema),
-    /**
-     * The catalog entry's context window and output limit, only when it states
-     * both and the output leaves room for input. An offer the person may take for
-     * a line no server sized, never a size applied on its own.
-     */
-    sizes: object({ context: number().int().positive(), output: number().int().positive() }).optional()
-  });
-  const customPriceSchema = number().finite().nonnegative().max(1e6);
-  const customModelCostSchema = object({
-    input: customPriceSchema.optional(),
-    output: customPriceSchema.optional(),
-    cacheRead: customPriceSchema.optional(),
-    cacheWrite: customPriceSchema.optional()
-  });
-  const customCompactionSchema = object({
-    keepRecentTokens: number().int().positive().max(1e8).optional(),
-    reserveTokens: number().int().positive().max(1e8).optional()
-  });
-  const CUSTOM_THINKING_LEVELS = [
-    "off",
-    "minimal",
-    "low",
-    "medium",
-    "high",
-    "xhigh",
-    "max"
-  ];
-  const customReasoningWaySchema = _enum([
-    "effort",
-    "chat-template",
-    "top-level",
-    "deepseek",
-    "responses",
-    "messages"
-  ]);
-  const CUSTOM_LISTED_LEVELS = ["minimal", "low", "medium", "high", "xhigh", "max"];
-  const customListedLevelSchema = _enum(CUSTOM_LISTED_LEVELS);
-  const customCheckTimeoutSchema = object({
-    level: customListedLevelSchema,
-    reached: number().int().min(1).max(CUSTOM_LISTED_LEVELS.length),
-    levels: number().int().min(1).max(CUSTOM_LISTED_LEVELS.length)
-  });
-  const customStatedReasoningSchema = object({
-    discovered: customReasoningWaySchema.optional(),
-    thinkingLevelMap: partialRecord(_enum(CUSTOM_THINKING_LEVELS), string().max(64).nullable()).optional(),
-    compat: record(string().max(64), union([boolean(), string().max(64)])).optional(),
-    /**
-     * Levels the server's list named that its check refused, on a way Find
-     * found from that list: each maps to null, and the line names them.
-     */
-    refused: array(customListedLevelSchema).max(CUSTOM_LISTED_LEVELS.length).optional(),
-    /**
-     * Find saw no way change the reply, so the listed levels were kept because
-     * the server accepted each one on the protocol's level field, not because a
-     * reply showed it reason more or less. The line says so.
-     */
-    unseen: literal(true).optional()
-  });
-  const CUSTOM_RESERVED_REQUEST_KEYS = [
-    "model",
-    "stream",
-    "stream_options",
-    "messages",
-    "input",
-    "instructions",
-    "prompt",
-    "tools",
-    "tool_choice",
-    "max_tokens",
-    "max_completion_tokens",
-    "max_output_tokens",
-    "store",
-    "previous_response_id",
-    "conversation",
-    "background",
-    "service_tier",
-    "metadata",
-    "prompt_cache_key",
-    "prompt_cache_retention"
-  ];
-  const customRequestParamsSchema = record(string().min(1).max(64), json()).refine(
-    (params) => !Object.keys(params).some(
-      (key) => CUSTOM_RESERVED_REQUEST_KEYS.includes(key)
-    )
-  );
-  const customRequestFieldsSchema = object({
-    maxTokensField: _enum(["max_tokens", "max_completion_tokens"]).optional(),
-    samplingParams: customRequestParamsSchema.optional(),
-    samplingParamsByThinkingLevel: partialRecord(_enum(CUSTOM_THINKING_LEVELS), customRequestParamsSchema).optional()
-  });
-  const customModelInputSchema = object({
-    id: string().min(1).max(256),
-    context: number().int().nonnegative(),
-    output: number().int().nonnegative(),
-    /** Absent on older connections and for Model's own: no reasoning setting is sent. */
-    reasoningProfile: string().max(512).optional(),
-    reasoningChoice: _enum(["find", "own"]).optional(),
-    cacheRetention: customCacheRetentionSchema.optional(),
-    /**
-     * What the person calls the model and what it costs, both winning over the
-     * catalog match. Neither is part of a model's check, so editing them never
-     * checks it again.
-     */
-    name: string().trim().min(1).max(128).optional(),
-    cost: customModelCostSchema.optional(),
-    /**
-     * What a connection file says the model reads. Absent (a typed line), the
-     * check tries a picture; without `image`, it sends none and the model stays text-only.
-     */
-    input: array(_enum(["text", "image"])).max(2).optional(),
-    /** A connection file's own reasoning for a model with no profile. */
-    statedReasoning: customStatedReasoningSchema.optional(),
-    /** A connection file's `compat.maxTokensField` and sampling parameters, as Pi sends them. */
-    requestFields: customRequestFieldsSchema.optional(),
-    /** Wins over the connection's, one value at a time. */
-    compaction: customCompactionSchema.optional()
-  });
-  const customHeaderInputSchema = object({
-    name: string().max(128),
-    value: string().max(8192),
-    secret: boolean()
-  });
-  const CUSTOM_API_MAX_HEADERS = 20;
-  const customApiInputSchema = object({
-    label: string().trim().min(1).max(64),
-    baseUrl: string().max(4096),
-    mode: customNetworkModeSchema,
-    protocol: customProtocolSchema,
-    /** The only secret-bearing request; never returned by any view. */
-    key: string().max(8192),
-    noKey: boolean(),
-    /** Settings-approved shell command; only its stdout token stays in memory. */
-    tokenCommand: object({ command: string().min(1), refreshSeconds: number().int().positive() }).optional(),
-    /**
-     * An allowance reader (docs/custom-api.md, "An allowance reader"): a command
-     * that asks the hub how much allowance is left, approved by the same Save
-     * as the token command it needs. Changing it checks no model.
-     */
-    allowanceReader: allowanceReaderCommandSchema.optional(),
-    /** Absent in connections saved before FI3-974. */
-    headers: array(customHeaderInputSchema).max(CUSTOM_API_MAX_HEADERS).default([]),
-    approvedDestination: string().max(4096),
-    // Legacy field name retained for saved-data compatibility; approves HTTP in any mode.
-    unencryptedLocalApproved: boolean(),
-    certificates: object({ pem: string().max(65536), fingerprints: array(string()).max(8) }).optional(),
-    allowStorageDefault: boolean(),
-    storageApproved: boolean(),
-    /** May be empty while a draft reads the server's model list; saving needs one. */
-    models: array(customModelInputSchema).max(100),
-    /** Same-address candidate only. A changed address creates a new connection. */
-    replaceAccountId: string().optional(),
-    /** Re-edit a private draft without returning its literal key to the UI. */
-    sourceDraftId: string().optional(),
-    /** Reuse the same connection's public CAs after fingerprint approval. */
-    useExistingCertificates: boolean().optional(),
-    /**
-     * The canonical address the person made an exception for, after the form
-     * told them what DNS answered: its name may then point to reserved or mixed
-     * networks. Absent, the network check refuses those answers, as always.
-     */
-    addressException: string().max(4096).optional(),
-    compaction: customCompactionSchema.optional(),
-    /**
-     * The provider's key in the connection file this connection was approved
-     * from: its identity there, so the file's later edits reach it.
-     */
-    file: string().min(1).max(256).optional(),
-    /**
-     * The first mate's computer's connection this one was approved from on a
-     * computer that runs work (its account id there), so that connection's
-     * later edits reach it. A connection follows the file or the home, never both.
-     */
-    home: string().min(1).max(256).optional()
-  });
-  const customApiConnectInputSchema = customApiInputSchema.omit({ mode: true }).extend({
-    /**
-     * On a computer that runs work, Use or Approve again from one of the first
-     * mate's computer's connections: each model line whose check counts there,
-     * as that computer holds it, with what its check found. Never a key, a
-     * secret or a fingerprint. Once the first of them passes its own check
-     * here, each other one that this computer's model list names and whose
-     * line here is the same counts as checked on the home (docs/custom-api.md,
-     * "On other computers"). An older computer drops it and checks each model.
-     */
-    homeChecks: array(
-      customModelInputSchema.extend({ readsPictures: boolean(), reasonsOnItsOwn: boolean() })
-    ).max(100).optional()
-  });
-  const customListedModelSchema = object({
-    id: string().min(1).max(256),
-    context: number().int().positive().optional(),
-    output: number().int().positive().optional(),
-    /** The server says this model takes no chat turn; the form shows it unpickable. */
-    notChat: literal(true).optional(),
-    /**
-     * The reasoning levels the server's list names for it, in Pi's order: a
-     * suggestion Find tries and Save's check proves, never an offered level.
-     */
-    reasoningLevels: array(customListedLevelSchema).min(1).max(CUSTOM_LISTED_LEVELS.length).optional()
-  });
-  const customCertificateViewSchema = object({
-    subject: string(),
-    issuer: string(),
-    fingerprint: string(),
-    validFrom: string(),
-    validTo: string()
-  });
-  const customCertificateRefusalSchema = _enum([
-    "unreadable",
-    "private-key",
-    "pkcs7",
-    "server-only",
-    "expired",
-    "too-many",
-    "duplicate",
-    "too-large"
-  ]);
-  const customCertificateSkipSchema = object({
-    subject: string(),
-    reason: _enum(["server", "expired", "duplicate"])
-  });
-  object({
-    destination: string(),
-    certificates: array(customCertificateViewSchema),
-    suggestion: string().optional(),
-    skipped: array(customCertificateSkipSchema).optional(),
-    /** The reviewed CA certificates alone, as PEM: what Save sends in place of the file. */
-    pem: string().optional(),
-    /** The file was refused whole (category `certificate-policy`), for this reason. */
-    certificateRefusal: customCertificateRefusalSchema.optional()
-  });
-  const customApiViewSchema = object({
-    draftId: string().optional(),
-    accountId: string().optional(),
-    label: string(),
-    baseUrl: string(),
-    mode: customNetworkModeSchema,
-    protocol: customProtocolSchema,
-    keyPresent: boolean(),
-    tokenCommand: object({ command: string(), refreshSeconds: number().int().positive() }).optional(),
-    tokenCommandFailed: boolean().optional(),
-    allowanceReader: string().optional(),
-    noKey: boolean(),
-    /** A secret header's value is never returned. */
-    headers: array(object({ name: string(), secret: boolean(), value: string().optional() })).default([]),
-    enabled: boolean(),
-    allowStorageDefault: boolean(),
-    /** The person made an exception for this address's DNS answers. */
-    addressException: boolean().optional(),
-    compaction: customCompactionSchema.optional(),
-    /**
-     * A connection approved from the connection file: its key there, and
-     * whether the file still says what was approved here. `changed` (its
-     * address, protocol or headers) and `missing` hold it until approved again.
-     */
-    file: object({ name: string(), state: _enum(["current", "changed", "missing"]) }).optional(),
-    /**
-     * A connection approved from the first mate's computer's own, on a computer
-     * that runs work: its account id there, and whether what that computer
-     * last sent still says what was approved here, as `file` says.
-     */
-    home: object({ name: string(), state: _enum(["current", "changed", "missing"]) }).optional(),
-    certificates: array(customCertificateViewSchema),
-    models: array(
-      customModelInputSchema.extend({
-        checked: boolean(),
-        readsPictures: boolean().optional(),
-        /** Its check saw it reason with no reasoning level sent. */
-        reasonsOnItsOwn: boolean().optional(),
-        /** Its check that counts here is the first mate's computer's, taken on Use or Approve again. */
-        checkedOnHome: boolean().optional(),
-        /**
-         * Neither the person nor the catalog prices its input or output, so its
-         * turns go unpriced (docs/usage.md, "A pay-per-use account's month").
-         */
-        unpriced: boolean().optional(),
-        state: _enum([
-          "untested",
-          "checking",
-          "checked",
-          "unreachable",
-          "key-rejected",
-          "incompatible"
-        ]),
-        failure: string().optional(),
-        /** Why the last check failed, for the form to place at the row or field at fault. */
-        category: customApiFailureCategorySchema.optional(),
-        /** The HTTP status the server answered the check with, when it answered with one. */
-        status: number().int().optional(),
-        /** A refusal's own reason: a short excerpt the transport cut and checked for echoed secrets. */
-        reason: string().max(CUSTOM_API_REASON_MAX + 1).optional(),
-        /** How long the server's Retry-After asked to wait after a rate-limit refusal. */
-        retryAfterMs: number().int().nonnegative().optional(),
-        /**
-         * The server refused the settings the line's profile sends: its first
-         * request was refused with a 4xx, and answered without reasoning or cache.
-         */
-        settingsRefused: literal(true).optional(),
-        /** The check ran out of time at this reasoning level, after the ones before it passed. */
-        timedOutAt: customCheckTimeoutSchema.optional()
-      })
-    )
-  });
-  const customHomeCheckSchema = object({
-    counts: boolean(),
-    readsPictures: boolean(),
-    reasonsOnItsOwn: boolean()
-  });
-  const customApiFailureSchema = object({
-    category: customApiFailureCategorySchema,
-    /** A base address to offer instead, when the one entered ends in an operation. */
-    suggestion: string().optional(),
-    /** `address`: the address, key or form was refused; `list`: the server's model list failed. */
-    stage: _enum(["address", "list"])
-  });
-  object({
-    view: customApiViewSchema.optional(),
-    listed: array(customListedModelSchema).optional(),
-    failure: customApiFailureSchema.optional()
-  });
-  object({
-    destination: string().optional(),
-    network: customNetworkModeSchema.optional(),
-    suggestion: string().optional(),
-    failure: customApiFailureCategorySchema.optional(),
-    /** `destination`: what DNS answered for the name, each with the network it points to. */
-    answers: array(customApiAnswerSchema).optional(),
-    /** `destination`: the person may make an exception for this address. */
-    exceptionOffered: boolean().optional()
-  });
   const customFileWarningSchema = _enum([
     /** `apiKey`: the key is typed on each computer instead. */
     "key",
@@ -248017,11 +249231,13 @@ ${startersHtml()}`;
       request: tuple([array(customHomeDefinitionSchema).max(32)])
     },
     /**
-     * Turns one of that computer's own accounts' Keep going on credits switch
-     * on or off (docs/quota.md), saved only there, from the contract change
-     * `computer-keep-going`. Only the account id and the switch cross; its
-     * rows reach the home as that computer's sign-ins, whole.
+     * Only the account id and choice cross; its owning computer checks and saves
+     * the policy. An older computer is refused before this order is sent.
      */
+    "inf:sign-ins:daybreak": {
+      request: tuple([object({ accountId: string().min(1).max(256), on: boolean() })])
+    },
+    /** Keep going on credits is saved only on the computer that owns the account. */
     "inf:sign-ins:keep-going": {
       request: tuple([object({ accountId: string().min(1).max(256), on: boolean() })])
     },
@@ -248231,6 +249447,8 @@ ${startersHtml()}`;
      * means it does not, so those items stay dim.
      */
     accountSettings: boolean().optional(),
+    /** This computer honors the per-account Daybreak Blue policy (`daybreak-blue`). */
+    daybreak: boolean().optional(),
     /**
      * It uses its own Codex accounts' saved resets there (the contract change
      * `use-saved-reset`). Absent means it does not, so the item is not offered.
@@ -248997,6 +250215,8 @@ ${startersHtml()}`;
      * prose only.
      */
     cutOff: cutOffSchema.optional(),
+    /** A policy failure must not take an allowance reroute or context-recovery retry. */
+    daybreakFailure: daybreakRequestFailureSchema.optional(),
     /** The backend exhausted its own context-length recovery. */
     contextOverflow: literal(true).optional(),
     /**
@@ -251354,7 +252574,9 @@ ${startersHtml()}`;
       ok: literal(false),
       error: string(),
       /** The order waits for, or was refused by, the person at the computer that answered (`local-yes`). */
-      refusal: localYesRefusalSchema.optional()
+      refusal: localYesRefusalSchema.optional(),
+      /** Explicit refusal facts, interpreted by the caller rather than the transport. */
+      errorDetails: unknown().optional()
     })
   ];
   union([

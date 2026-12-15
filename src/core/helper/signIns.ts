@@ -311,6 +311,12 @@ export class SignInHost {
         void this.report();
         return { ok: true };
       }
+      case "inf:sign-ins:daybreak": {
+        const [choice] = request as SignInOrderRequest<"inf:sign-ins:daybreak">;
+        await this.options.accounts.vault.setDaybreakBlue(choice.accountId, choice.on);
+        void this.report();
+        return { ok: true };
+      }
       case "inf:sign-ins:keep-going": {
         const [keep] = request as SignInOrderRequest<"inf:sign-ins:keep-going">;
         if (!this.options.accounts.vault.get(keep.accountId))

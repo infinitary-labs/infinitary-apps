@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "daybreak-blue",
+      "kind": "feature",
+      "title": "Choose Daybreak Blue for an approved account",
+      "body": "Daybreak Blue is now an optional setting for Codex accounts and supported direct OpenAI connections. It starts off and affects only the account you choose. Each request needs its own confirmation; if Blue is refused or not confirmed, the operation stops rather than silently changing programs or accounts. Account details keep your saved choice separate from the latest request’s result.",
+      "area": "subscriptions",
+      "picture": {
+        "dark": "daybreak-blue-dark.webp",
+        "light": "daybreak-blue-light.webp",
+        "alt": "Daybreak Blue account details showing the saved choice separately from the latest request"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

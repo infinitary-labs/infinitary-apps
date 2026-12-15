@@ -194,6 +194,7 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
       FENCED_READER,
     );
   return placedSpecSchema.parse({
+    ...(spec.daybreakRetry ? { daybreakRetry: spec.daybreakRetry } : {}),
     binding: {
       backend,
       ...(spec.binding.accountId ? { accountId: spec.binding.accountId } : {}),

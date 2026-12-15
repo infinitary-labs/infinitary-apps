@@ -65,6 +65,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | crew's browser (a task's own browser) | navegador da tripulação | |
 | crewmate | tripulante | Masculine by default ("o tripulante"). |
 | custom API | API personalizada | Feminine: "uma API personalizada". |
+| Daybreak Blue | Daybreak Blue | OpenAI’s named access program; keep its product spelling. |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | Cartões de decisão / Me perguntar / Recomendar padrões / Decidir automaticamente | |
 | decision record | registro de decisões | What Contribution sends; "anonimizados" for redacted. |
 | default (a card question's option a skip sends) | padrão | The option a skipped card question sends. |

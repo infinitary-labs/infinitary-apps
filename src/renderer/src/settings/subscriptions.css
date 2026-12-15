@@ -164,6 +164,7 @@
    account's name, as the row's own facts read. Only a failed check takes a
    warning color. */
 .fm-subs-model-check,
+.fm-subs-daybreak,
 .fm-subs-panel {
   padding-inline: calc(var(--space-4) + 6px + 14px + 112px + 14px) var(--space-4);
 }
@@ -176,6 +177,7 @@
   overflow-wrap: anywhere;
 }
 
+.fm-subs-daybreak,
 .fm-subs-panel {
   padding-block: 2px 14px;
 }
@@ -373,6 +375,7 @@ button.fm-subs-stop:hover {
    the provider name joins the label ("Codex · Personal"). */
 @container (max-width: 640px) {
   .fm-subs-model-check,
+  .fm-subs-daybreak,
   .fm-subs-panel {
     padding-inline-start: calc(var(--space-4) + 6px + 14px);
   }

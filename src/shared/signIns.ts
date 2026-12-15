@@ -478,11 +478,15 @@ export const signInOrders = {
     response: okSchema,
   },
   /**
-   * Turns one of that computer's own accounts' Keep going on credits switch
-   * on or off (docs/quota.md), saved only there, from the contract change
-   * `computer-keep-going`. Only the account id and the switch cross; its
-   * rows reach the home as that computer's sign-ins, whole.
+   * Only the account id and choice cross; its owning computer checks and saves
+   * the policy. An older computer is refused before this order is sent.
    */
+  "inf:sign-ins:daybreak": {
+    effect: "change",
+    request: z.tuple([z.object({ accountId: z.string().min(1).max(256), on: z.boolean() })]),
+    response: okSchema,
+  },
+  /** Keep going on credits is saved only on the computer that owns the account. */
   "inf:sign-ins:keep-going": {
     effect: "change",
     request: z.tuple([z.object({ accountId: z.string().min(1).max(256), on: z.boolean() })]),
@@ -757,6 +761,8 @@ export const deviceSignInsSchema = z.object({
    * means it does not, so those items stay dim.
    */
   accountSettings: z.boolean().optional(),
+  /** This computer honors the per-account Daybreak Blue policy (`daybreak-blue`). */
+  daybreak: z.boolean().optional(),
   /**
    * It uses its own Codex accounts' saved resets there (the contract change
    * `use-saved-reset`). Absent means it does not, so the item is not offered.

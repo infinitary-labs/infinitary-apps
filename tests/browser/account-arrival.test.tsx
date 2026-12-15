@@ -77,6 +77,7 @@ function recorded() {
     setEnabled: done,
     pin: done,
     keepGoing: done,
+    daybreak: done,
     remove: done,
     savedReset: () => {},
     savedResets: () => {},

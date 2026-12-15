@@ -71,6 +71,7 @@ export type Placed = {
   adoptingSince: number | undefined;
   /** Opens asked there and not yet answered. */
   asking: number;
+  daybreakRecovered?: string;
   /** A cleanup of words from outside under way there, which an open waits for. */
   cleaning: Promise<void> | undefined;
   /**

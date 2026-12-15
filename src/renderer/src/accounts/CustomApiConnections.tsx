@@ -4,8 +4,11 @@ import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
-import { Badge, Button, StatusDot } from "../design";
+import { Badge, Button, StatusDot, Switch } from "../design";
 import { BudgetLine, BudgetSheet, openBudgetSheet, useBudgetSheet } from "../settings/BudgetSheet";
+import { DaybreakDetails } from "../settings/DaybreakDetails";
+import { daybreakItem } from "../settings/daybreakSetting";
+import { SettingRow } from "../settings/settingRows";
 import { SpendLine } from "./AccountSpend";
 import { CustomAllowance, CustomReaderTag } from "./CustomAllowance";
 import { CustomReasoningStatus } from "./CustomReasoningStatus";
@@ -97,6 +100,8 @@ export function CustomConnection({
   onSaved,
   onSetEnabled,
   pauseOff,
+  onDaybreak,
+  daybreakOff,
   useOn,
   disconnect,
   firstmate,
@@ -128,6 +133,8 @@ export function CustomConnection({
   onSetEnabled: (enabled: boolean) => void;
   /** Why Pause is off while that computer's Infinitary cannot take it yet. */
   pauseOff?: string;
+  onDaybreak?: (enabled: boolean) => void;
+  daybreakOff?: string;
   /** Its Use on as that computer said it, and how to change it (docs/subscriptions-tab.md, "Use on"). */
   useOn?: { current: readonly string[] | undefined; offer: UseOnOffer };
   disconnect: { warning: string; label: string; run: () => void };
@@ -150,6 +157,16 @@ export function CustomConnection({
   const budgetOpen = useBudgetSheet((state) => state.open === view.accountId);
   const home = useFirstMatePlace();
   const accountId = view.accountId ?? "";
+  const daybreak =
+    account && onDaybreak
+      ? daybreakItem(
+          account,
+          () => onDaybreak(account.daybreak?.enabled !== true),
+          place?.who ?? home.This,
+          daybreakOff,
+          { api: view.protocol, url: view.baseUrl },
+        )
+      : null;
   const checked = view.models.length > 0 && view.models.every((model) => model.checked);
   const running = view.enabled && !held;
   const ready = running && checked;
@@ -262,6 +279,29 @@ export function CustomConnection({
           </Button>
         </span>
       </div>
+      {daybreak && (
+        <SettingRow
+          id="daybreak-blue"
+          title={daybreak.label}
+          description={daybreak.detail}
+          below={
+            account?.daybreak && (
+              <div style={{ flexBasis: "100%", minWidth: 0, marginBlockStart: "var(--space-2)" }}>
+                <DaybreakDetails account={account} />
+              </div>
+            )
+          }
+          control={
+            <Switch
+              aria-label={daybreak.label}
+              checked={daybreak.checked}
+              off={daybreak.disabled}
+              note={daybreak.disabled ? daybreak.detail : undefined}
+              onChange={() => daybreak.onSelect?.()}
+            />
+          }
+        />
+      )}
       {budgetOpen && offersBudget && budget && (
         <BudgetSheet
           account={{
@@ -407,6 +447,8 @@ export function ComputerCustomConnection({
   onDisconnect,
   onSetEnabled,
   pauseOff,
+  onDaybreak,
+  daybreakOff,
   useOn,
 }: {
   view: CustomApiView;
@@ -421,6 +463,8 @@ export function ComputerCustomConnection({
   onDisconnect: (accountId: string) => Promise<unknown>;
   onSetEnabled: (accountId: string, enabled: boolean) => Promise<unknown>;
   pauseOff?: string;
+  onDaybreak?: (accountId: string, enabled: boolean) => Promise<unknown>;
+  daybreakOff?: string;
   /** Its Use on as that computer said it, and how to change it (docs/subscriptions-tab.md, "Use on"). */
   useOn?: { current: readonly string[] | undefined; offer: UseOnOffer };
 }) {
@@ -476,6 +520,15 @@ export function ComputerCustomConnection({
         void onSetEnabled(accountId, enabled).catch(failed(m.accountsCustomApiChangeFailed()));
       }}
       {...(pauseOff ? { pauseOff } : {})}
+      {...(onDaybreak
+        ? {
+            onDaybreak: (enabled: boolean) => {
+              setError("");
+              void onDaybreak(accountId, enabled).catch(failed(m.settingsSaveFailed()));
+            },
+          }
+        : {})}
+      {...(daybreakOff ? { daybreakOff } : {})}
       {...(useOn ? { useOn } : {})}
       disconnect={{
         warning: m.accountsCustomApiDisconnectRemote({ who: place.who, here: HERE.This }),
@@ -643,6 +696,13 @@ export function CustomApiAccountsSection() {
                 .then(refresh)
                 .catch(failed(m.accountsCustomApiChangeFailed()))
             }
+            onDaybreak={(enabled) => {
+              setError("");
+              void window.infinitary.accounts
+                .setDaybreakBlue(accountId, enabled)
+                .then(refresh)
+                .catch(failed(m.settingsSaveFailed()));
+            }}
             disconnect={{
               warning: m.accountsCustomApiDisconnectWarning(),
               label: m.accountsCustomApiStopAndDisconnect(),

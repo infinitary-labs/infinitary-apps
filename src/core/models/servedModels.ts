@@ -23,8 +23,14 @@
  */
 
 import type { CrewSpeed } from "@shared/crewSpeed";
+import type { DaybreakDiscovery, DaybreakPrograms } from "@shared/daybreak";
 
-export type ServedModel = { id: string; name?: string; speeds?: CrewSpeed[] };
+export type ServedModel = {
+  id: string;
+  name?: string;
+  speeds?: CrewSpeed[];
+  daybreak?: DaybreakPrograms;
+};
 
 /** Metadata older than the daily catalog pass is not speed entitlement. */
 const SPEED_FRESH_MS = 24 * 60 * 60 * 1000;
@@ -84,6 +90,8 @@ export const CATALOG_READ_CEILING_MS = 120_000;
 export class ServedModels {
   private readonly latest = new Map<string, { models: ServedModel[]; at: number }>();
   private readonly speedMetadata = new Map<string, { models: ServedModel[]; at: number }>();
+  private readonly daybreakMetadata = new Map<string, { models: ServedModel[]; at: number }>();
+  private readonly daybreakFailures = new Map<string, number>();
   private readonly inFlight = new Map<string, Promise<CatalogReadSettled>>();
   private readonly logged = new Map<string, string>();
   private readonly announced = new Map<string, string>();
@@ -172,10 +180,32 @@ export class ServedModels {
       : undefined;
   }
 
+  /** Failed reads retain dated provenance, never revive it as current access evidence. */
+  daybreakReadings(accountId: string): DaybreakDiscovery[] {
+    const reading = this.daybreakMetadata.get(accountId);
+    if (!reading) return [];
+    const failedAt = this.daybreakFailures.get(accountId);
+    return reading.models.map((model) => ({
+      accountId,
+      modelId: model.id,
+      readAt: reading.at,
+      ...(model.daybreak ?? { state: "absent" as const }),
+      ...(model.daybreak?.programs ? { programs: [...model.daybreak.programs] } : {}),
+      stale: failedAt !== undefined || this.now() - reading.at >= SPEED_FRESH_MS,
+      ...(failedAt !== undefined ? { state: "failed" as const, failedAt } : {}),
+    }));
+  }
+
+  daybreakFailedAt(accountId: string): number | undefined {
+    return this.daybreakFailures.get(accountId);
+  }
+
   /** Drop what is known about an account (it was removed). */
   forget(accountId: string): void {
     this.latest.delete(accountId);
     this.speedMetadata.delete(accountId);
+    this.daybreakMetadata.delete(accountId);
+    this.daybreakFailures.delete(accountId);
     this.logged.delete(accountId);
     this.announced.delete(accountId);
     this.tried.delete(accountId);
@@ -222,6 +252,10 @@ export class ServedModels {
       return "failed";
     }
     this.speedMetadata.set(account.accountId, { models, at: this.now() });
+    if (account.providerId === "openai-codex") {
+      this.daybreakMetadata.set(account.accountId, { models, at: this.now() });
+      this.daybreakFailures.delete(account.accountId);
+    }
     const verdict = this.options.accept?.(account, models) ?? { ok: true };
     if (!verdict.ok) {
       this.fail(account, "unrecognised", verdict.detail, true);
@@ -273,7 +307,11 @@ export class ServedModels {
     detail?: string,
     listingOnly = false,
   ): void {
-    if (!listingOnly) this.speedMetadata.delete(account.accountId);
+    if (!listingOnly) {
+      this.speedMetadata.delete(account.accountId);
+      if (account.providerId === "openai-codex")
+        this.daybreakFailures.set(account.accountId, this.now());
+    }
     this.failures.set(account.accountId, reason);
     // The shipped catalog serves again: a stale read must never outlive a
     // failed one, and the failure itself says nothing about any model.
@@ -302,6 +340,14 @@ function dedupe(models: readonly ServedModel[]): ServedModel[] {
       id,
       ...(model.name?.trim() ? { name: cleanName(model.name) } : {}),
       ...(model.speeds ? { speeds: model.speeds } : {}),
+      ...(model.daybreak
+        ? {
+            daybreak: {
+              ...model.daybreak,
+              ...(model.daybreak.programs ? { programs: [...model.daybreak.programs] } : {}),
+            },
+          }
+        : {}),
     });
   }
   return out;

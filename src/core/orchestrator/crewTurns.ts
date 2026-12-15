@@ -3,6 +3,7 @@ import { fileSizeWords } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
 import type { TurnImage } from "@shared/cards";
 import { isRepairAssessment } from "@shared/checkRepair";
+import { daybreakFailureText } from "@shared/daybreakWords";
 import { reportSummary } from "@shared/feed";
 import { englishOf, said, saidLine } from "@shared/i18n/said";
 import {
@@ -19,7 +20,7 @@ import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir } from "../paths";
 import { NotOpenThere, UseOnRefusal } from "../placed/crewMachines";
 import { localYesRefusalOf } from "../policy/localYes";
-import { LOCAL_MACHINE_ID, StoppedBeforeStartError } from "../session/session";
+import { LOCAL_MACHINE_ID, type ModelSession, StoppedBeforeStartError } from "../session/session";
 import { type InboxRow, STUCK_REFUSAL_LIMIT } from "../storage/inboxStore";
 import { verifyHandoverFiles } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
@@ -222,6 +223,7 @@ export class CrewTurns {
     images: TurnImage[] | undefined,
     options: { announce?: boolean; rows?: readonly InboxRow[]; lead?: string },
   ): Promise<void> {
+    if (this.core.options.inbox.daybreakHold(task.id)) return;
     // Use on (docs/subscriptions-tab.md) now leaves the project out of this account, or the crew's
     // approval mode its backend (`approvalLeftOut`): no turn; its rows go back unspent and the
     // lane's reopen binds an allowed account or model, or waits (`openResumed`).
@@ -295,6 +297,7 @@ export class CrewTurns {
         servesDirections(task.heldAssignment, task.session?.sessionId, current.text, foldsHeard)
           ? current.text
           : undefined;
+      this.core.options.inbox.assertDaybreakOpen(task.id);
       // A limit saved while the review refreshed counts too: nothing is handed over yet.
       if (boundLeftOut(this.core, task.id, task.accountId)) throw new UseOnRefusal(task.id);
       task.servedAssignment = assignment;
@@ -422,6 +425,8 @@ export class CrewTurns {
       if (!task.turn.pause) this.core.restarts.recordRestartOutcome(task.id, "stopped", message);
       if (task.turn.closing) {
         this.core.sessions.finish(task, "cancelled");
+      } else if (this.core.options.inbox.daybreakHold(task.id)) {
+        this.turnComplete(task);
       } else if (task.turn.takeStop()) {
         this.turnComplete(task, { interrupted: true });
       } else if (task.turn.pause) {
@@ -817,10 +822,11 @@ export class CrewTurns {
         placement.snapshot.orderId,
         "ended",
       );
-    // A turn the app stopped for its computer's update ends as a pause
-    // (`pauseForUpdate`): whatever cut it there is the update, never the
-    // provider, so it fails nothing and wakes nobody.
-    const paused = task.turn.takePause();
+    const daybreak = this.core.options.inbox.daybreakHold(task.id);
+    // A typed policy failure survives an overlapping update pause; only a pause
+    // without that failure may carry its input on automatically.
+    const pause = task.turn.takePause();
+    const paused = daybreak ? undefined : pause;
     // Another computer's update cut the turn there, or this one's own
     // stopped it before its model took it: its words go again. A turn this
     // computer's own update stopped safely kept what it read.
@@ -831,7 +837,7 @@ export class CrewTurns {
         : paused.unstarted === true);
     // A stop or crash of the computer that ran the turn cut it, as the
     // home's own quit does: no provider failed it, and it reported nothing.
-    const cut = !paused && task.lastTurnCut === true;
+    const cut = !daybreak && !paused && task.lastTurnCut === true;
     const unexpected = cut && task.lastTurnUnexpected === true;
     task.lastTurnCut = undefined;
     task.lastTurnUnexpected = undefined;
@@ -839,8 +845,12 @@ export class CrewTurns {
     // ends under the lane's turns (docs/inbox.md, "A turn the app stops under twice").
     if (!cut && !cutByUpdate) this.core.options.inbox.answered(task.id);
     let crashHeld = false;
-    const providerError = paused || cut ? undefined : task.lastTurnError;
-    let cutOff = paused ? undefined : task.lastTurnCutOff;
+    const providerError = daybreak
+      ? daybreakFailureText(daybreak.failure.failure)
+      : paused || cut
+        ? undefined
+        : task.lastTurnError;
+    let cutOff = daybreak || paused ? undefined : task.lastTurnCutOff;
     // A turn the model's context limit failed is no outage: the same
     // conversation fails the same way however long the retry waits, and
     // every retry appends its rows to it again. The first one continues in
@@ -848,16 +858,20 @@ export class CrewTurns {
     // that fresh conversation, is the first mate's to act on, and whatever
     // wakes the task next opens another fresh conversation rather than
     // failing in this one again (`contextSpent`).
-    const overflowed = providerError !== undefined && task.lastTurnContextOverflow === true;
-    const tooLong = providerError !== undefined ? task.lastTurnTooLong : undefined;
+    const overflowed =
+      !daybreak && providerError !== undefined && task.lastTurnContextOverflow === true;
+    const tooLong = !daybreak && providerError !== undefined ? task.lastTurnTooLong : undefined;
     // The words the stuck count compares a refusal by: the backend's typed
     // refusal of the conversation, whose words name a fresh message each
     // time, else a request refused as malformed, read from its words.
-    const modelRefused = providerError !== undefined ? task.lastTurnRefused : undefined;
-    const bypassWithheld = providerError !== undefined ? task.lastTurnBypassWithheld : undefined;
-    const serverReason = providerError !== undefined ? task.lastTurnServerReason : undefined;
+    const modelRefused =
+      !daybreak && providerError !== undefined ? task.lastTurnRefused : undefined;
+    const bypassWithheld =
+      !daybreak && providerError !== undefined ? task.lastTurnBypassWithheld : undefined;
+    const serverReason =
+      !daybreak && providerError !== undefined ? task.lastTurnServerReason : undefined;
     const refusal =
-      providerError === undefined
+      daybreak || providerError === undefined
         ? undefined
         : turnRefusalWords(providerError, { refused: modelRefused, bypassWithheld, serverReason });
     task.lastTurnError = undefined;
@@ -943,6 +957,7 @@ export class CrewTurns {
     // captain's to fix, so it spends the ladder as any refusal does. Every
     // other cut-off class keeps the provider-failure path for now.
     const signInFailure =
+      !daybreak &&
       providerError !== undefined &&
       isSignInFailure(task.session?.controlProfile, providerError, cutOff);
     const outage = this.core.options.inbox.outage(task.id);
@@ -968,10 +983,10 @@ export class CrewTurns {
     // provider failure counts, never a sign-in, a cut-off or a full
     // conversation, each of which has its own way back.
     let released: { failures: number; refusals: number } | undefined;
-    // Only the honest retry below keeps a row held; every other end lets it go.
-    if (recoverContext || overflowed || !providerError || signInFailure || tooLong)
+    // Daybreak's durable hold already returned the input, and never uses generic retry accounting.
+    if (daybreak || recoverContext || overflowed || !providerError || signInFailure || tooLong)
       this.held.release(task.id, inFlight);
-    if (inFlight.length > 0) {
+    if (!daybreak && inFlight.length > 0) {
       if (recoverContext) {
         // Its words never reached a conversation that goes on: they go
         // again, due now, as the fresh conversation's first turn - all but
@@ -1034,6 +1049,7 @@ export class CrewTurns {
     // timeline. A failed turn that carried no guidance has no retry, so it
     // is reported as it always was.
     const retrying =
+      !daybreak &&
       providerError !== undefined &&
       !signInFailure &&
       !tooLong &&
@@ -1061,6 +1077,7 @@ export class CrewTurns {
     const account = this.core.ladder.accountOf(task.id);
     if (account && !providerError && !paused && !cut) this.accountRefusals.answered(account);
     const accountRefusal =
+      !daybreak &&
       account &&
       providerError !== undefined &&
       !signInFailure &&
@@ -1334,6 +1351,8 @@ export class CrewTurns {
     const deliver = () => this.deliverPendingToTask(task, { announce: true });
     if (settleWaited || this.core.options.tasks.get(task.id)?.pendingSettle) {
       // The settle's own outcome speaks for this boundary.
+    } else if (this.core.options.inbox.daybreakHold(task.id)) {
+      // A policy stop cannot be cleared by a queued move, context recovery or another message.
     } else if (recoverContext) {
       void this.renewals.recoverContext(task);
     } else if (this.core.options.tasks.get(task.id)?.shape?.model_switch) {
@@ -1372,6 +1391,22 @@ export class CrewTurns {
   /** The crash holds the boot found, each told to the first mate once (`CrewRenewals.tellCrashHolds`). */
   tellCrashHolds(): void {
     this.renewals.tellCrashHolds();
+  }
+
+  retainDaybreakSession(taskId: string, session: ModelSession): void {
+    this.renewals.retainDaybreakSession(taskId, session);
+  }
+
+  presentDaybreakFailure(taskId: string): void {
+    this.renewals.presentDaybreakFailure(taskId);
+  }
+
+  restoreDaybreakHolds(): void {
+    this.renewals.restoreDaybreakHolds();
+  }
+
+  retryDaybreak(taskId: string, requestId: string | undefined): void {
+    this.renewals.retryDaybreak(taskId, requestId);
   }
 
   unstick(

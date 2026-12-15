@@ -41,6 +41,8 @@ export function customApiStream(
             cost: model.cost,
             reasoning: options?.reasoning,
             sessionId: options?.sessionId,
+            onPayload: options?.onPayload,
+            onProviderStreamEvent: options?.onProviderStreamEvent,
           },
           options?.signal,
           (event) => stream.push(event),

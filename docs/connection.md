@@ -185,6 +185,9 @@ The line goes to the home's console as `[connection] phone catch-up: ...`; `onCa
 ## Requests
 
 A device asks with `invoke` (`id`, `channel`, `args`) and gets one `result` per `id`, either `ok: true` with the answer or `ok: false` with the reason, in whatever order the answers finish.
+A refusal may also carry `errorDetails`: only an `ErrorWithDetails` opts into sending that value; arbitrary error properties stay on their own computer.
+The connection preserves these facts without interpreting them, and the receiving feature validates their shape before acting on them.
+An older side ignores the optional details; a feature that needs them must require its named contract change before execution.
 `args` leaves off empty arguments at its end (`invokeArgs` in `src/shared/connection.ts`), since JSON would write each as null and a request's optional last argument refuses null.
 An empty argument before a given one still goes as null, so a request that can have one reads null there as absent, as `inf:task:run` does for a panel's move with no review.
 

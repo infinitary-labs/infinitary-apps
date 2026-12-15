@@ -916,6 +916,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
             ? invoke("inf:accounts:keep-going", accountId, on, deviceId)
             : invoke("inf:accounts:keep-going", accountId, on),
         ),
+      setDaybreakBlue: (accountId, on, deviceId) =>
+        readableRequest("inf:accounts:daybreak", () =>
+          deviceId
+            ? invoke("inf:accounts:daybreak", accountId, on, deviceId)
+            : invoke("inf:accounts:daybreak", accountId, on),
+        ),
       setAllowanceReader: (accountId, command, deviceId) =>
         readableRequest("inf:accounts:allowance-reader", () =>
           deviceId

@@ -145,6 +145,10 @@ export function createAccountStore(
   const vault = AccountVault.create(paths, {
     ...vaultOptions,
     pi,
+    daybreakDiscovery: (accountId) => ({
+      readings: served?.daybreakReadings(accountId) ?? [],
+      failedAt: served?.daybreakFailedAt(accountId),
+    }),
     modelsForAccount: ({ accountId, providerId }) => {
       const read = served?.read(accountId);
       if (read)

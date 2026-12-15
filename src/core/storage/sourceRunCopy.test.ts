@@ -1,6 +1,7 @@
 import {
   copyFileSync,
   existsSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
   rmSync,
@@ -45,6 +46,25 @@ describe("the copy a run from source keeps before it opens the person's record",
       copy.close();
     }
     // A later start keeps no new copy over the first.
+    expect(keepRecordBeforeSourceRun(dir, copyFileSync)).toBeNull();
+  });
+
+  // The Daybreak policy's format boundary needs a recoverable pre-policy account registry too.
+  it("keeps account metadata and the old marker before a non-database format upgrade", () => {
+    const dir = installedFolder();
+    writeFileSync(join(dir, "saved-data-format.json"), '{"schemaVersion":1,"revision":1}');
+    mkdirSync(join(dir, "accounts"));
+    const registry = JSON.stringify({ version: 1, accounts: [], pins: {} });
+    writeFileSync(join(dir, "accounts", "registry.json"), registry);
+    expect(formatChangeDue(dir)).toBe(true);
+    const kept = keepRecordBeforeSourceRun(dir, copyFileSync) as string;
+    expect(readFileSync(join(kept, "accounts", "registry.json"), "utf8")).toBe(registry);
+    expect(JSON.parse(readFileSync(join(kept, "saved-data-format.json"), "utf8"))).toEqual({
+      schemaVersion: 1,
+      revision: 1,
+    });
+    recordPersistedFormat(dir);
+    expect(formatChangeDue(dir)).toBe(false);
     expect(keepRecordBeforeSourceRun(dir, copyFileSync)).toBeNull();
   });
 

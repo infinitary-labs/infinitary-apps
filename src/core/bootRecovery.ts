@@ -74,7 +74,7 @@ export function recoverAtBoot(options: {
   supervisor: Pick<CrewSupervisor, "reconcileCutOffs"> & {
     costLimits: Pick<CostLimits, "clearClosed">;
     watch: Pick<CrewWatch, "announceCarryOn" | "sweepInbox" | "reconcileIdle">;
-    turns: Pick<CrewTurns, "tellCrashHolds">;
+    turns: Pick<CrewTurns, "tellCrashHolds" | "restoreDaybreakHolds">;
   };
   inbox: Pick<InboxStore, "allFor" | "reassign">;
   now: () => number;
@@ -100,6 +100,7 @@ export function recoverAtBoot(options: {
   // A lane the last run's unexpected end held carries nothing on: the
   // first mate hears it, once per hold (docs/inbox.md, "A turn the app
   // stops under twice").
+  supervisor.turns.restoreDaybreakHolds();
   supervisor.turns.tellCrashHolds();
   void supervisor.watch.sweepInbox(now());
   // The idle reconciler's boot sweep (docs/report-sort.md): a record the

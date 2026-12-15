@@ -129,6 +129,26 @@ private struct PhoneAccountRow: View {
                 Text(signIn).font(PhoneFont.callout).foregroundStyle(PhoneTheme.text)
                     .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("intelligence-sign-in-\(row.id)")
             }
+            if let daybreak = row.daybreak {
+                DisclosureGroup {
+                    VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+                        Text(daybreak.choice).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                        ForEach(daybreak.facts, id: \.label) { fact in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(fact.label).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                                Text(fact.value).font(PhoneFont.data).foregroundStyle(PhoneTheme.text)
+                            }
+                        }
+                        Text(daybreak.outcome).font(PhoneFont.callout)
+                            .foregroundStyle(daybreak.failed ? PhoneTheme.warning : PhoneTheme.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } label: {
+                    Text(daybreak.label).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                }
+                .tint(PhoneTheme.muted).accessibilityIdentifier("intelligence-daybreak-\(row.id)")
+            }
         }
     }
 

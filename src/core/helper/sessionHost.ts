@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { UseOnLeftOut } from "@shared/accountUseOn";
-import type { CrewApproval } from "@shared/approvalMode";
 import { crewSpeedSchema } from "@shared/crewSpeed";
+import { type DaybreakRetry, daybreakHoldSchema, matchesDaybreakRetry } from "@shared/daybreak";
+import { DaybreakBlocked, daybreakFailureText } from "@shared/daybreakWords";
 import { HOME } from "@shared/deviceNames";
-import type { HookRun } from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
 import { invokeContract, type WorkInvokeChannel } from "@shared/ipc";
 import { NO_POLICY } from "@shared/managedPolicy";
@@ -69,14 +69,10 @@ import {
 } from "../session/conversationRules";
 import { followCompletions } from "../session/followCompletions";
 import { OpenReads } from "../session/openReads";
-import type { PersonalVersion } from "../session/personalSet";
 import {
   LOCAL_MACHINE_ID,
   type ModelSession,
-  type SessionBackend,
-  type SessionCompaction,
   type SessionEvent,
-  type SessionRenewal,
   type SessionSpec,
   StoppedBeforeStartError,
 } from "../session/session";
@@ -92,7 +88,8 @@ import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
 import { SecretUsesThere } from "./secretUses";
 import type { SessionHostOptions } from "./sessionHostOptions";
-import { messageOf, type OutboxTask, SessionHostOutbox } from "./sessionHostOutbox";
+import { messageOf, SessionHostOutbox } from "./sessionHostOutbox";
+import type { Held } from "./sessionHostState";
 import { recordName, rewriteSessionRecords } from "./sessionRecordFiles";
 import { refuseSessionOpen, refuseSessionPrompt } from "./sessionRefusals";
 import {
@@ -160,73 +157,6 @@ const SECRET_ASK_HOW = contractChange("secret-ask-how");
 const SECRET_ASK_STATUS = contractChange("secret-ask-status");
 /** A home that hands a bring's kept keys to its program here (`secret-bring-uses-elsewhere.md`). */
 const SECRET_BRING_USES_ELSEWHERE = contractChange("secret-bring-uses-elsewhere");
-
-type Held = OutboxTask & {
-  session: ModelSession | null;
-  /** Reopening the home’s side can enable the policy without interrupting this conversation. */
-  speed: boolean;
-  /**
-   * The home's summary rule: its open's, then the newest a prompt carried,
-   * read at each prompt so a changed Settings choice applies at the next
-   * message (`summary-point.md`); unset keeps the app's own rule.
-   */
-  compaction?: SessionCompaction | undefined;
-  /** The crew's approval mode and review rules the home sent with the open (`crew-approval.md`). */
-  approval?: CrewApproval | undefined;
-  /** The task's turned-on hooks: its open's, then the newest a prompt carried (`personal-hooks.md`). */
-  hooks?: HookRun[] | undefined;
-  backend: SessionBackend | null;
-  /** The version of the home's personal set the open conversation read, when it read one. */
-  personal?: PersonalVersion | undefined;
-  /** Lets the version folder the open conversation reads go once it ends (`PersonalCopy.forHome`). */
-  releasePersonal?: (() => void) | undefined;
-  /** The last Pi shell count sent, so another task's job does not repeat it. */
-  jobs: number | undefined;
-  /** The job that count last named, so a change of its longest-running job is sent too. */
-  jobId: string | undefined;
-  /** The app's own reads the open conversation has open, which the home's quiet check may answer (INF-2603). */
-  readonly openReads: OpenReads;
-  /**
-   * Aborted by the home's stop order (`inf:session:abort`), then replaced: it
-   * ends every request of this task's tool callbacks and commands still
-   * waiting on the home, so an answer that never comes cannot hold an
-   * interrupt (INF-7527).
-   */
-  waits: AbortController;
-  /** The account of this computer's own the open conversation is bound to, if it is one. */
-  account: string | undefined;
-  project?: string | null; // Its newest open's, kept on a reattach (`heldAccountLeavesOut`).
-  /** The session the open conversation started over from, until a turn of it finishes (`PlacedState.renewal`). */
-  renewal: SessionRenewal | undefined;
-  /** The renewal a conversation let go of for the home to open again carries into that open (`holdReopen`). */
-  heldRenewal?: SessionRenewal;
-  opening: Promise<void> | null;
-  unsubscribe: (() => Promise<void>) | null;
-  readonly orders: Map<string, unknown>;
-  /** Orders run one at a time per task. */
-  chain: Promise<unknown>;
-  /** Settles once the prompt's turn running here has ended and its end is written. */
-  turnOver: Promise<void> | undefined;
-  settledPrompt?: { orderId: string; unread: boolean };
-  /** The working copy's orders being done now, by id: one asked again waits for the same. */
-  copying: Map<string, Promise<unknown>>;
-  /** The tool names, instructions and commands this conversation was opened with. */
-  opened:
-    | {
-        tools: readonly string[];
-        instructions: string;
-        sourceContext: string;
-        browser: boolean;
-        integrations: boolean;
-        load: boolean;
-        stops: boolean;
-        files: boolean;
-        secrets: boolean;
-      }
-    | undefined;
-  /** What the home opened the open conversation with, so a pass that rewrites its files opens it again. */
-  spec: PlacedSpec | undefined;
-};
 
 /**
  * An open that failed leaving no new conversation here, once any it began
@@ -534,14 +464,20 @@ export class SessionHost {
       }
       held.orders.delete(fields.orderId);
     }
+    if (channel === "inf:session:prompt" || channel === "inf:session:steer")
+      this.assertDaybreakOpen(held);
     let answer: unknown;
     switch (channel) {
       case "inf:session:open": {
         const [open] = request as WorkOrderRequest<"inf:session:open">;
         try {
-          const state = await this.open(held, open.spec);
+          const state = open.spec.daybreakRetry
+            ? await this.retryDaybreak(held, open.spec)
+            : await this.open(held, open.spec);
           return state ? { state } : { needsOpen: true };
         } catch (caught) {
+          if (caught instanceof NothingOpened && caught.cause instanceof DaybreakBlocked)
+            throw caught.cause;
           // One that left no new conversation here says so, when asked, so
           // the home may pass its model over (`open-not-opened.md`).
           if (open.spec.notOpened && caught instanceof NothingOpened)
@@ -703,6 +639,9 @@ export class SessionHost {
         const account = held.account ?? held.state.account;
         return {
           task,
+          ...(held.state.daybreakHold
+            ? { daybreakHold: daybreakHoldSchema.parse(held.state.daybreakHold) }
+            : {}),
           open: state !== undefined,
           closed: held.state.closed,
           ...(held.state.running
@@ -734,6 +673,7 @@ export class SessionHost {
     spec: PlacedSpec,
     reattach = spec.reattach === true,
   ): Promise<PlacedState | undefined> {
+    this.assertDaybreakOpen(held, spec.daybreakRetry);
     if (held.state.closed)
       throw new Error("This task's conversation was closed here, so it opens no more.");
     if (
@@ -752,6 +692,7 @@ export class SessionHost {
     if (held.opening) await held.opening;
     held.project = spec.binding.project;
     const excluded = await heldAccountLeavesOut(this.options.accounts, held);
+    this.assertDaybreakOpen(held, spec.daybreakRetry);
     const moved = () => excluded || this.contractMoved(held, spec, sourceFacts, !reattach);
     if (held.session) {
       // An idle conversation whose named tools, instructions or model
@@ -787,7 +728,10 @@ export class SessionHost {
       const ownPolicy = () => this.options.policy?.() ?? NO_POLICY;
       const own = ownPolicy();
       refuseSessionOpen(spec, held.approval, own, this.options.homeChanges?.());
+      this.assertDaybreakOpen(held, spec.daybreakRetry);
       const binding = await this.options.bind(spec.binding, spec.model);
+      if (spec.daybreakRetry && binding.accountId !== spec.binding.accountId)
+        throw new Error("Daybreak recovery cannot switch the failed request's account.");
       const factory = this.options.factories[binding.backend];
       if (!factory) throw new Error(`This computer holds no ${binding.backend} conversations.`);
       if (this.options.copies && !this.options.copies.has(held.task))
@@ -967,6 +911,7 @@ export class SessionHost {
       };
       let session: ModelSession;
       try {
+        this.assertDaybreakOpen(held, spec.daybreakRetry);
         session = await factory.open(sessionSpec);
       } catch (caught) {
         personal?.release();
@@ -978,6 +923,7 @@ export class SessionHost {
         if (this.stopped) throw new Error("This computer is stopping.");
         held.session = session;
         held.releasePersonal = personal?.release;
+        this.assertDaybreakOpen(held, spec.daybreakRetry);
         held.opened = {
           tools: spec.tools,
           instructions: spec.instructions,
@@ -989,7 +935,8 @@ export class SessionHost {
           files: spec.files === true,
           secrets: spec.secrets === true,
         };
-        held.spec = spec;
+        const { daybreakRetry: _retry, ...keptSpec } = spec;
+        held.spec = keptSpec;
         held.personal = personal?.held;
         held.backend = binding.backend;
         held.account = this.options.accounts?.of(binding);
@@ -1012,10 +959,24 @@ export class SessionHost {
             // A cut-off is a fact about the account that served the turn: this
             // computer's own, kept in its own store and never the home's.
             if (event.type === "turn_failed") {
-              if (held.state.running) {
-                held.state = { ...held.state, running: { ...held.state.running, failure: event } };
-                this.outbox.writeOut(held);
+              if (held.state.daybreakHold) return;
+              if (event.daybreakFailure) {
+                const hold = daybreakHoldSchema.parse({
+                  failure: event.daybreakFailure,
+                  sessionId: session.sessionId,
+                  heldAt: this.now(),
+                });
+                held.state = { ...held.state, daybreakHold: hold };
+                event = {
+                  type: "turn_failed",
+                  taskId: held.task,
+                  error: daybreakFailureText(hold.failure.failure),
+                  daybreakFailure: hold.failure,
+                };
               }
+              if (held.state.running)
+                held.state = { ...held.state, running: { ...held.state.running, failure: event } };
+              this.outbox.writeOut(held);
               if (event.cutOff && held.account)
                 this.options.accounts?.noteCutOff(held.account, event.cutOff);
             }
@@ -1189,20 +1150,70 @@ export class SessionHost {
   private async releaseConversation(held: Held): Promise<void> {
     await held.unsubscribe?.();
     held.unsubscribe = null;
-    // A carried-on turn the home was told of ends with the session, after
-    // this stopped listening: the home hears that end from here.
     this.interruptContinuation(held);
     const session = held.session;
+    if (session) {
+      this.jobEnds.clientEnded(held.task);
+      session.dispose();
+      // A failed producer stays reachable until closure is confirmed; a rejected
+      // close cannot turn the next explicit Retry into an attachment without teardown.
+      if (held.state.daybreakHold) await session.closed();
+      else await session.closed().catch(() => undefined);
+    }
     held.session = null;
     held.opened = undefined;
     held.renewal = undefined;
     held.backend = null;
-    if (!session) return;
-    this.jobEnds.clientEnded(held.task);
-    session.dispose();
-    await session.closed().catch(() => undefined);
     held.releasePersonal?.();
     held.releasePersonal = undefined;
+  }
+
+  private assertDaybreakOpen(held: Held, retry?: DaybreakRetry): void {
+    const hold = held.state.daybreakHold;
+    if (hold && !matchesDaybreakRetry(hold, retry)) throw new DaybreakBlocked(hold.failure, hold);
+  }
+
+  private async retryDaybreak(held: Held, spec: PlacedSpec): Promise<PlacedState> {
+    const hold = held.state.daybreakHold ?? held.state.daybreakRecovered;
+    if (!hold || !matchesDaybreakRetry(hold, spec.daybreakRetry))
+      throw new Error("This Daybreak Retry no longer names the held request and conversation.");
+    if (
+      spec.binding.backend !== "pi" ||
+      spec.binding.accountId !== hold.failure.accountId ||
+      spec.model?.provider !== hold.failure.model.provider ||
+      spec.model.id !== hold.failure.model.id
+    )
+      throw new DaybreakBlocked(hold.failure, hold);
+    if (!held.state.daybreakHold && held.session) return this.stateOf(held);
+    if (conversationBusy(this.facts(held))) throw new DaybreakBlocked(hold.failure, hold);
+    held.state = { ...held.state, daybreakHold: hold };
+    this.outbox.writeOut(held);
+    const retained = await this.options.tasks.readWrittenState(held.task);
+    if (!retained.daybreakHold || !matchesDaybreakRetry(retained.daybreakHold, spec.daybreakRetry))
+      throw new Error("The Daybreak hold could not be retained before attachment.");
+    await this.releaseConversation(held);
+    // Old failure events must reach the home before it releases its own hold.
+    await this.outbox.flushed(held);
+    if (held.refused) throw new DaybreakBlocked(hold.failure, hold);
+    await this.open(held, { ...spec, reattach: false }, false);
+    try {
+      const { daybreakHold: _hold, ...state } = held.state;
+      held.state = { ...state, daybreakRecovered: hold };
+      this.outbox.writeOut(held);
+      const written = await this.options.tasks.readWrittenState(held.task);
+      if (
+        written.daybreakHold ||
+        !written.daybreakRecovered ||
+        !matchesDaybreakRetry(written.daybreakRecovered, spec.daybreakRetry)
+      )
+        throw new Error("The recovered Daybreak conversation could not be saved.");
+      return this.stateOf(held);
+    } catch (caught) {
+      held.state = { ...held.state, daybreakHold: hold };
+      this.outbox.writeOut(held);
+      await this.releaseConversation(held);
+      throw caught;
+    }
   }
 
   private prompt(
@@ -1212,11 +1223,13 @@ export class SessionHost {
     images: WorkOrderRequest<"inf:session:prompt">[0]["images"],
     leftOut = false,
   ): { turn: number } {
+    this.assertDaybreakOpen(held);
     const session = this.conversation(held);
     if (held.state.running) throw new Error("A turn is already running here.");
     const turn = held.state.turn + 1;
+    const { daybreakRecovered: _recovered, ...state } = held.state;
     held.state = {
-      ...held.state,
+      ...state,
       turn,
       running: { turn, orderId },
     };
@@ -1263,6 +1276,11 @@ export class SessionHost {
     // Closed, or this computer stopped, first: that turn already ended.
     const running = held.state.running;
     if (running?.turn !== turn || !held.session) return;
+    if (held.state.daybreakHold) {
+      outcome = "failed";
+      error = daybreakFailureText(held.state.daybreakHold.failure.failure);
+      unstarted = undefined;
+    }
     const undelivered = held.session.takeUndeliveredSteers();
     const unread = promptUnread === true || unstarted === "leftOut";
     held.settledPrompt = { orderId: running.orderId, unread };
@@ -1401,6 +1419,12 @@ export class SessionHost {
       backend: held.backend ?? "pi",
       controlProfile: session.controlProfile,
       streaming: session.isStreaming(),
+      ...(held.state.daybreakHold
+        ? { daybreakHold: daybreakHoldSchema.parse(held.state.daybreakHold) }
+        : {}),
+      ...(held.state.daybreakRecovered
+        ? { daybreakRecovered: daybreakHoldSchema.parse(held.state.daybreakRecovered) }
+        : {}),
       ...(resume ? { resume } : {}),
       ...(record ? { record } : {}),
       ...(model ? { model } : {}),

@@ -242,6 +242,8 @@ export const hostEffectSchema = z.object({
   kind: z.literal("host"),
   op: z.enum(HOST_OPS),
   arg: z.string().optional(),
+  /** A task Retry may release only the Daybreak failure shown on its host-authored card. */
+  daybreakRequestId: z.string().optional(),
 });
 export type HostEffect = z.infer<typeof hostEffectSchema>;
 

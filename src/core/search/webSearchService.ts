@@ -1,3 +1,4 @@
+import type { DaybreakRequestFailure } from "@shared/daybreak";
 import type { FmUsage } from "@shared/events";
 import type { BackendId } from "@shared/providers";
 import {
@@ -14,6 +15,7 @@ import {
   type WebSearchRow,
 } from "@shared/webSearch";
 import { type WebSource, webSearchAnswer } from "../pi/codexSearch";
+import type { ToolOutput } from "../session/tools";
 
 /**
  * The app's routed `web_search` (docs/web-search.md): each search reads the
@@ -37,6 +39,8 @@ export type RowSearchOutcome = {
   searched: boolean;
   sources: WebSource[];
   failure?: string;
+  daybreakFailure?: DaybreakRequestFailure;
+  partialText?: string;
   /** The row's service said it is limited for now (Exa Free's rate limit, a service's quota). */
   limited?: true;
   /** The added service refused the person's key. */
@@ -74,7 +78,19 @@ export type WebSearchServiceOptions = {
   now?: () => number;
 };
 
-export type WebSearchAnswer = { text: string; isError: boolean; source?: WebSearchRow };
+export type WebSearchAnswer = {
+  text: string;
+  isError: boolean;
+  source?: WebSearchRow;
+  daybreakFailure?: DaybreakRequestFailure;
+};
+
+/** Keep the policy stop beside the text across the runtime-neutral tool boundary. */
+export function webSearchToolAnswer(answer: WebSearchAnswer): string | ToolOutput {
+  return answer.daybreakFailure
+    ? { text: answer.text, isError: true, details: { daybreakFailure: answer.daybreakFailure } }
+    : answer.text;
+}
 
 export class WebSearchService {
   constructor(private readonly options: WebSearchServiceOptions) {}
@@ -122,6 +138,22 @@ export class WebSearchService {
           usage: outcome.usage,
         });
       const name = WEB_SEARCH_SOURCE_NAMES[row];
+      if (outcome.daybreakFailure)
+        return {
+          ...webSearchAnswer(
+            query,
+            {
+              searched: outcome.searched,
+              sources: outcome.sources,
+              daybreakFailure: outcome.daybreakFailure,
+              partialText: outcome.partialText,
+            },
+            (this.options.now ?? Date.now)(),
+            name,
+          ),
+          source: row,
+          daybreakFailure: outcome.daybreakFailure,
+        };
       if (outcome.sources.length > 0)
         return {
           ...webSearchAnswer(

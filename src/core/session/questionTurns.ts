@@ -1,5 +1,7 @@
 import type { CutOff } from "@shared/authFailure";
 import { isCustomApiProvider } from "@shared/customApi";
+import type { DaybreakRequestFailure } from "@shared/daybreak";
+import { DaybreakBlocked } from "@shared/daybreakWords";
 import type { FmUsage } from "@shared/events";
 import { backendForProvider } from "@shared/providers";
 import type { ModelsCatalogView, Slot } from "@shared/quota";
@@ -30,7 +32,12 @@ export type QuestionUsage = {
  */
 export type QuestionTurn = (
   | { text: string; source: string }
-  | { failed: string; source?: string }
+  | {
+      failed: string;
+      source?: string;
+      daybreakFailure?: DaybreakRequestFailure;
+      partialText?: string;
+    }
 ) & { usage?: QuestionUsage; observed?: QuestionUsage[] };
 
 /** What a named model comes to right now: it answers, the walk answers for it, or nothing does. */
@@ -110,8 +117,8 @@ export class QuestionTurns {
 
   /**
    * One bounded turn of the question session: its answer's text, or why
-   * there was none - `no-model`, a bound (`timeout`, `aborted`), `provider`
-   * or `error`. The wall clock and the caller's signal bound the WHOLE
+   * there was none - `no-model`, a bound (`timeout`, `aborted`), `provider`,
+   * `daybreak` or `error`. The wall clock and the caller's signal bound the WHOLE
    * call - creating the session as well as its one turn. A Claude-served
    * session spawns the machine's client and waits out a sign-in in progress
    * before it can answer, so a clock that started only once the session
@@ -143,6 +150,18 @@ export class QuestionTurns {
     const observed: QuestionUsage[] = [];
     let session: ModelSession | undefined;
     let unsubscribe: (() => void) | undefined;
+    let answer = "";
+    let daybreakFailure: DaybreakRequestFailure | undefined;
+    const daybreakResult = (): QuestionTurn | undefined =>
+      daybreakFailure
+        ? {
+            failed: "daybreak",
+            source,
+            daybreakFailure: structuredClone(daybreakFailure),
+            ...(answer ? { partialText: answer } : {}),
+            ...wrap(burned, observed),
+          }
+        : undefined;
     /** Which bound ended the call: our own wall clock, or the caller's. */
     let ended = "";
     let stop!: () => void;
@@ -184,7 +203,6 @@ export class QuestionTurns {
       // Asking before the prompt is the only way to honor a bound without
       // spending the call: an abort() lands on a request not yet made.
       if (ended) return { failed: ended, source };
-      let answer = "";
       let failure = "";
       unsubscribe = session.subscribe((event) => {
         if (event.type === "turn_closed") {
@@ -197,6 +215,10 @@ export class QuestionTurns {
         // this a caller would read an empty answer as an unparseable one and
         // hide a provider outage as a parse miss.
         if (event.type === "turn_failed") {
+          if (event.daybreakFailure) {
+            daybreakFailure ??= structuredClone(event.daybreakFailure);
+            return;
+          }
           failure = "provider";
           // A typed cut-off is a fact on the account that served the call,
           // recorded by whoever observes it (W1 S7).
@@ -219,10 +241,15 @@ export class QuestionTurns {
       // caller past the bound.
       prompting.catch(() => {});
       await Promise.race([prompting, stopped]);
+      const terminal = daybreakResult();
+      if (terminal) return terminal;
       if (ended) return { failed: ended, source, ...wrap(burned, observed) };
       if (failure) return { failed: failure, source, ...wrap(burned, observed) };
       return { text: answer, source, ...wrap(burned, observed) };
     } catch (caught) {
+      if (caught instanceof DaybreakBlocked) daybreakFailure ??= structuredClone(caught.failure);
+      const terminal = daybreakResult();
+      if (terminal) return terminal;
       // Session creation and the prompt itself both land here; the reason is
       // recorded rather than the message, which can carry a provider's prose.
       return {

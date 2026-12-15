@@ -2,6 +2,7 @@ import { z } from "zod";
 import { machineLoginOutcomeSchema } from "./accounts";
 import { sentLineFields } from "./attachments";
 import { CUT_OFF_CLASSES } from "./authFailure";
+import { daybreakRequestFailureSchema } from "./daybreak";
 import { deviceAbilitySchema } from "./deviceAbilities";
 import { deviceKindSchema, foundToolsSchema } from "./devices";
 import { emoteWords, FIRSTMATE_EMOTES } from "./emotes";
@@ -200,6 +201,8 @@ export const turnFailedSchema = z.object({
    * prose only.
    */
   cutOff: cutOffSchema.optional(),
+  /** A policy failure must not take an allowance reroute or context-recovery retry. */
+  daybreakFailure: daybreakRequestFailureSchema.optional(),
   /** The backend exhausted its own context-length recovery. */
   contextOverflow: z.literal(true).optional(),
   /**

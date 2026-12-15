@@ -1,5 +1,6 @@
 import type { AttachmentRef } from "@shared/attachments";
 import { type CutOff, isAuthFailureMessage } from "@shared/authFailure";
+import type { DaybreakRequestFailure } from "@shared/daybreak";
 import type { TurnFailureReason } from "@shared/diagnostics";
 import { isRunawayProviderError } from "@shared/plainProblem";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
@@ -21,6 +22,7 @@ export type FirstmateTurn = {
    */
   failed: boolean;
   contextOverflow: boolean;
+  daybreakFailure?: DaybreakRequestFailure;
   /** The running turn's failure text, for the ask it files. */
   error?: string;
   /** The coarse kind of this turn's first failure, for Diagnostics; never its text. */
@@ -57,6 +59,7 @@ export function beginTurn(turn: FirstmateTurn): void {
   Object.assign(turn, {
     failed: false,
     contextOverflow: false,
+    daybreakFailure: undefined,
     error: undefined,
     failureKind: undefined,
     closingText: undefined,
@@ -82,6 +85,7 @@ export type TurnEnd =
         cutOff: CutOff | undefined;
         pausing: boolean;
         recoverContext: boolean;
+        daybreakFailure?: DaybreakRequestFailure;
       };
     };
 
@@ -98,7 +102,8 @@ export function endedTurn(
       error: turn.error,
       cutOff: turn.cutOff,
       pausing: turn.cutOff !== undefined && turn.pausing,
-      recoverContext: turn.contextOverflow && !recoveryAttempted && !threw,
+      recoverContext: !turn.daybreakFailure && turn.contextOverflow && !recoveryAttempted && !threw,
+      ...(turn.daybreakFailure ? { daybreakFailure: turn.daybreakFailure } : {}),
     },
   };
 }

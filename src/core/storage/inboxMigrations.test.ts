@@ -4,6 +4,7 @@ import {
   appliedVersions,
   columnNames,
   REVERSE_CLOSE_CONTROL_RESTORE,
+  REVERSE_DAYBREAK_HOLDS,
   REVERSE_MIGRATION_45_INBOX,
   REVERSE_MIGRATION_50,
   REVERSE_MIGRATION_57,
@@ -286,11 +287,11 @@ describe("migration 49 (a wake's durable once-identity, the primitives review P3
     expect(inbox.enqueueWake("firstmate", wake, "agent", "t1")).toBeNull();
     expect(inbox.allFor("t1").map((row) => row.text)).toEqual(["keep going"]);
 
-    // Reversible: dropping the table restores the v48 schema. Migration 50
-    // is the head: undoing it comes first.
+    // Reverse the newer fixture tables before comparing the complete v48 shape.
     dropViews(reopened);
     reopened.exec(
-      REVERSE_SCHEDULE_NOTES +
+      REVERSE_DAYBREAK_HOLDS +
+        REVERSE_SCHEDULE_NOTES +
         REVERSE_CLOSE_CONTROL_RESTORE +
         REVERSE_RUNNING_WORK +
         REVERSE_TASK_REFERENCES +

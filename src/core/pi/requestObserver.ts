@@ -8,6 +8,8 @@ import {
   isCustomApiProvider,
 } from "@shared/customApi";
 import { customCacheRetention } from "./customCompaction";
+import { daybreakFailureOf } from "./daybreakRuntime";
+import { DaybreakSession } from "./daybreakSession";
 import type { ObservedRequest } from "./piEvents";
 import { failedOutOfTime, failedTooLarge } from "./summaryLimit";
 import type { ModelRuntime } from "./types";
@@ -78,13 +80,16 @@ const KEPT_REQUESTS = 32;
 export function observeRequests(
   runtime: ModelRuntime,
   customSummaryBudget?: () => number | undefined,
+  daybreak = new DaybreakSession(),
 ): {
   runtime: ModelRuntime;
   requests: readonly ObservedRequest[];
+  daybreak: DaybreakSession;
 } {
   const requests: ObservedRequest[] = [];
   let sent = 0;
   const observe = (...[model, context, options]: Parameters<ModelRuntime["streamSimple"]>) => {
+    daybreak.assertOpen();
     const counts = readsCounts(model.api) ? reportedCounts() : undefined;
     let forwarded = false;
     // Pi's completeSummarization alone requests retention "none"; turns
@@ -107,6 +112,12 @@ export function observeRequests(
     if (requests.length > KEPT_REQUESTS) requests.shift();
     const source = runtime.streamSimple(model, context, {
       ...options,
+      onPayload: async (payload, served) => {
+        daybreak.assertOpen();
+        const changed = await options?.onPayload?.(payload, served);
+        daybreak.assertOpen();
+        return changed;
+      },
       onProviderStreamEvent: async (data, served) => {
         forwarded = true;
         if (counts) readReportedCounts(model.api, data, counts);
@@ -117,6 +128,8 @@ export function observeRequests(
     // Pi's own continuation (a turn's end, a summary's next call) runs.
     void source.result().then(
       (message) => {
+        const failure = daybreakFailureOf(message);
+        if (failure) daybreak.hold(failure);
         request.endedAt = Date.now();
         if (failedOutOfTime(message, request.endedAt - sentAt, options?.timeoutMs))
           request.timedOut = true;
@@ -187,5 +200,5 @@ export function observeRequests(
       return typeof value === "function" ? value.bind(target) : value;
     },
   });
-  return { runtime: wrapped, requests };
+  return { runtime: wrapped, requests, daybreak };
 }

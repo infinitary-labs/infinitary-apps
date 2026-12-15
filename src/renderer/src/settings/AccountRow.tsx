@@ -13,7 +13,7 @@ import type { RowMenuItem } from "../design";
 import { Button, Input, QuotaMicroMeter, RowMenu, StatusDot } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useRestLabel } from "../design/core/restLabel";
-import { useHereAs } from "../devices/useFirstMatePlace";
+import { useFirstMatePlace, useHereAs } from "../devices/useFirstMatePlace";
 import {
   AllowanceReaderSheet,
   type ReaderSheetActions,
@@ -22,6 +22,8 @@ import {
 } from "./AllowanceReaderSheet";
 import { ownFolderSignIn, rowView } from "./accountRows";
 import { BudgetLine, BudgetSheet, budgetItem, useBudgetSheet } from "./BudgetSheet";
+import { DaybreakDetails } from "./DaybreakDetails";
+import { daybreakItem } from "./daybreakSetting";
 import type { ModelCheckLine } from "./modelChecks";
 import { OneActiveStop } from "./OneActiveStop";
 import { type OneActiveSeat, oneActiveCaption, railUnder, saysNotActive } from "./oneActiveGroup";
@@ -223,6 +225,7 @@ export type AccountOff = {
   keepGoing?: string;
   savedReset?: string;
   autoResets?: string;
+  daybreak?: string;
   reader?: string;
 };
 
@@ -256,6 +259,7 @@ export function AccountRow({
   onKeepGoing,
   onUseSavedReset,
   onUseSavedResets,
+  onDaybreak,
   onSetEnabled,
   onDisconnect,
   onSignIn,
@@ -294,6 +298,7 @@ export function AccountRow({
   onUseSavedReset?: () => void;
   /** Turns its Use saved resets on their own switch (docs/quota.md); absent where the row offers none. */
   onUseSavedResets?: () => void;
+  onDaybreak?: () => void;
   onSetEnabled: (enabled: boolean) => void;
   onDisconnect: () => void;
   onSignIn: () => void;
@@ -341,7 +346,7 @@ export function AccountRow({
    * Why an item is dim while the computer the account is on cannot take it
    * yet, saying so in its place: its sign-in, its own settings (Prefer,
    * Paused, Rename), Keep going on credits, a saved reset's use, Use
-   * saved resets on their own and its allowance reader.
+   * saved resets on their own, Daybreak Blue and its allowance reader.
    */
   off?: AccountOff;
   /** A card asking for its sign-in landed on it (`AccountGroup`): it is marked. */
@@ -363,10 +368,12 @@ export function AccountRow({
   const [renameValue, setRenameValue] = useState(account.label);
   const [resetArmed, setResetArmed] = useState(false);
   const [useOnOpen, setUseOnOpen] = useState(false);
+  const [daybreakOpen, setDaybreakOpen] = useState(false);
   useEffect(() => {
     if (renaming) setRenameValue(account.label);
   }, [renaming, account.label]);
   const here = useHereAs();
+  const home = useFirstMatePlace();
   const readerOpen = useReaderSheet((state) => state.open === account.id);
   const readerDraft = useReaderSheet((state) =>
     state.open === account.id ? state.draft : undefined,
@@ -421,12 +428,16 @@ export function AccountRow({
       ? { provider: providerName, ...(seat?.active ? { active: seat.active } : {}) }
       : undefined,
   );
+  const daybreak = onDaybreak
+    ? daybreakItem(account, onDaybreak, place ?? home.This, off.daybreak)
+    : null;
   const items: RowMenuItem[] = accountMenu(
     [
       oneAccount ? null : own.prefer,
       useOn ? menuItemForUseOn(account.useOn, () => setUseOnOpen(true), useOn.off) : null,
       onKeepGoing ? keepGoingItem(account, quotaRow, onKeepGoing, off.keepGoing) : null,
       onUseSavedResets ? autoResetsItem(account, onUseSavedResets, off.autoResets) : null,
+      daybreak,
       own.paused,
     ],
     [
@@ -673,6 +684,14 @@ export function AccountRow({
           />
         </span>
       </div>
+      {daybreak && account.daybreak && (
+        <div
+          className={daybreakOpen ? "fm-subs-panel" : "fm-subs-daybreak"}
+          data-one-active-line={railUnder(seat)}
+        >
+          <DaybreakDetails account={account} onToggle={setDaybreakOpen} />
+        </div>
+      )}
       {modelCheck && (
         <div
           className="fm-subs-model-check"

@@ -7,6 +7,8 @@ import {
   type ClaudeAccessSource,
 } from "@shared/claudeAccess";
 import { NEEDS_REAUTH_CONSEQUENCE, restoreAccountEffect } from "@shared/credentialHealth";
+import type { DaybreakRequestFailure } from "@shared/daybreak";
+import { daybreakFailureText } from "@shared/daybreakWords";
 import { HERE } from "@shared/deviceNames";
 import { deviceForgeSignInBody } from "@shared/deviceSetup";
 import {
@@ -739,13 +741,45 @@ export function firstmateQuietCard(body: string): HostCard {
   );
 }
 
+export function crewDaybreakCardId(taskId: string): string {
+  return `card-task-daybreak-${taskId}`;
+}
+
+export function crewDaybreakFailureCard(
+  task: { id: string; title: string },
+  failure: DaybreakRequestFailure,
+  error?: string,
+): HostCard {
+  return hostCard({
+    id: crewDaybreakCardId(task.id),
+    taskId: task.id,
+    title: task.title,
+    meta: m.daybreakLabel(),
+    body: `<p>${escapeHtml(daybreakFailureText(failure.failure))}</p>${error ? `<p>${escapeHtml(error)}</p>` : ""}`,
+    actions: [
+      {
+        id: `retry-task-${failure.requestId}`,
+        label: m.cardBodyRetry(),
+        variant: "primary",
+        default: true,
+        effect: {
+          kind: "host",
+          op: "continue-task",
+          arg: task.id,
+          daybreakRequestId: failure.requestId,
+        },
+      },
+    ],
+  });
+}
+
 /**
  * The Firstmate failure card (the agent-down set, ruling D6): the turn
  * failed, so the host offers the one way out - Retry, a host effect. A
  * reply under it waits as a message on the first mate's inbox and is
  * answered in the thread once a turn runs.
  */
-export function firstmateFailureCard(body: string): HostCard {
+export function firstmateFailureCard(body: string, daybreakRequestId?: string): HostCard {
   return hostCard({
     id: FIRSTMATE_FAILURE_CARD_ID,
     title: FIRSTMATE_FAILURE_TITLE,
@@ -753,11 +787,16 @@ export function firstmateFailureCard(body: string): HostCard {
     body,
     actions: [
       {
-        id: "retry-firstmate",
+        // A stale Retry action must not acquire a newer failure's identity from the current card.
+        id: daybreakRequestId ? `retry-firstmate-${daybreakRequestId}` : "retry-firstmate",
         label: "Retry",
         variant: "primary",
         default: true,
-        effect: { kind: "host", op: "retry-firstmate" },
+        effect: {
+          kind: "host",
+          op: "retry-firstmate",
+          ...(daybreakRequestId ? { arg: daybreakRequestId } : {}),
+        },
       },
     ],
   });

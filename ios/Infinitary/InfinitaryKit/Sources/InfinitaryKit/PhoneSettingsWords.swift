@@ -69,6 +69,17 @@ public struct PhoneIntelligencePage: Decodable, Sendable, Equatable {
         public let text: String
         public let danger: Bool
     }
+    public struct Daybreak: Decodable, Sendable, Equatable {
+        public struct Fact: Decodable, Sendable, Equatable {
+            public let label: String
+            public let value: String
+        }
+        public let label: String
+        public let choice: String
+        public let outcome: String
+        public let failed: Bool
+        public let facts: [Fact]
+    }
     public struct Row: Decodable, Sendable, Equatable, Identifiable {
         public let id: String
         public let provider: String
@@ -81,6 +92,7 @@ public struct PhoneIntelligencePage: Decodable, Sendable, Equatable {
         public let meters: [Meter]
         public let verdict: Verdict?
         public let state: StateLine?
+        public let daybreak: Daybreak?
         /// Where to sign in, on a row that waits for one.
         public let signIn: String?
         /// Its seat in its provider's one-at-a-time group, absent outside one.

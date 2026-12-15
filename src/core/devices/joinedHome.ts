@@ -11,6 +11,7 @@ import {
   type SteppedDown,
   steppedDownSchema,
 } from "@shared/devices";
+import * as m from "@shared/i18n/messages.generated";
 import { ownColorThemesSchema } from "@shared/ownColorThemes";
 import { type OwnList, ownListSchema } from "@shared/ownList";
 import {
@@ -167,8 +168,9 @@ const lookSchema = z.strictObject({
  */
 export type OwnLook = { appearance: Appearance; layout: Layout; keyboard?: unknown };
 
+export const JOINED_HOME_FORMAT_REVISION = 2;
 const joinedSchema = z.strictObject({
-  version: z.literal(1),
+  version: z.union([z.literal(1), z.literal(JOINED_HOME_FORMAT_REVISION)]),
   // Never with `also`, which `HOME_ADDRESSES_FILE` keeps.
   grant: deviceGrantSchema.omit({ also: true }),
   /** The other Mac's own name, from its welcome; null until it has said it. */
@@ -264,9 +266,23 @@ export class JoinedHome {
     }
     if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
     const version = (value as { version?: unknown }).version;
-    if (typeof version === "number" && Number.isInteger(version) && version > 1) return true;
+    if (
+      typeof version === "number" &&
+      Number.isInteger(version) &&
+      version > JOINED_HOME_FORMAT_REVISION
+    )
+      return true;
     const read = joinedSchema.safeParse(value);
     return !read.success && read.error.issues.every((issue) => issue.code === "unrecognized_keys");
+  }
+
+  /** Old workers must refuse this grant before an account policy they cannot honor is saved. */
+  protectAccountPolicies(): boolean {
+    const joined = this.read();
+    if (!joined) return false;
+    if (joined.version < JOINED_HOME_FORMAT_REVISION)
+      this.writeHome({ ...joined, version: JOINED_HOME_FORMAT_REVISION });
+    return true;
   }
 
   /** The home's other addresses this grant keeps; none when unread, unreadable or another grant's. */
@@ -297,7 +313,8 @@ export class JoinedHome {
    * write of the name could fail and leave the grant nameless.
    */
   join(grant: DeviceGrant, joinedAt: number, name: string | null = null): Joined {
-    const joined: Joined = { version: 1, grant, name, joinedAt };
+    if (this.savedByNewer()) throw new Error(m.devicesWorkSavedByNewer());
+    const joined: Joined = { version: this.read()?.version ?? 1, grant, name, joinedAt };
     this.writeHome(joined);
     rmSync(join(this.dir, LEFT_FILE), { force: true });
     rmSync(join(this.dir, OWN_LIST_JOINED_FILE), { force: true });

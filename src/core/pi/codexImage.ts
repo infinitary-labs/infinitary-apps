@@ -286,7 +286,7 @@ export async function runCodexImage(
 }
 
 function endFailure(end: HostedRunEnd): ImageFailure | undefined {
-  if ("error" in end) return failureOfWords(end.error);
+  if (end.error !== undefined) return failureOfWords(end.error);
   if (!("stopped" in end)) return undefined;
   return end.stopped === "timeout" ? "timeout" : "stopped";
 }

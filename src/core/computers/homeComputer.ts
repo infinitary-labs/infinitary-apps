@@ -288,6 +288,10 @@ async function setHere(options: HomeComputerOptions, change: AccountChange): Pro
       vault.setPin(change.providerId, change.accountId);
       if (isOneActiveProvider(change.providerId)) modelsChanged(upkeep);
       return;
+    case "daybreak":
+      await vault.setDaybreakBlue(change.accountId, change.on);
+      modelsChanged(upkeep);
+      return;
     case "keep-going":
       options.homeQuota.setKeepGoingOnCredits(change.accountId, change.on);
       return;

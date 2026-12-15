@@ -48,6 +48,8 @@ source:
     "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
+  "#daybreak-blue":
+    "1fb2df389022e7a4"
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -429,3 +431,17 @@ Nahe der eigenen Grenze eines Modells fasst eine Unterhaltung etwas vor ihrem Pu
 Eine niedrigere Zahl kostet weniger; eine höhere behält mehr von der Unterhaltung vollständig.
 Wenn die gewählte Zahl ein Modell über einen Punkt hinauslaufen lässt, ab dem seine Anfragen mehr kosten, nennt die Zeile dieses Modell und den Punkt.
 Eine schon offene Unterhaltung folgt einer Änderung bei ihrer nächsten Nachricht, auch auf deinen anderen Computern; eine Unterhaltung mit Claude folgt ihr, wenn sie das nächste Mal startet.
+
+## Daybreak Blue {#daybreak-blue}
+
+Öffne das Menü eines Codex-Kontos unter **Einstellungen → Intelligenz** und schalte **Daybreak Blue** nur ein, wenn OpenAI dieses Konto dafür freigeschaltet hat.
+Es ist standardmäßig aus und gilt nur für dieses Konto auf diesem Computer.
+Direkte Verbindungen zur OpenAI Responses API bieten es ebenfalls an; ihre Organisation oder ihr Projekt braucht eine eigene Freigabe, getrennt vom Codex-Abonnement.
+Ein Modellname oder ein angebotenes Programm belegt keinen Zugriff.
+Jede geeignete Anfrage, einschließlich begleitender Zusammenfassungen und Suchen mit demselben Konto, verwendet die beim Start gespeicherte Auswahl.
+Ausschalten ändert keine bereits laufende Anfrage.
+Öffne **Daybreak-Blue-Details**, um die gespeicherte Auswahl sowie die angeforderte, gesendete und bestätigte Auswahl der letzten Anfrage zu sehen.
+Lehnt der Anbieter Blue ab, meldet er ein anderes Programm oder bestätigt er keines, stoppt dieser Vorgang, statt unbemerkt Programme oder Konten zu wechseln.
+Prüfe die Einstellung und versuche es über die Fehlerkarte erneut, wenn dies angeboten wird; die Auswahl allein setzt angehaltene Arbeit nicht fort.
+Ein Computer, der diese Auswahl nicht durchsetzen kann, braucht vor ihrer Verwendung ein Update.
+Andere Anbieter und protokollkompatible Gateways erhalten das Daybreak-Feld nicht.

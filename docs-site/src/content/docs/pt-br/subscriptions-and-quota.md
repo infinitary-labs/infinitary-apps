@@ -48,6 +48,8 @@ source:
     "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
+  "#daybreak-blue":
+    "1fb2df389022e7a4"
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -429,3 +431,17 @@ Perto do limite do próprio modelo, uma conversa resume um pouco antes do seu po
 Um número menor custa menos; um maior mantém mais da conversa inteira.
 Quando o número que você escolhe deixa um modelo passar de um ponto em que as solicitações dele custam mais, a linha nomeia esse modelo e esse ponto.
 Uma conversa já aberta segue uma mudança na próxima mensagem, também nos seus outros computadores; uma conversa com o Claude segue quando começa de novo.
+
+## Daybreak Blue {#daybreak-blue}
+
+Abra o menu de uma conta do Codex em **Ajustes → Inteligência** e ative **Daybreak Blue** somente se a OpenAI tiver aprovado essa conta para usá-lo.
+Ele vem desativado e afeta apenas essa conta nesse computador.
+Conexões diretas à API Responses da OpenAI também oferecem a opção; a organização ou o projeto precisa de aprovação própria, separada da assinatura do Codex.
+O nome de um modelo ou um programa anunciado não comprova acesso.
+Cada solicitação compatível, incluindo resumos de apoio e pesquisas com a mesma conta, usa a escolha salva quando começa.
+Desativar não altera uma solicitação já em andamento.
+Expanda **Detalhes do Daybreak Blue** para ver a escolha salva e o que a solicitação mais recente pediu, enviou e recebeu como confirmação.
+Se o provedor recusar Blue, informar outro programa ou não confirmar, essa operação para em vez de trocar de programa ou conta sem avisar.
+Confira o ajuste e tente novamente pelo cartão de falha quando essa opção aparecer; mudar apenas a escolha não retoma o trabalho parado.
+Um computador que não consegue respeitar essa escolha precisa de atualização antes de usá-la.
+Outros provedores e gateways compatíveis com o protocolo não recebem o campo Daybreak.

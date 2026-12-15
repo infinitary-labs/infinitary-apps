@@ -2,6 +2,7 @@ import type { CrewApproval } from "@shared/approvalMode";
 import type { ShellAuditBody } from "@shared/auditEvents";
 import type { CutOff } from "@shared/authFailure";
 import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
+import type { DaybreakRetry } from "@shared/daybreak";
 import type { FmEvent } from "@shared/events";
 import type { Reasoning } from "@shared/reasoning";
 import type { SourceIdentity } from "@shared/selfSource";
@@ -224,6 +225,7 @@ export type TaskShell = { env: Readonly<Record<string, string>>; path: readonly 
 export type SessionCompaction = { maxContextTokens?: number; belowPriceStep?: true };
 
 export type SessionSpec = {
+  daybreakRetry?: DaybreakRetry;
   homeSource?: SourceIdentity;
   /**
    * The machine the session runs on (D-11): "local" for this Mac, or a

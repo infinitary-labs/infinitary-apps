@@ -444,6 +444,8 @@ const resultFrameSchemas = [
     error: z.string(),
     /** The order waits for, or was refused by, the person at the computer that answered (`local-yes`). */
     refusal: localYesRefusalSchema.optional(),
+    /** Explicit refusal facts, interpreted by the caller rather than the transport. */
+    errorDetails: z.unknown().optional(),
   }),
 ] as const;
 

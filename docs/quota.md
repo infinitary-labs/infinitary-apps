@@ -2,6 +2,7 @@
 
 How quota is read, renewed, reported and derived.
 The account broker and credential health are `docs/architecture.md` §16.
+Daybreak Blue is a separate account policy and request-confirmation rule, never an allowance or entitlement reading (`docs/daybreak.md`).
 
 ## Notes
 

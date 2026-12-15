@@ -48,6 +48,8 @@ source:
     "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
+  "#daybreak-blue":
+    "1fb2df389022e7a4"
 title: Gói đăng ký và hạn mức
 description: Cách thêm các gói đăng ký AI của bạn, xem hạn mức gói của bạn còn lại bao nhiêu, và thủy thủ đoàn làm gì khi hết hạn mức.
 ---
@@ -429,3 +431,17 @@ Khi gần chạm giới hạn riêng của mô hình, cuộc trò chuyện tóm 
 Con số thấp hơn tốn ít chi phí hơn; con số cao hơn giữ được nhiều phần của cuộc trò chuyện ở dạng đầy đủ hơn.
 Khi con số bạn chọn để một mô hình chạy quá một ngưỡng mà ở đó yêu cầu của nó tốn nhiều chi phí hơn, hàng sẽ nêu tên mô hình đó và ngưỡng đó.
 Một cuộc trò chuyện đang mở sẽ áp dụng thay đổi ở tin nhắn tiếp theo, kể cả trên các máy tính khác của bạn; một cuộc trò chuyện với Claude áp dụng thay đổi khi nó bắt đầu lần tới.
+
+## Daybreak Blue {#daybreak-blue}
+
+Mở menu của tài khoản Codex trong **Cài đặt → Trí tuệ** và chỉ bật **Daybreak Blue** nếu OpenAI đã chấp thuận cho tài khoản đó sử dụng.
+Mặc định tính năng này tắt và chỉ áp dụng cho tài khoản đó trên máy tính đó.
+Kết nối trực tiếp đến OpenAI Responses API cũng có tùy chọn này; tổ chức hoặc dự án của kết nối cần được chấp thuận riêng, tách biệt với gói đăng ký Codex.
+Tên mô hình hoặc chương trình được quảng bá không chứng minh quyền truy cập.
+Mỗi yêu cầu được hỗ trợ, kể cả tóm tắt hỗ trợ và tìm kiếm bằng cùng tài khoản, dùng lựa chọn đã lưu khi bắt đầu.
+Tắt tùy chọn không thay đổi yêu cầu đang chạy.
+Mở rộng **Chi tiết Daybreak Blue** để xem lựa chọn đã lưu và yêu cầu gần nhất đã yêu cầu, gửi và nhận xác nhận gì.
+Nếu nhà cung cấp từ chối Blue, báo chương trình khác hoặc không xác nhận, thao tác đó dừng thay vì âm thầm đổi chương trình hay tài khoản.
+Kiểm tra cài đặt rồi thử lại từ thẻ báo lỗi khi có tùy chọn; chỉ đổi lựa chọn sẽ không tiếp tục công việc đã dừng.
+Máy tính không thể tuân theo lựa chọn này cần được cập nhật trước khi sử dụng.
+Các nhà cung cấp khác và cổng tương thích giao thức không nhận trường Daybreak.

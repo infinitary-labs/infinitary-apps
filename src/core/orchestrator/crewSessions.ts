@@ -43,6 +43,7 @@ import type { CrewCore } from "./crewCore";
 import { foldRecoveryText, foldTold, heardFold } from "./crewFolds";
 import { CrewHandover } from "./crewHandover";
 import { crewHostedTools } from "./crewHostedTools";
+import { CrewResumes } from "./crewResumes";
 import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
 import {
   type CrewmateRestart,
@@ -58,7 +59,7 @@ import { customConnectionGone } from "./customConnection";
 import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
 import { keptOn, reopenedOn } from "./reopenedOn";
-import { noteOpenedAt, openOnLane } from "./repairConversations";
+import { noteOpenedAt } from "./repairConversations";
 import { restBuilder } from "./restingBuilder";
 import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
@@ -96,8 +97,7 @@ function distinctFrom(token: string | undefined, from: string): boolean {
 export const IDLE_CLIENT_MS = 5 * 60 * 1000;
 
 export class CrewSessions {
-  /** Each task's conversation opening here now (`resumeTask`), which a plain resume joins. */
-  private readonly resuming = new Map<string, Promise<TaskRuntime>>();
+  private readonly resumes: CrewResumes;
   private crewmateSeq = 0;
   /** Sessions let go of mid-turn, each until it is gone (`releaseSession`). */
   private readonly releasing = new Set<Promise<void>>();
@@ -113,6 +113,9 @@ export class CrewSessions {
 
   constructor(private readonly core: CrewCore) {
     this.handover = new CrewHandover(core, this);
+    this.resumes = new CrewResumes(core, (taskId, move, restart, requestId) =>
+      this.openResumed(taskId, move, restart, false, requestId),
+    );
   }
 
   /** The next crewmate's name: its number counts every crewmate opened since the app started. */
@@ -638,37 +641,13 @@ export class CrewSessions {
     return provider && isProviderOff(provider) ? provider : undefined;
   }
 
-  /**
-   * Reopen the session of an idle task left by a previous process, or of one
-   * moving to another provider (`move`, INF-849): on the move's model and
-   * account in the same working copy, resuming the same conversation when the
-   * new backend can. With `restart`, a new conversation opens, told why and
-   * where the earlier one is (docs/helper.md, "Moving a started task"). One
-   * crewmate per task (INF-2556): a plain resume joins an open under way, or
-   * returns the crewmate holding the conversation, since a computer that runs
-   * work can ask for it (`adoptPlaced`) before answering a move's or a wake's
-   * open, and two wakes after a restart each ask. A move or a restart waits
-   * for an open under way, whose crewmate it let go (`openResumed`). A switch
-   * to another model a quit kept from its turn's end runs first, opening the
-   * conversation itself (docs/task-record.md).
-   */
-  resumeTask(taskId: string, move?: MoveTarget, restart?: CrewmateRestart): Promise<TaskRuntime> {
-    const replaces = move !== undefined || restart !== undefined;
-    const opening = this.resuming.get(taskId);
-    if (opening && !replaces) return opening;
-    const live = this.core.tasks.get(taskId);
-    if (!opening && !replaces && live?.session && !live.turn.closing) return Promise.resolve(live);
-    const ran = replaces || live ? undefined : this.core.moves.switchBeforeOpen(taskId);
-    if (ran) return ran.then(() => this.core.tasks.get(taskId) ?? this.resumeTask(taskId));
-    const open = () =>
-      openOnLane(this.core, taskId, { move, restart }, (m, r) => this.openResumed(taskId, m, r));
-    const resuming = opening ? opening.then(open, open) : open();
-    this.resuming.set(taskId, resuming);
-    const opened = () => {
-      if (this.resuming.get(taskId) === resuming) this.resuming.delete(taskId);
-    };
-    resuming.then(opened, opened);
-    return resuming;
+  resumeTask(
+    taskId: string,
+    move?: MoveTarget,
+    restart?: CrewmateRestart,
+    daybreakRequestId?: string,
+  ): Promise<TaskRuntime> {
+    return this.resumes.resumeTask(taskId, move, restart, daybreakRequestId);
   }
 
   private async openResumed(
@@ -677,7 +656,9 @@ export class CrewSessions {
     restart?: CrewmateRestart,
     /** The computer answered that it holds no conversation to reattach to. */
     known = false,
+    daybreakRequestId?: string,
   ): Promise<TaskRuntime> {
+    this.resumes.checkDaybreakAdmission(taskId, daybreakRequestId);
     const record = this.core.options.tasks.get(taskId);
     if (!record) throw new Error(`Unknown task "${taskId}".`);
     // One crewmate per task: one still here is never opened over (INF-2556).
@@ -750,6 +731,7 @@ export class CrewSessions {
     // One holding a conversation this Mac refused opens anew instead.
     const refusedThere = this.core.moves.refusedThere(record.id);
     const reattaching =
+      daybreakRequestId === undefined &&
       !known &&
       !move &&
       !fresh &&
@@ -759,14 +741,16 @@ export class CrewSessions {
     // An older computer's open may reattach to a conversation open there,
     // or open it again on the model it had: a removed model waits instead.
     const attach =
+      daybreakRequestId === undefined &&
       !known &&
       !reattaching &&
       !refusedThere &&
       machine !== LOCAL_MACHINE_ID &&
       !fresh &&
       this.core.options.machines?.conversationOpen?.(machine, record.id) === true;
+    // Retry authorizes the recorded conversation, not a replacement account or repair lane.
     const routedAgain =
-      move || reattaching
+      move || reattaching || daybreakRequestId !== undefined
         ? undefined
         : await this.core.moves.routeAgainIfLeft(record.id, { machine, ownMove: moving, attach });
     if (routedAgain === "wait") {
@@ -802,7 +786,11 @@ export class CrewSessions {
     // (`AccountSelector.reselectForResume`), for a kept level's own model
     // (`keptOn`); no account of this Mac's is chosen for a task there.
     const local = machine === LOCAL_MACHINE_ID;
-    const ranOn = local ? record.accountId : this.accountThere(machine, record.id);
+    const retryHold =
+      daybreakRequestId === undefined ? undefined : this.core.options.inbox.daybreakHold(taskId);
+    const ranOn =
+      retryHold?.failure.accountId ??
+      (local ? record.accountId : this.accountThere(machine, record.id));
     const kept = keptOn(this.core, record)?.model;
     const resumedOn = kept ? offeringKey(kept) : (chosen ?? record.model ?? undefined);
     // That computer is asked what it holds when it has said nothing since
@@ -814,7 +802,7 @@ export class CrewSessions {
       (await this.core.options.machines?.signInsOf(machine).catch(() => null)) == null;
     const selecting = target
       ? { ...(target.accountId ? { accountId: target.accountId } : {}), changed: false }
-      : (local && custom) || unsaid
+      : daybreakRequestId !== undefined || (local && custom) || unsaid
         ? { ...(ranOn ? { accountId: ranOn } : {}), changed: false }
         : (this.core.options.accounts?.reselectForResume(
             record.id,
@@ -904,11 +892,20 @@ export class CrewSessions {
     this.core.tasks.set(record.id, task);
     let session: ModelSession;
     try {
+      this.resumes.checkDaybreakAdmission(taskId, daybreakRequestId);
       session = await this.openCrewmate(
         task,
         {
           taskId: record.id,
           machineId: machine,
+          ...(retryHold
+            ? {
+                daybreakRetry: {
+                  requestId: retryHold.failure.requestId,
+                  sessionId: retryHold.sessionId,
+                },
+              }
+            : {}),
           cwd,
           ...(fresh || move?.fresh ? {} : { resumeToken: record.sessionFile }),
           ...(restarting || move?.fresh ? { fresh: true } : {}),
@@ -941,14 +938,14 @@ export class CrewSessions {
         this.core.updates.waitForUpdate(record.id, behind);
       // Nothing is held there: a new conversation opens, routed first.
       if (reattaching && caught instanceof NeedsNewConversation)
-        return this.openResumed(taskId, move, restart, true);
+        return this.openResumed(taskId, move, restart, true, daybreakRequestId);
       // A routed open that surely opened nothing - it failed here, or its
       // computer answered that it left nothing new there - passes that model
       // and account over, and routes among the rest with no delivery spent.
       const nothing = machine === LOCAL_MACHINE_ID || caught instanceof NothingOpenedThere;
       if (rerouted && !superseded() && nothing) {
         rerouted.passOver();
-        return this.openResumed(taskId, move, restart, known);
+        return this.openResumed(taskId, move, restart, known, daybreakRequestId);
       }
       if (superseded()) throw caught;
       // One on a model it keeps gives its work back unspent all the same.
@@ -976,6 +973,7 @@ export class CrewSessions {
     };
     let verdict: "committed" | "stale" | "again" | "elsewhere";
     try {
+      this.resumes.checkDaybreakAdmission(taskId, daybreakRequestId);
       if (
         creation &&
         machine !== LOCAL_MACHINE_ID &&
@@ -1007,8 +1005,9 @@ export class CrewSessions {
         // where it opened still holds that model, or the task names it: one
         // that left every level while it opened is let go, and the task
         // routes again. One reattached to, live there, is kept as it is.
-        verdict = "again";
+        verdict = daybreakRequestId === undefined ? "again" : "stale";
       } else verdict = "committed";
+      this.resumes.checkDaybreakAdmission(taskId, daybreakRequestId);
     } catch (caught) {
       // A check that could not finish accepted nothing: no words went.
       refuse();
@@ -1019,7 +1018,8 @@ export class CrewSessions {
     }
     if (verdict !== "committed") {
       refuse();
-      if (verdict === "again") return this.openResumed(taskId, move, restart, known);
+      if (verdict === "again")
+        return this.openResumed(taskId, move, restart, known, daybreakRequestId);
       if (verdict === "elsewhere") {
         throw new NotAcceptedError(
           "This task's conversation opened on another model or conversation than it asked, so it takes no words.",
@@ -1428,6 +1428,7 @@ export class CrewSessions {
   /** The session goes; a turn it is still settling is owed to the usage ledger (`releaseSession`). */
   private disposeSession(runtime: TaskRuntime, ended = false): void {
     const session = runtime.session;
+    if (session) this.core.turns.retainDaybreakSession(runtime.id, session);
     // A copy replaced by an update waits for every client to be gone, so
     // each conversation is written down before the new copy reads it.
     if (session?.isStreaming() || (session && this.core.updates.savedHere())) {

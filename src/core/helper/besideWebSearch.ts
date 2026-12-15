@@ -10,8 +10,14 @@ import {
 } from "@shared/webSearch";
 import type { PlacedSpec } from "@shared/work";
 import { webSearchRows } from "../search/webSearchRows";
-import { type RowSearch, type WebSearchCaller, WebSearchService } from "../search/webSearchService";
+import {
+  type RowSearch,
+  type WebSearchCaller,
+  WebSearchService,
+  webSearchToolAnswer,
+} from "../search/webSearchService";
 import type { SessionBinding, SessionFactory } from "../session/session";
+import type { ToolOutput } from "../session/tools";
 
 /**
  * The routed `web_search` of a crewmate on this computer, run here beside it
@@ -59,7 +65,7 @@ export function besideWebSearch(
   caller: WebSearchCaller,
   /** The task's project, for this computer's accounts' Use on; null for none. */
   project: string | null | undefined,
-): (input: { query: string }, signal?: AbortSignal) => Promise<string> {
+): (input: { query: string }, signal?: AbortSignal) => Promise<string | ToolOutput> {
   return async (input, signal) => {
     let models: HomeSearchChoice["models"] = {};
     const choice = async (): Promise<WebSearchChoice> => {
@@ -125,7 +131,7 @@ export function besideWebSearch(
         );
       },
     });
-    return (await service.search(caller, input.query, signal)).text;
+    return webSearchToolAnswer(await service.search(caller, input.query, signal));
   };
 }
 
@@ -159,7 +165,7 @@ export function conversationWebSearch(input: {
   project: string | null | undefined;
   providerSearch: PlacedSpec["providerSearch"];
 }): {
-  onWebSearch?: (input: { query: string }, signal?: AbortSignal) => Promise<string>;
+  onWebSearch?: (input: { query: string }, signal?: AbortSignal) => Promise<string | ToolOutput>;
   providerSearch?: false | (() => Promise<boolean>);
 } {
   // The home's list, read before each search and each row run here and

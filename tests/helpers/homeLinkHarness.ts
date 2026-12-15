@@ -124,6 +124,8 @@ export async function home(
     removalGraceMs?: number;
     /** The contract version its welcome says, as a home on an older major says its own. */
     protocolVersion?: string;
+    /** Preserves the real request and role boundary when the core refuses a call. */
+    wrapDispatch?: (dispatch: CoreDispatch) => CoreDispatch;
   } = {},
 ) {
   const core = standInCore();
@@ -142,6 +144,7 @@ export async function home(
   const listen = async () => {
     connection = startConnection({
       ...core,
+      dispatch: options.wrapDispatch?.(core.dispatch) ?? core.dispatch,
       devices: pairing,
       port,
       name: () => "MacBook Pro",

@@ -1,5 +1,7 @@
 import { parse } from "node:path";
 import type { AssistantMessage, Usage } from "@earendil-works/pi-ai";
+import type { DaybreakRequestFailure } from "@shared/daybreak";
+import { DaybreakBlocked } from "@shared/daybreakWords";
 import type { ModelSession, SessionFactory, SessionImage, SessionSpec } from "../session/session";
 import type { ModelRuntime } from "./types";
 
@@ -140,10 +142,11 @@ export function hostedToolSpec(
  * once running), past its time, or with the words a failed turn or a throw
  * gave, read only to pick fixed words.
  */
-export type HostedRunEnd =
+export type HostedRunEnd = (
   | { stopped: "before" | "during" | "timeout" }
   | { error: string }
-  | Record<string, never>;
+  | { stopped?: never; error?: never }
+) & { daybreakFailure?: DaybreakRequestFailure };
 
 /** Opens the session, asks its one prompt and waits for every reply; never throws. */
 export async function runHostedTool(
@@ -157,6 +160,11 @@ export async function runHostedTool(
   if (signal?.aborted) return { stopped: "before" };
   let session: ModelSession | undefined;
   let failed: string | undefined;
+  let daybreakFailure: DaybreakRequestFailure | undefined;
+  const outcome = (end: HostedRunEnd): HostedRunEnd => ({
+    ...end,
+    ...(daybreakFailure ? { daybreakFailure } : {}),
+  });
   let ended: "during" | "timeout" | undefined;
   const stop = (reason: "during" | "timeout") => {
     ended ??= reason;
@@ -167,17 +175,21 @@ export async function runHostedTool(
   const timer = setTimeout(() => stop("timeout"), timeoutMs);
   try {
     session = await open(spec);
-    if (ended) return { stopped: ended };
+    if (ended) return outcome({ stopped: ended });
     session.subscribe((event) => {
-      if (event.type === "turn_failed") failed ??= event.error;
+      if (event.type === "turn_failed") {
+        failed ??= event.error;
+        daybreakFailure ??= event.daybreakFailure;
+      }
     });
     await session.prompt(prompt.text, prompt.images);
     await Promise.all(capture.replies);
-    if (ended) return { stopped: ended };
-    return failed !== undefined ? { error: failed } : {};
+    if (ended) return outcome({ stopped: ended });
+    return outcome(failed !== undefined ? { error: failed } : {});
   } catch (caught) {
-    if (ended) return { stopped: ended };
-    return { error: caught instanceof Error ? caught.message : String(caught) };
+    if (caught instanceof DaybreakBlocked) daybreakFailure ??= caught.failure;
+    if (ended) return outcome({ stopped: ended });
+    return outcome({ error: caught instanceof Error ? caught.message : String(caught) });
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", onAbort);

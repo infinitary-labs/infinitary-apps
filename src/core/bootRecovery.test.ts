@@ -9,7 +9,8 @@ import { FIRSTMATE_RECIPIENT, InboxStore, SUPERVISION_RECIPIENT } from "./storag
  * Boot recovery (src/core/bootRecovery.ts), held at the unit layer when the
  * app wiring was split into its owners (INF-2625's plan): the one line a
  * stranded job that wakes nobody gets (WI-13), owned here word for word, and
- * the order boot says and sweeps what the last launch left.
+ * the order boot says and sweeps what the last launch left. The accepted
+ * Daybreak specification requires restoring recovery controls before delivery.
  */
 
 const titles: Record<string, string> = { "task-1": "Fix the login page" };
@@ -42,7 +43,8 @@ describe("interruptedJobNote", () => {
   });
 
   it("names a task with no title by its id, and only the command's first 80 characters", () => {
-    const command = `node ${"x".repeat(200)}`;
+    const command =
+      "pnpm exec vitest run src/core/orchestrator/firstmateAgent.delivery.test.ts src/core/orchestrator/crewSessions.reopen.test.ts --maxWorkers=1 --retry=0";
     const note = interruptedJobNote({ ownerId: "task-9", command, interrupted: "quit" }, titleOf);
     expect(note.text).toBe(
       `"task-9"'s background job "${command.slice(0, 80)}" was stopped when the app quit.`,
@@ -51,7 +53,6 @@ describe("interruptedJobNote", () => {
   });
 });
 
-/** A boot with the crew's sweeps recorded in the order they ran. */
 function boot(options: { enteredSafeMode: boolean }) {
   const db = openInMemoryDatabase();
   const inbox = new InboxStore(db, { now: () => 5_000 });
@@ -73,7 +74,10 @@ function boot(options: { enteredSafeMode: boolean }) {
             sweepInbox: async (now) => void happened.push(`inbox sweep at ${now}`),
             reconcileIdle: (now) => void happened.push(`idle sweep at ${now}`),
           },
-          turns: { tellCrashHolds: () => void happened.push("crash holds") },
+          turns: {
+            tellCrashHolds: () => void happened.push("crash holds"),
+            restoreDaybreakHolds: () => void happened.push("Daybreak holds"),
+          },
         },
         inbox,
         now: () => 5_000,
@@ -96,6 +100,7 @@ describe("recoverAtBoot", () => {
       "closed tasks' cost cards",
       "cut-offs",
       "carry-on",
+      "Daybreak holds",
       "crash holds",
       "inbox sweep at 5000",
       "idle sweep at 5000",
@@ -111,6 +116,7 @@ describe("recoverAtBoot", () => {
       "closed tasks' cost cards",
       "cut-offs",
       "carry-on",
+      "Daybreak holds",
       "crash holds",
       "inbox sweep at 5000",
       "idle sweep at 5000",

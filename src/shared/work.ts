@@ -9,6 +9,7 @@ import {
   CARD_TYPEFACE_KINDS,
 } from "./cardPictures";
 import { crewSpeedSchema, speedSelectionSchema } from "./crewSpeed";
+import { daybreakHoldSchema, daybreakRetrySchema } from "./daybreak";
 import { cutOffSchema, fmEventSchema, turnFailedSchema, usageSchema } from "./events";
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
 import { HOOKS_MAX, hookRunSchema } from "./hooks";
@@ -185,6 +186,8 @@ export const placedStateSchema = z.object({
   backend: z.enum(["pi", "claude", "antigravity"]),
   controlProfile: controlProfileSchema,
   streaming: z.boolean(),
+  daybreakHold: daybreakHoldSchema.optional(),
+  daybreakRecovered: daybreakHoldSchema.optional(),
   /** Where it resumes from on the computer: its record file, or its Claude session id. */
   resume: z.string().optional(),
   /**
@@ -223,6 +226,7 @@ export type PlacedState = z.infer<typeof placedStateSchema>;
  * names the crewmate tools to bind, each to callbacks that ask the home.
  */
 export const placedSpecSchema = z.object({
+  daybreakRetry: daybreakRetrySchema.optional(),
   /** Home build identity only; each computer resolves its own source path. */
   homeSource: sourceIdentitySchema.optional(),
   /** Resolve the home’s saved speed before each request; eligibility stays on this computer. */
@@ -940,6 +944,8 @@ export function requestRepeatsSafely(channel: string): boolean {
 /** One conversation as the computer's roster lists it. */
 export const placedRosterTaskSchema = z.object({
   task: placedTaskIdSchema,
+  /** A saved stop survives the live conversation and its trimmed event history. */
+  daybreakHold: daybreakHoldSchema.optional(),
   /** A conversation is open there now. */
   open: z.boolean(),
   /** The home closed it; it opens no more. */

@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { DATABASE_VERSION, readDatabaseSnapshot } from "./db";
 import { KNOWLEDGE_DB_FILE, KNOWLEDGE_SCHEMA_VERSION } from "./knowledgeStore";
 import { privateCopy } from "./privateCopy";
+import { PERSISTED_FORMAT_REVISION, persistedFormatRevision } from "./savedDataCompatibility";
 
 /**
  * The copy of the saved record a run from source keeps before it first opens
@@ -26,6 +27,8 @@ export const SOURCE_RUN_COPY_FILES = [
   "firstmate.db",
   "firstmate.db-wal",
   "saved-data-format.json",
+  join("accounts", "registry.json"),
+  join("accounts", "policy-registry.json"),
   join("knowledge", KNOWLEDGE_DB_FILE),
   join("knowledge", `${KNOWLEDGE_DB_FILE}-wal`),
 ] as const;
@@ -39,7 +42,11 @@ export const SOURCE_RUN_COPY_FILES = [
  * stays the last good one.
  */
 export function formatChangeDue(dataDir: string): boolean {
-  if (!existsSync(join(dataDir, "saved-data-format.json"))) return true;
+  try {
+    if (persistedFormatRevision(dataDir) !== PERSISTED_FORMAT_REVISION) return true;
+  } catch {
+    return false;
+  }
   const missing = (path: string, known: number) => {
     if (!existsSync(path)) return false;
     try {

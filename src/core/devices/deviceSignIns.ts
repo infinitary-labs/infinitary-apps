@@ -77,6 +77,7 @@ const AUTO_SAVED_RESETS = contractChange("auto-saved-resets");
 const COMPUTER_ACCOUNT_SETTINGS = contractChange("computer-account-settings");
 /** A computer that holds and resumes its own account's refusal on the home's order (`computer-account-refusal.md`). */
 const COMPUTER_ACCOUNT_REFUSAL = contractChange("computer-account-refusal");
+const DAYBREAK_BLUE = contractChange("daybreak-blue");
 
 /** A computer that approves and follows the home's own custom connections (`custom-connection-from-home.md`). */
 const CUSTOM_FROM_HOME = contractChange("custom-connection-from-home");
@@ -208,6 +209,7 @@ export class DeviceSignIns {
         ...(this.takesSavedReset(device.id) ? { savedReset: true } : {}),
         ...(this.takesAutoSavedResets(device.id) ? { autoSavedResets: true } : {}),
         accountSettings: this.takesAccountSettings(device.id),
+        daybreak: this.takesDaybreak(device.id),
         signIns: this.narrowed(said?.signIns ?? null),
         flows: [...this.running.values()]
           .filter((flow) => flow.deviceId === device.id)
@@ -1095,6 +1097,23 @@ export class DeviceSignIns {
           await this.refresh(device.id);
         }),
     );
+  }
+
+  takesDaybreak(deviceId: string): boolean {
+    return listsChange(this.options.work.version(deviceId)?.changes, DAYBREAK_BLUE);
+  }
+
+  async setDaybreak(deviceId: string, accountId: string, on: boolean): Promise<{ ok: true }> {
+    this.computer(deviceId);
+    const who = this.who(deviceId);
+    if (!this.takesDaybreak(deviceId)) throw new Error(m.daybreakNeedsUpdate({ computer: who }));
+    try {
+      await this.options.work.ask(deviceId, "inf:sign-ins:daybreak", [{ accountId, on }]);
+    } catch (error) {
+      throw reachable(error, who);
+    }
+    await this.refresh(deviceId);
+    return { ok: true };
   }
 
   /** Whether that computer takes the orders of `computer-account-settings.md`. */

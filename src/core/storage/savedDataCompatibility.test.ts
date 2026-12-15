@@ -5,7 +5,11 @@ import { describe, expect, it } from "vitest";
 import { recordNewerMigration } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { assertSavedDataCompatible, openDatabase, openInMemoryDatabase } from "./db";
-import { UnsupportedSavedDataError } from "./savedDataCompatibility";
+import {
+  PERSISTED_FORMAT_REVISION,
+  recordPersistedFormat,
+  UnsupportedSavedDataError,
+} from "./savedDataCompatibility";
 
 function snapshot(dir: string): Record<string, string> {
   return Object.fromEntries(
@@ -28,9 +32,22 @@ describe("saved-data compatibility before writable initialization", () => {
       db.close();
       expect(JSON.parse(readFileSync(join(dir, "saved-data-format.json"), "utf8"))).toEqual({
         schemaVersion: 1,
-        revision: 1,
+        revision: PERSISTED_FORMAT_REVISION,
       });
     }
+  });
+
+  // Daybreak Blue must not be silently ignored by a reader that predates the account policy.
+  it("advances a supported legacy marker before any opted-in account can be written", () => {
+    const dir = scratchDir("fm-compat-daybreak-");
+    const marker = join(dir, "saved-data-format.json");
+    writeFileSync(marker, '{"schemaVersion":1,"revision":1}\n');
+    assertSavedDataCompatible(dir);
+    recordPersistedFormat(dir);
+    expect(JSON.parse(readFileSync(marker, "utf8"))).toEqual({ schemaVersion: 1, revision: 2 });
+    const before = readFileSync(marker, "utf8");
+    recordPersistedFormat(dir);
+    expect(readFileSync(marker, "utf8")).toBe(before);
   });
 
   it("refuses future migrations without altering database, views or saved files", () => {
@@ -60,7 +77,7 @@ describe("saved-data compatibility before writable initialization", () => {
 
   it.each([
     "{",
-    '{"schemaVersion":1,"revision":2}',
+    JSON.stringify({ schemaVersion: 1, revision: PERSISTED_FORMAT_REVISION + 1 }),
     '{"schemaVersion":2,"revision":1}',
     '{"schemaVersion":1,"revision":1,"unknown":true}',
   ])("refuses unsupported format %s without writing", (format) => {

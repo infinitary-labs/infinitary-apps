@@ -1,13 +1,5 @@
 import { randomBytes } from "node:crypto";
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  rmdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, existsSync, mkdirSync, rmdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import type { AccountView } from "@shared/accounts";
@@ -23,6 +15,7 @@ import {
   isCustomApiProvider,
 } from "@shared/customApi";
 import type { CustomFileConnection, CustomHomeDefinition } from "@shared/customApiFile";
+import type { DaybreakSelection } from "@shared/daybreak";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import type { BackendId } from "@shared/providers";
 import {
@@ -57,7 +50,16 @@ import {
   servesModels,
 } from "../accounts/credentialHealth";
 import type { AppPaths } from "../paths";
+import { AccountDaybreak } from "./accountDaybreak";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
+import {
+  hasPolicyRegistry,
+  protectAccountRegistry,
+  type AccountRegistry as Registry,
+  readAccountRegistry,
+  withDaybreakChoice,
+  writeAccountRegistry,
+} from "./accountRegistry";
 import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
@@ -68,38 +70,22 @@ import {
   activateAddedOneActive,
   migrateOneActivePins,
   pinOneActiveOnPause,
-  readOneActiveMigrated,
 } from "./oneActiveRegistry";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
 import type { AuthInteractionBridge, ResolvedProviderAuth } from "./piAuth";
 import { piReasoningCapabilities } from "./reasoning";
 
 /**
- * The AccountVault: the one owner of the multi-account store matrix
- * (account-broker phases 1+). It generalizes decision D-5 from one
- * app-scoped auth dir to an account-keyed tree of harness-native stores:
- *
- *   userData/accounts/registry.json                  non-secret metadata only
- *   userData/accounts/<providerId>/<accountId>/      0700, one per account
- *       Pi accounts:     auth.json (0600, written by Pi only) + models.json
- *       Claude accounts: bookkeeping only - the credential is the machine's
- *                        default `claude login`, not this directory (CD-1=B)
- *
- * Infinitary owns the matrix - how many accounts exist, where each store
- * lives, isolation, and which run sees which. The harness owns each store's
- * contents (Pi's login()/getAuth refresh; Claude's own client). Infinitary code
- * never reads, parses, or forwards a token; removing an account deletes its
- * directory and structurally cannot touch a sibling. The vault is the sole
- * account-to-store mapper, so least exposure at spawn is enforced in one
- * place: a session bound to account A is handed exactly A's store.
- *
- * Which harness owns a store is the backend's business, not the vault's
- * (account-broker phase 7): the vault holds a backend per id and delegates
- * login, logout, health, renew, status and binding. Adding a subscription
- * that needs its own first-party client is a registration, not a change here.
+ * Sole account-to-store mapper and metadata writer: a session on account A
+ * receives only A's store, and removing A cannot touch a sibling.
+ * Account directories are 0700; Pi alone writes their 0600 auth.json files.
+ * Claude credentials belong to its client, not those account directories.
+ * Request auth is resolved through the runtime, never read from credential files.
+ * policy-registry.json replaces registry.json when account policies are enabled,
+ * preventing older readers from silently discarding those policies.
+ * AccountDaybreak keeps transient request state; only this vault commits choices
+ * and login changes. Backends still own login, logout, health, renew and binding.
  */
-
-const REGISTRY_VERSION = 1;
 
 /**
  * How long a status read stays good. Long enough that a polling tab does not
@@ -110,22 +96,21 @@ const STATUS_TTL_MS = 30_000;
 
 export type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 
-import { CUT_OFF_RANK, withReadableCutOff } from "./accountRecord";
-
-type Registry = {
-  version: number;
-  accounts: AccountRecord[];
-  /** Per-provider account pin: always wins selection while healthy. */
-  pins: Record<string, string>;
-  /** One-active providers whose pre-update accounts ran the one-time active-pin migration. */
-  oneActiveMigrated?: string[];
-};
+import { CUT_OFF_RANK } from "./accountRecord";
 
 export type { AccountVaultOptions } from "./accountVaultOptions";
 export type { AccountBinding, AccountStatus };
 
 export class AccountVault {
   private registry: Registry;
+  private readonly daybreak = new AccountDaybreak({
+    get: (id) => this.get(id),
+    keeps: (account) => this.registry.accounts.includes(account),
+    source: (account) => this.pi.runtimeFor(this.refFor(account)),
+    custom: () => this.pi.custom,
+    noteLogin: (id, login) => this.noteLogin(id, login),
+    discovery: () => this.options.daybreakDiscovery,
+  });
   private readonly backends = new Map<BackendId, AccountBackend>();
   /** Last-known status per account, for synchronous selection-time reads. */
   private readonly lastStatus = new Map<string, AccountStatus>();
@@ -171,6 +156,7 @@ export class AccountVault {
     private readonly options: AccountVaultOptions,
   ) {
     this.registry = this.loadRegistry();
+    if (hasPolicyRegistry(this.paths.accountsDir)) this.options.beforeDaybreakEnable?.();
     if (!this.registryUnread && migrateOneActivePins(this.registry)) this.saveRegistry();
     this.now = options.now ?? Date.now;
     this.pi = options.pi ?? new PiAccountBackend();
@@ -183,6 +169,7 @@ export class AccountVault {
     }
     this.customConnections = new AccountVaultCustom(this.pi.custom, {
       registry: () => this.registry,
+      noteLogin: (id, login) => this.noteLogin(id, login),
       accountsDir: paths.accountsDir,
       readerListeners: this.readerListeners,
       liveAccounts: () => this.liveAccounts(),
@@ -278,6 +265,7 @@ export class AccountVault {
       enabled: account.enabled,
       connected: status?.connected ?? true,
       pinned: this.registry.pins[account.providerId] === account.id,
+      daybreak: this.daybreak.view(account),
       ...(account.keepGoingOnCredits === true ? { keepGoingOnCredits: true } : {}),
       ...(account.useSavedResets === true ? { useSavedResets: true } : {}),
       ...(account.allowanceReader ? { allowanceReader: account.allowanceReader } : {}),
@@ -542,6 +530,7 @@ export class AccountVault {
     if (this.options.signOutCodex && existsSync(codexHome))
       await this.options.signOutCodex(codexHome).catch(() => undefined);
     backend.forget?.(accountId);
+    this.daybreak.forget(accountId);
     this.lastStatus.delete(accountId);
     this.statusReadAt.delete(accountId);
     this.lastHealth.delete(accountId);
@@ -950,7 +939,7 @@ export class AccountVault {
     if (backendForProvider(account.providerId) !== "pi") {
       throw new Error(`Account "${accountId}" does not run on Pi.`);
     }
-    return this.pi.runtimeFor(this.refFor(account));
+    return this.daybreak.runtimeFor(account);
   }
 
   /**
@@ -1309,6 +1298,30 @@ export class AccountVault {
     this.saveRegistry();
   }
 
+  takesDaybreak(accountId: string): boolean {
+    return this.daybreak.takes(accountId);
+  }
+
+  async setDaybreakBlue(accountId: string, on: boolean): Promise<void> {
+    const account = this.requireRegistryAccount(accountId);
+    return this.daybreak.change(account, on, () => {
+      if (on) {
+        this.options.beforeDaybreakEnable?.();
+        // Legacy re-pairing can replace the grant, but must not expose any account for fallback.
+        protectAccountRegistry(this.paths.accountsDir);
+      }
+      // A failed disk write must not turn an unsuccessful setting change into an effective choice.
+      this.saveRegistry(withDaybreakChoice(this.registry, accountId, on));
+      // Other in-flight account operations retain this row; commit the choice without replacing its identity.
+      if (on) account.daybreakBlue = true;
+      else delete account.daybreakBlue;
+    });
+  }
+
+  onDaybreak(listener: (selection: DaybreakSelection) => void): () => void {
+    return this.daybreak.onSelection(listener);
+  }
+
   /**
    * Use on (`src/shared/accountUseOn.ts`): null puts the account on All
    * projects, a list limits it to those projects.
@@ -1481,12 +1494,14 @@ export class AccountVault {
   private noteLogin(accountId: string, login: string | undefined): boolean {
     const account = this.registry.accounts.find((entry) => entry.id === accountId);
     if (!account || login === undefined || account.login === login) return false;
-    const changed = account.login !== undefined;
+    const changed = account.login !== undefined || account.daybreakBlue === true;
     account.login = login;
     // The new login's reading is its own: nothing tried on the old one stands.
     if (changed) {
       delete account.goesByAnswers;
       delete account.quotaWait;
+      delete account.daybreakBlue;
+      this.daybreak.loginChanged(accountId);
     }
     this.saveRegistry();
     if (!changed) return false;
@@ -1624,10 +1639,6 @@ export class AccountVault {
     return account;
   }
 
-  private registryPath(): string {
-    return join(this.paths.accountsDir, "registry.json");
-  }
-
   /**
    * Whether an account may be saved here: one is, or the registry file is
    * there but could not be read, so it is never read as having none.
@@ -1637,32 +1648,14 @@ export class AccountVault {
   }
 
   private loadRegistry(): Registry {
-    this.registryUnread = false;
-    try {
-      const raw = JSON.parse(readFileSync(this.registryPath(), "utf8")) as Partial<Registry>;
-      if (raw && typeof raw === "object" && Array.isArray(raw.accounts)) {
-        return {
-          version: REGISTRY_VERSION,
-          accounts: raw.accounts.map(withReadableCutOff),
-          pins: raw.pins && typeof raw.pins === "object" ? raw.pins : {},
-          ...readOneActiveMigrated(raw.oneActiveMigrated),
-        };
-      }
-    } catch (error) {
-      // Missing or unreadable: start empty (never crash on leftovers), but
-      // note a file that is there, so it is never read as no accounts.
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") this.registryUnread = true;
-      return { version: REGISTRY_VERSION, accounts: [], pins: {} };
-    }
-    this.registryUnread = true;
-    return { version: REGISTRY_VERSION, accounts: [], pins: {} };
+    const read = readAccountRegistry(this.paths.accountsDir);
+    this.registryUnread = read.unread;
+    return read.registry;
   }
 
-  private saveRegistry(): void {
+  private saveRegistry(next: Registry = this.registry): void {
+    const saved = writeAccountRegistry(this.paths.accountsDir, next);
+    this.registry.version = saved.version;
     this.registryUnread = false;
-    writeFileSync(this.registryPath(), `${JSON.stringify(this.registry, null, 2)}\n`, {
-      mode: 0o600,
-    });
-    chmodSync(this.registryPath(), 0o600);
   }
 }

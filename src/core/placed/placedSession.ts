@@ -2,6 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import type { CrewApproval } from "@shared/approvalMode";
 import { CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
+import { type DaybreakRequestFailure, daybreakRequestFailureSchema } from "@shared/daybreak";
+import { DaybreakBlocked, daybreakFailureText, readDaybreakBlocked } from "@shared/daybreakWords";
 import { HERE } from "@shared/deviceNames";
 import type { HookRun } from "@shared/hooks";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
@@ -137,6 +139,10 @@ export function promptOrderArgs(
 
 const ENDED_TEXT = `This conversation was let go on ${HERE.this}.`;
 
+function takesInput(channel: WorkOrderChannel): boolean {
+  return channel === "inf:session:prompt" || channel === "inf:session:steer";
+}
+
 export class PlacedSession implements ModelSession {
   readonly sessionId: string;
   private state: PlacedState;
@@ -161,6 +167,7 @@ export class PlacedSession implements ModelSession {
   private lastEnded = 0;
   private undelivered: string[] = [];
   private heardFailure: string | undefined;
+  private daybreakFailure: DaybreakRequestFailure | undefined;
   private unreadPrompt = false;
   /** Orders the computer could not be reached for, asked again in order once it is back. */
   private waiting: Waiting[] = [];
@@ -180,6 +187,7 @@ export class PlacedSession implements ModelSession {
     this.retired = new Promise((resolve) => {
       this.retire = resolve;
     });
+    if (opened.daybreakHold) this.holdDaybreak(opened.daybreakHold.failure);
   }
 
   get callbacks(): CrewmateToolDelegate | undefined {
@@ -338,6 +346,7 @@ export class PlacedSession implements ModelSession {
     const asked = this.send("inf:session:steer", [
       { ...args, ...(first ? { first: true as const } : {}) },
     ]).then(({ delivered }) => {
+      this.assertDaybreakInput("inf:session:steer");
       // No turn ran there to take them: the words are left over, newest
       // last, and the turn's end here gives them back.
       if (!delivered) this.undelivered.push(text);
@@ -345,6 +354,7 @@ export class PlacedSession implements ModelSession {
     this.steering.add(asked);
     try {
       await asked;
+      this.assertDaybreakInput("inf:session:steer");
     } finally {
       this.steering.delete(asked);
     }
@@ -463,6 +473,11 @@ export class PlacedSession implements ModelSession {
         this.emit(event);
         return;
       case "turn_failed":
+        if (event.daybreakFailure) {
+          this.holdDaybreak(event.daybreakFailure);
+          return;
+        }
+        if (this.daybreakFailure) return;
         this.heardFailure = event.error;
         this.emit(event);
         return;
@@ -527,6 +542,7 @@ export class PlacedSession implements ModelSession {
   reopened(state: PlacedState): void {
     this.state = state;
     this.renewal = state.renewal;
+    if (state.daybreakHold) this.holdDaybreak(state.daybreakHold.failure);
   }
 
   /** Runs once someone listens and has heard what it said before: now, if someone does. */
@@ -544,6 +560,9 @@ export class PlacedSession implements ModelSession {
    */
   adopt(entry: PlacedRosterTask, current: boolean): void {
     if (entry.state) this.state = entry.state;
+    const hold = entry.daybreakHold ?? entry.state?.daybreakHold;
+    if (hold) this.holdDaybreak(hold.failure);
+    if (this.daybreakFailure) return;
     const running = entry.running;
     if (!running) {
       if (current && entry.state?.streaming && !this.isStreaming()) {
@@ -594,9 +613,8 @@ export class PlacedSession implements ModelSession {
   reached(): void {
     const waiting = this.waiting.splice(0);
     for (const order of waiting) {
-      this.link.order(order.channel, order.args).then(order.resolve, (error: unknown) => {
-        if (error instanceof DeviceOutOfReachError && !this.disposed) this.waiting.push(order);
-        else order.reject(error instanceof Error ? error : new Error(String(error)));
+      this.attempt(order.channel, order.args).then(order.resolve, (error: unknown) => {
+        this.waitOrReject(order, error);
       });
     }
   }
@@ -621,11 +639,30 @@ export class PlacedSession implements ModelSession {
     event: Extract<PlacedEvent, { type: "turn_ended" }>,
     unheard = false,
   ): Promise<void> {
+    if (event.failure?.daybreakFailure) this.holdDaybreak(event.failure.daybreakFailure);
+    if (event.state?.daybreakHold) this.holdDaybreak(event.state.daybreakHold.failure);
+    if (this.daybreakFailure) {
+      const failure = this.daybreakEvent(this.daybreakFailure);
+      event = {
+        ...event,
+        outcome: "failed",
+        error: failure.error,
+        failure,
+        leftOut: undefined,
+        unstarted: undefined,
+      };
+    }
     // A bare interruption leaves stranded rows to catch-up, not the provider retry lane.
-    if (event.orderId && !this.running && (event.outcome !== "interrupted" || event.failure))
+    if (
+      !this.daybreakFailure &&
+      event.orderId &&
+      !this.running &&
+      (event.outcome !== "interrupted" || event.failure)
+    )
       this.started(event.turn, event.orderId);
     const knownFailure = event.failure?.error ?? this.heardFailure;
-    if (event.failure && this.heardFailure !== event.failure.error) this.emit(event.failure);
+    if (!this.daybreakFailure && event.failure && this.heardFailure !== event.failure.error)
+      this.emit(event.failure);
     this.heardFailure = undefined;
     if (event.state) this.state = event.state;
     // What the turn there never took in, then the steers that came after it ended.
@@ -707,22 +744,83 @@ export class PlacedSession implements ModelSession {
     for (const listener of [...this.listeners]) listener(event);
   }
 
+  private daybreakEvent(
+    failure: DaybreakRequestFailure,
+  ): Extract<SessionEvent, { type: "turn_failed" }> {
+    return {
+      type: "turn_failed",
+      taskId: this.link.task,
+      error: daybreakFailureText(failure.failure),
+      daybreakFailure: daybreakRequestFailureSchema.parse(failure),
+    };
+  }
+
+  private holdDaybreak(failure: DaybreakRequestFailure): DaybreakBlocked {
+    const held = this.daybreakFailure ?? daybreakRequestFailureSchema.parse(failure);
+    if (!this.daybreakFailure) {
+      this.daybreakFailure = held;
+      this.heardFailure = daybreakFailureText(held.failure);
+      // A failure listener may dispose this proxy; settle input as failed before it can resolve it.
+      for (const prompt of this.prompts.values())
+        prompt.reject(new DaybreakBlocked(daybreakRequestFailureSchema.parse(held)));
+      this.prompts.clear();
+      for (const order of this.waiting.splice(0)) {
+        if (takesInput(order.channel))
+          order.reject(new DaybreakBlocked(daybreakRequestFailureSchema.parse(held)));
+        else this.waiting.push(order);
+      }
+      this.emit(this.daybreakEvent(held));
+    }
+    return new DaybreakBlocked(daybreakRequestFailureSchema.parse(held));
+  }
+
+  private assertDaybreakInput(channel: WorkOrderChannel): void {
+    if (takesInput(channel) && this.daybreakFailure)
+      throw new DaybreakBlocked(daybreakRequestFailureSchema.parse(this.daybreakFailure));
+  }
+
+  private async attempt<C extends WorkOrderChannel>(
+    channel: C,
+    args: unknown,
+  ): Promise<WorkOrderResponse<C>> {
+    this.assertDaybreakInput(channel);
+    try {
+      const answer = await this.link.order(channel, args);
+      this.assertDaybreakInput(channel);
+      return answer;
+    } catch (error) {
+      const blocked = readDaybreakBlocked(error);
+      if (blocked) throw this.holdDaybreak(blocked.failure);
+      this.assertDaybreakInput(channel);
+      throw error;
+    }
+  }
+
   /** One order, which waits for the computer to be back when it is out of reach. */
   private send<C extends WorkOrderChannel>(
     channel: C,
     args: unknown,
   ): Promise<WorkOrderResponse<C>> {
-    return this.link.order(channel, args).catch((error: unknown) => {
-      if (!(error instanceof DeviceOutOfReachError) || this.disposed) throw error;
+    return this.attempt(channel, args).catch((error: unknown) => {
       return new Promise<WorkOrderResponse<C>>((resolve, reject) => {
-        this.waiting.push({
-          channel,
-          args,
-          resolve: resolve as (value: unknown) => void,
-          reject,
-        });
+        this.waitOrReject(
+          {
+            channel,
+            args,
+            resolve: resolve as (value: unknown) => void,
+            reject,
+          },
+          error,
+        );
       });
     });
+  }
+
+  private waitOrReject(order: Waiting, error: unknown): void {
+    if (takesInput(order.channel) && this.daybreakFailure)
+      order.reject(new DaybreakBlocked(daybreakRequestFailureSchema.parse(this.daybreakFailure)));
+    else if (error instanceof DeviceOutOfReachError && !this.disposed) this.waiting.push(order);
+    else order.reject(error instanceof Error ? error : new Error(String(error)));
   }
 
   private detachThere(): Promise<void> {

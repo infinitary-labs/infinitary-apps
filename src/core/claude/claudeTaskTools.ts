@@ -23,7 +23,7 @@ import {
   bindTools,
   type CrewmateTool,
   type CrewmateToolDelegate,
-  toolContent,
+  toolResult,
 } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_PREFIX, CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 
@@ -61,7 +61,7 @@ export function claudeToolOf(bound: BoundTool) {
         extra.signal instanceof AbortSignal
           ? extra.signal
           : undefined;
-      if (!signal) return { content: toolContent(await bound.run(params)) };
+      if (!signal) return toolResult(await bound.run(params));
       // Only Claude's typed MCP timeout is the give-up backstop. Ordinary
       // turn cancellation is not Claude giving up; on a computer that runs
       // work, the home's stop order ends a waiting request itself.
@@ -82,7 +82,7 @@ export function claudeToolOf(bound: BoundTool) {
       if (signal.aborted) abort();
       else signal.addEventListener("abort", abort, { once: true });
       try {
-        return { content: toolContent(await bound.run(params, giveUp.signal)) };
+        return toolResult(await bound.run(params, giveUp.signal));
       } finally {
         signal.removeEventListener("abort", abort);
       }
@@ -141,7 +141,7 @@ export function claudeToolServer(
       handler: (
         args: Record<string, unknown>,
         extra: unknown,
-      ) => Promise<{ content: ReturnType<typeof toolContent> }>;
+      ) => Promise<ReturnType<typeof toolResult>>;
     }
   >();
   for (const bound of tools) {
@@ -156,7 +156,7 @@ export function claudeToolServer(
       handler: served.handler as (
         args: Record<string, unknown>,
         extra: unknown,
-      ) => Promise<{ content: ReturnType<typeof toolContent> }>,
+      ) => Promise<ReturnType<typeof toolResult>>,
     });
   }
   // Replaces the list registerTool installed, which writes each schema back

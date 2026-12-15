@@ -1,5 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { CrewResponse, ResponseRequest, SavedCrewResponse } from "@shared/crewResponses";
+import { type DaybreakHold, daybreakHoldSchema } from "@shared/daybreak";
+import { DaybreakBlocked } from "@shared/daybreakWords";
 import { SERVED_ORIGINS, type ServedOrigin, type ServedWakeOrigin } from "@shared/servedFrame";
 import type { TypedWake, WakeBody, WakeEnvelope } from "../orchestrator/wakes";
 import { capWithOverflow } from "../overflow";
@@ -349,7 +351,72 @@ const NOT_CRASH_HELD = `NOT EXISTS (SELECT 1 FROM inbox held WHERE held.recipien
   AND held.stuck_crashes IS NOT NULL AND held.stuck_at IS NOT NULL
   AND held.delivered_at IS NULL AND held.escalated_at IS NULL)`;
 
+// i18n-exempt: SQL, never shown
+const NOT_DAYBREAK_HELD = `NOT EXISTS (SELECT 1 FROM inbox_daybreak_holds held
+  WHERE held.recipient = inbox.recipient)`;
+
 export class InboxStore {
+  daybreakHold(recipient: string): DaybreakHold | undefined {
+    const row = this.db
+      .prepare("SELECT request_id, detail_json FROM inbox_daybreak_holds WHERE recipient = ?")
+      .get(recipient) as { request_id: string; detail_json: string } | undefined;
+    if (!row) return undefined;
+    const hold = daybreakHoldSchema.parse(JSON.parse(row.detail_json));
+    if (hold.failure.requestId !== row.request_id) throw new Error("Inconsistent Daybreak hold");
+    return hold;
+  }
+
+  holdDaybreak(recipient: string, detail: Omit<DaybreakHold, "heldAt">): DaybreakHold {
+    const hold = daybreakHoldSchema.parse({ ...detail, heldAt: this.now() });
+    return this.transaction(() => {
+      this.db
+        .prepare(
+          // i18n-exempt: SQL, never shown to a person
+          `INSERT INTO inbox_daybreak_holds (recipient, request_id, detail_json) VALUES (?, ?, ?)
+           ON CONFLICT (recipient) DO NOTHING`,
+        )
+        .run(recipient, hold.failure.requestId, JSON.stringify(hold));
+      // Failure persistence and returning the in-flight input must survive the same restart.
+      this.db
+        .prepare(
+          // i18n-exempt: SQL, never shown to a person
+          `UPDATE inbox SET delivered_at = NULL, attempts = MAX(attempts - 1, 0), next_attempt_at = NULL
+           WHERE recipient = ? AND delivered_at IS NOT NULL`,
+        )
+        .run(recipient);
+      this.changed();
+      const kept = this.daybreakHold(recipient);
+      if (!kept) throw new Error("Missing Daybreak hold after insertion");
+      return kept;
+    });
+  }
+
+  /** A stale recovery choice cannot release a newer failure on this lane. */
+  releaseDaybreak(recipient: string, requestId: string): boolean {
+    const released =
+      this.db
+        .prepare("DELETE FROM inbox_daybreak_holds WHERE recipient = ? AND request_id = ?")
+        .run(recipient, requestId).changes > 0;
+    if (released) this.changed();
+    return released;
+  }
+
+  assertDaybreakOpen(recipient: string): void {
+    const hold = this.daybreakHold(recipient);
+    if (hold) throw new DaybreakBlocked(hold.failure, hold);
+  }
+
+  private assertDaybreakRowsOpen(ids: readonly number[]): void {
+    const held = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person
+        `SELECT inbox.recipient FROM inbox JOIN inbox_daybreak_holds held
+         ON held.recipient = inbox.recipient WHERE inbox.id IN (${placeholders(ids)}) LIMIT 1`,
+      )
+      .get(...ids) as { recipient: string } | undefined;
+    if (held) this.assertDaybreakOpen(held.recipient);
+  }
+
   private readonly serviceRecipients = new Set([FIRSTMATE_RECIPIENT, SUPERVISION_RECIPIENT]);
 
   /** A composition-root ownership fact: task recovery must not consume another service's lane. */
@@ -602,8 +669,9 @@ export class InboxStore {
    * a lost event. Returns how many moved.
    */
   reassign(ids: number[], recipient: string): number {
-    this.changed();
     if (ids.length === 0) return 0;
+    this.assertDaybreakRowsOpen(ids);
+    this.changed();
     return this.db
       .prepare(
         `UPDATE inbox SET recipient = ?, attempts = 0, last_attempt_at = NULL, escalated_at = NULL, delivered_at = NULL,
@@ -631,7 +699,7 @@ export class InboxStore {
       .prepare(
         `SELECT * FROM inbox
          WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
-           AND ${NOT_CRASH_HELD}
+           AND ${NOT_CRASH_HELD} AND ${NOT_DAYBREAK_HELD}
            AND (next_attempt_at IS NULL OR next_attempt_at <= ?)
            ${options.maxAttempts !== undefined ? "AND attempts < ?" : ""}
          ORDER BY id LIMIT ?`,
@@ -651,8 +719,9 @@ export class InboxStore {
    * after this attempt began.
    */
   markDelivered(ids: number[]): void {
-    this.changed();
     if (ids.length === 0) return;
+    this.assertDaybreakRowsOpen(ids);
+    this.changed();
     const now = this.now();
     this.db
       .prepare(
@@ -976,7 +1045,7 @@ export class InboxStore {
             this.db,
             `SELECT * FROM inbox
              WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
-               AND ${NOT_CRASH_HELD} AND attempts < ?
+               AND ${NOT_CRASH_HELD} AND ${NOT_DAYBREAK_HELD} AND attempts < ?
              ORDER BY id`,
           ).all(recipient, maxAttempts)
         : prepared(
@@ -984,7 +1053,7 @@ export class InboxStore {
             // i18n-exempt: SQL, never shown
             `SELECT * FROM inbox
              WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
-               AND ${NOT_CRASH_HELD} AND attempts < ?
+               AND ${NOT_CRASH_HELD} AND ${NOT_DAYBREAK_HELD} AND attempts < ?
                AND MAX(created_at, COALESCE(last_attempt_at, 0), COALESCE(next_attempt_at, 0)) > ?
              ORDER BY id`,
           ).all(recipient, maxAttempts, since);

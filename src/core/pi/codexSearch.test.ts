@@ -2,15 +2,21 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import { supportsDaybreak } from "@shared/daybreak";
+import { DaybreakBlocked } from "@shared/daybreakWords";
 import { fencedSpans } from "@shared/outsideData";
 import { afterEach, describe, expect, it } from "vitest";
 import { WebSocketServer } from "ws";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { crewmateSessionSpec } from "../orchestrator/crewSession";
+import { crewWebSearch } from "../orchestrator/crewWebSearch";
 import { READER_DATA_LABEL } from "../orchestrator/readerData";
 import { appPathsFor, crewmateEvidenceDir } from "../paths";
+import { webSearchRows } from "../search/webSearchRows";
+import { HomeWebSearch } from "../search/webSearchService";
 import { LOCAL_MACHINE_ID, type SessionEvent } from "../session/session";
+import { readSession } from "../storage/sessionReader";
 import { actionText } from "../tasks/crewActions";
 import {
   runCodexSearch,
@@ -18,6 +24,7 @@ import {
   WEB_SEARCH_INSTRUCTION,
   WEB_SEARCH_MAX_SOURCES,
 } from "./codexSearch";
+import { daybreakRuntime } from "./daybreakRuntime";
 import { catalogRefreshesSettled, createModelRuntime } from "./modelRuntime";
 import { createPiSessionFactory } from "./session";
 import type { ModelRuntime } from "./types";
@@ -33,7 +40,11 @@ import type { ModelRuntime } from "./types";
  */
 
 type Request = Record<string, unknown>;
-type Reply = { kind: "search" | "call" | "done" | "refuse" | "silent"; query?: string };
+type Reply = {
+  kind: "search" | "call" | "done" | "refuse" | "silent";
+  query?: string;
+  program?: string;
+};
 
 const closers: (() => Promise<void>)[] = [];
 
@@ -203,6 +214,7 @@ async function codexBackend(reply: (request: Request, index: number) => Reply) {
           id,
           status: "completed",
           output,
+          ...(answer.program !== undefined ? { access_programs: { cyber: answer.program } } : {}),
           usage:
             answer.kind === "search"
               ? {
@@ -245,31 +257,63 @@ async function codexBackend(reply: (request: Request, index: number) => Reply) {
 }
 
 /** A crewmate's real Pi session, as the crew opens one, on the given model. */
-async function crewmate(runtime: ModelRuntime, model: { provider: string; id: string }) {
+async function crewmate(
+  runtime: ModelRuntime,
+  model: { provider: string; id: string },
+  routed = false,
+) {
   const root = scratchDir("codex-search-crewmate-");
   const paths = appPathsFor(root);
   const cwd = join(root, "worktrees", "task-1");
   mkdirSync(cwd, { recursive: true });
+  const factory = createPiSessionFactory({ agentDir: join(root, "pi") });
+  const binding = { backend: "pi" as const, accountId: "acct-codex", runtime };
+  const delegate = {
+    ...crewmateToolDelegate(),
+    machineId: LOCAL_MACHINE_ID,
+    taskId: "task-1",
+    cwd,
+    evidenceDir: crewmateEvidenceDir(paths, "task-1"),
+    model,
+  };
+  const booked: unknown[] = [];
+  let fallbacks = 0;
+  const service = routed
+    ? new HomeWebSearch({
+        choice: () => ({ codex: true, claude: false, exa: true }),
+        connected: (row) => row === "codex",
+        models: () => ({ codex: model }),
+        rows: {
+          ...webSearchRows({
+            sessions: { pi: factory },
+            bind: async () => binding,
+            modelOf: () => model,
+            exaUrl: "http://127.0.0.1:9",
+          }),
+          exa: async () => {
+            fallbacks += 1;
+            throw new Error("A Daybreak failure must not fall through to another search source.");
+          },
+        },
+        recordUsage: (spent) => booked.push(spent.usage),
+      })
+    : undefined;
   const spec = crewmateSessionSpec(
     paths,
     {
-      ...crewmateToolDelegate(),
-      machineId: LOCAL_MACHINE_ID,
-      taskId: "task-1",
-      cwd,
-      evidenceDir: crewmateEvidenceDir(paths, "task-1"),
-      model,
+      ...delegate,
+      ...(service ? crewWebSearch({ webSearch: service }, "task-1", delegate, binding) : {}),
     },
-    { backend: "pi", accountId: "acct-codex", runtime },
+    binding,
   );
-  const session = await createPiSessionFactory({ agentDir: join(root, "pi") }).open(spec);
+  const session = await factory.open(spec);
   const events: SessionEvent[] = [];
   session.subscribe((event) => events.push(event));
   closers.push(async () => {
     session.dispose();
     await session.closed();
   });
-  return { spec, session, events, cwd };
+  return { spec, session, events, cwd, factory, booked, fallbacks: () => fallbacks };
 }
 
 const CODEX = { provider: "openai-codex", id: "gpt-6.1-sol" };
@@ -353,6 +397,115 @@ describe("a Codex crewmate's web_search", () => {
       usage: { input: 1_200, output: 40, reasoning: 12 },
     });
   });
+
+  // The accepted Daybreak rule applies to same-account hosted search, not just the parent answer.
+  it.each(
+    [
+      { program: "standard", kind: "search" as const },
+      { program: "daybreak_red", kind: "search" as const },
+      { program: undefined, kind: "search" as const },
+      { program: "standard", kind: "silent" as const },
+    ].flatMap((entry) => [false, true].map((routed) => ({ ...entry, routed }))),
+  )(
+    "stops the parent after $kind reports $program (routed: $routed) and retains partial findings",
+    async ({ program, kind, routed }) => {
+      const { requests, runtime } = await codexBackend((request, n) =>
+        isSearch(request)
+          ? { kind, program }
+          : { kind: n === 1 ? "call" : "done", program: "daybreak_blue" },
+      );
+      const selected = daybreakRuntime(runtime, {
+        read: () => ({ accountId: "acct-codex", enabled: true, generation: 0 }),
+        supports: supportsDaybreak,
+        record: () => {},
+      });
+      const { session, events, spec, factory, booked, fallbacks } = await crewmate(
+        selected,
+        CODEX,
+        routed,
+      );
+      const partial = kind === "search" ? ANSWER : "I know this one.";
+      await session.prompt("Find the Electron docs page for showInactive.");
+      expect(requests.map(isSearch)).toEqual([false, true]);
+      expect(requests.map((request) => request.access_programs)).toEqual([
+        { cyber: "daybreak_blue" },
+        { cyber: "daybreak_blue" },
+      ]);
+      const failed = events.find((event) => event.type === "turn_failed");
+      expect(failed).toMatchObject({
+        daybreakFailure: {
+          accountId: "acct-codex",
+          model: CODEX,
+          phase: "unconfirmed",
+          failure: "unconfirmed",
+        },
+      });
+      const ended = events.find(
+        (event) => event.type === "tool_end" && event.toolName === "web_search",
+      );
+      expect(ended).toMatchObject({ isError: true });
+      if (routed)
+        expect(booked).toMatchObject([{ input: kind === "search" ? 1_200 : 30_000, output: 40 }]);
+      else
+        expect(ended).toMatchObject({
+          usage: { input: kind === "search" ? 1_200 : 30_000, output: 40 },
+        });
+      expect(fallbacks()).toBe(0);
+      const path = session.recordPath();
+      if (!path) throw new Error("The coding session must retain its tool results.");
+      const toolText = readSession(path)
+        .entries.flatMap((entry) => {
+          const message = entry.message as
+            | { role?: string; content?: { type?: string; text?: string }[] }
+            | undefined;
+          return message?.role === "toolResult"
+            ? (message.content ?? []).flatMap((part) =>
+                part.type === "text" ? [part.text ?? ""] : [],
+              )
+            : [];
+        })
+        .join("\n");
+      expect(toolText).toContain("Partial findings, not a confirmed search:");
+      expect(fencedSpans(toolText)[0]?.words).toContain(partial);
+      expect(toolText).not.toContain("Try again later");
+      await session.prompt("Continue with the result.");
+      await expect(session.steer("Search again.")).rejects.toThrow(DaybreakBlocked);
+      expect(requests).toHaveLength(2);
+      const independent = await factory.open({
+        ...spec,
+        owner: "task-independent",
+        builtins: "none",
+        tools: [],
+        shape: { turns: "one" },
+      });
+      try {
+        await independent.prompt("Reply with Done.");
+        expect(requests).toHaveLength(3);
+        expect(requests[2]?.access_programs).toEqual({ cyber: "daybreak_blue" });
+        await session.prompt("Continue the stopped operation.");
+        expect(requests).toHaveLength(3);
+      } finally {
+        independent.dispose();
+        await independent.closed();
+      }
+      console.log(
+        "DAYBREAK_SEARCH_STOP",
+        JSON.stringify({
+          reported: program ?? null,
+          routed,
+          kind,
+          requests: requests.slice(0, 2).map((request) => ({
+            search: isSearch(request),
+            accessPrograms: request.access_programs,
+          })),
+          failure: failed?.type === "turn_failed" ? failed.daybreakFailure : null,
+          partialFindingsSaved: toolText.includes(partial),
+          fallbackCalls: fallbacks(),
+          independentSessionRequests: requests.length - 2,
+        }),
+      );
+    },
+  );
 
   it("reads as a web search in the task's actions", () => {
     const call = { at: null, name: "web_search", arguments: { query: QUERY } };

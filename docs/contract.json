@@ -462,7 +462,8 @@
                 "state",
                 "computer"
               ]
-            }
+            },
+            "errorDetails": {}
           },
           "required": [
             "t",
@@ -809,7 +810,8 @@
                 "state",
                 "computer"
               ]
-            }
+            },
+            "errorDetails": {}
           },
           "required": [
             "t",
@@ -27402,6 +27404,145 @@
                           "useSavedResets": {
                             "type": "boolean"
                           },
+                          "daybreak": {
+                            "type": "object",
+                            "properties": {
+                              "available": {
+                                "type": "boolean"
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              },
+                              "last": {
+                                "type": "object",
+                                "properties": {
+                                  "requestId": {
+                                    "type": "string"
+                                  },
+                                  "accountId": {
+                                    "type": "string"
+                                  },
+                                  "model": {
+                                    "type": "object",
+                                    "properties": {
+                                      "provider": {
+                                        "type": "string"
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "provider",
+                                      "id"
+                                    ]
+                                  },
+                                  "requested": {
+                                    "type": "boolean"
+                                  },
+                                  "sent": {
+                                    "type": "boolean"
+                                  },
+                                  "reported": {
+                                    "type": "string",
+                                    "maxLength": 128
+                                  },
+                                  "phase": {
+                                    "type": "string",
+                                    "enum": [
+                                      "requested",
+                                      "sent",
+                                      "confirmed",
+                                      "unconfirmed",
+                                      "failed"
+                                    ]
+                                  },
+                                  "failure": {
+                                    "type": "string",
+                                    "enum": [
+                                      "unsupported-route",
+                                      "payload",
+                                      "changed-login",
+                                      "unconfirmed",
+                                      "refused",
+                                      "interrupted"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "requestId",
+                                  "accountId",
+                                  "model",
+                                  "requested",
+                                  "sent",
+                                  "phase"
+                                ]
+                              },
+                              "discovery": {
+                                "type": "object",
+                                "properties": {
+                                  "readings": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "accountId": {
+                                          "type": "string"
+                                        },
+                                        "modelId": {
+                                          "type": "string"
+                                        },
+                                        "readAt": {
+                                          "type": "number"
+                                        },
+                                        "state": {
+                                          "type": "string",
+                                          "enum": [
+                                            "absent",
+                                            "empty",
+                                            "offered",
+                                            "unknown",
+                                            "failed"
+                                          ]
+                                        },
+                                        "programs": {
+                                          "maxItems": 64,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string",
+                                            "maxLength": 128
+                                          }
+                                        },
+                                        "stale": {
+                                          "type": "boolean"
+                                        },
+                                        "failedAt": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "accountId",
+                                        "modelId",
+                                        "readAt",
+                                        "state",
+                                        "stale"
+                                      ]
+                                    }
+                                  },
+                                  "failedAt": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "readings"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "available",
+                              "enabled"
+                            ]
+                          },
                           "useOn": {
                             "minItems": 1,
                             "maxItems": 200,
@@ -28718,6 +28859,9 @@
               "type": "boolean"
             },
             "accountSettings": {
+              "type": "boolean"
+            },
+            "daybreak": {
               "type": "boolean"
             },
             "savedReset": {
@@ -34020,6 +34164,9 @@
                           },
                           "arg": {
                             "type": "string"
+                          },
+                          "daybreakRequestId": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -35811,6 +35958,9 @@
                               ]
                             },
                             "arg": {
+                              "type": "string"
+                            },
+                            "daybreakRequestId": {
                               "type": "string"
                             }
                           },
@@ -51952,6 +52102,145 @@
             "useSavedResets": {
               "type": "boolean"
             },
+            "daybreak": {
+              "type": "object",
+              "properties": {
+                "available": {
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "last": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "object",
+                      "properties": {
+                        "provider": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "provider",
+                        "id"
+                      ]
+                    },
+                    "requested": {
+                      "type": "boolean"
+                    },
+                    "sent": {
+                      "type": "boolean"
+                    },
+                    "reported": {
+                      "type": "string",
+                      "maxLength": 128
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "requested",
+                        "sent",
+                        "confirmed",
+                        "unconfirmed",
+                        "failed"
+                      ]
+                    },
+                    "failure": {
+                      "type": "string",
+                      "enum": [
+                        "unsupported-route",
+                        "payload",
+                        "changed-login",
+                        "unconfirmed",
+                        "refused",
+                        "interrupted"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "accountId",
+                    "model",
+                    "requested",
+                    "sent",
+                    "phase"
+                  ]
+                },
+                "discovery": {
+                  "type": "object",
+                  "properties": {
+                    "readings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "accountId": {
+                            "type": "string"
+                          },
+                          "modelId": {
+                            "type": "string"
+                          },
+                          "readAt": {
+                            "type": "number"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "absent",
+                              "empty",
+                              "offered",
+                              "unknown",
+                              "failed"
+                            ]
+                          },
+                          "programs": {
+                            "maxItems": 64,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 128
+                            }
+                          },
+                          "stale": {
+                            "type": "boolean"
+                          },
+                          "failedAt": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "accountId",
+                          "modelId",
+                          "readAt",
+                          "state",
+                          "stale"
+                        ]
+                      }
+                    },
+                    "failedAt": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "readings"
+                  ]
+                }
+              },
+              "required": [
+                "available",
+                "enabled"
+              ]
+            },
             "useOn": {
               "minItems": 1,
               "maxItems": 200,
@@ -52180,6 +52469,145 @@
               },
               "useSavedResets": {
                 "type": "boolean"
+              },
+              "daybreak": {
+                "type": "object",
+                "properties": {
+                  "available": {
+                    "type": "boolean"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "last": {
+                    "type": "object",
+                    "properties": {
+                      "requestId": {
+                        "type": "string"
+                      },
+                      "accountId": {
+                        "type": "string"
+                      },
+                      "model": {
+                        "type": "object",
+                        "properties": {
+                          "provider": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "provider",
+                          "id"
+                        ]
+                      },
+                      "requested": {
+                        "type": "boolean"
+                      },
+                      "sent": {
+                        "type": "boolean"
+                      },
+                      "reported": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "phase": {
+                        "type": "string",
+                        "enum": [
+                          "requested",
+                          "sent",
+                          "confirmed",
+                          "unconfirmed",
+                          "failed"
+                        ]
+                      },
+                      "failure": {
+                        "type": "string",
+                        "enum": [
+                          "unsupported-route",
+                          "payload",
+                          "changed-login",
+                          "unconfirmed",
+                          "refused",
+                          "interrupted"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "requestId",
+                      "accountId",
+                      "model",
+                      "requested",
+                      "sent",
+                      "phase"
+                    ]
+                  },
+                  "discovery": {
+                    "type": "object",
+                    "properties": {
+                      "readings": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "accountId": {
+                              "type": "string"
+                            },
+                            "modelId": {
+                              "type": "string"
+                            },
+                            "readAt": {
+                              "type": "number"
+                            },
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "absent",
+                                "empty",
+                                "offered",
+                                "unknown",
+                                "failed"
+                              ]
+                            },
+                            "programs": {
+                              "maxItems": 64,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 128
+                              }
+                            },
+                            "stale": {
+                              "type": "boolean"
+                            },
+                            "failedAt": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "accountId",
+                            "modelId",
+                            "readAt",
+                            "state",
+                            "stale"
+                          ]
+                        }
+                      },
+                      "failedAt": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "readings"
+                    ]
+                  }
+                },
+                "required": [
+                  "available",
+                  "enabled"
+                ]
               },
               "useOn": {
                 "minItems": 1,
@@ -52415,6 +52843,145 @@
               "useSavedResets": {
                 "type": "boolean"
               },
+              "daybreak": {
+                "type": "object",
+                "properties": {
+                  "available": {
+                    "type": "boolean"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "last": {
+                    "type": "object",
+                    "properties": {
+                      "requestId": {
+                        "type": "string"
+                      },
+                      "accountId": {
+                        "type": "string"
+                      },
+                      "model": {
+                        "type": "object",
+                        "properties": {
+                          "provider": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "provider",
+                          "id"
+                        ]
+                      },
+                      "requested": {
+                        "type": "boolean"
+                      },
+                      "sent": {
+                        "type": "boolean"
+                      },
+                      "reported": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "phase": {
+                        "type": "string",
+                        "enum": [
+                          "requested",
+                          "sent",
+                          "confirmed",
+                          "unconfirmed",
+                          "failed"
+                        ]
+                      },
+                      "failure": {
+                        "type": "string",
+                        "enum": [
+                          "unsupported-route",
+                          "payload",
+                          "changed-login",
+                          "unconfirmed",
+                          "refused",
+                          "interrupted"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "requestId",
+                      "accountId",
+                      "model",
+                      "requested",
+                      "sent",
+                      "phase"
+                    ]
+                  },
+                  "discovery": {
+                    "type": "object",
+                    "properties": {
+                      "readings": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "accountId": {
+                              "type": "string"
+                            },
+                            "modelId": {
+                              "type": "string"
+                            },
+                            "readAt": {
+                              "type": "number"
+                            },
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "absent",
+                                "empty",
+                                "offered",
+                                "unknown",
+                                "failed"
+                              ]
+                            },
+                            "programs": {
+                              "maxItems": 64,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 128
+                              }
+                            },
+                            "stale": {
+                              "type": "boolean"
+                            },
+                            "failedAt": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "accountId",
+                            "modelId",
+                            "readAt",
+                            "state",
+                            "stale"
+                          ]
+                        }
+                      },
+                      "failedAt": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "readings"
+                    ]
+                  }
+                },
+                "required": [
+                  "available",
+                  "enabled"
+                ]
+              },
               "useOn": {
                 "minItems": 1,
                 "maxItems": 200,
@@ -52627,6 +53194,41 @@
       }
     },
     "inf:accounts:set-enabled": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 3
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
+    "inf:accounts:daybreak": {
       "effect": "change",
       "reach": "views",
       "request": {
@@ -138459,6 +139061,9 @@
                                 },
                                 "arg": {
                                   "type": "string"
+                                },
+                                "daybreakRequestId": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -150744,6 +151349,70 @@
                                     "class"
                                   ]
                                 },
+                                "daybreakFailure": {
+                                  "type": "object",
+                                  "properties": {
+                                    "requestId": {
+                                      "type": "string"
+                                    },
+                                    "accountId": {
+                                      "type": "string"
+                                    },
+                                    "model": {
+                                      "type": "object",
+                                      "properties": {
+                                        "provider": {
+                                          "type": "string"
+                                        },
+                                        "id": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "provider",
+                                        "id"
+                                      ]
+                                    },
+                                    "requested": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
+                                    "sent": {
+                                      "type": "boolean"
+                                    },
+                                    "reported": {
+                                      "type": "string",
+                                      "maxLength": 128
+                                    },
+                                    "phase": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unconfirmed",
+                                        "failed"
+                                      ]
+                                    },
+                                    "failure": {
+                                      "type": "string",
+                                      "enum": [
+                                        "unsupported-route",
+                                        "payload",
+                                        "changed-login",
+                                        "unconfirmed",
+                                        "refused",
+                                        "interrupted"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "requestId",
+                                    "accountId",
+                                    "model",
+                                    "requested",
+                                    "sent",
+                                    "phase",
+                                    "failure"
+                                  ]
+                                },
                                 "contextOverflow": {
                                   "type": "boolean",
                                   "const": true
@@ -153065,6 +153734,70 @@
                                         "class"
                                       ]
                                     },
+                                    "daybreakFailure": {
+                                      "type": "object",
+                                      "properties": {
+                                        "requestId": {
+                                          "type": "string"
+                                        },
+                                        "accountId": {
+                                          "type": "string"
+                                        },
+                                        "model": {
+                                          "type": "object",
+                                          "properties": {
+                                            "provider": {
+                                              "type": "string"
+                                            },
+                                            "id": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "provider",
+                                            "id"
+                                          ]
+                                        },
+                                        "requested": {
+                                          "type": "boolean",
+                                          "const": true
+                                        },
+                                        "sent": {
+                                          "type": "boolean"
+                                        },
+                                        "reported": {
+                                          "type": "string",
+                                          "maxLength": 128
+                                        },
+                                        "phase": {
+                                          "type": "string",
+                                          "enum": [
+                                            "unconfirmed",
+                                            "failed"
+                                          ]
+                                        },
+                                        "failure": {
+                                          "type": "string",
+                                          "enum": [
+                                            "unsupported-route",
+                                            "payload",
+                                            "changed-login",
+                                            "unconfirmed",
+                                            "refused",
+                                            "interrupted"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "requestId",
+                                        "accountId",
+                                        "model",
+                                        "requested",
+                                        "sent",
+                                        "phase",
+                                        "failure"
+                                      ]
+                                    },
                                     "contextOverflow": {
                                       "type": "boolean",
                                       "const": true
@@ -153167,6 +153900,176 @@
                                     },
                                     "streaming": {
                                       "type": "boolean"
+                                    },
+                                    "daybreakHold": {
+                                      "type": "object",
+                                      "properties": {
+                                        "failure": {
+                                          "type": "object",
+                                          "properties": {
+                                            "requestId": {
+                                              "type": "string"
+                                            },
+                                            "accountId": {
+                                              "type": "string"
+                                            },
+                                            "model": {
+                                              "type": "object",
+                                              "properties": {
+                                                "provider": {
+                                                  "type": "string"
+                                                },
+                                                "id": {
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "provider",
+                                                "id"
+                                              ]
+                                            },
+                                            "requested": {
+                                              "type": "boolean",
+                                              "const": true
+                                            },
+                                            "sent": {
+                                              "type": "boolean"
+                                            },
+                                            "reported": {
+                                              "type": "string",
+                                              "maxLength": 128
+                                            },
+                                            "phase": {
+                                              "type": "string",
+                                              "enum": [
+                                                "unconfirmed",
+                                                "failed"
+                                              ]
+                                            },
+                                            "failure": {
+                                              "type": "string",
+                                              "enum": [
+                                                "unsupported-route",
+                                                "payload",
+                                                "changed-login",
+                                                "unconfirmed",
+                                                "refused",
+                                                "interrupted"
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "requestId",
+                                            "accountId",
+                                            "model",
+                                            "requested",
+                                            "sent",
+                                            "phase",
+                                            "failure"
+                                          ]
+                                        },
+                                        "sessionId": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "deviceId": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "heldAt": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "failure",
+                                        "sessionId",
+                                        "heldAt"
+                                      ]
+                                    },
+                                    "daybreakRecovered": {
+                                      "type": "object",
+                                      "properties": {
+                                        "failure": {
+                                          "type": "object",
+                                          "properties": {
+                                            "requestId": {
+                                              "type": "string"
+                                            },
+                                            "accountId": {
+                                              "type": "string"
+                                            },
+                                            "model": {
+                                              "type": "object",
+                                              "properties": {
+                                                "provider": {
+                                                  "type": "string"
+                                                },
+                                                "id": {
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "provider",
+                                                "id"
+                                              ]
+                                            },
+                                            "requested": {
+                                              "type": "boolean",
+                                              "const": true
+                                            },
+                                            "sent": {
+                                              "type": "boolean"
+                                            },
+                                            "reported": {
+                                              "type": "string",
+                                              "maxLength": 128
+                                            },
+                                            "phase": {
+                                              "type": "string",
+                                              "enum": [
+                                                "unconfirmed",
+                                                "failed"
+                                              ]
+                                            },
+                                            "failure": {
+                                              "type": "string",
+                                              "enum": [
+                                                "unsupported-route",
+                                                "payload",
+                                                "changed-login",
+                                                "unconfirmed",
+                                                "refused",
+                                                "interrupted"
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "requestId",
+                                            "accountId",
+                                            "model",
+                                            "requested",
+                                            "sent",
+                                            "phase",
+                                            "failure"
+                                          ]
+                                        },
+                                        "sessionId": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "deviceId": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "heldAt": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "failure",
+                                        "sessionId",
+                                        "heldAt"
+                                      ]
                                     },
                                     "resume": {
                                       "type": "string"
@@ -155285,6 +156188,145 @@
                     },
                     "useSavedResets": {
                       "type": "boolean"
+                    },
+                    "daybreak": {
+                      "type": "object",
+                      "properties": {
+                        "available": {
+                          "type": "boolean"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "last": {
+                          "type": "object",
+                          "properties": {
+                            "requestId": {
+                              "type": "string"
+                            },
+                            "accountId": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": "object",
+                              "properties": {
+                                "provider": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "provider",
+                                "id"
+                              ]
+                            },
+                            "requested": {
+                              "type": "boolean"
+                            },
+                            "sent": {
+                              "type": "boolean"
+                            },
+                            "reported": {
+                              "type": "string",
+                              "maxLength": 128
+                            },
+                            "phase": {
+                              "type": "string",
+                              "enum": [
+                                "requested",
+                                "sent",
+                                "confirmed",
+                                "unconfirmed",
+                                "failed"
+                              ]
+                            },
+                            "failure": {
+                              "type": "string",
+                              "enum": [
+                                "unsupported-route",
+                                "payload",
+                                "changed-login",
+                                "unconfirmed",
+                                "refused",
+                                "interrupted"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "requestId",
+                            "accountId",
+                            "model",
+                            "requested",
+                            "sent",
+                            "phase"
+                          ]
+                        },
+                        "discovery": {
+                          "type": "object",
+                          "properties": {
+                            "readings": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "accountId": {
+                                    "type": "string"
+                                  },
+                                  "modelId": {
+                                    "type": "string"
+                                  },
+                                  "readAt": {
+                                    "type": "number"
+                                  },
+                                  "state": {
+                                    "type": "string",
+                                    "enum": [
+                                      "absent",
+                                      "empty",
+                                      "offered",
+                                      "unknown",
+                                      "failed"
+                                    ]
+                                  },
+                                  "programs": {
+                                    "maxItems": 64,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 128
+                                    }
+                                  },
+                                  "stale": {
+                                    "type": "boolean"
+                                  },
+                                  "failedAt": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "accountId",
+                                  "modelId",
+                                  "readAt",
+                                  "state",
+                                  "stale"
+                                ]
+                              }
+                            },
+                            "failedAt": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "readings"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "available",
+                        "enabled"
+                      ]
                     },
                     "useOn": {
                       "minItems": 1,
@@ -157841,6 +158883,70 @@
                 },
                 "required": [
                   "class"
+                ]
+              },
+              "daybreakFailure": {
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string"
+                  },
+                  "accountId": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "object",
+                    "properties": {
+                      "provider": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "provider",
+                      "id"
+                    ]
+                  },
+                  "requested": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "sent": {
+                    "type": "boolean"
+                  },
+                  "reported": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "phase": {
+                    "type": "string",
+                    "enum": [
+                      "unconfirmed",
+                      "failed"
+                    ]
+                  },
+                  "failure": {
+                    "type": "string",
+                    "enum": [
+                      "unsupported-route",
+                      "payload",
+                      "changed-login",
+                      "unconfirmed",
+                      "refused",
+                      "interrupted"
+                    ]
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "accountId",
+                  "model",
+                  "requested",
+                  "sent",
+                  "phase",
+                  "failure"
                 ]
               },
               "contextOverflow": {
@@ -160563,6 +161669,9 @@
                             ]
                           },
                           "arg": {
+                            "type": "string"
+                          },
+                          "daybreakRequestId": {
                             "type": "string"
                           }
                         },
@@ -176139,6 +177248,145 @@
                           "useSavedResets": {
                             "type": "boolean"
                           },
+                          "daybreak": {
+                            "type": "object",
+                            "properties": {
+                              "available": {
+                                "type": "boolean"
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              },
+                              "last": {
+                                "type": "object",
+                                "properties": {
+                                  "requestId": {
+                                    "type": "string"
+                                  },
+                                  "accountId": {
+                                    "type": "string"
+                                  },
+                                  "model": {
+                                    "type": "object",
+                                    "properties": {
+                                      "provider": {
+                                        "type": "string"
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "provider",
+                                      "id"
+                                    ]
+                                  },
+                                  "requested": {
+                                    "type": "boolean"
+                                  },
+                                  "sent": {
+                                    "type": "boolean"
+                                  },
+                                  "reported": {
+                                    "type": "string",
+                                    "maxLength": 128
+                                  },
+                                  "phase": {
+                                    "type": "string",
+                                    "enum": [
+                                      "requested",
+                                      "sent",
+                                      "confirmed",
+                                      "unconfirmed",
+                                      "failed"
+                                    ]
+                                  },
+                                  "failure": {
+                                    "type": "string",
+                                    "enum": [
+                                      "unsupported-route",
+                                      "payload",
+                                      "changed-login",
+                                      "unconfirmed",
+                                      "refused",
+                                      "interrupted"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "requestId",
+                                  "accountId",
+                                  "model",
+                                  "requested",
+                                  "sent",
+                                  "phase"
+                                ]
+                              },
+                              "discovery": {
+                                "type": "object",
+                                "properties": {
+                                  "readings": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "accountId": {
+                                          "type": "string"
+                                        },
+                                        "modelId": {
+                                          "type": "string"
+                                        },
+                                        "readAt": {
+                                          "type": "number"
+                                        },
+                                        "state": {
+                                          "type": "string",
+                                          "enum": [
+                                            "absent",
+                                            "empty",
+                                            "offered",
+                                            "unknown",
+                                            "failed"
+                                          ]
+                                        },
+                                        "programs": {
+                                          "maxItems": 64,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string",
+                                            "maxLength": 128
+                                          }
+                                        },
+                                        "stale": {
+                                          "type": "boolean"
+                                        },
+                                        "failedAt": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "accountId",
+                                        "modelId",
+                                        "readAt",
+                                        "state",
+                                        "stale"
+                                      ]
+                                    }
+                                  },
+                                  "failedAt": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "readings"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "available",
+                              "enabled"
+                            ]
+                          },
                           "useOn": {
                             "minItems": 1,
                             "maxItems": 200,
@@ -177457,6 +178705,9 @@
             "accountSettings": {
               "type": "boolean"
             },
+            "daybreak": {
+              "type": "boolean"
+            },
             "savedReset": {
               "type": "boolean"
             },
@@ -178609,6 +179860,145 @@
                           },
                           "useSavedResets": {
                             "type": "boolean"
+                          },
+                          "daybreak": {
+                            "type": "object",
+                            "properties": {
+                              "available": {
+                                "type": "boolean"
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              },
+                              "last": {
+                                "type": "object",
+                                "properties": {
+                                  "requestId": {
+                                    "type": "string"
+                                  },
+                                  "accountId": {
+                                    "type": "string"
+                                  },
+                                  "model": {
+                                    "type": "object",
+                                    "properties": {
+                                      "provider": {
+                                        "type": "string"
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "provider",
+                                      "id"
+                                    ]
+                                  },
+                                  "requested": {
+                                    "type": "boolean"
+                                  },
+                                  "sent": {
+                                    "type": "boolean"
+                                  },
+                                  "reported": {
+                                    "type": "string",
+                                    "maxLength": 128
+                                  },
+                                  "phase": {
+                                    "type": "string",
+                                    "enum": [
+                                      "requested",
+                                      "sent",
+                                      "confirmed",
+                                      "unconfirmed",
+                                      "failed"
+                                    ]
+                                  },
+                                  "failure": {
+                                    "type": "string",
+                                    "enum": [
+                                      "unsupported-route",
+                                      "payload",
+                                      "changed-login",
+                                      "unconfirmed",
+                                      "refused",
+                                      "interrupted"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "requestId",
+                                  "accountId",
+                                  "model",
+                                  "requested",
+                                  "sent",
+                                  "phase"
+                                ]
+                              },
+                              "discovery": {
+                                "type": "object",
+                                "properties": {
+                                  "readings": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "accountId": {
+                                          "type": "string"
+                                        },
+                                        "modelId": {
+                                          "type": "string"
+                                        },
+                                        "readAt": {
+                                          "type": "number"
+                                        },
+                                        "state": {
+                                          "type": "string",
+                                          "enum": [
+                                            "absent",
+                                            "empty",
+                                            "offered",
+                                            "unknown",
+                                            "failed"
+                                          ]
+                                        },
+                                        "programs": {
+                                          "maxItems": 64,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string",
+                                            "maxLength": 128
+                                          }
+                                        },
+                                        "stale": {
+                                          "type": "boolean"
+                                        },
+                                        "failedAt": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "accountId",
+                                        "modelId",
+                                        "readAt",
+                                        "state",
+                                        "stale"
+                                      ]
+                                    }
+                                  },
+                                  "failedAt": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "readings"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "available",
+                              "enabled"
+                            ]
                           },
                           "useOn": {
                             "minItems": 1,
@@ -180173,6 +181563,91 @@
                     "type": "string",
                     "pattern": "^[A-Za-z0-9_-]{1,64}$"
                   },
+                  "daybreakHold": {
+                    "type": "object",
+                    "properties": {
+                      "failure": {
+                        "type": "object",
+                        "properties": {
+                          "requestId": {
+                            "type": "string"
+                          },
+                          "accountId": {
+                            "type": "string"
+                          },
+                          "model": {
+                            "type": "object",
+                            "properties": {
+                              "provider": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "provider",
+                              "id"
+                            ]
+                          },
+                          "requested": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "sent": {
+                            "type": "boolean"
+                          },
+                          "reported": {
+                            "type": "string",
+                            "maxLength": 128
+                          },
+                          "phase": {
+                            "type": "string",
+                            "enum": [
+                              "unconfirmed",
+                              "failed"
+                            ]
+                          },
+                          "failure": {
+                            "type": "string",
+                            "enum": [
+                              "unsupported-route",
+                              "payload",
+                              "changed-login",
+                              "unconfirmed",
+                              "refused",
+                              "interrupted"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "requestId",
+                          "accountId",
+                          "model",
+                          "requested",
+                          "sent",
+                          "phase",
+                          "failure"
+                        ]
+                      },
+                      "sessionId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "deviceId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "heldAt": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "failure",
+                      "sessionId",
+                      "heldAt"
+                    ]
+                  },
                   "open": {
                     "type": "boolean"
                   },
@@ -180262,6 +181737,176 @@
                       },
                       "streaming": {
                         "type": "boolean"
+                      },
+                      "daybreakHold": {
+                        "type": "object",
+                        "properties": {
+                          "failure": {
+                            "type": "object",
+                            "properties": {
+                              "requestId": {
+                                "type": "string"
+                              },
+                              "accountId": {
+                                "type": "string"
+                              },
+                              "model": {
+                                "type": "object",
+                                "properties": {
+                                  "provider": {
+                                    "type": "string"
+                                  },
+                                  "id": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "provider",
+                                  "id"
+                                ]
+                              },
+                              "requested": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "sent": {
+                                "type": "boolean"
+                              },
+                              "reported": {
+                                "type": "string",
+                                "maxLength": 128
+                              },
+                              "phase": {
+                                "type": "string",
+                                "enum": [
+                                  "unconfirmed",
+                                  "failed"
+                                ]
+                              },
+                              "failure": {
+                                "type": "string",
+                                "enum": [
+                                  "unsupported-route",
+                                  "payload",
+                                  "changed-login",
+                                  "unconfirmed",
+                                  "refused",
+                                  "interrupted"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "requestId",
+                              "accountId",
+                              "model",
+                              "requested",
+                              "sent",
+                              "phase",
+                              "failure"
+                            ]
+                          },
+                          "sessionId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "deviceId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "heldAt": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "failure",
+                          "sessionId",
+                          "heldAt"
+                        ]
+                      },
+                      "daybreakRecovered": {
+                        "type": "object",
+                        "properties": {
+                          "failure": {
+                            "type": "object",
+                            "properties": {
+                              "requestId": {
+                                "type": "string"
+                              },
+                              "accountId": {
+                                "type": "string"
+                              },
+                              "model": {
+                                "type": "object",
+                                "properties": {
+                                  "provider": {
+                                    "type": "string"
+                                  },
+                                  "id": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "provider",
+                                  "id"
+                                ]
+                              },
+                              "requested": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "sent": {
+                                "type": "boolean"
+                              },
+                              "reported": {
+                                "type": "string",
+                                "maxLength": 128
+                              },
+                              "phase": {
+                                "type": "string",
+                                "enum": [
+                                  "unconfirmed",
+                                  "failed"
+                                ]
+                              },
+                              "failure": {
+                                "type": "string",
+                                "enum": [
+                                  "unsupported-route",
+                                  "payload",
+                                  "changed-login",
+                                  "unconfirmed",
+                                  "refused",
+                                  "interrupted"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "requestId",
+                              "accountId",
+                              "model",
+                              "requested",
+                              "sent",
+                              "phase",
+                              "failure"
+                            ]
+                          },
+                          "sessionId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "deviceId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "heldAt": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "failure",
+                          "sessionId",
+                          "heldAt"
+                        ]
                       },
                       "resume": {
                         "type": "string"
@@ -180583,6 +182228,23 @@
                 "spec": {
                   "type": "object",
                   "properties": {
+                    "daybreakRetry": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "sessionId": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "sessionId"
+                      ]
+                    },
                     "homeSource": {
                       "type": "object",
                       "properties": {
@@ -181094,6 +182756,176 @@
                 },
                 "streaming": {
                   "type": "boolean"
+                },
+                "daybreakHold": {
+                  "type": "object",
+                  "properties": {
+                    "failure": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "accountId": {
+                          "type": "string"
+                        },
+                        "model": {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "provider",
+                            "id"
+                          ]
+                        },
+                        "requested": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "sent": {
+                          "type": "boolean"
+                        },
+                        "reported": {
+                          "type": "string",
+                          "maxLength": 128
+                        },
+                        "phase": {
+                          "type": "string",
+                          "enum": [
+                            "unconfirmed",
+                            "failed"
+                          ]
+                        },
+                        "failure": {
+                          "type": "string",
+                          "enum": [
+                            "unsupported-route",
+                            "payload",
+                            "changed-login",
+                            "unconfirmed",
+                            "refused",
+                            "interrupted"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "accountId",
+                        "model",
+                        "requested",
+                        "sent",
+                        "phase",
+                        "failure"
+                      ]
+                    },
+                    "sessionId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "deviceId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "heldAt": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failure",
+                    "sessionId",
+                    "heldAt"
+                  ]
+                },
+                "daybreakRecovered": {
+                  "type": "object",
+                  "properties": {
+                    "failure": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "accountId": {
+                          "type": "string"
+                        },
+                        "model": {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "provider",
+                            "id"
+                          ]
+                        },
+                        "requested": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "sent": {
+                          "type": "boolean"
+                        },
+                        "reported": {
+                          "type": "string",
+                          "maxLength": 128
+                        },
+                        "phase": {
+                          "type": "string",
+                          "enum": [
+                            "unconfirmed",
+                            "failed"
+                          ]
+                        },
+                        "failure": {
+                          "type": "string",
+                          "enum": [
+                            "unsupported-route",
+                            "payload",
+                            "changed-login",
+                            "unconfirmed",
+                            "refused",
+                            "interrupted"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "accountId",
+                        "model",
+                        "requested",
+                        "sent",
+                        "phase",
+                        "failure"
+                      ]
+                    },
+                    "sessionId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "deviceId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "heldAt": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failure",
+                    "sessionId",
+                    "heldAt"
+                  ]
                 },
                 "resume": {
                   "type": "string"
@@ -182322,6 +184154,176 @@
                 },
                 "streaming": {
                   "type": "boolean"
+                },
+                "daybreakHold": {
+                  "type": "object",
+                  "properties": {
+                    "failure": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "accountId": {
+                          "type": "string"
+                        },
+                        "model": {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "provider",
+                            "id"
+                          ]
+                        },
+                        "requested": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "sent": {
+                          "type": "boolean"
+                        },
+                        "reported": {
+                          "type": "string",
+                          "maxLength": 128
+                        },
+                        "phase": {
+                          "type": "string",
+                          "enum": [
+                            "unconfirmed",
+                            "failed"
+                          ]
+                        },
+                        "failure": {
+                          "type": "string",
+                          "enum": [
+                            "unsupported-route",
+                            "payload",
+                            "changed-login",
+                            "unconfirmed",
+                            "refused",
+                            "interrupted"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "accountId",
+                        "model",
+                        "requested",
+                        "sent",
+                        "phase",
+                        "failure"
+                      ]
+                    },
+                    "sessionId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "deviceId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "heldAt": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failure",
+                    "sessionId",
+                    "heldAt"
+                  ]
+                },
+                "daybreakRecovered": {
+                  "type": "object",
+                  "properties": {
+                    "failure": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        },
+                        "accountId": {
+                          "type": "string"
+                        },
+                        "model": {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "provider",
+                            "id"
+                          ]
+                        },
+                        "requested": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "sent": {
+                          "type": "boolean"
+                        },
+                        "reported": {
+                          "type": "string",
+                          "maxLength": 128
+                        },
+                        "phase": {
+                          "type": "string",
+                          "enum": [
+                            "unconfirmed",
+                            "failed"
+                          ]
+                        },
+                        "failure": {
+                          "type": "string",
+                          "enum": [
+                            "unsupported-route",
+                            "payload",
+                            "changed-login",
+                            "unconfirmed",
+                            "refused",
+                            "interrupted"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "requestId",
+                        "accountId",
+                        "model",
+                        "requested",
+                        "sent",
+                        "phase",
+                        "failure"
+                      ]
+                    },
+                    "sessionId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "deviceId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "heldAt": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "failure",
+                    "sessionId",
+                    "heldAt"
+                  ]
                 },
                 "resume": {
                   "type": "string"
@@ -184318,6 +186320,145 @@
                   },
                   "useSavedResets": {
                     "type": "boolean"
+                  },
+                  "daybreak": {
+                    "type": "object",
+                    "properties": {
+                      "available": {
+                        "type": "boolean"
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "last": {
+                        "type": "object",
+                        "properties": {
+                          "requestId": {
+                            "type": "string"
+                          },
+                          "accountId": {
+                            "type": "string"
+                          },
+                          "model": {
+                            "type": "object",
+                            "properties": {
+                              "provider": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "provider",
+                              "id"
+                            ]
+                          },
+                          "requested": {
+                            "type": "boolean"
+                          },
+                          "sent": {
+                            "type": "boolean"
+                          },
+                          "reported": {
+                            "type": "string",
+                            "maxLength": 128
+                          },
+                          "phase": {
+                            "type": "string",
+                            "enum": [
+                              "requested",
+                              "sent",
+                              "confirmed",
+                              "unconfirmed",
+                              "failed"
+                            ]
+                          },
+                          "failure": {
+                            "type": "string",
+                            "enum": [
+                              "unsupported-route",
+                              "payload",
+                              "changed-login",
+                              "unconfirmed",
+                              "refused",
+                              "interrupted"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "requestId",
+                          "accountId",
+                          "model",
+                          "requested",
+                          "sent",
+                          "phase"
+                        ]
+                      },
+                      "discovery": {
+                        "type": "object",
+                        "properties": {
+                          "readings": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "accountId": {
+                                  "type": "string"
+                                },
+                                "modelId": {
+                                  "type": "string"
+                                },
+                                "readAt": {
+                                  "type": "number"
+                                },
+                                "state": {
+                                  "type": "string",
+                                  "enum": [
+                                    "absent",
+                                    "empty",
+                                    "offered",
+                                    "unknown",
+                                    "failed"
+                                  ]
+                                },
+                                "programs": {
+                                  "maxItems": 64,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 128
+                                  }
+                                },
+                                "stale": {
+                                  "type": "boolean"
+                                },
+                                "failedAt": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "accountId",
+                                "modelId",
+                                "readAt",
+                                "state",
+                                "stale"
+                              ]
+                            }
+                          },
+                          "failedAt": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "readings"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "available",
+                      "enabled"
+                    ]
                   },
                   "useOn": {
                     "minItems": 1,
@@ -190024,6 +192165,46 @@
               ]
             }
           }
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "ok"
+          ]
+        }
+      },
+      "inf:sign-ins:daybreak": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "accountId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "on": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "accountId",
+                "on"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
         },
         "response": {
           "type": "object",

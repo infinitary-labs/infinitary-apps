@@ -73,7 +73,10 @@ import { typedWordsBlocks } from "./typedWordsBlocks";
 
 export { PI_CONTROL_PROFILE } from "./controlProfile";
 
+import type { DaybreakRequestFailure } from "@shared/daybreak";
+import { DaybreakBlocked, daybreakFailureText } from "@shared/daybreakWords";
 import { createEventBashTool, type EventBashInput } from "./bashTool";
+import { DaybreakSession } from "./daybreakSession";
 import {
   cutShortTurn,
   eventType,
@@ -288,6 +291,19 @@ const PI_PICTURE_NOTE = /^\[Image\b.*\]$/;
 export const PAST_WINDOW_TEXT =
   "This conversation and its next message do not fit the model's context window, even after shortening it, so the request was not sent.";
 
+function watchDaybreak(
+  session: ModelSession,
+  settings: SettingsManager,
+  daybreak: DaybreakSession,
+): ModelSession {
+  const detach = daybreak.onFailure(() => {
+    settings.setRetryEnabled(false);
+    settings.setCompactionEnabled(false);
+  });
+  void session.closed().then(detach, detach);
+  return session;
+}
+
 class PiOneShotSession implements ModelSession {
   readonly controlProfile = PI_CONTROL_PROFILE;
   private asked = false;
@@ -302,6 +318,7 @@ class PiOneShotSession implements ModelSession {
   constructor(
     private readonly session: AgentSession,
     private readonly owner: string,
+    private readonly daybreak: DaybreakSession,
   ) {}
 
   get sessionId(): string {
@@ -337,7 +354,7 @@ class PiOneShotSession implements ModelSession {
     );
     const deliver = holdingRecoverableAttempt((event) => {
       const reported = rewriteTimedOutTurn(event, this.failure !== undefined, this.failure ?? "");
-      for (const sessionEvent of translate(reported)) listener(sessionEvent);
+      for (const sessionEvent of translate(reported)) listener(this.daybreak.event(sessionEvent));
     });
     return this.session.subscribe((event) => deliver(event));
   }
@@ -462,6 +479,7 @@ class PiRollingSession implements ModelSession {
     private readonly session: AgentSession,
     private readonly options: {
       owner: string;
+      daybreak: DaybreakSession;
       /** The spec's `maxModelTurns`; 0 is no cap. */
       maxModelTurns: number;
       local: boolean;
@@ -522,9 +540,13 @@ class PiRollingSession implements ModelSession {
       }
       const before = agent.beforeToolCall;
       agent.beforeToolCall = async (context, signal) => {
+        const failure = this.options.daybreak.failure;
+        if (failure) return { block: true, reason: daybreakFailureText(failure.failure) };
         if (this.stop) return { block: true, reason: SAFE_STOP_BLOCKED_TEXT };
         const result = await before?.call(agent, context, signal);
         if (result?.block) return result;
+        const failed = this.options.daybreak.failure;
+        if (failed) return { block: true, reason: daybreakFailureText(failed.failure) };
         if (this.stop) return { block: true, reason: SAFE_STOP_BLOCKED_TEXT };
         const { id, name } = context.toolCall;
         if (name === "emit_card" && options.perTurn)
@@ -588,7 +610,7 @@ class PiRollingSession implements ModelSession {
     const deliver = holdingRecoverableAttempt((event) => {
       const rewritten = rewriteTimedOutTurn(event, this.failure !== undefined, this.failure ?? "");
       for (const sessionEvent of translate(rewritten)) {
-        listener(sessionEvent);
+        listener(this.options.daybreak.event(sessionEvent));
       }
     });
     this.readListeners.add(listener);
@@ -632,6 +654,11 @@ class PiRollingSession implements ModelSession {
 
   async prompt(text: string, images?: SessionImage[], order?: string): Promise<void> {
     if (this.disposed) throw new Error(ENDED_SESSION_TEXT);
+    const held = this.options.daybreak.failure;
+    if (held) {
+      this.failUnsent({ error: daybreakFailureText(held.failure), daybreakFailure: held });
+      return;
+    }
     refuseUnreadablePictures(this.session.model, images);
     const parts = toImageContents(images);
     this.promptOrder = order;
@@ -686,6 +713,11 @@ class PiRollingSession implements ModelSession {
       // A safe stop came while the prompt was prepared: Pi never takes it,
       // and its input goes again.
       if (this.stop?.cut) throw new StoppedBeforeStartError();
+      const failure = this.options.daybreak.failure;
+      if (failure) {
+        this.failUnsent({ error: daybreakFailureText(failure.failure), daybreakFailure: failure });
+        return;
+      }
       if (fits !== true) {
         this.failUnsent(fits);
         return;
@@ -711,6 +743,9 @@ class PiRollingSession implements ModelSession {
           );
         }
       }
+    } catch (error) {
+      if (!(error instanceof DaybreakBlocked)) throw error;
+      this.failUnsent({ error: error.message, daybreakFailure: error.failure });
     } finally {
       this.promptOpen = false;
       this.executing.clear();
@@ -825,7 +860,11 @@ class PiRollingSession implements ModelSession {
    * conversation (`CrewTurns.endTurn`); a failed summary request goes to the
    * same retry as any other provider failure.
    */
-  private failUnsent(failure: { error: string; contextOverflow?: true }): void {
+  private failUnsent(failure: {
+    error: string;
+    contextOverflow?: true;
+    daybreakFailure?: DaybreakRequestFailure;
+  }): void {
     const taskId = this.options.owner;
     for (const listener of [...this.readListeners]) {
       listener({ type: "turn_failed", taskId, ...failure });
@@ -843,6 +882,7 @@ class PiRollingSession implements ModelSession {
   }
 
   async steer(text: string, images?: SessionImage[], order?: string): Promise<void> {
+    this.options.daybreak.assertOpen();
     if (this.disposed) throw new Error(ENDED_SESSION_TEXT);
     refuseUnreadablePictures(this.session.model, images);
     this.given.push(text);
@@ -1026,6 +1066,8 @@ class PiRollingSession implements ModelSession {
   private onPiEvent(event: unknown): void {
     const type = eventType(event);
     if (type === "tool_execution_start" || type === "tool_execution_end") this.noteShell(event);
+    if (type === "tool_execution_end")
+      this.options.daybreak.toolResult((event as { result?: unknown }).result);
     // A run Pi began after the safe stop's cut is cut too.
     if (this.stop?.cut && (type === "agent_start" || type === "turn_start"))
       void this.session.abort().catch(() => {});
@@ -1269,6 +1311,7 @@ async function openOneShot(
   deps: PiSessionDeps,
   spec: SessionSpec,
   runtime: ModelRuntime,
+  daybreak: DaybreakSession,
 ): Promise<ModelSession> {
   const request = spec.bounds?.request;
   const sessionManager = SessionManager.inMemory(spec.cwd);
@@ -1291,7 +1334,7 @@ async function openOneShot(
   );
   await resourceLoader.reload();
 
-  const observed = observeRequests(runtime);
+  const observed = observeRequests(runtime, daybreak);
   const { session } = await createAgentSession({
     cwd: spec.cwd,
     agentDir: deps.agentDir,
@@ -1305,7 +1348,11 @@ async function openOneShot(
     customTools: piToolsOf(spec.tools),
   });
   sentRequests.set(session, observed.requests);
-  return new PiOneShotSession(session, spec.owner);
+  return watchDaybreak(
+    new PiOneShotSession(session, spec.owner, daybreak),
+    settingsManager,
+    daybreak,
+  );
 }
 
 /**
@@ -1416,6 +1463,7 @@ async function openRolling(
   spec: SessionSpec,
   record: Extract<SessionSpec["shape"], { turns: "rolling" }>["record"],
   binding: Extract<SessionSpec["binding"], { backend: "pi" }>,
+  daybreak: DaybreakSession,
 ): Promise<ModelSession> {
   const local = binding.local === true;
   const custom = Boolean(spec.model && isCustomApiProvider(spec.model.provider));
@@ -1453,7 +1501,7 @@ async function openRolling(
   await resourceLoader.reload();
 
   const summaryBudget: { maxTokens: number | undefined } = { maxTokens: undefined };
-  const observed = observeRequests(binding.runtime, () => summaryBudget.maxTokens);
+  const observed = observeRequests(binding.runtime, () => summaryBudget.maxTokens, daybreak);
   // A local model keeps its own bounded summaries and terminal failures.
   const summaries = local ? undefined : guardSummaries(observed.runtime, deps.summaryTimeoutMs);
   const { session } = await createAgentSession({
@@ -1477,19 +1525,24 @@ async function openRolling(
   session.setThinkingLevel(spec.thinking.level);
   recordContract(sessionManager, record.stamp, instructions.current?.sha);
 
-  return new PiRollingSession(session, {
-    owner: spec.owner,
-    maxModelTurns: request?.maxModelTurns ?? 0,
-    local,
-    perTurn: spec.thinking.perTurn === true,
-    compaction: spec.compaction,
-    summaryBudget,
-    stripFailed: spec.bounds?.watched !== undefined,
-    stamp: record.stamp,
-    instructions,
-    ...(summaries ? { summaries } : {}),
-    ...requestCutOf(spec),
-  });
+  return watchDaybreak(
+    new PiRollingSession(session, {
+      owner: spec.owner,
+      daybreak,
+      maxModelTurns: request?.maxModelTurns ?? 0,
+      local,
+      perTurn: spec.thinking.perTurn === true,
+      compaction: spec.compaction,
+      summaryBudget,
+      stripFailed: spec.bounds?.watched !== undefined,
+      stamp: record.stamp,
+      instructions,
+      ...(summaries ? { summaries } : {}),
+      ...requestCutOf(spec),
+    }),
+    settingsManager,
+    daybreak,
+  );
 }
 
 /** A line about the person's plugins for a developer, as the Claude sessions' log keeps it. */
@@ -1508,6 +1561,7 @@ async function openCoding(
   spec: SessionSpec,
   record: Extract<SessionSpec["shape"], { turns: "rolling" }>["record"],
   binding: Extract<SessionSpec["binding"], { backend: "pi" }>,
+  daybreak: DaybreakSession,
   staged: string | undefined,
   ownTools: readonly ToolDefinition[] = [],
 ): Promise<ModelSession> {
@@ -1610,7 +1664,7 @@ async function openCoding(
   const customNames = new Set(customTools.map((tool) => tool.name));
   const builtins = spec.fenced ? [] : PI_CODING_BUILTINS.filter((name) => !customNames.has(name));
   const summaryBudget: { maxTokens: number | undefined } = { maxTokens: undefined };
-  const observed = observeRequests(runtime, () => summaryBudget.maxTokens);
+  const observed = observeRequests(runtime, () => summaryBudget.maxTokens, daybreak);
   const summaries = guardSummaries(observed.runtime, deps.summaryTimeoutMs);
   const { session } = await createAgentSession({
     cwd: spec.cwd,
@@ -1633,21 +1687,26 @@ async function openCoding(
   gatePiCalls(session, spec);
 
   if (personal) sessionManager.appendCustomEntry("personal-resources", personal.digests);
-  return new PiRollingSession(session, {
-    owner: spec.owner,
-    maxModelTurns: request?.maxModelTurns ?? 0,
-    local: false,
-    perTurn: spec.thinking.perTurn === true,
-    compaction: spec.compaction,
-    summaries,
-    ...requestCutOf(spec),
-    summaryBudget,
-    stripFailed: spec.bounds?.watched !== undefined,
-    stamp: record.stamp,
-    instructions: { current: undefined },
-    ...(reasoning ? { reasoning } : {}),
-    shellCalls,
-  });
+  return watchDaybreak(
+    new PiRollingSession(session, {
+      owner: spec.owner,
+      daybreak,
+      maxModelTurns: request?.maxModelTurns ?? 0,
+      local: false,
+      perTurn: spec.thinking.perTurn === true,
+      compaction: spec.compaction,
+      summaries,
+      ...requestCutOf(spec),
+      summaryBudget,
+      stripFailed: spec.bounds?.watched !== undefined,
+      stamp: record.stamp,
+      instructions: { current: undefined },
+      ...(reasoning ? { reasoning } : {}),
+      shellCalls,
+    }),
+    settingsManager,
+    daybreak,
+  );
 }
 
 /**
@@ -1656,89 +1715,89 @@ async function openCoding(
  * change them together.
  */
 export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
-  const factory: SessionFactory = {
-    backend: "pi",
-    controlProfile: PI_CONTROL_PROFILE,
-    open: async (spec) => {
-      if (spec.machine !== LOCAL_MACHINE_ID) {
-        throw new Error(`A Pi session cannot run on machine ${spec.machine}.`);
-      }
-      const originalBinding = spec.binding;
-      // A Codex crewmate's web search runs on its own account's runtime as
-      // it came, so the crewmate's speed choice never rides the search.
-      const searchModel = servesCodexSearch(spec) ? spec.model : undefined;
-      const searchTools =
-        searchModel && originalBinding.backend === "pi"
-          ? [
-              createWebSearchTool((query, signal) =>
-                runCodexSearch(
-                  {
-                    open: factory.open,
-                    runtime: originalBinding.runtime,
-                    ...(originalBinding.accountId ? { accountId: originalBinding.accountId } : {}),
-                    machine: spec.machine,
-                    owner: spec.owner,
-                    model: searchModel,
-                    cwd: spec.cwd,
-                  },
-                  query,
-                  signal,
-                ),
+  const open = async (
+    spec: SessionSpec,
+    daybreak = new DaybreakSession(),
+  ): Promise<ModelSession> => {
+    if (spec.machine !== LOCAL_MACHINE_ID) {
+      throw new Error(`A Pi session cannot run on machine ${spec.machine}.`);
+    }
+    const originalBinding = spec.binding;
+    // A Codex crewmate's web search runs on its own account's runtime as
+    // it came, so the crewmate's speed choice never rides the search.
+    const searchModel = servesCodexSearch(spec) ? spec.model : undefined;
+    const searchTools =
+      searchModel && originalBinding.backend === "pi"
+        ? [
+            createWebSearchTool((query, signal) =>
+              runCodexSearch(
+                {
+                  open: (searchSpec) => open(searchSpec, daybreak),
+                  runtime: originalBinding.runtime,
+                  ...(originalBinding.accountId ? { accountId: originalBinding.accountId } : {}),
+                  machine: spec.machine,
+                  owner: spec.owner,
+                  model: searchModel,
+                  cwd: spec.cwd,
+                },
+                query,
+                signal,
               ),
-            ]
-          : [];
-      if (originalBinding.backend === "pi") {
-        spec = {
-          ...spec,
-          binding: {
-            ...originalBinding,
-            runtime: speedRuntime(
-              originalBinding.runtime,
-              spec,
-              deps.speedCapabilities ?? (() => undefined),
             ),
-          },
-        };
-      }
-      const binding = spec.binding;
-      if (binding.backend !== "pi") {
-        throw new Error(`A Pi session cannot serve a ${binding.backend} binding.`);
-      }
-      if (!admits(PI_CONTROL_PROFILE, spec.needs)) {
-        throw new Error("A Pi session cannot steer the way this session needs.");
-      }
-      if (spec.builtins === "coding") {
-        if (spec.shape.turns !== "rolling") {
-          throw new Error("A Pi session serves the coding built-ins on a rolling session only.");
-        }
-        // The runbook skills and the person's plugins are staged in this
-        // session's own folder beside its record, held until it closes
-        // (INF-2054): Pi reads them where it was told they are for as long
-        // as it runs.
-        const staging =
-          spec.runbookSkills || spec.personalResources
-            ? await claimStagingFolder(spec.shape.record.dir)
-            : undefined;
-        try {
-          const session = await openCoding(
-            deps,
+          ]
+        : [];
+    if (originalBinding.backend === "pi") {
+      spec = {
+        ...spec,
+        binding: {
+          ...originalBinding,
+          runtime: speedRuntime(
+            originalBinding.runtime,
             spec,
-            spec.shape.record,
-            binding,
-            staging?.dir,
-            searchTools,
-          );
-          if (staging) void session.closed().then(staging.release, staging.release);
-          return session;
-        } catch (caught) {
-          staging?.release();
-          throw caught;
-        }
+            deps.speedCapabilities ?? (() => undefined),
+          ),
+        },
+      };
+    }
+    const binding = spec.binding;
+    if (binding.backend !== "pi") {
+      throw new Error(`A Pi session cannot serve a ${binding.backend} binding.`);
+    }
+    if (!admits(PI_CONTROL_PROFILE, spec.needs)) {
+      throw new Error("A Pi session cannot steer the way this session needs.");
+    }
+    if (spec.builtins === "coding") {
+      if (spec.shape.turns !== "rolling") {
+        throw new Error("A Pi session serves the coding built-ins on a rolling session only.");
       }
-      return spec.shape.turns === "rolling"
-        ? openRolling(deps, spec, spec.shape.record, binding)
-        : openOneShot(deps, spec, binding.runtime);
-    },
+      // The runbook skills and the person's plugins are staged in this
+      // session's own folder beside its record, held until it closes
+      // (INF-2054): Pi reads them where it was told they are for as long
+      // as it runs.
+      const staging =
+        spec.runbookSkills || spec.personalResources
+          ? await claimStagingFolder(spec.shape.record.dir)
+          : undefined;
+      try {
+        const session = await openCoding(
+          deps,
+          spec,
+          spec.shape.record,
+          binding,
+          daybreak,
+          staging?.dir,
+          searchTools,
+        );
+        if (staging) void session.closed().then(staging.release, staging.release);
+        return session;
+      } catch (caught) {
+        staging?.release();
+        throw caught;
+      }
+    }
+    return spec.shape.turns === "rolling"
+      ? openRolling(deps, spec, spec.shape.record, binding, daybreak)
+      : openOneShot(deps, spec, binding.runtime, daybreak);
   };
-  return factory;
+  return { backend: "pi", controlProfile: PI_CONTROL_PROFILE, open: (spec) => open(spec) };
 }

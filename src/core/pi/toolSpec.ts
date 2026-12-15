@@ -1,7 +1,7 @@
 import { type Tool, type ToolCall, validateToolArguments } from "@earendil-works/pi-ai";
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { type JsonSchema, validateToolArgs } from "../session/toolArgs";
-import { type BoundTool, toolContent } from "../session/tools";
+import { type BoundTool, toolResult } from "../session/tools";
 
 /**
  * The Pi half of the one tool spec (primitives P7): Pi's tool for a bound
@@ -104,7 +104,7 @@ export function piToolOf(tool: BoundTool): ToolDefinition {
     },
     execute: async (_toolCallId, params) => {
       const output = await tool.run(params);
-      return { content: toolContent(output), details: output.details ?? {} };
+      return { ...toolResult(output), details: output.details ?? {} };
     },
   };
 }

@@ -8,6 +8,20 @@ import { INBOX_GRACE_MS, inboxContentHash } from "./inboxStore";
  * Each is a step of the ledger (migrations.ts) and runs once, by its number.
  */
 
+/**
+ * InboxStore owns lane stops separately from guidance: live turns can have no
+ * rows, and acknowledging guidance must not erase a policy failure. No published
+ * view reads this table. Dropping it loses the stops, so it is not a safe downgrade.
+ */
+export function addDaybreakHolds(db: AppDatabase): void {
+  // i18n-exempt: SQL schema, never shown to a person
+  db.exec(`CREATE TABLE inbox_daybreak_holds (
+    recipient TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL,
+    detail_json TEXT NOT NULL
+  )`);
+}
+
 export function migrateInboxContentHash(db: AppDatabase): void {
   db.exec(`
     ALTER TABLE inbox ADD COLUMN content_hash TEXT;

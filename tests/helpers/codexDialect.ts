@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { createServer, type ServerResponse } from "node:http";
+import { createServer, type IncomingHttpHeaders, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { zstdDecompressSync } from "node:zlib";
@@ -99,6 +99,12 @@ function writeAnswer(res: ServerResponse, answer: CodexAnswer, inputTokens: numb
   res.end(events.map(frame).join(""));
 }
 
+/** Pi compresses Codex HTTP bodies; decode before any fixture reads their JSON. */
+export function readCodexBody(headers: IncomingHttpHeaders, chunks: readonly Buffer[]): string {
+  const raw = Buffer.concat(chunks);
+  return (headers["content-encoding"] === "zstd" ? zstdDecompressSync(raw) : raw).toString("utf8");
+}
+
 /** Start the stand-in; `answer` decides each reply from the request it reads. */
 export async function startCodexStandIn(
   answer: (request: CodexRequest) => CodexAnswer,
@@ -113,9 +119,7 @@ export async function startCodexStandIn(
         res.end();
         return;
       }
-      let body = Buffer.concat(chunks);
-      if (req.headers["content-encoding"] === "zstd") body = zstdDecompressSync(body);
-      const raw = body.toString("utf8");
+      const raw = readCodexBody(req.headers, chunks);
       const parsed = JSON.parse(raw) as { tools?: unknown[]; max_output_tokens?: number };
       const request: CodexRequest = {
         summary: !(Array.isArray(parsed.tools) && parsed.tools.length > 0),

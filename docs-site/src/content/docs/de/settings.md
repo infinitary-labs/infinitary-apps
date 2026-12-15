@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "43b771dfa47fbcf3"
+    "ce2bc1e4d1dfd9ff"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -112,7 +112,7 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   Du kannst jede Karte trotzdem in der Größe ändern.
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.
 - **Ansichten in breiten Fenstern nebeneinander zeigen** ist standardmäßig an und zeigt in einem breiten Fenster die Kartenliste, die Karte und die Unterhaltung als Spalten.
-- **Zeitformat** schreibt jede Zeit in Infinitary, auch bei den Wochenlimits und in der Automatisierung, auf einer 24-Stunden- oder einer 12-Stunden-Uhr. Standardmäßig folgt es deinem Computer.
+- **Zeitformat** schreibt jede Zeit in Infinitary, auch bei den Wochenlimits und in der Automatisierung, auf einer 24-Stunden- oder einer 12-Stunden-Uhr. Standardmäßig folgt es deinem Computer. Die Apps für iPhone, iPad und Android folgen weiterhin der Uhr des jeweiligen Geräts.
 - **Modellnamen der Crew** zeigt Modellnamen, während deine Crewmitglieder nur eine Umlaufbahn nutzen.
 - **Crew-Animation nach Projekt gruppieren** setzt die Crew jedes Projekts in der Crew-Animation zusammen, egal auf welchem Computer sie läuft.
   Es ist standardmäßig aus und erscheint, solange du zwei oder mehr Projekte hast.

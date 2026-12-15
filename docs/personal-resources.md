@@ -123,6 +123,7 @@ It also covers plugins in disposable homes with a version 2 install record and a
 The Pi coding resource tests and Claude boxed-client integration tests inspect actual provider requests and skill loading, with personal hooks, environment and MCP kept out.
 They also serve a turned-on plugin read through the real settings reader: Pi lists its skill by its bare name with its folder named, and the boxed Claude client lists `<plugin>:<skill>`, loads it with `${CLAUDE_PLUGIN_ROOT}` naming a script that exists, and runs none of the plugin's hooks or MCP servers.
 `claudeConnectors.integration.test.ts` boxes the SDK's own client with a server planted in the working copy's `.mcp.json` and one in the account folder's own settings: with the switch on and off, the crewmate's turn runs and neither server starts.
+Its seat case runs the first mate's seat options beside a stand-in connector added in the test only: the seat's request carries the connector's tools with no ToolSearch, the read-only one runs, and the unmarked one is refused before it reaches the server.
 `claudeActionGate.test.ts` and `claudeConnectors.test.ts` hold the crewmate's and the seat's answers to a connector's marked, unmarked and unknown tools.
 `tests/e2e/personal-resources.spec.ts` turns on the switch by keyboard, checks a crewmate's served prompt and verifies the saved choice across a restart.
 Placed-session tests hold the flag's production sender and receiver to the same contract.

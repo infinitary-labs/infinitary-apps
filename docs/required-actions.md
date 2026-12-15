@@ -114,7 +114,8 @@ The step's gate waits with no time and the event's words while its card is held,
 A merge card's step takes no `waits_for`, since only `start_plan` watches one, and its refusal names `hold` for a filed step.
 
 A cleared wait only raises the step's card: a step never starts a crewmate.
-While it waits the step stays under Waiting on you in Tasks.
+Tasks lists a blocked step under Queued until its card becomes available.
+A separate ready decision still puts the row under Waiting on you.
 
 ## A step on a website
 

@@ -23,7 +23,6 @@ import type { KeptFilesKeep } from "@shared/keptFiles";
 import {
   PLACED_COPY_CHUNK_BYTES,
   type PlacedEventRecord,
-  placedEventRecordSchema,
   placedTaskFolders,
   placedTaskIdSchema,
   type WorkOrderRequest,
@@ -44,6 +43,7 @@ import { APP_KEPT_PARTS, leftoverNames, removeTaskLeftovers } from "../tasks/tas
 import { provisionTaskTemp, removeOwnedTempFolder } from "../tasks/taskTemp";
 import { sha256Of } from "../workspace/bundles";
 import { migrateConversations } from "./migrateConversations";
+import { type OutboxPlace, type OutboxVisit, outboxRecords, readOutbox } from "./outboxRead";
 import { type OutboxTransportFactory, OutboxWriter, outboxThread } from "./outboxWriter";
 
 /**
@@ -416,13 +416,16 @@ export class PlacedTasks {
    * a line a write left twice, before it was taken back, is read once.
    */
   outbox(task: string, kept: number): PlacedEventRecord[] {
-    let newest = 0;
-    return this.log(task, "outbox.jsonl").read((value) => {
-      const record = placedEventRecordSchema.safeParse(value);
-      if (!record.success || record.data.seq <= newest) return undefined;
-      newest = record.data.seq;
-      return record.data.seq > kept ? record.data : undefined;
-    });
+    return outboxRecords(join(this.folders(task).root, "outbox.jsonl"), kept);
+  }
+
+  /**
+   * Visits the task's outbox as `outbox` reads it, one line held at a time,
+   * until `visit` returns false; from just after `after` while that line is
+   * still in its place (`readOutbox`).
+   */
+  scanOutbox(task: string, visit: OutboxVisit, after?: OutboxPlace): void {
+    readOutbox(join(this.folders(task).root, "outbox.jsonl"), visit, after);
   }
 
   /**
@@ -508,7 +511,7 @@ export class PlacedTasks {
     this.log(task, "orders.jsonl").append([{ orderId, answer }]);
   }
 
-  private log(task: string, name: "outbox.jsonl" | "orders.jsonl"): AppendLog {
+  private log(task: string, name: "orders.jsonl"): AppendLog {
     return new AppendLog(join(this.folders(task).root, name));
   }
 

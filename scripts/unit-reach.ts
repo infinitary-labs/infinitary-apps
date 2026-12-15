@@ -85,9 +85,12 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
   },
   {
     owns: (path) =>
-      path === "src/core/helper/sessionHost.ts" || path === "src/core/helper/sessionHostOutbox.ts",
+      path === "src/core/helper/sessionHost.ts" ||
+      path === "src/core/helper/sessionHostOutbox.ts" ||
+      path === "src/core/helper/outboxRead.ts",
     readers: [
       "src/core/helper/sessionHost.test.ts",
+      "src/core/helper/sessionHostBoundedRecovery.test.ts",
       "src/core/helper/sessionHostCardFiles.test.ts",
       "src/core/helper/sessionHostDeadlines.test.ts",
       "src/core/helper/sessionHostOutbox.test.ts",

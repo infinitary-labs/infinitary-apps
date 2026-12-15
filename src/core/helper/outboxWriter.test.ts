@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, test } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { steppedOutbox } from "../../../tests/helpers/steppedOutbox";
 import {
@@ -112,6 +112,44 @@ describe("the outbox's writer", () => {
     core.receive({ kind: "trim", id: 4, file, kept: 3, keepNewest: false });
     core.next();
     expect(fs.readFileSync(file, "utf8")).toBe("");
+  });
+
+  // Intent: a work computer whose outbox grew large while its home was out
+  // of reach ran out of heap; the trim that follows each kept answer read
+  // the whole file at once.
+  test("trims an outbox far larger than one read a piece at a time, keeping every line after kept", () => {
+    const dir = scratchDir("infinitary-outbox-large-trim-");
+    const file = join(dir, "outbox.jsonl");
+    const text = (seq: number) =>
+      `${JSON.stringify({ seq, at: 1_796_000_000_000 + seq, event: { type: "assistant_delta", taskId: "t", text: "a".repeat(8 * 1024) } })}\n`;
+    const lines = Array.from({ length: 400 }, (_, i) => text(i + 1));
+    // A stop cut one line short, and the next write began on a fresh line.
+    fs.writeFileSync(
+      file,
+      `${lines.slice(0, 350).join("")}{"seq":351,"at"\n${lines.slice(350).join("")}`,
+    );
+    let largest = 0;
+    // Still the whole of `fs`: two of its functions, each wrapping the real one.
+    const io = {
+      ...fs,
+      readFileSync: (...args: Parameters<typeof fs.readFileSync>) => {
+        if (args[0] === file) throw new Error("read whole");
+        return fs.readFileSync(...args);
+      },
+      readSync: (...args: Parameters<typeof fs.readSync>) => {
+        const read = fs.readSync(...args);
+        largest = Math.max(largest, read);
+        return read;
+      },
+    } as typeof fs;
+    const news: OutboxNews[] = [];
+    const core = outboxWriterCore(io, (word) => news.push(word));
+    core.receive({ kind: "trim", id: 1, file, kept: 300, keepNewest: true });
+    core.next();
+    expect(news).toEqual([{ kind: "done", file, id: 1 }]);
+    expect(fs.statSync(file).size).toBeGreaterThan(64 * 1024);
+    expect(largest).toBeLessThanOrEqual(64 * 1024);
+    expect(fs.readFileSync(file, "utf8")).toBe(lines.slice(300).join(""));
   });
 
   it("saves the task's state after the events asked before it", () => {

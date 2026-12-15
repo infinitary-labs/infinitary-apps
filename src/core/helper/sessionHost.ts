@@ -27,7 +27,7 @@ import {
   placedSecretUseAnswerSchema,
 } from "@shared/workSecrets";
 import { WORK_RELEASE_ORDER, WORK_SAVE_ORDER } from "@shared/workUpdate";
-import { ANTIGRAVITY_ON_COMPUTERS, checkAntigravitySave } from "../antigravity/placedContract";
+import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { isBridgedAppTool } from "../axi/appToolRegistry";
 import { appToolWordsFor, splitAppCommands } from "../axi/appToolSwitch";
 import { withAppToolWords } from "../axi/appToolWords";
@@ -275,6 +275,7 @@ export class SessionHost {
         const held = this.held.get(task);
         if (!held || through <= held.synced) return;
         held.synced = through;
+        held.outbox = held.outbox.filter((record) => record.seq > through);
         this.outbox.pump(held);
       },
       failed: (task, message) =>
@@ -466,7 +467,7 @@ export class SessionHost {
   ): Promise<WorkOrderResponse<C>> {
     if (channel === "inf:session:roster") return this.roster() as WorkOrderResponse<C>;
     if (channel === WORK_SAVE_ORDER) {
-      if (!this.homeTakesAntigravity()) checkAntigravitySave(this.held.values());
+      if (!this.homeTakesAntigravity()) this.outbox.checkSave(this.held.values());
       return this.updates.saveForUpdate() as Promise<WorkOrderResponse<C>>;
     }
     if (channel === WORK_RELEASE_ORDER)
@@ -1560,23 +1561,12 @@ export class SessionHost {
   private load(task: string): Held {
     const tasks = this.options.tasks;
     const state = tasks.state(task);
-    const outbox = tasks.outbox(task, state.kept);
-    const seq = Math.max(state.seq, outbox.at(-1)?.seq ?? 0, state.kept);
+    const { seq, pending, continuing } = this.outbox.fromDisk(task, state);
     // A closed conversation with nothing left past its `kept` has no event
     // that can still go: an earlier run let its refused ones go without
     // moving `kept` (`letGoOfEvents`), and a save waiting on them would never
     // answer (INF-11578).
-    const kept = state.closed && outbox.length === 0 ? seq : state.kept;
-    // Older folders have the boundaries in their outbox but no state flag yet.
-    const continuing = outbox.reduce(
-      (active, { event }) =>
-        event.type === "continuation_started"
-          ? true
-          : event.type === "continuation_ended"
-            ? false
-            : active,
-      state.continuing === true,
-    );
+    const kept = state.closed && !pending ? seq : state.kept;
     const held: Held = {
       task,
       state: { ...state, seq, kept, continuing: continuing ? true : undefined },
@@ -1593,7 +1583,7 @@ export class SessionHost {
       opening: null,
       unsubscribe: null,
       orders: tasks.orders(task),
-      outbox,
+      outbox: [],
       unwritten: [],
       synced: seq,
       through: kept,

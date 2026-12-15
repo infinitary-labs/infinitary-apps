@@ -142,6 +142,7 @@
   "nowPanelRowBlocked": "ブロック中",
   "nowPanelRowBlockedBy": "{keys} 待ち",
   "nowPanelRowChecks": "チェック",
+  "nowPanelRowCompletionWait": "完了待ちの条件: {keys}",
   "nowPanelRowConnecting": "接続中",
   "nowPanelRowCouldNotStart": "開始できません",
   "nowPanelRowFailedCount": {
@@ -152,6 +153,7 @@
   "nowPanelRowFoundOn": "{key} で発見",
   "nowPanelRowHeld": "保留中",
   "nowPanelRowMaintainers": "メンテナー",
+  "nowPanelRowMergeWait": "マージ待ちの条件: {keys}",
   "nowPanelRowNewCount": {
     "plural": "count",
     "other": "新規{count}件"
@@ -160,6 +162,7 @@
   "nowPanelRowPutOff": "後回し",
   "nowPanelRowRestarting": "再起動中",
   "nowPanelRowStart": "開始",
+  "nowPanelRowStartWait": "開始待ちの条件: {keys}",
   "nowPanelRowStarting": "開始中",
   "nowPanelRowTryAgain": "もう一度試す",
   "nowPanelRowUpdating": "更新中",

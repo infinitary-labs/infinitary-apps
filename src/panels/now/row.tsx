@@ -22,7 +22,14 @@ import {
 } from "react";
 import * as m from "./messages.generated";
 import { barSegments, PartsBar, useBarRest } from "./partsBar";
-import { isPinned, type NowGroup, type PanelGroup, rowTrailing, wordOf } from "./rows";
+import {
+  dependencyLine,
+  isPinned,
+  type NowGroup,
+  type PanelGroup,
+  rowTrailing,
+  wordOf,
+} from "./rows";
 import { foldLabel, partsCountWords, ROW_COLLAPSED_WORDS } from "./words";
 
 /**
@@ -120,10 +127,12 @@ export const Row = memo(function Row({
   const word = wordOf(task);
   const trailing = rowTrailing(task);
   const place = task.place ? ` · ${task.place.where}` : "";
-  const waiting =
-    task.blockedBy.length > 0
-      ? ` · ${m.nowPanelRowBlockedBy({ keys: task.blockedBy.join(", ") })}`
-      : "";
+  const dependency = dependencyLine(task);
+  const waiting = dependency ? ` · ${dependency}` : "";
+  const queue =
+    (group === "queued" || home === "queued") && task.status === "open"
+      ? task.queueWait
+      : undefined;
   const [closedParts = "", allParts = ""] = parts?.split("/") ?? [];
   const partsWords = parts ? ` · ${partsCountWords(Number(closedParts), Number(allParts))}` : "";
   const shutWords = shut ? ` · ${ROW_COLLAPSED_WORDS}` : "";
@@ -173,8 +182,13 @@ export const Row = memo(function Row({
           </span>
         )}
       </span>
-      {(group === "queued" || home === "queued") && task.queueWait && task.status === "open" && (
-        <span data-now-queue-wait="">{task.queueWait.line}</span>
+      {queue ? (
+        <span data-now-wait="">
+          {dependency && `${m.nowPanelRowStart()} · `}
+          <span data-now-queue-wait="">{queue.line}</span>
+        </span>
+      ) : (
+        dependency && <span data-now-wait="">{dependency}</span>
       )}
       {bar && <PartsBar segments={segments} restedPart={barRest.restedPart} />}
       {trailing.outOfReach && (

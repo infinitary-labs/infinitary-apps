@@ -4,6 +4,7 @@ import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import { RECORD_NEXT_LABELS } from "../../shared/recordBar";
 import { taskMovesOf } from "../../shared/taskMoves";
 import {
+  dependencyLine,
   earlierRowsOf,
   foldedRowsOf,
   foldRows,
@@ -72,6 +73,21 @@ function task(overrides: Partial<PanelTaskRow> = {}): PanelTaskRow {
     ...overrides,
   };
 }
+
+// The list must name every blocker even when no arrow fits or the target is filtered out.
+it("distinguishes a start, a merge and a decision with a separate completion wait", () => {
+  const blockedBy = ["FI3-3", "FI3-4"];
+  expect(dependencyLine(task({ status: "open", activity: null, blockedBy }))).toBe(
+    "Start waits for FI3-3, FI3-4",
+  );
+  expect(dependencyLine(task({ blockedBy, repo: { name: "site", branch: "fix-links" } }))).toBe(
+    "Merge waits for FI3-3, FI3-4",
+  );
+  expect(dependencyLine(task({ kind: "question", waitingCardId: "review", blockedBy }))).toBe(
+    "Completion waits for FI3-3, FI3-4",
+  );
+  expect(dependencyLine(task())).toBeNull();
+});
 
 function project(overrides: Partial<PanelProject> = {}): PanelProject {
   return {

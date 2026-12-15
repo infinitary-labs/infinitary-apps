@@ -3125,6 +3125,7 @@
     <string name="nowPanelRowBlocked">ブロック中</string>
     <string name="nowPanelRowBlockedBy">%1$s 待ち</string>
     <string name="nowPanelRowChecks">チェック</string>
+    <string name="nowPanelRowCompletionWait">完了待ちの条件: %1$s</string>
     <string name="nowPanelRowConnecting">接続中</string>
     <string name="nowPanelRowCouldNotStart">開始できません</string>
     <plurals name="nowPanelRowFailedCount">
@@ -3134,6 +3135,7 @@
     <string name="nowPanelRowFoundOn">%1$s で発見</string>
     <string name="nowPanelRowHeld">保留中</string>
     <string name="nowPanelRowMaintainers">メンテナー</string>
+    <string name="nowPanelRowMergeWait">マージ待ちの条件: %1$s</string>
     <plurals name="nowPanelRowNewCount">
         <item quantity="other">新規%1$s件</item>
     </plurals>
@@ -3141,6 +3143,7 @@
     <string name="nowPanelRowPutOff">後回し</string>
     <string name="nowPanelRowRestarting">再起動中</string>
     <string name="nowPanelRowStart">開始</string>
+    <string name="nowPanelRowStartWait">開始待ちの条件: %1$s</string>
     <string name="nowPanelRowStarting">開始中</string>
     <string name="nowPanelRowTryAgain">もう一度試す</string>
     <string name="nowPanelRowUpdating">更新中</string>

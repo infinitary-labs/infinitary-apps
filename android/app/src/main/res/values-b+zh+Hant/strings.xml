@@ -3125,6 +3125,7 @@
     <string name="nowPanelRowBlocked">受阻</string>
     <string name="nowPanelRowBlockedBy">被 %1$s 擋住</string>
     <string name="nowPanelRowChecks">檢查</string>
+    <string name="nowPanelRowCompletionWait">完成需等待 %1$s</string>
     <string name="nowPanelRowConnecting">連線中</string>
     <string name="nowPanelRowCouldNotStart">無法啟動</string>
     <plurals name="nowPanelRowFailedCount">
@@ -3134,6 +3135,7 @@
     <string name="nowPanelRowFoundOn">發現於 %1$s</string>
     <string name="nowPanelRowHeld">暫緩</string>
     <string name="nowPanelRowMaintainers">維護者</string>
+    <string name="nowPanelRowMergeWait">合併需等待 %1$s</string>
     <plurals name="nowPanelRowNewCount">
         <item quantity="other">%1$s 項新的</item>
     </plurals>
@@ -3141,6 +3143,7 @@
     <string name="nowPanelRowPutOff">已延後</string>
     <string name="nowPanelRowRestarting">正在重新啟動</string>
     <string name="nowPanelRowStart">開始</string>
+    <string name="nowPanelRowStartWait">開始需等待 %1$s</string>
     <string name="nowPanelRowStarting">啟動中</string>
     <string name="nowPanelRowTryAgain">再試一次</string>
     <string name="nowPanelRowUpdating">正在更新</string>

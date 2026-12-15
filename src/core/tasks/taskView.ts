@@ -1,6 +1,7 @@
 import { type Card, isReadyDecision } from "@shared/cards";
 import { overridePasses } from "@shared/holds";
 import type { Slot } from "@shared/modelSlots";
+import { nowGroupOf } from "@shared/nowPanel";
 import { captainActionResult } from "@shared/requiredActions";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { ProjectTagView } from "@shared/tags";
@@ -462,8 +463,7 @@ export function projectViews(
     if (TaskService.isClosed(record)) continue;
     const view = viewed(record);
     if (view.flags.needsYou) entry.needsYou += 1;
-    if (view.answerNoteId || view.waitingCardId || (view.requiredAction && view.status === "open"))
-      entry.waitingOnYou += 1;
+    if (nowGroupOf(view) === "waiting") entry.waitingOnYou += 1;
   }
   // Scratch first, then repo projects oldest first: a stable order a
   // panel can rely on (the store orders by creation, where Scratch and a

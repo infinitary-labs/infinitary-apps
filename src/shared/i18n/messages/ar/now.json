@@ -167,6 +167,7 @@
   "nowPanelRowBlocked": "معطّلة",
   "nowPanelRowBlockedBy": "تعيقها {keys}",
   "nowPanelRowChecks": "الفحوصات",
+  "nowPanelRowCompletionWait": "ينتظر الإكمال {keys}",
   "nowPanelRowConnecting": "جارٍ الاتصال",
   "nowPanelRowCouldNotStart": "تعذّر البدء",
   "nowPanelRowFailedCount": {
@@ -182,6 +183,7 @@
   "nowPanelRowFoundOn": "وُجدت في {key}",
   "nowPanelRowHeld": "معلّقة",
   "nowPanelRowMaintainers": "المشرفون",
+  "nowPanelRowMergeWait": "ينتظر الدمج {keys}",
   "nowPanelRowNewCount": {
     "plural": "count",
     "zero": "{count} جديد",
@@ -195,6 +197,7 @@
   "nowPanelRowPutOff": "مؤجَّلة",
   "nowPanelRowRestarting": "قيد إعادة التشغيل",
   "nowPanelRowStart": "بدء",
+  "nowPanelRowStartWait": "ينتظر البدء {keys}",
   "nowPanelRowStarting": "جارٍ البدء",
   "nowPanelRowTryAgain": "إعادة المحاولة",
   "nowPanelRowUpdating": "قيد التحديث",

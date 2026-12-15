@@ -3125,6 +3125,7 @@
     <string name="nowPanelRowBlocked">bị chặn</string>
     <string name="nowPanelRowBlockedBy">Bị chặn bởi %1$s</string>
     <string name="nowPanelRowChecks">các kiểm tra</string>
+    <string name="nowPanelRowCompletionWait">Hoàn tất chờ %1$s</string>
     <string name="nowPanelRowConnecting">đang kết nối</string>
     <string name="nowPanelRowCouldNotStart">không khởi chạy được</string>
     <plurals name="nowPanelRowFailedCount">
@@ -3134,6 +3135,7 @@
     <string name="nowPanelRowFoundOn">phát hiện trên %1$s</string>
     <string name="nowPanelRowHeld">đang tạm giữ</string>
     <string name="nowPanelRowMaintainers">người bảo trì</string>
+    <string name="nowPanelRowMergeWait">Hợp nhất chờ %1$s</string>
     <plurals name="nowPanelRowNewCount">
         <item quantity="other">%1$s mới</item>
     </plurals>
@@ -3141,6 +3143,7 @@
     <string name="nowPanelRowPutOff">đã hoãn</string>
     <string name="nowPanelRowRestarting">đang khởi chạy lại</string>
     <string name="nowPanelRowStart">Bắt đầu</string>
+    <string name="nowPanelRowStartWait">Bắt đầu chờ %1$s</string>
     <string name="nowPanelRowStarting">đang khởi chạy</string>
     <string name="nowPanelRowTryAgain">Thử lại</string>
     <string name="nowPanelRowUpdating">đang cập nhật</string>

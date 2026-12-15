@@ -142,6 +142,7 @@
   "nowPanelRowBlocked": "受阻",
   "nowPanelRowBlockedBy": "被 {keys} 阻挡",
   "nowPanelRowChecks": "检查",
+  "nowPanelRowCompletionWait": "完成需等待 {keys}",
   "nowPanelRowConnecting": "正在连接",
   "nowPanelRowCouldNotStart": "无法开始",
   "nowPanelRowFailedCount": {
@@ -152,6 +153,7 @@
   "nowPanelRowFoundOn": "发现于 {key}",
   "nowPanelRowHeld": "暂缓",
   "nowPanelRowMaintainers": "维护者",
+  "nowPanelRowMergeWait": "合并需等待 {keys}",
   "nowPanelRowNewCount": {
     "plural": "count",
     "other": "{count} 个新的"
@@ -160,6 +162,7 @@
   "nowPanelRowPutOff": "已推迟",
   "nowPanelRowRestarting": "正在重启",
   "nowPanelRowStart": "开始",
+  "nowPanelRowStartWait": "开始需等待 {keys}",
   "nowPanelRowStarting": "正在开始",
   "nowPanelRowTryAgain": "重试",
   "nowPanelRowUpdating": "正在更新",

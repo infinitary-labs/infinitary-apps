@@ -3125,6 +3125,7 @@
     <string name="nowPanelRowBlocked">막힘</string>
     <string name="nowPanelRowBlockedBy">%1$s에 막혀 있음</string>
     <string name="nowPanelRowChecks">검사</string>
+    <string name="nowPanelRowCompletionWait">완료 대기 중: %1$s</string>
     <string name="nowPanelRowConnecting">연결 중</string>
     <string name="nowPanelRowCouldNotStart">시작하지 못함</string>
     <plurals name="nowPanelRowFailedCount">
@@ -3134,6 +3135,7 @@
     <string name="nowPanelRowFoundOn">%1$s에서 발견</string>
     <string name="nowPanelRowHeld">보류</string>
     <string name="nowPanelRowMaintainers">메인테이너</string>
+    <string name="nowPanelRowMergeWait">병합 대기 중: %1$s</string>
     <plurals name="nowPanelRowNewCount">
         <item quantity="other">새 작업 %1$s개</item>
     </plurals>
@@ -3141,6 +3143,7 @@
     <string name="nowPanelRowPutOff">미룸</string>
     <string name="nowPanelRowRestarting">다시 시작하는 중</string>
     <string name="nowPanelRowStart">시작</string>
+    <string name="nowPanelRowStartWait">시작 대기 중: %1$s</string>
     <string name="nowPanelRowStarting">시작 중</string>
     <string name="nowPanelRowTryAgain">다시 시도</string>
     <string name="nowPanelRowUpdating">업데이트 중</string>

@@ -2909,6 +2909,7 @@ public enum PhoneMessages {
     public static func `nowPanelRowBlocked`() -> String { PhoneWords.format("nowPanelRowBlocked", []) }
     public static func `nowPanelRowBlockedBy`(`keys`: String) -> String { PhoneWords.format("nowPanelRowBlockedBy", [`keys`]) }
     public static func `nowPanelRowChecks`() -> String { PhoneWords.format("nowPanelRowChecks", []) }
+    public static func `nowPanelRowCompletionWait`(`keys`: String) -> String { PhoneWords.format("nowPanelRowCompletionWait", [`keys`]) }
     public static func `nowPanelRowConnecting`() -> String { PhoneWords.format("nowPanelRowConnecting", []) }
     public static func `nowPanelRowCouldNotStart`() -> String { PhoneWords.format("nowPanelRowCouldNotStart", []) }
     public static func `nowPanelRowFailedCount`(`count`: Int) -> String { PhoneWords.format("nowPanelRowFailedCount", [`count`]) }
@@ -2916,11 +2917,13 @@ public enum PhoneMessages {
     public static func `nowPanelRowFoundOn`(`key`: String) -> String { PhoneWords.format("nowPanelRowFoundOn", [`key`]) }
     public static func `nowPanelRowHeld`() -> String { PhoneWords.format("nowPanelRowHeld", []) }
     public static func `nowPanelRowMaintainers`() -> String { PhoneWords.format("nowPanelRowMaintainers", []) }
+    public static func `nowPanelRowMergeWait`(`keys`: String) -> String { PhoneWords.format("nowPanelRowMergeWait", [`keys`]) }
     public static func `nowPanelRowNewCount`(`count`: Int) -> String { PhoneWords.format("nowPanelRowNewCount", [`count`]) }
     public static func `nowPanelRowNoNewWork`() -> String { PhoneWords.format("nowPanelRowNoNewWork", []) }
     public static func `nowPanelRowPutOff`() -> String { PhoneWords.format("nowPanelRowPutOff", []) }
     public static func `nowPanelRowRestarting`() -> String { PhoneWords.format("nowPanelRowRestarting", []) }
     public static func `nowPanelRowStart`() -> String { PhoneWords.format("nowPanelRowStart", []) }
+    public static func `nowPanelRowStartWait`(`keys`: String) -> String { PhoneWords.format("nowPanelRowStartWait", [`keys`]) }
     public static func `nowPanelRowStarting`() -> String { PhoneWords.format("nowPanelRowStarting", []) }
     public static func `nowPanelRowTryAgain`() -> String { PhoneWords.format("nowPanelRowTryAgain", []) }
     public static func `nowPanelRowUpdating`() -> String { PhoneWords.format("nowPanelRowUpdating", []) }
@@ -10520,6 +10523,7 @@ extension PhoneWords {
         "nowPanelRowBlocked": [],
         "nowPanelRowBlockedBy": ["keys"],
         "nowPanelRowChecks": [],
+        "nowPanelRowCompletionWait": ["keys"],
         "nowPanelRowConnecting": [],
         "nowPanelRowCouldNotStart": [],
         "nowPanelRowFailedCount": ["count"],
@@ -10527,11 +10531,13 @@ extension PhoneWords {
         "nowPanelRowFoundOn": ["key"],
         "nowPanelRowHeld": [],
         "nowPanelRowMaintainers": [],
+        "nowPanelRowMergeWait": ["keys"],
         "nowPanelRowNewCount": ["count"],
         "nowPanelRowNoNewWork": [],
         "nowPanelRowPutOff": [],
         "nowPanelRowRestarting": [],
         "nowPanelRowStart": [],
+        "nowPanelRowStartWait": ["keys"],
         "nowPanelRowStarting": [],
         "nowPanelRowTryAgain": [],
         "nowPanelRowUpdating": [],

@@ -136,6 +136,17 @@ export function backlogOrder(a: PanelTaskRow, b: PanelTaskRow): number {
   );
 }
 
+/** A filtered or crowded list can draw fewer arrows than a task has blockers. */
+export function dependencyLine(task: PanelTaskRow): string | null {
+  if (!task.blockedBy.length) return null;
+  const keys = task.blockedBy.join(", ");
+  if (task.status === "open" && task.firstmate !== "handed")
+    return m.nowPanelRowStartWait({ keys });
+  return task.kind === "work" && task.repo?.branch
+    ? m.nowPanelRowMergeWait({ keys })
+    : m.nowPanelRowCompletionWait({ keys });
+}
+
 /**
  * The one dim word a row may carry. A crew filing reads "found on X"; work
  * waiting on its checks reads "checks", or "batch" for a pending batch status;
@@ -152,9 +163,6 @@ export function wordOf(task: PanelTaskRow): string {
     return ROW_WORDS.starting;
   }
   if (marks.startNotice) return ROW_WORDS.couldNotStart;
-  // The row shows no reason, so the checks watch says itself (INF-676), and
-  // so does a started crewmate idle on the tasks it waits on (INF-38): the
-  // row's margin arrow points at them and its summary names each one.
   const rest = restWordOf(task);
   if (rest) return rest;
   const reading = task.status === "active" ? taskStatusOf(task) : null;

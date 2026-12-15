@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "task-wait-labels",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Tasks shows what has to wait",
+      "body": "Each row names the tasks holding up its start, merge or completion, even when their arrows don’t fit. Steps you can’t take yet stay in Queued instead of counting toward Waiting on you.",
+      "picture": {
+        "dark": "task-wait-labels-dark.webp",
+        "light": "task-wait-labels-light.webp",
+        "alt": "A task under Working names both tasks that must finish before it can merge."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

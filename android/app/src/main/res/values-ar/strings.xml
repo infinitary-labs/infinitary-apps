@@ -3670,6 +3670,7 @@
     <string name="nowPanelRowBlocked">معطّلة</string>
     <string name="nowPanelRowBlockedBy">تعيقها %1$s</string>
     <string name="nowPanelRowChecks">الفحوصات</string>
+    <string name="nowPanelRowCompletionWait">ينتظر الإكمال %1$s</string>
     <string name="nowPanelRowConnecting">جارٍ الاتصال</string>
     <string name="nowPanelRowCouldNotStart">تعذّر البدء</string>
     <plurals name="nowPanelRowFailedCount">
@@ -3684,6 +3685,7 @@
     <string name="nowPanelRowFoundOn">وُجدت في %1$s</string>
     <string name="nowPanelRowHeld">معلّقة</string>
     <string name="nowPanelRowMaintainers">المشرفون</string>
+    <string name="nowPanelRowMergeWait">ينتظر الدمج %1$s</string>
     <plurals name="nowPanelRowNewCount">
         <item quantity="zero">%1$s جديد</item>
         <item quantity="one">%1$s جديد</item>
@@ -3696,6 +3698,7 @@
     <string name="nowPanelRowPutOff">مؤجَّلة</string>
     <string name="nowPanelRowRestarting">قيد إعادة التشغيل</string>
     <string name="nowPanelRowStart">بدء</string>
+    <string name="nowPanelRowStartWait">ينتظر البدء %1$s</string>
     <string name="nowPanelRowStarting">جارٍ البدء</string>
     <string name="nowPanelRowTryAgain">إعادة المحاولة</string>
     <string name="nowPanelRowUpdating">قيد التحديث</string>

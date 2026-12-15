@@ -224,7 +224,7 @@
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease-out);
 }
-[data-now-queue-wait] {
+[data-now-wait] {
   grid-column: 2 / -1;
   grid-row: 2;
   color: var(--fg-3);

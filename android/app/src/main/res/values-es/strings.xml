@@ -3343,6 +3343,7 @@
     <string name="nowPanelRowBlocked">bloqueada</string>
     <string name="nowPanelRowBlockedBy">Bloqueada por %1$s</string>
     <string name="nowPanelRowChecks">comprobaciones</string>
+    <string name="nowPanelRowCompletionWait">La finalización espera a %1$s</string>
     <string name="nowPanelRowConnecting">conectando</string>
     <string name="nowPanelRowCouldNotStart">no pudo iniciarse</string>
     <plurals name="nowPanelRowFailedCount">
@@ -3354,6 +3355,7 @@
     <string name="nowPanelRowFoundOn">hallada en %1$s</string>
     <string name="nowPanelRowHeld">retenida</string>
     <string name="nowPanelRowMaintainers">mantenedores</string>
+    <string name="nowPanelRowMergeWait">La fusión espera a %1$s</string>
     <plurals name="nowPanelRowNewCount">
         <item quantity="one">%1$s nueva</item>
         <item quantity="many">%1$s de nuevas</item>
@@ -3363,6 +3365,7 @@
     <string name="nowPanelRowPutOff">pospuesto</string>
     <string name="nowPanelRowRestarting">reiniciándose</string>
     <string name="nowPanelRowStart">Iniciar</string>
+    <string name="nowPanelRowStartWait">El inicio espera a %1$s</string>
     <string name="nowPanelRowStarting">iniciando</string>
     <string name="nowPanelRowTryAgain">Volver a intentar</string>
     <string name="nowPanelRowUpdating">actualizándose</string>

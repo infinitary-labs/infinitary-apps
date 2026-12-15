@@ -157,6 +157,7 @@
   "nowPanelRowBlocked": "заблокирована",
   "nowPanelRowBlockedBy": "Заблокирована: {keys}",
   "nowPanelRowChecks": "проверки",
+  "nowPanelRowCompletionWait": "Завершение ждёт {keys}",
   "nowPanelRowConnecting": "подключается",
   "nowPanelRowCouldNotStart": "не удалось запустить",
   "nowPanelRowFailedCount": {
@@ -170,6 +171,7 @@
   "nowPanelRowFoundOn": "найдена в задаче {key}",
   "nowPanelRowHeld": "задержана",
   "nowPanelRowMaintainers": "сопровождающие",
+  "nowPanelRowMergeWait": "Слияние ждёт {keys}",
   "nowPanelRowNewCount": {
     "plural": "count",
     "one": "{count} новая",
@@ -181,6 +183,7 @@
   "nowPanelRowPutOff": "отложено",
   "nowPanelRowRestarting": "перезапускается",
   "nowPanelRowStart": "Запустить",
+  "nowPanelRowStartWait": "Запуск ждёт {keys}",
   "nowPanelRowStarting": "запускается",
   "nowPanelRowTryAgain": "Повторить",
   "nowPanelRowUpdating": "обновляется",

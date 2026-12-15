@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Card } from "./cards";
-import { nowGroupOf, nowGroupsOf, taskStatusWord } from "./nowPanel";
+import { nowGroupOf, nowGroupsOf, taskStatusWord, workingCountsOf } from "./nowPanel";
 import type { TaskView } from "./tasks";
-import { presentBoard } from "./taskWaiting";
+import { presentBoard, presentProjects } from "./taskWaiting";
 
 function task(overrides: Partial<TaskView> = {}): TaskView {
   return {
@@ -40,6 +40,48 @@ function task(overrides: Partial<TaskView> = {}): TaskView {
 const needsYou = { blocked: false, held: false, needsYou: true, ready: false };
 
 describe("nowGroupOf", () => {
+  // Tasks should count only personal steps with a next action, without hiding independent decisions.
+  it("keeps blocked steps out of the waiting counts until their cards are available", () => {
+    const blocked = task({
+      kind: "operation",
+      startPolicy: "on-request",
+      blockedBy: ["SCR-2"],
+      requiredAction: { cardId: "approve", state: "blocked", result: "Confirm the device" },
+    });
+    const ready = task({
+      id: "t3",
+      key: "SCR-3",
+      startPolicy: "on-request",
+      kind: "operation",
+      requiredAction: { cardId: "confirm", state: "ready", result: "Check the account" },
+    });
+    const decision = task({
+      id: "t4",
+      key: "SCR-4",
+      status: "active",
+      waitingCardId: "release",
+      blockedBy: ["SCR-2"],
+    });
+    const rows = [blocked, ready, decision];
+    expect(rows.map(nowGroupOf)).toEqual(["queued", "waiting", "waiting"]);
+    expect(taskStatusWord(blocked)).toBe("Queued");
+    expect(workingCountsOf(rows).waiting).toBe(2);
+    const [project] = presentProjects(
+      [
+        {
+          id: blocked.projectId,
+          name: "Scratch",
+          key: "SCR",
+          repo: null,
+          archived: false,
+          counts: { open: 2, active: 1, doneRecent: 0, needsYou: 2, waitingOnYou: 0 },
+        },
+      ],
+      rows,
+    );
+    expect(project?.counts.waitingOnYou).toBe(2);
+  });
+
   // INF-2062: started work back in the backlog sits in Backlog until a card waits on the captain.
   it("puts started work that went back to the backlog in Backlog, unless its card waits", () => {
     const parked = task({ status: "active", activity: "idle", startedAt: 5, backlogSince: 9 });

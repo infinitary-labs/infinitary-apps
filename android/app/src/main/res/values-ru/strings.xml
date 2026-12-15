@@ -3452,6 +3452,7 @@
     <string name="nowPanelRowBlocked">заблокирована</string>
     <string name="nowPanelRowBlockedBy">Заблокирована: %1$s</string>
     <string name="nowPanelRowChecks">проверки</string>
+    <string name="nowPanelRowCompletionWait">Завершение ждёт %1$s</string>
     <string name="nowPanelRowConnecting">подключается</string>
     <string name="nowPanelRowCouldNotStart">не удалось запустить</string>
     <plurals name="nowPanelRowFailedCount">
@@ -3464,6 +3465,7 @@
     <string name="nowPanelRowFoundOn">найдена в задаче %1$s</string>
     <string name="nowPanelRowHeld">задержана</string>
     <string name="nowPanelRowMaintainers">сопровождающие</string>
+    <string name="nowPanelRowMergeWait">Слияние ждёт %1$s</string>
     <plurals name="nowPanelRowNewCount">
         <item quantity="one">%1$s новая</item>
         <item quantity="few">%1$s новые</item>
@@ -3474,6 +3476,7 @@
     <string name="nowPanelRowPutOff">отложено</string>
     <string name="nowPanelRowRestarting">перезапускается</string>
     <string name="nowPanelRowStart">Запустить</string>
+    <string name="nowPanelRowStartWait">Запуск ждёт %1$s</string>
     <string name="nowPanelRowStarting">запускается</string>
     <string name="nowPanelRowTryAgain">Повторить</string>
     <string name="nowPanelRowUpdating">обновляется</string>

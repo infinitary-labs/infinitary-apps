@@ -92,7 +92,10 @@ export type NowGroupInput = Pick<
 
 export function nowGroupOf(task: NowGroupInput): NowGroup | null {
   if (task.answerNoteId || task.minimizedCardId) return "waiting";
-  if (task.requiredAction && (task.status === "open" || task.status === "active")) return "waiting";
+  if (task.requiredAction && (task.status === "open" || task.status === "active")) {
+    // These steps have an on-request policy, but their cards appear automatically when ready.
+    return task.requiredAction.state === "blocked" && !task.waitingCardId ? "queued" : "waiting";
+  }
   // A task that is starting (a start attempt preparing or checking, or a
   // claimed row whose crewmate has not begun) is queued until it begins; a
   // ready decision still outranks that.

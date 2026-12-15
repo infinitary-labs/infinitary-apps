@@ -2903,6 +2903,7 @@ nowPanelRowBatch
 nowPanelRowBlocked		
 nowPanelRowBlockedBy	keys	
 nowPanelRowChecks		
+nowPanelRowCompletionWait	keys	
 nowPanelRowConnecting		
 nowPanelRowCouldNotStart		
 nowPanelRowFailedCount	count	count
@@ -2910,11 +2911,13 @@ nowPanelRowFirstmate
 nowPanelRowFoundOn	key	
 nowPanelRowHeld		
 nowPanelRowMaintainers		
+nowPanelRowMergeWait	keys	
 nowPanelRowNewCount	count	count
 nowPanelRowNoNewWork		
 nowPanelRowPutOff		
 nowPanelRowRestarting		
 nowPanelRowStart		
+nowPanelRowStartWait	keys	
 nowPanelRowStarting		
 nowPanelRowTryAgain		
 nowPanelRowUpdating		

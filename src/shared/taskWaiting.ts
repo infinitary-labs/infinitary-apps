@@ -1,6 +1,7 @@
 import { type Card, isReadyDecision } from "./cards";
 import { currentLanguage } from "./i18n/current";
 import { wordSaid } from "./i18n/said";
+import { nowGroupOf } from "./nowPanel";
 import { cardMerges, taskMovesOf } from "./taskMoves";
 import type { ProjectView, TaskBoard, TaskView } from "./tasks";
 
@@ -82,12 +83,7 @@ export function presentProjects(
 ): ProjectView[] {
   const counts = new Map<string, number>();
   for (const task of tasks) {
-    if (
-      task.answerNoteId ||
-      task.waitingCardId ||
-      task.minimizedCardId ||
-      (task.requiredAction && (task.status === "open" || task.status === "active"))
-    ) {
+    if (nowGroupOf(task) === "waiting") {
       counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
     }
   }

@@ -142,6 +142,7 @@
   "nowPanelRowBlocked": "bị chặn",
   "nowPanelRowBlockedBy": "Bị chặn bởi {keys}",
   "nowPanelRowChecks": "các kiểm tra",
+  "nowPanelRowCompletionWait": "Hoàn tất chờ {keys}",
   "nowPanelRowConnecting": "đang kết nối",
   "nowPanelRowCouldNotStart": "không khởi chạy được",
   "nowPanelRowFailedCount": {
@@ -152,6 +153,7 @@
   "nowPanelRowFoundOn": "phát hiện trên {key}",
   "nowPanelRowHeld": "đang tạm giữ",
   "nowPanelRowMaintainers": "người bảo trì",
+  "nowPanelRowMergeWait": "Hợp nhất chờ {keys}",
   "nowPanelRowNewCount": {
     "plural": "count",
     "other": "{count} mới"
@@ -160,6 +162,7 @@
   "nowPanelRowPutOff": "đã hoãn",
   "nowPanelRowRestarting": "đang khởi chạy lại",
   "nowPanelRowStart": "Bắt đầu",
+  "nowPanelRowStartWait": "Bắt đầu chờ {keys}",
   "nowPanelRowStarting": "đang khởi chạy",
   "nowPanelRowTryAgain": "Thử lại",
   "nowPanelRowUpdating": "đang cập nhật",

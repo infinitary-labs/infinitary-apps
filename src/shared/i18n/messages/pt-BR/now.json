@@ -152,6 +152,7 @@
   "nowPanelRowBlocked": "bloqueada",
   "nowPanelRowBlockedBy": "Bloqueada por {keys}",
   "nowPanelRowChecks": "verificações",
+  "nowPanelRowCompletionWait": "A conclusão aguarda {keys}",
   "nowPanelRowConnecting": "conectando",
   "nowPanelRowCouldNotStart": "não iniciou",
   "nowPanelRowFailedCount": {
@@ -164,6 +165,7 @@
   "nowPanelRowFoundOn": "encontrada em {key}",
   "nowPanelRowHeld": "retida",
   "nowPanelRowMaintainers": "mantenedores",
+  "nowPanelRowMergeWait": "A mesclagem aguarda {keys}",
   "nowPanelRowNewCount": {
     "plural": "count",
     "one": "{count} nova",
@@ -174,6 +176,7 @@
   "nowPanelRowPutOff": "adiado",
   "nowPanelRowRestarting": "reiniciando",
   "nowPanelRowStart": "Iniciar",
+  "nowPanelRowStartWait": "O início aguarda {keys}",
   "nowPanelRowStarting": "iniciando",
   "nowPanelRowTryAgain": "Tentar de novo",
   "nowPanelRowUpdating": "atualizando",

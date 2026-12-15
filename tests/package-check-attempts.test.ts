@@ -190,7 +190,7 @@ it("retries a pacman call the limit ended past the database lock it left", () =>
       encoding: "utf8",
       env: {
         ...hostEnv(),
-        PATH: `${bin}:${hostEnv().PATH}`,
+        PATH: `${bin}:${packageTimeoutPath()}`,
         READINGS: readings,
         PACKAGE_CHECK_ROOT: root,
       },
@@ -279,7 +279,7 @@ it("retries a pacman call the limit ended from the fastest listed mirror", async
       {
         env: {
           ...hostEnv(),
-          PATH: `${bin}:${hostEnv().PATH}`,
+          PATH: `${bin}:${packageTimeoutPath()}`,
           READINGS: readings,
           PACKAGE_CHECK_ROOT: root,
         },

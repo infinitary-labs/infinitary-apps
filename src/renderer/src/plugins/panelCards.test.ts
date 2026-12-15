@@ -192,10 +192,13 @@ describe("who asked for a card", () => {
     );
     expect(shown()?.panelCard?.id).toBe("first");
     focus.activeElement = frame;
+    chromiumFocus = "other-frame";
+    await act("cards.emit", { id: "stale", view: "reader", title: "Stale" });
+    expect(shown()?.panelCard?.id).toBe("first");
     chromiumFocus = frame.name;
     await act("cards.emit", { id: "click", view: "reader", title: "y" });
     expect(shown()?.panelCard?.id).toBe("click");
-    await expect(act("cards.open", undefined)).resolves.toHaveLength(3);
+    await expect(act("cards.open", undefined)).resolves.toHaveLength(4);
     await act("cards.close", { id: "click" });
     await expect(act("other", undefined)).rejects.toThrow("is not one of a panel's card actions");
   });

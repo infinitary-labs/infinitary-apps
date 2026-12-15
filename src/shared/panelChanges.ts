@@ -112,6 +112,7 @@ export const PANEL_CHANGES = {
   "crew-reasoning": true,
   "crew-slots-reset": true,
   "model-pins": true,
+  "claude-advisor": true,
   "decision-model": true,
   "refresh-usage": true,
   "account-rename": true,

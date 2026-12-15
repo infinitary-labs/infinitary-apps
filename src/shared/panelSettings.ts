@@ -143,6 +143,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "crew-reasoning": { unreadable: "unchecked" },
   "crew-slots-reset": { unreadable: "unchecked" },
   "model-pins": { unreadable: "unchecked" },
+  "claude-advisor": { unreadable: "unchecked" },
   "decision-model": { unreadable: "unchecked" },
   "refresh-usage": { unreadable: "read" },
   "account-rename": { unreadable: "names" },

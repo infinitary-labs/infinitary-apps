@@ -210,10 +210,7 @@ describe("the import check and the request fields", () => {
   // Issue #665: a gateway whose tool call id is a plain name of about 2,100
   // characters (base64url text after a short prefix, no `__thought__` form).
   const longPlain = (length: number) =>
-    `ch1_${"c3ludGhldGljIHNpZ25lZCByZWFzb25pbmcgYmxvYg-".repeat(length)}`.slice(
-      0,
-      length,
-    );
+    `ch1_${"c3ludGhldGljIHNpZ25lZCByZWFzb25pbmcgYmxvYg-".repeat(length)}`.slice(0, length);
 
   it.each([129, 1903, 2122, 65536])(
     "passes a plain tool call id of %i characters, and replays it unchanged",

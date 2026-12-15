@@ -20,7 +20,6 @@ import {
   TaskStatusMark,
   taskPriorityLabelPart,
   taskStatusLabel,
-  taskStatusOf,
   taskWaitSummary,
   useMinute,
   waitChainWords,
@@ -82,6 +81,7 @@ import {
   type TilePoint,
 } from "../boardTiles";
 import * as m from "../messages.generated";
+import { rowStatusOf } from "../rows";
 
 /**
  * The task board (docs/task-board.md; the design skill's
@@ -1080,7 +1080,7 @@ export default function TaskBoardCard({
     });
 
   const face = (task: PanelTaskRow, word: string, row = false) => {
-    const reading = taskStatusOf(task);
+    const reading = rowStatusOf(task);
     const project = projectName(task);
     const wait = showsKanbanWait(task, row);
     return (
@@ -1154,7 +1154,7 @@ export default function TaskBoardCard({
 
   /** A tile in a column, or a row of a list or of Waiting on you (`row`). */
   const tile = ({ task, depth, word }: BoardTile, tileLane: BoardLane, row = false) => {
-    const reading = taskStatusOf(task);
+    const reading = rowStatusOf(task);
     const label = taskStatusLabel(reading);
     const project = projectName(task);
     const asking = pending?.taskId === task.id ? pending : null;
@@ -1720,7 +1720,7 @@ function showsKanbanWait(
   task: PanelTaskRow & { startNotice?: { reason: string } },
   row: boolean,
 ): boolean {
-  const reading = taskStatusOf(task);
+  const reading = rowStatusOf(task);
   return (
     !row &&
     Boolean(task.waits?.length) &&

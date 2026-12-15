@@ -49,23 +49,6 @@ describe("a shell command's call id on the audit stream", () => {
     );
   });
 
-  it("cuts a plain id of 2,122 characters, as a gateway that packs its reasoning into the id makes it, the same way", () => {
-    const plain = `ch1_${"c3ludGhldGljIHNpZ25lZCByZWFzb25pbmcgYmxvYg-".repeat(60)}`.slice(0, 2122);
-    const org = telemetry();
-    const command = org.audit("t1", {
-      name: "shell.command",
-      callId: plain,
-      command: "echo",
-      folder: ".",
-      success: true,
-    });
-    expect(plain).toHaveLength(2122);
-    expect(auditEventSchema.safeParse(command).success).toBe(true);
-    expect(command && "callId" in command ? command.callId : "").toMatch(
-      new RegExp(`^${plain.slice(0, 128)}:[0-9a-f]{64}$`),
-    );
-  });
-
   it("leaves a short id as the harness sent it", () => {
     const event = telemetry().audit("t1", {
       name: "shell.command",

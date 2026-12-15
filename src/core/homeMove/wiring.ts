@@ -315,7 +315,10 @@ export function outgoingHomeMove(
       return [...seen].map(([id, name]) => ({ id, name: name.slice(0, 64) }));
     },
     forges: () =>
-      services.forges.view().signIns.map((signIn) => ({ host: signIn.host, name: signIn.name })),
+      services.forges
+        .view()
+        .signIns.filter((signIn) => !signIn.extra)
+        .map((signIn) => ({ host: signIn.host, name: signIn.name })),
     firstMateProvider: () => services.settings.getFirstmateModel()?.provider ?? null,
     signInsThere: async (deviceId) => {
       const there = await services.deviceSignIns.signInsOf(deviceId);

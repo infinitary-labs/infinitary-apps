@@ -27,6 +27,7 @@ import {
   PHONE_TAILSCALE,
   REMOTE_ALLOW_LIST,
   SETTINGS_CURRENT,
+  SEVERAL_GITHUB_ACCOUNTS,
   SIDE_BY_SIDE_VIEWS,
   SIGN_IN_ATTEMPTS,
   SIZES_BELOW_100,
@@ -106,6 +107,7 @@ export function unnumberedFor(hello: ViewHello, name: FoldedInto16): Unnumbered 
 export function unreadLook(hello: ViewHello): string[] {
   return [
     ...(listsChange(hello.changes, FORGE_COMMIT_IDENTITY) ? [] : ["commitIdentity"]),
+    ...(listsChange(hello.changes, SEVERAL_GITHUB_ACCOUNTS) ? [] : ["severalAccounts"]),
     ...(viewHas(hello, "language-choice") ? [] : ["language"]),
     ...(viewHas(hello, "font-choice") ? [] : ["fonts"]),
     ...(listsChange(hello.changes, AMBIENT_MUSIC) ? [] : ["ambientMusic", "ambientVolume"]),

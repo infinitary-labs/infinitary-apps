@@ -49,9 +49,21 @@ export class RepoAccounts {
     return entries;
   }
 
+  /**
+   * The account acting for a repository: its saved line, else the other
+   * account named like its owner (a fork's remote has no line), else none,
+   * which is the host's default. `resources/git-askpass` follows the same order.
+   */
   get(host: string, owner: string, name: string): string | undefined {
     const key = repoKey(owner, name);
-    return key ? this.read(host).get(key) : undefined;
+    if (!key) return undefined;
+    const saved = this.read(host).get(key);
+    if (saved) return saved;
+    const own = owner.toLowerCase();
+    return isAccountLogin(own) &&
+      existsSync(join(this.store.dirFor(host), "accounts", own, "sign-in.json"))
+      ? own
+      : undefined;
   }
 
   /** Save a repository's account, or forget it with null. */

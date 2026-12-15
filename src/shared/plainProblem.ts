@@ -30,6 +30,10 @@ import { englishOf, type SaidPart, saidPart } from "./i18n/said.ts";
 /** What a clone refused as not found appends when the app tried a named account (`RepoRegistry`). */
 export const CLONE_ACCOUNT_NOTE = /Infinitary tried as the account (\S+) on \S+\./;
 
+/** The line a clone's refusal ends with, the one `CLONE_ACCOUNT_NOTE` reads back. */
+export const cloneAccountNote = (login: string, host: string): string =>
+  `Infinitary tried as the account ${login} on ${host}.`;
+
 /** A host the git and forge rules below could not reach, by address or by its answer. */
 const HOST_UNREACHED_LINE = "could not reach the project's host - try again";
 

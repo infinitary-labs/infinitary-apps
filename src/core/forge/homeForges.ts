@@ -180,7 +180,8 @@ export function startHomeForges(options: {
       });
       try {
         const answer = await forge.api.call("GET", `/repos/${owner}/${name}`);
-        if (answer.status === 404 || answer.status === 403 || answer.status === 401) return "none";
+        // A refused sign-in or a spent allowance says nothing about the repository, so it must not pick for good.
+        if (answer.status === 404) return "none";
         if (answer.status !== 200) return "unknown";
         const permissions = (JSON.parse(answer.body) as { permissions?: { push?: boolean } })
           .permissions;
@@ -318,7 +319,14 @@ export function startHomeForges(options: {
           ];
         }),
       }),
-    signInOn: (forgeHost: string) => forgeSignIns.signInOn(forgeHost),
+    signInOn: (forgeHost: string, origin?: string | null) => {
+      const where = forgeOf(origin, forgeSignIns.knownHosts());
+      const account =
+        where.owner && where.name
+          ? forgeSignIns.repoAccounts.get(forgeHost, where.owner, where.name)
+          : undefined;
+      return forgeSignIns.signInOn(forgeHost, account);
+    },
   };
   // The `forge.changes` panel read: every host with a sign-in, read with it
   // - github.com, each GitHub Enterprise host, gitlab.com, each GitLab
@@ -332,9 +340,9 @@ export function startHomeForges(options: {
     });
     const openChanges: Record<
       ChangeRequestKind,
-      (forgeHost: string, token: string) => Promise<ForgeChangeRow[]>
+      (forgeHost: string, token: string, login?: string | null) => Promise<ForgeChangeRow[]>
     > = {
-      github: async (forgeHost, token) => {
+      github: async (forgeHost, token, login) => {
         try {
           return await readOpenChanges({
             host: forgeHost,
@@ -342,7 +350,7 @@ export function startHomeForges(options: {
             apiBaseUrl: githubApiBaseFor(forgeHost, forgeEndpoints),
           });
         } catch (caught) {
-          if (isSignInForgeFailure(caught)) forgeSignIns.rejected(forgeHost);
+          if (isSignInForgeFailure(caught)) forgeSignIns.rejected(forgeHost, login);
           throw caught;
         }
       },
@@ -378,7 +386,7 @@ export function startHomeForges(options: {
       const token = await forgeSignIns.token(forgeHost, login);
       if (!token) continue;
       try {
-        for (const row of await read(forgeHost, token)) {
+        for (const row of await read(forgeHost, token, login)) {
           // A repository two accounts reach shows its change once.
           const identity = row.url;
           if (seen.has(identity)) continue;
@@ -481,8 +489,26 @@ export function startHomeForges(options: {
       // succeeds. Nothing at all while nothing is signed in.
       onForgeHealth = (change) => {
         if (change.login) {
-          // Another account of the host: its row says when it needs a sign-in; the host's card and waits are the default's.
-          if (change.to === "ok") void chooseMissingAccounts();
+          // Another account of the host has its own card, named for it; the host's card and held tasks stay the default's.
+          const accountCard = forgeSignInCardId(change.host, `as-${change.login.toLowerCase()}`);
+          if (change.to === "needs_reauth") {
+            supervisor.cards.hostCards.addForgeSignInCard(
+              accountCard,
+              change.host,
+              change.name,
+              0,
+              {
+                account: change.login,
+              },
+            );
+          } else {
+            supervisor.cards.hostCards.clearAuthDecisionCard(accountCard);
+          }
+          if (change.to === "ok") {
+            // A task held on a refused fetch tries again; one still refused is held again.
+            void supervisor.resumeForgeSignInTasks(change.host);
+            void chooseMissingAccounts();
+          }
           const note = forgeHealthNoteLine(change, 0);
           if (note) broadcastEvent({ type: "firstmate_note", ...note });
           return;

@@ -51,6 +51,17 @@ export function GitHubAccounts({
                 </span>
               </span>
               <span className="fm-forges-action">
+                {view.reauth && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={adding}
+                    data-forge-account-sign-in-again=""
+                    onClick={onAdd}
+                  >
+                    {m.settingsForgeSignInAgain()}
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="sm"

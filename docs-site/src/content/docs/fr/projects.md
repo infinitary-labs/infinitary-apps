@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "aa29f8ec21026628"
+    "13f4043b3cc690e5"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -91,6 +91,11 @@ Votre connexion reste sur cet ordinateur.
 
 Si une connexion cesse de fonctionner, une carte vous demande de vous reconnecter.
 Le travail qui en a besoin attend que vous le fassiez.
+
+Si vous vous connectez à GitHub avec plusieurs comptes, chaque dépôt agit avec l’un d’eux : le compte qui en est propriétaire, sinon un compte qui peut y pousser.
+Dans **Réglages → Projets**, le menu **Compte GitHub** d’un dépôt change le compte qu’il utilise.
+Quand un seul compte cesse de fonctionner, une carte propre au second compte vous demande de vous reconnecter.
+Un second compte fait ses commits avec son propre nom et sa propre adresse e-mail.
 
 Dans **Réglages → Intégrations**, appuyez sur **Modifier** à côté de **Commits au nom de**, sous une connexion dans le groupe d’un ordinateur, pour choisir le nom et l’adresse e-mail des nouveaux commits des tâches sur cet ordinateur.
 Choisissez **Utiliser les réglages de Git** pour conserver le comportement par défaut.

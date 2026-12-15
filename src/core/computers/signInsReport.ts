@@ -146,7 +146,8 @@ function accountListOf(
  */
 export function computerForgesOf(view: ForgesView): ComputerForges {
   return {
-    signIns: view.signIns.map(({ projects: _here, ...row }) => row),
+    // A computer reports one sign-in per host: its default account.
+    signIns: view.signIns.filter((row) => !row.extra).map(({ projects: _here, ...row }) => row),
     hosts: view.hosts,
     ...(view.servers?.length ? { servers: view.servers } : {}),
     ...(view.githubCli ? { githubCli: true } : {}),

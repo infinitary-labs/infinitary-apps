@@ -283,8 +283,15 @@ GitLab and Bitbucket stay one account per host.
 - **Where an extra account shows.**
   Settings -> Integrations lists each extra account under the host's row (`GitHubAccounts.tsx`) with its state, **Make default**, **Sign out** and its own Commits as; Settings -> Projects shows a **GitHub account** select on a repository of a host with two or more accounts (`RepoAccount.tsx`).
   Both are ordinary buttons and a select, reached with Tab.
-- **What stays with the default account.**
-  The task wait `forge-sign-in:<host>` and the host card `card-forge-<host>` follow the default account alone; another account that needs signing in again shows in its own Settings row and in the feed, and its repositories fail with the sign-in refusal until it does.
+- **An account that needs signing in again.**
+  The default account keeps the task wait `forge-sign-in:<host>` and the host card `card-forge-<host>`.
+  An extra account raises its own card, `card-forge-<host>-as-<login in lower case>`, that names the account and opens Settings -> Integrations, and takes it down when the account is signed in again; it has no task wait of its own.
+  When an extra account turns ok the tasks held on `forge-sign-in:<host>` are tried again, and repositories with no account chosen yet get one.
+  Settings -> Integrations shows **Sign in again** on that account's row.
+  A repository whose account lapsed fails with the sign-in refusal until then.
+- **The first mate's own reach.**
+  The first mate's and the helper's views list one row per host: the default account.
+  A repository's lives fact names its account (`signInOn(host, origin)`).
   GitHub CLI's sign-in serves the default account only.
 
 ## Hosts on your own server

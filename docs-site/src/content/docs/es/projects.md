@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "aa29f8ec21026628"
+    "13f4043b3cc690e5"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -91,6 +91,11 @@ Tu inicio de sesión se queda en esta computadora.
 
 Si un inicio de sesión deja de funcionar, una tarjeta te pide que vuelvas a iniciar sesión.
 El trabajo que lo necesita espera hasta que lo hagas.
+
+Si inicias sesión en GitHub con más de una cuenta, cada repositorio actúa como una de ellas: la cuenta que lo posee o, si no, una que pueda enviarle cambios.
+En **Ajustes → Proyectos**, el menú **Cuenta de GitHub** de un repositorio cambia la cuenta que usa.
+Cuando solo una cuenta deja de funcionar, una tarjeta propia de la segunda cuenta te pide iniciar sesión de nuevo.
+Una segunda cuenta confirma con su propio nombre y correo.
 
 En **Ajustes → Integraciones**, pulsa **Cambiar** en **Confirma como**, debajo de un inicio de sesión en el grupo de una computadora, para elegir el nombre y el correo de las nuevas confirmaciones de las tareas en esa computadora.
 Elige **Usar la configuración de Git** para mantener los valores predeterminados.

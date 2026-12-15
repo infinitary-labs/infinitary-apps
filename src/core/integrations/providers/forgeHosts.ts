@@ -46,7 +46,9 @@ export function forgeHostIntegration(
   const hosts = () =>
     options.signIns
       .view()
-      .signIns.filter((row) =>
+      // One connection per host: another account of a host is no connection of its own.
+      .signIns.filter((row) => !row.extra)
+      .filter((row) =>
         facts.publicHostIsServerRow
           ? row.server?.kind === facts.kind || row.host === facts.publicHost
           : row.server?.kind === facts.kind && row.host !== facts.publicHost,

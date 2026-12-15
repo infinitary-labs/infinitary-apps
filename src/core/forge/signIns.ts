@@ -662,6 +662,22 @@ export class ForgeSignIns {
       .some((key) => this.loginAt(key)?.toLowerCase() === login.toLowerCase());
   }
 
+  /**
+   * The key a sign-in as `login` is kept under: the account that already
+   * holds the login when its sign-in has lapsed (or it is the default signing
+   * in again), a new account when adding, else the default. Null when the
+   * login is held by an account still signed in, which would leave two rows
+   * for one login.
+   */
+  private placeFor(host: string, login: string, adding: boolean): string | null {
+    const held = this.options.store
+      .accountKeys(host)
+      .find((key) => this.loginAt(key)?.toLowerCase() === login.toLowerCase());
+    if (!held) return adding ? accountKey(host, login) : host;
+    if (held === host && !adding) return host;
+    return this.health.get(held)?.state === "needs_reauth" ? held : null;
+  }
+
   private loginAt(key: string): string | null {
     const record = this.options.store.read(key);
     return this.health.get(key)?.login ?? (record && record !== "unreadable" ? record.login : null);
@@ -952,12 +968,12 @@ export class ForgeSignIns {
     }
     // Another account joins the host beside its default; the same login twice is refused.
     const adding = input.add === true && this.usable(host) !== undefined;
-    if (adding && this.hasAccount(host, reading.login)) {
+    const account = this.placeFor(host, reading.login, adding);
+    if (account === null) {
       // i18n-exempt: a health log line, never shown to a person
       this.log(`sign-in to ${host} as ${reading.login} with a key refused: already signed in`);
       return { ok: false, problem: "same-account", host };
     }
-    const account = adding ? accountKey(host, reading.login) : host;
     this.onServers.set(host, provider);
     if (this.flight?.flow.host === host || this.starting?.host === host) this.cancel();
     const before = this.health.get(account)?.state ?? "none";
@@ -1083,7 +1099,9 @@ export class ForgeSignIns {
     }
     this.ended = null;
     this.record(key, before, "none", "signed out");
-    this.changed(key, before, "none", name);
+    // A promoted account now serves the host: its state, not none, is what the host's card and held tasks follow.
+    const after = key === host ? (this.health.get(host)?.state ?? "none") : "none";
+    this.changed(key, before, after, key === host && after !== "none" ? this.loginAt(host) : name);
     this.pushView();
   }
 
@@ -1103,6 +1121,7 @@ export class ForgeSignIns {
     else this.health.delete(key);
     // i18n-exempt: a health log line, never shown to a person
     this.record(host, "ok", "ok", `${login} is now the default account`);
+    this.changed(host, mine?.state ?? "none", theirs?.state ?? "none", login);
     this.pushView();
   }
 
@@ -1342,28 +1361,30 @@ export class ForgeSignIns {
     // Cancellation, sign-out or a replacement while the health read answered wins.
     if (this.flight !== flight) return;
     this.flight = undefined;
-    // Another account joins the host beside its default; the same login twice is refused.
-    let key = provider.host;
-    if (flight.add && this.usable(provider.host)) {
-      const login = reading.state === "ok" ? reading.login : null;
-      if (!login) {
-        this.ended = { host: provider.host, end: "failed", add: true };
-        this.log(`sign-in to ${provider.host} as another account could not tell who it is`);
-        flight.onEnd?.("failed");
-        this.pushView();
-        return;
-      }
-      if (this.hasAccount(provider.host, login)) {
-        this.ended = { host: provider.host, end: "failed", already: login, add: true };
-        // i18n-exempt: a health log line, never shown to a person
-        this.write(
-          `${isoOf(this.now())} ${provider.host} sign-in as ${login} refused: already signed in`,
-        );
-        flight.onEnd?.("failed");
-        this.pushView();
-        return;
-      }
-      key = accountKey(provider.host, login);
+    const adding = flight.add && this.usable(provider.host) !== undefined;
+    const login = reading.state === "ok" ? reading.login : null;
+    if (adding && !login) {
+      this.ended = { host: provider.host, end: "failed", add: true };
+      this.log(`sign-in to ${provider.host} as another account could not tell who it is`);
+      flight.onEnd?.("failed");
+      this.pushView();
+      return;
+    }
+    const key = login ? this.placeFor(provider.host, login, adding) : provider.host;
+    if (key === null) {
+      this.ended = {
+        host: provider.host,
+        end: "failed",
+        already: login ?? "",
+        ...(flight.add ? { add: true as const } : {}),
+      };
+      // i18n-exempt: a health log line, never shown to a person
+      this.write(
+        `${isoOf(this.now())} ${provider.host} sign-in as ${login ?? ""} refused: already signed in`,
+      );
+      flight.onEnd?.("failed");
+      this.pushView();
+      return;
     }
     const server = provider.server ? this.serverFor(provider.server.kind) : undefined;
     const before = this.health.get(key)?.state ?? "none";

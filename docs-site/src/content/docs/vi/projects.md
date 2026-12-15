@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "aa29f8ec21026628"
+    "13f4043b3cc690e5"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -91,6 +91,11 @@ Trên một dự án Bitbucket, thủy thủ đoàn của bạn cũng có thể 
 
 Nếu một lần đăng nhập ngừng hoạt động, một thẻ sẽ yêu cầu bạn đăng nhập lại.
 Công việc cần đến nó sẽ chờ cho đến khi bạn đăng nhập lại.
+
+Nếu bạn đăng nhập GitHub bằng nhiều tài khoản, mỗi kho mã hoạt động bằng một trong số đó: tài khoản sở hữu nó, nếu không thì một tài khoản có thể đẩy lên nó.
+Trong **Cài đặt → Dự án**, menu **Tài khoản GitHub** trên một kho mã đổi tài khoản mà nó dùng.
+Khi chỉ một tài khoản ngừng hoạt động, tài khoản thứ hai có thẻ riêng yêu cầu bạn đăng nhập lại.
+Tài khoản thứ hai commit bằng tên và email của chính nó.
 
 Trong **Cài đặt → Tích hợp**, nhấn **Đổi** ở **Commit với tên**, dưới một đăng nhập trong nhóm của một máy tính, để đặt tên và email cho các commit mới của tác vụ trên máy tính đó.
 Chọn **Dùng cài đặt của Git** để giữ mặc định.

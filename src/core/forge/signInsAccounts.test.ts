@@ -8,6 +8,7 @@ import { RepoAccounts } from "./repoAccounts";
 import {
   type ForgeDeviceCode,
   type ForgeDeviceResult,
+  type ForgeHealthChange,
   type ForgeSignInProvider,
   ForgeSignInStore,
   ForgeSignIns,
@@ -33,6 +34,7 @@ function twoAccountHarness(token: { next: string }) {
   const root = join(scratchDir("infinitary-accounts-"), "forges");
   const store = new ForgeSignInStore(root);
   const pushed: ForgesView[] = [];
+  const changes: ForgeHealthChange[] = [];
   const provider: ForgeSignInProvider = {
     host: "github.com",
     name: "GitHub",
@@ -46,10 +48,10 @@ function twoAccountHarness(token: { next: string }) {
     providers: [provider],
     projectsOn: () => 0,
     push: (view) => pushed.push(view),
-    onHealthChange: () => {},
+    onHealthChange: (change) => changes.push(change),
     now: () => 1_000,
   });
-  return { root, store, signIns, pushed };
+  return { root, store, signIns, pushed, changes };
 }
 
 async function settled(pushed: ForgesView[], predicate: (view: ForgesView) => boolean) {
@@ -176,6 +178,35 @@ describe("adding another account", () => {
     expect(view.signIns[0]).toMatchObject({ login: "home-account" });
     expect(view.signIns[0]?.extra).not.toBe(true);
   });
+
+  it("refuses a plain sign-in as a login the host holds, instead of replacing the default's sign-in", async () => {
+    const token = { next: "gho_work" };
+    const { signIns, pushed, store } = twoAccountHarness(token);
+    await signIns.signIn("github.com");
+    await settled(pushed, (view) => view.signIns.length === 1);
+    token.next = "gho_home";
+    await signIns.signIn("github.com", { add: true });
+    await settled(pushed, (view) => view.signIns.length === 2);
+    // The browser is signed in as the extra account, and the person pressed plain Sign in.
+    await signIns.signIn("github.com");
+    const view = await settled(pushed, (next) => next.ended?.already !== undefined);
+    expect(view.ended).toMatchObject({ end: "failed", already: "home-account" });
+    expect(store.read("github.com")?.login).toBe("work-account");
+  });
+
+  it("does not report the host as signed out when the promoted account keeps it signed in", async () => {
+    const token = { next: "gho_work" };
+    const { signIns, pushed, changes } = twoAccountHarness(token);
+    await signIns.signIn("github.com");
+    await settled(pushed, (view) => view.signIns.length === 1);
+    token.next = "gho_home";
+    await signIns.signIn("github.com", { add: true });
+    await settled(pushed, (view) => view.signIns.length === 2);
+    changes.length = 0;
+    signIns.signOut("github.com");
+    await settled(pushed, (next) => next.signIns.length === 1);
+    expect(changes.filter((change) => change.to === "none")).toEqual([]);
+  });
 });
 
 describe("the repository's account", () => {
@@ -217,6 +248,15 @@ describe("the repository's account", () => {
     expect(
       await chooseRepoAccount({ owner: "some-org", accounts, reach: unknown }),
     ).toBeUndefined();
+  });
+
+  it("waits while the default's reach is unknown, since a weaker account would then be saved for good", async () => {
+    const mixed = reaches({ "work-account": "unknown", "home-account": "push" });
+    expect(await chooseRepoAccount({ owner: "some-org", accounts, reach: mixed })).toBeUndefined();
+    const defaultPushes = reaches({ "work-account": "push", "home-account": "unknown" });
+    expect(await chooseRepoAccount({ owner: "some-org", accounts, reach: defaultPushes })).toBe(
+      "work-account",
+    );
   });
 
   it("saves one lower-case line per repository for the git helper, and forgets it on null", () => {

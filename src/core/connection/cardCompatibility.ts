@@ -26,6 +26,17 @@ import { type JournalEntry, pushFrameIn } from "./journal";
 import { type ActionReads, frameWithoutUnreadActions } from "./taskAllow";
 
 export const FORGE_COMMIT_IDENTITY = contractChange("forge-commit-identity");
+/** Other GitHub accounts on a host and each repository's account (`several-github-accounts.md`). */
+/** The requests and pushes that answer with the forges view. */
+const FORGES_VIEW_CHANNELS = [
+  "inf:forges",
+  "inf:forges:list",
+  "inf:forges:cancel",
+  "inf:forges:sign-out",
+  "inf:forges:make-default",
+  "inf:forges:repo-account",
+];
+export const SEVERAL_GITHUB_ACCOUNTS = contractChange("several-github-accounts");
 /** The ambient music's switch and volume in the look (`ambient-music.md`). */
 export const AMBIENT_MUSIC = contractChange("ambient-music");
 export const AMBIENT_PAUSE = contractChange("ambient-pause");
@@ -349,17 +360,32 @@ export function threadLinesFor(
 export function lookFor(channel: string, value: unknown, unread: readonly string[]): unknown {
   if (unread.length === 0 || !value || typeof value !== "object") return value;
   if (
-    unread.includes("commitIdentity") &&
-    ["inf:forges", "inf:forges:list", "inf:forges:cancel", "inf:forges:sign-out"].includes(
-      channel,
-    ) &&
+    FORGES_VIEW_CHANNELS.includes(channel) &&
     "signIns" in value &&
     Array.isArray(value.signIns)
-  )
+  ) {
+    // Each forge change leaves out its own fields of the one view a side reads strictly.
+    const severalOut = unread.includes("severalAccounts");
+    const identityOut = unread.includes("commitIdentity");
+    if (!severalOut && !identityOut) return value;
+    const quiet = (part: unknown) =>
+      part && typeof part === "object" ? without(part, ["add", "already"]) : part;
+    const kept: object = severalOut ? (without(value, ["repoAccounts"]) as object) : value;
+    const rows = value.signIns.filter(
+      (row) => !(severalOut && row && typeof row === "object" && "extra" in row && row.extra),
+    );
     return {
-      ...value,
-      signIns: value.signIns.map((row) => without(row, ["commitIdentity", "identityRevision"])),
+      ...kept,
+      signIns: rows.map((row) =>
+        without(row, [
+          ...(identityOut ? ["commitIdentity", "identityRevision"] : []),
+          ...(severalOut ? ["extra"] : []),
+        ]),
+      ),
+      ...(severalOut && "flow" in value ? { flow: quiet(value.flow) } : {}),
+      ...(severalOut && "ended" in value ? { ended: quiet(value.ended) } : {}),
     };
+  }
   if (channel === "inf:settings:appearance:get") return appearanceFor(value, unread);
   if (ADDRESS_CHANNELS.has(channel)) return without(value, unread);
   if (devicesRead(channel, unread)) {

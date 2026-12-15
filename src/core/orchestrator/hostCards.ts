@@ -669,6 +669,8 @@ export function forgeSignInCard(
   options: {
     reauth?: boolean;
     cli?: boolean;
+    /** Another account of the host: its row in Settings, Integrations signs it in again. */
+    account?: string;
     there?: { deviceId: string; project: string; place: PlaceWords };
   } = {},
 ): HostCard {
@@ -695,8 +697,9 @@ export function forgeSignInCard(
     });
   }
   const reauth = options.reauth ?? true;
+  const account = options.account;
   // A sign-in through GitHub CLI is signed in again in GitHub CLI itself, never here.
-  const cli = reauth && options.cli === true;
+  const cli = reauth && options.cli === true && account === undefined;
   const waiting =
     waitingChanges === 0
       ? ""
@@ -706,17 +709,25 @@ export function forgeSignInCard(
   return hostCard({
     id,
     title: forgeSignInTitle(name, reauth),
-    meta: name,
+    meta: account === undefined ? name : `${name} · ${account}`,
     body: reauth
-      ? `<p>${cli ? forgeCliRefusedText(name) : forgeRefusedText(name)}${waiting}</p><p>${LOCAL_PROJECTS_UNAFFECTED}</p>`
+      ? `<p>${account !== undefined ? `${forgeRefusedText(name)} This is the account ${account}.` : cli ? forgeCliRefusedText(name) : forgeRefusedText(name)}${waiting}</p><p>${LOCAL_PROJECTS_UNAFFECTED}</p>`
       : `<p>A task for a project on ${name} is waiting for your sign-in.${waiting}</p><p>Once you sign in, your first mate will retry starting the task. ${LOCAL_PROJECTS_UNAFFECTED}</p>`,
 
     actions: [
       {
         id: "sign-in",
-        label: cli ? INTEGRATIONS_WORDS.open : reauth ? "Sign in again" : `Sign in to ${name}`,
+        label:
+          cli || account !== undefined
+            ? INTEGRATIONS_WORDS.open
+            : reauth
+              ? "Sign in again"
+              : `Sign in to ${name}`,
         variant: "primary",
-        effect: { kind: "open", target: "projects", signIn: host },
+        effect:
+          account === undefined
+            ? { kind: "open", target: "projects", signIn: host }
+            : { kind: "open", target: "projects" },
       },
     ],
   });

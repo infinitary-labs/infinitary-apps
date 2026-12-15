@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "aa29f8ec21026628"
+    "13f4043b3cc690e5"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -91,6 +91,11 @@ Seu login fica neste computador.
 
 Se um login parar de funcionar, um cartão pede que você faça login de novo.
 O trabalho que precisa dele espera até você fazer isso.
+
+Se você entra no GitHub com mais de uma conta, cada repositório age como uma delas: a conta dona dele ou, na falta, uma que possa enviar a ele.
+Em **Configurações → Projetos**, o menu **Conta do GitHub** de um repositório muda a conta que ele usa.
+Quando só uma conta para de funcionar, um cartão próprio da segunda conta pede que você entre de novo.
+A segunda conta faz commits com o próprio nome e e-mail.
 
 Em **Configurações → Integrações**, pressione **Alterar** em **Commits como**, abaixo de um login no grupo de um computador, para definir o nome e o e-mail dos novos commits de tarefas nesse computador.
 Escolha **Usar as configurações do Git** para manter o padrão.

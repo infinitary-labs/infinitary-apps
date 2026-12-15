@@ -304,7 +304,7 @@ export function standbyCopies(
     const forgesThere = new Set((there.forges?.signIns ?? []).map((signIn) => signIn.host));
     const forges = services.forges
       .view()
-      .signIns.filter((signIn) => !forgesThere.has(signIn.host))
+      .signIns.filter((signIn) => !signIn.extra && !forgesThere.has(signIn.host))
       .map((signIn) => ({ host: signIn.host, name: signIn.name }));
     return {
       providers: [...providers].map(([id, name]) => ({ id, name })).slice(0, 32),

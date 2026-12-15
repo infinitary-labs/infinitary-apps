@@ -25,9 +25,11 @@ export async function chooseRepoAccount(input: {
   const reads = await Promise.all(
     named.map(async (account) => ({ ...account, reach: await input.reach(account.login) })),
   );
+  const mine = reads.find((read) => read.isDefault);
+  if (mine?.reach === "push") return mine.login;
+  // A stronger account that could not be asked may still push: the choice is saved for good, so wait.
+  if (reads.some((read) => read.reach === "unknown")) return undefined;
   const pick =
-    reads.find((read) => read.isDefault && read.reach === "push") ??
-    reads.find((read) => read.reach === "push") ??
-    reads.find((read) => read.reach === "read");
+    reads.find((read) => read.reach === "push") ?? reads.find((read) => read.reach === "read");
   return pick?.login;
 }

@@ -23,6 +23,7 @@ import { type ForgeKind, forgeOf, type KnownForgeHost } from "@shared/forge";
 import { changeRequestHost } from "@shared/forgeKinds";
 import * as m from "@shared/i18n/messages.generated";
 import { AUTOMATIC_COMPUTER, placementRequirementsSchema } from "@shared/placement";
+import { cloneAccountNote } from "@shared/plainProblem";
 import {
   type AppliedFileSettings,
   appliedFileSettingsSchema,
@@ -647,9 +648,16 @@ export class RepoRegistry {
   async setup(spec: RepoSetupSpec): Promise<RepoSetupResult> {
     mkdirSync(this.fleetRoot, { recursive: true });
     const into = { key: spec.key, project: spec.project };
-    if (spec.kind === "clone") return this.clone(spec.origin, spec.name, into);
-    if (spec.kind === "init") return this.init(spec.name, into);
-    return this.adopt(spec.path, spec.name, into);
+    const done =
+      spec.kind === "clone"
+        ? await this.clone(spec.origin, spec.name, into)
+        : spec.kind === "init"
+          ? await this.init(spec.name, into)
+          : await this.adopt(spec.path, spec.name, into);
+    // An adopted folder gets its account now, as a clone does before git asks for it.
+    if (spec.kind !== "clone")
+      await this.accountForOrigin?.(done.repo.origin ?? "").catch(() => undefined);
+    return done;
   }
 
   /**
@@ -1332,7 +1340,7 @@ export class RepoRegistry {
     return { id: projectId, name, was: project.name };
   }
 
-  private accountForClone:
+  private accountForOrigin:
     | ((origin: string) => Promise<{ host: string; login: string } | undefined>)
     | undefined;
 
@@ -1340,7 +1348,7 @@ export class RepoRegistry {
   chooseCloneAccount(
     choose: (origin: string) => Promise<{ host: string; login: string } | undefined>,
   ): void {
-    this.accountForClone = choose;
+    this.accountForOrigin = choose;
   }
 
   private async clone(
@@ -1379,12 +1387,12 @@ export class RepoRegistry {
     const repoName = this.uniqueName(name ?? nameFromOrigin(origin), parent);
     const target = join(parent, repoName);
     // The account that acts for this repository is chosen before git asks for it (`HomeForges.prepareClone`).
-    const account = await this.accountForClone?.(origin);
+    const account = await this.accountForOrigin?.(origin);
     const cloned = await cloneProject(origin, target, {
       bare: false,
       timeoutMs: CLONE_TIMEOUT_MS,
     }).catch((caught: unknown) => {
-      throw account ? namingAccount(caught, account) : caught;
+      throw account ? namingAccount(caught, account, origin) : caught;
     });
     this.linkFromFleetRoot(parent, repoName);
     // An empty remote's answer here: seed it like init so task worktrees can branch.
@@ -1750,10 +1758,15 @@ function nameFromOrigin(origin: string): string {
  * the person needs to know it may be theirs on another sign-in
  * (`plainProblem`, issue 585).
  */
-function namingAccount(caught: unknown, account: { host: string; login: string }): unknown {
+export function namingAccount(
+  caught: unknown,
+  account: { host: string; login: string },
+  origin: string,
+): unknown {
+  // An SSH clone never used the app's account, so naming one would mislead.
+  if (!/^https:\/\//i.test(origin)) return caught;
   if (!(caught instanceof Error) || !/Repository not found/.test(caught.message)) return caught;
-  return new Error(
-    `${caught.message}\nInfinitary tried as the account ${account.login} on ${account.host}.`,
-    { cause: caught },
-  );
+  return new Error(`${caught.message}\n${cloneAccountNote(account.login, account.host)}`, {
+    cause: caught,
+  });
 }

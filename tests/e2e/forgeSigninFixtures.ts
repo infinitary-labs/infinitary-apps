@@ -57,6 +57,8 @@ export type ArrangeOptions = {
   /** The crew on Claude's own client, for a commission whose title asks for it. */
   claude?: boolean;
   host?: string;
+  /** Who owns the two projects on GitHub; the stand-in's own person by default. */
+  owner?: string;
   /** A stand-in GitHub CLI the app finds on this computer, by its path. */
   githubCli?: string;
   /** Also a project with no origin at all, kept on this computer: notebook. */
@@ -64,23 +66,30 @@ export type ArrangeOptions = {
 };
 
 export async function arrangeSignin(
-  { signedIn, host = "github.com", keptHere = false, githubCli, claude = false }: ArrangeOptions,
+  {
+    signedIn,
+    host = "github.com",
+    owner = "octo",
+    keptHere = false,
+    githubCli,
+    claude = false,
+  }: ArrangeOptions,
   scenarios: readonly Scenario[],
 ): Promise<ArrangedSignin> {
   const userDataDir = scratchDir("infinitary-forge-signin-");
   const bare = join(userDataDir, "github-meterlab.git");
   git("init", "--bare", "--initial-branch=main", bare);
   const meterlab = join(userDataDir, "meterlab");
-  seedGitHubProject(meterlab, `https://${host}/octo/meterlab.git`, bare);
+  seedGitHubProject(meterlab, `https://${host}/${owner}/meterlab.git`, bare);
   const ledger = join(userDataDir, "ledger");
-  seedGitHubProject(ledger, `https://${host}/octo/ledger.git`);
+  seedGitHubProject(ledger, `https://${host}/${owner}/ledger.git`);
   const db = openDatabase(userDataDir);
   seedProject(db, {
     id: "repo-meterlab",
     path: meterlab,
     name: "meterlab",
     setupKind: "clone",
-    origin: `https://${host}/octo/meterlab.git`,
+    origin: `https://${host}/${owner}/meterlab.git`,
     runsOn: null,
     delivery: "direct-pr",
     rigor: "quick",
@@ -92,7 +101,7 @@ export async function arrangeSignin(
     path: ledger,
     name: "ledger",
     setupKind: "clone",
-    origin: `https://${host}/octo/ledger.git`,
+    origin: `https://${host}/${owner}/ledger.git`,
     runsOn: null,
     delivery: "local-only",
     rigor: "quick",

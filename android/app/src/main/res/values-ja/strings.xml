@@ -5771,6 +5771,7 @@
     <string name="settingsForgeBrowserStepScopes">%2$s をオフにし、%1$s と %3$s を選択します。これで Infinitary がプロジェクトを読み取り、変更をプッシュしてマージできるようになります。</string>
     <string name="settingsForgeCancel">キャンセル</string>
     <string name="settingsForgeChecking">確認中...</string>
+    <string name="settingsForgeCliSameAccount">%1$s には、そのアカウントのサインインがすでにあります。GitHub CLI を別のアカウントに切り替えて、もう一度お試しください。</string>
     <string name="settingsForgeCodeExpired">コードの期限が切れました。</string>
     <string name="settingsForgeCommitChange">変更</string>
     <string name="settingsForgeCommitChangeLabel">%2$s %1$s 経由でコミットする作成者を変更</string>

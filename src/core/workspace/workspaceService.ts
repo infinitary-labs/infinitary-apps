@@ -621,6 +621,11 @@ export class WorkspaceService {
     }
   }
 
+  /** The login of another account of the host that `origin` acts as, when a refusal there waits for that account's own sign-in. */
+  refusedAccount(origin: string): string | undefined {
+    return this.options.refusedAccount?.(origin);
+  }
+
   /**
    * Lazily creates the default local-only repo with an initial commit. Two
    * starts at once (a start runs behind the first mate's answer, INF-3060)

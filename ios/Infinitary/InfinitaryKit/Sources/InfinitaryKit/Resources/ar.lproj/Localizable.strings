@@ -5153,6 +5153,7 @@
 "settingsForgeBrowserStepScopes" = "أوقف %2$@ وحدّد %1$@ و%3$@. يتيح ذلك لـInfinitary قراءة مشاريعك ودفع التغييرات ودمجها.";
 "settingsForgeCancel" = "إلغاء";
 "settingsForgeChecking" = "جارٍ التحقق...";
+"settingsForgeCliSameAccount" = "لدى %1$@ تسجيل دخول لهذا الحساب بالفعل. بدّل GitHub CLI إلى حساب آخر ثم حاول مجددًا.";
 "settingsForgeCodeExpired" = "انتهت صلاحية الرمز.";
 "settingsForgeCommitChange" = "تغيير";
 "settingsForgeCommitChangeLabel" = "تغيير من يودِع عبر %1$@ %2$@";

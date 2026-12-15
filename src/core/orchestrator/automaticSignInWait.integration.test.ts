@@ -219,7 +219,8 @@ async function commission(
   {
     clock = unitLoadClock(),
     firstAnswerMs = 0,
-  }: { clock?: LoadClock; firstAnswerMs?: number } = {},
+    account,
+  }: { clock?: LoadClock; firstAnswerMs?: number; account?: string } = {},
 ) {
   nativeDeadlines = requestDeadlinesOnLoadClock(clock);
   const port = await signInHost(firstAnswerMs);
@@ -241,6 +242,7 @@ async function commission(
   let placement: AutomaticPlacement | undefined;
   const ctx = setup(fakeCrewmate(), {
     realWorkspace: true,
+    ...(account ? { refusedAccount: () => account } : {}),
     automatic: {
       choose: (...args: Parameters<AutomaticPlacement["choose"]>) =>
         (placement as AutomaticPlacement).choose(...args),
@@ -389,6 +391,31 @@ describe("an Automatic task for a project whose host asks for a sign-in this com
       await vi.waitFor(() =>
         expect(cards().map((card) => card.id)).toContain(forgeSignInCardId(HOST)),
       );
+    } finally {
+      dispose();
+    }
+  });
+
+  /**
+   * Outside issue 585: a repository that acts as a second GitHub account waits
+   * on that account's own sign-in, not the default's, when Automatic's access
+   * read is refused; the read itself names only the host.
+   */
+  it("waits on the repository's own account when it is not the default", async () => {
+    const { tasks, cards, taskId, dispose } = await commission(false, { account: "Home-Account" });
+    try {
+      await vi.waitFor(() =>
+        expect(tasks.get(taskId)?.gate).toMatchObject({
+          kind: "captain",
+          ref: `forge-sign-in:${HOST}/home-account`,
+        }),
+      );
+      await vi.waitFor(() =>
+        expect(cards().map((card) => card.id)).toContain(
+          forgeSignInCardId(HOST, "as-home-account"),
+        ),
+      );
+      expect(cards().map((card) => card.id)).not.toContain(forgeSignInCardId(HOST));
     } finally {
       dispose();
     }

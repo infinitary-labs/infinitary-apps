@@ -940,6 +940,7 @@
   "settingsForgeBrowserStepScopes": "Desative {confidential} e selecione {api} e {write}. Eles permitem que o Infinitary leia seus projetos, faça push e mescle alterações.",
   "settingsForgeCancel": "Cancelar",
   "settingsForgeChecking": "Verificando...",
+  "settingsForgeCliSameAccount": "{host} já tem um login para essa conta. Troque o GitHub CLI para outra conta e tente de novo.",
   "settingsForgeCodeExpired": "O código expirou.",
   "settingsForgeCommitChange": "Alterar",
   "settingsForgeCommitChangeLabel": "Alterar quem faz commits pelo {host} {where}",

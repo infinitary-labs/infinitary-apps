@@ -5132,10 +5132,10 @@
 "settingsFontReadingDescription" = "Was die Crew auf Karten schreibt.";
 "settingsFontSameAsApp" = "Wie die App-Schrift";
 "settingsForgeAccountRefused" = "%2$@ akzeptiert die Anmeldung des Kontos %1$@ nicht mehr, daher können Repositories, die als dieses Konto handeln, erst wieder gelesen oder geändert werden, wenn du dich erneut damit anmeldest.";
-"settingsForgeAccountSame" = "%2$@ ist bereits bei %1$@ angemeldet. Melden Sie sich im Browser mit einem anderen Konto bei %1$@ an und versuchen Sie es erneut.";
-"settingsForgeAccountsLine" = "%1$@ ist das Standardkonto. Jedes Repository handelt als das Konto, das darin pushen kann; ändern Sie das unter Einstellungen, Projekte.";
+"settingsForgeAccountSame" = "%2$@ ist bereits bei %1$@ angemeldet. Melde dich im Browser mit einem anderen Konto bei %1$@ an und versuche es erneut.";
+"settingsForgeAccountsLine" = "%1$@ ist das Standardkonto. Jedes Repository handelt als das Konto, das darin pushen kann; ändere das unter Einstellungen, Projekte.";
 "settingsForgeAddAccount" = "Weiteres %1$@-Konto hinzufügen";
-"settingsForgeAddAccountAside" = "Melden Sie sich zuerst in Ihrem Browser bei %1$@ mit dem anderen Konto an: Die Codeseite verwendet das Konto, mit dem Ihr Browser angemeldet ist.";
+"settingsForgeAddAccountAside" = "Melde dich zuerst in deinem Browser bei %1$@ mit dem anderen Konto an: Die Codeseite verwendet das Konto, mit dem dein Browser angemeldet ist.";
 "settingsForgeBrowserGitlabAdd" = "Neue Anwendung hinzufügen";
 "settingsForgeBrowserGitlabApplicationId" = "Anwendungs-ID";
 "settingsForgeBrowserGitlabConfidential" = "Vertraulich";
@@ -5153,6 +5153,7 @@
 "settingsForgeBrowserStepScopes" = "Schalte %2$@ aus und wähl %1$@ und %3$@. Damit kann Infinitary deine Projekte lesen und Änderungen pushen und zusammenführen.";
 "settingsForgeCancel" = "Abbrechen";
 "settingsForgeChecking" = "Wird geprüft ...";
+"settingsForgeCliSameAccount" = "Für dieses Konto besteht bei %1$@ bereits eine Anmeldung. Wechsle in der GitHub CLI zu einem anderen Konto und versuche es erneut.";
 "settingsForgeCodeExpired" = "Der Code ist abgelaufen.";
 "settingsForgeCommitChange" = "Ändern";
 "settingsForgeCommitChangeLabel" = "Ändern, wer über %1$@ %2$@ committet";
@@ -5167,7 +5168,7 @@
 "settingsForgeDeviceRole" = "klont und pusht";
 "settingsForgeKeyDataCenterScopes" = "Gib dem Token die Berechtigungen Project read und Repository write.";
 "settingsForgeKeyNotDataCenter" = "%1$@ hat nicht wie Bitbucket Data Center 8.19 oder neuer geantwortet. Prüf die Adresse.";
-"settingsForgeKeySameAccount" = "Für dieses Konto besteht bei %1$@ bereits eine Anmeldung. Erstellen Sie einen Schlüssel mit einem anderen Konto.";
+"settingsForgeKeySameAccount" = "Für dieses Konto besteht bei %1$@ bereits eine Anmeldung. Erstelle einen Schlüssel mit einem anderen Konto.";
 "settingsForgeMakeDefault" = "Als Standard festlegen";
 "settingsForgeMakeDefaultLabel" = "%2$@ zum Standardkonto für %1$@ machen";
 "settingsForgeMakeKey" = "Einen Schlüssel auf %1$@ erstellen";

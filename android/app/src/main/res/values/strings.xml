@@ -5976,6 +5976,7 @@
     <string name="settingsForgeBrowserStepScopes">Turn off %2$s and select %1$s and %3$s. These allow Infinitary to read your projects, push and merge changes.</string>
     <string name="settingsForgeCancel">Cancel</string>
     <string name="settingsForgeChecking">Checking...</string>
+    <string name="settingsForgeCliSameAccount">%1$s already has a sign-in for that account. Switch GitHub CLI to a different account, then try again.</string>
     <string name="settingsForgeCodeExpired">The code expired.</string>
     <string name="settingsForgeCommitChange">Change</string>
     <string name="settingsForgeCommitChangeLabel">Change who commits through %1$s %2$s</string>

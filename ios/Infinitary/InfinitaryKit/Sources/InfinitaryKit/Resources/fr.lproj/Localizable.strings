@@ -5153,6 +5153,7 @@
 "settingsForgeBrowserStepScopes" = "Désactivez %2$@ et sélectionnez %1$@ et %3$@. Ils permettent à Infinitary de lire vos projets, de pousser et de fusionner des modifications.";
 "settingsForgeCancel" = "Annuler";
 "settingsForgeChecking" = "Vérification...";
+"settingsForgeCliSameAccount" = "%1$@ a déjà une connexion pour ce compte. Passez GitHub CLI sur un autre compte, puis réessayez.";
 "settingsForgeCodeExpired" = "Le code a expiré.";
 "settingsForgeCommitChange" = "Modifier";
 "settingsForgeCommitChangeLabel" = "Modifier qui signe les commits via %1$@ %2$@";

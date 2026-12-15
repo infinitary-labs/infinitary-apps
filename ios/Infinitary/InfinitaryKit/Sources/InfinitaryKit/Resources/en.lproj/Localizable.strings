@@ -5153,6 +5153,7 @@
 "settingsForgeBrowserStepScopes" = "Turn off %2$@ and select %1$@ and %3$@. These allow Infinitary to read your projects, push and merge changes.";
 "settingsForgeCancel" = "Cancel";
 "settingsForgeChecking" = "Checking...";
+"settingsForgeCliSameAccount" = "%1$@ already has a sign-in for that account. Switch GitHub CLI to a different account, then try again.";
 "settingsForgeCodeExpired" = "The code expired.";
 "settingsForgeCommitChange" = "Change";
 "settingsForgeCommitChangeLabel" = "Change who commits through %1$@ %2$@";

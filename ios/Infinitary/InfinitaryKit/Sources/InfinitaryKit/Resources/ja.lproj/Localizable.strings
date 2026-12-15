@@ -5153,6 +5153,7 @@
 "settingsForgeBrowserStepScopes" = "%2$@ をオフにし、%1$@ と %3$@ を選択します。これで Infinitary がプロジェクトを読み取り、変更をプッシュしてマージできるようになります。";
 "settingsForgeCancel" = "キャンセル";
 "settingsForgeChecking" = "確認中...";
+"settingsForgeCliSameAccount" = "%1$@ には、そのアカウントのサインインがすでにあります。GitHub CLI を別のアカウントに切り替えて、もう一度お試しください。";
 "settingsForgeCodeExpired" = "コードの期限が切れました。";
 "settingsForgeCommitChange" = "変更";
 "settingsForgeCommitChangeLabel" = "%2$@ %1$@ 経由でコミットする作成者を変更";

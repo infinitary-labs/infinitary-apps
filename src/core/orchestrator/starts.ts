@@ -1357,8 +1357,13 @@ export class CrewStarts {
         }
         // Only a sign-in where its project lives ends it: held on it and asked for (INF-9012).
         const { computerId, host, place } = waiting?.signIn ?? {};
+        // The sign-in refused for a computer's access read names only the host;
+        // the repository's own account, when it is not the default, is the one to wait for.
+        const account = repo?.origin
+          ? this.core.options.workspace.refusedAccount(repo.origin)
+          : undefined;
         if (host && place)
-          this.settle.holdForSignIn(taskId, computerId ?? LOCAL_MACHINE_ID, host, place);
+          this.settle.holdForSignIn(taskId, computerId ?? LOCAL_MACHINE_ID, host, place, account);
         return;
       }
       if (selected) this.core.options.tasks.placement.setPlacementWait(taskId, null);

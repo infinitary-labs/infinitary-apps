@@ -177,6 +177,10 @@ export async function startGitHubStub(
   let renewals = 0;
   let exchanges = 0;
   const ended = new Set<string>();
+  /** Whose sign-in each token is; a token not listed here is the stand-in's own person. */
+  const loginOfToken = new Map<string, string>();
+  /** The accounts that may push to a repository (`owner/name`); one not listed accepts every account. */
+  const pushers = new Map<string, string[]>();
   const refreshes: string[] = [];
   /** A sign-in as GitHub hands it over, short-lived or not. */
   const issue = (token: string) => {
@@ -357,6 +361,7 @@ export async function startGitHubStub(
         }
         // The REST API: every call carries the app's sign-in as a bearer.
         const auth = req.headers.authorization ?? "";
+        const callerLogin = () => loginOfToken.get(auth.slice("Bearer ".length)) ?? STUB_LOGIN;
         if (!auth.startsWith("Bearer ") || rejected || ended.has(auth.slice("Bearer ".length))) {
           send(401, { message: STUB_BAD_CREDENTIALS });
           return;
@@ -392,7 +397,7 @@ export async function startGitHubStub(
           return;
         }
         if (method === "GET" && path === "/user") {
-          send(200, { login: STUB_LOGIN });
+          send(200, { login: callerLogin() });
           return;
         }
         if (method === "GET" && path === "/user/repos") {
@@ -808,7 +813,9 @@ export async function startGitHubStub(
             default_branch: "main",
             private: project?.private ?? true,
             visibility: (project?.private ?? true) ? "private" : "public",
-            permissions: { push: true },
+            permissions: {
+              push: (pushers.get(fullName) ?? [callerLogin()]).includes(callerLogin()),
+            },
             allow_squash_merge: mergeButtons.squash,
             allow_merge_commit: mergeButtons.merge,
             allow_rebase_merge: mergeButtons.rebase,
@@ -1471,6 +1478,12 @@ export async function startGitHubStub(
     },
     refreshes: () => [...refreshes],
     exchanges: () => exchanges,
+    setLogin: (token, login) => {
+      loginOfToken.set(token, login);
+    },
+    setPushers: (fullName, logins) => {
+      pushers.set(fullName, logins);
+    },
     device: {
       setCode: (code) => {
         userCode = code;

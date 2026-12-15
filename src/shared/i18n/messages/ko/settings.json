@@ -910,6 +910,7 @@
   "settingsForgeBrowserStepScopes": "{confidential}을(를) 끄고 {api}와(과) {write}을(를) 선택하세요. 그래야 Infinitary가 프로젝트를 읽고, 변경을 푸시하고 병합할 수 있어요.",
   "settingsForgeCancel": "취소",
   "settingsForgeChecking": "확인 중...",
+  "settingsForgeCliSameAccount": "{host}에 해당 계정의 로그인이 이미 있습니다. GitHub CLI를 다른 계정으로 바꾼 뒤 다시 시도하세요.",
   "settingsForgeCodeExpired": "코드가 만료됐어요.",
   "settingsForgeCommitChange": "변경",
   "settingsForgeCommitChangeLabel": "{where} {host}(으)로 커밋하는 작성자 변경",

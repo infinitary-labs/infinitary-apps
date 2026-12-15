@@ -286,7 +286,10 @@ GitLab and Bitbucket stay one account per host.
 - **An account that needs signing in again.**
   The default account keeps the task wait `forge-sign-in:<host>` and the host card `card-forge-<host>`.
   An extra account has its own: a git refusal for a repository that acts as it (`ForgeAuthRequiredError.account`, from `HomeForges.refusedAccount`) holds the task on `forge-sign-in:<host>/<login in lower case>` and raises `card-forge-<host>-as-<login in lower case>`, which names the account, opens Settings -> Integrations and stays while the host is only unreachable.
+  An Automatic start whose access read was refused names only the host, so the home names the repository's account at its hold (`WorkspaceService.refusedAccount`); a project setup waiting for a sign-in is tried again when an extra account turns ok too.
+  `refusedAccount` names only an account the host still holds: a saved account that was signed out no longer answers, and git acts as the default.
   When that account turns ok, or its short-lived sign-in renews, the card comes down and only the tasks held on its wait are tried again; repositories with no account chosen yet get one.
+  When the account leaves its place (signed out, or made the default) or a repository is given another account, the tasks held on an extra account's wait are tried again (`CrewSupervisor.retryExtraAccountWaits`); one still refused is held again on the account it now acts as.
   Make default and signing the default out move each account's health with it, so a lapsed account's card follows the account, not the place it left.
   Settings -> Integrations shows **Sign in again** on that account's row.
   A repository whose account lapsed fails with the sign-in refusal until then.

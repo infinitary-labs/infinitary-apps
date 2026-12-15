@@ -5153,6 +5153,7 @@
 "settingsForgeBrowserStepScopes" = "Выключите %2$@ и отметьте %1$@ и %3$@. Они позволяют Infinitary читать ваши проекты, отправлять и сливать изменения.";
 "settingsForgeCancel" = "Отменить";
 "settingsForgeChecking" = "Проверка…";
+"settingsForgeCliSameAccount" = "Для %1$@ уже есть вход с этим аккаунтом. Переключите GitHub CLI на другой аккаунт и повторите попытку.";
 "settingsForgeCodeExpired" = "Срок действия кода истёк.";
 "settingsForgeCommitChange" = "Изменить";
 "settingsForgeCommitChangeLabel" = "Изменить автора коммитов через %1$@ %2$@";

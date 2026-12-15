@@ -5771,6 +5771,7 @@
     <string name="settingsForgeBrowserStepScopes">關閉 %2$s，並選取 %1$s 和 %3$s。這樣 Infinitary 才能讀取你的專案，並推送和合併變更。</string>
     <string name="settingsForgeCancel">取消</string>
     <string name="settingsForgeChecking">正在檢查…</string>
+    <string name="settingsForgeCliSameAccount">%1$s 已有該帳號的登入。請將 GitHub CLI 切換到其他帳號，然後再試一次。</string>
     <string name="settingsForgeCodeExpired">代碼已過期。</string>
     <string name="settingsForgeCommitChange">變更</string>
     <string name="settingsForgeCommitChangeLabel">變更透過 %1$s（%2$s）提交的身分</string>

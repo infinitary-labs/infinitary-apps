@@ -5357,6 +5357,7 @@ settingsForgeBrowserStepSave	id,secret
 settingsForgeBrowserStepScopes	api,confidential,write	
 settingsForgeCancel		
 settingsForgeChecking		
+settingsForgeCliSameAccount	host	
 settingsForgeCodeExpired		
 settingsForgeCommitChange		
 settingsForgeCommitChangeLabel	host,where	

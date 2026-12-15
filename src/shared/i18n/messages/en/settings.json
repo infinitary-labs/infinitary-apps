@@ -925,6 +925,7 @@
   "settingsForgeBrowserStepScopes": "Turn off {confidential} and select {api} and {write}. These allow Infinitary to read your projects, push and merge changes.",
   "settingsForgeCancel": "Cancel",
   "settingsForgeChecking": "Checking...",
+  "settingsForgeCliSameAccount": "{host} already has a sign-in for that account. Switch GitHub CLI to a different account, then try again.",
   "settingsForgeCodeExpired": "The code expired.",
   "settingsForgeCommitChange": "Change",
   "settingsForgeCommitChangeLabel": "Change who commits through {host} {where}",

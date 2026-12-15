@@ -5363,6 +5363,7 @@ object PhoneMessages {
     fun `settingsForgeBrowserStepScopes`(`api`: String, `confidential`: String, `write`: String): String = PhoneWords.format("settingsForgeBrowserStepScopes", listOf(`api`, `confidential`, `write`))
     fun `settingsForgeCancel`(): String = PhoneWords.format("settingsForgeCancel", listOf())
     fun `settingsForgeChecking`(): String = PhoneWords.format("settingsForgeChecking", listOf())
+    fun `settingsForgeCliSameAccount`(`host`: String): String = PhoneWords.format("settingsForgeCliSameAccount", listOf(`host`))
     fun `settingsForgeCodeExpired`(): String = PhoneWords.format("settingsForgeCodeExpired", listOf())
     fun `settingsForgeCommitChange`(): String = PhoneWords.format("settingsForgeCommitChange", listOf())
     fun `settingsForgeCommitChangeLabel`(`host`: String, `where`: String): String = PhoneWords.format("settingsForgeCommitChangeLabel", listOf(`host`, `where`))

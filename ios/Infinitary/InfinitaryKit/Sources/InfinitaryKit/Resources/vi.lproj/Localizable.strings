@@ -5153,6 +5153,7 @@
 "settingsForgeBrowserStepScopes" = "Tắt %2$@, sau đó chọn %1$@ và %3$@. Các quyền này cho phép Infinitary đọc dự án, đẩy lên và gộp thay đổi của bạn.";
 "settingsForgeCancel" = "Hủy";
 "settingsForgeChecking" = "Đang kiểm tra…";
+"settingsForgeCliSameAccount" = "%1$@ đã có đăng nhập cho tài khoản đó. Hãy chuyển GitHub CLI sang tài khoản khác rồi thử lại.";
 "settingsForgeCodeExpired" = "Mã đã hết hạn.";
 "settingsForgeCommitChange" = "Đổi";
 "settingsForgeCommitChangeLabel" = "Đổi người commit qua %1$@ %2$@";

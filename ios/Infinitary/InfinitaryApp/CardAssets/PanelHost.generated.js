@@ -143505,7 +143505,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `${login} مسجَّل الدخول بالفعل إلى ${host}. سجّل الدخول إلى ${host} في المتصفح بحساب مختلف ثم حاول مرة أخرى.`;
       case "de":
-        return `${login} ist bereits bei ${host} angemeldet. Melden Sie sich im Browser mit einem anderen Konto bei ${host} an und versuchen Sie es erneut.`;
+        return `${login} ist bereits bei ${host} angemeldet. Melde dich im Browser mit einem anderen Konto bei ${host} an und versuche es erneut.`;
       case "es":
         return `${login} ya ha iniciado sesión en ${host}. Inicia sesión en ${host} en tu navegador con otra cuenta e inténtalo de nuevo.`;
       case "fr":
@@ -143537,7 +143537,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `${login} هو الحساب الافتراضي. يعمل كل مستودع بالحساب القادر على الدفع إليه؛ غيّر ذلك في الإعدادات، المشاريع.`;
       case "de":
-        return `${login} ist das Standardkonto. Jedes Repository handelt als das Konto, das darin pushen kann; ändern Sie das unter Einstellungen, Projekte.`;
+        return `${login} ist das Standardkonto. Jedes Repository handelt als das Konto, das darin pushen kann; ändere das unter Einstellungen, Projekte.`;
       case "es":
         return `${login} es la cuenta predeterminada. Cada repositorio actúa como la cuenta que puede hacer push en él; cámbialo en Ajustes, Proyectos.`;
       case "fr":
@@ -143601,7 +143601,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `سجّل الدخول أولًا إلى ${name} في متصفحك بالحساب الآخر: تستخدم صفحة الرمز الحساب الذي سجّل متصفحك الدخول به.`;
       case "de":
-        return `Melden Sie sich zuerst in Ihrem Browser bei ${name} mit dem anderen Konto an: Die Codeseite verwendet das Konto, mit dem Ihr Browser angemeldet ist.`;
+        return `Melde dich zuerst in deinem Browser bei ${name} mit dem anderen Konto an: Die Codeseite verwendet das Konto, mit dem dein Browser angemeldet ist.`;
       case "es":
         return `Inicia sesión primero en ${name} en tu navegador con la otra cuenta: la página del código usa la cuenta con la que tu navegador ha iniciado sesión.`;
       case "fr":
@@ -144168,6 +144168,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Checking...`;
   }
+  function settingsForgeCliSameAccount(input2) {
+    const host = input2.host;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى ${host} تسجيل دخول لهذا الحساب بالفعل. بدّل GitHub CLI إلى حساب آخر ثم حاول مجددًا.`;
+      case "de":
+        return `Für dieses Konto besteht bei ${host} bereits eine Anmeldung. Wechsle in der GitHub CLI zu einem anderen Konto und versuche es erneut.`;
+      case "es":
+        return `${host} ya tiene un inicio de sesión para esa cuenta. Cambia GitHub CLI a otra cuenta e inténtalo de nuevo.`;
+      case "fr":
+        return `${host} a déjà une connexion pour ce compte. Passez GitHub CLI sur un autre compte, puis réessayez.`;
+      case "ja":
+        return `${host} には、そのアカウントのサインインがすでにあります。GitHub CLI を別のアカウントに切り替えて、もう一度お試しください。`;
+      case "ko":
+        return `${host}에 해당 계정의 로그인이 이미 있습니다. GitHub CLI를 다른 계정으로 바꾼 뒤 다시 시도하세요.`;
+      case "pt-BR":
+        return `${host} já tem um login para essa conta. Troque o GitHub CLI para outra conta e tente de novo.`;
+      case "ru":
+        return `Для ${host} уже есть вход с этим аккаунтом. Переключите GitHub CLI на другой аккаунт и повторите попытку.`;
+      case "vi":
+        return `${host} đã có đăng nhập cho tài khoản đó. Hãy chuyển GitHub CLI sang tài khoản khác rồi thử lại.`;
+      case "zh-Hans":
+        return `${host} 已有该账户的登录。请将 GitHub CLI 切换到其他账户，然后重试。`;
+      case "zh-Hant":
+        return `${host} 已有該帳號的登入。請將 GitHub CLI 切換到其他帳號，然後再試一次。`;
+      case "en-XA":
+        return `[${host} áļŕéáðý ĥáš á šîĝñ-îñ ƒöŕ ţĥáţ áççöûñţ. Šŵîţçĥ ĜîţĤûƀ ÇĻÎ ţö á ðîƒƒéŕéñţ áççöûñţ, ţĥéñ ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${host}‮ already has a sign-in for that account. Switch GitHub CLI to a different account, then try again.‬`;
+    }
+    return `${host} already has a sign-in for that account. Switch GitHub CLI to a different account, then try again.`;
+  }
   function settingsForgeCodeExpired() {
     switch (currentLanguage()) {
       case "ar":
@@ -144613,7 +144645,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `لدى ${host} تسجيل دخول لهذا الحساب بالفعل. أنشئ مفتاحًا بحساب مختلف.`;
       case "de":
-        return `Für dieses Konto besteht bei ${host} bereits eine Anmeldung. Erstellen Sie einen Schlüssel mit einem anderen Konto.`;
+        return `Für dieses Konto besteht bei ${host} bereits eine Anmeldung. Erstelle einen Schlüssel mit einem anderen Konto.`;
       case "es":
         return `${host} ya tiene un inicio de sesión para esa cuenta. Crea una clave con otra cuenta.`;
       case "fr":
@@ -223028,6 +223060,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsForgeBrowserStepScopes,
     settingsForgeCancel,
     settingsForgeChecking,
+    settingsForgeCliSameAccount,
     settingsForgeCodeExpired,
     settingsForgeCommitChange,
     settingsForgeCommitChangeLabel,
@@ -229331,6 +229364,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsForgeBrowserStepScopes": ["api", "confidential", "write"],
     "settingsForgeCancel": [],
     "settingsForgeChecking": [],
+    "settingsForgeCliSameAccount": ["host"],
     "settingsForgeCodeExpired": [],
     "settingsForgeCommitChange": [],
     "settingsForgeCommitChangeLabel": ["host", "where"],

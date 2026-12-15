@@ -910,6 +910,7 @@
   "settingsForgeBrowserStepScopes": "{confidential} をオフにし、{api} と {write} を選択します。これで Infinitary がプロジェクトを読み取り、変更をプッシュしてマージできるようになります。",
   "settingsForgeCancel": "キャンセル",
   "settingsForgeChecking": "確認中...",
+  "settingsForgeCliSameAccount": "{host} には、そのアカウントのサインインがすでにあります。GitHub CLI を別のアカウントに切り替えて、もう一度お試しください。",
   "settingsForgeCodeExpired": "コードの期限が切れました。",
   "settingsForgeCommitChange": "変更",
   "settingsForgeCommitChangeLabel": "{where} {host} 経由でコミットする作成者を変更",

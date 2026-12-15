@@ -1543,9 +1543,23 @@ export class CrewSupervisor {
 
   /** Resume work paused by a typed askpass/auth refusal once that host's sign-in is ready. */
   async resumeForgeSignInTasks(host: string, account?: string): Promise<void> {
-    const ref = forgeSignInWaitRef(host, account);
+    await this.resumeHeldOn(host, (ref) => ref === forgeSignInWaitRef(host, account));
+  }
+
+  /**
+   * Try again every task held on one of an extra account's own waits on
+   * `host`, because the account left its place or a repository's account
+   * changed: the card the wait raised is gone and nothing else would resume
+   * it. One still refused is held again, on the account it now acts as.
+   */
+  async retryExtraAccountWaits(host: string): Promise<void> {
+    const prefix = `${forgeSignInWaitRef(host)}/`;
+    await this.resumeHeldOn(host, (ref) => ref.startsWith(prefix));
+  }
+
+  private async resumeHeldOn(host: string, held: (ref: string) => boolean): Promise<void> {
     for (const record of this.options.tasks.listOpen()) {
-      if (record.kind !== "work" || record.gate?.ref !== ref) continue;
+      if (record.kind !== "work" || !record.gate?.ref || !held(record.gate.ref)) continue;
       this.options.tasks.placement.setGate(
         record.id,
         null,

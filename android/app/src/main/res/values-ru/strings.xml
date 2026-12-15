@@ -6386,6 +6386,7 @@
     <string name="settingsForgeBrowserStepScopes">Выключите %2$s и отметьте %1$s и %3$s. Они позволяют Infinitary читать ваши проекты, отправлять и сливать изменения.</string>
     <string name="settingsForgeCancel">Отменить</string>
     <string name="settingsForgeChecking">Проверка…</string>
+    <string name="settingsForgeCliSameAccount">Для %1$s уже есть вход с этим аккаунтом. Переключите GitHub CLI на другой аккаунт и повторите попытку.</string>
     <string name="settingsForgeCodeExpired">Срок действия кода истёк.</string>
     <string name="settingsForgeCommitChange">Изменить</string>
     <string name="settingsForgeCommitChangeLabel">Изменить автора коммитов через %1$s %2$s</string>

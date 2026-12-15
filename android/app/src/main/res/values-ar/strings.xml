@@ -6796,6 +6796,7 @@
     <string name="settingsForgeBrowserStepScopes">أوقف %2$s وحدّد %1$s و%3$s. يتيح ذلك لـInfinitary قراءة مشاريعك ودفع التغييرات ودمجها.</string>
     <string name="settingsForgeCancel">إلغاء</string>
     <string name="settingsForgeChecking">جارٍ التحقق...</string>
+    <string name="settingsForgeCliSameAccount">لدى %1$s تسجيل دخول لهذا الحساب بالفعل. بدّل GitHub CLI إلى حساب آخر ثم حاول مجددًا.</string>
     <string name="settingsForgeCodeExpired">انتهت صلاحية الرمز.</string>
     <string name="settingsForgeCommitChange">تغيير</string>
     <string name="settingsForgeCommitChangeLabel">تغيير من يودِع عبر %1$s %2$s</string>

@@ -584,6 +584,8 @@ export type ForgeSignInsOptions = {
    * can go again; health stays ok, so no health change says so.
    */
   onRenewed?: (host: string, login?: string) => void;
+  /** A repository's account was chosen or cleared on `host`. */
+  onRepoAccount?: (host: string) => void;
   /** The person's own GitHub CLI, which a GitHub host may sign in through. */
   cli?: GitHubCli;
   log?: (message: string) => void;
@@ -761,6 +763,7 @@ export class ForgeSignIns {
       throw new Error(`No account ${login} on ${host}.`);
     this.repoAccounts.set(host, owner, name, login);
     this.pushView();
+    this.options.onRepoAccount?.(host);
   }
 
   nameOf(host: string): string | undefined {

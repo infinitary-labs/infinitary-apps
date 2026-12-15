@@ -910,6 +910,7 @@
   "settingsForgeBrowserStepScopes": "Tắt {confidential}, sau đó chọn {api} và {write}. Các quyền này cho phép Infinitary đọc dự án, đẩy lên và gộp thay đổi của bạn.",
   "settingsForgeCancel": "Hủy",
   "settingsForgeChecking": "Đang kiểm tra…",
+  "settingsForgeCliSameAccount": "{host} đã có đăng nhập cho tài khoản đó. Hãy chuyển GitHub CLI sang tài khoản khác rồi thử lại.",
   "settingsForgeCodeExpired": "Mã đã hết hạn.",
   "settingsForgeCommitChange": "Đổi",
   "settingsForgeCommitChangeLabel": "Đổi người commit qua {host} {where}",

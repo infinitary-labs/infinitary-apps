@@ -192,6 +192,11 @@
   color: var(--fg-3);
 }
 
+/* The note under the default account's row, inset as the rows are. */
+.fm-forges-identity-hint[data-forge-accounts-line] {
+  padding: var(--space-2) var(--space-4);
+}
+
 .fm-forges-identity-error {
   margin: 0;
   font-size: var(--text-sm);

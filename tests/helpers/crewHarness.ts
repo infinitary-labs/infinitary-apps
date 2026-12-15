@@ -393,6 +393,8 @@ export type SetupExtras = {
   crewmates?: FakeCrewmate[];
   /** A real workspace service over real git, in place of the mocked one. */
   realWorkspace?: boolean;
+  /** With `realWorkspace`: the account of the host a repository acts as, when it is not the default. */
+  refusedAccount?: (origin: string) => string | undefined;
   /** Each task's own browser (docs/task-browser.md). */
   browsers?: CrewSupervisorOptions["browsers"];
   /** The task channel; a stand-in that grants a key path when the app has browsers, or this one whenever given. */
@@ -551,6 +553,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   // Wired as the app wires its home workspace (src/core/services.ts): the branch a task's work goes into.
   const realWorkspace = extras.realWorkspace
     ? new RealWorkspaceService(paths, {
+        ...(extras.refusedAccount ? { refusedAccount: extras.refusedAccount } : {}),
         workingBranch: (repoDir, taskId) =>
           branchWorkGoesInto(
             taskId ? tasks.get(taskId) : undefined,

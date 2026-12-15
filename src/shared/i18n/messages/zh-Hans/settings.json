@@ -910,6 +910,7 @@
   "settingsForgeBrowserStepScopes": "关闭 {confidential}，并选择 {api} 和 {write}。这样 Infinitary 就能读取你的项目，推送和合并改动。",
   "settingsForgeCancel": "取消",
   "settingsForgeChecking": "正在检查...",
+  "settingsForgeCliSameAccount": "{host} 已有该账户的登录。请将 GitHub CLI 切换到其他账户，然后重试。",
   "settingsForgeCodeExpired": "代码已过期。",
   "settingsForgeCommitChange": "更改",
   "settingsForgeCommitChangeLabel": "更改通过 {host}（{where}）提交的身份",

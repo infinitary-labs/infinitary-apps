@@ -5771,6 +5771,7 @@
     <string name="settingsForgeBrowserStepScopes">Tắt %2$s, sau đó chọn %1$s và %3$s. Các quyền này cho phép Infinitary đọc dự án, đẩy lên và gộp thay đổi của bạn.</string>
     <string name="settingsForgeCancel">Hủy</string>
     <string name="settingsForgeChecking">Đang kiểm tra…</string>
+    <string name="settingsForgeCliSameAccount">%1$s đã có đăng nhập cho tài khoản đó. Hãy chuyển GitHub CLI sang tài khoản khác rồi thử lại.</string>
     <string name="settingsForgeCodeExpired">Mã đã hết hạn.</string>
     <string name="settingsForgeCommitChange">Đổi</string>
     <string name="settingsForgeCommitChangeLabel">Đổi người commit qua %1$s %2$s</string>

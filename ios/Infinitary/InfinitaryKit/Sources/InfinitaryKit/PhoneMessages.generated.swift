@@ -5363,6 +5363,7 @@ public enum PhoneMessages {
     public static func `settingsForgeBrowserStepScopes`(`api`: String, `confidential`: String, `write`: String) -> String { PhoneWords.format("settingsForgeBrowserStepScopes", [`api`, `confidential`, `write`]) }
     public static func `settingsForgeCancel`() -> String { PhoneWords.format("settingsForgeCancel", []) }
     public static func `settingsForgeChecking`() -> String { PhoneWords.format("settingsForgeChecking", []) }
+    public static func `settingsForgeCliSameAccount`(`host`: String) -> String { PhoneWords.format("settingsForgeCliSameAccount", [`host`]) }
     public static func `settingsForgeCodeExpired`() -> String { PhoneWords.format("settingsForgeCodeExpired", []) }
     public static func `settingsForgeCommitChange`() -> String { PhoneWords.format("settingsForgeCommitChange", []) }
     public static func `settingsForgeCommitChangeLabel`(`host`: String, `where`: String) -> String { PhoneWords.format("settingsForgeCommitChangeLabel", [`host`, `where`]) }
@@ -12986,6 +12987,7 @@ extension PhoneWords {
         "settingsForgeBrowserStepScopes": ["api", "confidential", "write"],
         "settingsForgeCancel": [],
         "settingsForgeChecking": [],
+        "settingsForgeCliSameAccount": ["host"],
         "settingsForgeCodeExpired": [],
         "settingsForgeCommitChange": [],
         "settingsForgeCommitChangeLabel": ["host", "where"],

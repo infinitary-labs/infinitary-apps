@@ -380,7 +380,7 @@ export function forgeCliProblemText(
     case "failed":
       return FORGE_CLI_WORDS.failed;
     case "same-account":
-      return m.settingsForgeKeySameAccount({ host: where });
+      return m.settingsForgeCliSameAccount({ host: where });
   }
 }
 

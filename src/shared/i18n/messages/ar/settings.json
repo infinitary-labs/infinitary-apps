@@ -985,6 +985,7 @@
   "settingsForgeBrowserStepScopes": "أوقف {confidential} وحدّد {api} و{write}. يتيح ذلك لـInfinitary قراءة مشاريعك ودفع التغييرات ودمجها.",
   "settingsForgeCancel": "إلغاء",
   "settingsForgeChecking": "جارٍ التحقق...",
+  "settingsForgeCliSameAccount": "لدى {host} تسجيل دخول لهذا الحساب بالفعل. بدّل GitHub CLI إلى حساب آخر ثم حاول مجددًا.",
   "settingsForgeCodeExpired": "انتهت صلاحية الرمز.",
   "settingsForgeCommitChange": "تغيير",
   "settingsForgeCommitChangeLabel": "تغيير من يودِع عبر {host} {where}",

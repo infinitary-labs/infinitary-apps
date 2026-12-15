@@ -6181,6 +6181,7 @@
     <string name="settingsForgeBrowserStepScopes">Desative %2$s e selecione %1$s e %3$s. Eles permitem que o Infinitary leia seus projetos, faça push e mescle alterações.</string>
     <string name="settingsForgeCancel">Cancelar</string>
     <string name="settingsForgeChecking">Verificando...</string>
+    <string name="settingsForgeCliSameAccount">%1$s já tem um login para essa conta. Troque o GitHub CLI para outra conta e tente de novo.</string>
     <string name="settingsForgeCodeExpired">O código expirou.</string>
     <string name="settingsForgeCommitChange">Alterar</string>
     <string name="settingsForgeCommitChangeLabel">Alterar quem faz commits pelo %1$s %2$s</string>

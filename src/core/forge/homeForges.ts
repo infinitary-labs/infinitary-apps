@@ -90,7 +90,10 @@ export type HomeForges = {
    * the crew holds the stack; then the first read of every sign-in.
    */
   attachCrew: (crew: {
-    supervisor: Pick<CrewSupervisor, "cards" | "resumeForgeSignInTasks" | "finishCardForgeSignIn">;
+    supervisor: Pick<
+      CrewSupervisor,
+      "cards" | "resumeForgeSignInTasks" | "retryExtraAccountWaits" | "finishCardForgeSignIn"
+    >;
     tasks: Pick<TaskService, "listLive">;
     broadcastEvent: (event: FmEvent) => void;
     /** The version tracking record, where the star ask keeps the github.com sign-in's answer. */
@@ -119,6 +122,7 @@ export function startHomeForges(options: {
   const githubReads = conditionalGets();
   let onForgeHealth: (change: ForgeHealthChange) => void = () => {};
   let onForgeRenewed: (forgeHost: string, login?: string) => void = () => {};
+  let onRepoAccount: (forgeHost: string) => void = () => {};
   let integrationsChanged: () => void = () => {};
   const projectsOnForge = (forgeHost: string) =>
     repos.list().filter((repo) => repo.host?.name === forgeHost).length;
@@ -145,6 +149,7 @@ export function startHomeForges(options: {
     },
     onHealthChange: (change) => onForgeHealth(change),
     onRenewed: (forgeHost) => onForgeRenewed(forgeHost),
+    onRepoAccount: (forgeHost) => onRepoAccount(forgeHost),
     // A GitHub host may sign in through the person's own GitHub CLI instead (docs/forge.md).
     cli: githubCliFor(forgeEndpoints),
     log: (message) => console.info(message),
@@ -423,7 +428,11 @@ export function startHomeForges(options: {
       if (where.kind !== "github" || !where.host || !where.owner || !where.name) return undefined;
       const login = forgeSignIns.repoAccounts.get(where.host, where.owner, where.name);
       const isDefault = login?.toLowerCase() === forgeSignIns.loginOf(where.host)?.toLowerCase();
-      return login && !isDefault ? login : undefined;
+      // A saved account that was signed out no longer answers: git acts as the default then.
+      const held = forgeSignIns
+        .accounts(where.host)
+        .some((account) => account.login?.toLowerCase() === login?.toLowerCase());
+      return login && !isDefault && held ? login : undefined;
     },
     prepareClone: async (origin) => {
       const chosen = await chooseAccountFor(origin).catch(() => undefined);
@@ -518,7 +527,11 @@ export function startHomeForges(options: {
           if (change.to === "ok") {
             // Tasks held for this account's sign-in try again; one still refused is held again.
             void supervisor.resumeForgeSignInTasks(change.host, change.login);
+            void resumeProjectSetups?.(change.host);
             void chooseMissingAccounts();
+          } else if (change.to === "none") {
+            // The account left its place (signed out, or made the default): its waits would never end.
+            void supervisor.retryExtraAccountWaits(change.host);
           }
           const note = forgeHealthNoteLine(change, 0);
           if (note) broadcastEvent({ type: "firstmate_note", ...note });
@@ -542,6 +555,9 @@ export function startHomeForges(options: {
         const note = forgeHealthNoteLine(change, projectsOnForge(change.host));
         if (note) broadcastEvent({ type: "firstmate_note", ...note });
       };
+      // Another account for a repository: a task held on an account's own
+      // sign-in tries again, as it now acts as the one chosen.
+      onRepoAccount = (forgeHost) => void supervisor.retryExtraAccountWaits(forgeHost);
       // A short-lived sign-in renewed itself (health stays ok, so no change
       // above fires): a card a git refusal raised for the ended one comes
       // down, and the work it held goes again.

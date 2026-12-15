@@ -27,6 +27,7 @@ afterEach(() => {
 function homeWithTwoAccounts(repoAnswer: (login: string) => Response) {
   const calls: { path: string; login: string }[] = [];
   const refused = new Set<string>();
+  const unreachable = new Set<string>();
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(async (input, init) => {
@@ -34,6 +35,7 @@ function homeWithTwoAccounts(repoAnswer: (login: string) => Response) {
         .get("Authorization")
         ?.replace(/^(Bearer|token) /, "");
       const login = token ? LOGINS[token] : undefined;
+      if (login && unreachable.has(login)) throw new TypeError("fetch failed");
       const path = String(input).replace(API, "");
       if (!login || refused.has(login))
         return Response.json({ message: "Bad credentials" }, { status: 401 });
@@ -58,7 +60,7 @@ function homeWithTwoAccounts(repoAnswer: (login: string) => Response) {
     broadcastEvent: () => {},
     settings: new SettingsStore(ctx.db),
   });
-  return { forges, calls, refused, cards: ctx.cards };
+  return { forges, calls, refused, unreachable, cards: ctx.cards, supervisor: ctx.supervisor };
 }
 
 async function signInBoth(forges: ReturnType<typeof startHomeForges>) {
@@ -153,5 +155,73 @@ describe("two GitHub accounts at the home", () => {
     refused.delete("home-account");
     await forges.signIns.checkNow(HOST, "home-account");
     await vi.waitFor(() => expect(cards().some((one) => one.id === card)).toBe(false));
+  });
+
+  it("keeps the second account's card up while the host is only unreachable", async () => {
+    const { forges, refused, unreachable, cards } = homeWithTwoAccounts(() =>
+      Response.json({ permissions: { push: true } }),
+    );
+    await signInBoth(forges);
+    const card = forgeSignInCardId(HOST, "as-home-account");
+    refused.add("home-account");
+    await forges.signIns.checkNow(HOST, "home-account");
+    await vi.waitFor(() => expect(cards().some((one) => one.id === card)).toBe(true));
+
+    refused.delete("home-account");
+    unreachable.add("home-account");
+    await forges.signIns.checkNow(HOST, "home-account");
+
+    expect(forges.signIns.stateOf(HOST, "home-account")).not.toBe("ok");
+    expect(cards().some((one) => one.id === card)).toBe(true);
+  });
+
+  it("saves the owner-named account for a repository it owns, so Settings shows the account the app uses", async () => {
+    const { forges } = homeWithTwoAccounts(() => Response.json({ permissions: { push: true } }));
+    await signInBoth(forges);
+
+    await forges.prepareClone(`https://${HOST}/home-account/other.git`);
+
+    expect(forges.signIns.repoAccounts.saved(HOST, "home-account", "other")).toBe("home-account");
+  });
+
+  it("resumes only the second account's own waits when it signs in again, and retries them when it leaves its place or a repository changes account", async () => {
+    const { forges, refused, supervisor } = homeWithTwoAccounts(() =>
+      Response.json({ permissions: { push: true } }),
+    );
+    const resume = vi.spyOn(supervisor, "resumeForgeSignInTasks").mockResolvedValue();
+    const retry = vi.spyOn(supervisor, "retryExtraAccountWaits").mockResolvedValue();
+    await signInBoth(forges);
+
+    resume.mockClear();
+    refused.add("home-account");
+    await forges.signIns.checkNow(HOST, "home-account");
+    refused.delete("home-account");
+    await forges.signIns.checkNow(HOST, "home-account");
+    expect(resume.mock.calls).toEqual([[HOST, "home-account"]]);
+
+    retry.mockClear();
+    forges.signIns.setRepoAccount(HOST, "team", "notes", "home-account");
+    expect(retry).toHaveBeenCalledWith(HOST);
+
+    retry.mockClear();
+    forges.signIns.makeDefault(HOST, "home-account");
+    expect(retry).toHaveBeenCalledWith(HOST);
+
+    retry.mockClear();
+    forges.signIns.signOut(HOST, "work-account");
+    expect(retry).toHaveBeenCalledWith(HOST);
+  });
+
+  it("names no account for a repository whose saved account was signed out", async () => {
+    const { forges } = homeWithTwoAccounts((login) =>
+      Response.json({ permissions: { push: login === "home-account" } }),
+    );
+    await signInBoth(forges);
+    await forges.prepareClone(ORIGIN);
+    expect(forges.refusedAccount(ORIGIN)).toBe("home-account");
+
+    forges.signIns.signOut(HOST, "home-account");
+
+    expect(forges.refusedAccount(ORIGIN)).toBeUndefined();
   });
 });

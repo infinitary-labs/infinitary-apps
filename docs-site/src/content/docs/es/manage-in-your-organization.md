@@ -21,7 +21,7 @@ source:
   "#mcp-servers-on-this-computer":
     "b192c7f15c4bcc97"
   "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
+    "f22f7d6375639cea"
   "#limit-what-the-crews-browser-opens":
     "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
@@ -59,7 +59,7 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "4fdab5b94a3bacad"
+    "48dd63b7bfee2acf"
   "#forward-audit-events-to-your-siem":
     "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
@@ -293,7 +293,7 @@ Tres interruptores más deciden lo que lee un tripulante además de su tarea y e
 
 Una conversación de la tripulación lee estas claves al abrirse, así que un cambio se aplica desde el siguiente inicio de una tarea, y una conversación ya abierta conserva lo que leyó.
 Una tarea las sigue en cada computadora en la que se ejecuta, y una computadora que ejecuta trabajo bajo `disablePersonalResources` no lee ninguno de los recursos de la persona, ni la copia enviada desde la computadora del primer oficial ni los suyos.
-Antigravity carga por sí mismo las habilidades propias de un proyecto, así que bajo `disableRepositorySkills` ningún tripulante se inicia con un modelo de Antigravity; los modelos de Claude y los de los demás proveedores se siguen ejecutando.
+Antigravity y Cursor cargan por sí mismos las habilidades propias de un proyecto, así que bajo `disableRepositorySkills` ningún tripulante se inicia con un modelo de Antigravity o Cursor; los modelos de Claude y los de los demás proveedores se siguen ejecutando.
 Una computadora que ejecuta trabajo con una versión demasiado antigua para dejar fuera las habilidades del proyecto no toma ningún turno bajo `disableRepositorySkills`, y su tarea espera hasta que esa computadora se actualice; una demasiado antigua para dejar fuera las habilidades de plugins no recibe ninguno de los recursos de la persona.
 
 ## Limitar lo que abre el navegador de la tripulación {#limit-what-the-crews-browser-opens}
@@ -628,7 +628,7 @@ Cada uno lleva además:
 | `infinitary.audit.id` | Un id por evento, el mismo en cada recopilador al que llega, para poder descartar una repetición. |
 | `infinitary.task.id`, `infinitary.task.key` | La tarea a la que pertenece. |
 | `infinitary.role` | `firstmate` o `crewmate`. |
-| `infinitary.harness` | `pi`, `claude` o `antigravity`. |
+| `infinitary.harness` | `pi`, `claude`, `antigravity` o `cursor-agent`. |
 
 Los eventos, sus campos propios y lo que `OTEL_LOG_TOOL_DETAILS` agrega a cada uno:
 

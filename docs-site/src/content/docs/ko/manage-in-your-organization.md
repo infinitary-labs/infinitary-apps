@@ -21,7 +21,7 @@ source:
   "#mcp-servers-on-this-computer":
     "b192c7f15c4bcc97"
   "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
+    "f22f7d6375639cea"
   "#limit-what-the-crews-browser-opens":
     "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
@@ -59,7 +59,7 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "4fdab5b94a3bacad"
+    "48dd63b7bfee2acf"
   "#forward-audit-events-to-your-siem":
     "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
@@ -293,7 +293,7 @@ Infinitary가 프로그램으로 시작하는 서버는 주소로 연결하지 �
 
 선원들의 대화는 열릴 때 이 키를 읽으므로, 바뀐 내용은 작업이 다음에 시작할 때부터 적용되고 이미 열린 대화는 읽은 내용을 유지해요.
 작업은 실행되는 모든 컴퓨터에서 이 키를 따르고, `disablePersonalResources` 아래에서 작업을 실행하는 컴퓨터는 일등항해사의 컴퓨터에서 보낸 사본이든 자기 것이든 그 사람의 리소스를 전혀 읽지 않아요.
-Antigravity는 프로젝트 자체의 스킬을 스스로 불러오므로, `disableRepositorySkills` 아래에서는 Antigravity 모델로 시작하는 선원이 없어요. Claude 모델과 다른 제공자의 모델은 계속 실행돼요.
+Antigravity와 Cursor는 프로젝트 자체의 스킬을 스스로 불러오므로, `disableRepositorySkills` 아래에서는 Antigravity나 Cursor 모델로 시작하는 선원이 없어요. Claude 모델과 다른 제공자의 모델은 계속 실행돼요.
 프로젝트 스킬을 빼지 못하는 오래된 버전으로 작업을 실행하는 컴퓨터는 `disableRepositorySkills` 아래에서 차례를 맡지 않고, 그 작업은 그 컴퓨터가 업데이트될 때까지 기다려요. 플러그인 스킬을 빼지 못하는 오래된 버전의 컴퓨터는 그 사람의 리소스를 하나도 받지 않아요.
 
 ## 선원들의 브라우저가 여는 것 제한하기 {#limit-what-the-crews-browser-opens}
@@ -628,7 +628,7 @@ Claude Code는 `http/protobuf`와 `http/json`에서만 명령의 헤더를 쓰�
 | `infinitary.audit.id` | 이벤트마다 하나인 ID로, 도착하는 모든 컬렉터에서 같아서 중복을 버릴 수 있어요. |
 | `infinitary.task.id`, `infinitary.task.key` | 이벤트가 속한 작업. |
 | `infinitary.role` | `firstmate` 또는 `crewmate`. |
-| `infinitary.harness` | `pi`, `claude` 또는 `antigravity`. |
+| `infinitary.harness` | `pi`, `claude`, `antigravity` 또는 `cursor-agent`. |
 
 이벤트와 각 이벤트의 필드, 그리고 `OTEL_LOG_TOOL_DETAILS`가 각각에 더하는 것은 다음과 같아요:
 

@@ -21,7 +21,7 @@ source:
   "#mcp-servers-on-this-computer":
     "b192c7f15c4bcc97"
   "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
+    "f22f7d6375639cea"
   "#limit-what-the-crews-browser-opens":
     "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
@@ -59,7 +59,7 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "4fdab5b94a3bacad"
+    "48dd63b7bfee2acf"
   "#forward-audit-events-to-your-siem":
     "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
@@ -293,7 +293,7 @@ Infinitary 自己在这台电脑上的监听端，例如登录完成后返回的
 
 船员的对话在打开时读取这些键，所以更改从任务下一次启动时生效，已经打开的对话保留它读到的内容。
 任务在它运行的每台电脑上都遵守这些键，在 `disablePersonalResources` 下运行工作的电脑不读取这个人的任何资源，无论是从大副所在电脑发来的副本，还是它自己的。
-Antigravity 会自行加载项目自己的技能，所以在 `disableRepositorySkills` 下，没有船员会在 Antigravity 模型上启动；Claude 模型和其他服务商的模型仍会运行。
+Antigravity 和 Cursor 会自行加载项目自己的技能，所以在 `disableRepositorySkills` 下，没有船员会在 Antigravity 或 Cursor 模型上启动；Claude 模型和其他服务商的模型仍会运行。
 运行工作的电脑如果版本太旧，无法排除项目技能，就不会在 `disableRepositorySkills` 下处理任何一轮，它的任务会等到这台电脑更新；版本太旧、无法排除插件技能的电脑，不会得到这个人的任何资源。
 
 ## 限制船员的浏览器打开的内容 {#limit-what-the-crews-browser-opens}
@@ -628,7 +628,7 @@ Claude Code 只在 `http/protobuf` 和 `http/json` 下使用这个命令的请�
 | `infinitary.audit.id` | 每个事件一个 ID，在它到达的每个收集器上都相同，因此可以丢弃重复项。 |
 | `infinitary.task.id`、`infinitary.task.key` | 它所属的任务。 |
 | `infinitary.role` | `firstmate` 或 `crewmate`。 |
-| `infinitary.harness` | `pi`、`claude` 或 `antigravity`。 |
+| `infinitary.harness` | `pi`、`claude`、`antigravity` 或 `cursor-agent`。 |
 
 各事件及其自身的字段，以及 `OTEL_LOG_TOOL_DETAILS` 为每个事件加入的内容：
 

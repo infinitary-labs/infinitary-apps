@@ -21,7 +21,7 @@ source:
   "#mcp-servers-on-this-computer":
     "b192c7f15c4bcc97"
   "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
+    "f22f7d6375639cea"
   "#limit-what-the-crews-browser-opens":
     "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
@@ -59,7 +59,7 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "4fdab5b94a3bacad"
+    "48dd63b7bfee2acf"
   "#forward-audit-events-to-your-siem":
     "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
@@ -293,7 +293,7 @@ Drei weitere Schalter entscheiden, was ein Crewmitglied neben seiner Aufgabe und
 
 Eine Unterhaltung der Crew liest diese Schlüssel, wenn sie sich öffnet, sodass eine Änderung ab dem nächsten Start einer Aufgabe gilt und eine bereits offene Unterhaltung behält, was sie gelesen hat.
 Eine Aufgabe folgt ihnen auf jedem Computer, auf dem sie läuft, und ein Computer, der Arbeit unter `disablePersonalResources` ausführt, liest keine der Ressourcen der Person, weder die Kopie, die vom Computer des ersten Offiziers gesendet wird, noch seine eigenen.
-Antigravity lädt die eigenen Skills eines Projekts von sich aus, daher startet unter `disableRepositorySkills` kein Crewmitglied auf einem Antigravity-Modell; Claude-Modelle und die Modelle der anderen Anbieter laufen weiter.
+Antigravity und Cursor laden die eigenen Skills eines Projekts von sich aus, daher startet unter `disableRepositorySkills` kein Crewmitglied auf einem Antigravity- oder Cursor-Modell; Claude-Modelle und die Modelle der anderen Anbieter laufen weiter.
 Ein Computer, der Arbeit mit einer Version ausführt, die zu alt ist, um Projekt-Skills wegzulassen, übernimmt unter `disableRepositorySkills` keinen Zug, und seine Aufgabe wartet, bis dieser Computer aktualisiert ist; einer, der zu alt ist, um Plugin-Skills wegzulassen, bekommt keine der Ressourcen der Person.
 
 ## Einschränken, was der Browser der Crew öffnet {#limit-what-the-crews-browser-opens}
@@ -628,7 +628,7 @@ Jedes trägt außerdem:
 | `infinitary.audit.id` | Eine ID pro Ereignis, dieselbe auf jedem Collector, den es erreicht, sodass eine Wiederholung verworfen werden kann. |
 | `infinitary.task.id`, `infinitary.task.key` | Die Aufgabe, zu der es gehört. |
 | `infinitary.role` | `firstmate` oder `crewmate`. |
-| `infinitary.harness` | `pi`, `claude` oder `antigravity`. |
+| `infinitary.harness` | `pi`, `claude`, `antigravity` oder `cursor-agent`. |
 
 Die Ereignisse, ihre eigenen Felder und was `OTEL_LOG_TOOL_DETAILS` jedem hinzufügt:
 

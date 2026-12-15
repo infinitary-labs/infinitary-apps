@@ -21,7 +21,7 @@ source:
   "#mcp-servers-on-this-computer":
     "b192c7f15c4bcc97"
   "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
+    "f22f7d6375639cea"
   "#limit-what-the-crews-browser-opens":
     "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
@@ -59,7 +59,7 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "4fdab5b94a3bacad"
+    "48dd63b7bfee2acf"
   "#forward-audit-events-to-your-siem":
     "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
@@ -293,7 +293,7 @@ Trois autres interrupteurs décident de ce qu’un équipier lit en plus de sa t
 
 Une conversation de l’équipage lit ces clés à son ouverture, donc un changement s’applique au prochain démarrage d’une tâche, et une conversation déjà ouverte garde ce qu’elle a lu.
 Une tâche les suit sur chaque ordinateur où elle tourne, et un ordinateur qui exécute du travail sous `disablePersonalResources` ne lit aucune des ressources de la personne, ni la copie envoyée depuis l’ordinateur du second ni les siennes.
-Antigravity charge de lui-même les compétences propres à un projet, donc sous `disableRepositorySkills` aucun équipier ne démarre sur un modèle Antigravity ; les modèles Claude et ceux des autres fournisseurs tournent toujours.
+Antigravity et Cursor chargent d’eux-mêmes les compétences propres à un projet, donc sous `disableRepositorySkills` aucun équipier ne démarre sur un modèle Antigravity ou Cursor ; les modèles Claude et ceux des autres fournisseurs tournent toujours.
 Un ordinateur qui exécute du travail avec une version trop ancienne pour laisser de côté les compétences du projet ne prend aucun tour sous `disableRepositorySkills`, et sa tâche attend que cet ordinateur soit mis à jour ; un ordinateur trop ancien pour laisser de côté les compétences des plugins ne reçoit aucune des ressources de la personne.
 
 ## Limiter ce qu’ouvre le navigateur de l’équipage {#limit-what-the-crews-browser-opens}
@@ -628,7 +628,7 @@ Chacun porte aussi :
 | `infinitary.audit.id` | Un identifiant par événement, le même sur chaque collecteur qu’il atteint, pour qu’un doublon puisse être écarté. |
 | `infinitary.task.id`, `infinitary.task.key` | La tâche à laquelle il appartient. |
 | `infinitary.role` | `firstmate` ou `crewmate`. |
-| `infinitary.harness` | `pi`, `claude` ou `antigravity`. |
+| `infinitary.harness` | `pi`, `claude`, `antigravity` ou `cursor-agent`. |
 
 Les événements et leurs propres champs, et ce que `OTEL_LOG_TOOL_DETAILS` ajoute à chacun :
 

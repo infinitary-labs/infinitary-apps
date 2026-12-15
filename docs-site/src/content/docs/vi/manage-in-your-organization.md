@@ -21,7 +21,7 @@ source:
   "#mcp-servers-on-this-computer":
     "b192c7f15c4bcc97"
   "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
+    "f22f7d6375639cea"
   "#limit-what-the-crews-browser-opens":
     "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
@@ -59,7 +59,7 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "4fdab5b94a3bacad"
+    "48dd63b7bfee2acf"
   "#forward-audit-events-to-your-siem":
     "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
@@ -293,7 +293,7 @@ Thêm ba công tắc quyết định những gì một thủy thủ đọc ngoà
 
 Một cuộc trò chuyện của thủy thủ đoàn đọc các khóa này khi nó mở, nên một thay đổi có hiệu lực từ lần khởi động tiếp theo của tác vụ, và một cuộc trò chuyện đã mở giữ những gì nó đã đọc.
 Một tác vụ tuân theo chúng trên mọi máy tính mà nó chạy, và một máy tính chạy công việc dưới `disablePersonalResources` không đọc tài nguyên nào của người dùng, cả bản sao gửi từ máy tính của thuyền phó lẫn tài nguyên của chính nó.
-Antigravity tự nạp kỹ năng riêng của dự án, nên dưới `disableRepositorySkills` không thủy thủ nào bắt đầu trên mô hình Antigravity; các mô hình Claude và mô hình của các nhà cung cấp khác vẫn chạy.
+Antigravity và Cursor tự nạp kỹ năng riêng của dự án, nên dưới `disableRepositorySkills` không thủy thủ nào bắt đầu trên mô hình Antigravity hay Cursor; các mô hình Claude và mô hình của các nhà cung cấp khác vẫn chạy.
 Một máy tính chạy công việc bằng phiên bản quá cũ để bỏ kỹ năng của dự án ra sẽ không nhận lượt nào dưới `disableRepositorySkills`, và tác vụ của nó chờ cho tới khi máy tính đó cập nhật; một máy tính quá cũ để bỏ kỹ năng từ plugin ra sẽ không nhận tài nguyên nào của người dùng.
 
 ## Giới hạn những gì trình duyệt của thủy thủ đoàn mở {#limit-what-the-crews-browser-opens}
@@ -628,7 +628,7 @@ Mỗi sự kiện còn mang:
 | `infinitary.audit.id` | Một mã cho mỗi sự kiện, giống nhau trên mọi bộ thu thập mà nó tới, để có thể bỏ bản lặp. |
 | `infinitary.task.id`, `infinitary.task.key` | Tác vụ mà nó thuộc về. |
 | `infinitary.role` | `firstmate` hoặc `crewmate`. |
-| `infinitary.harness` | `pi`, `claude` hoặc `antigravity`. |
+| `infinitary.harness` | `pi`, `claude`, `antigravity` hoặc `cursor-agent`. |
 
 Các sự kiện, trường riêng của chúng, và những gì `OTEL_LOG_TOOL_DETAILS` thêm vào mỗi sự kiện:
 

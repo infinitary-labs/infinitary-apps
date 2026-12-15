@@ -21,7 +21,7 @@ source:
   "#mcp-servers-on-this-computer":
     "b192c7f15c4bcc97"
   "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
+    "f22f7d6375639cea"
   "#limit-what-the-crews-browser-opens":
     "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
@@ -59,7 +59,7 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "4fdab5b94a3bacad"
+    "48dd63b7bfee2acf"
   "#forward-audit-events-to-your-siem":
     "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
@@ -293,7 +293,7 @@ Slack, службы Google и варианты Notion, Linear и Atlassian в н
 
 Разговор экипажа читает эти ключи, когда открывается, поэтому изменение действует со следующего запуска задачи, а уже открытый разговор сохраняет то, что прочитал.
 Задача следует им на каждом компьютере, где она выполняется, и компьютер, который выполняет работу под `disablePersonalResources`, не читает ни одного ресурса человека — ни копию, отправленную с компьютера старпома, ни свои собственные.
-Antigravity сам загружает собственные навыки проекта, поэтому под `disableRepositorySkills` ни один член экипажа не запускается на модели Antigravity; модели Claude и модели других провайдеров по-прежнему работают.
+Antigravity и Cursor сами загружают собственные навыки проекта, поэтому под `disableRepositorySkills` ни один член экипажа не запускается на модели Antigravity или Cursor; модели Claude и модели других провайдеров по-прежнему работают.
 Компьютер, который выполняет работу на версии, слишком старой, чтобы исключить навыки проекта, не берёт ни одного хода под `disableRepositorySkills`, и его задача ждёт, пока этот компьютер не обновится; компьютер на версии, слишком старой, чтобы исключить навыки плагинов, не получает ни одного ресурса человека.
 
 ## Ограничьте, что открывает браузер экипажа {#limit-what-the-crews-browser-opens}
@@ -628,7 +628,7 @@ Claude Code использует заголовки команды только 
 | `infinitary.audit.id` | Один идентификатор на событие, одинаковый во всех коллекторах, куда оно попадает, чтобы повтор можно было отбросить. |
 | `infinitary.task.id`, `infinitary.task.key` | Задачу, к которой оно относится. |
 | `infinitary.role` | `firstmate` или `crewmate`. |
-| `infinitary.harness` | `pi`, `claude` или `antigravity`. |
+| `infinitary.harness` | `pi`, `claude`, `antigravity` или `cursor-agent`. |
 
 События, их собственные поля и то, что добавляет к каждому `OTEL_LOG_TOOL_DETAILS`:
 

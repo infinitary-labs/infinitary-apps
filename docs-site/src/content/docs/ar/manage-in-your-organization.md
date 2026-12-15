@@ -21,7 +21,7 @@ source:
   "#mcp-servers-on-this-computer":
     "b192c7f15c4bcc97"
   "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
+    "f22f7d6375639cea"
   "#limit-what-the-crews-browser-opens":
     "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
@@ -59,7 +59,7 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "4fdab5b94a3bacad"
+    "48dd63b7bfee2acf"
   "#forward-audit-events-to-your-siem":
     "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
@@ -293,7 +293,7 @@ description: للمسؤولين. أوقف متصفح الطاقم والوصول
 
 تقرأ محادثة الطاقم هذه المفاتيح حين تُفتح، لذا يسري التغيير من البدء التالي للمهمة، وتحتفظ المحادثة المفتوحة بالفعل بما قرأته.
 وتتبعها المهمة على كل حاسوب تعمل عليه، والحاسوب الذي يشغّل العمل تحت `disablePersonalResources` لا يقرأ أيًّا من موارد الشخص، لا النسخة المرسلة من حاسوب نائب القبطان ولا موارده هو.
-يحمّل Antigravity مهارات المشروع الخاصة من تلقاء نفسه، لذا لا يبدأ أي فرد من الطاقم على نموذج Antigravity تحت `disableRepositorySkills`؛ وتظل نماذج Claude ونماذج المزوّدين الآخرين تعمل.
+يحمّل Antigravity وCursor مهارات المشروع الخاصة من تلقاء نفسيهما، لذا لا يبدأ أي فرد من الطاقم على نموذج Antigravity أو Cursor تحت `disableRepositorySkills`؛ وتظل نماذج Claude ونماذج المزوّدين الآخرين تعمل.
 والحاسوب الذي يشغّل العمل بإصدار أقدم من أن يستبعد مهارات المشروع لا يأخذ أي دور تحت `disableRepositorySkills`، وتنتظر مهمته حتى يُحدَّث ذلك الحاسوب؛ والحاسوب الأقدم من أن يستبعد مهارات الإضافات لا يحصل على أي من موارد الشخص.
 
 ## تقييد ما يفتحه متصفح الطاقم {#limit-what-the-crews-browser-opens}
@@ -628,7 +628,7 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
 | `infinitary.audit.id` | معرّف واحد لكل حدث، هو نفسه على كل مُجمِّع يصل إليه، لذا يمكن إسقاط التكرار. |
 | `infinitary.task.id`، `infinitary.task.key` | المهمة التي ينتمي إليها. |
 | `infinitary.role` | `firstmate` أو `crewmate`. |
-| `infinitary.harness` | `pi` أو `claude` أو `antigravity`. |
+| `infinitary.harness` | `pi` أو `claude` أو `antigravity` أو `cursor-agent`. |
 
 الأحداث وحقولها الخاصة، وما يضيفه `OTEL_LOG_TOOL_DETAILS` إلى كل منها:
 

@@ -21,7 +21,7 @@ import type { AppToolWordsMode } from "./appToolWords";
  * them (part 10).
  */
 
-/** The runtimes a crewmate runs on, each with its own switch. */
+/** The runtimes with a switch; a Cursor crewmate has none and is served tools in every build. */
 export type AppToolRuntime = "claude" | "pi" | "antigravity";
 
 export type AppToolSwitch = Readonly<

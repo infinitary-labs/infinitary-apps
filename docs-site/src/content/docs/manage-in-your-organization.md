@@ -220,7 +220,7 @@ Three more switches decide what a crewmate reads besides its task and its projec
 
 A crew conversation reads these keys when it opens, so a change applies from a task's next start, and a conversation already open keeps what it read.
 A task follows them on every computer it runs on, and a computer that runs work under `disablePersonalResources` reads none of the person's resources, neither the copy sent from the first mate's computer nor its own.
-Antigravity loads a project's own skills by itself, so under `disableRepositorySkills` no crewmate starts on an Antigravity model; Claude models and the other providers' models still run.
+Antigravity and Cursor load a project's own skills by themselves, so under `disableRepositorySkills` no crewmate starts on an Antigravity or Cursor model; Claude models and the other providers' models still run.
 A computer that runs work with a version too old to leave project skills out takes no turn under `disableRepositorySkills`, and its task waits until that computer updates; one too old to leave plugin skills out gets none of the person's resources.
 
 ## Limit what the crew's browser opens
@@ -555,7 +555,7 @@ Each also carries:
 | `infinitary.audit.id` | One id per event, the same on every collector it reaches, so a repeat can be dropped. |
 | `infinitary.task.id`, `infinitary.task.key` | The task it belongs to. |
 | `infinitary.role` | `firstmate` or `crewmate`. |
-| `infinitary.harness` | `pi`, `claude` or `antigravity`. |
+| `infinitary.harness` | `pi`, `claude`, `antigravity` or `cursor-agent`. |
 
 The events and their own fields, and what `OTEL_LOG_TOOL_DETAILS` adds to each:
 

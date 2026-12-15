@@ -5,7 +5,7 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "3efac4dd913976b8"
+    "6f16724a0b015c90"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
@@ -84,6 +84,7 @@ Claude 账户有所不同。
 每个账户都必须是你自己的 Claude 订阅，同一个 Claude 账户不能添加两次。
 在此之前添加的 Claude 账户会继续使用“终端”的 Claude 登录，直到再登录一次；会有一张卡片请你登录，“终端”的登录保持不变。
 你自己的 Claude Code 设置，比如你的指令、技能和插件，仍然来自你的 Claude Code 文件夹。
+开启**全局说明和技能**后，你在 Claude 上的船员和大副也会使用你的 Claude 账户在 Claude Code 中拥有的连接器，比如 Slack 或 Linear；他们会自行通过连接器读取，而通过连接器做出的更改会在卡片上等你同意。
 
 当某个 Claude 账户的额度用完时，它上面的任务会在两轮之间自动移到其项目可以使用、剩余额度最多的 Claude 账户，每段对话都会在那里继续。
 大副也会这样移动，但只会移到设为 **所有项目** 的账户，每次动态里都会说明；第一个账户重置后不会移回去。

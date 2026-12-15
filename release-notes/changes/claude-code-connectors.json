@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-code-connectors",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Your crew and first mate on Claude use your Claude Code connectors",
+      "body": "With Global instructions and skills on, crewmates and your first mate on a Claude subscription now use the connectors you already set up for Claude Code, such as Slack or Linear, with nothing to set up again in Infinitary. They read through a connector on their own; a change through one, such as sending a message or filing an issue, waits for your yes on a card first.",
+      "noPicture": "Settings shows the same switch with one more sentence; the change is in what the crew and first mate can reach.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

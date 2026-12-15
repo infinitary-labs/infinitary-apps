@@ -10,7 +10,13 @@ import {
   hookAction,
 } from "../hooks/hookStep";
 import { claudePass, editedPaths, gateAction } from "../policy/actionKinds";
+import { connectorHeldText } from "../policy/actionOrder";
 import { type ActionGateAsk, gateCall } from "../policy/gateCall";
+import {
+  type ClaudeConnectorStatus,
+  claudeConnectorReadOnly,
+  claudeConnectorTool,
+} from "./claudeConnectors";
 
 /**
  * A Claude crewmate's two entry points to the action gate
@@ -34,6 +40,12 @@ import { type ActionGateAsk, gateCall } from "../policy/gateCall";
  * `PostToolUse` hook runs the after-call hooks, whose failure the model
  * reads with the call's result. The client asks both in every mode, even
  * with its own hooks turned off.
+ *
+ * A call of one of the person's Claude Code connectors is held for the
+ * captain's yes in every mode, as a call the client held is, unless its
+ * server marks the tool read-only (docs/action-gate.md, "Claude Code
+ * connectors"): such a write reaches a service outside the working copy
+ * that an integration of the app's own would ask about before it sends.
  */
 
 export type ClaudeActionGateInput = {
@@ -50,6 +62,8 @@ export type ClaudeActionGateInput = {
   hooks?: CrewHooks;
   /** Told each file a write or edit the hook lets run writes (`SessionSpec.edits`). */
   edits?: (path: string) => void;
+  /** The client's MCP servers and their tools' marks, read when a connector call arrives. */
+  connectors?: ClaudeConnectorStatus;
 };
 
 /** The most hook verdicts kept for the permission check that may follow. */
@@ -74,8 +88,24 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
       // The client's own reviewer decides each call in auto mode: Infinitary's is not asked as well.
       ...(input.clientMode() === "auto" ? { runtimeReviews: true as const } : {}),
     });
-  const decide = (tool: string, toolInput: unknown, held: boolean, signal?: AbortSignal) =>
-    gateCall(input.approval(), input.ask, action(tool, toolInput, held), signal);
+  const connectorHeld = async (tool: string) =>
+    claudeConnectorTool(tool) && !(await claudeConnectorReadOnly(input.connectors, tool));
+  const withConnectorWords = (verdict: GateVerdict, connector: boolean): GateVerdict =>
+    connector && !verdict.run && verdict.step === "held"
+      ? { ...verdict, text: connectorHeldText(verdict.key) }
+      : verdict;
+  const decide = async (tool: string, toolInput: unknown, held: boolean, signal?: AbortSignal) => {
+    const connector = await connectorHeld(tool);
+    return withConnectorWords(
+      await gateCall(
+        input.approval(),
+        input.ask,
+        action(tool, toolInput, held || connector),
+        signal,
+      ),
+      connector,
+    );
+  };
   const hook: HookCallback = async (hookInput, toolUseId, options) => {
     if (hookInput.hook_event_name !== "PreToolUse") return {};
     const hooks = await beforeCall(
@@ -91,7 +121,11 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
           input.approval(),
           input.ask,
           {
-            ...action(hookInput.tool_name, hookInput.tool_input, false),
+            ...action(
+              hookInput.tool_name,
+              hookInput.tool_input,
+              await connectorHeld(hookInput.tool_name),
+            ),
             hook: hookAction(hooks.stop.answer, hooks.stop),
           },
           options.signal,

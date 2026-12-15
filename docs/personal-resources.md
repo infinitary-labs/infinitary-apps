@@ -4,7 +4,7 @@ Settings → Intelligence's Global instructions and skills switch is off by defa
 The `personal-resources` action also lets the first mate change it when asked, through the shared catalog and its normal permission checks.
 The home persists it under `personal-resources` in SettingsStore and applies it when the supervisor opens a new crewmate session, including a reopened task.
 A running session keeps the choice it opened with; turning the switch off takes effect on the next session.
-The first mate and one-shot model calls do not read personal resources.
+The first mate and one-shot model calls do not read personal resources; on Claude the first mate's seat reads the switch for one thing, the person's Claude Code connectors ("Claude Code connectors", below).
 An administrator's `disablePersonalResources` key turns the switch off and read-only, and `disableClaudePluginSkills` leaves plugin skills out (`docs/managed-policy.md`, "The skill and personal-resource keys").
 
 ## The home's files
@@ -39,6 +39,25 @@ Each session reads a plugin from a copy of those files alone, staged beside its 
 Each file is copied, never linked, from the plugin's own regular file as it is read, checked again at that moment and read no further than the size its listing counted, as the set's fingerprint and its send read each plugin file too, so a file that grew since is refused; a plugin larger than the whole set may be, or one that cannot be copied whole, is left out of that session alone, with a line in the log.
 No hook, MCP server, agent, command, language server, program, monitor, output style, workflow or theme of a plugin reaches a crewmate.
 The skill digest adds each plugin's id, skill names and SKILL.md text hashes, never its versioned folder, so an update that leaves a skill's text alone renews no reopened Claude conversation; with no plugin it is the digest it was before.
+
+## Claude Code connectors
+
+With the switch on, a Claude crewmate and the first mate's seat on Claude also use the person's Claude Code connectors, so a connector set up once for Claude Code needs no setup in Infinitary.
+The session turns the client's strict MCP setting off (`claudeSessionOptions`), and the client then mounts, beside the app's own tool server, the claude.ai connectors the account connected on claude.ai.
+The client loads them in the background as the session starts, so the first request can go out before they are there, and only with a full Claude login: one whose token lacks the connectors permission, or an API key that outranks the login, loads none.
+Settings sources stay empty, so a working copy's `.mcp.json`, a plugin's servers, the project settings that would approve them and every hook stay out (`claudeConnectors.integration.test.ts`).
+The servers a person adds with `claude mcp add` stay out too: the client reads them only with the user settings source, which also brings that person's hooks and environment.
+A fenced reader, Pi, Antigravity and the app's one-shot calls mount none.
+The client starts a connector on the computer that runs the session, with that computer's own sign-in for the account, so a computer that runs work mounts the connectors its account has there.
+
+A connector's call reaches a service outside the working copy, so its server's own read-only mark decides how it runs:
+
+- A crewmate's call of a tool its server marks read-only meets the action gate as any other call does: Full access runs it, Automatic review asks the reviewer and Ask first holds it ([action gate](action-gate.md), "Claude Code connectors").
+- A crewmate's call of any other tool, unmarked included, is held for the captain's yes on that exact call under every mode, as an integration's send asks first.
+- The first mate's seat has no consent card of its own: it runs a tool marked read-only and refuses every other with words that hand the change to a crewmate (`claudeSeatConnectorGate`).
+
+The mark is read from the client when the call arrives (`mcpServerStatus`); a server that is not connected, a tool it does not list and a read the client cannot answer all count as unmarked.
+An administrator's `disablePersonalResources` turns connectors off with the rest.
 
 ## One set, kept on each computer
 
@@ -86,7 +105,7 @@ The loader still has no extensions and never enables MCP discovery.
 Claude appends the explicit file after project instructions and stages skill folder links in `personal-skills` in the session's own staging folder beside its record, under `personal:<skill>`.
 It stages each plugin in `plugin-skills/<plugin id>` as a local plugin under the plugin's own name, listed as `<plugin>:<skill>`: a manifest the app writes, links to its skill folders, and links to (or for a file, a copy of) its other own entries, so `${CLAUDE_PLUGIN_ROOT}` reaches them; a plugin named `project`, `personal` or `runbooks`, or a name another staged plugin took, stays out and is named in the session's log.
 Only the app-owned staging folder is rebuilt; user files remain untouched.
-Claude settings sources stay empty, strict MCP stays on, and no hook a staged skill declares runs: hooks are disabled when a staged skill declares hooks or the app's tools plugin could not be staged, and otherwise the app refuses to load a skill that declares hooks (`docs/claude-client.md`).
+Claude settings sources stay empty, strict MCP stays on unless the session mounts the person's connectors ("Claude Code connectors"), and no hook a staged skill declares runs: hooks are disabled when a staged skill declares hooks or the app's tools plugin could not be staged, and otherwise the app refuses to load a skill that declares hooks (`docs/claude-client.md`).
 
 Pi records a `personal-resources` custom entry in its session record when it opens.
 Claude adds `personalResources` to its served sidecar stamp after a prompt is acknowledged.
@@ -103,6 +122,8 @@ Its first prompt says why and points the crewmate at its task's record and earli
 It also covers plugins in disposable homes with a version 2 install record and a stand-in settings reader: on, off, unset with each default, blocked by the organization, an update's new folder with an unchanged digest, a plugin folder under `~/.claude/skills` and name precedence (`tests/helpers/claudePluginHome.ts` lays a plugin out as claude-security is).
 The Pi coding resource tests and Claude boxed-client integration tests inspect actual provider requests and skill loading, with personal hooks, environment and MCP kept out.
 They also serve a turned-on plugin read through the real settings reader: Pi lists its skill by its bare name with its folder named, and the boxed Claude client lists `<plugin>:<skill>`, loads it with `${CLAUDE_PLUGIN_ROOT}` naming a script that exists, and runs none of the plugin's hooks or MCP servers.
+`claudeConnectors.integration.test.ts` boxes the SDK's own client with a server planted in the working copy's `.mcp.json` and one in the account folder's own settings: with the switch on and off, the crewmate's turn runs and neither server starts.
+`claudeActionGate.test.ts` and `claudeConnectors.test.ts` hold the crewmate's and the seat's answers to a connector's marked, unmarked and unknown tools.
 `tests/e2e/personal-resources.spec.ts` turns on the switch by keyboard, checks a crewmate's served prompt and verifies the saved choice across a restart.
 Placed-session tests hold the flag's production sender and receiver to the same contract.
 `personalCopy.test.ts` covers keeping, replacing and refusing a set on a computer, and a plugin's files kept under its id with its other parts left out and one fingerprint on both sides.

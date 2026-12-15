@@ -276,8 +276,18 @@ export type SessionSpec = {
    * and each search's output is handed to `onResult`.
    */
   clientSearch?: { onResult(output: unknown): void };
-  /** Opt-in to personal instructions and skills: this user's own, or `personalRoot`'s. */
+  /**
+   * Opt-in to personal instructions and skills: this user's own, or
+   * `personalRoot`'s. A Claude crewmate also mounts the person's Claude Code
+   * connectors with it (docs/personal-resources.md, "Claude Code connectors").
+   */
   personalResources?: boolean;
+  /**
+   * The first mate's seat on Claude mounts the person's Claude Code
+   * connectors, read-only tools only (docs/personal-resources.md, "Claude
+   * Code connectors"); a crewmate's come with `personalResources`.
+   */
+  connectors?: true;
   /**
    * Read in place of this user's home folder: the home's set as a computer
    * that runs work kept it (docs/personal-resources.md, "One set, kept on

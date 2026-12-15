@@ -2242,7 +2242,7 @@
   "settingsSubscriptionsOneAtATime": "uma por vez",
   "settingsSubscriptionsOneAtATimeNoneActive": "uma por vez · nenhuma ativa",
   "settingsSubscriptionsPaused": "pausada",
-  "settingsSubscriptionsPersonalResourcesDescription": "As novas conversas dos tripulantes usam as instruções e habilidades globais do computador onde mora seu imediato, junto com as habilidades dos plugins de agente que você ativou lá. Os outros computadores que executam trabalho guardam uma cópia, enviada de novo só quando ela muda. As regras da tripulação regem a entrega; seu arquivo orienta o estilo e o julgamento.",
+  "settingsSubscriptionsPersonalResourcesDescription": "As novas conversas dos tripulantes usam as instruções e habilidades globais do computador onde mora seu imediato, junto com as habilidades dos plugins de agente que você ativou lá. Os outros computadores que executam trabalho guardam uma cópia, enviada de novo só quando ela muda. As regras da tripulação regem a entrega; seu arquivo orienta o estilo e o julgamento. No Claude, sua tripulação e seu imediato também usam seus conectores do Claude Code; uma mudança feita por um deles espera o seu sim.",
   "settingsSubscriptionsPersonalResourcesTitle": "Instruções e habilidades globais",
   "settingsSubscriptionsReaderEmpty": "Seu leitor de franquia não encontrou franquia para mostrar, então o Infinitary não a mede.",
   "settingsSubscriptionsReaderFailed": "Seu leitor de franquia parou com um erro, então a franquia não foi lida desta vez.",

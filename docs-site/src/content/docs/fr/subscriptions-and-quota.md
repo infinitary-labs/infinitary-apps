@@ -5,7 +5,7 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "3efac4dd913976b8"
+    "6f16724a0b015c90"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
@@ -84,6 +84,7 @@ Les limites d’un abonnement supposent un usage ordinaire par une seule personn
 Chacun doit être votre propre abonnement Claude, et le même compte Claude ne peut pas être ajouté deux fois.
 Un compte Claude ajouté avant cela continue d’utiliser la connexion Claude de votre Terminal jusqu’à ce qu’il se reconnecte ; une carte vous le demande, et la connexion de votre Terminal reste telle quelle.
 Votre propre configuration de Claude Code, comme vos instructions, vos skills et vos plugins, vient toujours de votre dossier Claude Code.
+Avec **Instructions et compétences globales** activé, votre équipage et votre second sur Claude utilisent aussi les connecteurs de votre compte Claude dans Claude Code, comme Slack ou Linear ; ils lisent par l’un d’eux d’eux-mêmes, et une modification par l’un d’eux attend votre accord sur une carte.
 
 Quand un compte Claude a épuisé son quota, ses tâches passent d’elles-mêmes, entre deux tours, au compte Claude qui a le plus de quota restant et que leur projet peut utiliser, et chaque conversation continue là.
 Votre second fait de même, uniquement vers un compte réglé sur **Tous les projets**, et Activité le signale à chaque fois ; rien ne revient en arrière quand le premier compte est réinitialisé.

@@ -1187,6 +1187,9 @@ export async function createServices(
   // The first mate's allowance line names every computer's accounts; the port is built after it.
   const firstmate = startHomeFirstmate({
     step,
+    connectorsEnabled: () =>
+      settings.getPersonalResourcesEnabled() &&
+      !policy.current().effective.disablePersonalResources,
     corrections,
     workDevices,
     computers,

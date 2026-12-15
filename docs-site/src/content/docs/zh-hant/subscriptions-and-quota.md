@@ -5,7 +5,7 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "3efac4dd913976b8"
+    "6f16724a0b015c90"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
@@ -84,6 +84,7 @@ Claude 帳號不太一樣。
 每個帳號都必須是你自己的 Claude 訂閱，同一個 Claude 帳號不能新增兩次。
 在此之前新增的 Claude 帳號會繼續使用「終端機」的 Claude 登入，直到再登入一次；會有一張卡片請你登入，「終端機」的登入維持不變。
 你自己的 Claude Code 設定，例如你的指示、技能和外掛，仍然來自你的 Claude Code 資料夾。
+開啟**全域指示和技能**後，你在 Claude 上的船員和大副也會使用你的 Claude 帳號在 Claude Code 中擁有的連接器，例如 Slack 或 Linear；他們會自行透過連接器讀取，而透過連接器做出的變更會在卡片上等你同意。
 
 當某個 Claude 帳號的額度用完時，它上面的任務會在兩輪之間自動移到其專案可以使用、剩餘額度最多的 Claude 帳號，每段對話都會在那裡繼續。
 大副也會這樣移動，但只會移到設為 **所有專案** 的帳號，每次動態裡都會說明；第一個帳號重設後不會移回去。

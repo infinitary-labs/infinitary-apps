@@ -59,6 +59,13 @@ export type FirstmateAgentOptions = {
   now?: () => number;
   settings: SettingsStore;
   /**
+   * Whether the seat, on Claude, mounts the person's Claude Code connectors:
+   * Global instructions and skills is on and no policy turns it off
+   * (docs/personal-resources.md, "Claude Code connectors"). Read at each
+   * attach; absent mounts none.
+   */
+  connectorsEnabled?: () => boolean;
+  /**
    * The level a captain turn runs at, from the home's settings file
    * (`readFirstmateEffort`); absent, `FIRSTMATE_CAPTAIN_THINKING_LEVEL`.
    */

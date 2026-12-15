@@ -36,6 +36,7 @@ import {
   readClaudeWorkSettings,
 } from "./claudeAccess";
 import { claudeActionGate } from "./claudeActionGate";
+import { claudeSeatConnectorGate } from "./claudeConnectors";
 import { ClaudeCallUsage } from "./claudeCallUsage";
 import { resolveClaudeExecutable } from "./claudeCli";
 import { ClaudeClientExit } from "./claudeClientProcess";
@@ -762,6 +763,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     const input = new MessageQueue();
     const exit = new ClaudeClientExit();
     let query: Query;
+    let started: Query | undefined;
     let costReports: ClaudeCostSubscription | undefined;
     const fileEventsGeneration = fseventsdGeneration();
     const calls = this.callUsage();
@@ -827,6 +829,13 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
           ...(project ? { project } : {}),
           toolGate: this.safeStop.toolGate,
           ...(folder ? { shellFolder: shellFolderRestore(folder) } : {}),
+          ...(role === "app-tools" && this.spec.connectors
+            ? {
+                connectorGate: claudeSeatConnectorGate(async () =>
+                  started ? started.mcpServerStatus() : [],
+                ),
+              }
+            : {}),
           // Every crewmate call passes the action gate (docs/action-gate.md, "Claude").
           ...(role === "crew"
             ? {
@@ -835,6 +844,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
                   approval: () => this.spec.approval?.() ?? FULL_ACCESS,
                   ask: this.spec.actionGate,
                   clientMode: () => permission.reported ?? permission.requested,
+                  connectors: async () => (started ? started.mcpServerStatus() : []),
                   ...(this.spec.edits ? { edits: this.spec.edits } : {}),
                   ...(this.spec.hooks
                     ? {
@@ -856,6 +866,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         options.env = { ...withoutReportingKeys(options.env ?? {}), ...costReports.env };
       this.stillServing(mine);
       query = (this.deps.query ?? sdkQuery)({ prompt: input, options });
+      started = query;
     } catch (caught) {
       costReports?.close();
       release();

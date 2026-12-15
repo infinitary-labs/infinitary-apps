@@ -165,6 +165,38 @@ describe("the Claude crewmate's coding session", () => {
     session.dispose();
   });
 
+  // The captain: "please just use my connectors from claude code instead of
+  // having me setup everything again in infinitary", behind Global
+  // instructions and skills; a fenced reader keeps only its reads.
+  it("mounts the person's Claude Code connectors with Global instructions and skills on, never in a fenced session", async () => {
+    const strictness = async (extra: { personalResources?: boolean; fenced?: boolean }) => {
+      const { factory, harness } = scriptedQuery({
+        onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),
+      });
+      const session = await scriptedClaudeFactory({
+        configDir: baseSpec.configDir,
+        query: factory,
+      }).open({
+        ...codingSpec({
+          binding: { backend: "claude", accountId: "acct_claude" },
+          cwd: scratchDir("fm-claude-connectors-"),
+        }),
+        personalRoot: scratchDir("fm-claude-connectors-home-"),
+        ...extra,
+      });
+      await session.prompt("go");
+      const options = harness().options;
+      session.dispose();
+      return { strict: options.strictMcpConfig, sources: options.settingSources };
+    };
+    expect(await strictness({ personalResources: true })).toEqual({ strict: false, sources: [] });
+    expect(await strictness({ personalResources: false })).toEqual({ strict: true, sources: [] });
+    expect(await strictness({ personalResources: true, fenced: true })).toEqual({
+      strict: true,
+      sources: [],
+    });
+  });
+
   it("hands the client its task's shell: the channel's variables, and its commands first on the path", async () => {
     const { factory, harness } = scriptedQuery({
       onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),

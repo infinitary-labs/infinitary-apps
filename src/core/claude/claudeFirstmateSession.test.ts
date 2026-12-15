@@ -284,6 +284,42 @@ describe("the Claude seat's options (the contract test)", () => {
     await session.closed();
   });
 
+  // The captain: "Can we please make sure infinitary uses the same connectors
+  // as claude code?" The seat mounts them beside its own tools with Global
+  // instructions and skills on, and refuses a change through one: it has no
+  // consent card of its own (`claudeConnectors.test.ts`).
+  it("mounts the person's Claude Code connectors with Global instructions and skills on, behind its connector gate", async () => {
+    const s = seat({ onInput: answering() });
+    const session = await s.factory(spec({ connectors: true }));
+    await session.prompt("hello");
+    const options = s.harness().options;
+    expect(options.strictMcpConfig).toBe(false);
+    expect(options.settingSources).toEqual([]);
+    expect(options.tools).toEqual([]);
+    expect(Object.keys(options.mcpServers ?? {})).toEqual([CLAUDE_SEAT_TOOL_SERVER]);
+    const gates = options.hooks?.PreToolUse?.flatMap((matcher) => matcher.hooks) ?? [];
+    const answers = await Promise.all(
+      gates.map((gate) =>
+        gate(
+          {
+            hook_event_name: "PreToolUse",
+            tool_name: "mcp__claude_ai_Linear__create_issue",
+            tool_input: {},
+          } as never,
+          undefined,
+          { signal: new AbortController().signal },
+        ),
+      ),
+    );
+    expect(answers).toContainEqual(
+      expect.objectContaining({
+        hookSpecificOutput: expect.objectContaining({ permissionDecision: "deny" }),
+      }),
+    );
+    session.dispose();
+    await session.closed();
+  });
+
   it("attaches the client exactly as the seat's contract pins", async () => {
     const s = seat({ onInput: answering() });
     const session = await s.factory(spec());

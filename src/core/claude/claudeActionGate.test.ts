@@ -1,3 +1,4 @@
+import type { McpServerStatus } from "@anthropic-ai/claude-agent-sdk";
 import type { GateAction, GateVerdict } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
 import { describe, expect, it } from "vitest";
@@ -129,5 +130,103 @@ describe("the captain's yes through both entry points", () => {
     expect(await hook(pre("Bash", command) as never, "u2", { signal })).toMatchObject({
       hookSpecificOutput: { permissionDecision: "deny" },
     });
+  });
+});
+
+// The task's constraint on the captain's ask to use their Claude Code
+// connectors: "Keep existing safety around crew actions (approval for writes
+// to outside services)". The servers below are shaped as the client reports
+// a claude.ai connector (`mcpServerStatus`).
+describe("a Claude Code connector's calls", () => {
+  const slack: McpServerStatus = {
+    name: "claude.ai Slack",
+    status: "connected",
+    scope: "claudeai",
+    tools: [
+      { name: "slack_search_messages", annotations: { readOnly: true } },
+      { name: "slack_send_message", annotations: { readOnly: false, destructive: false } },
+      { name: "slack_list_channels" },
+    ],
+  };
+  const fullAccess = (servers: McpServerStatus[]) => {
+    const asked: GateAction[] = [];
+    const ask = async (action: GateAction): Promise<GateVerdict> => {
+      asked.push(action);
+      const key = actionKey(action);
+      return verdictOf(
+        await gateOrder(
+          { mode: "full", held: action.held === true, runtimeReviews: false, cut: false, grant: false },
+          async () => "allow",
+        ),
+        key,
+      );
+    };
+    return {
+      asked,
+      ...claudeActionGate({
+        cwd: "/work",
+        approval: () => ({ mode: "full" }),
+        ask,
+        clientMode: () => "bypassPermissions",
+        connectors: async () => servers,
+      }),
+    };
+  };
+
+  it("runs a tool its server marks read-only under Full access without asking the home", async () => {
+    const { hook, asked } = fullAccess([slack]);
+    expect(
+      await hook(pre("mcp__claude_ai_Slack__slack_search_messages", { query: "rivets" }) as never, "u1", {
+        signal,
+      }),
+    ).toEqual({});
+    expect(asked).toEqual([]);
+  });
+
+  it("holds a tool its server does not mark read-only for the captain's yes, even under Full access", async () => {
+    const { hook, asked } = fullAccess([slack]);
+    const out = await hook(
+      pre("mcp__claude_ai_Slack__slack_send_message", { channel: "C1", text: "hi" }) as never,
+      "u1",
+      { signal },
+    );
+    expect(asked[0]).toMatchObject({ held: true, tool: "mcp__claude_ai_Slack__slack_send_message" });
+    expect(out).toMatchObject({ hookSpecificOutput: { permissionDecision: "deny" } });
+    const reason = (out as { hookSpecificOutput: { permissionDecisionReason: string } })
+      .hookSpecificOutput.permissionDecisionReason;
+    expect(reason).toContain("Claude Code connectors");
+    expect(reason).toContain(`allows.gate to ${asked[0]?.key}`);
+  });
+
+  it("holds a tool that carries no mark, and every tool when the client cannot say", async () => {
+    const unmarked = fullAccess([slack]);
+    await unmarked.hook(pre("mcp__claude_ai_Slack__slack_list_channels", {}) as never, "u1", {
+      signal,
+    });
+    expect(unmarked.asked[0]).toMatchObject({ held: true });
+    const unknown = claudeActionGate({
+      cwd: "/work",
+      approval: () => ({ mode: "full" }),
+      ask: undefined,
+      clientMode: () => "bypassPermissions",
+      connectors: async () => {
+        throw new Error("the client has exited");
+      },
+    });
+    expect(
+      await unknown.hook(
+        pre("mcp__claude_ai_Slack__slack_search_messages", { query: "rivets" }) as never,
+        "u1",
+        { signal },
+      ),
+    ).toMatchObject({ hookSpecificOutput: { permissionDecision: "deny" } });
+  });
+
+  it("leaves the app's own tools to their pass", async () => {
+    const { hook, asked } = fullAccess([]);
+    expect(await hook(pre("mcp__infinitary__report", { text: "done" }) as never, "u1", { signal })).toEqual(
+      {},
+    );
+    expect(asked).toEqual([]);
   });
 });

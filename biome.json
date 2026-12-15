@@ -358,6 +358,7 @@
         "!src/core/claude/claudeCrewAgents.integration.test.ts",
         "!src/core/claude/claudeCrewContract.integration.test.ts",
         "!src/core/claude/claudeProjectResources.integration.test.ts",
+        "!src/core/claude/claudeConnectors.integration.test.ts",
         "!src/core/claude/claudeToolWait.integration.test.ts",
         "!src/core/claude/claudeCrewCard.integration.test.ts",
         "!src/core/claude/claudeToolNames.integration.test.ts",

@@ -5,7 +5,7 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "3efac4dd913976b8"
+    "6f16724a0b015c90"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
@@ -84,6 +84,7 @@ Giới hạn của một gói đăng ký được tính cho mức sử dụng th
 Mỗi tài khoản phải là gói đăng ký Claude của chính bạn, và cùng một tài khoản Claude không thể được thêm hai lần.
 Một tài khoản Claude được thêm trước thay đổi này vẫn dùng đăng nhập Claude của Terminal cho đến khi đăng nhập lại một lần; một thẻ sẽ yêu cầu lần đăng nhập đó, và đăng nhập của Terminal vẫn giữ nguyên.
 Thiết lập Claude Code của riêng bạn, như hướng dẫn, kỹ năng và plugin, vẫn lấy từ thư mục Claude Code của bạn.
+Khi bật **Chỉ dẫn và kỹ năng chung**, thủy thủ đoàn và thuyền phó của bạn trên Claude cũng dùng các trình kết nối mà tài khoản Claude của bạn có trong Claude Code, như Slack hay Linear; họ tự đọc qua một trình kết nối, còn mọi thay đổi qua một trình kết nối đều chờ bạn đồng ý trên một thẻ.
 
 Khi một tài khoản Claude hết hạn mức, các tác vụ trên tài khoản đó tự chuyển, giữa các lượt, sang tài khoản Claude còn nhiều hạn mức nhất mà dự án của chúng được phép dùng, và mỗi cuộc trò chuyện tiếp tục ở đó.
 Thuyền phó của bạn cũng chuyển như vậy, nhưng chỉ sang tài khoản được đặt **Tất cả dự án**, và Hoạt động ghi lại mỗi lần chuyển; không có gì chuyển ngược lại khi tài khoản đầu tiên được đặt lại.

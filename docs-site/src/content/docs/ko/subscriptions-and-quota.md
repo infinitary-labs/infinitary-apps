@@ -5,7 +5,7 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "3efac4dd913976b8"
+    "6f16724a0b015c90"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
@@ -84,6 +84,7 @@ Claude 계정은 달라요.
 각 계정은 선장님 본인의 Claude 구독이어야 하고, 같은 Claude 계정은 두 번 추가할 수 없어요.
 이 전에 추가한 Claude 계정은 한 번 더 로그인할 때까지 터미널의 Claude 로그인을 계속 써요. 카드가 그 로그인을 요청하고, 터미널의 로그인은 그대로 남아요.
 지침, 스킬, 플러그인 같은 선장님의 Claude Code 설정은 계속 Claude Code 폴더에서 가져와요.
+**전역 지침과 스킬**을 켜면 Claude의 선원과 일등항해사가 선장님의 Claude 계정이 Claude Code에 가진 커넥터(Slack, Linear 등)도 써요. 커넥터로 읽는 일은 스스로 하고, 커넥터를 통한 변경은 카드에서 선장님의 허락을 기다려요.
 
 Claude 계정의 할당량이 떨어지면, 그 계정의 작업은 턴 사이에 그 프로젝트가 쓸 수 있는 Claude 계정 가운데 할당량이 가장 많이 남은 계정으로 저절로 옮겨지고, 각 대화는 거기서 이어져요.
 일등항해사도 같은 방식으로 옮겨지지만 **모든 프로젝트**로 설정된 계정으로만 옮겨지고, 그때마다 활동에 표시돼요. 처음 계정이 재설정돼도 다시 돌아가지 않아요.

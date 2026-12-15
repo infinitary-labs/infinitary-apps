@@ -33,6 +33,7 @@ A subscription's limits assume ordinary use by one person.
 Each must be your own Claude subscription, and the same Claude account cannot be added twice.
 A Claude account added before this keeps using your Terminal's Claude login until it signs in once more; a card asks for that sign-in, and your Terminal's login stays as it is.
 Your own Claude Code setup, such as your instructions, skills and plugins, still comes from your Claude Code folder.
+With **Global instructions and skills** on, your crew and first mate on Claude also use the connectors your Claude account has in Claude Code, such as Slack or Linear; they read through one on their own, and a change through one waits for your yes on a card.
 
 When a Claude account runs out of allowance, the tasks on it move by themselves, between turns, to the Claude account with the most allowance left that their project may use, and each conversation carries on there.
 Your first mate moves the same way, only to an account set to **All projects**, and Activity says so each time; nothing moves back when the first account resets.

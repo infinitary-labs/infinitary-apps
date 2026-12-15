@@ -233,6 +233,7 @@ import type {
 } from "./usageConnection";
 import type { MicAccess, RecognizerPlace, VoiceDownloadProgress, VoiceStatus } from "./voice";
 import type { SearchService, WebSearchAdded, WebSearchRow, WebSearchView } from "./webSearch";
+import type { Vocabulary } from "./wordList";
 
 /** The one frozen API surface the preload exposes as `window.infinitary`. */
 export type FirstmateApi = {
@@ -1248,7 +1249,7 @@ export type FirstmateApi = {
     openMicSettings: () => Promise<{ ok: true }>;
     recognizer: () => Promise<{ where: RecognizerPlace }>;
     warmUp: () => Promise<{ ok: true }>;
-    transcribe: (audio: Float32Array) => Promise<{ text: string }>;
+    transcribe: (audio: Float32Array, vocabulary: Vocabulary) => Promise<{ text: string }>;
     onProgress: (listener: (progress: VoiceDownloadProgress) => void) => () => void;
   };
   auth: {

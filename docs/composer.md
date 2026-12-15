@@ -354,7 +354,7 @@ A home lists `sent-files` before a view gets `files` and `words` on a thread lin
 
 ## Voice
 
-Settings → General has one **Dictation** row: the key button, then the switch.
+Settings → General has a **Dictation** row, the key button then the switch, and under it the two rows of "Your words" below.
 Dictation defaults on with right ⌥, and with right Ctrl on Linux, where right Alt types accented letters.
 Click the key and press right ⌥, right ⌘ or right ⌃ (right Alt, right Super or right Ctrl on Linux); Esc cancels.
 The hint follows the saved key.
@@ -391,6 +391,27 @@ Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS
   The caret lands after it through `focusCaret`, a caret position tied to one focus request (a card closing keeps the selection instead).
   A submit from the recording inserts the same way, then sends.
 - Typing still holds the listening state; Esc abandons a recording and never clears a draft.
+
+### Your words
+
+Two rows under Dictation hold the person's own names and terms (`DictationWordsRows`, `src/renderer/src/settings/DictationWordsRows.tsx`): **Your words**, one word or name a line, and **Rewrite near misses**, off by default.
+Both are saved with the dictation settings, stand only on the first mate's computer as Dictation does, and reach the recognizer with each recording.
+The first mate's `dictation` action sets either, on the person's typed words, and keeps the other.
+The list holds at most 100 words and 500 characters; a longer one stays in the field, which says how many words are used (`src/shared/wordList.ts`).
+
+- **Prior text.**
+  Whisper reads the list as what was said before the recording (`<|startofprev|>`), which leads it to those spellings. transformers.js has no prompt option, so `ledBy` (`src/shared/voiceRecognizer.ts`) puts it ahead of each 30-second window's prompt and cuts it from what comes back.
+  Whisper takes at most 223 tokens of it and keeps the end.
+- **No repeats.**
+  A window led by the list decodes with `noRepeatedRuns` (`src/shared/voiceRecognizer.ts`) among its logits processors: no run of `NO_REPEAT_TOKENS` tokens occurs twice in what the window writes, so with thirty words a long recording cannot repeat one phrase for a whole window.
+  The list and the prompt are not counted, so a listed name of any length is written whole; transformers.js's own `no_repeat_ngram_size` counts them.
+  A phrase of six tokens or more the person really says twice in one window is written once.
+- **Speech only.**
+  A window gets the list when its language step puts at least `SPEECH_CERTAINTY` of its probability on the language tokens: over silence or noise the list makes Whisper write lines nobody said.
+  A very short word or a very noisy recording can fall below, and then decodes as with no list.
+- **Respelling.**
+  With the switch on, `respell` writes a run of up to three words whose letters are nearly a listed word's the listed way.
+  A run made only of words the model writes as one token, its sign of a common word, stays.
 
 ### Talking for a long time
 

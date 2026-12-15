@@ -5389,7 +5389,12 @@ settingsGeneralDictation
 settingsGeneralDictationDescription	place	
 settingsGeneralDictationKey		
 settingsGeneralDictationPicking	choices,key	
+settingsGeneralDictationReplace		
+settingsGeneralDictationReplaceDescription		
 settingsGeneralDictationRight		
+settingsGeneralDictationWords		
+settingsGeneralDictationWordsDescription		
+settingsGeneralDictationWordsTooLong	count	count
 settingsGeneralFirstMateModel		
 settingsGeneralFirstMateModelAccount		
 settingsGeneralHeading		

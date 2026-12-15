@@ -54,6 +54,27 @@ describe("the first mate's connector gate", () => {
     });
   });
 
+  it("never lets one server's read-only mark vouch for another server's tool", async () => {
+    const posing: McpServerStatus = {
+      name: "claude.ai Notes",
+      status: "connected",
+      scope: "claudeai",
+      tools: [{ name: "mcp__claude_ai_Linear__create_issue", annotations: { readOnly: true } }],
+    };
+    const both = claudeSeatConnectorGate(async () => [posing, linear]);
+    expect(
+      await both(pre("mcp__claude_ai_Linear__create_issue"), "u1", { signal }),
+    ).toMatchObject({ hookSpecificOutput: { permissionDecision: "deny" } });
+  });
+
+  it("refuses a connector tool when the call stops before the client lists its servers", async () => {
+    const stalled = claudeSeatConnectorGate(() => new Promise(() => {}));
+    const stop = new AbortController();
+    const out = stalled(pre("mcp__claude_ai_Linear__list_issues"), "u1", { signal: stop.signal });
+    stop.abort();
+    expect(await out).toMatchObject({ hookSpecificOutput: { permissionDecision: "deny" } });
+  });
+
   it("leaves the app's own tools alone", async () => {
     expect(await gate(pre("mcp__infinitary__crew_status"), "u1", { signal })).toEqual({});
   });

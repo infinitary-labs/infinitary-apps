@@ -15,6 +15,12 @@ export type ClaudeConnectorStatus = () => Promise<readonly McpServerStatus[]>;
 
 const APP_TOOL_PREFIX = `mcp__${CLAUDE_SEAT_TOOL_SERVER}__`;
 
+/**
+ * How long a gate waits for the client's server list: the hook's own timeout
+ * runs for weeks, so a stalled control request would otherwise hang the turn.
+ */
+const STATUS_WAIT_MS = 5_000;
+
 /** Whether a call names a tool of an MCP server other than the app's own. */
 export function claudeConnectorTool(tool: string): boolean {
   return tool.startsWith("mcp__") && !tool.startsWith(APP_TOOL_PREFIX);
@@ -37,10 +43,14 @@ export function claudeConnectorToolName(server: string, tool: string): string {
  * to a crewmate, whose action gate holds it for the captain's yes.
  */
 export function claudeSeatConnectorGate(status: ClaudeConnectorStatus): HookCallback {
-  return async (hookInput) => {
+  return async (hookInput, _toolUseId, options) => {
     if (hookInput.hook_event_name !== "PreToolUse") return {};
     const tool = hookInput.tool_name;
-    if (!claudeConnectorTool(tool) || (await claudeConnectorReadOnly(status, tool))) return {};
+    if (
+      !claudeConnectorTool(tool) ||
+      (await claudeConnectorReadOnly(status, tool, options.signal))
+    )
+      return {};
     return {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
@@ -55,27 +65,44 @@ export function claudeSeatConnectorGate(status: ClaudeConnectorStatus): HookCall
 
 /**
  * Whether the connected server serving `tool` marks it read-only. A tool no
- * connected server lists, a status the client cannot give, and a tool with
- * no mark all read as not read-only, so their calls wait for the captain.
+ * connected server lists, a status the client cannot give within
+ * `STATUS_WAIT_MS` or before the call is stopped, and a tool with no mark all
+ * read as not read-only, so their calls wait for the captain. Only the server
+ * whose name prefixes `tool` answers for it, so one server's read-only tool
+ * never vouches for another server's tool of the same name.
  */
 export async function claudeConnectorReadOnly(
   status: ClaudeConnectorStatus | undefined,
   tool: string,
+  signal?: AbortSignal,
 ): Promise<boolean> {
   if (!status) return false;
+  const stop = AbortSignal.any([
+    AbortSignal.timeout(STATUS_WAIT_MS),
+    ...(signal ? [signal] : []),
+  ]);
   let servers: readonly McpServerStatus[];
   try {
-    servers = await status();
+    servers = await Promise.race([
+      status(),
+      new Promise<never>((_, reject) => {
+        if (stop.aborted) reject(stop.reason);
+        stop.addEventListener("abort", () => reject(stop.reason), { once: true });
+      }),
+    ]);
   } catch {
     return false;
   }
-  return servers.some(
-    (server) =>
+  return servers.some((server) => {
+    const prefix = claudeConnectorToolName(server.name, "");
+    return (
       server.status === "connected" &&
+      tool.startsWith(prefix) &&
       (server.tools ?? []).some(
         (each) =>
-          (each.name === tool || claudeConnectorToolName(server.name, each.name) === tool) &&
+          (each.name === tool || prefix + each.name === tool) &&
           each.annotations?.readOnly === true,
-      ),
-  );
+      )
+    );
+  });
 }

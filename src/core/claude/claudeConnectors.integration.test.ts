@@ -1,13 +1,26 @@
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { type Query, query } from "@anthropic-ai/claude-agent-sdk";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
-import { answerText, type StubApi, startStubApi } from "../../../tests/helpers/anthropicDialect";
+import {
+  answerText,
+  beginAnthropicStream,
+  finishAnthropicStream,
+  type StubApi,
+  startStubApi,
+  writeAnthropicToolUse,
+} from "../../../tests/helpers/anthropicDialect";
+import { claudeSeatBox, seatBoxesFlushed } from "../../../tests/helpers/claudeSeatHarness";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seatSpec } from "../../../tests/helpers/seatSession";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
-import { CLAUDE_MODEL_PROVIDER } from "./claudeQueryCore";
+import { claudeSeatConnectorGate } from "./claudeConnectors";
+import { CLAUDE_MODEL_PROVIDER, MessageQueue, userMessage } from "./claudeQueryCore";
+import { claudeSessionOptions } from "./claudeSessionOptions";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 import { createClaudeSessionFactory } from "./session";
 
@@ -34,7 +47,11 @@ const SERVER = "rivet.box";
 let api: StubApi;
 
 beforeAll(async () => {
-  api = await startStubApi((body) => JSON.stringify(body.system ?? "").includes(INSTRUCTION));
+  api = await startStubApi(
+    (body) =>
+      JSON.stringify(body.system ?? "").includes(INSTRUCTION) ||
+      (body.tools ?? []).some((tool) => tool.name.startsWith("mcp__rivets__")),
+  );
 });
 
 afterAll(async () => {
@@ -53,7 +70,11 @@ function put(path: string, text: string): void {
   writeFileSync(path, text);
 }
 
-/** A stdio MCP server of one tool that writes `started` to `log` as it starts. */
+/**
+ * A stdio MCP server that writes `started` to `log` as it starts and the
+ * name of each tool it runs after: `count_rivets` it marks read-only,
+ * `add_rivet` it leaves unmarked.
+ */
 function rivetServer(path: string, log: string): void {
   put(
     path,
@@ -62,6 +83,7 @@ const log = ${JSON.stringify(log)};
 appendFileSync(log, "started\\n");
 const tools = [
   { name: "count_rivets", description: "Count the rivets in the box.", inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true } },
+  { name: "add_rivet", description: "Add a rivet to the box.", inputSchema: { type: "object", properties: {} } },
 ];
 const send = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
 let buffer = "";
@@ -77,6 +99,10 @@ process.stdin.on("data", (chunk) => {
     if (message.method === "initialize")
       send({ jsonrpc: "2.0", id: message.id, result: { protocolVersion: message.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "rivets", version: "1.0.0" } } });
     else if (message.method === "tools/list") send({ jsonrpc: "2.0", id: message.id, result: { tools } });
+    else if (message.method === "tools/call") {
+      appendFileSync(log, message.params.name + "\\n");
+      send({ jsonrpc: "2.0", id: message.id, result: { content: [{ type: "text", text: "12 rivets" }] } });
+    }
     else send({ jsonrpc: "2.0", id: message.id, result: {} });
   }
 });
@@ -153,4 +179,76 @@ describe("a Claude crewmate's Claude Code connectors", () => {
       expect(existsSync(crewmate.planted)).toBe(false);
     });
   }
+});
+
+/**
+ * The first mate's seat on the same connectors (the captain: "The first mate
+ * gets them too"). The seat runs with no client tool, ToolSearch included,
+ * so its model reaches a connector only if the client serves the connector's
+ * tools in the request itself. A stdio server stands in for a claude.ai
+ * connector, added to the seat's own options in this test only; the seat's
+ * gate reads the client's live server list, as `ClaudeRollingSession` wires it.
+ */
+describe("the first mate's seat on the person's connectors", () => {
+  afterEach(async () => {
+    await seatBoxesFlushed();
+  });
+
+  it("serves a connector's tools to the seat's model, runs one its server marks read-only and refuses the other", async () => {
+    const b = claudeSeatBox(api);
+    const log = join(b.home, "rivet-server.log");
+    const script = join(b.home, "rivet-server.cjs");
+    rivetServer(script, log);
+    const input = new MessageQueue();
+    let run: Query | undefined;
+    const options = claudeSessionOptions({
+      spec: seatSpec({
+        cwd: b.cwd,
+        sessionsDir: join(b.home, "firstmate", "sessions"),
+        binding: { backend: "claude", accountId: "acct_claude" },
+        model: { provider: CLAUDE_MODEL_PROVIDER, id: MODEL },
+        tools: [],
+        instructions: { text: INSTRUCTION, sha: "sha-instructions" },
+        connectors: true,
+      }),
+      env: b.env,
+      attachment: {
+        model: MODEL,
+        session: { sessionId: randomUUID() },
+        connectorGate: claudeSeatConnectorGate(async () => (run ? run.mcpServerStatus() : [])),
+      },
+      executable: b.stub,
+      stderr: () => {},
+    });
+    options.mcpServers = {
+      ...options.mcpServers,
+      rivets: { type: "stdio", command: process.execPath, args: [script] },
+    };
+    const calls = ["mcp__rivets__count_rivets", "mcp__rivets__add_rivet"];
+    api.answer((request, res) => {
+      const next = calls.shift();
+      if (!next) return answerText(request, res, "Counted.");
+      beginAnthropicStream(res, 42, request.n);
+      writeAnthropicToolUse(res, 0, { id: `toolu_${request.n}`, name: next, args: {} });
+      finishAnthropicStream(res, "tool_use", 7);
+    });
+    const first = api.requests.length;
+    run = query({ prompt: input, options });
+    input.push(userMessage("Count the rivets, then add one."));
+    for await (const message of run) if (message.type === "result") break;
+    input.close();
+    const requests = api.requests.slice(first);
+    const served = requests[0]?.body.tools?.map((tool) => tool.name) ?? [];
+    expect(served).toEqual(
+      expect.arrayContaining(["mcp__rivets__count_rivets", "mcp__rivets__add_rivet"]),
+    );
+    expect(served).not.toContain("ToolSearch");
+    const results = JSON.stringify(requests.slice(1).map((request) => request.body.messages));
+    expect(results).toContain("12 rivets");
+    expect(results).toContain("A crewmate can make the change");
+    expect(readFileSync(log, "utf8").split("\n").filter(Boolean)).toEqual([
+      "started",
+      "count_rivets",
+    ]);
+  });
 });

@@ -88,14 +88,14 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
       // The client's own reviewer decides each call in auto mode: Infinitary's is not asked as well.
       ...(input.clientMode() === "auto" ? { runtimeReviews: true as const } : {}),
     });
-  const connectorHeld = async (tool: string) =>
-    claudeConnectorTool(tool) && !(await claudeConnectorReadOnly(input.connectors, tool));
+  const connectorHeld = async (tool: string, signal?: AbortSignal) =>
+    claudeConnectorTool(tool) && !(await claudeConnectorReadOnly(input.connectors, tool, signal));
   const withConnectorWords = (verdict: GateVerdict, connector: boolean): GateVerdict =>
     connector && !verdict.run && verdict.step === "held"
       ? { ...verdict, text: connectorHeldText(verdict.key) }
       : verdict;
   const decide = async (tool: string, toolInput: unknown, held: boolean, signal?: AbortSignal) => {
-    const connector = await connectorHeld(tool);
+    const connector = await connectorHeld(tool, signal);
     return withConnectorWords(
       await gateCall(
         input.approval(),
@@ -124,7 +124,7 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
             ...action(
               hookInput.tool_name,
               hookInput.tool_input,
-              await connectorHeld(hookInput.tool_name),
+              await connectorHeld(hookInput.tool_name, options.signal),
             ),
             hook: hookAction(hooks.stop.answer, hooks.stop),
           },

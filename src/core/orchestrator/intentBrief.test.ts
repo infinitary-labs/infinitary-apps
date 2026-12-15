@@ -388,7 +388,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
       "code the change leaves without a use, a new subsystem that existing primitives can already support, a test that's likely to fail for intentional changes rather than regressions, or a patch on a symptom where removing existing code would fix the root cause.",
     );
     expect(brief).toContain(
-      "Make it a warning when the change should ship in the smaller form and info when it is a small tidy-up",
+      "Make it info when it is a small tidy-up and warning when it can be filed as a follow-up",
     );
     // The typed review record is the verdict (INF-1875): the code judgment
     // at the assigned head and evidence revision, the finding shape with the
@@ -431,7 +431,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
       "An ask-user finding's text may run past one sentence: it says what the code does now, lists every way forward with a rough size in your own words (what the code does now is sized as no further change), gives each way's level under each heading where the ways differ, and names the way you recommend with one reason and what it gives up, or says you recommend none; an approval names only its yes and its no.",
     );
     expect(brief).toContain(
-      "An error, a warning or an ask-user finding blocks; info findings never block, so they ride a clear review",
+      "Only error and ask-user findings block; warning and info findings never block, so they ride a clear review",
     );
     expect(brief).not.toContain("verdict: pass|findings|blocked");
     // INF-125 convergence, carried by the app since INF-993: the decided
@@ -440,7 +440,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
       "Your assignment carries what was decided so far on this change, when anything was, written by the app from the record, and a later handoff in this conversation carries what was decided since: honor it, and do not re-report a finding the captain declined unless the current code genuinely introduces a new, materially different problem.",
     );
     expect(brief).toContain(
-      "A message with no changed head, evidence revision or validation state needs no verdict: never restate one. A builder's report the host returns to you at the same version is its answer to your findings and takes a verdict.",
+      "A message or builder status report with no changed head, evidence revision or validation state needs no verdict: never restate one or bounce an unchanged version.",
     );
     expect(brief).toContain(`The builder's report:\n${facts.builderReport}`);
     expect(brief).toContain(
@@ -531,7 +531,10 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     const codeRound = renderReviewBrief(intent, "direct-pr", grown);
     expect(codeRound).toContain(outgrownPlanRules());
     expect(codeRound).toContain(
-      "Judge the code as the change leaves it, whatever the size of the diff",
+      "Verify each prior finding's fix in the delta since the last reviewed round and check for regressions introduced by those fixes",
+    );
+    expect(codeRound).toContain(
+      "check only the fix delta since the prior reviewed round and any regressions those fixes introduce; do not recompute the full-diff checklist.",
     );
     // No earlier round, or no growth since it: nothing to weigh yet.
     expect(
@@ -615,14 +618,22 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     // With no scenario recorded the host ships the change on a code pass, as after Review
     // carefully on work already built, so that round is the read before the push.
     it("is confirmed by a round with no live proof planned, whose pass ships the change", () => {
-      for (const validation of [undefined, emptyValidation()]) {
-        const brief = renderReviewBrief(intent, "direct-pr", { ...facts, validation });
-        expect(brief).toContain(
-          "No live proof is planned, so a pass in this round hands the change to its delivery",
-        );
-        expect(brief).toContain(confirm);
-        expect(brief).not.toContain(owed);
-      }
+      const brief = renderReviewBrief(intent, "direct-pr", { ...facts, validation: undefined });
+      expect(brief).toContain(
+        "No live proof is planned, so a pass in this round hands the change to its delivery",
+      );
+      expect(brief).toContain(confirm);
+      expect(brief).not.toContain(owed);
+    });
+
+    it("is named owed when live validation is attached with scenarioRevision 0", () => {
+      const brief = renderReviewBrief(intent, "direct-pr", {
+        ...facts,
+        validation: emptyValidation(),
+      });
+      expect(brief).toContain("Live proof is planned, so in this round");
+      expect(brief).toContain(owed);
+      expect(brief).not.toContain(confirm);
     });
 
     // A recorded run ships the change only when the verdict accepts it for this head; a

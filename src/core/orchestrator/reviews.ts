@@ -1050,7 +1050,7 @@ export class Reviews {
       ...(history.length > 0 ? { history } : {}),
     };
     const fixes = (typed.findings ?? [])
-      .filter((finding) => finding.action === "auto-fix" && finding.severity !== "info")
+      .filter((finding) => finding.action === "auto-fix" && finding.severity === "error")
       .map(renderFinding);
     if (fixes.length > 0)
       await this.deliverToBuilder(builder, {
@@ -1096,7 +1096,7 @@ export class Reviews {
     // verdict and its summary remain on the builder's record for its next read.
     if (
       verdict === "blocked" ||
-      typed.findings?.some((finding) => finding.action === "no-op" && finding.severity !== "info")
+      typed.findings?.some((finding) => finding.action === "no-op" && finding.severity === "error")
     )
       this.host.notifyOp({ facts: verdictFacts }, "crewmate-report", task.id);
   }

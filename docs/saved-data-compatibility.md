@@ -265,7 +265,7 @@ This format does not advance the persisted-format boundary.
 A custom connection's model may carry an optional `requestFields` object (`maxTokensField`, `samplingParams`, `samplingParamsByThinkingLevel`) in `custom-auth.json` and in a connection file's definition.
 A model saved before has none, reads as having none and keeps its proofs: the check fingerprint adds the field only when it is present.
 An older app drops the object when it reads the file, so the model's fingerprint no longer matches and it sends nothing until the person checks it again.
-This phone registration format does not advance the persisted-format boundary.
+This custom model format does not advance the persisted-format boundary.
 
 ## Integration name repairs
 

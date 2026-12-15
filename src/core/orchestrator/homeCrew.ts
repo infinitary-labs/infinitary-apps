@@ -59,6 +59,7 @@ import type { DecisionStore } from "../storage/decisionStore";
 import type { HomeUsage } from "../storage/homeUsage";
 import type { InboxStore } from "../storage/inboxStore";
 import type { SettingsStore } from "../storage/settingsStore";
+import { savedAdvisor } from "./crewHostedTools";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { UsageStore } from "../storage/usageStore";
 import type { startHomeCrewRecords } from "../tasks/homeCrewRecords";
@@ -332,7 +333,7 @@ export function startHomeCrew({
       copies: () => homeHooks.copies(),
     },
     ...(webSearch ? { webSearch } : {}),
-    advisor: () => settings.getRoutingSettings().claudeAdvisor ?? "off",
+    advisor: savedAdvisor(settings),
     ...(images ? { images } : {}),
     personalVersion: async (plugins) => (await homePersonalSet.current(plugins)).version,
     runbooks,

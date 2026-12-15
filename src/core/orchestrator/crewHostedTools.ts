@@ -1,4 +1,6 @@
+import type { ClaudeAdvisor } from "@shared/quota";
 import type { SessionBinding } from "../session/session";
+import type { SettingsStore } from "../storage/settingsStore";
 import { crewImages } from "./crewImages";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -25,4 +27,9 @@ export function crewHostedTools(
     ...crewWebSearch(options, taskId, crewmate, binding),
     ...crewImages(options, taskId, crewmate, binding),
   };
+}
+
+/** The Advisor pick as saved at the home, read each time a Claude crewmate's client starts. */
+export function savedAdvisor(settings: Pick<SettingsStore, "getRoutingSettings">) {
+  return (): ClaudeAdvisor => settings.getRoutingSettings().claudeAdvisor ?? "off";
 }

@@ -83,6 +83,7 @@ import {
   type PiModelRefView,
   piModelRefViewSchema,
   type RoutingSettings,
+  type RoutingWrite,
   routingSettingsSchema,
 } from "@shared/quota";
 import {
@@ -383,15 +384,18 @@ export class SettingsStore {
     });
   }
 
-  setRoutingSettings(settings: RoutingSettings): void {
+  setRoutingSettings(settings: RoutingWrite): void {
     if (!settings.dynamicRouting) return; // A legacy client cannot turn routing off.
     const current = this.getRoutingSettings();
     const dormant = current.dormantPins;
-    if (dormant?.length && settings.dormantPins === undefined) return;
-    const dormantPins = settings.dormantPins?.length === 0 ? undefined : dormant;
+    // A save without pins is the Advisor's: it keeps the pins and saved pins as they are.
+    if (settings.pins !== undefined && dormant?.length && settings.dormantPins === undefined)
+      return;
+    const dormantPins =
+      settings.pins !== undefined && settings.dormantPins?.length === 0 ? undefined : dormant;
     this.set("routing", {
       dynamicRouting: true,
-      pins: settings.pins,
+      pins: settings.pins ?? current.pins,
       ...(dormantPins?.length ? { dormantPins } : {}),
       // Absent from an older view's write keeps the pick; only "opus" is stored.
       ...((settings.claudeAdvisor ?? current.claudeAdvisor) === "opus"

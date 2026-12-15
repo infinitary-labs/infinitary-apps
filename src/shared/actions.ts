@@ -62,7 +62,7 @@ import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
 import { projectSettingsRead } from "./projectSettingsRead";
 import { projectSetupProposalSchema } from "./projectSetup";
 import { catalogEntry, speedOffersLine } from "./providers";
-import { type RoutingSettings, restoredPins } from "./quota";
+import { type RoutingSettings, restoredPins, withoutAdvisor } from "./quota";
 import { reasoningWordInEnglish } from "./reasoning";
 import type { ReleaseNotesView } from "./releaseTracking";
 import { remoteLoginAddressSchema, remoteLoginWords } from "./remoteLogin";
@@ -1244,7 +1244,7 @@ const actionLines = {
     line: "Replace the ordered model pins that Infinitary tries first. restore true puts back the saved pins (dormant) after the current ones, as Settings → Intelligence's Restore does.",
     toRequest: (v, c) => {
       const routing = c as RoutingSettings;
-      if (v.restore !== true) return [{ ...routing, pins: v.pins }];
+      if (v.restore !== true) return [{ ...withoutAdvisor(routing), pins: v.pins }];
       if (!routing.dormantPins?.length) throw new Error("No saved pins to restore.");
       return [restoredPins(routing)];
     },

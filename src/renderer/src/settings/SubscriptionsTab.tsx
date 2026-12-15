@@ -8,6 +8,7 @@ import type {
   QuotaProviderView,
   QuotaSnapshotView,
   RoutingSettings,
+  RoutingWrite,
 } from "@shared/quota";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -353,7 +354,7 @@ export function SubscriptionsTab() {
     };
   }, [refresh, routingSave.refresh, slotSave.refresh, personalSave.refresh, accountsSave.refresh]);
 
-  const saveRouting = (next: RoutingSettings) => {
+  const saveRouting = (next: RoutingWrite) => {
     void routingSave.save(() => window.infinitary.settings.setRouting(next));
   };
 

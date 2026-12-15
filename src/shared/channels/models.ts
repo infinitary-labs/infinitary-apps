@@ -8,6 +8,7 @@ import {
   piModelRefViewSchema,
   quotaSnapshotViewSchema,
   routingSettingsSchema,
+  routingWriteSchema,
 } from "../quota";
 import type { ChannelDeclaration } from "./common";
 
@@ -77,7 +78,7 @@ export const modelChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([routingSettingsSchema]),
+    request: z.tuple([routingWriteSchema]),
     response: routingSettingsSchema,
   },
   "inf:settings:firstmate-model:get": {

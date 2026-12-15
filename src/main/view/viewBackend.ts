@@ -112,6 +112,7 @@ import { type TakeOverOutcome, ViewTakeOver, viewTakeOverWords } from "./viewTak
 const HOME_RESET = contractChange("home-reset");
 /** The first mate takes a whole set of pictures in one message (docs/composer.md, "Paste and limits"). */
 const PICTURE_SETS = contractChange("message-picture-sets");
+const CLAUDE_ADVISOR = contractChange("claude-advisor");
 /** The first mate takes any attached file up to 25 MB together in one message (docs/composer.md, "Files"). */
 const ANY_FILES = contractChange("message-any-files");
 /** A panel's setting change from a view (`panel-settings-from-a-view.md`). */
@@ -842,6 +843,7 @@ export class ViewBackend {
         : {}),
       ...(listsChange(state.homeChanges, HOME_RESET) ? { homeResets: true as const } : {}),
       ...(listsChange(state.homeChanges, PICTURE_SETS) ? { pictureSets: true as const } : {}),
+      ...(listsChange(state.homeChanges, CLAUDE_ADVISOR) ? { claudeAdvisor: true as const } : {}),
       ...(listsChange(state.homeChanges, ANY_FILES) ? { anyFiles: true as const } : {}),
       ...(listsChange(state.homeChanges, PANEL_SETTINGS) ? { panelSettings: true as const } : {}),
       ...(listsChange(state.homeChanges, FILE_REFERENCES) ? { fileReferences: true as const } : {}),

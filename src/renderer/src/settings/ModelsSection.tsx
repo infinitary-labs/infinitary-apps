@@ -12,11 +12,12 @@ import { levelWord } from "@shared/levelWords";
 import { modelNames } from "@shared/modelDisplayName";
 import type { ModelSlotsView, ReasoningChoice, Slot } from "@shared/modelSlots";
 import { SLOTS } from "@shared/modelSlots";
-import type { RoutingSettings } from "@shared/quota";
-import { allowanceProviderOf, restoredPins, servedModelKey } from "@shared/quota";
+import type { RoutingSettings, RoutingWrite } from "@shared/quota";
+import { allowanceProviderOf, restoredPins, servedModelKey, withoutAdvisor } from "@shared/quota";
 import { useEffect, useRef, useState } from "react";
+import { useShellStore } from "../app/store";
 import { Button } from "../design";
-import { AdvisorControl } from "./AdvisorControl";
+import { AdvisorControl, advisorShown } from "./AdvisorControl";
 import { DecisionsGroup } from "./DecisionsGroup";
 import { ModelLevels } from "./ModelLevels";
 import { MODELS_WORDS } from "./modelsWords";
@@ -93,7 +94,7 @@ export function ModelsSection({
   /** Kept so a kebab "Model slots" can open the board; no per-account card. */
   focusAccountId: string | null;
   onFocused: () => void;
-  onSaveRouting: (settings: RoutingSettings) => void;
+  onSaveRouting: (settings: RoutingWrite) => void;
   routingError?: string | null;
   /**
    * Adds or removes one slot from an offering's membership - it may hold
@@ -115,6 +116,8 @@ export function ModelsSection({
   const byName = slots?.byName ?? [];
   const [resetArmed, setResetArmed] = useState(false);
   const resetButton = useRef<HTMLButtonElement>(null);
+  const thisMac = useShellStore((s) => s.thisMac);
+
   useEffect(() => {
     if (!open || !focusAccountId) return;
     document.getElementById("fm-subs-models-panel")?.scrollIntoView({ block: "nearest" });
@@ -142,7 +145,7 @@ export function ModelsSection({
   const togglePin = (model: { provider: string; id: string }) => {
     if (!routing) return;
     onSaveRouting({
-      ...routing,
+      ...withoutAdvisor(routing),
       pins: isPinned(model)
         ? routing.pins.filter((pin) => servedModelKey(pin) !== servedModelKey(model))
         : [...routing.pins, pinRefFor(model)],
@@ -243,10 +246,9 @@ export function ModelsSection({
             onSetReasoning={onSetReasoning}
             onSetSpeed={onSetSpeed}
           />
-          {routing &&
-            models.some(
-              (model) => model.slots.length > 0 && allowanceProviderOf(model.provider) === "claude",
-            ) && <AdvisorControl routing={routing} onSave={onSaveRouting} />}
+          {routing && advisorShown(thisMac, routing, models) && (
+            <AdvisorControl routing={routing} onSave={onSaveRouting} />
+          )}
           {decisions && slots && (
             <DecisionsGroup
               decisions={decisions}

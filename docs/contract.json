@@ -65658,8 +65658,7 @@
               }
             },
             "required": [
-              "dynamicRouting",
-              "pins"
+              "dynamicRouting"
             ]
           }
         ],

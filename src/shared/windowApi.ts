@@ -150,6 +150,7 @@ import type {
   PiModelRefView,
   QuotaSnapshotView,
   RoutingSettings,
+  RoutingWrite,
 } from "./quota";
 import type { ReadArgs, ReadGrant, ReadName, ReadResult } from "./reads";
 import type { ReleaseNotesView, ShownReleaseNote } from "./releaseTracking";
@@ -1032,7 +1033,7 @@ export type FirstmateApi = {
   };
   settings: {
     getRouting: () => Promise<RoutingSettings>;
-    setRouting: (settings: RoutingSettings) => Promise<RoutingSettings>;
+    setRouting: (settings: RoutingWrite) => Promise<RoutingSettings>;
     getFirstmateModel: () => Promise<PiModelRefView | null>;
     setFirstmateModel: (model: PiModelRefView | null) => Promise<PiModelRefView | null>;
     getFirstmateAccount: () => Promise<string | null>;

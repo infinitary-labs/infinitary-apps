@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { panelQuotaSnapshot, type QuotaSnapshotView } from "./quota";
+import { panelQuotaSnapshot, type QuotaSnapshotView, restoredPins, withoutAdvisor } from "./quota";
 
 /**
  * A panel granted `quota.snapshot` is handed `PanelQuotaSnapshot` and
@@ -145,5 +145,28 @@ describe("panelQuotaSnapshot", () => {
 
   it("answers null before the first reading", () => {
     expect(panelQuotaSnapshot(null)).toBeNull();
+  });
+});
+
+// INA-4 review, advisor-write-isolation: a pin save must never carry the
+// Advisor pick it read earlier, or it could replay a stale Opus after Off.
+describe("a pin save", () => {
+  const routing = {
+    dynamicRouting: true as const,
+    pins: [{ provider: "claude", id: "a" }],
+    dormantPins: [{ provider: "grok", id: "g" }],
+    claudeAdvisor: "opus" as const,
+  };
+
+  it("leaves the Advisor pick out", () => {
+    expect(withoutAdvisor(routing)).not.toHaveProperty("claudeAdvisor");
+    expect(restoredPins(routing)).not.toHaveProperty("claudeAdvisor");
+  });
+
+  it("still puts saved pins back after the current ones", () => {
+    expect(restoredPins(routing).pins).toEqual([
+      { provider: "claude", id: "a" },
+      { provider: "grok", id: "g" },
+    ]);
   });
 });

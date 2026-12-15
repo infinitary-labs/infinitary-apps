@@ -11,6 +11,7 @@ import type { RoutingSettings } from "@shared/quota";
 import { reasoningWord } from "@shared/reasoning";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { advisorShown } from "./AdvisorControl";
 import { newModelNote } from "./levelDrops";
 import { ModelsSection } from "./ModelsSection";
 import { removeFromLevelOnly } from "./modelsWords";
@@ -652,6 +653,31 @@ describe("ModelsSection - the Advisor row", () => {
       withModel({ ...model("anthropic-claude", "Claude", "claude-sonnet-5-5"), slots: [] }),
     );
     expect(html).not.toContain(">Advisor<");
+  });
+
+  it("stays while Opus is saved, so Off is reachable with no Claude model in a level", () => {
+    const slots = withModel({
+      ...model("anthropic-claude", "Claude", "claude-sonnet-5-5"),
+      slots: [],
+    });
+    expect(render(slots, DECISIONS, { ...ROUTING, claudeAdvisor: "opus" })).toContain(">Advisor<");
+  });
+
+  it("shows on a view only once its home lists the change", () => {
+    const models = withModel(model("anthropic-claude", "Claude", "claude-sonnet-5-5")).models;
+    const view = {
+      role: "view" as const,
+      name: "Mac mini",
+      address: "192.168.1.30",
+      joinedAt: 0,
+      contact: "in-reach" as const,
+      readOnly: null,
+      heardAt: null,
+      caughtUp: 1,
+    };
+    expect(advisorShown(view, ROUTING, models)).toBe(false);
+    expect(advisorShown({ ...view, claudeAdvisor: true }, ROUTING, models)).toBe(true);
+    expect(advisorShown(null, ROUTING, models)).toBe(true);
   });
 
   it("is absent when no Claude model is in use", () => {

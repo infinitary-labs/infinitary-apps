@@ -498,6 +498,22 @@ export const routingSettingsSchema = z.object({
 });
 export type RoutingSettings = z.infer<typeof routingSettingsSchema>;
 
+/**
+ * What a routing save sends. Pins are absent in an Advisor save and
+ * `claudeAdvisor` is absent in a pin save, so each control writes only its
+ * own field and neither replays the other's snapshot (`claude-advisor.md`).
+ */
+export const routingWriteSchema = routingSettingsSchema.extend({
+  pins: routingSettingsSchema.shape.pins.optional(),
+});
+export type RoutingWrite = z.infer<typeof routingWriteSchema>;
+
+/** A pin save: the settings without the Advisor pick, which a pin save never writes. */
+export function withoutAdvisor(routing: RoutingSettings): RoutingSettings {
+  const { claudeAdvisor: _advisor, ...rest } = routing;
+  return rest;
+}
+
 /** The Advisor pick (Settings, Models): absent is off. */
 export type ClaudeAdvisor = NonNullable<RoutingSettings["claudeAdvisor"]>;
 
@@ -563,7 +579,7 @@ export function restoredPins(routing: RoutingSettings): RoutingSettings {
     ...new Map((routing.dormantPins ?? []).map((pin) => [servedModelKey(pin), pin])).values(),
   ];
   return {
-    ...routing,
+    ...withoutAdvisor(routing),
     pins: [...routing.pins, ...back.filter((pin) => !kept.has(servedModelKey(pin)))],
     dormantPins: [],
   };

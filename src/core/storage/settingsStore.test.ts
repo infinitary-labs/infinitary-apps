@@ -829,4 +829,19 @@ describe("SettingsStore Advisor pick", () => {
     settings.setRoutingSettings({ dynamicRouting: true, pins: [], claudeAdvisor: "off" });
     expect(settings.getRoutingSettings().claudeAdvisor).toBeUndefined();
   });
+
+  // INA-4 review, advisor-write-isolation: each control writes only its own field.
+  it("saves the pick without touching pins, and pins without touching the pick", () => {
+    const settings = new SettingsStore(openInMemoryDatabase());
+    const pin = { provider: "grok", id: "g" };
+    settings.setRoutingSettings({ dynamicRouting: true, pins: [pin] });
+
+    settings.setRoutingSettings({ dynamicRouting: true, claudeAdvisor: "opus" });
+    expect(settings.getRoutingSettings()).toMatchObject({ pins: [pin], claudeAdvisor: "opus" });
+
+    settings.setRoutingSettings({ dynamicRouting: true, claudeAdvisor: "off" });
+    settings.setRoutingSettings({ dynamicRouting: true, pins: [] });
+    expect(settings.getRoutingSettings().claudeAdvisor).toBeUndefined();
+    expect(settings.getRoutingSettings().pins).toEqual([]);
+  });
 });

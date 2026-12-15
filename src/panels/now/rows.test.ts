@@ -28,6 +28,7 @@ import {
   projectChipsOf,
   projectNameOf,
   rowStartOf,
+  rowStatusOf,
   rowsOf,
   rowTrailing,
   summaryOf,
@@ -87,6 +88,15 @@ it("distinguishes a start, a merge and a decision with a separate completion wai
     "Completion waits for FI3-3, FI3-4",
   );
   expect(dependencyLine(task())).toBeNull();
+  const step = task({
+    status: "open",
+    kind: "operation",
+    activity: null,
+    startPolicy: "on-request",
+    blockedBy,
+    requiredAction: { state: "blocked", cardId: "confirm", result: "Verify the account" },
+  });
+  expect(rowStatusOf(step)).toMatchObject({ mark: "queued", word: "queued" });
 });
 
 function project(overrides: Partial<PanelProject> = {}): PanelProject {

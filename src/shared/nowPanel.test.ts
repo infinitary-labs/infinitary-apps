@@ -64,7 +64,6 @@ describe("nowGroupOf", () => {
     });
     const rows = [blocked, ready, decision];
     expect(rows.map(nowGroupOf)).toEqual(["queued", "waiting", "waiting"]);
-    expect(taskStatusWord(blocked)).toBe("Queued");
     expect(workingCountsOf(rows).waiting).toBe(2);
     const [project] = presentProjects(
       [

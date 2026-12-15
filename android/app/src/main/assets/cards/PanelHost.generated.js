@@ -252577,6 +252577,27 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
       return void 0;
     };
   }
+  function nowGroupOf(task) {
+    if (task.answerNoteId || task.minimizedCardId) return "waiting";
+    if (task.requiredAction && (task.status === "open" || task.status === "active")) {
+      return task.requiredAction.state === "blocked" && !task.waitingCardId ? "queued" : "waiting";
+    }
+    if ((task.startAttempt?.phase === "preparing" || task.startAttempt?.phase === "checking" || task.status === "active" && task.activity === "starting") && task.status !== "done" && task.status !== "dropped" && !task.waitingCardId) {
+      return "queued";
+    }
+    switch (task.status) {
+      case "dropped":
+        return null;
+      case "done":
+        return task.kind === "work" || task.requiredAction ? "landed" : null;
+      case "active":
+        return task.waitingCardId ? "waiting" : task.backlogSince !== void 0 ? "backlog" : "working";
+      case "open":
+        if (task.waitingCardId) return "waiting";
+        if (task.firstmate === "handed") return "working";
+        return task.startPolicy === "on-request" ? "backlog" : "queued";
+    }
+  }
   function recordBarOf(task) {
     if (task.status === "done") return null;
     if (task.status === "dropped") {
@@ -252710,7 +252731,7 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
   function presentProjects(projects, tasks) {
     const counts = /* @__PURE__ */ new Map();
     for (const task of tasks) {
-      if (task.answerNoteId || task.waitingCardId || task.minimizedCardId || task.requiredAction && (task.status === "open" || task.status === "active")) {
+      if (nowGroupOf(task) === "waiting") {
         counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
       }
     }

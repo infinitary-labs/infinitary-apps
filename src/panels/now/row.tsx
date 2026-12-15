@@ -7,7 +7,6 @@ import {
   TaskStatusMark,
   taskPriorityLabelPart,
   taskStatusLabel,
-  taskStatusOf,
   useRestLabel,
 } from "@infinitary/ui";
 import {
@@ -27,6 +26,7 @@ import {
   isPinned,
   type NowGroup,
   type PanelGroup,
+  rowStatusOf,
   rowTrailing,
   wordOf,
 } from "./rows";
@@ -125,6 +125,7 @@ export const Row = memo(function Row({
     onPress: () => onPeek?.(null),
   });
   const word = wordOf(task);
+  const reading = rowStatusOf(task);
   const trailing = rowTrailing(task);
   const place = task.place ? ` · ${task.place.where}` : "";
   const dependency = dependencyLine(task);
@@ -136,7 +137,7 @@ export const Row = memo(function Row({
   const [closedParts = "", allParts = ""] = parts?.split("/") ?? [];
   const partsWords = parts ? ` · ${partsCountWords(Number(closedParts), Number(allParts))}` : "";
   const shutWords = shut ? ` · ${ROW_COLLAPSED_WORDS}` : "";
-  const label = `${task.key} · ${task.title} · ${projectName}${place} · ${taskStatusLabel(taskStatusOf(task))}${taskPriorityLabelPart(task)}${waiting}${partsWords}${shutWords}`;
+  const label = `${task.key} · ${task.title} · ${projectName}${place} · ${taskStatusLabel(reading)}${taskPriorityLabelPart(task)}${waiting}${partsWords}${shutWords}`;
   const row = (
     <button
       type="button"
@@ -168,7 +169,7 @@ export const Row = memo(function Row({
       onBlur={(event) => onBlurRow?.(event.currentTarget)}
     >
       <span data-now-dot="">
-        <TaskStatusMark reading={taskStatusOf(task)} nativeTitle={false} />
+        <TaskStatusMark reading={reading} nativeTitle={false} />
       </span>
       <span className="title" data-now-title="">
         <TaskPriorityMark task={task} />

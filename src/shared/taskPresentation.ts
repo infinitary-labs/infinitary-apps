@@ -181,10 +181,11 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
       task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : ""),
     );
   }
-  if (task.requiredAction && !task.answerNoteId && !task.waitingCardId)
-    return task.requiredAction.state === "blocked"
-      ? reading("queued", "Waiting for prerequisites")
-      : reading("waiting", "");
+  if (task.requiredAction)
+    return reading(
+      "waiting",
+      task.requiredAction.state === "blocked" ? "Waiting for prerequisites" : "",
+    );
   if (task.answerNoteId)
     return {
       ...reading(

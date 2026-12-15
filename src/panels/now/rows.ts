@@ -136,6 +136,14 @@ export function backlogOrder(a: PanelTaskRow, b: PanelTaskRow): number {
   );
 }
 
+/** A blocked step belongs to the queue in Tasks, not the record's personal action state. */
+export function rowStatusOf(task: PanelTaskRow) {
+  const reading = taskStatusOf(task);
+  return task.requiredAction?.state === "blocked" && nowGroupOf(task) === "queued"
+    ? { ...reading, mark: "queued" as const, word: NOW_GROUP_TITLES.queued }
+    : reading;
+}
+
 /** A filtered or crowded list can draw fewer arrows than a task has blockers. */
 export function dependencyLine(task: PanelTaskRow): string | null {
   if (!task.blockedBy.length) return null;

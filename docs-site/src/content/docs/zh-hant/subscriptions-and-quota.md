@@ -23,7 +23,7 @@ source:
   "#crew-speed":
     "5ecb43eed8fed359"
   "#advisor":
-    "738a197952cd0a56"
+    "5f11e9721759a694"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -245,6 +245,7 @@ Grok 的每則回覆都會說明處理時使用的速度，模型面板會顯示
 
 使用 Sonnet 或 Haiku 等較輕模型的 Claude 船員，可以在任務途中向 Opus 請教，再依建議繼續。
 在 **模型** 中把 **顧問** 設為 **Opus**；預設為 **關閉**，使用 Claude 模型時才會出現。
+已儲存 Opus 時，**顧問** 會持續顯示，即使不再使用 Claude 模型，你也能將它設為 **關閉**。
 此設定適用於變更後啟動的 Claude 船員。
 已在使用 Opus 或 Fable 的船員不受影響，因為沒有更強的模型可問；使用其他供應商模型的船員也不受影響。
 Opus 的建議會依 Opus 用量計入你的 Claude 方案。

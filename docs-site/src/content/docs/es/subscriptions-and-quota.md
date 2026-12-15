@@ -23,7 +23,7 @@ source:
   "#crew-speed":
     "5ecb43eed8fed359"
   "#advisor":
-    "738a197952cd0a56"
+    "5f11e9721759a694"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -245,6 +245,7 @@ Si la velocidad elegida no está disponible, la tarea usa **Standard** en el mis
 
 Los tripulantes de Claude con un modelo más ligero, como Sonnet o Haiku, pueden pedir consejo a Opus a mitad de una tarea y seguir con él.
 En **Modelos**, pon el **Asesor** en **Opus**; está **Desactivado** de forma predeterminada y aparece cuando se usa un modelo de Claude.
+Mientras Opus esté guardado, el **Asesor** sigue visible, así que puedes volver a ponerlo en **Desactivado** aunque ya no se use ningún modelo de Claude.
 El ajuste se aplica a los tripulantes de Claude que empiecen después de cambiarlo.
 Los que ya usan Opus o Fable no cambian, porque no tienen un modelo más fuerte al que preguntar, y tampoco los de otros proveedores.
 El consejo de Opus cuenta como uso de Opus en tu plan de Claude.

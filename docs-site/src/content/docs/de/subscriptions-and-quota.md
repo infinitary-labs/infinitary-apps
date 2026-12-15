@@ -23,7 +23,7 @@ source:
   "#crew-speed":
     "5ecb43eed8fed359"
   "#advisor":
-    "738a197952cd0a56"
+    "5f11e9721759a694"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -245,6 +245,7 @@ Ist das gewählte Tempo nicht verfügbar, nutzt die Aufgabe **Standard** auf dem
 
 Claude-Crewmitglieder mit einem leichteren Modell wie Sonnet oder Haiku können mitten in einer Aufgabe Opus um Rat fragen und dann damit weiterarbeiten.
 Stelle in **Modelle** den **Berater** auf **Opus**; er ist standardmäßig **Aus** und erscheint, sobald ein Claude-Modell genutzt wird.
+Solange Opus gespeichert ist, bleibt der **Berater** sichtbar, sodass du ihn wieder auf **Aus** stellen kannst, auch wenn kein Claude-Modell mehr genutzt wird.
 Die Einstellung gilt für Claude-Crewmitglieder, die nach der Änderung starten.
 Crewmitglieder, die bereits Opus oder Fable nutzen, sind nicht betroffen, da es kein stärkeres Modell zum Fragen gibt, ebenso wenig Crewmitglieder mit Modellen anderer Anbieter.
 Der Rat von Opus zählt als Opus-Nutzung in deinem Claude-Tarif.

@@ -23,7 +23,7 @@ source:
   "#crew-speed":
     "5ecb43eed8fed359"
   "#advisor":
-    "738a197952cd0a56"
+    "5f11e9721759a694"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -245,6 +245,7 @@ Quando a velocidade escolhida não está disponível, a tarefa usa **Standard** 
 
 Tripulantes Claude em um modelo mais leve, como Sonnet ou Haiku, podem pedir orientação ao Opus no meio de uma tarefa e seguir com ela.
 Em **Modelos**, defina o **Consultor** como **Opus**; ele vem **Desativado** por padrão e aparece quando um modelo do Claude está em uso.
+Enquanto o Opus estiver salvo, o **Consultor** continua visível, e você pode voltar para **Desativado** mesmo sem nenhum modelo do Claude em uso.
 O ajuste vale para os tripulantes Claude que começarem depois da mudança.
 Quem já usa Opus ou Fable não muda, pois não há um modelo mais forte a consultar, e o mesmo vale para modelos de outros provedores.
 A orientação do Opus conta como uso do Opus no seu plano do Claude.

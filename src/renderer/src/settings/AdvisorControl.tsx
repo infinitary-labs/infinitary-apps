@@ -28,8 +28,10 @@ export function advisorShown(
 
 /**
  * Whether Claude crewmates may ask Opus for guidance (Settings → Models): one
- * pick for every Claude crewmate, saved with the routing settings. Shown only
- * where a Claude model is in use, since no other crewmate has an advisor.
+ * pick for every Claude crewmate, saved with the routing settings. Shown
+ * where a Claude model is in use, since no other crewmate has an advisor, and
+ * while Opus is saved, so Off stays reachable after the last Claude model
+ * leaves its level or the catalog empties.
  */
 export function AdvisorControl({
   routing,

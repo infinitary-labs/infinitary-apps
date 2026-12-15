@@ -23,7 +23,7 @@ source:
   "#crew-speed":
     "5ecb43eed8fed359"
   "#advisor":
-    "738a197952cd0a56"
+    "5f11e9721759a694"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -246,6 +246,7 @@ Grok의 각 응답은 처리한 속도를 알려 주고, 모델 패널에는 지
 
 Sonnet이나 Haiku처럼 가벼운 모델을 쓰는 Claude 선원은 작업 중간에 Opus에게 조언을 구하고 그 조언대로 이어서 일할 수 있어요.
 **모델**에서 **어드바이저**를 **Opus**로 설정하세요. 기본값은 **끄기**이며, Claude 모델을 쓰고 있을 때 나타나요.
+Opus가 저장되어 있는 동안에는 **어드바이저**가 계속 보여서, Claude 모델을 더 이상 쓰지 않아도 **끄기**로 되돌릴 수 있어요.
 이 설정은 바꾼 뒤에 시작하는 Claude 선원에게 적용돼요.
 이미 Opus나 Fable을 쓰는 선원은 물어볼 더 강한 모델이 없어서 영향이 없고, 다른 제공업체 모델을 쓰는 선원도 마찬가지예요.
 Opus의 조언은 Claude 요금제에서 Opus 사용량으로 계산돼요.

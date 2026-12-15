@@ -23,7 +23,7 @@ source:
   "#crew-speed":
     "5ecb43eed8fed359"
   "#advisor":
-    "738a197952cd0a56"
+    "5f11e9721759a694"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -245,6 +245,7 @@ Quand la vitesse choisie n’est pas disponible, la tâche utilise **Standard** 
 
 Les équipiers Claude sur un modèle plus léger, comme Sonnet ou Haiku, peuvent demander conseil à Opus en cours de tâche, puis continuer avec ses conseils.
 Dans **Modèles**, réglez **Conseiller** sur **Opus** ; il est **Désactivé** par défaut et apparaît dès qu’un modèle Claude est utilisé.
+Tant qu’Opus est enregistré, **Conseiller** reste visible : vous pouvez le remettre sur **Désactivé** même quand aucun modèle Claude n’est utilisé.
 Le réglage s’applique aux équipiers Claude qui démarrent après le changement.
 Ceux qui sont déjà sur Opus ou Fable ne sont pas concernés, faute de modèle plus fort à consulter, tout comme ceux d’autres fournisseurs.
 Le conseil d’Opus compte comme de l’usage d’Opus sur votre forfait Claude.

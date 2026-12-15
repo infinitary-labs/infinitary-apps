@@ -192,6 +192,7 @@ When the chosen speed is unavailable, the task uses **Standard** on the same mod
 
 Claude crewmates on a lighter model, such as Sonnet or Haiku, can ask Opus for guidance partway through a task and then carry on with its advice.
 In **Models**, set **Advisor** to **Opus**; it is **Off** by default, and appears once a Claude model is in use.
+While Opus is saved, **Advisor** stays visible, so you can turn it **Off** even after no Claude model is in use.
 The setting applies to Claude crewmates that start after you change it.
 Crewmates already on Opus or Fable are unaffected, since they have no stronger model to ask, and so are crewmates on other providers' models.
 Opus's advice counts as Opus usage on your Claude plan.

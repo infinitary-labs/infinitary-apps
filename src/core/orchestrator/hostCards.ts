@@ -711,7 +711,7 @@ export function forgeSignInCard(
     title: forgeSignInTitle(name, reauth),
     meta: account === undefined ? name : `${name} · ${account}`,
     body: reauth
-      ? `<p>${account !== undefined ? `${forgeRefusedText(name)} This is the account ${account}.` : cli ? forgeCliRefusedText(name) : forgeRefusedText(name)}${waiting}</p><p>${LOCAL_PROJECTS_UNAFFECTED}</p>`
+      ? `<p>${cli ? forgeCliRefusedText(name) : forgeRefusedText(name)}${waiting}</p><p>${LOCAL_PROJECTS_UNAFFECTED}</p>`
       : `<p>A task for a project on ${name} is waiting for your sign-in.${waiting}</p><p>Once you sign in, your first mate will retry starting the task. ${LOCAL_PROJECTS_UNAFFECTED}</p>`,
 
     actions: [

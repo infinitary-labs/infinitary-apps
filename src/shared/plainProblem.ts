@@ -31,6 +31,7 @@ import { englishOf, type SaidPart, saidPart } from "./i18n/said.ts";
 export const CLONE_ACCOUNT_NOTE = /Infinitary tried as the account (\S+) on \S+\./;
 
 /** The line a clone's refusal ends with, the one `CLONE_ACCOUNT_NOTE` reads back. */
+// i18n-exempt: a line in a clone's error text that `plainProblem` words from the catalog, never shown as it is
 export const cloneAccountNote = (login: string, host: string): string =>
   `Infinitary tried as the account ${login} on ${host}.`;
 

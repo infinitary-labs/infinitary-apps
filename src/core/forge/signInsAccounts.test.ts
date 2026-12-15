@@ -191,7 +191,7 @@ describe("adding another account", () => {
     await signIns.signIn("github.com");
     const view = await settled(pushed, (next) => next.ended?.already !== undefined);
     expect(view.ended).toMatchObject({ end: "failed", already: "home-account" });
-    expect(store.read("github.com")?.login).toBe("work-account");
+    expect(store.read("github.com")).toMatchObject({ login: "work-account" });
   });
 
   it("does not report the host as signed out when the promoted account keeps it signed in", async () => {

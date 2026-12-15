@@ -177,9 +177,13 @@ describe("who asked for a card", () => {
   });
 
   it("in a frame: at the front only while that frame holds the window's focus", async () => {
-    const frame = {} as HTMLIFrameElement;
+    const frame = { name: "reading-frame" } as HTMLIFrameElement;
     const focus = { activeElement: null as unknown };
+    let chromiumFocus = "";
     vi.stubGlobal("document", focus);
+    vi.stubGlobal("window", {
+      infinitary: { plugins: { focusedFrame: async () => chromiumFocus } },
+    });
     vi.stubGlobal("requestAnimationFrame", (step: () => void) => queueMicrotask(step));
     const act = framePanelCardAction("reading", () => frame);
     emitPanelCard("reading", { id: "first", view: "reader", title: "First" }, true);
@@ -188,6 +192,7 @@ describe("who asked for a card", () => {
     );
     expect(shown()?.panelCard?.id).toBe("first");
     focus.activeElement = frame;
+    chromiumFocus = frame.name;
     await act("cards.emit", { id: "click", view: "reader", title: "y" });
     expect(shown()?.panelCard?.id).toBe("click");
     await expect(act("cards.open", undefined)).resolves.toHaveLength(3);

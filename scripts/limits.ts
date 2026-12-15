@@ -1023,6 +1023,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "bounds the open-external request a window may send; a thread keeps a longer address as words to select and copy",
     ),
   },
+  "src/shared/localPaths.ts": {
+    LOCAL_PATH_MAX: outside("1,024 bytes, macOS's PATH_MAX; a longer path in words stays words to select and copy"),
+    LOCAL_PATHS_ASKED_MAX: physical(
+      "bounds the existence ask a window may send; paths past the first 200 candidates stay words",
+    ),
+  },
   "src/shared/cardNotes.ts": {
     NOTE_LINE_POINTS_MAX: physical("a longer line is thinned evenly as it is drawn; its start and end are kept"),
     NOTE_PLACE_LINES_MAX: physical("refused as an invalid note; the window writes one line to a note"),
@@ -1462,6 +1468,9 @@ export const BASELINE: Record<string, Record<string, string>> = {
   },
   "src/shared/wordingMarks.ts": {
     WORDING_MARKS_MIN_SHARED: "both wordings show whole and unmarked side by side; the captain reads them as written",
+  },
+  "src/shared/localPaths.ts": {
+    SPACES_PER_PATH_MAX: "a path in words with more than 8 spaces stays words; select and copy it",
   },
 };
 

@@ -88,7 +88,7 @@ test("a path the host says exists links where the words write it, and its press 
     folder: `Pictures are in ${EVIDENCE}.`,
     report: `Read ${REPORT}, then INF-12.`,
     key: "INF-12",
-    address: `https://example.com${EVIDENCE}`,
+    address: "https://example.com/Users/sam/Library/Application",
   });
 
   await inFrame("paths-card", () =>

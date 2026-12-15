@@ -31,7 +31,7 @@ source:
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
-    "385e226415cbfc72"
+    "fcb4d39dc7c19996"
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#critique-a-plan":

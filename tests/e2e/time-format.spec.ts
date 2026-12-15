@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { Scheduler } from "../../src/core/orchestrator/scheduler";
+import { openDatabase } from "../../src/core/storage/db";
+import { ScheduleStore } from "../../src/core/storage/scheduleStore";
 import { scratchDir } from "../helpers/scratchDirs";
+import { panelBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { heroShot } from "./pictures";
 import { settingsSection } from "./settings";
@@ -124,4 +128,48 @@ test("a time field reads back the times its own language writes", async () => {
   await focusOn(sheet.locator("#automation-name"));
   await expect(time).toHaveValue("오후 2:05");
   await expect(time).not.toHaveAttribute("aria-invalid", "true");
+});
+
+// The captain's ask: every time in the panels on the 24-hour clock. The choice is made
+// on the Appearance row, as a person makes it, so the frame's mount takes the window's
+// clock before the main process has saved it.
+test("the Appearance row's choice writes the Automation panel's next run", async () => {
+  const userDataDir = scratchDir("infinitary-time-format-panel-");
+  const db = openDatabase(userDataDir);
+  const scheduler = new Scheduler({
+    store: new ScheduleStore(db),
+    notify: () => null,
+    broadcastEvent: () => {},
+  });
+  const at = new Date();
+  at.setUTCDate(at.getUTCDate() + 5);
+  at.setUTCHours(14, 5, 0, 0);
+  scheduler.create({ kind: "once", at: at.getTime() }, "Audit the dependencies.", true, "Audit");
+  db.close();
+  launched = await launchApp({ userDataDir, env: { TZ: "UTC" } });
+  const { page } = launched;
+  const panel = page.locator('[data-side-panel="automation"]');
+  await expect(panel).toBeAttached({ timeout: 30_000 });
+  await panel.getByRole("button", { name: /^Expand / }).click();
+  const body = panelBody(page, "automation").locator("body");
+
+  const pick = async (label: "24-hour" | "12-hour") => {
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("tab", { name: "Appearance", exact: true }).click();
+    const choice = page
+      .getByRole("radiogroup", { name: "Time format", exact: true })
+      .getByRole("radio", { name: label, exact: true });
+    await choice.check();
+    await expect(choice).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeVisible();
+  };
+
+  await pick("12-hour");
+  await expect(body).toContainText(/2:05\s?PM/i);
+  await pick("24-hour");
+  await expect(body).toContainText("14:05");
+  await expect(body).not.toContainText(/PM/i);
+  await pick("12-hour");
+  await expect(body).toContainText(/2:05\s?PM/i);
 });

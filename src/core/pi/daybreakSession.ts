@@ -1,6 +1,7 @@
+import type { SettingsManager } from "@earendil-works/pi-coding-agent";
 import { type DaybreakRequestFailure, daybreakRequestFailureSchema } from "@shared/daybreak";
 import { DaybreakBlocked, daybreakFailureText } from "@shared/daybreakWords";
-import type { SessionEvent } from "../session/session";
+import type { ModelSession, SessionEvent } from "../session/session";
 
 /** One operation stops, not every session using the same account runtime. */
 export class DaybreakSession {
@@ -52,4 +53,17 @@ export class DaybreakSession {
     const failure = this.failure;
     if (failure) throw new DaybreakBlocked(failure);
   }
+}
+
+export function watchDaybreak(
+  session: ModelSession,
+  settings: SettingsManager,
+  daybreak: DaybreakSession,
+): ModelSession {
+  const detach = daybreak.onFailure(() => {
+    settings.setRetryEnabled(false);
+    settings.setCompactionEnabled(false);
+  });
+  void session.closed().then(detach, detach);
+  return session;
 }

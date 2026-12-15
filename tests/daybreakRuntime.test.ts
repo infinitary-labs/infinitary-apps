@@ -188,7 +188,7 @@ describe("Daybreak through the production Codex adapter", () => {
     if (!exposed) throw new Error("The operation must retain its failed request.");
     exposed.model.id = "changed-by-reader";
     expect(restored.failure).toEqual(observed.daybreak.failure);
-    const reopened = observeRequests(runtime, restored);
+    const reopened = observeRequests(runtime, undefined, restored);
     expect(() => reopened.runtime.completeSimple(model, context, { transport: "sse" })).toThrow(
       DaybreakBlocked,
     );

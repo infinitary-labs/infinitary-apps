@@ -76,7 +76,7 @@ export { PI_CONTROL_PROFILE } from "./controlProfile";
 import type { DaybreakRequestFailure } from "@shared/daybreak";
 import { DaybreakBlocked, daybreakFailureText } from "@shared/daybreakWords";
 import { createEventBashTool, type EventBashInput } from "./bashTool";
-import { DaybreakSession } from "./daybreakSession";
+import { DaybreakSession, watchDaybreak } from "./daybreakSession";
 import {
   cutShortTurn,
   eventType,
@@ -290,19 +290,6 @@ const PI_PICTURE_NOTE = /^\[Image\b.*\]$/;
 // i18n-exempt: a turn's failure text; a person reads the catalog's conversation-full line for it (`crewProblem`)
 export const PAST_WINDOW_TEXT =
   "This conversation and its next message do not fit the model's context window, even after shortening it, so the request was not sent.";
-
-function watchDaybreak(
-  session: ModelSession,
-  settings: SettingsManager,
-  daybreak: DaybreakSession,
-): ModelSession {
-  const detach = daybreak.onFailure(() => {
-    settings.setRetryEnabled(false);
-    settings.setCompactionEnabled(false);
-  });
-  void session.closed().then(detach, detach);
-  return session;
-}
 
 class PiOneShotSession implements ModelSession {
   readonly controlProfile = PI_CONTROL_PROFILE;
@@ -1334,7 +1321,7 @@ async function openOneShot(
   );
   await resourceLoader.reload();
 
-  const observed = observeRequests(runtime, daybreak);
+  const observed = observeRequests(runtime, undefined, daybreak);
   const { session } = await createAgentSession({
     cwd: spec.cwd,
     agentDir: deps.agentDir,

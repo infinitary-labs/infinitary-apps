@@ -271,6 +271,13 @@ export type SessionSpec = {
    */
   providerSearch?: false | (() => boolean | Promise<boolean>);
   /**
+   * The Advisor pick (Settings, Models), read as a Claude crewmate's client
+   * starts: "opus" gives its session settings `advisorModel` unless the
+   * crewmate is on Opus or Fable (`claudeAdvisorSettings`). Absent is off.
+   * A computer that runs work is sent the pick at open (`claude-advisor.md`).
+   */
+  advisor?: () => import("@shared/quota").ClaudeAdvisor;
+  /**
    * A one-shot Claude session that searches for the app (docs/web-search.md,
    * "Claude for other crewmates"): its only tool is the client's WebSearch,
    * and each search's output is handed to `onResult`.

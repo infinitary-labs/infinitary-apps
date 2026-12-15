@@ -282,6 +282,13 @@ export const placedSpecSchema = z.object({
    */
   providerSearch: z.union([z.literal(false), z.literal("ask")]).optional(),
   /**
+   * The Advisor pick as the home read it when the conversation opened
+   * (`claude-advisor.md`): a Claude crewmate's session settings get
+   * `advisorModel` "opus". The home sends it only to a computer that lists
+   * `claude-advisor`; an older computer opens with no advisor.
+   */
+  advisor: z.literal("opus").optional(),
+  /**
    * The bridged app tools among `tools` reach the crewmate as task commands
    * in its shell there, and the model is served only the rest
    * (docs/axi-commands.md, "The switch"). The home sends it only to a

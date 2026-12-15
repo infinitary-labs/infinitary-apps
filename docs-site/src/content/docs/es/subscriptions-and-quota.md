@@ -22,6 +22,8 @@ source:
     "b1f2cf4c64080fe7"
   "#crew-speed":
     "5ecb43eed8fed359"
+  "#advisor":
+    "738a197952cd0a56"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -238,6 +240,14 @@ El trabajo de la tripulación y los resúmenes de sus conversaciones usan esa el
 
 Cada respuesta de Grok indica la velocidad con la que se sirvió, y el panel del modelo dice qué velocidad sirvió Grok por última vez en el último día.
 Si la velocidad elegida no está disponible, la tarea usa **Standard** en el mismo modelo y cuenta, y explica el motivo en su Actividad.
+
+## Asesor {#advisor}
+
+Los tripulantes de Claude con un modelo más ligero, como Sonnet o Haiku, pueden pedir consejo a Opus a mitad de una tarea y seguir con él.
+En **Modelos**, pon el **Asesor** en **Opus**; está **Desactivado** de forma predeterminada y aparece cuando se usa un modelo de Claude.
+El ajuste se aplica a los tripulantes de Claude que empiecen después de cambiarlo.
+Los que ya usan Opus o Fable no cambian, porque no tienen un modelo más fuerte al que preguntar, y tampoco los de otros proveedores.
+El consejo de Opus cuenta como uso de Opus en tu plan de Claude.
 
 ## Cuando se agota una asignación {#when-an-allowance-runs-out}
 

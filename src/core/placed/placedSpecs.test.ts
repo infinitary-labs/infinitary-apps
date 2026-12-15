@@ -316,3 +316,41 @@ it("carries the policy's skill switches, and asks an older computer for no perso
   expect(unset.personalResources).toBe(true);
   expect(unset).not.toHaveProperty("noRepositorySkills");
 });
+
+// The Advisor pick (`claude-advisor.md`): a computer that lists the change is
+// sent "opus" for a Claude crewmate whose pick is Opus, and an older computer,
+// an Off pick or a crewmate with no pick is sent no advisor at all.
+it("sends the Advisor pick only to a computer that lists the change, and only when it is Opus", () => {
+  const held = (advisor?: "off" | "opus") =>
+    ({
+      binding: { backend: "claude", runtime: {} },
+      model: { provider: "anthropic-claude", id: "claude-sonnet-5-5" },
+      thinking: { level: "medium" },
+      instructions: { base: "Fix the footer." },
+      tools: [{ name: "report" }],
+      shape: { turns: "rolling", record: {} },
+      ...(advisor ? { advisor: () => advisor } : {}),
+    }) as unknown as HeldSpec;
+  const there = (changes: readonly string[]) => ({
+    deviceId: "mac",
+    resume: undefined,
+    speed: false,
+    roster: { browsers: false },
+    takes: {
+      takesStops: () => false,
+      takesKeeps: () => undefined,
+      takesIntegrations: () => false,
+      takesFiles: () => false,
+      takesSecrets: () => false,
+      takesSecretUses: () => false,
+      takesSecretAsks: () => false,
+      takesSecretBrings: () => false,
+      listsChange: (_machine: string, change: string) => changes.includes(change),
+    } satisfies OpenTakes,
+    project: null,
+  });
+  expect(askedSpec("claude", held("opus"), there(["claude-advisor"])).advisor).toBe("opus");
+  expect(askedSpec("claude", held("opus"), there([])).advisor).toBeUndefined();
+  expect(askedSpec("claude", held("off"), there(["claude-advisor"])).advisor).toBeUndefined();
+  expect(askedSpec("claude", held(), there(["claude-advisor"])).advisor).toBeUndefined();
+});

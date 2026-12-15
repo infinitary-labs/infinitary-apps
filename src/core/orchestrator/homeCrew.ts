@@ -332,6 +332,7 @@ export function startHomeCrew({
       copies: () => homeHooks.copies(),
     },
     ...(webSearch ? { webSearch } : {}),
+    advisor: () => settings.getRoutingSettings().claudeAdvisor ?? "off",
     ...(images ? { images } : {}),
     personalVersion: async (plugins) => (await homePersonalSet.current(plugins)).version,
     runbooks,

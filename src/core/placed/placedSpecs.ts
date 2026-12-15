@@ -27,6 +27,8 @@ export const POLICY_SKILL_SWITCHES = contractChange("policy-skill-switches");
 const REASONING_ABOVE_XHIGH = contractChange("reasoning-max");
 /** A computer that serves the routed `web_search` and takes `providerSearch` (`web-search-list.md`). */
 const WEB_SEARCH_LIST = contractChange("web-search-list");
+/** A computer that opens a Claude crewmate with the Advisor pick (`claude-advisor.md`). */
+const CLAUDE_ADVISOR = contractChange("claude-advisor");
 
 const BROWSER_POLICY = contractChange("task-browser-policy");
 /** A computer that builds an unsafe data reader's fence (`fenced-reader.md`). */
@@ -253,6 +255,9 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     ...(spec.appCommands ? { appCommands: true } : {}),
     ...(spec.providerSearch !== undefined && takes.listsChange(deviceId, WEB_SEARCH_LIST)
       ? { providerSearch: placedProviderSearch(spec.providerSearch) }
+      : {}),
+    ...(spec.advisor?.() === "opus" && takes.listsChange(deviceId, CLAUDE_ADVISOR)
+      ? { advisor: "opus" as const }
       : {}),
     ...(spec.load ? { load: true } : {}),
     ...(spec.stops && takes.takesStops(deviceId) ? { stops: true } : {}),

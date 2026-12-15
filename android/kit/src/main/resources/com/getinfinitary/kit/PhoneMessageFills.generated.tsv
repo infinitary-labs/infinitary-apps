@@ -4534,6 +4534,10 @@ settingsAddRepositoryLabel	project
 settingsAddRepositoryNew		
 settingsAddRepositoryNext	key,project	
 settingsAddRepositoryTitle		
+settingsAdvisorHint		
+settingsAdvisorLabel		
+settingsAdvisorOff		
+settingsAdvisorOpus		
 settingsAppearanceCardFull		
 settingsAppearanceCardMaximized		
 settingsAppearanceCardSize		

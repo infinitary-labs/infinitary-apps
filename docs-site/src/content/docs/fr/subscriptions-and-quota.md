@@ -22,6 +22,8 @@ source:
     "b1f2cf4c64080fe7"
   "#crew-speed":
     "5ecb43eed8fed359"
+  "#advisor":
+    "738a197952cd0a56"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -238,6 +240,14 @@ Le travail de l’équipage et les résumés de ses conversations suivent ce cho
 
 Chaque réponse de Grok indique la vitesse à laquelle elle a été servie, et le panneau du modèle indique la vitesse que Grok a servie en dernier au cours de la dernière journée.
 Quand la vitesse choisie n’est pas disponible, la tâche utilise **Standard** sur le même modèle et le même compte, et en explique la raison dans son Activité.
+
+## Conseiller {#advisor}
+
+Les équipiers Claude sur un modèle plus léger, comme Sonnet ou Haiku, peuvent demander conseil à Opus en cours de tâche, puis continuer avec ses conseils.
+Dans **Modèles**, réglez **Conseiller** sur **Opus** ; il est **Désactivé** par défaut et apparaît dès qu’un modèle Claude est utilisé.
+Le réglage s’applique aux équipiers Claude qui démarrent après le changement.
+Ceux qui sont déjà sur Opus ou Fable ne sont pas concernés, faute de modèle plus fort à consulter, tout comme ceux d’autres fournisseurs.
+Le conseil d’Opus compte comme de l’usage d’Opus sur votre forfait Claude.
 
 ## Quand une allocation est épuisée {#when-an-allowance-runs-out}
 

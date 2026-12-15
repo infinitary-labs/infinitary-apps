@@ -10,12 +10,18 @@ import { crewWebSearch } from "./crewWebSearch";
  * docs/web-search.md) and pictures (`crewImages`, docs/image-generation.md).
  */
 export function crewHostedTools(
-  options: Pick<CrewSupervisorOptions, "webSearch" | "images" | "machines">,
+  options: Pick<CrewSupervisorOptions, "webSearch" | "images" | "machines" | "advisor">,
   taskId: string,
   crewmate: CrewmateSpec,
   binding: SessionBinding,
-): ReturnType<typeof crewWebSearch> & ReturnType<typeof crewImages> {
+): ReturnType<typeof crewWebSearch> &
+  ReturnType<typeof crewImages> &
+  Pick<CrewmateSpec, "advisor"> {
   return {
+    // Only a Claude crewmate has the client's advisor; a reader has no use for it.
+    ...(binding.backend === "claude" && !crewmate.fenced && options.advisor
+      ? { advisor: options.advisor }
+      : {}),
     ...crewWebSearch(options, taskId, crewmate, binding),
     ...crewImages(options, taskId, crewmate, binding),
   };

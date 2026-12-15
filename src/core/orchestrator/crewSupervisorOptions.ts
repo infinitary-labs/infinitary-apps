@@ -439,6 +439,8 @@ export type CrewSupervisorOptions = {
   };
   /** The app's routed web search, from the Web search list (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
+  /** The Advisor pick (Settings, Models), read as a Claude crewmate's client starts (`claude-advisor.md`). */
+  advisor?: () => import("@shared/quota").ClaudeAdvisor;
   /** The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md). */
   images?: import("../image/homeImages").HomeImages;
   /**

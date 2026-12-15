@@ -818,6 +818,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         stderr: (data) => this.note((costReports?.redact(data) ?? data).trimEnd()),
         exit,
         ...(access ? { access } : {}),
+        ...(this.spec.advisor ? { advisor: this.spec.advisor() } : {}),
         mode: requested,
         ...(approval.autoReview ? { autoReview: approval.autoReview } : {}),
         attachment: {

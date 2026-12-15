@@ -22,6 +22,8 @@ source:
     "b1f2cf4c64080fe7"
   "#crew-speed":
     "5ecb43eed8fed359"
+  "#advisor":
+    "738a197952cd0a56"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -238,6 +240,14 @@ Công việc của thủy thủ đoàn và phần tóm tắt cuộc trò chuyệ
 
 Mỗi câu trả lời của Grok cho biết tốc độ đã phục vụ, và bảng của mô hình cho biết tốc độ Grok phục vụ gần nhất trong một ngày qua.
 Khi tốc độ đã chọn không có sẵn, nhiệm vụ dùng **Standard** trên cùng mô hình và tài khoản, và giải thích lý do trong Hoạt động của nó.
+
+## Cố vấn {#advisor}
+
+Thành viên Claude dùng mô hình nhẹ hơn như Sonnet hoặc Haiku có thể hỏi Opus giữa chừng một tác vụ rồi làm tiếp theo lời khuyên.
+Trong **Mô hình**, đặt **Cố vấn** thành **Opus**; mặc định là **Tắt** và nó hiện ra khi có mô hình Claude đang dùng.
+Cài đặt áp dụng cho thành viên Claude bắt đầu sau khi bạn đổi.
+Thành viên đã dùng Opus hoặc Fable không bị ảnh hưởng vì không có mô hình mạnh hơn để hỏi, thành viên dùng mô hình của nhà cung cấp khác cũng vậy.
+Lời khuyên của Opus được tính là mức dùng Opus trong gói Claude của bạn.
 
 ## Khi một hạn mức hết {#when-an-allowance-runs-out}
 

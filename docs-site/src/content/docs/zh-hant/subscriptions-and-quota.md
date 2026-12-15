@@ -22,6 +22,8 @@ source:
     "b1f2cf4c64080fe7"
   "#crew-speed":
     "5ecb43eed8fed359"
+  "#advisor":
+    "738a197952cd0a56"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -238,6 +240,14 @@ Codex 和 Grok 模型可以讓船員以較高的花費更快地工作。
 
 Grok 的每則回覆都會說明處理時使用的速度，模型面板會顯示過去一天內 Grok 最近一次處理的速度。
 所選速度無法使用時，任務會在同一模型和帳號上使用 **Standard**，並在活動中說明原因。
+
+## 顧問 {#advisor}
+
+使用 Sonnet 或 Haiku 等較輕模型的 Claude 船員，可以在任務途中向 Opus 請教，再依建議繼續。
+在 **模型** 中把 **顧問** 設為 **Opus**；預設為 **關閉**，使用 Claude 模型時才會出現。
+此設定適用於變更後啟動的 Claude 船員。
+已在使用 Opus 或 Fable 的船員不受影響，因為沒有更強的模型可問；使用其他供應商模型的船員也不受影響。
+Opus 的建議會依 Opus 用量計入你的 Claude 方案。
 
 ## 額度用完時 {#when-an-allowance-runs-out}
 

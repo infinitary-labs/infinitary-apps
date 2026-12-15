@@ -76,6 +76,8 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    * (`disableRepositorySkills`): none are listed, and its prompt says so.
    */
   noRepositorySkills?: true;
+  /** The Advisor pick, read as a Claude crewmate's client starts (`SessionSpec.advisor`). */
+  advisor?: () => import("@shared/quota").ClaudeAdvisor;
   /** The branch work goes into, when named; the prompt names it instead of the default branch. */
   workBranch?: string;
   /** `workBranch` is the task's own, not the project's working branch. */
@@ -500,6 +502,7 @@ function servedCrewmateSpec(
     builtins: "coding",
     ...(spec.fenced ? { fenced: true as const } : {}),
     ...(spec.providerSearch !== undefined ? { providerSearch: spec.providerSearch } : {}),
+    ...(spec.advisor ? { advisor: spec.advisor } : {}),
     ...(spec.noRepositorySkills ? { noRepositorySkills: true as const } : {}),
     tools,
     ...(split ? { appCommands: split.commands } : {}),

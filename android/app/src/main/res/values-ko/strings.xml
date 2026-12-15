@@ -4922,6 +4922,10 @@
     <string name="settingsAddRepositoryNew">새 저장소</string>
     <string name="settingsAddRepositoryNext">여기서 추가한 저장소는 %2$s에 들어가고, 그 작업은 작업 키 %1$s를 써요.</string>
     <string name="settingsAddRepositoryTitle">저장소 추가</string>
+    <string name="settingsAdvisorHint">Sonnet이나 Haiku를 쓰는 Claude 크루는 작업 중간에 Opus에게 조언을 구할 수 있습니다. 조언은 Opus 사용량으로 청구됩니다. 이미 Opus나 Fable을 쓰는 크루는 영향을 받지 않습니다.</string>
+    <string name="settingsAdvisorLabel">어드바이저</string>
+    <string name="settingsAdvisorOff">끄기</string>
+    <string name="settingsAdvisorOpus">Opus</string>
     <string name="settingsAppearanceCardFull">전체</string>
     <string name="settingsAppearanceCardMaximized">최대화</string>
     <string name="settingsAppearanceCardSize">기본 카드 크기</string>

@@ -39,6 +39,7 @@ const SET: { [K in keyof SessionSpec]?: Partial<HeldSpec> } = {
   thinking: { thinking: { level: "high", quick: true } },
   instructions: { instructions: { base: "Fix the footer and its test." } },
   fenced: { fenced: true },
+  advisor: { advisor: () => "opus" },
   providerSearch: { providerSearch: false },
   personalResources: { personalResources: true },
   noClaudePluginSkills: { noClaudePluginSkills: true },

@@ -937,6 +937,7 @@ export class SessionHost {
         ...(spec.fenced ? { fenced: true as const } : {}),
         tools,
         ...(hosted.providerSearch !== undefined ? { providerSearch: hosted.providerSearch } : {}),
+        ...(spec.advisor === "opus" && !spec.fenced ? { advisor: () => "opus" as const } : {}),
         ...(commitName
           ? { shell: withCommitName(baseShell, commitName) }
           : baseShell

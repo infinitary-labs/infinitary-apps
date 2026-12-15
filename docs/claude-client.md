@@ -419,6 +419,13 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The same file runs `pnpm score:kinds --provider anthropic-claude` on that boxed client.
   The session contract's shared suite (`tests/helpers/sessionContract.ts`) runs the question's cases on Claude twice, scripted (`claudeSession.contract.test.ts`) and on the same boxed client (`claudeSession.contract.integration.test.ts`), and on real Pi against the same stub API (`pi/piSession.contract.test.ts`), with identical assertions.
 
+## A crewmate's advisor
+
+The Advisor pick in Settings → Models (`claudeAdvisor` on the routing settings, Off or Opus) reaches a Claude crewmate as `advisorModel: "opus"` in the flag settings of its coding session (`claudeAdvisorSettings`, `claudeSessionOptions.ts`), read as each session's client starts.
+The app uses the setting and never the client's `--advisor` flag or `CLAUDE_CODE_ENABLE_EXPERIMENTAL_ADVISOR_TOOL`: the flag makes a non-interactive client exit with an error when the advisor is unusable, where the setting is skipped, and the switch bypasses the client's check that the advisor is at least as strong as the crewmate.
+A session asking for an Opus or Fable model gets no advisor, and a one-shot or first-mate session never does.
+A computer that runs work gets the pick in its open order (`advisor` on the placed spec, sent only to a computer that lists the `claude-advisor` contract change), the home reads the pick when the conversation opens, and the computer applies that value at each client start; an older computer opens its Claude crewmates with no advisor.
+
 ## The prompt cache's lifetime
 
 The client marks a conversation's prompt cache for one hour on a subscription within its plan's usage, and for five minutes otherwise, such as with `FORCE_PROMPT_CACHING_5M` or past the plan's usage; each read or write starts that lifetime again from when its request began.

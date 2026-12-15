@@ -65586,6 +65586,13 @@
                 "id"
               ]
             }
+          },
+          "claudeAdvisor": {
+            "type": "string",
+            "enum": [
+              "off",
+              "opus"
+            ]
           }
         },
         "required": [
@@ -65641,6 +65648,13 @@
                     "id"
                   ]
                 }
+              },
+              "claudeAdvisor": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "opus"
+                ]
               }
             },
             "required": [
@@ -65694,6 +65708,13 @@
                 "id"
               ]
             }
+          },
+          "claudeAdvisor": {
+            "type": "string",
+            "enum": [
+              "off",
+              "opus"
+            ]
           }
         },
         "required": [
@@ -183324,6 +183345,10 @@
                           "const": "ask"
                         }
                       ]
+                    },
+                    "advisor": {
+                      "type": "string",
+                      "const": "opus"
                     },
                     "appCommands": {
                       "type": "boolean"

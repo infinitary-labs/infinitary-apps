@@ -621,3 +621,41 @@ describe("ModelsSection - muted provider display", () => {
     expect(pinned).toContain('<span class="fm-models-chip-label"> ✱</span>');
   });
 });
+
+// SCR-62: the Advisor pick is for Claude crewmates, so its row shows only
+// while a Claude model is in use, and shows the saved pick.
+describe("ModelsSection - the Advisor row", () => {
+  const model = (provider: string, providerLabel: string, id: string) => ({
+    provider,
+    providerLabel,
+    id,
+    label: id,
+    slots: ["medium" as const],
+  });
+  const withModel = (...models: ModelSlotsView["models"]): ModelSlotsView => ({
+    models,
+    byName: [],
+    usingDefaults: false,
+  });
+
+  it("shows Off by default and the saved Opus pick, beside a Claude model", () => {
+    const slots = withModel(model("anthropic-claude", "Claude", "claude-sonnet-5-5"));
+    const off = render(slots);
+    expect(off).toContain(">Advisor<");
+    expect(off).toMatch(/<option value="off" selected="">Off<\/option>/);
+    const opus = render(slots, DECISIONS, { ...ROUTING, claudeAdvisor: "opus" });
+    expect(opus).toMatch(/<option value="opus" selected="">Opus<\/option>/);
+  });
+
+  it("is absent when every Claude model is in no level", () => {
+    const html = render(
+      withModel({ ...model("anthropic-claude", "Claude", "claude-sonnet-5-5"), slots: [] }),
+    );
+    expect(html).not.toContain(">Advisor<");
+  });
+
+  it("is absent when no Claude model is in use", () => {
+    const html = render(withModel(model("openai-codex", "Codex", "gpt-5.6-sol")));
+    expect(html).not.toContain(">Advisor<");
+  });
+});

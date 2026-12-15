@@ -92,6 +92,7 @@ export const PLACED_SPEC_FIELDS = {
   builtins: { home: "the home refuses any but the coding set before it sends (`refuseUnheld`)" },
   fenced: { carries: ["fenced"] },
   providerSearch: { carries: ["providerSearch"] },
+  advisor: { carries: ["advisor"] },
   clientSearch: {
     home: "only the app's one-shot search opens with it, and the home refuses a one-shot before it sends (`refuseUnheld`)",
   },

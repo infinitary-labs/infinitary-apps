@@ -117305,6 +117305,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Add a repository`;
   }
+  function settingsAdvisorHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لأفراد طاقم Claude الذين يعملون على Sonnet أو Haiku أن يطلبوا مشورة Opus في منتصف المهمة. تُحتسب المشورة ضمن استخدام Opus. لا يتأثر أفراد الطاقم الذين يستخدمون Opus أو Fable بالفعل.`;
+      case "de":
+        return `Claude-Crewmitglieder mit Sonnet oder Haiku können mitten in einer Aufgabe Opus um Rat fragen. Der Rat wird als Opus-Nutzung abgerechnet. Crewmitglieder, die bereits Opus oder Fable nutzen, sind nicht betroffen.`;
+      case "es":
+        return `Los tripulantes de Claude con Sonnet o Haiku pueden pedir consejo a Opus a mitad de una tarea. El consejo se factura como uso de Opus. Los tripulantes que ya usan Opus o Fable no cambian.`;
+      case "fr":
+        return `Les équipiers Claude sur Sonnet ou Haiku peuvent demander conseil à Opus en cours de tâche. Les conseils sont facturés comme de l'usage d'Opus. Les équipiers déjà sur Opus ou Fable ne sont pas concernés.`;
+      case "ja":
+        return `SonnetやHaikuで動くClaudeのクルーは、作業の途中でOpusに助言を求められます。助言はOpusの使用量として計上されます。すでにOpusまたはFableを使っているクルーは対象外です。`;
+      case "ko":
+        return `Sonnet이나 Haiku를 쓰는 Claude 크루는 작업 중간에 Opus에게 조언을 구할 수 있습니다. 조언은 Opus 사용량으로 청구됩니다. 이미 Opus나 Fable을 쓰는 크루는 영향을 받지 않습니다.`;
+      case "pt-BR":
+        return `Tripulantes Claude no Sonnet ou no Haiku podem pedir orientação ao Opus no meio de uma tarefa. A orientação é cobrada como uso do Opus. Tripulantes que já usam Opus ou Fable não mudam.`;
+      case "ru":
+        return `Участники экипажа Claude на Sonnet или Haiku могут посреди задачи спросить совета у Opus. Совет учитывается как использование Opus. Участников, уже работающих на Opus или Fable, это не касается.`;
+      case "vi":
+        return `Thành viên Claude dùng Sonnet hoặc Haiku có thể hỏi Opus để được hướng dẫn giữa chừng một tác vụ. Lời khuyên được tính như mức dùng Opus. Thành viên đã dùng Opus hoặc Fable không bị ảnh hưởng.`;
+      case "zh-Hans":
+        return `使用 Sonnet 或 Haiku 的 Claude 船员可在任务中途向 Opus 请教。建议按 Opus 用量计费。已在使用 Opus 或 Fable 的船员不受影响。`;
+      case "zh-Hant":
+        return `使用 Sonnet 或 Haiku 的 Claude 船員可在任務途中向 Opus 請教。建議會依 Opus 用量計費。已在使用 Opus 或 Fable 的船員不受影響。`;
+      case "en-XA":
+        return `[Çļáûðé çŕéŵɱáţéš öñ Šöññéţ öŕ Ĥáîķû çáñ ášķ Öþûš ƒöŕ ĝûîðáñçé þáŕţŵáý ţĥŕöûĝĥ á ţášķ. Åðṽîçé îš ƀîļļéð áš Öþûš ûšáĝé. Çŕéŵɱáţéš áļŕéáðý öñ Öþûš öŕ Ƒáƀļé áŕé ûñáƒƒéçţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude crewmates on Sonnet or Haiku can ask Opus for guidance partway through a task. Advice is billed as Opus usage. Crewmates already on Opus or Fable are unaffected.‬`;
+    }
+    return `Claude crewmates on Sonnet or Haiku can ask Opus for guidance partway through a task. Advice is billed as Opus usage. Crewmates already on Opus or Fable are unaffected.`;
+  }
+  function settingsAdvisorLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المستشار`;
+      case "de":
+        return `Berater`;
+      case "es":
+        return `Asesor`;
+      case "fr":
+        return `Conseiller`;
+      case "ja":
+        return `アドバイザー`;
+      case "ko":
+        return `어드바이저`;
+      case "pt-BR":
+        return `Consultor`;
+      case "ru":
+        return `Советник`;
+      case "vi":
+        return `Cố vấn`;
+      case "zh-Hans":
+        return `顾问`;
+      case "zh-Hant":
+        return `顧問`;
+      case "en-XA":
+        return `[Åðṽîšöŕ ~~~]`;
+      case "ar-XB":
+        return `‮Advisor‬`;
+    }
+    return `Advisor`;
+  }
+  function settingsAdvisorOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف`;
+      case "de":
+        return `Aus`;
+      case "es":
+        return `Desactivado`;
+      case "fr":
+        return `Désactivé`;
+      case "ja":
+        return `オフ`;
+      case "ko":
+        return `끄기`;
+      case "pt-BR":
+        return `Desativado`;
+      case "ru":
+        return `Выкл.`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Öƒƒ ~]`;
+      case "ar-XB":
+        return `‮Off‬`;
+    }
+    return `Off`;
+  }
+  function settingsAdvisorOpus() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Opus`;
+      case "de":
+        return `Opus`;
+      case "es":
+        return `Opus`;
+      case "fr":
+        return `Opus`;
+      case "ja":
+        return `Opus`;
+      case "ko":
+        return `Opus`;
+      case "pt-BR":
+        return `Opus`;
+      case "ru":
+        return `Opus`;
+      case "vi":
+        return `Opus`;
+      case "zh-Hans":
+        return `Opus`;
+      case "zh-Hant":
+        return `Opus`;
+      case "en-XA":
+        return `[Öþûš ~~]`;
+      case "ar-XB":
+        return `‮Opus‬`;
+    }
+    return `Opus`;
+  }
   function settingsAppearanceCardFull() {
     switch (currentLanguage()) {
       case "ar":
@@ -221789,6 +221913,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAddRepositoryNew,
     settingsAddRepositoryNext,
     settingsAddRepositoryTitle,
+    settingsAdvisorHint,
+    settingsAdvisorLabel,
+    settingsAdvisorOff,
+    settingsAdvisorOpus,
     settingsAppearanceCardFull,
     settingsAppearanceCardMaximized,
     settingsAppearanceCardSize,
@@ -228079,6 +228207,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAddRepositoryNew": [],
     "settingsAddRepositoryNext": ["key", "project"],
     "settingsAddRepositoryTitle": [],
+    "settingsAdvisorHint": [],
+    "settingsAdvisorLabel": [],
+    "settingsAdvisorOff": [],
+    "settingsAdvisorOpus": [],
     "settingsAppearanceCardFull": [],
     "settingsAppearanceCardMaximized": [],
     "settingsAppearanceCardSize": [],
@@ -243578,7 +243710,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     // Kept on the wire for older paired views; the home always reports true.
     dynamicRouting: boolean(),
     pins: array(modelPinSchema),
-    dormantPins: array(modelPinSchema).optional()
+    dormantPins: array(modelPinSchema).optional(),
+    /**
+     * Claude's advisor for Claude crewmates (Settings, Models): "opus" lets a
+     * crewmate on a lighter Claude model ask Opus for guidance mid-task. Absent
+     * is off.
+     */
+    claudeAdvisor: _enum(["off", "opus"]).optional()
   });
   const ALLOWANCE_READER_COMMAND_MAX = 4096;
   const ALLOWANCE_READER_FAILURES = [

@@ -4343,6 +4343,10 @@
 "settingsAddRepositoryNew" = "Новый репозиторий";
 "settingsAddRepositoryNext" = "Репозиторий, добавленный здесь, войдёт в проект %2$@, а его задачи получат префикс %1$@.";
 "settingsAddRepositoryTitle" = "Добавить репозиторий";
+"settingsAdvisorHint" = "Участники экипажа Claude на Sonnet или Haiku могут посреди задачи спросить совета у Opus. Совет учитывается как использование Opus. Участников, уже работающих на Opus или Fable, это не касается.";
+"settingsAdvisorLabel" = "Советник";
+"settingsAdvisorOff" = "Выкл.";
+"settingsAdvisorOpus" = "Opus";
 "settingsAppearanceCardFull" = "Полный";
 "settingsAppearanceCardMaximized" = "Развёрнутый";
 "settingsAppearanceCardSize" = "Размер карточек по умолчанию";

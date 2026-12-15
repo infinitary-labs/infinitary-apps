@@ -5114,6 +5114,10 @@
     <string name="settingsAddRepositoryNew">New repository</string>
     <string name="settingsAddRepositoryNext">A repository added here joins %2$s, and its tasks take the task key %1$s.</string>
     <string name="settingsAddRepositoryTitle">Add a repository</string>
+    <string name="settingsAdvisorHint">Claude crewmates on Sonnet or Haiku can ask Opus for guidance partway through a task. Advice is billed as Opus usage. Crewmates already on Opus or Fable are unaffected.</string>
+    <string name="settingsAdvisorLabel">Advisor</string>
+    <string name="settingsAdvisorOff">Off</string>
+    <string name="settingsAdvisorOpus">Opus</string>
     <string name="settingsAppearanceCardFull">Full</string>
     <string name="settingsAppearanceCardMaximized">Maximized</string>
     <string name="settingsAppearanceCardSize">Default card size</string>

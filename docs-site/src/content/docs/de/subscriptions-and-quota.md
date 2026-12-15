@@ -22,6 +22,8 @@ source:
     "b1f2cf4c64080fe7"
   "#crew-speed":
     "5ecb43eed8fed359"
+  "#advisor":
+    "738a197952cd0a56"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -238,6 +240,14 @@ Crew-Arbeit und ihre Gesprächszusammenfassungen nutzen die Wahl; dein erster Of
 
 Jede Antwort von Grok nennt das Tempo, mit dem sie bearbeitet wurde, und das Feld des Modells zeigt, welches Tempo Grok am letzten Tag zuletzt geliefert hat.
 Ist das gewählte Tempo nicht verfügbar, nutzt die Aufgabe **Standard** auf demselben Modell und Konto und erklärt den Grund in ihrer Aktivität.
+
+## Berater {#advisor}
+
+Claude-Crewmitglieder mit einem leichteren Modell wie Sonnet oder Haiku können mitten in einer Aufgabe Opus um Rat fragen und dann damit weiterarbeiten.
+Stelle in **Modelle** den **Berater** auf **Opus**; er ist standardmäßig **Aus** und erscheint, sobald ein Claude-Modell genutzt wird.
+Die Einstellung gilt für Claude-Crewmitglieder, die nach der Änderung starten.
+Crewmitglieder, die bereits Opus oder Fable nutzen, sind nicht betroffen, da es kein stärkeres Modell zum Fragen gibt, ebenso wenig Crewmitglieder mit Modellen anderer Anbieter.
+Der Rat von Opus zählt als Opus-Nutzung in deinem Claude-Tarif.
 
 ## Wenn ein Kontingent aufgebraucht ist {#when-an-allowance-runs-out}
 

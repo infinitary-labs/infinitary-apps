@@ -4922,6 +4922,10 @@
     <string name="settingsAddRepositoryNew">Kho lưu trữ mới</string>
     <string name="settingsAddRepositoryNext">Kho lưu trữ được thêm ở đây sẽ thuộc về %2$s, và các tác vụ của nó dùng mã tác vụ %1$s.</string>
     <string name="settingsAddRepositoryTitle">Thêm kho lưu trữ</string>
+    <string name="settingsAdvisorHint">Thành viên Claude dùng Sonnet hoặc Haiku có thể hỏi Opus để được hướng dẫn giữa chừng một tác vụ. Lời khuyên được tính như mức dùng Opus. Thành viên đã dùng Opus hoặc Fable không bị ảnh hưởng.</string>
+    <string name="settingsAdvisorLabel">Cố vấn</string>
+    <string name="settingsAdvisorOff">Tắt</string>
+    <string name="settingsAdvisorOpus">Opus</string>
     <string name="settingsAppearanceCardFull">Đầy đủ</string>
     <string name="settingsAppearanceCardMaximized">Phóng to hết cỡ</string>
     <string name="settingsAppearanceCardSize">Kích thước thẻ mặc định</string>

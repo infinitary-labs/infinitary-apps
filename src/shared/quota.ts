@@ -489,8 +489,17 @@ export const routingSettingsSchema = z.object({
   dynamicRouting: z.boolean(),
   pins: z.array(modelPinSchema),
   dormantPins: z.array(modelPinSchema).optional(),
+  /**
+   * Claude's advisor for Claude crewmates (Settings, Models): "opus" lets a
+   * crewmate on a lighter Claude model ask Opus for guidance mid-task. Absent
+   * is off.
+   */
+  claudeAdvisor: z.enum(["off", "opus"]).optional(),
 });
 export type RoutingSettings = z.infer<typeof routingSettingsSchema>;
+
+/** The Advisor pick (Settings, Models): absent is off. */
+export type ClaudeAdvisor = NonNullable<RoutingSettings["claudeAdvisor"]>;
 
 /**
  * Quota provider ids to provider ids: routing needs both worlds (slots and

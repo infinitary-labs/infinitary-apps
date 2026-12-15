@@ -5306,6 +5306,10 @@
     <string name="settingsAddRepositoryNew">Nouveau dépôt</string>
     <string name="settingsAddRepositoryNext">Un dépôt ajouté ici rejoint %2$s, et ses tâches prennent la clé des tâches %1$s.</string>
     <string name="settingsAddRepositoryTitle">Ajouter un dépôt</string>
+    <string name="settingsAdvisorHint">Les équipiers Claude sur Sonnet ou Haiku peuvent demander conseil à Opus en cours de tâche. Les conseils sont facturés comme de l\'usage d\'Opus. Les équipiers déjà sur Opus ou Fable ne sont pas concernés.</string>
+    <string name="settingsAdvisorLabel">Conseiller</string>
+    <string name="settingsAdvisorOff">Désactivé</string>
+    <string name="settingsAdvisorOpus">Opus</string>
     <string name="settingsAppearanceCardFull">Pleine</string>
     <string name="settingsAppearanceCardMaximized">Agrandie</string>
     <string name="settingsAppearanceCardSize">Taille des cartes par défaut</string>

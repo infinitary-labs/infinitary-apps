@@ -22,6 +22,8 @@ source:
     "b1f2cf4c64080fe7"
   "#crew-speed":
     "5ecb43eed8fed359"
+  "#advisor":
+    "738a197952cd0a56"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -239,6 +241,14 @@ Codex와 Grok 모델은 비용을 더 들여 선원을 더 빠르게 일하게 �
 
 Grok의 각 응답은 처리한 속도를 알려 주고, 모델 패널에는 지난 하루 동안 Grok가 마지막으로 처리한 속도가 표시돼요.
 고른 속도를 쓸 수 없으면 작업은 같은 모델과 계정에서 **Standard**를 쓰고 그 이유를 활동에 남겨요.
+
+## 어드바이저 {#advisor}
+
+Sonnet이나 Haiku처럼 가벼운 모델을 쓰는 Claude 선원은 작업 중간에 Opus에게 조언을 구하고 그 조언대로 이어서 일할 수 있어요.
+**모델**에서 **어드바이저**를 **Opus**로 설정하세요. 기본값은 **끄기**이며, Claude 모델을 쓰고 있을 때 나타나요.
+이 설정은 바꾼 뒤에 시작하는 Claude 선원에게 적용돼요.
+이미 Opus나 Fable을 쓰는 선원은 물어볼 더 강한 모델이 없어서 영향이 없고, 다른 제공업체 모델을 쓰는 선원도 마찬가지예요.
+Opus의 조언은 Claude 요금제에서 Opus 사용량으로 계산돼요.
 
 ## 사용 한도를 다 쓰면 {#when-an-allowance-runs-out}
 

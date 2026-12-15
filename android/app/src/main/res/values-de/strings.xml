@@ -5114,6 +5114,10 @@
     <string name="settingsAddRepositoryNew">Neues Repository</string>
     <string name="settingsAddRepositoryNext">Ein hier hinzugefügtes Repository gehört zu %2$s, und seine Aufgaben tragen das Aufgabenkürzel %1$s.</string>
     <string name="settingsAddRepositoryTitle">Ein Repository hinzufügen</string>
+    <string name="settingsAdvisorHint">Claude-Crewmitglieder mit Sonnet oder Haiku können mitten in einer Aufgabe Opus um Rat fragen. Der Rat wird als Opus-Nutzung abgerechnet. Crewmitglieder, die bereits Opus oder Fable nutzen, sind nicht betroffen.</string>
+    <string name="settingsAdvisorLabel">Berater</string>
+    <string name="settingsAdvisorOff">Aus</string>
+    <string name="settingsAdvisorOpus">Opus</string>
     <string name="settingsAppearanceCardFull">Voll</string>
     <string name="settingsAppearanceCardMaximized">Maximiert</string>
     <string name="settingsAppearanceCardSize">Standardgröße der Karten</string>

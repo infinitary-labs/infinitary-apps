@@ -169,7 +169,7 @@ describe("the Claude crewmate's coding session", () => {
   // having me setup everything again in infinitary", behind Global
   // instructions and skills; a fenced reader keeps only its reads.
   it("mounts the person's Claude Code connectors with Global instructions and skills on, never in a fenced session", async () => {
-    const strictness = async (extra: { personalResources?: boolean; fenced?: boolean }) => {
+    const strictness = async (extra: { personalResources?: boolean; fenced?: true }) => {
       const { factory, harness } = scriptedQuery({
         onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),
       });

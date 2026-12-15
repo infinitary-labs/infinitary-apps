@@ -155,7 +155,13 @@ describe("a Claude Code connector's calls", () => {
       const key = actionKey(action);
       return verdictOf(
         await gateOrder(
-          { mode: "full", held: action.held === true, runtimeReviews: false, cut: false, grant: false },
+          {
+            mode: "full",
+            held: action.held === true,
+            runtimeReviews: false,
+            cut: false,
+            grant: false,
+          },
           async () => "allow",
         ),
         key,
@@ -176,9 +182,13 @@ describe("a Claude Code connector's calls", () => {
   it("runs a tool its server marks read-only under Full access without asking the home", async () => {
     const { hook, asked } = fullAccess([slack]);
     expect(
-      await hook(pre("mcp__claude_ai_Slack__slack_search_messages", { query: "rivets" }) as never, "u1", {
-        signal,
-      }),
+      await hook(
+        pre("mcp__claude_ai_Slack__slack_search_messages", { query: "rivets" }) as never,
+        "u1",
+        {
+          signal,
+        },
+      ),
     ).toEqual({});
     expect(asked).toEqual([]);
   });
@@ -190,7 +200,10 @@ describe("a Claude Code connector's calls", () => {
       "u1",
       { signal },
     );
-    expect(asked[0]).toMatchObject({ held: true, tool: "mcp__claude_ai_Slack__slack_send_message" });
+    expect(asked[0]).toMatchObject({
+      held: true,
+      tool: "mcp__claude_ai_Slack__slack_send_message",
+    });
     expect(out).toMatchObject({ hookSpecificOutput: { permissionDecision: "deny" } });
     const reason = (out as { hookSpecificOutput: { permissionDecisionReason: string } })
       .hookSpecificOutput.permissionDecisionReason;
@@ -224,9 +237,9 @@ describe("a Claude Code connector's calls", () => {
 
   it("leaves the app's own tools to their pass", async () => {
     const { hook, asked } = fullAccess([]);
-    expect(await hook(pre("mcp__infinitary__report", { text: "done" }) as never, "u1", { signal })).toEqual(
-      {},
-    );
+    expect(
+      await hook(pre("mcp__infinitary__report", { text: "done" }) as never, "u1", { signal }),
+    ).toEqual({});
     expect(asked).toEqual([]);
   });
 });

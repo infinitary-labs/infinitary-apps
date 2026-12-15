@@ -539,7 +539,10 @@ export const LEDGER: Ledger = {
           stands("owns", "the yes a computer's own policy asks for is that computer's alone, kept by its own process for the devices that would drive it", 1),
         ],
         "src/core/runbooks/homeRunbooks.ts": [stands("owns", OWN_POLICY, 3)],
-        "src/core/services.ts": [stands("owns", OWN_POLICY, 1)],
+        "src/core/services.ts": [
+          stands("owns", OWN_POLICY, 1),
+          stands("owns", "the first mate's seat runs on the home, so the home's own policy decides whether it mounts the person's connectors", 1),
+        ],
         "src/core/settingsChannels.ts": [merges("policy-shape", 2)],
         "src/core/sharing/homeSharing.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/tailscale/homeTailscale.ts": [stands("owns", OWN_POLICY, 1)],

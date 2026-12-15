@@ -7458,7 +7458,7 @@
     <string name="settingsSubscriptionsOneAtATime">un à la fois</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">un à la fois · aucun actif</string>
     <string name="settingsSubscriptionsPaused">en pause</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Les nouvelles conversations des équipiers utilisent les instructions et compétences globales du ordinateur où vit votre second, avec les compétences des plugins d’agent que vous y avez activés. Les autres ordinateurs qui exécutent du travail en gardent une copie, renvoyée seulement quand elle change. Les règles de l’équipage régissent la livraison ; votre fichier guide le style et le jugement.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Les nouvelles conversations des équipiers utilisent les instructions et compétences globales du ordinateur où vit votre second, avec les compétences des plugins d’agent que vous y avez activés. Les autres ordinateurs qui exécutent du travail en gardent une copie, renvoyée seulement quand elle change. Les règles de l’équipage régissent la livraison ; votre fichier guide le style et le jugement. Sur Claude, votre équipage et votre second utilisent aussi vos connecteurs Claude Code ; une modification par l’un d’eux attend votre accord.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Instructions et compétences globales</string>
     <string name="settingsSubscriptionsReaderEmpty">Votre lecteur d’allocation n’a trouvé aucune allocation à afficher, donc Infinitary ne la mesure pas.</string>
     <string name="settingsSubscriptionsReaderFailed">Votre lecteur d’allocation s’est arrêté sur une erreur, donc l’allocation n’a pas été lue cette fois.</string>

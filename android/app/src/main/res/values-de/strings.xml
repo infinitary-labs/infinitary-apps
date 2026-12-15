@@ -7228,7 +7228,7 @@
     <string name="settingsSubscriptionsOneAtATime">jeweils eines</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">jeweils eines · keines aktiv</string>
     <string name="settingsSubscriptionsPaused">pausiert</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Neue Unterhaltungen von Crewmitgliedern verwenden die globalen Anweisungen und Skills auf dem Computer, auf dem dein erster Offizier lebt, samt den Skills der Agenten-Plugins, die du dort eingeschaltet hast. Andere Computer, die Arbeit ausführen, behalten eine Kopie, die nur nach einer Änderung neu gesendet wird. Die Crew-Regeln bestimmen die Lieferung; deine Datei leitet Stil und Urteil.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Neue Unterhaltungen von Crewmitgliedern verwenden die globalen Anweisungen und Skills auf dem Computer, auf dem dein erster Offizier lebt, samt den Skills der Agenten-Plugins, die du dort eingeschaltet hast. Andere Computer, die Arbeit ausführen, behalten eine Kopie, die nur nach einer Änderung neu gesendet wird. Die Crew-Regeln bestimmen die Lieferung; deine Datei leitet Stil und Urteil. Auf Claude nutzen deine Crew und dein erster Offizier auch deine Claude Code-Konnektoren; eine Änderung über einen davon wartet auf dein Ja.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Globale Anweisungen und Skills</string>
     <string name="settingsSubscriptionsReaderEmpty">Dein Kontingent-Leser hat kein Kontingent zum Anzeigen gefunden, daher misst Infinitary es nicht.</string>
     <string name="settingsSubscriptionsReaderFailed">Dein Kontingent-Leser wurde mit einem Fehler beendet, daher wurde das Kontingent diesmal nicht gelesen.</string>

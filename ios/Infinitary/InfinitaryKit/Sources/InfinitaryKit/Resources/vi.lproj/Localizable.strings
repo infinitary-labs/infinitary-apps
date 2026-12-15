@@ -6305,7 +6305,7 @@
 "settingsSubscriptionsOneAtATime" = "mỗi lần một";
 "settingsSubscriptionsOneAtATimeNoneActive" = "mỗi lần một · chưa có cái nào đang dùng";
 "settingsSubscriptionsPaused" = "tạm dừng";
-"settingsSubscriptionsPersonalResourcesDescription" = "Các cuộc trò chuyện mới của thủy thủ dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; tệp của bạn định hướng phong cách và đánh giá.";
+"settingsSubscriptionsPersonalResourcesDescription" = "Các cuộc trò chuyện mới của thủy thủ dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; tệp của bạn định hướng phong cách và đánh giá. Trên Claude, thủy thủ đoàn và thuyền phó của bạn cũng dùng các trình kết nối Claude Code của bạn; mọi thay đổi qua một trình kết nối đều chờ bạn đồng ý.";
 "settingsSubscriptionsPersonalResourcesTitle" = "Chỉ dẫn và kỹ năng chung";
 "settingsSubscriptionsReaderEmpty" = "Trình đọc hạn mức của bạn không thấy hạn mức nào để hiển thị, nên Infinitary không đo mục này.";
 "settingsSubscriptionsReaderFailed" = "Trình đọc hạn mức của bạn dừng vì gặp sự cố, nên lần này chưa đọc được hạn mức.";

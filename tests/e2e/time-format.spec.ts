@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { Scheduler } from "../../src/core/orchestrator/scheduler";
 import { openDatabase } from "../../src/core/storage/db";
@@ -8,6 +9,7 @@ import { launchSignedInClaude } from "./claudeAccount";
 import { panelBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { writeMockClaudeClient } from "./mockClaudeClient";
+import { seedPersonalWorkspace } from "./personalFixtures";
 import { heroShot } from "./pictures";
 import { seedQuotaFixture } from "./quotaFixtures";
 import { settingsSection } from "./settings";
@@ -21,7 +23,7 @@ import { focusOn, pressKey, runFromSearch, typeInto, untilFocused } from "./wind
  * Appearance row reaches the Automation panel and the Weekly limits reset
  * lines with no restart, and it is still chosen after a restart.
  *
- * - Data: the editor journeys draft a rule and save nothing; the panel journey seeds a once-rule through the Scheduler; the limits journey seeds a signed-in Claude account and a quota reading that resets later today.
+ * - Data: the editor journeys draft a rule and save nothing; the panel journey seeds a once-rule through the Scheduler; the limits journey seeds a signed-in Claude account and a quota reading that resets at 12:37 UTC today, plus the quota-glance personal panel.
  * - Completion signal: the time field's text and the When caption's words; the panel's next-run text; the meter's reset words; the appearance read back after a restart.
  * - Platform prerequisites: the hermetic launcher; the computer's locale is English (US), a 12-hour clock.
  * - Shared resources: none; each journey has its own userData and HOME.
@@ -200,25 +202,19 @@ test("the chosen clock is still chosen after the app restarts", async () => {
     .toBe("24h");
 });
 
-// The captain's ask names the monitoring panels: the Weekly limits meters word their reset
-// from the saved moment, so the pick redraws them with no restart.
-test("the Appearance row's choice writes the Weekly limits reset time", async () => {
+// The captain's ask names the monitoring panels. The personal quota-glance panel draws the
+// reset words the window words from the saved moment when it presents the reading, and the
+// frame remounts on the pick; the Settings allowance meter words the same moment itself.
+test("the Appearance row's choice writes the Weekly limits panel's and the Settings meter's reset time", async () => {
   const accountId = "acct_clock1";
   const now = Date.now();
-  const endOfDay = Date.UTC(
-    new Date(now).getUTCFullYear(),
-    new Date(now).getUTCMonth(),
-    new Date(now).getUTCDate(),
-    23,
-    59,
-  );
-  // Same UTC day as now, so the line is a clock time and not a weekday.
-  const resetsAtMs = Math.min(now + 5 * 60_000, endOfDay);
-  const reset = new Date(resetsAtMs);
-  const hours = reset.getUTCHours();
-  const minutes = String(reset.getUTCMinutes()).padStart(2, "0");
-  const twentyFour = `resets ${String(hours).padStart(2, "0")}:${minutes}`;
-  const twelve = `resets ${hours % 12 || 12}:${minutes}${hours < 12 ? "am" : "pm"}`;
+  // A fixed 12:37 on today's UTC day: the line is a clock time, never a weekday, and its
+  // minutes are never :00, which clockTime leaves out on the 12-hour clock.
+  const reset = new Date(now);
+  reset.setUTCHours(12, 37, 0, 0);
+  const resetsAtMs = reset.getTime();
+  const twentyFour = "resets 12:37";
+  const twelve = "resets 12:37pm";
   const fixtureDir = seedQuotaFixture(scratchDir("infinitary-time-format-quota-"), {
     generatedAt: new Date(now).toISOString(),
     fetchedAt: now,
@@ -246,6 +242,11 @@ test("the Appearance row's choice writes the Weekly limits reset time", async ()
     ],
   });
   const userDataDir = scratchDir("infinitary-time-format-limits-");
+  seedPersonalWorkspace(
+    userDataDir,
+    join(process.cwd(), "tests", "fixtures", "personal-skills", "quota-glance"),
+    "quota-glance",
+  );
   seedAccountStore(userDataDir, "anthropic-claude", accountId, { recursive: true, mode: 0o700 });
   seedAccountRegistry(
     userDataDir,
@@ -271,10 +272,15 @@ test("the Appearance row's choice writes the Weekly limits reset time", async ()
     },
   });
   const { page } = launched;
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
-  const meter = page.locator(`[data-account-row="${accountId}"]`).getByTestId("quota-micro-meter");
+  const panel = page.locator('[data-side-panel="quota-glance"]');
+  await expect(panel).toBeAttached({ timeout: 30_000 });
+  const settingsMeter = page
+    .locator(`[data-account-row="${accountId}"]`)
+    .getByTestId("quota-micro-meter");
+  const panelMeter = panelBody(page, "quota-glance").getByTestId("quota-micro-meter");
 
-  const pick = async (label: "24-hour" | "12-hour") => {
+  const pick = async (label: "24-hour" | "12-hour", words: string) => {
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("tab", { name: "Appearance", exact: true }).click();
     const choice = page
       .getByRole("radiogroup", { name: "Time format", exact: true })
@@ -282,10 +288,12 @@ test("the Appearance row's choice writes the Weekly limits reset time", async ()
     await choice.check();
     await expect(choice).toBeChecked();
     await page.getByRole("tab", { name: "Intelligence", exact: true }).click();
+    await expect(settingsMeter).toHaveAttribute("aria-label", new RegExp(`${words}$`));
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeVisible();
+    await expect(panelMeter).toHaveAttribute("aria-label", new RegExp(`${words}$`));
   };
 
-  await pick("24-hour");
-  await expect(meter).toHaveAttribute("aria-label", new RegExp(`${twentyFour}$`));
-  await pick("12-hour");
-  await expect(meter).toHaveAttribute("aria-label", new RegExp(`${twelve}$`));
+  await pick("24-hour", twentyFour);
+  await pick("12-hour", twelve);
 });

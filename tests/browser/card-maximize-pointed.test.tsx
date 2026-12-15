@@ -11,8 +11,9 @@ import { stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
- * With Default card size at Maximized every entry opens maximized, and only
- * Restore, Escape and Go to the main message restore a visit
+ * With Default card size at Maximized every entry opens maximized, but one
+ * the pager brings from a restored card, and only Restore, Escape and Go to
+ * the main message restore a visit
  * (docs/card-authoring.md, "Default card size"). An outside report (#1321)
  * found a Now panel row's card opening at its usual size: the row points at
  * its task's card through `openTask`, as the panel's point does after its

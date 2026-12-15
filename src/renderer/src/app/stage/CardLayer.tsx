@@ -371,16 +371,19 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // Only a new entry takes the pager's carried size: a change of the saved
   // default, or Keep cards maximized following a maximize or restore of this
   // entry, seeds it from the default, so a Restore after paging holds.
-  if (sizeChoice.cardId !== cardId) {
-    setSizeChoice(openingSize(carried.current));
-  } else if (
+  // This render already lays out and judges readiness at the reset size: the
+  // stage keeps what it decides here (a prepared drawing counted ready), so
+  // the stored choice's old size would reveal a drawing at the wrong width.
+  let choice = sizeChoice;
+  if (sizeChoice.cardId !== cardId) choice = openingSize(carried.current);
+  else if (
     sizeChoice.defaultCardSize !== defaultCardSize ||
     sizeChoice.opensMaximized !== opensMaximized
-  ) {
-    setSizeChoice(openingSize(null));
-  }
+  )
+    choice = openingSize(null);
+  if (choice !== sizeChoice) setSizeChoice(choice);
   // The resting list is never maximized; the card keeps its size for when it opens.
-  const maximized = !listing && isMaximized(sizeChoice.at, cardId, focusRequest);
+  const maximized = !listing && isMaximized(choice.at, cardId, focusRequest);
   // The views on screen side by side; a maximized card still covers them,
   // and Esc that restores it brings the columns back.
   const columnViews = columnsOnScreen({

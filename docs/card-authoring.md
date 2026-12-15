@@ -787,7 +787,7 @@ This is a presentation choice of the computer showing the cards, persisted throu
 
 Settings → Appearance → Keep cards maximized, a switch after Default card size, is off on a fresh install (`appearance.keepCardsMaximized`).
 With it on, a maximize or restore of any entry carries to every entry, including cards already in the stack and the prepared next card: after a maximize each one comes forward maximized until one is restored (`appearance.cardsMaximized`).
-Restore and Escape count; Go to the main message restores only the current visit, and an edge drag stays on its own card.
+Restore and Escape count; Go to the main message restores only the current visit and the card the pager brings from it, and an edge drag stays on its own card.
 After a restore, entries open at Default card size, which still decides the restored width; with Default card size at Maximized, every entry opens maximized whatever the switch says, except one the pager brings from a restored card.
 The state survives a restart, and turning the switch either way starts from restored.
 The host's stored width and the author's width hints do not change.

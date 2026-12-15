@@ -6,15 +6,15 @@ import { answerStack, bodyDrawn, SHOWN_ENTRY } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
- * The ask: "can we make it so infinitary allows me to click the dir?", about
- * the evidence folder a card named in mono. A path a card body or its thread
+ * The ask: a folder a card names in mono can be clicked to show it in the
+ * file browser. A path a card body or its thread
  * writes links once this computer's host says an item is there, and a click
  * or Enter on it asks the host to show it in its folder; a path with nothing
  * there stays words.
  */
 
 const TITLE = "The pictures are saved";
-const EVIDENCE = "/Users/sam/Library/Application Support/infinitary/crewmates/0a725227/evidence";
+const EVIDENCE = "/Users/sam/Library/Application Support/infinitary/reports/pictures";
 const REPORT = `${EVIDENCE}/report.pdf`;
 const GONE = "/Users/sam/Library/Application Support/infinitary/old-run";
 const BODY = `<p>I saved both pictures in <code class="inf-mono">${EVIDENCE}</code>.</p><p>The earlier run was in ${GONE}.</p>`;

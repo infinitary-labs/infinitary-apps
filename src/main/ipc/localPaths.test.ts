@@ -4,8 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { existingLocalPaths, resolveLocalPath, revealLocalPath } from "./localPaths";
 
-// The ask: "can we make it so infinitary allows me to click the dir?" - a
-// press on a path a card names shows it in the file browser, and only an
+// The ask: a press on a path a card names shows it in the file browser, and only an
 // item that is there links.
 
 let home: string;

@@ -6,15 +6,15 @@ import { commands } from "vitest/browser";
 
 /**
  * A local path a card body writes is a link whose press asks the host to
- * show it in its folder (the ask: "can we make it so infinitary allows me to
- * click the dir?", about an evidence folder a card named in mono). The body
+ * show it in its folder (the ask: a folder a card names in mono can be
+ * clicked to show it in the file browser). The body
  * goes through the real bridge script and frame document in a sandboxed
  * frame, and the test plays the host as a card's mount does: it answers
  * `ready` with `keys` saying `addresses`, `tasks` naming a recorded task and
  * `paths` naming the paths that exist, and records what the frame posts.
  */
 
-const EVIDENCE = "/Users/sam/Library/Application Support/infinitary/crewmates/0a725227/evidence";
+const EVIDENCE = "/Users/sam/Library/Application Support/infinitary/reports/pictures";
 const REPORT = `${EVIDENCE}/report.pdf`;
 const MISSING = "/Users/sam/Library/Application Support/infinitary/gone";
 

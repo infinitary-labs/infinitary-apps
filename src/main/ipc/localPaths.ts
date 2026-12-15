@@ -1,10 +1,7 @@
 import { lstat } from "node:fs/promises";
 import { isAbsolute, join, normalize } from "node:path";
 
-type LocalPathSystem = {
-  home: string;
-  exists?: (path: string) => Promise<boolean>;
-};
+type LocalPathSystem = { home: string };
 
 async function itemExists(path: string): Promise<boolean> {
   try {
@@ -17,8 +14,7 @@ async function itemExists(path: string): Promise<boolean> {
 
 /** The path words name on this computer: `~/` is this account's home; anything not absolute names nothing. */
 export function resolveLocalPath(written: string, home: string): string | null {
-  const expanded =
-    written === "~" ? home : written.startsWith("~/") ? join(home, written.slice(2)) : written;
+  const expanded = written.startsWith("~/") ? join(home, written.slice(2)) : written;
   return isAbsolute(expanded) ? normalize(expanded) : null;
 }
 
@@ -27,11 +23,10 @@ export async function existingLocalPaths(
   written: readonly string[],
   system: LocalPathSystem,
 ): Promise<string[]> {
-  const exists = system.exists ?? itemExists;
   const found = await Promise.all(
     written.map(async (each) => {
       const path = resolveLocalPath(each, system.home);
-      return path !== null && (await exists(path)) ? each : null;
+      return path !== null && (await itemExists(path)) ? each : null;
     }),
   );
   return found.filter((each): each is string => each !== null);
@@ -47,7 +42,7 @@ export async function revealLocalPath(
   system: LocalPathSystem & { showItemInFolder: (path: string) => void },
 ): Promise<{ ok: true } | { ok: false; missing: true }> {
   const path = resolveLocalPath(written, system.home);
-  if (path === null || !(await (system.exists ?? itemExists)(path)))
+  if (path === null || !(await itemExists(path)))
     return { ok: false, missing: true };
   system.showItemInFolder(path);
   return { ok: true };

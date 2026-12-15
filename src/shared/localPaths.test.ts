@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { localPathCandidates, splitLocalPaths } from "./localPaths";
 
-// The ask: "can we make it so infinitary allows me to click the dir?", about
-// the evidence folder a crewmate's card named. Its words are a card's own.
-const EVIDENCE = "/Users/sam/Library/Application Support/infinitary/crewmates/0a725227/evidence";
+// The ask: a folder a card names, such as where a crewmate saved its
+// pictures, can be clicked to show it in the file browser. Its words are a
+// card's own.
+const EVIDENCE = "/Users/sam/Library/Application Support/infinitary/reports/pictures";
 
 describe("localPathCandidates", () => {
   it("offers a path with a space in a folder name at each place it may end", () => {

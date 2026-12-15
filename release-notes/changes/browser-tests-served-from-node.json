@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "browser-tests-served-from-node",
+      "reason": "Test infrastructure: the browser test project's page gets its modules through Playwright, so a network address change on the computer running the tests no longer fails a test's imports. Nothing in the app changes."
+    }
+  ]
+}

@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
-import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 import { PROBE_FILES } from "./scripts/affected-probes.ts";
 import { writeCompiledMessages } from "./scripts/generate-messages.ts";
@@ -9,6 +8,7 @@ import { inMemoryWorkers, integrationWorkers, jobCores, jobMemory } from "./scri
 import { FRAME_FOCUS_BLINK_FEATURE } from "./src/shared/plugins/containment.ts";
 import { chromiumLaunchOptions } from "./tests/helpers/browserChromiumTemp.ts";
 import { browserCommands } from "./tests/helpers/browserCommands.ts";
+import { playwrightServingRequests } from "./tests/helpers/browserServedRequests.ts";
 import TimeBalancedSequencer from "./tests/helpers/timeBalancedSequencer.ts";
 
 /**
@@ -273,6 +273,7 @@ const isolatedUnit = [
 // The in-memory cohorts share one group, so one count: a worker per core but
 // one, and no more than the computer's memory holds (scripts/job-cores.ts).
 const inMemory = inMemoryWorkers({ cores: jobCores(), memoryBytes: jobMemory() });
+
 // Real git, pnpm and child processes: eight on Mac, or fewer for a job sized
 // smaller, four elsewhere, and no more than the computer's memory holds with
 // the programs each file starts (scripts/job-cores.ts).
@@ -432,8 +433,10 @@ export default defineConfig({
             // headless page hides them all, so the page keeps them
             // (tests/browser/card-resize.test.tsx reads a scrollbar's width).
             // Its own temporary files stay out of the run's leftover scan
-            // (tests/helpers/browserChromiumTemp.ts).
-            provider: playwright({
+            // (tests/helpers/browserChromiumTemp.ts). The page gets its modules
+            // through Node, so an address change on the computer cannot fail
+            // an import (tests/helpers/browserServedRequests.ts).
+            provider: playwrightServingRequests({
               launchOptions: chromiumLaunchOptions({
                 ignoreDefaultArgs: ["--hide-scrollbars"],
                 args: [`--enable-blink-features=WebShare,${FRAME_FOCUS_BLINK_FEATURE}`],

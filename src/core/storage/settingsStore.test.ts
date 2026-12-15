@@ -812,3 +812,21 @@ it("keeps personal resources off until explicitly enabled and persists the choic
     db.close();
   }
 });
+
+// SCR-62: the Advisor pick rides on the routing settings, so a pin save from
+// an older view that does not know it must not turn it off.
+describe("SettingsStore Advisor pick", () => {
+  it("keeps Opus across a save that omits it, and Off clears it", () => {
+    const settings = new SettingsStore(openInMemoryDatabase());
+    expect(settings.getRoutingSettings().claudeAdvisor).toBeUndefined();
+
+    settings.setRoutingSettings({ dynamicRouting: true, pins: [], claudeAdvisor: "opus" });
+    expect(settings.getRoutingSettings().claudeAdvisor).toBe("opus");
+
+    settings.setRoutingSettings({ dynamicRouting: true, pins: [{ provider: "grok", id: "g" }] });
+    expect(settings.getRoutingSettings()).toMatchObject({ claudeAdvisor: "opus" });
+
+    settings.setRoutingSettings({ dynamicRouting: true, pins: [], claudeAdvisor: "off" });
+    expect(settings.getRoutingSettings().claudeAdvisor).toBeUndefined();
+  });
+});

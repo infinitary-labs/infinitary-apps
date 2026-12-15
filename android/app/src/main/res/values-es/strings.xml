@@ -5306,6 +5306,10 @@
     <string name="settingsAddRepositoryNew">Nuevo repositorio</string>
     <string name="settingsAddRepositoryNext">Un repositorio agregado aquí se une a %2$s, y sus tareas llevan la clave de tareas %1$s.</string>
     <string name="settingsAddRepositoryTitle">Agregar un repositorio</string>
+    <string name="settingsAdvisorHint">Los tripulantes de Claude con Sonnet o Haiku pueden pedir consejo a Opus a mitad de una tarea. El consejo se factura como uso de Opus. Los tripulantes que ya usan Opus o Fable no cambian.</string>
+    <string name="settingsAdvisorLabel">Asesor</string>
+    <string name="settingsAdvisorOff">Desactivado</string>
+    <string name="settingsAdvisorOpus">Opus</string>
     <string name="settingsAppearanceCardFull">Completa</string>
     <string name="settingsAppearanceCardMaximized">Maximizada</string>
     <string name="settingsAppearanceCardSize">Tamaño predeterminado de las tarjetas</string>

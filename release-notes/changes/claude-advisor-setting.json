@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-advisor-setting",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Let Claude crewmates ask Opus for guidance",
+      "body": "Settings → Intelligence → Models has a new Advisor choice, Off or Opus. With Opus, a Claude crewmate on a lighter model such as Sonnet can ask Opus for guidance partway through a task. Crewmates already on Opus or Fable, and crewmates on other providers, are unaffected. Opus advice counts as Opus usage on your Claude plan.",
+      "noPicture": "The change is one select row under the model levels; no hero picture was taken for this contribution.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -43,6 +43,7 @@ export function startHomeSessionFactories({
   noteCutOff,
   addBypassCard,
   resolveWorkSettings,
+  advisor,
 }: {
   paths: Pick<AppPaths, "piAgentDir">;
   version: string;
@@ -62,6 +63,8 @@ export function startHomeSessionFactories({
   addBypassCard: () => void;
   /** The Claude settings reader each session's admission and mode read; a journey's stand-in. */
   resolveWorkSettings?: ResolveClaudeSettings;
+  /** The Advisor pick (Settings, Models), read as each Claude crewmate's client starts. */
+  advisor?: () => "off" | "opus";
 }): SessionFactories {
   const bounds = new BoundsWatcher(clock);
   return {
@@ -91,6 +94,7 @@ export function startHomeSessionFactories({
         onBypassWithheld: addBypassCard,
         log: (line) => console.warn(`[claude-session] ${line}`),
         accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
+        advisor: () => advisor?.() ?? "off",
         ...(resolveWorkSettings ? { resolveWorkSettings } : {}),
         ...claudeReportingDeps(),
       }),

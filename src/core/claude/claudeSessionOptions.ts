@@ -5,6 +5,7 @@ import {
   SYSTEM_PROMPT_DYNAMIC_BOUNDARY,
 } from "@anthropic-ai/claude-agent-sdk";
 import type { AutoReviewRules } from "@shared/approvalMode";
+import type { RoutingSettings } from "@shared/quota";
 import { hostPlatform } from "../platform";
 import { compactionNow, SESSION_COMPACTION } from "../session/compaction";
 import type { SessionCompaction, SessionSpec } from "../session/session";
@@ -90,6 +91,28 @@ export const CLAUDE_SESSION_ENV = {
  * (`claudeAccess.ts`).
  */
 export const CLAUDE_CODING_SETTINGS = { attribution: { commit: "", pr: "" } } as const;
+
+/** The Advisor pick (Settings, Models): absent is off. */
+export type ClaudeAdvisor = NonNullable<RoutingSettings["claudeAdvisor"]>;
+
+/**
+ * A crewmate's advisor, set as the flag settings' `advisorModel` and not the
+ * client's `--advisor` flag or its experimental-tool environment switch: a
+ * non-interactive client exits with an error when the flag names an unusable
+ * advisor, where the setting is skipped, and the switch bypasses the client's
+ * check that the advisor is at least as strong as the crewmate. A crewmate
+ * already on Opus or Fable has nothing stronger to ask, so it gets none.
+ * `model` is the id the session asks for; a session that names none (the
+ * client's default) keeps the setting, and the client's own check decides.
+ */
+export function claudeAdvisorSettings(
+  advisor: ClaudeAdvisor | undefined,
+  model: string | undefined,
+): { advisorModel?: "opus" } {
+  if (advisor !== "opus") return {};
+  if (model !== undefined && /opus|fable/i.test(model)) return {};
+  return { advisorModel: "opus" };
+}
 
 /**
  * The longest time limit a coding session's command may ask for (the
@@ -196,6 +219,8 @@ type ClaudeSessionOptionsInput = {
    * (`claudeReporting.ts`).
    */
   access?: ClaudeAccessSettings;
+  /** The Advisor pick; only a coding session carries it into its settings. */
+  advisor?: ClaudeAdvisor;
   /**
    * The permission mode the client's policy allows this session to ask for
    * (`claudeRequestedMode`); bypass when left out.
@@ -484,6 +509,9 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         ...input.access,
         ...claudeCompactionSettings(compactionNow(spec.compaction) ?? SESSION_COMPACTION),
         ...(coding ? CLAUDE_CODING_SETTINGS : {}),
+        ...(coding
+          ? claudeAdvisorSettings(input.advisor, attachment?.model ?? spec.model?.id)
+          : {}),
         ...(hooksOff ? { disableAllHooks: true } : {}),
         ...(input.mode === "auto" && input.autoReview ? autoModeSettings(input.autoReview) : {}),
       },

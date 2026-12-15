@@ -489,6 +489,12 @@ export const routingSettingsSchema = z.object({
   dynamicRouting: z.boolean(),
   pins: z.array(modelPinSchema),
   dormantPins: z.array(modelPinSchema).optional(),
+  /**
+   * Claude's advisor for Claude crewmates (Settings, Models): "opus" lets a
+   * crewmate on a lighter Claude model ask Opus for guidance mid-task. Absent
+   * is off.
+   */
+  claudeAdvisor: z.enum(["off", "opus"]).optional(),
 });
 export type RoutingSettings = z.infer<typeof routingSettingsSchema>;
 

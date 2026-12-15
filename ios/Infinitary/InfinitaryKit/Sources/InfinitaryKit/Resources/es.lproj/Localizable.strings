@@ -4343,6 +4343,10 @@
 "settingsAddRepositoryNew" = "Nuevo repositorio";
 "settingsAddRepositoryNext" = "Un repositorio agregado aquí se une a %2$@, y sus tareas llevan la clave de tareas %1$@.";
 "settingsAddRepositoryTitle" = "Agregar un repositorio";
+"settingsAdvisorHint" = "Los tripulantes de Claude con Sonnet o Haiku pueden pedir consejo a Opus a mitad de una tarea. El consejo se factura como uso de Opus. Los tripulantes que ya usan Opus o Fable no cambian.";
+"settingsAdvisorLabel" = "Asesor";
+"settingsAdvisorOff" = "Desactivado";
+"settingsAdvisorOpus" = "Opus";
 "settingsAppearanceCardFull" = "Completa";
 "settingsAppearanceCardMaximized" = "Maximizada";
 "settingsAppearanceCardSize" = "Tamaño predeterminado de las tarjetas";

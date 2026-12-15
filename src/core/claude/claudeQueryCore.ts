@@ -17,6 +17,7 @@ import {
   fmEventsFromClaudeMessage,
 } from "./claudeEvents";
 import type { ClaudeCompanyReporting } from "./claudeReporting";
+import type { ClaudeAdvisor } from "./claudeSessionOptions";
 import { CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS } from "./claudeToolResults";
 
 /**
@@ -133,6 +134,11 @@ export type ClaudeSessionDeps = {
    * settings reader; tests that leave it out hand the client none.
    */
   accessSettings?: () => Promise<ClaudeAccessSettings>;
+  /**
+   * The Advisor pick (Settings, Models), read as each coding session's client
+   * starts; absent is off (`claudeAdvisorSettings`).
+   */
+  advisor?: () => ClaudeAdvisor;
   resolveWorkSettings?: ResolveClaudeSettings;
 };
 

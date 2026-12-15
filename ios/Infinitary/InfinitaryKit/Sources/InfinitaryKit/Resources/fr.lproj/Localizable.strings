@@ -4343,6 +4343,10 @@
 "settingsAddRepositoryNew" = "Nouveau dépôt";
 "settingsAddRepositoryNext" = "Un dépôt ajouté ici rejoint %2$@, et ses tâches prennent la clé des tâches %1$@.";
 "settingsAddRepositoryTitle" = "Ajouter un dépôt";
+"settingsAdvisorHint" = "Les équipiers Claude sur Sonnet ou Haiku peuvent demander conseil à Opus en cours de tâche. Les conseils sont facturés comme de l'usage d'Opus. Les équipiers déjà sur Opus ou Fable ne sont pas concernés.";
+"settingsAdvisorLabel" = "Conseiller";
+"settingsAdvisorOff" = "Désactivé";
+"settingsAdvisorOpus" = "Opus";
 "settingsAppearanceCardFull" = "Pleine";
 "settingsAppearanceCardMaximized" = "Agrandie";
 "settingsAppearanceCardSize" = "Taille des cartes par défaut";

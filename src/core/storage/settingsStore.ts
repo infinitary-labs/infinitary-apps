@@ -393,6 +393,10 @@ export class SettingsStore {
       dynamicRouting: true,
       pins: settings.pins,
       ...(dormantPins?.length ? { dormantPins } : {}),
+      // Absent from an older view's write keeps the pick; only "opus" is stored.
+      ...((settings.claudeAdvisor ?? current.claudeAdvisor) === "opus"
+        ? { claudeAdvisor: "opus" as const }
+        : {}),
     });
   }
 

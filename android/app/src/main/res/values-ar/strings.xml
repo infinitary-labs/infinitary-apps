@@ -5882,6 +5882,10 @@
     <string name="settingsAddRepositoryNew">مستودع جديد</string>
     <string name="settingsAddRepositoryNext">ينضم المستودع الذي تضيفه هنا إلى %2$s، وتأخذ مهامه رمز المهام %1$s.</string>
     <string name="settingsAddRepositoryTitle">إضافة مستودع</string>
+    <string name="settingsAdvisorHint">يمكن لأفراد طاقم Claude الذين يعملون على Sonnet أو Haiku أن يطلبوا مشورة Opus في منتصف المهمة. تُحتسب المشورة ضمن استخدام Opus. لا يتأثر أفراد الطاقم الذين يستخدمون Opus أو Fable بالفعل.</string>
+    <string name="settingsAdvisorLabel">المستشار</string>
+    <string name="settingsAdvisorOff">إيقاف</string>
+    <string name="settingsAdvisorOpus">Opus</string>
     <string name="settingsAppearanceCardFull">كامل</string>
     <string name="settingsAppearanceCardMaximized">مكبّر</string>
     <string name="settingsAppearanceCardSize">حجم البطاقة الافتراضي</string>

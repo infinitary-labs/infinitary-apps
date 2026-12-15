@@ -4343,6 +4343,10 @@
 "settingsAddRepositoryNew" = "Neues Repository";
 "settingsAddRepositoryNext" = "Ein hier hinzugefügtes Repository gehört zu %2$@, und seine Aufgaben tragen das Aufgabenkürzel %1$@.";
 "settingsAddRepositoryTitle" = "Ein Repository hinzufügen";
+"settingsAdvisorHint" = "Claude-Crewmitglieder mit Sonnet oder Haiku können mitten in einer Aufgabe Opus um Rat fragen. Der Rat wird als Opus-Nutzung abgerechnet. Crewmitglieder, die bereits Opus oder Fable nutzen, sind nicht betroffen.";
+"settingsAdvisorLabel" = "Berater";
+"settingsAdvisorOff" = "Aus";
+"settingsAdvisorOpus" = "Opus";
 "settingsAppearanceCardFull" = "Voll";
 "settingsAppearanceCardMaximized" = "Maximiert";
 "settingsAppearanceCardSize" = "Standardgröße der Karten";

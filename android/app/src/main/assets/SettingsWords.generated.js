@@ -19796,7 +19796,13 @@ ${events}` : prompt;
     // Kept on the wire for older paired views; the home always reports true.
     dynamicRouting: boolean(),
     pins: array(modelPinSchema),
-    dormantPins: array(modelPinSchema).optional()
+    dormantPins: array(modelPinSchema).optional(),
+    /**
+     * Claude's advisor for Claude crewmates (Settings, Models): "opus" lets a
+     * crewmate on a lighter Claude model ask Opus for guidance mid-task. Absent
+     * is off.
+     */
+    claudeAdvisor: _enum(["off", "opus"]).optional()
   });
   const QUOTA_TO_PI_PROVIDER = {
     codex: "openai-codex",

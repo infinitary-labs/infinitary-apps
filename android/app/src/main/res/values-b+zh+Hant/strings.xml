@@ -4922,6 +4922,10 @@
     <string name="settingsAddRepositoryNew">新增存放庫</string>
     <string name="settingsAddRepositoryNext">在這裡加入的存放庫會成為 %2$s 的一部分，它的任務使用任務編號前綴 %1$s。</string>
     <string name="settingsAddRepositoryTitle">加入存放庫</string>
+    <string name="settingsAdvisorHint">使用 Sonnet 或 Haiku 的 Claude 船員可在任務途中向 Opus 請教。建議會依 Opus 用量計費。已在使用 Opus 或 Fable 的船員不受影響。</string>
+    <string name="settingsAdvisorLabel">顧問</string>
+    <string name="settingsAdvisorOff">關閉</string>
+    <string name="settingsAdvisorOpus">Opus</string>
     <string name="settingsAppearanceCardFull">全寬</string>
     <string name="settingsAppearanceCardMaximized">最大化</string>
     <string name="settingsAppearanceCardSize">預設卡片大小</string>

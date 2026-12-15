@@ -538,6 +538,7 @@ export async function createServices(
     onLimitRefused: (accountId) => homeQuota.limitRefused(accountId),
     noteCutOff,
     addBypassCard: () => supervisor.cards.hostCards.addClaudeBypassCard(),
+    advisor: () => settings.getRoutingSettings().claudeAdvisor ?? "off",
     ...(claudeWorkSettings ? { resolveWorkSettings: claudeWorkSettings } : {}),
   });
   const sessionFactories: SessionFactories = org.telemetry.factories(homeFactories);

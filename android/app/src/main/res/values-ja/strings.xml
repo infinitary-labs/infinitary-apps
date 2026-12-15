@@ -4922,6 +4922,10 @@
     <string name="settingsAddRepositoryNew">新しいリポジトリ</string>
     <string name="settingsAddRepositoryNext">ここで追加したリポジトリは %2$s に加わり、そのタスクはタスクキー %1$s を使います。</string>
     <string name="settingsAddRepositoryTitle">リポジトリを追加</string>
+    <string name="settingsAdvisorHint">SonnetやHaikuで動くClaudeのクルーは、作業の途中でOpusに助言を求められます。助言はOpusの使用量として計上されます。すでにOpusまたはFableを使っているクルーは対象外です。</string>
+    <string name="settingsAdvisorLabel">アドバイザー</string>
+    <string name="settingsAdvisorOff">オフ</string>
+    <string name="settingsAdvisorOpus">Opus</string>
     <string name="settingsAppearanceCardFull">フル</string>
     <string name="settingsAppearanceCardMaximized">最大化</string>
     <string name="settingsAppearanceCardSize">カードの標準サイズ</string>

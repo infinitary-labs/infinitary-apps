@@ -5498,6 +5498,10 @@
     <string name="settingsAddRepositoryNew">Новый репозиторий</string>
     <string name="settingsAddRepositoryNext">Репозиторий, добавленный здесь, войдёт в проект %2$s, а его задачи получат префикс %1$s.</string>
     <string name="settingsAddRepositoryTitle">Добавить репозиторий</string>
+    <string name="settingsAdvisorHint">Участники экипажа Claude на Sonnet или Haiku могут посреди задачи спросить совета у Opus. Совет учитывается как использование Opus. Участников, уже работающих на Opus или Fable, это не касается.</string>
+    <string name="settingsAdvisorLabel">Советник</string>
+    <string name="settingsAdvisorOff">Выкл.</string>
+    <string name="settingsAdvisorOpus">Opus</string>
     <string name="settingsAppearanceCardFull">Полный</string>
     <string name="settingsAppearanceCardMaximized">Развёрнутый</string>
     <string name="settingsAppearanceCardSize">Размер карточек по умолчанию</string>

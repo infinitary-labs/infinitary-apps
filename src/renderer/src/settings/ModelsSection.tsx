@@ -16,6 +16,7 @@ import type { RoutingSettings } from "@shared/quota";
 import { allowanceProviderOf, restoredPins, servedModelKey } from "@shared/quota";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../design";
+import { AdvisorControl } from "./AdvisorControl";
 import { DecisionsGroup } from "./DecisionsGroup";
 import { ModelLevels } from "./ModelLevels";
 import { MODELS_WORDS } from "./modelsWords";
@@ -242,6 +243,9 @@ export function ModelsSection({
             onSetReasoning={onSetReasoning}
             onSetSpeed={onSetSpeed}
           />
+          {routing && models.some((model) => allowanceProviderOf(model.provider) === "claude") && (
+            <AdvisorControl routing={routing} onSave={onSaveRouting} />
+          )}
           {decisions && slots && (
             <DecisionsGroup
               decisions={decisions}

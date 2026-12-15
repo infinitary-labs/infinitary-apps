@@ -4540,6 +4540,10 @@ public enum PhoneMessages {
     public static func `settingsAddRepositoryNew`() -> String { PhoneWords.format("settingsAddRepositoryNew", []) }
     public static func `settingsAddRepositoryNext`(`key`: String, `project`: String) -> String { PhoneWords.format("settingsAddRepositoryNext", [`key`, `project`]) }
     public static func `settingsAddRepositoryTitle`() -> String { PhoneWords.format("settingsAddRepositoryTitle", []) }
+    public static func `settingsAdvisorHint`() -> String { PhoneWords.format("settingsAdvisorHint", []) }
+    public static func `settingsAdvisorLabel`() -> String { PhoneWords.format("settingsAdvisorLabel", []) }
+    public static func `settingsAdvisorOff`() -> String { PhoneWords.format("settingsAdvisorOff", []) }
+    public static func `settingsAdvisorOpus`() -> String { PhoneWords.format("settingsAdvisorOpus", []) }
     public static func `settingsAppearanceCardFull`() -> String { PhoneWords.format("settingsAppearanceCardFull", []) }
     public static func `settingsAppearanceCardMaximized`() -> String { PhoneWords.format("settingsAppearanceCardMaximized", []) }
     public static func `settingsAppearanceCardSize`() -> String { PhoneWords.format("settingsAppearanceCardSize", []) }
@@ -12150,6 +12154,10 @@ extension PhoneWords {
         "settingsAddRepositoryNew": [],
         "settingsAddRepositoryNext": ["key", "project"],
         "settingsAddRepositoryTitle": [],
+        "settingsAdvisorHint": [],
+        "settingsAdvisorLabel": [],
+        "settingsAdvisorOff": [],
+        "settingsAdvisorOpus": [],
         "settingsAppearanceCardFull": [],
         "settingsAppearanceCardMaximized": [],
         "settingsAppearanceCardSize": [],

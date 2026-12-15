@@ -22,6 +22,8 @@ source:
     "b1f2cf4c64080fe7"
   "#crew-speed":
     "5ecb43eed8fed359"
+  "#advisor":
+    "738a197952cd0a56"
   "#when-an-allowance-runs-out":
     "16dffff33b0481de"
   "#saved-codex-resets":
@@ -238,6 +240,14 @@ O trabalho da tripulação e os resumos das conversas dela usam essa escolha; se
 
 Cada resposta do Grok informa a velocidade com que foi atendida, e o painel do modelo mostra qual velocidade o Grok atendeu por último no último dia.
 Quando a velocidade escolhida não está disponível, a tarefa usa **Standard** no mesmo modelo e conta e explica o motivo na Atividade dela.
+
+## Consultor {#advisor}
+
+Tripulantes Claude em um modelo mais leve, como Sonnet ou Haiku, podem pedir orientação ao Opus no meio de uma tarefa e seguir com ela.
+Em **Modelos**, defina o **Consultor** como **Opus**; ele vem **Desativado** por padrão e aparece quando um modelo do Claude está em uso.
+O ajuste vale para os tripulantes Claude que começarem depois da mudança.
+Quem já usa Opus ou Fable não muda, pois não há um modelo mais forte a consultar, e o mesmo vale para modelos de outros provedores.
+A orientação do Opus conta como uso do Opus no seu plano do Claude.
 
 ## Quando uma franquia acaba {#when-an-allowance-runs-out}
 

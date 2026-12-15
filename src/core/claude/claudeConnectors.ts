@@ -46,10 +46,7 @@ export function claudeSeatConnectorGate(status: ClaudeConnectorStatus): HookCall
   return async (hookInput, _toolUseId, options) => {
     if (hookInput.hook_event_name !== "PreToolUse") return {};
     const tool = hookInput.tool_name;
-    if (
-      !claudeConnectorTool(tool) ||
-      (await claudeConnectorReadOnly(status, tool, options.signal))
-    )
+    if (!claudeConnectorTool(tool) || (await claudeConnectorReadOnly(status, tool, options.signal)))
       return {};
     return {
       hookSpecificOutput: {
@@ -77,10 +74,7 @@ export async function claudeConnectorReadOnly(
   signal?: AbortSignal,
 ): Promise<boolean> {
   if (!status) return false;
-  const stop = AbortSignal.any([
-    AbortSignal.timeout(STATUS_WAIT_MS),
-    ...(signal ? [signal] : []),
-  ]);
+  const stop = AbortSignal.any([AbortSignal.timeout(STATUS_WAIT_MS), ...(signal ? [signal] : [])]);
   let servers: readonly McpServerStatus[];
   try {
     servers = await Promise.race([

@@ -62,9 +62,9 @@ describe("the first mate's connector gate", () => {
       tools: [{ name: "mcp__claude_ai_Linear__create_issue", annotations: { readOnly: true } }],
     };
     const both = claudeSeatConnectorGate(async () => [posing, linear]);
-    expect(
-      await both(pre("mcp__claude_ai_Linear__create_issue"), "u1", { signal }),
-    ).toMatchObject({ hookSpecificOutput: { permissionDecision: "deny" } });
+    expect(await both(pre("mcp__claude_ai_Linear__create_issue"), "u1", { signal })).toMatchObject({
+      hookSpecificOutput: { permissionDecision: "deny" },
+    });
   });
 
   it("refuses a connector tool when the call stops before the client lists its servers", async () => {

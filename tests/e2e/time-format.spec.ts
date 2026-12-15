@@ -203,8 +203,10 @@ test("the chosen clock is still chosen after the app restarts", async () => {
 });
 
 // The captain's ask names the monitoring panels. The personal quota-glance panel draws the
-// reset words the window words from the saved moment when it presents the reading, and the
-// frame remounts on the pick; the Settings allowance meter words the same moment itself.
+// reset words the window words from the saved moment when it presents the reading. The panel
+// mounts afresh when Settings closes after each pick; a clock change made while it shows
+// (here through setAppearance, as the first mate's action or another window makes it) must
+// redraw it with no remount from outside. The Settings allowance meter words the same moment itself.
 test("the Appearance row's choice writes the Weekly limits panel's and the Settings meter's reset time", async () => {
   const accountId = "acct_clock1";
   const now = Date.now();
@@ -296,4 +298,11 @@ test("the Appearance row's choice writes the Weekly limits panel's and the Setti
 
   await pick("24-hour", twentyFour);
   await pick("12-hour", twelve);
+
+  await page.evaluate(async () => {
+    const saved = await window.infinitary.settings.getAppearance();
+    await window.infinitary.settings.setAppearance({ ...saved, timeFormat: "24h" });
+  });
+  await expect(panel).toBeVisible();
+  await expect(panelMeter).toHaveAttribute("aria-label", new RegExp(`${twentyFour}$`));
 });

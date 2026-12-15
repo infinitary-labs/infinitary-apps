@@ -663,6 +663,12 @@ describe("ModelsSection - the Advisor row", () => {
     expect(render(slots, DECISIONS, { ...ROUTING, claudeAdvisor: "opus" })).toContain(">Advisor<");
   });
 
+  it("keeps the section with an empty catalog while Opus is saved", () => {
+    const empty = withModel();
+    expect(render(empty)).toBe("");
+    expect(render(empty, DECISIONS, { ...ROUTING, claudeAdvisor: "opus" })).toContain(">Advisor<");
+  });
+
   it("shows on a view only once its home lists the change", () => {
     const models = withModel(model("anthropic-claude", "Claude", "claude-sonnet-5-5")).models;
     const view = {

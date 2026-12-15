@@ -817,6 +817,7 @@ export function SubscriptionsTab() {
           models={
             // Whenever any model can be placed, a custom API's alone included.
             routing?.dormantPins?.length ||
+            routing?.claudeAdvisor === "opus" ||
             (snapshot && snapshot.providers.length > 0) ||
             (slots && slots.models.length + slots.byName.length > 0) ? (
               <ModelsSection

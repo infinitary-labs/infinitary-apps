@@ -425,6 +425,7 @@ The Advisor pick in Settings → Models (`claudeAdvisor` on the routing settings
 The app uses the setting and never the client's `--advisor` flag or `CLAUDE_CODE_ENABLE_EXPERIMENTAL_ADVISOR_TOOL`: the flag makes a non-interactive client exit with an error when the advisor is unusable, where the setting is skipped, and the switch bypasses the client's check that the advisor is at least as strong as the crewmate.
 A session asking for an Opus or Fable model gets no advisor, and a one-shot or first-mate session never does.
 A computer that runs work gets the pick in its open order (`advisor` on the placed spec, sent only to a computer that lists the `claude-advisor` contract change), the home reads the pick when the conversation opens, and the computer applies that value at each client start; an older computer opens its Claude crewmates with no advisor.
+A saved Opus keeps the row, and the Models section that holds it, even with no Claude model in a level or an empty catalog, so Off stays reachable.
 The row is desktop-only: neither phone app shows or changes it (`docs/ios.md`, "Settings pages in the computer's words"), and a window controlling another computer shows it only once that home lists `claude-advisor`.
 
 ## The prompt cache's lifetime

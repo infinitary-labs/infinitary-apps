@@ -127,7 +127,8 @@ export function ModelsSection({
   const dormant = [
     ...new Map((routing?.dormantPins ?? []).map((pin) => [servedModelKey(pin), pin])).values(),
   ];
-  if (models.length === 0 && dormant.length === 0) return null;
+  // A saved Opus keeps the section so its Advisor row can still turn it Off.
+  if (models.length === 0 && dormant.length === 0 && routing?.claudeAdvisor !== "opus") return null;
 
   const restorePins = () => {
     if (!routing) return;

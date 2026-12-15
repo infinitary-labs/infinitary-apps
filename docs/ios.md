@@ -1141,7 +1141,7 @@ On a phone the computer lets only read, every page shows with its switches and b
 Signing in, and making, changing or deleting, stay on the computer, and each page's last line says where.
 
 Intelligence only shows.
-The Advisor pick (Settings → Intelligence → Models on the desktop, `docs/claude-client.md`, "A crewmate's advisor") is the one setting there the phone does not show or change: it stays desktop-only until the captain asks for a phone control, and Android's Settings has no Intelligence page to hold it.
+The Advisor pick (Settings → Intelligence → Models on the desktop, `docs/claude-client.md`, "A crewmate's advisor") stays desktop-only until the captain asks for a phone control: the page above lists accounts only, and Android's Settings has no Intelligence page.
 It lists every account in the computer's order, under the computer it is on where other computers run work, each with its status dot, provider, plan and identity, the marks for the crew's preferred account and the first mate's, every allowance window as the computer's micro meter (what is left, the reset clock's tick, when it resets) and the row's one verdict.
 A reading the computer could not refresh is drawn dim, and a computer out of reach keeps its last reading under its out-of-reach note.
 A row that waits for a sign-in says where to sign in, by the computer's name; the phone starts no sign-in and offers no pause, rename or remove.

@@ -5749,6 +5749,7 @@
     <string name="settingsFontReading">閱讀字體</string>
     <string name="settingsFontReadingDescription">船員在卡片上寫的內容。</string>
     <string name="settingsFontSameAsApp">與應用程式字體相同</string>
+    <string name="settingsForgeAccountRefused">%2$s 不再接受帳號 %1$s 的登入，因此以該帳號身分操作的儲存庫在你重新登入之前無法讀取或變更。</string>
     <string name="settingsForgeAccountSame">%2$s 已登入 %1$s。請在瀏覽器中以另一個帳號登入 %1$s，然後再試一次。</string>
     <string name="settingsForgeAccountsLine">%1$s 是預設帳號。每個儲存庫會使用可推送到它的帳號；可在「設定」的「專案」中變更。</string>
     <string name="settingsForgeAddAccount">新增另一個 %1$s 帳號</string>

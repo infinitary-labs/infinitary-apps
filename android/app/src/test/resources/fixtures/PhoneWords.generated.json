@@ -4409,6 +4409,7 @@
   {"said":{"m":"settingsFontReading"},"words":"Reading font"},
   {"said":{"m":"settingsFontReadingDescription"},"words":"What the crew writes on cards."},
   {"said":{"m":"settingsFontSameAsApp"},"words":"Same as the app font"},
+  {"said":{"m":"settingsForgeAccountRefused","a":{"account":"‹account›","name":"‹name›"}},"words":"‹name› no longer accepts the sign-in of the account ‹account›, so repositories that act as it cannot be read or changed until you sign in as it again."},
   {"said":{"m":"settingsForgeAccountSame","a":{"host":"‹host›","login":"‹login›"}},"words":"‹login› is already signed in to ‹host›. Sign in to ‹host› in your browser as a different account, then try again."},
   {"said":{"m":"settingsForgeAccountsLine","a":{"login":"‹login›"}},"words":"‹login› is the default account. Each repository acts as the account that can push to it; change that in Settings, Projects."},
   {"said":{"m":"settingsForgeAddAccount","a":{"name":"‹name›"}},"words":"Add another ‹name› account"},

@@ -26,7 +26,6 @@ import { type JournalEntry, pushFrameIn } from "./journal";
 import { type ActionReads, frameWithoutUnreadActions } from "./taskAllow";
 
 export const FORGE_COMMIT_IDENTITY = contractChange("forge-commit-identity");
-/** Other GitHub accounts on a host and each repository's account (`several-github-accounts.md`). */
 /** The requests and pushes that answer with the forges view. */
 const FORGES_VIEW_CHANNELS = [
   "inf:forges",
@@ -35,7 +34,14 @@ const FORGES_VIEW_CHANNELS = [
   "inf:forges:sign-out",
   "inf:forges:make-default",
   "inf:forges:repo-account",
+  "inf:forges:commit-identity",
 ];
+/** The key and GitHub CLI sign-ins answer with a problem; an older view does not know `same-account`. */
+const FORGE_SIGN_IN_ANSWERS: Record<string, string> = {
+  "inf:forges:sign-in-key": "refused",
+  "inf:forges:sign-in-cli": "refused",
+};
+/** Other GitHub accounts on a host and each repository's account (`several-github-accounts.md`). */
 export const SEVERAL_GITHUB_ACCOUNTS = contractChange("several-github-accounts");
 /** The ambient music's switch and volume in the look (`ambient-music.md`). */
 export const AMBIENT_MUSIC = contractChange("ambient-music");
@@ -359,6 +365,14 @@ export function threadLinesFor(
  */
 export function lookFor(channel: string, value: unknown, unread: readonly string[]): unknown {
   if (unread.length === 0 || !value || typeof value !== "object") return value;
+  // The same login held twice is refused as `refused`, the nearest answer an older view reads.
+  if (
+    channel in FORGE_SIGN_IN_ANSWERS &&
+    unread.includes("severalAccounts") &&
+    "problem" in value &&
+    value.problem === "same-account"
+  )
+    return { ...value, problem: FORGE_SIGN_IN_ANSWERS[channel] };
   if (
     FORGES_VIEW_CHANNELS.includes(channel) &&
     "signIns" in value &&

@@ -5341,6 +5341,7 @@ object PhoneMessages {
     fun `settingsFontReading`(): String = PhoneWords.format("settingsFontReading", listOf())
     fun `settingsFontReadingDescription`(): String = PhoneWords.format("settingsFontReadingDescription", listOf())
     fun `settingsFontSameAsApp`(): String = PhoneWords.format("settingsFontSameAsApp", listOf())
+    fun `settingsForgeAccountRefused`(`account`: String, `name`: String): String = PhoneWords.format("settingsForgeAccountRefused", listOf(`account`, `name`))
     fun `settingsForgeAccountSame`(`host`: String, `login`: String): String = PhoneWords.format("settingsForgeAccountSame", listOf(`host`, `login`))
     fun `settingsForgeAccountsLine`(`login`: String): String = PhoneWords.format("settingsForgeAccountsLine", listOf(`login`))
     fun `settingsForgeAddAccount`(`name`: String): String = PhoneWords.format("settingsForgeAddAccount", listOf(`name`))

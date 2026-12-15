@@ -268,7 +268,7 @@ GitLab and Bitbucket stay one account per host.
   Only the home computer adds accounts; another computer's own sign-in stays one per host.
 - **Each repository carries one account.**
   `forges/<host>/repo-accounts` holds one line, `owner/name<TAB>login`, in lower case, and no secret; the app is its only writer (`RepoAccounts`), and the git helper reads it.
-  A repository with no line acts as the default.
+  A repository with no line acts as the account named like its owner when the host has one, else as the default; `RepoAccounts.get` is the one reader of that order.
   `chooseRepoAccount` (`repoAccountChoice.ts`) picks when a repository is added or an account joins: the account named like the owner wins without a read; else the default if it can push, else the first account that can push, else one that can read.
   Reach is `GET /repos/{owner}/{name}` with each account's token and its `permissions.push`; an answer that could not be had (`unknown`) decides nothing, so a later try may choose.
   A saved choice is never picked again, and Settings -> Projects changes it per repository (`inf:forges:repo-account`).
@@ -277,7 +277,7 @@ GitLab and Bitbucket stay one account per host.
   The account serves the repository's API calls (`HomeForges.accountOf`), the project and open-change lists (merged across accounts, a repository listed once), its HTTPS git, and Commits as: the identity of that account's `commit-identity.json` (`commitIdentity(host, login)`, passed by `sessionCommitName` with the task's remote).
   SSH git keeps the person's own keys and agent, as before.
 - **HTTPS git.**
-  A host with two or more accounts adds `credential.https://<host>.useHttpPath=true` to `GIT_CONFIG_PARAMETERS` (`gitHttpPathParameters`, `src/core/hostEnv.ts`), so git's askpass prompt carries the repository's path; `resources/git-askpass` reads it, looks the repository up in `repo-accounts`, and answers with that account's sign-in file, else the default's.
+  A host with two or more accounts adds `credential.https://<host>.useHttpPath=true` to `GIT_CONFIG_PARAMETERS` (`gitHttpPathParameters`, `src/core/hostEnv.ts`), so git's askpass prompt carries the repository's path; `resources/git-askpass` reads it, looks the repository up in `repo-accounts`, else takes the account named like its owner, and answers with that account's sign-in file, else the default's.
   `hostEnv.gitSignIn.test.ts` proves it against a real git and a local HTTPS host: each repository is answered with its own account, and one whose account signed out is answered with the default.
 - **A clone no account can read** (`RepoRegistry.clone`) says which account it tried: a "Repository not found" gains the line `Infinitary tried as the account <login> on <host>.`, and `plainProblem` words it as "the project could not be found as <login> - it may belong to another account signed in under Settings, Integrations".
 - **Where an extra account shows.**
@@ -285,8 +285,9 @@ GitLab and Bitbucket stay one account per host.
   Both are ordinary buttons and a select, reached with Tab.
 - **An account that needs signing in again.**
   The default account keeps the task wait `forge-sign-in:<host>` and the host card `card-forge-<host>`.
-  An extra account raises its own card, `card-forge-<host>-as-<login in lower case>`, that names the account and opens Settings -> Integrations, and takes it down when the account is signed in again; it has no task wait of its own.
-  When an extra account turns ok the tasks held on `forge-sign-in:<host>` are tried again, and repositories with no account chosen yet get one.
+  An extra account has its own: a git refusal for a repository that acts as it (`ForgeAuthRequiredError.account`, from `HomeForges.refusedAccount`) holds the task on `forge-sign-in:<host>/<login in lower case>` and raises `card-forge-<host>-as-<login in lower case>`, which names the account, opens Settings -> Integrations and stays while the host is only unreachable.
+  When that account turns ok, or its short-lived sign-in renews, the card comes down and only the tasks held on its wait are tried again; repositories with no account chosen yet get one.
+  Make default and signing the default out move each account's health with it, so a lapsed account's card follows the account, not the place it left.
   Settings -> Integrations shows **Sign in again** on that account's row.
   A repository whose account lapsed fails with the sign-in refusal until then.
 - **The first mate's own reach.**

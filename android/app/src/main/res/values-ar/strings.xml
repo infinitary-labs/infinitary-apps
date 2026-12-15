@@ -6774,6 +6774,7 @@
     <string name="settingsFontReading">خط القراءة</string>
     <string name="settingsFontReadingDescription">ما يكتبه الطاقم على البطاقات.</string>
     <string name="settingsFontSameAsApp">مثل خط التطبيق</string>
+    <string name="settingsForgeAccountRefused">لم يعد %2$s يقبل تسجيل دخول الحساب %1$s، لذا لا يمكن قراءة المستودعات التي تعمل بهذا الحساب أو تغييرها حتى تسجّل الدخول به من جديد.</string>
     <string name="settingsForgeAccountSame">%2$s مسجَّل الدخول بالفعل إلى %1$s. سجّل الدخول إلى %1$s في المتصفح بحساب مختلف ثم حاول مرة أخرى.</string>
     <string name="settingsForgeAccountsLine">%1$s هو الحساب الافتراضي. يعمل كل مستودع بالحساب القادر على الدفع إليه؛ غيّر ذلك في الإعدادات، المشاريع.</string>
     <string name="settingsForgeAddAccount">إضافة حساب %1$s آخر</string>

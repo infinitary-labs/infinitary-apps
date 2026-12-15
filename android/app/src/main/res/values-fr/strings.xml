@@ -6159,6 +6159,7 @@
     <string name="settingsFontReading">Police de lecture</string>
     <string name="settingsFontReadingDescription">Ce que l’équipage écrit sur les cartes.</string>
     <string name="settingsFontSameAsApp">Comme la police de l’app</string>
+    <string name="settingsForgeAccountRefused">%2$s n’accepte plus la connexion du compte %1$s ; les dépôts qui agissent avec lui ne peuvent plus être lus ni modifiés tant que vous ne vous y reconnectez pas.</string>
     <string name="settingsForgeAccountSame">%2$s est déjà connecté à %1$s. Connectez-vous à %1$s dans votre navigateur avec un autre compte, puis réessayez.</string>
     <string name="settingsForgeAccountsLine">%1$s est le compte par défaut. Chaque dépôt agit avec le compte qui peut y pousser ; modifiez-le dans Réglages, Projets.</string>
     <string name="settingsForgeAddAccount">Ajouter un autre compte %1$s</string>

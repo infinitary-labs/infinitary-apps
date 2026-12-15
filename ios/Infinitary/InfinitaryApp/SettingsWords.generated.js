@@ -22996,7 +22996,8 @@ ${events}` : prompt;
     "none",
     "refused",
     "unreachable",
-    "failed"
+    "failed",
+    "same-account"
   ]);
   discriminatedUnion("ok", [
     object({ ok: literal(true), host: string().min(1).max(253) }).strict(),

@@ -17,7 +17,8 @@ import { isAccountLogin } from "./accountKeys";
  * (`ForgeSignIns` users) and the git helper (`resources/git-askpass`),
  * which reads the repository's path out of git's prompt and answers with
  * that account's sign-in, else the default's. The app is the one writer. A
- * repository with no line acts as the host's default account.
+ * repository with no line acts as the account named like its owner, else
+ * as the host's default account (`get`).
  */
 const NAME = /^[A-Za-z0-9._~/-]+$/;
 export const REPO_ACCOUNTS_FILE = "repo-accounts";
@@ -55,15 +56,20 @@ export class RepoAccounts {
    * which is the host's default. `resources/git-askpass` follows the same order.
    */
   get(host: string, owner: string, name: string): string | undefined {
-    const key = repoKey(owner, name);
-    if (!key) return undefined;
-    const saved = this.read(host).get(key);
+    const saved = this.saved(host, owner, name);
     if (saved) return saved;
+    if (!repoKey(owner, name)) return undefined;
     const own = owner.toLowerCase();
     return isAccountLogin(own) &&
       existsSync(join(this.store.dirFor(host), "accounts", own, "sign-in.json"))
       ? own
       : undefined;
+  }
+
+  /** The account a repository's own line names, none for a repository that acts by the fallbacks in `get`. */
+  saved(host: string, owner: string, name: string): string | undefined {
+    const key = repoKey(owner, name);
+    return key ? this.read(host).get(key) : undefined;
   }
 
   /** Save a repository's account, or forget it with null. */

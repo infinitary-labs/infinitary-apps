@@ -903,6 +903,7 @@
   "settingsFontReading": "Leseschrift",
   "settingsFontReadingDescription": "Was die Crew auf Karten schreibt.",
   "settingsFontSameAsApp": "Wie die App-Schrift",
+  "settingsForgeAccountRefused": "{name} akzeptiert die Anmeldung des Kontos {account} nicht mehr, daher können Repositories, die als dieses Konto handeln, erst wieder gelesen oder geändert werden, wenn du dich erneut damit anmeldest.",
   "settingsForgeAccountSame": "{login} ist bereits bei {host} angemeldet. Melden Sie sich im Browser mit einem anderen Konto bei {host} an und versuchen Sie es erneut.",
   "settingsForgeAccountsLine": "{login} ist das Standardkonto. Jedes Repository handelt als das Konto, das darin pushen kann; ändern Sie das unter Einstellungen, Projekte.",
   "settingsForgeAddAccount": "Weiteres {name}-Konto hinzufügen",

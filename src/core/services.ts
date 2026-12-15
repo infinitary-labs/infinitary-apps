@@ -267,6 +267,7 @@ export async function createServices(
   // The person's own-server hosts the app knows (GitHub Enterprise), read from the sign-ins below.
   let knownForgeHosts: () => KnownForgeHost[] = () => [];
   const knownHosts = () => knownForgeHosts();
+  let refusedForgeAccount: (origin: string) => string | undefined = () => undefined;
   // Before any project's address is read: an ssh address through a host alias
   // of this computer's SSH config lives on the forge the alias names, a known
   // host included (docs/forge.md, "An SSH host alias").
@@ -276,11 +277,15 @@ export async function createServices(
     resourcesPath: host.app.resourcesDir,
     appPath: host.app.appDir,
   });
-  const workspace = homeCopyKeeper(paths, knownHosts, (repoDir, taskId) =>
-    branchWorkGoesInto(
-      taskId ? tasks.get(taskId) : undefined,
-      repos.list().find((repo) => resolve(repo.path) === resolve(repoDir)),
-    ),
+  const workspace = homeCopyKeeper(
+    paths,
+    knownHosts,
+    (repoDir, taskId) =>
+      branchWorkGoesInto(
+        taskId ? tasks.get(taskId) : undefined,
+        repos.list().find((repo) => resolve(repo.path) === resolve(repoDir)),
+      ),
+    (origin) => refusedForgeAccount(origin),
   );
   const { settings, pluginRecords, runbooks, repos, fseventsdWatched } = await startHomeRunbooks({
     db,
@@ -309,6 +314,7 @@ export async function createServices(
   const forgeSignIns = forges.signIns;
   const forgeFor = forges.forgeFor;
   knownForgeHosts = () => forgeSignIns.knownHosts();
+  refusedForgeAccount = forges.refusedAccount;
   // The host's one clock and one interval (P5, docs/architecture.md §17):
   // the watchdog, the idle ladder, the sweeps and the schedules register
   // on it, and the stores they compare against read its clock. Dev/e2e may

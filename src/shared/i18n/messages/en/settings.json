@@ -903,6 +903,7 @@
   "settingsFontReading": "Reading font",
   "settingsFontReadingDescription": "What the crew writes on cards.",
   "settingsFontSameAsApp": "Same as the app font",
+  "settingsForgeAccountRefused": "{name} no longer accepts the sign-in of the account {account}, so repositories that act as it cannot be read or changed until you sign in as it again.",
   "settingsForgeAccountSame": "{login} is already signed in to {host}. Sign in to {host} in your browser as a different account, then try again.",
   "settingsForgeAccountsLine": "{login} is the default account. Each repository acts as the account that can push to it; change that in Settings, Projects.",
   "settingsForgeAddAccount": "Add another {name} account",

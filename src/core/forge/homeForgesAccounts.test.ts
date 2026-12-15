@@ -5,8 +5,10 @@
  * account choice and the forge the crew calls are the home's own.
  */
 import type { HostCapabilities } from "@core/host";
+import { forgeSignInCardId } from "@shared/forges";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeCrewmate, fakeCrewTimersEachTest, setup } from "../../../tests/helpers/crewHarness";
+import { SettingsStore } from "../storage/settingsStore";
 import { startHomeForges } from "./homeForges";
 
 fakeCrewTimersEachTest();
@@ -24,6 +26,7 @@ afterEach(() => {
 
 function homeWithTwoAccounts(repoAnswer: (login: string) => Response) {
   const calls: { path: string; login: string }[] = [];
+  const refused = new Set<string>();
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(async (input, init) => {
@@ -32,7 +35,8 @@ function homeWithTwoAccounts(repoAnswer: (login: string) => Response) {
         ?.replace(/^(Bearer|token) /, "");
       const login = token ? LOGINS[token] : undefined;
       const path = String(input).replace(API, "");
-      if (!login) return Response.json({ message: "Bad credentials" }, { status: 401 });
+      if (!login || refused.has(login))
+        return Response.json({ message: "Bad credentials" }, { status: 401 });
       calls.push({ path, login });
       if (path === "/user") return Response.json({ login });
       if (path === "/repos/team/notes") return repoAnswer(login);
@@ -48,7 +52,13 @@ function homeWithTwoAccounts(repoAnswer: (login: string) => Response) {
     repos: ctx.repos,
     push: () => {},
   });
-  return { forges, calls };
+  forges.attachCrew({
+    supervisor: ctx.supervisor,
+    tasks: ctx.tasks,
+    broadcastEvent: () => {},
+    settings: new SettingsStore(ctx.db),
+  });
+  return { forges, calls, refused, cards: ctx.cards };
 }
 
 async function signInBoth(forges: ReturnType<typeof startHomeForges>) {
@@ -108,5 +118,40 @@ describe("two GitHub accounts at the home", () => {
     await signInBoth(forges);
 
     expect(await forges.prepareClone(ORIGIN)).toEqual({ host: HOST, login: "home-account" });
+  });
+
+  it("names the repository's account for the first mate, and for a refused git fetch, only when it is not the default", async () => {
+    const { forges } = homeWithTwoAccounts((login) =>
+      Response.json({ permissions: { push: login === "home-account" } }),
+    );
+    await signInBoth(forges);
+    await forges.prepareClone(ORIGIN);
+
+    expect(forges.refusedAccount(ORIGIN)).toBe("home-account");
+    expect(forges.refusedAccount(`https://${HOST}/home-account/other.git`)).toBe("home-account");
+    expect(forges.refusedAccount(`https://${HOST}/unknown/other.git`)).toBeUndefined();
+    expect(forges.access.signInOn(HOST, ORIGIN)).toMatchObject({ login: "home-account" });
+    expect(forges.access.signInOn(HOST, `https://${HOST}/unknown/other.git`)).toMatchObject({
+      login: "work-account",
+    });
+  });
+
+  it("raises a card for the second account when its sign-in ends and takes it down when it signs in again", async () => {
+    const { forges, refused, cards } = homeWithTwoAccounts(() =>
+      Response.json({ permissions: { push: true } }),
+    );
+    await signInBoth(forges);
+    const card = forgeSignInCardId(HOST, "as-home-account");
+
+    refused.add("home-account");
+    await forges.signIns.checkNow(HOST, "home-account");
+    expect(forges.signIns.stateOf(HOST, "home-account")).toBe("needs_reauth");
+    await vi.waitFor(() => expect(cards().some((one) => one.id === card)).toBe(true));
+    // The default account's own card stays down: it is signed in.
+    expect(cards().some((one) => one.id === forgeSignInCardId(HOST))).toBe(false);
+
+    refused.delete("home-account");
+    await forges.signIns.checkNow(HOST, "home-account");
+    await vi.waitFor(() => expect(cards().some((one) => one.id === card)).toBe(false));
   });
 });

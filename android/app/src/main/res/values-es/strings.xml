@@ -6159,6 +6159,7 @@
     <string name="settingsFontReading">Fuente de lectura</string>
     <string name="settingsFontReadingDescription">Lo que la tripulación escribe en las tarjetas.</string>
     <string name="settingsFontSameAsApp">La misma que la fuente de la app</string>
+    <string name="settingsForgeAccountRefused">%2$s ya no acepta el inicio de sesión de la cuenta %1$s, así que los repositorios que actúan con ella no se pueden leer ni cambiar hasta que vuelvas a iniciar sesión con ella.</string>
     <string name="settingsForgeAccountSame">%2$s ya ha iniciado sesión en %1$s. Inicia sesión en %1$s en tu navegador con otra cuenta e inténtalo de nuevo.</string>
     <string name="settingsForgeAccountsLine">%1$s es la cuenta predeterminada. Cada repositorio actúa como la cuenta que puede hacer push en él; cámbialo en Ajustes, Proyectos.</string>
     <string name="settingsForgeAddAccount">Añadir otra cuenta de %1$s</string>

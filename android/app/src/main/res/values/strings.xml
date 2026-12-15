@@ -5954,6 +5954,7 @@
     <string name="settingsFontReading">Reading font</string>
     <string name="settingsFontReadingDescription">What the crew writes on cards.</string>
     <string name="settingsFontSameAsApp">Same as the app font</string>
+    <string name="settingsForgeAccountRefused">%2$s no longer accepts the sign-in of the account %1$s, so repositories that act as it cannot be read or changed until you sign in as it again.</string>
     <string name="settingsForgeAccountSame">%2$s is already signed in to %1$s. Sign in to %1$s in your browser as a different account, then try again.</string>
     <string name="settingsForgeAccountsLine">%1$s is the default account. Each repository acts as the account that can push to it; change that in Settings, Projects.</string>
     <string name="settingsForgeAddAccount">Add another %1$s account</string>

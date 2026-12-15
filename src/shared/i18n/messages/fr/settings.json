@@ -918,6 +918,7 @@
   "settingsFontReading": "Police de lecture",
   "settingsFontReadingDescription": "Ce que l’équipage écrit sur les cartes.",
   "settingsFontSameAsApp": "Comme la police de l’app",
+  "settingsForgeAccountRefused": "{name} n’accepte plus la connexion du compte {account} ; les dépôts qui agissent avec lui ne peuvent plus être lus ni modifiés tant que vous ne vous y reconnectez pas.",
   "settingsForgeAccountSame": "{login} est déjà connecté à {host}. Connectez-vous à {host} dans votre navigateur avec un autre compte, puis réessayez.",
   "settingsForgeAccountsLine": "{login} est le compte par défaut. Chaque dépôt agit avec le compte qui peut y pousser ; modifiez-le dans Réglages, Projets.",
   "settingsForgeAddAccount": "Ajouter un autre compte {name}",

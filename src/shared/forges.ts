@@ -317,6 +317,7 @@ export const forgeCliProblemSchema = z.enum([
   "refused",
   "unreachable",
   "failed",
+  "same-account",
 ]);
 export type ForgeCliProblem = z.infer<typeof forgeCliProblemSchema>;
 
@@ -378,6 +379,8 @@ export function forgeCliProblemText(
       return `Could not reach ${where}. Check your connection and try again.`;
     case "failed":
       return FORGE_CLI_WORDS.failed;
+    case "same-account":
+      return m.settingsForgeKeySameAccount({ host: where });
   }
 }
 
@@ -491,6 +494,14 @@ export function forgeSignInCardId(host: string, deviceId?: string): string {
 }
 
 /**
+ * What a task held for a host's sign-in waits on: the host's default
+ * account, or, with `account`, that other account of the host alone.
+ */
+export function forgeSignInWaitRef(host: string, account?: string): string {
+  return account ? `forge-sign-in:${host}/${account.toLowerCase()}` : `forge-sign-in:${host}`;
+}
+
+/**
  * The sign-in card's title: "Sign in to GitHub again" for a sign-in the host
  * refused, "Sign in to GitHub" for a task waiting on one never made, and
  * "Sign in to GitHub on Mac mini" for one a computer that runs work needs
@@ -504,6 +515,11 @@ export function forgeSignInTitle(name: string, reauth = true, where?: string): s
 /** The refused sign-in card's opening words: what the host stopped accepting, and what that stops. */
 export function forgeRefusedText(name: string): string {
   return `${name} no longer accepts the sign-in on ${HERE.this}, so your first mate cannot open, check or merge pull requests there.`;
+}
+
+/** The card's opening words for another account of a host that the host stopped accepting: only what acts as it stops. */
+export function forgeAccountRefusedText(name: string, account: string): string {
+  return m.settingsForgeAccountRefused({ name, account });
 }
 
 /** Every sign-in card's last words: a project kept on this Mac never needs the sign-in. */

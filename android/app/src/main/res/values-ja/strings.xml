@@ -5749,6 +5749,7 @@
     <string name="settingsFontReading">読むためのフォント</string>
     <string name="settingsFontReadingDescription">乗組員がカードに書く文章です。</string>
     <string name="settingsFontSameAsApp">アプリのフォントと同じ</string>
+    <string name="settingsForgeAccountRefused">%2$s がアカウント %1$s のサインインを受け付けなくなったため、そのアカウントとして動作するリポジトリは、再度サインインするまで読み取りも変更もできません。</string>
     <string name="settingsForgeAccountSame">%2$s はすでに%1$sにサインインしています。ブラウザで別のアカウントとして%1$sにサインインしてから、もう一度お試しください。</string>
     <string name="settingsForgeAccountsLine">%1$s が既定のアカウントです。各リポジトリは、プッシュできるアカウントとして動作します。変更は設定のプロジェクトで行えます。</string>
     <string name="settingsForgeAddAccount">別の%1$sアカウントを追加</string>

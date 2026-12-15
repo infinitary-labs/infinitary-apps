@@ -5749,6 +5749,7 @@
     <string name="settingsFontReading">읽기 글꼴</string>
     <string name="settingsFontReadingDescription">선원들이 카드에 쓰는 글이에요.</string>
     <string name="settingsFontSameAsApp">앱 글꼴과 같게</string>
+    <string name="settingsForgeAccountRefused">%2$s이(가) %1$s 계정의 로그인을 더 이상 받아들이지 않으므로, 이 계정으로 동작하는 저장소는 다시 로그인하기 전까지 읽거나 변경할 수 없습니다.</string>
     <string name="settingsForgeAccountSame">%2$s 계정은 이미 %1$s에 로그인되어 있습니다. 브라우저에서 다른 계정으로 %1$s에 로그인한 뒤 다시 시도하세요.</string>
     <string name="settingsForgeAccountsLine">%1$s 계정이 기본 계정입니다. 각 저장소는 푸시할 수 있는 계정으로 동작하며, 설정의 프로젝트에서 바꿀 수 있습니다.</string>
     <string name="settingsForgeAddAccount">다른 %1$s 계정 추가</string>

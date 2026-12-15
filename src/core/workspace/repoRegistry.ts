@@ -1344,7 +1344,7 @@ export class RepoRegistry {
     | ((origin: string) => Promise<{ host: string; login: string } | undefined>)
     | undefined;
 
-  /** Where a clone learns which account of its host acts for it, once the forges are up. */
+  /** Where a clone, or an added folder, learns which account of its host acts for it, once the forges are up. */
   chooseCloneAccount(
     choose: (origin: string) => Promise<{ host: string; login: string } | undefined>,
   ): void {

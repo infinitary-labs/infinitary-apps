@@ -6,6 +6,7 @@ import { waitingForMaintainers } from "@shared/contributions";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { computerForgeName } from "@shared/deviceSetup";
 import { hasChangeRequests } from "@shared/forge";
+import { forgeSignInWaitRef } from "@shared/forges";
 import type { PlanChange } from "@shared/planParts";
 import { speedOfferFor } from "@shared/providers";
 import { compareSemver } from "@shared/semver";
@@ -1541,8 +1542,8 @@ export class CrewSupervisor {
   }
 
   /** Resume work paused by a typed askpass/auth refusal once that host's sign-in is ready. */
-  async resumeForgeSignInTasks(host: string): Promise<void> {
-    const ref = `forge-sign-in:${host}`;
+  async resumeForgeSignInTasks(host: string, account?: string): Promise<void> {
+    const ref = forgeSignInWaitRef(host, account);
     for (const record of this.options.tasks.listOpen()) {
       if (record.kind !== "work" || record.gate?.ref !== ref) continue;
       this.options.tasks.placement.setGate(

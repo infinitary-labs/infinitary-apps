@@ -9,6 +9,8 @@ export class ForgeAuthRequiredError extends Error {
     readonly host: string = GITHUB_COM,
     /** The person's word for it: "GitHub", or the host's own address. */
     readonly place: string = "GitHub",
+    /** The login of another account of the host that the repository acts as: the task waits behind that account's own sign-in. */
+    readonly account?: string,
   ) {
     super(message);
     this.name = "ForgeAuthRequiredError";
@@ -25,6 +27,7 @@ export function forgeAuthRequired(
   origin: string | null | undefined,
   caught: unknown,
   known: readonly KnownForgeHost[] = [],
+  accountOf?: (origin: string) => string | undefined,
 ): ForgeAuthRequiredError | undefined {
   const where = forgeOf(origin, known);
   // The kinds of host the app signs in to itself, whose git refusal its own
@@ -58,5 +61,6 @@ export function forgeAuthRequired(
     `${place} requires sign-in to fetch this project.`,
     where.host,
     place,
+    origin ? accountOf?.(origin) : undefined,
   );
 }

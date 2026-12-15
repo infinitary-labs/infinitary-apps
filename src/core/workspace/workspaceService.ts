@@ -164,6 +164,8 @@ export type WorkspaceServiceOptions = {
    * as one refused by github.com does.
    */
   knownHosts?: () => readonly KnownForgeHost[];
+  /** The login of another account of the host that a repository acts as, so a refusal waits for that account's sign-in. */
+  refusedAccount?: (origin: string) => string | undefined;
 };
 
 /** A fetch overtaken by another fetch of the same ref runs again, this many times in all. */
@@ -579,7 +581,12 @@ export class WorkspaceService {
         // As for the default branch below: the branch as this computer last read it.
         if (await resolveCommit(repoDir, ref)) return ref;
         throw (
-          forgeAuthRequired(routed, caught, this.options.knownHosts?.() ?? []) ??
+          forgeAuthRequired(
+            routed,
+            caught,
+            this.options.knownHosts?.() ?? [],
+            this.options.refusedAccount,
+          ) ??
           new Error(
             `${working} at the project's approved address could not be read, so the review has nothing to measure from: ${gitFailure(caught)}`,
           )
@@ -601,7 +608,12 @@ export class WorkspaceService {
       const kept = await git(repoDir, ["symbolic-ref", "--quiet", head]).catch(() => "");
       if (kept && (await resolveCommit(repoDir, kept))) return kept;
       throw (
-        forgeAuthRequired(routed, caught, this.options.knownHosts?.() ?? []) ??
+        forgeAuthRequired(
+          routed,
+          caught,
+          this.options.knownHosts?.() ?? [],
+          this.options.refusedAccount,
+        ) ??
         new Error(
           `The default branch at the project's approved address could not be read, so the review has nothing to measure from: ${gitFailure(caught)}`,
         )
@@ -874,7 +886,12 @@ export class WorkspaceService {
     try {
       if (fetchFirst) await this.fetchDefaultBranch(repo, name, remoteName);
     } catch (caught) {
-      const authRequired = forgeAuthRequired(origin, caught, this.options.knownHosts?.() ?? []);
+      const authRequired = forgeAuthRequired(
+        origin,
+        caught,
+        this.options.knownHosts?.() ?? [],
+        this.options.refusedAccount,
+      );
       if (authRequired) throw authRequired;
       fetch = "failed";
       fetchError = gitFailure(caught);

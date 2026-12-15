@@ -6364,6 +6364,7 @@
     <string name="settingsFontReading">Шрифт для чтения</string>
     <string name="settingsFontReadingDescription">То, что экипаж пишет в карточках.</string>
     <string name="settingsFontSameAsApp">Как шрифт приложения</string>
+    <string name="settingsForgeAccountRefused">%2$s больше не принимает вход аккаунта %1$s, поэтому репозитории, которые действуют от его имени, нельзя читать и изменять, пока вы не войдёте в него снова.</string>
     <string name="settingsForgeAccountSame">%2$s уже выполнен вход в %1$s. Войдите в %1$s в браузере под другим аккаунтом и повторите попытку.</string>
     <string name="settingsForgeAccountsLine">%1$s — аккаунт по умолчанию. Каждый репозиторий работает от аккаунта, который может в него отправлять изменения; это меняется в Настройках, Проекты.</string>
     <string name="settingsForgeAddAccount">Добавить ещё один аккаунт %1$s</string>

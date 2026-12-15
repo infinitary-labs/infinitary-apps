@@ -71,6 +71,8 @@ export type HomeForges = {
   access: NonNullable<FirstmateAgentOptions["forges"]>;
   /** The person's open proposed changes where their projects live: the `forge.changes` read. */
   changes: () => Promise<ForgeChangesView>;
+  /** The login of another account of the host that the origin's repository acts as; none when the default does. */
+  refusedAccount: (origin: string) => string | undefined;
   /**
    * Before a clone: the account that acts for the origin, chosen and saved
    * when the host has two or more and the repository has none yet, else the
@@ -199,7 +201,8 @@ export function startHomeForges(options: {
     if (where.kind !== "github" || !where.host || !where.owner || !where.name) return undefined;
     const accounts = forgeSignIns.accounts(where.host);
     if (accounts.length < 2) return undefined;
-    const saved = forgeSignIns.repoAccounts.get(where.host, where.owner, where.name);
+    // A repository that only acts as its owner-named account still gets that choice saved, so Settings shows it.
+    const saved = forgeSignIns.repoAccounts.saved(where.host, where.owner, where.name);
     if (saved) return { host: where.host, login: saved };
     const login = await chooseRepoAccount({
       owner: where.owner,
@@ -415,6 +418,13 @@ export function startHomeForges(options: {
   });
   return {
     signIns: forgeSignIns,
+    refusedAccount: (origin) => {
+      const where = forgeOf(origin, forgeSignIns.knownHosts());
+      if (where.kind !== "github" || !where.host || !where.owner || !where.name) return undefined;
+      const login = forgeSignIns.repoAccounts.get(where.host, where.owner, where.name);
+      const isDefault = login?.toLowerCase() === forgeSignIns.loginOf(where.host)?.toLowerCase();
+      return login && !isDefault ? login : undefined;
+    },
     prepareClone: async (origin) => {
       const chosen = await chooseAccountFor(origin).catch(() => undefined);
       if (chosen) return chosen;
@@ -501,12 +511,13 @@ export function startHomeForges(options: {
                 account: change.login,
               },
             );
-          } else {
+          } else if (change.to === "ok" || change.to === "none") {
+            // An unreachable host leaves the card up, as the default's card stays.
             supervisor.cards.hostCards.clearAuthDecisionCard(accountCard);
           }
           if (change.to === "ok") {
-            // A task held on a refused fetch tries again; one still refused is held again.
-            void supervisor.resumeForgeSignInTasks(change.host);
+            // Tasks held for this account's sign-in try again; one still refused is held again.
+            void supervisor.resumeForgeSignInTasks(change.host, change.login);
             void chooseMissingAccounts();
           }
           const note = forgeHealthNoteLine(change, 0);
@@ -535,7 +546,13 @@ export function startHomeForges(options: {
       // above fires): a card a git refusal raised for the ended one comes
       // down, and the work it held goes again.
       onForgeRenewed = (forgeHost, login) => {
-        if (login) return;
+        if (login) {
+          supervisor.cards.hostCards.clearAuthDecisionCard(
+            forgeSignInCardId(forgeHost, `as-${login.toLowerCase()}`),
+          );
+          void supervisor.resumeForgeSignInTasks(forgeHost, login);
+          return;
+        }
         onSignInReady(forgeHost, forgeSignIns.nameOf(forgeHost));
       };
       // The first read of every sign-in, at boot, below the UI - after the

@@ -5749,6 +5749,7 @@
     <string name="settingsFontReading">阅读字体</string>
     <string name="settingsFontReadingDescription">船员在卡片上写的内容。</string>
     <string name="settingsFontSameAsApp">与应用字体相同</string>
+    <string name="settingsForgeAccountRefused">%2$s 不再接受账户 %1$s 的登录，因此以该账户身份操作的仓库在你重新登录之前无法读取或更改。</string>
     <string name="settingsForgeAccountSame">%2$s 已登录 %1$s。请在浏览器中以另一个账户登录 %1$s，然后重试。</string>
     <string name="settingsForgeAccountsLine">%1$s 是默认账户。每个仓库使用能向其推送的账户；可在“设置”的“项目”中更改。</string>
     <string name="settingsForgeAddAccount">添加另一个 %1$s 账户</string>

@@ -107,6 +107,24 @@ describe("RepoRegistry.setup initial history", () => {
     expect(contributorDisclosureLine(reload())).toContain("Infinitary crewmate");
   });
 
+  // Outside issue 585: a repository already cloned on this computer gets its account when it is added, as a clone does.
+  it("chooses the account of an adopted folder's origin, and leaves a folder with no origin alone", async () => {
+    const asked: string[] = [];
+    registry.chooseCloneAccount(async (origin) => {
+      asked.push(origin);
+      return undefined;
+    });
+    const withOrigin = scratchDir("infinitary-adopt-origin-");
+    await git(withOrigin, ["init", "-q", "-b", "main"]);
+    await git(withOrigin, ["remote", "add", "origin", "https://github.com/acme/api.git"]);
+    await registry.setup({ kind: "adopt", path: withOrigin });
+    const without = scratchDir("infinitary-adopt-plain-");
+    await git(without, ["init", "-q", "-b", "main"]);
+    await registry.setup({ kind: "adopt", path: without });
+
+    expect(asked).toEqual(["https://github.com/acme/api.git", ""]);
+  });
+
   it("adopts an unborn repo without committing or changing its staged files", async () => {
     const dir = scratchDir("infinitary-staged-");
     await git(dir, ["init", "-q", "-b", "main"]);

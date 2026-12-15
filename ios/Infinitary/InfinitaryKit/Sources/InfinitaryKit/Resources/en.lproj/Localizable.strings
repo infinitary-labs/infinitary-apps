@@ -5131,6 +5131,7 @@
 "settingsFontReading" = "Reading font";
 "settingsFontReadingDescription" = "What the crew writes on cards.";
 "settingsFontSameAsApp" = "Same as the app font";
+"settingsForgeAccountRefused" = "%2$@ no longer accepts the sign-in of the account %1$@, so repositories that act as it cannot be read or changed until you sign in as it again.";
 "settingsForgeAccountSame" = "%2$@ is already signed in to %1$@. Sign in to %1$@ in your browser as a different account, then try again.";
 "settingsForgeAccountsLine" = "%1$@ is the default account. Each repository acts as the account that can push to it; change that in Settings, Projects.";
 "settingsForgeAddAccount" = "Add another %1$@ account";

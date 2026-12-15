@@ -143229,6 +143229,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Same as the app font`;
   }
+  function settingsForgeAccountRefused(input2) {
+    const account = input2.account;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد ${name} يقبل تسجيل دخول الحساب ${account}، لذا لا يمكن قراءة المستودعات التي تعمل بهذا الحساب أو تغييرها حتى تسجّل الدخول به من جديد.`;
+      case "de":
+        return `${name} akzeptiert die Anmeldung des Kontos ${account} nicht mehr, daher können Repositories, die als dieses Konto handeln, erst wieder gelesen oder geändert werden, wenn du dich erneut damit anmeldest.`;
+      case "es":
+        return `${name} ya no acepta el inicio de sesión de la cuenta ${account}, así que los repositorios que actúan con ella no se pueden leer ni cambiar hasta que vuelvas a iniciar sesión con ella.`;
+      case "fr":
+        return `${name} n’accepte plus la connexion du compte ${account} ; les dépôts qui agissent avec lui ne peuvent plus être lus ni modifiés tant que vous ne vous y reconnectez pas.`;
+      case "ja":
+        return `${name} がアカウント ${account} のサインインを受け付けなくなったため、そのアカウントとして動作するリポジトリは、再度サインインするまで読み取りも変更もできません。`;
+      case "ko":
+        return `${name}이(가) ${account} 계정의 로그인을 더 이상 받아들이지 않으므로, 이 계정으로 동작하는 저장소는 다시 로그인하기 전까지 읽거나 변경할 수 없습니다.`;
+      case "pt-BR":
+        return `${name} não aceita mais o login da conta ${account}, então os repositórios que agem como ela não podem ser lidos nem alterados até você entrar de novo com ela.`;
+      case "ru":
+        return `${name} больше не принимает вход аккаунта ${account}, поэтому репозитории, которые действуют от его имени, нельзя читать и изменять, пока вы не войдёте в него снова.`;
+      case "vi":
+        return `${name} không còn chấp nhận đăng nhập của tài khoản ${account}, nên các kho mã hoạt động bằng tài khoản đó không thể đọc hoặc thay đổi cho đến khi bạn đăng nhập lại.`;
+      case "zh-Hans":
+        return `${name} 不再接受账户 ${account} 的登录，因此以该账户身份操作的仓库在你重新登录之前无法读取或更改。`;
+      case "zh-Hant":
+        return `${name} 不再接受帳號 ${account} 的登入，因此以該帳號身分操作的儲存庫在你重新登入之前無法讀取或變更。`;
+      case "en-XA":
+        return `[${name} ñö ļöñĝéŕ áççéþţš ţĥé šîĝñ-îñ öƒ ţĥé áççöûñţ ${account}, šö ŕéþöšîţöŕîéš ţĥáţ áçţ áš îţ çáññöţ ƀé ŕéáð öŕ çĥáñĝéð ûñţîļ ýöû šîĝñ îñ áš îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ no longer accepts the sign-in of the account ‬${account}‮, so repositories that act as it cannot be read or changed until you sign in as it again.‬`;
+    }
+    return `${name} no longer accepts the sign-in of the account ${account}, so repositories that act as it cannot be read or changed until you sign in as it again.`;
+  }
   function settingsForgeAccountSame(input2) {
     const host = input2.host;
     const login = input2.login;
@@ -222737,6 +222770,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsFontReading,
     settingsFontReadingDescription,
     settingsFontSameAsApp,
+    settingsForgeAccountRefused,
     settingsForgeAccountSame,
     settingsForgeAccountsLine,
     settingsForgeAddAccount,
@@ -229039,6 +229073,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsFontReading": [],
     "settingsFontReadingDescription": [],
     "settingsFontSameAsApp": [],
+    "settingsForgeAccountRefused": ["account", "name"],
     "settingsForgeAccountSame": ["host", "login"],
     "settingsForgeAccountsLine": ["login"],
     "settingsForgeAddAccount": ["name"],
@@ -249088,7 +249123,8 @@ ${startersHtml()}`;
     "none",
     "refused",
     "unreachable",
-    "failed"
+    "failed",
+    "same-account"
   ]);
   discriminatedUnion("ok", [
     object({ ok: literal(true), host: string().min(1).max(253) }).strict(),

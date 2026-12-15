@@ -279,9 +279,11 @@ export function homeCopyKeeper(
   paths: WorkspacePaths,
   knownHosts: () => readonly KnownForgeHost[],
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined,
+  refusedAccount?: (origin: string) => string | undefined,
 ): WorkspaceService {
   return copyKeeper(paths, {
     knownHosts,
+    ...(refusedAccount ? { refusedAccount } : {}),
     pool: {},
     fetchTimeoutMs: REMOTE_TIMEOUT_MS,
     ...(workingBranch ? { workingBranch } : {}),

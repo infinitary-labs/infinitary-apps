@@ -5954,6 +5954,7 @@
     <string name="settingsFontReading">Leseschrift</string>
     <string name="settingsFontReadingDescription">Was die Crew auf Karten schreibt.</string>
     <string name="settingsFontSameAsApp">Wie die App-Schrift</string>
+    <string name="settingsForgeAccountRefused">%2$s akzeptiert die Anmeldung des Kontos %1$s nicht mehr, daher können Repositories, die als dieses Konto handeln, erst wieder gelesen oder geändert werden, wenn du dich erneut damit anmeldest.</string>
     <string name="settingsForgeAccountSame">%2$s ist bereits bei %1$s angemeldet. Melden Sie sich im Browser mit einem anderen Konto bei %1$s an und versuchen Sie es erneut.</string>
     <string name="settingsForgeAccountsLine">%1$s ist das Standardkonto. Jedes Repository handelt als das Konto, das darin pushen kann; ändern Sie das unter Einstellungen, Projekte.</string>
     <string name="settingsForgeAddAccount">Weiteres %1$s-Konto hinzufügen</string>

@@ -5131,6 +5131,7 @@
 "settingsFontReading" = "読むためのフォント";
 "settingsFontReadingDescription" = "乗組員がカードに書く文章です。";
 "settingsFontSameAsApp" = "アプリのフォントと同じ";
+"settingsForgeAccountRefused" = "%2$@ がアカウント %1$@ のサインインを受け付けなくなったため、そのアカウントとして動作するリポジトリは、再度サインインするまで読み取りも変更もできません。";
 "settingsForgeAccountSame" = "%2$@ はすでに%1$@にサインインしています。ブラウザで別のアカウントとして%1$@にサインインしてから、もう一度お試しください。";
 "settingsForgeAccountsLine" = "%1$@ が既定のアカウントです。各リポジトリは、プッシュできるアカウントとして動作します。変更は設定のプロジェクトで行えます。";
 "settingsForgeAddAccount" = "別の%1$@アカウントを追加";

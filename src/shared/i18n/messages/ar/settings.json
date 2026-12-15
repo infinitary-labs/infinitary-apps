@@ -963,6 +963,7 @@
   "settingsFontReading": "خط القراءة",
   "settingsFontReadingDescription": "ما يكتبه الطاقم على البطاقات.",
   "settingsFontSameAsApp": "مثل خط التطبيق",
+  "settingsForgeAccountRefused": "لم يعد {name} يقبل تسجيل دخول الحساب {account}، لذا لا يمكن قراءة المستودعات التي تعمل بهذا الحساب أو تغييرها حتى تسجّل الدخول به من جديد.",
   "settingsForgeAccountSame": "{login} مسجَّل الدخول بالفعل إلى {host}. سجّل الدخول إلى {host} في المتصفح بحساب مختلف ثم حاول مرة أخرى.",
   "settingsForgeAccountsLine": "{login} هو الحساب الافتراضي. يعمل كل مستودع بالحساب القادر على الدفع إليه؛ غيّر ذلك في الإعدادات، المشاريع.",
   "settingsForgeAddAccount": "إضافة حساب {name} آخر",

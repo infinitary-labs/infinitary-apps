@@ -5,7 +5,7 @@ source:
   "#add-a-project":
     "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "13f4043b3cc690e5"
+    "dd98e3fbe7c2dcbc"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -95,7 +95,7 @@ Arbeit, die sie braucht, wartet, bis du das getan hast.
 Wenn du dich mit mehreren Konten bei GitHub anmeldest, handelt jedes Repository als eines davon: als das Konto, dem es gehört, sonst als ein Konto, das dorthin pushen darf.
 Unter **Einstellungen → Projekte** ändert das Menü **GitHub-Konto** an einem Repository, welches Konto es verwendet.
 Wenn nur ein Konto nicht mehr funktioniert, bittet eine eigene Karte des zweiten Kontos dich, dich erneut anzumelden.
-Ein zweites Konto committet mit seinem eigenen Namen und seiner eigenen E-Mail-Adresse.
+Jedes Konto hat unter **Einstellungen → Integrationen** in seiner Zeile ein eigenes **Commits als**, und bis du es festlegst, gelten die Einstellungen von Git.
 
 Drücke unter **Einstellungen → Integrationen** bei **Commits als**, unter einer Anmeldung in der Gruppe eines Computers, auf **Ändern**, um Namen und E-Mail-Adresse für neue Aufgaben-Commits auf diesem Computer festzulegen.
 Mit **Git-Einstellungen verwenden** behältst du die Voreinstellung.

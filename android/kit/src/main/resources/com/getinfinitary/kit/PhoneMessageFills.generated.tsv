@@ -5335,6 +5335,7 @@ settingsFontOwn	font
 settingsFontReading		
 settingsFontReadingDescription		
 settingsFontSameAsApp		
+settingsForgeAccountRefused	account,name	
 settingsForgeAccountSame	host,login	
 settingsForgeAccountsLine	login	
 settingsForgeAddAccount	name	

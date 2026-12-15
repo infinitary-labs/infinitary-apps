@@ -888,6 +888,7 @@
   "settingsFontReading": "読むためのフォント",
   "settingsFontReadingDescription": "乗組員がカードに書く文章です。",
   "settingsFontSameAsApp": "アプリのフォントと同じ",
+  "settingsForgeAccountRefused": "{name} がアカウント {account} のサインインを受け付けなくなったため、そのアカウントとして動作するリポジトリは、再度サインインするまで読み取りも変更もできません。",
   "settingsForgeAccountSame": "{login} はすでに{host}にサインインしています。ブラウザで別のアカウントとして{host}にサインインしてから、もう一度お試しください。",
   "settingsForgeAccountsLine": "{login} が既定のアカウントです。各リポジトリは、プッシュできるアカウントとして動作します。変更は設定のプロジェクトで行えます。",
   "settingsForgeAddAccount": "別の{name}アカウントを追加",

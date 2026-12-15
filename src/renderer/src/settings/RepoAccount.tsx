@@ -1,3 +1,4 @@
+import { forgeOf } from "@shared/forge";
 import type { ForgesView } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
 import type { RepoView } from "@shared/repos";
@@ -23,10 +24,7 @@ export function useRepoAccount(repo: Pick<RepoView, "origin" | "host">) {
   }, []);
   // The registry has already resolved the host, SSH aliases and Enterprise servers included.
   const host = repo.host?.kind === "github" ? repo.host.name : undefined;
-  const [owner, name] = (repo.origin ?? "")
-    .replace(/\.git$/, "")
-    .split(/[/:]/)
-    .slice(-2);
+  const { owner, name } = forgeOf(repo.origin);
   if (!forges || !host || !owner || !name) return null;
   const accounts = forges.signIns.filter((row) => row.host === host && row.login);
   if (accounts.length < 2) return null;

@@ -918,6 +918,7 @@
   "settingsFontReading": "Fuente de lectura",
   "settingsFontReadingDescription": "Lo que la tripulación escribe en las tarjetas.",
   "settingsFontSameAsApp": "La misma que la fuente de la app",
+  "settingsForgeAccountRefused": "{name} ya no acepta el inicio de sesión de la cuenta {account}, así que los repositorios que actúan con ella no se pueden leer ni cambiar hasta que vuelvas a iniciar sesión con ella.",
   "settingsForgeAccountSame": "{login} ya ha iniciado sesión en {host}. Inicia sesión en {host} en tu navegador con otra cuenta e inténtalo de nuevo.",
   "settingsForgeAccountsLine": "{login} es la cuenta predeterminada. Cada repositorio actúa como la cuenta que puede hacer push en él; cámbialo en Ajustes, Proyectos.",
   "settingsForgeAddAccount": "Añadir otra cuenta de {name}",

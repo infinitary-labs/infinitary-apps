@@ -5131,6 +5131,7 @@
 "settingsFontReading" = "Phông chữ đọc";
 "settingsFontReadingDescription" = "Nội dung thủy thủ đoàn viết trên các thẻ.";
 "settingsFontSameAsApp" = "Giống phông chữ ứng dụng";
+"settingsForgeAccountRefused" = "%2$@ không còn chấp nhận đăng nhập của tài khoản %1$@, nên các kho mã hoạt động bằng tài khoản đó không thể đọc hoặc thay đổi cho đến khi bạn đăng nhập lại.";
 "settingsForgeAccountSame" = "%2$@ đã đăng nhập vào %1$@. Hãy đăng nhập %1$@ trong trình duyệt bằng tài khoản khác rồi thử lại.";
 "settingsForgeAccountsLine" = "%1$@ là tài khoản mặc định. Mỗi kho lưu trữ hoạt động bằng tài khoản có thể đẩy lên đó; đổi trong Cài đặt, Dự án.";
 "settingsForgeAddAccount" = "Thêm tài khoản %1$@ khác";

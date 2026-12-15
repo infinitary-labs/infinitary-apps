@@ -35,13 +35,18 @@ function twoAccountHarness(token: { next: string }) {
   const store = new ForgeSignInStore(root);
   const pushed: ForgesView[] = [];
   const changes: ForgeHealthChange[] = [];
+  // Tokens the host no longer accepts.
+  const lapsed = new Set<string>();
   const provider: ForgeSignInProvider = {
     host: "github.com",
     name: "GitHub",
     start: async () => CODE,
     wait: async () =>
       ({ outcome: "signed-in", token: token.next, scopes: ["repo"] }) as ForgeDeviceResult,
-    whoAmI: async (given) => ({ state: "ok", login: LOGINS[given] ?? "unknown" }),
+    whoAmI: async (given) =>
+      lapsed.has(given)
+        ? { state: "rejected", status: 401 }
+        : { state: "ok", login: LOGINS[given] ?? "unknown" },
   };
   const signIns = new ForgeSignIns({
     store,
@@ -51,7 +56,7 @@ function twoAccountHarness(token: { next: string }) {
     onHealthChange: (change) => changes.push(change),
     now: () => 1_000,
   });
-  return { root, store, signIns, pushed, changes };
+  return { root, store, signIns, pushed, changes, lapsed };
 }
 
 async function settled(pushed: ForgesView[], predicate: (view: ForgesView) => boolean) {
@@ -194,7 +199,7 @@ describe("adding another account", () => {
     expect(store.read("github.com")).toMatchObject({ login: "work-account" });
   });
 
-  it("does not report the host as signed out when the promoted account keeps it signed in", async () => {
+  it("moves each account's own card with it when the default signs out", async () => {
     const token = { next: "gho_work" };
     const { signIns, pushed, changes } = twoAccountHarness(token);
     await signIns.signIn("github.com");
@@ -205,7 +210,75 @@ describe("adding another account", () => {
     changes.length = 0;
     signIns.signOut("github.com");
     await settled(pushed, (next) => next.signIns.length === 1);
-    expect(changes.filter((change) => change.to === "none")).toEqual([]);
+    // The host stays signed in as the promoted account; its extra place is cleared.
+    expect(changes.filter((change) => change.to === "none" && !change.login)).toEqual([]);
+    expect(changes).toContainEqual(
+      expect.objectContaining({ login: "home-account", from: "ok", to: "none" }),
+    );
+  });
+
+  it("makes a lapsed account's card and the host's follow it when it becomes the default", async () => {
+    const token = { next: "gho_work" };
+    const { signIns, pushed, changes, lapsed } = twoAccountHarness(token);
+    await signIns.signIn("github.com");
+    await settled(pushed, (view) => view.signIns.length === 1);
+    token.next = "gho_home";
+    await signIns.signIn("github.com", { add: true });
+    await settled(pushed, (view) => view.signIns.length === 2);
+    lapsed.add("gho_home");
+    await signIns.checkNow("github.com", "home-account");
+    expect(changes.at(-1)).toMatchObject({ login: "home-account", to: "needs_reauth" });
+    changes.length = 0;
+    signIns.makeDefault("github.com", "home-account");
+    // The lapsed account leaves its extra place and the host now needs signing in again.
+    expect(changes).toContainEqual(
+      expect.objectContaining({ login: "home-account", from: "needs_reauth", to: "none" }),
+    );
+    const host = changes.find((change) => change.login === undefined);
+    expect(host).toMatchObject({ host: "github.com", from: "ok", to: "needs_reauth" });
+    // The old default is still signed in, now under its own account key.
+    const view = signIns.view();
+    expect(view.signIns.map((row) => [row.login, row.extra === true, row.state])).toEqual([
+      ["home-account", false, "needs_reauth"],
+      ["work-account", true, "ok"],
+    ]);
+  });
+
+  it("refuses GitHub CLI's login when the host already holds it as another account", async () => {
+    const token = { next: "gho_work" };
+    const { signIns, pushed, store } = twoAccountHarness(token);
+    await signIns.signIn("github.com");
+    await settled(pushed, (view) => view.signIns.length === 1);
+    token.next = "gho_home";
+    await signIns.signIn("github.com", { add: true });
+    await settled(pushed, (view) => view.signIns.length === 2);
+    const cli = {
+      find: () => "/usr/bin/gh",
+      token: async () => ({ token: "gho_home" }),
+    };
+    const withCli = new ForgeSignIns({
+      store,
+      providers: [
+        {
+          host: "github.com",
+          name: "GitHub",
+          start: async () => CODE,
+          wait: async () => ({ outcome: "signed-in", token: "x", scopes: [] }) as ForgeDeviceResult,
+          whoAmI: async (given: string) => ({ state: "ok", login: LOGINS[given] ?? "unknown" }),
+        },
+      ],
+      projectsOn: () => 0,
+      push: () => {},
+      onHealthChange: () => {},
+      now: () => 1_000,
+      cli: cli as never,
+    });
+    expect(await withCli.signInWithCli("github.com")).toEqual({
+      ok: false,
+      problem: "same-account",
+      host: "github.com",
+    });
+    expect(store.read("github.com")).toMatchObject({ login: "work-account" });
   });
 });
 

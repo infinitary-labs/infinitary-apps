@@ -5341,6 +5341,7 @@ public enum PhoneMessages {
     public static func `settingsFontReading`() -> String { PhoneWords.format("settingsFontReading", []) }
     public static func `settingsFontReadingDescription`() -> String { PhoneWords.format("settingsFontReadingDescription", []) }
     public static func `settingsFontSameAsApp`() -> String { PhoneWords.format("settingsFontSameAsApp", []) }
+    public static func `settingsForgeAccountRefused`(`account`: String, `name`: String) -> String { PhoneWords.format("settingsForgeAccountRefused", [`account`, `name`]) }
     public static func `settingsForgeAccountSame`(`host`: String, `login`: String) -> String { PhoneWords.format("settingsForgeAccountSame", [`host`, `login`]) }
     public static func `settingsForgeAccountsLine`(`login`: String) -> String { PhoneWords.format("settingsForgeAccountsLine", [`login`]) }
     public static func `settingsForgeAddAccount`(`name`: String) -> String { PhoneWords.format("settingsForgeAddAccount", [`name`]) }
@@ -12963,6 +12964,7 @@ extension PhoneWords {
         "settingsFontReading": [],
         "settingsFontReadingDescription": [],
         "settingsFontSameAsApp": [],
+        "settingsForgeAccountRefused": ["account", "name"],
         "settingsForgeAccountSame": ["host", "login"],
         "settingsForgeAccountsLine": ["login"],
         "settingsForgeAddAccount": ["name"],

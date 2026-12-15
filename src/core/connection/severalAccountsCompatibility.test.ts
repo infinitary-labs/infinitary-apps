@@ -29,7 +29,14 @@ it("leaves other accounts and the repositories' accounts out of the forges view 
   };
   const at = await home({
     dispatch: (async (channel) => {
-      if (channel === "inf:forges:list" || channel === "inf:forges:make-default") return view;
+      if (
+        channel === "inf:forges:list" ||
+        channel === "inf:forges:make-default" ||
+        channel === "inf:forges:commit-identity"
+      )
+        return view;
+      if (channel === "inf:forges:sign-in-key" || channel === "inf:forges:sign-in-cli")
+        return { ok: false, problem: "same-account", host: "github.com" };
       throw new Error("Unexpected request");
     }) as CoreDispatch,
   });
@@ -56,6 +63,32 @@ it("leaves other accounts and the repositories' accounts out of the forges view 
   expect(
     olderView.parse(await older.invoke("inf:forges:make-default", ["github.com", "home-account"])),
   ).toEqual(stripped);
+  // The Commits as save answers with the same view, so it is stripped the same way.
+  expect(
+    olderView.parse(
+      await older.invoke("inf:forges:commit-identity", ["github.com", null, "c".repeat(64)]),
+    ),
+  ).toEqual(stripped);
+  // A login the host already holds is refused with the answer an older view reads.
+  const signIns = [
+    [
+      "inf:forges:sign-in-key",
+      [{ kind: "github", address: "github.com", key: "gho_disposable_key_0123456789" }],
+    ],
+    ["inf:forges:sign-in-cli", ["github.com"]],
+  ] as const;
+  for (const [channel, args] of signIns) {
+    expect(await older.invoke(channel, [...args])).toEqual({
+      ok: false,
+      problem: "refused",
+      host: "github.com",
+    });
+    expect(await current.invoke(channel, [...args])).toEqual({
+      ok: false,
+      problem: "same-account",
+      host: "github.com",
+    });
+  }
   expect(await current.invoke("inf:forges:list", [])).toEqual(view);
   at.events.emit("inf:forges", view);
   const pushed = await older.push((push) => push.channel === "inf:forges");

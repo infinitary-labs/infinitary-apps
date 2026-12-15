@@ -1036,6 +1036,9 @@ export class ForgeSignIns {
       this.log(`sign-in to ${host} through GitHub CLI was not kept: ${answerOf(reading)}`);
       return { ok: false, problem, host };
     }
+    // GitHub CLI's login may already be one of the host's other accounts; one login is never held twice.
+    if (this.placeFor(host, reading.login, false) !== host)
+      return { ok: false, problem: "same-account", host };
     if (!offered) this.onServers.set(host, provider);
     if (this.flight?.flow.host === host || this.starting?.host === host) this.cancel();
     const before = this.health.get(host)?.state ?? "none";
@@ -1082,6 +1085,7 @@ export class ForgeSignIns {
     const key = this.keyOf(host, login);
     const before = this.health.get(key)?.state ?? "none";
     const name = this.loginAt(key);
+    let promoted: { key: string; login: string; state: ForgeSignInState } | undefined;
     if (key === host) {
       // The default goes alone: another account of the host takes its place with its own file and health.
       const next = this.options.store.extraLogins(host)[0];
@@ -1089,9 +1093,12 @@ export class ForgeSignIns {
       const nextHealth = nextKey ? this.health.get(nextKey) : undefined;
       this.options.store.removeAccount(host);
       this.dropMemory(host);
-      if (nextKey) {
+      if (nextKey && next) {
         this.dropMemory(nextKey);
-        if (nextHealth) this.health.set(host, nextHealth);
+        if (nextHealth) {
+          this.health.set(host, nextHealth);
+          promoted = { key: nextKey, login: next, state: nextHealth.state };
+        }
       }
     } else {
       this.options.store.removeAccount(host, login);
@@ -1101,6 +1108,8 @@ export class ForgeSignIns {
     this.record(key, before, "none", "signed out");
     // A promoted account now serves the host: its state, not none, is what the host's card and held tasks follow.
     const after = key === host ? (this.health.get(host)?.state ?? "none") : "none";
+    // The promoted account's own card goes with its old place.
+    if (promoted) this.changed(promoted.key, promoted.state, "none", promoted.login);
     this.changed(key, before, after, key === host && after !== "none" ? this.loginAt(host) : name);
     this.pushView();
   }
@@ -1112,15 +1121,21 @@ export class ForgeSignIns {
     if (!this.usable(key)) throw new Error(`No account ${login} on ${host}.`);
     const mine = this.health.get(host);
     const theirs = this.health.get(key);
+    const oldLogin = this.loginAt(host);
+    // The old default's file moves to its own account key, which is not the promoted account's old one.
+    const oldKey = oldLogin ? accountKey(host, oldLogin) : undefined;
     this.options.store.makeDefault(host, login);
     this.cliTokens.delete(host);
     this.cliTokens.delete(key);
+    this.health.delete(key);
     if (theirs) this.health.set(host, theirs);
     else this.health.delete(host);
-    if (mine) this.health.set(key, mine);
-    else this.health.delete(key);
+    if (mine && oldKey) this.health.set(oldKey, mine);
     // i18n-exempt: a health log line, never shown to a person
     this.record(host, "ok", "ok", `${login} is now the default account`);
+    // Each account's own card follows it to its new place: the promoted one's goes, the old default's rises as another account's.
+    this.changed(key, theirs?.state ?? "none", "none", login);
+    if (oldKey && oldLogin) this.changed(oldKey, "ok", mine?.state ?? "none", oldLogin);
     this.changed(host, mine?.state ?? "none", theirs?.state ?? "none", login);
     this.pushView();
   }

@@ -5131,6 +5131,7 @@
 "settingsFontReading" = "閱讀字體";
 "settingsFontReadingDescription" = "船員在卡片上寫的內容。";
 "settingsFontSameAsApp" = "與應用程式字體相同";
+"settingsForgeAccountRefused" = "%2$@ 不再接受帳號 %1$@ 的登入，因此以該帳號身分操作的儲存庫在你重新登入之前無法讀取或變更。";
 "settingsForgeAccountSame" = "%2$@ 已登入 %1$@。請在瀏覽器中以另一個帳號登入 %1$@，然後再試一次。";
 "settingsForgeAccountsLine" = "%1$@ 是預設帳號。每個儲存庫會使用可推送到它的帳號；可在「設定」的「專案」中變更。";
 "settingsForgeAddAccount" = "新增另一個 %1$@ 帳號";

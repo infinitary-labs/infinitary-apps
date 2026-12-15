@@ -197,6 +197,28 @@ describe.each(gits)("$name under the app", ({ bundled }) => {
     );
   });
 
+  // A fork's remote is never in the registry, so a repository with no line acts as the account named like its owner.
+  it("answers a repository with no saved line with the account named like its owner", async () => {
+    const host = await challengingHost();
+    const { home, globalConfig } = setup(true, host.port);
+    const store = new ForgeSignInStore(join(home, "forges"));
+    store.write("127.0.0.1/fork-owner", {
+      token: "gho_fork_owner",
+      scopes: [],
+      login: "fork-owner",
+      createdAt: 2,
+    });
+    configureGitSignIn({
+      askpass: ASKPASS,
+      signInDir: store.root,
+      hosts: [`127.0.0.1:${host.port}`],
+      pathHosts: () => [`127.0.0.1:${host.port}`],
+    });
+    await lsRemote(host.port, globalConfig, home, "fork-owner/notes");
+    expect(host.auths).toContain("x-access-token:gho_fork_owner");
+    expect(host.auths).not.toContain("x-access-token:gho_app_sign_in");
+  });
+
   it("falls back to the default account when a repository's account was signed out", async () => {
     const host = await challengingHost();
     const { home, globalConfig } = setup(true, host.port);

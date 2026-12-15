@@ -68,7 +68,7 @@ Work that needs it waits until you do.
 If you sign in to GitHub with more than one account, each repository acts as one of them: the account that owns it, else one that can push to it.
 In **Settings → Projects**, the **GitHub account** menu on a repository changes which account it uses.
 A second account's own card asks you to sign in again when only that account stops working.
-A second account commits under its own name and email.
+Each account has its own **Commits as** on its row in **Settings → Integrations**, and Git’s settings apply until you set it.
 
 In **Settings → Integrations**, press **Change** on **Commits as**, under a sign-in in a computer's group, to set the name and email for new task commits on that computer.
 Choose **Use Git’s settings** to keep the default.

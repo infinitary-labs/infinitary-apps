@@ -10,6 +10,7 @@ import { NEEDS_REAUTH_CONSEQUENCE, restoreAccountEffect } from "@shared/credenti
 import { HERE } from "@shared/deviceNames";
 import { deviceForgeSignInBody } from "@shared/deviceSetup";
 import {
+  forgeAccountRefusedText,
   forgeCliRefusedText,
   forgeRefusedText,
   forgeSignInTitle,
@@ -708,11 +709,14 @@ export function forgeSignInCard(
         : ` ${waitingChanges} pull requests are waiting on it.`;
   return hostCard({
     id,
-    title: forgeSignInTitle(name, reauth),
+    title:
+      account === undefined
+        ? forgeSignInTitle(name, reauth)
+        : `${forgeSignInTitle(name, reauth)} as ${account}`,
     meta: account === undefined ? name : `${name} · ${account}`,
     body: reauth
-      ? `<p>${cli ? forgeCliRefusedText(name) : forgeRefusedText(name)}${waiting}</p><p>${LOCAL_PROJECTS_UNAFFECTED}</p>`
-      : `<p>A task for a project on ${name} is waiting for your sign-in.${waiting}</p><p>Once you sign in, your first mate will retry starting the task. ${LOCAL_PROJECTS_UNAFFECTED}</p>`,
+      ? `<p>${account !== undefined ? forgeAccountRefusedText(name, account) : cli ? forgeCliRefusedText(name) : forgeRefusedText(name)}${waiting}</p><p>${LOCAL_PROJECTS_UNAFFECTED}</p>`
+      : `<p>A task for a project on ${name} is waiting for your sign-in${account !== undefined ? ` as ${account}` : ""}.${waiting}</p><p>Once you sign in, your first mate will retry starting the task. ${LOCAL_PROJECTS_UNAFFECTED}</p>`,
 
     actions: [
       {
@@ -727,7 +731,7 @@ export function forgeSignInCard(
         effect:
           account === undefined
             ? { kind: "open", target: "projects", signIn: host }
-            : { kind: "open", target: "projects" },
+            : { kind: "open", target: "settings", section: "integrations" },
       },
     ],
   });

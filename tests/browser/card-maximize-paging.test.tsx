@@ -130,8 +130,8 @@ test("the pager brings the next card at the shown card's size, maximized or rest
   await arrow("Next card");
   await expect.poll(() => titleNow()).not.toBe(from);
   await stageAtRest();
-  expect.soft(maximized(), "Next from a restored card under Default card size Maximized").toBe(
-    false,
-  );
+  expect
+    .soft(maximized(), "Next from a restored card under Default card size Maximized")
+    .toBe(false);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

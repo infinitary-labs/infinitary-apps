@@ -42,8 +42,7 @@ export async function revealLocalPath(
   system: LocalPathSystem & { showItemInFolder: (path: string) => void },
 ): Promise<{ ok: true } | { ok: false; missing: true }> {
   const path = resolveLocalPath(written, system.home);
-  if (path === null || !(await itemExists(path)))
-    return { ok: false, missing: true };
+  if (path === null || !(await itemExists(path))) return { ok: false, missing: true };
   system.showItemInFolder(path);
   return { ok: true };
 }

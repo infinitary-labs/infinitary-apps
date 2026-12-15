@@ -1,4 +1,3 @@
-import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { CardService } from "../../src/core/orchestrator/cardService";
@@ -10,6 +9,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody, frameGesturesDecided } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import { pressPointer } from "./layout";
+import { seedHomeFiles } from "./localPathFixtures";
 import { promptInput } from "./prompt";
 import { SHOWN_ENTRY, showCard } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
@@ -30,10 +30,7 @@ const DRAFT = "ship the login fix today";
 
 function homeWithPictures(): string {
   const homeDir = scratchDir("infinitary-card-paths-home-");
-  mkdirSync(join(homeDir, "Pictures", "Field notes", "pictures"), { recursive: true });
-  writeFileSync(join(homeDir, "Pictures", "Field notes", "pictures", "report.pdf"), "%PDF-1.7\n");
-  mkdirSync(join(homeDir, "Documents"), { recursive: true });
-  writeFileSync(join(homeDir, "Documents", "private.txt"), "not for a card\n");
+  seedHomeFiles(homeDir, ["Pictures/Field notes/pictures/report.pdf", "Documents/private.txt"]);
   return homeDir;
 }
 

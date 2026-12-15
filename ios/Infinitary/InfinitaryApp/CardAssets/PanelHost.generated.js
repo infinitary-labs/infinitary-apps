@@ -241332,6 +241332,12 @@ ${FRAME_KEYBOARD_SCRIPT}
        * Integrations offers its fields (docs/integrations.md, "An app of your own").
        */
       mcpOwnApps: literal(true).optional(),
+      /**
+       * The first mate's computer saves the Advisor pick on its own (the
+       * `claude-advisor` contract change), so Settings → Intelligence offers
+       * the Advisor row; an older home would drop the pick without saying so.
+       */
+      claudeAdvisor: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest
@@ -243706,7 +243712,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const modelPinSchema = object({ provider: string(), id: string() });
   object({ provider: string(), id: string() });
-  object({
+  const routingSettingsSchema = object({
     // Kept on the wire for older paired views; the home always reports true.
     dynamicRouting: boolean(),
     pins: array(modelPinSchema),
@@ -243717,6 +243723,9 @@ ${FRAME_KEYBOARD_SCRIPT}
      * is off.
      */
     claudeAdvisor: _enum(["off", "opus"]).optional()
+  });
+  routingSettingsSchema.extend({
+    pins: routingSettingsSchema.shape.pins.optional()
   });
   const ALLOWANCE_READER_COMMAND_MAX = 4096;
   const ALLOWANCE_READER_FAILURES = [

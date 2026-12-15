@@ -20,7 +20,7 @@ it("rejects generated requests when the offered attachment no longer matches", a
       sha256,
       path,
     },
-    task: { id: "report-task", title: "Prepare the service report" },
+    task: { id: "report-task", key: "REPORT-1", title: "Prepare the service report" },
     at: 1,
     availability: "available",
   };

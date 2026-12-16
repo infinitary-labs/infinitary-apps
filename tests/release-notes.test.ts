@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { commitMessage } from "../scripts/batch-regenerate.ts";
 import { stableReleases } from "../scripts/docs-site-whats-new.ts";
-import { run } from "../scripts/release-notes";
+import { repositoryRelativePath, run } from "../scripts/release-notes";
 import { stableChanges } from "../scripts/x-announcement-draft.ts";
 import { webpBytes } from "./helpers/images";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -376,6 +376,28 @@ describe("the release check", () => {
  * alpha's coverage rule for one change, before its squash commit exists.
  */
 describe("the pull request's notes step", () => {
+  it("builds repository-relative labels from Windows and POSIX absolute paths", () => {
+    const windowsRoot = String.raw`C:\Users\someone\infinitary-apps`;
+    expect(
+      repositoryRelativePath(
+        windowsRoot,
+        String.raw`C:\Users\someone\infinitary-apps\release-notes\changes\portable.json`,
+      ),
+    ).toBe("release-notes/changes/portable.json");
+    expect(
+      repositoryRelativePath(
+        windowsRoot,
+        String.raw`C:\Users\someone\infinitary-apps\release-notes\releases\0.8.3.json`,
+      ),
+    ).toBe("release-notes/releases/0.8.3.json");
+    expect(
+      repositoryRelativePath(
+        "/home/someone/infinitary-apps",
+        "/home/someone/infinitary-apps/release-notes/changes/portable.json",
+      ),
+    ).toBe("release-notes/changes/portable.json");
+  });
+
   it("refuses a change that adds no note or exclusion, or a malformed note, and passes one that the alpha would cover", () => {
     const { f, base } = released();
     f.git("checkout", "-q", "-b", "change");
@@ -906,7 +928,16 @@ describe("published manifests", () => {
       channel: "stable",
       entryIds: ["first-feature"],
     });
-    expect(() => f.cli("manifest", "--version", "1.0.0", "--write")).toThrow(/never rewritten/);
+    try {
+      f.cli("manifest", "--version", "1.0.0", "--write");
+      throw new Error("the existing manifest was rewritten");
+    } catch (error) {
+      const message = String(error);
+      expect(message).toContain(
+        "release-notes/releases/1.0.0.json exists; a published manifest is never rewritten",
+      );
+      expect(message).not.toContain(f.dir);
+    }
     expect(f.cli("validate")).toContain("consistent");
   });
 

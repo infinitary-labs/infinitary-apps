@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "release-note-windows-paths",
+      "reason": "Internal release tooling now keeps absolute Windows checkout paths out of release-note and manifest labels; app behavior does not change."
+    }
+  ]
+}

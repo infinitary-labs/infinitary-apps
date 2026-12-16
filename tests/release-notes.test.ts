@@ -928,7 +928,16 @@ describe("published manifests", () => {
       channel: "stable",
       entryIds: ["first-feature"],
     });
-    expect(() => f.cli("manifest", "--version", "1.0.0", "--write")).toThrow(/never rewritten/);
+    try {
+      f.cli("manifest", "--version", "1.0.0", "--write");
+      throw new Error("the existing manifest was rewritten");
+    } catch (error) {
+      const message = String(error);
+      expect(message).toContain(
+        "release-notes/releases/1.0.0.json exists; a published manifest is never rewritten",
+      );
+      expect(message).not.toContain(f.dir);
+    }
     expect(f.cli("validate")).toContain("consistent");
   });
 

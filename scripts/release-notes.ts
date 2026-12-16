@@ -1025,13 +1025,14 @@ function manifest(repo: Repo, flags: Map<string, string | true>): string {
     ]);
   const text = `${JSON.stringify(pinned, null, 2)}\n`;
   if (flags.get("write") === true) {
-    const path = join(repo.root, NOTES_DIR, "releases", `${version}.json`);
-    if (existsSync(path)) throw new Refusal([`${path} exists; a published manifest is never rewritten`]);
+    const label = `${NOTES_DIR}/releases/${version}.json`;
+    const path = join(repo.root, label);
+    if (existsSync(path)) throw new Refusal([`${label} exists; a published manifest is never rewritten`]);
     // An existing pin is authority for detached releases, never freshly hashed bytes.
     const archive = loaded.archive && !freshHistory(repo, loaded)
       ? extendArchive(repo, {
           ...loaded,
-          manifests: [...loaded.manifests, { path, manifest: pinned }],
+          manifests: [...loaded.manifests, { path: label, manifest: pinned }],
           hashes: new Map([...loaded.hashes, [version, sha256(Buffer.from(text))]]),
         }, loaded.archive.repository, loaded.archive.previousRepositories)
       : null;

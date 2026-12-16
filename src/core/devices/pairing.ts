@@ -1163,7 +1163,8 @@ export class DevicePairing implements PairedDevices {
           phone: isPhone({ system: this.systems.get(entry.id)?.system }),
           onThisMac: entry.onThisMac,
         },
-        socketRoute(request.socket, this.routeInterfaces()),
+        // The relay may listen on loopback, yet what it joins always comes from elsewhere.
+        how?.relayed ? "network" : socketRoute(request.socket, this.routeInterfaces()),
       )
     )
       return null;

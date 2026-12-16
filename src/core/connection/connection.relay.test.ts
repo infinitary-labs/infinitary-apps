@@ -3,10 +3,10 @@ import { request as httpsRequest } from "node:https";
 import { createServer, connect as dialTcp, type Server, type Socket } from "node:net";
 import { join } from "node:path";
 import { createServer as createTlsServer, type Server as TlsServer } from "node:tls";
-import { SPELLINGS } from "@shared/codeNames";
 import { CONNECTION_PATH, PAIR_PATH } from "@shared/connection";
 import { parsePairingLink } from "@shared/devices";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { remoteAllowed } from "@shared/remoteAccess";
 import { HOME_ROUTES_LIVE } from "@shared/standby";
 import { afterEach, describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
@@ -305,7 +305,13 @@ describe("the relay under the remote access policy (docs/relay.md)", () => {
     const { policy, allow } = await policyAt();
     // Phones keep the network open; another user's work is admitted only on this computer.
     await allow(["this-computer-users", "phones"]);
-    const at = await home({ policy, relayWaits: WAITS, localDoor: scratchDir("relay-local-") });
+    const at = await home({
+      policy,
+      relayWaits: WAITS,
+      localDoor: scratchDir("relay-local-"),
+      // Pairing reads the same policy, as the app wires it (homeDevices.ts).
+      pairing: { remoteAllows: (kind) => remoteAllowed(policy.current().effective, kind) },
+    });
     at.pairing.relay.set(through.at);
     const user = await at.join("work", "Builder");
     await until(() => at.pairing.addresses().relay?.state === "ready");
@@ -315,18 +321,10 @@ describe("the relay under the remote access policy (docs/relay.md)", () => {
     await here.close();
 
     // The relay listens on loopback, yet what it joins comes from elsewhere:
-    // the same work is held to work from other computers, which is left out.
-    const away = { ...user, at: await nowhere(), relay: through.at };
-    const late = await connectClient(away, { hello: false, dial: { relay: null } });
-    late.sendRaw(
-      JSON.stringify({
-        t: "hello",
-        protocolVersion: PROTOCOL_VERSION,
-        as: "work",
-        spellings: SPELLINGS,
-      }),
-    );
-    expect(await late.closed).toBe(1006);
+    // the same work is held to work from other computers, which is left out,
+    // and refused at admission, which the app and source downloads share.
+    const relayed = await pinnedSocket({ relay: through.at }, user.homeKey, user, { relay: null });
+    expect(await upgradeStatus(relayed, user.at)).toBe(401);
   });
 });
 

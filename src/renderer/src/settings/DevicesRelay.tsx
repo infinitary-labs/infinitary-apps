@@ -35,8 +35,14 @@ export function RelayWay({
   const [back, setBack] = useState(false);
   const row = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
+  // An answer that comes after the question was put away leaves the focus
+  // wherever the person went meanwhile.
+  const stillAsking = useRef(false);
+  stillAsking.current = asking;
   useEffect(() => {
-    if (asking || !back || saving) return;
+    if (asking || !back) return;
+    // Turn off is disabled while its save waits, and a disabled button takes no focus.
+    if (relay && saving) return;
     const act = row.current?.querySelector<HTMLElement>(
       `[data-relay-act="${relay ? "off" : "use"}"] button`,
     );
@@ -61,11 +67,11 @@ export function RelayWay({
       setProblem(RELAY_WORDS.notSaved);
       // Its button was disabled while it waited, which let the focus go.
       if (at === null) setBack(true);
-      else field.current?.focus();
+      else if (field.current) focusWithRing(field.current);
       return;
     }
-    if (at !== null) close();
-    else setBack(true);
+    if (at === null) setBack(true);
+    else if (stillAsking.current) close();
   };
   return (
     <>

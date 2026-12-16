@@ -12,8 +12,9 @@ import { openSize, openWindow } from "./window";
  * (docs/relay.md, "Settings -> Devices"): offered too where the computer
  * has no address of its own on a network, an answer, the first one too,
  * that comes after a newer push draws nothing over it, a question open
- * while the network comes stays as it was, and a Turn off the computer does
- * not take says so on the row and keeps the focus.
+ * while the network comes stays as it was, a Turn off or Turn on the
+ * computer does not take says so and keeps the focus where it was asked,
+ * and the focus follows the row's own button through pushes and late answers.
  */
 
 const RELAY = "relay.example.com:47624";
@@ -33,6 +34,8 @@ const PHONE: DeviceView = {
   inReach: false,
   seenAt: LISTED_AT,
 };
+
+const TABLET: DeviceView = { ...PHONE, id: "tablet", name: "Kun's iPad", system: "ios" };
 
 const state = () =>
   document.querySelector('[data-device-way="internet"]')?.getAttribute("data-relay-state");
@@ -64,7 +67,11 @@ test("the relay row follows this computer's answers and pushes in their order", 
 
   // Section: the first answer, older than that push, draws nothing over it.
   for (const resolve of first) resolve(withRelay({ at: RELAY, state: "ready" }));
-  await new Promise((done) => setTimeout(done, 100));
+  // Its answer is handed over in promise steps, all done before the next
+  // task; a device pushed then draws after whatever that answer drew.
+  await new Promise((done) => setTimeout(done, 0));
+  bridge.push("inf:devices", [PHONE, TABLET]);
+  await expect.poll(() => document.body.textContent?.includes(TABLET.name)).toBe(true);
   expect(state()).toBe("off");
   expect(document.querySelector('[data-device-way="local"]')).toBeNull();
 
@@ -107,5 +114,46 @@ test("the relay row follows this computer's answers and pushes in their order", 
   expect(state()).toBe("ready");
   await expect.poll(() => document.activeElement?.textContent).toBe(RELAY_WORDS.turnOff);
   expect(bridge.requests("inf:devices:relay:set")).toEqual([[RELAY], [null]]);
+
+  // Section: a push that swaps Turn off for Use a relay while it holds the
+  // focus keeps the focus on the row's button.
+  bridge.push("inf:devices:addresses", ADDRESSES);
+  await shown('[data-device-way="internet"][data-relay-state="off"]');
+  await expect.poll(() => document.activeElement?.textContent).toBe(RELAY_WORDS.use);
+
+  // Section: a Turn on this computer does not take keeps the question, with
+  // the focus in its field.
+  await userEvent.keyboard("{Enter}");
+  await shown("[data-device-relay-question]");
+  await userEvent.keyboard(`${RELAY}{Enter}`);
+  const refused = await shown('[data-device-relay-question] [role="alert"]');
+  expect(refused.textContent).toBe(RELAY_WORDS.notSaved);
+  await expect.poll(() => document.activeElement?.id).toBe("device-relay");
+
+  // Section: Escape while Turn on waits puts the focus on Use a relay at
+  // once; the answer after it reopens nothing and leaves the focus where
+  // the person went meanwhile.
+  let late: (addresses: DeviceAddresses) => void = () => {};
+  bridge.answer(
+    "inf:devices:relay:set",
+    () => new Promise<DeviceAddresses>((resolve) => (late = resolve)),
+  );
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => bridge.requests("inf:devices:relay:set").length).toBe(4);
+  await userEvent.keyboard("{Escape}");
+  await gone("[data-device-relay-question]");
+  await expect.poll(() => document.activeElement?.textContent).toBe(RELAY_WORDS.use);
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  const went = document.activeElement;
+  expect(went?.textContent).not.toBe(RELAY_WORDS.use);
+  late(withRelay({ at: RELAY, state: "ready" }));
+  await shown('[data-device-way="internet"][data-relay-state="ready"]');
+  // Its answer is drawn before the save hands back; the next device push
+  // draws after whatever the save then did to the focus.
+  await new Promise((done) => setTimeout(done, 0));
+  bridge.push("inf:devices", [PHONE]);
+  await expect.poll(() => document.body.textContent?.includes(TABLET.name)).toBe(false);
+  expect(document.activeElement).toBe(went);
+  expect(document.querySelector("[data-device-relay-question]")).toBeNull();
   expect(unansweredOf(bridge)).toEqual([]);
 });

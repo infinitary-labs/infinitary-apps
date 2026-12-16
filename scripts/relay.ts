@@ -36,20 +36,23 @@ if (!Number.isInteger(port) || port < 1 || port > 65_535) {
   console.error("--port is a number from 1 to 65535.");
   process.exit(2);
 }
-const pins = [
-  ...(values.allow ?? []),
-  ...(values["allow-file"]
-    ? readFileSync(values["allow-file"], "utf8")
-        .split("\n")
-        .map((line) => line.trim())
-        .filter((line) => line && !line.startsWith("#"))
-    : []),
-];
-// An allow list that names no computer would let every computer in.
-if (values["allow-file"] && pins.length === 0) {
-  console.error(`--allow-file ${values["allow-file"]} names no computer's pin.`);
+const allowFile = values["allow-file"];
+const filed =
+  allowFile === undefined
+    ? null
+    : allowFile === ""
+      ? []
+      : readFileSync(allowFile, "utf8")
+          .split("\n")
+          .map((line) => line.trim())
+          .filter((line) => line && !line.startsWith("#"));
+// An allow file that names no computer, even beside `--allow`, is a list
+// its person meant to fill: starting without it could let every computer in.
+if (filed !== null && filed.length === 0) {
+  console.error(`--allow-file ${JSON.stringify(allowFile)} names no computer's pin.`);
   process.exit(2);
 }
+const pins = [...(values.allow ?? []), ...(filed ?? [])];
 const relay = await startRelay({
   port,
   ...(values.host ? { host: values.host } : {}),

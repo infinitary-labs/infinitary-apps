@@ -1028,6 +1028,8 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       saved = true;
       await asked("model-pins", { restore: true });
       expect(set).toHaveBeenLastCalledWith(expect.not.objectContaining({ claudeAdvisor: "off" }));
+      expect(realGet().pins).toEqual([other, pin]);
+      expect(realGet().dormantPins ?? []).toEqual([]);
       expect(realGet().claudeAdvisor).toBe("opus");
 
       await expect(
@@ -1042,7 +1044,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     } finally {
       get.mockRestore();
       set.mockRestore();
-      settings.setRoutingSettings(was);
+      settings.setRoutingSettings({ ...was, claudeAdvisor: was.claudeAdvisor ?? "off" });
     }
   });
 

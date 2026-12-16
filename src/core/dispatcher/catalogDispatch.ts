@@ -254,12 +254,15 @@ export function createCatalogDispatch({
               ([key]) => !fields.includes(key),
             ),
           );
-        // A key the request leaves out keeps its saved value, so a request
-        // that omits another line's field is compared on the fields it sends.
-        const sent = Object.keys(omit(next));
-        const kept = Object.fromEntries(
-          Object.entries(omit(previous)).filter(([key]) => sent.includes(key)),
-        );
+        // A pin save or restore leaves the Advisor pick out and keeps it saved
+        // (claude-advisor.md); every other field of every channel is compared
+        // whole, so an omitted field is a change.
+        const kept = omit(previous);
+        if (
+          channel === "inf:settings:routing:set" &&
+          !Object.hasOwn(next as Record<string, unknown>, "claudeAdvisor")
+        )
+          delete kept.claudeAdvisor;
         if (!isDeepStrictEqual(kept, omit(next))) {
           if (channel === "inf:settings:decisions:set")
             throw new Error("Decision model changes cannot change outbound consent.");

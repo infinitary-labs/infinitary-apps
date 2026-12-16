@@ -10,6 +10,7 @@ import { type AssistantMessage, appendAssistantMessageDiagnostic } from "@earend
  */
 export const FINISH_REASON_DIAGNOSTIC = "provider_finish_reason";
 
+// i18n-exempt: Pi's own failure text, matched, never shown from here
 const FINISH_REASON_ERROR = "Provider finish_reason: ";
 /** A content filter is its own cause; every other unmapped reason is not. */
 const EXPLAINED_REASONS = new Set(["content_filter"]);
@@ -69,11 +70,13 @@ function unexplainedFinishReason(message: AssistantMessage): string | undefined 
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
+const charCount = (text: string) => `[${text.length} chars]`;
+
 function withoutReplyText(value: unknown, key?: string): Json | undefined {
   if (typeof value === "string") {
-    if (key !== undefined && REPLY_TEXT_FIELDS.has(key)) return `[${value.length} chars]`;
+    if (key !== undefined && REPLY_TEXT_FIELDS.has(key)) return charCount(value);
     return value.length > LONGEST_KEPT_STRING
-      ? `${value.slice(0, LONGEST_KEPT_STRING)}… [${value.length} chars]`
+      ? `${value.slice(0, LONGEST_KEPT_STRING)}… ${charCount(value)}`
       : value;
   }
   if (value === null || typeof value === "number" || typeof value === "boolean") return value;

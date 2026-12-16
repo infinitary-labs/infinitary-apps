@@ -220,10 +220,12 @@ describe("the raw ending kept for a reply that finished with an error", () => {
       }),
     ]);
     const shown = (
-      kept(message)[0]?.details?.lastChunks as Array<{
-        choices: Array<{ error: { message: string } }>;
-      }>
-    )[0]?.choices[0]?.error.message;
+      kept(message)[0]?.details?.lastChunks as
+        | Array<{
+            choices: Array<{ error: { message: string } }>;
+          }>
+        | undefined
+    )?.[0]?.choices[0]?.error.message;
     expect(shown?.startsWith("The upstream request carried [key hidden] and failed. xxx")).toBe(
       true,
     );

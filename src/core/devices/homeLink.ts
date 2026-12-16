@@ -1078,15 +1078,17 @@ export class HomeLink {
     if (this.toldOfTwoHomes.has(key)) return false;
     this.toldOfTwoHomes.add(key);
     const homeNumber = frame.homeNumber ?? FIRST_HOME_NUMBER;
-    // Through the relay no address of the second home's answered: only what it offers is told.
-    const secondAt = this.relayed ? null : this.reachedAt;
+    // Through the relay the second home answered at the relay, never at an
+    // address it offers: a private address it offers may be another
+    // computer's on the followed home's network, which matches against its copies.
+    const secondAt = this.relayed ? (this.grant.relay ?? null) : this.reachedAt;
     const secondAddresses = (
       secondAt
         ? linkAddresses({ at: secondAt, also: frame.addresses ?? [] })
         : [...new Set(frame.addresses ?? [])]
     ).slice(0, 1 + PAIRING_LINK_ALSO_MAX);
-    // A second home reached only through the relay that offers no address
-    // has none to tell the followed home, which needs one to match it by.
+    // With no address it answered at and none it offers, a second home has
+    // nothing to tell the followed home, whose message needs one.
     this.secondToTell =
       secondAddresses.length === 0
         ? null

@@ -183,6 +183,14 @@ export type ForgePullComment = import("@shared/pullComments").PullCommentFact & 
   empty?: true;
 };
 
+/**
+ * A reading's comments. `incomplete` says why the list was not read to its end
+ * (a host's page or call bound, or a discussion too large to read); the comments it
+ * holds are real, so the watcher wakes for these and then reports it. A later poll
+ * starts over rather than resuming, so what was left out stays out while the cause stands.
+ */
+export type ForgePullComments = ForgePullComment[] & { incomplete?: string };
+
 /** One of the app's own comments on a pull request, with its words: an id to rewrite or delete it by. */
 export type ForgeComment = { id: number; body: string };
 
@@ -610,14 +618,22 @@ export interface Forge {
   /**
    * The pull request's comments, line comments and reviews changed at or
    * after `since` (the host's own time), or every one without it (docs/forge.md,
-   * "Comments on a pull request"). Absent on a host the app reads no comments on.
+   * "Comments on a pull request"); a host that sets `commentsIgnoreUpdatedAt`
+   * reads them all and leaves the dedupe to `seen`. Absent on a host the app
+   * reads no comments on.
    * A comment in `seen`, already read by an earlier reading, may be left out.
    */
   pullComments?(
     number: number,
     since?: string,
     seen?: ReadonlySet<number>,
-  ): Promise<ForgePullComment[]>;
+  ): Promise<ForgePullComments>;
+  /**
+   * Set on a host whose pull request time can stand still while a comment
+   * arrives: its reading asks for the comments at every pass instead of
+   * resting on that time.
+   */
+  readonly commentsIgnoreUpdatedAt?: boolean;
   /** The files one commit changes, for handing a batch's line comment to its change. */
   commitFiles?(sha: string): Promise<string[]>;
   /**

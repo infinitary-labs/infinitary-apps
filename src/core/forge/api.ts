@@ -178,6 +178,8 @@ export class OversizedAnswer extends ForgeError {
     readonly bytes: number,
     readonly whole: string | null,
     readonly answer: ForgeApiResponse | null = null,
+    /** The status the host answered with, kept when the body is dropped past the hold. */
+    readonly status: number | null = answer?.status ?? null,
   ) {
     super("refused", `The answer exceeds the ${API_RESPONSE_MAX_BYTES / 1024} KiB read limit.`);
     this.name = "OversizedAnswer";
@@ -197,7 +199,7 @@ export async function gatewayAnswerBytes(
   const declared = Number(response.headers.get("content-length"));
   if (declared > API_OVERSIZE_HOLD_BYTES) {
     await response.body?.cancel();
-    throw new OversizedAnswer(declared, null);
+    throw new OversizedAnswer(declared, null, null, response.status);
   }
   const reader = response.body?.getReader();
   if (!reader) return new Uint8Array();
@@ -210,7 +212,7 @@ export async function gatewayAnswerBytes(
       size += value.byteLength;
       if (size > API_OVERSIZE_HOLD_BYTES) {
         await reader.cancel();
-        throw new OversizedAnswer(size, null);
+        throw new OversizedAnswer(size, null, null, response.status);
       }
       chunks.push(value);
     }

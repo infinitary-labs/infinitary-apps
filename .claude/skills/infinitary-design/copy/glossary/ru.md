@@ -155,6 +155,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | median (Usage, Cost per task) | медиана | The middle task of a week's finished tasks; never "среднее". |
 | merge | слить, слияние | "Слить пул-реквест", as GitHub's Russian docs say "слияние"; never "смержить". |
 | merge queue (the host's own) | очередь слияния | |
+| merge request (GitLab's pull request) | merge request | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | merged locally | слито локально | The "local merge" pill is "Слито локально". |
 | Merges on its own | Сливает сам | |
 | message box | поле сообщения | |

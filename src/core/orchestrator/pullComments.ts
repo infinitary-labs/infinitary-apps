@@ -6,10 +6,11 @@ import {
   type PullCommentFact,
 } from "@shared/pullComments";
 import type { RepoView } from "@shared/repos";
-import type { Forge, ForgePull, ForgePullComment } from "../forge";
+import { type Forge, ForgeError, type ForgePull, type ForgePullComment } from "../forge";
 import { currentChange } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
+import { git } from "../workspace/git";
 import { type ChangeContext, numberLabel } from "./changeContext";
 import { observePullReview } from "./pullReviews";
 
@@ -58,6 +59,7 @@ export class PullComments {
     if (read.fresh.length > 0)
       this.wake(taskId, numberLabel(forge, number), number, read.fresh.map(factOf));
     this.options.tasks.delivery.recordChangeEvidence(taskId, { commentCursor: read.cursor });
+    reportIncomplete(read);
   }
 
   /**
@@ -96,9 +98,11 @@ export class PullComments {
     const touched = (member: BatchMember): Promise<string[]> => {
       let found = files.get(member.commit);
       if (!found) {
-        found = forge.commitFiles
-          ? forge.commitFiles(member.commit).catch(() => [])
-          : Promise.resolve([]);
+        found = (
+          forge.commitFiles
+            ? forge.commitFiles(member.commit)
+            : changedPaths(input.repo.path, member.commit)
+        ).catch(() => []);
         files.set(member.commit, found);
       }
       return found;
@@ -111,7 +115,7 @@ export class PullComments {
         const about: BatchMember[] = [];
         for (const member of open.members)
           if ((await touched(member)).includes(path)) about.push(member);
-        // A file no change of the batch touched is about every change.
+        // Only when no change whose files could be read matches is the note about every change.
         if (about.length > 0) to = about;
       }
       for (const member of to)
@@ -129,22 +133,32 @@ export class PullComments {
         commentCursor: read.cursor,
       });
     }
+    reportIncomplete(read);
   }
 
   /**
    * The comments new since the cursor, left out the task's own and the
-   * app's story comment, read after GitHub answers so a reply sent during
+   * app's story comment, read after the host answers so a reply sent during
    * the reading counts as the task's own; undefined while the pull request has not changed
-   * since the cursor's reading, so no comment is asked for.
+   * since the cursor's reading, so no comment is asked for, except on a host
+   * whose time can stand still while a comment arrives
+   * (`commentsIgnoreUpdatedAt`), which is asked at every pass.
    */
   private async newComments(
     forge: Forge,
     pull: ForgePull,
     cursor: CommentCursor | undefined,
     sent: () => ReadonlySet<number>,
-  ): Promise<{ fresh: ForgePullComment[]; cursor: CommentCursor } | undefined> {
+  ): Promise<
+    { fresh: ForgePullComment[]; cursor: CommentCursor; incomplete?: string } | undefined
+  > {
     if (!forge.pullComments) return undefined;
-    if (cursor && pull.updatedAt !== undefined && cursor.updatedAt === pull.updatedAt)
+    if (
+      !forge.commentsIgnoreUpdatedAt &&
+      cursor &&
+      pull.updatedAt !== undefined &&
+      cursor.updatedAt === pull.updatedAt
+    )
       return undefined;
     const seen = new Set(cursor?.seen);
     const comments = await forge.pullComments(pull.number, cursor?.updatedAt, seen);
@@ -160,6 +174,7 @@ export class PullComments {
     for (const comment of comments) seen.add(comment.id);
     return {
       fresh,
+      ...(comments.incomplete !== undefined ? { incomplete: comments.incomplete } : {}),
       cursor: {
         number: pull.number,
         ...(pull.updatedAt !== undefined ? { updatedAt: pull.updatedAt } : {}),
@@ -185,6 +200,15 @@ export class PullComments {
   }
 }
 
+/**
+ * A reading the host could not carry to its end: the comments it read have woken
+ * and are kept, and the failure then reaches the caller's log, so a pass is never
+ * recorded as a complete one.
+ */
+function reportIncomplete(read: { incomplete?: string }): void {
+  if (read.incomplete !== undefined) throw new ForgeError("transient", read.incomplete);
+}
+
 /** Whether the guidance the task's crewmate was served asks for the comment wake. */
 export function told(record: TaskRecord): boolean {
   return record.delivery?.servedWakes?.includes(PULL_REQUEST_COMMENTS_WAKE) === true;
@@ -199,5 +223,34 @@ function factOf(comment: ForgePullComment): PullCommentFact {
     ...(comment.path !== undefined ? { path: comment.path } : {}),
     ...(comment.line !== undefined ? { line: comment.line } : {}),
     ...(comment.replyTo !== undefined ? { replyTo: comment.replyTo } : {}),
+    ...(comment.discussion !== undefined ? { discussion: comment.discussion } : {}),
   };
+}
+
+/**
+ * The paths a commit changes against its first parent, read from the
+ * project's own copy: complete where a host's own diff may stop at a file
+ * limit and still answer. Renames are not detected, so a moved file lists
+ * both its old and new name whatever the person's Git settings say, and names
+ * are kept exactly as Git writes them. A commit the copy does not hold names
+ * none, which hands a note no readable change matches to every change.
+ */
+async function changedPaths(repoDir: string, commit: string): Promise<string[]> {
+  const out = await git(
+    repoDir,
+    [
+      "diff-tree",
+      "--root",
+      "--no-commit-id",
+      "--name-only",
+      "--no-renames",
+      "-r",
+      "-m",
+      "--first-parent",
+      "-z",
+      commit,
+    ],
+    { trim: false },
+  );
+  return out.split("\0").filter(Boolean);
 }

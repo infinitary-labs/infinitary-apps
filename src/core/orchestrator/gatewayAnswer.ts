@@ -1,3 +1,4 @@
+import { cutText } from "@shared/textCut";
 import { keepFields } from "../forge/answerFields";
 import type { ForgeApi, ForgeApiResponse } from "../forge/api";
 
@@ -48,6 +49,7 @@ export function rendered(
   api: ForgeApi,
   said: string[] = [],
   fields?: readonly string[],
+  cutAt?: number,
 ): { text: string; body: unknown } {
   let body: unknown = response.body;
   if (response.body) {
@@ -65,8 +67,17 @@ export function rendered(
     cleaned = kept.kept ?? null;
     unmatched = kept.unmatched;
   }
+  let longest = 0;
+  if (cutAt !== undefined)
+    cleaned = cutStrings(cleaned, cutAt, (length) => {
+      longest = Math.max(longest, length);
+    });
   const notes = [
     ...said,
+    cutAt !== undefined && longest > cutAt
+      ? // i18n-exempt: a note in the gateway answer served to the crewmate
+        `A text of ${longest} characters is cut at ${cutAt}: the answer is one object, and the rest does not fit the read limit.`
+      : undefined,
     // i18n-exempt: a note in the gateway answer served to the crewmate
     response.status === 404 ? "404 can also mean the sign-in cannot see the route." : undefined,
     // i18n-exempt: a note in the gateway answer served to the crewmate
@@ -96,6 +107,82 @@ export function rendered(
     2,
   );
   return { text, body: cleaned };
+}
+
+/** The answer with every `body` text, a note's words, cut to `at` characters; `seen` hears each one's own length. */
+function cutStrings(
+  value: unknown,
+  at: number,
+  seen: (length: number) => void,
+  key?: string,
+): unknown {
+  if (typeof value === "string") {
+    if (key !== "body") return value;
+    seen(value.length);
+    return cutText(value, at);
+  }
+  if (Array.isArray(value)) return value.map((item) => cutStrings(item, at, seen, key));
+  if (value !== null && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [name, cutStrings(item, at, seen, name)]),
+    );
+  return value;
+}
+
+/** The ids a receipt keeps of one list. */
+const RECEIPT_IDS = 100;
+
+/**
+ * What a write answered, as a receipt, when its success passed the read limit
+ * (GitLab answers a resolve with the whole discussion). The write was
+ * accepted, so the receipt is the known status and, when the answer was read,
+ * the discussion's typed facts (its id, `resolved`, `individual_note`) and the
+ * first valid note ids; never the words. With no body to read it is the status
+ * alone and says no id was kept. Its size is bounded by what it keeps: short
+ * facts and at most `RECEIPT_IDS` numbers.
+ */
+export function receiptOf(response: ForgeApiResponse | null, status: number): ForgeApiResponse {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(response?.body ?? "");
+  } catch {
+    parsed = null;
+  }
+  const facts = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed);
+  const found = facts ? (parsed as Record<string, unknown>) : {};
+  const kept: Record<string, unknown> = {};
+  if (typeof found.id === "string" && found.id.length <= 200) kept.id = found.id;
+  for (const flag of ["resolved", "individual_note"])
+    if (typeof found[flag] === "boolean") kept[flag] = found[flag];
+  const noteIds = Array.isArray(found.notes)
+    ? found.notes.flatMap((note) => {
+        const id = (note as { id?: unknown } | null)?.id;
+        return typeof id === "number" && Number.isSafeInteger(id) && id > 0 ? [id] : [];
+      })
+    : [];
+  const heldIds = noteIds.slice(0, RECEIPT_IDS);
+  // i18n-exempt: a note in the gateway answer served to the crewmate
+  const receipt = facts
+    ? "The write was accepted. Its answer passed the read limit, so this keeps only the discussion's id and state and the first note ids; `noteIds` says how many of the answer's valid note ids are kept."
+    : "The write was accepted. Its answer passed the read limit and could not be read, so only its status is kept and no id.";
+  return {
+    requestId: null,
+    rateLimit: null,
+    retryAfterSeconds: null,
+    link: null,
+    ...response,
+    status,
+    body: JSON.stringify({
+      ...kept,
+      ...(facts
+        ? {
+            notes: heldIds.map((id) => ({ id })),
+            noteIds: { kept: heldIds.length, of: noteIds.length },
+          }
+        : {}),
+      receipt,
+    }),
+  };
 }
 
 /**

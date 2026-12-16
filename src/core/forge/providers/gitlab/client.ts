@@ -44,6 +44,14 @@ export type GitLabOptions = {
   onSignInRejected?: () => void;
 };
 
+/** A read that passed its byte bound, so a reader of a list may ask for fewer items. */
+export class OversizedRead extends ForgeError {
+  constructor(message: string) {
+    super("refused", message);
+    this.name = "OversizedRead";
+  }
+}
+
 /** The most a delivery read (a merge request, a pipeline's jobs) may answer. */
 export const GITLAB_READ_MAX_BYTES = 4 * 1024 * 1024;
 
@@ -102,9 +110,12 @@ export class GitLabClient {
    * A JSON list plus GitLab's `X-Total`, for a page of jobs.
    * `total` is null when the header is absent.
    */
-  async list<T>(path: string): Promise<{ body: T; total: number | null }> {
-    const answer = await this.exchange("GET", path, undefined, API_RESPONSE_MAX_BYTES);
-    return { body: answer.body as T, total: answer.total };
+  async list<T>(
+    path: string,
+    maxBytes = API_RESPONSE_MAX_BYTES,
+  ): Promise<{ body: T; total: number | null; next: number | null }> {
+    const answer = await this.exchange("GET", path, undefined, maxBytes);
+    return { body: answer.body as T, total: answer.total, next: answer.next };
   }
 
   /** One API call: its JSON answer, or a typed `ForgeError` naming GitLab's status and words. */
@@ -124,7 +135,7 @@ export class GitLabClient {
     body: unknown,
     maxBytes: number,
     beforeSend?: () => void,
-  ): Promise<{ body: unknown; total: number | null }> {
+  ): Promise<{ body: unknown; total: number | null; next: number | null }> {
     const token = await this.options.token();
     if (!token) throw new ForgeError("sign-in", notSignedInText(this.place, this.host));
     beforeSend?.();
@@ -136,6 +147,7 @@ export class GitLabClient {
       throw new ForgeError("transient", `could not reach ${this.place}: ${message}`);
     }
     const total = totalOf(response.headers.get("x-total"));
+    const next = totalOf(response.headers.get("x-next-page"));
     if (!response.ok) {
       const said = await this.words(response);
       const what = `${this.place} answered ${response.status} to ${method} ${path.split("?")[0]}${said ? `: ${said}` : ""}`;
@@ -147,9 +159,9 @@ export class GitLabClient {
       throw new ForgeError(failureOf(response.status), what);
     }
     const text = await this.bounded(response, maxBytes);
-    if (!text) return { body: null, total };
+    if (!text) return { body: null, total, next };
     try {
-      return { body: JSON.parse(text) as unknown, total };
+      return { body: JSON.parse(text) as unknown, total, next };
     } catch {
       throw new ForgeError("transient", `${this.place}'s answer could not be read.`);
     }
@@ -504,8 +516,8 @@ export class GitLabClient {
     const tooLarge = () => {
       const limit =
         maxBytes >= 1024 * 1024 ? `${maxBytes / 1024 / 1024} MiB` : `${maxBytes / 1024} KiB`;
-      return new ForgeError(
-        "refused",
+      // i18n-exempt: an error message the host logs or serves to the crewmate
+      return new OversizedRead(
         what
           ? `${what} exceeds the ${limit} read limit.`
           : `${this.place}'s answer is too large to read.`,

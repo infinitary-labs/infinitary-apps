@@ -139,6 +139,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | median (Usage, Cost per task) | Median | The middle task of a week's finished tasks; never "average". |
 | merge | zusammenführen, Zusammenführen | GitHub's German docs say "Zusammenführen eines Pull Requests"; "mergen" is avoided as jargon. |
 | merge queue (the host's own) | Merge-Warteschlange | |
+| merge request (GitLab's pull request) | Merge Request | GitLab's own word; the app's pull request wording stays for GitHub and other hosts. |
 | merged locally | lokal zusammengeführt | The "local merge" pill is "Lokal zusammengeführt". |
 | Merges on its own | Führt selbst zusammen | |
 | message box | Nachrichtenfeld | |

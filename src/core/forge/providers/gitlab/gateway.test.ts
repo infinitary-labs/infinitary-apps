@@ -191,6 +191,16 @@ async function fixture(
     } else if (path === `${OWN}/merge_requests/1/notes` && req.method === "POST") {
       if (options.notesStatus) json({ message: "401 Unauthorized" }, options.notesStatus);
       else json({ id: 7 }, 201);
+    } else if (path === `${OWN}/merge_requests/1/discussions/9f3a/notes` && req.method === "POST") {
+      json({ id: 8801, type: "DiffNote", body: JSON.parse(body).body }, 201);
+    } else if (path === `${OWN}/merge_requests/1/discussions` && req.method === "POST") {
+      // GitLab answers a new discussion with its own text id and the notes it opened.
+      json({ id: "c0de42", individual_note: false, notes: [{ id: 8802 }] }, 201);
+    } else if (path === `${OWN}/merge_requests/1/discussions/9f3a` && req.method === "PUT") {
+      json({
+        id: "9f3a",
+        notes: [{ id: 8800, resolved: url.searchParams.get("resolved") === "true" }],
+      });
     } else if (
       (path === `${OWN}/pipeline` || path === `${OWN}/pipelines/31/retry`) &&
       req.method === "POST"
@@ -643,6 +653,45 @@ describe("the gateway on a GitLab project, through crewmate tools and the key ma
       (await write.run({ method: "PUT", path: `${OWN}/merge_requests/9`, body: "{}" })).text,
     );
     expect(missing).toMatchObject({ status: 404, ok: false });
+  });
+
+  // The task's intent: a crewmate replies to and resolves a merge request discussion through the app's write, and the comment wake never wakes it about its own notes.
+  it("sends a reply in a discussion and resolves it at once, keeping the crewmate's own note ids", async () => {
+    const { write, seen, tasks } = await fixture();
+    const reply = JSON.parse(
+      (
+        await write.run({
+          method: "POST",
+          path: `${OWN}/merge_requests/1/discussions/9f3a/notes`,
+          body: '{"body":"Fixed."}',
+        })
+      ).text,
+    );
+    expect(reply).toMatchObject({ status: 201, body: { id: 8801 } });
+    const opened = JSON.parse(
+      (
+        await write.run({
+          method: "POST",
+          path: `${OWN}/merge_requests/1/discussions`,
+          body: '{"body":"Question."}',
+        })
+      ).text,
+    );
+    expect(opened).toMatchObject({ status: 201, body: { id: "c0de42" } });
+    const resolved = JSON.parse(
+      (
+        await write.run({
+          method: "PUT",
+          path: `${OWN}/merge_requests/1/discussions/9f3a?resolved=true`,
+        })
+      ).text,
+    );
+    expect(resolved).toMatchObject({ status: 200, ok: true });
+    expect(seen.at(-1)).toMatchObject({
+      method: "PUT",
+      path: `/api/v4${OWN}/merge_requests/1/discussions/9f3a?resolved=true`,
+    });
+    expect(tasks.get("task-1")?.delivery?.sentComments).toEqual([8801, 8802]);
   });
 
   it("asks GitLab who the key is before a 401 counts as a sign-in", async () => {

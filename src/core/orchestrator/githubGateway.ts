@@ -45,7 +45,7 @@ import { progressCounter } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
-import { render, rendered } from "./gatewayAnswer";
+import { receiptOf, render, rendered } from "./gatewayAnswer";
 import {
   type KeepReason,
   notStandingWords,
@@ -329,7 +329,11 @@ export class GithubGatewayService {
     through?: "account" | { host: string },
   ): Promise<string> {
     if (this.isReader(taskId)) return this.readerRead(taskId, input, through);
-    return this.answer(taskId, ({ api }) => this.readOn(taskId, api, input), through);
+    return this.answer(
+      taskId,
+      ({ api, forge }) => this.readOn(taskId, api, input, undefined, forge),
+      through,
+    );
   }
 
   /** Transient failures reach the crewmate's bounded retry; refusals remain answers. */
@@ -337,7 +341,7 @@ export class GithubGatewayService {
     if (this.isReader(taskId)) return this.readerRead(taskId, input, undefined, "transient");
     return this.answer(
       taskId,
-      ({ api }) => this.readOn(taskId, api, input),
+      ({ api, forge }) => this.readOn(taskId, api, input, undefined, forge),
       undefined,
       "transient",
     );
@@ -460,6 +464,7 @@ export class GithubGatewayService {
     api: ForgeApi,
     input: GithubReadInput,
     most?: number,
+    forge?: Forge,
   ): Promise<string> {
     const route = api.route(input.method ?? "GET", input.path);
     if (route.write)
@@ -499,10 +504,12 @@ export class GithubGatewayService {
         );
       };
       let outcome: string | OversizedAnswer;
+      let heldResponse: ForgeApiResponse | null = null;
       try {
         outcome = serve(await this.send(caller, api, route.method, path));
       } catch (caught) {
         if (!(caught instanceof OversizedAnswer)) throw caught;
+        heldResponse = caught.answer;
         outcome =
           fields && caught.answer && caught.answer.status < 300
             ? serve(caught.answer, true)
@@ -518,11 +525,26 @@ export class GithubGatewayService {
       // A reader's answer, or one that keeps fields, is measured as rendered,
       // so a page can still miss by its estimate; each try must ask for fewer
       // items, so the tries end.
-      if ("refused" in smaller || (served !== undefined && smaller.perPage >= served))
+      if ("refused" in smaller || (served !== undefined && smaller.perPage >= served)) {
+        // One object past the limit whose fields a read names is returned with its longest texts cut.
+        if (
+          fields &&
+          most === undefined &&
+          forge &&
+          route.own &&
+          isNoteRead(forge, route) &&
+          heldResponse &&
+          heldResponse.status < 300
+        )
+          for (let cut = 200_000; cut >= 1000; cut = Math.floor(cut / 2)) {
+            const text = rendered(heldResponse, api, paged, fields, cut).text;
+            if (Buffer.byteLength(text) <= API_RESPONSE_MAX_BYTES) return text;
+          }
         throw new ForgeError(
           "refused",
           `${over} ${"refused" in smaller ? smaller.refused : "No smaller page fits."}${most === undefined ? "" : READER_NARROW}`,
         );
+      }
       path = api.route("GET", smaller.path).path;
       served = smaller.perPage;
     }
@@ -600,16 +622,29 @@ export class GithubGatewayService {
             replaces: input.replaces,
           });
         const dispatched = await this.dispatchBaseline(taskId, target, route, parsed);
-        const response = await this.send(
-          taskId,
-          api,
-          route.method,
-          route.path,
-          body,
-          input.validationEffect,
-          forge.host ?? GITHUB_HOST,
-          integrationAllowed,
-        );
+        let response: ForgeApiResponse;
+        try {
+          response = await this.send(
+            taskId,
+            api,
+            route.method,
+            route.path,
+            body,
+            input.validationEffect,
+            forge.host ?? GITHUB_HOST,
+            integrationAllowed,
+          );
+        } catch (caught) {
+          // The host acted: a GitLab resolve's success too long to read is a receipt, never a refusal.
+          if (
+            !(caught instanceof OversizedAnswer) ||
+            !route.own ||
+            !isDiscussionResolve(forge, route) ||
+            (caught.status ?? caught.answer?.status ?? 500) >= 300
+          )
+            throw caught;
+          response = receiptOf(caught.answer, caught.status ?? 200);
+        }
         if (integrationAllowed && response.status >= 500)
           throw new IntegrationOutcomeUnknown(render(response, api));
         if (integrationAllowed && response.status >= 300)
@@ -1412,16 +1447,23 @@ export class GithubGatewayService {
     const kind = apiDialectAt(forge.kind, forge.host);
     const write = kind ? KIND_REST[kind].commentWrite : undefined;
     if (!write?.test((rest.split("?")[0] ?? "").replace(/\/+$/, ""))) return;
-    let id: unknown;
+    let ids: number[];
     try {
-      id = responseObject(response).id;
+      const answer = responseObject(response);
+      // A new GitLab discussion answers with the notes it opened.
+      const notes = Array.isArray(answer.notes) ? answer.notes : [];
+      ids = [answer.id, ...notes.map((note) => (note as { id?: unknown } | null)?.id)].filter(
+        (id): id is number => typeof id === "number",
+      );
     } catch {
       return;
     }
-    if (typeof id !== "number") return;
     const sent = this.options.tasks.get(taskId)?.delivery?.sentComments ?? [];
-    if (!sent.includes(id))
-      this.options.tasks.delivery.recordChangeEvidence(taskId, { sentComments: [...sent, id] });
+    const added = ids.filter((id) => !sent.includes(id));
+    if (added.length > 0)
+      this.options.tasks.delivery.recordChangeEvidence(taskId, {
+        sentComments: [...sent, ...added],
+      });
   }
 
   /** Watch only exact run identities from successful own-project writes, never guess by version. */
@@ -1625,6 +1667,10 @@ const KIND_REST: Record<
     retryNamesRun: boolean;
     /** A write that sends a comment, a reply or a review on a change, kept so its own words never wake it. */
     commentWrite?: RegExp;
+    /** A read of one note on a change, whose words may be served cut when the answer passes the read limit. */
+    noteRead?: RegExp;
+    /** The write that resolves a discussion, answered with a receipt when its success passes the read limit. */
+    discussionResolve?: RegExp;
     numberedProject?: { path: RegExp; hint: string };
   }
 > = {
@@ -1642,6 +1688,10 @@ const KIND_REST: Record<
     description: { path: /^merge_requests\/(\d+)$/, method: "PUT", fields: ["description"] },
     startsPipeline: "pipeline",
     retryNamesRun: true,
+    // A note, a new discussion or a reply in one; a discussion's own id is text, its notes' ids are numbers.
+    commentWrite: /^merge_requests\/\d+\/(?:notes|discussions(?:\/[^/]+\/notes)?)$/,
+    noteRead: /^merge_requests\/\d+\/(?:notes\/\d+|discussions\/[^/]+\/notes\/\d+)$/,
+    discussionResolve: /^merge_requests\/\d+\/discussions\/[^/]+$/,
     numberedProject: {
       path: /^\/projects\/\d+(?:\/|$)/,
       hint: "name it by its URL-encoded path instead",
@@ -1693,6 +1743,24 @@ function startsRun(forge: Forge, route: ApiRoute): boolean {
   if (!route.own || route.method !== "POST") return false;
   const rest = route.rest.split("/").map(decodeURIComponent).join("/");
   return isDispatch(forge, rest) || isPipelineStart(forge, rest) || route.rerun;
+}
+
+/** GitLab's read of one merge request note: the only answer whose longest texts are served cut. */
+function isNoteRead(forge: Forge, route: ApiRoute): boolean {
+  const kind = apiDialectAt(forge.kind, forge.host);
+  return !!kind && !!KIND_REST[kind].noteRead?.test(restOf(route).split("?")[0] ?? "");
+}
+
+/** GitLab's resolve of a merge request discussion: the only write answered with a receipt when its success is too long to read. */
+function isDiscussionResolve(forge: Forge, route: ApiRoute): boolean {
+  const kind = apiDialectAt(forge.kind, forge.host);
+  return (
+    route.method === "PUT" &&
+    !!kind &&
+    !!KIND_REST[kind].discussionResolve?.test(
+      restOf(route).split("?")[0]?.replace(/\/+$/, "") ?? "",
+    )
+  );
 }
 
 function restOf(route: ApiRoute): string {

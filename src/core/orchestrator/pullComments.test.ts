@@ -152,6 +152,21 @@ describe("comments on a pull request", () => {
     expect(h.wakes()).toHaveLength(1);
   });
 
+  // Review of the GitLab comment wake: GitLab moves a merge request's last-changed time at most once a minute.
+  it("reads a host whose last-changed time stands still at every pass, waking once per new note", async () => {
+    const h = fixture();
+    (h.forge as { commentsIgnoreUpdatedAt?: boolean }).commentsIgnoreUpdatedAt = true;
+    h.state.comments = [TEAMMATE];
+    await h.delivery().comments.readTask("invite");
+    h.state.comments = [TEAMMATE, PASSERBY];
+    await h.delivery().comments.readTask("invite");
+    expect(h.reads).toHaveBeenCalledTimes(2);
+    expect(h.wakes().map((wake) => wake.comments.map((comment) => comment.id))).toEqual([
+      [2101],
+      [2102],
+    ]);
+  });
+
   it("wakes nobody for the crewmate's own replies, the app's story comment or a review with no words", async () => {
     const h = fixture();
     seedDelivery(h.tasks, "invite", { sentComments: [3001, 3002] });

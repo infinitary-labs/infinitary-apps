@@ -372,13 +372,22 @@ function jsonFiles(dir: string): string[] {
     .map((name) => join(dir, name));
 }
 
+export function repositoryRelativePath(root: string, absolute: string): string {
+  const normalizedRoot = root.replaceAll("\\", "/").replace(/\/+$/u, "");
+  const normalizedAbsolute = absolute.replaceAll("\\", "/");
+  const prefix = `${normalizedRoot}/`;
+  if (!normalizedAbsolute.startsWith(prefix))
+    throw new Error(`${absolute} is outside the repository root ${root}`);
+  return normalizedAbsolute.slice(prefix.length);
+}
+
 function load(repo: { root: string }): Loaded {
   const problems: string[] = [];
   const read = (absolute: string): unknown => {
     try {
       return JSON.parse(readFileSync(absolute, "utf8"));
     } catch (error) {
-      problems.push(`${absolute.slice(repo.root.length + 1)}: not valid JSON (${String(error)})`);
+      problems.push(`${repositoryRelativePath(repo.root, absolute)}: not valid JSON (${String(error)})`);
       return undefined;
     }
   };
@@ -388,7 +397,7 @@ function load(repo: { root: string }): Loaded {
     ["history", false],
   ] as const) {
     for (const absolute of jsonFiles(join(repo.root, NOTES_DIR, folder))) {
-      const path = `${NOTES_DIR}/${folder}/${absolute.split("/").pop()}`;
+      const path = repositoryRelativePath(repo.root, absolute);
       const value = read(absolute);
       if (value === undefined) continue;
       const parsed = parseNoteFile(value, path);
@@ -399,7 +408,7 @@ function load(repo: { root: string }): Loaded {
   const manifests: Loaded["manifests"] = [];
   const hashes = new Map<string, string>();
   for (const absolute of jsonFiles(join(repo.root, NOTES_DIR, "releases"))) {
-    const path = `${NOTES_DIR}/releases/${absolute.split("/").pop()}`;
+    const path = repositoryRelativePath(repo.root, absolute);
     const value = read(absolute);
     if (value === undefined) continue;
     const parsed = parseManifest(value, path);

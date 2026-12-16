@@ -2,6 +2,7 @@ import { hasChangeRequests } from "@shared/forge";
 import type { Forge, ForgeChange, ForgePull } from "../forge";
 import type { MergeAttempt, readinessStop } from "./changeMerge";
 import { leasedRebase, RebaseRefused, RebaseUncertain, RebaseWithheld } from "./leasedRebase";
+import { NEW_MERGE_OFFER } from "./mergeIssuerWords";
 import type { MergeBoundary, MergeGuard } from "./mergeOutcome";
 
 /** The host proves the request's source is the project's own: GitLab names another project `gitlab-project:<id>`. */
@@ -46,9 +47,9 @@ export function rebaseEligible(
  * version to the crewmate. The approval's last look and the attempt it
  * records come before the write; an outcome that is not known keeps the
  * attempt (`stop: "outcome"`), so nothing sends the rebase a second time.
- * The approval and the checks cover the old version: nothing merges the new
- * one until the crewmate has declared the repair and its checks pass
- * (docs/forge.md, "A merge request behind its target").
+ * The new version needs passing checks and either an accepted repair or a new
+ * offer if the approval is bound to the old version (docs/forge.md, "A merge
+ * request behind its target").
  *
  * A rebase that did not run (a conflict, a branch that moved, an origin that is
  * not the project's own) answers with `held`, the existing "behind" stop that
@@ -131,7 +132,11 @@ export async function rebasedHandoff(
       },
     });
     // i18n-exempt: served to the crewmate in the merge answer, stays English
-    const text = `Cannot merge yet: ${label} was behind the main branch, so its branch was rebased and updated only because it was still at ${head}; it is now at ${rebased.headSha}. Fetch that version, check that your checkout holds nothing the rebase left out, move your checkout onto it without pushing again, and declare the repair; the merge goes only once its checks pass and the approval covers it.`;
+    const next = guard?.offerBound
+      ? NEW_MERGE_OFFER
+      : "Declare the repair; the merge goes only once its checks pass and the approval covers it.";
+    // i18n-exempt: served to the crewmate in the merge answer, stays English
+    const text = `Cannot merge yet: ${label} was behind the main branch, so its branch was rebased and updated only because it was still at ${head}; it is now at ${rebased.headSha}. Fetch that version, check that your checkout holds nothing the rebase left out, and move your checkout onto it without pushing again. ${next}`;
     return {
       ok: false,
       text,

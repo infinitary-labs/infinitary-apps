@@ -32,7 +32,7 @@ import {
   standingAuthorization,
   taskPull,
 } from "./mergeAuthorization";
-import { approvalOwner } from "./mergeIssuerWords";
+import { approvalOwner, offerHead } from "./mergeIssuerWords";
 import { publicationRepo } from "./publicationRepo";
 import { readingBasesOf } from "./reviewCarry";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
@@ -922,6 +922,7 @@ export class KeptApproval {
       unattended,
       approvedAt: authorization.at,
       place: authorization.target,
+      offerBound: offerHead(authorization) !== undefined,
       rebaseSent: authorization.rebaseSent?.includes(head) === true,
       unresolved: () =>
         this.unresolvedSend(taskId, authorization.target, sent)

@@ -207,8 +207,8 @@ it("saves the failed try's raw ending in the session file, and Pi's retry still 
   );
 });
 
-// The premise the captain chose on: Pi's retry resends the request without
-// running a tool the turn already ran.
+// The task's first goal asked for a retry "without repeating already-executed
+// tool calls"; Pi's own retry is what the captain kept, so this proves it.
 it("runs a tool the turn already ran once when the request after it fails and Pi retries", async () => {
   const standIn = await copilotStandIn([callsLookUp, thinkingThenError, answers]);
   let runs = 0;
@@ -234,8 +234,9 @@ it("runs a tool the turn already ran once when the request after it fails and Pi
       .map((m) => m.tool_call_id),
   ).toEqual(["call_look_up_1"]);
   expect(
-    recordOf(savedReplies(session).find((entry) => entry.message?.stopReason === "error")),
-  ).toBeDefined();
+    recordOf(savedReplies(session).find((entry) => entry.message?.stopReason === "error"))?.details
+      ?.finishReason,
+  ).toBe("error");
 });
 
 // Pi waits its own backoff, 2 s then 4 s, between the tries.

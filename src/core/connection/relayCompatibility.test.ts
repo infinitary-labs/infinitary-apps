@@ -57,7 +57,10 @@ it("leaves the relay and who came through it out of what a view without the chan
   expect(
     olderAddresses.parse(await older.invoke("inf:devices:relay:set", ["relay.example.com:47624"])),
   ).toEqual(without);
-  for (const channel of ["inf:devices:added-address:add", "inf:devices:added-address:remove"])
+  for (const channel of [
+    "inf:devices:added-address:add",
+    "inf:devices:added-address:remove",
+  ] as const)
     expect(olderAddresses.parse(await older.invoke(channel, ["203.0.113.9:47600"]))).toEqual(
       without,
     );

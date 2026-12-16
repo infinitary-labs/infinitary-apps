@@ -282,7 +282,8 @@ describe("the relay", () => {
   });
 
   it("lets the newest proof of a key take its place, and tells waiting devices a computer that went is away", async () => {
-    const at = await relay();
+    // One device may wait at a time, so the place an away device held must come back.
+    const at = await relay({ limits: { waitingPerHome: 1 } });
     const identity = createKeyIdentity("home");
     const first = await home(at, identity);
     const again = await home(at, identity);
@@ -296,6 +297,11 @@ describe("the relay", () => {
     await line(again.control);
     again.control.destroy();
     expect((await line(device)).line).toEqual({ said: "no", why: "away" });
+
+    const back = await home(at, identity);
+    const next = await dial(at);
+    next.write(relayLine({ said: "dial", home: back.pin }));
+    expect((await line(back.control)).line?.said).toBe("open");
   });
 
   it("hands a device still waiting to the newer proof of its computer's key", async () => {

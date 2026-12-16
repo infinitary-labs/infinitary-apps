@@ -75,7 +75,8 @@ describe("the home's link to its relay", () => {
     const handed: Socket[] = [];
     link(relay.at, (socket) => handed.push(socket));
     await until(() => relay.accepts.length === ids.length);
-    expect(relay.accepts).toEqual(ids);
+    // Each connection opens on its own, so they may arrive in any order.
+    expect([...relay.accepts].sort()).toEqual([...ids].sort());
     expect(relay.closed()).toBe(false);
   });
 

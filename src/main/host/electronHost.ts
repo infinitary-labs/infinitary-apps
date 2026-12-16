@@ -10,7 +10,7 @@ import { relaunchInstalledCopy } from "../appImageRestart";
 import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
 import { followProcessesGone } from "../processesGone";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
-import { appWindows, frontWindows } from "../windows";
+import { appWindows, frontMainWindows, frontWindows } from "../windows";
 import { askNotification } from "./askNotification";
 import { type AutostartEntry, readAutostart, writeAutostart } from "./autostartEntry";
 import { createAxiProcessSpawner } from "./axiProcess";
@@ -314,7 +314,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
           if (cardId) noteNotifiedCard(cardId);
           // Windows that start over take the card as they start; a push would reach the old page.
           const restarted = opening ? await opening().catch(() => false) : false;
-          const win = frontWindows()[0];
+          const win = frontMainWindows()[0];
           if (win) {
             if (win.isMinimized()) win.restore();
             win.show();

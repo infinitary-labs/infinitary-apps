@@ -62,6 +62,7 @@ import {
 import { RemoveProject } from "./RemoveProject";
 import { RunsOnControl, runsOnDescription } from "./RunsOn";
 import { ROW_GAP, SETTINGS_TOP_PAD_PX, SettingError } from "./settingRows";
+import { useSavedDraft } from "./useSavedDraft";
 
 /**
  * One project's own page in Settings -> Projects (design skill
@@ -883,6 +884,7 @@ function NameForm({
   };
   return (
     <form
+      data-settings-draft={changed || saving ? "dirty" : "clean"}
       onSubmit={(event) => {
         event.preventDefault();
         if (changed && !saving) void submit();
@@ -958,6 +960,7 @@ function ProjectDetails({ repo, withName }: { repo: RepoView; withName: boolean 
   };
   return (
     <form
+      data-settings-draft={changed || saving ? "dirty" : "clean"}
       onSubmit={(event) => {
         event.preventDefault();
         if (changed && !saving) void save();
@@ -1121,9 +1124,8 @@ function WorkingBranchField({
 }) {
   const saved = repo.workingBranch ?? "";
   const branchFromFile = fromFile(repo, "workingBranch");
-  const [draft, setDraft] = useState(saved);
+  const [draft, setDraft] = useSavedDraft(saved, (d, v) => d.trim() === v);
   const [invalid, setInvalid] = useState(false);
-  useEffect(() => setDraft(saved), [saved]);
   const next = draft.trim();
   const changed = next !== saved;
   const save = () => {
@@ -1152,6 +1154,7 @@ function WorkingBranchField({
             <FileSettingValue>{saved}</FileSettingValue>
           ) : (
             <form
+              data-settings-draft={changed ? "dirty" : "clean"}
               style={{ display: "flex", gap: "var(--space-2)" }}
               onSubmit={(event) => {
                 event.preventDefault();
@@ -1199,8 +1202,10 @@ function ContributorDisclosure({
   onPatch: (changes: RepoPolicyPatch) => void;
 }) {
   const line = contributorDisclosureLine(repo);
-  const [draft, setDraft] = useState(line ?? DEFAULT_CONTRIBUTOR_DISCLOSURE);
-  useEffect(() => setDraft(line ?? DEFAULT_CONTRIBUTOR_DISCLOSURE), [line]);
+  const [draft, setDraft] = useSavedDraft(
+    line ?? DEFAULT_CONTRIBUTOR_DISCLOSURE,
+    (d, v) => d.trim() === v,
+  );
   const next = draft.trim();
   const changed = line !== undefined && next !== "" && next !== line;
   return (
@@ -1219,6 +1224,7 @@ function ContributorDisclosure({
       />
       {line !== undefined && (
         <form
+          data-settings-draft={changed ? "dirty" : "clean"}
           style={{ display: "flex", gap: "var(--space-2)", paddingBottom: "var(--space-2)" }}
           onSubmit={(event) => {
             event.preventDefault();

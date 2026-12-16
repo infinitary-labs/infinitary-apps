@@ -1019,6 +1019,7 @@
 "cardSavedResetCrewWaits" = "O trabalho da tripulação passa para um modelo mais fraco ou espera até a franquia renovar, a menos que você use uma redefinição salva.";
 "cardSavedResetCrewWaitsThere" = "O trabalho da tripulação %1$@ passa para um modelo mais fraco ou espera até a franquia renovar, a menos que você use uma redefinição salva.";
 "cardSavedResetsOpenPage" = "Abrir a página de uso em %1$@";
+"cardSettingsWindowFailed" = "As Configurações não abriram na própria janela. Toque no botão de novo.";
 "cardSignInAgainNotNow" = "Agora não";
 "cardSinceSeenApproved" = "Você aprovou uma versão anterior · %1$@";
 "cardSinceSeenChose" = "Você escolheu “%1$@” · %2$@";
@@ -1327,6 +1328,8 @@
 "commandSettingsSecretsWords" = "segredo, chave, aprovação, recuperação";
 "commandSettingsUsage" = "Abrir Uso";
 "commandSettingsUsageWords" = "tokens, modelos, custo, dólares";
+"commandSettingsWindow" = "Abrir Configurações na própria janela";
+"commandSettingsWindowWords" = "separada, nova janela, ao lado, destacar, segunda";
 "commandSizeLarger" = "Aumentar tudo";
 "commandSizeReset" = "Voltar ao tamanho normal";
 "commandSizeSmaller" = "Diminuir tudo";
@@ -4101,7 +4104,9 @@
 "refuseRunbooksFolderOn" = "Sua pasta de manuais está em %1$@";
 "refuseSecretsIsNotInThisBuild" = "Segredos não está nesta versão";
 "refuseSecretsTab" = "Segredos";
+"refuseSettingsHasAnEditInProgress" = "Salve ou cancele primeiro o que você está editando. Mover os Ajustes o descartaria.";
 "refuseSettingsIsAlreadyOpen" = "Ajustes já está aberto";
+"refuseSettingsIsInItsOwnWindow" = "As Configurações já estão na própria janela";
 "refuseSettingsIsOpen" = "Ajustes está aberto";
 "refuseSettingsIsRecordingAKey" = "Ajustes está gravando uma tecla";
 "refuseSettingsIsWaitingForADictationKey" = "Ajustes está aguardando uma tecla de ditado";
@@ -5587,6 +5592,7 @@
 "settingsLocalSeatModelLabel" = "Modelo local";
 "settingsLocalSeatRun" = "Rodar seu imediato em um modelo local";
 "settingsLocalSeatSaveFailed" = "Não foi possível salvar o ajuste do modelo local. Tente de novo.";
+"settingsMainNotReached" = "A janela principal não respondeu. Tente de novo.";
 "settingsMenuPaused" = "Pausada";
 "settingsModelsAutomaticChoice" = "O Infinitary escolhe um modelo para cada tarefa. Indique um modelo ou fixe os modelos que quer tentar primeiro.";
 "settingsModelsDormantPins" = "Estes modelos fixados estavam inativos antes da atualização. O Infinitary só os tenta se você os restaurar. Para voltar a deixar o Infinitary escolher o computador do projeto, selecione Automático em Projetos → Roda em.";
@@ -6940,6 +6946,7 @@
 "shellTopBarCloseWindow" = "Fechar a janela";
 "shellTopBarMaximize" = "Maximizar";
 "shellTopBarMinimize" = "Minimizar";
+"shellTopBarOpenSettingsWindow" = "Abrir na própria janela";
 "shellTopBarRestore" = "Restaurar";
 "shellTopBarSettings" = "Ajustes";
 "shellTopBarWrapped" = "Wrapped %1$@";

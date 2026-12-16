@@ -20,7 +20,9 @@ import { usePopoverPresence } from "../design/motion";
 import { showFirstMate } from "../devices/FirstMateSwitcher";
 import { sectionWaitsForUpdate, showsSection } from "../devices/viewWords";
 import { pluginHost } from "../plugins/host";
-import { beginPointing, settingsPlaceState } from "../plugins/point/settingsPlace";
+import { beginPointing, settingsPlaceArrival } from "../plugins/point/settingsPlace";
+import { goHome } from "../settings/homeDestination";
+import { showSettings } from "../settings/settingsArrival";
 import {
   type CardSearchRow,
   cardSearchRefusal,
@@ -220,14 +222,13 @@ function SearchPanel({
       void showFirstMate(row.firstMateId, { menu: true });
     } else if ("setting" in row) {
       closeCommandSearch();
-      beginPointing();
-      useShellStore.setState(settingsPlaceState(row.setting));
+      showSettings(settingsPlaceArrival(row.setting), beginPointing());
     } else if ("cardId" in row) {
       const now = useShellStore.getState();
       const card = now.cards.find((candidate) => candidate.id === row.cardId);
       if (!card || !searchableCard(card) || cardSearchRefusal(card, now.thisMac) !== null) return;
       closeCommandSearch();
-      if (now.focusCard(card.id) && now.view !== "home") now.setView("home");
+      goHome({ card: card.id });
     } else {
       if (row.refusal !== null) return;
       closeCommandSearch();

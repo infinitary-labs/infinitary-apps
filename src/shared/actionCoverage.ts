@@ -862,6 +862,38 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "The window lending its unsent message to the card overlay as it opens",
   ],
+  "inf:settings-window:open": [
+    "window",
+    "Settings opening in a window of its own on the computer the person is at, or the open one coming forward",
+  ],
+  "inf:settings-window:show-main": [
+    "window",
+    "The main window coming forward at a card or task a press in the Settings window named, on the computer the person is at",
+  ],
+  "inf:settings-window:foreground": [
+    "window",
+    "The main window coming to the front at a card, task or command a press in the Settings window named, on the computer the person is at",
+  ],
+  "inf:settings-window:accepted": [
+    "window",
+    "The main window telling the host it took a draft a Settings window asked for in hand, on the computer the person is at",
+  ],
+  "inf:settings-window:listening": [
+    "window",
+    "The main window telling the host its page now follows the destinations the Settings window sends, on the computer the person is at",
+  ],
+  "inf:settings-window:done": [
+    "window",
+    "The main window telling the host how a draft a Settings window asked for came out, on the computer the person is at",
+  ],
+  "inf:settings-window:applied": [
+    "window",
+    "The Settings window telling the host it has drawn the place it was opened at, on the computer the person is at",
+  ],
+  "inf:settings-window:close": [
+    "window",
+    "The Settings window closing on the computer the person is at",
+  ],
   "inf:overlay:wide": [
     "window",
     "The card overlay's panel widening to the display while its card is made large, and back",

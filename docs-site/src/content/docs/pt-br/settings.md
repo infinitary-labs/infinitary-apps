@@ -2,6 +2,8 @@
 source:
   start:
     "fbd0ab74252b686a"
+  "#settings-in-its-own-window":
+    "56ceed98a0191b14"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -37,6 +39,17 @@ Palavras como caixa de entrada, tema ou gastos encontram o ajuste mesmo quando o
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary. O campo Encontrar um ajuste fica acima das seções, e a linha das ações da tripulação fica abaixo da linha de avisos." width="1280" height="866" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary. O campo Encontrar um ajuste fica acima das seções, e a linha das ações da tripulação fica abaixo da linha de avisos." width="1280" height="866" />
+
+## Ajustes na própria janela {#settings-in-its-own-window}
+
+No Mac, no PC com Windows e no computador com Linux, um botão de cartão que só mostra um lugar nos Ajustes abre os Ajustes numa segunda janela, na seção que o cartão indica.
+O cartão continua à vista ao lado, e você ainda pode respondê-lo.
+Tocar num botão assim não responde ao cartão.
+Já uma resposta que você digita no cartão e um botão que faz uma mudança nele, como permitir um site, continuam respondendo a ele.
+**Abrir na própria janela** na barra superior dos Ajustes, ou **Abrir Configurações na própria janela** na busca de comandos, leva a seção aberta para essa janela.
+Só uma janela de Ajustes abre por vez: a engrenagem, ⌘, (Ctrl+, no Linux e no Windows) e qualquer outro caminho para os Ajustes a trazem para a frente.
+Escape (quando nenhum campo ou controle o usa), ⌘W (Ctrl+W no Linux e no Windows) ou o botão de fechar a fecha.
+Um botão da janela que leva ao início ou a uma tarefa mostra a janela principal e deixa os Ajustes abertos.
 
 ## As seções {#the-sections}
 

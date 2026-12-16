@@ -1019,6 +1019,7 @@
 "cardSavedResetCrewWaits" = "Crew-Arbeit wechselt zu einem schwächeren Modell oder wartet, bis sein Kontingent zurückgesetzt wird, außer du löst einen gespeicherten Reset ein.";
 "cardSavedResetCrewWaitsThere" = "Crew-Arbeit %1$@ wechselt zu einem schwächeren Modell oder wartet, bis sein Kontingent zurückgesetzt wird, außer du löst einen gespeicherten Reset ein.";
 "cardSavedResetsOpenPage" = "Nutzungsseite auf %1$@ öffnen";
+"cardSettingsWindowFailed" = "Die Einstellungen haben sich nicht in einem eigenen Fenster geöffnet. Drücke die Schaltfläche noch einmal.";
 "cardSignInAgainNotNow" = "Nicht jetzt";
 "cardSinceSeenApproved" = "Du hast eine frühere Version genehmigt · %1$@";
 "cardSinceSeenChose" = "Du hast „%1$@“ gewählt · %2$@";
@@ -1327,6 +1328,8 @@
 "commandSettingsSecretsWords" = "Geheimnis, Schlüssel, Freigabe, Wiederherstellung";
 "commandSettingsUsage" = "Nutzung öffnen";
 "commandSettingsUsageWords" = "Token, Modelle, Kosten, Dollar";
+"commandSettingsWindow" = "Einstellungen in einem eigenen Fenster öffnen";
+"commandSettingsWindowWords" = "getrennt, neues Fenster, daneben, lösen, zweites";
 "commandSizeLarger" = "Alles größer machen";
 "commandSizeReset" = "Zur üblichen Größe zurückkehren";
 "commandSizeSmaller" = "Alles kleiner machen";
@@ -4101,7 +4104,9 @@
 "refuseRunbooksFolderOn" = "Dein Leitfäden-Ordner ist auf %1$@";
 "refuseSecretsIsNotInThisBuild" = "Geheimnisse ist in diesem Build nicht enthalten";
 "refuseSecretsTab" = "Geheimnisse";
+"refuseSettingsHasAnEditInProgress" = "Speichern oder verwerfen Sie zuerst, was Sie bearbeiten. Beim Verschieben der Einstellungen ginge es verloren.";
 "refuseSettingsIsAlreadyOpen" = "Die Einstellungen sind schon offen";
+"refuseSettingsIsInItsOwnWindow" = "Die Einstellungen sind schon in einem eigenen Fenster";
 "refuseSettingsIsOpen" = "Die Einstellungen sind offen";
 "refuseSettingsIsRecordingAKey" = "Die Einstellungen nehmen gerade eine Taste auf";
 "refuseSettingsIsWaitingForADictationKey" = "Die Einstellungen warten auf eine Diktiertaste";
@@ -5587,6 +5592,7 @@
 "settingsLocalSeatModelLabel" = "Lokales Modell";
 "settingsLocalSeatRun" = "Deinen ersten Offizier mit einem lokalen Modell laufen lassen";
 "settingsLocalSeatSaveFailed" = "Die Einstellung für das lokale Modell konnte nicht gespeichert werden. Versuch es noch einmal.";
+"settingsMainNotReached" = "Das Hauptfenster hat nicht geantwortet. Versuche es noch einmal.";
 "settingsMenuPaused" = "Pausiert";
 "settingsModelsAutomaticChoice" = "Infinitary wählt für jede Aufgabe ein Modell. Nenne eines für die Aufgabe oder hefte Modelle an, die zuerst versucht werden.";
 "settingsModelsDormantPins" = "Diese angehefteten Modelle waren vor dem Update inaktiv. Infinitary versucht sie erst, wenn du sie wiederherstellst. Wähle unter Projekte → Läuft auf wieder „Automatisch“, damit Infinitary den Computer auswählt.";
@@ -6940,6 +6946,7 @@
 "shellTopBarCloseWindow" = "Fenster schließen";
 "shellTopBarMaximize" = "Maximieren";
 "shellTopBarMinimize" = "Minimieren";
+"shellTopBarOpenSettingsWindow" = "In eigenem Fenster öffnen";
 "shellTopBarRestore" = "Wiederherstellen";
 "shellTopBarSettings" = "Einstellungen";
 "shellTopBarWrapped" = "Wrapped %1$@";

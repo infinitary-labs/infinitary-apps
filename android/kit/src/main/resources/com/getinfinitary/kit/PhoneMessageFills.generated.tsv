@@ -1081,6 +1081,7 @@ cardSavedResetCrewWaits
 cardSavedResetCrewWaitsThere	where	
 cardSavedResetsNow	account,count	count
 cardSavedResetsOpenPage	site	
+cardSettingsWindowFailed		
 cardSignInAgainNotNow		
 cardSinceSeenApproved	when	
 cardSinceSeenChose	button,when	
@@ -1393,6 +1394,8 @@ commandSettingsSecrets
 commandSettingsSecretsWords		
 commandSettingsUsage		
 commandSettingsUsageWords		
+commandSettingsWindow		
+commandSettingsWindowWords		
 commandSizeLarger		
 commandSizeReset		
 commandSizeSmaller		
@@ -4281,7 +4284,9 @@ refuseOnlyOneFirstMate
 refuseRunbooksFolderOn	computer	
 refuseSecretsIsNotInThisBuild		
 refuseSecretsTab		
+refuseSettingsHasAnEditInProgress		
 refuseSettingsIsAlreadyOpen		
+refuseSettingsIsInItsOwnWindow		
 refuseSettingsIsOpen		
 refuseSettingsIsRecordingAKey		
 refuseSettingsIsWaitingForADictationKey		
@@ -5801,6 +5806,7 @@ settingsLocalSeatModelDescription	model
 settingsLocalSeatModelLabel		
 settingsLocalSeatRun		
 settingsLocalSeatSaveFailed		
+settingsMainNotReached		
 settingsMenuPaused		
 settingsModelsAutomaticChoice		
 settingsModelsDormantPins		
@@ -7188,6 +7194,7 @@ shellTopBarBack
 shellTopBarCloseWindow		
 shellTopBarMaximize		
 shellTopBarMinimize		
+shellTopBarOpenSettingsWindow		
 shellTopBarRestore		
 shellTopBarSettings		
 shellTopBarWrapped	year	

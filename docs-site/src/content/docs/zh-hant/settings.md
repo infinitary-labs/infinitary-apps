@@ -2,6 +2,8 @@
 source:
   start:
     "fbd0ab74252b686a"
+  "#settings-in-its-own-window":
+    "56ceed98a0191b14"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -37,6 +39,17 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。 部分上方是「尋找設定項」輸入框，通知那一列下面是船員動作那一列。" width="1280" height="866" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。 部分上方是「尋找設定項」輸入框，通知那一列下面是船員動作那一列。" width="1280" height="866" />
+
+## 設定在獨立視窗中 {#settings-in-its-own-window}
+
+在 Mac、Windows 電腦和 Linux 電腦上，卡片上只帶你查看設定中某處的按鈕會在第二個視窗中開啟設定，並開啟卡片指明的部分。
+卡片仍顯示在旁邊，你還可以回答它。
+按下這樣的按鈕不會回答這張卡片。
+而你在卡片裡輸入的回覆，以及在卡片上做出變更的按鈕（例如允許某個網站），仍會回答這張卡片。
+設定頂端列的 **在獨立視窗中開啟**，或指令搜尋裡的 **在獨立視窗中開啟設定**，會把你正開著的部分移到那個視窗。
+同一時間只會開啟一個設定視窗：齒輪、⌘,（在 Linux 和 Windows 上是 Ctrl+,）以及其他進入設定的方式都會把它帶到前面。
+按 Escape（沒有欄位或控制項占用時）、⌘W（在 Linux 和 Windows 上是 Ctrl+W）或關閉按鈕就能關閉它。
+視窗裡通往首頁或某個任務的按鈕會顯示主視窗，並讓設定保持開啟。
 
 ## 各個部分 {#the-sections}
 

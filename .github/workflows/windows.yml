@@ -49,7 +49,7 @@ on:
         type: boolean
         default: false
       journeys:
-        description: The journeys to run, by their file names under tests/windows without .spec.ts, separated by spaces (such as installed-windows); empty runs every journey. A run naming its journeys is a diagnostic and takes the installer an earlier request kept from the same build files (docs/windows.md, "Named journeys")
+        description: The journeys to run, by their file names under tests/windows without .spec.ts, separated by spaces (such as installed-windows); empty runs the journeys a batch and a release check, and a diagnostic such as settings-window-windows runs only when named. A run naming its journeys is a diagnostic and takes the installer an earlier request kept from the same build files (docs/windows.md, "Named journeys")
         required: false
         type: string
         default: ''
@@ -154,10 +154,11 @@ jobs:
       # inputs' key, a batch and a release under its plain name.
       installer: ${{ steps.reuse.outputs.key && format('windows-installer-{0}', steps.reuse.outputs.key) || 'windows-installer' }}
       installer_run: ${{ steps.reuse.outputs.run || github.run_id }}
-      # The journeys the check job runs, one space apart; empty for every one.
+      # The journeys the check job runs, one space apart; empty for the batch's own.
       journeys: ${{ steps.journeys.outputs.journeys }}
       # The same journeys as the JSON list the check job's matrix reads, each
-      # a job of its own; every one when the request named none.
+      # a job of its own; the batch's own journeys, with no diagnostic, when the
+      # request named none.
       checks: ${{ steps.checks.outputs.checks }}
       # How many rounds the check runs, which its jobs' names carry when more than one.
       round_count: ${{ steps.rounds.outputs.count }}
@@ -598,7 +599,7 @@ jobs:
           retention-days: ${{ (inputs.version || inputs.update_check) && 3 || 1 }}
 
   check:
-    name: ${{ format('{0} · {1} (fresh Windows 11{2})', (inputs.trigger || 'Manual request'), (matrix.journey == 'card-overlay-windows' && 'Show the card overlay over a game' || 'Install and run the Windows app'), (needs.build.outputs.round_count != '1' && format('; round {0} of {1}', matrix.round, needs.build.outputs.round_count) || '')) }}
+    name: ${{ format('{0} · {1} (fresh Windows 11{2})', (inputs.trigger || 'Manual request'), (matrix.journey == 'card-overlay-windows' && 'Show the card overlay over a game' || matrix.journey == 'settings-window-windows' && 'Check the Settings window' || 'Install and run the Windows app'), (needs.build.outputs.round_count != '1' && format('; round {0} of {1}', matrix.round, needs.build.outputs.round_count) || '')) }}
     needs: build
     # The PC's clean machine never takes a hosted run's installer.
     if: ${{ !inputs.hosted && !inputs.update_check }}
@@ -634,7 +635,7 @@ jobs:
     # each have their own group, so side-by-side jobs never queue behind each
     # other.
     concurrency:
-      group: ${{ format('batch-stop-{0}-{1}-windows-check{2}{3}', github.run_id, github.run_attempt, matrix.journey == 'card-overlay-windows' && '-card-overlay-windows' || '', matrix.round > 1 && format('-round-{0}', matrix.round) || '') }}
+      group: ${{ format('batch-stop-{0}-{1}-windows-check{2}{3}', github.run_id, github.run_attempt, matrix.journey == 'card-overlay-windows' && '-card-overlay-windows' || matrix.journey == 'settings-window-windows' && '-settings-window-windows' || '', matrix.round > 1 && format('-round-{0}', matrix.round) || '') }}
     # Windows PowerShell 5.1, the one Windows ships: a fresh Windows 11
     # machine has no PowerShell 7 (pwsh).
     defaults:
@@ -786,7 +787,8 @@ jobs:
           if ((Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower() -ne $env:POWERSHELL_7_SHA256) { throw 'the PowerShell 7 download differs from its release' }
           Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $env:RUNNER_TEMP 'pwsh7')
       # Each journey runs in its own job, which the matrix lists when the
-      # request named it or named none (scripts/windows-journeys.ts);
+      # request named it, or named none and the journey is one a batch runs,
+      # never a diagnostic (scripts/windows-journeys.ts);
       # tests/windows-journeys.test.ts holds every journey file to a step
       # guarded this way.
       - name: Check the installed app
@@ -832,16 +834,26 @@ jobs:
         env:
           INFINITARY_INSTALLED_EVIDENCE: ${{ runner.temp }}/windows-overlay-evidence
         run: pnpm exec playwright test --config playwright.windows.config.ts tests/windows/card-overlay-windows.spec.ts
+      # The Settings window's own native checks (docs/settings-window.md;
+      # tests/windows/settings-window-windows.spec.ts): a diagnostic a request
+      # names, never part of a batch's whole check (scripts/windows-journeys.ts).
+      - name: Check the Settings window
+        if: ${{ matrix.journey == 'settings-window-windows' }}
+        env:
+          INFINITARY_INSTALLED_EVIDENCE: ${{ runner.temp }}/windows-settings-evidence
+        run: pnpm exec playwright test --config playwright.windows.config.ts tests/windows/settings-window-windows.spec.ts
       # Kept even when the job's timeout cancels it, so a hang leaves its
       # pictures and trace.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ always() }}
         with:
-          name: ${{ format('windows-evidence-{0}round-{1}', matrix.journey == 'card-overlay-windows' && 'card-overlay-' || '', matrix.round) }}
+          name: ${{ format('windows-evidence-{0}round-{1}', matrix.journey == 'card-overlay-windows' && 'card-overlay-' || matrix.journey == 'settings-window-windows' && 'settings-window-' || '', matrix.round) }}
           path: |
             ${{ runner.temp }}/windows-evidence
             ${{ runner.temp }}/windows-overlay-evidence
+            ${{ runner.temp }}/windows-settings-evidence
             test-results/windows
+            test-results/windows-results.json
           if-no-files-found: ignore
           retention-days: 7
 

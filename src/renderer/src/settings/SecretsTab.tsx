@@ -47,9 +47,11 @@ import { useShellStore } from "../app/store";
 import { Badge, Button, Input, SecretField } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
+import { goHome } from "./homeDestination";
 import { KeyringPasswordForm } from "./KeyringPasswordForm";
+import { onPlaceWorkRetired, placeOwner, stillOwns } from "./placeWork";
 import { SecretQuestion } from "./SecretQuestion";
-import { startSecretsMove } from "./secretsMove";
+import { moveSecrets } from "./secretsMove";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
 import { WebsiteSignInsSection } from "./WebsiteSignInsSection";
 import "./secrets.css";
@@ -234,9 +236,7 @@ function SecretsPage() {
       setView(next);
       setReadError(null);
       if (next.offeredCard) {
-        const shell = useShellStore.getState();
-        shell.setView("home");
-        shell.focusCard(next.offeredCard);
+        goHome({ card: next.offeredCard });
       }
     } catch {
       setActError(SECRETS_WORDS.unavailable);
@@ -303,37 +303,53 @@ function SecretsPage() {
   };
   // A page a card or a panel named (`settingsItem`): Manage opens on that
   // page, as its own row's click opens it.
-  const arrival = useShellStore((s) =>
-    s.settingsItem?.section === "secrets" ? s.settingsItem.item : null,
+  const request = useShellStore((s) =>
+    s.settingsItem?.section === "secrets" ? s.settingsItem : null,
   );
   // A secret's row the first mate's offer named (`secret:` and its name or
   // reference) opens once the list is read; a name that matches nothing
   // leaves Secrets as it is.
-  const [rowArrival, setRowArrival] = useState<string | null>(null);
+  const [rowArrival, setRowArrival] = useState<{ name: string; owner: number } | null>(null);
   useEffect(() => {
-    if (arrival === null) return;
-    useShellStore.getState().clearSettingsItem();
+    if (request === null) return;
+    if (!useShellStore.getState().claimSettingsItem(request)) return;
+    const arrival = request.item;
     if (arrival.startsWith(SECRET_ROW_ITEM)) {
-      setRowArrival(arrival.slice(SECRET_ROW_ITEM.length).trim());
+      setRowArrival({ name: arrival.slice(SECRET_ROW_ITEM.length).trim(), owner: placeOwner() });
       return;
     }
     const area = SECRETS_AREAS.find((option) => option.value === arrival)?.value;
     if (!area) return;
     setOpened(new Set([area]));
     setManaging(true);
-  }, [arrival]);
+  }, [request]);
+  // A newer arrival at the window ends the row or page it had not yet opened.
+  const frame = useRef<number | null>(null);
+  useEffect(
+    () =>
+      onPlaceWorkRetired(() => {
+        setRowArrival(null);
+        if (frame.current !== null) cancelAnimationFrame(frame.current);
+        frame.current = null;
+      }),
+    [],
+  );
   useEffect(() => {
     if (rowArrival === null || !view) return;
     setRowArrival(null);
-    const named = rowArrival.toLocaleLowerCase();
+    // A newer arrival took the window over while the list was read: its row is not this one's.
+    if (!stillOwns(rowArrival.owner)) return;
+    const named = rowArrival.name.toLocaleLowerCase();
     const entry =
-      view.entries.find((candidate) => candidate.ref === rowArrival) ??
+      view.entries.find((candidate) => candidate.ref === rowArrival.name) ??
       view.entries.find((candidate) => candidate.label.toLocaleLowerCase() === named);
     if (!entry) return;
     setSearch("");
     setManaging(false);
     // The row exists once Manage has closed and the search no longer hides it.
-    requestAnimationFrame(() => {
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      if (!stillOwns(rowArrival.owner)) return;
       const row = root.current?.querySelector<HTMLDetailsElement>(
         `[data-secret-row="${CSS.escape(entry.ref)}"] > details`,
       );
@@ -568,6 +584,7 @@ function SecretsPage() {
                   <span className="fm-secrets-visually-hidden">{SECRETS_WORDS.search}</span>
                   <Input
                     id={searchId}
+                    data-settings-filter=""
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder={SECRETS_WORDS.search}
@@ -588,7 +605,12 @@ function SecretsPage() {
                 data-secrets-move=""
                 off={!canWrite || crewOff}
                 note={!canWrite ? entryNote : crewOff ? SECRETS_CREW_OFF_WORDS.note : undefined}
-                onClick={() => startSecretsMove()}
+                onClick={() => {
+                  setActError(null);
+                  void moveSecrets().then((refusal) => {
+                    if (refusal !== null) setActError(refusal);
+                  });
+                }}
               >
                 {m.settingsSecretsMove()}
               </Button>

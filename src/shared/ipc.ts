@@ -57,6 +57,11 @@ import { authNoticeSchema, authPromptSchema } from "./providers";
 import { quotaSnapshotViewSchema } from "./quota";
 import { releaseNotesViewSchema } from "./releaseTracking";
 import { computerResourcesSchema } from "./resources";
+import {
+  homeDestinationSchema,
+  settingsArrivalSchema,
+  settingsWindowStateSchema,
+} from "./settingsWindow";
 import { sharingViewSchema } from "./sharing";
 import { deviceSignInEventSchema, deviceSignInsSchema } from "./signIns";
 import { standbyViewsSchema } from "./standby";
@@ -482,6 +487,15 @@ export const pushContract = {
   "inf:keyboard:next": { payload: nextKeysSchema, surface: "host" },
   // The card overlay's switch and key changed (docs/card-overlay.md).
   "inf:overlay:settings": { payload: cardOverlaySchema, surface: "host" },
+  // Settings in a window of its own: whether it is open now, and where the open one is sent
+  // (docs/settings-window.md). Only the Settings window applies an arrival.
+  "inf:settings-window:state": { payload: settingsWindowStateSchema, surface: "host" },
+  "inf:settings-window:arrive": { payload: settingsArrivalSchema, surface: "host" },
+  // An arrival the host gave up on (the page never answered it): the page drops whatever work of it
+  // it has not started, so the place cannot appear after the caller has shown its refusal.
+  "inf:settings-window:cancel": { payload: z.number().int().positive(), surface: "host" },
+  // A press in the Settings window that belongs on the main window's board; only a main window applies it.
+  "inf:settings-window:destination": { payload: homeDestinationSchema, surface: "host" },
   // The overlay's panel is going: its page settles its unsent words, then asks to hide.
   "inf:overlay:leave": { payload: z.object({}), surface: "host" },
   // The overlay is opening: the window lends its unsent message by answering `inf:composer:lent`.

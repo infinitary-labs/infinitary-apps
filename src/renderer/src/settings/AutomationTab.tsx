@@ -48,9 +48,10 @@ export function AutomationTab() {
   const [part, setPart] = useState<Part>("setup");
   const [error, setError] = useState<string | null>(null);
   const [projects, setProjects] = useState<ProjectView[]>([]);
-  const arrival = useShellStore((s) =>
-    s.settingsItem?.section === "automation" ? s.settingsItem.item : null,
+  const request = useShellStore((s) =>
+    s.settingsItem?.section === "automation" ? s.settingsItem : null,
   );
+  const arrival = request?.item ?? null;
   const sheetRef = useRef<HTMLDivElement>(null);
   const [focusSheet, setFocusSheet] = useState(0);
 
@@ -95,15 +96,16 @@ export function AutomationTab() {
   // the keyboard in its Setup.
   useEffect(() => {
     // A kept job's row is Kept running's to open.
-    if (arrival === null || rules === null || arrival.startsWith(KEPT_ITEM_PREFIX)) return;
-    useShellStore.getState().clearSettingsItem();
+    if (request === null || arrival === null || rules === null) return;
+    if (arrival.startsWith(KEPT_ITEM_PREFIX)) return;
+    if (!useShellStore.getState().claimSettingsItem(request)) return;
     if (!rules.some((rule) => rule.id === arrival)) return;
     setSearch("");
     setError(null);
     setPart("setup");
     setSelected(arrival);
     setFocusSheet((count) => count + 1);
-  }, [arrival, rules]);
+  }, [request, arrival, rules]);
   useEffect(() => {
     if (focusSheet === 0) return;
     const first = sheetRef.current?.querySelector<HTMLElement>("input, select, textarea");
@@ -154,6 +156,7 @@ export function AutomationTab() {
       <div style={{ display: "grid", gridTemplateColumns: "300px minmax(0, 1fr)", gap: 20 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: LABEL_GAP, minWidth: 0 }}>
           <Input
+            data-settings-filter=""
             aria-label={m.settingsAutomationSearch()}
             placeholder={m.settingsAutomationSearch()}
             value={search}

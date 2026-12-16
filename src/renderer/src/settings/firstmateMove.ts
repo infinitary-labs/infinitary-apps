@@ -3,6 +3,7 @@ import { mainMessageRefusal } from "../app/composer";
 import { useShellStore } from "../app/store";
 import { isView } from "../devices/viewWords";
 import { isCardOverlayPage } from "../overlay/overlayPage";
+import { isSettingsWindowPage } from "./settingsWindowPage";
 
 export type FirstmateMoveOutcome =
   | { kind: "drafted" }
@@ -26,6 +27,19 @@ export async function startFirstmateMove(
   options: { goHome?: boolean } = {},
 ): Promise<FirstmateMoveOutcome> {
   const { goHome = true } = options;
+  // The message box is the main window's: the ask, its folder picker and its holds run there.
+  if (isSettingsWindowPage()) {
+    try {
+      const { outcome } = await window.infinitary.settingsWindow.showMain({
+        draft: "firstmate-move",
+      });
+      if (outcome === undefined || outcome.kind === "unreached")
+        return { kind: "refused", text: m.settingsMainNotReached() };
+      return outcome;
+    } catch {
+      return { kind: "refused", text: m.settingsMainNotReached() };
+    }
+  }
   const shell = useShellStore.getState();
   const held = mainMessageRefusal(shell);
   if (held !== null) return { kind: "refused", text: held };

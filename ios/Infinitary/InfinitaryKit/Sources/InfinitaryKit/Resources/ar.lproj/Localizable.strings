@@ -1019,6 +1019,7 @@
 "cardSavedResetCrewWaits" = "ينتقل عمل الطاقم إلى نموذج أضعف أو ينتظر حتى يُعاد تعيين رصيده، ما لم تستخدم إعادة تعيين محفوظة.";
 "cardSavedResetCrewWaitsThere" = "ينتقل عمل الطاقم %1$@ إلى نموذج أضعف أو ينتظر حتى يُعاد تعيين رصيده، ما لم تستخدم إعادة تعيين محفوظة.";
 "cardSavedResetsOpenPage" = "افتح صفحة الاستخدام على %1$@";
+"cardSettingsWindowFailed" = "لم تُفتح الإعدادات في نافذة مستقلة. اضغط الزر مرة أخرى.";
 "cardSignInAgainNotNow" = "ليس الآن";
 "cardSinceSeenApproved" = "وافقت على نسخة سابقة · %1$@";
 "cardSinceSeenChose" = "اخترت «%1$@» · %2$@";
@@ -1327,6 +1328,8 @@
 "commandSettingsSecretsWords" = "سر, مفتاح, موافقة, استرداد";
 "commandSettingsUsage" = "فتح الاستخدام";
 "commandSettingsUsageWords" = "رموز, نماذج, تكلفة, دولارات";
+"commandSettingsWindow" = "فتح الإعدادات في نافذة مستقلة";
+"commandSettingsWindowWords" = "منفصلة, نافذة جديدة, بجانب, فصل, ثانية";
 "commandSizeLarger" = "تكبير كل شيء";
 "commandSizeReset" = "العودة إلى الحجم المعتاد";
 "commandSizeSmaller" = "تصغير كل شيء";
@@ -4101,7 +4104,9 @@
 "refuseRunbooksFolderOn" = "مجلد أدلة التشغيل على %1$@";
 "refuseSecretsIsNotInThisBuild" = "الأسرار غير موجودة في هذا الإصدار";
 "refuseSecretsTab" = "الأسرار";
+"refuseSettingsHasAnEditInProgress" = "احفظ ما تعدّله أو ألغِه أولًا. نقل الإعدادات سيُسقطه.";
 "refuseSettingsIsAlreadyOpen" = "الإعدادات مفتوحة بالفعل";
+"refuseSettingsIsInItsOwnWindow" = "الإعدادات مفتوحة بالفعل في نافذة مستقلة";
 "refuseSettingsIsOpen" = "الإعدادات مفتوحة";
 "refuseSettingsIsRecordingAKey" = "الإعدادات تسجّل مفتاحًا";
 "refuseSettingsIsWaitingForADictationKey" = "الإعدادات بانتظار مفتاح الإملاء";
@@ -5587,6 +5592,7 @@
 "settingsLocalSeatModelLabel" = "النموذج المحلي";
 "settingsLocalSeatRun" = "تشغيل نائب القبطان على نموذج محلي";
 "settingsLocalSeatSaveFailed" = "تعذّر حفظ إعداد النموذج المحلي. أعِد المحاولة.";
+"settingsMainNotReached" = "لم تردّ النافذة الرئيسية. حاول مرة أخرى.";
 "settingsMenuPaused" = "متوقف مؤقتًا";
 "settingsModelsAutomaticChoice" = "يختار Infinitary نموذجًا لكل مهمة. حدّد نموذجًا للمهمة أو ثبّت نماذج لتجربتها أولاً.";
 "settingsModelsDormantPins" = "لم تكن هذه النماذج المثبّتة مفعّلة قبل التحديث. لن يجرّبها Infinitary حتى تستعيدها. ليختار Infinitary حاسوب المشروع مجددًا، اختر «تلقائي» في المشاريع ← التشغيل على.";
@@ -6940,6 +6946,7 @@
 "shellTopBarCloseWindow" = "إغلاق النافذة";
 "shellTopBarMaximize" = "تكبير";
 "shellTopBarMinimize" = "تصغير";
+"shellTopBarOpenSettingsWindow" = "فتح في نافذة مستقلة";
 "shellTopBarRestore" = "استعادة";
 "shellTopBarSettings" = "الإعدادات";
 "shellTopBarWrapped" = "Wrapped %1$@";

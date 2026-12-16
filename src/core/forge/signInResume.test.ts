@@ -212,6 +212,107 @@ describe("forge sign-in resume (#613)", () => {
     ]);
   }, 60_000);
 
+  // The review of the Settings window: a Settings button pressed apart from its answer keeps the
+  // card up for the captain's own choice, and still tells the first mate when the sign-in ends.
+  it("keeps the card up and still wakes the first mate when its Settings button is pressed apart", async () => {
+    core.services.forges.signOut("github.com");
+    const cardId = core.services.supervisor.cards.addFirstmateCard({
+      id: "apart-sign-in",
+      title: "Sign in to GitHub to read a pull request",
+      body: "<p>Sign in to GitHub so I can read the pull request.</p>",
+      actions: [
+        { id: "not-now", label: "Not now", declines: true },
+        {
+          id: "sign-in",
+          label: "Sign in to GitHub",
+          default: true,
+          effect: { kind: "open", target: "projects", signIn: "github.com" },
+        },
+        {
+          id: "allow-site",
+          label: "Allow a site",
+          effect: { kind: "open", target: "settings", privateSite: "wiki.corp.example" },
+        },
+        {
+          id: "show-code",
+          label: "Show the code",
+          effect: { kind: "open", target: "devices", phone: true },
+        },
+      ],
+    } as never);
+    core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+    const heardBeforeClick = fmRows.length;
+
+    // A press with no offer or opening named opens nothing; the card is drawn again.
+    expect(
+      await core.dispatch("inf:cards:act", [cardId, "sign-in", "chrome", { navigate: true }]),
+    ).toMatchObject({ refusal: expect.any(String) });
+    const live = (await core.dispatch("inf:cards:list", [])).find((c) => c.id === cardId);
+    const pressed = await core.dispatch("inf:cards:act", [
+      cardId,
+      "sign-in",
+      "chrome",
+      { navigate: true },
+      { id: "press-0000-live", offerId: live?.offerId, lifecycleId: live?.lifecycleId },
+    ]);
+    expect(pressed).toMatchObject({
+      effect: { kind: "open", target: "projects", signIn: "github.com" },
+    });
+    const cards = await core.dispatch("inf:cards:list", []);
+    expect(cards.find((card) => card.id === cardId)?.status).toBe("ready");
+    // A change made on arrival is a choice: it is not pressed apart.
+    // These two carry the card's current offer and opening, so only their classification refuses.
+    const gesture = async (tag: string) => {
+      const now = (await core.dispatch("inf:cards:list", [])).find((c) => c.id === cardId);
+      expect(now?.offerId).toEqual(expect.any(String));
+      return { id: `press-0000-${tag}`, offerId: now?.offerId, lifecycleId: now?.lifecycleId };
+    };
+    expect(
+      await core.dispatch("inf:cards:act", [
+        cardId,
+        "allow-site",
+        "chrome",
+        { navigate: true },
+        await gesture("site"),
+      ]),
+    ).toMatchObject({ refusal: expect.any(String) });
+    // A phone's invitation is made on arrival, so it is a choice too.
+    expect(
+      await core.dispatch("inf:cards:act", [
+        cardId,
+        "show-code",
+        "chrome",
+        { navigate: true },
+        await gesture("phone"),
+      ]),
+    ).toMatchObject({ refusal: expect.any(String) });
+    // A press drawn from an earlier offer under the same action id opens nothing, even in the
+    // same opening of the card.
+    const shown = (await core.dispatch("inf:cards:list", [])).find((c) => c.id === cardId);
+    expect(
+      await core.dispatch("inf:cards:act", [
+        cardId,
+        "sign-in",
+        "chrome",
+        { navigate: true },
+        { id: "press-0000-stale", offerId: "an-earlier-offer", lifecycleId: shown?.lifecycleId },
+      ]),
+    ).toMatchObject({ refusal: expect.any(String) });
+    expect((await core.dispatch("inf:cards:list", [])).find((c) => c.id === cardId)?.status).toBe(
+      "ready",
+    );
+
+    await core.dispatch("inf:forges:sign-in", ["github.com"]);
+    github.device.approve();
+    await waitFor(
+      () =>
+        fmRows
+          .slice(heardBeforeClick)
+          .some((r) => r.text.includes("the captain finished signing in to GitHub (github.com)")),
+      20_000,
+    );
+  }, 60_000);
+
   it("wakes the first mate and records Activity when a GitLab kind-name sign-in card completes sign-in", async () => {
     const feed: string[] = [];
     const unsubscribe = core.events.subscribe((channel, event) => {

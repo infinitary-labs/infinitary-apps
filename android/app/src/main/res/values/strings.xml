@@ -1274,6 +1274,7 @@
         <item quantity="other">%1$s has %2$s saved resets you can use now to refill its allowance.</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">Open the usage page on %1$s</string>
+    <string name="cardSettingsWindowFailed">Settings did not open in its own window. Press the button again.</string>
     <string name="cardSignInAgainNotNow">Not now</string>
     <string name="cardSinceSeenApproved">You approved an earlier version · %1$s</string>
     <string name="cardSinceSeenChose">You chose “%1$s” · %2$s</string>
@@ -1598,6 +1599,8 @@
     <string name="commandSettingsSecretsWords">secret, key, approval, recovery</string>
     <string name="commandSettingsUsage">Open Usage</string>
     <string name="commandSettingsUsageWords">tokens, models, cost, dollars</string>
+    <string name="commandSettingsWindow">Open Settings in its own window</string>
+    <string name="commandSettingsWindowWords">separate, new window, beside, detach, second</string>
     <string name="commandSizeLarger">Make everything larger</string>
     <string name="commandSizeReset">Return to the usual size</string>
     <string name="commandSizeSmaller">Make everything smaller</string>
@@ -4828,7 +4831,9 @@
     <string name="refuseRunbooksFolderOn">Your runbooks folder is on %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Secrets is not in this build</string>
     <string name="refuseSecretsTab">Secrets</string>
+    <string name="refuseSettingsHasAnEditInProgress">Save or cancel what you are editing first. Moving Settings would drop it.</string>
     <string name="refuseSettingsIsAlreadyOpen">Settings is already open</string>
+    <string name="refuseSettingsIsInItsOwnWindow">Settings is already in its own window</string>
     <string name="refuseSettingsIsOpen">Settings is open</string>
     <string name="refuseSettingsIsRecordingAKey">Settings is recording a key</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Settings is waiting for a dictation key</string>
@@ -6450,6 +6455,7 @@
     <string name="settingsLocalSeatModelLabel">Local model</string>
     <string name="settingsLocalSeatRun">Run your first mate on a local model</string>
     <string name="settingsLocalSeatSaveFailed">The local model setting could not be saved. Try again.</string>
+    <string name="settingsMainNotReached">The main window did not answer. Try again.</string>
     <string name="settingsMenuPaused">Paused</string>
     <string name="settingsModelsAutomaticChoice">Infinitary chooses a model for each task. Name one for a task, or pin models to try first.</string>
     <string name="settingsModelsDormantPins">These pins were off before the upgrade. Infinitary won’t try them unless you restore them. To let Infinitary choose where a project runs again, choose Automatic in Projects → Runs on.</string>
@@ -7939,6 +7945,7 @@
     <string name="shellTopBarCloseWindow">Close window</string>
     <string name="shellTopBarMaximize">Maximize</string>
     <string name="shellTopBarMinimize">Minimize</string>
+    <string name="shellTopBarOpenSettingsWindow">Open in its own window</string>
     <string name="shellTopBarRestore">Restore</string>
     <string name="shellTopBarSettings">Settings</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

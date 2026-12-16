@@ -1019,6 +1019,7 @@
 "cardSavedResetCrewWaits" = "Работа экипажа перейдёт на более слабую модель или будет ждать сброса лимита, если вы не используете сохранённый сброс.";
 "cardSavedResetCrewWaitsThere" = "Работа экипажа %1$@ перейдёт на более слабую модель или будет ждать сброса лимита, если вы не используете сохранённый сброс.";
 "cardSavedResetsOpenPage" = "Открыть страницу использования на %1$@";
+"cardSettingsWindowFailed" = "Настройки не открылись в отдельном окне. Нажмите кнопку ещё раз.";
 "cardSignInAgainNotNow" = "Не сейчас";
 "cardSinceSeenApproved" = "Вы одобрили более раннюю версию · %1$@";
 "cardSinceSeenChose" = "Вы выбрали «%1$@» · %2$@";
@@ -1327,6 +1328,8 @@
 "commandSettingsSecretsWords" = "секрет, ключ, одобрение, восстановление";
 "commandSettingsUsage" = "Открыть раздел «Использование»";
 "commandSettingsUsageWords" = "токены, модели, стоимость, доллары";
+"commandSettingsWindow" = "Открыть настройки в отдельном окне";
+"commandSettingsWindowWords" = "отдельное, новое окно, рядом, открепить, второе";
 "commandSizeLarger" = "Увеличить всё";
 "commandSizeReset" = "Вернуть обычный размер";
 "commandSizeSmaller" = "Уменьшить всё";
@@ -4101,7 +4104,9 @@
 "refuseRunbooksFolderOn" = "Папка ваших руководств находится на компьютере %1$@";
 "refuseSecretsIsNotInThisBuild" = "Раздела «Секреты» нет в этой сборке";
 "refuseSecretsTab" = "Секреты";
+"refuseSettingsHasAnEditInProgress" = "Сначала сохраните или отмените то, что вы редактируете. При переносе настроек это будет потеряно.";
 "refuseSettingsIsAlreadyOpen" = "Настройки уже открыты";
+"refuseSettingsIsInItsOwnWindow" = "Настройки уже открыты в отдельном окне";
 "refuseSettingsIsOpen" = "Настройки открыты";
 "refuseSettingsIsRecordingAKey" = "Настройки записывают сочетание клавиш";
 "refuseSettingsIsWaitingForADictationKey" = "Настройки ждут нажатия клавиши для диктовки";
@@ -5587,6 +5592,7 @@
 "settingsLocalSeatModelLabel" = "Локальная модель";
 "settingsLocalSeatRun" = "Запускать старпома на локальной модели";
 "settingsLocalSeatSaveFailed" = "Не удалось сохранить настройку локальной модели. Попробуйте снова.";
+"settingsMainNotReached" = "Главное окно не ответило. Попробуйте ещё раз.";
 "settingsMenuPaused" = "На паузе";
 "settingsModelsAutomaticChoice" = "Infinitary выбирает модель для каждой задачи. Укажите модель для задачи или закрепите модели, которые нужно пробовать первыми.";
 "settingsModelsDormantPins" = "Эти закрепления были выключены до обновления. Infinitary не будет их пробовать, пока вы их не восстановите. Чтобы Infinitary снова сам выбирал, где работает проект, выберите «Автоматически» в разделе «Проекты → Работает на».";
@@ -6940,6 +6946,7 @@
 "shellTopBarCloseWindow" = "Закрыть окно";
 "shellTopBarMaximize" = "Развернуть";
 "shellTopBarMinimize" = "Свернуть";
+"shellTopBarOpenSettingsWindow" = "Открыть в отдельном окне";
 "shellTopBarRestore" = "Восстановить";
 "shellTopBarSettings" = "Настройки";
 "shellTopBarWrapped" = "Wrapped %1$@";

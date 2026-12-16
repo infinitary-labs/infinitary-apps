@@ -21,6 +21,16 @@ Words such as inbox, theme or spending find the setting even where its name lack
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Settings open on General: the sections down the left, from General to Devices with Observe below them, and the Start at login, Show in dock, notification, Dictation, Your panels, Keep a closed task's working files, Purge task data and Reset Infinitary rows. A Find a setting field sits above the sections, and the Crew actions row sits below the notification row." width="1280" height="866" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Settings open on General: the sections down the left, from General to Devices with Observe below them, and the Start at login, Show in dock, notification, Dictation, Your panels, Keep a closed task's working files, Purge task data and Reset Infinitary rows. A Find a setting field sits above the sections, and the Crew actions row sits below the notification row." width="1280" height="866" />
 
+## Settings in its own window
+
+On a Mac, a Windows PC and a Linux computer, a card button that only shows you a place in Settings opens Settings in a second window at the section the card names, so the card stays up beside it and you can still answer it.
+Pressing such a button does not answer the card.
+A reply you type in the card, and a button that makes a change on it, such as allowing a site, still answer it.
+**Open in its own window** in the top bar of Settings, or **Open Settings in its own window** in command search, moves the section you have open into that window.
+Only one Settings window opens at a time: the gear, ⌘, (Ctrl+, on Linux and Windows) and every other way into Settings bring it forward.
+Escape (when no field or control is using it), ⌘W (Ctrl+W on Linux and Windows) or the close button closes it.
+A button in the window that leads to Home or a task shows the main window and leaves Settings open.
+
 ## The sections
 
 | Section | What it holds | More |

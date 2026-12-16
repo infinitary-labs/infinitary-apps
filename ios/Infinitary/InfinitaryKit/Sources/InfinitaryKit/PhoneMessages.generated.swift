@@ -1087,6 +1087,7 @@ public enum PhoneMessages {
     public static func `cardSavedResetCrewWaitsThere`(`where`: String) -> String { PhoneWords.format("cardSavedResetCrewWaitsThere", [`where`]) }
     public static func `cardSavedResetsNow`(`account`: String, `count`: Int) -> String { PhoneWords.format("cardSavedResetsNow", [`account`, `count`]) }
     public static func `cardSavedResetsOpenPage`(`site`: String) -> String { PhoneWords.format("cardSavedResetsOpenPage", [`site`]) }
+    public static func `cardSettingsWindowFailed`() -> String { PhoneWords.format("cardSettingsWindowFailed", []) }
     public static func `cardSignInAgainNotNow`() -> String { PhoneWords.format("cardSignInAgainNotNow", []) }
     public static func `cardSinceSeenApproved`(`when`: String) -> String { PhoneWords.format("cardSinceSeenApproved", [`when`]) }
     public static func `cardSinceSeenChose`(`button`: String, `when`: String) -> String { PhoneWords.format("cardSinceSeenChose", [`button`, `when`]) }
@@ -1399,6 +1400,8 @@ public enum PhoneMessages {
     public static func `commandSettingsSecretsWords`() -> String { PhoneWords.format("commandSettingsSecretsWords", []) }
     public static func `commandSettingsUsage`() -> String { PhoneWords.format("commandSettingsUsage", []) }
     public static func `commandSettingsUsageWords`() -> String { PhoneWords.format("commandSettingsUsageWords", []) }
+    public static func `commandSettingsWindow`() -> String { PhoneWords.format("commandSettingsWindow", []) }
+    public static func `commandSettingsWindowWords`() -> String { PhoneWords.format("commandSettingsWindowWords", []) }
     public static func `commandSizeLarger`() -> String { PhoneWords.format("commandSizeLarger", []) }
     public static func `commandSizeReset`() -> String { PhoneWords.format("commandSizeReset", []) }
     public static func `commandSizeSmaller`() -> String { PhoneWords.format("commandSizeSmaller", []) }
@@ -4287,7 +4290,9 @@ public enum PhoneMessages {
     public static func `refuseRunbooksFolderOn`(`computer`: String) -> String { PhoneWords.format("refuseRunbooksFolderOn", [`computer`]) }
     public static func `refuseSecretsIsNotInThisBuild`() -> String { PhoneWords.format("refuseSecretsIsNotInThisBuild", []) }
     public static func `refuseSecretsTab`() -> String { PhoneWords.format("refuseSecretsTab", []) }
+    public static func `refuseSettingsHasAnEditInProgress`() -> String { PhoneWords.format("refuseSettingsHasAnEditInProgress", []) }
     public static func `refuseSettingsIsAlreadyOpen`() -> String { PhoneWords.format("refuseSettingsIsAlreadyOpen", []) }
+    public static func `refuseSettingsIsInItsOwnWindow`() -> String { PhoneWords.format("refuseSettingsIsInItsOwnWindow", []) }
     public static func `refuseSettingsIsOpen`() -> String { PhoneWords.format("refuseSettingsIsOpen", []) }
     public static func `refuseSettingsIsRecordingAKey`() -> String { PhoneWords.format("refuseSettingsIsRecordingAKey", []) }
     public static func `refuseSettingsIsWaitingForADictationKey`() -> String { PhoneWords.format("refuseSettingsIsWaitingForADictationKey", []) }
@@ -5807,6 +5812,7 @@ public enum PhoneMessages {
     public static func `settingsLocalSeatModelLabel`() -> String { PhoneWords.format("settingsLocalSeatModelLabel", []) }
     public static func `settingsLocalSeatRun`() -> String { PhoneWords.format("settingsLocalSeatRun", []) }
     public static func `settingsLocalSeatSaveFailed`() -> String { PhoneWords.format("settingsLocalSeatSaveFailed", []) }
+    public static func `settingsMainNotReached`() -> String { PhoneWords.format("settingsMainNotReached", []) }
     public static func `settingsMenuPaused`() -> String { PhoneWords.format("settingsMenuPaused", []) }
     public static func `settingsModelsAutomaticChoice`() -> String { PhoneWords.format("settingsModelsAutomaticChoice", []) }
     public static func `settingsModelsDormantPins`() -> String { PhoneWords.format("settingsModelsDormantPins", []) }
@@ -7194,6 +7200,7 @@ public enum PhoneMessages {
     public static func `shellTopBarCloseWindow`() -> String { PhoneWords.format("shellTopBarCloseWindow", []) }
     public static func `shellTopBarMaximize`() -> String { PhoneWords.format("shellTopBarMaximize", []) }
     public static func `shellTopBarMinimize`() -> String { PhoneWords.format("shellTopBarMinimize", []) }
+    public static func `shellTopBarOpenSettingsWindow`() -> String { PhoneWords.format("shellTopBarOpenSettingsWindow", []) }
     public static func `shellTopBarRestore`() -> String { PhoneWords.format("shellTopBarRestore", []) }
     public static func `shellTopBarSettings`() -> String { PhoneWords.format("shellTopBarSettings", []) }
     public static func `shellTopBarWrapped`(`year`: String) -> String { PhoneWords.format("shellTopBarWrapped", [`year`]) }
@@ -8801,6 +8808,7 @@ extension PhoneWords {
         "cardSavedResetCrewWaitsThere": ["where"],
         "cardSavedResetsNow": ["account", "count"],
         "cardSavedResetsOpenPage": ["site"],
+        "cardSettingsWindowFailed": [],
         "cardSignInAgainNotNow": [],
         "cardSinceSeenApproved": ["when"],
         "cardSinceSeenChose": ["button", "when"],
@@ -9113,6 +9121,8 @@ extension PhoneWords {
         "commandSettingsSecretsWords": [],
         "commandSettingsUsage": [],
         "commandSettingsUsageWords": [],
+        "commandSettingsWindow": [],
+        "commandSettingsWindowWords": [],
         "commandSizeLarger": [],
         "commandSizeReset": [],
         "commandSizeSmaller": [],
@@ -12001,7 +12011,9 @@ extension PhoneWords {
         "refuseRunbooksFolderOn": ["computer"],
         "refuseSecretsIsNotInThisBuild": [],
         "refuseSecretsTab": [],
+        "refuseSettingsHasAnEditInProgress": [],
         "refuseSettingsIsAlreadyOpen": [],
+        "refuseSettingsIsInItsOwnWindow": [],
         "refuseSettingsIsOpen": [],
         "refuseSettingsIsRecordingAKey": [],
         "refuseSettingsIsWaitingForADictationKey": [],
@@ -13521,6 +13533,7 @@ extension PhoneWords {
         "settingsLocalSeatModelLabel": [],
         "settingsLocalSeatRun": [],
         "settingsLocalSeatSaveFailed": [],
+        "settingsMainNotReached": [],
         "settingsMenuPaused": [],
         "settingsModelsAutomaticChoice": [],
         "settingsModelsDormantPins": [],
@@ -14908,6 +14921,7 @@ extension PhoneWords {
         "shellTopBarCloseWindow": [],
         "shellTopBarMaximize": [],
         "shellTopBarMinimize": [],
+        "shellTopBarOpenSettingsWindow": [],
         "shellTopBarRestore": [],
         "shellTopBarSettings": [],
         "shellTopBarWrapped": ["year"],

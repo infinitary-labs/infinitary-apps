@@ -416,6 +416,7 @@ test("a second Mac joins at its first launch, controls this Firstmate, rides out
       await showCard(page, INVITE_CARD);
       const card = shownCard(page, INVITE_CARD);
       await card.getByRole("button", { name: "Make a link", exact: true }).click();
+      // Making a link is a choice made on arrival: it answers its card and draws Devices here.
       await expect(page.locator("[data-devices]")).toBeVisible();
       await expect(page.locator('[data-panel-state="open"] [data-device-link]')).toContainText(
         PAIRING_LINK_PREFIX,

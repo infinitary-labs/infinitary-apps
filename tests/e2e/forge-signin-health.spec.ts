@@ -58,6 +58,7 @@ import {
 } from "./scenarios/githubChange";
 import { mergeWriteGuard } from "./scenarios/mergeWriteGuard";
 import { unsafeDataReader } from "./scenarios/unsafeDataReader";
+import { closeSettingsWindow, settingsWindowOf } from "./settingsWindow";
 import { expectNoCard, factsStrip, noteDone, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
@@ -180,15 +181,15 @@ test("when GitHub stops accepting the sign-in: one card, gone once signed in aga
   await refuse();
   await expect(card).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Sign in again", exact: true }).click();
-  await expect(codeOf(page)).toHaveText(STUB_USER_CODE, { timeout: 15_000 });
+  const settings = await settingsWindowOf(launched.app);
+  // The window starts nothing: the person starts the sign-in on the row.
+  const settingsRow = settings.locator('[data-forge-row="github.com"]');
+  await settingsRow.getByRole("button", { name: "Sign in again" }).click();
+  await expect(codeOf(settings)).toHaveText(STUB_USER_CODE, { timeout: 15_000 });
   github.acceptSignIn();
   github.device.approve();
-  await expect(page.locator('[data-forge-row="github.com"]')).toHaveAttribute(
-    "data-forge-state",
-    "ok",
-    { timeout: 15_000 },
-  );
-  await page.keyboard.press("Escape");
+  await expect(settingsRow).toHaveAttribute("data-forge-state", "ok", { timeout: 15_000 });
+  await closeSettingsWindow(launched.app, settings);
   await expectNoCard(page, SIGN_IN_AGAIN);
 
   expect(healthLines().slice(logged)).toEqual([

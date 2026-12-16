@@ -1,6 +1,7 @@
 import type { ThisMac } from "@shared/devices";
 import type { SettingsShow } from "@shared/showActions";
 import { showsSection } from "../../devices/viewWords";
+import type { SettingsPlace } from "../../settings/settingsArrival";
 import { landingOf } from "../../settings/settingsLanding";
 import { pluginHost } from "../host";
 
@@ -39,9 +40,12 @@ export function beginPointing(): () => boolean {
   return () => mine === latestPointing;
 }
 
-export function settingsPlaceState(place: SettingsShow) {
+/**
+ * The same place as an arrival, for `showSettings`: the open Settings window takes it and comes
+ * forward, or this page draws it. An item the pointing does not name clears the last one.
+ */
+export function settingsPlaceArrival(place: SettingsShow): SettingsPlace {
   return {
-    view: "settings" as const,
     settingsSection: place.section,
     settingsItem: place.item === undefined ? null : { section: place.section, item: place.item },
     settingsLanding: landingOf(place.section, place.item).settingsLanding ?? null,

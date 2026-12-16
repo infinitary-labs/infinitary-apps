@@ -13,7 +13,7 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { ACTIONS } from "../../src/shared/actions";
 import { INBOX_WORDS } from "../../src/shared/integrations";
 import { KEPT_ITEM_PREFIX } from "../../src/shared/keptJobs";
-import { SECRETS_AREAS } from "../../src/shared/secrets";
+import { SECRETS_AREAS, SECRETS_WORDS } from "../../src/shared/secrets";
 import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
 import { panelBody } from "./frames";
@@ -28,9 +28,10 @@ import {
   ASKED_WITHOUT_EVIDENCE_MARKER,
   askedWithoutEvidence,
 } from "./scenarios/askedWithoutEvidence";
-import { launchSecrets } from "./secretsHarness";
+import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
-import { expectNoCard, shownCard } from "./stack";
+import { settingsWindowCount, settingsWindowOf, trackSettingsOpens } from "./settingsWindow";
+import { expectNoCard, showCard, shownCard } from "./stack";
 import { focusOn, pressKey, pressKeyTakingFrame } from "./windowKeys";
 
 /**
@@ -104,6 +105,10 @@ const INBOX_ASK = {
   place: "Settings › Integrations › Infinitary command",
 };
 
+/** A second crewmate card, at Keyboard, whose section-only press follows a pointing at a row that section does not draw here. */
+/** How long the page waits before it says a pointed-at row is not drawn, in the one step that holds it back. */
+const KEYBOARD_ASK = { title: "Look at the keyboard preset", label: "Open keyboard settings" };
+
 function seedInboxAsk(userDataDir: string): void {
   const db = openDatabase(userDataDir);
   seedTask(new TaskService({ db, strict: true }), {
@@ -131,6 +136,26 @@ function seedInboxAsk(userDataDir: string): void {
       { id: "not-now", label: "Not now", declines: true },
     ],
   });
+  new CardStore(db).upsert({
+    id: "card-keyboard-ask",
+    taskId: "inbox-ask",
+    author: "crewmate",
+    priority: 30,
+    title: KEYBOARD_ASK.title,
+    meta: "crewmate 1",
+    body: "<p>Take a look at the keyboard preset when you can.</p>",
+    status: "ready",
+    createdAt: Date.now() + 1,
+    actions: [
+      {
+        id: "open",
+        label: KEYBOARD_ASK.label,
+        default: true,
+        effect: { kind: "open", target: "settings", section: "keyboard" },
+      },
+      { id: "not-now", label: "Not now", declines: true },
+    ],
+  });
   db.close();
 }
 
@@ -141,23 +166,196 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
   const launched = await launchSecrets({ userDataDir });
   try {
     const { page } = launched;
-    const inbox = () => settingsSection(page, "integrations").locator('[data-setting="inbox"]');
-
-    await test.step("#385: a crewmate's card names the Infinitary command's place, then lands on its switch, marked and still off", async () => {
+    await test.step("#385: a crewmate's card names the Infinitary command's place and opens the window at its section only, with the switch unmarked, unfocused and still off", async () => {
       const card = shownCard(page, INBOX_ASK.title);
       const open = card.getByRole("button", { name: INBOX_ASK.label, exact: true });
       await focusOn(open);
       await expect(page.locator("[data-icon-label]")).toContainText(INBOX_ASK.place);
       await expect(open).toHaveAttribute("aria-description", INBOX_ASK.place);
       await pressKey(open, "Enter");
-      const toggle = inbox().getByRole("switch", { name: INBOX_WORDS.toggle });
-      await expect(toggle).toBeFocused();
-      await expect(inbox()).toHaveAttribute("data-setting-landed", "on");
+      // The card's Settings button opens the window at the section only and leaves the card up:
+      // the row is left alone (the captain's narrow-arrival decision), where a pointing reaches it.
+      const settings = await settingsWindowOf(launched.app);
+      await expect(card).toBeVisible();
+      const row = settingsSection(settings, "integrations").locator('[data-setting="inbox"]');
+      const toggle = row.getByRole("switch", { name: INBOX_WORDS.toggle });
+      await expect(toggle).toBeVisible();
       await expect(toggle).not.toBeChecked();
-      await leaveSettings(page);
+      await expect(toggle).not.toBeFocused();
+      await expect(row).not.toHaveAttribute("data-setting-landed", "on");
+
+      // A pointing's row waits for a control that is not enabled yet; a later card press at the
+      // same section ends that wait, so the control enabling afterwards takes no focus. Each press
+      // is waited on until the host answered it and the page drew its own delivery.
+      const opens = await trackSettingsOpens(launched.app, settings);
+      await toggle.evaluate((control) => control.setAttribute("disabled", ""));
+      await ask(page, "show-settings", { section: "integrations", item: "inbox" });
+      await opens.settled(1);
+      await expect(row).toHaveAttribute("data-setting-landed", "on");
+      await showCard(page, INBOX_ASK.title);
+      await pressKey(open, "Enter");
+      await opens.settled(2);
+      await toggle.evaluate((control) => {
+        control.removeAttribute("disabled");
+        return new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        );
+      });
+      await expect(toggle).not.toBeFocused();
+
+      // A pointing at a row Keyboard does not draw here queues the callback that says so; a card
+      // press at Keyboard ends that wait. The callbacks are held, not run, so the check sees the
+      // pointing queue its own and then releases it after the press: the line must not appear.
+      await settings.evaluate(() => {
+        const held: Array<() => void> = [];
+        const original = window.setTimeout.bind(window);
+        (window as unknown as { __heldLandingTimers: Array<() => void> }).__heldLandingTimers =
+          held;
+        window.setTimeout = ((handler: TimerHandler, ms?: number, ...args: unknown[]) => {
+          if (ms !== 1000 || typeof handler !== "function") return original(handler, ms, ...args);
+          held.push(handler as () => void);
+          return original(() => {}, 2 ** 30);
+        }) as typeof window.setTimeout;
+      });
+      const heldTimers = () =>
+        settings.evaluate(
+          () =>
+            (window as unknown as { __heldLandingTimers: Array<() => void> }).__heldLandingTimers
+              .length,
+        );
+      const release = (from: number) =>
+        settings.evaluate((start) => {
+          const held = (window as unknown as { __heldLandingTimers: Array<() => void> })
+            .__heldLandingTimers;
+          for (const run of held.slice(start)) run();
+          return new Promise<void>((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done())),
+          );
+        }, from);
+      // Positive control: with nothing replacing it, the held work of this very pointing says the
+      // row is missing, so what is held below is that pointing's own callback.
+      const controlFrom = await heldTimers();
+      await ask(page, "show-settings", { section: "keyboard", item: "keyboard-prefix" });
+      await opens.settled(3);
+      await expect.poll(heldTimers).toBeGreaterThan(controlFrom);
+      await release(controlFrom);
+      await expect(settings.locator("[data-setting-missing]")).toHaveCount(1);
+
+      const heldBefore = await heldTimers();
+      await ask(page, "show-settings", { section: "keyboard", item: "keyboard-prefix" });
+      await opens.settled(4);
+      await expect.poll(heldTimers).toBeGreaterThan(heldBefore);
+      await showCard(page, KEYBOARD_ASK.title);
+      await pressKey(
+        shownCard(page, KEYBOARD_ASK.title).getByRole("button", {
+          name: KEYBOARD_ASK.label,
+          exact: true,
+        }),
+        "Enter",
+      );
+      await opens.settled(5);
+      await release(heldBefore);
+      await expect(settings.locator("[data-setting-missing]")).toHaveCount(0);
+
+      // An open with no place named (the gear's) is a newer arrival too: it ends the wait of a
+      // pointing's row, so the control that enables afterwards takes no focus.
+      await ask(page, "show-settings", { section: "integrations", item: "inbox" });
+      await opens.settled(6);
+      await expect(toggle).toBeVisible();
+      await toggle.evaluate((control) => control.setAttribute("disabled", ""));
+      await ask(page, "show-settings", { section: "integrations", item: "inbox" });
+      await opens.settled(7);
+      await expect(row).toHaveAttribute("data-setting-landed", "on");
+      await page.evaluate(() => window.infinitary.settingsWindow.open({}));
+      await opens.settled(8);
+      await toggle.evaluate((control) => {
+        control.removeAttribute("disabled");
+        return new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        );
+      });
+      await expect(toggle).not.toBeFocused();
+
+      // Closing the window while a pointing's receipt is still in flight is the person's choice:
+      // the pointing is not drawn in the main window afterwards.
+      await opens.holdReceipts(true);
+      const inFlight = (await opens.host()).opens.length;
+      await ask(page, "show-settings", { section: "integrations", item: "inbox" });
+      await expect.poll(async () => (await opens.host()).opens.length).toBe(inFlight + 1);
+      await leaveSettings(settings);
+      await expect
+        .poll(async () => {
+          const slot = (await opens.host()).opens[inFlight];
+          return slot?.settled === true && slot.error !== undefined;
+        })
+        .toBe(true);
+      await page.evaluate(
+        () =>
+          new Promise<void>((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done())),
+          ),
+      );
+      await expect(page.locator("[data-settings-column]")).toHaveCount(0);
+
+      // The same close before the window's first receipt: a card's press opens a fresh window,
+      // the person closes it before it answers, and the card neither draws Settings in the main
+      // window nor writes an error on its own line.
+      const first = (await opens.host()).opens.length;
+      await showCard(page, INBOX_ASK.title);
+      await pressKey(
+        shownCard(page, INBOX_ASK.title).getByRole("button", {
+          name: INBOX_ASK.label,
+          exact: true,
+        }),
+        "Enter",
+      );
+      await expect.poll(async () => (await opens.host()).opens.length).toBe(first + 1);
+      await leaveSettings(await settingsWindowOf(launched.app));
+      await expect
+        .poll(async () => {
+          const slot = (await opens.host()).opens[first];
+          return slot?.settled === true && slot.error !== undefined;
+        })
+        .toBe(true);
+      // The card has finished its press (its button is usable again) before its error line is judged.
+      const inboxButton = shownCard(page, INBOX_ASK.title).getByRole("button", {
+        name: INBOX_ASK.label,
+        exact: true,
+      });
+      await expect(inboxButton).toBeEnabled();
+      await page.evaluate(
+        () =>
+          new Promise<void>((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done())),
+          ),
+      );
+      await expect(page.locator("[data-settings-column]")).toHaveCount(0);
+      await expect(
+        shownCard(page, INBOX_ASK.title).getByText(m.cardSettingsWindowFailed()),
+      ).toHaveCount(0);
+
+      // Contrast: the same press whose window starts over (a reload) before it answers is a real
+      // failure, and the card says so on its own error line.
+      const reloaded = (await opens.host()).opens.length;
+      await pressKey(inboxButton, "Enter");
+      await expect.poll(async () => (await opens.host()).opens.length).toBe(reloaded + 1);
+      const fresh = await settingsWindowOf(launched.app);
+      // The open is still waiting for its receipt when the page starts over, and it ends because of
+      // that (not at its own deadline): the host's answer names the page starting over.
+      expect((await opens.host()).opens[reloaded]?.settled).toBe(false);
+      await fresh.reload();
+      await expect
+        .poll(async () => (await opens.host()).opens[reloaded]?.error ?? "", { timeout: 15_000 })
+        .toContain("started over before it drew");
+      await expect(
+        shownCard(page, INBOX_ASK.title).getByText(m.cardSettingsWindowFailed()),
+      ).toBeVisible({ timeout: 30_000 });
+      await expect(inboxButton).toBeEnabled();
+      await opens.holdReceipts(false);
+      await leaveSettings(await settingsWindowOf(launched.app));
     });
 
-    await test.step("INF-5348: the Inbox card focuses the Infinitary command's switch, with no key form or sign-in", async () => {
+    await test.step("INF-5348: the Inbox card opens Integrations beside the Infinitary command's switch, with no key form or sign-in", async () => {
       await ask(page, "integration-add", { kind: "inbox" });
       const offer = offeredCard(
         "integration-add",
@@ -166,18 +364,21 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       );
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      const integrations = settingsSection(page, "integrations");
+      // The card's Settings button opens the Settings window and leaves the card where it is.
+      const settings = await settingsWindowOf(launched.app);
+      await expect(card).toBeVisible();
+      const integrations = settingsSection(settings, "integrations");
       const toggle = integrations
         .locator("[data-inbox-section]")
         .getByRole("switch", { name: INBOX_WORDS.toggle });
-      await expect(toggle).toBeFocused();
-      await expect(inbox()).toHaveAttribute("data-setting-landed", "on");
+      // The window opens Integrations only and focuses nothing: the switch is there to be used.
+      await expect(toggle).toBeVisible();
       // Turning it on stays the captain's own switch.
       await expect(toggle).not.toBeChecked();
       await expect(
-        page.locator("[data-forge-key-form], [data-code-step], [data-sign-in-there]"),
+        settings.locator("[data-forge-key-form], [data-code-step], [data-sign-in-there]"),
       ).toHaveCount(0);
-      await leaveSettings(page);
+      await leaveSettings(settings);
     });
 
     const pageName = SECRETS_AREAS[2].value;
@@ -194,9 +395,11 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
     };
 
     await test.step("show-settings lands on the Infinitary command's switch by its row", async () => {
+      // No Settings window is open, so the pointing draws Settings in place with its row.
       await ask(page, "show-settings", { section: "integrations", item: "inbox" });
-      await expect(inbox().getByRole("switch", { name: INBOX_WORDS.toggle })).toBeFocused();
-      await expect(inbox()).toHaveAttribute("data-setting-landed", "on");
+      const row = settingsSection(page, "integrations").locator('[data-setting="inbox"]');
+      await expect(row.getByRole("switch", { name: INBOX_WORDS.toggle })).toBeFocused();
+      await expect(row).toHaveAttribute("data-setting-landed", "on");
       await leaveSettings(page);
     });
 
@@ -205,8 +408,18 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       const offer = offeredCard("secrets-page", { page: pageName }, null);
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      await onlyOpen(pageName);
-      await leaveSettings(page);
+      const settings = await settingsWindowOf(launched.app);
+      await expect(card).toBeVisible();
+      // The window opens Secrets only and opens no page: the person opens the page there.
+      const secrets = settingsSection(settings, "secrets");
+      await expect(secrets).toBeVisible();
+      await expect(
+        secrets.getByRole("button", { name: SECRETS_WORDS.management, exact: true }),
+      ).toBeVisible();
+      await expect(secrets.locator("[data-secrets-management-back]")).toHaveCount(0);
+      await expect(secrets.locator("details[data-secrets-area][open]")).toHaveCount(0);
+      await secretsArea(settings, pageName);
+      await leaveSettings(settings);
     });
 
     await test.step("a panel's point.openSettings opens another Secrets page by name", async () => {
@@ -216,6 +429,80 @@ test("the Inbox and Secrets cards and a panel's call open their own place in Set
       await onlyOpen(other);
       await leaveSettings(page);
     });
+  } finally {
+    await launched.close();
+  }
+});
+
+// Intent: the captain's narrow-arrival decision (INA-121): a card's press opens the section alone,
+// so a row an earlier pointing named and the Secrets list had not yet drawn is not opened, focused
+// or ringed once a section-only open has replaced it.
+// Data: the hermetic launcher's disposable Secrets custody and one invented token added through the
+// core; the actual view response is held, then released.
+// Completion: the row is drawn, closed and unfocused after the release.
+test("a Secrets row a pointing named before the list was read stays closed after a section-only open", async () => {
+  const userDataDir = scratchDir("handover-secrets-row-");
+  seedPersonalWorkspace(userDataDir, POINTER_FIXTURE, POINTER);
+  const launched = await launchSecrets({ userDataDir });
+  try {
+    const { app, page } = launched;
+    const label = "Staging deploy token";
+    await app.evaluate(async (_electron, name) => {
+      await (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.put({
+        label: name,
+        value: "ghp_invented0PendingRow7Q2xV9mK4tR8wL1nB6cZ3",
+        expectedVersion: 0,
+        expectedRevision: null,
+        environment: "",
+      });
+    }, label);
+    await page.evaluate(() =>
+      window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
+    );
+    const settings = await settingsWindowOf(app);
+    const opens = await trackSettingsOpens(app, settings);
+    // The list's read is held, so a pointing's row waits for it.
+    await app.evaluate(() => {
+      const fixture = (globalThis as SecretsJourneyGlobal).secretsJourney;
+      const secrets = fixture.core.services.secrets;
+      const read = secrets.view.bind(secrets);
+      const pending = new Promise<void>((resolve) => {
+        fixture.finishViewRead = () => {
+          secrets.view = read;
+          resolve();
+        };
+      });
+      secrets.view = async () => {
+        await pending;
+        return read();
+      };
+    });
+    try {
+      await pointAt(page, "secrets", `secret:${label.toLowerCase()}`, false);
+      await opens.settled(1);
+      await expect(settingsSection(settings, "secrets").getByRole("status")).toBeVisible();
+      // A section-only open replaces the pointing before the list is read.
+      await page.evaluate(() =>
+        window.infinitary.settingsWindow.open({ settingsSection: "secrets" }),
+      );
+      await opens.settled(2);
+    } finally {
+      await app.evaluate(() =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.finishViewRead?.(),
+      );
+    }
+    const row = settingsSection(settings, "secrets").locator("li[data-secret-row]", {
+      hasText: label,
+    });
+    await expect(row).toBeVisible();
+    await settings.evaluate(
+      () =>
+        new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        ),
+    );
+    await expect(row.locator(":scope > details")).not.toHaveAttribute("open", "");
+    await expect(row.locator(":scope > details > summary")).not.toBeFocused();
   } finally {
     await launched.close();
   }
@@ -280,6 +567,8 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
         await ask(page, "device-invite", { how: "phone" });
         card = await handoverCard(page, offer);
         await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
+        // The phone's invitation is made on arrival, so this button is a choice: it answers its
+        // card and draws Settings here with the work.
         // The card follows + A phone's rule, so a first phone gets the app
         // before any link exists.
         const getApp = page.locator('[data-panel-state="app"]');
@@ -309,15 +598,17 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
       await ask(page, "kept-job-forget", { id });
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      const row = settingsSection(page, "automation").locator(`[data-kept-job="${id}"]`);
-      // It arrives on the row's Check, the first of its own buttons, with Forget beside it.
-      await expect(row.locator("[data-kept-check]")).toBeFocused();
+      const settingsPage = await settingsWindowOf(launched.app);
+      const row = settingsSection(settingsPage, "automation").locator(`[data-kept-job="${id}"]`);
+      // The window opens Automation and focuses no button: the row's Forget is there for the person.
+      await expect(card).toBeVisible();
+      await expect(row.locator("[data-kept-check]")).toBeVisible();
       await expect(row.locator("[data-kept-forget]")).toBeVisible();
       // Still kept: the card only opened the row. A reader of its own sees
       // what the app wrote, since a `KeptJobs` answers from memory once read.
       expect(new KeptJobs(keptFile).list().map((job) => job.label)).toEqual(["Weekly photo sync"]);
       expect(offer.arrival).toEqual({ section: "automation", item: `${KEPT_ITEM_PREFIX}${id}` });
-      await leaveSettings(page);
+      await leaveSettings(settingsPage);
     });
 
     const { repo } = await page.evaluate(() =>
@@ -338,6 +629,35 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
       await expect(settingsSection(page, "projects")).toBeVisible();
       await expect(projectSettings(page, repo.id)).toHaveCount(0);
       await leaveSettings(page);
+    });
+
+    await test.step("with Settings already in its window, the first mate's show-settings and a panel's call arrive there and the main window draws none", async () => {
+      const id = "task-9-s1";
+      const current = await page.evaluate(() => window.infinitary.automation.kept());
+      const offer = offeredCard("kept-job-forget", { id }, current);
+      await ask(page, "kept-job-forget", { id });
+      const card = await handoverCard(page, offer);
+      await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
+      const detached = await settingsWindowOf(launched.app);
+      await expect(settingsSection(detached, "automation")).toBeVisible();
+      const opens = await trackSettingsOpens(launched.app, detached);
+
+      await ask(page, "show-settings", { section: "devices", item: phone.deviceId });
+      // A pointing carries its row to the open window: the computer's row is there.
+      await expect(settingsSection(detached, "devices")).toBeVisible();
+      await expect(detached.locator(`[data-device-row="${phone.deviceId}"]`)).toBeVisible();
+      await opens.settled(1);
+      await expect(settings).toHaveCount(0);
+
+      // The panel's key press reaches the window at once, so the main page keeps its frame.
+      await pointAt(page, "projects", "HAR", false);
+      await expect(projectSettings(detached, repo.id)).toBeVisible();
+      // The window closes only after both pointings were answered and drawn there, so closing is
+      // not what settles them.
+      await opens.settled(2);
+      await expect(settings).toHaveCount(0);
+      expect(await settingsWindowCount(launched.app)).toBe(1);
+      await leaveSettings(detached);
     });
 
     await test.step("a section this window does not offer opens nothing, from a panel or the first mate", async () => {
@@ -415,13 +735,14 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
       await ask(page, "keep-home", {});
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      const question = settingsSection(page, "devices").locator("[data-keep-home]");
+      const settingsPage = await settingsWindowOf(launched.app);
+      const question = settingsSection(settingsPage, "devices").locator("[data-keep-home]");
       await expect(question).toBeVisible();
       // Keeping one stays the captain's own button: both still answer.
       expect(
         (await page.evaluate(() => window.infinitary.devices.standby.list())).twoHomes,
       ).toEqual(current.twoHomes);
-      await leaveSettings(page);
+      await leaveSettings(settingsPage);
     });
   } finally {
     await launched.close();

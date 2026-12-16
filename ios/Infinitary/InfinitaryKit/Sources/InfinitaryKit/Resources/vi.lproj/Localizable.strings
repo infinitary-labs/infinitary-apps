@@ -1019,6 +1019,7 @@
 "cardSavedResetCrewWaits" = "Công việc của thủy thủ đoàn sẽ chuyển sang mô hình yếu hơn hoặc chờ đến khi hạn mức đặt lại, trừ khi bạn dùng một lượt đặt lại đã lưu.";
 "cardSavedResetCrewWaitsThere" = "Công việc của thủy thủ đoàn %1$@ sẽ chuyển sang mô hình yếu hơn hoặc chờ đến khi hạn mức đặt lại, trừ khi bạn dùng một lượt đặt lại đã lưu.";
 "cardSavedResetsOpenPage" = "Mở trang sử dụng trên %1$@";
+"cardSettingsWindowFailed" = "Cài đặt không mở được trong cửa sổ riêng. Hãy bấm nút lại.";
 "cardSignInAgainNotNow" = "Để sau";
 "cardSinceSeenApproved" = "Bạn đã duyệt một phiên bản trước · %1$@";
 "cardSinceSeenChose" = "Bạn đã chọn “%1$@” · %2$@";
@@ -1327,6 +1328,8 @@
 "commandSettingsSecretsWords" = "bí mật, khóa, duyệt, khôi phục";
 "commandSettingsUsage" = "Mở Sử dụng";
 "commandSettingsUsageWords" = "token, mô hình, chi phí, đô la";
+"commandSettingsWindow" = "Mở Cài đặt trong cửa sổ riêng";
+"commandSettingsWindowWords" = "riêng, cửa sổ mới, bên cạnh, tách, thứ hai";
 "commandSizeLarger" = "Phóng to mọi thứ";
 "commandSizeReset" = "Trở về kích cỡ bình thường";
 "commandSizeSmaller" = "Thu nhỏ mọi thứ";
@@ -4101,7 +4104,9 @@
 "refuseRunbooksFolderOn" = "Thư mục quy trình của bạn nằm trên %1$@";
 "refuseSecretsIsNotInThisBuild" = "Bí mật không có trong bản dựng này";
 "refuseSecretsTab" = "Bí mật";
+"refuseSettingsHasAnEditInProgress" = "Hãy lưu hoặc hủy phần bạn đang sửa trước. Chuyển Cài đặt sẽ làm mất phần đó.";
 "refuseSettingsIsAlreadyOpen" = "Cài đặt đã mở rồi";
+"refuseSettingsIsInItsOwnWindow" = "Cài đặt đã ở trong cửa sổ riêng";
 "refuseSettingsIsOpen" = "Cài đặt đang mở";
 "refuseSettingsIsRecordingAKey" = "Cài đặt đang ghi nhận một phím";
 "refuseSettingsIsWaitingForADictationKey" = "Cài đặt đang chờ phím đọc chính tả";
@@ -5587,6 +5592,7 @@
 "settingsLocalSeatModelLabel" = "Mô hình cục bộ";
 "settingsLocalSeatRun" = "Chạy thuyền phó trên mô hình cục bộ";
 "settingsLocalSeatSaveFailed" = "Không thể lưu cài đặt mô hình cục bộ. Hãy thử lại.";
+"settingsMainNotReached" = "Cửa sổ chính không phản hồi. Hãy thử lại.";
 "settingsMenuPaused" = "Đang tạm dừng";
 "settingsModelsAutomaticChoice" = "Infinitary tự chọn mô hình cho từng tác vụ. Bạn có thể chỉ định một mô hình cho tác vụ, hoặc ghim các mô hình để thử trước.";
 "settingsModelsDormantPins" = "Các mục ghim này đã tắt trước khi nâng cấp. Infinitary sẽ không thử chúng trừ khi bạn khôi phục. Để Infinitary tự chọn lại nơi chạy dự án, hãy chọn Tự động trong Dự án → Chạy trên.";
@@ -6940,6 +6946,7 @@
 "shellTopBarCloseWindow" = "Đóng cửa sổ";
 "shellTopBarMaximize" = "Phóng to";
 "shellTopBarMinimize" = "Thu nhỏ";
+"shellTopBarOpenSettingsWindow" = "Mở trong cửa sổ riêng";
 "shellTopBarRestore" = "Khôi phục";
 "shellTopBarSettings" = "Cài đặt";
 "shellTopBarWrapped" = "Wrapped %1$@";

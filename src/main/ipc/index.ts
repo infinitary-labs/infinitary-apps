@@ -53,6 +53,7 @@ import { noticedCard, takeNotifiedCard } from "../notifiedCard";
 import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
+import type { SettingsWindowHost } from "../settingsWindow";
 import type { Shell } from "../shell";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
 import { controlWindow, windowState } from "../windowControls";
@@ -98,6 +99,8 @@ export type IpcOptions = {
   keyReminders: KeyReminderStore;
   /** The card overlay's switch, key and panel (docs/card-overlay.md). */
   cardOverlay: CardOverlayHost;
+  /** Settings in a window of its own (docs/settings-window.md). */
+  settingsWindow: SettingsWindowHost;
   host: HostCapabilities;
   frameMounts: FrameMountRegistry;
   /** The file viewer's open views (`../frames/fileViews`). */
@@ -117,6 +120,7 @@ export function registerIpc(options: IpcOptions): void {
     shell,
     keyReminders,
     cardOverlay,
+    settingsWindow,
     host,
     frameMounts,
     fileViews,
@@ -276,6 +280,42 @@ export function registerIpc(options: IpcOptions): void {
     cardOverlay.drafts.lent(event.sender, lent);
     return { ok: true as const };
   });
+  handleInvoke("inf:settings-window:open", rendererSource, (_event, arrival) =>
+    settingsWindow.open(arrival),
+  );
+  handleInvoke("inf:settings-window:applied", rendererSource, (event, delivery, how) => {
+    settingsWindow.applied(event.sender, delivery, how);
+    return { ok: true as const };
+  });
+  handleInvoke("inf:settings-window:close", rendererSource, (event, why) => {
+    settingsWindow.close(event.sender, why);
+    return { ok: true as const };
+  });
+  handleInvoke("inf:settings-window:show-main", rendererSource, async (_event, destination) => {
+    const outcome = await settingsWindow.showMain(destination);
+    return { ok: true as const, ...(outcome ? { outcome } : {}) };
+  });
+  handleInvoke("inf:settings-window:foreground", rendererSource, () => {
+    settingsWindow.foregroundMain();
+    return { ok: true as const };
+  });
+  handleInvoke("inf:settings-window:accepted", rendererSource, (event, reply) => {
+    return {
+      ok: true as const,
+      claimed: settingsWindow.accepted(event.sender, event.senderFrame, reply),
+    };
+  });
+  handleInvoke("inf:settings-window:listening", rendererSource, (event) => {
+    settingsWindow.listening(event.sender, event.senderFrame);
+    return { ok: true as const };
+  });
+  handleInvoke("inf:settings-window:done", rendererSource, (event, reply, outcome) => {
+    settingsWindow.drafted(event.sender, event.senderFrame, reply, outcome);
+    return { ok: true as const };
+  });
+  handleInvoke("inf:settings-window:state", rendererSource, (event) =>
+    settingsWindow.take(event.sender),
+  );
   handleInvoke("inf:overlay:ready", rendererSource, (event, { cards }) => {
     const panel = cardOverlay.panelOf(event.sender);
     if (panel) cardOverlay.controller.ready(panel, cards);

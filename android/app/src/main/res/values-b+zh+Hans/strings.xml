@@ -1211,6 +1211,7 @@
         <item quantity="other">%1$s 有 %2$s 次已保存的重置可以立即使用，用来恢复额度。</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">在 %1$s 打开用量页面</string>
+    <string name="cardSettingsWindowFailed">设置没能在单独的窗口中打开。请再点一次按钮。</string>
     <string name="cardSignInAgainNotNow">暂不</string>
     <string name="cardSinceSeenApproved">你批准了较早的版本 · %1$s</string>
     <string name="cardSinceSeenChose">你选择了“%1$s” · %2$s</string>
@@ -1531,6 +1532,8 @@
     <string name="commandSettingsSecretsWords">机密, 密钥, 批准, 恢复</string>
     <string name="commandSettingsUsage">打开用量</string>
     <string name="commandSettingsUsageWords">令牌, 模型, 费用, 美元</string>
+    <string name="commandSettingsWindow">在单独的窗口中打开设置</string>
+    <string name="commandSettingsWindowWords">单独, 新窗口, 旁边, 分离, 第二个</string>
     <string name="commandSizeLarger">放大所有内容</string>
     <string name="commandSizeReset">恢复为默认大小</string>
     <string name="commandSizeSmaller">缩小所有内容</string>
@@ -4647,7 +4650,9 @@
     <string name="refuseRunbooksFolderOn">你的操作手册文件夹在 %1$s 上</string>
     <string name="refuseSecretsIsNotInThisBuild">此版本不包含机密功能</string>
     <string name="refuseSecretsTab">机密</string>
+    <string name="refuseSettingsHasAnEditInProgress">请先保存或取消正在编辑的内容。移动设置会丢失它。</string>
     <string name="refuseSettingsIsAlreadyOpen">设置已经打开</string>
+    <string name="refuseSettingsIsInItsOwnWindow">设置已在单独的窗口中</string>
     <string name="refuseSettingsIsOpen">设置已打开</string>
     <string name="refuseSettingsIsRecordingAKey">设置正在录制按键</string>
     <string name="refuseSettingsIsWaitingForADictationKey">设置正在等待听写按键</string>
@@ -6235,6 +6240,7 @@
     <string name="settingsLocalSeatModelLabel">本地模型</string>
     <string name="settingsLocalSeatRun">让你的大副在本地模型上运行</string>
     <string name="settingsLocalSeatSaveFailed">无法保存本地模型设置。请重试。</string>
+    <string name="settingsMainNotReached">主窗口没有响应。请再试一次。</string>
     <string name="settingsMenuPaused">已暂停</string>
     <string name="settingsModelsAutomaticChoice">Infinitary 会为每项任务选择模型。你也可以指定模型，或固定想优先尝试的模型。</string>
     <string name="settingsModelsDormantPins">这些固定的模型在更新前未启用。恢复之前，Infinitary 不会尝试它们。要让 Infinitary 再次选择项目在哪台电脑上运行，请在“项目” → “运行于”中选择“自动”。</string>
@@ -7690,6 +7696,7 @@
     <string name="shellTopBarCloseWindow">关闭窗口</string>
     <string name="shellTopBarMaximize">最大化</string>
     <string name="shellTopBarMinimize">最小化</string>
+    <string name="shellTopBarOpenSettingsWindow">在单独的窗口中打开</string>
     <string name="shellTopBarRestore">还原</string>
     <string name="shellTopBarSettings">设置</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

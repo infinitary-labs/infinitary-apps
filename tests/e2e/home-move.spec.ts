@@ -32,6 +32,7 @@ import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { heroShot, regionShot } from "./pictures";
 import { readyAddressRoutes } from "./scenarios/readyAddressRoutes";
+import { controlOffClosesSettings } from "./settings";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -225,21 +226,22 @@ test("the captain moves the live first mate to a computer that runs work: the ol
     void started.run.ended.then((how) => {
       ended = how;
     });
-    const window = await launchApp({
+    const oldHome = await launchApp({
       userDataDir: proDir,
       env: MACBOOK,
     });
-    apps.push(window);
-    await expect(window.page.locator("[data-remote-control]")).toHaveAttribute(
+    apps.push(oldHome);
+    await expect(oldHome.page.locator("[data-remote-control]")).toHaveAttribute(
       "data-remote-control",
       "in-reach",
       { timeout: 90_000 },
     );
     await expect.poll(() => ended, { timeout: 90_000 }).toBe("stopped");
-    await openDevices(window.page);
-    await expect(window.page.locator('[data-device-row="this-mac"]')).toContainText(
+    await openDevices(oldHome.page);
+    await expect(oldHome.page.locator('[data-device-row="this-mac"]')).toContainText(
       m.settingsDevicesLivesThere(),
     );
+    await controlOffClosesSettings(oldHome, await mini, MACBOOK.INFINITARY_DEVICE_NAME);
   });
 });
 

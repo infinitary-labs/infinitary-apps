@@ -247,17 +247,20 @@ export function AutomationSetup({
   };
 
   if (review !== null) {
+    // The form is gone while its review shows, but its draft and the save Turn on starts are not.
     return (
-      <ReviewPanel
-        review={review}
-        listened={listened}
-        projects={projects}
-        where={where}
-        busy={busy}
-        error={error}
-        onTurnOn={() => void turnOn()}
-        onBack={closeReview}
-      />
+      <div data-settings-draft={changed || busy ? "dirty" : "clean"}>
+        <ReviewPanel
+          review={review}
+          listened={listened}
+          projects={projects}
+          where={where}
+          busy={busy}
+          error={error}
+          onTurnOn={() => void turnOn()}
+          onBack={closeReview}
+        />
+      </div>
     );
   }
 
@@ -281,6 +284,7 @@ export function AutomationSetup({
   return (
     <form
       aria-label={m.settingsAutomationSetup()}
+      data-settings-draft={changed || busy ? "dirty" : "clean"}
       onSubmit={(event) => {
         event.preventDefault();
         void save();

@@ -13,6 +13,7 @@ import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { feedLine } from "./rails";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 import { settingsSection } from "./settings";
+import { settingsWindowOf } from "./settingsWindow";
 import { focusOn, pressKey } from "./windowKeys";
 
 /**
@@ -182,7 +183,7 @@ test("Secrets opens in a window on another computer: add, forget and the row car
       ).toBeVisible();
     });
 
-    await test.step("the first mate's card for a secret opens its row in the window it was pressed in", async () => {
+    await test.step("the first mate's card for a secret opens Secrets in a window of its own, where the person opens the row", async () => {
       await page.keyboard.press("Escape");
       await expect(page.locator("[data-settings-column]")).toHaveCount(0);
       await askFirstmate(
@@ -193,7 +194,15 @@ test("Secrets opens in a window on another computer: add, forget and the row car
       const offer = offeredCard("secrets-page", { secret: ADDED }, null);
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      await expect(rowOf(ADDED).locator(":scope > details")).toHaveAttribute("open", "");
+      if (!air) throw new Error("The other computer's window is not open");
+      const own = settingsSection(await settingsWindowOf(air.app), "secrets");
+      await expect(card).toBeVisible();
+      // The window opens Secrets only, with no row opened: the person opens the row there.
+      const added = own
+        .locator("li[data-secret-row]", { hasText: ADDED })
+        .locator(":scope > details");
+      await added.locator(":scope > summary").click();
+      await expect(added).toHaveAttribute("open", "");
       await expect(pro.page.locator("[data-settings-column]")).toHaveCount(0);
     });
   } finally {

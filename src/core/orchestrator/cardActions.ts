@@ -54,6 +54,7 @@ import { CardDecisionActions } from "./cardDecisionActions";
 import { cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
 import type { CardInteractionEvidence } from "./cardEvidence";
 import { CardForgeSignIns } from "./cardForgeSignIns";
+import { isNavigation, pressApart, shellOpenEffect } from "./cardOpenEffect";
 import type { CardService } from "./cardService";
 import {
   chromeValue,
@@ -535,6 +536,24 @@ export class CardActions {
       !(chosen.effect.section === "secrets" && askingViewLists(SECRETS_FROM_A_VIEW))
     )
       throw new Error(m.viewFromHomeOnlyThere());
+    // A Settings button pressed apart from its answer (`navigate`, docs/settings-window.md): the
+    // card is not chosen from, so it stays up and answerable. Only the chrome's own press carries
+    // the field; a body's reply holding the same one stays an ordinary answer.
+    if (source === "chrome" && isNavigation(value)) {
+      const apart = pressApart(card, chosen, submission);
+      if ("refused" in apart) {
+        if (apart.refused === "action-changed") this.core.cards.showOpenCard(card.id);
+        throw new CardChoiceUnavailableError(apart.refused);
+      }
+      if (apart.signIn) {
+        this.forgeSignIns.record(apart.signIn, {
+          cardId: card.id,
+          cardTitle: card.title,
+          actionLabel: chosen.label,
+        });
+      }
+      return { effect: apart.effect };
+    }
     if (chosen.effect?.kind === "host")
       this.core.hostOps.checkFseventsdPress(card, chosen.effect, source);
     this.core.hostOps.checkTerminalStep(chosen, source, card.taskId);
@@ -1183,30 +1202,7 @@ export class CardActions {
             actionLabel: chosen.label,
           });
         }
-        return {
-          effect: {
-            kind: "open",
-            target: effect.target,
-            ...(effect.signIn ? { signIn: effect.signIn } : {}),
-            ...(effect.make ? { make: effect.make } : {}),
-            ...(effect.remove ? { remove: effect.remove } : {}),
-            ...(effect.add ? { add: effect.add } : {}),
-            ...(effect.addressForm ? { addressForm: effect.addressForm } : {}),
-            ...(effect.addFormCan ? { addFormCan: effect.addFormCan } : {}),
-            ...(effect.update ? { update: effect.update } : {}),
-            ...(effect.ability ? { ability: effect.ability } : {}),
-            ...(effect.updateNow ? { updateNow: effect.updateNow } : {}),
-            ...(typeof effect.tailscale === "boolean" ? { tailscale: effect.tailscale } : {}),
-            ...(effect.privateSite ? { privateSite: effect.privateSite } : {}),
-            ...(effect.signInOn ? { signInOn: effect.signInOn } : {}),
-            ...(effect.forgeSignInOn ? { forgeSignInOn: effect.forgeSignInOn } : {}),
-            ...(effect.addAccount ? { addAccount: effect.addAccount } : {}),
-            ...(effect.section ? { section: effect.section } : {}),
-            ...(effect.item ? { item: effect.item } : {}),
-            ...(effect.readerCommand ? { readerCommand: effect.readerCommand } : {}),
-            ...(effect.phone ? { phone: effect.phone } : {}),
-          },
-        };
+        return { effect: shellOpenEffect(effect) };
       case "host":
         // A run card answers the rows the host kept for the clicked offer, so it takes that card.
         if (effect.op === "answer-run-card") {

@@ -29,6 +29,9 @@ import {
   waitsForUpdate,
 } from "../devices/viewWords";
 import { secretsMoveRefusal } from "../settings/secretsMove";
+import { settingsGoesToWindow } from "../settings/settingsArrival";
+import { settingsEditing } from "../settings/settingsEdits";
+import { isSettingsWindowPage } from "../settings/settingsWindowPage";
 import { searchableCard } from "./cardSearchRows";
 import { cardStage } from "./cardStage";
 import { mainMessageRefusal } from "./composer";
@@ -514,7 +517,18 @@ const REFUSALS: Readonly<
   },
   "cards.sound": (s, facts) =>
     cardRefusal(s) ?? (facts.soundStrip ? null : m.refuseThisCardIsPlayingNoSound()),
-  "settings.open": (s) => (s.view === "settings" ? m.refuseSettingsIsAlreadyOpen() : null),
+  // Open here, unless it is the window of its own the key would bring forward: a failed open can
+  // leave this view on Settings while that window stays open.
+  "settings.open": (s) =>
+    s.view === "settings" && !settingsGoesToWindow() ? m.refuseSettingsIsAlreadyOpen() : null,
+  // From the main window only: the Settings window already is its own.
+  // A field a person typed into and has not saved or cancelled keeps Settings here.
+  "settings.window": () =>
+    isSettingsWindowPage()
+      ? m.refuseSettingsIsInItsOwnWindow()
+      : settingsEditing()
+        ? m.refuseSettingsHasAnEditInProgress()
+        : null,
   // From anywhere, Settings included: it goes to the Keyboard tab.
   "settings.keyboard": () => null,
   // On a Mac that controls another, its own arrangement (docs/view.md).

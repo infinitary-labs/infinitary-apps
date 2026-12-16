@@ -2,6 +2,8 @@
 source:
   start:
     "fbd0ab74252b686a"
+  "#settings-in-its-own-window":
+    "56ceed98a0191b14"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -37,6 +39,17 @@ Des mots comme boîte de réception, thème ou dépenses trouvent le réglage m�
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary. Le champ Trouver un réglage se trouve au-dessus des sections, et la ligne des actions de l'équipage sous la ligne de notification." width="1280" height="866" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary. Le champ Trouver un réglage se trouve au-dessus des sections, et la ligne des actions de l'équipage sous la ligne de notification." width="1280" height="866" />
+
+## Les Réglages dans leur propre fenêtre {#settings-in-its-own-window}
+
+Sur un Mac, un PC Windows et un ordinateur Linux, un bouton de carte qui vous montre seulement un endroit des Réglages ouvre les Réglages dans une seconde fenêtre, à la section que la carte nomme.
+La carte reste ainsi visible à côté, et vous pouvez toujours y répondre.
+Appuyer sur un tel bouton ne répond pas à la carte.
+En revanche, une réponse que vous tapez dans la carte et un bouton qui y fait un changement, comme autoriser un site, y répondent toujours.
+**Ouvrir dans sa propre fenêtre** dans la barre du haut des Réglages, ou **Ouvrir les réglages dans leur propre fenêtre** dans la recherche de commandes, déplace dans cette fenêtre la section ouverte.
+Une seule fenêtre de Réglages s’ouvre à la fois : la roue crantée, ⌘, (Ctrl+, sous Linux et Windows) et toute autre voie vers les Réglages la ramènent au premier plan.
+Escape (quand aucun champ ni contrôle ne l’utilise), ⌘W (Ctrl+W sous Linux et Windows) ou le bouton de fermeture la ferme.
+Un bouton de la fenêtre qui mène à l’accueil ou à une tâche montre la fenêtre principale et laisse les Réglages ouverts.
 
 ## Les sections {#the-sections}
 

@@ -526,6 +526,48 @@ export type FirstmateApi = {
       listener: (next: readonly import("./keyboard").NextKey[] | null) => void,
     ) => () => void;
   };
+  /** Settings in a window of its own (docs/settings-window.md). */
+  settingsWindow: {
+    /** Opens the window at the arrival's place, or brings the open one forward there. */
+    open: (
+      arrival: import("./settingsWindow").SettingsArrival,
+    ) => Promise<import("./settingsWindow").SettingsWindowState>;
+    /** The page has drawn the place it read: an open waiting on it answers. */
+    applied: (
+      delivery: number,
+      how: import("./settingsWindow").PlaceReceipt,
+    ) => Promise<{ ok: true }>;
+    close: (why?: "control-lost") => Promise<{ ok: true }>;
+    /** The main window comes forward at a card or task, for a press in the Settings window. */
+    showMain: (
+      destination: import("./settingsWindow").HomeDestination,
+    ) => Promise<{ ok: true; outcome?: import("./settingsWindow").DraftOutcome }>;
+    /** The main window comes to the front, once the destination it was sent passed its own gates. */
+    foreground: () => Promise<{ ok: true }>;
+    /** The main window's page follows the destinations the Settings window sends; a draft sent before this is unreached. */
+    listening: () => Promise<{ ok: true }>;
+    /** The main window took the draft of this receipt in hand. */
+    accepted: (reply: number) => Promise<{ ok: true; claimed: boolean }>;
+    /** The main window says how the draft it was asked for came out (`reply` is the destination's). */
+    done: (
+      reply: number,
+      outcome: import("./settingsWindow").DraftOutcome,
+    ) => Promise<{ ok: true }>;
+    state: () => Promise<import("./settingsWindow").SettingsWindowState>;
+    onState: (
+      listener: (state: import("./settingsWindow").SettingsWindowState) => void,
+    ) => () => void;
+    /** A destination handed to the main window; only a main window applies one. */
+    onDestination: (
+      listener: (destination: import("./settingsWindow").HomeDestination) => void,
+    ) => () => void;
+    /** A delivery the host gave up on: the page drops the work of it that has not started. */
+    onCancel: (listener: (delivery: number) => void) => () => void;
+    /** An arrival handed to the open window; only its page applies one. */
+    onArrive: (
+      listener: (arrival: import("./settingsWindow").SettingsArrival) => void,
+    ) => () => void;
+  };
   /**
    * The card overlay (docs/card-overlay.md): its switch and key, this
    * computer's own, and the calls only the overlay's own page makes.

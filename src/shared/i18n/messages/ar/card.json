@@ -719,6 +719,7 @@
     "other": "لدى {account} إعادات تعيين محفوظة ({count}) يمكنك استخدام إحداها الآن لتجديد رصيده."
   },
   "cardSavedResetsOpenPage": "افتح صفحة الاستخدام على {site}",
+  "cardSettingsWindowFailed": "لم تُفتح الإعدادات في نافذة مستقلة. اضغط الزر مرة أخرى.",
   "cardSignInAgainNotNow": "ليس الآن",
   "cardSinceSeenApproved": "وافقت على نسخة سابقة · {when}",
   "cardSinceSeenChose": "اخترت «{button}» · {when}",

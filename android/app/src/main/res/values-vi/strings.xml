@@ -1211,6 +1211,7 @@
         <item quantity="other">%1$s có %2$s lượt đặt lại đã lưu mà bạn có thể dùng ngay để nạp lại hạn mức.</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">Mở trang sử dụng trên %1$s</string>
+    <string name="cardSettingsWindowFailed">Cài đặt không mở được trong cửa sổ riêng. Hãy bấm nút lại.</string>
     <string name="cardSignInAgainNotNow">Để sau</string>
     <string name="cardSinceSeenApproved">Bạn đã duyệt một phiên bản trước · %1$s</string>
     <string name="cardSinceSeenChose">Bạn đã chọn “%1$s” · %2$s</string>
@@ -1531,6 +1532,8 @@
     <string name="commandSettingsSecretsWords">bí mật, khóa, duyệt, khôi phục</string>
     <string name="commandSettingsUsage">Mở Sử dụng</string>
     <string name="commandSettingsUsageWords">token, mô hình, chi phí, đô la</string>
+    <string name="commandSettingsWindow">Mở Cài đặt trong cửa sổ riêng</string>
+    <string name="commandSettingsWindowWords">riêng, cửa sổ mới, bên cạnh, tách, thứ hai</string>
     <string name="commandSizeLarger">Phóng to mọi thứ</string>
     <string name="commandSizeReset">Trở về kích cỡ bình thường</string>
     <string name="commandSizeSmaller">Thu nhỏ mọi thứ</string>
@@ -4647,7 +4650,9 @@
     <string name="refuseRunbooksFolderOn">Thư mục quy trình của bạn nằm trên %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Bí mật không có trong bản dựng này</string>
     <string name="refuseSecretsTab">Bí mật</string>
+    <string name="refuseSettingsHasAnEditInProgress">Hãy lưu hoặc hủy phần bạn đang sửa trước. Chuyển Cài đặt sẽ làm mất phần đó.</string>
     <string name="refuseSettingsIsAlreadyOpen">Cài đặt đã mở rồi</string>
+    <string name="refuseSettingsIsInItsOwnWindow">Cài đặt đã ở trong cửa sổ riêng</string>
     <string name="refuseSettingsIsOpen">Cài đặt đang mở</string>
     <string name="refuseSettingsIsRecordingAKey">Cài đặt đang ghi nhận một phím</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Cài đặt đang chờ phím đọc chính tả</string>
@@ -6235,6 +6240,7 @@
     <string name="settingsLocalSeatModelLabel">Mô hình cục bộ</string>
     <string name="settingsLocalSeatRun">Chạy thuyền phó trên mô hình cục bộ</string>
     <string name="settingsLocalSeatSaveFailed">Không thể lưu cài đặt mô hình cục bộ. Hãy thử lại.</string>
+    <string name="settingsMainNotReached">Cửa sổ chính không phản hồi. Hãy thử lại.</string>
     <string name="settingsMenuPaused">Đang tạm dừng</string>
     <string name="settingsModelsAutomaticChoice">Infinitary tự chọn mô hình cho từng tác vụ. Bạn có thể chỉ định một mô hình cho tác vụ, hoặc ghim các mô hình để thử trước.</string>
     <string name="settingsModelsDormantPins">Các mục ghim này đã tắt trước khi nâng cấp. Infinitary sẽ không thử chúng trừ khi bạn khôi phục. Để Infinitary tự chọn lại nơi chạy dự án, hãy chọn Tự động trong Dự án → Chạy trên.</string>
@@ -7690,6 +7696,7 @@
     <string name="shellTopBarCloseWindow">Đóng cửa sổ</string>
     <string name="shellTopBarMaximize">Phóng to</string>
     <string name="shellTopBarMinimize">Thu nhỏ</string>
+    <string name="shellTopBarOpenSettingsWindow">Mở trong cửa sổ riêng</string>
     <string name="shellTopBarRestore">Khôi phục</string>
     <string name="shellTopBarSettings">Cài đặt</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

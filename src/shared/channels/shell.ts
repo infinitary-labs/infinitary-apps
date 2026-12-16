@@ -14,6 +14,13 @@ import { keyReminderChangeSchema, keyRemindersSchema } from "../keyReminders";
 import { OPEN_EXTERNAL_HREF_MAX } from "../linkify";
 import { keptDraftSchema, lentDraftSchema } from "../overlayDraft";
 import { resetAnswerSchema } from "../reset";
+import {
+  draftOutcomeSchema,
+  homeDestinationSchema,
+  placeReceiptSchema,
+  settingsArrivalSchema,
+  settingsWindowStateSchema,
+} from "../settingsWindow";
 import { browserMenuPickSchema } from "../taskBrowser";
 import {
   micAccessSchema,
@@ -265,6 +272,78 @@ export const shellChannels = {
     surface: "host",
     request: z.tuple([z.array(overlayBoxSchema)]),
     response: okSchema,
+  },
+  // Settings in a window of its own (docs/settings-window.md): open it at the
+  // place an arrival names, or bring the open one forward there. Answers the window's state.
+  "inf:settings-window:open": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([settingsArrivalSchema]),
+    response: settingsWindowStateSchema,
+  },
+  // The Settings window's own page closes it (its close button, Escape, Cmd/Ctrl+W).
+  "inf:settings-window:close": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.literal("control-lost").optional()]),
+    response: okSchema,
+  },
+  // The Settings window's page says it has drawn the place it read, so an open answers only
+  // once the requested place has arrived (not when the page was merely read from).
+  "inf:settings-window:applied": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.number().int().positive(), placeReceiptSchema]),
+    response: okSchema,
+  },
+  // The Settings window sends a press whose place is on the main window there,
+  // and the main window comes forward at it.
+  "inf:settings-window:show-main": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([homeDestinationSchema]),
+    // A draft's answer is its outcome on the main window; no other destination has one.
+    response: z.object({ ok: z.literal(true), outcome: draftOutcomeSchema.optional() }),
+  },
+  // The main window comes to the front once the destination it was sent passed its own gates, so
+  // a key it refuses takes no focus from Settings.
+  "inf:settings-window:foreground": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
+  // The main window's page follows the Settings window's destinations from now on, so a draft
+  // sent before it says so is reported unreached instead of waiting on a page that never heard it.
+  "inf:settings-window:listening": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
+  // The main window's page took the draft of this receipt in hand; until it says so the host
+  // waits a short while, never on the picker that may follow.
+  "inf:settings-window:accepted": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.number().int().positive()]),
+    // Whether the host still waits on this document for that draft: false once it answered
+    // unreached, or for a page it never sent the draft to, and the page then does nothing.
+    response: z.object({ ok: z.literal(true), claimed: z.boolean() }),
+  },
+  // The main window tells the host how the draft a Settings window asked for came out.
+  "inf:settings-window:done": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.number().int().positive(), draftOutcomeSchema]),
+    response: okSchema,
+  },
+  // Whether the Settings window is open now, for a window that reads it as it starts.
+  "inf:settings-window:state": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: settingsWindowStateSchema,
   },
   // The panels' commands the window has now (docs/keyboard.md, "A panel's
   // commands"): installed with the catalog's, each suggested key given only

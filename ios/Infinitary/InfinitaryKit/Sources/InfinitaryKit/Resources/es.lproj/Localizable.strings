@@ -1019,6 +1019,7 @@
 "cardSavedResetCrewWaits" = "El trabajo de la tripulación pasa a un modelo más débil o espera hasta que se restablezca su asignación, a menos que uses un restablecimiento guardado.";
 "cardSavedResetCrewWaitsThere" = "El trabajo de la tripulación %1$@ pasa a un modelo más débil o espera hasta que se restablezca su asignación, a menos que uses un restablecimiento guardado.";
 "cardSavedResetsOpenPage" = "Abrir la página de uso en %1$@";
+"cardSettingsWindowFailed" = "Ajustes no se abrió en su propia ventana. Pulsa el botón de nuevo.";
 "cardSignInAgainNotNow" = "Ahora no";
 "cardSinceSeenApproved" = "Aprobaste una versión anterior · %1$@";
 "cardSinceSeenChose" = "Elegiste «%1$@» · %2$@";
@@ -1327,6 +1328,8 @@
 "commandSettingsSecretsWords" = "secreto, clave, aprobación, recuperación";
 "commandSettingsUsage" = "Abrir Uso";
 "commandSettingsUsageWords" = "consumo, modelos, costo, dólares";
+"commandSettingsWindow" = "Abrir Ajustes en su propia ventana";
+"commandSettingsWindowWords" = "aparte, ventana nueva, al lado, separar, segunda";
 "commandSizeLarger" = "Agrandar todo";
 "commandSizeReset" = "Volver al tamaño habitual";
 "commandSizeSmaller" = "Achicar todo";
@@ -4101,7 +4104,9 @@
 "refuseRunbooksFolderOn" = "Tu carpeta de manuales está en %1$@";
 "refuseSecretsIsNotInThisBuild" = "Secretos no está en esta compilación";
 "refuseSecretsTab" = "Secretos";
+"refuseSettingsHasAnEditInProgress" = "Guarda o cancela primero lo que estás editando. Mover Ajustes lo descartaría.";
 "refuseSettingsIsAlreadyOpen" = "Configuración ya está abierta";
+"refuseSettingsIsInItsOwnWindow" = "Ajustes ya está en su propia ventana";
 "refuseSettingsIsOpen" = "Configuración está abierta";
 "refuseSettingsIsRecordingAKey" = "Configuración está grabando una tecla";
 "refuseSettingsIsWaitingForADictationKey" = "Configuración está esperando una tecla de dictado";
@@ -5587,6 +5592,7 @@
 "settingsLocalSeatModelLabel" = "Modelo local";
 "settingsLocalSeatRun" = "Ejecutar tu primer oficial en un modelo local";
 "settingsLocalSeatSaveFailed" = "No se pudo guardar el ajuste del modelo local. Inténtalo de nuevo.";
+"settingsMainNotReached" = "La ventana principal no respondió. Inténtalo de nuevo.";
 "settingsMenuPaused" = "En pausa";
 "settingsModelsAutomaticChoice" = "Infinitary elige un modelo para cada tarea. Indica uno para la tarea o fija los modelos que quieras probar primero.";
 "settingsModelsDormantPins" = "Estos modelos fijados estaban inactivos antes de actualizar. Infinitary no los probará hasta que los restaures. Para que Infinitary vuelva a elegir dónde se ejecuta un proyecto, selecciona Automático en Proyectos → Se ejecuta en.";
@@ -6940,6 +6946,7 @@
 "shellTopBarCloseWindow" = "Cerrar la ventana";
 "shellTopBarMaximize" = "Maximizar";
 "shellTopBarMinimize" = "Minimizar";
+"shellTopBarOpenSettingsWindow" = "Abrir en su propia ventana";
 "shellTopBarRestore" = "Restaurar";
 "shellTopBarSettings" = "Configuración";
 "shellTopBarWrapped" = "Wrapped %1$@";

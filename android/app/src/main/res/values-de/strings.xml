@@ -1274,6 +1274,7 @@
         <item quantity="other">%1$s hat %2$s gespeicherte Resets, mit denen du sein Kontingent jetzt wieder auffüllen kannst.</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">Nutzungsseite auf %1$s öffnen</string>
+    <string name="cardSettingsWindowFailed">Die Einstellungen haben sich nicht in einem eigenen Fenster geöffnet. Drücke die Schaltfläche noch einmal.</string>
     <string name="cardSignInAgainNotNow">Nicht jetzt</string>
     <string name="cardSinceSeenApproved">Du hast eine frühere Version genehmigt · %1$s</string>
     <string name="cardSinceSeenChose">Du hast „%1$s“ gewählt · %2$s</string>
@@ -1598,6 +1599,8 @@
     <string name="commandSettingsSecretsWords">Geheimnis, Schlüssel, Freigabe, Wiederherstellung</string>
     <string name="commandSettingsUsage">Nutzung öffnen</string>
     <string name="commandSettingsUsageWords">Token, Modelle, Kosten, Dollar</string>
+    <string name="commandSettingsWindow">Einstellungen in einem eigenen Fenster öffnen</string>
+    <string name="commandSettingsWindowWords">getrennt, neues Fenster, daneben, lösen, zweites</string>
     <string name="commandSizeLarger">Alles größer machen</string>
     <string name="commandSizeReset">Zur üblichen Größe zurückkehren</string>
     <string name="commandSizeSmaller">Alles kleiner machen</string>
@@ -4828,7 +4831,9 @@
     <string name="refuseRunbooksFolderOn">Dein Leitfäden-Ordner ist auf %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Geheimnisse ist in diesem Build nicht enthalten</string>
     <string name="refuseSecretsTab">Geheimnisse</string>
+    <string name="refuseSettingsHasAnEditInProgress">Speichern oder verwerfen Sie zuerst, was Sie bearbeiten. Beim Verschieben der Einstellungen ginge es verloren.</string>
     <string name="refuseSettingsIsAlreadyOpen">Die Einstellungen sind schon offen</string>
+    <string name="refuseSettingsIsInItsOwnWindow">Die Einstellungen sind schon in einem eigenen Fenster</string>
     <string name="refuseSettingsIsOpen">Die Einstellungen sind offen</string>
     <string name="refuseSettingsIsRecordingAKey">Die Einstellungen nehmen gerade eine Taste auf</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Die Einstellungen warten auf eine Diktiertaste</string>
@@ -6450,6 +6455,7 @@
     <string name="settingsLocalSeatModelLabel">Lokales Modell</string>
     <string name="settingsLocalSeatRun">Deinen ersten Offizier mit einem lokalen Modell laufen lassen</string>
     <string name="settingsLocalSeatSaveFailed">Die Einstellung für das lokale Modell konnte nicht gespeichert werden. Versuch es noch einmal.</string>
+    <string name="settingsMainNotReached">Das Hauptfenster hat nicht geantwortet. Versuche es noch einmal.</string>
     <string name="settingsMenuPaused">Pausiert</string>
     <string name="settingsModelsAutomaticChoice">Infinitary wählt für jede Aufgabe ein Modell. Nenne eines für die Aufgabe oder hefte Modelle an, die zuerst versucht werden.</string>
     <string name="settingsModelsDormantPins">Diese angehefteten Modelle waren vor dem Update inaktiv. Infinitary versucht sie erst, wenn du sie wiederherstellst. Wähle unter Projekte → Läuft auf wieder „Automatisch“, damit Infinitary den Computer auswählt.</string>
@@ -7939,6 +7945,7 @@
     <string name="shellTopBarCloseWindow">Fenster schließen</string>
     <string name="shellTopBarMaximize">Maximieren</string>
     <string name="shellTopBarMinimize">Minimieren</string>
+    <string name="shellTopBarOpenSettingsWindow">In eigenem Fenster öffnen</string>
     <string name="shellTopBarRestore">Wiederherstellen</string>
     <string name="shellTopBarSettings">Einstellungen</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

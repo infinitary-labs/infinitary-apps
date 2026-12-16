@@ -2,6 +2,8 @@
 source:
   start:
     "fbd0ab74252b686a"
+  "#settings-in-its-own-window":
+    "56ceed98a0191b14"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -37,6 +39,17 @@ Palabras como bandeja, tema o gasto encuentran el ajuste aunque su nombre no las
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Configuración abierta en General: las secciones a la izquierda, de General a Devices con Observe debajo, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Keep a closed task's working files, Purge task data y Reset Infinitary. Sobre las secciones está el campo Buscar un ajuste, y bajo la fila de notificaciones está la fila de acciones del equipo." width="1280" height="866" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Configuración abierta en General: las secciones a la izquierda, de General a Devices con Observe debajo, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Keep a closed task's working files, Purge task data y Reset Infinitary. Sobre las secciones está el campo Buscar un ajuste, y bajo la fila de notificaciones está la fila de acciones del equipo." width="1280" height="866" />
+
+## Configuración en su propia ventana {#settings-in-its-own-window}
+
+En un Mac, un PC con Windows y un ordenador con Linux, un botón de una tarjeta que solo te muestra un lugar de Configuración abre Configuración en una segunda ventana, en la sección que nombra la tarjeta.
+Así la tarjeta sigue a la vista a su lado y puedes seguir respondiéndola.
+Pulsar un botón así no responde a la tarjeta.
+En cambio, una respuesta que escribes en la tarjeta y un botón que hace un cambio en ella, como permitir un sitio, sí la responden.
+**Abrir en su propia ventana** en la barra superior de Configuración, o **Abrir Ajustes en su propia ventana** en la búsqueda de comandos, lleva a esa ventana la sección que tienes abierta.
+Solo se abre una ventana de Configuración a la vez: el engranaje, ⌘, (Ctrl+, en Linux y Windows) y cualquier otra vía a Configuración la traen al frente.
+Escape (si ningún campo o control lo usa), ⌘W (Ctrl+W en Linux y Windows) o el botón de cerrar la cierra.
+Un botón de la ventana que lleva a Inicio o a una tarea muestra la ventana principal y deja Configuración abierta.
 
 ## Las secciones {#the-sections}
 

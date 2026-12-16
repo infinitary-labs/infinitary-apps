@@ -1400,6 +1400,7 @@
         <item quantity="other">У аккаунта %1$s есть %2$s сохранённых сброса, которыми можно сейчас восполнить лимит.</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">Открыть страницу использования на %1$s</string>
+    <string name="cardSettingsWindowFailed">Настройки не открылись в отдельном окне. Нажмите кнопку ещё раз.</string>
     <string name="cardSignInAgainNotNow">Не сейчас</string>
     <string name="cardSinceSeenApproved">Вы одобрили более раннюю версию · %1$s</string>
     <string name="cardSinceSeenChose">Вы выбрали «%1$s» · %2$s</string>
@@ -1732,6 +1733,8 @@
     <string name="commandSettingsSecretsWords">секрет, ключ, одобрение, восстановление</string>
     <string name="commandSettingsUsage">Открыть раздел «Использование»</string>
     <string name="commandSettingsUsageWords">токены, модели, стоимость, доллары</string>
+    <string name="commandSettingsWindow">Открыть настройки в отдельном окне</string>
+    <string name="commandSettingsWindowWords">отдельное, новое окно, рядом, открепить, второе</string>
     <string name="commandSizeLarger">Увеличить всё</string>
     <string name="commandSizeReset">Вернуть обычный размер</string>
     <string name="commandSizeSmaller">Уменьшить всё</string>
@@ -5190,7 +5193,9 @@
     <string name="refuseRunbooksFolderOn">Папка ваших руководств находится на компьютере %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Раздела «Секреты» нет в этой сборке</string>
     <string name="refuseSecretsTab">Секреты</string>
+    <string name="refuseSettingsHasAnEditInProgress">Сначала сохраните или отмените то, что вы редактируете. При переносе настроек это будет потеряно.</string>
     <string name="refuseSettingsIsAlreadyOpen">Настройки уже открыты</string>
+    <string name="refuseSettingsIsInItsOwnWindow">Настройки уже открыты в отдельном окне</string>
     <string name="refuseSettingsIsOpen">Настройки открыты</string>
     <string name="refuseSettingsIsRecordingAKey">Настройки записывают сочетание клавиш</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Настройки ждут нажатия клавиши для диктовки</string>
@@ -6880,6 +6885,7 @@
     <string name="settingsLocalSeatModelLabel">Локальная модель</string>
     <string name="settingsLocalSeatRun">Запускать старпома на локальной модели</string>
     <string name="settingsLocalSeatSaveFailed">Не удалось сохранить настройку локальной модели. Попробуйте снова.</string>
+    <string name="settingsMainNotReached">Главное окно не ответило. Попробуйте ещё раз.</string>
     <string name="settingsMenuPaused">На паузе</string>
     <string name="settingsModelsAutomaticChoice">Infinitary выбирает модель для каждой задачи. Укажите модель для задачи или закрепите модели, которые нужно пробовать первыми.</string>
     <string name="settingsModelsDormantPins">Эти закрепления были выключены до обновления. Infinitary не будет их пробовать, пока вы их не восстановите. Чтобы Infinitary снова сам выбирал, где работает проект, выберите «Автоматически» в разделе «Проекты → Работает на».</string>
@@ -8437,6 +8443,7 @@
     <string name="shellTopBarCloseWindow">Закрыть окно</string>
     <string name="shellTopBarMaximize">Развернуть</string>
     <string name="shellTopBarMinimize">Свернуть</string>
+    <string name="shellTopBarOpenSettingsWindow">Открыть в отдельном окне</string>
     <string name="shellTopBarRestore">Восстановить</string>
     <string name="shellTopBarSettings">Настройки</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

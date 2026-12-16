@@ -132,6 +132,9 @@ function CommitIdentityForm({
     <form
       className="fm-connect-aside fm-forges-aside fm-forges-identity-fields"
       data-commit-identity-form=""
+      data-settings-draft={
+        busy || name !== (pair?.name ?? "") || email !== (pair?.email ?? "") ? "dirty" : "clean"
+      }
       aria-label={m.settingsForgeCommitsAs()}
       onSubmit={(event) => {
         event.preventDefault();

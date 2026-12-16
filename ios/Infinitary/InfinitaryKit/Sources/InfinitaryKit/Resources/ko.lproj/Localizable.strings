@@ -1019,6 +1019,7 @@
 "cardSavedResetCrewWaits" = "저장된 재설정을 사용하지 않으면 선원들의 작업은 더 약한 모델로 바뀌거나 사용량이 재설정될 때까지 기다려요.";
 "cardSavedResetCrewWaitsThere" = "저장된 재설정을 사용하지 않으면 선원들이 %1$@ 하는 작업은 더 약한 모델로 바뀌거나 사용량이 재설정될 때까지 기다려요.";
 "cardSavedResetsOpenPage" = "%1$@에서 사용량 페이지 열기";
+"cardSettingsWindowFailed" = "설정을 별도 창에서 열지 못했어요. 버튼을 다시 눌러 주세요.";
 "cardSignInAgainNotNow" = "나중에";
 "cardSinceSeenApproved" = "이전 버전을 승인함 · %1$@";
 "cardSinceSeenChose" = "“%1$@”을(를) 고름 · %2$@";
@@ -1327,6 +1328,8 @@
 "commandSettingsSecretsWords" = "비밀, 키, 승인, 복구";
 "commandSettingsUsage" = "사용량 열기";
 "commandSettingsUsageWords" = "토큰, 모델, 비용, 달러";
+"commandSettingsWindow" = "설정을 별도 창에서 열기";
+"commandSettingsWindowWords" = "별도, 새 창, 옆, 분리, 두 번째";
 "commandSizeLarger" = "모두 크게";
 "commandSizeReset" = "원래 크기로";
 "commandSizeSmaller" = "모두 작게";
@@ -4101,7 +4104,9 @@
 "refuseRunbooksFolderOn" = "런북 폴더는 %1$@에 있어요";
 "refuseSecretsIsNotInThisBuild" = "이 빌드에는 비밀 정보가 없어요";
 "refuseSecretsTab" = "비밀 정보";
+"refuseSettingsHasAnEditInProgress" = "편집 중인 내용을 먼저 저장하거나 취소하세요. 설정을 옮기면 사라집니다.";
 "refuseSettingsIsAlreadyOpen" = "설정이 이미 열려 있어요";
+"refuseSettingsIsInItsOwnWindow" = "설정이 이미 별도 창에서 열려 있습니다";
 "refuseSettingsIsOpen" = "설정이 열려 있어요";
 "refuseSettingsIsRecordingAKey" = "설정에서 키를 입력받는 중이에요";
 "refuseSettingsIsWaitingForADictationKey" = "설정에서 받아쓰기 키를 기다리는 중이에요";
@@ -5587,6 +5592,7 @@
 "settingsLocalSeatModelLabel" = "로컬 모델";
 "settingsLocalSeatRun" = "일등항해사를 로컬 모델에서 실행";
 "settingsLocalSeatSaveFailed" = "로컬 모델 설정을 저장할 수 없었어요. 다시 시도하세요.";
+"settingsMainNotReached" = "메인 창이 응답하지 않았어요. 다시 시도해 주세요.";
 "settingsMenuPaused" = "일시 정지됨";
 "settingsModelsAutomaticChoice" = "Infinitary가 작업마다 모델을 골라요. 작업에 모델을 지정하거나 먼저 시도할 모델을 고정할 수 있어요.";
 "settingsModelsDormantPins" = "이 모델들은 업데이트 전에 고정이 비활성화되어 있었어요. 복원하기 전에는 Infinitary가 이 모델을 시도하지 않아요. 프로젝트를 실행할 컴퓨터를 다시 자동으로 고르려면 프로젝트 → 실행 위치에서 자동을 선택하세요.";
@@ -6942,6 +6948,7 @@
 "shellTopBarCloseWindow" = "창 닫기";
 "shellTopBarMaximize" = "최대화";
 "shellTopBarMinimize" = "최소화";
+"shellTopBarOpenSettingsWindow" = "별도 창에서 열기";
 "shellTopBarRestore" = "복원";
 "shellTopBarSettings" = "설정";
 "shellTopBarWrapped" = "Wrapped %1$@";

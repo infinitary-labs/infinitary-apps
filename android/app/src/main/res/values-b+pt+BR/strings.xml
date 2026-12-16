@@ -1337,6 +1337,7 @@
         <item quantity="other">%1$s tem %2$s redefinições salvas que você pode usar agora para renovar a franquia.</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">Abrir a página de uso em %1$s</string>
+    <string name="cardSettingsWindowFailed">As Configurações não abriram na própria janela. Toque no botão de novo.</string>
     <string name="cardSignInAgainNotNow">Agora não</string>
     <string name="cardSinceSeenApproved">Você aprovou uma versão anterior · %1$s</string>
     <string name="cardSinceSeenChose">Você escolheu “%1$s” · %2$s</string>
@@ -1665,6 +1666,8 @@
     <string name="commandSettingsSecretsWords">segredo, chave, aprovação, recuperação</string>
     <string name="commandSettingsUsage">Abrir Uso</string>
     <string name="commandSettingsUsageWords">tokens, modelos, custo, dólares</string>
+    <string name="commandSettingsWindow">Abrir Configurações na própria janela</string>
+    <string name="commandSettingsWindowWords">separada, nova janela, ao lado, destacar, segunda</string>
     <string name="commandSizeLarger">Aumentar tudo</string>
     <string name="commandSizeReset">Voltar ao tamanho normal</string>
     <string name="commandSizeSmaller">Diminuir tudo</string>
@@ -5009,7 +5012,9 @@
     <string name="refuseRunbooksFolderOn">Sua pasta de manuais está em %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Segredos não está nesta versão</string>
     <string name="refuseSecretsTab">Segredos</string>
+    <string name="refuseSettingsHasAnEditInProgress">Salve ou cancele primeiro o que você está editando. Mover os Ajustes o descartaria.</string>
     <string name="refuseSettingsIsAlreadyOpen">Ajustes já está aberto</string>
+    <string name="refuseSettingsIsInItsOwnWindow">As Configurações já estão na própria janela</string>
     <string name="refuseSettingsIsOpen">Ajustes está aberto</string>
     <string name="refuseSettingsIsRecordingAKey">Ajustes está gravando uma tecla</string>
     <string name="refuseSettingsIsWaitingForADictationKey">Ajustes está aguardando uma tecla de ditado</string>
@@ -6665,6 +6670,7 @@
     <string name="settingsLocalSeatModelLabel">Modelo local</string>
     <string name="settingsLocalSeatRun">Rodar seu imediato em um modelo local</string>
     <string name="settingsLocalSeatSaveFailed">Não foi possível salvar o ajuste do modelo local. Tente de novo.</string>
+    <string name="settingsMainNotReached">A janela principal não respondeu. Tente de novo.</string>
     <string name="settingsMenuPaused">Pausada</string>
     <string name="settingsModelsAutomaticChoice">O Infinitary escolhe um modelo para cada tarefa. Indique um modelo ou fixe os modelos que quer tentar primeiro.</string>
     <string name="settingsModelsDormantPins">Estes modelos fixados estavam inativos antes da atualização. O Infinitary só os tenta se você os restaurar. Para voltar a deixar o Infinitary escolher o computador do projeto, selecione Automático em Projetos → Roda em.</string>
@@ -8188,6 +8194,7 @@
     <string name="shellTopBarCloseWindow">Fechar a janela</string>
     <string name="shellTopBarMaximize">Maximizar</string>
     <string name="shellTopBarMinimize">Minimizar</string>
+    <string name="shellTopBarOpenSettingsWindow">Abrir na própria janela</string>
     <string name="shellTopBarRestore">Restaurar</string>
     <string name="shellTopBarSettings">Ajustes</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

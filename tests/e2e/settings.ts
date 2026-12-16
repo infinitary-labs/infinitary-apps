@@ -1,5 +1,6 @@
-import { type ElectronApplication, expect, type Locator, type Page } from "@playwright/test";
+import { type ElectronApplication, expect, type Locator, type Page, test } from "@playwright/test";
 import { overflows, settled, within } from "./layout";
+import { settingsWindowCount, settingsWindowId } from "./settingsWindow";
 
 /** The shared Settings shell must fit, including both of its side gutters. */
 export async function assertSettingsFits(page: Page) {
@@ -162,4 +163,59 @@ export async function releaseSave(app: ElectronApplication) {
       globalThis as typeof globalThis & { releaseSettingsSave?: () => void }
     ).releaseSettingsSave?.(),
   );
+}
+
+/**
+ * A window of another first mate whose Can control that first mate turns off leaves its Settings
+ * with the rest of that first mate (docs/view.md, "A computer that cannot control"): the Settings
+ * window of its own closes. `home` is the app running the first mate, `deviceName` the window's
+ * computer as that home lists it.
+ */
+export async function controlOffClosesSettings(
+  joined: { app: ElectronApplication; page: Page },
+  home: { page: Page } | null | undefined,
+  deviceName: string,
+): Promise<void> {
+  if (!home) throw new Error("The first mate was never started.");
+  await test.step("the home turns Can control off for the window and the window's Settings closes", async () => {
+    const left = (await home.page.evaluate(() => window.infinitary.devices.list())).find(
+      (device) => device.name === deviceName,
+    );
+    if (!left) throw new Error("The home does not list the window's computer.");
+    await joined.page.evaluate(() =>
+      window.infinitary.settingsWindow.open({ settingsSection: "devices" }),
+    );
+    await expect.poll(() => settingsWindowCount(joined.app)).toBe(1);
+    // The native window that must go, by its own id, so a page that reloads or fails a read
+    // cannot pass for a closed one.
+    const windowId = await settingsWindowId(joined.app);
+    if (windowId === null) throw new Error("The Settings window has no native id.");
+    const answer = await home.page.evaluate(
+      (id) => window.infinitary.devices.setAbility(id, "control", false),
+      left.id,
+    );
+    expect(answer, "the home accepted Can control off for the window's computer").toEqual({
+      ok: true,
+    });
+    await expect
+      .poll(
+        () =>
+          joined.page.evaluate(async () => {
+            const mac = await window.infinitary.devices.thisMac();
+            return mac?.role === "view" && mac.controlOff === true;
+          }),
+        { timeout: 60_000 },
+      )
+      .toBe(true);
+    await expect
+      .poll(
+        () =>
+          joined.app.evaluate(
+            ({ BrowserWindow }, id) => BrowserWindow.fromId(id)?.isDestroyed() ?? true,
+            windowId,
+          ),
+        { timeout: 60_000 },
+      )
+      .toBe(true);
+  });
 }

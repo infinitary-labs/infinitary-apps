@@ -39085,6 +39085,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Open the usage page on ${site}`;
   }
+  function cardSettingsWindowFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُفتح الإعدادات في نافذة مستقلة. اضغط الزر مرة أخرى.`;
+      case "de":
+        return `Die Einstellungen haben sich nicht in einem eigenen Fenster geöffnet. Drücke die Schaltfläche noch einmal.`;
+      case "es":
+        return `Ajustes no se abrió en su propia ventana. Pulsa el botón de nuevo.`;
+      case "fr":
+        return `Les réglages ne se sont pas ouverts dans leur propre fenêtre. Appuyez de nouveau sur le bouton.`;
+      case "ja":
+        return `設定を専用のウインドウで開けませんでした。もう一度ボタンを押してください。`;
+      case "ko":
+        return `설정을 별도 창에서 열지 못했어요. 버튼을 다시 눌러 주세요.`;
+      case "pt-BR":
+        return `As Configurações não abriram na própria janela. Toque no botão de novo.`;
+      case "ru":
+        return `Настройки не открылись в отдельном окне. Нажмите кнопку ещё раз.`;
+      case "vi":
+        return `Cài đặt không mở được trong cửa sổ riêng. Hãy bấm nút lại.`;
+      case "zh-Hans":
+        return `设置没能在单独的窗口中打开。请再点一次按钮。`;
+      case "zh-Hant":
+        return `設定沒能在獨立視窗中開啟。請再按一次按鈕。`;
+      case "en-XA":
+        return `[Šéţţîñĝš ðîð ñöţ öþéñ îñ îţš öŵñ ŵîñðöŵ. Þŕéšš ţĥé ƀûţţöñ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Settings did not open in its own window. Press the button again.‬`;
+    }
+    return `Settings did not open in its own window. Press the button again.`;
+  }
   function cardSignInAgainNotNow() {
     switch (currentLanguage()) {
       case "ar":
@@ -49126,6 +49157,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮tokens, models, cost, dollars‬`;
     }
     return `tokens, models, cost, dollars`;
+  }
+  function commandSettingsWindow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح الإعدادات في نافذة مستقلة`;
+      case "de":
+        return `Einstellungen in einem eigenen Fenster öffnen`;
+      case "es":
+        return `Abrir Ajustes en su propia ventana`;
+      case "fr":
+        return `Ouvrir les réglages dans leur propre fenêtre`;
+      case "ja":
+        return `設定を専用のウインドウで開く`;
+      case "ko":
+        return `설정을 별도 창에서 열기`;
+      case "pt-BR":
+        return `Abrir Configurações na própria janela`;
+      case "ru":
+        return `Открыть настройки в отдельном окне`;
+      case "vi":
+        return `Mở Cài đặt trong cửa sổ riêng`;
+      case "zh-Hans":
+        return `在单独的窗口中打开设置`;
+      case "zh-Hant":
+        return `在獨立視窗中開啟設定`;
+      case "en-XA":
+        return `[Öþéñ Šéţţîñĝš îñ îţš öŵñ ŵîñðöŵ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Settings in its own window‬`;
+    }
+    return `Open Settings in its own window`;
+  }
+  function commandSettingsWindowWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `منفصلة, نافذة جديدة, بجانب, فصل, ثانية`;
+      case "de":
+        return `getrennt, neues Fenster, daneben, lösen, zweites`;
+      case "es":
+        return `aparte, ventana nueva, al lado, separar, segunda`;
+      case "fr":
+        return `séparée, nouvelle fenêtre, à côté, détacher, seconde`;
+      case "ja":
+        return `別, 新しいウインドウ, 横, 分離, 2つ目`;
+      case "ko":
+        return `별도, 새 창, 옆, 분리, 두 번째`;
+      case "pt-BR":
+        return `separada, nova janela, ao lado, destacar, segunda`;
+      case "ru":
+        return `отдельное, новое окно, рядом, открепить, второе`;
+      case "vi":
+        return `riêng, cửa sổ mới, bên cạnh, tách, thứ hai`;
+      case "zh-Hans":
+        return `单独, 新窗口, 旁边, 分离, 第二个`;
+      case "zh-Hant":
+        return `獨立, 新視窗, 旁邊, 分離, 第二個`;
+      case "en-XA":
+        return `[šéþáŕáţé, ñéŵ ŵîñðöŵ, ƀéšîðé, ðéţáçĥ, šéçöñð ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮separate, new window, beside, detach, second‬`;
+    }
+    return `separate, new window, beside, detach, second`;
   }
   function commandSizeLarger() {
     switch (currentLanguage()) {
@@ -108126,6 +108219,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Secrets`;
   }
+  function refuseSettingsHasAnEditInProgress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `احفظ ما تعدّله أو ألغِه أولًا. نقل الإعدادات سيُسقطه.`;
+      case "de":
+        return `Speichern oder verwerfen Sie zuerst, was Sie bearbeiten. Beim Verschieben der Einstellungen ginge es verloren.`;
+      case "es":
+        return `Guarda o cancela primero lo que estás editando. Mover Ajustes lo descartaría.`;
+      case "fr":
+        return `Enregistrez ou annulez d'abord ce que vous modifiez. Déplacer les réglages le perdrait.`;
+      case "ja":
+        return `編集中の内容を先に保存または取り消してください。設定を移すと失われます。`;
+      case "ko":
+        return `편집 중인 내용을 먼저 저장하거나 취소하세요. 설정을 옮기면 사라집니다.`;
+      case "pt-BR":
+        return `Salve ou cancele primeiro o que você está editando. Mover os Ajustes o descartaria.`;
+      case "ru":
+        return `Сначала сохраните или отмените то, что вы редактируете. При переносе настроек это будет потеряно.`;
+      case "vi":
+        return `Hãy lưu hoặc hủy phần bạn đang sửa trước. Chuyển Cài đặt sẽ làm mất phần đó.`;
+      case "zh-Hans":
+        return `请先保存或取消正在编辑的内容。移动设置会丢失它。`;
+      case "zh-Hant":
+        return `請先儲存或取消正在編輯的內容。移動設定會遺失它。`;
+      case "en-XA":
+        return `[Šáṽé öŕ çáñçéļ ŵĥáţ ýöû áŕé éðîţîñĝ ƒîŕšţ. Ṁöṽîñĝ Šéţţîñĝš ŵöûļð ðŕöþ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Save or cancel what you are editing first. Moving Settings would drop it.‬`;
+    }
+    return `Save or cancel what you are editing first. Moving Settings would drop it.`;
+  }
   function refuseSettingsIsAlreadyOpen() {
     switch (currentLanguage()) {
       case "ar":
@@ -108156,6 +108280,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Settings is already open‬`;
     }
     return `Settings is already open`;
+  }
+  function refuseSettingsIsInItsOwnWindow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإعدادات مفتوحة بالفعل في نافذة مستقلة`;
+      case "de":
+        return `Die Einstellungen sind schon in einem eigenen Fenster`;
+      case "es":
+        return `Ajustes ya está en su propia ventana`;
+      case "fr":
+        return `Les réglages sont déjà dans leur propre fenêtre`;
+      case "ja":
+        return `設定はすでに専用のウインドウで開いています`;
+      case "ko":
+        return `설정이 이미 별도 창에서 열려 있습니다`;
+      case "pt-BR":
+        return `As Configurações já estão na própria janela`;
+      case "ru":
+        return `Настройки уже открыты в отдельном окне`;
+      case "vi":
+        return `Cài đặt đã ở trong cửa sổ riêng`;
+      case "zh-Hans":
+        return `设置已在单独的窗口中`;
+      case "zh-Hant":
+        return `設定已在獨立視窗中`;
+      case "en-XA":
+        return `[Šéţţîñĝš îš áļŕéáðý îñ îţš öŵñ ŵîñðöŵ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Settings is already in its own window‬`;
+    }
+    return `Settings is already in its own window`;
   }
   function refuseSettingsIsOpen() {
     switch (currentLanguage()) {
@@ -158487,6 +158642,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The local model setting could not be saved. Try again.`;
   }
+  function settingsMainNotReached() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تردّ النافذة الرئيسية. حاول مرة أخرى.`;
+      case "de":
+        return `Das Hauptfenster hat nicht geantwortet. Versuche es noch einmal.`;
+      case "es":
+        return `La ventana principal no respondió. Inténtalo de nuevo.`;
+      case "fr":
+        return `La fenêtre principale n’a pas répondu. Réessayez.`;
+      case "ja":
+        return `メインウインドウが応答しませんでした。もう一度お試しください。`;
+      case "ko":
+        return `메인 창이 응답하지 않았어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `A janela principal não respondeu. Tente de novo.`;
+      case "ru":
+        return `Главное окно не ответило. Попробуйте ещё раз.`;
+      case "vi":
+        return `Cửa sổ chính không phản hồi. Hãy thử lại.`;
+      case "zh-Hans":
+        return `主窗口没有响应。请再试一次。`;
+      case "zh-Hant":
+        return `主視窗沒有回應。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé ɱáîñ ŵîñðöŵ ðîð ñöţ áñšŵéŕ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The main window did not answer. Try again.‬`;
+    }
+    return `The main window did not answer. Try again.`;
+  }
   function settingsMenuPaused() {
     switch (currentLanguage()) {
       case "ar":
@@ -204570,6 +204756,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Minimize`;
   }
+  function shellTopBarOpenSettingsWindow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح في نافذة مستقلة`;
+      case "de":
+        return `In eigenem Fenster öffnen`;
+      case "es":
+        return `Abrir en su propia ventana`;
+      case "fr":
+        return `Ouvrir dans sa propre fenêtre`;
+      case "ja":
+        return `専用のウインドウで開く`;
+      case "ko":
+        return `별도 창에서 열기`;
+      case "pt-BR":
+        return `Abrir na própria janela`;
+      case "ru":
+        return `Открыть в отдельном окне`;
+      case "vi":
+        return `Mở trong cửa sổ riêng`;
+      case "zh-Hans":
+        return `在单独的窗口中打开`;
+      case "zh-Hant":
+        return `在獨立視窗中開啟`;
+      case "en-XA":
+        return `[Öþéñ îñ îţš öŵñ ŵîñðöŵ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open in its own window‬`;
+    }
+    return `Open in its own window`;
+  }
   function shellTopBarRestore() {
     switch (currentLanguage()) {
       case "ar":
@@ -222927,6 +223144,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSavedResetCrewWaitsThere,
     cardSavedResetsNow,
     cardSavedResetsOpenPage,
+    cardSettingsWindowFailed,
     cardSignInAgainNotNow,
     cardSinceSeenApproved,
     cardSinceSeenChose,
@@ -223239,6 +223457,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandSettingsSecretsWords,
     commandSettingsUsage,
     commandSettingsUsageWords,
+    commandSettingsWindow,
+    commandSettingsWindowWords,
     commandSizeLarger,
     commandSizeReset,
     commandSizeSmaller,
@@ -224962,7 +225182,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseRunbooksFolderOn,
     refuseSecretsIsNotInThisBuild,
     refuseSecretsTab,
+    refuseSettingsHasAnEditInProgress,
     refuseSettingsIsAlreadyOpen,
+    refuseSettingsIsInItsOwnWindow,
     refuseSettingsIsOpen,
     refuseSettingsIsRecordingAKey,
     refuseSettingsIsWaitingForADictationKey,
@@ -226482,6 +226704,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLocalSeatModelLabel,
     settingsLocalSeatRun,
     settingsLocalSeatSaveFailed,
+    settingsMainNotReached,
     settingsMenuPaused,
     settingsModelsAutomaticChoice,
     settingsModelsDormantPins,
@@ -227869,6 +228092,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellTopBarCloseWindow,
     shellTopBarMaximize,
     shellTopBarMinimize,
+    shellTopBarOpenSettingsWindow,
     shellTopBarRestore,
     shellTopBarSettings,
     shellTopBarWrapped,
@@ -229316,6 +229540,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSavedResetCrewWaitsThere": ["where"],
     "cardSavedResetsNow": ["account", "count"],
     "cardSavedResetsOpenPage": ["site"],
+    "cardSettingsWindowFailed": [],
     "cardSignInAgainNotNow": [],
     "cardSinceSeenApproved": ["when"],
     "cardSinceSeenChose": ["button", "when"],
@@ -229628,6 +229853,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandSettingsSecretsWords": [],
     "commandSettingsUsage": [],
     "commandSettingsUsageWords": [],
+    "commandSettingsWindow": [],
+    "commandSettingsWindowWords": [],
     "commandSizeLarger": [],
     "commandSizeReset": [],
     "commandSizeSmaller": [],
@@ -231351,7 +231578,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseRunbooksFolderOn": ["computer"],
     "refuseSecretsIsNotInThisBuild": [],
     "refuseSecretsTab": [],
+    "refuseSettingsHasAnEditInProgress": [],
     "refuseSettingsIsAlreadyOpen": [],
+    "refuseSettingsIsInItsOwnWindow": [],
     "refuseSettingsIsOpen": [],
     "refuseSettingsIsRecordingAKey": [],
     "refuseSettingsIsWaitingForADictationKey": [],
@@ -232871,6 +233100,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLocalSeatModelLabel": [],
     "settingsLocalSeatRun": [],
     "settingsLocalSeatSaveFailed": [],
+    "settingsMainNotReached": [],
     "settingsMenuPaused": [],
     "settingsModelsAutomaticChoice": [],
     "settingsModelsDormantPins": [],
@@ -234258,6 +234488,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellTopBarCloseWindow": [],
     "shellTopBarMaximize": [],
     "shellTopBarMinimize": [],
+    "shellTopBarOpenSettingsWindow": [],
     "shellTopBarRestore": [],
     "shellTopBarSettings": [],
     "shellTopBarWrapped": ["year"],
@@ -242621,6 +242852,20 @@ ${FRAME_KEYBOARD_SCRIPT}
       risk: "navigate",
       keys: [{ key: ",", meta: true }]
     },
+    // Settings in a window of its own (docs/settings-window.md), chosen by name: no default key.
+    "settings.window": {
+      get label() {
+        return commandSettingsWindow();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandSettingsWindowWords());
+      }
+    },
     // Chosen by name, and from the app menu's Keyboard Settings…, which no
     // change of keys can take away.
     "settings.keyboard": {
@@ -249607,7 +249852,8 @@ ${startersHtml()}`;
        * (`card-annotations`), a note's place (`card-note-places`), a button
        * that carries the field (`choice-attachments`), the Crewmate tab's
        * files (`crewmate-tab-files`), the exact update seen
-       * (`card-current-update-seen`) and shared card drafts (`card-drafts`).
+       * (`card-current-update-seen`) and shared card drafts (`card-drafts`) and a Settings button pressed apart from its answer
+       * (`card-settings-press-apart`).
        */
       cardAnnotations: literal(true).optional(),
       notePlaces: literal(true).optional(),
@@ -249615,6 +249861,7 @@ ${startersHtml()}`;
       crewmateFiles: literal(true).optional(),
       seenUpdates: literal(true).optional(),
       cardDrafts: literal(true).optional(),
+      settingsPress: literal(true).optional(),
       heardAt: number().int().nonnegative().nullable(),
       caughtUp: number().int().nonnegative(),
       /**

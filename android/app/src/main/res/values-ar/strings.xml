@@ -1526,6 +1526,7 @@
         <item quantity="other">لدى %1$s إعادات تعيين محفوظة (%2$s) يمكنك استخدام إحداها الآن لتجديد رصيده.</item>
     </plurals>
     <string name="cardSavedResetsOpenPage">افتح صفحة الاستخدام على %1$s</string>
+    <string name="cardSettingsWindowFailed">لم تُفتح الإعدادات في نافذة مستقلة. اضغط الزر مرة أخرى.</string>
     <string name="cardSignInAgainNotNow">ليس الآن</string>
     <string name="cardSinceSeenApproved">وافقت على نسخة سابقة · %1$s</string>
     <string name="cardSinceSeenChose">اخترت «%1$s» · %2$s</string>
@@ -1866,6 +1867,8 @@
     <string name="commandSettingsSecretsWords">سر, مفتاح, موافقة, استرداد</string>
     <string name="commandSettingsUsage">فتح الاستخدام</string>
     <string name="commandSettingsUsageWords">رموز, نماذج, تكلفة, دولارات</string>
+    <string name="commandSettingsWindow">فتح الإعدادات في نافذة مستقلة</string>
+    <string name="commandSettingsWindowWords">منفصلة, نافذة جديدة, بجانب, فصل, ثانية</string>
     <string name="commandSizeLarger">تكبير كل شيء</string>
     <string name="commandSizeReset">العودة إلى الحجم المعتاد</string>
     <string name="commandSizeSmaller">تصغير كل شيء</string>
@@ -5552,7 +5555,9 @@
     <string name="refuseRunbooksFolderOn">مجلد أدلة التشغيل على %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">الأسرار غير موجودة في هذا الإصدار</string>
     <string name="refuseSecretsTab">الأسرار</string>
+    <string name="refuseSettingsHasAnEditInProgress">احفظ ما تعدّله أو ألغِه أولًا. نقل الإعدادات سيُسقطه.</string>
     <string name="refuseSettingsIsAlreadyOpen">الإعدادات مفتوحة بالفعل</string>
+    <string name="refuseSettingsIsInItsOwnWindow">الإعدادات مفتوحة بالفعل في نافذة مستقلة</string>
     <string name="refuseSettingsIsOpen">الإعدادات مفتوحة</string>
     <string name="refuseSettingsIsRecordingAKey">الإعدادات تسجّل مفتاحًا</string>
     <string name="refuseSettingsIsWaitingForADictationKey">الإعدادات بانتظار مفتاح الإملاء</string>
@@ -7310,6 +7315,7 @@
     <string name="settingsLocalSeatModelLabel">النموذج المحلي</string>
     <string name="settingsLocalSeatRun">تشغيل نائب القبطان على نموذج محلي</string>
     <string name="settingsLocalSeatSaveFailed">تعذّر حفظ إعداد النموذج المحلي. أعِد المحاولة.</string>
+    <string name="settingsMainNotReached">لم تردّ النافذة الرئيسية. حاول مرة أخرى.</string>
     <string name="settingsMenuPaused">متوقف مؤقتًا</string>
     <string name="settingsModelsAutomaticChoice">يختار Infinitary نموذجًا لكل مهمة. حدّد نموذجًا للمهمة أو ثبّت نماذج لتجربتها أولاً.</string>
     <string name="settingsModelsDormantPins">لم تكن هذه النماذج المثبّتة مفعّلة قبل التحديث. لن يجرّبها Infinitary حتى تستعيدها. ليختار Infinitary حاسوب المشروع مجددًا، اختر «تلقائي» في المشاريع ← التشغيل على.</string>
@@ -8935,6 +8941,7 @@
     <string name="shellTopBarCloseWindow">إغلاق النافذة</string>
     <string name="shellTopBarMaximize">تكبير</string>
     <string name="shellTopBarMinimize">تصغير</string>
+    <string name="shellTopBarOpenSettingsWindow">فتح في نافذة مستقلة</string>
     <string name="shellTopBarRestore">استعادة</string>
     <string name="shellTopBarSettings">الإعدادات</string>
     <string name="shellTopBarWrapped">Wrapped %1$s</string>

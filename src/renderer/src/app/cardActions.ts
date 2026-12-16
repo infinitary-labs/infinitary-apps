@@ -1,5 +1,5 @@
-import { readerSheetAccount } from "@shared/allowanceReader";
 import type { AttachedFile } from "@shared/attachments";
+import { opensSettingsOnly } from "@shared/cardEffects";
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
 import type { CardNote } from "@shared/cardNotes";
 import type {
@@ -28,9 +28,7 @@ import {
   type PastedText,
   pasteRefusal,
 } from "@shared/composer";
-import { deviceArrival } from "@shared/deviceArrival";
 import * as m from "@shared/i18n/messages.generated";
-import { integrationSignIn, openedSection } from "@shared/integrations";
 import {
   messagePicturesGo,
   picturesBytes,
@@ -51,10 +49,14 @@ import {
   isView,
 } from "../devices/viewWords";
 import { isCardOverlayPage } from "../overlay/overlayPage";
-import { openReaderSheet } from "../settings/AllowanceReaderSheet";
 import { arrivalOf } from "../settings/accountArrival";
-import { landingOf } from "../settings/settingsLanding";
-import { askWrapped } from "../settings/wrappedAsk";
+import {
+  arrivalForOpenEffect,
+  arrivalForWrapped,
+  drawHere,
+  openSettingsFromLiveCard,
+  showSettingsFromCard,
+} from "../settings/settingsArrival";
 import { readCardsAgain } from "./cardsReadAgain";
 import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
 import { pressesSoFar } from "./presses";
@@ -235,6 +237,15 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
   const homeCarries = (): boolean => {
     const mac = get().thisMac;
     return !isView(mac) || mac.choiceAttachments === true;
+  };
+  /**
+   * Whether this window's home takes a Settings press that answers nothing (`navigate`,
+   * `card-settings-press-apart.md`): an older home reads the value as an answer, so against one
+   * the press is refused with where to open Settings, and the card stays up.
+   */
+  const homePressesApart = (): boolean => {
+    const mac = get().thisMac;
+    return !isView(mac) || mac.settingsPress === true;
   };
   const heldIn = (cardId: string): FieldHeld | undefined => {
     const s = get();
@@ -423,6 +434,48 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         }));
         return;
       }
+      // A Settings button that only shows Settings at a place answers nothing: the core runs its
+      // checks and keeps what a choice would keep, the offer stays on the stack answerable, and
+      // Settings opens in a window of its own or, where none can, here (docs/settings-window.md).
+      // A change made on arrival, a folder pick or a browser is a choice and goes on below.
+      if (
+        source === "chrome" &&
+        chosen?.effect?.kind === "open" &&
+        opensSettingsOnly(chosen.effect)
+      ) {
+        if (!homePressesApart()) {
+          // An older home would answer the card with this value, so nothing is sent.
+          set((s) => ({
+            cardActionErrors: { ...s.cardActionErrors, [cardId]: m.viewFromHomeOnlyThere() },
+          }));
+          return;
+        }
+        set((s) => ({
+          pendingCardActions: { ...s.pendingCardActions, [cardId]: { actionId } },
+          cardActionErrors: withoutKey(s.cardActionErrors, cardId),
+        }));
+        try {
+          const { effect, refusal } = await window.infinitary.cards.act(
+            cardId,
+            actionId,
+            source,
+            { navigate: true },
+            submissionFor(mounted, input),
+          );
+          if (refusal) throw new Error(refusal);
+          if (effect?.kind === "open")
+            await openSettingsFromLiveCard(
+              effect.target === "wrapped" ? arrivalForWrapped() : arrivalForOpenEffect(effect),
+              set,
+            );
+        } catch (caught) {
+          const message = caught instanceof Error ? caught.message : String(caught);
+          set((s) => ({ cardActionErrors: { ...s.cardActionErrors, [cardId]: message } }));
+        } finally {
+          set((s) => ({ pendingCardActions: withoutKey(s.pendingCardActions, cardId) }));
+        }
+        return;
+      }
       if (chosen?.effect?.kind === "host" && chosen.effect.op === "secrets-keep") {
         // An ask to keep a secret: the values go from its masked fields with
         // the button's pass, in their own request, never as a card answer
@@ -588,43 +641,23 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
                 },
               });
           }
-        } else if (effect?.kind === "open" && effect.target === "wrapped") {
-          // Open Wrapped: Usage's Wrapped view in this window (docs/usage.md, "The December door").
-          askWrapped();
-          set({ view: "settings", settingsSection: "usage" });
         } else if (effect?.kind === "open" && !folderButton) {
-          // A crewmate's reader opens its sheet filled in for review; nothing saves it but Save.
-          const readerAccount =
-            effect.target === "subscriptions" ? readerSheetAccount(effect.item) : undefined;
-          if (readerAccount) openReaderSheet(readerAccount, effect.readerCommand);
-          set({
-            view: "settings",
-            ...(effect.target !== "settings" ? { settingsSection: openedSection(effect) } : {}),
-            ...(arrivalOf(effect) ? { accountArrival: arrivalOf(effect) } : {}),
-            ...(effect.useSavedReset ? { pendingUseSavedReset: effect.useSavedReset } : {}),
-            ...(effect.useSavedResets ? { pendingUseSavedResets: effect.useSavedResets } : {}),
-            ...(effect.signIn ? { pendingForgeSignIn: integrationSignIn(effect.signIn) } : {}),
-            ...(effect.target === "devices" ? deviceArrival(effect) : {}),
-            ...(effect.target === "settings" && effect.privateSite
-              ? { settingsSection: "integrations", pendingPrivateSite: effect.privateSite }
-              : {}),
-            ...(effect.target === "projects" && effect.forgeSignInOn
-              ? { pendingDeviceForgeSignIn: effect.forgeSignInOn }
-              : {}),
-            // The exact place a host card names: its section, and what that
-            // section shows on arrival, as a panel's point.openSettings names it.
-            ...(effect.section ? { settingsSection: effect.section } : {}),
-            ...(effect.item
-              ? {
-                  settingsItem: {
-                    section: effect.section ?? openedSection(effect),
-                    item: effect.item,
-                  },
-                }
-              : {}),
-            // A row the shared list names is landed on: in view, ringed and marked.
-            ...landingOf(effect.section ?? openedSection(effect), effect.item),
-          });
+          // A choice that answered the card and only shows Settings (a press from the card's body):
+          // Settings opens in a window of its own at the section, and the answered card stays in
+          // view as the card closed beside it. A choice that changes something on arrival (a device
+          // made, a site allowed, a sign-in restored) does that work here, where its row draws
+          // (docs/settings-window.md).
+          const place =
+            effect.target === "wrapped" ? arrivalForWrapped() : arrivalForOpenEffect(effect);
+          // The host's answer to an accepted choice (a saved reset, a sign-in again, a computer's
+          // new account) carries its work on the open effect too, and that work is done here.
+          const worksOnArrival =
+            effect.useSavedReset !== undefined ||
+            effect.useSavedResets !== undefined ||
+            arrivalOf(effect) !== null;
+          if (worksOnArrival || !opensSettingsOnly(effect)) drawHere(place);
+          else if ((await showSettingsFromCard(place, set)) === "window")
+            get().openPastCard(cardId);
         }
       } catch (caught) {
         if (held && !sentHeld) restoreHeld(cardId, held);

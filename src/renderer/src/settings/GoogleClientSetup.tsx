@@ -38,20 +38,36 @@ export function GoogleClientSetup({
   const [filled, setFilled] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
   const [keeping, setKeeping] = useState(false);
+  const [reading, setReading] = useState(false);
   const [problem, setProblem] = useState("");
   useEffect(() => {
     box.current?.focus();
   }, []);
 
+  // The newest chosen file owns the draft and the hold: an older read that ends later is ignored.
+  const newest = useRef(0);
   const take = async (file: File | undefined) => {
     if (!file) return;
+    const mine = ++newest.current;
     setProblem("");
     // Google's client file is a few hundred bytes; a large file is not one, and is never read.
     if (file.size > 16 * 1024) {
+      setReading(false);
       setProblem(m.integrationsGoogleClientFileNotJson());
       return;
     }
-    const text = await file.text();
+    setReading(true);
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      if (mine !== newest.current) return;
+      setReading(false);
+      setProblem(m.integrationsGoogleClientFileNotJson());
+      return;
+    }
+    if (mine !== newest.current) return;
+    setReading(false);
     if (field.current) field.current.value = text;
     setFilled(text.trim().length > 0);
     setChosen(file.name);
@@ -68,7 +84,7 @@ export function GoogleClientSetup({
   const keep = async (event: FormEvent) => {
     event.preventDefault();
     const file = field.current?.value ?? "";
-    if (!file.trim() || keeping) return;
+    if (!file.trim() || keeping || reading) return;
     setKeeping(true);
     setProblem("");
     try {
@@ -93,6 +109,7 @@ export function GoogleClientSetup({
         tabIndex={-1}
         className="fm-integrations-notice"
         data-integration-setup="google"
+        data-settings-draft={filled || keeping || reading ? "dirty" : "clean"}
         aria-labelledby={`${ids}-title`}
         onSubmit={(event) => void keep(event)}
       >
@@ -144,6 +161,11 @@ export function GoogleClientSetup({
                   mono
                   disabled={keeping}
                   onValue={(value) => {
+                    // Typed or pasted text is newer than a file still being read.
+                    if (reading) {
+                      newest.current += 1;
+                      setReading(false);
+                    }
                     setFilled(value.trim().length > 0);
                     setChosen(null);
                   }}
@@ -197,7 +219,7 @@ export function GoogleClientSetup({
             size="sm"
             pending={keeping}
             pendingLabel={m.integrationsGoogleSetupKeeping()}
-            disabled={!filled}
+            disabled={!filled || reading}
           >
             {m.integrationsGoogleSetupKeep()}
           </Button>

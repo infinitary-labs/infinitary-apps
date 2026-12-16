@@ -1124,6 +1124,20 @@ export const KEYBOARD_COMMANDS = {
     risk: "navigate",
     keys: [{ key: ",", meta: true }],
   },
+  // Settings in a window of its own (docs/settings-window.md), chosen by name: no default key.
+  "settings.window": {
+    get label() {
+      return m.commandSettingsWindow();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandSettingsWindowWords());
+    },
+  },
   // Chosen by name, and from the app menu's Keyboard Settings…, which no
   // change of keys can take away.
   "settings.keyboard": {

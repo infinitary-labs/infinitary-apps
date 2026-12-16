@@ -21,11 +21,13 @@ import { changesOff, changesOffWords, isView, linkCameBack } from "../devices/vi
 import {
   beginPointing,
   offersSettingsSection,
-  settingsPlaceState,
+  settingsPlaceArrival,
 } from "../plugins/point/settingsPlace";
 import { appReadExecutor, readBoardWithoutClosed } from "../plugins/reads/appExecutor";
 import { resyncReads } from "../plugins/reads/resync";
 import type { AccountArrival } from "../settings/accountArrival";
+import { showSettings } from "../settings/settingsArrival";
+import { isSettingsWindowPage } from "../settings/settingsWindowPage";
 import { detectVoiceSupport } from "../voice/voiceInput";
 import { recognizerPlace } from "../voice/whisperClient";
 import { type AppearanceSlice, appearanceSlice } from "./appearance";
@@ -267,6 +269,12 @@ type ShellCore = {
   setCommandSearchOpen: (open: boolean, only?: CommandSearchOnly, words?: string) => void;
   clearSettingsSection: () => void;
   clearSettingsItem: () => void;
+  /**
+   * Takes the request an effect read for itself: true, and the item is cleared, only while the
+   * store still holds that very request object. A newer request (even one naming the same row) that
+   * replaced it before the effect ran is left alone, and the effect does nothing.
+   */
+  claimSettingsItem: (request: { section: string; item: string }) => boolean;
   clearSettingsLanding: () => void;
   clearAccountArrival: () => void;
   clearPendingUseSavedReset: () => void;
@@ -545,10 +553,13 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // The message box's words stay with the first mate they were typed for (./firstMateWords.ts).
     keepWordsByFirstMate(get, set, useShellStore.subscribe);
     // The card overlay's message box borrows the main message and gives it back (./lendDraft.ts).
-    followOverlayLending(get, set);
+    // The Settings window has no message box or stack to hand these to: only a main window takes them.
+    const mainPage = !isSettingsWindowPage();
+    if (mainPage) followOverlayLending(get, set);
     // A click on a card's notification brings that card to the front, here or
     // in the window the click opened (src/main/notifiedCard.ts).
-    window.infinitary.cards.onNotified(() => void openNotifiedCard(get).catch(() => {}));
+    if (mainPage)
+      window.infinitary.cards.onNotified(() => void openNotifiedCard(get).catch(() => {}));
     window.infinitary.events.on((event) => get().applyEvent(event));
     // Unanswered (a Mac this one controls is out of reach): the stage stays
     // as it is, and reads again when that Mac is back (resync).
@@ -556,7 +567,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       cardsSnapshotLoaded: true,
       bootCardId: shownEntry(get())?.id ?? null,
     }))
-      .then((read) => (read ? openNotifiedCard(get) : undefined))
+      .then((read) => (read && mainPage ? openNotifiedCard(get) : undefined))
       .catch(() => {});
     // The crew orbit's roster at boot (a side channel, never shell state).
     void readBoard();
@@ -698,6 +709,11 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     }),
   clearSettingsSection: () => set({ settingsSection: null }),
   clearSettingsItem: () => set({ settingsItem: null }),
+  claimSettingsItem: (request) => {
+    if (get().settingsItem !== request) return false;
+    set({ settingsItem: null });
+    return true;
+  },
   clearSettingsLanding: () => set({ settingsLanding: null }),
   clearAccountArrival: () => set({ accountArrival: null }),
   clearPendingUseSavedReset: () => set({ pendingUseSavedReset: null }),
@@ -708,22 +724,26 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   applyEvent: (event) => {
     // The shared show-card door (inf:cards:show-past): Firstmate's pointing
     // and the shell's own gestures open the same held past-card entry.
-    if (event.type === "past_card_shown") get().openPastCard(event.cardId);
-    if (event.type === "open_card_shown") get().focusCard(event.cardId);
+    // The board is the main window's: the Settings window's store draws none of these.
+    const boardless = isSettingsWindowPage();
+    if (!boardless && event.type === "past_card_shown") get().openPastCard(event.cardId);
+    if (!boardless && event.type === "open_card_shown") get().focusCard(event.cardId);
     // The first mate's show-task and show-settings point as a panel's
     // `point.openRecord` and `point.openSettings` do (primitives/app-actions.md).
-    if (event.type === "task_record_shown") {
+    if (!boardless && event.type === "task_record_shown") {
       beginPointing();
       if (get().view !== "home") get().setView("home");
       get().openRecord(event.taskId);
     }
-    if (event.type === "settings_shown") {
+    // The main renderer alone routes it: both renderers share one event feed, and each keeps its
+    // own newest-pointing count, so the Settings window's copy could apply after a later panel's.
+    if (!boardless && event.type === "settings_shown") {
       // The check a panel's point.openSettings meets: a section this window
       // does not offer opens nothing, never another tab.
       const place = { section: event.section, ...(event.item ? { item: event.item } : {}) };
       const newest = beginPointing();
       void offersSettingsSection(place.section, get().thisMac).then((offered) => {
-        if (offered && newest()) set(settingsPlaceState(place));
+        if (offered && newest()) showSettings(settingsPlaceArrival(place), newest);
       });
     }
     // Fleet moments the character reacts to (captain-approved emote set),

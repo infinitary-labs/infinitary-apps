@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { hostPlatformProfile } from "@core/platform";
 import { COLOR_THEME_ATTRIBUTE, COLOR_THEME_SHEET } from "@shared/colorThemes";
 import { app, BrowserWindow, screen, type WebContents } from "electron";
-import { frontWindows } from "../windows";
+import { frontMainWindows } from "../windows";
 import { pngSize } from "./pageProtocol";
 import {
   buildCaptureHtml,
@@ -82,7 +82,7 @@ type Snapshot = {
 };
 
 function appWindow(): BrowserWindow | null {
-  for (const win of frontWindows()) {
+  for (const win of frontMainWindows()) {
     if (!win.isDestroyed() && !captureWindows.has(win)) return win;
   }
   return null;

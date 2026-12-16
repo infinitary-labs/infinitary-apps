@@ -2,6 +2,8 @@
 source:
   start:
     "fbd0ab74252b686a"
+  "#settings-in-its-own-window":
+    "56ceed98a0191b14"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -37,6 +39,17 @@ Các từ như hộp thư, chế độ tối hay chi tiêu tìm được cài đ
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái, từ Chung đến Thiết bị với Quan sát bên dưới, và các hàng Khởi chạy khi đăng nhập, Hiện trên Dock, thông báo, Nhập giọng nói, Bảng của bạn, Giữ tệp làm việc của tác vụ đã đóng, Xóa sạch dữ liệu tác vụ và Đặt lại Infinitary. Ô Tìm một cài đặt nằm trên các mục, và hàng hành động của nhóm nằm dưới hàng thông báo." width="1280" height="866" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái, từ Chung đến Thiết bị với Quan sát bên dưới, và các hàng Khởi chạy khi đăng nhập, Hiện trên Dock, thông báo, Nhập giọng nói, Bảng của bạn, Giữ tệp làm việc của tác vụ đã đóng, Xóa sạch dữ liệu tác vụ và Đặt lại Infinitary. Ô Tìm một cài đặt nằm trên các mục, và hàng hành động của nhóm nằm dưới hàng thông báo." width="1280" height="866" />
+
+## Cài đặt trong cửa sổ riêng {#settings-in-its-own-window}
+
+Trên Mac, PC Windows và máy tính Linux, một nút trên thẻ chỉ để cho bạn xem một chỗ trong Cài đặt sẽ mở Cài đặt trong cửa sổ thứ hai, ở đúng mục thẻ nêu.
+Thẻ vẫn hiện bên cạnh, và bạn vẫn trả lời được.
+Bấm một nút như vậy không trả lời thẻ.
+Còn câu trả lời bạn gõ trong thẻ và nút thực hiện một thay đổi trên thẻ, như cho phép một trang web, vẫn trả lời thẻ đó.
+**Mở trong cửa sổ riêng** trên thanh trên cùng của Cài đặt, hoặc **Mở Cài đặt trong cửa sổ riêng** trong tìm kiếm lệnh, chuyển mục đang mở sang cửa sổ đó.
+Mỗi lần chỉ mở một cửa sổ Cài đặt: biểu tượng bánh răng, ⌘, (Ctrl+, trên Linux và Windows) và mọi lối vào Cài đặt khác đều đưa nó lên phía trước.
+Escape (khi không có ô nhập hay điều khiển nào dùng), ⌘W (Ctrl+W trên Linux và Windows) hoặc nút đóng sẽ đóng nó.
+Một nút trong cửa sổ dẫn đến Trang chủ hoặc một tác vụ sẽ hiện cửa sổ chính và để Cài đặt mở.
 
 ## Các mục {#the-sections}
 

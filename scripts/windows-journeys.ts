@@ -5,15 +5,15 @@ import { fileURLToPath } from "node:url";
 /**
  * The journeys a Windows check request names (docs/windows.md, "Named
  * journeys"): each one a journey file under tests/windows that the check job
- * runs, named without `.spec.ts`. An empty request runs every one, as a batch
- * and a release always do.
+ * runs, named without `.spec.ts`. An empty request runs the journeys a batch and a
+ * release run, which leave out the update check's journey and every diagnostic.
  *
  *   JOURNEYS="installed-windows" node scripts/windows-journeys.ts [--checks]   (windows.yml's build job)
  *
  * Plain Node with no install. It writes `journeys=` to $GITHUB_OUTPUT when
- * that is set: the names, one space apart, or empty for every journey. With
+ * that is set: the names, one space apart, or empty for the batch's own journeys. With
  * `--checks` it writes `checks=` instead, the JSON list of journeys the check
- * job runs, each in a job of its own: every journey when none is named. A
+ * job runs, each in a job of its own: the batch's own journeys when none is named. A
  * name that is no such journey fails the run before anything is built.
  */
 
@@ -24,6 +24,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
  * then a Windows PC's own copy on the version that update left installed.
  */
 const UPDATE_JOURNEYS = ["windows-update", "windows-work-copy"];
+
+/**
+ * Journeys that run only when a request names them: a diagnostic of a window no source journey can
+ * see, which a batch's whole check leaves out.
+ */
+export const DIAGNOSTIC_JOURNEYS: readonly string[] = ["settings-window-windows"];
 
 /** The journeys the check job runs, by name, from the files under tests/windows. */
 export function checkJourneys(root = ROOT): string[] {
@@ -53,9 +59,11 @@ export function chosenJourneys(asked: string, known: readonly string[]): string[
   return [...new Set(names)];
 }
 
-/** The check job's matrix: each journey `chosen` names, or every one when it names none. */
+/** The check job's matrix: each journey `chosen` names, or the batch's own journeys (no diagnostic) when it names none. */
 export function checkJobs(chosen: readonly string[], known: readonly string[]): string[] {
-  return chosen.length === 0 ? [...known] : [...chosen];
+  return chosen.length === 0
+    ? known.filter((name) => !DIAGNOSTIC_JOURNEYS.includes(name))
+    : [...chosen];
 }
 
 function main(): void {
@@ -69,8 +77,8 @@ function main(): void {
   }
   console.log(
     chosen.length === 0
-      ? `This run checks every journey: ${known.join(", ")}.`
-      : `This run checks only ${chosen.join(", ")}, a diagnostic; a batch and a release check every journey.`,
+      ? `This run checks every journey a batch runs: ${checkJobs(chosen, known).join(", ")}; a diagnostic runs only when named (${DIAGNOSTIC_JOURNEYS.join(", ")}).`
+      : `This run checks only ${chosen.join(", ")}; a batch and a release run ${checkJobs([], known).join(", ")} and never a diagnostic.`,
   );
   if (!process.env.GITHUB_OUTPUT) return;
   if (process.argv.includes("--checks"))

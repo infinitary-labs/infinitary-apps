@@ -13,6 +13,7 @@ import { cardBody } from "./frames";
 import { launchApp } from "./launch";
 import { pastePictures } from "./prompt";
 import { feedLineOf, taskKey } from "./rails";
+import { settingsWindowOf } from "./settingsWindow";
 import { cardReply, expectNoCard, expectUpdateSeen, shownCard } from "./stack";
 import { withoutReadClock } from "./taskDetailReads";
 
@@ -419,6 +420,7 @@ test("an undeclared choice leaves its card and answer task open, then a declared
         default: true,
         effect: { kind: "open", target: "settings" },
       },
+      { id: "answer", label: "Answer it" },
     ],
   });
   db.close();
@@ -508,8 +510,16 @@ test("an undeclared choice leaves its card and answer task open, then a declared
         await page.evaluate(() => window.infinitary.tasks.detail("undeclared-answer")),
       ),
     ).toEqual(withoutReadClock(before.task));
+    // A Settings button only opens the section in the Settings window and answers nothing; the
+    // card stays up and its own answer closes it.
     await open.click();
-    await expect(page.getByRole("tab", { name: "General", exact: true })).toBeVisible();
+    const settings = await settingsWindowOf(app);
+    await expect(settings.getByRole("tab", { name: "General", exact: true })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(title).toBeVisible();
+    await page.getByRole("button", { name: "Answer it", exact: true }).click();
     await expect
       .poll(() => page.evaluate(() => window.infinitary.tasks.detail("undeclared-answer")))
       .toMatchObject({ status: "done", closedReason: "answered", waitingCardId: null });

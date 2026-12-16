@@ -1019,6 +1019,7 @@
 "cardSavedResetCrewWaits" = "除非你使用一次已保存的重置，否则船员的工作会改用较弱的模型，或等到额度重置。";
 "cardSavedResetCrewWaitsThere" = "除非你使用一次已保存的重置，否则船员%1$@进行的工作会改用较弱的模型，或等到额度重置。";
 "cardSavedResetsOpenPage" = "在 %1$@ 打开用量页面";
+"cardSettingsWindowFailed" = "设置没能在单独的窗口中打开。请再点一次按钮。";
 "cardSignInAgainNotNow" = "暂不";
 "cardSinceSeenApproved" = "你批准了较早的版本 · %1$@";
 "cardSinceSeenChose" = "你选择了“%1$@” · %2$@";
@@ -1327,6 +1328,8 @@
 "commandSettingsSecretsWords" = "机密, 密钥, 批准, 恢复";
 "commandSettingsUsage" = "打开用量";
 "commandSettingsUsageWords" = "令牌, 模型, 费用, 美元";
+"commandSettingsWindow" = "在单独的窗口中打开设置";
+"commandSettingsWindowWords" = "单独, 新窗口, 旁边, 分离, 第二个";
 "commandSizeLarger" = "放大所有内容";
 "commandSizeReset" = "恢复为默认大小";
 "commandSizeSmaller" = "缩小所有内容";
@@ -4101,7 +4104,9 @@
 "refuseRunbooksFolderOn" = "你的操作手册文件夹在 %1$@ 上";
 "refuseSecretsIsNotInThisBuild" = "此版本不包含机密功能";
 "refuseSecretsTab" = "机密";
+"refuseSettingsHasAnEditInProgress" = "请先保存或取消正在编辑的内容。移动设置会丢失它。";
 "refuseSettingsIsAlreadyOpen" = "设置已经打开";
+"refuseSettingsIsInItsOwnWindow" = "设置已在单独的窗口中";
 "refuseSettingsIsOpen" = "设置已打开";
 "refuseSettingsIsRecordingAKey" = "设置正在录制按键";
 "refuseSettingsIsWaitingForADictationKey" = "设置正在等待听写按键";
@@ -5587,6 +5592,7 @@
 "settingsLocalSeatModelLabel" = "本地模型";
 "settingsLocalSeatRun" = "让你的大副在本地模型上运行";
 "settingsLocalSeatSaveFailed" = "无法保存本地模型设置。请重试。";
+"settingsMainNotReached" = "主窗口没有响应。请再试一次。";
 "settingsMenuPaused" = "已暂停";
 "settingsModelsAutomaticChoice" = "Infinitary 会为每项任务选择模型。你也可以指定模型，或固定想优先尝试的模型。";
 "settingsModelsDormantPins" = "这些固定的模型在更新前未启用。恢复之前，Infinitary 不会尝试它们。要让 Infinitary 再次选择项目在哪台电脑上运行，请在“项目” → “运行于”中选择“自动”。";
@@ -6940,6 +6946,7 @@
 "shellTopBarCloseWindow" = "关闭窗口";
 "shellTopBarMaximize" = "最大化";
 "shellTopBarMinimize" = "最小化";
+"shellTopBarOpenSettingsWindow" = "在单独的窗口中打开";
 "shellTopBarRestore" = "还原";
 "shellTopBarSettings" = "设置";
 "shellTopBarWrapped" = "Wrapped %1$@";

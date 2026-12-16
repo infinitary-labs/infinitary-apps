@@ -135,6 +135,7 @@ import { registerPrivilegedSchemes } from "./schemes";
 import { installCsp } from "./security/baseline";
 import { configurePermissions } from "./security/permissions";
 import { defaultRendererSourceOptions } from "./security/rendererSource";
+import { startSettingsWindow } from "./settingsWindow";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
 import { showTrayIcon } from "./trayIcon";
@@ -1406,6 +1407,16 @@ export async function startApp(
         broadcast: (state) => broadcast("inf:local-yes:work", state),
       });
       workLocalYes.start();
+      const settingsWindow = startSettingsWindow({
+        mainDir,
+        rendererSource,
+        shell,
+        hideWindow,
+        isDev,
+        isRelease,
+        pageArguments,
+        keyReminders: reminders,
+      });
       registerIpc({
         workLocalYes,
         rendererSource,
@@ -1413,6 +1424,7 @@ export async function startApp(
         shell,
         keyReminders: reminders,
         cardOverlay,
+        settingsWindow,
         host,
         frameMounts,
         fileViews,

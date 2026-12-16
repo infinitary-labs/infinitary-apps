@@ -4,8 +4,8 @@ import { dirname, join } from "node:path";
 import { type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import {
   keepsAtClose,
-  LET_GO_DATA_KEY,
   LEFTOVERS_DATA_KEY,
+  LET_GO_DATA_KEY,
   type LeftoversReport,
   type LetGoReport,
   leftoversKept,
@@ -480,7 +480,9 @@ function programsNamed(programs: readonly { pid: number; name: string }[]): stri
  * and goes unsaid; a let-go with nothing left to say writes no line.
  */
 export function letGoLine(report: LetGoReport): { text: string; said: Said } | undefined {
-  const ended = report.programs.filter(({ outcome }) => outcome === "ended" || outcome === "killed");
+  const ended = report.programs.filter(
+    ({ outcome }) => outcome === "ended" || outcome === "killed",
+  );
   const survived = report.programs.filter(({ outcome }) => outcome === "survived");
   const what: SaidPart | undefined =
     ended.length > 0 && survived.length > 0
@@ -580,7 +582,7 @@ export class LeftoverPrograms {
    * what still holds its folders (`sweepLetGo`).
    */
   async letGo(taskId: string): Promise<void> {
-    const { tasks, crewmatesDir, shellGroups } = this.options;
+    const { tasks, shellGroups } = this.options;
     const record = tasks.get(taskId);
     if (!record || closed(record) || !shellGroups) return;
     const report = await sweepLetGo({

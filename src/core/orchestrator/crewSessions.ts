@@ -1419,7 +1419,10 @@ export class CrewSessions {
         ? session.letGoIdle()
         : session.detach().then(async () => {
             await this.core.options.leftovers?.letGo?.(runtime.id).catch((caught: unknown) => {
-              console.warn(`[crew] could not end what ${runtime.id}'s commands left running:`, caught);
+              console.warn(
+                `[crew] could not end what ${runtime.id}'s commands left running:`,
+                caught,
+              );
             });
             return true;
           });

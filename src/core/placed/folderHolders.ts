@@ -327,8 +327,7 @@ export async function endShellLeftovers(
   const byPid = new Map(rows.map((row) => [row.pid, row]));
   const family = ownFamily(rows, options.appPid ?? process.pid, true);
   const left = rows.filter(
-    (row) =>
-      !row.exited && row.pid > 1 && !family.has(row.pid) && inCrewShell(row, byPid, shells),
+    (row) => !row.exited && row.pid > 1 && !family.has(row.pid) && inCrewShell(row, byPid, shells),
   );
   const names = await programNames(left.map((row) => row.pid));
   return Promise.all(

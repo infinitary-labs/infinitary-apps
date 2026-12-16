@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "card-drag-select-scrolls",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Dragging to select in a long card scrolls it",
+      "body": "Dragging the mouse past the top or bottom edge of a long card now scrolls the card and keeps extending your selection, so you can copy the whole card, not only the part in view.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

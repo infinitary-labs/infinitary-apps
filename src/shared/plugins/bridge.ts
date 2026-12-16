@@ -439,6 +439,8 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
   }),
   z.object({ fm: fmMarker, type: z.literal("selection-cleared"), document: z.string() }),
   z.object({ fm: fmMarker, type: z.literal("pointer-down"), document: z.string() }),
+  /** A mouse press began or ended a drag-selection in the frame, which stops hearing the pointer past its visible part. */
+  z.object({ fm: fmMarker, type: z.literal("selecting"), document: z.string(), on: z.boolean() }),
   z.object({
     fm: fmMarker,
     type: z.literal("revealed"),
@@ -830,6 +832,8 @@ export type HostMessage =
     }
   /** The card is shown: a held page releases its scripts and animations. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "activate" }
+  /** Where the held pointer is in the document, once it is past the visible part: the drag-selection ends there. */
+  | { fm: typeof FRAME_BRIDGE_VERSION; type: "extend-selection"; x: number; y: number }
   /**
    * The card's shown size; `maximized` while the card is maximized, saying
    * whether the body lays out as prose or as a preview (`isPreviewBody`),

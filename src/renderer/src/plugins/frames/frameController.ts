@@ -101,6 +101,8 @@ export type FrameMountSpec = {
   onSelectionCleared?: () => void;
   /** The captain pressed inside the frame's annotated document. */
   onPointerDown?: () => void;
+  /** A mouse drag-selection began (`true`) or ended in the frame's document. */
+  onSelecting?: (on: boolean) => void;
   revision?: { offerId: string; starts: readonly number[] };
   /** Read-catalog names the plugin declared (its manifest's capabilities.reads). */
   reads: readonly string[];
@@ -632,6 +634,11 @@ export class FrameController {
     if (this.ready && width) this.port.post(widthMessage(width, maximized));
   }
 
+  /** Ends a held drag-selection at this point of the document (CSS pixels from its top left). */
+  extendSelection(x: number, y: number): void {
+    if (this.ready) this.port.post({ fm: V, type: "extend-selection", x, y });
+  }
+
   /** Pushes the chrome's box over the document; a document not yet born gets it on its `ready`. */
   setInset(inset: FrameInset | undefined): void {
     const before = this.spec.inset;
@@ -815,6 +822,9 @@ export class FrameController {
         return;
       case "pointer-down":
         this.spec.onPointerDown?.();
+        return;
+      case "selecting":
+        this.spec.onSelecting?.(message.on);
         return;
       case "revealed": {
         const pending = this.revealing;

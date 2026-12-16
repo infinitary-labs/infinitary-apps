@@ -4,6 +4,7 @@ import { build } from "vite";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
 import { inlineCatalogPlugin } from "./generate-messages.ts";
+import { generatedFileMatches } from "./text-files.ts";
 import { ANDROID_ASSETS, ANDROID_WEBVIEW_TARGET } from "./phone-android.ts";
 
 /**
@@ -18,7 +19,7 @@ function keep(name: string, contents: string | Buffer, into = directory) {
   const path = join(into, name);
   const bytes = Buffer.from(contents);
   if (check) {
-    if (!readFileSync(path).equals(bytes)) throw staleGeneratedFile(relative(REPO_ROOT, path), "node scripts/generate-phone-cards.ts");
+    if (!generatedFileMatches(path, contents)) throw staleGeneratedFile(relative(REPO_ROOT, path), "node scripts/generate-phone-cards.ts");
   } else { mkdirSync(into, { recursive: true }); writeFileSync(path, bytes); }
 }
 /** One parent page's script, bundled from its entry as one readable classic script. */

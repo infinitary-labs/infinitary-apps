@@ -14,7 +14,8 @@ import { openSize, openWindow } from "./window";
  * that comes after a newer push draws nothing over it, a question open
  * while the network comes stays as it was, a Turn off or Turn on the
  * computer does not take says so and keeps the focus where it was asked,
- * and the focus follows the row's own button through pushes and late answers.
+ * the focus follows the row's own button through pushes and late answers,
+ * and a late answer leaves a question opened since as it is.
  */
 
 const RELAY = "relay.example.com:47624";
@@ -155,5 +156,56 @@ test("the relay row follows this computer's answers and pushes in their order", 
   await expect.poll(() => document.body.textContent?.includes(TABLET.name)).toBe(false);
   expect(document.activeElement).toBe(went);
   expect(document.querySelector("[data-device-relay-question]")).toBeNull();
+
+  // Section: Escape while Turn on waits, after a push already drew the relay
+  // on, puts the focus on Turn off at once, and the answer leaves it where
+  // the person went meanwhile.
+  bridge.push("inf:devices:addresses", ADDRESSES);
+  const offAgain = await shown('[data-device-way="internet"][data-relay-state="off"]');
+  button(offAgain, RELAY_WORDS.use).focus();
+  await userEvent.keyboard("{Enter}");
+  await shown("[data-device-relay-question]");
+  await userEvent.keyboard(`${RELAY}{Enter}`);
+  await expect.poll(() => bridge.requests("inf:devices:relay:set").length).toBe(5);
+  const onWhileWaiting = late;
+  bridge.push("inf:devices:addresses", withRelay({ at: RELAY, state: "ready" }));
+  await shown('[data-device-way="internet"][data-relay-state="ready"]');
+  await userEvent.keyboard("{Escape}");
+  await gone("[data-device-relay-question]");
+  await expect.poll(() => document.activeElement?.textContent).toBe(RELAY_WORDS.turnOff);
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  const wentAgain = document.activeElement;
+  expect(wentAgain?.textContent).not.toBe(RELAY_WORDS.turnOff);
+  onWhileWaiting(withRelay({ at: RELAY, state: "ready" }));
+  await new Promise((done) => setTimeout(done, 0));
+  bridge.push("inf:devices", [PHONE, TABLET]);
+  await expect.poll(() => document.body.textContent?.includes(TABLET.name)).toBe(true);
+  expect(document.activeElement).toBe(wentAgain);
+
+  // Section: an answer to a question put away leaves a question opened
+  // since as it is, with what was typed and the focus.
+  bridge.push("inf:devices:addresses", ADDRESSES);
+  const offOnce = await shown('[data-device-way="internet"][data-relay-state="off"]');
+  button(offOnce, RELAY_WORDS.use).focus();
+  await userEvent.keyboard("{Enter}");
+  await shown("[data-device-relay-question]");
+  await userEvent.keyboard(`${RELAY}{Enter}`);
+  await expect.poll(() => bridge.requests("inf:devices:relay:set").length).toBe(6);
+  const earlier = late;
+  await userEvent.keyboard("{Escape}");
+  await gone("[data-device-relay-question]");
+  await expect.poll(() => document.activeElement?.textContent).toBe(RELAY_WORDS.use);
+  await userEvent.keyboard("{Enter}");
+  await shown("[data-device-relay-question]");
+  await userEvent.keyboard("relay.other.net:1");
+  earlier(withRelay({ at: RELAY, state: "ready" }));
+  await new Promise((done) => setTimeout(done, 0));
+  bridge.push("inf:devices", [PHONE]);
+  await expect.poll(() => document.body.textContent?.includes(TABLET.name)).toBe(false);
+  const reopened = document.querySelector<HTMLInputElement>("#device-relay");
+  expect(reopened?.value).toBe("relay.other.net:1");
+  expect(document.activeElement).toBe(reopened);
+  await userEvent.keyboard("{Escape}");
+  await gone("[data-device-relay-question]");
   expect(unansweredOf(bridge)).toEqual([]);
 });

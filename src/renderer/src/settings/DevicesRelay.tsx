@@ -27,7 +27,8 @@ export function RelayWay({
   const [asking, setAsking] = useState(false);
   const [draft, setDraft] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  // Which save waits: Turn on's from the question, or Turn off's.
+  const [saving, setSaving] = useState<"on" | "off" | null>(null);
   // Focus goes back to the row's own button, Use a relay or Turn off,
   // whichever the row shows once the question closes or an answer comes:
   // the tab draws this computer's answer before `set` goes on, so the row
@@ -35,14 +36,13 @@ export function RelayWay({
   const [back, setBack] = useState(false);
   const row = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
-  // An answer that comes after the question was put away leaves the focus
-  // wherever the person went meanwhile.
-  const stillAsking = useRef(false);
-  stillAsking.current = asking;
+  // Counts once each time the question opens or closes, so an answer knows
+  // whether the question that asked it is still the one open.
+  const question = useRef(0);
   useEffect(() => {
     if (asking || !back) return;
     // Turn off is disabled while its save waits, and a disabled button takes no focus.
-    if (relay && saving) return;
+    if (relay && saving === "off") return;
     const act = row.current?.querySelector<HTMLElement>(
       `[data-relay-act="${relay ? "off" : "use"}"] button`,
     );
@@ -52,6 +52,7 @@ export function RelayWay({
   }, [asking, back, saving, relay]);
   const words = relayWayWords(relay, devices.filter((device) => device.throughRelay).length);
   const close = () => {
+    question.current += 1;
     setAsking(false);
     setDraft("");
     setProblem(null);
@@ -59,19 +60,25 @@ export function RelayWay({
   };
   const set = async (at: string | null) => {
     if (!onSetRelay) return;
-    setSaving(true);
+    const asked = question.current;
+    setSaving(at === null ? "off" : "on");
     setProblem(null);
     const taken = await onSetRelay(at);
-    setSaving(false);
-    if (!taken) {
-      setProblem(RELAY_WORDS.notSaved);
+    setSaving(null);
+    if (at === null) {
+      if (!taken) setProblem(RELAY_WORDS.notSaved);
       // Its button was disabled while it waited, which let the focus go.
-      if (at === null) setBack(true);
-      else if (field.current) focusWithRing(field.current);
+      setBack(true);
       return;
     }
-    if (at === null) setBack(true);
-    else if (stillAsking.current) close();
+    // An answer to a question put away leaves the focus wherever the person
+    // went, and any question they opened since as it is.
+    if (question.current !== asked) return;
+    if (taken) close();
+    else {
+      setProblem(RELAY_WORDS.notSaved);
+      if (field.current) focusWithRing(field.current);
+    }
   };
   return (
     <>
@@ -97,7 +104,12 @@ export function RelayWay({
           !asking &&
           (relay ? (
             <span data-relay-act="off">
-              <Button variant="ghost" size="sm" disabled={saving} onClick={() => void set(null)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={saving === "off"}
+                onClick={() => void set(null)}
+              >
                 {RELAY_WORDS.turnOff}
               </Button>
             </span>
@@ -107,6 +119,7 @@ export function RelayWay({
                 variant="secondary"
                 size="sm"
                 onClick={() => {
+                  question.current += 1;
                   setProblem(null);
                   setAsking(true);
                 }}
@@ -165,7 +178,7 @@ export function RelayWay({
               }}
               style={{ flex: 1, minWidth: 220, width: "auto" }}
             />
-            <Button type="submit" size="sm" disabled={saving || draft.trim() === ""}>
+            <Button type="submit" size="sm" disabled={saving !== null || draft.trim() === ""}>
               {RELAY_WORDS.turnOn}
             </Button>
             <Button variant="ghost" size="sm" type="button" onClick={close}>

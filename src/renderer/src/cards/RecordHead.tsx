@@ -115,6 +115,17 @@ export function RecordLatestReport({ detail }: { detail: TaskDetail }) {
   );
 }
 
+/**
+ * Whether the Now row would only say the latest report again: the newest
+ * thing a crewmate wrote is usually its report, which now leads the Info view.
+ */
+export function nowRepeatsReport(
+  now: { text: string } | null | undefined,
+  report: string | null,
+): boolean {
+  return Boolean(now && report && now.text.trim() === report.trim());
+}
+
 /** One row of the record's head, its micro label in the side column (the shared facts' row). */
 function Row({ label, hook, children }: { label: string; hook?: string; children: ReactNode }) {
   return (

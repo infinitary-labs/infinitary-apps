@@ -40,6 +40,7 @@ import { recordOpenSections, recordReadingPlaceId, useCardReadingPlace } from ".
 import type { HtmlCardBody } from "./PrototypeBody";
 import { RecordCost } from "./RecordCost";
 import {
+  nowRepeatsReport,
   RecordAttention,
   RecordDelivered,
   RecordGoal,
@@ -488,7 +489,11 @@ export function RecordCard({
             <RecordLatestReport detail={shown} />
             <RecordAttention detail={shown} onOpenChange={openLink} />
             <TaskFactRows
-              facts={quiet ? { ...facts, now: null } : facts}
+              facts={
+                quiet || nowRepeatsReport(facts.now, shown.outcomeSummary)
+                  ? { ...facts, now: null }
+                  : facts
+              }
               lead={
                 <>
                   <RecordDelivered detail={shown} />

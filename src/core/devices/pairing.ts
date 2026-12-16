@@ -1169,9 +1169,15 @@ export class DevicePairing implements PairedDevices {
     )
       return null;
     if (entry) {
-      if (this.relay.came(entry.id, how?.relayed === true)) {
-        // A socket the relay joined says nothing of where the device dialed or from.
+      const wasRelayed = this.relay.throughRelay(entry.id);
+      const relayed = this.relay.came(entry.id, how?.relayed === true);
+      if (relayed !== wasRelayed) this.invalidateProjection();
+      if (relayed) {
+        // A socket the relay joined says nothing of where the device dialed
+        // or from: no caller, and no address on this network to update it at.
         if (this.tailscale.noteCaller(entry.id, undefined)) this.invalidateProjection();
+        if (request.headers.upgrade?.toLowerCase() === "websocket")
+          this.updatePeers.delete(entry.id);
       } else {
         if (isTailscaleSocket(request.socket)) {
           const label = tailscaleCallerLabel(tailscaleCallerOf(request.socket));

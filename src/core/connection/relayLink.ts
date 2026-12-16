@@ -179,11 +179,12 @@ export function startRelayLink(options: RelayLinkOptions): RelayLink {
     // announced, is read first.
     let pending = after.toString("latin1");
     // Whole lines are read first, so a burst of announcements is never cut;
-    // only what is left unfinished is held to one line's length.
+    // each line, finished or not, is held to the wire's length.
     const hear = () => {
       for (;;) {
         const end = pending.indexOf("\n");
         if (end < 0) break;
+        if (end > RELAY_LINE_MAX) return void socket.destroy();
         const line = readRelayLine(pending.slice(0, end).replace(/\r$/, ""));
         pending = pending.slice(end + 1);
         if (line?.said === "open") acceptFor(line.id);

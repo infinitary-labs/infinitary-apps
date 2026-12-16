@@ -85,10 +85,12 @@ describe("the home's link to its relay", () => {
     expect(relay.closed()).toBe(false);
   });
 
-  it("closes the link on an unfinished line longer than the wire allows", async () => {
-    const relay = await fakeRelay("x".repeat(RELAY_LINE_MAX + 1));
-    link(relay.at, () => {});
-    await until(() => relay.closed());
-    expect(relay.accepts).toEqual([]);
+  it("closes the link on a line longer than the wire allows, finished or not", async () => {
+    for (const said of ["x".repeat(RELAY_LINE_MAX + 1), `${"x".repeat(RELAY_LINE_MAX + 1)}\n`]) {
+      const relay = await fakeRelay(said);
+      link(relay.at, () => {});
+      await until(() => relay.closed());
+      expect(relay.accepts).toEqual([]);
+    }
   });
 });

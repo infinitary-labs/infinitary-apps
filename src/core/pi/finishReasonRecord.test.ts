@@ -268,6 +268,37 @@ describe("the raw ending kept for a reply that finished with an error", () => {
     expect(safety.diagnostics).toBeUndefined();
   });
 
+  it("reads the reason from the failure text when the adapter names no raw reason or response id", async () => {
+    // OpenRouter's image adapter fails a reply this way: no rawStopReason, no responseId.
+    const sent = {
+      choices: [{ index: 0, finish_reason: "error", native_finish_reason: "UNKNOWN" }],
+    };
+    const failed = {
+      role: "assistant",
+      content: [],
+      api: model.api,
+      provider: model.provider,
+      model: model.id,
+      usage: (await reply(thinkingThenError)).usage,
+      stopReason: "error",
+      errorMessage: "Provider finish_reason: error (native_finish_reason: UNKNOWN)",
+      timestamp: Date.now(),
+    } as AssistantMessage;
+    const observed = observeRequests({
+      streamSimple: (_served, _sent, options) => {
+        const stream = createAssistantMessageEventStream();
+        void Promise.resolve(options?.onProviderStreamEvent?.(sent, model)).then(() =>
+          stream.end(failed),
+        );
+        return stream;
+      },
+    } as ModelRuntime);
+    const message = await observed.runtime.streamSimple(model, context, {}).result();
+    expect(kept(message).map((entry) => entry.details)).toEqual([
+      { finishReason: "error", chunks: 1, lastChunks: [sent] },
+    ]);
+  });
+
   it("still gives the request its ledger record when a raw event cannot be copied", async () => {
     // The risk analysis's attack case: an adapter that hands on an SDK object, not parsed JSON.
     const looped: { self?: unknown } = {};

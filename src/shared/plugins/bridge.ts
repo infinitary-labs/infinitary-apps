@@ -439,7 +439,11 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
   }),
   z.object({ fm: fmMarker, type: z.literal("selection-cleared"), document: z.string() }),
   z.object({ fm: fmMarker, type: z.literal("pointer-down"), document: z.string() }),
-  /** A mouse press began or ended a drag-selection in the frame, which stops hearing the pointer past its visible part. */
+  /**
+   * A mouse drag-selection in the frame began (`on: true`) or ended (`on: false`). The frame repeats `on: true` on every
+   * move of a held press over it, which the host reads as "the drag is back over the frame": the frame stops hearing the
+   * pointer past the part of it the card shows.
+   */
   z.object({ fm: fmMarker, type: z.literal("selecting"), document: z.string(), on: z.boolean() }),
   z.object({
     fm: fmMarker,

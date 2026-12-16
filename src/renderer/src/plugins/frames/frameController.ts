@@ -101,7 +101,10 @@ export type FrameMountSpec = {
   onSelectionCleared?: () => void;
   /** The captain pressed inside the frame's annotated document. */
   onPointerDown?: () => void;
-  /** A mouse drag-selection began (`true`) or ended in the frame's document. */
+  /**
+   * A mouse drag-selection began (`true`) or ended in the frame's document. `true` repeats on each move of the held press
+   * over the frame, saying the drag is back over it.
+   */
   onSelecting?: (on: boolean) => void;
   revision?: { offerId: string; starts: readonly number[] };
   /** Read-catalog names the plugin declared (its manifest's capabilities.reads). */

@@ -364384,7 +364384,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }),
     object({ fm: fmMarker, type: literal("selection-cleared"), document: string() }),
     object({ fm: fmMarker, type: literal("pointer-down"), document: string() }),
-    /** A mouse press began or ended a drag-selection in the frame, which stops hearing the pointer past its visible part. */
+    /**
+     * A mouse drag-selection in the frame began (`on: true`) or ended (`on: false`). The frame repeats `on: true` on every
+     * move of a held press over it, which the host reads as "the drag is back over the frame": the frame stops hearing the
+     * pointer past the part of it the card shows.
+     */
     object({ fm: fmMarker, type: literal("selecting"), document: string(), on: boolean() }),
     object({
       fm: fmMarker,

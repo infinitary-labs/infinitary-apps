@@ -399,7 +399,7 @@ async function runGit(
     ...(options.signal ? { signal: options.signal } : {}),
     ...(options.ownGroup ? { ownGroup: true } : {}),
     env: {
-      ...hostEnv(),
+      ...hostEnv({}, repoDir),
       ...options.env,
       // Where that git's own parts are: never the caller's to change.
       ...app?.env,
@@ -408,12 +408,14 @@ async function runGit(
       // meanwhile fails. What has to write the index still locks it.
       GIT_OPTIONAL_LOCKS: "0",
       // Worktree/commit plumbing must not stall on user hooks or signing,
-      // and GitHub answers only to the app's own sign-in (`hostEnv.ts`).
+      // and GitHub answers only to the app's own sign-in (`hostEnv.ts`) -
+      // unless this repository's own config names a helper for the host,
+      // which is the folder's choice and keeps its reset out.
       GIT_CONFIG_PARAMETERS: [
         "'commit.gpgsign=false'",
         "'core.hooksPath=/dev/null'",
         ...(options.noCleanup ? ["'maintenance.auto=false'"] : []),
-        ...gitHelperResetParameters(),
+        ...gitHelperResetParameters(repoDir),
       ].join(" "),
     },
   });
@@ -429,7 +431,7 @@ export async function writeGitBlob(repoDir: string, object: string, to: string):
   const app = bundledGit();
   const command = atUtilityQos(app?.binary ?? "git", ["-C", repoDir, "cat-file", "blob", object]);
   const child = spawn(command.file, command.args, {
-    env: { ...hostEnv(), ...app?.env },
+    env: { ...hostEnv({}, repoDir), ...app?.env },
     stdio: ["ignore", "pipe", "pipe"],
   });
   const stderr: Buffer[] = [];

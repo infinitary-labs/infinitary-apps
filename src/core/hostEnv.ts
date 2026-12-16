@@ -1,4 +1,5 @@
-import { delimiter, win32 } from "node:path";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { delimiter, dirname, join, resolve, win32 } from "node:path";
 import { SETTING_PREFIXES } from "../shared/envSettings";
 import { hostPlatform } from "./platform";
 import { DEV_STARTER_SETTING } from "./update/devStarter";
@@ -195,9 +196,14 @@ function settingsSearchPath(
  *   the person's own server the app holds a sign-in for (a GitHub
  *   Enterprise host), so neither the Mac's keychain helper nor another
  *   program's sign-in ever answers for them under the app (the owner's
- *   "ignore the existing gh sign-in"). Every other host keeps the person's
- *   own helpers; an SSH origin is the person's own agent, untouched. The
- *   hosts are read at each spawn, so a sign-in made since counts.
+ *   "ignore the existing gh sign-in"). A folder whose own `.git/config`
+ *   names a credential helper for a host is the person's per-folder
+ *   choice for that folder alone, so a spawn told its folder (the git
+ *   runner, a shell's start folder) leaves that host's reset out and the
+ *   folder's helper answers there (`preservedLocalCredentialHosts`
+ *   below). Every other host keeps the person's own helpers; an SSH
+ *   origin is the person's own agent, untouched. The hosts are read at
+ *   each spawn, so a sign-in made since counts.
  *
  * Unset until the composition root names the helper (a unit test's child
  * gets none of it).
@@ -214,18 +220,201 @@ export function configureGitSignIn(config: GitSignInEnv | undefined): void {
   gitSignIn = config;
 }
 
-/** The `GIT_CONFIG_PARAMETERS` entries that empty the credential helpers for the app's hosts. */
-export function gitHelperResetParameters(): string[] {
-  const hosts =
-    typeof gitSignIn?.hosts === "function" ? gitSignIn.hosts() : (gitSignIn?.hosts ?? []);
-  return hosts.map((host) => `'credential.https://${host}.helper='`);
+function configuredGitHosts(): readonly string[] {
+  return typeof gitSignIn?.hosts === "function" ? gitSignIn.hosts() : (gitSignIn?.hosts ?? []);
 }
 
-/** The git half of every child's environment (see `configureGitSignIn`). */
-export function gitSignInEnv(): NodeJS.ProcessEnv {
+/**
+ * The `GIT_CONFIG_PARAMETERS` entries that empty the credential helpers
+ * for the app's hosts, except a host `folder`'s own git config answers
+ * with a helper of its own (see `configureGitSignIn`).
+ */
+export function gitHelperResetParameters(folder?: string): string[] {
+  const hosts = configuredGitHosts();
+  const preserved = folder ? preservedLocalCredentialHosts(folder, hosts) : new Set<string>();
+  return hosts
+    .filter((host) => !preserved.has(host))
+    .map((host) => `'credential.https://${host}.helper='`);
+}
+
+/**
+ * The hosts among `hosts` a folder's own git config answers with a
+ * helper of its own: an effectively non-empty `credential.helper`, or
+ * `credential.<url>.helper` for that host's `https://` address (or the
+ * host alone), in the folder's local config alone. An empty helper
+ * entry clears the ones before it, as git reads them, in the local
+ * config and in a per-worktree config where the repository enables one.
+ * The helper's value is never kept or handed on: git reads it from the
+ * folder's config itself, so it is never in an environment either.
+ */
+function preservedLocalCredentialHosts(folder: string, hosts: readonly string[]): Set<string> {
+  const files = localGitConfigFiles(folder);
+  if (files.length === 0) return new Set();
+  const signature = files
+    .map((file) => {
+      try {
+        const stat = statSync(file);
+        return `${file}:${stat.mtimeMs}:${stat.size}`;
+      } catch {
+        return `${file}:missing`;
+      }
+    })
+    .join("\n");
+  let effective = localCredentialCache.get(signature);
+  if (!effective) {
+    effective = parseLocalCredentialHelpers(files.map((file) => readFileSync(file, "utf8")));
+    if (localCredentialCache.size > 256) localCredentialCache.clear();
+    localCredentialCache.set(signature, effective);
+  }
+  const preserved = new Set<string>();
+  const generic = effective.get("") === true;
+  for (const host of hosts) {
+    if (generic) {
+      preserved.add(host);
+      continue;
+    }
+    const url = `https://${host}`.toLowerCase();
+    for (const [context, present] of effective) {
+      if (
+        present &&
+        (context === url || context === host.toLowerCase() || context.startsWith(`${url}/`))
+      ) {
+        preserved.add(host);
+        break;
+      }
+    }
+  }
+  return preserved;
+}
+
+const localCredentialCache = new Map<string, ReadonlyMap<string, boolean>>();
+
+/** The config files git reads as this folder's local scope, nearest repository first. */
+function localGitConfigFiles(folder: string): string[] {
+  let dir = resolve(folder);
+  let gitDir: string | undefined;
+  for (;;) {
+    const dotGit = join(dir, ".git");
+    let found: string | undefined;
+    try {
+      if (statSync(dotGit).isDirectory()) found = dotGit;
+    } catch {
+      // No `.git` here: a bare repository folder is its own git dir.
+    }
+    if (!found) {
+      try {
+        if (statSync(dotGit).isFile()) {
+          const target = /^gitdir:\s*(.+?)\s*$/m.exec(readFileSync(dotGit, "utf8"))?.[1];
+          if (target) found = resolve(dir, target);
+        }
+      } catch {
+        // Unreadable: keep walking to the parent.
+      }
+    }
+    if (found) {
+      gitDir = found;
+      break;
+    }
+    if (
+      existsSync(join(dir, "HEAD")) &&
+      existsSync(join(dir, "config")) &&
+      existsSync(join(dir, "objects"))
+    ) {
+      gitDir = dir;
+      break;
+    }
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  if (!gitDir) return [];
+  let commonDir = gitDir;
+  try {
+    const target = readFileSync(join(gitDir, "commondir"), "utf8").trim();
+    if (target) commonDir = resolve(gitDir, target);
+  } catch {
+    // A plain repository's git dir is its common dir.
+  }
+  const files: string[] = [];
+  const add = (file: string) => {
+    if (existsSync(file) && !files.includes(file)) files.push(file);
+  };
+  add(join(commonDir, "config"));
+  if (commonDir !== gitDir) add(join(gitDir, "config"));
+  const worktreeConfig = join(gitDir, "config.worktree");
+  if (
+    commonDir !== gitDir &&
+    existsSync(worktreeConfig) &&
+    files.some((file) =>
+      /worktreeconfig\s*=\s*(?:true|yes|on|1)\b/i.test(readFileSync(file, "utf8")),
+    )
+  )
+    add(worktreeConfig);
+  return files;
+}
+
+/**
+ * Each credential context a set of config texts leaves with a helper:
+ * an empty `helper` value clears the ones before it for its context,
+ * a non-empty one leaves it present. The generic `[credential]` context
+ * is `''`, a `[credential "<url>"]` context its lowercased url.
+ */
+function parseLocalCredentialHelpers(texts: readonly string[]): Map<string, boolean> {
+  const effective = new Map<string, boolean>();
+  for (const text of texts) {
+    let context: string | undefined;
+    const lines = text.split(/\r?\n/);
+    for (let index = 0; index < lines.length; index++) {
+      let line = lines[index] ?? "";
+      while (/[^\\]\\$/.test(line) && index + 1 < lines.length) line += lines[++index];
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith(";") || trimmed.startsWith("#")) continue;
+      const section = /^\[([A-Za-z0-9.-]+)(?:\s+"((?:[^"\\]|\\.)*)")?\]/.exec(trimmed);
+      if (section) {
+        context =
+          section[1]?.toLowerCase() === "credential"
+            ? (section[2] ?? "").replace(/\\(.)/g, "$1").toLowerCase()
+            : undefined;
+        continue;
+      }
+      if (context === undefined) continue;
+      const entry = /^([A-Za-z][A-Za-z0-9-]*)\s*(?:=(.*))?$/.exec(trimmed);
+      if (entry?.[1]?.toLowerCase() !== "helper") continue;
+      const value = entry[2] === undefined ? "true" : decodeConfigValue(entry[2]);
+      effective.set(context, value.trim().length > 0);
+    }
+  }
+  return effective;
+}
+
+/** A git config value decoded far enough to tell an empty helper from a named one. */
+function decodeConfigValue(raw: string): string {
+  let value = "";
+  let quoted = false;
+  for (let index = 0; index < raw.length; index++) {
+    const char = raw[index];
+    if (char === undefined) break;
+    if (char === "\\") {
+      const next = raw[++index];
+      if (next === undefined) break;
+      value += next === "n" ? "\n" : next === "t" ? "\t" : next === "b" ? "\b" : next;
+      continue;
+    }
+    if (char === '"') {
+      quoted = !quoted;
+      continue;
+    }
+    if (!quoted && (char === ";" || char === "#")) break;
+    value += char;
+  }
+  return quoted ? value : value.trim();
+}
+
+/** The git half of every child's environment (see `configureGitSignIn`); `folder` spares its own local helper its reset. */
+export function gitSignInEnv(folder?: string): NodeJS.ProcessEnv {
   if (!gitSignIn) return {};
   const inherited = process.env.GIT_CONFIG_PARAMETERS?.trim();
-  const parameters = [...(inherited ? [inherited] : []), ...gitHelperResetParameters()];
+  const parameters = [...(inherited ? [inherited] : []), ...gitHelperResetParameters(folder)];
   return {
     GIT_TERMINAL_PROMPT: "0",
     GIT_ASKPASS: gitSignIn.askpass,
@@ -363,13 +552,15 @@ export const REPOSITORY_GIT_VARIABLES = [
 /**
  * The process environment with the git environment and `extra` laid over
  * it, and the host search path. Every spawn site in the core builds its
- * child's environment here. `INFINITARY_GIT_DIR` tells the app's `git` on the
+ * child's environment here; a caller that knows the folder its child
+ * runs in names it as `folder`, sparing that folder's own credential
+ * helper its reset. `INFINITARY_GIT_DIR` tells the app's `git` on the
  * search path (`git-bin/git`, `scripts/git-launcher.c`) which tree to run.
  * Nothing that chooses a repository is inherited
  * (`REPOSITORY_GIT_VARIABLES`); a caller that wants one, such as a scratch
  * index, names it in `extra`.
  */
-export function hostEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
+export function hostEnv(extra: NodeJS.ProcessEnv = {}, folder?: string): NodeJS.ProcessEnv {
   // An app started from a Pi shell inherits that shell's limit and id. A
   // child that is not itself that shell — the Claude client among them —
   // must not keep them: JobManager sets them again through `extra` for the
@@ -385,7 +576,7 @@ export function hostEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   for (const name of REPOSITORY_GIT_VARIABLES) delete inherited[name];
   return {
     ...inherited,
-    ...gitSignInEnv(),
+    ...gitSignInEnv(folder),
     ...(bundled ? { INFINITARY_GIT_DIR: bundled.dir } : {}),
     ...extra,
     PATH: hostPath(),

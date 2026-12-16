@@ -1,12 +1,17 @@
 import { execFile, execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:https";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { ForgeSignInStore } from "./forge";
-import { configureBundledGit, configureGitSignIn, hostEnv } from "./hostEnv";
+import {
+  configureBundledGit,
+  configureGitSignIn,
+  gitHelperResetParameters,
+  hostEnv,
+} from "./hostEnv";
 import { resolveBundledGit } from "./workspace/bundledGit";
 
 /**
@@ -18,7 +23,10 @@ import { resolveBundledGit } from "./workspace/bundledGit";
  *
  * - The app's helper answers with `x-access-token` and the stored sign-in.
  * - A credential helper in the person's own git config (the keychain's,
- *   another program's sign-in) is never asked for that host.
+ *   another program's sign-in) is never asked for that host - unless the
+ *   repository folder itself names a helper for the host in its local
+ *   config, which is that folder's choice and answers there alone
+ *   (PERS-9).
  * - A host with no sign-in here gets nothing, and git fails at once rather
  *   than waiting on a prompt nobody sees.
  */
@@ -96,19 +104,22 @@ function setup(signedIn: boolean, port: number) {
   return { home, globalConfig };
 }
 
-function lsRemote(port: number, globalConfig: string, home: string) {
+function lsRemote(port: number, globalConfig: string, home: string, cwd: string = home) {
   return new Promise<{ code: number | null; stderr: string }>((resolve) => {
     const child = execFile(
       "git",
       ["ls-remote", `https://127.0.0.1:${port}/o/r.git`],
       {
-        cwd: home,
-        env: hostEnv({
-          HOME: home,
-          GIT_CONFIG_GLOBAL: globalConfig,
-          GIT_CONFIG_NOSYSTEM: "1",
-          GIT_SSL_NO_VERIFY: "1",
-        }),
+        cwd,
+        env: hostEnv(
+          {
+            HOME: home,
+            GIT_CONFIG_GLOBAL: globalConfig,
+            GIT_CONFIG_NOSYSTEM: "1",
+            GIT_SSL_NO_VERIFY: "1",
+          },
+          cwd,
+        ),
         timeout: 20_000,
       },
       (error, _stdout, stderr) => {
@@ -168,6 +179,28 @@ describe.each(gits)("$name under the app", ({ bundled }) => {
     expect(host.auths.join("\n")).not.toContain("not-the-app");
   });
 
+  it("answers with the folder's own local helper from a subfolder of it, never the app's sign-in", async () => {
+    const host = await challengingHost();
+    const { home, globalConfig } = setup(true, host.port);
+    // The ERP shape (PERS-9): the folder's own config clears what came
+    // before it and names its helper, generously and for this host.
+    const repo = scratchDir("infinitary-git-local-repo-");
+    execFileSync("git", ["init", "--quiet", repo], {
+      env: { ...process.env, GIT_CONFIG_NOSYSTEM: "1", HOME: home },
+    });
+    mkdirSync(join(repo, "src", "deep"), { recursive: true });
+    const helper = '"!f() { echo username=local-user; echo password=local-pass; }; f"';
+    writeFileSync(
+      join(repo, ".git", "config"),
+      `[credential]\n\thelper = \n\thelper = ${helper}\n[credential "https://127.0.0.1:${host.port}"]\n\thelper = \n\thelper = ${helper}\n`,
+    );
+    const result = await lsRemote(host.port, globalConfig, home, join(repo, "src", "deep"));
+    expect(result.code).not.toBe(0);
+    expect(host.auths).toContain("local-user:local-pass");
+    expect(host.auths.join("\n")).not.toContain("gho_app_sign_in");
+    expect(host.auths.join("\n")).not.toContain("not-the-app");
+  });
+
   it("gives a host with no sign-in here nothing, and fails without waiting on a prompt", async () => {
     const host = await challengingHost();
     const { home, globalConfig } = setup(false, host.port);
@@ -175,5 +208,72 @@ describe.each(gits)("$name under the app", ({ bundled }) => {
     expect(result.code).not.toBe(0);
     expect(host.auths.join("\n")).not.toContain("not-the-app");
     expect(host.auths.join("\n")).not.toContain("gho_");
+  });
+});
+
+/**
+ * Which hosts a folder's own config spares its reset (PERS-9), read from
+ * real config files shaped as git writes them. The values are stand-in
+ * helper names: only whether a helper is effectively named is read,
+ * never what it would answer.
+ */
+describe("the folder-local helper a spawn spares its reset", () => {
+  const GITHUB_RESET = "'credential.https://github.com.helper='";
+  const GITLAB_RESET = "'credential.https://gitlab.com.helper='";
+
+  function repoWith(config: string): string {
+    const repo = scratchDir("infinitary-git-reset-repo-");
+    mkdirSync(join(repo, ".git"), { recursive: true });
+    writeFileSync(join(repo, ".git", "config"), config);
+    return repo;
+  }
+
+  beforeEach(() =>
+    configureGitSignIn({
+      askpass: ASKPASS,
+      signInDir: scratchDir("infinitary-git-reset-signins-"),
+      hosts: ["github.com", "gitlab.com"],
+    }),
+  );
+
+  it("spares only the host the folder names for itself", () => {
+    const repo = repoWith('[credential "https://github.com"]\n\thelper = store\n');
+    expect(gitHelperResetParameters(repo)).toEqual([GITLAB_RESET]);
+    expect(gitHelperResetParameters()).toEqual([GITHUB_RESET, GITLAB_RESET]);
+  });
+
+  it("keeps the reset where the folder's last word for the host clears its helper", () => {
+    const repo = repoWith('[credential "https://github.com"]\n\thelper = store\n\thelper = \n');
+    expect(gitHelperResetParameters(repo)).toEqual([GITHUB_RESET, GITLAB_RESET]);
+  });
+
+  it("spares every host where the folder names a generic helper", () => {
+    const repo = repoWith("[credential]\n\thelper = store\n");
+    expect(gitHelperResetParameters(repo)).toEqual([]);
+  });
+
+  it("spares nothing for a helper the folder names for another host", () => {
+    const repo = repoWith('[credential "https://gitlab.com"]\n\thelper = store\n');
+    expect(gitHelperResetParameters(repo)).toEqual([GITHUB_RESET]);
+  });
+
+  it("reads a linked worktree's common config", () => {
+    const main = repoWith('[credential "https://github.com"]\n\thelper = store\n');
+    const topicGitDir = join(main, ".git", "worktrees", "topic");
+    mkdirSync(topicGitDir, { recursive: true });
+    writeFileSync(join(topicGitDir, "commondir"), "../..\n");
+    const worktree = scratchDir("infinitary-git-reset-worktree-");
+    writeFileSync(join(worktree, ".git"), `gitdir: ${topicGitDir}\n`);
+    expect(gitHelperResetParameters(worktree)).toEqual([GITLAB_RESET]);
+  });
+
+  it("reads the folder's config again once it changes", () => {
+    const repo = repoWith('[credential "https://github.com"]\n\thelper = store\n');
+    expect(gitHelperResetParameters(repo)).toEqual([GITLAB_RESET]);
+    writeFileSync(
+      join(repo, ".git", "config"),
+      '[credential "https://github.com"]\n\thelper = store\n\thelper = \n; cleared again\n',
+    );
+    expect(gitHelperResetParameters(repo)).toEqual([GITHUB_RESET, GITLAB_RESET]);
   });
 });

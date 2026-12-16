@@ -271,11 +271,14 @@ export class JobManager {
     // answers within, counted from this start, which a task command keeps
     // to (docs/axi-commands.md). Pi's own timer below counts from the spawn.
     const env = withTaskShell(
-      hostEnv({
-        [SHELL_CAP_ENV]: String(input.background ? 0 : (input.capMs ?? SYNC_CAP_MS)),
-        [SHELL_STARTED_ENV]: String(shellStartedAt),
-        [SHELL_ID_ENV]: shellId,
-      }),
+      hostEnv(
+        {
+          [SHELL_CAP_ENV]: String(input.background ? 0 : (input.capMs ?? SYNC_CAP_MS)),
+          [SHELL_STARTED_ENV]: String(shellStartedAt),
+          [SHELL_ID_ENV]: shellId,
+        },
+        input.cwd,
+      ),
       input.shell,
     );
     const bash = gitBash ? "/usr/bin/bash" : (this.options.posixBash ?? posixBash)(env.PATH);

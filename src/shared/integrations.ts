@@ -50,6 +50,7 @@ export const integrationKindSchema = z.enum([
   "google",
   "mcp",
   "inbox",
+  "mac-apps",
   "stand-in",
 ]);
 export type IntegrationKind = z.infer<typeof integrationKindSchema>;
@@ -62,6 +63,8 @@ export const INTEGRATION_KIND_NAMES: Record<IntegrationKind, string> = {
   google: "Google",
   mcp: "MCP server",
   inbox: "Infinitary Inbox",
+  // i18n-exempt: a connection's name, in English as every other kind's is
+  "mac-apps": "Mac apps",
   "stand-in": "Stand-in",
 };
 

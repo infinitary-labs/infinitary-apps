@@ -33,9 +33,11 @@ export { usageEnv };
  * docs/antigravity-client.md, "The allowance"). The program's own
  * print-mode usage report (`agy -p /usage --output-format json`) answers
  * without starting a turn, spending any of the plan or leaving a
- * conversation behind, so it is the one read: it runs every five minutes
- * while a crewmate's turn runs on the program and whenever the person opens
- * Subscriptions or presses Recheck allowance, never while the account is
+ * conversation behind, so it is the one read: it runs on the quota
+ * schedule like Claude's and Codex's (at start and every five minutes, at
+ * most once in five minutes), every five minutes while a crewmate's turn
+ * runs on the program and whenever the person opens Subscriptions or
+ * presses Recheck allowance, never while the account is
  * signed out and with the program's own automatic update switched off for
  * the run. Nothing here reads the program's saved sign-in or calls Google.
  *
@@ -296,8 +298,11 @@ function endLeftovers(group: RunGroup): void {
   setTimeout(() => killGroup(group, "SIGKILL"), STOP_GRACE_MS).unref?.();
 }
 
-/** How often the allowance is read while work runs on the program. */
+/** How often the allowance is read while work runs on the program, and at most as often on the quota schedule. */
 export const WORKING_READ_MS = 5 * 60_000;
+
+/** A scheduled tick that lands a little early still counts as the five minutes passed. */
+const SCHEDULE_SLACK_MS = 10_000;
 
 export type AntigravityAccount = {
   id: string;
@@ -356,8 +361,10 @@ const defaultEvery = (run: () => void, ms: number) => {
 
 /**
  * Reads the Antigravity allowance:
- * - While work runs on the active account, reads the active account alone every
- *   five minutes (and at turn start when five minutes have passed).
+ * - On the quota schedule (start and every five minutes, `onSchedule`) and
+ *   while work runs on the active account, reads the active account alone at
+ *   most once in five minutes (a turn reads at its start when five minutes
+ *   have passed).
  * - On the person's press (opening Intelligence, Refresh, or finishing a
  *   sign-in), reads every enabled signed-in Antigravity account, one at a time.
  * - When the active account runs out (`no_headroom`), reads the other enabled
@@ -370,6 +377,8 @@ export class AntigravityAllowance {
   private activeInFlight: Promise<boolean> | undefined;
   private queue: Promise<void> | undefined;
   private lastReadAt: number | undefined;
+  /** When a scheduled or turn-paced read of the active account last started, kept or not; a press does not set it. */
+  private lastTryAt: number | undefined;
   private running = 0;
   private stopTimer: (() => void) | undefined;
   /** Active account ids whose current run-out episode already read other accounts. */
@@ -495,7 +504,23 @@ export class AntigravityAllowance {
     }
   }
 
+  /**
+   * The quota schedule asks for a reading (`QuotaService.onScheduled`), as it
+   * does of Claude and Codex while no turn runs and nobody pressed: the
+   * active account is read, at most once in five minutes, so a focus or a
+   * wake right after a read asks nothing more of the program. While a turn
+   * runs its own timer reads.
+   */
+  onSchedule(): void {
+    if (this.running > 0) return;
+    const now = (this.deps.now ?? Date.now)();
+    if (this.lastTryAt !== undefined && now - this.lastTryAt < WORKING_READ_MS - SCHEDULE_SLACK_MS)
+      return;
+    this.workingRead();
+  }
+
   private workingRead(): void {
+    this.lastTryAt = (this.deps.now ?? Date.now)();
     void this.readActive().then((kept) => {
       if (kept) this.deps.onWorkingRead?.();
     });

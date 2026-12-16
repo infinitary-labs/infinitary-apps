@@ -3,14 +3,14 @@ import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
 import type { WorkShape } from "@shared/routingPolicy";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { AgyScenario } from "../../../tests/helpers/agyStandIn";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type AccountBackend, statusFromHealth } from "../accounts/accountBackend";
 import { appPathsFor } from "../paths";
 import { AccountVault } from "../pi/accountVault";
-import type { QuotaService } from "../quota/quotaService";
+import { QuotaService } from "../quota/quotaService";
 import { recordCutOff } from "../quota/spentAllowance";
 import { AccountSelector } from "../routing/accountRouter";
 import { Router } from "../routing/router";
@@ -639,5 +639,40 @@ describe("an Antigravity account that reaches a plan limit", () => {
     expect(world.events.some((event) => event.type === "turn_failed" && event.cutOff)).toBe(false);
     expect(world.vault.cutOff(SAVED_ID)).toBeUndefined();
     expect(world.serves()).toBe(true);
+  });
+});
+
+describe("the Antigravity allowance on the quota schedule", () => {
+  // Intent: issue 855 - the allowance is read when the quota schedule asks, as
+  // Claude's and Codex's are, with no turn and no press.
+  it("is read for the active account when the home's quota service starts its schedule", async () => {
+    const vault = accountVault();
+    await vault.status(SAVED_ID);
+    const reads: (string | undefined)[] = [];
+    const home = new AntigravityHome({
+      readUsage: async (account): Promise<UsageRead> => {
+        reads.push(account?.id);
+        return { status: "unreadable", detail: "not read here" };
+      },
+    });
+    const quota = new QuotaService({
+      refresh: async () => {
+        throw new Error("no sensor here");
+      },
+      db: openInMemoryDatabase(),
+      broadcast: () => {},
+    });
+    home.connect(vault, { replace: () => {} }, quota, () => {}, {
+      served: { refresh: async () => undefined },
+      accountsDir: scratchDir("infinitary-vault-"),
+    });
+
+    await quota.refresh("startup").catch(() => undefined);
+    await vi.waitFor(() => expect(reads).toEqual([SAVED_ID]));
+
+    await quota.refresh("demand").catch(() => undefined);
+    await quota.refresh("interval").catch(() => undefined);
+    // The second scheduled ask comes within five minutes of the first read.
+    expect(reads).toEqual([SAVED_ID]);
   });
 });

@@ -348,13 +348,7 @@ export async function startComputerAccounts(
   void antigravity.settled().then((settled) => {
     if (settled) options.onModels?.();
   });
-  const readAntigravity = async (reason: string) => {
-    if (reason !== "pushed") {
-      void antigravity.checkOffers({ staleOnly: true });
-      if (reason === "sign-in" || reason === "demand") await antigravity.press();
-    }
-    return readAllowance(reason);
-  };
+  const readAntigravity = antigravityAllowanceReader(antigravity, readAllowance);
   let timers: NodeJS.Timeout[] = [];
   if (options.clock !== false) {
     void servedStarters.refresh();
@@ -401,6 +395,25 @@ export async function startComputerAccounts(
       for (const timer of timers) clearInterval(timer);
       timers = [];
     },
+  };
+}
+
+/**
+ * A work computer's allowance read, which no sensor does for Antigravity: its
+ * own start and five-minute timer are the quota schedule here (`startup`,
+ * `interval`), and a sign-in or a press reads at once.
+ */
+export function antigravityAllowanceReader(
+  antigravity: Pick<AntigravityHome, "checkOffers" | "press" | "scheduled">,
+  readAllowance: (reason: string) => Promise<QuotaSnapshotView | null>,
+): (reason: string) => Promise<QuotaSnapshotView | null> {
+  return async (reason) => {
+    if (reason !== "pushed") {
+      void antigravity.checkOffers({ staleOnly: true });
+      if (reason === "sign-in" || reason === "demand") await antigravity.press();
+      if (reason === "startup" || reason === "interval") antigravity.scheduled();
+    }
+    return readAllowance(reason);
   };
 }
 

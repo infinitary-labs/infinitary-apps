@@ -39,11 +39,13 @@ import { endWindowsTree } from "./windowsTree";
 /**
  * A closed task's leftovers (docs/leftover-programs.md): what its crewmate started
  * that outlives the commands that started it. The close runs each stop the
- * crewmate registered, newest first, then ends the programs that still hold
- * the task's working copy or temporary folder and belong to no live task,
- * before either folder goes. A task carried on by a successor hands its
- * stops to that task and stops nothing. The same sweep runs on a computer
- * that runs work, inside its close order, and answers its report home.
+ * crewmate registered, newest first; ends every program still in a process
+ * group one of its shell commands led; then ends the programs that still
+ * hold the task's working copy or temporary folder and belong to no live
+ * task, before either folder goes. A task carried on by a successor hands
+ * its stops to that task and runs none of them, though those programs still
+ * end. The same sweep runs on a computer that runs work, inside its close
+ * order, and answers its report home.
  */
 
 /** How long one registered stop may run before it is ended and counted as not finished. */
@@ -289,10 +291,10 @@ export async function sweepLetGo(input: LetGoSweep): Promise<LetGoReport> {
     ...(input.graceMs !== undefined ? { graceMs: input.graceMs } : {}),
     ...shellGuardsOf(input.holders),
   });
-  const reading = await findFolderHolders(
-    input.folders.filter((folder) => existsSync(folder)),
   // What ended leaves its group empty, and the number free for anyone's new group.
   await forgetEmptyGroups(input.groups);
+  const reading = await findFolderHolders(
+    input.folders.filter((folder) => existsSync(folder)),
     input.holders,
   );
   if (reading.status !== "checked") return { programs, stillRunning: [], holders: reading.status };
@@ -304,11 +306,11 @@ export async function sweepLetGo(input: LetGoSweep): Promise<LetGoReport> {
   };
 }
 
-/** The groups `groups` keeps for `owner` while its task is open. */
-function shellsOf(
 /** What the let-go reads and forgets of the kept shell groups. */
 export type LetGoGroups = Pick<ShellGroups, "of" | "mark" | "forgetEmpty">;
 
+/** The groups `groups` keeps for `owner` while its task is open. */
+function shellsOf(
   groups: Pick<ShellGroups, "of">,
   owner: string,
 ): (group: number) => ShellGroup | undefined {

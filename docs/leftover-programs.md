@@ -144,11 +144,12 @@ When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A wai
 3. One timeline line names each program it ended or could not end, and each other program still holding the folders ("While its crewmate waits, the app ended what its commands left running: ..."); its data carries the typed report (`letGoReportSchema`, `src/shared/leftoverPrograms.ts`) under `letGoLeftovers`, and the line's saved fact (`said`, `letGoLine`), so it reads in the reader's language (`docs/i18n.md`, "Saved facts").
    A program that survived, or one still holding the folders, makes the line news; a let-go with nothing to say, or whose programs had all ended by themselves, writes nothing.
 
-On a computer that runs work, the detach order does the same there, and its answer carries the report (`leftovers`, `let-go-leftovers.md`), which the home writes on the task's timeline.
+On a computer that runs work, every detach order does the same there once the client has exited: the idle let-go's, and the plain one the home sends whenever it lets go of the conversation there, such as when it quits, switches the task's account or renews the conversation.
+Its answer carries the report (`leftovers`, `let-go-leftovers.md`), which the home writes on the task's timeline.
 
 A program the crewmate keeps for rework past a wait, such as a scratch machine, starts in a session of its own (`setsid`, or a program that daemonizes) with a registered stop: the line names it while it holds the task's folders, and the close ends it.
 A Claude client's own background command keeps the client, so nothing ends while it runs.
-A Pi crewmate's conversation has no client to let go, so what its commands left running ends at the close.
+A Pi crewmate's commands lead no group the app keeps, so what they leave running ends only at the close, and only while it holds the task's working copy or temporary folder.
 
 ## On a computer that runs work
 
@@ -171,6 +172,6 @@ A program the host started from a page's saved start (`docs/task-browser.md`, "S
 
 ## What it leaves alone
 
-The programs of open tasks, other than what their commands left in their own groups once their client lets go, and their heavy-run bookings (`docs/heavy-runs.md`), programs that hold no closed task's folder and were never registered, programs already running before the task started, and tasks closed before this shipped.
+The programs of open tasks, other than what their commands left in their own groups once their client lets go, and their heavy-run bookings (`docs/heavy-runs.md`); programs that were never registered, hold no closed task's folder and are in no group its shell commands led; programs already running before the task started; and tasks closed before this shipped.
 It never sweeps by age and never reaches other programs on the computer.
 A program holding the task's working copy or temporary folder is ended at close whoever started it, including a terminal or editor a person opened there after the task started (the captain's answer on the review of INF-3447's piece 1).

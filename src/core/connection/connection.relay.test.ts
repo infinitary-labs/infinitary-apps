@@ -119,7 +119,7 @@ describe("the relay", () => {
     await until(() => at.pairing.addresses().relay?.state === "ready");
 
     // At home, the welcome names the relay, which the device keeps beside its addresses.
-    const atHome = await connectClient(grant);
+    const atHome = await connectClient(grant, { changes: ["home-relay"] });
     expect(atHome.welcome.relay).toBe(through.at);
     await atHome.close();
     expect(carried).toEqual([]);
@@ -244,7 +244,7 @@ describe("the relay", () => {
     const through = await relay();
     const at = await home({ relayWaits: WAITS });
     const grant = await at.join("view");
-    const device = await connectClient(grant);
+    const device = await connectClient(grant, { changes: ["home-relay"] });
     expect(device.welcome.relay).toBeUndefined();
 
     at.pairing.relay.set(through.at);

@@ -1,8 +1,15 @@
 import { type DeviceView, deviceAddressesSchema, deviceViewSchema } from "@shared/devices";
-import { expect, it } from "vitest";
+import { HOME_ROUTES_LIVE } from "@shared/standby";
+import { afterEach, expect, it } from "vitest";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { home } from "../../../tests/helpers/connectionHome";
 import type { CoreDispatch } from "../dispatcher";
+import { startRelay } from "./relayServer";
+
+const stops: (() => Promise<void> | void)[] = [];
+afterEach(async () => {
+  for (const stop of stops.splice(0).reverse()) await stop();
+});
 
 // A home's relay (`home-relay`): a desktop from before reads where devices find a home
 // and the device list strictly, so it is never answered or pushed `relay` or
@@ -66,4 +73,28 @@ it("leaves the relay and who came through it out of what a view without the chan
   ]);
   await older.close();
   await current.close();
+});
+
+it("names the relay in the welcome and the routes push only to a device naming the change", async () => {
+  const relay = await startRelay({ host: "127.0.0.1", port: 0, log: () => {} });
+  stops.push(() => relay.close());
+  const at = await home({ relayWaits: { retryMs: [20], lineMs: 2_000, pingMs: 60_000 } });
+  const grant = await at.join();
+  const older = await connectClient(grant, { changes: [] });
+  const current = await connectClient(grant, { changes: ["home-relay"] });
+  const routes = (client: typeof older) =>
+    client.lives
+      .filter((live) => live.channel === HOME_ROUTES_LIVE)
+      .map((live) => live.payload as { addresses: string[]; relay?: string });
+
+  at.pairing.relay.set(relay.at);
+  await expect.poll(() => routes(current).at(-1)?.relay).toBe(relay.at);
+  await expect.poll(() => routes(older).length).toBeGreaterThan(0);
+  expect(routes(older).every((said) => !("relay" in said))).toBe(true);
+
+  const olderAgain = await connectClient(grant, { changes: [] });
+  const currentAgain = await connectClient(grant, { changes: ["home-relay"] });
+  expect(olderAgain.welcome.relay).toBeUndefined();
+  expect(currentAgain.welcome.relay).toBe(relay.at);
+  for (const client of [older, current, olderAgain, currentAgain]) await client.close();
 });

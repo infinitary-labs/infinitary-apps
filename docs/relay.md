@@ -63,7 +63,7 @@ So on the computer's network it never goes the long way round.
 The dial to the relay names the pin, waits for `OK` and then makes the same pinned TLS as at an address (`pinnedSocket` with `{ relay }`): the computer's pin is checked before a byte of a request is written, and a relay that joins the device to any other computer is refused with `HomeKeyMismatchError`.
 On macOS the dial goes through the system's own nc like any dial to an address (`docs/devices.md`, "Through macOS's own nc").
 The grant's `at` stays the address that answered last; a device never takes the relay for the computer's address.
-A device from before this change ignores `relay` and dials only its addresses.
+A device from before this change, whose hello does not list `home-relay`, is never told the relay in a welcome or a routes push, and dials only its addresses.
 
 ## Running a relay
 
@@ -112,5 +112,5 @@ A view from before this change is never sent `relay` or `throughRelay` (`home-re
 - `src/core/connection/relayServer.test.ts`: the relay alone, against sockets on loopback: a computer registers only with its own key's proof and an impostor under its pin is refused, the allow list, a device joined to the connection its computer opens with bytes copied both ways unread, `away`, `late`, `malformed`, `busy` per computer and per address, and a newer proof taking an older connection's place.
 - `src/core/connection/connection.relay.test.ts`: the real pairing and connection with a relay on loopback: the way out kept only while a relay is set and something is paired, found again after the relay comes back and let go when turned off; a computer none of whose addresses answers controlling the first mate through the relay while the relay copies only TLS records; a key the computer does not hold refused with 401, a link refused through the relay and still open, and a relay that joins the device to another computer refused by the pin; every connected device told when the relay changes; and under the remote access policy, no way out while the network is closed, a relayed device admitted only as one over the network, and every relayed socket cut once the policy closes the network.
 - `src/core/devices/homeRelay.test.ts`: a device keeps the relay its welcome names beside its grant, and lets it go when the computer keeps none.
-- `src/core/connection/relayCompatibility.test.ts`: a view from before the change is never sent `relay` or `throughRelay`.
+- `src/core/connection/relayCompatibility.test.ts`: a view from before the change is never sent `relay` or `throughRelay`, in an answer, a push, a welcome or a routes push.
 - `tests/browser/devices-tab-relay.test.tsx`: Over the internet turned on, followed and turned off from the keyboard.

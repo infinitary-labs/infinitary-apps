@@ -90,6 +90,7 @@ import {
   FIRSTMATE_CARD_EFFORT,
   FSEVENTSD_AUTO_RESTART,
   FSEVENTSD_RESOURCE_READING,
+  HOME_RELAY,
   legacyCardSnapshot,
   lookFor,
   MERGE_CARD_FILES,
@@ -932,8 +933,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           ...(devices.homeNumber ? { homeNumber: devices.homeNumber() } : {}),
           ...(takeOverId ? { takeOver: takeOverId } : {}),
           // The relay this home keeps a way out to (docs/relay.md), which the
-          // device dials after every address it has.
-          ...(relay.at() ? { relay: relay.at() } : {}),
+          // device dials after every address it has; never to one from before.
+          ...(relay.at() && listsChange(client.changes, HOME_RELAY) ? { relay: relay.at() } : {}),
           ...(client.phone && devices.phoneStandbys ? { standbys: devices.phoneStandbys() } : {}),
           // A computer that runs work takes new work only on this home's own
           // major (docs/helper.md); a view is never sent work.
@@ -1682,7 +1683,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     const at = relay.at();
     return liveToAll(HOME_ROUTES_LIVE, (client: Client) => ({
       addresses,
-      ...(at ? { relay: at } : {}),
+      ...(at && listsChange(client.changes, HOME_RELAY) ? { relay: at } : {}),
       ...(client.phone && standbys ? { standbys } : {}),
     }));
   };

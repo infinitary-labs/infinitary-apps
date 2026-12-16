@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { INTEGRATIONS_WORDS } from "../../src/shared/integrations";
 import { arrangeSignin, codeOf, openProjects, section, send } from "./forgeSigninFixtures";
 import { type GitHubStub, STUB_LOGIN } from "./githubStub";
@@ -143,4 +144,73 @@ test("a second GitHub account is added in Integrations, each repository acts as 
   await expect(codeOf(page)).toBeVisible();
   github.device.approve(SECOND_TOKEN);
   await expect(second).toContainText(SECOND_LOGIN, { timeout: 15_000 });
+});
+
+test("a second GitHub account is made the default, and signing in again as a login the host holds is refused naming it", async () => {
+  ({ launched, github } = await arrangeSignin({ signedIn: true, owner: "team" }, [
+    githubChange,
+    forgeSignin,
+  ]));
+  stop = async () => {
+    await launched.close();
+    await github.close();
+  };
+  const { page } = launched;
+  github.setLogin(SECOND_TOKEN, SECOND_LOGIN);
+
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("tab", { name: INTEGRATIONS_WORDS.title }).click();
+  const add = page.getByRole("button", { name: "Add another GitHub account" });
+  await add.click();
+  await expect(codeOf(page)).toBeVisible();
+  github.device.approve(SECOND_TOKEN);
+  const second = page.locator(`[data-forge-account="${SECOND_LOGIN}"]`);
+  await expect(second).toContainText(SECOND_LOGIN, { timeout: 15_000 });
+
+  // Make default swaps the rows: the first account is now the extra one.
+  await second.locator("[data-forge-account-default]").click();
+  const first = page.locator(`[data-forge-account="${STUB_LOGIN}"]`);
+  await expect(first).toContainText(STUB_LOGIN, { timeout: 15_000 });
+  await expect(second).toHaveCount(0);
+
+  // The host now holds side-gig as its default, so another sign-in as that login is refused.
+  await add.click();
+  await expect(codeOf(page)).toBeVisible();
+  github.device.approve(SECOND_TOKEN);
+  await expect(
+    page.getByText(m.settingsForgeAccountSame({ login: SECOND_LOGIN, host: "GitHub" })),
+  ).toBeVisible({ timeout: 15_000 });
+});
+
+test("when a second GitHub account's sign-in stops being accepted, its own row asks to sign in again and the default's stays ok", async () => {
+  ({ launched, github } = await arrangeSignin({ signedIn: true, owner: "team" }, [
+    githubChange,
+    forgeSignin,
+  ]));
+  stop = async () => {
+    await launched.close();
+    await github.close();
+  };
+  const { page } = launched;
+  github.setLogin(SECOND_TOKEN, SECOND_LOGIN);
+
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("tab", { name: INTEGRATIONS_WORDS.title }).click();
+  await page.getByRole("button", { name: "Add another GitHub account" }).click();
+  await expect(codeOf(page)).toBeVisible();
+  github.device.approve(SECOND_TOKEN);
+  const second = page.locator(`[data-forge-account="${SECOND_LOGIN}"]`);
+  await expect(second).toContainText(SECOND_LOGIN, { timeout: 15_000 });
+  await expect(second.locator("[data-forge-account-sign-in-again]")).toHaveCount(0);
+
+  // The stand-in stops accepting the token it issued last, which is the second account's.
+  github.endAccess();
+  await page.evaluate(() => window.infinitary.forges.changes());
+  await expect(second.locator("[data-forge-account-sign-in-again]")).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.locator('[data-forge-row="github.com"]')).toHaveAttribute(
+    "data-forge-state",
+    "ok",
+  );
 });

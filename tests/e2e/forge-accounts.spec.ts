@@ -26,6 +26,8 @@ import { shownCard } from "./stack";
 
 const SECOND_TOKEN = "gho_e2e_second_account";
 const SECOND_LOGIN = "side-gig";
+const SECOND_NAME = "Side Gig";
+const SECOND_EMAIL = "side@example.test";
 
 let launched: LaunchedApp;
 let github: GitHubStub;
@@ -126,11 +128,11 @@ test("a second GitHub account is added in Integrations, each repository acts as 
   await page.getByRole("tab", { name: INTEGRATIONS_WORDS.title }).click();
   const identity = second.locator("[data-commit-identity-form]");
   await second.locator("[data-commit-identity-change]").click();
-  await identity.locator("input").nth(0).fill("Side Gig");
-  await identity.locator("input").nth(1).fill("side@example.test");
+  await identity.locator("input").nth(0).fill(SECOND_NAME);
+  await identity.locator("input").nth(1).fill(SECOND_EMAIL);
   await identity.locator('button[type="submit"]').click();
   await expect(second.locator("[data-commit-identity-value]")).toHaveText(
-    "Side Gig <side@example.test>",
+    `${SECOND_NAME} <${SECOND_EMAIL}>`,
   );
 
   await second.locator("[data-forge-account-sign-out]").click();

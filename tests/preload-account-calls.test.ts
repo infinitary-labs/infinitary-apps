@@ -42,14 +42,16 @@ describe("the window's calls for another account of a host", () => {
     const { api, sent } = windowCalls();
     void api.forges.signOut("github.com", undefined, "side-gig");
     expect(sent).toHaveLength(1);
-    expect(mainReads(sent[0].channel, sent[0].args)).toBe(true);
+    const [call] = sent;
+    expect(call && mainReads(call.channel, call.args)).toBe(true);
   });
 
   it("saving the second account's Commits as reaches the main process as a request it reads", () => {
     const { api, sent } = windowCalls();
     void api.forges.setCommitIdentity("github.com", IDENTITY, REVISION, undefined, "side-gig");
     expect(sent).toHaveLength(1);
-    expect(mainReads(sent[0].channel, sent[0].args)).toBe(true);
+    const [call] = sent;
+    expect(call && mainReads(call.channel, call.args)).toBe(true);
   });
 
   it("the default account's calls, and an older view's shape without a login, still read", () => {

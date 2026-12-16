@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { RecordCost } from "./RecordCost";
 import {
+  nowRepeatsReport,
   RecordAttention,
   RecordDelivered,
   RecordGoal,
@@ -383,5 +384,19 @@ describe("the latest report", () => {
       <RecordAttention detail={task(paused)} onOpenChange={() => {}} />,
     );
     expect(textOf(find(attention, "data-record-attention-guidance"))).toBe(report);
+  });
+});
+
+describe("the Now row beside the latest report", () => {
+  const report = "Soundings are charted for the outer bar.";
+
+  it("is dropped when it says exactly the report, so the sentence shows once", () => {
+    expect(nowRepeatsReport({ text: ` ${report}\n` }, report)).toBe(true);
+  });
+
+  it("stays when the crewmate did something else since, or there is no report", () => {
+    expect(nowRepeatsReport({ text: "Running the suite" }, report)).toBe(false);
+    expect(nowRepeatsReport({ text: report }, null)).toBe(false);
+    expect(nowRepeatsReport(null, report)).toBe(false);
   });
 });

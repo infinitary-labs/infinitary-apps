@@ -5,9 +5,10 @@ A crewmate that started a program with `&` or nohup and meant to keep it through
 
 What a crewmate is now told:
 
-- A Claude crewmate's backend note, in both its tools and commands forms, adds after the background command sentence: "A program your bash leaves running with & or nohup ends once you have waited about 5 minutes with no background command of yours running, and at task close; start one rework needs past a wait in a session of its own, as a daemon or with setsid, and register its stop."
+- A Claude crewmate's backend note, in both its tools and commands forms, adds after the background command sentence: "A program your bash leaves running with & or nohup ends once you have waited about 5 minutes with no background command of yours running, and at task close. Start one rework needs past a wait through its own daemon mode or in a session of its own, and register its stop: setsid <program> & on Linux, perl -MPOSIX -e 'setsid; exec @ARGV' <program> & on a Mac. On Windows, all a command starts ends with the wait."
+  A Mac ships no `setsid` command, so the sentence names perl's call, which macOS ships; on Windows the job the app makes for a command holds every program it starts, so no escape is promised there.
 
-Home: the Claude case of `crewmateBackendNote` (`src/core/pi/piResources.ts`), since only a Claude client lets go and only its commands' groups are kept; the stops line every crewmate reads, Pi's and Antigravity's notes, and the first mate's text are unchanged.
-A Claude crewmate's fixed context grows by about 60 tokens; the first mate's is unchanged.
+Home: the Claude case of `crewmateBackendNote` (`src/core/pi/piResources.ts`), since only a Claude client lets go while its crewmate waits; the stops line every crewmate reads, Pi's and Antigravity's notes, and the first mate's text are unchanged.
+A Claude crewmate's fixed context grows by about 100 tokens; the first mate's is unchanged.
 
 Served sentences altered: none; the sentence is added.

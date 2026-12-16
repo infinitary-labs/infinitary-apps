@@ -268,3 +268,48 @@ describe("a start that began no crewmate", () => {
     expect(startFailureReason(new Error(`${command}\n`))).toBe("the command failed");
   });
 });
+
+// Outside issue 585: a task refused for a second GitHub account waits on that
+// account's own id, and only that account's sign-in (or its leaving its place)
+// releases it; the default's waits are not its.
+describe("tasks held on an account's own sign-in", () => {
+  async function heldOn(ctx: Harness, title: string, ref: string) {
+    const { taskId } = await ctx.supervisor.intake.commission({
+      title,
+      intent: intentOf("update the project"),
+      startAfter: { at: Date.now() - 1 },
+    });
+    ctx.tasks.placement.setGate(taskId, { kind: "captain", ref });
+    return taskId;
+  }
+
+  it("releases only the waits of the account whose sign-in came back", async () => {
+    const ctx = setup(fakeCrewmate());
+    const { supervisor, tasks } = ctx;
+    const onDefault = await heldOn(ctx, "Default", "forge-sign-in:octo.ghe.com");
+    const onSecond = await heldOn(ctx, "Second", "forge-sign-in:octo.ghe.com/home-account");
+
+    await supervisor.resumeForgeSignInTasks("octo.ghe.com", "home-account");
+    await vi.waitFor(() => expect(tasks.get(onSecond)?.status).toBe("active"));
+    expect(tasks.get(onDefault)).toMatchObject({
+      status: "open",
+      gate: { kind: "captain", ref: "forge-sign-in:octo.ghe.com" },
+    });
+
+    await supervisor.resumeForgeSignInTasks("octo.ghe.com");
+    await vi.waitFor(() => expect(tasks.get(onDefault)?.status).toBe("active"));
+  });
+
+  it("retries every extra account's waits on the host, and leaves the default's held", async () => {
+    const ctx = setup(fakeCrewmate());
+    const { supervisor, tasks } = ctx;
+    const onDefault = await heldOn(ctx, "Default", "forge-sign-in:octo.ghe.com");
+    const onSecond = await heldOn(ctx, "Second", "forge-sign-in:octo.ghe.com/home-account");
+    const elsewhere = await heldOn(ctx, "Elsewhere", "forge-sign-in:other.ghe.com/home-account");
+
+    await supervisor.retryExtraAccountWaits("octo.ghe.com");
+    await vi.waitFor(() => expect(tasks.get(onSecond)?.status).toBe("active"));
+    expect(tasks.get(onDefault)?.gate?.ref).toBe("forge-sign-in:octo.ghe.com");
+    expect(tasks.get(elsewhere)?.gate?.ref).toBe("forge-sign-in:other.ghe.com/home-account");
+  });
+});

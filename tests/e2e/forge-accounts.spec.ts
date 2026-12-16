@@ -1,18 +1,20 @@
 import { expect, test } from "@playwright/test";
-import {
-  arrangeSignin,
-  codeOf,
-  openIntegrations,
-  openProjects,
-  section,
-} from "./forgeSigninFixtures";
+import { INTEGRATIONS_WORDS } from "../../src/shared/integrations";
+import { arrangeSignin, codeOf, openProjects, section, send } from "./forgeSigninFixtures";
+import { callersOf } from "./githubCallers";
 import { type GitHubStub, STUB_LOGIN } from "./githubStub";
 import type { LaunchedApp } from "./launch";
 import { resizeWindow } from "./layout";
+import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { heroShot, regionShot } from "./pictures";
 import { openProject } from "./projects";
 import { forgeSignin } from "./scenarios/forgeSignin";
-import { focusOn } from "./windowKeys";
+import {
+  GITHUB_CHANGE_PROMPT_MARKER,
+  githubChange,
+  MOCK_GITHUB_CHANGE_CARD_TITLE,
+} from "./scenarios/githubChange";
+import { shownCard } from "./stack";
 
 /**
  * Outside issue 585, `docs/forge.md`, "Several accounts on a host": a person
@@ -39,19 +41,31 @@ const repoAccounts = (page: LaunchedApp["page"]) =>
   page.evaluate(async () => (await window.infinitary.forges.list()).repoAccounts?.["github.com"]);
 
 test("a second GitHub account is added in Integrations, each repository acts as the account that can push to it, and Projects changes it", async () => {
-  ({ launched, github } = await arrangeSignin({ signedIn: true, owner: "team" }, [forgeSignin]));
+  ({ launched, github } = await arrangeSignin({ signedIn: true, owner: "team" }, [
+    githubChange,
+    forgeSignin,
+  ]));
   stop = async () => {
     await launched.close();
     await github.close();
   };
   const { page } = launched;
-  // Tall enough that each whole region fits, as the pictures need.
-  await resizeWindow(launched.app, page, { width: 1280, height: 1400 });
+  // Tall enough that each whole region fits, as the pictures need; a project's settings are taller than Integrations.
+  const integrationsSize = { width: 1280, height: 1400 };
+  const projectsSize = { width: 1280, height: 1500 };
+  await resizeWindow(launched.app, page, projectsSize);
   github.setLogin(SECOND_TOKEN, SECOND_LOGIN);
   // Only the second account can push to meterlab; the default pushes nowhere it is not asked.
   github.setPushers("team/meterlab", [SECOND_LOGIN]);
 
-  await openIntegrations(page);
+  // The project's settings as they stand with one account: the select is not drawn.
+  await openProjects(page);
+  const before = await openProject(page, "repo-meterlab");
+  await expect(before.locator("[data-repo-account]")).toHaveCount(0);
+  await regionShot(before, test.info().outputPath("projects-one-account.png"));
+
+  await resizeWindow(launched.app, page, integrationsSize);
+  await page.getByRole("tab", { name: INTEGRATIONS_WORDS.title }).click();
   const forges = section(page);
   const add = page.getByRole("button", { name: "Add another GitHub account" });
   await expect(add).toBeVisible();
@@ -86,14 +100,24 @@ test("a second GitHub account is added in Integrations, each repository acts as 
     });
 
   await page.keyboard.press("Escape");
+
+  // A crewmate's change in that repository is opened on GitHub as that account,
+  // not as the default; this is the app's own forge, git helper and stand-in.
+  await send(page, `${SPAWN_PROMPT_MARKER} meterlab ${GITHUB_CHANGE_PROMPT_MARKER}`);
+  await expect(shownCard(page, MOCK_GITHUB_CHANGE_CARD_TITLE)).toBeVisible({ timeout: 45_000 });
+  expect(callersOf().filter((call) => /^POST \S+\/pulls as /.test(call))).toEqual([
+    `POST /repos/team/meterlab/pulls as ${SECOND_LOGIN}`,
+  ]);
+
+  await resizeWindow(launched.app, page, projectsSize);
   await openProjects(page);
   const settings = await openProject(page, "repo-meterlab");
   const choice = settings.locator("[data-repo-account]");
   await expect(choice).toHaveValue(SECOND_LOGIN);
+  await regionShot(settings, test.info().outputPath("projects-two-accounts.png"));
   await regionShot(choice, test.info().outputPath("accounts-project-select.png"));
 
-  // A person can pick another account for it, by keyboard as by pointer.
-  await focusOn(choice);
+  // A person can pick another account for it.
   await choice.selectOption(STUB_LOGIN);
   await expect.poll(() => repoAccounts(page)).toMatchObject({ "team/meterlab": STUB_LOGIN });
   await expect(choice).toHaveValue(STUB_LOGIN);

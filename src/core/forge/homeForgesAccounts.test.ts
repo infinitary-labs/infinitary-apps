@@ -158,20 +158,21 @@ describe("two GitHub accounts at the home", () => {
   });
 
   it("keeps the second account's card up while the host is only unreachable", async () => {
-    const { forges, refused, unreachable, cards } = homeWithTwoAccounts(() =>
+    const { forges, unreachable, cards, supervisor } = homeWithTwoAccounts(() =>
       Response.json({ permissions: { push: true } }),
     );
     await signInBoth(forges);
     const card = forgeSignInCardId(HOST, "as-home-account");
-    refused.add("home-account");
-    await forges.signIns.checkNow(HOST, "home-account");
-    await vi.waitFor(() => expect(cards().some((one) => one.id === card)).toBe(true));
+    // A git refusal raised the card while the account's health read still said ok.
+    supervisor.cards.hostCards.addForgeSignInCard(card, HOST, HOST, 0, { account: "home-account" });
 
-    refused.delete("home-account");
+    await vi.waitFor(() => expect(cards().some((one) => one.id === card)).toBe(true));
     unreachable.add("home-account");
     await forges.signIns.checkNow(HOST, "home-account");
+    // Cards come down on a later turn of the loop; give a wrong one time to.
+    await vi.advanceTimersByTimeAsync(200);
 
-    expect(forges.signIns.stateOf(HOST, "home-account")).not.toBe("ok");
+    expect(forges.signIns.stateOf(HOST, "home-account")).toBe("unavailable");
     expect(cards().some((one) => one.id === card)).toBe(true);
   });
 
@@ -210,6 +211,32 @@ describe("two GitHub accounts at the home", () => {
     retry.mockClear();
     forges.signIns.signOut(HOST, "work-account");
     expect(retry).toHaveBeenCalledWith(HOST);
+  });
+
+  it("a second account's renewal takes down only its own card and leaves a lapsed default's card up", async () => {
+    const { forges, refused, cards, supervisor } = homeWithTwoAccounts(() =>
+      Response.json({ permissions: { push: true } }),
+    );
+    await signInBoth(forges);
+    const own = forgeSignInCardId(HOST, "as-home-account");
+    const defaults = forgeSignInCardId(HOST);
+    // A git refusal raises the second account's card while its health stays ok.
+    supervisor.cards.hostCards.addForgeSignInCard(own, HOST, HOST, 0, { account: "home-account" });
+    refused.add("work-account");
+    await forges.signIns.checkNow(HOST, "work-account");
+    await vi.waitFor(() => expect(cards().some((one) => one.id === defaults)).toBe(true));
+    expect(cards().some((one) => one.id === own)).toBe(true);
+
+    // The renewal of a short-lived sign-in (ForgeSignIns calls this hook with
+    // the account's login when its health stays ok); no stand-in GitHub renews.
+    (
+      forges.signIns as unknown as {
+        options: { onRenewed(host: string, login?: string): void };
+      }
+    ).options.onRenewed(HOST, "home-account");
+
+    await vi.waitFor(() => expect(cards().some((one) => one.id === own)).toBe(false));
+    expect(cards().some((one) => one.id === defaults)).toBe(true);
   });
 
   it("names no account for a repository whose saved account was signed out", async () => {

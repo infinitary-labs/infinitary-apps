@@ -148,7 +148,7 @@ export function startHomeForges(options: {
       integrationsChanged();
     },
     onHealthChange: (change) => onForgeHealth(change),
-    onRenewed: (forgeHost) => onForgeRenewed(forgeHost),
+    onRenewed: (forgeHost, login) => onForgeRenewed(forgeHost, login),
     onRepoAccount: (forgeHost) => onRepoAccount(forgeHost),
     // A GitHub host may sign in through the person's own GitHub CLI instead (docs/forge.md).
     cli: githubCliFor(forgeEndpoints),

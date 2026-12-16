@@ -14,6 +14,8 @@ The work-side session owner follows the original durable transcript through `fol
 Pi persists messages after notifying display listeners, so observation runs after that notification rather than trying to recover arguments or pictures from display events.
 Claude refreshes its existing incremental transcript copy before observation.
 `readSessionDelta` in the existing session reader visits only appended whole lines and retains only an incomplete current line, not accumulated history.
+A whole line whose bytes are not one JSON object is passed over and named once in the app's log with its byte offset, and the read reaches past it, so its caller's checkpoint commits instead of parking on it; an earlier throw repeated that error on every session event (the parse-failure flood, SCR-476).
+An incomplete current line still waits for its newline.
 A first activation checkpoints completed existing history without scanning it; later activations recover the uncheckpointed suffix.
 An incomplete or unavailable source supplies no positive repetition evidence.
 
@@ -69,3 +71,4 @@ Observation retains no completed image buffers and imposes no approximate evicti
 Period retirement deletes the previous period's derived operation rows; session records and inbox semantics stay unchanged.
 
 The behavior and deterministic work checks live in `src/core/pi/repetition.contract.test.ts`, including actual read-tool picture results, both source dialects, interleaving, changed errors, guidance, compaction, ordering, duplicate delivery and crash/restart.
+The delta reader's line rules — passing over and naming a corrupt line once, holding a torn tail, refusing a checkpoint past the file's end — are checked in `src/core/storage/sessionReader.test.ts` and `src/core/storage/sessionReader.delta.property.test.ts`.

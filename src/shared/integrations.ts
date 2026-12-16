@@ -51,6 +51,7 @@ export const integrationKindSchema = z.enum([
   "google",
   "mcp",
   "inbox",
+  "mac-apps",
   "stand-in",
 ]);
 export type IntegrationKind = z.infer<typeof integrationKindSchema>;
@@ -63,6 +64,7 @@ export const INTEGRATION_KIND_NAMES: Record<IntegrationKind, string> = {
   google: "Google",
   mcp: "MCP server",
   inbox: "Infinitary Inbox",
+  "mac-apps": "Mac apps",
   "stand-in": "Stand-in",
 };
 

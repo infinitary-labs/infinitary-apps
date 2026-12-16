@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { settingFrom } from "@shared/envSettings";
@@ -34,6 +35,12 @@ import { githubIntegration } from "./providers/github";
 import { googleSetup } from "./providers/google/client";
 import { googleIntegration } from "./providers/google/googleIntegration";
 import { INBOX_ID, Inbox, launcherDataDir } from "./providers/inbox";
+import {
+  launchMacHelper,
+  macAppsIntegration,
+  macHelperLink,
+  macHelperSocketPath,
+} from "./providers/macApps";
 import { mcpIntegration } from "./providers/mcp/mcpIntegration";
 import { standInIntegration } from "./providers/standIn";
 import type { IntegrationKeys } from "./secrets";
@@ -128,6 +135,11 @@ export function startHomeIntegrations(options: {
   const google = googleSetup({ packaged: host.app.packaged });
   const slackReach = host.app.packaged ? undefined : settingFrom(process.env, "SLACK_URL")?.trim();
   const xReach = host.app.packaged ? undefined : settingFrom(process.env, "X_URL")?.trim();
+  // The Mac helper ships inside a macOS build's resources (docs/mac-apps.md);
+  // without it the Mac apps connection does not exist.
+  const macHelperPath = join(host.app.resourcesDir, "mac-helper", "Infinitary Mac Helper.app");
+  const macHelperApp =
+    host.app.platform === "darwin" && existsSync(macHelperPath) ? macHelperPath : undefined;
   // A binding's own change reaches the service once it exists.
   let integrationsChanged: () => void = () => {};
   const outsideReads = new OutsideReads(paths.integrationsDir);
@@ -225,6 +237,16 @@ export function startHomeIntegrations(options: {
       ...(googleBinding ? [googleBinding] : []),
       mcpBinding,
       integrationInbox.binding(),
+      ...(macHelperApp
+        ? [
+            macAppsIntegration({
+              link: macHelperLink({
+                socketPath: macHelperSocketPath(),
+                launch: launchMacHelper(macHelperApp),
+              }),
+            }),
+          ]
+        : []),
       ...(standIns.integrationDir ? [standInIntegration({ dir: standIns.integrationDir })] : []),
     ],
     store: integrationSettings,

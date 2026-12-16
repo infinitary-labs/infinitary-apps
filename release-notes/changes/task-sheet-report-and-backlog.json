@@ -6,7 +6,11 @@
       "area": "tasks",
       "title": "A task's latest report leads its record, with Back to backlog beside it",
       "body": "A task's record now opens with its latest report, above what the task waits on. Started work also gets Back to backlog in the record's footer whenever the Tasks board would let you send it back.",
-      "noDocsSite": "The desktop task record is documented in docs/task-record.md; no docs-site page covers this surface."
+      "noDocsSite": "The desktop task record is documented in docs/task-record.md; no docs-site page covers this surface.",
+      "provenance": {
+        "origin": "change"
+      },
+      "noPicture": "Pictures of the Info view and footer are on the task's change story instead of this note."
     }
   ],
   "exclusions": []

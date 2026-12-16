@@ -6,7 +6,8 @@
  * failed try keeps the raw ending of its stream in the session file, where
  * the failures are read, while Pi's retry still answers the turn. A real Pi
  * session, as a crewmate opens it, on a loopback stand-in for Copilot's
- * OpenAI-compatible service.
+ * OpenAI-compatible service. An integration test: Pi's retry waits its own
+ * backoff on the real clock, 2 s before the second try and 4 s before the third.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
@@ -182,7 +183,7 @@ interface SavedEntry {
     content?: Array<{ type: string; text?: string }>;
     diagnostics?: Array<{
       type: string;
-      details?: { finishReason?: string; lastChunks?: unknown[] };
+      details?: { finishReason?: string; responseId?: string; lastChunks?: unknown[] };
     }>;
   };
 }
@@ -205,7 +206,7 @@ it("saves the failed try's raw ending in the session file, and Pi's retry still 
   expect(replies.at(-1)?.message?.content).toContainEqual(
     expect.objectContaining({ type: "text", text: ANSWER }),
   );
-});
+}, 10_000);
 
 // The task's first goal asked for a retry "without repeating already-executed
 // tool calls"; Pi's own retry is what the captain kept, so this proves it.
@@ -237,9 +238,8 @@ it("runs a tool the turn already ran once when the request after it fails and Pi
     recordOf(savedReplies(session).find((entry) => entry.message?.stopReason === "error"))?.details
       ?.finishReason,
   ).toBe("error");
-});
+}, 10_000);
 
-// Pi waits its own backoff, 2 s then 4 s, between the tries.
 it("saves a raw ending on every try when each one fails", async () => {
   const standIn = await copilotStandIn([thinkingThenError]);
   const session = await openSession(standIn);
@@ -250,9 +250,17 @@ it("saves a raw ending on every try when each one fails", async () => {
   // codingSpec bounds each request to 2 retries: 3 tries in all.
   expect(standIn.bodies).toHaveLength(3);
   expect(failed).toHaveLength(3);
-  expect(failed.map((entry) => recordOf(entry)?.details?.finishReason)).toEqual([
-    "error",
-    "error",
-    "error",
+  expect(failed.map((entry) => recordOf(entry)?.details?.responseId)).toEqual([
+    "chatcmpl-copilot-1",
+    "chatcmpl-copilot-2",
+    "chatcmpl-copilot-3",
   ]);
-}, 30_000);
+  // Each try's own two chunks, thinking then the error, under its own completion id.
+  expect(
+    failed.map((entry) =>
+      (recordOf(entry)?.details?.lastChunks as Array<{ id?: string }> | undefined)?.map(
+        (kept) => kept.id,
+      ),
+    ),
+  ).toEqual([1, 2, 3].map((n) => [`chatcmpl-copilot-${n}`, `chatcmpl-copilot-${n}`]));
+}, 20_000);

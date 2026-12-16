@@ -33,7 +33,7 @@ import { diskPausesAt } from "../placed/diskPauses";
 import { type AccountPool, AccountSelector } from "../routing/accountRouter";
 import { exaFreeUrl } from "../search/exaSearch";
 import type { SessionBinding, SessionFactories } from "../session/session";
-import { placedLeftovers } from "../tasks/leftoverPrograms";
+import { placedLeftovers, placedLetGo } from "../tasks/leftoverPrograms";
 import { sessionCommitName } from "../workspace/commitName";
 import type { ComputerAccounts } from "./accounts";
 import { ComputerBrowsers, type ComputerBrowsersOptions } from "./browsers";
@@ -538,7 +538,12 @@ export async function startConversations(options: {
     claudeConfigDirs: claudeFolders.all,
     // What a closed task left running here stops before its folders go
     // (docs/leftover-programs.md, "On a computer that runs work").
-    leftovers: placedLeftovers(tasks, { pauses: diskPausesAt(options.dataDir) }),
+    leftovers: placedLeftovers(
+      tasks,
+      { pauses: diskPausesAt(options.dataDir) },
+      options.shellGroups,
+    ),
+    ...(options.shellGroups ? { letGo: placedLetGo(tasks, options.shellGroups) } : {}),
     ...(options.leftBehind ? { closing: options.leftBehind.sweep.bind(options.leftBehind) } : {}),
     log,
   });

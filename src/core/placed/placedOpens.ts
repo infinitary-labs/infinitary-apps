@@ -14,6 +14,7 @@ import { crewmateResumeToken } from "../orchestrator/crewSession";
 import { errorText } from "../personal/errorText";
 import { compactionNow } from "../session/compaction";
 import type { ControlProfile, SessionBackend, SessionSpec } from "../session/session";
+import { noteLetGo } from "../tasks/leftoverPrograms";
 import {
   FRESH_OPEN,
   NeedsNewConversation,
@@ -296,6 +297,7 @@ export class PlacedOpens {
             placed.record.cancelLive();
           }
         },
+        letGoLeftovers: (report) => noteLetGo(this.options.tasks, task, report, deviceId),
       },
       live,
       state,

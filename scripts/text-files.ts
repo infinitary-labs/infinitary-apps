@@ -5,6 +5,26 @@ export function normalizeLineEndings(text: string): string {
   return text.replace(/\r\n?/g, "\n");
 }
 
+/** Compare module and repository paths after Windows and Vite use their preferred separators. */
+export function normalizePathSeparators(path: string): string {
+  return path.replaceAll("\\", "/");
+}
+
+/** Replace a path and its generated suffix inside JSON values before separators are escaped again. */
+export function replaceJsonPath(json: string, path: string, replacement: string): string {
+  const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const paths = new RegExp(`${escaped}(?:[\\\\/][A-Za-z0-9._-]+)*`, "g");
+  const rendered = JSON.stringify(
+    JSON.parse(json),
+    (_key, value) =>
+      typeof value === "string"
+        ? value.replace(paths, (found) => `${replacement}${normalizePathSeparators(found.slice(path.length))}`)
+        : value,
+    2,
+  );
+  return json.endsWith("\n") ? `${rendered}\n` : rendered;
+}
+
 /** Read checked-out text with the same logical content on LF and CRLF checkouts. */
 export function readTextFile(path: string): string {
   return normalizeLineEndings(readFileSync(path, "utf8"));

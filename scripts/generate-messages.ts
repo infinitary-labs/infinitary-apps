@@ -58,7 +58,7 @@ import {
 } from "../src/shared/i18n/languages.ts";
 import { printErrors } from "./github-errors.ts";
 import { ANDROID_APP_FIXTURES, ANDROID_KIT, ANDROID_KIT_RESOURCES, ANDROID_RES, ktName } from "./phone-android.ts";
-import { normalizeLineEndings, readTextFile, textFileMatches } from "./text-files.ts";
+import { normalizeLineEndings, normalizePathSeparators, readTextFile, textFileMatches } from "./text-files.ts";
 
 export const CATALOG_DIR = "src/shared/i18n/messages";
 export const COMPILED_PATH = "src/shared/i18n/messages.generated.ts";
@@ -1195,7 +1195,7 @@ export function inlineCatalogPlugin(root: string): { name: string; enforce: "pre
     name: "inline-catalog",
     enforce: "pre",
     load(id) {
-      if (id.split("?")[0] !== compiled) return undefined;
+      if (normalizePathSeparators(id.split("?")[0]!) !== normalizePathSeparators(compiled)) return undefined;
       inline ??= compileCatalogs(readCatalogs(root)).inline;
       return inline;
     },

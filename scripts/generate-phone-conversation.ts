@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
-import { textFileMatches } from "./text-files.ts";
+import { replaceJsonPath, textFileMatches } from "./text-files.ts";
 import { ANDROID_APP_FIXTURES, ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
 
 /**
@@ -235,8 +235,7 @@ try {
     // The core draws card ids and offer ids at random; each gets a stable stand-in, the same one wherever it recurs.
     const stable = new Map<string, string>();
     const files = new Map<string, string>();
-    const text = `${JSON.stringify(reading, null, 2)}\n`
-      .replaceAll(kept, "/kept")
+    const text = replaceJsonPath(`${JSON.stringify(reading, null, 2)}\n`, kept, "/kept")
       .replace(/(\/kept\/overflow\/[a-z-]+-)([0-9a-f]{8})\.txt/g, (_, name, id) => {
         if (!files.has(id)) files.set(id, String(files.size + 1).padStart(8, "0"));
         return `${name}${files.get(id)}.txt`;

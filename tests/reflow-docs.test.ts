@@ -2,7 +2,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { reflowMarkdown, sentenceLineFiles } from "../scripts/reflow-docs.ts";
-import { generatedFileMatches, readTextFile, textFileMatches } from "../scripts/text-files.ts";
+import {
+  generatedFileMatches,
+  readTextFile,
+  replaceJsonPath,
+  textFileMatches,
+} from "../scripts/text-files.ts";
 import { scratchDir } from "./helpers/scratchDirs.ts";
 
 const REPO_ROOT = resolve(__dirname, "..");
@@ -42,6 +47,31 @@ describe("one sentence per line", () => {
     expect(generatedFileMatches(file, lf)).toBe(true);
     expect(generatedFileMatches(file, Buffer.from(lf))).toBe(false);
     expect(textFileMatches(file, "One different rule.\nTwo rules.\n")).toBe(false);
+  });
+
+  it("normalizes the real conversation overflow path from a Windows kept directory", () => {
+    const fixture = readFileSync(
+      join(
+        REPO_ROOT,
+        "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneConversation.generated.json",
+      ),
+      "utf8",
+    );
+    const kept = String.raw`C:\Users\Taylor\AppData\Local\Temp\phone-conversation-abc`;
+    const stable = "/kept/overflow/pasted-text-00000001.txt";
+    const windows = String.raw`${kept}\overflow\pasted-text-12345678.txt`;
+    const renderedOnWindows = `${JSON.stringify(
+      JSON.parse(fixture),
+      (_key, value) => (typeof value === "string" ? value.replaceAll(stable, windows) : value),
+      2,
+    )}\n`;
+    const repaired = replaceJsonPath(renderedOnWindows, kept, "/kept").replace(
+      /(\/kept\/overflow\/[a-z-]+-)([0-9a-f]{8})\.txt/g,
+      "$100000001.txt",
+    );
+    expect(JSON.parse(repaired)).toEqual(JSON.parse(fixture));
+    expect(repaired).toContain(stable);
+    expect(repaired).not.toContain("Users");
   });
 
   it("joins a hard-wrapped paragraph before it splits it", () => {

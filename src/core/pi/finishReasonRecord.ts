@@ -47,6 +47,14 @@ export function finishReasonTrail(): FinishReasonTrail {
     attach(message) {
       const reason = unexplainedFinishReason(message);
       if (reason === undefined) return;
+      let lastChunks: Json[];
+      try {
+        lastChunks = last.map((event) => withoutReplyText(event) ?? null);
+      } catch (error) {
+        // The observer's ledger bookkeeping runs after this; a copy that throws must not skip it.
+        console.warn("[finish-reason] could not copy the stream's last chunks", error);
+        return;
+      }
       appendAssistantMessageDiagnostic(message, {
         type: FINISH_REASON_DIAGNOSTIC,
         timestamp: Date.now(),
@@ -54,7 +62,7 @@ export function finishReasonTrail(): FinishReasonTrail {
           finishReason: reason,
           ...(message.responseId ? { responseId: message.responseId } : {}),
           chunks: seen,
-          lastChunks: last.map((event) => withoutReplyText(event) ?? null),
+          lastChunks,
         },
       });
     },

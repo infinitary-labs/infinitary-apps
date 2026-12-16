@@ -1,6 +1,7 @@
 import {
   type AssistantMessage,
   type Context,
+  createAssistantMessageEventStream,
   type Model,
   normalizeContext,
 } from "@earendil-works/pi-ai";
@@ -176,5 +177,35 @@ describe("the raw ending kept for a reply that finished with an error", () => {
     expect(stopped.diagnostics).toBeUndefined();
     expect(filtered.errorMessage).toBe("Provider finish_reason: content_filter");
     expect(filtered.diagnostics).toBeUndefined();
+  });
+
+  it("still gives the request its ledger record when a raw event cannot be copied", async () => {
+    // The risk analysis's attack case: an adapter that hands on an SDK object, not parsed JSON.
+    const looped: { self?: unknown } = {};
+    looped.self = looped;
+    const failed = {
+      role: "assistant",
+      content: [],
+      api: model.api,
+      provider: model.provider,
+      model: model.id,
+      usage: (await reply(thinkingThenError)).usage,
+      stopReason: "error",
+      errorMessage: "Provider finish_reason: error",
+      timestamp: Date.now(),
+    } as AssistantMessage;
+    const observed = observeRequests({
+      streamSimple: (_served, _sent, options) => {
+        const stream = createAssistantMessageEventStream();
+        void Promise.resolve(options?.onProviderStreamEvent?.(looped, model)).then(() =>
+          stream.end(failed),
+        );
+        return stream;
+      },
+    } as ModelRuntime);
+    const message = await observed.runtime.streamSimple(model, context, {}).result();
+    await Promise.resolve();
+    expect(kept(message)).toEqual([]);
+    expect(observed.requests[0]?.message?.stopReason).toBe("error");
   });
 });

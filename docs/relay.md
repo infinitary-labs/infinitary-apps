@@ -39,7 +39,7 @@ Letting the way out go, when the relay is turned off or the policy closes the ne
 It proves the key devices are shown now, and makes the way out again under a new key when the key changes (`identityTag`, `docs/reset.md`).
 
 - **Each device the relay announces** gets one more connection to the relay, handed to the TLS listener that shows this computer's own key, exactly as a socket dialed directly reaches it: TLS 1.3, both certificates, no session resumed, and the same admission (`docs/connection.md`, "Who gets in").
-- **A link is never used through the relay**: `/pair` on a relayed socket is 404, and the link stays open.
+- **A link is never used through the relay**: `/pair` on a relayed socket is 404, a link's code sent to `/firstmate` there is refused `unknown` and never checked, and the link stays open.
   `/connection`, `/firstmate` and `/infinitary-source` are admitted by the device's key there as anywhere.
 - **Where the device came from.**
   The relayed socket's own addresses are the relay's and this computer's way out, never the device's, so pairing notes neither where it dialed (`reached.json`) nor where it dialed from (`admit` with `relayed`), and the reset farewells learn no address from it (`bindConnectionListener` with `relayed`), though a refusal it carries still counts toward a reset computer's tells (`docs/reset.md`).

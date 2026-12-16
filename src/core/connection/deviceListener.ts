@@ -32,6 +32,7 @@ export async function bindConnectionListener({
   remoteOff,
   remoteServers,
   remoteSockets,
+  relayed,
   request,
   upgrade,
 }: {
@@ -42,6 +43,11 @@ export async function bindConnectionListener({
   remoteOff: () => boolean;
   remoteServers?: Set<NetServer>;
   remoteSockets?: Set<Socket>;
+  /**
+   * Whether the relay joined this socket: its addresses are the relay's and
+   * this computer's way out, so nothing about the device is learned from them.
+   */
+  relayed?: (socket: Socket) => boolean;
   request: (request: IncomingMessage, response: ServerResponse) => void;
   upgrade: (request: IncomingMessage, socket: Duplex, head: Buffer) => void;
 }): Promise<{ server: NetServer; tls: Server; port: number }> {
@@ -65,7 +71,7 @@ export async function bindConnectionListener({
     if (devices?.noticed || devices?.abandoned)
       made.on("secureConnection", (socket) => {
         handshaking.delete(`${socketPeerAddress(socket)}|${socket.remotePort}`);
-        devices.noticed?.(socket, shown.cert);
+        if (!relayed?.(socket)) devices.noticed?.(socket, shown.cert);
       });
     // Node starts a server's header and request timers only when it
     // listens, and one behind the front never does.

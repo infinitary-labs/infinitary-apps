@@ -267,6 +267,35 @@ describe("the relay", () => {
     expect(impostor.dialed()).toBe(1);
   });
 
+  it("learns nothing of a device from a socket the relay joined", async () => {
+    const through = await relay();
+    const noticed: string[] = [];
+    // What the reset farewells hear of each finished handshake, and nothing else changed.
+    const at = await home({
+      relayWaits: WAITS,
+      wrap: (pairing) =>
+        new Proxy(pairing, {
+          get(target, name) {
+            if (name === "noticed")
+              return (socket: Socket) => noticed.push(socket.remoteAddress ?? "");
+            const value = Reflect.get(target, name, target);
+            return typeof value === "function" ? value.bind(target) : value;
+          },
+        }),
+    });
+    at.pairing.relay.set(through.at);
+    const grant = await at.join("view");
+    await until(() => at.pairing.addresses().relay?.state === "ready");
+    const direct = noticed.length;
+    expect(direct).toBeGreaterThan(0);
+
+    const relayed = await pinnedSocket({ relay: through.at }, grant.homeKey, grant, {
+      relay: null,
+    });
+    expect(await upgradeStatus(relayed, grant.at)).toBe(101);
+    expect(noticed).toHaveLength(direct);
+  });
+
   it("tells every connected device where the relay is when it changes", async () => {
     const through = await relay();
     const at = await home({ relayWaits: WAITS });

@@ -1459,7 +1459,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         identity,
         devices: door ? undefined : devices,
         remoteOff,
-        ...(door ? {} : { remoteServers, remoteSockets }),
+        ...(door ? {} : { remoteServers, remoteSockets, relayed: relay.via }),
         request: (request, response) => {
           const path = new URL(request.url ?? "/", "https://home").pathname;
           if (door && path === COMMAND_PATH && options.command) command(request, response, door);

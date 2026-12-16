@@ -152,9 +152,13 @@ export class ResetFarewells {
       admit: (request: IncomingMessage, how?: { relayed?: boolean }) => {
         const admitted = paired.admit(request, how);
         const settle = (device: PairedDevice | null) => {
-          // A socket the relay joined comes from the relay's address, never the device's.
-          if (!device && !how?.relayed)
-            this.refused(peerPin(request.socket), socketPeerAddress(request.socket));
+          // A socket the relay joined comes from the relay's address, never
+          // the device's: the refusal counts, and no address is kept for it.
+          if (!device)
+            this.refused(
+              peerPin(request.socket),
+              how?.relayed ? undefined : socketPeerAddress(request.socket),
+            );
           return device;
         };
         return admitted instanceof Promise ? admitted.then(settle) : settle(admitted);

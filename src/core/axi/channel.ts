@@ -39,7 +39,7 @@ import { errorText } from "../personal/errorText";
 import { windowsBash } from "../pi/windowsBash";
 import type { LoadClaim, LoadReceipt, TaskLoad } from "../placed/loadLine";
 import { loadDiskWords, loadLargeWords, loadWaitWords } from "../placed/loadWords";
-import { claimShellGroup, type ShellGroups } from "../placed/shellGroups";
+import { claimShellGroup, type ShellClaims } from "../placed/shellGroups";
 import { hostPlatform } from "../platform";
 import type { SecretAskInput } from "../secrets/asks";
 import type { SecretBringRequest } from "../secrets/bring";
@@ -231,7 +231,7 @@ export type AxiChannelOptions = {
    * (`CREW_SHELL_PROGRAM`), so the command door refuses what it leaves
    * running until its task closes. Without it, nothing is kept.
    */
-  shellGroups?: Pick<ShellGroups, "add">;
+  shellGroups?: ShellClaims;
   /**
    * Resolves once everything the app saved before it is asked is on the disk
    * (`OnDisk`), which a command's answer waits for. Absent on a computer that

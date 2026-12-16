@@ -1011,7 +1011,11 @@ export class HomeLink {
 
   /** Where the grant dials now, as `onRoutes` and `onWelcome` tell it. */
   private routesNow(): RoutesSaid {
-    return { at: this.grant.at, also: [...(this.grant.also ?? [])], relay: this.grant.relay ?? null };
+    return {
+      at: this.grant.at,
+      also: [...(this.grant.also ?? [])],
+      relay: this.grant.relay ?? null,
+    };
   }
 
   /** The home's addresses and relay, said between welcomes, told to the device when they changed. */

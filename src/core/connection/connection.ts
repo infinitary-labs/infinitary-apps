@@ -134,8 +134,8 @@ import { FIRST_REQUEST_ID, OrderTooLongError } from "./orderFrame";
 import { answerPair } from "./pairRequest";
 import { phoneNamed, phoneNamedPush } from "./phoneNamed";
 import { reposFor } from "./projectFileCompatibility";
-import { socketRoute } from "./remoteRoute";
 import { relayRoute } from "./relayRoute";
+import { socketRoute } from "./remoteRoute";
 import { readBody } from "./requestBody";
 import { secretConsumersFor } from "./secretConsumersCompatibility";
 import {

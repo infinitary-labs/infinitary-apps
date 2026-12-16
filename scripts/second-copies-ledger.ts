@@ -349,6 +349,8 @@ export const LEDGER: Ledger = {
     "src/shared/devices.ts deviceTakesWork":
       "whether a computer's Can take work switch is on; contractFeatures' takesWork reads whether a version can run work",
     "src/shared/devices.ts deviceNamed": "finds a computer by name; knowledge's named finds an entry",
+    "src/shared/homeAddresses.ts DeviceRelay":
+      "the relay this computer's devices reach it through, as Settings reads it; relayServer's Relay is the relay program itself",
   },
 
   flags: {

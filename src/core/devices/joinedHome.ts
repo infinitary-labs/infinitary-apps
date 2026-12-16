@@ -521,8 +521,7 @@ export class JoinedHome {
     )
       return;
     const { relay: wasRelay, ...grant } = joined.grant;
-    const relay =
-      routes && routes.relay !== undefined ? (routes.relay ?? undefined) : wasRelay;
+    const relay = routes && routes.relay !== undefined ? (routes.relay ?? undefined) : wasRelay;
     this.writeHome({
       ...joined,
       name,

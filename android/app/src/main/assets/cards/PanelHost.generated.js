@@ -39303,6 +39303,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Allow writes on ${place}?`;
   }
+  function cardRecordBackToBacklog() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة إلى المهام المؤجلة`;
+      case "de":
+        return `Zurück ins Backlog`;
+      case "es":
+        return `Volver a pendientes`;
+      case "fr":
+        return `Remettre en réserve`;
+      case "ja":
+        return `バックログに戻す`;
+      case "ko":
+        return `백로그로 되돌리기`;
+      case "pt-BR":
+        return `Voltar ao backlog`;
+      case "ru":
+        return `Вернуть в бэклог`;
+      case "vi":
+        return `Đưa về kho chờ`;
+      case "zh-Hans":
+        return `移回待办列表`;
+      case "zh-Hant":
+        return `移回待辦清單`;
+      case "en-XA":
+        return `[Ɓáçķ ţö ƀáçķļöĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Back to backlog‬`;
+    }
+    return `Back to backlog`;
+  }
   function cardRecordBodyTitle() {
     switch (currentLanguage()) {
       case "ar":
@@ -40155,6 +40186,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${project}‮ · ‬${repository}`;
     }
     return `${project} · ${repository}`;
+  }
+  function cardRecordReport() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التقرير`;
+      case "de":
+        return `Bericht`;
+      case "es":
+        return `Informe`;
+      case "fr":
+        return `Rapport`;
+      case "ja":
+        return `報告`;
+      case "ko":
+        return `보고`;
+      case "pt-BR":
+        return `Relatório`;
+      case "ru":
+        return `Отчёт`;
+      case "vi":
+        return `Báo cáo`;
+      case "zh-Hans":
+        return `汇报`;
+      case "zh-Hant":
+        return `回報`;
+      case "en-XA":
+        return `[Ŕéþöŕţ ~~]`;
+      case "ar-XB":
+        return `‮Report‬`;
+    }
+    return `Report`;
   }
   function cardRecordRunsOn() {
     switch (currentLanguage()) {
@@ -259673,6 +259735,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardReaderWritesHow,
     cardReaderWritesLead,
     cardReaderWritesTitle,
+    cardRecordBackToBacklog,
     cardRecordBodyTitle,
     cardRecordCare,
     cardRecordChecking,
@@ -259696,6 +259759,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRecordPartOf,
     cardRecordParts,
     cardRecordProjectRepository,
+    cardRecordReport,
     cardRecordRunsOn,
     cardRecordSpend,
     cardRecordStillStarting,
@@ -266667,6 +266731,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardReaderWritesHow": ["place"],
     "cardReaderWritesLead": ["place", "task"],
     "cardReaderWritesTitle": ["place"],
+    "cardRecordBackToBacklog": [],
     "cardRecordBodyTitle": [],
     "cardRecordCare": ["care"],
     "cardRecordChecking": [],
@@ -266690,6 +266755,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRecordPartOf": [],
     "cardRecordParts": [],
     "cardRecordProjectRepository": ["project", "repository"],
+    "cardRecordReport": [],
     "cardRecordRunsOn": [],
     "cardRecordSpend": [],
     "cardRecordStillStarting": [],

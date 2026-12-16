@@ -366,7 +366,8 @@ export function deviceIdentity(device: DeviceView, now: number): string {
   if (startup === "unavailable" || startup === "unknown") {
     const where =
       device.remoteLogin ?? (device.user ? m.settingsDevicesRunningAs({ user: device.user }) : "");
-    return `${whatDevice(device)}${where ? ` · ${where}` : ""} · ${automaticStartupWords[startup]}${tail}`;
+    const relayed = device.throughRelay ? ` · ${WAYS_WORDS.reachedRelay}` : "";
+    return `${whatDevice(device)}${where ? ` · ${where}` : ""}${relayed} · ${automaticStartupWords[startup]}${tail}`;
   }
   // Reached over this Mac's own SSH, it is named by its address.
   if (device.remoteLogin && device.ssh && device.onThisMac && device.user)

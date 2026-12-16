@@ -74,6 +74,16 @@ test("a relay is turned on, followed and turned off from the keyboard", async ()
       .poll(() => document.activeElement)
       .toBe(button(way() as HTMLElement, RELAY_WORDS.use));
     expect(bridge.requests("inf:devices:relay:set")).toEqual([]);
+    // Escape from a button in the question asks nothing too.
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => document.activeElement).toBe(field());
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement?.textContent).toBe(m.settingsDevicesCancel());
+    await userEvent.keyboard("{Escape}");
+    await gone("[data-device-relay-question]");
+    await expect
+      .poll(() => document.activeElement)
+      .toBe(button(way() as HTMLElement, RELAY_WORDS.use));
   }
 
   // Section: Enter on something that is no address says so and sends nothing; a relay's
@@ -118,9 +128,12 @@ test("a relay is turned on, followed and turned off from the keyboard", async ()
     expect(lost.textContent).toContain(m.settingsDevicesRelayUnreachable());
   }
 
-  // Section: Turn off lets it go.
+  // Section: Turn off lets it go, and the focus stays on the row, on Use a relay.
   await userEvent.keyboard("{Enter}");
   await shown('[data-device-way="internet"][data-relay-state="off"]');
   expect(bridge.requests("inf:devices:relay:set")).toEqual([[RELAY], [null]]);
+  await expect
+    .poll(() => document.activeElement)
+    .toBe(button(way() as HTMLElement, RELAY_WORDS.use));
   expect(unansweredOf(bridge)).toEqual([]);
 });

@@ -549,13 +549,13 @@ Map and List show when a connected device cannot take work, when SSH is connecti
 Use the warning color and the explicit Out of reach label when neither contact nor an attempt is present; a computer being updated counts as an attempt and reads "Updating".
 A way this computer has reads a green dot, its address in mono, and ready, or "1 computer" in accent when a device reached it there.
 A way it lacks reads idle, with what gives it, and off.
-Over the internet is off until the captain names a relay they run on a server of their own (`docs/relay.md`).
+Over the internet is off until the captain names a relay they run on a server of their own (`docs/relay.md`); it shows under the address row too when this computer has no address of its own on a network.
 Off, it reads idle: "Off.
 Infinitary does not open this computer to the internet.
 A relay you run on a server of your own lets your devices reach it from any network.", "off" on the right, and a secondary Use a relay before it.
 Use a relay opens one question in place under the row: "Your relay's address" over "Its name or address and its port, such as relay.example.com:47624.
 Your devices use it only when none of this computer's own addresses answers.", a mono field with "relay.example.com:47624" as its placeholder and the caret in it, Turn on and Cancel.
-Enter turns it on from the field, Escape closes the question, and either puts the focus back on the row's button.
+Enter turns it on from the field, Escape anywhere in the question closes it, and either puts the focus back on the row's button; Turn off puts it on Use a relay once the relay goes.
 Something that is no name or address with a port says "Write the relay's name or address, a colon and its port." in `--warn` above the field and sends nothing.
 On, the row names the relay in mono under its title, a ghost Turn off stands before the state, and the line follows where this computer's way out stands:
 - waiting, while nothing is paired: "Once you add a device, it reaches this computer through your relay from any network.", idle dot, "waiting";
@@ -568,6 +568,9 @@ On, the row names the relay in mono under its title, a ghost Turn off stands bef
   Infinitary tries again every minute."), not on its list ("Your relay lets only the computers on its list use it.
   Infinitary tries again every minute.") or any other ("Your relay did not take this computer's key.
   Infinitary tries again every minute."), warning dot, "refused" in `--warn`.
+
+A Turn off this computer does not take says "This computer did not take that relay.
+Try again." in `--warn` under the row's line, and the relay stays as it was.
 
 A device whose newest connection came through the relay says "reached through your relay" on its line, where another says "reached on this network".
 With no network at all, one line says a link works only on this computer, and the copy buttons stay off.

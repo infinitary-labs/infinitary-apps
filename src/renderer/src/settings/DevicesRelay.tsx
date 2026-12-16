@@ -13,8 +13,9 @@ import { RELAY_WORDS, relayWayWords, WAYS_WORDS } from "./devicesWords";
  * until the captain names a relay they run, then where this computer's way
  * out to it stands and how many devices came through it. Use a relay asks
  * for its address in place; Turn off lets it go. Every control is a Tab
- * stop, Enter turns the relay on from its field, and Escape there asks
- * nothing.
+ * stop, Enter turns the relay on from its field, Escape anywhere in the
+ * question asks nothing, and focus lands on the row's own button once the
+ * question closes or the relay goes.
  */
 export function RelayWay({
   addresses,
@@ -27,32 +28,37 @@ export function RelayWay({
   const [draft, setDraft] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  // Where focus goes back to once the question closes, when a key or a click opened it.
-  const [back, setBack] = useState(false);
+  // The row's button focus goes to once it shows, after the question closes
+  // or the relay goes: Use a relay, or Turn off. The relay itself arrives
+  // with the answer or a push after it, so focus waits for that button.
+  const [back, setBack] = useState<"use" | "off" | null>(null);
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (asking || !back) return;
-    setBack(false);
-    const act = row.current?.querySelector<HTMLElement>("[data-relay-act] button");
-    if (act) focusWithRing(act);
-  }, [asking, back]);
+    const act = row.current?.querySelector<HTMLElement>(`[data-relay-act="${back}"] button`);
+    if (!act) return;
+    setBack(null);
+    focusWithRing(act);
+  }, [asking, back, relay]);
   const words = relayWayWords(relay, devices.filter((device) => device.throughRelay).length);
-  const close = () => {
+  const close = (next: "use" | "off") => {
     setAsking(false);
     setDraft("");
     setProblem(null);
-    setBack(true);
+    setBack(next);
   };
   const set = async (at: string | null) => {
     if (!onSetRelay) return;
     setSaving(true);
+    setProblem(null);
     const taken = await onSetRelay(at);
     setSaving(false);
     if (!taken) {
       setProblem(RELAY_WORDS.notSaved);
       return;
     }
-    if (at !== null) close();
+    if (at !== null) close("off");
+    else setBack("use");
   };
   return (
     <>
@@ -68,6 +74,11 @@ export function RelayWay({
           <span className="fm-devices-name">{WAYS_WORDS.internet}</span>
           {relay && <span className="fm-devices-detail">{relay.at}</span>}
           <span className="fm-devices-summary">{here(words.line)}</span>
+          {problem && !asking && (
+            <span className="fm-devices-summary" data-tone="warn" role="alert">
+              {here(problem)}
+            </span>
+          )}
         </span>
         {onSetRelay &&
           !asking &&
@@ -79,7 +90,14 @@ export function RelayWay({
             </span>
           ) : (
             <span data-relay-act="use">
-              <Button variant="secondary" size="sm" onClick={() => setAsking(true)}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setProblem(null);
+                  setAsking(true);
+                }}
+              >
                 {RELAY_WORDS.use}
               </Button>
             </span>
@@ -101,14 +119,20 @@ export function RelayWay({
             }
             void set(at);
           }}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape") return;
+            event.preventDefault();
+            event.stopPropagation();
+            close("use");
+          }}
         >
           <label className="fm-devices-question" htmlFor="device-relay">
             {RELAY_WORDS.addressLabel}
           </label>
-          <div className="fm-devices-aside-say">{RELAY_WORDS.addressHint}</div>
+          <div className="fm-devices-aside-say">{here(RELAY_WORDS.addressHint)}</div>
           {problem && (
             <div className="fm-devices-aside-say" data-tone="warn" role="alert">
-              {problem}
+              {here(problem)}
             </div>
           )}
           <div className="fm-devices-aside-actions">
@@ -125,18 +149,12 @@ export function RelayWay({
                 setDraft(event.target.value);
                 setProblem(null);
               }}
-              onKeyDown={(event) => {
-                if (event.key !== "Escape") return;
-                event.preventDefault();
-                event.stopPropagation();
-                close();
-              }}
               style={{ flex: 1, minWidth: 220, width: "auto" }}
             />
             <Button type="submit" size="sm" disabled={saving || draft.trim() === ""}>
               {RELAY_WORDS.turnOn}
             </Button>
-            <Button variant="ghost" size="sm" type="button" onClick={close}>
+            <Button variant="ghost" size="sm" type="button" onClick={() => close("use")}>
               {m.settingsDevicesCancel()}
             </Button>
           </div>

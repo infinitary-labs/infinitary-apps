@@ -5031,7 +5031,7 @@
 "settingsDevicesRelayAddressLabel" = "Адрес вашего ретранслятора";
 "settingsDevicesRelayConnecting" = "Подключение к вашему ретранслятору…";
 "settingsDevicesRelayFull" = "Ваш ретранслятор сейчас заполнен. Infinitary повторяет попытку каждую минуту.";
-"settingsDevicesRelayIdle" = "Когда вы добавите устройство, оно будет доступно этому компьютеру через ваш ретранслятор из любой сети.";
+"settingsDevicesRelayIdle" = "Когда вы добавите устройство, оно сможет связаться с этим компьютером через ваш ретранслятор из любой сети.";
 "settingsDevicesRelayNotAddress" = "Укажите имя или адрес ретранслятора, двоеточие и его порт.";
 "settingsDevicesRelayNotAllowed" = "Ваш ретранслятор пускает только компьютеры из своего списка. Infinitary повторяет попытку каждую минуту.";
 "settingsDevicesRelayNotSaved" = "Этот компьютер не принял этот ретранслятор. Попробуйте ещё раз.";

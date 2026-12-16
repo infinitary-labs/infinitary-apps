@@ -95,7 +95,8 @@ A pin is no secret; every link carries it.
 ## Settings -> Devices
 
 **Over the internet**, under how other devices find this computer, reads off with **Use a relay** until a relay is set (design skill `components/devices/DevicesTab`, "Over the internet").
-Use a relay asks for the relay's address in place; **Turn on** sets it, and **Turn off** lets it go.
+Use a relay asks for the relay's address in place; **Turn on** sets it, and **Turn off** lets it go, or says on the row that this computer did not take it.
+The row shows too where this computer has no address of its own on a network, and an answer that arrives after a newer push draws nothing over it.
 The row then names the relay in mono, says where the way out stands, and counts the devices whose newest connection came through it, and each such device's line says it was reached through the relay.
 The request is `inf:devices:relay:set` (`reach: "views"`), and pairing writes the relay to `devices/relay.json`, `{ "version": 1, "at": "host:port" }`, or `at: null` once turned off (`PairingRelay`, `src/core/devices/pairingRelay.ts`).
 The catalog line `device-relay` is the captain's own (tier `hands`): the first mate offers the setting and never chooses a relay.
@@ -113,4 +114,5 @@ A view from before this change is never sent `relay` or `throughRelay` (`home-re
 - `src/core/connection/connection.relay.test.ts`: the real pairing and connection with a relay on loopback: the way out kept only while a relay is set and something is paired, found again after the relay comes back and let go when turned off; a computer none of whose addresses answers controlling the first mate through the relay while the relay copies only TLS records; a key the computer does not hold refused with 401, a link refused through the relay and still open, and a relay that joins the device to another computer refused by the pin; every connected device told when the relay changes; a computer that runs work sent its update through the relay; nothing of a device learned from a socket the relay joined; and under the remote access policy, no way out while the network is closed, a relayed device admitted only as one over the network, and every relayed socket cut once the policy closes the network.
 - `src/core/devices/homeRelay.test.ts`: a device keeps the relay its welcome names beside its grant, and lets it go when the computer keeps none.
 - `src/core/connection/relayCompatibility.test.ts`: a view from before the change is never sent `relay` or `throughRelay`, in an answer, a push, a welcome or a routes push.
-- `tests/browser/devices-tab-relay.test.tsx`: Over the internet turned on, followed and turned off from the keyboard.
+- `tests/browser/devices-tab-relay.test.tsx`: Over the internet turned on, followed and turned off from the keyboard, Escape from any control in the question, and the focus kept on the row.
+- `tests/browser/devices-tab-relay-answers.test.tsx`: the row offered with no address on a network, an answer that never draws over a newer push, and a Turn off not taken said on the row.

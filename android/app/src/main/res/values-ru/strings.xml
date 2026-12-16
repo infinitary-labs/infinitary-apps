@@ -6246,7 +6246,7 @@
     <string name="settingsDevicesRelayAddressLabel">Адрес вашего ретранслятора</string>
     <string name="settingsDevicesRelayConnecting">Подключение к вашему ретранслятору…</string>
     <string name="settingsDevicesRelayFull">Ваш ретранслятор сейчас заполнен. Infinitary повторяет попытку каждую минуту.</string>
-    <string name="settingsDevicesRelayIdle">Когда вы добавите устройство, оно будет доступно этому компьютеру через ваш ретранслятор из любой сети.</string>
+    <string name="settingsDevicesRelayIdle">Когда вы добавите устройство, оно сможет связаться с этим компьютером через ваш ретранслятор из любой сети.</string>
     <string name="settingsDevicesRelayNotAddress">Укажите имя или адрес ретранслятора, двоеточие и его порт.</string>
     <string name="settingsDevicesRelayNotAllowed">Ваш ретранслятор пускает только компьютеры из своего списка. Infinitary повторяет попытку каждую минуту.</string>
     <string name="settingsDevicesRelayNotSaved">Этот компьютер не принял этот ретранслятор. Попробуйте ещё раз.</string>

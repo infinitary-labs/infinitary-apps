@@ -173,6 +173,10 @@ export function WaysSection({
             }
           />
           {tailscaleRow}
+          {/* A computer with no address of its own on a network may still reach a relay. */}
+          <div data-device-ways="">
+            <RelayWay addresses={addresses} devices={devices} onSetRelay={onSetRelay} />
+          </div>
         </>
       ) : (
         <div data-device-ways="">

@@ -268,6 +268,8 @@ function HomeDevicesTab({
   const [devices, setDevices] = useState<DeviceView[]>([]);
   const [signIns, setSignIns] = useState<DeviceSignIns[]>([]);
   const [addresses, setAddresses] = useState<DeviceAddresses | null>(null);
+  // A push that came after a question was asked is newer than its answer.
+  const addressPushes = useRef(0);
   const [tailscale, setTailscale] = useState<TailscaleStatus | null>(null);
   const [tailscaleBusy, setTailscaleBusy] = useState(false);
   const [deviceTailscales, setDeviceTailscales] = useState<Record<string, DeviceTailscale>>({});
@@ -436,7 +438,10 @@ function HomeDevicesTab({
       updateDevices(next);
     });
     // This Mac's network moves while the tab is open, and the row follows.
-    const offAddresses = window.infinitary.devices.onAddresses(setAddresses);
+    const offAddresses = window.infinitary.devices.onAddresses((next) => {
+      addressPushes.current += 1;
+      setAddresses(next);
+    });
     const offTailscale = window.infinitary.devices.onTailscale((status) => {
       tailscalePushes.current += 1;
       setTailscale(status);
@@ -1281,15 +1286,16 @@ function HomeDevicesTab({
           .finally(() => setDeviceTailscaleBusy((prev) => ({ ...prev, [deviceId]: false })));
       }}
       onOpenExternal={(url) => void window.infinitary.app.openExternal(url)}
-      onSetRelay={(at) =>
-        window.infinitary.devices.setRelay(at).then(
+      onSetRelay={(at) => {
+        const pushes = addressPushes.current;
+        return window.infinitary.devices.setRelay(at).then(
           (answer) => {
-            setAddresses(answer);
+            if (addressPushes.current === pushes) setAddresses(answer);
             return true;
           },
           () => false,
-        )
-      }
+        );
+      }}
     />
   );
 }

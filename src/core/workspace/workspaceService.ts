@@ -330,7 +330,7 @@ export class WorkspaceService {
     if (!existsSync(join(cwd, "pnpm-lock.yaml"))) return { outcome: "skipped" };
     const started = Date.now();
     const env: NodeJS.ProcessEnv = {
-      ...hostEnv({ CI: "true" }),
+      ...hostEnv({ CI: "true" }, cwd),
       ...(this.options.searchPath ? { PATH: this.options.searchPath } : {}),
       // Corepack 0.26 through 0.31 (Node 22.14 ships 0.31) writes
       // `packageManager` into a package.json that lacks it, an edit to the

@@ -250,11 +250,14 @@ export function gitHelperResetParameters(folder?: string): string[] {
 function preservedLocalCredentialHosts(folder: string, hosts: readonly string[]): Set<string> {
   const files = localGitConfigFiles(folder);
   if (files.length === 0) return new Set();
+  const texts: string[] = [];
   const signature = files
     .map((file) => {
       try {
         const stat = statSync(file);
-        return `${file}:${stat.mtimeMs}:${stat.size}`;
+        const text = stat.isFile() ? readLocalConfig(file) : undefined;
+        if (text !== undefined) texts.push(text);
+        return `${file}:${stat.mtimeMs}:${stat.size}:${text === undefined ? "unreadable" : "read"}`;
       } catch {
         return `${file}:missing`;
       }
@@ -262,7 +265,7 @@ function preservedLocalCredentialHosts(folder: string, hosts: readonly string[])
     .join("\n");
   let effective = localCredentialCache.get(signature);
   if (!effective) {
-    effective = parseLocalCredentialHelpers(files.map((file) => readFileSync(file, "utf8")));
+    effective = parseLocalCredentialHelpers(texts);
     if (localCredentialCache.size > 256) localCredentialCache.clear();
     localCredentialCache.set(signature, effective);
   }
@@ -285,6 +288,15 @@ function preservedLocalCredentialHosts(folder: string, hosts: readonly string[])
     }
   }
   return preserved;
+}
+
+/** A local config file's text, or undefined when it is missing, not a file, or unreadable. */
+function readLocalConfig(file: string): string | undefined {
+  try {
+    return statSync(file).isFile() ? readFileSync(file, "utf8") : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 const localCredentialCache = new Map<string, ReadonlyMap<string, boolean>>();
@@ -343,10 +355,9 @@ function localGitConfigFiles(folder: string): string[] {
   if (commonDir !== gitDir) add(join(gitDir, "config"));
   const worktreeConfig = join(gitDir, "config.worktree");
   if (
-    commonDir !== gitDir &&
     existsSync(worktreeConfig) &&
     files.some((file) =>
-      /worktreeconfig\s*=\s*(?:true|yes|on|1)\b/i.test(readFileSync(file, "utf8")),
+      /worktreeconfig\s*=\s*(?:true|yes|on|1)\b/i.test(readLocalConfig(file) ?? ""),
     )
   )
     add(worktreeConfig);

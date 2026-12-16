@@ -60,7 +60,7 @@ export async function runHook(
   );
   if (line === undefined) return { ran: false, why: "copy", detail: missing.join(", ") };
   const windows = (context.platform ?? hostPlatform()) === "win32";
-  const env = hostEnv({ CLAUDE_PROJECT_DIR: context.cwd });
+  const env = hostEnv({ CLAUDE_PROJECT_DIR: context.cwd }, context.cwd);
   const absent = windows ? await missingWindowsProgram(line, { cwd: context.cwd, env }) : undefined;
   // i18n-exempt: served to the crewmate model as why its call stopped.
   if (absent !== undefined) return { ran: false, why: "start", detail: `${absent} was not found` };

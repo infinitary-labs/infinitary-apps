@@ -488,7 +488,7 @@ export class AntigravitySession implements ModelSession {
   }
 
   private async connect(): Promise<Live> {
-    const env = withTaskShell(hostEnv(), this.spec.shell);
+    const env = withTaskShell(hostEnv({}, this.spec.cwd), this.spec.shell);
     const found = (this.deps.launch ?? defaultAgyLaunch)(env);
     if (!found) throw new Error(ANTIGRAVITY_WORDS.missing);
     const accountGeminiDir =

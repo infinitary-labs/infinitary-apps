@@ -267,6 +267,29 @@ describe("the folder-local helper a spawn spares its reset", () => {
     expect(gitHelperResetParameters(worktree)).toEqual([GITLAB_RESET]);
   });
 
+  it("reads a main working tree's config.worktree when the repository enables worktree config", () => {
+    const disabled = repoWith("");
+    writeFileSync(
+      join(disabled, ".git", "config.worktree"),
+      '[credential "https://github.com"]\n\thelper = store\n',
+    );
+    expect(gitHelperResetParameters(disabled)).toEqual([GITHUB_RESET, GITLAB_RESET]);
+    const repo = repoWith("[extensions]\n\tworktreeConfig = true\n");
+    writeFileSync(
+      join(repo, ".git", "config.worktree"),
+      '[credential "https://gitlab.com"]\n\thelper = store\n',
+    );
+    expect(gitHelperResetParameters(repo)).toEqual([GITHUB_RESET]);
+  });
+
+  it("keeps the reset when the folder's local config cannot be read", () => {
+    const repo = scratchDir("infinitary-git-reset-unreadable-");
+    mkdirSync(join(repo, ".git", "config"), { recursive: true });
+    expect(() => gitHelperResetParameters(repo)).not.toThrow();
+    expect(gitHelperResetParameters(repo)).toEqual([GITHUB_RESET, GITLAB_RESET]);
+    expect(() => hostEnv({}, repo)).not.toThrow();
+  });
+
   it("reads the folder's config again once it changes", () => {
     const repo = repoWith('[credential "https://github.com"]\n\thelper = store\n');
     expect(gitHelperResetParameters(repo)).toEqual([GITLAB_RESET]);

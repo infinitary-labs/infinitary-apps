@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { captureLoginPath, resetLoginPathForTests } from "../hostEnv";
+import { captureLoginPath, configureGitSignIn, resetLoginPathForTests } from "../hostEnv";
 import { writeLoginShellStub } from "../loginShellStub";
 import { appPathsFor } from "../paths";
 import { git } from "./git";
@@ -106,6 +106,31 @@ describe("dependency install at commission (interaction P0, WI-7)", () => {
     writeFileSync(join(cwd, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
     return { workspace, cwd };
   }
+
+  it("gives an install in a folder with its own GitHub helper that helper's reset out", async () => {
+    const dir = scratchDir("infinitary-pnpm-env-");
+    const bin = join(dir, "pnpm-env-stub.sh");
+    const envFile = join(dir, "env.txt");
+    writeFileSync(bin, `#!/bin/sh\nprintf '%s' "$GIT_CONFIG_PARAMETERS" > "${envFile}"\nexit 0\n`);
+    chmodSync(bin, 0o755);
+    const { workspace, cwd } = directoryWithLockfile(bin);
+    mkdirSync(join(cwd, ".git"), { recursive: true });
+    writeFileSync(
+      join(cwd, ".git", "config"),
+      '[credential "https://github.com"]\n\thelper = store\n',
+    );
+    configureGitSignIn({
+      askpass: "/bin/true",
+      signInDir: scratchDir("infinitary-pnpm-signins-"),
+      hosts: ["github.com"],
+    });
+    try {
+      expect((await workspace.installDependencies(cwd)).outcome).toBe("offline");
+      expect(readFileSync(envFile, "utf8")).not.toContain("credential.https://github.com.helper=");
+    } finally {
+      configureGitSignIn(undefined);
+    }
+  });
 
   it("falls back to an online frozen install when the store misses a package", async () => {
     const stub = stubPnpm(scratchDir("infinitary-pnpm-"), 1, 0);

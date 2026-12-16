@@ -120,8 +120,8 @@ export type ClaudeSessionDeps = {
   onServed?: (accountId: string) => void;
   /** The client's own stderr, and the session's notes about the client. */
   log?: (line: string) => void;
-  /** The environment the client is found in and run from; production reads the host's. */
-  env?: () => NodeJS.ProcessEnv;
+  /** The environment the client is found in and run from; production reads the host's for the session's folder. */
+  env?: (folder?: string) => NodeJS.ProcessEnv;
   /** Is the client there and new enough; production spawns `claude --version` once per binary. */
   checkClient?: (env: NodeJS.ProcessEnv) => Promise<ClaudeClientCheck>;
   /** The SDK's query; tests script one. */

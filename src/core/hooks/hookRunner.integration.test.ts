@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { HookRun } from "@shared/hooks";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { configureGitSignIn } from "../hostEnv";
 import { afterCall, beforeCall, type CrewHooks } from "./hookStep";
 
 /**
@@ -157,5 +158,45 @@ describe.skipIf(windows)("a hook under sh", () => {
     const pre = await before(`echo "no bulk deletes" >&2; exit 2`);
     expect(pre.stop).toMatchObject({ answer: "deny" });
     expect(pre.stop?.words).toContain("no bulk deletes");
+  });
+
+  it("runs with the working copy's own credential helper spared the app's reset", async () => {
+    const out = join(work, "hook-env.txt");
+    const command = `printf '%s' "$GIT_CONFIG_PARAMETERS" > '${out}'`;
+    configureGitSignIn({
+      askpass: "/bin/true",
+      signInDir: join(work, "signins"),
+      hosts: ["github.com"],
+    });
+    try {
+      const repo = join(work, "repo-with-helper");
+      mkdirSync(join(repo, ".git"), { recursive: true });
+      writeFileSync(
+        join(repo, ".git", "config"),
+        '[credential "https://github.com"]\n\thelper = store\n',
+      );
+      const inRepo = await beforeCall(
+        crew(command, "PreToolUse", false),
+        "claude",
+        repo,
+        "Bash",
+        CALL,
+      );
+      expect(inRepo.stop).toBeUndefined();
+      expect(readFileSync(out, "utf8")).not.toContain("credential.https://github.com.helper=");
+      const plain = join(work, "plain-repo");
+      mkdirSync(plain, { recursive: true });
+      const outside = await beforeCall(
+        crew(command, "PreToolUse", false),
+        "claude",
+        plain,
+        "Bash",
+        CALL,
+      );
+      expect(outside.stop).toBeUndefined();
+      expect(readFileSync(out, "utf8")).toContain("credential.https://github.com.helper=");
+    } finally {
+      configureGitSignIn(undefined);
+    }
   });
 });

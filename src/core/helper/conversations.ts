@@ -426,7 +426,7 @@ export async function startConversations(options: {
         configDirOf: claudeFolders.folderOf,
         loginFolders: claudeFolders.all,
         clock: ticker,
-        env: () => hostEnv(PLACED_CLAUDE_ENV),
+        env: (folder) => hostEnv(PLACED_CLAUDE_ENV, folder),
         onServed: (accountId) => {
           const loaded = options.signedIn?.();
           if (!loaded) return;

@@ -250,7 +250,7 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       // environment, so every command the client runs carries it, through
       // the program that names each command's shell to the task channel.
       const env = withCrewShell(
-        withTaskShell((deps.env ?? (() => hostEnv()))(), spec.shell),
+        withTaskShell(deps.env ? deps.env(spec.cwd) : hostEnv({}, spec.cwd), spec.shell),
         spec.shell,
       );
       // The machine's own client (F14): a session whose client is gone or too

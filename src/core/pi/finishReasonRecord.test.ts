@@ -196,20 +196,34 @@ describe("the raw ending kept for a reply that finished with an error", () => {
       usage: { prompt_tokens: 61_204, completion_tokens: 154, total_tokens: 61_358 },
     });
     const ended = chunk({
-      choices: [{ index: 0, finish_reason: "error", delta: {} }],
+      choices: [{ index: 0, finish_reason: "error", delta: { content: "Done for now." } }],
       provider: "Google",
+    });
+    // A proxy's empty finish reason, and another choice's, do not end the reply Pi reads.
+    const emptyReason = chunk({ choices: [{ index: 0, finish_reason: "", delta: {} }] });
+    const otherChoice = chunk({
+      choices: [
+        { index: 0, finish_reason: null, delta: {} },
+        { index: 1, finish_reason: "stop", delta: {} },
+      ],
     });
     const message = await reply([
       ...thinkingThenError.slice(0, 2),
       ended,
-      usageOnly,
-      usageOnly,
+      emptyReason,
+      otherChoice,
       usageOnly,
       usageOnly,
     ]);
     const details = kept(message)[0]?.details;
-    expect(details?.finishChunk).toEqual(ended);
-    expect(details?.lastChunks).toEqual([usageOnly, usageOnly, usageOnly, usageOnly]);
+    expect(message.errorMessage).toBe("Provider finish_reason: error");
+    expect(details?.finishChunk).toEqual(
+      chunk({
+        choices: [{ index: 0, finish_reason: "error", delta: { content: "[13 chars]" } }],
+        provider: "Google",
+      }),
+    );
+    expect(details?.lastChunks).toEqual([emptyReason, otherChoice, usageOnly, usageOnly]);
   });
 
   it("keeps a failure the provider names, cut to 500 characters with any key hidden", async () => {
@@ -226,10 +240,38 @@ describe("the raw ending kept for a reply that finished with an error", () => {
           }>
         | undefined
     )?.[0]?.choices[0]?.error.message;
-    expect(shown?.startsWith("The upstream request carried [key hidden] and failed. xxx")).toBe(
+    expect(shown?.startsWith("The upstream request carried [redacted token] and failed. xxx")).toBe(
       true,
     );
-    expect(shown).toContain(`… [${named.length - 40 + "[key hidden]".length} chars]`);
+    expect(shown).toContain("… [658 chars]");
+  });
+
+  it("hides a credential in a kept failure text or a field name", async () => {
+    const message = await reply([
+      chunk({
+        choices: [
+          {
+            index: 0,
+            finish_reason: "error",
+            delta: {},
+            error: {
+              message: "Upstream refused Authorization: Bearer stand-in-session-key-1234",
+              [`ghp_${"b".repeat(36)}`]: "echoed",
+            },
+          },
+        ],
+      }),
+    ]);
+    expect(
+      (
+        kept(message)[0]?.details?.lastChunks as
+          | Array<{ choices: Array<{ error?: unknown }> }>
+          | undefined
+      )?.[0]?.choices[0]?.error,
+    ).toEqual({
+      message: "Upstream refused [redacted credential]",
+      "[redacted token]": "[6 chars]",
+    });
   });
 
   it("adds nothing to a reply that ended normally or failed for another reason", async () => {
@@ -268,11 +310,16 @@ describe("the raw ending kept for a reply that finished with an error", () => {
     expect(safety.diagnostics).toBeUndefined();
   });
 
-  it("reads the reason from the failure text when the adapter names no raw reason or response id", async () => {
+  it("keeps the raw ending of a reason that only starts like an explained one", async () => {
+    const message = await reply([
+      chunk({ choices: [{ index: 0, finish_reason: "network_error.v2", delta: {} }] }),
+    ]);
+    expect(kept(message).map((entry) => entry.details?.finishReason)).toEqual(["network_error.v2"]);
+  });
+
+  /** A runtime that hands one raw event on, then ends with the message an adapter built. */
+  async function ended(sent: object, errorMessage: string): Promise<AssistantMessage> {
     // OpenRouter's image adapter fails a reply this way: no rawStopReason, no responseId.
-    const sent = {
-      choices: [{ index: 0, finish_reason: "error", native_finish_reason: "UNKNOWN" }],
-    };
     const failed = {
       role: "assistant",
       content: [],
@@ -281,7 +328,7 @@ describe("the raw ending kept for a reply that finished with an error", () => {
       model: model.id,
       usage: (await reply(thinkingThenError)).usage,
       stopReason: "error",
-      errorMessage: "Provider finish_reason: error (native_finish_reason: UNKNOWN)",
+      errorMessage,
       timestamp: Date.now(),
     } as AssistantMessage;
     const observed = observeRequests({
@@ -293,10 +340,55 @@ describe("the raw ending kept for a reply that finished with an error", () => {
         return stream;
       },
     } as ModelRuntime);
-    const message = await observed.runtime.streamSimple(model, context, {}).result();
+    return observed.runtime.streamSimple(model, context, {}).result();
+  }
+
+  it("reads the reason from the failure text when the adapter names no raw reason or response id", async () => {
+    const sent = {
+      choices: [{ index: 0, finish_reason: "error", native_finish_reason: "UNKNOWN" }],
+    };
+    const message = await ended(
+      sent,
+      "Provider finish_reason: error (native_finish_reason: UNKNOWN)",
+    );
     expect(kept(message).map((entry) => entry.details)).toEqual([
       { finishReason: "error", chunks: 1, lastChunks: [sent] },
     ]);
+  });
+
+  it("adds nothing to an explained reason read from the failure text", async () => {
+    const message = await ended(
+      { choices: [{ index: 0, finish_reason: "content_filter", native_finish_reason: "SAFETY" }] },
+      "Provider finish_reason: content_filter (native_finish_reason: SAFETY)",
+    );
+    expect(message.diagnostics).toBeUndefined();
+  });
+
+  // On an API whose usage counts the observer does not read, the trail is the only reader of the event.
+  it("hands on a raw event whose fields throw when read, and the reply still ends", async () => {
+    const vertex = { ...model, api: "google-vertex" } as unknown as typeof model;
+    const throwing = Object.defineProperty({}, "choices", {
+      enumerable: true,
+      get() {
+        throw new Error("stand-in SDK getter");
+      },
+    });
+    let handedOn = false;
+    const observed = observeRequests({
+      streamSimple: (_served, _sent, options) => {
+        const stream = createAssistantMessageEventStream();
+        void Promise.resolve(options?.onProviderStreamEvent?.(throwing, model)).then(async () => {
+          handedOn = true;
+          stream.end(
+            await reply([chunk({ choices: [{ index: 0, finish_reason: "stop", delta: {} }] })]),
+          );
+        });
+        return stream;
+      },
+    } as ModelRuntime);
+    const message = await observed.runtime.streamSimple(vertex, context, {}).result();
+    expect(handedOn).toBe(true);
+    expect(message.stopReason).toBe("stop");
   });
 
   it("still gives the request its ledger record when a raw event cannot be copied", async () => {

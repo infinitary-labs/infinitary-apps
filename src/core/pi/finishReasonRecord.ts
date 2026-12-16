@@ -1,5 +1,5 @@
 import { type AssistantMessage, appendAssistantMessageDiagnostic } from "@earendil-works/pi-ai";
-import { hideKeys } from "../keyFormats";
+import { redactObserveText } from "../observe/redact";
 
 /**
  * Pi's OpenAI-compatible adapter turns a finish reason it has no meaning for
@@ -13,8 +13,11 @@ export const FINISH_REASON_DIAGNOSTIC = "provider_finish_reason";
 
 // i18n-exempt: Pi's own failure text, matched, never shown from here
 const FINISH_REASON_ERROR = "Provider finish_reason: ";
-/** The reasons Pi's adapter maps on lines of their own; each already names its cause. */
-const EXPLAINED_REASONS = new Set(["content_filter", "network_error"]);
+/**
+ * The reasons Pi's adapter maps on lines of their own; each already names its
+ * cause. OpenRouter's native reason may follow in parentheses.
+ */
+const EXPLAINED = /^(content_filter|network_error)( \(native_finish_reason: [^)]*\))?$/;
 const KEPT_CHUNKS = 4;
 /**
  * The only fields whose words are kept: the stream's own structure and what a
@@ -57,7 +60,11 @@ export function finishReasonTrail(): FinishReasonTrail {
       seen++;
       last.push(event);
       if (last.length > KEPT_CHUNKS) last.shift();
-      if (namesFinishReason(event)) finishing = event;
+      try {
+        if (endsReply(event)) finishing = event;
+      } catch {
+        // A raw event whose getter throws must not stop Pi's stream; it is simply not the ending.
+      }
     },
     recordOn(message) {
       const reason = unexplainedFinishReason(message);
@@ -65,13 +72,14 @@ export function finishReasonTrail(): FinishReasonTrail {
       let lastChunks: Json[];
       let finishChunk: Json | undefined;
       try {
-        lastChunks = last.map((event) => withoutReplyText(event) ?? null);
+        lastChunks = last.map((event) => structureOnly(event) ?? null);
         // Usage-only chunks after it must not push out the chunk that ended the reply.
         if (finishing !== undefined && !last.includes(finishing))
-          finishChunk = withoutReplyText(finishing) ?? null;
-      } catch (error) {
+          finishChunk = structureOnly(finishing) ?? null;
+      } catch {
         // The observer's ledger bookkeeping runs after this; a copy that throws must not skip it.
-        console.warn("[finish-reason] could not copy the stream's last chunks", error);
+        // The error itself is not logged: it may carry the words the copy keeps out.
+        console.warn("[finish-reason] could not copy the stream's last chunks");
         return;
       }
       appendAssistantMessageDiagnostic(message, {
@@ -89,45 +97,45 @@ export function finishReasonTrail(): FinishReasonTrail {
   };
 }
 
-function namesFinishReason(event: unknown): boolean {
+/** Pi's adapter reads only the first choice, and only a non-empty finish reason ends the reply. */
+function endsReply(event: unknown): boolean {
   const choices = (event as { choices?: unknown } | null)?.choices;
-  return (
-    Array.isArray(choices) &&
-    choices.some(
-      (choice) => typeof (choice as { finish_reason?: unknown } | null)?.finish_reason === "string",
-    )
-  );
+  const reason = Array.isArray(choices)
+    ? (choices[0] as { finish_reason?: unknown } | null)?.finish_reason
+    : undefined;
+  return typeof reason === "string" && reason.length > 0;
 }
 
 function unexplainedFinishReason(message: AssistantMessage): string | undefined {
   if (message.stopReason !== "error" || !message.errorMessage?.startsWith(FINISH_REASON_ERROR))
     return undefined;
-  const reason =
-    message.rawStopReason ?? message.errorMessage.slice(FINISH_REASON_ERROR.length).split(/\s/)[0];
-  if (!reason) return undefined;
-  // OpenRouter's native reason follows a dot: "content_filter.SAFETY".
-  return EXPLAINED_REASONS.has(reason.split(".")[0] ?? reason) ? undefined : reason;
+  const named = message.errorMessage.slice(FINISH_REASON_ERROR.length);
+  if (!named || EXPLAINED.test(named)) return undefined;
+  return message.rawStopReason ?? named.split(/\s/)[0];
 }
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
 const charCount = (text: string) => `[${text.length} chars]`;
 
-function withoutReplyText(value: unknown, key?: string): Json | undefined {
-  if (typeof value === "string") {
-    if (key === undefined || !STRUCTURE_FIELDS.has(key)) return charCount(value);
-    const shown = hideKeys(value);
-    return shown.length > LONGEST_KEPT_STRING
-      ? `${shown.slice(0, LONGEST_KEPT_STRING)}… ${charCount(shown)}`
-      : shown;
-  }
+/** Redacted before the cut, so a cut never leaves part of a credential. */
+const kept = (text: string) => {
+  const shown = redactObserveText(text);
+  return shown.length > LONGEST_KEPT_STRING
+    ? `${shown.slice(0, LONGEST_KEPT_STRING)}… ${charCount(shown)}`
+    : shown;
+};
+
+function structureOnly(value: unknown, key?: string): Json | undefined {
+  if (typeof value === "string")
+    return key !== undefined && STRUCTURE_FIELDS.has(key) ? kept(value) : charCount(value);
   if (value === null || typeof value === "number" || typeof value === "boolean") return value;
-  if (Array.isArray(value)) return value.map((item) => withoutReplyText(item, key) ?? null);
+  if (Array.isArray(value)) return value.map((item) => structureOnly(item, key) ?? null);
   if (typeof value !== "object") return undefined;
-  const kept: { [key: string]: Json } = {};
+  const copy: { [key: string]: Json } = {};
   for (const [field, item] of Object.entries(value)) {
-    const copy = withoutReplyText(item, field);
-    if (copy !== undefined) kept[field] = copy;
+    const shown = structureOnly(item, field);
+    if (shown !== undefined) copy[kept(field)] = shown;
   }
-  return kept;
+  return copy;
 }

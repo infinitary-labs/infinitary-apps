@@ -155,36 +155,34 @@ export function WaysSection({
       key="private"
     />
   );
+  // Over the internet keeps one place in the tree whether or not this
+  // computer has an address on a network, so a question open on it, and what
+  // was typed there, outlasts the network coming or going.
   return (
     <>
-      {none ? (
-        <>
-          <SettingRow
-            id="device-address"
-            title={m.settingsDevicesAddressTitle()}
-            description={here(WAYS_WORDS.noNetwork)}
-            control={
-              <span className="fm-devices-address">
-                {/* Named only from a view; here it is one worded phrase, never English glued in. */}
-                {here(HERE.this) === HERE.this
-                  ? m.settingsDevicesAddressOnlyHere()
-                  : m.settingsDevicesAddressOnly({ place: here(HERE.this) })}
-              </span>
-            }
-          />
-          {tailscaleRow}
-          {/* A computer with no address of its own on a network may still reach a relay. */}
-          <div data-device-ways="">
-            <RelayWay addresses={addresses} devices={devices} onSetRelay={onSetRelay} />
-          </div>
-        </>
-      ) : (
-        <div data-device-ways="">
-          {priv.length > 0 && privateRow}
-          {localRow}
-          {priv.length === 0 && privateRow}
-          {tailscaleRow}
-          <RelayWay addresses={addresses} devices={devices} onSetRelay={onSetRelay} />
+      {none && (
+        <SettingRow
+          id="device-address"
+          title={m.settingsDevicesAddressTitle()}
+          description={here(WAYS_WORDS.noNetwork)}
+          control={
+            <span className="fm-devices-address">
+              {/* Named only from a view; here it is one worded phrase, never English glued in. */}
+              {here(HERE.this) === HERE.this
+                ? m.settingsDevicesAddressOnlyHere()
+                : m.settingsDevicesAddressOnly({ place: here(HERE.this) })}
+            </span>
+          }
+        />
+      )}
+      {none && tailscaleRow}
+      <div data-device-ways="">
+        {!none && priv.length > 0 && privateRow}
+        {!none && localRow}
+        {!none && priv.length === 0 && privateRow}
+        {!none && tailscaleRow}
+        <RelayWay addresses={addresses} devices={devices} onSetRelay={onSetRelay} />
+        {!none && (
           <div className="fm-devices-ways-foot">
             <p>{WAYS_WORDS.foot}</p>
             <div className="fm-devices-ways-actions">
@@ -206,8 +204,8 @@ export function WaysSection({
               </Button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </>
   );
 }

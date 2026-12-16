@@ -11,8 +11,9 @@ import { openSize, openWindow } from "./window";
  * Over the internet in Settings -> Devices as this computer answers it
  * (docs/relay.md, "Settings -> Devices"): offered too where the computer
  * has no address of its own on a network, an answer, the first one too,
- * that comes after a newer push draws nothing over it, and a Turn off the
- * computer does not take says so on the row and keeps the focus.
+ * that comes after a newer push draws nothing over it, a question open
+ * while the network comes stays as it was, and a Turn off the computer does
+ * not take says so on the row and keeps the focus.
  */
 
 const RELAY = "relay.example.com:47624";
@@ -66,6 +67,18 @@ test("the relay row follows this computer's answers and pushes in their order", 
   await new Promise((done) => setTimeout(done, 100));
   expect(state()).toBe("off");
   expect(document.querySelector('[data-device-way="local"]')).toBeNull();
+
+  // Section: a question open while the network comes keeps what was typed, and the focus.
+  button(await shown('[data-device-way="internet"]'), RELAY_WORDS.use).click();
+  await shown("[data-device-relay-question]");
+  await userEvent.keyboard("relay.exa");
+  bridge.push("inf:devices:addresses", ADDRESSES);
+  await shown('[data-device-way="local"]');
+  const field = document.querySelector<HTMLInputElement>("#device-relay");
+  expect(field?.value).toBe("relay.exa");
+  expect(document.activeElement).toBe(field);
+  await userEvent.keyboard("{Escape}");
+  await gone("[data-device-relay-question]");
 
   // Section: a push that came after Turn on was asked is newer than its answer.
   bridge.push("inf:devices:addresses", ADDRESSES);

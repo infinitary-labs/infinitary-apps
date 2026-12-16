@@ -390,7 +390,7 @@ describe("the raw ending kept for a reply that finished with an error", () => {
     expect(message.diagnostics).toBeUndefined();
   });
 
-  // On an API whose usage counts the observer does not read, the trail is the only reader of the event.
+  // Google's usage reader reads `usageMetadata`, never `choices`, so the trail alone reads the throwing field.
   it("hands on a raw event whose fields throw when read, and the reply still ends", async () => {
     const vertex = { ...model, api: "google-vertex" } as unknown as typeof model;
     let reads = 0;

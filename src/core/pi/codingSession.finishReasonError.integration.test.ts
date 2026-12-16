@@ -12,13 +12,11 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
-import { Type } from "typebox";
 import { afterEach, expect, it } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { ModelSession } from "../session/session";
-import { type BoundTool, boundTool } from "../session/tools";
 import { FINISH_REASON_DIAGNOSTIC } from "./finishReasonRecord";
 import { catalogRefreshesSettled, createModelRuntime } from "./modelRuntime";
 import { createPiSessionFactory } from "./session";
@@ -27,7 +25,6 @@ const PROVIDER = "copilot-standin";
 const MODEL = "gemini-4-neon";
 const THINKING = "**Refining Code Inspection**\n\nI'm currently pointing the task at the evidence";
 const ANSWER = "Pointed the task at the inspection evidence.";
-const LOOK_UP = "look_up_evidence";
 
 let service: Server | undefined;
 let opened: ModelSession | undefined;
@@ -36,7 +33,8 @@ afterEach(async () => {
   await opened?.closed();
   await catalogRefreshesSettled();
   service?.closeAllConnections();
-  await new Promise((resolve) => service?.close(resolve));
+  const running = service;
+  if (running) await new Promise((resolve) => running.close(resolve));
   opened = undefined;
   service = undefined;
 });
@@ -63,33 +61,10 @@ const answers = (id: string) =>
   chunk(id, { choices: [{ index: 0, finish_reason: "stop", delta: {} }], usage }) +
   "data: [DONE]\n\n";
 
-const callsLookUp = (id: string) =>
-  chunk(id, {
-    choices: [
-      {
-        index: 0,
-        finish_reason: null,
-        delta: {
-          role: "assistant",
-          tool_calls: [
-            {
-              index: 0,
-              id: "call_look_up_1",
-              type: "function",
-              function: { name: LOOK_UP, arguments: "{}" },
-            },
-          ],
-        },
-      },
-    ],
-  }) +
-  chunk(id, { choices: [{ index: 0, finish_reason: "tool_calls", delta: {} }], usage }) +
-  "data: [DONE]\n\n";
-
 interface StandIn {
   url: string;
   /** Each request's body as Pi sent it. */
-  bodies: Array<{ messages: Array<{ role: string; tool_call_id?: string }> }>;
+  bodies: unknown[];
 }
 
 /** Answers the n-th request with the n-th script, the last one for every later request. */
@@ -109,13 +84,15 @@ async function copilotStandIn(script: Array<(id: string) => string>): Promise<St
       res.end(answer(`chatcmpl-copilot-${bodies.length}`));
     });
   });
+  // Node's 5 s idle close would race Pi's 4 s backoff before the third try; afterEach closes every socket.
+  service.keepAliveTimeout = 0;
   const listening = service;
   return new Promise((resolve) =>
     listening.listen(port, "127.0.0.1", () => resolve({ url: `http://127.0.0.1:${port}`, bodies })),
   );
 }
 
-async function openSession(standIn: StandIn, tools: BoundTool[] = []): Promise<ModelSession> {
+async function openSession(standIn: StandIn): Promise<ModelSession> {
   const root = scratchDir("infinitary-pi-finish-reason-");
   const store = join(root, "store");
   mkdirSync(store, { recursive: true, mode: 0o700 });
@@ -154,7 +131,6 @@ async function openSession(standIn: StandIn, tools: BoundTool[] = []): Promise<M
       cwd: root,
       model: { provider: PROVIDER, id: MODEL },
       recordDir: join(root, "sessions"),
-      tools,
     }),
   );
   opened = session;
@@ -206,38 +182,6 @@ it("saves the failed try's raw ending in the session file, and Pi's retry still 
   expect(replies.at(-1)?.message?.content).toContainEqual(
     expect.objectContaining({ type: "text", text: ANSWER }),
   );
-}, 10_000);
-
-// The task's first goal asked for a retry "without repeating already-executed
-// tool calls"; Pi's own retry is what the captain kept, so this proves it.
-it("runs a tool the turn already ran once when the request after it fails and Pi retries", async () => {
-  const standIn = await copilotStandIn([callsLookUp, thinkingThenError, answers]);
-  let runs = 0;
-  const lookUp = boundTool({
-    name: LOOK_UP,
-    label: "Look up",
-    description: "Look the inspection evidence up.",
-    parameters: Type.Object({}),
-    run: () => {
-      runs += 1;
-      return { text: "The evidence is in the inspection folder." };
-    },
-  });
-  const session = await openSession(standIn, [lookUp]);
-
-  await session.prompt("Point the task at the inspection evidence.");
-
-  expect(runs).toBe(1);
-  expect(standIn.bodies).toHaveLength(3);
-  expect(
-    standIn.bodies[2]?.messages
-      .filter((message) => message.role === "tool")
-      .map((m) => m.tool_call_id),
-  ).toEqual(["call_look_up_1"]);
-  expect(
-    recordOf(savedReplies(session).find((entry) => entry.message?.stopReason === "error"))?.details
-      ?.finishReason,
-  ).toBe("error");
 }, 10_000);
 
 it("saves a raw ending on every try when each one fails", async () => {

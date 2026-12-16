@@ -393,9 +393,11 @@ describe("the raw ending kept for a reply that finished with an error", () => {
   // On an API whose usage counts the observer does not read, the trail is the only reader of the event.
   it("hands on a raw event whose fields throw when read, and the reply still ends", async () => {
     const vertex = { ...model, api: "google-vertex" } as unknown as typeof model;
+    let reads = 0;
     const throwing = Object.defineProperty({}, "choices", {
       enumerable: true,
       get() {
+        reads++;
         throw new Error("stand-in SDK getter");
       },
     });
@@ -416,6 +418,7 @@ describe("the raw ending kept for a reply that finished with an error", () => {
         onProviderStreamEvent: (event) => void handedOn.push(event),
       })
       .result();
+    expect(reads).toBeGreaterThan(0);
     expect(handedOn).toEqual([throwing]);
     expect(message.stopReason).toBe("stop");
   });

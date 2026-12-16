@@ -858,6 +858,23 @@ export async function fetchFirstmate(
 }
 
 /**
+ * The socket an ask goes on: the grant's own address, then the relay the
+ * home keeps a way out to (docs/relay.md), as a dial ends. A grant reached
+ * another way (`via`), or a dial told where to go, goes only there; and a
+ * computer that answers with another key is never asked through the relay.
+ */
+async function askingSocket(grant: DeviceGrant, options: DialOptions): Promise<TLSSocket> {
+  try {
+    return await pinnedSocket(targetOf(grant, options.target), grant.homeKey, grant, options);
+  } catch (error) {
+    if (!grant.relay || grant.via || options.target || error instanceof HomeKeyMismatchError)
+      throw error;
+    checkDialStop(options.signal);
+    return pinnedSocket({ relay: grant.relay }, grant.homeKey, grant, options);
+  }
+}
+
+/**
  * Asks the home for something it sends a computer on its list, by the key
  * that computer shows, as `fetchFirstmate` asks for its app: `ask` names the
  * path and the body. The home's source (`FETCH_SOURCE_PATH`) is asked this way.
@@ -868,7 +885,7 @@ export async function fetchFromHome(
   options: DialOptions,
   ask: { path: string; body: Record<string, unknown> },
 ): Promise<void> {
-  const socket = await pinnedSocket(targetOf(grant, options.target), grant.homeKey, grant, options);
+  const socket = await askingSocket(grant, options);
   const { host, port } = addressOf(grant.at);
   const body = JSON.stringify(ask.body);
   // What lets the copy go when the run stops, removed once the request settles.

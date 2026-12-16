@@ -2,7 +2,9 @@ import { rmSync, writeFileSync } from "node:fs";
 import { request as httpsRequest } from "node:https";
 import { createServer, connect as dialTcp, type Server, type Socket } from "node:net";
 import { join } from "node:path";
+import { PassThrough } from "node:stream";
 import { createServer as createTlsServer, type Server as TlsServer } from "node:tls";
+import { gunzipSync } from "node:zlib";
 import {
   CONNECTION_PATH,
   FETCH_APP_PATH,
@@ -16,12 +18,14 @@ import { HOME_ROUTES_LIVE } from "@shared/standby";
 import { afterEach, describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
+import { bundle } from "../../../tests/helpers/computerUpdateWorld";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { home } from "../../../tests/helpers/connectionHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   claimLink,
   dialHome,
+  fetchFirstmate,
   HomeKeyMismatchError,
   homeSocketUrl,
   pinnedSocket,
@@ -294,6 +298,21 @@ describe("the relay", () => {
     });
     expect(await upgradeStatus(relayed, grant.at)).toBe(101);
     expect(noticed).toHaveLength(direct);
+  });
+
+  it("sends a computer that runs work its update through the relay when its address does not answer", async () => {
+    const through = await relay();
+    const at = await home({ relayWaits: WAITS, app: () => bundle("the home's own copy") });
+    at.pairing.relay.set(through.at);
+    const user = await at.join("work", "Builder");
+    await until(() => at.pairing.addresses().relay?.state === "ready");
+    const away = { ...user, at: await nowhere(), relay: through.at };
+
+    const chunks: Buffer[] = [];
+    const sink = new PassThrough();
+    sink.on("data", (chunk: Buffer) => chunks.push(chunk));
+    await fetchFirstmate(away, sink, { relay: null });
+    expect(gunzipSync(Buffer.concat(chunks)).toString("latin1")).toContain("the home's own copy");
   });
 
   it("tells every connected device where the relay is when it changes", async () => {

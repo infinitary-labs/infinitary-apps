@@ -63,6 +63,7 @@ So on the computer's network it never goes the long way round.
 The dial to the relay names the pin, waits for `OK` and then makes the same pinned TLS as at an address (`pinnedSocket` with `{ relay }`): the computer's pin is checked before a byte of a request is written, and a relay that joins the device to any other computer is refused with `HomeKeyMismatchError`.
 On macOS the dial goes through the system's own nc like any dial to an address (`docs/devices.md`, "Through macOS's own nc").
 The grant's `at` stays the address that answered last; a device never takes the relay for the computer's address.
+A computer that runs work asks for its update and the computer's source (`fetchFromHome`) at its grant's own address, then through the relay, unless its grant is reached another way (`via`) or that address answers with another key.
 A device from before this change, whose hello does not list `home-relay`, is never told the relay in a welcome or a routes push, and dials only its addresses.
 
 ## Running a relay
@@ -104,13 +105,12 @@ A view from before this change is never sent `relay` or `throughRelay` (`home-re
 
 - The iPhone and iPad app does not dial the relay: its own dial is Swift (`docs/ios.md`).
 - Joining from away: a link carries no relay, so a device joins where the computer listens.
-- A computer that runs work fetches its update (`fetchFirstmate`) at its grant's own address only.
 - The relay's own leg is plain TCP; a relay run by Infinitary Labs does not exist.
 
 ## Tests
 
 - `src/core/connection/relayServer.test.ts`: the relay alone, against sockets on loopback: a computer registers only with its own key's proof and an impostor under its pin is refused, the allow list, a device joined to the connection its computer opens with bytes copied both ways unread, `away`, `late`, `malformed`, `busy` per computer, per address, per address through one computer and from everywhere, waiting devices counted in a computer's joined places, no more computers than the limit however many prove at once, a ping sent with the proof answered, a newer proof taking an older connection's place and giving back the places its devices held, and the program refusing an allow file that names no computer.
-- `src/core/connection/connection.relay.test.ts`: the real pairing and connection with a relay on loopback: the way out kept only while a relay is set and something is paired, found again after the relay comes back and let go when turned off; a computer none of whose addresses answers controlling the first mate through the relay while the relay copies only TLS records; a key the computer does not hold refused with 401, a link refused through the relay and still open, and a relay that joins the device to another computer refused by the pin; every connected device told when the relay changes; nothing of a device learned from a socket the relay joined; and under the remote access policy, no way out while the network is closed, a relayed device admitted only as one over the network, and every relayed socket cut once the policy closes the network.
+- `src/core/connection/connection.relay.test.ts`: the real pairing and connection with a relay on loopback: the way out kept only while a relay is set and something is paired, found again after the relay comes back and let go when turned off; a computer none of whose addresses answers controlling the first mate through the relay while the relay copies only TLS records; a key the computer does not hold refused with 401, a link refused through the relay and still open, and a relay that joins the device to another computer refused by the pin; every connected device told when the relay changes; a computer that runs work sent its update through the relay; nothing of a device learned from a socket the relay joined; and under the remote access policy, no way out while the network is closed, a relayed device admitted only as one over the network, and every relayed socket cut once the policy closes the network.
 - `src/core/devices/homeRelay.test.ts`: a device keeps the relay its welcome names beside its grant, and lets it go when the computer keeps none.
 - `src/core/connection/relayCompatibility.test.ts`: a view from before the change is never sent `relay` or `throughRelay`, in an answer, a push, a welcome or a routes push.
 - `tests/browser/devices-tab-relay.test.tsx`: Over the internet turned on, followed and turned off from the keyboard.

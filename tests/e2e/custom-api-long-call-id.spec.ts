@@ -78,7 +78,13 @@ test("a connection whose gateway gives tool calls plain ids of 2,122 characters 
       { timeout: 60000 },
     )
     .toBe(true);
+  // The card is listed while the reply's tool call runs, before the follow-up
+  // request that carries its result reaches the gateway.
+  await expect
+    .poll(() => api?.requests.slice(before).flatMap(({ body }) => replayed(body)).length ?? 0, {
+      timeout: 60000,
+    })
+    .toBeGreaterThan(0);
   const turnReplays = api.requests.slice(before).flatMap(({ body }) => replayed(body));
-  expect(turnReplays.length).toBeGreaterThan(0);
   expect(turnReplays.every((id) => id?.length === LENGTH)).toBe(true);
 });

@@ -104,7 +104,7 @@ export const customToolName = /^[A-Za-z_][A-Za-z0-9_-]{0,63}$/;
  * the server that minted it, so that server decides its length: one gateway
  * packs the model's signed reasoning into a plain id of about 2,100
  * characters. Pi's own adapter notes that OpenAI's service refuses ids over 40
- * characters, but a custom connection's server is not OpenAI's, so the cap here
+ * characters; that limit bounds the ids its own service mints, so the cap here
  * is only the signature's. Otherwise a short name, then optionally Pi's `|`
  * item part or LiteLLM's `__thought__` signature: a LiteLLM proxy in front of
  * Vertex AI writes a Gemini thought signature into the id, base64 whose size

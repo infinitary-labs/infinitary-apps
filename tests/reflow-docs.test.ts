@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { reflowMarkdown, sentenceLineFiles } from "../scripts/reflow-docs.ts";
 import {
   generatedFileMatches,
+  normalizedRawImportsPlugin,
   readTextFile,
   replaceJsonPath,
   textFileMatches,
@@ -43,6 +44,9 @@ describe("one sentence per line", () => {
     writeFileSync(file, crlf);
     expect(reflowMarkdown(crlf)).toBe(lf);
     expect(readTextFile(file)).toBe(lf);
+    expect(normalizedRawImportsPlugin().load(`${file.replaceAll("\\", "/")}?raw`)).toBe(
+      'export default "One rule.\\nTwo rules.\\n\\n```\\nCode stays.\\n```\\n";',
+    );
     expect(textFileMatches(file, lf)).toBe(true);
     expect(generatedFileMatches(file, lf)).toBe(true);
     expect(generatedFileMatches(file, Buffer.from(lf))).toBe(false);

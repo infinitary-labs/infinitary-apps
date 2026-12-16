@@ -4,7 +4,7 @@ import { build } from "vite";
 import { REPO_ROOT } from "./moduleRunner.ts";
 import { inlineCatalogPlugin } from "./generate-messages.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
-import { textFileMatches } from "./text-files.ts";
+import { normalizedRawImportsPlugin, textFileMatches } from "./text-files.ts";
 import { ANDROID_ASSETS, ANDROID_WEBVIEW_TARGET, keepGenerated } from "./phone-android.ts";
 
 /**
@@ -27,7 +27,7 @@ export async function phoneSettingsScript(target = "safari18"): Promise<string> 
     logLevel: "error",
     // The phone has no module loader for one language at a time, so its
     // Settings words carry every language inline (docs/i18n.md, "The catalog").
-    plugins: [inlineCatalogPlugin(REPO_ROOT)],
+    plugins: [inlineCatalogPlugin(REPO_ROOT), normalizedRawImportsPlugin()],
     resolve: { alias: { "@shared": join(REPO_ROOT, "src/shared") } },
     build: {
       write: false,

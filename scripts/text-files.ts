@@ -10,6 +10,23 @@ export function normalizePathSeparators(path: string): string {
   return path.replaceAll("\\", "/");
 }
 
+/** Vite's raw imports keep checkout line endings out of generated JavaScript. */
+export function normalizedRawImportsPlugin(): {
+  name: string;
+  enforce: "pre";
+  load(id: string): string | undefined;
+} {
+  return {
+    name: "normalized-raw-imports",
+    enforce: "pre",
+    load(id) {
+      const query = id.indexOf("?");
+      if (query < 0 || !new URLSearchParams(id.slice(query + 1)).has("raw")) return undefined;
+      return `export default ${JSON.stringify(readTextFile(id.slice(0, query)))};`;
+    },
+  };
+}
+
 /** Replace a path and its generated suffix inside JSON values before separators are escaped again. */
 export function replaceJsonPath(json: string, path: string, replacement: string): string {
   const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

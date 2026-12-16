@@ -1343,7 +1343,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     const fetchApp = (request: IncomingMessage, response: ServerResponse) =>
       answerApp(request, response, {
         devices: {
-          opened: (body, asked) => (devices.opened ? devices.opened(body, asked) : "unknown"),
+          // A link's code is used only where this home listens: never through the relay.
+          opened: (body, asked) =>
+            !devices.opened || (relay.via(asked.socket) && carriesCode(body))
+              ? "unknown"
+              : devices.opened(body, asked),
           admit: admitHere,
         },
         options,
@@ -1834,4 +1838,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       await reconcile();
     },
   };
+}
+
+/** Whether a request for Firstmate names a link's code. */
+function carriesCode(body: unknown): boolean {
+  return typeof body === "object" && body !== null && "code" in body;
 }

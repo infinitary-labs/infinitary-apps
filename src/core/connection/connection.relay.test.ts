@@ -3,7 +3,12 @@ import { request as httpsRequest } from "node:https";
 import { createServer, connect as dialTcp, type Server, type Socket } from "node:net";
 import { join } from "node:path";
 import { createServer as createTlsServer, type Server as TlsServer } from "node:tls";
-import { CONNECTION_PATH, PAIR_PATH } from "@shared/connection";
+import {
+  CONNECTION_PATH,
+  FETCH_APP_PATH,
+  FETCH_APP_REFUSAL_STATUS,
+  PAIR_PATH,
+} from "@shared/connection";
 import { parsePairingLink } from "@shared/devices";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { remoteAllowed } from "@shared/remoteAccess";
@@ -79,6 +84,29 @@ function upgradeStatus(socket: Socket, at: string): Promise<number> {
       ws.terminate();
     });
     ws.once("error", reject);
+  });
+}
+
+/** What the home answers a JSON POST on a socket already pinned to it. */
+function postStatus(socket: Socket, at: string, path: string, sent: unknown): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const body = JSON.stringify(sent);
+    const asked = httpsRequest(
+      {
+        host: "127.0.0.1",
+        port: Number(at.split(":")[1]),
+        method: "POST",
+        path,
+        headers: { "content-type": "application/json", "content-length": body.length },
+        createConnection: () => socket,
+      },
+      (response) => {
+        response.resume();
+        resolve(response.statusCode ?? 0);
+      },
+    );
+    asked.once("error", reject);
+    asked.end(body);
   });
 }
 
@@ -202,33 +230,32 @@ describe("the relay", () => {
       createKeyIdentity("Joiner"),
       { relay: null },
     );
-    const status = await new Promise<number>((resolve, reject) => {
-      const body = JSON.stringify({
-        code: parsePairingLink(link).code,
-        kind: "view",
-        name: "Joiner",
-      });
-      const asked = httpsRequest(
-        {
-          host: "127.0.0.1",
-          port: Number(grant.at.split(":")[1]),
-          method: "POST",
-          path: PAIR_PATH,
-          headers: { "content-type": "application/json", "content-length": body.length },
-          createConnection: () => linkSocket,
-        },
-        (response) => {
-          response.resume();
-          resolve(response.statusCode ?? 0);
-        },
-      );
-      asked.once("error", reject);
-      asked.end(body);
+    const status = await postStatus(linkSocket, grant.at, PAIR_PATH, {
+      code: parsePairingLink(link).code,
+      kind: "view",
+      name: "Joiner",
     });
     expect(status).toBe(404);
     await expect(claimLink(link, { kind: "view", name: "Joiner" })).resolves.toMatchObject({
       kind: "view",
     });
+
+    // Nor is a code for another computer's Firstmate heard through the relay,
+    // even asked only whether it is open.
+    const work = at.pairing.invite({ kind: "work", at: at.at });
+    await at.connection.settled();
+    const appSocket = await pinnedSocket(
+      { relay: through.at },
+      grant.homeKey,
+      createKeyIdentity("Getter"),
+      { relay: null },
+    );
+    expect(
+      await postStatus(appSocket, grant.at, FETCH_APP_PATH, {
+        code: parsePairingLink(work.link).code,
+        check: true,
+      }),
+    ).toBe(FETCH_APP_REFUSAL_STATUS.unknown);
 
     // A relay that joins the device to another computer: the pin is checked
     // before a byte of a request, so the device refuses it, as at an address.
@@ -344,6 +371,11 @@ describe("the relay under the remote access policy (docs/relay.md)", () => {
     // and refused at admission, which the app and source downloads share.
     const relayed = await pinnedSocket({ relay: through.at }, user.homeKey, user, { relay: null });
     expect(await upgradeStatus(relayed, user.at)).toBe(401);
+    // Nor does it get Firstmate there to update itself.
+    const asking = await pinnedSocket({ relay: through.at }, user.homeKey, user, { relay: null });
+    expect(await postStatus(asking, user.at, FETCH_APP_PATH, {})).toBe(
+      FETCH_APP_REFUSAL_STATUS.unknown,
+    );
   });
 });
 

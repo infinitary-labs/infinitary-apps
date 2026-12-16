@@ -4955,7 +4955,6 @@ settingsDecisionsChosenHeld
 settingsDecisionsDisclosureChoice		
 settingsDecisionsDisclosureCost		
 settingsDecisionsDisclosureShared		
-settingsDecisionsGoogleChoice	model	
 settingsDecisionsGoogleCost	model,price	
 settingsDecisionsGoogleShared	model,vendor	
 settingsDecisionsHeading		
@@ -4969,6 +4968,9 @@ settingsDecisionsLastAnswerTokens	tokens
 settingsDecisionsLastAnswerUse	tokens,use	
 settingsDecisionsLineNative	model,vendor	
 settingsDecisionsModelPrice	model,price	
+settingsDecisionsNativeChoice	model	
+settingsDecisionsNativeCost	model,vendor	
+settingsDecisionsNativeShared	model,vendor	
 settingsDecisionsPicker		
 settingsDecisionsProviderChoice		
 settingsDecisionsProviderCostAccount	model,price,provider	

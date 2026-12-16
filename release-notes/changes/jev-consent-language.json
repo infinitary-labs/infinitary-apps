@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "jev-consent-language",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Turn on Jev now shows all three explanations in your language",
+      "body": "Infinitary explains what it sends to Jev, how to turn off individual uses and how TypeSafe charges you. These details used to appear in English even when you chose another language.",
+      "picture": {
+        "dark": "jev-consent-language-dark.webp",
+        "light": "jev-consent-language-light.webp",
+        "alt": "The Turn on Jev dialog shows all three explanations in Russian."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

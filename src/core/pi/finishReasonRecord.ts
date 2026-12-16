@@ -1,5 +1,5 @@
 import { type AssistantMessage, appendAssistantMessageDiagnostic } from "@earendil-works/pi-ai";
-import { redactObserveText } from "../observe/redact";
+import { redactDeep, redactObserveText } from "../observe/redact";
 
 /**
  * Pi's OpenAI-compatible adapter turns a finish reason it has no meaning for
@@ -17,7 +17,7 @@ const FINISH_REASON_ERROR = "Provider finish_reason: ";
  * The reasons Pi's adapter maps on lines of their own; each already names its
  * cause. OpenRouter's native reason may follow in parentheses.
  */
-const EXPLAINED = /^(content_filter|network_error)( \(native_finish_reason: [^)]*\))?$/;
+const EXPLAINED = /^(content_filter|network_error)( \(native_finish_reason: .*\))?$/;
 const KEPT_CHUNKS = 4;
 /**
  * The only fields whose words are kept: the stream's own structure and what a
@@ -72,10 +72,11 @@ export function finishReasonTrail(): FinishReasonTrail {
       let lastChunks: Json[];
       let finishChunk: Json | undefined;
       try {
-        lastChunks = last.map((event) => structureOnly(event) ?? null);
+        // redactDeep also hides whatever sits under a credential-named field, such as `session`.
+        lastChunks = redactDeep(last.map((event) => structureOnly(event) ?? null));
         // Usage-only chunks after it must not push out the chunk that ended the reply.
         if (finishing !== undefined && !last.includes(finishing))
-          finishChunk = structureOnly(finishing) ?? null;
+          finishChunk = redactDeep(structureOnly(finishing) ?? null);
       } catch {
         // The observer's ledger bookkeeping runs after this; a copy that throws must not skip it.
         // The error itself is not logged: it may carry the words the copy keeps out.
@@ -86,8 +87,8 @@ export function finishReasonTrail(): FinishReasonTrail {
         type: FINISH_REASON_DIAGNOSTIC,
         timestamp: Date.now(),
         details: {
-          finishReason: reason,
-          ...(message.responseId ? { responseId: message.responseId } : {}),
+          finishReason: redactedAndCut(reason),
+          ...(message.responseId ? { responseId: redactedAndCut(message.responseId) } : {}),
           chunks: seen,
           ...(finishChunk !== undefined ? { finishChunk } : {}),
           lastChunks,
@@ -111,7 +112,7 @@ function unexplainedFinishReason(message: AssistantMessage): string | undefined 
     return undefined;
   const named = message.errorMessage.slice(FINISH_REASON_ERROR.length);
   if (!named || EXPLAINED.test(named)) return undefined;
-  return message.rawStopReason ?? named.split(/\s/)[0];
+  return message.rawStopReason || named.split(/\s/)[0] || undefined;
 }
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
@@ -119,7 +120,7 @@ type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 const charCount = (text: string) => `[${text.length} chars]`;
 
 /** Redacted before the cut, so a cut never leaves part of a credential. */
-const kept = (text: string) => {
+const redactedAndCut = (text: string) => {
   const shown = redactObserveText(text);
   return shown.length > LONGEST_KEPT_STRING
     ? `${shown.slice(0, LONGEST_KEPT_STRING)}… ${charCount(shown)}`
@@ -128,14 +129,17 @@ const kept = (text: string) => {
 
 function structureOnly(value: unknown, key?: string): Json | undefined {
   if (typeof value === "string")
-    return key !== undefined && STRUCTURE_FIELDS.has(key) ? kept(value) : charCount(value);
+    return key !== undefined && STRUCTURE_FIELDS.has(key)
+      ? redactedAndCut(value)
+      : charCount(value);
   if (value === null || typeof value === "number" || typeof value === "boolean") return value;
   if (Array.isArray(value)) return value.map((item) => structureOnly(item, key) ?? null);
   if (typeof value !== "object") return undefined;
   const copy: { [key: string]: Json } = {};
   for (const [field, item] of Object.entries(value)) {
     const shown = structureOnly(item, field);
-    if (shown !== undefined) copy[kept(field)] = shown;
+    // Not cut: two long field names must stay two fields.
+    if (shown !== undefined) copy[redactObserveText(field)] = shown;
   }
   return copy;
 }

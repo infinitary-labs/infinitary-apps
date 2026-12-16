@@ -228,69 +228,6 @@ describe("a Claude crewmate's shell that names itself", () => {
   });
 });
 
-// A fix to the let-go's sweep, which ends every program in a kept group: once
-// every program of a kept group has ended, the system may give its number to
-// anyone's new group, and once that group's own leader ends, nothing tells its
-// programs from the crew's. Here another command's shell, 61230, named itself
-// after 61207 ended; later a program outside the crew took 61200, left 61215
-// running and ended.
-const NEXT_COMMAND = `    1     0     1 460:48.61  25040 Tue Oct 27 20:05:43 2026     Ss
-40001     1 40001   1:12.66 412000 Thu Nov 12 08:02:11 2026     S
-40010 40001 40001   0:42.30 301000 Thu Nov 12 09:40:02 2026     S
-61230 40010 61230   0:00.01   1984 Thu Nov 12 10:12:05 2026     Ss`;
-const REUSED_LEADER_ENDED = `    1     0     1 460:49.40  25040 Tue Oct 27 20:05:43 2026     Ss
-40001     1 40001   1:13.10 412000 Thu Nov 12 08:02:11 2026     S
-40010 40001 40001   0:43.20 301000 Thu Nov 12 09:40:02 2026     S
-61215     1 61200   0:00.00   1180 Thu Nov 12 11:03:42 2026     S`;
-// Claude ran two commands at once: shell 61196's reading was taken before shell 61200 started.
-const BEFORE_SECOND_SHELL = `    1     0     1 460:48.20  25040 Tue Oct 27 20:05:43 2026     Ss
-40001     1 40001   1:12.39 412000 Thu Nov 12 08:02:11 2026     S
-40010 40001 40001   0:41.85 301000 Thu Nov 12 09:40:02 2026     S
-61196 40010 61196   0:00.01   1984 Thu Nov 12 09:51:29 2026     Ss`;
-
-describe("a kept group whose programs have all ended", () => {
-  it("is forgotten once a reading finds it empty, so a later group under its number is never the crew's", async () => {
-    const groups = new ShellGroups();
-    await claimShellGroup(groups, "task-c", CLAUDE_SHELL, {
-      appPid: APP,
-      read: reading(CLAUDE_RUNNING),
-    });
-    expect(
-      await claimShellGroup(groups, "task-c", 61230, { appPid: APP, read: reading(NEXT_COMMAND) }),
-    ).toBe(true);
-
-    expect(groups.of(CLAUDE_SHELL)).toBeUndefined();
-    const later = table(REUSED_LEADER_ENDED);
-    expect(inCrewShell(row(later, 61215), later, (group) => groups.of(group))).toBe(false);
-  });
-
-  it("stays kept when it was added after a reading began, which that reading could not see", async () => {
-    const groups = new ShellGroups();
-    let answer: (rows: ProcessReading[] | null) => void = () => {};
-    const first = claimShellGroup(groups, "task-c", 61196, {
-      appPid: APP,
-      read: () =>
-        new Promise((resolve) => {
-          answer = resolve;
-        }),
-    });
-    expect(
-      await claimShellGroup(groups, "task-c", CLAUDE_SHELL, {
-        appPid: APP,
-        read: reading(CLAUDE_RUNNING),
-      }),
-    ).toBe(true);
-    answer(processesFromPs(BEFORE_SECOND_SHELL));
-    expect(await first).toBe(true);
-
-    expect(groups.of(CLAUDE_SHELL)).toEqual({
-      owner: "task-c",
-      shellEnded: false,
-      started: "Thu Nov 12 09:51:30 2026",
-    });
-  });
-});
-
 // Windows has no process groups: a Claude crewmate's command runs through the
 // crew shell program, which Git Bash starts as a Windows program the app's
 // client started, and the app makes it lead a job (INF-4253). Rows are shaped

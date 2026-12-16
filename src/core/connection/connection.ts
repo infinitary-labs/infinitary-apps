@@ -519,6 +519,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         onProblem(`not listening: ${(refusal as Error).message}`);
         if (!local) {
           if (run) await stop(CONNECTION_CLOSE.closing);
+          relay.follow();
           return;
         }
       }
@@ -568,6 +569,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     }
     for (const socket of remoteSockets)
       if (remoteOff() || (networkOff() && socketRoute(socket) !== "here")) socket.destroy();
+    // What the relay joined comes from elsewhere: its way out, and every
+    // socket it joined, goes now with the network, not once listening follows.
+    relay.follow();
     for (const client of run?.clients ?? []) {
       if (!admitted(client)) {
         client.closing = true;

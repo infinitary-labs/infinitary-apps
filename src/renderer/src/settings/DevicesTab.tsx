@@ -80,6 +80,7 @@ import {
   type Busy,
   type CarryAsk,
   type DevicesTabViewProps,
+  drawnAfter,
   joinedNoticeClears,
   type LinkPanel,
   type PackageLineShown,
@@ -415,13 +416,9 @@ function HomeDevicesTab({
 
   useEffect(() => {
     refresh();
-    const initialAddressPushes = addressPushes.current;
-    void window.infinitary.devices.addresses().then(
-      (answer) => {
-        if (addressPushes.current === initialAddressPushes) setAddresses(answer);
-      },
-      () => undefined,
-    );
+    void window.infinitary.devices
+      .addresses()
+      .then(drawnAfter(addressPushes, setAddresses), () => {});
     const initialTailscalePushes = tailscalePushes.current;
     void window.infinitary.devices.tailscale().then(
       (status) => {
@@ -1293,14 +1290,10 @@ function HomeDevicesTab({
       }}
       onOpenExternal={(url) => void window.infinitary.app.openExternal(url)}
       onSetRelay={(at) => {
-        const pushes = addressPushes.current;
+        const draw = drawnAfter(addressPushes, setAddresses, true);
         return window.infinitary.devices.setRelay(at).then(
           (answer) => {
-            // A drawn answer is newer than any answer still on its way.
-            if (addressPushes.current === pushes) {
-              addressPushes.current += 1;
-              setAddresses(answer);
-            }
+            draw(answer);
             return true;
           },
           () => false,

@@ -36,9 +36,11 @@ export function RelayWay({
   const row = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (asking || !back) return;
-    const act = row.current?.querySelector<HTMLButtonElement>("[data-relay-act] button");
-    if (!act || act.disabled) return;
+    if (asking || !back || saving) return;
+    const act = row.current?.querySelector<HTMLElement>(
+      `[data-relay-act="${relay ? "off" : "use"}"] button`,
+    );
+    if (!act) return;
     setBack(false);
     focusWithRing(act);
   }, [asking, back, saving, relay]);

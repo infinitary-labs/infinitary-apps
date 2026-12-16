@@ -53,6 +53,25 @@ export type LinkPanel =
     }
   | { state: "expired"; make: DevicePanelMake; can?: DeviceAbility };
 
+/**
+ * Draws an answer only when no push came after it was asked (`asked`, the
+ * pushes counted then), since a push is newer. A `newest` answer, one this
+ * window's own change brought, counts as a push once drawn, so an answer
+ * asked before it draws nothing over it.
+ */
+export function drawnAfter<T>(
+  pushes: { current: number },
+  draw: (value: T) => void,
+  newest = false,
+  asked = pushes.current,
+): (value: T) => void {
+  return (value) => {
+    if (pushes.current !== asked) return;
+    if (newest) pushes.current += 1;
+    draw(value);
+  };
+}
+
 /** Whether the joined note claims no sign-ins, and that device now has one. */
 export function joinedNoticeClears(
   panel: LinkPanel | null,

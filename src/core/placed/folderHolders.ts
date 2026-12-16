@@ -316,10 +316,9 @@ async function programNames(pids: readonly number[]): Promise<Map<number, string
  * now and whoever adopted it, other than the app, what it still runs and a
  * group another live task declared (`ownedElsewhere`). A group number the
  * system gave a new group meanwhile is told apart by its leader's birth while
- * that leader lives (`inCrewShell`), and is no longer kept once a reading
- * found the old group empty (`ShellGroups.forgetEmpty`). Each ends as
- * `endHolder` ends a holder; while the process table cannot be read, nothing
- * is signalled.
+ * that leader lives (`inCrewShell`), and is no longer kept once the old group
+ * was found gone (`ShellGroups`). Each ends as `endHolder` ends a holder;
+ * while the process table cannot be read, nothing is signalled.
  */
 export async function endShellLeftovers(
   shells: (group: number) => ShellGroup | undefined,

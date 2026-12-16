@@ -136,8 +136,9 @@ When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A wai
 
 1. Every program still in one of the task's groups ends as a holder does at the close: an end request, then a kill after five seconds, each only while its birth reads as recorded (`endShellLeftovers`, `src/core/placed/folderHolders.ts`).
    A group number the system gave a new group meanwhile is told apart by its leader's birth while that leader lives (`inCrewShell`).
-   An emptied group never refills, so each reading of the process table forgets every kept group it finds empty, whoever's (`ShellGroups.forgetEmpty`): the app reads one each time a crewmate command's shell names itself, and the let-go reads one after its ends.
-   A program outside the task is signalled only when, between two such readings, a kept group emptied, a new group took its number and that group's own leader ended.
+   An emptied group never refills, so while any group is kept the app checks each one every 5 seconds with signal 0 to the group, and forgets one that is gone (`ShellGroups`).
+   A Mac and Linux give a number out again only after cycling through the others, so a new group under it almost never comes first; on Windows the job's own birth tells the two apart.
+   A program outside the task could be signalled only if, within those 5 seconds, a kept group emptied, a new group took its number and that group's own leader ended.
    The app, what it still runs, and a heavy-run group another live task declared are left alone.
    It ends wherever the program works now, inside the task's folders or not.
 2. The app lists the other programs still holding the task's working copy or temporary folder, with the close's guards, and ends none of them: the task is still open, so one may be a person's terminal or editor, or a program the crewmate keeps for rework.

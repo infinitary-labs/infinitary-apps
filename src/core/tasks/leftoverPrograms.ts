@@ -26,7 +26,7 @@ import {
   type HolderOptions,
 } from "../placed/folderHolders";
 import { processRoots } from "../placed/processRoots";
-import { forgetEmptyGroups, type ShellGroup, type ShellGroups } from "../placed/shellGroups";
+import type { ShellGroup, ShellGroups } from "../placed/shellGroups";
 import { hostPlatform } from "../platform";
 import { removeAll } from "../removeWhole";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -270,9 +270,8 @@ function shellGuardsOf(
 }
 
 export type LetGoSweep = {
-  /** The process groups shell commands ran in (`ShellGroups`), of which `owner`'s are the task's. */
-  groups: LetGoGroups;
-  owner: string;
+  /** The process groups its shell commands ran in, while its task is open (`ShellGroups.of`). */
+  shells: (group: number) => ShellGroup | undefined;
   /** Its working copy and temporary folder, whose holders it names and leaves running. */
   folders: readonly string[];
   holders?: HolderOptions;
@@ -287,12 +286,10 @@ export type LetGoSweep = {
  * is still open and a person's terminal or editor may be one of them.
  */
 export async function sweepLetGo(input: LetGoSweep): Promise<LetGoReport> {
-  const programs = await endShellLeftovers(shellsOf(input.groups, input.owner), {
+  const programs = await endShellLeftovers(input.shells, {
     ...(input.graceMs !== undefined ? { graceMs: input.graceMs } : {}),
     ...shellGuardsOf(input.holders),
   });
-  // What ended leaves its group empty, and the number free for anyone's new group.
-  await forgetEmptyGroups(input.groups);
   const reading = await findFolderHolders(
     input.folders.filter((folder) => existsSync(folder)),
     input.holders,
@@ -306,11 +303,8 @@ export async function sweepLetGo(input: LetGoSweep): Promise<LetGoReport> {
   };
 }
 
-/** What the let-go reads and forgets of the kept shell groups. */
-export type LetGoGroups = Pick<ShellGroups, "of" | "mark" | "forgetEmpty">;
-
 /** The groups `groups` keeps for `owner` while its task is open. */
-function shellsOf(
+export function shellsOf(
   groups: Pick<ShellGroups, "of">,
   owner: string,
 ): (group: number) => ShellGroup | undefined {
@@ -326,14 +320,13 @@ function shellsOf(
  */
 export function placedLetGo(
   tasks: PlacedTasksPart,
-  groups: LetGoGroups,
+  groups: Pick<ShellGroups, "of">,
   timing: { graceMs?: number } = {},
 ): (task: string) => Promise<LetGoReport> {
   return (task) => {
     const folders = tasks.folders(task);
     return sweepLetGo({
-      groups,
-      owner: task,
+      shells: shellsOf(groups, task),
       folders: [folders.work, folders.temp],
       holders: {
         ownedElsewhere: ownedByOtherTask(
@@ -447,7 +440,7 @@ export function openSuccessor(
 export type LeftoverProgramsOptions = {
   crewmatesDir: string;
   /** The process groups the crew's shell commands here ran in (`ShellGroups`). */
-  shellGroups?: LetGoGroups & Pick<ShellGroups, "take">;
+  shellGroups?: Pick<ShellGroups, "of" | "take">;
   /** The home's record of the jobs closes kept running; at `<userData>/kept` when absent. */
   keptJobs?: KeptJobs;
   /**
@@ -600,8 +593,7 @@ export class LeftoverPrograms {
     const record = tasks.get(taskId);
     if (!record || closed(record) || !shellGroups) return;
     const report = await sweepLetGo({
-      groups: shellGroups,
-      owner: taskId,
+      shells: shellsOf(shellGroups, taskId),
       folders: this.foldersOf(record),
       holders: {
         ...(record.startedAt !== null ? { startedAt: record.startedAt } : {}),
@@ -779,7 +771,7 @@ export function leftoverProgramsAt(
   keptJobs: KeptJobs,
   tasks: LeftoverProgramsOptions["tasks"],
   removeKept: NonNullable<LeftoverProgramsOptions["removeKept"]>,
-  shellGroups: LetGoGroups & Pick<ShellGroups, "take">,
+  shellGroups: Pick<ShellGroups, "of" | "take">,
 ): LeftoverPrograms {
   return new LeftoverPrograms({
     crewmatesDir,

@@ -1,5 +1,6 @@
 import { hostPlatform } from "../platform";
 import { TaskService } from "../tasks/taskService";
+import { loadGroupExists } from "./loadGroup";
 import { descendsFrom, type ProcessReading, readProcesses } from "./processResources";
 import { type WindowsJobs, windowsJobs } from "./windowsProcesses";
 
@@ -11,66 +12,56 @@ import { type WindowsJobs, windowsJobs } from "./windowsProcesses";
  */
 export type ShellGroup = { owner: string; shellEnded: boolean; started?: string };
 
+/** How often each kept shell group is checked for still existing (`ShellGroups`). */
+const SHELL_GROUP_CHECK_MS = 5_000;
+
 /**
  * The process groups crewmate shells started in, each kept after its shell
- * ends until its task closes (`forgetClosed`, `forget`, `take`) or a reading finds it
- * empty (`forgetEmpty`): a program the shell left running, with `&` or nohup,
- * is still in its group. A program that starts a group of its own, as setsid
- * and tmux do, is not.
+ * ends until its task closes (`forgetClosed`, `forget`, `take`) or the group is gone: a
+ * program the shell left running, with `&` or nohup, is still in its group. A
+ * program that starts a group of its own, as setsid and tmux do, is not.
  *
  * It is kept apart from `ProcessRoots.addGroup`, whose groups end with the run
  * that declared them and decide whose processor, memory and leftover programs
  * a program counts as: a group kept here until its task closes changes neither.
  */
 export class ShellGroups {
-  private readonly groups = new Map<number, { shell: ShellGroup; added: number }>();
+  private readonly groups = new Map<number, ShellGroup>();
   private readonly owners = new Map<string, Set<number>>();
-  private adds = 0;
+  private checking: NodeJS.Timeout | undefined;
 
-  /** `open` says whether an owner's task is still open; absent, every owner's is. */
-  constructor(private readonly open: (owner: string) => boolean = () => true) {}
+  /**
+   * `open` says whether an owner's task is still open; absent, every owner's
+   * is. `checkMs` is how often each kept group is checked for still existing.
+   */
+  constructor(
+    private readonly open: (owner: string) => boolean = () => true,
+    private readonly checkMs = SHELL_GROUP_CHECK_MS,
+  ) {}
 
   /** A shell started leading `group` for `owner`, born at `started` when known; the answer marks its end. */
   add(group: number, owner: string, started?: string): () => void {
     // The system gives a number to a new group only once the old one is empty;
     // on Windows the app makes no job under a number whose old job still holds a program.
     const before = this.groups.get(group);
-    if (before) this.owners.get(before.shell.owner)?.delete(group);
+    if (before) this.owners.get(before.owner)?.delete(group);
     const shell: ShellGroup = { owner, shellEnded: false, ...(started ? { started } : {}) };
-    this.groups.set(group, { shell, added: ++this.adds });
+    this.groups.set(group, shell);
     const owned = this.owners.get(owner) ?? new Set<number>();
     owned.add(group);
     this.owners.set(owner, owned);
+    if (!this.checking) {
+      this.checking = setInterval(() => this.forgetGone(), this.checkMs);
+      this.checking.unref();
+    }
     return () => {
       shell.shellEnded = true;
     };
   }
 
   of(group: number): ShellGroup | undefined {
-    const kept = this.groups.get(group);
-    return kept && this.open(kept.shell.owner) ? { ...kept.shell } : undefined;
-  }
-
-  /** Taken before a process reading, so `forgetEmpty` judges only the groups that reading could see. */
-  mark(): number {
-    return this.adds;
-  }
-
-  /**
-   * Forgets each group added by `since` that `rows`, a reading taken after
-   * that mark, finds no living program in. An emptied group never refills,
-   * and the system may give its number to anyone's new group, whose programs
-   * would count as the crew's once that group's own leader ends
-   * (`inCrewShell`). A group added since may have started after the reading
-   * did, so it stays.
-   */
-  forgetEmpty(rows: readonly ProcessReading[], since: number): void {
-    const living = new Set(rows.filter((row) => !row.exited).map((row) => row.group));
-    for (const [group, { shell, added }] of this.groups) {
-      if (added > since || living.has(group)) continue;
-      this.groups.delete(group);
-      this.owners.get(shell.owner)?.delete(group);
-    }
+    const shell = this.groups.get(group);
+    return shell && this.open(shell.owner) ? { ...shell } : undefined;
   }
 
   /**
@@ -80,12 +71,30 @@ export class ShellGroups {
   take(owner: string): Map<number, ShellGroup> {
     const taken = new Map<number, ShellGroup>();
     for (const group of this.owners.get(owner) ?? []) {
-      const kept = this.groups.get(group);
-      if (kept) taken.set(group, { ...kept.shell });
+      const shell = this.groups.get(group);
+      if (shell) taken.set(group, { ...shell });
       this.groups.delete(group);
     }
     this.owners.delete(owner);
     return taken;
+  }
+
+  /**
+   * An emptied group never refills, and the system may give its number to
+   * anyone's new group, whose programs would count as the crew's once that
+   * group's own leader ends (`inCrewShell`). A Mac and Linux give a number
+   * out again only after cycling through the others, so a check every few
+   * seconds forgets the old group first.
+   */
+  private forgetGone(): void {
+    for (const [group, shell] of this.groups) {
+      if (loadGroupExists(group)) continue;
+      this.groups.delete(group);
+      this.owners.get(shell.owner)?.delete(group);
+    }
+    if (this.groups.size > 0) return;
+    clearInterval(this.checking);
+    this.checking = undefined;
   }
 
   forgetClosed(owners: Iterable<string>): void {
@@ -96,19 +105,6 @@ export class ShellGroups {
   forget(owner: string): void {
     this.take(owner);
   }
-}
-
-/** What a crewmate shell's claim keeps its group in and forgets emptied groups from (`claimShellGroup`). */
-export type ShellClaims = Pick<ShellGroups, "add" | "mark" | "forgetEmpty">;
-
-/** Forgets the groups a fresh reading finds empty (`ShellGroups.forgetEmpty`); an unreadable table forgets none. */
-export async function forgetEmptyGroups(
-  groups: Pick<ShellGroups, "mark" | "forgetEmpty">,
-  read: () => Promise<ProcessReading[] | null> = readProcesses,
-): Promise<void> {
-  const since = groups.mark();
-  const rows = await read();
-  if (rows) groups.forgetEmpty(rows, since);
 }
 
 /**
@@ -143,10 +139,9 @@ export function shellGroupsOf(tasks: Pick<TaskService, "get" | "onChange">): She
  * Windows starts no group for the shell, so there the program itself, once
  * the app has checked it started it, leads a job the app makes, which
  * everything the command starts is in.
- * The same reading forgets every kept group it finds empty, whoever's.
  */
 export async function claimShellGroup(
-  groups: ShellClaims,
+  groups: Pick<ShellGroups, "add">,
   owner: string,
   pid: number,
   options: {
@@ -156,10 +151,8 @@ export async function claimShellGroup(
     jobs?: Pick<WindowsJobs, "lead">;
   } = {},
 ): Promise<boolean> {
-  const since = groups.mark();
   const rows = await (options.read ?? readProcesses)();
   if (!rows) return false;
-  groups.forgetEmpty(rows, since);
   const byPid = new Map(rows.map((row) => [row.pid, row]));
   const row = byPid.get(pid);
   if (!row || row.exited) return false;

@@ -119,6 +119,9 @@ export const GOOGLE_ACCOUNTS = contractChange("google-accounts");
 export const GOOGLE_ACCOUNTS_UNREAD = "googleAccounts";
 /** The first Google account's connection id, the one an older view reads. */
 const FIRST_GOOGLE = "google";
+
+/** A view that reads the Mac apps integration kind (`mac-apps-integration.md`), which an older view's closed kind list refuses. */
+export const MAC_APPS_INTEGRATION = contractChange("mac-apps-integration");
 /** The person's own app for an MCP server's sign-in (`mcp-own-app.md`). */
 export const MCP_OWN_APPS = contractChange("mcp-own-app");
 /**
@@ -447,13 +450,19 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
         "outOfCredits",
         ...INTEGRATION_USE_ON_FIELDS,
       ].filter((field) => unread.includes(field));
+      const leaveOutMacApps = unread.includes("macAppsKind");
       const rows =
-        rowFields.length > 0
+        rowFields.length > 0 || leaveOutMacApps
           ? {
               ...(unread.includes("runsRevision")
                 ? (without(listed, ["refreshPending"]) as object)
                 : listed),
-              integrations: listed.integrations.map((row) => without(row, rowFields)),
+              integrations: (leaveOutMacApps
+                ? listed.integrations.filter(
+                    (row) => (row as { kind?: string }).kind !== "mac-apps",
+                  )
+                : listed.integrations
+              ).map((row) => without(row, rowFields)),
             }
           : listed;
       const signInFields = [
@@ -564,6 +573,7 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
       unread.includes("runsAt") ||
       unread.includes("outOfCredits") ||
       INTEGRATION_USE_ON_FIELDS.some((field) => unread.includes(field)) ||
+      unread.includes("macAppsKind") ||
       unread.includes("signInAttempt") ||
       unread.includes("signInTokenHost"))
   );

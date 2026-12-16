@@ -27,6 +27,7 @@ import {
   INTEGRATION_RUNS_AT,
   INTEGRATION_USE_ON,
   INTEGRATION_USE_ON_FIELDS,
+  MAC_APPS_INTEGRATION,
   MCP_COMMAND_EDIT,
   MCP_OWN_APP_TOKEN_HOST,
   OWN_COLOR_THEMES,
@@ -171,6 +172,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, INTEGRATION_USE_ON) ? [] : INTEGRATION_USE_ON_FIELDS),
     // Further Google accounts, which an older view reads as one Google row.
     ...(listsChange(hello.changes, GOOGLE_ACCOUNTS) ? [] : [GOOGLE_ACCOUNTS_UNREAD]),
+    // The Mac apps row, whose kind an older view's closed kind list cannot read: it is left out of what that view reads.
+    ...(listsChange(hello.changes, MAC_APPS_INTEGRATION) ? [] : ["macAppsKind"]),
     // A browser sign-in's attempt, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),
     // The host an own app's secret goes to, which an older view's strict integrations view cannot read.

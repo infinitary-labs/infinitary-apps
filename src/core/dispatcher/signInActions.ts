@@ -121,16 +121,16 @@ export function signInActionHandlers(
     },
     "inf:forges:commit-identity": async (host, identity, revision, deviceId, login) => {
       if (login) {
-        homeOnly(deviceId);
+        homeOnly(deviceId ?? undefined);
         services.forges.setCommitIdentity(host, identity, revision, login);
-      } else await at(deviceId).forges.setCommitIdentity(host, identity, revision);
+      } else await at(deviceId ?? undefined).forges.setCommitIdentity(host, identity, revision);
       return services.forges.view();
     },
     "inf:forges:sign-out": async (host, deviceId, login) => {
       if (login) {
-        homeOnly(deviceId);
+        homeOnly(deviceId ?? undefined);
         services.forges.signOut(host, login);
-      } else await at(deviceId).forges.signOut(host);
+      } else await at(deviceId ?? undefined).forges.signOut(host);
       return services.forges.view();
     },
     "inf:forges:add-account": (host) => services.forges.signIn(host, { add: true }),

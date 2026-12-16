@@ -58,6 +58,12 @@ import { type ChannelDeclaration, okSchema } from "./common";
 /** Sign-ins: subscriptions and their accounts, custom API connections, where projects live, and integrations. */
 /** The computer that runs work a change is for; absent, it is this Mac's own. */
 const DEVICE = z.string().min(1).max(64).optional();
+/**
+ * `DEVICE` in a slot another argument follows: an absent value in the middle
+ * of an argument list crosses Electron's channel as `null`, so the slot takes
+ * both and the handler reads either as this Mac.
+ */
+const DEVICE_BEFORE_LOGIN = z.string().min(1).max(64).nullish();
 /** Returned when starting a sign-in on a computer that runs work; steps arrive as `inf:devices:sign-in`. */
 const signInStartedSchema = z.object({ signInId: signInIdSchema });
 
@@ -453,7 +459,7 @@ export const signInChannels = {
       z.string().min(1).max(253),
       commitIdentitySchema.nullable(),
       z.string().length(64),
-      DEVICE,
+      DEVICE_BEFORE_LOGIN,
       // Another account of the host, by login; absent for the default's.
       z.string().min(1).max(100).optional(),
     ]),
@@ -466,7 +472,11 @@ export const signInChannels = {
     surface: "core",
     reach: "views",
     // The third element signs one account of the host out, by login; absent, the default's.
-    request: z.tuple([z.string().min(1).max(253), DEVICE, z.string().min(1).max(100).optional()]),
+    request: z.tuple([
+      z.string().min(1).max(253),
+      DEVICE_BEFORE_LOGIN,
+      z.string().min(1).max(100).optional(),
+    ]),
     response: forgesViewSchema,
   },
   // Another GitHub account on a host that has one signed in: the host's

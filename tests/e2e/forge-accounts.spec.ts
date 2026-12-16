@@ -120,4 +120,25 @@ test("a second GitHub account is added in Integrations, each repository acts as 
   await choice.selectOption(STUB_LOGIN);
   await expect.poll(() => repoAccounts(page)).toMatchObject({ "team/meterlab": STUB_LOGIN });
   await expect(choice).toHaveValue(STUB_LOGIN);
+
+  // The second account's own Commits as is saved, it is signed out, and the same account signs in again.
+  await resizeWindow(launched.app, page, integrationsSize);
+  await page.getByRole("tab", { name: INTEGRATIONS_WORDS.title }).click();
+  const identity = second.locator("[data-commit-identity-form]");
+  await second.locator("[data-commit-identity-change]").click();
+  await identity.locator("input").nth(0).fill("Side Gig");
+  await identity.locator("input").nth(1).fill("side@example.test");
+  await identity.locator('button[type="submit"]').click();
+  await expect(second.locator("[data-commit-identity-value]")).toHaveText(
+    "Side Gig <side@example.test>",
+  );
+
+  await second.locator("[data-forge-account-sign-out]").click();
+  await expect(second).toHaveCount(0);
+  await expect(page.locator("[data-forge-accounts-line]")).toHaveCount(0);
+
+  await add.click();
+  await expect(codeOf(page)).toBeVisible();
+  github.device.approve(SECOND_TOKEN);
+  await expect(second).toContainText(SECOND_LOGIN, { timeout: 15_000 });
 });

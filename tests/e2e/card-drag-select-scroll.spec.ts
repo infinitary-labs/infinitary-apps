@@ -77,20 +77,21 @@ test("a press inside a scrolled card, and a drag that returns inside it, leave t
   test.setTimeout(120_000);
   const { page, close, scroller, edge, body } = await openLongCard();
   try {
-    await scroller.evaluate((el) => {
-      el.scrollTop = 600;
+    const rest = await scroller.evaluate((el) => {
+      el.scrollTop = el.scrollHeight / 2;
+      return el.scrollTop;
     });
     const middle = { x: edge.x + 120, y: edge.y + edge.height / 2 };
     await page.mouse.move(middle.x, middle.y);
     await page.mouse.down();
     await page.waitForTimeout(400);
     await page.mouse.up();
-    expect(await scroller.evaluate((el) => el.scrollTop)).toBe(600);
+    expect(await scroller.evaluate((el) => el.scrollTop)).toBe(rest);
 
     await page.mouse.move(middle.x, middle.y);
     await page.mouse.down();
     await page.mouse.move(middle.x + 40, edge.y + edge.height + 20, { steps: 4 });
-    await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(600);
+    await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(rest);
     await page.mouse.move(middle.x + 40, edge.y + edge.height / 2, { steps: 8 });
     await page.waitForTimeout(300);
     const back = await scroller.evaluate((el) => el.scrollTop);

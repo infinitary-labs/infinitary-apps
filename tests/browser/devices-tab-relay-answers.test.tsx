@@ -12,7 +12,7 @@ import { openSize, openWindow } from "./window";
  * (docs/relay.md, "Settings -> Devices"): offered too where the computer
  * has no address of its own on a network, an answer, the first one too,
  * that comes after a newer push draws nothing over it, and a Turn off the
- * computer does not take says so on the row.
+ * computer does not take says so on the row and keeps the focus.
  */
 
 const RELAY = "relay.example.com:47624";
@@ -81,15 +81,18 @@ test("the relay row follows this computer's answers and pushes in their order", 
   await gone("[data-device-relay-question]");
   expect(state()).toBe("ready");
 
-  // Section: a Turn off this computer does not take says so on the row, and the relay stays.
+  // Section: a Turn off this computer does not take says so on the row, the
+  // relay stays, and the focus is back on Turn off to try again.
   bridge.answer("inf:devices:relay:set", () => {
     throw new Error("not taken");
   });
   const ready = await shown('[data-device-way="internet"][data-relay-state="ready"]');
-  button(ready, RELAY_WORDS.turnOff).click();
+  button(ready, RELAY_WORDS.turnOff).focus();
+  await userEvent.keyboard("{Enter}");
   const alert = await shown('[data-device-way="internet"] [role="alert"]');
   expect(alert.textContent).toBe(RELAY_WORDS.notSaved);
   expect(state()).toBe("ready");
+  await expect.poll(() => document.activeElement?.textContent).toBe(RELAY_WORDS.turnOff);
   expect(bridge.requests("inf:devices:relay:set")).toEqual([[RELAY], [null]]);
   expect(unansweredOf(bridge)).toEqual([]);
 });

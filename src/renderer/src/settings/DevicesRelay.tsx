@@ -28,25 +28,26 @@ export function RelayWay({
   const [draft, setDraft] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  // The row's button focus goes to once it shows, after the question closes
-  // or the relay goes: Use a relay, or Turn off. The relay itself arrives
-  // with the answer or a push after it, so focus waits for that button.
-  const [back, setBack] = useState<"use" | "off" | null>(null);
+  // Focus goes back to the row's own button, Use a relay or Turn off,
+  // whichever the row shows once the question closes or an answer comes:
+  // the tab draws this computer's answer before `set` goes on, so the row
+  // already shows the button for the relay as it now stands.
+  const [back, setBack] = useState(false);
   const row = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    // Use a relay shows once the relay has gone, Turn off once it is set.
-    if (asking || !back || (back === "off") !== Boolean(relay)) return;
-    const act = row.current?.querySelector<HTMLElement>(`[data-relay-act="${back}"] button`);
-    if (!act) return;
-    setBack(null);
+    if (asking || !back) return;
+    const act = row.current?.querySelector<HTMLButtonElement>("[data-relay-act] button");
+    if (!act || act.disabled) return;
+    setBack(false);
     focusWithRing(act);
-  }, [asking, back, relay]);
+  }, [asking, back, saving, relay]);
   const words = relayWayWords(relay, devices.filter((device) => device.throughRelay).length);
-  const close = (next: "use" | "off") => {
+  const close = () => {
     setAsking(false);
     setDraft("");
     setProblem(null);
-    setBack(next);
+    setBack(true);
   };
   const set = async (at: string | null) => {
     if (!onSetRelay) return;
@@ -56,10 +57,13 @@ export function RelayWay({
     setSaving(false);
     if (!taken) {
       setProblem(RELAY_WORDS.notSaved);
+      // Its button was disabled while it waited, which let the focus go.
+      if (at === null) setBack(true);
+      else field.current?.focus();
       return;
     }
-    if (at !== null) close("off");
-    else setBack("use");
+    if (at !== null) close();
+    else setBack(true);
   };
   return (
     <>
@@ -124,7 +128,7 @@ export function RelayWay({
             if (event.key !== "Escape") return;
             event.preventDefault();
             event.stopPropagation();
-            close("use");
+            close();
           }}
         >
           <label className="fm-devices-question" htmlFor="device-relay">
@@ -138,6 +142,7 @@ export function RelayWay({
           )}
           <div className="fm-devices-aside-actions">
             <Input
+              ref={field}
               id="device-relay"
               mono
               autoFocus
@@ -155,7 +160,7 @@ export function RelayWay({
             <Button type="submit" size="sm" disabled={saving || draft.trim() === ""}>
               {RELAY_WORDS.turnOn}
             </Button>
-            <Button variant="ghost" size="sm" type="button" onClick={() => close("use")}>
+            <Button variant="ghost" size="sm" type="button" onClick={close}>
               {m.settingsDevicesCancel()}
             </Button>
           </div>

@@ -570,7 +570,7 @@ On, the row names the relay in mono under its title, a ghost Turn off stands bef
   Infinitary tries again every minute."), warning dot, "refused" in `--warn`.
 
 A Turn off this computer does not take says "This computer did not take that relay.
-Try again." in `--warn` under the row's line, and the relay stays as it was.
+Try again." in `--warn` under the row's line, the relay stays as it was, and the focus is back on Turn off; a Turn on it does not take says the same above the field and puts the focus in it.
 
 A device whose newest connection came through the relay says "reached through your relay" on its line, where another says "reached on this network".
 With no network at all, one line says a link works only on this computer, and the copy buttons stay off.

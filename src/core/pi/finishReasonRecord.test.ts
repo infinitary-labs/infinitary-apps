@@ -74,9 +74,9 @@ describe("the raw ending kept for a reply that finished with an error", () => {
     } as ModelRuntime;
   }
 
-  async function reply(chunks: object[]): Promise<AssistantMessage> {
+  async function reply(chunks: object[], served = model): Promise<AssistantMessage> {
     const observed = observeRequests(server(chunks));
-    return observed.runtime.streamSimple(model, context, {}).result();
+    return observed.runtime.streamSimple(served, context, {}).result();
   }
 
   const kept = (message: AssistantMessage) =>
@@ -132,11 +132,21 @@ describe("the raw ending kept for a reply that finished with an error", () => {
     ]);
   });
 
-  it("writes no reply text, tool call or tool arguments into the record", async () => {
+  it("keeps no words outside the stream's structure: reply text, thinking, tool input or echoed headers", async () => {
     const message = await reply([
       chunk({
         choices: [
-          { index: 0, finish_reason: null, delta: { content: "The crew is waiting on review." } },
+          {
+            index: 0,
+            finish_reason: null,
+            delta: {
+              content: "The crew is waiting on review.",
+              reasoning_details: [
+                { type: "reasoning.summary", summary: "Weighing the merge order." },
+              ],
+              thinking_blocks: [{ type: "thinking", thinking: "Check the batch first." }],
+            },
+          },
         ],
       }),
       chunk({
@@ -152,17 +162,72 @@ describe("the raw ending kept for a reply that finished with an error", () => {
                   type: "function",
                   function: { name: "emit_card", arguments: '{"title":"Merge the fix"}' },
                 },
+                {
+                  index: 1,
+                  id: "call_2",
+                  type: "custom",
+                  custom: { name: "apply_patch", input: "*** Begin Patch" },
+                },
               ],
             },
           },
         ],
       }),
+      chunk({ choices: [], metadata: { authorization: "Bearer stand-in-session-key" } }),
       chunk({ choices: [{ index: 0, finish_reason: "error", delta: {} }] }),
     ]);
     const record = JSON.stringify(kept(message));
-    expect(record).not.toContain("The crew is waiting on review.");
-    expect(record).not.toContain("Merge the fix");
+    for (const words of [
+      "The crew is waiting on review.",
+      "Weighing the merge order.",
+      "Check the batch first.",
+      "Merge the fix",
+      "*** Begin Patch",
+      "stand-in-session-key",
+    ])
+      expect(record).not.toContain(words);
     expect(record).toContain('"name":"emit_card"');
+    expect(record).toContain('"name":"apply_patch"');
+  });
+
+  it("keeps the chunk that ended the reply when usage-only chunks follow it", async () => {
+    const usageOnly = chunk({
+      choices: [],
+      usage: { prompt_tokens: 61_204, completion_tokens: 154, total_tokens: 61_358 },
+    });
+    const ended = chunk({
+      choices: [{ index: 0, finish_reason: "error", delta: {} }],
+      provider: "Google",
+    });
+    const message = await reply([
+      ...thinkingThenError.slice(0, 2),
+      ended,
+      usageOnly,
+      usageOnly,
+      usageOnly,
+      usageOnly,
+    ]);
+    const details = kept(message)[0]?.details;
+    expect(details?.finishChunk).toEqual(ended);
+    expect(details?.lastChunks).toEqual([usageOnly, usageOnly, usageOnly, usageOnly]);
+  });
+
+  it("keeps a failure the provider names, cut to 500 characters with any key hidden", async () => {
+    const named = `The upstream request carried ghp_${"a".repeat(36)} and failed. ${"x".repeat(600)}`;
+    const message = await reply([
+      chunk({
+        choices: [{ index: 0, finish_reason: "error", delta: {}, error: { message: named } }],
+      }),
+    ]);
+    const shown = (
+      kept(message)[0]?.details?.lastChunks as Array<{
+        choices: Array<{ error: { message: string } }>;
+      }>
+    )[0]?.choices[0]?.error.message;
+    expect(shown?.startsWith("The upstream request carried [key hidden] and failed. xxx")).toBe(
+      true,
+    );
+    expect(shown).toContain(`… [${named.length - 40 + "[key hidden]".length} chars]`);
   });
 
   it("adds nothing to a reply that ended normally or failed for another reason", async () => {
@@ -177,6 +242,28 @@ describe("the raw ending kept for a reply that finished with an error", () => {
     expect(stopped.diagnostics).toBeUndefined();
     expect(filtered.errorMessage).toBe("Provider finish_reason: content_filter");
     expect(filtered.diagnostics).toBeUndefined();
+    const dropped = await reply([
+      chunk({ choices: [{ index: 0, finish_reason: "network_error", delta: {} }] }),
+    ]);
+    expect(dropped.errorMessage).toBe("Provider finish_reason: network_error");
+    expect(dropped.diagnostics).toBeUndefined();
+    const safety = await reply(
+      [
+        chunk({
+          choices: [
+            {
+              index: 0,
+              finish_reason: "content_filter",
+              native_finish_reason: "SAFETY",
+              delta: {},
+            },
+          ],
+        }),
+      ],
+      { ...model, provider: "openrouter" },
+    );
+    expect(safety.rawStopReason).toBe("content_filter.SAFETY");
+    expect(safety.diagnostics).toBeUndefined();
   });
 
   it("still gives the request its ledger record when a raw event cannot be copied", async () => {

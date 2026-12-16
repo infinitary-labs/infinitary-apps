@@ -19,6 +19,7 @@ describe("the required tsrs check", () => {
     expect(checkerPackage("linux", "arm64")).toBe("tsrs");
     expect(checkerPackage("win32", "x64")).toBe("tsrs");
     expect(checkerPackage("win32", "arm64")).toBe("tsrs");
+    expect(checkerPackage("freebsd", "x64")).toBe("@tsrs/wasm");
   });
 
   it("checks a referenced real module through fresh, broken, repaired and changed-import builds", () => {

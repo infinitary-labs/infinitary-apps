@@ -34,6 +34,7 @@ Before the relay joins two sockets, each side says one line of ASCII ending in a
 
 The connection keeps the way out (`relayRoute`, `src/core/connection/relayRoute.ts`, over `startRelayLink`, `src/core/connection/relayLink.ts`) while it listens for devices - something paired or a link open (`docs/connection.md`, "When and where it listens") - and pairing names a relay.
 With nothing paired there is nothing to reach, so no way out is kept and Settings says the relay waits.
+An organization's policy that leaves no kind of connection open over the network (`docs/managed-policy.md`, "Remote access by kind") keeps no way out either: a relayed device always arrives from another computer, and its connection is held to the policy as one over the network (`socketRoute`), whatever address the relay itself has.
 It proves the key devices are shown now, and makes the way out again under a new key when the key changes (`identityTag`, `docs/reset.md`).
 
 - **Each device the relay announces** gets one more connection to the relay, handed to the TLS listener that shows this computer's own key, exactly as a socket dialed directly reaches it: TLS 1.3, both certificates, no session resumed, and the same admission (`docs/connection.md`, "Who gets in").
@@ -46,7 +47,7 @@ It proves the key devices are shown now, and makes the way out again under a new
 - **Trying again.**
   A dropped way out, or a relay that does not answer, is tried again after 1, 2, 5, 10 and 30 seconds, then every minute; a refusal waits a minute.
   The computer pings every 30 seconds, and lets go of a way out that has said nothing for two pings.
-- **Where it stands**, as Settings reads it: `idle` while no way out is kept, `connecting`, `ready`, `unreachable` and `refused` with the relay's word (`deviceRelaySchema`, `src/shared/devices.ts`).
+- **Where it stands**, as Settings reads it: `idle` while no way out is kept, `connecting`, `ready`, `unreachable` and `refused` with the relay's word (`deviceRelaySchema`, `src/shared/homeAddresses.ts`).
 - **Telling devices.**
   The welcome names the relay while a way out is kept (`relay`), and a change of relay goes to every connected device on `inf:home:routes`.
 

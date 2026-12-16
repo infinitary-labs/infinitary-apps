@@ -278464,6 +278464,9 @@ ${FRAME_PRESS_SCRIPT}
     drag.range = range.cloneRange();
     drag.backward = selection.anchorNode === range.endContainer && selection.anchorOffset === range.endOffset;
   }, true);
+  document.addEventListener("pointermove", function (event) {
+    if (event.isTrusted && event.pointerType === "mouse" && event.buttons === 1) post({ type: "selecting", on: true });
+  }, true);
   document.addEventListener("pointerup", function (event) {
     if (event.isTrusted && event.pointerType === "mouse") post({ type: "selecting", on: false });
   }, true);
@@ -278679,7 +278682,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-cwpnunuJAknNkxMMz/jga2EH6RL4AgCkZKNyd9PocM8=";
+  const FRAME_BRIDGE_SHA256 = "sha256-nzsGL4ZHcSBQXtwHrBvuu2JF67egULp7NWJCE0GLBQY=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

@@ -5,10 +5,9 @@ import { createApi } from "../src/preload/api";
 /**
  * Outside issue 585: a second GitHub account is signed out, or given its own
  * Commits as identity, from the window with its login after the computer's
- * slot. Run in the app, both calls were refused as malformed: the slot left
- * absent crossed Electron's channel as null, which the request schema did not
- * take. This reads what the window API sends against the published contract
- * the way the main process does, with Electron's undefined-to-null step.
+ * slot. A slot left absent becomes null in the connection's JSON frame, and the
+ * request schema must take it. This reads what the window API sends against the
+ * published contract, with that undefined-to-null step.
  */
 
 const IDENTITY = { name: "Side Gig", email: "side@example.test" };
@@ -19,7 +18,7 @@ function windowCalls() {
   const api = createApi(
     {
       invoke: async (channel, ...args) => {
-        // An absent argument in the middle of the list reaches the main process as null.
+        // The connection's JSON frame turns an absent argument in the middle of the list into null.
         sent.push({ channel, args: args.map((arg) => (arg === undefined ? null : arg)) });
         return new Promise<never>(() => {});
       },

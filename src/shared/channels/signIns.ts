@@ -60,8 +60,9 @@ import { type ChannelDeclaration, okSchema } from "./common";
 const DEVICE = z.string().min(1).max(64).optional();
 /**
  * `DEVICE` in a slot another argument follows: an absent value in the middle
- * of an argument list crosses Electron's channel as `null`, so the slot takes
- * both and the handler reads either as this Mac.
+ * of an argument list becomes `null` in the JSON frame on the connection
+ * between the window and the first mate (which trims only trailing undefined
+ * values), so the slot takes both and the handler reads either as this Mac.
  */
 const DEVICE_BEFORE_LOGIN = z.string().min(1).max(64).nullish();
 /** Returned when starting a sign-in on a computer that runs work; steps arrive as `inf:devices:sign-in`. */

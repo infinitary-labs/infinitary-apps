@@ -90,6 +90,8 @@ const ADDRESS_CHANNELS = new Set([
   "inf:devices:addresses",
   "inf:devices:address:set",
   "inf:devices:relay:set",
+  "inf:devices:added-address:add",
+  "inf:devices:added-address:remove",
 ]);
 
 /** A view that can edit a local MCP command reads the row’s capability flag. */
@@ -355,8 +357,6 @@ export function threadLinesFor(
  * (`computer-updating`), `restarting` (`computer-restarting`) and
  * `systemPackage` (`system-package-hello`), `ownName` (`device-saved-names`), `phoneTailscale`
  * (`phone-tailscale`), `packageOrder`, `packageLine`
- * and `packageLineUbuntu` (`package-install-order`) on the device list, and an update question's
- * `systemPackage` (`system-package-hello`), `packageOrder`, `packageLine`
  * and `packageLineUbuntu` (`package-install-order`) and `throughRelay` (`home-relay`) on the
  * device list, and an update question's
  * `line` (`package-install-order`) and a password question's `continues` (`update-save-limit`),

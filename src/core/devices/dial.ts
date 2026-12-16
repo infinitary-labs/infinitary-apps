@@ -93,6 +93,12 @@ export class RelayRefusedError extends Error {
   }
 }
 
+/**
+ * Where a dial physically goes: a TCP address, `host:port`, a Unix-domain
+ * socket on this Mac, such as the private socket a home's SSH connection
+ * forwards to it, a stream already open, or a relay the home keeps a way out
+ * to (docs/relay.md). It never says who answers.
+ */
 export type DialTarget =
   | { address: string }
   | { socket: string }

@@ -35,7 +35,9 @@ it("leaves the relay and who came through it out of what a view without the chan
       if (
         channel === "inf:devices:addresses" ||
         channel === "inf:devices:address:set" ||
-        channel === "inf:devices:relay:set"
+        channel === "inf:devices:relay:set" ||
+        channel === "inf:devices:added-address:add" ||
+        channel === "inf:devices:added-address:remove"
       )
         return addresses;
       if (channel === "inf:devices:list") return [phone];
@@ -43,8 +45,9 @@ it("leaves the relay and who came through it out of what a view without the chan
     }) as CoreDispatch,
   });
   const grant = await at.join();
-  const older = await connectClient(grant, { changes: [] });
-  const current = await connectClient(grant, { changes: ["home-relay"] });
+  // A view that knows addresses a window gives its home, though not the relay.
+  const older = await connectClient(grant, { changes: ["home-added-addresses"] });
+  const current = await connectClient(grant, { changes: ["home-added-addresses", "home-relay"] });
   const olderAddresses = deviceAddressesSchema.omit({ relay: true });
   const olderDevice = deviceViewSchema.omit({ throughRelay: true });
   const { relay: _relay, ...without } = addresses;
@@ -54,6 +57,10 @@ it("leaves the relay and who came through it out of what a view without the chan
   expect(
     olderAddresses.parse(await older.invoke("inf:devices:relay:set", ["relay.example.com:47624"])),
   ).toEqual(without);
+  for (const channel of ["inf:devices:added-address:add", "inf:devices:added-address:remove"])
+    expect(olderAddresses.parse(await older.invoke(channel, ["203.0.113.9:47600"]))).toEqual(
+      without,
+    );
   expect(
     (await older.invoke("inf:devices:list", [])).map((device) => olderDevice.parse(device)),
   ).toEqual([phoneWithout]);

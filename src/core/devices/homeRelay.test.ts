@@ -71,6 +71,20 @@ describe("a device keeps the relay its home names", () => {
     expect(device.link.state().contact).toBe("in-reach");
   });
 
+  it("names no address the home answered at when its connection came through the relay", async () => {
+    const relay = await startRelay({ host: "127.0.0.1", port: 0, log: () => {} });
+    stops.push(() => relay.close());
+    const at = await home({ relayWaits: { retryMs: [20], lineMs: 2_000, pingMs: 60_000 } });
+    at.pairing.relay.set(relay.at);
+    const grant = await at.join("view");
+    await until(() => at.pairing.addresses().relay?.state === "ready");
+
+    // Nothing listens at the grant's own address, so only the relay reaches the home.
+    const device = follow({ ...grant, at: "127.0.0.1:1", relay: relay.at });
+    await until(() => device.link.state().contact === "in-reach");
+    expect(device.link.reachedAddress()).toBeNull();
+  });
+
   it("keeps the saved relay when routes name none, and drops it only on a null", async () => {
     const at = await home();
     const grant = await at.join("view");

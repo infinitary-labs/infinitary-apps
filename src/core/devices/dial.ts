@@ -131,8 +131,12 @@ export type DialOptions = {
    * the home's key. Each is checked against that key like any other.
    */
   find?: () => Promise<readonly string[]>;
-  /** Told the address a connection's dial reached its home at (`dialHome`). */
-  reached?: (at: string) => void;
+  /**
+   * Told the address a connection's dial reached its home at (`dialHome`);
+   * through the relay, the grant's own address with `relayed`, since no
+   * address of the home's answered.
+   */
+  reached?: (at: string, how?: { relayed: true }) => void;
   /**
    * Dials a Tailscale `host:port` target through this computer's built-in
    * Tailscale device when saved direct addresses do not answer.
@@ -551,7 +555,7 @@ export function pinnedAny(
 async function pinnedRoute(
   grant: DeviceGrant,
   options: DialOptions,
-): Promise<{ at: string; socket: TLSSocket }> {
+): Promise<{ at: string; socket: TLSSocket; relayed?: true }> {
   if (options.target || grant.via === "ssh") {
     return {
       at: grant.at,
@@ -620,6 +624,7 @@ async function pinnedRoute(
       return {
         at: grant.at,
         socket: await pinnedSocket({ relay: grant.relay }, grant.homeKey, grant, options),
+        relayed: true,
       };
     } catch (error) {
       failed(error);
@@ -995,9 +1000,10 @@ export async function fetchFromHome(
  * names.
  */
 export async function dialHome(grant: DeviceGrant, options: DialOptions = {}): Promise<WebSocket> {
-  const { at, socket } = await pinnedRoute(grant, options);
+  const { at, socket, relayed } = await pinnedRoute(grant, options);
   checkDialStop(options.signal);
-  options.reached?.(at);
+  if (relayed) options.reached?.(at, { relayed });
+  else options.reached?.(at);
   return new WebSocket(homeSocketUrl(at, CONNECTION_PATH), {
     createConnection: () => socket,
     perMessageDeflate: false,

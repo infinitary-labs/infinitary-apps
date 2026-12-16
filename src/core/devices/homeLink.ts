@@ -273,7 +273,7 @@ export type HomeLinkOptions = {
    */
   dial?: (
     grant: DeviceGrant,
-    reached: (at: string) => void,
+    reached: (at: string, how?: { relayed: true }) => void,
     signal?: AbortSignal,
   ) => Promise<WebSocket>;
   /**
@@ -426,6 +426,11 @@ export class HomeLink {
   private grant: DeviceGrant;
   /** Where the newest dial reached the home. */
   private reachedAt: string;
+  /**
+   * Whether this attempt came through the relay, where `reachedAt` is only
+   * the address the grant dials first, never one the home answered at.
+   */
+  private relayed = false;
   private readonly protocolVersion: string;
   /** The spelling its requests are written in to the home that welcomed it. */
   private spelling: Spelling = FIRST_SPELLING;
@@ -655,11 +660,13 @@ export class HomeLink {
       const canKeepCopy = this.options.canKeepCopy ? await this.options.canKeepCopy() : undefined;
       if (this.stopped) return;
       this.reachedAt = this.grant.at;
+      this.relayed = false;
       this.dialing = new AbortController();
       const socket = await this.dial(
         this.grant,
-        (at) => {
+        (at, how) => {
           this.reachedAt = at;
+          this.relayed = how?.relayed === true;
         },
         this.dialing.signal,
       );
@@ -1071,11 +1078,13 @@ export class HomeLink {
     if (this.toldOfTwoHomes.has(key)) return false;
     this.toldOfTwoHomes.add(key);
     const homeNumber = frame.homeNumber ?? FIRST_HOME_NUMBER;
-    const secondAt = this.reachedAt;
-    const secondAddresses = linkAddresses({ at: secondAt, also: frame.addresses ?? [] }).slice(
-      0,
-      1 + PAIRING_LINK_ALSO_MAX,
-    );
+    // Through the relay no address of the second home's answered: only what it offers is told.
+    const secondAt = this.relayed ? null : this.reachedAt;
+    const secondAddresses = (
+      secondAt
+        ? linkAddresses({ at: secondAt, also: frame.addresses ?? [] })
+        : [...new Set(frame.addresses ?? [])]
+    ).slice(0, 1 + PAIRING_LINK_ALSO_MAX);
     this.secondToTell = {
       name: frame.name?.slice(0, 160) ?? null,
       homeNumber,
@@ -1182,7 +1191,7 @@ export class HomeLink {
 
   /** Where the open connection reached the home; null while none is open. */
   reachedAddress(): string | null {
-    return this.open ? this.reachedAt : null;
+    return this.open && !this.relayed ? this.reachedAt : null;
   }
 
   /**
@@ -1291,9 +1300,10 @@ export class HomeLink {
   /** What one attempt ended in decides what the device says and when it dials again. */
   private settle({ welcomed, refusedStatus, closeCode, older, second }: Ending): void {
     if (welcomed) this.options.onDropped?.();
-    if (older) this.passOver(this.reachedAt);
+    // An older or second home that came through the relay holds no address of the grant's to pass over.
+    if (older && !this.relayed) this.passOver(this.reachedAt);
     if (second) {
-      this.passOver(this.reachedAt);
+      if (!this.relayed) this.passOver(this.reachedAt);
       this.update({ twoHomes: second });
     }
     if (closeCode === CONNECTION_CLOSE.unpaired) {

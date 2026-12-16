@@ -111,6 +111,29 @@ type Home = {
 };
 
 /**
+ * What the per-address limits count a peer by: an IPv4 address as it is,
+ * and an IPv6 one by its /64, since one host commonly holds a whole /64 and
+ * could otherwise take every place with addresses of its own.
+ */
+export function relayAddressKey(address: string): string {
+  const bare = address.replace(/%.*$/, "");
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(bare);
+  if (mapped) return mapped[1] as string;
+  if (!bare.includes(":")) return bare;
+  const [head = "", tail] = bare.split("::");
+  const front = head ? head.split(":") : [];
+  const back = tail ? tail.split(":") : [];
+  const groups =
+    tail === undefined
+      ? front
+      : [...front, ...Array(8 - front.length - back.length).fill("0"), ...back];
+  return `${groups
+    .slice(0, 4)
+    .map((group) => Number.parseInt(group || "0", 16).toString(16))
+    .join(":")}::/64`;
+}
+
+/**
  * Starts a relay. It never terminates TLS, never sees a key and keeps
  * nothing on disk: what it knows is which pins are registered now, and for
  * each joined connection when it began and how many bytes went each way.
@@ -191,7 +214,7 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
     const home = homes.get(pin);
     if (!home) return refuse(socket, "away");
     const { load } = home;
-    const address = socket.remoteAddress ?? "";
+    const address = relayAddressKey(socket.remoteAddress ?? "");
     if (
       load.waiting >= limits.waitingPerHome ||
       load.waiting + load.joined >= limits.joinedPerHome ||
@@ -320,7 +343,7 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
     socket.once("close", () => sockets.delete(socket));
     socket.setNoDelay(true);
     socket.setKeepAlive(true, 30_000);
-    const address = socket.remoteAddress ?? "";
+    const address = relayAddressKey(socket.remoteAddress ?? "");
     const open = (perAddress.get(address) ?? 0) + 1;
     perAddress.set(address, open);
     socket.once("close", () => {

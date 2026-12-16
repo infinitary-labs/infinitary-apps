@@ -85,6 +85,7 @@ It keeps nothing on disk, and logs one line when a computer comes or goes and wh
   A computer's pin is the `key` part of a link it makes.
 - **Limits**: 1,000 computers at once; 8,192 sockets at once and 96 from one address, refused and closed at once past either; 16 devices waiting for one computer; 64 devices, waiting or joined, through one computer, and 8 of them from one address, since a computer's pin is no secret (`RELAY_LIMITS`).
   A device joined through a computer holds its place until it closes, even when the computer's own connection goes and it registers again.
+  The limits from one address count an IPv6 address by its /64, which one host commonly holds whole, and need each peer's own address: behind a proxy or NAT that hides it, every device it carries counts as one address.
 - **A device is not checked by the relay**: anyone may ask to be joined to a registered computer, and the computer refuses a key that is not on its list with 401 on the upgrade, after the TLS, as on its own network.
 
 ## What the relay sees

@@ -1,7 +1,7 @@
 import { connect, type Socket } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 import { createKeyIdentity } from "../devices/identity";
-import { type Relay, startRelay } from "./relayServer";
+import { type Relay, relayAddressKey, startRelay } from "./relayServer";
 import {
   homePinOf,
   proveHome,
@@ -296,5 +296,18 @@ describe("the relay", () => {
     await line(again.control);
     again.control.destroy();
     expect((await line(device)).line).toEqual({ said: "no", why: "away" });
+  });
+});
+
+describe("what the relay counts a peer's address by", () => {
+  it("counts IPv4 as it is and IPv6 by its /64, however it is written", () => {
+    expect(relayAddressKey("203.0.113.7")).toBe("203.0.113.7");
+    expect(relayAddressKey("::ffff:203.0.113.7")).toBe("203.0.113.7");
+    expect(relayAddressKey("2001:db8:1:2::1")).toBe("2001:db8:1:2::/64");
+    expect(relayAddressKey("2001:db8:1:2:aaaa:bbbb:cccc:dddd")).toBe("2001:db8:1:2::/64");
+    expect(relayAddressKey("2001:0db8:0001:0002:0:0:0:9")).toBe("2001:db8:1:2::/64");
+    expect(relayAddressKey("2001:db8:1:3::1")).toBe("2001:db8:1:3::/64");
+    expect(relayAddressKey("fe80::1%eth0")).toBe("fe80:0:0:0::/64");
+    expect(relayAddressKey("::1")).toBe("0:0:0:0::/64");
   });
 });

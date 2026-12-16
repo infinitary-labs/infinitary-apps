@@ -531,6 +531,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ),
     listWorktreeDirs: vi.fn(() => [] as string[]),
     workspaceAt: vi.fn(async () => null),
+    refusedAccount: vi.fn((_origin: string): string | undefined => undefined),
     removeEmptyWorktreeDir: vi.fn(async () => false),
     landTaskWork: vi.fn(async () => ({ mode: "fast-forward" as const, into: "main" })),
     taskWorkStatus: vi.fn(async () => ({ dirty: false, unlandedCommits: 0 })),

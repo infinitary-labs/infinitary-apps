@@ -345,6 +345,23 @@ describe("task record action bar", () => {
     expect(recordOffersCloseDone(view({ status: "done", activity: null }))).toBe(false);
   });
 
+  it("draws Back to backlog only when the host already allows the unqueue move", () => {
+    const html = renderToStaticMarkup(
+      <RecordPaneFooter
+        bar={{ end: "stop-task", next: null, blocked: false }}
+        effects={emptyEffects}
+        taskId="task-84"
+        taskKey="FI3-84"
+        revision={0}
+        onRun={() => Promise.resolve()}
+        onShowCard={() => {}}
+        backlog={{ offered: true, label: "Back to backlog" }}
+      />,
+    );
+    const node = parseDocument(html) as unknown as Node;
+    expect(textOf(marked(node, "data-record-backlog"))).toBe("Back to backlog");
+  });
+
   it("draws no bar on an open row with no button", () => {
     expect(marked(bar(open({ end: null, next: null })), "data-record-footer")).toBeUndefined();
   });

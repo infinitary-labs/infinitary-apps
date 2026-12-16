@@ -254,6 +254,7 @@ export function RecordPaneFooter({
   move,
   closeDone,
   modelSwitch,
+  backlog,
 }: {
   bar: RecordBar | null;
   effects: DropEffects | null;
@@ -270,6 +271,8 @@ export function RecordPaneFooter({
   closeDone?: RecordCloseDone;
   /** A switch to another model that waits for the turn to end, or runs. */
   modelSwitch?: RecordModelSwitch;
+  /** The existing unqueue move, shown only when the host already allows it. */
+  backlog?: { offered: boolean; label: string };
 }) {
   const [confirming, setConfirming] = useState<"drop" | "close-done" | null>(null);
   const [closingDone, setClosingDone] = useState(false);
@@ -404,6 +407,7 @@ export function RecordPaneFooter({
       });
   };
 
+  const backlogOffered = backlog?.offered === true && !confirming && picking === null;
   const askingDone = confirming === "close-done" && offersDone;
   const asking = confirming === "drop" && end !== null;
   const choosing = !asking && !askingDone && picking !== null;
@@ -660,6 +664,16 @@ export function RecordPaneFooter({
           style={{ display: "flex", flexShrink: 0, gap: "var(--space-2)" }}
         >
           {endButton}
+          {backlogOffered && (
+            <Button
+              variant="secondary"
+              data-record-backlog=""
+              disabled={busy}
+              onClick={() => run("unqueue-task")}
+            >
+              {backlog?.label}
+            </Button>
+          )}
         </div>
         {/* Between the slots: empty at rest, the confirm sentence while Drop
             task asks, the computers while Move to a computer picks, where a

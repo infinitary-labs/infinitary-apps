@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "task-sheet-report-and-backlog",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "Task records lead with the latest report",
+      "body": "Task records now show the latest report before their existing attention and fact sections. Active work also offers Back to backlog beside the existing lifecycle controls when the host's typed move allows it.",
+      "noDocsSite": "The desktop task record is documented in docs/task-record.md; no docs-site page covers this surface."
+    }
+  ],
+  "exclusions": []
+}

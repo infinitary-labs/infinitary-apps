@@ -454,6 +454,10 @@ export function RecordCard({
               offered: recordOffersCloseDone(shown),
               close: () => window.infinitary.task.closeDone(taskId),
             }}
+            backlog={{
+              offered: shown.moves?.["unqueue-task"]?.ok === true && shown.status === "active",
+              label: m.taskGroupBacklog(),
+            }}
             {...(shown.modelSwitch
               ? {
                   modelSwitch: {
@@ -476,6 +480,13 @@ export function RecordCard({
         {view === "info" && facts && shown && (
           <div className="fm-record-facts" style={{ marginBottom: "var(--space-3)" }}>
             <RecordAttention detail={shown} onOpenChange={openLink} />
+            {shown.outcomeSummary && (
+              <section data-record-latest-report="">
+                <p>
+                  <KeyedText text={shown.outcomeSummary} own={taskId} />
+                </p>
+              </section>
+            )}
             <TaskFactRows
               facts={quiet ? { ...facts, now: null } : facts}
               lead={

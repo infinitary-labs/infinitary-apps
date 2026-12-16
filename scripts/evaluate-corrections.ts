@@ -259,7 +259,7 @@ async function main(): Promise<void> {
         pi: createPiSessionFactory({ agentDir: resolve(home, "agent") }),
         claude: createClaudeSessionFactory({
           configDir: defaultClaudeConfigDir(),
-          env: hostEnv,
+          env: (folder) => hostEnv({}, folder),
           log: () => {},
         }),
       },

@@ -730,6 +730,8 @@ export type CrewSupervisorOptions = {
   leftovers?: {
     begin(taskId: string, after?: Promise<unknown>): Promise<void>;
     settled(taskId: string): Promise<void>;
+    /** Its client here let go: what its commands left running ends (`LeftoverPrograms.letGo`). */
+    letGo?(taskId: string): Promise<void>;
   };
   /**
    * Runs each part of a task's close, and each crewmate turn's end, as a

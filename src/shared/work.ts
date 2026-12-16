@@ -14,7 +14,7 @@ import { filesAnswerSchema, filesReadInputSchema } from "./files";
 import { HOOKS_MAX, hookRunSchema } from "./hooks";
 import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
-import { closeOrder } from "./leftoverPrograms";
+import { closeOrder, letGoReportSchema } from "./leftoverPrograms";
 import { browserPolicyAnswerSchema } from "./managedPolicy";
 import { personalVersionSchema } from "./personalSet";
 import {
@@ -1201,12 +1201,18 @@ export const workOrders = {
    * Lets go of the live client at an idle boundary; the next prompt
    * reattaches. `idle` lets go only while nothing of the conversation runs,
    * its client's own background work included, and `letGo` answers whether
-   * no client runs for it now (`idle-let-go.md`).
+   * no client runs for it now (`idle-let-go.md`). Once a client went, what its
+   * commands left running ends there, and `leftovers` reports it, which the
+   * home writes on the task's timeline (`let-go-leftovers.md`).
    */
   "inf:session:detach": {
     effect: "change",
     request: ordered({ idle: z.literal(true).optional() }),
-    response: z.object({ ok: z.literal(true), letGo: z.boolean().optional() }),
+    response: z.object({
+      ok: z.literal(true),
+      letGo: z.boolean().optional(),
+      leftovers: letGoReportSchema.optional(),
+    }),
   },
   /** Ends the conversation for good; its stops run there first (`closeOrder`, docs/leftover-programs.md). */
   "inf:session:close": {

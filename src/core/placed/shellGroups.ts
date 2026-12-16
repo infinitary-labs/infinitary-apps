@@ -13,7 +13,7 @@ export type ShellGroup = { owner: string; shellEnded: boolean; started?: string 
 
 /**
  * The process groups crewmate shells started in, each kept after its shell
- * ends until its task closes (`forgetClosed`, `forget`): a program the shell left
+ * ends until its task closes (`forgetClosed`, `forget`, `take`): a program the shell left
  * running, with `&` or nohup, is still in its group. A program that starts a
  * group of its own, as setsid and tmux do, is not.
  *
@@ -49,27 +49,42 @@ export class ShellGroups {
     return shell && this.open(shell.owner) ? { ...shell } : undefined;
   }
 
+  /**
+   * The owner's groups, closed or not, which it forgets: its close's sweep
+   * ends what is still running in them (docs/leftover-programs.md).
+   */
+  take(owner: string): Map<number, ShellGroup> {
+    const taken = new Map<number, ShellGroup>();
+    for (const group of this.owners.get(owner) ?? []) {
+      const shell = this.groups.get(group);
+      if (shell) taken.set(group, { ...shell });
+      this.groups.delete(group);
+    }
+    this.owners.delete(owner);
+    return taken;
+  }
+
   forgetClosed(owners: Iterable<string>): void {
     for (const owner of owners) if (!this.open(owner)) this.forget(owner);
   }
 
   /** The owner's task closed; opened again, it does not get these groups back. */
   forget(owner: string): void {
-    for (const group of this.owners.get(owner) ?? []) this.groups.delete(group);
-    this.owners.delete(owner);
+    this.take(owner);
   }
 }
 
 /**
- * The home's shell groups, each the crew's while its task is open and
- * forgotten once it closes or is removed.
+ * The home's shell groups, each the crew's while its task is open. A closed
+ * task's are kept until its close's sweep takes them (`take`), which begins
+ * after the record closes; a removed task's are forgotten at once.
  */
 export function shellGroupsOf(tasks: Pick<TaskService, "get" | "onChange">): ShellGroups {
   const groups = new ShellGroups((owner) => {
     const record = tasks.get(owner);
     return record !== undefined && !TaskService.isClosed(record);
   });
-  tasks.onChange(({ taskIds, removed }) => groups.forgetClosed([...taskIds, ...removed]));
+  tasks.onChange(({ removed }) => groups.forgetClosed(removed));
   return groups;
 }
 

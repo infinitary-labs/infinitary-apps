@@ -186913,37 +186913,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The local model setting could not be saved. Try again.`;
   }
-  function settingsMacAppsAccount() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `هذا الـ Mac`;
-      case "de":
-        return `dieser Mac`;
-      case "es":
-        return `este Mac`;
-      case "fr":
-        return `ce Mac`;
-      case "ja":
-        return `この Mac`;
-      case "ko":
-        return `이 Mac`;
-      case "pt-BR":
-        return `este Mac`;
-      case "ru":
-        return `этот Mac`;
-      case "vi":
-        return `máy Mac này`;
-      case "zh-Hans":
-        return `这台 Mac`;
-      case "zh-Hant":
-        return `這台 Mac`;
-      case "en-XA":
-        return `[ţĥîš Ṁáç ~~~]`;
-      case "ar-XB":
-        return `‮this Mac‬`;
-    }
-    return `this Mac`;
-  }
   function settingsMacAppsContent() {
     switch (currentLanguage()) {
       case "ar":
@@ -268430,7 +268399,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLocalSeatModelLabel,
     settingsLocalSeatRun,
     settingsLocalSeatSaveFailed,
-    settingsMacAppsAccount,
     settingsMacAppsContent,
     settingsMacAppsLabelAccess,
     settingsMacAppsLabelObserve,
@@ -275555,7 +275523,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLocalSeatModelLabel": [],
     "settingsLocalSeatRun": [],
     "settingsLocalSeatSaveFailed": [],
-    "settingsMacAppsAccount": [],
     "settingsMacAppsContent": [],
     "settingsMacAppsLabelAccess": [],
     "settingsMacAppsLabelObserve": [],

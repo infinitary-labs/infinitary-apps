@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { LET_GO_DATA_KEY, LEFTOVERS_DATA_KEY, leftoversOf } from "@shared/leftoverPrograms";
+import { LEFTOVERS_DATA_KEY, LET_GO_DATA_KEY, leftoversOf } from "@shared/leftoverPrograms";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewmate, intentOf, setup } from "../../../tests/helpers/crewHarness";
 import {
@@ -921,7 +921,11 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
       placed.writeState("task-closed", { ...placed.state("task-closed"), closed: true });
       const kept = new ShellGroups();
       const there = await leftRunning(kept, "task-closed", root, left);
-      const report = await placedLeftovers(placed, { graceMs: 2000 }, kept)("task-closed", {
+      const report = await placedLeftovers(
+        placed,
+        { graceMs: 2000 },
+        kept,
+      )("task-closed", {
         startedAt: Date.now() - 60_000,
       });
       expect(report).toEqual({
@@ -938,4 +942,3 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
     }
   });
 });
-

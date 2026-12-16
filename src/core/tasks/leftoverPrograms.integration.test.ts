@@ -969,6 +969,8 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
       );
       expect(await leftIn(command)).toEqual([]);
       expect(await leftIn(other)).toEqual([outsider]);
+      // What it ended left that group empty, so its number is free for anyone's new group.
+      expect(groups.of(command)).toBeUndefined();
     } finally {
       for (const pid of left) killIfRunning(pid);
     }

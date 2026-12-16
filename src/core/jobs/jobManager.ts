@@ -8,7 +8,7 @@ import { appendOverflow, capWithOverflow, JOB_OUTPUT_TAG, overflowFilePath } fro
 import { windowsBash } from "../pi/windowsBash";
 import { descendsFrom, type ProcessReading, readProcesses } from "../placed/processResources";
 import { processRoots } from "../placed/processRoots";
-import type { ShellGroups } from "../placed/shellGroups";
+import type { ShellClaims } from "../placed/shellGroups";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 import type { JobRowStore } from "../session/conversationRules";
@@ -181,7 +181,7 @@ export type JobManagerOptions = {
    * (docs/axi-commands.md, "Never the crew's"). The home keeps them, where
    * the Infinitary command's door reads them; absent keeps none.
    */
-  shellGroups?: Pick<ShellGroups, "add">;
+  shellGroups?: ShellClaims;
   /** This computer's process table (tests); absent reads it (`readProcesses`). */
   processes?: () => Promise<ProcessReading[] | null>;
 };

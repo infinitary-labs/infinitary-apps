@@ -16,7 +16,7 @@ import {
   PlacedBrowsers,
   type PlacedBrowsersOptions,
 } from "../placed/placedBrowsers";
-import type { ShellGroups } from "../placed/shellGroups";
+import type { ShellClaims } from "../placed/shellGroups";
 import type { TaskService } from "../tasks/taskService";
 import type { OrgTelemetry } from "../usageReport/orgTelemetry";
 import { computerSizeStandIn, taskBrowserLimit, thisComputerSize } from "./browserLimit";
@@ -182,7 +182,7 @@ export async function openTaskChannel(options: {
   tasks: Pick<TaskService, "get" | "onChange">;
   jobs: Pick<JobManager, "answering">;
   /** Where a Claude crewmate's shell that names itself is kept (docs/axi-commands.md, "Never the crew's"). */
-  shellGroups?: Pick<ShellGroups, "add">;
+  shellGroups?: ShellClaims;
   /** The task browsers, which go with their tasks. */
   browsers:
     | (Pick<HomeBrowsers, "fact" | "waits" | "forgetWait" | "closeTask"> &

@@ -135,7 +135,10 @@ The app keeps each group a crewmate's shell led for its task (`ShellGroups`; `do
 When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A waiting client lets go"), once the client has exited:
 
 1. Every program still in one of the task's groups ends as a holder does at the close: an end request, then a kill after five seconds, each only while its birth reads as recorded (`endShellLeftovers`, `src/core/placed/folderHolders.ts`).
-   A group number the system gave a new group meanwhile is told apart by its leader's birth (`inCrewShell`), so no program outside the task is signalled, and the app and what it still runs are left alone.
+   A group number the system gave a new group meanwhile is told apart by its leader's birth while that leader lives (`inCrewShell`).
+   An emptied group never refills, so each reading of the process table forgets every kept group it finds empty, whoever's (`ShellGroups.forgetEmpty`): the app reads one each time a crewmate command's shell names itself, and the let-go reads one after its ends.
+   A program outside the task is signalled only when, between two such readings, a kept group emptied, a new group took its number and that group's own leader ended.
+   The app, what it still runs, and a heavy-run group another live task declared are left alone.
    It ends wherever the program works now, inside the task's folders or not.
 2. The app lists the other programs still holding the task's working copy or temporary folder, with the close's guards, and ends none of them: the task is still open, so one may be a person's terminal or editor, or a program the crewmate keeps for rework.
 3. One timeline line names each program it ended or could not end, and each other program still holding the folders ("While its crewmate waits, the app ended what its commands left running: ..."); its data carries the typed report (`letGoReportSchema`, `src/shared/leftoverPrograms.ts`) under `letGoLeftovers`, and the line's saved fact (`said`, `letGoLine`), so it reads in the reader's language (`docs/i18n.md`, "Saved facts").

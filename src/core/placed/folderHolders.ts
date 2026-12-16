@@ -313,21 +313,29 @@ async function programNames(pids: readonly number[]): Promise<Map<number, string
  * Ends what a task's shell commands left running in their own process groups
  * (`ShellGroups`; docs/leftover-programs.md, "When a waiting crewmate's client
  * lets go"): each program still in a group `shells` keeps, wherever it works
- * now and whoever adopted it, other than the app and what it still runs. A
- * group number the system gave a new group meanwhile is told apart by its
- * leader's birth (`inCrewShell`). Each ends as `endHolder` ends a holder;
- * while the process table cannot be read, nothing is signalled.
+ * now and whoever adopted it, other than the app, what it still runs and a
+ * group another live task declared (`ownedElsewhere`). A group number the
+ * system gave a new group meanwhile is told apart by its leader's birth while
+ * that leader lives (`inCrewShell`), and is no longer kept once a reading
+ * found the old group empty (`ShellGroups.forgetEmpty`). Each ends as
+ * `endHolder` ends a holder; while the process table cannot be read, nothing
+ * is signalled.
  */
 export async function endShellLeftovers(
   shells: (group: number) => ShellGroup | undefined,
-  options: { appPid?: number; graceMs?: number } = {},
+  options: Pick<HolderOptions, "appPid" | "ownedElsewhere"> & { graceMs?: number } = {},
 ): Promise<ProgramOutcome[]> {
   const rows = await readProcesses();
   if (!rows) return [];
   const byPid = new Map(rows.map((row) => [row.pid, row]));
   const family = ownFamily(rows, options.appPid ?? process.pid, true);
   const left = rows.filter(
-    (row) => !row.exited && row.pid > 1 && !family.has(row.pid) && inCrewShell(row, byPid, shells),
+    (row) =>
+      !row.exited &&
+      row.pid > 1 &&
+      !family.has(row.pid) &&
+      !options.ownedElsewhere?.(row) &&
+      inCrewShell(row, byPid, shells),
   );
   const names = await programNames(left.map((row) => row.pid));
   return Promise.all(

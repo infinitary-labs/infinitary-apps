@@ -10,9 +10,9 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
+import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { ModelSession } from "../session/session";
@@ -42,7 +42,8 @@ const chunk = (id: string, fields: object) =>
   `data: ${JSON.stringify({ id, created: 1_797_428_000, model: MODEL, ...fields })}\n\n`;
 
 /** The first request ends as the failed tries in the first mate's session did; the retry answers. */
-function copilotStandIn(): Promise<{ url: string; requests: () => number }> {
+async function copilotStandIn(): Promise<{ url: string; requests: () => number }> {
+  const port = await claimedPort();
   let requests = 0;
   service = createServer((req, res) => {
     req.resume();
@@ -76,9 +77,9 @@ function copilotStandIn(): Promise<{ url: string; requests: () => number }> {
   });
   const listening = service;
   return new Promise((resolve) =>
-    listening.listen(0, "127.0.0.1", () =>
+    listening.listen(port, "127.0.0.1", () =>
       resolve({
-        url: `http://127.0.0.1:${(listening.address() as AddressInfo).port}`,
+        url: `http://127.0.0.1:${port}`,
         requests: () => requests,
       }),
     ),

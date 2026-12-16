@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "windows-native-typecheck",
+      "reason": "Internal development tooling: update the pinned checker to a release with native Windows binaries, so the required project typecheck completes there without the portable WASM crash. Nothing in the app changes."
+    }
+  ]
+}

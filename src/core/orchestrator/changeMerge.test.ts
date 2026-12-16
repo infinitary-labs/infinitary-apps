@@ -1073,7 +1073,7 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       const outcome = await service.merges.merge("ab12cd34", guard(saved));
       expect(outcome).toMatchObject({ ok: false, stop: "moved" });
       expect(outcome.text).toContain("rebased01");
-      expect(outcome.text).toContain("declare the repair");
+      expect(outcome.text).toContain("Declare the repair");
       expect(asked).toEqual([
         { branch: "fm/task-ab12cd34", base: "main", expectedHead: "feedbeef" },
       ]);
@@ -1082,6 +1082,18 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
         "beforeDispatch feedbeef rebased01",
       ]);
       expect(forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([]);
+    });
+
+    // The standing-direction merge rule binds its decision to the offered commit.
+    it("asks for a new merge offer, not a repair declaration, after rebasing an offer-bound approval", async () => {
+      const { rebase } = rebaseStub();
+      const { service, forge, guard } = await pinned(new RebasingForge(), rebase);
+      forge.readiness = "behind";
+      const outcome = await service.merges.merge("ab12cd34", guard({ ...saved, offerBound: true }));
+      expect(outcome.text).toContain(
+        "A new commit needs a new merge offer and a new decision once its checks pass.",
+      );
+      expect(outcome.text).not.toMatch(/declare the repair/i);
     });
 
     it("is not rebased when the approval's last look withdraws it", async () => {

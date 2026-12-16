@@ -704,7 +704,9 @@ A GitLab project's direct-pr task delivers the way a GitHub one does: the crewma
   The last look also repeats the check for a send another task left unread, which waits as an outcome with nothing written.
   The app rebases only an open request, and a send that outlived its approval is never reported as a merge when the request is found merged.
   A numbered review or a batch keeps its existing repair path.
-  The rebased branch is a new version: the crewmate fetches it, checks that its checkout holds nothing the rebase left out, moves onto it without pushing, and declares the repair; it merges only once its own checks pass and the approval covers it, which a repair declaration or a new approval gives; either replaces the declaration, neither replaces the passing checks.
+  The rebased branch is a new version: the crewmate fetches it, checks that its checkout holds nothing the rebase left out, and moves onto it without pushing.
+  An approval bound to the offered version requires a new merge offer and decision once the rebased version's checks pass, not a repair declaration.
+  Otherwise the crewmate declares the repair; the new version merges only once its own checks pass and the approval covers it.
 - **Its readiness** (`pull`) reads `detailed_merge_status`: `mergeable` is clean; `conflict` (or `has_conflicts`) is a conflict; `need_rebase` is behind; a draft is a draft; an approval, a discussion, a required pipeline or another rule is blocked; GitLab still checking, or a status the app does not know, is computing.
   A server older than `detailed_merge_status` answers `merge_status`.
   A merged merge request's commit (`mergedSha`) is the merge commit or squash commit GitLab names.

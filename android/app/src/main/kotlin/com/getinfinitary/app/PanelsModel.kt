@@ -25,6 +25,7 @@ import com.getinfinitary.kit.PhonePanelOrder
 import com.getinfinitary.kit.PhonePanelPush
 import com.getinfinitary.kit.PhonePanelRequest
 import com.getinfinitary.kit.PhoneSession
+import com.getinfinitary.kit.PhoneTask
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.text
 import kotlinx.coroutines.CancellationException
@@ -299,11 +300,12 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
     }
 
     /**
-     * A page's pointing, from the captain's own tap in it: a task opens its record; a waiting card comes forward on Home;
-     * words start the message on Home, unsent; Settings opens at a section the phone has. Each names something the phone
-     * holds, or does nothing.
+     * A page's pointing, from the captain's own tap in it: a task opens its record; a waiting card comes forward on Home,
+     * and any card on a task's own list, open, put aside or closed, opens as its record's Cards row opens it; words start the
+     * message on Home, unsent; Settings opens at a section the phone has. Each names something the phone holds, or does
+     * nothing.
      */
-    private fun point(payload: JsonElement): Boolean = when (payload["op"].text) {
+    private suspend fun point(payload: JsonElement): Boolean = when (payload["op"].text) {
         "draft" -> {
             // The trusted parent page checked the words against the desktop's own rule (`panelDraftSchema`).
             val text = payload["text"].text
@@ -320,6 +322,23 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
         "card" -> {
             val id = payload["cardId"].text
             if (id == null || session.cards.value.none { it.id == id && !it.isPast }) false else { session.show(id); true }
+        }
+        "openCard" -> {
+            val taskId = payload["taskId"].text
+            val cardId = payload["cardId"].text
+            val board = session.taskBoard.value
+            // The task's own card list, read now, as the desktop's `openListedCard` reads it: only a card on it opens.
+            val row = if (taskId == null || cardId == null || board == null || (board.tasks.none { it.id == taskId } && board.closedLeftOut == null)) null
+            else attempt { PhoneTask.read(session.readDetail(taskId)) }.getOrNull()?.cards?.firstOrNull { it.id == cardId }
+            if (row == null) false
+            else {
+                // As the record's Cards row opens it (`TaskRecord.showCard`): a closed card is read again first, so Home
+                // finds it among the past cards, and one put aside comes back.
+                if (row.state != "open") attempt { session.readPast(row.id) }
+                else if (session.cards.value.firstOrNull { it.id == row.id }?.minimized == true) scope.launch { attempt { session.bringBack(row.id) } }
+                session.show(row.id)
+                true
+            }
         }
         else -> false
     }

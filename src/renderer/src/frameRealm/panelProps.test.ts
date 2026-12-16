@@ -246,17 +246,20 @@ describe("pointing, moves, the view and the rail in the frame realm", () => {
     await expect(props.point.openTask("t1")).resolves.toBe(true);
     await expect(props.point.openRecord("t1")).resolves.toBe(true);
     await expect(props.point.showCard("card-1")).resolves.toBe(false);
+    await expect(props.point.openCard("t1", "card-2")).resolves.toBe(true);
     await expect(props.point.aim(null)).resolves.toBe(true);
     props.point.peekTask({ taskId: "t1", box: { top: 1, right: 2, bottom: 3, left: 0 } });
     expect(action.mock.calls).toEqual([
       ["point.openTask", { taskId: "t1" }],
       ["point.openRecord", { taskId: "t1" }],
       ["point.showCard", { cardId: "card-1" }],
+      ["point.openCard", { taskId: "t1", cardId: "card-2" }],
       ["point.aim", { taskId: null }],
       ["point.peekTask", { taskId: "t1", box: { top: 1, right: 2, bottom: 3, left: 0 } }],
     ]);
     const blind = framePanelProps({ id: "desk", reads: [], sql: [] }, bridge.api, () => {});
     await expect(blind.point.openTask("t1")).rejects.toThrow('name "tasks.board"');
+    await expect(blind.point.openCard("t1", "card-2")).rejects.toThrow('name "tasks.board"');
     const panel = framePanelProps({ id: "desk", reads: ["tasks.board"], sql: [] }, bridge.api);
     await expect(panel.point.aim("t1")).rejects.toThrow("only a card view aims the turn");
   });

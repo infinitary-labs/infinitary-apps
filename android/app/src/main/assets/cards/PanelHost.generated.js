@@ -242543,6 +242543,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "point.openRecord",
     "point.peekTask",
     "point.showCard",
+    "point.openCard",
     "point.aim",
     "point.focusProject"
   ];
@@ -255755,6 +255756,9 @@ svg { ${pinned} }
       case "point.showCard":
         if (typeof arg?.cardId !== "string" || !pressed()) return false;
         return native({ type: "point", op: "card", cardId: arg.cardId });
+      case "point.openCard":
+        if (typeof arg?.taskId !== "string" || typeof arg?.cardId !== "string" || !pressed()) return false;
+        return native({ type: "point", op: "openCard", taskId: arg.taskId, cardId: arg.cardId });
       case "point.peekTask":
       case PANEL_LINE_PEEK_ACTION:
         return void 0;

@@ -153,7 +153,7 @@ import SwiftUI
             guard let self else { throw PhoneRequestError(PhoneMessages.phonePanelWebCannotDo()) }
             return try self.cardCall(panel: id, payload)
         }
-        host.onPoint = { [weak self] payload in self?.point(payload) ?? false }
+        host.onPoint = { [weak self] payload in await self?.point(payload) ?? false }
         return host
     }
 
@@ -224,9 +224,10 @@ import SwiftUI
     }
 
     /// A page's pointing, from the captain's own tap in it: a task opens as a Tasks row's tap opens it, or straight to its
-    /// record; a waiting card comes forward on Home; words start the message on Home, unsent; Settings opens at a section
-    /// the phone has. Each names something the phone holds, or does nothing.
-    private func point(_ payload: PhoneJSON) -> Bool {
+    /// record; a waiting card comes forward on Home, and any card of a task opens as its record's Cards row opens it;
+    /// words start the message on Home, unsent; Settings opens at a section the phone has. Each names something the phone
+    /// holds, or does nothing.
+    private func point(_ payload: PhoneJSON) async -> Bool {
         switch payload["op"].text {
         case "draft":
             // The trusted parent page checked the words against the desktop's own rule (`panelDraftSchema`).
@@ -247,6 +248,14 @@ import SwiftUI
         case "card":
             guard let id = payload["cardId"].text, session.openStack.contains(where: { $0.id == id }) else { return false }
             context.showOnHome = id
+            return true
+        case "openCard":
+            guard let taskID = payload["taskId"].text, let cardID = payload["cardId"].text, let board = session.board,
+                  board.tasks.contains(where: { $0.id == taskID }) || board.closedLeftOut != nil else { return false }
+            // The task's own card list, read now, as the desktop's `openListedCard` reads it: only a card on it opens.
+            guard let task = try? await session.readDetail(taskID), task.cards?.contains(where: { $0.id == cardID }) == true
+            else { return false }
+            context.openCard(cardID, in: session)
             return true
         default:
             return false

@@ -37,6 +37,7 @@ import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { CardRefusedLink } from "./CardRefusedLink";
 import { closeCardFindFrom } from "./cardFind";
 import { recordOpenSections, recordReadingPlaceId, useCardReadingPlace } from "./cardReadingPlace";
+import { openListedCard as openListedCardOf } from "./openListedCard";
 import type { HtmlCardBody } from "./PrototypeBody";
 import { RecordCost } from "./RecordCost";
 import { RecordAttention, RecordDelivered, RecordGoal, RecordRelations } from "./RecordHead";
@@ -255,10 +256,8 @@ export function RecordCard({
     const { waitingCardId } = presentTask(fresh, shell.cards);
     if (waitingCardId) shell.focusCard(waitingCardId);
   };
-  // A Cards row link: an open card is focused where it is; a closed one is
-  // brought forward through the shared show-card door as the read-only past
-  // card. Only a card the task's own record lists, so a frame cannot ask for
-  // any other. Nothing is written.
+  // A Cards row link opens only a card the task's own record lists
+  // (`openListedCard`), so a frame cannot ask for any other.
   const openCard = async (id: string, value: unknown) => {
     if (id === "open-knowledge") {
       // A Knowledge used row: that revision in the Knowledge browser's
@@ -286,10 +285,7 @@ export function RecordCard({
     await openListedCard(cardId);
   };
   const openListedCard = async (cardId: string) => {
-    const listed = detailRef.current?.cards.find((card) => card.id === cardId);
-    if (!listed) return;
-    if (listed.state === "open") useShellStore.getState().focusCard(cardId);
-    else await window.infinitary.cards.showPast(cardId).catch(() => {});
+    await openListedCardOf(detailRef.current?.cards ?? [], cardId);
   };
   const [optimisticStart, setOptimisticStart] = useState(false);
   const runOp = async (op: TaskLifecycleOp, review?: DropTaskReview) => {

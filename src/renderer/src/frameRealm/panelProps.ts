@@ -194,6 +194,10 @@ function framePoint(
       need("showCard");
       return answer("point.showCard", { cardId });
     },
+    openCard: async (taskId, cardId) => {
+      need("openCard");
+      return answer("point.openCard", { taskId, cardId });
+    },
     aim: async (taskId) => {
       need("aim");
       if (config.card === undefined) throw new Error("point.aim: only a card view aims the turn");

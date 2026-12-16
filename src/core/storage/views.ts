@@ -210,16 +210,20 @@ LEFT JOIN routing_decisions d ON d.id = (
     // A task's timeline as the record pane shows it: the capture machinery
     // (`decided`, R2) is not the captain's history, and no row's data
     // payload is published. A Claude sign-in email is written as its
-    // account's name, as in `v_feed_v1`.
+    // account's name, as in `v_feed_v1`. A card line names its card
+    // (`card_id`, 1.4) by the id the task's `tasks.detail` cards carry and
+    // `point.openCard` opens, so two cards of one title stay two; any other
+    // line's `ref` is not published.
     name: "v_task_events_v1",
-    columns: ["task_id", "key", "at", "kind", "text", "feed"],
+    columns: ["task_id", "key", "at", "kind", "text", "feed", "card_id"],
     select: `SELECT
   e.task_id AS task_id,
   t.key AS key,
   e.at AS at,
   e.kind AS kind,
   fm_panel_names(e.text, ${PANEL_SIGN_IN_NAMES}) AS text,
-  e.feed AS feed
+  e.feed AS feed,
+  CASE WHEN e.kind IN ('card_raised', 'card_resolved') THEN e.ref END AS card_id
 FROM task_events e
 JOIN tasks t ON t.id = e.task_id
 WHERE e.kind <> 'decided'`,

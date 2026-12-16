@@ -66,7 +66,7 @@ async function home(
   const proof = proveHome(prove.key, prove.cert, asked.line.nonce);
   control.write(relayLine({ said: "proof", spki: proof.spki, signature: proof.signature }));
   const answer = await line(control);
-  return { control, answer: answer.line, identity, pin };
+  return { control, answer: answer.line, rest: answer.rest, identity, pin };
 }
 
 describe("the relay", () => {
@@ -296,6 +296,28 @@ describe("the relay", () => {
     await line(again.control);
     again.control.destroy();
     expect((await line(device)).line).toEqual({ said: "no", why: "away" });
+  });
+
+  it("hands a device still waiting to the newer proof of its computer's key", async () => {
+    const at = await relay();
+    const identity = createKeyIdentity("home");
+    const first = await home(at, identity);
+    const device = await dial(at);
+    device.write(relayLine({ said: "dial", home: first.pin }));
+    const asked = await line(first.control);
+    expect(asked.line?.said).toBe("open");
+
+    // The older connection never answers: the newer one is asked for the same device.
+    const again = await home(at, identity);
+    // The ask may come in the same read as the computer's ready.
+    const opened = again.rest?.length
+      ? readRelayLine(again.rest.toString("latin1").split("\n")[0] ?? "")
+      : (await line(again.control)).line;
+    expect(opened).toEqual(asked.line);
+    const id = opened?.said === "open" ? opened.id : "";
+    const homeSide = await dial(at);
+    homeSide.write(relayLine({ said: "accept", id }));
+    expect((await line(device)).line).toEqual({ said: "ok" });
   });
 });
 

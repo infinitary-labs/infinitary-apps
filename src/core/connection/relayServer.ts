@@ -297,6 +297,10 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
     socket.write(relayLine({ said: "ready" }));
     // i18n-exempt: a log line on the relay's own server, never shown in the app
     log(`home ${short(pin)} is here`);
+    // Devices the older connection was asked for and never answered are
+    // asked of this one, each within the wait it already has.
+    for (const [id, wait] of waiting)
+      if (wait.home === pin) socket.write(relayLine({ said: "open", id }));
     let pending = "";
     const heard = (text: string) => {
       home.lastHeard = Date.now();

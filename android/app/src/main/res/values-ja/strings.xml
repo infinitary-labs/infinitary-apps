@@ -8379,6 +8379,13 @@
     <plurals name="taskLeftoversOthers">
         <item quantity="other">乗組員が残した%1$s件、%2$s</item>
     </plurals>
+    <string name="taskLetGoEnded">コマンドが実行したまま残したものをアプリが終了しました：%1$s</string>
+    <string name="taskLetGoEndedNotEnded">コマンドが実行したまま残したものをアプリが終了しました：%1$s。%2$sは終了できませんでした</string>
+    <string name="taskLetGoFoldersInUse">フォルダはまだ%1$sが使用しています</string>
+    <string name="taskLetGoFoldersUnchecked">フォルダを使用しているものをアプリが確認できませんでした</string>
+    <string name="taskLetGoLine">乗組員の待機中に、%1$s。</string>
+    <string name="taskLetGoLineAnd">乗組員の待機中に、%2$s。%1$s。</string>
+    <string name="taskLetGoNotEnded">コマンドが実行したまま残したものをアプリが終了できませんでした：%1$s</string>
     <string name="taskMoveCrashHeld">このタスクのターン中にアプリが予期せず2回停止したため、続け方は一等航海士が選びます。</string>
     <string name="taskMoveWithFirstmate">一等航海士が担当しています。</string>
     <string name="taskNextMoveCrewStopped">担当の乗組員が %1$s 前に停止し、バックログに移動しました: %3$s。待っているもの: %2$s。開始されるまで、何もレビューに戻りません。</string>

@@ -70,6 +70,13 @@
     "many": "{count} شيئًا تركه فرد الطاقم، {size}",
     "other": "{count} شيء تركه فرد الطاقم، {size}"
   },
+  "taskLetGoEnded": "أنهى التطبيق ما تركته أوامرها قيد التشغيل: {programs}",
+  "taskLetGoEndedNotEnded": "أنهى التطبيق ما تركته أوامرها قيد التشغيل: {ended}؛ وتعذّر عليه إنهاء {survived}",
+  "taskLetGoFoldersInUse": "لا تزال مجلداتها قيد الاستخدام: {programs}",
+  "taskLetGoFoldersUnchecked": "تعذّر على التطبيق التحقق مما يستخدم مجلداتها",
+  "taskLetGoLine": "بينما ينتظر فرد طاقمها، {what}.",
+  "taskLetGoLineAnd": "بينما ينتظر فرد طاقمها، {what}؛ {folders}.",
+  "taskLetGoNotEnded": "تعذّر على التطبيق إنهاء ما تركته أوامرها قيد التشغيل: {programs}",
   "taskMoveCrashHeld": "توقّف التطبيق فجأة مرتين أثناء دورها، لذا يختار نائب القبطان كيف تستمر.",
   "taskMoveWithFirstmate": "إنها مع نائب القبطان.",
   "taskNextMoveCrewStopped": "أوقفها فرد الطاقم قبل {ago} ونقلها إلى المهام المؤجلة: {why}. تنتظر: {until}، ولا يعود شيء إلى المراجعة حتى تبدأ.",

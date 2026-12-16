@@ -66,6 +66,7 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
 - A provider error Pi retries inside the same prompt is not a `turn_failed` until that retry fails or is cancelled (`holdingRecoverableAttempt`, `src/core/pi/failedTurns.ts`).
   A retry that succeeds is a clean turn: its report is kept, and the guidance is acknowledged.
   Each attempt's measured usage is recorded either way; only the provisional failure and its closing text are withheld.
+  An attempt Pi's OpenAI-compatible adapter failed as "Provider finish_reason: <reason>", any reason but `content_filter`, names no cause, so its message keeps the last four raw chunks of its stream as a `provider_finish_reason` diagnostic, each reply text replaced by its length, which Pi saves with it in the session file (`finishReasonRecord.ts`, `src/core/pi/requestObserver.ts`).
 - The provider answering on a lane - any clean turn - ends its outage (`InboxStore.endOutage`): every row still backing off is due at once.
 - Attempts still count what the ladder was built for: a steer or a resume that throws, and a sign-in failure (which also raises the sign-in card, once).
   A sign-in the provider refuses as a turn starts, thrown instead of reported, is the same failed turn: the task stays open and idle with its working copy, and the sign-in card names it by its key and title.

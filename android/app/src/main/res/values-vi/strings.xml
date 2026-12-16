@@ -2216,6 +2216,7 @@
     <string name="feedNoChecksRecorded">Dự án %1$s · không chạy các kiểm tra cho pull request, như thủy thủ của %2$s đã ghi nhận. Các thay đổi của dự án sẽ được gộp mà không chờ kiểm tra.</string>
     <string name="feedNoted">Đã ghi nhận: %1$s</string>
     <string name="feedPersonalized">Thuyền phó · đã cá nhân hóa: %1$s</string>
+    <string name="feedPictureReaderWait">\"%1$s\" đang chờ một mô hình đọc được ảnh.</string>
     <string name="feedProblem">Sự cố: %1$s</string>
     <string name="feedProgramParts">%1$s/%3$s phần xong · %2$s</string>
     <string name="feedProgramPartsStopped">%1$s/%4$s phần xong · %2$s đã dừng · %3$s</string>

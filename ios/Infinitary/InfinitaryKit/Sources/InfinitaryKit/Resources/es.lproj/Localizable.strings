@@ -1970,6 +1970,7 @@
 "feedNoChecksRecorded" = "Proyecto %1$@ · no ejecuta comprobaciones en las solicitudes de incorporación de cambios, según encontró el tripulante de %2$@. Sus cambios se fusionan sin esperar comprobaciones.";
 "feedNoted" = "Anotado: %1$@";
 "feedPersonalized" = "Primer oficial · personalizó: %1$@";
+"feedPictureReaderWait" = "«%1$@» espera un modelo que lea imágenes.";
 "feedProblem" = "Problema: %1$@";
 "feedProgramParts" = "%1$@/%3$@ partes hechas · %2$@";
 "feedProgramPartsStopped" = "%1$@/%4$@ partes hechas · detenidas: %2$@ · %3$@";

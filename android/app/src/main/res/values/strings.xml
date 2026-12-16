@@ -2297,6 +2297,7 @@
     <string name="feedNoChecksRecorded">Project %1$s · runs no pull request checks, as the crewmate of %2$s found. Its changes merge without waiting for checks.</string>
     <string name="feedNoted">Noted: %1$s</string>
     <string name="feedPersonalized">First mate · personalized: %1$s</string>
+    <string name="feedPictureReaderWait">\"%1$s\" waits for a picture-reading model.</string>
     <string name="feedProblem">Problem: %1$s</string>
     <string name="feedProgramParts">%1$s/%3$s parts done · %2$s</string>
     <string name="feedProgramPartsStopped">%1$s/%4$s parts done · %2$s stopped · %3$s</string>

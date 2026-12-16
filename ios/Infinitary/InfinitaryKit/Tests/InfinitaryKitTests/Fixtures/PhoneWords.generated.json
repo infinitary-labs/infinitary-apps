@@ -2080,6 +2080,7 @@
   {"said":{"m":"feedNoChecksRecorded","a":{"name":"‹name›","task":"‹task›"}},"words":"Project ‹name› · runs no pull request checks, as the crewmate of ‹task› found. Its changes merge without waiting for checks."},
   {"said":{"m":"feedNoted","a":{"text":"‹text›"}},"words":"Noted: ‹text›"},
   {"said":{"m":"feedPersonalized","a":{"text":"‹text›"}},"words":"First mate · personalized: ‹text›"},
+  {"said":{"m":"feedPictureReaderWait","a":{"title":"‹title›"}},"words":"\"‹title›\" waits for a picture-reading model."},
   {"said":{"m":"feedProblem","a":{"problem":"‹problem›"}},"words":"Problem: ‹problem›"},
   {"said":{"m":"feedProgramParts","a":{"done":"‹done›","title":"‹title›","total":"‹total›"}},"words":"‹done›/‹total› parts done · ‹title›"},
   {"said":{"m":"feedProgramPartsStopped","a":{"done":"‹done›","stopped":"‹stopped›","title":"‹title›","total":"‹total›"}},"words":"‹done›/‹total› parts done · ‹stopped› stopped · ‹title›"},

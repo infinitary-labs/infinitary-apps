@@ -123,6 +123,7 @@
   "feedNoChecksRecorded": "Project {name} · runs no pull request checks, as the crewmate of {task} found. Its changes merge without waiting for checks.",
   "feedNoted": "Noted: {text}",
   "feedPersonalized": "First mate · personalized: {text}",
+  "feedPictureReaderWait": "\"{title}\" waits for a picture-reading model.",
   "feedProblem": "Problem: {problem}",
   "feedProgramParts": "{done}/{total} parts done · {title}",
   "feedProgramPartsStopped": "{done}/{total} parts done · {stopped} stopped · {title}",

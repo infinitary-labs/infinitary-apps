@@ -2216,6 +2216,7 @@
     <string name="feedNoChecksRecorded">プロジェクト %1$s · %2$sの乗組員が確認したとおり、プルリクエストのチェックを実行しません。変更はチェックを待たずにマージされます。</string>
     <string name="feedNoted">メモ：%1$s</string>
     <string name="feedPersonalized">一等航海士 · パーソナライズ：%1$s</string>
+    <string name="feedPictureReaderWait">「%1$s」は画像を読めるモデルを待っています。</string>
     <string name="feedProblem">問題：%1$s</string>
     <string name="feedProgramParts">%1$s/%3$s パート完了 · %2$s</string>
     <string name="feedProgramPartsStopped">%1$s/%4$s パート完了 · %2$s件停止 · %3$s</string>

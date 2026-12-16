@@ -120,6 +120,7 @@
   "feedNoChecksRecorded": "项目 {name} · 不运行拉取请求检查，这是 {task} 的船员发现的。它的改动不等检查就会合并。",
   "feedNoted": "已记下：{text}",
   "feedPersonalized": "大副 · 已个性化：{text}",
+  "feedPictureReaderWait": "“{title}”正在等待能读取图片的模型。",
   "feedProblem": "问题：{problem}",
   "feedProgramParts": "已完成 {done}/{total} 个部分 · {title}",
   "feedProgramPartsStopped": "已完成 {done}/{total} 个部分 · {stopped} 个已停止 · {title}",

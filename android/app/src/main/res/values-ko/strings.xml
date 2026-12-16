@@ -2216,6 +2216,7 @@
     <string name="feedNoChecksRecorded">프로젝트 %1$s · %2$s의 선원이 확인한 대로 끌어오기 요청 검사를 실행하지 않아요. 변경은 검사를 기다리지 않고 병합돼요.</string>
     <string name="feedNoted">기록함: %1$s</string>
     <string name="feedPersonalized">일등항해사 · 맞춤 설정: %1$s</string>
+    <string name="feedPictureReaderWait">\"%1$s\" 작업이 이미지를 읽을 수 있는 모델을 기다리고 있습니다.</string>
     <string name="feedProblem">문제: %1$s</string>
     <string name="feedProgramParts">%1$s/%3$s개 부분 완료 · %2$s</string>
     <string name="feedProgramPartsStopped">%1$s/%4$s개 부분 완료 · %2$s개 중지 · %3$s</string>

@@ -2378,6 +2378,7 @@
     <string name="feedNoChecksRecorded">Proyecto %1$s · no ejecuta comprobaciones en las solicitudes de incorporación de cambios, según encontró el tripulante de %2$s. Sus cambios se fusionan sin esperar comprobaciones.</string>
     <string name="feedNoted">Anotado: %1$s</string>
     <string name="feedPersonalized">Primer oficial · personalizó: %1$s</string>
+    <string name="feedPictureReaderWait">«%1$s» espera un modelo que lea imágenes.</string>
     <string name="feedProblem">Problema: %1$s</string>
     <string name="feedProgramParts">%1$s/%3$s partes hechas · %2$s</string>
     <string name="feedProgramPartsStopped">%1$s/%4$s partes hechas · detenidas: %2$s · %3$s</string>

@@ -2216,6 +2216,7 @@
     <string name="feedNoChecksRecorded">專案 %1$s · 不執行 pull request 檢查，這是 %2$s 的船員發現的。它的變更不等檢查就會合併。</string>
     <string name="feedNoted">已記下：%1$s</string>
     <string name="feedPersonalized">大副 · 已個人化：%1$s</string>
+    <string name="feedPictureReaderWait">「%1$s」正在等待能讀取圖片的模型。</string>
     <string name="feedProblem">問題：%1$s</string>
     <string name="feedProgramParts">已完成 %1$s/%3$s 個部分 · %2$s</string>
     <string name="feedProgramPartsStopped">已完成 %1$s/%4$s 個部分 · %2$s 個已停止 · %3$s</string>

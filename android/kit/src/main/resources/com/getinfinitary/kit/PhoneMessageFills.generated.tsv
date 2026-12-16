@@ -2050,6 +2050,7 @@ feedNoChecksEnded	change,check,name
 feedNoChecksRecorded	name,task	
 feedNoted	text	
 feedPersonalized	text	
+feedPictureReaderWait	title	
 feedProblem	problem	
 feedProgramParts	done,title,total	
 feedProgramPartsStopped	done,stopped,title,total	

@@ -126,6 +126,7 @@
   "feedNoChecksRecorded": "Projeto {name} · não roda verificações nas solicitações de pull, como o tripulante de {task} constatou. Suas alterações são mescladas sem esperar verificações.",
   "feedNoted": "Anotado: {text}",
   "feedPersonalized": "Imediato · personalizou: {text}",
+  "feedPictureReaderWait": "\"{title}\" está esperando um modelo que leia imagens.",
   "feedProblem": "Problema: {problem}",
   "feedProgramParts": "{done}/{total} partes concluídas · {title}",
   "feedProgramPartsStopped": "{done}/{total} partes concluídas · {stopped} paradas · {title}",

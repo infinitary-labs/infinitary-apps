@@ -370,8 +370,9 @@ describe("CrewSupervisor: the captain's pictures ride the crewmate's brief", () 
   });
 
   // A pictured task whose level holds only models that read text only
-  // started a level lower, or waited, saying that level's allowance was spent.
-  it("says no model at a pictured task's level reads its pictures when it starts lower or waits", async () => {
+  // used to start a level lower; it waits for a picture reader instead, and
+  // a task asking for less steps up to one.
+  it("holds a pictured task at its level for a picture reader, and steps a lower ask up to one", async () => {
     vi.useRealTimers();
     const textOnly = { provider: "openrouter", id: "deepseek/deepseek-v4-pro" };
     const readsPictures = { provider: "openrouter", id: "google/gemini-3.5-flash" };
@@ -390,17 +391,31 @@ describe("CrewSupervisor: the captain's pictures ride the crewmate's brief", () 
         }),
     });
 
-    await supervisor.intake.commission({
+    const hard = await supervisor.intake.commission({
       title: "Fix the dialog",
       intent: intentOf("fix the dialog in this picture"),
       attachments: keepImages(randomUUID(), [{ ...pngImage, name: "dialog.png" }]),
       shape: { intelligence: "high" },
     });
-    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
-    expect(sessionSpecs[0]?.model).toEqual(readsPictures);
+    await hard.started;
+    expect(crewmate.promptCalls).toHaveLength(0);
+    expect(tasks.get(hard.taskId)).toMatchObject({
+      status: "open",
+      gate: { kind: "quota-reset", ref: "bucket:high", cause: "pictures" },
+    });
     expect(events.map((event) => ("text" in event ? event.text : ""))).toContain(
-      '"Fix the dialog" is a hard task on a model for normal tasks. None of your models for hard tasks can read the pictures it carries.',
+      '"Fix the dialog" waits for a picture-reading model.',
     );
+    await vi.waitFor(() =>
+      expect(ops.find((line) => line.includes(`task ${hard.taskId}`))).toContain(
+        "or you start it lower on purpose",
+      ),
+    );
+    const held = recordOf(tasks).detail(hard.taskId);
+    expect(held.hold).toEqual(taskHoldWords({ kind: "level", level: "high", cause: "pictures" }));
+    expect(held.hold?.text).toContain("None of your");
+    expect(held.queueWait?.line).toContain("that reads pictures");
+    expect(sessionSpecs).toHaveLength(0);
 
     // Premium is the captain's ask, so a lower level waits for the first mate.
     const premium = await supervisor.intake.commission({
@@ -410,7 +425,7 @@ describe("CrewSupervisor: the captain's pictures ride the crewmate's brief", () 
       shape: { premium_ask: true },
     });
     await premium.started;
-    expect(crewmate.promptCalls).toHaveLength(1);
+    expect(crewmate.promptCalls).toHaveLength(0);
     expect(tasks.get(premium.taskId)).toMatchObject({
       status: "open",
       gate: { kind: "quota-reset", ref: "bucket:premium", cause: "pictures" },
@@ -432,6 +447,43 @@ describe("CrewSupervisor: the captain's pictures ride the crewmate's brief", () 
         .concat(record.waits?.map((wait) => wait.label))
         .join(" "),
     ).not.toContain("allowance");
+  });
+
+  it("steps a pictured task up a level to a picture reader, never down", async () => {
+    vi.useRealTimers();
+    const textOnly = { provider: "openrouter", id: "deepseek/deepseek-v4-pro" };
+    const reader = { provider: "openrouter", id: "google/gemini-3.5-flash" };
+    const lowReader = { provider: "openrouter", id: "google/gemini-3.5-lite" };
+    const defs = new Map([
+      [textOnly.id, { reasoning: true, input: ["text"], contextWindow: 1_048_576 }],
+      [reader.id, { reasoning: true, input: ["text", "image"], contextWindow: 1_048_576 }],
+      [lowReader.id, { reasoning: true, input: ["text", "image"], contextWindow: 1_048_576 }],
+    ]);
+    const slots = (model: { id: string }) =>
+      model.id === textOnly.id
+        ? (["medium"] as const)
+        : model.id === reader.id
+          ? (["high"] as const)
+          : (["low"] as const);
+    const crewmate = fakeCrewmate();
+    const { supervisor, sessionSpecs, events } = setup(crewmate, {
+      realRouter: (db) =>
+        catalogLessRouter(db, [textOnly, reader, lowReader], {
+          capabilityFor: (ref) => defs.get(ref.id),
+          slotsFor: slots,
+        }),
+    });
+    await supervisor.intake.commission({
+      title: "Fix the dialog",
+      intent: intentOf("fix the dialog in this picture"),
+      attachments: keepImages(randomUUID(), [{ ...pngImage, name: "dialog.png" }]),
+      shape: { intelligence: "medium" },
+    });
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    expect(sessionSpecs[0]?.model).toEqual(reader);
+    expect(events.map((event) => ("text" in event ? event.text : ""))).not.toContain(
+      '"Fix the dialog" waits for a picture-reading model.',
+    );
   });
 
   // A model at the level that reads pictures but has spent its allowance

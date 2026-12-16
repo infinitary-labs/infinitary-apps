@@ -2216,6 +2216,7 @@
     <string name="feedNoChecksRecorded">项目 %1$s · 不运行拉取请求检查，这是 %2$s 的船员发现的。它的改动不等检查就会合并。</string>
     <string name="feedNoted">已记下：%1$s</string>
     <string name="feedPersonalized">大副 · 已个性化：%1$s</string>
+    <string name="feedPictureReaderWait">“%1$s”正在等待能读取图片的模型。</string>
     <string name="feedProblem">问题：%1$s</string>
     <string name="feedProgramParts">已完成 %1$s/%3$s 个部分 · %2$s</string>
     <string name="feedProgramPartsStopped">已完成 %1$s/%4$s 个部分 · %2$s 个已停止 · %3$s</string>

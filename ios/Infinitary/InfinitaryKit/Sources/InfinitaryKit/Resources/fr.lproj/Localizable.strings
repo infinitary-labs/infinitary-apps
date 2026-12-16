@@ -1970,6 +1970,7 @@
 "feedNoChecksRecorded" = "Projet %1$@ · n’exécute aucune vérification de demande de tirage, comme l’a constaté l’équipier de %2$@. Ses modifications sont fusionnées sans attendre de vérifications.";
 "feedNoted" = "Noté : %1$@";
 "feedPersonalized" = "Second · personnalisé : %1$@";
+"feedPictureReaderWait" = "« %1$@ » attend un modèle qui lit les images.";
 "feedProblem" = "Problème : %1$@";
 "feedProgramParts" = "%1$@/%3$@ parties terminées · %2$@";
 "feedProgramPartsStopped" = "%1$@/%4$@ parties terminées · %2$@ arrêtées · %3$@";

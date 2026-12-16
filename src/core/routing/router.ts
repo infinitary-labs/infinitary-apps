@@ -52,9 +52,8 @@ export type RouteResult = {
    */
   withheld?: { provider: string; reason: string; place?: string };
   /**
-   * Set beside a downgrade, or a level nothing could serve, when the turn
-   * carries pictures and every model placed at the level asked for reads
-   * text only, whatever its allowance (`RoutingDecision.picturesUnread`), and
+   * Set beside a level nothing could serve, when the turn carries pictures
+   * and every model placed at the level asked for or above it reads text only, whatever its allowance (`RoutingDecision.picturesUnread`), and
    * no withheld account explains it: the feed and the hold say that instead
    * of blaming an allowance.
    */
@@ -930,15 +929,20 @@ function creditsAtLevel(
   return { creditsAt: [choice.provider], ...(pool?.deviceId ? { spentOn: pool.deviceId } : {}) };
 }
 
-/** Premium asks and escalation keep the supervisor's existing never-downward gate. */
+/**
+ * Premium asks and escalation keep the supervisor's existing never-downward
+ * gate, and so does any task whose pictures no model at its level or above
+ * reads: it waits for one rather than starting where they fail.
+ */
 export function requiresReasoningWait(
   shape: WorkShape | null | undefined,
   routed: RouteResult,
 ): boolean {
   return Boolean(
-    (shape?.premium_ask || shape?.escalation) &&
+    ((shape?.premium_ask || shape?.escalation) &&
       (routed.unserveable ||
-        (routed.servedBucket && isDowngrade(routed.bucket, routed.servedBucket))),
+        (routed.servedBucket && isDowngrade(routed.bucket, routed.servedBucket)))) ||
+      (routed.picturesUnread && routed.unserveable),
   );
 }
 

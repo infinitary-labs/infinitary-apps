@@ -557,8 +557,10 @@ export const START_WORDS: KindWords<StartFacts> = {
     const wait = facts.empty
       ? `no model is placed at ${facts.requested}, so no quota reset will start it; it waits until one is placed at ${facts.requested} in Settings → Intelligence → Models`
       : facts.pictures
-        ? `none there reads the pictures it carries, so no quota reset will start it; it waits until a model that reads pictures is placed at ${facts.requested} in Settings → Intelligence → Models`
+        ? `none there reads the pictures it carries, so no quota reset will start it; it waits until a model that reads pictures is placed at ${facts.requested} in Settings → Intelligence → Models, or you start it lower on purpose`
         : `none has quota right now; it waits on the ${facts.requested} quota reset`;
+    if (facts.pictures && !facts.empty)
+      return `[fm-op] task ${facts.task.id} "${facts.task.title}" needs a ${facts.requested} model and ${wait}.`;
     return `[fm-op] task ${facts.task.id} "${facts.task.title}" needs a ${facts.requested} model and ${wait} unless you say otherwise, and ${facts.served ? `a ${facts.served} model` : "the default model"} could serve it now.`;
   },
   "system-wait": (facts) => {

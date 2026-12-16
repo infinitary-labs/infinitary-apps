@@ -2056,6 +2056,7 @@ public enum PhoneMessages {
     public static func `feedNoChecksRecorded`(`name`: String, `task`: String) -> String { PhoneWords.format("feedNoChecksRecorded", [`name`, `task`]) }
     public static func `feedNoted`(`text`: String) -> String { PhoneWords.format("feedNoted", [`text`]) }
     public static func `feedPersonalized`(`text`: String) -> String { PhoneWords.format("feedPersonalized", [`text`]) }
+    public static func `feedPictureReaderWait`(`title`: String) -> String { PhoneWords.format("feedPictureReaderWait", [`title`]) }
     public static func `feedProblem`(`problem`: String) -> String { PhoneWords.format("feedProblem", [`problem`]) }
     public static func `feedProgramParts`(`done`: String, `title`: String, `total`: String) -> String { PhoneWords.format("feedProgramParts", [`done`, `title`, `total`]) }
     public static func `feedProgramPartsStopped`(`done`: String, `stopped`: String, `title`: String, `total`: String) -> String { PhoneWords.format("feedProgramPartsStopped", [`done`, `stopped`, `title`, `total`]) }
@@ -9722,6 +9723,7 @@ extension PhoneWords {
         "feedNoChecksRecorded": ["name", "task"],
         "feedNoted": ["text"],
         "feedPersonalized": ["text"],
+        "feedPictureReaderWait": ["title"],
         "feedProblem": ["problem"],
         "feedProgramParts": ["done", "title", "total"],
         "feedProgramPartsStopped": ["done", "stopped", "title", "total"],

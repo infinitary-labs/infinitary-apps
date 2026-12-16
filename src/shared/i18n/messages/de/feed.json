@@ -123,6 +123,7 @@
   "feedNoChecksRecorded": "Projekt {name} · führt keine Überprüfungen für Pull Requests aus, wie das Crewmitglied von {task} feststellte. Seine Änderungen werden ohne Warten auf Überprüfungen zusammengeführt.",
   "feedNoted": "Notiert: {text}",
   "feedPersonalized": "Erster Offizier · personalisiert: {text}",
+  "feedPictureReaderWait": "„{title}“ wartet auf ein Modell, das Bilder lesen kann.",
   "feedProblem": "Problem: {problem}",
   "feedProgramParts": "{done}/{total} Teile erledigt · {title}",
   "feedProgramPartsStopped": "{done}/{total} Teile erledigt · {stopped} gestoppt · {title}",

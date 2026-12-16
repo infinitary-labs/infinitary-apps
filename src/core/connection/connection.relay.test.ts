@@ -440,6 +440,26 @@ describe("the relay under the remote access policy (docs/relay.md)", () => {
     expect(relayed.destroyed).toBe(true);
   });
 
+  it("tells Settings at once when a computer's newest request came through the relay", async () => {
+    const through = await relay();
+    const at = await home({ relayWaits: WAITS });
+    at.pairing.relay.set(through.at);
+    const user = await at.join("work", "Builder");
+    await until(() => at.pairing.addresses().relay?.state === "ready");
+    const here = await connectClient(user, { as: "work" });
+    await here.close();
+    const listed = () => at.pairing.list().find((entry) => entry.id === user.deviceId);
+    expect(listed()?.throughRelay).toBeFalsy();
+
+    // Asking for Firstmate alone, with no connection after it, changes what the list says.
+    const told: (boolean | undefined)[] = [];
+    const off = at.pairing.subscribe(() => told.push(listed()?.throughRelay));
+    const asking = await pinnedSocket({ relay: through.at }, user.homeKey, user, { relay: null });
+    await postStatus(asking, user.at, FETCH_APP_PATH, {});
+    off();
+    expect(told).toContain(true);
+  });
+
   it("counts a device that came through the relay as reached from another network", async () => {
     const through = await relay();
     const { policy, allow } = await policyAt();

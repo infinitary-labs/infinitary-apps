@@ -1,9 +1,7 @@
-import { execFile } from "node:child_process";
+import { spawn } from "node:child_process";
 import { readdir, readlink } from "node:fs/promises";
-import { promisify } from "node:util";
+import { StringDecoder } from "node:string_decoder";
 import { hostEnv } from "../hostEnv";
-
-const exec = promisify(execFile);
 
 /**
  * What programs hold open, as the system lists it: lsof on a Mac, /proc on
@@ -16,32 +14,87 @@ const exec = promisify(execFile);
  * What lsof lists for `select`, in numbers rather than names, or null when
  * it could not list. lsof exits 1 when some listing failed, with what it
  * could read on stdout, which is kept; a reading stopped at its time limit
- * is cut short, so it is null.
+ * or past `maxBuffer` is cut short, so it is null.
+ *
+ * `keep`, for a listing in `-F0` fields, where a newline ends each process's
+ * and each file's set of fields, passes on only the sets it accepts, as they
+ * arrive: `maxBuffer` then bounds what the caller reads, never the sets it
+ * discards.
  */
 export async function readLsof(
   select: readonly string[],
-  options: { timeoutMs: number; maxBuffer?: number; requireComplete?: boolean },
+  options: {
+    timeoutMs: number;
+    maxBuffer: number;
+    requireComplete?: boolean;
+    keep?: (set: string) => boolean;
+  },
 ): Promise<string | null> {
-  try {
+  const { timeoutMs, maxBuffer, requireComplete, keep } = options;
+  return new Promise((resolve) => {
     // `-b` keeps lsof off the kernel calls that can block on a stuck mount,
     // which once held a whole reading past its time limit.
-    const { stdout } = await exec("/usr/sbin/lsof", ["-b", "-n", "-P", "-w", ...select], {
+    const child = spawn("/usr/sbin/lsof", ["-b", "-n", "-P", "-w", ...select], {
       env: hostEnv({ LC_ALL: "C" }),
-      encoding: "utf8",
-      timeout: options.timeoutMs,
-      ...(options.maxBuffer ? { maxBuffer: options.maxBuffer } : {}),
+      stdio: ["ignore", "pipe", "ignore"],
     });
-    return stdout;
-  } catch (caught) {
-    const failed = caught as { stdout?: unknown; code?: unknown; killed?: boolean };
-    return !options.requireComplete &&
-      failed.code === 1 &&
-      failed.killed !== true &&
-      typeof failed.stdout === "string" &&
-      failed.stdout.length > 0
-      ? failed.stdout
-      : null;
-  }
+    const decoder = new StringDecoder("utf8");
+    const kept: string[] = [];
+    let keptBytes = 0;
+    let unfinished = "";
+    let cut = false;
+    const stop = () => {
+      cut = true;
+      child.kill();
+    };
+    const add = (text: string) => {
+      keptBytes += Buffer.byteLength(text);
+      if (keptBytes > maxBuffer) stop();
+      else kept.push(text);
+    };
+    const take = (text: string, last: boolean) => {
+      if (!keep) {
+        add(text);
+        return;
+      }
+      unfinished += text;
+      let start = 0;
+      let end = unfinished.indexOf("\n");
+      while (end !== -1 && !cut) {
+        const set = unfinished.slice(start, end + 1);
+        if (keep(set)) add(set);
+        start = end + 1;
+        end = unfinished.indexOf("\n", start);
+      }
+      unfinished = unfinished.slice(start);
+      if (cut) return;
+      if (last) {
+        if (unfinished && keep(unfinished)) add(unfinished);
+      } else if (unfinished.length > maxBuffer) {
+        // The set still arriving is held whole, so it is bounded too.
+        stop();
+      }
+    };
+    const timer = setTimeout(stop, timeoutMs);
+    let settled = false;
+    const settle = (text: string | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(text);
+    };
+    child.stdout.on("data", (chunk: Buffer) => {
+      if (!cut) take(decoder.write(chunk), false);
+    });
+    child.on("error", () => settle(null));
+    child.on("close", (code) => {
+      if (!cut) take(decoder.end(), true);
+      const text = kept.join("");
+      settle(
+        !cut && (code === 0 || (code === 1 && !requireComplete && text.length > 0)) ? text : null,
+      );
+    });
+  });
 }
 
 export async function procPids(): Promise<number[] | null> {

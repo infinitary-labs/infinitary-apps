@@ -206,6 +206,8 @@ describe("the raw ending kept for a reply that finished with an error", () => {
     const message = await observed.runtime.streamSimple(model, context, {}).result();
     await Promise.resolve();
     expect(kept(message)).toEqual([]);
-    expect(observed.requests[0]?.message?.stopReason).toBe("error");
+    expect(
+      (observed.requests[0]?.message as { stopReason?: unknown } | undefined)?.stopReason,
+    ).toBe("error");
   });
 });

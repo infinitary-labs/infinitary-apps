@@ -6,8 +6,8 @@ source:
     "d14ffdb898f6a1da"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "b04272ea2607adcb"
-  "#google-gmail-calendar-drive-docs-and-sheets":
-    "c18e5e1e9d926033"
+  "#google-gmail-calendar-drive-docs-sheets-and-chat":
+    "239db4068728f54c"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -88,10 +88,10 @@ description: ربط GitHub وGitLab وBitbucket وGoogle وخوادم MCP كي �
 
 يؤدي تسجيل الخروج من GitHub إلى إيقاف الاستنساخ الخاص وطلبات السحب حتى تسجّل الدخول مجددًا.
 
-## Google: Gmail وCalendar وDrive وDocs وSheets {#google-gmail-calendar-drive-docs-and-sheets}
+## Google: Gmail وCalendar وDrive وDocs وSheets وChat {#google-gmail-calendar-drive-docs-sheets-and-chat}
 
-Google تسجيل دخول واحد لكل من Gmail وCalendar وDrive وDocs وSheets.
-يصل Infinitary إليها عبر خوادم Gmail وCalendar وDrive وDocs وSheets التي تتيحها Google لوكلاء الذكاء الاصطناعي، باتصال Google خاص بك: عميل تنشئه في مشروعك الخاص على Google Cloud، في الوضع الشخصي من Google.
+Google تسجيل دخول واحد لكل من Gmail وCalendar وDrive وDocs وSheets وChat.
+يصل Infinitary إليها عبر خوادم Gmail وCalendar وDrive وDocs وSheets وChat التي تتيحها Google لوكلاء الذكاء الاصطناعي، باتصال Google خاص بك: عميل تنشئه في مشروعك الخاص على Google Cloud، في الوضع الشخصي من Google.
 لا تراجعه Google، ولا تعرض تحذيرًا، ولا تُنهي تسجيل دخوله بعد 7 أيام.
 
 1. اضغط **Google**، فيُفتح **أعدّ اتصال Google الخاص بك**.
@@ -116,6 +116,7 @@ Google تسجيل دخول واحد لكل من Gmail وCalendar وDrive وDocs 
 تُعدّه مرة واحدة: بعد ذلك يبدأ تسجيل الدخول إلى Google من الإشعار.
 إذا تركت إذنًا من أذونات Gmail أو Calendar دون تحديد، فلا يحتفظ Infinitary بشيء ويمكنك تسجيل الدخول مجددًا.
 إذا تركت Drive وحده دون تحديد، فسيتصل Gmail وCalendar مع ذلك، ويذكر صف Google **لم تُضَف Drive والمستندات وجداول البيانات**.
+إذا تركت Chat وحده دون تحديد، فسيتصل Gmail وCalendar مع ذلك، ويذكر صف Google **لم تتم إضافة Google Chat**.
 لإضافته، اضغط **تسجيل الدخول مجددًا** في الصف، واضغط Select all في صفحة Google.
 في كل مرة تسجّل فيها الدخول إلى Google، يظهر الإشعار أولًا.
 
@@ -146,14 +147,15 @@ Google تسجيل دخول واحد لكل من Gmail وCalendar وDrive وDocs 
 وفي Docs يستطيعون إنشاء مستند من نص فيه عناوين وقوائم وخط عريض وروابط، وإضافة نص في نهاية مستند، واستبدال كلمات فيه.
 وفي Sheets يستطيعون قراءة علامات تبويب جدول أو خلاياه، وإنشاء جدول بعلامات تبويبه وصفوفه الأولى، وتعيين الخلايا، وإضافة صفوف بعد آخر صف مملوء.
 لا يوجد إجراء يحذف ملفًا أو ينقله أو يشاركه.
+وفي Chat يستطيعون البحث في المساحات والرسائل المباشرة، وسرد أعضاء المساحة، وعرض الرسائل والبحث فيها، وتحديد المحادثات أو سلاسل الرسائل كمقروءة، وإرسال الرسائل.
 
 تسألك Google بنفسها قبل أن يقرأ نائب القبطان أو الطاقم ما يملكه الآخرون أو يرونه أو يغيّروه، مثل بريد من مرسل خارجي، أو مستند مشترك، أو حدث فيه ضيوف.
 لذلك تبدأ إجراءات القراءة والتغيير في Google على **يسأل Google**: لا يسأل Infinitary، وسؤال Google هو السؤال الوحيد.
 وعندها تمضي التصنيفات والمسودات والتغييرات على أحداثك ومستنداتك وجداولك الخاصة دون سؤال.
-أما إرسال رسالة فما زال يبدأ على **يسألك**، فيسأل Infinitary قبل كل إرسال.
+أما إرسال رسالة في Gmail أو Google Chat فما زال يبدأ على **يسألك**، فيسأل Infinitary قبل كل إرسال؛ وبالنسبة إلى Google Chat، يشمل **السماح لهذه المهمة** و**السماح دائمًا هنا** مساحة واحدة فقط.
 اضبط أي إجراء على **يسألك** ليسأل Infinitary قبله أيضًا؛ وعندها يشمل **السماح لهذه المهمة** مستندًا واحدًا أو جدولًا واحدًا.
 
-حين تسأل Google، يعرض Infinitary السؤال على بطاقة تذكر Gmail أو التقويم أو Drive أو Docs أو Sheets بوصفه السائل، مع السبب الذي ذكره نائب القبطان أو فرد الطاقم، وكل خيار من خيارات Google زرٌّ مستقل بكلمات Google نفسها.
+حين تسأل Google، يعرض Infinitary السؤال على بطاقة تذكر Gmail أو التقويم أو Drive أو Docs أو Sheets أو Chat بوصفه السائل، مع السبب الذي ذكره نائب القبطان أو فرد الطاقم، وكل خيار من خيارات Google زرٌّ مستقل بكلمات Google نفسها.
 لا يُشغَّل شيء حتى تضغط أحدها، واختيارك يجيب عن ذلك الاستدعاء وحده.
 تحتفظ Google، لا Infinitary، بأي خيار للسماح دائمًا: وبعده لا يسأل شيء قبل إجراء على **يسأل Google**.
 

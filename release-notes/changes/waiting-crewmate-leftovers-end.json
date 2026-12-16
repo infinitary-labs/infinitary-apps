@@ -9,7 +9,7 @@
       "picture": {
         "dark": "waiting-crewmate-leftovers-end-dark.webp",
         "light": "waiting-crewmate-leftovers-end-light.webp",
-        "alt": "An idle task's Activity whose newest line reads Leftovers while it waits: postgres (48211) ended; node (48230) ended; vim (51007) still runs in its folders."
+        "alt": "An idle task's Activity whose newest line reads While its crewmate waits, the app ended what its commands left running: postgres (48211), node (48230); its folders are still in use by vim (51007)."
       },
       "provenance": { "origin": "change" }
     }

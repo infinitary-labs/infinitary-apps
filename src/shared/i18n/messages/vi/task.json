@@ -141,6 +141,13 @@
     "plural": "count",
     "other": "{count} mục mà thủy thủ để lại, {size}"
   },
+  "taskLetGoEnded": "ứng dụng đã kết thúc những gì các lệnh của tác vụ để lại đang chạy: {programs}",
+  "taskLetGoEndedNotEnded": "ứng dụng đã kết thúc những gì các lệnh của tác vụ để lại đang chạy: {ended}; không thể kết thúc {survived}",
+  "taskLetGoFoldersInUse": "các thư mục của tác vụ vẫn đang được dùng bởi {programs}",
+  "taskLetGoFoldersUnchecked": "ứng dụng không thể kiểm tra những gì đang dùng các thư mục của tác vụ",
+  "taskLetGoLine": "Trong khi thủy thủ của tác vụ chờ, {what}.",
+  "taskLetGoLineAnd": "Trong khi thủy thủ của tác vụ chờ, {what}; {folders}.",
+  "taskLetGoNotEnded": "ứng dụng không thể kết thúc những gì các lệnh của tác vụ để lại đang chạy: {programs}",
   "taskMarkersAdded": "Đã gắn mã đánh dấu cho tác vụ này: {markers}.",
   "taskMarkersRemoved": "Đã gỡ mã đánh dấu khỏi tác vụ này: {markers}.",
   "taskMoveCrashHeld": "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.",

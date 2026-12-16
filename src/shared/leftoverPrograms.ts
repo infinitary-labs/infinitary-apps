@@ -303,31 +303,6 @@ export type LetGoReport = z.infer<typeof letGoReportSchema>;
 /** The timeline event data key a let-go's report rides on. */
 export const LET_GO_DATA_KEY = "letGoLeftovers";
 
-export function letGoReportsAnything(report: LetGoReport): boolean {
-  return (
-    report.programs.length > 0 || report.stillRunning.length > 0 || report.holders === "unreadable"
-  );
-}
-
-/** A let-go's report is news when a program it ended survived or another still holds the folders. */
-export function letGoIsNews(report: LetGoReport): boolean {
-  return (
-    report.stillRunning.length > 0 ||
-    report.programs.some((program) => program.outcome === "survived")
-  );
-}
-
-/** The one timeline line a let-go writes: each program it ended, and each it found still running. */
-export function letGoLine(report: LetGoReport): string {
-  const parts = report.programs.map(
-    (program) => `${program.name || "a program"} (${program.pid}) ${PROGRAM_WORDS[program.outcome]}`,
-  );
-  for (const holder of report.stillRunning)
-    parts.push(`${holder.name || "a program"} (${holder.pid}) still runs in its folders`);
-  if (report.holders === "unreadable") parts.push("its folders could not be checked for programs");
-  return `Leftovers while it waits: ${parts.join("; ")}.`;
-}
-
 /**
  * What `inf:session:close` carries for a task's leftovers
  * (docs/leftover-programs.md): the task on the same computer that carries

@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { Said } from "@shared/i18n/said";
+import { type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import {
   keepsAtClose,
   LET_GO_DATA_KEY,
@@ -11,9 +11,6 @@ import {
   leftoversKept,
   leftoversLine,
   leftoversLineSaid,
-  letGoIsNews,
-  letGoLine,
-  letGoReportsAnything,
   type ProgramOutcome,
   reportsAnything,
   type StopOutcome,
@@ -471,16 +468,56 @@ export function noteLeftovers(
   });
 }
 
+/** Programs as a let-go's line names them: each by its name and number, or by its number alone. */
+function programsNamed(programs: readonly { pid: number; name: string }[]): string {
+  return programs.map(({ pid, name }) => (name ? `${name} (${pid})` : String(pid))).join(", ");
+}
+
+/**
+ * The one timeline line a let-go writes, saved as a fact (docs/i18n.md,
+ * "Saved facts"): what it ended or could not end, and what else still holds
+ * the task's folders. A program gone before its end request ended by itself
+ * and goes unsaid; a let-go with nothing left to say writes no line.
+ */
+export function letGoLine(report: LetGoReport): { text: string; said: Said } | undefined {
+  const ended = report.programs.filter(({ outcome }) => outcome === "ended" || outcome === "killed");
+  const survived = report.programs.filter(({ outcome }) => outcome === "survived");
+  const what: SaidPart | undefined =
+    ended.length > 0 && survived.length > 0
+      ? saidPart("taskLetGoEndedNotEnded", {
+          ended: programsNamed(ended),
+          survived: programsNamed(survived),
+        })
+      : ended.length > 0
+        ? saidPart("taskLetGoEnded", { programs: programsNamed(ended) })
+        : survived.length > 0
+          ? saidPart("taskLetGoNotEnded", { programs: programsNamed(survived) })
+          : undefined;
+  const folders: SaidPart | undefined =
+    report.holders === "unreadable"
+      ? saidPart("taskLetGoFoldersUnchecked")
+      : report.stillRunning.length > 0
+        ? saidPart("taskLetGoFoldersInUse", { programs: programsNamed(report.stillRunning) })
+        : undefined;
+  if (what && folders) return saidLine(said("taskLetGoLineAnd", { what, folders }));
+  const only = what ?? folders;
+  return only ? saidLine(said("taskLetGoLine", { what: only })) : undefined;
+}
+
+/** A let-go's line is news when a program it tried to end survived or another still holds the folders. */
 export function noteLetGo(
   tasks: Pick<TasksPart, "note">,
   taskId: string,
   report: LetGoReport,
   computerId: string | null = null,
 ): void {
-  if (!letGoReportsAnything(report)) return;
-  tasks.note(taskId, letGoLine(report), {
-    news: letGoIsNews(report),
-    data: { [LET_GO_DATA_KEY]: report, leftoversComputerId: computerId },
+  const line = letGoLine(report);
+  if (!line) return;
+  tasks.note(taskId, line.text, {
+    news:
+      report.stillRunning.length > 0 ||
+      report.programs.some(({ outcome }) => outcome === "survived"),
+    data: { said: line.said, [LET_GO_DATA_KEY]: report, leftoversComputerId: computerId },
   });
 }
 

@@ -158,6 +158,13 @@
     "one": "{count} Element, das sein Crewmitglied hinterlassen hat, {size}",
     "other": "{count} Elemente, die sein Crewmitglied hinterlassen hat, {size}"
   },
+  "taskLetGoEnded": "hat die App beendet, was ihre Befehle laufen ließen: {programs}",
+  "taskLetGoEndedNotEnded": "hat die App beendet, was ihre Befehle laufen ließen: {ended}; {survived} konnte sie nicht beenden",
+  "taskLetGoFoldersInUse": "werden ihre Ordner noch von {programs} verwendet",
+  "taskLetGoFoldersUnchecked": "konnte die App nicht prüfen, was ihre Ordner verwendet",
+  "taskLetGoLine": "Während ihr Crewmitglied wartet, {what}.",
+  "taskLetGoLineAnd": "Während ihr Crewmitglied wartet, {what}; zudem {folders}.",
+  "taskLetGoNotEnded": "konnte die App nicht beenden, was ihre Befehle laufen ließen: {programs}",
   "taskMarkersAdded": "Marker an dieser Aufgabe hinzugefügt: {markers}.",
   "taskMarkersRemoved": "Marker von dieser Aufgabe entfernt: {markers}.",
   "taskMoveCrashHeld": "Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.",

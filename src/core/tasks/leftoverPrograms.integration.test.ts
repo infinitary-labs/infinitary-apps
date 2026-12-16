@@ -965,7 +965,7 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
         holders: "checked",
       });
       expect(line.text).toBe(
-        `Leftovers while it waits: sleep (${leftover}) ended; sleep (${outsider}) still runs in its folders.`,
+        `While its crewmate waits, the app ended what its commands left running: sleep (${leftover}); its folders are still in use by sleep (${outsider}).`,
       );
       expect(await leftIn(command)).toEqual([]);
       expect(await leftIn(other)).toEqual([outsider]);

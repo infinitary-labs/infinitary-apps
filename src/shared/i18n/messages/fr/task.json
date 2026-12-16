@@ -175,6 +175,13 @@
     "many": "{count} éléments laissés par son équipier, {size}",
     "other": "{count} éléments laissés par son équipier, {size}"
   },
+  "taskLetGoEnded": "l’app a arrêté ce que ses commandes ont laissé en cours d’exécution : {programs}",
+  "taskLetGoEndedNotEnded": "l’app a arrêté ce que ses commandes ont laissé en cours d’exécution : {ended} ; elle n’a pas pu arrêter {survived}",
+  "taskLetGoFoldersInUse": "ses dossiers sont encore utilisés par {programs}",
+  "taskLetGoFoldersUnchecked": "l’app n’a pas pu vérifier ce qui utilise ses dossiers",
+  "taskLetGoLine": "Pendant que son équipier attend, {what}.",
+  "taskLetGoLineAnd": "Pendant que son équipier attend, {what} ; {folders}.",
+  "taskLetGoNotEnded": "l’app n’a pas pu arrêter ce que ses commandes ont laissé en cours d’exécution : {programs}",
   "taskMarkersAdded": "Marqueurs ajoutés à cette tâche : {markers}.",
   "taskMarkersRemoved": "Marqueurs retirés de cette tâche : {markers}.",
   "taskMoveCrashHeld": "L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc votre second choisit comment elle continue.",

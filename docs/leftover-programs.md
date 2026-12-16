@@ -138,8 +138,8 @@ When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A wai
    A group number the system gave a new group meanwhile is told apart by its leader's birth (`inCrewShell`), so no program outside the task is signalled, and the app and what it still runs are left alone.
    It ends wherever the program works now, inside the task's folders or not.
 2. The app lists the other programs still holding the task's working copy or temporary folder, with the close's guards, and ends none of them: the task is still open, so one may be a person's terminal or editor, or a program the crewmate keeps for rework.
-3. One timeline line names each program it ended and how, and each other program still holding the folders ("Leftovers while it waits: ..."); its data carries the typed report (`letGoReportSchema`, `src/shared/leftoverPrograms.ts`) under `letGoLeftovers`.
-   A program that survived, or one still holding the folders, makes the line news; a let-go that found nothing writes nothing.
+3. One timeline line names each program it ended or could not end, and each other program still holding the folders ("While its crewmate waits, the app ended what its commands left running: ..."); its data carries the typed report (`letGoReportSchema`, `src/shared/leftoverPrograms.ts`) under `letGoLeftovers`, and the line's saved fact (`said`, `letGoLine`), so it reads in the reader's language (`docs/i18n.md`, "Saved facts").
+   A program that survived, or one still holding the folders, makes the line news; a let-go with nothing to say, or whose programs had all ended by themselves, writes nothing.
 
 On a computer that runs work, the detach order does the same there, and its answer carries the report (`leftovers`, `let-go-leftovers.md`), which the home writes on the task's timeline.
 

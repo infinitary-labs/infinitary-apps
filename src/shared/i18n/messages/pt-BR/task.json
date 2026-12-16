@@ -175,6 +175,13 @@
     "many": "{count} coisas que o tripulante deixou, {size}",
     "other": "{count} coisas que o tripulante deixou, {size}"
   },
+  "taskLetGoEnded": "o app encerrou o que os comandos dela deixaram rodando: {programs}",
+  "taskLetGoEndedNotEnded": "o app encerrou o que os comandos dela deixaram rodando: {ended}; não conseguiu encerrar {survived}",
+  "taskLetGoFoldersInUse": "as pastas dela ainda estão em uso por {programs}",
+  "taskLetGoFoldersUnchecked": "o app não conseguiu verificar o que usa as pastas dela",
+  "taskLetGoLine": "Enquanto o tripulante dela espera, {what}.",
+  "taskLetGoLineAnd": "Enquanto o tripulante dela espera, {what}; {folders}.",
+  "taskLetGoNotEnded": "o app não conseguiu encerrar o que os comandos dela deixaram rodando: {programs}",
   "taskMarkersAdded": "Marcadores adicionados a esta tarefa: {markers}.",
   "taskMarkersRemoved": "Marcadores tirados desta tarefa: {markers}.",
   "taskMoveCrashHeld": "O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.",

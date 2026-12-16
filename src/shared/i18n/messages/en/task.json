@@ -158,6 +158,13 @@
     "one": "{count} thing its crewmate left, {size}",
     "other": "{count} things its crewmate left, {size}"
   },
+  "taskLetGoEnded": "the app ended what its commands left running: {programs}",
+  "taskLetGoEndedNotEnded": "the app ended what its commands left running: {ended}; it could not end {survived}",
+  "taskLetGoFoldersInUse": "its folders are still in use by {programs}",
+  "taskLetGoFoldersUnchecked": "the app could not check what uses its folders",
+  "taskLetGoLine": "While its crewmate waits, {what}.",
+  "taskLetGoLineAnd": "While its crewmate waits, {what}; {folders}.",
+  "taskLetGoNotEnded": "the app could not end what its commands left running: {programs}",
   "taskMarkersAdded": "Markers added to this task: {markers}.",
   "taskMarkersRemoved": "Markers taken off this task: {markers}.",
   "taskMoveCrashHeld": "The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.",

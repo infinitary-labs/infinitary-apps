@@ -1146,7 +1146,8 @@ export class HomeLink {
   tookOver(at: string, homeNumber: number): void {
     if (this.stopped || this.grant.via === "ssh") return;
     this.heardNumber(homeNumber);
-    this.grant = { ...this.grant, at, also: [] };
+    const { relay: _relay, ...grant } = this.grant;
+    this.grant = { ...grant, at, also: [] };
     this.reachedAt = at;
     if (this.open || !this.retryTimer) return;
     clearTimeout(this.retryTimer);

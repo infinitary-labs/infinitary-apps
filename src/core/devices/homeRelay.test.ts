@@ -7,6 +7,8 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { startRelay } from "../connection/relayServer";
 import { dialHome } from "./dial";
 import { HomeLink } from "./homeLink";
+import { writeHomeNumber } from "./homeNumber";
+import { createKeyIdentity, loadOrCreateHomeIdentity } from "./identity";
 import { HOME_RELAY_FILE, JoinedHome } from "./joinedHome";
 
 /**
@@ -84,5 +86,32 @@ describe("a device keeps the relay its home names", () => {
 
     joined.routes("192.0.2.20:7300", [], null);
     expect(joined.read()?.grant.relay).toBeUndefined();
+  });
+
+  it("lets the relay go once the work's home moves to this computer", () => {
+    const home = scratchDir("infinitary-relay-move-");
+    const devices = join(home, "devices");
+    const pin = loadOrCreateHomeIdentity(devices).pin;
+    writeHomeNumber(devices, 3);
+    const own = createKeyIdentity("Paired work computer");
+    const store = new JoinedHome(join(home, "work"));
+    store.join(
+      {
+        kind: "mac",
+        at: "192.0.2.20:47623",
+        deviceId: "mini",
+        homeKey: pin,
+        key: own.key,
+        cert: own.cert,
+        relay: "relay.example.net:7443",
+      },
+      1000,
+    );
+    expect(existsSync(join(home, "work", HOME_RELAY_FILE))).toBe(true);
+
+    store.moveWorkHere({ to: "mini", homeNumber: 3 }, 47623);
+    expect(store.read()?.grant).toMatchObject({ at: "127.0.0.1:47623" });
+    expect(store.read()?.grant.relay).toBeUndefined();
+    expect(existsSync(join(home, "work", HOME_RELAY_FILE))).toBe(false);
   });
 });

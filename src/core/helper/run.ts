@@ -832,7 +832,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         dialHome(
           routesFor(grant)
             ? withWindowKept(grant, joinedHome.read()?.grant)
-            : { ...grant, also: [] },
+            : { ...withoutRelay(grant), also: [] },
           {
             ...homeDialOptions(dataDir, grant, options.now),
             reached,
@@ -1142,7 +1142,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       const [first] = addresses;
       const at = first ? homeDialAddress(first, options.interfaces) : null;
       if (at) {
-        dialing = { ...dialing, at, also: [] };
+        dialing = { ...withoutRelay(dialing), at, also: [] };
         link.tookOver(at, homeNumber);
       }
       try {
@@ -1336,4 +1336,10 @@ export function withWindowKept(grant: DeviceGrant, kept: DeviceGrant | undefined
   const more = [kept.at, ...(kept.also ?? [])].filter((at) => !known.has(at));
   if (more.length === 0) return grant;
   return { ...grant, also: [...more, ...(grant.also ?? [])].slice(0, PAIRING_LINK_ALSO_MAX) };
+}
+
+/** A grant to a home on this computer, which no relay reaches. */
+function withoutRelay(grant: DeviceGrant): DeviceGrant {
+  const { relay: _relay, ...rest } = grant;
+  return rest;
 }

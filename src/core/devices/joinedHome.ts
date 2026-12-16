@@ -423,7 +423,8 @@ export class JoinedHome {
     const joined = this.read();
     if (!joined || move.to !== joined.grant.deviceId || joined.grant.homeKey !== ownHomePin(home))
       return null;
-    const { via: _via, also: _also, ...kept } = joined.grant;
+    // The home is this computer now: no other address, and no relay, reaches it.
+    const { via: _via, also: _also, relay: _relay, ...kept } = joined.grant;
     const grant = { ...kept, at: `${LOOPBACK_ADDRESS}:${port}` };
     this.writeHome({ ...joined, grant });
     return grant;

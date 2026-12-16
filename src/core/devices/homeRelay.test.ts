@@ -68,4 +68,21 @@ describe("a device keeps the relay its home names", () => {
     expect(existsSync(join(device.dir, HOME_RELAY_FILE))).toBe(false);
     expect(device.link.state().contact).toBe("in-reach");
   });
+
+  it("keeps the saved relay when routes name none, and drops it only on a null", async () => {
+    const at = await home();
+    const grant = await at.join("view");
+    const joined = new JoinedHome(scratchDir("infinitary-relay-kept-"), () => {});
+    joined.join({ ...grant, relay: "relay.example.net:7443" }, 1);
+
+    // A routes change from a caller that knows no relay moves the addresses alone.
+    joined.routes("192.0.2.20:7300", []);
+    expect(joined.read()?.grant).toMatchObject({
+      at: "192.0.2.20:7300",
+      relay: "relay.example.net:7443",
+    });
+
+    joined.routes("192.0.2.20:7300", [], null);
+    expect(joined.read()?.grant.relay).toBeUndefined();
+  });
 });

@@ -1,6 +1,9 @@
+import { rmSync, writeFileSync } from "node:fs";
 import { request as httpsRequest } from "node:https";
 import { createServer, connect as dialTcp, type Server, type Socket } from "node:net";
+import { join } from "node:path";
 import { createServer as createTlsServer, type Server as TlsServer } from "node:tls";
+import { SPELLINGS } from "@shared/codeNames";
 import { CONNECTION_PATH, PAIR_PATH } from "@shared/connection";
 import { parsePairingLink } from "@shared/devices";
 import { PROTOCOL_VERSION } from "@shared/ipc";
@@ -10,6 +13,7 @@ import { WebSocket } from "ws";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { home } from "../../../tests/helpers/connectionHome";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   claimLink,
   dialHome,
@@ -18,6 +22,7 @@ import {
   pinnedSocket,
 } from "../devices/dial";
 import { createKeyIdentity } from "../devices/identity";
+import { createManagedPolicy } from "../policy/managedPolicy";
 import { type Relay, startRelay } from "./relayServer";
 import { readLines, relayLine } from "./relayWire";
 
@@ -259,6 +264,69 @@ describe("the relay", () => {
       );
     });
     await device.close();
+  });
+});
+
+describe("the relay under the remote access policy (docs/relay.md)", () => {
+  async function policyAt() {
+    const source = scratchDir("relay-policy-");
+    const file = join(source, "managed-policy.json");
+    const policy = await createManagedPolicy({ standIns: { policyDir: source } });
+    stops.push(() => policy.stop());
+    const allow = async (kinds: readonly string[] | null) => {
+      if (kinds === null) rmSync(file, { force: true });
+      else writeFileSync(file, JSON.stringify({ allowRemoteAccess: kinds }));
+      await policy.refresh();
+    };
+    return { policy, allow };
+  }
+
+  it("keeps no way out while the policy leaves nothing open over the network", async () => {
+    const through = await relay();
+    const { policy, allow } = await policyAt();
+    await allow(["this-computer-users"]);
+    const at = await home({ policy, relayWaits: WAITS, localDoor: scratchDir("relay-local-") });
+    at.pairing.relay.set(through.at);
+    const user = await at.join("work", "Builder");
+    await at.connection.settled();
+    expect(through.homes()).toEqual([]);
+
+    await allow(["this-computer-users", "phones"]);
+    await until(() => through.homes().length === 1);
+    expect(through.homes()).toEqual([user.homeKey]);
+
+    // Closing the network again lets the way out go.
+    await allow(["this-computer-users"]);
+    await until(() => through.homes().length === 0);
+  });
+
+  it("counts a device that came through the relay as reached from another network", async () => {
+    const through = await relay();
+    const { policy, allow } = await policyAt();
+    // Phones keep the network open; another user's work is admitted only on this computer.
+    await allow(["this-computer-users", "phones"]);
+    const at = await home({ policy, relayWaits: WAITS, localDoor: scratchDir("relay-local-") });
+    at.pairing.relay.set(through.at);
+    const user = await at.join("work", "Builder");
+    await until(() => at.pairing.addresses().relay?.state === "ready");
+
+    // At its own address on this computer, its work gets in.
+    const here = await connectClient(user, { as: "work" });
+    await here.close();
+
+    // The relay listens on loopback, yet what it joins comes from elsewhere:
+    // the same work is held to work from other computers, which is left out.
+    const away = { ...user, at: await nowhere(), relay: through.at };
+    const late = await connectClient(away, { hello: false, dial: { relay: null } });
+    late.sendRaw(
+      JSON.stringify({
+        t: "hello",
+        protocolVersion: PROTOCOL_VERSION,
+        as: "work",
+        spellings: SPELLINGS,
+      }),
+    );
+    expect(await late.closed).toBe(1006);
   });
 });
 

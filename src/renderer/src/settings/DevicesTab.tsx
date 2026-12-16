@@ -415,7 +415,13 @@ function HomeDevicesTab({
 
   useEffect(() => {
     refresh();
-    void window.infinitary.devices.addresses().then(setAddresses, () => undefined);
+    const initialAddressPushes = addressPushes.current;
+    void window.infinitary.devices.addresses().then(
+      (answer) => {
+        if (addressPushes.current === initialAddressPushes) setAddresses(answer);
+      },
+      () => undefined,
+    );
     const initialTailscalePushes = tailscalePushes.current;
     void window.infinitary.devices.tailscale().then(
       (status) => {
@@ -1290,7 +1296,11 @@ function HomeDevicesTab({
         const pushes = addressPushes.current;
         return window.infinitary.devices.setRelay(at).then(
           (answer) => {
-            if (addressPushes.current === pushes) setAddresses(answer);
+            // A drawn answer is newer than any answer still on its way.
+            if (addressPushes.current === pushes) {
+              addressPushes.current += 1;
+              setAddresses(answer);
+            }
             return true;
           },
           () => false,

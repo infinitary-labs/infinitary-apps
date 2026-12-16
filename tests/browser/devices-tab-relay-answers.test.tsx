@@ -10,9 +10,9 @@ import { openSize, openWindow } from "./window";
 /**
  * Over the internet in Settings -> Devices as this computer answers it
  * (docs/relay.md, "Settings -> Devices"): offered too where the computer
- * has no address of its own on a network, an answer that comes after a
- * newer push draws nothing over it, and a Turn off the computer does not
- * take says so on the row.
+ * has no address of its own on a network, an answer, the first one too,
+ * that comes after a newer push draws nothing over it, and a Turn off the
+ * computer does not take says so on the row.
  */
 
 const RELAY = "relay.example.com:47624";
@@ -40,8 +40,12 @@ test("the relay row follows this computer's answers and pushes in their order", 
   const home = freshHome();
   const bridge = fakeBridge(home);
   let answer: (addresses: DeviceAddresses) => void = () => {};
+  const first: ((addresses: DeviceAddresses) => void)[] = [];
   bridge.answer("inf:devices:list", [PHONE]);
-  bridge.answer("inf:devices:addresses", { ...ADDRESSES, addresses: [], current: null });
+  bridge.answer(
+    "inf:devices:addresses",
+    () => new Promise<DeviceAddresses>((resolve) => first.push(resolve)),
+  );
   bridge.answer("inf:devices:sign-ins", []);
   bridge.answer(
     "inf:devices:relay:set",
@@ -52,8 +56,16 @@ test("the relay row follows this computer's answers and pushes in their order", 
   await openDevices();
 
   // Section: with no address of its own on a network, the computer still offers a relay.
+  await expect.poll(() => first.length).toBeGreaterThan(0);
+  bridge.push("inf:devices:addresses", { ...ADDRESSES, addresses: [], current: null });
   const row = await shown('[data-device-way="internet"][data-relay-state="off"]');
   expect(button(row, RELAY_WORDS.use)).toBeTruthy();
+
+  // Section: the first answer, older than that push, draws nothing over it.
+  for (const resolve of first) resolve(withRelay({ at: RELAY, state: "ready" }));
+  await new Promise((done) => setTimeout(done, 100));
+  expect(state()).toBe("off");
+  expect(document.querySelector('[data-device-way="local"]')).toBeNull();
 
   // Section: a push that came after Turn on was asked is newer than its answer.
   bridge.push("inf:devices:addresses", ADDRESSES);

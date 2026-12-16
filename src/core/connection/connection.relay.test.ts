@@ -301,11 +301,26 @@ describe("the relay", () => {
   });
 
   it("sends a computer that runs work its update through the relay when its address does not answer", async () => {
-    const through = await relay();
+    let carried = 0;
+    const through = await relay(0, () => {
+      carried += 1;
+    });
     const at = await home({ relayWaits: WAITS, app: () => bundle("the home's own copy") });
     at.pairing.relay.set(through.at);
     const user = await at.join("work", "Builder");
     await until(() => at.pairing.addresses().relay?.state === "ready");
+
+    // An address that answers with another key is no reason to go round through the relay.
+    const impostor = await anotherComputer();
+    await expect(
+      fetchFirstmate(
+        { ...user, at: `127.0.0.1:${impostor.port}`, relay: through.at },
+        new PassThrough(),
+        { relay: null },
+      ),
+    ).rejects.toBeInstanceOf(HomeKeyMismatchError);
+    expect(carried).toBe(0);
+
     const away = { ...user, at: await nowhere(), relay: through.at };
 
     const chunks: Buffer[] = [];
@@ -343,13 +358,27 @@ describe("the relay", () => {
 });
 
 describe("a dial through the relay", () => {
-  /** A relay that takes the dial and says `OK` after `okMs`, or nothing, then nothing more. */
-  async function quietRelay(okMs: number | null): Promise<string> {
+  /**
+   * A relay that takes the dial and says `OK` after `okMs`, or nothing, then
+   * nothing more; `heard` says when the device's TLS began after `OK` and
+   * when the device let the socket go.
+   */
+  async function quietRelay(okMs: number | null) {
     const held = new Set<Socket>();
+    const heard: { tls?: number; gone?: number } = {};
     const server = createServer((socket) => {
       held.add(socket);
       socket.on("error", () => {});
-      if (okMs !== null) setTimeout(() => socket.write(relayLine({ said: "ok" })), okMs);
+      socket.once("close", () => {
+        heard.gone = Date.now();
+      });
+      if (okMs !== null)
+        setTimeout(() => {
+          socket.write(relayLine({ said: "ok" }));
+          socket.once("data", () => {
+            heard.tls = Date.now();
+          });
+        }, okMs);
     });
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     stops.push(
@@ -360,11 +389,11 @@ describe("a dial through the relay", () => {
         }),
     );
     const where = server.address();
-    return `127.0.0.1:${where && typeof where === "object" ? where.port : 0}`;
+    return { at: `127.0.0.1:${where && typeof where === "object" ? where.port : 0}`, heard };
   }
 
   it("ends when its dial is stopped while the relay has not answered", async () => {
-    const at = await quietRelay(null);
+    const { at } = await quietRelay(null);
     const stopping = new AbortController();
     const began = Date.now();
     const dialed = pinnedSocket({ relay: at }, "pin", null, {
@@ -378,13 +407,15 @@ describe("a dial through the relay", () => {
   });
 
   it("waits once for the relay's answer and the TLS after it together", async () => {
-    // OK comes 600 ms in and the home never speaks: one 800 ms wait ends it, never 600 + 800.
-    const at = await quietRelay(600);
-    const began = Date.now();
+    // OK comes 1.5 s into a 2 s wait and the home never speaks: the TLS gets
+    // the 0.5 s left, never a whole 2 s of its own.
+    const { at, heard } = await quietRelay(1_500);
     await expect(
-      pinnedSocket({ relay: at }, "pin", null, { relay: null, timeoutMs: 800 }),
+      pinnedSocket({ relay: at }, "pin", null, { relay: null, timeoutMs: 2_000 }),
     ).rejects.toThrow();
-    expect(Date.now() - began).toBeLessThan(1_200);
+    await expect.poll(() => heard.gone).toBeDefined();
+    expect(heard.tls).toBeDefined();
+    expect((heard.gone ?? 0) - (heard.tls ?? 0)).toBeLessThan(1_500);
   });
 });
 

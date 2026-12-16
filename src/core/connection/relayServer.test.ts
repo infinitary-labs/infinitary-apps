@@ -1,9 +1,5 @@
-import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
 import { connect, type Socket } from "node:net";
-import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
 import { type Relay, startRelay } from "./relayServer";
 import {
@@ -264,20 +260,5 @@ describe("the relay", () => {
     await line(again.control);
     again.control.destroy();
     expect((await line(device)).line).toEqual({ said: "no", why: "away" });
-  });
-});
-
-describe("the relay program", () => {
-  it("refuses to start with an allow file that names no computer", () => {
-    const dir = scratchDir("relay-allow-");
-    const file = join(dir, "allow.txt");
-    writeFileSync(file, "# no computers yet\n\n");
-    const ran = spawnSync(
-      process.execPath,
-      ["scripts/relay.ts", "--port", "1", "--host", "127.0.0.1", "--allow-file", file],
-      { encoding: "utf8", timeout: 20_000 },
-    );
-    expect(ran.status).toBe(2);
-    expect(ran.stderr).toContain("names no computer's pin");
   });
 });

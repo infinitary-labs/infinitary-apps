@@ -34,7 +34,8 @@ export function RelayWay({
   const [back, setBack] = useState<"use" | "off" | null>(null);
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (asking || !back) return;
+    // Use a relay shows once the relay has gone, Turn off once it is set.
+    if (asking || !back || (back === "off") !== Boolean(relay)) return;
     const act = row.current?.querySelector<HTMLElement>(`[data-relay-act="${back}"] button`);
     if (!act) return;
     setBack(null);

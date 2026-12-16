@@ -6,6 +6,7 @@
       "area": "cards",
       "title": "Dragging to select in a long card scrolls it",
       "body": "Dragging the mouse past the top or bottom edge of a long card now scrolls the card and keeps extending your selection, so you can copy the whole card, not only the part in view.",
+      "noPicture": "A still picture cannot show the card scrolling while a drag is held.",
       "provenance": { "origin": "change" }
     }
   ],

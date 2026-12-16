@@ -38,7 +38,9 @@ test("dragging a selection past the edge of a long card scrolls it and selects t
   try {
     await showCard(page, TITLE);
     const scroller = cardScroller(page);
-    await expect.poll(() => scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    await expect
+      .poll(() => scroller.evaluate((el) => el.scrollHeight > el.clientHeight))
+      .toBe(true);
     await stageAtRest(page);
     const body = cardBody(page, TITLE).locator("body");
     const text = (s: string) => s.replace(/\s+/g, " ").trim();

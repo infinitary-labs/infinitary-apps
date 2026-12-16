@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { configureGitSignIn } from "../hostEnv";
 import { runInTerminal } from "./opener";
 
 // The #399 plan's opener (docs/required-actions.md, "Opening it"): the
@@ -105,6 +106,43 @@ describe.skipIf(process.platform === "win32")("opening a step in a terminal", ()
     const wrapper = readFileSync(record, "utf8");
     expect(wrapper).toMatch(/infinitary-step-[^/]+\/step\.command$/);
     expect(existsSync(dirname(wrapper))).toBe(false);
+  });
+
+  it("carries the folder's own helper into the terminal environment, sparing only that host's reset", async () => {
+    const root = scratchDir("infinitary-terminal-folder-");
+    const folder = join(root, "repo");
+    mkdirSync(join(folder, ".git"), { recursive: true });
+    writeFileSync(
+      join(folder, ".git", "config"),
+      '[credential "https://github.com"]\n\thelper = store\n',
+    );
+    const record = join(root, "opened");
+    const envRecord = join(root, "environment");
+    const typed = join(root, "typed");
+    writeFileSync(typed, "\n");
+    const program = join(root, "open");
+    writeFileSync(
+      program,
+      `#!/bin/sh\nprintf '%s' "\${GIT_CONFIG_PARAMETERS-}" > '${envRecord}'\nprintf '%s' "$1" > '${record}'\n( SHELL=/bin/sh /bin/sh "$1" < '${typed}' > /dev/null 2>&1 & )\n`,
+      { mode: 0o700 },
+    );
+    configureGitSignIn({
+      askpass: "/nonexistent/git-askpass",
+      signInDir: join(root, "signins"),
+      hosts: ["github.com", "gitlab.com"],
+    });
+    try {
+      const result = await runInTerminal(
+        { ...RUN, folder },
+        { platform: process.platform, standIn: program, pollMs: 50 },
+      );
+      expect(result).toEqual({ status: "ran", exit: 3, output: "switched" });
+      const env = readFileSync(envRecord, "utf8");
+      expect(env).toContain("credential.https://gitlab.com.helper=");
+      expect(env).not.toContain("credential.https://github.com.helper=");
+    } finally {
+      configureGitSignIn(undefined);
+    }
   });
 
   it("hears that nothing ran when the terminal closed before Return", async () => {

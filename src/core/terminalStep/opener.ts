@@ -128,7 +128,7 @@ export async function runInTerminal(
   run: TerminalStepRun,
   options: OpenerOptions,
 ): Promise<TerminalStepResult> {
-  const env = terminalEnv(hostEnv(), getWorkDisplay());
+  const env = terminalEnv(hostEnv({}, run.folder), getWorkDisplay());
   const dir = await mkdtemp(join(tmpdir(), "infinitary-step-"));
   try {
     await chmod(dir, 0o700);

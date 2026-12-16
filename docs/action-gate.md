@@ -53,6 +53,13 @@ The crewmate asks for bypass whenever Claude Code's policy allows it, whatever C
 When the policy forces the client into auto mode, the client's own reviewer decides each call under the organization's `autoReview` rules, so Infinitary's reviewer is not asked as well and two reviews never stack: the hook marks such a call `runtimeReviews`, and the gate runs it under Automatic review without a record.
 Under Ask first the gate still stops each call that has no yes.
 
+#### Claude Code connectors
+
+With Global instructions and skills on, a Claude crewmate also calls the person's Claude Code connectors, each tool named `mcp__<server>__<tool>` ([personal resources](personal-resources.md), "Claude Code connectors").
+Such a call has no first-step pass.
+The hook asks the client which tools each connected server marks read-only (`mcpServerStatus`, `claudeConnectorReadOnly`): a call of a marked tool goes on to the mode, and any other connector call is marked `held`, so only the captain's yes on this exact call lets it run, under every mode.
+Its stopped call's words say a connector's unmarked tool needs that yes (`connectorHeldText`); the home records it as any held call.
+
 ### Pi
 
 Pi's `beforeToolCall` asks the gate before each call (`gatePiCalls`, `src/core/pi/piGate.ts`); a stopped call returns the gate's words as its result and never runs.

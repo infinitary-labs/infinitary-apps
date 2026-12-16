@@ -399,6 +399,7 @@ export class FirstmateSeat {
         instructions: { text: sequences.text, sha: sequences.sha },
         ...(resume ? { resume } : {}),
         compaction: () => summaryCompaction(this.options.settings.getSummaryPoint()),
+        connectors: this.options.connectorsEnabled?.() === true,
       }),
     );
     if (this.disposed) {

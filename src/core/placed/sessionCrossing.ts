@@ -96,6 +96,9 @@ export const PLACED_SPEC_FIELDS = {
     home: "only the app's one-shot search opens with it, and the home refuses a one-shot before it sends (`refuseUnheld`)",
   },
   personalResources: { carries: ["personalResources"] },
+  connectors: {
+    home: "only the first mate's seat opens with it, and the seat runs on the home; a crewmate's connectors come with `personalResources`",
+  },
   personalRoot: {
     stays: "owns",
     why: "each computer reads its own kept copy of the home's personal set (docs/personal-resources.md)",

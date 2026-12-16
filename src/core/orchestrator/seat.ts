@@ -308,6 +308,8 @@ export type SeatSessionInput = {
   resume?: SessionResume;
   /** The summary rule, read live (Settings → Intelligence); absent is the app's own. */
   compaction?: SessionSpec["compaction"];
+  /** Mount the person's Claude Code connectors on a Claude seat (`SessionSpec.connectors`). */
+  connectors?: boolean;
 };
 
 /**
@@ -358,6 +360,7 @@ export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
     },
     compaction: input.compaction ?? SESSION_COMPACTION,
     needs: { steer: "native" },
+    ...(input.connectors && binding.backend === "claude" ? { connectors: true as const } : {}),
   };
 }
 

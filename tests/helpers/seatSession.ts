@@ -29,6 +29,8 @@ export type SeatTestSpec = {
   resume?: SessionResume;
   /** The summary rule, as the agent passes the person's Settings choice. */
   compaction?: SessionSpec["compaction"];
+  /** Global instructions and skills is on, so a Claude seat mounts the person's connectors. */
+  connectors?: boolean;
   requestTimeoutMs?: number;
   turnTimeoutMs?: number;
 };
@@ -46,6 +48,7 @@ export function seatSpec(input: SeatTestSpec): SessionSpec {
     ...(input.instructions ? { instructions: input.instructions } : {}),
     ...(input.resume ? { resume: input.resume } : {}),
     ...(input.compaction ? { compaction: input.compaction } : {}),
+    ...(input.connectors ? { connectors: true } : {}),
   });
   if (input.requestTimeoutMs === undefined && input.turnTimeoutMs === undefined) return spec;
   return {

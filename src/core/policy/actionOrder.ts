@@ -198,6 +198,15 @@ export function blockedText(
   }
 }
 
+/**
+ * The tool result for a Claude Code connector call the gate held because its
+ * server does not mark the tool read-only (`claudeConnectorReadOnly`).
+ */
+export function connectorHeldText(key: string): string {
+  // i18n-exempt: served to the crewmate's model, never shown
+  return `Infinitary's action gate stopped this call; it did not run. It calls a tool of one of the captain's Claude Code connectors that its server does not mark read-only, and such a call runs only with the captain's yes. ${NO_WORKAROUND} ${consentWay(key)}`;
+}
+
 /** A whole verdict from an outcome. */
 export function verdictOf(
   outcome: OrderOutcome,

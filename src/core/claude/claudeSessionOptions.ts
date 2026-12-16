@@ -15,6 +15,7 @@ import { claudeEnvFor } from "./claudeCli";
 import { type ClaudeClientExit, claudeClientSpawn } from "./claudeClientProcess";
 import {
   CLAUDE_REMOVED_CLIENT_TOOLS,
+  CLAUDE_TOOL_SEARCH_TOOL,
   CLAUDE_WEB_SEARCH_TOOL,
   claudeKeptClientSkills,
   claudeSkillHooksGate,
@@ -224,6 +225,8 @@ type ClaudeSessionOptionsInput = {
     toolGate?: HookCallback;
     /** A resume's shell folder put back before its first command (`shellFolderRestore`). */
     shellFolder?: HookCallback;
+    /** The seat's refusal of a connector tool not marked read-only (`claudeSeatConnectorGate`). */
+    connectorGate?: HookCallback;
     /**
      * A crewmate's action gate (`claudeActionGate`, docs/action-gate.md):
      * its hook before every call, and its answer to the client's prompts.
@@ -312,9 +315,11 @@ function sessionHooks(
   searchGate?: HookCallback,
   actionGate?: HookCallback,
   afterGate?: HookCallback,
+  connectorGate?: HookCallback,
 ): Pick<Options, "hooks"> {
   const gates = [
     ...(fence ? [fence] : []),
+    ...(connectorGate ? [connectorGate] : []),
     ...(skillHooks ? [skillHooks] : []),
     ...(searchGate ? [searchGate] : []),
     ...(toolGate ? [toolGate] : []),
@@ -364,6 +369,19 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
     const skillPlugins = coding && !fenced ? stagedSkillPlugins(project) : [];
     const staged = skillPlugins.length > 0;
     const toolsPlugin = coding && !fenced ? project?.toolsPlugin : undefined;
+    // With Global instructions and skills on, a crewmate and the first mate's
+    // seat also mount the person's claude.ai connectors, the ones Claude Code
+    // mounts for the account. Settings sources stay empty, so a working
+    // copy's `.mcp.json`, a plugin's servers and the servers in the account
+    // folder's own settings never mount: the client reads those only with
+    // the user settings source, which also brings the person's hooks
+    // (`claudeConnectors.integration.test.ts`). A crewmate's action gate
+    // holds every connector call its server does not mark read-only for the
+    // captain's yes; the seat refuses those calls (`claudeConnectors.ts`).
+    // Connectors mount only beside the gate that holds their changes.
+    const connectors = coding
+      ? !fenced && spec.personalResources === true && attachment.actionGate !== undefined
+      : spec.connectors === true && attachment.connectorGate !== undefined;
     // No hook a skill declares runs: the session turns every hook off when a
     // staged skill declares one, or when the tools plugin is missing, since
     // that switch also stops the plugin's own module (`claudeClientTools.ts`).
@@ -434,7 +452,16 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       // The rest of the coding set's client tools: the ones a crewmate never
       // gets are removed, and the tools plugin sends each one off the kept
       // list by name only (`claudeClientTools.ts`).
-      ...(fenced ? { tools: [...CLAUDE_FENCED_TOOLS] } : coding ? {} : { tools: [] }),
+      // A seat that mounts the person's connectors also gets the client's
+      // ToolSearch: the client then defers every connector tool behind it,
+      // where without it each request would carry every connector's tools
+      // inline (hundreds for a person with many), while the app's own tools,
+      // registered always-load, still go whole.
+      ...(fenced
+        ? { tools: [...CLAUDE_FENCED_TOOLS] }
+        : coding
+          ? {}
+          : { tools: connectors ? [CLAUDE_TOOL_SEARCH_TOOL] : [] }),
       ...(coding && !fenced
         ? {
             // Off with Claude's row of the Web search list, or where the
@@ -464,8 +491,9 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
             allowedTools: [CLAUDE_TOOL_SERVER_RULE],
           }
         : {}),
-      // Only the app's tool server: nothing of the person's mounts.
-      strictMcpConfig: true,
+      // Only the app's tool server, unless the session mounts the person's
+      // Claude Code connectors beside it.
+      strictMcpConfig: !connectors,
       // The working copy's skills, listed as `project:<skill>`, and the
       // app's tools plugin; no hook a skill declares runs: the app's session
       // runs no project code of its own.
@@ -517,6 +545,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
           : undefined,
         attachment.actionGate?.hook,
         attachment.actionGate?.after,
+        coding ? undefined : attachment.connectorGate,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }

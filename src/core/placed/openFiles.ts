@@ -1,5 +1,6 @@
-import { spawn } from "node:child_process";
+import { type ChildProcessByStdio, spawn } from "node:child_process";
 import { readdir, readlink } from "node:fs/promises";
+import type { Readable } from "node:stream";
 import { StringDecoder } from "node:string_decoder";
 import { hostEnv } from "../hostEnv";
 
@@ -32,25 +33,46 @@ export async function readLsof(
 ): Promise<string | null> {
   const { timeoutMs, maxBuffer, requireComplete, keep } = options;
   return new Promise((resolve) => {
-    // `-b` keeps lsof off the kernel calls that can block on a stuck mount,
-    // which once held a whole reading past its time limit.
-    const child = spawn("/usr/sbin/lsof", ["-b", "-n", "-P", "-w", ...select], {
-      env: hostEnv({ LC_ALL: "C" }),
-      stdio: ["ignore", "pipe", "ignore"],
-    });
+    let child: ChildProcessByStdio<null, Readable, null>;
+    try {
+      // `-b` keeps lsof off the kernel calls that can block on a stuck mount,
+      // which once held a whole reading past its time limit.
+      child = spawn("/usr/sbin/lsof", ["-b", "-n", "-P", "-w", ...select], {
+        env: hostEnv({ LC_ALL: "C" }),
+        stdio: ["ignore", "pipe", "ignore"],
+      });
+    } catch {
+      resolve(null);
+      return;
+    }
+    const timer = setTimeout(() => stop(), timeoutMs);
     const decoder = new StringDecoder("utf8");
-    const kept: string[] = [];
+    // Copies, never slices of the listing: V8 keeps a whole string alive for
+    // one slice of it, which would hold the sets `keep` discards past `maxBuffer`.
+    const kept: Buffer[] = [];
     let keptBytes = 0;
     let unfinished = "";
-    let cut = false;
+    let settled = false;
+    const settle = (text: string | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      kept.length = 0;
+      unfinished = "";
+      resolve(text);
+    };
+    // A cut reading answers at once: lsof can take its time to end after the
+    // signal, and nothing it writes after counts.
     const stop = () => {
-      cut = true;
+      settle(null);
       child.kill();
+      child.stdout?.destroy();
     };
     const add = (text: string) => {
-      keptBytes += Buffer.byteLength(text);
+      const bytes = Buffer.from(text, "utf8");
+      keptBytes += bytes.length;
       if (keptBytes > maxBuffer) stop();
-      else kept.push(text);
+      else kept.push(bytes);
     };
     const take = (text: string, last: boolean) => {
       if (!keep) {
@@ -60,14 +82,14 @@ export async function readLsof(
       unfinished += text;
       let start = 0;
       let end = unfinished.indexOf("\n");
-      while (end !== -1 && !cut) {
+      while (end !== -1 && !settled) {
         const set = unfinished.slice(start, end + 1);
         if (keep(set)) add(set);
         start = end + 1;
         end = unfinished.indexOf("\n", start);
       }
+      if (settled) return;
       unfinished = unfinished.slice(start);
-      if (cut) return;
       if (last) {
         if (unfinished && keep(unfinished)) add(unfinished);
       } else if (unfinished.length > maxBuffer) {
@@ -75,24 +97,20 @@ export async function readLsof(
         stop();
       }
     };
-    const timer = setTimeout(stop, timeoutMs);
-    let settled = false;
-    const settle = (text: string | null) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      resolve(text);
-    };
-    child.stdout.on("data", (chunk: Buffer) => {
-      if (!cut) take(decoder.write(chunk), false);
-    });
+    // Listened for before stdout is touched: a spawn out of descriptors
+    // queues this error and opens no stdout at all.
     child.on("error", () => settle(null));
+    if (!child.stdout) return;
+    child.stdout.on("error", stop);
+    child.stdout.on("data", (chunk: Buffer) => {
+      if (!settled) take(decoder.write(chunk), false);
+    });
     child.on("close", (code) => {
-      if (!cut) take(decoder.end(), true);
-      const text = kept.join("");
-      settle(
-        !cut && (code === 0 || (code === 1 && !requireComplete && text.length > 0)) ? text : null,
-      );
+      if (settled) return;
+      take(decoder.end(), true);
+      if (settled) return;
+      const text = Buffer.concat(kept).toString("utf8");
+      settle(code === 0 || (code === 1 && !requireComplete && text.length > 0) ? text : null);
     });
   });
 }

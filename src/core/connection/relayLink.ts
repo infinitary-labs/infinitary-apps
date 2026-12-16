@@ -108,7 +108,7 @@ export function startRelayLink(options: RelayLinkOptions): RelayLink {
     socket.once("close", () => open.delete(socket));
     socket.once("connect", () => {
       socket.write(relayLine({ said: "accept", id }));
-      open.delete(socket);
+      // It stays in `open` once handed on, so closing the link cuts it too.
       if (closed) socket.destroy();
       else options.accept(socket);
     });

@@ -300,6 +300,25 @@ describe("the relay under the remote access policy (docs/relay.md)", () => {
     await until(() => through.homes().length === 0);
   });
 
+  it("cuts what the relay joined, welcomed or not, once the policy closes the network", async () => {
+    const through = await relay();
+    const { policy, allow } = await policyAt();
+    await allow(["this-computer-users", "phones"]);
+    const at = await home({ policy, relayWaits: WAITS, localDoor: scratchDir("relay-local-") });
+    at.pairing.relay.set(through.at);
+    const grant = await at.join("view");
+    await until(() => at.pairing.addresses().relay?.state === "ready");
+
+    // A device that has finished its handshake through the relay and asked nothing yet.
+    const relayed = await pinnedSocket({ relay: through.at }, grant.homeKey, grant, {
+      relay: null,
+    });
+    const closed = new Promise<void>((resolve) => relayed.once("close", () => resolve()));
+    await allow(["this-computer-users"]);
+    await closed;
+    expect(relayed.destroyed).toBe(true);
+  });
+
   it("counts a device that came through the relay as reached from another network", async () => {
     const through = await relay();
     const { policy, allow } = await policyAt();

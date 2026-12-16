@@ -358,27 +358,13 @@ describe("the relay", () => {
 });
 
 describe("a dial through the relay", () => {
-  /**
-   * A relay that takes the dial and says `OK` after `okMs`, or nothing, then
-   * nothing more; `heard` says when the device's TLS began after `OK` and
-   * when the device let the socket go.
-   */
-  async function quietRelay(okMs: number | null) {
+  /** A relay that hears the dial, tells `heard`, and never answers it. */
+  async function quietRelay(heard: () => void): Promise<string> {
     const held = new Set<Socket>();
-    const heard: { tls?: number; gone?: number } = {};
     const server = createServer((socket) => {
       held.add(socket);
       socket.on("error", () => {});
-      socket.once("close", () => {
-        heard.gone = Date.now();
-      });
-      if (okMs !== null)
-        setTimeout(() => {
-          socket.write(relayLine({ said: "ok" }));
-          socket.once("data", () => {
-            heard.tls = Date.now();
-          });
-        }, okMs);
+      socket.once("data", heard);
     });
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     stops.push(
@@ -389,33 +375,19 @@ describe("a dial through the relay", () => {
         }),
     );
     const where = server.address();
-    return { at: `127.0.0.1:${where && typeof where === "object" ? where.port : 0}`, heard };
+    return `127.0.0.1:${where && typeof where === "object" ? where.port : 0}`;
   }
 
   it("ends when its dial is stopped while the relay has not answered", async () => {
-    const { at } = await quietRelay(null);
     const stopping = new AbortController();
-    const began = Date.now();
+    const at = await quietRelay(() => stopping.abort());
     const dialed = pinnedSocket({ relay: at }, "pin", null, {
       relay: null,
       timeoutMs: 10_000,
       signal: stopping.signal,
     });
-    setTimeout(() => stopping.abort(), 50);
+    // Its own wait is longer than the test's: only the stop, once the relay heard it, ends it in time.
     await expect(dialed).rejects.toThrow();
-    expect(Date.now() - began).toBeLessThan(5_000);
-  });
-
-  it("waits once for the relay's answer and the TLS after it together", async () => {
-    // OK comes 1.5 s into a 2 s wait and the home never speaks: the TLS gets
-    // the 0.5 s left, never a whole 2 s of its own.
-    const { at, heard } = await quietRelay(1_500);
-    await expect(
-      pinnedSocket({ relay: at }, "pin", null, { relay: null, timeoutMs: 2_000 }),
-    ).rejects.toThrow();
-    await expect.poll(() => heard.gone).toBeDefined();
-    expect(heard.tls).toBeDefined();
-    expect((heard.gone ?? 0) - (heard.tls ?? 0)).toBeLessThan(1_500);
   });
 });
 

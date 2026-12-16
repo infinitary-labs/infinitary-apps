@@ -6363,7 +6363,6 @@ public enum PhoneMessages {
     public static func `settingsLocalSeatModelLabel`() -> String { PhoneWords.format("settingsLocalSeatModelLabel", []) }
     public static func `settingsLocalSeatRun`() -> String { PhoneWords.format("settingsLocalSeatRun", []) }
     public static func `settingsLocalSeatSaveFailed`() -> String { PhoneWords.format("settingsLocalSeatSaveFailed", []) }
-    public static func `settingsMacAppsAccount`() -> String { PhoneWords.format("settingsMacAppsAccount", []) }
     public static func `settingsMacAppsContent`() -> String { PhoneWords.format("settingsMacAppsContent", []) }
     public static func `settingsMacAppsLabelAccess`() -> String { PhoneWords.format("settingsMacAppsLabelAccess", []) }
     public static func `settingsMacAppsLabelObserve`() -> String { PhoneWords.format("settingsMacAppsLabelObserve", []) }
@@ -14887,7 +14886,6 @@ extension PhoneWords {
         "settingsLocalSeatModelLabel": [],
         "settingsLocalSeatRun": [],
         "settingsLocalSeatSaveFailed": [],
-        "settingsMacAppsAccount": [],
         "settingsMacAppsContent": [],
         "settingsMacAppsLabelAccess": [],
         "settingsMacAppsLabelObserve": [],

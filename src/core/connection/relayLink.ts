@@ -3,6 +3,7 @@ import { splitDialAddress } from "@shared/devices";
 import {
   homePinOf,
   proveHome,
+  RELAY_LINE_MAX,
   RELAY_LINE_MS,
   RELAY_PING_MS,
   type RelayLine,
@@ -107,10 +108,13 @@ export function startRelayLink(options: RelayLinkOptions): RelayLink {
     open.add(socket);
     socket.once("close", () => open.delete(socket));
     socket.once("connect", () => {
+      if (closed) {
+        socket.destroy();
+        return;
+      }
       socket.write(relayLine({ said: "accept", id }));
       // It stays in `open` once handed on, so closing the link cuts it too.
-      if (closed) socket.destroy();
-      else options.accept(socket);
+      options.accept(socket);
     });
   };
 
@@ -174,11 +178,9 @@ export function startRelayLink(options: RelayLinkOptions): RelayLink {
     // What came right after the relay's READY, such as a device it already
     // announced, is read first.
     let pending = after.toString("latin1");
+    // Whole lines are read first, so a burst of announcements is never cut;
+    // only what is left unfinished is held to one line's length.
     const hear = () => {
-      if (pending.length > 4096) {
-        socket.destroy();
-        return;
-      }
       for (;;) {
         const end = pending.indexOf("\n");
         if (end < 0) break;
@@ -186,6 +188,7 @@ export function startRelayLink(options: RelayLinkOptions): RelayLink {
         pending = pending.slice(end + 1);
         if (line?.said === "open") acceptFor(line.id);
       }
+      if (pending.length > RELAY_LINE_MAX) socket.destroy();
     };
     socket.setEncoding("latin1");
     socket.on("data", (text: string) => {

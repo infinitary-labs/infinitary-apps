@@ -148,9 +148,11 @@ When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A wai
 On a computer that runs work, every detach order does the same there once the client has exited: the idle let-go's, and the plain one the home sends whenever it lets go of the conversation there, such as when it quits, switches the task's account or renews the conversation.
 Its answer carries the report (`leftovers`, `let-go-leftovers.md`), which the home writes on the task's timeline.
 
-A program the crewmate keeps for rework past a wait, such as a scratch machine, starts in a session of its own (`setsid`, or a program that daemonizes) with a registered stop: the line names it while it holds the task's folders, and the close ends it.
+A program the crewmate keeps for rework past a wait, such as a scratch machine, starts outside its command's group with a registered stop: through its own daemon mode, or in a session of its own (the `setsid` command on Linux; on a Mac, which has no such command, perl's or python's `setsid` call).
+The line names it while it holds the task's folders, and the close ends it.
+On Windows the job the app makes for a command holds every program that command starts, so the let-go ends each of them.
 A Claude client's own background command keeps the client, so nothing ends while it runs.
-A Pi crewmate's commands lead no group the app keeps, so what they leave running ends only at the close, and only while it holds the task's working copy or temporary folder.
+A Pi crewmate's commands run in groups the app keeps too (`JobManager`), but a Pi conversation has no client that lets go while it waits: what they leave running ends at the close wherever it works, and on a computer that runs work also at each plain detach order there.
 
 ## On a computer that runs work
 

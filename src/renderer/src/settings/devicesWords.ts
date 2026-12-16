@@ -377,7 +377,8 @@ export function deviceIdentity(device: DeviceView, now: number): string {
     return `${m.settingsDevicesAnotherUserHere()} · ${m.settingsDevicesRunsWhileLoggedIn({ user: who })}${tail}`;
   }
   // A Mac added by its address is named by it (components/devices/DevicesTab).
-  if (device.remoteLogin) return `${whatDevice(device)} · ${device.remoteLogin}${tail}`;
+  if (device.remoteLogin)
+    return `${whatDevice(device)} · ${device.remoteLogin}${device.throughRelay ? ` · ${WAYS_WORDS.reachedRelay}` : ""}${tail}`;
   const reached = device.throughRelay
     ? WAYS_WORDS.reachedRelay
     : device.tailscaleCaller

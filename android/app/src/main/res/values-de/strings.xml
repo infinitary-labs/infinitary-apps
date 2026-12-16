@@ -1158,6 +1158,7 @@
     <string name="cardReaderWritesHow">Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht gesendet werden sollen. Die angehakten Zeilen gehen je einmal, die älteste zuerst, mit deiner Anmeldung bei %1$s.</string>
     <string name="cardReaderWritesLead">Das Crewmitglied von „%2$s“ liest Texte, die jeder schreiben kann, darum wartet jeder Schreibzugriff auf %1$s auf deine Entscheidung. Jede Zeile ist ein Aufruf mit der Anfrage, die er sendet.</string>
     <string name="cardReaderWritesTitle">Schreibzugriffe auf %1$s erlauben?</string>
+    <string name="cardRecordBackToBacklog">Zurück ins Backlog</string>
     <string name="cardRecordBodyTitle">Inhalt des Aufgabenprotokolls</string>
     <string name="cardRecordCare">Sorgfalt: %1$s</string>
     <string name="cardRecordChecking">Wird geprüft, ob sie gestartet ist</string>
@@ -1183,6 +1184,7 @@
     <string name="cardRecordPartOf">Teil von</string>
     <string name="cardRecordParts">Teile</string>
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
+    <string name="cardRecordReport">Bericht</string>
     <string name="cardRecordRunsOn">Läuft auf</string>
     <string name="cardRecordSpend">Kosten</string>
     <string name="cardRecordStillStarting">Startet noch. Du kannst weiterarbeiten.</string>

@@ -3,7 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { isSafeCardHref } from "@shared/linkify";
 import type { FrameTheme } from "@shared/plugins/frameDocument";
 import { partsDoTheWork, partsSentenceSpeaks } from "@shared/recordAttention";
-import { recordBarOf } from "@shared/recordBar";
+import { recordBarOf, recordOffersBacklog } from "@shared/recordBar";
 import { recordOffersCloseDone } from "@shared/recordCloseDone";
 import { recordProofDemo, recordProofPictures } from "@shared/recordProof";
 import { recordStartOf } from "@shared/recordStart";
@@ -39,7 +39,13 @@ import { closeCardFindFrom } from "./cardFind";
 import { recordOpenSections, recordReadingPlaceId, useCardReadingPlace } from "./cardReadingPlace";
 import type { HtmlCardBody } from "./PrototypeBody";
 import { RecordCost } from "./RecordCost";
-import { RecordAttention, RecordDelivered, RecordGoal, RecordRelations } from "./RecordHead";
+import {
+  RecordAttention,
+  RecordDelivered,
+  RecordGoal,
+  RecordLatestReport,
+  RecordRelations,
+} from "./RecordHead";
 import { RecordModelValue, RecordTierValue } from "./RecordModelMenu";
 import { RecordPaneChrome, RecordPaneFooter } from "./RecordPaneChrome";
 import { RecordTags } from "./RecordTags";
@@ -455,8 +461,8 @@ export function RecordCard({
               close: () => window.infinitary.task.closeDone(taskId),
             }}
             backlog={{
-              offered: shown.moves?.["unqueue-task"]?.ok === true && shown.status === "active",
-              label: m.taskGroupBacklog(),
+              offered: recordOffersBacklog(shown),
+              label: m.cardRecordBackToBacklog(),
             }}
             {...(shown.modelSwitch
               ? {
@@ -479,14 +485,8 @@ export function RecordCard({
             one More row. Cards and Activity are the frame's alone. */}
         {view === "info" && facts && shown && (
           <div className="fm-record-facts" style={{ marginBottom: "var(--space-3)" }}>
+            <RecordLatestReport detail={shown} />
             <RecordAttention detail={shown} onOpenChange={openLink} />
-            {shown.outcomeSummary && (
-              <section data-record-latest-report="">
-                <p>
-                  <KeyedText text={shown.outcomeSummary} own={taskId} />
-                </p>
-              </section>
-            )}
             <TaskFactRows
               facts={quiet ? { ...facts, now: null } : facts}
               lead={

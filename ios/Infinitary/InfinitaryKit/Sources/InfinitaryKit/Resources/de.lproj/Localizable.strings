@@ -935,6 +935,7 @@
 "cardReaderWritesHow" = "Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht gesendet werden sollen. Die angehakten Zeilen gehen je einmal, die älteste zuerst, mit deiner Anmeldung bei %1$@.";
 "cardReaderWritesLead" = "Das Crewmitglied von „%2$@“ liest Texte, die jeder schreiben kann, darum wartet jeder Schreibzugriff auf %1$@ auf deine Entscheidung. Jede Zeile ist ein Aufruf mit der Anfrage, die er sendet.";
 "cardReaderWritesTitle" = "Schreibzugriffe auf %1$@ erlauben?";
+"cardRecordBackToBacklog" = "Zurück ins Backlog";
 "cardRecordBodyTitle" = "Inhalt des Aufgabenprotokolls";
 "cardRecordCare" = "Sorgfalt: %1$@";
 "cardRecordChecking" = "Wird geprüft, ob sie gestartet ist";
@@ -956,6 +957,7 @@
 "cardRecordPartOf" = "Teil von";
 "cardRecordParts" = "Teile";
 "cardRecordProjectRepository" = "%1$@ · %2$@";
+"cardRecordReport" = "Bericht";
 "cardRecordRunsOn" = "Läuft auf";
 "cardRecordSpend" = "Kosten";
 "cardRecordStillStarting" = "Startet noch. Du kannst weiterarbeiten.";

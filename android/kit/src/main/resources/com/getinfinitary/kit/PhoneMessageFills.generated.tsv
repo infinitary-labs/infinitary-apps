@@ -989,6 +989,7 @@ cardReaderUnsafeData
 cardReaderWritesHow	place	
 cardReaderWritesLead	place,task	
 cardReaderWritesTitle	place	
+cardRecordBackToBacklog		
 cardRecordBodyTitle		
 cardRecordCare	care	
 cardRecordChecking		
@@ -1011,6 +1012,7 @@ cardRecordNoVerdict
 cardRecordPartOf		
 cardRecordParts		
 cardRecordProjectRepository	project,repository	
+cardRecordReport		
 cardRecordRunsOn		
 cardRecordSpend		
 cardRecordStillStarting		

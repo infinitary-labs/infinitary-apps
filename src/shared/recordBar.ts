@@ -136,6 +136,15 @@ export function recordBarOf(task: RecordBarInput): RecordBar | null {
 }
 
 /**
+ * Whether the record offers Back to backlog: started work whose typed
+ * `unqueue-task` move the host already allows (`taskMovesOf`). The host
+ * checks the move again when it runs.
+ */
+export function recordOffersBacklog(task: Pick<TaskView, "status" | "moves">): boolean {
+  return task.status === "active" && task.moves?.["unqueue-task"]?.ok === true;
+}
+
+/**
  * The record's Move to a computer (docs/helper.md, "Moving a started task"):
  * the button that opens its picker, the picker's own buttons, and the line
  * that says where a move stands while one does.

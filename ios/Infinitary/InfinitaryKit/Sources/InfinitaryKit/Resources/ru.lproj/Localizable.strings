@@ -935,6 +935,7 @@
 "cardReaderWritesHow" = "Во всех строках стоят галочки; снимите их там, где отправлять не нужно. Отмеченные строки отправятся по одному разу, начиная с самой старой, с вашим входом в %1$@.";
 "cardReaderWritesLead" = "Член экипажа в задаче «%2$@» читает тексты, которые может написать кто угодно, поэтому каждая его запись на %1$@ ждёт вас. Каждая строка — один вызов и запрос, который он отправляет.";
 "cardReaderWritesTitle" = "Разрешить запись на %1$@?";
+"cardRecordBackToBacklog" = "Вернуть в бэклог";
 "cardRecordBodyTitle" = "Содержимое журнала задачи";
 "cardRecordCare" = "Тщательность: %1$@";
 "cardRecordChecking" = "Проверка, запустилась ли задача";
@@ -956,6 +957,7 @@
 "cardRecordPartOf" = "Часть задачи";
 "cardRecordParts" = "Части";
 "cardRecordProjectRepository" = "%1$@ · %2$@";
+"cardRecordReport" = "Отчёт";
 "cardRecordRunsOn" = "Работает на";
 "cardRecordSpend" = "Расходы";
 "cardRecordStillStarting" = "Всё ещё запускается. Можно продолжать работу.";

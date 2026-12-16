@@ -1,5 +1,6 @@
 import { DECLINE_LABEL } from "@shared/cardLeave";
 import { inLanguage } from "@shared/i18n/current";
+import * as m from "@shared/i18n/messages.generated";
 import type { RecordBar } from "@shared/recordBar";
 import { CLOSE_DONE_LABEL, recordOffersCloseDone } from "@shared/recordCloseDone";
 import { DROP_TASK_LABEL, HIDE_RECORD_LABEL } from "@shared/recordDrop";
@@ -345,21 +346,24 @@ describe("task record action bar", () => {
     expect(recordOffersCloseDone(view({ status: "done", activity: null }))).toBe(false);
   });
 
-  it("draws Back to backlog only when the host already allows the unqueue move", () => {
-    const html = renderToStaticMarkup(
-      <RecordPaneFooter
-        bar={{ end: "stop-task", next: null, blocked: false }}
-        effects={emptyEffects}
-        taskId="task-84"
-        taskKey="FI3-84"
-        revision={0}
-        onRun={() => Promise.resolve()}
-        onShowCard={() => {}}
-        backlog={{ offered: true, label: "Back to backlog" }}
-      />,
-    );
-    const node = parseDocument(html) as unknown as Node;
-    expect(textOf(marked(node, "data-record-backlog"))).toBe("Back to backlog");
+  it("draws Back to backlog in the footer only when it is offered", () => {
+    const footer = (offered: boolean) =>
+      parseDocument(
+        renderToStaticMarkup(
+          <RecordPaneFooter
+            bar={{ end: "stop-task", next: null, blocked: false }}
+            effects={emptyEffects}
+            taskId="task-84"
+            taskKey="FI3-84"
+            revision={0}
+            onRun={() => Promise.resolve()}
+            onShowCard={() => {}}
+            backlog={{ offered, label: m.cardRecordBackToBacklog() }}
+          />,
+        ),
+      ) as unknown as Node;
+    expect(textOf(marked(footer(true), "data-record-backlog"))).toBe("Back to backlog");
+    expect(marked(footer(false), "data-record-backlog")).toBeUndefined();
   });
 
   it("draws no bar on an open row with no button", () => {

@@ -1213,6 +1213,7 @@
     <string name="cardReaderWritesHow">Todas las filas vienen marcadas; desmarca las que no quieras enviar. Las filas marcadas se envían una vez cada una, de la más antigua a la más reciente, con tu inicio de sesión de %1$s.</string>
     <string name="cardReaderWritesLead">El tripulante de «%2$s» lee palabras que cualquiera puede escribir, así que cada escritura que hace en %1$s espera tu decisión. Cada fila es una llamada y la solicitud que envía.</string>
     <string name="cardReaderWritesTitle">¿Permitir escrituras en %1$s?</string>
+    <string name="cardRecordBackToBacklog">Volver a pendientes</string>
     <string name="cardRecordBodyTitle">Cuerpo del registro de la tarea</string>
     <string name="cardRecordCare">Cuidado: %1$s</string>
     <string name="cardRecordChecking">Comprobando si se inició</string>
@@ -1239,6 +1240,7 @@
     <string name="cardRecordPartOf">Parte de</string>
     <string name="cardRecordParts">Partes</string>
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
+    <string name="cardRecordReport">Informe</string>
     <string name="cardRecordRunsOn">Se ejecuta en</string>
     <string name="cardRecordSpend">Gasto</string>
     <string name="cardRecordStillStarting">Todavía se está iniciando. Puedes seguir trabajando.</string>

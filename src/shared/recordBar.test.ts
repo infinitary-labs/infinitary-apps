@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type RecordBarInput, recordBarOf } from "./recordBar";
+import { type RecordBarInput, recordBarOf, recordOffersBacklog } from "./recordBar";
 
 function task(overrides: Partial<RecordBarInput> = {}): RecordBarInput {
   return {
@@ -203,5 +203,23 @@ describe("the record's action bar, from typed state only", () => {
       next: null,
       end: "stop-task",
     });
+  });
+});
+
+// INF-18: the record's Back to backlog follows the host's own typed unqueue move.
+describe("the record's Back to backlog offer", () => {
+  const moves = (ok: boolean) =>
+    ({
+      "unqueue-task": ok ? { ok: true } : { ok: false, text: "It already waits for your word." },
+    }) as never;
+
+  it("is offered on started work the host lets go back, and not when the host refuses", () => {
+    expect(recordOffersBacklog({ status: "active", moves: moves(true) })).toBe(true);
+    expect(recordOffersBacklog({ status: "active", moves: moves(false) })).toBe(false);
+  });
+
+  it("is not offered before the work starts, or when the row carries no moves", () => {
+    expect(recordOffersBacklog({ status: "open", moves: moves(true) })).toBe(false);
+    expect(recordOffersBacklog({ status: "active" })).toBe(false);
   });
 });

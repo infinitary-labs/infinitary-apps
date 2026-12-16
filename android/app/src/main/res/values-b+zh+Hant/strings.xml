@@ -1103,6 +1103,7 @@
     <string name="cardReaderWritesHow">每一列預設已勾選；取消勾選你不想送出的列。勾選的列依從舊到新的順序各送出一次，使用你的 %1$s 登入。</string>
     <string name="cardReaderWritesLead">「%2$s」上的船員會讀取任何人都能寫的內容，所以它在 %1$s 上的每次寫入都要等你決定。每一列是一次呼叫及其送出的請求。</string>
     <string name="cardReaderWritesTitle">允許在 %1$s 上寫入嗎？</string>
+    <string name="cardRecordBackToBacklog">移回待辦清單</string>
     <string name="cardRecordBodyTitle">任務紀錄內文</string>
     <string name="cardRecordCare">謹慎度：%1$s</string>
     <string name="cardRecordChecking">正在確認是否已開始</string>
@@ -1127,6 +1128,7 @@
     <string name="cardRecordPartOf">隸屬於</string>
     <string name="cardRecordParts">部分</string>
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
+    <string name="cardRecordReport">回報</string>
     <string name="cardRecordRunsOn">執行於</string>
     <string name="cardRecordSpend">花費</string>
     <string name="cardRecordStillStarting">仍在啟動中。你可以繼續工作。</string>

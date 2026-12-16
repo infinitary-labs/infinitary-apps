@@ -935,6 +935,7 @@
 "cardReaderWritesHow" = "Todas as linhas vêm marcadas; desmarque as que você não quer enviar. As linhas marcadas são enviadas uma vez cada, da mais antiga à mais recente, com o seu login do %1$@.";
 "cardReaderWritesLead" = "O tripulante de “%2$@” lê textos que qualquer pessoa pode escrever, então cada escrita que ele faz em %1$@ espera a sua decisão. Cada linha é uma chamada e a solicitação que ela envia.";
 "cardReaderWritesTitle" = "Permitir escritas em %1$@?";
+"cardRecordBackToBacklog" = "Voltar ao backlog";
 "cardRecordBodyTitle" = "Corpo do registro da tarefa";
 "cardRecordCare" = "Cuidado %1$@";
 "cardRecordChecking" = "Verificando se começou";
@@ -956,6 +957,7 @@
 "cardRecordPartOf" = "Parte de";
 "cardRecordParts" = "Partes";
 "cardRecordProjectRepository" = "%1$@ · %2$@";
+"cardRecordReport" = "Relatório";
 "cardRecordRunsOn" = "Roda em";
 "cardRecordSpend" = "Gasto";
 "cardRecordStillStarting" = "Ainda começando. Você pode continuar trabalhando.";

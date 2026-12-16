@@ -16,7 +16,7 @@ import { unremovedMountsSchema } from "./folderMounts";
 import { HOOKS_MAX, hookRunSchema } from "./hooks";
 import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
-import { closeOrder } from "./leftoverPrograms";
+import { closeOrder, letGoReportSchema } from "./leftoverPrograms";
 import { browserPolicyAnswerSchema } from "./managedPolicy";
 import { personalVersionSchema } from "./personalSet";
 import {
@@ -1301,6 +1301,9 @@ export const workOrders = {
    * no client runs for it now (`idle-let-go.md`). `moved`: the task moves
    * to another account or model, so what its client ran says the move ended
    * it, and its waiting heavy runs keep their places (`moved-client-jobs.md`).
+   * Once a client went, what its commands left running ends there, and
+   * `leftovers` reports it, which the home writes on the task's timeline
+   * (`let-go-leftovers.md`).
    */
   "inf:session:detach": {
     effect: "change",
@@ -1308,7 +1311,11 @@ export const workOrders = {
       idle: z.literal(true).optional(),
       moved: z.literal(true).optional(),
     }),
-    response: z.object({ ok: z.literal(true), letGo: z.boolean().optional() }),
+    response: z.object({
+      ok: z.literal(true),
+      letGo: z.boolean().optional(),
+      leftovers: letGoReportSchema.optional(),
+    }),
   },
   /** Ends the conversation for good; its stops run there first (`closeOrder`, docs/leftover-programs.md). */
   "inf:session:close": {

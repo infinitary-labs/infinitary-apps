@@ -37,7 +37,7 @@ import { exaFreeUrl } from "../search/exaSearch";
 import { workSecretRunsDir, workSecretRunsLeft } from "../secrets/runFolder";
 import type { SessionBinding, SessionFactories } from "../session/session";
 import { grokVideoStandIns, readStandIns } from "../standIns";
-import { placedLeftovers } from "../tasks/leftoverPrograms";
+import { placedLeftovers, placedLetGo } from "../tasks/leftoverPrograms";
 import { RESTING_PASS_MS, RestingTaskFiles } from "../tasks/restingTaskFiles";
 import { VideoRequests } from "../video/videoRequests";
 import { sessionCommitName } from "../workspace/commitName";
@@ -628,10 +628,15 @@ export async function startConversations(options: {
     // What a closed task left running here stops before its folders go
     // (docs/leftover-programs.md, "On a computer that runs work").
     ...(environments ? { environments } : {}),
-    leftovers: placedLeftovers(tasks, {
-      pauses: diskPausesAt(options.dataDir),
-      ...(environments ? { environments } : {}),
-    }),
+    leftovers: placedLeftovers(
+      tasks,
+      {
+        pauses: diskPausesAt(options.dataDir),
+        ...(environments ? { environments } : {}),
+      },
+      options.shellGroups,
+    ),
+    ...(options.shellGroups ? { letGo: placedLetGo(tasks, options.shellGroups) } : {}),
     ...(options.leftBehind ? { closing: options.leftBehind.sweep.bind(options.leftBehind) } : {}),
     log,
   });

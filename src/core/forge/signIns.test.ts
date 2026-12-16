@@ -575,6 +575,10 @@ function shortLivedGitHub(clock: () => number) {
     refreshes,
     /** The eight hours ran out on GitHub's side. */
     endAccess: () => live.clear(),
+    /** A second account's refresh token, the one GitHub now honours. */
+    honour: (refreshToken: string) => {
+      liveRefresh = refreshToken;
+    },
     answerRenewals: (next: typeof answer) => {
       answer = next;
     },
@@ -602,6 +606,7 @@ describe("a short-lived sign-in renews itself (the owner's sign-in, dead eight h
     const store = new ForgeSignInStore(root);
     const changes: ForgeHealthChange[] = [];
     const renewed: string[] = [];
+    const renewedAs: (string | undefined)[] = [];
     const pushed: ForgesView[] = [];
     const service = () =>
       new ForgeSignIns({
@@ -610,7 +615,10 @@ describe("a short-lived sign-in renews itself (the owner's sign-in, dead eight h
         projectsOn: () => 1,
         push: (view) => pushed.push(view),
         onHealthChange: (change) => changes.push(change),
-        onRenewed: (host) => renewed.push(host),
+        onRenewed: (host, login) => {
+          renewed.push(host);
+          renewedAs.push(login);
+        },
         now: () => clock,
       });
     const signIns = service();
@@ -620,6 +628,7 @@ describe("a short-lived sign-in renews itself (the owner's sign-in, dead eight h
       store,
       changes,
       renewed,
+      renewedAs,
       pushed,
       service,
       signIns,
@@ -691,6 +700,30 @@ describe("a short-lived sign-in renews itself (the owner's sign-in, dead eight h
     expect(await h.signIns.token("github.com")).toBe("gho_renewed_1");
     expect(h.signIns.stateOf("github.com")).toBe("ok");
     expect(h.renewed).toEqual(["github.com"]);
+  });
+
+  // Outside issue 585: a second account's renewal names the account, the default's names none.
+  it("tells the renewal's owner which account renewed, and none for the host's default", async () => {
+    const h = setup();
+    await signedIn(h);
+    h.store.replace("github.com/side-gig", {
+      token: "gho_side",
+      refreshToken: "ghr_side",
+      expiresAt: at("2026-09-24T20:00:00.000Z"),
+      refreshExpiresAt: at("2026-12-24T20:00:00.000Z"),
+      scopes: ["repo"],
+      login: "side-gig",
+      createdAt: at("2026-09-24T19:16:00.000Z"),
+    });
+    h.github.honour("ghr_side");
+    h.setClock("2026-09-24T21:00:00.000Z");
+    expect(await h.signIns.token("github.com", "side-gig")).toBe("gho_renewed_1");
+    expect(h.renewedAs).toEqual(["side-gig"]);
+
+    h.github.honour("ghr_1");
+    h.setClock("2026-09-25T09:52:10.000Z");
+    expect(await h.signIns.token("github.com")).toBe("gho_renewed_2");
+    expect(h.renewedAs).toEqual(["side-gig", undefined]);
   });
 
   it("renews once when GitHub refuses it early, and asks again with the new one", async () => {

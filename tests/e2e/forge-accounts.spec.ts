@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { INTEGRATIONS_WORDS } from "../../src/shared/integrations";
 import { arrangeSignin, codeOf, openProjects, section, send } from "./forgeSigninFixtures";
-import { callersOf } from "./githubCallers";
 import { type GitHubStub, STUB_LOGIN } from "./githubStub";
 import type { LaunchedApp } from "./launch";
 import { resizeWindow } from "./layout";
@@ -55,7 +54,7 @@ test("a second GitHub account is added in Integrations, each repository acts as 
   const projectsSize = { width: 1280, height: 1500 };
   await resizeWindow(launched.app, page, projectsSize);
   github.setLogin(SECOND_TOKEN, SECOND_LOGIN);
-  // Only the second account can push to meterlab; the default pushes nowhere it is not asked.
+  // Only the second account can push to meterlab; GitHub reports no push access for any other account.
   github.setPushers("team/meterlab", [SECOND_LOGIN]);
 
   // The project's settings as they stand with one account: the select is not drawn.
@@ -102,10 +101,10 @@ test("a second GitHub account is added in Integrations, each repository acts as 
   await page.keyboard.press("Escape");
 
   // A crewmate's change in that repository is opened on GitHub as that account,
-  // not as the default; this is the app's own forge, git helper and stand-in.
+  // not as the default. The push itself goes to a local folder through git's insteadOf rule, so git's sign-in helper is not part of this journey (hostEnv.gitSignIn.test.ts covers it).
   await send(page, `${SPAWN_PROMPT_MARKER} meterlab ${GITHUB_CHANGE_PROMPT_MARKER}`);
   await expect(shownCard(page, MOCK_GITHUB_CHANGE_CARD_TITLE)).toBeVisible({ timeout: 45_000 });
-  expect(callersOf().filter((call) => /^POST \S+\/pulls as /.test(call))).toEqual([
+  expect(github.callers().filter((call) => /^POST \S+\/pulls as /.test(call))).toEqual([
     `POST /repos/team/meterlab/pulls as ${SECOND_LOGIN}`,
   ]);
 

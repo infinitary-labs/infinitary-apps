@@ -110,6 +110,8 @@ export type GitHubStub = {
   env: Record<string, string>;
   /** Every request, `METHOD /path` (query dropped). */
   requests: () => string[];
+  /** Every request that carried a sign-in, `METHOD /path as login`, the login being whose sign-in it was. */
+  callers: () => string[];
   /** Every issue GitHub opened, with the repository's path and the JSON body as it came. */
   openedIssues: () => Array<{ path: string; body: string }>;
   /** The comments GitHub keeps on an issue or pull request, by its number, oldest first. */

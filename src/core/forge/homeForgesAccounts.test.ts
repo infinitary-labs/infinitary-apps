@@ -227,8 +227,9 @@ describe("two GitHub accounts at the home", () => {
     await vi.waitFor(() => expect(cards().some((one) => one.id === defaults)).toBe(true));
     expect(cards().some((one) => one.id === own)).toBe(true);
 
-    // The renewal of a short-lived sign-in (ForgeSignIns calls this hook with
-    // the account's login when its health stays ok); no stand-in GitHub renews.
+    // This file's GitHub stand-in does not renew tokens, so the hook a renewal
+    // calls is called by hand; signIns.test.ts shows ForgeSignIns passes the
+    // account's login to it.
     (
       forges.signIns as unknown as {
         options: { onRenewed(host: string, login?: string): void };

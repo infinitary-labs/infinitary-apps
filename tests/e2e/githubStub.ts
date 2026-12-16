@@ -2,7 +2,6 @@
  * INF-2394: fixture ownership follows the product reader.
  * @journey-area src/core/forge/providers/github/
  */
-
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -10,7 +9,6 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { presentationBodyLimit, presentationCommentLimit } from "../../src/core/forge/presentation";
-import { forgetCallers, noteCaller } from "./githubCallers";
 import {
   type GitHubStub,
   STUB_REVIEW_REFUSAL,
@@ -87,7 +85,7 @@ export async function startGitHubStub(
 ): Promise<GitHubStub> {
   const webHost = options.host ?? "github.com";
   const log: string[] = [];
-  forgetCallers();
+  const callers: string[] = [];
   const openedIssues: Array<{ path: string; body: string }> = [];
   /** The open issue's state, which a PATCH closes or opens again. */
   let openIssueState: "open" | "closed" = "open";
@@ -369,7 +367,7 @@ export async function startGitHubStub(
           send(401, { message: STUB_BAD_CREDENTIALS });
           return;
         }
-        noteCaller(method, url.pathname, callerLogin());
+        callers.push(`${method} ${url.pathname} as ${callerLogin()}`);
         // INF-285 F4: native evidence uses the same local endpoint override as the API.
         if (webHost === "github.com" && method === "POST" && path === "/user-attachments/assets") {
           const projectId = Number(url.searchParams.get("repository_id"));
@@ -1360,6 +1358,7 @@ export async function startGitHubStub(
       INFINITARY_GITHUB_ENTERPRISE_API_URL: `${base}/api/v3`,
     },
     requests: () => [...log],
+    callers: () => [...callers],
     openedIssues: () => [...openedIssues],
     commentsOn: (number) => (issueComments.get(number) ?? []).map((row) => row.body),
     openIssueState: () => openIssueState,

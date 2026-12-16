@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "477c93a7179ac950"
+    "fa0d0cf8b6b7a242"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -139,7 +139,7 @@ Detén antes cualquier trabajo de Antigravity en esa computadora, porque un Anti
 Si habías conectado más de una cuenta de Antigravity en un ordenador, Infinitary conserva la activa, quita las demás, borra los inicios de sesión de Antigravity que había guardado y una tarjeta lo indica.
 Infinitary pregunta a Antigravity qué modelos Gemini ofrece tu plan justo después de que inicias sesión, al iniciarse, cada pocas horas y cuando abres **Inteligencia** en Ajustes, sin enviar ningún mensaje, así que un modelo que Google añada a tu plan aparece por sí solo.
 Los modelos Orchestrator de Antigravity se omiten porque solo funcionan dentro de Antigravity.
-Su cuota se lee cada cinco minutos mientras tu tripulación trabaja con ella, y cuando abres **Inteligencia** o pulsas **Actualizar**.
+Su cuota se lee al iniciarse Infinitary y después cada cinco minutos, como la de Claude y Codex, y cuando abres **Inteligencia** o pulsas **Actualizar**.
 
 ## Leer la asignación de tu plan {#read-your-plans-allowance}
 

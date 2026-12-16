@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "477c93a7179ac950"
+    "fa0d0cf8b6b7a242"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -139,7 +139,7 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 إذا كنت قد ربطت أكثر من حساب Antigravity على جهاز واحد، فإن Infinitary يحتفظ بالحساب النشط ويزيل الحسابات الأخرى ويحذف تسجيلات دخول Antigravity التي كان قد حفظها، وتخبرك بطاقة بذلك.
 يسأل Infinitary ‏Antigravity عن نماذج Gemini التي تقدمها خطتك فور تسجيل دخولك، وعند بدء تشغيله، وكل بضع ساعات، وعند فتح **الذكاء** في الإعدادات، دون إرسال أي رسالة، لذا يظهر النموذج الذي تضيفه Google إلى خطتك تلقائيًا.
 تُستبعد نماذج Orchestrator الخاصة بـ Antigravity لأنها تعمل داخل Antigravity فقط.
-تُقرأ حصته كل خمس دقائق أثناء عمل طاقمك عليه، وعند فتح **الذكاء** أو الضغط على **تحديث**.
+تُقرأ حصته عند بدء Infinitary ثم كل خمس دقائق، كما هي الحال مع Claude وCodex، وعند فتح **الذكاء** أو الضغط على **تحديث**.
 
 ## قراءة رصيد باقتك {#read-your-plans-allowance}
 

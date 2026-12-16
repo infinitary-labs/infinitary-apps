@@ -80,7 +80,8 @@ It keeps nothing on disk, and logs one line when a computer comes or goes and wh
 
 - **A computer registers only by proving its key** (above, "The wire"): the relay knows no account, and a computer that names another's pin is refused `unproven`.
   A newer proof under the same pin takes the place of an older connection that may be gone without saying so, as after the computer's network moved.
-- **Its person may name the only computers that use it**, by pin, with `--allow` or `--allow-file`; without either, any computer that proves its key may. An `--allow-file` that names no pin stops the relay before it listens, rather than letting every computer in.
+- **Its person may name the only computers that use it**, by pin, with `--allow` or `--allow-file`; without either, any computer that proves its key may.
+  An `--allow-file` that names no pin stops the relay before it listens, rather than letting every computer in.
   A computer's pin is the `key` part of a link it makes.
 - **Limits**: 1,000 computers at once; 8,192 sockets at once and 96 from one address, refused and closed at once past either; 16 devices waiting for one computer; 64 devices, waiting or joined, through one computer, and 8 of them from one address, since a computer's pin is no secret (`RELAY_LIMITS`).
 - **A device is not checked by the relay**: anyone may ask to be joined to a registered computer, and the computer refuses a key that is not on its list with 401 on the upgrade, after the TLS, as on its own network.

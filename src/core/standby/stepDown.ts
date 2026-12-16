@@ -27,6 +27,8 @@ export type WatchedCopy = {
   addresses: string[];
   /** When its copy is from, as last known here. */
   copyAt: number | null;
+  /** The relay a window reached it through, when no address of its answered there. */
+  relay?: string;
   inReach: boolean;
 };
 
@@ -150,8 +152,13 @@ export class StepDownWatch {
     if (this.second && this.second.heard.takeOver === other.takeOver) return true;
     // Only the first address is where the other home answered; the rest
     // list every copy it keeps, which may be another copy in reach here.
-    const answered = other.addresses[0];
-    const known = this.options.copies().find((copy) => copy.addresses.includes(answered ?? ""));
+    // Heard through a relay, none answered: an address it only offers may be
+    // another computer's on this network, so it names no copy here.
+    const answered = other.relay ? undefined : other.addresses[0];
+    const known =
+      answered === undefined
+        ? undefined
+        : this.options.copies().find((copy) => copy.addresses.includes(answered));
     const name = other.name ?? known?.name ?? other.addresses[0] ?? "";
     const copy: WatchedCopy = {
       deviceId: known?.deviceId ?? `home-${other.takeOver ?? other.homeNumber}`,
@@ -159,6 +166,7 @@ export class StepDownWatch {
       addresses: other.addresses,
       copyAt: known?.copyAt ?? null,
       inReach: false,
+      ...(other.relay ? { relay: other.relay } : {}),
     };
     this.options.log(`a window heard ${copy.name} answer as a home with this home's number`);
     this.second = {
@@ -296,6 +304,7 @@ export class StepDownWatch {
       grant: {
         at,
         ...(also.length ? { also: also.slice(0, PAIRING_LINK_ALSO_MAX) } : {}),
+        ...(copy.relay ? { relay: copy.relay } : {}),
         homeKey: this.options.homeKey(),
         deviceId: returning.deviceId,
         kind: "mac",

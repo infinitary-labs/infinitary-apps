@@ -301,6 +301,45 @@ describe("two homes with one number", () => {
     });
   });
 
+  // Intent: a second home a window heard through the relay answered at none of its
+  // own addresses (docs/relay.md, "On a device"), so one it offers names no copy here.
+  it("holds and asks when a window heard the second home through the relay, matching no copy by an address it offers, and steps down there through that relay", async () => {
+    // Mac mini, a copy in reach here, has the same private address on this
+    // network as the second home has on its own.
+    const mini = studio({
+      deviceId: "mini",
+      name: "Mac mini",
+      addresses: ["192.168.1.20:4800"],
+      inReach: true,
+    });
+    const home = setUp({ homeNumber: 3, takeOver: "take-here", copies: [mini], answers: {} });
+    home.watch.start();
+
+    expect(
+      home.watch.reported({
+        name: "Mac Studio",
+        homeNumber: 3,
+        takeOver: "take-there",
+        addresses: ["192.168.1.20:4800"],
+        relay: "relay.example.net:47624",
+      }),
+    ).toBe(true);
+    const held = home.watch.twoHomes();
+    expect(held?.deviceId).not.toBe("mini");
+    expect(held?.name).toBe("Mac Studio");
+    // Mac mini answering here as a copy does not let the hold go.
+    home.watch.look();
+    await vi.waitFor(() => expect(home.heard).toHaveLength(0));
+    expect(home.watch.twoHomes()).toEqual(held);
+
+    expect(home.watch.keep(held?.deviceId ?? "", home.raise)).toBe(true);
+    expect(home.steppedDown[0]?.grant).toMatchObject({
+      at: "192.168.1.20:4800",
+      relay: "relay.example.net:47624",
+      deviceId: "way-back",
+    });
+  });
+
   it("a copy that answers with this home's own takeover is this home, not a second one", async () => {
     const home = setUp({
       homeNumber: 3,

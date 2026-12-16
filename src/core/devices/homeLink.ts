@@ -44,6 +44,7 @@ import {
 } from "@shared/standby";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import type { WebSocket } from "ws";
+import { HOME_RELAY } from "../connection/cardCompatibility";
 import {
   CONTRACT_CHANGES,
   changeLists,
@@ -944,7 +945,10 @@ export class HomeLink {
     const second = this.secondToTell;
     if (second && (frame.changes ?? []).includes(STANDBY_TAKE_OVER_CHANGE)) {
       this.secondToTell = null;
-      void this.send(socket, STANDBY_OTHER_HOME, [second]).catch(() => {});
+      // A home from before the relay reads the message strictly.
+      const { relay, ...told } = second;
+      const sent = relay && listsChange(frame.changes, HOME_RELAY) ? second : told;
+      void this.send(socket, STANDBY_OTHER_HOME, [sent]).catch(() => {});
     }
     this.failures = 0;
     this.refusals = 0;
@@ -1078,10 +1082,9 @@ export class HomeLink {
     if (this.toldOfTwoHomes.has(key)) return false;
     this.toldOfTwoHomes.add(key);
     const homeNumber = frame.homeNumber ?? FIRST_HOME_NUMBER;
-    // Through the relay the second home answered at the relay, never at an
-    // address it offers: a private address it offers may be another
-    // computer's on the followed home's network, which matches against its copies.
-    const secondAt = this.relayed ? (this.grant.relay ?? null) : this.reachedAt;
+    // Through the relay no address of the second home's answered: only what
+    // it offers is told, with the relay it answered through.
+    const secondAt = this.relayed ? null : this.reachedAt;
     const secondAddresses = (
       secondAt
         ? linkAddresses({ at: secondAt, also: frame.addresses ?? [] })
@@ -1097,6 +1100,7 @@ export class HomeLink {
             homeNumber,
             takeOver: frame.takeOver ?? null,
             addresses: secondAddresses,
+            ...(this.relayed && this.grant.relay ? { relay: this.grant.relay } : {}),
           };
     // Each home's welcome lists the other's addresses too, as a copy it
     // keeps, so only where the second answered is left out; the address

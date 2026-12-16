@@ -1525,7 +1525,7 @@ A home whose watch hears another home with its own number and another takeover h
 A window that hears a second home tells each home of the other once (`inf:standby:other-home`): the second at once over the link it refused, and the home it follows on its next welcome, each only where that home's welcome lists the `standby-take-over` change.
 A home told so holds its acts and asks just as when its own watch hears the other, so two homes that cannot reach each other still both hold and ask; its watch clears it only on hearing the other answer otherwise.
 A home that keeps no copies runs no watch, so it answers that it holds nothing (`ok: false`).
-Keep this one takes the next number, so the other steps down once it hears it, or once the captain keeps it there; keeping the other steps this one down to it, at the addresses it was heard or reported at, as an old home that returns does, with its acts still held.
+Keep this one takes the next number, so the other steps down once it hears it, or once the captain keeps it there; keeping the other steps this one down to it, at the addresses it was heard or reported at and through the relay a window reported it through (`docs/relay.md`), as an old home that returns does, with its acts still held.
 
 ### Taking over from a phone
 

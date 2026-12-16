@@ -19479,6 +19479,9 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "relay": {
+                "type": "string"
               }
             },
             "required": [

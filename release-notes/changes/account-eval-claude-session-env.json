@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "account-eval-claude-session-env",
+      "reason": "Correct the developer evaluation runner's Claude session environment to read the host environment for the session's folder; no app behavior changes."
+    }
+  ]
+}

@@ -626,6 +626,14 @@ export function workspaceClaudeEnv(base: NodeJS.ProcessEnv = hostEnv()): NodeJS.
   );
   return { ...env, CLAUDE_CODE_MAX_RETRIES: String(LIMITS.retries) };
 }
+
+/**
+ * The environment a Claude session's client receives: a session calls `env(folder)` with its
+ * folder, so these take the folder-aware host environment rather than the folder as a base.
+ */
+export function workspaceClaudeSessionEnv(folder?: string): NodeJS.ProcessEnv {
+  return workspaceClaudeEnv(hostEnv({}, folder));
+}
 export function evaluationLimits(evaluation: EvaluationModule): Limits {
   return {
     ...LIMITS,
@@ -958,7 +966,7 @@ export async function runEvaluation(
                   dir,
                   clock,
                   folder,
-                  workspace ? workspaceClaudeEnv : evaluationClaudeEnv,
+                  workspace ? workspaceClaudeSessionEnv : evaluationClaudeSessionEnv,
                   options.version,
                 );
             const executeHost = host;
@@ -1392,12 +1400,16 @@ export function evaluationClaudeEnv(base: NodeJS.ProcessEnv = hostEnv()): NodeJS
   return { ...base, CLAUDE_CODE_MAX_RETRIES: String(LIMITS.retries) };
 }
 
+export function evaluationClaudeSessionEnv(folder?: string): NodeJS.ProcessEnv {
+  return evaluationClaudeEnv(hostEnv({}, folder));
+}
+
 /** A Claude role's production sessions, opened in its account's folder (`claudeRoleFolders`). */
 export function claudeConnection(
   role: AccountModel,
   folder: string,
   clock: Ticker,
-  env: () => NodeJS.ProcessEnv = evaluationClaudeEnv,
+  env: (folder?: string) => NodeJS.ProcessEnv = evaluationClaudeSessionEnv,
 ): { factory: SessionFactory; binding: SessionBinding } {
   return {
     factory: createClaudeSessionFactory({ configDir: folder, clock, env }),
@@ -1447,7 +1459,7 @@ async function productionFactory(
   dir: string,
   clock: Ticker,
   folder: string | undefined,
-  env: () => NodeJS.ProcessEnv,
+  env: (folder?: string) => NodeJS.ProcessEnv,
   version: string,
 ): Promise<{ factory: SessionFactory; binding: SessionBinding }> {
   const vault = evaluationVault(userData);

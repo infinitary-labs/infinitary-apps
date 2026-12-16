@@ -15,6 +15,7 @@ import { randomBytes } from "node:crypto";
 import { createServer, type Server, type Socket } from "node:net";
 import {
   homeProven,
+  RELAY_LINE_MAX,
   RELAY_LINE_MS,
   RELAY_PING_MS,
   type RelayLine,
@@ -91,8 +92,9 @@ type Waiting = {
 };
 
 /**
- * What a pin holds, shared by each connection its home registers with, so a
- * device that began under an older one gives its place back to the newer.
+ * What a pin holds, shared by each connection its home registers with and
+ * kept while a device it joined is still open, so a device that began under
+ * an older connection, even one already gone, still counts for the newer.
  */
 type Load = {
   joined: number;
@@ -119,10 +121,16 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
   const pingMs = options.pingMs ?? RELAY_PING_MS;
   const log = options.log ?? ((line: string) => console.info(`[relay] ${line}`));
   const homes = new Map<string, Home>();
+  const loads = new Map<string, Load>();
   const waiting = new Map<string, Waiting>();
   const perAddress = new Map<string, number>();
   const sockets = new Set<Socket>();
   const short = (pin: string) => pin.slice(0, 8);
+  // A pin's load goes once no home holds it and no device it took is open.
+  const settle = (pin: string, load: Load) => {
+    if (homes.has(pin) || load.joined > 0 || load.waiting > 0) return;
+    if (loads.get(pin) === load) loads.delete(pin);
+  };
 
   // The refusal is written and the socket half-closed; one that does not
   // close its own side soon is let go.
@@ -163,6 +171,7 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
       if (ended) return;
       ended = true;
       home.load.joined -= 1;
+      settle(home.pin, home.load);
       device.destroy();
       homeSocket.destroy();
       log(
@@ -257,10 +266,11 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
     const home: Home = {
       pin,
       control: socket,
-      load: before?.load ?? { joined: 0, waiting: 0, from: new Map() },
+      load: loads.get(pin) ?? { joined: 0, waiting: 0, from: new Map() },
       lastHeard: Date.now(),
     };
     homes.set(pin, home);
+    loads.set(pin, home.load);
     socket.write(relayLine({ said: "ready" }));
     // i18n-exempt: a log line on the relay's own server, never shown in the app
     log(`home ${short(pin)} is here`);
@@ -271,12 +281,12 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
       for (;;) {
         const end = pending.indexOf("\n");
         if (end < 0) break;
+        if (end > RELAY_LINE_MAX) return void socket.destroy();
         const line = readRelayLine(pending.slice(0, end).replace(/\r$/, ""));
         pending = pending.slice(end + 1);
         if (line?.said === "ping") socket.write(relayLine({ said: "pong" }));
       }
-      // Only a line that never ends grows past this.
-      if (pending.length > 4096) socket.destroy();
+      if (pending.length > RELAY_LINE_MAX) socket.destroy();
     };
     socket.setEncoding("latin1");
     socket.on("data", heard);
@@ -296,8 +306,10 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
         if (wait.home !== pin) continue;
         waiting.delete(id);
         clearTimeout(wait.timer);
+        home.load.waiting -= 1;
         refuse(wait.device, "away");
       }
+      settle(pin, home.load);
     });
     socket.resume();
   };

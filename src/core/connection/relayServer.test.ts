@@ -245,6 +245,42 @@ describe("the relay", () => {
     expect((await line(again.control)).line).toMatchObject({ said: "open" });
   });
 
+  it("keeps a computer's joined places counted after its connection goes and it registers again", async () => {
+    const at = await relay({ limits: { joinedPerHome: 1 } });
+    const identity = createKeyIdentity("home");
+    const first = await home(at, identity);
+    const device = await dial(at);
+    device.write(relayLine({ said: "dial", home: first.pin }));
+    const opened = await line(first.control);
+    const id = opened.line?.said === "open" ? opened.line.id : "";
+    const homeSide = await dial(at);
+    homeSide.write(relayLine({ said: "accept", id }));
+    expect((await line(device)).line).toEqual({ said: "ok" });
+
+    first.control.destroy();
+    await expect.poll(() => at.homes()).toEqual([]);
+    const again = await home(at, identity);
+    expect(again.answer).toEqual({ said: "ready" });
+    const second = await dial(at);
+    second.write(relayLine({ said: "dial", home: again.pin }));
+    expect((await line(second)).line).toEqual({ said: "no", why: "busy" });
+
+    // Once the joined device goes, its place is free again.
+    device.destroy();
+    await closings.get(homeSide);
+    const third = await dial(at);
+    third.write(relayLine({ said: "dial", home: again.pin }));
+    expect((await line(again.control)).line).toMatchObject({ said: "open" });
+  });
+
+  it("lets a computer go that says a line longer than the wire allows", async () => {
+    const at = await relay();
+    const own = await home(at);
+    own.control.write(`${"A".repeat(2_000)}\n`);
+    await closings.get(own.control);
+    expect(at.homes()).toEqual([]);
+  });
+
   it("lets the newest proof of a key take its place, and tells waiting devices a computer that went is away", async () => {
     const at = await relay();
     const identity = createKeyIdentity("home");

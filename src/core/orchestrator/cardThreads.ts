@@ -56,7 +56,7 @@ import {
 } from "./readerData";
 import type { WakeCard } from "./reportWakes";
 import { requiredActionCard, requiredActionProvenance } from "./requiredActionCard";
-import { openReviewQuestions } from "./reviewCard";
+import { openReviewQuestions, reviewedTaskOf } from "./reviewCard";
 import { revisionLineWords } from "./revisionLine";
 import { type StackHold, stackHold, stackHoldWords } from "./stackHold";
 
@@ -392,7 +392,13 @@ export class CardThreads {
   /** Whether the card's task keeps a consent on it outside its actions (`cardConsents`). */
   private consentOn(card: Card): boolean {
     const record = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
-    const { allowance, validationDecision } = cardConsents(record?.delivery, card.id);
+    const reviewed = reviewedTaskOf(card, this.host.tasks);
+    const validation = reviewed ? this.host.tasks.get(reviewed) : record;
+    const { allowance, validationDecision } = cardConsents(
+      record?.delivery,
+      card.id,
+      validation?.delivery,
+    );
     return allowance || validationDecision;
   }
 

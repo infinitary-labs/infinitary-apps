@@ -39,11 +39,12 @@ export type AutomaticChoiceFacts = {
 export function cardConsents(
   delivery: TaskRecord["delivery"] | undefined,
   cardId: string,
+  validationDelivery: TaskRecord["delivery"] | undefined = delivery,
 ): Pick<AutomaticChoiceFacts, "allowance" | "validationDecision"> {
   return {
     allowance: Boolean(delivery?.allowanceOffers?.some((offer) => offer.card === cardId)),
     validationDecision: Boolean(
-      delivery?.liveValidation?.permissions.some(
+      validationDelivery?.liveValidation?.permissions.some(
         (permission) => permission.state === "requested" && permission.decision?.card === cardId,
       ),
     ),

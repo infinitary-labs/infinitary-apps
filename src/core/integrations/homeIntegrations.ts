@@ -137,6 +137,7 @@ export function startHomeIntegrations(options: {
   const xReach = host.app.packaged ? undefined : settingFrom(process.env, "X_URL")?.trim();
   // The Mac helper ships inside a macOS build's resources (docs/mac-apps.md);
   // without it the Mac apps connection does not exist.
+  // i18n-exempt: the helper app's file name
   const macHelperPath = join(host.app.resourcesDir, "mac-helper", "Infinitary Mac Helper.app");
   const macHelperApp =
     host.app.platform === "darwin" && existsSync(macHelperPath) ? macHelperPath : undefined;

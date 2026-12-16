@@ -12,7 +12,7 @@
  * through the project's aliases.
  */
 import { randomBytes } from "node:crypto";
-import { createServer, type Server, type Socket } from "node:net";
+import { createServer, isIP, type Server, type Socket } from "node:net";
 import {
   homeProven,
   RELAY_LINE_MAX,
@@ -117,19 +117,30 @@ type Home = {
  */
 export function relayAddressKey(address: string): string {
   const bare = address.replace(/%.*$/, "");
-  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(bare);
-  if (mapped) return mapped[1] as string;
-  if (!bare.includes(":")) return bare;
-  const [head = "", tail] = bare.split("::");
+  // Anything that is not an IPv6 address, IPv4 included, is counted as written.
+  if (isIP(bare) !== 6) return bare;
+  // A dotted IPv4 tail is two of the eight groups.
+  const dotted = /(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(bare);
+  const [a = 0, b = 0, c = 0, d = 0] = dotted ? dotted.slice(1).map(Number) : [];
+  const hex = dotted
+    ? `${bare.slice(0, dotted.index)}${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`
+    : bare;
+  const [head = "", tail] = hex.split("::");
   const front = head ? head.split(":") : [];
   const back = tail ? tail.split(":") : [];
-  const groups =
+  const words = (
     tail === undefined
       ? front
-      : [...front, ...Array(8 - front.length - back.length).fill("0"), ...back];
-  return `${groups
+      : [...front, ...Array(8 - front.length - back.length).fill("0"), ...back]
+  ).map((group) => Number.parseInt(group || "0", 16));
+  // An IPv4-mapped address, however it is written, is the IPv4 address it maps.
+  if (words.slice(0, 5).every((word) => word === 0) && words[5] === 0xffff) {
+    const [high = 0, low = 0] = words.slice(6);
+    return [high >> 8, high & 255, low >> 8, low & 255].join(".");
+  }
+  return `${words
     .slice(0, 4)
-    .map((group) => Number.parseInt(group || "0", 16).toString(16))
+    .map((word) => word.toString(16))
     .join(":")}::/64`;
 }
 

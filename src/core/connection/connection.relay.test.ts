@@ -15,7 +15,7 @@ import { parsePairingLink } from "@shared/devices";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { remoteAllowed } from "@shared/remoteAccess";
 import { HOME_ROUTES_LIVE } from "@shared/standby";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocket } from "ws";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { bundle } from "../../../tests/helpers/computerUpdateWorld";
@@ -26,6 +26,7 @@ import {
   claimLink,
   dialHome,
   fetchFirstmate,
+  HomeDialTimeoutError,
   HomeKeyMismatchError,
   homeSocketUrl,
   pinnedSocket,
@@ -388,6 +389,51 @@ describe("a dial through the relay", () => {
     });
     // Its own wait is longer than the test's: only the stop, once the relay heard it, ends it in time.
     await expect(dialed).rejects.toThrow();
+  });
+
+  it("gives its TLS only the wait the relay's answer left", async () => {
+    // The relay hears the dial, answers OK when the test says, then hears the TLS and never answers it.
+    let relayed: Socket | null = null;
+    let dialHeard: () => void = () => {};
+    let tlsHeard: () => void = () => {};
+    const heard = new Promise<void>((resolve) => (dialHeard = resolve));
+    const tls = new Promise<void>((resolve) => (tlsHeard = resolve));
+    const server = createServer((socket) => {
+      relayed = socket;
+      socket.on("error", () => {});
+      socket.once("data", () => {
+        dialHeard();
+        socket.once("data", () => tlsHeard());
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    stops.push(
+      () =>
+        new Promise<void>((resolve) => {
+          relayed?.destroy();
+          server.close(() => resolve());
+        }),
+    );
+    const where = server.address();
+    const at = `127.0.0.1:${where && typeof where === "object" ? where.port : 0}`;
+
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    try {
+      let ended: unknown = null;
+      const dialed = pinnedSocket({ relay: at }, "pin", null, { relay: null, timeoutMs: 10_000 });
+      dialed.catch((error) => (ended = error));
+      await heard;
+      // Nine of its ten seconds go waiting for the relay's answer.
+      await vi.advanceTimersByTimeAsync(9_000);
+      (relayed as Socket | null)?.write(relayLine({ said: "ok" }));
+      await tls;
+      await vi.advanceTimersByTimeAsync(999);
+      expect(ended).toBeNull();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(ended).toBeInstanceOf(HomeDialTimeoutError);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

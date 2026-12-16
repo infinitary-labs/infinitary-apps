@@ -331,5 +331,8 @@ describe("what the relay counts a peer's address by", () => {
     expect(relayAddressKey("2001:db8:1:3::1")).toBe("2001:db8:1:3::/64");
     expect(relayAddressKey("fe80::1%eth0")).toBe("fe80:0:0:0::/64");
     expect(relayAddressKey("::1")).toBe("0:0:0:0::/64");
+    expect(relayAddressKey("::ffff:cb00:7107")).toBe("203.0.113.7");
+    expect(relayAddressKey("0:0:0:0:0:ffff:203.0.113.7")).toBe("203.0.113.7");
+    expect(relayAddressKey("::a:b:c:1.2.3.4")).toBe("0:0:0:a::/64");
   });
 });

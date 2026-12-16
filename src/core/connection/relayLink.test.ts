@@ -7,8 +7,8 @@ import { RELAY_LINE_MAX, readRelayLine, relayLine } from "./relayWire";
 /**
  * The home's side of the relay (docs/relay.md): after READY the relay
  * announces each device on its own line, and the home opens one connection
- * per announcement. A burst of announcements is read whole, and only an
- * unfinished line longer than the wire allows closes the link.
+ * per announcement. A burst of announcements is read whole, and a line,
+ * finished or not, longer than the wire allows closes the link.
  */
 
 const servers: Server[] = [];
@@ -64,13 +64,7 @@ function link(at: string, accept: (socket: Socket) => void) {
   return made;
 }
 
-async function until(test: () => boolean, ms = 5_000) {
-  const end = Date.now() + ms;
-  while (!test()) {
-    if (Date.now() > end) throw new Error("timed out");
-    await new Promise((done) => setTimeout(done, 20));
-  }
-}
+const until = (test: () => boolean) => expect.poll(test).toBe(true);
 
 describe("the home's link to its relay", () => {
   it("opens a connection for every device in a burst of announcements longer than 4 KiB", async () => {

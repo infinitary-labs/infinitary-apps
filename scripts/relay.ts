@@ -45,6 +45,11 @@ const pins = [
         .filter((line) => line && !line.startsWith("#"))
     : []),
 ];
+// An allow list that names no computer would let every computer in.
+if (values["allow-file"] && pins.length === 0) {
+  console.error(`--allow-file ${values["allow-file"]} names no computer's pin.`);
+  process.exit(2);
+}
 const relay = await startRelay({
   port,
   ...(values.host ? { host: values.host } : {}),

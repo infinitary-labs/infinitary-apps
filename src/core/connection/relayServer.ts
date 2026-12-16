@@ -27,19 +27,31 @@ import {
 export type RelayLimits = {
   /** Homes registered at once. */
   homes: number;
-  /** Sockets open at once from one address, whatever they say. */
+  /** Sockets open at once, from everywhere. */
+  sockets: number;
+  /**
+   * Sockets open at once from one address, whatever they say: above what one
+   * home opens, its connection and one for each joined device.
+   */
   perAddress: number;
   /** Devices waiting at once for one home to answer. */
   waitingPerHome: number;
-  /** Joined connections at once through one home. */
+  /** Devices, waiting or joined, at once through one home: waiting ones hold a place too. */
   joinedPerHome: number;
+  /**
+   * Devices, waiting or joined, at once from one address through one home:
+   * a home's pin is no secret, so one address cannot take every place it has.
+   */
+  perAddressPerHome: number;
 };
 
 export const RELAY_LIMITS: RelayLimits = {
   homes: 1_000,
-  perAddress: 64,
+  sockets: 8_192,
+  perAddress: 96,
   waitingPerHome: 16,
   joinedPerHome: 64,
+  perAddressPerHome: 8,
 };
 
 export type RelayOptions = {
@@ -78,11 +90,21 @@ type Waiting = {
   readonly timer: NodeJS.Timeout;
 };
 
+/**
+ * What a pin holds, shared by each connection its home registers with, so a
+ * device that began under an older one gives its place back to the newer.
+ */
+type Load = {
+  joined: number;
+  waiting: number;
+  /** Devices waiting or joined, by the address each dialed from. */
+  readonly from: Map<string, number>;
+};
+
 type Home = {
   readonly pin: string;
   readonly control: Socket;
-  joined: number;
-  waiting: number;
+  readonly load: Load;
   lastHeard: number;
 };
 
@@ -108,10 +130,15 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
     socket.end(relayLine({ said: "no", why }));
     setTimeout(() => socket.destroy(), lineMs).unref();
   };
+  // Past a socket limit nothing is kept waiting: the refusal goes and the
+  // socket with it, so sockets past the limit hold no place and no timer.
+  const refuseAtOnce = (socket: Socket) => {
+    socket.end(relayLine({ said: "no", why: "busy" }), () => socket.destroy());
+  };
 
   const join = (wait: Waiting, home: Home, homeSocket: Socket, homeRest: Buffer) => {
     const { device } = wait;
-    home.joined += 1;
+    home.load.joined += 1;
     const began = Date.now();
     let fromDevice = 0;
     let fromHome = 0;
@@ -135,7 +162,7 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
     const end = () => {
       if (ended) return;
       ended = true;
-      home.joined -= 1;
+      home.load.joined -= 1;
       device.destroy();
       homeSocket.destroy();
       log(
@@ -154,13 +181,25 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
   const asDevice = (socket: Socket, pin: string, rest: Buffer) => {
     const home = homes.get(pin);
     if (!home) return refuse(socket, "away");
-    if (home.waiting >= limits.waitingPerHome || home.joined >= limits.joinedPerHome)
+    const { load } = home;
+    const address = socket.remoteAddress ?? "";
+    if (
+      load.waiting >= limits.waitingPerHome ||
+      load.waiting + load.joined >= limits.joinedPerHome ||
+      (load.from.get(address) ?? 0) >= limits.perAddressPerHome
+    )
       return refuse(socket, "busy");
+    load.from.set(address, (load.from.get(address) ?? 0) + 1);
+    socket.once("close", () => {
+      const left = (load.from.get(address) ?? 1) - 1;
+      if (left > 0) load.from.set(address, left);
+      else load.from.delete(address);
+    });
     const id = randomBytes(16).toString("base64url");
-    home.waiting += 1;
+    load.waiting += 1;
     const timer = setTimeout(() => {
       if (!waiting.delete(id)) return;
-      home.waiting -= 1;
+      load.waiting -= 1;
       refuse(socket, "late");
     }, lineMs);
     waiting.set(id, { home: pin, device: socket, rest, timer });
@@ -169,7 +208,7 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
       if (wait?.device !== socket) return;
       waiting.delete(id);
       clearTimeout(timer);
-      home.waiting -= 1;
+      load.waiting -= 1;
     });
     home.control.write(relayLine({ said: "open", id }));
   };
@@ -183,7 +222,7 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
     }
     waiting.delete(id);
     clearTimeout(wait.timer);
-    home.waiting -= 1;
+    home.load.waiting -= 1;
     join(wait, home, socket, rest);
   };
 
@@ -193,8 +232,9 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
     const nonce = randomBytes(32).toString("base64url");
     socket.write(relayLine({ said: "challenge", nonce }));
     let proof: Extract<RelayLine, { said: "proof" }> | null = null;
+    let after: Buffer;
     try {
-      await readLines(
+      after = await readLines(
         socket,
         (text) => {
           const line = readRelayLine(text);
@@ -208,6 +248,8 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
       return refuse(socket, "malformed");
     }
     if (!proof || !homeProven(pin, nonce, proof)) return refuse(socket, "unproven");
+    // Other homes may have proven themselves while this one was proving.
+    if (!homes.has(pin) && homes.size >= limits.homes) return refuse(socket, "busy");
     // A home that proves its key again takes its place from a connection
     // that may be gone without saying so, as after its network moved.
     const before = homes.get(pin);
@@ -215,8 +257,7 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
     const home: Home = {
       pin,
       control: socket,
-      joined: before?.joined ?? 0,
-      waiting: before?.waiting ?? 0,
+      load: before?.load ?? { joined: 0, waiting: 0, from: new Map() },
       lastHeard: Date.now(),
     };
     homes.set(pin, home);
@@ -224,14 +265,9 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
     // i18n-exempt: a log line on the relay's own server, never shown in the app
     log(`home ${short(pin)} is here`);
     let pending = "";
-    socket.setEncoding("latin1");
-    socket.on("data", (text: string) => {
+    const heard = (text: string) => {
       home.lastHeard = Date.now();
       pending += text;
-      if (pending.length > 4096) {
-        socket.destroy();
-        return;
-      }
       for (;;) {
         const end = pending.indexOf("\n");
         if (end < 0) break;
@@ -239,7 +275,13 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
         pending = pending.slice(end + 1);
         if (line?.said === "ping") socket.write(relayLine({ said: "pong" }));
       }
-    });
+      // Only a line that never ends grows past this.
+      if (pending.length > 4096) socket.destroy();
+    };
+    socket.setEncoding("latin1");
+    socket.on("data", heard);
+    // What came with the proof is heard as if it came after it.
+    if (after.length > 0) heard(after.toString("latin1"));
     const quiet = setInterval(() => {
       if (Date.now() - home.lastHeard > 2 * pingMs) socket.destroy();
     }, pingMs);
@@ -263,18 +305,18 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
   const server: Server = createServer({ pauseOnConnect: true }, (socket) => {
     sockets.add(socket);
     socket.on("error", () => {});
+    socket.once("close", () => sockets.delete(socket));
     socket.setNoDelay(true);
     socket.setKeepAlive(true, 30_000);
     const address = socket.remoteAddress ?? "";
     const open = (perAddress.get(address) ?? 0) + 1;
     perAddress.set(address, open);
     socket.once("close", () => {
-      sockets.delete(socket);
       const left = (perAddress.get(address) ?? 1) - 1;
       if (left > 0) perAddress.set(address, left);
       else perAddress.delete(address);
     });
-    if (open > limits.perAddress) return refuse(socket, "busy");
+    if (open > limits.perAddress || sockets.size > limits.sockets) return refuseAtOnce(socket);
     let first: RelayLine | null = null;
     readLines(
       socket,

@@ -1,5 +1,9 @@
+import { spawnSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { connect, type Socket } from "node:net";
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
 import { type Relay, startRelay } from "./relayServer";
 import {
@@ -157,6 +161,94 @@ describe("the relay", () => {
     expect((await line(over)).line).toEqual({ said: "no", why: "busy" });
   });
 
+  it("refuses more sockets at once than its limit, from everywhere", async () => {
+    const at = await relay({ limits: { sockets: 1 } });
+    await dial(at);
+    const over = await dial(at);
+    expect((await line(over)).line).toEqual({ said: "no", why: "busy" });
+  });
+
+  it("counts a waiting device in a computer's joined places, and one address's devices apart", async () => {
+    const at = await relay({ limits: { joinedPerHome: 1 } });
+    const own = await home(at);
+    const first = await dial(at);
+    first.write(relayLine({ said: "dial", home: own.pin }));
+    await line(own.control);
+    const second = await dial(at);
+    second.write(relayLine({ said: "dial", home: own.pin }));
+    expect((await line(second)).line).toEqual({ said: "no", why: "busy" });
+
+    const shared = await relay({ limits: { perAddressPerHome: 1 } });
+    const other = await home(shared);
+    const one = await dial(shared);
+    one.write(relayLine({ said: "dial", home: other.pin }));
+    await line(other.control);
+    const two = await dial(shared);
+    two.write(relayLine({ said: "dial", home: other.pin }));
+    expect((await line(two)).line).toEqual({ said: "no", why: "busy" });
+  });
+
+  it("registers no more computers than its limit, however many prove at once", async () => {
+    const at = await relay({ limits: { homes: 1 } });
+    const asking = await Promise.all(
+      ["one", "two"].map(async (name) => {
+        const identity = createKeyIdentity(name);
+        const control = await dial(at);
+        control.write(relayLine({ said: "home", home: homePinOf(identity.cert) }));
+        const asked = await line(control);
+        if (asked.line?.said !== "challenge") throw new Error("no challenge");
+        return { control, identity, nonce: asked.line.nonce };
+      }),
+    );
+    const answers = await Promise.all(
+      asking.map(async ({ control, identity, nonce }) => {
+        const proof = proveHome(identity.key, identity.cert, nonce);
+        control.write(relayLine({ said: "proof", spki: proof.spki, signature: proof.signature }));
+        return (await line(control)).line;
+      }),
+    );
+    expect(answers).toEqual(
+      expect.arrayContaining([{ said: "ready" }, { said: "no", why: "busy" }]),
+    );
+    expect(at.homes()).toHaveLength(1);
+  });
+
+  it("answers a ping that came with the proof", async () => {
+    const at = await relay();
+    const identity = createKeyIdentity("home");
+    const control = await dial(at);
+    control.write(relayLine({ said: "home", home: homePinOf(identity.cert) }));
+    const asked = await line(control);
+    if (asked.line?.said !== "challenge") throw new Error("no challenge");
+    const proof = proveHome(identity.key, identity.cert, asked.line.nonce);
+    control.write(
+      relayLine({ said: "proof", spki: proof.spki, signature: proof.signature }) +
+        relayLine({ said: "ping" }),
+    );
+    let said: (RelayLine | null)[] = [];
+    await readLines(control, (text) => {
+      said = [...said, readRelayLine(text)];
+      return said.length === 2;
+    });
+    expect(said).toEqual([{ said: "ready" }, { said: "pong" }]);
+  });
+
+  it("gives a computer back the places a device took under its older connection", async () => {
+    const at = await relay({ limits: { waitingPerHome: 1 } });
+    const identity = createKeyIdentity("home");
+    const first = await home(at, identity);
+    const early = await dial(at);
+    early.write(relayLine({ said: "dial", home: first.pin }));
+    await line(first.control);
+    const again = await home(at, identity);
+    early.destroy();
+    await closings.get(early);
+
+    const later = await dial(at);
+    later.write(relayLine({ said: "dial", home: again.pin }));
+    expect((await line(again.control)).line).toMatchObject({ said: "open" });
+  });
+
   it("lets the newest proof of a key take its place, and tells waiting devices a computer that went is away", async () => {
     const at = await relay();
     const identity = createKeyIdentity("home");
@@ -172,5 +264,20 @@ describe("the relay", () => {
     await line(again.control);
     again.control.destroy();
     expect((await line(device)).line).toEqual({ said: "no", why: "away" });
+  });
+});
+
+describe("the relay program", () => {
+  it("refuses to start with an allow file that names no computer", () => {
+    const dir = scratchDir("relay-allow-");
+    const file = join(dir, "allow.txt");
+    writeFileSync(file, "# no computers yet\n\n");
+    const ran = spawnSync(
+      process.execPath,
+      ["scripts/relay.ts", "--port", "1", "--host", "127.0.0.1", "--allow-file", file],
+      { encoding: "utf8", timeout: 20_000 },
+    );
+    expect(ran.status).toBe(2);
+    expect(ran.stderr).toContain("names no computer's pin");
   });
 });

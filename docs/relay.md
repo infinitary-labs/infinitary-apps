@@ -79,9 +79,9 @@ It keeps nothing on disk, and logs one line when a computer comes or goes and wh
 
 - **A computer registers only by proving its key** (above, "The wire"): the relay knows no account, and a computer that names another's pin is refused `unproven`.
   A newer proof under the same pin takes the place of an older connection that may be gone without saying so, as after the computer's network moved.
-- **Its person may name the only computers that use it**, by pin, with `--allow` or `--allow-file`; without either, any computer that proves its key may.
+- **Its person may name the only computers that use it**, by pin, with `--allow` or `--allow-file`; without either, any computer that proves its key may. An `--allow-file` that names no pin stops the relay before it listens, rather than letting every computer in.
   A computer's pin is the `key` part of a link it makes.
-- **Limits**: 1,000 computers at once, 64 sockets from one address, 16 devices waiting for one computer and 64 joined connections through one computer (`RELAY_LIMITS`).
+- **Limits**: 1,000 computers at once; 8,192 sockets at once and 96 from one address, refused and closed at once past either; 16 devices waiting for one computer; 64 devices, waiting or joined, through one computer, and 8 of them from one address, since a computer's pin is no secret (`RELAY_LIMITS`).
 - **A device is not checked by the relay**: anyone may ask to be joined to a registered computer, and the computer refuses a key that is not on its list with 401 on the upgrade, after the TLS, as on its own network.
 
 ## What the relay sees
@@ -109,7 +109,7 @@ A view from before this change is never sent `relay` or `throughRelay` (`home-re
 
 ## Tests
 
-- `src/core/connection/relayServer.test.ts`: the relay alone, against sockets on loopback: a computer registers only with its own key's proof and an impostor under its pin is refused, the allow list, a device joined to the connection its computer opens with bytes copied both ways unread, `away`, `late`, `malformed`, `busy` per computer and per address, and a newer proof taking an older connection's place.
+- `src/core/connection/relayServer.test.ts`: the relay alone, against sockets on loopback: a computer registers only with its own key's proof and an impostor under its pin is refused, the allow list, a device joined to the connection its computer opens with bytes copied both ways unread, `away`, `late`, `malformed`, `busy` per computer, per address, per address through one computer and from everywhere, waiting devices counted in a computer's joined places, no more computers than the limit however many prove at once, a ping sent with the proof answered, a newer proof taking an older connection's place and giving back the places its devices held, and the program refusing an allow file that names no computer.
 - `src/core/connection/connection.relay.test.ts`: the real pairing and connection with a relay on loopback: the way out kept only while a relay is set and something is paired, found again after the relay comes back and let go when turned off; a computer none of whose addresses answers controlling the first mate through the relay while the relay copies only TLS records; a key the computer does not hold refused with 401, a link refused through the relay and still open, and a relay that joins the device to another computer refused by the pin; every connected device told when the relay changes; and under the remote access policy, no way out while the network is closed, a relayed device admitted only as one over the network, and every relayed socket cut once the policy closes the network.
 - `src/core/devices/homeRelay.test.ts`: a device keeps the relay its welcome names beside its grant, and lets it go when the computer keeps none.
 - `src/core/connection/relayCompatibility.test.ts`: a view from before the change is never sent `relay` or `throughRelay`, in an answer, a push, a welcome or a routes push.

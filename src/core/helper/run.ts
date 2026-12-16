@@ -402,10 +402,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   };
   // A home on this Mac is dialed at loopback from now on, so a change of
   // this Mac's network address never strands it.
-  const grant = { ...joined.grant, at: homeDialAddress(joined.grant.at, options.interfaces) };
-  if (grant.at !== joined.grant.at) {
+  // Nothing but this Mac reaches a home on it, so no relay is kept for it either.
+  const atHere = { ...joined.grant, at: homeDialAddress(joined.grant.at, options.interfaces) };
+  const grant = homePlace(atHere, options.interfaces).thisMac ? withoutRelay(atHere) : atHere;
+  if (grant.at !== joined.grant.at || grant.relay !== joined.grant.relay) {
     try {
-      joinedHome.dialAt(grant.at);
+      if (grant.relay === joined.grant.relay) joinedHome.dialAt(grant.at);
+      else joinedHome.routes(grant.at, grant.also ?? [], null);
     } catch (error) {
       log(`could not keep where the home is dialed: ${String(error)}`);
     }

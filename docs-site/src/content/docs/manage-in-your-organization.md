@@ -108,6 +108,7 @@ Each list holds at most 64 rules, and all the lists together at most 16,000 char
 A hook is a command that checks each action a crewmate takes, before or after it runs, and can stop it.
 `hooks` sets your organization's hooks, in the same shape as Claude Code's own `hooks` setting, so you can copy over the hooks your organization already gives Claude Code.
 They run before each person's own hooks, at every action they cover, on every model the crew uses, whether or not the person turned **Hooks** on.
+On Cursor models, reads and searches meet no before-action hook.
 `allowManagedHooksOnly` set to `true` keeps only your organization's hooks: each person's own hooks and their projects' hooks stop running, and **Hooks** in Settings reads **Off** and cannot be changed until the key goes.
 
 ```json
@@ -219,7 +220,7 @@ Three more switches decide what a crewmate reads besides its task and its projec
 
 A crew conversation reads these keys when it opens, so a change applies from a task's next start, and a conversation already open keeps what it read.
 A task follows them on every computer it runs on, and a computer that runs work under `disablePersonalResources` reads none of the person's resources, neither the copy sent from the first mate's computer nor its own.
-Antigravity loads a project's own skills by itself, so under `disableRepositorySkills` no crewmate starts on an Antigravity model; Claude models and the other providers' models still run.
+Antigravity and Cursor load a project's own skills by themselves, so under `disableRepositorySkills` no crewmate starts on an Antigravity or Cursor model; Claude models and the other providers' models still run.
 A computer that runs work with a version too old to leave project skills out takes no turn under `disableRepositorySkills`, and its task waits until that computer updates; one too old to leave plugin skills out gets none of the person's resources.
 
 ## Limit what the crew's browser opens
@@ -554,7 +555,7 @@ Each also carries:
 | `infinitary.audit.id` | One id per event, the same on every collector it reaches, so a repeat can be dropped. |
 | `infinitary.task.id`, `infinitary.task.key` | The task it belongs to. |
 | `infinitary.role` | `firstmate` or `crewmate`. |
-| `infinitary.harness` | `pi`, `claude` or `antigravity`. |
+| `infinitary.harness` | `pi`, `claude`, `antigravity` or `cursor-agent`. |
 
 The events and their own fields, and what `OTEL_LOG_TOOL_DETAILS` adds to each:
 

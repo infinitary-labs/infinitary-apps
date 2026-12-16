@@ -13,7 +13,7 @@ source:
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "2fc2ce8159f19529"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -21,7 +21,7 @@ source:
   "#mcp-servers-on-this-computer":
     "b192c7f15c4bcc97"
   "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
+    "f22f7d6375639cea"
   "#limit-what-the-crews-browser-opens":
     "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
@@ -59,7 +59,7 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "4fdab5b94a3bacad"
+    "48dd63b7bfee2acf"
   "#forward-audit-events-to-your-siem":
     "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
@@ -181,6 +181,7 @@ Windows에서 이 정책을 **사용 안 함**으로 설정하거나 줄 없이 
 훅은 선원이 하는 각 동작을 실행 전이나 후에 확인하고, 멈출 수 있는 명령이에요.
 `hooks`는 조직의 훅을 설정해요. 형식이 Claude Code 자체의 `hooks` 설정과 같아서, 조직이 이미 Claude Code에 주는 훅을 그대로 옮겨 올 수 있어요.
 조직의 훅은 각 사람의 훅보다 먼저, 다루는 모든 동작에서, 선원들이 쓰는 모든 모델에서 실행돼요. 그 사람이 **훅**을 켰는지는 상관없어요.
+Cursor 모델에서는 읽기와 검색이 동작 전 훅을 거치지 않아요.
 `allowManagedHooksOnly`를 `true`로 설정하면 조직의 훅만 남아요. 각 사람의 훅과 그 사람의 프로젝트 훅은 더 이상 실행되지 않고, 설정의 **훅**은 **꺼짐**으로 표시되며 이 키가 없어질 때까지 바꿀 수 없어요.
 
 ```json
@@ -292,7 +293,7 @@ Infinitary가 프로그램으로 시작하는 서버는 주소로 연결하지 �
 
 선원들의 대화는 열릴 때 이 키를 읽으므로, 바뀐 내용은 작업이 다음에 시작할 때부터 적용되고 이미 열린 대화는 읽은 내용을 유지해요.
 작업은 실행되는 모든 컴퓨터에서 이 키를 따르고, `disablePersonalResources` 아래에서 작업을 실행하는 컴퓨터는 일등항해사의 컴퓨터에서 보낸 사본이든 자기 것이든 그 사람의 리소스를 전혀 읽지 않아요.
-Antigravity는 프로젝트 자체의 스킬을 스스로 불러오므로, `disableRepositorySkills` 아래에서는 Antigravity 모델로 시작하는 선원이 없어요. Claude 모델과 다른 제공자의 모델은 계속 실행돼요.
+Antigravity와 Cursor는 프로젝트 자체의 스킬을 스스로 불러오므로, `disableRepositorySkills` 아래에서는 Antigravity나 Cursor 모델로 시작하는 선원이 없어요. Claude 모델과 다른 제공자의 모델은 계속 실행돼요.
 프로젝트 스킬을 빼지 못하는 오래된 버전으로 작업을 실행하는 컴퓨터는 `disableRepositorySkills` 아래에서 차례를 맡지 않고, 그 작업은 그 컴퓨터가 업데이트될 때까지 기다려요. 플러그인 스킬을 빼지 못하는 오래된 버전의 컴퓨터는 그 사람의 리소스를 하나도 받지 않아요.
 
 ## 선원들의 브라우저가 여는 것 제한하기 {#limit-what-the-crews-browser-opens}
@@ -627,7 +628,7 @@ Claude Code는 `http/protobuf`와 `http/json`에서만 명령의 헤더를 쓰�
 | `infinitary.audit.id` | 이벤트마다 하나인 ID로, 도착하는 모든 컬렉터에서 같아서 중복을 버릴 수 있어요. |
 | `infinitary.task.id`, `infinitary.task.key` | 이벤트가 속한 작업. |
 | `infinitary.role` | `firstmate` 또는 `crewmate`. |
-| `infinitary.harness` | `pi`, `claude` 또는 `antigravity`. |
+| `infinitary.harness` | `pi`, `claude`, `antigravity` 또는 `cursor-agent`. |
 
 이벤트와 각 이벤트의 필드, 그리고 `OTEL_LOG_TOOL_DETAILS`가 각각에 더하는 것은 다음과 같아요:
 

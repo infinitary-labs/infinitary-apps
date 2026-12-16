@@ -1,3 +1,4 @@
+import { CURSOR_AGENT_PROVIDER_ID } from "@shared/cursorAgent";
 import { describe, expect, it } from "vitest";
 import { type AccountCandidate, selectAccount } from "./accountPolicy";
 
@@ -316,5 +317,28 @@ describe("selectAccount keeps to each account's Use on", () => {
       project: null,
     });
     expect(decision.accountId).toBeUndefined();
+  });
+});
+
+// Outside request #379 (`docs/cursor-agent-client.md`, "Cursor's terms"): a Cursor plan runs
+// on one active account, the one its group marks, never spread across sign-ins.
+describe("selectAccount on a Cursor plan", () => {
+  it("runs work on the one active account only, however much another has left", () => {
+    const decision = selectAccount({
+      providerId: CURSOR_AGENT_PROVIDER_ID,
+      candidates: [
+        candidate({ accountId: "a", label: "Office", effectivePercentRemaining: 90 }),
+        candidate({ accountId: "b", label: "Personal", effectivePercentRemaining: 20 }),
+      ],
+      pinnedAccountId: "b",
+    });
+    expect(decision.accountId).toBe("b");
+    expect(decision.reasons).toContain("skipped Office: not active");
+
+    const noneActive = selectAccount({
+      providerId: CURSOR_AGENT_PROVIDER_ID,
+      candidates: [candidate({ accountId: "a", effectivePercentRemaining: 90 })],
+    });
+    expect(noneActive.accountId).toBeUndefined();
   });
 });

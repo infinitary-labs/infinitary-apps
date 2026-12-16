@@ -57,4 +57,22 @@ describe("rowsForHome", () => {
     );
     expect(row).not.toHaveProperty("planSide");
   });
+
+  // The maintainer's review of the Cursor backend: a Cursor account there,
+  // which runs on that computer's own Grok Build, reaches only a home that
+  // reads its rows and routes to it (`cursor-agent-on-computers`).
+  it("keeps a Cursor account only for a home that lists the Cursor change", () => {
+    const cursor: AccountView = {
+      ...SEAT,
+      id: "cursor",
+      providerId: "cursor-agent",
+      label: "Cursor",
+    };
+    expect(rowsForHome([SEAT, cursor], ["cursor-agent-on-computers"]).map((row) => row.id)).toEqual(
+      ["seat", "cursor"],
+    );
+    expect(rowsForHome([SEAT, cursor], ["antigravity-on-computers"]).map((row) => row.id)).toEqual([
+      "seat",
+    ]);
+  });
 });

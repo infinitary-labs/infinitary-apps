@@ -13,7 +13,7 @@ source:
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "2fc2ce8159f19529"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -21,7 +21,7 @@ source:
   "#mcp-servers-on-this-computer":
     "b192c7f15c4bcc97"
   "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
+    "f22f7d6375639cea"
   "#limit-what-the-crews-browser-opens":
     "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
@@ -59,7 +59,7 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "4fdab5b94a3bacad"
+    "48dd63b7bfee2acf"
   "#forward-audit-events-to-your-siem":
     "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
@@ -182,6 +182,7 @@ Windows では、このポリシーを **無効** にしても、行を入れず
 フックは、乗組員が行う各操作を、実行の前または後に確認し、止めることができるコマンドです。
 `hooks` は組織のフックを設定します。形は Claude Code 自身の `hooks` 設定と同じなので、組織がすでに Claude Code に設定しているフックを写せます。
 組織のフックは、各自のフックより先に、対象となるすべての操作で、乗組員が使うどのモデルでも実行されます。本人が **フック** をオンにしているかどうかは問いません。
+Cursor モデルでは、読み取りと検索は操作前のフックを通りません。
 `allowManagedHooksOnly` を `true` にすると、組織のフックだけが残ります。各自のフックとそのプロジェクトのフックは実行されなくなり、設定の **フック** は **オフ** と表示され、このキーがなくなるまで変更できません。
 
 ```json
@@ -293,7 +294,7 @@ Infinitary がプログラムとして起動するサーバーはアドレスで
 
 乗組員の会話はこれらのキーを開いたときに読み取るので、変更はタスクの次の開始から適用され、すでに開いている会話は読み取った内容のままです。
 タスクは実行されるすべてのコンピューターでこれらに従い、`disablePersonalResources` のもとで作業を実行するコンピューターは、一等航海士のコンピューターから送られたコピーも自分のものも含め、本人のリソースを一切読み込みません。
-Antigravity はプロジェクト自身のスキルを自分で読み込むので、`disableRepositorySkills` のもとでは Antigravity のモデルで乗組員は起動しません。Claude のモデルとほかのプロバイダーのモデルは引き続き動きます。
+Antigravity と Cursor はプロジェクト自身のスキルを自分で読み込むので、`disableRepositorySkills` のもとでは Antigravity と Cursor のモデルで乗組員は起動しません。Claude のモデルとほかのプロバイダーのモデルは引き続き動きます。
 プロジェクトのスキルを外せない古いバージョンで作業を実行するコンピューターは、`disableRepositorySkills` のもとではターンを引き受けず、そのタスクはそのコンピューターがアップデートされるまで待ちます。プラグインのスキルを外せない古いコンピューターには、本人のリソースは一切渡りません。
 
 ## 乗組員のブラウザが開くものを制限する {#limit-what-the-crews-browser-opens}
@@ -628,7 +629,7 @@ Claude Code がコマンドのヘッダーを使うのは `http/protobuf` と `h
 | `infinitary.audit.id` | イベントごとに 1 つの ID。届くどのコレクターでも同じなので、重複を捨てられます。 |
 | `infinitary.task.id`、`infinitary.task.key` | そのイベントが属するタスク。 |
 | `infinitary.role` | `firstmate` または `crewmate`。 |
-| `infinitary.harness` | `pi`、`claude`、`antigravity` のいずれか。 |
+| `infinitary.harness` | `pi`、`claude`、`antigravity`、`cursor-agent` のいずれか。 |
 
 イベントとそれぞれのフィールド、そして `OTEL_LOG_TOOL_DETAILS` がそれぞれに加えるものは次のとおりです。
 

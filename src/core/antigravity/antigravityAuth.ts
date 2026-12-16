@@ -21,15 +21,10 @@ import {
   statusFromHealth,
 } from "../accounts/accountBackend";
 import type { CredentialHealth, RenewalOutcome } from "../accounts/credentialHealth";
+import { AcpConnection, AcpTimeout, isRecord } from "../acp/acpConnection";
+import { type OfferedModel, versionAtLeast, versionOf } from "../acp/acpReading";
 import { hostEnv } from "../hostEnv";
-import { AcpConnection, AcpTimeout, isRecord } from "./acpConnection";
-import {
-  isOfferedAntigravityModel,
-  type OfferedModel,
-  versionAtLeast,
-  versionOf,
-} from "./acpReading";
-import { antigravityAppFound, resolveAgyExecutable } from "./agyExecutable";
+import { AGY_ACP_WORDS, antigravityAppFound, resolveAgyExecutable } from "./agyExecutable";
 import {
   ANTIGRAVITY_TIER_FILE,
   buildAgyFolderLaunch,
@@ -50,6 +45,7 @@ import {
   type SignInCheckOptions,
 } from "./antigravitySignInCheck";
 import { usageEnv } from "./antigravityUsage";
+import { isOfferedAntigravityModel } from "./geminiChoice";
 
 /**
  * The account backend for a Google AI plan run through the Antigravity
@@ -645,7 +641,7 @@ async function programServed(
   clientVersion: string,
   waitMs: number,
 ): Promise<boolean> {
-  const acp = new AcpConnection(launch, async () => null);
+  const acp = new AcpConnection(launch, async () => null, AGY_ACP_WORDS);
   try {
     const init = await acp.request(
       "initialize",
@@ -682,6 +678,7 @@ async function acpLogoutFolder(
   const acp = new AcpConnection(
     { command: program.command, args: launch.args, cwd: geminiDir, env: launch.env },
     async () => null,
+    AGY_ACP_WORDS,
   );
   try {
     await acp.request(

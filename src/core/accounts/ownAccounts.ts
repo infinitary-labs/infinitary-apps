@@ -17,6 +17,7 @@ import { AntigravityHome } from "../antigravity/antigravityHome";
 import type { ClaudeAccess } from "../claude/claudeAccess";
 import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { claudeCredentialStamp, clearKeychainLock, readClaudeStore } from "../claude/claudeQuota";
+import { CursorAgentHome } from "../cursorAgent/cursorAgentHome";
 import type { HostKeychain } from "../host";
 import {
   type AccountStore,
@@ -52,6 +53,7 @@ import {
   roomOf,
   type SensedRoom,
 } from "../quota/spentAllowance";
+import type { AccountBackend } from "./accountBackend";
 import { CredentialHealthService } from "./credentialHealthService";
 
 /**
@@ -70,6 +72,8 @@ export type OwnAccountsOptions = {
   claude: Omit<OwnClaude, "configDir">;
   now?: () => number;
   antigravity?: ConstructorParameters<typeof AntigravityHome>[0];
+  /** Stand-ins for Grok Build a test plays (`CursorAgentHome`). */
+  cursorAgent?: ConstructorParameters<typeof CursorAgentHome>[0];
   clientVersion?: string;
 };
 
@@ -94,6 +98,10 @@ export type OwnClaude = {
 
 export type OwnAccounts = AccountStore & {
   antigravity: AntigravityHome;
+  /** Crewmates on a Cursor plan through this computer's own Grok Build (docs/cursor-agent-client.md). */
+  cursorAgent: CursorAgentHome;
+  /** Every backend but Pi's that the store signs accounts in through, each a provider row's. */
+  backends: AccountBackend[];
   health: CredentialHealthService;
   allowance: OwnAllowance;
 };
@@ -217,10 +225,13 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
   const antigravity = new AntigravityHome(options.antigravity, {
     ...(options.clientVersion ? { clientVersion: options.clientVersion } : {}),
   });
+  const cursorAgent = new CursorAgentHome(options.cursorAgent);
+  const backends = [...(options.store.backends ?? []), antigravity.backend, cursorAgent.backend];
   const store = createAccountStore(options.paths, {
     ...options.store,
-    backends: [...(options.store.backends ?? []), antigravity.backend],
+    backends,
     antigravityOffers: antigravity.offers,
+    cursorAgentOffers: cursorAgent.offers,
     now,
   });
   const { vault } = store;
@@ -236,6 +247,8 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
   return {
     ...store,
     antigravity,
+    cursorAgent,
+    backends,
     health,
     allowance: ownAllowance(
       store,

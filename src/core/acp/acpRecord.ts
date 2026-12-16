@@ -4,18 +4,19 @@ import { dirname, join } from "node:path";
 import type { ContractStamp, SessionImage } from "../session/session";
 
 /**
- * The app's own record of an Antigravity conversation, written as it
- * happens in the Pi session dialect (a `session` header, then `message`
- * entries), so every reader of a rolling session's record - a task's
- * Activity, the replay engine, Observe - reads an Antigravity-served turn
- * as it reads a Pi-served one, through the one reader
- * (`src/core/storage/sessionReader.ts`), with nothing of its own.
+ * The app's own record of a conversation with a program spoken to over the
+ * Agent Client Protocol (Antigravity, Cursor), written as it happens in the
+ * Pi session dialect (a `session` header, then `message` entries), so every
+ * reader of a rolling session's record - a task's Activity, the replay
+ * engine, Observe - reads such a turn as it reads a Pi-served one, through
+ * the one reader (`src/core/storage/sessionReader.ts`), with nothing of its
+ * own.
  *
- * Antigravity keeps its own conversation store, which Infinitary never
+ * Each program keeps its own conversation store, which Infinitary never
  * reads; this record is built from what the program streams to the client:
  * the prompt as sent, each assistant message's words, thinking and tool
  * calls, and each call's result as a `toolResult` message. The program's
- * own models are labelled under `PROVIDER`.
+ * own models are labelled under the provider the session names.
  */
 
 type Entry = Record<string, unknown>;
@@ -32,7 +33,7 @@ const CONTRACT_ENTRY = "fm-contract";
 
 export type RecordModel = { provider: string; id: string };
 
-export class AntigravityRecord {
+export class AcpRecord {
   private leaf: string | null = null;
   private open: { parts: Part[]; at: string } | undefined;
   /** Each call of the open message and the ones written: its name, for its result. */
@@ -62,9 +63,7 @@ export class AntigravityRecord {
   /** The record of `sessionId` in `dir`: `<sessionId>.jsonl`. */
   static pathIn(dir: string, sessionId: string): string {
     if (!/^[A-Za-z0-9._-]+$/.test(sessionId) || sessionId.startsWith(".")) {
-      throw new Error(
-        `An Antigravity conversation id this app cannot name a file by: ${sessionId}`,
-      );
+      throw new Error(`A conversation id this app cannot name a file by: ${sessionId}`);
     }
     return join(dir, `${sessionId}.jsonl`);
   }

@@ -27,7 +27,7 @@ const auditBaseSchema = z.object({
   task: z.object({ id: z.string().min(1).max(256), key: z.string().min(1).max(64).optional() }),
   role: z.enum(["firstmate", "crewmate", "other"]),
   /** The session's harness (`SessionFactory.backend`) where the sender knows it. */
-  harness: z.enum(["pi", "claude", "antigravity"]).optional(),
+  harness: z.enum(["pi", "claude", "antigravity", "cursor-agent"]).optional(),
 });
 
 /** What the place an event is heard at knows of it; the sender adds the rest. */

@@ -27,12 +27,13 @@ import {
   placedSecretUseAnswerSchema,
 } from "@shared/workSecrets";
 import { WORK_RELEASE_ORDER, WORK_SAVE_ORDER } from "@shared/workUpdate";
-import { ANTIGRAVITY_ON_COMPUTERS, checkAntigravitySave } from "../antigravity/placedContract";
+import { ANTIGRAVITY_ON_COMPUTERS, checkSaveForHome } from "../antigravity/placedContract";
 import { isBridgedAppTool } from "../axi/appToolRegistry";
 import { appToolWordsFor, splitAppCommands } from "../axi/appToolSwitch";
 import { withAppToolWords } from "../axi/appToolWords";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { revisionFor } from "../connection/projectFileCompatibility";
+import { CURSOR_AGENT_ON_COMPUTERS } from "../cursorAgent/placedContract";
 import {
   HomeLinkStoppedError,
   HomeRefusalError,
@@ -268,7 +269,7 @@ export class SessionHost {
       stopped: () => this.stopped,
       live: () => this.live,
       updateHolding: () => this.updates.holding,
-      homeTakesAntigravity: () => this.homeTakesAntigravity(),
+      homeLacks: (backend) => this.homeLacks(backend),
     });
     this.stopHearingOutboxes = options.tasks.listenToOutboxes({
       synced: (task, through) => {
@@ -466,7 +467,7 @@ export class SessionHost {
   ): Promise<WorkOrderResponse<C>> {
     if (channel === "inf:session:roster") return this.roster() as WorkOrderResponse<C>;
     if (channel === WORK_SAVE_ORDER) {
-      if (!this.homeTakesAntigravity()) checkAntigravitySave(this.held.values());
+      checkSaveForHome(this.held.values(), (backend) => this.homeLacks(backend));
       return this.updates.saveForUpdate() as Promise<WorkOrderResponse<C>>;
     }
     if (channel === WORK_RELEASE_ORDER)
@@ -673,8 +674,12 @@ export class SessionHost {
     this.options.tasks.applied(held.task, orderId, answer);
   }
 
-  private homeTakesAntigravity(): boolean {
-    return listsChange(this.options.homeChanges?.(), ANTIGRAVITY_ON_COMPUTERS);
+  /** Antigravity and Cursor conversations here need a home that lists the change carrying them. */
+  private homeLacks(backend: string | null | undefined): boolean {
+    const changes = this.options.homeChanges?.();
+    if (backend === "antigravity") return !listsChange(changes, ANTIGRAVITY_ON_COMPUTERS);
+    if (backend === "cursor-agent") return !listsChange(changes, CURSOR_AGENT_ON_COMPUTERS);
+    return false;
   }
 
   private roster(): WorkOrderResponse<"inf:session:roster"> {
@@ -697,9 +702,7 @@ export class SessionHost {
       tasks: [...tasks].sort().map((task) => {
         const held = this.hold(task);
         const state =
-          held.session && (held.backend !== "antigravity" || this.homeTakesAntigravity())
-            ? this.stateOf(held)
-            : undefined;
+          held.session && !this.homeLacks(held.backend) ? this.stateOf(held) : undefined;
         const account = held.account ?? held.state.account;
         return {
           task,
@@ -736,10 +739,7 @@ export class SessionHost {
   ): Promise<PlacedState | undefined> {
     if (held.state.closed)
       throw new Error("This task's conversation was closed here, so it opens no more.");
-    if (
-      (spec.binding.backend === "antigravity" || held.backend === "antigravity") &&
-      !this.homeTakesAntigravity()
-    ) {
+    if (this.homeLacks(spec.binding.backend) || this.homeLacks(held.backend)) {
       if (reattach) return undefined;
       throw new Error(m.commandHomeUpdate());
     }

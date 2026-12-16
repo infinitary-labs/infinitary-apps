@@ -11,16 +11,16 @@ import {
 import { validateToolArgs } from "../session/toolArgs";
 import { type BoundTool, toolContent } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
-import { type AgyServedTool, agyServedTool } from "./toolBudget";
 
 /**
- * The app's tools for one Antigravity session, served to the program over
+ * The app's tools for one session of a program the app speaks the Agent
+ * Client Protocol with (Antigravity, Cursor), served to the program over
  * this computer's loopback as an MCP server (the protocol's HTTP transport):
  * the same bound tools Pi and Claude serve, by the same names and
  * descriptions, each call checked against its whole schema before it runs.
- * The schemas are listed without their field descriptions, which the
- * instructions carry instead, to stay inside the program's customization
- * budget (`toolBudget.ts`).
+ * How each tool is listed is the program's own (`serve`): Antigravity lists
+ * the schemas without their field descriptions, to stay inside its
+ * customization budget (`antigravity/toolBudget.ts`).
  *
  * Anything on this computer can reach a loopback port, a web page among
  * them, so each session's server has its own 256-bit key, handed to the
@@ -40,21 +40,25 @@ export type AcpToolServerAddress = {
 /** A call that ran, as the server saw it: which tool, and whether it answered an error. */
 export type AcpToolCallSeen = { name: string; isError: boolean };
 
+/** A tool as the server lists it to the program. */
+export type AcpServedTool = { name: string; description: string; inputSchema: { type: "object" } };
+
 export class AcpToolServer {
   private readonly key = randomBytes(32).toString("hex");
   private server: Server | undefined;
   private port = 0;
   private readonly byName: Map<string, BoundTool>;
-  /** The list the program is served, built once: the program's budget counts this. */
-  readonly served: readonly AgyServedTool[];
+  /** The list the program is served, built once: a program's budget counts this. */
+  readonly served: readonly AcpServedTool[];
   private listed = false;
 
   constructor(
     tools: readonly BoundTool[],
+    serve: (tool: BoundTool) => AcpServedTool,
     private readonly onCall?: (call: AcpToolCallSeen) => void,
   ) {
     this.byName = new Map(tools.map((tool) => [tool.name, tool]));
-    this.served = tools.map(agyServedTool);
+    this.served = tools.map(serve);
   }
 
   /** Starts listening on a free loopback port; idempotent. */

@@ -20,7 +20,9 @@ import type { CredentialHealth, RenewalOutcome, RenewReason } from "./credential
  * Phase 7 registers the second backend (Claude) behind the first (Pi). The
  * shape is deliberately backend-neutral, but the set is closed: a supported
  * subscription runs through Pi, and Claude and Antigravity are the two
- * exceptions (captain, 2026-09-24 and 2026-11-11).
+ * exceptions (captain, 2026-09-24 and 2026-11-11). A Cursor plan through
+ * Grok Build is a third, for crewmates only (outside request #379;
+ * docs/cursor-agent-client.md).
  */
 
 /**
@@ -34,14 +36,17 @@ import type { CredentialHealth, RenewalOutcome, RenewReason } from "./credential
  * sign-in the installed Antigravity program keeps for this user, which only
  * the program reads; `antigravity-folder` is an Antigravity account's own
  * isolated `.gemini` folder in the vault, run with `--gemini-dir` and
- * `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`.
+ * `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`. `cursor-agent-folder` is a Cursor
+ * account's own home folder in the vault, which the Grok Build program runs
+ * in as its home and keeps its sign-in in.
  */
 export type AccountBinding =
   | { via: "pi-runtime"; authPath: string; modelsPath: string }
   | { via: "own-folder"; configDir: string }
   | { via: "default-login" }
   | { via: "antigravity-login" }
-  | { via: "antigravity-folder"; geminiDir: string };
+  | { via: "antigravity-folder"; geminiDir: string }
+  | { via: "cursor-agent-folder"; home: string };
 
 export type AccountStatus = {
   connected: boolean;

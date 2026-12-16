@@ -13,7 +13,7 @@ source:
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "2fc2ce8159f19529"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -21,7 +21,7 @@ source:
   "#mcp-servers-on-this-computer":
     "b192c7f15c4bcc97"
   "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
+    "f22f7d6375639cea"
   "#limit-what-the-crews-browser-opens":
     "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
@@ -59,7 +59,7 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "4fdab5b94a3bacad"
+    "48dd63b7bfee2acf"
   "#forward-audit-events-to-your-siem":
     "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
@@ -181,6 +181,7 @@ description: 面向管理员。通过 Mac 配置描述文件、Windows 组策略
 钩子是一条命令，它会在船员的每项操作运行之前或之后检查这项操作，并且可以停止它。
 `hooks` 设置你的组织的钩子，格式与 Claude Code 自己的 `hooks` 设置相同，所以你可以直接照搬你的组织已经给 Claude Code 的钩子。
 它们会先于每个人自己的钩子运行，在它们涵盖的每项操作上运行，也在船员使用的每个模型上运行，无论这个人是否打开了“**钩子**”。
+在 Cursor 模型上，读取和搜索不会经过操作前的钩子。
 把 `allowManagedHooksOnly` 设为 `true` 就只保留你的组织的钩子：每个人自己的钩子和其项目中的钩子都不再运行，设置中的“**钩子**”显示“**关闭**”，在这个键被删除之前无法更改。
 
 ```json
@@ -292,7 +293,7 @@ Infinitary 自己在这台电脑上的监听端，例如登录完成后返回的
 
 船员的对话在打开时读取这些键，所以更改从任务下一次启动时生效，已经打开的对话保留它读到的内容。
 任务在它运行的每台电脑上都遵守这些键，在 `disablePersonalResources` 下运行工作的电脑不读取这个人的任何资源，无论是从大副所在电脑发来的副本，还是它自己的。
-Antigravity 会自行加载项目自己的技能，所以在 `disableRepositorySkills` 下，没有船员会在 Antigravity 模型上启动；Claude 模型和其他服务商的模型仍会运行。
+Antigravity 和 Cursor 会自行加载项目自己的技能，所以在 `disableRepositorySkills` 下，没有船员会在 Antigravity 或 Cursor 模型上启动；Claude 模型和其他服务商的模型仍会运行。
 运行工作的电脑如果版本太旧，无法排除项目技能，就不会在 `disableRepositorySkills` 下处理任何一轮，它的任务会等到这台电脑更新；版本太旧、无法排除插件技能的电脑，不会得到这个人的任何资源。
 
 ## 限制船员的浏览器打开的内容 {#limit-what-the-crews-browser-opens}
@@ -627,7 +628,7 @@ Claude Code 只在 `http/protobuf` 和 `http/json` 下使用这个命令的请�
 | `infinitary.audit.id` | 每个事件一个 ID，在它到达的每个收集器上都相同，因此可以丢弃重复项。 |
 | `infinitary.task.id`、`infinitary.task.key` | 它所属的任务。 |
 | `infinitary.role` | `firstmate` 或 `crewmate`。 |
-| `infinitary.harness` | `pi`、`claude` 或 `antigravity`。 |
+| `infinitary.harness` | `pi`、`claude`、`antigravity` 或 `cursor-agent`。 |
 
 各事件及其自身的字段，以及 `OTEL_LOG_TOOL_DETAILS` 为每个事件加入的内容：
 

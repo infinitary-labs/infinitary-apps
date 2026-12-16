@@ -179,9 +179,12 @@ export function acpPass(cwd: string, call: Json, appTool: boolean): GatePass | u
 /**
  * Where a call its first step passed as an edit writes, each path relative to
  * the working copy with `/` between folders: the file a Claude or Pi write or
- * edit tool names, or each location of an Antigravity edit (`input` is then
- * the protocol's whole call, as `acpPass` reads it). A shell command's writes
- * are never here: only the command knows where it wrote.
+ * edit tool names, or each location of an Antigravity or Cursor edit (`input`
+ * is then the protocol's whole call, as `acpPass` reads it). Grok Build sends a
+ * Cursor edit with no locations, so `input` must be the call its gate shape
+ * located (`grokLocated`, which names the file from `rawInput`), the same one
+ * the gate classified. A shell command's writes are never here: only the
+ * command knows where it wrote.
  */
 export function editedPaths(
   runtime: GateRuntime,
@@ -235,13 +238,20 @@ function cutInput(whole: string): string {
     : whole;
 }
 
+/** The shell tools whose input carries the model's own `description` of the command. */
+// i18n-exempt: the client's tool names.
+const DESCRIBED_SHELLS: Readonly<Partial<Record<GateRuntime, string>>> = {
+  claude: "Bash",
+  "cursor-agent": "run_terminal_command",
+};
+
 /**
- * The input a call's key is made from: Claude's shell call less its
- * `description`, the model's own words for the command, so the same command
- * said another way is still the call the captain said yes to.
+ * The input a call's key is made from: a shell call less its `description`,
+ * the model's own words for the command, so the same command said another
+ * way is still the call the captain said yes to.
  */
 function keyedInput(runtime: GateRuntime, tool: string, input: unknown): unknown {
-  if (runtime !== "claude" || tool !== "Bash" || typeof input !== "object" || input === null)
+  if (DESCRIBED_SHELLS[runtime] !== tool || typeof input !== "object" || input === null)
     return input;
   const { description: _description, ...rest } = input as Json;
   return rest;

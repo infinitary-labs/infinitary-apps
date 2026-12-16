@@ -13,7 +13,7 @@ source:
   "#the-reviewers-rules":
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
-    "b8d462f8e5666041"
+    "2fc2ce8159f19529"
   "#allow-only-some-mcp-servers":
     "43eda37d3572713d"
   "#the-addresses-of-infinitarys-own-mcp-connections":
@@ -21,7 +21,7 @@ source:
   "#mcp-servers-on-this-computer":
     "b192c7f15c4bcc97"
   "#turn-off-skills-and-the-persons-own-resources":
-    "5fe18e9916fc6466"
+    "f22f7d6375639cea"
   "#limit-what-the-crews-browser-opens":
     "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
@@ -59,7 +59,7 @@ source:
   "#what-arrives":
     "89c997088b75a360"
   "#the-audit-events":
-    "4fdab5b94a3bacad"
+    "48dd63b7bfee2acf"
   "#forward-audit-events-to-your-siem":
     "abc321695ed3b305"
   "#notice-a-computer-that-stops-reporting":
@@ -181,6 +181,7 @@ Cada lista guarda no máximo 64 regras, e todas as listas juntas no máximo 16.0
 Um hook é um comando que verifica cada ação que um tripulante faz, antes ou depois de ela rodar, e pode pará-la.
 `hooks` define os hooks da sua organização, no mesmo formato do ajuste `hooks` do próprio Claude Code, então você pode copiar os hooks que a sua organização já dá ao Claude Code.
 Eles rodam antes dos hooks próprios de cada pessoa, em cada ação que cobrem, em todo modelo que a tripulação usa, com **Hooks** ativado pela pessoa ou não.
+Nos modelos Cursor, leituras e buscas não passam por nenhum hook antes da ação.
 `allowManagedHooksOnly` definido como `true` mantém só os hooks da sua organização: os hooks próprios de cada pessoa e os dos projetos dela param de rodar, e **Hooks** em Ajustes mostra **Desativado** e não pode ser mudado até a chave sair.
 
 ```json
@@ -292,7 +293,7 @@ Mais três interruptores decidem o que um tripulante lê além da tarefa e do c�
 
 Uma conversa da tripulação lê essas chaves quando abre, então uma mudança vale a partir do próximo início de uma tarefa, e uma conversa já aberta mantém o que leu.
 Uma tarefa as segue em todo computador em que roda, e um computador que executa trabalho sob `disablePersonalResources` não lê nenhum dos recursos da pessoa, nem a cópia enviada do computador do imediato nem os próprios.
-O Antigravity carrega sozinho as habilidades do próprio projeto, então sob `disableRepositorySkills` nenhum tripulante começa em um modelo do Antigravity; os modelos Claude e os dos outros provedores continuam rodando.
+O Antigravity e o Cursor carregam sozinhos as habilidades do próprio projeto, então sob `disableRepositorySkills` nenhum tripulante começa em um modelo do Antigravity ou do Cursor; os modelos Claude e os dos outros provedores continuam rodando.
 Um computador que executa trabalho com uma versão antiga demais para deixar de fora as habilidades do projeto não atende nenhum turno sob `disableRepositorySkills`, e a tarefa dele espera até esse computador se atualizar; um antigo demais para deixar de fora as habilidades de plugins não recebe nenhum dos recursos da pessoa.
 
 ## Limitar o que o navegador da tripulação abre {#limit-what-the-crews-browser-opens}
@@ -627,7 +628,7 @@ Cada um também traz:
 | `infinitary.audit.id` | Um id por evento, o mesmo em todos os coletores a que ele chega, para que uma repetição possa ser descartada. |
 | `infinitary.task.id`, `infinitary.task.key` | A tarefa a que ele pertence. |
 | `infinitary.role` | `firstmate` ou `crewmate`. |
-| `infinitary.harness` | `pi`, `claude` ou `antigravity`. |
+| `infinitary.harness` | `pi`, `claude`, `antigravity` ou `cursor-agent`. |
 
 Os eventos e os campos próprios deles, e o que `OTEL_LOG_TOOL_DETAILS` acrescenta a cada um:
 

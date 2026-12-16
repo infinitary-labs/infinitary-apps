@@ -412,6 +412,18 @@ export class JoinedHome {
     this.keep({ ...said, at, ...(via ? { via } : {}) });
   }
 
+  /**
+   * This computer's own first mate took the work over: the grant dials it at
+   * `at` from now on, with no other address and no relay, since nothing but
+   * this computer reaches it.
+   */
+  tookOverHere(at: string): void {
+    const joined = this.read();
+    if (!joined) return;
+    const { also: _also, relay: _relay, ...grant } = joined.grant;
+    this.writeHome({ ...joined, grant: { ...grant, at } });
+  }
+
   /** Only the confirmed destination replaces its tunnel, and only with loopback, never an advertised address. */
   moveWorkHere(move: { to: string; homeNumber: number }, port: number): DeviceGrant | null {
     const home = dirname(this.dir);

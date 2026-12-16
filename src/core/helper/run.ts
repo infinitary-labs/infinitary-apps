@@ -1147,7 +1147,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       }
       try {
         joinedHome.keepHomeNumber(homeNumber);
-        if (at) joinedHome.dialAt(at);
+        if (at) joinedHome.tookOverHere(at);
       } catch (error) {
         log(`could not keep where this computer's first mate answers: ${String(error)}`);
       }

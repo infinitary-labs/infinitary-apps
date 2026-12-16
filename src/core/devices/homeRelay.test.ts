@@ -114,4 +114,29 @@ describe("a device keeps the relay its home names", () => {
     expect(store.read()?.grant.relay).toBeUndefined();
     expect(existsSync(join(home, "work", HOME_RELAY_FILE))).toBe(false);
   });
+
+  it("lets the relay go once this computer's own first mate takes the work over", () => {
+    const dir = scratchDir("infinitary-relay-took-over-");
+    const own = createKeyIdentity("Paired work computer");
+    const store = new JoinedHome(dir);
+    store.join(
+      {
+        kind: "mac",
+        at: "192.0.2.20:47623",
+        also: ["198.51.100.4:47623"],
+        deviceId: "mini",
+        homeKey: createKeyIdentity("home").pin,
+        key: own.key,
+        cert: own.cert,
+        relay: "relay.example.net:7443",
+      },
+      1000,
+    );
+
+    store.tookOverHere("127.0.0.1:47623");
+    expect(store.read()?.grant).toMatchObject({ at: "127.0.0.1:47623", deviceId: "mini" });
+    expect(store.read()?.grant.also).toBeUndefined();
+    expect(store.read()?.grant.relay).toBeUndefined();
+    expect(existsSync(join(dir, HOME_RELAY_FILE))).toBe(false);
+  });
 });

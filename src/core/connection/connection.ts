@@ -392,9 +392,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   const speaks = options.speaks ?? OWN_SPELLING;
   let run: Run | null = null;
   let closed = false;
-  // The way out to this computer's relay (docs/relay.md), while devices are
-  // listened for and the policy leaves some kind open over the network: a
-  // relayed device always arrives from elsewhere.
+  // The way out to this computer's relay (docs/relay.md), while devices are listened for and
+  // the policy leaves the network open: a relayed device always arrives from elsewhere.
   const relay = relayRoute({
     devices,
     own: () => (closed || networkOff() ? null : (run?.own ?? null)),
@@ -569,9 +568,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     }
     for (const socket of remoteSockets)
       if (remoteOff() || (networkOff() && socketRoute(socket) !== "here")) socket.destroy();
-    // What the relay joined comes from elsewhere: its way out, and every
-    // socket it joined, goes now with the network, not once listening follows.
-    relay.follow();
+    relay.follow(); // What the relay joined goes with the network now, not once listening follows.
     for (const client of run?.clients ?? []) {
       if (!admitted(client)) {
         client.closing = true;
@@ -936,8 +933,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
               : {}),
           ...(devices.homeNumber ? { homeNumber: devices.homeNumber() } : {}),
           ...(takeOverId ? { takeOver: takeOverId } : {}),
-          // The relay this home keeps a way out to (docs/relay.md), which the
-          // device dials after every address it has; never to one from before.
+          // Its relay (docs/relay.md), dialed after every address; never told one from before.
           ...(relay.at() && listsChange(client.changes, HOME_RELAY) ? { relay: relay.at() } : {}),
           ...(client.phone && devices.phoneStandbys ? { standbys: devices.phoneStandbys() } : {}),
           // A computer that runs work takes new work only on this home's own
@@ -1340,20 +1336,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     };
     const pair = (request: IncomingMessage, response: ServerResponse) =>
       answerPair(request, response, { devices, readBody, answerJson, onProblem });
-    // A computer on the list is heard by its key, and a key the relay joined
-    // never names where that computer dialed.
+    // A computer on the list is heard by its key; one the relay joined never names where it dialed.
     const admitHere = (request: IncomingMessage) =>
       devices.admit(request, { relayed: relay.via(request.socket) });
     const fetchApp = (request: IncomingMessage, response: ServerResponse) =>
       answerApp(request, response, {
-        devices: {
-          // A link's code is used only where this home listens: never through the relay.
-          opened: (body, asked) =>
-            !devices.opened || (relay.via(asked.socket) && carriesCode(body))
-              ? "unknown"
-              : devices.opened(body, asked),
-          admit: admitHere,
-        },
+        devices: { opened: devices.opened?.bind(devices), admit: admitHere },
+        relayed: relay.via(request.socket),
         options,
         readBody,
         answerJson,
@@ -1842,9 +1831,4 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       await reconcile();
     },
   };
-}
-
-/** Whether a request for Firstmate names a link's code. */
-function carriesCode(body: unknown): boolean {
-  return typeof body === "object" && body !== null && "code" in body;
 }

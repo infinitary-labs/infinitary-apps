@@ -1031,6 +1031,7 @@ cardReaderUnsafeData
 cardReaderWritesHow	place	
 cardReaderWritesLead	place,task	
 cardReaderWritesTitle	place	
+cardRecordBackToBacklog		
 cardRecordBodyTitle		
 cardRecordCare	care	
 cardRecordChecking		
@@ -1054,6 +1055,7 @@ cardRecordNotLoaded
 cardRecordPartOf		
 cardRecordParts		
 cardRecordProjectRepository	project,repository	
+cardRecordReport		
 cardRecordRunsOn		
 cardRecordSpend		
 cardRecordStillStarting		

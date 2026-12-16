@@ -1212,6 +1212,7 @@
     <string name="cardReaderWritesHow">Every row comes ticked; untick any you do not want sent. The ticked rows go once each, oldest first, with your %1$s sign-in.</string>
     <string name="cardReaderWritesLead">The crewmate on “%2$s” reads words anyone can write, so every write it makes on %1$s waits for you. Each row is one call and the request it sends.</string>
     <string name="cardReaderWritesTitle">Allow writes on %1$s?</string>
+    <string name="cardRecordBackToBacklog">Back to backlog</string>
     <string name="cardRecordBodyTitle">Task record body</string>
     <string name="cardRecordCare">%1$s rigor</string>
     <string name="cardRecordChecking">Checking whether it started</string>
@@ -1238,6 +1239,7 @@
     <string name="cardRecordPartOf">Part of</string>
     <string name="cardRecordParts">Parts</string>
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
+    <string name="cardRecordReport">Report</string>
     <string name="cardRecordRunsOn">Runs on</string>
     <string name="cardRecordSpend">Spend</string>
     <string name="cardRecordStillStarting">Still starting. You can keep working.</string>

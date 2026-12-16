@@ -13,6 +13,7 @@ import {
   RecordAttention,
   RecordDelivered,
   RecordGoal,
+  RecordLatestReport,
   RecordRelations,
   recordWordsFoldName,
 } from "./RecordHead";
@@ -354,5 +355,33 @@ describe("the head above the goal", () => {
     expect(html).not.toContain(url);
     expect(html).not.toContain("#7");
     expect(html).not.toContain(">Issue<");
+  });
+});
+
+// INF-18: the latest report leads the Info view, above the attention sentence.
+describe("the latest report", () => {
+  const report = "Built the footer button and checked it against the host's moves.";
+  const draw = (patch: Partial<TaskDetail>) =>
+    renderToStaticMarkup(<RecordLatestReport detail={task(patch)} />);
+
+  it("draws the report under its own label when one was recorded", () => {
+    const html = draw({ outcomeSummary: report });
+    expect(textOf(find(html, "data-record-latest-report"))).toBe(`Report${report}`);
+  });
+
+  it("draws nothing before a report exists", () => {
+    expect(draw({ outcomeSummary: null })).toBe("");
+  });
+
+  it("does not repeat a report the paused attention box already carries as its guidance", () => {
+    const paused = {
+      outcomeSummary: report,
+      flags: { blocked: false, held: false, needsYou: true, ready: false },
+    };
+    expect(draw(paused)).toBe("");
+    const attention = renderToStaticMarkup(
+      <RecordAttention detail={task(paused)} onOpenChange={() => {}} />,
+    );
+    expect(textOf(find(attention, "data-record-attention-guidance"))).toBe(report);
   });
 });

@@ -973,6 +973,7 @@
 "cardReaderWritesHow" = "各行は最初からチェックされています。送りたくない行はチェックを外してください。チェックされた行は古い順に 1 回ずつ、あなたの %1$@ のサインインで送信されます。";
 "cardReaderWritesLead" = "「%2$@」の担当の乗組員は誰でも書ける文章を読むため、%1$@ への書き込みはすべてあなたの判断を待ちます。各行は 1 回の呼び出しと、その送信内容です。";
 "cardReaderWritesTitle" = "%1$@ への書き込みを許可しますか？";
+"cardRecordBackToBacklog" = "バックログに戻す";
 "cardRecordBodyTitle" = "タスク記録の本文";
 "cardRecordCare" = "慎重さ：%1$@";
 "cardRecordChecking" = "開始したか確認中";
@@ -995,6 +996,7 @@
 "cardRecordPartOf" = "所属";
 "cardRecordParts" = "パート";
 "cardRecordProjectRepository" = "%1$@ · %2$@";
+"cardRecordReport" = "報告";
 "cardRecordRunsOn" = "実行先";
 "cardRecordSpend" = "費用";
 "cardRecordStillStarting" = "まだ開始中です。作業を続けられます。";

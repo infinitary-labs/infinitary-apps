@@ -1271,6 +1271,7 @@
     <string name="cardReaderWritesHow">Toutes les lignes arrivent cochées ; décochez celles que vous ne voulez pas envoyer. Les lignes cochées partent une fois chacune, de la plus ancienne à la plus récente, avec votre connexion %1$s.</string>
     <string name="cardReaderWritesLead">L’équipier de « %2$s » lit des mots que tout le monde peut écrire : chaque écriture qu’il fait sur %1$s attend donc votre décision. Chaque ligne est un appel et la requête qu’il envoie.</string>
     <string name="cardReaderWritesTitle">Autoriser les écritures sur %1$s ?</string>
+    <string name="cardRecordBackToBacklog">Remettre en réserve</string>
     <string name="cardRecordBodyTitle">Corps de la fiche de la tâche</string>
     <string name="cardRecordCare">Soin : %1$s</string>
     <string name="cardRecordChecking">Vérification du démarrage</string>
@@ -1298,6 +1299,7 @@
     <string name="cardRecordPartOf">Fait partie de</string>
     <string name="cardRecordParts">Parties</string>
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
+    <string name="cardRecordReport">Rapport</string>
     <string name="cardRecordRunsOn">S’exécute sur</string>
     <string name="cardRecordSpend">Dépense</string>
     <string name="cardRecordStillStarting">Démarrage en cours. Vous pouvez continuer à travailler.</string>

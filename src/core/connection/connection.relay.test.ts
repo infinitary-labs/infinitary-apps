@@ -443,7 +443,7 @@ describe("the relay under the remote access policy (docs/relay.md)", () => {
     expect(relayed.destroyed).toBe(true);
   });
 
-  it("tells Settings at once when a computer's newest request came through the relay", async () => {
+  it("tells Settings at once when a computer's newest request came through the relay, and when it no longer does", async () => {
     const through = await relay();
     const at = await home({ relayWaits: WAITS });
     at.pairing.relay.set(through.at);
@@ -459,8 +459,16 @@ describe("the relay under the remote access policy (docs/relay.md)", () => {
     const off = at.pairing.subscribe(() => told.push(listed()?.throughRelay));
     const asking = await pinnedSocket({ relay: through.at }, user.homeKey, user, { relay: null });
     await postStatus(asking, user.at, FETCH_APP_PATH, {});
+    expect(told.at(-1)).toBe(true);
+    const toldThrough = told.length;
+
+    // The same ask at its own address says so too, with nothing else to tell.
+    const direct = await pinnedSocket({ address: user.at }, user.homeKey, user, { relay: null });
+    await postStatus(direct, user.at, FETCH_APP_PATH, {});
     off();
-    expect(told).toContain(true);
+    expect(told.length).toBeGreaterThan(toldThrough);
+    expect(listed()).toBeDefined();
+    expect(told.at(-1)).toBeFalsy();
   });
 
   it("counts a device that came through the relay as reached from another network", async () => {

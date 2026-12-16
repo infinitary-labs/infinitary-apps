@@ -1085,12 +1085,17 @@ export class HomeLink {
         ? linkAddresses({ at: secondAt, also: frame.addresses ?? [] })
         : [...new Set(frame.addresses ?? [])]
     ).slice(0, 1 + PAIRING_LINK_ALSO_MAX);
-    this.secondToTell = {
-      name: frame.name?.slice(0, 160) ?? null,
-      homeNumber,
-      takeOver: frame.takeOver ?? null,
-      addresses: secondAddresses,
-    };
+    // A second home reached only through the relay that offers no address
+    // has none to tell the followed home, which needs one to match it by.
+    this.secondToTell =
+      secondAddresses.length === 0
+        ? null
+        : {
+            name: frame.name?.slice(0, 160) ?? null,
+            homeNumber,
+            takeOver: frame.takeOver ?? null,
+            addresses: secondAddresses,
+          };
     // Each home's welcome lists the other's addresses too, as a copy it
     // keeps, so only where the second answered is left out; the address
     // the followed home last answered at goes first, which a home told
@@ -1189,7 +1194,7 @@ export class HomeLink {
     void this.attempt();
   }
 
-  /** Where the open connection reached the home; null while none is open. */
+  /** Where the open connection reached the home; null while none is open, or when it came through the relay. */
   reachedAddress(): string | null {
     return this.open && !this.relayed ? this.reachedAt : null;
   }

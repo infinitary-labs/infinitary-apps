@@ -1171,8 +1171,6 @@ export class DevicePairing implements PairedDevices {
     if (entry) {
       const wasRelayed = this.relay.throughRelay(entry.id);
       const relayed = this.relay.came(entry.id, how?.relayed === true);
-      // Settings says how each device came last, so a change of way is told at once.
-      if (relayed !== wasRelayed) this.changed();
       if (relayed) {
         // A socket the relay joined says nothing of where the device dialed
         // or from: no caller, and no address on this network to update it at.
@@ -1209,6 +1207,9 @@ export class DevicePairing implements PairedDevices {
               this.dialsFromThisMac(request.socket.remoteAddress),
           );
       }
+      // Settings says how each device came last, so a change of way is told
+      // once its caller and reached address above are noted too.
+      if (relayed !== wasRelayed) this.changed();
       return {
         id: entry.id,
         kind: entry.kind,

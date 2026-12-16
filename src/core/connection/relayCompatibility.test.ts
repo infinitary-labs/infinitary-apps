@@ -1,6 +1,7 @@
 import { type DeviceView, deviceAddressesSchema, deviceViewSchema } from "@shared/devices";
 import { HOME_ROUTES_LIVE } from "@shared/standby";
 import { afterEach, expect, it } from "vitest";
+import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { home } from "../../../tests/helpers/connectionHome";
 import type { CoreDispatch } from "../dispatcher";
@@ -86,7 +87,7 @@ it("leaves the relay and who came through it out of what a view without the chan
 });
 
 it("names the relay in the welcome and the routes push only to a device naming the change", async () => {
-  const relay = await startRelay({ host: "127.0.0.1", port: 0, log: () => {} });
+  const relay = await startRelay({ host: "127.0.0.1", port: await claimedPort(), log: () => {} });
   stops.push(() => relay.close());
   const at = await home({ relayWaits: { retryMs: [20], lineMs: 2_000, pingMs: 60_000 } });
   const grant = await at.join();

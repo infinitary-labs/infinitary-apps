@@ -1,5 +1,6 @@
 import { createServer, type Server, type Socket } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
+import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { createKeyIdentity } from "../devices/identity";
 import { type RelayLink, startRelayLink } from "./relayLink";
 import { RELAY_LINE_MAX, readRelayLine, relayLine } from "./relayWire";
@@ -47,10 +48,9 @@ async function fakeRelay(afterReady: string) {
     socket.on("error", () => {});
   });
   servers.push(server);
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", () => done()));
-  const address = server.address();
-  if (!address || typeof address === "string") throw new Error("no port");
-  return { at: `127.0.0.1:${address.port}`, accepts, closed: () => controlClosed };
+  const port = await claimedPort();
+  await new Promise<void>((done) => server.listen(port, "127.0.0.1", () => done()));
+  return { at: `127.0.0.1:${port}`, accepts, closed: () => controlClosed };
 }
 
 function link(at: string, accept: (socket: Socket) => void) {

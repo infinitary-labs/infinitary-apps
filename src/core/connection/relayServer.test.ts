@@ -1,5 +1,6 @@
 import { connect, type Socket } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
+import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { createKeyIdentity } from "../devices/identity";
 import { type Relay, relayAddressKey, startRelay } from "./relayServer";
 import {
@@ -26,7 +27,12 @@ afterEach(async () => {
 });
 
 async function relay(options: Partial<Parameters<typeof startRelay>[0]> = {}) {
-  const made = await startRelay({ host: "127.0.0.1", port: 0, log: () => {}, ...options });
+  const made = await startRelay({
+    host: "127.0.0.1",
+    port: await claimedPort(),
+    log: () => {},
+    ...options,
+  });
   open.push(made);
   return made;
 }
@@ -43,13 +49,26 @@ function dial(relay: Relay): Promise<Socket> {
   });
 }
 
-async function line(socket: Socket): Promise<{ line: RelayLine | null; rest: Buffer }> {
+/**
+ * The next whole line on `socket`. What came past it in the same read goes
+ * back on the socket, so the next read starts there however TCP cut the bytes.
+ */
+async function line(socket: Socket): Promise<{ line: RelayLine | null }> {
   let read: RelayLine | null = null;
   const rest = await readLines(socket, (text) => {
     read = readRelayLine(text);
     return true;
   });
-  return { line: read, rest };
+  if (rest.length > 0) socket.unshift(rest);
+  return { line: read };
+}
+
+/** The id of the next `OPEN` on a computer's connection that asks for a device other than `skip`. */
+async function nextOpen(control: Socket, skip?: string): Promise<string> {
+  for (;;) {
+    const said = (await line(control)).line;
+    if (said?.said === "open" && said.id !== skip) return said.id;
+  }
 }
 
 /** A computer that registers with `identity` under `pin`, answering the challenge with `prove`. */
@@ -66,7 +85,7 @@ async function home(
   const proof = proveHome(prove.key, prove.cert, asked.line.nonce);
   control.write(relayLine({ said: "proof", spki: proof.spki, signature: proof.signature }));
   const answer = await line(control);
-  return { control, answer: answer.line, rest: answer.rest, identity, pin };
+  return { control, answer: answer.line, identity, pin };
 }
 
 describe("the relay", () => {
@@ -235,14 +254,20 @@ describe("the relay", () => {
     const first = await home(at, identity);
     const early = await dial(at);
     early.write(relayLine({ said: "dial", home: first.pin }));
-    await line(first.control);
+    const earlyId = await nextOpen(first.control);
     const again = await home(at, identity);
     early.destroy();
     await closings.get(early);
 
+    // The newer connection is also asked for the early device, which is gone:
+    // only an ask for the later one shows its place came back.
     const later = await dial(at);
     later.write(relayLine({ said: "dial", home: again.pin }));
-    expect((await line(again.control)).line).toMatchObject({ said: "open" });
+    const outcome = await Promise.race([
+      line(later).then((heard) => heard.line),
+      nextOpen(again.control, earlyId).then((id) => ({ said: "open", id })),
+    ]);
+    expect(outcome).toMatchObject({ said: "open" });
   });
 
   it("keeps a computer's joined places counted after its connection goes and it registers again", async () => {
@@ -315,10 +340,7 @@ describe("the relay", () => {
 
     // The older connection never answers: the newer one is asked for the same device.
     const again = await home(at, identity);
-    // The ask may come in the same read as the computer's ready.
-    const opened = again.rest?.length
-      ? readRelayLine(again.rest.toString("latin1").split("\n")[0] ?? "")
-      : (await line(again.control)).line;
+    const opened = (await line(again.control)).line;
     expect(opened).toEqual(asked.line);
     const id = opened?.said === "open" ? opened.id : "";
     const homeSide = await dial(at);

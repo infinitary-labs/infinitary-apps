@@ -367,7 +367,8 @@ describe("a dial through the relay", () => {
       socket.on("error", () => {});
       socket.once("data", heard);
     });
-    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const port = await claimedPort();
+    await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
     stops.push(
       () =>
         new Promise<void>((resolve) => {
@@ -375,20 +376,26 @@ describe("a dial through the relay", () => {
           server.close(() => resolve());
         }),
     );
-    const where = server.address();
-    return `127.0.0.1:${where && typeof where === "object" ? where.port : 0}`;
+    return `127.0.0.1:${port}`;
   }
 
   it("ends when its dial is stopped while the relay has not answered", async () => {
     const stopping = new AbortController();
-    const at = await quietRelay(() => stopping.abort());
-    const dialed = pinnedSocket({ relay: at }, "pin", null, {
-      relay: null,
-      timeoutMs: 10_000,
-      signal: stopping.signal,
-    });
-    // Its own wait is longer than the test's: only the stop, once the relay heard it, ends it in time.
-    await expect(dialed).rejects.toThrow();
+    // The dial ends with the stop's own reason, never its wait running out.
+    const stop = new Error("stopped");
+    const at = await quietRelay(() => stopping.abort(stop));
+    // The dial's own wait runs on a clock that never moves, so only the stop can end it.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const dialed = pinnedSocket({ relay: at }, "pin", null, {
+        relay: null,
+        timeoutMs: 10_000,
+        signal: stopping.signal,
+      });
+      await expect(dialed).rejects.toBe(stop);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("gives its TLS only the wait the relay's answer left", async () => {
@@ -406,7 +413,8 @@ describe("a dial through the relay", () => {
         socket.once("data", () => tlsHeard());
       });
     });
-    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const port = await claimedPort();
+    await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
     stops.push(
       () =>
         new Promise<void>((resolve) => {
@@ -414,8 +422,7 @@ describe("a dial through the relay", () => {
           server.close(() => resolve());
         }),
     );
-    const where = server.address();
-    const at = `127.0.0.1:${where && typeof where === "object" ? where.port : 0}`;
+    const at = `127.0.0.1:${port}`;
 
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
     try {

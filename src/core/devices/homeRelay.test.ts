@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type DeviceGrant, deviceGrantSchema } from "@shared/devices";
 import { afterEach, describe, expect, it } from "vitest";
+import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { home } from "../../../tests/helpers/connectionHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { startRelay } from "../connection/relayServer";
@@ -45,7 +46,7 @@ function follow(grant: DeviceGrant) {
 
 describe("a device keeps the relay its home names", () => {
   it("beside its grant from the welcome, and lets it go when the home keeps none", async () => {
-    const relay = await startRelay({ host: "127.0.0.1", port: 0, log: () => {} });
+    const relay = await startRelay({ host: "127.0.0.1", port: await claimedPort(), log: () => {} });
     stops.push(() => relay.close());
     const at = await home({ relayWaits: { retryMs: [20], lineMs: 2_000, pingMs: 60_000 } });
     at.pairing.relay.set(relay.at);
@@ -72,7 +73,7 @@ describe("a device keeps the relay its home names", () => {
   });
 
   it("names no address the home answered at when its connection came through the relay", async () => {
-    const relay = await startRelay({ host: "127.0.0.1", port: 0, log: () => {} });
+    const relay = await startRelay({ host: "127.0.0.1", port: await claimedPort(), log: () => {} });
     stops.push(() => relay.close());
     const at = await home({ relayWaits: { retryMs: [20], lineMs: 2_000, pingMs: 60_000 } });
     at.pairing.relay.set(relay.at);

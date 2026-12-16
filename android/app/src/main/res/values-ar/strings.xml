@@ -2513,6 +2513,8 @@
     <string name="feedChecksPassed">نجحت الفحوصات</string>
     <string name="feedChecksRunning">الفحوصات قيد التشغيل</string>
     <string name="feedChecksUpdated">تحديث الفحوصات</string>
+    <string name="feedClaudeAdvisorOff">%1$sتم ضبط مستشار Claude على إيقاف</string>
+    <string name="feedClaudeAdvisorOpus">%1$sتم ضبط مستشار Claude على Opus</string>
     <string name="feedClaudeBypassWithheld">سياسة Claude Code لا تترك لفرد الطاقم هذا تجاوز الأذونات ولا الوضع التلقائي، لذا لا يستطيع تشغيل الأوامر أو تعديل الملفات</string>
     <string name="feedComputerControlOff">لم يعد بإمكان %1$s التحكم في نائب القبطان.%2$s</string>
     <string name="feedComputerControlOn">يمكن لـ %1$s التحكم في نائب القبطان الآن.%2$s</string>

@@ -2205,6 +2205,8 @@
     <string name="feedChecksPassed">Die Überprüfungen waren erfolgreich</string>
     <string name="feedChecksRunning">Die Überprüfungen laufen</string>
     <string name="feedChecksUpdated">Überprüfungen aktualisiert</string>
+    <string name="feedClaudeAdvisorOff">%1$sClaude-Berater auf aus gesetzt</string>
+    <string name="feedClaudeAdvisorOpus">%1$sClaude-Berater auf Opus gesetzt</string>
     <string name="feedClaudeBypassWithheld">eine Claude-Code-Richtlinie lässt diesem Crewmitglied weder das Umgehen von Berechtigungen noch den automatischen Modus, daher kann es keine Befehle ausführen und keine Dateien bearbeiten</string>
     <string name="feedComputerControlOff">%1$s kann deinen ersten Offizier nicht mehr steuern.%2$s</string>
     <string name="feedComputerControlOn">%1$s kann deinen ersten Offizier jetzt steuern.%2$s</string>

@@ -1894,6 +1894,8 @@
 "feedChecksPassed" = "チェックに合格しました";
 "feedChecksRunning" = "チェック実行中";
 "feedChecksUpdated" = "チェックを更新";
+"feedClaudeAdvisorOff" = "%1$@Claudeのアドバイザーをオフにしました";
+"feedClaudeAdvisorOpus" = "%1$@Claudeのアドバイザーを Opus に設定しました";
 "feedClaudeBypassWithheld" = "Claude Code のポリシーにより権限のバイパスも自動モードも使えないため、この乗組員はコマンドの実行やファイルの編集ができません";
 "feedComputerControlOff" = "%1$@ は一等航海士を操作できなくなりました。%2$@";
 "feedComputerControlOn" = "%1$@ が一等航海士を操作できるようになりました。%2$@";

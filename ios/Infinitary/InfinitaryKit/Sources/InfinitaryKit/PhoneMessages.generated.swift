@@ -1976,6 +1976,8 @@ public enum PhoneMessages {
     public static func `feedChecksPassed`() -> String { PhoneWords.format("feedChecksPassed", []) }
     public static func `feedChecksRunning`() -> String { PhoneWords.format("feedChecksRunning", []) }
     public static func `feedChecksUpdated`() -> String { PhoneWords.format("feedChecksUpdated", []) }
+    public static func `feedClaudeAdvisorOff`(`who`: String) -> String { PhoneWords.format("feedClaudeAdvisorOff", [`who`]) }
+    public static func `feedClaudeAdvisorOpus`(`who`: String) -> String { PhoneWords.format("feedClaudeAdvisorOpus", [`who`]) }
     public static func `feedClaudeBypassWithheld`() -> String { PhoneWords.format("feedClaudeBypassWithheld", []) }
     public static func `feedComputerControlOff`(`name`: String, `where`: String) -> String { PhoneWords.format("feedComputerControlOff", [`name`, `where`]) }
     public static func `feedComputerControlOn`(`name`: String, `where`: String) -> String { PhoneWords.format("feedComputerControlOn", [`name`, `where`]) }
@@ -9590,6 +9592,8 @@ extension PhoneWords {
         "feedChecksPassed": [],
         "feedChecksRunning": [],
         "feedChecksUpdated": [],
+        "feedClaudeAdvisorOff": ["who"],
+        "feedClaudeAdvisorOpus": ["who"],
         "feedClaudeBypassWithheld": [],
         "feedComputerControlOff": ["name", "where"],
         "feedComputerControlOn": ["name", "where"],

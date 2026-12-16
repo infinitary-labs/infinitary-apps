@@ -2282,6 +2282,8 @@
     <string name="feedChecksPassed">Las comprobaciones se superaron</string>
     <string name="feedChecksRunning">Comprobaciones: en curso</string>
     <string name="feedChecksUpdated">Comprobaciones actualizadas</string>
+    <string name="feedClaudeAdvisorOff">%1$sasesor de Claude puesto en desactivado</string>
+    <string name="feedClaudeAdvisorOpus">%1$sasesor de Claude puesto en Opus</string>
     <string name="feedClaudeBypassWithheld">una política de Claude Code no deja a este tripulante ni la omisión de permisos ni el modo automático, así que no puede ejecutar comandos ni editar archivos</string>
     <string name="feedComputerControlOff">%1$s ya no puede controlar a tu primer oficial.%2$s</string>
     <string name="feedComputerControlOn">%1$s ya puede controlar a tu primer oficial.%2$s</string>

@@ -112,7 +112,11 @@ export const PANEL_CHANGES = {
   "crew-reasoning": true,
   "crew-slots-reset": true,
   "model-pins": true,
-  "claude-advisor": true,
+  // i18n-exempt: coverage reason, read by the coverage check and its tests, never shown
+  "claude-advisor": [
+    "ruling",
+    "The captain's ruling keeps the Claude advisor desktop only: no panel changes it, on a phone or a computer",
+  ],
   "decision-model": true,
   "refresh-usage": true,
   "account-rename": true,

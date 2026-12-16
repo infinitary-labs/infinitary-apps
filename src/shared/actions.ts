@@ -1268,6 +1268,10 @@ const actionLines = {
     readValue: (c) => ({ claudeAdvisor: (c as RoutingSettings).claudeAdvisor ?? "off" }),
     // i18n-exempt: served to the first mate, a model, never shown
     done: (v) => `Claude advisor set to ${v.claudeAdvisor}`,
+    doneSaid: (v, lead) =>
+      said(v.claudeAdvisor === "opus" ? "feedClaudeAdvisorOpus" : "feedClaudeAdvisorOff", {
+        who: lead.who,
+      }),
   },
   "decision-model": {
     fields: ["answerer"],

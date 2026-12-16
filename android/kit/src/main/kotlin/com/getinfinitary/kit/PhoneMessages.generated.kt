@@ -1976,6 +1976,8 @@ object PhoneMessages {
     fun `feedChecksPassed`(): String = PhoneWords.format("feedChecksPassed", listOf())
     fun `feedChecksRunning`(): String = PhoneWords.format("feedChecksRunning", listOf())
     fun `feedChecksUpdated`(): String = PhoneWords.format("feedChecksUpdated", listOf())
+    fun `feedClaudeAdvisorOff`(`who`: String): String = PhoneWords.format("feedClaudeAdvisorOff", listOf(`who`))
+    fun `feedClaudeAdvisorOpus`(`who`: String): String = PhoneWords.format("feedClaudeAdvisorOpus", listOf(`who`))
     fun `feedClaudeBypassWithheld`(): String = PhoneWords.format("feedClaudeBypassWithheld", listOf())
     fun `feedComputerControlOff`(`name`: String, `where`: String): String = PhoneWords.format("feedComputerControlOff", listOf(`name`, `where`))
     fun `feedComputerControlOn`(`name`: String, `where`: String): String = PhoneWords.format("feedComputerControlOn", listOf(`name`, `where`))

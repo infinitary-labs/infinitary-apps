@@ -1894,6 +1894,8 @@
 "feedChecksPassed" = "نجحت الفحوصات";
 "feedChecksRunning" = "الفحوصات قيد التشغيل";
 "feedChecksUpdated" = "تحديث الفحوصات";
+"feedClaudeAdvisorOff" = "%1$@تم ضبط مستشار Claude على إيقاف";
+"feedClaudeAdvisorOpus" = "%1$@تم ضبط مستشار Claude على Opus";
 "feedClaudeBypassWithheld" = "سياسة Claude Code لا تترك لفرد الطاقم هذا تجاوز الأذونات ولا الوضع التلقائي، لذا لا يستطيع تشغيل الأوامر أو تعديل الملفات";
 "feedComputerControlOff" = "لم يعد بإمكان %1$@ التحكم في نائب القبطان.%2$@";
 "feedComputerControlOn" = "يمكن لـ %1$@ التحكم في نائب القبطان الآن.%2$@";

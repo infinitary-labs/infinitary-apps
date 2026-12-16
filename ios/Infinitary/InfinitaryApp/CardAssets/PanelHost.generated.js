@@ -6498,7 +6498,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crew-reasoning": true,
     "crew-slots-reset": true,
     "model-pins": true,
-    "claude-advisor": true,
+    // i18n-exempt: coverage reason, read by the coverage check and its tests, never shown
+    "claude-advisor": [
+      "ruling",
+      "The captain's ruling keeps the Claude advisor desktop only: no panel changes it, on a phone or a computer"
+    ],
     "decision-model": true,
     "refresh-usage": true,
     "account-rename": true,
@@ -68474,6 +68478,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Checks updated‬`;
     }
     return `Checks updated`;
+  }
+  function feedClaudeAdvisorOff(input2) {
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who}تم ضبط مستشار Claude على إيقاف`;
+      case "de":
+        return `${who}Claude-Berater auf aus gesetzt`;
+      case "es":
+        return `${who}asesor de Claude puesto en desactivado`;
+      case "fr":
+        return `${who}conseiller Claude réglé sur désactivé`;
+      case "ja":
+        return `${who}Claudeのアドバイザーをオフにしました`;
+      case "ko":
+        return `${who}Claude 어드바이저를 끔으로 설정`;
+      case "pt-BR":
+        return `${who}assessor do Claude definido como desligado`;
+      case "ru":
+        return `${who}советник Claude выключен`;
+      case "vi":
+        return `${who}cố vấn Claude đặt thành tắt`;
+      case "zh-Hans":
+        return `${who}Claude 顾问已关闭`;
+      case "zh-Hant":
+        return `${who}Claude 顧問已關閉`;
+      case "en-XA":
+        return `[${who}Çļáûðé áðṽîšöŕ šéţ ţö öƒƒ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮Claude advisor set to off‬`;
+    }
+    return `${who}Claude advisor set to off`;
+  }
+  function feedClaudeAdvisorOpus(input2) {
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who}تم ضبط مستشار Claude على Opus`;
+      case "de":
+        return `${who}Claude-Berater auf Opus gesetzt`;
+      case "es":
+        return `${who}asesor de Claude puesto en Opus`;
+      case "fr":
+        return `${who}conseiller Claude réglé sur Opus`;
+      case "ja":
+        return `${who}Claudeのアドバイザーを Opus に設定しました`;
+      case "ko":
+        return `${who}Claude 어드바이저를 Opus로 설정`;
+      case "pt-BR":
+        return `${who}assessor do Claude definido como Opus`;
+      case "ru":
+        return `${who}советник Claude: Opus`;
+      case "vi":
+        return `${who}cố vấn Claude đặt thành Opus`;
+      case "zh-Hans":
+        return `${who}Claude 顾问已设为 Opus`;
+      case "zh-Hant":
+        return `${who}Claude 顧問已設為 Opus`;
+      case "en-XA":
+        return `[${who}Çļáûðé áðṽîšöŕ šéţ ţö Öþûš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮Claude advisor set to Opus‬`;
+    }
+    return `${who}Claude advisor set to Opus`;
   }
   function feedClaudeBypassWithheld() {
     switch (currentLanguage()) {
@@ -220511,6 +220579,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedChecksPassed,
     feedChecksRunning,
     feedChecksUpdated,
+    feedClaudeAdvisorOff,
+    feedClaudeAdvisorOpus,
     feedClaudeBypassWithheld,
     feedComputerControlOff,
     feedComputerControlOn,
@@ -226805,6 +226875,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedChecksPassed": [],
     "feedChecksRunning": [],
     "feedChecksUpdated": [],
+    "feedClaudeAdvisorOff": ["who"],
+    "feedClaudeAdvisorOpus": ["who"],
     "feedClaudeBypassWithheld": [],
     "feedComputerControlOff": ["name", "where"],
     "feedComputerControlOn": ["name", "where"],

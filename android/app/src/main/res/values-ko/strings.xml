@@ -2128,6 +2128,8 @@
     <string name="feedChecksPassed">검사 통과</string>
     <string name="feedChecksRunning">검사 실행 중</string>
     <string name="feedChecksUpdated">검사 업데이트됨</string>
+    <string name="feedClaudeAdvisorOff">%1$sClaude 어드바이저를 끔으로 설정</string>
+    <string name="feedClaudeAdvisorOpus">%1$sClaude 어드바이저를 Opus로 설정</string>
     <string name="feedClaudeBypassWithheld">Claude Code 정책 때문에 이 선원은 권한 우회도 자동 모드도 쓸 수 없어 명령을 실행하거나 파일을 편집할 수 없습니다</string>
     <string name="feedComputerControlOff">%1$s 컴퓨터는 이제 일등항해사를 조작할 수 없어요.%2$s</string>
     <string name="feedComputerControlOn">%1$s 컴퓨터가 이제 일등항해사를 조작할 수 있어요.%2$s</string>

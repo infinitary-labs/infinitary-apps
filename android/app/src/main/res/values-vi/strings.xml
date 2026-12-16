@@ -2128,6 +2128,8 @@
     <string name="feedChecksPassed">Các kiểm tra đã đạt</string>
     <string name="feedChecksRunning">Các kiểm tra đang chạy</string>
     <string name="feedChecksUpdated">Đã cập nhật các kiểm tra</string>
+    <string name="feedClaudeAdvisorOff">%1$scố vấn Claude đặt thành tắt</string>
+    <string name="feedClaudeAdvisorOpus">%1$scố vấn Claude đặt thành Opus</string>
     <string name="feedClaudeBypassWithheld">một chính sách của Claude Code không cho thủy thủ này dùng chế độ bỏ qua quyền lẫn chế độ tự động, nên thủy thủ này không thể chạy lệnh hay sửa tệp</string>
     <string name="feedComputerControlOff">%1$s không còn điều khiển được thuyền phó của bạn.%2$s</string>
     <string name="feedComputerControlOn">%1$s giờ có thể điều khiển thuyền phó của bạn.%2$s</string>

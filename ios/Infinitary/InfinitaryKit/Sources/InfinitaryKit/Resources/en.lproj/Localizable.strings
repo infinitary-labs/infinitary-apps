@@ -1894,6 +1894,8 @@
 "feedChecksPassed" = "The checks passed";
 "feedChecksRunning" = "The checks running";
 "feedChecksUpdated" = "Checks updated";
+"feedClaudeAdvisorOff" = "%1$@Claude advisor set to off";
+"feedClaudeAdvisorOpus" = "%1$@Claude advisor set to Opus";
 "feedClaudeBypassWithheld" = "a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files";
 "feedComputerControlOff" = "%1$@ can no longer control your first mate.%2$@";
 "feedComputerControlOn" = "%1$@ can control your first mate now.%2$@";

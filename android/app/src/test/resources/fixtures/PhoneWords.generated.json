@@ -1989,6 +1989,8 @@
   {"said":{"m":"feedChecksPassed"},"words":"The checks passed"},
   {"said":{"m":"feedChecksRunning"},"words":"The checks running"},
   {"said":{"m":"feedChecksUpdated"},"words":"Checks updated"},
+  {"said":{"m":"feedClaudeAdvisorOff","a":{"who":"‹who›"}},"words":"‹who›Claude advisor set to off"},
+  {"said":{"m":"feedClaudeAdvisorOpus","a":{"who":"‹who›"}},"words":"‹who›Claude advisor set to Opus"},
   {"said":{"m":"feedClaudeBypassWithheld"},"words":"a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files"},
   {"said":{"m":"feedComputerControlOff","a":{"name":"‹name›","where":"‹where›"}},"words":"‹name› can no longer control your first mate.‹where›"},
   {"said":{"m":"feedComputerControlOn","a":{"name":"‹name›","where":"‹where›"}},"words":"‹name› can control your first mate now.‹where›"},

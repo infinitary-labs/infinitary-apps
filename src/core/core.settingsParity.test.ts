@@ -996,6 +996,56 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     }
   });
 
+  // The Advisor pick (claude-advisor.md): a pin save or a restore leaves it out,
+  // and the first mate's pin line keeps it saved as Opus. A write that changes it
+  // is still refused on the pin line.
+  it("keeps the saved Advisor pick through a pin save, a restore and a refused change", async () => {
+    const settings = core.services.settings;
+    const was = settings.getRoutingSettings();
+    const pin = { provider: "xai", id: "grok-4" };
+    const other = { provider: "xai", id: "grok-3" };
+    // Only the always-route migration saves dormant pins aside; this stands in
+    // for its result, as the restore test above does.
+    let saved = true;
+    const realGet = settings.getRoutingSettings.bind(settings);
+    const realSet = settings.setRoutingSettings.bind(settings);
+    const get = vi
+      .spyOn(settings, "getRoutingSettings")
+      .mockImplementation(() =>
+        saved ? { ...realGet(), pins: [other], dormantPins: [pin] } : realGet(),
+      );
+    const set = vi.spyOn(settings, "setRoutingSettings").mockImplementation((next) => {
+      saved = false;
+      realSet(next);
+    });
+    try {
+      await core.dispatch("inf:settings:routing:set", [{ ...was, claudeAdvisor: "opus" }]);
+      saved = true;
+      const pinned = await asked("model-pins", { pins: [pin] });
+      expect(pinned.lines).toEqual(["model pins xai/grok-4"]);
+      expect(realGet().claudeAdvisor).toBe("opus");
+
+      saved = true;
+      await asked("model-pins", { restore: true });
+      expect(set).toHaveBeenLastCalledWith(expect.not.objectContaining({ claudeAdvisor: "off" }));
+      expect(realGet().claudeAdvisor).toBe("opus");
+
+      await expect(
+        core.dispatch("inf:settings:routing:set", [{ ...realGet(), claudeAdvisor: "off" }], {
+          kind: "firstmate",
+          wake: "captain",
+          action: "model-pins",
+          evidence: "asked",
+        }),
+      ).rejects.toThrow("Only the named routing action may change");
+      expect(realGet().claudeAdvisor).toBe("opus");
+    } finally {
+      get.mockRestore();
+      set.mockRestore();
+      settings.setRoutingSettings(was);
+    }
+  });
+
   it("hands reconnect to the scheduler, leaving no line when nothing moved", async () => {
     const created = await core.dispatch("inf:automation:save", [
       { name: "Morning", spec: { kind: "every", minutes: 60 }, prompt: "Say good morning." },

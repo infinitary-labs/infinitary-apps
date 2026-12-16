@@ -2205,6 +2205,8 @@
     <string name="feedChecksPassed">The checks passed</string>
     <string name="feedChecksRunning">The checks running</string>
     <string name="feedChecksUpdated">Checks updated</string>
+    <string name="feedClaudeAdvisorOff">%1$sClaude advisor set to off</string>
+    <string name="feedClaudeAdvisorOpus">%1$sClaude advisor set to Opus</string>
     <string name="feedClaudeBypassWithheld">a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files</string>
     <string name="feedComputerControlOff">%1$s can no longer control your first mate.%2$s</string>
     <string name="feedComputerControlOn">%1$s can control your first mate now.%2$s</string>

@@ -1970,6 +1970,8 @@ feedChecksNoPull
 feedChecksPassed		
 feedChecksRunning		
 feedChecksUpdated		
+feedClaudeAdvisorOff	who	
+feedClaudeAdvisorOpus	who	
 feedClaudeBypassWithheld		
 feedComputerControlOff	name,where	
 feedComputerControlOn	name,where	

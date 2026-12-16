@@ -2128,6 +2128,8 @@
     <string name="feedChecksPassed">檢查已通過</string>
     <string name="feedChecksRunning">檢查執行中</string>
     <string name="feedChecksUpdated">檢查已更新</string>
+    <string name="feedClaudeAdvisorOff">%1$sClaude 顧問已關閉</string>
+    <string name="feedClaudeAdvisorOpus">%1$sClaude 顧問已設為 Opus</string>
     <string name="feedClaudeBypassWithheld">一項 Claude Code 政策讓這位船員既不能使用權限繞過也不能使用自動模式，因此它無法執行指令或編輯檔案</string>
     <string name="feedComputerControlOff">%1$s 不能再控制你的大副了。%2$s</string>
     <string name="feedComputerControlOn">%1$s 現在可以控制你的大副了。%2$s</string>

@@ -73,6 +73,8 @@
   "feedChecksPassed": "Проверки пройдены",
   "feedChecksRunning": "Проверки выполняются",
   "feedChecksUpdated": "Проверки обновлены",
+  "feedClaudeAdvisorOff": "{who}советник Claude выключен",
+  "feedClaudeAdvisorOpus": "{who}советник Claude: Opus",
   "feedClaudeBypassWithheld": "политика Claude Code не оставляет этому члену экипажа ни обхода разрешений, ни автоматического режима, поэтому он не может выполнять команды и редактировать файлы",
   "feedComputerControlOff": "Компьютер {name} больше не может управлять вашим старпомом.{where}",
   "feedComputerControlOn": "Компьютер {name} теперь может управлять вашим старпомом.{where}",

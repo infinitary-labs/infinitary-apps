@@ -1894,6 +1894,8 @@
 "feedChecksPassed" = "Die Überprüfungen waren erfolgreich";
 "feedChecksRunning" = "Die Überprüfungen laufen";
 "feedChecksUpdated" = "Überprüfungen aktualisiert";
+"feedClaudeAdvisorOff" = "%1$@Claude-Berater auf aus gesetzt";
+"feedClaudeAdvisorOpus" = "%1$@Claude-Berater auf Opus gesetzt";
 "feedClaudeBypassWithheld" = "eine Claude-Code-Richtlinie lässt diesem Crewmitglied weder das Umgehen von Berechtigungen noch den automatischen Modus, daher kann es keine Befehle ausführen und keine Dateien bearbeiten";
 "feedComputerControlOff" = "%1$@ kann deinen ersten Offizier nicht mehr steuern.%2$@";
 "feedComputerControlOn" = "%1$@ kann deinen ersten Offizier jetzt steuern.%2$@";

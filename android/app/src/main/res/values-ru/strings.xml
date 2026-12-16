@@ -2359,6 +2359,8 @@
     <string name="feedChecksPassed">Проверки пройдены</string>
     <string name="feedChecksRunning">Проверки выполняются</string>
     <string name="feedChecksUpdated">Проверки обновлены</string>
+    <string name="feedClaudeAdvisorOff">%1$sсоветник Claude выключен</string>
+    <string name="feedClaudeAdvisorOpus">%1$sсоветник Claude: Opus</string>
     <string name="feedClaudeBypassWithheld">политика Claude Code не оставляет этому члену экипажа ни обхода разрешений, ни автоматического режима, поэтому он не может выполнять команды и редактировать файлы</string>
     <string name="feedComputerControlOff">Компьютер %1$s больше не может управлять вашим старпомом.%2$s</string>
     <string name="feedComputerControlOn">Компьютер %1$s теперь может управлять вашим старпомом.%2$s</string>

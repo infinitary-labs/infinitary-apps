@@ -2128,6 +2128,8 @@
     <string name="feedChecksPassed">チェックに合格しました</string>
     <string name="feedChecksRunning">チェック実行中</string>
     <string name="feedChecksUpdated">チェックを更新</string>
+    <string name="feedClaudeAdvisorOff">%1$sClaudeのアドバイザーをオフにしました</string>
+    <string name="feedClaudeAdvisorOpus">%1$sClaudeのアドバイザーを Opus に設定しました</string>
     <string name="feedClaudeBypassWithheld">Claude Code のポリシーにより権限のバイパスも自動モードも使えないため、この乗組員はコマンドの実行やファイルの編集ができません</string>
     <string name="feedComputerControlOff">%1$s は一等航海士を操作できなくなりました。%2$s</string>
     <string name="feedComputerControlOn">%1$s が一等航海士を操作できるようになりました。%2$s</string>

@@ -71,6 +71,8 @@
   "feedChecksPassed": "Las comprobaciones se superaron",
   "feedChecksRunning": "Comprobaciones: en curso",
   "feedChecksUpdated": "Comprobaciones actualizadas",
+  "feedClaudeAdvisorOff": "{who}asesor de Claude puesto en desactivado",
+  "feedClaudeAdvisorOpus": "{who}asesor de Claude puesto en Opus",
   "feedClaudeBypassWithheld": "una política de Claude Code no deja a este tripulante ni la omisión de permisos ni el modo automático, así que no puede ejecutar comandos ni editar archivos",
   "feedComputerControlOff": "{name} ya no puede controlar a tu primer oficial.{where}",
   "feedComputerControlOn": "{name} ya puede controlar a tu primer oficial.{where}",

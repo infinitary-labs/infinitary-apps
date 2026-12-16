@@ -1894,6 +1894,8 @@
 "feedChecksPassed" = "As verificações passaram";
 "feedChecksRunning" = "As verificações estão em execução";
 "feedChecksUpdated" = "Verificações atualizadas";
+"feedClaudeAdvisorOff" = "%1$@assessor do Claude definido como desligado";
+"feedClaudeAdvisorOpus" = "%1$@assessor do Claude definido como Opus";
 "feedClaudeBypassWithheld" = "uma política do Claude Code não deixa a este tripulante nem o bypass de permissões nem o modo automático, então ele não pode executar comandos nem editar arquivos";
 "feedComputerControlOff" = "%1$@ não pode mais controlar seu imediato.%2$@";
 "feedComputerControlOn" = "%1$@ já pode controlar seu imediato.%2$@";

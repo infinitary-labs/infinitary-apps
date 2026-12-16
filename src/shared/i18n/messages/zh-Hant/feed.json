@@ -67,6 +67,8 @@
   "feedChecksPassed": "檢查已通過",
   "feedChecksRunning": "檢查執行中",
   "feedChecksUpdated": "檢查已更新",
+  "feedClaudeAdvisorOff": "{who}Claude 顧問已關閉",
+  "feedClaudeAdvisorOpus": "{who}Claude 顧問已設為 Opus",
   "feedClaudeBypassWithheld": "一項 Claude Code 政策讓這位船員既不能使用權限繞過也不能使用自動模式，因此它無法執行指令或編輯檔案",
   "feedComputerControlOff": "{name} 不能再控制你的大副了。{where}",
   "feedComputerControlOn": "{name} 現在可以控制你的大副了。{where}",

@@ -1894,6 +1894,8 @@
 "feedChecksPassed" = "Проверки пройдены";
 "feedChecksRunning" = "Проверки выполняются";
 "feedChecksUpdated" = "Проверки обновлены";
+"feedClaudeAdvisorOff" = "%1$@советник Claude выключен";
+"feedClaudeAdvisorOpus" = "%1$@советник Claude: Opus";
 "feedClaudeBypassWithheld" = "политика Claude Code не оставляет этому члену экипажа ни обхода разрешений, ни автоматического режима, поэтому он не может выполнять команды и редактировать файлы";
 "feedComputerControlOff" = "Компьютер %1$@ больше не может управлять вашим старпомом.%2$@";
 "feedComputerControlOn" = "Компьютер %1$@ теперь может управлять вашим старпомом.%2$@";

@@ -67,6 +67,8 @@
   "feedChecksPassed": "검사 통과",
   "feedChecksRunning": "검사 실행 중",
   "feedChecksUpdated": "검사 업데이트됨",
+  "feedClaudeAdvisorOff": "{who}Claude 어드바이저를 끔으로 설정",
+  "feedClaudeAdvisorOpus": "{who}Claude 어드바이저를 Opus로 설정",
   "feedClaudeBypassWithheld": "Claude Code 정책 때문에 이 선원은 권한 우회도 자동 모드도 쓸 수 없어 명령을 실행하거나 파일을 편집할 수 없습니다",
   "feedComputerControlOff": "{name} 컴퓨터는 이제 일등항해사를 조작할 수 없어요.{where}",
   "feedComputerControlOn": "{name} 컴퓨터가 이제 일등항해사를 조작할 수 있어요.{where}",

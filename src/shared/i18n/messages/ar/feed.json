@@ -77,6 +77,8 @@
   "feedChecksPassed": "نجحت الفحوصات",
   "feedChecksRunning": "الفحوصات قيد التشغيل",
   "feedChecksUpdated": "تحديث الفحوصات",
+  "feedClaudeAdvisorOff": "{who}تم ضبط مستشار Claude على إيقاف",
+  "feedClaudeAdvisorOpus": "{who}تم ضبط مستشار Claude على Opus",
   "feedClaudeBypassWithheld": "سياسة Claude Code لا تترك لفرد الطاقم هذا تجاوز الأذونات ولا الوضع التلقائي، لذا لا يستطيع تشغيل الأوامر أو تعديل الملفات",
   "feedComputerControlOff": "لم يعد بإمكان {name} التحكم في نائب القبطان.{where}",
   "feedComputerControlOn": "يمكن لـ {name} التحكم في نائب القبطان الآن.{where}",

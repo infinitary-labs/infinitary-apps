@@ -1194,7 +1194,6 @@ export type PanelChangeSetting =
   | "automation-pause-all"
   | "automation-state"
   | "card-size"
-  | "claude-advisor"
   | "copy-stop"
   | "cost-limit"
   | "crew-grouping"

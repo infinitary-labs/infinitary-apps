@@ -71,6 +71,8 @@
   "feedChecksPassed": "Les vérifications ont réussi",
   "feedChecksRunning": "Les vérifications sont en cours",
   "feedChecksUpdated": "Vérifications mises à jour",
+  "feedClaudeAdvisorOff": "{who}conseiller Claude réglé sur désactivé",
+  "feedClaudeAdvisorOpus": "{who}conseiller Claude réglé sur Opus",
   "feedClaudeBypassWithheld": "une politique Claude Code ne laisse à cet équipier ni le contournement des autorisations ni le mode automatique, donc il ne peut ni exécuter de commandes ni modifier de fichiers",
   "feedComputerControlOff": "{name} ne peut plus contrôler votre second.{where}",
   "feedComputerControlOn": "{name} peut maintenant contrôler votre second.{where}",

@@ -15,7 +15,10 @@ export function followSelectionDrag(
   frame: HTMLIFrameElement | null,
   controller?: () => FrameController | null,
 ): void {
-  if (current && current.frame === frame) return current.forget();
+  if (current && current.frame === frame) {
+    current.forget();
+    return;
+  }
   current?.stop();
   const scroller = frame?.closest<HTMLElement>("[data-card-body]");
   if (!frame || !scroller) return;
@@ -46,6 +49,12 @@ export function followSelectionDrag(
   };
   window.addEventListener("pointermove", move, true);
   window.addEventListener("pointerup", stop, true);
-  current = { frame, forget: () => (at = null), stop };
+  current = {
+    frame,
+    forget: () => {
+      at = null;
+    },
+    stop,
+  };
   raf = requestAnimationFrame(step);
 }

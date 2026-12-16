@@ -346,16 +346,22 @@ async function pinnedThroughRelay(
     ? relayedStream(carrier, host, port)
     : connectTcp({ host, port }).setNoDelay(true);
   stream.on("error", () => {});
+  // One wait covers the relay's answer and the TLS after it, as it covers a dial to an address.
+  const timeoutMs = options.timeoutMs ?? HOME_DIAL_TIMEOUT_MS;
+  const began = Date.now();
   try {
     stream.write(relayLine({ said: "dial", home: homeKey }));
     let answer: RelayLine | null = null;
-    const rest = await readLines(
-      stream,
-      (text) => {
-        answer = readRelayLine(text);
-        return true;
-      },
-      options.timeoutMs ?? HOME_DIAL_TIMEOUT_MS,
+    const rest = await untilStopped(
+      readLines(
+        stream,
+        (text) => {
+          answer = readRelayLine(text);
+          return true;
+        },
+        timeoutMs,
+      ),
+      options.signal,
     );
     const said = answer as RelayLine | null;
     if (said?.said === "no") throw new RelayRefusedError(said.why);
@@ -364,12 +370,16 @@ async function pinnedThroughRelay(
       throw new Error(`The relay at ${at} did not answer as a relay does.`);
   } catch (error) {
     stream.destroy();
+    if (options.signal?.aborted) throw dialStopReason(options.signal);
     throw error instanceof RelayRefusedError
       ? error
       : new Error(`The relay at ${at} did not answer.`, { cause: error });
   }
   // Through the relay, the TLS names no host: the relay reads only its own line.
-  return pinnedSocket({ stream, servername: "" }, homeKey, device, options);
+  return pinnedSocket({ stream, servername: "" }, homeKey, device, {
+    ...options,
+    timeoutMs: Math.max(1, timeoutMs - (Date.now() - began)),
+  });
 }
 
 /**

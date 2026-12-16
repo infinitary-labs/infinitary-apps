@@ -342,6 +342,52 @@ describe("the relay", () => {
   });
 });
 
+describe("a dial through the relay", () => {
+  /** A relay that takes the dial and says `OK` after `okMs`, or nothing, then nothing more. */
+  async function quietRelay(okMs: number | null): Promise<string> {
+    const held = new Set<Socket>();
+    const server = createServer((socket) => {
+      held.add(socket);
+      socket.on("error", () => {});
+      if (okMs !== null) setTimeout(() => socket.write(relayLine({ said: "ok" })), okMs);
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    stops.push(
+      () =>
+        new Promise<void>((resolve) => {
+          for (const socket of held) socket.destroy();
+          server.close(() => resolve());
+        }),
+    );
+    const where = server.address();
+    return `127.0.0.1:${where && typeof where === "object" ? where.port : 0}`;
+  }
+
+  it("ends when its dial is stopped while the relay has not answered", async () => {
+    const at = await quietRelay(null);
+    const stopping = new AbortController();
+    const began = Date.now();
+    const dialed = pinnedSocket({ relay: at }, "pin", null, {
+      relay: null,
+      timeoutMs: 10_000,
+      signal: stopping.signal,
+    });
+    setTimeout(() => stopping.abort(), 50);
+    await expect(dialed).rejects.toThrow();
+    expect(Date.now() - began).toBeLessThan(5_000);
+  });
+
+  it("waits once for the relay's answer and the TLS after it together", async () => {
+    // OK comes 600 ms in and the home never speaks: one 800 ms wait ends it, never 600 + 800.
+    const at = await quietRelay(600);
+    const began = Date.now();
+    await expect(
+      pinnedSocket({ relay: at }, "pin", null, { relay: null, timeoutMs: 800 }),
+    ).rejects.toThrow();
+    expect(Date.now() - began).toBeLessThan(1_200);
+  });
+});
+
 describe("the relay under the remote access policy (docs/relay.md)", () => {
   async function policyAt() {
     const source = scratchDir("relay-policy-");

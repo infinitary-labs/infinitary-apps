@@ -13,6 +13,7 @@ import type { MoveKey } from "../keyboard";
 import { offeredKeySchema } from "../keyboardOffer";
 import { KNOWLEDGE_ID_EXACT } from "../knowledge";
 import { FRAME_LINK_HREF_MAX } from "../linkify";
+import { LOCAL_PATH_MAX } from "../localPaths";
 import { TASK_KEY_EXACT } from "../taskKeys";
 import { mediatedFetchRequestSchema } from "./fetch";
 import type { ReadTransfer } from "./readTransfer";
@@ -587,6 +588,13 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     document: z.string(),
     id: z.string().regex(KNOWLEDGE_ID_EXACT),
   }),
+  /** A click or Enter on a linked path: show it in its folder. */
+  z.object({
+    fm: fmMarker,
+    type: z.literal("path"),
+    document: z.string(),
+    path: z.string().min(1).max(LOCAL_PATH_MAX),
+  }),
   z.object({ fm: fmMarker, type: z.literal("pong"), seq: correlationId }),
   frameAnswersSchema.extend({
     fm: fmMarker,
@@ -853,6 +861,8 @@ export type HostMessage =
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "lit"; key: string | null }
   /** The knowledge entries the body names that the window reads, with each reference's words. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "entries"; entries: FrameEntryRef[] }
+  /** The paths the body writes that name an item on the window's computer, as written. */
+  | { fm: typeof FRAME_BRIDGE_VERSION; type: "paths"; paths: string[] }
   /** The document's markup anew: the bridge rewrites only what differs, in place. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "markup"; html: string };
 

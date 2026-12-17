@@ -31,7 +31,7 @@ source:
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
-    "385e226415cbfc72"
+    "fcb4d39dc7c19996"
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#critique-a-plan":
@@ -259,6 +259,10 @@ Vale para endereços que começam com https:// e para endereços http:// do seu 
 Um endereço longo quebra a linha dentro do cartão.
 Um endereço que o app não consegue abrir fica como texto, no cartão e na conversa, para nunca parecer um link que não faz nada.
 Um endereço na conversa de um cartão, nas suas respostas e nas da tripulação, abre do mesmo jeito.
+
+Um caminho para um arquivo ou uma pasta do seu computador, como ~/Downloads/report.pdf, também é um link, em um cartão, na conversa dele e no cartão de uma tarefa.
+Clique nele ou pressione Enter sobre ele para mostrá-lo, selecionado na pasta, no Finder ou no gerenciador de arquivos do seu computador; ele nunca abre o arquivo.
+Um caminho para algo que não está no computador à sua frente fica como texto, e no seu iPhone ou iPad todo caminho fica como texto.
 
 ## Cartões de mesclagem {#merge-cards}
 

@@ -268,7 +268,7 @@ export const FRAME_VISUAL_SCRIPT = `
   function cursorActionAt(words, c) {
     var pt = visualPoint(words, c), el = pt && pt.node.parentElement;
     if (!el) return null;
-    return el.closest("a[href], button, [data-inf-action], [data-inf-draft], [data-inf-log], [data-inf-task], [data-inf-entry], summary");
+    return el.closest("a[href], button, [data-inf-action], [data-inf-draft], [data-inf-log], [data-inf-task], [data-inf-entry], [data-inf-path], summary");
   }
   // The words a tradeoff chart draws for a charted option, where the cursor lands in its place.
   function chartMarkOf(control) {
@@ -676,7 +676,7 @@ export const FRAME_VISUAL_SCRIPT = `
       }
       var action = cursorActionAt(words, c);
       if (action) {
-        if (action.matches("a[href], [data-inf-task], [data-inf-entry], [data-inf-log]")) {
+        if (action.matches("a[href], [data-inf-task], [data-inf-entry], [data-inf-path], [data-inf-log]")) {
           var ar = action.getBoundingClientRect();
           post({ type: "visual-moved", top: Math.max(0, ar.top + window.scrollY), height: Math.max(0, ar.height), focus: "frame" });
           action.click();

@@ -222,6 +222,9 @@ export const FRAME_BASE_STYLE = `
   /* An address the bridge linked from the words (INF-7045) breaks anywhere,
      so a long one wraps inside the narrowest phone's card instead of widening it. */
   a[data-inf-address] { overflow-wrap: anywhere; }
+  /* A local path the bridge linked (docs/card-threads.md, "Paths in words") breaks
+     anywhere for the same reason, and a press shows its item in its folder. */
+  a[data-inf-path] { cursor: pointer; overflow-wrap: anywhere; }
   /* A knowledge reference the bridge linked (docs/knowledge.md, "References in an
      answer"): the entry's id as a link, led by a dot in its standing's state color -
      ok for checked with evidence, warn for one to recheck or with differing evidence. */

@@ -241,6 +241,7 @@ export function useFrameController(
           : {}),
         onTask: (point) => specRef.current.onTask?.(point, frameRef.current),
         onEntry: (id) => specRef.current.onEntry?.(id),
+        onPath: (path) => specRef.current.onPath?.(path),
         ...(specRef.current.onEscape ? { onEscape: () => specRef.current.onEscape?.() } : {}),
         ...(specRef.current.onQuestioned
           ? { onQuestioned: (where) => specRef.current.onQuestioned?.(where) }
@@ -362,6 +363,13 @@ export function useFrameController(
       taskKeys === undefined ? undefined : taskKeys.split(" ").filter(Boolean),
     );
   }, [taskKeys]);
+
+  const localPaths = spec.localPaths?.join("\n");
+  useEffect(() => {
+    controllerRef.current?.setLocalPaths(
+      localPaths === undefined ? undefined : localPaths.split("\n").filter(Boolean),
+    );
+  }, [localPaths]);
 
   const litKey = spec.litKey ?? null;
   useEffect(() => {

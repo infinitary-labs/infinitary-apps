@@ -31,7 +31,7 @@ source:
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
-    "385e226415cbfc72"
+    "fcb4d39dc7c19996"
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#critique-a-plan":
@@ -259,6 +259,10 @@ Nó nhận các địa chỉ bắt đầu bằng https://, và các địa chỉ
 Một địa chỉ dài sẽ xuống dòng bên trong thẻ.
 Một địa chỉ mà ứng dụng không mở được sẽ giữ nguyên là chữ, trong thẻ và trong chuỗi trao đổi, để không bao giờ trông như một liên kết không làm gì cả.
 Một địa chỉ trong chuỗi trao đổi của thẻ, trong câu trả lời của bạn và của thủy thủ đoàn, cũng mở theo cách đó.
+
+Một đường dẫn tới tệp hoặc thư mục trên máy tính của bạn, chẳng hạn ~/Downloads/report.pdf, cũng là một liên kết, trong thẻ, trong chuỗi trao đổi của thẻ và trên thẻ của một tác vụ.
+Nhấp hoặc nhấn Enter vào nó để hiện nó, được chọn sẵn trong thư mục của nó, trong Finder hoặc trình quản lý tệp của máy tính; nó không bao giờ mở tệp.
+Một đường dẫn tới thứ không có trên máy tính trước mặt bạn sẽ giữ nguyên là chữ, và trên iPhone hoặc iPad mọi đường dẫn đều giữ nguyên là chữ.
 
 ## Thẻ gộp {#merge-cards}
 

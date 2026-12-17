@@ -12,6 +12,7 @@ import { offeredKeySchema } from "../keyboardOffer";
 import { keymapSnapshotSchema, panelCommandsSchema, savedKeymapSchema } from "../keymap";
 import { keyReminderChangeSchema, keyRemindersSchema } from "../keyReminders";
 import { OPEN_EXTERNAL_HREF_MAX } from "../linkify";
+import { LOCAL_PATH_MAX, LOCAL_PATHS_ASKED_MAX } from "../localPaths";
 import { keptDraftSchema, lentDraftSchema } from "../overlayDraft";
 import { resetAnswerSchema } from "../reset";
 import { browserMenuPickSchema } from "../taskBrowser";
@@ -58,6 +59,15 @@ export const openExternalResultSchema = z.union([
 ]);
 export type OpenExternalResult = z.infer<typeof openExternalResultSchema>;
 
+const localPathSchema = z.string().min(1).max(LOCAL_PATH_MAX);
+
+/** Answer of `inf:app:reveal-path`: `{ ok: false, missing: true }` when nothing on this computer is at the path. */
+export const revealPathResultSchema = z.union([
+  okSchema,
+  z.strictObject({ ok: z.literal(false), missing: z.literal(true) }),
+]);
+export type RevealPathResult = z.infer<typeof revealPathResultSchema>;
+
 /** The window's own shell: first launch, keys, window controls, files, voice and watching a task's browser. */
 export const shellChannels = {
   // The first launch (docs/first-launch.md): whether the stage carries the
@@ -92,6 +102,21 @@ export const shellChannels = {
     surface: "host",
     request: z.tuple([runbookFolderRequestSchema]),
     response: okSchema,
+  },
+  // Which of the paths a card, a thread or a record writes name an item on
+  // the window's own computer (docs/card-threads.md, "Paths in words").
+  "inf:app:local-paths": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([z.array(localPathSchema).max(LOCAL_PATHS_ASKED_MAX)]),
+    response: z.array(localPathSchema),
+  },
+  // Shows one such item selected in its folder in the system's file browser; never opens it.
+  "inf:app:reveal-path": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([localPathSchema]),
+    response: revealPathResultSchema,
   },
   // The Kept working files folder (docs/task-retention.md), shown only by a
   // window on the first mate's own computer, where the folder is.

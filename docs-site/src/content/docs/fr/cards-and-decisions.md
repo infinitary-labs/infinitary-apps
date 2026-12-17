@@ -31,7 +31,7 @@ source:
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
-    "385e226415cbfc72"
+    "fcb4d39dc7c19996"
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#critique-a-plan":
@@ -259,6 +259,10 @@ Cela concerne les adresses qui commencent par https://, et les adresses http:// 
 Une longue adresse passe à la ligne dans la carte.
 Une adresse que l’app ne peut pas ouvrir reste du texte, dans la carte et dans son fil, pour ne jamais ressembler à un lien qui ne fait rien.
 Une adresse dans le fil d’une carte, dans vos réponses comme dans celles de l’équipage, s’ouvre de la même façon.
+
+Un chemin vers un fichier ou un dossier de votre ordinateur, comme ~/Downloads/report.pdf, est aussi un lien, dans une carte, dans son fil et sur la carte d’une tâche.
+Cliquez dessus ou appuyez sur Entrée pour le montrer, sélectionné dans son dossier, dans le Finder ou le gestionnaire de fichiers de votre ordinateur ; il n’ouvre jamais le fichier.
+Un chemin vers quelque chose qui n’est pas sur l’ordinateur devant vous reste du texte, et sur votre iPhone ou iPad tout chemin reste du texte.
 
 ## Cartes de fusion {#merge-cards}
 

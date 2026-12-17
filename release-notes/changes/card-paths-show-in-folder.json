@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "card-paths-show-in-folder",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Paths to your files in cards show them in their folder with a click",
+      "body": "A path to a file or folder on your computer, such as a folder a crewmate saved pictures in, is now a link in a card, in its thread and on a task's card. Click it or press Enter on it to show it, selected in its folder, in Finder or your computer's file browser. It never opens the file, and a path to something that is not on this computer stays as words.",
+      "picture": {
+        "dark": "card-paths-show-in-folder-dark.webp",
+        "light": "card-paths-show-in-folder-light.webp",
+        "alt": "A crewmate's card naming the folder its pictures are in, the folder's path underlined as a link"
+      },
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

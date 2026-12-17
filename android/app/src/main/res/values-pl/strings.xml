@@ -7546,6 +7546,14 @@
     <string name="settingsLocalSeatModelLabel">Model lokalny</string>
     <string name="settingsLocalSeatRun">Uruchamiaj swojego pierwszego oficera na modelu lokalnym</string>
     <string name="settingsLocalSeatSaveFailed">Nie udało się zapisać ustawienia modelu lokalnego. Spróbuj ponownie.</string>
+    <string name="settingsMacAppsContent">Treść aplikacji Maca</string>
+    <string name="settingsMacAppsLabelAccess">Poproś macOS o dostęp dla pomocnika</string>
+    <string name="settingsMacAppsLabelObserve">Odczytaj okna aplikacji</string>
+    <string name="settingsMacAppsLabelPress">Naciśnij przycisk w aplikacji</string>
+    <string name="settingsMacAppsLabelScreenshot">Zrób zdjęcie okna aplikacji</string>
+    <string name="settingsMacAppsLabelStatus">Zobacz, co potrafi pomocnik Maca</string>
+    <string name="settingsMacAppsLabelType">Wypełnij pole w aplikacji</string>
+    <string name="settingsMacAppsName">Aplikacje Maca</string>
     <string name="settingsMenuPaused">Pauza</string>
     <string name="settingsModelsAutomaticChoice">Infinitary wybiera model dla każdego zadania. Wskaż model dla zadania albo przypnij modele, których ma próbować najpierw.</string>
     <string name="settingsModelsDormantPins">Te przypięcia były wyłączone przed aktualizacją. Infinitary nie będzie ich próbować, dopóki ich nie przywrócisz. Aby Infinitary znów wybierało, gdzie działa projekt, wybierz „Automatycznie” w Projekty → Działa na.</string>

@@ -6121,6 +6121,14 @@
 "settingsLocalSeatModelLabel" = "Model lokalny";
 "settingsLocalSeatRun" = "Uruchamiaj swojego pierwszego oficera na modelu lokalnym";
 "settingsLocalSeatSaveFailed" = "Nie udało się zapisać ustawienia modelu lokalnego. Spróbuj ponownie.";
+"settingsMacAppsContent" = "Treść aplikacji Maca";
+"settingsMacAppsLabelAccess" = "Poproś macOS o dostęp dla pomocnika";
+"settingsMacAppsLabelObserve" = "Odczytaj okna aplikacji";
+"settingsMacAppsLabelPress" = "Naciśnij przycisk w aplikacji";
+"settingsMacAppsLabelScreenshot" = "Zrób zdjęcie okna aplikacji";
+"settingsMacAppsLabelStatus" = "Zobacz, co potrafi pomocnik Maca";
+"settingsMacAppsLabelType" = "Wypełnij pole w aplikacji";
+"settingsMacAppsName" = "Aplikacje Maca";
 "settingsMenuPaused" = "Pauza";
 "settingsModelsAutomaticChoice" = "Infinitary wybiera model dla każdego zadania. Wskaż model dla zadania albo przypnij modele, których ma próbować najpierw.";
 "settingsModelsDormantPins" = "Te przypięcia były wyłączone przed aktualizacją. Infinitary nie będzie ich próbować, dopóki ich nie przywrócisz. Aby Infinitary znów wybierało, gdzie działa projekt, wybierz „Automatycznie” w Projekty → Działa na.";

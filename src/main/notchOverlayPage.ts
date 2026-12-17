@@ -1,5 +1,10 @@
 import { frameFontUrl } from "../shared/plugins/frameDocument";
-import { DETAIL_HEIGHT, type OverlayPlacement, wingWidth } from "./notchOverlayGeometry";
+import {
+  DETAIL_HEIGHT,
+  MONITOR_WIDTH,
+  NOTCH_WIDTH,
+  type OverlayPlacement,
+} from "./notchOverlayGeometry";
 
 /** Empty strings retract the corresponding wing. No card content goes into the document. */
 export type NotchReadout = {
@@ -12,13 +17,16 @@ export type NotchReadout = {
 };
 
 /** Only the visible counts take pointer events, even when the window spans the hover line. */
-export function notchOverlayPage(layout: OverlayPlacement["layout"], percent = 100): string {
+export function notchOverlayPage(
+  layout: OverlayPlacement["layout"],
+  cameraGap = NOTCH_WIDTH,
+): string {
   return `<!doctype html><html class="${layout}"><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src app-frame:">
 <style>
 @font-face{font-family:Numbers;src:url('${frameFontUrl("jetbrainsmono-normal-latin.woff2")}');font-weight:100 800}
 @font-face{font-family:Label;src:url('${frameFontUrl("spacegrotesk-latin.woff2")}');font-weight:300 700}
-:root{--side:${wingWidth(percent)}px;--line:${DETAIL_HEIGHT}px;--fold:360ms cubic-bezier(.32,.72,0,1);--ink:#000;--accent:#7fdcff;--hot:#ffa257}
+:root{--side:calc((100vw - ${cameraGap}px) / 2);--line:${DETAIL_HEIGHT}px;--fold:360ms cubic-bezier(.32,.72,0,1);--ink:#000;--accent:#7fdcff;--hot:#ffa257}
 html,body{margin:0;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none}
 #row{position:relative;height:calc(100% - var(--line))}
 button{appearance:none;padding:0;border:0;background:var(--ink);position:absolute;top:0;height:100%;width:calc(var(--side) - 8px);
@@ -45,13 +53,13 @@ button.large svg{display:none}button.large b{font-size:12px}
   background:var(--ink);border-radius:0 0 18px 18px;pointer-events:none;display:flex;align-items:center;justify-content:center;
   transform:translateY(calc(-1 * var(--line)));visibility:hidden;opacity:0;transition:transform var(--fold),opacity 160ms ease,visibility 160ms}
 #detail.left{left:8px}#detail.right{right:8px}#detail.small{left:calc(var(--side) - 30px)}
-#detail.show{transform:none;visibility:visible;opacity:1}
+#detail.show:has(#value:not(:empty)){transform:none;visibility:visible;opacity:1}
 #fact{display:flex;align-items:center;gap:9px;white-space:nowrap;color:#e3e8f0;font:500 13px/1 Label,system-ui,sans-serif}
 #fact svg{color:#a8b3c5;width:15px;height:15px}#value{font:500 13px/1 Numbers,ui-monospace,monospace;color:#fafcff}
 #fact.alert svg{display:none}#fact.alert #value{color:var(--hot)}
 .monitor #row{display:flex;width:max-content;margin:auto;overflow:hidden;border-radius:20px;background:var(--ink);pointer-events:none}
 .monitor #row button{position:relative;left:auto;right:auto;width:0;overflow:hidden;border-radius:0;transition:width var(--fold),opacity 160ms ease;transform:none}
-.monitor #row button.on{width:${Math.round((62 * percent) / 100)}px}
+.monitor #row button.on{width:calc(100vw * 62 / ${MONITOR_WIDTH})}
 .monitor #row button.dotOnly.on{width:34px}
 .monitor #row button::before,.monitor #row button::after{display:none}
 .monitor #row #d.on+#n.on::before{display:block;left:0;top:9px;height:14px;width:1px;background:#373b42}

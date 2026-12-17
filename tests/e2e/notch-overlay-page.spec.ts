@@ -94,6 +94,27 @@ test("the waiting indicator opens Infinitary and gets out of its way", {
     await expect.poll(async () => (await saved())?.enabled).toBe(false);
     expect((await saved())?.width).toBe(chosenPercent);
     await expect.poll(() => panel()?.url()).toBeUndefined();
+
+    // Choosing a width must show the real panel without switching away from Settings, even on an empty stack.
+    await page.evaluate(async () => {
+      for (const id of ["publish", "docs", "tests"])
+        await window.infinitary.cards.minimize(id, true);
+    });
+    await pressKey(toggle, "Space");
+    await expect.poll(visible).toBe(true);
+    const preview = panel();
+    if (!preview) throw new Error("No preview while Settings has focus");
+    await expect(preview.getByRole("button", { name: "0", exact: true })).toHaveCount(2);
+    await expect.poll(visible, { timeout: 6000 }).toBe(false);
+    await pressKey(width, "ArrowRight");
+    await expect.poll(visible).toBe(true);
+    await expect
+      .poll(() =>
+        app.evaluate(({ BrowserWindow }) => BrowserWindow.getFocusedWindow()?.webContents.getURL()),
+      )
+      .toBe(page.url());
+    await pressKey(toggle, "Space");
+    await expect.poll(() => panel()?.url()).toBeUndefined();
   } finally {
     await close();
   }

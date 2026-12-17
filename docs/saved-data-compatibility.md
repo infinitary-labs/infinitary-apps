@@ -521,7 +521,8 @@ The appearance it hands a view carries `sideBySideViews` only for a view whose h
 The `waiting-indicator` settings row keeps the switch and the chosen width together, even when the indicator is off.
 Without a saved choice, the indicator is off at 100% width.
 A viewing Mac starts with its own indicator off, not the other computer's choice, and keeps it in `waiting-indicator.json` beside `appearance.json`.
-Older versions can still read the strict appearance row and file. A view receives `waitingIndicator` only when its hello lists `waiting-indicator` (`unreadLook`).
+Older versions can still read the strict appearance row and file.
+A view receives `waitingIndicator` only when its hello lists `waiting-indicator` (`unreadLook`).
 
 ## Sizes below 100%
 

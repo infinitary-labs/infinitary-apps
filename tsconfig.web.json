@@ -79,6 +79,12 @@
     "src/main/keyboard.ts",
     // The panel picture document, which the browser layer draws to read the
     // colors each picture takes (tests/browser/panel-capture-colors.test.ts).
-    "src/main/host/panelCaptureDocument.ts"
+    "src/main/host/panelCaptureDocument.ts",
+    // The browser tests run the waiting indicator's own document and formatter.
+    // Only the aggregate counts type crosses from the core into that formatter.
+    "src/main/notchOverlayPage.ts",
+    "src/main/notchOverlayGeometry.ts",
+    "src/main/notchReadout.ts",
+    "src/core/waitingCounts.ts"
   ]
 }

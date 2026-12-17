@@ -21,7 +21,7 @@ for (const layout of ["notch", "monitor"] as const) {
       const doc = panel.document;
       const byId = (id: string) => doc.getElementById(id) as HTMLElement;
       const now = Date.now();
-      const update = (decisions: number, notes: number, attention = 0) =>
+      const update = (decisions: number, notes: number, attention = 0, preview = false) =>
         panel.setCounts(
           notchReadout(
             {
@@ -32,6 +32,7 @@ for (const layout of ["notch", "monitor"] as const) {
               ...(notes ? { oldestNote: now - 6 * 60_000 } : {}),
             },
             now,
+            preview,
           ),
         );
       const left = byId("d"),
@@ -42,6 +43,12 @@ for (const layout of ["notch", "monitor"] as const) {
         byId("detail").checkVisibility({ visibilityProperty: true })
           ? [byId("label").textContent, byId("value").textContent]
           : null;
+      // The width preview includes zero counts, but there is no oldest card to describe.
+      await update(0, 0, 0, true);
+      expect([left.textContent, right.textContent]).toEqual(["0", "0"]);
+      hover(left);
+      expect(detail()).toBeNull();
+      hover(left, false);
       await update(3, 2);
       expect(left.textContent).toBe("3");
       expect(right.textContent).toBe("2");

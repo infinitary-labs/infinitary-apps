@@ -199,7 +199,8 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
 - **BrowserWindow**: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`.
   Single app window; no `webview` tag; no remote content in it.
   Other surfaces include the task browser's hidden page (below) and the Mac waiting indicator.
-  Each indicator is a sandboxed panel without a preload. Its fixed `data:` document uses `default-src 'none'` and permits its own inline script and styles and the app's fonts.
+  Each indicator is a sandboxed panel without a preload.
+  Its fixed `data:` document uses `default-src 'none'` and permits its own inline script and styles and the app's fonts.
   The main process sends only the aggregate readout through `executeJavaScript`; a title change signals enter, leave or open, never a request with arguments.
 - **CSP** via `onHeadersReceived` + meta fallback: `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: app-frame:; font-src 'self' app-frame:; connect-src 'self' app-model:; media-src 'self' app-frame://media; worker-src 'self' blob:; frame-src 'self' app-frame:` (frame-src for sandboxed card bodies, §11, and for the plugin frame documents the shell serves, §18; img-src for the verified card pictures it serves, card pictures phase 2; media-src for the verified demo recordings the picture viewer plays, docs/card-authoring.md "Demo recordings").
   The wasm/worker/model allowances exist solely for the voice stack; `app-frame:` is the shell's own frame scheme, served in-process (`src/main/frames/`), never a network origin.
@@ -1155,14 +1156,17 @@ A unit that needs one takes it from its composer rather than reading the host it
 - Waiting counts: a Mac follows the same first mate as its window (`WaitingCards`, `src/main/waitingCards.ts`), from an initial `inf:cards:list` and each `inf:cards` push; a newer push or switch wins over a late read.
   `waitingCountsOf` counts decisions (including merges), notes and Attention separately, leaving out ended, minimized and off-stage cards.
   Only counts and the age of the oldest decision or note reach the transparent windows (`src/main/notchOverlay.ts`), never a card's text or the window's other pushes.
-  Waiting indicator in Settings → Appearance is off by default. On this Mac it scales the counts from 90% to 160% in 5% steps, never the gap around the camera.
+  Waiting indicator in Settings → Appearance is off by default.
+  On this Mac it scales the counts from 90% to 160% in 5% steps, never the gap around the camera.
   While enabled, each attached display has a panel above full-screen windows while the app is not focused: two wings around the camera, or a small floating row at the top center on a display without one.
   The panels share counts but react to hover independently.
-  Each side retracts when empty, with a dot for Attention on the left.
+  Enabling the indicator or changing its width briefly shows both counts, including zeros, even with Settings in front.
+  Outside that preview, each side retracts when empty, with a dot for Attention on the left.
   A change of displays retires only the absent or reshaped panels and repositions the rest, so an external monitor keeps its row when the laptop closes.
   Hovering shows the Attention count, otherwise the oldest decision's age, otherwise the oldest note's age; pressing either count opens the window, as switching to the app from the keyboard does.
   AppKit's safe area and auxiliary top areas locate the camera independently of the menu bar, read through the system JavaScript interpreter without Apple events; if unavailable, a tall built-in menu bar gives an estimated gap (`notchOverlayGeometry.ts`).
-  There is no menu bar item. A hidden run suppresses the panels unless `INFINITARY_NOTCH_OVERLAY=1`.
+  There is no menu bar item.
+  A hidden run suppresses the panels unless `INFINITARY_NOTCH_OVERLAY=1`.
 - Showing a new window: it is made hidden and shows once its page first painted, so it never opens blank; where Chromium draws on Wayland, a compositor sends no frame to a window not yet shown, so it shows once its page finished loading instead (`src/main/showWhenReady.ts`).
 - Notifications: a click on a card's notification brings the window forward with that card at the front, on every desktop (`docs/view.md`, "Notifications").
   On Windows the app names itself to the system with its app id (`appIdOf`, `src/shared/codeNames.ts`), the one the installer gives its Start menu shortcut, which Windows needs to show the app's notifications as its own.

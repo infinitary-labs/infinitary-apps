@@ -7,7 +7,7 @@ source:
   "#general":
     "4d08e39a17869528"
   "#appearance":
-    "0e9152023509c7f5"
+    "5ede0aa01c55a3b6"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -121,6 +121,9 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   Es erscheint, sobald du zwei oder mehr Projekte oder einen zweiten Computer hast, der Arbeit ausführt, und auch die Befehlssuche und dein erster Offizier können es ändern.
 - **Fenstertönung** legt auf einem Mac fest, wie viel von der Farbe des Designs den unscharfen Hintergrund bedeckt.
   40 % ist die Standardeinstellung, damit Text auch über einem hellen Schreibtisch lesbar bleibt.
+- Auf dem Mac zeigt die **Warteanzeige** oben auf jedem Bildschirm die Anzahl der Entscheidungen und Notizen getrennt an, wenn eine andere App im Vordergrund ist.
+  Unter **Breite der Anzeige** wählst du einen Wert von 90 bis 160 %.
+  Wenn du die Anzeige einschaltest oder die Breite änderst, erscheinen beide Zahlen kurz, auch wenn beide null sind.
 - **Design** ist **Dunkel**, **Hell** oder eines von dreizehn Designs unter den Namen ihrer Macher, etwa **Dracula**, **Catppuccin Mocha** oder **Rosé Pine Dawn**.
   Deine Wahl färbt das Fenster, seine Karten und seine Panels sofort um, und die Pfeiltasten wechseln zwischen den Möglichkeiten.
   Für ein eigenes Design beschreibst du es deinem ersten Offizier, etwa „ein altes grünes Terminal“: Er speichert es unter **Deine** und wendet es sofort an, und Infinitary hält jede Farbe gut lesbar.

@@ -11,6 +11,7 @@ import {
   type OverlayPlacement,
   overlayPlacements,
   type Rect,
+  wingWidth,
 } from "./notchOverlayGeometry";
 import { notchOverlayPage } from "./notchOverlayPage";
 import { notchReadout } from "./notchReadout";
@@ -49,7 +50,7 @@ async function cameraOn(id: number): Promise<Camera | undefined> {
 
 function createPanel(
   placement: OverlayPlacement,
-  percent: number,
+  cameraGap: number,
   open: () => void,
   closed: () => void,
 ) {
@@ -80,15 +81,16 @@ function createPanel(
   win.setIgnoreMouseEvents(true, { forward: true });
   let ready = false;
   let counts = waitingCountsOf([]);
+  let preview = false;
   let paint = 0;
   let clock: ReturnType<typeof setInterval> | undefined;
 
   function draw(): void {
     if (!ready || win.isDestroyed()) return;
-    const visible = counts.decisions + counts.notes + counts.attention > 0;
+    const visible = preview || counts.decisions + counts.notes + counts.attention > 0;
     const revision = ++paint;
     if (visible && !win.isVisible()) win.showInactive();
-    const data = JSON.stringify(notchReadout(counts));
+    const data = JSON.stringify(notchReadout(counts, Date.now(), preview));
     void win.webContents.executeJavaScript(`window.setCounts(${data})`).then(
       () => {
         // A fresh card can arrive during retraction. An older paint must never hide it.
@@ -121,7 +123,7 @@ function createPanel(
   });
   void win
     .loadURL(
-      `data:text/html;charset=utf-8,${encodeURIComponent(notchOverlayPage(layout, percent))}`,
+      `data:text/html;charset=utf-8,${encodeURIComponent(notchOverlayPage(layout, cameraGap))}`,
     )
     .then(
       () => {
@@ -134,12 +136,13 @@ function createPanel(
     );
   return {
     layout,
-    percent,
+    cameraGap,
     move(next: Rect) {
       if (!win.isDestroyed()) win.setBounds({ ...next, height: next.height + DETAIL_HEIGHT });
     },
-    show(next: WaitingCounts) {
+    show(next: WaitingCounts, showZeros: boolean) {
       counts = next;
+      preview = showZeros;
       draw();
     },
     destroy() {
@@ -160,25 +163,45 @@ export function startNotchOverlay(
   const panels = new Map<number, ReturnType<typeof createPanel>>();
   let placements: Map<number, OverlayPlacement> | undefined;
   let revision = 0;
+  let preview = false;
+  let expiry: ReturnType<typeof setTimeout> | undefined;
+
+  function finishPreview(): void {
+    clearTimeout(expiry);
+    preview = false;
+    draw();
+  }
+
+  function activate(): void {
+    open();
+    if (preview) finishPreview();
+  }
+
+  function gap({ layout, row }: OverlayPlacement): number {
+    return layout === "notch" ? row.width - 2 * wingWidth(choice.width) : 0;
+  }
 
   function draw(): void {
     if (!placements) return;
-    const current = BrowserWindow.getFocusedWindow() ? empty : counts;
+    const current = !preview && BrowserWindow.getFocusedWindow() ? empty : counts;
     for (const [id, placement] of placements) {
       let panel = panels.get(id);
-      if (!panel && current.decisions + current.notes + current.attention) {
-        panel = createPanel(placement, choice.width, open, () => {
+      if (!panel && (preview || current.decisions + current.notes + current.attention)) {
+        panel = createPanel(placement, gap(placement), activate, () => {
           if (panels.get(id) !== panel) return;
           placements?.delete(id);
           panels.delete(id);
         });
         panels.set(id, panel);
       }
-      panel?.show(current);
+      panel?.show(current, preview);
     }
   }
 
   function arrange(): void {
+    // A slow camera read must not use up the preview before a panel can appear.
+    clearTimeout(expiry);
+    if (preview) expiry = setTimeout(finishPreview, 3000);
     placements = overlayPlacements(
       choice.enabled ? screen.getAllDisplays() : [],
       camera,
@@ -186,7 +209,7 @@ export function startNotchOverlay(
     );
     for (const [id, panel] of panels) {
       const next = placements.get(id);
-      if (next?.layout === panel.layout && panel.percent === choice.width) panel.move(next.row);
+      if (next?.layout === panel.layout && panel.cameraGap === gap(next)) panel.move(next.row);
       else {
         panels.delete(id);
         panel.destroy();
@@ -207,9 +230,15 @@ export function startNotchOverlay(
   preferences.subscribe(({ appearance }) => {
     const was = choice;
     choice = appearance.waitingIndicator ?? DEFAULT_WAITING_INDICATOR;
-    if (was.enabled !== choice.enabled) void place();
-    // The slider changes only the width of the counts. Never run the system interpreter per step.
-    else if (choice.enabled && was.width !== choice.width) arrange();
+    if (was.enabled === choice.enabled && (!choice.enabled || was.width === choice.width)) return;
+    preview = choice.enabled;
+    if (was.enabled !== choice.enabled) {
+      placements = undefined;
+      void place();
+    } else if (placements) {
+      // Reuse the camera guides, or let the outstanding read place the latest width.
+      arrange();
+    }
   });
   app.on("browser-window-focus", draw);
   app.on("browser-window-blur", draw);

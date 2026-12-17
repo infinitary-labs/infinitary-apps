@@ -7,7 +7,7 @@ source:
   "#general":
     "4d08e39a17869528"
   "#appearance":
-    "0e9152023509c7f5"
+    "5ede0aa01c55a3b6"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -119,6 +119,9 @@ Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **T
   Nó hiện khi bạn có từ hai dự án trở lên hoặc một máy tính thứ hai chạy công việc, và tìm kiếm lệnh cùng thuyền phó cũng có thể đổi nó.
 - **Lớp phủ cửa sổ**, trên máy Mac, đặt mức màu chủ đề phủ lên nền mờ.
   Mặc định là 40%, giúp chữ vẫn dễ đọc trên một màn hình nền sáng.
+- Trên máy Mac, **Chỉ báo chờ** hiển thị riêng số quyết định và số ghi chú ở đầu mỗi màn hình khi một ứng dụng khác ở phía trước.
+  Chọn **Độ rộng chỉ báo** từ 90% đến 160%.
+  Khi bạn bật chỉ báo hoặc thay đổi độ rộng, cả hai số sẽ hiện trong vài giây, ngay cả khi cả hai đều bằng 0.
 - **Chủ đề** là **Tối**, **Sáng**, hoặc một trong mười ba chủ đề mang tên người tạo, chẳng hạn **Dracula**, **Catppuccin Mocha** hoặc **Rosé Pine Dawn**.
   Một lựa chọn sẽ đổi màu cửa sổ, các thẻ và các bảng ngay lập tức, và các phím mũi tên di chuyển giữa các lựa chọn.
   Để tạo một chủ đề của riêng bạn, hãy mô tả nó cho thuyền phó, chẳng hạn “một màn hình dòng lệnh màu xanh lá kiểu cũ”: thuyền phó lưu chủ đề dưới **Của bạn** và áp dụng nó ngay, và Infinitary giữ mọi màu luôn dễ đọc.

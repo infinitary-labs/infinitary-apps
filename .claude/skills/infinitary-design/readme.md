@@ -283,7 +283,8 @@ Black ink (`--ink`, `#000`) joins the camera cutout; on other displays the same 
 Use `--accent` for decisions and focus, `--hot` only for the Attention dot and count.
 Against black, use `#f4faff` for decisions, `#dce3ec` for notes, `#e3e8f0` for the hover label and `#fafcff` for its value.
 The page and clock icons use `#b8c4d2` and `#a8b3c5`; a `#373b42` hairline separates adjacent counts.
-The empty side folds away. Reduce Motion removes both the fold and the count change animation.
+An empty side folds away except during the brief width preview, which shows both counts even at zero.
+Reduce Motion removes both the fold and the count change animation.
 
 ## LINUX DESKTOP CONVENTIONS
 

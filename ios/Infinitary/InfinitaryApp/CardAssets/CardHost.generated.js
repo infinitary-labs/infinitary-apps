@@ -129291,6 +129291,105 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Appearance`;
   }
+  function settingsAppearanceIndicator() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مؤشر الانتظار`;
+      case "de":
+        return `Warteanzeige`;
+      case "es":
+        return `Indicador de pendientes`;
+      case "fr":
+        return `Indicateur d’attente`;
+      case "ja":
+        return `待機中の項目の表示`;
+      case "ko":
+        return `대기 표시기`;
+      case "pl":
+        return `Wskaźnik oczekujących kart`;
+      case "pt-BR":
+        return `Indicador de pendências`;
+      case "ru":
+        return `Индикатор ожидания`;
+      case "vi":
+        return `Chỉ báo chờ`;
+      case "zh-Hans":
+        return `待处理事项指示器`;
+      case "zh-Hant":
+        return `待處理事項指示器`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ îñðîçáţöŕ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting indicator‬`;
+    }
+    return `Waiting indicator`;
+  }
+  function settingsAppearanceIndicatorDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اعرض عدد القرارات والملاحظات أعلى كل شاشة عندما يكون تطبيق آخر في المقدمة.`;
+      case "de":
+        return `Zeigt oben auf jedem Bildschirm die Anzahl der Entscheidungen und Notizen, wenn eine andere App im Vordergrund ist.`;
+      case "es":
+        return `Muestra el número de decisiones y notas en la parte superior de cada pantalla cuando otra app está en primer plano.`;
+      case "fr":
+        return `Affiche le nombre de décisions et de notes en haut de chaque écran quand une autre app est au premier plan.`;
+      case "ja":
+        return `別のアプリが手前にあるとき、各画面の上部に判断とお知らせの件数を表示します。`;
+      case "ko":
+        return `다른 앱이 앞에 있을 때 각 화면 상단에 결정과 알림 개수를 표시합니다.`;
+      case "pl":
+        return `Wyświetlaj liczbę decyzji i notatek u góry każdego ekranu, gdy na pierwszym planie jest inna aplikacja.`;
+      case "pt-BR":
+        return `Mostra o número de decisões e notas no alto de cada tela quando outro app está em primeiro plano.`;
+      case "ru":
+        return `Показывать число решений и заметок вверху каждого экрана, когда на переднем плане другое приложение.`;
+      case "vi":
+        return `Hiển thị số quyết định và ghi chú ở đầu mỗi màn hình khi một ứng dụng khác ở phía trước.`;
+      case "zh-Hans":
+        return `当其他 App 位于前台时，在每个屏幕顶部显示决定和便笺的数量。`;
+      case "zh-Hant":
+        return `當其他 App 位於前景時，在每個螢幕頂端顯示決定和筆記的數量。`;
+      case "en-XA":
+        return `[Šĥöŵ ðéçîšîöñ áñð ñöţé çöûñţš áţ ţĥé ţöþ öƒ éáçĥ ðîšþļáý ŵĥéñ áñöţĥéŕ áþþ îš îñ ƒŕöñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show decision and note counts at the top of each display when another app is in front.‬`;
+    }
+    return `Show decision and note counts at the top of each display when another app is in front.`;
+  }
+  function settingsAppearanceIndicatorWidth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المؤشر`;
+      case "de":
+        return `Breite der Anzeige`;
+      case "es":
+        return `Ancho del indicador`;
+      case "fr":
+        return `Largeur de l’indicateur`;
+      case "ja":
+        return `インジケーターの幅`;
+      case "ko":
+        return `표시기 너비`;
+      case "pl":
+        return `Szerokość wskaźnika`;
+      case "pt-BR":
+        return `Largura do indicador`;
+      case "ru":
+        return `Ширина индикатора`;
+      case "vi":
+        return `Độ rộng chỉ báo`;
+      case "zh-Hans":
+        return `指示器宽度`;
+      case "zh-Hant":
+        return `指示器寬度`;
+      case "en-XA":
+        return `[Îñðîçáţöŕ ŵîðţĥ ~~~~~]`;
+      case "ar-XB":
+        return `‮Indicator width‬`;
+    }
+    return `Indicator width`;
+  }
   function settingsAppearanceKeepMaximized() {
     switch (currentLanguage()) {
       case "ar":
@@ -233457,74 +233556,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `At version ${version2}, with nothing uncommitted.`;
   }
-  function trayDecisions(input2) {
-    const count = input2.count;
-    switch (currentLanguage()) {
-      case "ar":
-        return `قرارات في الانتظار: ${count}`;
-      case "de":
-        return `Entscheidungen offen: ${count}`;
-      case "es":
-        return `Decisiones pendientes: ${count}`;
-      case "fr":
-        return `Décisions en attente : ${count}`;
-      case "ja":
-        return `待機中の判断: ${count}`;
-      case "ko":
-        return `대기 중인 결정: ${count}`;
-      case "pl":
-        return `Decyzje czekają: ${count}`;
-      case "pt-BR":
-        return `Decisões pendentes: ${count}`;
-      case "ru":
-        return `Решений ждут: ${count}`;
-      case "vi":
-        return `Quyết định đang chờ: ${count}`;
-      case "zh-Hans":
-        return `待处理的决定：${count}`;
-      case "zh-Hant":
-        return `待處理的決定：${count}`;
-      case "en-XA":
-        return `[Ðéçîšîöñš ŵáîţîñĝ: ${count} ~~~~~~~]`;
-      case "ar-XB":
-        return `‮Decisions waiting: ‬${count}`;
-    }
-    return `Decisions waiting: ${count}`;
-  }
-  function trayNotes(input2) {
-    const count = input2.count;
-    switch (currentLanguage()) {
-      case "ar":
-        return `ملاحظات في الانتظار: ${count}`;
-      case "de":
-        return `Notizen offen: ${count}`;
-      case "es":
-        return `Notas pendientes: ${count}`;
-      case "fr":
-        return `Notes en attente : ${count}`;
-      case "ja":
-        return `待機中のお知らせ: ${count}`;
-      case "ko":
-        return `대기 중인 알림: ${count}`;
-      case "pl":
-        return `Notatki czekają: ${count}`;
-      case "pt-BR":
-        return `Notas pendentes: ${count}`;
-      case "ru":
-        return `Заметок ждут: ${count}`;
-      case "vi":
-        return `Ghi chú đang chờ: ${count}`;
-      case "zh-Hans":
-        return `待查看的便笺：${count}`;
-      case "zh-Hant":
-        return `待查看的筆記：${count}`;
-      case "en-XA":
-        return `[Ñöţéš ŵáîţîñĝ: ${count} ~~~~~]`;
-      case "ar-XB":
-        return `‮Notes waiting: ‬${count}`;
-    }
-    return `Notes waiting: ${count}`;
-  }
   function trayOldestDecision() {
     switch (currentLanguage()) {
       case "ar":
@@ -249252,6 +249283,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCrewLabelsShort,
     settingsAppearanceCrewNotGrouped,
     settingsAppearanceHeading,
+    settingsAppearanceIndicator,
+    settingsAppearanceIndicatorDescription,
+    settingsAppearanceIndicatorWidth,
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
     settingsAppearanceOwnLook,
@@ -252207,8 +252241,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     terminalStepNotRun,
     terminalStepPress,
     terminalStepVersion,
-    trayDecisions,
-    trayNotes,
     trayOldestDecision,
     trayOldestNote,
     trayOpen,
@@ -255903,6 +255935,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCrewLabelsShort": [],
     "settingsAppearanceCrewNotGrouped": [],
     "settingsAppearanceHeading": [],
+    "settingsAppearanceIndicator": [],
+    "settingsAppearanceIndicatorDescription": [],
+    "settingsAppearanceIndicatorWidth": [],
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
     "settingsAppearanceOwnLook": ["computer", "place"],
@@ -258858,8 +258893,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "terminalStepNotRun": [],
     "terminalStepPress": [],
     "terminalStepVersion": ["version"],
-    "trayDecisions": ["count"],
-    "trayNotes": ["count"],
     "trayOldestDecision": [],
     "trayOldestNote": [],
     "trayOpen": [],
@@ -268009,6 +268042,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     runbook: true,
     "runbook-copy": true,
     "personal-resources": true,
+    "waiting-indicator": true,
     "window-wash": true,
     "window-size": true,
     "crew-model-names": true,

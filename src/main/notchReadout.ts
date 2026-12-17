@@ -13,18 +13,24 @@ function age(at: number, now: number): string {
   return m.recordAgeShortDays({ days: formatNumber(Math.floor(hours / 24)) });
 }
 
-export function notchReadout(counts: WaitingCounts, now = Date.now()): NotchReadout {
+export function notchReadout(
+  counts: WaitingCounts,
+  now = Date.now(),
+  preview = false,
+): NotchReadout {
   const { decisions, notes, attention, oldestDecision, oldestNote } = counts;
   const at = oldestDecision ?? oldestNote;
   return {
-    decisions: decisions ? formatNumber(decisions, { useGrouping: false }) : "",
-    notes: notes ? formatNumber(notes, { useGrouping: false }) : "",
+    decisions: decisions || preview ? formatNumber(decisions, { useGrouping: false }) : "",
+    notes: notes || preview ? formatNumber(notes, { useGrouping: false }) : "",
     attention: attention ? formatNumber(attention) : "",
     label: attention
       ? m.uiCardKindAttention()
       : decisions
         ? m.trayOldestDecision()
-        : m.trayOldestNote(),
+        : notes
+          ? m.trayOldestNote()
+          : "",
     value: attention ? formatNumber(attention) : at === undefined ? "" : age(at, now),
     direction: currentDirection(),
   };

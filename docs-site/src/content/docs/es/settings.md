@@ -7,7 +7,7 @@ source:
   "#general":
     "4d08e39a17869528"
   "#appearance":
-    "0e9152023509c7f5"
+    "5ede0aa01c55a3b6"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -121,6 +121,9 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
   Aparece cuando tienes dos proyectos o más o una segunda computadora que ejecuta trabajo, y también puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.
 - **Velo de la ventana**, en una Mac, define cuánto del color del tema cubre el fondo difuminado.
   40 % es el valor predeterminado, que mantiene el texto legible sobre un escritorio claro.
+- En una Mac, el **Indicador de pendientes** muestra por separado cuántas decisiones y notas hay en la parte superior de cada pantalla cuando otra app está en primer plano.
+  Ajusta el **Ancho del indicador** entre el 90 y el 160 %.
+  Al activar el indicador o cambiar su ancho, ambas cifras aparecen unos segundos, aunque sean cero.
 - **Tema** es **Oscuro**, **Claro** o uno de trece temas con el nombre que les dio su autor, como **Dracula**, **Catppuccin Mocha** o **Rosé Pine Dawn**.
   Tu elección cambia al instante los colores de la ventana, sus tarjetas y sus paneles, y las flechas del teclado pasan de una opción a otra.
   Para tener un tema propio, descríbeselo a tu primer oficial, por ejemplo «una terminal verde antigua»: lo guarda en **Tuyos** y lo aplica al instante, e Infinitary mantiene cada color fácil de leer.

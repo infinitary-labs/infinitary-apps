@@ -3,7 +3,7 @@ import { basename, dirname, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { CLAUDE_FOLDER_FILE, MADE_LOGIN_FILE } from "../claude/claudeAuth";
-import { HOME_ADDRESSES_FILE, JoinedHome } from "../devices/joinedHome";
+import { HOME_ADDRESSES_FILE, HOME_RELAY_FILE, JoinedHome } from "../devices/joinedHome";
 import { HOME_ARRIVING_DIR } from "../homeMove/arriving";
 import { removeAll } from "../removeWhole";
 import { STANDBY_DIR } from "../standby/keeper";
@@ -249,6 +249,7 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
     remove(join(dataDir, "left.json"));
     remove(join(dataDir, "home.json"));
     remove(join(dataDir, HOME_ADDRESSES_FILE));
+    remove(join(dataDir, HOME_RELAY_FILE));
     if (!finished()) joinedHome.setUnfinished(unremoved);
   }
   const result = {

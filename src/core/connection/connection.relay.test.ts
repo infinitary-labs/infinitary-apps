@@ -53,12 +53,12 @@ afterEach(async () => {
 });
 
 async function relay(
-  port = 0,
+  port?: number,
   tap?: (from: "device" | "home", bytes: Buffer) => void,
 ): Promise<Relay> {
   const made = await startRelay({
     host: "127.0.0.1",
-    port,
+    port: port ?? (await claimedPort()),
     log: () => {},
     ...(tap ? { tap } : {}),
   });
@@ -145,7 +145,7 @@ describe("the relay", () => {
 
   it("lets a computer none of whose addresses answers control the home through it, carrying only ciphertext", async () => {
     const carried: { from: "device" | "home"; bytes: Buffer }[] = [];
-    const through = await relay(0, (from, bytes) => carried.push({ from, bytes }));
+    const through = await relay(undefined, (from, bytes) => carried.push({ from, bytes }));
     const at = await home({ relayWaits: WAITS });
     at.pairing.relay.set(through.at);
     const grant = await at.join("view");
@@ -303,7 +303,7 @@ describe("the relay", () => {
 
   it("sends a computer that runs work its update through the relay when its address does not answer", async () => {
     let carried = 0;
-    const through = await relay(0, () => {
+    const through = await relay(undefined, () => {
       carried += 1;
     });
     const at = await home({ relayWaits: WAITS, app: () => bundle("the home's own copy") });

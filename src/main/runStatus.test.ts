@@ -1,4 +1,4 @@
-import { readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -124,7 +124,7 @@ describe("the status command", () => {
   it("keeps the reason and exit code when the live marker is removed", () => {
     const { dir, end } = fixture();
     end({ reason: "updated", exitCode: RUN_UPDATED_EXIT, lines: [...RUN_WORDS.updated] });
-    rmSync(join(dir, "SingletonLock"));
+    unlinkSync(join(dir, "SingletonLock"));
     const result = readRunStatus(dir);
     expect(result).toMatchObject({
       running: false,
@@ -148,7 +148,7 @@ describe("the status command", () => {
     });
     expect(statusText(status)).toContain(STATUS_WORDS.interrupted);
     // A recycled PID without the lock is no longer this run.
-    rmSync(join(dir, "SingletonLock"));
+    unlinkSync(join(dir, "SingletonLock"));
     expect(readRunStatus(dir).running).toBe(false);
   });
 
@@ -160,7 +160,7 @@ describe("the status command", () => {
     const { dir, end } = fixture();
     end({ reason: "updated", exitCode: RUN_UPDATED_EXIT, lines: [...RUN_WORDS.updated] });
     markRunning(dir, 4242, new Date(started.getTime() + 1000), undefined, true, "win:1");
-    rmSync(join(dir, "SingletonLock"));
+    unlinkSync(join(dir, "SingletonLock"));
     writeFileSync(join(dir, "SingletonLock"), "held, naming no holder");
     const unread = (pid: number, birth?: string) => (pid !== 4242 ? false : birth ? null : true);
     const unknown = readRunStatus(dir, unread);

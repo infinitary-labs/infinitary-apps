@@ -37,7 +37,17 @@ const XDOTOOL_MISSING = [
   "Conf xdotool (1:3.20160805.1-5build1 Ubuntu:24.04/noble [amd64])",
 ].join("\n");
 
-function install(args: string[], plan: { output: string; status: number }) {
+function install(
+  args: string[],
+  plan: { output: string; status: number },
+  options: {
+    stallRefresh?: boolean;
+    refreshStatus?: number;
+    roundedDeadline?: boolean;
+    closeBeforeExit?: boolean;
+    modernRead?: boolean;
+  } = {},
+) {
   const root = scratchDir("inf-apt-install-");
   const bin = join(root, "bin");
   const calls = join(root, "calls");
@@ -65,12 +75,29 @@ function install(args: string[], plan: { output: string; status: number }) {
       'echo "apt-get $*" >> "$CALLS"',
       'case " $* " in',
       '  *" --simulate "*) printf "%s\\n" "$PLAN"; exit "$PLAN_STATUS" ;;',
-      '  *" update "*) echo "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease" ;;',
+      '  *" update "*) if [ "$STALL_REFRESH" = 1 ]; then exec sleep 10; fi; echo "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease"; if [ "$CLOSE_BEFORE_EXIT" = 1 ]; then exec 1>&- 2>&-; sleep 1; fi; exit "$REFRESH_STATUS" ;;',
       "esac",
     ].join("\n"),
     { mode: 0o755 },
   );
-  const result = spawnSync("bash", ["scripts/apt-install.sh", ...args], {
+  let script = "scripts/apt-install.sh";
+  if (
+    options.stallRefresh ||
+    options.refreshStatus !== undefined ||
+    options.roundedDeadline ||
+    options.modernRead
+  ) {
+    script = join(root, "apt-install.sh");
+    let source = readFileSync("scripts/apt-install.sh", "utf8")
+      .replace("quiet=90", "quiet=1")
+      .replace("tries=3", "tries=1");
+    if (options.roundedDeadline)
+      source = source.replace("started=$SECONDS", "started=$((SECONDS - quiet))");
+    if (options.modernRead)
+      source = source.replace(['"$', '{BASH_VERSINFO[0]}" -lt 4'].join(""), "4 -lt 4");
+    writeFileSync(script, source);
+  }
+  const result = spawnSync("bash", [script, ...args], {
     encoding: "utf8",
     env: {
       ...hostEnv(),
@@ -78,23 +105,95 @@ function install(args: string[], plan: { output: string; status: number }) {
       CALLS: calls,
       PLAN: plan.output,
       PLAN_STATUS: String(plan.status),
+      STALL_REFRESH: options.stallRefresh ? "1" : "0",
+      CLOSE_BEFORE_EXIT: options.closeBeforeExit ? "1" : "0",
+      REFRESH_STATUS: String(options.refreshStatus ?? 0),
     },
+    timeout: options.stallRefresh ? 8_000 : undefined,
   });
-  return { ...result, calls: readFileSync(calls, "utf8").trim().split("\n") };
+  const recorded = readFileSync(calls, "utf8").trim().split("\n");
+  if (result.status !== 0 && !options.stallRefresh && options.refreshStatus === undefined) {
+    console.error("apt fixture failed", {
+      status: result.status,
+      stdout: result.stdout,
+      stderr: result.stderr,
+      calls: recorded,
+      plan,
+    });
+  }
+  return { ...result, calls: recorded };
 }
 
 const TURN_OFF = "sudo tee /etc/apt/apt.conf.d/99-runner-no-automatic-updates";
 const REFRESH = "apt-get -o DPkg::Lock::Timeout=-1 update";
+
+it("stops a silent package list refresh without starting an install", () => {
+  const result = install(DESKTOP, { output: XDOTOOL_MISSING, status: 0 }, { stallRefresh: true });
+  expect(result.error).toBeUndefined();
+  expect(result.status).toBe(124);
+  expect(result.stdout).toContain("the package lists printed nothing for 1 seconds");
+  expect(result.calls).toContain(REFRESH);
+  expect(
+    result.calls.some((call) => call.startsWith("apt-get -o DPkg::Lock::Timeout=-1 install")),
+  ).toBe(false);
+});
+
+it("keeps the failed refresh status without starting an install", () => {
+  const result = install(DESKTOP, { output: XDOTOOL_MISSING, status: 0 }, { refreshStatus: 100 });
+  expect(result.error).toBeUndefined();
+  expect(result.status).toBe(100);
+  expect(result.calls).toContain(REFRESH);
+  expect(
+    result.calls.some((call) => call.startsWith("apt-get -o DPkg::Lock::Timeout=-1 install")),
+  ).toBe(false);
+});
+
+it.for([0, 100])("keeps refresh status %i at a rounded deadline", (refreshStatus) => {
+  const result = install(
+    DESKTOP,
+    { output: XDOTOOL_MISSING, status: 0 },
+    { refreshStatus, roundedDeadline: true },
+  );
+  expect(result.error).toBeUndefined();
+  expect(result.status).toBe(refreshStatus);
+  expect(result.calls).toContain(REFRESH);
+});
+
+it.for([0, 100])(
+  "keeps modern Bash EOF status %i while the refresh still runs",
+  (refreshStatus) => {
+    const result = install(
+      DESKTOP,
+      { output: XDOTOOL_MISSING, status: 0 },
+      {
+        refreshStatus,
+        roundedDeadline: true,
+        closeBeforeExit: true,
+        modernRead: true,
+      },
+    );
+    expect(result.error).toBeUndefined();
+    expect(result.status).toBe(refreshStatus);
+    expect(result.stdout).not.toContain("has stalled");
+  },
+);
 
 it("downloads and installs nothing when the machine already has every package named", () => {
   const result = install(DESKTOP, { output: ALL_THERE, status: 0 });
   expect(result.status).toBe(0);
   // The plan is apt's own, read before the network and without root, and the
   // helper neither waits for the daily lock nor refreshes or installs.
-  expect(result.calls).toEqual([
-    TURN_OFF,
-    `apt-get --simulate --no-upgrade install ${DESKTOP.join(" ")}`,
-  ]);
+  const expectedCalls = [TURN_OFF, `apt-get --simulate --no-upgrade install ${DESKTOP.join(" ")}`];
+  if (JSON.stringify(result.calls) !== JSON.stringify(expectedCalls)) {
+    console.error("apt empty-plan mismatch", {
+      status: result.status,
+      stdout: result.stdout,
+      stderr: result.stderr,
+      calls: result.calls,
+      plan: ALL_THERE,
+    });
+  }
+  expect(result.calls).toEqual(expectedCalls);
   expect(result.stdout).toContain("already has every package named");
 });
 

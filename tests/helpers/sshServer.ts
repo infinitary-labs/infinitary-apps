@@ -1,6 +1,5 @@
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import {
-  chmodSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -15,6 +14,7 @@ import { APPIMAGE_LIBRARIES } from "../../src/core/devices/farSystems";
 import { shellWord } from "../../src/core/devices/joinCommand";
 import type { SshProgram } from "../../src/core/devices/ssh";
 import { claimedPort } from "./claimedPort";
+import { writeNodeStandIn } from "./nodeStandIn";
 import { scratchDir, socketScratchDir } from "./scratchDirs";
 
 /**
@@ -407,10 +407,9 @@ export async function startSshServer(
     // before the remote command, which the home quoted word by word.
     const prefix = remote.map(([name, value]) => `${name}=${shellWord(value)}`).join(" ");
     const program = join(dir, `ssh-${made}`);
-    writeFileSync(
+    writeNodeStandIn(
       program,
       [
-        `#!${process.execPath}`,
         'const { spawn, spawnSync } = require("node:child_process");',
         'const { appendFileSync } = require("node:fs");',
         `const PASSWORD = ${JSON.stringify(options.password ?? null)};`,
@@ -453,7 +452,6 @@ export async function startSshServer(
         "",
       ].join("\n"),
     );
-    chmodSync(program, 0o755);
     return { program, args: [] };
   };
 

@@ -138,26 +138,35 @@ export function pnpmInstall(
     JSON.stringify({ name: "project", version: "1.0.0", packageManager: ownPnpm, ...manifest }),
   );
   const outside = Object.entries(hostEnv()).filter(([name]) => !/^(npm|pnpm)_config_/i.test(name));
-  const child = spawn("pnpm", [...args, "--reporter=append-only"], {
-    cwd: project,
-    env: {
-      ...Object.fromEntries(outside),
-      PATH: `${dirname(process.execPath)}${delimiter}${hostEnv().PATH ?? ""}`,
-      // The machine's own cache stays, since a version manager such as
-      // Corepack keeps the pinned pnpm there; pnpm's own goes beside the store.
-      XDG_CONFIG_HOME: join(folder, "config"),
-      XDG_DATA_HOME: join(folder, "data"),
-      XDG_STATE_HOME: join(folder, "state"),
-      pnpm_config_registry: registry,
-      pnpm_config_store_dir: join(folder, "store"),
-      pnpm_config_cache_dir: join(folder, "cache"),
-      // The pause between tries, ten seconds and then a minute on a runner.
-      pnpm_config_fetch_retry_mintimeout: "100",
-      pnpm_config_fetch_retry_maxtimeout: "100",
-      ...job,
+  // Reuse the pinned pnpm that started the test, not a version manager that
+  // would try to download pnpm itself from the stand-in registry.
+  const execPath = process.env.npm_execpath;
+  const pinned = execPath && /pnpm(?:\.c?js)?$/i.test(execPath) ? execPath : "pnpm";
+  const script = /\.[cm]?js$/i.test(pinned);
+  const child = spawn(
+    script ? process.execPath : pinned,
+    [...(script ? [pinned] : []), ...args, "--reporter=append-only"],
+    {
+      cwd: project,
+      env: {
+        ...Object.fromEntries(outside),
+        PATH: `${dirname(process.execPath)}${delimiter}${hostEnv().PATH ?? ""}`,
+        // The machine's own cache stays, since a version manager such as
+        // Corepack keeps the pinned pnpm there; pnpm's own goes beside the store.
+        XDG_CONFIG_HOME: join(folder, "config"),
+        XDG_DATA_HOME: join(folder, "data"),
+        XDG_STATE_HOME: join(folder, "state"),
+        pnpm_config_registry: registry,
+        pnpm_config_store_dir: join(folder, "store"),
+        pnpm_config_cache_dir: join(folder, "cache"),
+        // The pause between tries, ten seconds and then a minute on a runner.
+        pnpm_config_fetch_retry_mintimeout: "100",
+        pnpm_config_fetch_retry_maxtimeout: "100",
+        ...job,
+      },
+      stdio: ["ignore", "pipe", "pipe"],
     },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
+  );
   let output = "";
   child.stdout.on("data", (chunk) => {
     output += chunk;

@@ -1,4 +1,11 @@
-import { existsSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  readFileSync,
+  renameSync,
+  symlinkSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
 import { RUN_AGENT_ENV } from "@core/helper/background";
@@ -1185,7 +1192,11 @@ describe("a window opened beside a run", () => {
     const running = new Set([4242]);
     const alive = (pid: number) => running.has(pid);
     const holds = (pid: number) => {
-      rmSync(join(dataDir, "SingletonLock"), { force: true });
+      try {
+        unlinkSync(join(dataDir, "SingletonLock"));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      }
       symlinkSync(`${hostname()}-${pid}`, join(dataDir, "SingletonLock"));
     };
     markRunning(dataDir, 4242, new Date("2026-10-25T17:00:00Z"), undefined, true);

@@ -13,6 +13,7 @@ import {
   type RecordFile,
 } from "@shared/homeMove";
 import { describe, expect, it, vi } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import {
   destination,
@@ -107,10 +108,14 @@ async function interruptedMove(old: Old, to: To, landing: number): Promise<Map<s
   const landed = new Map<string, number>();
   let packs = 0;
   let atDestination = 0;
+  const disconnected = deferred<void>();
   const { outgoing, progress } = move(old, to, {
     speaksResume: () => true,
     ask: async (_id, channel, args) => {
-      if (packs >= landing) return new Promise(() => {});
+      if (packs >= landing) {
+        await disconnected.promise;
+        throw new Error("The connection closed.");
+      }
       if (channel === HOME_PACK_ORDER) packs += 1;
       atDestination += 1;
       try {
@@ -124,11 +129,17 @@ async function interruptedMove(old: Old, to: To, landing: number): Promise<Map<s
     },
   });
   await outgoing.start("mini");
-  await vi.waitFor(() => expect(packs).toBe(landing));
-  // Orders already at the destination finish landing before the caller reads
-  // what was left there.
-  await vi.waitFor(() => expect(atDestination).toBe(0));
-  await vi.waitFor(() => expect(progress.at(-1)?.done).toBeGreaterThan(0));
+  try {
+    await vi.waitFor(() => expect(packs).toBe(landing));
+    // Orders already at the destination finish landing before the caller reads
+    // what was left there.
+    await vi.waitFor(() => expect(atDestination).toBe(0));
+    await vi.waitFor(() => expect(progress.at(-1)?.done).toBeGreaterThan(0));
+  } finally {
+    disconnected.resolve();
+    await finished(progress);
+  }
+  expect(progress.at(-1)?.stage).toBe("failed");
   return landed;
 }
 

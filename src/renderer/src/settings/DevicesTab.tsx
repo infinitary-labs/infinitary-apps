@@ -80,6 +80,7 @@ import {
   type Busy,
   type CarryAsk,
   type DevicesTabViewProps,
+  drawnAfter,
   joinedNoticeClears,
   type LinkPanel,
   type PackageLineShown,
@@ -268,6 +269,8 @@ function HomeDevicesTab({
   const [devices, setDevices] = useState<DeviceView[]>([]);
   const [signIns, setSignIns] = useState<DeviceSignIns[]>([]);
   const [addresses, setAddresses] = useState<DeviceAddresses | null>(null);
+  // A push that came after a question was asked is newer than its answer.
+  const addressPushes = useRef(0);
   const [tailscale, setTailscale] = useState<TailscaleStatus | null>(null);
   const [tailscaleBusy, setTailscaleBusy] = useState(false);
   const [deviceTailscales, setDeviceTailscales] = useState<Record<string, DeviceTailscale>>({});
@@ -413,7 +416,9 @@ function HomeDevicesTab({
 
   useEffect(() => {
     refresh();
-    void window.infinitary.devices.addresses().then(setAddresses, () => undefined);
+    void window.infinitary.devices
+      .addresses()
+      .then(drawnAfter(addressPushes, setAddresses), () => {});
     const initialTailscalePushes = tailscalePushes.current;
     void window.infinitary.devices.tailscale().then(
       (status) => {
@@ -436,7 +441,10 @@ function HomeDevicesTab({
       updateDevices(next);
     });
     // This Mac's network moves while the tab is open, and the row follows.
-    const offAddresses = window.infinitary.devices.onAddresses(setAddresses);
+    const offAddresses = window.infinitary.devices.onAddresses((next) => {
+      addressPushes.current += 1;
+      setAddresses(next);
+    });
     const offTailscale = window.infinitary.devices.onTailscale((status) => {
       tailscalePushes.current += 1;
       setTailscale(status);
@@ -1281,6 +1289,16 @@ function HomeDevicesTab({
           .finally(() => setDeviceTailscaleBusy((prev) => ({ ...prev, [deviceId]: false })));
       }}
       onOpenExternal={(url) => void window.infinitary.app.openExternal(url)}
+      onSetRelay={(at) => {
+        const draw = drawnAfter(addressPushes, setAddresses, true);
+        return window.infinitary.devices.setRelay(at).then(
+          (answer) => {
+            draw(answer);
+            return true;
+          },
+          () => false,
+        );
+      }}
     />
   );
 }

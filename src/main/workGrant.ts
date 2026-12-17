@@ -61,7 +61,13 @@ export class WorkGrant {
     const there = windowFromWork(workDir, null);
     if (!there || there.grant.deviceId !== joined.grant.deviceId) return;
     if (there.grant.via === "ssh") this.options.joined.dialAt(there.grant.at, there.grant.via);
-    else this.options.joined.routes(there.grant.at, there.grant.also ?? joined.grant.also ?? []);
+    // A work folder that keeps no relay says nothing of the window's; its own welcome does.
+    else
+      this.options.joined.routes(
+        there.grant.at,
+        there.grant.also ?? joined.grant.also ?? [],
+        there.grant.relay,
+      );
   }
 
   /**

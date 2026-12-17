@@ -33,7 +33,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "9fb9c31ba707d999"
   "#how-computers-find-each-other":
-    "ad34814b06cb5570"
+    "fbb340d8b1ee6bf4"
+  "#a-relay-you-run":
+    "51024358c7b0b27d"
   "#reach-your-first-mate-at-another-address":
     "a353ca76b8c6dcc7"
   "#built-in-tailscale":
@@ -308,9 +310,22 @@ Các lần gộp, lần đẩy lên và lần dùng bí mật sẽ chờ cho đ�
 
 ## Cách các máy tính tìm thấy nhau {#how-computers-find-each-other}
 
-Trên máy tính nơi thuyền phó của bạn sống, Cài đặt → **Thiết bị** hiển thị **Cách các thiết bị khác tìm thấy máy tính này**: **Trên mạng này** và **Trên mạng riêng của bạn**.
-**Qua internet** ghi “Không bao giờ. Infinitary không mở máy tính này ra internet.”
-Để điều khiển thuyền phó từ nơi khác, hãy đặt cả hai máy tính trên cùng một mạng riêng.
+Trên máy tính nơi thuyền phó của bạn sống, Cài đặt → **Thiết bị** hiển thị **Cách các thiết bị khác tìm thấy máy tính này**: **Trên mạng này**, **Trên mạng riêng của bạn** và **Qua internet**.
+Để điều khiển thuyền phó từ nơi khác, hãy đặt cả hai máy tính trên cùng một mạng riêng, hoặc dùng một trạm chuyển tiếp bạn tự chạy.
+
+### Trạm chuyển tiếp bạn tự chạy {#a-relay-you-run}
+
+Trạm chuyển tiếp là một chương trình nhỏ bạn chạy trên máy chủ của riêng mình, với Node 24 trở lên: `node scripts/relay.ts`, từ một bản sao mã nguồn của Infinitary.
+Trong **Qua internet**, chọn **Dùng trạm chuyển tiếp**, nhập địa chỉ và cổng của nó, ví dụ `relay.example.com:47624`, rồi chọn **Bật**.
+Khi đó máy tính này giữ một kết nối tới trạm chuyển tiếp, nên không có gì trên máy tính này được mở ra internet.
+Mỗi máy tính bạn đã thêm sẽ biết về trạm chuyển tiếp ở lần kết nối tiếp theo tới đây, và chỉ dùng nó khi không địa chỉ nào của máy tính này phản hồi.
+Qua đó, máy tính kia điều khiển thuyền phó của bạn y như khi ở nhà.
+Dòng này cho biết khi nào trạm chuyển tiếp sẵn sàng và bao nhiêu thiết bị đã đi qua nó, và mỗi thiết bị đó ghi **đã liên lạc qua trạm chuyển tiếp của bạn**.
+**Tắt** sẽ ngừng dùng nó.
+
+Trạm chuyển tiếp chỉ mang kết nối đã mã hóa giữa các thiết bị của bạn và máy tính này, và không giữ khóa nào có thể mở được nó.
+Việc tham gia vẫn chỉ diễn ra ở nơi máy tính này lắng nghe: liên kết hay mã không bao giờ hoạt động qua trạm chuyển tiếp.
+Infinitary trên iPhone và iPad chưa dùng trạm chuyển tiếp.
 
 ### Kết nối thuyền phó ở địa chỉ khác {#reach-your-first-mate-at-another-address}
 

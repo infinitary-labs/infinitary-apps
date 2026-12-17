@@ -53,6 +53,25 @@ export type LinkPanel =
     }
   | { state: "expired"; make: DevicePanelMake; can?: DeviceAbility };
 
+/**
+ * Draws an answer only when no push came after it was asked, which is when
+ * this is made, since a push is newer. A `newest` answer, one this
+ * window's own change brought, counts as a push once drawn, so an answer
+ * asked before it draws nothing over it.
+ */
+export function drawnAfter<T>(
+  pushes: { current: number },
+  draw: (value: T) => void,
+  newest = false,
+): (value: T) => void {
+  const asked = pushes.current;
+  return (value) => {
+    if (pushes.current !== asked) return;
+    if (newest) pushes.current += 1;
+    draw(value);
+  };
+}
+
 /** Whether the joined note claims no sign-ins, and that device now has one. */
 export function joinedNoticeClears(
   panel: LinkPanel | null,
@@ -530,4 +549,9 @@ export type DevicesTabViewProps = {
   onToggleDeviceTailscale?: (deviceId: string, enabled: boolean) => void;
   onLogoutDeviceTailscale?: (deviceId: string) => void;
   onOpenExternal?: (url: string) => void;
+  /**
+   * Sets the relay devices reach this computer through, or turns it off with
+   * null (docs/relay.md); resolves false when the computer refused it.
+   */
+  onSetRelay?: (at: string | null) => Promise<boolean>;
 };

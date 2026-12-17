@@ -27,6 +27,7 @@ import {
   listsChange,
   readContractChanges,
 } from "../connection/contractChanges";
+import { startRelay } from "../connection/relayServer";
 import { STAGED_MISSING } from "../connection/stagedText";
 import { PLACED_REQUEST_WAIT_MS, PLACED_TOOL_WAIT_MS } from "../helper/toolWait";
 import { thisDeviceSystem } from "../platform";
@@ -1011,7 +1012,20 @@ describe("a device when the first mate moves to another computer", () => {
    */
   async function movedHome(
     from: Awaited<ReturnType<typeof home>>,
-    { takeOver, name = "Mac mini" }: { takeOver?: string; name?: string } = {},
+    {
+      takeOver,
+      name = "Mac mini",
+      port: at,
+      relayWaits,
+      changes,
+    }: {
+      takeOver?: string;
+      name?: string;
+      port?: number;
+      relayWaits?: Parameters<typeof startConnection>[0]["relayWaits"];
+      /** The contract changes its welcome lists, as a home from before one lists fewer. */
+      changes?: readonly string[];
+    } = {},
   ) {
     const dir = join(scratchDir("infinitary-home-link-moved-"), "devices");
     cpSync(from.dir, dir, { recursive: true });
@@ -1032,7 +1046,7 @@ describe("a device when the first mate moves to another computer", () => {
         }),
       );
     // Only its own loopback address, as `home` offers.
-    const port = await claimedPort();
+    const port = at ?? (await claimedPort());
     const pairing = new DevicePairing({ dir, onProblem: () => {}, interfaces: () => ({}), port });
     const core = standInCore();
     const connection = startConnection({
@@ -1041,6 +1055,8 @@ describe("a device when the first mate moves to another computer", () => {
       port,
       name: () => name,
       heartbeatMs: 60_000,
+      ...(relayWaits ? { relayWaits } : {}),
+      ...(changes ? { changes } : {}),
     });
     await connection.settled();
     stops.push(async () => {
@@ -1116,6 +1132,74 @@ describe("a device when the first mate moves to another computer", () => {
     const [ofStudio] = (told(mini)[0]?.args ?? []) as [{ addresses: string[] }];
     expect(ofStudio).toMatchObject({ name: "Mac Studio", homeNumber: 2, takeOver: second });
     expect(ofStudio.addresses[0]).toBe(studio.at);
+  });
+
+  // Intent: a second home heard through the relay answered at no address of its own
+  // (docs/relay.md, "On a device"), so the home told of it hears the relay beside
+  // the addresses that second home only offers.
+  /**
+   * A window that follows Mac mini's home 2 reaches only Mac Studio's, through
+   * the relay, then Mac mini once it answers listing `miniChanges`: what Mac
+   * mini is told of Mac Studio, and where Mac Studio offers itself.
+   */
+  async function toldThroughRelay(miniChanges?: readonly string[]) {
+    const pro = await home();
+    const grant = await pro.join();
+    await pro.quit();
+    const first = "6f1c1a52-8d1e-4d7a-9a51-2f0d7c1e4b11";
+    const second = "0b8e3f7a-4c2d-4e5f-8a9b-1c2d3e4f5a6b";
+    const relay = await startRelay({ host: "127.0.0.1", port: await claimedPort(), log: () => {} });
+    stops.push(() => relay.close());
+    const studio = await movedHome(pro, {
+      takeOver: second,
+      name: "Mac Studio",
+      relayWaits: { retryMs: [20], lineMs: 2_000, pingMs: 60_000 },
+    });
+    studio.pairing.relay.set(relay.at);
+    await vi.waitFor(() => expect(studio.pairing.addresses().relay?.state).toBe("ready"));
+    const told = (at: { asked: { channel: string; args: unknown }[] }) =>
+      at.asked.filter((each) => each.channel === "inf:standby:other-home");
+
+    // The window followed Mac mini's home 2, which does not answer yet: only the relay
+    // reaches a home, Mac Studio's.
+    const miniPort = await claimedPort();
+    const window = follow(
+      { ...grant, at: "127.0.0.1:1", also: [`127.0.0.1:${miniPort}`], relay: relay.at },
+      { homeNumber: 2, heardTakeOver: { number: 2, id: first }, retryMs: [20], tellsReached: true },
+    );
+    window.link.start();
+    await window.until(() => window.link.state().twoHomes !== undefined);
+    expect(window.link.state().twoHomes).toEqual({ name: "Mac Studio" });
+
+    const mini = await movedHome(pro, {
+      takeOver: first,
+      port: miniPort,
+      ...(miniChanges ? { changes: miniChanges } : {}),
+    });
+    await vi.waitFor(() => expect(told(mini)).toHaveLength(1), { timeout: 8_000 });
+    const [ofStudio] = (told(mini)[0]?.args ?? []) as [Record<string, unknown>];
+    return { ofStudio, studioAt: studio.at, relayAt: relay.at, second };
+  }
+
+  it("tells the home it follows of a second home reached through the relay, with that relay", async () => {
+    const { ofStudio, studioAt, relayAt, second } = await toldThroughRelay();
+    expect(ofStudio).toMatchObject({
+      name: "Mac Studio",
+      homeNumber: 2,
+      takeOver: second,
+      relay: relayAt,
+    });
+    expect(ofStudio.addresses).toEqual([studioAt]);
+  });
+
+  // Intent: a home from before the relay change is never sent `relay`
+  // (src/shared/contract-changes/home-relay.md).
+  it("tells a home from before the relay change of that second home without the relay", async () => {
+    const older = CONTRACT_CHANGES.names.filter((name) => name !== "home-relay");
+    const { ofStudio, studioAt, second } = await toldThroughRelay(older);
+    expect(ofStudio).toMatchObject({ name: "Mac Studio", homeNumber: 2, takeOver: second });
+    expect(ofStudio.addresses).toEqual([studioAt]);
+    expect(ofStudio).not.toHaveProperty("relay");
   });
 
   it("follows the move frame to the new home and keeps its number, then refuses the home the move left behind", async () => {

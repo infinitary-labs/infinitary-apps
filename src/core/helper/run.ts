@@ -402,10 +402,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   };
   // A home on this Mac is dialed at loopback from now on, so a change of
   // this Mac's network address never strands it.
-  const grant = { ...joined.grant, at: homeDialAddress(joined.grant.at, options.interfaces) };
-  if (grant.at !== joined.grant.at) {
+  // Nothing but this Mac reaches a home on it, so no relay is kept for it either.
+  const atHere = { ...joined.grant, at: homeDialAddress(joined.grant.at, options.interfaces) };
+  const grant = homePlace(atHere, options.interfaces).thisMac ? withoutRelay(atHere) : atHere;
+  if (grant.at !== joined.grant.at || grant.relay !== joined.grant.relay) {
     try {
-      joinedHome.dialAt(grant.at);
+      if (grant.relay === joined.grant.relay) joinedHome.dialAt(grant.at);
+      else joinedHome.routes(grant.at, grant.also ?? [], null);
     } catch (error) {
       log(`could not keep where the home is dialed: ${String(error)}`);
     }
@@ -832,7 +835,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         dialHome(
           routesFor(grant)
             ? withWindowKept(grant, joinedHome.read()?.grant)
-            : { ...grant, also: [] },
+            : { ...withoutRelay(grant), also: [] },
           {
             ...homeDialOptions(dataDir, grant, options.now),
             reached,
@@ -848,9 +851,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     onRoutes: (routes) => {
       const kept = joinedHome.read()?.grant;
       if (!kept || !routesFor(kept)) return;
-      dialing = { ...dialing, at: routes.at, also: routes.also };
+      const { relay: _was, ...grant } = dialing;
+      dialing = {
+        ...grant,
+        at: routes.at,
+        also: routes.also,
+        ...(routes.relay ? { relay: routes.relay } : {}),
+      };
       try {
-        joinedHome.routes(routes.at, routes.also);
+        joinedHome.routes(routes.at, routes.also, routes.relay);
       } catch (error) {
         log(`could not keep where the home listens: ${String(error)}`);
       }
@@ -864,7 +873,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     onWelcome: (said) => {
       const kept = joinedHome.read()?.grant;
       const routes = said.routes && kept && routesFor(kept) ? said.routes : null;
-      if (routes) dialing = { ...dialing, at: routes.at, also: routes.also };
+      if (routes) {
+        const { relay: _was, ...grant } = dialing;
+        dialing = {
+          ...grant,
+          at: routes.at,
+          also: routes.also,
+          ...(routes.relay ? { relay: routes.relay } : {}),
+        };
+      }
       if (said.name) name = said.name;
       if (said.onHomeMac !== null) onHomeMac = said.onHomeMac;
       try {
@@ -1128,12 +1145,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       const [first] = addresses;
       const at = first ? homeDialAddress(first, options.interfaces) : null;
       if (at) {
-        dialing = { ...dialing, at, also: [] };
+        dialing = { ...withoutRelay(dialing), at, also: [] };
         link.tookOver(at, homeNumber);
       }
       try {
         joinedHome.keepHomeNumber(homeNumber);
-        if (at) joinedHome.dialAt(at);
+        if (at) joinedHome.tookOverHere(at);
       } catch (error) {
         log(`could not keep where this computer's first mate answers: ${String(error)}`);
       }
@@ -1322,4 +1339,10 @@ export function withWindowKept(grant: DeviceGrant, kept: DeviceGrant | undefined
   const more = [kept.at, ...(kept.also ?? [])].filter((at) => !known.has(at));
   if (more.length === 0) return grant;
   return { ...grant, also: [...more, ...(grant.also ?? [])].slice(0, PAIRING_LINK_ALSO_MAX) };
+}
+
+/** A grant to a home on this computer, which no relay reaches. */
+function withoutRelay(grant: DeviceGrant): DeviceGrant {
+  const { relay: _relay, ...rest } = grant;
+  return rest;
 }

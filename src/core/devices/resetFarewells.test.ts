@@ -1,4 +1,6 @@
+import { X509Certificate } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync } from "node:fs";
+import type { IncomingMessage } from "node:http";
 import { join } from "node:path";
 import { connect, type TLSSocket } from "node:tls";
 import type { DeviceGrant } from "@shared/devices";
@@ -232,6 +234,30 @@ describe("a reset's computers out of reach", () => {
     expect(
       readResetRemovals(away.dataDir).map((reset) => reset.computers.map(({ name }) => name)),
     ).toEqual([["Mac Studio"], ["Mac mini"]]);
+  });
+
+  it("a refusal the relay carried counts toward the computer's tells, keeping no address for it", async () => {
+    const away = await resetWhileAway();
+    away.studio.close();
+    const fresh = farewells(away.dataDir);
+    const pairing = new DevicePairing({
+      dir: join(away.dataDir, "devices"),
+      onProblem: () => {},
+      interfaces: () => ({}),
+      port: away.port,
+    });
+    stops.push(() => pairing.dispose());
+    // The relayed TLS socket as admission reads it: the old computer's key, from the relay's address.
+    const request = {
+      socket: {
+        getPeerX509Certificate: () => new X509Certificate(away.grant.cert),
+        remoteAddress: "198.51.100.7",
+        remotePort: 47624,
+      },
+    } as unknown as IncomingMessage;
+    expect(await fresh.answered.answering(pairing).admit(request, { relayed: true })).toBeNull();
+    expect(readResetRemovals(away.dataDir)[0]?.computers[0]?.told).toBe(1);
+    expect(fresh.answered.identityFor("198.51.100.7")).toBeUndefined();
   });
 
   it("a dial from an address that showed no key of its own is shown the fresh first mate's own key from the next one", async () => {

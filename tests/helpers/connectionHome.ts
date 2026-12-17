@@ -57,9 +57,11 @@ afterEach(async () => {
 export async function home(
   options: Partial<Omit<ConnectionOptions, "devices">> & {
     pairing?: Omit<DevicePairingOptions, "dir">;
+    /** What the connection reaches of the pairing, as the app wraps it in reset farewells. */
+    wrap?: (pairing: DevicePairing) => ConnectionOptions["devices"];
   } = {},
 ) {
-  const { pairing: pairingOptions, ...connectionOptions } = options;
+  const { pairing: pairingOptions, wrap, ...connectionOptions } = options;
   const core = standInCore();
   const devicesDir = join(scratchDir("infinitary-connection-"), "devices");
   const pairing = new DevicePairing({
@@ -73,7 +75,7 @@ export async function home(
     ...core,
     beatEvery: beatOnRunningTime,
     ...connectionOptions,
-    devices: pairing,
+    devices: wrap ? wrap(pairing) : pairing,
     port,
   });
   open.push(connection);

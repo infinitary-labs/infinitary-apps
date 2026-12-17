@@ -1,7 +1,7 @@
 import type { ClientRequest } from "node:http";
 import { request } from "node:https";
-import { isIP, type Socket } from "node:net";
-import type { Writable } from "node:stream";
+import { connect as connectTcp, isIP, type Socket } from "node:net";
+import type { Duplex, Writable } from "node:stream";
 import { connect, type TLSSocket } from "node:tls";
 import {
   CONNECTION_MAX_FRAME_BYTES,
@@ -32,6 +32,13 @@ import {
 } from "@shared/devices";
 import { isTailscaleDialTarget } from "@shared/tailscale";
 import { WebSocket } from "ws";
+import {
+  type RelayLine,
+  type RelayRefusal,
+  readLines,
+  readRelayLine,
+  relayLine,
+} from "../connection/relayWire";
 import { createKeyIdentity, peerPin } from "./identity";
 import { relayedStream, relayFor } from "./relay";
 
@@ -74,14 +81,29 @@ export class PairRefusedError extends Error {
 }
 
 /**
- * Where a dial physically goes: a TCP address, `host:port`, or a Unix-domain
+ * The relay a home keeps a way out to turned this dial away (docs/relay.md,
+ * "The wire"): `away` when the home is not there now, `busy`, `late` when
+ * the home did not answer it in time, or `malformed`.
+ */
+export class RelayRefusedError extends Error {
+  constructor(readonly why: RelayRefusal) {
+    // i18n-exempt: never shown; a dial that fails reads as out of reach
+    super(`The relay did not reach ${HOME.the} (${why}).`);
+    this.name = "RelayRefusedError";
+  }
+}
+
+/**
+ * Where a dial physically goes: a TCP address, `host:port`, a Unix-domain
  * socket on this Mac, such as the private socket a home's SSH connection
- * forwards to it. It never says who answers.
+ * forwards to it, a stream already open, or a relay the home keeps a way out
+ * to (docs/relay.md). It never says who answers.
  */
 export type DialTarget =
   | { address: string }
   | { socket: string }
-  | { stream: Socket; servername?: string };
+  | { stream: Duplex; servername?: string }
+  | { relay: string };
 
 /**
  * How one dial goes: `timeoutMs` bounds it; `target` names where it
@@ -109,8 +131,12 @@ export type DialOptions = {
    * the home's key. Each is checked against that key like any other.
    */
   find?: () => Promise<readonly string[]>;
-  /** Told the address a connection's dial reached its home at (`dialHome`). */
-  reached?: (at: string) => void;
+  /**
+   * Told the address a connection's dial reached its home at (`dialHome`);
+   * through the relay, the grant's own address with `relayed`, since no
+   * address of the home's answered.
+   */
+  reached?: (at: string, how?: { relayed: true }) => void;
   /**
    * Dials a Tailscale `host:port` target through this computer's built-in
    * Tailscale device when saved direct addresses do not answer.
@@ -231,6 +257,7 @@ export function pinnedSocket(
   device: DeviceKey | null,
   options: DialOptions = {},
 ): Promise<TLSSocket> {
+  if ("relay" in target) return pinnedThroughRelay(target.relay, homeKey, device, options);
   if (options.signal?.aborted) {
     if ("stream" in target) target.stream.destroy();
     return Promise.reject(dialStopReason(options.signal));
@@ -297,6 +324,65 @@ export function pinnedSocket(
       socket.on("error", () => {});
       resolve(socket);
     });
+  });
+}
+
+/**
+ * Dials the relay at `at` (docs/relay.md), names the home by its pin, and
+ * once the relay says it joined this dial to a connection the home opened,
+ * makes the same pinned TLS over it as `pinnedSocket` makes on an address:
+ * the home's pin checked before a byte of a request, the device's own key
+ * shown, nothing resumed. The relay reads only the line naming the pin; a
+ * relay that joins this dial to anything but that home's key gets the same
+ * `HomeKeyMismatchError` as an address that answers with another key. On
+ * macOS the relay is dialed through nc as an address is (`./relay.ts`).
+ */
+async function pinnedThroughRelay(
+  at: string,
+  homeKey: string,
+  device: DeviceKey | null,
+  options: DialOptions,
+): Promise<TLSSocket> {
+  checkDialStop(options.signal);
+  const { host, port } = addressOf(at);
+  const carrier = options.relay === undefined ? relayFor(host) : options.relay;
+  const stream: Duplex = carrier
+    ? relayedStream(carrier, host, port)
+    : connectTcp({ host, port }).setNoDelay(true);
+  stream.on("error", () => {});
+  // One wait covers the relay's answer and the TLS after it, as it covers a dial to an address.
+  const timeoutMs = options.timeoutMs ?? HOME_DIAL_TIMEOUT_MS;
+  const began = Date.now();
+  try {
+    stream.write(relayLine({ said: "dial", home: homeKey }));
+    let answer: RelayLine | null = null;
+    const rest = await untilStopped(
+      readLines(
+        stream,
+        (text) => {
+          answer = readRelayLine(text);
+          return true;
+        },
+        timeoutMs,
+      ),
+      options.signal,
+    );
+    const said = answer as RelayLine | null;
+    if (said?.said === "no") throw new RelayRefusedError(said.why);
+    // The home speaks only after the device's first TLS bytes, so nothing may follow OK.
+    if (said?.said !== "ok" || rest.length > 0)
+      throw new Error(`The relay at ${at} did not answer as a relay does.`);
+  } catch (error) {
+    stream.destroy();
+    if (options.signal?.aborted) throw dialStopReason(options.signal);
+    throw error instanceof RelayRefusedError
+      ? error
+      : new Error(`The relay at ${at} did not answer.`, { cause: error });
+  }
+  // Through the relay, the TLS names no host: the relay reads only its own line.
+  return pinnedSocket({ stream, servername: "" }, homeKey, device, {
+    ...options,
+    timeoutMs: Math.max(1, timeoutMs - (Date.now() - began)),
   });
 }
 
@@ -461,14 +547,15 @@ export function pinnedAny(
  * again"): the address that answered last, then every address the grant
  * keeps at once, then, when none answered with the home's key, every address
  * announcing Infinitary on the local network at once (`find`), each time
- * beside the address that answered last. A
+ * beside the address that answered last, and last the relay the grant keeps
+ * (docs/relay.md). A
  * grant that reaches its home only through the home's SSH, or a dial that
  * names its target, goes only there, as before.
  */
 async function pinnedRoute(
   grant: DeviceGrant,
   options: DialOptions,
-): Promise<{ at: string; socket: TLSSocket }> {
+): Promise<{ at: string; socket: TLSSocket; relayed?: true }> {
   if (options.target || grant.via === "ssh") {
     return {
       at: grant.at,
@@ -527,6 +614,21 @@ async function pinnedRoute(
     if (viaTs.ok) return viaTs.result;
     if (viaTs.mismatch) mismatch = viaTs.mismatch;
     else if (viaTs.failure) failure = viaTs.failure;
+  }
+  // Last, the relay the home keeps a way out to (docs/relay.md): the device
+  // keeps dialing the home's own addresses first, so on its network it never
+  // goes the long way round. The grant still dials `at` first next time.
+  checkDialStop(options.signal);
+  if (grant.relay) {
+    try {
+      return {
+        at: grant.at,
+        socket: await pinnedSocket({ relay: grant.relay }, grant.homeKey, grant, options),
+        relayed: true,
+      };
+    } catch (error) {
+      failed(error);
+    }
   }
   throw mismatch ?? failure ?? new Error(`Could not reach the ${COMPUTER.one}.`);
 }
@@ -771,6 +873,23 @@ export async function fetchFirstmate(
 }
 
 /**
+ * The socket an ask goes on: the grant's own address, then the relay the
+ * home keeps a way out to (docs/relay.md), as a dial ends. A grant reached
+ * another way (`via`), or a dial told where to go, goes only there; and a
+ * computer that answers with another key is never asked through the relay.
+ */
+async function askingSocket(grant: DeviceGrant, options: DialOptions): Promise<TLSSocket> {
+  try {
+    return await pinnedSocket(targetOf(grant, options.target), grant.homeKey, grant, options);
+  } catch (error) {
+    if (!grant.relay || grant.via || options.target || error instanceof HomeKeyMismatchError)
+      throw error;
+    checkDialStop(options.signal);
+    return pinnedSocket({ relay: grant.relay }, grant.homeKey, grant, options);
+  }
+}
+
+/**
  * Asks the home for something it sends a computer on its list, by the key
  * that computer shows, as `fetchFirstmate` asks for its app: `ask` names the
  * path and the body. The home's source (`FETCH_SOURCE_PATH`) is asked this way.
@@ -781,7 +900,7 @@ export async function fetchFromHome(
   options: DialOptions,
   ask: { path: string; body: Record<string, unknown> },
 ): Promise<void> {
-  const socket = await pinnedSocket(targetOf(grant, options.target), grant.homeKey, grant, options);
+  const socket = await askingSocket(grant, options);
   const { host, port } = addressOf(grant.at);
   const body = JSON.stringify(ask.body);
   // What lets the copy go when the run stops, removed once the request settles.
@@ -881,9 +1000,10 @@ export async function fetchFromHome(
  * names.
  */
 export async function dialHome(grant: DeviceGrant, options: DialOptions = {}): Promise<WebSocket> {
-  const { at, socket } = await pinnedRoute(grant, options);
+  const { at, socket, relayed } = await pinnedRoute(grant, options);
   checkDialStop(options.signal);
-  options.reached?.(at);
+  if (relayed) options.reached?.(at, { relayed });
+  else options.reached?.(at);
   return new WebSocket(homeSocketUrl(at, CONNECTION_PATH), {
     createConnection: () => socket,
     perMessageDeflate: false,

@@ -19,6 +19,7 @@ import {
   DEVICE_SAVED_NAMES,
   FORGE_COMMIT_IDENTITY,
   HOME_ADDED_ADDRESSES,
+  HOME_RELAY,
   INTEGRATION_RUNS_AT,
   MCP_COMMAND_EDIT,
   MCP_OWN_APP_TOKEN_HOST,
@@ -164,5 +165,7 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, ANDROID_SYSTEM) ? [] : ["androidSystem"]),
     // A switch's policy reason, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, REMOTE_ALLOW_LIST) ? [] : ["abilityFixedPolicy"]),
+    // A home's relay and the devices that came through it, which an older view reads strictly.
+    ...(listsChange(hello.changes, HOME_RELAY) ? [] : ["relay", "throughRelay"]),
   ];
 }

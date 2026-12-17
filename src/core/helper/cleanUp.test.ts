@@ -18,7 +18,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { accessLists, windowsZip, zipTar } from "../../../tests/helpers/windowsZip";
 import { MADE_LOGIN_FILE } from "../claude/claudeAuth";
 import { createKeyIdentity } from "../devices/identity";
-import { JoinedHome } from "../devices/joinedHome";
+import { HOME_RELAY_FILE, JoinedHome } from "../devices/joinedHome";
 import { HOME_ARRIVING_DIR } from "../homeMove/arriving";
 import { STANDBY_DIR } from "../standby/keeper";
 import { git } from "../workspace/git";
@@ -170,7 +170,15 @@ async function computer() {
     STANDBY_DIR,
   ])
     mkdirSync(join(dataDir, folder, "inside"), { recursive: true });
-  for (const file of ["home.json", "left.json", "work.log", "service.log", "route.json"])
+  // This home.json names no home it can read, so the removal takes the home's files itself.
+  for (const file of [
+    "home.json",
+    HOME_RELAY_FILE,
+    "left.json",
+    "work.log",
+    "service.log",
+    "route.json",
+  ])
     writeFileSync(join(dataDir, file), "{}\n");
   mkdirSync(join(dataDir, "chromium"));
   writeFileSync(join(dataDir, "chromium", "Local State"), "{}");

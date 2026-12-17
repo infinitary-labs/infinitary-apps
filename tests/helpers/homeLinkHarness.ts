@@ -222,6 +222,8 @@ export function follow(
     /** Runs from a system package, and whether its own updater runs with no password. */
     systemPackage?: () => boolean;
     updatesItself?: () => Promise<boolean>;
+    /** Tells the link where each dial reached its home, and whether through the relay. */
+    tellsReached?: boolean;
   } = {},
 ) {
   const states: HomeLinkState[] = [];
@@ -252,8 +254,11 @@ export function follow(
   const link = new HomeLink({
     grant,
     ...(options.protocolVersion ? { protocolVersion: options.protocolVersion } : {}),
-    dial: async (dialing, _reached, signal) => {
-      const socket = await dialHome(dialing, { signal });
+    dial: async (dialing, reached, signal) => {
+      const socket = await dialHome(dialing, {
+        signal,
+        ...(options.tellsReached ? { reached } : {}),
+      });
       sockets.push(socket);
       const send = socket.send.bind(socket);
       socket.send = ((data: string, ...rest: never[]) => {

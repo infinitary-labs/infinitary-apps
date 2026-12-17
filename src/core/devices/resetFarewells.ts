@@ -149,10 +149,16 @@ export class ResetFarewells {
       identityFor: (address) => this.identityFor(address),
       noticed: (socket, servedCert) => this.noticed(socket, servedCert),
       abandoned: (address, servedCert) => this.abandoned(address, servedCert),
-      admit: (request: IncomingMessage) => {
-        const admitted = paired.admit(request);
+      admit: (request: IncomingMessage, how?: { relayed?: boolean }) => {
+        const admitted = paired.admit(request, how);
         const settle = (device: PairedDevice | null) => {
-          if (!device) this.refused(peerPin(request.socket), socketPeerAddress(request.socket));
+          // A socket the relay joined comes from the relay's address, never
+          // the device's: the refusal counts, and no address is kept for it.
+          if (!device)
+            this.refused(
+              peerPin(request.socket),
+              how?.relayed ? undefined : socketPeerAddress(request.socket),
+            );
           return device;
         };
         return admitted instanceof Promise ? admitted.then(settle) : settle(admitted);
@@ -417,7 +423,7 @@ function bound(paired: PairedDevices): PairedDevices {
     any: () => paired.any(),
     subscribe: (listener) => paired.subscribe(listener),
     identity: () => paired.identity(),
-    admit: (request) => paired.admit(request),
+    admit: (request, how) => paired.admit(request, how),
     holds: (deviceId) => paired.holds(deviceId),
     controls: (deviceId) => paired.controls(deviceId),
     takesWork: (deviceId) => paired.takesWork(deviceId),
@@ -435,6 +441,7 @@ function bound(paired: PairedDevices): PairedDevices {
     ...(paired.noteSystem
       ? { noteSystem: (deviceId, said) => paired.noteSystem?.(deviceId, said) }
       : {}),
+    ...(paired.relay ? { relay: paired.relay } : {}),
   };
 }
 

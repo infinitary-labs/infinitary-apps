@@ -257,6 +257,23 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/tailscale/admissionEquivalence.test.ts",
     ],
   },
+  // The home's two downloads, split out of startConnection: the relayed admission and the source
+  // answer reach their tests only through it.
+  {
+    owns: (path) => path === "src/core/connection/homeFetches.ts",
+    readers: [
+      "src/core/connection/connection.pacing.test.ts",
+      "src/core/connection/connection.relay.test.ts",
+      "src/core/devices/computerUpdate.test.ts",
+      "src/core/devices/computerUpdateDownload.test.ts",
+      "src/core/devices/computerUpdateTrial.test.ts",
+      "src/core/devices/computerUpdateLimit.test.ts",
+      "src/core/devices/joinCommand.test.ts",
+      "src/core/devices/packageConnectionUpdate.test.ts",
+      "src/core/devices/packageKeptCopy.test.ts",
+      "src/core/tailscale/admissionEquivalence.test.ts",
+    ],
+  },
   // The MCP binding's key and sign-in cases build the binding through
   // tests/helpers/mcpIntegrationHome.ts, a hop further than
   // mcpIntegration.test.ts, which imports it itself: without this row a change

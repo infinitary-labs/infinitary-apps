@@ -860,6 +860,12 @@ export const deviceViewSchema = z.strictObject({
    * `phone-tailscale` is sent the list without it.
    */
   phoneTailscale: phoneTailscaleSchema.optional(),
+  /**
+   * Its newest connection in this run came through this computer's relay
+   * (`home-relay`, docs/relay.md). A view that does not list the change is
+   * sent the list without it.
+   */
+  throughRelay: z.literal(true).optional(),
   /** How many tasks run there now. */
   tasks: z.number().int().nonnegative().optional(),
   /** The projects whose Runs on names it. */
@@ -997,8 +1003,10 @@ export type {
   DeviceAddresses,
   DeviceAddressNetwork,
   DeviceFirewall,
+  DeviceRelay,
   HomeFirewall,
   ReachAtAnswer,
+  RelayRefusal,
   WindowsFirewall,
 } from "./homeAddresses";
 export {
@@ -1006,8 +1014,10 @@ export {
   deviceAddressesSchema,
   deviceAddressNetworkSchema,
   deviceFirewallSchema,
+  deviceRelaySchema,
   firewallWords,
   reachAtAnswerSchema,
+  relayRefusalSchema,
   windowsFirewallSchema,
   windowsFirewallWay,
 } from "./homeAddresses";
@@ -1031,6 +1041,12 @@ export const deviceGrantSchema = z.strictObject({
    * older version must still read: `JoinedHome` keeps them beside it.
    */
   also: z.array(dialAddressSchema).max(PAIRING_LINK_ALSO_MAX).optional(),
+  /**
+   * The relay the home keeps a way out to, as its newest welcome said
+   * (docs/relay.md), dialed after every address. Kept beside the grant
+   * with `also`, never in the grant's own file.
+   */
+  relay: dialAddressSchema.optional(),
   /** The home's pin. */
   homeKey: keyTextSchema,
   deviceId: z.string().min(1).max(64),

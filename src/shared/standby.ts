@@ -437,6 +437,11 @@ export const otherHomeSchema = z.strictObject({
     .array(dialAddressSchema)
     .min(1)
     .max(1 + PAIRING_LINK_ALSO_MAX),
+  /**
+   * The relay the window reached it through (`home-relay.md`): then none of
+   * `addresses` answered, and the first is only one it offers.
+   */
+  relay: dialAddressSchema.optional(),
 });
 export type OtherHome = z.infer<typeof otherHomeSchema>;
 
@@ -513,6 +518,8 @@ export const HOME_ROUTES_LIVE = "inf:home:routes";
 
 export const homeRoutesSchema = z.object({
   addresses: z.array(dialAddressSchema),
+  /** The relay the home keeps a way out to (`home-relay`); absent while it keeps none. */
+  relay: dialAddressSchema.optional(),
   /** Each computer that keeps a copy, told to a phone (`standby-phone`); a device from before ignores it. */
   standbys: phoneStandbysSchema.optional(),
 });

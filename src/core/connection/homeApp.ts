@@ -28,6 +28,8 @@ export type AppAnswerSeams = Pick<
   "readBody" | "answerJson" | "tellSent" | "onProblem"
 > & {
   devices: Pick<PairedDevices, "opened" | "admit">;
+  /** Whether the relay joined the request's socket: a link's code is used only where the home listens. */
+  relayed: boolean;
   options: Pick<ConnectionOptions, "app" | "build">;
 };
 
@@ -41,7 +43,7 @@ export async function answerApp(
   response: ServerResponse,
   seams: AppAnswerSeams,
 ): Promise<void> {
-  const { devices, options, readBody, answerJson, tellSent, onProblem } = seams;
+  const { devices, relayed, options, readBody, answerJson, tellSent, onProblem } = seams;
   const refuseWith = (status: number) => {
     request.resume();
     response.writeHead(status, { Connection: "close" }).end();
@@ -65,22 +67,29 @@ export async function answerApp(
   } catch {
     body = undefined;
   }
-  const why = devices.opened ? devices.opened(body, request) : "unknown";
+  const carriesCode = typeof body === "object" && body !== null && "code" in body;
+  const why =
+    (relayed && carriesCode) || !devices.opened ? "unknown" : devices.opened(body, request);
   if (why) return refused(why, FETCH_APP_REASONS[why]);
   const want = fetchAppRequestSchema.safeParse(body).data;
+  // A computer on the list, proven by its key, is admitted as at
+  // `/connection`, where the remote access policy may keep its route
+  // closed, and is heard as it is sent Firstmate; a command's get names no
+  // computer yet.
+  let sentTo: string | null = null;
+  if (want && want.code === undefined) {
+    let admitted: { id: string } | null;
+    try {
+      admitted = await devices.admit(request);
+    } catch {
+      admitted = null;
+    }
+    if (!admitted) return refused("unknown", FETCH_APP_REASONS.unknown);
+    sentTo = admitted.id;
+  }
   // A command asks first whether its code is open, before it downloads
   // Firstmate elsewhere: nothing is sent, and the code is not spent.
   if (want?.check) return void response.writeHead(204, { Connection: "close" }).end();
-  // A computer on the list, proven by its key, is heard as it is sent
-  // Firstmate; a command's get names no computer yet.
-  let sentTo: string | null = null;
-  if (want && want.code === undefined) {
-    try {
-      sentTo = (await devices.admit(request))?.id ?? null;
-    } catch {
-      sentTo = null;
-    }
-  }
   // A computer that names its system gets the Firstmate for it; one that
   // names none is a Mac that asks as Macs always have, and gets this
   // home's own bundle, or nothing from a home that is not a Mac. A home

@@ -11,7 +11,7 @@ source:
   "#your-projects-go-where-they-live":
     "0b427edae1f8b233"
   "#your-other-computers-and-your-phone":
-    "e58b76ef31690fec"
+    "3dcf3682c5ccea79"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
@@ -78,7 +78,11 @@ Khi thủy thủ chuẩn bị bản sao làm việc hoặc làm tác vụ, thủ
 
 Các máy tính và điện thoại bạn thêm sẽ liên lạc với máy tính nơi thuyền phó của bạn ở.
 Cài đặt → **Thiết bị** cho biết cách chúng tìm thấy máy đó.
-**Qua internet** hiển thị “Không bao giờ. Infinitary không mở máy tính này ra internet.”
+Infinitary không mở máy tính này ra internet.
+
+Nếu bạn bật một trạm chuyển tiếp bạn tự chạy trong **Qua internet**, máy tính này sẽ giữ một kết nối tới nó, và các máy tính khác của bạn dùng nó khi ở xa.
+Trạm chuyển tiếp thấy địa chỉ mà mỗi máy kết nối từ đó, lúc nào kết nối và gửi bao nhiêu, nhưng không bao giờ thấy nội dung: kết nối luôn được mã hóa đầu cuối.
+Xem [Trạm chuyển tiếp bạn tự chạy](/vi/your-other-computers/#a-relay-you-run).
 
 Thông tin đăng nhập bạn nhập cho một máy tính khác được gửi đến máy tính đó một lần.
 Máy tính nơi thuyền phó của bạn ở không giữ bản sao nào.

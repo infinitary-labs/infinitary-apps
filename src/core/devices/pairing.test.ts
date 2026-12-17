@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import type { IncomingMessage } from "node:http";
 import type { NetworkInterfaceInfo } from "node:os";
 import { join } from "node:path";
 import { CONNECTION_PORT } from "@shared/connection";
@@ -827,5 +828,32 @@ describe("device pairing", () => {
     expect(
       findAgain(pairing.invite({ kind: "work" }).link, createKeyIdentity("Firstmate device")),
     ).toMatchObject({ ok: false, refused: "removed" });
+  });
+
+  // Intent: a socket the relay joined names no address on this network to update
+  // the computer at (docs/relay.md, "The computer's side"), so the one it upgraded from before is let go.
+  it("lets go of the address a computer upgraded from once its next connection comes through the relay", () => {
+    const { pairing } = pairingAt();
+    const device = createKeyIdentity("Work computer");
+    const joined = claimWith(
+      pairing,
+      pairing.invite({ kind: "work" }).link,
+      "work",
+      "Work computer",
+      device,
+    );
+    if (!joined.ok) throw new Error(joined.reason);
+    const upgrade = (from: string) =>
+      ({ ...shown(device, from), headers: { upgrade: "websocket" } }) as IncomingMessage;
+
+    const admitted = pairing.admit(upgrade("192.168.1.30"));
+    if (!admitted) throw new Error("The computer was not admitted.");
+    expect(pairing.packageUpdatePeer(admitted.id)).toBe("192.168.1.30");
+
+    // The relay on this Mac joins the next connection, from loopback.
+    expect(pairing.admit(upgrade("127.0.0.1"), { relayed: true })).toMatchObject({
+      id: admitted.id,
+    });
+    expect(pairing.packageUpdatePeer(admitted.id)).toBeUndefined();
   });
 });

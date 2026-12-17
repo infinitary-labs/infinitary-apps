@@ -16,6 +16,7 @@ import { TAILSCALE_CONSOLE_DNS_URL, type TailscaleStatus } from "@shared/tailsca
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { Button, focusWithRing, Switch } from "../design";
 import { useHereAs, useSaidAs } from "../devices/useFirstMatePlace";
+import { RelayWay } from "./DevicesRelay";
 import type { DevicesTabViewProps, LinkPanel, PhoneStep } from "./devicesState";
 import {
   type DevicePanelMake,
@@ -91,6 +92,7 @@ export function WaysSection({
   onOpenExternal,
   tailnets,
   homePlace,
+  onSetRelay,
 }: DevicesTabViewProps) {
   const here = useHereAs();
   if (!addresses) return null;
@@ -153,38 +155,34 @@ export function WaysSection({
       key="private"
     />
   );
+  // Over the internet keeps one place in the tree whether or not this
+  // computer has an address on a network, so a question open on it, and what
+  // was typed there, outlasts the network coming or going.
   return (
     <>
-      {none ? (
-        <>
-          <SettingRow
-            id="device-address"
-            title={m.settingsDevicesAddressTitle()}
-            description={here(WAYS_WORDS.noNetwork)}
-            control={
-              <span className="fm-devices-address">
-                {/* Named only from a view; here it is one worded phrase, never English glued in. */}
-                {here(HERE.this) === HERE.this
-                  ? m.settingsDevicesAddressOnlyHere()
-                  : m.settingsDevicesAddressOnly({ place: here(HERE.this) })}
-              </span>
-            }
-          />
-          {tailscaleRow}
-        </>
-      ) : (
-        <div data-device-ways="">
-          {priv.length > 0 && privateRow}
-          {localRow}
-          {priv.length === 0 && privateRow}
-          {tailscaleRow}
-          <WayRow
-            on={false}
-            title={WAYS_WORDS.internet}
-            line={here(WAYS_WORDS.internetLine)}
-            state={wayState(0, false)}
-            way="internet"
-          />
+      {none && (
+        <SettingRow
+          id="device-address"
+          title={m.settingsDevicesAddressTitle()}
+          description={here(WAYS_WORDS.noNetwork)}
+          control={
+            <span className="fm-devices-address">
+              {/* Named only from a view; here it is one worded phrase, never English glued in. */}
+              {here(HERE.this) === HERE.this
+                ? m.settingsDevicesAddressOnlyHere()
+                : m.settingsDevicesAddressOnly({ place: here(HERE.this) })}
+            </span>
+          }
+        />
+      )}
+      {none && tailscaleRow}
+      <div data-device-ways="">
+        {!none && priv.length > 0 && privateRow}
+        {!none && localRow}
+        {!none && priv.length === 0 && privateRow}
+        {!none && tailscaleRow}
+        <RelayWay addresses={addresses} devices={devices} onSetRelay={onSetRelay} />
+        {!none && (
           <div className="fm-devices-ways-foot">
             <p>{WAYS_WORDS.foot}</p>
             <div className="fm-devices-ways-actions">
@@ -206,8 +204,8 @@ export function WaysSection({
               </Button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </>
   );
 }

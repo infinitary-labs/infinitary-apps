@@ -21,7 +21,7 @@ import type { WorkDeviceContact } from "../connection/connection";
 import * as dial from "../devices/dial";
 import { claimLink } from "../devices/dial";
 import { createKeyIdentity } from "../devices/identity";
-import { JoinedHome } from "../devices/joinedHome";
+import { HOME_RELAY_FILE, JoinedHome } from "../devices/joinedHome";
 import { JOIN_SAVE_MS, JOINING_FILE } from "../homeMove/joinHere";
 import { localYesRefusalOf, readLocalYes } from "../policy/localYes";
 import { askDoor } from "../policy/localYesDoor";
@@ -1215,6 +1215,20 @@ describe("a home on this Mac while this Mac's network address changes", () => {
     await expect.poll(() => said.at(-1)).toBe(quit);
     await at.reopen();
     await expect.poll(() => said.at(-1)).toBe(inReach);
+  });
+
+  it("forgets a saved relay from its next run when its home is on this Mac", async () => {
+    const at = await home({ network: () => network("192.168.65.2") });
+    const dataDir = scratchDir("infinitary-helper-");
+    const outcome = await join_(await at.link(), dataDir, person().io);
+    if (!outcome.ok) throw new Error(outcome.reason);
+    new JoinedHome(dataDir).routes(at.at, [], "relay.example.net:7443");
+    expect(existsSync(join(dataDir, HOME_RELAY_FILE))).toBe(true);
+
+    const { said } = start(dataDir, () => network("192.168.65.2"));
+    await expect.poll(() => said).toEqual([inReach]);
+    expect(new JoinedHome(dataDir).read()?.grant.relay).toBeUndefined();
+    expect(existsSync(join(dataDir, HOME_RELAY_FILE))).toBe(false);
   });
 
   it("leaves a grant dialing another Mac, a name or loopback where it did", () => {

@@ -35,6 +35,7 @@ import {
   removeLines,
   sshStoppedLine,
   strandedLine,
+  WAYS_WORDS,
   wayBack,
   workSetupLine,
 } from "./devicesWords";
@@ -1705,6 +1706,15 @@ describe("unsupported Linux automatic startup", () => {
         );
       }
     }
+  });
+  // docs/relay.md, "Settings -> Devices": a device reached through the relay says so on its line.
+  it("says a device whose startup is not set up came through the relay", () => {
+    const device: DeviceView = { ...MINI, automaticStartup: "unavailable", throughRelay: true };
+    expect(deviceIdentity(device, NOW)).toContain(WAYS_WORDS.reachedRelay);
+  });
+  it("says a Mac added by its address came through the relay, beside its address", () => {
+    const device: DeviceView = { ...MINI, remoteLogin: "mini.local", throughRelay: true };
+    expect(deviceIdentity(device, NOW)).toContain(`mini.local · ${WAYS_WORDS.reachedRelay}`);
   });
   it("says an unreadable startup check is unknown, not a future login", () => {
     const markup = render({ devices: [{ ...MINI, automaticStartup: "unknown" }] });

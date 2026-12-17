@@ -165,12 +165,12 @@ export async function signInToServer(options: {
     options.challenge.scope ?? info.resourceMetadata?.scopes_supported?.join(" ") ?? undefined;
   const declared = options.declared;
   const asked =
-    declared && raw !== undefined
-      ? raw
+    declared && named !== undefined
+      ? named
           .split(" ")
           .filter((one) => declared.includes(one))
           .join(" ") || undefined
-      : raw;
+      : named;
   // A declared list bounds the scopes, since the app lacks any it leaves out.
   const scope = declared ? asked : withOfflineAccess(asked, metadata);
 

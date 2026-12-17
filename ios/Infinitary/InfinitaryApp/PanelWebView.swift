@@ -76,7 +76,7 @@ import SwiftUI
         guard let self, stand == .drawn, let view else { return }
         // One call however many there are, so the page's reads run once for them all. Text, not a value: WebKit copies a
         // value's every member on the main thread.
-        view.callAsyncJavaScript("window.phonePanel.pushes(JSON.parse(list))", arguments: ["list": list], in: nil, in: .page, completionHandler: nil)
+        view.callInPage("window.phonePanel.pushes(JSON.parse(list))", arguments: ["list": list])
     }
     /// What its page last said it holds, and whether that may still show.
     private var words = PhonePanelSaid()
@@ -301,7 +301,7 @@ import SwiftUI
     func updateTextScale(_ scale: Double) {
         guard scale != textScale else { return }
         textScale = scale
-        view?.callAsyncJavaScript("window.phonePanel?.textScale(value)", arguments: ["value": scale], in: nil, in: .page, completionHandler: nil)
+        view?.callInPage("window.phonePanel?.textScale(value)", arguments: ["value": scale])
     }
 
     /// Folded, or on a tab that is not showing: its page keeps running and is never stopped for missed pings.
@@ -330,7 +330,7 @@ import SwiftUI
         guard let card, card != next else { return }
         self.card = next
         guard stand == .drawn, let value = try? next.state.foundation else { return }
-        view?.callAsyncJavaScript("window.phonePanel.card(value)", arguments: ["value": value], in: nil, in: .page, completionHandler: nil)
+        view?.callInPage("window.phonePanel.card(value)", arguments: ["value": value])
     }
 
     func setFocus(_ focus: String?) {
@@ -341,9 +341,9 @@ import SwiftUI
 
     private func tellState() {
         guard stand == .drawn, let view else { return }
-        view.callAsyncJavaScript("window.phonePanel.state(value)", arguments: ["value": [
+        view.callInPage("window.phonePanel.state(value)", arguments: ["value": [
             "collapsed": collapsed, "shown": shown, "asks": asks, "focusedProjectId": focusedProjectId ?? NSNull(),
-        ] as [String: Any]], in: nil, in: .page) { [weak self] result in
+        ] as [String: Any]]) { [weak self] result in
             if case .success = result, let self, view === self.view { self.stops.answered() }
         }
     }
@@ -425,8 +425,7 @@ import SwiftUI
         fields["theme"] = .string(theme); fields["colorTheme"] = colorTheme?.frameValue ?? .null; fields["collapsed"] = .bool(collapsed); fields["textScale"] = .number(textScale)
         fields["focusedProjectId"] = focusedProjectId.map(PhoneJSON.string) ?? .null
         do {
-            webView.callAsyncJavaScript("await window.phonePanel.mount(input)", arguments: ["input": try PhoneJSON.object(fields).foundation],
-                                       in: nil, in: .page) { [weak self] result in
+            webView.callInPage("await window.phonePanel.mount(input)", arguments: ["input": try PhoneJSON.object(fields).foundation]) { [weak self] result in
                 guard let self, webView === self.view else { return }
                 if case .failure = result { self.stand = .couldNotOpen(PhonePanelFailure.unreadable.sentence); return }
                 self.stand = .drawn

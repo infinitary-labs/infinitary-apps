@@ -132,7 +132,7 @@ import SwiftUI
         granted = reads
         hearReads()
         guard mounted, let view, let value = try? reads.foundation else { return }
-        view.callAsyncJavaScript("window.phoneCard?.reads(value)", arguments: ["value": value], in: nil, in: .page, completionHandler: nil)
+        view.callInPage("window.phoneCard?.reads(value)", arguments: ["value": value])
     }
 
     /// While the page reads live, the session hands it each push and reload its reads read again on.
@@ -142,8 +142,7 @@ import SwiftUI
             hearing = session.hearReads(push: { [weak self] channel, payload in
                 guard let self, let view = self.view, self.mounted,
                       self.grantsReads || PhoneCardDirection.pushes.contains(channel), let value = try? payload.foundation else { return }
-                view.callAsyncJavaScript("window.phoneCard?.push(channel, payload)", arguments: ["channel": channel, "payload": value],
-                                         in: nil, in: .page, completionHandler: nil)
+                view.callInPage("window.phoneCard?.push(channel, payload)", arguments: ["channel": channel, "payload": value])
             }, resync: { [weak self] in
                 guard let self, self.mounted else { return }
                 self.view?.evaluateJavaScript("window.phoneCard?.resync()", completionHandler: nil)
@@ -284,7 +283,7 @@ import SwiftUI
     }
     private func sendVotes() {
         guard mounted, let view, let voteInput, let argument = try? voteInput.foundation else { return }
-        view.callAsyncJavaScript("window.phoneCard?.votes(input)", arguments: ["input": argument], in: nil, in: .page, completionHandler: nil)
+        view.callInPage("window.phoneCard?.votes(input)", arguments: ["input": argument])
     }
     /// A body built behind another tab loads only once it is on the screen. WebKit suspends a hidden view's process, and a
     /// page that began loading there drew about half a minute after its tab showed again, its choices unusable until then.
@@ -321,7 +320,7 @@ import SwiftUI
         if !bodyReady { fill = .array(PhoneDraftSync.withDraftAnswers(fill.list, answers.list)) }
         // Before its birth the page takes the whole fill, the mount's answers with every one that arrived since.
         guard mounted, let view, let argument = try? (bodyReady ? answers : fill).foundation else { return false }
-        view.callAsyncJavaScript("window.phoneCard?.fill(answers)", arguments: ["answers": argument], in: nil, in: .page, completionHandler: nil)
+        view.callInPage("window.phoneCard?.fill(answers)", arguments: ["answers": argument])
         return bodyReady && bodyRead
     }
     private func fail() { failure = PhoneMessages.phoneCardWebStopped(); close() }
@@ -348,14 +347,14 @@ import SwiftUI
         guard sites != sentSites else { return }
         sentSites = sites
         guard mounted, let view else { return }
-        view.callAsyncJavaScript("window.phoneCard?.privateSites(sites)", arguments: ["sites": sites], in: nil, in: .page, completionHandler: nil)
+        view.callInPage("window.phoneCard?.privateSites(sites)", arguments: ["sites": sites])
     }
 
     /// The device's Text Size: a body not yet mounted takes it with its mount, and a shown one redraws at it in place.
     func updateTextScale(_ scale: Double) {
         guard scale != textScale else { return }
         textScale = scale
-        view?.callAsyncJavaScript("window.phoneCard?.textScale(value)", arguments: ["value": scale], in: nil, in: .page, completionHandler: nil)
+        view?.callInPage("window.phoneCard?.textScale(value)", arguments: ["value": scale])
     }
 
     /// The body moved within its card, as when the camera and microphone's row above it goes. WebKit answers accessibility
@@ -434,7 +433,7 @@ import SwiftUI
                 guard !Task.isCancelled else { return }
                 self?.finishCollection(id, .failure(PhoneRequestError(PhoneMessages.phoneCardWebNoAnswer())))
             }
-            view.callAsyncJavaScript("return await window.phoneCard.collect()", arguments: [:], in: nil, in: .page) { [weak self] result in
+            view.callInPage("return await window.phoneCard.collect()", arguments: [:]) { [weak self] result in
                 do { self?.finishCollection(id, .success(try PhoneJSON.read(result.get()))) }
                 catch { self?.finishCollection(id, .failure(PhoneRequestError(PhoneMessages.phoneCardWebNoAnswer()))) }
             }
@@ -455,13 +454,12 @@ import SwiftUI
         if clearsSelection { state["clear"] = .bool(true) }
         if let current { state["current"] = current }
         guard let argument = try? PhoneJSON.object(state).foundation else { return }
-        view.callAsyncJavaScript("window.phoneCard.annotate(state)", arguments: ["state": argument], in: nil, in: .page, completionHandler: nil)
+        view.callInPage("window.phoneCard.annotate(state)", arguments: ["state": argument])
     }
     /// INF-3881: where the part stood when its cover closed, so the card's own part goes there too.
     func handBack(_ place: PhoneJSON) {
         guard drawn, failure == nil, part == .body, let index = place["index"].numeric, let state = place["state"].text else { return }
-        view?.callAsyncJavaScript("window.phoneCard.expanded(index, state)", arguments: ["index": index, "state": state],
-                                  in: nil, in: .page, completionHandler: nil)
+        view?.callInPage("window.phoneCard.expanded(index, state)", arguments: ["index": index, "state": state])
     }
     /// The selection menu's Annotate: the frame reads the words selected now.
     func annotateSelection() {
@@ -474,8 +472,7 @@ import SwiftUI
     /// Lights a note's part or words in the body and says where they sit, in the body view's points.
     func reveal(_ note: PhoneJSON) async -> NoteReveal {
         guard drawn, failure == nil, let view, let argument = try? note.foundation else { return .unavailable }
-        let result = try? await view.callAsyncJavaScript("return await window.phoneCard.reveal(note)", arguments: ["note": argument],
-                                                         in: nil, contentWorld: .page)
+        let result = try? await view.callInPage("return await window.phoneCard.reveal(note)", arguments: ["note": argument])
         guard let value = try? PhoneJSON.read(result as Any) else { return .unavailable }
         if value.text == "missing" { return .missing }
         guard let top = value["top"].numeric, let height = value["height"].numeric else { return .unavailable }
@@ -497,8 +494,7 @@ import SwiftUI
         guard drawn, failure == nil, let view else { return .notDrawn }
         var ask: [String: Any] = ["sight": sight, "section": ["kind": section.kind, "name": section.name, "nth": section.nth, "of": section.of]]
         if let words { ask["words"] = words; sectionLit = true }
-        let result = try? await view.callAsyncJavaScript("return await window.phoneCard.section(ask)", arguments: ["ask": ask],
-                                                         in: nil, contentWorld: .page)
+        let result = try? await view.callInPage("return await window.phoneCard.section(ask)", arguments: ["ask": ask])
         guard let value = try? PhoneJSON.read(result as Any) else { return .notDrawn }
         if value.text == "overtaken" { return .overtaken }
         guard let top = value["top"].numeric, let height = value["height"].numeric else { return .notDrawn }
@@ -529,8 +525,7 @@ import SwiftUI
         guard cardReady, failure == nil, let view else { return .none }
         if keyboard { _ = view.becomeFirstResponder() }
         let ask: [String: Any] = ["step": step < 0 ? -1 : 1, "unpicked": unpicked, "keyboard": keyboard]
-        let result = try? await view.callAsyncJavaScript("return await window.phoneCard.question(ask)", arguments: ["ask": ask],
-                                                         in: nil, contentWorld: .page)
+        let result = try? await view.callInPage("return await window.phoneCard.question(ask)", arguments: ["ask": ask])
         return Self.questionStep(try? PhoneJSON.read(result as Any))
     }
     /// A number key or Return that reached the body's view: WebKit gave it no keydown in the body, though the body's frame held
@@ -538,8 +533,7 @@ import SwiftUI
     private func questionKey(_ key: String, shift: Bool) {
         guard cardReady, failure == nil, let view else { return }
         press.keyed()
-        view.callAsyncJavaScript("window.phoneCard?.questionKey(key, shift)", arguments: ["key": key, "shift": shift],
-                                 in: nil, in: .page, completionHandler: nil)
+        view.callInPage("window.phoneCard?.questionKey(key, shift)", arguments: ["key": key, "shift": shift])
     }
     /// Brings the question a step went to into the room the card's scroller shows, once the step's layout has run.
     func showQuestion(top: CGFloat, height: CGFloat, animated: Bool) {
@@ -587,7 +581,7 @@ import SwiftUI
         capture?.pageLoaded()
         do {
             mounted = true
-            webView.callAsyncJavaScript("await window.phoneCard.mount(input)", arguments: ["input": try input.foundation], in: nil, in: .page) { [weak self] result in
+            webView.callInPage("await window.phoneCard.mount(input)", arguments: ["input": try input.foundation]) { [weak self] result in
                 if case .failure = result { self?.fail() } else { self?.sendVotes() }
             }
         } catch { fail() }

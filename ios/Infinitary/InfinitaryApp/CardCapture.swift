@@ -98,7 +98,7 @@ import SwiftUI
     }
 
     private func tell(_ order: [String: Any]) {
-        view?.callAsyncJavaScript("void window.phoneCard?.capture(order)", arguments: ["order": order], in: nil, in: .page, completionHandler: nil)
+        view?.callInPage("void window.phoneCard?.capture(order)", arguments: ["order": order])
     }
 
     // MARK: the person's presses on the row, the chip and the menu
@@ -174,8 +174,7 @@ import SwiftUI
             var waiting: CheckedContinuation<Bool, Never>? = done
             let settle = { @MainActor (closed: Bool) in waiting?.resume(returning: closed); waiting = nil }
             Task {
-                _ = try? await view.callAsyncJavaScript("await window.phoneCard?.capture(order)", arguments: ["order": ["do": "call", "on": true]],
-                                                        in: nil, contentWorld: .page)
+                _ = try? await view.callInPage("await window.phoneCard?.capture(order)", arguments: ["order": ["do": "call", "on": true]])
                 if view.microphoneCaptureState != .none { await view.setMicrophoneCaptureState(.none) }
                 settle(true)
             }

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "ipad-opens-on-ios-18-4",
+      "kind": "fix",
+      "area": "devices",
+      "title": "The iPhone and iPad app opens again on iOS 18.4 and later iOS 18 releases",
+      "body": "On an iPhone or iPad running iOS 18.4 or a later iOS 18 release, such as an iPad Air (3rd generation) on iPadOS 18.7.8, the app closed as soon as it opened. It no longer needs a library those releases removed, so it opens on every iOS version it supports.",
+      "noPicture": "The fix is in how the app loads at launch; once it opens, every screen looks as it did before.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

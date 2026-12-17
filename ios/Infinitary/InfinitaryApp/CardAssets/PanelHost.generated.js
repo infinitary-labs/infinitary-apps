@@ -199268,6 +199268,107 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Global instructions and skills`;
   }
+  function settingsSubscriptionsReadFailedMissing(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة رصيد باقتك في المرة الأخيرة: Antigravity CLI ‏(agy) غير مثبّت على ${here}.`;
+      case "de":
+        return `Dein Kontingent konnte beim letzten Mal nicht gelesen werden: Antigravity CLI (agy) ist auf ${here} nicht installiert.`;
+      case "es":
+        return `No se pudo leer tu asignación la última vez: Antigravity CLI (agy) no está instalado en ${here}.`;
+      case "fr":
+        return `Votre allocation n’a pas pu être lue la dernière fois : Antigravity CLI (agy) n’est pas installé sur ${here}.`;
+      case "ja":
+        return `前回は利用枠を読み取れませんでした。${here} に Antigravity CLI（agy）がインストールされていません。`;
+      case "ko":
+        return `지난번에는 사용 한도를 읽을 수 없었어요. ${here}에 Antigravity CLI(agy)가 설치되어 있지 않아요.`;
+      case "pl":
+        return `Ostatnim razem nie udało się odczytać twojego limitu: Antigravity CLI (agy) nie jest zainstalowane na ${here}.`;
+      case "pt-BR":
+        return `Não foi possível ler sua franquia da última vez: o Antigravity CLI (agy) não está instalado em ${here}.`;
+      case "ru":
+        return `В прошлый раз не удалось прочитать лимит: Antigravity CLI (agy) не установлен на ${here}.`;
+      case "vi":
+        return `Lần trước không đọc được hạn mức của bạn: Antigravity CLI (agy) chưa được cài đặt trên ${here}.`;
+      case "zh-Hans":
+        return `上次无法读取你的额度：${here} 上未安装 Antigravity CLI（agy）。`;
+      case "zh-Hant":
+        return `上次無法讀取你的方案額度：${here} 上尚未安裝 Antigravity CLI（agy）。`;
+      case "en-XA":
+        return `[Ýöûŕ áļļöŵáñçé çöûļðñ'ţ ƀé ŕéáð ļášţ ţîɱé: Åñţîĝŕáṽîţý ÇĻÎ (áĝý) îšñ'ţ îñšţáļļéð öñ ${here}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your allowance couldn't be read last time: Antigravity CLI (agy) isn't installed on ‬${here}‮.‬`;
+    }
+    return `Your allowance couldn't be read last time: Antigravity CLI (agy) isn't installed on ${here}.`;
+  }
+  function settingsSubscriptionsReadFailedOther() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة رصيد باقتك في المرة الأخيرة.`;
+      case "de":
+        return `Dein Kontingent konnte beim letzten Mal nicht gelesen werden.`;
+      case "es":
+        return `No se pudo leer tu asignación la última vez.`;
+      case "fr":
+        return `Votre allocation n’a pas pu être lue la dernière fois.`;
+      case "ja":
+        return `前回は利用枠を読み取れませんでした。`;
+      case "ko":
+        return `지난번에는 사용 한도를 읽을 수 없었어요.`;
+      case "pl":
+        return `Ostatnim razem nie udało się odczytać twojego limitu.`;
+      case "pt-BR":
+        return `Não foi possível ler sua franquia da última vez.`;
+      case "ru":
+        return `В прошлый раз не удалось прочитать лимит.`;
+      case "vi":
+        return `Lần trước không đọc được hạn mức của bạn.`;
+      case "zh-Hans":
+        return `上次无法读取你的额度。`;
+      case "zh-Hant":
+        return `上次無法讀取你的方案額度。`;
+      case "en-XA":
+        return `[Ýöûŕ áļļöŵáñçé çöûļðñ'ţ ƀé ŕéáð ļášţ ţîɱé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your allowance couldn't be read last time.‬`;
+    }
+    return `Your allowance couldn't be read last time.`;
+  }
+  function settingsSubscriptionsReadFailedSignedOut(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة رصيد باقتك في المرة الأخيرة: Antigravity CLI ‏(agy) غير مسجَّل الدخول. سجّل الدخول إليه في طرفية على ${here}.`;
+      case "de":
+        return `Dein Kontingent konnte beim letzten Mal nicht gelesen werden: Antigravity CLI (agy) ist nicht angemeldet. Melde dich in einem Terminal auf ${here} bei Antigravity CLI an.`;
+      case "es":
+        return `No se pudo leer tu asignación la última vez: Antigravity CLI (agy) no ha iniciado sesión. Inicia sesión en Antigravity CLI en una terminal en ${here}.`;
+      case "fr":
+        return `Votre allocation n’a pas pu être lue la dernière fois : Antigravity CLI (agy) n’est pas connecté. Connectez-vous à Antigravity CLI dans un terminal sur ${here}.`;
+      case "ja":
+        return `前回は利用枠を読み取れませんでした。Antigravity CLI（agy）がサインインしていません。${here} のターミナルで Antigravity CLI にサインインしてください。`;
+      case "ko":
+        return `지난번에는 사용 한도를 읽을 수 없었어요. Antigravity CLI(agy)가 로그인되어 있지 않아요. ${here}의 터미널에서 Antigravity CLI에 로그인하세요.`;
+      case "pl":
+        return `Ostatnim razem nie udało się odczytać twojego limitu: Antigravity CLI (agy) nie jest zalogowane. Zaloguj się do niego w terminalu na ${here}.`;
+      case "pt-BR":
+        return `Não foi possível ler sua franquia da última vez: o Antigravity CLI (agy) não está com login. Faça login nele em um terminal em ${here}.`;
+      case "ru":
+        return `В прошлый раз не удалось прочитать лимит: в Antigravity CLI (agy) не выполнен вход. Войдите в него в терминале на ${here}.`;
+      case "vi":
+        return `Lần trước không đọc được hạn mức của bạn: Antigravity CLI (agy) chưa đăng nhập. Hãy đăng nhập vào Antigravity CLI trong terminal trên ${here}.`;
+      case "zh-Hans":
+        return `上次无法读取你的额度：Antigravity CLI（agy）未登录。请在 ${here} 的终端中登录 Antigravity CLI。`;
+      case "zh-Hant":
+        return `上次無法讀取你的方案額度：Antigravity CLI（agy）未登入。請在 ${here} 的終端機中登入 Antigravity CLI。`;
+      case "en-XA":
+        return `[Ýöûŕ áļļöŵáñçé çöûļðñ'ţ ƀé ŕéáð ļášţ ţîɱé: Åñţîĝŕáṽîţý ÇĻÎ (áĝý) îšñ'ţ šîĝñéð îñ. Šîĝñ îñ ţö îţ îñ á ţéŕɱîñáļ öñ ${here}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your allowance couldn't be read last time: Antigravity CLI (agy) isn't signed in. Sign in to it in a terminal on ‬${here}‮.‬`;
+    }
+    return `Your allowance couldn't be read last time: Antigravity CLI (agy) isn't signed in. Sign in to it in a terminal on ${here}.`;
+  }
   function settingsSubscriptionsReaderEmpty() {
     switch (currentLanguage()) {
       case "ar":
@@ -243704,6 +243805,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsPaused,
     settingsSubscriptionsPersonalResourcesDescription,
     settingsSubscriptionsPersonalResourcesTitle,
+    settingsSubscriptionsReadFailedMissing,
+    settingsSubscriptionsReadFailedOther,
+    settingsSubscriptionsReadFailedSignedOut,
     settingsSubscriptionsReaderEmpty,
     settingsSubscriptionsReaderFailed,
     settingsSubscriptionsReaderLine,
@@ -250143,6 +250247,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsPaused": [],
     "settingsSubscriptionsPersonalResourcesDescription": [],
     "settingsSubscriptionsPersonalResourcesTitle": [],
+    "settingsSubscriptionsReadFailedMissing": ["here"],
+    "settingsSubscriptionsReadFailedOther": [],
+    "settingsSubscriptionsReadFailedSignedOut": ["here"],
     "settingsSubscriptionsReaderEmpty": [],
     "settingsSubscriptionsReaderFailed": [],
     "settingsSubscriptionsReaderLine": [],
@@ -263657,8 +263764,9 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     measuredAt: number().optional(),
     /**
-     * A sanitized machine reason for a non-ok status: a code from our own
-     * vocabulary, never provider text, never a header, never a URL.
+     * A sanitized machine reason for a non-ok status, or for what an ok row's
+     * newest read ended in: a code from our own vocabulary, never provider
+     * text, never a header, never a URL.
      */
     reason: string().optional(),
     /** RFC 9110 Retry-After, as the vendor sent it, when it sent one. */

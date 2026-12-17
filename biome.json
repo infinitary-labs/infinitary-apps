@@ -372,6 +372,7 @@
         "!src/core/routing/workComputerModels.integration.test.ts",
         "!src/core/antigravity/antigravityOffers.integration.test.ts",
         "!src/core/antigravity/antigravityPlaced.integration.test.ts",
+        "!src/core/antigravity/antigravityReadFailure.integration.test.ts",
         "!src/core/antigravity/antigravitySeat.integration.test.ts",
         "!src/core/antigravity/antigravitySession.integration.test.ts",
         "!src/core/antigravity/antigravityTools.live.test.ts",

@@ -264,6 +264,7 @@ export async function startComputerAccounts(
           }),
           (id) => pushed.windowsFor(id),
           at,
+          (id) => pushed.failureFor(id),
         ),
     }),
   );

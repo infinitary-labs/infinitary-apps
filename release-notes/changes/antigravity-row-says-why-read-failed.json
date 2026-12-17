@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-row-says-why-read-failed",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "An Antigravity account says why its allowance couldn't be read",
+      "body": "In Settings → Intelligence, an Antigravity account whose allowance can't be read now says so on its row, and why: Antigravity CLI isn't signed in, or isn't installed. It used to keep showing its last reading, or \"No allowance reading yet.\", as if nothing were wrong. The sentence goes away once the allowance is read again.",
+      "picture": {
+        "dark": "antigravity-row-says-why-read-failed-dark.webp",
+        "light": "antigravity-row-says-why-read-failed-light.webp",
+        "alt": "An Antigravity account in AI subscriptions with its weekly meter, and under it the sentence that its allowance couldn't be read last time because Antigravity CLI isn't signed in"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -63,12 +63,19 @@ function windowLabel(windowId: string): string {
 }
 
 /**
+ * Why the newest allowance read of an account gave nothing, as a code of our
+ * own (never program text).
+ */
+export type PushedReadFailureReason = "agy_signed_out" | "agy_missing" | "agy_failed";
+
+/**
  * The store for pushed readings. Persisted so a restart shows last-known
  * windows instead of an empty card, and keyed by account so one
  * subscription's exhaustion never colours a sibling's.
  */
 export class PushedQuotaStore {
   private readonly readings = new Map<string, Map<string, PushedWindow>>();
+  private readonly failures = new Map<string, PushedReadFailureReason>();
 
   /** A work computer has no quota database; its next read rebuilds the windows. */
   constructor(private readonly db?: AppDatabase) {
@@ -101,7 +108,26 @@ export class PushedQuotaStore {
       );
   }
 
+  /**
+   * What the account's newest allowance read ended in: a reason when it
+   * failed, nothing when it worked. Kept in memory only, since a restart
+   * reads again. True when that differs from what was kept, which `forget`
+   * empties: a new sign-in's first failure is a change.
+   */
+  noteFailure(accountId: string, reason: PushedReadFailureReason | undefined): boolean {
+    if (this.failures.get(accountId) === reason) return false;
+    if (reason) this.failures.set(accountId, reason);
+    else this.failures.delete(accountId);
+
+    return true;
+  }
+
+  failureFor(accountId: string): PushedReadFailureReason | undefined {
+    return this.failures.get(accountId);
+  }
+
   forget(accountId: string): void {
+    this.failures.delete(accountId);
     this.readings.delete(accountId);
     this.db?.prepare("DELETE FROM pushed_quota WHERE account_id = ?").run(accountId);
   }
@@ -155,9 +181,11 @@ export function pushedProviderViews(
   accounts: { accountId: string; accountLabel: string; quotaId: string; providerLabel: string }[],
   windowsFor: (accountId: string) => PushedWindow[],
   now: number,
+  failureFor: (accountId: string) => PushedReadFailureReason | undefined = () => undefined,
 ): QuotaProviderView[] {
   return accounts.map((account) => {
     const readings = windowsFor(account.accountId);
+    const failed = failureFor(account.accountId);
     const stale = readings.some((reading) => now - reading.at > PUSHED_STALE_AFTER_MS);
     const credits = pushedCredits(readings, now)?.credits;
     return {
@@ -167,7 +195,10 @@ export function pushedProviderViews(
       accountLabel: account.accountLabel,
       // No reading yet is unknown quota, not zero: the account stays
       // eligible and the card says "no data" rather than inventing a meter.
+      // Never "unavailable" for a failed read: routing treats that status
+      // differently from unknown quota, and the reason alone says what failed.
       status: "ok",
+      ...(failed ? { reason: failed } : {}),
       stale: readings.length > 0 ? stale : false,
       windows: readings
         .map((reading) =>

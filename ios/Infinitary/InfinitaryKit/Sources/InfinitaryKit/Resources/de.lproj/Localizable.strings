@@ -6422,6 +6422,9 @@
 "settingsSubscriptionsPaused" = "pausiert";
 "settingsSubscriptionsPersonalResourcesDescription" = "Neue Unterhaltungen von Crewmitgliedern verwenden die globalen Anweisungen und Skills auf dem Computer, auf dem dein erster Offizier lebt, samt den Skills der Agenten-Plugins, die du dort eingeschaltet hast. Andere Computer, die Arbeit ausführen, behalten eine Kopie, die nur nach einer Änderung neu gesendet wird. Die Crew-Regeln bestimmen die Lieferung; deine Datei leitet Stil und Urteil.";
 "settingsSubscriptionsPersonalResourcesTitle" = "Globale Anweisungen und Skills";
+"settingsSubscriptionsReadFailedMissing" = "Dein Kontingent konnte beim letzten Mal nicht gelesen werden: Antigravity CLI (agy) ist auf %1$@ nicht installiert.";
+"settingsSubscriptionsReadFailedOther" = "Dein Kontingent konnte beim letzten Mal nicht gelesen werden.";
+"settingsSubscriptionsReadFailedSignedOut" = "Dein Kontingent konnte beim letzten Mal nicht gelesen werden: Antigravity CLI (agy) ist nicht angemeldet. Melde dich in einem Terminal auf %1$@ bei Antigravity CLI an.";
 "settingsSubscriptionsReaderEmpty" = "Dein Kontingent-Leser hat kein Kontingent zum Anzeigen gefunden, daher misst Infinitary es nicht.";
 "settingsSubscriptionsReaderFailed" = "Dein Kontingent-Leser wurde mit einem Fehler beendet, daher wurde das Kontingent diesmal nicht gelesen.";
 "settingsSubscriptionsReaderLine" = "Ein Kontingent-Leser kann es messen: Wähle „Kontingent-Leser“ im Menü dieser Zeile.";

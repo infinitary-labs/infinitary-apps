@@ -399,6 +399,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "Automic Vault holds at most 1 MiB per secret; a larger value arrives unticked as too large and stays where it is",
     ),
   },
+  "src/core/secrets/recipient.ts": {
+    LOAD_COMMANDS_LIMIT: physical(
+      "a program whose load commands run past it is read as not loading beside itself, so it is copied as before",
+    ),
+    LOADER_MESSAGE_LIMIT: physical(
+      "the receipt carries the first part of the loader's message; the program's own output stays private",
+    ),
+  },
   "src/core/secrets/bringJson.ts": {
     JSON_DEPTH_MAX: physical("invalid source; ask the tool for a flat object with the names to keep"),
   },

@@ -151500,6 +151500,10 @@
                                 "type": "integer",
                                 "exclusiveMinimum": 0,
                                 "maximum": 9007199254740991
+                              },
+                              "loader": {
+                                "type": "string",
+                                "maxLength": 1000
                               }
                             },
                             "required": [
@@ -151634,6 +151638,10 @@
                         "type": "integer",
                         "exclusiveMinimum": 0,
                         "maximum": 9007199254740991
+                      },
+                      "loader": {
+                        "type": "string",
+                        "maxLength": 1000
                       },
                       "reason": {
                         "type": "string",

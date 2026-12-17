@@ -10,6 +10,43 @@ import {
 
 // INA-21: the complete authored answer remains readable beside the short reply line.
 describe("authored first mate replies", () => {
+  it("lets a command-mode first mate compose a reply without settling the ask", async () => {
+    const f = setup({ silent: true, appToolCommands: () => true });
+    await f.agent.converse("What happened to the report?");
+    const command = f.specs[0]?.tools.find((tool) => tool.name === "app_command");
+    expect(command).toBeDefined();
+    const result = await command!.run({
+      command: "infinitary-app-axi compose-reply --text 'The report is ready. No action is needed.'",
+    });
+    expect(result.text).not.toMatch(/unknown|refused/i);
+    f.session.emitTurnEnd("The report is ready.");
+    f.session.resolveNextPrompt();
+    const receipt = f.events.find((event) => event.type === "user_turn");
+    if (!receipt || receipt.type !== "user_turn" || !receipt.askId)
+      throw new Error("Missing input receipt");
+    await vi.waitFor(() => expect(f.tasks.capture.getAsk(receipt.askId!)?.delivery).toBe("retrying"));
+    expect(f.tasks.capture.getAsk(receipt.askId)?.acceptedAt).toBeNull();
+  });
+  it("keeps a command-mode composed answer readable after the normal card", async () => {
+    const f = setup({ silent: true, appToolCommands: () => true });
+    await f.agent.converse("What happened to the report?");
+    const command = f.specs[0]?.tools.find((tool) => tool.name === "app_command");
+    if (!command) throw new Error("Missing command tool");
+    await command.run({
+      command: `infinitary-card-axi emit --title 'Report check incomplete' --body '<p>The last page could not be opened.</p>'`,
+    });
+    await command.run({
+      command: "infinitary-app-axi compose-reply --text 'The last page did not open. The check is not finished.'",
+    });
+    f.session.emitTurnEnd("The report check is incomplete.");
+    f.session.resolveNextPrompt();
+    await vi.waitFor(() => expect(f.agent.isBusy()).toBe(false));
+    expect(f.tasks.capture.lastTurn()?.reply).toMatchObject({
+      text: "The report check is incomplete.",
+      words: "The last page did not open. The check is not finished.",
+    });
+  });
+
   it("ties a fresh message receipt to the sending window without keeping its token in history", async () => {
     const f = setup({ silent: true });
     await f.agent.converse({

@@ -76,6 +76,7 @@ export const SEAT_COMMANDS = [
     "use-integration": "use_integration",
     "ask-secret": "ask_secret",
     correction: "correction_case",
+    "compose-reply": "compose_reply",
   }),
   // Reads of a project's folder, which only a first mate on commands holds (`projectReadTools.ts`).
   seatCommand(PROJECT_AXI_COMMAND, {

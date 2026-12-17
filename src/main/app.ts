@@ -1488,7 +1488,7 @@ export async function startApp(
         hostPlatform() === "darwin" &&
         (!hideWindow || settingFrom(process.env, "NOTCH_OVERLAY") === "1")
       ) {
-        waiting = startNotchOverlay(reopen);
+        waiting = startNotchOverlay(reopen, shell.preferences);
         seedWaiting();
       }
       if (desktop.closeToIcon && !quitsWithWindow) showTrayIcon(reopen);

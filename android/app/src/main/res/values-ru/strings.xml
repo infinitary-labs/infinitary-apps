@@ -5691,6 +5691,9 @@
     <string name="settingsAppearanceCrewLabelsShort">Краткое название</string>
     <string name="settingsAppearanceCrewNotGrouped">Анимация экипажа без групп</string>
     <string name="settingsAppearanceHeading">Оформление</string>
+    <string name="settingsAppearanceIndicator">Индикатор ожидания</string>
+    <string name="settingsAppearanceIndicatorDescription">Показывать число решений и заметок вверху каждого экрана, когда на переднем плане другое приложение.</string>
+    <string name="settingsAppearanceIndicatorWidth">Ширина индикатора</string>
     <string name="settingsAppearanceKeepMaximized">Оставлять карточки развёрнутыми</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.</string>
     <string name="settingsAppearanceOwnLook">Задано только для одного компьютера: %2$s. У компьютера %1$s своё оформление.</string>
@@ -8966,8 +8969,6 @@
     <string name="terminalStepNotRun">Вы ввели что-то перед Return, поэтому ничего не выполнено.</string>
     <string name="terminalStepPress">Нажмите Return, чтобы выполнить, или закройте это окно, чтобы отменить.</string>
     <string name="terminalStepVersion">На версии %1$s, незафиксированных правок нет.</string>
-    <string name="trayDecisions">Решений ждут: %1$s</string>
-    <string name="trayNotes">Заметок ждут: %1$s</string>
     <string name="trayOldestDecision">Самое раннее решение</string>
     <string name="trayOldestNote">Самая ранняя заметка</string>
     <string name="trayOpen">Открыть Infinitary</string>

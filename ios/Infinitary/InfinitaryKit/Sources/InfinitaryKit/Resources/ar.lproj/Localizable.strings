@@ -4512,6 +4512,9 @@
 "settingsAppearanceCrewLabelsShort" = "عنوان قصير";
 "settingsAppearanceCrewNotGrouped" = "رسوم الطاقم المتحركة بلا تجميع";
 "settingsAppearanceHeading" = "المظهر";
+"settingsAppearanceIndicator" = "مؤشر الانتظار";
+"settingsAppearanceIndicatorDescription" = "اعرض عدد القرارات والملاحظات أعلى كل شاشة عندما يكون تطبيق آخر في المقدمة.";
+"settingsAppearanceIndicatorWidth" = "عرض المؤشر";
 "settingsAppearanceKeepMaximized" = "إبقاء البطاقات مكبّرة";
 "settingsAppearanceKeepMaximizedDescription" = "بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.";
 "settingsAppearanceOwnLook" = "مضبوط على %2$@ فقط. يحتفظ %1$@ بإعداده الخاص.";
@@ -7403,8 +7406,6 @@
 "terminalStepNotRun" = "كتبت شيئًا قبل Return، لذا لم يعمل شيء.";
 "terminalStepPress" = "اضغط Return لتشغيله، أو أغلق هذه النافذة للإلغاء.";
 "terminalStepVersion" = "على الإصدار %1$@، دون أي تعديلات غير محفوظة.";
-"trayDecisions" = "قرارات في الانتظار: %1$@";
-"trayNotes" = "ملاحظات في الانتظار: %1$@";
 "trayOldestDecision" = "أقدم قرار";
 "trayOldestNote" = "أقدم ملاحظة";
 "trayOpen" = "فتح Infinitary";

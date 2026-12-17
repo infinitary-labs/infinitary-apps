@@ -1,6 +1,4 @@
 {
-  "trayDecisions": "قرارات في الانتظار: {count}",
-  "trayNotes": "ملاحظات في الانتظار: {count}",
   "trayOldestDecision": "أقدم قرار",
   "trayOldestNote": "أقدم ملاحظة",
   "trayOpen": "فتح Infinitary",

@@ -1,6 +1,4 @@
 {
-  "trayDecisions": "待处理的决定：{count}",
-  "trayNotes": "待查看的便笺：{count}",
   "trayOldestDecision": "最早的决定",
   "trayOldestNote": "最早的便笺",
   "trayOpen": "打开 Infinitary",

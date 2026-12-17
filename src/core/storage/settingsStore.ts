@@ -83,6 +83,7 @@ import {
   personalPanelsSchema,
   splitSize,
   themeSchema,
+  waitingIndicatorSchema,
 } from "@shared/preferences";
 import {
   type PiModelRefView,
@@ -640,6 +641,7 @@ export class SettingsStore {
       }
       this.set("wash-default-forty-v1", true);
     }
+    const indicator = waitingIndicatorSchema.safeParse(this.get("waiting-indicator"));
     const maximize = cardMaximizeRowSchema.safeParse(this.get("card-maximize"));
     const language = languageRowSchema.safeParse(this.get("language"));
     const fonts = fontsRowSchema.safeParse(this.get("fonts"));
@@ -655,6 +657,7 @@ export class SettingsStore {
       ...DEFAULT_APPEARANCE,
       ...appearance,
       ...(size === undefined ? {} : { size }),
+      ...(indicator.success ? { waitingIndicator: indicator.data } : {}),
       ...(maximize.success
         ? { keepCardsMaximized: maximize.data.keep, cardsMaximized: maximize.data.maximized }
         : {}),
@@ -704,7 +707,8 @@ export class SettingsStore {
    * and the look keeps `showCrewModelNames` false for Off and true for every
    * other choice, which an older build reads (`crewLabelsOf`), as the list view is
    * `card-view`, and side-by-side views are `side-by-side-views`, kept only
-   * while off. A look saved paused, by this
+   * while off. The waiting indicator switch and width share the separate
+   * `waiting-indicator` row, kept when a look omits them. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own
    * styles and color themes are never saved here: they are the one list every
@@ -742,6 +746,7 @@ export class SettingsStore {
       crewLabels: _crewLabels,
       cardView,
       sideBySideViews,
+      waitingIndicator,
       usageWrapped,
       usageWrappedOpened,
       size: chosenSize,
@@ -776,6 +781,8 @@ export class SettingsStore {
     else this.remove("crew-labels");
     if (cardView === "list") this.set("card-view", "list");
     else this.remove("card-view");
+    // Keep the new choice out of the strict appearance row read by earlier releases.
+    if (waitingIndicator) this.set("waiting-indicator", waitingIndicator);
     if (sideBySideViews === false) this.set("side-by-side-views", false);
     else this.remove("side-by-side-views");
     if (colorTheme === undefined) this.remove("color-theme");

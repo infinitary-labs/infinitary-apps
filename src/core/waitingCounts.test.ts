@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { waitingCountsOf, waitingTitle } from "./waitingCounts";
+import { waitingCountsOf } from "./waitingCounts";
 
 // The notch design counts approvals with decisions but shows app requests as a separate dot.
 type Waiting = Parameters<typeof waitingCountsOf>[0][number];
@@ -50,11 +50,5 @@ describe("waitingCountsOf", () => {
 
   it("counts nothing for an empty stack", () => {
     expect(waitingCountsOf([])).toEqual({ decisions: 0, notes: 0, attention: 0 });
-  });
-});
-
-describe("waitingTitle", () => {
-  it("writes decisions first and notes second", () => {
-    expect(waitingTitle({ decisions: 2, notes: 5, attention: 0 })).toBe("◆ 2  ✎ 5");
   });
 });

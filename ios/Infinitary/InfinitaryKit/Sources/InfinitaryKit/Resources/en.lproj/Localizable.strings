@@ -4512,6 +4512,9 @@
 "settingsAppearanceCrewLabelsShort" = "Short title";
 "settingsAppearanceCrewNotGrouped" = "Crew animation not grouped";
 "settingsAppearanceHeading" = "Appearance";
+"settingsAppearanceIndicator" = "Waiting indicator";
+"settingsAppearanceIndicatorDescription" = "Show decision and note counts at the top of each display when another app is in front.";
+"settingsAppearanceIndicatorWidth" = "Indicator width";
 "settingsAppearanceKeepMaximized" = "Keep cards maximized";
 "settingsAppearanceKeepMaximizedDescription" = "After you maximize a card, every card stays maximized until you restore one.";
 "settingsAppearanceOwnLook" = "Set on %2$@ only. %1$@ keeps its own.";
@@ -7403,8 +7406,6 @@
 "terminalStepNotRun" = "You typed something before Return, so nothing ran.";
 "terminalStepPress" = "Press Return to run it, or close this window to cancel.";
 "terminalStepVersion" = "At version %1$@, with nothing uncommitted.";
-"trayDecisions" = "Decisions waiting: %1$@";
-"trayNotes" = "Notes waiting: %1$@";
 "trayOldestDecision" = "Oldest decision";
 "trayOldestNote" = "Oldest note";
 "trayOpen" = "Open Infinitary";

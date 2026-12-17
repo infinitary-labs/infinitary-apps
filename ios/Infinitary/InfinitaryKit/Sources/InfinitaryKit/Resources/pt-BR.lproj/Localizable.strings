@@ -4512,6 +4512,9 @@
 "settingsAppearanceCrewLabelsShort" = "Título curto";
 "settingsAppearanceCrewNotGrouped" = "Animação da tripulação sem agrupar";
 "settingsAppearanceHeading" = "Aparência";
+"settingsAppearanceIndicator" = "Indicador de pendências";
+"settingsAppearanceIndicatorDescription" = "Mostra o número de decisões e notas no alto de cada tela quando outro app está em primeiro plano.";
+"settingsAppearanceIndicatorWidth" = "Largura do indicador";
 "settingsAppearanceKeepMaximized" = "Manter os cartões maximizados";
 "settingsAppearanceKeepMaximizedDescription" = "Depois que você maximiza um cartão, todos ficam maximizados até você restaurar um.";
 "settingsAppearanceOwnLook" = "Definido só em %2$@. %1$@ mantém o próprio.";
@@ -7403,8 +7406,6 @@
 "terminalStepNotRun" = "Você digitou algo antes de Return, então nada foi executado.";
 "terminalStepPress" = "Pressione Return para executar, ou feche esta janela para cancelar.";
 "terminalStepVersion" = "Na versão %1$@, sem nada por confirmar.";
-"trayDecisions" = "Decisões pendentes: %1$@";
-"trayNotes" = "Notas pendentes: %1$@";
 "trayOldestDecision" = "Decisão mais antiga";
 "trayOldestNote" = "Nota mais antiga";
 "trayOpen" = "Abrir o Infinitary";

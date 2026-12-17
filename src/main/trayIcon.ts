@@ -1,9 +1,6 @@
 /// <reference types="vite/client" />
 /// <reference types="electron-vite/node" />
-
-import { type WaitingCounts, waitingTitle } from "@core/waitingCounts";
 import { onLanguageChange } from "@shared/i18n/current";
-import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { app, Menu, nativeImage, Tray } from "electron";
 import trayIconPath from "./assets/trayIcon.png?asset";
@@ -38,29 +35,4 @@ export function showTrayIcon(open: () => void): void {
   onLanguageChange(worded);
   tray.on("click", open);
   shown = tray;
-}
-
-/** A text-only fallback when no floating panel is available, never a duplicate set of counts. */
-let waitingItem: Tray | null = null;
-
-export function showWaitingItem(counts: WaitingCounts, open: () => void): void {
-  if (counts.decisions + counts.notes + counts.attention === 0) {
-    waitingItem?.destroy();
-    waitingItem = null;
-    return;
-  }
-  if (!waitingItem) {
-    waitingItem = new Tray(nativeImage.createEmpty());
-    waitingItem.on("click", open);
-  }
-  waitingItem.setTitle(waitingTitle(counts));
-  waitingItem.setToolTip(
-    [
-      m.trayDecisions({ count: formatNumber(counts.decisions) }),
-      m.trayNotes({ count: formatNumber(counts.notes) }),
-      ...(counts.attention
-        ? [`${m.uiCardKindAttention()}: ${formatNumber(counts.attention)}`]
-        : []),
-    ].join("\n"),
-  );
 }

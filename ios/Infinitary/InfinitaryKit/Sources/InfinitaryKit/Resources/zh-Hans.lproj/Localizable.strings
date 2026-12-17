@@ -4512,6 +4512,9 @@
 "settingsAppearanceCrewLabelsShort" = "简短标题";
 "settingsAppearanceCrewNotGrouped" = "船员动画未分组";
 "settingsAppearanceHeading" = "外观";
+"settingsAppearanceIndicator" = "待处理事项指示器";
+"settingsAppearanceIndicatorDescription" = "当其他 App 位于前台时，在每个屏幕顶部显示决定和便笺的数量。";
+"settingsAppearanceIndicatorWidth" = "指示器宽度";
 "settingsAppearanceKeepMaximized" = "保持卡片最大化";
 "settingsAppearanceKeepMaximizedDescription" = "最大化一张卡片后，所有卡片都会保持最大化，直到你还原其中一张。";
 "settingsAppearanceOwnLook" = "仅在 %2$@ 上设置。%1$@ 保留自己的设置。";
@@ -7403,8 +7406,6 @@
 "terminalStepNotRun" = "你在按 Return 键之前输入了内容，所以什么都没有运行。";
 "terminalStepPress" = "按 Return 键运行，或关闭此窗口以取消。";
 "terminalStepVersion" = "位于版本 %1$@，没有未提交的改动。";
-"trayDecisions" = "待处理的决定：%1$@";
-"trayNotes" = "待查看的便笺：%1$@";
 "trayOldestDecision" = "最早的决定";
 "trayOldestNote" = "最早的便笺";
 "trayOpen" = "打开 Infinitary";

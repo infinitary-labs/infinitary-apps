@@ -5103,6 +5103,9 @@
     <string name="settingsAppearanceCrewLabelsShort">短いタイトル</string>
     <string name="settingsAppearanceCrewNotGrouped">乗組員のアニメーションをまとめないようにしました</string>
     <string name="settingsAppearanceHeading">外観</string>
+    <string name="settingsAppearanceIndicator">待機中の項目の表示</string>
+    <string name="settingsAppearanceIndicatorDescription">別のアプリが手前にあるとき、各画面の上部に判断とお知らせの件数を表示します。</string>
+    <string name="settingsAppearanceIndicatorWidth">インジケーターの幅</string>
     <string name="settingsAppearanceKeepMaximized">カードを最大化したままにする</string>
     <string name="settingsAppearanceKeepMaximizedDescription">カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。</string>
     <string name="settingsAppearanceOwnLook">%2$s だけの設定です。%1$s は独自の設定を保ちます。</string>
@@ -8186,8 +8189,6 @@
     <string name="terminalStepNotRun">Return キーの前に何か入力されたため、何も実行されませんでした。</string>
     <string name="terminalStepPress">実行するには Return キーを押してください。キャンセルするにはこのウインドウを閉じてください。</string>
     <string name="terminalStepVersion">バージョン %1$s、未コミットの変更はありません。</string>
-    <string name="trayDecisions">待機中の判断: %1$s</string>
-    <string name="trayNotes">待機中のお知らせ: %1$s</string>
     <string name="trayOldestDecision">最も古い判断</string>
     <string name="trayOldestNote">最も古いお知らせ</string>
     <string name="trayOpen">Infinitary を開く</string>

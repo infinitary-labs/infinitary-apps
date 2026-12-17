@@ -1574,6 +1574,7 @@ declare module "@infinitary/contracts" {
     | "usage-unit"
     | "voice-model"
     | "window-size"
+    | "waiting-indicator"
     | "window-wash";
 
   /**

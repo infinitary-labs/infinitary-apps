@@ -5299,6 +5299,9 @@
     <string name="settingsAppearanceCrewLabelsShort">Kurztitel</string>
     <string name="settingsAppearanceCrewNotGrouped">Crew-Animation nicht gruppiert</string>
     <string name="settingsAppearanceHeading">Erscheinungsbild</string>
+    <string name="settingsAppearanceIndicator">Warteanzeige</string>
+    <string name="settingsAppearanceIndicatorDescription">Zeigt oben auf jedem Bildschirm die Anzahl der Entscheidungen und Notizen, wenn eine andere App im Vordergrund ist.</string>
+    <string name="settingsAppearanceIndicatorWidth">Breite der Anzeige</string>
     <string name="settingsAppearanceKeepMaximized">Karten maximiert lassen</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.</string>
     <string name="settingsAppearanceOwnLook">Nur auf %2$s eingestellt. %1$s behält seine eigene Einstellung.</string>
@@ -8446,8 +8449,6 @@
     <string name="terminalStepNotRun">Du hast vor Return etwas eingegeben, also lief nichts.</string>
     <string name="terminalStepPress">Drücke Return, um ihn auszuführen, oder schließe dieses Fenster, um abzubrechen.</string>
     <string name="terminalStepVersion">Auf Version %1$s, ohne nicht übernommene Änderungen.</string>
-    <string name="trayDecisions">Entscheidungen offen: %1$s</string>
-    <string name="trayNotes">Notizen offen: %1$s</string>
     <string name="trayOldestDecision">Älteste Entscheidung</string>
     <string name="trayOldestNote">Älteste Notiz</string>
     <string name="trayOpen">Infinitary öffnen</string>

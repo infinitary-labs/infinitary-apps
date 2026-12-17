@@ -4512,6 +4512,9 @@
 "settingsAppearanceCrewLabelsShort" = "Kurztitel";
 "settingsAppearanceCrewNotGrouped" = "Crew-Animation nicht gruppiert";
 "settingsAppearanceHeading" = "Erscheinungsbild";
+"settingsAppearanceIndicator" = "Warteanzeige";
+"settingsAppearanceIndicatorDescription" = "Zeigt oben auf jedem Bildschirm die Anzahl der Entscheidungen und Notizen, wenn eine andere App im Vordergrund ist.";
+"settingsAppearanceIndicatorWidth" = "Breite der Anzeige";
 "settingsAppearanceKeepMaximized" = "Karten maximiert lassen";
 "settingsAppearanceKeepMaximizedDescription" = "Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.";
 "settingsAppearanceOwnLook" = "Nur auf %2$@ eingestellt. %1$@ behält seine eigene Einstellung.";
@@ -7403,8 +7406,6 @@
 "terminalStepNotRun" = "Du hast vor Return etwas eingegeben, also lief nichts.";
 "terminalStepPress" = "Drücke Return, um ihn auszuführen, oder schließe dieses Fenster, um abzubrechen.";
 "terminalStepVersion" = "Auf Version %1$@, ohne nicht übernommene Änderungen.";
-"trayDecisions" = "Entscheidungen offen: %1$@";
-"trayNotes" = "Notizen offen: %1$@";
 "trayOldestDecision" = "Älteste Entscheidung";
 "trayOldestNote" = "Älteste Notiz";
 "trayOpen" = "Infinitary öffnen";

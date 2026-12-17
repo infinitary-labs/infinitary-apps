@@ -1,6 +1,4 @@
 {
-  "trayDecisions": "Entscheidungen offen: {count}",
-  "trayNotes": "Notizen offen: {count}",
   "trayOldestDecision": "Älteste Entscheidung",
   "trayOldestNote": "Älteste Notiz",
   "trayOpen": "Infinitary öffnen",

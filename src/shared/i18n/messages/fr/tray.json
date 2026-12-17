@@ -1,6 +1,4 @@
 {
-  "trayDecisions": "Décisions en attente : {count}",
-  "trayNotes": "Notes en attente : {count}",
   "trayOldestDecision": "Décision la plus ancienne",
   "trayOldestNote": "Note la plus ancienne",
   "trayOpen": "Ouvrir Infinitary",

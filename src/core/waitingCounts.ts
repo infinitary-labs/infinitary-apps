@@ -29,9 +29,3 @@ export function waitingCountsOf(
   }
   return counts;
 }
-
-/** The menu bar item's title: decisions first, then notes, as symbols so it stays narrow. */
-export function waitingTitle({ decisions, notes, attention }: WaitingCounts): string {
-  if (!decisions && !notes && attention) return "●";
-  return `${attention ? "●  " : ""}◆ ${decisions}  ✎ ${notes}`;
-}

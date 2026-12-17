@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   appWindows,
   markMainWindow,
+  markNotchWindow,
   openMainWindows,
   pushWindows,
   startWindowsOver,
@@ -19,6 +20,18 @@ const window = (destroyed = false) =>
   ({ isDestroyed: () => destroyed }) as unknown as BrowserWindow;
 
 describe("the windows a person uses", () => {
+  // An indicator is not an app window: reloading the shell must leave the counts alone.
+  it("keeps the waiting indicator out of desktop broadcasts and reloads", () => {
+    const main = pageWindow();
+    const panel = pageWindow();
+    markNotchWindow(panel);
+    all.windows = [panel, main];
+    expect(appWindows()).toEqual([main]);
+    expect(pushWindows()).toEqual([main]);
+    startWindowsOver();
+    expect(panel.webContents.reload).not.toHaveBeenCalled();
+  });
+
   // The review of INF-5409: a second launch is answered, and a window brought forward or opened
   // again, only for a main window. A panel's hidden capture is a window of the app too, but no
   // person can use it, so with only a capture left the app has no window to show.

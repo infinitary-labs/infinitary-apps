@@ -5299,6 +5299,9 @@
     <string name="settingsAppearanceCrewLabelsShort">Short title</string>
     <string name="settingsAppearanceCrewNotGrouped">Crew animation not grouped</string>
     <string name="settingsAppearanceHeading">Appearance</string>
+    <string name="settingsAppearanceIndicator">Waiting indicator</string>
+    <string name="settingsAppearanceIndicatorDescription">Show decision and note counts at the top of each display when another app is in front.</string>
+    <string name="settingsAppearanceIndicatorWidth">Indicator width</string>
     <string name="settingsAppearanceKeepMaximized">Keep cards maximized</string>
     <string name="settingsAppearanceKeepMaximizedDescription">After you maximize a card, every card stays maximized until you restore one.</string>
     <string name="settingsAppearanceOwnLook">Set on %2$s only. %1$s keeps its own.</string>
@@ -8446,8 +8449,6 @@
     <string name="terminalStepNotRun">You typed something before Return, so nothing ran.</string>
     <string name="terminalStepPress">Press Return to run it, or close this window to cancel.</string>
     <string name="terminalStepVersion">At version %1$s, with nothing uncommitted.</string>
-    <string name="trayDecisions">Decisions waiting: %1$s</string>
-    <string name="trayNotes">Notes waiting: %1$s</string>
     <string name="trayOldestDecision">Oldest decision</string>
     <string name="trayOldestNote">Oldest note</string>
     <string name="trayOpen">Open Infinitary</string>

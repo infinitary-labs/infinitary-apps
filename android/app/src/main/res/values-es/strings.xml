@@ -5495,6 +5495,9 @@
     <string name="settingsAppearanceCrewLabelsShort">Título corto</string>
     <string name="settingsAppearanceCrewNotGrouped">Animación de la tripulación sin agrupar</string>
     <string name="settingsAppearanceHeading">Apariencia</string>
+    <string name="settingsAppearanceIndicator">Indicador de pendientes</string>
+    <string name="settingsAppearanceIndicatorDescription">Muestra el número de decisiones y notas en la parte superior de cada pantalla cuando otra app está en primer plano.</string>
+    <string name="settingsAppearanceIndicatorWidth">Ancho del indicador</string>
     <string name="settingsAppearanceKeepMaximized">Mantener las tarjetas maximizadas</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Después de maximizar una tarjeta, todas siguen maximizadas hasta que restaures una.</string>
     <string name="settingsAppearanceOwnLook">Solo se aplica en %2$s. %1$s conserva el suyo.</string>
@@ -8706,8 +8709,6 @@
     <string name="terminalStepNotRun">Escribiste algo antes de Return, así que no se ejecutó nada.</string>
     <string name="terminalStepPress">Pulsa Return para ejecutarlo, o cierra esta ventana para cancelar.</string>
     <string name="terminalStepVersion">En la versión %1$s, sin nada sin confirmar.</string>
-    <string name="trayDecisions">Decisiones pendientes: %1$s</string>
-    <string name="trayNotes">Notas pendientes: %1$s</string>
     <string name="trayOldestDecision">Decisión más antigua</string>
     <string name="trayOldestNote">Nota más antigua</string>
     <string name="trayOpen">Abrir Infinitary</string>

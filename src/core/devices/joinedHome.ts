@@ -24,6 +24,7 @@ import {
   panelProjectsSchema,
   splitSize,
   themeSchema,
+  waitingIndicatorSchema,
 } from "@shared/preferences";
 import { z } from "zod";
 import { LOOPBACK_ADDRESS } from "../connection/addresses";
@@ -117,6 +118,11 @@ const smallerSizeFileSchema = z.strictObject({ version: z.literal(1), size: z.nu
  * `showCrewModelNames`, which an older version reads (`crewLabelsOf`).
  */
 const CREW_LABELS_FILE = "crew-labels.json";
+const WAITING_INDICATOR_FILE = "waiting-indicator.json";
+const indicatorFileSchema = z.strictObject({
+  version: z.literal(1),
+  indicator: waitingIndicatorSchema,
+});
 const crewLabelsFileSchema = z.strictObject({
   version: z.literal(1),
   labels: z.enum(["key", "short"]),
@@ -518,6 +524,7 @@ export class JoinedHome {
       rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
       rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
       rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
+      rmSync(join(this.dir, WAITING_INDICATOR_FILE), { force: true });
     }
     this.noteLeft(note, unfinished, deviceId);
   }
@@ -642,11 +649,13 @@ export class JoinedHome {
       const size = joinSize(saved.size, this.smallerSize());
       const crewLabels = this.crewLabels();
       const notGrouped = (saved.crewGrouping ?? "computer") === "computer" && this.notGrouped();
+      const waitingIndicator = this.waitingIndicator();
       const appearance = {
         ...saved,
         ...(size === undefined ? {} : { size }),
         ...(crewLabels === null ? {} : { crewLabels }),
         ...(notGrouped ? { crewGrouping: "none" as const } : {}),
+        ...(waitingIndicator ? { waitingIndicator } : {}),
         ...(colorTheme === null ? {} : { colorTheme }),
         ...(ownColorThemes.length === 0 ? {} : { ownColorThemes }),
       };
@@ -662,6 +671,7 @@ export class JoinedHome {
       ownColorThemes,
       crewLabels: _crewLabels,
       crewGrouping,
+      waitingIndicator,
       size: chosenSize,
       ...rest
     } = look.appearance;
@@ -675,6 +685,9 @@ export class JoinedHome {
     };
     if (crewGrouping === "none") this.write(CREW_GROUPING_FILE, { version: 1, grouping: "none" });
     else rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
+    if (waitingIndicator)
+      this.write(WAITING_INDICATOR_FILE, { version: 1, indicator: waitingIndicator });
+    else rmSync(join(this.dir, WAITING_INDICATOR_FILE), { force: true });
     if (labels === "key" || labels === "short")
       this.write(CREW_LABELS_FILE, { version: 1, labels });
     else rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
@@ -757,6 +770,17 @@ export class JoinedHome {
     try {
       return smallerSizeFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).size;
     } catch {
+      return undefined;
+    }
+  }
+
+  private waitingIndicator(): Appearance["waitingIndicator"] {
+    const path = join(this.dir, WAITING_INDICATOR_FILE);
+    if (!existsSync(path)) return undefined;
+    try {
+      return indicatorFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).indicator;
+    } catch {
+      // A damaged optional choice must not cost this Mac its entire look.
       return undefined;
     }
   }

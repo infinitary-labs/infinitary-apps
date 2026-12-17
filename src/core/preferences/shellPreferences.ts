@@ -71,9 +71,7 @@ export class ShellPreferencesService {
   }
 
   /**
-   * Every write, for the core services that must follow one. The personal
-   * extension host is the only subscriber today; it is notified after the
-   * push, so a client that reacts to either sees the same value.
+   * Notify subscribers after the push so a client that reacts to either sees the same value.
    */
   subscribe(listener: (value: ShellPreferencesValue) => void): () => void {
     this.listeners.add(listener);

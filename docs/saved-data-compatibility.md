@@ -516,6 +516,13 @@ The appearance it hands a view carries `cardView` only for a view whose hello li
 Showing the views side by side on wide windows (`docs/renderer.md`, "Side-by-side views") is the `side-by-side-views` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows one view.
 The appearance it hands a view carries `sideBySideViews` only for a view whose hello lists the `side-by-side-views` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
+## The Mac waiting indicator
+
+The `waiting-indicator` settings row keeps the switch and the chosen width together, even when the indicator is off.
+Without a saved choice, the indicator is off at 100% width.
+A viewing Mac starts with its own indicator off, not the other computer's choice, and keeps it in `waiting-indicator.json` beside `appearance.json`.
+Older versions can still read the strict appearance row and file. A view receives `waitingIndicator` only when its hello lists `waiting-indicator` (`unreadLook`).
+
 ## Sizes below 100%
 
 Size's 80% and 90% (`docs/renderer.md`, "Whole-window size") live in the `smaller-size` settings row, written only while the size is below 100%, while the `appearance` row keeps 100%.

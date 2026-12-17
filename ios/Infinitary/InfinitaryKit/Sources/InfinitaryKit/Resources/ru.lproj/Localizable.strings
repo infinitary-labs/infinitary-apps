@@ -4512,6 +4512,9 @@
 "settingsAppearanceCrewLabelsShort" = "Краткое название";
 "settingsAppearanceCrewNotGrouped" = "Анимация экипажа без групп";
 "settingsAppearanceHeading" = "Оформление";
+"settingsAppearanceIndicator" = "Индикатор ожидания";
+"settingsAppearanceIndicatorDescription" = "Показывать число решений и заметок вверху каждого экрана, когда на переднем плане другое приложение.";
+"settingsAppearanceIndicatorWidth" = "Ширина индикатора";
 "settingsAppearanceKeepMaximized" = "Оставлять карточки развёрнутыми";
 "settingsAppearanceKeepMaximizedDescription" = "Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.";
 "settingsAppearanceOwnLook" = "Задано только для одного компьютера: %2$@. У компьютера %1$@ своё оформление.";
@@ -7403,8 +7406,6 @@
 "terminalStepNotRun" = "Вы ввели что-то перед Return, поэтому ничего не выполнено.";
 "terminalStepPress" = "Нажмите Return, чтобы выполнить, или закройте это окно, чтобы отменить.";
 "terminalStepVersion" = "На версии %1$@, незафиксированных правок нет.";
-"trayDecisions" = "Решений ждут: %1$@";
-"trayNotes" = "Заметок ждут: %1$@";
 "trayOldestDecision" = "Самое раннее решение";
 "trayOldestNote" = "Самая ранняя заметка";
 "trayOpen" = "Открыть Infinitary";

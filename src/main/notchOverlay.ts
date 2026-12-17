@@ -3,6 +3,7 @@ import { promisify } from "node:util";
 import { hostEnv } from "@core/hostEnv";
 import { type WaitingCounts, waitingCountsOf } from "@core/waitingCounts";
 import { onLanguageChange } from "@shared/i18n/current";
+import { DEFAULT_WAITING_INDICATOR } from "@shared/preferences";
 import { app, BrowserWindow, screen } from "electron";
 import {
   type Camera,
@@ -13,8 +14,8 @@ import {
 } from "./notchOverlayGeometry";
 import { notchOverlayPage } from "./notchOverlayPage";
 import { notchReadout } from "./notchReadout";
-import { showWaitingItem } from "./trayIcon";
 import { WaitingCards } from "./waitingCards";
+import type { PreferenceSource } from "./windowSize";
 import { markNotchWindow } from "./windows";
 
 // Electron's work area moves with the menu bar in full screen. AppKit's camera guides
@@ -46,7 +47,12 @@ async function cameraOn(id: number): Promise<Camera | undefined> {
   return undefined;
 }
 
-function createPanel(placement: OverlayPlacement, open: () => void, closed: () => void) {
+function createPanel(
+  placement: OverlayPlacement,
+  percent: number,
+  open: () => void,
+  closed: () => void,
+) {
   const { layout, row } = placement;
   const win = new BrowserWindow({
     ...row,
@@ -114,7 +120,9 @@ function createPanel(placement: OverlayPlacement, open: () => void, closed: () =
     closed();
   });
   void win
-    .loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(notchOverlayPage(layout))}`)
+    .loadURL(
+      `data:text/html;charset=utf-8,${encodeURIComponent(notchOverlayPage(layout, percent))}`,
+    )
     .then(
       () => {
         ready = true;
@@ -126,6 +134,7 @@ function createPanel(placement: OverlayPlacement, open: () => void, closed: () =
     );
   return {
     layout,
+    percent,
     move(next: Rect) {
       if (!win.isDestroyed()) win.setBounds({ ...next, height: next.height + DETAIL_HEIGHT });
     },
@@ -140,7 +149,12 @@ function createPanel(placement: OverlayPlacement, open: () => void, closed: () =
 }
 
 /** All screens read the same stack, but hover and visibility belong to each screen's panel. */
-export function startNotchOverlay(open: () => void): WaitingCards {
+export function startNotchOverlay(
+  open: () => void,
+  preferences: Pick<PreferenceSource, "get" | "subscribe">,
+): WaitingCards {
+  let choice = preferences.get().appearance.waitingIndicator ?? DEFAULT_WAITING_INDICATOR;
+  let camera: Camera | undefined;
   const empty = waitingCountsOf([]);
   let counts = empty;
   const panels = new Map<number, ReturnType<typeof createPanel>>();
@@ -150,15 +164,13 @@ export function startNotchOverlay(open: () => void): WaitingCards {
   function draw(): void {
     if (!placements) return;
     const current = BrowserWindow.getFocusedWindow() ? empty : counts;
-    showWaitingItem(placements.size ? empty : current, open);
     for (const [id, placement] of placements) {
       let panel = panels.get(id);
       if (!panel && current.decisions + current.notes + current.attention) {
-        panel = createPanel(placement, open, () => {
+        panel = createPanel(placement, choice.width, open, () => {
           if (panels.get(id) !== panel) return;
           placements?.delete(id);
           panels.delete(id);
-          draw();
         });
         panels.set(id, panel);
       }
@@ -166,16 +178,15 @@ export function startNotchOverlay(open: () => void): WaitingCards {
     }
   }
 
-  async function place(): Promise<void> {
-    const reading = ++revision;
-    const displays = screen.getAllDisplays();
-    const builtIn = displays.find((display) => display.internal);
-    const camera = builtIn ? await cameraOn(builtIn.id) : undefined;
-    if (reading !== revision) return;
-    placements = overlayPlacements(displays, camera);
+  function arrange(): void {
+    placements = overlayPlacements(
+      choice.enabled ? screen.getAllDisplays() : [],
+      camera,
+      choice.width,
+    );
     for (const [id, panel] of panels) {
       const next = placements.get(id);
-      if (next?.layout === panel.layout) panel.move(next.row);
+      if (next?.layout === panel.layout && panel.percent === choice.width) panel.move(next.row);
       else {
         panels.delete(id);
         panel.destroy();
@@ -184,6 +195,22 @@ export function startNotchOverlay(open: () => void): WaitingCards {
     draw();
   }
 
+  async function place(): Promise<void> {
+    const reading = ++revision;
+    const builtIn = choice.enabled && screen.getAllDisplays().find((display) => display.internal);
+    const guides = builtIn ? await cameraOn(builtIn.id) : undefined;
+    if (reading !== revision) return;
+    camera = guides;
+    arrange();
+  }
+
+  preferences.subscribe(({ appearance }) => {
+    const was = choice;
+    choice = appearance.waitingIndicator ?? DEFAULT_WAITING_INDICATOR;
+    if (was.enabled !== choice.enabled) void place();
+    // The slider changes only the width of the counts. Never run the system interpreter per step.
+    else if (choice.enabled && was.width !== choice.width) arrange();
+  });
   app.on("browser-window-focus", draw);
   app.on("browser-window-blur", draw);
   onLanguageChange(draw);

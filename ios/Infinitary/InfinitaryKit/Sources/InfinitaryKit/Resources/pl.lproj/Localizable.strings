@@ -4512,6 +4512,9 @@
 "settingsAppearanceCrewLabelsShort" = "Krótki tytuł";
 "settingsAppearanceCrewNotGrouped" = "Animacja załogi bez grupowania";
 "settingsAppearanceHeading" = "Wygląd";
+"settingsAppearanceIndicator" = "Wskaźnik oczekujących kart";
+"settingsAppearanceIndicatorDescription" = "Wyświetlaj liczbę decyzji i notatek u góry każdego ekranu, gdy na pierwszym planie jest inna aplikacja.";
+"settingsAppearanceIndicatorWidth" = "Szerokość wskaźnika";
 "settingsAppearanceKeepMaximized" = "Utrzymuj karty zmaksymalizowane";
 "settingsAppearanceKeepMaximizedDescription" = "Po zmaksymalizowaniu karty każda karta pozostaje zmaksymalizowana, dopóki którejś nie przywrócisz.";
 "settingsAppearanceOwnLook" = "Ustawione tylko dla jednego komputera: %2$@. Komputer %1$@ zachowuje własny wygląd.";
@@ -7403,8 +7406,6 @@
 "terminalStepNotRun" = "Przed naciśnięciem Return coś wpisano, więc niczego nie uruchomiono.";
 "terminalStepPress" = "Naciśnij Return, aby je uruchomić, albo zamknij to okno, aby anulować.";
 "terminalStepVersion" = "W wersji %1$@, bez zmian bez commita.";
-"trayDecisions" = "Decyzje czekają: %1$@";
-"trayNotes" = "Notatki czekają: %1$@";
 "trayOldestDecision" = "Najstarsza decyzja";
 "trayOldestNote" = "Najstarsza notatka";
 "trayOpen" = "Otwórz Infinitary";

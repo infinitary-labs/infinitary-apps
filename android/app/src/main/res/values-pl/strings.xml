@@ -5691,6 +5691,9 @@
     <string name="settingsAppearanceCrewLabelsShort">Krótki tytuł</string>
     <string name="settingsAppearanceCrewNotGrouped">Animacja załogi bez grupowania</string>
     <string name="settingsAppearanceHeading">Wygląd</string>
+    <string name="settingsAppearanceIndicator">Wskaźnik oczekujących kart</string>
+    <string name="settingsAppearanceIndicatorDescription">Wyświetlaj liczbę decyzji i notatek u góry każdego ekranu, gdy na pierwszym planie jest inna aplikacja.</string>
+    <string name="settingsAppearanceIndicatorWidth">Szerokość wskaźnika</string>
     <string name="settingsAppearanceKeepMaximized">Utrzymuj karty zmaksymalizowane</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Po zmaksymalizowaniu karty każda karta pozostaje zmaksymalizowana, dopóki którejś nie przywrócisz.</string>
     <string name="settingsAppearanceOwnLook">Ustawione tylko dla jednego komputera: %2$s. Komputer %1$s zachowuje własny wygląd.</string>
@@ -8966,8 +8969,6 @@
     <string name="terminalStepNotRun">Przed naciśnięciem Return coś wpisano, więc niczego nie uruchomiono.</string>
     <string name="terminalStepPress">Naciśnij Return, aby je uruchomić, albo zamknij to okno, aby anulować.</string>
     <string name="terminalStepVersion">W wersji %1$s, bez zmian bez commita.</string>
-    <string name="trayDecisions">Decyzje czekają: %1$s</string>
-    <string name="trayNotes">Notatki czekają: %1$s</string>
     <string name="trayOldestDecision">Najstarsza decyzja</string>
     <string name="trayOldestNote">Najstarsza notatka</string>
     <string name="trayOpen">Otwórz Infinitary</string>

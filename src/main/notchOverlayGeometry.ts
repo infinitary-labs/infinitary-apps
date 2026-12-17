@@ -1,5 +1,10 @@
 export const NOTCH_WIDTH = 200;
 export const WING_WIDTH = 64;
+
+/** Scale only the controls. AppKit's physical cutout and the hit areas beside it stay distinct. */
+export function wingWidth(percent: number): number {
+  return Math.round((WING_WIDTH * percent) / 100);
+}
 export const DETAIL_HEIGHT = 34;
 
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -9,22 +14,18 @@ export type Camera = { left: number; right: number; top: number };
 export function notchOverlayBounds(
   display: { bounds: Rect; workArea: Rect },
   camera?: Camera,
+  percent = 100,
 ): Rect | null {
+  const side = wingWidth(percent);
   const { bounds, workArea } = display;
   // Without AppKit's guides, use the built-in screen's tall menu bar and a conservative gap.
   const height = camera?.top ?? workArea.y - bounds.y;
   const left = camera?.left ?? Math.round((bounds.width - NOTCH_WIDTH) / 2);
   const right = camera?.right ?? bounds.width - left - NOTCH_WIDTH;
   const width = bounds.width - left - right;
-  if (
-    (!camera && height < 32) ||
-    height <= 0 ||
-    left < WING_WIDTH ||
-    right < WING_WIDTH ||
-    width <= 0
-  )
+  if ((!camera && height < 32) || height <= 0 || left < side || right < side || width <= 0)
     return null;
-  return { x: bounds.x + left - WING_WIDTH, y: bounds.y, width: width + 2 * WING_WIDTH, height };
+  return { x: bounds.x + left - side, y: bounds.y, width: width + 2 * side, height };
 }
 
 export const MONITOR_WIDTH = 288;
@@ -35,19 +36,21 @@ export type OverlayPlacement = { layout: "notch" | "monitor"; row: Rect };
 export function overlayPlacements(
   displays: readonly { id: number; internal: boolean; bounds: Rect; workArea: Rect }[],
   camera?: Camera,
+  percent = 100,
 ): Map<number, OverlayPlacement> {
+  const monitorWidth = Math.round((MONITOR_WIDTH * percent) / 100);
   const placements = new Map<number, OverlayPlacement>();
   for (const display of displays) {
     const { id, bounds } = display;
-    const row = display.internal ? notchOverlayBounds(display, camera) : null;
+    const row = display.internal ? notchOverlayBounds(display, camera, percent) : null;
     if (row) placements.set(id, { layout: "notch", row });
     else
       placements.set(id, {
         layout: "monitor",
         row: {
-          x: bounds.x + Math.round((bounds.width - MONITOR_WIDTH) / 2),
+          x: bounds.x + Math.round((bounds.width - monitorWidth) / 2),
           y: bounds.y + 6,
-          width: MONITOR_WIDTH,
+          width: monitorWidth,
           height: MONITOR_HEIGHT,
         },
       });

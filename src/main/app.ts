@@ -106,6 +106,7 @@ import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
 import { WorkLocalYes } from "./localYesWork";
 import { openMainWindow } from "./mainWindow";
+import { showNotchOverlay } from "./notchOverlay";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { choosePresenceReading, presenceWatch } from "./presence";
 import { followSecondLaunches, watchRefusedLaunch } from "./refusedLaunch";
@@ -938,7 +939,16 @@ export async function startApp(
         setAsideProcessPath: join(mainDir, "setAsideProcess.js"),
         ...(desktop.closeToIcon ? { openWindow: () => reopen() } : {}),
         ...(hostPlatform() === "darwin"
-          ? { showWaiting: (counts) => showWaitingItem(counts, () => reopen()) }
+          ? {
+              showWaiting: (counts) => {
+                // An isolated run's journeys take the app's first window as the page, so the
+                // overlay's own window stays out unless the run asks for it.
+                const overlayWanted =
+                  !isolatedUserDataDir || settingFrom(process.env, "NOTCH_OVERLAY") === "1";
+                if (!overlayWanted || !showNotchOverlay(counts, () => reopen()))
+                  showWaitingItem(counts, () => reopen());
+              },
+            }
           : {}),
       });
       // Voice models live in the data folder, which the window beside a run reads too.

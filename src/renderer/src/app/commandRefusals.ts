@@ -116,6 +116,8 @@ export type WindowFacts = {
   threadJump?: boolean;
   /** The shown card draws its sound strip: the captain pressed one of its clips' Listen. */
   soundStrip?: boolean;
+  spokenSpeaking?: boolean;
+  spokenReplay?: boolean;
   /** The shown task record offers Move to a computer. */
   taskMove?: boolean;
   /** The shown task record's Model value opens its model menu. */
@@ -552,6 +554,8 @@ const REFUSALS: Readonly<
       : revertible(s.lastTurn, Date.now())
         ? null
         : m.refuseNoMessageToRevert(),
+  "spoken.stop": (_s, facts) => (facts.spokenSpeaking ? null : m.refuseSpokenNotPlaying()),
+  "spoken.replay": (_s, facts) => (facts.spokenReplay ? null : m.refuseSpokenNoReplay()),
   "settings.runbooks": () => null,
   "runbooks.open-folder": (s) =>
     isView(s.thisMac) ? m.refuseRunbooksFolderOn({ computer: s.thisMac.name }) : null,

@@ -1406,6 +1406,10 @@ public enum PhoneMessages {
     public static func `commandSizeLarger`() -> String { PhoneWords.format("commandSizeLarger", []) }
     public static func `commandSizeReset`() -> String { PhoneWords.format("commandSizeReset", []) }
     public static func `commandSizeSmaller`() -> String { PhoneWords.format("commandSizeSmaller", []) }
+    public static func `commandSpokenReplay`() -> String { PhoneWords.format("commandSpokenReplay", []) }
+    public static func `commandSpokenReplayWords`() -> String { PhoneWords.format("commandSpokenReplayWords", []) }
+    public static func `commandSpokenStop`() -> String { PhoneWords.format("commandSpokenStop", []) }
+    public static func `commandSpokenStopWords`() -> String { PhoneWords.format("commandSpokenStopWords", []) }
     public static func `commandTaskCloseDone`() -> String { PhoneWords.format("commandTaskCloseDone", []) }
     public static func `commandTaskCloseDoneWords`() -> String { PhoneWords.format("commandTaskCloseDoneWords", []) }
     public static func `commandTaskEditTags`() -> String { PhoneWords.format("commandTaskEditTags", []) }
@@ -4328,6 +4332,8 @@ public enum PhoneMessages {
     public static func `refuseShowAStartedTaskThatCanSwitchModel`() -> String { PhoneWords.format("refuseShowAStartedTaskThatCanSwitchModel", []) }
     public static func `refuseShowAStartedTasksRecordFirst`() -> String { PhoneWords.format("refuseShowAStartedTasksRecordFirst", []) }
     public static func `refuseShowATaggableTasksRecordFirst`() -> String { PhoneWords.format("refuseShowATaggableTasksRecordFirst", []) }
+    public static func `refuseSpokenNoReplay`() -> String { PhoneWords.format("refuseSpokenNoReplay", []) }
+    public static func `refuseSpokenNotPlaying`() -> String { PhoneWords.format("refuseSpokenNotPlaying", []) }
     public static func `refuseTabIsOnComputer`(`computer`: String, `tab`: String) -> String { PhoneWords.format("refuseTabIsOnComputer", [`computer`, `tab`]) }
     public static func `refuseThatTabIsAlreadyShown`() -> String { PhoneWords.format("refuseThatTabIsAlreadyShown", []) }
     public static func `refuseThereIsNoOtherTabToGo`() -> String { PhoneWords.format("refuseThereIsNoOtherTabToGo", []) }
@@ -5529,6 +5535,8 @@ public enum PhoneMessages {
     public static func `settingsGeneralResetting`() -> String { PhoneWords.format("settingsGeneralResetting", []) }
     public static func `settingsGeneralShowInDock`() -> String { PhoneWords.format("settingsGeneralShowInDock", []) }
     public static func `settingsGeneralShowInDockDescription`() -> String { PhoneWords.format("settingsGeneralShowInDockDescription", []) }
+    public static func `settingsGeneralSpokenReplies`() -> String { PhoneWords.format("settingsGeneralSpokenReplies", []) }
+    public static func `settingsGeneralSpokenRepliesDescription`() -> String { PhoneWords.format("settingsGeneralSpokenRepliesDescription", []) }
     public static func `settingsGeneralStartAtLogin`() -> String { PhoneWords.format("settingsGeneralStartAtLogin", []) }
     public static func `settingsGeneralStartAtLoginDescription`() -> String { PhoneWords.format("settingsGeneralStartAtLoginDescription", []) }
     public static func `settingsGeneralTasksPurged`(`count`: Int) -> String { PhoneWords.format("settingsGeneralTasksPurged", [`count`]) }
@@ -7239,6 +7247,10 @@ public enum PhoneMessages {
     public static func `shellSettingSearchGroup`() -> String { PhoneWords.format("shellSettingSearchGroup", []) }
     public static func `shellSettingSearchHint`() -> String { PhoneWords.format("shellSettingSearchHint", []) }
     public static func `shellSettingSearchLabel`() -> String { PhoneWords.format("shellSettingSearchLabel", []) }
+    public static func `shellSpokenRepliesFailed`() -> String { PhoneWords.format("shellSpokenRepliesFailed", []) }
+    public static func `shellSpokenRepliesReplay`() -> String { PhoneWords.format("shellSpokenRepliesReplay", []) }
+    public static func `shellSpokenRepliesStop`() -> String { PhoneWords.format("shellSpokenRepliesStop", []) }
+    public static func `shellSpokenRepliesUnavailable`() -> String { PhoneWords.format("shellSpokenRepliesUnavailable", []) }
     public static func `shellTopBarBack`() -> String { PhoneWords.format("shellTopBarBack", []) }
     public static func `shellTopBarCloseWindow`() -> String { PhoneWords.format("shellTopBarCloseWindow", []) }
     public static func `shellTopBarMaximize`() -> String { PhoneWords.format("shellTopBarMaximize", []) }
@@ -9185,6 +9197,10 @@ extension PhoneWords {
         "commandSizeLarger": [],
         "commandSizeReset": [],
         "commandSizeSmaller": [],
+        "commandSpokenReplay": [],
+        "commandSpokenReplayWords": [],
+        "commandSpokenStop": [],
+        "commandSpokenStopWords": [],
         "commandTaskCloseDone": [],
         "commandTaskCloseDoneWords": [],
         "commandTaskEditTags": [],
@@ -12107,6 +12123,8 @@ extension PhoneWords {
         "refuseShowAStartedTaskThatCanSwitchModel": [],
         "refuseShowAStartedTasksRecordFirst": [],
         "refuseShowATaggableTasksRecordFirst": [],
+        "refuseSpokenNoReplay": [],
+        "refuseSpokenNotPlaying": [],
         "refuseTabIsOnComputer": ["computer", "tab"],
         "refuseThatTabIsAlreadyShown": [],
         "refuseThereIsNoOtherTabToGo": [],
@@ -13308,6 +13326,8 @@ extension PhoneWords {
         "settingsGeneralResetting": [],
         "settingsGeneralShowInDock": [],
         "settingsGeneralShowInDockDescription": [],
+        "settingsGeneralSpokenReplies": [],
+        "settingsGeneralSpokenRepliesDescription": [],
         "settingsGeneralStartAtLogin": [],
         "settingsGeneralStartAtLoginDescription": [],
         "settingsGeneralTasksPurged": ["count"],
@@ -15018,6 +15038,10 @@ extension PhoneWords {
         "shellSettingSearchGroup": [],
         "shellSettingSearchHint": [],
         "shellSettingSearchLabel": [],
+        "shellSpokenRepliesFailed": [],
+        "shellSpokenRepliesReplay": [],
+        "shellSpokenRepliesStop": [],
+        "shellSpokenRepliesUnavailable": [],
         "shellTopBarBack": [],
         "shellTopBarCloseWindow": [],
         "shellTopBarMaximize": [],

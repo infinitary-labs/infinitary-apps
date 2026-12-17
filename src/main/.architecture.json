@@ -30,7 +30,7 @@
     {
       "name": "voice",
       "path": "src/main/voice",
-      "about": "Speech to text in its own process, and the voice model"
+      "about": "Speech to text and local spoken replies in cancellable processes"
     },
     {
       "name": "reset",
@@ -81,7 +81,7 @@
     {
       "from": "ipc",
       "to": "voice",
-      "why": "asks for microphone access"
+      "why": "asks for microphone access and local spoken replies"
     },
     {
       "from": "ipc",
@@ -141,7 +141,7 @@
     {
       "from": "voice",
       "to": "the system",
-      "why": "listens through the microphone"
+      "why": "uses the microphone and the installed local speech voice"
     },
     {
       "from": "frames",

@@ -46,6 +46,8 @@ export function drawsPlace(place: SettingsPlace, facts: SettingSearchFacts): boo
       return home;
     case "dock":
       return home && facts.dock;
+    case "local-dock":
+      return facts.dock;
     case "command":
       return thisMac?.role === "home" && thisMac.byCommand === true && !thisMac.command;
     case "resets":

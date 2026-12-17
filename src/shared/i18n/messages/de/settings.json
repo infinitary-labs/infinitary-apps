@@ -1029,6 +1029,8 @@
   "settingsGeneralResetting": "Wird zurückgesetzt …",
   "settingsGeneralShowInDock": "Im Dock anzeigen",
   "settingsGeneralShowInDockDescription": "Aus blendet das Dock-Symbol aus, das Fenster bleibt.",
+  "settingsGeneralSpokenReplies": "Gesprochene Antworten",
+  "settingsGeneralSpokenRepliesDescription": "Antworten auf diesem Mac mit Jamie (Premium) hören. Text und Karten bleiben verfügbar.",
   "settingsGeneralStartAtLogin": "Bei Anmeldung starten",
   "settingsGeneralStartAtLoginDescription": "Infinitary öffnen, wenn du dich anmeldest.",
   "settingsGeneralTasksPurged": {

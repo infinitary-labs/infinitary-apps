@@ -42,6 +42,7 @@ export const talkChannels = {
         z.string().min(1).max(CONVERSE_TEXT_MAX_CHARS),
         z.object({
           text: z.string().min(0).max(CONVERSE_TEXT_MAX_CHARS).optional(),
+          spokenInputId: z.string().min(1).max(128).optional(),
           files: pastedFilesSchema.optional(),
           attachedFiles: messageFilesSchema.optional(),
           images: z

@@ -1334,6 +1334,10 @@
 "commandSizeLarger" = "Agrandar todo";
 "commandSizeReset" = "Volver al tamaño habitual";
 "commandSizeSmaller" = "Achicar todo";
+"commandSpokenReplay" = "Repetir respuesta";
+"commandSpokenReplayWords" = "Repetir respuesta";
+"commandSpokenStop" = "Dejar de hablar";
+"commandSpokenStopWords" = "Dejar de hablar";
 "commandTaskCloseDone" = "Cerrar la tarea como hecha";
 "commandTaskCloseDoneWords" = "hecho, terminar, terminada, completar, cerrar, registro, tarea";
 "commandTaskEditTags" = "Editar las etiquetas de la tarea";
@@ -4141,6 +4145,8 @@
 "refuseShowAStartedTaskThatCanSwitchModel" = "Primero muestra la Info de una tarea iniciada que pueda cambiar de modelo";
 "refuseShowAStartedTasksRecordFirst" = "Primero muestra el registro de una tarea iniciada";
 "refuseShowATaggableTasksRecordFirst" = "Primero muestra el registro de una tarea cuyo proyecto tenga etiquetas";
+"refuseSpokenNoReplay" = "No hay respuesta para repetir";
+"refuseSpokenNotPlaying" = "No se está reproduciendo ninguna respuesta";
 "refuseTabIsOnComputer" = "%2$@ está en %1$@";
 "refuseThatTabIsAlreadyShown" = "Esa pestaña ya se muestra";
 "refuseThereIsNoOtherTabToGo" = "No hay otra pestaña a la que ir";
@@ -5311,6 +5317,8 @@
 "settingsGeneralResetting" = "Restableciendo…";
 "settingsGeneralShowInDock" = "Mostrar en el Dock";
 "settingsGeneralShowInDockDescription" = "Desactivado oculta el icono del Dock y la ventana sigue abierta.";
+"settingsGeneralSpokenReplies" = "Respuestas habladas";
+"settingsGeneralSpokenRepliesDescription" = "Escucha las respuestas en este Mac con Jamie (Premium). El texto y las tarjetas siguen disponibles.";
 "settingsGeneralStartAtLogin" = "Abrir al iniciar sesión";
 "settingsGeneralStartAtLoginDescription" = "Abre Infinitary cuando inicias sesión.";
 "settingsGeneralYourPanels" = "Tus paneles";
@@ -6984,6 +6992,10 @@
 "shellSettingSearchGroup" = "Configuración";
 "shellSettingSearchHint" = "Las flechas eligen · Enter abre · Escape vuelve";
 "shellSettingSearchLabel" = "Buscar en Configuración";
+"shellSpokenRepliesFailed" = "No se pudo reproducir la voz. Puedes leer la respuesta.";
+"shellSpokenRepliesReplay" = "Repetir respuesta";
+"shellSpokenRepliesStop" = "Dejar de hablar";
+"shellSpokenRepliesUnavailable" = "La voz no está disponible. Puedes leer la respuesta.";
 "shellTopBarBack" = "Atrás";
 "shellTopBarCloseWindow" = "Cerrar la ventana";
 "shellTopBarMaximize" = "Maximizar";

@@ -18,11 +18,20 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { cardReadyForCommands } from "../app/cardStage";
+import { available } from "../app/focusRecovery";
 import { usePanelKeys } from "../app/keyHints";
+import { panelCardEntryId, shownEntry } from "../app/stack";
 import { useShellStore } from "../app/store";
 import type { PanelCardBodyProps, PanelSource } from "../plugins/contributions";
 import { FrameMount, PANEL_UNRESPONSIVE_LINE } from "../plugins/frames/FrameMount";
-import { focusFrame } from "../plugins/frames/frameFocus";
+import { windowGesture } from "../plugins/frames/frameActivation";
+import {
+  focusFrame,
+  GESTURE_FOCUS_FRAMES,
+  whenFrameHoldsFocus,
+} from "../plugins/frames/frameFocus";
+import { describeFocus, noteFrameLink, openFrameLink } from "../plugins/frames/frameLink";
 import { framePanelActions } from "../plugins/panelActions";
 import { onPanelAsk, onPanelFocus } from "../plugins/panelCards";
 import { usePanelView } from "../plugins/panelPoint";
@@ -30,7 +39,7 @@ import { panelRail } from "../plugins/panelRail";
 import { viewPanelChanges } from "../plugins/panelSettings";
 import { FRAME_PANEL_MAX_AUTO_HEIGHT } from "../plugins/Rail";
 import { usePanelCollapsed } from "../plugins/railStore";
-import { showPanelFile } from "./PanelFileViewer";
+import { showPanelFile, showTaskAttachment } from "./PanelFileViewer";
 import { PanelStatusMark } from "./PanelStatusMark";
 import { panelBodies } from "./panelBodies";
 import { PanelStoppedLine } from "./panelBoundary";
@@ -173,6 +182,30 @@ function useFrameOf(holder: React.RefObject<HTMLDivElement | null>) {
   return useMemo(() => () => holder.current?.querySelector("iframe") ?? null, [holder]);
 }
 
+function openPanelLink(
+  href: string,
+  frame: () => HTMLIFrameElement | null,
+  shown: () => boolean = () => true,
+): void {
+  const origin = frame();
+  // Focus can arrive after the link message; a replacement frame cannot supply it.
+  const current = () =>
+    origin && frame() === origin && available(origin) && shown() ? origin : null;
+  openFrameLink(href, {
+    admitted: () => current() !== null,
+    whenFocused: (then, otherwise) => {
+      if (!windowGesture()) {
+        // i18n-exempt: not shown (a console line)
+        noteFrameLink(href, "not opened, the window had no user gesture");
+        return;
+      }
+      whenFrameHoldsFocus(current, then, GESTURE_FOCUS_FRAMES, otherwise);
+    },
+    focusedOn: () => describeFocus(document.activeElement),
+    open: (address) => window.infinitary.app.openExternal(address),
+  });
+}
+
 function serverCall(id: string, draft: boolean) {
   return async (action: string, input: unknown): Promise<unknown> => {
     const { plugins } = window.infinitary;
@@ -225,6 +258,9 @@ function usePage(
       // a draft is never pressed.
       ...(server && personal && !draft
         ? { showFile: (fileId: string) => showPanelFile(id, fileId, frame()) }
+        : {}),
+      ...(personal && !draft
+        ? { openAttachment: (fileId: string) => showTaskAttachment(fileId, frame()) }
         : {}),
       ...(own ? {} : { integrations: integrationsCall(id, draft) }),
       ...(onBody ? { onBody } : {}),
@@ -366,6 +402,9 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
           grant: grants.grant,
           actions: page.actions,
           onAction: (actionId, value) => page.onAction(actionId, value),
+          ...(source === "personal" && !draft
+            ? { onLink: (href: string) => openPanelLink(href, frame) }
+            : {}),
           store,
           state,
           onBorn: () => setBorn(true),
@@ -426,6 +465,7 @@ function FramedCard({
   const source = content.code.source;
   const grants = useGrants(content);
   const cardId = card.id;
+  const entryId = panelCardEntryId(id, cardId);
   const cardView = card.view;
   const moves = content.moves;
   const settings = useChanges(content).length > 0;
@@ -477,6 +517,17 @@ function FramedCard({
           grant: grants.grant,
           actions: page.actions,
           onAction: (actionId, value) => page.onAction(actionId, value),
+          ...(source === "personal" && !content.draft
+            ? {
+                onLink: (href: string) =>
+                  openPanelLink(href, frame, () => {
+                    const state = useShellStore.getState();
+                    return (
+                      shownEntry(state)?.id === entryId && cardReadyForCommands(state, entryId)
+                    );
+                  }),
+              }
+            : {}),
           store: { extensionId: id },
           state,
           onEscape,

@@ -1010,6 +1010,8 @@
   "settingsGeneralResetting": "Đang đặt lại…",
   "settingsGeneralShowInDock": "Hiện trên Dock",
   "settingsGeneralShowInDockDescription": "Tắt để ẩn biểu tượng trên Dock trong khi cửa sổ vẫn mở.",
+  "settingsGeneralSpokenReplies": "Câu trả lời bằng giọng nói",
+  "settingsGeneralSpokenRepliesDescription": "Nghe câu trả lời trên máy Mac này bằng Jamie (Premium). Văn bản và thẻ vẫn dùng được.",
   "settingsGeneralStartAtLogin": "Khởi chạy khi đăng nhập",
   "settingsGeneralStartAtLoginDescription": "Mở Infinitary khi bạn đăng nhập vào máy tính.",
   "settingsGeneralTasksPurged": {

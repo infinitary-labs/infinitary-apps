@@ -1029,6 +1029,8 @@
   "settingsGeneralResetting": "Resetting…",
   "settingsGeneralShowInDock": "Show in dock",
   "settingsGeneralShowInDockDescription": "Off hides the dock icon while the window stays.",
+  "settingsGeneralSpokenReplies": "Spoken replies",
+  "settingsGeneralSpokenRepliesDescription": "Hear replies on this Mac with Jamie (Premium). Text and cards stay available.",
   "settingsGeneralStartAtLogin": "Start at login",
   "settingsGeneralStartAtLoginDescription": "Launch Infinitary when you sign in.",
   "settingsGeneralTasksPurged": {

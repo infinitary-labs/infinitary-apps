@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "afebfe4d9750ce5e"
+    "b9d38bca46e3126c"
   "#appearance":
     "501de18110f14488"
   "#fonts":
@@ -105,6 +105,9 @@ Sur l’ordinateur où vit votre second, ils se trouvent sous **Sites connectés
 
 Vous pouvez retirer un panneau personnel ou ajouté depuis la liste sans réactiver les panneaux, même en mode sans échec.
 Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur dans **Réglages → Général**. Choisissez **Retirer** en regard du panneau, puis confirmez.
+
+- **Réponses vocales**: Écoutez les réponses sur ce Mac avec Jamie (Premium). Le texte et les cartes restent disponibles.
+  Elle est désactivée tant que vous ne l’activez pas.
 
 ## Apparence {#appearance}
 

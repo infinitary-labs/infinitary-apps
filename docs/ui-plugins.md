@@ -169,7 +169,7 @@ The host's `move` message presses a movement command's key where focus is in the
 A card's page is born HELD (FI3-871; `docs/renderer.md` "Held preparation"): its builder marks it, its scripts and animations wait for the host's `activate` (`FrameController.activate`, which only a card body calls), and a held page's `resize` carries `held`.
 A panel's page is never held; this too moved the hash.
 The bridge keeps the element that last had focus in its document and a text field's caret; the host's `focus` message, sent right after the host gave the frame focus back, puts focus back there, in a panel's frame as in a card's.
-The host counts a gesture that opens something over the window or in the browser, or moves the captain's focus (`image`, a task's `open`, a card body's `link`, `escape`), only from a frame that holds the window's focus (`whenFrameHoldsFocus`).
+The host counts a gesture that opens something over the window or in the browser, or moves the captain's focus (`image`, a task's `open`, `link` from a card body or a committed personal panel's rail or shown card, `escape`), only from a frame that holds the window's focus (`whenFrameHoldsFocus`).
 That moved the hash again.
 A document's MARKUP can be refreshed in place (FI3-1093): the host's `markup` message carries it anew (`FrameMountSpec.markup`, pushed after every `ready` and on every change), and the bridge rewrites only what differs - an attribute, a text, an element that is not the one in its place - so every node the refresh leaves alone is the same node afterwards.
 Only a card's fact strip asks for it (`CardFactsFrame`): the host rewrites its facts every minute while the checks' running time grows, and a new document under a press on its pull request link ended that press in another document, so no click came.
@@ -255,17 +255,26 @@ This word changes only the **Continue writing** hint, never focus, a command, a 
 A panel's pointing asks its frame to answer a ping before that card decides (`FrameController.heard`), so a `pressed` the frame's process sent late, just after the pointing, still counts.
 Where the pointer never crossed the page, a script may still take focus back in the task right after its frame lost it; for the activation's lifespan after focus left a frame for another, focus that lands back in it while no click or key of the captain's holds the page goes back to the frame the captain moved to (`giveFocusBack`).
 The window's own gates read the captain's gesture through `windowGesture`, which keeps counting a spent one for as long as it would have lasted, so a press that brings focus back from a frame still counts as the captain's.
+A native action requested by a frame instead uses `takeFrameGesture`: the frame must hold focus and the current gesture can be taken only once.
+A trusted pointer press on the window's page while a frame holds focus, Tab or Shift+Tab on the page, and the shell's own move into a frame void that frame entitlement; they do not erase the window's own `windowGesture`.
+Other page presses retain their native activation for the page's controls.
 When the window's own page takes focus off a frame without the captain's doing, as a page in a new process does the first time the window is focused, the shell gives it back, whether the page's focus then rests on the frame or on nothing (`guardFrameFocus`, `docs/keyboard.md` "Cards and frames").
 Focus the captain's own click had put there goes back through the frame's window, so the page still sees the captain click from that frame straight into another, and the guards above still hold.
 `tests/e2e/frame-focus.spec.ts` proves the rule for a card body and an added panel, also right after the captain's own click or key in a card, whether the captain goes from the card to the main message or straight to a panel's field, and that the captain's key and click and the shell's own move still work.
 
 ### A frame's links
 
-A link in a frame opens only through the host: the bridge turns a click or Enter on an `a[href]` into the one-way `link` message, and a card frame's host opens it in the browser (`openFrameLink` in `src/renderer/src/plugins/frames/frameLink.ts`).
+A link in a frame opens only through the host: the bridge turns a click or Enter on an `a[href]` into the one-way `link` message, and authorized mounts use the shared browser opener (`openFrameLink` in `src/renderer/src/plugins/frames/frameLink.ts`).
+A committed personal rail panel and its shown card use that opener only while the window has user activation and the same visible frame holds focus.
+The request opens the system browser of the desktop window that received the gesture, not a browser on the computer running the panel's background work.
+A draft, installed panel or built-in panel gains no link opener through this route.
+`tests/e2e/personal-panel-links.spec.ts` checks the personal rail and card at the desktop browser handoff.
 Every step that stops it leaves one quiet line on the console, `[infinitary] link <address>: <what happened>`.
 When the captain's own press on the shown card (or a past card or task record) hits an address the card gate (`isSafeCardHref`) or the main-process gate (`inf:app:open-external`) refuses, the card also shows a short notice in its attachment strip (`CardRefusedLink`) naming the refused address in mono with Copy and Dismiss, rather than failing silently to the console; an unadmitted or unfocused frame never raises that notice, and opening an allowed link or switching cards clears it.
+The personal panel's rail and card report refusals only to the console.
 The window says it heard the frame (`FrameController.receive`), or why it dropped the message first: outside the envelope, from a document the frame no longer shows, or after the frame was gone.
-A card frame's host then says why it did not open it - not an address a card may open (`isSafeCardHref`), its card not the one on screen, or its frame not holding the window's focus, naming what held it (`whenFrameHoldsFocus`) - or that it is opening it, and why the main process refused or the system could not.
+The shared opener then says why it did not open it - not an address a card may open (`isSafeCardHref`), its card not the one on screen, or its frame not holding the window's focus, naming what held it (`whenFrameHoldsFocus`) - or that it is opening it, and why the main process refused or the system could not.
+A personal panel also logs `not opened, the window had no user gesture` when it receives an otherwise admissible link without window activation.
 The main process says when `inf:app:open-external` refuses an address (answering `{ ok: false, refused: true }`) or the system fails to open it.
 An address longer than the frame's `link` message can carry stays words, including one the author already wrote as a link, so that press never becomes a message the window drops.
 A click that leaves no line at all never became a `link` message in its frame.
@@ -581,6 +590,7 @@ Hide or an Escape nothing in the card used hides it (the bridge's `escape`), F6 
 **What the frame realm gained.**
 A frame's action is now answered with its handler's plain data (`FrameController`; the bridge already resolved `inf.action` with the response's `result`, so its script and its hash are unchanged).
 Every panel mount declares only the actions its grants allow (`framePanelActions`, `plugins/panelActions.ts`): the three card actions, `card.keep` on a card's own page, `point.*` for one that reads `tasks.board`, `tasks.run` and `tasks.pin` for one the captain agreed may move the captain's tasks, `rail.*` on the panel's own page, `keys.clicked` on every page but a crewmate's draft (`docs/keyboard.md`, "The key reminder"), and for the captain's own panels `panel.body` on that page, `server.invoke` (its value at most a store value's size, 256 KiB) and `files.show` on every page but a draft's, which opens a file its server kept in the app's viewer on the captain's own click or key (`docs/personal-panels.md`, "Files a panel shows").
+A personal panel that declares `tasks.attachments` also gets `tasks.openAttachment` on each non-draft page; the host takes one fresh press from that frame before opening an offered file (`docs/personal-panels.md`).
 A page drawn for a crewmate's build is declared the same actions but `keys.clicked`, bound apart: its draft's rail copy and store slice, cards that reach no stack, and no click or key of the captain's.
 Its view state carries the presses of its header buttons, counted, with how the latest came, and F6's focus asks, counted, so the runtime hears only an ask made after the document was born, counted from `inf.birthState`, and the view, whether it is collapsed, the keys its commands have now, and a card's data, revision and kept place (`frameRealm/panelProps.ts`).
 
@@ -660,7 +670,7 @@ An app panel, one a runbook ships with the app, holds the grant its own manifest
 The Batches panel is the first: it names `project-batch-control` and `project-batch-answer` (`docs/forge.md`, "Batch controls").
 A panel with the grant gets `PanelProps.settings.change(action, value)` (`panelSettings.ts`), whose value is the line's own value, as the first mate's `app_change` takes it.
 A change counts only while the captain's click or key is in the page: the panel's frame holds the window's focus, the same gate as a task move.
-The gate reads the window's page first and, when the page never names the panel's frame, asks where Chromium itself keeps focus (`frameHoldsFocus`, `inf:frames:focused`): after the shell put focus on a card's frame itself, such as closing command search back into it, the page goes on naming that card when the captain's click moves focus straight into the panel.
+The gate waits for the window's page to see the panel's frame, then always asks where Chromium itself keeps focus (`frameHoldsFocus`, `inf:frames:focused`): after the shell put focus on a card's frame itself, such as closing command search back into it, the page can keep naming that card when the captain's click moves focus straight into the panel.
 A change asked without it answers "Only your own click or key press in this panel changes a setting.
 Nothing was changed.", and nothing is written.
 Focus is the gate rather than a count of presses, because a frame's own script can send `pressed` itself, so while the captain's focus stays in the panel it may make more than one granted change.

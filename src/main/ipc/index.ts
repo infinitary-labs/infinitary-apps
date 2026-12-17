@@ -14,6 +14,8 @@ import { hostPlatform } from "@core/platform";
 import { recordStarPageOpened } from "@core/releaseNotes/starAsk";
 import { writePrivateFile } from "@core/secrets/custody";
 import { readStandIns } from "@core/standIns";
+import { localWorktreeShellSources } from "@core/workspace/localWorktreeShell";
+import { openTaskWorktreeShell } from "@core/workspace/taskWorktreeShell";
 import { CHOSEN_FILES_MAX } from "@shared/attachments";
 import { type CardFileSaved, taskFileKey } from "@shared/cardFiles";
 import * as m from "@shared/i18n/messages.generated";
@@ -50,11 +52,16 @@ import {
 import type { KeyReminderStore } from "../keyReminders";
 import type { WorkLocalYes } from "../localYesWork";
 import { noticedCard, takeNotifiedCard } from "../notifiedCard";
+import { openTaskWorktreeTerminal } from "../openTaskWorktreeTerminal";
 import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
 import type { Shell } from "../shell";
+import { MacSpeech } from "../voice/macSpeech";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
+import { speakFromWindow } from "../voice/speechAdmission";
+import { SpeechController } from "../voice/speechController";
+import type { SpokenReplySettings } from "../voice/spokenReplySettings";
 import { controlWindow, windowState } from "../windowControls";
 import { pushWindows } from "../windows";
 import { markDownload } from "./downloadMark";
@@ -96,6 +103,7 @@ export type IpcOptions = {
   shell: Shell;
   /** The key reminder's switch and the keys pressed (docs/keyboard.md, "The key reminder"). */
   keyReminders: KeyReminderStore;
+  spokenReplies: SpokenReplySettings;
   /** The card overlay's switch, key and panel (docs/card-overlay.md). */
   cardOverlay: CardOverlayHost;
   host: HostCapabilities;
@@ -124,6 +132,32 @@ export function registerIpc(options: IpcOptions): void {
     reset,
     workLocalYes,
   } = options;
+
+  const spokenSettings = options.spokenReplies;
+  const spoken = new SpeechController(
+    new MacSpeech(),
+    () => spokenSettings.get() && !presenceWatch().presence().away,
+  );
+  presenceWatch().listen(({ away }) => {
+    if (away) spoken.stop();
+  });
+  spokenSettings.subscribe((enabled) => {
+    if (!enabled) spoken.stop();
+    broadcast("inf:spoken-replies:changed", enabled);
+  });
+  handleInvoke("inf:spoken-replies:get", rendererSource, () => spokenSettings.get());
+  handleInvoke("inf:spoken-replies:set", rendererSource, (_event, enabled) =>
+    spokenSettings.set(enabled),
+  );
+  handleInvoke("inf:spoken-replies:say", rendererSource, (event, text) => {
+    const owner = BrowserWindow.fromWebContents(event.sender);
+    return speakFromWindow(spoken, owner, text);
+  });
+  handleInvoke("inf:spoken-replies:stop", rendererSource, (event) => {
+    const owner = BrowserWindow.fromWebContents(event.sender);
+    if (owner) spoken.stopFor(owner);
+    return { ok: true as const };
+  });
 
   // The protocol proper: one adapter over the dispatcher, with no
   // per-channel knowledge beyond the program-only skip below. A channel
@@ -354,6 +388,16 @@ export function registerIpc(options: IpcOptions): void {
     return { ok: true as const };
   });
 
+  handleInvoke("inf:tasks:open-worktree-shell", rendererSource, async (_event, taskId) => {
+    const services = shell.core()?.services;
+    if (shell.thisMac().role === "view" || !services) return false;
+    return openTaskWorktreeShell(
+      taskId,
+      localWorktreeShellSources(services.tasks, services.repos, services.computerPort),
+      openTaskWorktreeTerminal,
+    );
+  });
+
   handleInvoke("inf:app:open-kept-files", rendererSource, async () => {
     // The Kept working files folder is on the first mate's computer, so only a window there opens it.
     const services = shell.core()?.services;
@@ -436,6 +480,16 @@ export function registerIpc(options: IpcOptions): void {
       mark: markDownload,
     });
   });
+  handleInvoke("inf:tasks:save-attachment", rendererSource, (_event, id) =>
+    saveIntoDownloads({
+      folder: app.getPath("downloads"),
+      read: (offset) => shell.dispatch("inf:tasks:attachment-piece", [id, offset]),
+      mark: markDownload,
+    }),
+  );
+  handleInvoke("inf:tasks:view-attachment", rendererSource, (_event, id) =>
+    fileViews.openAttachment(id),
+  );
   // The file viewer: each byte through `inf:cards:file`, as a Save reads it.
   handleInvoke("inf:cards:view-file", rendererSource, (_event, cardId, fileId) =>
     fileViews.open(cardId, fileId),
@@ -443,8 +497,8 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:cards:view-piece", rendererSource, (_event, viewId, offset) =>
     fileViews.pdfPiece(viewId, offset),
   );
-  handleInvoke("inf:cards:view-close", rendererSource, (_event, viewId) => {
-    fileViews.close(viewId);
+  handleInvoke("inf:cards:view-close", rendererSource, async (_event, viewId) => {
+    await fileViews.close(viewId);
     return { ok: true as const };
   });
   // A file a panel's server kept, on the captain's press in that panel's page

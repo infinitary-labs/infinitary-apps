@@ -55,6 +55,9 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 
 /** Each limit that rests on a fact, consent or a physical limit, by file, with its way out. */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  "src/shared/taskAttachments.ts": {
+    TASK_ATTACHMENTS_MAX: physical("the feed keeps its newest 50 offers within one response; older files remain on their task cards"),
+  },
   // A person's hooks cross the connection with each prompt and their kept
   // copies travel in the personal set (docs/hooks.md); the list and each
   // copy stay inside one message and one set.

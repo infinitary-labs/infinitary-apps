@@ -1048,6 +1048,8 @@
   "settingsGeneralResetting": "Redefinindo…",
   "settingsGeneralShowInDock": "Mostrar no Dock",
   "settingsGeneralShowInDockDescription": "Desligado oculta o ícone do Dock, e a janela continua.",
+  "settingsGeneralSpokenReplies": "Respostas faladas",
+  "settingsGeneralSpokenRepliesDescription": "Ouça respostas neste Mac com Jamie (Premium). O texto e os cartões continuam disponíveis.",
   "settingsGeneralStartAtLogin": "Abrir ao fazer login",
   "settingsGeneralStartAtLoginDescription": "Abre o Infinitary quando você faz login.",
   "settingsGeneralTasksPurged": {

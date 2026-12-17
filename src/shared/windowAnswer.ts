@@ -1,6 +1,7 @@
 import { parseInvokeRequest } from "./ipc";
 import type { KeyReminderChange, KeyReminders } from "./keyReminders";
 import type { TailscaleStatus } from "./tailscale";
+
 import {
   WINDOW_ASK_WORDS,
   WINDOW_VALUE_OF,
@@ -9,11 +10,32 @@ import {
   windowAskSchema,
 } from "./windowAsks";
 
+export type WindowSpokenReplies = {
+  get(): boolean;
+  set(enabled: boolean): boolean;
+};
+
 /** This window's key reminder, which only its own program keeps (docs/keyboard.md, "The key reminder"). */
 export type WindowKeyReminders = {
   current(): KeyReminders;
   change(value: KeyReminderChange): KeyReminders;
 };
+
+/** The local spoken-reply preference, answered by the owning computer. */
+export function answerSpokenReplies(
+  setting: WindowSpokenReplies | null | undefined,
+  channel: WindowChannel,
+  args: readonly unknown[],
+): boolean {
+  if (!setting) throw new Error("Spoken replies are not available on this computer.");
+  if (channel === "inf:spoken-replies:set")
+    return setting.set(parseInvokeRequest(channel, args)[0]);
+  return setting.get();
+}
+
+export function isSpokenRepliesWindowChannel(channel: WindowChannel): boolean {
+  return channel === "inf:spoken-replies:get" || channel === "inf:spoken-replies:set";
+}
 
 /** A key reminder's two requests, answered from this window's own store. */
 export function answerKeyReminders(

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cardFilePieceSchema, cardFileSavedSchema } from "../cardFiles";
 import {
   crewLiveSchema,
   crewPictureSchema,
@@ -7,12 +8,14 @@ import {
 } from "../crewTranscript";
 import { crewCountsSchema } from "../events";
 import { feedLineSchema } from "../feed";
+import { attachmentViewAnswerSchema } from "../fileViewer";
 import { panelReadSchema } from "../panelSignIns";
 import {
   privateSiteChangeSchema,
   privateSiteSchema,
   privateSitesViewSchema,
 } from "../privateSites";
+import { taskAttachmentsSchema } from "../taskAttachments";
 import {
   savedSignInsViewSchema,
   TASK_BROWSER_ASK_ANSWERS,
@@ -25,6 +28,7 @@ import {
   taskBrowserSizeSchema,
 } from "../taskBrowser";
 import { taskBoardReadSchema, taskBoardSchema, taskDetailSchema, taskViewSchema } from "../tasks";
+import { worktreeShellEligibilitySchema } from "../worktreeShell";
 import { type ChannelDeclaration, okSchema } from "./common";
 
 /** The feed, the crew's counts, the task board and records, and a task's browser. */
@@ -36,6 +40,39 @@ import { type ChannelDeclaration, okSchema } from "./common";
 export const TASK_KEYS_PER_READ = 500;
 
 export const taskChannels = {
+  "inf:tasks:attachments": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: taskAttachmentsSchema,
+  },
+  "inf:tasks:save-attachment": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().regex(/^[a-f0-9]{32}$/)]),
+    response: cardFileSavedSchema,
+  },
+  "inf:tasks:view-attachment": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().regex(/^[a-f0-9]{32}$/)]),
+    response: attachmentViewAnswerSchema,
+  },
+  "inf:tasks:attachment-check": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().regex(/^[a-f0-9]{32}$/)]),
+    response: z.boolean(),
+  },
+  "inf:tasks:attachment-piece": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().regex(/^[a-f0-9]{32}$/), z.number().int().nonnegative()]),
+    response: cardFilePieceSchema,
+  },
   // `{ panel: true }` reads it as a panel or a card is handed it, each
   // Claude sign-in email written as its account's name (`panel-read-names.md`).
   "inf:feed:recent": {
@@ -66,6 +103,13 @@ export const taskChannels = {
     reach: "views",
     request: z.tuple([taskBoardReadSchema.optional()]),
     response: taskBoardSchema,
+  },
+  "inf:tasks:worktree-shells": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: worktreeShellEligibilitySchema,
   },
   // The first mate's show-task (primitives/app-actions.md): the captain's
   // window opens the task's record, as a panel's point.openTask does, and

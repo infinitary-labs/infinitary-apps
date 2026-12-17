@@ -1334,6 +1334,10 @@
 "commandSizeLarger" = "Make everything larger";
 "commandSizeReset" = "Return to the usual size";
 "commandSizeSmaller" = "Make everything smaller";
+"commandSpokenReplay" = "Replay reply";
+"commandSpokenReplayWords" = "Replay reply";
+"commandSpokenStop" = "Stop speaking";
+"commandSpokenStopWords" = "Stop speaking";
 "commandTaskCloseDone" = "Close the task as done";
 "commandTaskCloseDoneWords" = "done, finish, finished, complete, close, record, task";
 "commandTaskEditTags" = "Edit the task's tags";
@@ -4141,6 +4145,8 @@
 "refuseShowAStartedTaskThatCanSwitchModel" = "Show the Info of a started task that can switch its model first";
 "refuseShowAStartedTasksRecordFirst" = "Show a started task's record first";
 "refuseShowATaggableTasksRecordFirst" = "Show the record of a task whose project has tags first";
+"refuseSpokenNoReplay" = "No reply is ready to replay";
+"refuseSpokenNotPlaying" = "No reply is playing";
 "refuseTabIsOnComputer" = "%2$@ is on %1$@";
 "refuseThatTabIsAlreadyShown" = "That tab is already shown";
 "refuseThereIsNoOtherTabToGo" = "There is no other tab to go to";
@@ -5311,6 +5317,8 @@
 "settingsGeneralResetting" = "Resetting…";
 "settingsGeneralShowInDock" = "Show in dock";
 "settingsGeneralShowInDockDescription" = "Off hides the dock icon while the window stays.";
+"settingsGeneralSpokenReplies" = "Spoken replies";
+"settingsGeneralSpokenRepliesDescription" = "Hear replies on this Mac with Jamie (Premium). Text and cards stay available.";
 "settingsGeneralStartAtLogin" = "Start at login";
 "settingsGeneralStartAtLoginDescription" = "Launch Infinitary when you sign in.";
 "settingsGeneralYourPanels" = "Your panels";
@@ -6984,6 +6992,10 @@
 "shellSettingSearchGroup" = "Settings";
 "shellSettingSearchHint" = "Arrow keys choose · Enter opens · Escape goes back";
 "shellSettingSearchLabel" = "Search settings";
+"shellSpokenRepliesFailed" = "Voice could not play. You can still read the reply.";
+"shellSpokenRepliesReplay" = "Replay reply";
+"shellSpokenRepliesStop" = "Stop speaking";
+"shellSpokenRepliesUnavailable" = "Voice is unavailable. You can still read the reply.";
 "shellTopBarBack" = "Back";
 "shellTopBarCloseWindow" = "Close window";
 "shellTopBarMaximize" = "Maximize";

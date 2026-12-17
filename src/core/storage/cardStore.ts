@@ -743,6 +743,60 @@ export class CardStore {
     )?.card;
   }
 
+  latestAvailableOffer(
+    cardId: string,
+    lifecycleId: string,
+  ): { offerId: string; at: number } | undefined {
+    return this.evidence.latestAvailableOffer(cardId, lifecycleId);
+  }
+
+  *availableAttachmentOffers(): IterableIterator<{
+    cardId: string;
+    lifecycleId: string;
+    offerId: string;
+    taskId: string;
+    at: number;
+  }> {
+    // i18n-exempt: SQL is not shown to a person.
+    const read = this.db.prepare(`
+      SELECT a.card_id, a.lifecycle_id, a.offer_id, a.task_id, a.recorded_at, a.seq
+      FROM card_observations a
+      JOIN card_observations o ON o.id = a.offer_id AND o.card_id = a.card_id AND o.kind = 'offer'
+      WHERE a.kind = 'availability'
+        AND a.task_id IS NOT NULL
+        AND json_extract(a.payload_json, '$.state') = 'available'
+        AND (a.recorded_at, a.seq) < (?, ?)
+        AND json_array_length(json_extract(o.payload_json, '$.files')) > 0
+      ORDER BY a.recorded_at DESC, a.seq DESC LIMIT 100
+    `);
+    let at = Number.MAX_SAFE_INTEGER;
+    let seq = Number.MAX_SAFE_INTEGER;
+    for (;;) {
+      const rows = read.all(at, seq) as {
+        card_id: string;
+        lifecycle_id: string;
+        offer_id: string;
+        task_id: string;
+        recorded_at: number;
+        seq: number;
+      }[];
+      if (!rows.length) return;
+      for (const row of rows) {
+        yield {
+          cardId: row.card_id,
+          lifecycleId: row.lifecycle_id,
+          offerId: row.offer_id,
+          taskId: row.task_id,
+          at: row.recorded_at,
+        };
+      }
+      const last = rows[rows.length - 1];
+      if (!last) return;
+      at = last.recorded_at;
+      seq = last.seq;
+    }
+  }
+
   /**
    * Every card a task showed, newest first, for the record's Cards row
    * (FI3-579 piece 1): the rows filed under the task plus any `extraIds` its

@@ -1,7 +1,7 @@
 import { WINDOW_ASK_LIVE, WINDOW_ASK_WORDS, type WindowAnswer } from "@shared/windowAsks";
 import { describe, expect, it } from "vitest";
 import type { KeyReminderChange } from "./keyReminders";
-import { answerKeyReminders, answerWindowAsk } from "./windowAnswer";
+import { answerKeyReminders, answerSpokenReplies, answerWindowAsk } from "./windowAnswer";
 
 /**
  * The captain's pick (add-window-target): a window answers the first mate's
@@ -24,6 +24,17 @@ describe("a window's answer to the first mate", () => {
     });
     return sent;
   };
+
+  // INA-21: the setting belongs to the local Mac, not the first mate's host.
+  it("reads and changes the requested window's spoken-reply switch", () => {
+    let enabled = false;
+    const setting = { get: () => enabled, set: (value: boolean) => (enabled = value) };
+    expect(answerSpokenReplies(setting, "inf:spoken-replies:get", [])).toBe(false);
+    expect(answerSpokenReplies(setting, "inf:spoken-replies:set", [true])).toBe(true);
+    expect(answerSpokenReplies(setting, "inf:spoken-replies:get", [])).toBe(true);
+    expect(() => answerSpokenReplies(setting, "inf:spoken-replies:set", ["on"])).toThrow();
+    expect(enabled).toBe(true);
+  });
 
   it("answers its own ask with the result, or with why it could not, and leaves another window's alone", async () => {
     expect(WINDOW_ASK_LIVE).toBe("inf:view:ask");

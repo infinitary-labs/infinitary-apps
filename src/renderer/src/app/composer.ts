@@ -18,6 +18,7 @@ import {
 import { isPreparing, MAIN_FILES_KEY, whenPrepared } from "../attachments/intake";
 import type { ImageAttachment } from "../design";
 import { changesOff, isView, messagesWhileReading } from "../devices/viewWords";
+import { beginSpokenInput, interruptSpokenInput } from "../voice/spokenRuntime";
 import { voiceController } from "../voice/voiceController";
 import { insertVoiceTranscript } from "../voice/voiceInput";
 import { messageProjectFilter } from "./projectFocus";
@@ -309,7 +310,8 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
               focusYields: options?.yields ? s.focusRequest + 1 : null,
             },
       ),
-    setInputText: (inputText) =>
+    setInputText: (inputText) => {
+      if (inputText !== get().inputText) interruptSpokenInput();
       set((s) => ({
         inputText,
         // An emptied box replaces nothing: the next words are a new message.
@@ -320,8 +322,10 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         s.attachedFiles.length === 0
           ? { replacing: null }
           : {}),
-      })),
-    attachImages: (items: ImageAttachment[]) =>
+      }));
+    },
+    attachImages: (items: ImageAttachment[]) => {
+      if (items.length) interruptSpokenInput();
       set((s) => {
         // The core refuses a turn over the cap whole, words included, so a
         // picture past it is refused here, where the captain can see it.
@@ -331,11 +335,13 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
           attachments: [...s.attachments, ...taken],
           ...(refused ? { composerNotice: picturesRefusal(sets) } : {}),
         };
-      }),
+      });
+    },
     removeAttachment: (id: string) =>
       set((s) => ({ attachments: s.attachments.filter((a) => a.id !== id) })),
     clearAttachments: () => set({ attachments: [] }),
-    attachPastedText: (text, name) =>
+    attachPastedText: (text, name) => {
+      if (text) interruptSpokenInput();
       set((s) => {
         const refusal = pasteRefusal(text, s.pastes.length);
         return refusal
@@ -346,11 +352,13 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
                 { id: Math.random().toString(36).slice(2), text, ...(name ? { name } : {}) },
               ],
             };
-      }),
+      });
+    },
     removePaste: (id) => set((s) => ({ pastes: s.pastes.filter((p) => p.id !== id) })),
     attachFiles: (items) => {
       const { taken, leftOver } = takeFilesWithinBudget(get().attachedFiles, items);
       if (taken.length > 0) {
+        interruptSpokenInput();
         set((s) => ({ attachedFiles: [...s.attachedFiles, ...taken] }));
       }
       return leftOver;
@@ -394,6 +402,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
       const s = get();
       const newest = revertible(s.lastTurn, Date.now());
       if (!newest || changesOff(s.thisMac)) return;
+      interruptSpokenInput();
       const result = await window.infinitary.conversation.takeBack(newest.askId).catch(() => null);
       // A refusal for a message already taken back still draws it so.
       if (!result || (result.outcome === "refused" && result.reason !== "taken-back")) return;
@@ -498,6 +507,8 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         // A plain-words send to a first mate two versions apart replaces nothing.
         const replaces = wordsOnly ? undefined : (get().replacing ?? undefined);
         const sent = { text: draft, pastes, attachedFiles, attachments };
+        const spokenInputId = wordsOnly ? undefined : beginSpokenInput();
+        if (wordsOnly) interruptSpokenInput();
         const roundsBefore = get().lastTurnSeq;
         set((s) => ({
           inputText: "",
@@ -524,9 +535,11 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
             pastCardId ||
             filter.focusedProjectId ||
             filter.allProjects ||
-            replaces)
+            replaces ||
+            spokenInputId)
             ? {
                 text: text || undefined,
+                ...(spokenInputId ? { spokenInputId } : {}),
                 ...(pastes.length
                   ? { files: pastes.map(({ text, name }) => ({ text, ...(name ? { name } : {}) })) }
                   : {}),

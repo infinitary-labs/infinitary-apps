@@ -1334,6 +1334,10 @@
 "commandSizeLarger" = "Увеличить всё";
 "commandSizeReset" = "Вернуть обычный размер";
 "commandSizeSmaller" = "Уменьшить всё";
+"commandSpokenReplay" = "Повторить ответ";
+"commandSpokenReplayWords" = "Повторить ответ";
+"commandSpokenStop" = "Остановить речь";
+"commandSpokenStopWords" = "Остановить речь";
 "commandTaskCloseDone" = "Закрыть задачу как выполненную";
 "commandTaskCloseDoneWords" = "готово, завершить, завершена, выполнена, закрыть, журнал, задача";
 "commandTaskEditTags" = "Изменить метки задачи";
@@ -4141,6 +4145,8 @@
 "refuseShowAStartedTaskThatCanSwitchModel" = "Сначала покажите сведения запущенной задачи, которая может сменить модель";
 "refuseShowAStartedTasksRecordFirst" = "Сначала покажите журнал запущенной задачи";
 "refuseShowATaggableTasksRecordFirst" = "Сначала покажите журнал задачи, в проекте которой есть метки";
+"refuseSpokenNoReplay" = "Нет ответа для повтора";
+"refuseSpokenNotPlaying" = "Ответ не воспроизводится";
 "refuseTabIsOnComputer" = "Раздел «%2$@» есть только на компьютере %1$@";
 "refuseThatTabIsAlreadyShown" = "Эта вкладка уже показана";
 "refuseThereIsNoOtherTabToGo" = "Нет другой вкладки для перехода";
@@ -5311,6 +5317,8 @@
 "settingsGeneralResetting" = "Сброс…";
 "settingsGeneralShowInDock" = "Показывать в Dock";
 "settingsGeneralShowInDockDescription" = "Если выключено, значок в Dock скрыт, а окно остаётся.";
+"settingsGeneralSpokenReplies" = "Голосовые ответы";
+"settingsGeneralSpokenRepliesDescription" = "Слушайте ответы на этом Mac голосом Jamie (Premium). Текст и карточки останутся доступны.";
 "settingsGeneralStartAtLogin" = "Запускать при входе в систему";
 "settingsGeneralStartAtLoginDescription" = "Запускать Infinitary при входе в систему.";
 "settingsGeneralYourPanels" = "Ваши панели";
@@ -6984,6 +6992,10 @@
 "shellSettingSearchGroup" = "Настройки";
 "shellSettingSearchHint" = "Стрелки — выбор · Enter — открыть · Escape — назад";
 "shellSettingSearchLabel" = "Поиск настроек";
+"shellSpokenRepliesFailed" = "Не удалось воспроизвести голос. Ответ можно прочитать.";
+"shellSpokenRepliesReplay" = "Повторить ответ";
+"shellSpokenRepliesStop" = "Остановить речь";
+"shellSpokenRepliesUnavailable" = "Голос недоступен. Ответ можно прочитать.";
 "shellTopBarBack" = "Назад";
 "shellTopBarCloseWindow" = "Закрыть окно";
 "shellTopBarMaximize" = "Развернуть";

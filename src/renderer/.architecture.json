@@ -35,7 +35,7 @@
     {
       "name": "voice",
       "path": "src/renderer/src/voice",
-      "about": "Listening: the microphone and speech to text"
+      "about": "Dictation and foreground spoken-reply routing"
     },
     {
       "name": "call",
@@ -134,7 +134,7 @@
     {
       "from": "app",
       "to": "voice",
-      "why": "listens through the voice input"
+      "why": "listens through the voice input and routes spoken replies"
     },
     {
       "from": "app",
@@ -423,8 +423,18 @@
     },
     {
       "from": "voice",
+      "to": "cards",
+      "why": "coordinates spoken replies with card audio"
+    },
+    {
+      "from": "voice",
+      "to": "design",
+      "why": "draws the spoken reply controls"
+    },
+    {
+      "from": "voice",
       "to": "shared",
-      "why": "reads the recognizer's shapes"
+      "why": "reads recognizer and reply event shapes"
     },
     {
       "from": "call",
@@ -494,7 +504,7 @@
     {
       "from": "voice",
       "to": "preload",
-      "why": "transcribes speech"
+      "why": "transcribes speech and plays local spoken replies"
     },
     {
       "from": "call",

@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "afebfe4d9750ce5e"
+    "b9d38bca46e3126c"
   "#appearance":
     "501de18110f14488"
   "#fonts":
@@ -105,6 +105,9 @@ En la computadora donde vive tu primer oficial, están en **Sitios con sesión i
 
 Puedes quitar un panel propio o añadido desde la lista sin volver a activar los paneles, incluso en modo seguro.
 Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Ajustes → General**. Elige **Quitar** junto al panel y confirma.
+
+- **Respuestas habladas**: Escucha las respuestas en este Mac con Jamie (Premium). El texto y las tarjetas siguen disponibles.
+  Está desactivada hasta que la activas.
 
 ## Apariencia {#appearance}
 

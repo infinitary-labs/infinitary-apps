@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "afebfe4d9750ce5e"
+    "b9d38bca46e3126c"
   "#appearance":
     "501de18110f14488"
   "#fonts":
@@ -103,6 +103,9 @@ Không có gì ở đó có thể thay đổi trong ứng dụng; xem [Quản l�
 
 Trên một máy tính điều khiển thuyền phó từ nơi khác, Chung cũng liệt kê **Đăng nhập trang web**: các trang bạn đã đăng nhập trong [trình duyệt của một tác vụ](/vi/the-crews-browser/#signed-in-sites) ở đó.
 Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **Trang đã đăng nhập** trong **Bí mật**.
+
+- **Câu trả lời bằng giọng nói**: Nghe câu trả lời trên máy Mac này bằng Jamie (Premium). Văn bản và thẻ vẫn dùng được.
+  Tính năng này tắt cho đến khi bạn bật.
 
 ## Giao diện {#appearance}
 

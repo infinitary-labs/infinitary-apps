@@ -1334,6 +1334,10 @@
 "commandSizeLarger" = "全部放大";
 "commandSizeReset" = "回到一般大小";
 "commandSizeSmaller" = "全部縮小";
+"commandSpokenReplay" = "重聽回覆";
+"commandSpokenReplayWords" = "重聽回覆";
+"commandSpokenStop" = "停止朗讀";
+"commandSpokenStopWords" = "停止朗讀";
 "commandTaskCloseDone" = "將任務以完成關閉";
 "commandTaskCloseDoneWords" = "完成, 結束, 已完成, 做完, 關閉, 紀錄, 任務";
 "commandTaskEditTags" = "編輯任務的標籤";
@@ -4141,6 +4145,8 @@
 "refuseShowAStartedTaskThatCanSwitchModel" = "請先顯示一項已開始且可以切換模型的任務資訊";
 "refuseShowAStartedTasksRecordFirst" = "請先顯示一項已開始任務的紀錄";
 "refuseShowATaggableTasksRecordFirst" = "請先顯示一項所在專案有標籤的任務的紀錄";
+"refuseSpokenNoReplay" = "沒有可重聽的回覆";
+"refuseSpokenNotPlaying" = "沒有正在播放的回覆";
 "refuseTabIsOnComputer" = "%2$@ 在 %1$@ 上";
 "refuseThatTabIsAlreadyShown" = "那個分頁已經顯示";
 "refuseThereIsNoOtherTabToGo" = "沒有其他分頁可以前往";
@@ -5311,6 +5317,8 @@
 "settingsGeneralResetting" = "正在重設…";
 "settingsGeneralShowInDock" = "在 Dock 中顯示";
 "settingsGeneralShowInDockDescription" = "關閉後會隱藏 Dock 圖像，視窗仍會保留。";
+"settingsGeneralSpokenReplies" = "語音回覆";
+"settingsGeneralSpokenRepliesDescription" = "在這台 Mac 上使用 Jamie（Premium）聽取回覆。文字和卡片仍可使用。";
 "settingsGeneralStartAtLogin" = "登入時啟動";
 "settingsGeneralStartAtLoginDescription" = "登入時啟動 Infinitary。";
 "settingsGeneralYourPanels" = "你的面板";
@@ -6984,6 +6992,10 @@
 "shellSettingSearchGroup" = "設定";
 "shellSettingSearchHint" = "方向鍵選擇 · Enter 開啟 · Escape 返回";
 "shellSettingSearchLabel" = "搜尋設定";
+"shellSpokenRepliesFailed" = "無法播放語音。你仍可閱讀回覆。";
+"shellSpokenRepliesReplay" = "重聽回覆";
+"shellSpokenRepliesStop" = "停止朗讀";
+"shellSpokenRepliesUnavailable" = "語音無法使用。你仍可閱讀回覆。";
 "shellTopBarBack" = "返回";
 "shellTopBarCloseWindow" = "關閉視窗";
 "shellTopBarMaximize" = "最大化";

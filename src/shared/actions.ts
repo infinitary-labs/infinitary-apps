@@ -1123,6 +1123,19 @@ const actionLines = {
     readValue: panelsSwitchValue,
     done: (v) => `panels ${v.enabled ? "on" : "off"}`,
   },
+  "spoken-replies": {
+    area: "general",
+    tier: "own-words",
+    change: "inf:spoken-replies:set",
+    current: "inf:spoken-replies:get",
+    value: z.strictObject({ enabled: z.boolean() }),
+    // i18n-exempt: action guidance served to the first mate, never shown as UI text.
+    line: "Turn spoken first mate replies on or off on the captain's explicit words. Each Mac keeps its own switch; computer names which one.",
+    toRequest: (value) => [value.enabled],
+    readValue: (current) => ({ enabled: current === true }),
+    done: (value) =>
+      `${englishOf(said("settingsGeneralSpokenReplies"))}: ${englishOf(said(value.enabled ? "settingsHooksStateOn" : "settingsHooksStateOff"))}`,
+  },
   dictation: {
     fields: ["enabled", "key"],
     area: "general",

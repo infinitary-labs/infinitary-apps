@@ -1334,6 +1334,10 @@
 "commandSizeLarger" = "모두 크게";
 "commandSizeReset" = "원래 크기로";
 "commandSizeSmaller" = "모두 작게";
+"commandSpokenReplay" = "답변 다시 듣기";
+"commandSpokenReplayWords" = "답변 다시 듣기";
+"commandSpokenStop" = "말하기 중지";
+"commandSpokenStopWords" = "말하기 중지";
 "commandTaskCloseDone" = "작업을 완료로 닫기";
 "commandTaskCloseDoneWords" = "완료, 마치기, 끝남, 종료, 닫기, 기록, 작업";
 "commandTaskEditTags" = "작업의 태그 편집";
@@ -4141,6 +4145,8 @@
 "refuseShowAStartedTaskThatCanSwitchModel" = "모델을 전환할 수 있는 시작된 작업의 정보를 먼저 표시하세요";
 "refuseShowAStartedTasksRecordFirst" = "시작된 작업의 기록을 먼저 표시하세요";
 "refuseShowATaggableTasksRecordFirst" = "태그가 있는 프로젝트의 작업 기록을 먼저 표시하세요";
+"refuseSpokenNoReplay" = "다시 들을 답변이 없습니다";
+"refuseSpokenNotPlaying" = "재생 중인 답변이 없습니다";
 "refuseTabIsOnComputer" = "%2$@은(는) %1$@에 있어요";
 "refuseThatTabIsAlreadyShown" = "그 탭은 이미 표시되어 있어요";
 "refuseThereIsNoOtherTabToGo" = "이동할 다른 탭이 없어요";
@@ -5311,6 +5317,8 @@
 "settingsGeneralResetting" = "재설정하는 중…";
 "settingsGeneralShowInDock" = "Dock에 표시";
 "settingsGeneralShowInDockDescription" = "끄면 창은 그대로 두고 Dock 아이콘만 숨겨요.";
+"settingsGeneralSpokenReplies" = "음성 답변";
+"settingsGeneralSpokenRepliesDescription" = "이 Mac에서 Jamie (Premium) 음성으로 답변을 듣습니다. 텍스트와 카드는 계속 사용할 수 있습니다.";
 "settingsGeneralStartAtLogin" = "로그인 시 시작";
 "settingsGeneralStartAtLoginDescription" = "로그인하면 Infinitary를 실행해요.";
 "settingsGeneralYourPanels" = "내 패널";
@@ -6986,6 +6994,10 @@
 "shellSettingSearchGroup" = "설정";
 "shellSettingSearchHint" = "화살표 키로 고르기 · Enter로 열기 · Escape로 돌아가기";
 "shellSettingSearchLabel" = "설정 검색";
+"shellSpokenRepliesFailed" = "음성을 재생하지 못했습니다. 답변을 읽을 수 있습니다.";
+"shellSpokenRepliesReplay" = "답변 다시 듣기";
+"shellSpokenRepliesStop" = "말하기 중지";
+"shellSpokenRepliesUnavailable" = "음성을 사용할 수 없습니다. 답변을 읽을 수 있습니다.";
 "shellTopBarBack" = "뒤로";
 "shellTopBarCloseWindow" = "창 닫기";
 "shellTopBarMaximize" = "최대화";

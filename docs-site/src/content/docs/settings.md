@@ -87,6 +87,9 @@ Nothing there can be changed in the app; see [Manage Infinitary in your organiza
 On a computer that controls your first mate from elsewhere, General also lists **Website sign-ins**: the sites you signed in to in a [task's browser](/the-crews-browser/#signed-in-sites) there.
 On the computer where your first mate lives, they are under **Signed-in sites** in **Secrets**.
 
+- **Spoken replies**: Hear replies on this Mac with Jamie (Premium). Text and cards stay available.
+  It is off until you turn it on.
+
 ## Appearance
 
 - **Size** makes text and everything around it larger or smaller, at 80, 90, 100, 110, 125 or 150%.

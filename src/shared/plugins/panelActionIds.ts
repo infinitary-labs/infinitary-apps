@@ -23,12 +23,16 @@ export const PANEL_POINT_ACTIONS = [
   "point.focusProject",
 ] as const;
 
+export const PANEL_WORKTREE_SHELL_ACTION = "worktreeShell.open";
+
 /**
  * The two pointings every panel's page has, whatever it reads: starting the captain's next message (`point.draft`)
  * and opening a Settings section (`point.openSettings`).
  */
 export const PANEL_DRAFT_ACTION = "point.draft";
 export const PANEL_OPEN_SETTINGS_ACTION = "point.openSettings";
+
+export const PANEL_OPEN_ATTACHMENT_ACTION = "tasks.openAttachment";
 
 /** The words `point.draft` takes: one line, not blank, at most `PANEL_DRAFT_MAX` characters. */
 export const panelDraftSchema = z

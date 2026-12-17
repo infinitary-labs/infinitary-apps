@@ -1672,6 +1672,10 @@
     <string name="commandSizeLarger">Aumentar tudo</string>
     <string name="commandSizeReset">Voltar ao tamanho normal</string>
     <string name="commandSizeSmaller">Diminuir tudo</string>
+    <string name="commandSpokenReplay">Ouvir resposta novamente</string>
+    <string name="commandSpokenReplayWords">Ouvir resposta novamente</string>
+    <string name="commandSpokenStop">Parar fala</string>
+    <string name="commandSpokenStopWords">Parar fala</string>
     <string name="commandTaskCloseDone">Encerrar a tarefa como concluída</string>
     <string name="commandTaskCloseDoneWords">concluído, concluir, terminar, terminado, completo, encerrar, fechar, registro, tarefa</string>
     <string name="commandTaskEditTags">Editar as etiquetas da tarefa</string>
@@ -5054,6 +5058,8 @@
     <string name="refuseShowAStartedTaskThatCanSwitchModel">Mostre primeiro a Info de uma tarefa iniciada que possa trocar de modelo</string>
     <string name="refuseShowAStartedTasksRecordFirst">Mostre primeiro o registro de uma tarefa iniciada</string>
     <string name="refuseShowATaggableTasksRecordFirst">Mostre primeiro o registro de uma tarefa cujo projeto tenha etiquetas</string>
+    <string name="refuseSpokenNoReplay">Não há resposta para ouvir novamente</string>
+    <string name="refuseSpokenNotPlaying">Nenhuma resposta está sendo reproduzida</string>
     <string name="refuseTabIsOnComputer">%2$s está em %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Essa aba já está sendo mostrada</string>
     <string name="refuseThereIsNoOtherTabToGo">Não há outra aba para onde ir</string>
@@ -6379,6 +6385,8 @@
     <string name="settingsGeneralResetting">Redefinindo…</string>
     <string name="settingsGeneralShowInDock">Mostrar no Dock</string>
     <string name="settingsGeneralShowInDockDescription">Desligado oculta o ícone do Dock, e a janela continua.</string>
+    <string name="settingsGeneralSpokenReplies">Respostas faladas</string>
+    <string name="settingsGeneralSpokenRepliesDescription">Ouça respostas neste Mac com Jamie (Premium). O texto e os cartões continuam disponíveis.</string>
     <string name="settingsGeneralStartAtLogin">Abrir ao fazer login</string>
     <string name="settingsGeneralStartAtLoginDescription">Abre o Infinitary quando você faz login.</string>
     <plurals name="settingsGeneralTasksPurged">
@@ -8237,6 +8245,10 @@
     <string name="shellSettingSearchGroup">Ajustes</string>
     <string name="shellSettingSearchHint">Setas escolhem · Enter abre · Esc volta</string>
     <string name="shellSettingSearchLabel">Buscar nos Ajustes</string>
+    <string name="shellSpokenRepliesFailed">Não foi possível reproduzir a voz. Você ainda pode ler a resposta.</string>
+    <string name="shellSpokenRepliesReplay">Ouvir resposta novamente</string>
+    <string name="shellSpokenRepliesStop">Parar fala</string>
+    <string name="shellSpokenRepliesUnavailable">A voz não está disponível. Você ainda pode ler a resposta.</string>
     <string name="shellTopBarBack">Voltar</string>
     <string name="shellTopBarCloseWindow">Fechar a janela</string>
     <string name="shellTopBarMaximize">Maximizar</string>

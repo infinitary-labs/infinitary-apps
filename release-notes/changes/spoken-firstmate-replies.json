@@ -1,0 +1,17 @@
+{
+  "entries": [{
+    "id": "spoken-firstmate-replies",
+    "kind": "feature",
+    "area": "firstmate",
+    "title": "Hear your first mate’s replies on your Mac",
+    "body": "Turn on Spoken replies in General settings to hear fresh replies in Jamie (Premium). The words and any decision cards stay on screen.",
+    "picture": {
+      "dark": "spoken-firstmate-replies-dark.webp",
+      "light": "spoken-firstmate-replies-light.webp",
+      "alt": "General settings show Spoken replies turned off below Dictation."
+    },
+    "docsSite": ["settings"],
+    "provenance": { "origin": "change" }
+  }],
+  "exclusions": []
+}

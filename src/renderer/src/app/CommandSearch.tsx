@@ -21,6 +21,7 @@ import { showFirstMate } from "../devices/FirstMateSwitcher";
 import { sectionWaitsForUpdate, showsSection } from "../devices/viewWords";
 import { pluginHost } from "../plugins/host";
 import { beginPointing, settingsPlaceState } from "../plugins/point/settingsPlace";
+import { useSpokenReplies } from "../voice/spokenRuntime";
 import {
   type CardSearchRow,
   cardSearchRefusal,
@@ -90,6 +91,8 @@ function SearchPanel({
   // The window as it would stand once search closes: every row is read
   // again whenever the shell changes, so a reason never goes stale.
   const shell = useShellStore();
+  useSpokenReplies((state) => state.speaking);
+  useSpokenReplies((state) => state.canReplay);
   // Reveal can change New's availability without changing the shell selection.
   useSyncExternalStore(subscribeCardStage, cardStageUnreadSnapshot);
   const { bindings, panels, saved } = useInstalledKeymap();

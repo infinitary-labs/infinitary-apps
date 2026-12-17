@@ -99,6 +99,7 @@ import { taskRowChannels } from "./tasks/taskRowChannels";
 import { dispatcherHomeUpdates } from "./update/homeUpdateWiring";
 import { createUpdateHold } from "./update/updateHold";
 import { homeViewWindows, type ViewWindows } from "./viewWindows";
+import { localWorktreeShellEligibility } from "./workspace/localWorktreeShell";
 import { projectPageFile } from "./workspace/projectPage";
 
 /**
@@ -1039,7 +1040,18 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:crew:counts": () => services.supervisor.facts.crewCounts(),
 
+    "inf:tasks:attachments": () => services.taskAttachments.feed(),
+    "inf:tasks:attachment-check": (id) => services.taskAttachments.check(id),
+    "inf:tasks:attachment-piece": (id, offset) => services.taskAttachments.piece(id, offset),
     "inf:tasks:board": (read) => services.taskProtocol.board(read),
+
+    "inf:tasks:worktree-shells": () =>
+      askedFromAView()
+        ? services.tasks
+            .list()
+            .filter((task) => task.kind === "work" && task.status === "active")
+            .map((task) => ({ taskId: task.id, availability: "unavailable" as const }))
+        : localWorktreeShellEligibility(services.tasks, services.repos, services.computerPort),
 
     "inf:tasks:detail": (taskId, read) => namedFor(read, services.taskProtocol.detail(taskId)),
 

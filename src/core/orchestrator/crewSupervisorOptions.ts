@@ -153,6 +153,7 @@ export type FirstmateHooks = {
     kept?: AttachmentRef[],
     /** Where the captain wrote from (docs/devices.md, "Where the captain is"); absent with one computer. */
     captainPlace?: import("../devices/captainPlaces").CaptainInputPlace,
+    spokenInputId?: string,
   ) => void;
   /**
    * Rebind Firstmate to another provider (the rung-2 ladder move), or to

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { offerDictationField } from "../voice/dictationFields";
+import * as spokenRuntime from "../voice/spokenRuntime";
 import { voiceController } from "../voice/voiceController";
 import { TRANSCRIBE_FAILED } from "./composer";
 import { useShellStore } from "./store";
@@ -44,6 +45,13 @@ describe('the voice model\'s download (docs/composer.md, "Voice")', () => {
     );
     vi.stubGlobal("window", { infinitary: { voice: { ensureModel } } });
     useShellStore.setState({ ...READY, voiceModelReady: false });
+  });
+
+  it("interrupts spoken replies when the first hold opens dictation setup", () => {
+    const interrupt = vi.spyOn(spokenRuntime, "interruptSpokenInput");
+    state().startRecording();
+    expect(interrupt).toHaveBeenCalledOnce();
+    expect(state().voiceNotice).toEqual({ kind: "consent" });
   });
 
   it("asks before the first download, and a hold while it downloads keeps showing its progress", () => {

@@ -4,17 +4,21 @@ import {
   PANEL_FILES_SHOW_ACTION,
   PANEL_SERVER_ACTION,
 } from "@shared/plugins/frameDocument";
-import { PANEL_KEY_CLICK_ACTION } from "@shared/plugins/panelActionIds";
+import {
+  PANEL_KEY_CLICK_ACTION,
+  PANEL_WORKTREE_SHELL_ACTION,
+} from "@shared/plugins/panelActionIds";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { onPanelKeyClick } from "../app/keyReminderState";
 import { useShellStore } from "../app/store";
 import { type FramePanelPage, framePanelActions } from "./panelActions";
 
 /** Whether the page's frame holds the window's focus, as the gesture gate reads it. */
-const focus = vi.hoisted(() => ({ held: false }));
+const focus = vi.hoisted(() => ({ held: false, gesture: false }));
 vi.mock("./frames/frameFocus", async (original) => ({
   ...(await original<typeof import("./frames/frameFocus")>()),
   frameHoldsFocus: async () => focus.held,
+  takeFrameGesture: async () => focus.gesture,
 }));
 
 /**
@@ -42,9 +46,31 @@ beforeEach(() => {
 
 afterEach(() => {
   focus.held = false;
+  focus.gesture = false;
+  vi.unstubAllGlobals();
 });
 
 describe("a framed panel page's own actions", () => {
+  // SCR-27 requires the shell action to reject draft panels and undeclared reads.
+  it("only declares the shell action with the worktree read and refuses drafts", async () => {
+    expect(framePanelActions(page()).actions).not.toContain(PANEL_WORKTREE_SHELL_ACTION);
+    const open = vi.fn(async () => true);
+    vi.stubGlobal("window", { infinitary: { tasks: { openWorktreeShell: open } } });
+    focus.gesture = true;
+    const draft = framePanelActions(
+      page({ reads: ["tasks.worktree-shells"], draft: { id: "notes.draft" } }),
+    );
+    expect(draft.actions).toContain(PANEL_WORKTREE_SHELL_ACTION);
+    await expect(draft.onAction(PANEL_WORKTREE_SHELL_ACTION, "task-id")).resolves.toBe(false);
+    expect(open).not.toHaveBeenCalled();
+    const granted = framePanelActions(page({ reads: ["tasks.worktree-shells"] }));
+    focus.gesture = false;
+    await expect(granted.onAction(PANEL_WORKTREE_SHELL_ACTION, "task-id")).resolves.toBe(false);
+    expect(open).not.toHaveBeenCalled();
+    focus.gesture = true;
+    await granted.onAction(PANEL_WORKTREE_SHELL_ACTION, "task-id");
+    expect(open).toHaveBeenCalledExactlyOnceWith("task-id");
+  });
   it("declares its background work and its body report only when it has them", () => {
     const bare = framePanelActions(page()).actions;
     expect(bare).not.toContain(PANEL_SERVER_ACTION);

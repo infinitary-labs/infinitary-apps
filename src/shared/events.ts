@@ -656,6 +656,8 @@ export const fmEventSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("user_turn"),
     text: z.string(),
+    /** Echoed only in the live receipt, so the sending window can recognize its own input. */
+    spokenInputId: z.string().optional(),
     /** Sent from the captain's own command, `infinitary-axi`, not the window. */
     through: throughSchema.optional(),
     /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
@@ -685,6 +687,10 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     eligibility: lastTurnEligibilitySchema.optional(),
     /** The closing words as written, when they differ from `text` (src/shared/lastTurn.ts). */
     words: z.string().optional(),
+    /** Identity of a freshly authored standalone reply, not present on saved history reads. */
+    spokenReplyId: z.string().optional(),
+    /** Fresh spoken update when the readable words also include earlier replies. */
+    spokenWords: z.string().optional(),
     /** Taken back before any turn read it (src/shared/lastTurn.ts). */
     withdrawn: z.literal(true).optional(),
     /**
@@ -795,6 +801,7 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     type: z.literal("firstmate_state"),
     busy: z.boolean(),
     folding: z.boolean().optional(),
+    spokenStatus: z.object({ askId: z.string(), text: z.string(), id: z.string() }).optional(),
   }),
   /** Live crew strip counts: runtimes plus queued work. */
   z.object({
@@ -845,6 +852,29 @@ export type CrewCounts = z.infer<typeof crewCountsSchema>;
  * old page to open is never opened.
  */
 const POINTING_EVENTS: ReadonlySet<string> = new Set(["task_record_shown", "settings_shown"]);
+
+/** Replayed replies stay readable but cannot become fresh speech. */
+export function withoutReplayedSpeech(
+  channel: string,
+  payload: unknown,
+  replayed: boolean,
+): unknown {
+  if (!replayed || channel !== "inf:event" || !payload || typeof payload !== "object")
+    return payload;
+  const event = payload as Record<string, unknown>;
+  if (
+    event.type !== "user_turn" &&
+    event.type !== "firstmate_reply" &&
+    event.type !== "firstmate_state"
+  )
+    return payload;
+  const copy = { ...event };
+  delete copy.spokenStatus;
+  delete copy.spokenInputId;
+  delete copy.spokenReplyId;
+  delete copy.spokenWords;
+  return copy;
+}
 
 /** Whether a push a welcome sent again after a drop is an old pointing event, which no window applies. */
 export function replayedPointing(channel: string, payload: unknown, replayed: boolean): boolean {

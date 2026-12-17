@@ -785,6 +785,7 @@ export class FirstmateContext {
       : undefined;
     const computerVersions = this.options.computerVersions?.();
     const openAsks = this.openAskRows();
+    const conversationAsk = this.options.tasks.capture.latestAskId();
     const whole = (value: unknown): ContextSection => ({ kind: "whole", value });
     const rows = (entries: { id: string; value: unknown }[]): ContextSection => ({
       kind: "rows",
@@ -849,6 +850,7 @@ export class FirstmateContext {
       // the listed few moves.
       open_asks_note: whole(openAsks.note),
       open_asks: rows(openAsks.rows),
+      current_conversation_ask: whole(conversationAsk ? { ask_id: conversationAsk } : undefined),
       introduction: whole(
         introduction && introductionId
           ? {

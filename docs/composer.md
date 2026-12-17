@@ -445,6 +445,19 @@ The other fields still stop every other key at the field: the dictation key is t
 Under control of a task's browser with focus on its page, the keys the page takes stay the page's: right ⌥ and right ⌃ go to the page and record nothing (`TaskBrowserView.tsx`, `docs/task-browser.md`).
 A right ⌘ press there stays the app's, as every ⌘ shortcut does, and records into the main message.
 
+## Spoken replies on a Mac
+
+Settings → General has a per-Mac **Spoken replies** switch, off by default, including on a Mac controlling another first mate.
+For an eligible fresh answer, the first mate prepares standalone words in addition to its normal answer or decision card; the conversation keeps those words and later updates alongside the latest short reply line.
+The app waits for answer delivery to be judged before speaking success, and says when it is still working instead of reading an uncredited answer.
+The foreground Mac that sent the message plays them using the installed Jamie (Premium) voice through the local speech process, with the text on its standard input and never in its command arguments.
+It does not send the words to a voice server or select another voice when Jamie is unavailable.
+
+The window stops its speech when the person starts new input, dictates, changes conversation, leaves the foreground or turns the switch off, or when card audio starts.
+The Stop speaking and Replay reply controls are keyboard reachable; replay uses the last eligible reply and does not start a new turn.
+The window clears playback eligibility on a dropped connection, so reconnecting or unmuting never speaks saved replies.
+If the voice is unavailable or fails, the complete text and the card remain available.
+
 ## Recall and a failed send
 
 `lastSent` holds the last turn sent - words, pastes and pictures - in memory only, never persisted.

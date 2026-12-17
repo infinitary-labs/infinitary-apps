@@ -1,0 +1,7 @@
+{
+  "api": 2,
+  "title": "Gate B",
+  "placement": { "x": "right", "y": "top" },
+  "presence": { "always": true },
+  "actions": ["theme"]
+}

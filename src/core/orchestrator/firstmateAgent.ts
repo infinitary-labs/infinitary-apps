@@ -59,7 +59,7 @@ import { unstepped } from "../freeze/passSteps";
 import { FIRSTMATE_FAILURE_CARD_ID, FIRSTMATE_SIGN_IN_CARD_ID } from "./hostCards";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 import type { ProjectFilter } from "./projectFilter";
-import { replyLine, replyWords, startedReply } from "./replyLine";
+import { keptReply, startedReply } from "./replyLine";
 import {
   FIRSTMATE_CAPTAIN_THINKING_LEVEL,
   type FirstmateThinkingLevel,
@@ -110,6 +110,8 @@ type TurnPayload =
   | string
   | {
       text?: string;
+      /** Ephemeral token the sending window uses to recognize this receipt. */
+      spokenInputId?: string;
       /** Readable receipt when the model needs a more detailed card projection. */
       receipt?: string;
       /** Set only at the trusted new-input boundary, before decoration. */
@@ -416,6 +418,7 @@ export class FirstmateAgent {
         projectFilter,
         kept,
         captainPlace,
+        spokenInputId,
       ) => {
         void this.converse(
           {
@@ -428,6 +431,7 @@ export class FirstmateAgent {
             ...(line !== undefined ? { aboutLine: line } : {}),
             projectFilter,
             ...(captainPlace ? { captainPlace } : {}),
+            ...(spokenInputId ? { spokenInputId } : {}),
           },
           kept,
         );
@@ -597,7 +601,13 @@ export class FirstmateAgent {
     if (typeof turn !== "string") turn.onAsk?.(ask.id);
     // The feed line is the receipt: fire before session work so submit
     // is visible even when Firstmate is already mid-turn (steer path).
-    this.options.broadcastEvent(receiptOf(ask));
+    const receipt = receiptOf(ask);
+    this.options.broadcastEvent({
+      ...receipt,
+      ...(typeof turn !== "string" && turn.spokenInputId
+        ? { spokenInputId: turn.spokenInputId }
+        : {}),
+    });
     // Opening made this message current; a turn already running has not read
     // it, so its tools must keep crediting the message that turn read, on the
     // app's /feedback path too.
@@ -1604,16 +1614,6 @@ export class FirstmateAgent {
       failed && cutOff?.class === "signed_out" && this.seat.boundAccountId
         ? this.options.flagship?.accessOf(this.seat.boundAccountId)
         : undefined;
-    this.replyToLastMessage(
-      [...this.turn.read],
-      failed
-        ? plainProblem(
-            end.failure?.error,
-            cutOff ? { cutOff, ...(access ? { access } : {}) } : undefined,
-          )
-        : undefined,
-    );
-    this.options.broadcastEvent({ type: "firstmate_state", busy: false });
     if (!failed && threadAnswer) {
       for (const cardId of repliedUnder) {
         try {
@@ -1634,6 +1634,21 @@ export class FirstmateAgent {
     const unread = [...this.unreadAsks];
     this.unreadAsks.clear();
     this.delivery.endTurn({ asks: readAsks, held: failed || pausing, unread });
+    const spokenStatus = this.replyToLastMessage(
+      [...this.turn.read],
+      failed
+        ? plainProblem(
+            end.failure?.error,
+            cutOff ? { cutOff, ...(access ? { access } : {}) } : undefined,
+          )
+        : undefined,
+      true,
+    );
+    this.options.broadcastEvent({
+      type: "firstmate_state",
+      busy: false,
+      ...(spokenStatus ? { spokenStatus } : {}),
+    });
     this.takeBacks.ended(readAsks);
     this.turn.pendingReads = [];
     this.turn.read.clear();
@@ -1652,23 +1667,49 @@ export class FirstmateAgent {
    * that closed with no words where nothing took effect, leaves the line as
    * it is.
    */
-  private replyToLastMessage(read: readonly string[], problem: string | undefined): void {
-    const text = problem ?? replyLine(this.turn.replyFacts);
-    const words = problem ? undefined : replyWords(this.turn.replyFacts);
-    if (text)
-      this.keepReplyLine(
-        read,
-        problem
-          ? { text, problem: true }
-          : { text, eligibility: "completed", ...(words ? { words } : {}) },
-      );
+  private replyToLastMessage(
+    read: readonly string[],
+    problem: string | undefined,
+    judged = false,
+  ): { askId: string; text: string; id: string } | undefined {
+    const kept = keptReply({
+      read,
+      problem,
+      judged,
+      facts: this.turn.replyFacts,
+      latest: this.options.tasks.capture.latestAskId(),
+      deliveryOf: (askId) => this.options.tasks.capture.getAsk(askId)?.delivery,
+    });
+    if (!kept) return;
+    if (kept.reply) this.keepReplyLine(kept.read, kept.reply, kept.authored);
+    return kept.spoken ? { ...kept.spoken, id: randomUUID() } : undefined;
   }
 
-  private keepReplyLine(read: readonly string[], reply: LastTurnReply): void {
+  private keepReplyLine(read: readonly string[], reply: LastTurnReply, authored = false): void {
     try {
       for (const askId of this.takeBacks.replyTargets(read)) {
-        this.options.tasks.capture.setAskReply(askId, reply);
-        this.options.broadcastEvent({ type: "firstmate_reply", ...reply, askId });
+        const previous =
+          askId === this.options.tasks.capture.latestAskId()
+            ? this.options.tasks.capture.lastTurn()?.reply
+            : undefined;
+        const previousWords = previous?.words;
+        const nextWords = reply.words ?? reply.text;
+        const kept =
+          previousWords && previousWords !== nextWords
+            ? { ...reply, words: `${previousWords}\n\n${nextWords}` }
+            : reply;
+        this.options.tasks.capture.setAskReply(askId, kept);
+        this.options.broadcastEvent({
+          type: "firstmate_reply",
+          ...kept,
+          askId,
+          ...(authored
+            ? {
+                spokenReplyId: randomUUID(),
+                ...(kept.words !== reply.words ? { spokenWords: nextWords } : {}),
+              }
+            : {}),
+        });
       }
     } catch (caught) {
       console.warn("[firstmate] the reply line could not be kept:", caught);

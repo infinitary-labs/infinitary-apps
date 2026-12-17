@@ -1182,6 +1182,11 @@
                     "minLength": 0,
                     "maxLength": 20000
                   },
+                  "spokenInputId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
                   "files": {
                     "maxItems": 4,
                     "type": "array",
@@ -44770,6 +44775,11 @@
                     "type": "string",
                     "maxLength": 4000
                   },
+                  "spokenInputId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
                   "files": {
                     "maxItems": 4,
                     "type": "array",
@@ -77028,6 +77038,159 @@
         ]
       }
     },
+    "inf:tasks:attachments": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "maxItems": 50,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "task": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "title"
+              ]
+            },
+            "at": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "availability": {
+              "type": "string",
+              "enum": [
+                "available",
+                "unavailable",
+                "unknown"
+              ]
+            },
+            "viewability": {
+              "type": "string",
+              "enum": [
+                "viewable",
+                "unsupported",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "task",
+            "at",
+            "availability",
+            "viewability"
+          ]
+        }
+      }
+    },
+    "inf:tasks:attachment-check": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "boolean"
+      }
+    },
+    "inf:tasks:attachment-piece": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bytes",
+          "sha256",
+          "offset",
+          "data"
+        ]
+      }
+    },
     "inf:feed:recent": {
       "effect": "read",
       "reach": "views",
@@ -79774,6 +79937,39 @@
           "tasks",
           "links"
         ]
+      }
+    },
+    "inf:tasks:worktree-shells": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "taskId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "availability": {
+              "type": "string",
+              "enum": [
+                "available",
+                "unavailable"
+              ]
+            }
+          },
+          "required": [
+            "taskId",
+            "availability"
+          ]
+        }
       }
     },
     "inf:tasks:show": {
@@ -137932,8 +138128,10 @@
                       "computers.resources",
                       "quota.snapshot",
                       "tasks.board",
+                      "tasks.worktree-shells",
                       "tasks.detail",
                       "tasks.search",
+                      "tasks.attachments",
                       "feed.recent",
                       "forge.changes",
                       "automation.list",
@@ -138620,8 +138818,10 @@
                       "computers.resources",
                       "quota.snapshot",
                       "tasks.board",
+                      "tasks.worktree-shells",
                       "tasks.detail",
                       "tasks.search",
+                      "tasks.attachments",
                       "feed.recent",
                       "forge.changes",
                       "automation.list",
@@ -139437,8 +139637,10 @@
                       "computers.resources",
                       "quota.snapshot",
                       "tasks.board",
+                      "tasks.worktree-shells",
                       "tasks.detail",
                       "tasks.search",
+                      "tasks.attachments",
                       "feed.recent",
                       "forge.changes",
                       "automation.list",
@@ -156320,6 +156522,9 @@
                                 "text": {
                                   "type": "string"
                                 },
+                                "spokenInputId": {
+                                  "type": "string"
+                                },
                                 "through": {
                                   "type": "string",
                                   "const": "command"
@@ -156390,6 +156595,12 @@
                                   ]
                                 },
                                 "words": {
+                                  "type": "string"
+                                },
+                                "spokenReplyId": {
+                                  "type": "string"
+                                },
+                                "spokenWords": {
                                   "type": "string"
                                 },
                                 "withdrawn": {
@@ -156817,6 +157028,25 @@
                                 },
                                 "folding": {
                                   "type": "boolean"
+                                },
+                                "spokenStatus": {
+                                  "type": "object",
+                                  "properties": {
+                                    "askId": {
+                                      "type": "string"
+                                    },
+                                    "text": {
+                                      "type": "string"
+                                    },
+                                    "id": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "askId",
+                                    "text",
+                                    "id"
+                                  ]
                                 }
                               },
                               "required": [
@@ -163415,6 +163645,9 @@
               "text": {
                 "type": "string"
               },
+              "spokenInputId": {
+                "type": "string"
+              },
               "through": {
                 "type": "string",
                 "const": "command"
@@ -163485,6 +163718,12 @@
                 ]
               },
               "words": {
+                "type": "string"
+              },
+              "spokenReplyId": {
+                "type": "string"
+              },
+              "spokenWords": {
                 "type": "string"
               },
               "withdrawn": {
@@ -163908,6 +164147,25 @@
               },
               "folding": {
                 "type": "boolean"
+              },
+              "spokenStatus": {
+                "type": "object",
+                "properties": {
+                  "askId": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "askId",
+                  "text",
+                  "id"
+                ]
               }
             },
             "required": [
@@ -172160,8 +172418,10 @@
                       "computers.resources",
                       "quota.snapshot",
                       "tasks.board",
+                      "tasks.worktree-shells",
                       "tasks.detail",
                       "tasks.search",
+                      "tasks.attachments",
                       "feed.recent",
                       "forge.changes",
                       "automation.list",
@@ -172848,8 +173108,10 @@
                       "computers.resources",
                       "quota.snapshot",
                       "tasks.board",
+                      "tasks.worktree-shells",
                       "tasks.detail",
                       "tasks.search",
+                      "tasks.attachments",
                       "feed.recent",
                       "forge.changes",
                       "automation.list",
@@ -173525,8 +173787,10 @@
                       "computers.resources",
                       "quota.snapshot",
                       "tasks.board",
+                      "tasks.worktree-shells",
                       "tasks.detail",
                       "tasks.search",
+                      "tasks.attachments",
                       "feed.recent",
                       "forge.changes",
                       "automation.list",

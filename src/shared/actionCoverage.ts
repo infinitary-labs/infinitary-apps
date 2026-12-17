@@ -679,6 +679,14 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
  */
 // i18n-exempt: coverage reasons, read by the coverage check and its tests, never shown
 export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionException>> = {
+  "inf:spoken-replies:say": [
+    "window",
+    "Plays the active window's fresh authored reply locally; it does not change a setting",
+  ],
+  "inf:spoken-replies:stop": [
+    "window",
+    "Stops the requesting window's current spoken reply; it does not change a setting",
+  ],
   "inf:devices:join": [
     "credential",
     `Joins the first mate on another ${COMPUTER.one} with the link its person pasted; the link is a credential`,
@@ -751,6 +759,14 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "Saves the picture or recording the picture viewer shows into Downloads on the computer whose window asked",
   ],
+  "inf:tasks:view-attachment": [
+    "window",
+    "Opens a verified task attachment in the file viewer after a panel gesture",
+  ],
+  "inf:tasks:save-attachment": [
+    "window",
+    "Saves the task attachment shown in the file viewer into Downloads on the captain's press",
+  ],
   "inf:cards:view-file": [
     "window",
     "Opens a card's file in the file viewer of the window the captain pressed View in",
@@ -779,6 +795,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   "inf:cards:open-saved-file": [
     "window",
     "Opens a saved card file on the computer whose window asked",
+  ],
+  "inf:tasks:open-worktree-shell": [
+    "window",
+    "Opens Terminal at a verified local task worktree on the computer whose panel was pressed",
   ],
   "inf:secrets:export": [
     "credential",

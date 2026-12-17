@@ -1334,6 +1334,10 @@
 "commandSizeLarger" = "Powiększ wszystko";
 "commandSizeReset" = "Przywróć zwykły rozmiar";
 "commandSizeSmaller" = "Pomniejsz wszystko";
+"commandSpokenReplay" = "Odtwórz odpowiedź";
+"commandSpokenReplayWords" = "Odtwórz odpowiedź";
+"commandSpokenStop" = "Przestań mówić";
+"commandSpokenStopWords" = "Przestań mówić";
 "commandTaskCloseDone" = "Zamknij zadanie jako gotowe";
 "commandTaskCloseDoneWords" = "gotowe, zakończ, zakończone, ukończ, zamknij, dziennik, zadanie";
 "commandTaskEditTags" = "Edytuj etykiety zadania";
@@ -4141,6 +4145,8 @@
 "refuseShowAStartedTaskThatCanSwitchModel" = "Najpierw pokaż zakładkę „Informacje” uruchomionego zadania, które może zmienić model";
 "refuseShowAStartedTasksRecordFirst" = "Najpierw pokaż dziennik uruchomionego zadania";
 "refuseShowATaggableTasksRecordFirst" = "Najpierw pokaż dziennik zadania, którego projekt ma etykiety";
+"refuseSpokenNoReplay" = "Brak odpowiedzi do odtworzenia";
+"refuseSpokenNotPlaying" = "Żadna odpowiedź nie jest odtwarzana";
 "refuseTabIsOnComputer" = "Zakładka %2$@ jest na komputerze %1$@";
 "refuseThatTabIsAlreadyShown" = "Ta zakładka jest już pokazana";
 "refuseThereIsNoOtherTabToGo" = "Nie ma innej zakładki, do której można przejść";
@@ -5311,6 +5317,8 @@
 "settingsGeneralResetting" = "Resetowanie…";
 "settingsGeneralShowInDock" = "Pokazuj w Docku";
 "settingsGeneralShowInDockDescription" = "Po wyłączeniu ikona w Docku znika, a okno zostaje.";
+"settingsGeneralSpokenReplies" = "Mówione odpowiedzi";
+"settingsGeneralSpokenRepliesDescription" = "Słuchaj odpowiedzi na tym komputerze głosem Jamie (Premium). Tekst i karty pozostają dostępne.";
 "settingsGeneralStartAtLogin" = "Uruchamiaj przy logowaniu";
 "settingsGeneralStartAtLoginDescription" = "Uruchamiaj Infinitary po zalogowaniu się na komputerze.";
 "settingsGeneralYourPanels" = "Twoje panele";
@@ -6984,6 +6992,10 @@
 "shellSettingSearchGroup" = "Ustawienia";
 "shellSettingSearchHint" = "Strzałki wybierają · Enter otwiera · Escape cofa";
 "shellSettingSearchLabel" = "Szukaj w ustawieniach";
+"shellSpokenRepliesFailed" = "Nie udało się odtworzyć głosu. Odpowiedź nadal można przeczytać.";
+"shellSpokenRepliesReplay" = "Odtwórz odpowiedź";
+"shellSpokenRepliesStop" = "Przestań mówić";
+"shellSpokenRepliesUnavailable" = "Głos jest niedostępny. Odpowiedź nadal można przeczytać.";
 "shellTopBarBack" = "Wstecz";
 "shellTopBarCloseWindow" = "Zamknij okno";
 "shellTopBarMaximize" = "Maksymalizuj";

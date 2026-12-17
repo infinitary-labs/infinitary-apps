@@ -47,6 +47,9 @@
     // Framework-free consumers joined to the real card/task producers in readyWaiting.test.
     // The Activity panel's project focus rule, which the phone's parity fixtures run (scripts/generate-phone-scene.ts).
     "src/panels/activity/feedRows.ts",
+    // The native speech ownership test exercises the real conversation queue.
+    "src/renderer/src/voice/spokenConversation.ts",
+    "src/renderer/src/voice/spokenReplyQueue.ts",
     "src/renderer/src/cards/recordFooter.ts",
     "src/renderer/src/cards/cardFileWords.ts",
     "src/renderer/src/cards/taskTimeWords.ts",

@@ -1304,6 +1304,32 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandMessageTakeBackWords());
     },
   },
+  "spoken.stop": {
+    get label() {
+      return m.commandSpokenStop();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "close",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandSpokenStopWords());
+    },
+  },
+  "spoken.replay": {
+    get label() {
+      return m.commandSpokenReplay();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandSpokenReplayWords());
+    },
+  },
   "settings.runbooks": {
     get label() {
       return m.commandSettingsRunbooks();

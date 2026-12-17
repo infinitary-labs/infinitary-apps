@@ -3,6 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { type DictationField, focusedDictationField } from "../voice/dictationFields";
 import { type MicLine, readMicAccess, settledMicLine } from "../voice/micAccess";
 import { RECORDING_LIMIT_SECONDS } from "../voice/recordingPieces";
+import { interruptSpokenInput } from "../voice/spokenRuntime";
 import { voiceController } from "../voice/voiceController";
 import { insertVoiceTranscript } from "../voice/voiceInput";
 import { mainInputHeld, transcribeRecording } from "./composer";
@@ -135,6 +136,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         return;
       // A held input ignores hold-to-talk too (docs/first-launch.md).
       if (mainInputHeld(get())) return;
+      interruptSpokenInput();
       // The words go where the person is typing, and its lines draw there.
       const voiceField = focusedDictationField();
       if (voiceModelReady !== true) {

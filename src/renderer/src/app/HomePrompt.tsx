@@ -10,6 +10,7 @@ import { CARD_SIZES } from "../cards/cardGeometry";
 import { VoiceInput } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
+import { SpokenReplyControls } from "../voice/SpokenReplyControls";
 import { CallNotice } from "./CallNotice";
 import { ComposerNotice } from "./ComposerNotice";
 import { ControlOffNotice } from "./ControlOffNotice";
@@ -393,6 +394,7 @@ export const HomePrompt = memo(function HomePrompt() {
           pointerEvents: "auto",
         }}
       >
+        <SpokenReplyControls />
         <ComposerNotice width={PROMPT_WIDTH} />
         <CallNotice width={PROMPT_WIDTH} />
         <VoiceNotice width={PROMPT_WIDTH} />

@@ -54,6 +54,7 @@ describe("FirstmateAgent", () => {
       "app_change",
       "app_state",
       "close_card",
+      "compose_reply",
       "correction_case",
       "create_task",
       "crew_status",

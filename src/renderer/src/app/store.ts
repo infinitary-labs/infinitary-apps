@@ -26,6 +26,7 @@ import {
 import { appReadExecutor, readBoardWithoutClosed } from "../plugins/reads/appExecutor";
 import { resyncReads, retryFailedReads } from "../plugins/reads/resync";
 import type { AccountArrival } from "../settings/accountArrival";
+import { initSpokenReplies, spokenEvent, updateSpokenContext } from "../voice/spokenRuntime";
 import { detectVoiceSupport } from "../voice/voiceInput";
 import { recognizerPlace } from "../voice/whisperClient";
 import { type AppearanceSlice, appearanceSlice } from "./appearance";
@@ -526,6 +527,21 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   init: () => {
     if (get().initialized) return;
     set({ initialized: true });
+    initSpokenReplies();
+    const updateSpeech = (state: ShellState) =>
+      updateSpokenContext({
+        home: state.view === "home" && state.thisMac !== null && !changesOff(state.thisMac),
+        recording: state.recording,
+      });
+    updateSpeech(get());
+    useShellStore.subscribe((state, previous) => {
+      if (
+        state.view !== previous.view ||
+        state.recording !== previous.recording ||
+        state.thisMac !== previous.thisMac
+      )
+        updateSpeech(state);
+    });
     // What this app is: the one holding Firstmate, or a view of another Mac.
     window.infinitary.devices.onThisMac((thisMac) => get().applyThisMac(thisMac));
     void window.infinitary.devices
@@ -724,6 +740,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   clearPendingDeviceArrival: () => set({ pendingDeviceArrival: null }),
   clearPendingDeviceForgeSignIn: () => set({ pendingDeviceForgeSignIn: null }),
   applyEvent: (event) => {
+    spokenEvent(event);
     // The shared show-card door (inf:cards:show-past): Firstmate's pointing
     // and the shell's own gestures open the same held past-card entry.
     if (event.type === "past_card_shown") get().openPastCard(event.cardId);

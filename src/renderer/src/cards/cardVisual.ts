@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { installedBindings, installedKeymap } from "../design/core/installedKeys";
 import { focusWithRing } from "../design/focus";
-import { controllerOf } from "../plugins/frames/frameFocus";
+import { controllerOf, focusFrame } from "../plugins/frames/frameFocus";
 import { offersPointAt } from "./annotationBridge";
 import { bringIntoView, shownStageEntry } from "./cardFind";
 import { readingScrollTop } from "./cardKeys";
@@ -191,7 +191,7 @@ function attachVisualHandlers(
       if (box.focus === "frame") {
         if (!(answered?.allowFocus.has("frame") && (onCardOrBody || onFrame))) return;
         if (answered.allowTyping && box.mode !== "visual") typingFromCursor = frame;
-        if (document.activeElement !== frame) frame.focus({ preventScroll: true });
+        if (document.activeElement !== frame) focusFrame(frame);
       } else if (box.focus === "card") {
         if (
           !(
@@ -358,7 +358,7 @@ export function selectCardWords(): void {
     options: 0,
     onField: false,
   });
-  if (document.activeElement !== frame) frame.focus({ preventScroll: true });
+  if (document.activeElement !== frame) focusFrame(frame);
   requestCursor(frame, ["frame"], true);
   controller.visual({ mode: "visual", vim, ...sightIn(frame) });
 }

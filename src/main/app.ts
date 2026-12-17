@@ -76,6 +76,7 @@ import { callsHere } from "./callsHere";
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { commandStarter, letViewAgentGo, moveLoginToCommand } from "./commandStarter";
+import { removeAbandonedFileViews } from "./frames/fileViewCleanup";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
@@ -144,6 +145,7 @@ import {
   packagedFlavor,
   readPackageJsonAt,
 } from "./userDataDir";
+import { SpokenReplySettings } from "./voice/spokenReplySettings";
 import { createVoiceHelper, speechPlace } from "./voice/voiceHelper";
 import { VoiceModelService } from "./voice/voiceModelService";
 import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
@@ -1051,8 +1053,10 @@ export async function startApp(
         const now = programIdentity(programPath);
         return programAtStart !== null && now !== null && now !== programAtStart;
       };
+      const spokenReplies = new SpokenReplySettings(join(dataDir, "spoken-replies.json"));
       const shell: Shell = new Shell({
         keyReminders: () => keyReminders,
+        spokenReplies: () => spokenReplies,
         keySystem: desktop.keys,
         policy,
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
@@ -1386,7 +1390,11 @@ export async function startApp(
           panelLibrary: (version) => shell.panelLibrary(version),
         },
       });
-      const fileViews = windowFileViews(shell, frameLib.pins);
+      const fileViewsDir = join(app.getPath("userData"), "file-views");
+      await removeAbandonedFileViews(fileViewsDir).catch((error: unknown) => {
+        console.warn("[file viewer] Could not remove an abandoned staged copy:", error);
+      });
+      const fileViews = windowFileViews(shell, frameLib.pins, fileViewsDir);
       const reminders = new KeyReminderStore(join(app.getPath("userData"), "key-reminders.json"));
       keyReminders = reminders;
       reminders.subscribe((value) => broadcast("inf:keyboard:reminders", value));
@@ -1421,6 +1429,7 @@ export async function startApp(
         dataDir,
         shell,
         keyReminders: reminders,
+        spokenReplies,
         cardOverlay,
         host,
         frameMounts,

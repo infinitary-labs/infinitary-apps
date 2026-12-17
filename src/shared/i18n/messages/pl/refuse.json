@@ -41,6 +41,8 @@
   "refuseShowAStartedTaskThatCanSwitchModel": "Najpierw pokaż zakładkę „Informacje” uruchomionego zadania, które może zmienić model",
   "refuseShowAStartedTasksRecordFirst": "Najpierw pokaż dziennik uruchomionego zadania",
   "refuseShowATaggableTasksRecordFirst": "Najpierw pokaż dziennik zadania, którego projekt ma etykiety",
+  "refuseSpokenNoReplay": "Brak odpowiedzi do odtworzenia",
+  "refuseSpokenNotPlaying": "Żadna odpowiedź nie jest odtwarzana",
   "refuseTabIsOnComputer": "Zakładka {tab} jest na komputerze {computer}",
   "refuseThatTabIsAlreadyShown": "Ta zakładka jest już pokazana",
   "refuseThereIsNoOtherTabToGo": "Nie ma innej zakładki, do której można przejść",

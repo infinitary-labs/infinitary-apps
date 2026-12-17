@@ -4,7 +4,7 @@ import { workFromWindow } from "@core/helper/fromWindow";
 import type { HomeHandOver } from "@core/homeMove/outgoing";
 import { HOME_MOVING, setAsideRecord, WAY_BACK_KEY } from "@core/homeMove/record";
 import { HERE } from "@shared/deviceNames";
-import { replayedPointing } from "@shared/events";
+import { replayedPointing, withoutReplayedSpeech } from "@shared/events";
 import type { PushChannel } from "@shared/ipc";
 import type { Attendance } from "./attendance";
 import type { OwnedRun } from "./runCommand";
@@ -86,9 +86,11 @@ export class ShellHome {
           door,
           // An old ask to point the window, sent again after a drop, moves nobody.
           broadcast: (channel, payload, replayed) => {
-            if (!replayedPointing(channel, payload, replayed)) this.host.ownPush(channel, payload);
+            if (!replayedPointing(channel, payload, replayed))
+              this.host.ownPush(channel, withoutReplayedSpeech(channel, payload, replayed));
           },
           ...(this.options.keyReminders ? { keyReminders: this.options.keyReminders } : {}),
+          ...(this.options.spokenReplies ? { spokenReplies: this.options.spokenReplies } : {}),
           // A gap the first mate could not replay: the window reads everything again.
           onReload: () => this.host.readAgainHere(),
           // A drop the link dialed through: the window asks its one-time reads again.

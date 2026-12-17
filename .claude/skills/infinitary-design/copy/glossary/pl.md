@@ -217,6 +217,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Remote Login (macOS's own name) | „Zdalne logowanie” | macOS's own Polish name in Sharing, quoted mid-sentence. |
 | Remove (a device) | Usuń | |
 | repair (the task repairing a held batch) | naprawa | Feminine; "{key} go naprawia" for the task at work; the change it makes stays "poprawka". |
+| Replay reply | Odtwórz odpowiedź | The command and the button; imperative. |
 | report | raport, zgłosić | |
 | repository (one of a project's) | repozytorium | Neuter, plural "repozytoria"; "Dodaj repozytorium", "2 repozytoria". Names one of a project's repositories; what work belongs to stays "projekt". |
 | reset (Infinitary on this computer) | zresetować | Settings → General's row that deletes everything the app keeps on this computer; apart from "usunąć trwale", which clears tasks only. |
@@ -242,12 +243,14 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | sign-in / sign in | logowanie / zalogować się | "zaloguj się ponownie". |
 | skills (an agent's) | umiejętności | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | budżet wydatków | „Budżet” alone on the button, the row and the task's facts; the menu item says „Budżet wydatków” and the command „Ustaw budżet wydatków”; the crew "rozkłada pracę" (paces) within it. Kept apart from "limit" (a plan's allowance). |
+| Spoken replies | Mówione odpowiedzi | Settings → General. Off until turned on. Jamie (Premium) is the voice name, not the task level. |
 | standing reply (your words kept on a task, which pass its holds) | stała odpowiedź | |
 | start | uruchomić | |
 | starter | podpowiedź | A button that begins a sentence in the message box. |
 | Steer (button) | Pokieruj | |
 | stop | zatrzymać | |
 | stop (a batch) | przerwać | "Przerwij pakiet", "przerwany przez ciebie"; kept apart from "wstrzymany", a held batch; a task is still "zatrzymać". |
+| Stop speaking | Przestań mówić | The command and the button; imperative. |
 | story (a change's) | opis zmiany | What a change says about itself; "historia" would read as a log of the past. |
 | subscription | subskrypcja | |
 | tab (a task's or a panel's) | zakładka | Never "karta", which is a card. |
@@ -278,6 +281,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | „Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | użytkownik | "jako {user}"; "Działa jako {user}" for running as that user. |
 | version (replaces SHA, hash) | wersja | |
+| voice | głos | The spoken-reply voice; "Nie udało się odtworzyć głosu". |
 | waiting on others (sub-line under Working) | czeka na innych | |
 | Waiting on you (board lane) | Czeka na ciebie | |
 | web search (Settings > Intelligence list) | wyszukiwanie w sieci | Exa Free keeps its own name. |

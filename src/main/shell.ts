@@ -976,6 +976,7 @@ export class Shell {
       notifications: this.ownNotifications,
       updates: this.options.updates,
       ...(this.options.keyReminders ? { keyReminders: this.options.keyReminders } : {}),
+      ...(this.options.spokenReplies ? { spokenReplies: this.options.spokenReplies } : {}),
       ...(this.options.openPage ? { openPage: this.options.openPage } : {}),
       relaunch: (how) => {
         if (this.mode?.kind === "beside") this.options.relaunch(how);
@@ -1006,7 +1007,11 @@ export class Shell {
    * is this computer's own.
    */
   private ownPush(channel: PushChannel, payload: unknown): void {
-    if (this.showsAnother() && FIRST_MATE_PUSHES.has(channel)) return;
+    if (
+      this.showsAnother() &&
+      (FIRST_MATE_PUSHES.has(channel) || channel === "inf:spoken-replies:reset")
+    )
+      return;
     this.options.broadcast(channel, this.windowPush(channel, payload));
   }
 
@@ -1118,6 +1123,7 @@ export class Shell {
         if (primary) void this.checkWork();
       },
       ...(this.options.keyReminders ? { keyReminders: this.options.keyReminders } : {}),
+      ...(this.options.spokenReplies ? { spokenReplies: this.options.spokenReplies } : {}),
       nobodyHere: () => !this.inFront && this.unsent.size === 0,
       wordsLeft: () => this.unsent.size > 0,
       phoneActed: () => this.attendance?.phoneActed(),

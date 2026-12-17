@@ -928,6 +928,7 @@ export function toolContent(output: ToolOutput) {
  * (docs/knowledge.md) serve every build.
  */
 export const FIRSTMATE_TOOLS: readonly { name: string; module: string }[] = [
+  { name: "compose_reply", module: "src/core/orchestrator/firstmateTools.ts" },
   { name: "emit_card", module: "src/core/pi/cardTool.ts" },
   { name: "close_card", module: "src/core/pi/cardTool.ts" },
   { name: "spawn_crewmate", module: "src/core/pi/crewTools.ts" },

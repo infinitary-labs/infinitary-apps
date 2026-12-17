@@ -477,6 +477,8 @@ export const pushContract = {
   // The key reminder's switch and the keys pressed, whole, after every change
   // (docs/keyboard.md, "The key reminder").
   "inf:keyboard:reminders": { payload: keyRemindersSchema, surface: "host" },
+  "inf:spoken-replies:changed": { payload: z.boolean(), surface: "host" },
+  "inf:spoken-replies:reset": { payload: z.null(), surface: "host" },
   // The window took a two-key shortcut's first key and waits for the second:
   // each pair that may follow, for the next-keys hint, or null once it stopped.
   "inf:keyboard:next": { payload: nextKeysSchema, surface: "host" },

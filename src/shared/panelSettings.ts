@@ -134,6 +134,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   purge: { unreadable: "act" },
   "kept-files": { unreadable: "later" },
   dictation: { unreadable: "home" },
+  "spoken-replies": { unreadable: "later" },
   "ambient-own-style": { unreadable: "own" },
   "own-theme": { unreadable: "own" },
   "firstmate-model": { unreadable: "unchecked" },

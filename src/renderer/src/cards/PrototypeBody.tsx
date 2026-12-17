@@ -51,7 +51,11 @@ import type {
   FrameInset,
   FrameMountSpec,
 } from "../plugins/frames/frameController";
-import { GESTURE_FOCUS_FRAMES, whenFrameHoldsFocus } from "../plugins/frames/frameFocus";
+import {
+  focusFrame,
+  GESTURE_FOCUS_FRAMES,
+  whenFrameHoldsFocus,
+} from "../plugins/frames/frameFocus";
 import { describeFocus, openFrameLink } from "../plugins/frames/frameLink";
 import {
   dismissEmptyAnnotation,
@@ -851,7 +855,7 @@ function useCollect(
       // may replace this body, and a key still on its way into a frame that
       // goes is never answered (INF-2927).
       if (focusUnpicked && reading && reading.answered < reading.of) {
-        frameRef.current?.focus({ preventScroll: true });
+        focusFrame(frameRef.current);
         void controller.collect(true);
       }
       return reading;
@@ -876,7 +880,7 @@ function useQuestions(
       if (!controller) return "none";
       // A frame's own script cannot take focus (FRAME_ALLOW): a key's step
       // gives the frame focus first, and its bridge moves it to the question.
-      if (ask.keyboard) frameRef.current?.focus({ preventScroll: true });
+      if (ask.keyboard) focusFrame(frameRef.current);
       return landed(frameRef.current, await controller.question(ask));
     };
     questionRef.current = step;
@@ -919,7 +923,7 @@ function useBodyReveal(
         latest.current.revision?.offerId === offer &&
         (!latest.current.admit || latest.current.admit());
       if (!frame || !admitted() || !(await frameDrawn(frame)) || !admitted()) return false;
-      if (keyboard) frame.focus({ preventScroll: true });
+      if (keyboard) focusFrame(frame);
       const box = await controllerRef.current?.reveal(
         offer,
         latest.current.revisionStart?.(start) ?? start,

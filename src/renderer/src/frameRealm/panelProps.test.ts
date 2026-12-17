@@ -65,6 +65,18 @@ function fakeBridge() {
 }
 
 describe("PanelProps in the frame realm", () => {
+  // SCR-27 asks for a task-ID-only shell action on a panel that declares eligibility.
+  it("only offers the shell action to a panel declaring the worktree read", async () => {
+    const bridge = fakeBridge();
+    const withoutRead = framePanelProps({ id: "meter", reads: [], sql: [] }, bridge.api);
+    expect(withoutRead.worktreeShell).toBeUndefined();
+    const withRead = framePanelProps(
+      { id: "meter", reads: ["tasks.worktree-shells"], sql: [] },
+      bridge.api,
+    );
+    await withRead.worktreeShell?.open("task-id");
+    expect(bridge.api.action).toHaveBeenCalledWith("worktreeShell.open", "task-id");
+  });
   it("serves the reads the panel declared over bridge.subscribe, and throws at the call for one it did not", async () => {
     const bridge = fakeBridge();
     const props = framePanelProps(

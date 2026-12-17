@@ -6422,6 +6422,9 @@
 "settingsSubscriptionsPaused" = "en pause";
 "settingsSubscriptionsPersonalResourcesDescription" = "Les nouvelles conversations des équipiers utilisent les instructions et compétences globales du ordinateur où vit votre second, avec les compétences des plugins d’agent que vous y avez activés. Les autres ordinateurs qui exécutent du travail en gardent une copie, renvoyée seulement quand elle change. Les règles de l’équipage régissent la livraison ; votre fichier guide le style et le jugement.";
 "settingsSubscriptionsPersonalResourcesTitle" = "Instructions et compétences globales";
+"settingsSubscriptionsReadFailedMissing" = "Votre allocation n’a pas pu être lue la dernière fois : Antigravity CLI (agy) n’est pas installé sur %1$@.";
+"settingsSubscriptionsReadFailedOther" = "Votre allocation n’a pas pu être lue la dernière fois.";
+"settingsSubscriptionsReadFailedSignedOut" = "Votre allocation n’a pas pu être lue la dernière fois : Antigravity CLI (agy) n’est pas connecté. Connectez-vous à Antigravity CLI dans un terminal sur %1$@.";
 "settingsSubscriptionsReaderEmpty" = "Votre lecteur d’allocation n’a trouvé aucune allocation à afficher, donc Infinitary ne la mesure pas.";
 "settingsSubscriptionsReaderFailed" = "Votre lecteur d’allocation s’est arrêté sur une erreur, donc l’allocation n’a pas été lue cette fois.";
 "settingsSubscriptionsReaderLine" = "Un lecteur d’allocation peut la mesurer : choisissez Lecteur d’allocation dans le menu de cette ligne.";

@@ -7615,6 +7615,9 @@
     <string name="settingsSubscriptionsPaused">pausada</string>
     <string name="settingsSubscriptionsPersonalResourcesDescription">As novas conversas dos tripulantes usam as instruções e habilidades globais do computador onde mora seu imediato, junto com as habilidades dos plugins de agente que você ativou lá. Os outros computadores que executam trabalho guardam uma cópia, enviada de novo só quando ela muda. As regras da tripulação regem a entrega; seu arquivo orienta o estilo e o julgamento.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Instruções e habilidades globais</string>
+    <string name="settingsSubscriptionsReadFailedMissing">Não foi possível ler sua franquia da última vez: o Antigravity CLI (agy) não está instalado em %1$s.</string>
+    <string name="settingsSubscriptionsReadFailedOther">Não foi possível ler sua franquia da última vez.</string>
+    <string name="settingsSubscriptionsReadFailedSignedOut">Não foi possível ler sua franquia da última vez: o Antigravity CLI (agy) não está com login. Faça login nele em um terminal em %1$s.</string>
     <string name="settingsSubscriptionsReaderEmpty">Seu leitor de franquia não encontrou franquia para mostrar, então o Infinitary não a mede.</string>
     <string name="settingsSubscriptionsReaderFailed">Seu leitor de franquia parou com um erro, então a franquia não foi lida desta vez.</string>
     <string name="settingsSubscriptionsReaderLine">Um leitor de franquia pode medi-la: escolha Leitor de franquia no menu desta linha.</string>

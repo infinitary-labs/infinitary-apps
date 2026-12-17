@@ -2,12 +2,13 @@ import { spawn } from "node:child_process";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { isAgyUsageSignInRefusal } from "@shared/authFailure";
 import { keepsOneAccount } from "@shared/providers";
 import { hostEnv } from "../hostEnv";
 import { killGroup } from "../jobs/jobManager";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
-import type { PushedWindow } from "../quota/pushedQuota";
+import type { PushedReadFailureReason, PushedWindow } from "../quota/pushedQuota";
 import { resolveAgyExecutable } from "./agyExecutable";
 import {
   buildAgyFolderLaunch,
@@ -57,6 +58,9 @@ export const STOP_GRACE_MS = 2_000;
 /** More output than a usage report ever prints: the read stops there. */
 const REPORT_OUTPUT_MAX_BYTES = 1024 * 1024;
 
+/** How much of a run's stderr is kept: the sign-in check's refusal is one line. */
+const STDERR_KEPT_CHARS = 4096;
+
 /** The sign-in check: exits non-zero with no browser when the program has no usable sign-in. */
 const USAGE_CHECK_ARGS = ["usage", "--json"] as const;
 
@@ -87,7 +91,17 @@ export type UsageRead =
   /** `limits`: every Gemini limit the report names, of any window (`parseGeminiLimits`). */
   | { status: "ok"; windows: PushedWindow[]; limits?: GeminiLimit[] }
   | { status: "missing" }
-  | { status: "unreadable"; detail: string };
+  /** `signedOut`: the program's own sign-in check answered that it has no usable sign-in. */
+  | { status: "unreadable"; detail: string; signedOut?: true };
+
+/** A read that kept nothing. */
+type FailedUsageRead = Exclude<UsageRead, { status: "ok" }>;
+
+/** How one run of the program ended, with what it printed; `stderr` is empty unless the run kept it. */
+type AgyRun = { code: number | null; stdout: string; stderr: string };
+
+/** One run's limits; `keepStderr` keeps the start of what the program prints on stderr. */
+type AgyRunLimits = { waitMs: number; keepStderr?: true };
 
 /**
  * Runs the program's sign-in check and then its usage report once, in a
@@ -137,23 +151,15 @@ export async function readUsageReport(options: {
     return { status: "unreadable", detail: "no home of the app's own to read in" };
   }
   try {
-    const checked = await runAgy(
-      program.command,
-      [...program.args, ...USAGE_CHECK_ARGS],
-      env,
-      CHECK_WAIT_MS,
-    );
+    const checked = await runAgy(program.command, [...program.args, ...USAGE_CHECK_ARGS], env, {
+      waitMs: CHECK_WAIT_MS,
+      keepStderr: true,
+    });
     if (checked instanceof Error) return { status: "unreadable", detail: checked.message };
-    if (checked.code !== 0) {
-      // i18n-exempt: a log detail for developers
-      return { status: "unreadable", detail: `sign-in check exit ${checked.code ?? "signal"}` };
-    }
-    const output = await runAgy(
-      program.command,
-      [...program.args, ...USAGE_REPORT_ARGS],
-      env,
-      options.waitMs ?? REPORT_WAIT_MS,
-    );
+    if (checked.code !== 0) return signInCheckFailed(checked);
+    const output = await runAgy(program.command, [...program.args, ...USAGE_REPORT_ARGS], env, {
+      waitMs: options.waitMs ?? REPORT_WAIT_MS,
+    });
     if (output instanceof Error) return { status: "unreadable", detail: output.message };
     // i18n-exempt: a log detail for developers
     if (output.code !== 0)
@@ -177,6 +183,23 @@ export async function readUsageReport(options: {
 }
 
 /**
+ * A sign-in check that did not pass. It is a sign-out only on the program's
+ * own refusal for want of a sign-in: a check that exits non-zero for another
+ * cause, is stopped at its limit or is ended from outside says nothing about
+ * the sign-in.
+ */
+function signInCheckFailed(checked: AgyRun): UsageRead {
+  // The kept measurement of the refusal does not tell which stream carried it.
+  const refused = isAgyUsageSignInRefusal(`${checked.stderr}\n${checked.stdout}`);
+  return {
+    status: "unreadable",
+    // i18n-exempt: a log detail for developers
+    detail: `sign-in check exit ${checked.code ?? "signal"}`,
+    ...(refused ? { signedOut: true as const } : {}),
+  };
+}
+
+/**
  * Runs the program once in a process group of its own (on Windows, a job of
  * its own) and answers its exit code and output. When the run ends, by
  * its answer, its time limit or its output limit, the group is stopped whole.
@@ -185,15 +208,15 @@ function runAgy(
   command: string,
   args: string[],
   env: NodeJS.ProcessEnv,
-  waitMs: number,
-): Promise<{ code: number | null; stdout: string } | Error> {
+  limits: AgyRunLimits,
+): Promise<AgyRun | Error> {
   const windows = hostPlatform() === "win32";
   return new Promise((resolve) => {
     let child: ReturnType<typeof spawn>;
     try {
       child = spawn(command, args, {
         env,
-        stdio: ["ignore", "pipe", "ignore"],
+        stdio: ["ignore", "pipe", limits.keepStderr ? "pipe" : "ignore"],
         detached: !windows,
         windowsHide: true,
       });
@@ -210,6 +233,7 @@ function runAgy(
       led: windows && child.pid ? windowsJobs.lead(child.pid) : undefined,
     };
     let stdout = "";
+    let stderr = "";
     let bytes = 0;
     // A program that ignores SIGTERM is killed, and the read ends then even
     // when a program it started still holds its output open: "close" waits
@@ -220,11 +244,12 @@ function runAgy(
       hard ??= setTimeout(() => {
         stopGroup(group, "SIGKILL");
         child.stdout?.destroy();
-        resolve({ code: null, stdout });
+        child.stderr?.destroy();
+        resolve({ code: null, stdout, stderr });
       }, STOP_GRACE_MS);
       hard.unref?.();
     };
-    const timer = setTimeout(stop, waitMs);
+    const timer = setTimeout(stop, limits.waitMs);
     timer.unref?.();
     child.stdout?.on("data", (chunk: Buffer) => {
       bytes += chunk.length;
@@ -233,6 +258,10 @@ function runAgy(
         return;
       }
       stdout += chunk.toString("utf8");
+    });
+    // Read to its end, so the program never waits on a full pipe.
+    child.stderr?.on("data", (chunk: Buffer) => {
+      stderr = `${stderr}${chunk.toString("utf8")}`.slice(0, STDERR_KEPT_CHARS);
     });
     child.once("error", (caught) => {
       clearTimeout(timer);
@@ -243,7 +272,7 @@ function runAgy(
       clearTimeout(timer);
       clearTimeout(hard);
       endLeftovers(group);
-      resolve({ code, stdout });
+      resolve({ code, stdout, stderr });
     });
   });
 }
@@ -326,8 +355,20 @@ export type AntigravityAllowanceDeps = {
     windows: readonly PushedWindow[],
     limits?: readonly GeminiLimit[],
   ) => void;
-  /** A background read (working turn or active run-out) kept a new reading, so the shown allowance can move. */
+  /**
+   * A background read (working turn or active run-out) kept a new reading, or
+   * an account's read changed between working and failing, so the shown
+   * allowance can move.
+   */
   onWorkingRead?: () => void;
+  /**
+   * What a read of the account ended in: a reason when it failed, nothing
+   * when it worked, so the account's row can say why it shows what it shows.
+   * Answers whether that differs from the read before (`PushedQuotaStore.noteFailure`).
+   */
+  onFailure?: (accountId: string, reason: PushedReadFailureReason | undefined) => boolean;
+  /** A log line for developers, written once each time an account's read changes between working and failing. */
+  log?: (line: string) => void;
   /** Called when a folder account's token file is missing before a usage read starts. */
   onSignedOut?: (accountId: string) => void;
   /** Optional stand-in launcher passed to the default `readUsageReport` when `read` is omitted. */
@@ -536,6 +577,15 @@ export class AntigravityAllowance {
     return (await this.readOnce(account)) !== undefined;
   }
 
+  private noteFailure(accountId: string, read: FailedUsageRead | undefined): void {
+    const reason = read ? failureReasonOf(read) : undefined;
+    if (!this.deps.onFailure?.(accountId, reason)) return;
+    this.deps.log?.(`${accountId}: ${failureLine(read)}`);
+    // A background read that failed keeps no reading, so nothing else would
+    // tell the row why it still shows what it showed.
+    this.deps.onWorkingRead?.();
+  }
+
   /** One read of the account, its windows recorded and told; undefined when it kept nothing. */
   private async readOnce(
     account: AntigravityAccount,
@@ -556,11 +606,30 @@ export class AntigravityAllowance {
       // i18n-exempt: a log detail for developers
       (): UsageRead => ({ status: "unreadable", detail: "the read failed" }),
     );
-    if (read.status !== "ok") return undefined;
+    if (read.status !== "ok") {
+      this.noteFailure(account.id, read);
+      return undefined;
+    }
     for (const window of read.windows) this.deps.record(account.id, window);
     this.deps.onReading?.(account.id, read.windows, read.limits);
+    // After the windows are kept: the refresh a change of outcome asks for
+    // then shows the new reading with the reason gone.
+    this.noteFailure(account.id, undefined);
     return read;
   }
+}
+
+function failureLine(read: FailedUsageRead | undefined): string {
+  // i18n-exempt: a log line, never shown to a person
+  if (!read) return "allowance read works again";
+  const detail = read.status === "unreadable" ? `: ${read.detail}` : "";
+  // i18n-exempt: a log line, never shown to a person
+  return `allowance read failed (${failureReasonOf(read)}${detail})`;
+}
+
+export function failureReasonOf(read: FailedUsageRead): PushedReadFailureReason {
+  if (read.status === "missing") return "agy_missing";
+  return read.signedOut ? "agy_signed_out" : "agy_failed";
 }
 
 /** The vault accounts the allowance reads for. */

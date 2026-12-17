@@ -7,6 +7,7 @@ import {
   CLAUDE_ACCESS_TRY_AGAIN_LABEL,
   CLAUDE_GATEWAY_LABEL,
 } from "@shared/claudeAccess";
+import { HERE } from "@shared/deviceNames";
 import { awayWord } from "@shared/devices";
 import { formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -77,6 +78,39 @@ function emptyQuotaText(status: QuotaProviderView["status"]): string {
     default:
       return EMPTY_QUOTA_TEXT.notYet;
   }
+}
+
+/**
+ * What a failed allowance read says on its row (`PushedReadFailureReason`),
+ * naming this computer as `HERE` does so a row on another computer names
+ * that one (`hereAs`). Undefined for any other reason.
+ */
+function readFailureText(reason: QuotaProviderView["reason"]): string | undefined {
+  switch (reason) {
+    case "agy_signed_out":
+      return m.settingsSubscriptionsReadFailedSignedOut({ here: HERE.this });
+    case "agy_missing":
+      return m.settingsSubscriptionsReadFailedMissing({ here: HERE.this });
+    case "agy_failed":
+      return m.settingsSubscriptionsReadFailedOther();
+    default:
+      return undefined;
+  }
+}
+
+/** The sentence a row says in place of a meter: the backend's own, or the failed read's. */
+function rowNote(row: QuotaProviderView): string | undefined {
+  return row.detail ?? readFailureText(row.reason);
+}
+
+/** A row that still measures says, under its meters, why its newest read failed. */
+function withReadFailure(
+  view: RowView,
+  kind: RowKind,
+  row: QuotaProviderView | undefined,
+): RowView {
+  const failed = kind === "ok" ? readFailureText(row?.reason) : undefined;
+  return failed ? { ...view, stateText: failed } : view;
 }
 
 /** How old a carried-forward reading is, in the words a person would use. */
@@ -375,9 +409,10 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
     if (kind === "stale") {
       // Last-known-good meters stay; the disclosed reason must not vanish
       // behind "as of Nd ago".
-      if (row.detail) view.stateText = row.detail;
+      const note = rowNote(row);
+      if (note) view.stateText = note;
     } else {
-      view.stateText = row.detail ?? emptyQuotaText(row.status);
+      view.stateText = rowNote(row) ?? emptyQuotaText(row.status);
       // Access with no reader names the one thing that would measure it.
       if (account.access && !account.allowanceReader && row.reason === CLAUDE_ACCESS_REASON)
         view.stateText = `${view.stateText} ${m.settingsSubscriptionsReaderLine()}`;
@@ -405,7 +440,7 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
   if (credits) view.credits = credits;
   const savedResets = row ? savedResetsLine(row.provider, row.savedResets) : undefined;
   if (savedResets) view.savedResets = savedResets;
-  return withHold(view, account, now);
+  return withHold(withReadFailure(view, kind, row), account, now);
 }
 
 /**

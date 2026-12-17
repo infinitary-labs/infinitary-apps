@@ -7139,6 +7139,9 @@
     <string name="settingsSubscriptionsPaused">已暂停</string>
     <string name="settingsSubscriptionsPersonalResourcesDescription">新的船员对话使用你的大副所在电脑上的全局说明和技能，以及你在那里开启的智能体插件的技能。运行工作的其他电脑会保留一份副本，只在内容变化时重新发送。船员规则决定交付方式；你的文件引导风格和判断。</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">全局说明和技能</string>
+    <string name="settingsSubscriptionsReadFailedMissing">上次无法读取你的额度：%1$s 上未安装 Antigravity CLI（agy）。</string>
+    <string name="settingsSubscriptionsReadFailedOther">上次无法读取你的额度。</string>
+    <string name="settingsSubscriptionsReadFailedSignedOut">上次无法读取你的额度：Antigravity CLI（agy）未登录。请在 %1$s 的终端中登录 Antigravity CLI。</string>
     <string name="settingsSubscriptionsReaderEmpty">你的额度读取器没有找到可显示的额度，因此 Infinitary 不测量它。</string>
     <string name="settingsSubscriptionsReaderFailed">你的额度读取器因出错而停止，因此这次没有读取额度。</string>
     <string name="settingsSubscriptionsReaderLine">额度读取器可以测量它：在此行的菜单中选择“额度读取器”。</string>

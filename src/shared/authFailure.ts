@@ -100,6 +100,22 @@ export function isLapsedRefresh(code: unknown, message: string): boolean {
 }
 
 /**
+ * The Antigravity program's refusal of its usage subcommand for want of a
+ * usable sign-in, as agy 1.5.25 and 1.5.26 print it with exit 1. The line's
+ * own start, never a loose "sign in": another failure may quote the words.
+ */
+const AGY_USAGE_SIGN_IN_REFUSAL = /^Error: Please sign in to view account usage\./m;
+
+/**
+ * Whether what `agy usage` printed is that refusal. Fed only that one
+ * command's own output; its exit code is no proof, since the program exits
+ * the same way when it fails for another cause.
+ */
+export function isAgyUsageSignInRefusal(printed: string): boolean {
+  return AGY_USAGE_SIGN_IN_REFUSAL.test(printed);
+}
+
+/**
  * Why a provider stopped serving an account, by class (the cut-off contract,
  * docs/quota.md "Typed cut-offs"). The names are product-neutral, so no
  * provider's own vocabulary crosses the event seam:

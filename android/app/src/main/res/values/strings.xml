@@ -7377,6 +7377,9 @@
     <string name="settingsSubscriptionsPaused">paused</string>
     <string name="settingsSubscriptionsPersonalResourcesDescription">New crewmate sessions use the global instructions and skills of the computer where your first mate lives, with the skills of the agent plugins you turned on there. Other computers that run work keep a copy, sent again only when it changes. Crew rules govern delivery; your file guides style and judgment.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Global instructions and skills</string>
+    <string name="settingsSubscriptionsReadFailedMissing">Your allowance couldn\'t be read last time: Antigravity CLI (agy) isn\'t installed on %1$s.</string>
+    <string name="settingsSubscriptionsReadFailedOther">Your allowance couldn\'t be read last time.</string>
+    <string name="settingsSubscriptionsReadFailedSignedOut">Your allowance couldn\'t be read last time: Antigravity CLI (agy) isn\'t signed in. Sign in to it in a terminal on %1$s.</string>
     <string name="settingsSubscriptionsReaderEmpty">Your allowance reader found no allowance to show, so Infinitary doesn\'t measure it.</string>
     <string name="settingsSubscriptionsReaderFailed">Your allowance reader stopped with an error, so the allowance wasn\'t read this time.</string>
     <string name="settingsSubscriptionsReaderLine">An allowance reader can measure it: choose Allowance reader in this row\'s menu.</string>

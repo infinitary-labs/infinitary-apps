@@ -241,8 +241,9 @@ export const quotaProviderViewSchema = z.object({
    */
   measuredAt: z.number().optional(),
   /**
-   * A sanitized machine reason for a non-ok status: a code from our own
-   * vocabulary, never provider text, never a header, never a URL.
+   * A sanitized machine reason for a non-ok status, or for what an ok row's
+   * newest read ended in: a code from our own vocabulary, never provider
+   * text, never a header, never a URL.
    */
   reason: z.string().optional(),
   /** RFC 9110 Retry-After, as the vendor sent it, when it sent one. */

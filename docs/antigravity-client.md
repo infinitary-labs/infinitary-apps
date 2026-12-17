@@ -233,6 +233,10 @@ The program turns its update off only for `true`, never `1`, and a print-mode ru
 Its JSON names each model group (`command.data.groups`) with its limits (`buckets`), each a `window` ("weekly"), a `remaining_fraction` and a `reset_time`.
 The Gemini group's weekly limit becomes the account's `seven_day` window in the pushed quota store (`usageReport.ts`, `docs/quota.md`), shown with its age like any pushed reading; the other group (Claude and GPT models) and a limit with any other window name are left out, and with no reading the row says nothing was read rather than drawing a meter.
 A report whose groups or limits are not lists reads as nothing, so the last reading stays.
+A read that gives nothing keeps its reason on the account, in memory only and in the store alone (`PushedQuotaStore.noteFailure`): `agy_signed_out` when the program's own sign-in check prints its refusal for want of a sign-in (`isAgyUsageSignInRefusal`), `agy_missing` when the program is not installed, `agy_failed` for any other end, a sign-in check that exits non-zero without that refusal or is stopped at its time limit among them.
+The account's row says the reason under the reading it still shows, or in place of the line that nothing was read yet; that reading stays and routing still counts it, and the next read that works clears the reason.
+Each change between working and failing is logged once as `[antigravity-allowance]` with the account's id, never one line per read, and asks once for the shown allowance to be read again.
+A changed sign-in forgets the reason with the reading, so the next read counts as the account's first.
 A running session is never asked: the report is a separate run of the program.
 A spent plan stops work as "A reached limit" says.
 

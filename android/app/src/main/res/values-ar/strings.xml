@@ -8329,6 +8329,9 @@
     <string name="settingsSubscriptionsPaused">متوقف مؤقتًا</string>
     <string name="settingsSubscriptionsPersonalResourcesDescription">تستخدم محادثات أفراد الطاقم الجديدة التعليمات والمهارات العامة على الحاسوب الذي يقيم عليه نائب القبطان، ومعها مهارات إضافات الوكلاء التي شغّلتها هناك. تحتفظ الحواسيب الأخرى التي تشغّل العمل بنسخة، لا تُرسل من جديد إلا عند تغيّرها. قواعد الطاقم تحكم التسليم؛ وملفك يوجّه الأسلوب والتقدير.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">التعليمات والمهارات العامة</string>
+    <string name="settingsSubscriptionsReadFailedMissing">تعذّرت قراءة رصيد باقتك في المرة الأخيرة: Antigravity CLI ‏(agy) غير مثبّت على %1$s.</string>
+    <string name="settingsSubscriptionsReadFailedOther">تعذّرت قراءة رصيد باقتك في المرة الأخيرة.</string>
+    <string name="settingsSubscriptionsReadFailedSignedOut">تعذّرت قراءة رصيد باقتك في المرة الأخيرة: Antigravity CLI ‏(agy) غير مسجَّل الدخول. سجّل الدخول إليه في طرفية على %1$s.</string>
     <string name="settingsSubscriptionsReaderEmpty">لم يجد قارئ الرصيد رصيدًا لعرضه، لذا لا يقيسه Infinitary.</string>
     <string name="settingsSubscriptionsReaderFailed">توقف قارئ الرصيد بخطأ، لذا لم يُقرأ الرصيد هذه المرة.</string>
     <string name="settingsSubscriptionsReaderLine">يمكن لقارئ الرصيد قياسه: اختر قارئ الرصيد من قائمة هذا الصف.</string>

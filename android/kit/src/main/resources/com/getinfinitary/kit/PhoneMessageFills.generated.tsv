@@ -6659,6 +6659,9 @@ settingsSubscriptionsOneAtATimeNoneActive
 settingsSubscriptionsPaused		
 settingsSubscriptionsPersonalResourcesDescription		
 settingsSubscriptionsPersonalResourcesTitle		
+settingsSubscriptionsReadFailedMissing	here	
+settingsSubscriptionsReadFailedOther		
+settingsSubscriptionsReadFailedSignedOut	here	
 settingsSubscriptionsReaderEmpty		
 settingsSubscriptionsReaderFailed		
 settingsSubscriptionsReaderLine		

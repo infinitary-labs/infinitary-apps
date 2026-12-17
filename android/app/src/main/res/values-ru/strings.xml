@@ -7853,6 +7853,9 @@
     <string name="settingsSubscriptionsPaused">на паузе</string>
     <string name="settingsSubscriptionsPersonalResourcesDescription">Новые разговоры членов экипажа используют глобальные инструкции и навыки компьютера, где живёт ваш старпом, а также навыки плагинов агента, которые вы там включили. Другие компьютеры, выполняющие работу, хранят копию и получают её заново, только когда она меняется. Правила экипажа определяют доставку, а ваш файл задаёт стиль и подход к решениям.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Глобальные инструкции и навыки</string>
+    <string name="settingsSubscriptionsReadFailedMissing">В прошлый раз не удалось прочитать лимит: Antigravity CLI (agy) не установлен на %1$s.</string>
+    <string name="settingsSubscriptionsReadFailedOther">В прошлый раз не удалось прочитать лимит.</string>
+    <string name="settingsSubscriptionsReadFailedSignedOut">В прошлый раз не удалось прочитать лимит: в Antigravity CLI (agy) не выполнен вход. Войдите в него в терминале на %1$s.</string>
     <string name="settingsSubscriptionsReaderEmpty">Чтение лимита не нашло лимита, который можно показать, поэтому Infinitary его не измеряет.</string>
     <string name="settingsSubscriptionsReaderFailed">Чтение лимита остановилось с ошибкой, поэтому на этот раз лимит не прочитан.</string>
     <string name="settingsSubscriptionsReaderLine">Измерить его можно чтением лимита: выберите «Чтение лимита» в меню этой строки.</string>

@@ -6422,6 +6422,9 @@
 "settingsSubscriptionsPaused" = "tạm dừng";
 "settingsSubscriptionsPersonalResourcesDescription" = "Các cuộc trò chuyện mới của thủy thủ dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; tệp của bạn định hướng phong cách và đánh giá.";
 "settingsSubscriptionsPersonalResourcesTitle" = "Chỉ dẫn và kỹ năng chung";
+"settingsSubscriptionsReadFailedMissing" = "Lần trước không đọc được hạn mức của bạn: Antigravity CLI (agy) chưa được cài đặt trên %1$@.";
+"settingsSubscriptionsReadFailedOther" = "Lần trước không đọc được hạn mức của bạn.";
+"settingsSubscriptionsReadFailedSignedOut" = "Lần trước không đọc được hạn mức của bạn: Antigravity CLI (agy) chưa đăng nhập. Hãy đăng nhập vào Antigravity CLI trong terminal trên %1$@.";
 "settingsSubscriptionsReaderEmpty" = "Trình đọc hạn mức của bạn không thấy hạn mức nào để hiển thị, nên Infinitary không đo mục này.";
 "settingsSubscriptionsReaderFailed" = "Trình đọc hạn mức của bạn dừng vì gặp sự cố, nên lần này chưa đọc được hạn mức.";
 "settingsSubscriptionsReaderLine" = "Trình đọc hạn mức có thể đo mục này: chọn Trình đọc hạn mức trong trình đơn của dòng này.";

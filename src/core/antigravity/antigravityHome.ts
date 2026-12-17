@@ -111,7 +111,7 @@ export class AntigravityHome {
 
   connect(
     vault: AccountVault,
-    pushed: Pick<PushedQuotaStore, "record">,
+    pushed: Pick<PushedQuotaStore, "record"> & Partial<Pick<PushedQuotaStore, "noteFailure">>,
     quota: {
       latest: () => QuotaSnapshotView | undefined;
       refresh: Pick<QuotaService, "refresh">["refresh"];
@@ -146,6 +146,8 @@ export class AntigravityHome {
       ),
       activeAccountId: () => vault.pinnedAccount(ANTIGRAVITY_PROVIDER_ID),
       record: (accountId, window) => pushed.record(accountId, window),
+      onFailure: (accountId, reason) => pushed.noteFailure?.(accountId, reason) ?? false,
+      log: (line) => console.warn(`[antigravity-allowance] ${line}`),
       onReading: (accountId, windows, limits) => {
         // Every Gemini limit counts, the five-hour one the meter does not
         // show too: a hold on it must not end on the weekly window's room.

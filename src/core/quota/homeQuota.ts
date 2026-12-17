@@ -404,6 +404,7 @@ export function startHomeQuota(options: {
               }),
               (accountId) => pushedQuota.windowsFor(accountId),
               now,
+              (accountId) => pushedQuota.failureFor(accountId),
             ),
             ...[...budgets.values()].filter((row) => row.provider !== BEDROCK_PROVIDER_ID),
           ];

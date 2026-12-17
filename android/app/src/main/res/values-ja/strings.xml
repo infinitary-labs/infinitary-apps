@@ -7139,6 +7139,9 @@
     <string name="settingsSubscriptionsPaused">一時停止中</string>
     <string name="settingsSubscriptionsPersonalResourcesDescription">新しい乗組員の会話では、一等航海士がいるコンピューターの全体の指示とスキルと、そこでオンにしたエージェントプラグインのスキルを使います。作業を実行するほかのコンピューターはその写しを持ち、変更されたときだけ送り直されます。届け方は乗組員のルールが決め、あなたのファイルは書き方と判断の指針になります。</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">全体の指示とスキル</string>
+    <string name="settingsSubscriptionsReadFailedMissing">前回は利用枠を読み取れませんでした。%1$s に Antigravity CLI（agy）がインストールされていません。</string>
+    <string name="settingsSubscriptionsReadFailedOther">前回は利用枠を読み取れませんでした。</string>
+    <string name="settingsSubscriptionsReadFailedSignedOut">前回は利用枠を読み取れませんでした。Antigravity CLI（agy）がサインインしていません。%1$s のターミナルで Antigravity CLI にサインインしてください。</string>
     <string name="settingsSubscriptionsReaderEmpty">利用枠リーダーが表示できる利用枠を見つけなかったため、Infinitary はこの利用枠を測りません。</string>
     <string name="settingsSubscriptionsReaderFailed">利用枠リーダーがエラーで終了したため、今回は利用枠を読み取れませんでした。</string>
     <string name="settingsSubscriptionsReaderLine">利用枠リーダーで測れます。この行のメニューから「利用枠リーダー」を選んでください。</string>

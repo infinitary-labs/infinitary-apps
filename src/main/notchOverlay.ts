@@ -41,6 +41,8 @@ export function showNotchOverlay(next: WaitingCounts, open: () => void): boolean
       transparent: true,
       hasShadow: false,
       focusable: false,
+      // macOS otherwise keeps a window below the menu bar, where the notch is not.
+      enableLargerThanScreen: true,
       resizable: false,
       skipTaskbar: true,
       webPreferences: { sandbox: true, contextIsolation: true },

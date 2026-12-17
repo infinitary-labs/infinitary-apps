@@ -6,8 +6,8 @@
  */
 export const NOTCH_WIDTH = 200;
 export const WING_WIDTH = 64;
-/** An ordinary menu bar is 24 to 25 points; the notch's is 32 or more. */
-const NOTCH_MENU_BAR = 30;
+/** An ordinary menu bar is 24 to 30 points, a scaled external display's included; the notch's is 32 or more. */
+const NOTCH_MENU_BAR = 32;
 
 export type Rect = { x: number; y: number; width: number; height: number };
 

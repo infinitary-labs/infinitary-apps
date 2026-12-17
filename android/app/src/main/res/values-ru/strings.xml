@@ -8968,6 +8968,8 @@
     <string name="terminalStepVersion">На версии %1$s, незафиксированных правок нет.</string>
     <string name="trayDecisions">Решений ждут: %1$s</string>
     <string name="trayNotes">Заметок ждут: %1$s</string>
+    <string name="trayOldestDecision">Самое раннее решение</string>
+    <string name="trayOldestNote">Самая ранняя заметка</string>
     <string name="trayOpen">Открыть Infinitary</string>
     <string name="trayQuit">Завершить Infinitary</string>
     <string name="uiButtonPending">Выполняется…</string>

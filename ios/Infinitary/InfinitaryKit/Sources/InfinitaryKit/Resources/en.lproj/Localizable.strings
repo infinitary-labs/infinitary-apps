@@ -7405,6 +7405,8 @@
 "terminalStepVersion" = "At version %1$@, with nothing uncommitted.";
 "trayDecisions" = "Decisions waiting: %1$@";
 "trayNotes" = "Notes waiting: %1$@";
+"trayOldestDecision" = "Oldest decision";
+"trayOldestNote" = "Oldest note";
 "trayOpen" = "Open Infinitary";
 "trayQuit" = "Quit Infinitary";
 "uiButtonPending" = "Working...";

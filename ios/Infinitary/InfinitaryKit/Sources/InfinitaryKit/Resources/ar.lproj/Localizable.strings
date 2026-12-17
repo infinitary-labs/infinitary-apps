@@ -7405,6 +7405,8 @@
 "terminalStepVersion" = "على الإصدار %1$@، دون أي تعديلات غير محفوظة.";
 "trayDecisions" = "قرارات في الانتظار: %1$@";
 "trayNotes" = "ملاحظات في الانتظار: %1$@";
+"trayOldestDecision" = "أقدم قرار";
+"trayOldestNote" = "أقدم ملاحظة";
 "trayOpen" = "فتح Infinitary";
 "trayQuit" = "إنهاء Infinitary";
 "uiButtonPending" = "جارٍ العمل...";

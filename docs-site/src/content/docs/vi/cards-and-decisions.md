@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "bf6b3aee1900440d"
+    "3d8819e206ec3d46"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -103,7 +103,7 @@ Một thẻ phóng to vẫn che các cột, và Esc đưa các cột trở lại
 <img class="picture-dark" src="/pictures/window-dark.webp" alt="Một thẻ quyết định ở giữa cửa sổ, phía trên ô tin nhắn: một câu hỏi với hai lựa chọn, ô trả lời, và các nút Từ chối, Lưu và hoãn lại, Phê duyệt và xây dựng." width="1280" height="720" />
 <img class="picture-light" src="/pictures/window-light.webp" alt="Một thẻ quyết định ở giữa cửa sổ, phía trên ô tin nhắn: một câu hỏi với hai lựa chọn, ô trả lời, và các nút Từ chối, Lưu và hoãn lại, Phê duyệt và xây dựng." width="1280" height="720" />
 
-Thẻ thuộc một trong hai loại, được ghi ở đầu thẻ:
+Thẻ từ thuyền phó và thủy thủ đoàn có một trong hai nhãn:
 
 - **Ghi chú** cho bạn biết điều gì đó và không hỏi gì.
   Nút duy nhất của nó là **Đã hiểu**, hoặc **Xong** khi việc đọc nó khép lại tác vụ mà nó trả lời.
@@ -111,6 +111,12 @@ Thẻ thuộc một trong hai loại, được ghi ở đầu thẻ:
   Nó đưa ra hai hoặc ba lựa chọn, và lựa chọn mà người viết đề xuất là nút chính.
 
 Hầu hết các quyết định còn có một nút **Từ chối** kín đáo, để kết thúc thẻ mà không chọn lựa chọn nào; hãy gõ vào ô bên dưới nếu bạn muốn nói lý do.
+
+Khi ứng dụng khác ở phía trước, MacBook hiển thị số quyết định đang chờ ở bên trái phần khuyết camera và số ghi chú ở bên phải.
+Chấm màu hổ phách biểu thị các thẻ **Cần chú ý** từ Infinitary, không tính vào số quyết định.
+Di con trỏ lên một trong hai bên để xem số thẻ cần chú ý hoặc thời gian chờ của quyết định hay ghi chú cũ nhất.
+Bấm để mở Infinitary.
+Trên máy Mac không có phần khuyết, hãy xem thanh menu.
 
 ## Trả lời một quyết định {#answering-a-decision}
 

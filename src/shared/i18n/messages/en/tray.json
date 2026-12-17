@@ -1,6 +1,8 @@
 {
   "trayDecisions": "Decisions waiting: {count}",
   "trayNotes": "Notes waiting: {count}",
+  "trayOldestDecision": "Oldest decision",
+  "trayOldestNote": "Oldest note",
   "trayOpen": "Open Infinitary",
   "trayQuit": "Quit Infinitary"
 }

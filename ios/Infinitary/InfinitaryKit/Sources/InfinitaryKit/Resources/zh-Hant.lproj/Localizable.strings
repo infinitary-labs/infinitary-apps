@@ -7405,6 +7405,8 @@
 "terminalStepVersion" = "位於版本 %1$@，沒有未提交的變更。";
 "trayDecisions" = "待處理的決定：%1$@";
 "trayNotes" = "待查看的筆記：%1$@";
+"trayOldestDecision" = "最早的決定";
+"trayOldestNote" = "最早的筆記";
 "trayOpen" = "開啟 Infinitary";
 "trayQuit" = "結束 Infinitary";
 "uiButtonPending" = "處理中…";

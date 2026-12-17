@@ -7405,6 +7405,8 @@
 "terminalStepVersion" = "W wersji %1$@, bez zmian bez commita.";
 "trayDecisions" = "Decyzje czekają: %1$@";
 "trayNotes" = "Notatki czekają: %1$@";
+"trayOldestDecision" = "Najstarsza decyzja";
+"trayOldestNote" = "Najstarsza notatka";
 "trayOpen" = "Otwórz Infinitary";
 "trayQuit" = "Zakończ Infinitary";
 "uiButtonPending" = "Trwa praca...";

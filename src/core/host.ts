@@ -62,9 +62,6 @@ export type HostAppInfo = {
   readonly sourceOnOwnData?: boolean;
 };
 
-/** What waits on the captain: choices to make (a merge included) and notes to read. */
-export type WaitingCounts = { decisions: number; notes: number };
-
 /** Native notification display. The core decides WHEN; the host decides HOW. */
 export type HostNotifications = {
   /** False when the host cannot (or must not) post notifications at all. */
@@ -751,11 +748,6 @@ export type HostCapabilities = {
   /** Signed Mac update effects; absent outside an installed release. */
   macUpdates?: MacUpdateDriver;
   readonly notifications: HostNotifications;
-  /**
-   * The count of what waits on the captain, drawn where the host has room for
-   * it (the menu bar beside the MacBook's notch); absent where it has none.
-   */
-  readonly waiting?: { show: (counts: WaitingCounts) => void };
   readonly presence: HostPresence;
   /** Desktop-served voice model; absent on hosts without voice capture. */
   readonly voice?: {

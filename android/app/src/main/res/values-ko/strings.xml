@@ -8188,6 +8188,8 @@
     <string name="terminalStepVersion">버전 %1$s, 커밋하지 않은 변경이 없어요.</string>
     <string name="trayDecisions">대기 중인 결정: %1$s</string>
     <string name="trayNotes">대기 중인 알림: %1$s</string>
+    <string name="trayOldestDecision">가장 오래된 결정</string>
+    <string name="trayOldestNote">가장 오래된 알림</string>
     <string name="trayOpen">Infinitary 열기</string>
     <string name="trayQuit">Infinitary 종료</string>
     <string name="uiButtonPending">처리 중...</string>

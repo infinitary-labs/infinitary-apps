@@ -9488,6 +9488,8 @@
     <string name="terminalStepVersion">على الإصدار %1$s، دون أي تعديلات غير محفوظة.</string>
     <string name="trayDecisions">قرارات في الانتظار: %1$s</string>
     <string name="trayNotes">ملاحظات في الانتظار: %1$s</string>
+    <string name="trayOldestDecision">أقدم قرار</string>
+    <string name="trayOldestNote">أقدم ملاحظة</string>
     <string name="trayOpen">فتح Infinitary</string>
     <string name="trayQuit">إنهاء Infinitary</string>
     <string name="uiButtonPending">جارٍ العمل...</string>

@@ -14,6 +14,17 @@ describe("notchOverlayBounds", () => {
     });
   });
 
+  it("uses the camera guides even when full-screen video hides the menu bar", () => {
+    const bounds = { x: -1728, y: 0, width: 1728, height: 1117 };
+    const camera = { left: 764, right: 764, top: 38 };
+    expect(notchOverlayBounds({ bounds, workArea: bounds }, camera)).toEqual({
+      x: bounds.x + camera.left - WING_WIDTH,
+      y: bounds.y,
+      width: bounds.width - camera.left - camera.right + 2 * WING_WIDTH,
+      height: camera.top,
+    });
+  });
+
   it("gives a MacBook Air's ordinary 25-point menu bar no overlay", () => {
     const bounds = { x: 0, y: 0, width: 1440, height: 900 };
     const workArea = { x: 0, y: 25, width: 1440, height: 875 };

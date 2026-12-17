@@ -62,7 +62,7 @@ To keep one view at a time, turn off **Show views side by side on wide windows**
 <img class="picture-dark" src="/pictures/window-dark.webp" alt="A decision card in the middle of the window, above the message box: a question with two options, the reply field, and the Decline, Save and defer, and Approve and build buttons." width="1280" height="720" />
 <img class="picture-light" src="/pictures/window-light.webp" alt="A decision card in the middle of the window, above the message box: a question with two options, the reply field, and the Decline, Save and defer, and Approve and build buttons." width="1280" height="720" />
 
-A card is one of two kinds, marked at its top:
+Cards from your first mate and crew have one of two labels:
 
 - A **Note** tells you something and asks nothing.
   Its one button is **Got it**, or **Done** when reading it closes the task it answers.
@@ -70,6 +70,12 @@ A card is one of two kinds, marked at its top:
   It offers two or three choices, and the one its author recommends is the main button.
 
 Most decisions also have a quiet **Decline** button, to end the card with none of its choices; type in the field below if you want to say why.
+
+When another app is in front, your MacBook shows waiting decisions to the left of the camera notch and notes to the right.
+An amber dot marks **Attention** cards from Infinitary, which do not count as decisions.
+Hover over either side to see how many need attention, or how long the oldest decision or note has waited.
+Click to open Infinitary.
+On a Mac without a notch, look in the menu bar.
 
 ## Answering a decision
 

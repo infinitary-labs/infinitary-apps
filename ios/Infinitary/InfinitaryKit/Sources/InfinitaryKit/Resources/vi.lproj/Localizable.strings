@@ -7405,6 +7405,8 @@
 "terminalStepVersion" = "Ở phiên bản %1$@, không có thay đổi chưa commit.";
 "trayDecisions" = "Quyết định đang chờ: %1$@";
 "trayNotes" = "Ghi chú đang chờ: %1$@";
+"trayOldestDecision" = "Quyết định cũ nhất";
+"trayOldestNote" = "Ghi chú cũ nhất";
 "trayOpen" = "Mở Infinitary";
 "trayQuit" = "Thoát Infinitary";
 "uiButtonPending" = "Đang xử lý…";

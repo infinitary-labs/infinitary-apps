@@ -1,51 +1,60 @@
-import type { Card } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import { waitingCountsOf, waitingTitle } from "./waitingCounts";
 
-/**
- * The captain's ask: from the MacBook's notch, see how many decisions wait
- * (a merge being one) and, separately, how many notes. A card with no
- * buttons is a note; minimized, ended and author-awaited cards do not wait.
- */
-
+// The notch design counts approvals with decisions but shows app requests as a separate dot.
 type Waiting = Parameters<typeof waitingCountsOf>[0][number];
-
-const button = { id: "go", label: "Go" };
-const merge = { id: "merge", label: "Merge", effect: { kind: "merge", after: "close" } };
-
-function card(over: Partial<Card>): Waiting {
-  return { actions: [], ...over } as Waiting;
+const approve = { id: "approve", label: "Approve" };
+const createdAt = Date.parse("2026-12-17T09:30:00Z");
+function card(over: Partial<Waiting>): Waiting {
+  return { author: "firstmate", createdAt, actions: [], ...over };
 }
 
 describe("waitingCountsOf", () => {
   it("counts choices and merges as decisions and buttonless cards as notes", () => {
+    const earlier = createdAt - 18 * 60_000;
     const cards = [
-      card({ actions: [button, { id: "no", label: "No" }] }),
-      card({ actions: [merge] as Card["actions"] }),
+      card({ actions: [approve, { id: "cancel", label: "Cancel" }] }),
+      card({
+        createdAt: earlier,
+        author: "crewmate",
+        actions: [{ id: "merge", label: "Merge", effect: { kind: "merge", after: "close" } }],
+      }),
       card({}),
-      card({}),
-      card({}),
+      card({ author: "host", createdAt: createdAt - 60_000 }),
+      card({ author: "crewmate" }),
+      card({ author: "host", actions: [{ id: "signin", label: "Sign in" }] }),
     ];
-    expect(waitingCountsOf(cards)).toEqual({ decisions: 2, notes: 3 });
+    expect(waitingCountsOf(cards)).toEqual({
+      decisions: 2,
+      notes: 3,
+      attention: 1,
+      oldestDecision: earlier,
+      oldestNote: createdAt - 60_000,
+    });
   });
 
   it("leaves out minimized, ended and author-awaited cards", () => {
     const cards = [
-      card({ actions: [button], minimized: true }),
-      card({ ended: { at: 1 } as Card["ended"] }),
-      card({ actions: [button], awaiting: "author" as Card["awaiting"] }),
-      card({ actions: [button] }),
+      card({ actions: [approve], minimized: true }),
+      card({ ended: { by: "firstmate", at: createdAt, line: "Your first mate ended this card." } }),
+      card({ actions: [approve], awaiting: "close-out" }),
+      card({ actions: [approve] }),
     ];
-    expect(waitingCountsOf(cards)).toEqual({ decisions: 1, notes: 0 });
+    expect(waitingCountsOf(cards)).toEqual({
+      decisions: 1,
+      notes: 0,
+      attention: 0,
+      oldestDecision: createdAt,
+    });
   });
 
   it("counts nothing for an empty stack", () => {
-    expect(waitingCountsOf([])).toEqual({ decisions: 0, notes: 0 });
+    expect(waitingCountsOf([])).toEqual({ decisions: 0, notes: 0, attention: 0 });
   });
 });
 
 describe("waitingTitle", () => {
   it("writes decisions first and notes second", () => {
-    expect(waitingTitle({ decisions: 2, notes: 5 })).toBe("◆ 2  ✎ 5");
+    expect(waitingTitle({ decisions: 2, notes: 5, attention: 0 })).toBe("◆ 2  ✎ 5");
   });
 });

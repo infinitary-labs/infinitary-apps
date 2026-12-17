@@ -6861,6 +6861,8 @@
   {"said":{"m":"terminalStepVersion","a":{"version":"‹version›"}},"words":"At version ‹version›, with nothing uncommitted."},
   {"said":{"m":"trayDecisions","a":{"count":"‹count›"}},"words":"Decisions waiting: ‹count›"},
   {"said":{"m":"trayNotes","a":{"count":"‹count›"}},"words":"Notes waiting: ‹count›"},
+  {"said":{"m":"trayOldestDecision"},"words":"Oldest decision"},
+  {"said":{"m":"trayOldestNote"},"words":"Oldest note"},
   {"said":{"m":"trayOpen"},"words":"Open Infinitary"},
   {"said":{"m":"trayQuit"},"words":"Quit Infinitary"},
   {"said":{"m":"uiButtonPending"},"words":"Working..."},

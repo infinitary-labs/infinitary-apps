@@ -8448,6 +8448,8 @@
     <string name="terminalStepVersion">At version %1$s, with nothing uncommitted.</string>
     <string name="trayDecisions">Decisions waiting: %1$s</string>
     <string name="trayNotes">Notes waiting: %1$s</string>
+    <string name="trayOldestDecision">Oldest decision</string>
+    <string name="trayOldestNote">Oldest note</string>
     <string name="trayOpen">Open Infinitary</string>
     <string name="trayQuit">Quit Infinitary</string>
     <string name="uiButtonPending">Working...</string>

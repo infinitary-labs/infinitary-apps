@@ -8708,6 +8708,8 @@
     <string name="terminalStepVersion">En la versión %1$s, sin nada sin confirmar.</string>
     <string name="trayDecisions">Decisiones pendientes: %1$s</string>
     <string name="trayNotes">Notas pendientes: %1$s</string>
+    <string name="trayOldestDecision">Decisión más antigua</string>
+    <string name="trayOldestNote">Nota más antigua</string>
     <string name="trayOpen">Abrir Infinitary</string>
     <string name="trayQuit">Salir de Infinitary</string>
     <string name="uiButtonPending">Trabajando...</string>

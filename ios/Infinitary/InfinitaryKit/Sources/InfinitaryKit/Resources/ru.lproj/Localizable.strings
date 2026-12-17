@@ -7405,6 +7405,8 @@
 "terminalStepVersion" = "На версии %1$@, незафиксированных правок нет.";
 "trayDecisions" = "Решений ждут: %1$@";
 "trayNotes" = "Заметок ждут: %1$@";
+"trayOldestDecision" = "Самое раннее решение";
+"trayOldestNote" = "Самая ранняя заметка";
 "trayOpen" = "Открыть Infinitary";
 "trayQuit" = "Завершить Infinitary";
 "uiButtonPending" = "Выполняется…";

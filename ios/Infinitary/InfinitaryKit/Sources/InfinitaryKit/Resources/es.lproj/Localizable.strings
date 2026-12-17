@@ -7405,6 +7405,8 @@
 "terminalStepVersion" = "En la versión %1$@, sin nada sin confirmar.";
 "trayDecisions" = "Decisiones pendientes: %1$@";
 "trayNotes" = "Notas pendientes: %1$@";
+"trayOldestDecision" = "Decisión más antigua";
+"trayOldestNote" = "Nota más antigua";
 "trayOpen" = "Abrir Infinitary";
 "trayQuit" = "Salir de Infinitary";
 "uiButtonPending" = "Trabajando...";

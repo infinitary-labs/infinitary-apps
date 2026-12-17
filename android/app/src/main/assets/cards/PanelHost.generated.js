@@ -233705,7 +233705,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "fr":
         return `Décisions en attente : ${count}`;
       case "ja":
-        return `待機中の決定: ${count}`;
+        return `待機中の判断: ${count}`;
       case "ko":
         return `대기 중인 결정: ${count}`;
       case "pl":
@@ -233733,7 +233733,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `ملاحظات في الانتظار: ${count}`;
       case "de":
-        return `Hinweise offen: ${count}`;
+        return `Notizen offen: ${count}`;
       case "es":
         return `Notas pendientes: ${count}`;
       case "fr":
@@ -233760,6 +233760,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Notes waiting: ‬${count}`;
     }
     return `Notes waiting: ${count}`;
+  }
+  function trayOldestDecision() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أقدم قرار`;
+      case "de":
+        return `Älteste Entscheidung`;
+      case "es":
+        return `Decisión más antigua`;
+      case "fr":
+        return `Décision la plus ancienne`;
+      case "ja":
+        return `最も古い判断`;
+      case "ko":
+        return `가장 오래된 결정`;
+      case "pl":
+        return `Najstarsza decyzja`;
+      case "pt-BR":
+        return `Decisão mais antiga`;
+      case "ru":
+        return `Самое раннее решение`;
+      case "vi":
+        return `Quyết định cũ nhất`;
+      case "zh-Hans":
+        return `最早的决定`;
+      case "zh-Hant":
+        return `最早的決定`;
+      case "en-XA":
+        return `[Öļðéšţ ðéçîšîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Oldest decision‬`;
+    }
+    return `Oldest decision`;
+  }
+  function trayOldestNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أقدم ملاحظة`;
+      case "de":
+        return `Älteste Notiz`;
+      case "es":
+        return `Nota más antigua`;
+      case "fr":
+        return `Note la plus ancienne`;
+      case "ja":
+        return `最も古いお知らせ`;
+      case "ko":
+        return `가장 오래된 알림`;
+      case "pl":
+        return `Najstarsza notatka`;
+      case "pt-BR":
+        return `Nota mais antiga`;
+      case "ru":
+        return `Самая ранняя заметка`;
+      case "vi":
+        return `Ghi chú cũ nhất`;
+      case "zh-Hans":
+        return `最早的便笺`;
+      case "zh-Hant":
+        return `最早的筆記`;
+      case "en-XA":
+        return `[Öļðéšţ ñöţé ~~~~]`;
+      case "ar-XB":
+        return `‮Oldest note‬`;
+    }
+    return `Oldest note`;
   }
   function trayOpen() {
     switch (currentLanguage()) {
@@ -252379,6 +252445,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     terminalStepVersion,
     trayDecisions,
     trayNotes,
+    trayOldestDecision,
+    trayOldestNote,
     trayOpen,
     trayQuit,
     uiButtonPending,
@@ -259028,6 +259096,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "terminalStepVersion": ["version"],
     "trayDecisions": ["count"],
     "trayNotes": ["count"],
+    "trayOldestDecision": [],
+    "trayOldestNote": [],
     "trayOpen": [],
     "trayQuit": [],
     "uiButtonPending": [],

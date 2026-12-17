@@ -1,26 +1,37 @@
-import { type Card, onStage } from "@shared/cards";
-import type { WaitingCounts } from "./host";
-import { askOf } from "./phoneGlance";
+import { type Card, cardPresentation, onStage } from "@shared/cards";
 
-/**
- * How many open cards wait on the captain, as the host's menu bar item shows
- * them: the stack the phone's widget counts (`glanceOf`), minimized, ended and
- * author-awaited cards left out. A merge is a decision, so it counts with the
- * choices; a card with no buttons is a note.
- */
+export type WaitingCounts = {
+  decisions: number;
+  notes: number;
+  attention: number;
+  oldestDecision?: number;
+  oldestNote?: number;
+};
+
+/** Only aggregate facts cross into the small window over other apps, never a card's words. */
 export function waitingCountsOf(
-  cards: readonly Pick<Card, "actions" | "awaiting" | "sentBackAt" | "minimized" | "ended">[],
+  cards: readonly Pick<
+    Card,
+    "author" | "actions" | "awaiting" | "sentBackAt" | "minimized" | "ended" | "createdAt"
+  >[],
 ): WaitingCounts {
-  const counts = { decisions: 0, notes: 0 };
+  const counts: WaitingCounts = { decisions: 0, notes: 0, attention: 0 };
   for (const card of cards) {
     if (!onStage(card) || card.minimized || card.ended !== undefined) continue;
-    if (askOf(card) === "note") counts.notes += 1;
-    else counts.decisions += 1;
+    const kind = cardPresentation(card);
+    if (kind === "decision" || card.actions.some((action) => action.effect?.kind === "merge")) {
+      counts.decisions++;
+      counts.oldestDecision = Math.min(counts.oldestDecision ?? Infinity, card.createdAt);
+    } else if (kind === "note") {
+      counts.notes++;
+      counts.oldestNote = Math.min(counts.oldestNote ?? Infinity, card.createdAt);
+    } else counts.attention++;
   }
   return counts;
 }
 
-/** The menu bar item's title: decisions first, then notes, as symbols so it stays narrow beside the notch. */
-export function waitingTitle({ decisions, notes }: WaitingCounts): string {
-  return `◆ ${decisions}  ✎ ${notes}`;
+/** The menu bar item's title: decisions first, then notes, as symbols so it stays narrow. */
+export function waitingTitle({ decisions, notes, attention }: WaitingCounts): string {
+  if (!decisions && !notes && attention) return "●";
+  return `${attention ? "●  " : ""}◆ ${decisions}  ✎ ${notes}`;
 }

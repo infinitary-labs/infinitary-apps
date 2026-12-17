@@ -7664,6 +7664,8 @@ terminalStepPress
 terminalStepVersion	version	
 trayDecisions	count	
 trayNotes	count	
+trayOldestDecision		
+trayOldestNote		
 trayOpen		
 trayQuit		
 uiButtonPending		

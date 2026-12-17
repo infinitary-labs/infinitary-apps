@@ -1,6 +1,8 @@
 {
   "trayDecisions": "Решений ждут: {count}",
   "trayNotes": "Заметок ждут: {count}",
+  "trayOldestDecision": "Самое раннее решение",
+  "trayOldestNote": "Самая ранняя заметка",
   "trayOpen": "Открыть Infinitary",
   "trayQuit": "Завершить Infinitary"
 }

@@ -1,60 +1,106 @@
 import { expect, test } from "@playwright/test";
-import { notchOverlayPage } from "../../src/main/notchOverlayPage";
+import { DETAIL_HEIGHT, NOTCH_WIDTH, WING_WIDTH } from "../../src/main/notchOverlayGeometry";
+import { type NotchReadout, notchOverlayPage } from "../../src/main/notchOverlayPage";
+import { notchReadout } from "../../src/main/notchReadout";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 
-/**
- * The captain's ask: from the notch, see how many decisions and notes wait.
- * The overlay's page is drawn in a hidden window of the real app (its place
- * at a notch needs a notched display and is read from `notchOverlayBounds`'
- * own test), so the counts, the dimmed zero side and the hidden empty state
- * are read from the page itself, and its picture is taken without any macOS
- * screen permission.
- */
-test("the notch page shows decisions left, notes right, dims a zero and hides when empty", async () => {
+// The approved notch preview: two counts, one line on either wing, and no empty wing.
+test("the notch separates decisions, notes and Attention and reveals one detail on hover", async () => {
   const { app, close } = await launchApp({
     userDataDir: scratchDir("infinitary-notch-page-"),
     withMockProvider: true,
   });
   try {
-    const read = (decisions: number, notes: number) =>
-      app.evaluate(
-        async ({ BrowserWindow }, { html, decisions, notes }) => {
-          const win = new BrowserWindow({
-            show: false,
-            frame: false,
-            width: 328,
-            height: 38,
-            transparent: true,
-          });
-          await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
-          await win.webContents.executeJavaScript(`window.setCounts(${decisions},${notes})`);
-          const facts = await win.webContents.executeJavaScript(`({
-            decisions: document.querySelector("#d b").textContent,
-            notes: document.querySelector("#n b").textContent,
-            shown: document.querySelector("#d").classList.contains("on") && document.querySelector("#n").classList.contains("on"),
-            dimmed: [...document.querySelectorAll(".zero")].map((e) => e.id),
-          })`);
-          // The wings slide in over a third of a second; the picture waits for them to rest.
-          await win.webContents.executeJavaScript("new Promise((r) => setTimeout(r, 700))");
-          const png = (await win.webContents.capturePage()).toPNG().toString("base64");
-          win.destroy();
-          return { facts, png };
+    const width = NOTCH_WIDTH + 2 * WING_WIDTH;
+    const height = 38 + DETAIL_HEIGHT;
+    const opened = app.waitForEvent("window");
+    await app.evaluate(
+      async ({ BrowserWindow }, options) => {
+        const win = new BrowserWindow({
+          show: false,
+          frame: false,
+          transparent: true,
+          width: options.width,
+          height: options.height,
+        });
+        await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(options.html)}`);
+      },
+      { html: notchOverlayPage(), width, height },
+    );
+    const page = await opened;
+    const now = Date.now();
+    const update = async (decisions: number, notes: number, attention = 0) => {
+      const data = notchReadout(
+        {
+          decisions,
+          notes,
+          attention,
+          ...(decisions ? { oldestDecision: now - 18 * 60_000 } : {}),
+          ...(notes ? { oldestNote: now - 6 * 60_000 } : {}),
         },
-        { html: notchOverlayPage(), decisions, notes },
+        now,
       );
-
-    const both = await read(3, 2);
-    expect(both.facts).toEqual({ decisions: "3", notes: "2", shown: true, dimmed: [] });
-    await test
-      .info()
-      .attach("notch", { body: Buffer.from(both.png, "base64"), contentType: "image/png" });
-
-    const onlyNotes = await read(0, 2);
-    expect(onlyNotes.facts).toEqual({ decisions: "0", notes: "2", shown: true, dimmed: ["d"] });
-
-    const none = await read(0, 0);
-    expect(none.facts.shown).toBe(false);
+      await page.evaluate(
+        (state) =>
+          (window as Window & { setCounts: (state: NotchReadout) => void }).setCounts(state),
+        data,
+      );
+    };
+    const left = page.locator("#d");
+    const right = page.locator("#n");
+    const detail = page.locator("#detail");
+    const dot = page.locator("#dot");
+    await update(3, 2);
+    await expect(left).toHaveText("3");
+    await expect(right).toHaveText("2");
+    await expect(left).toHaveCSS("opacity", "1");
+    await expect(right).toHaveCSS("opacity", "1");
+    await expect(detail).toHaveCSS("opacity", "0");
+    await page.keyboard.press("Tab");
+    await expect(left).toBeFocused();
+    await expect(detail).toHaveCSS("opacity", "1");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveTitle(/^open:/);
+    await page.keyboard.press("Tab");
+    await expect(right).toBeFocused();
+    await page.keyboard.press("Tab");
+    await left.hover();
+    await expect(detail).toHaveCSS("opacity", "1");
+    await expect(detail.locator("#label")).toHaveText(m.trayOldestDecision());
+    await expect(detail.locator("#value")).toHaveText(m.recordAgeShortMinutes({ minutes: "18" }));
+    await test.info().attach("notch", { body: await page.screenshot(), contentType: "image/png" });
+    await page.mouse.move(width / 2, 15);
+    await expect(detail).toHaveCSS("opacity", "0");
+    await update(3, 2, 1);
+    await expect(dot).toBeVisible();
+    await expect(left).toHaveText("3");
+    await right.hover();
+    await expect(detail).toHaveCSS("opacity", "1");
+    await expect(detail.locator("#label")).toHaveText(m.uiCardKindAttention());
+    await expect(detail.locator("#value")).toHaveText("1");
+    await right.click();
+    await expect(page).toHaveTitle(/^open:/);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await update(0, 2);
+    await expect(left).toHaveCSS("opacity", "0");
+    await expect(left).toBeDisabled();
+    await expect(right).toHaveText("2");
+    await expect(detail.locator("#label")).toHaveText(m.trayOldestNote());
+    await expect(detail.locator("#value")).toHaveText(m.recordAgeShortMinutes({ minutes: "6" }));
+    await update(0, 0, 1);
+    await expect(right).toHaveCSS("opacity", "0");
+    await expect(left).toHaveCSS("opacity", "1");
+    await expect(dot).toBeVisible();
+    await expect(left).toHaveText("");
+    await update(4, 2);
+    await update(3, 2);
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    await update(0, 0);
+    await expect(left).toHaveCSS("opacity", "0");
+    await expect(right).toHaveCSS("opacity", "0");
+    await expect(detail).toHaveCSS("opacity", "0");
   } finally {
     await close();
   }

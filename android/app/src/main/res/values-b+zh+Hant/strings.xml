@@ -8188,6 +8188,8 @@
     <string name="terminalStepVersion">位於版本 %1$s，沒有未提交的變更。</string>
     <string name="trayDecisions">待處理的決定：%1$s</string>
     <string name="trayNotes">待查看的筆記：%1$s</string>
+    <string name="trayOldestDecision">最早的決定</string>
+    <string name="trayOldestNote">最早的筆記</string>
     <string name="trayOpen">開啟 Infinitary</string>
     <string name="trayQuit">結束 Infinitary</string>
     <string name="uiButtonPending">處理中…</string>

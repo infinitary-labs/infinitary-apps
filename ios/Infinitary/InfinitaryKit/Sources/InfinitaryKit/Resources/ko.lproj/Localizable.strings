@@ -7407,6 +7407,8 @@
 "terminalStepVersion" = "버전 %1$@, 커밋하지 않은 변경이 없어요.";
 "trayDecisions" = "대기 중인 결정: %1$@";
 "trayNotes" = "대기 중인 알림: %1$@";
+"trayOldestDecision" = "가장 오래된 결정";
+"trayOldestNote" = "가장 오래된 알림";
 "trayOpen" = "Infinitary 열기";
 "trayQuit" = "Infinitary 종료";
 "uiButtonPending" = "처리 중...";

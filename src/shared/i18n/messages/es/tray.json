@@ -1,6 +1,8 @@
 {
   "trayDecisions": "Decisiones pendientes: {count}",
   "trayNotes": "Notas pendientes: {count}",
+  "trayOldestDecision": "Decisión más antigua",
+  "trayOldestNote": "Nota más antigua",
   "trayOpen": "Abrir Infinitary",
   "trayQuit": "Salir de Infinitary"
 }

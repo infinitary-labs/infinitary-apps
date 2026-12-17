@@ -7404,7 +7404,9 @@
 "terminalStepPress" = "Drücke Return, um ihn auszuführen, oder schließe dieses Fenster, um abzubrechen.";
 "terminalStepVersion" = "Auf Version %1$@, ohne nicht übernommene Änderungen.";
 "trayDecisions" = "Entscheidungen offen: %1$@";
-"trayNotes" = "Hinweise offen: %1$@";
+"trayNotes" = "Notizen offen: %1$@";
+"trayOldestDecision" = "Älteste Entscheidung";
+"trayOldestNote" = "Älteste Notiz";
 "trayOpen" = "Infinitary öffnen";
 "trayQuit" = "Infinitary beenden";
 "uiButtonPending" = "Wird ausgeführt ...";

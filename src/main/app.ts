@@ -106,7 +106,7 @@ import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
 import { WorkLocalYes } from "./localYesWork";
 import { openMainWindow } from "./mainWindow";
-import { showNotchOverlay } from "./notchOverlay";
+import { startNotchOverlay } from "./notchOverlay";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { choosePresenceReading, presenceWatch } from "./presence";
 import { followSecondLaunches, watchRefusedLaunch } from "./refusedLaunch";
@@ -138,7 +138,7 @@ import { configurePermissions } from "./security/permissions";
 import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
-import { showTrayIcon, showWaitingItem } from "./trayIcon";
+import { showTrayIcon } from "./trayIcon";
 import {
   chooseUserDataDir,
   folderSpellingFor,
@@ -938,18 +938,6 @@ export async function startApp(
         panelProcessPath: join(mainDir, "panelProcess.js"),
         setAsideProcessPath: join(mainDir, "setAsideProcess.js"),
         ...(desktop.closeToIcon ? { openWindow: () => reopen() } : {}),
-        ...(hostPlatform() === "darwin"
-          ? {
-              showWaiting: (counts) => {
-                // An isolated run's journeys take the app's first window as the page, so the
-                // overlay's own window stays out unless the run asks for it.
-                const overlayWanted =
-                  !isolatedUserDataDir || settingFrom(process.env, "NOTCH_OVERLAY") === "1";
-                if (!overlayWanted || !showNotchOverlay(counts, () => reopen()))
-                  showWaitingItem(counts, () => reopen());
-              },
-            }
-          : {}),
       });
       // Voice models live in the data folder, which the window beside a run reads too.
       const voiceModel = new VoiceModelService(join(dataDir, "models"));
@@ -1064,6 +1052,8 @@ export async function startApp(
         const now = programIdentity(programPath);
         return programAtStart !== null && now !== null && now !== programAtStart;
       };
+      let waiting: ReturnType<typeof startNotchOverlay> | undefined;
+      const seedWaiting = () => void waiting?.seed(() => shell.dispatch("inf:cards:list", []));
       const shell: Shell = new Shell({
         keyReminders: () => keyReminders,
         keySystem: desktop.keys,
@@ -1223,6 +1213,7 @@ export async function startApp(
         ...(windowless ? {} : { localDoor: (core: Core) => core.paths.localDoorDir }),
         broadcast: (channel, payload) => {
           broadcast(channel, payload as never);
+          if (channel === "inf:cards") waiting?.observe(payload);
           if (channel === "inf:release-notes") followReleaseNotes(payload as ReleaseNotesView);
         },
         notifications: host.notifications,
@@ -1235,7 +1226,10 @@ export async function startApp(
         appVersion:
           (!app.isPackaged && settingFrom(process.env, "UPDATE_CURRENT_VERSION")?.trim()) ||
           app.getVersion(),
-        restartWindows: startWindowsOver,
+        restartWindows: () => {
+          startWindowsOver();
+          seedWaiting();
+        },
         relaunch: (how) => {
           // Start it here is asked for one start: no later one carries it on.
           const args = process.argv
@@ -1489,6 +1483,14 @@ export async function startApp(
       });
       followReleaseNotes = opened.followReleaseNotes;
       reopen = opened.reopen;
+      // A hidden journey never puts anything over the desktop unless it asks to see the notch.
+      if (
+        hostPlatform() === "darwin" &&
+        (!hideWindow || settingFrom(process.env, "NOTCH_OVERLAY") === "1")
+      ) {
+        waiting = startNotchOverlay(reopen);
+        seedWaiting();
+      }
       if (desktop.closeToIcon && !quitsWithWindow) showTrayIcon(reopen);
 
       deferCoreDisposal(app, () => shell.dispose());

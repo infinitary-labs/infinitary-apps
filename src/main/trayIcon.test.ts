@@ -43,23 +43,26 @@ const { showWaitingItem } = await import("./trayIcon");
 describe("showWaitingItem", () => {
   it("titles the item with decisions then notes, updates it, and removes it when nothing waits", () => {
     const open = vi.fn();
-    showWaitingItem({ decisions: 3, notes: 2 }, open);
+    showWaitingItem({ attention: 0, decisions: 3, notes: 2 }, open);
     expect(trays).toHaveLength(1);
     expect(trays[0]?.title).toBe("◆ 3  ✎ 2");
     expect(trays[0]?.tip).toBe("Decisions waiting: 3\nNotes waiting: 2");
 
-    showWaitingItem({ decisions: 1, notes: 0 }, open);
+    showWaitingItem({ attention: 0, decisions: 1, notes: 0 }, open);
     expect(trays).toHaveLength(1);
     expect(trays[0]?.title).toBe("◆ 1  ✎ 0");
 
     trays[0]?.clicks[0]?.();
     expect(open).toHaveBeenCalledOnce();
 
-    showWaitingItem({ decisions: 0, notes: 0 }, open);
+    showWaitingItem({ attention: 0, decisions: 0, notes: 0 }, open);
     expect(trays[0]?.destroyed).toBe(true);
 
-    showWaitingItem({ decisions: 0, notes: 4 }, open);
+    showWaitingItem({ attention: 0, decisions: 0, notes: 4 }, open);
     expect(trays).toHaveLength(2);
     expect(trays[1]?.title).toBe("◆ 0  ✎ 4");
+    showWaitingItem({ decisions: 0, notes: 0, attention: 1 }, open);
+    expect(trays[1]?.title).toBe("●");
+    expect(trays[1]?.tip).toContain("Attention: 1");
   });
 });

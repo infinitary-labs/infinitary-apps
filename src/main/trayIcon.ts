@@ -1,8 +1,7 @@
 /// <reference types="vite/client" />
 /// <reference types="electron-vite/node" />
 
-import type { WaitingCounts } from "@core/host";
-import { waitingTitle } from "@core/waitingCounts";
+import { type WaitingCounts, waitingTitle } from "@core/waitingCounts";
 import { onLanguageChange } from "@shared/i18n/current";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -44,13 +43,13 @@ export function showTrayIcon(open: () => void): void {
 /**
  * On a Mac the menu bar item beside the notch: its title is how many
  * decisions and notes wait on the captain, and it is there only while
- * something waits. Pressing it opens the window; its menu words both counts.
+ * something waits. Pressing it opens the window; its tooltip spells out both counts and any Attention cards.
  * It is a text-only item, so it has no image.
  */
 let waitingItem: Tray | null = null;
 
 export function showWaitingItem(counts: WaitingCounts, open: () => void): void {
-  if (counts.decisions + counts.notes === 0) {
+  if (counts.decisions + counts.notes + counts.attention === 0) {
     waitingItem?.destroy();
     waitingItem = null;
     return;
@@ -61,6 +60,12 @@ export function showWaitingItem(counts: WaitingCounts, open: () => void): void {
   }
   waitingItem.setTitle(waitingTitle(counts));
   waitingItem.setToolTip(
-    `${m.trayDecisions({ count: formatNumber(counts.decisions) })}\n${m.trayNotes({ count: formatNumber(counts.notes) })}`,
+    [
+      m.trayDecisions({ count: formatNumber(counts.decisions) }),
+      m.trayNotes({ count: formatNumber(counts.notes) }),
+      ...(counts.attention
+        ? [`${m.uiCardKindAttention()}: ${formatNumber(counts.attention)}`]
+        : []),
+    ].join("\n"),
   );
 }

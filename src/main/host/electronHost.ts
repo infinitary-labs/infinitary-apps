@@ -1,5 +1,5 @@
 import { packageLauncher } from "@core/helper/launcher";
-import type { HostCapabilities, WaitingCounts } from "@core/host";
+import type { HostCapabilities } from "@core/host";
 import { hostEnv } from "@core/hostEnv";
 import type { SecretClipboard } from "@core/secrets/clipboard";
 import * as m from "@shared/i18n/messages.generated";
@@ -94,8 +94,6 @@ export type ElectronHostOptions = {
    * none (./trayIcon.ts): a notification's click reopens it.
    */
   openWindow?: (() => void) | undefined;
-  /** Draws the waiting counts in the menu bar on a Mac (./trayIcon.ts). */
-  showWaiting?: ((counts: WaitingCounts) => void) | undefined;
 };
 
 /**
@@ -201,7 +199,6 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     panelProcessPath,
     setAsideProcessPath,
     openWindow,
-    showWaiting,
   } = options;
   const startAtLogin = startAtLoginFor(options.autostartName ?? ownAutostartName());
   // A development or test run may stand in the Notification Center (notificationCenterStandIn.ts).
@@ -289,7 +286,6 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
       if (options.relaunch) options.relaunch();
       else app.quit();
     },
-    ...(showWaiting ? { waiting: { show: showWaiting } } : {}),
     notifications: {
       supported: () =>
         notificationCenter !== undefined || (!isolatedUserDataDir && Notification.isSupported()),

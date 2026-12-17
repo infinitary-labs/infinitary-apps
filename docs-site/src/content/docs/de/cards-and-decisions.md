@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "bf6b3aee1900440d"
+    "3d8819e206ec3d46"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -103,7 +103,7 @@ Um immer nur eine Ansicht zu sehen, schalte **Ansichten in breiten Fenstern nebe
 <img class="picture-dark" src="/pictures/window-dark.webp" alt="Eine Entscheidungskarte in der Mitte des Fensters, über dem Nachrichtenfeld: eine Frage mit zwei Optionen, das Antwortfeld und die Schaltflächen „Ablehnen“, „Sichern und aufschieben“ und „Bestätigen und bauen“." width="1280" height="720" />
 <img class="picture-light" src="/pictures/window-light.webp" alt="Eine Entscheidungskarte in der Mitte des Fensters, über dem Nachrichtenfeld: eine Frage mit zwei Optionen, das Antwortfeld und die Schaltflächen „Ablehnen“, „Sichern und aufschieben“ und „Bestätigen und bauen“." width="1280" height="720" />
 
-Eine Karte ist von einer von zwei Arten, die oben auf ihr steht:
+Karten von deinem ersten Offizier und deiner Crew tragen eine von zwei Bezeichnungen:
 
 - Eine **Notiz** sagt dir etwas und fragt nichts.
   Ihre einzige Schaltfläche ist **Verstanden** oder **Fertig**, wenn das Lesen die Aufgabe abschließt, auf die sie antwortet.
@@ -111,6 +111,13 @@ Eine Karte ist von einer von zwei Arten, die oben auf ihr steht:
   Sie bietet zwei oder drei Möglichkeiten, und die, die ihr Verfasser empfiehlt, ist die Hauptschaltfläche.
 
 Die meisten Entscheidungen haben außerdem eine dezente Schaltfläche **Ablehnen**, um die Karte ohne eine ihrer Optionen zu beenden; tippe in das Feld darunter, wenn du den Grund nennen möchtest.
+
+Wenn eine andere App im Vordergrund ist, zeigt dein MacBook links von der Kameraaussparung die offenen Entscheidungen und rechts die Notizen an.
+Ein bernsteinfarbener Punkt steht für Karten von Infinitary mit der Bezeichnung **Achtung**.
+Sie zählen nicht als Entscheidungen.
+Bewege den Zeiger auf eine der beiden Seiten, um die Anzahl dieser Karten oder die Wartezeit der ältesten Entscheidung oder Notiz zu sehen.
+Klicke darauf, um Infinitary zu öffnen.
+Auf einem Mac ohne Aussparung findest du die Zahlen in der Menüleiste.
 
 ## Eine Entscheidung beantworten {#answering-a-decision}
 

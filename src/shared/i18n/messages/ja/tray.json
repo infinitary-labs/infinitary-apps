@@ -1,6 +1,8 @@
 {
-  "trayDecisions": "待機中の決定: {count}",
+  "trayDecisions": "待機中の判断: {count}",
   "trayNotes": "待機中のお知らせ: {count}",
+  "trayOldestDecision": "最も古い判断",
+  "trayOldestNote": "最も古いお知らせ",
   "trayOpen": "Infinitary を開く",
   "trayQuit": "Infinitary を終了"
 }

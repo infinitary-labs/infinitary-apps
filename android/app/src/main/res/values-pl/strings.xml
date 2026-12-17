@@ -8968,6 +8968,8 @@
     <string name="terminalStepVersion">W wersji %1$s, bez zmian bez commita.</string>
     <string name="trayDecisions">Decyzje czekają: %1$s</string>
     <string name="trayNotes">Notatki czekają: %1$s</string>
+    <string name="trayOldestDecision">Najstarsza decyzja</string>
+    <string name="trayOldestNote">Najstarsza notatka</string>
     <string name="trayOpen">Otwórz Infinitary</string>
     <string name="trayQuit">Zakończ Infinitary</string>
     <string name="uiButtonPending">Trwa praca...</string>

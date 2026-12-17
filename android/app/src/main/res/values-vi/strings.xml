@@ -8188,6 +8188,8 @@
     <string name="terminalStepVersion">Ở phiên bản %1$s, không có thay đổi chưa commit.</string>
     <string name="trayDecisions">Quyết định đang chờ: %1$s</string>
     <string name="trayNotes">Ghi chú đang chờ: %1$s</string>
+    <string name="trayOldestDecision">Quyết định cũ nhất</string>
+    <string name="trayOldestNote">Ghi chú cũ nhất</string>
     <string name="trayOpen">Mở Infinitary</string>
     <string name="trayQuit">Thoát Infinitary</string>
     <string name="uiButtonPending">Đang xử lý…</string>

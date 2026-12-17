@@ -1,6 +1,8 @@
 {
   "trayDecisions": "Decyzje czekają: {count}",
   "trayNotes": "Notatki czekają: {count}",
+  "trayOldestDecision": "Najstarsza decyzja",
+  "trayOldestNote": "Najstarsza notatka",
   "trayOpen": "Otwórz Infinitary",
   "trayQuit": "Zakończ Infinitary"
 }

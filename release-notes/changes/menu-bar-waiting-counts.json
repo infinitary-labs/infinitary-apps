@@ -3,13 +3,19 @@
     {
       "id": "menu-bar-waiting-counts",
       "kind": "feature",
-      "title": "See what waits on you at the MacBook's notch",
-      "body": "While a card waits for you and no Infinitary window has focus, two small black wings slide out beside the notch: the number of decisions, a merge included, on the left and the number of notes on the right. They stay over full-screen video and go away when nothing waits; pressing one opens Infinitary. A Mac without a notch gets a menu bar item with the same counts.",
+      "title": "See waiting decisions and notes beside the MacBook notch",
+      "body": "While another app is in front, the left side shows decisions, including merges, and the right shows notes. An amber dot marks requests from Infinitary. Hover to see how many need attention, or the age of the oldest decision or note. Click either side to open Infinitary. On other Macs, the counts appear in the menu bar.",
       "area": "cards",
-      "noPicture": "The wings are drawn by a window outside the app's own views, so no view shows them.",
-      "noDocsSite": "No docs site page covers the menu bar or the cards that wait.",
       "provenance": {
         "origin": "change"
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "picture": {
+        "dark": "menu-bar-waiting-counts-dark.webp",
+        "light": "menu-bar-waiting-counts-light.webp",
+        "alt": "The left wing shows three decisions, the right shows two notes, and the line below shows that the oldest decision is 18 minutes old."
       }
     }
   ]

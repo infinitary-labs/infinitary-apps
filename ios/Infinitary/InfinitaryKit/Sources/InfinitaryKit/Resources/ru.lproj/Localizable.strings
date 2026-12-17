@@ -4789,6 +4789,7 @@
 "settingsDecisionsKeyNotKept" = "Сейчас не удалось сохранить ключ в Секретах. Откройте Настройки → Секреты, затем добавьте ключ снова.";
 "settingsDecisionsKeyPlaceholder" = "Ваш ключ %1$@";
 "settingsDecisionsKeyRejected" = "ключ отклонён · используется одна из ваших моделей";
+"settingsDecisionsKeySaving" = "Сохранение ключа…";
 "settingsDecisionsKeysFrom" = "Ключи можно получить на %1$@";
 "settingsDecisionsLastAnswerSaid" = "последний ответ · %3$@: %1$@ · токенов: %2$@";
 "settingsDecisionsLastAnswerTokens" = "последний ответ · токенов: %1$@";

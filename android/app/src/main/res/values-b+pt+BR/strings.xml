@@ -5792,6 +5792,7 @@
     <string name="settingsDecisionsKeyNotKept">Segredos não conseguiu guardar a chave agora. Abra Ajustes → Segredos e adicione a chave de novo.</string>
     <string name="settingsDecisionsKeyPlaceholder">Sua chave do %1$s</string>
     <string name="settingsDecisionsKeyRejected">chave recusada · usando um dos seus próprios modelos</string>
+    <string name="settingsDecisionsKeySaving">Salvando a chave…</string>
     <string name="settingsDecisionsKeysFrom">As chaves vêm de %1$s</string>
     <string name="settingsDecisionsLastAnswerSaid">última resposta · %3$s: %1$s · %2$s tokens</string>
     <string name="settingsDecisionsLastAnswerTokens">última resposta · %1$s tokens</string>

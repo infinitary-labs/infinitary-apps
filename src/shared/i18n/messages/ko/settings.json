@@ -446,6 +446,7 @@
   "settingsDecisionsKeyNotKept": "비밀 정보가 지금 키를 보관하지 못했어요. 설정 → 비밀 정보를 연 다음 키를 다시 추가하세요.",
   "settingsDecisionsKeyPlaceholder": "{vendor} 키",
   "settingsDecisionsKeyRejected": "키 거부됨 · 선장님의 모델 중 하나 사용 중",
+  "settingsDecisionsKeySaving": "키를 저장하는 중…",
   "settingsDecisionsKeysFrom": "키는 {url}에서 받아요",
   "settingsDecisionsLastAnswerSaid": "마지막 답 · {use}: {answer} · 토큰 {tokens}개",
   "settingsDecisionsLastAnswerTokens": "마지막 답 · 토큰 {tokens}개",

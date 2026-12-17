@@ -4994,6 +4994,7 @@ public enum PhoneMessages {
     public static func `settingsDecisionsKeyNotKept`() -> String { PhoneWords.format("settingsDecisionsKeyNotKept", []) }
     public static func `settingsDecisionsKeyPlaceholder`(`vendor`: String) -> String { PhoneWords.format("settingsDecisionsKeyPlaceholder", [`vendor`]) }
     public static func `settingsDecisionsKeyRejected`() -> String { PhoneWords.format("settingsDecisionsKeyRejected", []) }
+    public static func `settingsDecisionsKeySaving`() -> String { PhoneWords.format("settingsDecisionsKeySaving", []) }
     public static func `settingsDecisionsKeysFrom`(`url`: String) -> String { PhoneWords.format("settingsDecisionsKeysFrom", [`url`]) }
     public static func `settingsDecisionsLastAnswerSaid`(`answer`: String, `tokens`: String, `use`: String) -> String { PhoneWords.format("settingsDecisionsLastAnswerSaid", [`answer`, `tokens`, `use`]) }
     public static func `settingsDecisionsLastAnswerTokens`(`tokens`: String) -> String { PhoneWords.format("settingsDecisionsLastAnswerTokens", [`tokens`]) }
@@ -12759,6 +12760,7 @@ extension PhoneWords {
         "settingsDecisionsKeyNotKept": [],
         "settingsDecisionsKeyPlaceholder": ["vendor"],
         "settingsDecisionsKeyRejected": [],
+        "settingsDecisionsKeySaving": [],
         "settingsDecisionsKeysFrom": ["url"],
         "settingsDecisionsLastAnswerSaid": ["answer", "tokens", "use"],
         "settingsDecisionsLastAnswerTokens": ["tokens"],

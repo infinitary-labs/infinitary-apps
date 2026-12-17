@@ -4988,6 +4988,7 @@ settingsDecisionsKeyLabel	model
 settingsDecisionsKeyNotKept		
 settingsDecisionsKeyPlaceholder	vendor	
 settingsDecisionsKeyRejected		
+settingsDecisionsKeySaving		
 settingsDecisionsKeysFrom	url	
 settingsDecisionsLastAnswerSaid	answer,tokens,use	
 settingsDecisionsLastAnswerTokens	tokens	

@@ -5992,6 +5992,7 @@
     <string name="settingsDecisionsKeyNotKept">Сейчас не удалось сохранить ключ в Секретах. Откройте Настройки → Секреты, затем добавьте ключ снова.</string>
     <string name="settingsDecisionsKeyPlaceholder">Ваш ключ %1$s</string>
     <string name="settingsDecisionsKeyRejected">ключ отклонён · используется одна из ваших моделей</string>
+    <string name="settingsDecisionsKeySaving">Сохранение ключа…</string>
     <string name="settingsDecisionsKeysFrom">Ключи можно получить на %1$s</string>
     <string name="settingsDecisionsLastAnswerSaid">последний ответ · %3$s: %1$s · токенов: %2$s</string>
     <string name="settingsDecisionsLastAnswerTokens">последний ответ · токенов: %1$s</string>

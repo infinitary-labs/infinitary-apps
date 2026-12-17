@@ -464,6 +464,7 @@
   "settingsDecisionsKeyNotKept": "Сейчас не удалось сохранить ключ в Секретах. Откройте Настройки → Секреты, затем добавьте ключ снова.",
   "settingsDecisionsKeyPlaceholder": "Ваш ключ {vendor}",
   "settingsDecisionsKeyRejected": "ключ отклонён · используется одна из ваших моделей",
+  "settingsDecisionsKeySaving": "Сохранение ключа…",
   "settingsDecisionsKeysFrom": "Ключи можно получить на {url}",
   "settingsDecisionsLastAnswerSaid": "последний ответ · {use}: {answer} · токенов: {tokens}",
   "settingsDecisionsLastAnswerTokens": "последний ответ · токенов: {tokens}",

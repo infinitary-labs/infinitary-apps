@@ -4789,6 +4789,7 @@
 "settingsDecisionsKeyNotKept" = "تعذّر على الأسرار حفظ المفتاح الآن. افتح الإعدادات ← الأسرار، ثم أضف المفتاح مرة أخرى.";
 "settingsDecisionsKeyPlaceholder" = "مفتاحك من %1$@";
 "settingsDecisionsKeyRejected" = "رُفض المفتاح · يُستخدم أحد نماذجك";
+"settingsDecisionsKeySaving" = "جارٍ حفظ المفتاح…";
 "settingsDecisionsKeysFrom" = "تأتي المفاتيح من %1$@";
 "settingsDecisionsLastAnswerSaid" = "آخر إجابة · %3$@: %1$@ · %2$@ رمز";
 "settingsDecisionsLastAnswerTokens" = "آخر إجابة · %1$@ رمز";

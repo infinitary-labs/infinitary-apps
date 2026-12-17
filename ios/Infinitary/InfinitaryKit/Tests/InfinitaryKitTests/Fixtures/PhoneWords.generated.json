@@ -4034,6 +4034,7 @@
   {"said":{"m":"settingsDecisionsKeyNotKept"},"words":"Secrets could not keep the key just now. Open Settings → Secrets, then add the key again."},
   {"said":{"m":"settingsDecisionsKeyPlaceholder","a":{"vendor":"‹vendor›"}},"words":"Your ‹vendor› key"},
   {"said":{"m":"settingsDecisionsKeyRejected"},"words":"key rejected · using one of your own models"},
+  {"said":{"m":"settingsDecisionsKeySaving"},"words":"Saving the key…"},
   {"said":{"m":"settingsDecisionsKeysFrom","a":{"url":"‹url›"}},"words":"Keys come from ‹url›"},
   {"said":{"m":"settingsDecisionsLastAnswerSaid","a":{"answer":"‹answer›","tokens":"‹tokens›","use":"‹use›"}},"words":"last answer · ‹use›: ‹answer› · ‹tokens› tokens"},
   {"said":{"m":"settingsDecisionsLastAnswerTokens","a":{"tokens":"‹tokens›"}},"words":"last answer · ‹tokens› tokens"},

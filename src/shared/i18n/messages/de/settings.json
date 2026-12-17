@@ -452,6 +452,7 @@
   "settingsDecisionsKeyNotKept": "Geheimnisse konnte den Schlüssel gerade nicht aufbewahren. Öffne Einstellungen → Geheimnisse und füge den Schlüssel dann erneut hinzu.",
   "settingsDecisionsKeyPlaceholder": "Dein {vendor}-Schlüssel",
   "settingsDecisionsKeyRejected": "Schlüssel abgelehnt · eines deiner eigenen Modelle wird verwendet",
+  "settingsDecisionsKeySaving": "Schlüssel wird gespeichert …",
   "settingsDecisionsKeysFrom": "Schlüssel bekommst du unter {url}",
   "settingsDecisionsLastAnswerSaid": "letzte Antwort · {use}: {answer} · {tokens} Tokens",
   "settingsDecisionsLastAnswerTokens": "letzte Antwort · {tokens} Tokens",

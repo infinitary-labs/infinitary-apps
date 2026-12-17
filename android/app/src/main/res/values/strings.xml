@@ -5592,6 +5592,7 @@
     <string name="settingsDecisionsKeyNotKept">Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.</string>
     <string name="settingsDecisionsKeyPlaceholder">Your %1$s key</string>
     <string name="settingsDecisionsKeyRejected">key rejected · using one of your own models</string>
+    <string name="settingsDecisionsKeySaving">Saving the key…</string>
     <string name="settingsDecisionsKeysFrom">Keys come from %1$s</string>
     <string name="settingsDecisionsLastAnswerSaid">last answer · %3$s: %1$s · %2$s tokens</string>
     <string name="settingsDecisionsLastAnswerTokens">last answer · %1$s tokens</string>

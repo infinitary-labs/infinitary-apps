@@ -5392,6 +5392,7 @@
     <string name="settingsDecisionsKeyNotKept">シークレットが今キーを保管できませんでした。設定 → シークレットを開いてから、もう一度キーを追加してください。</string>
     <string name="settingsDecisionsKeyPlaceholder">%1$s のキー</string>
     <string name="settingsDecisionsKeyRejected">キーが拒否されました · 自分のモデルの1つを使用中</string>
+    <string name="settingsDecisionsKeySaving">キーを保存しています…</string>
     <string name="settingsDecisionsKeysFrom">キーは %1$s で取得できます</string>
     <string name="settingsDecisionsLastAnswerSaid">前回の応答 · %3$s：%1$s · %2$sトークン</string>
     <string name="settingsDecisionsLastAnswerTokens">前回の応答 · %1$sトークン</string>

@@ -4789,6 +4789,7 @@
 "settingsDecisionsKeyNotKept" = "シークレットが今キーを保管できませんでした。設定 → シークレットを開いてから、もう一度キーを追加してください。";
 "settingsDecisionsKeyPlaceholder" = "%1$@ のキー";
 "settingsDecisionsKeyRejected" = "キーが拒否されました · 自分のモデルの1つを使用中";
+"settingsDecisionsKeySaving" = "キーを保存しています…";
 "settingsDecisionsKeysFrom" = "キーは %1$@ で取得できます";
 "settingsDecisionsLastAnswerSaid" = "前回の応答 · %3$@：%1$@ · %2$@トークン";
 "settingsDecisionsLastAnswerTokens" = "前回の応答 · %1$@トークン";

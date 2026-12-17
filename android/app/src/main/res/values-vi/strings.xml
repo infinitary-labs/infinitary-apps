@@ -5392,6 +5392,7 @@
     <string name="settingsDecisionsKeyNotKept">Bí mật hiện không thể lưu khóa. Mở Cài đặt → Bí mật, rồi thêm lại khóa.</string>
     <string name="settingsDecisionsKeyPlaceholder">Khóa %1$s của bạn</string>
     <string name="settingsDecisionsKeyRejected">khóa bị từ chối · đang dùng một trong các mô hình của bạn</string>
+    <string name="settingsDecisionsKeySaving">Đang lưu khóa…</string>
     <string name="settingsDecisionsKeysFrom">Lấy khóa tại %1$s</string>
     <string name="settingsDecisionsLastAnswerSaid">câu trả lời gần nhất · %3$s: %1$s · %2$s token</string>
     <string name="settingsDecisionsLastAnswerTokens">câu trả lời gần nhất · %1$s token</string>

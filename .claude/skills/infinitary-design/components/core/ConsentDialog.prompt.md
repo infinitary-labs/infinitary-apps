@@ -23,6 +23,7 @@ The act stays disabled until every field it needs holds something; Enter in a fi
 Focus starts on the first field, or on Not now when there is none, so Enter alone never agrees.
 Tab and ⇧Tab move among the dialog's own controls and wrap at either end; nothing underneath is reached while it is open.
 Escape and Not now close it and change nothing: no switch moves, no pick is made, no key is kept.
+Once the act is taken and its answer has not come (`pending`), neither closes it, because the act is under way; every control is disabled, focus rests on the dialog itself, and Tab and Shift Tab stay on it until the answer comes.
 Closing gives focus back to what opened it: the switch, the menu's button, or the picked model's row.
 
 **On a card.**

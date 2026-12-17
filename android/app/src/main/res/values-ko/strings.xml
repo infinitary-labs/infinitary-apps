@@ -5392,6 +5392,7 @@
     <string name="settingsDecisionsKeyNotKept">비밀 정보가 지금 키를 보관하지 못했어요. 설정 → 비밀 정보를 연 다음 키를 다시 추가하세요.</string>
     <string name="settingsDecisionsKeyPlaceholder">%1$s 키</string>
     <string name="settingsDecisionsKeyRejected">키 거부됨 · 선장님의 모델 중 하나 사용 중</string>
+    <string name="settingsDecisionsKeySaving">키를 저장하는 중…</string>
     <string name="settingsDecisionsKeysFrom">키는 %1$s에서 받아요</string>
     <string name="settingsDecisionsLastAnswerSaid">마지막 답 · %3$s: %1$s · 토큰 %2$s개</string>
     <string name="settingsDecisionsLastAnswerTokens">마지막 답 · 토큰 %1$s개</string>

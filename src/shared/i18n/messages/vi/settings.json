@@ -446,6 +446,7 @@
   "settingsDecisionsKeyNotKept": "Bí mật hiện không thể lưu khóa. Mở Cài đặt → Bí mật, rồi thêm lại khóa.",
   "settingsDecisionsKeyPlaceholder": "Khóa {vendor} của bạn",
   "settingsDecisionsKeyRejected": "khóa bị từ chối · đang dùng một trong các mô hình của bạn",
+  "settingsDecisionsKeySaving": "Đang lưu khóa…",
   "settingsDecisionsKeysFrom": "Lấy khóa tại {url}",
   "settingsDecisionsLastAnswerSaid": "câu trả lời gần nhất · {use}: {answer} · {tokens} token",
   "settingsDecisionsLastAnswerTokens": "câu trả lời gần nhất · {tokens} token",

@@ -5792,6 +5792,7 @@
     <string name="settingsDecisionsKeyNotKept">Secrets n’a pas pu garder la clé pour l’instant. Ouvrez Réglages → Secrets, puis ajoutez de nouveau la clé.</string>
     <string name="settingsDecisionsKeyPlaceholder">Votre clé %1$s</string>
     <string name="settingsDecisionsKeyRejected">clé refusée · un de vos propres modèles est utilisé</string>
+    <string name="settingsDecisionsKeySaving">Enregistrement de la clé…</string>
     <string name="settingsDecisionsKeysFrom">Les clés s’obtiennent sur %1$s</string>
     <string name="settingsDecisionsLastAnswerSaid">dernière réponse · %3$s : %1$s · %2$s jetons</string>
     <string name="settingsDecisionsLastAnswerTokens">dernière réponse · %1$s jetons</string>

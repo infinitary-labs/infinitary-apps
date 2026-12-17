@@ -4789,6 +4789,7 @@
 "settingsDecisionsKeyNotKept" = "Bí mật hiện không thể lưu khóa. Mở Cài đặt → Bí mật, rồi thêm lại khóa.";
 "settingsDecisionsKeyPlaceholder" = "Khóa %1$@ của bạn";
 "settingsDecisionsKeyRejected" = "khóa bị từ chối · đang dùng một trong các mô hình của bạn";
+"settingsDecisionsKeySaving" = "Đang lưu khóa…";
 "settingsDecisionsKeysFrom" = "Lấy khóa tại %1$@";
 "settingsDecisionsLastAnswerSaid" = "câu trả lời gần nhất · %3$@: %1$@ · %2$@ token";
 "settingsDecisionsLastAnswerTokens" = "câu trả lời gần nhất · %1$@ token";

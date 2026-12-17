@@ -5392,6 +5392,7 @@
     <string name="settingsDecisionsKeyNotKept">机密暂时无法保存密钥。请打开设置 → 机密，然后重新添加密钥。</string>
     <string name="settingsDecisionsKeyPlaceholder">你的 %1$s 密钥</string>
     <string name="settingsDecisionsKeyRejected">密钥被拒绝 · 正在使用你自己的一个模型</string>
+    <string name="settingsDecisionsKeySaving">正在保存密钥…</string>
     <string name="settingsDecisionsKeysFrom">密钥可在 %1$s 获取</string>
     <string name="settingsDecisionsLastAnswerSaid">上次回答 · %3$s：%1$s · %2$s 个 token</string>
     <string name="settingsDecisionsLastAnswerTokens">上次回答 · %1$s 个 token</string>

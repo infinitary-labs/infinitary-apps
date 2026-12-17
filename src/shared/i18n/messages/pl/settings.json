@@ -1067,6 +1067,8 @@
   "settingsGeneralResetting": "Resetowanie…",
   "settingsGeneralShowInDock": "Pokazuj w Docku",
   "settingsGeneralShowInDockDescription": "Po wyłączeniu ikona w Docku znika, a okno zostaje.",
+  "settingsGeneralSpokenReplies": "Mówione odpowiedzi",
+  "settingsGeneralSpokenRepliesDescription": "Słuchaj odpowiedzi na tym komputerze głosem Jamie (Premium). Tekst i karty pozostają dostępne.",
   "settingsGeneralStartAtLogin": "Uruchamiaj przy logowaniu",
   "settingsGeneralStartAtLoginDescription": "Uruchamiaj Infinitary po zalogowaniu się na komputerze.",
   "settingsGeneralTasksPurged": {

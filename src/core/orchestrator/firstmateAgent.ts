@@ -59,7 +59,7 @@ import { unstepped } from "../freeze/passSteps";
 import { FIRSTMATE_FAILURE_CARD_ID, FIRSTMATE_SIGN_IN_CARD_ID } from "./hostCards";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 import type { ProjectFilter } from "./projectFilter";
-import { pendingReplyText, replyLine, replyWords, startedReply } from "./replyLine";
+import { keptReply, startedReply } from "./replyLine";
 import {
   FIRSTMATE_CAPTAIN_THINKING_LEVEL,
   type FirstmateThinkingLevel,
@@ -1672,45 +1672,17 @@ export class FirstmateAgent {
     problem: string | undefined,
     judged = false,
   ): { askId: string; text: string; id: string } | undefined {
-    const named = this.turn.replyFacts.answerAskId;
-    const latest = this.options.tasks.capture.latestAskId();
-    const target = problem
-      ? latest && read.includes(latest)
-        ? latest
-        : undefined
-      : (named ?? (latest && read.includes(latest) ? latest : undefined));
-    const matches = Boolean(
-      target && target === latest && (read.length === 0 || read.includes(target)),
-    );
-    if (named && !matches && !problem) return;
-    const delivery = target ? this.options.tasks.capture.getAsk(target)?.delivery : undefined;
-    const pending = judged && matches && !problem && delivery !== "covered";
-    const text = problem ?? replyLine(this.turn.replyFacts);
-    const words = problem
-      ? undefined
-      : pending
-        ? replyWords({ ...this.turn.replyFacts, answer: undefined })
-        : (replyWords(this.turn.replyFacts) ?? this.turn.replyFacts.answer?.trim());
-    const spokenStatus =
-      pending && target
-        ? {
-            askId: target,
-            text: pendingReplyText(delivery === "unresolved"),
-            id: randomUUID(),
-          }
-        : undefined;
-    const authored = Boolean(
-      matches && (problem || (judged && delivery === "covered" && this.turn.replyFacts.answer)),
-    );
-    if (text)
-      this.keepReplyLine(
-        !problem && named && matches ? [named] : read,
-        problem
-          ? { text, problem: true }
-          : { text, eligibility: "completed", ...(words ? { words } : {}) },
-        authored,
-      );
-    return spokenStatus;
+    const kept = keptReply({
+      read,
+      problem,
+      judged,
+      facts: this.turn.replyFacts,
+      latest: this.options.tasks.capture.latestAskId(),
+      deliveryOf: (askId) => this.options.tasks.capture.getAsk(askId)?.delivery,
+    });
+    if (!kept) return;
+    if (kept.reply) this.keepReplyLine(kept.read, kept.reply, kept.authored);
+    return kept.spoken ? { ...kept.spoken, id: randomUUID() } : undefined;
   }
 
   private keepReplyLine(read: readonly string[], reply: LastTurnReply, authored = false): void {

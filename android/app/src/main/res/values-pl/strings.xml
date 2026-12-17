@@ -1739,6 +1739,10 @@
     <string name="commandSizeLarger">Powiększ wszystko</string>
     <string name="commandSizeReset">Przywróć zwykły rozmiar</string>
     <string name="commandSizeSmaller">Pomniejsz wszystko</string>
+    <string name="commandSpokenReplay">Odtwórz odpowiedź</string>
+    <string name="commandSpokenReplayWords">Odtwórz odpowiedź</string>
+    <string name="commandSpokenStop">Przestań mówić</string>
+    <string name="commandSpokenStopWords">Przestań mówić</string>
     <string name="commandTaskCloseDone">Zamknij zadanie jako gotowe</string>
     <string name="commandTaskCloseDoneWords">gotowe, zakończ, zakończone, ukończ, zamknij, dziennik, zadanie</string>
     <string name="commandTaskEditTags">Edytuj etykiety zadania</string>
@@ -5236,6 +5240,8 @@
     <string name="refuseShowAStartedTaskThatCanSwitchModel">Najpierw pokaż zakładkę „Informacje” uruchomionego zadania, które może zmienić model</string>
     <string name="refuseShowAStartedTasksRecordFirst">Najpierw pokaż dziennik uruchomionego zadania</string>
     <string name="refuseShowATaggableTasksRecordFirst">Najpierw pokaż dziennik zadania, którego projekt ma etykiety</string>
+    <string name="refuseSpokenNoReplay">Brak odpowiedzi do odtworzenia</string>
+    <string name="refuseSpokenNotPlaying">Żadna odpowiedź nie jest odtwarzana</string>
     <string name="refuseTabIsOnComputer">Zakładka %2$s jest na komputerze %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Ta zakładka jest już pokazana</string>
     <string name="refuseThereIsNoOtherTabToGo">Nie ma innej zakładki, do której można przejść</string>
@@ -6592,6 +6598,8 @@
     <string name="settingsGeneralResetting">Resetowanie…</string>
     <string name="settingsGeneralShowInDock">Pokazuj w Docku</string>
     <string name="settingsGeneralShowInDockDescription">Po wyłączeniu ikona w Docku znika, a okno zostaje.</string>
+    <string name="settingsGeneralSpokenReplies">Mówione odpowiedzi</string>
+    <string name="settingsGeneralSpokenRepliesDescription">Słuchaj odpowiedzi na tym komputerze głosem Jamie (Premium). Tekst i karty pozostają dostępne.</string>
     <string name="settingsGeneralStartAtLogin">Uruchamiaj przy logowaniu</string>
     <string name="settingsGeneralStartAtLoginDescription">Uruchamiaj Infinitary po zalogowaniu się na komputerze.</string>
     <plurals name="settingsGeneralTasksPurged">
@@ -8487,6 +8495,10 @@
     <string name="shellSettingSearchGroup">Ustawienia</string>
     <string name="shellSettingSearchHint">Strzałki wybierają · Enter otwiera · Escape cofa</string>
     <string name="shellSettingSearchLabel">Szukaj w ustawieniach</string>
+    <string name="shellSpokenRepliesFailed">Nie udało się odtworzyć głosu. Odpowiedź nadal można przeczytać.</string>
+    <string name="shellSpokenRepliesReplay">Odtwórz odpowiedź</string>
+    <string name="shellSpokenRepliesStop">Przestań mówić</string>
+    <string name="shellSpokenRepliesUnavailable">Głos jest niedostępny. Odpowiedź nadal można przeczytać.</string>
     <string name="shellTopBarBack">Wstecz</string>
     <string name="shellTopBarCloseWindow">Zamknij okno</string>
     <string name="shellTopBarMaximize">Maksymalizuj</string>

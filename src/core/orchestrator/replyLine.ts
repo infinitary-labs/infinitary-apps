@@ -2,6 +2,7 @@ import { AUTOMATIC_EMOTE_WORDS } from "@shared/emotes";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
+import type { LastTurnReply } from "@shared/lastTurn";
 
 /**
  * The Firstmate's reply line (INF-772's plan, the captain's Approve and
@@ -56,4 +57,69 @@ export function replyWords(facts: ReplyFacts): string | undefined {
 /** Starting work says what took effect, not just the work still to do. */
 export function startedReply(title: string): string {
   return `Started: ${title}`;
+}
+
+/** A pending turn's speech notice. The window speaks it; it is not the saved line. */
+export type SpokenNotice = { askId: string; text: string };
+
+/**
+ * What the turn keeps beside the newest message, and the speech notice when
+ * the ask is not covered yet. Pending speech stays off the saved line: the
+ * line is still the short closing words, and the window speaks the notice
+ * until the answer is covered.
+ */
+export function keptReply(input: {
+  read: readonly string[];
+  problem: string | undefined;
+  judged: boolean;
+  facts: ReplyFacts;
+  latest: string | undefined;
+  deliveryOf: (askId: string) => string | undefined;
+}):
+  | {
+      read: readonly string[];
+      reply?: LastTurnReply;
+      authored: boolean;
+      spoken?: SpokenNotice;
+    }
+  | undefined {
+  const { read, problem, judged, facts } = input;
+  const named = facts.answerAskId;
+  const latest = input.latest;
+  const target = problem
+    ? latest && read.includes(latest)
+      ? latest
+      : undefined
+    : (named ?? (latest && read.includes(latest) ? latest : undefined));
+  const matches = Boolean(
+    target && target === latest && (read.length === 0 || read.includes(target)),
+  );
+  if (named && !matches && !problem) return;
+  const delivery = target ? input.deliveryOf(target) : undefined;
+  const pending = judged && matches && !problem && delivery !== "covered";
+  const text = problem ?? replyLine(facts);
+  const words = problem
+    ? undefined
+    : pending
+      ? replyWords({ ...facts, answer: undefined })
+      : (replyWords(facts) ?? facts.answer?.trim());
+  const spoken =
+    pending && target
+      ? { askId: target, text: pendingReplyText(delivery === "unresolved") }
+      : undefined;
+  const authored = Boolean(
+    matches && (problem || (judged && delivery === "covered" && facts.answer)),
+  );
+  return {
+    read: !problem && named && matches ? [named] : read,
+    ...(text
+      ? {
+          reply: problem
+            ? { text, problem: true }
+            : { text, eligibility: "completed" as const, ...(words ? { words } : {}) },
+        }
+      : {}),
+    authored,
+    ...(spoken ? { spoken } : {}),
+  };
 }

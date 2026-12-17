@@ -52517,6 +52517,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `返答をもう一度聞く`;
       case "ko":
         return `답변 다시 듣기`;
+      case "pl":
+        return `Odtwórz odpowiedź`;
       case "pt-BR":
         return `Ouvir resposta novamente`;
       case "ru":
@@ -52548,6 +52550,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `返答をもう一度聞く`;
       case "ko":
         return `답변 다시 듣기`;
+      case "pl":
+        return `Odtwórz odpowiedź`;
       case "pt-BR":
         return `Ouvir resposta novamente`;
       case "ru":
@@ -52579,6 +52583,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `読み上げを止める`;
       case "ko":
         return `말하기 중지`;
+      case "pl":
+        return `Przestań mówić`;
       case "pt-BR":
         return `Parar fala`;
       case "ru":
@@ -52610,6 +52616,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `読み上げを止める`;
       case "ko":
         return `말하기 중지`;
+      case "pl":
+        return `Przestań mówić`;
       case "pt-BR":
         return `Parar fala`;
       case "ru":
@@ -116578,6 +116586,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `もう一度聞ける返答はありません`;
       case "ko":
         return `다시 들을 답변이 없습니다`;
+      case "pl":
+        return `Brak odpowiedzi do odtworzenia`;
       case "pt-BR":
         return `Não há resposta para ouvir novamente`;
       case "ru":
@@ -116609,6 +116619,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `読み上げ中の返答はありません`;
       case "ko":
         return `재생 중인 답변이 없습니다`;
+      case "pl":
+        return `Żadna odpowiedź nie jest odtwarzana`;
       case "pt-BR":
         return `Nenhuma resposta está sendo reproduzida`;
       case "ru":
@@ -159441,6 +159453,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `音声による返答`;
       case "ko":
         return `음성 답변`;
+      case "pl":
+        return `Mówione odpowiedzi`;
       case "pt-BR":
         return `Respostas faladas`;
       case "ru":
@@ -159472,6 +159486,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `このMacでJamie（Premium）の声を使って返答を聞きます。テキストとカードも引き続き使えます。`;
       case "ko":
         return `이 Mac에서 Jamie (Premium) 음성으로 답변을 듣습니다. 텍스트와 카드는 계속 사용할 수 있습니다.`;
+      case "pl":
+        return `Słuchaj odpowiedzi na tym komputerze głosem Jamie (Premium). Tekst i karty pozostają dostępne.`;
       case "pt-BR":
         return `Ouça respostas neste Mac com Jamie (Premium). O texto e os cartões continuam disponíveis.`;
       case "ru":
@@ -219706,6 +219722,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `音声を再生できませんでした。返答はテキストで読めます。`;
       case "ko":
         return `음성을 재생하지 못했습니다. 답변을 읽을 수 있습니다.`;
+      case "pl":
+        return `Nie udało się odtworzyć głosu. Odpowiedź nadal można przeczytać.`;
       case "pt-BR":
         return `Não foi possível reproduzir a voz. Você ainda pode ler a resposta.`;
       case "ru":
@@ -219737,6 +219755,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `返答をもう一度聞く`;
       case "ko":
         return `답변 다시 듣기`;
+      case "pl":
+        return `Odtwórz odpowiedź`;
       case "pt-BR":
         return `Ouvir resposta novamente`;
       case "ru":
@@ -219768,6 +219788,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `読み上げを止める`;
       case "ko":
         return `말하기 중지`;
+      case "pl":
+        return `Przestań mówić`;
       case "pt-BR":
         return `Parar fala`;
       case "ru":
@@ -219799,6 +219821,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `音声を利用できません。返答はテキストで読めます。`;
       case "ko":
         return `음성을 사용할 수 없습니다. 답변을 읽을 수 있습니다.`;
+      case "pl":
+        return `Głos jest niedostępny. Odpowiedź nadal można przeczytać.`;
       case "pt-BR":
         return `A voz não está disponível. Você ainda pode ler a resposta.`;
       case "ru":

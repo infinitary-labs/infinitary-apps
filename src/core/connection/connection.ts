@@ -1339,7 +1339,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       devices,
       relayed: relay.via,
       options,
-      source: options.source,
       readBody,
       answerJson,
       tellSent,
@@ -1411,7 +1410,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         request: (request, response) => {
           const path = new URL(request.url ?? "/", "https://home").pathname;
           if (door && path === COMMAND_PATH && options.command)
-            answerDoorCommand(request, response, door.open, run !== null, options.command);
+            answerDoorCommand(request, response, door.open, run !== null, (asked, answer) =>
+              options.command?.(asked, answer),
+            );
           // A link is used only where this home listens: never through the relay.
           else if (!door && path === PAIR_PATH && !relay.via(request.socket))
             void pair(request, response);

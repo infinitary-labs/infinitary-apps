@@ -507,6 +507,17 @@ describe("action permissions and channel parity", () => {
       unaccountedChanges([...changing, "inf:window:uncatalogued"], claimed, HOST_ACTION_EXCEPTIONS),
     ).toEqual(["inf:window:uncatalogued"]);
   });
+  it("accounts for the panel's worktree shell as a changing host request", () => {
+    const channel = "inf:tasks:open-worktree-shell";
+    expect(HOST_INVOKE_CHANNELS).toContain(channel);
+    expect(invokeContract[channel].effect).toBe("change");
+    const changing = HOST_INVOKE_CHANNELS.filter((name) => invokeContract[name].effect === "change");
+    const claimed = new Set<string>(ACTION_NAMES.map((name) => ACTIONS[name].change ?? ""));
+    expect(unaccountedChanges(changing, claimed, HOST_ACTION_EXCEPTIONS)).not.toContain(channel);
+    const { [channel]: omitted, ...withoutShell } = HOST_ACTION_EXCEPTIONS;
+    expect(omitted).toBeDefined();
+    expect(unaccountedChanges(changing, claimed, withoutShell)).toContain(channel);
+  });
   it("names each excuse's ground from the closed set", () => {
     const fields = Object.values(ACTION_FIELD_EXCEPTIONS).flatMap((each) =>
       Object.entries(each ?? {}),

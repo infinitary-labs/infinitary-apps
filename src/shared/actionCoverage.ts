@@ -788,6 +788,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "Opens a saved card file on the computer whose window asked",
   ],
+  "inf:tasks:open-worktree-shell": [
+    "window",
+    "Opens Terminal at a verified local task worktree on the computer whose panel was pressed",
+  ],
   "inf:secrets:export": [
     "credential",
     "Writes the Secrets' recovery file where the person chose; it holds what unlocks every secret",

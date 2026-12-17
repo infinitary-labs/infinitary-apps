@@ -42,11 +42,11 @@ test("the notch separates decisions, notes and Attention and reveals one detail 
         },
         now,
       );
-      await page.evaluate(
-        (state) =>
-          (window as Window & { setCounts: (state: NotchReadout) => void }).setCounts(state),
-        data,
-      );
+      await page.evaluate((state: NotchReadout) => {
+        if (!("setCounts" in window) || typeof window.setCounts !== "function")
+          throw new Error("The notch page has no count receiver");
+        return window.setCounts(state);
+      }, data);
     };
     const left = page.locator("#d");
     const right = page.locator("#n");

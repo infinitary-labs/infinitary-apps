@@ -94,6 +94,38 @@ export function RecordAttention({
   );
 }
 
+/**
+ * The task's latest report, leading the Info view above the attention
+ * sentence. Paused work's attention guidance already says the report, so it
+ * is not drawn twice.
+ */
+export function RecordLatestReport({ detail }: { detail: TaskDetail }) {
+  const now = useMinute();
+  const report = detail.outcomeSummary;
+  if (!report || recordAttentionOf(detail, now)?.guidance === report) return null;
+  return (
+    <div className="fm-record-head" data-record-latest-report="">
+      <section className="why">
+        <h3 className="label">{m.cardRecordReport()}</h3>
+        <p className="goal">
+          <KeyedText text={report} own={detail.id} />
+        </p>
+      </section>
+    </div>
+  );
+}
+
+/**
+ * Whether the Now row would only say the latest report again: the newest
+ * thing a crewmate wrote is usually its report, which now leads the Info view.
+ */
+export function nowRepeatsReport(
+  now: { text: string } | null | undefined,
+  report: string | null,
+): boolean {
+  return Boolean(now && report && now.text.trim() === report.trim());
+}
+
 /** One row of the record's head, its micro label in the side column (the shared facts' row). */
 function Row({ label, hook, children }: { label: string; hook?: string; children: ReactNode }) {
   return (

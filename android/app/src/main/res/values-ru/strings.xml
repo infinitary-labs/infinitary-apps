@@ -1268,6 +1268,7 @@
     <string name="cardReaderWritesHow">Во всех строках стоят галочки; снимите их там, где отправлять не нужно. Отмеченные строки отправятся по одному разу, начиная с самой старой, с вашим входом в %1$s.</string>
     <string name="cardReaderWritesLead">Член экипажа в задаче «%2$s» читает тексты, которые может написать кто угодно, поэтому каждая его запись на %1$s ждёт вас. Каждая строка — один вызов и запрос, который он отправляет.</string>
     <string name="cardReaderWritesTitle">Разрешить запись на %1$s?</string>
+    <string name="cardRecordBackToBacklog">Вернуть в бэклог</string>
     <string name="cardRecordBodyTitle">Содержимое журнала задачи</string>
     <string name="cardRecordCare">Тщательность: %1$s</string>
     <string name="cardRecordChecking">Проверка, запустилась ли задача</string>
@@ -1296,6 +1297,7 @@
     <string name="cardRecordPartOf">Часть задачи</string>
     <string name="cardRecordParts">Части</string>
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
+    <string name="cardRecordReport">Отчёт</string>
     <string name="cardRecordRunsOn">Работает на</string>
     <string name="cardRecordSpend">Расходы</string>
     <string name="cardRecordStillStarting">Всё ещё запускается. Можно продолжать работу.</string>

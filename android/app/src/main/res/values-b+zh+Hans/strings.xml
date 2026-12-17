@@ -1103,6 +1103,7 @@
     <string name="cardReaderWritesHow">每一行默认已勾选；取消勾选你不想发送的行。勾选的行按从旧到新的顺序各发送一次，使用你的 %1$s 登录。</string>
     <string name="cardReaderWritesLead">“%2$s”上的船员会读取任何人都能写的内容，所以它在 %1$s 上的每次写入都要等你决定。每一行是一次调用及其发送的请求。</string>
     <string name="cardReaderWritesTitle">允许在 %1$s 上写入吗？</string>
+    <string name="cardRecordBackToBacklog">移回待办列表</string>
     <string name="cardRecordBodyTitle">任务记录正文</string>
     <string name="cardRecordCare">%1$s把关</string>
     <string name="cardRecordChecking">正在确认它是否已开始</string>
@@ -1128,6 +1129,7 @@
     <string name="cardRecordPartOf">隶属于</string>
     <string name="cardRecordParts">组成部分</string>
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
+    <string name="cardRecordReport">汇报</string>
     <string name="cardRecordRunsOn">运行于</string>
     <string name="cardRecordSpend">花费</string>
     <string name="cardRecordStillStarting">仍在启动。你可以继续工作。</string>

@@ -995,6 +995,7 @@ public enum PhoneMessages {
     public static func `cardReaderWritesHow`(`place`: String) -> String { PhoneWords.format("cardReaderWritesHow", [`place`]) }
     public static func `cardReaderWritesLead`(`place`: String, `task`: String) -> String { PhoneWords.format("cardReaderWritesLead", [`place`, `task`]) }
     public static func `cardReaderWritesTitle`(`place`: String) -> String { PhoneWords.format("cardReaderWritesTitle", [`place`]) }
+    public static func `cardRecordBackToBacklog`() -> String { PhoneWords.format("cardRecordBackToBacklog", []) }
     public static func `cardRecordBodyTitle`() -> String { PhoneWords.format("cardRecordBodyTitle", []) }
     public static func `cardRecordCare`(`care`: String) -> String { PhoneWords.format("cardRecordCare", [`care`]) }
     public static func `cardRecordChecking`() -> String { PhoneWords.format("cardRecordChecking", []) }
@@ -1018,6 +1019,7 @@ public enum PhoneMessages {
     public static func `cardRecordPartOf`() -> String { PhoneWords.format("cardRecordPartOf", []) }
     public static func `cardRecordParts`() -> String { PhoneWords.format("cardRecordParts", []) }
     public static func `cardRecordProjectRepository`(`project`: String, `repository`: String) -> String { PhoneWords.format("cardRecordProjectRepository", [`project`, `repository`]) }
+    public static func `cardRecordReport`() -> String { PhoneWords.format("cardRecordReport", []) }
     public static func `cardRecordRunsOn`() -> String { PhoneWords.format("cardRecordRunsOn", []) }
     public static func `cardRecordSpend`() -> String { PhoneWords.format("cardRecordSpend", []) }
     public static func `cardRecordStillStarting`() -> String { PhoneWords.format("cardRecordStillStarting", []) }
@@ -8766,6 +8768,7 @@ extension PhoneWords {
         "cardReaderWritesHow": ["place"],
         "cardReaderWritesLead": ["place", "task"],
         "cardReaderWritesTitle": ["place"],
+        "cardRecordBackToBacklog": [],
         "cardRecordBodyTitle": [],
         "cardRecordCare": ["care"],
         "cardRecordChecking": [],
@@ -8789,6 +8792,7 @@ extension PhoneWords {
         "cardRecordPartOf": [],
         "cardRecordParts": [],
         "cardRecordProjectRepository": ["project", "repository"],
+        "cardRecordReport": [],
         "cardRecordRunsOn": [],
         "cardRecordSpend": [],
         "cardRecordStillStarting": [],

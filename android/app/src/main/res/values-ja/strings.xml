@@ -1103,6 +1103,7 @@
     <string name="cardReaderWritesHow">各行は最初からチェックされています。送りたくない行はチェックを外してください。チェックされた行は古い順に 1 回ずつ、あなたの %1$s のサインインで送信されます。</string>
     <string name="cardReaderWritesLead">「%2$s」の担当の乗組員は誰でも書ける文章を読むため、%1$s への書き込みはすべてあなたの判断を待ちます。各行は 1 回の呼び出しと、その送信内容です。</string>
     <string name="cardReaderWritesTitle">%1$s への書き込みを許可しますか？</string>
+    <string name="cardRecordBackToBacklog">バックログに戻す</string>
     <string name="cardRecordBodyTitle">タスク記録の本文</string>
     <string name="cardRecordCare">慎重さ：%1$s</string>
     <string name="cardRecordChecking">開始したか確認中</string>
@@ -1128,6 +1129,7 @@
     <string name="cardRecordPartOf">所属</string>
     <string name="cardRecordParts">パート</string>
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
+    <string name="cardRecordReport">報告</string>
     <string name="cardRecordRunsOn">実行先</string>
     <string name="cardRecordSpend">費用</string>
     <string name="cardRecordStillStarting">まだ開始中です。作業を続けられます。</string>

@@ -1103,6 +1103,7 @@
     <string name="cardReaderWritesHow">Mọi dòng đều được chọn sẵn; hãy bỏ chọn bất kỳ dòng nào bạn không muốn gửi. Các dòng đã chọn sẽ gửi mỗi dòng một lần, từ cũ nhất đến mới nhất, bằng tài khoản đăng nhập %1$s của bạn.</string>
     <string name="cardReaderWritesLead">Thủy thủ trong “%2$s” đọc nội dung mà bất kỳ ai cũng có thể viết, nên mọi thao tác ghi của nó lên %1$s đều chờ bạn duyệt. Mỗi dòng là một lệnh gọi và yêu cầu nó gửi đi.</string>
     <string name="cardReaderWritesTitle">Cho phép ghi lên %1$s?</string>
+    <string name="cardRecordBackToBacklog">Đưa về kho chờ</string>
     <string name="cardRecordBodyTitle">Nội dung hồ sơ tác vụ</string>
     <string name="cardRecordCare">Độ kỹ lưỡng %1$s</string>
     <string name="cardRecordChecking">Đang kiểm tra xem đã khởi chạy chưa</string>
@@ -1128,6 +1129,7 @@
     <string name="cardRecordPartOf">Thuộc về</string>
     <string name="cardRecordParts">Các phần</string>
     <string name="cardRecordProjectRepository">%1$s · %2$s</string>
+    <string name="cardRecordReport">Báo cáo</string>
     <string name="cardRecordRunsOn">Chạy trên</string>
     <string name="cardRecordSpend">Chi phí</string>
     <string name="cardRecordStillStarting">Vẫn đang khởi chạy. Bạn có thể tiếp tục làm việc.</string>

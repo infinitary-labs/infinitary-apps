@@ -359,7 +359,7 @@ describe("protected Secrets owner", () => {
       "kill -9 $$",
     ].join("\n");
     writeFileSync(join(cwd, "scripts", "abort.sh"), `${abort}\n`);
-    const { backend, requests } = await owner();
+    const { dir, custody, backend, requests } = await owner();
     const receipt = await requests.inject({
       ...deploy(cwd),
       argv: ["/bin/sh", "scripts/abort.sh"],
@@ -377,6 +377,18 @@ describe("protected Secrets owner", () => {
       ].join("\n"),
     });
     expect(leaks(JSON.stringify([requests.receipts(), backend.history()]))).toBe(false);
+
+    // The journal keeps the message: a restarted owner answers the same status and
+    // still treats the earlier intent as settled (INFI-25's review of SCR-394).
+    const restarted = await open({ dir, custody, initialize: false });
+    const again = new SecretRequests(restarted);
+    expect(again.status(receipt.request)).toEqual(requests.status(receipt.request));
+    expect(
+      await again.inject({ ...deploy(cwd), argv: ["/bin/sh", "scripts/abort.sh"] }),
+    ).toMatchObject({ request: receipt.request, state: "unknown", loader: expect.any(String) });
+    const journal = readFileSync(join(dir, "history.jsonl"), "utf8");
+    expect(journal).toContain("Library not loaded");
+    expect(leaks(journal) || journal.includes("key is")).toBe(false);
   });
 
   /** A tool the crewmate installed on the search path: a script this user can change. */

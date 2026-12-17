@@ -226,9 +226,13 @@ const pushedAuthor = () => {
   )
     .split("\n")
     .filter((name) => name && name !== "main");
-  return execFileSync("git", ["-C", bare, "log", "-1", "--format=%an <%ae>", branches[0] ?? "main"], {
-    encoding: "utf8",
-  }).trim();
+  return execFileSync(
+    "git",
+    ["-C", bare, "log", "-1", "--format=%an <%ae>", branches[0] ?? "main"],
+    {
+      encoding: "utf8",
+    },
+  ).trim();
 };
 
 const addSecondAccount = async (page: LaunchedApp["page"]) => {

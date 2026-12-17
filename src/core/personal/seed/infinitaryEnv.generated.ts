@@ -72,6 +72,7 @@ declare module "@infinitary/contracts" {
     | "computers.resources"
     | "quota.snapshot"
     | "tasks.board"
+    | "tasks.worktree-shells"
     | "tasks.detail"
     | "tasks.search"
     | "tasks.attachments"
@@ -1054,6 +1055,11 @@ declare module "@infinitary/contracts" {
     [K in N]: PanelSettingValues[K];
   };
 
+  export type PanelWorktreeShellEligibility = {
+    taskId: string;
+    availability: "available" | "unavailable";
+  }[];
+
   /** The value each read delivers. */
   export type PanelReadValue<N extends PanelReadName> = N extends "computers.resources"
     ? PanelComputerResources
@@ -1061,12 +1067,14 @@ declare module "@infinitary/contracts" {
       ? PanelQuotaSnapshot
       : N extends "tasks.board"
         ? PanelTaskBoard
-        : N extends "tasks.detail"
-          ? PanelTaskDetail
-          : N extends "tasks.search"
-            ? PanelTaskSearch
-            : N extends "tasks.attachments"
-              ? PanelTaskAttachment[]
+        : N extends "tasks.worktree-shells"
+          ? PanelWorktreeShellEligibility
+          : N extends "tasks.detail"
+            ? PanelTaskDetail
+            : N extends "tasks.search"
+              ? PanelTaskSearch
+              : N extends "tasks.attachments"
+                ? PanelTaskAttachment[]
               : N extends "forge.changes"
                 ? PanelForgeChanges
                 : N extends "automation.list"
@@ -1785,6 +1793,8 @@ declare module "@infinitary/contracts" {
     files: PanelShownFiles;
     /** Opens a captain-facing task attachment by its opaque id on a genuine press. */
     attachments?: { open: (id: string) => Promise<boolean> };
+    /** Opens an active task's verified local working copy on a fresh press. */
+    worktreeShell?: { open: (taskId: string) => Promise<boolean> };
     /** The shell's theme; the design tokens already follow it. */
     theme: PanelTheme;
     /** The cards this panel puts up on the main card stack (emitCard). */

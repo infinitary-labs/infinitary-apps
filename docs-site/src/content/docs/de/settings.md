@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "afebfe4d9750ce5e"
+    "b9d38bca46e3126c"
   "#appearance":
     "501de18110f14488"
   "#fonts":
@@ -105,6 +105,9 @@ Auf dem Computer, auf dem dein erster Offizier lebt, stehen sie unter **Angemeld
 
 Du kannst ein eigenes oder hinzugefügtes Panel direkt aus der Liste entfernen, ohne die Panels wieder einzuschalten, auch im abgesicherten Modus.
 Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in **Einstellungen → Allgemein**. Wähle neben dem Panel **Entfernen** und bestätige das Entfernen.
+
+- **Gesprochene Antworten**: Antworten auf diesem Mac mit Jamie (Premium) hören. Text und Karten bleiben verfügbar.
+  Die Funktion ist ausgeschaltet, bis du sie einschaltest.
 
 ## Erscheinungsbild {#appearance}
 

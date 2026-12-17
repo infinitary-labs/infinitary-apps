@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "08a7ecd211af637e"
   "#general":
-    "afebfe4d9750ce5e"
+    "b9d38bca46e3126c"
   "#appearance":
     "501de18110f14488"
   "#fonts":
@@ -105,6 +105,9 @@ No computador em que seu imediato vive, eles ficam em **Sites com login** em **S
 
 Você pode remover um painel seu ou adicionado pela lista sem reativar os painéis, mesmo no modo de segurança.
 Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Ajustes → Geral**. Escolha **Remover** ao lado do painel e confirme.
+
+- **Respostas faladas**: Ouça respostas neste Mac com Jamie (Premium). O texto e os cartões continuam disponíveis.
+  Ela fica desativada até você ativá-la.
 
 ## Aparência {#appearance}
 

@@ -65,13 +65,11 @@ for (const layout of ["notch", "monitor"] as const) {
       await expect(left).toHaveCSS("opacity", "1");
       await expect(right).toHaveCSS("opacity", "1");
       await expect(detail).toHaveCSS("opacity", "0");
-      const gap = () =>
-        page.evaluate(() => {
-          const [left, right] = Array.from(document.querySelectorAll("#d, #n"), (button) =>
-            button.getBoundingClientRect(),
-          );
-          return Math.round(right.left - left.right);
-        });
+      const gap = async () => {
+        const [decision, note] = await Promise.all([left.boundingBox(), right.boundingBox()]);
+        if (!decision || !note) throw new Error("Both counts must be visible to measure the gap");
+        return Math.round(note.x - decision.x - decision.width);
+      };
       await expect.poll(gap).toBe(layout === "monitor" ? 0 : NOTCH_WIDTH);
       await page.keyboard.press("Tab");
       await expect(left).toBeFocused();

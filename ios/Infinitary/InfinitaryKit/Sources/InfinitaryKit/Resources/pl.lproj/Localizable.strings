@@ -5035,7 +5035,7 @@
 "settingsDevicesRelayNotAddress" = "Wpisz nazwę lub adres przekaźnika, dwukropek i jego port.";
 "settingsDevicesRelayNotAllowed" = "Twój przekaźnik pozwala korzystać z siebie tylko komputerom ze swojej listy. Infinitary próbuje ponownie co minutę.";
 "settingsDevicesRelayNotSaved" = "Ten komputer nie przyjął tego przekaźnika. Spróbuj ponownie.";
-"settingsDevicesRelayReady" = "Twoje urządzenia łączą się przez niego z tym komputerem z dowolnej sieci. Widzi, kiedy się łączą i ile wysyłają, nigdy co.";
+"settingsDevicesRelayReady" = "Twoje urządzenia łączą się przez niego z tym komputerem z dowolnej sieci. Widzi, kiedy się łączą i ile wysyłają, ale nigdy tego, co wysyłają.";
 "settingsDevicesRelayRefused" = "Twój przekaźnik nie przyjął klucza tego komputera. Infinitary próbuje ponownie co minutę.";
 "settingsDevicesRelayStateConnecting" = "łączenie";
 "settingsDevicesRelayStateIdle" = "czeka";
@@ -5172,7 +5172,7 @@
 "settingsDevicesWaysCopyLink" = "Skopiuj link";
 "settingsDevicesWaysFoot" = "Link lub polecenie zawiera wszystkie sposoby naraz. Drugi komputer użyje tego, który odpowie, więc nie trzeba tu niczego wybierać.";
 "settingsDevicesWaysInternet" = "Przez internet";
-"settingsDevicesWaysInternetLine" = "Wyłączone. Infinitary nie otwiera tego komputera na internet. Przekaźnik uruchomiony na twoim własnym serwerze pozwala twoim urządzeniom łączyć się z nim z dowolnej sieci.";
+"settingsDevicesWaysInternetLine" = "Wyłączone. Infinitary nie otwiera tego komputera na internet. Przekaźnik uruchomiony na twoim własnym serwerze pozwala twoim urządzeniom łączyć się z tym komputerem z dowolnej sieci.";
 "settingsDevicesWaysLabel" = "Jak inne urządzenia znajdują ten komputer";
 "settingsDevicesWaysLocal" = "W tej sieci";
 "settingsDevicesWaysLocalLine" = "Komputery w tej samej sieci Wi-Fi lub kablowej.";

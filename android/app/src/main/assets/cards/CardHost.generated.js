@@ -148440,7 +148440,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         return `기기가 어느 네트워크에서든 이곳을 거쳐 이 컴퓨터에 닿아요. 중계 서버는 언제 연결하고 얼마나 보내는지만 알고, 무엇을 보내는지는 몰라요.`;
       case "pl":
-        return `Twoje urządzenia łączą się przez niego z tym komputerem z dowolnej sieci. Widzi, kiedy się łączą i ile wysyłają, nigdy co.`;
+        return `Twoje urządzenia łączą się przez niego z tym komputerem z dowolnej sieci. Widzi, kiedy się łączą i ile wysyłają, ale nigdy tego, co wysyłają.`;
       case "pt-BR":
         return `Seus dispositivos alcançam este computador por ele de qualquer rede. Ele vê quando se conectam e quanto enviam, nunca o quê.`;
       case "ru":
@@ -153886,7 +153886,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         return `꺼짐. Infinitary는 이 컴퓨터를 인터넷에 열지 않아요. 직접 운영하는 서버에서 중계 서버를 돌리면 어느 네트워크에서든 기기가 이 컴퓨터에 닿아요.`;
       case "pl":
-        return `Wyłączone. Infinitary nie otwiera tego komputera na internet. Przekaźnik uruchomiony na twoim własnym serwerze pozwala twoim urządzeniom łączyć się z nim z dowolnej sieci.`;
+        return `Wyłączone. Infinitary nie otwiera tego komputera na internet. Przekaźnik uruchomiony na twoim własnym serwerze pozwala twoim urządzeniom łączyć się z tym komputerem z dowolnej sieci.`;
       case "pt-BR":
         return `Desativado. O Infinitary não abre este computador para a internet. Um retransmissor que você roda em um servidor seu permite que seus dispositivos o alcancem de qualquer rede.`;
       case "ru":

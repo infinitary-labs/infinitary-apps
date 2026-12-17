@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "nested-frame-click",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A click inside a frame that sits inside another frame now reaches that frame",
+      "body": "A click in a frame that sits inside a frame from another site now reaches the inner frame. A file that inner frame builds is saved with the task, which it was not.",
+      "noPicture": "No view changes: the click lands where it already appeared to, and the file arrives with the Activity line every download already gets.",
+      "noDocsSite": "No public page describes a click inside a frame that sits inside another frame.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -229,7 +229,9 @@ The list is a floor, never a claim that nothing else is a check: a check drawn i
 
 The host reads a frame from the page's own site in the page's own session, and a frame from another site, which the browser runs apart from the page, through a session of its own that it attaches as the frame starts and lets run only once it is prepared as the page is (`PageFrames`, `src/main/host/taskBrowserFrames.ts`).
 Each element inside such a frame gets a number of its own for the core, its frame's place and the browser's own number in one (`PageFrames.targetOf`), so the core's actions stay the same for every element.
-A frame element's box is measured in its frame and moved by where the frame sits on the page, cut to the part of the frame the page shows; a click lands at that point through the page's own input, and typing goes to the element the frame focused.
+A frame element's box is measured in its frame and moved by where the frame sits on the page, cut to the part of the frame the page shows.
+A click at that point goes to the deepest frame from another site under it, on that frame's own session and in that frame's own coordinates, because the page's input does not reach a frame inside such a frame.
+Typing goes to the element the frame focused.
 
 ## A passkey request
 

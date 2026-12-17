@@ -13,8 +13,10 @@ import type { HostBrowserBox } from "@core/host";
  * page's own elements keep the browser's number, and a frame target's
  * carry that frame's place above `FRAME_SPAN`, so a number names its
  * frame as well as its element and is never used in another frame.
- * Clicks and typing still go to the page's own session, which routes
- * them to the frame under the point or holding the focus; only a box is
+ * A click goes to the deepest frame from another site under the point,
+ * on that frame's own session, because the page's session does not
+ * reach a frame inside such a frame. Typing still goes to the page's
+ * own session, which sends it to the frame holding the focus. A box is
  * moved by where its frames sit on the page.
  */
 
@@ -332,6 +334,30 @@ export class PageFrames {
       y = top;
     }
     return clip ? { x, y, clip } : null;
+  }
+
+  /**
+   * The session a pointer event at a page point must use, and that point
+   * in the frame's own viewport. The page's session does not deliver a
+   * click into a frame inside a frame from another site, so the event
+   * goes to the deepest such frame whose box holds the point.
+   */
+  async sessionAt(
+    x: number,
+    y: number,
+  ): Promise<{ sessionId: string | undefined; x: number; y: number }> {
+    let best: { sessionId: string; x: number; y: number; depth: number } | undefined;
+    for (const frame of this.bySession.values()) {
+      const chain = [...this.chainOf(frame), frame];
+      const placed = await this.offset(chain, false);
+      if (!placed) continue;
+      const { clip } = placed;
+      if (x < clip.x || y < clip.y || x >= clip.x + clip.width || y >= clip.y + clip.height)
+        continue;
+      if (best && chain.length <= best.depth) continue;
+      best = { sessionId: frame.sessionId, x: x - placed.x, y: y - placed.y, depth: chain.length };
+    }
+    return best ?? { sessionId: undefined, x, y };
   }
 }
 

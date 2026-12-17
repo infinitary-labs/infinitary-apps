@@ -1,5 +1,5 @@
 import { frameFontUrl } from "../shared/plugins/frameDocument";
-import { DETAIL_HEIGHT, WING_WIDTH } from "./notchOverlayGeometry";
+import { DETAIL_HEIGHT, type OverlayPlacement, WING_WIDTH } from "./notchOverlayGeometry";
 
 /** Empty strings retract the corresponding wing. No card content goes into the document. */
 export type NotchReadout = {
@@ -11,9 +11,9 @@ export type NotchReadout = {
   direction: "ltr" | "rtl";
 };
 
-/** The middle stays clear for the physical camera. Only the visible wings take pointer events. */
-export function notchOverlayPage(): string {
-  return `<!doctype html><meta charset="utf-8">
+/** Only the visible counts take pointer events, even when the window spans the hover line. */
+export function notchOverlayPage(layout: OverlayPlacement["layout"] = "notch"): string {
+  return `<!doctype html><html class="${layout}"><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src app-frame:">
 <style>
 @font-face{font-family:Numbers;src:url('${frameFontUrl("jetbrainsmono-normal-latin.woff2")}');font-weight:100 800}
@@ -49,7 +49,17 @@ button.large svg{display:none}button.large b{font-size:12px}
 #fact{display:flex;align-items:center;gap:9px;white-space:nowrap;color:#e3e8f0;font:500 13px/1 Label,system-ui,sans-serif}
 #fact svg{color:#a8b3c5;width:15px;height:15px}#value{font:500 13px/1 Numbers,ui-monospace,monospace;color:#fafcff}
 #fact.alert svg{display:none}#fact.alert #value{color:var(--gold)}
-@media(prefers-reduced-motion:reduce){button,#detail{transition:none}}
+.monitor #row{display:flex;width:max-content;margin:auto;overflow:hidden;border-radius:20px;background:var(--ink);pointer-events:none}
+.monitor #row button{position:relative;left:auto;right:auto;width:0;overflow:hidden;border-radius:0;transition:width var(--fold),opacity 160ms ease;transform:none}
+.monitor #row button.on{width:62px}
+.monitor #row button.dotOnly.on{width:34px}
+.monitor #row button::before,.monitor #row button::after{display:none}
+.monitor #row #d.on+#n.on::before{display:block;left:0;top:9px;height:14px;width:1px;background:#373b42}
+.monitor #row button:focus-visible{border-radius:18px}
+.monitor #row button b{flex:none}
+.monitor #detail{left:0;right:0;bottom:auto;top:0;border-radius:20px;padding:32px 10px 4px;box-sizing:border-box;height:100%;transform-origin:50% 0;transform:scale(.45,.48)}
+.monitor #detail.show{transform:none}
+@media(prefers-reduced-motion:reduce){button,#detail,.monitor #row button,.monitor #detail{transition:none}}
 </style>
 <div id="detail"><div id="fact"><svg viewBox="-8 -8 16 16"><circle r="6.5"/><path d="M0 -3V0L2.4 1.5"/></svg><span id="label"></span><span id="value"></span></div></div>
 <div id="row">

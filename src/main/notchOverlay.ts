@@ -1,10 +1,16 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { hostEnv } from "@core/hostEnv";
-import { waitingCountsOf } from "@core/waitingCounts";
+import { type WaitingCounts, waitingCountsOf } from "@core/waitingCounts";
 import { onLanguageChange } from "@shared/i18n/current";
 import { app, BrowserWindow, screen } from "electron";
-import { type Camera, DETAIL_HEIGHT, notchOverlayBounds, type Rect } from "./notchOverlayGeometry";
+import {
+  type Camera,
+  DETAIL_HEIGHT,
+  type OverlayPlacement,
+  overlayPlacements,
+  type Rect,
+} from "./notchOverlayGeometry";
 import { notchOverlayPage } from "./notchOverlayPage";
 import { notchReadout } from "./notchReadout";
 import { showWaitingItem } from "./trayIcon";
@@ -40,110 +46,141 @@ async function cameraOn(id: number): Promise<Camera | undefined> {
   return undefined;
 }
 
-/** One indicator for the desktop's lifetime. The tray and wings are mutually exclusive. */
-export function startNotchOverlay(open: () => void): WaitingCards {
-  const empty = waitingCountsOf([]);
-  let counts = empty;
-  let bounds: Rect | null | undefined;
-  let panel: BrowserWindow | undefined;
+function createPanel(placement: OverlayPlacement, open: () => void, closed: () => void) {
+  const { layout, row } = placement;
+  const win = new BrowserWindow({
+    ...row,
+    height: row.height + DETAIL_HEIGHT,
+    type: "panel",
+    show: false,
+    frame: false,
+    transparent: true,
+    hasShadow: false,
+    focusable: false,
+    // macOS otherwise keeps a window below the menu bar, where the notch is not.
+    enableLargerThanScreen: true,
+    resizable: false,
+    movable: false,
+    skipTaskbar: true,
+    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
+  });
+  markNotchWindow(win);
+  win.setAlwaysOnTop(true, "screen-saver");
+  win.setVisibleOnAllWorkspaces(true, {
+    visibleOnFullScreen: true,
+    skipTransformProcessType: true,
+  });
+  win.setHiddenInMissionControl(true);
+  win.setIgnoreMouseEvents(true, { forward: true });
   let ready = false;
-  let placement = 0;
+  let counts = waitingCountsOf([]);
   let paint = 0;
   let clock: ReturnType<typeof setInterval> | undefined;
 
-  function stopClock(): void {
-    clearInterval(clock);
-    clock = undefined;
-  }
-
-  function create(row: Rect): BrowserWindow {
-    const win = new BrowserWindow({
-      ...row,
-      height: row.height + DETAIL_HEIGHT,
-      show: false,
-      frame: false,
-      transparent: true,
-      hasShadow: false,
-      focusable: false,
-      // macOS otherwise keeps a window below the menu bar, where the notch is not.
-      enableLargerThanScreen: true,
-      resizable: false,
-      movable: false,
-      skipTaskbar: true,
-      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
-    });
-    markNotchWindow(win);
-    win.setAlwaysOnTop(true, "screen-saver");
-    win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-    win.setIgnoreMouseEvents(true, { forward: true });
-    win.webContents.on("page-title-updated", (_event, title) => {
-      if (panel !== win) return;
-      if (title.startsWith("open:")) open();
-      if (title.startsWith("enter:")) {
-        win.setIgnoreMouseEvents(false);
-        // Refresh on entry and while reading, not when the detail is folded away.
-        stopClock();
-        clock = setInterval(draw, 15_000);
-        draw();
-      }
-      if (title.startsWith("leave:")) {
-        stopClock();
-        win.setIgnoreMouseEvents(true, { forward: true });
-      }
-    });
-    win.once("closed", () => {
-      if (panel !== win) return;
-      stopClock();
-      ready = false;
-      panel = undefined;
-    });
-    void win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(notchOverlayPage())}`).then(
-      () => {
-        if (panel !== win) return;
-        ready = true;
-        draw();
-      },
-      () => fallback(win),
-    );
-    return win;
-  }
-
-  function fallback(win: BrowserWindow): void {
-    if (panel !== win) return;
-    bounds = null;
-    win.destroy();
-    draw();
-  }
-
   function draw(): void {
-    if (bounds === undefined) return;
-    const current = BrowserWindow.getFocusedWindow() ? empty : counts;
-    showWaitingItem(bounds ? empty : current, open);
-    if (!bounds) return;
-    const visible = current.decisions + current.notes + current.attention > 0;
-    if (!panel && visible) panel = create(bounds);
-    const win = panel;
-    if (!win || !ready) return;
+    if (!ready || win.isDestroyed()) return;
+    const visible = counts.decisions + counts.notes + counts.attention > 0;
     const revision = ++paint;
     if (visible && !win.isVisible()) win.showInactive();
-    const data = JSON.stringify(notchReadout(current));
+    const data = JSON.stringify(notchReadout(counts));
     void win.webContents.executeJavaScript(`window.setCounts(${data})`).then(
       () => {
         // A fresh card can arrive during retraction. An older paint must never hide it.
-        if (!visible && panel === win && revision === paint) win.hide();
+        if (!visible && !win.isDestroyed() && revision === paint) win.hide();
       },
-      () => fallback(win),
+      () => {
+        if (!win.isDestroyed()) win.destroy();
+      },
     );
   }
 
+  win.webContents.on("page-title-updated", (_event, title) => {
+    if (win.isDestroyed()) return;
+    if (title.startsWith("open:")) open();
+    if (title.startsWith("enter:")) {
+      win.setIgnoreMouseEvents(false);
+      // Each display refreshes its own age only while someone reads it.
+      clearInterval(clock);
+      clock = setInterval(draw, 15_000);
+      draw();
+    }
+    if (title.startsWith("leave:")) {
+      clearInterval(clock);
+      win.setIgnoreMouseEvents(true, { forward: true });
+    }
+  });
+  win.once("closed", () => {
+    clearInterval(clock);
+    closed();
+  });
+  void win
+    .loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(notchOverlayPage(layout))}`)
+    .then(
+      () => {
+        ready = true;
+        draw();
+      },
+      () => {
+        if (!win.isDestroyed()) win.destroy();
+      },
+    );
+  return {
+    layout,
+    move(next: Rect) {
+      if (!win.isDestroyed()) win.setBounds({ ...next, height: next.height + DETAIL_HEIGHT });
+    },
+    show(next: WaitingCounts) {
+      counts = next;
+      draw();
+    },
+    destroy() {
+      if (!win.isDestroyed()) win.destroy();
+    },
+  };
+}
+
+/** All screens read the same stack, but hover and visibility belong to each screen's panel. */
+export function startNotchOverlay(open: () => void): WaitingCards {
+  const empty = waitingCountsOf([]);
+  let counts = empty;
+  const panels = new Map<number, ReturnType<typeof createPanel>>();
+  let placements: Map<number, OverlayPlacement> | undefined;
+  let revision = 0;
+
+  function draw(): void {
+    if (!placements) return;
+    const current = BrowserWindow.getFocusedWindow() ? empty : counts;
+    showWaitingItem(placements.size ? empty : current, open);
+    for (const [id, placement] of placements) {
+      let panel = panels.get(id);
+      if (!panel && current.decisions + current.notes + current.attention) {
+        panel = createPanel(placement, open, () => {
+          if (panels.get(id) !== panel) return;
+          placements?.delete(id);
+          panels.delete(id);
+          draw();
+        });
+        panels.set(id, panel);
+      }
+      panel?.show(current);
+    }
+  }
+
   async function place(): Promise<void> {
-    const reading = ++placement;
-    const display = screen.getAllDisplays().find((d) => d.internal);
-    const camera = display ? await cameraOn(display.id) : undefined;
-    if (placement !== reading) return;
-    bounds = display ? notchOverlayBounds(display, camera) : null;
-    if (!bounds) panel?.destroy();
-    else panel?.setBounds({ ...bounds, height: bounds.height + DETAIL_HEIGHT });
+    const reading = ++revision;
+    const displays = screen.getAllDisplays();
+    const builtIn = displays.find((display) => display.internal);
+    const camera = builtIn ? await cameraOn(builtIn.id) : undefined;
+    if (reading !== revision) return;
+    placements = overlayPlacements(displays, camera);
+    for (const [id, panel] of panels) {
+      const next = placements.get(id);
+      if (next?.layout === panel.layout) panel.move(next.row);
+      else {
+        panels.delete(id);
+        panel.destroy();
+      }
+    }
     draw();
   }
 
@@ -152,8 +189,8 @@ export function startNotchOverlay(open: () => void): WaitingCards {
   onLanguageChange(draw);
   screen.on("display-added", place);
   screen.on("display-removed", place);
-  screen.on("display-metrics-changed", (_event, display, changed) => {
-    if (display.internal && changed.some((metric) => metric !== "workArea")) void place();
+  screen.on("display-metrics-changed", (_event, _display, changed) => {
+    if (changed.some((metric) => metric !== "workArea")) void place();
   });
   void place();
   return new WaitingCards((next) => {

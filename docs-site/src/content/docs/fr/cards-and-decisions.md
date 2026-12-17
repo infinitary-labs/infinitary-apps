@@ -116,7 +116,7 @@ Quand une autre app est au premier plan, votre MacBook affiche les décisions en
 Un point ambré signale les cartes **Attention** d’Infinitary, qui ne comptent pas comme des décisions.
 Survolez l’un des côtés pour voir leur nombre ou le temps d’attente de la décision ou de la note la plus ancienne.
 Cliquez pour ouvrir Infinitary.
-Sur un Mac sans encoche, regardez dans la barre des menus.
+Sur chaque écran sans encoche, les nombres flottent en haut au centre, même quand vous fermez le capot du MacBook.
 
 ## Répondre à une décision {#answering-a-decision}
 

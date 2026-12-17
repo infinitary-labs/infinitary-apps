@@ -1,9 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 /**
- * The captain's ask: the notch's menu bar item shows how many decisions and
- * notes wait, and is there only while something waits. Electron and the
- * build-time icon asset are stood in; the item's own calls are what is read.
+ * When no panel can load, the menu item must preserve the same separate counts
+ * and disappear with the last waiting card.
  */
 
 const trays: {

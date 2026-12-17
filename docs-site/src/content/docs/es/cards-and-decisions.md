@@ -116,7 +116,7 @@ Cuando otra aplicación está en primer plano, el MacBook muestra las decisiones
 Un punto ámbar indica que hay tarjetas de **Atención** de Infinitary, que no cuentan como decisiones.
 Pasa el puntero por cualquiera de los dos lados para ver cuántas hay o cuánto tiempo lleva esperando la decisión o la nota más antigua.
 Haz clic para abrir Infinitary.
-En un Mac sin muesca, mira la barra de menús.
+En cada pantalla sin muesca, las cifras flotan en el centro de la parte superior, incluso si cierras la tapa del MacBook.
 
 ## Responder una decisión {#answering-a-decision}
 

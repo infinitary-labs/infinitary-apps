@@ -117,7 +117,7 @@ Ein bernsteinfarbener Punkt steht für Karten von Infinitary mit der Bezeichnung
 Sie zählen nicht als Entscheidungen.
 Bewege den Zeiger auf eine der beiden Seiten, um die Anzahl dieser Karten oder die Wartezeit der ältesten Entscheidung oder Notiz zu sehen.
 Klicke darauf, um Infinitary zu öffnen.
-Auf einem Mac ohne Aussparung findest du die Zahlen in der Menüleiste.
+Auf jedem Bildschirm ohne Aussparung schweben die Zahlen oben in der Mitte, auch bei zugeklapptem MacBook.
 
 ## Eine Entscheidung beantworten {#answering-a-decision}
 

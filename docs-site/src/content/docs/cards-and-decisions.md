@@ -75,7 +75,7 @@ When another app is in front, your MacBook shows waiting decisions to the left o
 An amber dot marks **Attention** cards from Infinitary, which do not count as decisions.
 Hover over either side to see how many need attention, or how long the oldest decision or note has waited.
 Click to open Infinitary.
-On a Mac without a notch, look in the menu bar.
+On every display without a notch, the counts float at the top center, even when you close the MacBook lid.
 
 ## Answering a decision
 

@@ -1152,11 +1152,14 @@ A unit that needs one takes it from its composer rather than reading the host it
   Pressing that icon, a second launch or a notification's click opens the window again, shown and focused, even one that is there but hidden (`bringWindowForward`, `src/main/runCommand.ts`); a development run quits on either desktop, except one `pnpm dev`'s starter started, which keeps working as the installed app does (`docs/alpha.md`, "Updates from source").
 - Waiting counts: a Mac follows the same first mate as its window (`WaitingCards`, `src/main/waitingCards.ts`), from an initial `inf:cards:list` and each `inf:cards` push; a newer push or switch wins over a late read.
   `waitingCountsOf` counts decisions (including merges), notes and Attention separately, leaving out ended, minimized and off-stage cards.
-  Only counts and the age of the oldest decision or note reach the transparent notch window (`src/main/notchOverlay.ts`), never a card's text or the window's other pushes.
-  The two wings sit on the built-in display, above full-screen windows, while the app is not focused; each retracts when empty, with a dot for Attention on the left.
-  Hovering shows the Attention count, otherwise the oldest decision's age, otherwise the oldest note's age; pressing either wing opens the window, as switching to the app from the keyboard does.
+  Only counts and the age of the oldest decision or note reach the transparent windows (`src/main/notchOverlay.ts`), never a card's text or the window's other pushes.
+  Each attached display has a panel above full-screen windows while the app is not focused: two wings around the camera, or a small floating row at the top center on a display without one.
+  The panels share counts but react to hover independently.
+  Each side retracts when empty, with a dot for Attention on the left.
+  A change of displays retires only the absent or reshaped panels and repositions the rest, so an external monitor keeps its row when the laptop closes.
+  Hovering shows the Attention count, otherwise the oldest decision's age, otherwise the oldest note's age; pressing either count opens the window, as switching to the app from the keyboard does.
   AppKit's safe area and auxiliary top areas locate the camera independently of the menu bar, read through the system JavaScript interpreter without Apple events; if unavailable, a tall built-in menu bar gives an estimated gap (`notchOverlayGeometry.ts`).
-  With no notch the counts use a menu bar item (`showWaitingItem`, `src/main/trayIcon.ts`); a hidden run shows neither unless `INFINITARY_NOTCH_OVERLAY=1`.
+  If no panel is available, the counts fall back to a menu bar item (`showWaitingItem`, `src/main/trayIcon.ts`); a hidden run shows neither unless `INFINITARY_NOTCH_OVERLAY=1`.
 - Showing a new window: it is made hidden and shows once its page first painted, so it never opens blank; where Chromium draws on Wayland, a compositor sends no frame to a window not yet shown, so it shows once its page finished loading instead (`src/main/showWhenReady.ts`).
 - Notifications: a click on a card's notification brings the window forward with that card at the front, on every desktop (`docs/view.md`, "Notifications").
   On Windows the app names itself to the system with its app id (`appIdOf`, `src/shared/codeNames.ts`), the one the installer gives its Start menu shortcut, which Windows needs to show the app's notifications as its own.

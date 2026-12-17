@@ -116,7 +116,7 @@ Khi ứng dụng khác ở phía trước, MacBook hiển thị số quyết đ�
 Chấm màu hổ phách biểu thị các thẻ **Cần chú ý** từ Infinitary, không tính vào số quyết định.
 Di con trỏ lên một trong hai bên để xem số thẻ cần chú ý hoặc thời gian chờ của quyết định hay ghi chú cũ nhất.
 Bấm để mở Infinitary.
-Trên máy Mac không có phần khuyết, hãy xem thanh menu.
+Trên mỗi màn hình không có phần khuyết, các con số nổi ở chính giữa mép trên, ngay cả khi bạn gập MacBook lại.
 
 ## Trả lời một quyết định {#answering-a-decision}
 

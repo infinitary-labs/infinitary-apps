@@ -26,3 +26,31 @@ export function notchOverlayBounds(
     return null;
   return { x: bounds.x + left - WING_WIDTH, y: bounds.y, width: width + 2 * WING_WIDTH, height };
 }
+
+export const MONITOR_WIDTH = 288;
+export const MONITOR_HEIGHT = 32;
+export type OverlayPlacement = { layout: "notch" | "monitor"; row: Rect };
+
+/** The full transparent window has room for the detail line. The folded pill is only as wide as its visible counts. */
+export function overlayPlacements(
+  displays: readonly { id: number; internal: boolean; bounds: Rect; workArea: Rect }[],
+  camera?: Camera,
+): Map<number, OverlayPlacement> {
+  const placements = new Map<number, OverlayPlacement>();
+  for (const display of displays) {
+    const { id, bounds } = display;
+    const row = display.internal ? notchOverlayBounds(display, camera) : null;
+    if (row) placements.set(id, { layout: "notch", row });
+    else
+      placements.set(id, {
+        layout: "monitor",
+        row: {
+          x: bounds.x + Math.round((bounds.width - MONITOR_WIDTH) / 2),
+          y: bounds.y + 6,
+          width: MONITOR_WIDTH,
+          height: MONITOR_HEIGHT,
+        },
+      });
+  }
+  return placements;
+}

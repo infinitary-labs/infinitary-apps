@@ -40,12 +40,7 @@ export function showTrayIcon(open: () => void): void {
   shown = tray;
 }
 
-/**
- * On a Mac the menu bar item beside the notch: its title is how many
- * decisions and notes wait on the captain, and it is there only while
- * something waits. Pressing it opens the window; its tooltip spells out both counts and any Attention cards.
- * It is a text-only item, so it has no image.
- */
+/** A text-only fallback when no floating panel is available, never a duplicate set of counts. */
 let waitingItem: Tray | null = null;
 
 export function showWaitingItem(counts: WaitingCounts, open: () => void): void {

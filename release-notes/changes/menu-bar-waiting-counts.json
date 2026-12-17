@@ -3,8 +3,8 @@
     {
       "id": "menu-bar-waiting-counts",
       "kind": "feature",
-      "title": "See waiting decisions and notes beside the MacBook notch",
-      "body": "While another app is in front, the left side shows decisions, including merges, and the right shows notes. An amber dot marks requests from Infinitary. Hover to see how many need attention, or the age of the oldest decision or note. Click either side to open Infinitary. On other Macs, the counts appear in the menu bar.",
+      "title": "See waiting decisions and notes on every Mac display",
+      "body": "While another app is in front, the left side shows decisions, including merges, and the right shows notes. An amber dot marks requests from Infinitary. Hover to see how many need attention, or the age of the oldest decision or note. Click either side to open Infinitary. The counts sit beside the MacBook notch and float at the top of each monitor, even with the lid closed.",
       "area": "cards",
       "provenance": {
         "origin": "change"

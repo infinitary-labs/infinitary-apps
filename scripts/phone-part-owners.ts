@@ -27,6 +27,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/Fonts/JetBrainsMono.ttf",
     "ios/Infinitary/InfinitaryApp/Fonts/SpaceGrotesk.ttf",
     "ios/Infinitary/InfinitaryApp/InfinitaryApp.swift",
+    // The script calls of card, panel and share preview pages, whose WebKit method decides whether the app opens at all on iOS 18.4
+    // and later iOS 18 releases (outside issue #1904).
+    "ios/Infinitary/InfinitaryApp/PageScript.swift",
     "ios/Infinitary/InfinitaryApp/MessageComposer.swift",
     // What every part's message box, card field and steer box takes from the photo picker, and the photos waiting in it.
     "ios/Infinitary/InfinitaryApp/PhonePhotoPicking.swift",

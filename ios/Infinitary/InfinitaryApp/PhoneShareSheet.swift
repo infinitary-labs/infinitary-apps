@@ -402,11 +402,11 @@ struct PhoneShareSheet: View {
         guard loaded, let view, let waiting, let argument = try? waiting.foundation else { return }
         self.waiting = nil
         selection = ""
-        view.callAsyncJavaScript("await window.phoneCard.preview(value)", arguments: ["value": argument], in: nil, in: .page, completionHandler: nil)
+        view.callInPage("await window.phoneCard.preview(value)", arguments: ["value": argument])
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        webView.callAsyncJavaScript("return window.phoneCard.stylesheet()", arguments: [:], in: nil, in: .page) { [weak self] result in
+        webView.callInPage("return window.phoneCard.stylesheet()", arguments: [:]) { [weak self] result in
             guard let self else { return }
             if case .success(let value) = result, let style = value as? String { self.style = style }
             self.loaded = true

@@ -83,6 +83,40 @@ function emptyQuotaText(status: QuotaProviderView["status"]): string {
   }
 }
 
+/**
+ * What a failed allowance read says on its row (`PushedReadFailureReason`),
+ * naming this computer in the window's language, a form `HERE_IN` lists, so a
+ * row drawn for another computer names that one (`hereAs`). Undefined for any
+ * other reason.
+ */
+function readFailureText(reason: QuotaProviderView["reason"]): string | undefined {
+  switch (reason) {
+    case "agy_signed_out":
+      return m.settingsSubscriptionsReadFailedSignedOut({ here: m.placeThisComputer() });
+    case "agy_missing":
+      return m.settingsSubscriptionsReadFailedMissing({ here: m.placeThisComputer() });
+    case "agy_failed":
+      return m.settingsSubscriptionsReadFailedOther();
+    default:
+      return undefined;
+  }
+}
+
+/** The sentence a row says in place of a meter: the backend's own, or the failed read's. */
+function rowNote(row: QuotaProviderView): string | undefined {
+  return row.detail ?? readFailureText(row.reason);
+}
+
+/** A row that still measures says, under its meters, why its newest read failed. */
+function withReadFailure(
+  view: RowView,
+  kind: RowKind,
+  row: QuotaProviderView | undefined,
+): RowView {
+  const failed = kind === "ok" ? readFailureText(row?.reason) : undefined;
+  return failed ? { ...view, stateText: failed } : view;
+}
+
 /** How old a carried-forward reading is, in the words a person would use. */
 export function measuredAgeText(measuredAt: number, now: number): string {
   const minutes = Math.floor((now - measuredAt) / 60_000);
@@ -383,9 +417,9 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
     if (kind === "stale") {
       // Last-known-good meters stay; the disclosed reason must not vanish
       // behind "as of Nd ago".
-      if (row.detail) view.stateText = row.detail;
+      view.stateText = rowNote(row) ?? view.stateText;
     } else {
-      view.stateText = row.detail ?? emptyQuotaText(row.status);
+      view.stateText = rowNote(row) ?? emptyQuotaText(row.status);
       // Access with no reader names the one thing that would measure it.
       if (account.access && !account.allowanceReader && row.reason === CLAUDE_ACCESS_REASON)
         view.stateText = `${view.stateText} ${m.settingsSubscriptionsReaderLine()}`;
@@ -417,7 +451,7 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
   if (credits) view.credits = credits;
   const savedResets = row ? savedResetsLine(row.provider, row.savedResets) : undefined;
   if (savedResets) view.savedResets = savedResets;
-  return withHold(view, account, now);
+  return withHold(withReadFailure(view, kind, row), account, now);
 }
 
 /**

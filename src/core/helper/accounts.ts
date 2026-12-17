@@ -283,7 +283,7 @@ export async function startComputerAccounts(
                 ]
               : [];
           }),
-          (id) => pushed.windowsFor(id),
+          pushed,
           at,
         ),
     }),

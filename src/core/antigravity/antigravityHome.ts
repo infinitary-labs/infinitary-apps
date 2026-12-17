@@ -7,11 +7,7 @@ import type { AntigravityMoved } from "@shared/signIns";
 import type { ServedModels } from "../models/servedModels";
 import type { AccountVault } from "../pi/accountVault";
 import { quotaEntryForPiProvider } from "../quota/auth";
-import {
-  type PushedQuotaStore,
-  type PushedWindow,
-  pushedProviderViews,
-} from "../quota/pushedQuota";
+import { type PushedQuotaStore, type PushedReads, pushedProviderViews } from "../quota/pushedQuota";
 import type { QuotaService } from "../quota/quotaService";
 import type { SessionFactory } from "../session/session";
 import type { OfferedModel } from "./acpReading";
@@ -128,7 +124,8 @@ export class AntigravityHome {
 
   connect(
     vault: AccountVault,
-    pushed: Pick<PushedQuotaStore, "replace" | "windowsFor">,
+    pushed: Pick<PushedQuotaStore, "replace" | "windowsFor"> &
+      Partial<Pick<PushedQuotaStore, "noteFailure" | "failures">>,
     quota: {
       latest: () => QuotaSnapshotView | undefined;
       refresh: Pick<QuotaService, "refresh">["refresh"];
@@ -166,6 +163,8 @@ export class AntigravityHome {
       ),
       activeAccountId: () => vault.pinnedAccount(ANTIGRAVITY_PROVIDER_ID),
       record: (accountId, windows) => pushed.replace(accountId, windows),
+      onFailure: (accountId, reason) => pushed.noteFailure?.(accountId, reason) ?? false,
+      log: (line) => console.warn(`[antigravity-allowance] ${line}`),
       onReading: (accountId, windows, groups) => {
         // Every limit the report names counts, one the meters leave off too:
         // a hold on it must not end on another window's room. A limit the
@@ -184,12 +183,12 @@ export class AntigravityHome {
       },
       onWorkingRead: () => void quota.refresh("pushed"),
       // Built when laid, from the store: a press may have kept a newer
-      // reading while the lay waited for the sensor.
+      // reading, or failed with a new reason, while the lay waited for the sensor.
       onIdleRead: (accountId) =>
         void quota.lay?.((now) =>
           readingRows({
             account: vault.get(accountId),
-            windows: pushed.windowsFor(accountId),
+            pushed,
             now,
           }),
         ),
@@ -479,12 +478,12 @@ type CheckTarget = {
 
 type ReadingRow = {
   account: { id: string; label: string } | undefined;
-  windows: PushedWindow[];
+  pushed: PushedReads;
   now: number;
 };
 
 /** The account's row from its saved reading, as the sensor builds a pushed row. */
-function readingRows({ account, windows, now }: ReadingRow) {
+function readingRows({ account, pushed, now }: ReadingRow) {
   const entry = quotaEntryForPiProvider(ANTIGRAVITY_PROVIDER_ID);
   if (!account || !entry) return [];
   return pushedProviderViews(
@@ -496,7 +495,7 @@ function readingRows({ account, windows, now }: ReadingRow) {
         providerLabel: entry.label,
       },
     ],
-    () => windows,
+    pushed,
     now,
   );
 }

@@ -1,13 +1,12 @@
-import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { isAgyUsageSignInRefusal } from "@shared/authFailure";
 import { keepsOneAccount } from "@shared/providers";
 import { hostEnv } from "../hostEnv";
-import { killGroup } from "../jobs/jobManager";
-import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
-import type { PushedWindow } from "../quota/pushedQuota";
+import type { PushedReadFailureReason, PushedWindow } from "../quota/pushedQuota";
 import { resolveAgyExecutable } from "./agyExecutable";
+import { type KeptRun, runAgy } from "./agyRun";
 import {
   agyOwnHome,
   buildAgyFolderLaunch,
@@ -19,7 +18,6 @@ import {
   usageEnv,
 } from "./antigravityFolder";
 import {
-  type AgyRun,
   namesUnattendedVersion,
   parseUsageGroups,
   parseUsageReport,
@@ -63,12 +61,6 @@ const CHECK_WAIT_MS = 15_000;
 /** The program's own limit on the report, passed as `--print-timeout`. */
 const PRINT_TIMEOUT = "20s";
 
-/** How long a stopped report may take to exit before it is killed. */
-export const STOP_GRACE_MS = 2_000;
-
-/** More output than a usage report ever prints: the read stops there. */
-const REPORT_OUTPUT_MAX_BYTES = 1024 * 1024;
-
 /** The sign-in check: exits non-zero with no browser when the program has no usable sign-in. */
 const USAGE_CHECK_ARGS = ["usage", "--json"] as const;
 
@@ -99,7 +91,17 @@ export type UsageRead =
   /** `groups`: every model group the report names, with its limits of any window (`parseUsageGroups`). */
   | { status: "ok"; windows: PushedWindow[]; groups?: UsageGroup[] }
   | { status: "missing" }
-  | { status: "unreadable"; detail: string };
+  /**
+   * `signedOut`: the program's own sign-in check answered that it has no usable sign-in.
+   * `held`: a scheduled read chose not to run, which says nothing about whether reading works.
+   */
+  | { status: "unreadable"; detail: string; signedOut?: true; held?: true };
+
+/** A read that kept nothing. */
+type FailedUsageRead = Exclude<UsageRead, { status: "ok" }>;
+
+/** `idle`: the quota schedule's read, which nobody asked for. */
+type ReadSource = { idle: boolean };
 
 /**
  * Runs the program's sign-in check and then its usage report once, in a
@@ -159,10 +161,8 @@ export async function readUsageReport(options: {
     });
     if (held) return held;
     const output = await runAgy(
-      program.command,
-      [...program.args, ...USAGE_REPORT_ARGS],
-      env,
-      options.waitMs ?? REPORT_WAIT_MS,
+      { command: program.command, args: [...program.args, ...USAGE_REPORT_ARGS] },
+      { env, waitMs: options.waitMs ?? REPORT_WAIT_MS },
     );
     if (output instanceof Error) return { status: "unreadable", detail: output.message };
     // i18n-exempt: a log detail for developers
@@ -204,142 +204,43 @@ async function heldBeforeReport({
   scheduled,
 }: BeforeReport): Promise<UsageRead | undefined> {
   if (platform === "darwin" && scheduled?.unasked()) {
-    const named = await runAgy(program.command, [...program.args, "--version"], env, CHECK_WAIT_MS);
+    const named = await runAgy(
+      { command: program.command, args: [...program.args, "--version"] },
+      { env, waitMs: CHECK_WAIT_MS },
+    );
     if (!scheduled.eligible()) {
       // i18n-exempt: a log detail for developers
-      return { status: "unreadable", detail: "the account is no longer read" };
+      return { status: "unreadable", detail: "the account is no longer read", held: true };
     }
     if (scheduled.unasked() && !namesUnattendedVersion(named)) {
       // i18n-exempt: a log detail for developers
-      return { status: "unreadable", detail: "no unattended read on this version" };
+      return { status: "unreadable", detail: "no unattended read on this version", held: true };
     }
   }
   const checked = await runAgy(
-    program.command,
-    [...program.args, ...USAGE_CHECK_ARGS],
-    env,
-    CHECK_WAIT_MS,
+    { command: program.command, args: [...program.args, ...USAGE_CHECK_ARGS] },
+    { env, waitMs: CHECK_WAIT_MS, keepStderr: true },
   );
   if (checked instanceof Error) return { status: "unreadable", detail: checked.message };
-  if (checked.code !== 0) {
-    // i18n-exempt: a log detail for developers
-    return { status: "unreadable", detail: `sign-in check exit ${checked.code ?? "signal"}` };
-  }
+  if (checked.code !== 0) return signInCheckFailed(checked);
   return undefined;
 }
 
 /**
- * Runs the program once in a process group of its own (on Windows, a job of
- * its own) and answers its exit code and output. When the run ends, by
- * its answer, its time limit or its output limit, the group is stopped whole.
+ * A sign-in check that did not pass. It is a sign-out only on the program's
+ * own refusal for want of a sign-in: a check that exits non-zero for another
+ * cause, is stopped at its limit or is ended from outside says nothing about
+ * the sign-in.
  */
-function runAgy(
-  command: string,
-  args: string[],
-  env: NodeJS.ProcessEnv,
-  waitMs: number,
-): Promise<AgyRun | Error> {
-  const windows = hostPlatform() === "win32";
-  return new Promise((resolve) => {
-    let child: ReturnType<typeof spawn>;
-    try {
-      child = spawn(command, args, {
-        env,
-        stdio: ["ignore", "pipe", "ignore"],
-        detached: !windows,
-        windowsHide: true,
-      });
-    } catch (caught) {
-      resolve(caught as Error);
-      return;
-    }
-    // The program may start a tool server before it joins its job; `lead`
-    // puts what it already started in the job too. Its answer, the birth of
-    // the program that leads the job, ties every later stop to this run.
-    const group: RunGroup = {
-      child,
-      windows,
-      led: windows && child.pid ? windowsJobs.lead(child.pid) : undefined,
-    };
-    let stdout = "";
-    let bytes = 0;
-    // A program that ignores SIGTERM is killed, and the read ends then even
-    // when a program it started still holds its output open: "close" waits
-    // for every holder of the pipe, so the pipe is let go here.
-    let hard: NodeJS.Timeout | undefined;
-    const stop = () => {
-      stopGroup(group, "SIGTERM");
-      hard ??= setTimeout(() => {
-        stopGroup(group, "SIGKILL");
-        child.stdout?.destroy();
-        resolve({ code: null, stdout });
-      }, STOP_GRACE_MS);
-      hard.unref?.();
-    };
-    const timer = setTimeout(stop, waitMs);
-    timer.unref?.();
-    child.stdout?.on("data", (chunk: Buffer) => {
-      bytes += chunk.length;
-      if (bytes > REPORT_OUTPUT_MAX_BYTES) {
-        stop();
-        return;
-      }
-      stdout += chunk.toString("utf8");
-    });
-    child.once("error", (caught) => {
-      clearTimeout(timer);
-      clearTimeout(hard);
-      resolve(caught);
-    });
-    child.once("close", (code) => {
-      clearTimeout(timer);
-      clearTimeout(hard);
-      endLeftovers(group);
-      resolve({ code, stdout });
-    });
-  });
-}
-
-type RunGroup = {
-  child: ReturnType<typeof spawn>;
-  windows: boolean;
-  /** On Windows, the birth `WindowsJobs.lead` answered: the run leads a job of its own. */
-  led: string | undefined;
-};
-
-/**
- * Stops the run's group. On Windows it ends the job this run leads, by the
- * leader's birth, since Windows may already have given an exited program's
- * number to another program or another owner's job; with no job of its own,
- * or one Windows would not end, only a program that has not exited is ended,
- * with its tree.
- */
-function stopGroup(group: RunGroup, signal: NodeJS.Signals): void {
-  if (!group.windows) {
-    killGroup(group, signal);
-    return;
-  }
-  const pid = group.child.pid;
-  if (pid && group.led !== undefined && windowsJobs.end(pid, group.led)) return;
-  if (group.child.exitCode === null && group.child.signalCode === null) {
-    killGroup(group, signal);
-  }
-}
-
-/**
- * The program never stops the tool servers it started, even when it exits
- * on its own, and one that ignores its closed input outlives it, so what is
- * left in its group is stopped as the run ends, and killed if it lingers.
- * Windows has no gentler stop, so the run's own job is ended whole at once.
- */
-function endLeftovers(group: RunGroup): void {
-  if (group.windows) {
-    const pid = group.child.pid;
-    if (pid && group.led !== undefined) windowsJobs.end(pid, group.led);
-    return;
-  }
-  killGroup(group, "SIGTERM");
-  setTimeout(() => killGroup(group, "SIGKILL"), STOP_GRACE_MS).unref?.();
+function signInCheckFailed(checked: KeptRun): UsageRead {
+  // The kept measurement of the refusal does not tell which stream carried it.
+  const refused = isAgyUsageSignInRefusal(`${checked.stderr}\n${checked.stdout}`);
+  return {
+    status: "unreadable",
+    // i18n-exempt: a log detail for developers
+    detail: `sign-in check exit ${checked.code ?? "signal"}`,
+    ...(refused ? { signedOut: true as const } : {}),
+  };
 }
 
 /** How often the allowance is read while work runs on the program, and at most as often on the quota schedule. */
@@ -385,7 +286,11 @@ export type AntigravityAllowanceDeps = {
     windows: readonly PushedWindow[],
     groups?: readonly UsageGroup[],
   ) => void;
-  /** A background read (working turn or active run-out) kept a new reading, so the shown allowance can move. */
+  /**
+   * A background read (working turn or active run-out) kept a new reading, or
+   * an account's read changed between working and failing, so the shown
+   * allowance can move.
+   */
   onWorkingRead?: () => void;
   /**
    * The quota schedule's read kept a new reading, with no turn and no press:
@@ -397,6 +302,14 @@ export type AntigravityAllowanceDeps = {
    * sign-in token, and two renewals at once can lose it (#1789).
    */
   apartFromOfferChecks?: <T>(read: () => Promise<T>) => Promise<T>;
+  /**
+   * What a read of the account ended in: a reason when it failed, nothing
+   * when it worked, so the account's row can say why it shows what it shows.
+   * Answers whether that differs from the read before (`PushedQuotaStore.noteFailure`).
+   */
+  onFailure?: (accountId: string, reason: PushedReadFailureReason | undefined) => boolean;
+  /** A log line for developers, written once each time an account's read changes between working and failing. */
+  log?: (line: string) => void;
   /** Called when a folder account's token file is missing before a usage read starts. */
   onSignedOut?: (accountId: string) => void;
   /** Optional stand-in launcher passed to the default `readUsageReport` when `read` is omitted. */
@@ -660,6 +573,22 @@ export class AntigravityAllowance {
     return (await this.readOnce(account, scheduled)) !== undefined;
   }
 
+  private noteFailure(
+    accountId: string,
+    read: FailedUsageRead | undefined,
+    { idle }: ReadSource,
+  ): void {
+    const reason = read ? failureReasonOf(read) : undefined;
+    if (!this.deps.onFailure?.(accountId, reason)) return;
+    this.deps.log?.(`${accountId}: ${failureLine(read)}`);
+    // A read that failed keeps no reading, so nothing else would tell the row
+    // why it still shows what it showed. The schedule has just asked every
+    // other provider, so its read only lays the row, and a reading it kept is
+    // laid by `onSchedule`.
+    if (!idle) this.deps.onWorkingRead?.();
+    else if (read) this.deps.onIdleRead?.(accountId);
+  }
+
   /** One read of the account, its windows recorded and told; undefined when it kept nothing. */
   private async readOnce(
     account: AntigravityAccount,
@@ -683,12 +612,33 @@ export class AntigravityAllowance {
       // i18n-exempt: a log detail for developers
       (): UsageRead => ({ status: "unreadable", detail: "the read failed" }),
     );
-    if (read.status !== "ok") return undefined;
+    const idle = scheduled?.unasked() ?? false;
+    if (read.status !== "ok") {
+      if (!(read.status === "unreadable" && read.held))
+        this.noteFailure(account.id, read, { idle });
+      return undefined;
+    }
     if (read.groups) this.groups.set(account.id, read.groups);
     this.deps.record(account.id, read.windows);
     this.deps.onReading?.(account.id, read.windows, read.groups);
+    // After the windows are kept: the refresh a change of outcome asks for
+    // then shows the new reading with the reason gone.
+    this.noteFailure(account.id, undefined, { idle });
     return read;
   }
+}
+
+function failureLine(read: FailedUsageRead | undefined): string {
+  // i18n-exempt: a log line, never shown to a person
+  if (!read) return "allowance read works again";
+  const detail = read.status === "unreadable" ? `: ${read.detail}` : "";
+  // i18n-exempt: a log line, never shown to a person
+  return `allowance read failed (${failureReasonOf(read)}${detail})`;
+}
+
+export function failureReasonOf(read: FailedUsageRead): PushedReadFailureReason {
+  if (read.status === "missing") return "agy_missing";
+  return read.signedOut ? "agy_signed_out" : "agy_failed";
 }
 
 /** The vault accounts the allowance reads for. */

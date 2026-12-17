@@ -281,7 +281,7 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "captain chose a short bounded history; current and running-request tokens stay guarded independently",
     },
   },
-  "src/core/antigravity/antigravityUsage.ts": {
+  "src/core/antigravity/agyRun.ts": {
     REPORT_OUTPUT_MAX_BYTES: physical("the read stops and counts as unreadable; the last reading is kept"),
   },
   // The Antigravity program's own customization_token_budget default, read from the 1.5.23 program.

@@ -221,7 +221,89 @@ describe("showing the schedule's read", () => {
       { accountId: SAVED_ID, windows: [{ percentRemaining: 40 }] },
     ]);
   });
+
+  // Intent: issue 855 - the row says why the newest read failed, and a read
+  // that fails while the scheduled one waits is the newest.
+  test("keeps a newer read's failure taken while the scheduled one waited", async () => {
+    const vault = savedAccountVault();
+    await vault.status(SAVED_ID);
+    const sensed = deferred<void>();
+    const home = new AntigravityHome({
+      readUsage: async (): Promise<UsageRead> => ({
+        status: "ok",
+        windows: [{ windowId: "model:gemini:7d", utilization: 0.25, at: 1_800_000_000_000 }],
+      }),
+    });
+    const pushed = new PushedQuotaStore();
+    const quota = new QuotaService({
+      refresh: async () => {
+        await sensed.promise;
+        return emptySensorReading();
+      },
+      db: openInMemoryDatabase(),
+      broadcast: () => {},
+    });
+    home.connect(vault, pushed, quota, () => {}, {
+      served: { refresh: async () => undefined },
+      accountsDir: scratchDir("infinitary-vault-"),
+    });
+
+    const refreshing = quota.refresh("interval");
+    await vi.waitFor(() => expect(pushed.windowsFor(SAVED_ID)).toHaveLength(1));
+    await settleSteps();
+    pushed.noteFailure(SAVED_ID, "agy_signed_out");
+    sensed.resolve();
+    await refreshing;
+    await settleSteps();
+
+    expect(quota.latest()?.providers).toMatchObject([
+      { accountId: SAVED_ID, reason: "agy_signed_out", windows: [{ percentRemaining: 75 }] },
+    ]);
+  });
+
+  // Intent: issue 855 and the review of #1898 - a failed scheduled read says
+  // why on the row, and asks no other provider again to show it.
+  test("shows a failed scheduled read's reason without asking the other providers again", async () => {
+    const vault = savedAccountVault();
+    await vault.status(SAVED_ID);
+    const home = new AntigravityHome({
+      readUsage: async (): Promise<UsageRead> => ({
+        status: "unreadable",
+        detail: "sign-in check exit 1",
+        signedOut: true,
+      }),
+    });
+    const sensor = vi.fn(async () => emptySensorReading());
+    const quota = new QuotaService({
+      refresh: sensor,
+      db: openInMemoryDatabase(),
+      broadcast: () => {},
+    });
+    home.connect(vault, new PushedQuotaStore(), quota, () => {}, {
+      served: { refresh: async () => undefined },
+      accountsDir: scratchDir("infinitary-vault-"),
+    });
+
+    await quota.refresh("interval");
+
+    await vi.waitFor(() =>
+      expect(quota.latest()?.providers).toMatchObject([
+        { accountId: SAVED_ID, reason: "agy_signed_out" },
+      ]),
+    );
+    await settleSteps();
+    expect(sensor).toHaveBeenCalledTimes(1);
+  });
 });
+
+/** What the sensor answers when no other provider has a reading. */
+function emptySensorReading() {
+  const generatedAt = "2027-01-15T08:00:00Z";
+  return {
+    snapshot: { generatedAt, fetchedAt: 1_800_000_000_000, providers: [] },
+    catalog: buildModelsCatalog([], [], generatedAt),
+  };
+}
 
 const STAND_IN = join(import.meta.dirname, "../../../tests/helpers/agyCommandStandIn.ts");
 
@@ -278,6 +360,8 @@ describe("the agy version a read with nobody there needs", () => {
     let scheduled: Promise<unknown> | undefined;
     const kept = deferred<void>();
     const account = { enabled: true, signedOut: false, active: SAVED_ID };
+    /** What each read told the row: the failure it noted, and each time it asked to be shown. */
+    const told: string[] = [];
     const allowance = new AntigravityAllowance({
       accounts: antigravityAccounts(
         () => [{ id: SAVED_ID, providerId: ANTIGRAVITY_PROVIDER_ID, enabled: account.enabled }],
@@ -286,6 +370,12 @@ describe("the agy version a read with nobody there needs", () => {
       ),
       activeAccountId: () => account.active,
       record: () => kept.resolve(),
+      onFailure: (_accountId, reason) => {
+        told.push(`outcome ${reason ?? "works"}`);
+        return true;
+      },
+      onWorkingRead: () => told.push("shown"),
+      onIdleRead: () => told.push("shown"),
       launch: () => ({ command: process.execPath, args: [STAND_IN, scenarioPath, logPath] }),
       platform,
       every: () => () => {},
@@ -301,7 +391,7 @@ describe("the agy version a read with nobody there needs", () => {
       await vi.waitFor(() => expect(scheduled).toBeDefined());
       await scheduled;
     };
-    return { allowance, account, runs, kept: kept.promise, scheduleEnds };
+    return { allowance, account, runs, told, kept: kept.promise, scheduleEnds };
   }
 
   const cases = PLATFORMS.flatMap((platform) =>
@@ -313,9 +403,11 @@ describe("the agy version a read with nobody there needs", () => {
     unasked.allowance.onSchedule();
     await unasked.scheduleEnds();
     const versionAsked = platform === "darwin" ? ["--version"] : [];
-    expect(unasked.runs()).toEqual(
-      platform !== "darwin" || mayReadUnasked ? [...versionAsked, "usage", "-p"] : ["--version"],
-    );
+    const read = platform !== "darwin" || mayReadUnasked;
+    expect(unasked.runs()).toEqual(read ? [...versionAsked, "usage", "-p"] : ["--version"]);
+    // A read that never ran tells the row nothing: no failure, nothing shown.
+    await settleSteps();
+    expect(unasked.told).toEqual(read ? ["outcome works", "shown"] : []);
 
     const turn = world(platform, answer);
     turn.allowance.onTurn(true);
@@ -341,12 +433,16 @@ describe("the agy version a read with nobody there needs", () => {
     { change: "marked signed out", apply: { signedOut: true } },
     { change: "switched away from", apply: { active: "another" } },
   ])("starts no usage run for an account $change while the version is asked", async ({ apply }) => {
-    const { allowance, account, runs, scheduleEnds } = world("darwin", { stdout: "1.6.1\n" });
+    const { allowance, account, runs, told, scheduleEnds } = world("darwin", {
+      stdout: "1.6.1\n",
+    });
     allowance.onSchedule();
     // The version program is still starting, so the change lands before its answer.
     Object.assign(account, apply);
 
     await scheduleEnds();
     expect(runs()).toEqual(["--version"]);
+    await settleSteps();
+    expect(told).toEqual([]);
   });
 });

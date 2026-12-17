@@ -473,7 +473,7 @@ export function startHomeQuota(options: {
                   },
                 ];
               }),
-              (accountId) => pushedQuota.windowsFor(accountId),
+              pushedQuota,
               now,
             ),
             ...[...budgets.values()].filter((row) => row.provider !== BEDROCK_PROVIDER_ID),

@@ -101,7 +101,11 @@ describe("pushedProviderViews", () => {
         [{ windowId: "five_hour", utilization: 0.25, resetsAt: NOW + 3_600_000, at: NOW }],
       ],
     ]);
-    const [row] = pushedProviderViews(accounts, (id) => readings.get(id) ?? [], NOW);
+    const [row] = pushedProviderViews(
+      accounts,
+      { windowsFor: (id) => readings.get(id) ?? [] },
+      NOW,
+    );
 
     expect(row).toMatchObject({
       provider: "claude",
@@ -119,7 +123,7 @@ describe("pushedProviderViews", () => {
   });
 
   it("shows an account nobody has measured yet as having no data, not as empty", () => {
-    const [row] = pushedProviderViews(accounts, () => [], NOW);
+    const [row] = pushedProviderViews(accounts, { windowsFor: () => [] }, NOW);
     // Unknown quota keeps an account eligible for selection; reporting zero
     // would bench a subscription that is probably fine.
     expect(row?.windows).toEqual([]);
@@ -129,7 +133,7 @@ describe("pushedProviderViews", () => {
 
   it("marks a reading nobody has refreshed since the last session as stale", () => {
     const old = [{ windowId: "five_hour", utilization: 0.5, at: NOW - PUSHED_STALE_AFTER_MS - 1 }];
-    const [row] = pushedProviderViews(accounts, () => old, NOW);
+    const [row] = pushedProviderViews(accounts, { windowsFor: () => old }, NOW);
     expect(row?.stale).toBe(true);
     // The number is still shown - last-known beats a blank meter.
     expect(row?.windows[0]?.percentRemaining).toBe(50);
@@ -144,7 +148,7 @@ describe("pushedProviderViews", () => {
     ];
     const [read, unread] = pushedProviderViews(
       accounts,
-      (id) => (id === "acct_a" ? readings : []),
+      { windowsFor: (id) => (id === "acct_a" ? readings : []) },
       NOW,
     );
     expect(read?.measuredAt).toBe(NOW - 47 * 60_000);
@@ -154,7 +158,7 @@ describe("pushedProviderViews", () => {
   it("clamps a window the plan has already blown through", () => {
     const [row] = pushedProviderViews(
       accounts,
-      () => [{ windowId: "seven_day", utilization: 1.4, at: NOW }],
+      { windowsFor: () => [{ windowId: "seven_day", utilization: 1.4, at: NOW }] },
       NOW,
     );
     expect(row?.windows[0]?.percentRemaining).toBe(0);
@@ -166,11 +170,13 @@ describe("pushedProviderViews", () => {
   it("names a model group's windows by their length and the families they bound", () => {
     const [row] = pushedProviderViews(
       accounts,
-      () => [
-        { windowId: "model:gemini:7d", utilization: 0, at: NOW },
-        { windowId: "model:gemini:5h", utilization: 0, at: NOW },
-        { windowId: "model:claude+gpt:7d", utilization: 0, at: NOW },
-      ],
+      {
+        windowsFor: () => [
+          { windowId: "model:gemini:7d", utilization: 0, at: NOW },
+          { windowId: "model:gemini:5h", utilization: 0, at: NOW },
+          { windowId: "model:claude+gpt:7d", utilization: 0, at: NOW },
+        ],
+      },
       NOW,
     );
     expect(row?.windows.map((window) => window.label)).toEqual([
@@ -191,15 +197,17 @@ describe("pushedProviderViews", () => {
           providerLabel: "Antigravity",
         },
       ],
-      () => [
-        { windowId: "model:gemini:5h", utilization: 1, at: NOW - 60_000, resetsAt: NOW },
-        {
-          windowId: "model:gemini:7d",
-          utilization: 0.25,
-          at: NOW - 60_000,
-          resetsAt: NOW + 86_400_000,
-        },
-      ],
+      {
+        windowsFor: () => [
+          { windowId: "model:gemini:5h", utilization: 1, at: NOW - 60_000, resetsAt: NOW },
+          {
+            windowId: "model:gemini:7d",
+            utilization: 0.25,
+            at: NOW - 60_000,
+            resetsAt: NOW + 86_400_000,
+          },
+        ],
+      },
       NOW - 60_000,
     );
     for (const [at, left] of [
@@ -222,15 +230,17 @@ describe("pushedProviderViews", () => {
           providerLabel: "Team gateway",
         },
       ],
-      () => [
-        { windowId: "model:gemini:5h", utilization: 1, at: NOW - 60_000, resetsAt: NOW },
-        {
-          windowId: "model:gemini:7d",
-          utilization: 0.25,
-          at: NOW - 60_000,
-          resetsAt: NOW + 86_400_000,
-        },
-      ],
+      {
+        windowsFor: () => [
+          { windowId: "model:gemini:5h", utilization: 1, at: NOW - 60_000, resetsAt: NOW },
+          {
+            windowId: "model:gemini:7d",
+            utilization: 0.25,
+            at: NOW - 60_000,
+            resetsAt: NOW + 86_400_000,
+          },
+        ],
+      },
       NOW - 60_000,
     );
     expect(effectiveFromProvider(row, NOW + 1, "gemini-4-neon").effectivePercentRemaining).toBe(0);
@@ -239,7 +249,7 @@ describe("pushedProviderViews", () => {
   it("names a window it has never seen before rather than dropping it", () => {
     const [row] = pushedProviderViews(
       accounts,
-      () => [{ windowId: "some_new_window", utilization: 0, at: NOW }],
+      { windowsFor: () => [{ windowId: "some_new_window", utilization: 0, at: NOW }] },
       NOW,
     );
     expect(row?.windows[0]?.label).toBe("some new window");

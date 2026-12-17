@@ -186673,6 +186673,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Mac アプリの内容`;
       case "ko":
         return `Mac 앱 콘텐츠`;
+      case "pl":
+        return `Treść aplikacji Maca`;
       case "pt-BR":
         return `Conteúdo de apps do Mac`;
       case "ru":
@@ -186704,6 +186706,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `ヘルパーの権限を macOS に求める`;
       case "ko":
         return `도우미의 접근 권한을 macOS에 요청`;
+      case "pl":
+        return `Poproś macOS o dostęp dla pomocnika`;
       case "pt-BR":
         return `Pedir ao macOS o acesso do assistente`;
       case "ru":
@@ -186735,6 +186739,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `アプリのウインドウを読み取る`;
       case "ko":
         return `앱의 창 읽기`;
+      case "pl":
+        return `Odczytaj okna aplikacji`;
       case "pt-BR":
         return `Ler as janelas de um app`;
       case "ru":
@@ -186766,6 +186772,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `アプリ内のボタンを押す`;
       case "ko":
         return `앱의 버튼 누르기`;
+      case "pl":
+        return `Naciśnij przycisk w aplikacji`;
       case "pt-BR":
         return `Pressionar um botão em um app`;
       case "ru":
@@ -186797,6 +186805,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `アプリのウインドウを撮影する`;
       case "ko":
         return `앱 창 화면 캡처`;
+      case "pl":
+        return `Zrób zdjęcie okna aplikacji`;
       case "pt-BR":
         return `Capturar a janela de um app`;
       case "ru":
@@ -186828,6 +186838,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Mac ヘルパーにできることを確認`;
       case "ko":
         return `Mac 도우미가 할 수 있는 일 보기`;
+      case "pl":
+        return `Zobacz, co potrafi pomocnik Maca`;
       case "pt-BR":
         return `Ver o que o assistente do Mac pode fazer`;
       case "ru":
@@ -186859,6 +186871,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `アプリ内の欄に入力する`;
       case "ko":
         return `앱의 입력란 채우기`;
+      case "pl":
+        return `Wypełnij pole w aplikacji`;
       case "pt-BR":
         return `Preencher um campo em um app`;
       case "ru":
@@ -186890,6 +186904,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Mac アプリ`;
       case "ko":
         return `Mac 앱`;
+      case "pl":
+        return `Aplikacje Maca`;
       case "pt-BR":
         return `Apps do Mac`;
       case "ru":

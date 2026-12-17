@@ -70,15 +70,56 @@ export const batchList = (entries: readonly Pick<BatchEntry, "title">[]) =>
  */
 export type BatchProjectText = { references: string; body: string };
 
+const ISSUE_KEYWORD =
+  /^(close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?|part of|relates? to)(?:\s*:\s*|\s+)(.+)$/i;
+const SINGLE_ISSUE_REF =
+  /^(?:[a-z0-9._-]+\/[a-z0-9._-]+#\d+|#\d+|[A-Z][A-Z0-9]+-\d+|https?:\/\/\S+)/;
+const REF_CONTINUATION =
+  /^(?:,\s*(?:(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?|part of|relates? to)(?:\s*:\s*|\s+))?|\s+)/i;
+
 /**
- * A standalone issue-reference line (closing or reference keyword plus an issue id or URL),
- * matched outside fenced code blocks so prose and key-value fields stay in the body.
+ * A standalone issue-reference line (closing or reference keyword plus one or more issue ids
+ * or URLs, or `Refs <ref>: <reason>`), matched outside fenced code blocks so compound words
+ * and prose lines stay in the body.
  */
-const ISSUE_REF_LINE =
-  /^(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?|part of|relates? to)\s*:?\s*(?:[a-z0-9._-]+\/[a-z0-9._-]+)?(?:#\d+|[A-Z][A-Z0-9]+-\d+|https?:\/\/\S+)(?:[\s,;.:].*)?$/i;
+function isIssueRefLine(trimmed: string): boolean {
+  const lead = ISSUE_KEYWORD.exec(trimmed);
+  if (!lead) return false;
+  const keyword = (lead[1] as string).toLowerCase();
+  const isRef = keyword === "ref" || keyword === "refs";
+  let rest = (lead[2] as string).trim();
+  const first = SINGLE_ISSUE_REF.exec(rest);
+  if (!first) return false;
+  rest = rest.slice(first[0].length);
+  while (rest.length > 0) {
+    if (rest === ".") return true;
+    if (isRef && /^:\s+\S/.test(rest)) return true;
+    const sep = REF_CONTINUATION.exec(rest);
+    if (!sep) return false;
+    const afterSep = rest.slice(sep[0].length);
+    const next = SINGLE_ISSUE_REF.exec(afterSep);
+    if (!next) return false;
+    rest = afterSep.slice(next[0].length);
+  }
+  return true;
+}
 
 const CHECKLIST_ITEM = /^(\s*[-*+]\s+\[)([ xX])(\]\s+)(.+)$/;
 const FENCE_LINE = /^ {0,3}(`{3,}|~{3,})/;
+
+type FenceState = { char: string; len: number } | null;
+
+/** Advances Markdown fenced code block state for a right-trimmed line. */
+function advanceFence(fence: FenceState, trimmed: string): { next: FenceState; fenced: boolean } {
+  const match = FENCE_LINE.exec(trimmed);
+  if (match) {
+    const marker = match[1] as string;
+    if (!fence) return { next: { char: marker[0] as string, len: marker.length }, fenced: true };
+    if (marker[0] === fence.char && marker.length >= fence.len && trimmed.trim() === marker)
+      return { next: null, fenced: true };
+  }
+  return { next: fence, fenced: fence !== null };
+}
 
 type ChecklistEntry = {
   kind: "check";
@@ -100,8 +141,45 @@ function splitChecklistNote(shorter: string, longer: string): string | null {
 }
 
 /**
+ * Finds the rightmost match of `pattern` in `prefix` at parenthesis depth 0 (or, for `paren`,
+ * the rightmost unclosed ` (` in `prefix`).
+ */
+function rightmostDelimiter(
+  prefix: string,
+  pattern: RegExp,
+  paren = false,
+): RegExpMatchArray | null {
+  const depths: number[] = [];
+  let depth = 0;
+  for (let i = 0; i < prefix.length; i += 1) {
+    depths.push(depth);
+    if (prefix[i] === "(") depth += 1;
+    else if (prefix[i] === ")" && depth > 0) depth -= 1;
+  }
+  const matches = [...prefix.matchAll(pattern)];
+  for (let i = matches.length - 1; i >= 0; i -= 1) {
+    const match = matches[i] as RegExpMatchArray;
+    const at = match.index as number;
+    if (paren) {
+      const openAt = at + match[0].length - 1;
+      // Only split on a `(` that stays unclosed through the end of the common prefix.
+      let d = 0;
+      for (let j = openAt; j < prefix.length; j += 1) {
+        if (prefix[j] === "(") d += 1;
+        else if (prefix[j] === ")" && d > 0) d -= 1;
+      }
+      if (d > 0 && depths[at] === 0) return match;
+    } else if (depths[at] === 0) {
+      return match;
+    }
+  }
+  return null;
+}
+
+/**
  * When two checklist lines share the same template label before a note delimiter
- * (sentence end, parenthetical, dash, or multi-word colon), returns the shared base and each note.
+ * (sentence end, unclosed parenthetical, dash, or multi-word colon), returns the
+ * rightmost shared base outside closed parentheticals and each diverging note.
  */
 function sharedChecklistBase(
   a: string,
@@ -112,13 +190,13 @@ function sharedChecklistBase(
   while (common < max && a[common] === b[common]) common += 1;
   const prefix = a.slice(0, common);
   const rules: { pattern: RegExp; keepPunct?: boolean; paren?: boolean; colon?: boolean }[] = [
-    { pattern: /[.?!]\s+/, keepPunct: true },
-    { pattern: /\s+\(/, paren: true },
-    { pattern: /\s+[—–-]\s+/ },
-    { pattern: /:\s+/, keepPunct: true, colon: true },
+    { pattern: /[.?!]\s+/g, keepPunct: true },
+    { pattern: /\s+\(/g, paren: true },
+    { pattern: /\s+[—–-]\s+/g },
+    { pattern: /:\s+/g, keepPunct: true, colon: true },
   ];
   for (const rule of rules) {
-    const match = rule.pattern.exec(prefix);
+    const match = rightmostDelimiter(prefix, rule.pattern, Boolean(rule.paren));
     if (!match || match.index === undefined) continue;
     const at = match.index;
     const base = rule.keepPunct ? prefix.slice(0, at + 1) : prefix.slice(0, at).trimEnd();
@@ -136,6 +214,19 @@ function sharedChecklistBase(
 function addNote(entry: ChecklistEntry, note: string): void {
   const cleaned = note.trim();
   if (cleaned && !entry.notes.includes(cleaned)) entry.notes.push(cleaned);
+}
+
+/** Shortens `entry.base` to `newBase`, prepending any trimmed suffix onto existing notes. */
+function rebaseChecklistEntry(entry: ChecklistEntry, newBase: string, trimmedSuffix: string): void {
+  const prevNotes = entry.notes;
+  entry.base = newBase;
+  entry.notes = [];
+  const suffix = trimmedSuffix.trim();
+  if (prevNotes.length === 0) {
+    addNote(entry, suffix);
+    return;
+  }
+  for (const prev of prevNotes) addNote(entry, suffix ? `${suffix} ${prev}` : prev);
 }
 
 function formatChecklist(entry: ChecklistEntry): string {
@@ -183,23 +274,13 @@ export function batchProjectText(texts: readonly (string | undefined)[]): BatchP
     }[] = [];
     const ownRefIndices = new Set<number>();
 
-    let fence: { char: string; len: number } | null = null;
+    let fence: FenceState = null;
     for (const [index, line] of own.entries()) {
       const trimmed = line.trimEnd();
-      const fenceMatch = FENCE_LINE.exec(trimmed);
-      if (fenceMatch) {
-        const marker = fenceMatch[1] as string;
-        if (!fence) fence = { char: marker[0] as string, len: marker.length };
-        else if (
-          marker[0] === fence.char &&
-          marker.length >= fence.len &&
-          trimmed.trim() === marker
-        )
-          fence = null;
-        continue;
-      }
-      if (fence) continue;
-      if (ISSUE_REF_LINE.test(trimmed)) {
+      const step = advanceFence(fence, trimmed);
+      fence = step.next;
+      if (step.fenced) continue;
+      if (isIssueRefLine(trimmed)) {
         ownRefIndices.add(index);
         if (!seenRefs.has(trimmed)) {
           seenRefs.add(trimmed);
@@ -242,9 +323,12 @@ export function batchProjectText(texts: readonly (string | undefined)[]): BatchP
         if (claimed.has(existing)) continue;
         const noteFromItem = splitChecklistNote(existing.base, item.text);
         if (noteFromItem !== null) {
-          // Guard against two items in this change sharing existing.base as a prefix.
+          // Guard against another unmatched item in this change sharing existing.base as a prefix.
           const ambiguous = ownChecks.some(
-            (other) => other !== item && splitChecklistNote(existing.base, other.text) !== null,
+            (other) =>
+              other !== item &&
+              !matched.has(other.index) &&
+              splitChecklistNote(existing.base, other.text) !== null,
           );
           if (ambiguous) continue;
           existing.ticked = existing.ticked || item.ticked;
@@ -255,14 +339,13 @@ export function batchProjectText(texts: readonly (string | undefined)[]): BatchP
         const noteFromExisting = splitChecklistNote(item.text, existing.base);
         if (noteFromExisting !== null) {
           const ambiguous = earlierChecks.some(
-            (other) => other !== existing && splitChecklistNote(item.text, other.base) !== null,
+            (other) =>
+              other !== existing &&
+              !claimed.has(other) &&
+              splitChecklistNote(item.text, other.base) !== null,
           );
           if (ambiguous) continue;
-          const prevNotes = existing.notes;
-          existing.base = item.text;
-          existing.notes = [];
-          addNote(existing, noteFromExisting);
-          for (const prev of prevNotes) addNote(existing, prev);
+          rebaseChecklistEntry(existing, item.text, noteFromExisting);
           existing.ticked = existing.ticked || item.ticked;
           found = existing;
           break;
@@ -274,17 +357,19 @@ export function batchProjectText(texts: readonly (string | undefined)[]): BatchP
           const shared = sharedChecklistBase(existing.base, item.text);
           if (!shared) continue;
           const ambiguousOwn = ownChecks.some(
-            (other) => other !== item && splitChecklistNote(shared.base, other.text) !== null,
+            (other) =>
+              other !== item &&
+              !matched.has(other.index) &&
+              splitChecklistNote(shared.base, other.text) !== null,
           );
           const ambiguousEarlier = earlierChecks.some(
-            (other) => other !== existing && splitChecklistNote(shared.base, other.base) !== null,
+            (other) =>
+              other !== existing &&
+              !claimed.has(other) &&
+              splitChecklistNote(shared.base, other.base) !== null,
           );
           if (ambiguousOwn || ambiguousEarlier) continue;
-          const prevNotes = existing.notes;
-          existing.base = shared.base;
-          existing.notes = [];
-          addNote(existing, shared.noteA);
-          for (const prev of prevNotes) addNote(existing, prev);
+          rebaseChecklistEntry(existing, shared.base, shared.noteA);
           addNote(existing, shared.noteB);
           existing.ticked = existing.ticked || item.ticked;
           found = existing;
@@ -299,10 +384,18 @@ export function batchProjectText(texts: readonly (string | undefined)[]): BatchP
 
     const addedChecks: ChecklistEntry[] = [];
     const addedPlain: string[] = [];
+    let emitFence: FenceState = null;
     gap();
     for (const [index, line] of own.entries()) {
       if (ownRefIndices.has(index)) continue;
       const key = line.trimEnd();
+      const step = advanceFence(emitFence, key);
+      emitFence = step.next;
+      if (step.fenced) {
+        // Keep fenced blocks intact and out of earlierPlain so closing fences and fenced headings are never stripped.
+        entries.push({ kind: "plain", raw: line });
+        continue;
+      }
       if (key === "") {
         gap();
         continue;
@@ -428,6 +521,7 @@ export function batchDescription(
   const rest = stories.slice(shown);
 
   // Each comment opens with the marker and the part it is; sized at the most parts there can be.
+  const plainBefore = length(plain.join(SEPARATOR)) + length(SEPARATOR);
   const opening = length(
     [BATCH_STORIES_MARKER, BATCH_DESCRIPTION_WORDS.part(rest.length, rest.length)].join(SEPARATOR),
   );
@@ -437,7 +531,10 @@ export function batchDescription(
   for (const story of rest) {
     const own = length(SEPARATOR) + length(story.text);
     if (limits.comment === 0) {
-      (before + length(story.text) > limits.description ? tooLong : unplaced).push(story.index);
+      // On a commentless host, judge tooLong against the plain batch list so projectText never marks a fitting story permanently tooLong.
+      (plainBefore + length(story.text) > limits.description ? tooLong : unplaced).push(
+        story.index,
+      );
       continue;
     }
     if (opening + own > limits.comment) {

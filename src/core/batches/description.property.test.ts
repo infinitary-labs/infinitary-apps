@@ -128,7 +128,11 @@ function shape(at: Case): Shaped {
     return { sent: [body], reading: body, tooLong: tooLong ? [0] : [], unplaced: [] };
   }
   const { body, comments, unplaced, tooLong } = batchDescription(
-    at.titles.map((title, index) => ({ title, region: at.stories[index] })),
+    at.titles.map((title, index) => ({
+      title,
+      region: at.stories[index],
+      ...(at.projectText ? { projectText: at.projectText } : {}),
+    })),
     at.host.limits,
     at.fix,
     at.notes,
@@ -148,6 +152,17 @@ function check(at: Case): void {
   // Rule 1.
   expect(length(description as string)).toBeLessThanOrEqual(limits.description);
   for (const comment of comments) expect(length(comment)).toBeLessThanOrEqual(limits.comment);
+  // Rule 4: a batch of several whose plain head and stories fit the description never moves a story to a comment.
+  if (at.stories.length > 1) {
+    const plain = batchDescription(
+      at.titles.map((title, index) => ({ title, region: at.stories[index] })),
+      limits,
+      at.fix,
+      at.notes,
+    );
+    if (plain.comments.length === 0 && plain.unplaced.length === 0 && plain.tooLong.length === 0)
+      expect(comments).toEqual([]);
+  }
   for (const [index, story] of at.stories.entries()) {
     if (story === undefined) continue;
     const named = shaped.tooLong.includes(index) || shaped.unplaced.includes(index);

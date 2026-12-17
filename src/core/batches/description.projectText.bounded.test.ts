@@ -245,7 +245,7 @@ describe("issue references and checklist merging in a batch of several", () => {
     expect(body.split("\n").filter((line) => line.includes("Changelog updated."))).toHaveLength(1);
   });
 
-  it("keeps distinct checklist items within the same change separate even when one prefixes another", () => {
+  it("keeps distinct checklist items within the same change separate and merges when one adds a reason", () => {
     const { body } = batchDescription(
       [
         {
@@ -254,13 +254,80 @@ describe("issue references and checklist merging in a batch of several", () => {
         },
         {
           title: "fix: second",
-          projectText: "- [x] Tests pass\n- [x] Tests pass on Windows",
+          projectText: "- [ ] Tests pass. Not applicable: docs only.\n- [x] Tests pass on Windows",
         },
       ],
       ROOM,
     );
-    expect(body).toContain("- [x] Tests pass\n- [x] Tests pass on Windows");
+    expect(body).toContain(
+      "- [x] Tests pass Not applicable: docs only.\n- [x] Tests pass on Windows",
+    );
     expect(body.split("\n").filter((line) => line.startsWith("- ["))).toHaveLength(2);
+  });
+
+  it("keeps fenced code blocks intact across changes and does not hoist compound words or prose", () => {
+    const { body } = batchDescription(
+      [
+        {
+          title: "fix: first",
+          projectText: [
+            "Refactored-1",
+            "Part of phase-2 rollout",
+            "Fixes non-0 exit code",
+            "Fixes UTF-8 encoding",
+            "```ts",
+            "## Summary",
+            "const a = 1;",
+            "```",
+          ].join("\n"),
+        },
+        {
+          title: "fix: second",
+          projectText: ["## Summary", "```js", "const b = 2;", "```"].join("\n"),
+        },
+      ],
+      ROOM,
+    );
+    expect(body.startsWith("This pull request carries 2")).toBe(true);
+    expect(body).toContain(
+      "Refactored-1\nPart of phase-2 rollout\nFixes non-0 exit code\nFixes UTF-8 encoding",
+    );
+    expect(body).toContain(
+      "```ts\n## Summary\nconst a = 1;\n```\n\n## Summary\n```js\nconst b = 2;\n```",
+    );
+  });
+
+  it("splits two-sentence or parenthetical checklist labels at the rightmost delimiter and preserves notes on re-base", () => {
+    const { body } = batchDescription(
+      [
+        {
+          title: "fix: first",
+          projectText: [
+            "- [ ] Tests pass. Docs (public) updated. Not applicable: a.",
+            "- [ ] Checks (unit) pass (N/A: a)",
+            "- [ ] Release note: Not applicable: a.",
+          ].join("\n"),
+        },
+        {
+          title: "fix: second",
+          projectText: [
+            "- [ ] Tests pass. Docs (public) updated. Not applicable: b.",
+            "- [ ] Checks (unit) pass (N/A: b)",
+            "- [ ] Release note: Not applicable: b.",
+          ].join("\n"),
+        },
+        {
+          title: "fix: third",
+          projectText: "- [x] Release note:",
+        },
+      ],
+      ROOM,
+    );
+    expect(body).toContain(
+      "- [ ] Tests pass. Docs (public) updated. Not applicable: a; Not applicable: b.",
+    );
+    expect(body).toContain("- [ ] Checks (unit) pass (N/A: a) (N/A: b)");
+    expect(body).toContain("- [x] Release note: Not applicable: a; Not applicable: b.");
   });
 
   // Bounded check over issue references, checklist items (ticked and unticked with note),
@@ -274,12 +341,12 @@ describe("issue references and checklist merging in a batch of several", () => {
       "Config: none",
       "",
     ] as const;
-    const allTexts: (string | undefined)[] = [undefined, ""];
+    const allTexts: (string | undefined)[] = [undefined];
     for (const a of MIXED) {
       allTexts.push(a);
       for (const b of MIXED) allTexts.push(`${a}\n${b}`);
     }
-    expect(allTexts).toHaveLength(44);
+    expect(allTexts).toHaveLength(43);
     for (const first of allTexts) {
       for (const second of allTexts) {
         const pair = [first, second];

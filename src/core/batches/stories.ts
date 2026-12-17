@@ -210,9 +210,10 @@ export class BatchStories {
    * cannot hold, and the changes whose story could not be written into
    * either this time. A batch of one reads as that change's own pull request
    * does: the words around its story, then the story. A batch of several
-   * lists its changes, then the words around their stories with each line
-   * once, then each one's story under its title, within the host's limits
-   * (`batchDescription`).
+   * puts each change's issue references first, lists its changes, carries
+   * the rest of the words around their stories with duplicates removed and
+   * matching checklist items merged, then each one's story under its title,
+   * dropping templates when every story fits without them (`batchDescription`).
    */
   private async body(
     open: OpenBatch,

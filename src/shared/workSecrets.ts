@@ -57,6 +57,8 @@ export const placedSecretReceiptSchema = z.strictObject({
   exitCode: z.number().int().optional(),
   /** Files the run left in its private folder, removed with it, to a computer listing `secret-run-files`. */
   filesRemoved: z.number().int().positive().optional(),
+  /** The system loader's message when it ended the program before it ran, to a computer listing `secret-loader-message`. */
+  loader: z.string().max(1000).optional(),
   /** Why an unavailable use asked nothing, to a computer listing `secret-use-confirmation`. */
   reason: z.literal("confirmation").optional(),
 });
@@ -87,9 +89,11 @@ export const placedSecretUseInputSchema = z.discriminatedUnion("op", [
         exitCode: z.number().int(),
         filesRemoved: z.number().int().positive().optional(),
       }),
+      // `loader` only to a home listing `secret-loader-message`.
       z.strictObject({
         signal: z.string(),
         filesRemoved: z.number().int().positive().optional(),
+        loader: z.string().max(1000).optional(),
       }),
       z.strictObject({ outcome: z.enum(["changed", "undeliverable", "failed", "lost"]) }),
     ]),

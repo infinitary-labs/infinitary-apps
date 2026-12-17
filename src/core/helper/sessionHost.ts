@@ -162,6 +162,8 @@ const SECRET_ASK_STATUS = contractChange("secret-ask-status");
 const SECRET_BRING_USES_ELSEWHERE = contractChange("secret-bring-uses-elsewhere");
 /** A home that reads how many files a Secrets run left to be removed (`secret-run-files.md`). */
 const SECRET_RUN_FILES = contractChange("secret-run-files");
+/** A home that reads the loader's message when it ended a Secrets program (`secret-loader-message.md`). */
+const SECRET_LOADER_MESSAGE = contractChange("secret-loader-message");
 
 type Held = OutboxTask & {
   session: ModelSession | null;
@@ -1427,6 +1429,8 @@ export class SessionHost {
         environment: () => hostEnv(),
         takesFilesRemoved: () =>
           listsChange(this.options.homeChanges?.() ?? null, SECRET_RUN_FILES),
+        takesLoaderMessage: () =>
+          listsChange(this.options.homeChanges?.() ?? null, SECRET_LOADER_MESSAGE),
         kept: {
           read: () => this.options.tasks.secretReceipts(held.task),
           write: (receipts) => this.options.tasks.keepSecretReceipts(held.task, receipts),

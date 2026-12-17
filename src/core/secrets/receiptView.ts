@@ -14,8 +14,8 @@ export function receiptView(
   const historical = historyByRequest
     ? historyByRequest.get(receipt.request)
     : owner.protected.history().find((item) => item.request === receipt.request);
-  // The count of removed files is for the task that asked; the view's closed shape has no place for it.
-  const { filesRemoved: _filesRemoved, ...shown } = receipt;
+  // The count of removed files and the loader's message are for the task that asked; the view's closed shape has no place for them.
+  const { filesRemoved: _filesRemoved, loader: _loader, ...shown } = receipt;
   return {
     ...shown,
     reason: script?.reason ?? broker?.reason ?? historical?.reason ?? "",

@@ -1452,13 +1452,12 @@ export const SECRET_CHECKED_WORDS = {
   limitValue: "Other files the program reads while it runs, and what it does with the secrets.",
   /** A file this user could change runs from a copy taken when it was checked. */
   copied: "runs from a private copy taken when it was checked",
-  /** A file nothing this user runs can change runs where it is. */
-  inPlace: "nothing you run can change it",
   /**
-   * A Windows program runs where it is, since it needs the files beside it,
-   * and is hashed again right before it starts (docs/secrets.md, "The recipient").
+   * A program that runs in place is hashed again right before it starts
+   * (docs/secrets.md, "The recipient"). It never claims nothing can change
+   * the file: a program with libraries beside it may be one this user can.
    */
-  inPlaceWindows: "runs where it is and is checked again right before it starts",
+  inPlace: "runs where it is and is checked again right before it starts",
   /** An argument naming a file is always read from a copy. */
   input: "read from a private copy taken when it was checked",
   fingerprint: "fingerprint",

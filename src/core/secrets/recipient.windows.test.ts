@@ -86,7 +86,7 @@ describe("a recipient on Windows", () => {
     expect(keepsHostVariable("DEPLOY_TOKEN", "win32")).toBe(false);
   });
 
-  it("says a Windows program runs where it is, never that nothing the person runs can change it", () => {
+  it("says a program that runs in place runs where it is, never that nothing the person runs can change it", () => {
     const facts: RecipientFacts = {
       executable: {
         path: "C:\\Users\\sam\\AppData\\Local\\Programs\\Git\\usr\\bin\\bash.exe",
@@ -102,14 +102,14 @@ describe("a recipient on Windows", () => {
     const program = checkedFacts(facts, [{ ref: "website", label: "Website deployment" }]).find(
       (fact) => fact.name === SECRET_CHECKED_WORDS.program,
     );
-    expect(program?.value).toContain(SECRET_CHECKED_WORDS.inPlaceWindows);
-    expect(program?.value).not.toContain(SECRET_CHECKED_WORDS.inPlace);
+    expect(program?.value).toContain(SECRET_CHECKED_WORDS.inPlace);
+    expect(program?.value).not.toContain("nothing you run can change it");
 
     const onShare = checkedFacts(
       { ...facts, executable: { ...facts.executable, path: "\\\\files\\tools\\deploy.exe" } },
       [{ ref: "website", label: "Website deployment" }],
     ).find((fact) => fact.name === SECRET_CHECKED_WORDS.program);
-    expect(onShare?.value).toContain(SECRET_CHECKED_WORDS.inPlaceWindows);
+    expect(onShare?.value).toContain(SECRET_CHECKED_WORDS.inPlace);
 
     const onMac = checkedFacts(
       { ...facts, executable: { ...facts.executable, path: "/bin/sh" }, cwd: "/workspace" },

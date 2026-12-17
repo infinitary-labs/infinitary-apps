@@ -248,7 +248,7 @@ Every checked fact, reference and version folds under one disclosure, what is no
 Last, just above the footer, one line beside each allow button's name says how far it reaches (the design skill's choice line, `inf-asks-buttons`): Only this time "This run", Allow for this task "python3 with this secret, running any script", and Always allow "This exact run, from any task, until removed in Settings", or, for a run inside the asking task's working copy, here or on a computer that runs work, "This exact run in this project, on any of your computers, from any task, until removed in Settings" (`alwaysProject`), and for any other run on a computer that runs work "This exact run on <computer>, from any task, until removed in Settings" (`alwaysOn`); then one muted line says what receives a secret can keep it and each yes asks for the person's fingerprint or password.
 Each line carries `data-secret-allow`, `once` or `lasting`, so a window that offers fewer answers leaves the others' lines out.
 A failed or unavailable confirmation's status stays the body's first line.
-That disclosure, Everything that was checked, says each check in words, one line each (`checkedFacts` in `approvalCard.ts`, words in `SECRET_CHECKED_WORDS`): the program, its interpreter and each file argument by path, whether each runs from a private copy or where nothing the person runs can change it, and the first characters of its fingerprint; the arguments as a shell reads them; the working folder; which variable gets which secret; that output stays private; and what is not checked.
+That disclosure, Everything that was checked, says each check in words, one line each (`checkedFacts` in `approvalCard.ts`, words in `SECRET_CHECKED_WORDS`): the program, its interpreter and each file argument by path, whether each runs from a private copy or where it is and is checked again right before it starts, and the first characters of its fingerprint; the arguments as a shell reads them; the working folder; which variable gets which secret; that output stays private; and what is not checked.
 A service's request lists where it goes, what it asks, its result, whether it only reads, and its fingerprint.
 The card names each secret among every saved one exactly as Settings does (`secretNames.secretName`): its place when another secret shares its name, and its reference only when name and place both repeat.
 A program run starts with the checked program's own path, never the requester's word for it, so a look-alike script shows where it is.
@@ -630,6 +630,7 @@ The MCP transport may start the program a second time while connecting, to learn
 
 [`../src/core/secrets/recipient.ts`](../src/core/secrets/recipient.ts) binds the program, its interpreter and every argument naming a regular file by digest.
 A file this user could change, by writing it or any folder above it, is copied into the use's private folder and runs from there; one it cannot change runs in place and is hashed again right before it starts.
+A Mac program that loads a library by a path relative to itself (`@rpath/`, `@executable_path/` or `@loader_path/` in its load commands, read by `loadsBesideItself`) is the same as a Windows program: a copy away from its libraries would abort in the system's loader, so it runs where it is, is bound by digest and is hashed again right before it starts.
 A script's interpreter is started directly with the script's copy, so neither its `#!` line nor the search path is read again at launch.
 A `#!` line needs an absolute interpreter and at most one argument; `#!/usr/bin/env NAME` resolves NAME on the search path when the use is prepared, and any other form is refused.
 The working directory is bound by its real path.
@@ -648,6 +649,9 @@ The crew's `check`, and `inject` while the run waits or runs, say so and how to 
 As the program ends, the recipient counts what it left in the private folder: every file but its own output files and the unchanged copies it was given, a link counting as one file (`filesLeft` in `recipient.ts`).
 The receipt carries that number as `filesRemoved`, in `status`, in the journal's line for the end and in the crewmate's message when the use ends, never a name or content; a run that left none, or whose folder could not be read or removed, carries no number.
 A program the recipient started that outlives it may save more after the count, and those files go uncounted.
+When a signal ends the program and its private `stderr` holds the system loader's message (a line starting `dyld:` or `dyld[pid]:` and the indented lines after it, `loaderMessage` in `recipient.ts`), the receipt carries that text as `loader`, in `status` as help words and in the crewmate's message when the use ends.
+The use still ends `unknown`, because a program can print that line itself; nothing else of the program's output crosses, and a message holding a value the run was given is dropped whole.
+On a computer that runs work the message crosses with `ended`, only to a side that lists `secret-loader-message`.
 Settings and Use history do not show the number.
 On a computer that runs work, the count is made there and crosses with `ended`, and the home's check answer says `inPlace: true` for a run the task's allowance covers, each only to a side that lists `secret-run-files`.
 

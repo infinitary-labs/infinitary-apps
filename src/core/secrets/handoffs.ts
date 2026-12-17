@@ -9,7 +9,7 @@ import { SECRET_REQUEST_LIFETIME_MS } from "./requests";
  */
 export type ElsewhereEnd =
   | { exitCode: number; filesRemoved?: number }
-  | { signal: string; filesRemoved?: number }
+  | { signal: string; filesRemoved?: number; loader?: string }
   | { outcome: "changed" | "undeliverable" | "failed" | "lost" };
 
 /** What a take answers: the values once, or why there are none to give. */

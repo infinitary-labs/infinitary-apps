@@ -127,6 +127,10 @@ function workComputer(
     withoutRunFiles?: boolean;
     /** False where the home lists no `secret-run-files`, so it refuses a count. */
     homeReadsRunFiles?: boolean;
+    /** Lists no `secret-loader-message`, as a computer on an older build. */
+    withoutLoader?: boolean;
+    /** False where the home lists no `secret-loader-message`, so it refuses the message. */
+    homeReadsLoader?: boolean;
     /** Each result this computer reports, as it crosses the work route. */
     asked?: unknown[];
     /** Each answer as it crosses the work route, before that computer parses it. */
@@ -141,7 +145,8 @@ function workComputer(
   const listed = CONTRACT_CHANGES.names.filter(
     (name) =>
       (!older || name !== "secret-task-yes-elsewhere") &&
-      (!options.withoutRunFiles || name !== "secret-run-files"),
+      (!options.withoutRunFiles || name !== "secret-run-files") &&
+      (!options.withoutLoader || name !== "secret-loader-message"),
   );
   const uses = usesForComputer(
     { use: (placed, input) => h.settings.elsewhere({ task, computer: placed }, input) },
@@ -167,6 +172,7 @@ function workComputer(
     runsDir: scratchDir("secrets-task-yes-runs-"),
     environment: () => ({ PATH: "/usr/bin:/bin" }),
     ...(options.homeReadsRunFiles === false ? {} : { takesFilesRemoved: () => true }),
+    ...(options.homeReadsLoader === false ? {} : { takesLoaderMessage: () => true }),
   });
 }
 
@@ -494,6 +500,48 @@ describe("Allow for this task on a computer that runs work", () => {
           expect(covered).toMatchObject({ decision: "allow" });
           expect("privateCopy" in covered).toBe(!computerReads);
           expect(await there.inject({ ...run, id: "in-place" })).not.toHaveProperty("privateCopy");
+        },
+      );
+
+  // Intent: SCR-394 - a launch the loader aborts reports the loader's message
+  // for a task on a computer that runs work too, and neither side sends the
+  // other a field its build refuses (`secret-loader-message.md`), over every
+  // pair of builds.
+  for (const computerReads of [true, false])
+    for (const homeReads of [true, false])
+      it(
+        `${computerReads && homeReads ? "carries the loader's message from a run there" : "sends no loader message"} with ${computerReads ? "a current" : "an older"} computer and ${homeReads ? "a current" : "an older"} home`,
+        BUDGET,
+        async () => {
+          const h = home();
+          await h.settings.put(secret("deploy-key", "Deploy key"));
+          const asked: unknown[] = [];
+          const answers: unknown[] = [];
+          const there = workComputer(h, BUILD_MAC, TASK, {
+            withoutLoader: !computerReads,
+            homeReadsLoader: homeReads,
+            asked,
+            answers,
+          });
+          const f = await folder();
+          await writeFile(
+            join(f.cwd, "abort.sh"),
+            'echo "dyld[7]: Library not loaded: @rpath/libvendor.dylib" >&2\nkill -9 $$\n',
+          );
+          const first = await there.inject(f.use("abort", ["/bin/sh", "abort.sh"]));
+          await h.click(SECRETS_WORDS.task);
+          await vi.waitFor(
+            async () => expect(await h.state(first.request)).toBe("unknown"),
+            BUDGET,
+          );
+          const counted = computerReads && homeReads;
+          expect(await there.status(first.request)).toEqual({
+            request: first.request,
+            state: "unknown",
+            ...(counted ? { loader: "dyld[7]: Library not loaded: @rpath/libvendor.dylib" } : {}),
+          });
+          expect(JSON.stringify(asked).includes("loader")).toBe(homeReads);
+          expect(JSON.stringify(answers).includes("loader")).toBe(counted);
         },
       );
 });

@@ -35,7 +35,7 @@ import {
 } from "../paths";
 import type { PanelPlaceResult } from "../personal/personalExtensions";
 import { renderPlaceText } from "../pi/panelTools";
-import { forOlderComputer, withoutRunFiles } from "../secrets/elsewhere";
+import { forOlderComputer, withoutLoaderMessage, withoutRunFiles } from "../secrets/elsewhere";
 import { followCompletions } from "../session/followCompletions";
 import {
   type LimitedRequest,
@@ -71,13 +71,16 @@ const SECRET_USE_CONFIRMATION = contractChange("secret-use-confirmation");
 const SECRET_TASK_YES_ELSEWHERE = contractChange("secret-task-yes-elsewhere");
 /** A receipt's count of removed files, and an in-place pre-check (`secret-run-files.md`). */
 const SECRET_RUN_FILES = contractChange("secret-run-files");
+/** A receipt's loader message (`secret-loader-message.md`). */
+const SECRET_LOADER_MESSAGE = contractChange("secret-loader-message");
 
 /**
  * A task's uses as `machine` reads them: the typed confirmation refusal only
  * where that computer listed `secret-use-confirmation`, `forOlderComputer`'s
  * answer otherwise; and the computer marked `inPlace`, so its runs can be
  * allowed for their task, only where it listed `secret-task-yes-elsewhere`;
- * and where a run's files go only where it listed `secret-run-files`.
+ * and where a run's files go only where it listed `secret-run-files`, and a
+ * loader's message only where it listed `secret-loader-message`.
  */
 export function usesForComputer<T extends Pick<SecretUsesElsewhere, "use">>(
   uses: T,
@@ -87,13 +90,15 @@ export function usesForComputer<T extends Pick<SecretUsesElsewhere, "use">>(
   const inPlace = machines?.listsChange?.(machine, SECRET_TASK_YES_ELSEWHERE) === true;
   const confirmation = machines?.listsChange?.(machine, SECRET_USE_CONFIRMATION) === true;
   const runFiles = machines?.listsChange?.(machine, SECRET_RUN_FILES) === true;
-  if (!inPlace && confirmation && runFiles) return uses;
+  const loader = machines?.listsChange?.(machine, SECRET_LOADER_MESSAGE) === true;
+  if (!inPlace && confirmation && runFiles && loader) return uses;
   return {
     ...uses,
     use: async (computer, input) => {
       const answer = await uses.use(inPlace ? { ...computer, inPlace: true } : computer, input);
       const read = confirmation ? answer : forOlderComputer(answer);
-      return runFiles ? read : withoutRunFiles(read);
+      const files = runFiles ? read : withoutRunFiles(read);
+      return loader ? files : withoutLoaderMessage(files);
     },
   };
 }

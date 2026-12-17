@@ -36,6 +36,8 @@ export type UseReceipt = {
   state: UseState;
   exitCode?: number;
   filesRemoved?: number;
+  /** The system loader's message when it ended the program before it ran (`loaderMessage`); the use stays unknown. */
+  loader?: string;
   reason?: UseRefused["refused"];
 };
 
@@ -147,12 +149,14 @@ export type PreparedUse = {
    * `launched` is called once the last authorization check passed and the effect began,
    * after which a change to the saved decisions no longer stops it.
    */
-  execute: (
-    launched?: () => void,
-  ) => Promise<
+  execute: (launched?: () => void) => Promise<
     | { exitCode: number; filesRemoved?: number }
     | { completed: true }
-    | { state: "invalidated" | "unavailable" | "unknown"; filesRemoved?: number }
+    | {
+        state: "invalidated" | "unavailable" | "unknown";
+        filesRemoved?: number;
+        loader?: string;
+      }
   >;
   /** Dispose snapshots and private output, recording how the use ended; failure makes the outcome unknown. */
   dispose: (ended: UseState) => Promise<void>;
@@ -652,7 +656,9 @@ export class SecretRequests {
           "filesRemoved" in result && result.filesRemoved !== undefined
             ? { filesRemoved: result.filesRemoved }
             : {};
-        if ("state" in result) kept.receipt = { ...kept.receipt, state: result.state, ...removed };
+        const loader = "loader" in result && result.loader ? { loader: result.loader } : {};
+        if ("state" in result)
+          kept.receipt = { ...kept.receipt, state: result.state, ...removed, ...loader };
         else if ("completed" in result)
           kept.receipt = { request: kept.receipt.request, state: "completed" };
         else if (!Number.isInteger(result.exitCode)) throw new Error("Invalid exit status.");

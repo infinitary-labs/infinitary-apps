@@ -83,6 +83,7 @@ export class SecretUsesElsewhere {
             state: found.state,
             ...exitOf(found),
             ...(found.filesRemoved !== undefined ? { filesRemoved: found.filesRemoved } : {}),
+            ...(found.loader ? { loader: found.loader } : {}),
             ...(found.reason ? { reason: found.reason } : {}),
           }
         : null;
@@ -260,6 +261,18 @@ export function withoutRunFiles(answer: PlacedSecretUseAnswer): PlacedSecretUseA
     return { check: { decision: answer.check.decision } };
   if ("receipt" in answer && answer.receipt) {
     const { filesRemoved: _filesRemoved, ...receipt } = answer.receipt;
+    return { ...answer, receipt };
+  }
+  return answer;
+}
+
+/**
+ * The same answer for a computer whose build lists no `secret-loader-message`:
+ * its strict schema has no loader message on a receipt.
+ */
+export function withoutLoaderMessage(answer: PlacedSecretUseAnswer): PlacedSecretUseAnswer {
+  if ("receipt" in answer && answer.receipt?.loader) {
+    const { loader: _loader, ...receipt } = answer.receipt;
     return { ...answer, receipt };
   }
   return answer;

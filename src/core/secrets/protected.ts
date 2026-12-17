@@ -684,8 +684,14 @@ export class ProtectedSecrets implements SecretsBackend {
           const removed =
             launched.filesRemoved !== undefined ? { filesRemoved: launched.filesRemoved } : {};
           if ("signal" in launched) {
+            // A signal leaves the effect unknown, even when the loader's message says why
+            // the program never ran: the program could print that message itself.
             await end("unknown", removed);
-            return { state: "unknown", ...removed };
+            return {
+              state: "unknown",
+              ...removed,
+              ...(launched.loader ? { loader: launched.loader } : {}),
+            };
           }
           recorded = true;
           await ready.journal

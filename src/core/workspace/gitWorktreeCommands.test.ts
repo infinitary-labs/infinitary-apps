@@ -27,6 +27,7 @@ vi.mock("../hostEnv", () => ({
   bundledGit: () => undefined,
   hostEnv: () => ({}),
   gitHelperResetParameters: () => [],
+  gitHttpPathParameters: () => [],
 }));
 vi.mock("../utilityQos", () => ({
   atUtilityQos: (file: string, args: string[]) => ({ file, args }),

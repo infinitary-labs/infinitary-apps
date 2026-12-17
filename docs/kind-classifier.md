@@ -34,7 +34,7 @@ The adapter over one of the user's own subscription models and the native questi
 
 The kinds sit under what the work delivers (`KINDS_BY_DELIVERABLE`, INF-1430 piece 1): `retrieval`, `research`, `plan` and `reproduce` under an answer, `implement`, `fix` and `chore` under a change.
 `classifyShape` passes the deliverable the first mate's `read-only` declaration makes (`deliverableFor`), never the kind it is about to give, and the classifier is offered only that branch's kinds and `unclear`.
-The adapter's instruction stays one byte-stable text that teaches both branches; its user message names the deliverable and the kinds it may answer with, and the parse accepts only those, so a word from the other branch is `classifier-failed:unparsed`, which R8 routes high.
+The adapter's instruction stays one byte-stable text that teaches both branches; its user message names the deliverable and the kinds it may answer with, and the parse accepts only those, so a word from the other branch is `classifier-failed:unparsed`, which R8 routes medium.
 A native model is asked the branch's own question (`KIND_QUESTIONS`), with only that branch's options.
 A crewmate's filed follow-up declares nothing: it is offered every kind, and its kind decides its deliverable.
 
@@ -46,7 +46,7 @@ Listing a disagreement, explaining why records here disagree, or reporting a sav
 An answer that needs a computer the app does not reach, a cause traced across past runs, a behavioral experiment or measurement, a bug reproduction, the web or an outside report, an audit, a recommendation, a design or a change excludes the whole task even when most effort is reading.
 Reading that state now - which job is running or waiting its turn, whether a running job is stuck, what a setting or label says - can be retrieval; finding out why something got slow, failed or restarted across past runs is research.
 The dominant-effort rule applies only after retrieval is excluded.
-“Read-only,” “simple” and “quick” are not shortcuts to this verdict; uncertain boundaries answer `unclear` and request high.
+“Read-only,” “simple” and “quick” are not shortcuts to this verdict; uncertain boundaries answer `unclear` and request medium.
 A retrieval crewmate's brief tells it to answer the question as asked first, saying how sure it is, and to stop at that boundary: a short answer ends with its "Quick answer." line and makes Look deeper the default, and an answer its sources cannot give goes to research with no card (`renderAnswerShapeSection`, INF-4344).
 A goal that asks for something done - a comment or story published, something sent, merged, built or changed, or a merge card shown - is never retrieval, research, plan or reproduce, even when reading comes first or the goal names the state it wants: it delivers a change (`RETRIEVAL_BOUNDARY`, INF-6952); a quick answer that receives one anyway shows no card and hands it back (`QUICK_ANSWER_ACT_WORDS`).
 A reply its sources cannot solve goes the same way: one sentence of what they establish, then a hand-off to the first mate, never another line restating the records (INF-4583).
@@ -78,7 +78,7 @@ Claude's models compete in the same walk as everyone's (the owner's Q3 a); an ac
 
 ## Fail-soft, and what the record says
 
-Every failure wears the same coat - `unclear`, which R8 routes high, exactly as S2 behaved - and every one of them says which failure it was:
+Every failure wears the same coat - `unclear`, which R8 routes medium - and every one of them says which failure it was:
 
 | `kind_source` | what happened |
 |---|---|
@@ -139,7 +139,7 @@ For Pi runs, `--api-key-env` sets the key on the runtime in memory: it never rea
 The numbers it reports, and why each one is there:
 
 - **tier distribution** - what the fleet would actually route at;
-- **abstain rate / failure rate** - how often the classifier declines or breaks, both of which are R8 and therefore high;
+- **abstain rate / failure rate** - how often the classifier declines or breaks, both of which are R8 and therefore medium;
 - **agreement** - exact kind against the hand label;
 - **tier agreement, `under_routed`, `over_routed`** - what a disagreement *costs*.
   The two directions are not symmetric: routing cheap work high wastes quota, while routing expensive work low is the failure the captain would feel.

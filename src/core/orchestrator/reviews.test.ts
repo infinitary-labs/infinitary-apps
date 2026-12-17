@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { alreadyAllowedWords } from "@shared/captainAllowances";
 import { SETTLE_FACT_VALUE_CLASS, SETTLE_FACTS_OPEN } from "@shared/cards";
 import { branchComparePage } from "@shared/forge";
-import { acceptedValidation } from "@shared/liveValidation";
+import { acceptedValidation, emptyValidation } from "@shared/liveValidation";
 import type { WorkShape } from "@shared/routingPolicy";
 import { REVIEW_WORDS } from "@shared/vocabulary";
 import { describe, expect, it, vi } from "vitest";
@@ -1762,6 +1762,176 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
       expect(ops.filter((line) => line.includes("with verdict findings"))).toEqual([]);
       expect(received(builder)).toContain(REVIEW_FIX_RULES);
       expect(received(builder)).toContain("F1 error src/meter.test.ts:12 racy - auto-fix");
+    } finally {
+      repo.dispose();
+    }
+  });
+
+  it("breaks the code loop after 3 unresolved code rounds and notifies the first mate", async () => {
+    const repo = gitRepo();
+    try {
+      const builder = fakeCrewmate();
+      const reviewer = fakeCrewmate();
+      const env = setup(builder, {
+        routedModel: { provider: "openai-codex", id: "gpt-5.5" },
+        crewmates: [reviewer],
+      });
+      const { supervisor, tasks, repos, workspace, specs } = env;
+      const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
+      repos.configure(view.id, { delivery: "direct-pr" });
+      const { taskId } = await supervisor.intake.commission({
+        title: "Fix meter",
+        intent: intentOf("fix the meter"),
+        repoId: view.id,
+        shape: { rigor_ask: "reviewed" },
+      });
+      await tick();
+
+      const commitOn = (content: string, message: string) => {
+        const run = (...args: string[]) =>
+          execFileSync("git", ["-C", repo.dir, ...args], { encoding: "utf8" }).trim();
+        writeFileSync(join(repo.dir, "meter.ts"), content);
+        run("add", "meter.ts");
+        run("commit", "-m", message);
+        return run("rev-parse", "HEAD");
+      };
+      const F1 = {
+        id: "F1",
+        severity: "error" as const,
+        file: "src/meter.ts",
+        line: 10,
+        text: "The meter drops the flush.",
+        action: "auto-fix" as const,
+      };
+
+      const sha1 = commitOn("export const a = 1;\n", "feat: round 1");
+      vi.mocked(workspace.branchHead).mockResolvedValue(sha1);
+      await reportTurn(builder, taskId, "Round 1.");
+      const { taskId: reviewId } = await supervisor.intake.commission({
+        title: "Review",
+        intent: intentOf("fix the meter"),
+        shape: { review_of: taskId },
+      });
+      await tick();
+
+      await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "F1 round 1.", {
+        code: "findings",
+        findings: [F1],
+      });
+      await tick();
+      expect(builder.promptCalls.at(-1)).toContain("Auto-fix findings");
+
+      const sha2 = commitOn("export const a = 2;\n", "fix: round 2");
+      vi.mocked(workspace.branchHead).mockResolvedValue(sha2);
+      await reportTurn(builder, taskId, "Round 2.");
+      await tick();
+      await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "F1 round 2.", {
+        code: "findings",
+        findings: [F1],
+      });
+      await tick();
+      expect(builder.promptCalls.at(-1)).toContain("Auto-fix findings");
+
+      const promptCountBeforeRound3 = builder.promptCalls.length;
+      const sha3 = commitOn("export const a = 3;\n", "fix: round 3");
+      vi.mocked(workspace.branchHead).mockResolvedValue(sha3);
+      await reportTurn(builder, taskId, "Round 3.");
+      await tick();
+      await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "F1 round 3.", {
+        code: "findings",
+        findings: [F1],
+      });
+      await tick();
+
+      expect(builder.promptCalls).toHaveLength(promptCountBeforeRound3);
+      const capWake = env.opWakes.find((entry) => entry.line.includes("Review loop cap reached"));
+      expect(capWake).toBeDefined();
+    } finally {
+      repo.dispose();
+    }
+  });
+
+  it("breaks the proof loop after 2 proof rounds without accepted live validation", async () => {
+    const repo = gitRepo();
+    try {
+      const builder = fakeCrewmate();
+      const reviewer = fakeCrewmate();
+      const env = setup(builder, {
+        routedModel: { provider: "openai-codex", id: "gpt-5.5" },
+        crewmates: [reviewer],
+      });
+      const { supervisor, tasks, repos, workspace, specs } = env;
+      const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
+      repos.configure(view.id, { delivery: "direct-pr" });
+      const { taskId } = await supervisor.intake.commission({
+        title: "Fix meter",
+        intent: intentOf("fix the meter"),
+        repoId: view.id,
+        shape: { rigor_ask: "reviewed" },
+      });
+      await tick();
+
+      const run = (...args: string[]) =>
+        execFileSync("git", ["-C", repo.dir, ...args], { encoding: "utf8" }).trim();
+      writeFileSync(join(repo.dir, "meter.ts"), "export const a = 1;\n");
+      run("add", "meter.ts");
+      run("commit", "-m", "feat: proof round");
+      const sha1 = run("rev-parse", "HEAD");
+      vi.mocked(workspace.branchHead).mockResolvedValue(sha1);
+
+      const validation = {
+        ...emptyValidation(),
+        scenarioRevision: 1,
+        reviews: [
+          {
+            id: "rev-1",
+            head: sha1,
+            scenarioRevision: 1,
+            revision: 1,
+            at: 10,
+            coverage: "missing" as const,
+            coverageReason: "Missing run",
+            omitted: [],
+            effects: [],
+            verdict: "inconclusive" as const,
+            reason: "Proof 1 inconclusive",
+          },
+          {
+            id: "rev-2",
+            head: sha1,
+            scenarioRevision: 1,
+            revision: 2,
+            at: 20,
+            coverage: "missing" as const,
+            coverageReason: "Missing run",
+            omitted: [],
+            effects: [],
+            verdict: "inconclusive" as const,
+            reason: "Proof 2 inconclusive",
+          },
+        ],
+      };
+      seedDelivery(tasks, taskId, { liveValidation: validation });
+      await reportTurn(builder, taskId, "Proof ready.");
+      const { taskId: reviewId } = await supervisor.intake.commission({
+        title: "Review",
+        intent: intentOf("fix the meter"),
+        shape: { review_of: taskId },
+      });
+      await tick();
+
+      const promptCountBefore = builder.promptCalls.length;
+      await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "Code clear.", {
+        code: "clear",
+        findings: [],
+      });
+      await tick();
+
+      expect(builder.promptCalls).toHaveLength(promptCountBefore);
+      const proofCapWake = env.opWakes.find((entry) =>
+        entry.line.includes("Proof loop cap reached"),
+      );
+      expect(proofCapWake).toBeDefined();
     } finally {
       repo.dispose();
     }

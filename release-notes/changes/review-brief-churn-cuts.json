@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "review-brief-churn-cuts",
+      "reason": "Internal reviewer brief and verdict-dispatch changes only; no user-visible UI or app behavior changes."
+    }
+  ]
+}

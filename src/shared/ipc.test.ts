@@ -436,9 +436,9 @@ describe("ipc contract", () => {
       // The save sheet for Secrets history, metadata only, on the window the
       // captain chose it in (docs/secrets.md).
       "inf:secrets:export",
+      "inf:tasks:open-worktree-shell",
       "inf:tasks:save-attachment",
       "inf:tasks:view-attachment",
-      "inf:tasks:open-worktree-shell",
       "inf:update:unsent",
       "inf:voice:mic-access",
       "inf:voice:open-mic-settings",

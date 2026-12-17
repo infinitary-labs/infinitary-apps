@@ -649,7 +649,8 @@ The crew's `check`, and `inject` while the run waits or runs, say so and how to 
 As the program ends, the recipient counts what it left in the private folder: every file but its own output files and the unchanged copies it was given, a link counting as one file (`filesLeft` in `recipient.ts`).
 The receipt carries that number as `filesRemoved`, in `status`, in the journal's line for the end and in the crewmate's message when the use ends, never a name or content; a run that left none, or whose folder could not be read or removed, carries no number.
 A program the recipient started that outlives it may save more after the count, and those files go uncounted.
-When a signal ends the program and its private `stderr` holds the system loader's message (a line starting `dyld:` or `dyld[pid]:` and the indented lines after it, `loaderMessage` in `recipient.ts`), the receipt carries that text as `loader`, in `status` as help words and in the crewmate's message when the use ends. The journal's line for the end keeps it, so a restarted owner answers the same status.
+When a signal ends the program and its private `stderr` holds the system loader's message (a line starting `dyld:` or `dyld[pid]:` and the indented lines after it, `loaderMessage` in `recipient.ts`), the receipt carries that text as `loader`, in `status` as help words and in the crewmate's message when the use ends.
+The journal's line for the end keeps it, so a restarted owner answers the same status.
 The use still ends `unknown`, because a program can print that line itself; nothing else of the program's output crosses, and a message holding a value the run was given is dropped whole.
 On a computer that runs work the message crosses with `ended`, only to a side that lists `secret-loader-message`.
 Settings and Use history do not show the number.

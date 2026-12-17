@@ -9,6 +9,7 @@ import {
   mkdir,
   open,
   readdir,
+  readFile,
   realpath,
   rm,
   stat,
@@ -159,10 +160,14 @@ export function gitBashSearchPath(searchPath: string, gitRoot: string | undefine
 
 /**
  * A file the approval covers, by its real path and digest. `copied` says it
- * runs from a private copy because this user could change it; otherwise
- * nothing this user runs can replace it, and it runs in place.
+ * runs from a private copy because this user could change it; otherwise it
+ * runs in place and is hashed again right before it starts.
  */
-type Bound = { path: string; sha256: string; copied: boolean };
+type Bound = {
+  path: string;
+  sha256: string;
+  copied: boolean;
+};
 
 /** Every fact an approval covers. Reasons and labels are not facts; they are shown beside them. */
 export type RecipientFacts = {
@@ -210,10 +215,12 @@ export function runsFromPrivateCopy(facts: RecipientFacts): boolean {
  * How a launched program ended. `filesRemoved` is how many files it left in
  * the run's private folder, which goes when the use ends: a number only, never
  * a name or content, and absent when it left none or they could not be read.
+ * `loader` is the message the system's loader printed when a signal ended the
+ * program before it could run (`loaderMessage`).
  */
 export type LaunchResult =
   | { exitCode: number; filesRemoved?: number }
-  | { signal: string; filesRemoved?: number }
+  | { signal: string; filesRemoved?: number; loader?: string }
   | "changed"
   | "undeliverable";
 
@@ -309,9 +316,14 @@ export async function prepareRecipient(
   /** Where each bound file runs from, and the digest it must still have there. */
   const runs = new Map<string, { path: string; sha256: string }>();
   const bind = async (slot: string, from: string, mode: number): Promise<Bound> => {
-    // A Windows program needs the libraries beside it, so it runs where it is
-    // and is hashed again right before it starts (docs/secrets.md, "The recipient").
-    if ((windows && windowsProgram(from)) || !(await changeable(from))) {
+    // A Windows program, and a Mac program that loads a library by a path
+    // relative to itself, need the files beside them, so they run where they
+    // are and are hashed again right before they start (docs/secrets.md, "The recipient").
+    if (
+      (windows && windowsProgram(from)) ||
+      !(await changeable(from)) ||
+      (await loadsBesideItself(from))
+    ) {
       const bound = { path: from, sha256: await digestFile(from) };
       runs.set(slot, bound);
       return { ...bound, copied: false };
@@ -469,7 +481,18 @@ export async function prepareRecipient(
             },
           );
           const filesRemoved = await filesLeft(runDir, runs.values()).catch(() => 0);
-          return filesRemoved > 0 ? { ...ended, filesRemoved } : ended;
+          const loader =
+            "signal" in ended
+              ? loaderMessage(
+                  await readFile(join(runDir, "out", "stderr"), "utf8").catch(() => ""),
+                  values,
+                )
+              : undefined;
+          return {
+            ...ended,
+            ...(filesRemoved > 0 ? { filesRemoved } : {}),
+            ...(loader ? { loader } : {}),
+          };
         } finally {
           await stderr.close();
         }
@@ -481,6 +504,90 @@ export async function prepareRecipient(
       await rm(runDir, { recursive: true, force: true });
     },
   };
+}
+
+const RELATIVE_LIBRARY = /^@(?:rpath|executable_path|loader_path)\//;
+const LIBRARY_COMMANDS = new Set([0x0c, 0x20, 0x80000018, 0x8000001f, 0x80000023]);
+/** Load commands are read from the start of a slice, never more than this far. */
+const LOAD_COMMANDS_LIMIT = 1 << 20;
+
+/**
+ * Whether a Mac program names a library by a path relative to itself
+ * (`@rpath/`, `@executable_path/` or `@loader_path/`), so the loader finds it
+ * only beside the program and a copy elsewhere aborts before it starts. Reads
+ * each slice of a universal file; anything that is not a Mach-O file, or whose
+ * load commands cannot be read, answers false.
+ */
+export async function loadsBesideItself(path: string): Promise<boolean> {
+  const handle = await open(path, "r").catch(() => undefined);
+  if (!handle) return false;
+  const read = async (at: number, length: number) => {
+    const buffer = Buffer.alloc(length);
+    const { bytesRead } = await handle.read(buffer, 0, length, at);
+    return buffer.subarray(0, bytesRead);
+  };
+  try {
+    const top = await read(0, 8);
+    if (top.length < 8) return false;
+    const magic = top.readUInt32BE(0);
+    const slices: number[] = [];
+    if (magic === 0xcafebabe || magic === 0xcafebabf) {
+      const wide = magic === 0xcafebabf;
+      const size = wide ? 32 : 20;
+      const table = await read(8, Math.min(top.readUInt32BE(4), 32) * size);
+      for (let at = 0; at + size <= table.length; at += size)
+        slices.push(wide ? Number(table.readBigUInt64BE(at + 8)) : table.readUInt32BE(at + 8));
+    } else slices.push(0);
+    for (const slice of slices) {
+      const header = await read(slice, 32);
+      if (header.length < 24) continue;
+      const wide = header.readUInt32LE(0) === 0xfeedfacf;
+      if (!wide && header.readUInt32LE(0) !== 0xfeedface) continue;
+      const size = Math.min(header.readUInt32LE(20), LOAD_COMMANDS_LIMIT);
+      const commands = await read(slice + (wide ? 32 : 28), size);
+      for (let at = 0; at + 12 <= commands.length; ) {
+        const length = commands.readUInt32LE(at + 4);
+        if (length < 12) break;
+        if (LIBRARY_COMMANDS.has(commands.readUInt32LE(at))) {
+          const from = at + commands.readUInt32LE(at + 8);
+          const end = commands.indexOf(0, from);
+          const name = commands.toString("utf8", from, end < 0 ? at + length : end);
+          if (RELATIVE_LIBRARY.test(name)) return true;
+        }
+        at += length;
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  } finally {
+    await handle.close();
+  }
+}
+
+/** The most of the loader's message a receipt carries. */
+const LOADER_MESSAGE_LIMIT = 1000;
+
+/**
+ * What the system's loader printed when it ended a program before it ran, such
+ * as `dyld[612]: Library not loaded: @rpath/libx.dylib` and its indented
+ * lines, read from the program's private stderr. Only that message crosses:
+ * the rest of the program's output stays private, and a message that holds a
+ * value the run was given is dropped whole rather than shown.
+ */
+export function loaderMessage(stderr: string, values: Record<string, Buffer>): string | undefined {
+  const lines = stderr.split("\n");
+  const first = lines.findIndex((line) => /^dyld(?:\[\d+\])?: /.test(line));
+  if (first < 0) return undefined;
+  const message = [lines[first] ?? ""];
+  for (const line of lines.slice(first + 1)) {
+    if (!/^\s/.test(line)) break;
+    message.push(line);
+  }
+  const text = message.join("\n").slice(0, LOADER_MESSAGE_LIMIT);
+  for (const value of Object.values(values))
+    if (value.length > 0 && text.includes(value.toString("utf8"))) return undefined;
+  return text;
 }
 
 /**

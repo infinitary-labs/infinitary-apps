@@ -597,7 +597,7 @@ export class ProtectedSecrets implements SecretsBackend {
     if (forTask && !covered) this.forTaskRecords.set(request, versions);
 
     let recorded = false;
-    const end = async (state: Ended, removed: { filesRemoved?: number } = {}) => {
+    const end = async (state: Ended, removed: { filesRemoved?: number; loader?: string } = {}) => {
       if (recorded) return;
       recorded = true;
       await ready.journal.append({ kind: "ended", request, state, ...removed }).catch(() => {});
@@ -684,8 +684,11 @@ export class ProtectedSecrets implements SecretsBackend {
           const removed =
             launched.filesRemoved !== undefined ? { filesRemoved: launched.filesRemoved } : {};
           if ("signal" in launched) {
-            await end("unknown", removed);
-            return { state: "unknown", ...removed };
+            // A signal leaves the effect unknown, even when the loader's message says why
+            // the program never ran: the program could print that message itself.
+            const loader = launched.loader ? { loader: launched.loader } : {};
+            await end("unknown", { ...removed, ...loader });
+            return { state: "unknown", ...removed, ...loader };
           }
           recorded = true;
           await ready.journal

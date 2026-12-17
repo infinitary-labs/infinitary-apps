@@ -92,6 +92,12 @@ export const SECRETS_FILES_WORDS = {
     `${files === 1 ? "1 file the run left in its private folder was" : `${files} files the run left in its private folder were`} removed when it ended. To keep files, ${KEEP_FILES}`,
 } as const;
 
+export const SECRETS_LOADER_WORDS = {
+  // i18n-exempt: served to the asking agent, which reads English
+  ended: (message: string) =>
+    `The system's loader ended the program with a signal and printed this, so it may never have started: ${message}`,
+} as const;
+
 export function checkWords(check: UseCheck): string {
   if ("problem" in check) return SECRETS_CHECK_WORDS.problem[check.problem];
   const words = SECRETS_CHECK_WORDS.decision[check.decision];
@@ -102,7 +108,11 @@ export function checkWords(check: UseCheck): string {
 
 /** What a receipt says beside its state; nothing when the state says it all. */
 export function receiptWords(receipt: InjectAnswer | UseReceipt): string | undefined {
-  if (receipt.filesRemoved) return SECRETS_FILES_WORDS.removed(receipt.filesRemoved);
+  const files = receipt.filesRemoved
+    ? SECRETS_FILES_WORDS.removed(receipt.filesRemoved)
+    : undefined;
+  const loader = receipt.loader ? SECRETS_LOADER_WORDS.ended(receipt.loader) : undefined;
+  if (files || loader) return [loader, files].filter(Boolean).join(" ");
   if (!("privateCopy" in receipt) || !receipt.privateCopy) return undefined;
   return receipt.state === "waiting"
     ? `${SECRETS_FILES_WORDS.check} ${SECRETS_FILES_WORDS.waiting}`

@@ -84,6 +84,8 @@ export type JournalEntry =
       state: EndState;
       reconciled?: true;
       filesRemoved?: number;
+      /** The system loader's message when a signal ended the run (docs/secrets.md, "Files a run saves"). */
+      loader?: string;
     }
   /** An app sign-in's uses on one day, counted on one line by a fold (docs/secrets.md, "History"). */
   | CountedEntry;
@@ -480,10 +482,12 @@ export class UseJournal {
     const digests = new Map<string, string>();
     // Read from the lines, not a history item: recovery archives and Settings take an item's closed shape.
     const removed = new Map<string, number>();
+    const loaders = new Map<string, string>();
     for (const { entry } of this.lines) {
       if (entry.kind === "requested") digests.set(entry.request, entry.inputDigest);
       if ((entry.kind === "completed" || entry.kind === "ended") && entry.filesRemoved)
         removed.set(entry.request, entry.filesRemoved);
+      if (entry.kind === "ended" && entry.loader) loaders.set(entry.request, entry.loader);
     }
     return this.liveHistory().map((item) => ({
       intent: item.intent,
@@ -493,6 +497,7 @@ export class UseJournal {
         state: item.state,
         ...(item.exitCode !== undefined ? { exitCode: item.exitCode } : {}),
         ...(removed.has(item.request) ? { filesRemoved: removed.get(item.request) } : {}),
+        ...(loaders.has(item.request) ? { loader: loaders.get(item.request) } : {}),
       },
     }));
   }

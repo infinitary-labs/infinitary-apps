@@ -347,6 +347,50 @@ describe("protected Secrets owner", () => {
     }
   });
 
+  // Intent: SCR-394 - a launch the system's loader aborts reports the loader's
+  // message, not an unexplained unknown, and the use still ends unknown.
+  it("keeps the loader's message when a signal ends the program, and never the rest of its output", async () => {
+    const cwd = project();
+    const abort = [
+      "#!/bin/sh",
+      'echo "key is $STAGING_DEPLOY_TOKEN" >&2',
+      'echo "dyld[612]: Library not loaded: @rpath/libvendor.dylib" >&2',
+      "echo \"  Reason: tried: '/runs/inputs/libvendor.dylib' (no such file)\" >&2",
+      "kill -9 $$",
+    ].join("\n");
+    writeFileSync(join(cwd, "scripts", "abort.sh"), `${abort}\n`);
+    const { dir, custody, backend, requests } = await owner();
+    const receipt = await requests.inject({
+      ...deploy(cwd),
+      argv: ["/bin/sh", "scripts/abort.sh"],
+    });
+    await requests.approve(
+      receipt.request,
+      await approveLocally(backend, requests, receipt.request),
+    );
+    expect(requests.status(receipt.request)).toEqual({
+      request: receipt.request,
+      state: "unknown",
+      loader: [
+        "dyld[612]: Library not loaded: @rpath/libvendor.dylib",
+        "  Reason: tried: '/runs/inputs/libvendor.dylib' (no such file)",
+      ].join("\n"),
+    });
+    expect(leaks(JSON.stringify([requests.receipts(), backend.history()]))).toBe(false);
+
+    // The journal keeps the message: a restarted owner answers the same status and
+    // still treats the earlier intent as settled (INFI-25's review of SCR-394).
+    const restarted = await open({ dir, custody, initialize: false });
+    const again = new SecretRequests(restarted);
+    expect(again.status(receipt.request)).toEqual(requests.status(receipt.request));
+    expect(
+      await again.inject({ ...deploy(cwd), argv: ["/bin/sh", "scripts/abort.sh"] }),
+    ).toMatchObject({ request: receipt.request, state: "unknown", loader: expect.any(String) });
+    const journal = readFileSync(join(dir, "history.jsonl"), "utf8");
+    expect(journal).toContain("Library not loaded");
+    expect(leaks(journal) || journal.includes("key is")).toBe(false);
+  });
+
   /** A tool the crewmate installed on the search path: a script this user can change. */
   async function toolOwner() {
     const tools = realpathSync(scratchDir("secrets-tools-"));

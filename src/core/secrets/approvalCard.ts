@@ -116,8 +116,6 @@ function shellWord(arg: string): string {
 }
 
 /** A path a Windows computer bound: a drive letter then a separator, or a share's `\\server\`. */
-const WINDOWS_PATH = /^(?:[A-Za-z]:[\\/]|\\\\)/;
-
 /** How many of a fingerprint's characters a person reads; the whole one binds the run. */
 const FINGERPRINT_SHOWN = 12;
 
@@ -134,14 +132,10 @@ export function checkedFacts(
 ): { name: string; value: string }[] {
   const words = SECRET_CHECKED_WORDS;
   const print = (sha256: string) => `${words.fingerprint} ${sha256.slice(0, FINGERPRINT_SHOWN)}`;
-  // A Windows path (a drive letter) names a program that runs in place
-  // whether or not the person could change it, wherever the card is read.
+  // Every non-copied program runs from its original path and is checked again
+  // immediately before launch, including programs with libraries beside them.
   const placement = (file: { path: string; copied: boolean }) =>
-    file.copied
-      ? words.copied
-      : WINDOWS_PATH.test(file.path)
-        ? words.inPlaceWindows
-        : words.inPlace;
+    file.copied ? words.copied : words.inPlace;
   const bound = (file: { path: string; sha256: string; copied: boolean }) =>
     `${file.path} · ${placement(file)} · ${print(file.sha256)}`;
   return [

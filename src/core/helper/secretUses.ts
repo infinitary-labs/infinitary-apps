@@ -56,6 +56,8 @@ export type SecretUsesThereOptions = {
   log?: (line: string) => void;
   /** Whether the home reads an end's count of removed files (`secret-run-files`); an older one refuses the field. */
   takesFilesRemoved?: () => boolean;
+  /** Whether the home reads a loader message on an end (`secret-loader-message`); an older one refuses the field. */
+  takesLoaderMessage?: () => boolean;
   /**
    * Where this task's receipts are kept on this computer's disk, never a
    * value (`PlacedTasks.secretReceipts`), so they outlive a restart here.
@@ -374,6 +376,10 @@ export class SecretUsesThere implements SecretsCommand {
         ended = result === "changed" || result === "undeliverable" ? { outcome: result } : result;
         if ("filesRemoved" in ended && !this.options.takesFilesRemoved?.()) {
           const { filesRemoved: _filesRemoved, ...older } = ended;
+          ended = older;
+        }
+        if ("loader" in ended && !this.options.takesLoaderMessage?.()) {
+          const { loader: _loader, ...older } = ended;
           ended = older;
         }
       } catch {

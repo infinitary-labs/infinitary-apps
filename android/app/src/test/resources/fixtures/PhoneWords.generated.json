@@ -2777,6 +2777,7 @@
   {"said":{"m":"panelChangeUpdateCheck"},"words":"Check for updates"},
   {"said":{"m":"panelChangeUsageUnit"},"words":"How usage is counted"},
   {"said":{"m":"panelChangeVoiceModel"},"words":"Voice model"},
+  {"said":{"m":"panelChangeWaitingIndicator"},"words":"Waiting indicator"},
   {"said":{"m":"panelChangeWindowSize"},"words":"Text size"},
   {"said":{"m":"panelChangeWindowWash"},"words":"Window wash"},
   {"said":{"m":"panelCollapse","a":{"title":"‹title›"}},"words":"Collapse ‹title›"},

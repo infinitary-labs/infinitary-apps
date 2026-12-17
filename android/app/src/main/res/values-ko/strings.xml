@@ -3343,6 +3343,7 @@
     <string name="panelChangeUpdateCheck">업데이트 확인</string>
     <string name="panelChangeUsageUnit">사용량 단위</string>
     <string name="panelChangeVoiceModel">음성 모델</string>
+    <string name="panelChangeWaitingIndicator">대기 표시기</string>
     <string name="panelChangeWindowSize">글자 크기</string>
     <string name="panelChangeWindowWash">창 색조</string>
     <string name="panelCollapse">%1$s 접기</string>

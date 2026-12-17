@@ -3343,6 +3343,7 @@
     <string name="panelChangeUpdateCheck">Kiểm tra bản cập nhật</string>
     <string name="panelChangeUsageUnit">Cách tính mức sử dụng</string>
     <string name="panelChangeVoiceModel">Mô hình giọng nói</string>
+    <string name="panelChangeWaitingIndicator">Chỉ báo chờ</string>
     <string name="panelChangeWindowSize">Cỡ chữ</string>
     <string name="panelChangeWindowWash">Lớp phủ cửa sổ</string>
     <string name="panelCollapse">Thu gọn %1$s</string>

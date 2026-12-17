@@ -2986,6 +2986,7 @@
 "panelChangeUpdateCheck" = "Verificar atualizações";
 "panelChangeUsageUnit" = "Como o uso é contado";
 "panelChangeVoiceModel" = "Modelo de voz";
+"panelChangeWaitingIndicator" = "Indicador de pendências";
 "panelChangeWindowSize" = "Tamanho do texto";
 "panelChangeWindowWash" = "Véu da janela";
 "panelCollapse" = "Recolher %1$@";

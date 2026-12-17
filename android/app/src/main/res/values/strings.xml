@@ -3461,6 +3461,7 @@
     <string name="panelChangeUpdateCheck">Check for updates</string>
     <string name="panelChangeUsageUnit">How usage is counted</string>
     <string name="panelChangeVoiceModel">Voice model</string>
+    <string name="panelChangeWaitingIndicator">Waiting indicator</string>
     <string name="panelChangeWindowSize">Text size</string>
     <string name="panelChangeWindowWash">Window wash</string>
     <string name="panelCollapse">Collapse %1$s</string>

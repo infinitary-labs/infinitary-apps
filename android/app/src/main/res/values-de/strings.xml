@@ -3461,6 +3461,7 @@
     <string name="panelChangeUpdateCheck">Nach Updates suchen</string>
     <string name="panelChangeUsageUnit">Wie die Nutzung gezählt wird</string>
     <string name="panelChangeVoiceModel">Sprachmodell</string>
+    <string name="panelChangeWaitingIndicator">Warteanzeige</string>
     <string name="panelChangeWindowSize">Textgröße</string>
     <string name="panelChangeWindowWash">Fenstertönung</string>
     <string name="panelCollapse">%1$s einklappen</string>

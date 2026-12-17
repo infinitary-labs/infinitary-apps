@@ -3579,6 +3579,7 @@
     <string name="panelChangeUpdateCheck">Verificar atualizações</string>
     <string name="panelChangeUsageUnit">Como o uso é contado</string>
     <string name="panelChangeVoiceModel">Modelo de voz</string>
+    <string name="panelChangeWaitingIndicator">Indicador de pendências</string>
     <string name="panelChangeWindowSize">Tamanho do texto</string>
     <string name="panelChangeWindowWash">Véu da janela</string>
     <string name="panelCollapse">Recolher %1$s</string>

@@ -3579,6 +3579,7 @@
     <string name="panelChangeUpdateCheck">Rechercher des mises à jour</string>
     <string name="panelChangeUsageUnit">L’unité d’utilisation</string>
     <string name="panelChangeVoiceModel">Modèle vocal</string>
+    <string name="panelChangeWaitingIndicator">Indicateur d’attente</string>
     <string name="panelChangeWindowSize">Taille du texte</string>
     <string name="panelChangeWindowWash">Voile de la fenêtre</string>
     <string name="panelCollapse">Replier %1$s</string>

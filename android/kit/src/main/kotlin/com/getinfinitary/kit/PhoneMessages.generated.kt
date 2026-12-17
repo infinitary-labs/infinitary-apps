@@ -3109,6 +3109,7 @@ object PhoneMessages {
     fun `panelChangeUpdateCheck`(): String = PhoneWords.format("panelChangeUpdateCheck", listOf())
     fun `panelChangeUsageUnit`(): String = PhoneWords.format("panelChangeUsageUnit", listOf())
     fun `panelChangeVoiceModel`(): String = PhoneWords.format("panelChangeVoiceModel", listOf())
+    fun `panelChangeWaitingIndicator`(): String = PhoneWords.format("panelChangeWaitingIndicator", listOf())
     fun `panelChangeWindowSize`(): String = PhoneWords.format("panelChangeWindowSize", listOf())
     fun `panelChangeWindowWash`(): String = PhoneWords.format("panelChangeWindowWash", listOf())
     fun `panelCollapse`(`title`: String): String = PhoneWords.format("panelCollapse", listOf(`title`))

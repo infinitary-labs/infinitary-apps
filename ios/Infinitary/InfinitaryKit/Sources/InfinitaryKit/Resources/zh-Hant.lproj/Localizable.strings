@@ -2986,6 +2986,7 @@
 "panelChangeUpdateCheck" = "檢查更新";
 "panelChangeUsageUnit" = "用量的計量方式";
 "panelChangeVoiceModel" = "語音模型";
+"panelChangeWaitingIndicator" = "待處理事項指示器";
 "panelChangeWindowSize" = "文字大小";
 "panelChangeWindowWash" = "視窗底色";
 "panelCollapse" = "收合 %1$@";

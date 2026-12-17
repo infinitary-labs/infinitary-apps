@@ -3343,6 +3343,7 @@
     <string name="panelChangeUpdateCheck">檢查更新</string>
     <string name="panelChangeUsageUnit">用量的計量方式</string>
     <string name="panelChangeVoiceModel">語音模型</string>
+    <string name="panelChangeWaitingIndicator">待處理事項指示器</string>
     <string name="panelChangeWindowSize">文字大小</string>
     <string name="panelChangeWindowWash">視窗底色</string>
     <string name="panelCollapse">收合 %1$s</string>

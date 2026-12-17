@@ -3697,6 +3697,7 @@
     <string name="panelChangeUpdateCheck">Проверить наличие обновлений</string>
     <string name="panelChangeUsageUnit">Как считается использование</string>
     <string name="panelChangeVoiceModel">Голосовая модель</string>
+    <string name="panelChangeWaitingIndicator">Индикатор ожидания</string>
     <string name="panelChangeWindowSize">Размер текста</string>
     <string name="panelChangeWindowWash">Тонировка окна</string>
     <string name="panelCollapse">Свернуть панель %1$s</string>

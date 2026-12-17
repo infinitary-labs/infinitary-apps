@@ -3109,6 +3109,7 @@ public enum PhoneMessages {
     public static func `panelChangeUpdateCheck`() -> String { PhoneWords.format("panelChangeUpdateCheck", []) }
     public static func `panelChangeUsageUnit`() -> String { PhoneWords.format("panelChangeUsageUnit", []) }
     public static func `panelChangeVoiceModel`() -> String { PhoneWords.format("panelChangeVoiceModel", []) }
+    public static func `panelChangeWaitingIndicator`() -> String { PhoneWords.format("panelChangeWaitingIndicator", []) }
     public static func `panelChangeWindowSize`() -> String { PhoneWords.format("panelChangeWindowSize", []) }
     public static func `panelChangeWindowWash`() -> String { PhoneWords.format("panelChangeWindowWash", []) }
     public static func `panelCollapse`(`title`: String) -> String { PhoneWords.format("panelCollapse", [`title`]) }
@@ -11120,6 +11121,7 @@ extension PhoneWords {
         "panelChangeUpdateCheck": [],
         "panelChangeUsageUnit": [],
         "panelChangeVoiceModel": [],
+        "panelChangeWaitingIndicator": [],
         "panelChangeWindowSize": [],
         "panelChangeWindowWash": [],
         "panelCollapse": ["title"],

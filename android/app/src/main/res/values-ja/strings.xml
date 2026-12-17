@@ -3343,6 +3343,7 @@
     <string name="panelChangeUpdateCheck">アップデートを確認</string>
     <string name="panelChangeUsageUnit">使用量の単位</string>
     <string name="panelChangeVoiceModel">音声モデル</string>
+    <string name="panelChangeWaitingIndicator">待機中の項目の表示</string>
     <string name="panelChangeWindowSize">文字サイズ</string>
     <string name="panelChangeWindowWash">ウインドウの色合い</string>
     <string name="panelCollapse">%1$s を折りたたむ</string>

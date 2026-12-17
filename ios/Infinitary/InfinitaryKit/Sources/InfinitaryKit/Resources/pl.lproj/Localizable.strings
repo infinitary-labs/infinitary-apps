@@ -2986,6 +2986,7 @@
 "panelChangeUpdateCheck" = "Sprawdź aktualizacje";
 "panelChangeUsageUnit" = "Jak liczone jest użycie";
 "panelChangeVoiceModel" = "Model głosu";
+"panelChangeWaitingIndicator" = "Wskaźnik oczekujących kart";
 "panelChangeWindowSize" = "Rozmiar tekstu";
 "panelChangeWindowWash" = "Zabarwienie okna";
 "panelCollapse" = "Zwiń panel %1$@";

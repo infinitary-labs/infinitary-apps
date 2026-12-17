@@ -2986,6 +2986,7 @@
 "panelChangeUpdateCheck" = "Rechercher des mises à jour";
 "panelChangeUsageUnit" = "L’unité d’utilisation";
 "panelChangeVoiceModel" = "Modèle vocal";
+"panelChangeWaitingIndicator" = "Indicateur d’attente";
 "panelChangeWindowSize" = "Taille du texte";
 "panelChangeWindowWash" = "Voile de la fenêtre";
 "panelCollapse" = "Replier %1$@";

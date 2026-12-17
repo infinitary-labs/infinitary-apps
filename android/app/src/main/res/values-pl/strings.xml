@@ -3697,6 +3697,7 @@
     <string name="panelChangeUpdateCheck">Sprawdź aktualizacje</string>
     <string name="panelChangeUsageUnit">Jak liczone jest użycie</string>
     <string name="panelChangeVoiceModel">Model głosu</string>
+    <string name="panelChangeWaitingIndicator">Wskaźnik oczekujących kart</string>
     <string name="panelChangeWindowSize">Rozmiar tekstu</string>
     <string name="panelChangeWindowWash">Zabarwienie okna</string>
     <string name="panelCollapse">Zwiń panel %1$s</string>

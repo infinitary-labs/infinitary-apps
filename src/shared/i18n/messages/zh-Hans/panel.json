@@ -75,6 +75,7 @@
   "panelChangeUpdateCheck": "检查更新",
   "panelChangeUsageUnit": "用量的计量方式",
   "panelChangeVoiceModel": "语音模型",
+  "panelChangeWaitingIndicator": "待处理事项指示器",
   "panelChangeWindowSize": "文字大小",
   "panelChangeWindowWash": "窗口底色",
   "panelCollapse": "收起 {title}",

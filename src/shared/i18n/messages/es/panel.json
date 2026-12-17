@@ -75,6 +75,7 @@
   "panelChangeUpdateCheck": "Buscar actualizaciones",
   "panelChangeUsageUnit": "Cómo se cuenta el uso",
   "panelChangeVoiceModel": "Modelo de voz",
+  "panelChangeWaitingIndicator": "Indicador de pendientes",
   "panelChangeWindowSize": "Tamaño del texto",
   "panelChangeWindowWash": "Velo de la ventana",
   "panelCollapse": "Contraer {title}",

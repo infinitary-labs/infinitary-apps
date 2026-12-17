@@ -75,6 +75,7 @@
   "panelChangeUpdateCheck": "업데이트 확인",
   "panelChangeUsageUnit": "사용량 단위",
   "panelChangeVoiceModel": "음성 모델",
+  "panelChangeWaitingIndicator": "대기 표시기",
   "panelChangeWindowSize": "글자 크기",
   "panelChangeWindowWash": "창 색조",
   "panelCollapse": "{title} 접기",

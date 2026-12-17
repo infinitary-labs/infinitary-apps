@@ -98630,6 +98630,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Voice model`;
   }
+  function panelChangeWaitingIndicator() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مؤشر الانتظار`;
+      case "de":
+        return `Warteanzeige`;
+      case "es":
+        return `Indicador de pendientes`;
+      case "fr":
+        return `Indicateur d’attente`;
+      case "ja":
+        return `待機中の項目の表示`;
+      case "ko":
+        return `대기 표시기`;
+      case "pl":
+        return `Wskaźnik oczekujących kart`;
+      case "pt-BR":
+        return `Indicador de pendências`;
+      case "ru":
+        return `Индикатор ожидания`;
+      case "vi":
+        return `Chỉ báo chờ`;
+      case "zh-Hans":
+        return `待处理事项指示器`;
+      case "zh-Hant":
+        return `待處理事項指示器`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ îñðîçáţöŕ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting indicator‬`;
+    }
+    return `Waiting indicator`;
+  }
   function panelChangeWindowSize() {
     switch (currentLanguage()) {
       case "ar":
@@ -248492,6 +248525,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeUpdateCheck,
     panelChangeUsageUnit,
     panelChangeVoiceModel,
+    panelChangeWaitingIndicator,
     panelChangeWindowSize,
     panelChangeWindowWash,
     panelCollapse,
@@ -255144,6 +255178,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeUpdateCheck": [],
     "panelChangeUsageUnit": [],
     "panelChangeVoiceModel": [],
+    "panelChangeWaitingIndicator": [],
     "panelChangeWindowSize": [],
     "panelChangeWindowWash": [],
     "panelCollapse": ["title"],

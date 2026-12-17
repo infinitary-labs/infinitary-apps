@@ -3933,6 +3933,7 @@
     <string name="panelChangeUpdateCheck">التحقق من التحديثات</string>
     <string name="panelChangeUsageUnit">طريقة احتساب الاستخدام</string>
     <string name="panelChangeVoiceModel">نموذج الصوت</string>
+    <string name="panelChangeWaitingIndicator">مؤشر الانتظار</string>
     <string name="panelChangeWindowSize">حجم النص</string>
     <string name="panelChangeWindowWash">تلوين النافذة</string>
     <string name="panelCollapse">طي %1$s</string>

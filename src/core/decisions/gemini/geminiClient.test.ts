@@ -76,7 +76,7 @@ describe("GeminiDecisionModel", () => {
     expect(call?.url).not.toContain(KEY);
     const body = JSON.parse(new TextDecoder().decode(call?.init.body));
     expect(body).toEqual({
-      model: "gemini-decision-1",
+      model: "gemini-decision-2",
       input: JSON.stringify({ title: "Fix the flaky auth test" }),
       questions: {
         kind: {
@@ -95,12 +95,12 @@ describe("GeminiDecisionModel", () => {
     expect(run.answers.kind).toMatchObject({
       value: "fix",
       outcome: "answered",
-      source: "gemini/gemini-decision-1",
+      source: "gemini/gemini-decision-2",
       detail: "p=0.90",
     });
     expect(run.usage).toEqual([
       {
-        model: { provider: "google", id: "gemini-decision-1" },
+        model: { provider: "google", id: "gemini-decision-2" },
         usage: {
           input: 2_000_000,
           // 2,000,000 tokens at $0.10 per million

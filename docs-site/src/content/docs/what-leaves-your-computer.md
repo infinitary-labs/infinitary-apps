@@ -59,10 +59,10 @@ See [Integrations](/integrations/).
 
 ## Decision models you turn on
 
-Settings → **Intelligence** → **Models** → **Decisions** can let a model you turn on yourself answer Infinitary's decision questions, such as Jev from TypeSafe or Gemini Decision 1 from Google.
+Settings → **Intelligence** → **Models** → **Decisions** can let a model you turn on yourself answer Infinitary's decision questions, such as Jev from TypeSafe or Gemini Decision 2 from Google.
 Each is off until you paste your own key and accept its approval screen.
 A question can include task details, your replies, nearby conversation and code.
-It goes from your computer to the maker's service with your key: Jev to TypeSafe, and Gemini Decision 1 to Google's Gemini API at `generativelanguage.googleapis.com`.
+It goes from your computer to the maker's service with your key: Jev to TypeSafe, and Gemini Decision 2 to Google's Gemini API at `generativelanguage.googleapis.com`.
 The key stays on your computer in [Secrets](/secrets/), and neither your first mate nor your crew gets it.
 Infinitary sends it only to that model's service, with each question, without asking you: turning the model on with your key was your consent.
 On a Google AI Studio free-tier key, Google may use what is sent to improve its products, and people may read it.

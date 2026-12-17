@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "gemini-decision-version-list",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Choose which Gemini Decision version answers",
+      "body": "In Decisions, the model menu now lists each Gemini Decision version Google offers, so you can pick Gemini Decision 1 or Gemini Decision 2. Gemini Decision 2 stays the default, and the key you gave Gemini works for both.",
+      "noPicture": "Only extra items appear in an existing menu; no view is laid out differently.",
+      "noDocsSite": "The docs site page names Gemini Decision 2 as an example of a model you can turn on and stays true with a version list.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

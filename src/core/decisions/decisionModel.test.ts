@@ -314,6 +314,48 @@ describe("DecisionModels", () => {
     expect(JSON.stringify(service.view())).not.toContain(STORED_KEY);
   });
 
+  // Intent: the captain asked that Gemini's version be chosen from a list: the
+  // service builds the model for the version the pick names, and a new pick
+  // replaces the one it cached.
+  it("builds the Gemini model for the version the pick names", async () => {
+    let settings: DecisionsSettings = {
+      version: 1,
+      answerer: { kind: "native", id: "gemini", version: "gemini-decision-1" },
+      egress: { gemini: { enabled: true, consentedVersion: DECISION_APPROVAL_VERSION } },
+    };
+    const built: string[] = [];
+    const service = new DecisionModels({
+      settings: {
+        ...settingsPort(settings),
+        getDecisions: () => settings,
+      },
+      adapted: answering("adapted", false, "unclear"),
+      createNative: (row) => {
+        built.push(row.model);
+        return answering("gemini", true, "right");
+      },
+      ...KEY_PORT,
+    });
+    const ask = () =>
+      service.decide(
+        { purpose: "test", use: "kind" },
+        { facts: {} },
+        { q: QUESTION },
+        new AbortController().signal,
+      );
+    await ask();
+    await ask();
+    settings = { ...settings, answerer: { kind: "native", id: "gemini" } };
+    await ask();
+    expect(built).toEqual(["gemini-decision-1", "gemini-decision-2"]);
+    // The home names the versions a view may offer, so a view never offers
+    // one a home would refuse.
+    expect(service.view().natives.find((native) => native.id === "gemini")?.versions).toEqual([
+      "gemini-decision-1",
+      "gemini-decision-2",
+    ]);
+  });
+
   // Intent: #683 - the row's last answer says which use asked and what each of
   // its questions came to, so the reader check's second reading is never
   // hidden behind its first.
@@ -893,7 +935,7 @@ describe("the uses' switches", () => {
       consented: false,
     });
     expect(service.view().natives.find((native) => native.id === "gemini")?.name).toBe(
-      "Gemini Decision 1",
+      "Gemini Decision 2",
     );
   });
 

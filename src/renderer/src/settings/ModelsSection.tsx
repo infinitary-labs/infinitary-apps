@@ -1,10 +1,10 @@
 import type { CrewSpeed } from "@shared/crewSpeed";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "@shared/decisions";
 import {
-  DECISION_MODEL_CATALOG,
   decisionProviderName,
   decisionProviderPick,
   decisionProvidersOf,
+  nativeAnswererRow,
 } from "@shared/decisions";
 import type { DecisionUseRequest } from "@shared/decisionUses";
 import * as m from "@shared/i18n/messages.generated";
@@ -316,8 +316,7 @@ function decisionsSummary(
   if (!decisions) return "";
   const answerer = decisions.settings.answerer;
   if (answerer.kind === "native") {
-    const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === answerer.id);
-    return m.settingsModelsSummaryDecisions({ model: row?.name ?? answerer.id });
+    return m.settingsModelsSummaryDecisions({ model: nativeAnswererRow(answerer).name });
   }
   const pick = decisionProviderPick(answerer);
   if (pick)

@@ -23,7 +23,7 @@ import {
 } from "../decisionModel";
 
 /**
- * Google's Gemini Decision 1, natively. The Decisions API takes one text
+ * Google's Gemini Decision 2, natively. The Decisions API takes one text
  * `input` and a map of typed questions, and answers each choice with its
  * option, a probability per option and a confidence. It is not a Pi provider:
  * Pi 1.8.0 has no Google decisions call, so the request and the reply are

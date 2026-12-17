@@ -15,7 +15,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
-    "5207ca13856898d0"
+    "580051056e7cccbf"
   "#a-call-with-your-first-mate":
     "a693b8f522b860cf"
   "#your-companys-usage-reporting":
@@ -94,10 +94,10 @@ Codex나 Claude로 하는 검색은 내 요금제를 통해 OpenAI나 Anthropic�
 
 ## 직접 켜는 결정 모델 {#decision-models-you-turn-on}
 
-설정 → **지능** → **모델** → **결정**에서, 직접 켠 모델이 Infinitary의 결정 질문에 답하게 할 수 있어요. TypeSafe의 Jev나 Google의 Gemini Decision 1 같은 모델이에요.
+설정 → **지능** → **모델** → **결정**에서, 직접 켠 모델이 Infinitary의 결정 질문에 답하게 할 수 있어요. TypeSafe의 Jev나 Google의 Gemini Decision 2 같은 모델이에요.
 어느 것이든 자신의 키를 붙여 넣고 승인 화면을 수락하기 전까지는 꺼져 있어요.
 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요.
-질문은 선장님의 키와 함께 컴퓨터에서 만든 곳의 서비스로 가요. Jev는 TypeSafe로, Gemini Decision 1은 `generativelanguage.googleapis.com`의 Google Gemini API로 가요.
+질문은 선장님의 키와 함께 컴퓨터에서 만든 곳의 서비스로 가요. Jev는 TypeSafe로, Gemini Decision 2은 `generativelanguage.googleapis.com`의 Google Gemini API로 가요.
 키는 컴퓨터의 [비밀 정보](/ko/secrets/)에 남고, 일등항해사도 선원들도 키를 받지 못해요.
 Infinitary는 질문할 때마다 묻지 않고 그 모델의 서비스로만 키를 보내요. 키를 넣고 모델을 켠 것이 선장님의 동의이기 때문이에요.
 Google AI Studio 무료 등급 키라면 Google이 보낸 내용을 제품 개선에 쓸 수 있고, 사람이 읽을 수도 있어요.

@@ -524,7 +524,7 @@ export function hermeticEnv(input: {
     // Every made-up sign-in's turns and allowance reads go to a port nothing
     // listens on (9, discard), never to the provider (`closedProviders.ts`).
     ...CLOSED_PROVIDERS_ENV,
-    // A decision asked of Gemini Decision 1 goes there too, never to Google
+    // A decision asked of Gemini Decision 2 goes there too, never to Google
     // with a made-up key; a spec that serves it names its own stub in `env`.
     INFINITARY_GEMINI_DECISIONS_URL: "http://127.0.0.1:9/gemini-decisions",
     // So does a decision asked of OpenCode Go's decision models.

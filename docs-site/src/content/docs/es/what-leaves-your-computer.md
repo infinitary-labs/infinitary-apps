@@ -15,7 +15,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
-    "5207ca13856898d0"
+    "580051056e7cccbf"
   "#a-call-with-your-first-mate":
     "a693b8f522b860cf"
   "#your-companys-usage-reporting":
@@ -94,10 +94,10 @@ Consulta [Integraciones](/es/integrations/).
 
 ## Los modelos de decisión que activas {#decision-models-you-turn-on}
 
-En Configuración → **Inteligencia** → **Modelos** → **Decisiones**, un modelo que activas tú mismo puede responder las preguntas de decisión de Infinitary, como Jev de TypeSafe o Gemini Decision 1 de Google.
+En Configuración → **Inteligencia** → **Modelos** → **Decisiones**, un modelo que activas tú mismo puede responder las preguntas de decisión de Infinitary, como Jev de TypeSafe o Gemini Decision 2 de Google.
 Cada uno está desactivado hasta que pegas tu propia clave y aceptas su pantalla de aprobación.
 Una pregunta puede incluir detalles de tareas, tus respuestas, la conversación cercana y código.
-Va de tu computadora al servicio del fabricante con tu clave: Jev a TypeSafe y Gemini Decision 1 a la API de Gemini de Google, en `generativelanguage.googleapis.com`.
+Va de tu computadora al servicio del fabricante con tu clave: Jev a TypeSafe y Gemini Decision 2 a la API de Gemini de Google, en `generativelanguage.googleapis.com`.
 La clave se queda en tu computadora, en [Secretos](/es/secrets/), y ni tu primer oficial ni tu tripulación la reciben.
 Infinitary la envía solo al servicio de ese modelo, con cada pregunta y sin preguntarte: activar el modelo con tu clave fue tu consentimiento.
 Con una clave de Google AI Studio del nivel gratuito, Google puede usar lo que se envía para mejorar sus productos, y personas pueden leerlo.

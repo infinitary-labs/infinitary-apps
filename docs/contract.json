@@ -67851,6 +67851,9 @@
                           "jev",
                           "gemini"
                         ]
+                      },
+                      "version": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -68322,6 +68325,12 @@
                       "type": "null"
                     }
                   ]
+                },
+                "versions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
@@ -68398,6 +68407,9 @@
                           "jev",
                           "gemini"
                         ]
+                      },
+                      "version": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -68536,6 +68548,9 @@
                           "jev",
                           "gemini"
                         ]
+                      },
+                      "version": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -69007,6 +69022,12 @@
                       "type": "null"
                     }
                   ]
+                },
+                "versions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
@@ -69101,6 +69122,9 @@
                           "jev",
                           "gemini"
                         ]
+                      },
+                      "version": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -69572,6 +69596,12 @@
                       "type": "null"
                     }
                   ]
+                },
+                "versions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
@@ -69662,6 +69692,9 @@
                           "jev",
                           "gemini"
                         ]
+                      },
+                      "version": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -70133,6 +70166,12 @@
                       "type": "null"
                     }
                   ]
+                },
+                "versions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
@@ -70243,6 +70282,9 @@
                           "jev",
                           "gemini"
                         ]
+                      },
+                      "version": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -70714,6 +70756,12 @@
                       "type": "null"
                     }
                   ]
+                },
+                "versions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [

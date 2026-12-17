@@ -8,6 +8,7 @@ import {
   type DecisionsView,
   decisionsViewBeforeChecks,
   decisionsViewBeforeGemini,
+  decisionsViewBeforeGeminiVersion,
   decisionsViewBeforeLastUse,
   decisionsViewBeforeProviders,
 } from "@shared/decisions";
@@ -756,6 +757,8 @@ export const DECISION_PROVIDERS = contractChange("decision-providers");
 export const DECISION_CHECKS = contractChange("decision-checks");
 /** A Gemini decision model beside Jev (`gemini-decision-model.md`). */
 export const DECISION_GEMINI = contractChange("gemini-decision-model");
+/** A native pick that names the Gemini version answering (`gemini-decision-version.md`). */
+export const DECISION_GEMINI_VERSION = contractChange("gemini-decision-version");
 /** A last answer that names its use and every answer of its call (`decision-last-use.md`). */
 export const DECISION_LAST_USE = contractChange("decision-last-use");
 /** The answers that carry the Decisions view, which an older view reads strictly. */
@@ -777,9 +780,12 @@ export function decisionsFor(
   const gemini = listsChange(changes, DECISION_GEMINI)
     ? (value as DecisionsView)
     : decisionsViewBeforeGemini(value as DecisionsView);
-  const known = listsChange(changes, DECISION_LAST_USE)
+  const versioned = listsChange(changes, DECISION_GEMINI_VERSION)
     ? gemini
-    : decisionsViewBeforeLastUse(gemini);
+    : decisionsViewBeforeGeminiVersion(gemini);
+  const known = listsChange(changes, DECISION_LAST_USE)
+    ? versioned
+    : decisionsViewBeforeLastUse(versioned);
   if (listsChange(changes, DECISION_CHECKS)) return known;
   const checked = decisionsViewBeforeChecks(known);
   return listsChange(changes, DECISION_PROVIDERS) ? checked : decisionsViewBeforeProviders(checked);

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "gemini-decision-2",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Gemini decisions now use Google's newer Gemini Decision 2",
+      "body": "Decisions now offers Gemini Decision 2 from Google in place of Gemini Decision 1, at the same price. It is more accurate and faster. The key you gave Gemini keeps working.",
+      "noPicture": "Only the model's name and the model Google is asked to run change; no view looks different beyond the name.",
+      "docsSite": [
+        "what-leaves-your-computer"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

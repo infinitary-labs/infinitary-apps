@@ -191,17 +191,27 @@ export const DECISION_MODEL_CATALOG = [
   {
     id: "gemini",
     // i18n-exempt: a model's name
-    name: "Gemini Decision 1",
+    name: "Gemini Decision 2",
     // i18n-exempt: a maker's name
     vendor: "Google",
     endpoint: "https://generativelanguage.googleapis.com/v1beta/decisions",
-    model: "gemini-decision-1",
+    model: "gemini-decision-2",
     abstainBelow: 0.6,
     keysUrl: "https://aistudio.google.com/api-keys",
     /** The billed rate in dollars per million input tokens; a free-tier key is not charged. */
     inputPrice: 0.1,
+    /** The versions Google offers, pinned in code like `model`; `model` is the default. */
+    versions: [
+      // i18n-exempt: a model's name
+      { id: "gemini-decision-1", name: "Gemini Decision 1" },
+      // i18n-exempt: a model's name
+      { id: "gemini-decision-2", name: "Gemini Decision 2" },
+    ],
   },
 ] as const;
+
+/** The Gemini versions a native pick may name. */
+export const GEMINI_DECISION_VERSIONS = DECISION_MODEL_CATALOG[1].versions;
 
 export type DecisionModelCatalogRow = (typeof DECISION_MODEL_CATALOG)[number];
 
@@ -216,10 +226,20 @@ export function offeredDecisionModels(
   return DECISION_MODEL_CATALOG.filter((row) => natives.some((native) => native.id === row.id));
 }
 
-export function decisionModelRow(id: DecisionModelId): DecisionModelCatalogRow {
+export function decisionModelRow(id: DecisionModelId, version?: string): DecisionModelCatalogRow {
   const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === id);
   if (!row) throw new Error(`unknown decision model ${id}`);
-  return row;
+  const named =
+    row.id === "gemini" ? row.versions.find((entry) => entry.id === version) : undefined;
+  // A pick that names a version is served under that version's id and name.
+  return named ? ({ ...row, model: named.id, name: named.name } as DecisionModelCatalogRow) : row;
+}
+
+/** The row a native answerer names, with its Gemini version applied. */
+export function nativeAnswererRow(
+  answerer: Extract<DecisionAnswerer, { kind: "native" }>,
+): DecisionModelCatalogRow {
+  return decisionModelRow(answerer.id, answerer.version);
 }
 
 /**
@@ -248,7 +268,15 @@ export const decisionAnswererSchema = z.discriminatedUnion("kind", [
     kind: z.literal("adapted"),
     offering: z.union([z.literal("auto"), z.string().min(1)]),
   }),
-  z.strictObject({ kind: z.literal("native"), id: decisionModelIdSchema }),
+  z.strictObject({
+    kind: z.literal("native"),
+    id: decisionModelIdSchema,
+    /** Which of the model's versions answers; absent means the catalog's default. Gemini only. */
+    version: z
+      .string()
+      .refine((version) => GEMINI_DECISION_VERSIONS.some((entry) => entry.id === version))
+      .optional(),
+  }),
   z.strictObject({ kind: z.literal("openrouter"), model: z.string().min(1) }),
   z.strictObject({
     kind: z.literal("provider"),
@@ -273,7 +301,7 @@ export function decisionModelDone(value: unknown): string {
   const pick = decisionProviderPick(answerer);
   const name =
     answerer.kind === "native"
-      ? answerer.id
+      ? (answerer.version ?? answerer.id)
       : pick
         ? `${decisionProviderName(pick.provider)} · ${pick.model}`
         : answerer.kind === "adapted" && answerer.offering !== "auto"
@@ -579,6 +607,8 @@ export const decisionsViewSchema = z.strictObject({
       consented: z.boolean(),
       /** The last answer this model gave, for the row's mono line. */
       last: lastAnswerSchema,
+      /** The versions a pick may name (`gemini-decision-version`); absent, only the default. */
+      versions: z.array(z.string()).optional(),
     }),
   ),
 });
@@ -720,4 +750,23 @@ export function decisionAnswererFor(
   return view.providers || provider !== "openrouter"
     ? { kind: "provider", provider, model }
     : { kind: "openrouter", model };
+}
+
+/**
+ * The view as a home before `gemini-decision-version` drew it, for a view that
+ * reads a native pick and row strictly: the pick without the version it
+ * names, and each row without the versions it offers.
+ */
+export function decisionsViewBeforeGeminiVersion(view: DecisionsView): DecisionsView {
+  const { answerer } = view.settings;
+  const versioned = answerer.kind === "native" && answerer.version !== undefined;
+  if (!versioned && view.natives.every((native) => native.versions === undefined)) return view;
+  return {
+    ...view,
+    settings:
+      answerer.kind === "native"
+        ? { ...view.settings, answerer: { kind: "native", id: answerer.id } }
+        : view.settings,
+    natives: view.natives.map(({ versions: _versions, ...native }) => native),
+  };
 }

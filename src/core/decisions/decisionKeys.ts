@@ -61,7 +61,7 @@ export type KeptDecisionKeys = DecisionKeys & {
 };
 
 /**
- * The keys a person gives Jev and Gemini Decision 1 (docs/decision-models.md,
+ * The keys a person gives Jev and Gemini Decision 2 (docs/decision-models.md,
  * "Egress and opt-in"): each kept in Secrets as a hidden entry of the
  * `decision-models` consumer, which the crew's catalog never lists, and spent
  * only through this broker, which sends it to that model's own address alone.

@@ -11,6 +11,7 @@ import { z } from "zod";
 import {
   DECISION_CHECKS,
   DECISION_GEMINI,
+  DECISION_GEMINI_VERSION,
   DECISION_LAST_USE,
   DECISION_PROVIDERS,
   decisionsFor,
@@ -339,4 +340,26 @@ it("answers every view with each last answer in the shape its hello reads", () =
   // 36 native lists (1 + 5 + 5 + 25), 37 provider lists (1 + 1 + 5 + 5 + 25), 6 OpenRouter rows.
   expect(views.length).toBe(36 * 37 * 6);
   expect(answers).toBeGreaterThan(0);
+});
+
+// Intent: the Gemini version is chosen from a list; a view whose hello does not
+// list `gemini-decision-version` reads a native pick strictly and must get it
+// without the version, while a view that lists it gets the version.
+it("answers a view from before gemini-decision-version with the Gemini pick unversioned", () => {
+  const picked: DecisionsView = {
+    settings: {
+      ...DEFAULT_DECISIONS,
+      answerer: { kind: "native", id: "gemini", version: "gemini-decision-1" },
+      egress: { gemini: { enabled: true, consentedVersion: 2 } },
+    },
+    stateVersion: 1,
+    providers: [],
+    natives: [],
+  };
+  const before = [DECISION_PROVIDERS, DECISION_CHECKS, DECISION_GEMINI, DECISION_LAST_USE];
+  const older = decisionsFor("inf:settings:decisions", picked, before) as DecisionsView;
+  expect(older.settings.answerer).toEqual({ kind: "native", id: "gemini" });
+  expect(decisionsFor("inf:settings:decisions", picked, [...before, DECISION_GEMINI_VERSION])).toBe(
+    picked,
+  );
 });

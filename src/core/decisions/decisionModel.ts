@@ -20,6 +20,7 @@ import {
   decisionEgressKey,
   decisionKeyRejectedNote,
   decisionProviderPick,
+  nativeAnswererRow,
   parseDecisionOffering,
 } from "@shared/decisions";
 import {
@@ -571,7 +572,7 @@ export class DecisionModels {
   /** Whether the vendor rejected this key. Cleared when a new key is stored. */
   private readonly rejected = new Set<string>();
   /** Built once per stored key, until the key, the pick or the egress moves. */
-  private cachedNative: { id: string; model: DecisionModel } | undefined;
+  private cachedNative: { id: string; version?: string; model: DecisionModel } | undefined;
   /** Counts every use switch set since launch (`switchMark`). */
   private useSets = 0;
   /** Counts every `setSettings` call, so a check's pass never lands over a later write. */
@@ -724,7 +725,7 @@ export class DecisionModels {
           ?.name ?? pick.model
       );
     if (answerer.kind !== "native") return null;
-    return DECISION_MODEL_CATALOG.find((row) => row.id === answerer.id)?.name ?? null;
+    return nativeAnswererRow(answerer).name;
   }
 
   /** What the Decisions group renders. Never carries a key or part of one. */
@@ -780,6 +781,7 @@ export class DecisionModels {
                 ? ("key-rejected" as const)
                 : ("ready" as const),
           last: this.last.get(row.id) ?? null,
+          ...(row.id === "gemini" ? { versions: row.versions.map((version) => version.id) } : {}),
         };
       }),
     };
@@ -944,11 +946,12 @@ export class DecisionModels {
     const keys = this.options.keys;
     const create = this.options.createNative;
     if (!keys?.has(id) || !create) return undefined;
-    if (this.cachedNative?.id === id) return this.cachedNative.model;
-    const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === id);
-    if (!row) return undefined;
+    const version = settings.answerer.version;
+    if (this.cachedNative?.id === id && this.cachedNative.version === version)
+      return this.cachedNative.model;
+    const row = nativeAnswererRow(settings.answerer);
     const model = keys.model(row, create);
-    if (model) this.cachedNative = { id, model };
+    if (model) this.cachedNative = { id, version, model };
     return model;
   }
 

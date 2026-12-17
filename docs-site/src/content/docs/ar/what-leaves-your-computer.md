@@ -15,7 +15,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
-    "5207ca13856898d0"
+    "580051056e7cccbf"
   "#a-call-with-your-first-mate":
     "a693b8f522b860cf"
   "#your-companys-usage-reporting":
@@ -94,10 +94,10 @@ description: ما يرسله Infinitary، وإلى أين يذهب، والمف�
 
 ## النماذج التي تشغّلها لاتخاذ القرارات {#decision-models-you-turn-on}
 
-الإعدادات ← **الذكاء** ← **النماذج** ← **القرارات** تتيح لنموذج تشغّله بنفسك أن يجيب عن أسئلة القرارات في Infinitary، مثل Jev من TypeSafe أو Gemini Decision 1 من Google.
+الإعدادات ← **الذكاء** ← **النماذج** ← **القرارات** تتيح لنموذج تشغّله بنفسك أن يجيب عن أسئلة القرارات في Infinitary، مثل Jev من TypeSafe أو Gemini Decision 2 من Google.
 كل نموذج منها متوقف حتى تلصق مفتاحك الخاص وتقبل شاشة الموافقة الخاصة به.
 قد يتضمن السؤال تفاصيل المهام وردودك والمحادثة المجاورة والشيفرة.
-وينتقل من حاسوبك إلى خدمة الجهة المصنّعة بمفتاحك: Jev إلى TypeSafe، وGemini Decision 1 إلى واجهة Gemini من Google على `generativelanguage.googleapis.com`.
+وينتقل من حاسوبك إلى خدمة الجهة المصنّعة بمفتاحك: Jev إلى TypeSafe، وGemini Decision 2 إلى واجهة Gemini من Google على `generativelanguage.googleapis.com`.
 يبقى المفتاح على حاسوبك في [الأسرار](/ar/secrets/)، ولا يحصل عليه نائب القبطان ولا طاقمك.
 يرسله Infinitary إلى خدمة ذلك النموذج وحدها مع كل سؤال دون أن يسألك: فتشغيلك النموذج بمفتاحك كان موافقتك.
 مع مفتاح المستوى المجاني من Google AI Studio قد تستخدم Google ما يُرسل لتحسين منتجاتها، وقد يقرؤه أشخاص.

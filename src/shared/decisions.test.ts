@@ -5,9 +5,12 @@ import {
   type DecisionsView,
   decisionConsent,
   decisionKeyRejectedNote,
+  decisionModelRow,
   decisionProviderPick,
   decisionsSettingsSchema,
+  decisionsViewBeforeGeminiVersion,
   decisionsViewBeforeProviders,
+  nativeAnswererRow,
   offeredDecisionModels,
   providerDecisionConsent,
 } from "./decisions";
@@ -49,11 +52,11 @@ describe("decision consent wording", () => {
     if (!gemini) throw new Error("the catalog has no gemini row");
     const [shared, choice, cost] = decisionConsent(gemini);
     expect(shared).toBe(
-      "Gemini Decision 1 (Google) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.",
+      "Gemini Decision 2 (Google) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.",
     );
-    expect(choice).toBe("Turn off any use in the Decisions list, or remove Gemini Decision 1.");
+    expect(choice).toBe("Turn off any use in the Decisions list, or remove Gemini Decision 2.");
     expect(cost).toBe(
-      "A free-tier key costs nothing and Google caps it. A billed key pays $0.10 per million input tokens. If Gemini Decision 1 cannot answer, your own models answer instead.",
+      "A free-tier key costs nothing and Google caps it. A billed key pays $0.10 per million input tokens. If Gemini Decision 2 cannot answer, your own models answer instead.",
     );
   });
 
@@ -168,5 +171,56 @@ describe("the decision models a view offers", () => {
       "jev",
       "gemini",
     ]);
+  });
+});
+
+// Intent: the captain asked that Gemini's version be chosen from a list in
+// settings, not hardcoded: the native pick names a listed version, and the row
+// it resolves to is served and named under that version.
+describe("a Gemini version chosen from the list", () => {
+  it("resolves the pick to the listed version's model and name, and defaults to Decision 2", () => {
+    const named = (version?: string) =>
+      nativeAnswererRow({ kind: "native", id: "gemini", ...(version ? { version } : {}) });
+    expect(named("gemini-decision-1")).toMatchObject({
+      model: "gemini-decision-1",
+      name: "Gemini Decision 1",
+    });
+    expect(named()).toMatchObject({ model: "gemini-decision-2", name: "Gemini Decision 2" });
+    expect(decisionModelRow("jev").model).toBe("jev-latest");
+  });
+
+  it("refuses a version Google is not listed as offering", () => {
+    const answerer = (version: string) => ({ kind: "native", id: "gemini", version });
+    const settings = (version: string) => ({
+      ...DEFAULT_DECISIONS,
+      answerer: answerer(version),
+    });
+    expect(decisionsSettingsSchema.safeParse(settings("gemini-decision-1")).success).toBe(true);
+    expect(decisionsSettingsSchema.safeParse(settings("gemini-decision-9")).success).toBe(false);
+  });
+
+  it("answers a view from before gemini-decision-version with the pick unversioned and no version list", () => {
+    const gemini = {
+      id: "gemini" as const,
+      name: "Gemini Decision 2",
+      vendor: "Google",
+      keysUrl: "https://aistudio.google.com/api-keys",
+      state: "ready" as const,
+      keyStored: true,
+      consented: true,
+      last: null,
+    };
+    const view = {
+      settings: {
+        ...DEFAULT_DECISIONS,
+        answerer: { kind: "native", id: "gemini", version: "gemini-decision-1" },
+      },
+      stateVersion: 1,
+      providers: [],
+      natives: [{ ...gemini, versions: ["gemini-decision-1", "gemini-decision-2"] }],
+    } satisfies DecisionsView;
+    const older = decisionsViewBeforeGeminiVersion(view);
+    expect(older.settings.answerer).toEqual({ kind: "native", id: "gemini" });
+    expect(older.natives).toEqual([gemini]);
   });
 });

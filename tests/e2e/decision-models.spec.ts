@@ -394,17 +394,17 @@ test.describe("the surface", () => {
     });
   });
 
-  test("Gemini Decision 1 turns on from the same menu, with Google's consent rows and a write-only key", async () => {
+  test("Gemini Decision 2 turns on from the same menu, with Google's consent rows and a write-only key", async () => {
     const { page, userDataDir } = launched;
     const group = await openDecisions(page);
     await group.getByRole("button", { name: "Decision model actions" }).click();
-    await page.getByRole("menuitem", { name: "Use Gemini Decision 1 (Google)" }).click();
+    await page.getByRole("menuitem", { name: "Use Gemini Decision 2 (Google)" }).click();
 
-    const dialog = page.getByRole("dialog", { name: "Turn on Gemini Decision 1" });
+    const dialog = page.getByRole("dialog", { name: "Turn on Gemini Decision 2" });
     const native = DECISION_MODEL_CATALOG.find((model) => model.id === "gemini");
-    if (!native) throw new Error("Gemini Decision 1 is missing from the decision catalog");
+    if (!native) throw new Error("Gemini Decision 2 is missing from the decision catalog");
     for (const paragraph of decisionConsent(native)) await expect(dialog).toContainText(paragraph);
-    const field = dialog.getByLabel("Gemini Decision 1 key");
+    const field = dialog.getByLabel("Gemini Decision 2 key");
     await expect(field).toHaveAttribute("type", "password");
     await expect(field).toBeFocused();
     await field.fill("AIza-e2e-stand-in-0000");
@@ -429,7 +429,7 @@ test.describe("the surface", () => {
     expect(statSync(join(userDataDir, "decisions", "gemini", "key")).mode & 0o777).toBe(0o600);
 
     await group.getByRole("button", { name: "Decision model actions" }).click();
-    await page.getByRole("menuitem", { name: "Remove Gemini Decision 1" }).click();
+    await page.getByRole("menuitem", { name: "Remove Gemini Decision 2" }).click();
     await expect
       .poll(() => existsSync(join(userDataDir, "decisions", "gemini")), { timeout: 10_000 })
       .toBe(false);
@@ -1323,7 +1323,7 @@ test("OpenCode Go's decision model is chosen from its own row, named with its co
 });
 
 /**
- * Gemini Decision 1 (plan part gemini-decision-native): Google's Decisions API
+ * Gemini Decision 2 (plan part gemini-decision-native): Google's Decisions API
  * on the person's own AI Studio key, against a stand-in server. The reply is
  * Google's documented shape: answers keyed by question id, and
  * `usage.total_input_tokens` with no cost. No request reaches Google.
@@ -1381,7 +1381,7 @@ async function startStubGemini(): Promise<StubGemini> {
   return stub;
 }
 
-test.describe("Gemini Decision 1", () => {
+test.describe("Gemini Decision 2", () => {
   let launched: LaunchedApp;
   let gemini: StubGemini;
 
@@ -1451,17 +1451,17 @@ test.describe("Gemini Decision 1", () => {
       input: string;
       questions: Record<string, { type: string; criteria: Record<string, string> }>;
     };
-    expect(sent.model).toBe("gemini-decision-1");
+    expect(sent.model).toBe("gemini-decision-2");
     expect(typeof sent.input).toBe("string");
     expect(sent.questions.kind?.type).toBe("choice");
     expect(Object.keys(sent.questions.kind?.criteria ?? {})).not.toContain("unclear");
 
     expect(shapeOf(task).kind).toBe("chore");
-    expect(shapeOf(task).kind_source).toBe("classifier:gemini/gemini-decision-1");
+    expect(shapeOf(task).kind_source).toBe("classifier:gemini/gemini-decision-2");
     expect(shapeOf(task).kind_detail).toBe("p=0.91");
     expect(readUsage(userDataDir)).toContainEqual({
       provider: "google",
-      model: "gemini-decision-1",
+      model: "gemini-decision-2",
     });
     const keyFile = join(userDataDir, "decisions", "gemini", "key");
     expect(statSync(keyFile).mode & 0o777).toBe(0o600);

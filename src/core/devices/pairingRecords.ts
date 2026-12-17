@@ -187,6 +187,17 @@ export const androidFileSchema = z.strictObject({
 });
 
 /**
+ * Which phones' last hello listed `phone-secret-approvals` (docs/devices.md,
+ * "The saved list"): a file of its own, so the strict `systems.json` an older
+ * build reads keeps its shape.
+ */
+export const APPROVING_PHONES_FILE = "secret-approvals.json";
+export const approvingPhonesFileSchema = z.strictObject({
+  version: z.literal(1),
+  devices: z.array(z.string().min(1).max(64)),
+});
+
+/**
  * The names the person chose (docs/devices.md, "A name the person chooses"):
  * one per device id, and `own` for the first mate's own computer, which has
  * no entry on its own list. A file of its own beside the list, so a list an

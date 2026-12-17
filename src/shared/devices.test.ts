@@ -50,6 +50,43 @@ it.each(["macos", "windows"] as const)(
   },
 );
 
+// An Android app that did not say it can approve shows no Approves secret uses
+// switch, unless the phone already approves or is being asked
+// (`phone-secret-approvals.md`); iPhones and computers keep their rule.
+describe("which devices show the Approves secret uses switch", () => {
+  const work = { on: true };
+  const abilities = { control: { on: true }, work };
+  const pixel = { kind: "view", system: "android", abilities } as const;
+
+  it("hides it on an Android phone whose hello did not list the change", () => {
+    expect(approvesSecretUses(pixel)).toBe(false);
+    expect(approvesSecretUses({ ...pixel, abilities: undefined })).toBe(false);
+  });
+
+  it("shows it on an Android phone whose hello listed the change", () => {
+    expect(approvesSecretUses({ ...pixel, approvesSecrets: true })).toBe(true);
+  });
+
+  it("keeps it on an Android phone that is set up or being asked, whatever its app says", () => {
+    expect(approvesSecretUses(pixel, true)).toBe(true);
+  });
+
+  it("hides it on an Android phone whose control is off, even when it approves", () => {
+    const off = { ...pixel, approvesSecrets: true, abilities: { control: { on: false }, work } };
+    expect(approvesSecretUses(off)).toBe(false);
+    expect(approvesSecretUses(off, true)).toBe(false);
+  });
+
+  it("shows it on an iPhone that never said the change", () => {
+    expect(approvesSecretUses({ kind: "view", system: "ios", abilities })).toBe(true);
+  });
+
+  it("leaves a Linux computer without it and a controlling Mac with it", () => {
+    expect(approvesSecretUses({ kind: "mac", system: "linux", abilities })).toBe(false);
+    expect(approvesSecretUses({ kind: "mac", system: "macos", abilities })).toBe(true);
+  });
+});
+
 describe("the pairing link", () => {
   it("reads back exactly what the home wrote, for any address a device can dial", () => {
     for (const at of ["192.168.1.20:47623", "[fd7a:115c:a1e0::1]:47623", "studio.tail.ts.net:9"])

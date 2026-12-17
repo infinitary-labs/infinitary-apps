@@ -70,6 +70,7 @@ import type { OwnKey } from "./ownKey";
 import { PairingAbilities } from "./pairingAbilities";
 import { PairingAdded } from "./pairingAdded";
 import { PairingAddresses } from "./pairingAddresses";
+import { PairingApprovingPhones } from "./pairingApprovingPhones";
 import { PairingFarewells } from "./pairingFarewells";
 import { PairingHostTrust } from "./pairingHostTrust";
 import { PairingNames } from "./pairingNames";
@@ -197,6 +198,8 @@ export class DevicePairing implements PairedDevices {
   >();
   /** What each device said it is in its hello. */
   private readonly systems: PairingSystems;
+  /** Which phones' last hello listed `phone-secret-approvals`. */
+  private readonly approvingPhones: PairingApprovingPhones;
   /** This home's own entries on the list: its way back, and the window it leaves when it moves. */
   private readonly wayBack: PairingWayBack;
   private readonly phonePushRecords: PairingPushRecords;
@@ -249,6 +252,7 @@ export class DevicePairing implements PairedDevices {
     this.farewells = new PairingFarewells(this.dir, () => this.now(), write, problem);
     this.sshRecords = new PairingSshRecords(this.dir, () => this.now(), write, problem);
     this.systems = new PairingSystems(this.dir, write, problem);
+    this.approvingPhones = new PairingApprovingPhones(this.dir, write, problem);
     this.wayBack = new PairingWayBack({
       dir: this.dir,
       readable: () => !this.unreadable,
@@ -559,6 +563,7 @@ export class DevicePairing implements PairedDevices {
     if (this.reachedAt.delete(deviceId)) this.saveReached();
     this.tailscale.forget(deviceId);
     this.systems.forget(deviceId);
+    this.approvingPhones.forget(deviceId);
     this.names.forget(deviceId);
     this.abilities.forget(deviceId);
     this.added.forget(deviceId);
@@ -703,7 +708,13 @@ export class DevicePairing implements PairedDevices {
   /** What a device on the list said it is (`PairingSystems.keep`); true when that changed what is kept. */
   private keepSystem(deviceId: string, said: SaidSystem): boolean {
     if (this.unreadable || !this.entries.some((entry) => entry.id === deviceId)) return false;
-    return this.systems.keep(deviceId, said);
+    const { approvesSecrets, ...system } = said;
+    const keptSystem = Object.keys(system).length > 0 && this.systems.keep(deviceId, system);
+    const keptApproval =
+      approvesSecrets !== undefined &&
+      isPhone({ system: this.systems.get(deviceId)?.system }) &&
+      this.approvingPhones.keep(deviceId, approvesSecrets);
+    return keptSystem || keptApproval;
   }
 
   /** When the device was last in reach, if this Mac ever saw it. */
@@ -1431,6 +1442,7 @@ export class DevicePairing implements PairedDevices {
       this.onProblem("Which devices to remove once they are back cannot be read.");
     }
     this.systems.load();
+    this.approvingPhones.load();
     this.phonePushRecords.load();
   }
 
@@ -1463,6 +1475,7 @@ export class DevicePairing implements PairedDevices {
       ...(remoteLogin ? { remoteLogin } : {}),
       ...(packageUpdateAt && this.rememberedHost(packageUpdateAt) ? { packageUpdateAt } : {}),
       ...(said?.system ? { system: said.system } : {}),
+      ...(this.approvingPhones.has(entry.id) ? { approvesSecrets: true as const } : {}),
       ...(said?.chip ? { chip: said.chip } : {}),
       ...(said?.automaticStartup ? { automaticStartup: said.automaticStartup } : {}),
       ...(reachedOn ? { reachedOn } : {}),

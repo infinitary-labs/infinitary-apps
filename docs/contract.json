@@ -16321,6 +16321,10 @@
                 "privateNetwork"
               ]
             },
+            "approvesSecrets": {
+              "type": "boolean",
+              "const": true
+            },
             "tasks": {
               "type": "integer",
               "minimum": 0,
@@ -17004,6 +17008,10 @@
                   "inApp",
                   "privateNetwork"
                 ]
+              },
+              "approvesSecrets": {
+                "type": "boolean",
+                "const": true
               },
               "tasks": {
                 "type": "integer",
@@ -18157,6 +18165,10 @@
                   "inApp",
                   "privateNetwork"
                 ]
+              },
+              "approvesSecrets": {
+                "type": "boolean",
+                "const": true
               },
               "tasks": {
                 "type": "integer",
@@ -21635,6 +21647,10 @@
               "privateNetwork"
             ]
           },
+          "approvesSecrets": {
+            "type": "boolean",
+            "const": true
+          },
           "tasks": {
             "type": "integer",
             "minimum": 0,
@@ -22296,6 +22312,10 @@
               "privateNetwork"
             ]
           },
+          "approvesSecrets": {
+            "type": "boolean",
+            "const": true
+          },
           "tasks": {
             "type": "integer",
             "minimum": 0,
@@ -22870,6 +22890,10 @@
               "inApp",
               "privateNetwork"
             ]
+          },
+          "approvesSecrets": {
+            "type": "boolean",
+            "const": true
           },
           "tasks": {
             "type": "integer",
@@ -23799,6 +23823,10 @@
                   "inApp",
                   "privateNetwork"
                 ]
+              },
+              "approvesSecrets": {
+                "type": "boolean",
+                "const": true
               },
               "tasks": {
                 "type": "integer",
@@ -177449,6 +177477,10 @@
                 "inApp",
                 "privateNetwork"
               ]
+            },
+            "approvesSecrets": {
+              "type": "boolean",
+              "const": true
             },
             "tasks": {
               "type": "integer",

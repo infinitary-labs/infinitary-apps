@@ -64,7 +64,8 @@ export function startHomeSecrets({
         ),
     approves: (id) => {
       const device = devices.list().find((listed) => listed.id === id);
-      return !device || approvesSecretUses(device);
+      // An enrolled key stays usable whatever the phone's app says now.
+      return !device || approvesSecretUses(device, true);
     },
     // Never a phone or a computer that only runs work (docs/secrets.md, "Setting up from a computer that controls it").
     controller: (id) =>

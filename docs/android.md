@@ -29,6 +29,12 @@ Each feature the captain approved for the iPhone beyond the desktop has an Andro
 | The sample (`docs/ios.md`, "The sample") | The same sample cards and tasks on the first screen, before the phone joins a computer. |
 | Swipe to decide (`docs/ios.md`, "Cards on the phone") | The same switch under Settings, Appearance, deck, throws, menu and 4-second hold, under the same safety rules ("Swipe to decide"). |
 
+## Approving secret uses from the phone
+
+An Android app says `phone-secret-approvals` in its hello only once it can offer an approval key and sign a decision (`src/shared/contract-changes/phone-secret-approvals.md`).
+Until it does, Settings -> Devices draws no Approves secret uses switch on its row, since the switch would wait for a key the app cannot offer; the iPhone app approves in every build, so its row keeps the switch.
+An Android phone already set up to approve, or being asked, keeps the switch so Stop approvals stays reachable (`docs/secrets.md`, "Remote decisions").
+
 ## Phases
 
 | Phase | What it builds | Where people get it | Gate |

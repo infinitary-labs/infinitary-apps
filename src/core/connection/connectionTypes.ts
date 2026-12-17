@@ -131,6 +131,7 @@ export type PairedDevices = {
       system?: DeviceSystem;
       chip?: DeviceChip;
       automaticStartup?: import("@shared/devices").AutomaticStartup;
+      approvesSecrets?: boolean;
     },
   ): void;
 };

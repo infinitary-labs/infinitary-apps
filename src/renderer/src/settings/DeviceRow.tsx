@@ -333,7 +333,9 @@ export function DeviceRow({
           </span>
         )}
         {standby && !firstMate && <StandbyLine view={standby} now={now} />}
-        {approvesSecretUses(device) && <PhoneApprovals paired={device.id} name={label} />}
+        {approvesSecretUses(device, true) && (
+          <PhoneApprovals device={device} paired={device.id} name={label} />
+        )}
       </div>
       {device.abilities && (
         <DeviceAbilities

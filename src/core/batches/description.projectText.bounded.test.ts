@@ -138,4 +138,192 @@ describe("a batch of several whose changes' own words pass the host's descriptio
     expect(comments.length).toBeGreaterThan(0);
     expect(body).toContain(`${batchList(entries)}\n\nData script: none\nConfig: none`);
   });
+
+  // Intent: review feedback on batch descriptions: a batch whose plain head and stories fit
+  // within the host's description limit must not move a story to a comment just to keep
+  // project templates.
+  it("never moves a story to a comment when the stories fit without the project templates", () => {
+    const GITHUB = {
+      description: presentationBodyLimit("github.com"),
+      comment: presentationCommentLimit("github.com"),
+    };
+    const longStory = (index: number) =>
+      `## Why\n${"The meter reads 12.5 V. ".repeat(1_300)}${index}`;
+    const template = (index: number) =>
+      `Closes #${100 + index}\n\n## Checklist\n${`- [x] Check ${index} passes.\n`.repeat(120)}`;
+    const plainEntries = [1, 2].map((index) => ({
+      title: `fix: change ${index}`,
+      region: longStory(index),
+    }));
+    const baseline = batchDescription(plainEntries, GITHUB);
+    expect(baseline.comments).toEqual([]);
+    expect(Array.from(baseline.body).length).toBeLessThanOrEqual(GITHUB.description);
+
+    const withTemplates = plainEntries.map((entry, index) => ({
+      ...entry,
+      projectText: template(index + 1),
+    }));
+    const result = batchDescription(withTemplates, GITHUB);
+    expect(result.comments).toEqual([]);
+    expect(result.unplaced).toEqual([]);
+    expect(result.tooLong).toEqual([]);
+    expect(Array.from(result.body).length).toBeLessThanOrEqual(GITHUB.description);
+    expect(result.body.startsWith("Closes #101\nCloses #102\n\n")).toBe(true);
+    expect(result.body).not.toContain("## Checklist");
+    for (const entry of plainEntries) expect(result.body).toContain(entry.region);
+  });
+});
+
+// Intent: review feedback on batch descriptions: issue references from every change belong above
+// the opening sentence, and shared checklist items collapse to one line (ticked if any change
+// ticked it, keeping distinct reasons), without falsely hoisting or merging unrelated lines.
+describe("issue references and checklist merging in a batch of several", () => {
+  it("hoists issue references above the opening sentence, deduplicated, and leaves fenced or key-value lines in place", () => {
+    const { body } = batchDescription(
+      [
+        {
+          title: "fix: first",
+          projectText: [
+            "Closes #101",
+            "Data script: Part of DEVOPS-5",
+            "```",
+            "Closes #999",
+            "```",
+          ].join("\n"),
+        },
+        {
+          title: "fix: second",
+          projectText: "Closes #101  \nRefs #102: follow-up\nConfig: none",
+        },
+      ],
+      ROOM,
+    );
+    expect(body.startsWith("Closes #101\nRefs #102: follow-up\n\n")).toBe(true);
+    expect(body).toContain("Data script: Part of DEVOPS-5\n```\nCloses #999\n```\n\nConfig: none");
+    expect(body.split("\n").filter((line) => line.trim() === "Closes #101")).toHaveLength(1);
+  });
+
+  it("collapses matching checklist items to one line and keeps distinct items separate", () => {
+    const { body } = batchDescription(
+      [
+        {
+          title: "fix: first",
+          projectText: [
+            "## Checklist",
+            "- [x] Tests added.",
+            "- [ ] Docs updated. Not applicable: internal.",
+            "- [ ] Changelog updated. Not applicable: refactor.",
+            "- [x] Tests: unit tests pass",
+            "- [x] Tests: e2e tests pass",
+          ].join("\n"),
+        },
+        {
+          title: "fix: second",
+          projectText: [
+            "## Checklist",
+            "- [ ] Tests added.",
+            "- [x] Docs updated.",
+            "- [ ] Changelog updated. Not applicable: test only.",
+            "- [x] Tests: unit tests pass",
+            "- [ ] Tests: e2e tests pass",
+          ].join("\n"),
+        },
+      ],
+      ROOM,
+    );
+    expect(body).toContain(
+      [
+        "## Checklist",
+        "- [x] Tests added.",
+        "- [x] Docs updated. Not applicable: internal.",
+        "- [ ] Changelog updated. Not applicable: refactor; Not applicable: test only.",
+        "- [x] Tests: unit tests pass",
+        "- [x] Tests: e2e tests pass",
+      ].join("\n"),
+    );
+    expect(body.split("\n").filter((line) => line.includes("Docs updated."))).toHaveLength(1);
+    expect(body.split("\n").filter((line) => line.includes("Changelog updated."))).toHaveLength(1);
+  });
+
+  it("keeps distinct checklist items within the same change separate even when one prefixes another", () => {
+    const { body } = batchDescription(
+      [
+        {
+          title: "fix: first",
+          projectText: "- [x] Tests pass\n- [ ] Tests pass on Windows",
+        },
+        {
+          title: "fix: second",
+          projectText: "- [x] Tests pass\n- [x] Tests pass on Windows",
+        },
+      ],
+      ROOM,
+    );
+    expect(body).toContain("- [x] Tests pass\n- [x] Tests pass on Windows");
+    expect(body.split("\n").filter((line) => line.startsWith("- ["))).toHaveLength(2);
+  });
+
+  // Bounded check over issue references, checklist items (ticked and unticked with note),
+  // plain lines, and blanks across every pair of changes up to 2 lines each (43 * 43 = 1,849 cases).
+  it("holds the issue-reference-first and one-checklist-line rules across every bounded pair", () => {
+    const MIXED = [
+      "Closes #12",
+      "Refs #15: note",
+      "- [x] Docs.",
+      "- [ ] Docs. N/A: a.",
+      "Config: none",
+      "",
+    ] as const;
+    const allTexts: (string | undefined)[] = [undefined, ""];
+    for (const a of MIXED) {
+      allTexts.push(a);
+      for (const b of MIXED) allTexts.push(`${a}\n${b}`);
+    }
+    expect(allTexts).toHaveLength(44);
+    for (const first of allTexts) {
+      for (const second of allTexts) {
+        const pair = [first, second];
+        const entries = pair.map((projectText, index) => ({
+          title: `fix: change ${index + 1}`,
+          ...(projectText === undefined ? {} : { projectText }),
+        }));
+        const { body } = batchDescription(entries, ROOM);
+        const head = `${BATCH_DESCRIPTION_WORDS.opening(2)}\n\n${batchList(entries)}`;
+        const headAt = body.indexOf(head);
+        expect(headAt, JSON.stringify(pair)).toBeGreaterThanOrEqual(0);
+
+        const rawLines = pair.flatMap((text) => (text ?? "").split("\n"));
+        const expectedRefs = [
+          ...new Set(rawLines.filter((l) => l === "Closes #12" || l === "Refs #15: note")),
+        ];
+        const beforeHead = body.slice(0, headAt);
+        expect(beforeHead, JSON.stringify(pair)).toBe(
+          expectedRefs.length ? `${expectedRefs.join("\n")}\n\n` : "",
+        );
+
+        const afterHead = body.slice(headAt + head.length);
+        const afterLines = afterHead ? afterHead.slice(2).split("\n") : [];
+        const docLines = afterLines.filter((line) => line.includes("Docs."));
+        const hasTicked = rawLines.includes("- [x] Docs.");
+        const hasUnticked = rawLines.includes("- [ ] Docs. N/A: a.");
+        // A single change keeps its own repeated lines as written; across changes, matching items merge to one.
+        const docsIn = (text: string | undefined) =>
+          (text ?? "").split("\n").filter((line) => line.includes("Docs.")).length;
+        if (!hasTicked && !hasUnticked) {
+          expect(docLines, JSON.stringify(pair)).toHaveLength(0);
+        } else if (docsIn(first) <= 1 && docsIn(second) <= 1) {
+          expect(docLines, JSON.stringify(pair)).toHaveLength(1);
+          const expectedBox = hasTicked ? "- [x] Docs." : "- [ ] Docs.";
+          expect(docLines[0]?.startsWith(expectedBox), JSON.stringify(pair)).toBe(true);
+          expect(docLines[0]?.includes("N/A: a."), JSON.stringify(pair)).toBe(hasUnticked);
+        }
+        const configIn = (text: string | undefined) =>
+          (text ?? "").split("\n").filter((line) => line === "Config: none").length;
+        expect(
+          afterLines.filter((line) => line === "Config: none").length,
+          JSON.stringify(pair),
+        ).toBe(configIn(first) > 0 ? configIn(first) : configIn(second));
+      }
+    }
+  });
 });

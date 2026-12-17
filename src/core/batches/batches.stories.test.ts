@@ -247,18 +247,27 @@ describe("a batch of several whose changes carry a project's required descriptio
     expect(storiesRead(pull)).toEqual([first.taskId, second.taskId]);
   });
 
-  it("keeps each change's other lines, in the changes' order, and a line two changes share once", async () => {
+  it("puts each change's issue references first, merges shared checklist items, and keeps other lines once", async () => {
     const [first, second, third] = CHANGES as [BatchChange, BatchChange, BatchChange];
     const home = setup();
-    home.projectTexts.set(first.taskId, `${RELEASE_STEPS}\nCloses #12`);
+    home.projectTexts.set(
+      first.taskId,
+      `Closes #12\n\n${RELEASE_STEPS}\n- [x] Tests added.\n- [ ] Docs updated. Not applicable: internal.`,
+    );
     home.projectTexts.set(second.taskId, "");
-    home.projectTexts.set(third.taskId, `${RELEASE_STEPS}\nCloses #15`);
+    home.projectTexts.set(
+      third.taskId,
+      `Refs #15: follow-up\n\n${RELEASE_STEPS}\n- [x] Tests added.\n- [x] Docs updated.`,
+    );
     for (const change of [first, second, third]) home.approve(change);
     await home.pass();
 
     const pull = home.host.pulls.get(31) as StandInPull;
+    expect(
+      pull.body.startsWith("Closes #12\nRefs #15: follow-up\n\nThis pull request carries 3"),
+    ).toBe(true);
     expect(pull.body).toContain(
-      `- ${third.title}\n\n${RELEASE_STEPS}\nCloses #12\n\nCloses #15\n\n# `,
+      `- ${third.title}\n\n${RELEASE_STEPS}\n- [x] Tests added.\n- [x] Docs updated. Not applicable: internal.\n\n# `,
     );
     expect(declared("Data script", pull.body)).toHaveLength(1);
     expect(declared("Config", pull.body)).toHaveLength(1);

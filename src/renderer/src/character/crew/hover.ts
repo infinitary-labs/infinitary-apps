@@ -93,6 +93,110 @@ export type Box = { left: number; top: number; right: number; bottom: number };
 /** Where a summary may sit: inside `within`, and over none of `avoid`. */
 export type SummaryRoom = { within: Box; avoid: readonly Box[] };
 
+/** Where a frame put a crewmate's name, in the names layer's own px: its anchor, width and (for a glyph target) height. */
+export type LabelPose = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  glyph: boolean;
+  /** The formation's scale: the layer's px are this many window px. */
+  scale: number;
+};
+
+/** What a summary's placement reuses while the page it read stands. */
+export type SummaryLayout = {
+  revision: number;
+  cx: number;
+  cy: number;
+  room: SummaryRoom;
+  size: { width: number; height: number };
+  /** The crewmate's name box as read, with the pose the frame had given it. */
+  label?: { id: string; shown: boolean; pose: LabelPose | undefined; box: Box | null };
+};
+
+/** The pose a frame gives a name: a glyph target is a square of at least 24 px, a text name as wide as its placement. */
+export function labelPose(
+  placement: { x: number; y: number; width: number },
+  glyph: boolean,
+  size: number,
+  scale: number,
+): LabelPose {
+  const side = Math.max(24, size);
+  return {
+    x: placement.x,
+    y: placement.y,
+    width: glyph ? side : placement.width,
+    height: glyph ? side : 0,
+    glyph,
+    scale,
+  };
+}
+
+/**
+ * The key a frame compares to know an open summary must be seated again: its
+ * crewmate's mark, the camera, the scale, the page's reads, and what of the
+ * shown name besides where it moved changes where the summary must sit (its
+ * kind, size and whether it is drawn).
+ */
+export function summaryPlacedKey(
+  id: string,
+  seat: { x: number; y: number; size: number } | undefined,
+  scale: number,
+  where: unknown,
+  revision: number,
+  nameHidden: boolean | "until-found" | undefined,
+  pose: LabelPose | undefined,
+): string {
+  return `${id}:${seat?.x}:${seat?.y}:${seat?.size}:${scale}:${JSON.stringify(where)}:${revision}:${nameHidden}:${pose?.glyph}:${pose?.width}:${pose?.height}`;
+}
+
+/**
+ * Widens `clear` to hold the crewmate's name. Its box is read once, by
+ * `measure`, per crewmate, pose kind and scale, then follows the frame's own
+ * placement of it, so a moving crewmate costs no layout read per paint. The
+ * name is centred on its anchor and counter-scaled, so a move shifts it by
+ * the anchor's move in window px and a new width grows it about its centre;
+ * both scale about their bottom centre.
+ */
+export function clearLabel(
+  layout: SummaryLayout,
+  id: string,
+  shown: boolean,
+  pose: LabelPose | undefined,
+  clear: Box,
+  measure: () => Box | null,
+): void {
+  let held = layout.label;
+  if (
+    held?.id !== id ||
+    held.shown !== shown ||
+    held.pose?.glyph !== pose?.glyph ||
+    held.pose?.scale !== pose?.scale
+  ) {
+    held = { id, shown, pose, box: shown ? measure() : null };
+    layout.label = held;
+  }
+  const { box, pose: read } = held;
+  if (!box || !read || !pose) return;
+  const dx = (pose.x - read.x) * pose.scale;
+  const dy = (pose.y - read.y) * pose.scale;
+  const wide = read.width > 0 ? pose.width / read.width : 1;
+  const tall = read.glyph && read.height > 0 ? pose.height / read.height : 1;
+  const cx = (box.left + box.right) / 2 + dx;
+  const halfW = ((box.right - box.left) * wide) / 2;
+  clear.left = Math.min(clear.left, cx - halfW);
+  clear.right = Math.max(clear.right, cx + halfW);
+  // Both names scale about their bottom centre. A text name's bottom follows
+  // its anchor; a glyph target is also lifted by half its layout height, which
+  // is why a taller one rises with its bottom edge, not about its middle.
+  const lift = read.glyph ? ((pose.height - read.height) / 2) * pose.scale : 0;
+  const bottom = box.bottom + dy + lift;
+  const top = bottom - (box.bottom - box.top) * tall;
+  clear.top = Math.min(clear.top, top);
+  clear.bottom = Math.max(clear.bottom, bottom);
+}
+
 export type SummaryPlacement = {
   /** The panel's top-left corner. */
   x: number;

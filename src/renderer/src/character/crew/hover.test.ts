@@ -3,13 +3,17 @@ import { describe, expect, it } from "vitest";
 import { CLUSTER_LAYOUT, ComputerOrbits } from "./computers";
 import {
   CREW_HOVER,
+  clearLabel,
   crewHit,
   crewHitRadius,
   inCrewZone,
+  type LabelPose,
   placeCrewSummary,
   placeKeySummary,
   placeRowSummary,
+  type SummaryLayout,
   type SummaryRoom,
+  summaryPlacedKey,
 } from "./hover";
 import { CrewOrbit, DEFAULT_ORBIT, type OrbitFrame } from "./orbit";
 import { planeRadius, projectPlane } from "./orbitalPlanes";
@@ -536,5 +540,113 @@ describe("where a task key's summary sits (FI3-594)", () => {
     const over = placeKeySummary(key, wide, panel, { within: narrow, avoid: [input] });
     expect(over).toMatchObject({ x: 430, y: 300 - lead - 110 });
     expect(over.line).toMatchObject({ x: 550, y: 300, length: lead });
+  });
+});
+
+// INA-167: a summary clears the visible name of a moving crewmate without a
+// layout read per paint. The name is centred on its anchor, so a width the
+// frame changes grows it about its centre, and the layer's px are `scale`
+// window px.
+describe("clearLabel", () => {
+  const layout = (): SummaryLayout => ({
+    revision: 0,
+    cx: 0,
+    cy: 0,
+    room: { within: { left: 0, top: 0, right: 1, bottom: 1 }, avoid: [] },
+    size: { width: 10, height: 10 },
+  });
+  const pose = (x: number, y: number, width: number, scale = 1, glyph = false): LabelPose => ({
+    x,
+    y,
+    width,
+    height: glyph ? 24 : 0,
+    glyph,
+    scale,
+  });
+  const box = () => ({ left: 100, top: 50, right: 160, bottom: 70 });
+  const empty = () => ({ left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 });
+
+  it("reads the name once, then moves it with the anchor and narrows it about its centre", () => {
+    const l = layout();
+    let reads = 0;
+    const measure = () => {
+      reads++;
+      return box();
+    };
+    const first = empty();
+    clearLabel(l, "a", true, pose(10, 20, 60), first, measure);
+    expect(first).toEqual(box());
+    // The crewmate moved 30 right and 5 up near the window's edge, which narrowed its name to 40.
+    const next = empty();
+    clearLabel(l, "a", true, pose(40, 15, 40), next, measure);
+    expect(next).toEqual({ left: 140, top: 45, right: 180, bottom: 65 });
+    expect(reads).toBe(1);
+  });
+
+  it("moves by the anchor's move in window px when the formation is scaled", () => {
+    const l = layout();
+    const measure = () => box();
+    clearLabel(l, "a", true, pose(10, 20, 60, 0.5), empty(), measure);
+    const next = empty();
+    clearLabel(l, "a", true, pose(50, 20, 60, 0.5), next, measure);
+    expect(next).toEqual({ left: 120, top: 50, right: 180, bottom: 70 });
+  });
+
+  it("lifts a glyph target by half its side change, about its bottom edge", () => {
+    const l = layout();
+    const measure = () => ({ left: 100, top: 100, right: 124, bottom: 124 });
+    clearLabel(l, "a", true, pose(0, 0, 24, 1, true), empty(), measure);
+    const next = empty();
+    clearLabel(l, "a", true, { ...pose(10, 0, 48, 1, true), height: 48 }, next, measure);
+    expect(next).toEqual({ left: 98, top: 88, right: 146, bottom: 136 });
+  });
+
+  it("measures again when the name turns into a glyph target, changes scale or is another crewmate's", () => {
+    const l = layout();
+    let reads = 0;
+    const measure = () => {
+      reads++;
+      return box();
+    };
+    const into = empty();
+    clearLabel(l, "a", true, pose(0, 0, 60), into, measure);
+    clearLabel(l, "a", true, pose(0, 0, 24, 1, true), into, measure);
+    clearLabel(l, "a", true, pose(0, 0, 24, 0.5, true), into, measure);
+    clearLabel(l, "b", true, pose(0, 0, 24, 0.5, true), into, measure);
+    clearLabel(l, "b", false, undefined, into, measure);
+    expect(reads).toBe(4);
+  });
+});
+
+describe("summaryPlacedKey", () => {
+  const pose = (glyph: boolean, width: number): LabelPose => ({
+    x: 0,
+    y: 0,
+    width,
+    height: glyph ? width : 0,
+    glyph,
+    scale: 1,
+  });
+  const seat = { x: 10, y: 20, size: 25 };
+  const key = (hidden: boolean, p: LabelPose) => summaryPlacedKey("a", seat, 1, null, 3, hidden, p);
+
+  // A paused crewmate's button turning from glyph to text, or being hidden,
+  // moves nothing the placement key otherwise holds.
+  it("differs when the shown name changes kind, width or visibility, and not when it only moves", () => {
+    const glyph = key(false, pose(true, 24));
+    expect(key(false, pose(false, 24))).not.toBe(glyph);
+    expect(key(false, pose(true, 40))).not.toBe(glyph);
+    expect(key(false, { ...pose(true, 24), x: 90, y: 90 })).toBe(glyph);
+    expect(key(true, pose(true, 24))).not.toBe(glyph);
+  });
+
+  it("differs when the crewmate's seat, the scale, the camera or the page's reads change", () => {
+    const base = key(false, pose(true, 24));
+    expect(summaryPlacedKey("a", { ...seat, x: 11 }, 1, null, 3, false, pose(true, 24))).not.toBe(
+      base,
+    );
+    expect(summaryPlacedKey("a", seat, 2, null, 3, false, pose(true, 24))).not.toBe(base);
+    expect(summaryPlacedKey("a", seat, 1, { x: 1 }, 3, false, pose(true, 24))).not.toBe(base);
+    expect(summaryPlacedKey("a", seat, 1, null, 4, false, pose(true, 24))).not.toBe(base);
   });
 });

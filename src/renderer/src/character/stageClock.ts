@@ -83,6 +83,15 @@ export class StageClock {
 /** The one clock the home stage shares. */
 export const stageClock = new StageClock();
 
+/**
+ * The longest step, in seconds, a painter or the crew model takes in one
+ * frame; longer is a stall (a hidden window, a long task) and is not caught
+ * up. A paced scene takes the whole gap instead when it is made of refreshes
+ * the pace skipped (`pacedStepSeconds`, ./motion.ts); the card stage and a
+ * stall keep this one.
+ */
+export const MAX_STEP_SECONDS = 0.05;
+
 /** Stage time now: the stamp for anything the stage will animate. */
 export function stageNow(): number {
   return stageClock.read(performance.now());

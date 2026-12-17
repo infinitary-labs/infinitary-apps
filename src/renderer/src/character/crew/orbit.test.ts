@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MAX_STEP_SECONDS } from "../stageClock";
 import {
   CrewOrbit,
   DEFAULT_ORBIT,
@@ -452,5 +453,45 @@ describe("CrewOrbit's waits, reviews and constellations", () => {
       232,
     );
     expect(m.update(232 + DEFAULT_ORBIT.packetMs * 0.3).packets).toEqual([]);
+  });
+
+  // INA-167's pace: a display whose refreshes fall just past the 30 fps
+  // deadline paints about 55 ms apart, and the loop hands the orbit that gap
+  // as its step (pacedStepSeconds in ./motion.ts). A stall keeps the 50 ms cap.
+  it("turns a crewmate as far over a 56 ms scheduled gap as over two 28 ms frames, and does not catch up a stall", () => {
+    const spin = (times: number[], step = MAX_STEP_SECONDS) => {
+      const m = orbit();
+      m.maxStep = step;
+      m.spawn("a", "working", 0);
+      run(m, 0, DEFAULT_ORBIT.spawnMs + 400);
+      let t = DEFAULT_ORBIT.spawnMs + 400;
+      const from = m.update(t).crew[0]?.spin ?? 0;
+      let last = from;
+      for (const gap of times) {
+        t += gap;
+        last = m.update(t).crew[0]?.spin ?? 0;
+      }
+      return last - from;
+    };
+    const paced = spin([56, 56, 56, 56], 0.056);
+    const smooth = spin([28, 28, 28, 28, 28, 28, 28, 28]);
+    expect(paced / smooth).toBeGreaterThan(0.95);
+    expect(paced / smooth).toBeLessThan(1.05);
+    expect(spin([2000]) / spin([50])).toBeLessThan(1.001);
+  });
+
+  // The card stage's orbit is unpaced and keeps its 50 ms cap, so a phone's
+  // card motion does not change (INA-167: no phone change).
+  it("keeps an unpaced orbit's 50 ms step cap and its stall rule", () => {
+    const turn = (gap: number) => {
+      const m = orbit();
+      m.spawn("a", "working", 0);
+      run(m, 0, DEFAULT_ORBIT.spawnMs + 400);
+      const t = DEFAULT_ORBIT.spawnMs + 400;
+      const from = m.update(t).crew[0]?.spin ?? 0;
+      return (m.update(t + gap).crew[0]?.spin ?? 0) - from;
+    };
+    expect(orbit().maxStep).toBe(MAX_STEP_SECONDS);
+    expect(turn(56) / turn(50)).toBeLessThan(1.001);
   });
 });

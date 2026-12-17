@@ -19,10 +19,17 @@ import { useCommandKeys } from "../../app/keyHints";
 import { motionToken } from "../../design/motion";
 import { litTask, useLitTaskId } from "../../plugins/point/litTask";
 import { requestCharacterReceive, requestCharacterSendoff } from "../emoteSignal";
-import { figuresSeen, onFiguresSeenChange, useAnimationLoop } from "../motion";
+import {
+  FRAME_HOLD_MS,
+  figuresSeen,
+  holdFullPace,
+  onFiguresSeenChange,
+  pacedStepSeconds,
+  useAnimationLoop,
+} from "../motion";
 import { onPixelRatioChange } from "../pixelRatio";
 import { prefersReducedMotion } from "../reducedMotion";
-import { stageClock, stageRateTarget } from "../stageClock";
+import { MAX_STEP_SECONDS, stageClock, stageRateTarget } from "../stageClock";
 import { catchUp } from "./catchUp";
 import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER } from "./computers";
 import "./computers.css";
@@ -45,10 +52,15 @@ import { type FocusLightInput, type FocusLightState, lightFrame, restedLight } f
 import {
   type Box,
   CREW_HOVER,
+  clearLabel,
   crewHit,
   inCrewZone,
+  type LabelPose,
+  labelPose,
   placeCrewSummary,
+  type SummaryLayout,
   type SummaryRoom,
+  summaryPlacedKey,
 } from "./hover";
 import { markOf, programMarks, stageMarks } from "./marks";
 import { crewMeteors } from "./meteors";
@@ -64,13 +76,8 @@ import {
   sameRoom,
 } from "./sceneCamera";
 import { followSceneBrowsing, followSceneCamera } from "./sceneCameraInput";
-import {
-  FRAME_SCENE_OFFSET_CSS,
-  frameScene,
-  frameSceneScaleCss,
-  type SceneReach,
-  sceneReach,
-} from "./sceneFrame";
+import { FRAME_SCENE_OFFSET_CSS, frameScene, frameSceneScaleCss, sceneReach } from "./sceneFrame";
+import { SceneReads } from "./sceneReads";
 import {
   CREW_STATE_WORD,
   crewStateWordPlacement,
@@ -279,7 +286,7 @@ function paintFrame(
     // core (early travel) stays in front, where the eyes' light lives.
     const inFront = cm.depth >= 0.5 || cm.spark > 0.7;
     const ctx = inFront ? near.ctx : far.ctx;
-    drawCrewmate(ctx, cm, cx, cy, colors, now);
+    drawCrewmate(ctx, cm, cx, cy, colors, now, true);
   }
   for (const p of frame.packets) drawPacket(near.ctx, p, cx, cy, colors);
   // The storm's nearest streaks fall in front of the crew and the first mate.
@@ -327,25 +334,6 @@ export function sceneHeightFitCss(
   const room = `(100vh - ${CREW_FIT.reservePx}px)`;
   const height = Math.round(2 * Math.max(1, need.halfHeight));
   return `max(${CLUSTER_LAYOUT.minFit}, min(1, ${room} / ${extent}px, ${room} / ${height}px))`;
-}
-
-/**
- * The room and the reach as the scene's own glide has reached them
- * (./scene.css): the px each rail holding an expanded panel takes, and how
- * far the scene reaches each side. The stylesheet fits and slides the scene
- * from the same values, so the hit tests read what is drawn.
- */
-function sceneGlide(wrap: HTMLElement | null): { rails: SceneReach; reach: SceneReach } {
-  if (!wrap) return { rails: { left: 0, right: 0 }, reach: { left: 0, right: 0 } };
-  const styles = getComputedStyle(wrap);
-  const read = (name: string) => {
-    const value = Number.parseFloat(styles.getPropertyValue(name));
-    return Number.isFinite(value) ? value : 0;
-  };
-  return {
-    rails: { left: read("--crew-room-left"), right: read("--crew-room-right") },
-    reach: { left: read("--crew-reach-left"), right: read("--crew-reach-right") },
-  };
 }
 
 /** The rails' room as the stylesheet sets it, before the scene's glide. */
@@ -407,6 +395,13 @@ export function CrewOrbit({
   const camera = useRef<Camera | null>(null);
   const cameraIntent = useRef<{ camera: Camera; room: CameraFrame["room"] } | null>(null);
   const paintedCenter = useRef<{ x: number; y: number } | null>(null);
+  const sceneReads = useRef(new SceneReads());
+  /** Where the stage is painted, in window coordinates: the origin a pointer's place is measured from. */
+  const sceneOrigin = useCallback(() => {
+    if (camera.current && paintedCenter.current) return paintedCenter.current;
+    const box = sceneReads.current.box ?? wrapRef.current?.getBoundingClientRect();
+    return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null;
+  }, []);
   const applyCamera = useCallback((next: Camera | null) => {
     camera.current = next;
     const wrap = wrapRef.current;
@@ -441,6 +436,8 @@ export function CrewOrbit({
   const farRef = useRef<HTMLCanvasElement>(null);
   const nearRef = useRef<HTMLCanvasElement>(null);
   const nameRefs = useRef(new Map<string, HTMLButtonElement>());
+  /** Where the last frame put each name: the frame's own placement, read back by `placeSummary`. */
+  const labelPoses = useRef(new WeakMap<HTMLElement, LabelPose>());
   // A program's root and its finished or unstarted parts, each a button of
   // its own for the keyboard, placed on its painted mark (./marks.ts).
   const markRefs = useRef(new Map<string, HTMLDivElement>());
@@ -519,7 +516,13 @@ export function CrewOrbit({
     box: CanvasBox;
   } | null>(null);
   /** The pointer, in px from the formation's centre, while it is on the stage. */
-  const pointerRef = useRef<{ x: number; y: number; movedAt: number } | null>(null);
+  const pointerRef = useRef<{
+    x: number;
+    y: number;
+    clientX: number;
+    clientY: number;
+    movedAt: number;
+  } | null>(null);
   /** A crewmate dismissed with Esc stays closed until the pointer leaves it. */
   const dismissedRef = useRef<string | null>(null);
   const interactiveRef = useRef(interactive);
@@ -527,9 +530,8 @@ export function CrewOrbit({
   // The state word (./stateWords.ts) rides a clock of its own: the painted
   // frames are read at 5 Hz, so it works while a reduced-motion stage is one
   // still frame, and its 6 s are real seconds, whatever the stage rate. The
-  // clock runs only while the crew can be seen, like the stage's own loop:
-  // one read as the crew goes unseen cuts a showing, and a stretch unseen
-  // longer than the rule's stall restarts every hold.
+  // clock runs only while the crew can be seen, like the stage's own loop: a
+  // stretch unseen longer than the rule's stall restarts every hold.
   const teachRef = useRef(teach);
   teachRef.current = teach;
   const [word, setWord] = useState<StateWordView | null>(null);
@@ -646,6 +648,7 @@ export function CrewOrbit({
 
   // The summary, its brackets and its hairline follow the painted crewmate.
   // Every write compares first, so unchanged geometry touches no DOM.
+  const layoutRef = useRef<SummaryLayout | null>(null);
   const placeSummary = useCallback(() => {
     const view = viewRef.current;
     const wrap = wrapRef.current;
@@ -655,9 +658,24 @@ export function CrewOrbit({
     const panel = panelRef.current;
     const cm = view && markOf(stageMarks(view.frame), shownRef.current, pointerRef.current);
     if (!view || !cm || !wrap || !layer || !target || !line || !panel) return;
-    const rect = wrap.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
+    // The scene's box, the room and the panel's size change only on a fresh page
+    // read, a room observer or a panel resize; a moving anchor reuses them.
+    let layout = layoutRef.current;
+    if (!layout || layout.revision !== sceneReads.current.revision) {
+      const rect = wrap.getBoundingClientRect();
+      layout = {
+        revision: sceneReads.current.revision,
+        cx: rect.left + rect.width / 2,
+        cy: rect.top + rect.height / 2,
+        room: roomRef.current?.() ?? {
+          within: { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight },
+          avoid: [],
+        },
+        size: { width: panel.offsetWidth, height: panel.offsetHeight },
+      };
+      layoutRef.current = layout;
+    }
+    const { cx, cy, room, size } = layout;
     // Window coordinates to the layer's own, with clear air round each edge.
     const local = (box: Box, grow: number): Box => ({
       left: box.left - cx - grow,
@@ -665,28 +683,21 @@ export function CrewOrbit({
       right: box.right - cx + grow,
       bottom: box.bottom - cy + grow,
     });
-    const room = roomRef.current?.() ?? {
-      within: { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight },
-      avoid: [],
-    };
     const reach = (cm.size * view.scale) / 2 + CREW_HOVER.bracketPadPx;
     const anchor = { x: cm.x * view.scale, y: cm.y * view.scale };
-    // The summary covers neither the brackets nor the crewmate's own name.
     const clear: Box = {
       left: anchor.x - reach,
       top: anchor.y - reach,
       right: anchor.x + reach,
       bottom: anchor.y + reach,
     };
+    // The summary clears the name too: its box is read once per pose kind, then moved with the frame's placement.
     const name = nameRefs.current.get(cm.id);
-    if (name && name.getClientRects().length > 0) {
-      const label = local(name.getBoundingClientRect(), 0);
-      clear.left = Math.min(clear.left, label.left);
-      clear.top = Math.min(clear.top, label.top);
-      clear.right = Math.max(clear.right, label.right);
-      clear.bottom = Math.max(clear.bottom, label.bottom);
-    }
-    const size = { width: panel.offsetWidth, height: panel.offsetHeight };
+    const pose = name && labelPoses.current.get(name);
+    const shown = name !== undefined && !name.hidden && pose !== undefined;
+    clearLabel(layout, cm.id, shown, pose, clear, () =>
+      name && name.getClientRects().length > 0 ? local(name.getBoundingClientRect(), 0) : null,
+    );
     const localRoom = {
       within: local(room.within, -SUMMARY_MARGIN_PX),
       avoid: room.avoid.map((box) => local(box, SUMMARY_MARGIN_PX)),
@@ -784,19 +795,24 @@ export function CrewOrbit({
     const line = lineRef.current;
     if (!summary || !panel || !line || !shown) return;
     const from = poseOf(panel, line);
+    layoutRef.current = null;
     placeSummary();
     const before = placedFor.current?.panel === panel ? placedFor.current.target : null;
     if (before === null) openSummary(panel, line, angleRef.current);
     else if (before !== shown) moveSummary(panel, line, from, true);
     placedFor.current = { panel, target: shown };
-    const observer = new ResizeObserver(placeSummary);
+    const measureAnew = () => {
+      layoutRef.current = null;
+      placeSummary();
+    };
+    const observer = new ResizeObserver(measureAnew);
     observer.observe(panel);
-    const stopObservingRoom = observeSummaryRoom?.(placeSummary);
-    window.addEventListener("resize", placeSummary);
+    const stopObservingRoom = observeSummaryRoom?.(measureAnew);
+    window.addEventListener("resize", measureAnew);
     return () => {
       observer.disconnect();
       stopObservingRoom?.();
-      window.removeEventListener("resize", placeSummary);
+      window.removeEventListener("resize", measureAnew);
     };
   }, [summary, shown, placeSummary, aboveRails, summaryHost, observeSummaryRoom]);
   useSummaryFade(layerRef, leaving);
@@ -816,15 +832,8 @@ export function CrewOrbit({
         (wrap.contains(target) || layerRef.current?.contains(target) || target.contains(wrap))
       );
     };
-    // The formation's box is re-measured on layout changes and at most every
-    // quarter second of movement, so a sweep never forces a layout per event;
-    // while the scene glides it is measured on every move.
-    let rect: DOMRect | null = null;
-    let measuredAt = 0;
-    let gliding = false;
-    const invalidate = () => {
-      rect = null;
-    };
+    // The formation's box is the one the frame reads (./sceneReads.ts); it follows every glide.
+    const invalidate = () => sceneReads.current.invalidate();
     const leave = () => {
       pointerRef.current = null;
       dismissedRef.current = null;
@@ -883,19 +892,14 @@ export function CrewOrbit({
         return;
       }
       const real = performance.now();
-      if (!rect || gliding || real - measuredAt > 250) {
-        rect = wrap.getBoundingClientRect();
-        measuredAt = real;
-      }
-      const center = camera.current ? paintedCenter.current : null;
-      const x = e.clientX - (center?.x ?? rect.left + rect.width / 2);
-      const y = e.clientY - (center?.y ?? rect.top + rect.height / 2);
-      pointerRef.current = { x, y, movedAt: real };
+      const origin = sceneOrigin() ?? { x: 0, y: 0 };
+      const x = e.clientX - origin.x;
+      const y = e.clientY - origin.y;
+      pointerRef.current = { x, y, clientX: e.clientX, clientY: e.clientY, movedAt: real };
       const view = viewRef.current;
       // A name is part of its crewmate: pointing at it points at the crewmate.
-      // A glyph target is only the keyboard's way to a crewmate: it keeps at
-      // least 24 px where a crowded galaxy draws crew closer than that, so
-      // the pointer takes the nearest painted crewmate under it instead.
+      // A glyph target is only the keyboard's way to a crewmate: it keeps 24 px
+      // where a crowded galaxy draws closer, so the pointer takes the nearest crewmate.
       const named = e.target.closest("[data-crew-model-name], [data-crew-mark]");
       const glyphTarget = named?.classList.contains(GLYPH_TARGET_CLASS) ?? false;
       const own = targetId(named);
@@ -957,8 +961,7 @@ export function CrewOrbit({
       e.preventDefault();
       button.focus({ preventScroll: true });
     };
-    // A press on a glyph target opens the crewmate it landed on, which is the
-    // target's own unless a neighbour's target covers that crewmate.
+    // A press on a glyph target opens the crewmate it landed on: its own unless a neighbour's covers it.
     const onClick = (e: MouseEvent) => {
       if (e.detail === 0) return;
       const id = landed;
@@ -977,26 +980,9 @@ export function CrewOrbit({
     window.addEventListener("blur", leave);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("resize", invalidate);
-    const scene = wrapRef.current;
-    const glideStarts = (e: TransitionEvent) => {
-      if (e.target !== scene) return;
-      gliding = true;
-      rect = null;
-    };
-    const glideEnds = (e: TransitionEvent) => {
-      if (e.target !== scene) return;
-      gliding = false;
-      rect = null;
-    };
-    scene?.addEventListener("transitionrun", glideStarts);
-    scene?.addEventListener("transitionend", glideEnds);
-    scene?.addEventListener("transitioncancel", glideEnds);
     return () => {
       stopCamera();
       stopBrowsing();
-      scene?.removeEventListener("transitionrun", glideStarts);
-      scene?.removeEventListener("transitionend", glideEnds);
-      scene?.removeEventListener("transitioncancel", glideEnds);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerover", onOver);
       window.removeEventListener("pointerdown", onDown, true);
@@ -1010,7 +996,7 @@ export function CrewOrbit({
       // Nobody is watching the pointer any more: the stage runs at full speed.
       stageClock.target = 1;
     };
-  }, [chooseCamera, setHovered]);
+  }, [chooseCamera, setHovered, sceneOrigin]);
   useEffect(() => {
     if (interactive) return;
     delete document.documentElement.dataset.crewBrowsing;
@@ -1042,15 +1028,18 @@ export function CrewOrbit({
     duration: null,
   });
 
+  // The scene's glide and its parent's box, read only when they can have changed (./sceneReads.ts).
+  const summaryPlacedRef = useRef("");
+  useEffect(() => (wrapRef.current ? sceneReads.current.watch(wrapRef.current) : undefined), []);
+
   const step = useAnimationLoop(
     (real, paint, resumed) => {
       const reducedMotion = prefersReducedMotion();
       // Everything painted below reads stage time; only the theme re-read and
       // the pointer's rest are real time.
       const now = stageClock.advance(real);
-      // Shown again after its loop stood, the model first catches up, so the
-      // first frame shown does not jump (./catchUp.ts). A slow frame on a
-      // shown window takes its one clamped step, which keeps its cues.
+      // Shown again after its loop stood, the model first catches up so the first
+      // frame does not jump (./catchUp.ts); a slow frame takes one clamped step.
       const stood = steppedRef.current;
       if (resumed && !reducedMotion && stood !== null)
         catchUp(model, stood, now, (t) => crewRush.level(t));
@@ -1060,6 +1049,7 @@ export function CrewOrbit({
       const warp = reducedMotion ? null : crewWarp.frame(now);
       const supernova = reducedMotion ? null : crewSupernova.frame(now);
       const meteors = reducedMotion ? null : crewMeteors.frame(now);
+      model.maxStep = pacedStepSeconds(MAX_STEP_SECONDS);
       const frame = lightFrame(
         model.update(now, reducedMotion, crewRush.level(now), warp, supernova, meteors),
         focusRef.current,
@@ -1068,9 +1058,8 @@ export function CrewOrbit({
         reducedMotion ? 0 : light.duration,
       );
       light.at = real;
-      // Stopped while nothing can be seen, a step keeps the model, its cues
-      // to the character and the label current, and draws nothing once the
-      // layers hold a frame.
+      // Stopped while nothing can be seen, a step keeps the model, the character's
+      // cues and the label current, and draws nothing once the layers hold a frame.
       if (!paint && pictureRef.current) {
         stageClock.target = stageRateTarget(null);
         for (const cue of model.takeCues()) {
@@ -1141,7 +1130,10 @@ export function CrewOrbit({
           frameSceneScaleCss(sceneHeightFitCss(frame.scene, extent)),
         );
       }
-      const glide = sceneGlide(wrapNow);
+      const reads = sceneReads.current;
+      if (wrapNow)
+        reads.take(wrapNow, `${viewportWidth}:${viewportHeight}:${roomKey}:${extent}`, real);
+      const glide = reads.glide;
       // The first reach lands before the glide is switched on (./scene.css).
       if (wrapNow && !wrapNow.hasAttribute("data-crew-reach-glides"))
         wrapNow.setAttribute("data-crew-reach-glides", "");
@@ -1152,7 +1144,7 @@ export function CrewOrbit({
         heightFit: sceneHeightFit(frame, viewportHeight, extent),
       });
       if (wrapNow) {
-        const parent = wrapNow.parentElement?.getBoundingClientRect();
+        const parent = reads.parent;
         const intent = cameraIntent.current;
         const halfHeight = Math.max(extent / 2, frame.scene?.halfHeight ?? 0);
         const roomHeight = Math.max(0, viewportHeight - CREW_FIT.reservePx);
@@ -1203,15 +1195,34 @@ export function CrewOrbit({
       // What the stage eases toward from the next frame on. Reduced motion has
       // no rate: its one settled frame is already still.
       const pointer = pointerRef.current;
+      // A pointer that rests while the scene glides keeps its window place, so
+      // its place on the stage follows the geometry read this frame.
+      const origin = pointer ? sceneOrigin() : null;
+      if (pointer && origin) {
+        pointer.x = pointer.clientX - origin.x;
+        pointer.y = pointer.clientY - origin.y;
+      }
+      const inZone =
+        interactiveRef.current &&
+        pointer !== null &&
+        inCrewZone({ orbits: frame.orbits, crew: marks }, pointer.x, pointer.y, scale);
+      // Motion in use draws at the full pace (../motion.ts): the pointer in the
+      // crew's zone, a fidget's warp, blast or sky, a spark in flight, a glide.
+      const inUse =
+        inZone ||
+        warp !== null ||
+        supernova !== null ||
+        meteors !== null ||
+        frame.crew.some((c) => c.spark > 0.01) ||
+        sceneReads.current.gliding;
+      holdFullPace("crew", inUse && !reducedMotion ? FRAME_HOLD_MS : 0, real);
       if (reducedMotion) stageClock.settle();
       else
         stageClock.target = stageRateTarget(
           interactiveRef.current
             ? {
                 crew: frame.orbits.length > 0,
-                inZone:
-                  pointer !== null &&
-                  inCrewZone({ orbits: frame.orbits, crew: marks }, pointer.x, pointer.y, scale),
+                inZone,
                 onCrewmate: there,
                 restedMs: pointer ? real - pointer.movedAt : Number.POSITIVE_INFINITY,
               }
@@ -1236,10 +1247,12 @@ export function CrewOrbit({
         if (sky) near.canvas.dataset.crewMeteors = sky;
         else delete near.canvas.dataset.crewMeteors;
       }
-      if (shownRef.current) placeSummary();
       placeLit();
       const present = new Set<string>();
-      for (const cm of frame.crew) {
+      // Names nobody can see or focus stay where they were (a crowded fleet hides
+      // them, ./modelLabels.ts) and are placed on the frame that shows them.
+      const namesShown = labelsVisible || computers !== null;
+      for (const cm of namesShown ? frame.crew : []) {
         const element = nameRefs.current.get(cm.id);
         if (!element) continue;
         if (element.parentElement && !element.parentElement.hasAttribute("data-painted"))
@@ -1252,9 +1265,11 @@ export function CrewOrbit({
         const glyphTarget = Boolean(
           computers && (!namedClusters.has(cm.computerId ?? HOME_COMPUTER) || !names?.[cm.id]),
         );
-        const width = `${glyphTarget ? Math.max(24, cm.size) : placement.width}px`;
+        const pose = labelPose(placement, glyphTarget, cm.size, scale);
+        labelPoses.current.set(element, pose);
+        const width = `${pose.width}px`;
         if (element.style.width !== width) element.style.width = width;
-        const height = glyphTarget ? `${Math.max(24, cm.size)}px` : "";
+        const height = glyphTarget ? `${pose.height}px` : "";
         if (element.style.height !== height) element.style.height = height;
         if (element.classList.contains(GLYPH_TARGET_CLASS) !== glyphTarget)
           element.classList.toggle(GLYPH_TARGET_CLASS, glyphTarget);
@@ -1268,7 +1283,30 @@ export function CrewOrbit({
         if (element.parentElement?.style.opacity !== opacity)
           element.parentElement?.style.setProperty("opacity", opacity);
       }
-      for (const [id, element] of nameRefs.current) if (!present.has(id)) element.hidden = true;
+      if (namesShown)
+        for (const [id, element] of nameRefs.current) if (!present.has(id)) element.hidden = true;
+      // An open summary is placed after the names above wrote this paint's poses; a frame seats it again only when
+      // `summaryPlacedKey` changes (./sceneReads.ts holds the page reads).
+      if (shownRef.current) {
+        const seat = markOf(marks, shownRef.current, pointerRef.current);
+        const where = camera.current ?? paintedCenter.current;
+        const el = nameRefs.current.get(shownRef.current);
+        const pose = el && labelPoses.current.get(el);
+        const revision = sceneReads.current.revision;
+        const placed = summaryPlacedKey(
+          shownRef.current,
+          seat,
+          scale,
+          where,
+          revision,
+          el?.hidden,
+          pose,
+        );
+        if (summaryPlacedRef.current !== placed) {
+          summaryPlacedRef.current = placed;
+          placeSummary();
+        }
+      }
       const others = programMarks(frame).filter((mark) => mark.phase !== "leaving");
       const markKey = others.map((mark) => mark.id).join(" ");
       if (markKeyRef.current !== markKey) {
@@ -1414,7 +1452,7 @@ export function CrewOrbit({
       );
     },
     `${extent}:${version}:${viewportWidth}:${viewportHeight}:${roomKey}:${nameKey}:${shownColors}:${lit.project ?? ""}`,
-    { followsCards: true },
+    { followsCards: true, paced: true },
   );
   // While the loop is stopped, each change to the crew steps it once, so the
   // label and the character's cues stay current.

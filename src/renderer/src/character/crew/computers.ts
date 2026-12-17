@@ -717,7 +717,7 @@ export class ComputerOrbits extends CrewOrbit {
     supernova: SupernovaFrame | null = null,
     meteors: MeteorFrame | null = null,
   ): OrbitFrame {
-    const dt = Math.min(Math.max(0, now - this.clock) / 1000, 0.05);
+    const dt = Math.min(Math.max(0, now - this.clock) / 1000, this.maxStep);
     this.clock = now;
     // A crewmate arriving or gone can change the middle project, and with it others' groups.
     if (this.grouping?.grouping === "project" && this.present().join() !== this.rosterKey)
@@ -743,6 +743,7 @@ export class ComputerOrbits extends CrewOrbit {
           : CLUSTER_LAYOUT.crewGlyphPx;
       // The galaxy's arms read their room against the cluster's own glyph on screen.
       local.model.fleet.glyph = { px: glyph, share: CLUSTER_LAYOUT.sizeShare };
+      local.model.maxStep = this.maxStep;
       const delta = Math.max(0, now - local.last);
       local.last = now;
       if (computer.reachable) {

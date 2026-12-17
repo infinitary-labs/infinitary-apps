@@ -32,11 +32,11 @@ import {
   type MachineSnapshot,
 } from "./machine";
 import { isMeteor } from "./meteors";
-import { useAnimationLoop } from "./motion";
+import { FRAME_HOLD_MS, holdFullPace, paceSteps, useAnimationLoop } from "./motion";
 import { onPixelRatioChange } from "./pixelRatio";
 import { prefersReducedMotion } from "./reducedMotion";
 import { onCharacterRequest } from "./requests";
-import { stageClock, stageNow } from "./stageClock";
+import { MAX_STEP_SECONDS, stageClock, stageNow } from "./stageClock";
 import { isWarp } from "./warp";
 
 // The Firstmate on the home stage: the painter (./firstmatePainter) draws it,
@@ -211,6 +211,7 @@ export function Firstmate({
       if (!simRef.current || simRef.current.size !== size) {
         simRef.current = createSim(size, canvas, readKick(), foldStartsRef.current);
       }
+      paceSteps(simRef.current, MAX_STEP_SECONDS);
       if (submitRef.current !== lastSubmit.current) {
         lastSubmit.current = submitRef.current;
         machine.noteSubmit(now);
@@ -275,6 +276,8 @@ export function Firstmate({
           FM_WINDING_RANK,
         );
       } else crewMeteors.stopped(now);
+      // A playing fidget is motion in use: it draws at the full pace (./motion.ts).
+      holdFullPace("firstmate", snap.state === "fidget" ? FRAME_HOLD_MS : 0, real);
       if (snap.state !== ariaState.current) ariaState.current = snap.state;
       const drawn = {
         now,
@@ -311,7 +314,7 @@ export function Firstmate({
       pictureRef.current = true;
     },
     size,
-    { followsCards: true },
+    { followsCards: true, paced: true },
   );
 
   // While the loop is stopped, each input and each request on the

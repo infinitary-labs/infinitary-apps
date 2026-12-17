@@ -321,7 +321,8 @@ After the fade the figures' animation loops stop until the character is shown ag
 
 ## When the figures can be seen
 
-The first mate and the crew draw 60 frames a second while they can be seen, and run no frames while they cannot (the captain's answer on INF-10069's plan: "keep 60fps but when window is not visible then we should pause the work").
+The first mate and the crew draw while they can be seen and run no frames while they cannot (the captain's answer on INF-10069's plan: "keep 60fps but when window is not visible then we should pause the work").
+They aim for 30 frames a second at rest and 60 while something holds the full pace, as often as the display's refreshes allow ("The scene's pace", below).
 Both loops run through `useAnimationLoop` (`character/motion.ts`), which stops a loop while any of three facts holds:
 
 - **The page is hidden.**
@@ -334,6 +335,27 @@ Both loops run through `useAnimationLoop` (`character/motion.ts`), which stops a
 
 A stopped loop draws nothing once its canvas holds a picture; a canvas that mounted or was resized while unseen, coming back from Settings with a card up, say, draws once, so it is never blank when shown or read.
 The state name on the first mate's canvas and the crew's working and idle count stay current, because they are the signal, not the paint.
+
+### The scene's pace
+
+The two scene loops pass `paced: true` to `useAnimationLoop`; a loop that does not (the voice meter, and the card stage's own loop in `stage/cardStage.ts`) draws every display frame.
+A paced loop draws on a deadline that moves by `REST_FRAME_MS` (1000/30 ms) at rest and by `FULL_FRAME_MS` (1000/60 ms) while a holder named through `holdFullPace` (`character/motion.ts`) holds the full pace, and draws the first display frame that comes no more than 2 ms before it or any time after it (a display below the target rate, or one whose refresh falls just after, draws later than its deadline), so a 60, 75, 104, 120 or 144 Hz display averages 30 frames a second at rest and 60 held.
+Both rates are targets the display's refreshes limit: a 36 Hz display still averages 30 at rest, and held it draws every refresh, 36.
+A frame that comes late draws once and starts the schedule again.
+Three things hold it, the captain's pick on INA-167's plan: the pointer over the crew zone (`CrewOrbit`, even resting there, measured from where the stage is painted now), a playing fidget (the first mate's, and the crew's warp, supernova or meteor sky), and motion of the crew itself (a spark in flight, or the scene gliding), each renewed every frame for 250 ms.
+The stage clock reads the real frame time (`stageClock.ts`), so a skipped frame changes no speed: orbits, spins and fidgets keep their rates, and a painter's step stays capped at `MAX_STEP_SECONDS` (50 ms), so a stall and the unpaced card stage are not caught up.
+A paced loop adds the refreshes it skipped itself to that cap through `pacedStepSeconds` (`motion.ts`): each gap between refreshes since the last paint counts up to 50 ms, in the clock the painter steps in, the stage clock's own eased elapsed time for each gap, the same whichever loop asks first: stage time for the stage's motion, the crew's orbits and seat springs (at a tenth of normal rate a skipped 8 ms refresh then a 1 s stall steps 0.8 + 50 stage ms), real time for the first mate's eyes.
+Two skipped 28 ms refreshes step 56 ms, a skipped 28 ms refresh then a callback 56 ms late steps 28 + 50 ms, and a lone late callback or a stall steps 50 ms.
+The first mate takes the result as its cap for the frame, and the crew orbit passes it to the home orbit, its seat springs and each computer's orbit, so a refresh-limited display keeps its speed.
+
+The crew painter (`crew/crewmate.ts`) draws a frame in few calls.
+Only the crew ring draws batched (`drawCrewmate`'s `batched` argument); the card stage draws its crewmate wire by wire with gradient glows, as it always did.
+A batched solid's wires are one stroke for each of 32 alpha steps and its nodes one fill; a flickering solid keeps a stroke for each wire, since each wavers on its own.
+Every glow of the batched ring (a working crewmate's halo, the beacon's, a fixed star's, a spark's, a packet's, a program's mark) is a sprite drawn once per color in 4-level steps and stamped at its alpha, and the galaxy's dust fills once for each tint and alpha step, skipping a step with no motes and a mote too faint to show.
+Color strings are kept by their rounded channels when the alpha is a whole thousandth; any other alpha is formatted as it is.
+One path blends where its shapes overlap once, where a call each blended twice, so crossings differ from the older painter by design.
+`CrewOrbit` reads the scene's computed style and its parent's box only while a glide runs (a `transitionrun` or `transitionend` of a property that moves or resizes the scene, on the scene or any ancestor, the stage's vertical glide included, and not an ancestor's fade), when its own writes or the room changed, and at least once a second; it measures the scene's box, the summary's room and its panel anew only when the page was read anew, a room observer fires or the panel resizes (a moving anchor reuses them), and places an open summary again only when its mark (the program's ring, or the copy of a crewmate nearest the pointer), the scale, the camera, the scene's reads or the shown name's kind (text or glyph), size or visibility changed (`summaryPlacedKey`, `crew/hover.ts`), and moves the name buttons only while they can be seen, which is when the formation names its crew (`modelLabels.ts`) or several computers are shown.
+`tests/browser/crew-painter.test.ts` holds the painter to its predecessor's pixels (`tests/browser/legacyCrewPainter.ts`, frozen) and reads its per-frame cost on a seeded 75-crew fleet with one galaxy.
 Each changes only on an event, so the loop's `step` runs one frame that draws nothing when one comes: a prop of the first mate, a request on its channel (`character/emoteSignal.ts`, `character/flicker.ts`), or a change to the crew model.
 A state that ends on its own time, an emote or a submit's grace, steps again when it ends (`FirstmateMachine.nextChangeAt`).
 Shown again, a loop draws at once; the stage clock has run on meanwhile, and on that first frame the crew model first runs the last 2.5 s it missed in 50 ms steps (`crew/catchUp.ts`), so its springs stand where a loop that never stopped would have them and the first frame shown does not jump.

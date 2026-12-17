@@ -83,7 +83,7 @@ import { prefersReducedMotion } from "./reducedMotion";
 import { drawReplyGarnish, isReplyEmote, type ReplyFrame, replyFrame } from "./replies";
 import { drawSaturnOver, drawSaturnUnder, placeSaturnVertices, type SaturnLayout } from "./saturn";
 import { type SkyDots, skyEnvelope } from "./sky";
-import { stageNow } from "./stageClock";
+import { MAX_STEP_SECONDS, stageNow } from "./stageClock";
 import {
   drawSupernovaRemnant,
   drawSupernovaTrails,
@@ -389,6 +389,10 @@ export type Sim = {
   last: number;
   /** The last frame's real time: the eyes' own clock. */
   lastReal: number;
+  /** The longest step a frame takes; a paced scene raises it (./stageClock.ts). */
+  maxStep: number;
+  /** The eyes step in real time, so their cap is read in it (`pacedStepSeconds(…, "real")`). */
+  eyeMaxStep: number;
   cur: StateTargets;
   /** Busy-driven ember, blended separately from the state targets. */
   heat: number;
@@ -460,6 +464,8 @@ export function createSim(
     b: 0.9,
     last: stageNow(),
     lastReal: performance.now(),
+    maxStep: MAX_STEP_SECONDS,
+    eyeMaxStep: MAX_STEP_SECONDS,
     cur: { ...(FM_STATES.idle as StateTargets) },
     heat: 0,
     blink: new Blinker(),
@@ -654,9 +660,9 @@ export function drawFrame(
     sim.bgRgb = fmRgb(sim.bg || "#05070d");
     sim.lastRead = real;
   }
-  const dt = Math.min((now - sim.last) / 1000, 0.05);
+  const dt = Math.min((now - sim.last) / 1000, sim.maxStep);
   sim.last = now;
-  const eyeDt = Math.min(Math.max(0, real - sim.lastReal) / 1000, 0.05);
+  const eyeDt = Math.min(Math.max(0, real - sim.lastReal) / 1000, sim.eyeMaxStep);
   sim.lastReal = real;
   const tSec = now / 1000;
   const state = snap.state;

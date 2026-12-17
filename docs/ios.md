@@ -1323,6 +1323,17 @@ Xcode copies such a library into `Infinitary.app/Frameworks` and links it as `@r
 Without it, iOS 18 to 25 end the app at launch with dyld's "Library missing" (outside issue #1308).
 No phone check launches on an iOS before 26, so `scripts/phone-bundle-loads.ts` reads the built bundle instead: every required, not weak, `@rpath/` load of the app and of each extension must resolve through that binary's own runpaths to a file in the bundle, and a runpath outside it does not count.
 Every phone check's build (`scripts/phone-build.ts`, `scripts/test-phone.ts`) and the TestFlight archive (`scripts/release-phone.sh`, before export) run it and fail naming each load that reaches nothing.
+A system library can also leave iOS while the app still supports a release without it.
+WebKit's Swift overlay moved into WebKit itself in iOS 18.4,
+and the SDK still links an app built for iOS 18 to `/usr/lib/swift/libswiftWebKit.dylib` for WebKit's Swift-only methods,
+such as the `callAsyncJavaScript` overloads;
+iOS 18.4 and later iOS 18 releases no longer hold that library,
+so the app closed at launch there (outside issue #1904).
+Card,
+panel and share preview pages therefore run their scripts with `callInPage` (`PageScript.swift`),
+which calls WebKit's Objective-C method,
+and the same check refuses a required load of any library in `PHONE_DROPPED_SYSTEM_LIBRARIES`,
+naming it and the releases that lack it.
 
 ## The main thread's stack
 

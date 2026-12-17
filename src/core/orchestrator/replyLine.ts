@@ -1,4 +1,7 @@
 import { AUTOMATIC_EMOTE_WORDS } from "@shared/emotes";
+import { inLanguage } from "@shared/i18n/current";
+import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
+import * as m from "@shared/i18n/messages.generated";
 
 /**
  * The Firstmate's reply line (INF-772's plan, the captain's Approve and
@@ -25,6 +28,12 @@ export type ReplyFacts = {
   app?: string;
   acted?: boolean;
 };
+
+export function pendingReplyText(unresolved: boolean): string {
+  return inLanguage(SOURCE_LANGUAGE, () =>
+    unresolved ? `${m.cardAskNoticeTitle()}. ${m.cardAskNoticeClosing()}` : m.panelStillWorking(),
+  );
+}
 
 export function replyLine(facts: ReplyFacts): string | undefined {
   const closing = facts.closing?.replace(/\s+/gu, " ").trim();

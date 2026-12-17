@@ -7,9 +7,6 @@ import type { ActionName } from "@shared/actions";
 import type { AttachmentRef } from "@shared/attachments";
 import { AUTOMATIC_EMOTE_WORDS, type HostReplyEmote } from "@shared/emotes";
 import { isFeedbackRequest } from "@shared/feedback";
-import { inLanguage } from "@shared/i18n/current";
-import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
-import * as m from "@shared/i18n/messages.generated";
 import type { LastTurnReply } from "@shared/lastTurn";
 import { ridingAndMore } from "@shared/pictureSets";
 import { plainProblem } from "@shared/plainProblem";
@@ -62,7 +59,7 @@ import { unstepped } from "../freeze/passSteps";
 import { FIRSTMATE_FAILURE_CARD_ID, FIRSTMATE_SIGN_IN_CARD_ID } from "./hostCards";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 import type { ProjectFilter } from "./projectFilter";
-import { replyLine, replyWords, startedReply } from "./replyLine";
+import { pendingReplyText, replyLine, replyWords, startedReply } from "./replyLine";
 import {
   FIRSTMATE_CAPTAIN_THINKING_LEVEL,
   type FirstmateThinkingLevel,
@@ -1698,11 +1695,7 @@ export class FirstmateAgent {
       pending && target
         ? {
             askId: target,
-            text: inLanguage(SOURCE_LANGUAGE, () =>
-              delivery === "unresolved"
-                ? `${m.cardAskNoticeTitle()}. ${m.cardAskNoticeClosing()}`
-                : m.panelStillWorking(),
-            ),
+            text: pendingReplyText(delivery === "unresolved"),
             id: randomUUID(),
           }
         : undefined;

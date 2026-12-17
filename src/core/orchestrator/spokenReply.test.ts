@@ -16,7 +16,8 @@ describe("authored first mate replies", () => {
     const command = f.specs[0]?.tools.find((tool) => tool.name === "app_command");
     expect(command).toBeDefined();
     const result = await command!.run({
-      command: "infinitary-app-axi compose-reply --text 'The report is ready. No action is needed.'",
+      command:
+        "infinitary-app-axi compose-reply --text 'The report is ready. No action is needed.'",
     });
     expect(result.text).not.toMatch(/unknown|refused/i);
     f.session.emitTurnEnd("The report is ready.");
@@ -24,7 +25,9 @@ describe("authored first mate replies", () => {
     const receipt = f.events.find((event) => event.type === "user_turn");
     if (!receipt || receipt.type !== "user_turn" || !receipt.askId)
       throw new Error("Missing input receipt");
-    await vi.waitFor(() => expect(f.tasks.capture.getAsk(receipt.askId!)?.delivery).toBe("retrying"));
+    await vi.waitFor(() =>
+      expect(f.tasks.capture.getAsk(receipt.askId!)?.delivery).toBe("retrying"),
+    );
     expect(f.tasks.capture.getAsk(receipt.askId)?.acceptedAt).toBeNull();
   });
   it("keeps a command-mode composed answer readable after the normal card", async () => {
@@ -36,7 +39,8 @@ describe("authored first mate replies", () => {
       command: `infinitary-card-axi emit --title 'Report check incomplete' --body '<p>The last page could not be opened.</p>'`,
     });
     await command.run({
-      command: "infinitary-app-axi compose-reply --text 'The last page did not open. The check is not finished.'",
+      command:
+        "infinitary-app-axi compose-reply --text 'The last page did not open. The check is not finished.'",
     });
     f.session.emitTurnEnd("The report check is incomplete.");
     f.session.resolveNextPrompt();

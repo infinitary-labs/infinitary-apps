@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { INTEGRATIONS_WORDS } from "../../src/shared/integrations";
@@ -32,6 +33,7 @@ const SECOND_EMAIL = "side@example.test";
 
 let launched: LaunchedApp;
 let github: GitHubStub;
+let bare = "";
 let stop: (() => Promise<void>) | undefined;
 
 test.afterEach(async () => {
@@ -213,4 +215,89 @@ test("when a second GitHub account's sign-in stops being accepted, its own row a
     "data-forge-state",
     "ok",
   );
+});
+
+/** The author of the commit on the branch the crewmate pushed to the repository's local stand-in remote. */
+const pushedAuthor = () => {
+  const branches = execFileSync(
+    "git",
+    ["-C", bare, "for-each-ref", "--format=%(refname:short)", "refs/heads"],
+    { encoding: "utf8" },
+  )
+    .split("\n")
+    .filter((name) => name && name !== "main");
+  return execFileSync("git", ["-C", bare, "log", "-1", "--format=%an <%ae>", branches[0] ?? "main"], {
+    encoding: "utf8",
+  }).trim();
+};
+
+const addSecondAccount = async (page: LaunchedApp["page"]) => {
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("tab", { name: INTEGRATIONS_WORDS.title }).click();
+  await page.getByRole("button", { name: "Add another GitHub account" }).click();
+  await expect(codeOf(page)).toBeVisible();
+  github.device.approve(SECOND_TOKEN);
+  const second = page.locator(`[data-forge-account="${SECOND_LOGIN}"]`);
+  await expect(second).toContainText(SECOND_LOGIN, { timeout: 15_000 });
+  return second;
+};
+
+test("a crewmate's commit in a repository of the second account is authored as that account's Commits as", async () => {
+  ({ launched, github, bare } = await arrangeSignin({ signedIn: true, owner: "team" }, [
+    githubChange,
+    forgeSignin,
+  ]));
+  stop = async () => {
+    await launched.close();
+    await github.close();
+  };
+  const { page } = launched;
+  github.setLogin(SECOND_TOKEN, SECOND_LOGIN);
+  github.setPushers("team/meterlab", [SECOND_LOGIN]);
+
+  const second = await addSecondAccount(page);
+  await expect
+    .poll(() => repoAccounts(page), { timeout: 15_000 })
+    .toMatchObject({ "team/meterlab": SECOND_LOGIN });
+  const identity = second.locator("[data-commit-identity-form]");
+  await second.locator("[data-commit-identity-change]").click();
+  await identity.locator("input").nth(0).fill(SECOND_NAME);
+  await identity.locator("input").nth(1).fill(SECOND_EMAIL);
+  await identity.locator('button[type="submit"]').click();
+  await expect(second.locator("[data-commit-identity-value]")).toHaveText(
+    `${SECOND_NAME} <${SECOND_EMAIL}>`,
+  );
+  await page.keyboard.press("Escape");
+
+  await send(page, `${SPAWN_PROMPT_MARKER} meterlab ${GITHUB_CHANGE_PROMPT_MARKER}`);
+  await expect(shownCard(page, MOCK_GITHUB_CHANGE_CARD_TITLE)).toBeVisible({ timeout: 45_000 });
+  expect(pushedAuthor()).toBe(`${SECOND_NAME} <${SECOND_EMAIL}>`);
+});
+
+test("a 403 from the second account's read of a repository chooses nothing: the repository keeps the default and no account is saved for it", async () => {
+  ({ launched, github } = await arrangeSignin({ signedIn: true, owner: "team" }, [
+    githubChange,
+    forgeSignin,
+  ]));
+  stop = async () => {
+    await launched.close();
+    await github.close();
+  };
+  const { page } = launched;
+  github.setLogin(SECOND_TOKEN, SECOND_LOGIN);
+  // GitHub refuses the second account's read; it also says the default cannot push, so only the refusal decides.
+  github.setPushers("team/meterlab", [SECOND_LOGIN]);
+  github.refuseReads("team/meterlab", [SECOND_LOGIN], 403);
+
+  await addSecondAccount(page);
+  // The app read the repository as each account; the second was refused and the default has no push access.
+  await expect
+    .poll(() => github.callers(), { timeout: 15_000 })
+    .toEqual(
+      expect.arrayContaining([
+        `GET /repos/team/meterlab as ${SECOND_LOGIN}`,
+        `GET /repos/team/meterlab as ${STUB_LOGIN}`,
+      ]),
+    );
+  expect(await repoAccounts(page)).not.toHaveProperty(["team/meterlab"]);
 });

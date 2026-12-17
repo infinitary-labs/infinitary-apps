@@ -260,6 +260,8 @@ export type GitHubStub = {
   setLogin: (token: string, login: string) => void;
   /** The accounts that may push to `owner/name`; a repository left unset accepts every account. */
   setPushers: (fullName: string, logins: string[]) => void;
+  /** Make the repository's own read answer these accounts with a status, as GitHub does for a token it will not serve (403) or a repository it hides (404). */
+  refuseReads: (fullName: string, logins: string[], status: 403 | 404) => void;
   /** How the next device code ends when the app asks for its sign-in. */
   device: {
     /** The user-facing code the next sign-in attempt displays. */

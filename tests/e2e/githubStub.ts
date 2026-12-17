@@ -182,6 +182,7 @@ export async function startGitHubStub(
   const loginOfToken = new Map<string, string>();
   /** The accounts that may push to a repository (`owner/name`); one not listed accepts every account. */
   const pushers = new Map<string, string[]>();
+  const refusedReads = new Map<string, { logins: string[]; status: 403 | 404 }>();
   const refreshes: string[] = [];
   /** A sign-in as GitHub hands it over, short-lived or not. */
   const issue = (token: string) => {
@@ -808,6 +809,11 @@ export async function startGitHubStub(
           const fullName = `${owner}/${name}`;
           const index = projects.findIndex((project) => project.fullName === fullName);
           const project = projects[index];
+          const refused = refusedReads.get(fullName);
+          if (refused?.logins.includes(callerLogin())) {
+            send(refused.status, { message: refused.status === 403 ? "Forbidden" : "Not Found" });
+            return;
+          }
           evidenceProjects.add(index + 2);
           send(200, {
             id: index + 2,
@@ -1486,6 +1492,9 @@ export async function startGitHubStub(
     },
     setPushers: (fullName, logins) => {
       pushers.set(fullName, logins);
+    },
+    refuseReads: (fullName, logins, status) => {
+      refusedReads.set(fullName, { logins, status });
     },
     device: {
       setCode: (code) => {

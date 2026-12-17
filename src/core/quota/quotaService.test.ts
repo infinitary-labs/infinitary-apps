@@ -315,3 +315,28 @@ describe("mergeStaleProviders", () => {
     expect(mergeStaleProviders(next, previous, 3000).providers[0]?.windows).toEqual([]);
   });
 });
+
+/**
+ * Intent: issue 855 - Antigravity's allowance reads on the schedule every
+ * other provider reads on (start, every five minutes, focus, wake), and on
+ * no other refresh: a press, a pushed reading or a changed login are not it.
+ */
+describe("QuotaService scheduled listeners", () => {
+  it("tell a listener of each scheduled reason and of no other", async () => {
+    const refresh = vi.fn(async () => ({ snapshot: SNAPSHOT, catalog: CATALOG }));
+    const service = new QuotaService({
+      refresh,
+      db: openInMemoryDatabase(),
+      broadcast: vi.fn(),
+      now: () => 5000,
+    });
+    const heard = vi.fn();
+    service.onScheduled(heard);
+
+    for (const reason of ["startup", "interval", "focus", "resume"]) await service.refresh(reason);
+    expect(heard).toHaveBeenCalledTimes(4);
+
+    for (const reason of ["demand", "pushed", "account-changed"]) await service.refresh(reason);
+    expect(heard).toHaveBeenCalledTimes(4);
+  });
+});

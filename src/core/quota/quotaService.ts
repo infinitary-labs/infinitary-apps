@@ -27,6 +27,8 @@ const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
  * whose reading must be taken under the new login.
  */
 const FORCED_REASONS: ReadonlySet<string> = new Set(["demand", "account-changed"]);
+/** The reasons the sensor refreshes by schedule, with nobody asking. */
+const SCHEDULED_REASONS: ReadonlySet<string> = new Set(["startup", "interval", "focus", "resume"]);
 /** A focus event only refreshes when the last snapshot is older than this. */
 const FOCUS_STALENESS_MS = 60 * 1000;
 /**
@@ -65,6 +67,7 @@ export class QuotaService {
   /** The forced refresh waiting on the one in flight, by reason. */
   private readonly followUps = new Map<string, Promise<QuotaSnapshotView | undefined>>();
   private interval: ReturnType<typeof setInterval> | undefined;
+  private readonly scheduledListeners: (() => void)[] = [];
   private readonly now: () => number;
   private readonly snapshots: QuotaSnapshotStore;
 
@@ -118,6 +121,15 @@ export class QuotaService {
     this.options.broadcast(this.latestSnapshot);
   }
 
+  /**
+   * Tells `listener` each time the schedule asks for a reading (the start,
+   * every five minutes, a window gaining focus, a wake), so a provider this
+   * sensor does not read can read on the same schedule (docs/quota.md).
+   */
+  onScheduled(listener: () => void): void {
+    this.scheduledListeners.push(listener);
+  }
+
   start(): void {
     this.interval = setInterval(() => {
       void this.refresh("interval");
@@ -166,6 +178,7 @@ export class QuotaService {
    * taken after a request the old login started.
    */
   refresh(reason: string): Promise<QuotaSnapshotView | undefined> {
+    if (SCHEDULED_REASONS.has(reason)) for (const listener of this.scheduledListeners) listener();
     if (this.refreshing) {
       if (FORCED_REASONS.has(reason) && this.refreshingReason !== reason) {
         let followUp = this.followUps.get(reason);

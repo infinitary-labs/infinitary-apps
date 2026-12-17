@@ -86,7 +86,7 @@ Stop any Antigravity work on that computer first, since a running Antigravity CL
 If you had connected more than one Antigravity account on a computer, Infinitary keeps the active one, removes the others, deletes the Antigravity sign-ins it had saved, and a card says so.
 Infinitary asks Antigravity which Gemini models your plan offers right after you sign in, when it starts, every few hours and when you open **Intelligence** in Settings, without sending a message, so a model Google adds to your plan shows up on its own.
 Antigravity's Orchestrator models are left out because they work only inside Antigravity.
-Its allowance is read every five minutes while your crew works on it, and when you open **Intelligence** or press **Refresh**.
+Its allowance is read when Infinitary starts and every five minutes after, as for Claude and Codex, and when you open **Intelligence** or press **Refresh**.
 
 ## Read your plan's allowance
 

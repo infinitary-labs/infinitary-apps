@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "card-thread-status-height",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Cards no longer shrink as a reply arrives",
+      "body": "A card with its thread open keeps its height when the waiting message gives way to working and when the author finishes. The card can still grow to show a new reply.",
+      "noPicture": "A still picture cannot show the card staying in place across the change of status.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1363,6 +1363,20 @@ commandProjectFocusOpen
 commandProjectFocusOpenWords		
 commandProjectsMoveFromFirstmate		
 commandProjectsMoveFromFirstmateWords		
+commandReaderFaster		
+commandReaderFasterWords		
+commandReaderNext		
+commandReaderNextWords		
+commandReaderPause		
+commandReaderPauseWords		
+commandReaderPrevious		
+commandReaderPreviousWords		
+commandReaderSlower		
+commandReaderSlowerWords		
+commandReaderToggle		
+commandReaderToggleWords		
+commandReaderVoice		
+commandReaderVoiceWords		
 commandRegionsDown		
 commandRegionsDownWords		
 commandRegionsLeft		
@@ -3039,6 +3053,8 @@ panelChangeProjectName
 panelChangeProjectRunsOn		
 panelChangeProjectSettings		
 panelChangeProjectsFolder		
+panelChangeReadAloud		
+panelChangeReadSpeed		
 panelChangeRefreshUsage		
 panelChangeReleasePage		
 panelChangeRunbook		
@@ -4293,8 +4309,12 @@ refuseNoPictureIsOpen
 refuseNoReleaseNotesYet		
 refuseNoUpdateIsAvailable		
 refuseNoUpdateIsSavingWorkNow		
+refuseNoVoiceToRead		
 refuseNothingIsBeingFound		
+refuseNothingIsReading		
 refuseOnlyOneFirstMate		
+refuseReadingIsFastest		
+refuseReadingIsSlowest		
 refuseRunbooksFolderOn	computer	
 refuseSecretsIsNotInThisBuild		
 refuseSecretsTab		
@@ -6503,6 +6523,13 @@ settingsSoundOwnRemove
 settingsSoundOwnRemoveNamed	name	
 settingsSoundPauseWhenAway		
 settingsSoundPauseWhenAwayDescription		
+settingsSoundReadAloud		
+settingsSoundReadAloudDescription		
+settingsSoundReadSpeed		
+settingsSoundReadSpeedDescription		
+settingsSoundReadVoice		
+settingsSoundReadVoiceBest		
+settingsSoundReadVoiceDescription		
 settingsSoundStyle		
 settingsSoundStyleColdSleep		
 settingsSoundStyleColdSleepDescription		
@@ -7190,6 +7217,18 @@ shellPromptTranscribingShort
 shellPromptVoice	key	
 shellPromptVoiceShort	key	
 shellPromptVoiceShortest	key	
+shellReadAloudBack		
+shellReadAloudCarryOn		
+shellReadAloudCount	current,total	
+shellReadAloudNext		
+shellReadAloudNoVoice		
+shellReadAloudPause		
+shellReadAloudSpeed		
+shellReadAloudSpeedValue	speed	
+shellReadAloudStart		
+shellReadAloudStop		
+shellReadAloudVoiceNamed	name	
+shellReadAloudVoices		
 shellReducedMotionChangeLinux		
 shellReducedMotionChangeMac		
 shellReducedMotionCrewSubject		

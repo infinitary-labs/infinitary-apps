@@ -1,0 +1,10 @@
+/* Reading a card aloud (cardReader.ts): the sentence being said, and the word
+   apart, on the window's own words. A card's page draws its own the same way
+   (FRAME_FIND_SCRIPT). */
+::highlight(inf-read) {
+  background: var(--accent-dim);
+}
+::highlight(inf-read-current) {
+  background: var(--accent);
+  color: var(--bg-0);
+}

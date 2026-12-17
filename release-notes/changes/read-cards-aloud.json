@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "read-cards-aloud",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Have the card at the front read to you",
+      "body": "A new button beside the sound button reads the card at the front aloud, sentence by sentence, with a voice on your computer, lighting the words as it goes. Turn it on once and each card that comes to the front is read. Rest on the button to go back, pause or skip a sentence and to pick the voice and speed; Infinitary keeps your last choice, and the music goes quiet while it speaks.",
+      "picture": {
+        "dark": "read-cards-aloud-dark.webp",
+        "light": "read-cards-aloud-light.webp",
+        "alt": "The top bar with the read aloud button next to the sound button, its pill open to show Back, Pause and Next, the voice name and the speed"
+      },
+      "docsSite": ["settings"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

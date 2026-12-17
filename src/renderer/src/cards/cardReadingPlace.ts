@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { moveScroller } from "./cardFind";
 
 /** In-session reading places, like reply drafts; never saved across a restart. */
 const places = new Map<string, number>();
@@ -40,7 +41,7 @@ export function useCardReadingPlace(id: string, shown = true) {
           taken();
           return;
         }
-        body.scrollTop = top;
+        moveScroller(body, top);
         left = body.scrollTop;
         if (shown && left >= top - 1) restored = true;
       };

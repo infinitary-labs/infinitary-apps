@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
+import { movedScrollerWithin } from "../../src/renderer/src/cards/cardFind";
 import { useCardReadingPlace } from "../../src/renderer/src/cards/cardReadingPlace";
 import { ResponseCard } from "../../src/renderer/src/design/cards/ResponseCard";
 
@@ -118,6 +119,8 @@ test("a card prepared unseen comes back to its reading place when it is shown", 
   prepared.draw({ shown: true, bare: false, words: WORDS });
   await frames();
   expect(prepared.body.scrollTop).toBe(PLACE);
+  // The restore is the window's own move: the reader reads its scroll event as no one's (docs/read-aloud.md).
+  expect(movedScrollerWithin(250)).toBe(true);
   prepared.retire();
   expect(await nextVisit(id)).toBe(PLACE);
 });

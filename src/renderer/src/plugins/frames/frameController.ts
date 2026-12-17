@@ -457,6 +457,13 @@ export type FrameRevealed = {
   shown?: { index: number; pictures: FramePicture[] };
 };
 
+type FindSlot = {
+  seq: number;
+  read?: (text: string | undefined) => void;
+  mark?: (box: { top: number; height: number } | undefined) => void;
+  markId?: number;
+};
+
 export class FrameController {
   private spec: FrameMountSpec;
   private theme: FrameTheme;
@@ -505,14 +512,12 @@ export class FrameController {
     offerId: string;
     resolve: (box: FrameRevealed | undefined) => void;
   };
+  private readClicks = new Set<(seq: number, offset: number) => void>();
   private findSeq = 0;
   private findMarks = 0;
-  private finding?: {
-    seq: number;
-    read?: (text: string | undefined) => void;
-    mark?: (box: { top: number; height: number } | undefined) => void;
-    markId?: number;
-  };
+  /** Find's read and the reading aloud's, each with its own marks; the numbers are shared so an answer names one. */
+  private finding?: FindSlot;
+  private reading?: FindSlot;
   private collectSeq = 0;
   private questionSeq = 0;
   private questioning?: { seq: number; resolve: (where: FrameQuestioned | undefined) => void };
@@ -803,17 +808,23 @@ export class FrameController {
         );
         return;
       }
+      case "read-click": {
+        for (const listener of this.readClicks) listener(message.seq, message.offset);
+        return;
+      }
       case "find-text": {
-        if (this.finding?.seq === message.seq) this.finding.read?.(message.text);
+        for (const slot of [this.finding, this.reading])
+          if (slot?.seq === message.seq) slot.read?.(message.text);
         return;
       }
       case "found": {
-        if (this.finding?.seq === message.seq && this.finding.markId === message.mark)
-          this.finding.mark?.(
-            message.top !== undefined && message.height !== undefined
-              ? { top: message.top, height: message.height }
-              : undefined,
-          );
+        for (const slot of [this.finding, this.reading])
+          if (slot?.seq === message.seq && slot.markId === message.mark)
+            slot.mark?.(
+              message.top !== undefined && message.height !== undefined
+                ? { top: message.top, height: message.height }
+                : undefined,
+            );
         return;
       }
       case "questioned": {
@@ -1046,52 +1057,75 @@ export class FrameController {
   }
 
   /**
+   * Hears a click on the page's words while the card is read aloud
+   * (docs/read-aloud.md): the number of the last read and where in its words
+   * the click landed.
+   */
+  onReadClick(listener: (seq: number, offset: number) => void): () => void {
+    this.readClicks.add(listener);
+    return () => {
+      this.readClicks.delete(listener);
+    };
+  }
+
+  /**
    * The words the document shows, in reading order, for finding in the
    * shown card (docs/keyboard.md, "Finding in the shown card"); undefined
    * when the document is not born or does not answer. Each read starts a new
    * finding: the marks that follow name the words of this read.
    */
-  findRead(): Promise<{ seq: number; text: string } | undefined> {
+  findRead(name?: "inf-read"): Promise<{ seq: number; text: string } | undefined> {
     if (this.disposed || !this.ready || !this.documentId) return Promise.resolve(undefined);
-    this.finding?.read?.(undefined);
-    this.finding?.mark?.(undefined);
+    const own = name === "inf-read" ? "reading" : "finding";
+    this[own]?.read?.(undefined);
+    this[own]?.mark?.(undefined);
     const seq = ++this.findSeq;
     return new Promise((resolve) => {
       const timer = globalThis.setTimeout(() => finish(undefined), FRAME_COLLECT_TIMEOUT_MS);
       const finish = (text: string | undefined) => {
         globalThis.clearTimeout(timer);
-        if (this.finding?.seq === seq) this.finding = { seq };
+        if (this[own]?.seq === seq) this[own] = { seq };
         resolve(text === undefined ? undefined : { seq, text });
       };
-      this.finding = { seq, read: finish };
-      this.port.post({ fm: V, type: "find-read", document: this.documentId!, seq });
+      this[own] = { seq, read: finish };
+      this.port.post({
+        fm: V,
+        type: "find-read",
+        document: this.documentId!,
+        seq,
+        ...(name ? { name } : {}),
+      });
     });
   }
 
   /**
    * Draws the matches of the read numbered `seq` - offsets into its words -
    * with `current` lit and its folded section open, and answers with the
-   * current match's box in the document. No spans clears every match.
+   * current match's box in the document. No spans clears every match. `name`
+   * draws the reading aloud's marks from its own read, leaving Find's alone.
    */
   findMark(
     seq: number,
     spans: [number, number][],
     current: number,
+    name?: "inf-read",
   ): Promise<{ top: number; height: number } | undefined> {
     if (this.disposed || !this.ready || !this.documentId) return Promise.resolve(undefined);
-    if (spans.length > 0 && this.finding?.seq !== seq) return Promise.resolve(undefined);
-    this.finding?.mark?.(undefined);
-    const mark = spans.length > 0 ? seq : ++this.findSeq;
+    const own = name === "inf-read" ? "reading" : "finding";
+    if ((spans.length > 0 || own === "reading") && this[own]?.seq !== seq)
+      return Promise.resolve(undefined);
+    this[own]?.mark?.(undefined);
+    // Clearing the reading's marks keeps its read; clearing Find's ends the read they named.
+    const mark = spans.length > 0 || own === "reading" ? seq : ++this.findSeq;
     return new Promise((resolve) => {
       const timer = globalThis.setTimeout(() => finish(undefined), FRAME_COLLECT_TIMEOUT_MS);
       const finish = (box: { top: number; height: number } | undefined) => {
         globalThis.clearTimeout(timer);
-        if (this.finding?.seq === mark && this.finding.mark === finish)
-          this.finding = { seq: mark };
+        if (this[own]?.seq === mark && this[own]?.mark === finish) this[own] = { seq: mark };
         resolve(box);
       };
       const markId = ++this.findMarks;
-      this.finding = { seq: mark, mark: finish, markId };
+      this[own] = { seq: mark, mark: finish, markId };
       this.port.post({
         fm: V,
         type: "find-mark",
@@ -1100,6 +1134,7 @@ export class FrameController {
         mark: markId,
         spans,
         current,
+        ...(name ? { name } : {}),
       });
     });
   }

@@ -9,7 +9,9 @@ import {
   crewGroupingSchema,
   crewLabelsOf,
   crewLabelsSchema,
+  DEFAULT_READ_SPEED,
   defaultCardSizeSchema,
+  readSpeedSchema,
   uiSizeSchema,
   washStrengthSchema,
 } from "./preferences";
@@ -150,6 +152,34 @@ export const appearanceLines = {
     toRequest: (v, current) => [{ ...(current as Appearance), ambientPlaysWhenAway: !v.pause }],
     readValue: (current) => ({ pause: (current as Appearance).ambientPlaysWhenAway !== true }),
     done: (v) => `ambient music ${v.pause ? "pauses" : "plays"} while you're away`,
+  },
+  "read-aloud": {
+    fields: ["readAloud"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ on: z.boolean() }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Read cards aloud, when asked: on makes the window read the card at the front aloud with the voice of the computer the person is at, and each card that comes to the front after it; off (the default) stops it. A computer with no voice of its own cannot read aloud, so never tell its user it will; the voice itself is chosen in the reading pill and Settings, never by you.",
+    toRequest: (v, current) => [{ ...(current as Appearance), readAloud: v.on }],
+    readValue: (current) => ({ on: (current as Appearance).readAloud === true }),
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) => `reading cards aloud ${v.on ? "on" : "off"}`,
+  },
+  "read-speed": {
+    fields: ["readSpeed"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ speed: readSpeedSchema }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "How fast cards are read aloud, when asked: a speed from 0.75 to 2, where 1 is normal speed (the default). It changes only the pace of the voice, never what is read or whether reading is on.",
+    toRequest: (v, current) => [{ ...(current as Appearance), readSpeed: v.speed }],
+    readValue: (current) => ({ speed: (current as Appearance).readSpeed ?? DEFAULT_READ_SPEED }),
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) => `reading speed ${v.speed}`,
   },
   "card-size": {
     // Keep cards maximized turned on or off forgets the last maximize (cardsMaximized).

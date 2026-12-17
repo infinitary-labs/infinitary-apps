@@ -241,6 +241,14 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   },
   {
     section: "appearance",
+    item: "read-aloud",
+    title: m.settingsSoundReadAloud,
+    words: m.settingsPlaceWordsSound,
+  },
+  { section: "appearance", item: "read-voice", title: m.settingsSoundReadVoice },
+  { section: "appearance", item: "read-speed", title: m.settingsSoundReadSpeed },
+  {
+    section: "appearance",
     item: "ambient-away",
     title: m.settingsSoundPauseWhenAway,
     drawnOn: "presence",

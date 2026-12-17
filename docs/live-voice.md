@@ -39,7 +39,7 @@ The session itself carries only that token, so the key never reaches the call or
 
 `inf:call:start` opens a call for the window that asks (`Calls`, `src/core/call/calls.ts`); one call at a time.
 Its pushes, `inf:call:live`, go to that window alone: state (`connecting`, `live`, `ended` with why), the voice's audio, a cut when the person talks over it, words heard and said, and how many requests are still working.
-It ends when the person hangs up (`endCall`), the window goes, the provider closes it, or it fails; while a call is on the dictation key does nothing else and the ambient music hushes.
+It ends when the person hangs up (`endCall`), the window goes, the provider closes it, or it fails; while a call is on the dictation key does nothing else, the ambient music hushes and the card reader pauses (`docs/read-aloud.md`).
 
 ### What the voice is told
 

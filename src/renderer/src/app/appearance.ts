@@ -12,6 +12,7 @@ import {
   DEFAULT_AMBIENT_STYLE,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
+  DEFAULT_READ_SPEED,
   type DefaultCardSize,
   type Theme,
   type UiSize,
@@ -80,6 +81,15 @@ export type AppearanceSlice = {
   ambientStyle: string;
   /** The person's own styles, which the first mate writes (docs/ambient-music.md, "Your own styles"). */
   ambientOwnStyles: SavedOwnStyle[];
+  /**
+   * Whether the window reads the card at the front aloud, the speed and the
+   * voice last played, as saved (docs/read-aloud.md): one on/off for the top
+   * bar's button, its key and Settings' switch. An empty voice is the best
+   * one this computer has.
+   */
+  readAloud: boolean;
+  readSpeed: number;
+  readVoice: string;
   /** How Settings → Usage shows every amount, remembered by the core (docs/usage.md). */
   usageUnit: UsageUnit;
   /** The Wrapped view's last options as saved, or null before any (docs/usage.md, "Wrapped"). */
@@ -118,6 +128,9 @@ export type AppearanceSlice = {
   setAmbientPlaysWhenAway: (plays: boolean) => void;
   setAmbientVolume: (volume: number) => void;
   setAmbientStyle: (style: string) => void;
+  setReadAloud: (on: boolean) => void;
+  setReadSpeed: (speed: number) => void;
+  setReadVoice: (voice: string) => void;
   /** Removes one of the person's own styles; the default plays if it was playing. */
   removeAmbientOwnStyle: (id: string) => void;
   setUsageUnit: (unit: UsageUnit) => void;
@@ -150,6 +163,9 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     ambientVolume: appearance.ambientVolume ?? DEFAULT_AMBIENT_VOLUME,
     ambientStyle: appearance.ambientStyle ?? DEFAULT_AMBIENT_STYLE,
     ambientOwnStyles: appearance.ambientOwnStyles ?? NO_OWN_STYLES,
+    readAloud: appearance.readAloud ?? false,
+    readSpeed: appearance.readSpeed ?? DEFAULT_READ_SPEED,
+    readVoice: appearance.readVoice ?? "",
     usageUnit: appearance.usageUnit ?? DEFAULT_USAGE_UNIT,
     usageWrapped: appearance.usageWrapped ?? null,
     usageWrappedOpened: appearance.usageWrappedOpened ?? null,
@@ -243,6 +259,9 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ambientVolume: s.ambientVolume,
         ambientStyle: s.ambientStyle,
         ambientOwnStyles: s.ambientOwnStyles,
+        readAloud: s.readAloud,
+        readSpeed: s.readSpeed,
+        ...(s.readVoice ? { readVoice: s.readVoice } : {}),
         usageUnit: s.usageUnit,
         ...(s.usageWrapped ? { usageWrapped: s.usageWrapped } : {}),
         ...(s.usageWrappedOpened ? { usageWrappedOpened: s.usageWrappedOpened } : {}),
@@ -273,6 +292,9 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     ambientVolume: DEFAULT_AMBIENT_VOLUME,
     ambientStyle: DEFAULT_AMBIENT_STYLE,
     ambientOwnStyles: NO_OWN_STYLES,
+    readAloud: false,
+    readSpeed: DEFAULT_READ_SPEED,
+    readVoice: "",
     usageUnit: DEFAULT_USAGE_UNIT,
     usageWrapped: null,
     usageWrappedOpened: null,
@@ -375,6 +397,18 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setAmbientStyle: (ambientStyle) => {
       set({ ambientStyle });
       saveAppearance("ambientStyle", { ambientStyle });
+    },
+    setReadAloud: (readAloud) => {
+      set({ readAloud });
+      saveAppearance("readAloud", { readAloud });
+    },
+    setReadSpeed: (readSpeed) => {
+      set({ readSpeed });
+      saveAppearance("readSpeed", { readSpeed });
+    },
+    setReadVoice: (readVoice) => {
+      set({ readVoice });
+      saveAppearance("readVoice", { readVoice });
     },
     removeAmbientOwnStyle: (id) => {
       const s = get();

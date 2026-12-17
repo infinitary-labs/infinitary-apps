@@ -61,6 +61,8 @@
   "panelChangeProjectRunsOn": "الحاسوب الذي ينفّذ مهام مشروع",
   "panelChangeProjectSettings": "إعدادات مشروع",
   "panelChangeProjectsFolder": "مجلد المشاريع",
+  "panelChangeReadAloud": "قراءة البطاقات بصوت عال",
+  "panelChangeReadSpeed": "سرعة القراءة",
   "panelChangeRefreshUsage": "تحديث الاستخدام",
   "panelChangeReleasePage": "فتح صفحة إصدار",
   "panelChangeRunbook": "أدلة التشغيل المفعّلة",

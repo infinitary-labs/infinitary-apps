@@ -5,7 +5,14 @@ import { ownLanguageName, SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { loadLanguage } from "@shared/i18n/load";
 import * as m from "@shared/i18n/messages.generated";
 import { choosableLanguages, FOLLOWS_COMPUTER } from "@shared/i18n/start";
-import { ambientStyleIn, UI_SIZES, type UiSize } from "@shared/preferences";
+import {
+  ambientStyleIn,
+  READ_SPEED_MAX,
+  READ_SPEED_MIN,
+  READ_SPEED_STEP,
+  UI_SIZES,
+  type UiSize,
+} from "@shared/preferences";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "../ambient/presence";
 import { describeOwnStyle, STYLE_GROUPS, STYLE_WORDS, styleWords } from "../ambient/styleList";
@@ -14,6 +21,7 @@ import { useCommandKeys } from "../app/keyHints";
 import { notePickerChange, takePickerFocus, windowDefaultLanguage } from "../app/language";
 import { useProjectFocus } from "../app/projectFocus";
 import { useShellStore } from "../app/store";
+import { useReader } from "../cards/cardReader";
 import { CREW_NAMES_UP_TO } from "../character/crew/orbitalPlanes";
 import { Button, GroupedPills, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
@@ -373,6 +381,12 @@ function SoundRows() {
   const setPlaysWhenAway = useShellStore((s) => s.setAmbientPlaysWhenAway);
   // Offered only where this computer can tell nobody is at it.
   const watched = usePresence((s) => s.watched);
+  const readAloud = useShellStore((s) => s.readAloud);
+  const setReadAloud = useShellStore((s) => s.setReadAloud);
+  const readSpeed = useShellStore((s) => s.readSpeed);
+  const setReadSpeed = useShellStore((s) => s.setReadSpeed);
+  const setReadVoice = useShellStore((s) => s.setReadVoice);
+  const reader = useReader();
   const appearanceError = useShellStore((s) => s.appearanceError);
   const errorFor = (choice: AppearanceChoice) =>
     appearanceError?.choice === choice ? appearanceError.message : null;
@@ -503,6 +517,79 @@ function SoundRows() {
             }
           />
         )}
+        {/* The card reader (docs/read-aloud.md): the same switch, voice and speed as the top bar's Read aloud button. */}
+        <SettingRow
+          id="read-aloud"
+          error={errorFor("readAloud")}
+          title={m.settingsSoundReadAloud()}
+          description={
+            reader.available ? m.settingsSoundReadAloudDescription() : m.shellReadAloudNoVoice()
+          }
+          control={
+            <Switch
+              checked={readAloud}
+              aria-label={m.settingsSoundReadAloud()}
+              onChange={setReadAloud}
+              off={!reader.available && !readAloud}
+              note={m.shellReadAloudNoVoice()}
+            />
+          }
+        />
+        <SettingRow
+          id="read-voice"
+          error={errorFor("readVoice")}
+          title={m.settingsSoundReadVoice()}
+          description={m.settingsSoundReadVoiceDescription()}
+          control={
+            <select
+              aria-label={m.settingsSoundReadVoice()}
+              value={reader.voice}
+              onChange={(event) => setReadVoice(event.target.value)}
+              style={{ ...FIRSTMATE_SELECT_STYLE, fontFamily: "var(--font-ui)" }}
+            >
+              {reader.voices.length === 0 && (
+                <option value="">{m.settingsSoundReadVoiceBest()}</option>
+              )}
+              {reader.voices.map((voice) => (
+                <option key={voice.id} value={voice.id}>
+                  {voice.name}
+                </option>
+              ))}
+            </select>
+          }
+        />
+        <SettingRow
+          id="read-speed"
+          error={errorFor("readSpeed")}
+          title={m.settingsSoundReadSpeed()}
+          description={m.settingsSoundReadSpeedDescription()}
+          control={
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "var(--space-2)",
+                color: "var(--fg-2)",
+                fontFamily: "var(--font-ui)",
+                fontSize: "var(--text-sm)",
+              }}
+            >
+              <input
+                type="range"
+                min={READ_SPEED_MIN}
+                max={READ_SPEED_MAX}
+                step={READ_SPEED_STEP}
+                value={readSpeed}
+                aria-label={m.settingsSoundReadSpeed()}
+                onChange={(event) => setReadSpeed(Number(event.target.value))}
+                style={{ accentColor: "var(--accent)" }}
+              />
+              <span style={{ minWidth: "5ch", textAlign: "end", fontFamily: "var(--font-mono)" }}>
+                {m.shellReadAloudSpeedValue({ speed: String(readSpeed) })}
+              </span>
+            </label>
+          }
+        />
       </div>
     </div>
   );

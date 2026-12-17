@@ -1,3 +1,5 @@
+import { moveScroller } from "./cardFind";
+
 /**
  * A maximized card's lifetime and its reading place (design skill
  * `components/cards/ResponseCard.prompt.md`, "Maximize"). The stage keeps
@@ -57,10 +59,13 @@ const HOLD_MS = 2_000;
 export function holdReadingAnchor(scroller: HTMLElement, anchor: ReadingAnchor): () => void {
   let released = false;
   const apply = () => {
-    scroller.scrollTop = anchoredScrollTop(anchor, {
-      height: scroller.clientHeight,
-      scrollHeight: scroller.scrollHeight,
-    });
+    moveScroller(
+      scroller,
+      anchoredScrollTop(anchor, {
+        height: scroller.clientHeight,
+        scrollHeight: scroller.scrollHeight,
+      }),
+    );
   };
   const observer = new ResizeObserver(apply);
   observer.observe(scroller);

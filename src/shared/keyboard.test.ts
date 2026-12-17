@@ -128,6 +128,13 @@ describe("the command catalog", () => {
       "projects.move-from-firstmate", // INF-9424 part 3: migrates a kunchenguid/firstmate setup, chosen by name.
       "automation.pause-all",
       "ambient.style", // INF-5610's plan: Choose ambient music is chosen by name.
+      // The reader's pill controls have no default key (docs/read-aloud.md, "Keys").
+      "reader.voice",
+      "reader.pause",
+      "reader.next",
+      "reader.previous",
+      "reader.faster",
+      "reader.slower",
       "crew-grouping.toggle", // INF-6955's plan: a command search entry with no default key.
       "usage.unit",
       "usage.wrapped",
@@ -265,6 +272,13 @@ describe("the command catalog", () => {
       "automation.pause-all",
       "ambient.toggle",
       "ambient.style",
+      "reader.toggle",
+      "reader.voice",
+      "reader.pause",
+      "reader.next",
+      "reader.previous",
+      "reader.faster",
+      "reader.slower",
       "crew-grouping.toggle",
       "usage.unit",
       "usage.wrapped",

@@ -13,7 +13,7 @@ source:
   "#language":
     "37425fed18206a47"
   "#sound":
-    "ce8c318fad843683"
+    "23f4ca499aeca852"
   "#runbooks":
     "c087bb55ce4698c1"
 title: Einstellungen
@@ -164,6 +164,16 @@ Ein Ton-Knopf sitzt direkt vor **Einstellungen** oben im Fenster, ob die Musik a
 Drück ihn, um die Musik ein- oder auszuschalten; der Schalter **Ambient-Musik** schaltet mit.
 Lass den Zeiger darauf ruhen, und er zeigt den Namen der Musik, die gerade spielt; lass ihn auf dem Namen ruhen oder drück ihn, um einen anderen Stil aus der Liste darunter zu wählen.
 Auch die Befehlssuche hat **Ambient-Musik abspielen oder stoppen** und **Ambient-Musik auswählen**.
+
+**Karten vorlesen** liest die vorderste Karte mit einer Stimme deines Computers vor, dann jede Karte, die nach vorn kommt.
+Es ist aus, bis du es einschaltest, und nichts verlässt deinen Computer.
+**Stimme zum Vorlesen** wählt die Stimme und **Lesegeschwindigkeit** legt fest, wie schnell, von 0,75× bis 2×.
+Infinitary behält die Stimme und die Geschwindigkeit, die du zuletzt gewählt hast.
+
+Eine Schaltfläche **Karten vorlesen** sitzt direkt vor der Klangschaltfläche.
+Drücke sie, um das Vorlesen ein- oder auszuschalten; der Schalter **Karten vorlesen** schaltet mit.
+Halte den Zeiger darauf, um Zurück, Pause und Weiter nach Sätzen, die Stimme und die Geschwindigkeit zu sehen.
+Die Befehlssuche hat auch **Karten vorlesen, ein oder aus**.
 
 ## Leitfäden {#runbooks}
 

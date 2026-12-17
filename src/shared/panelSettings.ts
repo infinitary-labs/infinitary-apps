@@ -173,6 +173,8 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "kept-job-remove": { unreadable: "read" },
   "kept-job-forget": { unreadable: "read" },
   "ambient-away": { unreadable: "later" },
+  "read-aloud": { unreadable: "later" },
+  "read-speed": { unreadable: "later" },
   "crew-grouping": { unreadable: "later" },
   "side-by-side-views": { unreadable: "later" },
   "card-size": { unreadable: "later" },

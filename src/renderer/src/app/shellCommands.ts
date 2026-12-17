@@ -8,6 +8,7 @@ import {
 } from "@shared/keyboard";
 import { openStyleList } from "../ambient/styleList";
 import { openCardFind, stepCardFind, useCardFind } from "../cards/cardFind";
+import { stepReader, toggleReaderPause } from "../cards/cardReader";
 import { cardTaskOf } from "../cards/cardTask";
 import {
   handleFrameCursorMove,
@@ -18,6 +19,7 @@ import {
 } from "../cards/cardVisual";
 import { CARD_BUTTONS } from "../cards/footerLift";
 import { askQuestionStep } from "../cards/questionEvent";
+import { nudgeReadSpeed, openVoiceList } from "../cards/readerControl";
 import {
   isRecordView,
   shownTaskTabs,
@@ -680,6 +682,16 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     s.setAmbientMusic(!s.ambientMusic);
   },
   "ambient.style": () => openStyleList(),
+  "reader.toggle": () => {
+    const s = useShellStore.getState();
+    s.setReadAloud(!s.readAloud);
+  },
+  "reader.voice": () => openVoiceList(),
+  "reader.pause": () => void toggleReaderPause(),
+  "reader.next": () => void stepReader(1),
+  "reader.previous": () => void stepReader(-1),
+  "reader.faster": () => nudgeReadSpeed(1),
+  "reader.slower": () => nudgeReadSpeed(-1),
   "crew-grouping.toggle": () => {
     const s = useShellStore.getState();
     s.setCrewGrouping(s.crewGrouping === "project" ? "computer" : "project");

@@ -1,4 +1,5 @@
-[data-ambient-control] {
+[data-ambient-control],
+[data-reader-control] {
   position: relative;
   display: flex;
   -webkit-app-region: no-drag;
@@ -70,6 +71,11 @@
   text-align: end;
 }
 
+/* The reader's sentence count reads "3 of 12" and stays on one line. */
+[data-reader-count] {
+  white-space: nowrap;
+}
+
 .ambient-volume-pill > input {
   appearance: none;
   width: 64px;
@@ -118,7 +124,7 @@
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--fg-1);
-  font: 500 var(--text-sm) / 1 var(--font-ui);
+  font: 500 var(--text-sm) / 1.3 var(--font-ui);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -265,7 +271,8 @@
   visibility: visible;
 }
 
-[data-ambient-control][data-off] .ambient-style-on {
+[data-ambient-control][data-off] .ambient-style-on,
+[data-reader-control][data-off] .ambient-style-on {
   color: var(--fg-3);
 }
 

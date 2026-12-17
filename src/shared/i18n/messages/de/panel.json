@@ -61,6 +61,8 @@
   "panelChangeProjectRunsOn": "Welcher Computer die Aufgaben eines Projekts ausführt",
   "panelChangeProjectSettings": "Einstellungen eines Projekts",
   "panelChangeProjectsFolder": "Projektordner",
+  "panelChangeReadAloud": "Karten vorlesen",
+  "panelChangeReadSpeed": "Lesegeschwindigkeit",
   "panelChangeRefreshUsage": "Nutzung aktualisieren",
   "panelChangeReleasePage": "Release-Seite einer Version öffnen",
   "panelChangeRunbook": "Welche Leitfäden aktiv sind",

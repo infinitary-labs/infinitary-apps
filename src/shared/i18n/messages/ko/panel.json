@@ -61,6 +61,8 @@
   "panelChangeProjectRunsOn": "프로젝트 작업을 실행하는 컴퓨터",
   "panelChangeProjectSettings": "프로젝트 설정",
   "panelChangeProjectsFolder": "프로젝트 폴더",
+  "panelChangeReadAloud": "카드 소리 내어 읽기",
+  "panelChangeReadSpeed": "읽기 속도",
   "panelChangeRefreshUsage": "사용량 새로 고침",
   "panelChangeReleasePage": "버전의 릴리스 페이지 열기",
   "panelChangeRunbook": "켜진 런북",

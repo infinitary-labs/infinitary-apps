@@ -162,6 +162,8 @@ export const PANEL_CHANGES = {
     "Saving under a saved theme's name replaces its colors for good, and remove deletes one",
   ],
   "ambient-away": true,
+  "read-aloud": true,
+  "read-speed": true,
   "card-size": true,
   language: true,
   "usage-unit": true,

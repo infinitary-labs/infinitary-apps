@@ -94,6 +94,14 @@ export const languageChoiceSchema = z
   .max(35)
   .regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
 
+/** How fast a card is read aloud, as a multiple of normal speech (docs/read-aloud.md). */
+export const READ_SPEED_MIN = 0.75;
+export const READ_SPEED_MAX = 2;
+export const readSpeedSchema = z.number().min(READ_SPEED_MIN).max(READ_SPEED_MAX);
+export const DEFAULT_READ_SPEED = 1;
+/** The steps of the reading speed, the pill's slider and the faster and slower commands. */
+export const READ_SPEED_STEP = 0.25;
+
 /** How loud the ambient music plays, in whole percent. */
 export const ambientVolumeSchema = z.number().int().min(0).max(100);
 export const DEFAULT_AMBIENT_VOLUME = 40;
@@ -241,6 +249,16 @@ export const appearanceSchema = z.strictObject({
   ambientPlaysWhenAway: z.boolean().optional(),
   /** How loud the ambient music plays, 0-100 percent; missing means 40. */
   ambientVolume: ambientVolumeSchema.optional(),
+  /**
+   * Whether the window reads the card at the front aloud (docs/read-aloud.md);
+   * missing means off, as on a fresh install. The core keeps it, `readSpeed`
+   * and `readVoice` in a row of their own, so an older build never meets them.
+   */
+  readAloud: z.boolean().optional(),
+  /** The speed last played, 0.75-2; missing means normal speed. */
+  readSpeed: readSpeedSchema.optional(),
+  /** The voice last played, by its `voiceURI`; missing means the best voice this computer has. */
+  readVoice: z.string().max(300).optional(),
   /**
    * Which style the ambient music plays (`AMBIENT_STYLES`); missing, or one
    * this build lacks, means Star cruise. The core keeps it in a row of its own.

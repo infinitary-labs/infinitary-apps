@@ -4,6 +4,7 @@ import { MAC_WINDOW_BUTTONS_CLEARANCE, TOP_BAR_HEIGHT } from "@shared/macWindowB
 import type React from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AmbientSoundControl } from "../ambient/AmbientSoundControl";
+import { ReadAloudControl } from "../cards/ReadAloudControl";
 import { IconButton } from "../design";
 import { thisDesktop, WINDOW_CONTROLS, WINDOW_CONTROLS_CLEARANCE } from "../design/core/desktop";
 import { fixedKeys } from "../design/core/fixedKeys";
@@ -280,6 +281,7 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
         <WrappedDoor style={noDrag} hidden={view === "settings"} />
         <UpdateIndicator />
         {view !== "settings" && <ReducedMotionIndicator />}
+        {view !== "settings" && <ReadAloudControl />}
         {view !== "settings" && <AmbientSoundControl />}
         {view !== "settings" && (
           <IconButton

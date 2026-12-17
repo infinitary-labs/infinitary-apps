@@ -13,7 +13,7 @@ source:
   "#language":
     "37425fed18206a47"
   "#sound":
-    "ce8c318fad843683"
+    "23f4ca499aeca852"
   "#runbooks":
     "c087bb55ce4698c1"
 title: Ajustes
@@ -164,6 +164,16 @@ Um botão de som fica logo antes de **Ajustes**, no topo da janela, com a músic
 Pressione-o para ligar ou desligar a música; a chave **Música ambiente** muda junto.
 Deixe o ponteiro sobre ele e ele mostra o nome da música que está tocando; deixe-o sobre o nome, ou pressione o nome, para escolher outro estilo na lista que aparece abaixo.
 A busca de comandos também tem **Tocar ou parar a música ambiente** e **Escolher a música ambiente**.
+
+**Ler cartões em voz alta** lê o cartão da frente com uma voz do seu computador e depois cada cartão que vem para a frente.
+Fica desligado até você ligar, e nada sai do seu computador.
+**Voz da leitura** escolhe a voz e **Velocidade da leitura** define a rapidez, de 0,75× a 2×.
+O Infinitary mantém a voz e a velocidade que você escolheu por último.
+
+Um botão **Ler cartões em voz alta** fica logo antes do botão de som.
+Pressione-o para ligar ou desligar a leitura; o interruptor **Ler cartões em voz alta** muda junto.
+Deixe o ponteiro sobre ele para ver Voltar, Pausar e Avançar por frase, a voz e a velocidade.
+A busca de comandos também tem **Ler cartões em voz alta, ligar ou desligar**.
 
 ## Manuais {#runbooks}
 

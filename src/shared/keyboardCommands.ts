@@ -1431,6 +1431,100 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandAmbientStyleWords());
     },
   },
+  // Reading the shown card aloud (docs/read-aloud.md): the switch, kept for
+  // this window like Settings → Appearance's, and the pill's own controls.
+  // ⌥⌘R, R for read.
+  "reader.toggle": {
+    get label() {
+      return m.commandReaderToggle();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [{ key: "r", meta: true, alt: true }],
+    get searchWords() {
+      return searchWords(m.commandReaderToggleWords());
+    },
+  },
+  "reader.voice": {
+    get label() {
+      return m.commandReaderVoice();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandReaderVoiceWords());
+    },
+  },
+  "reader.pause": {
+    get label() {
+      return m.commandReaderPause();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandReaderPauseWords());
+    },
+  },
+  "reader.next": {
+    get label() {
+      return m.commandReaderNext();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandReaderNextWords());
+    },
+  },
+  "reader.previous": {
+    get label() {
+      return m.commandReaderPrevious();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandReaderPreviousWords());
+    },
+  },
+  "reader.faster": {
+    get label() {
+      return m.commandReaderFaster();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: true,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandReaderFasterWords());
+    },
+  },
+  "reader.slower": {
+    get label() {
+      return m.commandReaderSlower();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: true,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandReaderSlowerWords());
+    },
+  },
   // Settings → Appearance's Group crew animation by project switch
   // (docs/crew-orbits.md, "Grouping by project"), flipped. No default key.
   "crew-grouping.toggle": {

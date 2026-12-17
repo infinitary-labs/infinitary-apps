@@ -586,6 +586,10 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
       "not-a-setting",
       "The one list as the look carries it; the first mate's computer saves it only through inf:settings:own-list:set (own-theme)",
     ],
+    readVoice: [
+      "window",
+      "The voice this computer's window reads with; the voices differ on each computer, so the first mate cannot name one",
+    ],
     usageWrappedOpened: [
       "window",
       "The day Wrapped last opened, which the window writes when the person opens it; it only quiets the top bar's December door",

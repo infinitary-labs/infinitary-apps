@@ -13,7 +13,7 @@ source:
   "#language":
     "37425fed18206a47"
   "#sound":
-    "ce8c318fad843683"
+    "23f4ca499aeca852"
   "#runbooks":
     "c087bb55ce4698c1"
 title: Configuración
@@ -164,6 +164,16 @@ Un botón de sonido aparece justo antes de **Configuración**, en la parte super
 Presiónalo para activar o desactivar la música; el interruptor **Música ambiental** cambia con él.
 Deja el puntero sobre él y muestra el nombre de la música que suena; déjalo sobre el nombre, o presiónalo, para elegir otro estilo de la lista que aparece debajo.
 La búsqueda de comandos también tiene **Reproducir o detener la música ambiental** y **Elegir la música ambiental**.
+
+**Leer tarjetas en voz alta** lee la tarjeta del frente con una voz de tu ordenador y luego cada tarjeta que pasa al frente.
+Está desactivado hasta que lo actives, y nada sale de tu ordenador.
+**Voz de lectura** elige la voz y **Velocidad de lectura** fija la rapidez, de 0,75× a 2×.
+Infinitary conserva la voz y la velocidad que elegiste por última vez.
+
+Un botón **Leer tarjetas en voz alta** está justo antes del botón de sonido.
+Púlsalo para activar o desactivar la lectura; el interruptor **Leer tarjetas en voz alta** cambia con él.
+Deja el puntero sobre él para ver Atrás, Pausa y Siguiente por frases, la voz y la velocidad.
+La búsqueda de comandos también tiene **Leer tarjetas en voz alta, activar o desactivar**.
 
 ## Manuales {#runbooks}
 

@@ -13,7 +13,7 @@ source:
   "#language":
     "37425fed18206a47"
   "#sound":
-    "ce8c318fad843683"
+    "23f4ca499aeca852"
   "#runbooks":
     "c087bb55ce4698c1"
 title: Réglages
@@ -164,6 +164,16 @@ Un bouton de son se trouve juste avant **Réglages** en haut de la fenêtre, que
 Appuyez dessus pour activer ou désactiver la musique ; l’interrupteur **Musique d’ambiance** suit.
 Laissez le pointeur dessus et il affiche le nom de la musique en cours ; laissez-le sur le nom, ou appuyez dessus, pour choisir un autre style dans la liste qui s’ouvre en dessous.
 La recherche de commandes propose aussi **Lire ou arrêter la musique d’ambiance** et **Choisir la musique d’ambiance**.
+
+**Lire les cartes à voix haute** lit la carte au premier plan avec une voix de votre ordinateur, puis chaque carte qui passe au premier plan.
+C’est désactivé tant que vous ne l’activez pas, et rien ne quitte votre ordinateur.
+**Voix de lecture** choisit la voix et **Vitesse de lecture** règle la rapidité, de 0,75× à 2×.
+Infinitary garde la voix et la vitesse que vous avez choisies en dernier.
+
+Un bouton **Lire les cartes à voix haute** se trouve juste avant le bouton de son.
+Appuyez dessus pour activer ou désactiver la lecture ; l’interrupteur **Lire les cartes à voix haute** suit.
+Laissez le pointeur dessus pour voir Précédent, Pause et Suivant par phrase, la voix et la vitesse.
+La recherche de commandes propose aussi **Lire les cartes à voix haute, activer ou désactiver**.
 
 ## Procédures {#runbooks}
 

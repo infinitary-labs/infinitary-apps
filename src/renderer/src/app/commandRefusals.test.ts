@@ -3,6 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { panelCommandId } from "@shared/keyboard";
 import type { TaskView } from "@shared/tasks";
 import { describe, expect, it, vi } from "vitest";
+import { useReader } from "../cards/cardReader";
 import { lendTaskTabs, taskTabsOf } from "../cards/taskTabs";
 import { cardReadyForCommands } from "./cardStage";
 import { commandRefusal, type RefusalState, type WindowFacts } from "./commandRefusals";
@@ -294,6 +295,34 @@ describe("why a window command cannot run now", () => {
     expect(commandRefusal("devices.try-again", { ...HOME, devicesShown: false }, CLEAR)).toBe(
       "Devices is on the computer where your first mate lives",
     );
+  });
+
+  // Spec piece 3 (docs/read-aloud.md): Pause, Next and Back need a reading to act on, and
+  // the four that act on the pill refuse while Settings hides it; the switch and the speed
+  // keys still work there, as the Settings rows do.
+  it("refuses Pause, Next and Back while nothing reads, and the pill's four commands in Settings", () => {
+    const reading = (phase: "waiting" | "reading" | "paused") => useReader.setState({ phase });
+    try {
+      reading("waiting");
+      for (const id of ["reader.pause", "reader.next", "reader.previous"] as const)
+        expect(commandRefusal(id, HOME, CLEAR)).toBe(m.refuseNothingIsReading());
+      reading("reading");
+      for (const id of ["reader.pause", "reader.next", "reader.previous"] as const)
+        expect(commandRefusal(id, HOME, CLEAR)).toBeNull();
+      const settings = { ...HOME, view: "settings" as const };
+      for (const id of ["reader.voice", "reader.pause", "reader.next", "reader.previous"] as const)
+        expect(commandRefusal(id, settings, CLEAR)).toBe(m.refuseSettingsIsOpen());
+      for (const id of ["reader.toggle", "reader.faster", "reader.slower"] as const)
+        expect(commandRefusal(id, settings, CLEAR)).toBeNull();
+      expect(commandRefusal("reader.faster", { ...HOME, readSpeed: 2 }, CLEAR)).toBe(
+        m.refuseReadingIsFastest(),
+      );
+      expect(commandRefusal("reader.slower", { ...HOME, readSpeed: 0.75 }, CLEAR)).toBe(
+        m.refuseReadingIsSlowest(),
+      );
+    } finally {
+      reading("waiting");
+    }
   });
 
   // INF-2245: Update later lets an update go only while it saves the crew's work.

@@ -2,8 +2,8 @@
 // captain's Ambient music switch is on, in its style and at its volume,
 // following the crew.
 // It hushes while voice input listens or a call is on, since the microphone would hear it,
-// and while a card's sound clip or a demo recording with sound plays, then
-// comes back. While nobody is at the computer it stops as turning it off
+// while a card's sound clip or a demo recording with sound plays, and while
+// the card reader speaks (docs/read-aloud.md), then comes back. While nobody is at the computer it stops as turning it off
 // does, closing its audio so the computer may sleep, and starts again once
 // someone is back, unless the captain chose to keep it playing.
 //
@@ -18,6 +18,7 @@ import type { SavedOwnStyle } from "@shared/ambientOwn";
 import { type AmbientStyle, ambientStyleIn, DEFAULT_AMBIENT_STYLE } from "@shared/preferences";
 import { useShellStore } from "../app/store";
 import { useCallStore } from "../call/callController";
+import { useReader } from "../cards/cardReader";
 import { useCardSound } from "../cards/playingSound";
 import { workingCrew } from "../character/crew/crewSignal";
 import { onCharacterCue } from "../character/emoteSignal";
@@ -79,7 +80,9 @@ function shouldHush(): boolean {
     useShellStore.getState().recording ||
     sound.playing ||
     sound.demo ||
-    useCallStore.getState().state !== "idle"
+    useCallStore.getState().state !== "idle" ||
+    // The card reader speaking (docs/read-aloud.md): one voice at a time.
+    useReader.getState().phase === "reading"
   );
 }
 
@@ -235,6 +238,9 @@ export function followAmbientMusic(): void {
   });
   useCallStore.subscribe((state, previous) => {
     if ((state.state === "idle") !== (previous.state === "idle")) follow();
+  });
+  useReader.subscribe((state, previous) => {
+    if ((state.phase === "reading") !== (previous.phase === "reading")) follow();
   });
   usePresence.subscribe((state, previous) => {
     if (state.away !== previous.away) follow();

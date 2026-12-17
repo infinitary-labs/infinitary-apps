@@ -126,16 +126,39 @@ function shown(element: Element): boolean {
   return false;
 }
 
-function* regionsOf(entry: HTMLElement): Generator<HTMLElement> {
-  for (const region of entry.querySelectorAll<HTMLElement>(REGIONS)) {
-    if (region.parentElement?.closest(REGIONS)) continue;
+/** What reading aloud reads of a card: its own title, body and facts. */
+export const READ_REGIONS =
+  "[data-card-title],[data-past-title],[data-card-body],[data-card-facts]";
+
+/** Whether the entry is a live card (`data-card-surface`) or a past card (`data-past-title`), the only entries read aloud. */
+export function isReadableEntry(entry: HTMLElement): boolean {
+  return entry.querySelector("[data-card-surface],[data-past-title]") !== null;
+}
+
+/**
+ * The regions reading aloud reads in a shown entry. A task record or the
+ * conversation draws the same body parts but is not a card, and a body that
+ * shows the thread in place holds messages, not the card's words.
+ */
+export function* readRegionsOf(entry: HTMLElement): Generator<HTMLElement> {
+  if (!isReadableEntry(entry)) return;
+  for (const region of regionsOf(entry, READ_REGIONS))
+    if (!region.querySelector("[data-thread-messages]")) yield region;
+}
+
+export function* regionsOf(entry: HTMLElement, selector = REGIONS): Generator<HTMLElement> {
+  for (const region of entry.querySelectorAll<HTMLElement>(selector)) {
+    if (region.parentElement?.closest(selector)) continue;
     if (region.closest("[data-card-head]")) continue;
     yield region;
   }
 }
 
-/** The window's own words in one region, and the frames it holds, each in turn. */
-function* runsOf(
+/**
+ * The window's own words in one region, and the frames it holds, each in
+ * turn; reading the card aloud (cardReader.ts) reads the same words.
+ */
+export function* runsOf(
   region: HTMLElement,
 ): Generator<{ text: string; nodes: Text[]; starts: number[] } | HTMLIFrameElement> {
   const walk = document.createTreeWalker(region, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
@@ -183,7 +206,7 @@ function* runsOf(
  * `findMatches` gives them in order, so each one's search starts where the
  * last one's ended.
  */
-function rangesOf(run: { nodes: Text[]; starts: number[] }, spans: FindSpan[]): Range[] {
+export function rangesOf(run: { nodes: Text[]; starts: number[] }, spans: FindSpan[]): Range[] {
   const ranges: Range[] = [];
   const end = (i: number) => (run.starts[i] ?? 0) + (run.nodes[i]?.data.length ?? 0);
   let i = 0;
@@ -266,23 +289,51 @@ function readable(scroller: HTMLElement): { top: number; bottom: number } {
   return { top: top + margin, bottom: bottom - margin };
 }
 
+/** When the window last moved a card's scroller itself. */
+let movedScrollerAt = -Infinity;
+
+/**
+ * Moves a scroller to `top` as the window's own doing: its scroll event is
+ * then the window's, not the person's (the reader keeps following through it).
+ * The restored reading place, the anchor held after a change of width and the
+ * reader's words brought into sight move a scroller through this; Find's
+ * match and the keyboard cursor are the person's moves and do not.
+ */
+export function moveScroller(scroller: HTMLElement, top: number): void {
+  const before = scroller.scrollTop;
+  scroller.scrollTop = top;
+  if (scroller.scrollTop !== before) movedScrollerAt = performance.now();
+}
+
+/** Whether the window moved a card's scroller within the last `ms`. */
+export function movedScrollerWithin(ms: number): boolean {
+  return performance.now() - movedScrollerAt < ms;
+}
+
 /**
  * Brings the box from `top` to `bottom` (window coordinates) into the part
  * of each scroller holding `element` that a person reads, centred in it:
  * the nearest first, then each outer one, which carries the inner one's
- * sight with it, so the box ends in sight through all of them.
+ * sight with it, so the box ends in sight through all of them. Says whether
+ * any scroller moved. `own` marks the moves as the window's own, as the
+ * reader's are; Find and the keyboard cursor leave them the person's.
  */
-export function bringIntoView(element: Element, top: number, bottom: number): void {
+export function bringIntoView(element: Element, top: number, bottom: number, own = false): boolean {
+  let scrolled = false;
   for (let scroller = scrollerOf(element); scroller; scroller = scrollerOf(scroller)) {
     const sight = readable(scroller);
     if (top >= sight.top && bottom <= sight.bottom) continue;
     const before = scroller.scrollTop;
-    scroller.scrollTop +=
-      top - sight.top - Math.max(0, (sight.bottom - sight.top - (bottom - top)) / 2);
+    const to =
+      before + top - sight.top - Math.max(0, (sight.bottom - sight.top - (bottom - top)) / 2);
+    if (own) moveScroller(scroller, to);
+    else scroller.scrollTop = to;
     const moved = scroller.scrollTop - before;
+    if (moved !== 0) scrolled = true;
     top -= moved;
     bottom -= moved;
   }
+  return scrolled;
 }
 
 /**

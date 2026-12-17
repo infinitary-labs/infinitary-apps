@@ -1,7 +1,7 @@
 import type { SavedOwnStyle } from "@shared/ambientOwn";
 import * as m from "@shared/i18n/messages.generated";
 import { ambientStyleIn } from "@shared/preferences";
-import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
@@ -10,6 +10,7 @@ import { useCardSound } from "../cards/playingSound";
 import { onReducedMotionChange, prefersReducedMotion } from "../character/reducedMotion";
 import { IconButton } from "../design";
 import { readAmbientBands } from "./ambient";
+import { menuKeys, NameArrow, PillRange, usePill } from "./pill";
 import {
   describeOwnStyle,
   STYLE_GROUPS,
@@ -104,6 +105,8 @@ function SoundMark({ off, hushed, silent }: { off: boolean; hushed: boolean; sil
   );
 }
 
+const clearStyleListAsk = () => useStyleListAsk.setState({ asked: false });
+
 /**
  * The sound button, shown whether the music is on or off: a press turns
  * Settings' Ambient music switch on or off (docs/ambient-music.md).
@@ -130,102 +133,18 @@ export function AmbientSoundControl() {
     useShellStore((s) => s.ambientStyle),
     own,
   );
-  const [rested, setRested] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-  const [listed, setListed] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
-  const name = useRef<HTMLButtonElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  // The list takes focus once drawn when keys or the command opened it.
-  const focusList = useRef(false);
-  const rest = useRef<number | undefined>(undefined);
-  const nameRest = useRef<number | undefined>(undefined);
-  useEffect(
-    () => () => {
-      window.clearTimeout(rest.current);
-      window.clearTimeout(nameRest.current);
-    },
-    [],
-  );
-  const open = !dismissed && (rested || focused);
-  const listOpen = open && listed;
-  // Closing the pill closes the list with it.
-  useEffect(() => {
-    if (!open) setListed(false);
-  }, [open]);
   const asked = useStyleListAsk((s) => s.asked);
-  useEffect(() => {
-    if (!asked) return;
-    useStyleListAsk.setState({ asked: false });
-    focusList.current = true;
-    setDismissed(false);
-    setFocused(true);
-    setListed(true);
-  }, [asked]);
-  useEffect(() => {
-    if (!listOpen || !focusList.current) return;
-    focusList.current = false;
-    list.current?.querySelector<HTMLElement>("[tabindex='0']")?.focus({ preventScroll: true });
-  }, [listOpen]);
-  const showList = (withFocus: boolean) => {
-    focusList.current = withFocus;
-    setDismissed(false);
-    setListed(true);
-  };
+  const pill = usePill(asked, clearStyleListAsk);
+  const { open, listOpen, button, list } = pill;
   const label = off ? m.shellAmbientPlay() : m.shellAmbientStop();
   const keys = useCommandKeys("ambient.toggle");
   const styleName = styleWords(style, own).name;
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: The group only delegates keys from the focusable button and slider.
     <div
       data-ambient-control=""
       data-off={off || undefined}
       data-hushed={hushed || undefined}
-      onPointerEnter={(event) => {
-        if (event.pointerType !== "mouse") return;
-        setDismissed(false);
-        rest.current = window.setTimeout(() => setRested(true), 500);
-      }}
-      onPointerLeave={() => {
-        window.clearTimeout(rest.current);
-        window.clearTimeout(nameRest.current);
-        setRested(false);
-      }}
-      onFocus={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setDismissed(false);
-        if (event.target.matches(":focus-visible")) setFocused(true);
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && listOpen) {
-          // The list first, then the pill, each giving focus back to where it opened.
-          event.preventDefault();
-          event.stopPropagation();
-          if (list.current?.contains(document.activeElement)) name.current?.focus();
-          setListed(false);
-          return;
-        }
-        if (event.key === "Escape" && open) {
-          event.preventDefault();
-          event.stopPropagation();
-          button.current?.focus();
-          setDismissed(true);
-          return;
-        }
-        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-        // The volume moves only from the button and the slider.
-        if (event.target !== button.current && !(event.target as Element).matches("input")) return;
-        event.preventDefault();
-        event.stopPropagation();
-        setDismissed(false);
-        setFocused(true);
-        const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-        const up = (event.key === "ArrowRight") !== rtl;
-        setVolume(Math.max(0, Math.min(100, volume + (up ? 5 : -5))));
-      }}
+      {...pill.group((up) => setVolume(Math.max(0, Math.min(100, volume + (up ? 5 : -5)))))}
     >
       <IconButton
         ref={button}
@@ -239,57 +158,27 @@ export function AmbientSoundControl() {
       <div className="ambient-volume-reveal" data-open={open || undefined} inert={!open}>
         <div className="ambient-volume-pill">
           <button
-            ref={name}
+            {...pill.nameButton}
             type="button"
             className="ambient-style-name"
             data-ambient-style-name=""
             aria-haspopup="menu"
             aria-expanded={listOpen}
             aria-label={m.shellAmbientStyleNamed({ name: styleName })}
-            onClick={(event) => {
-              window.clearTimeout(nameRest.current);
-              // A press by keys (no pointer position) moves focus into the list.
-              if (listOpen) setListed(false);
-              else showList(event.detail === 0);
-            }}
-            onPointerEnter={(event) => {
-              if (event.pointerType !== "mouse") return;
-              nameRest.current = window.setTimeout(() => showList(false), 500);
-            }}
-            onPointerLeave={() => window.clearTimeout(nameRest.current)}
-            onKeyDown={(event) => {
-              if (event.key !== "ArrowDown") return;
-              event.preventDefault();
-              if (listOpen) list.current?.querySelector<HTMLElement>("[tabindex='0']")?.focus();
-              else showList(true);
-            }}
           >
             <span>{styleName}</span>
-            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-              <path
-                d="M2.5 4l2.5 2.5L7.5 4"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <NameArrow />
           </button>
           {listOpen && <StyleList ref={list} chosen={style} own={own} off={off} />}
           <span className="ambient-pill-rule" aria-hidden="true" />
-          <input
-            type="range"
+          <PillRange
+            value={volume}
             min={0}
             max={100}
-            value={volume}
-            aria-label={m.settingsSoundVolume()}
-            onChange={(event) => setVolume(Number(event.currentTarget.value))}
-            style={{ "--ambient-fill": `${volume}%` } as CSSProperties}
+            label={m.settingsSoundVolume()}
+            text={`${volume}%`}
+            onChange={setVolume}
           />
-          <span className="ambient-volume-percent" aria-hidden="true">
-            {volume}%
-          </span>
         </div>
       </div>
     </div>
@@ -357,26 +246,7 @@ function StyleList({
       data-ambient-style-list=""
       onPointerLeave={() => setShown(null)}
       onFocus={(event) => setShown(event.target.dataset.ambientStyleOption ?? null)}
-      onKeyDown={(event) => {
-        const self = event.currentTarget;
-        const items = [...self.querySelectorAll<HTMLElement>("[role^=menuitem]")];
-        const at = items.indexOf(document.activeElement as HTMLElement);
-        if (at < 0) return;
-        const to =
-          event.key === "ArrowDown"
-            ? (at + 1) % items.length
-            : event.key === "ArrowUp"
-              ? (at - 1 + items.length) % items.length
-              : event.key === "Home"
-                ? 0
-                : event.key === "End"
-                  ? items.length - 1
-                  : -1;
-        if (to < 0) return;
-        event.preventDefault();
-        event.stopPropagation();
-        items[to]?.focus();
-      }}
+      onKeyDown={menuKeys}
     >
       <div className="ambient-style-groups">
         {groups.map(([group, styles]) => (

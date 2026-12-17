@@ -6548,6 +6548,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       "Saving under a saved theme's name replaces its colors for good, and remove deletes one"
     ],
     "ambient-away": true,
+    "read-aloud": true,
+    "read-speed": true,
     "card-size": true,
     language: true,
     "usage-unit": true,
@@ -51280,6 +51282,440 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮move, migrate, import, projects, firstmate, kunchenguid‬`;
     }
     return `move, migrate, import, projects, firstmate, kunchenguid`;
+  }
+  function commandReaderFaster() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة أسرع`;
+      case "de":
+        return `Schneller lesen`;
+      case "es":
+        return `Leer más rápido`;
+      case "fr":
+        return `Lire plus vite`;
+      case "ja":
+        return `もっと速く読む`;
+      case "ko":
+        return `더 빠르게 읽기`;
+      case "pt-BR":
+        return `Ler mais rápido`;
+      case "ru":
+        return `Читать быстрее`;
+      case "vi":
+        return `Đọc nhanh hơn`;
+      case "zh-Hans":
+        return `朗读更快`;
+      case "zh-Hant":
+        return `朗讀更快`;
+      case "en-XA":
+        return `[Ŕéáð ƒášţéŕ ~~~~]`;
+      case "ar-XB":
+        return `‮Read faster‬`;
+    }
+    return `Read faster`;
+  }
+  function commandReaderFasterWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة, بصوت عالٍ, سرعة, أسرع`;
+      case "de":
+        return `vorlesen, laut, tempo, schneller`;
+      case "es":
+        return `leer, voz alta, velocidad, rápido`;
+      case "fr":
+        return `lire, voix haute, vitesse, rapide`;
+      case "ja":
+        return `読み上げ, 速度, 速く`;
+      case "ko":
+        return `읽기, 속도, 빠르게`;
+      case "pt-BR":
+        return `ler, voz alta, velocidade, rápido`;
+      case "ru":
+        return `читать, вслух, скорость, быстрее`;
+      case "vi":
+        return `đọc, thành tiếng, tốc độ, nhanh`;
+      case "zh-Hans":
+        return `朗读, 速度, 更快`;
+      case "zh-Hant":
+        return `朗讀, 速度, 更快`;
+      case "en-XA":
+        return `[ŕéáð, áļöûð, šþééð, ƒášţéŕ, ǫûîçķéŕ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮read, aloud, speed, faster, quicker‬`;
+    }
+    return `read, aloud, speed, faster, quicker`;
+  }
+  function commandReaderNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الجملة التالية`;
+      case "de":
+        return `Nächsten Satz lesen`;
+      case "es":
+        return `Leer la frase siguiente`;
+      case "fr":
+        return `Lire la phrase suivante`;
+      case "ja":
+        return `次の文を読む`;
+      case "ko":
+        return `다음 문장 읽기`;
+      case "pt-BR":
+        return `Ler a próxima frase`;
+      case "ru":
+        return `Прочитать следующее предложение`;
+      case "vi":
+        return `Đọc câu tiếp theo`;
+      case "zh-Hans":
+        return `朗读下一句`;
+      case "zh-Hant":
+        return `朗讀下一句`;
+      case "en-XA":
+        return `[Ŕéáð ţĥé ñéẋţ šéñţéñçé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read the next sentence‬`;
+    }
+    return `Read the next sentence`;
+  }
+  function commandReaderNextWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة, بصوت عالٍ, التالي, تخطي, للأمام`;
+      case "de":
+        return `vorlesen, laut, nächster, überspringen, vor`;
+      case "es":
+        return `leer, voz alta, siguiente, saltar, adelante`;
+      case "fr":
+        return `lire, voix haute, suivante, passer, avancer`;
+      case "ja":
+        return `読み上げ, 次, スキップ, 進む`;
+      case "ko":
+        return `읽기, 다음, 건너뛰기, 앞으로`;
+      case "pt-BR":
+        return `ler, voz alta, próxima, pular, avançar`;
+      case "ru":
+        return `читать, вслух, следующее, пропустить, вперёд`;
+      case "vi":
+        return `đọc, thành tiếng, tiếp, bỏ qua, tới`;
+      case "zh-Hans":
+        return `朗读, 出声, 下一句, 跳过, 向前`;
+      case "zh-Hant":
+        return `朗讀, 出聲, 下一句, 跳過, 向前`;
+      case "en-XA":
+        return `[ŕéáð, áļöûð, ñéẋţ, šķîþ, ƒöŕŵáŕð ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮read, aloud, next, skip, forward‬`;
+    }
+    return `read, aloud, next, skip, forward`;
+  }
+  function commandReaderPause() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف القراءة مؤقتًا أو متابعتها`;
+      case "de":
+        return `Vorlesen pausieren oder fortsetzen`;
+      case "es":
+        return `Pausar o continuar la lectura`;
+      case "fr":
+        return `Mettre en pause ou reprendre la lecture`;
+      case "ja":
+        return `読み上げを一時停止または続ける`;
+      case "ko":
+        return `읽기 일시 중지 또는 계속`;
+      case "pt-BR":
+        return `Pausar ou continuar a leitura`;
+      case "ru":
+        return `Поставить чтение на паузу или продолжить`;
+      case "vi":
+        return `Tạm dừng hoặc đọc tiếp`;
+      case "zh-Hans":
+        return `暂停或继续朗读`;
+      case "zh-Hant":
+        return `暫停或繼續朗讀`;
+      case "en-XA":
+        return `[Þáûšé öŕ çáŕŕý öñ ŕéáðîñĝ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Pause or carry on reading‬`;
+    }
+    return `Pause or carry on reading`;
+  }
+  function commandReaderPauseWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة, بصوت عالٍ, إيقاف مؤقت, استئناف, توقف`;
+      case "de":
+        return `vorlesen, laut, pause, weiter, stopp, fortsetzen`;
+      case "es":
+        return `leer, voz alta, pausa, reanudar, parar, continuar`;
+      case "fr":
+        return `lire, voix haute, pause, reprendre, arrêter, continuer`;
+      case "ja":
+        return `読み上げ, 一時停止, 再開, 停止, 続ける`;
+      case "ko":
+        return `읽기, 일시 중지, 재개, 중지, 계속`;
+      case "pt-BR":
+        return `ler, voz alta, pausa, retomar, parar, continuar`;
+      case "ru":
+        return `читать, вслух, пауза, продолжить, стоп`;
+      case "vi":
+        return `đọc, thành tiếng, tạm dừng, tiếp tục, dừng`;
+      case "zh-Hans":
+        return `朗读, 出声, 暂停, 继续, 停止`;
+      case "zh-Hant":
+        return `朗讀, 出聲, 暫停, 繼續, 停止`;
+      case "en-XA":
+        return `[ŕéáð, áļöûð, þáûšé, ŕéšûɱé, šţöþ, çöñţîñûé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮read, aloud, pause, resume, stop, continue‬`;
+    }
+    return `read, aloud, pause, resume, stop, continue`;
+  }
+  function commandReaderPrevious() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الجملة السابقة`;
+      case "de":
+        return `Den Satz davor lesen`;
+      case "es":
+        return `Leer la frase anterior`;
+      case "fr":
+        return `Lire la phrase précédente`;
+      case "ja":
+        return `前の文を読む`;
+      case "ko":
+        return `앞 문장 읽기`;
+      case "pt-BR":
+        return `Ler a frase anterior`;
+      case "ru":
+        return `Прочитать предыдущее предложение`;
+      case "vi":
+        return `Đọc câu trước`;
+      case "zh-Hans":
+        return `朗读上一句`;
+      case "zh-Hant":
+        return `朗讀上一句`;
+      case "en-XA":
+        return `[Ŕéáð ţĥé šéñţéñçé ƀéƒöŕé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read the sentence before‬`;
+    }
+    return `Read the sentence before`;
+  }
+  function commandReaderPreviousWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة, بصوت عالٍ, السابق, رجوع, مرة أخرى`;
+      case "de":
+        return `vorlesen, laut, vorheriger, zurück, nochmal`;
+      case "es":
+        return `leer, voz alta, anterior, atrás, otra vez`;
+      case "fr":
+        return `lire, voix haute, précédente, retour, encore`;
+      case "ja":
+        return `読み上げ, 前, 戻る, もう一度`;
+      case "ko":
+        return `읽기, 이전, 뒤로, 다시`;
+      case "pt-BR":
+        return `ler, voz alta, anterior, voltar, de novo`;
+      case "ru":
+        return `читать, вслух, предыдущее, назад, снова`;
+      case "vi":
+        return `đọc, thành tiếng, trước, lùi, lại`;
+      case "zh-Hans":
+        return `朗读, 出声, 上一句, 返回, 重读`;
+      case "zh-Hant":
+        return `朗讀, 出聲, 上一句, 返回, 重讀`;
+      case "en-XA":
+        return `[ŕéáð, áļöûð, þŕéṽîöûš, ƀáçķ, áĝáîñ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮read, aloud, previous, back, again‬`;
+    }
+    return `read, aloud, previous, back, again`;
+  }
+  function commandReaderSlower() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة أبطأ`;
+      case "de":
+        return `Langsamer lesen`;
+      case "es":
+        return `Leer más despacio`;
+      case "fr":
+        return `Lire plus lentement`;
+      case "ja":
+        return `もっとゆっくり読む`;
+      case "ko":
+        return `더 느리게 읽기`;
+      case "pt-BR":
+        return `Ler mais devagar`;
+      case "ru":
+        return `Читать медленнее`;
+      case "vi":
+        return `Đọc chậm hơn`;
+      case "zh-Hans":
+        return `朗读更慢`;
+      case "zh-Hant":
+        return `朗讀更慢`;
+      case "en-XA":
+        return `[Ŕéáð šļöŵéŕ ~~~~]`;
+      case "ar-XB":
+        return `‮Read slower‬`;
+    }
+    return `Read slower`;
+  }
+  function commandReaderSlowerWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة, بصوت عالٍ, سرعة, أبطأ`;
+      case "de":
+        return `vorlesen, laut, tempo, langsamer`;
+      case "es":
+        return `leer, voz alta, velocidad, despacio`;
+      case "fr":
+        return `lire, voix haute, vitesse, lent`;
+      case "ja":
+        return `読み上げ, 速度, ゆっくり`;
+      case "ko":
+        return `읽기, 속도, 느리게`;
+      case "pt-BR":
+        return `ler, voz alta, velocidade, devagar`;
+      case "ru":
+        return `читать, вслух, скорость, медленнее`;
+      case "vi":
+        return `đọc, thành tiếng, tốc độ, chậm`;
+      case "zh-Hans":
+        return `朗读, 速度, 更慢`;
+      case "zh-Hant":
+        return `朗讀, 速度, 更慢`;
+      case "en-XA":
+        return `[ŕéáð, áļöûð, šþééð, šļöŵéŕ, çáļɱéŕ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮read, aloud, speed, slower, calmer‬`;
+    }
+    return `read, aloud, speed, slower, calmer`;
+  }
+  function commandReaderToggle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة البطاقات بصوت عالٍ، تشغيل أو إيقاف`;
+      case "de":
+        return `Karten vorlesen, ein oder aus`;
+      case "es":
+        return `Leer tarjetas en voz alta, activar o desactivar`;
+      case "fr":
+        return `Lire les cartes à voix haute, activer ou désactiver`;
+      case "ja":
+        return `カードの読み上げをオンまたはオフ`;
+      case "ko":
+        return `카드 소리 내어 읽기 켜기 또는 끄기`;
+      case "pt-BR":
+        return `Ler cartões em voz alta, ligar ou desligar`;
+      case "ru":
+        return `Читать карточки вслух: включить или выключить`;
+      case "vi":
+        return `Đọc thẻ thành tiếng, bật hoặc tắt`;
+      case "zh-Hans":
+        return `朗读卡片，开或关`;
+      case "zh-Hant":
+        return `朗讀卡片，開或關`;
+      case "en-XA":
+        return `[Ŕéáð çáŕðš áļöûð, öñ öŕ öƒƒ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read cards aloud, on or off‬`;
+    }
+    return `Read cards aloud, on or off`;
+  }
+  function commandReaderToggleWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة, بصوت عالٍ, تحدث, صوت, استماع, سرد`;
+      case "de":
+        return `vorlesen, laut, sprechen, stimme, zuhören, sprache`;
+      case "es":
+        return `leer, voz alta, hablar, voz, escuchar, narrar`;
+      case "fr":
+        return `lire, voix haute, parler, voix, écouter, narrer`;
+      case "ja":
+        return `読み上げ, 音読, 音声, 聞く, ナレーション`;
+      case "ko":
+        return `읽기, 소리, 음성, 듣기, 낭독`;
+      case "pt-BR":
+        return `ler, voz alta, falar, voz, ouvir, narrar`;
+      case "ru":
+        return `читать, вслух, говорить, голос, слушать, озвучить`;
+      case "vi":
+        return `đọc, thành tiếng, nói, giọng, nghe, thuyết minh`;
+      case "zh-Hans":
+        return `朗读, 出声, 说话, 声音, 听, 旁白`;
+      case "zh-Hant":
+        return `朗讀, 出聲, 說話, 聲音, 聽, 旁白`;
+      case "en-XA":
+        return `[ŕéáð, áļöûð, šþéáķ, ṽöîçé, ļîšţéñ, ñáŕŕáţé, šþééçĥ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮read, aloud, speak, voice, listen, narrate, speech‬`;
+    }
+    return `read, aloud, speak, voice, listen, narrate, speech`;
+  }
+  function commandReaderVoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختيار صوت القراءة`;
+      case "de":
+        return `Stimme zum Vorlesen wählen`;
+      case "es":
+        return `Elegir la voz de lectura`;
+      case "fr":
+        return `Choisir la voix de lecture`;
+      case "ja":
+        return `読み上げの音声を選ぶ`;
+      case "ko":
+        return `읽기 음성 고르기`;
+      case "pt-BR":
+        return `Escolher a voz da leitura`;
+      case "ru":
+        return `Выбрать голос чтения`;
+      case "vi":
+        return `Chọn giọng đọc`;
+      case "zh-Hans":
+        return `选择朗读声音`;
+      case "zh-Hant":
+        return `選擇朗讀聲音`;
+      case "en-XA":
+        return `[Çĥööšé ţĥé ŕéáðîñĝ ṽöîçé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choose the reading voice‬`;
+    }
+    return `Choose the reading voice`;
+  }
+  function commandReaderVoiceWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صوت, قراءة, بصوت عالٍ, اختيار, تغيير`;
+      case "de":
+        return `stimme, vorlesen, laut, sprache, wählen, ändern`;
+      case "es":
+        return `voz, leer, alta, elegir, cambiar`;
+      case "fr":
+        return `voix, lire, haute, choisir, changer`;
+      case "ja":
+        return `音声, 読み上げ, 選ぶ, 変更`;
+      case "ko":
+        return `음성, 읽기, 소리, 고르기, 변경`;
+      case "pt-BR":
+        return `voz, ler, alta, escolher, mudar`;
+      case "ru":
+        return `голос, читать, вслух, выбрать, сменить`;
+      case "vi":
+        return `giọng, đọc, thành tiếng, chọn, đổi`;
+      case "zh-Hans":
+        return `声音, 朗读, 出声, 选择, 更改`;
+      case "zh-Hant":
+        return `聲音, 朗讀, 出聲, 選擇, 變更`;
+      case "en-XA":
+        return `[ṽöîçé, ŕéáð, áļöûð, šþééçĥ, þîçķ, çĥáñĝé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮voice, read, aloud, speech, pick, change‬`;
+    }
+    return `voice, read, aloud, speech, pick, change`;
   }
   function commandRegionsDown() {
     switch (currentLanguage()) {
@@ -96751,6 +97187,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The projects folder`;
   }
+  function panelChangeReadAloud() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة البطاقات بصوت عال`;
+      case "de":
+        return `Karten vorlesen`;
+      case "es":
+        return `Leer tarjetas en voz alta`;
+      case "fr":
+        return `Lecture des cartes à voix haute`;
+      case "ja":
+        return `カードの読み上げ`;
+      case "ko":
+        return `카드 소리 내어 읽기`;
+      case "pt-BR":
+        return `Ler cartões em voz alta`;
+      case "ru":
+        return `Чтение карточек вслух`;
+      case "vi":
+        return `Đọc thẻ thành tiếng`;
+      case "zh-Hans":
+        return `朗读卡片`;
+      case "zh-Hant":
+        return `朗讀卡片`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ çáŕðš áļöûð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reading cards aloud‬`;
+    }
+    return `Reading cards aloud`;
+  }
+  function panelChangeReadSpeed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرعة القراءة`;
+      case "de":
+        return `Lesegeschwindigkeit`;
+      case "es":
+        return `Velocidad de lectura`;
+      case "fr":
+        return `Vitesse de lecture`;
+      case "ja":
+        return `読み上げの速さ`;
+      case "ko":
+        return `읽기 속도`;
+      case "pt-BR":
+        return `Velocidade de leitura`;
+      case "ru":
+        return `Скорость чтения`;
+      case "vi":
+        return `Tốc độ đọc`;
+      case "zh-Hans":
+        return `朗读速度`;
+      case "zh-Hant":
+        return `朗讀速度`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ šþééð ~~~~~]`;
+      case "ar-XB":
+        return `‮Reading speed‬`;
+    }
+    return `Reading speed`;
+  }
   function panelChangeRefreshUsage() {
     switch (currentLanguage()) {
       case "ar":
@@ -115645,6 +116143,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No update is saving work now`;
   }
+  function refuseNoVoiceToRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس على هذا الكمبيوتر صوت للقراءة`;
+      case "de":
+        return `Dieser Computer hat keine Stimme zum Vorlesen`;
+      case "es":
+        return `Este ordenador no tiene voz para leer`;
+      case "fr":
+        return `Cet ordinateur n’a pas de voix pour lire`;
+      case "ja":
+        return `このコンピュータには読み上げ用の音声がありません`;
+      case "ko":
+        return `이 컴퓨터에는 읽어 줄 음성이 없습니다`;
+      case "pt-BR":
+        return `Este computador não tem voz para ler`;
+      case "ru":
+        return `На этом компьютере нет голоса для чтения`;
+      case "vi":
+        return `Máy này không có giọng để đọc`;
+      case "zh-Hans":
+        return `这台电脑没有可用于朗读的声音`;
+      case "zh-Hant":
+        return `這台電腦沒有可用於朗讀的聲音`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö ṽöîçé ţö ŕéáð ŵîţĥ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no voice to read with‬`;
+    }
+    return `This computer has no voice to read with`;
+  }
   function refuseNothingIsBeingFound() {
     switch (currentLanguage()) {
       case "ar":
@@ -115678,6 +116207,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Nothing is being found in this card`;
   }
+  function refuseNothingIsReading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء يُقرأ الآن`;
+      case "de":
+        return `Es wird nichts vorgelesen`;
+      case "es":
+        return `No se está leyendo nada`;
+      case "fr":
+        return `Rien n’est en cours de lecture`;
+      case "ja":
+        return `読み上げているものはありません`;
+      case "ko":
+        return `읽고 있는 것이 없습니다`;
+      case "pt-BR":
+        return `Nada está sendo lido`;
+      case "ru":
+        return `Сейчас ничего не читается`;
+      case "vi":
+        return `Không có gì đang được đọc`;
+      case "zh-Hans":
+        return `没有正在朗读的内容`;
+      case "zh-Hant":
+        return `沒有正在朗讀的內容`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ îš ƀéîñĝ ŕéáð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing is being read‬`;
+    }
+    return `Nothing is being read`;
+  }
   function refuseOnlyOneFirstMate() {
     switch (currentLanguage()) {
       case "ar":
@@ -115710,6 +116270,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Only one first mate is kept here‬`;
     }
     return `Only one first mate is kept here`;
+  }
+  function refuseReadingIsFastest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القراءة في أقصى سرعتها بالفعل`;
+      case "de":
+        return `Das Vorlesen ist schon am schnellsten`;
+      case "es":
+        return `La lectura ya va a la máxima velocidad`;
+      case "fr":
+        return `La lecture est déjà à sa vitesse maximale`;
+      case "ja":
+        return `読み上げはすでにいちばん速いです`;
+      case "ko":
+        return `읽기가 이미 가장 빠릅니다`;
+      case "pt-BR":
+        return `A leitura já está na velocidade máxima`;
+      case "ru":
+        return `Чтение уже идёт с максимальной скоростью`;
+      case "vi":
+        return `Việc đọc đã ở tốc độ nhanh nhất`;
+      case "zh-Hans":
+        return `朗读已是最快速度`;
+      case "zh-Hant":
+        return `朗讀已是最快速度`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ îš áļŕéáðý áţ îţš ƒášţéšţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reading is already at its fastest‬`;
+    }
+    return `Reading is already at its fastest`;
+  }
+  function refuseReadingIsSlowest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القراءة في أبطأ سرعتها بالفعل`;
+      case "de":
+        return `Das Vorlesen ist schon am langsamsten`;
+      case "es":
+        return `La lectura ya va a la mínima velocidad`;
+      case "fr":
+        return `La lecture est déjà à sa vitesse minimale`;
+      case "ja":
+        return `読み上げはすでにいちばん遅いです`;
+      case "ko":
+        return `읽기가 이미 가장 느립니다`;
+      case "pt-BR":
+        return `A leitura já está na velocidade mínima`;
+      case "ru":
+        return `Чтение уже идёт с минимальной скоростью`;
+      case "vi":
+        return `Việc đọc đã ở tốc độ chậm nhất`;
+      case "zh-Hans":
+        return `朗读已是最慢速度`;
+      case "zh-Hant":
+        return `朗讀已是最慢速度`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ îš áļŕéáðý áţ îţš šļöŵéšţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reading is already at its slowest‬`;
+    }
+    return `Reading is already at its slowest`;
   }
   function refuseRunbooksFolderOn(input2) {
     const computer = input2.computer;
@@ -193985,6 +194607,223 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Pauses while your screen is off or locked, so the music doesn’t keep your computer awake, and plays again when you’re back.`;
   }
+  function settingsSoundReadAloud() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة البطاقات بصوت عالٍ`;
+      case "de":
+        return `Karten vorlesen`;
+      case "es":
+        return `Leer tarjetas en voz alta`;
+      case "fr":
+        return `Lire les cartes à voix haute`;
+      case "ja":
+        return `カードを読み上げる`;
+      case "ko":
+        return `카드 소리 내어 읽기`;
+      case "pt-BR":
+        return `Ler cartões em voz alta`;
+      case "ru":
+        return `Читать карточки вслух`;
+      case "vi":
+        return `Đọc thẻ thành tiếng`;
+      case "zh-Hans":
+        return `朗读卡片`;
+      case "zh-Hant":
+        return `朗讀卡片`;
+      case "en-XA":
+        return `[Ŕéáð çáŕðš áļöûð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read cards aloud‬`;
+    }
+    return `Read cards aloud`;
+  }
+  function settingsSoundReadAloudDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يقرأ البطاقة الأمامية بصوت من هذا الكمبيوتر، ثم كل بطاقة تصبح في الأمام. لا شيء يغادر كمبيوترك.`;
+      case "de":
+        return `Liest die vorderste Karte mit einer Stimme dieses Computers vor, dann jede Karte, die nach vorn kommt. Nichts verlässt deinen Computer.`;
+      case "es":
+        return `Lee la tarjeta del frente con una voz de este ordenador y luego cada tarjeta que pasa al frente. Nada sale de tu ordenador.`;
+      case "fr":
+        return `Lit la carte au premier plan avec une voix de cet ordinateur, puis chaque carte qui passe au premier plan. Rien ne quitte votre ordinateur.`;
+      case "ja":
+        return `いちばん手前のカードを、このコンピュータの音声で読み上げ、手前に来たカードを順に読みます。データはコンピュータの外に出ません。`;
+      case "ko":
+        return `맨 앞 카드를 이 컴퓨터의 음성으로 읽고, 앞으로 오는 카드를 차례로 읽습니다. 아무것도 컴퓨터 밖으로 나가지 않습니다.`;
+      case "pt-BR":
+        return `Lê o cartão da frente com uma voz deste computador e depois cada cartão que vem para a frente. Nada sai do seu computador.`;
+      case "ru":
+        return `Читает верхнюю карточку голосом этого компьютера, затем каждую карточку, которая выходит вперёд. Ничто не покидает ваш компьютер.`;
+      case "vi":
+        return `Đọc thẻ ở phía trước bằng giọng trên máy này, rồi đọc từng thẻ được đưa lên phía trước. Không có gì rời khỏi máy của bạn.`;
+      case "zh-Hans":
+        return `用这台电脑上的声音朗读最前面的卡片，之后朗读每张来到最前面的卡片。内容不会离开你的电脑。`;
+      case "zh-Hant":
+        return `用這台電腦上的聲音朗讀最前面的卡片，之後朗讀每張來到最前面的卡片。內容不會離開你的電腦。`;
+      case "en-XA":
+        return `[Ŕéáðš ţĥé çáŕð áţ ţĥé ƒŕöñţ ŵîţĥ á ṽöîçé öñ ţĥîš çöɱþûţéŕ, ţĥéñ éáçĥ çáŕð ţĥáţ çöɱéš ţö ţĥé ƒŕöñţ. Ñöţĥîñĝ ļéáṽéš ýöûŕ çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reads the card at the front with a voice on this computer, then each card that comes to the front. Nothing leaves your computer.‬`;
+    }
+    return `Reads the card at the front with a voice on this computer, then each card that comes to the front. Nothing leaves your computer.`;
+  }
+  function settingsSoundReadSpeed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرعة القراءة`;
+      case "de":
+        return `Lesegeschwindigkeit`;
+      case "es":
+        return `Velocidad de lectura`;
+      case "fr":
+        return `Vitesse de lecture`;
+      case "ja":
+        return `読み上げの速さ`;
+      case "ko":
+        return `읽기 속도`;
+      case "pt-BR":
+        return `Velocidade da leitura`;
+      case "ru":
+        return `Скорость чтения`;
+      case "vi":
+        return `Tốc độ đọc`;
+      case "zh-Hans":
+        return `朗读速度`;
+      case "zh-Hant":
+        return `朗讀速度`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ šþééð ~~~~~]`;
+      case "ar-XB":
+        return `‮Reading speed‬`;
+    }
+    return `Reading speed`;
+  }
+  function settingsSoundReadSpeedDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مدى سرعة قراءة البطاقة، من 0.75× إلى 2×.`;
+      case "de":
+        return `Wie schnell eine Karte vorgelesen wird, von 0,75× bis 2×.`;
+      case "es":
+        return `Con qué rapidez se lee una tarjeta, de 0,75× a 2×.`;
+      case "fr":
+        return `La vitesse à laquelle une carte est lue, de 0,75× à 2×.`;
+      case "ja":
+        return `カードを読む速さを0.75×から2×で選びます。`;
+      case "ko":
+        return `카드를 읽는 속도를 0.75×에서 2×까지 정합니다.`;
+      case "pt-BR":
+        return `Com que rapidez um cartão é lido, de 0,75× a 2×.`;
+      case "ru":
+        return `Как быстро читается карточка, от 0,75× до 2×.`;
+      case "vi":
+        return `Tốc độ đọc một thẻ, từ 0,75× đến 2×.`;
+      case "zh-Hans":
+        return `卡片朗读的快慢，从 0.75× 到 2×。`;
+      case "zh-Hant":
+        return `卡片朗讀的快慢，從 0.75× 到 2×。`;
+      case "en-XA":
+        return `[Ĥöŵ ƒášţ á çáŕð îš ŕéáð, ƒŕöɱ 0.75× ţö 2×. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮How fast a card is read, from 0.75× to 2×.‬`;
+    }
+    return `How fast a card is read, from 0.75× to 2×.`;
+  }
+  function settingsSoundReadVoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صوت القراءة`;
+      case "de":
+        return `Stimme zum Vorlesen`;
+      case "es":
+        return `Voz de lectura`;
+      case "fr":
+        return `Voix de lecture`;
+      case "ja":
+        return `読み上げの音声`;
+      case "ko":
+        return `읽기 음성`;
+      case "pt-BR":
+        return `Voz da leitura`;
+      case "ru":
+        return `Голос чтения`;
+      case "vi":
+        return `Giọng đọc`;
+      case "zh-Hans":
+        return `朗读声音`;
+      case "zh-Hant":
+        return `朗讀聲音`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ ṽöîçé ~~~~~]`;
+      case "ar-XB":
+        return `‮Reading voice‬`;
+    }
+    return `Reading voice`;
+  }
+  function settingsSoundReadVoiceBest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أفضل صوت على هذا الكمبيوتر`;
+      case "de":
+        return `Beste Stimme auf diesem Computer`;
+      case "es":
+        return `Mejor voz de este ordenador`;
+      case "fr":
+        return `Meilleure voix de cet ordinateur`;
+      case "ja":
+        return `このコンピュータで最適な音声`;
+      case "ko":
+        return `이 컴퓨터의 최적 음성`;
+      case "pt-BR":
+        return `Melhor voz deste computador`;
+      case "ru":
+        return `Лучший голос этого компьютера`;
+      case "vi":
+        return `Giọng tốt nhất trên máy này`;
+      case "zh-Hans":
+        return `这台电脑上最好的声音`;
+      case "zh-Hant":
+        return `這台電腦上最好的聲音`;
+      case "en-XA":
+        return `[Ɓéšţ ṽöîçé öñ ţĥîš çöɱþûţéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Best voice on this computer‬`;
+    }
+    return `Best voice on this computer`;
+  }
+  function settingsSoundReadVoiceDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صوت على هذا الكمبيوتر. يبقى آخر صوت اخترته حتى تغيّره.`;
+      case "de":
+        return `Eine Stimme auf diesem Computer. Die zuletzt gewählte bleibt, bis du sie änderst.`;
+      case "es":
+        return `Una voz de este ordenador. La última que elijas se mantiene hasta que la cambies.`;
+      case "fr":
+        return `Une voix de cet ordinateur. La dernière que vous choisissez reste jusqu’à ce que vous la changiez.`;
+      case "ja":
+        return `このコンピュータの音声です。最後に選んだものは、変えるまで使われます。`;
+      case "ko":
+        return `이 컴퓨터의 음성입니다. 마지막으로 고른 음성은 바꿀 때까지 유지됩니다.`;
+      case "pt-BR":
+        return `Uma voz deste computador. A última que você escolher fica até você mudá-la.`;
+      case "ru":
+        return `Голос этого компьютера. Последний выбранный остаётся, пока вы его не смените.`;
+      case "vi":
+        return `Một giọng trên máy này. Giọng bạn chọn gần nhất được giữ cho đến khi bạn đổi.`;
+      case "zh-Hans":
+        return `这台电脑上的一种声音。你最近选的会一直保留，直到你更改。`;
+      case "zh-Hant":
+        return `這台電腦上的一種聲音。你最近選的會一直保留，直到你更改。`;
+      case "en-XA":
+        return `[Å ṽöîçé öñ ţĥîš çöɱþûţéŕ. Ţĥé öñé ýöû ļášţ çĥöšé šţáýš ûñţîļ ýöû çĥáñĝé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A voice on this computer. The one you last chose stays until you change it.‬`;
+    }
+    return `A voice on this computer. The one you last chose stays until you change it.`;
+  }
   function settingsSoundStyle() {
     switch (currentLanguage()) {
       case "ar":
@@ -218187,6 +219026,382 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `hold right ${key} to talk`;
   }
+  function shellReadAloudBack() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الجملة السابقة`;
+      case "de":
+        return `Den Satz davor lesen`;
+      case "es":
+        return `Leer la frase anterior`;
+      case "fr":
+        return `Lire la phrase précédente`;
+      case "ja":
+        return `前の文を読む`;
+      case "ko":
+        return `앞 문장 읽기`;
+      case "pt-BR":
+        return `Ler a frase anterior`;
+      case "ru":
+        return `Прочитать предыдущее предложение`;
+      case "vi":
+        return `Đọc câu trước`;
+      case "zh-Hans":
+        return `朗读上一句`;
+      case "zh-Hant":
+        return `朗讀上一句`;
+      case "en-XA":
+        return `[Ŕéáð ţĥé šéñţéñçé ƀéƒöŕé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read the sentence before‬`;
+    }
+    return `Read the sentence before`;
+  }
+  function shellReadAloudCarryOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متابعة القراءة`;
+      case "de":
+        return `Vorlesen fortsetzen`;
+      case "es":
+        return `Continuar la lectura`;
+      case "fr":
+        return `Reprendre la lecture`;
+      case "ja":
+        return `読み上げを続ける`;
+      case "ko":
+        return `읽기 계속`;
+      case "pt-BR":
+        return `Continuar a leitura`;
+      case "ru":
+        return `Продолжить чтение`;
+      case "vi":
+        return `Đọc tiếp`;
+      case "zh-Hans":
+        return `继续朗读`;
+      case "zh-Hant":
+        return `繼續朗讀`;
+      case "en-XA":
+        return `[Çáŕŕý öñ ŕéáðîñĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Carry on reading‬`;
+    }
+    return `Carry on reading`;
+  }
+  function shellReadAloudCount(input2) {
+    const current = input2.current;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${current} من ${total}`;
+      case "de":
+        return `${current} von ${total}`;
+      case "es":
+        return `${current} de ${total}`;
+      case "fr":
+        return `${current} sur ${total}`;
+      case "ja":
+        return `${current} / ${total}`;
+      case "ko":
+        return `${current} / ${total}`;
+      case "pt-BR":
+        return `${current} de ${total}`;
+      case "ru":
+        return `${current} из ${total}`;
+      case "vi":
+        return `${current} trên ${total}`;
+      case "zh-Hans":
+        return `第 ${current} 句，共 ${total} 句`;
+      case "zh-Hant":
+        return `第 ${current} 句，共 ${total} 句`;
+      case "en-XA":
+        return `[${current} öƒ ${total} ~~]`;
+      case "ar-XB":
+        return `${current}‮ of ‬${total}`;
+    }
+    return `${current} of ${total}`;
+  }
+  function shellReadAloudNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الجملة التالية`;
+      case "de":
+        return `Den nächsten Satz lesen`;
+      case "es":
+        return `Leer la frase siguiente`;
+      case "fr":
+        return `Lire la phrase suivante`;
+      case "ja":
+        return `次の文を読む`;
+      case "ko":
+        return `다음 문장 읽기`;
+      case "pt-BR":
+        return `Ler a próxima frase`;
+      case "ru":
+        return `Прочитать следующее предложение`;
+      case "vi":
+        return `Đọc câu tiếp theo`;
+      case "zh-Hans":
+        return `朗读下一句`;
+      case "zh-Hant":
+        return `朗讀下一句`;
+      case "en-XA":
+        return `[Ŕéáð ţĥé ñéẋţ šéñţéñçé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read the next sentence‬`;
+    }
+    return `Read the next sentence`;
+  }
+  function shellReadAloudNoVoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس على هذا الكمبيوتر صوت للقراءة`;
+      case "de":
+        return `Dieser Computer hat keine Stimme zum Vorlesen`;
+      case "es":
+        return `Este ordenador no tiene voz para leer`;
+      case "fr":
+        return `Cet ordinateur n’a pas de voix pour lire`;
+      case "ja":
+        return `このコンピュータには読み上げ用の音声がありません`;
+      case "ko":
+        return `이 컴퓨터에는 읽어 줄 음성이 없습니다`;
+      case "pt-BR":
+        return `Este computador não tem voz para ler`;
+      case "ru":
+        return `На этом компьютере нет голоса для чтения`;
+      case "vi":
+        return `Máy này không có giọng để đọc`;
+      case "zh-Hans":
+        return `这台电脑没有可用于朗读的声音`;
+      case "zh-Hant":
+        return `這台電腦沒有可用於朗讀的聲音`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö ṽöîçé ţö ŕéáð ŵîţĥ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no voice to read with‬`;
+    }
+    return `This computer has no voice to read with`;
+  }
+  function shellReadAloudPause() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف القراءة مؤقتًا`;
+      case "de":
+        return `Vorlesen pausieren`;
+      case "es":
+        return `Pausar la lectura`;
+      case "fr":
+        return `Mettre la lecture en pause`;
+      case "ja":
+        return `読み上げを一時停止`;
+      case "ko":
+        return `읽기 일시 중지`;
+      case "pt-BR":
+        return `Pausar a leitura`;
+      case "ru":
+        return `Поставить чтение на паузу`;
+      case "vi":
+        return `Tạm dừng đọc`;
+      case "zh-Hans":
+        return `暂停朗读`;
+      case "zh-Hant":
+        return `暫停朗讀`;
+      case "en-XA":
+        return `[Þáûšé ŕéáðîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Pause reading‬`;
+    }
+    return `Pause reading`;
+  }
+  function shellReadAloudSpeed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرعة القراءة`;
+      case "de":
+        return `Lesegeschwindigkeit`;
+      case "es":
+        return `Velocidad de lectura`;
+      case "fr":
+        return `Vitesse de lecture`;
+      case "ja":
+        return `読み上げの速さ`;
+      case "ko":
+        return `읽기 속도`;
+      case "pt-BR":
+        return `Velocidade da leitura`;
+      case "ru":
+        return `Скорость чтения`;
+      case "vi":
+        return `Tốc độ đọc`;
+      case "zh-Hans":
+        return `朗读速度`;
+      case "zh-Hant":
+        return `朗讀速度`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ šþééð ~~~~~]`;
+      case "ar-XB":
+        return `‮Reading speed‬`;
+    }
+    return `Reading speed`;
+  }
+  function shellReadAloudSpeedValue(input2) {
+    const speed = input2.speed;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${speed}×`;
+      case "de":
+        return `${speed}×`;
+      case "es":
+        return `${speed}×`;
+      case "fr":
+        return `${speed}×`;
+      case "ja":
+        return `${speed}×`;
+      case "ko":
+        return `${speed}×`;
+      case "pt-BR":
+        return `${speed}×`;
+      case "ru":
+        return `${speed}×`;
+      case "vi":
+        return `${speed}×`;
+      case "zh-Hans":
+        return `${speed}×`;
+      case "zh-Hant":
+        return `${speed}×`;
+      case "en-XA":
+        return `[${speed}× ~]`;
+      case "ar-XB":
+        return `${speed}‮×‬`;
+    }
+    return `${speed}×`;
+  }
+  function shellReadAloudStart() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة البطاقات بصوت عالٍ`;
+      case "de":
+        return `Karten vorlesen`;
+      case "es":
+        return `Leer tarjetas en voz alta`;
+      case "fr":
+        return `Lire les cartes à voix haute`;
+      case "ja":
+        return `カードを読み上げる`;
+      case "ko":
+        return `카드 소리 내어 읽기`;
+      case "pt-BR":
+        return `Ler cartões em voz alta`;
+      case "ru":
+        return `Читать карточки вслух`;
+      case "vi":
+        return `Đọc thẻ thành tiếng`;
+      case "zh-Hans":
+        return `朗读卡片`;
+      case "zh-Hant":
+        return `朗讀卡片`;
+      case "en-XA":
+        return `[Ŕéáð çáŕðš áļöûð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read cards aloud‬`;
+    }
+    return `Read cards aloud`;
+  }
+  function shellReadAloudStop() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف قراءة البطاقات بصوت عالٍ`;
+      case "de":
+        return `Vorlesen der Karten beenden`;
+      case "es":
+        return `Dejar de leer tarjetas en voz alta`;
+      case "fr":
+        return `Arrêter la lecture des cartes`;
+      case "ja":
+        return `カードの読み上げを止める`;
+      case "ko":
+        return `카드 읽기 멈추기`;
+      case "pt-BR":
+        return `Parar de ler cartões em voz alta`;
+      case "ru":
+        return `Остановить чтение карточек вслух`;
+      case "vi":
+        return `Dừng đọc thẻ thành tiếng`;
+      case "zh-Hans":
+        return `停止朗读卡片`;
+      case "zh-Hant":
+        return `停止朗讀卡片`;
+      case "en-XA":
+        return `[Šţöþ ŕéáðîñĝ çáŕðš áļöûð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop reading cards aloud‬`;
+    }
+    return `Stop reading cards aloud`;
+  }
+  function shellReadAloudVoiceNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصوت: ${name}`;
+      case "de":
+        return `Stimme: ${name}`;
+      case "es":
+        return `Voz: ${name}`;
+      case "fr":
+        return `Voix : ${name}`;
+      case "ja":
+        return `音声：${name}`;
+      case "ko":
+        return `음성: ${name}`;
+      case "pt-BR":
+        return `Voz: ${name}`;
+      case "ru":
+        return `Голос: ${name}`;
+      case "vi":
+        return `Giọng: ${name}`;
+      case "zh-Hans":
+        return `声音：${name}`;
+      case "zh-Hant":
+        return `聲音：${name}`;
+      case "en-XA":
+        return `[Ṽöîçé: ${name} ~~~]`;
+      case "ar-XB":
+        return `‮Voice: ‬${name}`;
+    }
+    return `Voice: ${name}`;
+  }
+  function shellReadAloudVoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأصوات على هذا الكمبيوتر`;
+      case "de":
+        return `Stimmen auf diesem Computer`;
+      case "es":
+        return `Voces de este ordenador`;
+      case "fr":
+        return `Voix de cet ordinateur`;
+      case "ja":
+        return `このコンピュータの音声`;
+      case "ko":
+        return `이 컴퓨터의 음성`;
+      case "pt-BR":
+        return `Vozes deste computador`;
+      case "ru":
+        return `Голоса этого компьютера`;
+      case "vi":
+        return `Giọng đọc trên máy này`;
+      case "zh-Hans":
+        return `这台电脑上的声音`;
+      case "zh-Hant":
+        return `這台電腦上的聲音`;
+      case "en-XA":
+        return `[Ṽöîçéš öñ ţĥîš çöɱþûţéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Voices on this computer‬`;
+    }
+    return `Voices on this computer`;
+  }
   function shellReducedMotionChangeLinux() {
     switch (currentLanguage()) {
       case "ar":
@@ -238617,6 +239832,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandProjectFocusOpenWords,
     commandProjectsMoveFromFirstmate,
     commandProjectsMoveFromFirstmateWords,
+    commandReaderFaster,
+    commandReaderFasterWords,
+    commandReaderNext,
+    commandReaderNextWords,
+    commandReaderPause,
+    commandReaderPauseWords,
+    commandReaderPrevious,
+    commandReaderPreviousWords,
+    commandReaderSlower,
+    commandReaderSlowerWords,
+    commandReaderToggle,
+    commandReaderToggleWords,
+    commandReaderVoice,
+    commandReaderVoiceWords,
     commandRegionsDown,
     commandRegionsDownWords,
     commandRegionsLeft,
@@ -239907,6 +241136,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeProjectRunsOn,
     panelChangeProjectSettings,
     panelChangeProjectsFolder,
+    panelChangeReadAloud,
+    panelChangeReadSpeed,
     panelChangeRefreshUsage,
     panelChangeReleasePage,
     panelChangeRunbook,
@@ -240382,8 +241613,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseNoReleaseNotesYet,
     refuseNoUpdateIsAvailable,
     refuseNoUpdateIsSavingWorkNow,
+    refuseNoVoiceToRead,
     refuseNothingIsBeingFound,
+    refuseNothingIsReading,
     refuseOnlyOneFirstMate,
+    refuseReadingIsFastest,
+    refuseReadingIsSlowest,
     refuseRunbooksFolderOn,
     refuseSecretsIsNotInThisBuild,
     refuseSecretsTab,
@@ -242592,6 +243827,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSoundOwnRemoveNamed,
     settingsSoundPauseWhenAway,
     settingsSoundPauseWhenAwayDescription,
+    settingsSoundReadAloud,
+    settingsSoundReadAloudDescription,
+    settingsSoundReadSpeed,
+    settingsSoundReadSpeedDescription,
+    settingsSoundReadVoice,
+    settingsSoundReadVoiceBest,
+    settingsSoundReadVoiceDescription,
     settingsSoundStyle,
     settingsSoundStyleColdSleep,
     settingsSoundStyleColdSleepDescription,
@@ -243279,6 +244521,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellPromptVoice,
     shellPromptVoiceShort,
     shellPromptVoiceShortest,
+    shellReadAloudBack,
+    shellReadAloudCarryOn,
+    shellReadAloudCount,
+    shellReadAloudNext,
+    shellReadAloudNoVoice,
+    shellReadAloudPause,
+    shellReadAloudSpeed,
+    shellReadAloudSpeedValue,
+    shellReadAloudStart,
+    shellReadAloudStop,
+    shellReadAloudVoiceNamed,
+    shellReadAloudVoices,
     shellReducedMotionChangeLinux,
     shellReducedMotionChangeMac,
     shellReducedMotionCrewSubject,
@@ -245027,6 +246281,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandProjectFocusOpenWords": [],
     "commandProjectsMoveFromFirstmate": [],
     "commandProjectsMoveFromFirstmateWords": [],
+    "commandReaderFaster": [],
+    "commandReaderFasterWords": [],
+    "commandReaderNext": [],
+    "commandReaderNextWords": [],
+    "commandReaderPause": [],
+    "commandReaderPauseWords": [],
+    "commandReaderPrevious": [],
+    "commandReaderPreviousWords": [],
+    "commandReaderSlower": [],
+    "commandReaderSlowerWords": [],
+    "commandReaderToggle": [],
+    "commandReaderToggleWords": [],
+    "commandReaderVoice": [],
+    "commandReaderVoiceWords": [],
     "commandRegionsDown": [],
     "commandRegionsDownWords": [],
     "commandRegionsLeft": [],
@@ -246317,6 +247585,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeProjectRunsOn": [],
     "panelChangeProjectSettings": [],
     "panelChangeProjectsFolder": [],
+    "panelChangeReadAloud": [],
+    "panelChangeReadSpeed": [],
     "panelChangeRefreshUsage": [],
     "panelChangeReleasePage": [],
     "panelChangeRunbook": [],
@@ -246792,8 +248062,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseNoReleaseNotesYet": [],
     "refuseNoUpdateIsAvailable": [],
     "refuseNoUpdateIsSavingWorkNow": [],
+    "refuseNoVoiceToRead": [],
     "refuseNothingIsBeingFound": [],
+    "refuseNothingIsReading": [],
     "refuseOnlyOneFirstMate": [],
+    "refuseReadingIsFastest": [],
+    "refuseReadingIsSlowest": [],
     "refuseRunbooksFolderOn": ["computer"],
     "refuseSecretsIsNotInThisBuild": [],
     "refuseSecretsTab": [],
@@ -249002,6 +250276,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSoundOwnRemoveNamed": ["name"],
     "settingsSoundPauseWhenAway": [],
     "settingsSoundPauseWhenAwayDescription": [],
+    "settingsSoundReadAloud": [],
+    "settingsSoundReadAloudDescription": [],
+    "settingsSoundReadSpeed": [],
+    "settingsSoundReadSpeedDescription": [],
+    "settingsSoundReadVoice": [],
+    "settingsSoundReadVoiceBest": [],
+    "settingsSoundReadVoiceDescription": [],
     "settingsSoundStyle": [],
     "settingsSoundStyleColdSleep": [],
     "settingsSoundStyleColdSleepDescription": [],
@@ -249689,6 +250970,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellPromptVoice": ["key"],
     "shellPromptVoiceShort": ["key"],
     "shellPromptVoiceShortest": ["key"],
+    "shellReadAloudBack": [],
+    "shellReadAloudCarryOn": [],
+    "shellReadAloudCount": ["current", "total"],
+    "shellReadAloudNext": [],
+    "shellReadAloudNoVoice": [],
+    "shellReadAloudPause": [],
+    "shellReadAloudSpeed": [],
+    "shellReadAloudSpeedValue": ["speed"],
+    "shellReadAloudStart": [],
+    "shellReadAloudStop": [],
+    "shellReadAloudVoiceNamed": ["name"],
+    "shellReadAloudVoices": [],
     "shellReducedMotionChangeLinux": [],
     "shellReducedMotionChangeMac": [],
     "shellReducedMotionCrewSubject": [],
@@ -251550,6 +252843,100 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandAmbientStyleWords());
+      }
+    },
+    // Reading the shown card aloud (docs/read-aloud.md): the switch, kept for
+    // this window like Settings → Appearance's, and the pill's own controls.
+    // ⌥⌘R, R for read.
+    "reader.toggle": {
+      get label() {
+        return commandReaderToggle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "r", meta: true, alt: true }],
+      get searchWords() {
+        return searchWords(commandReaderToggleWords());
+      }
+    },
+    "reader.voice": {
+      get label() {
+        return commandReaderVoice();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandReaderVoiceWords());
+      }
+    },
+    "reader.pause": {
+      get label() {
+        return commandReaderPause();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandReaderPauseWords());
+      }
+    },
+    "reader.next": {
+      get label() {
+        return commandReaderNext();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandReaderNextWords());
+      }
+    },
+    "reader.previous": {
+      get label() {
+        return commandReaderPrevious();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandReaderPreviousWords());
+      }
+    },
+    "reader.faster": {
+      get label() {
+        return commandReaderFaster();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: true,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandReaderFasterWords());
+      }
+    },
+    "reader.slower": {
+      get label() {
+        return commandReaderSlower();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: true,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandReaderSlowerWords());
       }
     },
     // Settings → Appearance's Group crew animation by project switch
@@ -254918,6 +256305,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       top: number().finite().nonnegative().max(1e6).optional(),
       height: number().finite().nonnegative().max(1e6).optional()
     }),
+    /**
+     * A click on the page's words while the card is read aloud (docs/read-aloud.md):
+     * where it landed, as an offset into the words of the `find-read` of that
+     * number, so the reading can start from that sentence. The page sends only
+     * the offset, as `find-mark` receives only offsets.
+     */
+    object({
+      fm: fmMarker,
+      type: literal("read-click"),
+      document: string(),
+      seq: correlationId,
+      offset: number().int().nonnegative().max(FRAME_FIND_TEXT_MAX)
+    }),
     object({
       fm: fmMarker,
       type: literal("ready"),
@@ -255275,6 +256675,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const FRAME_FIND_SCRIPT = `
   // current: the current match's range, where visual mode starts and n moves its end (FRAME_VISUAL_SCRIPT).
   var finding = { seq: 0, nodes: [], starts: [], current: null };
+  // Reading a card aloud keeps its own read (aloud), so Find's read and the reading's never replace each other.
+  var aloud = { seq: 0, nodes: [], starts: [] };
+  var READ_HIGHLIGHT = "inf-read";
   var FIND_SKIP = "script,style,textarea,select,option,noscript,template";
   var FIND_BLOCK = "p,li,dt,dd,td,th,pre,h1,h2,h3,h4,h5,h6,summary,figcaption,blockquote,legend,label,caption,text,foreignObject,div,section,article,aside,header,footer,nav,main,figure,details,fieldset,table,tr,ul,ol,dl,button";
   function findShown(element) {
@@ -255291,11 +256694,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return false;
   }
-  function readFind(seq) {
-    var walk = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+  // A picture's alt text and a drawing's label, which only the reading says: Find never matches them.
+  function readLabel(element) {
+    if (element.tagName === "IMG") return element.getAttribute("alt") || "";
+    if (element.getAttribute("role") === "img" || (element.tagName === "FIGURE" && element.querySelector("svg"))) return element.getAttribute("aria-label") || "";
+    return "";
+  }
+  function readFind(seq, name) {
+    var forReading = name === READ_HIGHLIGHT;
+    var walk = document.createTreeWalker(document.body || document.documentElement, forReading ? NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT : NodeFilter.SHOW_TEXT);
     var node, text = "", nodes = [], starts = [], block = null, shown = new Map();
     while ((node = walk.nextNode())) {
       var element = node.parentElement;
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        var label = readLabel(node).trim();
+        if (!label || !findShown(node)) continue;
+        // A stand-in for the words only the reading says: no range reaches it, so it is said and never lit.
+        node = { data: label, isConnected: true, parentElement: node };
+        element = node.parentElement;
+      }
       if (!element || !node.data) continue;
       var ok = shown.get(element);
       if (ok === undefined) { ok = findShown(element); shown.set(element, ok); }
@@ -255308,12 +256725,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       text += node.data;
       if (text.length > ${FRAME_FIND_TEXT_MAX}) break;
     }
+    if (forReading) aloud = { seq: seq, nodes: nodes, starts: starts };
     // The last match holds until this read's mark replaces it, so v started meanwhile still starts on it.
-    finding = { seq: seq, nodes: nodes, starts: starts, current: finding.current, currentSpan: finding.currentSpan };
+    else finding = { seq: seq, nodes: nodes, starts: starts, current: finding.current, currentSpan: finding.currentSpan };
     post({ type: "find-text", seq: seq, text: text.slice(0, ${FRAME_FIND_TEXT_MAX}) });
   }
-  function findRanges(spans) {
-    var ranges = [], nodes = finding.nodes, starts = finding.starts, i = 0, last = -1;
+  function findRanges(spans, source) {
+    var ranges = [], nodes = source.nodes, starts = source.starts, i = 0, last = -1;
     for (var k = 0; k < spans.length; k++) {
       var span = spans[k], range = null;
       if (Array.isArray(span) && Number.isSafeInteger(span[0]) && Number.isSafeInteger(span[1]) && span[1] > span[0]) {
@@ -255335,13 +256753,53 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function clearFind() {
     if (globalThis.CSS && CSS.highlights) { CSS.highlights.delete("inf-find"); CSS.highlights.delete("inf-find-current"); }
   }
+  // Reading a card aloud (cardReader.ts) draws under its own highlight names and
+  // keeps its own read, so it never clears or redraws Find's marks and Find never
+  // touches the reading's.
+  function markRead(data) {
+    var all = globalThis.CSS && CSS.highlights ? CSS.highlights : null;
+    var spans = Array.isArray(data.spans) ? data.spans : [];
+    if (!spans.length) {
+      // Only the marks go: the read stays, so a click on the page's words still says where it landed.
+      if (all) { all.delete(READ_HIGHLIGHT); all.delete(READ_HIGHLIGHT + "-current"); }
+      post({ type: "found", seq: data.seq, mark: data.mark });
+      return;
+    }
+    if (data.seq !== aloud.seq) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
+    var ranges = findRanges(spans, aloud);
+    var current = Number.isSafeInteger(data.current) && data.current >= 0 ? ranges[data.current] || null : null;
+    if (all) {
+      var every = new Highlight();
+      ranges.forEach(function (range) { if (range) every.add(range); });
+      all.set(READ_HIGHLIGHT, every);
+      var lit = new Highlight();
+      if (current) lit.add(current);
+      lit.priority = 1;
+      all.set(READ_HIGHLIGHT + "-current", lit);
+    }
+    var at = current || ranges[0];
+    if (!at) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
+    // The section holding the words opens as the first sentence inside it starts, never for its summary.
+    var summary = at.startContainer.parentElement && at.startContainer.parentElement.closest("summary");
+    var opened = false, ancestor = at.startContainer.parentElement;
+    while (ancestor) {
+      if (ancestor.tagName === "DETAILS" && !ancestor.open && !(summary && summary.parentElement === ancestor)) { ancestor.open = true; opened = true; }
+      ancestor = ancestor.parentElement;
+    }
+    if (opened) resize();
+    requestAnimationFrame(function () {
+      var rect = at.getBoundingClientRect();
+      post({ type: "found", seq: data.seq, mark: data.mark, top: Math.max(0, rect.top + window.scrollY), height: Math.max(0, rect.height) });
+    });
+  }
   function markFind(data) {
+    if (data.name === READ_HIGHLIGHT) { markRead(data); return; }
     if (!Array.isArray(data.spans) || !data.spans.length) { clearFind(); finding = { seq: 0, nodes: [], starts: [], current: null }; post({ type: "found", seq: data.seq, mark: data.mark }); return; }
     if (data.seq !== finding.seq) { post({ type: "found", seq: data.seq, mark: data.mark }); return; }
     // The matches of one read are resolved and drawn once, in one pass; a
     // step to another match only moves the current one, drawn above them.
     if (!finding.ranges || finding.ranges.length !== data.spans.length) {
-      finding.ranges = findRanges(data.spans);
+      finding.ranges = findRanges(data.spans, finding);
       if (globalThis.CSS && CSS.highlights) {
         var every = new Highlight();
         finding.ranges.forEach(function (range) { if (range) every.add(range); });
@@ -255371,8 +256829,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       post({ type: "found", seq: data.seq, mark: data.mark, top: Math.max(0, rect.top + window.scrollY), height: Math.max(0, rect.height) });
     });
   }
+  // A click on the page's words tells the window where it landed in the words of
+  // the reading's read, as an offset, so reading aloud can start from that sentence;
+  // the page posts it whenever it holds a read, also after the last sentence and with the switch off;
+  // the window decides whether the click starts a reading. A click that ends a selection is never sent.
+  document.addEventListener("click", function (event) {
+    if (!aloud.nodes.length || !event.target || !event.target.closest || event.target.closest("a,button,summary,input,select,textarea,label")) return;
+    if (String(window.getSelection ? window.getSelection() : "")) return;
+    var caret = document.caretRangeFromPoint ? document.caretRangeFromPoint(event.clientX, event.clientY) : null;
+    var at = caret ? aloud.nodes.indexOf(caret.startContainer) : -1;
+    if (at < 0) return;
+    post({ type: "read-click", seq: aloud.seq, offset: aloud.starts[at] + caret.startOffset });
+  });
   var findStyle = document.createElement("style");
-  findStyle.textContent = "::highlight(inf-find){background:var(--accent-dim)}::highlight(inf-find-current){background:var(--accent);color:var(--bg-0)}";
+  findStyle.textContent = "::highlight(inf-find){background:var(--accent-dim)}::highlight(inf-find-current){background:var(--accent);color:var(--bg-0)}::highlight(inf-read){background:var(--accent-dim)}::highlight(inf-read-current){background:var(--accent);color:var(--bg-0)}";
   document.head.appendChild(findStyle);
 `;
   const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (docs/keyboard.md, "Moving between a
@@ -258583,7 +260053,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       });
     } else if (data.type === "find-read") {
       if (data.document !== documentId || !Number.isSafeInteger(data.seq) || data.seq < 1) return;
-      readFind(data.seq);
+      readFind(data.seq, data.name === "inf-read" ? "inf-read" : undefined);
     } else if (data.type === "find-mark") {
       if (data.document !== documentId || !Number.isSafeInteger(data.seq) || data.seq < 1 || !Number.isSafeInteger(data.mark) || data.mark < 1) return;
       markFind(data);
@@ -258975,7 +260445,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-z0vyij5KB+8kgy09Hl2asTAvMtSSxUOlAPspNRba844=";
+  const FRAME_BRIDGE_SHA256 = "sha256-1fOhuP0reJbv2zarcjC6IaRQDGRml7dnCUSJuS0zwgk=";
   const APP_FRAME_SCHEME = "app-frame";
   const FILE_VIEW_KEYS = [
     "Escape",
@@ -270215,9 +271685,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     activated = false;
     revealSeq = 0;
     revealing;
+    readClicks = /* @__PURE__ */ new Set();
     findSeq = 0;
     findMarks = 0;
+    /** Find's read and the reading aloud's, each with its own marks; the numbers are shared so an answer names one. */
     finding;
+    reading;
     collectSeq = 0;
     questionSeq = 0;
     questioning;
@@ -270439,15 +271912,21 @@ ${FRAME_KEYBOARD_SCRIPT}
           );
           return;
         }
+        case "read-click": {
+          for (const listener of this.readClicks) listener(message.seq, message.offset);
+          return;
+        }
         case "find-text": {
-          if (this.finding?.seq === message.seq) this.finding.read?.(message.text);
+          for (const slot of [this.finding, this.reading])
+            if (slot?.seq === message.seq) slot.read?.(message.text);
           return;
         }
         case "found": {
-          if (this.finding?.seq === message.seq && this.finding.markId === message.mark)
-            this.finding.mark?.(
-              message.top !== void 0 && message.height !== void 0 ? { top: message.top, height: message.height } : void 0
-            );
+          for (const slot of [this.finding, this.reading])
+            if (slot?.seq === message.seq && slot.markId === message.mark)
+              slot.mark?.(
+                message.top !== void 0 && message.height !== void 0 ? { top: message.top, height: message.height } : void 0
+              );
           return;
         }
         case "questioned": {
@@ -270635,47 +272114,67 @@ ${FRAME_KEYBOARD_SCRIPT}
       });
     }
     /**
+     * Hears a click on the page's words while the card is read aloud
+     * (docs/read-aloud.md): the number of the last read and where in its words
+     * the click landed.
+     */
+    onReadClick(listener) {
+      this.readClicks.add(listener);
+      return () => {
+        this.readClicks.delete(listener);
+      };
+    }
+    /**
      * The words the document shows, in reading order, for finding in the
      * shown card (docs/keyboard.md, "Finding in the shown card"); undefined
      * when the document is not born or does not answer. Each read starts a new
      * finding: the marks that follow name the words of this read.
      */
-    findRead() {
+    findRead(name) {
       if (this.disposed || !this.ready || !this.documentId) return Promise.resolve(void 0);
-      this.finding?.read?.(void 0);
-      this.finding?.mark?.(void 0);
+      const own2 = name === "inf-read" ? "reading" : "finding";
+      this[own2]?.read?.(void 0);
+      this[own2]?.mark?.(void 0);
       const seq = ++this.findSeq;
       return new Promise((resolve) => {
         const timer = globalThis.setTimeout(() => finish(void 0), FRAME_COLLECT_TIMEOUT_MS);
         const finish = (text) => {
           globalThis.clearTimeout(timer);
-          if (this.finding?.seq === seq) this.finding = { seq };
+          if (this[own2]?.seq === seq) this[own2] = { seq };
           resolve(text === void 0 ? void 0 : { seq, text });
         };
-        this.finding = { seq, read: finish };
-        this.port.post({ fm: V, type: "find-read", document: this.documentId, seq });
+        this[own2] = { seq, read: finish };
+        this.port.post({
+          fm: V,
+          type: "find-read",
+          document: this.documentId,
+          seq,
+          ...name ? { name } : {}
+        });
       });
     }
     /**
      * Draws the matches of the read numbered `seq` - offsets into its words -
      * with `current` lit and its folded section open, and answers with the
-     * current match's box in the document. No spans clears every match.
+     * current match's box in the document. No spans clears every match. `name`
+     * draws the reading aloud's marks from its own read, leaving Find's alone.
      */
-    findMark(seq, spans, current) {
+    findMark(seq, spans, current, name) {
       if (this.disposed || !this.ready || !this.documentId) return Promise.resolve(void 0);
-      if (spans.length > 0 && this.finding?.seq !== seq) return Promise.resolve(void 0);
-      this.finding?.mark?.(void 0);
-      const mark = spans.length > 0 ? seq : ++this.findSeq;
+      const own2 = name === "inf-read" ? "reading" : "finding";
+      if ((spans.length > 0 || own2 === "reading") && this[own2]?.seq !== seq)
+        return Promise.resolve(void 0);
+      this[own2]?.mark?.(void 0);
+      const mark = spans.length > 0 || own2 === "reading" ? seq : ++this.findSeq;
       return new Promise((resolve) => {
         const timer = globalThis.setTimeout(() => finish(void 0), FRAME_COLLECT_TIMEOUT_MS);
         const finish = (box) => {
           globalThis.clearTimeout(timer);
-          if (this.finding?.seq === mark && this.finding.mark === finish)
-            this.finding = { seq: mark };
+          if (this[own2]?.seq === mark && this[own2]?.mark === finish) this[own2] = { seq: mark };
           resolve(box);
         };
         const markId = ++this.findMarks;
-        this.finding = { seq: mark, mark: finish, markId };
+        this[own2] = { seq: mark, mark: finish, markId };
         this.port.post({
           fm: V,
           type: "find-mark",
@@ -270683,7 +272182,8 @@ ${FRAME_KEYBOARD_SCRIPT}
           seq: mark,
           mark: markId,
           spans,
-          current
+          current,
+          ...name ? { name } : {}
         });
       });
     }

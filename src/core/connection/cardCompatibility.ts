@@ -31,6 +31,8 @@ export const AMBIENT_MUSIC = contractChange("ambient-music");
 export const AMBIENT_PAUSE = contractChange("ambient-pause");
 export const AMBIENT_STYLE = contractChange("ambient-style");
 export const AMBIENT_AWAY = contractChange("ambient-away");
+/** The card reader's switch, speed and voice in the look (`read-aloud.md`). */
+export const READ_ALOUD = contractChange("read-aloud");
 export const CREW_GROUPING = contractChange("crew-grouping");
 /** What crew labels show in the look, and a panel's read of it (`crew-labels.md`). */
 export const CREW_LABELS = contractChange("crew-labels");

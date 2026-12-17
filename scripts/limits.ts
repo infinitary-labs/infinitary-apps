@@ -187,6 +187,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     PANEL_PROJECTS_MAX: record(
       "a longer list is refused in words naming the bound; All projects covers every project",
     ),
+    READ_SPEED_MIN: outside(
+      "the window's speech service speaks no slower than this reads well; a saved speed outside the range is read as the nearest end, and the person picks another in Settings",
+    ),
+    READ_SPEED_MAX: outside(
+      "the window's speech service speaks no faster than this reads well; a saved speed outside the range is read as the nearest end, and the person picks another in Settings",
+    ),
   },
   "src/shared/zodRefusal.ts": {
     MAX_ENUM_LISTED: physical(

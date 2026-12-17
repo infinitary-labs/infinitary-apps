@@ -61,6 +61,8 @@
   "panelChangeProjectRunsOn": "L’ordinateur qui exécute les tâches d’un projet",
   "panelChangeProjectSettings": "Les réglages d’un projet",
   "panelChangeProjectsFolder": "Le dossier des projets",
+  "panelChangeReadAloud": "Lecture des cartes à voix haute",
+  "panelChangeReadSpeed": "Vitesse de lecture",
   "panelChangeRefreshUsage": "Actualiser l’utilisation",
   "panelChangeReleasePage": "Ouvrir la page d’une version",
   "panelChangeRunbook": "Les procédures activées",

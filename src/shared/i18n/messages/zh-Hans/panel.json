@@ -61,6 +61,8 @@
   "panelChangeProjectRunsOn": "运行项目任务的电脑",
   "panelChangeProjectSettings": "项目的设置",
   "panelChangeProjectsFolder": "项目文件夹",
+  "panelChangeReadAloud": "朗读卡片",
+  "panelChangeReadSpeed": "朗读速度",
   "panelChangeRefreshUsage": "刷新用量",
   "panelChangeReleasePage": "打开版本的发布页面",
   "panelChangeRunbook": "启用的操作手册",

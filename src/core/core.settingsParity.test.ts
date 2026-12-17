@@ -142,6 +142,26 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     expect(paused.lines).toEqual(["ambient music pauses while you're away"]);
   });
 
+  // The first mate turns reading aloud on and off and sets its speed (docs/read-aloud.md); the
+  // saved look keeps both, and the voice stays a choice made in Settings.
+  it("switches reading cards aloud and its speed, as the reader's pill and Settings do", async () => {
+    const was = await appearance();
+    const on = await asked("read-aloud", { on: true });
+    expect(await appearance()).toEqual({ ...was, readAloud: true, readSpeed: 1 });
+    expect(on.lines).toEqual(["reading cards aloud on"]);
+    const fast = await asked("read-speed", { speed: 1.5 });
+    expect((await appearance()).readSpeed).toBe(1.5);
+    expect(fast.lines).toEqual(["reading speed 1.5"]);
+    await asked("read-aloud", { on: false });
+    expect((await appearance()).readAloud).toBe(false);
+    expect((await appearance()).readSpeed).toBe(1.5);
+    // The reader's speeds run 0.75 to 2 (docs/read-aloud.md): nothing outside is saved.
+    for (const speed of [0.5, 3]) {
+      await expect(asked("read-speed", { speed })).rejects.toThrow(/was refused/);
+      expect((await appearance()).readSpeed).toBe(1.5);
+    }
+  });
+
   // INF-6955's plan, the captain's "a real toggle setting to change the
   // grouping to by project": the first mate, a window and the phone turn one
   // switch on the look, and each turn leaves one Activity line.

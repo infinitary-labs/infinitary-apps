@@ -61,6 +61,8 @@
   "panelChangeProjectRunsOn": "Какой компьютер выполняет задачи проекта",
   "panelChangeProjectSettings": "Настройки проекта",
   "panelChangeProjectsFolder": "Папка проектов",
+  "panelChangeReadAloud": "Чтение карточек вслух",
+  "panelChangeReadSpeed": "Скорость чтения",
   "panelChangeRefreshUsage": "Обновить данные об использовании",
   "panelChangeReleasePage": "Открыть страницу выпуска версии",
   "panelChangeRunbook": "Какие руководства включены",

@@ -10,6 +10,7 @@ import { hydratePreferences } from "./app/preferences";
 import { countPresses } from "./app/presses";
 import { useShellStore } from "./app/store";
 import { followUnsentWords } from "./app/unsentWords";
+import { followCardReader } from "./cards/cardReader";
 import { registerDesignFixtures } from "./design/fixtures";
 import { OverlayRoot } from "./overlay/OverlayRoot";
 import { isCardOverlayPage } from "./overlay/overlayPage";
@@ -107,6 +108,8 @@ void Promise.all([hydratePreferences(), documentLanguage()]).then(async ([, comp
   }
   // The ambient music, while its switch is on (docs/ambient-music.md).
   followAmbientMusic();
+  // The card reader, while its switch is on (docs/read-aloud.md).
+  followCardReader();
   // Words not yet sent hold an app's restart onto its home's version (docs/view.md).
   followUnsentWords();
   createRoot(container).render(

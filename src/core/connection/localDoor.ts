@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual, X509Certificate } from "node:crypto";
 import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import type { IncomingMessage } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
 import {
   CONNECTION_MAX_FRAME_BYTES,
@@ -181,4 +181,30 @@ export async function dialLocalDoor(dir: string, timeoutMs?: number): Promise<We
   // Only the door that wrote this key admits it, so the run it named is the one reached.
   if (door.run) runsReached.set(reached, door.run);
   return reached;
+}
+
+/**
+ * The captain's own command on the door's listener: by the door's key alone, as an upgrade is,
+ * and never from a web page. `running` is whether the connection still has its run.
+ */
+export function answerDoorCommand(
+  request: IncomingMessage,
+  response: ServerResponse,
+  door: OpenLocalDoor | null,
+  running: boolean,
+  command: (request: IncomingMessage, response: ServerResponse) => void,
+): void {
+  const refuse = (status: number, words: string) => {
+    request.resume();
+    // i18n-exempt: the command answers in English, as its usage line does
+    response
+      .writeHead(status, { "content-type": "text/plain; charset=utf-8", Connection: "close" })
+      .end(`1\nerror: ${words}\ncode: NO_CHANNEL\n`);
+  };
+  // i18n-exempt: the command answers in English, as its usage line does
+  if (request.headers.origin !== undefined) refuse(403, "No web page reaches this door.");
+  else if (request.method !== "POST") refuse(405, "The command posts its request.");
+  else if (!door?.admits(request) || !running)
+    refuse(401, "This key opens nothing now: Infinitary started again since it was read.");
+  else command(request, response);
 }

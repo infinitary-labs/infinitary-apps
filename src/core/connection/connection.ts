@@ -119,8 +119,7 @@ import { readsFrameParts } from "./frameParts";
 import { grokPicturesFor } from "./grokPicturesCompatibility";
 import { beat, newHeartbeat } from "./heartbeat";
 import { heldAsks } from "./heldAsks";
-import { answerApp } from "./homeApp";
-import { answerSource } from "./homeSource";
+import { homeFetches } from "./homeFetches";
 import {
   DEFAULT_JOURNAL_LIMITS,
   EventJournal,
@@ -130,7 +129,7 @@ import {
   replayOf,
 } from "./journal";
 import { liveVoiceSourcesFor } from "./liveVoiceSourcesCompatibility";
-import { type OpenLocalDoor, openLocalDoor } from "./localDoor";
+import { answerDoorCommand, type OpenLocalDoor, openLocalDoor } from "./localDoor";
 import { FIRST_REQUEST_ID, OrderTooLongError } from "./orderFrame";
 import { answerPair } from "./pairRequest";
 import { phoneNamed, phoneNamedPush } from "./phoneNamed";
@@ -1336,32 +1335,16 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     };
     const pair = (request: IncomingMessage, response: ServerResponse) =>
       answerPair(request, response, { devices, readBody, answerJson, onProblem });
-    // A computer on the list is heard by its key; one the relay joined never names where it dialed.
-    const admitHere = (request: IncomingMessage) =>
-      devices.admit(request, { relayed: relay.via(request.socket) });
-    const fetchApp = (request: IncomingMessage, response: ServerResponse) =>
-      answerApp(request, response, {
-        devices: { opened: devices.opened?.bind(devices), admit: admitHere },
-        relayed: relay.via(request.socket),
-        options,
-        readBody,
-        answerJson,
-        tellSent,
-        onProblem,
-      });
-    // A computer this home asks to build its source gets the committed tree
-    // at the commit it runs, with its own key (docs/devices.md, "Matching
-    // the home's build"): one gzipped tar made as it is sent, counted as an
-    // update's copy is. Never the uncommitted edits, nor another commit.
-    const fetchSource = (request: IncomingMessage, response: ServerResponse) =>
-      answerSource(request, response, {
-        admit: admitHere,
-        readBody,
-        answerJson,
-        source: options.source,
-        tellSent,
-        onProblem,
-      });
+    const { fetchApp, fetchSource } = homeFetches({
+      devices,
+      relayed: relay.via,
+      options,
+      source: options.source,
+      readBody,
+      answerJson,
+      tellSent,
+      onProblem,
+    });
     // A device's upgrade proves it by pairing; one on the local door's own
     // listener by the door's key alone, and nothing else is answered there.
     const upgrade = async (
@@ -1412,30 +1395,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       );
     };
 
-    // The captain's own command on the door's listener: by the door's key
-    // alone, as an upgrade is, and never from a web page.
-    const command = (
-      request: IncomingMessage,
-      response: ServerResponse,
-      door: { open: OpenLocalDoor | null },
-    ) => {
-      const refuse = (status: number, words: string) => {
-        request.resume();
-        response
-          .writeHead(status, { "content-type": "text/plain; charset=utf-8", Connection: "close" })
-          .end(`1\nerror: ${words}\ncode: NO_CHANNEL\n`);
-      };
-      if (request.headers.origin !== undefined)
-        return refuse(403, "No web page reaches this door.");
-      if (request.method !== "POST") return refuse(405, "The command posts its request.");
-      if (!door.open?.admits(request) || !run)
-        return refuse(
-          401,
-          "This key opens nothing now: Infinitary started again since it was read.",
-        );
-      options.command?.(request, response);
-    };
-
     const bind = (
       host: string,
       at: number,
@@ -1451,7 +1410,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         ...(door ? {} : { remoteServers, remoteSockets, relayed: relay.via }),
         request: (request, response) => {
           const path = new URL(request.url ?? "/", "https://home").pathname;
-          if (door && path === COMMAND_PATH && options.command) command(request, response, door);
+          if (door && path === COMMAND_PATH && options.command)
+            answerDoorCommand(request, response, door.open, run !== null, options.command);
           // A link is used only where this home listens: never through the relay.
           else if (!door && path === PAIR_PATH && !relay.via(request.socket))
             void pair(request, response);

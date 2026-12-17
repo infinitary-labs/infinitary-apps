@@ -148161,6 +148161,600 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `reached over Tailscale as ${name}`;
   }
+  function settingsDevicesRelayAddressHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسمه أو عنوانه مع المنفذ، مثل relay.example.com:47624. لا تستخدمه أجهزتك إلا حين لا يجيب أي عنوان من عناوين هذا الحاسوب.`;
+      case "de":
+        return `Sein Name oder seine Adresse mit Port, etwa relay.example.com:47624. Deine Geräte nutzen es nur, wenn keine Adresse dieses Computers antwortet.`;
+      case "es":
+        return `Su nombre o dirección y su puerto, por ejemplo relay.example.com:47624. Tus dispositivos lo usan solo cuando no responde ninguna dirección propia de esta computadora.`;
+      case "fr":
+        return `Son nom ou son adresse et son port, par exemple relay.example.com:47624. Vos appareils ne l’utilisent que si aucune adresse de cet ordinateur ne répond.`;
+      case "ja":
+        return `名前またはアドレスとポート番号です（例: relay.example.com:47624）。デバイスは、このコンピューター自身のアドレスがどれも応答しないときだけこれを使います。`;
+      case "ko":
+        return `이름이나 주소와 포트예요. 예: relay.example.com:47624. 이 컴퓨터의 주소가 하나도 응답하지 않을 때만 기기가 이걸 써요.`;
+      case "pl":
+        return `Jego nazwa lub adres i port, na przykład relay.example.com:47624. Twoje urządzenia używają go tylko wtedy, gdy nie odpowiada żaden z własnych adresów tego komputera.`;
+      case "pt-BR":
+        return `O nome ou endereço dele e a porta, como relay.example.com:47624. Seus dispositivos só o usam quando nenhum endereço deste computador responde.`;
+      case "ru":
+        return `Его имя или адрес и порт, например relay.example.com:47624. Ваши устройства используют его, только когда не отвечает ни один собственный адрес этого компьютера.`;
+      case "vi":
+        return `Tên hoặc địa chỉ của nó kèm cổng, ví dụ relay.example.com:47624. Các thiết bị của bạn chỉ dùng nó khi không địa chỉ nào của máy tính này phản hồi.`;
+      case "zh-Hans":
+        return `它的名称或地址加端口，例如 relay.example.com:47624。只有这台电脑自己的地址都没有应答时，你的设备才会用它。`;
+      case "zh-Hant":
+        return `它的名稱或位址加上連接埠，例如 relay.example.com:47624。只有這台電腦自己的位址都沒有回應時，你的裝置才會使用它。`;
+      case "en-XA":
+        return `[Îţš ñáɱé öŕ áððŕéšš áñð îţš þöŕţ, šûçĥ áš ŕéļáý.éẋáɱþļé.çöɱ:47624. Ýöûŕ ðéṽîçéš ûšé îţ öñļý ŵĥéñ ñöñé öƒ ţĥîš çöɱþûţéŕ'š öŵñ áððŕéššéš áñšŵéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its name or address and its port, such as relay.example.com:47624. Your devices use it only when none of this computer's own addresses answers.‬`;
+    }
+    return `Its name or address and its port, such as relay.example.com:47624. Your devices use it only when none of this computer's own addresses answers.`;
+  }
+  function settingsDevicesRelayAddressLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عنوان مرحّلك`;
+      case "de":
+        return `Adresse deines Relays`;
+      case "es":
+        return `Dirección de tu relé`;
+      case "fr":
+        return `Adresse de votre relais`;
+      case "ja":
+        return `中継サーバーのアドレス`;
+      case "ko":
+        return `중계 서버 주소`;
+      case "pl":
+        return `Adres twojego przekaźnika`;
+      case "pt-BR":
+        return `Endereço do seu retransmissor`;
+      case "ru":
+        return `Адрес вашего ретранслятора`;
+      case "vi":
+        return `Địa chỉ trạm chuyển tiếp của bạn`;
+      case "zh-Hans":
+        return `中转服务的地址`;
+      case "zh-Hant":
+        return `中繼服務的位址`;
+      case "en-XA":
+        return `[Ýöûŕ ŕéļáý'š áððŕéšš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your relay's address‬`;
+    }
+    return `Your relay's address`;
+  }
+  function settingsDevicesRelayConnecting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ الاتصال بمرحّلك…`;
+      case "de":
+        return `Verbinde mit deinem Relay …`;
+      case "es":
+        return `Conectando con tu relé…`;
+      case "fr":
+        return `Connexion à votre relais…`;
+      case "ja":
+        return `中継サーバーに接続しています…`;
+      case "ko":
+        return `중계 서버에 연결하는 중…`;
+      case "pl":
+        return `Łączenie z twoim przekaźnikiem…`;
+      case "pt-BR":
+        return `Conectando ao seu retransmissor…`;
+      case "ru":
+        return `Подключение к вашему ретранслятору…`;
+      case "vi":
+        return `Đang kết nối tới trạm chuyển tiếp của bạn…`;
+      case "zh-Hans":
+        return `正在连接你的中转服务…`;
+      case "zh-Hant":
+        return `正在連線到你的中繼服務…`;
+      case "en-XA":
+        return `[Çöññéçţîñĝ ţö ýöûŕ ŕéļáý… ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connecting to your relay…‬`;
+    }
+    return `Connecting to your relay…`;
+  }
+  function settingsDevicesRelayFull() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرحّلك ممتلئ الآن. يعيد Infinitary المحاولة كل دقيقة.`;
+      case "de":
+        return `Dein Relay ist gerade voll. Infinitary versucht es jede Minute erneut.`;
+      case "es":
+        return `Tu relé está lleno ahora. Infinitary lo vuelve a intentar cada minuto.`;
+      case "fr":
+        return `Votre relais est plein pour le moment. Infinitary réessaie chaque minute.`;
+      case "ja":
+        return `中継サーバーが今いっぱいです。Infinitary は1分ごとにやり直します。`;
+      case "ko":
+        return `중계 서버가 지금 가득 찼어요. Infinitary가 1분마다 다시 시도해요.`;
+      case "pl":
+        return `Twój przekaźnik jest teraz pełny. Infinitary próbuje ponownie co minutę.`;
+      case "pt-BR":
+        return `Seu retransmissor está cheio agora. O Infinitary tenta de novo a cada minuto.`;
+      case "ru":
+        return `Ваш ретранслятор сейчас заполнен. Infinitary повторяет попытку каждую минуту.`;
+      case "vi":
+        return `Trạm chuyển tiếp của bạn hiện đã đầy. Infinitary thử lại mỗi phút.`;
+      case "zh-Hans":
+        return `你的中转服务现在已满。Infinitary 每分钟重试一次。`;
+      case "zh-Hant":
+        return `你的中繼服務目前已滿。Infinitary 每分鐘重試一次。`;
+      case "en-XA":
+        return `[Ýöûŕ ŕéļáý îš ƒûļļ ŕîĝĥţ ñöŵ. Îñƒîñîţáŕý ţŕîéš áĝáîñ éṽéŕý ɱîñûţé. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your relay is full right now. Infinitary tries again every minute.‬`;
+    }
+    return `Your relay is full right now. Infinitary tries again every minute.`;
+  }
+  function settingsDevicesRelayIdle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعد أن تضيف جهازًا، سيصل إلى هذا الحاسوب عبر مرحّلك من أي شبكة.`;
+      case "de":
+        return `Sobald du ein Gerät hinzufügst, erreicht es diesen Computer über dein Relay aus jedem Netzwerk.`;
+      case "es":
+        return `Cuando agregues un dispositivo, llegará a esta computadora por tu relé desde cualquier red.`;
+      case "fr":
+        return `Dès que vous ajoutez un appareil, il joint cet ordinateur par votre relais depuis n’importe quel réseau.`;
+      case "ja":
+        return `デバイスを追加すると、どのネットワークからでも中継サーバー経由でこのコンピューターにつながります。`;
+      case "ko":
+        return `기기를 추가하면 어느 네트워크에서든 중계 서버를 거쳐 이 컴퓨터에 닿아요.`;
+      case "pl":
+        return `Gdy dodasz urządzenie, połączy się ono z tym komputerem przez twój przekaźnik z dowolnej sieci.`;
+      case "pt-BR":
+        return `Quando você adicionar um dispositivo, ele vai alcançar este computador pelo seu retransmissor de qualquer rede.`;
+      case "ru":
+        return `Когда вы добавите устройство, оно сможет связаться с этим компьютером через ваш ретранслятор из любой сети.`;
+      case "vi":
+        return `Khi bạn thêm một thiết bị, thiết bị đó sẽ liên lạc với máy tính này qua trạm chuyển tiếp của bạn từ bất kỳ mạng nào.`;
+      case "zh-Hans":
+        return `添加设备后，它就能通过你的中转服务从任何网络连到这台电脑。`;
+      case "zh-Hant":
+        return `加入裝置後，它就能透過你的中繼服務從任何網路連到這台電腦。`;
+      case "en-XA":
+        return `[Öñçé ýöû áðð á ðéṽîçé, îţ ŕéáçĥéš ţĥîš çöɱþûţéŕ ţĥŕöûĝĥ ýöûŕ ŕéļáý ƒŕöɱ áñý ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Once you add a device, it reaches this computer through your relay from any network.‬`;
+    }
+    return `Once you add a device, it reaches this computer through your relay from any network.`;
+  }
+  function settingsDevicesRelayNotAddress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب اسم المرحّل أو عنوانه، ثم نقطتين، ثم المنفذ.`;
+      case "de":
+        return `Schreib den Namen oder die Adresse des Relays, einen Doppelpunkt und seinen Port.`;
+      case "es":
+        return `Escribe el nombre o la dirección del relé, dos puntos y su puerto.`;
+      case "fr":
+        return `Écrivez le nom ou l’adresse du relais, deux-points, puis son port.`;
+      case "ja":
+        return `中継サーバーの名前またはアドレスに、コロンとポート番号を続けて入力してください。`;
+      case "ko":
+        return `중계 서버의 이름이나 주소, 콜론, 포트를 차례로 적어 주세요.`;
+      case "pl":
+        return `Wpisz nazwę lub adres przekaźnika, dwukropek i jego port.`;
+      case "pt-BR":
+        return `Escreva o nome ou endereço do retransmissor, dois-pontos e a porta.`;
+      case "ru":
+        return `Укажите имя или адрес ретранслятора, двоеточие и его порт.`;
+      case "vi":
+        return `Nhập tên hoặc địa chỉ của trạm chuyển tiếp, dấu hai chấm và cổng của nó.`;
+      case "zh-Hans":
+        return `请写中转服务的名称或地址，再加冒号和端口。`;
+      case "zh-Hant":
+        return `請輸入中繼服務的名稱或位址，再加上冒號和連接埠。`;
+      case "en-XA":
+        return `[Ŵŕîţé ţĥé ŕéļáý'š ñáɱé öŕ áððŕéšš, á çöļöñ áñð îţš þöŕţ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Write the relay's name or address, a colon and its port.‬`;
+    }
+    return `Write the relay's name or address, a colon and its port.`;
+  }
+  function settingsDevicesRelayNotAllowed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يسمح مرحّلك باستخدامه إلا للحواسيب المدرجة في قائمته. يعيد Infinitary المحاولة كل دقيقة.`;
+      case "de":
+        return `Dein Relay lässt nur die Computer auf seiner Liste zu. Infinitary versucht es jede Minute erneut.`;
+      case "es":
+        return `Tu relé solo deja usarlo a las computadoras de su lista. Infinitary lo vuelve a intentar cada minuto.`;
+      case "fr":
+        return `Votre relais n’accepte que les ordinateurs de sa liste. Infinitary réessaie chaque minute.`;
+      case "ja":
+        return `この中継サーバーはリストにあるコンピューターしか使えません。Infinitary は1分ごとにやり直します。`;
+      case "ko":
+        return `이 중계 서버는 목록에 있는 컴퓨터만 쓸 수 있어요. Infinitary가 1분마다 다시 시도해요.`;
+      case "pl":
+        return `Twój przekaźnik pozwala korzystać z siebie tylko komputerom ze swojej listy. Infinitary próbuje ponownie co minutę.`;
+      case "pt-BR":
+        return `Seu retransmissor só deixa os computadores da lista dele usá-lo. O Infinitary tenta de novo a cada minuto.`;
+      case "ru":
+        return `Ваш ретранслятор пускает только компьютеры из своего списка. Infinitary повторяет попытку каждую минуту.`;
+      case "vi":
+        return `Trạm chuyển tiếp của bạn chỉ cho các máy tính trong danh sách của nó sử dụng. Infinitary thử lại mỗi phút.`;
+      case "zh-Hans":
+        return `你的中转服务只允许名单上的电脑使用。Infinitary 每分钟重试一次。`;
+      case "zh-Hant":
+        return `你的中繼服務只允許名單上的電腦使用。Infinitary 每分鐘重試一次。`;
+      case "en-XA":
+        return `[Ýöûŕ ŕéļáý ļéţš öñļý ţĥé çöɱþûţéŕš öñ îţš ļîšţ ûšé îţ. Îñƒîñîţáŕý ţŕîéš áĝáîñ éṽéŕý ɱîñûţé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your relay lets only the computers on its list use it. Infinitary tries again every minute.‬`;
+    }
+    return `Your relay lets only the computers on its list use it. Infinitary tries again every minute.`;
+  }
+  function settingsDevicesRelayNotSaved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يقبل هذا الحاسوب ذلك المرحّل. حاول مرة أخرى.`;
+      case "de":
+        return `Dieser Computer hat das Relay nicht übernommen. Versuch es noch einmal.`;
+      case "es":
+        return `Esta computadora no aceptó ese relé. Inténtalo de nuevo.`;
+      case "fr":
+        return `Cet ordinateur n’a pas pris ce relais. Réessayez.`;
+      case "ja":
+        return `このコンピューターはその中継サーバーを設定できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이 컴퓨터가 그 중계 서버를 받아들이지 않았어요. 다시 해 보세요.`;
+      case "pl":
+        return `Ten komputer nie przyjął tego przekaźnika. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `Este computador não aceitou esse retransmissor. Tente de novo.`;
+      case "ru":
+        return `Этот компьютер не принял этот ретранслятор. Попробуйте ещё раз.`;
+      case "vi":
+        return `Máy tính này chưa nhận trạm chuyển tiếp đó. Hãy thử lại.`;
+      case "zh-Hans":
+        return `这台电脑没有接受这个中转服务。请再试一次。`;
+      case "zh-Hant":
+        return `這台電腦沒有接受這個中繼服務。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ðîð ñöţ ţáķé ţĥáţ ŕéļáý. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer did not take that relay. Try again.‬`;
+    }
+    return `This computer did not take that relay. Try again.`;
+  }
+  function settingsDevicesRelayReady() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصل أجهزتك إلى هذا الحاسوب عبره من أي شبكة. يرى متى تتصل وكم ترسل، ولا يرى ما ترسله أبدًا.`;
+      case "de":
+        return `Deine Geräte erreichen diesen Computer darüber aus jedem Netzwerk. Es sieht, wann sie sich verbinden und wie viel sie senden, nie was.`;
+      case "es":
+        return `Tus dispositivos llegan a esta computadora por él desde cualquier red. Ve cuándo se conectan y cuánto envían, nunca qué.`;
+      case "fr":
+        return `Vos appareils joignent cet ordinateur par ce relais depuis n’importe quel réseau. Il voit quand ils se connectent et combien ils envoient, jamais quoi.`;
+      case "ja":
+        return `デバイスはどのネットワークからでも、ここを経由してこのコンピューターにつながります。中継サーバーにわかるのは接続した時刻と送ったデータ量だけで、中身はわかりません。`;
+      case "ko":
+        return `기기가 어느 네트워크에서든 이곳을 거쳐 이 컴퓨터에 닿아요. 중계 서버는 언제 연결하고 얼마나 보내는지만 알고, 무엇을 보내는지는 몰라요.`;
+      case "pl":
+        return `Twoje urządzenia łączą się przez niego z tym komputerem z dowolnej sieci. Widzi, kiedy się łączą i ile wysyłają, nigdy co.`;
+      case "pt-BR":
+        return `Seus dispositivos alcançam este computador por ele de qualquer rede. Ele vê quando se conectam e quanto enviam, nunca o quê.`;
+      case "ru":
+        return `Ваши устройства подключаются к этому компьютеру через него из любой сети. Он видит, когда они подключаются и сколько передают, но никогда — что именно.`;
+      case "vi":
+        return `Các thiết bị của bạn liên lạc với máy tính này qua nó từ bất kỳ mạng nào. Nó thấy khi nào chúng kết nối và gửi bao nhiêu, nhưng không bao giờ thấy nội dung.`;
+      case "zh-Hans":
+        return `你的设备可以通过它从任何网络连到这台电脑。它只看得到设备何时连接、发送了多少，看不到内容。`;
+      case "zh-Hant":
+        return `你的裝置可以透過它從任何網路連到這台電腦。它只看得到裝置何時連線、傳送了多少，看不到內容。`;
+      case "en-XA":
+        return `[Ýöûŕ ðéṽîçéš ŕéáçĥ ţĥîš çöɱþûţéŕ ţĥŕöûĝĥ îţ ƒŕöɱ áñý ñéţŵöŕķ. Îţ šééš ŵĥéñ ţĥéý çöññéçţ áñð ĥöŵ ɱûçĥ ţĥéý šéñð, ñéṽéŕ ŵĥáţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your devices reach this computer through it from any network. It sees when they connect and how much they send, never what.‬`;
+    }
+    return `Your devices reach this computer through it from any network. It sees when they connect and how much they send, never what.`;
+  }
+  function settingsDevicesRelayRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يقبل مرحّلك مفتاح هذا الحاسوب. يعيد Infinitary المحاولة كل دقيقة.`;
+      case "de":
+        return `Dein Relay hat den Schlüssel dieses Computers nicht angenommen. Infinitary versucht es jede Minute erneut.`;
+      case "es":
+        return `Tu relé no aceptó la clave de esta computadora. Infinitary lo vuelve a intentar cada minuto.`;
+      case "fr":
+        return `Votre relais n’a pas accepté la clé de cet ordinateur. Infinitary réessaie chaque minute.`;
+      case "ja":
+        return `中継サーバーがこのコンピューターのキーを受け付けませんでした。Infinitary は1分ごとにやり直します。`;
+      case "ko":
+        return `중계 서버가 이 컴퓨터의 키를 받지 않았어요. Infinitary가 1분마다 다시 시도해요.`;
+      case "pl":
+        return `Twój przekaźnik nie przyjął klucza tego komputera. Infinitary próbuje ponownie co minutę.`;
+      case "pt-BR":
+        return `Seu retransmissor não aceitou a chave deste computador. O Infinitary tenta de novo a cada minuto.`;
+      case "ru":
+        return `Ваш ретранслятор не принял ключ этого компьютера. Infinitary повторяет попытку каждую минуту.`;
+      case "vi":
+        return `Trạm chuyển tiếp của bạn không nhận khóa của máy tính này. Infinitary thử lại mỗi phút.`;
+      case "zh-Hans":
+        return `你的中转服务没有接受这台电脑的密钥。Infinitary 每分钟重试一次。`;
+      case "zh-Hant":
+        return `你的中繼服務沒有接受這台電腦的金鑰。Infinitary 每分鐘重試一次。`;
+      case "en-XA":
+        return `[Ýöûŕ ŕéļáý ðîð ñöţ ţáķé ţĥîš çöɱþûţéŕ'š ķéý. Îñƒîñîţáŕý ţŕîéš áĝáîñ éṽéŕý ɱîñûţé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your relay did not take this computer's key. Infinitary tries again every minute.‬`;
+    }
+    return `Your relay did not take this computer's key. Infinitary tries again every minute.`;
+  }
+  function settingsDevicesRelayStateConnecting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ الاتصال`;
+      case "de":
+        return `verbindet`;
+      case "es":
+        return `conectando`;
+      case "fr":
+        return `connexion`;
+      case "ja":
+        return `接続中`;
+      case "ko":
+        return `연결 중`;
+      case "pl":
+        return `łączenie`;
+      case "pt-BR":
+        return `conectando`;
+      case "ru":
+        return `подключение`;
+      case "vi":
+        return `đang kết nối`;
+      case "zh-Hans":
+        return `连接中`;
+      case "zh-Hant":
+        return `連線中`;
+      case "en-XA":
+        return `[çöññéçţîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮connecting‬`;
+    }
+    return `connecting`;
+  }
+  function settingsDevicesRelayStateIdle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الانتظار`;
+      case "de":
+        return `wartet`;
+      case "es":
+        return `en espera`;
+      case "fr":
+        return `en attente`;
+      case "ja":
+        return `待機中`;
+      case "ko":
+        return `대기 중`;
+      case "pl":
+        return `czeka`;
+      case "pt-BR":
+        return `aguardando`;
+      case "ru":
+        return `ожидание`;
+      case "vi":
+        return `đang chờ`;
+      case "zh-Hans":
+        return `等待中`;
+      case "zh-Hant":
+        return `等待中`;
+      case "en-XA":
+        return `[ŵáîţîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮waiting‬`;
+    }
+    return `waiting`;
+  }
+  function settingsDevicesRelayStateRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرفوض`;
+      case "de":
+        return `abgelehnt`;
+      case "es":
+        return `rechazado`;
+      case "fr":
+        return `refusé`;
+      case "ja":
+        return `拒否されました`;
+      case "ko":
+        return `거부됨`;
+      case "pl":
+        return `odrzucono`;
+      case "pt-BR":
+        return `recusado`;
+      case "ru":
+        return `отклонено`;
+      case "vi":
+        return `bị từ chối`;
+      case "zh-Hans":
+        return `被拒绝`;
+      case "zh-Hant":
+        return `被拒絕`;
+      case "en-XA":
+        return `[ŕéƒûšéð ~~~]`;
+      case "ar-XB":
+        return `‮refused‬`;
+    }
+    return `refused`;
+  }
+  function settingsDevicesRelayStateUnreachable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خارج المتناول`;
+      case "de":
+        return `außer Reichweite`;
+      case "es":
+        return `fuera de alcance`;
+      case "fr":
+        return `hors de portée`;
+      case "ja":
+        return `連絡がつきません`;
+      case "ko":
+        return `연락 닿지 않음`;
+      case "pl":
+        return `poza zasięgiem`;
+      case "pt-BR":
+        return `fora de alcance`;
+      case "ru":
+        return `недоступен`;
+      case "vi":
+        return `ngoài tầm với`;
+      case "zh-Hans":
+        return `无法联系`;
+      case "zh-Hant":
+        return `連絡不上`;
+      case "en-XA":
+        return `[öûţ öƒ ŕéáçĥ ~~~~]`;
+      case "ar-XB":
+        return `‮out of reach‬`;
+    }
+    return `out of reach`;
+  }
+  function settingsDevicesRelayTurnOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف`;
+      case "de":
+        return `Ausschalten`;
+      case "es":
+        return `Desactivar`;
+      case "fr":
+        return `Désactiver`;
+      case "ja":
+        return `オフにする`;
+      case "ko":
+        return `끄기`;
+      case "pl":
+        return `Wyłącz`;
+      case "pt-BR":
+        return `Desativar`;
+      case "ru":
+        return `Выключить`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ ~~~]`;
+      case "ar-XB":
+        return `‮Turn off‬`;
+    }
+    return `Turn off`;
+  }
+  function settingsDevicesRelayTurnOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل`;
+      case "de":
+        return `Einschalten`;
+      case "es":
+        return `Activar`;
+      case "fr":
+        return `Activer`;
+      case "ja":
+        return `オンにする`;
+      case "ko":
+        return `켜기`;
+      case "pl":
+        return `Włącz`;
+      case "pt-BR":
+        return `Ativar`;
+      case "ru":
+        return `Включить`;
+      case "vi":
+        return `Bật`;
+      case "zh-Hans":
+        return `开启`;
+      case "zh-Hant":
+        return `開啟`;
+      case "en-XA":
+        return `[Ţûŕñ öñ ~~~]`;
+      case "ar-XB":
+        return `‮Turn on‬`;
+    }
+    return `Turn on`;
+  }
+  function settingsDevicesRelayUnreachable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرحّلك لا يجيب. يواصل Infinitary المحاولة.`;
+      case "de":
+        return `Dein Relay antwortet nicht. Infinitary versucht es weiter.`;
+      case "es":
+        return `Tu relé no responde. Infinitary lo sigue intentando.`;
+      case "fr":
+        return `Votre relais ne répond pas. Infinitary continue d’essayer.`;
+      case "ja":
+        return `中継サーバーが応答しません。Infinitary は試し続けます。`;
+      case "ko":
+        return `중계 서버가 응답하지 않아요. Infinitary가 계속 시도해요.`;
+      case "pl":
+        return `Twój przekaźnik nie odpowiada. Infinitary próbuje dalej.`;
+      case "pt-BR":
+        return `Seu retransmissor não responde. O Infinitary continua tentando.`;
+      case "ru":
+        return `Ваш ретранслятор не отвечает. Infinitary продолжает попытки.`;
+      case "vi":
+        return `Trạm chuyển tiếp của bạn không phản hồi. Infinitary vẫn tiếp tục thử.`;
+      case "zh-Hans":
+        return `你的中转服务没有应答。Infinitary 会一直重试。`;
+      case "zh-Hant":
+        return `你的中繼服務沒有回應。Infinitary 會持續重試。`;
+      case "en-XA":
+        return `[Ýöûŕ ŕéļáý ðöéš ñöţ áñšŵéŕ. Îñƒîñîţáŕý ķééþš ţŕýîñĝ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your relay does not answer. Infinitary keeps trying.‬`;
+    }
+    return `Your relay does not answer. Infinitary keeps trying.`;
+  }
+  function settingsDevicesRelayUse() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدام مرحّل`;
+      case "de":
+        return `Relay verwenden`;
+      case "es":
+        return `Usar un relé`;
+      case "fr":
+        return `Utiliser un relais`;
+      case "ja":
+        return `中継サーバーを使う`;
+      case "ko":
+        return `중계 서버 사용`;
+      case "pl":
+        return `Użyj przekaźnika`;
+      case "pt-BR":
+        return `Usar um retransmissor`;
+      case "ru":
+        return `Использовать ретранслятор`;
+      case "vi":
+        return `Dùng trạm chuyển tiếp`;
+      case "zh-Hans":
+        return `使用中转服务`;
+      case "zh-Hant":
+        return `使用中繼服務`;
+      case "en-XA":
+        return `[Ûšé á ŕéļáý ~~~~]`;
+      case "ar-XB":
+        return `‮Use a relay‬`;
+    }
+    return `Use a relay`;
+  }
   function settingsDevicesRemoveAway(input2) {
     const device = input2.device;
     const state = input2.state;
@@ -153280,35 +153874,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDevicesWaysInternetLine() {
     switch (currentLanguage()) {
       case "ar":
-        return `أبدًا. لا يفتح Infinitary هذا الحاسوب على الإنترنت. الشبكة الخاصة تغني عن ذلك.`;
+        return `متوقف. لا يفتح Infinitary هذا الحاسوب على الإنترنت. يتيح مرحّل تشغّله على خادم خاص بك لأجهزتك الوصول إليه من أي شبكة.`;
       case "de":
-        return `Nie. Infinitary öffnet diesen Computer nicht für das Internet. Das übernimmt ein privates Netzwerk.`;
+        return `Aus. Infinitary öffnet diesen Computer nicht für das Internet. Über ein Relay auf einem eigenen Server erreichen deine Geräte ihn aus jedem Netzwerk.`;
       case "es":
-        return `Nunca. Infinitary no abre esta computadora a internet. Para eso está una red privada.`;
+        return `Desactivado. Infinitary no abre esta computadora a internet. Un relé que ejecutas en un servidor propio permite que tus dispositivos lleguen a ella desde cualquier red.`;
       case "fr":
-        return `Jamais. Infinitary n’ouvre pas cet ordinateur à Internet. Un réseau privé s’en charge.`;
+        return `Inactif. Infinitary n’ouvre pas cet ordinateur à Internet. Un relais que vous faites tourner sur votre propre serveur permet à vos appareils de le joindre depuis n’importe quel réseau.`;
       case "ja":
-        return `使いません。Infinitary はこのコンピューターをインターネットに公開しません。その役目はプライベートネットワークが担います。`;
+        return `オフ。Infinitary はこのコンピューターをインターネットに公開しません。ご自分のサーバーで中継サーバーを動かすと、どのネットワークからでもデバイスがこのコンピューターにつながります。`;
       case "ko":
-        return `안 해요. Infinitary는 이 컴퓨터를 인터넷에 열지 않아요. 그 역할은 개인 네트워크가 해요.`;
+        return `꺼짐. Infinitary는 이 컴퓨터를 인터넷에 열지 않아요. 직접 운영하는 서버에서 중계 서버를 돌리면 어느 네트워크에서든 기기가 이 컴퓨터에 닿아요.`;
       case "pl":
-        return `Nigdy. Infinitary nie otwiera tego komputera na internet. Do tego służy sieć prywatna.`;
+        return `Wyłączone. Infinitary nie otwiera tego komputera na internet. Przekaźnik uruchomiony na twoim własnym serwerze pozwala twoim urządzeniom łączyć się z nim z dowolnej sieci.`;
       case "pt-BR":
-        return `Nunca. O Infinitary não abre este computador para a internet. Uma rede privada cuida disso.`;
+        return `Desativado. O Infinitary não abre este computador para a internet. Um retransmissor que você roda em um servidor seu permite que seus dispositivos o alcancem de qualquer rede.`;
       case "ru":
-        return `Никогда. Infinitary не открывает этот компьютер для интернета. Для этого служит частная сеть.`;
+        return `Выключено. Infinitary не открывает этот компьютер для интернета. Ретранслятор, запущенный вами на собственном сервере, позволяет вашим устройствам подключаться к нему из любой сети.`;
       case "vi":
-        return `Không bao giờ. Infinitary không mở máy tính này ra internet. Mạng riêng sẽ đảm nhiệm việc đó.`;
+        return `Tắt. Infinitary không mở máy tính này ra internet. Một trạm chuyển tiếp bạn chạy trên máy chủ của riêng mình giúp các thiết bị của bạn liên lạc với nó từ bất kỳ mạng nào.`;
       case "zh-Hans":
-        return `从不。Infinitary 不会把这台电脑开放到互联网。私有网络可以满足这种需要。`;
+        return `关闭。Infinitary 不会把这台电脑开放到互联网。在你自己的服务器上运行一个中转服务，你的设备就能从任何网络连到这台电脑。`;
       case "zh-Hant":
-        return `永遠不會。Infinitary 不會把這台電腦開放到網際網路上。私人網路就能做到這件事。`;
+        return `關閉。Infinitary 不會把這台電腦開放到網際網路上。在你自己的伺服器上執行中繼服務，你的裝置就能從任何網路連到這台電腦。`;
       case "en-XA":
-        return `[Ñéṽéŕ. Îñƒîñîţáŕý ðöéš ñöţ öþéñ ţĥîš çöɱþûţéŕ ţö ţĥé îñţéŕñéţ. Å þŕîṽáţé ñéţŵöŕķ çöṽéŕš ţĥáţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Öƒƒ. Îñƒîñîţáŕý ðöéš ñöţ öþéñ ţĥîš çöɱþûţéŕ ţö ţĥé îñţéŕñéţ. Å ŕéļáý ýöû ŕûñ öñ á šéŕṽéŕ öƒ ýöûŕ öŵñ ļéţš ýöûŕ ðéṽîçéš ŕéáçĥ îţ ƒŕöɱ áñý ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Never. Infinitary does not open this computer to the internet. A private network covers that.‬`;
+        return `‮Off. Infinitary does not open this computer to the internet. A relay you run on a server of your own lets your devices reach it from any network.‬`;
     }
-    return `Never. Infinitary does not open this computer to the internet. A private network covers that.`;
+    return `Off. Infinitary does not open this computer to the internet. A relay you run on a server of your own lets your devices reach it from any network.`;
   }
   function settingsDevicesWaysLabel() {
     switch (currentLanguage()) {
@@ -153705,6 +154299,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮reached on your private network‬`;
     }
     return `reached on your private network`;
+  }
+  function settingsDevicesWaysReachedRelay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم الوصول إليه عبر مرحّلك`;
+      case "de":
+        return `über dein Relay erreicht`;
+      case "es":
+        return `se conecta por tu relé`;
+      case "fr":
+        return `joint par votre relais`;
+      case "ja":
+        return `中継サーバー経由で接続`;
+      case "ko":
+        return `중계 서버로 연결됨`;
+      case "pl":
+        return `połączono przez twój przekaźnik`;
+      case "pt-BR":
+        return `alcançado pelo seu retransmissor`;
+      case "ru":
+        return `подключён через ваш ретранслятор`;
+      case "vi":
+        return `đã liên lạc qua trạm chuyển tiếp của bạn`;
+      case "zh-Hans":
+        return `通过你的中转服务连接`;
+      case "zh-Hant":
+        return `透過你的中繼服務連絡`;
+      case "en-XA":
+        return `[ŕéáçĥéð ţĥŕöûĝĥ ýöûŕ ŕéļáý ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮reached through your relay‬`;
+    }
+    return `reached through your relay`;
   }
   function settingsDevicesWaysReady() {
     switch (currentLanguage()) {
@@ -242037,6 +242664,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesPhonePlayCodeLabel,
     settingsDevicesPreferredAddress,
     settingsDevicesReachedTailscaleAs,
+    settingsDevicesRelayAddressHint,
+    settingsDevicesRelayAddressLabel,
+    settingsDevicesRelayConnecting,
+    settingsDevicesRelayFull,
+    settingsDevicesRelayIdle,
+    settingsDevicesRelayNotAddress,
+    settingsDevicesRelayNotAllowed,
+    settingsDevicesRelayNotSaved,
+    settingsDevicesRelayReady,
+    settingsDevicesRelayRefused,
+    settingsDevicesRelayStateConnecting,
+    settingsDevicesRelayStateIdle,
+    settingsDevicesRelayStateRefused,
+    settingsDevicesRelayStateUnreachable,
+    settingsDevicesRelayTurnOff,
+    settingsDevicesRelayTurnOn,
+    settingsDevicesRelayUnreachable,
+    settingsDevicesRelayUse,
     settingsDevicesRemoveAway,
     settingsDevicesRemoveButton,
     settingsDevicesRemoveCleansUp,
@@ -242184,6 +242829,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesWaysPrivateOffTitle,
     settingsDevicesWaysReachedLocal,
     settingsDevicesWaysReachedPrivate,
+    settingsDevicesWaysReachedRelay,
     settingsDevicesWaysReady,
     settingsDevicesWindowsFirewallWay,
     settingsDevicesWorkAppPlace,
@@ -248476,6 +249122,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesPhonePlayCodeLabel": [],
     "settingsDevicesPreferredAddress": [],
     "settingsDevicesReachedTailscaleAs": ["name"],
+    "settingsDevicesRelayAddressHint": [],
+    "settingsDevicesRelayAddressLabel": [],
+    "settingsDevicesRelayConnecting": [],
+    "settingsDevicesRelayFull": [],
+    "settingsDevicesRelayIdle": [],
+    "settingsDevicesRelayNotAddress": [],
+    "settingsDevicesRelayNotAllowed": [],
+    "settingsDevicesRelayNotSaved": [],
+    "settingsDevicesRelayReady": [],
+    "settingsDevicesRelayRefused": [],
+    "settingsDevicesRelayStateConnecting": [],
+    "settingsDevicesRelayStateIdle": [],
+    "settingsDevicesRelayStateRefused": [],
+    "settingsDevicesRelayStateUnreachable": [],
+    "settingsDevicesRelayTurnOff": [],
+    "settingsDevicesRelayTurnOn": [],
+    "settingsDevicesRelayUnreachable": [],
+    "settingsDevicesRelayUse": [],
     "settingsDevicesRemoveAway": ["device", "state"],
     "settingsDevicesRemoveButton": [],
     "settingsDevicesRemoveCleansUp": [],
@@ -248623,6 +249287,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesWaysPrivateOffTitle": [],
     "settingsDevicesWaysReachedLocal": [],
     "settingsDevicesWaysReachedPrivate": [],
+    "settingsDevicesWaysReachedRelay": [],
     "settingsDevicesWaysReady": [],
     "settingsDevicesWindowsFirewallWay": [],
     "settingsDevicesWorkAppPlace": ["device"],
@@ -259691,6 +260356,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       // i18n-exempt: inventory reason read by panel-changes check, never shown
       "Joins or leaves the person's Tailscale network; requires the captain's click in Settings -> Devices"
     ],
+    "device-relay": ["consent", "Sends every device's connection through a server the captain chose"],
     theme: true,
     font: true,
     panel: true,
@@ -265711,6 +266377,19 @@ ${startersHtml()}`;
     blockRule: boolean(),
     blockAll: boolean()
   });
+  const relayRefusalSchema = _enum([
+    "malformed",
+    "away",
+    "busy",
+    "unproven",
+    "not-allowed",
+    "late"
+  ]);
+  const deviceRelaySchema = strictObject({
+    at: dialAddressSchema,
+    state: _enum(["idle", "connecting", "ready", "unreachable", "refused"]),
+    refused: relayRefusalSchema.optional()
+  });
   strictObject({
     addresses: array(
       strictObject({ address: string().min(1).max(64), network: deviceAddressNetworkSchema })
@@ -265742,7 +266421,13 @@ ${startersHtml()}`;
         byName: string().min(1).max(128).optional(),
         at: number().int().nonnegative()
       })
-    ).max(ADDED_ADDRESSES_MAX).optional()
+    ).max(ADDED_ADDRESSES_MAX).optional(),
+    /**
+     * The relay this computer's devices reach it through from any network
+     * (`home-relay`, docs/relay.md); absent while none is set. A view that
+     * does not list the change is sent the answer without it.
+     */
+    relay: deviceRelaySchema.optional()
   });
   strictObject({
     outcome: _enum(["reached", "other-key", "no-answer", "not-an-address", "no-route"]),
@@ -266350,6 +267035,12 @@ ${startersHtml()}`;
      * `phone-tailscale` is sent the list without it.
      */
     phoneTailscale: phoneTailscaleSchema.optional(),
+    /**
+     * Its newest connection in this run came through this computer's relay
+     * (`home-relay`, docs/relay.md). A view that does not list the change is
+     * sent the list without it.
+     */
+    throughRelay: literal(true).optional(),
     /** How many tasks run there now. */
     tasks: number().int().nonnegative().optional(),
     /** The projects whose Runs on names it. */
@@ -266449,6 +267140,12 @@ ${startersHtml()}`;
      * older version must still read: `JoinedHome` keeps them beside it.
      */
     also: array(dialAddressSchema).max(PAIRING_LINK_ALSO_MAX).optional(),
+    /**
+     * The relay the home keeps a way out to, as its newest welcome said
+     * (docs/relay.md), dialed after every address. Kept beside the grant
+     * with `also`, never in the grant's own file.
+     */
+    relay: dialAddressSchema.optional(),
     /** The home's pin. */
     homeKey: keyTextSchema,
     deviceId: string().min(1).max(64),
@@ -272686,6 +273383,12 @@ ${startersHtml()}`;
       name: deviceNameSchema.optional(),
       /** Authenticated routing alternatives; absent on an older home. */
       addresses: array(dialAddressSchema).optional(),
+      /**
+       * The relay the home keeps a way out to (`home-relay`, docs/relay.md),
+       * which the device dials after every address it has. Absent while the
+       * home keeps none, and on a home from before.
+       */
+      relay: dialAddressSchema.optional(),
       /**
        * Which home of its record this is: 1 until the first mate moves to
        * another computer, then one more at each move (`home-move`,

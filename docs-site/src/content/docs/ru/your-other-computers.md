@@ -33,7 +33,7 @@ source:
   "#if-the-lost-computer-comes-back":
     "9fb9c31ba707d999"
   "#how-computers-find-each-other":
-    "0e9fed636beff742"
+    "fbb340d8b1ee6bf4"
   "#a-relay-you-run":
     "51024358c7b0b27d"
   "#reach-your-first-mate-at-another-address":

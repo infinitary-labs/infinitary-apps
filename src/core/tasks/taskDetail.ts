@@ -433,7 +433,7 @@ function holdOf(record: TaskRecord): TaskHold | undefined {
   if (shape?.premium_ask && level.data === "premium") return { kind: "premium", ...cause };
   if (shape?.escalation?.floor === level.data)
     return { kind: "retry", level: level.data, from: shape.escalation.from, ...cause };
-  return { kind: "level", level: level.data };
+  return { kind: "level", level: level.data, ...cause };
 }
 
 /**

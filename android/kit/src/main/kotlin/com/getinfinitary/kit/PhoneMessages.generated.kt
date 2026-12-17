@@ -2066,6 +2066,7 @@ object PhoneMessages {
     fun `feedNoChecksRecorded`(`name`: String, `task`: String): String = PhoneWords.format("feedNoChecksRecorded", listOf(`name`, `task`))
     fun `feedNoted`(`text`: String): String = PhoneWords.format("feedNoted", listOf(`text`))
     fun `feedPersonalized`(`text`: String): String = PhoneWords.format("feedPersonalized", listOf(`text`))
+    fun `feedPictureReaderWait`(`title`: String): String = PhoneWords.format("feedPictureReaderWait", listOf(`title`))
     fun `feedProblem`(`problem`: String): String = PhoneWords.format("feedProblem", listOf(`problem`))
     fun `feedProgramParts`(`done`: String, `title`: String, `total`: String): String = PhoneWords.format("feedProgramParts", listOf(`done`, `title`, `total`))
     fun `feedProgramPartsStopped`(`done`: String, `stopped`: String, `title`: String, `total`: String): String = PhoneWords.format("feedProgramPartsStopped", listOf(`done`, `stopped`, `title`, `total`))

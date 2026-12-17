@@ -1980,6 +1980,7 @@
 "feedNoChecksRecorded" = "Dự án %1$@ · không chạy các kiểm tra cho pull request, như thủy thủ của %2$@ đã ghi nhận. Các thay đổi của dự án sẽ được gộp mà không chờ kiểm tra.";
 "feedNoted" = "Đã ghi nhận: %1$@";
 "feedPersonalized" = "Thuyền phó · đã cá nhân hóa: %1$@";
+"feedPictureReaderWait" = "\"%1$@\" đang chờ một mô hình đọc được ảnh.";
 "feedProblem" = "Sự cố: %1$@";
 "feedProgramParts" = "%1$@/%3$@ phần xong · %2$@";
 "feedProgramPartsStopped" = "%1$@/%4$@ phần xong · %2$@ đã dừng · %3$@";

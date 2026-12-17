@@ -122,6 +122,7 @@
   "feedNoChecksRecorded": "プロジェクト {name} · {task}の乗組員が確認したとおり、プルリクエストのチェックを実行しません。変更はチェックを待たずにマージされます。",
   "feedNoted": "メモ：{text}",
   "feedPersonalized": "一等航海士 · パーソナライズ：{text}",
+  "feedPictureReaderWait": "「{title}」は画像を読めるモデルを待っています。",
   "feedProblem": "問題：{problem}",
   "feedProgramParts": "{done}/{total} パート完了 · {title}",
   "feedProgramPartsStopped": "{done}/{total} パート完了 · {stopped}件停止 · {title}",

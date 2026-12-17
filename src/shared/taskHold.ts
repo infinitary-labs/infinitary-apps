@@ -19,7 +19,7 @@ import type { Slot } from "./modelSlots";
 export type TaskHold =
   | { kind: "premium"; cause?: LevelWaitCause }
   | { kind: "retry"; level: Slot; from: string; cause?: LevelWaitCause }
-  | { kind: "level"; level: Slot }
+  | { kind: "level"; level: Slot; cause?: LevelWaitCause }
   | { kind: "plan"; provider: string }
   | { kind: "time"; until: number };
 
@@ -53,6 +53,10 @@ function unservedLevel(level: Slot, cause: LevelWaitCause): string {
     : `you have no ${models} in ${MODELS_PLACE}. It starts by itself once you have one.`;
 }
 
+function capitalised(words: string): string {
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 function levelTitle(level: Slot, cause: LevelWaitCause | undefined): string {
   return `Waiting for ${levelModel(level)}${cause === "pictures" ? " that reads pictures" : ""}`;
 }
@@ -74,6 +78,11 @@ export function taskHoldWords(hold: TaskHold): TaskHoldWords {
         text: `It retries ${hold.from} on a stronger model, and ${hold.cause ? unservedLevel(hold.level, hold.cause) : `none of your ${levelModels(hold.level)} has allowance now. It starts by itself once one does.`} ${SOONER}`,
       };
     case "level":
+      if (hold.cause)
+        return {
+          title: levelTitle(hold.level, hold.cause),
+          text: `${capitalised(unservedLevel(hold.level, hold.cause))} ${SOONER}`,
+        };
       return {
         title: `Waiting for ${levelModel(hold.level)}`,
         text: `Your first mate set it to wait until ${levelModel(hold.level)} has allowance. It starts by itself once one does.`,

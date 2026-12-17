@@ -486,6 +486,80 @@ describe("route - the capability check", () => {
     );
   });
 
+  describe("when no model at the level can carry the turn", () => {
+    const textOnly = { ...capable, input: ["text"] };
+    const placed = (rows: Record<string, "low" | "medium" | "high" | "premium">) =>
+      slotted.flatMap((model) => {
+        const slot = rows[model.id];
+        return slot ? [{ ...model, slot }] : [];
+      });
+
+    it("steps pictures up to a higher level, never down to a lower one that reads them", () => {
+      const rows = placed({ "grok-4.5": "medium", "gpt-5.5": "low" });
+      const decision = route({
+        catalog,
+        available,
+        slotted: rows,
+        pins: [],
+        bucket: "medium",
+        needs: { images: true },
+        capabilityFor: (ref) => (ref.id === "grok-4.5" ? textOnly : capable),
+      });
+      expect(decision.choice).toBeUndefined();
+      expect(decision.unserveable).toBe(true);
+      expect(decision.picturesUnread).toBe(true);
+    });
+
+    it("serves pictures from the level above", () => {
+      const rows = placed({ "grok-4.5": "medium", "gpt-5.5": "high" });
+      const decision = route({
+        catalog,
+        available,
+        slotted: rows,
+        pins: [],
+        bucket: "medium",
+        needs: { images: true },
+        capabilityFor: (ref) => (ref.id === "grok-4.5" ? textOnly : capable),
+      });
+      expect(decision.choice).toEqual({ provider: "openai-codex", id: "gpt-5.5" });
+      expect(decision.servedBucket).toBe("high");
+    });
+
+    it("steps a turn too long for the level up, never down", () => {
+      const small = { ...capable, contextWindow: 128_000 };
+      const rows = placed({ "grok-4.5": "medium", "gpt-5.5": "low" });
+      const decision = route({
+        catalog,
+        available,
+        slotted: rows,
+        pins: [],
+        bucket: "medium",
+        needs: { contextTokens: 300_000 },
+        capabilityFor: (ref) => (ref.id === "grok-4.5" ? small : capable),
+      });
+      expect(decision.choice).toBeUndefined();
+      expect(decision.unserveable).toBe(true);
+    });
+
+    it("keeps the allowance order, medium then high then low, when a model is merely spent", () => {
+      const rows = placed({ "grok-4.5": "medium", "gpt-5.5": "low" });
+      const spent = catalog.map((model) =>
+        model.id === "grok-4.5" ? { ...model, effectivePercentRemaining: 0 } : model,
+      );
+      const decision = route({
+        catalog: spent,
+        available,
+        slotted: rows,
+        pins: [],
+        bucket: "medium",
+        needs: { images: true },
+        capabilityFor: () => capable,
+      });
+      expect(decision.choice).toEqual({ provider: "openai-codex", id: "gpt-5.5" });
+      expect(decision.servedBucket).toBe("low");
+    });
+  });
+
   it("treats a model no runtime knows as unknown, not incapable", () => {
     // Claude models, and custom models.json entries, have no Pi
     // def. Refusing what cannot be read would empty the pool.

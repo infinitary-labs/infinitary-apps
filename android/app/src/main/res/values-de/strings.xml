@@ -2307,6 +2307,7 @@
     <string name="feedNoChecksRecorded">Projekt %1$s · führt keine Überprüfungen für Pull Requests aus, wie das Crewmitglied von %2$s feststellte. Seine Änderungen werden ohne Warten auf Überprüfungen zusammengeführt.</string>
     <string name="feedNoted">Notiert: %1$s</string>
     <string name="feedPersonalized">Erster Offizier · personalisiert: %1$s</string>
+    <string name="feedPictureReaderWait">„%1$s“ wartet auf ein Modell, das Bilder lesen kann.</string>
     <string name="feedProblem">Problem: %1$s</string>
     <string name="feedProgramParts">%1$s/%3$s Teile erledigt · %2$s</string>
     <string name="feedProgramPartsStopped">%1$s/%4$s Teile erledigt · %2$s gestoppt · %3$s</string>

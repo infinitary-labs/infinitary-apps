@@ -122,6 +122,7 @@
   "feedNoChecksRecorded": "Dự án {name} · không chạy các kiểm tra cho pull request, như thủy thủ của {task} đã ghi nhận. Các thay đổi của dự án sẽ được gộp mà không chờ kiểm tra.",
   "feedNoted": "Đã ghi nhận: {text}",
   "feedPersonalized": "Thuyền phó · đã cá nhân hóa: {text}",
+  "feedPictureReaderWait": "\"{title}\" đang chờ một mô hình đọc được ảnh.",
   "feedProblem": "Sự cố: {problem}",
   "feedProgramParts": "{done}/{total} phần xong · {title}",
   "feedProgramPartsStopped": "{done}/{total} phần xong · {stopped} đã dừng · {title}",

@@ -168,8 +168,8 @@ export type RoutingDecision = {
   emptyBucket?: true;
   /**
    * Set beside either signal when the turn carries pictures and every model
-   * placed in the requested slot has a def that takes text only, whatever
-   * its allowance: no reset there can carry the turn, so a wait for that
+   * placed in the requested slot and above it has a def that takes text only,
+   * whatever its allowance: no reset there can carry the turn, so a wait for that
    * slot ends only when a model that reads pictures is placed in it. A model
    * no def describes might read them, so it keeps this unset.
    */
@@ -312,6 +312,8 @@ const BUCKET_FALLBACK: Record<Slot, Slot[]> = {
   medium: ["medium", "high", "low"],
   low: ["low", "medium", "high"],
 };
+
+const SLOT_STRENGTH: Record<Slot, number> = { low: 0, medium: 1, high: 2, premium: 3 };
 
 /** The existing ladder's order, shared by model and computer evaluation. */
 export function fallbackRank(requested: Slot, served: Slot): number {
@@ -537,23 +539,40 @@ export function route(input: RoutingInput): RoutingDecision {
   const placedHere = [...input.available, ...(input.unowned ?? [])].filter((ref) =>
     slotsOf(ref)?.includes(bucket),
   );
+  const lacksAbility = (ref: PiModelRef, needs: TurnNeeds | undefined) =>
+    needs !== undefined &&
+    capabilityMiss({
+      ref,
+      needs,
+      ...(input.capabilityFor ? { capabilityFor: input.capabilityFor } : {}),
+    }) !== undefined;
+  // A turn no model at its level can carry, for want of pictures or context,
+  // asks for a stronger level, never a weaker one: the weaker level would
+  // fail the turn or drop what it carries.
+  const abilityMissed =
+    input.needs !== undefined &&
+    placedHere.length > 0 &&
+    placedHere.every((ref) => lacksAbility(ref, input.needs));
+  const ladder = abilityMissed
+    ? BUCKET_FALLBACK[bucket].filter((slot) => SLOT_STRENGTH[slot] >= SLOT_STRENGTH[bucket])
+    : BUCKET_FALLBACK[bucket];
+  const placedOnLadder = [...input.available, ...(input.unowned ?? [])].filter((ref) =>
+    slotsOf(ref)?.some((slot) => ladder.includes(slot)),
+  );
   // What the slot asked for holds, said beside a fallback or nothing served.
+  // A level that never goes down says pictures only when no model at or above
+  // it reads them, whatever its allowance.
   const askedSlot =
     placedHere.length > 0
       ? input.needs?.images &&
-        placedHere.every(
-          (ref) =>
-            capabilityMiss({
-              ref,
-              needs: { images: true },
-              ...(input.capabilityFor ? { capabilityFor: input.capabilityFor } : {}),
-            }) !== undefined,
+        (abilityMissed ? placedOnLadder : placedHere).every((ref) =>
+          lacksAbility(ref, { images: true }),
         )
         ? { picturesUnread: true as const }
         : {}
       : { emptyBucket: true as const };
 
-  for (const candidateSlot of BUCKET_FALLBACK[bucket]) {
+  for (const candidateSlot of ladder) {
     const inSlot: {
       model: { provider: string; id: string } & BandRank;
       ref: PiModelRef;
@@ -811,7 +830,9 @@ export function route(input: RoutingInput): RoutingDecision {
   reasons.push("no serveable catalog model; deferring to the runtime default");
   return {
     bucket,
-    ...(input.catalog.length > 0 ? { unserveable: true as const, ...askedSlot } : {}),
+    ...(input.catalog.length > 0 || abilityMissed
+      ? { unserveable: true as const, ...askedSlot }
+      : {}),
     reasons,
     candidates: candidates(),
     ...counted,

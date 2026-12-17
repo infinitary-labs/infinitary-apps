@@ -1980,6 +1980,7 @@
 "feedNoChecksRecorded" = "Project %1$@ · runs no pull request checks, as the crewmate of %2$@ found. Its changes merge without waiting for checks.";
 "feedNoted" = "Noted: %1$@";
 "feedPersonalized" = "First mate · personalized: %1$@";
+"feedPictureReaderWait" = "\"%1$@\" waits for a picture-reading model.";
 "feedProblem" = "Problem: %1$@";
 "feedProgramParts" = "%1$@/%3$@ parts done · %2$@";
 "feedProgramPartsStopped" = "%1$@/%4$@ parts done · %2$@ stopped · %3$@";

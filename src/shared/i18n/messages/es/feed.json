@@ -128,6 +128,7 @@
   "feedNoChecksRecorded": "Proyecto {name} · no ejecuta comprobaciones en las solicitudes de incorporación de cambios, según encontró el tripulante de {task}. Sus cambios se fusionan sin esperar comprobaciones.",
   "feedNoted": "Anotado: {text}",
   "feedPersonalized": "Primer oficial · personalizó: {text}",
+  "feedPictureReaderWait": "«{title}» espera un modelo que lea imágenes.",
   "feedProblem": "Problema: {problem}",
   "feedProgramParts": "{done}/{total} partes hechas · {title}",
   "feedProgramPartsStopped": "{done}/{total} partes hechas · detenidas: {stopped} · {title}",

@@ -1,3 +1,4 @@
+import { said, saidLine } from "@shared/i18n/said";
 import { tierFor } from "../routing/policy";
 import type { RouteResult } from "../routing/router";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
@@ -31,6 +32,11 @@ export class ReasoningHolds {
     const cause = routed.emptyBucket ? "empty" : routed.picturesUnread ? "pictures" : undefined;
     const waitGate: TaskGate = { ...reasoningWaitGate(routed.bucket), ...(cause ? { cause } : {}) };
     if (gate?.kind === waitGate.kind && gate.ref === waitGate.ref && gate.cause === cause) return;
+    if (cause === "pictures")
+      this.core.options.broadcastEvent({
+        type: "firstmate_note",
+        ...saidLine(said("feedPictureReaderWait", { title })),
+      });
     this.core.options.tasks.placement.setGate(
       taskId,
       waitGate,

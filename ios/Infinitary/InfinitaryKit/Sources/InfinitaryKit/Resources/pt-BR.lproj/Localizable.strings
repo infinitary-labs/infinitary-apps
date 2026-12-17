@@ -1980,6 +1980,7 @@
 "feedNoChecksRecorded" = "Projeto %1$@ · não roda verificações nas solicitações de pull, como o tripulante de %2$@ constatou. Suas alterações são mescladas sem esperar verificações.";
 "feedNoted" = "Anotado: %1$@";
 "feedPersonalized" = "Imediato · personalizou: %1$@";
+"feedPictureReaderWait" = "\"%1$@\" está esperando um modelo que leia imagens.";
 "feedProblem" = "Problema: %1$@";
 "feedProgramParts" = "%1$@/%3$@ partes concluídas · %2$@";
 "feedProgramPartsStopped" = "%1$@/%4$@ partes concluídas · %2$@ paradas · %3$@";

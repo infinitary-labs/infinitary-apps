@@ -128,6 +128,7 @@
   "feedNoChecksRecorded": "Projet {name} · n’exécute aucune vérification de demande de tirage, comme l’a constaté l’équipier de {task}. Ses modifications sont fusionnées sans attendre de vérifications.",
   "feedNoted": "Noté : {text}",
   "feedPersonalized": "Second · personnalisé : {text}",
+  "feedPictureReaderWait": "« {title} » attend un modèle qui lit les images.",
   "feedProblem": "Problème : {problem}",
   "feedProgramParts": "{done}/{total} parties terminées · {title}",
   "feedProgramPartsStopped": "{done}/{total} parties terminées · {stopped} arrêtées · {title}",

@@ -2388,6 +2388,7 @@
     <string name="feedNoChecksRecorded">Projet %1$s · n’exécute aucune vérification de demande de tirage, comme l’a constaté l’équipier de %2$s. Ses modifications sont fusionnées sans attendre de vérifications.</string>
     <string name="feedNoted">Noté : %1$s</string>
     <string name="feedPersonalized">Second · personnalisé : %1$s</string>
+    <string name="feedPictureReaderWait">« %1$s » attend un modèle qui lit les images.</string>
     <string name="feedProblem">Problème : %1$s</string>
     <string name="feedProgramParts">%1$s/%3$s parties terminées · %2$s</string>
     <string name="feedProgramPartsStopped">%1$s/%4$s parties terminées · %2$s arrêtées · %3$s</string>

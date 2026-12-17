@@ -119,20 +119,16 @@ function worktreeText(acquired: WorktreeAcquisition, where?: string, branch?: st
 /**
  * The feed's line when a task is served from a weaker slot than it asked for
  * (P7: never a silent downgrade). When a withheld account would have served
- * the slot asked for, the line says what withholds it; when that slot's models
- * that could serve read text only and the task carries pictures, it says so;
- * otherwise that slot's models had no allowance left.
+ * the slot asked for, the line says what withholds it; otherwise that slot's
+ * models had no allowance left.
  */
 export function downgradeLine(
   title: string,
   served: RouteResult["bucket"],
-  routed: Pick<RouteResult, "bucket" | "withheld" | "picturesUnread">,
+  routed: Pick<RouteResult, "bucket" | "withheld">,
 ): string {
   const lead = `"${title}" is a ${levelName(routed.bucket)} task on ${levelModel(served)}`;
   const withheld = routed.withheld;
-  if (!withheld && routed.picturesUnread) {
-    return `${lead}. None of your ${levelModels(routed.bucket)} can read the pictures it carries.`;
-  }
   if (!withheld) {
     return `${lead}. Your ${levelModels(routed.bucket)} have used up their allowance right now.`;
   }

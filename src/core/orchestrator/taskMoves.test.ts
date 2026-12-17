@@ -566,7 +566,8 @@ describe("a started task's move", () => {
 
   // A move routed without the task's pictures, so a task with a screenshot
   // could move to a model that takes text only and fail its next turn.
-  it("moves a task whose brief carries pictures only to a model that reads them", async () => {
+  // A level that cannot read them never gives way to a lower one.
+  it("keeps a task whose brief carries pictures where it is when only a text-only model is left at its level", async () => {
     vi.useRealTimers();
     // Three providers' models, each def as its catalog lists it; the one
     // that takes text only sits at the level the task asks for.
@@ -601,13 +602,11 @@ describe("a started task's move", () => {
     await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
     expect(h.sessionSpecs[0]?.model).toEqual(CODEX);
 
-    // Off Codex, the one model left at its level takes text only, so the
-    // move goes a level lower to the model that reads pictures.
+    // Off Codex, the one model left at its level takes text only and the
+    // reader sits a level lower, so the task stays where it is.
     const plan = await h.supervisor.moves.planMove(taskId);
-    expect(plan).toMatchObject({ choice: readsPictures });
-    expect("preview" in plan && plan.preview.reasons).toContain(
-      "skipped openrouter/deepseek/deepseek-v4-pro: the turn carries images and its def takes text only",
-    );
+    expect(plan).not.toHaveProperty("choice");
+    expect(plan).toHaveProperty("refused");
   });
 
   it("says on the timeline and the feed when a move between turns cannot reopen the task", async () => {

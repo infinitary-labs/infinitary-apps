@@ -2469,6 +2469,7 @@
     <string name="feedNoChecksRecorded">Проект %1$s · не запускает проверок пул-реквестов — это выяснил член экипажа задачи %2$s. Его изменения сливаются без ожидания проверок.</string>
     <string name="feedNoted">Заметка: %1$s</string>
     <string name="feedPersonalized">Старпом · персонализация: %1$s</string>
+    <string name="feedPictureReaderWait">«%1$s» ждёт модель, которая читает изображения.</string>
     <string name="feedProblem">Проблема: %1$s</string>
     <string name="feedProgramParts">Готово частей: %1$s/%3$s · %2$s</string>
     <string name="feedProgramPartsStopped">Готово частей: %1$s/%4$s · остановлено: %2$s · %3$s</string>

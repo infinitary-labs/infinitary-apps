@@ -1980,6 +1980,7 @@
 "feedNoChecksRecorded" = "專案 %1$@ · 不執行 pull request 檢查，這是 %2$@ 的船員發現的。它的變更不等檢查就會合併。";
 "feedNoted" = "已記下：%1$@";
 "feedPersonalized" = "大副 · 已個人化：%1$@";
+"feedPictureReaderWait" = "「%1$@」正在等待能讀取圖片的模型。";
 "feedProblem" = "問題：%1$@";
 "feedProgramParts" = "已完成 %1$@/%3$@ 個部分 · %2$@";
 "feedProgramPartsStopped" = "已完成 %1$@/%4$@ 個部分 · %2$@ 個已停止 · %3$@";

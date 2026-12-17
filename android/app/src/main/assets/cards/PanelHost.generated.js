@@ -75997,6 +75997,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `First mate · personalized: ${text}`;
   }
+  function feedPictureReaderWait(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `«${title}» ينتظر نموذجًا يقرأ الصور.`;
+      case "de":
+        return `„${title}“ wartet auf ein Modell, das Bilder lesen kann.`;
+      case "es":
+        return `«${title}» espera un modelo que lea imágenes.`;
+      case "fr":
+        return `« ${title} » attend un modèle qui lit les images.`;
+      case "ja":
+        return `「${title}」は画像を読めるモデルを待っています。`;
+      case "ko":
+        return `"${title}" 작업이 이미지를 읽을 수 있는 모델을 기다리고 있습니다.`;
+      case "pt-BR":
+        return `"${title}" está esperando um modelo que leia imagens.`;
+      case "ru":
+        return `«${title}» ждёт модель, которая читает изображения.`;
+      case "vi":
+        return `"${title}" đang chờ một mô hình đọc được ảnh.`;
+      case "zh-Hans":
+        return `“${title}”正在等待能读取图片的模型。`;
+      case "zh-Hant":
+        return `「${title}」正在等待能讀取圖片的模型。`;
+      case "en-XA":
+        return `["${title}" ŵáîţš ƒöŕ á þîçţûŕé-ŕéáðîñĝ ɱöðéļ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮"‬${title}‮" waits for a picture-reading model.‬`;
+    }
+    return `"${title}" waits for a picture-reading model.`;
+  }
   function feedProblem(input2) {
     const problem = input2.problem;
     switch (currentLanguage()) {
@@ -240342,6 +240374,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedNoChecksRecorded,
     feedNoted,
     feedPersonalized,
+    feedPictureReaderWait,
     feedProblem,
     feedProgramParts,
     feedProgramPartsStopped,
@@ -246783,6 +246816,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedNoChecksRecorded": ["name", "task"],
     "feedNoted": ["text"],
     "feedPersonalized": ["text"],
+    "feedPictureReaderWait": ["title"],
     "feedProblem": ["problem"],
     "feedProgramParts": ["done", "title", "total"],
     "feedProgramPartsStopped": ["done", "stopped", "title", "total"],

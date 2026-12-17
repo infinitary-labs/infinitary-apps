@@ -131,6 +131,7 @@
   "feedNoChecksRecorded": "Проект {name} · не запускает проверок пул-реквестов — это выяснил член экипажа задачи {task}. Его изменения сливаются без ожидания проверок.",
   "feedNoted": "Заметка: {text}",
   "feedPersonalized": "Старпом · персонализация: {text}",
+  "feedPictureReaderWait": "«{title}» ждёт модель, которая читает изображения.",
   "feedProblem": "Проблема: {problem}",
   "feedProgramParts": "Готово частей: {done}/{total} · {title}",
   "feedProgramPartsStopped": "Готово частей: {done}/{total} · остановлено: {stopped} · {title}",

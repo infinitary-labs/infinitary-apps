@@ -137,6 +137,7 @@
   "feedNoChecksRecorded": "المشروع {name} · لا يشغّل فحوصات طلبات السحب، كما وجد فرد طاقم {task}. تُدمج تغييراته دون انتظار الفحوصات.",
   "feedNoted": "ملاحظة: {text}",
   "feedPersonalized": "نائب القبطان · خصّص: {text}",
+  "feedPictureReaderWait": "«{title}» ينتظر نموذجًا يقرأ الصور.",
   "feedProblem": "مشكلة: {problem}",
   "feedProgramParts": "اكتمل {done}/{total} من الأجزاء · {title}",
   "feedProgramPartsStopped": "اكتمل {done}/{total} من الأجزاء · توقف {stopped} · {title}",

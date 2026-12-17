@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "picture-task-never-starts-lower",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A task with a picture moves up to a model that reads it, never down",
+      "body": "When no model at a task's level can read the pictures it carries, or hold the conversation, the task now starts on a stronger level that can. If no model at that level or above reads the pictures, the task waits, the feed says it waits for a picture-reading model, and your first mate is told what ends the wait. Before, it could start one level lower on a model that read the picture while the level you chose sat unused.",
+      "noPicture": "No screen changes: the task waits or starts on a different model, and the feed line is one new sentence.",
+      "noDocsSite": "No docs site page describes how a level falls back when its models cannot read a picture.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

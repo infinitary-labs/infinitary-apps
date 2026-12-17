@@ -122,6 +122,7 @@
   "feedNoChecksRecorded": "專案 {name} · 不執行 pull request 檢查，這是 {task} 的船員發現的。它的變更不等檢查就會合併。",
   "feedNoted": "已記下：{text}",
   "feedPersonalized": "大副 · 已個人化：{text}",
+  "feedPictureReaderWait": "「{title}」正在等待能讀取圖片的模型。",
   "feedProblem": "問題：{problem}",
   "feedProgramParts": "已完成 {done}/{total} 個部分 · {title}",
   "feedProgramPartsStopped": "已完成 {done}/{total} 個部分 · {stopped} 個已停止 · {title}",

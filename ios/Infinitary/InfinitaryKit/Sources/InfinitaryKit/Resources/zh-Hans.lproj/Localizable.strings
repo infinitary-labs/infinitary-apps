@@ -1980,6 +1980,7 @@
 "feedNoChecksRecorded" = "项目 %1$@ · 不运行拉取请求检查，这是 %2$@ 的船员发现的。它的改动不等检查就会合并。";
 "feedNoted" = "已记下：%1$@";
 "feedPersonalized" = "大副 · 已个性化：%1$@";
+"feedPictureReaderWait" = "“%1$@”正在等待能读取图片的模型。";
 "feedProblem" = "问题：%1$@";
 "feedProgramParts" = "已完成 %1$@/%3$@ 个部分 · %2$@";
 "feedProgramPartsStopped" = "已完成 %1$@/%4$@ 个部分 · %2$@ 个已停止 · %3$@";

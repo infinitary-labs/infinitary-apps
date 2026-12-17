@@ -310,7 +310,7 @@ Les fusions, les envois et les utilisations de secret attendent votre choix, et 
 
 ## Comment les ordinateurs se trouvent {#how-computers-find-each-other}
 
-Sur l’ordinateur où vit votre second, Réglages → **Appareils** affiche **Comment les autres appareils trouvent cet ordinateur** : **Sur ce réseau**, **Sur votre réseau privé** et **Par Internet**.
+Sur l’ordinateur où vit votre second, Réglages → **Appareils** affiche **Comment les autres appareils trouvent cet ordinateur** : **Sur ce réseau**, **Sur votre réseau privé** et **Par Internet**.
 Pour piloter votre second depuis ailleurs, placez les deux ordinateurs sur le même réseau privé, ou utilisez un relais que vous faites tourner.
 
 ### Un relais que vous faites tourner {#a-relay-you-run}

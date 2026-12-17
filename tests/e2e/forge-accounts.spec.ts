@@ -278,7 +278,7 @@ test("a crewmate's commit in a repository of the second account is authored as t
   expect(pushedAuthor()).toBe(`${SECOND_NAME} <${SECOND_EMAIL}>`);
 });
 
-test("a 403 from the second account's read of a repository chooses nothing: the repository keeps the default and no account is saved for it", async () => {
+const readRefusedFor = async (status: 403 | 404) => {
   ({ launched, github } = await arrangeSignin({ signedIn: true, owner: "team" }, [
     githubChange,
     forgeSignin,
@@ -289,12 +289,11 @@ test("a 403 from the second account's read of a repository chooses nothing: the 
   };
   const { page } = launched;
   github.setLogin(SECOND_TOKEN, SECOND_LOGIN);
-  // GitHub refuses the second account's read; it also says the default cannot push, so only the refusal decides.
+  // The default account can read the repository but not push; the second account's read is refused.
   github.setPushers("team/meterlab", [SECOND_LOGIN]);
-  github.refuseReads("team/meterlab", [SECOND_LOGIN], 403);
+  github.refuseReads("team/meterlab", [SECOND_LOGIN], status);
 
   await addSecondAccount(page);
-  // The app read the repository as each account; the second was refused and the default has no push access.
   await expect
     .poll(() => github.callers(), { timeout: 15_000 })
     .toEqual(
@@ -303,5 +302,17 @@ test("a 403 from the second account's read of a repository chooses nothing: the 
         `GET /repos/team/meterlab as ${STUB_LOGIN}`,
       ]),
     );
+  return page;
+};
+
+test("a 403 from the second account's read of a repository chooses nothing: no account is saved, though the default can read", async () => {
+  const page = await readRefusedFor(403);
   expect(await repoAccounts(page)).not.toHaveProperty(["team/meterlab"]);
+});
+
+test("a 404 from the second account's read of a repository means it has no access: the default that can read is chosen", async () => {
+  const page = await readRefusedFor(404);
+  await expect
+    .poll(() => repoAccounts(page), { timeout: 15_000 })
+    .toMatchObject({ "team/meterlab": STUB_LOGIN });
 });

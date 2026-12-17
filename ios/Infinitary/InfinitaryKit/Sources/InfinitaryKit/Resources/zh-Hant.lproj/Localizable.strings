@@ -7403,6 +7403,8 @@
 "terminalStepNotRun" = "你在按 Return 鍵之前輸入了內容，所以什麼都沒有執行。";
 "terminalStepPress" = "按 Return 鍵執行，或關閉此視窗以取消。";
 "terminalStepVersion" = "位於版本 %1$@，沒有未提交的變更。";
+"trayDecisions" = "待處理的決定：%1$@";
+"trayNotes" = "待查看的筆記：%1$@";
 "trayOpen" = "開啟 Infinitary";
 "trayQuit" = "結束 Infinitary";
 "uiButtonPending" = "處理中…";

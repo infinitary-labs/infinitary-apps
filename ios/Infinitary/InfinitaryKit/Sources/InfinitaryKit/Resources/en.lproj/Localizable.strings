@@ -7403,6 +7403,8 @@
 "terminalStepNotRun" = "You typed something before Return, so nothing ran.";
 "terminalStepPress" = "Press Return to run it, or close this window to cancel.";
 "terminalStepVersion" = "At version %1$@, with nothing uncommitted.";
+"trayDecisions" = "Decisions waiting: %1$@";
+"trayNotes" = "Notes waiting: %1$@";
 "trayOpen" = "Open Infinitary";
 "trayQuit" = "Quit Infinitary";
 "uiButtonPending" = "Working...";

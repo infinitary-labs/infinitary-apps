@@ -1,4 +1,6 @@
 {
+  "trayDecisions": "대기 중인 결정: {count}",
+  "trayNotes": "대기 중인 알림: {count}",
   "trayOpen": "Infinitary 열기",
   "trayQuit": "Infinitary 종료"
 }

@@ -7,6 +7,7 @@ import { SomeoneHere } from "./someoneHere";
 import type { CardStore } from "./storage/cardStore";
 import type { SettingsStore } from "./storage/settingsStore";
 import type { TaskService } from "./tasks/taskService";
+import { waitingCountsOf } from "./waitingCounts";
 import type { RepoRegistry } from "./workspace/repoRegistry";
 
 /**
@@ -28,7 +29,7 @@ export function startHomeNotifier({
   board,
   homeName,
 }: {
-  host: Pick<HostCapabilities, "notifications">;
+  host: Pick<HostCapabilities, "notifications" | "waiting">;
   settings: Pick<SettingsStore, "getNotificationsEnabled">;
   devices: Parameters<typeof cardNotifiers>[0]["phones"];
   /** A stand-in relay for development and end-to-end runs; absent, Infinitary's own. */
@@ -66,5 +67,13 @@ export function startHomeNotifier({
       };
     },
   });
-  return { notifier, someoneHere };
+  // Each broadcast also tells the host's menu bar item how many cards wait.
+  const watched = {
+    ...notifier,
+    observe: (cards: Parameters<typeof notifier.observe>[0]) => {
+      notifier.observe(cards);
+      host.waiting?.show(waitingCountsOf(cards));
+    },
+  };
+  return { notifier: watched, someoneHere };
 }

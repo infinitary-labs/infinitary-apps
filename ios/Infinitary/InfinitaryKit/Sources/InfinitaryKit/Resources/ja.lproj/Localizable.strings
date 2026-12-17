@@ -7403,6 +7403,8 @@
 "terminalStepNotRun" = "Return キーの前に何か入力されたため、何も実行されませんでした。";
 "terminalStepPress" = "実行するには Return キーを押してください。キャンセルするにはこのウインドウを閉じてください。";
 "terminalStepVersion" = "バージョン %1$@、未コミットの変更はありません。";
+"trayDecisions" = "待機中の決定: %1$@";
+"trayNotes" = "待機中のお知らせ: %1$@";
 "trayOpen" = "Infinitary を開く";
 "trayQuit" = "Infinitary を終了";
 "uiButtonPending" = "処理中...";

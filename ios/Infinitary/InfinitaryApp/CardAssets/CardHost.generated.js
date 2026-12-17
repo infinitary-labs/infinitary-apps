@@ -233457,6 +233457,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `At version ${version2}, with nothing uncommitted.`;
   }
+  function trayDecisions(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قرارات في الانتظار: ${count}`;
+      case "de":
+        return `Entscheidungen offen: ${count}`;
+      case "es":
+        return `Decisiones pendientes: ${count}`;
+      case "fr":
+        return `Décisions en attente : ${count}`;
+      case "ja":
+        return `待機中の決定: ${count}`;
+      case "ko":
+        return `대기 중인 결정: ${count}`;
+      case "pl":
+        return `Decyzje czekają: ${count}`;
+      case "pt-BR":
+        return `Decisões pendentes: ${count}`;
+      case "ru":
+        return `Решений ждут: ${count}`;
+      case "vi":
+        return `Quyết định đang chờ: ${count}`;
+      case "zh-Hans":
+        return `待处理的决定：${count}`;
+      case "zh-Hant":
+        return `待處理的決定：${count}`;
+      case "en-XA":
+        return `[Ðéçîšîöñš ŵáîţîñĝ: ${count} ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Decisions waiting: ‬${count}`;
+    }
+    return `Decisions waiting: ${count}`;
+  }
+  function trayNotes(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملاحظات في الانتظار: ${count}`;
+      case "de":
+        return `Hinweise offen: ${count}`;
+      case "es":
+        return `Notas pendientes: ${count}`;
+      case "fr":
+        return `Notes en attente : ${count}`;
+      case "ja":
+        return `待機中のお知らせ: ${count}`;
+      case "ko":
+        return `대기 중인 알림: ${count}`;
+      case "pl":
+        return `Notatki czekają: ${count}`;
+      case "pt-BR":
+        return `Notas pendentes: ${count}`;
+      case "ru":
+        return `Заметок ждут: ${count}`;
+      case "vi":
+        return `Ghi chú đang chờ: ${count}`;
+      case "zh-Hans":
+        return `待查看的便笺：${count}`;
+      case "zh-Hant":
+        return `待查看的筆記：${count}`;
+      case "en-XA":
+        return `[Ñöţéš ŵáîţîñĝ: ${count} ~~~~~]`;
+      case "ar-XB":
+        return `‮Notes waiting: ‬${count}`;
+    }
+    return `Notes waiting: ${count}`;
+  }
   function trayOpen() {
     switch (currentLanguage()) {
       case "ar":
@@ -252073,6 +252141,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     terminalStepNotRun,
     terminalStepPress,
     terminalStepVersion,
+    trayDecisions,
+    trayNotes,
     trayOpen,
     trayQuit,
     uiButtonPending,
@@ -258720,6 +258790,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "terminalStepNotRun": [],
     "terminalStepPress": [],
     "terminalStepVersion": ["version"],
+    "trayDecisions": ["count"],
+    "trayNotes": ["count"],
     "trayOpen": [],
     "trayQuit": [],
     "uiButtonPending": [],

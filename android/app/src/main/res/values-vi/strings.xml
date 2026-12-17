@@ -8186,6 +8186,8 @@
     <string name="terminalStepNotRun">Bạn đã gõ gì đó trước khi nhấn Return, nên không có gì chạy.</string>
     <string name="terminalStepPress">Nhấn Return để chạy, hoặc đóng cửa sổ này để hủy.</string>
     <string name="terminalStepVersion">Ở phiên bản %1$s, không có thay đổi chưa commit.</string>
+    <string name="trayDecisions">Quyết định đang chờ: %1$s</string>
+    <string name="trayNotes">Ghi chú đang chờ: %1$s</string>
     <string name="trayOpen">Mở Infinitary</string>
     <string name="trayQuit">Thoát Infinitary</string>
     <string name="uiButtonPending">Đang xử lý…</string>

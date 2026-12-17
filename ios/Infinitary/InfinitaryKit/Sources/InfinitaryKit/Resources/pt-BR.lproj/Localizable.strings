@@ -7403,6 +7403,8 @@
 "terminalStepNotRun" = "Você digitou algo antes de Return, então nada foi executado.";
 "terminalStepPress" = "Pressione Return para executar, ou feche esta janela para cancelar.";
 "terminalStepVersion" = "Na versão %1$@, sem nada por confirmar.";
+"trayDecisions" = "Decisões pendentes: %1$@";
+"trayNotes" = "Notas pendentes: %1$@";
 "trayOpen" = "Abrir o Infinitary";
 "trayQuit" = "Encerrar o Infinitary";
 "uiButtonPending" = "Trabalhando...";

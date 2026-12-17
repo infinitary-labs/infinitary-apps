@@ -7403,6 +7403,8 @@
 "terminalStepNotRun" = "Vous avez tapé quelque chose avant Retour, donc rien ne s’est exécuté.";
 "terminalStepPress" = "Appuyez sur Retour pour l’exécuter, ou fermez cette fenêtre pour annuler.";
 "terminalStepVersion" = "À la version %1$@, sans rien de non validé.";
+"trayDecisions" = "Décisions en attente : %1$@";
+"trayNotes" = "Notes en attente : %1$@";
 "trayOpen" = "Ouvrir Infinitary";
 "trayQuit" = "Quitter Infinitary";
 "uiButtonPending" = "En cours...";

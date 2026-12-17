@@ -1,4 +1,6 @@
 {
+  "trayDecisions": "待機中の決定: {count}",
+  "trayNotes": "待機中のお知らせ: {count}",
   "trayOpen": "Infinitary を開く",
   "trayQuit": "Infinitary を終了"
 }

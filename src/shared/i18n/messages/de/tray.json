@@ -1,4 +1,6 @@
 {
+  "trayDecisions": "Entscheidungen offen: {count}",
+  "trayNotes": "Hinweise offen: {count}",
   "trayOpen": "Infinitary öffnen",
   "trayQuit": "Infinitary beenden"
 }

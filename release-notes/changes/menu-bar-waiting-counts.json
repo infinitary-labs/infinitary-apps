@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "menu-bar-waiting-counts",
+      "kind": "feature",
+      "title": "See what waits on you from the Mac's menu bar",
+      "body": "While a card waits for you, a small item appears in the menu bar beside the notch: the number of decisions, a merge included, then the number of notes. It goes away when nothing waits, and pressing it opens Infinitary.",
+      "area": "cards",
+      "noPicture": "The item is drawn by macOS in the menu bar, outside the app window, so no window view shows it.",
+      "noDocsSite": "No docs site page covers the menu bar or the cards that wait.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

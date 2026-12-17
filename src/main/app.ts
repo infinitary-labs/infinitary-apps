@@ -137,7 +137,7 @@ import { configurePermissions } from "./security/permissions";
 import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
-import { showTrayIcon } from "./trayIcon";
+import { showTrayIcon, showWaitingItem } from "./trayIcon";
 import {
   chooseUserDataDir,
   folderSpellingFor,
@@ -937,6 +937,9 @@ export async function startApp(
         panelProcessPath: join(mainDir, "panelProcess.js"),
         setAsideProcessPath: join(mainDir, "setAsideProcess.js"),
         ...(desktop.closeToIcon ? { openWindow: () => reopen() } : {}),
+        ...(hostPlatform() === "darwin"
+          ? { showWaiting: (counts) => showWaitingItem(counts, () => reopen()) }
+          : {}),
       });
       // Voice models live in the data folder, which the window beside a run reads too.
       const voiceModel = new VoiceModelService(join(dataDir, "models"));

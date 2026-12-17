@@ -8966,6 +8966,8 @@
     <string name="terminalStepNotRun">Вы ввели что-то перед Return, поэтому ничего не выполнено.</string>
     <string name="terminalStepPress">Нажмите Return, чтобы выполнить, или закройте это окно, чтобы отменить.</string>
     <string name="terminalStepVersion">На версии %1$s, незафиксированных правок нет.</string>
+    <string name="trayDecisions">Решений ждут: %1$s</string>
+    <string name="trayNotes">Заметок ждут: %1$s</string>
     <string name="trayOpen">Открыть Infinitary</string>
     <string name="trayQuit">Завершить Infinitary</string>
     <string name="uiButtonPending">Выполняется…</string>

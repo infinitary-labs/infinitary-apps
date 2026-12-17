@@ -7403,6 +7403,8 @@
 "terminalStepNotRun" = "Вы ввели что-то перед Return, поэтому ничего не выполнено.";
 "terminalStepPress" = "Нажмите Return, чтобы выполнить, или закройте это окно, чтобы отменить.";
 "terminalStepVersion" = "На версии %1$@, незафиксированных правок нет.";
+"trayDecisions" = "Решений ждут: %1$@";
+"trayNotes" = "Заметок ждут: %1$@";
 "trayOpen" = "Открыть Infinitary";
 "trayQuit" = "Завершить Infinitary";
 "uiButtonPending" = "Выполняется…";

@@ -6859,6 +6859,8 @@
   {"said":{"m":"terminalStepNotRun"},"words":"You typed something before Return, so nothing ran."},
   {"said":{"m":"terminalStepPress"},"words":"Press Return to run it, or close this window to cancel."},
   {"said":{"m":"terminalStepVersion","a":{"version":"‹version›"}},"words":"At version ‹version›, with nothing uncommitted."},
+  {"said":{"m":"trayDecisions","a":{"count":"‹count›"}},"words":"Decisions waiting: ‹count›"},
+  {"said":{"m":"trayNotes","a":{"count":"‹count›"}},"words":"Notes waiting: ‹count›"},
   {"said":{"m":"trayOpen"},"words":"Open Infinitary"},
   {"said":{"m":"trayQuit"},"words":"Quit Infinitary"},
   {"said":{"m":"uiButtonPending"},"words":"Working..."},

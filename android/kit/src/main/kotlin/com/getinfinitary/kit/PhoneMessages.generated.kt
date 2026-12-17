@@ -7668,6 +7668,8 @@ object PhoneMessages {
     fun `terminalStepNotRun`(): String = PhoneWords.format("terminalStepNotRun", listOf())
     fun `terminalStepPress`(): String = PhoneWords.format("terminalStepPress", listOf())
     fun `terminalStepVersion`(`version`: String): String = PhoneWords.format("terminalStepVersion", listOf(`version`))
+    fun `trayDecisions`(`count`: String): String = PhoneWords.format("trayDecisions", listOf(`count`))
+    fun `trayNotes`(`count`: String): String = PhoneWords.format("trayNotes", listOf(`count`))
     fun `trayOpen`(): String = PhoneWords.format("trayOpen", listOf())
     fun `trayQuit`(): String = PhoneWords.format("trayQuit", listOf())
     fun `uiButtonPending`(): String = PhoneWords.format("uiButtonPending", listOf())

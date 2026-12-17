@@ -7403,6 +7403,8 @@
 "terminalStepNotRun" = "Bạn đã gõ gì đó trước khi nhấn Return, nên không có gì chạy.";
 "terminalStepPress" = "Nhấn Return để chạy, hoặc đóng cửa sổ này để hủy.";
 "terminalStepVersion" = "Ở phiên bản %1$@, không có thay đổi chưa commit.";
+"trayDecisions" = "Quyết định đang chờ: %1$@";
+"trayNotes" = "Ghi chú đang chờ: %1$@";
 "trayOpen" = "Mở Infinitary";
 "trayQuit" = "Thoát Infinitary";
 "uiButtonPending" = "Đang xử lý…";

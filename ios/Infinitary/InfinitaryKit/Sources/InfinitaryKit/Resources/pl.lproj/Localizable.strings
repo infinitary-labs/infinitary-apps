@@ -7403,6 +7403,8 @@
 "terminalStepNotRun" = "Przed naciśnięciem Return coś wpisano, więc niczego nie uruchomiono.";
 "terminalStepPress" = "Naciśnij Return, aby je uruchomić, albo zamknij to okno, aby anulować.";
 "terminalStepVersion" = "W wersji %1$@, bez zmian bez commita.";
+"trayDecisions" = "Decyzje czekają: %1$@";
+"trayNotes" = "Notatki czekają: %1$@";
 "trayOpen" = "Otwórz Infinitary";
 "trayQuit" = "Zakończ Infinitary";
 "uiButtonPending" = "Trwa praca...";

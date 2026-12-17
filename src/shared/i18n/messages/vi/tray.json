@@ -1,4 +1,6 @@
 {
+  "trayDecisions": "Quyết định đang chờ: {count}",
+  "trayNotes": "Ghi chú đang chờ: {count}",
   "trayOpen": "Mở Infinitary",
   "trayQuit": "Thoát Infinitary"
 }

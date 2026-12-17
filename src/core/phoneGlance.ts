@@ -74,7 +74,7 @@ export function glanceOf(
 }
 
 /** What a card asks: a merge, a choice among its buttons, or only to be read. */
-function askOf(card: Pick<Card, "actions">): PhonePushGlance["cards"][number]["ask"] {
+export function askOf(card: Pick<Card, "actions">): PhonePushGlance["cards"][number]["ask"] {
   if (card.actions.some((action) => action.effect?.kind === "merge")) return "merge";
   return card.actions.length === 0 ? "note" : "decision";
 }

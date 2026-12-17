@@ -8706,6 +8706,8 @@
     <string name="terminalStepNotRun">Escribiste algo antes de Return, así que no se ejecutó nada.</string>
     <string name="terminalStepPress">Pulsa Return para ejecutarlo, o cierra esta ventana para cancelar.</string>
     <string name="terminalStepVersion">En la versión %1$s, sin nada sin confirmar.</string>
+    <string name="trayDecisions">Decisiones pendientes: %1$s</string>
+    <string name="trayNotes">Notas pendientes: %1$s</string>
     <string name="trayOpen">Abrir Infinitary</string>
     <string name="trayQuit">Salir de Infinitary</string>
     <string name="uiButtonPending">Trabajando...</string>

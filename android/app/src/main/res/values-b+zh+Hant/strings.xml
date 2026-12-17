@@ -8186,6 +8186,8 @@
     <string name="terminalStepNotRun">你在按 Return 鍵之前輸入了內容，所以什麼都沒有執行。</string>
     <string name="terminalStepPress">按 Return 鍵執行，或關閉此視窗以取消。</string>
     <string name="terminalStepVersion">位於版本 %1$s，沒有未提交的變更。</string>
+    <string name="trayDecisions">待處理的決定：%1$s</string>
+    <string name="trayNotes">待查看的筆記：%1$s</string>
     <string name="trayOpen">開啟 Infinitary</string>
     <string name="trayQuit">結束 Infinitary</string>
     <string name="uiButtonPending">處理中…</string>

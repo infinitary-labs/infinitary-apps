@@ -8186,6 +8186,8 @@
     <string name="terminalStepNotRun">Return 키 전에 무언가를 입력해서 아무것도 실행되지 않았어요.</string>
     <string name="terminalStepPress">실행하려면 Return 키를 누르고, 취소하려면 이 창을 닫으세요.</string>
     <string name="terminalStepVersion">버전 %1$s, 커밋하지 않은 변경이 없어요.</string>
+    <string name="trayDecisions">대기 중인 결정: %1$s</string>
+    <string name="trayNotes">대기 중인 알림: %1$s</string>
     <string name="trayOpen">Infinitary 열기</string>
     <string name="trayQuit">Infinitary 종료</string>
     <string name="uiButtonPending">처리 중...</string>

@@ -8446,6 +8446,8 @@
     <string name="terminalStepNotRun">Du hast vor Return etwas eingegeben, also lief nichts.</string>
     <string name="terminalStepPress">Drücke Return, um ihn auszuführen, oder schließe dieses Fenster, um abzubrechen.</string>
     <string name="terminalStepVersion">Auf Version %1$s, ohne nicht übernommene Änderungen.</string>
+    <string name="trayDecisions">Entscheidungen offen: %1$s</string>
+    <string name="trayNotes">Hinweise offen: %1$s</string>
     <string name="trayOpen">Infinitary öffnen</string>
     <string name="trayQuit">Infinitary beenden</string>
     <string name="uiButtonPending">Wird ausgeführt ...</string>

@@ -1,4 +1,6 @@
 {
+  "trayDecisions": "Decyzje czekają: {count}",
+  "trayNotes": "Notatki czekają: {count}",
   "trayOpen": "Otwórz Infinitary",
   "trayQuit": "Zakończ Infinitary"
 }

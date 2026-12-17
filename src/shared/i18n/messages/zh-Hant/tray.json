@@ -1,4 +1,6 @@
 {
+  "trayDecisions": "待處理的決定：{count}",
+  "trayNotes": "待查看的筆記：{count}",
   "trayOpen": "開啟 Infinitary",
   "trayQuit": "結束 Infinitary"
 }

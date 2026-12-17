@@ -1,4 +1,6 @@
 {
+  "trayDecisions": "قرارات في الانتظار: {count}",
+  "trayNotes": "ملاحظات في الانتظار: {count}",
   "trayOpen": "فتح Infinitary",
   "trayQuit": "إنهاء Infinitary"
 }

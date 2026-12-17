@@ -7668,6 +7668,8 @@ public enum PhoneMessages {
     public static func `terminalStepNotRun`() -> String { PhoneWords.format("terminalStepNotRun", []) }
     public static func `terminalStepPress`() -> String { PhoneWords.format("terminalStepPress", []) }
     public static func `terminalStepVersion`(`version`: String) -> String { PhoneWords.format("terminalStepVersion", [`version`]) }
+    public static func `trayDecisions`(`count`: String) -> String { PhoneWords.format("trayDecisions", [`count`]) }
+    public static func `trayNotes`(`count`: String) -> String { PhoneWords.format("trayNotes", [`count`]) }
     public static func `trayOpen`() -> String { PhoneWords.format("trayOpen", []) }
     public static func `trayQuit`() -> String { PhoneWords.format("trayQuit", []) }
     public static func `uiButtonPending`() -> String { PhoneWords.format("uiButtonPending", []) }
@@ -15674,6 +15676,8 @@ extension PhoneWords {
         "terminalStepNotRun": [],
         "terminalStepPress": [],
         "terminalStepVersion": ["version"],
+        "trayDecisions": ["count"],
+        "trayNotes": ["count"],
         "trayOpen": [],
         "trayQuit": [],
         "uiButtonPending": [],

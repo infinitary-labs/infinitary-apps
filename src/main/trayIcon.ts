@@ -1,6 +1,10 @@
 /// <reference types="vite/client" />
 /// <reference types="electron-vite/node" />
+
+import type { WaitingCounts } from "@core/host";
+import { waitingTitle } from "@core/waitingCounts";
 import { onLanguageChange } from "@shared/i18n/current";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { app, Menu, nativeImage, Tray } from "electron";
 import trayIconPath from "./assets/trayIcon.png?asset";
@@ -35,4 +39,28 @@ export function showTrayIcon(open: () => void): void {
   onLanguageChange(worded);
   tray.on("click", open);
   shown = tray;
+}
+
+/**
+ * On a Mac the menu bar item beside the notch: its title is how many
+ * decisions and notes wait on the captain, and it is there only while
+ * something waits. Pressing it opens the window; its menu words both counts.
+ * It is a text-only item, so it has no image.
+ */
+let waitingItem: Tray | null = null;
+
+export function showWaitingItem(counts: WaitingCounts, open: () => void): void {
+  if (counts.decisions + counts.notes === 0) {
+    waitingItem?.destroy();
+    waitingItem = null;
+    return;
+  }
+  if (!waitingItem) {
+    waitingItem = new Tray(nativeImage.createEmpty());
+    waitingItem.on("click", open);
+  }
+  waitingItem.setTitle(waitingTitle(counts));
+  waitingItem.setToolTip(
+    `${m.trayDecisions({ count: formatNumber(counts.decisions) })}\n${m.trayNotes({ count: formatNumber(counts.notes) })}`,
+  );
 }

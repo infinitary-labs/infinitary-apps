@@ -8966,6 +8966,8 @@
     <string name="terminalStepNotRun">Przed naciśnięciem Return coś wpisano, więc niczego nie uruchomiono.</string>
     <string name="terminalStepPress">Naciśnij Return, aby je uruchomić, albo zamknij to okno, aby anulować.</string>
     <string name="terminalStepVersion">W wersji %1$s, bez zmian bez commita.</string>
+    <string name="trayDecisions">Decyzje czekają: %1$s</string>
+    <string name="trayNotes">Notatki czekają: %1$s</string>
     <string name="trayOpen">Otwórz Infinitary</string>
     <string name="trayQuit">Zakończ Infinitary</string>
     <string name="uiButtonPending">Trwa praca...</string>

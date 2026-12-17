@@ -221,7 +221,10 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
     homeSocket.resume();
   };
 
+  // Each socket below was read in a promise step, so it may have been
+  // destroyed since; its close then already ran, and a listener added now never would.
   const asDevice = (socket: Socket, pin: string, rest: Buffer) => {
+    if (socket.destroyed) return;
     const home = homes.get(pin);
     if (!home) return refuse(socket, "away");
     const { load } = home;
@@ -257,6 +260,7 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
   };
 
   const asAccept = (socket: Socket, id: string, rest: Buffer) => {
+    if (socket.destroyed) return;
     const wait = waiting.get(id);
     const home = wait ? homes.get(wait.home) : undefined;
     if (!wait || !home) {
@@ -290,6 +294,7 @@ export async function startRelay(options: RelayOptions): Promise<Relay> {
     } catch {
       return refuse(socket, "malformed");
     }
+    if (socket.destroyed) return;
     if (!proof || !homeProven(pin, nonce, proof)) return refuse(socket, "unproven");
     // Other homes may have proven themselves while this one was proving.
     if (!homes.has(pin) && homes.size >= limits.homes) return refuse(socket, "busy");

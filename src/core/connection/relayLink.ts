@@ -160,6 +160,8 @@ export function startRelayLink(options: RelayLinkOptions): RelayLink {
       const said = answer as RelayLine | null;
       if (said?.said === "no") refused = said.why;
       if (said?.said !== "ready") throw new Error("The relay did not take this computer.");
+      // Read in a promise step: a socket destroyed since never closes again, so it is tried anew.
+      if (socket.destroyed) throw new Error("closed");
     } catch {
       socket.destroy();
       if (control === socket) control = null;

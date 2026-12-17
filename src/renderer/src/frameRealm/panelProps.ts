@@ -34,7 +34,10 @@ import {
   PANEL_SERVER_ACTION,
   type PanelFrameConfig,
 } from "@shared/plugins/frameDocument";
-import { PANEL_OPEN_ATTACHMENT_ACTION, PANEL_WORKTREE_SHELL_ACTION } from "@shared/plugins/panelActionIds";
+import {
+  PANEL_OPEN_ATTACHMENT_ACTION,
+  PANEL_WORKTREE_SHELL_ACTION,
+} from "@shared/plugins/panelActionIds";
 import { KEY_COMMAND_ATTRIBUTE } from "../app/keyClick";
 
 /**

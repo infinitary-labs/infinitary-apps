@@ -260431,6 +260431,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "computers.resources",
     "quota.snapshot",
     "tasks.board",
+    "tasks.worktree-shells",
     "tasks.detail",
     "tasks.search",
     "tasks.attachments",
@@ -274789,6 +274790,12 @@ ${startersHtml()}`;
     viewability: _enum(["viewable", "unsupported", "unknown"])
   });
   array(taskAttachmentSchema).max(TASK_ATTACHMENTS_MAX);
+  array(
+    strictObject({
+      taskId: string().min(1).max(64),
+      availability: _enum(["available", "unavailable"])
+    })
+  );
   const MESSAGE_PICTURES_MAX_BYTES = 25 * 1024 * 1024;
   const MESSAGE_FILES_MAX_BYTES = 25 * 1024 * 1024;
   const turnKeptFileSchema = object({
@@ -274875,6 +274882,9 @@ ${startersHtml()}`;
     // view makes when it comes back (`boardWithoutClosed`).
     "inf:tasks:board": {
       request: tuple([taskBoardReadSchema.optional()])
+    },
+    "inf:tasks:worktree-shells": {
+      request: tuple([])
     },
     // The first mate's show-task (primitives/app-actions.md): the captain's
     // window opens the task's record, as a panel's point.openTask does, and
@@ -275584,6 +275594,14 @@ ${startersHtml()}`;
         }
       },
       description: "The live task board: open, underway, and recently closed work. `closed: false` leaves out the closed rows a reader has no use for yet."
+    }),
+    "tasks.worktree-shells": entry({
+      channel: "inf:tasks:worktree-shells",
+      args: noArgs,
+      toRequest: () => [],
+      invalidate: { pushes: ["inf:tasks", "inf:tasks:delta"], pollMs: 3e4 },
+      // i18n-exempt: read descriptions are served to panel authors, not displayed as app copy.
+      description: "Local shell availability for active task worktrees, without their paths."
     }),
     "tasks.detail": entry({
       channel: "inf:tasks:detail",

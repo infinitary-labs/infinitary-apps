@@ -271,7 +271,6 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/devices/joinCommand.test.ts",
       "src/core/devices/packageConnectionUpdate.test.ts",
       "src/core/devices/packageKeptCopy.test.ts",
-      "src/core/helper/sourceBuild.integration.test.ts",
       "src/core/tailscale/admissionEquivalence.test.ts",
     ],
   },

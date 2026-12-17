@@ -3035,6 +3035,7 @@ panelChangeOwnWindow	setting
 panelChangePanel		
 panelChangePanelCollapse		
 panelChangePersonalResources		
+panelChangePersonalSkill		
 panelChangePrivateSiteRemove		
 panelChangeProjectBatchAnswer		
 panelChangeProjectBatchControl		
@@ -5886,7 +5887,14 @@ settingsPanelsShown
 settingsPanelsTop		
 settingsPanelsWaitsForKnowledge		
 settingsPanelsWaitsForRule		
+settingsPersonalResourcesDoneOff		
+settingsPersonalResourcesDoneOn		
 settingsPersonalResourcesPolicyRefused		
+settingsPersonalSkillNotOffered	name	
+settingsPersonalSkillOffered	name	
+settingsPersonalSkillsEmpty		
+settingsPersonalSkillsFolders		
+settingsPersonalSkillsLabel		
 settingsPhoneAccountsThere	home	
 settingsPhoneAutomationActive	count	count
 settingsPhoneAutomationLead		

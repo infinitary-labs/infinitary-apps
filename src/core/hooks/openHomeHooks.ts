@@ -16,6 +16,7 @@ export function openHomeHooks(
     getHooks(): SavedHooks;
     setHooks(hooks: SavedHooks): void;
     getPersonalResourcesEnabled(): boolean;
+    getPersonalSkillsHidden(): string[];
     getPersonalVersion(): { version: string; since: number } | undefined;
     setPersonalVersion(seen: { version: string; since: number }): void;
   },

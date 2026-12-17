@@ -37,6 +37,7 @@ import { FIRSTMATE_SELECT_STYLE, FirstmateModelRow, SettingRow } from "./General
 import { ImageGenerationSection } from "./ImageGenerationSection";
 import { ModelsSection } from "./ModelsSection";
 import { checkModels, offersModelCheck, useModelChecks } from "./modelChecks";
+import { PersonalSkillsList } from "./PersonalSkillsList";
 import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
 import { SummaryPointRow } from "./SummaryPointRow";
 import { ROW_GAP, SECTION_GAP, SettingError } from "./settingRows";
@@ -871,6 +872,14 @@ export function SubscriptionsTab() {
                 title={PERSONAL_RESOURCES_WORDS.title}
                 description={PERSONAL_RESOURCES_WORDS.description}
                 detail={<PolicyLockedLine policy={policy} policyKey="disablePersonalResources" />}
+                below={
+                  !personalOff &&
+                  personalSave.value === true && (
+                    <PersonalSkillsList
+                      pluginsOff={policy?.effective.disableClaudePluginSkills === true}
+                    />
+                  )
+                }
                 control={
                   personalOff ? (
                     <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>

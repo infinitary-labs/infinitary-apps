@@ -2,11 +2,17 @@ import { describe, expect, it } from "vitest";
 import { ACTIONS } from "./actions";
 import type { DeviceView } from "./devices";
 import type { IntegrationsView } from "./integrations";
+import { type PersonalSkillView, personalSkillKey } from "./personalSkills";
 import type { TagCheckView } from "./tagCheck";
 
 /** The Activity line a catalog act leaves: its trail's value worded by `done`, or none. */
 function lineOf(
-  name: "integration-check" | "device-ability" | "project-tag-check" | "allowance-reader-offer",
+  name:
+    | "integration-check"
+    | "device-ability"
+    | "project-tag-check"
+    | "allowance-reader-offer"
+    | "personal-skill",
   args: unknown[],
   result: unknown,
   before: unknown,
@@ -42,6 +48,19 @@ function linuxPc(work: boolean): DeviceView[] {
       abilities: { control: { on: true }, work: { on: work } },
     },
   ] as unknown as DeviceView[];
+}
+
+/** A saved skill folder and a Claude Code plugin's skill, as Settings lists them. */
+function skills(changelog: boolean): PersonalSkillView[] {
+  return [
+    { name: "trip-planner", offered: true },
+    {
+      name: "changelog",
+      plugin: "release-tools@acme",
+      pluginName: "release-tools",
+      offered: changelog,
+    },
+  ];
 }
 
 function tagCheck(running: boolean): TagCheckView {
@@ -109,5 +128,31 @@ describe("the Activity line a catalog act leaves", () => {
     expect(lineOf("allowance-reader-offer", ["claude/work", "declined"], { ok: true }, {})).toBe(
       "kept the allowance reader offer for claude/work as declined",
     );
+  });
+
+  // The skill switch's line once read the whole list, so its Activity line named no skill.
+  it("names the skill a switch turned, and writes none for a switch already where it was asked", () => {
+    const off = { name: "changelog", plugin: "release-tools@acme", offered: false };
+    expect(lineOf("personal-skill", [off], skills(false), skills(true))).toBe(
+      "changelog not offered to crewmates",
+    );
+    expect(lineOf("personal-skill", [off], skills(false), skills(false))).toBeNull();
+    expect(
+      lineOf(
+        "personal-skill",
+        [{ name: "trip-planner", offered: false }],
+        skills(true),
+        skills(true),
+      ),
+    ).toBeNull();
+    expect(
+      ACTIONS["personal-skill"].settlesAs?.(
+        ACTIONS["personal-skill"].trailOf?.([off], skills(false), skills(true)) ?? {},
+      ),
+    ).toEqual({
+      target: personalSkillKey("changelog", "release-tools@acme"),
+      from: true,
+      to: false,
+    });
   });
 });

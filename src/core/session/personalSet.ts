@@ -14,11 +14,13 @@ import {
 import { join, relative, sep } from "node:path";
 import { CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
 import {
+  type ClaudePlugin,
   carriedPluginEntries,
   type EnabledClaudePlugins,
   insidePlugin,
   PLUGIN_MANIFEST,
   PLUGIN_SET_ROOT,
+  pluginSkillFolders,
 } from "../claude/claudePlugins";
 import { personalResources } from "./personalResources";
 
@@ -81,6 +83,7 @@ type Listed = {
  * its own packages, say) is never read whole. With `within`, a plugin's
  * folder, an entry whose link leads outside it is left out, and a folder
  * is skipped only inside itself, so two paths to one folder both list it.
+ * A file `held` names is left out and counts nothing.
  */
 function list(
   dir: string,
@@ -91,6 +94,7 @@ function list(
   skip: ReadonlySet<string> = NEVER_SENT,
   prefix = "",
   within?: string,
+  held: (path: string) => boolean = () => false,
 ): number | undefined {
   let real: string;
   try {
@@ -119,10 +123,10 @@ function list(
       continue;
     }
     if (stat.isDirectory()) {
-      const inside = list(path, base, out, budget - bytes, seen, skip, prefix, within);
+      const inside = list(path, base, out, budget - bytes, seen, skip, prefix, within, held);
       if (inside === undefined) return undefined;
       bytes += inside;
-    } else if (stat.isFile()) {
+    } else if (stat.isFile() && !held(path)) {
       bytes += stat.size;
       if (bytes > budget) return undefined;
       out.push({
@@ -141,18 +145,48 @@ function list(
 }
 
 /**
+ * Whether a plugin's file stays behind because it belongs to a skill the
+ * reader did not offer from it (turned off, or shadowed by a name taken
+ * first): it lies in a folder the plugin's reader would take that skill's
+ * name from, and in no deeper folder of an offered skill. Every such folder
+ * counts, not only the first, so a copy kept elsewhere finds no other folder
+ * of that name to offer (`keptClaudePlugins`).
+ */
+function heldBack(plugin: Pick<ClaudePlugin, "root" | "skills">): (path: string) => boolean {
+  const offered = new Set(plugin.skills.map((skill) => skill.name));
+  const folders = [
+    ...pluginSkillFolders(plugin.root)
+      .filter((skill) => !offered.has(skill.name))
+      .map((skill) => ({ dir: skill.dir, held: true })),
+    ...plugin.skills.map((skill) => ({ dir: skill.dir, held: false })),
+  ];
+  return (path) => {
+    let deepest: { dir: string; held: boolean } | undefined;
+    for (const folder of folders)
+      if (
+        (path === folder.dir || path.startsWith(folder.dir + sep)) &&
+        folder.dir.length > (deepest?.dir.length ?? -1)
+      )
+        deepest = folder;
+    return deepest?.held === true;
+  };
+}
+
+/**
  * A plugin's files that travel, by their paths under the set's plugin folder
  * for its id (`PLUGIN_SET_ROOT`), whatever version the home has: its
  * manifest, and every top-level entry but the parts that never reach a
- * crewmate (`carriedPluginEntries`). Undefined past `budget`.
+ * crewmate (`carriedPluginEntries`), without the folders of the skills the
+ * reader did not offer from it (`heldBack`). Undefined past `budget`.
  */
 function listPlugin(
-  plugin: { id: string; root: string },
+  plugin: Pick<ClaudePlugin, "id" | "root" | "skills">,
   out: Listed[],
   budget: number,
   prefix = `${PLUGIN_SET_ROOT}/${plugin.id}/`,
 ): number | undefined {
   const own = Array.from(new Set([PLUGIN_MANIFEST, ...carriedPluginEntries(plugin.root)]));
+  const held = heldBack(plugin);
   const listed: Listed[] = [];
   const seen = new Set<string>();
   let bytes = 0;
@@ -175,10 +209,11 @@ function listPlugin(
         NEVER_SENT_FROM_PLUGINS,
         prefix,
         plugin.root,
+        held,
       );
       if (inside === undefined) return undefined;
       bytes += inside;
-    } else if (stat.isFile()) {
+    } else if (stat.isFile() && !held(path)) {
       bytes += stat.size;
       if (bytes > budget) return undefined;
       listed.push({
@@ -201,10 +236,9 @@ function listPlugin(
  * links say (`stagePluginTrees`). Undefined for a plugin larger than the
  * whole set may be, which no computer could be sent either.
  */
-export function pluginFiles(plugin: {
-  id: string;
-  root: string;
-}): { path: string; abs: string; size: number }[] | undefined {
+export function pluginFiles(
+  plugin: Pick<ClaudePlugin, "id" | "root" | "skills">,
+): { path: string; abs: string; size: number }[] | undefined {
   const out: Listed[] = [];
   if (listPlugin(plugin, out, PERSONAL_SET_BUDGET_BYTES, "") === undefined) return undefined;
   return out.map(({ path, abs, size }) => ({ path, abs, size }));
@@ -295,13 +329,14 @@ const readListed = (file: Listed): Buffer =>
 function listSet(
   home: string,
   enabled: EnabledClaudePlugins | undefined,
-  extraBytes = 0,
+  extraBytes: number,
+  hidden: ReadonlySet<string>,
 ): {
   instructions: PersonalFile | undefined;
   listed: Listed[];
   left: string[];
 } {
-  const read = personalResources(home, new Set(), { enabled });
+  const read = personalResources(home, new Set(), { enabled }, hidden);
   let bytes = extraBytes;
   let instructions: PersonalFile | undefined;
   if (read.instructions) {
@@ -363,16 +398,18 @@ export type PersonalDigests = Map<string, { stamp: string; sha: string }>;
  * The home's set's fingerprint now, reading only the files whose listing
  * changed since `digests` saw them; `digests` keeps what it read for next time.
  * `enabled` is the plugin setting the home read (`claudePlugins.ts`); without
- * it, the set carries no plugin.
+ * it, the set carries no plugin. `hidden` is the turned-off skills, which the
+ * set leaves out, so they are never staged or sent.
  */
 export function personalSetVersion(
   home: string,
   digests: PersonalDigests,
   enabled: EnabledClaudePlugins | undefined,
   extra: readonly PersonalFile[] = [],
+  hidden: ReadonlySet<string> = new Set(),
 ): { version: string; files: number; left: string[] } {
   const fit = extraWithinBudget(extra);
-  const { instructions, listed, left: skills } = listSet(home, enabled, fit.bytes);
+  const { instructions, listed, left: skills } = listSet(home, enabled, fit.bytes, hidden);
   const left = [...fit.left, ...skills];
   const entries: [string, string, boolean][] = fit.files.map((file) => [
     file.path,
@@ -410,12 +447,13 @@ export function personalSetFiles(
   home: string,
   enabled: EnabledClaudePlugins | undefined,
   extra: readonly PersonalFile[] = [],
+  hidden: ReadonlySet<string> = new Set(),
 ): {
   files: PersonalFile[];
   left: string[];
 } {
   const fit = extraWithinBudget(extra);
-  const { instructions, listed, left: skills } = listSet(home, enabled, fit.bytes);
+  const { instructions, listed, left: skills } = listSet(home, enabled, fit.bytes, hidden);
   const left = [...fit.left, ...skills];
   const files: PersonalFile[] = [...fit.files, ...(instructions ? [instructions] : [])];
   for (const file of listed) {

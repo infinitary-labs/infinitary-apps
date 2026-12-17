@@ -8,7 +8,12 @@ import * as platform from "../platform";
 import { DISK_BRAKE_SCAN_MS } from "./diskBrakeWindow";
 import { DiskPauses } from "./diskPauses";
 import type { ProcessPass } from "./processResources";
-import { type CpuWindow, type ProcessWindow, ResourceSampler } from "./resourceSampler";
+import {
+  type CpuWindow,
+  containerCpu,
+  type ProcessWindow,
+  ResourceSampler,
+} from "./resourceSampler";
 
 /**
  * INF-213: the memory seam is asynchronous because a Mac sample reads vm_stat
@@ -346,5 +351,59 @@ describe("a process window measured from its passes", () => {
       throw new Error("Process observation unavailable");
     // 500 ms of processor time over the passes' 3.25 s.
     expect(observation.processes.other.cpuCores).toBeCloseTo(500 / 3_250, 10);
+  });
+});
+
+describe("containerCpu", () => {
+  // A pod limited to 4 CPUs on a 48 processor node, sampled over 2 s: it used 4 CPU-seconds of 8 available.
+  it("counts the quota as the processors and the container's own idle share", () => {
+    expect(
+      containerCpu(
+        { logicalCpus: 48, idleFraction: 0.95 },
+        { cpuLimit: 4, cpuLevels: [{ limit: 4, usageUsec: 10_000_000 }] },
+        { cpuLimit: 4, cpuLevels: [{ limit: 4, usageUsec: 14_000_000 }] },
+        2000,
+      ),
+    ).toEqual({ logicalCpus: 4, idleFraction: 0.5 });
+  });
+
+  // The leaf used 1 CPU-second of 4 available in 2 s, but its parent's 4-CPU quota was filled by siblings: 7 CPU-seconds.
+  it("takes the level with the least free processors, a shared parent's included", () => {
+    expect(
+      containerCpu(
+        { logicalCpus: 48, idleFraction: 0.95 },
+        {
+          cpuLimit: 4,
+          cpuLevels: [
+            { limit: 4, usageUsec: 0 },
+            { limit: 4, usageUsec: 0 },
+          ],
+        },
+        {
+          cpuLimit: 4,
+          cpuLevels: [
+            { limit: 4, usageUsec: 1_000_000 },
+            { limit: 4, usageUsec: 7_000_000 },
+          ],
+        },
+        2000,
+      ),
+    ).toEqual({ logicalCpus: 4, idleFraction: 0.125 });
+  });
+
+  it("keeps the node's idle share when no quota level has a usage counter", () => {
+    expect(
+      containerCpu(
+        { logicalCpus: 48, idleFraction: 0.6 },
+        { cpuLimit: 4, cpuLevels: [{ limit: 4 }] },
+        { cpuLimit: 4, cpuLevels: [{ limit: 4 }] },
+        2000,
+      ),
+    ).toEqual({ logicalCpus: 4, idleFraction: 0.6 });
+  });
+
+  it("leaves a node without a quota as it read", () => {
+    const node = { logicalCpus: 8, idleFraction: 0.7 };
+    expect(containerCpu(node, undefined, undefined, 2000)).toBe(node);
   });
 });

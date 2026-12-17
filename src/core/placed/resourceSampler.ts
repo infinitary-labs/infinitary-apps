@@ -10,6 +10,7 @@ import {
   type ResourceObservation,
   validResourceMemory,
 } from "@shared/resources";
+import { type CgroupLimits, limitedProcessors, readCgroupLimits } from "../cgroup/cgroupLimits";
 import { hostPlatform } from "../platform";
 import type { Repeat } from "../restClock";
 import { readStops } from "../tasks/taskStops";
@@ -40,6 +41,8 @@ export type ResourceSamplerOptions = {
   /** The host supplies memory facts; core never reaches into Electron. A Mac read is async. */
   memory?: () => ResourceMemory | null | Promise<ResourceMemory | null>;
   cpus?: () => CpuInfo[];
+  /** The container's limits, read at both ends of a sample; the app reads this process's cgroup. */
+  cgroup?: () => CgroupLimits | undefined;
   /** A pass carries when it began and ended, which the process window is measured from. */
   processes?: () => Promise<ProcessPass>;
   fseventsd?: () => Promise<FseventsdReading | undefined>;
@@ -75,6 +78,7 @@ export class ResourceSampler {
   private baseline:
     | {
         cpus: CpuInfo[];
+        cgroup: CgroupLimits | undefined;
         at: number;
         processes: ProcessPass | undefined;
       }
@@ -301,7 +305,11 @@ export class ResourceSampler {
       const firstProcesses = firstPass?.rows ?? null;
       if (firstProcesses)
         this.attribution.owners(firstProcesses, processRoots.read(), processRoots.readGroups());
+      // A test that stands in its own processors must not read the runner's cgroup.
+      const readCgroup =
+        this.options.cgroup ?? (this.options.cpus ? () => undefined : readCgroupLimits);
       const first = reuse ? previous.cpus : readCpus();
+      const firstCgroup = reuse ? previous.cgroup : readCgroup();
       const start = reuse ? previous.at : now();
       const pause = this.options.wait ?? wait;
       // Timers can wake just before their requested millisecond, more than once.
@@ -310,6 +318,7 @@ export class ResourceSampler {
       const remaining = () => RESOURCE_SAMPLE_MS - (now() - start);
       while (remaining() > 0) await pause(Math.ceil(remaining()));
       const last = readCpus();
+      const lastCgroup = readCgroup();
       const at = now();
       const sampleMs = at - start;
       if (sampleMs < RESOURCE_SAMPLE_MS || sampleMs > RESOURCE_MAX_SAMPLE_MS)
@@ -319,7 +328,7 @@ export class ResourceSampler {
       const lastPass = readProcess ? await readProcess() : undefined;
       const lastProcesses = lastPass?.rows ?? null;
       this.lastProcesses = lastProcesses;
-      this.baseline = { cpus: last, at, processes: lastPass };
+      this.baseline = { cpus: last, cgroup: lastCgroup, at, processes: lastPass };
       // Each pass's own times, never when this sample asked: a shared pass may begin later.
       const firstAt = firstPass?.beganWall ?? 0;
       const processMs = firstPass && lastPass ? lastPass.ended - firstPass.ended : 0;
@@ -378,7 +387,12 @@ export class ResourceSampler {
         ...stamp,
         status: "sampled",
         sampleMs,
-        cpu: { logicalCpus: last.length, idleFraction: idle / total },
+        cpu: containerCpu(
+          { logicalCpus: last.length, idleFraction: idle / total },
+          firstCgroup,
+          lastCgroup,
+          sampleMs,
+        ),
         memory,
         ...(disk ? { disk } : {}),
         ...(readProcess ? { processes } : {}),
@@ -388,4 +402,37 @@ export class ResourceSampler {
       return unknown("unavailable");
     }
   }
+}
+
+/**
+ * A container's processors are its quota, and its idle share is what its
+ * quotas leave unused over the window, not the node's idle share, which other
+ * containers fill. Each level that sets a quota is judged by its own usage,
+ * as a parent's quota is shared with its other groups, and the level with
+ * the least free processors rules. A level with no usage counter is left out, and with none
+ * measured the node's idle share stands.
+ */
+export function containerCpu(
+  node: { logicalCpus: number; idleFraction: number },
+  first: CgroupLimits | undefined,
+  last: CgroupLimits | undefined,
+  sampleMs: number,
+): { logicalCpus: number; idleFraction: number } {
+  const logicalCpus = limitedProcessors(node.logicalCpus, last);
+  const levels = last?.cpuLevels;
+  if (!levels || logicalCpus >= node.logicalCpus) return node;
+  const before = first?.cpuLevels;
+  if (!before || before.length !== levels.length || sampleMs <= 0)
+    return { logicalCpus, idleFraction: node.idleFraction };
+  let free = logicalCpus;
+  let measured = false;
+  levels.forEach((level, index) => {
+    const start = before[index]?.usageUsec;
+    if (start === undefined || level.usageUsec === undefined || level.usageUsec < start) return;
+    measured = true;
+    free = Math.min(free, level.limit - (level.usageUsec - start) / (sampleMs * 1000));
+  });
+  // With no level measured, the node's idle share is the only reading; calling the container idle would over-assign it.
+  if (!measured) return { logicalCpus, idleFraction: node.idleFraction };
+  return { logicalCpus, idleFraction: Math.min(1, Math.max(0, free / logicalCpus)) };
 }

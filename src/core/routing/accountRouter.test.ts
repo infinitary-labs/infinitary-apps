@@ -168,7 +168,12 @@ describe("AccountSelector", () => {
             { id: "model:gemini:5h", label: "session (Gemini)", percentRemaining: 10, ...fiveHour },
             { id: "model:gemini:7d", label: "weekly (Gemini)", percentRemaining: 90, ...week },
             { id: "model:claude+gpt:5h", label: "session (Claude, GPT)", percentRemaining: 100 },
-            { id: "model:claude+gpt:7d", label: "weekly (Claude, GPT)", percentRemaining: 80, ...week },
+            {
+              id: "model:claude+gpt:7d",
+              label: "weekly (Claude, GPT)",
+              percentRemaining: 80,
+              ...week,
+            },
           ],
         },
         {
@@ -182,7 +187,12 @@ describe("AccountSelector", () => {
             { id: "model:gemini:5h", label: "session (Gemini)", percentRemaining: 70, ...fiveHour },
             { id: "model:gemini:7d", label: "weekly (Gemini)", percentRemaining: 50, ...week },
             { id: "model:claude+gpt:5h", label: "session (Claude, GPT)", percentRemaining: 100 },
-            { id: "model:claude+gpt:7d", label: "weekly (Claude, GPT)", percentRemaining: 30, ...week },
+            {
+              id: "model:claude+gpt:7d",
+              label: "weekly (Claude, GPT)",
+              percentRemaining: 30,
+              ...week,
+            },
           ],
         },
       ],

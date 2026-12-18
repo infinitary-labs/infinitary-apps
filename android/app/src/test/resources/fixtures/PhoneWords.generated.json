@@ -4891,6 +4891,7 @@
   {"said":{"m":"riskUndoHigh"},"words":"hard: data rewritten, released or sent outside"},
   {"said":{"m":"riskUndoLow"},"words":"revert and done"},
   {"said":{"m":"riskUndoMedium"},"words":"needs a step: saved data or settings moved"},
+  {"said":{"m":"runSettingsPort","a":{"max":"‹max›","min":"‹min›"}},"words":"\"port\" must be a whole number from ‹min› to ‹max›, such as 47633"},
   {"said":{"m":"secretsAllowAlways"},"words":"Always allow"},
   {"said":{"m":"secretsAllowEachTask"},"words":"Allow for each task"},
   {"said":{"m":"secretsAllowOnce"},"words":"Only this time"},

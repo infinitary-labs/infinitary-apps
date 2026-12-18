@@ -5862,6 +5862,7 @@ riskUndo
 riskUndoHigh		
 riskUndoLow		
 riskUndoMedium		
+runSettingsPort	max,min	
 secretsAllowAlways		
 secretsAllowEachTask		
 secretsAllowOnce		

@@ -6550,6 +6550,7 @@
     <string name="riskUndoHigh">hard: data rewritten, released or sent outside</string>
     <string name="riskUndoLow">revert and done</string>
     <string name="riskUndoMedium">needs a step: saved data or settings moved</string>
+    <string name="runSettingsPort">\"port\" must be a whole number from %2$s to %1$s, such as 47633</string>
     <string name="secretsAllowAlways">Always allow</string>
     <string name="secretsAllowEachTask">Allow for each task</string>
     <string name="secretsAllowOnce">Only this time</string>

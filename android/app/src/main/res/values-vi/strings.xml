@@ -6322,6 +6322,7 @@
     <string name="riskUndoHigh">khó: dữ liệu đã ghi đè, phát hành hoặc gửi ra ngoài</string>
     <string name="riskUndoLow">hoàn nguyên là xong</string>
     <string name="riskUndoMedium">cần thêm bước: dữ liệu đã lưu hoặc cài đặt đã di chuyển</string>
+    <string name="runSettingsPort">\"port\" phải là một số nguyên từ %2$s đến %1$s, chẳng hạn 47633</string>
     <string name="secretsAllowAlways">Luôn cho phép</string>
     <string name="secretsAllowEachTask">Cho phép trong từng tác vụ</string>
     <string name="secretsAllowOnce">Chỉ lần này</string>

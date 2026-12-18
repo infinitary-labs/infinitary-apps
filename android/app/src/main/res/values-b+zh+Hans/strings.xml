@@ -6322,6 +6322,7 @@
     <string name="riskUndoHigh">困难：数据被改写、已发布或已发送到外部</string>
     <string name="riskUndoLow">还原即可</string>
     <string name="riskUndoMedium">需要一步操作：已保存的数据或设置被移动</string>
+    <string name="runSettingsPort">\"port\" 必须是 %2$s 到 %1$s 之间的整数，例如 47633</string>
     <string name="secretsAllowAlways">始终允许</string>
     <string name="secretsAllowEachTask">在各自任务中允许</string>
     <string name="secretsAllowOnce">仅此一次</string>

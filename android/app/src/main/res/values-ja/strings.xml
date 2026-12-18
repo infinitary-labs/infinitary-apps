@@ -6322,6 +6322,7 @@
     <string name="riskUndoHigh">難しい：データの書き換え、リリース、外部への送信</string>
     <string name="riskUndoLow">元に戻すだけ</string>
     <string name="riskUndoMedium">手順が必要：保存データや設定の移行</string>
+    <string name="runSettingsPort">\"port\" は %2$s から %1$s までの整数にしてください（例: 47633）</string>
     <string name="secretsAllowAlways">常に許可</string>
     <string name="secretsAllowEachTask">各タスクで許可</string>
     <string name="secretsAllowOnce">今回のみ</string>

@@ -5635,6 +5635,7 @@
 "riskUndoHigh" = "difficile : données réécrites, publiées ou envoyées à l’extérieur";
 "riskUndoLow" = "un retour en arrière suffit";
 "riskUndoMedium" = "demande une étape : données ou réglages enregistrés déplacés";
+"runSettingsPort" = "\"port\" doit être un nombre entier de %2$@ à %1$@, par exemple 47633";
 "secretsAllowAlways" = "Toujours autoriser";
 "secretsAllowEachTask" = "Autoriser pour chaque tâche";
 "secretsAllowOnce" = "Seulement cette fois";

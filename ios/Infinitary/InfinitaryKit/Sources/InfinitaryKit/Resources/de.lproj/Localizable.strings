@@ -5635,6 +5635,7 @@
 "riskUndoHigh" = "schwer: Daten überschrieben, veröffentlicht oder nach außen gesendet";
 "riskUndoLow" = "zurücksetzen, fertig";
 "riskUndoMedium" = "braucht einen Schritt: gespeicherte Daten oder Einstellungen verschoben";
+"runSettingsPort" = "\"port\" muss eine ganze Zahl von %2$@ bis %1$@ sein, etwa 47633";
 "secretsAllowAlways" = "Immer erlauben";
 "secretsAllowEachTask" = "Für jede Aufgabe erlauben";
 "secretsAllowOnce" = "Nur dieses Mal";

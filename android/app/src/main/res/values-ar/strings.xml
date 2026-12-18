@@ -7462,6 +7462,7 @@
     <string name="riskUndoHigh">صعب: أُعيدت كتابة بيانات، أو أُصدرت، أو أُرسلت إلى الخارج</string>
     <string name="riskUndoLow">يُلغى التغيير وينتهي الأمر</string>
     <string name="riskUndoMedium">يحتاج خطوة: نُقلت بيانات أو إعدادات محفوظة</string>
+    <string name="runSettingsPort">يجب أن يكون \"port\" عددًا صحيحًا من %2$s إلى %1$s، مثل 47633</string>
     <string name="secretsAllowAlways">السماح دائمًا</string>
     <string name="secretsAllowEachTask">السماح لكل مهمة</string>
     <string name="secretsAllowOnce">هذه المرة فقط</string>

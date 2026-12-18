@@ -5635,6 +5635,7 @@
 "riskUndoHigh" = "難しい：データの書き換え、リリース、外部への送信";
 "riskUndoLow" = "元に戻すだけ";
 "riskUndoMedium" = "手順が必要：保存データや設定の移行";
+"runSettingsPort" = "\"port\" は %2$@ から %1$@ までの整数にしてください（例: 47633）";
 "secretsAllowAlways" = "常に許可";
 "secretsAllowEachTask" = "各タスクで許可";
 "secretsAllowOnce" = "今回のみ";

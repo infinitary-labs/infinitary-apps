@@ -6550,6 +6550,7 @@
     <string name="riskUndoHigh">schwer: Daten überschrieben, veröffentlicht oder nach außen gesendet</string>
     <string name="riskUndoLow">zurücksetzen, fertig</string>
     <string name="riskUndoMedium">braucht einen Schritt: gespeicherte Daten oder Einstellungen verschoben</string>
+    <string name="runSettingsPort">\"port\" muss eine ganze Zahl von %2$s bis %1$s sein, etwa 47633</string>
     <string name="secretsAllowAlways">Immer erlauben</string>
     <string name="secretsAllowEachTask">Für jede Aufgabe erlauben</string>
     <string name="secretsAllowOnce">Nur dieses Mal</string>

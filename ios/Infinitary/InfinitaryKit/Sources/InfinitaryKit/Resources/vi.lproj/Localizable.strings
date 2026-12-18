@@ -5635,6 +5635,7 @@
 "riskUndoHigh" = "khó: dữ liệu đã ghi đè, phát hành hoặc gửi ra ngoài";
 "riskUndoLow" = "hoàn nguyên là xong";
 "riskUndoMedium" = "cần thêm bước: dữ liệu đã lưu hoặc cài đặt đã di chuyển";
+"runSettingsPort" = "\"port\" phải là một số nguyên từ %2$@ đến %1$@, chẳng hạn 47633";
 "secretsAllowAlways" = "Luôn cho phép";
 "secretsAllowEachTask" = "Cho phép trong từng tác vụ";
 "secretsAllowOnce" = "Chỉ lần này";

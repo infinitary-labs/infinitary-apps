@@ -108,16 +108,21 @@ export class IntegrationYeses {
   ) {}
 
   /** The action's rule mark now; empty until its rule or switch first changes. */
-  ruleMark(ref: string, spec: IntegrationActionSpec): string {
-    return this.store.ruleMarks()[ref]?.[spec.name] ?? "";
+  ruleMark(
+    ref: string,
+    spec: IntegrationActionSpec,
+    marks: Record<string, Record<string, string>> = this.store.ruleMarks(),
+  ): string {
+    return marks[ref]?.[spec.name] ?? "";
   }
 
   private live(
     ref: string,
     spec: IntegrationActionSpec,
     kept: { signature: string; mark: string },
+    marks?: Record<string, Record<string, string>>,
   ) {
-    return signatureHolds(spec, kept.signature) && kept.mark === this.ruleMark(ref, spec);
+    return signatureHolds(spec, kept.signature) && kept.mark === this.ruleMark(ref, spec, marks);
   }
 
   /**
@@ -193,12 +198,13 @@ export class IntegrationYeses {
    */
   taskAllows(taskId: string, ref: string, spec: IntegrationActionSpec, input: unknown): boolean {
     const scope = scopeOf(spec, input);
+    const readMarks = this.cachedRuleMarks();
     return (this.asks?.allowances?.(taskId) ?? []).some(
       (allowance) =>
         allowance.connection === ref &&
         allowance.action === spec.name &&
         allowance.scope === scope.key &&
-        this.live(ref, spec, allowance),
+        this.live(ref, spec, allowance, readMarks()),
     );
   }
 
@@ -207,11 +213,12 @@ export class IntegrationYeses {
    * whatever their scope: the job a decision model reads (INF-7339 piece 6).
    */
   taskYeses(taskId: string, ref: string, spec: IntegrationActionSpec): IntegrationAllowance[] {
+    const readMarks = this.cachedRuleMarks();
     return (this.asks?.allowances?.(taskId) ?? []).filter(
       (allowance) =>
         allowance.connection === ref &&
         allowance.action === spec.name &&
-        this.live(ref, spec, allowance),
+        this.live(ref, spec, allowance, readMarks()),
     );
   }
 
@@ -223,9 +230,18 @@ export class IntegrationYeses {
   placeAllows(ref: string, spec: IntegrationActionSpec, input: unknown): boolean {
     const scope = scopeOf(spec, input);
     if (lastingYes(spec, scope) !== "place") return false;
+    const readMarks = this.cachedRuleMarks();
     return (this.store.places()[ref]?.[spec.name] ?? []).some(
-      (grant) => grant.scope === scope.key && this.live(ref, spec, grant),
+      (grant) => grant.scope === scope.key && this.live(ref, spec, grant, readMarks()),
     );
+  }
+
+  private cachedRuleMarks(): () => Record<string, Record<string, string>> {
+    let marks: Record<string, Record<string, string>> | undefined;
+    return () => {
+      if (!marks) marks = this.store.ruleMarks();
+      return marks;
+    };
   }
 
   /**
@@ -332,15 +348,21 @@ export class IntegrationYeses {
    */
   prune(rows: readonly YesRow[], away: readonly string[] = []): void {
     const all = this.store.places();
+    if (Object.keys(all).length === 0) return;
     const valid: Record<string, Record<string, IntegrationPlaceGrant[]>> = {};
     for (const ref of away) if (all[ref]) valid[ref] = all[ref];
-    for (const row of rows)
+    let marks: Record<string, Record<string, string>> | undefined;
+    for (const row of rows) {
+      const saved = all[row.ref];
+      if (!saved) continue;
       for (const spec of row.actions) {
-        const kept = (all[row.ref]?.[spec.name] ?? []).filter((grant) =>
-          this.live(row.ref, spec, grant),
-        );
+        const grants = saved[spec.name];
+        if (!grants?.length) continue;
+        marks ??= this.store.ruleMarks();
+        const kept = grants.filter((grant) => this.live(row.ref, spec, grant, marks));
         if (kept.length) valid[row.ref] = { ...(valid[row.ref] ?? {}), [spec.name]: kept };
       }
+    }
     this.store.pruneGrants(all, valid, () => this.store.writePlaces(valid));
   }
 
@@ -350,10 +372,14 @@ export class IntegrationYeses {
    */
   view(rows: readonly YesRow[], open: readonly OpenTaskAllowances[]): IntegrationPlacesView {
     const all = this.store.places();
+    const readMarks = this.cachedRuleMarks();
     const places = rows.flatMap((row) =>
-      row.actions.flatMap((spec) =>
-        (all[row.ref]?.[spec.name] ?? [])
-          .filter((grant) => this.live(row.ref, spec, grant))
+      row.actions.flatMap((spec) => {
+        const grants = all[row.ref]?.[spec.name];
+        if (!grants?.length) return [];
+        const currentMarks = readMarks();
+        return grants
+          .filter((grant) => this.live(row.ref, spec, grant, currentMarks))
           .map((grant) => ({
             integration: row.id,
             action: spec.name,
@@ -362,14 +388,14 @@ export class IntegrationYeses {
             ...(grant.forge ? { forge: grant.forge } : {}),
             at: grant.at,
           }))
-          .filter((place) => placeViewSchema.safeParse(place).success),
-      ),
+          .filter((place) => placeViewSchema.safeParse(place).success);
+      }),
     );
     const tasks = open.flatMap((task) => {
       const yeses = task.allowances.flatMap((allowance) => {
         const row = rows.find((entry) => entry.ref === allowance.connection);
         const spec = row?.actions.find((entry) => entry.name === allowance.action);
-        if (!row || !spec || !this.live(row.ref, spec, allowance)) return [];
+        if (!row || !spec || !this.live(row.ref, spec, allowance, readMarks())) return [];
         // A task yes over a long recipient list is left off the list rather than break it.
         const yes = taskYesViewSchema.safeParse({
           integration: row.id,

@@ -95,6 +95,7 @@ import {
 } from "./readerReach";
 import { fenceLook, freshFence, keptLabelOf } from "./rowFence";
 import { grantRule, pressGroup } from "./rulePresses";
+import type { RuleReads } from "./ruleReads";
 import { writeRules } from "./ruleWrites";
 import { type PlacedCall, placedLine, screenCall, stillHeld } from "./screenCall";
 import {
@@ -132,7 +133,7 @@ function yesRow(row: Row): YesRow {
 }
 
 /** A placed call (`IntegrationsService.insideJob`) with its connection and action as checked again. */
-type Placed = PlacedCall & { row: Row; view: IntegrationView; spec: IntegrationActionSpec };
+type Placed = PlacedCall & { row: Row; view: { name: string }; spec: IntegrationActionSpec };
 
 /** What a crewmate hears of an integration ask the captain answered Not now. */
 // i18n-exempt: words served to the crew, which stay English
@@ -168,7 +169,7 @@ export class IntegrationsService {
     this.grants = new PanelGrants(options.store, {
       find: (name, rows, pinning) => this.find(name, rows, pinning),
       nameKey: (name) => this.names.nameKey(name),
-      nameOf: (row) => this.viewOf(row).name,
+      nameOf: (row) => this.names.rowName(row),
     });
   }
 
@@ -185,9 +186,10 @@ export class IntegrationsService {
 
   view(): IntegrationsView {
     const rows = this.rows();
+    const [reads, policy] = [this.options.store.ruleReads(), this.mcpPolicy()];
     const connected = new Set(rows.map((row) => row.binding.kind));
     return {
-      integrations: rows.map((row) => this.viewOf(row)),
+      integrations: rows.map((row) => this.viewOf(row, reads, policy)),
       addable: this.options.bindings
         .filter((binding) => !binding.one || !connected.has(binding.kind))
         .map((binding) => ({
@@ -214,26 +216,29 @@ export class IntegrationsService {
   rosterLine(): string | undefined {
     const rows = this.rows();
     if (rows.length === 0) return undefined;
-    const views = rows.map((row) => this.viewOf(row));
+    let anyUseOn = false;
     const line = rows
-      .map((row, index) => {
-        const view = views[index] as IntegrationView;
+      .map((row) => {
+        const name = this.names.rowName(row);
+        const useOn = this.useOn.view(row);
+        const limited = Boolean(useOn.useOn || useOn.useOnUnread);
+        if (limited) anyUseOn = true;
         const facts = [
-          view.account ? `signed in as ${view.account}` : undefined,
+          row.connection.account ? `signed in as ${row.connection.account}` : undefined,
           row.shared ? `connection ${row.ref}` : undefined,
           // i18n-exempt: words served to the first mate, which stay English
-          view.useOn || view.useOnUnread ? "limited by Use on" : undefined,
-          view.paused ? "paused" : undefined,
-          heldFacts(view).heldWhy,
-          view.renamed ? integrationRenameWords(view.renamed) : undefined,
-          view.health === "needs_reauth" ? "needs a sign-in again" : undefined,
+          limited ? "limited by Use on" : undefined,
+          row.settings.paused === true ? "paused" : undefined,
+          heldFacts(row.connection).heldWhy,
+          row.settings.renamed ? integrationRenameWords(row.settings.renamed) : undefined,
+          row.connection.health === "needs_reauth" ? "needs a sign-in again" : undefined,
         ].filter(Boolean);
-        return facts.length > 0 ? `${view.name} (${facts.join(", ")})` : view.name;
+        return facts.length > 0 ? `${name} (${facts.join(", ")})` : name;
       })
       .join("; ");
     const notes = [
       rows.some((row) => row.shared) ? SEVERAL_WORDS : undefined,
-      views.some((view) => view.useOn || view.useOnUnread) ? USE_ON_ROSTER_WORDS : undefined,
+      anyUseOn ? USE_ON_ROSTER_WORDS : undefined,
     ].filter(Boolean);
     return notes.length > 0 ? `${line}. ${notes.join(" ")}` : line;
   }
@@ -244,10 +249,10 @@ export class IntegrationsService {
    * rows out of the one read, since each read of the rows tidies the rule files.
    */
   roster(keep: (row: Row) => boolean = () => true): Record<string, unknown>[] {
+    const rows = this.rows().filter(keep);
+    const [reads, policy] = [this.options.store.ruleReads(), this.mcpPolicy()];
     return [
-      ...this.rows()
-        .filter(keep)
-        .map((row) => this.rosterEntry(row)),
+      ...rows.map((row) => this.rosterEntry(row, reads, policy)),
       ...APP_EVENTS.map((source) => ({
         name: source.name,
         id: source.id,
@@ -257,22 +262,26 @@ export class IntegrationsService {
     ];
   }
 
-  private rosterEntry(row: Row): Record<string, unknown> {
-    const [reads, policy] = [this.options.store.ruleReads(), this.mcpPolicy()];
-    const view = this.viewOf(row, reads);
+  private rosterEntry(
+    row: Row,
+    reads: RuleReads = this.options.store.ruleReads(),
+    policy: McpPolicy = this.mcpPolicy(),
+  ): Record<string, unknown> {
+    const asker = row.binding.asksItself?.name;
+    const useOn = this.useOn.view(row);
     return {
-      name: view.name,
-      id: view.id,
+      name: this.names.rowName(row),
+      id: row.connection.id,
       connection: row.ref,
-      kind: view.kind,
-      ...(view.renamed ? { renamed: view.renamed } : {}),
-      ...(view.account ? { account: view.account } : {}),
+      kind: row.binding.kind,
+      ...(row.settings.renamed ? { renamed: row.settings.renamed } : {}),
+      ...(row.connection.account ? { account: row.connection.account } : {}),
       ...(row.shared ? { several: SEVERAL_WORDS } : {}),
-      ...(view.useOn || view.useOnUnread ? { useOn: USE_ON_ROSTER_WORDS } : {}),
-      ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
-      health: view.health,
-      ...(view.paused ? { paused: true } : {}),
-      ...heldFacts(view),
+      ...(useOn.useOn || useOn.useOnUnread ? { useOn: USE_ON_ROSTER_WORDS } : {}),
+      ...(asker ? { asks: placeAsksWords(asker) } : {}),
+      health: row.connection.health,
+      ...(row.settings.paused === true ? { paused: true } : {}),
+      ...heldFacts(row.connection),
       actions: row.connection.actions.map((spec) => ({
         ...listedAction(
           spec,
@@ -280,7 +289,9 @@ export class IntegrationsService {
         ),
         ...(mcpToolDenied(policy, row.connection, spec) ? { denied: DENIED_TOOL_WORDS } : {}),
       })),
-      ...(view.events ? { events: view.events.map((event) => event.name) } : {}),
+      ...(row.connection.events?.length
+        ? { events: row.connection.events.map((event) => event.name) }
+        : {}),
     };
   }
 
@@ -304,19 +315,19 @@ export class IntegrationsService {
     const outside = caller && this.useOn.refused(caller, row);
     if (outside) return outside;
     const [reads, policy] = [this.options.store.ruleReads(), this.mcpPolicy()];
-    const view = this.viewOf(row, reads);
+    const asker = row.binding.asksItself?.name;
     return {
-      integration: view.name,
-      id: view.id,
+      integration: this.names.rowName(row),
+      id: row.connection.id,
       connection: row.ref,
-      kind: view.kind,
-      ...(view.renamed ? { renamed: view.renamed } : {}),
-      ...(view.account ? { account: view.account } : {}),
+      kind: row.binding.kind,
+      ...(row.settings.renamed ? { renamed: row.settings.renamed } : {}),
+      ...(row.connection.account ? { account: row.connection.account } : {}),
       ...(row.shared ? { several: SEVERAL_WORDS } : {}),
-      health: view.health,
-      ...(view.paused ? { paused: true } : {}),
-      ...heldFacts(view),
-      ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
+      health: row.connection.health,
+      ...(row.settings.paused === true ? { paused: true } : {}),
+      ...heldFacts(row.connection),
+      ...(asker ? { asks: placeAsksWords(asker) } : {}),
       ...(row.connection.about ? { about: row.connection.about } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);
@@ -331,7 +342,7 @@ export class IntegrationsService {
       }),
       ...(row.connection.events?.length
         ? {
-            events: row.connection.events.map((spec) => eventShown(view.id, spec)),
+            events: row.connection.events.map((spec) => eventShown(row.connection.id, spec)),
           }
         : {}),
     };
@@ -506,7 +517,10 @@ export class IntegrationsService {
     const spec =
       "connection" in row ? row.connection.actions.find((at) => at.name === "write") : undefined;
     const caller: IntegrationCaller = { kind: "task", taskId };
-    const at = spec && "connection" in row ? { row, view: this.viewOf(row), spec } : undefined;
+    const at =
+      spec && "connection" in row
+        ? { row, view: { name: this.names.rowName(row) }, spec }
+        : undefined;
     if (at) this.options.audit?.(caller, callAudit(caller, at, input, "words", outcome));
   }
 
@@ -538,7 +552,7 @@ export class IntegrationsService {
     const placed = await screenCall(host, taskId, row.ref, name, spec, input, reason);
     const now = sameAction(this.rows(), { row, spec }, input);
     if (!placed || !now) return undefined;
-    const view = this.viewOf(now.row);
+    const view = { name: this.names.rowName(now.row) };
     const caller: IntegrationCaller = { kind: "task", taskId };
     const barred = this.consent.isReader(caller) || this.fileRefusal(caller, view.name, now.spec);
     return !barred && stillHeld(host, taskId, now.row.ref, now.spec, placed.yes)
@@ -570,7 +584,7 @@ export class IntegrationsService {
     action: string,
     input: unknown,
   ): Promise<
-    | { row: Row; view: IntegrationView; spec: IntegrationActionSpec; parsed: unknown }
+    | { row: Row; view: { name: string }; spec: IntegrationActionSpec; parsed: unknown }
     | IntegrationAnswer
   > {
     const rows = this.rows();
@@ -590,60 +604,61 @@ export class IntegrationsService {
     if (outside) return outside;
     if (row.settings.paused)
       return {
-        text: `${this.viewOf(row).name} is paused. The captain resumes it in Settings → Integrations.`,
+        text: `${this.names.rowName(row)} is paused. The captain resumes it in Settings → Integrations.`,
         refused: "refused",
       };
     // Before the kind prepares it, so a server this caller's policy blocks is never started for it.
-    const blocked = mcpRefusal(this.mcpPolicy(caller), row.connection, this.names.rowName(row));
+    let policy = this.mcpPolicy(caller);
+    const blocked = mcpRefusal(policy, row.connection, this.names.rowName(row));
     if (blocked) return { text: blocked, refused: "refused" };
     const ref = row.ref;
-    try {
-      await row.binding.prepare?.(row.connection.id);
-    } catch (error) {
-      const text = this.redact(String(error));
-      this.panelRead(caller, row, this.names.rowName(row), action, text);
-      return { text, refused: "refused" };
+    if (row.binding.prepare) {
+      try {
+        await row.binding.prepare(row.connection.id);
+      } catch (error) {
+        const text = this.redact(String(error));
+        this.panelRead(caller, row, this.names.rowName(row), action, text);
+        return { text, refused: "refused" };
+      }
+      row = this.find(name, undefined, false, caller);
+      policy = this.mcpPolicy(caller);
+    } else if (caller.kind === "panel") {
+      row = this.find(name, rows, false, caller);
     }
-    row = this.find(name, undefined, false, caller);
     if (!("connection" in row)) return row;
     if (row.ref !== ref) return { text: m.integrationsMcpEditChanged(), refused: "refused" };
     const limited = this.useOn.refused(caller, row);
     if (limited) return limited;
-    const view = this.viewOf(row);
-    if (view.paused)
+    const rowName = this.names.rowName(row);
+    if (row.settings.paused)
       return {
-        text: `${view.name} is paused. The captain resumes it in Settings → Integrations.`,
+        text: `${rowName} is paused. The captain resumes it in Settings → Integrations.`,
         refused: "refused",
       };
     const spec = row.connection.actions.find((entry) => entry.name === action);
     if (!spec)
       return {
-        text: `${view.name} has no action "${action}". Its actions: ${row.connection.actions.map((entry) => entry.name).join(", ")}.`,
+        text: `${rowName} has no action "${action}". Its actions: ${row.connection.actions.map((entry) => entry.name).join(", ")}.`,
         refused: "invalid",
       };
     if (row.settings.off?.includes(spec.name))
       return {
-        text: `${view.name}'s action ${spec.name} is off. The captain turns it on in Settings → Integrations.`,
+        text: `${rowName}'s action ${spec.name} is off. The captain turns it on in Settings → Integrations.`,
         refused: "refused",
       };
     if (spec.unavailable) return { text: spec.unavailable, refused: "refused" };
-    const denied = mcpRefusal(
-      this.mcpPolicy(caller),
-      row.connection,
-      this.names.rowName(row),
-      spec,
-    );
+    const denied = mcpRefusal(policy, row.connection, rowName, spec);
     if (denied) return { text: denied, refused: "refused" };
     const inputValue = input ?? {};
     const parsed = spec.input.safeParse(inputValue);
     if (!parsed.success)
       return {
-        text: `That input does not fit ${view.name}'s ${spec.name}: ${zodRefusal(parsed.error, { input: inputValue, root: "input" })}`,
+        text: `That input does not fit ${rowName}'s ${spec.name}: ${zodRefusal(parsed.error, { input: inputValue, root: "input" })}`,
         refused: "invalid",
       };
-    const noFile = this.fileRefusal(caller, view.name, spec);
+    const noFile = this.fileRefusal(caller, rowName, spec);
     if (noFile) return { text: noFile, refused: "refused" };
-    return { row, view, spec, parsed: parsed.data };
+    return { row, view: { name: rowName }, spec, parsed: parsed.data };
   }
 
   /**
@@ -785,9 +800,9 @@ export class IntegrationsService {
         kind: "refused",
         why: `${ask.place} was removed or replaced since it was asked; ask again`,
       });
-    const view = this.viewOf(row);
+    const view = { name: this.names.rowName(row) };
     const spec = row.connection.actions.find((entry) => entry.name === ask.action);
-    if (view.paused) return done({ kind: "refused", why: `${view.name} is paused` });
+    if (row.settings.paused) return done({ kind: "refused", why: `${view.name} is paused` });
     if (!spec || row.settings.off?.includes(spec.name))
       return done({ kind: "refused", why: `${view.name}'s action ${ask.action} is off` });
     const signature = ask.ahead?.signature ?? ask.signature;
@@ -885,7 +900,7 @@ export class IntegrationsService {
    */
   setSecret(id: string, slot: string, _value: string | null): IntegrationsView {
     const row = this.byId(id);
-    throw new IntegrationRefusal(`${this.viewOf(row).name} has no key named ${slot}.`);
+    throw new IntegrationRefusal(`${this.names.rowName(row)} has no key named ${slot}.`);
   }
 
   /** Text with every key a kind holds in memory replaced, for whatever leaves the service. */
@@ -1069,7 +1084,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const row = this.byId(id);
     if (allowed) checkGrant(row, expected);
     const spec = row.connection.actions.find((entry) => entry.name === action);
-    if (!spec) throw new IntegrationRefusal(`${this.viewOf(row).name} has no action ${action}.`);
+    if (!spec) throw new IntegrationRefusal(`${this.names.rowName(row)} has no action ${action}.`);
     // Kept before the grant goes, so no reading between them finds the place asking.
     if (!allowed) chooseAsks(this.options.store, row, spec, true);
     const view = this.grant(row, spec, allowed);
@@ -1125,7 +1140,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       find: (name, caller) => this.find(name, undefined, false, caller),
       useOn: this.useOn,
       consent: this.consent,
-      rosterEntry: (row) => this.rosterEntry(row),
+      rosterEntry: (row) => this.rosterEntry(row, this.options.store.ruleReads(), this.mcpPolicy()),
       listedAction,
       show: (name) => this.show(name),
       call: (caller, name, action, input, reason) => this.call(caller, name, action, input, reason),
@@ -1194,9 +1209,10 @@ Do not repeat this call; read ${name} to check what happened first.`
    */
   async signInAgain(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
+    const rowName = this.names.rowName(row);
     if (!row.binding.signInAgain || !row.connection.signIn)
-      throw new IntegrationRefusal(m.integrationsSignInNoneAgain({ name: this.viewOf(row).name }));
-    const waiting = this.browserSignIn.start(this.viewOf(row).name);
+      throw new IntegrationRefusal(m.integrationsSignInNoneAgain({ name: rowName }));
+    const waiting = this.browserSignIn.start(rowName);
     try {
       await row.binding.signInAgain(row.connection.id, waiting.handle);
     } catch (error) {
@@ -1249,12 +1265,12 @@ Do not repeat this call; read ${name} to check what happened first.`
     // browser opens and before any key is kept.
     const kindName = INTEGRATION_KIND_NAMES[kind];
     const own = signInRow(this.rows(), kind, target);
-    const name = own ? this.viewOf(own).name : kindName;
+    const name = own ? this.names.rowName(own) : kindName;
     const holder = this.names.holder(name, { kind });
     if (holder && "row" in holder) {
       const held = INTEGRATION_KIND_NAMES[holder.row.binding.kind];
       throw new IntegrationRefusal(
-        `The ${held} named ${this.viewOf(holder.row).name} already uses that name, so ${kindName} cannot be added beside it. Remove that ${held} in Settings → Integrations, or ask your first mate to rename it, then sign in to ${kindName} again.`,
+        `The ${held} named ${this.names.rowName(holder.row)} already uses that name, so ${kindName} cannot be added beside it. Remove that ${held} in Settings → Integrations, or ask your first mate to rename it, then sign in to ${kindName} again.`,
       );
     }
     if (holder)
@@ -1331,24 +1347,22 @@ Do not repeat this call; read ${name} to check what happened first.`
   ): Promise<IntegrationLook> {
     if (!(await this.keysReady())) throw new IntegrationRefusal(KEYS_NOT_READY_WORDS);
     const row = this.byId(id, rows);
-    const view = this.viewOf(row);
+    const name = this.names.rowName(row);
     if (connection !== undefined && connection !== row.ref)
-      throw new IntegrationRefusal(
-        `${view.name} was removed or replaced since the rule was saved.`,
-      );
+      throw new IntegrationRefusal(`${name} was removed or replaced since the rule was saved.`);
     const outside = this.useOn.refused(
       reader,
       row,
       reader.kind === "firstmate" ? project : undefined,
     );
     if (outside) throw new IntegrationRefusal(outside.text);
-    if (view.paused) throw new IntegrationRefusal(`${view.name} is paused.`);
+    if (row.settings.paused) throw new IntegrationRefusal(`${name} is paused.`);
     const names = (row.connection.events ?? []).map((spec) => spec.name);
     if (!row.binding.look || !names.includes(event))
       throw new IntegrationRefusal(
         names.length > 0
-          ? `${view.name} has no event "${event}". Its events: ${names.join(", ")}.`
-          : `${view.name} tells of nothing.`,
+          ? `${name} has no event "${event}". Its events: ${names.join(", ")}.`
+          : `${name} tells of nothing.`,
       );
     const fields = row.connection.events?.find((spec) => spec.name === event)?.filters ?? [];
     if (Object.keys(filter ?? {}).some((key) => !fields.some((field) => field.name === key)))
@@ -1443,7 +1457,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       const unknown = Object.keys(patch.actions).filter((name) => !known.has(name));
       if (unknown.length > 0)
         throw new IntegrationRefusal(
-          `${this.viewOf(row).name} has no action ${unknown.join(", ")}. Its actions: ${[...known].join(", ")}.`,
+          `${this.names.rowName(row)} has no action ${unknown.join(", ")}. Its actions: ${[...known].join(", ")}.`,
         );
       const off = new Set(next.off ?? []);
       for (const [name, on] of Object.entries(patch.actions)) {
@@ -1542,7 +1556,11 @@ Do not repeat this call; read ${name} to check what happened first.`
     return rows;
   }
 
-  private viewOf(row: Row, reads = this.options.store.ruleReads()): IntegrationView {
+  private viewOf(
+    row: Row,
+    reads: RuleReads = this.options.store.ruleReads(),
+    policy: McpPolicy = this.mcpPolicy(),
+  ): IntegrationView {
     return {
       id: row.connection.id,
       kind: row.binding.kind,
@@ -1578,9 +1596,7 @@ Do not repeat this call; read ${name} to check what happened first.`
           enabled,
           rule: integrationRule(this.allowed(row, spec, reads), enabled),
           ...(kept ? { placeKept: { asker: kept.asker, label: kept.label, at: kept.at } } : {}),
-          ...(mcpToolDenied(this.mcpPolicy(), row.connection, spec)
-            ? { blocked: true as const }
-            : {}),
+          ...(mcpToolDenied(policy, row.connection, spec) ? { blocked: true as const } : {}),
         };
       }),
       ...(row.connection.events?.length ? { events: row.connection.events.map(eventView) } : {}),
@@ -1626,7 +1642,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     // With none in reach, the caller's own Use on check refuses the first.
     if (more.length === 0 || meant.length === 0) return only;
     return {
-      text: `"${wanted}" could mean ${meant.map((row) => `${this.viewOf(row).name} (connection ${row.ref})`).join(" or ")}. Use one's connection.`,
+      text: `"${wanted}" could mean ${meant.map((row) => `${this.names.rowName(row)} (connection ${row.ref})`).join(" or ")}. Use one's connection.`,
       refused: "invalid",
     };
   }

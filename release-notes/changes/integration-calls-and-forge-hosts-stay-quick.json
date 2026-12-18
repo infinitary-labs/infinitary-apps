@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "integration-calls-and-forge-hosts-stay-quick",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Integration calls and views no longer stall the app",
+      "body": "Calling an integration from a panel, crewmate or the first mate, or opening Settings → Integrations, no longer pauses the app when you have many projects, connected GitLab, GitHub Enterprise or Bitbucket hosts, large MCP servers or saved Always allow here places.",
+      "noPicture": "Nothing on screen changes; what changes is that integration calls and views no longer pause the app, which a still picture cannot show.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } 
 import { join } from "node:path";
 import type { KnownForgeHost } from "@shared/forge";
 import type { ForgesView } from "@shared/forges";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type GitHubCli, type GitHubCliToken, readGitHubCliToken } from "./githubCli";
 import {
@@ -1586,5 +1586,73 @@ describe("a sign-in through GitHub CLI", () => {
           "GitHub CLI is older than 2.40, the first version that can sign in with one of several accounts. Update GitHub CLI, then try again.",
       });
     });
+  });
+});
+
+describe("signed-in server hosts", () => {
+  /** Issue #2446: each integration call built the whole view, which reads every project once per sign-in. */
+  it("lists the view's sign-ins without counting projects or looking for GitHub CLI", () => {
+    const root = join(scratchDir("infinitary-forges-server-hosts-"), "forges");
+    const store = new ForgeSignInStore(root);
+    const kept = { token: "synthetic", scopes: [] };
+    store.write("github.com", { ...kept, login: "octo", createdAt: 4 });
+    store.write("gitlab.com+0a1b2c3d4e5f6071", {
+      ...kept,
+      login: "work",
+      createdAt: 1,
+      kind: "gitlab",
+    });
+    store.write("gitlab.com", { ...kept, login: "octo", createdAt: 2, kind: "gitlab" });
+    store.write("ghe.corp.example", { ...kept, login: "mona", createdAt: 3, kind: "github" });
+    for (const broken of ["broken.corp.example", "bitbucket.org"]) {
+      mkdirSync(join(root, broken), { recursive: true });
+      writeFileSync(join(root, broken, "sign-in.json"), "{broken");
+    }
+    const server = (kind: string, name: string, hosts?: string[]): ForgeServer => ({
+      kind,
+      name,
+      gitUser: "git",
+      ...(hosts ? { hosts } : {}),
+      signIn: (host) => ({
+        host,
+        name: host,
+        server: { kind, name },
+        whoAmI: async () => ({ state: "ok", login: "octo" }),
+      }),
+    });
+    const projectsOn = vi.fn(() => 3);
+    const find = vi.fn(() => "/opt/homebrew/bin/gh");
+    const signIns = new ForgeSignIns({
+      store,
+      providers: [scripted({})],
+      servers: [
+        server("github", "GitHub Enterprise"),
+        server("gitlab", "GitLab", ["gitlab.com"]),
+        server("bitbucket", "Bitbucket", ["bitbucket.org"]),
+      ],
+      projectsOn,
+      push: () => {},
+      cli: { find, token: async () => ({ problem: "none", reason: "none" }) },
+    });
+
+    const listed = signIns.signedInServerHosts();
+    expect(projectsOn).not.toHaveBeenCalled();
+    expect(find).not.toHaveBeenCalled();
+    expect(listed.map((row) => row.key)).toEqual([
+      "bitbucket.org",
+      "broken.corp.example",
+      "ghe.corp.example",
+      "github.com",
+      "gitlab.com",
+      "gitlab.com+0a1b2c3d4e5f6071",
+    ]);
+    expect(listed).toEqual(
+      signIns.view().signIns.map(({ host, key, login, server }) => ({
+        host,
+        key,
+        login,
+        ...(server ? { kind: server.kind } : {}),
+      })),
+    );
   });
 });

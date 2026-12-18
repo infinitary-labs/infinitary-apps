@@ -441,6 +441,27 @@ export class ForgeSignIns {
     };
   }
 
+  /**
+   * Every sign-in with its server's kind, in the view's order, without what
+   * the view adds: no count of projects and no look for GitHub CLI.
+   */
+  signedInServerHosts(): { host: string; key: string; login: string | null; kind?: string }[] {
+    return this.signedInHosts()
+      .map((key) => {
+        const facts = this.options.store.readable(key);
+        const kind = this.provider(key)?.server?.kind;
+        return {
+          host: hostOfSignInKey(key),
+          key,
+          login: this.health.get(key)?.login ?? facts?.login ?? null,
+          since: facts?.createdAt ?? 0,
+          ...(kind ? { kind } : {}),
+        };
+      })
+      .sort(bySignInOrder)
+      .map(({ since: _since, ...row }) => row);
+  }
+
   nameOf(key: string): string | undefined {
     return this.provider(key)?.name;
   }

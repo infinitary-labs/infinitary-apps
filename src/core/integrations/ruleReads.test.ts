@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { IntegrationsView } from "../../shared/integrations";
+import { NO_MCP_POLICY } from "../../shared/mcpPolicy";
+import { actionSignature } from "../yeses/integrationYeses";
 import { IntegrationSettingsStore, IntegrationsService } from ".";
 import type { IntegrationActionSpec, IntegrationBinding } from "./binding";
 
@@ -163,5 +165,185 @@ describe("the crew's reach and signing in again on a connection with many action
     });
     const added = service.view().integrations[0]?.actions.find((a) => a.name === "archive_issue");
     expect(added?.rule).toBe("ask");
+  });
+});
+
+describe("integration calls, roster line, and saved place grants avoid repeated reads", () => {
+  it("keeps panel calls, roster line, and multi-connection views off per-action view and policy reads", async () => {
+    const store = new IntegrationSettingsStore(scratchDir("infinitary-rule-reads-"));
+    const trackerSpecs = trackerActions();
+    const notesSpecs = trackerActions();
+    const trackerConnections = vi.fn(() => [
+      {
+        id: "mcp-tracker",
+        name: "Tracker",
+        account: "sam",
+        health: "ok" as const,
+        actions: trackerSpecs,
+      },
+      {
+        id: "mcp-notes",
+        name: "Notes",
+        account: "sam",
+        health: "ok" as const,
+        actions: notesSpecs,
+      },
+    ]);
+    const ran: string[] = [];
+    const kept: string[] = [];
+    const mcpPolicy = vi.fn(() => NO_MCP_POLICY);
+    const service = new IntegrationsService({
+      bindings: [
+        {
+          kind: "mcp",
+          connections: trackerConnections,
+          check: async () => {},
+          remove: () => {},
+          call: async (_id, action) => {
+            ran.push(action);
+            return { text: `ran ${action}` };
+          },
+        },
+      ],
+      store,
+      mcpPolicy,
+      asks: {
+        keep: (_taskId, ask) => kept.push(ask.action),
+        keepForFirstmate: (ask) => {
+          kept.push(ask.action);
+          return `card-${ask.id}`;
+        },
+        keepForPanel: (ask) => {
+          kept.push(ask.action);
+          return { card: `card-${ask.id}` };
+        },
+        take: () => ({ refused: "not taken" }),
+        record: () => {},
+      },
+    });
+
+    service.setRule("mcp-tracker", "create_issue", true);
+    const approvals = vi.spyOn(store, "approvals");
+    const keeps = vi.spyOn(store, "placeKeeps");
+    trackerConnections.mockClear();
+    mcpPolicy.mockClear();
+
+    const view = service.view();
+    expect(view.integrations).toHaveLength(2);
+    expect(approvals).toHaveBeenCalledTimes(2);
+    expect(keeps).toHaveBeenCalledTimes(2);
+    expect(mcpPolicy).toHaveBeenCalledTimes(1);
+
+    approvals.mockClear();
+    keeps.mockClear();
+    mcpPolicy.mockClear();
+    expect(service.rosterLine()).toContain("Tracker");
+    expect(approvals).toHaveBeenCalledTimes(1);
+    expect(keeps).toHaveBeenCalledTimes(1);
+    expect(mcpPolicy).toHaveBeenCalledTimes(0);
+
+    const panel = service.forPanel({
+      key: "workspace:board",
+      title: "Board",
+      uses: [
+        {
+          integration: "Tracker",
+          actions: ["create_issue", "update_issue"],
+          why: "Creates and updates issues.",
+        },
+      ],
+    });
+    approvals.mockClear();
+    keeps.mockClear();
+    trackerConnections.mockClear();
+    mcpPolicy.mockClear();
+
+    const allowed = await panel.call("Tracker", "create_issue", { id: "42" });
+    expect(allowed).toEqual({ text: "ran create_issue" });
+    expect(ran).toEqual(["create_issue"]);
+    expect(trackerConnections).toHaveBeenCalledTimes(1);
+    expect(keeps).toHaveBeenCalledTimes(1);
+    expect(mcpPolicy).toHaveBeenCalledTimes(1);
+
+    const undeclared = await panel.call("Tracker", "delete_issue", { id: "42" });
+    expect(undeclared).toMatchObject({ refused: "refused" });
+    const asked = await panel.call("Tracker", "update_issue", { id: "42" });
+    expect(asked).toMatchObject({ refused: "refused" });
+    expect(asked.text).toContain("approval card");
+    expect(kept).toEqual(["update_issue"]);
+  });
+
+  it("reads rule marks once per pass when pruning or listing many saved place grants", () => {
+    const store = new IntegrationSettingsStore(scratchDir("infinitary-place-marks-"));
+    const actions: IntegrationActionSpec[] = Array.from({ length: 20 }, (_, index) => ({
+      name: `write_${index}`,
+      label: `Write ${index}`,
+      effect: "changes" as const,
+      description: `Changes item ${index}.`,
+      input: z.strictObject({ repo: z.string() }),
+      scope: (input) => {
+        const repo = (input as { repo: string }).repo;
+        return { key: `changes:${repo}`, words: `changes in ${repo}` };
+      },
+    }));
+    const service = new IntegrationsService({
+      bindings: [
+        {
+          kind: "mcp",
+          connections: () => [
+            {
+              id: "mcp-places",
+              name: "Places",
+              account: "sam",
+              health: "ok",
+              actions,
+            },
+          ],
+          check: async () => {},
+          remove: () => {},
+          call: async () => ({ text: "" }),
+        },
+      ],
+      store,
+    });
+
+    const ref = service.roster().find((entry) => entry.id === "mcp-places")?.connection as string;
+    const saved: Record<
+      string,
+      { scope: string; words: string; signature: string; mark: string; at: number; card: string }[]
+    > = {};
+    for (const [index, spec] of actions.entries()) {
+      saved[spec.name] = [
+        {
+          scope: `changes:acme/repo-${index}`,
+          words: `changes in acme/repo-${index}`,
+          signature: actionSignature(spec),
+          mark: "",
+          at: 1_000 + index,
+          card: `card-${index}`,
+        },
+      ];
+    }
+    saved.write_0?.push({
+      scope: "changes:acme/stale",
+      words: "changes in acme/stale",
+      signature: actionSignature(actions[0] as IntegrationActionSpec),
+      mark: "old-mark",
+      at: 999,
+      card: "card-stale",
+    });
+    store.writePlaces({ [ref]: saved });
+
+    const ruleMarks = vi.spyOn(store, "ruleMarks");
+    expect(service.rosterLine()).toContain("Places");
+    expect(ruleMarks).toHaveBeenCalledTimes(1);
+    expect(store.places()[ref]?.write_0?.map((grant) => grant.scope)).toEqual([
+      "changes:acme/repo-0",
+    ]);
+
+    ruleMarks.mockClear();
+    const listed = service.places();
+    expect(listed.places).toHaveLength(20);
+    expect(ruleMarks).toHaveBeenCalledTimes(2);
   });
 });

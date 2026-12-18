@@ -150,12 +150,18 @@ export class PanelGrants {
     what?: { action: string } | { event: string },
   ): IntegrationAnswer | undefined {
     const use = this.entryOf(panel, row, rows);
-    const name = this.lookup.nameOf(row);
-    if (!use) return { text: undeclaredIntegrationMessage(name), refused: "refused" };
+    if (!use)
+      return { text: undeclaredIntegrationMessage(this.lookup.nameOf(row)), refused: "refused" };
     if (what && "action" in what && !use.actions?.includes(what.action))
-      return { text: undeclaredIntegrationMessage(name, what), refused: "refused" };
+      return {
+        text: undeclaredIntegrationMessage(this.lookup.nameOf(row), what),
+        refused: "refused",
+      };
     if (what && "event" in what && !use.events?.includes(what.event))
-      return { text: undeclaredIntegrationMessage(name, what), refused: "refused" };
+      return {
+        text: undeclaredIntegrationMessage(this.lookup.nameOf(row), what),
+        refused: "refused",
+      };
     return undefined;
   }
 

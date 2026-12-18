@@ -3,9 +3,10 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } 
 import { join } from "node:path";
 import type { KnownForgeHost } from "@shared/forge";
 import type { ForgesView } from "@shared/forges";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { type GitHubCli, type GitHubCliToken, readGitHubCliToken } from "./githubCli";
+import { configureGitSignIn } from "../hostEnv";
+import { type GitHubCli, type GitHubCliToken, githubCliFor, readGitHubCliToken } from "./githubCli";
 import {
   commitIdentityRevision,
   type ForgeDeviceCode,
@@ -1364,5 +1365,102 @@ describe("a sign-in through GitHub CLI", () => {
       const pass = ask("Password for 'https://x-access-token@github.com': ");
       expect([pass.status, pass.stdout]).toEqual([0, `${CLI_TOKEN}\n`]);
     });
+  });
+});
+
+describe("signed-in host reads without project scans", () => {
+  it("reads signed-in server hosts and filed git hosts without scanning projects or looking up GitHub CLI", () => {
+    const root = join(scratchDir("infinitary-forges-fast-"), "forges");
+    const store = new ForgeSignInStore(root);
+    store.write("github.com", { token: "gho_pub", scopes: [], login: "octo", createdAt: 1 });
+    store.write("gitlab.com", {
+      token: "glpat_pub",
+      scopes: [],
+      login: "octo",
+      createdAt: 2,
+      kind: "gitlab",
+      gitUser: "oauth2",
+    });
+    store.write("ghe.corp.example", {
+      token: "ghp_ent",
+      scopes: [],
+      login: "mona",
+      createdAt: 3,
+      kind: "github",
+      gitUser: "x-access-token",
+    });
+    mkdirSync(join(root, "broken.corp.example"), { recursive: true });
+    writeFileSync(join(root, "broken.corp.example", "sign-in.json"), "{broken");
+
+    const projectsOn = vi.fn(() => 3);
+    const projectHosts = vi.fn((): KnownForgeHost[] => [
+      { host: "unused.corp.example", kind: "gitlab" },
+    ]);
+    const cliFind = vi.fn(() => "/opt/homebrew/bin/gh");
+    const servers: ForgeServer[] = [
+      {
+        kind: "github",
+        name: "GitHub Enterprise",
+        gitUser: "x-access-token",
+        signIn: (host) => ({
+          host,
+          name: host,
+          server: { kind: "github", name: "GitHub Enterprise" },
+          whoAmI: async () => ({ state: "ok", login: "mona" }),
+        }),
+      },
+      {
+        kind: "gitlab",
+        name: "GitLab",
+        gitUser: "oauth2",
+        hosts: ["gitlab.com"],
+        signIn: (host) => ({
+          host,
+          name: host,
+          server: { kind: "gitlab", name: "GitLab" },
+          whoAmI: async () => ({ state: "ok", login: "octo" }),
+        }),
+      },
+    ];
+    const signIns = new ForgeSignIns({
+      store,
+      providers: [scripted({})],
+      servers,
+      projectsOn,
+      projectHosts,
+      push: () => {},
+      cli: {
+        find: cliFind,
+        token: async () => ({ problem: "none", reason: "none" }),
+      },
+    });
+
+    const serverHosts = signIns.signedInServerHosts();
+    const gitHosts = signIns.gitHosts();
+    expect(projectsOn).not.toHaveBeenCalled();
+    expect(projectHosts).not.toHaveBeenCalled();
+    expect(cliFind).not.toHaveBeenCalled();
+    expect(gitHosts).toEqual(["github.com", "gitlab.com", "ghe.corp.example"]);
+
+    const fromView = signIns.view().signIns.map((row) => ({
+      host: row.host,
+      ...(row.server ? { kind: row.server.kind } : {}),
+    }));
+    expect(serverHosts).toEqual(fromView);
+  });
+
+  it("looks up GitHub CLI from the search path without reading git sign-in hosts", () => {
+    const hosts = vi.fn(() => ["github.com"]);
+    configureGitSignIn({
+      askpass: "/bin/true",
+      signInDir: scratchDir("infinitary-gh-cli-env-"),
+      hosts,
+    });
+    try {
+      githubCliFor({ packaged: false, env: {} }).find();
+      expect(hosts).not.toHaveBeenCalled();
+    } finally {
+      configureGitSignIn(undefined);
+    }
   });
 });

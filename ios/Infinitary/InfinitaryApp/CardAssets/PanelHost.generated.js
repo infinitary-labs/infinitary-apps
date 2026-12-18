@@ -269814,6 +269814,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       contact: viewContactSchema,
       readOnly: _enum(["newer-there", "older-there"]).nullable(),
       /**
+       * The first mate beside this window is from before the Notch (the
+       * `waiting-indicator` contract change) and cannot keep its choice, so
+       * Settings → Appearance turns the Notch switch off and says why.
+       */
+      noNotch: literal(true).optional(),
+      /**
        * The first mate there refused this computer's window because its Can
        * control your first mate is off (docs/devices.md, "What a computer can
        * do"): the window says so, and is let in again once it is on.

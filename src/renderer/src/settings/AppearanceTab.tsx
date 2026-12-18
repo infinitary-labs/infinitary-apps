@@ -156,7 +156,7 @@ function WaitingIndicatorRow() {
   const error = useShellStore((s) => s.appearanceError);
   const thisMac = useShellStore((s) => s.thisMac);
   // The first mate beside this window is from before the Notch and could not keep the choice.
-  const older = thisMac?.role === "home" && thisMac.noNotch === true;
+  const older = thisMac?.noNotch === true;
   return (
     <SettingRow
       id="waiting-indicator"

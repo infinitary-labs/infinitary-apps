@@ -352,7 +352,8 @@ export class Shell {
 
   thisMac(): ThisMac {
     const shown = this.shownView();
-    if (shown) return this.keptMac(shown.id, shown.view.thisMac());
+    if (shown)
+      return { ...this.keptMac(shown.id, shown.view.thisMac()), ...this.noNotchSaid() };
     const beside = this.mode?.kind === "beside";
     const command = this.mode?.kind === "beside" ? this.mode.beside.notice() : null;
     const workFor = this.ownShown() ? this.workGrant.controlSaid() : null;
@@ -364,10 +365,16 @@ export class Shell {
       ...(this.homeLinkBack ? { linkBack: this.homeLinkBack } : {}),
       ...(command ? { command } : {}),
       ...(beside ? { byCommand: true as const } : {}),
-      ...(this.mode?.kind === "beside" && this.mode.beside.lacksNotch()
-        ? { noNotch: true as const }
-        : {}),
+      ...this.noNotchSaid(),
     };
+  }
+
+  /**
+   * The Appearance saves go to this computer's own first mate, whichever one
+   * is shown, so the Notch switch follows it (`ThisMac.noNotch`).
+   */
+  private noNotchSaid(): { noNotch?: true } {
+    return this.mode?.kind === "beside" && this.mode.beside.lacksNotch() ? { noNotch: true } : {};
   }
 
   /**
@@ -989,7 +996,7 @@ export class Shell {
       linkBack: () => this.linkBackHere(),
       restartWindows: this.options.restartWindows,
       changed: () => {
-        if (!this.showsAnother()) this.options.broadcast("inf:devices:this-mac", this.thisMac());
+        this.options.broadcast("inf:devices:this-mac", this.thisMac());
       },
       ...(this.options.localWindow ? { localWindow: this.options.localWindow } : {}),
       phoneActed: () => this.attendance?.phoneActed(),

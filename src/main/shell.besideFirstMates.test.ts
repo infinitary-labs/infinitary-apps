@@ -7,7 +7,7 @@ import { deviceGrantSchema } from "@shared/devices";
 import { OWN_FIRST_MATE } from "@shared/firstMates";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { describe, expect, it, vi } from "vitest";
-import { besideShell, commandRun } from "../../tests/helpers/besideShell";
+import { besideShell, commandRun, JOINED } from "../../tests/helpers/besideShell";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { otherMac, shown, stopEachTest } from "../../tests/helpers/shellStandIns";
 import { viewShell as shell } from "../../tests/helpers/viewShell";
@@ -119,6 +119,58 @@ describe("several first mates beside a command's first mate", () => {
     } finally {
       policy.stop();
     }
+  }, 30_000);
+
+  // PR #1911's Careful review: Appearance saves go to this computer's own first mate, so its
+  // missing Notch is still said while another first mate is shown.
+  it("still says the command's first mate lacks the Notch while another first mate is shown", async () => {
+    const device = createKeyIdentity("MacBook Air");
+    const grant = deviceGrantSchema.parse({
+      at: "192.168.1.11:47615",
+      homeKey: createKeyIdentity("Home 1").pin,
+      deviceId: "pro",
+      kind: "view",
+      key: device.key,
+      cert: device.cert,
+    });
+    const command = commandRun();
+    await command
+      .open(
+        JOINED,
+        CONTRACT_CHANGES.names.filter((name) => name !== "waiting-indicator"),
+      )
+      .settled();
+    const at = besideShell(command.doorDir, {
+      view: {
+        link: () => ({
+          start: () => {},
+          state: () => ({
+            contact: "in-reach",
+            access: "full",
+            homeVersion: PROTOCOL_VERSION,
+            homeChanges: [...CONTRACT_CHANGES.names],
+            name: null,
+            takesWork: null,
+            onHomeMac: null,
+            heardAt: null,
+            removed: false,
+          }),
+          invoke: (async (channel: string) =>
+            channel === "inf:cards:list" ? [] : { ok: true }) as never,
+          leave: async () => true,
+          close: () => {},
+        }),
+      },
+    });
+    const pro = at.shell.firstMates.add(grant, 1, "MacBook Pro");
+    await at.start();
+    await expect(at.shell.show(pro)).resolves.toBe(true);
+    await vi.waitFor(
+      () => expect(at.shell.thisMac()).toMatchObject({ role: "view", noNotch: true }),
+      WAIT,
+    );
+    await at.shell.dispose();
+    await command.stop();
   }, 30_000);
 
   it("opens on the first mate it showed last", async () => {

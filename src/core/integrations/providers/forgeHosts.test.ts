@@ -7,7 +7,7 @@ import { forgeHostIntegration, forgeIntegrationId } from "./forgeHosts";
  * listing, never a view that opens each token-bearing file.
  */
 describe("forgeHostIntegration saved", () => {
-  /** A sign-in store whose view and token reads fail the test, listing `present`. */
+  /** A sign-in store whose sign-in file reads fail the test, listing `present`. */
   const binding = (kind: "gitlab" | "github-enterprise", present: string[] | null) =>
     forgeHostIntegration(kind, {
       signIns: {

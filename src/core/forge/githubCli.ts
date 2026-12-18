@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { settingFrom } from "@shared/envSettings";
-import { hostEnv } from "../hostEnv";
+import { hostEnv, hostPath } from "../hostEnv";
 import { keptProgramLookup } from "../userBin";
 
 /**
@@ -108,7 +108,7 @@ export function githubCliFor(options: { packaged: boolean; env?: NodeJS.ProcessE
           ? override === "none" || override === ""
             ? undefined
             : override
-          : lookup(hostEnv());
+          : lookup({ PATH: hostPath() });
       return found && isGitHubCliPath(found) ? found : undefined;
     },
     token: (program, host) => readGitHubCliToken(program, host),

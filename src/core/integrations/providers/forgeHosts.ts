@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import type { ForgeKind } from "@shared/forge";
 import {
   SERVER_INTEGRATION_KINDS,
   type ServerIntegrationKind,
@@ -37,7 +36,7 @@ export function forgeHostIntegration(
     signIns: GithubIntegrationOptions["signIns"] & {
       view: () => ForgesView;
       /** Signed-in hosts with their server kind, without building the full Settings view. */
-      signedInServerHosts?: () => { host: string; kind?: ForgeKind }[];
+      signedInServerHosts?: () => { host: string; kind?: string }[];
       /** The hosts with a sign-in file, read without any file's contents; null where unknown. */
       presentHosts: () => string[] | null;
     };

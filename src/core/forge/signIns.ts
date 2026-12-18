@@ -583,13 +583,13 @@ export class ForgeSignIns {
   }
 
   /** Signed-in hosts with each host's server kind, without reading projects or GitHub CLI. */
-  signedInServerHosts(): { host: string; kind?: ForgeKind }[] {
+  signedInServerHosts(): { host: string; kind?: string }[] {
     const offered = new Map(this.options.providers.map((provider) => [provider.host, provider]));
     const serverHostKind = new Map<string, ForgeKind>();
     for (const server of this.options.servers ?? []) {
       for (const host of server.hosts ?? []) serverHostKind.set(host, server.kind);
     }
-    const result: { host: string; kind?: ForgeKind }[] = [];
+    const result: { host: string; kind?: string }[] = [];
     for (const host of this.options.store.hosts()) {
       const record = this.options.store.read(host);
       if (record === undefined) continue;

@@ -158,8 +158,8 @@ describe("AccountSelector", () => {
       ...snapshot([]),
       providers: [
         {
-          provider: "google-antigravity",
-          label: "Antigravity",
+          provider: "codex",
+          label: "Codex",
           accountId: "acct_a",
           accountLabel: "acct_a",
           status: "ok",
@@ -177,8 +177,8 @@ describe("AccountSelector", () => {
           ],
         },
         {
-          provider: "google-antigravity",
-          label: "Antigravity",
+          provider: "codex",
+          label: "Codex",
           accountId: "acct_b",
           accountLabel: "acct_b",
           status: "ok",
@@ -204,10 +204,10 @@ describe("AccountSelector", () => {
       decisions: new DecisionStore(openInMemoryDatabase()),
     });
     expect(
-      await selector.selectForSpawn("task-4", "google-antigravity", { model: "gemini-4-hydrogen" }),
+      await selector.selectForSpawn("task-4", "openai-codex", { model: "gemini-4-hydrogen" }),
     ).toBe("acct_b");
     expect(
-      await selector.selectForSpawn("task-5", "google-antigravity", { model: "claude-opus-5-5" }),
+      await selector.selectForSpawn("task-5", "openai-codex", { model: "claude-opus-5-5" }),
     ).toBe("acct_a");
   });
 

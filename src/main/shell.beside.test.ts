@@ -218,6 +218,29 @@ describe("the window beside a command's first mate", () => {
     expect(command.asked("inf:settings:appearance:set")).toEqual([[rest]]);
   });
 
+  // Beside the older case above: a first mate that lists the Notch must be asked for the whole
+  // choice, which a save read before its welcome would have stripped.
+  it("sends a Notch save pressed before welcome whole to a first mate that keeps it", async () => {
+    const command = commandRun();
+    const at = besideShell(command.doorDir, {
+      records: { running: false, run: null, lastStop: null },
+      startedAt: Date.now(),
+      readyMs: 60_000,
+    });
+    await at.shell.start();
+    const chosen = {
+      ...DEFAULT_SHELL_PREFERENCES.appearance,
+      theme: "dark" as const,
+      waitingIndicator: { enabled: true, width: 120 },
+    };
+    const sent = at.shell.dispatch("inf:settings:appearance:set", [chosen]);
+    expect(command.asked("inf:settings:appearance:set")).toEqual([]);
+    at.command.records = { running: true, run: JOINED, lastStop: null };
+    await command.open().settled();
+    await sent;
+    expect(command.asked("inf:settings:appearance:set")).toEqual([[chosen]]);
+  });
+
   it("reads everything once the command's door opens after the window", async () => {
     const command = commandRun();
     const at = besideShell(command.doorDir, { readyMs: 20 });

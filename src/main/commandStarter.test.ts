@@ -1,7 +1,18 @@
+import { writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
+import { join } from "node:path";
+import { bootPlist } from "@core/helper/background";
+import { sessionAgentFile } from "@core/helper/runAgent";
+import { runTaskFile, runTaskXml, writeTaskFile } from "@core/helper/windowsTask";
+import { hostPlatform } from "@core/platform";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import { type CommandStarter, commandStarter, moveLoginToCommand } from "./commandStarter";
+import {
+  type CommandStarter,
+  commandStarter,
+  moveLoginToCommand,
+  windowSettingsPort,
+} from "./commandStarter";
 import type { WorkContext } from "./workContext";
 
 // Node throws from userInfo() for an account with no user record; `noRecord` stands that account in.
@@ -23,7 +34,7 @@ vi.mock("node:os", async (actual) => {
  * from any working copy would join. launchctl is a stand-in asked nothing.
  */
 
-function starterFor(how: { packaged: boolean; isolated: boolean }) {
+function starterOptions(how: { packaged: boolean; isolated: boolean; dataDir?: string }) {
   const work = {
     personLauncher: {
       executable: "/Applications/Infinitary.app/Contents/MacOS/Infinitary",
@@ -32,13 +43,17 @@ function starterFor(how: { packaged: boolean; isolated: boolean }) {
     serviceManager: { launchctl: async () => ({ ok: true, output: "" }) },
     backgroundEnv: {},
   } as unknown as WorkContext;
-  return commandStarter({
+  return {
     work,
-    flavor: "dev",
-    dataDir: scratchDir("infinitary-command-starter-"),
+    flavor: "dev" as const,
     switched: false,
     ...how,
-  });
+    dataDir: how.dataDir ?? scratchDir("infinitary-command-starter-"),
+  };
+}
+
+function starterFor(how: { packaged: boolean; isolated: boolean }) {
+  return commandStarter(starterOptions(how));
 }
 
 describe("which window starts the command", () => {
@@ -119,5 +134,67 @@ describe("Start at login when the window starts the command", () => {
     const { state, starter, presence } = at();
     await moveLoginToCommand(starter, presence, Promise.resolve(false));
     expect(state).toEqual({ window: true, command: false });
+  });
+});
+
+/**
+ * Issue #853: a second copy on one computer names its port in the settings
+ * file `start-at-boot --settings` gives its run's agent, and a window that
+ * runs its first mate itself listens at that port, never the other copy's.
+ * The agent's file is written where this computer's own service manager
+ * keeps it beside the data folder.
+ */
+describe("the port a window that runs its first mate itself listens at", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  function agentNaming(settings: string) {
+    const dataDir = scratchDir("infinitary-command-starter-");
+    const launcher = {
+      executable: "/Applications/Infinitary Dev.app/Contents/MacOS/Infinitary",
+      args: [],
+    };
+    if (hostPlatform() === "win32") {
+      writeTaskFile(
+        runTaskFile(dataDir),
+        runTaskXml({ launcher, account: "ada", atLogin: false, settings }),
+      );
+    } else {
+      writeFileSync(
+        sessionAgentFile({ dataDir }),
+        bootPlist({
+          label: "dev.infinitary.run",
+          launcher,
+          settings,
+          log: "/tmp/run.log",
+          env: {},
+        }),
+      );
+    }
+    return starterOptions({ packaged: false, isolated: false, dataDir });
+  }
+
+  function settingsFile(text: string) {
+    const file = join(scratchDir("infinitary-command-starter-settings-"), "settings.json");
+    writeFileSync(file, text);
+    return file;
+  }
+
+  it("is the port the settings file its run's agent names holds", () => {
+    vi.stubEnv("INFINITARY_WINDOW_STARTS_RUN", "1");
+    expect(windowSettingsPort(agentNaming(settingsFile('{ "port": 47633 }')))).toBe(47633);
+  });
+
+  it("is none for a file the run would refuse, which the window's log says", () => {
+    vi.stubEnv("INFINITARY_WINDOW_STARTS_RUN", "1");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const file = settingsFile('{ "port": 80 }');
+    expect(windowSettingsPort(agentNaming(file))).toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(file));
+    warn.mockRestore();
+  });
+
+  it("is none for a window with no starter", () => {
+    vi.stubEnv("INFINITARY_WINDOW_STARTS_RUN", "");
+    expect(windowSettingsPort(agentNaming(settingsFile('{ "port": 47633 }')))).toBeUndefined();
   });
 });

@@ -153,8 +153,9 @@ The reasons are a missing or unreadable file, a folder, text that is not JSON, a
 `--settings` with no file prints the usage and exits 2.
 The file is the starter's, as the account and the start are: the app never writes it, and it holds no sign-in, since Claude signs in only where someone is logged in ("Not yet").
 
-Every start of the same home reads the same file's port: `start-at-boot --settings` keeps the file in the agent it writes, the window's own start of the command keeps it in turn ("The window starts it" below), and a window that runs its first mate itself, because the command could not start or the person chose Start it here, reads the port of the file its run's agent names (`runAgentSettings`, `windowSettingsPort`, `src/main/commandStarter.ts`), so its first mate never takes another copy's port.
+The starts of a home whose agent names the file read the same port: `start-at-boot --settings` keeps the file in the agent it writes, the window's own start of the command keeps it in turn ("The window starts it" below), and a window that runs its first mate itself, because the command could not start or the person chose Start it here, reads the port of the file its run's agent names (`runAgentSettings`, `windowSettingsPort`, `src/main/commandStarter.ts`), so its first mate never takes another copy's port.
 That window reads only the port, not `path`, and a file it cannot use is said in its log and read as none.
+Two starts read no port: a window with no agent, as on a data folder named with `--user-data-dir` or under a pinned home, starts on `CONNECTION_PORT`, and a move of the first mate onto a copy whose agent names a port offers, checks and keeps that copy at `CONNECTION_PORT` (`docs/devices.md`, "Two copies on one computer").
 
 ## Local approval
 
@@ -636,6 +637,8 @@ and its log line;
 `src/main/shell.beside.restart.test.ts` holds the rest of that window's cases: a command that welcomes it and never answers, Restart it and Start it here against such a run, and the joins that wait on them.
 `src/core/ownWindow.test.ts` and `src/core/core.connection.test.ts` hold the first mate's side: what it asks of this computer's window and says with none open, the requests it takes only from that window, that a command's own program posts no notification and changes no login item, and that it holds a card's push to a phone while its window says someone is there.
 `src/core/update/updateHold.test.ts` holds the save a window's update waits for: a running turn, Update later, a window that leaves mid-save, the replaced program, and the deadline its first mate names, or none.
+`tests/e2e/link-command.spec.ts` starts a run whose settings file names only a port, with no loopback stand-in: its link names that port and another app joins through it.
+`src/main/commandStarter.test.ts` holds the port a window that runs its first mate itself reads from its agent's settings file, and none from a file the run could not use.
 `src/main/runSettings.test.ts` holds the settings file's reading and each reason it refuses one; `src/core/hostEnv.test.ts` holds the search path a child gets from it with no shell asked, and `src/core/claude/claudeCli.test.ts` the locator's login-shell rung it skips.
 `tests/e2e/status-command.spec.ts` starts the built commands in the same isolated environment and reads status before, during and after a run, a second start, a signal, an update, a forced end and a saved-data refusal, plus invalid arguments and a corrupt record.
 `src/main/runStatus.test.ts` owns the pure output contract, private retained stop, legacy marker compatibility, unknown readings, a Keychain reading that arrives after the note or after the run ended, and the platform capability mapping.

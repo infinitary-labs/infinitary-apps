@@ -2357,6 +2357,7 @@ The second names its own in its settings file, `{ "port": 47633 }`, and is start
 Every link, welcome and announcement of the second names its port, so its devices dial it there and never reach the first.
 A start of the second without its file tries 47623, and while the first holds it the second's connection notes in its log that it could not listen, and listens nowhere until it tries again at the next change to what is paired.
 Each copy keeps its own name for devices, chosen on this computer's own row in Settings -> Devices (above, "A name the person chooses").
+Two starts do not read the port yet: a window with no run agent, on a data folder named with `--user-data-dir` or under a pinned home, listens on 47623, and a first mate moved onto a copy whose agent names a port is offered, reach-checked and kept at 47623 (`src/core/helper/run.ts`, `src/core/homeMove/reach.ts`, `src/core/helper/movedHomeWork.ts`), while the run that agent starts listens on the file's port.
 
 ## A home's firewall
 

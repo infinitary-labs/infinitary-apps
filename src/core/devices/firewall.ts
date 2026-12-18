@@ -344,8 +344,8 @@ function runProgramWith(env: NodeJS.ProcessEnv): FirewallRun {
  */
 export function ownFirewallLook(
   port: number = CONNECTION_PORT,
-  platform: string = hostPlatform(),
 ): (() => Promise<HomeFirewall | null>) | undefined {
+  const platform = hostPlatform();
   if (platform === "linux") return () => firewallKeepsOut({ port });
   if (platform === "win32") return () => windowsFirewallKeepsOut(port, process.execPath);
   return undefined;

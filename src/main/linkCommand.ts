@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { request } from "node:http";
 import { join } from "node:path";
-import { firewallKeepsOut, windowsFirewallKeepsOut } from "@core/devices/firewall";
+import { ownFirewallLook } from "@core/devices/firewall";
 import { minutesWords } from "@core/helper/words";
 import { hostPlatform } from "@core/platform";
 import { CONNECTION_PORT } from "@shared/connection";
@@ -270,10 +270,7 @@ export function linkOutput(
  * none is known to.
  */
 export function ownFirewall(port: number): Promise<HomeFirewall | null> {
-  const platform = hostPlatform();
-  if (platform === "linux") return firewallKeepsOut({ port });
-  if (platform === "win32") return windowsFirewallKeepsOut(port, process.execPath);
-  return Promise.resolve(null);
+  return ownFirewallLook(port)?.() ?? Promise.resolve(null);
 }
 
 /**

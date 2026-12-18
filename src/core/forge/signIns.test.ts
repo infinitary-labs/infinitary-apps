@@ -1378,6 +1378,8 @@ describe("signed-in host reads without project scans", () => {
     });
     mkdirSync(join(root, "broken.corp.example"), { recursive: true });
     writeFileSync(join(root, "broken.corp.example", "sign-in.json"), "{broken");
+    mkdirSync(join(root, "bitbucket.org"), { recursive: true });
+    writeFileSync(join(root, "bitbucket.org", "sign-in.json"), "{broken");
 
     const projectsOn = vi.fn(() => 3);
     const projectHosts = vi.fn((): KnownForgeHost[] => [
@@ -1408,6 +1410,18 @@ describe("signed-in host reads without project scans", () => {
           whoAmI: async () => ({ state: "ok", login: "octo" }),
         }),
       },
+      {
+        kind: "bitbucket",
+        name: "Bitbucket",
+        gitUser: "x-token-auth",
+        hosts: ["bitbucket.org"],
+        signIn: (host) => ({
+          host,
+          name: host,
+          server: { kind: "bitbucket", name: "Bitbucket" },
+          whoAmI: async () => ({ state: "ok", login: "octo" }),
+        }),
+      },
     ];
     const signIns = new ForgeSignIns({
       store,
@@ -1422,18 +1436,19 @@ describe("signed-in host reads without project scans", () => {
       },
     });
 
-    const serverHosts = signIns.signedInServerHosts();
+    const serverHostsBeforeView = signIns.signedInServerHosts();
     const gitHosts = signIns.gitHosts();
     expect(projectsOn).not.toHaveBeenCalled();
     expect(projectHosts).not.toHaveBeenCalled();
     expect(cliFind).not.toHaveBeenCalled();
-    expect(gitHosts).toEqual(["github.com", "gitlab.com", "ghe.corp.example"]);
+    expect(gitHosts).toEqual(["github.com", "gitlab.com", "bitbucket.org", "ghe.corp.example"]);
 
     const fromView = signIns.view().signIns.map((row) => ({
       host: row.host,
       ...(row.server ? { kind: row.server.kind } : {}),
     }));
-    expect(serverHosts).toEqual(fromView);
+    expect(serverHostsBeforeView).toEqual(fromView);
+    expect(signIns.signedInServerHosts()).toEqual(fromView);
   });
 
   it("looks up GitHub CLI from the search path without reading git sign-in hosts", () => {

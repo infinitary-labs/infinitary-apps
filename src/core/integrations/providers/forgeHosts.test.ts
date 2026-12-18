@@ -11,8 +11,8 @@ describe("forgeHostIntegration saved", () => {
   const binding = (kind: "gitlab" | "github-enterprise", present: string[] | null) =>
     forgeHostIntegration(kind, {
       signIns: {
-        view: () => {
-          throw new Error("built a view of the sign-ins");
+        signedInServerHosts: () => {
+          throw new Error("read sign-in files");
         },
         presentHosts: () => present,
       } as never,
@@ -44,9 +44,6 @@ describe("forgeHostIntegration connections", () => {
       { host: "ghe.corp.example", kind: "github" as const },
     ]);
     const signIns = {
-      view: () => {
-        throw new Error("built a view of the sign-ins");
-      },
       signedInServerHosts,
       presentHosts: () => ["github.com", "gitlab.com", "git.corp.example", "ghe.corp.example"],
       stateOf: () => "ok" as const,

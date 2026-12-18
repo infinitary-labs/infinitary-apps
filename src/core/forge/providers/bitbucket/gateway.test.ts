@@ -304,22 +304,7 @@ describe("the gateway on a Bitbucket Cloud repository, through crewmate tools", 
       bindings: [
         forgeHostIntegration("bitbucket", {
           signIns: {
-            view: () => ({
-              signIns: [
-                {
-                  host: "bitbucket.org",
-                  name: "Bitbucket",
-                  login: "field-lead",
-                  state: "ok",
-                  projects: 1,
-                  since: 1,
-                  server: BITBUCKET,
-                },
-              ],
-              hosts: [],
-              flow: null,
-              ended: null,
-            }),
+            signedInServerHosts: () => [{ host: "bitbucket.org", kind: BITBUCKET.kind }],
             stateOf: () => "ok",
             loginOf: () => "field-lead",
             checkNow: async () => {},

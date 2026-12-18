@@ -585,35 +585,21 @@ export class ForgeSignIns {
   /** Signed-in hosts with each host's server kind, without reading projects or GitHub CLI. */
   signedInServerHosts(): { host: string; kind?: string }[] {
     const offered = new Map(this.options.providers.map((provider) => [provider.host, provider]));
-    const serverHostKind = new Map<string, ForgeKind>();
-    for (const server of this.options.servers ?? []) {
-      for (const host of server.hosts ?? []) serverHostKind.set(host, server.kind);
-    }
-    const result: { host: string; kind?: string }[] = [];
-    for (const host of this.options.store.hosts()) {
-      const record = this.options.store.read(host);
-      if (record === undefined) continue;
+    const known = new Map(
+      forgeKnownHosts({ ...this.options, projectHosts: undefined }).map(({ host, kind }) => [
+        host,
+        kind,
+      ]),
+    );
+    return this.signedInHosts().map((host) => {
       const direct = offered.get(host);
-      if (direct) {
-        result.push({ host, ...(direct.server ? { kind: direct.server.kind } : {}) });
-        continue;
-      }
+      if (direct) return { host, ...(direct.server ? { kind: direct.server.kind } : {}) };
       const made = this.onServers.get(host);
-      if (made) {
-        result.push({ host, ...(made.server ? { kind: made.server.kind } : {}) });
-        continue;
-      }
-      const recordKind =
-        record !== "unreadable" && record.kind
-          ? record.kind
-          : (serverHostKind.get(host) ?? "github");
-      const kind = this.serverFor(recordKind)
-        ? recordKind
-        : (serverHostKind.get(host) ?? kindByName(host));
+      if (made) return { host, ...(made.server ? { kind: made.server.kind } : {}) };
+      const kind = known.get(host) ?? kindByName(host);
       const server = kind ? this.serverFor(kind) : undefined;
-      result.push({ host, ...(server ? { kind: server.kind } : {}) });
-    }
-    return result;
+      return { host, ...(server ? { kind: server.kind } : {}) };
+    });
   }
 
   nameOf(host: string): string | undefined {
@@ -1472,19 +1458,12 @@ export function forgeKnownHosts(sources: ForgeHostSources): KnownForgeHost[] {
 
 /** The known hosts a store holds a readable sign-in for, read the same way at home and on a computer. */
 export function forgeFiledHosts(sources: ForgeHostSources): string[] {
-  const offered = new Set(sources.providers.map((provider) => provider.host));
-  const serverHosts = new Set((sources.servers ?? []).flatMap((server) => server.hosts ?? []));
-  const serverKinds = new Set((sources.servers ?? []).map((server) => server.kind));
-  const filed: string[] = [];
-  for (const host of sources.store.hosts()) {
-    const record = sources.store.read(host);
-    if (!record || record === "unreadable") continue;
-    const kind = record.kind ?? "github";
-    if (serverHosts.has(host) || (!offered.has(host) && serverKinds.has(kind))) {
-      filed.push(host);
-    }
-  }
-  return filed.sort((a, b) => a.localeCompare(b));
+  return forgeKnownHosts({ ...sources, projectHosts: undefined })
+    .map(({ host }) => host)
+    .filter((host) => {
+      const record = sources.store.read(host);
+      return record !== undefined && record !== "unreadable";
+    });
 }
 
 /**

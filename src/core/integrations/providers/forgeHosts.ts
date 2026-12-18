@@ -4,7 +4,7 @@ import {
   type ServerIntegrationKind,
   serverIntegrationHost,
 } from "@shared/forgeKinds";
-import { type ForgesView, SERVER_VIEWS, serverHostName } from "@shared/forges";
+import { SERVER_VIEWS, serverHostName } from "@shared/forges";
 import { INTEGRATION_KIND_NAMES, INTEGRATIONS_SIGN_IN_HOST } from "@shared/integrations";
 import type { IntegrationBinding } from "../binding";
 import { GITHUB_ID, type GithubIntegrationOptions, githubIntegration } from "./github";
@@ -34,9 +34,8 @@ export function forgeHostIntegration(
   kind: ServerIntegrationKind,
   options: {
     signIns: GithubIntegrationOptions["signIns"] & {
-      view: () => ForgesView;
       /** Signed-in hosts with their server kind, without building the full Settings view. */
-      signedInServerHosts?: () => { host: string; kind?: string }[];
+      signedInServerHosts: () => { host: string; kind?: string }[];
       /** The hosts with a sign-in file, read without any file's contents; null where unknown. */
       presentHosts: () => string[] | null;
     };
@@ -45,16 +44,14 @@ export function forgeHostIntegration(
 ): IntegrationBinding {
   const facts = serverIntegrationHost(kind);
   // A kind whose public host is one of its rows (GitLab's) lists it beside its servers.
-  const hosts = () => {
-    const rows = options.signIns.signedInServerHosts
-      ? options.signIns.signedInServerHosts()
-      : options.signIns.view().signIns.map((row) => ({ host: row.host, kind: row.server?.kind }));
-    return rows.filter((row) =>
-      facts.publicHostIsServerRow
-        ? row.kind === facts.kind || row.host === facts.publicHost
-        : row.kind === facts.kind && row.host !== facts.publicHost,
-    );
-  };
+  const hosts = () =>
+    options.signIns
+      .signedInServerHosts()
+      .filter((row) =>
+        facts.publicHostIsServerRow
+          ? row.kind === facts.kind || row.host === facts.publicHost
+          : row.kind === facts.kind && row.host !== facts.publicHost,
+      );
   const rowName = (host: string) =>
     facts.publicHostIsServerRow && host === facts.publicHost
       ? INTEGRATION_KIND_NAMES[kind]

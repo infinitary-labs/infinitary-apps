@@ -530,30 +530,34 @@ export class ForgeSignIns {
   }
 
   view(): ForgesView {
-    const signIns = this.signedInHosts().map((host) => {
+    const signIns = this.options.store.hosts().flatMap((host) => {
       const record = this.options.store.read(host);
+      if (record === undefined) return [];
       const health = this.health.get(host);
-      return {
-        host,
-        name: this.provider(host)?.name ?? host,
-        login: health?.login ?? (record && record !== "unreadable" ? record.login : null),
-        state: record === "unreadable" ? ("unknown" as const) : (health?.state ?? "unknown"),
-        ...(record &&
-        record !== "unreadable" &&
-        ["github", "gitlab"].includes(record.kind ?? kindByName(host) ?? "github")
-          ? {
-              commitIdentity: this.identityView(host, record),
-              identityRevision: commitIdentityRevision(record),
-            }
-          : {}),
-        projects: this.options.projectsOn(host),
-        since: record && record !== "unreadable" ? record.createdAt : 0,
-        ...(record && record !== "unreadable" && record.applicationId
-          ? { applicationId: record.applicationId }
-          : {}),
-        ...serverOf(this.provider(host)),
-        ...(record && record !== "unreadable" && record.way ? { way: record.way } : {}),
-      };
+      const provider = this.provider(host);
+      return [
+        {
+          host,
+          name: provider?.name ?? host,
+          login: health?.login ?? (record && record !== "unreadable" ? record.login : null),
+          state: record === "unreadable" ? ("unknown" as const) : (health?.state ?? "unknown"),
+          ...(record &&
+          record !== "unreadable" &&
+          ["github", "gitlab"].includes(record.kind ?? kindByName(host) ?? "github")
+            ? {
+                commitIdentity: this.identityView(host, record),
+                identityRevision: commitIdentityRevision(record),
+              }
+            : {}),
+          projects: this.options.projectsOn(host),
+          since: record && record !== "unreadable" ? record.createdAt : 0,
+          ...(record && record !== "unreadable" && record.applicationId
+            ? { applicationId: record.applicationId }
+            : {}),
+          ...serverOf(provider),
+          ...(record && record !== "unreadable" && record.way ? { way: record.way } : {}),
+        },
+      ];
     });
     return {
       signIns,
@@ -576,6 +580,26 @@ export class ForgeSignIns {
       ended: this.ended,
       ...(this.options.cli?.find() ? { githubCli: true } : {}),
     };
+  }
+
+  /** Signed-in hosts with each host's server kind, without reading projects or GitHub CLI. */
+  signedInServerHosts(): { host: string; kind?: string }[] {
+    const offered = new Map(this.options.providers.map((provider) => [provider.host, provider]));
+    const known = new Map(
+      forgeKnownHosts({ ...this.options, projectHosts: undefined }).map(({ host, kind }) => [
+        host,
+        kind,
+      ]),
+    );
+    return this.signedInHosts().map((host) => {
+      const direct = offered.get(host);
+      if (direct) return { host, ...(direct.server ? { kind: direct.server.kind } : {}) };
+      const made = this.onServers.get(host);
+      if (made) return { host, ...(made.server ? { kind: made.server.kind } : {}) };
+      const kind = known.get(host) ?? kindByName(host);
+      const server = kind ? this.serverFor(kind) : undefined;
+      return { host, ...(server ? { kind: server.kind } : {}) };
+    });
   }
 
   nameOf(host: string): string | undefined {
@@ -1434,7 +1458,7 @@ export function forgeKnownHosts(sources: ForgeHostSources): KnownForgeHost[] {
 
 /** The known hosts a store holds a readable sign-in for, read the same way at home and on a computer. */
 export function forgeFiledHosts(sources: ForgeHostSources): string[] {
-  return forgeKnownHosts(sources)
+  return forgeKnownHosts({ ...sources, projectHosts: undefined })
     .map(({ host }) => host)
     .filter((host) => {
       const record = sources.store.read(host);

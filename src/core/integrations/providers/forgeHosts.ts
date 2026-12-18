@@ -4,7 +4,7 @@ import {
   type ServerIntegrationKind,
   serverIntegrationHost,
 } from "@shared/forgeKinds";
-import { type ForgesView, SERVER_VIEWS, serverHostName } from "@shared/forges";
+import { SERVER_VIEWS, serverHostName } from "@shared/forges";
 import { INTEGRATION_KIND_NAMES, INTEGRATIONS_SIGN_IN_HOST } from "@shared/integrations";
 import type { IntegrationBinding } from "../binding";
 import { GITHUB_ID, type GithubIntegrationOptions, githubIntegration } from "./github";
@@ -34,7 +34,8 @@ export function forgeHostIntegration(
   kind: ServerIntegrationKind,
   options: {
     signIns: GithubIntegrationOptions["signIns"] & {
-      view: () => ForgesView;
+      /** Signed-in hosts with their server kind, without building the full Settings view. */
+      signedInServerHosts: () => { host: string; kind?: string }[];
       /** The hosts with a sign-in file, read without any file's contents; null where unknown. */
       presentHosts: () => string[] | null;
     };
@@ -45,29 +46,31 @@ export function forgeHostIntegration(
   // A kind whose public host is one of its rows (GitLab's) lists it beside its servers.
   const hosts = () =>
     options.signIns
-      .view()
-      .signIns.filter((row) =>
+      .signedInServerHosts()
+      .filter((row) =>
         facts.publicHostIsServerRow
-          ? row.server?.kind === facts.kind || row.host === facts.publicHost
-          : row.server?.kind === facts.kind && row.host !== facts.publicHost,
+          ? row.kind === facts.kind || row.host === facts.publicHost
+          : row.kind === facts.kind && row.host !== facts.publicHost,
       );
   const rowName = (host: string) =>
     facts.publicHostIsServerRow && host === facts.publicHost
       ? INTEGRATION_KIND_NAMES[kind]
       : serverHostName(host, SERVER_VIEWS[facts.kind]);
-  const binding = (id: string) => {
-    const row = hosts().find((host) => forgeIntegrationId(kind, host.host) === id);
-    if (!row) throw new Error("This host is no longer signed in.");
-    return githubIntegration(
-      { signIns: options.signIns, gateway: options.gateway(row.host) },
+  const bindingFor = (host: string, id: string) =>
+    githubIntegration(
+      { signIns: options.signIns, gateway: options.gateway(host) },
       {
-        host: row.host,
-        name: rowName(row.host),
+        host,
+        name: rowName(host),
         label: INTEGRATION_KIND_NAMES[kind],
         id,
         kind: facts.kind,
       },
     );
+  const binding = (id: string) => {
+    const row = hosts().find((host) => forgeIntegrationId(kind, host.host) === id);
+    if (!row) throw new Error("This host is no longer signed in.");
+    return bindingFor(row.host, id);
   };
   return {
     kind,
@@ -75,7 +78,7 @@ export function forgeHostIntegration(
       hosts().flatMap((row) => {
         const id = forgeIntegrationId(kind, row.host);
         // Each host is a service of its own: one GitLab server is not another's account.
-        return binding(id)
+        return bindingFor(row.host, id)
           .connections()
           .map((connection) => ({
             ...connection,

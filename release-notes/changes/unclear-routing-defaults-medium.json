@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "unclear-routing-defaults-medium",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Unclassified tasks start on a medium model instead of a high one",
+      "body": "When a task's kind cannot be classified, it now starts on a medium-tier model instead of spending a high-tier slot. Tasks with a clear kind, a named model, or an explicit escalation still use their usual tier.",
+      "noPicture": "This changes which model tier unclassified tasks start on, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

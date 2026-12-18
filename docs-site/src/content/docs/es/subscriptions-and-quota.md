@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "038426480d37ea99"
   "#your-google-ai-plan-through-antigravity":
-    "a07c13bd659ada50"
+    "bfc2398b5bc062e8"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -140,7 +140,7 @@ Los modelos Orchestrator de Antigravity se omiten porque la propia configuració
 Los modelos de Claude que ofrece tu plan empiezan en **Sin usar** dentro de **Modelos**, así que tu tripulación gasta la asignación de Claude de tu plan solo cuando tú mismo colocas uno en un nivel.
 En el tablero **Modelos**, el menú de razonamiento de cada modelo de Antigravity muestra los niveles que Antigravity ofrece para ese modelo, incluidos **Muy alto** y **Máximo**, y un modelo que no ofrece ninguno muestra **El del modelo**.
 Su cuota se lee cada cinco minutos mientras tu tripulación trabaja con ella, y cuando abres **Inteligencia** o pulsas **Actualizar**.
-Google da a cada grupo de modelos su propia asignación semanal, así que la fila muestra un medidor para los modelos Gemini y otro para los modelos Claude y GPT.
+Google da a cada grupo de modelos sus propias asignaciones de cinco horas y semanal, así que la fila muestra un medidor de sesión y uno semanal para los modelos Gemini y para los modelos Claude y GPT.
 Cuando un grupo se agota, solo se pausan los tripulantes que usan los modelos de ese grupo hasta que se renueva, y el otro grupo sigue trabajando.
 
 ## Leer la asignación de tu plan {#read-your-plans-allowance}

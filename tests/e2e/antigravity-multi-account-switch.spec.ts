@@ -70,7 +70,7 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
   if (!model) throw new Error("No shipped Antigravity model.");
   const futureResetIso = new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString();
   const usageJson = readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8").replace(
-    /2026-11-19T\d{2}:\d{2}:\d{2}Z/g,
+    /2026-11-\d{2}T\d{2}:\d{2}:\d{2}Z/g,
     futureResetIso,
   );
   const initialScenario: AgyCommandScenario = {

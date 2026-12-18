@@ -145,7 +145,7 @@ describe("pushedProviderViews", () => {
     expect(row?.windows[0]?.label).toBe("weekly");
   });
 
-  // #982: one meter per Antigravity model group, named by the families it bounds.
+  // #982: one meter per Antigravity model group window, named by the families it bounds.
   it("names a model group's five-hour and weekly windows by the families they bound", () => {
     const [row] = pushedProviderViews(
       accounts,

@@ -307,8 +307,7 @@ describe("a new Antigravity account on this computer", () => {
  * then `end_turn`, or a -32603 prompt error. The usage report is the
  * program's real capture (`tests/fixtures/antigravity/usage-report.json`)
  * with its resets moved ahead of today and, for a paid plan, the five-hour
- * limit Google's /usage page documents; its window name is not published,
- * so the bucket carries a stand-in name the meter does not show.
+ * limit Google's /usage page documents.
  */
 describe("an Antigravity account that reaches a plan limit", () => {
   const HOUR = 3_600_000;
@@ -341,11 +340,12 @@ describe("an Antigravity account that reaches a plan limit", () => {
     if (!weekly) throw new Error("The captured report's group has no weekly limit");
     weekly.remaining_fraction = left.weekly;
     weekly.reset_time = printed(resets.weekly);
+    group.buckets = [weekly];
     if (left.fiveHour !== undefined) {
       group.buckets.push({
-        id: `${id}-five-hour`,
+        id: `${id}-5h`,
         name: "Five Hour Limit Remaining",
-        window: "five-hour-as-yet-unseen",
+        window: "5h",
         remaining_fraction: left.fiveHour,
         reset_time: printed(resets.fiveHour ?? 0),
       });
@@ -410,7 +410,7 @@ describe("an Antigravity account that reaches a plan limit", () => {
         {
           providerOf: (accountId) => vault.get(accountId)?.providerId,
           latest: () => undefined,
-          // The sensor reads the weekly window alone, as the meter shows it.
+          // The sensor's latest reading has weekly room left even when 5h is spent.
           sensedLeft: () => 97.8,
           hold: (accountId, held, seen) => vault.noteCutOff(accountId, held, seen),
           holding: (accountId) => vault.cutOff(accountId)?.class === "no_headroom",

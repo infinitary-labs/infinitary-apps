@@ -11,7 +11,7 @@
         "light": "antigravity-five-hour-window-light.webp",
         "alt": "Subscriptions shows the Antigravity account with session and weekly meters for both the Claude and GPT group and the Gemini group."
       },
-      "noDocsSite": "The subscriptions page already documents Antigravity model-group meters; the five-hour meter appears in the same row with the same reset behavior.",
+      "docsSite": ["subscriptions-and-quota"],
       "provenance": { "origin": "change" }
     }
   ]

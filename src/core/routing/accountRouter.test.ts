@@ -150,6 +150,57 @@ describe("AccountSelector", () => {
     ).toBe("acct_a");
   });
 
+  // Coexisting :5h and :7d windows keep per-group isolation while bounding by the tighter window.
+  it("bounds a model group by its tighter five-hour window without affecting sibling groups", async () => {
+    const fiveHour = { resetsAtMs: Date.now() + 2 * 3_600_000, windowSeconds: 5 * 3_600 };
+    const week = { resetsAtMs: Date.now() + 4 * 86_400_000, windowSeconds: 7 * 86_400 };
+    const view: QuotaSnapshotView = {
+      ...snapshot([]),
+      providers: [
+        {
+          provider: "google-antigravity",
+          label: "Antigravity",
+          accountId: "acct_a",
+          accountLabel: "acct_a",
+          status: "ok",
+          stale: false,
+          windows: [
+            { id: "model:gemini:5h", label: "session (Gemini)", percentRemaining: 10, ...fiveHour },
+            { id: "model:gemini:7d", label: "weekly (Gemini)", percentRemaining: 90, ...week },
+            { id: "model:claude+gpt:5h", label: "session (Claude, GPT)", percentRemaining: 100 },
+            { id: "model:claude+gpt:7d", label: "weekly (Claude, GPT)", percentRemaining: 80, ...week },
+          ],
+        },
+        {
+          provider: "google-antigravity",
+          label: "Antigravity",
+          accountId: "acct_b",
+          accountLabel: "acct_b",
+          status: "ok",
+          stale: false,
+          windows: [
+            { id: "model:gemini:5h", label: "session (Gemini)", percentRemaining: 70, ...fiveHour },
+            { id: "model:gemini:7d", label: "weekly (Gemini)", percentRemaining: 50, ...week },
+            { id: "model:claude+gpt:5h", label: "session (Claude, GPT)", percentRemaining: 100 },
+            { id: "model:claude+gpt:7d", label: "weekly (Claude, GPT)", percentRemaining: 30, ...week },
+          ],
+        },
+      ],
+    };
+    const selector = new AccountSelector({
+      pool: pool([{ id: "acct_a" }, { id: "acct_b" }]),
+      quota: { latest: () => view },
+      flagshipAccountId: () => null,
+      decisions: new DecisionStore(openInMemoryDatabase()),
+    });
+    expect(
+      await selector.selectForSpawn("task-4", "google-antigravity", { model: "gemini-4-hydrogen" }),
+    ).toBe("acct_b");
+    expect(
+      await selector.selectForSpawn("task-5", "google-antigravity", { model: "claude-opus-5-5" }),
+    ).toBe("acct_a");
+  });
+
   it("selects the best-headroom account at spawn and records the decision", async () => {
     const db = openInMemoryDatabase();
     const accounts = pool([{ id: "acct_a" }, { id: "acct_b" }]);

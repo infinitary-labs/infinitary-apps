@@ -30,7 +30,7 @@ import { focusOn, pressKey } from "./windowKeys";
  * journey and needs no Mac. Its completion signal is the Antigravity
  * account's row in the tab, with the stand-in's log holding the one sign-in
  * the person started, the code they pasted, the read of what the new
- * sign-in offers and the one allowance read that follows it, each of whose model groups' weekly limits becomes a meter of the account's allowance,
+ * sign-in offers and the one allowance read that follows it, each of whose model groups' five-hour and weekly limits becomes a meter of the account's allowance,
  * and the first mate's model picker, once loaded, never offering the
  * account's model, since Antigravity runs crewmates only (INF-11256's plan).
  */

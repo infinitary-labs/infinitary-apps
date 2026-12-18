@@ -4,9 +4,9 @@ import { familyOf, groupOf, parseUsageGroups, parseUsageReport, spentHold } from
 
 /**
  * Intent: INF-3776's approved plan and #982's (INF-11388, part 1) - the
- * Antigravity allowance shows each model group's weekly limit from the
- * program's own usage report as its own meter, and a report it cannot read
- * shows no reading rather than a wrong one.
+ * Antigravity allowance shows each model group's five-hour and weekly
+ * limits from the program's own usage report as their own meters, and a
+ * report it cannot read shows no reading rather than a wrong one.
  * The fixture is the program's real answer to
  * `agy -p /usage --output-format json`, with its conversation id replaced.
  */
@@ -110,7 +110,7 @@ describe("the Antigravity usage report", () => {
   });
 
   it("leaves out a window whose name it does not know, even one an object carries itself", () => {
-    // A window id goes to the quota store as text; only "weekly" is known.
+    // A window id goes to the quota store as text; only "5h" and "weekly" are known.
     const unknown = JSON.parse(REPORT);
     for (const group of unknown.command.data.groups) {
       group.buckets = ["constructor", "toString", "five_hour"].map((window) => ({
@@ -144,7 +144,7 @@ describe("what a spent Antigravity limit holds", () => {
     NOW + 100 * 3_600_000,
     "soon",
   ];
-  const WINDOW = ["weekly", "five-hour-as-yet-unseen"];
+  const WINDOW = ["weekly", "other-unseen-window"];
   type Limit = { left: unknown; reset: number | string | undefined; window: string };
   const LIMITS: Limit[] = LEFT.flatMap((left) =>
     RESET.flatMap((reset) => WINDOW.map((window) => ({ left, reset, window }))),

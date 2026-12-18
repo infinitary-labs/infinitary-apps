@@ -1825,6 +1825,8 @@
     <string name="commandSizeLarger">Увеличить всё</string>
     <string name="commandSizeReset">Вернуть обычный размер</string>
     <string name="commandSizeSmaller">Уменьшить всё</string>
+    <string name="commandSpellingSuggest">Показать варианты написания</string>
+    <string name="commandSpellingSuggestWords">орфография, опечатка, ошибка, исправить, словарь, варианты, правый клик, меню</string>
     <string name="commandTaskCloseDone">Закрыть задачу как выполненную</string>
     <string name="commandTaskCloseDoneWords">готово, завершить, завершена, выполнена, закрыть, журнал, задача</string>
     <string name="commandTaskEditTags">Изменить метки задачи</string>
@@ -3361,6 +3363,8 @@
     <string name="menuResetAllKeys">Сбросить все сочетания…</string>
     <string name="menuSendFeedback">Отправить отзыв…</string>
     <string name="menuSettings">Настройки…</string>
+    <string name="menuSpellingAddToDictionary">Добавить в словарь</string>
+    <string name="menuSpellingNoSuggestions">Нет вариантов написания</string>
     <string name="menuWhatsNew">Что нового в Infinitary</string>
     <string name="mergeButtonAfterFixing">Слить после исправления ошибок</string>
     <string name="mergeButtonBatch">Слить в следующем пакете</string>

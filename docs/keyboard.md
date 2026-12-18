@@ -97,6 +97,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `move.first`, `move.last`, Move to the start or the end | window, run by the main process | none: chosen by name or given a key |
 | `move.page-up`, `move.page-down`, Move up or down a page | window, run by the main process | none: chosen by name or given a key |
 | `cancel`, Cancel | window, run by the main process | none: chosen by name or given a key (escape, close and back find it too) |
+| `spelling.suggest`, Show spelling suggestions | window, run by the main process | ⌘; (Ctrl+; on Linux and Windows; spelling, typo, dictionary and right click find it too); "Spelling in a text field" |
 | `cards.previous`, Show the previous card | window, run by the shell page | ⇧⌘[ (`[` or `{` with Shift) |
 | `cards.next`, Show the next card | window, run by the shell page | ⇧⌘] (`]` or `}` with Shift) |
 | `cards.next-new`, Show the next new card | window, run by the shell page | ⌥⇧⌘] (`]` or `}` with ⌥ and Shift; unread, new and jump find it too) |
@@ -308,7 +309,7 @@ A person never sees the mark and nothing in the app reads it: the end-to-end tes
 
 `commandRefusal` (`commandRefusals.ts`) says why a command cannot run, in the words command search shows beside it, from the store and the window's facts (another modal dialog is open; a panel's command asks its panel, `panelCommandRefusal`).
 What holds every key comes first: Settings picking the dictation key, then command search itself (only its own key closes it), then another open modal dialog (the picture viewer, the file viewer, the custom API form; Escape closes it first).
-The main process's own commands, the size keys, are never refused by the page.
+The main process's own commands, the size keys and Show spelling suggestions, are never refused by the page.
 
 - `focus.main-message`, Go to the main message, is the way back from wherever focus is.
   It focuses the main message through the store's `focusMainMessage`, the same focus request a closing card uses, so the words, pictures, pastes and caret wait as they were.
@@ -814,7 +815,7 @@ Closing gives focus back at once to what had it (`closeCommandSearch`), and only
 When focus was inside a card's or a panel's frame, the field inside it gets it back with its caret, as when the picture viewer closes ("Cards and frames"), unless the chosen command moves focus on.
 When nothing had focus, focus lands by the rule in "Where focus lands": the main message while the person was typing, unless the chosen command puts focus somewhere itself in the same render (`focusMainMessage`'s `yields`, `focusTakenElsewhere`), and otherwise the shown card, or the main message when no card is left.
 Each opening starts with an empty field and the first row chosen, also when search opens again while its last closing still fades out; only the search field over Settings' section list opens it with words, the ones typed there.
-A main-process command chosen there (a size step) is asked of the main process by its id on `inf:keyboard:run`, which runs the same handler its key runs.
+A main-process command chosen there (a size step, or Show spelling suggestions for the field that had focus) is asked of the main process by its id on `inf:keyboard:run`, which runs the same handler its key runs.
 
 ## Two-key shortcuts
 
@@ -944,9 +945,38 @@ Selected words copy with the pointer as with the copy key, anywhere in the main 
 A right click the page leaves to the window opens the window's own native menu at the pointer (`followWindowMenu`, `src/main/browserMenu.ts`): Copy alone over selected words, in a card's frame or the window's own text; Cut, Copy, Paste and Select All in a text field, each greyed out when the field's own edit flags refuse it, so a field with nothing selected has no Cut or Copy; and no menu over nothing selected.
 On a Mac a right click on a word selects it first, as in any Mac app, so that word's menu offers Copy.
 Each pick runs the window's own edit command in the frame the right click focused, the commands the editing keys run, so the window never reads the clipboard on its own (`src/main/security/permissions.ts`); the task browser's menu is the same native edit menu (`popEditMenu`), with its words (`menuBrowserCopy`, `menuBrowserPaste`, `menuBrowserSelectAll`) and `menuEditCut`.
-Shift+F10 or the menu key on Windows and Linux opens the same menu at the selection, the way the system opens a right click's menu from the keyboard, so no command of the app's own is needed; a Mac has no such key, and every item keeps its own key there.
+Shift+F10 or the menu key on Windows and Linux opens the same menu at the selection, the way the system opens a right click's menu from the keyboard; a Mac has no such key, and every edit keeps its own key there, while a misspelled word's suggestions are reached by Show spelling suggestions ("Spelling in a text field").
 A view that draws its own menu or keeps the right click for itself cancels the page's right click, and the window's menu stays shut over it: the picture viewer, a task's Browser tab and the knowledge graph.
 Words selected in a card also show Copy beside Annotate (`docs/card-threads.md`, "Pointing at a card").
+
+### Spelling in a text field
+
+A right click on a word a text field underlines as misspelled leads the window's menu with up to five of its spelling suggestions, then Add to Dictionary, above Cut, Copy, Paste and Select All (`windowMenuRows`, `src/main/browserMenu.ts`); a word with no suggestions shows a greyed-out No Spelling Suggestions line in their place.
+A suggestion selects the misspelled word in the field and types the suggestion over it, as typing it would, in one step of the page's own that first checks the field is still on that occurrence (`onMenuTarget`, `src/main/fieldCaret.ts`), rather than asking Chromium to replace the word it marked (`replaceMisspelling`), since Show spelling suggestions checks the word itself and a word typed a moment ago is not marked yet, or replacing the window's selection (`replace`), which can move to another editor of the frame before a second step lands.
+Add to Dictionary adds the word to the window's spelling dictionary, which on a Mac also writes it to the system's own, so the word stops being underlined.
+On a Mac the menu asks macOS's spell checker for its guesses itself (`darwinSpellingGuesses`, `src/main/darwinSpelling.ts`) and uses Electron's suggestions only when macOS gives none: set to spell in Automatic by Language, the system's default, Electron names the misspelled word but often gives no suggestions, because Chromium asks macOS about the lone word without its language, and where it gives some they are for the lone word, so a German word in an English draft gets English ones.
+It hands macOS the words around the misspelled one, up to 200 characters on each side, read from the focused field of the frame the right click landed in (`nearbyText`, `src/main/fieldCaret.ts`) and stopping where the field draws a new line: at a newline in its text, and in an editable element at a line break or an element laid out as a block.
+In an editable element they run along the text of the word's own line, such as a bold word's neighbours, and stop at text that is hidden or takes no edits, so macOS reads the word in the language of its own sentence, as the underline did: a German word in a German sentence of an English draft gets German guesses.
+The spelling rows are only for the word the menu opened on: the frame says where its field's selected word is drawn, its parent pages place that in the window, and the word must be where the window says the right click landed, or, for Shift+F10, at the selection's left edge where the menu opens; the same typo elsewhere in the field, selected meanwhile, is drawn elsewhere.
+Once the parent pages placed the word, the field is checked again (`onMenuTarget`): a field whose selection moved meanwhile opens no menu, one that no longer takes edits greys out Cut and Paste, and one that does not answer gets the edit rows alone with Cut and Paste greyed out, as focus may have moved meanwhile to another field of the frame, where the window's edits would land.
+A frame that does not answer within half a second, or a word drawn elsewhere, cannot confirm its field is on that word, so the menu shows the edit rows alone, with Cut and Paste greyed out and no suggestions or Add to Dictionary, and the person opens it again: a read that answers late may come from another field focus moved to meanwhile.
+Text macOS cannot copy whole, such as text holding a NUL, gets the guesses for the lone word in the spell checker's own language.
+On every system the menu opens only while the field is still on the word: a field whose selection or caret left the word while the frame answered, or focus that left the field, opens nothing, as does a newer right click or a move to another frame.
+A suggestion or Add to Dictionary picked in the menu acts only while it is still the newest menu, focus is still in its frame, and the field it opened for still holds focus with its selection or caret on the same occurrence of the word, at the same place in the field (`onMenuWord`, `onMenuTarget`), since the suggestion is for that occurrence, not the same typo elsewhere; the field must still take edits and let the spell checker check it, and the window's spell checker must still be on; otherwise the pick does nothing.
+Unlike the menu, the pick waits for the frame's answer however long its page is busy, so a pick made while the page is still drawing acts.
+
+Show spelling suggestions (`spelling.suggest`, ⌘;) opens the same menu from the keyboard, for the word the caret touches in the focused text field, in the window's page or a card's or a panel's frame (`openWindowMenuAtCaret`, `src/main/browserMenu.ts`).
+A Mac's web pages open no menu from a key, and on Windows and Linux the window presses keys only into its own page, never into a card's or a panel's frame ("Moving by a key of your own"), so on every system the main process reads that word in its frame and keeps it as the menu's word (`caretWord`, `src/main/fieldCaret.ts`), changing nothing in the field: the menu opens with the selection as it was, and a suggestion picked in it selects the word as it types over it.
+On a Mac macOS checks the words around it whole, as the underline did, and says whether it is misspelled (`darwinMisspelled`, `src/main/darwinSpelling.ts`); on Windows and Linux the window's own spell checker, the one that drew the underline, says so and gives its suggestions, read from the window's preload, which keeps it apart from the page (`windowSpelling`, `src/main/browserMenu.ts`).
+Either is asked only for one word of at most 100 characters in a field that takes edits and that the window and the page let the spell checker check (`spellcheck`), as a right click's menu offers spelling only there, so a selection over several words, such as Select All's, or one in an editable element that is not inside one text node, such as a word and part of a bold word after it or one that starts at an element's edge, or one outside the focused editable element or in a part of it that takes no edits, gets the edit rows alone and stays as it was; the menu then opens at the word's middle, placed in the window by the frame's parent pages, or at the pointer where the word is drawn outside its frame.
+An input that tells no page where its selection is, such as an email field, gets the edit rows alone, with Cut and Copy enabled, and the menu opens at its start.
+The window's spell checker on Windows and Linux gets half a second to answer, and a word it has not answered for gets the edit rows alone.
+Before the menu opens, the field it read must still hold focus with its selection starting and ending in the same nodes at the same places (`onMenuTarget`, `src/main/fieldCaret.ts`), or the menu does not open, since the person went on meanwhile; a word the field no longer lets the spell checker check, or a spell checker turned off meanwhile, leaves the edit rows alone, and Cut, Copy and Paste follow the field as it is then.
+A field that does not answer that check within half a second opens no menu; the check changes nothing in the field, so one answered too late leaves it as it was.
+It sends the page no click, so nothing the page draws decides where input lands; the arrows and Enter then pick in the menu, as in any native menu, and a pick acts on the kept word as above.
+Its Paste stays enabled in a field that takes edits, since the window does not read the clipboard to grey it out.
+With no text field focused it does nothing.
+A message field puts its caret back after it grows only when the caret moved (`ComposerField`), because Chromium marks a word misspelled as it is typed only while no script sets the selection after the edit.
 
 ## Key hints
 

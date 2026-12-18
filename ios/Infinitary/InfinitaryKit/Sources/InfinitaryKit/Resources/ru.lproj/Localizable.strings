@@ -1408,6 +1408,8 @@
 "commandSizeLarger" = "Увеличить всё";
 "commandSizeReset" = "Вернуть обычный размер";
 "commandSizeSmaller" = "Уменьшить всё";
+"commandSpellingSuggest" = "Показать варианты написания";
+"commandSpellingSuggestWords" = "орфография, опечатка, ошибка, исправить, словарь, варианты, правый клик, меню";
 "commandTaskCloseDone" = "Закрыть задачу как выполненную";
 "commandTaskCloseDoneWords" = "готово, завершить, завершена, выполнена, закрыть, журнал, задача";
 "commandTaskEditTags" = "Изменить метки задачи";
@@ -2710,6 +2712,8 @@
 "menuResetAllKeys" = "Сбросить все сочетания…";
 "menuSendFeedback" = "Отправить отзыв…";
 "menuSettings" = "Настройки…";
+"menuSpellingAddToDictionary" = "Добавить в словарь";
+"menuSpellingNoSuggestions" = "Нет вариантов написания";
 "menuWhatsNew" = "Что нового в Infinitary";
 "mergeButtonAfterFixing" = "Слить после исправления ошибок";
 "mergeButtonBatch" = "Слить в следующем пакете";

@@ -1408,6 +1408,8 @@
 "commandSizeLarger" = "Tout agrandir";
 "commandSizeReset" = "Revenir à la taille habituelle";
 "commandSizeSmaller" = "Tout réduire";
+"commandSpellingSuggest" = "Afficher les suggestions orthographiques";
+"commandSpellingSuggestWords" = "orthographe, faute, coquille, corriger, dictionnaire, suggestions, clic droit, menu";
 "commandTaskCloseDone" = "Clore la tâche comme terminée";
 "commandTaskCloseDoneWords" = "terminé, finir, fini, achevé, clore, fermer, fiche, tâche";
 "commandTaskEditTags" = "Modifier les étiquettes de la tâche";
@@ -2710,6 +2712,8 @@
 "menuResetAllKeys" = "Réinitialiser tous les raccourcis…";
 "menuSendFeedback" = "Envoyer un avis…";
 "menuSettings" = "Réglages…";
+"menuSpellingAddToDictionary" = "Ajouter au dictionnaire";
+"menuSpellingNoSuggestions" = "Aucune suggestion orthographique";
 "menuWhatsNew" = "Nouveautés d’Infinitary";
 "mergeButtonAfterFixing" = "Fusionner après correction des erreurs";
 "mergeButtonBatch" = "Fusionner dans le prochain lot";

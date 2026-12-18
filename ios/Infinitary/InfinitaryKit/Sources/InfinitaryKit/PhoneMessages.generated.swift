@@ -1482,6 +1482,8 @@ public enum PhoneMessages {
     public static func `commandSizeLarger`() -> String { PhoneWords.format("commandSizeLarger", []) }
     public static func `commandSizeReset`() -> String { PhoneWords.format("commandSizeReset", []) }
     public static func `commandSizeSmaller`() -> String { PhoneWords.format("commandSizeSmaller", []) }
+    public static func `commandSpellingSuggest`() -> String { PhoneWords.format("commandSpellingSuggest", []) }
+    public static func `commandSpellingSuggestWords`() -> String { PhoneWords.format("commandSpellingSuggestWords", []) }
     public static func `commandTaskCloseDone`() -> String { PhoneWords.format("commandTaskCloseDone", []) }
     public static func `commandTaskCloseDoneWords`() -> String { PhoneWords.format("commandTaskCloseDoneWords", []) }
     public static func `commandTaskEditTags`() -> String { PhoneWords.format("commandTaskEditTags", []) }
@@ -2823,6 +2825,8 @@ public enum PhoneMessages {
     public static func `menuResetAllKeys`() -> String { PhoneWords.format("menuResetAllKeys", []) }
     public static func `menuSendFeedback`() -> String { PhoneWords.format("menuSendFeedback", []) }
     public static func `menuSettings`() -> String { PhoneWords.format("menuSettings", []) }
+    public static func `menuSpellingAddToDictionary`() -> String { PhoneWords.format("menuSpellingAddToDictionary", []) }
+    public static func `menuSpellingNoSuggestions`() -> String { PhoneWords.format("menuSpellingNoSuggestions", []) }
     public static func `menuWhatsNew`() -> String { PhoneWords.format("menuWhatsNew", []) }
     public static func `mergeButtonAfterFixing`() -> String { PhoneWords.format("mergeButtonAfterFixing", []) }
     public static func `mergeButtonBatch`() -> String { PhoneWords.format("mergeButtonBatch", []) }
@@ -9622,6 +9626,8 @@ extension PhoneWords {
         "commandSizeLarger": [],
         "commandSizeReset": [],
         "commandSizeSmaller": [],
+        "commandSpellingSuggest": [],
+        "commandSpellingSuggestWords": [],
         "commandTaskCloseDone": [],
         "commandTaskCloseDoneWords": [],
         "commandTaskEditTags": [],
@@ -10963,6 +10969,8 @@ extension PhoneWords {
         "menuResetAllKeys": [],
         "menuSendFeedback": [],
         "menuSettings": [],
+        "menuSpellingAddToDictionary": [],
+        "menuSpellingNoSuggestions": [],
         "menuWhatsNew": [],
         "mergeButtonAfterFixing": [],
         "mergeButtonBatch": [],

@@ -1618,6 +1618,8 @@
     <string name="commandSizeLarger">Phóng to mọi thứ</string>
     <string name="commandSizeReset">Trở về kích cỡ bình thường</string>
     <string name="commandSizeSmaller">Thu nhỏ mọi thứ</string>
+    <string name="commandSpellingSuggest">Hiện gợi ý chính tả</string>
+    <string name="commandSpellingSuggestWords">chính tả, lỗi đánh máy, sai chính tả, sửa, từ điển, gợi ý, nhấp chuột phải, menu</string>
     <string name="commandTaskCloseDone">Đóng tác vụ là đã xong</string>
     <string name="commandTaskCloseDoneWords">xong, hoàn tất, hoàn thành, đóng, hồ sơ, tác vụ</string>
     <string name="commandTaskEditTags">Sửa nhãn của tác vụ</string>
@@ -3037,6 +3039,8 @@
     <string name="menuResetAllKeys">Đặt lại tất cả phím tắt…</string>
     <string name="menuSendFeedback">Gửi phản hồi…</string>
     <string name="menuSettings">Cài đặt…</string>
+    <string name="menuSpellingAddToDictionary">Thêm vào từ điển</string>
+    <string name="menuSpellingNoSuggestions">Không có gợi ý chính tả</string>
     <string name="menuWhatsNew">Có gì mới trong Infinitary</string>
     <string name="mergeButtonAfterFixing">Gộp sau khi sửa các sự cố</string>
     <string name="mergeButtonBatch">Gộp trong lô tiếp theo</string>

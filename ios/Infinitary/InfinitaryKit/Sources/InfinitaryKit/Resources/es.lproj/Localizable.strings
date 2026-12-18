@@ -1408,6 +1408,8 @@
 "commandSizeLarger" = "Agrandar todo";
 "commandSizeReset" = "Volver al tamaño habitual";
 "commandSizeSmaller" = "Achicar todo";
+"commandSpellingSuggest" = "Mostrar sugerencias ortográficas";
+"commandSpellingSuggestWords" = "ortografía, errata, mal escrito, corregir, diccionario, sugerencias, clic derecho, menú";
 "commandTaskCloseDone" = "Cerrar la tarea como hecha";
 "commandTaskCloseDoneWords" = "hecho, terminar, terminada, completar, cerrar, registro, tarea";
 "commandTaskEditTags" = "Editar las etiquetas de la tarea";
@@ -2710,6 +2712,8 @@
 "menuResetAllKeys" = "Restablecer todas las teclas…";
 "menuSendFeedback" = "Enviar comentarios…";
 "menuSettings" = "Configuración…";
+"menuSpellingAddToDictionary" = "Añadir al diccionario";
+"menuSpellingNoSuggestions" = "No hay sugerencias ortográficas";
 "menuWhatsNew" = "Novedades de Infinitary";
 "mergeButtonAfterFixing" = "Fusionar tras corregir los errores";
 "mergeButtonBatch" = "Fusionar en el próximo lote";

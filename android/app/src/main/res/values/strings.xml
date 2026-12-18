@@ -1687,6 +1687,8 @@
     <string name="commandSizeLarger">Make everything larger</string>
     <string name="commandSizeReset">Return to the usual size</string>
     <string name="commandSizeSmaller">Make everything smaller</string>
+    <string name="commandSpellingSuggest">Show spelling suggestions</string>
+    <string name="commandSpellingSuggestWords">spell, spelling, misspelled, typo, correct, dictionary, suggestions, right click, menu</string>
     <string name="commandTaskCloseDone">Close the task as done</string>
     <string name="commandTaskCloseDoneWords">done, finish, finished, complete, close, record, task</string>
     <string name="commandTaskEditTags">Edit the task\'s tags</string>
@@ -3145,6 +3147,8 @@
     <string name="menuResetAllKeys">Reset All Keys…</string>
     <string name="menuSendFeedback">Send Feedback…</string>
     <string name="menuSettings">Settings…</string>
+    <string name="menuSpellingAddToDictionary">Add to Dictionary</string>
+    <string name="menuSpellingNoSuggestions">No Spelling Suggestions</string>
     <string name="menuWhatsNew">What’s New in Infinitary</string>
     <string name="mergeButtonAfterFixing">Merge after fixing errors</string>
     <string name="mergeButtonBatch">Merge in the next batch</string>

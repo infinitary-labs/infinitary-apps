@@ -1756,6 +1756,8 @@
     <string name="commandSizeLarger">Agrandar todo</string>
     <string name="commandSizeReset">Volver al tamaño habitual</string>
     <string name="commandSizeSmaller">Achicar todo</string>
+    <string name="commandSpellingSuggest">Mostrar sugerencias ortográficas</string>
+    <string name="commandSpellingSuggestWords">ortografía, errata, mal escrito, corregir, diccionario, sugerencias, clic derecho, menú</string>
     <string name="commandTaskCloseDone">Cerrar la tarea como hecha</string>
     <string name="commandTaskCloseDoneWords">hecho, terminar, terminada, completar, cerrar, registro, tarea</string>
     <string name="commandTaskEditTags">Editar las etiquetas de la tarea</string>
@@ -3253,6 +3255,8 @@
     <string name="menuResetAllKeys">Restablecer todas las teclas…</string>
     <string name="menuSendFeedback">Enviar comentarios…</string>
     <string name="menuSettings">Configuración…</string>
+    <string name="menuSpellingAddToDictionary">Añadir al diccionario</string>
+    <string name="menuSpellingNoSuggestions">No hay sugerencias ortográficas</string>
     <string name="menuWhatsNew">Novedades de Infinitary</string>
     <string name="mergeButtonAfterFixing">Fusionar tras corregir los errores</string>
     <string name="mergeButtonBatch">Fusionar en el próximo lote</string>

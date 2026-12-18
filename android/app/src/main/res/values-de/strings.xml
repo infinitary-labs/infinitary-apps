@@ -1687,6 +1687,8 @@
     <string name="commandSizeLarger">Alles größer machen</string>
     <string name="commandSizeReset">Zur üblichen Größe zurückkehren</string>
     <string name="commandSizeSmaller">Alles kleiner machen</string>
+    <string name="commandSpellingSuggest">Rechtschreibvorschläge zeigen</string>
+    <string name="commandSpellingSuggestWords">Rechtschreibung, Tippfehler, falsch geschrieben, korrigieren, Wörterbuch, Vorschläge, Rechtsklick, Menü</string>
     <string name="commandTaskCloseDone">Aufgabe als erledigt schließen</string>
     <string name="commandTaskCloseDoneWords">erledigt, fertig, beenden, abgeschlossen, abschließen, schließen, Protokoll, Aufgabe</string>
     <string name="commandTaskEditTags">Tags der Aufgabe bearbeiten</string>
@@ -3145,6 +3147,8 @@
     <string name="menuResetAllKeys">Alle Tasten zurücksetzen …</string>
     <string name="menuSendFeedback">Feedback senden …</string>
     <string name="menuSettings">Einstellungen …</string>
+    <string name="menuSpellingAddToDictionary">Zum Wörterbuch hinzufügen</string>
+    <string name="menuSpellingNoSuggestions">Keine Rechtschreibvorschläge</string>
     <string name="menuWhatsNew">Neu in Infinitary</string>
     <string name="mergeButtonAfterFixing">Nach dem Beheben der Fehler zusammenführen</string>
     <string name="mergeButtonBatch">Im nächsten Bündel zusammenführen</string>

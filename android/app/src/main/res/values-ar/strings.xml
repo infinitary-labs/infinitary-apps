@@ -1963,6 +1963,8 @@
     <string name="commandSizeLarger">تكبير كل شيء</string>
     <string name="commandSizeReset">العودة إلى الحجم المعتاد</string>
     <string name="commandSizeSmaller">تصغير كل شيء</string>
+    <string name="commandSpellingSuggest">عرض الاقتراحات الإملائية</string>
+    <string name="commandSpellingSuggestWords">إملاء, تدقيق, خطأ, تصحيح, قاموس, اقتراحات, نقر بزر الماوس الأيمن, قائمة</string>
     <string name="commandTaskCloseDone">إغلاق المهمة كمنجزة</string>
     <string name="commandTaskCloseDoneWords">تم, إنهاء, منتهية, مكتملة, إغلاق, سجل, مهمة</string>
     <string name="commandTaskEditTags">تعديل وسوم المهمة</string>
@@ -3577,6 +3579,8 @@
     <string name="menuResetAllKeys">إعادة تعيين كل المفاتيح…</string>
     <string name="menuSendFeedback">إرسال ملاحظات…</string>
     <string name="menuSettings">الإعدادات…</string>
+    <string name="menuSpellingAddToDictionary">إضافة إلى القاموس</string>
+    <string name="menuSpellingNoSuggestions">لا توجد اقتراحات إملائية</string>
     <string name="menuWhatsNew">ما الجديد في Infinitary</string>
     <string name="mergeButtonAfterFixing">الدمج بعد إصلاح الأخطاء</string>
     <string name="mergeButtonBatch">الدمج في الدفعة التالية</string>

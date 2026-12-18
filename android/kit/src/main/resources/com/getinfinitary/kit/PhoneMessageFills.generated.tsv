@@ -1476,6 +1476,8 @@ commandSettingsUsageWords
 commandSizeLarger		
 commandSizeReset		
 commandSizeSmaller		
+commandSpellingSuggest		
+commandSpellingSuggestWords		
 commandTaskCloseDone		
 commandTaskCloseDoneWords		
 commandTaskEditTags		
@@ -2817,6 +2819,8 @@ menuKeyboardSettings
 menuResetAllKeys		
 menuSendFeedback		
 menuSettings		
+menuSpellingAddToDictionary		
+menuSpellingNoSuggestions		
 menuWhatsNew		
 mergeButtonAfterFixing		
 mergeButtonBatch		

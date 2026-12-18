@@ -216,18 +216,16 @@ export class IntegrationsService {
   rosterLine(): string | undefined {
     const rows = this.rows();
     if (rows.length === 0) return undefined;
-    let anyUseOn = false;
+    const useOns = rows.map((row) => this.useOn.view(row));
     const line = rows
-      .map((row) => {
+      .map((row, index) => {
         const name = this.names.rowName(row);
-        const useOn = this.useOn.view(row);
-        const limited = Boolean(useOn.useOn || useOn.useOnUnread);
-        if (limited) anyUseOn = true;
+        const useOn = useOns[index];
         const facts = [
           row.connection.account ? `signed in as ${row.connection.account}` : undefined,
           row.shared ? `connection ${row.ref}` : undefined,
           // i18n-exempt: words served to the first mate, which stay English
-          limited ? "limited by Use on" : undefined,
+          useOn?.useOn || useOn?.useOnUnread ? "limited by Use on" : undefined,
           row.settings.paused === true ? "paused" : undefined,
           heldFacts(row.connection).heldWhy,
           row.settings.renamed ? integrationRenameWords(row.settings.renamed) : undefined,
@@ -238,7 +236,7 @@ export class IntegrationsService {
       .join("; ");
     const notes = [
       rows.some((row) => row.shared) ? SEVERAL_WORDS : undefined,
-      anyUseOn ? USE_ON_ROSTER_WORDS : undefined,
+      useOns.some((useOn) => useOn.useOn || useOn.useOnUnread) ? USE_ON_ROSTER_WORDS : undefined,
     ].filter(Boolean);
     return notes.length > 0 ? `${line}. ${notes.join(" ")}` : line;
   }
@@ -267,7 +265,6 @@ export class IntegrationsService {
     reads: RuleReads = this.options.store.ruleReads(),
     policy: McpPolicy = this.mcpPolicy(),
   ): Record<string, unknown> {
-    const asker = row.binding.asksItself?.name;
     const useOn = this.useOn.view(row);
     return {
       name: this.names.rowName(row),
@@ -278,7 +275,7 @@ export class IntegrationsService {
       ...(row.connection.account ? { account: row.connection.account } : {}),
       ...(row.shared ? { several: SEVERAL_WORDS } : {}),
       ...(useOn.useOn || useOn.useOnUnread ? { useOn: USE_ON_ROSTER_WORDS } : {}),
-      ...(asker ? { asks: placeAsksWords(asker) } : {}),
+      ...(row.binding.asksItself ? { asks: placeAsksWords(row.binding.asksItself.name) } : {}),
       health: row.connection.health,
       ...(row.settings.paused === true ? { paused: true } : {}),
       ...heldFacts(row.connection),
@@ -315,7 +312,6 @@ export class IntegrationsService {
     const outside = caller && this.useOn.refused(caller, row);
     if (outside) return outside;
     const [reads, policy] = [this.options.store.ruleReads(), this.mcpPolicy()];
-    const asker = row.binding.asksItself?.name;
     return {
       integration: this.names.rowName(row),
       id: row.connection.id,
@@ -327,7 +323,7 @@ export class IntegrationsService {
       health: row.connection.health,
       ...(row.settings.paused === true ? { paused: true } : {}),
       ...heldFacts(row.connection),
-      ...(asker ? { asks: placeAsksWords(asker) } : {}),
+      ...(row.binding.asksItself ? { asks: placeAsksWords(row.binding.asksItself.name) } : {}),
       ...(row.connection.about ? { about: row.connection.about } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);
@@ -517,11 +513,10 @@ export class IntegrationsService {
     const spec =
       "connection" in row ? row.connection.actions.find((at) => at.name === "write") : undefined;
     const caller: IntegrationCaller = { kind: "task", taskId };
-    const at =
-      spec && "connection" in row
-        ? { row, view: { name: this.names.rowName(row) }, spec }
-        : undefined;
-    if (at) this.options.audit?.(caller, callAudit(caller, at, input, "words", outcome));
+    if (spec && "connection" in row) {
+      const at = { row, view: { name: this.names.rowName(row) }, spec };
+      this.options.audit?.(caller, callAudit(caller, at, input, "words", outcome));
+    }
   }
 
   /** The crew's mode on the computer a task runs on, as the one check reads it. */
@@ -820,12 +815,7 @@ export class IntegrationsService {
     const noFile = this.fileRefusal(caller, view.name, spec);
     if (noFile) return done({ kind: "refused", why: noFile });
     // The policy may have changed while the ask waited for the captain.
-    const blocked = mcpRefusal(
-      this.mcpPolicy(caller),
-      row.connection,
-      this.names.rowName(row),
-      spec,
-    );
+    const blocked = mcpRefusal(this.mcpPolicy(caller), row.connection, view.name, spec);
     if (blocked) return done({ kind: "refused", why: blocked });
     // A row asked ahead keeps its task yes, for the scope its input still names, and runs nothing.
     if (ask.ahead) {
@@ -1556,11 +1546,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     return rows;
   }
 
-  private viewOf(
-    row: Row,
-    reads: RuleReads = this.options.store.ruleReads(),
-    policy: McpPolicy = this.mcpPolicy(),
-  ): IntegrationView {
+  private viewOf(row: Row, reads: RuleReads, policy: McpPolicy): IntegrationView {
     return {
       id: row.connection.id,
       kind: row.binding.kind,

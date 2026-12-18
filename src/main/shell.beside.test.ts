@@ -180,6 +180,8 @@ describe("the window beside a command's first mate", () => {
     ]);
     expect(older.there.look.appearance.theme).toBe("dark");
     expect(at.shell.preferences.get().appearance.waitingIndicator).toBeUndefined();
+    // Settings turns the switch off and says why (`ThisMac.noNotch`).
+    expect(at.shell.thisMac()).toMatchObject({ noNotch: true });
 
     const newer = commandRun();
     await newer.open().settled();
@@ -187,6 +189,7 @@ describe("the window beside a command's first mate", () => {
     await beside.start();
     await beside.shell.dispatch("inf:settings:appearance:set", [chosen]);
     expect(newer.asked("inf:settings:appearance:set")).toEqual([[chosen]]);
+    expect(beside.shell.thisMac()).not.toHaveProperty("noNotch");
   });
 
   // The same review: a save pressed before the first mate's welcome waits for it, so an older

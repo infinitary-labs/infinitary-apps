@@ -364,6 +364,9 @@ export class Shell {
       ...(this.homeLinkBack ? { linkBack: this.homeLinkBack } : {}),
       ...(command ? { command } : {}),
       ...(beside ? { byCommand: true as const } : {}),
+      ...(this.mode?.kind === "beside" && this.mode.beside.lacksNotch()
+        ? { noNotch: true as const }
+        : {}),
     };
   }
 

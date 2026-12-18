@@ -71,6 +71,7 @@
   "settingsAppearanceHeading": "Giao diện",
   "settingsAppearanceIndicator": "Notch",
   "settingsAppearanceIndicatorDescription": "Hiển thị số quyết định và ghi chú ở đầu mỗi màn hình khi một ứng dụng khác ở phía trước.",
+  "settingsAppearanceIndicatorOlder": "Không khả dụng: thuyền phó chạy ở đây là bản cũ và không lưu được lựa chọn Notch. Hãy cập nhật để bật.",
   "settingsAppearanceIndicatorWidth": "Độ rộng Notch",
   "settingsAppearanceKeepMaximized": "Giữ thẻ ở trạng thái phóng to",
   "settingsAppearanceKeepMaximizedDescription": "Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.",

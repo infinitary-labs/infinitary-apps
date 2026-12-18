@@ -425,6 +425,12 @@ export class BesideWindow {
     return this.window.dispatch(channel, rawArgs, viewer);
   }
 
+  /** Whether the first mate welcomed this window and is from before the Notch (`waiting-indicator`). */
+  lacksNotch(): boolean {
+    const changes = this.window.homeChanges();
+    return changes !== null && !listsChange(changes, WAITING_INDICATOR);
+  }
+
   /** The notice over the window, while no command runs. */
   notice(): CommandNotice | null {
     return this.shown;
@@ -1124,6 +1130,8 @@ export class BesideWindow {
     // A start, or Restart it, ends only on a welcome from the run it started, through the door that
     // run opened: never the run replaced, or one started by hand meanwhile.
     this.welcomedOn = this.window.connection();
+    // Settings reads from the welcome whether the first mate keeps the Notch choice.
+    this.options.changed();
     const status = this.options.beside.status();
     this.settleRestart(status);
     this.settleStart(status);

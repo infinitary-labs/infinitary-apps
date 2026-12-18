@@ -154,21 +154,28 @@ function WaitingIndicatorRow() {
   const choice = useShellStore((s) => s.waitingIndicator);
   const save = useShellStore((s) => s.setWaitingIndicator);
   const error = useShellStore((s) => s.appearanceError);
+  const thisMac = useShellStore((s) => s.thisMac);
+  // The first mate beside this window is from before the Notch and could not keep the choice.
+  const older = thisMac?.role === "home" && thisMac.noNotch === true;
   return (
     <SettingRow
       id="waiting-indicator"
       title={m.settingsAppearanceIndicator()}
-      description={m.settingsAppearanceIndicatorDescription()}
+      description={
+        older ? m.settingsAppearanceIndicatorOlder() : m.settingsAppearanceIndicatorDescription()
+      }
       error={error?.choice === "waitingIndicator" ? error.message : null}
       control={
         <Switch
-          checked={choice.enabled}
+          checked={choice.enabled && !older}
+          disabled={older}
           aria-label={m.settingsAppearanceIndicator()}
           onChange={(enabled) => save({ ...choice, enabled })}
         />
       }
       below={
-        choice.enabled && (
+        choice.enabled &&
+        !older && (
           <label
             style={{
               display: "flex",

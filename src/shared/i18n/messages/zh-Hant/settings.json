@@ -71,6 +71,7 @@
   "settingsAppearanceHeading": "外觀",
   "settingsAppearanceIndicator": "Notch",
   "settingsAppearanceIndicatorDescription": "當其他 App 位於前景時，在每個螢幕頂端顯示決定和筆記的數量。",
+  "settingsAppearanceIndicatorOlder": "無法使用：此處執行的大副版本較舊，無法儲存 Notch 的選擇。更新後即可開啟。",
   "settingsAppearanceIndicatorWidth": "Notch 寬度",
   "settingsAppearanceKeepMaximized": "讓卡片保持最大化",
   "settingsAppearanceKeepMaximizedDescription": "最大化一張卡片後，所有卡片都會保持最大化，直到你還原其中一張。",

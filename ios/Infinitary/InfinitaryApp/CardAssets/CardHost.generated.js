@@ -129390,6 +129390,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Show decision and note counts at the top of each display when another app is in front.`;
   }
+  function settingsAppearanceIndicatorOlder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير متاح: نائب القبطان العامل هنا أقدم ولا يستطيع حفظ اختيار Notch. حدّثه لتفعيله.`;
+      case "de":
+        return `Nicht verfügbar: Der hier laufende Erste Offizier ist älter und kann die Notch-Wahl nicht speichern. Aktualisiere ihn, um sie einzuschalten.`;
+      case "es":
+        return `No disponible: el primer oficial que se ejecuta aquí es más antiguo y no puede guardar la opción de Notch. Actualízalo para activarla.`;
+      case "fr":
+        return `Indisponible : le second qui tourne ici est plus ancien et ne peut pas garder le choix de Notch. Mets-le à jour pour l'activer.`;
+      case "ja":
+        return `利用できません: ここで動いている一等航海士は古い版で、Notch の設定を保存できません。更新するとオンにできます。`;
+      case "ko":
+        return `사용할 수 없음: 여기서 실행 중인 일등항해사가 이전 버전이라 Notch 선택을 저장할 수 없습니다. 업데이트하면 켤 수 있습니다.`;
+      case "pl":
+        return `Niedostępne: działający tu pierwszy oficer jest starszy i nie zapisze wyboru Notch. Zaktualizuj go, aby to włączyć.`;
+      case "pt-BR":
+        return `Indisponível: o imediato que roda aqui é mais antigo e não consegue guardar a escolha de Notch. Atualize-o para ativar.`;
+      case "ru":
+        return `Недоступно: запущенный здесь старпом старой версии и не может сохранить выбор Notch. Обновите его, чтобы включить.`;
+      case "vi":
+        return `Không khả dụng: thuyền phó chạy ở đây là bản cũ và không lưu được lựa chọn Notch. Hãy cập nhật để bật.`;
+      case "zh-Hans":
+        return `不可用：此处运行的大副版本较旧，无法保存 Notch 的选择。更新后即可开启。`;
+      case "zh-Hant":
+        return `無法使用：此處執行的大副版本較舊，無法儲存 Notch 的選擇。更新後即可開啟。`;
+      case "en-XA":
+        return `[Ñöţ áṽáîļáƀļé: ţĥé ƒîŕšţ ɱáţé ŕûññîñĝ ĥéŕé îš öļðéŕ áñð çáññöţ ķééþ ţĥé Ñöţçĥ çĥöîçé. Ûþðáţé îţ ţö ţûŕñ ţĥîš öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not available: the first mate running here is older and cannot keep the Notch choice. Update it to turn this on.‬`;
+    }
+    return `Not available: the first mate running here is older and cannot keep the Notch choice. Update it to turn this on.`;
+  }
   function settingsAppearanceIndicatorWidth() {
     switch (currentLanguage()) {
       case "ar":
@@ -249451,6 +249484,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceHeading,
     settingsAppearanceIndicator,
     settingsAppearanceIndicatorDescription,
+    settingsAppearanceIndicatorOlder,
     settingsAppearanceIndicatorWidth,
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
@@ -256108,6 +256142,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceHeading": [],
     "settingsAppearanceIndicator": [],
     "settingsAppearanceIndicatorDescription": [],
+    "settingsAppearanceIndicatorOlder": [],
     "settingsAppearanceIndicatorWidth": [],
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
@@ -274366,7 +274401,13 @@ ${startersHtml()}`;
        * the first mate in a program of its own (docs/run.md, "Quit and Stop"):
        * quitting closes only the window, and Settings → General offers Stop.
        */
-      byCommand: literal(true).optional()
+      byCommand: literal(true).optional(),
+      /**
+       * The first mate beside this window is from before the Notch (the
+       * `waiting-indicator` contract change) and cannot keep its choice, so
+       * Settings → Appearance turns the Notch switch off and says why.
+       */
+      noNotch: literal(true).optional()
     }),
     strictObject({
       role: literal("view"),

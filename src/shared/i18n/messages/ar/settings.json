@@ -81,6 +81,7 @@
   "settingsAppearanceHeading": "المظهر",
   "settingsAppearanceIndicator": "Notch",
   "settingsAppearanceIndicatorDescription": "اعرض عدد القرارات والملاحظات أعلى كل شاشة عندما يكون تطبيق آخر في المقدمة.",
+  "settingsAppearanceIndicatorOlder": "غير متاح: نائب القبطان العامل هنا أقدم ولا يستطيع حفظ اختيار Notch. حدّثه لتفعيله.",
   "settingsAppearanceIndicatorWidth": "عرض Notch",
   "settingsAppearanceKeepMaximized": "إبقاء البطاقات مكبّرة",
   "settingsAppearanceKeepMaximizedDescription": "بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.",

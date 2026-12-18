@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "batch-keeps-required-description-lines",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A batch of several changes keeps the lines your project requires in its description",
+      "body": "On a project with batched pull requests, a batch of two or more changes now carries the words each change's own pull request has above its story, with issue references first, shared lines once, and matching checklist items merged into one line. When every story fits in the description without project templates, those templates are left out so no story moves to a comment. Before, only a batch of one change carried them.",
+      "noPicture": "No screen in the app changes: the batch pull request's description where your project lives carries the lines.",
+      "noDocsSite": "The Projects page describes batched pull requests without listing what a batch's description holds; this fix makes a batch of several carry what a batch of one already did.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

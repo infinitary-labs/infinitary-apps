@@ -159,7 +159,8 @@ test("link prints a computer's link and a phone's code from a running command, e
  */
 test("a run whose settings file names a port links devices at that port", async () => {
   const data = scratchDir("link-command-port-data-");
-  const { INFINITARY_CONNECTION_LOOPBACK_PORT: _loopback, ...own } = await environment(data);
+  const { INFINITARY_CONNECTION_LOOPBACK_PORT: _loopback, ...own }: Record<string, string> =
+    await environment(data);
   const env = { ...own, INFINITARY_STAND_IN_ADDRESSES: "127.0.0.1" };
   const port = await claimedPort();
   const settings = join(scratchDir("link-command-settings-"), "infinitary.json");

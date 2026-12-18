@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { delimiter, isAbsolute, resolve } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 
 /**
  * The settings file a run names (`<app> run --settings <file>`, docs/run.md;
@@ -86,7 +87,7 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
       port > SETTINGS_PORT_MAX
     ) {
       return refuse(
-        `"port" must be a whole number from ${SETTINGS_PORT_MIN} to ${SETTINGS_PORT_MAX}, such as 47633`,
+        m.runSettingsPort({ min: String(SETTINGS_PORT_MIN), max: String(SETTINGS_PORT_MAX) }),
       );
     }
     settings.port = port;

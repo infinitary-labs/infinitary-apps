@@ -217,6 +217,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | rebase merges, merge commits (the host's settings) | слияния с перебазированием, коммиты слияния | Named only as the settings where the project lives; the app's own action stays "обновить". |
 | record (a Usage record) | запись | Kept apart from a task's "журнал". |
 | relay (Infinitary's push relay) | ретранслятор Infinitary | Masculine; it passes sealed notifications and notes it cannot read; a sealed note is "запечатанное сообщение". |
+| relay (one a person runs, which their devices reach this computer through) | ретранслятор | Masculine ("ваш ретранслятор"); it carries only the devices' encrypted connection. |
 | remote access | удалённый доступ | What `disableRemoteAccess` turns off: every connection from or to another device. |
 | Remote Login (macOS's own name) | «Удаленный вход» | macOS's own Russian name in Sharing, in its spelling, quoted mid-sentence. |
 | Remove (a device) | Удалить | |

@@ -11,7 +11,7 @@ source:
   "#your-projects-go-where-they-live":
     "0b427edae1f8b233"
   "#your-other-computers-and-your-phone":
-    "e58b76ef31690fec"
+    "3dcf3682c5ccea79"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
@@ -80,7 +80,11 @@ Quando um tripulante prepara uma cópia de trabalho ou faz a tarefa dele, ele po
 
 Os computadores e celulares que você adiciona conversam com o computador onde seu imediato mora.
 Ajustes → **Dispositivos** diz como eles o encontram.
-**Pela internet** diz “Nunca. O Infinitary não abre este computador para a internet.”
+O Infinitary não abre este computador para a internet.
+
+Se você ativar em **Pela internet** um retransmissor que você roda, este computador mantém uma conexão com ele, e seus outros computadores o usam quando estão longe.
+O retransmissor vê de que endereço cada um se conecta, quando se conecta e quanto envia, nunca o quê: a conexão fica criptografada de ponta a ponta.
+Veja [Um retransmissor que você roda](/pt-br/your-other-computers/#a-relay-you-run).
 
 Um login que você digita para outro computador vai para esse computador uma vez.
 O computador onde seu imediato mora não guarda nenhuma cópia.

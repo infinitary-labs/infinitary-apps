@@ -730,6 +730,8 @@ export type FirstmateApi = {
      * there (docs/view.md, "Out of reach: another address").
      */
     reachAt: (address: string) => Promise<ReachAtAnswer>;
+    /** The relay devices reach this computer through from any network, `host:port`, or null for none (docs/relay.md). */
+    setRelay: (at: string | null) => Promise<DeviceAddresses>;
     /** Where a project's next task starts: a computer that runs work by its id, or null for this Mac. */
     runsOn: (repoId: string, deviceId: string | null) => Promise<RepoView>;
     /** What this app is on its Mac: the one holding Firstmate, or controlling another. */

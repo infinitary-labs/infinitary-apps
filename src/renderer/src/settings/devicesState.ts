@@ -533,4 +533,9 @@ export type DevicesTabViewProps = {
   onToggleDeviceTailscale?: (deviceId: string, enabled: boolean) => void;
   onLogoutDeviceTailscale?: (deviceId: string) => void;
   onOpenExternal?: (url: string) => void;
+  /**
+   * Sets the relay devices reach this computer through, or turns it off with
+   * null (docs/relay.md); resolves false when the computer refused it.
+   */
+  onSetRelay?: (at: string | null) => Promise<boolean>;
 };

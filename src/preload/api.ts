@@ -416,6 +416,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         ),
       reachAt: (address) =>
         readableRequest("inf:devices:reach-at", () => invoke("inf:devices:reach-at", address)),
+      setRelay: (at) => invoke("inf:devices:relay:set", at),
       runsOn: (repoId, deviceId) =>
         readableRequest("inf:devices:runs-on", () =>
           invoke("inf:devices:runs-on", repoId, deviceId),

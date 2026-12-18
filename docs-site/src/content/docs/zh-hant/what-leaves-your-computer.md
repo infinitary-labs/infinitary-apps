@@ -11,7 +11,7 @@ source:
   "#your-projects-go-where-they-live":
     "0b427edae1f8b233"
   "#your-other-computers-and-your-phone":
-    "e58b76ef31690fec"
+    "3dcf3682c5ccea79"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
@@ -80,7 +80,11 @@ Infinitary 在你的電腦上執行，透過你已經有的訂閱方案運作。
 
 你加入的電腦和手機，會和大副所在的電腦溝通。
 設定 → **裝置** 會說明它們怎麼找到它。
-**透過網際網路** 顯示的是「永遠不會。Infinitary 不會把這台電腦開放到網際網路上。」
+Infinitary 不會把這台電腦開放到網際網路上。
+
+如果你在 **透過網際網路** 下開啟了你自己執行的中繼服務，這台電腦會與它保持連線，你的其他電腦在外面時會使用它。
+中繼服務只看得到每台電腦從哪個位址連線、何時連線、傳送了多少，看不到內容：連線全程保持加密。
+請看 [你自己執行的中繼服務](/zh-hant/your-other-computers/#a-relay-you-run)。
 
 你為另一台電腦輸入的登入資訊，只會傳到那台電腦一次。
 大副所在的電腦不會留下副本。

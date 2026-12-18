@@ -28,6 +28,7 @@ import {
   userDisplayName,
 } from "./devices";
 import { offerParts, packageRouteSaid } from "./deviceUpdateNudge";
+import { deviceWayLines } from "./deviceWayActions";
 import { type DictationKey, type DictationSettings, dictationKeySchema } from "./dictation";
 import { FONT_SLOTS, type FontChoices, type FontSlot, fontFamilySchema } from "./fonts";
 import { hostOfAddress, kindByName } from "./forge";
@@ -803,6 +804,7 @@ const actionLines = {
       arrival: { tailscale: Boolean(v.enabled) },
     }),
   },
+  ...deviceWayLines,
   font: {
     fields: ["fonts"],
     area: "appearance",

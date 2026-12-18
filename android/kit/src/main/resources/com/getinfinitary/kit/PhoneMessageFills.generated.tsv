@@ -5329,6 +5329,24 @@ settingsDevicesPhoneCodeLabel
 settingsDevicesPhonePlayCodeLabel		
 settingsDevicesPreferredAddress		
 settingsDevicesReachedTailscaleAs	name	
+settingsDevicesRelayAddressHint		
+settingsDevicesRelayAddressLabel		
+settingsDevicesRelayConnecting		
+settingsDevicesRelayFull		
+settingsDevicesRelayIdle		
+settingsDevicesRelayNotAddress		
+settingsDevicesRelayNotAllowed		
+settingsDevicesRelayNotSaved		
+settingsDevicesRelayReady		
+settingsDevicesRelayRefused		
+settingsDevicesRelayStateConnecting		
+settingsDevicesRelayStateIdle		
+settingsDevicesRelayStateRefused		
+settingsDevicesRelayStateUnreachable		
+settingsDevicesRelayTurnOff		
+settingsDevicesRelayTurnOn		
+settingsDevicesRelayUnreachable		
+settingsDevicesRelayUse		
 settingsDevicesRemoveAway	device,state	
 settingsDevicesRemoveButton		
 settingsDevicesRemoveCleansUp		
@@ -5476,6 +5494,7 @@ settingsDevicesWaysPrivateOff
 settingsDevicesWaysPrivateOffTitle		
 settingsDevicesWaysReachedLocal		
 settingsDevicesWaysReachedPrivate		
+settingsDevicesWaysReachedRelay		
 settingsDevicesWaysReady		
 settingsDevicesWindowsFirewallWay		
 settingsDevicesWorkAppPlace	device	

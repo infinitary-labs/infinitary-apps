@@ -95,6 +95,7 @@ import {
   WHEN_BACK_FILE,
   whenBackFileSchema,
 } from "./pairingRecords";
+import { PairingRelay } from "./pairingRelay";
 import { joinedKind, linkOnly, REASONS, reachedOn, sameUser } from "./pairingRules";
 import { PairingSshRecords } from "./pairingSshRecords";
 import { PairingSystems, type SaidSystem } from "./pairingSystems";
@@ -219,6 +220,13 @@ export class DevicePairing implements PairedDevices {
   /** Whether the organization's policy leaves a kind of remote connection open now. */
   private readonly allows = (kind: RemoteKind): boolean =>
     !this.remoteAccessDisabled() && this.remoteAllowsKind(kind);
+  /** The relay devices reach this computer through from any network (docs/relay.md). */
+  readonly relay = new PairingRelay({
+    dir: () => this.dir,
+    write: (file, value) => this.writeFile(file, value),
+    changed: () => this.changed(),
+    onProblem: (text) => this.onProblem(text),
+  });
 
   constructor(options: DevicePairingOptions) {
     this.dir = options.dir;
@@ -432,7 +440,7 @@ export class DevicePairing implements PairedDevices {
   // Where devices find this computer (`PairingAddresses`, `./pairingAddresses.ts`).
 
   addresses(): DeviceAddresses {
-    return this.withAdded(this.whereFound.addresses());
+    return this.withAdded({ ...this.whereFound.addresses(), ...this.relay.view() });
   }
 
   async addressesAfterLook(): Promise<DeviceAddresses> {
@@ -1139,7 +1147,7 @@ export class DevicePairing implements PairedDevices {
   }
 
   /** The device whose key the request's TLS socket showed, or null. */
-  admit(request: IncomingMessage): PairedDevice | null {
+  admit(request: IncomingMessage, how?: { relayed?: boolean }): PairedDevice | null {
     if (this.remoteAccessDisabled() || this.unreadable) return null;
     const devicePin = peerPin(request.socket);
     if (!devicePin) return null;
@@ -1155,39 +1163,42 @@ export class DevicePairing implements PairedDevices {
           phone: isPhone({ system: this.systems.get(entry.id)?.system }),
           onThisMac: entry.onThisMac,
         },
-        socketRoute(request.socket, this.routeInterfaces()),
+        // A socket the relay joined comes from the relay's address: over the network, whatever that is.
+        how?.relayed ? "network" : socketRoute(request.socket, this.routeInterfaces()),
       )
     )
       return null;
     if (entry) {
-      if (isTailscaleSocket(request.socket)) {
-        const label = tailscaleCallerLabel(tailscaleCallerOf(request.socket));
-        if (this.tailscale.noteCaller(entry.id, label)) this.invalidateProjection();
-        // Record this home's own built-in Tailscale address (not the caller's IP)
-        // so Devices knows the device reached this computer on an active address.
-        this.noteReached(entry.id, this.whereFound.tailscaleTargetsList()[0]);
-      } else {
-        if (this.tailscale.noteCaller(entry.id, undefined)) this.invalidateProjection();
-        this.noteReached(entry.id, reachedOn(request.socket));
+      if (!this.relay.came(entry.id, how?.relayed === true)) {
+        if (isTailscaleSocket(request.socket)) {
+          const label = tailscaleCallerLabel(tailscaleCallerOf(request.socket));
+          if (this.tailscale.noteCaller(entry.id, label)) this.invalidateProjection();
+          // Record this home's own built-in Tailscale address (not the caller's IP)
+          // so Devices knows the device reached this computer on an active address.
+          this.noteReached(entry.id, this.whereFound.tailscaleTargetsList()[0]);
+        } else {
+          if (this.tailscale.noteCaller(entry.id, undefined)) this.invalidateProjection();
+          this.noteReached(entry.id, reachedOn(request.socket));
+        }
+        if (request.headers.upgrade?.toLowerCase() === "websocket") {
+          const peer = socketPeerAddress(request.socket)?.replace(/^::ffff:/, "");
+          if (
+            peer &&
+            !this.sshRecords.has(entry.id) &&
+            reachedNetwork(peer) &&
+            !this.dialsFromThisMac(peer)
+          )
+            this.updatePeers.set(entry.id, peer);
+          else this.updatePeers.delete(entry.id);
+        }
+        if (entry.onThisMac === undefined)
+          this.dialsHere.set(
+            entry.id,
+            !isTailscaleSocket(request.socket) &&
+              this.sshRecords.get(entry.id)?.connection !== "ssh" &&
+              this.dialsFromThisMac(request.socket.remoteAddress),
+          );
       }
-      if (request.headers.upgrade?.toLowerCase() === "websocket") {
-        const peer = socketPeerAddress(request.socket)?.replace(/^::ffff:/, "");
-        if (
-          peer &&
-          !this.sshRecords.has(entry.id) &&
-          reachedNetwork(peer) &&
-          !this.dialsFromThisMac(peer)
-        )
-          this.updatePeers.set(entry.id, peer);
-        else this.updatePeers.delete(entry.id);
-      }
-      if (entry.onThisMac === undefined)
-        this.dialsHere.set(
-          entry.id,
-          !isTailscaleSocket(request.socket) &&
-            this.sshRecords.get(entry.id)?.connection !== "ssh" &&
-            this.dialsFromThisMac(request.socket.remoteAddress),
-        );
       return {
         id: entry.id,
         kind: entry.kind,
@@ -1472,6 +1483,7 @@ export class DevicePairing implements PairedDevices {
         { kind: entry.kind, phone: isPhone({ system: said?.system }), onThisMac: entry.onThisMac },
         this.allows,
       ),
+      ...(this.relay.throughRelay(entry.id) ? { throughRelay: true as const } : {}),
     };
   }
 

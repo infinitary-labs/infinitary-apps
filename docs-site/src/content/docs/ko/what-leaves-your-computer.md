@@ -11,7 +11,7 @@ source:
   "#your-projects-go-where-they-live":
     "0b427edae1f8b233"
   "#your-other-computers-and-your-phone":
-    "e58b76ef31690fec"
+    "3dcf3682c5ccea79"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
@@ -80,7 +80,12 @@ Codex나 Claude로 하는 검색은 내 요금제를 통해 OpenAI나 Anthropic�
 
 추가한 컴퓨터와 휴대폰은 일등항해사가 있는 컴퓨터와 이야기해요.
 설정 → **기기**에서 그 컴퓨터를 어떻게 찾는지 알려 줘요.
-**인터넷으로**에는 "안 해요. Infinitary는 이 컴퓨터를 인터넷에 열지 않아요."라고 적혀 있어요.
+Infinitary는 이 컴퓨터를 인터넷에 열지 않아요.
+
+**인터넷으로**에서 직접 운영하는 중계 서버를 켜면, 이 컴퓨터가 그곳과 연결을 유지하고 다른 컴퓨터는 밖에 있을 때 그걸 써요.
+중계 서버는 각 컴퓨터가 어느 주소에서 연결하는지, 언제 연결하는지, 얼마나 보내는지만 알고 무엇을 보내는지는 몰라요.
+연결은 처음부터 끝까지 암호화된 채로 가요.
+[직접 운영하는 중계 서버](/ko/your-other-computers/#a-relay-you-run)를 보세요.
 
 다른 컴퓨터를 위해 입력한 로그인 정보는 그 컴퓨터로 한 번 가요.
 일등항해사가 있는 컴퓨터는 사본을 남기지 않아요.

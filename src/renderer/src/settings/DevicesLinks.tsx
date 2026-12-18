@@ -16,6 +16,7 @@ import { TAILSCALE_CONSOLE_DNS_URL, type TailscaleStatus } from "@shared/tailsca
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { Button, focusWithRing, Switch } from "../design";
 import { useHereAs, useSaidAs } from "../devices/useFirstMatePlace";
+import { RelayWay } from "./DevicesRelay";
 import type { DevicesTabViewProps, LinkPanel, PhoneStep } from "./devicesState";
 import {
   type DevicePanelMake,
@@ -91,6 +92,7 @@ export function WaysSection({
   onOpenExternal,
   tailnets,
   homePlace,
+  onSetRelay,
 }: DevicesTabViewProps) {
   const here = useHereAs();
   if (!addresses) return null;
@@ -178,13 +180,7 @@ export function WaysSection({
           {localRow}
           {priv.length === 0 && privateRow}
           {tailscaleRow}
-          <WayRow
-            on={false}
-            title={WAYS_WORDS.internet}
-            line={here(WAYS_WORDS.internetLine)}
-            state={wayState(0, false)}
-            way="internet"
-          />
+          <RelayWay addresses={addresses} devices={devices} onSetRelay={onSetRelay} />
           <div className="fm-devices-ways-foot">
             <p>{WAYS_WORDS.foot}</p>
             <div className="fm-devices-ways-actions">

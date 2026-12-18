@@ -44,7 +44,7 @@ export async function bindConnectionListener({
   remoteSockets?: Set<Socket>;
   request: (request: IncomingMessage, response: ServerResponse) => void;
   upgrade: (request: IncomingMessage, socket: Duplex, head: Buffer) => void;
-}): Promise<{ server: NetServer; port: number }> {
+}): Promise<{ server: NetServer; tls: Server; port: number }> {
   // Connections the front handed on whose handshake has not finished, by
   // address and port: a TLS socket whose handshake failed no longer
   // knows its address, so the front, which read it first, says it.
@@ -118,7 +118,7 @@ export async function bindConnectionListener({
   });
   remoteServers?.add(server);
   const where = server.address();
-  return { server, port: where && typeof where === "object" ? where.port : at };
+  return { server, tls, port: where && typeof where === "object" ? where.port : at };
 }
 
 /**

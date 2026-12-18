@@ -642,6 +642,7 @@ describe("ipc contract", () => {
       "inf:devices:own-name",
       "inf:devices:phone-tailscale",
       "inf:devices:push",
+      "inf:devices:relay:set",
       "inf:devices:remove",
       "inf:devices:rename",
       "inf:devices:restart",

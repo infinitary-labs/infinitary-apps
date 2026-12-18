@@ -196,6 +196,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | redacted (decision records) | 脱敏 | The mainland word for records with personal details stripped. |
 | registry key, registry value (Windows) | 注册表项、注册表值 | Microsoft's own Simplified Chinese names. |
 | relay (Infinitary's push relay) | Infinitary 的中转服务 | It passes sealed notifications and notes it cannot read; a sealed note is 封好的信. |
+| relay (one a person runs, which their devices reach this computer through) | 中转服务 | "你的中转服务"; it carries only the devices' encrypted connection. |
 | Remote Login (macOS's own name) | 远程登录 | macOS's own Simplified Chinese name in Sharing, quoted as “远程登录” in sentences. |
 | Remove (a device) | 移除 | |
 | repair (the task repairing a held batch) | 修复 | “{key} 正在修复” for the task at work; the change it makes stays 修正. |

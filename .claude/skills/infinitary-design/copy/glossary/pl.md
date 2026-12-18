@@ -218,6 +218,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | rebase merges, merge commits (the host's settings) | scalenia ze zmianą bazy, commity scalające | Named only as the settings where the project lives; the app's own action stays "zaktualizować". |
 | record (a Usage record) | wpis | Kept apart from a task's "dziennik". |
 | relay (Infinitary's push relay) | przekaźnik Infinitary | Masculine; it passes sealed notifications and notes it cannot read; a sealed note is "zapieczętowana wiadomość". |
+| relay (one a person runs, which their devices reach this computer through) | przekaźnik | Masculine ("twój przekaźnik"); it carries only the devices' encrypted connection. |
 | remote access | dostęp zdalny | What `disableRemoteAccess` turns off: every connection from or to another device. |
 | Remote Login (macOS's own name) | „Zdalne logowanie” | macOS's own Polish name in Sharing, quoted mid-sentence. |
 | Remove (a device) | Usuń | |

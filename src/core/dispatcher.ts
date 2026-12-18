@@ -680,6 +680,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return deviceTailscale.setEnabled(deviceId, enabled);
     },
     "inf:devices:tailscale:logout": (input) => deviceTailscale.logout(input?.deviceId),
+    // The relay devices reach this computer through from any network, or none;
+    // the connection keeps or lets go its way out at once (docs/relay.md).
+    "inf:devices:relay:set": (at) => {
+      services.devices.relay.set(at);
+      return services.devices.addresses();
+    },
     // Where a project's next task starts (docs/helper.md, "Runs on"): only a
     // computer that runs work on the list, or null for this Mac.
     "inf:devices:runs-on": (repoId, deviceId) => {

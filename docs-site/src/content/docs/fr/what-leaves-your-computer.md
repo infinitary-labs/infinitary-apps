@@ -11,7 +11,7 @@ source:
   "#your-projects-go-where-they-live":
     "0b427edae1f8b233"
   "#your-other-computers-and-your-phone":
-    "e58b76ef31690fec"
+    "3dcf3682c5ccea79"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
@@ -80,7 +80,11 @@ Quand un équipier prépare une copie de travail ou fait sa tâche, il peut réc
 
 Les ordinateurs et téléphones que vous ajoutez communiquent avec l’ordinateur où vit votre second.
 Réglages → **Appareils** indique comment ils le trouvent.
-**Par Internet** indique « Jamais. Infinitary n’ouvre pas cet ordinateur à Internet. »
+Infinitary n’ouvre pas cet ordinateur à Internet.
+
+Si vous activez sous **Par Internet** un relais que vous faites tourner, cet ordinateur garde une connexion avec lui, et vos autres ordinateurs l’utilisent quand ils sont loin.
+Le relais voit l’adresse depuis laquelle chacun se connecte, quand il se connecte et combien il envoie, jamais quoi : la connexion reste chiffrée de bout en bout.
+Voir [Un relais que vous faites tourner](/fr/your-other-computers/#a-relay-you-run).
 
 Une connexion que vous saisissez pour un autre ordinateur va une fois à cet ordinateur.
 L’ordinateur où vit votre second n’en garde aucune copie.

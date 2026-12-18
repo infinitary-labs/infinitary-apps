@@ -626,6 +626,16 @@ export const deviceChannels = {
     request: z.tuple([dialAddressSchema]),
     response: deviceAddressesSchema,
   },
+  // The relay this computer's devices reach it through from any network
+  // (docs/relay.md), `host:port`, or null to turn it off: the captain's own
+  // choice in Settings -> Devices. Answers where devices find this computer.
+  "inf:devices:relay:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([dialAddressSchema.nullable()]),
+    response: deviceAddressesSchema,
+  },
   // Where a project's next task starts (docs/helper.md, "Runs on"): a paired
   // computer that runs work by its id, or null for this Mac. Home only, and
   // refused where this build offers no devices (docs/devices.md); a task

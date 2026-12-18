@@ -91,6 +91,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "device-address": { unreadable: "act" },
   "device-added-address": { unreadable: "act" },
   "device-tailscale": { unreadable: "act" },
+  "device-relay": { unreadable: "act" },
   "device-change-address": { unreadable: "names" },
   "device-forge-sign-in": { unreadable: "names" },
   "home-move": { unreadable: "names" },

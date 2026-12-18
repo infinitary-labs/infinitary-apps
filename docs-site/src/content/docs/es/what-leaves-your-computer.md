@@ -11,7 +11,7 @@ source:
   "#your-projects-go-where-they-live":
     "0b427edae1f8b233"
   "#your-other-computers-and-your-phone":
-    "e58b76ef31690fec"
+    "3dcf3682c5ccea79"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
@@ -80,7 +80,11 @@ Cuando un tripulante prepara una copia de trabajo o hace su tarea, puede obtener
 
 Las computadoras y los teléfonos que agregas hablan con la computadora donde vive tu primer oficial.
 Configuración → **Dispositivos** dice cómo la encuentran.
-**Por internet** dice «Nunca. Infinitary no abre esta computadora a internet».
+Infinitary no abre esta computadora a internet.
+
+Si activas en **Por internet** un relé que tú ejecutas, esta computadora mantiene una conexión con él, y tus otras computadoras lo usan cuando están lejos.
+El relé ve desde qué dirección se conecta cada una, cuándo se conecta y cuánto envía, nunca qué: la conexión va cifrada de extremo a extremo.
+Consulta [Un relé que ejecutas](/es/your-other-computers/#a-relay-you-run).
 
 Un inicio de sesión que escribes para otra computadora va a esa computadora una vez.
 La computadora donde vive tu primer oficial no guarda ninguna copia.

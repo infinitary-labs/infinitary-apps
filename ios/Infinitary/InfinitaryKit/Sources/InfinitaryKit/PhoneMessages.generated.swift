@@ -5335,6 +5335,24 @@ public enum PhoneMessages {
     public static func `settingsDevicesPhonePlayCodeLabel`() -> String { PhoneWords.format("settingsDevicesPhonePlayCodeLabel", []) }
     public static func `settingsDevicesPreferredAddress`() -> String { PhoneWords.format("settingsDevicesPreferredAddress", []) }
     public static func `settingsDevicesReachedTailscaleAs`(`name`: String) -> String { PhoneWords.format("settingsDevicesReachedTailscaleAs", [`name`]) }
+    public static func `settingsDevicesRelayAddressHint`() -> String { PhoneWords.format("settingsDevicesRelayAddressHint", []) }
+    public static func `settingsDevicesRelayAddressLabel`() -> String { PhoneWords.format("settingsDevicesRelayAddressLabel", []) }
+    public static func `settingsDevicesRelayConnecting`() -> String { PhoneWords.format("settingsDevicesRelayConnecting", []) }
+    public static func `settingsDevicesRelayFull`() -> String { PhoneWords.format("settingsDevicesRelayFull", []) }
+    public static func `settingsDevicesRelayIdle`() -> String { PhoneWords.format("settingsDevicesRelayIdle", []) }
+    public static func `settingsDevicesRelayNotAddress`() -> String { PhoneWords.format("settingsDevicesRelayNotAddress", []) }
+    public static func `settingsDevicesRelayNotAllowed`() -> String { PhoneWords.format("settingsDevicesRelayNotAllowed", []) }
+    public static func `settingsDevicesRelayNotSaved`() -> String { PhoneWords.format("settingsDevicesRelayNotSaved", []) }
+    public static func `settingsDevicesRelayReady`() -> String { PhoneWords.format("settingsDevicesRelayReady", []) }
+    public static func `settingsDevicesRelayRefused`() -> String { PhoneWords.format("settingsDevicesRelayRefused", []) }
+    public static func `settingsDevicesRelayStateConnecting`() -> String { PhoneWords.format("settingsDevicesRelayStateConnecting", []) }
+    public static func `settingsDevicesRelayStateIdle`() -> String { PhoneWords.format("settingsDevicesRelayStateIdle", []) }
+    public static func `settingsDevicesRelayStateRefused`() -> String { PhoneWords.format("settingsDevicesRelayStateRefused", []) }
+    public static func `settingsDevicesRelayStateUnreachable`() -> String { PhoneWords.format("settingsDevicesRelayStateUnreachable", []) }
+    public static func `settingsDevicesRelayTurnOff`() -> String { PhoneWords.format("settingsDevicesRelayTurnOff", []) }
+    public static func `settingsDevicesRelayTurnOn`() -> String { PhoneWords.format("settingsDevicesRelayTurnOn", []) }
+    public static func `settingsDevicesRelayUnreachable`() -> String { PhoneWords.format("settingsDevicesRelayUnreachable", []) }
+    public static func `settingsDevicesRelayUse`() -> String { PhoneWords.format("settingsDevicesRelayUse", []) }
     public static func `settingsDevicesRemoveAway`(`device`: String, `state`: String) -> String { PhoneWords.format("settingsDevicesRemoveAway", [`device`, `state`]) }
     public static func `settingsDevicesRemoveButton`() -> String { PhoneWords.format("settingsDevicesRemoveButton", []) }
     public static func `settingsDevicesRemoveCleansUp`() -> String { PhoneWords.format("settingsDevicesRemoveCleansUp", []) }
@@ -5482,6 +5500,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesWaysPrivateOffTitle`() -> String { PhoneWords.format("settingsDevicesWaysPrivateOffTitle", []) }
     public static func `settingsDevicesWaysReachedLocal`() -> String { PhoneWords.format("settingsDevicesWaysReachedLocal", []) }
     public static func `settingsDevicesWaysReachedPrivate`() -> String { PhoneWords.format("settingsDevicesWaysReachedPrivate", []) }
+    public static func `settingsDevicesWaysReachedRelay`() -> String { PhoneWords.format("settingsDevicesWaysReachedRelay", []) }
     public static func `settingsDevicesWaysReady`() -> String { PhoneWords.format("settingsDevicesWaysReady", []) }
     public static func `settingsDevicesWindowsFirewallWay`() -> String { PhoneWords.format("settingsDevicesWindowsFirewallWay", []) }
     public static func `settingsDevicesWorkAppPlace`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkAppPlace", [`device`]) }
@@ -13358,6 +13377,24 @@ extension PhoneWords {
         "settingsDevicesPhonePlayCodeLabel": [],
         "settingsDevicesPreferredAddress": [],
         "settingsDevicesReachedTailscaleAs": ["name"],
+        "settingsDevicesRelayAddressHint": [],
+        "settingsDevicesRelayAddressLabel": [],
+        "settingsDevicesRelayConnecting": [],
+        "settingsDevicesRelayFull": [],
+        "settingsDevicesRelayIdle": [],
+        "settingsDevicesRelayNotAddress": [],
+        "settingsDevicesRelayNotAllowed": [],
+        "settingsDevicesRelayNotSaved": [],
+        "settingsDevicesRelayReady": [],
+        "settingsDevicesRelayRefused": [],
+        "settingsDevicesRelayStateConnecting": [],
+        "settingsDevicesRelayStateIdle": [],
+        "settingsDevicesRelayStateRefused": [],
+        "settingsDevicesRelayStateUnreachable": [],
+        "settingsDevicesRelayTurnOff": [],
+        "settingsDevicesRelayTurnOn": [],
+        "settingsDevicesRelayUnreachable": [],
+        "settingsDevicesRelayUse": [],
         "settingsDevicesRemoveAway": ["device", "state"],
         "settingsDevicesRemoveButton": [],
         "settingsDevicesRemoveCleansUp": [],
@@ -13505,6 +13542,7 @@ extension PhoneWords {
         "settingsDevicesWaysPrivateOffTitle": [],
         "settingsDevicesWaysReachedLocal": [],
         "settingsDevicesWaysReachedPrivate": [],
+        "settingsDevicesWaysReachedRelay": [],
         "settingsDevicesWaysReady": [],
         "settingsDevicesWindowsFirewallWay": [],
         "settingsDevicesWorkAppPlace": ["device"],

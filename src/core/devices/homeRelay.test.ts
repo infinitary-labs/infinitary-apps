@@ -1,0 +1,71 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { type DeviceGrant, deviceGrantSchema } from "@shared/devices";
+import { afterEach, describe, expect, it } from "vitest";
+import { home } from "../../../tests/helpers/connectionHome";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { startRelay } from "../connection/relayServer";
+import { dialHome } from "./dial";
+import { HomeLink } from "./homeLink";
+import { HOME_RELAY_FILE, JoinedHome } from "./joinedHome";
+
+/**
+ * A device keeps the relay its home names (docs/relay.md, "On a device"):
+ * the welcome and the routes push say where it is, the device keeps it
+ * beside its grant in a file of its own, so `home.json` reads as an older
+ * version knows it, and lets it go when the home keeps none.
+ */
+
+const stops: (() => Promise<void> | void)[] = [];
+afterEach(async () => {
+  for (const stop of stops.splice(0).reverse()) await stop();
+});
+
+const until = (check: () => boolean) =>
+  expect.poll(check, { timeout: 8_000, interval: 10 }).toBe(true);
+
+function follow(grant: DeviceGrant) {
+  const dir = scratchDir("infinitary-relay-joined-");
+  const joined = new JoinedHome(dir, () => {});
+  joined.join(grant, 1);
+  const link = new HomeLink({
+    grant,
+    dial: (dialing, reached) => dialHome(dialing, { reached, relay: null }),
+    onRoutes: (routes) => joined.routes(routes.at, routes.also, routes.relay),
+    onPush: () => {},
+    retryMs: [20],
+    pingMs: 60_000,
+  });
+  stops.push(() => link.close());
+  link.start();
+  return { dir, joined, link };
+}
+
+describe("a device keeps the relay its home names", () => {
+  it("beside its grant from the welcome, and lets it go when the home keeps none", async () => {
+    const relay = await startRelay({ host: "127.0.0.1", port: 0, log: () => {} });
+    stops.push(() => relay.close());
+    const at = await home({ relayWaits: { retryMs: [20], lineMs: 2_000, pingMs: 60_000 } });
+    at.pairing.relay.set(relay.at);
+    const grant = await at.join("view");
+
+    const device = follow(grant);
+    await until(() => device.joined.read()?.grant.relay === relay.at);
+    // The grant's own file reads as a version that knows no relay reads it.
+    const saved = JSON.parse(readFileSync(join(device.dir, "home.json"), "utf8")).grant;
+    expect(deviceGrantSchema.omit({ also: true, relay: true }).strict().parse(saved)).toEqual(
+      grant,
+    );
+    expect(JSON.parse(readFileSync(join(device.dir, HOME_RELAY_FILE), "utf8"))).toEqual({
+      version: 1,
+      deviceId: grant.deviceId,
+      relay: relay.at,
+    });
+
+    // Turned off at the home: the routes push names none, and the device keeps none.
+    at.pairing.relay.set(null);
+    await until(() => device.joined.read()?.grant.relay === undefined);
+    expect(existsSync(join(device.dir, HOME_RELAY_FILE))).toBe(false);
+    expect(device.link.state().contact).toBe("in-reach");
+  });
+});

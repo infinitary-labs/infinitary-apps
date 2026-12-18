@@ -91,8 +91,14 @@ export const COMPUTER_TAILNET = contractChange("computer-tailnet");
 export const HOME_ADDED_ADDRESSES = contractChange("home-added-addresses");
 /** A phone's own Tailscale on its device entry (`phone-tailscale.md`). */
 export const PHONE_TAILSCALE = contractChange(PHONE_TAILSCALE_CHANGE);
+/** A home's relay, and the devices that came through it (`home-relay.md`). */
+export const HOME_RELAY = contractChange("home-relay");
 /** The answers and push of where devices find a home, which an older desktop reads strictly. */
-const ADDRESS_CHANNELS = new Set(["inf:devices:addresses", "inf:devices:address:set"]);
+const ADDRESS_CHANNELS = new Set([
+  "inf:devices:addresses",
+  "inf:devices:address:set",
+  "inf:devices:relay:set",
+]);
 
 /** A view that can edit a local MCP command reads the row’s capability flag. */
 export const MCP_COMMAND_EDIT = contractChange("mcp-command-edit");
@@ -158,6 +164,7 @@ const DEVICE_FIELDS = [
   "tailscaleCaller",
   "abilities",
   "phoneTailscale",
+  "throughRelay",
 ];
 
 /** A skipped question's answer marked as a skip (`card-answer-skipped.md`). */
@@ -352,7 +359,8 @@ export function threadLinesFor(
  * of the look it is pushed or answered when its hello does not list that
  * name; a view keeps its own look and never needs the home's. Where
  * devices find a home is read as strictly, so a Windows home's
- * `addsByAddress` (`device-adds-by-address`) is left out the same way, and
+ * `addsByAddress` (`device-adds-by-address`) and a home's `relay`
+ * (`home-relay`) are left out the same way, and
  * so are a device's `updateWork` (`work-update-saving`), `updating`
  * (`computer-updating`), `restarting` (`computer-restarting`) and
  * `systemPackage` (`system-package-hello`), `ownName` (`device-saved-names`), `phoneTailscale`

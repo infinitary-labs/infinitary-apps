@@ -204,6 +204,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | rebase, conflict (never said) | cập nhật, không khớp với | "không khớp với công việc mới hơn trong dự án". |
 | Recommended (an option's tag on a card question) | Đề xuất | |
 | relay (Infinitary's push relay) | trạm chuyển tiếp của Infinitary | Passes sealed notifications and notes it cannot read; a sealed note is "ghi chú niêm phong". |
+| relay (one a person runs, which their devices reach this computer through) | trạm chuyển tiếp | It carries only the devices' encrypted connection. |
 | released (closed through an outside process) | đã phát hành | "Đã phát hành bên ngoài tác vụ này". |
 | remote access | quyền truy cập từ xa | What `disableRemoteAccess` turns off: every connection from or to another device. |
 | Remote Login (macOS's own name) | Đăng nhập từ xa | macOS's own Vietnamese name in Sharing. |

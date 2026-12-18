@@ -33,7 +33,9 @@ source:
   "#if-the-lost-computer-comes-back":
     "9fb9c31ba707d999"
   "#how-computers-find-each-other":
-    "ad34814b06cb5570"
+    "0e9fed636beff742"
+  "#a-relay-you-run":
+    "51024358c7b0b27d"
   "#reach-your-first-mate-at-another-address":
     "a353ca76b8c6dcc7"
   "#built-in-tailscale":
@@ -315,9 +317,22 @@ Mesclagens, pushes e usos de um segredo esperam até você escolher, e aquele qu
 
 ## Como os computadores se encontram {#how-computers-find-each-other}
 
-No computador onde seu imediato mora, Ajustes → **Dispositivos** mostra **Como outros dispositivos encontram este computador**: **Nesta rede** e **Na sua rede privada**.
-**Pela internet** diz “Nunca. O Infinitary não abre este computador para a internet.”
-Para controlar seu imediato de outro lugar, coloque os dois computadores na mesma rede privada.
+Ajustes → **Dispositivos** mostra **Como outros dispositivos encontram este computador**: **Nesta rede**, **Na sua rede privada** e **Pela internet**.
+Para controlar seu imediato de outro lugar, coloque os dois computadores na mesma rede privada ou use um retransmissor que você roda.
+
+### Um retransmissor que você roda {#a-relay-you-run}
+
+Um retransmissor é um programa pequeno que você roda em um servidor seu, com Node 24 ou mais recente: `node scripts/relay.ts`, a partir de uma cópia do código-fonte do Infinitary.
+Em **Pela internet**, escolha **Usar um retransmissor**, digite o endereço e a porta dele, como `relay.example.com:47624`, e escolha **Ativar**.
+Este computador passa a manter uma conexão com o retransmissor, então nada neste computador fica aberto para a internet.
+Cada computador que você adicionou fica sabendo do retransmissor na próxima vez que se conecta aqui, e só o usa quando nenhum endereço deste computador responde.
+Por ele, esse computador controla seu imediato exatamente como em casa.
+A linha diz quando o retransmissor está pronto e quantos dispositivos chegaram por ele, e cada um desses dispositivos diz **alcançado pelo seu retransmissor**.
+**Desativar** para de usá-lo.
+
+O retransmissor leva só a conexão criptografada dos seus dispositivos com este computador e não tem nenhuma chave que possa abri-la.
+Entrar continua acontecendo onde este computador escuta: um link ou um código nunca funciona pelo retransmissor.
+O Infinitary no iPhone e no iPad ainda não usa um retransmissor.
 
 ### Alcançar seu imediato em outro endereço {#reach-your-first-mate-at-another-address}
 

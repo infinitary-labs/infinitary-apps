@@ -522,6 +522,9 @@
                 "type": "string"
               }
             },
+            "relay": {
+              "type": "string"
+            },
             "homeNumber": {
               "type": "integer",
               "exclusiveMinimum": 0,
@@ -16479,6 +16482,10 @@
                 "privateNetwork"
               ]
             },
+            "throughRelay": {
+              "type": "boolean",
+              "const": true
+            },
             "tasks": {
               "type": "integer",
               "minimum": 0,
@@ -17162,6 +17169,10 @@
                   "inApp",
                   "privateNetwork"
                 ]
+              },
+              "throughRelay": {
+                "type": "boolean",
+                "const": true
               },
               "tasks": {
                 "type": "integer",
@@ -18315,6 +18326,10 @@
                   "inApp",
                   "privateNetwork"
                 ]
+              },
+              "throughRelay": {
+                "type": "boolean",
+                "const": true
               },
               "tasks": {
                 "type": "integer",
@@ -21793,6 +21808,10 @@
               "privateNetwork"
             ]
           },
+          "throughRelay": {
+            "type": "boolean",
+            "const": true
+          },
           "tasks": {
             "type": "integer",
             "minimum": 0,
@@ -22454,6 +22473,10 @@
               "privateNetwork"
             ]
           },
+          "throughRelay": {
+            "type": "boolean",
+            "const": true
+          },
           "tasks": {
             "type": "integer",
             "minimum": 0,
@@ -23028,6 +23051,10 @@
               "inApp",
               "privateNetwork"
             ]
+          },
+          "throughRelay": {
+            "type": "boolean",
+            "const": true
           },
           "tasks": {
             "type": "integer",
@@ -23958,6 +23985,10 @@
                   "privateNetwork"
                 ]
               },
+              "throughRelay": {
+                "type": "boolean",
+                "const": true
+              },
               "tasks": {
                 "type": "integer",
                 "minimum": 0,
@@ -24351,6 +24382,39 @@
                 "at"
               ]
             }
+          },
+          "relay": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "idle",
+                  "connecting",
+                  "ready",
+                  "unreachable",
+                  "refused"
+                ]
+              },
+              "refused": {
+                "type": "string",
+                "enum": [
+                  "malformed",
+                  "away",
+                  "busy",
+                  "unproven",
+                  "not-allowed",
+                  "late"
+                ]
+              }
+            },
+            "required": [
+              "at",
+              "state"
+            ]
           }
         },
         "required": [
@@ -24542,6 +24606,39 @@
                 "at"
               ]
             }
+          },
+          "relay": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "idle",
+                  "connecting",
+                  "ready",
+                  "unreachable",
+                  "refused"
+                ]
+              },
+              "refused": {
+                "type": "string",
+                "enum": [
+                  "malformed",
+                  "away",
+                  "busy",
+                  "unproven",
+                  "not-allowed",
+                  "late"
+                ]
+              }
+            },
+            "required": [
+              "at",
+              "state"
+            ]
           }
         },
         "required": [
@@ -24724,6 +24821,39 @@
                 "at"
               ]
             }
+          },
+          "relay": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "idle",
+                  "connecting",
+                  "ready",
+                  "unreachable",
+                  "refused"
+                ]
+              },
+              "refused": {
+                "type": "string",
+                "enum": [
+                  "malformed",
+                  "away",
+                  "busy",
+                  "unproven",
+                  "not-allowed",
+                  "late"
+                ]
+              }
+            },
+            "required": [
+              "at",
+              "state"
+            ]
           }
         },
         "required": [
@@ -24906,6 +25036,261 @@
                 "at"
               ]
             }
+          },
+          "relay": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "idle",
+                  "connecting",
+                  "ready",
+                  "unreachable",
+                  "refused"
+                ]
+              },
+              "refused": {
+                "type": "string",
+                "enum": [
+                  "malformed",
+                  "away",
+                  "busy",
+                  "unproven",
+                  "not-allowed",
+                  "late"
+                ]
+              }
+            },
+            "required": [
+              "at",
+              "state"
+            ]
+          }
+        },
+        "required": [
+          "addresses",
+          "chosen",
+          "current"
+        ]
+      }
+    },
+    "inf:devices:relay:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "network": {
+                  "type": "string",
+                  "enum": [
+                    "local",
+                    "private"
+                  ]
+                }
+              },
+              "required": [
+                "address",
+                "network"
+              ]
+            }
+          },
+          "chosen": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253
+          },
+          "firewall": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "ufw",
+                  "firewalld",
+                  "nixos"
+                ]
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            },
+            "required": [
+              "name",
+              "port"
+            ]
+          },
+          "windowsFirewall": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "const": "windows"
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "program": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "profiles": {
+                "minItems": 1,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "domain",
+                    "private",
+                    "public"
+                  ]
+                }
+              },
+              "blockRule": {
+                "type": "boolean"
+              },
+              "blockAll": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "port",
+              "program",
+              "profiles",
+              "blockRule",
+              "blockAll"
+            ]
+          },
+          "addsByAddress": {
+            "type": "boolean",
+            "const": false
+          },
+          "added": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "by": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "byName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "address",
+                "by",
+                "at"
+              ]
+            }
+          },
+          "relay": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "idle",
+                  "connecting",
+                  "ready",
+                  "unreachable",
+                  "refused"
+                ]
+              },
+              "refused": {
+                "type": "string",
+                "enum": [
+                  "malformed",
+                  "away",
+                  "busy",
+                  "unproven",
+                  "not-allowed",
+                  "late"
+                ]
+              }
+            },
+            "required": [
+              "at",
+              "state"
+            ]
           }
         },
         "required": [
@@ -179001,6 +179386,10 @@
                 "privateNetwork"
               ]
             },
+            "throughRelay": {
+              "type": "boolean",
+              "const": true
+            },
             "tasks": {
               "type": "integer",
               "minimum": 0,
@@ -180233,6 +180622,39 @@
                 "at"
               ]
             }
+          },
+          "relay": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "idle",
+                  "connecting",
+                  "ready",
+                  "unreachable",
+                  "refused"
+                ]
+              },
+              "refused": {
+                "type": "string",
+                "enum": [
+                  "malformed",
+                  "away",
+                  "busy",
+                  "unproven",
+                  "not-allowed",
+                  "late"
+                ]
+              }
+            },
+            "required": [
+              "at",
+              "state"
+            ]
           }
         },
         "required": [

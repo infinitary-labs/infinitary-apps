@@ -11,7 +11,7 @@ source:
   "#your-projects-go-where-they-live":
     "0b427edae1f8b233"
   "#your-other-computers-and-your-phone":
-    "e58b76ef31690fec"
+    "3dcf3682c5ccea79"
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#decision-models-you-turn-on":
@@ -80,7 +80,11 @@ Wenn ein Crewmitglied eine Arbeitskopie vorbereitet oder seine Aufgabe erledigt,
 
 Die Computer und Telefone, die du hinzufügst, sprechen mit dem Computer, auf dem dein erster Offizier lebt.
 Einstellungen → **Geräte** sagt, wie sie ihn finden.
-**Über das Internet** steht auf „Nie. Infinitary öffnet diesen Computer nicht für das Internet.“
+Infinitary öffnet diesen Computer nicht für das Internet.
+
+Wenn du unter **Über das Internet** ein Relay einschaltest, das du betreibst, hält dieser Computer eine Verbindung dazu, und deine anderen Computer nutzen es, wenn sie unterwegs sind.
+Das Relay sieht, von welcher Adresse sich jeder verbindet, wann und wie viel er sendet, nie was: Die Verbindung bleibt durchgehend verschlüsselt.
+Siehe [Ein Relay, das du betreibst](/de/your-other-computers/#a-relay-you-run).
 
 Eine Anmeldung, die du für einen anderen Computer eintippst, geht einmal an diesen Computer.
 Der Computer, auf dem dein erster Offizier lebt, behält keine Kopie.

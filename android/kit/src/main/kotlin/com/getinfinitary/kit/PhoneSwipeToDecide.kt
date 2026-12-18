@@ -193,6 +193,16 @@ object PhoneSwipeDecision {
             PhoneSecrets.onComputer(action, card)
     }
 
+    /**
+     * Whether only the first mate's own computer makes an `onMac` choice: an act Settings shows only there (Secrets opens
+     * in any window that controls it) and a Secrets decision. A controlling computer's window makes the rest.
+     */
+    fun homeOnly(action: JsonElement): Boolean {
+        val effect = action["effect"]
+        return if (effect["kind"].text == "open") effect["fromHome"].flag && effect["section"].text != "secrets"
+        else effect["op"].text == "secrets-decision"
+    }
+
     fun isDanger(action: JsonElement): Boolean = action["danger"].flag || action["variant"].text == "danger"
 
     fun isSecretAction(action: JsonElement, isSecretsApproval: Boolean): Boolean =

@@ -1077,7 +1077,7 @@ export const remoteLoginWords = {
         ];
       case "not-updatable":
         return [
-          `${name} has a version of Infinitary too old to update from here.`,
+          `${name} has a version of Infinitary too old to update from ${HERE.this}.`,
           "Make a new command for it in Devices, and run it there once.",
         ];
       case "current":

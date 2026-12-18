@@ -1527,6 +1527,7 @@
 "devicesAddControlOnlyTitle" = "Dodaj komputer, który tylko steruje twoim pierwszym oficerem";
 "devicesAddControlOnlyTitleNamed" = "Dodaj swoje urządzenie %1$@, aby tylko sterowało twoim pierwszym oficerem";
 "devicesAddOnlyOpen" = "Otwórz tutaj formularz z włączonym tylko tym przełącznikiem, a potem dodaj komputer przez jego adres, link lub polecenie.";
+"devicesAddOnlyOpenOnComputer" = "Otwórz formularz w Infinitary na komputerze, z włączonym tylko tym przełącznikiem, a potem dodaj go przez adres, link lub polecenie.";
 "devicesAddWorkOnlyResult" = "Twój pierwszy oficer zostaje na komputerze %1$@. Tamten komputer uruchamia tylko projekty, które mu przydzielisz, i nie może sterować twoim pierwszym oficerem.";
 "devicesAddWorkOnlyTitle" = "Dodaj komputer, który tylko przyjmuje pracę";
 "devicesAddWorkOnlyTitleNamed" = "Dodaj swoje urządzenie %1$@, aby tylko przyjmowało pracę";
@@ -1540,7 +1541,9 @@
 "devicesAddressFormNotNow" = "Nie teraz";
 "devicesAddressFormOpen" = "Otwórz tutaj formularz, a potem wpisz adres komputera lub wybierz go spośród komputerów w tej sieci.";
 "devicesAddressFormOpenButton" = "Otwórz formularz";
+"devicesAddressFormOpenOnComputer" = "Otwórz formularz w Infinitary na komputerze, a potem wpisz jego adres albo wybierz go spośród komputerów w sieci %1$@.";
 "devicesAddressFormSetUp" = "Konfiguruję go z tego komputera przez SSH, twoim własnym kluczem SSH, i dbam o jego aktualizacje.";
+"devicesAddressFormSetUpOver" = "Konfiguruję go z %1$@ przez SSH, twoim własnym kluczem SSH, i dbam o jego aktualizacje.";
 "devicesAddressFormTitle" = "Dodaj komputer przez jego adres";
 "devicesAddressFormTitleNamed" = "Dodaj swoje urządzenie %1$@ przez jego adres";
 "devicesAppCannot" = "Aplikacja na nim nie może sama zaktualizować się do Infinitary %1$@.";
@@ -3161,6 +3164,8 @@
 "phoneCardsChosen" = "Wybrano";
 "phoneCardsDoThisOn" = "Zrób to na komputerze %1$@.";
 "phoneCardsKindEnded" = "Zakończona";
+"phoneCardsOnlyOn" = "Tylko na %1$@";
+"phoneCardsOnlyOnAComputer" = "Tylko na komputerze";
 "phoneCardsPagerPast" = "Wcześniejsza karta";
 "phoneCardsPagerPosition" = "%1$@ z %2$@";
 "phoneCardsPhotoNotAdded" = "Nie udało się dodać tego zdjęcia. Wybierz inne.";
@@ -4401,6 +4406,7 @@
 "secretsBringNote" = "Infinitary samo uruchamia polecenie lub odczytuje plik i zachowuje tylko to, co zaznaczysz. Żadna wartość nie jest tu pokazywana.";
 "secretsBringPicks" = "Zaznacz każdy sekret do przeniesienia";
 "secretsBringReplaces" = "Już jest w Sekretach, wersja %1$@. Zaznacz, aby go zastąpić.";
+"secretsComputerCannotAllow" = "Ten komputer nie zatwierdza użyć sekretów. Zezwól na to użycie na %1$@.";
 "secretsDeny" = "Nie teraz";
 "secretsDevicesNeedsWindowsHello" = "Komputer %1$@ wymaga Windows Hello, zanim będzie mógł zatwierdzać. Na komputerze %1$@ skonfiguruj PIN, odcisk palca lub twarz w Ustawieniach systemu Windows: Konta, Opcje logowania.";
 "secretsEnrollConfirmHere" = "System poprosi cię o potwierdzenie.";
@@ -4408,9 +4414,11 @@
 "secretsEnrollConfirmReason" = "pozwolić urządzeniu %1$@ zatwierdzać użycia Sekretów na komputerze %2$@";
 "secretsEnrollHomeReason" = "Pozwól, aby urządzenie %1$@ zatwierdzało użycia sekretów.";
 "secretsHistoryExportTitle" = "Eksportuj historię Sekretów";
+"secretsHomeAloneAllow" = "Taką zgodę może wyrazić tylko %1$@.";
 "secretsKeyOpenTitle" = "Wybierz jego osobny klucz odzyskiwania";
 "secretsKeySaveMessage" = "Przechowuj ten klucz osobno od archiwum. Każdy, kto ma jedno i drugie, może odczytać zapisane sekrety. Klucza nie da się zresetować.";
 "secretsKeySaveTitle" = "Zapisz osobny klucz odzyskiwania";
+"secretsMacCannotAllow" = "Ten Mac nie może tego dopuścić. Zezwól na to na %1$@ albo skonfiguruj ten Mac w Ustawieniach, Urządzenia.";
 "secretsMacConfirmBring" = "przekazać raz zachowane klucze programowi, aby przenieść sekrety na komputerze %1$@";
 "secretsMacHomeCannotConfirm" = "Komputer %2$@ nie może potwierdzić, że to ty, więc zezwól na to użycie tutaj: %1$@.";
 "secretsMacSaveOnHomeTask" = "Decyzję zapiszesz na komputerze %1$@. Ten komputer może zezwolić tylko tym razem albo dla tego zadania.";
@@ -4419,10 +4427,10 @@
 "secretsMoveWaitingBody" = "Twoje Sekrety przyszły razem z twoim pierwszym oficerem, zapieczętowane tak, aby mógł je otworzyć tylko ten komputer. Jego pęk kluczy był zablokowany lub zajęty, więc nie są jeszcze otwarte. Odblokuj go na tym komputerze, a potem naciśnij „Spróbuj ponownie”.";
 "secretsMoveWaitingRetry" = "Spróbuj ponownie";
 "secretsMoveWaitingTitle" = "Twoje Sekrety czekają na pęk kluczy tego komputera";
+"secretsPcCannotAllow" = "Ten komputer PC nie może tego dopuścić. Zezwól na to na %1$@ albo skonfiguruj ten komputer PC w Ustawieniach, Urządzenia.";
 "secretsPcCode" = "Ten komputer pokazuje kod %1$@.";
 "secretsPcNoHello" = "Ten komputer nie może zatwierdzać użyć sekretów, dopóki nie zostanie na nim skonfigurowana funkcja Windows Hello. Skonfiguruj PIN, odcisk palca lub rozpoznawanie twarzy w Ustawieniach systemu Windows: Konta → Opcje logowania, albo zezwól na to użycie na komputerze %1$@.";
 "secretsPcNotConfirmed" = "Na nic nie zezwolono. Windows Hello nie potwierdziło, że to ty.";
-"secretsPcNotSetUp" = "Ten komputer nie zatwierdza użyć sekretów. Aby to ustawić, włącz „Zatwierdza użycia sekretów” w jego wierszu w sekcji Ustawienia → Urządzenia, a potem potwierdź to na komputerze %1$@.";
 "secretsPcSaveOnHome" = "Decyzję zapiszesz na komputerze %1$@. Ten komputer może zezwolić tylko tym razem.";
 "secretsPcSaveOnHomeTask" = "Decyzję zapiszesz na komputerze %1$@. Ten komputer może zezwolić tylko tym razem albo dla tego zadania.";
 "secretsRowsAllow" = "Zezwól";
@@ -7604,6 +7612,7 @@
 "viewControlOnAgain" = "Ten komputer znów może sterować twoim pierwszym oficerem na komputerze %1$@.";
 "viewDevicesAddAbilitiesUpdateThere" = "Zaktualizuj Infinitary na komputerze %1$@, zanim wybierzesz, co komputer może robić, gdy go dodajesz.";
 "viewFromHomeOnly" = "To jest tylko w Ustawieniach na komputerze %1$@. Wybierz to tam, na tej karcie.";
+"viewFromHomeOnlyOn" = "To jest tylko w Ustawieniach na %1$@. Wybierz to tam, na tej karcie.";
 "viewFromHomeOnlyThere" = "To jest tylko w Ustawieniach na komputerze twojego pierwszego oficera. Wybierz to tam, na tej karcie.";
 "viewGoogleUpdateThere" = "Zaktualizuj Infinitary na komputerze %1$@, żeby zalogować się stąd do Google.";
 "viewHomeUpdateAskedFrom" = "O tę aktualizację poproszono z urządzenia %1$@.";
@@ -7634,6 +7643,7 @@
 "viewHomeUpdateWaitingFor" = "Oczekiwanie, aż skończy się to, co jest uruchomione: %1$@.";
 "viewLineControlOff" = "nie można nim sterować stąd";
 "viewModelCheckUpdateThere" = "Zaktualizuj Infinitary na komputerze %1$@, zanim sprawdzisz tutaj, czy są nowe modele.";
+"viewOnlyOn" = "Tylko na %1$@";
 "viewOwnListOutOfReach" = "Komputer %1$@ jest poza zasięgiem. Spróbuj ponownie, gdy wróci.";
 "viewOwnUpdatePastHome" = "Ten komputer podąża za komputerem pierwszego oficera, na którym działa wersja %1$@. Najpierw zaktualizuj tamten komputer.";
 "viewPillControlOff" = "Ten komputer przyjmuje pracę dla twojego pierwszego oficera na komputerze %1$@. Nie może nim sterować. Aby sterować nim stąd, włącz dla tego komputera „Może sterować twoim pierwszym oficerem” w sekcji Ustawienia → Urządzenia na komputerze %1$@.";

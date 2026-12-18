@@ -1818,6 +1818,7 @@
     <string name="devicesAddControlOnlyTitle">Einen Computer hinzufügen, der nur deinen ersten Offizier steuert</string>
     <string name="devicesAddControlOnlyTitleNamed">Deinen %1$s nur zum Steuern deines ersten Offiziers hinzufügen</string>
     <string name="devicesAddOnlyOpen">Öffne hier das Formular, in dem nur dieser Schalter an ist, dann füg ihn über seine Adresse, einen Link oder einen Befehl hinzu.</string>
+    <string name="devicesAddOnlyOpenOnComputer">Öffne das Formular in Infinitary auf einem Computer, in dem nur dieser Schalter an ist, dann füg ihn über seine Adresse, einen Link oder einen Befehl hinzu.</string>
     <string name="devicesAddWorkOnlyResult">Dein erster Offizier bleibt auf %1$s. Der andere Computer führt nur die Projekte aus, die du ihm gibst, und kann deinen ersten Offizier nicht steuern.</string>
     <string name="devicesAddWorkOnlyTitle">Einen Computer hinzufügen, der nur Arbeit übernimmt</string>
     <string name="devicesAddWorkOnlyTitleNamed">Deinen %1$s nur zum Übernehmen von Arbeit hinzufügen</string>
@@ -1831,7 +1832,9 @@
     <string name="devicesAddressFormNotNow">Nicht jetzt</string>
     <string name="devicesAddressFormOpen">Öffne hier das Formular, dann gib seine Adresse ein oder wähl ihn aus den Computern in diesem Netzwerk.</string>
     <string name="devicesAddressFormOpenButton">Formular öffnen</string>
+    <string name="devicesAddressFormOpenOnComputer">Öffne das Formular in Infinitary auf einem Computer, dann gib seine Adresse ein oder wähl ihn aus den Computern im Netzwerk von %1$s.</string>
     <string name="devicesAddressFormSetUp">Ich richte ihn von diesem Computer aus über SSH mit deinem eigenen SSH-Schlüssel ein und halte ihn aktuell.</string>
+    <string name="devicesAddressFormSetUpOver">Ich richte ihn von %1$s aus über SSH mit deinem eigenen SSH-Schlüssel ein und halte ihn aktuell.</string>
     <string name="devicesAddressFormTitle">Einen Computer über seine Adresse hinzufügen</string>
     <string name="devicesAddressFormTitleNamed">Deinen %1$s über seine Adresse hinzufügen</string>
     <string name="devicesAppCannot">Seine App kann sich nicht selbst auf Infinitary %1$s aktualisieren.</string>
@@ -3652,6 +3655,8 @@
     <string name="phoneCardsChosen">Gewählt</string>
     <string name="phoneCardsDoThisOn">Erledige das auf %1$s.</string>
     <string name="phoneCardsKindEnded">Beendet</string>
+    <string name="phoneCardsOnlyOn">Nur auf %1$s</string>
+    <string name="phoneCardsOnlyOnAComputer">Nur auf einem Computer</string>
     <string name="phoneCardsPagerPast">Frühere Karte</string>
     <string name="phoneCardsPagerPosition">%1$s von %2$s</string>
     <string name="phoneCardsPhotoNotAdded">Dieses Foto konnte nicht hinzugefügt werden. Wähl ein anderes.</string>
@@ -5156,6 +5161,7 @@
     <string name="secretsBringNote">Infinitary führt den Befehl selbst aus oder liest die Datei selbst und behält nur, was du anhakst. Hier wird kein Wert angezeigt.</string>
     <string name="secretsBringPicks">Hake jedes Geheimnis an, das übernommen werden soll</string>
     <string name="secretsBringReplaces">Schon in Geheimnisse, Version %1$s. Anhaken, um es zu ersetzen.</string>
+    <string name="secretsComputerCannotAllow">Dieser Computer kann keine Geheimnisse freigeben. Erlaube diese Verwendung auf %1$s.</string>
     <string name="secretsDeny">Nicht jetzt</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s braucht Windows Hello, bevor er freigeben kann. Richte auf %1$s eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.</string>
     <string name="secretsEnrollConfirmHere">Das System bittet dich um eine Bestätigung.</string>
@@ -5163,9 +5169,11 @@
     <string name="secretsEnrollConfirmReason">%1$s Nutzungen von Geheimnisse auf %2$s freigeben lassen</string>
     <string name="secretsEnrollHomeReason">%1$s Geheimnisse freigeben lassen.</string>
     <string name="secretsHistoryExportTitle">Verlauf der Geheimnisse exportieren</string>
+    <string name="secretsHomeAloneAllow">Diese Art von Erlaubnis kann nur %1$s erteilen.</string>
     <string name="secretsKeyOpenTitle">Den zugehörigen Wiederherstellungsschlüssel wählen</string>
     <string name="secretsKeySaveMessage">Bewahre diesen Schlüssel getrennt vom Archiv auf. Wer beides hat, kann die gespeicherten Geheimnisse lesen. Der Schlüssel lässt sich nicht zurücksetzen.</string>
     <string name="secretsKeySaveTitle">Separaten Wiederherstellungsschlüssel sichern</string>
+    <string name="secretsMacCannotAllow">Dieser Mac kann dies nicht erlauben. Erlaube es auf %1$s, oder richte diesen Mac unter Einstellungen, Geräte ein.</string>
     <string name="secretsMacConfirmBring">einem Programm einmal aufbewahrte Schlüssel geben, um Geheimnisse auf %1$s zu übernehmen</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">%1$s Nutzung der Geheimnisse auf %2$s einmal erlauben</item>
@@ -5182,10 +5190,10 @@
     <string name="secretsMoveWaitingBody">Deine Geheimnisse sind mit deinem ersten Offizier gekommen, so versiegelt, dass nur dieser Computer sie öffnen kann. Sein Schlüsselbund war gesperrt oder belegt, daher sind sie noch nicht geöffnet. Entsperre ihn auf diesem Computer und wähle dann „Erneut versuchen“.</string>
     <string name="secretsMoveWaitingRetry">Erneut versuchen</string>
     <string name="secretsMoveWaitingTitle">Deine Geheimnisse warten auf den Schlüsselbund dieses Computers</string>
+    <string name="secretsPcCannotAllow">Dieser PC kann dies nicht erlauben. Erlaube es auf %1$s, oder richte diesen PC unter Einstellungen, Geräte ein.</string>
     <string name="secretsPcCode">Dieser PC zeigt den Code %1$s.</string>
     <string name="secretsPcNoHello">Dieser PC kann erst Geheimnisse freigeben, wenn Windows Hello auf ihm eingerichtet ist. Richte eine PIN, einen Fingerabdruck oder die Gesichtserkennung unter Windows-Einstellungen, Konten, Anmeldeoptionen ein, oder erlaube diese Verwendung auf %1$s.</string>
     <string name="secretsPcNotConfirmed">Nichts wurde erlaubt. Windows Hello hat dich nicht bestätigt.</string>
-    <string name="secretsPcNotSetUp">Dieser PC gibt keine Geheimnisse frei. Schalte dazu in seiner Zeile unter Einstellungen, Geräte die Option Gibt Geheimnisse frei ein und bestätige es dann auf %1$s.</string>
     <string name="secretsPcSaveOnHome">Speichere eine Entscheidung auf %1$s. Dieser PC kann nur für dieses Mal erlauben.</string>
     <string name="secretsPcSaveOnHomeTask">Speichere eine Entscheidung auf %1$s. Dieser PC kann nur für dieses Mal oder für diese Aufgabe erlauben.</string>
     <string name="secretsRowsAllow">Erlauben</string>
@@ -8691,6 +8699,7 @@
     <string name="viewControlOnAgain">Dieser Computer kann deinen ersten Offizier auf %1$s wieder steuern.</string>
     <string name="viewDevicesAddAbilitiesUpdateThere">Aktualisiere Infinitary auf %1$s, bevor du beim Hinzufügen eines Computers auswählst, was er kann.</string>
     <string name="viewFromHomeOnly">Das gibt es nur in den Einstellungen auf %1$s. Wähle es dort auf dieser Karte.</string>
+    <string name="viewFromHomeOnlyOn">Das gibt es nur in den Einstellungen auf %1$s. Wähle es dort auf dieser Karte.</string>
     <string name="viewFromHomeOnlyThere">Das gibt es nur in den Einstellungen auf dem Computer deines ersten Offiziers. Wähle es dort auf dieser Karte.</string>
     <string name="viewGoogleUpdateThere">Aktualisiere Infinitary auf %1$s, um dich von hier aus bei Google anzumelden.</string>
     <string name="viewHomeUpdateAskedFrom">%1$s hat dieses Update angefragt.</string>
@@ -8721,6 +8730,7 @@
     <string name="viewHomeUpdateWaitingFor">Warte darauf, dass %1$s beendet, was gerade läuft.</string>
     <string name="viewLineControlOff">kann von hier nicht gesteuert werden</string>
     <string name="viewModelCheckUpdateThere">Aktualisiere Infinitary auf %1$s, bevor du hier nach neuen Modellen suchst.</string>
+    <string name="viewOnlyOn">Nur auf %1$s</string>
     <string name="viewOwnListOutOfReach">%1$s ist außer Reichweite. Versuche es erneut, sobald er wieder erreichbar ist.</string>
     <string name="viewOwnUpdatePastHome">Dieser Computer folgt dem Computer des ersten Offiziers, auf dem %1$s läuft. Aktualisiere zuerst den Computer des ersten Offiziers.</string>
     <string name="viewPillControlOff">Dieser Computer übernimmt Arbeit für deinen ersten Offizier auf %1$s. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf %1$s unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.</string>

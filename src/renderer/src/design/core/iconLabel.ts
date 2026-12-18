@@ -215,6 +215,13 @@ export function labelEnter(button: HTMLElement, text: string, keys?: string): vo
     ) ?? 0;
 }
 
+/** Shows `button`'s words at once, for a press that only says them, the keyboard's too. */
+export function labelNow(button: HTMLElement, text: string): void {
+  const doc = button.ownerDocument;
+  hideLabel(doc);
+  show(doc, button, text, undefined, "cut");
+}
+
 /**
  * The pointer left `button`. The label goes at once; the hand-off waits one
  * task, so a pointer moving straight onto a neighbour moves the label there.

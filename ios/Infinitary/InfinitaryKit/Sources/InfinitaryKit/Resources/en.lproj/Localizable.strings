@@ -1527,6 +1527,7 @@
 "devicesAddControlOnlyTitle" = "Add a computer that only controls your first mate";
 "devicesAddControlOnlyTitleNamed" = "Add your %1$@ to only control your first mate";
 "devicesAddOnlyOpen" = "Open the form here with only that switch on, then add it by its address, a link or a command.";
+"devicesAddOnlyOpenOnComputer" = "Open the form in Infinitary on a computer, with only that switch on, then add it by its address, a link or a command.";
 "devicesAddWorkOnlyResult" = "Your first mate stays on %1$@. That computer runs only the projects you give it and cannot control your first mate.";
 "devicesAddWorkOnlyTitle" = "Add a computer that only takes work";
 "devicesAddWorkOnlyTitleNamed" = "Add your %1$@ to only take work";
@@ -1540,7 +1541,9 @@
 "devicesAddressFormNotNow" = "Not now";
 "devicesAddressFormOpen" = "Open the form here, then type its address or pick it from the computers on this network.";
 "devicesAddressFormOpenButton" = "Open the form";
+"devicesAddressFormOpenOnComputer" = "Open the form in Infinitary on a computer, then type its address or pick it from the computers on %1$@'s network.";
 "devicesAddressFormSetUp" = "I set it up from this computer over SSH, with your own SSH key, and keep it updated.";
+"devicesAddressFormSetUpOver" = "I set it up from %1$@ over SSH, with your own SSH key, and keep it updated.";
 "devicesAddressFormTitle" = "Add a computer by its address";
 "devicesAddressFormTitleNamed" = "Add your %1$@ by its address";
 "devicesAppCannot" = "Its app cannot update to Infinitary %1$@ by itself.";
@@ -3161,6 +3164,8 @@
 "phoneCardsChosen" = "Chosen";
 "phoneCardsDoThisOn" = "Do this on %1$@.";
 "phoneCardsKindEnded" = "Ended";
+"phoneCardsOnlyOn" = "Only on %1$@";
+"phoneCardsOnlyOnAComputer" = "Only on a computer";
 "phoneCardsPagerPast" = "Past card";
 "phoneCardsPagerPosition" = "%1$@ of %2$@";
 "phoneCardsPhotoNotAdded" = "Could not add this photo. Choose another.";
@@ -4401,6 +4406,7 @@
 "secretsBringNote" = "Infinitary runs the command or reads the file itself and keeps only what you tick. No value is shown here.";
 "secretsBringPicks" = "Tick each secret to bring";
 "secretsBringReplaces" = "Already in Secrets, version %1$@. Tick to replace it.";
+"secretsComputerCannotAllow" = "This computer cannot approve Secrets uses. Allow this use on %1$@.";
 "secretsDeny" = "Not now";
 "secretsDevicesNeedsWindowsHello" = "%1$@ needs Windows Hello before it can approve. On %1$@, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.";
 "secretsEnrollConfirmHere" = "The system will ask you to confirm.";
@@ -4408,9 +4414,11 @@
 "secretsEnrollConfirmReason" = "let %1$@ approve Secrets uses on %2$@";
 "secretsEnrollHomeReason" = "Let %1$@ approve Secrets uses.";
 "secretsHistoryExportTitle" = "Export Secrets history";
+"secretsHomeAloneAllow" = "Only %1$@ can make this kind of allowance.";
 "secretsKeyOpenTitle" = "Choose its separate recovery key";
 "secretsKeySaveMessage" = "Keep this key separately from the archive. Anyone with both can read the saved secrets. There is no key reset.";
 "secretsKeySaveTitle" = "Save the separate recovery key";
+"secretsMacCannotAllow" = "This Mac cannot allow this. Allow it on %1$@, or set this Mac up in Settings, Devices.";
 "secretsMacConfirmBring" = "give kept keys to a program once to bring secrets on %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ cannot confirm it is you, so allow this use on %1$@.";
 "secretsMacSaveOnHomeTask" = "Save a decision on %1$@. This computer can allow only this time or for this task.";
@@ -4419,10 +4427,10 @@
 "secretsMoveWaitingBody" = "Your Secrets came with your first mate, sealed so only this computer can open them. Its keychain was locked or busy, so they are not open yet. Unlock it on this computer, then press Try again.";
 "secretsMoveWaitingRetry" = "Try again";
 "secretsMoveWaitingTitle" = "Your Secrets wait for this computer's keychain";
+"secretsPcCannotAllow" = "This PC cannot allow this. Allow it on %1$@, or set this PC up in Settings, Devices.";
 "secretsPcCode" = "This PC shows the code %1$@.";
 "secretsPcNoHello" = "This PC cannot approve Secrets uses until Windows Hello is set up on it. Set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options, or allow this use on %1$@.";
 "secretsPcNotConfirmed" = "Nothing was allowed. Windows Hello did not confirm you.";
-"secretsPcNotSetUp" = "This PC does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on %1$@.";
 "secretsPcSaveOnHome" = "Save a decision on %1$@. This PC can allow only this time.";
 "secretsPcSaveOnHomeTask" = "Save a decision on %1$@. This PC can allow only this time or for this task.";
 "secretsRowsAllow" = "Allow";
@@ -7604,6 +7612,7 @@
 "viewControlOnAgain" = "This computer can control your first mate on %1$@ again.";
 "viewDevicesAddAbilitiesUpdateThere" = "Update Infinitary on %1$@ before choosing what a computer can do as you add it.";
 "viewFromHomeOnly" = "This is in Settings on %1$@ only. Choose it on this card there.";
+"viewFromHomeOnlyOn" = "This is in Settings on %1$@ only. Choose it on this card there.";
 "viewFromHomeOnlyThere" = "This is in Settings on your first mate's computer only. Choose it on this card there.";
 "viewGoogleUpdateThere" = "Update Infinitary on %1$@ to sign in to Google from here.";
 "viewHomeUpdateAskedFrom" = "%1$@ asked for this update.";
@@ -7634,6 +7643,7 @@
 "viewHomeUpdateWaitingFor" = "Waiting for %1$@ to finish what is running.";
 "viewLineControlOff" = "cannot be controlled from here";
 "viewModelCheckUpdateThere" = "Update Infinitary on %1$@ before checking for new models here.";
+"viewOnlyOn" = "Only on %1$@";
 "viewOwnListOutOfReach" = "%1$@ is out of reach. Try again once it is back.";
 "viewOwnUpdatePastHome" = "This computer follows the first mate's computer, which runs %1$@. Update that computer first.";
 "viewPillControlOff" = "This computer takes work for your first mate on %1$@. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$@.";

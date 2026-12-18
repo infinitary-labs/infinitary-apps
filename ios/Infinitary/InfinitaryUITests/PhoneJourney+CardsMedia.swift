@@ -213,9 +213,33 @@ extension PhoneJourney {
         try await pressPhoneKey("\\", modifiers: .command, in: app)
         XCTAssertTrue(waitForPhonePredicate(NSPredicate { _, _ in cue.value as? String == "\(sent.count + 1) messages" }, object: cue, timeout: 10) == .completed,
                       app.debugDescription)
+        // Open browser opens only on the computer: a tag over its off button names that computer before any press, on the
+        // face and on the thread's side, and a press sends nothing.
+        let actWrites: ([String: Any]) -> Int = { state in (state["calls"] as? [[String: Any]] ?? []).filter { $0["channel"] as? String == "inf:cards:act" }.count }
+        let unpressed = actWrites(try await home("card-state", method: "GET"))
+        let computerTag = "Only on a computer"
+        XCTAssertEqual(app.staticTexts.matching(identifier: "card-elsewhere-tag").firstMatch.label, computerTag, app.debugDescription)
         let browser = app.buttons["card-action-browser"]
         reveal(browser); tapOnPhone(browser)
         XCTAssertTrue(app.staticTexts["Do this on Test Mac mini."].waitForPresence(timeout: 10))
+        tapOnPhone(cue)
+        XCTAssertTrue(back.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(back.staticTexts.matching(identifier: "card-elsewhere-tag").firstMatch.label, computerTag, app.debugDescription)
+        let backBrowser = back.buttons["card-action-browser"]
+        reveal(backBrowser); tapOnPhone(backBrowser)
+        picture("card-thread-computer-choice")
+        let backPressed = try await home("card-state", method: "GET")
+        XCTAssertEqual(actWrites(backPressed), unpressed, "A choice only the computer makes is never sent")
+        // A computer that lets this phone only read: the foot says why its buttons are off.
+        _ = try await home("read-only")
+        let off = back.staticTexts["card-changes-off"]
+        XCTAssertTrue(off.waitForPresence(timeout: 40), app.debugDescription)
+        picture("card-read-only")
+        _ = try await home("within-floor")
+        XCTAssertTrue(off.waitForAbsence(timeout: 40), app.debugDescription)
+        waitUntilEnabled(back.buttons["card-action-body"])
+        tapOnPhone(app.buttons["thread-return"])
+        XCTAssertTrue(back.waitForAbsence(timeout: 10), "The face hides the back")
 
         _ = try await home("offline")
         outOfReach()
@@ -357,6 +381,86 @@ extension PhoneJourney {
         let restored = try await home("hero-state", method: "GET")
         let restoredCard = try XCTUnwrap(restored["card"] as? [String: Any])
         XCTAssertNil(restoredCard["minimized"], "The phone brings it back on the computer too")
+        // A stopped browser's strip (the face's only) and a Settings choice (both sides) work only on a computer. The tag
+        // says so before any press, each press answers on the side shown and nothing is sent. Two cards, since a card
+        // keeps its line once a press shows it.
+        let untouchedWrites = actWrites(try await home("card-state", method: "GET"))
+        func computerCard(_ number: Int) async throws {
+            let raised = try await home("computer-choices-card", body: #"{"number":\#(number)}"#)
+            showCard(try XCTUnwrap(raised["title"] as? String))
+        }
+        let told = app.staticTexts.matching(identifier: "card-notice").matching(NSPredicate(format: "label == %@", "Do this on Test Mac mini.")).firstMatch
+        try await computerCard(1)
+        let strip = app.buttons["card-browser"]
+        XCTAssertTrue(strip.waitForPresence(timeout: 10), app.debugDescription)
+        let stopped = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "tides.example.com")).firstMatch
+        XCTAssertTrue(stopped.waitForPresence(timeout: 10), app.debugDescription)
+        let tags = app.staticTexts.matching(identifier: "card-elsewhere-tag")
+        XCTAssertEqual(tags.allElementsBoundByIndex.map(\.label), [computerTag, computerTag], app.debugDescription)
+        reveal(strip); tapOnPhone(strip)
+        XCTAssertTrue(app.staticTexts["card-strip-notice"].waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(app.staticTexts["card-strip-notice"].label, "Do this on Test Mac mini.")
+        XCTAssertFalse(told.exists, "The strip's answer stays by the strip")
+        // Reading only, the strip is off as every choice is: no tag says it works elsewhere.
+        _ = try await home("read-only")
+        let stripOff = app.staticTexts["card-changes-off"]
+        XCTAssertTrue(stripOff.waitForPresence(timeout: 40), app.debugDescription)
+        XCTAssertEqual(tags.count, 0, app.debugDescription)
+        XCTAssertFalse(strip.isEnabled)
+        _ = try await home("within-floor")
+        XCTAssertTrue(stripOff.waitForAbsence(timeout: 40), app.debugDescription)
+        reveal(cue); tapOnPhone(cue)
+        XCTAssertTrue(back.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(back.buttons["card-browser"].exists, "The strip is the face's only")
+        XCTAssertFalse(told.exists)
+        let backSettings = back.buttons["card-action-settings"]
+        reveal(backSettings); tapOnPhone(backSettings)
+        XCTAssertTrue(back.staticTexts["Do this on Test Mac mini."].waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(app.buttons["thread-return"])
+        XCTAssertTrue(back.waitForAbsence(timeout: 10), "The face hides the back")
+        // A long body follows with its choices: the answer stands beside the button, with nothing scrolled.
+        try await computerCard(2)
+        let faceSettings = app.buttons["card-action-settings"]
+        XCTAssertTrue(faceSettings.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(told.exists)
+        reveal(faceSettings); tapOnPhone(faceSettings)
+        XCTAssertTrue(told.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(told.isHittable, app.debugDescription)
+        let afterComputerChoices = actWrites(try await home("card-state", method: "GET"))
+        XCTAssertEqual(afterComputerChoices, untouchedWrites, "A choice only the computer makes is never sent")
+        // A pinned foot with no room for one more line: a press's answer lies over the body, so it moves neither the
+        // choice nor the reader's place, until a tap puts it away.
+        try await computerCard(3)
+        let pinned = app.buttons["card-action-keep"]
+        let entry = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Open the tide note")).firstMatch
+        XCTAssertTrue(entry.waitForPresence(timeout: 20), app.debugDescription)
+        waitUntilEnabled(pinned)
+        XCTAssertTrue(app.otherElements["card-frame"].exists, "The choices are pinned: \(app.debugDescription)")
+        let atRest = [pinned.frame, entry.frame]
+        let macOnly = app.buttons["card-notice-dismiss"]
+        XCTAssertFalse(macOnly.exists)
+        tapOnPhone(entry)
+        XCTAssertTrue(macOnly.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(macOnly.isHittable, app.debugDescription)
+        XCTAssertEqual([pinned.frame, entry.frame], atRest, "The answer moves neither the choice nor the body")
+        XCTAssertTrue(app.otherElements["card-frame"].exists, "The choices stay pinned: \(app.debugDescription)")
+        XCTAssertLessThanOrEqual(macOnly.frame.maxY, pinned.frame.minY, app.debugDescription)
+        picture("card-pinned-answer")
+        tapOnPhone(macOnly)
+        XCTAssertTrue(macOnly.waitForAbsence(timeout: 10), app.debugDescription)
+        // From a keyboard Escape puts it away too, and nothing moves.
+        tapOnPhone(entry)
+        XCTAssertTrue(macOnly.waitForPresence(timeout: 10), app.debugDescription)
+        try await pressKeyThroughHome("escape")
+        XCTAssertTrue(macOnly.waitForAbsence(timeout: 10), "Escape puts the answer away")
+        XCTAssertEqual([pinned.frame, entry.frame], atRest, app.debugDescription)
+        // A card with no foot answers in its body.
+        try await computerCard(4)
+        let footless = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Open the tide note")).firstMatch
+        XCTAssertTrue(footless.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertFalse(told.exists)
+        tapOnPhone(footless)
+        XCTAssertTrue(told.waitForPresence(timeout: 10), app.debugDescription)
         // INF-4241: the phone at the largest standard type is the join-read part's to read (testJoinAndRead).
     }
 }

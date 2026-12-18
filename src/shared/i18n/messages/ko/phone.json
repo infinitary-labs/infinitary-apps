@@ -95,6 +95,8 @@
   "phoneCardsChosen": "선택됨",
   "phoneCardsDoThisOn": "{computer}에서 하세요.",
   "phoneCardsKindEnded": "끝남",
+  "phoneCardsOnlyOn": "{computer}에서만",
+  "phoneCardsOnlyOnAComputer": "컴퓨터에서만",
   "phoneCardsPagerPast": "지난 카드",
   "phoneCardsPagerPosition": "{position}/{total}",
   "phoneCardsPhotoNotAdded": "이 사진을 추가할 수 없어요. 다른 사진을 고르세요.",

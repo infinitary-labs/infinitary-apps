@@ -44,9 +44,9 @@ import { clearSecretValues, readSecretValues } from "../cards/SecretAskFields";
 import { readBringPicks } from "../cards/SecretBringPicks";
 import type { ImageAttachment } from "../design";
 import {
+  awayOf,
   changesOff,
   changesOffWords,
-  doneThereWords,
   fileOtherMacWords,
   isView,
 } from "../devices/viewWords";
@@ -70,6 +70,8 @@ export type CardSlice = {
   /** Set before invoking IPC: footer and embedded actions share one guard. */
   pendingCardActions: Record<string, { actionId: string }>;
   cardActionErrors: Record<string, string>;
+  /** Presses of a choice this device cannot make, per card: how many, and on which button. */
+  awayPresses: Record<string, { actionId: string; count: number }>;
   /**
    * The latest reading of each card body's own form (inline decisions,
    * contract 4.22): the count the footer shows and the answers, which are
@@ -374,6 +376,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
   return {
     pendingCardActions: {},
     cardActionErrors: {},
+    awayPresses: {},
     cardAnswers: savedCardAnswers(),
     threads: {},
     threadsLoaded: {},
@@ -405,13 +408,19 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       const chosen = get()
         .cards.find((card) => card.id === cardId)
         ?.actions.find((action) => action.id === actionId);
-      const there = isView(thisMac) && chosen ? doneThereWords(thisMac, chosen) : null;
-      if (there) {
-        // The task's browser page stays on the other computer, and a first
-        // mate on an older version answers no Settings section from here,
-        // Devices included (docs/view.md): nothing is sent, so the card stays
-        // on both computers and says what to do.
-        set((s) => ({ cardActionErrors: { ...s.cardActionErrors, [cardId]: there } }));
+      if (chosen && awayOf(thisMac, chosen)) {
+        // A choice made on another device - a Secrets use this window cannot
+        // allow, a task's browser page that stays on the other computer, a
+        // Settings section a first mate on an older version answers no window
+        // (docs/view.md): nothing is sent, so the card stays up, and its tag
+        // and the button's words say where.
+        set((s) => ({
+          awayPresses: {
+            ...s.awayPresses,
+            [cardId]: { actionId, count: (s.awayPresses[cardId]?.count ?? 0) + 1 },
+          },
+          cardActionErrors: withoutKey(s.cardActionErrors, cardId),
+        }));
         return;
       }
       if (chosen?.effect?.kind === "open" && isCardOverlayPage()) {

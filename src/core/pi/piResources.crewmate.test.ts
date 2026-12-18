@@ -321,7 +321,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     );
     expect(atHome).toContain("never print, quote or paste its content");
     // The session audit's finding 5: a card that needs the captain at one of
-    // them says which one they are using now, and a click from another stops a wait.
+    // them names the one whose window they used, and a click from another stops a wait.
     expect(atHome).toContain(CAPTAIN_PLACE_RULE);
     expect(prompt({ here: mini.name, workers: [mini] })).toContain(
       "This task runs on Kun's Mac mini, so a project folder's path names nothing on Kun's Mac mini.",

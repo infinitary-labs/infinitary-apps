@@ -1890,6 +1890,7 @@
     <string name="devicesAddControlOnlyTitle">Adicionar um computador que só controla seu imediato</string>
     <string name="devicesAddControlOnlyTitleNamed">Adicionar seu %1$s só para controlar seu imediato</string>
     <string name="devicesAddOnlyOpen">Abra o formulário aqui com só esse botão ligado e depois adicione-o pelo endereço, por um link ou por um comando.</string>
+    <string name="devicesAddOnlyOpenOnComputer">Abra o formulário no Infinitary em um computador, com só esse botão ligado, e depois adicione-o pelo endereço, por um link ou por um comando.</string>
     <string name="devicesAddWorkOnlyResult">Seu imediato fica em %1$s. Aquele computador executa só os projetos que você der a ele e não pode controlar seu imediato.</string>
     <string name="devicesAddWorkOnlyTitle">Adicionar um computador que só aceita trabalho</string>
     <string name="devicesAddWorkOnlyTitleNamed">Adicionar seu %1$s só para aceitar trabalho</string>
@@ -1903,7 +1904,9 @@
     <string name="devicesAddressFormNotNow">Agora não</string>
     <string name="devicesAddressFormOpen">Abra o formulário aqui e depois digite o endereço dele ou escolha-o entre os computadores desta rede.</string>
     <string name="devicesAddressFormOpenButton">Abrir o formulário</string>
+    <string name="devicesAddressFormOpenOnComputer">Abra o formulário no Infinitary em um computador e depois digite o endereço dele ou escolha-o entre os computadores da rede de %1$s.</string>
     <string name="devicesAddressFormSetUp">Eu o configuro a partir deste computador por SSH, com sua própria chave SSH, e o mantenho atualizado.</string>
+    <string name="devicesAddressFormSetUpOver">Eu o configuro a partir de %1$s por SSH, com sua própria chave SSH, e o mantenho atualizado.</string>
     <string name="devicesAddressFormTitle">Adicionar um computador pelo endereço</string>
     <string name="devicesAddressFormTitleNamed">Adicionar seu %1$s pelo endereço</string>
     <string name="devicesAppCannot">O app dele não consegue se atualizar sozinho para o Infinitary %1$s.</string>
@@ -3774,6 +3777,8 @@
     <string name="phoneCardsChosen">Escolhido</string>
     <string name="phoneCardsDoThisOn">Faça isso em %1$s.</string>
     <string name="phoneCardsKindEnded">Encerrado</string>
+    <string name="phoneCardsOnlyOn">Só em %1$s</string>
+    <string name="phoneCardsOnlyOnAComputer">Somente em um computador</string>
     <string name="phoneCardsPagerPast">Cartão anterior</string>
     <string name="phoneCardsPagerPosition">%1$s de %2$s</string>
     <string name="phoneCardsPhotoNotAdded">Não foi possível adicionar esta foto. Escolha outra.</string>
@@ -5344,6 +5349,7 @@
     <string name="secretsBringNote">O Infinitary executa o comando ou lê o arquivo por conta própria e guarda só o que você marcar. Nenhum valor aparece aqui.</string>
     <string name="secretsBringPicks">Marque cada segredo que deseja trazer</string>
     <string name="secretsBringReplaces">Já está em Segredos, versão %1$s. Marque para substituí-lo.</string>
+    <string name="secretsComputerCannotAllow">Este computador não pode aprovar usos de segredos. Permita este uso em %1$s.</string>
     <string name="secretsDeny">Agora não</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s precisa do Windows Hello para poder aprovar. Em %1$s, configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada.</string>
     <string name="secretsEnrollConfirmHere">O sistema vai pedir que você confirme.</string>
@@ -5351,9 +5357,11 @@
     <string name="secretsEnrollConfirmReason">deixar %1$s aprovar usos de Segredos em %2$s</string>
     <string name="secretsEnrollHomeReason">Permitir que %1$s aprove usos de segredos.</string>
     <string name="secretsHistoryExportTitle">Exportar o histórico de Segredos</string>
+    <string name="secretsHomeAloneAllow">Somente %1$s pode conceder esse tipo de permissão.</string>
     <string name="secretsKeyOpenTitle">Escolha a chave de recuperação separada dele</string>
     <string name="secretsKeySaveMessage">Guarde esta chave separada do arquivo. Quem tiver os dois pode ler os segredos salvos. Não há como redefinir a chave.</string>
     <string name="secretsKeySaveTitle">Salvar a chave de recuperação separada</string>
+    <string name="secretsMacCannotAllow">Este Mac não pode permitir isto. Permita em %1$s, ou configure este Mac em Ajustes, Dispositivos.</string>
     <string name="secretsMacConfirmBring">entregar chaves guardadas a um programa uma vez para trazer segredos em %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">permitir uma vez %1$s uso de Segredos em %2$s</item>
@@ -5372,10 +5380,10 @@
     <string name="secretsMoveWaitingBody">Seus Segredos chegaram com seu imediato, selados para que só este computador possa abri-los. O chaveiro dele estava bloqueado ou ocupado, então eles ainda não foram abertos. Desbloqueie-o neste computador e toque em Tentar de novo.</string>
     <string name="secretsMoveWaitingRetry">Tentar de novo</string>
     <string name="secretsMoveWaitingTitle">Seus Segredos esperam o chaveiro deste computador</string>
+    <string name="secretsPcCannotAllow">Este PC não pode permitir isto. Permita em %1$s, ou configure este PC em Ajustes, Dispositivos.</string>
     <string name="secretsPcCode">Este PC mostra o código %1$s.</string>
     <string name="secretsPcNoHello">Este PC não pode aprovar usos de segredos até que o Windows Hello esteja configurado nele. Configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada, ou permita este uso em %1$s.</string>
     <string name="secretsPcNotConfirmed">Nada foi permitido. O Windows Hello não confirmou que é você.</string>
-    <string name="secretsPcNotSetUp">Este PC não aprova usos de segredos. Para configurar, ative Aprova usos de segredos na linha dele em Ajustes, Dispositivos, e depois confirme em %1$s.</string>
     <string name="secretsPcSaveOnHome">Salve uma decisão em %1$s. Este PC só pode permitir desta vez.</string>
     <string name="secretsPcSaveOnHomeTask">Salve uma decisão em %1$s. Este PC só pode permitir desta vez ou nesta tarefa.</string>
     <string name="secretsRowsAllow">Permitir</string>
@@ -8962,6 +8970,7 @@
     <string name="viewControlOnAgain">Este computador pode controlar seu imediato em %1$s de novo.</string>
     <string name="viewDevicesAddAbilitiesUpdateThere">Atualize o Infinitary em %1$s antes de escolher o que um computador pode fazer ao adicioná-lo.</string>
     <string name="viewFromHomeOnly">Isso só está nos Ajustes de %1$s. Escolha lá, neste cartão.</string>
+    <string name="viewFromHomeOnlyOn">Isso só está nos Ajustes em %1$s. Escolha lá, neste cartão.</string>
     <string name="viewFromHomeOnlyThere">Isso só está nos Ajustes do computador do seu imediato. Escolha lá, neste cartão.</string>
     <string name="viewGoogleUpdateThere">Atualize o Infinitary em %1$s para fazer login no Google daqui.</string>
     <string name="viewHomeUpdateAskedFrom">%1$s pediu esta atualização.</string>
@@ -8992,6 +9001,7 @@
     <string name="viewHomeUpdateWaitingFor">Esperando %1$s terminar o que está rodando.</string>
     <string name="viewLineControlOff">não pode ser controlado daqui</string>
     <string name="viewModelCheckUpdateThere">Atualize o Infinitary em %1$s antes de verificar novos modelos aqui.</string>
+    <string name="viewOnlyOn">Só em %1$s</string>
     <string name="viewOwnListOutOfReach">%1$s está fora de alcance. Tente de novo quando ele voltar.</string>
     <string name="viewOwnUpdatePastHome">Este computador acompanha o computador do imediato, que executa a %1$s. Atualize aquele computador primeiro.</string>
     <string name="viewPillControlOff">Este computador aceita trabalho para seu imediato em %1$s. Ele não pode controlá-lo. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em %1$s.</string>

@@ -143,6 +143,7 @@ import com.getinfinitary.kit.PhoneSecretBring
 import com.getinfinitary.kit.PhoneSecrets
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneSwipeCardState
+import com.getinfinitary.kit.PhoneSwipeDecision
 import com.getinfinitary.kit.PhoneSwipeOutcome
 import com.getinfinitary.kit.PhoneShown
 import com.getinfinitary.kit.PhoneStandby
@@ -1042,7 +1043,7 @@ internal fun CardPage(
     }
 
     fun choose(action: JsonElement) {
-        if (PhoneSecrets.onComputer(action, card)) { session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id); return }
+        if (PhoneSwipeDecision.onMac(action, card)) { session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id); return }
         if (ask != null && PhoneSecretAsk.isKeep(action)) { deck?.flush?.invoke(); keepSecrets(ask); return }
         if (bring != null && PhoneSecretBring.isBring(action)) { deck?.flush?.invoke(); bringSecrets(bring); return }
         prepareChoice(action)?.let(::pressNow)
@@ -1176,9 +1177,17 @@ internal fun CardPage(
     /** The choices, on either side: Chat leads them on a secret ask's face, and the back leaves Save secret and Bring on the face. */
     @Composable
     fun Choices(back: Boolean) {
+        // The reply field says the reason itself; a secret ask's face has no field, so its foot says it.
+        if (!back && ask != null && !card.isPast && (card.actions.isNotEmpty() || card.value["noteDone"]["label"].text != null)) ChangesOffLine(session)
         if (use != null && secrets != null) {
-            ApprovalFoot(card, use, secrets, computer, enabled && revealed, ::decide)
+            ApprovalFoot(card, use, secrets, computer, enabled && revealed, tags = refusal == null, onChoose = ::decide)
         } else {
+            // A past card keeps every choice in one row, so the chosen one reads where it was made; a phone that may only
+            // read keeps them there too, off under its own line.
+            val elsewhere = if (card.isPast || refusal != null) emptyList() else card.actions.filter { PhoneSwipeDecision.onMac(it, card) }
+            if (elsewhere.isNotEmpty()) ComputerChoices(card, elsewhere, computer, enabled && !carry.holds) {
+                if (replyTyping) keyboardDown() else choose(it)
+            }
             // The line names what goes with a button, so it shows only over a foot that has one.
             if (card.actions.isNotEmpty() || card.value["noteDone"]["label"].text != null) CarriedLine(carry)
             CardChoices(
@@ -1191,7 +1200,7 @@ internal fun CardPage(
                     { PhoneButton(PhoneCardWords.chat, enabled = refusal == null, tag = "card-chat") { focusTo = true; turned = true } }
                 } else null,
                 onStep = if (drawsBody) { step, unpicked -> stepQuestion(step, unpicked, keyboard = false) } else null,
-                omitted = { back && ((ask != null && PhoneSecretAsk.isKeep(it)) || (bring != null && PhoneSecretBring.isBring(it))) },
+                omitted = { it in elsewhere || (back && ((ask != null && PhoneSecretAsk.isKeep(it)) || (bring != null && PhoneSecretBring.isBring(it)))) },
             )
         }
     }

@@ -4,25 +4,29 @@ import { joinHome } from "../../src/core/helper/join";
 import type { Card } from "../../src/shared/cards";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
+import { countCardActs, pressAwayEveryWay } from "./awayPresses";
 import { BUILDER } from "./deviceFixtures";
 import { handoverCard, offeredCard } from "./handoverCards";
 import { askFirstmate } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
+import { regionShot, windowShot } from "./pictures";
+import { shownEntry } from "./stack";
 import { pressKey } from "./windowKeys";
 
 /**
  * INF-5326's approved plan, piece 2, with the captain's choice on its review
  * (share-checks-and-keep-card): a first mate's card for an act Settings shows
  * only on the first mate's own computer stays up on a Mac that controls it.
- * Its button there says where to choose it and sends nothing, and the first
+ * Its button there is off under a tag naming where to choose it, a press says
+ * so and sends nothing, and the first
  * mate refuses the click itself when a window sends it anyway, as a window
  * from before this change does. The data: the first mate's computer and a
  * second app joined to it as a view, both on this Mac with their own data,
  * a computer that runs work joined to the first mate and never started, and
  * the card that offers to keep a copy of the first mate there. The
- * completion signal is the card still up on both, with the words on the
- * view's card and the refusal's own. Secrets' own cards open in a window
+ * completion signal is the card still up on both, with the tag and the words
+ * on the view's card and the refusal's own. Secrets' own cards open in a window
  * that controls the first mate (`secrets-window.spec.ts`).
  */
 
@@ -62,15 +66,32 @@ test("a card for the first mate's own computer stays up on a Mac that controls i
       "data-remote-control",
       "in-reach",
     );
+    const sent = await countCardActs(air.app);
     const cardIn = async (app: LaunchedApp) =>
       ((await app.page.evaluate(() => window.infinitary.cards.list())) as Card[]).find(
         (card) => card.title === offer.title,
       );
 
-    await test.step("its button on the view says where to choose it, and the card stays up on both", async () => {
+    await test.step("its button on the view is marked before any press, sends nothing, and the card stays up on both", async () => {
       const card = await handoverCard(page, offer);
-      await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      await expect(card.getByRole("alert")).toHaveText(m.viewFromHomeOnly({ mac: "MacBook Pro" }));
+      const button = card.getByRole("button", { name: offer.label, exact: true });
+      await expect(card.locator("[data-elsewhere-tag]")).toHaveText(
+        m.viewOnlyOn({ places: "MacBook Pro" }),
+      );
+      await expect(button).toHaveAttribute("aria-disabled", "true");
+      await regionShot(shownEntry(page), test.info().outputPath("view-away-card.png"));
+      await pressKey(button, "Enter");
+      await expect(page.locator("[data-icon-label]")).toHaveText(
+        m.viewFromHomeOnly({ mac: "MacBook Pro" }),
+      );
+      await windowShot(page, test.info().outputPath("view-away-pressed.png"));
+      await pressAwayEveryWay(
+        (air as LaunchedApp).app,
+        card.locator("[data-elsewhere-tag]"),
+        button,
+      );
+      expect(await sent()).toBe(0);
+      await expect(card.getByRole("alert")).toHaveCount(0);
       await expect(page.locator("[data-settings-column]")).toHaveCount(0);
       expect((await cardIn(pro))?.status).toBe("ready");
     });
@@ -86,7 +107,8 @@ test("a card for the first mate's own computer stays up on a Mac that controls i
           ),
         [shown?.id ?? "", open?.id ?? ""] as const,
       );
-      expect(refused).toContain(m.viewFromHomeOnlyThere());
+      expect(refused).toContain(m.viewFromHomeOnlyOn({ computer: "MacBook Pro" }));
+      expect(await sent()).toBe(1);
       expect((await cardIn(pro))?.status).toBe("ready");
       await handoverCard(pro.page, offer);
     });

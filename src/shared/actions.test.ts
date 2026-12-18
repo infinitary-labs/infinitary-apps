@@ -75,7 +75,7 @@ describe("action permissions and channel parity", () => {
         title: "Add your Mac mini to only take work",
         paragraphs: [
           "Your first mate stays on this computer. That computer runs only the projects you give it and cannot control your first mate.",
-          "Open the form here with only that switch on, then add it by its address, a link or a command.",
+          "Open the form in Infinitary on a computer, with only that switch on, then add it by its address, a link or a command.",
         ],
         label: "Open the form",
         arrival: { addFormCan: "work" },

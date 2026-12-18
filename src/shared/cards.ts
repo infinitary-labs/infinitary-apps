@@ -172,6 +172,12 @@ export const cardActionSchema = z.object({
   declines: z.literal(true).optional(),
   /** A put-off ("Not until…", INF-3846 piece 3): the host keeps the card and raises it again (`./putOff`). */
   until: putOffUntilSchema.optional(),
+  /**
+   * Set only by the window showing the card, never by its author: this
+   * device cannot make the choice. `places` are the devices that can and
+   * `why` is the sentence naming them.
+   */
+  elsewhere: z.object({ places: z.array(z.string()).min(1), why: z.string() }).optional(),
 });
 export type CardAction = z.infer<typeof cardActionSchema>;
 

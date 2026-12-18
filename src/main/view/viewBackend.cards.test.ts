@@ -17,7 +17,8 @@ import { ViewBackend } from "./viewBackend";
 // another computer drew a Secrets use card it read at its start or after a
 // reload with every answer the first mate's computer offers, Always allow
 // included, and no line saying where to answer, until the next card push;
-// docs/view.md says such a window offers only the answers it gives. Here the
+// docs/view.md says such a window offers only the answers it gives, drawing
+// the others off under a tag naming where they are given. Here the
 // window's own list read goes through `ViewBackend.dispatch` with the real
 // `MacApprover`; the other computer is a stand-in link and the approval key a
 // disposable custody, so no Keychain or Touch ID is reached.
@@ -129,8 +130,23 @@ function windowOf(answers: Answers, approver?: MacApproverHost) {
   return { view, asked, told, push, cardsTold };
 }
 
+/** Each card's choices by their words, an off one with where it is given instead. */
 const labels = (cards: unknown) =>
-  (cards as Card[]).map((card) => card.actions.map((a) => a.label));
+  (cards as Card[]).map((card) =>
+    card.actions.map((a) =>
+      a.elsewhere ? `${a.label}: off, on ${a.elsewhere.places.join(" or ")}` : a.label,
+    ),
+  );
+
+/** `useCard` where this window gives no Allow: every answer in its place, only Not now pressable. */
+const ONLY_NOT_NOW = [
+  [
+    `${SECRETS_WORDS.once}: off, on ${HOME}`,
+    SECRETS_WORDS.deny,
+    `${SECRETS_WORDS.always}: off, on ${HOME}`,
+    `${SECRETS_WORDS.task}: off, on ${HOME}`,
+  ],
+];
 
 /** An approval key this computer keeps, and the home's answer that it holds it. */
 function approvingKey() {
@@ -158,7 +174,7 @@ function approvingKey() {
   return { host, approvals };
 }
 
-it("draws a use card read at the window's start with only Not now and where to answer, where this computer cannot approve", async () => {
+it("draws a use card read at the window's start with only Not now pressable and where to answer, where this computer cannot approve", async () => {
   const { view, asked } = windowOf((channel) => {
     if (channel === "inf:cards:list") return [useCard];
     if (channel === "inf:secrets:approvals") return { waiting: [] };
@@ -166,11 +182,11 @@ it("draws a use card read at the window's start with only Not now and where to a
   });
 
   const listed = (await view.dispatch("inf:cards:list", [])) as Card[];
-  expect(labels(listed)).toEqual([[SECRETS_WORDS.deny]]);
+  expect(labels(listed)).toEqual(ONLY_NOT_NOW);
   expect(listed[0]?.body).toContain(SECRET_MAC_WORDS.cannotApprove(HOME));
 
   // A reload reads the list again and draws it the same way.
-  expect(labels(await view.dispatch("inf:cards:list", []))).toEqual([[SECRETS_WORDS.deny]]);
+  expect(labels(await view.dispatch("inf:cards:list", []))).toEqual(ONLY_NOT_NOW);
 
   // An Allow pressed anyway is refused here with the same words, and never reaches the home.
   expect(await view.dispatch("inf:cards:act", [USE_CARD, PASSES.once, "card"] as never)).toEqual({
@@ -187,8 +203,8 @@ it("redraws a use card read at the window's start with Only this time once it re
     return {};
   }, host);
 
-  // Read before this computer's standing is: it offers no Allow yet.
-  expect(labels(await view.dispatch("inf:cards:list", []))).toEqual([[SECRETS_WORDS.deny]]);
+  // Read before this computer's standing is: no Allow is pressable yet.
+  expect(labels(await view.dispatch("inf:cards:list", []))).toEqual(ONLY_NOT_NOW);
 
   // Its standing read, as at each welcome or Secrets change, redraws the cards the list gave.
   push("inf:secrets:changed", {});
@@ -217,7 +233,7 @@ it("keeps a push that overtook a list read as the cards it redraws", async () =>
   // The use is answered there while the read is out: the push says no card waits.
   push("inf:cards", []);
   answerList?.([useCard]);
-  expect(labels(await reading)).toEqual([[SECRETS_WORDS.deny]]);
+  expect(labels(await reading)).toEqual(ONLY_NOT_NOW);
 
   const told = cardsTold().length;
   push("inf:secrets:changed", {});

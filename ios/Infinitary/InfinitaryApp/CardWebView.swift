@@ -20,6 +20,8 @@ import SwiftUI
     /// In a cover, where its part last said it stands, which Done hands back to the card.
     private(set) var place: PhoneJSON?
     var notice: String?
+    /// The attached browser's own answer to a press, said by its strip: a choice's answer stands at the card's foot.
+    var stripNotice: String?
     /// A field in the body holds the keyboard.
     var typing = false
     private(set) var card: PhoneCard

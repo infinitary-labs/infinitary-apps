@@ -87,4 +87,15 @@ class PhoneSecretCardsTest {
         assertFalse(PhoneSecrets.onComputer(offered.actions[1], offered))
         assertFalse(PhoneSecrets.onComputer(offered.actions[0], offered))
     }
+
+    /**
+     * The stated need: Not now on a Secrets card of several uses refuses from any phone, as it does on one use. A use's
+     * Not now carries no `declines` flag, and the card's other Secrets choices stay the computer's.
+     */
+    @Test fun aUsesNotNowIsSentFromAnyPhone() {
+        val uses = card("card-secrets-use-2", "host", "secrets-decision", mapOf("kind" to "deny", "request" to "9b3e"))
+        fun choice(id: String) = json(mapOf("id" to id, "effect" to mapOf("kind" to "host", "op" to "secrets-decision", "arg" to "{}")))
+        assertFalse(PhoneSwipeDecision.onMac(choice("deny:9b3e"), uses))
+        assertTrue(PhoneSwipeDecision.onMac(choice("allow-always:c2a8"), uses))
+    }
 }

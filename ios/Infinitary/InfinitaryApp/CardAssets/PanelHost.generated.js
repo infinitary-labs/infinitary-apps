@@ -59557,6 +59557,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Open the form here with only that switch on, then add it by its address, a link or a command.`;
   }
+  function devicesAddOnlyOpenOnComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح النموذج في Infinitary على حاسوب، مع تشغيل ذلك المفتاح وحده، ثم أضِفه بعنوانه أو برابط أو بأمر.`;
+      case "de":
+        return `Öffne das Formular in Infinitary auf einem Computer, in dem nur dieser Schalter an ist, dann füg ihn über seine Adresse, einen Link oder einen Befehl hinzu.`;
+      case "es":
+        return `Abre el formulario en Infinitary en una computadora, con solo ese interruptor activado, y luego agrégala por su dirección, un enlace o un comando.`;
+      case "fr":
+        return `Ouvrez le formulaire dans Infinitary sur un ordinateur, avec seulement cet interrupteur activé, puis ajoutez-le par son adresse, un lien ou une commande.`;
+      case "ja":
+        return `コンピューターの Infinitary で、そのスイッチだけをオンにしたフォームを開き、アドレス、リンク、コマンドのいずれかで追加してください。`;
+      case "ko":
+        return `컴퓨터의 Infinitary에서 그 스위치만 켠 상태로 양식을 열고, 주소나 링크, 명령으로 추가하세요.`;
+      case "pl":
+        return `Otwórz formularz w Infinitary na komputerze, z włączonym tylko tym przełącznikiem, a potem dodaj go przez adres, link lub polecenie.`;
+      case "pt-BR":
+        return `Abra o formulário no Infinitary em um computador, com só esse botão ligado, e depois adicione-o pelo endereço, por um link ou por um comando.`;
+      case "ru":
+        return `Откройте в Infinitary на компьютере форму, где включён только этот переключатель, и добавьте устройство по адресу, ссылке или команде.`;
+      case "vi":
+        return `Mở biểu mẫu trong Infinitary trên một máy tính, với chỉ công tắc đó được bật, sau đó thêm máy bằng địa chỉ, liên kết hoặc lệnh.`;
+      case "zh-Hans":
+        return `在电脑上的 Infinitary 中打开只开启该开关的表单，然后通过它的地址、链接或命令添加它。`;
+      case "zh-Hant":
+        return `在電腦上的 Infinitary 中打開只開啟該開關的表單，然後透過它的位址、連結或指令加入它。`;
+      case "en-XA":
+        return `[Öþéñ ţĥé ƒöŕɱ îñ Îñƒîñîţáŕý öñ á çöɱþûţéŕ, ŵîţĥ öñļý ţĥáţ šŵîţçĥ öñ, ţĥéñ áðð îţ ƀý îţš áððŕéšš, á ļîñķ öŕ á çöɱɱáñð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open the form in Infinitary on a computer, with only that switch on, then add it by its address, a link or a command.‬`;
+    }
+    return `Open the form in Infinitary on a computer, with only that switch on, then add it by its address, a link or a command.`;
+  }
   function devicesAddWorkOnlyResult(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -59992,6 +60025,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Open the form`;
   }
+  function devicesAddressFormOpenOnComputer(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح النموذج في Infinitary على حاسوب، ثم اكتب عنوانه أو اختره من الحواسيب على شبكة ${computer}.`;
+      case "de":
+        return `Öffne das Formular in Infinitary auf einem Computer, dann gib seine Adresse ein oder wähl ihn aus den Computern im Netzwerk von ${computer}.`;
+      case "es":
+        return `Abre el formulario en Infinitary en una computadora y luego escribe su dirección o elígela entre las computadoras de la red de ${computer}.`;
+      case "fr":
+        return `Ouvrez le formulaire dans Infinitary sur un ordinateur, puis tapez son adresse ou choisissez-le parmi les ordinateurs du réseau de ${computer}.`;
+      case "ja":
+        return `コンピューターの Infinitary でフォームを開き、アドレスを入力するか、${computer}のネットワーク上のコンピューターから選んでください。`;
+      case "ko":
+        return `컴퓨터의 Infinitary에서 양식을 열고 주소를 입력하거나 ${computer}의 네트워크에 있는 컴퓨터 중에서 선택하세요.`;
+      case "pl":
+        return `Otwórz formularz w Infinitary na komputerze, a potem wpisz jego adres albo wybierz go spośród komputerów w sieci ${computer}.`;
+      case "pt-BR":
+        return `Abra o formulário no Infinitary em um computador e depois digite o endereço dele ou escolha-o entre os computadores da rede de ${computer}.`;
+      case "ru":
+        return `Откройте форму в Infinitary на компьютере, затем введите адрес или выберите устройство среди компьютеров в сети, где находится ${computer}.`;
+      case "vi":
+        return `Mở biểu mẫu trong Infinitary trên một máy tính, sau đó nhập địa chỉ hoặc chọn máy từ các máy tính trên mạng của ${computer}.`;
+      case "zh-Hans":
+        return `在电脑上的 Infinitary 中打开表单，然后输入它的地址，或从${computer}所在网络上的电脑中选择它。`;
+      case "zh-Hant":
+        return `在電腦上的 Infinitary 中打開表單，然後輸入它的位址，或從${computer}所在網路上的電腦中選擇它。`;
+      case "en-XA":
+        return `[Öþéñ ţĥé ƒöŕɱ îñ Îñƒîñîţáŕý öñ á çöɱþûţéŕ, ţĥéñ ţýþé îţš áððŕéšš öŕ þîçķ îţ ƒŕöɱ ţĥé çöɱþûţéŕš öñ ${computer}'š ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open the form in Infinitary on a computer, then type its address or pick it from the computers on ‬${computer}‮'s network.‬`;
+    }
+    return `Open the form in Infinitary on a computer, then type its address or pick it from the computers on ${computer}'s network.`;
+  }
   function devicesAddressFormSetUp() {
     switch (currentLanguage()) {
       case "ar":
@@ -60024,6 +60091,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮I set it up from this computer over SSH, with your own SSH key, and keep it updated.‬`;
     }
     return `I set it up from this computer over SSH, with your own SSH key, and keep it updated.`;
+  }
+  function devicesAddressFormSetUpOver(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُعدّه من ${computer} عبر SSH، بمفتاح SSH الخاص بك، وأُبقيه محدّثًا.`;
+      case "de":
+        return `Ich richte ihn von ${computer} aus über SSH mit deinem eigenen SSH-Schlüssel ein und halte ihn aktuell.`;
+      case "es":
+        return `La configuro desde ${computer} por SSH, con tu propia clave SSH, y la mantengo actualizada.`;
+      case "fr":
+        return `Je le configure depuis ${computer} par SSH, avec votre propre clé SSH, et je le tiens à jour.`;
+      case "ja":
+        return `${computer}から SSH で、あなた自身の SSH キーを使って設定し、最新に保ちます。`;
+      case "ko":
+        return `${computer}에서 SSH로, 내 SSH 키를 사용해 설정하고 최신으로 유지할게요.`;
+      case "pl":
+        return `Konfiguruję go z ${computer} przez SSH, twoim własnym kluczem SSH, i dbam o jego aktualizacje.`;
+      case "pt-BR":
+        return `Eu o configuro a partir de ${computer} por SSH, com sua própria chave SSH, e o mantenho atualizado.`;
+      case "ru":
+        return `Я настрою его по SSH с вашим собственным ключом SSH и буду поддерживать в актуальном состоянии; настройку выполнит ${computer}.`;
+      case "vi":
+        return `Tôi thiết lập máy đó từ ${computer} qua SSH, bằng khóa SSH của chính bạn, và giữ cho máy đó luôn cập nhật.`;
+      case "zh-Hans":
+        return `我会从${computer}通过 SSH、用你自己的 SSH 密钥设置它，并让它保持最新。`;
+      case "zh-Hant":
+        return `我會從${computer}透過 SSH、用你自己的 SSH 金鑰設定它，並讓它保持最新。`;
+      case "en-XA":
+        return `[Î šéţ îţ ûþ ƒŕöɱ ${computer} öṽéŕ ŠŠĤ, ŵîţĥ ýöûŕ öŵñ ŠŠĤ ķéý, áñð ķééþ îţ ûþðáţéð. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮I set it up from ‬${computer}‮ over SSH, with your own SSH key, and keep it updated.‬`;
+    }
+    return `I set it up from ${computer} over SSH, with your own SSH key, and keep it updated.`;
   }
   function devicesAddressFormTitle() {
     switch (currentLanguage()) {
@@ -124836,6 +124937,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Already in Secrets, version ${version2}. Tick to replace it.`;
   }
+  function secretsComputerCannotAllow(input2) {
+    const places = input2.places;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الحاسوب الموافقة على استخدام الأسرار. اسمح بهذا الاستخدام على ${places}.`;
+      case "de":
+        return `Dieser Computer kann keine Geheimnisse freigeben. Erlaube diese Verwendung auf ${places}.`;
+      case "es":
+        return `Este ordenador no puede aprobar usos de secretos. Permite este uso en ${places}.`;
+      case "fr":
+        return `Cet ordinateur ne peut pas approuver l’utilisation des secrets. Autorisez cette utilisation sur ${places}.`;
+      case "ja":
+        return `このコンピュータはシークレットの使用を承認できません。${places}でこの使用を許可してください。`;
+      case "ko":
+        return `이 컴퓨터는 비밀 정보 사용을 승인할 수 없어요. ${places}에서 이 사용을 허용하세요.`;
+      case "pl":
+        return `Ten komputer nie zatwierdza użyć sekretów. Zezwól na to użycie na ${places}.`;
+      case "pt-BR":
+        return `Este computador não pode aprovar usos de segredos. Permita este uso em ${places}.`;
+      case "ru":
+        return `Этот компьютер не может одобрять использование секретов. Разрешите это использование на ${places}.`;
+      case "vi":
+        return `Máy tính này không thể duyệt việc dùng bí mật. Hãy cho phép lần dùng này trên ${places}.`;
+      case "zh-Hans":
+        return `这台电脑无法批准机密使用。请在 ${places} 上允许这次使用。`;
+      case "zh-Hant":
+        return `這台電腦無法核准使用機密。請在 ${places} 上允許這次使用。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ áþþŕöṽé Šéçŕéţš ûšéš. Åļļöŵ ţĥîš ûšé öñ ${places}. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer cannot approve Secrets uses. Allow this use on ‬${places}‮.‬`;
+    }
+    return `This computer cannot approve Secrets uses. Allow this use on ${places}.`;
+  }
   function secretsDeny() {
     switch (currentLanguage()) {
       case "ar":
@@ -125073,6 +125208,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Export Secrets history`;
   }
+  function secretsHomeAloneAllow(input2) {
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن منح هذا النوع من الإذن إلا على ${home}.`;
+      case "de":
+        return `Diese Art von Erlaubnis kann nur ${home} erteilen.`;
+      case "es":
+        return `Solo ${home} puede conceder este tipo de permiso.`;
+      case "fr":
+        return `Seul ${home} peut accorder ce type d’autorisation.`;
+      case "ja":
+        return `この種類の許可は${home}でのみ行えます。`;
+      case "ko":
+        return `이런 종류의 허용은 ${home}에서만 할 수 있어요.`;
+      case "pl":
+        return `Taką zgodę może wyrazić tylko ${home}.`;
+      case "pt-BR":
+        return `Somente ${home} pode conceder esse tipo de permissão.`;
+      case "ru":
+        return `Такое разрешение можно выдать только на ${home}.`;
+      case "vi":
+        return `Chỉ ${home} mới cấp được kiểu cho phép này.`;
+      case "zh-Hans":
+        return `只有 ${home} 能做出这类许可。`;
+      case "zh-Hant":
+        return `只有 ${home} 能授予這類許可。`;
+      case "en-XA":
+        return `[Öñļý ${home} çáñ ɱáķé ţĥîš ķîñð öƒ áļļöŵáñçé. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only ‬${home}‮ can make this kind of allowance.‬`;
+    }
+    return `Only ${home} can make this kind of allowance.`;
+  }
   function secretsKeyOpenTitle() {
     switch (currentLanguage()) {
       case "ar":
@@ -125171,6 +125340,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Save the separate recovery key‬`;
     }
     return `Save the separate recovery key`;
+  }
+  function secretsMacCannotAllow(input2) {
+    const places = input2.places;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الـ Mac السماح بهذا. اسمح به على ${places}، أو أعدّ هذا الـ Mac من الإعدادات، الأجهزة.`;
+      case "de":
+        return `Dieser Mac kann dies nicht erlauben. Erlaube es auf ${places}, oder richte diesen Mac unter Einstellungen, Geräte ein.`;
+      case "es":
+        return `Este Mac no puede permitirlo. Permítelo en ${places}, o configura este Mac en Ajustes, Dispositivos.`;
+      case "fr":
+        return `Ce Mac ne peut pas l’autoriser. Autorisez-le sur ${places}, ou configurez ce Mac dans Réglages, Appareils.`;
+      case "ja":
+        return `この Mac では許可できません。${places}で許可するか、設定、デバイスでこの Mac を設定してください。`;
+      case "ko":
+        return `이 Mac에서는 허용할 수 없어요. ${places}에서 허용하거나 설정, 기기에서 이 Mac을 설정하세요.`;
+      case "pl":
+        return `Ten Mac nie może tego dopuścić. Zezwól na to na ${places} albo skonfiguruj ten Mac w Ustawieniach, Urządzenia.`;
+      case "pt-BR":
+        return `Este Mac não pode permitir isto. Permita em ${places}, ou configure este Mac em Ajustes, Dispositivos.`;
+      case "ru":
+        return `Этот Mac не может это разрешить. Разрешите на ${places} или настройте этот Mac в разделе Настройки → Устройства.`;
+      case "vi":
+        return `Máy Mac này không thể cho phép việc này. Hãy cho phép trên ${places}, hoặc thiết lập máy Mac này trong Cài đặt, Thiết bị.`;
+      case "zh-Hans":
+        return `这台 Mac 无法允许此操作。请在 ${places} 上允许，或在设置、设备中设置这台 Mac。`;
+      case "zh-Hant":
+        return `這台 Mac 無法允許此操作。請在 ${places} 上允許，或在設定、裝置中設定這台 Mac。`;
+      case "en-XA":
+        return `[Ţĥîš Ṁáç çáññöţ áļļöŵ ţĥîš. Åļļöŵ îţ öñ ${places}, öŕ šéţ ţĥîš Ṁáç ûþ îñ Šéţţîñĝš, Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This Mac cannot allow this. Allow it on ‬${places}‮, or set this Mac up in Settings, Devices.‬`;
+    }
+    return `This Mac cannot allow this. Allow it on ${places}, or set this Mac up in Settings, Devices.`;
   }
   function secretsMacConfirmBring(input2) {
     const home = input2.home;
@@ -125685,6 +125888,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your Secrets wait for this computer's keychain`;
   }
+  function secretsPcCannotAllow(input2) {
+    const places = input2.places;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الحاسوب السماح بهذا. اسمح به على ${places}، أو أعدّ هذا الحاسوب من الإعدادات، الأجهزة.`;
+      case "de":
+        return `Dieser PC kann dies nicht erlauben. Erlaube es auf ${places}, oder richte diesen PC unter Einstellungen, Geräte ein.`;
+      case "es":
+        return `Este PC no puede permitirlo. Permítelo en ${places}, o configura este PC en Ajustes, Dispositivos.`;
+      case "fr":
+        return `Ce PC ne peut pas l’autoriser. Autorisez-le sur ${places}, ou configurez ce PC dans Réglages, Appareils.`;
+      case "ja":
+        return `この PC では許可できません。${places}で許可するか、設定、デバイスでこの PC を設定してください。`;
+      case "ko":
+        return `이 PC에서는 허용할 수 없어요. ${places}에서 허용하거나 설정, 기기에서 이 PC를 설정하세요.`;
+      case "pl":
+        return `Ten komputer PC nie może tego dopuścić. Zezwól na to na ${places} albo skonfiguruj ten komputer PC w Ustawieniach, Urządzenia.`;
+      case "pt-BR":
+        return `Este PC não pode permitir isto. Permita em ${places}, ou configure este PC em Ajustes, Dispositivos.`;
+      case "ru":
+        return `Этот ПК не может это разрешить. Разрешите на ${places} или настройте этот ПК в разделе Настройки → Устройства.`;
+      case "vi":
+        return `Máy tính này không thể cho phép việc này. Hãy cho phép trên ${places}, hoặc thiết lập máy tính này trong Cài đặt, Thiết bị.`;
+      case "zh-Hans":
+        return `这台电脑无法允许此操作。请在 ${places} 上允许，或在设置、设备中设置这台电脑。`;
+      case "zh-Hant":
+        return `這台電腦無法允許此操作。請在 ${places} 上允許，或在設定、裝置中設定這台電腦。`;
+      case "en-XA":
+        return `[Ţĥîš ÞÇ çáññöţ áļļöŵ ţĥîš. Åļļöŵ îţ öñ ${places}, öŕ šéţ ţĥîš ÞÇ ûþ îñ Šéţţîñĝš, Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This PC cannot allow this. Allow it on ‬${places}‮, or set this PC up in Settings, Devices.‬`;
+    }
+    return `This PC cannot allow this. Allow it on ${places}, or set this PC up in Settings, Devices.`;
+  }
   function secretsPcCode(input2) {
     const code = input2.code;
     switch (currentLanguage()) {
@@ -125785,40 +126022,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Nothing was allowed. Windows Hello did not confirm you.‬`;
     }
     return `Nothing was allowed. Windows Hello did not confirm you.`;
-  }
-  function secretsPcNotSetUp(input2) {
-    const home = input2.home;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يوافق هذا الحاسوب على استخدام الأسرار. لإعداده، شغّل يوافق على استخدام الأسرار في صفّه ضمن الإعدادات، الأجهزة، ثم أكّد ذلك على ${home}.`;
-      case "de":
-        return `Dieser PC gibt keine Geheimnisse frei. Schalte dazu in seiner Zeile unter Einstellungen, Geräte die Option Gibt Geheimnisse frei ein und bestätige es dann auf ${home}.`;
-      case "es":
-        return `Este PC no aprueba usos de secretos. Para configurarlo, activa Aprueba usos de secretos en su fila en Ajustes, Dispositivos, y luego confírmalo en ${home}.`;
-      case "fr":
-        return `Ce PC n’approuve pas l’utilisation des secrets. Pour le configurer, activez Approuve l’utilisation des secrets sur sa ligne dans Réglages, Appareils, puis confirmez sur ${home}.`;
-      case "ja":
-        return `この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、${home}で確認してください。`;
-      case "ko":
-        return `이 PC는 비밀 정보 사용을 승인하지 않아요. 설정하려면 설정, 기기에서 이 PC 행의 비밀 정보 사용 승인을 켠 다음 ${home}에서 확인하세요.`;
-      case "pl":
-        return `Ten komputer nie zatwierdza użyć sekretów. Aby to ustawić, włącz „Zatwierdza użycia sekretów” w jego wierszu w sekcji Ustawienia → Urządzenia, a potem potwierdź to na komputerze ${home}.`;
-      case "pt-BR":
-        return `Este PC não aprova usos de segredos. Para configurar, ative Aprova usos de segredos na linha dele em Ajustes, Dispositivos, e depois confirme em ${home}.`;
-      case "ru":
-        return `Этот ПК не одобряет использование секретов. Чтобы настроить это, включите «Одобряет использование секретов» в его строке в разделе Настройки → Устройства, а затем подтвердите на ${home}.`;
-      case "vi":
-        return `Máy tính này không duyệt việc dùng bí mật. Để thiết lập, hãy bật Duyệt việc dùng bí mật ở hàng của nó trong Cài đặt, Thiết bị, rồi xác nhận trên ${home}.`;
-      case "zh-Hans":
-        return `这台电脑不批准机密使用。要设置，请在设置、设备中这台电脑的那一行打开“批准机密使用”，然后在 ${home} 上确认。`;
-      case "zh-Hant":
-        return `這台電腦不核准使用機密。要設定，請在設定、裝置中這台電腦的那一列開啟「核准使用機密」，然後在 ${home} 上確認。`;
-      case "en-XA":
-        return `[Ţĥîš ÞÇ ðöéš ñöţ áþþŕöṽé Šéçŕéţš ûšéš. Ţö šéţ îţ ûþ, ţûŕñ öñ Åþþŕöṽéš šéçŕéţ ûšéš öñ îţš ŕöŵ îñ Šéţţîñĝš, Ðéṽîçéš, ţĥéñ çöñƒîŕɱ îţ öñ ${home}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮This PC does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on ‬${home}‮.‬`;
-    }
-    return `This PC does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on ${home}.`;
   }
   function secretsPcSaveOnHome(input2) {
     const home = input2.home;
@@ -241724,6 +241927,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This is in Settings on ${mac} only. Choose it on this card there.`;
   }
+  function viewFromHomeOnlyOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا موجود في الإعدادات على ${computer} فقط. اختره من هذه البطاقة هناك.`;
+      case "de":
+        return `Das gibt es nur in den Einstellungen auf ${computer}. Wähle es dort auf dieser Karte.`;
+      case "es":
+        return `Esto solo está en Configuración en ${computer}. Elígelo allí en esta tarjeta.`;
+      case "fr":
+        return `Ceci ne se trouve que dans les Réglages sur ${computer}. Choisissez-le là-bas sur cette carte.`;
+      case "ja":
+        return `これは ${computer} の設定にしかありません。そちらでこのカードから選んでください。`;
+      case "ko":
+        return `이 항목은 ${computer}의 설정에만 있어요. 그곳에서 이 카드로 선택하세요.`;
+      case "pl":
+        return `To jest tylko w Ustawieniach na ${computer}. Wybierz to tam, na tej karcie.`;
+      case "pt-BR":
+        return `Isso só está nos Ajustes em ${computer}. Escolha lá, neste cartão.`;
+      case "ru":
+        return `Этот параметр есть в Настройках только на компьютере ${computer}. Выберите его там, в этой же карточке.`;
+      case "vi":
+        return `Mục này chỉ có trong Cài đặt trên ${computer}. Hãy chọn trên thẻ này ở máy đó.`;
+      case "zh-Hans":
+        return `这只在 ${computer} 的设置里。请在那里的这张卡片上选择。`;
+      case "zh-Hant":
+        return `這只在 ${computer} 的設定裡。請在那裡的這張卡片上選擇。`;
+      case "en-XA":
+        return `[Ţĥîš îš îñ Šéţţîñĝš öñ ${computer} öñļý. Çĥööšé îţ öñ ţĥîš çáŕð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This is in Settings on ‬${computer}‮ only. Choose it on this card there.‬`;
+    }
+    return `This is in Settings on ${computer} only. Choose it on this card there.`;
+  }
   function viewFromHomeOnlyThere() {
     switch (currentLanguage()) {
       case "ar":
@@ -242738,6 +242975,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Update Infinitary on ‬${mac}‮ before checking for new models here.‬`;
     }
     return `Update Infinitary on ${mac} before checking for new models here.`;
+  }
+  function viewOnlyOn(input2) {
+    const places = input2.places;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فقط على ${places}`;
+      case "de":
+        return `Nur auf ${places}`;
+      case "es":
+        return `Solo en ${places}`;
+      case "fr":
+        return `Uniquement sur ${places}`;
+      case "ja":
+        return `${places} でのみ`;
+      case "ko":
+        return `${places}에서만`;
+      case "pl":
+        return `Tylko na ${places}`;
+      case "pt-BR":
+        return `Só em ${places}`;
+      case "ru":
+        return `Только на ${places}`;
+      case "vi":
+        return `Chỉ trên ${places}`;
+      case "zh-Hans":
+        return `仅限 ${places}`;
+      case "zh-Hant":
+        return `僅限 ${places}`;
+      case "en-XA":
+        return `[Öñļý öñ ${places} ~~~]`;
+      case "ar-XB":
+        return `‮Only on ‬${places}`;
+    }
+    return `Only on ${places}`;
   }
   function viewOwnListOutOfReach(input2) {
     const mac = input2.mac;
@@ -247576,6 +247847,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesAddControlOnlyTitle,
     devicesAddControlOnlyTitleNamed,
     devicesAddOnlyOpen,
+    devicesAddOnlyOpenOnComputer,
     devicesAddWorkOnlyResult,
     devicesAddWorkOnlyTitle,
     devicesAddWorkOnlyTitleNamed,
@@ -247589,7 +247861,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesAddressFormNotNow,
     devicesAddressFormOpen,
     devicesAddressFormOpenButton,
+    devicesAddressFormOpenOnComputer,
     devicesAddressFormSetUp,
+    devicesAddressFormSetUpOver,
     devicesAddressFormTitle,
     devicesAddressFormTitleNamed,
     devicesAppCannot,
@@ -249367,6 +249641,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsBringNote,
     secretsBringPicks,
     secretsBringReplaces,
+    secretsComputerCannotAllow,
     secretsDeny,
     secretsDevicesNeedsWindowsHello,
     secretsEnrollConfirmHere,
@@ -249374,9 +249649,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsEnrollConfirmReason,
     secretsEnrollHomeReason,
     secretsHistoryExportTitle,
+    secretsHomeAloneAllow,
     secretsKeyOpenTitle,
     secretsKeySaveMessage,
     secretsKeySaveTitle,
+    secretsMacCannotAllow,
     secretsMacConfirmBring,
     secretsMacConfirmRows,
     secretsMacConfirmTask,
@@ -249387,10 +249664,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsMoveWaitingBody,
     secretsMoveWaitingRetry,
     secretsMoveWaitingTitle,
+    secretsPcCannotAllow,
     secretsPcCode,
     secretsPcNoHello,
     secretsPcNotConfirmed,
-    secretsPcNotSetUp,
     secretsPcSaveOnHome,
     secretsPcSaveOnHomeTask,
     secretsRowsAllow,
@@ -252653,6 +252930,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewControlOnAgain,
     viewDevicesAddAbilitiesUpdateThere,
     viewFromHomeOnly,
+    viewFromHomeOnlyOn,
     viewFromHomeOnlyThere,
     viewGoogleUpdateThere,
     viewHomeUpdateAskedFrom,
@@ -252683,6 +252961,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewHomeUpdateWaitingFor,
     viewLineControlOff,
     viewModelCheckUpdateThere,
+    viewOnlyOn,
     viewOwnListOutOfReach,
     viewOwnUpdatePastHome,
     viewPillControlOff,
@@ -254227,6 +254506,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesAddControlOnlyTitle": [],
     "devicesAddControlOnlyTitleNamed": ["device"],
     "devicesAddOnlyOpen": [],
+    "devicesAddOnlyOpenOnComputer": [],
     "devicesAddWorkOnlyResult": ["computer"],
     "devicesAddWorkOnlyTitle": [],
     "devicesAddWorkOnlyTitleNamed": ["device"],
@@ -254240,7 +254520,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesAddressFormNotNow": [],
     "devicesAddressFormOpen": [],
     "devicesAddressFormOpenButton": [],
+    "devicesAddressFormOpenOnComputer": ["computer"],
     "devicesAddressFormSetUp": [],
+    "devicesAddressFormSetUpOver": ["computer"],
     "devicesAddressFormTitle": [],
     "devicesAddressFormTitleNamed": ["device"],
     "devicesAppCannot": ["version"],
@@ -256018,6 +256300,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsBringNote": [],
     "secretsBringPicks": [],
     "secretsBringReplaces": ["version"],
+    "secretsComputerCannotAllow": ["places"],
     "secretsDeny": [],
     "secretsDevicesNeedsWindowsHello": ["name"],
     "secretsEnrollConfirmHere": [],
@@ -256025,9 +256308,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsEnrollConfirmReason": ["device", "home"],
     "secretsEnrollHomeReason": ["device"],
     "secretsHistoryExportTitle": [],
+    "secretsHomeAloneAllow": ["home"],
     "secretsKeyOpenTitle": [],
     "secretsKeySaveMessage": [],
     "secretsKeySaveTitle": [],
+    "secretsMacCannotAllow": ["places"],
     "secretsMacConfirmBring": ["home"],
     "secretsMacConfirmRows": ["count", "home"],
     "secretsMacConfirmTask": ["count", "home"],
@@ -256038,10 +256323,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsMoveWaitingBody": [],
     "secretsMoveWaitingRetry": [],
     "secretsMoveWaitingTitle": [],
+    "secretsPcCannotAllow": ["places"],
     "secretsPcCode": ["code"],
     "secretsPcNoHello": ["home"],
     "secretsPcNotConfirmed": [],
-    "secretsPcNotSetUp": ["home"],
     "secretsPcSaveOnHome": ["home"],
     "secretsPcSaveOnHomeTask": ["home"],
     "secretsRowsAllow": [],
@@ -259304,6 +259589,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewControlOnAgain": ["name"],
     "viewDevicesAddAbilitiesUpdateThere": ["mac"],
     "viewFromHomeOnly": ["mac"],
+    "viewFromHomeOnlyOn": ["computer"],
     "viewFromHomeOnlyThere": [],
     "viewGoogleUpdateThere": ["mac"],
     "viewHomeUpdateAskedFrom": ["name"],
@@ -259334,6 +259620,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewHomeUpdateWaitingFor": ["tasks"],
     "viewLineControlOff": [],
     "viewModelCheckUpdateThere": ["mac"],
+    "viewOnlyOn": ["places"],
     "viewOwnListOutOfReach": ["mac"],
     "viewOwnUpdatePastHome": ["version"],
     "viewPillControlOff": ["name"],
@@ -262788,7 +263075,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The choice says no to every other one (INF-3108); a decision with none gets `withAppDecline`'s. */
     declines: literal(true).optional(),
     /** A put-off ("Not until…", INF-3846 piece 3): the host keeps the card and raises it again (`./putOff`). */
-    until: putOffUntilSchema.optional()
+    until: putOffUntilSchema.optional(),
+    /**
+     * Set only by the window showing the card, never by its author: this
+     * device cannot make the choice. `places` are the devices that can and
+     * `why` is the sentence naming them.
+     */
+    elsewhere: object({ places: array(string()).min(1), why: string() }).optional()
   });
   const cardDemoSchema = strictObject({
     /** The copy's minted id, `<taskId>-<32 hex>`; its file is `<id>.<kind>`. */

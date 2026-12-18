@@ -5,6 +5,10 @@ Uppercase micro-label for statuses; muted background tints, never loud.
 ```
 Tones: neutral / accent / ok / warn / danger / outline. dot adds a status dot; mono for data-derived text.
 
+**The other-device tag** (`ElsewhereTag`): over a button whose choice is made on another device, a monitor and "Only on {places}" on an ember tint with an ember edge, in `--fg-1` at `--text-sm`.
+Device names are written as their owner typed them, never uppercased.
+It is not a control (`Button.prompt.md`, "A choice made on another device").
+
 **The model chip** (`ModelChip`; the captain's 1C, 2026-09-28): everywhere a model name sits in a container's top row - a card's head, Observe's session rows and header - it is `<Badge tone="outline" mono>`, never muted text.
 It is never truncated and never pushed out of view: it does not shrink, and its flexible neighbor (the task key, the meta line) takes `min-width: 0` and the ellipsis; a name longer than all the room its row has wraps inside the chip rather than being cut.
 It is not clickable, so it has no hover state.

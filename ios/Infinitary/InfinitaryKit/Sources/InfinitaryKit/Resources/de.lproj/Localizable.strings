@@ -1527,6 +1527,7 @@
 "devicesAddControlOnlyTitle" = "Einen Computer hinzufügen, der nur deinen ersten Offizier steuert";
 "devicesAddControlOnlyTitleNamed" = "Deinen %1$@ nur zum Steuern deines ersten Offiziers hinzufügen";
 "devicesAddOnlyOpen" = "Öffne hier das Formular, in dem nur dieser Schalter an ist, dann füg ihn über seine Adresse, einen Link oder einen Befehl hinzu.";
+"devicesAddOnlyOpenOnComputer" = "Öffne das Formular in Infinitary auf einem Computer, in dem nur dieser Schalter an ist, dann füg ihn über seine Adresse, einen Link oder einen Befehl hinzu.";
 "devicesAddWorkOnlyResult" = "Dein erster Offizier bleibt auf %1$@. Der andere Computer führt nur die Projekte aus, die du ihm gibst, und kann deinen ersten Offizier nicht steuern.";
 "devicesAddWorkOnlyTitle" = "Einen Computer hinzufügen, der nur Arbeit übernimmt";
 "devicesAddWorkOnlyTitleNamed" = "Deinen %1$@ nur zum Übernehmen von Arbeit hinzufügen";
@@ -1540,7 +1541,9 @@
 "devicesAddressFormNotNow" = "Nicht jetzt";
 "devicesAddressFormOpen" = "Öffne hier das Formular, dann gib seine Adresse ein oder wähl ihn aus den Computern in diesem Netzwerk.";
 "devicesAddressFormOpenButton" = "Formular öffnen";
+"devicesAddressFormOpenOnComputer" = "Öffne das Formular in Infinitary auf einem Computer, dann gib seine Adresse ein oder wähl ihn aus den Computern im Netzwerk von %1$@.";
 "devicesAddressFormSetUp" = "Ich richte ihn von diesem Computer aus über SSH mit deinem eigenen SSH-Schlüssel ein und halte ihn aktuell.";
+"devicesAddressFormSetUpOver" = "Ich richte ihn von %1$@ aus über SSH mit deinem eigenen SSH-Schlüssel ein und halte ihn aktuell.";
 "devicesAddressFormTitle" = "Einen Computer über seine Adresse hinzufügen";
 "devicesAddressFormTitleNamed" = "Deinen %1$@ über seine Adresse hinzufügen";
 "devicesAppCannot" = "Seine App kann sich nicht selbst auf Infinitary %1$@ aktualisieren.";
@@ -3161,6 +3164,8 @@
 "phoneCardsChosen" = "Gewählt";
 "phoneCardsDoThisOn" = "Erledige das auf %1$@.";
 "phoneCardsKindEnded" = "Beendet";
+"phoneCardsOnlyOn" = "Nur auf %1$@";
+"phoneCardsOnlyOnAComputer" = "Nur auf einem Computer";
 "phoneCardsPagerPast" = "Frühere Karte";
 "phoneCardsPagerPosition" = "%1$@ von %2$@";
 "phoneCardsPhotoNotAdded" = "Dieses Foto konnte nicht hinzugefügt werden. Wähl ein anderes.";
@@ -4401,6 +4406,7 @@
 "secretsBringNote" = "Infinitary führt den Befehl selbst aus oder liest die Datei selbst und behält nur, was du anhakst. Hier wird kein Wert angezeigt.";
 "secretsBringPicks" = "Hake jedes Geheimnis an, das übernommen werden soll";
 "secretsBringReplaces" = "Schon in Geheimnisse, Version %1$@. Anhaken, um es zu ersetzen.";
+"secretsComputerCannotAllow" = "Dieser Computer kann keine Geheimnisse freigeben. Erlaube diese Verwendung auf %1$@.";
 "secretsDeny" = "Nicht jetzt";
 "secretsDevicesNeedsWindowsHello" = "%1$@ braucht Windows Hello, bevor er freigeben kann. Richte auf %1$@ eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.";
 "secretsEnrollConfirmHere" = "Das System bittet dich um eine Bestätigung.";
@@ -4408,9 +4414,11 @@
 "secretsEnrollConfirmReason" = "%1$@ Nutzungen von Geheimnisse auf %2$@ freigeben lassen";
 "secretsEnrollHomeReason" = "%1$@ Geheimnisse freigeben lassen.";
 "secretsHistoryExportTitle" = "Verlauf der Geheimnisse exportieren";
+"secretsHomeAloneAllow" = "Diese Art von Erlaubnis kann nur %1$@ erteilen.";
 "secretsKeyOpenTitle" = "Den zugehörigen Wiederherstellungsschlüssel wählen";
 "secretsKeySaveMessage" = "Bewahre diesen Schlüssel getrennt vom Archiv auf. Wer beides hat, kann die gespeicherten Geheimnisse lesen. Der Schlüssel lässt sich nicht zurücksetzen.";
 "secretsKeySaveTitle" = "Separaten Wiederherstellungsschlüssel sichern";
+"secretsMacCannotAllow" = "Dieser Mac kann dies nicht erlauben. Erlaube es auf %1$@, oder richte diesen Mac unter Einstellungen, Geräte ein.";
 "secretsMacConfirmBring" = "einem Programm einmal aufbewahrte Schlüssel geben, um Geheimnisse auf %1$@ zu übernehmen";
 "secretsMacHomeCannotConfirm" = "%2$@ kann nicht bestätigen, dass du es bist. Erlaube diese Nutzung darum auf %1$@.";
 "secretsMacSaveOnHomeTask" = "Speichere eine Entscheidung auf %1$@. Dieser Computer kann nur für dieses Mal oder für diese Aufgabe erlauben.";
@@ -4419,10 +4427,10 @@
 "secretsMoveWaitingBody" = "Deine Geheimnisse sind mit deinem ersten Offizier gekommen, so versiegelt, dass nur dieser Computer sie öffnen kann. Sein Schlüsselbund war gesperrt oder belegt, daher sind sie noch nicht geöffnet. Entsperre ihn auf diesem Computer und wähle dann „Erneut versuchen“.";
 "secretsMoveWaitingRetry" = "Erneut versuchen";
 "secretsMoveWaitingTitle" = "Deine Geheimnisse warten auf den Schlüsselbund dieses Computers";
+"secretsPcCannotAllow" = "Dieser PC kann dies nicht erlauben. Erlaube es auf %1$@, oder richte diesen PC unter Einstellungen, Geräte ein.";
 "secretsPcCode" = "Dieser PC zeigt den Code %1$@.";
 "secretsPcNoHello" = "Dieser PC kann erst Geheimnisse freigeben, wenn Windows Hello auf ihm eingerichtet ist. Richte eine PIN, einen Fingerabdruck oder die Gesichtserkennung unter Windows-Einstellungen, Konten, Anmeldeoptionen ein, oder erlaube diese Verwendung auf %1$@.";
 "secretsPcNotConfirmed" = "Nichts wurde erlaubt. Windows Hello hat dich nicht bestätigt.";
-"secretsPcNotSetUp" = "Dieser PC gibt keine Geheimnisse frei. Schalte dazu in seiner Zeile unter Einstellungen, Geräte die Option Gibt Geheimnisse frei ein und bestätige es dann auf %1$@.";
 "secretsPcSaveOnHome" = "Speichere eine Entscheidung auf %1$@. Dieser PC kann nur für dieses Mal erlauben.";
 "secretsPcSaveOnHomeTask" = "Speichere eine Entscheidung auf %1$@. Dieser PC kann nur für dieses Mal oder für diese Aufgabe erlauben.";
 "secretsRowsAllow" = "Erlauben";
@@ -7604,6 +7612,7 @@
 "viewControlOnAgain" = "Dieser Computer kann deinen ersten Offizier auf %1$@ wieder steuern.";
 "viewDevicesAddAbilitiesUpdateThere" = "Aktualisiere Infinitary auf %1$@, bevor du beim Hinzufügen eines Computers auswählst, was er kann.";
 "viewFromHomeOnly" = "Das gibt es nur in den Einstellungen auf %1$@. Wähle es dort auf dieser Karte.";
+"viewFromHomeOnlyOn" = "Das gibt es nur in den Einstellungen auf %1$@. Wähle es dort auf dieser Karte.";
 "viewFromHomeOnlyThere" = "Das gibt es nur in den Einstellungen auf dem Computer deines ersten Offiziers. Wähle es dort auf dieser Karte.";
 "viewGoogleUpdateThere" = "Aktualisiere Infinitary auf %1$@, um dich von hier aus bei Google anzumelden.";
 "viewHomeUpdateAskedFrom" = "%1$@ hat dieses Update angefragt.";
@@ -7634,6 +7643,7 @@
 "viewHomeUpdateWaitingFor" = "Warte darauf, dass %1$@ beendet, was gerade läuft.";
 "viewLineControlOff" = "kann von hier nicht gesteuert werden";
 "viewModelCheckUpdateThere" = "Aktualisiere Infinitary auf %1$@, bevor du hier nach neuen Modellen suchst.";
+"viewOnlyOn" = "Nur auf %1$@";
 "viewOwnListOutOfReach" = "%1$@ ist außer Reichweite. Versuche es erneut, sobald er wieder erreichbar ist.";
 "viewOwnUpdatePastHome" = "Dieser Computer folgt dem Computer des ersten Offiziers, auf dem %1$@ läuft. Aktualisiere zuerst den Computer des ersten Offiziers.";
 "viewPillControlOff" = "Dieser Computer übernimmt Arbeit für deinen ersten Offizier auf %1$@. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf %1$@ unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.";

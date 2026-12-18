@@ -1527,6 +1527,7 @@
 "devicesAddControlOnlyTitle" = "Agregar una computadora que solo controle a tu primer oficial";
 "devicesAddControlOnlyTitleNamed" = "Agregar tu %1$@ solo para controlar a tu primer oficial";
 "devicesAddOnlyOpen" = "Abre aquí el formulario con solo ese interruptor activado y luego agrégala por su dirección, un enlace o un comando.";
+"devicesAddOnlyOpenOnComputer" = "Abre el formulario en Infinitary en una computadora, con solo ese interruptor activado, y luego agrégala por su dirección, un enlace o un comando.";
 "devicesAddWorkOnlyResult" = "Tu primer oficial se queda en %1$@. Esa computadora solo ejecuta los proyectos que le des y no puede controlar a tu primer oficial.";
 "devicesAddWorkOnlyTitle" = "Agregar una computadora que solo acepte trabajo";
 "devicesAddWorkOnlyTitleNamed" = "Agregar tu %1$@ solo para aceptar trabajo";
@@ -1540,7 +1541,9 @@
 "devicesAddressFormNotNow" = "Ahora no";
 "devicesAddressFormOpen" = "Abre el formulario aquí y luego escribe su dirección o elígela entre las computadoras de esta red.";
 "devicesAddressFormOpenButton" = "Abrir el formulario";
+"devicesAddressFormOpenOnComputer" = "Abre el formulario en Infinitary en una computadora y luego escribe su dirección o elígela entre las computadoras de la red de %1$@.";
 "devicesAddressFormSetUp" = "La configuro desde esta computadora por SSH, con tu propia clave SSH, y la mantengo actualizada.";
+"devicesAddressFormSetUpOver" = "La configuro desde %1$@ por SSH, con tu propia clave SSH, y la mantengo actualizada.";
 "devicesAddressFormTitle" = "Agregar una computadora por su dirección";
 "devicesAddressFormTitleNamed" = "Agregar tu %1$@ por su dirección";
 "devicesAppCannot" = "Su app no puede actualizarse sola a Infinitary %1$@.";
@@ -3161,6 +3164,8 @@
 "phoneCardsChosen" = "Elegida";
 "phoneCardsDoThisOn" = "Haz esto en %1$@.";
 "phoneCardsKindEnded" = "Terminada";
+"phoneCardsOnlyOn" = "Solo en %1$@";
+"phoneCardsOnlyOnAComputer" = "Solo en una computadora";
 "phoneCardsPagerPast" = "Tarjeta anterior";
 "phoneCardsPagerPosition" = "%1$@ de %2$@";
 "phoneCardsPhotoNotAdded" = "No se pudo agregar esta foto. Elige otra.";
@@ -4401,6 +4406,7 @@
 "secretsBringNote" = "Infinitary ejecuta el comando o lee el archivo por sí mismo y solo guarda lo que marques. Aquí no se muestra ningún valor.";
 "secretsBringPicks" = "Marca cada secreto que quieras traer";
 "secretsBringReplaces" = "Ya está en Secretos, versión %1$@. Márcalo para reemplazarlo.";
+"secretsComputerCannotAllow" = "Este ordenador no puede aprobar usos de secretos. Permite este uso en %1$@.";
 "secretsDeny" = "Ahora no";
 "secretsDevicesNeedsWindowsHello" = "%1$@ necesita Windows Hello para poder aprobar. En %1$@, configura un PIN, una huella o el reconocimiento facial en Configuración de Windows, Cuentas, Opciones de inicio de sesión.";
 "secretsEnrollConfirmHere" = "El sistema te pedirá que confirmes.";
@@ -4408,9 +4414,11 @@
 "secretsEnrollConfirmReason" = "permitir que %1$@ apruebe usos de Secretos en %2$@";
 "secretsEnrollHomeReason" = "Permitir que %1$@ apruebe usos de secretos.";
 "secretsHistoryExportTitle" = "Exportar el historial de Secretos";
+"secretsHomeAloneAllow" = "Solo %1$@ puede conceder este tipo de permiso.";
 "secretsKeyOpenTitle" = "Elegir su clave de recuperación aparte";
 "secretsKeySaveMessage" = "Guarda esta clave separada del archivo. Quien tenga ambos puede leer los secretos guardados. La clave no se puede restablecer.";
 "secretsKeySaveTitle" = "Guardar la clave de recuperación aparte";
+"secretsMacCannotAllow" = "Este Mac no puede permitirlo. Permítelo en %1$@, o configura este Mac en Ajustes, Dispositivos.";
 "secretsMacConfirmBring" = "dar claves guardadas a un programa una vez para traer secretos en %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ no puede confirmar que eres tú, así que permite este uso en %1$@.";
 "secretsMacSaveOnHomeTask" = "Guarda una decisión en %1$@. Esta computadora solo puede permitir esta vez o para esta tarea.";
@@ -4419,10 +4427,10 @@
 "secretsMoveWaitingBody" = "Tus Secretos llegaron con tu primer oficial, sellados para que solo esta computadora pueda abrirlos. Su llavero estaba bloqueado u ocupado, así que aún no están abiertos. Desbloquéalo en esta computadora y luego pulsa Volver a intentar.";
 "secretsMoveWaitingRetry" = "Volver a intentar";
 "secretsMoveWaitingTitle" = "Tus Secretos esperan al llavero de esta computadora";
+"secretsPcCannotAllow" = "Este PC no puede permitirlo. Permítelo en %1$@, o configura este PC en Ajustes, Dispositivos.";
 "secretsPcCode" = "Este PC muestra el código %1$@.";
 "secretsPcNoHello" = "Este PC no puede aprobar usos de secretos hasta que Windows Hello esté configurado en él. Configura un PIN, una huella o el reconocimiento facial en Configuración de Windows, Cuentas, Opciones de inicio de sesión, o permite este uso en %1$@.";
 "secretsPcNotConfirmed" = "No se permitió nada. Windows Hello no confirmó que eres tú.";
-"secretsPcNotSetUp" = "Este PC no aprueba usos de secretos. Para configurarlo, activa Aprueba usos de secretos en su fila en Ajustes, Dispositivos, y luego confírmalo en %1$@.";
 "secretsPcSaveOnHome" = "Guarda una decisión en %1$@. Este PC solo puede permitir esta vez.";
 "secretsPcSaveOnHomeTask" = "Guarda una decisión en %1$@. Este PC solo puede permitir esta vez o para esta tarea.";
 "secretsRowsAllow" = "Permitir";
@@ -7604,6 +7612,7 @@
 "viewControlOnAgain" = "Esta computadora puede volver a controlar a tu primer oficial en %1$@.";
 "viewDevicesAddAbilitiesUpdateThere" = "Actualiza Infinitary en %1$@ antes de elegir qué puede hacer una computadora al agregarla.";
 "viewFromHomeOnly" = "Esto solo está en Configuración en %1$@. Elígelo allí en esta tarjeta.";
+"viewFromHomeOnlyOn" = "Esto solo está en Configuración en %1$@. Elígelo allí en esta tarjeta.";
 "viewFromHomeOnlyThere" = "Esto solo está en Configuración en la computadora de tu primer oficial. Elígelo allí en esta tarjeta.";
 "viewGoogleUpdateThere" = "Actualiza Infinitary en %1$@ para iniciar sesión en Google desde aquí.";
 "viewHomeUpdateAskedFrom" = "%1$@ pidió esta actualización.";
@@ -7634,6 +7643,7 @@
 "viewHomeUpdateWaitingFor" = "Esperando a que %1$@ termine lo que está ejecutando.";
 "viewLineControlOff" = "no se puede controlar desde aquí";
 "viewModelCheckUpdateThere" = "Actualiza Infinitary en %1$@ antes de buscar modelos nuevos aquí.";
+"viewOnlyOn" = "Solo en %1$@";
 "viewOwnListOutOfReach" = "%1$@ está fuera de alcance. Vuelve a intentarlo cuando vuelva.";
 "viewOwnUpdatePastHome" = "Esta computadora sigue a la computadora del primer oficial, que ejecuta %1$@. Actualiza primero esa computadora.";
 "viewPillControlOff" = "Esta computadora acepta trabajo para tu primer oficial en %1$@. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en %1$@.";

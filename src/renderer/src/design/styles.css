@@ -652,3 +652,14 @@ html[data-panel-dragging] iframe {
 [data-side-panel-placement-y="bottom"]:not([hidden]) ~ [data-rail-more] {
   margin-top: 0;
 }
+
+/* A press on a button this device cannot press pulses its tag once; reduced motion zeroes the duration, so it is a cut. */
+@keyframes inf-elsewhere-pulse {
+  35% {
+    box-shadow: 0 0 0 6px var(--warn-dim);
+    transform: scale(1.05);
+  }
+}
+.inf-elsewhere-pulse {
+  animation: inf-elsewhere-pulse var(--dur-slow) var(--ease-out) 1;
+}

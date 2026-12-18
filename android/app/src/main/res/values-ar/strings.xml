@@ -2106,6 +2106,7 @@
     <string name="devicesAddControlOnlyTitle">إضافة حاسوب يتحكم في نائب القبطان فقط</string>
     <string name="devicesAddControlOnlyTitleNamed">إضافة %1$s للتحكم في نائب القبطان فقط</string>
     <string name="devicesAddOnlyOpen">افتح الاستمارة هنا مع تشغيل ذلك المفتاح وحده، ثم أضِفه بعنوانه أو برابط أو بأمر.</string>
+    <string name="devicesAddOnlyOpenOnComputer">افتح النموذج في Infinitary على حاسوب، مع تشغيل ذلك المفتاح وحده، ثم أضِفه بعنوانه أو برابط أو بأمر.</string>
     <string name="devicesAddWorkOnlyResult">يبقى نائب القبطان على %1$s. ولا يشغّل ذلك الحاسوب إلا المشاريع التي تعطيها له، ولا يمكنه التحكم في نائب القبطان.</string>
     <string name="devicesAddWorkOnlyTitle">إضافة حاسوب يأخذ العمل فقط</string>
     <string name="devicesAddWorkOnlyTitleNamed">إضافة %1$s ليأخذ العمل فقط</string>
@@ -2119,7 +2120,9 @@
     <string name="devicesAddressFormNotNow">ليس الآن</string>
     <string name="devicesAddressFormOpen">افتح النموذج هنا، ثم اكتب عنوانه أو اختره من الحواسيب على هذه الشبكة.</string>
     <string name="devicesAddressFormOpenButton">فتح النموذج</string>
+    <string name="devicesAddressFormOpenOnComputer">افتح النموذج في Infinitary على حاسوب، ثم اكتب عنوانه أو اختره من الحواسيب على شبكة %1$s.</string>
     <string name="devicesAddressFormSetUp">أُعدّه من هذا الحاسوب عبر SSH، بمفتاح SSH الخاص بك، وأُبقيه محدّثًا.</string>
+    <string name="devicesAddressFormSetUpOver">أُعدّه من %1$s عبر SSH، بمفتاح SSH الخاص بك، وأُبقيه محدّثًا.</string>
     <string name="devicesAddressFormTitle">إضافة حاسوب بعنوانه</string>
     <string name="devicesAddressFormTitleNamed">إضافة %1$s بعنوانه</string>
     <string name="devicesAppCannot">لا يستطيع تطبيقه أن يُحدِّث نفسه إلى Infinitary %1$s.</string>
@@ -4140,6 +4143,8 @@
     <string name="phoneCardsChosen">مُختار</string>
     <string name="phoneCardsDoThisOn">نفّذ هذا على %1$s.</string>
     <string name="phoneCardsKindEnded">انتهت</string>
+    <string name="phoneCardsOnlyOn">فقط على %1$s</string>
+    <string name="phoneCardsOnlyOnAComputer">على حاسوب فقط</string>
     <string name="phoneCardsPagerPast">بطاقة سابقة</string>
     <string name="phoneCardsPagerPosition">%1$s من %2$s</string>
     <string name="phoneCardsPhotoNotAdded">تعذّرت إضافة هذه الصورة. اختر صورة أخرى.</string>
@@ -5908,6 +5913,7 @@
     <string name="secretsBringNote">يشغّل Infinitary الأمر أو يقرأ الملف بنفسه ويحتفظ فقط بما تحدده. لا تظهر أي قيمة هنا.</string>
     <string name="secretsBringPicks">حدِّد كل سر تريد جلبه</string>
     <string name="secretsBringReplaces">موجود بالفعل في الأسرار، النسخة %1$s. حدِّده لاستبداله.</string>
+    <string name="secretsComputerCannotAllow">لا يستطيع هذا الحاسوب الموافقة على استخدام الأسرار. اسمح بهذا الاستخدام على %1$s.</string>
     <string name="secretsDeny">ليس الآن</string>
     <string name="secretsDevicesNeedsWindowsHello">يحتاج %1$s إلى Windows Hello قبل أن يستطيع الموافقة. على %1$s، اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.</string>
     <string name="secretsEnrollConfirmHere">سيطلب منك النظام التأكيد.</string>
@@ -5915,9 +5921,11 @@
     <string name="secretsEnrollConfirmReason">السماح لـ %1$s بالموافقة على استخدامات الأسرار على %2$s</string>
     <string name="secretsEnrollHomeReason">السماح لـ %1$s بالموافقة على استخدام الأسرار.</string>
     <string name="secretsHistoryExportTitle">تصدير سجل الأسرار</string>
+    <string name="secretsHomeAloneAllow">لا يمكن منح هذا النوع من الإذن إلا على %1$s.</string>
     <string name="secretsKeyOpenTitle">اختيار مفتاح الاسترداد المنفصل الخاص به</string>
     <string name="secretsKeySaveMessage">احفظ هذا المفتاح بعيدًا عن الأرشيف. يستطيع أي شخص يملكهما معًا قراءة الأسرار المحفوظة. لا يمكن إعادة تعيين المفتاح.</string>
     <string name="secretsKeySaveTitle">حفظ مفتاح الاسترداد المنفصل</string>
+    <string name="secretsMacCannotAllow">لا يستطيع هذا الـ Mac السماح بهذا. اسمح به على %1$s، أو أعدّ هذا الـ Mac من الإعدادات، الأجهزة.</string>
     <string name="secretsMacConfirmBring">إعطاء مفاتيح محفوظة لبرنامج مرة واحدة لجلب الأسرار على %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="zero">السماح مرة واحدة بـ %1$s استخدام للأسرار على %2$s</item>
@@ -5942,10 +5950,10 @@
     <string name="secretsMoveWaitingBody">وصلت أسرارك مع نائب القبطان مختومة بحيث لا يفتحها إلا هذا الحاسوب. كانت سلسلة مفاتيحه مقفلة أو مشغولة، لذا لم تُفتح بعد. افتحها على هذا الحاسوب، ثم اضغط «إعادة المحاولة».</string>
     <string name="secretsMoveWaitingRetry">إعادة المحاولة</string>
     <string name="secretsMoveWaitingTitle">أسرارك تنتظر سلسلة مفاتيح هذا الحاسوب</string>
+    <string name="secretsPcCannotAllow">لا يستطيع هذا الحاسوب السماح بهذا. اسمح به على %1$s، أو أعدّ هذا الحاسوب من الإعدادات، الأجهزة.</string>
     <string name="secretsPcCode">يعرض هذا الحاسوب الرمز %1$s.</string>
     <string name="secretsPcNoHello">لا يستطيع هذا الحاسوب الموافقة على استخدام الأسرار حتى يُضبط Windows Hello عليه. اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول، أو اسمح بهذا الاستخدام على %1$s.</string>
     <string name="secretsPcNotConfirmed">لم يُسمح بشيء. لم يؤكد Windows Hello أنك أنت.</string>
-    <string name="secretsPcNotSetUp">لا يوافق هذا الحاسوب على استخدام الأسرار. لإعداده، شغّل يوافق على استخدام الأسرار في صفّه ضمن الإعدادات، الأجهزة، ثم أكّد ذلك على %1$s.</string>
     <string name="secretsPcSaveOnHome">احفظ قرارًا على %1$s. يستطيع هذا الحاسوب السماح لهذه المرة فقط.</string>
     <string name="secretsPcSaveOnHomeTask">احفظ قرارًا على %1$s. يستطيع هذا الحاسوب السماح لهذه المرة فقط أو لهذه المهمة.</string>
     <string name="secretsRowsAllow">السماح</string>
@@ -9775,6 +9783,7 @@
     <string name="viewControlOnAgain">يمكن لهذا الحاسوب التحكم في نائب القبطان على %1$s مجددًا.</string>
     <string name="viewDevicesAddAbilitiesUpdateThere">حدّث Infinitary على %1$s قبل اختيار ما يمكن للحاسوب فعله عند إضافته.</string>
     <string name="viewFromHomeOnly">هذا موجود في الإعدادات على %1$s فقط. اختره من هذه البطاقة هناك.</string>
+    <string name="viewFromHomeOnlyOn">هذا موجود في الإعدادات على %1$s فقط. اختره من هذه البطاقة هناك.</string>
     <string name="viewFromHomeOnlyThere">هذا موجود في الإعدادات على حاسوب نائب القبطان فقط. اختره من هذه البطاقة هناك.</string>
     <string name="viewGoogleUpdateThere">حدّث Infinitary على %1$s لتسجيل الدخول إلى Google من هنا.</string>
     <string name="viewHomeUpdateAskedFrom">طلب %1$s هذا التحديث.</string>
@@ -9805,6 +9814,7 @@
     <string name="viewHomeUpdateWaitingFor">في انتظار أن تُنهي %1$s ما يعمل الآن.</string>
     <string name="viewLineControlOff">لا يمكن التحكم فيه من هنا</string>
     <string name="viewModelCheckUpdateThere">حدّث Infinitary على %1$s قبل التحقق من نماذج جديدة هنا.</string>
+    <string name="viewOnlyOn">فقط على %1$s</string>
     <string name="viewOwnListOutOfReach">%1$s خارج المتناول. حاول مرة أخرى عند عودته.</string>
     <string name="viewOwnUpdatePastHome">يتبع هذا الحاسوب حاسوب نائب القبطان، الذي يشغّل %1$s. حدِّث ذلك الحاسوب أولًا.</string>
     <string name="viewPillControlOff">يأخذ هذا الحاسوب العمل لنائب القبطان على %1$s، لكنه لا يستطيع التحكم فيه. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على %1$s.</string>

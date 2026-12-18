@@ -1,8 +1,21 @@
 package com.getinfinitary.app
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -59,7 +72,8 @@ import dev.chrisbanes.haze.blur.hazeBlur
  * area, its own width; the default filled with the accent, a danger choice in a red outline, the rest in a hairline.
  * A muted button, the default while a required question waits, keeps only a faint hairline and muted words, as the
  * iPhone's muted choice does; it still takes its press. On a past card the choice that was made is `chosen`: an accent
- * edge at full contrast, though it takes no press, as on the Mac.
+ * edge at full contrast, though it takes no press, as on the Mac. A choice made on another device is `away`: drawn off,
+ * and still pressable, since the press says where.
  */
 @Composable
 fun PhoneButton(
@@ -70,6 +84,7 @@ fun PhoneButton(
     enabled: Boolean = true,
     tag: String? = null,
     chosen: Boolean = false,
+    away: Boolean = false,
     onClick: () -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -90,7 +105,7 @@ fun PhoneButton(
         }.then(if (chosen) Modifier.border(1.5.dp, palette.accent, shape) else Modifier)
         // A label wider than the row wraps inside a taller button, as the iPhone's choice does, instead of being cut.
         Box(
-            face.heightIn(min = 37.dp).alpha(if (enabled || chosen) 1f else 0.45f).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2),
+            face.heightIn(min = 37.dp).alpha(if (away) 0.4f else if (enabled || chosen) 1f else 0.45f).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2),
             contentAlignment = Alignment.Center,
         ) {
             Text(label, style = PhoneFonts.callout, color = when {
@@ -100,6 +115,50 @@ fun PhoneButton(
                 else -> palette.text
             }, textAlign = TextAlign.Center)
         }
+    }
+}
+
+/**
+ * Where a choice this phone cannot make is made, over its off button, so it reads before any press: the first mate's
+ * `computer` for a choice only it makes, null where any computer that controls it can (design skill Button,
+ * "A choice made on another device"). Each press pulses it once; a phone with animations removed only keeps it.
+ */
+@Composable
+internal fun ElsewhereTag(computer: String?, presses: Int) {
+    val palette = LocalPalette.current
+    val shape = RoundedCornerShape(6.dp)
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(presses) {
+        if (presses == 0) return@LaunchedEffect
+        scale.animateTo(1.08f, tween(140))
+        scale.animateTo(1f, tween(220))
+    }
+    Row(
+        Modifier.scale(scale.value).background(palette.warning.copy(alpha = 0.14f), shape)
+            .border(1.dp, palette.warning.copy(alpha = 0.55f), shape).padding(horizontal = PhoneTheme.space2, vertical = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(PhoneIcons.computer, contentDescription = null, tint = palette.warning, modifier = Modifier.size(12.dp))
+        Text(
+            computer?.let { PhoneMessages.`phoneCardsOnlyOn`(computer = it) } ?: PhoneMessages.`phoneCardsOnlyOnAComputer`(),
+            color = palette.text,
+            style = PhoneFonts.caption.copy(fontWeight = FontWeight.Medium), modifier = Modifier.testTag("card-elsewhere-tag"),
+        )
+    }
+}
+
+/**
+ * A card's choices made only elsewhere: their tag over their off buttons, at the trailing edge as the choices are.
+ * `buttons` is handed the pulse each press gives the tag.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun Elsewhere(computer: String?, modifier: Modifier = Modifier, buttons: @Composable (pulse: () -> Unit) -> Unit) {
+    var presses by remember { mutableIntStateOf(0) }
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
+        ElsewhereTag(computer, presses)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End)) { buttons { presses++ } }
     }
 }
 

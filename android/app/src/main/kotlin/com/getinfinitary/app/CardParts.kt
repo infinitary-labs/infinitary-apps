@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -54,6 +55,8 @@ import com.getinfinitary.kit.list
 import com.getinfinitary.kit.numeric
 import com.getinfinitary.kit.text
 import kotlinx.serialization.json.JsonElement
+import com.getinfinitary.kit.PhoneReach
+import com.getinfinitary.kit.PhoneSwipeDecision
 
 /**
  * Where a card's links lead, given once by the workspace that holds Home: a task key opens its record, and an asked line
@@ -272,46 +275,56 @@ internal fun CardBrowserStrip(session: PhoneSession, card: PhoneCard, attachment
     // The line keeps room for a few words of its own beside the BROWSER label: where the button leaves it less, as at
     // larger text sizes, the button goes under the label and the line.
     val gap = PhoneTheme.space3
-    Layout(
-        content = {
-            Text(PhoneMessages.`phoneCardBrowser`().uppercase(), style = PhoneFonts.micro, color = palette.secondary, maxLines = 1)
-            Text(
-                buildAnnotatedString {
-                    if (site != null) {
-                        withStyle(SpanStyle(fontFamily = PhoneFonts.mono.fontFamily, color = palette.text)) { append(site) }
-                        append(" · ")
+    Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2).testTag("card-browser-strip"),
+        verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+        Layout(
+            content = {
+                Text(PhoneMessages.`phoneCardBrowser`().uppercase(), style = PhoneFonts.micro, color = palette.secondary, maxLines = 1)
+                Text(
+                    buildAnnotatedString {
+                        if (site != null) {
+                            withStyle(SpanStyle(fontFamily = PhoneFonts.mono.fontFamily, color = palette.text)) { append(site) }
+                            append(" · ")
+                        }
+                        append(words)
+                    },
+                    style = PhoneFonts.caption, color = palette.secondary, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("card-browser-line"),
+                )
+                if (!attachment["handoff"].flag) {
+                    var presses by remember { mutableIntStateOf(0) }
+                    // While the phone may change nothing the button is off as every choice is: no tag and no pulse.
+                    val readOnly = session.changesOff.collectAsState().value != null
+                    Column(horizontalAlignment = Alignment.End) {
+                        if (!readOnly) ElsewhereTag(computer = null, presses)
+                        PhoneButton(attachment["label"].text ?: PhoneMessages.`phoneCardOpenBrowser`(), tag = "card-browser", away = !readOnly, enabled = !readOnly) {
+                            presses++
+                            session.say(PhoneMessages.`phoneCardsDoThisOn`(computer = computer), card.id)
+                        }
                     }
-                    append(words)
-                },
-                style = PhoneFonts.caption, color = palette.secondary, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.testTag("card-browser-line"),
-            )
-            if (!attachment["handoff"].flag) {
-                PhoneButton(attachment["label"].text ?: PhoneMessages.`phoneCardOpenBrowser`(), tag = "card-browser") {
-                    session.say(PhoneMessages.`phoneCardsDoThisOn`(computer = computer), card.id)
                 }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { parts, room ->
+            val width = room.maxWidth
+            val spacing = gap.roundToPx()
+            val loose = room.copy(minWidth = 0, minHeight = 0)
+            val label = parts[0].measure(loose)
+            val button = parts.getOrNull(2)?.measure(loose)
+            val besideLabel = width - label.width - spacing
+            val beside = button == null || besideLabel - button.width - spacing >= BROWSER_LINE_ROOM.roundToPx()
+            val lineWidth = (if (beside && button != null) besideLabel - button.width - spacing else besideLabel).coerceAtLeast(0)
+            val line = parts[1].measure(Constraints(minWidth = lineWidth, maxWidth = lineWidth))
+            val words = maxOf(label.height, line.height)
+            val under = PhoneTheme.space2.roundToPx()
+            val height = if (beside) maxOf(words, button?.height ?: 0) else words + under + button!!.height
+            layout(width, height) {
+                val top = if (beside) (height - words) / 2 else 0
+                label.placeRelative(0, top + (words - label.height) / 2)
+                line.placeRelative(label.width + spacing, top + (words - line.height) / 2)
+                if (beside) button?.placeRelative(width - button.width, (height - button.height) / 2)
+                else button.placeRelative(0, words + under)
             }
-        },
-        modifier = Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2).testTag("card-browser-strip"),
-    ) { parts, room ->
-        val width = room.maxWidth
-        val spacing = gap.roundToPx()
-        val loose = room.copy(minWidth = 0, minHeight = 0)
-        val label = parts[0].measure(loose)
-        val button = parts.getOrNull(2)?.measure(loose)
-        val besideLabel = width - label.width - spacing
-        val beside = button == null || besideLabel - button.width - spacing >= BROWSER_LINE_ROOM.roundToPx()
-        val lineWidth = (if (beside && button != null) besideLabel - button.width - spacing else besideLabel).coerceAtLeast(0)
-        val line = parts[1].measure(Constraints(minWidth = lineWidth, maxWidth = lineWidth))
-        val words = maxOf(label.height, line.height)
-        val under = PhoneTheme.space2.roundToPx()
-        val height = if (beside) maxOf(words, button?.height ?: 0) else words + under + button!!.height
-        layout(width, height) {
-            val top = if (beside) (height - words) / 2 else 0
-            label.placeRelative(0, top + (words - label.height) / 2)
-            line.placeRelative(label.width + spacing, top + (words - line.height) / 2)
-            if (beside) button?.placeRelative(width - button.width, (height - button.height) / 2)
-            else button.placeRelative(0, words + under)
         }
     }
 }
@@ -329,3 +342,38 @@ internal fun stepMomentLines(action: JsonElement?): List<String> = listOfNotNull
     } else null,
     action["waits_for"]["why"].text?.let { PhoneMessages.`planNeedEvent`(event = it) },
 ).map { PhoneMessages.`planStepAsksAfter`(need = it) }
+
+/** Why the buttons are off while the computer lets this phone only read; out of reach is said once, by the reach line. */
+@Composable
+internal fun ChangesOffLine(session: PhoneSession) {
+    val inReach = session.reach.collectAsState().value == PhoneReach.InReach
+    val off = session.changesOff.collectAsState().value.takeIf { inReach } ?: return
+    Text(off, style = PhoneFonts.caption, color = LocalPalette.current.secondary,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4).testTag("card-changes-off"))
+}
+
+/** The choices only a computer makes: off under a tag naming it; a press sends nothing and says the same. */
+@Composable
+internal fun ComputerChoices(
+    card: PhoneCard,
+    actions: List<JsonElement>,
+    computer: String,
+    enabled: Boolean,
+    onChoose: (JsonElement) -> Unit,
+) {
+    // A run for what any computer controlling the first mate makes, and one for what only its own makes.
+    for ((home, run) in actions.groupBy { PhoneSwipeDecision.homeOnly(it) }.toSortedMap()) {
+        Elsewhere(computer.takeIf { home }, Modifier.padding(horizontal = PhoneTheme.space4)) { pulse ->
+            for (action in run) {
+                PhoneButton(
+                    card.label(action) ?: PhoneMessages.`phoneCardsChooseFallback`(),
+                    primary = action["default"].flag, danger = action["danger"].flag,
+                    enabled = enabled, tag = "card-action-${action["id"].text}", away = true,
+                ) {
+                    pulse()
+                    onChoose(action)
+                }
+            }
+        }
+    }
+}

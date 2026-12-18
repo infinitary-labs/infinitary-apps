@@ -296,6 +296,18 @@ import Testing
         #expect(PhoneSwipeDecision.resolve(card, side: .towardOther, state: PhoneSwipeCardState()) == .pressAction(notNow))
     }
 
+    /// The stated need: Not now on a Secrets card of several uses refuses from any phone, as it does on one use. A use's
+    /// Not now carries no `declines` flag, and the card's other Secrets choices stay the computer's.
+    @Test func aUsesNotNowIsNotTheComputersOwnChoice() throws {
+        let effect = PhoneJSON.object(["kind": .string("host"), "op": .string("secrets-decision")])
+        let deny = action("deny:9b3e", label: "Not now", effect: effect)
+        let always = action("allow-always:c2a8", label: "Always allow", effect: effect)
+        let card = try makeCard(author: "host", actions: [deny, always])
+
+        #expect(!PhoneSwipeDecision.onMac(deny, on: card))
+        #expect(PhoneSwipeDecision.onMac(always, on: card))
+    }
+
     @Test func menuPlacesDangerFirstThenMiddleThenNo() throws {
         let no = action("not-now", label: "Not now", declines: true)
         let middle = action("review", label: "Review carefully")

@@ -1746,6 +1746,7 @@
     <string name="devicesAddControlOnlyTitle">加入只控制你的大副的電腦</string>
     <string name="devicesAddControlOnlyTitleNamed">加入你的 %1$s，只用來控制你的大副</string>
     <string name="devicesAddOnlyOpen">在這裡打開只開啟該開關的表單，然後透過它的位址、連結或指令加入它。</string>
+    <string name="devicesAddOnlyOpenOnComputer">在電腦上的 Infinitary 中打開只開啟該開關的表單，然後透過它的位址、連結或指令加入它。</string>
     <string name="devicesAddWorkOnlyResult">你的大副留在%1$s上。那台電腦只執行你交給它的專案，無法控制你的大副。</string>
     <string name="devicesAddWorkOnlyTitle">加入只接工作的電腦</string>
     <string name="devicesAddWorkOnlyTitleNamed">加入你的 %1$s，只用來接工作</string>
@@ -1759,7 +1760,9 @@
     <string name="devicesAddressFormNotNow">暫時不要</string>
     <string name="devicesAddressFormOpen">在這裡打開表單，然後輸入它的位址，或從這個網路上的電腦中選擇它。</string>
     <string name="devicesAddressFormOpenButton">打開表單</string>
+    <string name="devicesAddressFormOpenOnComputer">在電腦上的 Infinitary 中打開表單，然後輸入它的位址，或從%1$s所在網路上的電腦中選擇它。</string>
     <string name="devicesAddressFormSetUp">我會從這台電腦透過 SSH、用你自己的 SSH 金鑰設定它，並讓它保持最新。</string>
+    <string name="devicesAddressFormSetUpOver">我會從%1$s透過 SSH、用你自己的 SSH 金鑰設定它，並讓它保持最新。</string>
     <string name="devicesAddressFormTitle">用位址加入電腦</string>
     <string name="devicesAddressFormTitleNamed">用位址加入你的 %1$s</string>
     <string name="devicesAppCannot">它的應用程式無法自行更新到 Infinitary %1$s。</string>
@@ -3530,6 +3533,8 @@
     <string name="phoneCardsChosen">已選擇</string>
     <string name="phoneCardsDoThisOn">請在 %1$s 上進行。</string>
     <string name="phoneCardsKindEnded">已結束</string>
+    <string name="phoneCardsOnlyOn">僅限 %1$s</string>
+    <string name="phoneCardsOnlyOnAComputer">僅限電腦</string>
     <string name="phoneCardsPagerPast">過去的卡片</string>
     <string name="phoneCardsPagerPosition">%1$s/%2$s</string>
     <string name="phoneCardsPhotoNotAdded">無法加入這張照片。請選擇另一張。</string>
@@ -4968,6 +4973,7 @@
     <string name="secretsBringNote">Infinitary 會自己執行指令或讀取檔案，只保存你勾選的內容。這裡不會顯示任何值。</string>
     <string name="secretsBringPicks">勾選要匯入的每項機密</string>
     <string name="secretsBringReplaces">已在機密中，版本 %1$s。勾選即可取代。</string>
+    <string name="secretsComputerCannotAllow">這台電腦無法核准使用機密。請在 %1$s 上允許這次使用。</string>
     <string name="secretsDeny">暫時不要</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s 需要先設定 Windows Hello 才能核准。請在 %1$s 的 Windows 設定、帳戶、登入選項中設定 PIN、指紋或臉部辨識。</string>
     <string name="secretsEnrollConfirmHere">系統會請你確認。</string>
@@ -4975,9 +4981,11 @@
     <string name="secretsEnrollConfirmReason">允許 %1$s 核准 %2$s 上機密的使用</string>
     <string name="secretsEnrollHomeReason">允許 %1$s 核准使用機密。</string>
     <string name="secretsHistoryExportTitle">匯出機密的歷史紀錄</string>
+    <string name="secretsHomeAloneAllow">只有 %1$s 能授予這類許可。</string>
     <string name="secretsKeyOpenTitle">選擇它另外存放的復原金鑰</string>
     <string name="secretsKeySaveMessage">請將這把金鑰和封存檔分開保管。同時擁有兩者的人就能讀取儲存的機密。金鑰無法重設。</string>
     <string name="secretsKeySaveTitle">儲存另外存放的復原金鑰</string>
+    <string name="secretsMacCannotAllow">這台 Mac 無法允許此操作。請在 %1$s 上允許，或在設定、裝置中設定這台 Mac。</string>
     <string name="secretsMacConfirmBring">在 %1$s 上帶入機密時，把保存的金鑰交給程式一次</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="other">在 %2$s 上允許一次 %1$s 次機密使用</item>
@@ -4992,10 +5000,10 @@
     <string name="secretsMoveWaitingBody">你的機密隨大副一起到達，已密封，只有這台電腦能開啟。它的鑰匙圈當時已鎖定或正忙，所以還沒有開啟。請在這台電腦上解鎖，然後按「再試一次」。</string>
     <string name="secretsMoveWaitingRetry">再試一次</string>
     <string name="secretsMoveWaitingTitle">你的機密正在等待這台電腦的鑰匙圈</string>
+    <string name="secretsPcCannotAllow">這台電腦無法允許此操作。請在 %1$s 上允許，或在設定、裝置中設定這台電腦。</string>
     <string name="secretsPcCode">這台電腦顯示的代碼是 %1$s。</string>
     <string name="secretsPcNoHello">在這台電腦上設定 Windows Hello 之前，它無法核准使用機密。請在 Windows 設定、帳戶、登入選項中設定 PIN、指紋或臉部辨識，或在 %1$s 上允許這次使用。</string>
     <string name="secretsPcNotConfirmed">沒有允許任何內容。Windows Hello 未能確認你本人。</string>
-    <string name="secretsPcNotSetUp">這台電腦不核准使用機密。要設定，請在設定、裝置中這台電腦的那一列開啟「核准使用機密」，然後在 %1$s 上確認。</string>
     <string name="secretsPcSaveOnHome">請在 %1$s 上儲存決定。這台電腦只能允許僅此一次。</string>
     <string name="secretsPcSaveOnHomeTask">請在 %1$s 上儲存決定。這台電腦只能允許僅此一次或在此任務中允許。</string>
     <string name="secretsRowsAllow">允許</string>
@@ -8420,6 +8428,7 @@
     <string name="viewControlOnAgain">這部電腦又可以控制 %1$s 上的大副了。</string>
     <string name="viewDevicesAddAbilitiesUpdateThere">請先更新 %1$s 上的 Infinitary，才能在加入電腦時選擇它能做什麼。</string>
     <string name="viewFromHomeOnly">這只在 %1$s 的設定裡。請在那裡的這張卡片上選擇。</string>
+    <string name="viewFromHomeOnlyOn">這只在 %1$s 的設定裡。請在那裡的這張卡片上選擇。</string>
     <string name="viewFromHomeOnlyThere">這只在大副的電腦的設定裡。請在那裡的這張卡片上選擇。</string>
     <string name="viewGoogleUpdateThere">請先更新 %1$s 上的 Infinitary，才能從這裡登入 Google。</string>
     <string name="viewHomeUpdateAskedFrom">%1$s 要求了這次更新。</string>
@@ -8450,6 +8459,7 @@
     <string name="viewHomeUpdateWaitingFor">正在等待 %1$s 完成正在執行的內容。</string>
     <string name="viewLineControlOff">無法從這裡控制</string>
     <string name="viewModelCheckUpdateThere">請先更新 %1$s 上的 Infinitary，再在這裡檢查新模型。</string>
+    <string name="viewOnlyOn">僅限 %1$s</string>
     <string name="viewOwnListOutOfReach">%1$s 連絡不上。恢復連絡後請再試一次。</string>
     <string name="viewOwnUpdatePastHome">這台電腦跟隨大副所在的電腦，那台電腦執行的是 %1$s。請先更新那台電腦。</string>
     <string name="viewPillControlOff">這部電腦為 %1$s 上的大副接工作，但不能控制它。要從這裡控制，請在 %1$s 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。</string>

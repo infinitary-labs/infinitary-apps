@@ -17,6 +17,7 @@ import { createCrewTools, SHAPE_GROUP_DESCRIPTION } from "./crewTools";
 import {
   buildCrewmateSystemPrompt,
   buildFirstmateSystemPrompt,
+  captainPlaceRule,
   crewmateBackendNote,
   FIRSTMATE_PROMPT_CORE,
 } from "./piResources";
@@ -175,6 +176,25 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1)", () => {
       expect(prompt).toContain("seek a way needing nothing from them");
       expect(prompt).not.toContain("Never ask the captain to do what your tools");
     }
+  });
+
+  // The stated need: nobody is told to attach a recording from a phone, which takes photos only, and the window a
+  // person answered from is not taken for the computer a browser step is on.
+  it("tells every persona that a phone attaches only photos, and that answering from a computer does not place a step there", () => {
+    for (const prompt of [
+      buildFirstmateSystemPrompt(),
+      buildFirstmateSystemPrompt("claude"),
+      buildCrewmateSystemPrompt("pi"),
+      buildCrewmateSystemPrompt("claude"),
+    ]) {
+      expect(prompt).toContain(
+        "A phone attaches only photos to a message or a card reply: ask for any other file, such as a recording, from a computer's window with Add files.",
+      );
+    }
+    expect(captainPlaceRule()).toContain(
+      "That is where they answered from, not where a step happens: a step in a browser or another app names a computer only when you know which one it is on, and otherwise your card asks.",
+    );
+    expect(captainPlaceRule()).not.toContain("which is where they are");
   });
 
   it("keeps the dispatch-policy standing rules", () => {

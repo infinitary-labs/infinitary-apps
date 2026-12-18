@@ -15,6 +15,7 @@ import {
   splitMergeClosesLine,
 } from "@shared/cards";
 import { carriedWithChoiceWords } from "@shared/choiceCarried";
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { wordedCardText } from "@shared/i18n/said";
 import { CARD_CHOICE_COMMANDS } from "@shared/keyboard";
@@ -64,12 +65,13 @@ import { SecretBringPicks } from "../../cards/SecretBringPicks";
 import { useBodyEntrance } from "../../cards/SurfaceReveal";
 import { CardProjectParts, CardTaskKey, KeyedText } from "../../cards/TaskKey";
 import { useChoiceAttachmentsHome } from "../../cards/useAnnotationHome";
-import { Button, ResponseCard } from "../../design";
+import { Button, ElsewhereTag, ResponseCard } from "../../design";
 import { RiskChart, riskBodyInset, riskChartBox } from "../../design/cards/RiskChart";
 import { RISK_CHART_GAP } from "../../design/cards/riskRadar";
+import { labelNow } from "../../design/core/iconLabel";
 import { focusWithRing } from "../../design/focus";
 import { useConnectionNoticeCovers } from "../../devices/RemoteControl";
-import { changesOff, changesOffWords, doneThereWords, isView } from "../../devices/viewWords";
+import { awayOf, changesOff, changesOffWords, isView } from "../../devices/viewWords";
 import type { CardKindContribution } from "../../plugins/contributions";
 import { startFirstmateMove } from "../../settings/firstmateMove";
 import { settingsPlaceWords } from "../../settings/placeWords";
@@ -222,12 +224,10 @@ export function StackedCard({
   const offWords = useShellStore((s) =>
     changesOff(s.thisMac) && isView(s.thisMac) ? changesOffWords(s.thisMac) : null,
   );
-  // A button done only on that Mac - one that opens one of its Settings
-  // sections, or hands the captain a task's browser - says so on rest,
-  // before the click; the click sends nothing (`actOnCard`).
+  // A choice made on another device is drawn off under a tag naming where it
+  // works, before any press; the press sends nothing (`actOnCard`).
   const thisMac = useShellStore((s) => s.thisMac);
-  const thereWords = (action: CardAction) =>
-    isView(thisMac) ? doneThereWords(thisMac, action) : null;
+  const awayPress = useShellStore((s) => s.awayPresses[card.id]);
   const noticeCovers = useConnectionNoticeCovers(offWords);
   const choiceKeys = [
     useCommandKeys(CARD_CHOICE_COMMANDS[0]),
@@ -475,6 +475,9 @@ export function StackedCard({
         {footerAnswers(answers)}
       </span>
     ));
+  // While changes are off every button is off at once, so none is tagged.
+  const elsewhereOf = (action: CardAction) => (offWords ? null : awayOf(thisMac, action));
+  const anyTagged = card.actions.some((action) => elsewhereOf(action));
   const drawGroup = (
     group: { key: string; actions: readonly CardAction[] },
     index: number,
@@ -490,6 +493,9 @@ export function StackedCard({
       data-card-footer-group={group.key}
       style={{
         display: choicesIn ? "contents" : "flex",
+        // A tagged run stands taller than a button, which keeps its height at the row's foot.
+        // Only then: an untagged row's buttons share one top, however their labels wrap.
+        ...(anyTagged ? { alignItems: "flex-end", alignSelf: "flex-end" } : {}),
         gap: "var(--space-2)",
         flexWrap: choicesIn ? "wrap" : "nowrap",
         justifyContent: "flex-end",
@@ -498,7 +504,7 @@ export function StackedCard({
       }}
     >
       {withChat(index === all.length - 1, [
-        ...group.actions.map((action) => {
+        ...tagged(group.actions, elsewhereOf, awayPress, (action) => {
           const at = choiceIndex.get(action.id);
           const choiceKey = at === undefined ? undefined : choiceKeys[at];
           const answering =
@@ -506,6 +512,7 @@ export function StackedCard({
             action.effect.op === "confirm-required-action" &&
             card.awaiting === "answer";
           const actionOff = answering ? m.shellCardMateAnswering() : offWords;
+          const away = elsewhereOf(action);
           return (
             <Button
               key={action.id}
@@ -519,6 +526,7 @@ export function StackedCard({
               // The key sits inside the button at the size its label gives it.
               keys={choiceKey?.keys}
               variant={footerVariant(action)}
+              data-card-away={away ? "" : undefined}
               style={{
                 minWidth: choicesIn ? undefined : 0,
                 maxWidth: "100%",
@@ -532,6 +540,8 @@ export function StackedCard({
                       borderColor: "var(--line-1)",
                     }
                   : {}),
+                // Drawn as `off` draws it, while its press still says where it works.
+                ...(away ? { opacity: 0.4, cursor: "default" } : {}),
               }}
               pending={pending?.actionId === action.id}
               disabled={Boolean(pending)}
@@ -540,16 +550,22 @@ export function StackedCard({
                 noticeCovers
                   ? undefined
                   : (actionOff ??
-                    (filesFirst ? pendingReplyWords : thereWords(action)) ??
+                    away?.why ??
+                    (filesFirst ? pendingReplyWords : null) ??
                     // Where in Settings it opens, named before the press.
                     settingsPlaceWords(action))
               }
               // The notice shows the reason in place of the label; a
               // screen reader on the button still hears it.
               aria-description={actionOff ?? undefined}
-              aria-disabled={unanswered && action.default ? true : undefined}
+              aria-disabled={away || (unanswered && action.default) ? true : undefined}
               // The offer this footer belongs to rides the click, read now.
               onClick={(event) => {
+                if (away) {
+                  labelNow(event.currentTarget, away.why);
+                  void onAction(action.id);
+                  return;
+                }
                 if (unanswered && action.default) {
                   void collect(true);
                   return;
@@ -1008,4 +1024,56 @@ function AnswerDone({ done }: { done: NonNullable<Card["answerDone"]> }) {
       </Button>
     </div>
   );
+}
+
+/**
+ * A group's buttons with each run of choices made on another device under one
+ * tag naming where they work (design skill Button).
+ */
+function tagged(
+  actions: readonly CardAction[],
+  elsewhereOf: (action: CardAction) => CardAction["elsewhere"] | null,
+  press: { actionId: string; count: number } | undefined,
+  draw: (action: CardAction) => React.ReactElement,
+): React.ReactNode[] {
+  const runs: { places: string[] | undefined; actions: CardAction[] }[] = [];
+  for (const action of actions) {
+    const places = elsewhereOf(action)?.places;
+    const run = runs.at(-1);
+    if (run && String(run.places) === String(places)) run.actions.push(action);
+    else runs.push({ places, actions: [action] });
+  }
+  return runs.flatMap(({ places, actions: run }) => {
+    if (!places) return run.map(draw);
+    return [
+      <span
+        key={`elsewhere-${run[0]?.id}`}
+        data-card-elsewhere=""
+        style={{
+          display: "inline-flex",
+          flexDirection: "column",
+          alignItems: "flex-end",
+          gap: 6,
+          minWidth: 0,
+          maxWidth: "100%",
+        }}
+      >
+        <ElsewhereTag
+          words={m.viewOnlyOn({ places: formatList(places, "or") })}
+          several={places.length > 1}
+          pulse={press && run.some((action) => action.id === press.actionId) ? press.count : 0}
+        />
+        <span
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "flex-end",
+            gap: "var(--space-2)",
+          }}
+        >
+          {run.map(draw)}
+        </span>
+      </span>,
+    ];
+  });
 }

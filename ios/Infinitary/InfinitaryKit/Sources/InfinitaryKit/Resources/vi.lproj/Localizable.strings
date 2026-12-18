@@ -1527,6 +1527,7 @@
 "devicesAddControlOnlyTitle" = "Thêm máy tính chỉ để điều khiển thuyền phó của bạn";
 "devicesAddControlOnlyTitleNamed" = "Thêm %1$@ của bạn chỉ để điều khiển thuyền phó";
 "devicesAddOnlyOpen" = "Mở biểu mẫu tại đây với chỉ công tắc đó được bật, sau đó thêm máy bằng địa chỉ, liên kết hoặc lệnh.";
+"devicesAddOnlyOpenOnComputer" = "Mở biểu mẫu trong Infinitary trên một máy tính, với chỉ công tắc đó được bật, sau đó thêm máy bằng địa chỉ, liên kết hoặc lệnh.";
 "devicesAddWorkOnlyResult" = "Thuyền phó của bạn vẫn ở trên %1$@. Máy tính kia chỉ chạy các dự án bạn giao cho nó và không thể điều khiển thuyền phó của bạn.";
 "devicesAddWorkOnlyTitle" = "Thêm máy tính chỉ để nhận công việc";
 "devicesAddWorkOnlyTitleNamed" = "Thêm %1$@ của bạn chỉ để nhận công việc";
@@ -1540,7 +1541,9 @@
 "devicesAddressFormNotNow" = "Để sau";
 "devicesAddressFormOpen" = "Mở biểu mẫu tại đây, sau đó nhập địa chỉ hoặc chọn máy từ các máy tính trên mạng này.";
 "devicesAddressFormOpenButton" = "Mở biểu mẫu";
+"devicesAddressFormOpenOnComputer" = "Mở biểu mẫu trong Infinitary trên một máy tính, sau đó nhập địa chỉ hoặc chọn máy từ các máy tính trên mạng của %1$@.";
 "devicesAddressFormSetUp" = "Tôi thiết lập máy đó từ máy tính này qua SSH, bằng khóa SSH của chính bạn, và giữ cho máy đó luôn cập nhật.";
+"devicesAddressFormSetUpOver" = "Tôi thiết lập máy đó từ %1$@ qua SSH, bằng khóa SSH của chính bạn, và giữ cho máy đó luôn cập nhật.";
 "devicesAddressFormTitle" = "Thêm máy tính theo địa chỉ";
 "devicesAddressFormTitleNamed" = "Thêm %1$@ của bạn theo địa chỉ";
 "devicesAppCannot" = "Ứng dụng trên máy đó không thể tự cập nhật lên Infinitary %1$@.";
@@ -3161,6 +3164,8 @@
 "phoneCardsChosen" = "Đã chọn";
 "phoneCardsDoThisOn" = "Thực hiện việc này trên %1$@.";
 "phoneCardsKindEnded" = "Đã kết thúc";
+"phoneCardsOnlyOn" = "Chỉ trên %1$@";
+"phoneCardsOnlyOnAComputer" = "Chỉ trên máy tính";
 "phoneCardsPagerPast" = "Thẻ trước đây";
 "phoneCardsPagerPosition" = "%1$@ / %2$@";
 "phoneCardsPhotoNotAdded" = "Không thể thêm ảnh này. Hãy chọn ảnh khác.";
@@ -4401,6 +4406,7 @@
 "secretsBringNote" = "Infinitary tự chạy lệnh hoặc đọc tệp và chỉ lưu giữ những mục bạn đánh dấu. Không có giá trị nào được hiển thị ở đây.";
 "secretsBringPicks" = "Đánh dấu từng bí mật muốn lấy";
 "secretsBringReplaces" = "Đã có trong Bí mật, phiên bản %1$@. Đánh dấu để thay thế.";
+"secretsComputerCannotAllow" = "Máy tính này không thể duyệt việc dùng bí mật. Hãy cho phép lần dùng này trên %1$@.";
 "secretsDeny" = "Để sau";
 "secretsDevicesNeedsWindowsHello" = "%1$@ cần Windows Hello thì mới duyệt được. Trên %1$@, hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.";
 "secretsEnrollConfirmHere" = "Hệ thống sẽ yêu cầu bạn xác nhận.";
@@ -4408,9 +4414,11 @@
 "secretsEnrollConfirmReason" = "cho %1$@ duyệt các lần dùng Bí mật trên %2$@";
 "secretsEnrollHomeReason" = "Cho phép %1$@ duyệt việc dùng bí mật.";
 "secretsHistoryExportTitle" = "Xuất lịch sử Bí mật";
+"secretsHomeAloneAllow" = "Chỉ %1$@ mới cấp được kiểu cho phép này.";
 "secretsKeyOpenTitle" = "Chọn khóa khôi phục riêng của tệp lưu trữ";
 "secretsKeySaveMessage" = "Giữ khóa này tách biệt với tệp lưu trữ. Bất kỳ ai có cả hai đều có thể đọc các bí mật đã lưu. Khóa này không thể đặt lại.";
 "secretsKeySaveTitle" = "Lưu khóa khôi phục riêng";
+"secretsMacCannotAllow" = "Máy Mac này không thể cho phép việc này. Hãy cho phép trên %1$@, hoặc thiết lập máy Mac này trong Cài đặt, Thiết bị.";
 "secretsMacConfirmBring" = "cấp các khóa đã lưu cho một chương trình một lần để lấy bí mật trên %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ không thể xác nhận đó là bạn, nên hãy cho phép lần dùng này trên %1$@.";
 "secretsMacSaveOnHomeTask" = "Hãy lưu quyết định trên %1$@. Máy tính này chỉ có thể cho phép lần này hoặc trong tác vụ này.";
@@ -4419,10 +4427,10 @@
 "secretsMoveWaitingBody" = "Bí mật của bạn đã chuyển sang cùng thuyền phó, được niêm phong để chỉ máy tính này mới mở được. Chuỗi khóa của máy đang bị khóa hoặc bận nên chúng chưa được mở. Hãy mở khóa trên máy tính này rồi nhấn Thử lại.";
 "secretsMoveWaitingRetry" = "Thử lại";
 "secretsMoveWaitingTitle" = "Bí mật của bạn đang chờ chuỗi khóa của máy tính này";
+"secretsPcCannotAllow" = "Máy tính này không thể cho phép việc này. Hãy cho phép trên %1$@, hoặc thiết lập máy tính này trong Cài đặt, Thiết bị.";
 "secretsPcCode" = "Máy tính này hiện mã %1$@.";
 "secretsPcNoHello" = "Máy tính này chưa thể duyệt việc dùng bí mật cho đến khi Windows Hello được thiết lập trên nó. Hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập, hoặc cho phép lần dùng này trên %1$@.";
 "secretsPcNotConfirmed" = "Không có gì được cho phép. Windows Hello không xác nhận được bạn.";
-"secretsPcNotSetUp" = "Máy tính này không duyệt việc dùng bí mật. Để thiết lập, hãy bật Duyệt việc dùng bí mật ở hàng của nó trong Cài đặt, Thiết bị, rồi xác nhận trên %1$@.";
 "secretsPcSaveOnHome" = "Hãy lưu quyết định trên %1$@. Máy tính này chỉ có thể cho phép lần này.";
 "secretsPcSaveOnHomeTask" = "Hãy lưu quyết định trên %1$@. Máy tính này chỉ có thể cho phép lần này hoặc trong tác vụ này.";
 "secretsRowsAllow" = "Cho phép";
@@ -7604,6 +7612,7 @@
 "viewControlOnAgain" = "Máy tính này lại có thể điều khiển thuyền phó của bạn trên %1$@.";
 "viewDevicesAddAbilitiesUpdateThere" = "Cập nhật Infinitary trên %1$@ trước khi chọn những gì một máy tính làm được khi bạn thêm nó.";
 "viewFromHomeOnly" = "Mục này chỉ có trong Cài đặt trên %1$@. Hãy chọn trên thẻ này ở máy đó.";
+"viewFromHomeOnlyOn" = "Mục này chỉ có trong Cài đặt trên %1$@. Hãy chọn trên thẻ này ở máy đó.";
 "viewFromHomeOnlyThere" = "Mục này chỉ có trong Cài đặt trên máy tính của thuyền phó. Hãy chọn trên thẻ này ở máy đó.";
 "viewGoogleUpdateThere" = "Cập nhật Infinitary trên %1$@ để đăng nhập Google từ đây.";
 "viewHomeUpdateAskedFrom" = "%1$@ đã yêu cầu bản cập nhật này.";
@@ -7634,6 +7643,7 @@
 "viewHomeUpdateWaitingFor" = "Đang chờ %1$@ hoàn tất phần đang chạy.";
 "viewLineControlOff" = "không điều khiển được từ đây";
 "viewModelCheckUpdateThere" = "Cập nhật Infinitary trên %1$@ trước khi kiểm tra mô hình mới ở đây.";
+"viewOnlyOn" = "Chỉ trên %1$@";
 "viewOwnListOutOfReach" = "%1$@ đang ngoài tầm với. Hãy thử lại khi máy trở lại.";
 "viewOwnUpdatePastHome" = "Máy tính này theo máy tính của thuyền phó, máy đó đang chạy %1$@. Hãy cập nhật máy tính đó trước.";
 "viewPillControlOff" = "Máy tính này nhận công việc cho thuyền phó của bạn trên %1$@. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên %1$@.";

@@ -2,9 +2,13 @@ package com.getinfinitary.app.journeys
 
 import android.os.Build
 import android.provider.Settings
+import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.StaleObjectException
+import androidx.test.uiautomator.UiObject2
+import com.getinfinitary.kit.PhoneMessages
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,14 +57,50 @@ class SecretsApprovalsJourney : SecretsJourney() {
         assertFalse("Only this time here needs this phone's key first", exists(By.res("approval-allow")))
         waitUntilEnabled(allowHere, "Only this time")
         picture("secrets-use-not-set-up")
+        val decisionsBefore = secretsState().getInt("decisions")
         press(allowHere, "Only this time")
         seeText(turnOn)
         press(allowOnComputer, "Allow for 10 minutes")
         seeText(onComputer)
         picture("secrets-use-not-set-up-pressed")
+        // The thread's side answers its own press too, once the face's notice has left.
+        assertTrue("The notice clears\n${dump()}", waitForGone(By.res("change-notice")))
+        home("card-line", body = JSONObject().put("title", unsetTitle).toString())
+        reveal("thread-cue", "the thread's latest line")
+        device.pressKeyCode(KeyEvent.KEYCODE_BACKSLASH, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON)
+        requireVisible(By.res("card-back"), "the card's back")
+        press(allowOnComputer, "Allow for 10 minutes on the thread's side")
+        seeText(onComputer)
+        device.pressKeyCode(KeyEvent.KEYCODE_BACKSLASH, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON)
+        assertTrue("The face hides the back\n${dump()}", waitForGone(By.res("card-back")))
         assertEquals("Neither press decides the use", "waiting", use(unset)?.optString("state"))
+        assertEquals("No press sends a decision or a choice", decisionsBefore, secretsState().getInt("decisions"))
         press("approval-deny", "Not now")
         cardGone(unsetTitle)
+
+        // A shared card's Not now refuses every use on the computer from a phone that is not set up. While that computer
+        // lets this phone only read, the Secrets foot says why its buttons are off.
+        val unsetRows = home("secrets-request-rows")
+        val rowsTitle = unsetRows.getString("title")
+        showDrawnCard(rowsTitle)
+        assertEquals("Only on Test Mac mini", wordsOf("card-elsewhere-tag"))
+        home("read-only")
+        // The field says out of reach until the phone joins the read-only home again.
+        assertTrue("The card never said why its buttons are off\n${dump()}", CardNodes.waitUntil(40_000) { wordsOf("changes-off") == PhoneMessages.`phoneSessionUpdatePhone`() })
+        assertEquals("The card says why once\n${dump()}", 1, device.findObjects(By.text(PhoneMessages.`phoneSessionUpdatePhone`())).size)
+        assertFalse("Reading only, Not now is off\n${dump()}", reveal("approval-deny", "Not now").isEnabled)
+        picture("secrets-use-read-only")
+        home("within-floor")
+        assertTrue("Back in full access the reason leaves\n${dump()}", waitForGone(By.res("changes-off"), 40_000))
+        waitUntilEnabled(By.res("approval-deny"), "Not now")
+        press("approval-deny", "Not now")
+        cardGone(rowsTitle)
+        val rowsRefused = secretsState()
+        assertEquals(
+            "The computer refused every use on the shared card",
+            listOf("denied", "denied", "denied"),
+            unsetRows.getJSONArray("requests").strings().map { ended(rowsRefused, it).getString("state") },
+        )
 
         // A bring whose program needs a kept key says, before this phone is set up, where to turn approvals on; its Bring
         // runs nothing and asks nothing of the computer, and Don't bring still ends it here.

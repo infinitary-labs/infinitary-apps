@@ -184,7 +184,7 @@ export type CrewmateComputers = {
  * the crewmate decides what its card says and whether a wait can start.
  */
 export function captainPlaceRule(mode?: AppToolWordsMode): string {
-  return `Beside each of the captain's choices and replies, and in ${appTool("emit_card", mode)}'s answer, the app names the computer or phone whose window they used, which is where they are, whatever a card's words said. A card that needs the captain at one of these computers names that computer, the one they are using now, and how to reach it from there. When their choice comes from another one than your next step needs them at, say so on a card before you start anything that waits on them there.`;
+  return `Beside each of the captain's choices and replies, and in ${appTool("emit_card", mode)}'s answer, the app names the computer or phone whose window they used, whatever a card's words said. That is where they answered from, not where a step happens: a step in a browser or another app names a computer only when you know which one it is on, and otherwise your card asks. A card that needs the captain at one of these computers names that computer, the one whose window they used, and how to reach it from there. When their choice comes from another one than your next step needs them at, say so on a card before you start anything that waits on them there.`;
 }
 
 export const CAPTAIN_PLACE_RULE = captainPlaceRule("tools");

@@ -397,7 +397,7 @@ export function secretApprovalBody(
       confirms === "nowhere"
         ? `<p class="secret-request-none">${text(words.cannotConfirm(noPassword))}</p>`
         : `<dl class="inf-asks-buttons" aria-label="${text(words.listAllows)}">${choices}</dl>
-    <p class="inf-muted">${text(`${words.keep(many)} ${confirms === "here" ? words.confirm : words.confirmElsewhere(approvers)}`)}</p>`
+    <p class="inf-muted">${text(words.keep(many))} ${confirms === "here" ? `<span class="secret-request-asks">${text(words.confirm)}</span>` : text(words.confirmElsewhere(approvers))}</p>`
     }
   </div>`;
 }
@@ -544,7 +544,7 @@ export function secretRowsBody(
       confirms === "nowhere"
         ? `<p class="secret-request-none">${text(card.cannotConfirm(noPassword))}</p>`
         : `<dl class="inf-asks-buttons" aria-label="${text(card.listAllows)}">${legend}</dl>
-    <p class="inf-muted">${text(`${card.keep(many)} ${confirms === "here" ? words.confirm : words.confirmElsewhere(approvers)}`)}</p>`
+    <p class="inf-muted">${text(card.keep(many))} ${confirms === "here" ? `<span class="secret-request-asks">${text(words.confirm)}</span>` : text(words.confirmElsewhere(approvers))}</p>`
     }
   </div>`;
 }

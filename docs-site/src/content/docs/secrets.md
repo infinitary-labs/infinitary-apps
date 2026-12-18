@@ -144,6 +144,8 @@ You can allow a use from your iPhone or iPad while you are away from your comput
 4. Choose **Confirm and allow** on your computer, which asks you to confirm.
 
 From then on, a request's card on the phone offers **Only this time** and **Not now**, and **Allow for this task** when the card offers it.
+A computer or phone that cannot allow a use says so on the card and names the devices that can.
+On a linked computer the Allow buttons are then off, under an orange tag that names where each one works.
 Each Allow asks for Face ID, Touch ID or the phone's passcode.
 A decision that always allows a run, or allows it for 10 minutes, is made only on your computer.
 A Mac that controls your first mate from elsewhere can approve uses too, set up the same way from its row.

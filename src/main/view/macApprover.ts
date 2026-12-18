@@ -1,4 +1,5 @@
 import { createPrivateKey, randomUUID, sign } from "node:crypto";
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import type { SecretBringAnswer, SecretBringInput } from "@shared/secretBring";
@@ -156,6 +157,8 @@ export class MacApprover {
    * allow there, as its last read answered; undefined while it can.
    */
   private approvers: readonly string[] | undefined;
+  /** Every device enrolled to allow, as the home's last read answered; none from an older home. */
+  private allowers: readonly string[] = [];
   /** The home's setup cards this computer confirms, with their passes, as its last read answered. */
   private confirmCards = new Map<string, { pass: string; label: string }>();
 
@@ -267,13 +270,16 @@ export class MacApprover {
     this.confirming(approvals);
     const cards = new Set((approvals.brings ?? []).map((bring) => bring.card));
     const approvers = approvals.approvers;
+    const allowers = approvals.allowers ?? [];
     if (
+      allowers.join("\n") === this.allowers.join("\n") &&
       cards.size === this.keyCards.size &&
       [...cards].every((card) => this.keyCards.has(card)) &&
       approvers?.join("\n") === this.approvers?.join("\n")
     )
       return;
     this.keyCards = cards;
+    this.allowers = allowers;
     this.approvers = approvers;
     this.options.changed?.();
   }
@@ -356,6 +362,12 @@ export class MacApprover {
                 : `${shown.body}<p>${escapeCardText(this.notApproving(this.options.home()))}</p>`,
             };
       if (!shown.id.startsWith(SECRET_USE_CARD) || !Array.isArray(shown.actions)) return card;
+      // Where nothing here allows, each allow stays in its place, marked with
+      // where it works; where no device can allow at all there is no place to name.
+      const elsewhere =
+        !this.approves && !this.noApprover()
+          ? this.awayFromHere(shown.actions as ShownAction[])
+          : undefined;
       const offered = (shown.actions as ShownAction[]).filter((action) => {
         const answer = typeof action.id === "string" ? secretUseAnswerOf(action.id) : undefined;
         return (
@@ -372,13 +384,47 @@ export class MacApprover {
       return {
         ...shown,
         body: `${shown.body}${this.noteUnderUse(task)}`,
-        actions: offered.map((action, i) =>
-          i === 0
-            ? { ...action, default: true, variant: "primary" }
-            : { ...action, default: false, variant: "ghost" },
-        ),
+        actions:
+          elsewhere ??
+          offered.map((action, i) =>
+            i === 0
+              ? { ...action, default: true, variant: "primary" }
+              : { ...action, default: false, variant: "ghost" },
+          ),
       };
     });
+  }
+
+  /**
+   * A use card's choices where this window cannot allow: every one the home
+   * offers, each allow marked with the devices that can make it. Only this
+   * time and Allow for this task are signed by any approver; the rest save on
+   * the home alone (`act`). Not now is the quiet one, so the allows stand
+   * together after it.
+   */
+  private awayFromHere(actions: readonly ShownAction[]): ShownAction[] {
+    const home = this.options.home();
+    const approvers = { places: this.answerPlaces(home), why: this.notApproving(home) };
+    const homeAlone = { places: [home], why: SECRET_MAC_WORDS.homeAloneAllows(home) };
+    return actions.map((action) => {
+      const answer = typeof action.id === "string" ? secretUseAnswerOf(action.id) : undefined;
+      if (!answer) return action;
+      if (answer === "deny") return { ...action, default: false, variant: "ghost" };
+      const signed = answer === "allow-once" || answer === "allow-task";
+      return {
+        ...action,
+        variant: action.default ? "primary" : "secondary",
+        elsewhere: signed ? approvers : homeAlone,
+      };
+    });
+  }
+
+  /**
+   * The devices that can allow while this window cannot: the enrolled ones
+   * alone where the home cannot confirm the person, and otherwise the home too.
+   */
+  private answerPlaces(home: string): string[] {
+    return this.approvers?.length ? [...this.approvers] : [home, ...this.allowers];
   }
 
   /**
@@ -401,10 +447,14 @@ export class MacApprover {
       : this.noApprover()
         ? ""
         : this.notApproving(home);
+    // Why nothing here allows is the answer, so it reads as normal text and the
+    // card's promise that a yes asks for a fingerprint or password goes.
+    const refuses = !this.approves;
     const note = words
-      ? `<p class="inf-muted secret-request-window">${escapeCardText(words)}</p>`
+      ? `<p class="${refuses ? "" : "inf-muted "}secret-request-window">${escapeCardText(words)}</p>`
       : "";
-    return `<style>${hidden} .secret-request-window { max-width:44rem; }</style>${note}`;
+    const unasked = refuses ? " .secret-request .secret-request-asks { display:none; }" : "";
+    return `<style>${hidden}${unasked} .secret-request-window { max-width:44rem; }</style>${note}`;
   }
 
   /**
@@ -415,10 +465,12 @@ export class MacApprover {
    */
   private notApproving(home: string): string {
     if (this.approvers?.length) return SECRET_MAC_WORDS.homeCannotConfirm(home, this.approvers);
-    if (!this.approver()) return SECRET_MAC_WORDS.cannotApprove(home);
+    // The home can confirm here, so it and every enrolled device allow.
+    const places = formatList(this.answerPlaces(home), "or");
+    if (!this.approver()) return SECRET_MAC_WORDS.cannotApprove(places);
     return this.lacks === "windows-hello"
-      ? SECRET_PC_WORDS.noHello(home)
-      : this.words().notSetUp(home);
+      ? SECRET_PC_WORDS.noHello(places)
+      : this.words().notSetUp(places);
   }
 
   /**

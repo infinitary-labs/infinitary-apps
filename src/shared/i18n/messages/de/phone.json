@@ -97,6 +97,8 @@
   "phoneCardsChosen": "Gewählt",
   "phoneCardsDoThisOn": "Erledige das auf {computer}.",
   "phoneCardsKindEnded": "Beendet",
+  "phoneCardsOnlyOn": "Nur auf {computer}",
+  "phoneCardsOnlyOnAComputer": "Nur auf einem Computer",
   "phoneCardsPagerPast": "Frühere Karte",
   "phoneCardsPagerPosition": "{position} von {total}",
   "phoneCardsPhotoNotAdded": "Dieses Foto konnte nicht hinzugefügt werden. Wähl ein anderes.",

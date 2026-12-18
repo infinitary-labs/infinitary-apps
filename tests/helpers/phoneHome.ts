@@ -68,8 +68,10 @@ import { phoneCardReadControls } from "./phoneCardReads";
 import { carriedHeard, raiseCarriedCard, showCarriedPast } from "./phoneCarried";
 import { phoneCatchUpCommands } from "./phoneCatchUp";
 import { phoneChoiceBody, STALL_SCRIPT } from "./phoneChoiceCard";
+import { raiseHeroCard, raiseRestoreCard } from "./phoneChoiceCards";
 import { controlBody } from "./phoneControlBody";
 import { clearPhoneCards, phoneCrewCardCommand, raiseGoogleQuestionCard } from "./phoneCrewCards";
+import { addCardLine, raiseComputerChoicesCard, unopenedBrowser } from "./phoneElsewhereCards";
 import { phoneGoogleControls, startPhoneGoogle } from "./phoneGoogle";
 import { phoneHeavyCards } from "./phoneHeavyCards";
 import type {
@@ -243,6 +245,7 @@ export async function startPhoneHome(
     presence: { getStartAtLogin: () => false, setStartAtLogin: () => {}, setShowInDock: () => {} },
     voice: { modelReady: async () => false, ensureModel: async () => {} },
     keychain: absentKeychain,
+    browser: unopenedBrowser,
     // INF-9469: keep the phone test home off the host disk so a filling CI disk never raises a warning.
     diskDiscovery: async (paths) => new Map(paths.map((path) => [path, null])),
     // INF-1109's phone approvals: real Secrets over disposable custody; this computer's confirmation counts each ask.
@@ -614,6 +617,7 @@ export async function startPhoneHome(
             "inf:cards:seen-update",
             "inf:cards:media",
             "inf:cards:minimize",
+            "inf:secrets:decide",
           ].includes(channel)
         )
           cardRequests.push({ channel, args });
@@ -1136,6 +1140,8 @@ export async function startPhoneHome(
             // The stand-in calendar received the entry exactly when this is the bearer of the invented token.
             sent: secretSends.map((header) => header === `Bearer ${SECRET_TOKEN}`),
             rows: secretUses.rows(),
+            decisions: cardRequests.filter((sent) => /secrets:decide|cards:act/.test(sent.channel))
+              .length,
             confirmed: secretConfirms,
           };
           observations.push({ check: "secrets", result });
@@ -1506,6 +1512,12 @@ export async function startPhoneHome(
           };
           break;
         }
+        case "POST computer-choices-card":
+          result = raiseComputerChoicesCard(core, userData, await controlBody(request));
+          break;
+        case "POST card-line":
+          result = addCardLine(core, await controlBody(request));
+          break;
         // INF-1610: a card about a long message of the captain's, which the phone draws as its "You asked" line.
         case "POST move-card":
           result = await raiseMoveCard(core, ["ar", "ja", "en"]);
@@ -2153,27 +2165,13 @@ export async function startPhoneHome(
           result = { title, line };
           break;
         }
+        case "POST restore-card":
+          result = raiseRestoreCard(core);
+          break;
         case "POST hero-card": {
-          // INF-1892: the earlier choice now stays put aside. Give this separate
-          // entrance choice its own title so Tasks restores the card it names.
-          const title = "Choose the harbour entrance";
-          heroId = core.services.supervisor.addFirstmateCard({
-            id: "phone-hero",
-            title,
-            body: `<p>Choose which entrance to keep clear on the next chart.</p>
-              <fieldset data-inf-options-only><legend>Which entrance should stay clear?</legend>
-              <label><input type="radio" name="entrance" required value="north"> North Basin</label>
-              <label><input type="radio" name="entrance" required value="south"> South Basin</label></fieldset>
-              <p id="light"></p><script>
-              const light = theme => document.getElementById("light").textContent = theme === "dark" ? "Chart for night sailing" : "Chart for daylight sailing";
-              light(inf.theme); inf.onTheme(light);
-              </script>`,
-            actions: [
-              { id: "keep", label: "Use this entrance", default: true },
-              { id: "wait", label: "Not now" },
-            ],
-          });
-          result = { title };
+          const hero = raiseHeroCard(core);
+          heroId = hero.id;
+          result = { title: hero.title };
           break;
         }
         case "POST conversation-card":

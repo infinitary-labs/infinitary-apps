@@ -1746,6 +1746,7 @@
     <string name="devicesAddControlOnlyTitle">一等航海士の操作だけを行うコンピューターを追加</string>
     <string name="devicesAddControlOnlyTitleNamed">%1$s を一等航海士の操作専用として追加</string>
     <string name="devicesAddOnlyOpen">そのスイッチだけをオンにしたフォームをここで開き、アドレス、リンク、コマンドのいずれかで追加してください。</string>
+    <string name="devicesAddOnlyOpenOnComputer">コンピューターの Infinitary で、そのスイッチだけをオンにしたフォームを開き、アドレス、リンク、コマンドのいずれかで追加してください。</string>
     <string name="devicesAddWorkOnlyResult">一等航海士は%1$sに残ります。そのコンピューターは渡したプロジェクトだけを実行し、一等航海士は操作できません。</string>
     <string name="devicesAddWorkOnlyTitle">作業を引き受けるだけのコンピューターを追加</string>
     <string name="devicesAddWorkOnlyTitleNamed">%1$s を作業の引き受け専用として追加</string>
@@ -1759,7 +1760,9 @@
     <string name="devicesAddressFormNotNow">今はしない</string>
     <string name="devicesAddressFormOpen">ここでフォームを開き、アドレスを入力するか、このネットワーク上のコンピューターから選んでください。</string>
     <string name="devicesAddressFormOpenButton">フォームを開く</string>
+    <string name="devicesAddressFormOpenOnComputer">コンピューターの Infinitary でフォームを開き、アドレスを入力するか、%1$sのネットワーク上のコンピューターから選んでください。</string>
     <string name="devicesAddressFormSetUp">このコンピューターから SSH で、あなた自身の SSH キーを使って設定し、最新に保ちます。</string>
+    <string name="devicesAddressFormSetUpOver">%1$sから SSH で、あなた自身の SSH キーを使って設定し、最新に保ちます。</string>
     <string name="devicesAddressFormTitle">コンピューターをアドレスで追加</string>
     <string name="devicesAddressFormTitleNamed">%1$s をアドレスで追加</string>
     <string name="devicesAppCannot">そのアプリは Infinitary %1$s へ自動でアップデートできません。</string>
@@ -3530,6 +3533,8 @@
     <string name="phoneCardsChosen">選択済み</string>
     <string name="phoneCardsDoThisOn">%1$s で操作してください。</string>
     <string name="phoneCardsKindEnded">終了</string>
+    <string name="phoneCardsOnlyOn">%1$s でのみ</string>
+    <string name="phoneCardsOnlyOnAComputer">コンピューターでのみ</string>
     <string name="phoneCardsPagerPast">過去のカード</string>
     <string name="phoneCardsPagerPosition">%1$s/%2$s</string>
     <string name="phoneCardsPhotoNotAdded">この写真を追加できませんでした。別の写真を選んでください。</string>
@@ -4968,6 +4973,7 @@
     <string name="secretsBringNote">Infinitary が自分でコマンドを実行するかファイルを読み、チェックしたものだけを保管します。ここに値は表示されません。</string>
     <string name="secretsBringPicks">取り込むシークレットにチェックを入れてください</string>
     <string name="secretsBringReplaces">すでにシークレットにあります（バージョン %1$s）。置き換えるにはチェックを入れてください。</string>
+    <string name="secretsComputerCannotAllow">このコンピュータはシークレットの使用を承認できません。%1$sでこの使用を許可してください。</string>
     <string name="secretsDeny">今はしない</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$sで承認するには Windows Hello が必要です。%1$sの Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。</string>
     <string name="secretsEnrollConfirmHere">システムが確認を求めます。</string>
@@ -4975,9 +4981,11 @@
     <string name="secretsEnrollConfirmReason">%2$s のシークレットの使用を %1$s で承認できるようにする</string>
     <string name="secretsEnrollHomeReason">%1$s がシークレットの使用を承認できるようにします。</string>
     <string name="secretsHistoryExportTitle">シークレットの履歴を書き出す</string>
+    <string name="secretsHomeAloneAllow">この種類の許可は%1$sでのみ行えます。</string>
     <string name="secretsKeyOpenTitle">対応する別の復元キーを選択</string>
     <string name="secretsKeySaveMessage">このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。</string>
     <string name="secretsKeySaveTitle">アーカイブとは別の復元キーを保存</string>
+    <string name="secretsMacCannotAllow">この Mac では許可できません。%1$sで許可するか、設定、デバイスでこの Mac を設定してください。</string>
     <string name="secretsMacConfirmBring">%1$s でシークレットを取り込むため、保管中のキーをプログラムに一度だけ渡す</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="other">%2$s でシークレットの使用 %1$s 件を1回だけ許可する</item>
@@ -4992,10 +5000,10 @@
     <string name="secretsMoveWaitingBody">シークレットは、このコンピューターだけが開けるように封をして一等航海士と一緒に届きました。キーチェーンがロック中か使用中だったため、まだ開いていません。このコンピューターでロックを解除してから「もう一度試す」を押してください。</string>
     <string name="secretsMoveWaitingRetry">もう一度試す</string>
     <string name="secretsMoveWaitingTitle">シークレットはこのコンピューターのキーチェーンを待っています</string>
+    <string name="secretsPcCannotAllow">この PC では許可できません。%1$sで許可するか、設定、デバイスでこの PC を設定してください。</string>
     <string name="secretsPcCode">この PC にはコード %1$s が表示されています。</string>
     <string name="secretsPcNoHello">この PC で Windows Hello を設定するまで、シークレットの使用は承認できません。Windows の設定、アカウント、サインイン オプションで PIN、指紋、または顔認証を設定するか、%1$sでこの使用を許可してください。</string>
     <string name="secretsPcNotConfirmed">何も許可されませんでした。Windows Hello でご本人を確認できませんでした。</string>
-    <string name="secretsPcNotSetUp">この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、%1$sで確認してください。</string>
     <string name="secretsPcSaveOnHome">%1$sで決定を保存してください。この PC で許可できるのは今回のみです。</string>
     <string name="secretsPcSaveOnHomeTask">%1$sで決定を保存してください。この PC で許可できるのは今回のみか、このタスクでの許可です。</string>
     <string name="secretsRowsAllow">許可</string>
@@ -8420,6 +8428,7 @@
     <string name="viewControlOnAgain">このコンピューターから %1$s の一等航海士をまた操作できます。</string>
     <string name="viewDevicesAddAbilitiesUpdateThere">コンピューターを追加するときにできることを選ぶには、%1$s の Infinitary をアップデートしてください。</string>
     <string name="viewFromHomeOnly">これは %1$s の設定にしかありません。そちらでこのカードから選んでください。</string>
+    <string name="viewFromHomeOnlyOn">これは %1$s の設定にしかありません。そちらでこのカードから選んでください。</string>
     <string name="viewFromHomeOnlyThere">これは一等航海士のコンピューターの設定にしかありません。そちらでこのカードから選んでください。</string>
     <string name="viewGoogleUpdateThere">ここから Google にサインインするには、%1$s の Infinitary をアップデートしてください。</string>
     <string name="viewHomeUpdateAskedFrom">%1$s がこのアップデートを依頼しました。</string>
@@ -8450,6 +8459,7 @@
     <string name="viewHomeUpdateWaitingFor">%1$s が実行中の処理を終えるのを待っています。</string>
     <string name="viewLineControlOff">ここからは操作できません</string>
     <string name="viewModelCheckUpdateThere">ここで新しいモデルを確認するには、%1$s の Infinitary をアップデートしてください。</string>
+    <string name="viewOnlyOn">%1$s でのみ</string>
     <string name="viewOwnListOutOfReach">%1$s と連絡がつきません。連絡がついたら、もう一度お試しください。</string>
     <string name="viewOwnUpdatePastHome">このコンピューターは一等航海士のコンピューターに追従しており、そちらは %1$s を実行しています。先にそちらのコンピューターをアップデートしてください。</string>
     <string name="viewPillControlOff">このコンピューターは %1$s の一等航海士のために作業を引き受けています。操作はできません。ここから操作するには、%1$s の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。</string>

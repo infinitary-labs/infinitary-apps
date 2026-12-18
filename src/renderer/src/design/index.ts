@@ -90,6 +90,7 @@ export { WaitingPictures, type WaitingPicturesProps } from "./cards/WaitingPictu
 export { Badge, type BadgeProps, type BadgeTone } from "./core/Badge";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./core/Button";
 export type { ImageAttachment } from "./core/ComposerField";
+export { ElsewhereTag } from "./core/ElsewhereTag";
 export {
   GroupedChecks,
   type GroupedChecksOption,

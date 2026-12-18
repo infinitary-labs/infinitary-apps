@@ -73,9 +73,10 @@ export type ActionLine = {
     current: unknown,
     /**
      * The system the home runs, for a line whose words name its settings,
-     * and what `offerReads` read, for an offer whose row reads it too.
+     * what `offerReads` read, for an offer whose row reads it too, and the
+     * home's name when the card's own words must carry it (`hereWords`).
      */
-    here: { platform: string; also?: unknown },
+    here: { platform: string; also?: unknown; home?: string | undefined },
   ) => HandoverOffer;
   /** A second read an offer needs beside `current`, as the Settings row it opens reads it. */
   offerReads?: CoreInvokeChannel;

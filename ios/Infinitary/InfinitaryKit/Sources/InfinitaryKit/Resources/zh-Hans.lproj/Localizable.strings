@@ -1527,6 +1527,7 @@
 "devicesAddControlOnlyTitle" = "添加只控制你的大副的电脑";
 "devicesAddControlOnlyTitleNamed" = "添加你的 %1$@，只用来控制你的大副";
 "devicesAddOnlyOpen" = "在这里打开只开启该开关的表单，然后通过它的地址、链接或命令添加它。";
+"devicesAddOnlyOpenOnComputer" = "在电脑上的 Infinitary 中打开只开启该开关的表单，然后通过它的地址、链接或命令添加它。";
 "devicesAddWorkOnlyResult" = "你的大副留在%1$@上。那台电脑只运行你交给它的项目，无法控制你的大副。";
 "devicesAddWorkOnlyTitle" = "添加只接工作的电脑";
 "devicesAddWorkOnlyTitleNamed" = "添加你的 %1$@，只用来接工作";
@@ -1540,7 +1541,9 @@
 "devicesAddressFormNotNow" = "暂不";
 "devicesAddressFormOpen" = "在这里打开表单，然后输入它的地址，或从这个网络上的电脑中选择它。";
 "devicesAddressFormOpenButton" = "打开表单";
+"devicesAddressFormOpenOnComputer" = "在电脑上的 Infinitary 中打开表单，然后输入它的地址，或从%1$@所在网络上的电脑中选择它。";
 "devicesAddressFormSetUp" = "我会从这台电脑通过 SSH、用你自己的 SSH 密钥设置它，并让它保持最新。";
+"devicesAddressFormSetUpOver" = "我会从%1$@通过 SSH、用你自己的 SSH 密钥设置它，并让它保持最新。";
 "devicesAddressFormTitle" = "按地址添加电脑";
 "devicesAddressFormTitleNamed" = "按地址添加你的 %1$@";
 "devicesAppCannot" = "它的应用无法自行更新到 Infinitary %1$@。";
@@ -3161,6 +3164,8 @@
 "phoneCardsChosen" = "已选择";
 "phoneCardsDoThisOn" = "请在 %1$@ 上操作。";
 "phoneCardsKindEnded" = "已结束";
+"phoneCardsOnlyOn" = "仅限 %1$@";
+"phoneCardsOnlyOnAComputer" = "仅限电脑";
 "phoneCardsPagerPast" = "过去的卡片";
 "phoneCardsPagerPosition" = "第 %1$@ 张，共 %2$@ 张";
 "phoneCardsPhotoNotAdded" = "无法添加这张照片。请换一张。";
@@ -4401,6 +4406,7 @@
 "secretsBringNote" = "Infinitary 会自己运行命令或读取文件，只保存你勾选的内容。这里不会显示任何值。";
 "secretsBringPicks" = "勾选要导入的每项机密";
 "secretsBringReplaces" = "已在机密中，版本 %1$@。勾选即可替换。";
+"secretsComputerCannotAllow" = "这台电脑无法批准机密使用。请在 %1$@ 上允许这次使用。";
 "secretsDeny" = "暂不";
 "secretsDevicesNeedsWindowsHello" = "%1$@ 需要先设置 Windows Hello 才能批准。请在 %1$@ 的 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸。";
 "secretsEnrollConfirmHere" = "系统会请你确认。";
@@ -4408,9 +4414,11 @@
 "secretsEnrollConfirmReason" = "允许 %1$@ 批准 %2$@ 上机密的使用";
 "secretsEnrollHomeReason" = "允许 %1$@ 批准机密使用。";
 "secretsHistoryExportTitle" = "导出机密历史记录";
+"secretsHomeAloneAllow" = "只有 %1$@ 能做出这类许可。";
 "secretsKeyOpenTitle" = "选择它单独的恢复密钥";
 "secretsKeySaveMessage" = "请将此密钥与存档分开保管。同时拥有两者的人都能读取已保存的机密。密钥无法重置。";
 "secretsKeySaveTitle" = "保存单独的恢复密钥";
+"secretsMacCannotAllow" = "这台 Mac 无法允许此操作。请在 %1$@ 上允许，或在设置、设备中设置这台 Mac。";
 "secretsMacConfirmBring" = "在 %1$@ 上导入机密时，将保存的密钥交给程序一次";
 "secretsMacHomeCannotConfirm" = "%2$@ 无法确认是你本人，请在 %1$@ 上允许这次使用。";
 "secretsMacSaveOnHomeTask" = "请在 %1$@ 上保存决定。这台电脑只能允许仅此一次或在此任务中允许。";
@@ -4419,10 +4427,10 @@
 "secretsMoveWaitingBody" = "你的机密随大副一起到达，已密封，只有这台电脑能打开。它的钥匙串当时已锁定或正忙，所以还没有打开。请在这台电脑上解锁，然后按“重试”。";
 "secretsMoveWaitingRetry" = "重试";
 "secretsMoveWaitingTitle" = "你的机密正在等待这台电脑的钥匙串";
+"secretsPcCannotAllow" = "这台电脑无法允许此操作。请在 %1$@ 上允许，或在设置、设备中设置这台电脑。";
 "secretsPcCode" = "这台电脑显示的代码是 %1$@。";
 "secretsPcNoHello" = "在这台电脑上设置 Windows Hello 之前，它无法批准机密使用。请在 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸，或在 %1$@ 上允许这次使用。";
 "secretsPcNotConfirmed" = "没有允许任何内容。Windows Hello 未能确认你本人。";
-"secretsPcNotSetUp" = "这台电脑不批准机密使用。要设置，请在设置、设备中这台电脑的那一行打开“批准机密使用”，然后在 %1$@ 上确认。";
 "secretsPcSaveOnHome" = "请在 %1$@ 上保存决定。这台电脑只能允许仅此一次。";
 "secretsPcSaveOnHomeTask" = "请在 %1$@ 上保存决定。这台电脑只能允许仅此一次或在此任务中允许。";
 "secretsRowsAllow" = "允许";
@@ -7604,6 +7612,7 @@
 "viewControlOnAgain" = "这台电脑又可以控制 %1$@ 上的大副了。";
 "viewDevicesAddAbilitiesUpdateThere" = "请先更新 %1$@ 上的 Infinitary，才能在添加电脑时选择它能做什么。";
 "viewFromHomeOnly" = "这只在 %1$@ 的设置里。请在那里的这张卡片上选择。";
+"viewFromHomeOnlyOn" = "这只在 %1$@ 的设置里。请在那里的这张卡片上选择。";
 "viewFromHomeOnlyThere" = "这只在大副的电脑的设置里。请在那里的这张卡片上选择。";
 "viewGoogleUpdateThere" = "请更新 %1$@ 上的 Infinitary，才能从这里登录 Google。";
 "viewHomeUpdateAskedFrom" = "%1$@ 请求了这次更新。";
@@ -7634,6 +7643,7 @@
 "viewHomeUpdateWaitingFor" = "正在等待 %1$@ 完成正在运行的内容。";
 "viewLineControlOff" = "无法从这里控制";
 "viewModelCheckUpdateThere" = "请先更新 %1$@ 上的 Infinitary，再在这里检查新模型。";
+"viewOnlyOn" = "仅限 %1$@";
 "viewOwnListOutOfReach" = "%1$@ 无法联系。恢复联系后请重试。";
 "viewOwnUpdatePastHome" = "这台电脑跟随大副所在的电脑，那台电脑运行的是 %1$@。请先更新那台电脑。";
 "viewPillControlOff" = "这台电脑为 %1$@ 上的大副接工作，但不能控制它。要从这里控制，请在 %1$@ 的“设置 → 设备”中为这台电脑打开“可以控制你的大副”。";

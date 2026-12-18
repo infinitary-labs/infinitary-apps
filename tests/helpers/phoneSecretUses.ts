@@ -30,6 +30,7 @@ export function phoneSecretUses(
       env: { KEY: "calendar" },
     });
   let reads = 0;
+  let rowRounds = 0;
   let rows: string[] = [];
   const cardTitle = async (request: string) =>
     (await core.dispatch("inf:cards:list", [])).find(
@@ -85,15 +86,17 @@ export function phoneSecretUses(
       mkdirSync(folder, { recursive: true });
       writeFileSync(join(folder, "upload.sh"), `test -n "$KEY" && echo "$1" >> "${ran}"\n`);
       const requests: string[] = [];
+      // A journey raises one shared card to refuse and a later one to allow, so each round's ids are its own.
+      const round = ++rowRounds;
       for (const row of [1, 2, 3]) {
         const asking = seedTask(core.services.tasks, {
-          id: `phone-rows-${row}`,
+          id: `phone-rows-${round}-${row}`,
           title: `Upload nightly build ${row}`,
           status: "queued",
           startPolicy: "on-request",
         });
         const receipt = await core.services.secrets.commandFor({ task: asking.id }).inject({
-          id: `phone-rows-${row}`,
+          id: `phone-rows-${round}-${row}`,
           reason: asking.title,
           cwd: folder,
           argv: ["/bin/sh", "upload.sh", `--row-${row}`],

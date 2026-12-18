@@ -1818,6 +1818,7 @@
     <string name="devicesAddControlOnlyTitle">Add a computer that only controls your first mate</string>
     <string name="devicesAddControlOnlyTitleNamed">Add your %1$s to only control your first mate</string>
     <string name="devicesAddOnlyOpen">Open the form here with only that switch on, then add it by its address, a link or a command.</string>
+    <string name="devicesAddOnlyOpenOnComputer">Open the form in Infinitary on a computer, with only that switch on, then add it by its address, a link or a command.</string>
     <string name="devicesAddWorkOnlyResult">Your first mate stays on %1$s. That computer runs only the projects you give it and cannot control your first mate.</string>
     <string name="devicesAddWorkOnlyTitle">Add a computer that only takes work</string>
     <string name="devicesAddWorkOnlyTitleNamed">Add your %1$s to only take work</string>
@@ -1831,7 +1832,9 @@
     <string name="devicesAddressFormNotNow">Not now</string>
     <string name="devicesAddressFormOpen">Open the form here, then type its address or pick it from the computers on this network.</string>
     <string name="devicesAddressFormOpenButton">Open the form</string>
+    <string name="devicesAddressFormOpenOnComputer">Open the form in Infinitary on a computer, then type its address or pick it from the computers on %1$s\'s network.</string>
     <string name="devicesAddressFormSetUp">I set it up from this computer over SSH, with your own SSH key, and keep it updated.</string>
+    <string name="devicesAddressFormSetUpOver">I set it up from %1$s over SSH, with your own SSH key, and keep it updated.</string>
     <string name="devicesAddressFormTitle">Add a computer by its address</string>
     <string name="devicesAddressFormTitleNamed">Add your %1$s by its address</string>
     <string name="devicesAppCannot">Its app cannot update to Infinitary %1$s by itself.</string>
@@ -3652,6 +3655,8 @@
     <string name="phoneCardsChosen">Chosen</string>
     <string name="phoneCardsDoThisOn">Do this on %1$s.</string>
     <string name="phoneCardsKindEnded">Ended</string>
+    <string name="phoneCardsOnlyOn">Only on %1$s</string>
+    <string name="phoneCardsOnlyOnAComputer">Only on a computer</string>
     <string name="phoneCardsPagerPast">Past card</string>
     <string name="phoneCardsPagerPosition">%1$s of %2$s</string>
     <string name="phoneCardsPhotoNotAdded">Could not add this photo. Choose another.</string>
@@ -5156,6 +5161,7 @@
     <string name="secretsBringNote">Infinitary runs the command or reads the file itself and keeps only what you tick. No value is shown here.</string>
     <string name="secretsBringPicks">Tick each secret to bring</string>
     <string name="secretsBringReplaces">Already in Secrets, version %1$s. Tick to replace it.</string>
+    <string name="secretsComputerCannotAllow">This computer cannot approve Secrets uses. Allow this use on %1$s.</string>
     <string name="secretsDeny">Not now</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s needs Windows Hello before it can approve. On %1$s, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.</string>
     <string name="secretsEnrollConfirmHere">The system will ask you to confirm.</string>
@@ -5163,9 +5169,11 @@
     <string name="secretsEnrollConfirmReason">let %1$s approve Secrets uses on %2$s</string>
     <string name="secretsEnrollHomeReason">Let %1$s approve Secrets uses.</string>
     <string name="secretsHistoryExportTitle">Export Secrets history</string>
+    <string name="secretsHomeAloneAllow">Only %1$s can make this kind of allowance.</string>
     <string name="secretsKeyOpenTitle">Choose its separate recovery key</string>
     <string name="secretsKeySaveMessage">Keep this key separately from the archive. Anyone with both can read the saved secrets. There is no key reset.</string>
     <string name="secretsKeySaveTitle">Save the separate recovery key</string>
+    <string name="secretsMacCannotAllow">This Mac cannot allow this. Allow it on %1$s, or set this Mac up in Settings, Devices.</string>
     <string name="secretsMacConfirmBring">give kept keys to a program once to bring secrets on %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">allow %1$s Secrets use once on %2$s</item>
@@ -5182,10 +5190,10 @@
     <string name="secretsMoveWaitingBody">Your Secrets came with your first mate, sealed so only this computer can open them. Its keychain was locked or busy, so they are not open yet. Unlock it on this computer, then press Try again.</string>
     <string name="secretsMoveWaitingRetry">Try again</string>
     <string name="secretsMoveWaitingTitle">Your Secrets wait for this computer\'s keychain</string>
+    <string name="secretsPcCannotAllow">This PC cannot allow this. Allow it on %1$s, or set this PC up in Settings, Devices.</string>
     <string name="secretsPcCode">This PC shows the code %1$s.</string>
     <string name="secretsPcNoHello">This PC cannot approve Secrets uses until Windows Hello is set up on it. Set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options, or allow this use on %1$s.</string>
     <string name="secretsPcNotConfirmed">Nothing was allowed. Windows Hello did not confirm you.</string>
-    <string name="secretsPcNotSetUp">This PC does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on %1$s.</string>
     <string name="secretsPcSaveOnHome">Save a decision on %1$s. This PC can allow only this time.</string>
     <string name="secretsPcSaveOnHomeTask">Save a decision on %1$s. This PC can allow only this time or for this task.</string>
     <string name="secretsRowsAllow">Allow</string>
@@ -8691,6 +8699,7 @@
     <string name="viewControlOnAgain">This computer can control your first mate on %1$s again.</string>
     <string name="viewDevicesAddAbilitiesUpdateThere">Update Infinitary on %1$s before choosing what a computer can do as you add it.</string>
     <string name="viewFromHomeOnly">This is in Settings on %1$s only. Choose it on this card there.</string>
+    <string name="viewFromHomeOnlyOn">This is in Settings on %1$s only. Choose it on this card there.</string>
     <string name="viewFromHomeOnlyThere">This is in Settings on your first mate\'s computer only. Choose it on this card there.</string>
     <string name="viewGoogleUpdateThere">Update Infinitary on %1$s to sign in to Google from here.</string>
     <string name="viewHomeUpdateAskedFrom">%1$s asked for this update.</string>
@@ -8721,6 +8730,7 @@
     <string name="viewHomeUpdateWaitingFor">Waiting for %1$s to finish what is running.</string>
     <string name="viewLineControlOff">cannot be controlled from here</string>
     <string name="viewModelCheckUpdateThere">Update Infinitary on %1$s before checking for new models here.</string>
+    <string name="viewOnlyOn">Only on %1$s</string>
     <string name="viewOwnListOutOfReach">%1$s is out of reach. Try again once it is back.</string>
     <string name="viewOwnUpdatePastHome">This computer follows the first mate\'s computer, which runs %1$s. Update that computer first.</string>
     <string name="viewPillControlOff">This computer takes work for your first mate on %1$s. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$s.</string>

@@ -10,6 +10,7 @@ import { SECRETS_AREAS } from "@shared/secrets";
 import { describe, expect, it, vi } from "vitest";
 import { fakeClockEachTest, setup, tick } from "../../../tests/helpers/firstmateHarness";
 import { asAView } from "../askedFromAView";
+import { CaptainPlaces } from "../devices/captainPlaces";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -46,7 +47,7 @@ describe("FirstmateAgent", () => {
       .snapshot()
       .find((card) => card.title === "Connect your MacBook Air") as Card;
     expect(connect.body).toBe(
-      "<p>Your first mate stays on this computer. Your MacBook Air will show it and can run work for it.</p>\n<p>Make a link here, then paste it into Infinitary on your MacBook Air.</p>\n<p>It works once, for ten minutes. Only your click can make it, so I never see it.</p>",
+      "<p>Your first mate stays on this computer. Your MacBook Air will show it and can run work for it.</p>\n<p>Make a link on this computer, then paste it into Infinitary on your MacBook Air.</p>\n<p>It works once, for ten minutes. Only your click can make it, so I never see it.</p>",
     );
     expect(connect.actions.find((action) => action.default)).toMatchObject({
       label: "Make a link",
@@ -71,6 +72,48 @@ describe("FirstmateAgent", () => {
     expect(supervisor.cardActions.act(connect.id, open?.id ?? "")).toEqual({
       effect: { kind: "open", target: "devices", make: "link" },
     });
+    session.emitTurnEnd("Offered.");
+    session.resolveNextPrompt();
+    await tick();
+  });
+
+  // The stated need: a phone or another computer showing a Settings-button card can tell which computer the button
+  // works on, and the first mate is told so too (a captain pressed such a button on an iPhone and reported it broken).
+  it("names the first mate's computer on a Settings-button card and in the first mate's answer", async () => {
+    const places = new CaptainPlaces({
+      devices: () => [],
+      homeName: () => "harbour-linux",
+      now: () => Date.now(),
+    });
+    const { agent, session, specs, supervisor } = setup({ captainPlaces: places });
+    agent.bindAppDispatch(async (channel) =>
+      channel === "inf:policy:get" ? (UNMANAGED as never) : ([] as never),
+    );
+    await agent.converse("connect my MacBook Air, then open my use history in Secrets");
+    const tool = specs[0]?.tools.find((entry) => entry.name === "app_change");
+    const change = (action: string, value: unknown) =>
+      tool?.run({ action, value, evidence: "the captain asked" });
+    const shown = (title: string) =>
+      supervisor.cards.snapshot().find((card) => card.title === title) as Card;
+
+    const invited = await change("device-invite", { name: "MacBook Air" });
+    const connect = shown("Connect your MacBook Air");
+    expect(connect.body).toContain("Make a link on harbour-linux, then paste it");
+    expect(connect.body).not.toContain("this computer");
+    expect(invited?.text).toBe(
+      `Settings button offered on ${connect.id}. It works only in Infinitary's window on a computer, not on a phone; the first mate's computer is harbour-linux.`,
+    );
+
+    const area = SECRETS_AREAS[2];
+    const opened = await change("secrets-page", { page: area.value });
+    const card = shown(`Open ${area.label} in Secrets`);
+    expect(opened?.text).toBe(
+      `Settings button offered on ${card.id}. It works in Infinitary's window on harbour-linux, or in another computer's window that shows Secrets, not on a phone.`,
+    );
+    const open = card.actions.find((action) => action.default);
+    expect(() =>
+      asAView(() => supervisor.cardActions.act(card.id, open?.id ?? ""), { view: "air" }),
+    ).toThrow(m.viewFromHomeOnlyOn({ computer: "harbour-linux" }));
     session.emitTurnEnd("Offered.");
     session.resolveNextPrompt();
     await tick();
@@ -164,7 +207,7 @@ describe("FirstmateAgent", () => {
     );
     const command = card("Add your Mac mini by a command");
     expect(command.body).toBe(
-      "<p>Make the command here, then run it once in Terminal on your Mac mini.</p>\n<p>It works once, for ten minutes, or thirty when it downloads Infinitary there. Only your click can make it, so I never see it.</p>",
+      "<p>Make the command on this computer, then run it once in Terminal on your Mac mini.</p>\n<p>It works once, for ten minutes, or thirty when it downloads Infinitary there. Only your click can make it, so I never see it.</p>",
     );
     expect(command.actions.find((action) => action.default)).toMatchObject({
       label: "Make the command",
@@ -174,7 +217,7 @@ describe("FirstmateAgent", () => {
     expect((await change("device-invite", { how: "another-user" })).text).toMatch(/offered on/);
     const user = card("Run work as another user on this computer");
     expect(user.body).toBe(
-      "<p>Its work then runs as that user, with sign-ins of its own, and cannot control your first mate.</p>\n<p>That user, like every user on this computer, can read files in your home folder, outside private folders such as Desktop and Documents.</p>\n<p>Make the user in System Settings first. Then make the command here, and run it once as that user.</p>",
+      "<p>Its work then runs as that user, with sign-ins of its own, and cannot control your first mate.</p>\n<p>That user, like every user on this computer, can read files in your home folder, outside private folders such as Desktop and Documents.</p>\n<p>Make the user in System Settings first. Then make the command on this computer, and run it once as that user.</p>",
     );
     expect(user.actions.find((action) => action.default)).toMatchObject({
       label: "Make the command",
@@ -367,7 +410,7 @@ describe("FirstmateAgent", () => {
     expect((await change("device-update", { deviceId: "builder-1" })).text).toMatch(/offered on/);
     const byCommand = card("Update Infinitary on Running as Builder");
     expect(byCommand.body).toBe(
-      "<p>Its version of Infinitary is too old to update from here, so it needs a new command.</p>\n<p>Make the command here, then run it once in Terminal as Builder.</p>",
+      "<p>Its version of Infinitary is too old to update from this computer, so it needs a new command.</p>\n<p>Make the command on this computer, then run it once in Terminal as Builder.</p>",
     );
     expect(byCommand.actions.find((action) => action.default)).toMatchObject({
       label: "Make the command",
@@ -404,14 +447,18 @@ describe("FirstmateAgent", () => {
     const form = card(m.devicesAddressFormTitleNamed({ device: "Mac mini" }));
     // The card keeps its words' facts, so a view in another language words it there.
     expect(wordSaidMarks(form.body ?? "")).toContain(
-      `>${m.devicesAddressFormSetUp()}</p>\n<p data-inf-said=`,
+      `>${m.devicesAddressFormSetUpOver({ computer: here })}</p>\n<p data-inf-said=`,
     );
-    expect(wordSaidMarks(form.body ?? "")).toContain(`>${m.devicesAddressFormOpen()}</p>`);
+    expect(wordSaidMarks(form.body ?? "")).toContain(
+      `>${m.devicesAddressFormOpenOnComputer({ computer: here })}</p>`,
+    );
     expect(wordedCardText(form.title, form.body)).toBe(
       m.devicesAddressFormTitleNamed({ device: "Mac mini" }),
     );
     inLanguage("fr", () => {
-      expect(wordSaidMarks(form.body ?? "")).toContain(`>${m.devicesAddressFormOpen()}</p>`);
+      expect(wordSaidMarks(form.body ?? "")).toContain(
+        `>${m.devicesAddressFormOpenOnComputer({ computer: m.placeThisComputer() })}</p>`,
+      );
       expect(wordedCardText(form.title, form.body)).toBe(
         m.devicesAddressFormTitleNamed({ device: "Mac mini" }),
       );

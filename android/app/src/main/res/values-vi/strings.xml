@@ -1746,6 +1746,7 @@
     <string name="devicesAddControlOnlyTitle">Thêm máy tính chỉ để điều khiển thuyền phó của bạn</string>
     <string name="devicesAddControlOnlyTitleNamed">Thêm %1$s của bạn chỉ để điều khiển thuyền phó</string>
     <string name="devicesAddOnlyOpen">Mở biểu mẫu tại đây với chỉ công tắc đó được bật, sau đó thêm máy bằng địa chỉ, liên kết hoặc lệnh.</string>
+    <string name="devicesAddOnlyOpenOnComputer">Mở biểu mẫu trong Infinitary trên một máy tính, với chỉ công tắc đó được bật, sau đó thêm máy bằng địa chỉ, liên kết hoặc lệnh.</string>
     <string name="devicesAddWorkOnlyResult">Thuyền phó của bạn vẫn ở trên %1$s. Máy tính kia chỉ chạy các dự án bạn giao cho nó và không thể điều khiển thuyền phó của bạn.</string>
     <string name="devicesAddWorkOnlyTitle">Thêm máy tính chỉ để nhận công việc</string>
     <string name="devicesAddWorkOnlyTitleNamed">Thêm %1$s của bạn chỉ để nhận công việc</string>
@@ -1759,7 +1760,9 @@
     <string name="devicesAddressFormNotNow">Để sau</string>
     <string name="devicesAddressFormOpen">Mở biểu mẫu tại đây, sau đó nhập địa chỉ hoặc chọn máy từ các máy tính trên mạng này.</string>
     <string name="devicesAddressFormOpenButton">Mở biểu mẫu</string>
+    <string name="devicesAddressFormOpenOnComputer">Mở biểu mẫu trong Infinitary trên một máy tính, sau đó nhập địa chỉ hoặc chọn máy từ các máy tính trên mạng của %1$s.</string>
     <string name="devicesAddressFormSetUp">Tôi thiết lập máy đó từ máy tính này qua SSH, bằng khóa SSH của chính bạn, và giữ cho máy đó luôn cập nhật.</string>
+    <string name="devicesAddressFormSetUpOver">Tôi thiết lập máy đó từ %1$s qua SSH, bằng khóa SSH của chính bạn, và giữ cho máy đó luôn cập nhật.</string>
     <string name="devicesAddressFormTitle">Thêm máy tính theo địa chỉ</string>
     <string name="devicesAddressFormTitleNamed">Thêm %1$s của bạn theo địa chỉ</string>
     <string name="devicesAppCannot">Ứng dụng trên máy đó không thể tự cập nhật lên Infinitary %1$s.</string>
@@ -3530,6 +3533,8 @@
     <string name="phoneCardsChosen">Đã chọn</string>
     <string name="phoneCardsDoThisOn">Thực hiện việc này trên %1$s.</string>
     <string name="phoneCardsKindEnded">Đã kết thúc</string>
+    <string name="phoneCardsOnlyOn">Chỉ trên %1$s</string>
+    <string name="phoneCardsOnlyOnAComputer">Chỉ trên máy tính</string>
     <string name="phoneCardsPagerPast">Thẻ trước đây</string>
     <string name="phoneCardsPagerPosition">%1$s / %2$s</string>
     <string name="phoneCardsPhotoNotAdded">Không thể thêm ảnh này. Hãy chọn ảnh khác.</string>
@@ -4968,6 +4973,7 @@
     <string name="secretsBringNote">Infinitary tự chạy lệnh hoặc đọc tệp và chỉ lưu giữ những mục bạn đánh dấu. Không có giá trị nào được hiển thị ở đây.</string>
     <string name="secretsBringPicks">Đánh dấu từng bí mật muốn lấy</string>
     <string name="secretsBringReplaces">Đã có trong Bí mật, phiên bản %1$s. Đánh dấu để thay thế.</string>
+    <string name="secretsComputerCannotAllow">Máy tính này không thể duyệt việc dùng bí mật. Hãy cho phép lần dùng này trên %1$s.</string>
     <string name="secretsDeny">Để sau</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s cần Windows Hello thì mới duyệt được. Trên %1$s, hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.</string>
     <string name="secretsEnrollConfirmHere">Hệ thống sẽ yêu cầu bạn xác nhận.</string>
@@ -4975,9 +4981,11 @@
     <string name="secretsEnrollConfirmReason">cho %1$s duyệt các lần dùng Bí mật trên %2$s</string>
     <string name="secretsEnrollHomeReason">Cho phép %1$s duyệt việc dùng bí mật.</string>
     <string name="secretsHistoryExportTitle">Xuất lịch sử Bí mật</string>
+    <string name="secretsHomeAloneAllow">Chỉ %1$s mới cấp được kiểu cho phép này.</string>
     <string name="secretsKeyOpenTitle">Chọn khóa khôi phục riêng của tệp lưu trữ</string>
     <string name="secretsKeySaveMessage">Giữ khóa này tách biệt với tệp lưu trữ. Bất kỳ ai có cả hai đều có thể đọc các bí mật đã lưu. Khóa này không thể đặt lại.</string>
     <string name="secretsKeySaveTitle">Lưu khóa khôi phục riêng</string>
+    <string name="secretsMacCannotAllow">Máy Mac này không thể cho phép việc này. Hãy cho phép trên %1$s, hoặc thiết lập máy Mac này trong Cài đặt, Thiết bị.</string>
     <string name="secretsMacConfirmBring">cấp các khóa đã lưu cho một chương trình một lần để lấy bí mật trên %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="other">cho phép %1$s lần dùng Bí mật một lần trên %2$s</item>
@@ -4992,10 +5000,10 @@
     <string name="secretsMoveWaitingBody">Bí mật của bạn đã chuyển sang cùng thuyền phó, được niêm phong để chỉ máy tính này mới mở được. Chuỗi khóa của máy đang bị khóa hoặc bận nên chúng chưa được mở. Hãy mở khóa trên máy tính này rồi nhấn Thử lại.</string>
     <string name="secretsMoveWaitingRetry">Thử lại</string>
     <string name="secretsMoveWaitingTitle">Bí mật của bạn đang chờ chuỗi khóa của máy tính này</string>
+    <string name="secretsPcCannotAllow">Máy tính này không thể cho phép việc này. Hãy cho phép trên %1$s, hoặc thiết lập máy tính này trong Cài đặt, Thiết bị.</string>
     <string name="secretsPcCode">Máy tính này hiện mã %1$s.</string>
     <string name="secretsPcNoHello">Máy tính này chưa thể duyệt việc dùng bí mật cho đến khi Windows Hello được thiết lập trên nó. Hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập, hoặc cho phép lần dùng này trên %1$s.</string>
     <string name="secretsPcNotConfirmed">Không có gì được cho phép. Windows Hello không xác nhận được bạn.</string>
-    <string name="secretsPcNotSetUp">Máy tính này không duyệt việc dùng bí mật. Để thiết lập, hãy bật Duyệt việc dùng bí mật ở hàng của nó trong Cài đặt, Thiết bị, rồi xác nhận trên %1$s.</string>
     <string name="secretsPcSaveOnHome">Hãy lưu quyết định trên %1$s. Máy tính này chỉ có thể cho phép lần này.</string>
     <string name="secretsPcSaveOnHomeTask">Hãy lưu quyết định trên %1$s. Máy tính này chỉ có thể cho phép lần này hoặc trong tác vụ này.</string>
     <string name="secretsRowsAllow">Cho phép</string>
@@ -8420,6 +8428,7 @@
     <string name="viewControlOnAgain">Máy tính này lại có thể điều khiển thuyền phó của bạn trên %1$s.</string>
     <string name="viewDevicesAddAbilitiesUpdateThere">Cập nhật Infinitary trên %1$s trước khi chọn những gì một máy tính làm được khi bạn thêm nó.</string>
     <string name="viewFromHomeOnly">Mục này chỉ có trong Cài đặt trên %1$s. Hãy chọn trên thẻ này ở máy đó.</string>
+    <string name="viewFromHomeOnlyOn">Mục này chỉ có trong Cài đặt trên %1$s. Hãy chọn trên thẻ này ở máy đó.</string>
     <string name="viewFromHomeOnlyThere">Mục này chỉ có trong Cài đặt trên máy tính của thuyền phó. Hãy chọn trên thẻ này ở máy đó.</string>
     <string name="viewGoogleUpdateThere">Cập nhật Infinitary trên %1$s để đăng nhập Google từ đây.</string>
     <string name="viewHomeUpdateAskedFrom">%1$s đã yêu cầu bản cập nhật này.</string>
@@ -8450,6 +8459,7 @@
     <string name="viewHomeUpdateWaitingFor">Đang chờ %1$s hoàn tất phần đang chạy.</string>
     <string name="viewLineControlOff">không điều khiển được từ đây</string>
     <string name="viewModelCheckUpdateThere">Cập nhật Infinitary trên %1$s trước khi kiểm tra mô hình mới ở đây.</string>
+    <string name="viewOnlyOn">Chỉ trên %1$s</string>
     <string name="viewOwnListOutOfReach">%1$s đang ngoài tầm với. Hãy thử lại khi máy trở lại.</string>
     <string name="viewOwnUpdatePastHome">Máy tính này theo máy tính của thuyền phó, máy đó đang chạy %1$s. Hãy cập nhật máy tính đó trước.</string>
     <string name="viewPillControlOff">Máy tính này nhận công việc cho thuyền phó của bạn trên %1$s. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên %1$s.</string>

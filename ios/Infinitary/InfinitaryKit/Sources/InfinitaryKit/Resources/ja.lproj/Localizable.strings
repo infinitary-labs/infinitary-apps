@@ -1527,6 +1527,7 @@
 "devicesAddControlOnlyTitle" = "一等航海士の操作だけを行うコンピューターを追加";
 "devicesAddControlOnlyTitleNamed" = "%1$@ を一等航海士の操作専用として追加";
 "devicesAddOnlyOpen" = "そのスイッチだけをオンにしたフォームをここで開き、アドレス、リンク、コマンドのいずれかで追加してください。";
+"devicesAddOnlyOpenOnComputer" = "コンピューターの Infinitary で、そのスイッチだけをオンにしたフォームを開き、アドレス、リンク、コマンドのいずれかで追加してください。";
 "devicesAddWorkOnlyResult" = "一等航海士は%1$@に残ります。そのコンピューターは渡したプロジェクトだけを実行し、一等航海士は操作できません。";
 "devicesAddWorkOnlyTitle" = "作業を引き受けるだけのコンピューターを追加";
 "devicesAddWorkOnlyTitleNamed" = "%1$@ を作業の引き受け専用として追加";
@@ -1540,7 +1541,9 @@
 "devicesAddressFormNotNow" = "今はしない";
 "devicesAddressFormOpen" = "ここでフォームを開き、アドレスを入力するか、このネットワーク上のコンピューターから選んでください。";
 "devicesAddressFormOpenButton" = "フォームを開く";
+"devicesAddressFormOpenOnComputer" = "コンピューターの Infinitary でフォームを開き、アドレスを入力するか、%1$@のネットワーク上のコンピューターから選んでください。";
 "devicesAddressFormSetUp" = "このコンピューターから SSH で、あなた自身の SSH キーを使って設定し、最新に保ちます。";
+"devicesAddressFormSetUpOver" = "%1$@から SSH で、あなた自身の SSH キーを使って設定し、最新に保ちます。";
 "devicesAddressFormTitle" = "コンピューターをアドレスで追加";
 "devicesAddressFormTitleNamed" = "%1$@ をアドレスで追加";
 "devicesAppCannot" = "そのアプリは Infinitary %1$@ へ自動でアップデートできません。";
@@ -3161,6 +3164,8 @@
 "phoneCardsChosen" = "選択済み";
 "phoneCardsDoThisOn" = "%1$@ で操作してください。";
 "phoneCardsKindEnded" = "終了";
+"phoneCardsOnlyOn" = "%1$@ でのみ";
+"phoneCardsOnlyOnAComputer" = "コンピューターでのみ";
 "phoneCardsPagerPast" = "過去のカード";
 "phoneCardsPagerPosition" = "%1$@/%2$@";
 "phoneCardsPhotoNotAdded" = "この写真を追加できませんでした。別の写真を選んでください。";
@@ -4401,6 +4406,7 @@
 "secretsBringNote" = "Infinitary が自分でコマンドを実行するかファイルを読み、チェックしたものだけを保管します。ここに値は表示されません。";
 "secretsBringPicks" = "取り込むシークレットにチェックを入れてください";
 "secretsBringReplaces" = "すでにシークレットにあります（バージョン %1$@）。置き換えるにはチェックを入れてください。";
+"secretsComputerCannotAllow" = "このコンピュータはシークレットの使用を承認できません。%1$@でこの使用を許可してください。";
 "secretsDeny" = "今はしない";
 "secretsDevicesNeedsWindowsHello" = "%1$@で承認するには Windows Hello が必要です。%1$@の Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。";
 "secretsEnrollConfirmHere" = "システムが確認を求めます。";
@@ -4408,9 +4414,11 @@
 "secretsEnrollConfirmReason" = "%2$@ のシークレットの使用を %1$@ で承認できるようにする";
 "secretsEnrollHomeReason" = "%1$@ がシークレットの使用を承認できるようにします。";
 "secretsHistoryExportTitle" = "シークレットの履歴を書き出す";
+"secretsHomeAloneAllow" = "この種類の許可は%1$@でのみ行えます。";
 "secretsKeyOpenTitle" = "対応する別の復元キーを選択";
 "secretsKeySaveMessage" = "このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。";
 "secretsKeySaveTitle" = "アーカイブとは別の復元キーを保存";
+"secretsMacCannotAllow" = "この Mac では許可できません。%1$@で許可するか、設定、デバイスでこの Mac を設定してください。";
 "secretsMacConfirmBring" = "%1$@ でシークレットを取り込むため、保管中のキーをプログラムに一度だけ渡す";
 "secretsMacHomeCannotConfirm" = "%2$@ ではご本人の確認ができません。%1$@ でこの使用を許可してください。";
 "secretsMacSaveOnHomeTask" = "%1$@で決定を保存してください。このコンピューターで許可できるのは今回のみか、このタスクでの許可です。";
@@ -4419,10 +4427,10 @@
 "secretsMoveWaitingBody" = "シークレットは、このコンピューターだけが開けるように封をして一等航海士と一緒に届きました。キーチェーンがロック中か使用中だったため、まだ開いていません。このコンピューターでロックを解除してから「もう一度試す」を押してください。";
 "secretsMoveWaitingRetry" = "もう一度試す";
 "secretsMoveWaitingTitle" = "シークレットはこのコンピューターのキーチェーンを待っています";
+"secretsPcCannotAllow" = "この PC では許可できません。%1$@で許可するか、設定、デバイスでこの PC を設定してください。";
 "secretsPcCode" = "この PC にはコード %1$@ が表示されています。";
 "secretsPcNoHello" = "この PC で Windows Hello を設定するまで、シークレットの使用は承認できません。Windows の設定、アカウント、サインイン オプションで PIN、指紋、または顔認証を設定するか、%1$@でこの使用を許可してください。";
 "secretsPcNotConfirmed" = "何も許可されませんでした。Windows Hello でご本人を確認できませんでした。";
-"secretsPcNotSetUp" = "この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、%1$@で確認してください。";
 "secretsPcSaveOnHome" = "%1$@で決定を保存してください。この PC で許可できるのは今回のみです。";
 "secretsPcSaveOnHomeTask" = "%1$@で決定を保存してください。この PC で許可できるのは今回のみか、このタスクでの許可です。";
 "secretsRowsAllow" = "許可";
@@ -7604,6 +7612,7 @@
 "viewControlOnAgain" = "このコンピューターから %1$@ の一等航海士をまた操作できます。";
 "viewDevicesAddAbilitiesUpdateThere" = "コンピューターを追加するときにできることを選ぶには、%1$@ の Infinitary をアップデートしてください。";
 "viewFromHomeOnly" = "これは %1$@ の設定にしかありません。そちらでこのカードから選んでください。";
+"viewFromHomeOnlyOn" = "これは %1$@ の設定にしかありません。そちらでこのカードから選んでください。";
 "viewFromHomeOnlyThere" = "これは一等航海士のコンピューターの設定にしかありません。そちらでこのカードから選んでください。";
 "viewGoogleUpdateThere" = "ここから Google にサインインするには、%1$@ の Infinitary をアップデートしてください。";
 "viewHomeUpdateAskedFrom" = "%1$@ がこのアップデートを依頼しました。";
@@ -7634,6 +7643,7 @@
 "viewHomeUpdateWaitingFor" = "%1$@ が実行中の処理を終えるのを待っています。";
 "viewLineControlOff" = "ここからは操作できません";
 "viewModelCheckUpdateThere" = "ここで新しいモデルを確認するには、%1$@ の Infinitary をアップデートしてください。";
+"viewOnlyOn" = "%1$@ でのみ";
 "viewOwnListOutOfReach" = "%1$@ と連絡がつきません。連絡がついたら、もう一度お試しください。";
 "viewOwnUpdatePastHome" = "このコンピューターは一等航海士のコンピューターに追従しており、そちらは %1$@ を実行しています。先にそちらのコンピューターをアップデートしてください。";
 "viewPillControlOff" = "このコンピューターは %1$@ の一等航海士のために作業を引き受けています。操作はできません。ここから操作するには、%1$@ の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。";

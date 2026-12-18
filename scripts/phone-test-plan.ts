@@ -107,7 +107,7 @@ export const PHONE_PARTS = [
   // INF-9315 part files-place-phone: a task record's Files tab, what its cards hold gathered newest card first.
   { name: "task-files", test: "testTaskFiles", photos: false, devices: ["ipad"], why: "the iPad presents the system viewer and the full-screen picture viewer in layouts of their own" },
   { name: "cards-form", test: "testCardForm", photos: false },
-  { name: "cards-media", test: "testCardMediaAndBody", photos: false },
+  { name: "cards-media", test: "testCardMediaAndBody", photos: false, keys: true },
   // INF-1183: joining a home by its address, against the Mac's own sshd beside the test home.
   { name: "address", test: "testJoinByAddress", photos: false, devices: ["ipad"], why: "the iPad's number keyboard opens as a pop-up panel that takes the next field's tap" },
   // INF-2095: the pager pick journey launches fresh, so it needs a simulator no other journey joined first.

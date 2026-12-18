@@ -1,4 +1,7 @@
+import { existsSync, realpathSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Card } from "../../src/shared/cards";
 import * as m from "../../src/shared/i18n/messages.generated";
 import {
   SECRET_COPY_WORDS,
@@ -6,13 +9,17 @@ import {
   SECRETS_WORDS,
   type SecretsView,
 } from "../../src/shared/secrets";
+import { scratchDir } from "../helpers/scratchDirs";
+import { countCardActs, pressAwayEveryWay } from "./awayPresses";
 import { handoverCard, offeredCard } from "./handoverCards";
 import { askFirstmate } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
+import { heroShot } from "./pictures";
 import { feedLine } from "./rails";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 import { settingsSection } from "./settings";
+import { showCard, shownCard, shownEntry } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
 
 /**
@@ -24,7 +31,9 @@ import { focusOn, pressKey } from "./windowKeys";
  * feed line naming that computer. Copy value stays off there with a
  * line naming the first mate's computer, and a copy sent anyway is refused and
  * writes no clipboard. The first mate's card for a secret's row opens it in the
- * window it was pressed in.
+ * window it was pressed in. A secret use's card there draws the allow choices
+ * the window cannot make off under a tag naming where they are made, so that
+ * reads before any press; a press decides nothing.
  * Data: the first mate on `launchSecrets`' disposable custody, one invented
  * secret it keeps, and a second app joined to it as a window, both on this
  * computer with their own data.
@@ -195,6 +204,83 @@ test("Secrets opens in a window on another computer: add, forget and the row car
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
       await expect(rowOf(ADDED).locator(":scope > details")).toHaveAttribute("open", "");
       await expect(pro.page.locator("[data-settings-column]")).toHaveCount(0);
+    });
+
+    await test.step("a secret use's card draws the window's allow choices off under a tag, and a press decides nothing", async () => {
+      await page.keyboard.press("Escape");
+      await expect(page.locator("[data-settings-column]")).toHaveCount(0);
+      const cwd = realpathSync(scratchDir("secrets-window-use-"));
+      const ran = join(cwd, "ran");
+      writeFileSync(join(cwd, "upload.sh"), `test -n "$KEY" && echo ran >> "${ran}"\n`);
+      const request = await pro.app.evaluate(
+        (_electron, { label, cwd }) =>
+          (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+            const view = await services.secrets.put({
+              label,
+              value: "invented-upload-value",
+              expectedVersion: 0,
+              expectedRevision: null,
+              environment: "",
+            });
+            const ref = view.entries.find((entry) => entry.label === label)?.ref ?? "";
+            const task = { id: "window-use", title: "Upload the nightly build" };
+            services.tasks.create({ ...task, prompt: task.title, repoId: null });
+            const receipt = await services.secrets.commandFor({ task: task.id }).inject({
+              id: "upload",
+              reason: task.title,
+              cwd,
+              argv: ["/bin/sh", "upload.sh"],
+              env: { KEY: ref },
+            });
+            return receipt.request;
+          }),
+        { label: "Nightly upload key", cwd },
+      );
+      const useCard = async () =>
+        ((await pro.page.evaluate(() => window.infinitary.cards.list())) as Card[]).find(
+          (card) =>
+            card.status === "ready" &&
+            card.actions.some((action) => action.label === SECRETS_WORDS.once),
+        );
+      await expect.poll(useCard).toBeTruthy();
+      const title = (await useCard())?.title ?? "";
+      await showCard(page, title);
+      const card = shownCard(page, title);
+      const once = card.getByRole("button", { name: SECRETS_WORDS.once, exact: true });
+      await expect(card.locator("[data-elsewhere-tag]")).toHaveText(
+        m.viewOnlyOn({ places: "MacBook Pro" }),
+      );
+      await expect(once).toHaveAttribute("aria-disabled", "true");
+      await heroShot(air?.app as LaunchedApp["app"], page, {
+        region: shownEntry(page),
+        name: "name-answering-devices",
+        dir: test.info().outputPath("hero"),
+      });
+      const sent = await countCardActs(air?.app as LaunchedApp["app"]);
+      await pressKey(once, "Enter");
+      await expect(page.locator("[data-icon-label]")).toContainText("MacBook Pro");
+      await pressAwayEveryWay(
+        air?.app as LaunchedApp["app"],
+        card.locator("[data-elsewhere-tag]"),
+        once,
+      );
+      expect(await sent()).toBe(0);
+      const state = () =>
+        pro.app.evaluate(
+          (_electron, request) =>
+            (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+              const view = await services.secrets.view();
+              return view.history.find((one) => one.request === request)?.state ?? "waiting";
+            }),
+          request,
+        );
+      expect(await state()).toBe("waiting");
+      expect(existsSync(ran)).toBe(false);
+      await pressKey(card.getByRole("button", { name: SECRETS_WORDS.deny, exact: true }), "Enter");
+      await expect.poll(state).toBe("denied");
+      expect(await sent()).toBe(1);
+      await expect(card).toHaveCount(0);
+      expect(existsSync(ran)).toBe(false);
     });
   } finally {
     await air?.close();

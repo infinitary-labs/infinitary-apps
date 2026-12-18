@@ -34340,6 +34340,25 @@
                         ]
                       }
                     ]
+                  },
+                  "elsewhere": {
+                    "type": "object",
+                    "properties": {
+                      "places": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "why": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "places",
+                      "why"
+                    ]
                   }
                 },
                 "required": [
@@ -36136,6 +36155,25 @@
                           ]
                         }
                       ]
+                    },
+                    "elsewhere": {
+                      "type": "object",
+                      "properties": {
+                        "places": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "places",
+                        "why"
+                      ]
                     }
                   },
                   "required": [
@@ -36973,6 +37011,25 @@
                             "kind"
                           ]
                         }
+                      ]
+                    },
+                    "elsewhere": {
+                      "type": "object",
+                      "properties": {
+                        "places": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "places",
+                        "why"
                       ]
                     }
                   },
@@ -41120,6 +41177,25 @@
                           ]
                         }
                       ]
+                    },
+                    "elsewhere": {
+                      "type": "object",
+                      "properties": {
+                        "places": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "why": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "places",
+                        "why"
+                      ]
                     }
                   },
                   "required": [
@@ -43060,6 +43136,25 @@
                         "kind"
                       ]
                     }
+                  ]
+                },
+                "elsewhere": {
+                  "type": "object",
+                  "properties": {
+                    "places": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "why": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "places",
+                    "why"
                   ]
                 }
               },
@@ -124618,6 +124713,12 @@
               "type": "string"
             }
           },
+          "allowers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "brings": {
             "type": "array",
             "items": {
@@ -124921,6 +125022,12 @@
             }
           },
           "approvers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowers": {
             "type": "array",
             "items": {
               "type": "string"
@@ -166103,6 +166210,25 @@
                           "kind"
                         ]
                       }
+                    ]
+                  },
+                  "elsewhere": {
+                    "type": "object",
+                    "properties": {
+                      "places": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "why": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "places",
+                      "why"
                     ]
                   }
                 },

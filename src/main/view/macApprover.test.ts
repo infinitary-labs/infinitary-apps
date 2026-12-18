@@ -46,7 +46,9 @@ import { MacApprover } from "./macApprover";
 // INF-10078's approved plan, part windows-hello-approver: a Windows PC that
 // controls the first mate approves as a Mac does, with a key Windows Hello
 // holds and signs with only after Windows Hello; a PC without Windows Hello
-// keeps no key and its row on the home says to set Windows Hello up.
+// keeps no key and its row on the home says to set Windows Hello up. The user's
+// ask that a button this device cannot press be clearly unpressable: a window
+// that cannot allow keeps every Allow in its place, marked with where it works.
 const TOKEN = "ya29.invented-mac-approver-token";
 const INPUT = {
   ref: "calendar",
@@ -57,6 +59,13 @@ const INPUT = {
   environment: "Personal",
 } satisfies SecretEntryInput;
 type Raised = Omit<Card, "author" | "priority" | "status" | "createdAt">;
+/** The labels this window can press, and each it marks as made elsewhere with where. */
+const choices = (card: Raised) => ({
+  press: card.actions.filter((action) => !action.elsewhere).map((action) => action.label),
+  away: card.actions.flatMap((action) =>
+    action.elsewhere ? [[action.label, action.elsewhere.places]] : [],
+  ),
+});
 /** The paired Mac's id on the home: what the connection names for its requests. */
 const PAIRED = "studio-mac";
 
@@ -501,13 +510,17 @@ describe("a Mac that approves Secrets uses for another computer", () => {
     await unconfirmed.refresh();
     const use = w.cards.find((one) => one.id === allow.card);
     const [shown] = unconfirmed.shown([use]) as [Raised];
-    expect(shown.actions.map((action) => action.label)).toEqual([SECRETS_WORDS.deny]);
+    const away = [
+      [SECRETS_WORDS.once, ["MacBook Pro"]],
+      [SECRETS_WORDS.short, ["MacBook Pro"]],
+    ];
+    expect(choices(shown)).toEqual({ press: [SECRETS_WORDS.deny], away });
     expect(shown.body).toContain(SECRET_MAC_WORDS.notSetUp("MacBook Pro"));
     expect(await unconfirmed.act(allow.card, allow.action)).toEqual(refused);
     // A window that can keep no key, as on Linux, says where to answer instead of a switch it lacks.
     const unable = w.approver(false);
     const [unableShown] = unable.shown([use]) as [Raised];
-    expect(unableShown.actions.map((action) => action.label)).toEqual([SECRETS_WORDS.deny]);
+    expect(choices(unableShown)).toEqual({ press: [SECRETS_WORDS.deny], away });
     expect(unableShown.body).toContain(SECRET_MAC_WORDS.cannotApprove("MacBook Pro"));
     expect(unableShown.body).not.toContain(SECRET_MAC_WORDS.notSetUp("MacBook Pro"));
     expect(await unable.act(allow.card, allow.action)).toEqual({
@@ -557,7 +570,10 @@ describe("a Mac that approves Secrets uses for another computer", () => {
     for (const window of [linux, otherMac]) {
       await window.refresh();
       const [shown] = window.shown([use]) as [Raised];
-      expect(shown.actions.map((action) => action.label)).toEqual([SECRETS_WORDS.deny]);
+      expect(choices(shown)).toEqual({
+        press: [SECRETS_WORDS.deny],
+        away: [[SECRETS_WORDS.once, ["Studio Mac"]]],
+      });
       expect(shown.body).toContain(named);
       for (const note of notes) expect(shown.body).not.toContain(note);
     }
@@ -575,6 +591,43 @@ describe("a Mac that approves Secrets uses for another computer", () => {
     for (const note of notes) expect(studioShown.body).not.toContain(note);
     expect(await studio.act(allow.card, allow.action)).toEqual({});
     await vi.waitFor(async () => expect(await w.state(receipt.request)).toBe("completed"));
+  });
+
+  // The stated need: a window that cannot allow a use names every device that can, beside its buttons, rather than
+  // promising that a yes there asks for a fingerprint or password.
+  it("names every device that can allow beside a window's buttons, and drops the confirmation promise", async () => {
+    const w = world();
+    await w.settings.put(INPUT);
+    await (await setUp(w, w.approver())).confirm();
+    await w.ask();
+    const use = w.cards.at(-1);
+    expect(use?.body).toContain('class="secret-request-asks"');
+    const linux = w.approver(false);
+    await linux.refresh();
+    const [shown] = linux.shown([use]) as [Raised];
+    expect(choices(shown)).toEqual({
+      press: [SECRETS_WORDS.deny],
+      away: [
+        [SECRETS_WORDS.once, ["MacBook Pro", "Studio Mac"]],
+        [SECRETS_WORDS.short, ["MacBook Pro"]],
+      ],
+    });
+    // Not now is the quiet one, so the allows stand together after it.
+    expect(shown.actions.map((action) => action.variant)).toEqual([
+      "primary",
+      "ghost",
+      "secondary",
+    ]);
+    expect(shown.body).toContain(
+      '<p class="secret-request-window">This computer cannot approve Secrets uses. Allow this use on MacBook Pro or Studio Mac.</p>',
+    );
+    // Allow for 10 minutes answers a press with its own reason: the home alone makes it, whatever a window signs.
+    expect(shown.actions.map((action) => action.elsewhere?.why)).toEqual([
+      "This computer cannot approve Secrets uses. Allow this use on MacBook Pro or Studio Mac.",
+      undefined,
+      "Only MacBook Pro can make this kind of allowance.",
+    ]);
+    expect(shown.body).toContain(".secret-request .secret-request-asks { display:none; }");
   });
 
   it("brings with a kept key on its own confirmation, and a Mac not set up sends nothing", async () => {
@@ -852,7 +905,13 @@ describe("a Windows PC that approves Secrets uses for another computer", () => {
     await w.ask();
     const use = w.cards.at(-1);
     const [shown] = pc.shown([use]) as [Raised];
-    expect(shown.actions.map((action) => action.label)).toEqual([SECRETS_WORDS.deny]);
+    expect(choices(shown)).toEqual({
+      press: [SECRETS_WORDS.deny],
+      away: [
+        [SECRETS_WORDS.once, ["MacBook Pro"]],
+        [SECRETS_WORDS.short, ["MacBook Pro"]],
+      ],
+    });
     expect(shown.body).toContain(SECRET_PC_WORDS.noHello("MacBook Pro"));
     const allow = w.pass(SECRETS_WORDS.once, use);
     expect(await pc.act(allow.card, allow.action)).toEqual({

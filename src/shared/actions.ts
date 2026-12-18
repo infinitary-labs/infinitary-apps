@@ -16,7 +16,7 @@ import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
 import { type DecisionsView, decisionAnswererSchema, decisionModelDone } from "./decisions";
 import { deviceAbilitySchema } from "./deviceAbilities";
 import { abilityFormOffer, addressFormOffer, addressOffer, deviceInviteLine } from "./deviceInvite";
-import { anotherUserHere, COMPUTER, HERE } from "./deviceNames";
+import { anotherUserHere, COMPUTER, HERE, hereAs, hereWords } from "./deviceNames";
 import {
   buildsSourceThere,
   type DeviceView,
@@ -402,6 +402,7 @@ const actionLines = {
     }),
     done: () => "made a ten-minute link to add a device",
     offer: (v, _current, here) => {
+      const home = hereWords(here.home);
       const name = typeof v.name === "string" ? v.name : null;
       if (v.can === "work" || v.can === "control")
         return abilityFormOffer(name, v.can, String(v.how ?? ""));
@@ -412,15 +413,15 @@ const actionLines = {
         if (typeof v.address !== "string") return addressFormOffer(name);
         return addressOffer(v.address);
       }
-      if (v.how === "phone") return phoneOffer(name);
+      if (v.how === "phone") return phoneOffer(name, home);
       if (v.how === "another-user")
         return {
           cardId: "app-device-invite",
-          title: `Run work as another user on ${HERE.this}`,
+          title: `Run work as another user on ${home.this}`,
           paragraphs: [
             "Its work then runs as that user, with sign-ins of its own, and cannot control your first mate.",
-            anotherUserHere(here.platform).thatUserReads,
-            `${anotherUserHere(here.platform).makeUser} Then make the command here, and run it once as that user.`,
+            anotherUserHere(here.platform, home).thatUserReads,
+            `${anotherUserHere(here.platform).makeUser} Then make the command on ${home.this}, and run it once as that user.`,
           ],
           label: "Make the command",
           decline: "Not now",
@@ -431,7 +432,7 @@ const actionLines = {
           cardId: "app-device-invite",
           title: name ? `Add your ${name} by a command` : `Add a ${COMPUTER.one} by a command`,
           paragraphs: [
-            `Make the command here, then run it once in Terminal on ${name ? `your ${name}` : `that ${COMPUTER.one}`}.`,
+            `Make the command on ${home.this}, then run it once in Terminal on ${name ? `your ${name}` : `that ${COMPUTER.one}`}.`,
             "It works once, for ten minutes, or thirty when it downloads Infinitary there. Only your click can make it, so I never see it.",
           ],
           label: "Make the command",
@@ -442,8 +443,8 @@ const actionLines = {
         cardId: "app-device-invite",
         title: name ? `Connect your ${name}` : `Connect a ${COMPUTER.one}`,
         paragraphs: [
-          `Your first mate stays on ${HERE.this}. ${name ? `Your ${name}` : `Your other ${COMPUTER.one}`} will show it and can run work for it.`,
-          `Make a link here, then paste it into Infinitary on ${name ? `your ${name}` : `your other ${COMPUTER.one}`}.`,
+          `Your first mate stays on ${home.this}. ${name ? `Your ${name}` : `Your other ${COMPUTER.one}`} will show it and can run work for it.`,
+          `Make a link on ${home.this}, then paste it into Infinitary on ${name ? `your ${name}` : `your other ${COMPUTER.one}`}.`,
           "It works once, for ten minutes. Only your click can make it, so I never see it.",
         ],
         label: "Make a link",
@@ -571,7 +572,8 @@ const actionLines = {
       ),
     }),
     done: () => "offered to update Infinitary on a computer",
-    offer: (v, c) => {
+    offer: (v, c, here) => {
+      const home = hereWords(here.home);
       const device = (c as DeviceView[]).find((candidate) => candidate.id === v.deviceId);
       if (!device) throw new Error("No device with that id is on the list. Look with app_state.");
       const label = deviceWords.label(device);
@@ -611,13 +613,13 @@ const actionLines = {
           title,
           ...offerParts([
             device.onThisMac
-              ? [remoteLoginWords.updateLocalCopyOffer()]
+              ? [hereAs(remoteLoginWords.updateLocalCopyOffer(), here.home ?? null)]
               : device.system === "linux" && route
                 ? [
-                    `I copy ${HERE.this}'s Infinitary there over Remote Login, with your own SSH key, and start it again.`,
+                    `I copy ${home.this}'s Infinitary there over Remote Login, with your own SSH key, and start it again.`,
                     route,
                   ]
-                : [remoteLoginWords.updateDownloadOffer()],
+                : [hereAs(remoteLoginWords.updateDownloadOffer(), here.home ?? null)],
             [stops],
           ]),
           label: "Update it",
@@ -626,9 +628,9 @@ const actionLines = {
         };
       if (!other) {
         if (device.inReach)
-          throw new Error(`${label} already runs ${HERE.this}'s version of Infinitary.`);
+          throw new Error(`${label} already runs ${home.this}'s version of Infinitary.`);
         throw new Error(
-          `${label} is out of reach, so ${HERE.this} cannot tell its version or update it now. Ask again once it is back.`,
+          `${label} is out of reach, so ${home.this} cannot tell its version or update it now. Ask again once it is back.`,
         );
       }
       const hereAsUser = device.onThisMac === true && device.user !== undefined;
@@ -637,10 +639,10 @@ const actionLines = {
           cardId,
           title,
           paragraphs: [
-            "Its version of Infinitary is too old to update from here, so it needs a new command.",
+            `Its version of Infinitary is too old to update from ${home.this}, so it needs a new command.`,
             hereAsUser
-              ? `Make the command here, then run it once in Terminal as ${userDisplayName(device.user as string)}.`
-              : `Make the command here, then run it once in Terminal on ${label}.`,
+              ? `Make the command on ${home.this}, then run it once in Terminal as ${userDisplayName(device.user as string)}.`
+              : `Make the command on ${home.this}, then run it once in Terminal on ${label}.`,
           ],
           label: "Make the command",
           decline: "Not now",
@@ -652,11 +654,11 @@ const actionLines = {
         ...offerParts([
           [
             hereAsUser
-              ? `I start it again on ${HERE.this}'s own Infinitary.`
+              ? `I start it again on ${home.this}'s own Infinitary.`
               : (route ??
                 (other.downloads
-                  ? remoteLoginWords.updateConnectionDownloadOffer()
-                  : `I send ${HERE.this}'s Infinitary to it over your network, and it starts again.`)),
+                  ? hereAs(remoteLoginWords.updateConnectionDownloadOffer(), here.home ?? null)
+                  : `I send ${home.this}'s Infinitary to it over your network, and it starts again.`)),
           ],
           [stops],
         ]),
@@ -714,7 +716,8 @@ const actionLines = {
       })),
     }),
     done: () => "offered a sign-in on a computer that runs work",
-    offer: (v, c) => {
+    offer: (v, c, here) => {
+      const home = hereWords(here.home);
       const device = (c as DeviceSignIns[]).find((candidate) => candidate.deviceId === v.deviceId);
       if (!device)
         throw new Error("No computer that runs work has that deviceId. Look with app_state.");
@@ -731,7 +734,7 @@ const actionLines = {
           `${place.who} is not connected for work, so no sign-in was offered.${why ? ` ${why}` : ""}`,
         );
       }
-      if (device.unanswered) throw new Error(signInsUnansweredInEnglish(place.who, HERE.this));
+      if (device.unanswered) throw new Error(signInsUnansweredInEnglish(place.who, home.this));
       if (!device.signIns)
         throw new Error(
           `${place.who} has not reported its sign-ins yet, so no sign-in was offered.`,
@@ -740,7 +743,7 @@ const actionLines = {
         cardId: `app-device-sign-in-${cardSlug(device.deviceId)}-${cardSlug(provider.id)}`,
         title: `Sign in to ${provider.name} ${place.where}`,
         paragraphs: [
-          `${place.who} signs in to ${provider.name} with a sign-in of its own. Nothing from ${HERE.this}'s sign-in goes there.`,
+          `${place.who} signs in to ${provider.name} with a sign-in of its own. Nothing from ${home.this}'s sign-in goes there.`,
           `Sign in opens Settings, where it starts under ${place.label}.`,
         ],
         label: "Sign in",
@@ -780,28 +783,31 @@ const actionLines = {
     readValue: (c) => c as Record<string, unknown>,
     // i18n-exempt: activity trail line matching sibling device-* actions
     done: (v) => `turned built-in Tailscale ${v.enabled ? "on" : "off"} for ${HERE.this}`,
-    offer: (v) => ({
-      cardId: "app-device-tailscale",
-      // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
-      title: `Turn ${v.enabled ? "on" : "off"} Tailscale on ${HERE.this}`,
-      paragraphs: v.enabled
-        ? [
-            // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
-            `Turning on Tailscale joins ${HERE.this} directly to your Tailscale network as its own device, so other devices on the same tailnet can reach it.`,
-            // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
-            "Turn on Tailscale opens Devices in Settings and switches it on so you can sign in on Tailscale's page.",
-          ]
-        : [
-            // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
-            `Turning off Tailscale stops ${HERE.this}'s built-in Tailscale device.`,
-            // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
-            "Turn off Tailscale opens Devices in Settings and switches it off.",
-          ],
-      // i18n-exempt: handover card button & decline matching sibling device offers
-      label: v.enabled ? "Turn on Tailscale" : "Turn off Tailscale",
-      decline: "Not now", // i18n-exempt: matches sibling device offers
-      arrival: { tailscale: Boolean(v.enabled) },
-    }),
+    offer: (v, _current, here) => {
+      const home = hereWords(here.home);
+      return {
+        cardId: "app-device-tailscale",
+        // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+        title: `Turn ${v.enabled ? "on" : "off"} Tailscale on ${home.this}`,
+        paragraphs: v.enabled
+          ? [
+              // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+              `Turning on Tailscale joins ${home.this} directly to your Tailscale network as its own device, so other devices on the same tailnet can reach it.`,
+              // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+              "Turn on Tailscale opens Devices in Settings and switches it on so you can sign in on Tailscale's page.",
+            ]
+          : [
+              // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+              `Turning off Tailscale stops ${home.this}'s built-in Tailscale device.`,
+              // i18n-exempt: handover card words matching sibling device-invite/device-sign-in offers
+              "Turn off Tailscale opens Devices in Settings and switches it off.",
+            ],
+        // i18n-exempt: handover card button & decline matching sibling device offers
+        label: v.enabled ? "Turn on Tailscale" : "Turn off Tailscale",
+        decline: "Not now", // i18n-exempt: matches sibling device offers
+        arrival: { tailscale: Boolean(v.enabled) },
+      };
+    },
   },
   font: {
     fields: ["fonts"],

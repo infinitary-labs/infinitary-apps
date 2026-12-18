@@ -457,6 +457,8 @@ class PhoneSecrets(
          */
         fun onComputer(action: JsonElement, card: PhoneCard): Boolean =
             action["effect"]["kind"].text == "host" && action["effect"]["op"].text == "secrets-decision" &&
+                // A use's Not now hands nothing out, so any phone sends it, as one use's own foot does.
+                action["id"].text?.startsWith("deny:") != true &&
                 !(PhoneSecretAsk.of(card) != null && action["declines"].flag) && !PhoneSecretBring.isDecision(action, card)
 
         /** How a press read one row's Allow box. */

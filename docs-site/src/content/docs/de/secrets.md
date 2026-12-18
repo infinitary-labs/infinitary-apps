@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "bc9823f685084f63"
+    "1738485c16b3a252"
   "#move-secrets-from-another-tool":
     "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
@@ -177,6 +177,8 @@ Du kannst eine Nutzung von deinem iPhone oder iPad aus erlauben, während du nic
 4. Wähl auf deinem Computer **Bestätigen und erlauben**, der dich um eine Bestätigung bittet.
 
 Von da an bietet die Karte einer Anfrage auf dem Telefon **Nur dieses Mal** und **Nicht jetzt** an, und **Für diese Aufgabe erlauben**, wenn die Karte es anbietet.
+Ein Computer oder Telefon, das eine Verwendung nicht erlauben kann, sagt das auf der Karte und nennt die Geräte, die es können.
+Auf einem verbundenen Computer sind die Erlauben-Schaltflächen dann ausgegraut, unter einem orangefarbenen Schild, das nennt, wo jede funktioniert.
 Jedes Erlauben fragt nach Face ID, Touch ID oder dem Code des Telefons.
 Eine Entscheidung, die einen Lauf immer oder für 10 Minuten erlaubt, triffst du nur auf deinem Computer.
 Ein Mac, der deinen ersten Offizier von woanders aus steuert, kann Nutzungen ebenfalls freigeben, auf dieselbe Weise eingerichtet in seiner Zeile.

@@ -1671,7 +1671,7 @@ function cardRefusedMutation(
 /**
  * Where the captain was at their latest input, in emit_card's answer
  * (docs/devices.md, "Where the captain is"), so a card that needs them at
- * a named computer can say which one they are using now; nothing with one
+ * a named computer can say which one's window they used; nothing with one
  * computer or before any input.
  */
 export function captainPlaceWords(place: CaptainPlace | undefined, now: number): string {

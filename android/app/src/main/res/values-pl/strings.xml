@@ -1962,6 +1962,7 @@
     <string name="devicesAddControlOnlyTitle">Dodaj komputer, który tylko steruje twoim pierwszym oficerem</string>
     <string name="devicesAddControlOnlyTitleNamed">Dodaj swoje urządzenie %1$s, aby tylko sterowało twoim pierwszym oficerem</string>
     <string name="devicesAddOnlyOpen">Otwórz tutaj formularz z włączonym tylko tym przełącznikiem, a potem dodaj komputer przez jego adres, link lub polecenie.</string>
+    <string name="devicesAddOnlyOpenOnComputer">Otwórz formularz w Infinitary na komputerze, z włączonym tylko tym przełącznikiem, a potem dodaj go przez adres, link lub polecenie.</string>
     <string name="devicesAddWorkOnlyResult">Twój pierwszy oficer zostaje na komputerze %1$s. Tamten komputer uruchamia tylko projekty, które mu przydzielisz, i nie może sterować twoim pierwszym oficerem.</string>
     <string name="devicesAddWorkOnlyTitle">Dodaj komputer, który tylko przyjmuje pracę</string>
     <string name="devicesAddWorkOnlyTitleNamed">Dodaj swoje urządzenie %1$s, aby tylko przyjmowało pracę</string>
@@ -1975,7 +1976,9 @@
     <string name="devicesAddressFormNotNow">Nie teraz</string>
     <string name="devicesAddressFormOpen">Otwórz tutaj formularz, a potem wpisz adres komputera lub wybierz go spośród komputerów w tej sieci.</string>
     <string name="devicesAddressFormOpenButton">Otwórz formularz</string>
+    <string name="devicesAddressFormOpenOnComputer">Otwórz formularz w Infinitary na komputerze, a potem wpisz jego adres albo wybierz go spośród komputerów w sieci %1$s.</string>
     <string name="devicesAddressFormSetUp">Konfiguruję go z tego komputera przez SSH, twoim własnym kluczem SSH, i dbam o jego aktualizacje.</string>
+    <string name="devicesAddressFormSetUpOver">Konfiguruję go z %1$s przez SSH, twoim własnym kluczem SSH, i dbam o jego aktualizacje.</string>
     <string name="devicesAddressFormTitle">Dodaj komputer przez jego adres</string>
     <string name="devicesAddressFormTitleNamed">Dodaj swoje urządzenie %1$s przez jego adres</string>
     <string name="devicesAppCannot">Aplikacja na nim nie może sama zaktualizować się do Infinitary %1$s.</string>
@@ -3896,6 +3899,8 @@
     <string name="phoneCardsChosen">Wybrano</string>
     <string name="phoneCardsDoThisOn">Zrób to na komputerze %1$s.</string>
     <string name="phoneCardsKindEnded">Zakończona</string>
+    <string name="phoneCardsOnlyOn">Tylko na %1$s</string>
+    <string name="phoneCardsOnlyOnAComputer">Tylko na komputerze</string>
     <string name="phoneCardsPagerPast">Wcześniejsza karta</string>
     <string name="phoneCardsPagerPosition">%1$s z %2$s</string>
     <string name="phoneCardsPhotoNotAdded">Nie udało się dodać tego zdjęcia. Wybierz inne.</string>
@@ -5532,6 +5537,7 @@
     <string name="secretsBringNote">Infinitary samo uruchamia polecenie lub odczytuje plik i zachowuje tylko to, co zaznaczysz. Żadna wartość nie jest tu pokazywana.</string>
     <string name="secretsBringPicks">Zaznacz każdy sekret do przeniesienia</string>
     <string name="secretsBringReplaces">Już jest w Sekretach, wersja %1$s. Zaznacz, aby go zastąpić.</string>
+    <string name="secretsComputerCannotAllow">Ten komputer nie zatwierdza użyć sekretów. Zezwól na to użycie na %1$s.</string>
     <string name="secretsDeny">Nie teraz</string>
     <string name="secretsDevicesNeedsWindowsHello">Komputer %1$s wymaga Windows Hello, zanim będzie mógł zatwierdzać. Na komputerze %1$s skonfiguruj PIN, odcisk palca lub twarz w Ustawieniach systemu Windows: Konta, Opcje logowania.</string>
     <string name="secretsEnrollConfirmHere">System poprosi cię o potwierdzenie.</string>
@@ -5539,9 +5545,11 @@
     <string name="secretsEnrollConfirmReason">pozwolić urządzeniu %1$s zatwierdzać użycia Sekretów na komputerze %2$s</string>
     <string name="secretsEnrollHomeReason">Pozwól, aby urządzenie %1$s zatwierdzało użycia sekretów.</string>
     <string name="secretsHistoryExportTitle">Eksportuj historię Sekretów</string>
+    <string name="secretsHomeAloneAllow">Taką zgodę może wyrazić tylko %1$s.</string>
     <string name="secretsKeyOpenTitle">Wybierz jego osobny klucz odzyskiwania</string>
     <string name="secretsKeySaveMessage">Przechowuj ten klucz osobno od archiwum. Każdy, kto ma jedno i drugie, może odczytać zapisane sekrety. Klucza nie da się zresetować.</string>
     <string name="secretsKeySaveTitle">Zapisz osobny klucz odzyskiwania</string>
+    <string name="secretsMacCannotAllow">Ten Mac nie może tego dopuścić. Zezwól na to na %1$s albo skonfiguruj ten Mac w Ustawieniach, Urządzenia.</string>
     <string name="secretsMacConfirmBring">przekazać raz zachowane klucze programowi, aby przenieść sekrety na komputerze %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">zezwolić raz na %1$s użycie sekretów na komputerze %2$s</item>
@@ -5562,10 +5570,10 @@
     <string name="secretsMoveWaitingBody">Twoje Sekrety przyszły razem z twoim pierwszym oficerem, zapieczętowane tak, aby mógł je otworzyć tylko ten komputer. Jego pęk kluczy był zablokowany lub zajęty, więc nie są jeszcze otwarte. Odblokuj go na tym komputerze, a potem naciśnij „Spróbuj ponownie”.</string>
     <string name="secretsMoveWaitingRetry">Spróbuj ponownie</string>
     <string name="secretsMoveWaitingTitle">Twoje Sekrety czekają na pęk kluczy tego komputera</string>
+    <string name="secretsPcCannotAllow">Ten komputer PC nie może tego dopuścić. Zezwól na to na %1$s albo skonfiguruj ten komputer PC w Ustawieniach, Urządzenia.</string>
     <string name="secretsPcCode">Ten komputer pokazuje kod %1$s.</string>
     <string name="secretsPcNoHello">Ten komputer nie może zatwierdzać użyć sekretów, dopóki nie zostanie na nim skonfigurowana funkcja Windows Hello. Skonfiguruj PIN, odcisk palca lub rozpoznawanie twarzy w Ustawieniach systemu Windows: Konta → Opcje logowania, albo zezwól na to użycie na komputerze %1$s.</string>
     <string name="secretsPcNotConfirmed">Na nic nie zezwolono. Windows Hello nie potwierdziło, że to ty.</string>
-    <string name="secretsPcNotSetUp">Ten komputer nie zatwierdza użyć sekretów. Aby to ustawić, włącz „Zatwierdza użycia sekretów” w jego wierszu w sekcji Ustawienia → Urządzenia, a potem potwierdź to na komputerze %1$s.</string>
     <string name="secretsPcSaveOnHome">Decyzję zapiszesz na komputerze %1$s. Ten komputer może zezwolić tylko tym razem.</string>
     <string name="secretsPcSaveOnHomeTask">Decyzję zapiszesz na komputerze %1$s. Ten komputer może zezwolić tylko tym razem albo dla tego zadania.</string>
     <string name="secretsRowsAllow">Zezwól</string>
@@ -9233,6 +9241,7 @@
     <string name="viewControlOnAgain">Ten komputer znów może sterować twoim pierwszym oficerem na komputerze %1$s.</string>
     <string name="viewDevicesAddAbilitiesUpdateThere">Zaktualizuj Infinitary na komputerze %1$s, zanim wybierzesz, co komputer może robić, gdy go dodajesz.</string>
     <string name="viewFromHomeOnly">To jest tylko w Ustawieniach na komputerze %1$s. Wybierz to tam, na tej karcie.</string>
+    <string name="viewFromHomeOnlyOn">To jest tylko w Ustawieniach na %1$s. Wybierz to tam, na tej karcie.</string>
     <string name="viewFromHomeOnlyThere">To jest tylko w Ustawieniach na komputerze twojego pierwszego oficera. Wybierz to tam, na tej karcie.</string>
     <string name="viewGoogleUpdateThere">Zaktualizuj Infinitary na komputerze %1$s, żeby zalogować się stąd do Google.</string>
     <string name="viewHomeUpdateAskedFrom">O tę aktualizację poproszono z urządzenia %1$s.</string>
@@ -9263,6 +9272,7 @@
     <string name="viewHomeUpdateWaitingFor">Oczekiwanie, aż skończy się to, co jest uruchomione: %1$s.</string>
     <string name="viewLineControlOff">nie można nim sterować stąd</string>
     <string name="viewModelCheckUpdateThere">Zaktualizuj Infinitary na komputerze %1$s, zanim sprawdzisz tutaj, czy są nowe modele.</string>
+    <string name="viewOnlyOn">Tylko na %1$s</string>
     <string name="viewOwnListOutOfReach">Komputer %1$s jest poza zasięgiem. Spróbuj ponownie, gdy wróci.</string>
     <string name="viewOwnUpdatePastHome">Ten komputer podąża za komputerem pierwszego oficera, na którym działa wersja %1$s. Najpierw zaktualizuj tamten komputer.</string>
     <string name="viewPillControlOff">Ten komputer przyjmuje pracę dla twojego pierwszego oficera na komputerze %1$s. Nie może nim sterować. Aby sterować nim stąd, włącz dla tego komputera „Może sterować twoim pierwszym oficerem” w sekcji Ustawienia → Urządzenia na komputerze %1$s.</string>

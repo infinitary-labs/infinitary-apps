@@ -400,9 +400,8 @@ describe("card action receipts", () => {
     expect(useShellStore.getState()).toMatchObject({
       cards: [paused, link],
       pendingCardActions: {},
-      cardActionErrors: {
-        link: "Update Infinitary on MacBook Pro to do this from here.",
-      },
+      awayPresses: { link: { actionId: "open", count: 1 } },
+      cardActionErrors: {},
       view: "home",
       settingsSection: null,
       accountArrival: null,
@@ -441,6 +440,40 @@ describe("card action receipts", () => {
       settingsSection: "devices",
       pendingDeviceArrival: { make: "link" },
     });
+  });
+
+  // The user's ask that a button this device cannot press be clearly unpressable:
+  // a press of one, from the footer, its key or the body, sends nothing.
+  it("sends nothing for a choice the card marks as made on another device, and counts each press", async () => {
+    const ipc = request();
+    const use = card({
+      id: "use",
+      status: "ready",
+      body: "A secret use.",
+      actions: [
+        { id: "deny", label: "Not now" },
+        {
+          id: "once",
+          label: "Only this time",
+          default: true,
+          elsewhere: { places: ["MacBook Pro"], why: "Allow it on MacBook Pro." },
+        },
+      ],
+    });
+    useShellStore.setState({ cards: [use], thisMac: null, cardActionErrors: {}, awayPresses: {} });
+    await useShellStore.getState().actOnCard("use", "once");
+    await useShellStore.getState().actOnCard("use", "once", "frame");
+    expect(ipc.act).not.toHaveBeenCalled();
+    expect(useShellStore.getState()).toMatchObject({
+      cards: [use],
+      pendingCardActions: {},
+      awayPresses: { use: { actionId: "once", count: 2 } },
+    });
+    // The choice that works here is still sent.
+    const denied = useShellStore.getState().actOnCard("use", "deny");
+    expect(ipc.act).toHaveBeenCalledWith("use", "deny", "chrome", undefined, gesture());
+    ipc.resolve();
+    await denied;
   });
 
   // INF-1352's plan, piece 3: any view shows a task's browser; only a first mate too old to
@@ -484,11 +517,10 @@ describe("card action receipts", () => {
     expect(useShellStore.getState()).toMatchObject({
       cards: [asked],
       pendingCardActions: {},
-      cardActionErrors: {
-        asked: "Update Infinitary on MacBook Pro to show this task's browser here.",
-      },
+      awayPresses: { asked: { actionId: "own", count: 1 } },
       records: [],
     });
+    expect(useShellStore.getState().cardActionErrors).toEqual({});
     // The saved sign-in needs no one at the page: that Mac answers it, and the page shows here.
     const granted = useShellStore.getState().actOnCard("asked", "saved");
     expect(ipc.act).toHaveBeenCalledWith("asked", "saved", "chrome", undefined, gesture());

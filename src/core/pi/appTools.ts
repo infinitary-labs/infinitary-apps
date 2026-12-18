@@ -14,6 +14,7 @@ import {
   isProjectChange,
   OWN_WORDS_ACTIONS,
 } from "@shared/actions";
+import { hereAs } from "@shared/deviceNames";
 import type { IntegrationsView } from "@shared/integrations";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import type { KeymapSnapshot } from "@shared/keymap";
@@ -40,6 +41,8 @@ export type AppToolsDelegate = {
   dispatch: CoreDispatch;
   /** Files the hands line's card for the captain; answers what the Firstmate is told. */
   handover?: (target: NonNullable<ActionLine["handover"]>, offer: HandoverOffer) => string;
+  /** The home's name, for an offered card's own words (`hereWords`). */
+  homeName?: () => string | undefined;
   /**
    * Puts up the host's own card for a line that proposes (`ActionLine.proposes`),
    * at any wake; answers what the Firstmate is told, or throws a refusal.
@@ -107,6 +110,7 @@ export async function handoverOffer(
   action: ActionName,
   raw: unknown,
   platform = "darwin",
+  home?: string,
 ): Promise<HandoverOffer> {
   const line: ActionLine = ACTIONS[action];
   if (
@@ -123,14 +127,17 @@ export async function handoverOffer(
     // Every kind closed; a kind closed alone is refused where its path is.
     if (!someRemoteAllowed(policy.effective)) throw new Error(REMOTE_ACCESS_DISABLED);
   }
-  if (!line.offer)
+  if (!line.offer) {
+    // The line's own words, which hold no one's label.
+    const words = hereAs(line.line, home ?? null);
     return {
       cardId: `app-${action}`,
-      title: line.line,
-      paragraphs: [line.line],
+      title: words,
+      paragraphs: [words],
       label: "Open Settings",
       decline: "Not now",
     };
+  }
   // A value the line does not read is refused, never offered as something
   // else: an address that is not one never becomes a card for a link.
   const value = parseWithZodRefusal(line.value, raw ?? {}, { prefix: "value" }) as Record<
@@ -139,7 +146,11 @@ export async function handoverOffer(
   >;
   const current = line.current ? await dispatch(line.current as CoreInvokeChannel, []) : null;
   const also = line.offerReads ? await dispatch(line.offerReads, []) : undefined;
-  return line.offer(value, current, { platform, ...(also === undefined ? {} : { also }) });
+  return line.offer(value, current, {
+    platform,
+    home,
+    ...(also === undefined ? {} : { also }),
+  });
 }
 
 /**
@@ -449,6 +460,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
                 action,
                 params.value,
                 delegate.platform,
+                delegate.homeName?.(),
               );
               return { text: delegate.handover(line.handover, offer) };
             }

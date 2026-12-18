@@ -1598,6 +1598,7 @@ devicesAddControlOnlyResult	computer
 devicesAddControlOnlyTitle		
 devicesAddControlOnlyTitleNamed	device	
 devicesAddOnlyOpen		
+devicesAddOnlyOpenOnComputer		
 devicesAddWorkOnlyResult	computer	
 devicesAddWorkOnlyTitle		
 devicesAddWorkOnlyTitleNamed	device	
@@ -1611,7 +1612,9 @@ devicesAddressCardTitle	address
 devicesAddressFormNotNow		
 devicesAddressFormOpen		
 devicesAddressFormOpenButton		
+devicesAddressFormOpenOnComputer	computer	
 devicesAddressFormSetUp		
+devicesAddressFormSetUpOver	computer	
 devicesAddressFormTitle		
 devicesAddressFormTitleNamed	device	
 devicesAppCannot	version	
@@ -3282,6 +3285,8 @@ phoneCardsChoosePhotos
 phoneCardsChosen		
 phoneCardsDoThisOn	computer	
 phoneCardsKindEnded		
+phoneCardsOnlyOn	computer	
+phoneCardsOnlyOnAComputer		
 phoneCardsPagerPast		
 phoneCardsPagerPosition	position,total	
 phoneCardsPhotoNotAdded		
@@ -4588,6 +4593,7 @@ secretsBringCannotTooLarge
 secretsBringNote		
 secretsBringPicks		
 secretsBringReplaces	version	
+secretsComputerCannotAllow	places	
 secretsDeny		
 secretsDevicesNeedsWindowsHello	name	
 secretsEnrollConfirmHere		
@@ -4595,9 +4601,11 @@ secretsEnrollConfirmOn	computer,home
 secretsEnrollConfirmReason	device,home	
 secretsEnrollHomeReason	device	
 secretsHistoryExportTitle		
+secretsHomeAloneAllow	home	
 secretsKeyOpenTitle		
 secretsKeySaveMessage		
 secretsKeySaveTitle		
+secretsMacCannotAllow	places	
 secretsMacConfirmBring	home	
 secretsMacConfirmRows	count,home	count
 secretsMacConfirmTask	count,home	count
@@ -4608,10 +4616,10 @@ secretsMoveReplaceReason
 secretsMoveWaitingBody		
 secretsMoveWaitingRetry		
 secretsMoveWaitingTitle		
+secretsPcCannotAllow	places	
 secretsPcCode	code	
 secretsPcNoHello	home	
 secretsPcNotConfirmed		
-secretsPcNotSetUp	home	
 secretsPcSaveOnHome	home	
 secretsPcSaveOnHomeTask	home	
 secretsRowsAllow		
@@ -7874,6 +7882,7 @@ viewBrowserHttpUpdateThere	mac
 viewControlOnAgain	name	
 viewDevicesAddAbilitiesUpdateThere	mac	
 viewFromHomeOnly	mac	
+viewFromHomeOnlyOn	computer	
 viewFromHomeOnlyThere		
 viewGoogleUpdateThere	mac	
 viewHomeUpdateAskedFrom	name	
@@ -7904,6 +7913,7 @@ viewHomeUpdateTryAgain
 viewHomeUpdateWaitingFor	tasks	
 viewLineControlOff		
 viewModelCheckUpdateThere	mac	
+viewOnlyOn	places	
 viewOwnListOutOfReach	mac	
 viewOwnUpdatePastHome	version	
 viewPillControlOff	name	

@@ -198,7 +198,7 @@ export function deviceUpdateHow(facts: DeviceUpdateNudgeFacts): readonly BodyWor
   if (installedThere(facts, facts.other)) return [installItThereWords(deviceLabel(facts))];
   if (facts.other.updateBy === "command")
     return [
-      "Its version of Infinitary is too old to update from here, so it needs a new command. Make the command here, then run it once in Terminal there.",
+      `Its version of Infinitary is too old to update from ${HERE.this}, so it needs a new command. Make the command on ${HERE.this}, then run it once in Terminal there.`,
     ];
   if (facts.onThisMac === true && facts.remoteLogin)
     return [remoteLoginWords.updateLocalCopyOffer(), stops];

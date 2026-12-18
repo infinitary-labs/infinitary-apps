@@ -99,6 +99,8 @@
   "phoneCardsChosen": "Choisi",
   "phoneCardsDoThisOn": "Faites-le sur {computer}.",
   "phoneCardsKindEnded": "Terminée",
+  "phoneCardsOnlyOn": "Uniquement sur {computer}",
+  "phoneCardsOnlyOnAComputer": "Uniquement sur un ordinateur",
   "phoneCardsPagerPast": "Carte passée",
   "phoneCardsPagerPosition": "{position} sur {total}",
   "phoneCardsPhotoNotAdded": "Impossible d’ajouter cette photo. Choisissez-en une autre.",

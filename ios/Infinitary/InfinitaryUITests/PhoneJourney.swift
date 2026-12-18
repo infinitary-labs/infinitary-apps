@@ -630,6 +630,7 @@ import XCTest
         XCTAssertEqual(allowOnComputer.label, "Allow for 10 minutes")
         XCTAssertFalse(app.buttons["approval-allow"].exists, "Only this time here needs this phone's key first")
         waitUntilEnabled(allowHere)
+        let decisionsBefore = try await home("secrets-state", method: "GET")["decisions"] as? Int
         // The note and three choices can leave the body less room than they take, so the whole card scrolls and its
         // choices sit below the fold until revealed; a picture reads only what is on the screen.
         reveal(allowHere)
@@ -640,11 +641,43 @@ import XCTest
         reveal(allowOnComputer); tapOnPhone(allowOnComputer, repeatDiscarded: false)
         XCTAssertTrue(app.staticTexts["Do this on Test Mac mini."].waitForPresence(timeout: 10), app.debugDescription)
         picture("secrets-use-not-set-up-pressed")
+        // The thread's side answers its own press too. The first press changes the line, so the back's is the next one.
+        reveal(allowHere); tapOnPhone(allowHere, repeatDiscarded: false)
+        XCTAssertTrue(app.staticTexts["To allow here, turn on Approves secret uses in Settings. You can also allow on Test Mac mini."]
+            .waitForPresence(timeout: 10), app.debugDescription)
+        _ = try await home("card-line", body: #"{"title":"\#(unsetTitle)"}"#)
+        let cue = app.buttons["thread-cue"]
+        XCTAssertTrue(cue.waitForPresence(timeout: 10), app.debugDescription)
+        reveal(cue); tapOnPhone(cue)
+        let back = app.descendants(matching: .any).matching(identifier: "card-back").firstMatch
+        XCTAssertTrue(back.waitForPresence(timeout: 10), app.debugDescription)
+        let backOnComputer = back.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "card-action-allow-short:")).firstMatch
+        reveal(backOnComputer); tapOnPhone(backOnComputer, repeatDiscarded: false)
+        XCTAssertTrue(back.staticTexts["Do this on Test Mac mini."].waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(app.buttons["thread-return"])
+        XCTAssertTrue(back.waitForAbsence(timeout: 10), "The face hides the back")
         let untouched = try await home("secrets-state", method: "GET")
         XCTAssertEqual((untouched["uses"] as? [[String: Any]])?.first { $0["request"] as? String == unset["request"] as? String }?["state"] as? String,
             "waiting", "Neither press decides the use")
+        XCTAssertEqual(untouched["decisions"] as? Int, decisionsBefore, "No press sends a decision or a choice")
         reveal(denyHere); tapOnPhone(denyHere, repeatDiscarded: false)
         XCTAssertTrue(cardHeading(unsetTitle).waitForAbsence(timeout: 20), app.debugDescription)
+
+        // A shared card's Not now refuses every use on the computer from a phone that is not set up.
+        let unsetRows = try await home("secrets-request-rows")
+        let rowsTitle = try XCTUnwrap(unsetRows["title"] as? String)
+        showCard(rowsTitle)
+        XCTAssertTrue(denyHere.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertEqual(app.staticTexts.matching(identifier: "card-elsewhere-tag").firstMatch.label,
+                       "Only on Test Mac mini", app.debugDescription)
+        waitUntilEnabled(denyHere)
+        reveal(denyHere); tapOnPhone(denyHere, repeatDiscarded: false)
+        XCTAssertTrue(cardHeading(rowsTitle).waitForAbsence(timeout: 20), app.debugDescription)
+        let rowsRefused = try await home("secrets-state", method: "GET")
+        let rowsEnds = try XCTUnwrap(unsetRows["requests"] as? [String]).map { request in
+            (rowsRefused["history"] as? [[String: Any]])?.first { $0["request"] as? String == request }?["state"] as? String
+        }
+        XCTAssertEqual(rowsEnds, ["denied", "denied", "denied"], "The computer refused every use on the shared card")
 
         // INF-7282's approved plan, part 2 (option B, the captain: "Also on the phone, with Face ID, as its Allow once
         // works"). A bring whose program needs a kept key says, before this phone is set up, where to turn approvals

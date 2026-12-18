@@ -146,8 +146,8 @@ private fun Note(words: String, tag: String? = null) {
 /**
  * A Secrets use the computer raised: an enrolled phone allows it with its confirmation and signature, any phone may refuse
  * it, and one it cannot make here says where (docs/secrets.md, "Remote decisions"). The phone keeps every choice the
- * computer's card carries; a choice only the computer makes is a small link beside the note, so the choices made here
- * keep one row.
+ * computer's card carries; a choice only the computer makes is off under its tag, on a line of its own, so the choices
+ * made here keep one row. Without `tags`, on a phone that may only read, they all stay in that row.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -157,6 +157,7 @@ internal fun ApprovalFoot(
     secrets: PhoneSecrets,
     computer: String,
     enabled: Boolean,
+    tags: Boolean,
     onChoose: (JsonElement, PhoneSecrets.Choice) -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -182,15 +183,21 @@ internal fun ApprovalFoot(
         secrets.note(use, computer)?.let {
             Text(it, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.testTag("approval-note"))
         }
-        for ((action, choice) in choices.filter { it.second == PhoneSecrets.Choice.OnComputer }) {
-            Text(
-                card.label(action) ?: PhoneMessages.`phoneCardsChooseFallback`(), style = PhoneFonts.caption, color = palette.accent,
-                modifier = Modifier.clickable(enabled = enabled, role = Role.Button) { onChoose(action, choice) }
-                    .padding(vertical = PhoneTheme.space2).testTag(choice.tag(action["id"].text)),
-            )
+        val (away, here) = choices.partition { tags && it.second == PhoneSecrets.Choice.OnComputer }
+        if (away.isNotEmpty()) Elsewhere(computer) { pulse ->
+            for ((action, choice) in away) {
+                PhoneButton(
+                    card.label(action) ?: PhoneMessages.`phoneCardsChooseFallback`(),
+                    primary = action["default"].flag, danger = action["danger"].flag,
+                    enabled = enabled, tag = choice.tag(action["id"].text), away = true,
+                ) {
+                    pulse()
+                    onChoose(action, choice)
+                }
+            }
         }
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End)) {
-            for ((action, choice) in choices.filter { it.second != PhoneSecrets.Choice.OnComputer }) {
+            for ((action, choice) in here) {
                 PhoneButton(
                     card.label(action) ?: PhoneMessages.`phoneCardsChooseFallback`(),
                     primary = action["default"].flag, danger = action["danger"].flag,

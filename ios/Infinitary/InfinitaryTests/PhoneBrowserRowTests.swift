@@ -37,7 +37,7 @@ import XCTest
             // A merge card's strip has its button; a request to take the page over has none.
             for (words, button) in [(nobody, PhoneMessages.phoneCardOpenBrowser()), (waiting, nil)] as [(String, String?)] {
                 let found = try await texts(PhoneBrowserRow(site: site, words: words, button: button, open: {}), width: screen - 64)
-                XCTAssertEqual(found.count, button == nil ? 2 : 3, "The label, the line and any button on \(screen) points")
+                XCTAssertEqual(found.count, button == nil ? 2 : 4, "The label, the line and any button under its tag on \(screen) points")
                 XCTAssertFalse(found.contains(where: \.isTruncated), "\(words) is cut on \(screen) points")
                 let first = try XCTUnwrap(found[1].first)
                 XCTAssertGreaterThanOrEqual(first.reduce(0) { $0 + $1.count }, site.count, "The site is broken across lines on \(screen) points")

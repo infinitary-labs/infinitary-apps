@@ -1890,6 +1890,7 @@
     <string name="devicesAddControlOnlyTitle">Ajouter un ordinateur qui contrôle seulement votre second</string>
     <string name="devicesAddControlOnlyTitleNamed">Ajouter votre %1$s pour seulement contrôler votre second</string>
     <string name="devicesAddOnlyOpen">Ouvrez le formulaire ici avec seulement cet interrupteur activé, puis ajoutez-le par son adresse, un lien ou une commande.</string>
+    <string name="devicesAddOnlyOpenOnComputer">Ouvrez le formulaire dans Infinitary sur un ordinateur, avec seulement cet interrupteur activé, puis ajoutez-le par son adresse, un lien ou une commande.</string>
     <string name="devicesAddWorkOnlyResult">Votre second reste sur %1$s. L’autre ordinateur n’exécute que les projets que vous lui confiez et ne peut pas contrôler votre second.</string>
     <string name="devicesAddWorkOnlyTitle">Ajouter un ordinateur qui prend seulement du travail</string>
     <string name="devicesAddWorkOnlyTitleNamed">Ajouter votre %1$s pour seulement prendre du travail</string>
@@ -1903,7 +1904,9 @@
     <string name="devicesAddressFormNotNow">Pas maintenant</string>
     <string name="devicesAddressFormOpen">Ouvrez le formulaire ici, puis tapez son adresse ou choisissez-le parmi les ordinateurs de ce réseau.</string>
     <string name="devicesAddressFormOpenButton">Ouvrir le formulaire</string>
+    <string name="devicesAddressFormOpenOnComputer">Ouvrez le formulaire dans Infinitary sur un ordinateur, puis tapez son adresse ou choisissez-le parmi les ordinateurs du réseau de %1$s.</string>
     <string name="devicesAddressFormSetUp">Je le configure depuis cet ordinateur par SSH, avec votre propre clé SSH, et je le tiens à jour.</string>
+    <string name="devicesAddressFormSetUpOver">Je le configure depuis %1$s par SSH, avec votre propre clé SSH, et je le tiens à jour.</string>
     <string name="devicesAddressFormTitle">Ajouter un ordinateur par son adresse</string>
     <string name="devicesAddressFormTitleNamed">Ajouter votre %1$s par son adresse</string>
     <string name="devicesAppCannot">Son app ne peut pas se mettre à jour seule vers Infinitary %1$s.</string>
@@ -3774,6 +3777,8 @@
     <string name="phoneCardsChosen">Choisi</string>
     <string name="phoneCardsDoThisOn">Faites-le sur %1$s.</string>
     <string name="phoneCardsKindEnded">Terminée</string>
+    <string name="phoneCardsOnlyOn">Uniquement sur %1$s</string>
+    <string name="phoneCardsOnlyOnAComputer">Uniquement sur un ordinateur</string>
     <string name="phoneCardsPagerPast">Carte passée</string>
     <string name="phoneCardsPagerPosition">%1$s sur %2$s</string>
     <string name="phoneCardsPhotoNotAdded">Impossible d’ajouter cette photo. Choisissez-en une autre.</string>
@@ -5344,6 +5349,7 @@
     <string name="secretsBringNote">Infinitary exécute la commande ou lit le fichier lui-même et ne garde que ce que vous cochez. Aucune valeur n’est affichée ici.</string>
     <string name="secretsBringPicks">Cochez chaque secret à importer</string>
     <string name="secretsBringReplaces">Déjà dans Secrets, version %1$s. Cochez pour le remplacer.</string>
+    <string name="secretsComputerCannotAllow">Cet ordinateur ne peut pas approuver l’utilisation des secrets. Autorisez cette utilisation sur %1$s.</string>
     <string name="secretsDeny">Pas maintenant</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s a besoin de Windows Hello pour pouvoir approuver. Sur %1$s, configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion.</string>
     <string name="secretsEnrollConfirmHere">Le système vous demandera de confirmer.</string>
@@ -5351,9 +5357,11 @@
     <string name="secretsEnrollConfirmReason">laisser %1$s approuver les utilisations de Secrets sur %2$s</string>
     <string name="secretsEnrollHomeReason">Autoriser %1$s à approuver l’utilisation des secrets.</string>
     <string name="secretsHistoryExportTitle">Exporter l’historique des Secrets</string>
+    <string name="secretsHomeAloneAllow">Seul %1$s peut accorder ce type d’autorisation.</string>
     <string name="secretsKeyOpenTitle">Choisir sa clé de récupération séparée</string>
     <string name="secretsKeySaveMessage">Conservez cette clé à l’écart de l’archive. Quiconque possède les deux peut lire les secrets enregistrés. Cette clé ne peut pas être réinitialisée.</string>
     <string name="secretsKeySaveTitle">Enregistrer la clé de récupération séparée</string>
+    <string name="secretsMacCannotAllow">Ce Mac ne peut pas l’autoriser. Autorisez-le sur %1$s, ou configurez ce Mac dans Réglages, Appareils.</string>
     <string name="secretsMacConfirmBring">donner une fois des clés conservées à un programme pour importer des secrets sur %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">autoriser une fois %1$s utilisation des Secrets sur %2$s</item>
@@ -5372,10 +5380,10 @@
     <string name="secretsMoveWaitingBody">Vos Secrets sont arrivés avec votre second, scellés pour que seul cet ordinateur puisse les ouvrir. Son trousseau était verrouillé ou occupé, ils ne sont donc pas encore ouverts. Déverrouillez-le sur cet ordinateur, puis appuyez sur Réessayer.</string>
     <string name="secretsMoveWaitingRetry">Réessayer</string>
     <string name="secretsMoveWaitingTitle">Vos Secrets attendent le trousseau de cet ordinateur</string>
+    <string name="secretsPcCannotAllow">Ce PC ne peut pas l’autoriser. Autorisez-le sur %1$s, ou configurez ce PC dans Réglages, Appareils.</string>
     <string name="secretsPcCode">Ce PC affiche le code %1$s.</string>
     <string name="secretsPcNoHello">Ce PC ne peut pas approuver l’utilisation des secrets tant que Windows Hello n’y est pas configuré. Configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion, ou autorisez cette utilisation sur %1$s.</string>
     <string name="secretsPcNotConfirmed">Rien n’a été autorisé. Windows Hello ne vous a pas confirmé.</string>
-    <string name="secretsPcNotSetUp">Ce PC n’approuve pas l’utilisation des secrets. Pour le configurer, activez Approuve l’utilisation des secrets sur sa ligne dans Réglages, Appareils, puis confirmez sur %1$s.</string>
     <string name="secretsPcSaveOnHome">Enregistrez une décision sur %1$s. Ce PC ne peut autoriser que cette fois.</string>
     <string name="secretsPcSaveOnHomeTask">Enregistrez une décision sur %1$s. Ce PC ne peut autoriser que cette fois ou pour cette tâche.</string>
     <string name="secretsRowsAllow">Autoriser</string>
@@ -8962,6 +8970,7 @@
     <string name="viewControlOnAgain">Cet ordinateur peut de nouveau contrôler votre second sur %1$s.</string>
     <string name="viewDevicesAddAbilitiesUpdateThere">Mettez Infinitary à jour sur %1$s avant de choisir ce qu’un ordinateur peut faire quand vous l’ajoutez.</string>
     <string name="viewFromHomeOnly">Ceci ne se trouve que dans les Réglages de %1$s. Choisissez-le là-bas sur cette carte.</string>
+    <string name="viewFromHomeOnlyOn">Ceci ne se trouve que dans les Réglages sur %1$s. Choisissez-le là-bas sur cette carte.</string>
     <string name="viewFromHomeOnlyThere">Ceci ne se trouve que dans les Réglages de l’ordinateur de votre second. Choisissez-le là-bas sur cette carte.</string>
     <string name="viewGoogleUpdateThere">Mettez Infinitary à jour sur %1$s pour vous connecter à Google d’ici.</string>
     <string name="viewHomeUpdateAskedFrom">%1$s a demandé cette mise à jour.</string>
@@ -8992,6 +9001,7 @@
     <string name="viewHomeUpdateWaitingFor">En attente que %1$s termine ce qui est en cours.</string>
     <string name="viewLineControlOff">ne peut pas être contrôlé d’ici</string>
     <string name="viewModelCheckUpdateThere">Mettez à jour Infinitary sur %1$s avant de rechercher de nouveaux modèles ici.</string>
+    <string name="viewOnlyOn">Uniquement sur %1$s</string>
     <string name="viewOwnListOutOfReach">%1$s est hors de portée. Réessayez une fois qu’il est de retour.</string>
     <string name="viewOwnUpdatePastHome">Cet ordinateur suit l’ordinateur du second, qui exécute %1$s. Mettez d’abord à jour cet ordinateur-là.</string>
     <string name="viewPillControlOff">Cet ordinateur prend du travail pour votre second sur %1$s. Il ne peut pas le contrôler. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur %1$s.</string>

@@ -97,6 +97,8 @@
   "phoneCardsChosen": "Chosen",
   "phoneCardsDoThisOn": "Do this on {computer}.",
   "phoneCardsKindEnded": "Ended",
+  "phoneCardsOnlyOn": "Only on {computer}",
+  "phoneCardsOnlyOnAComputer": "Only on a computer",
   "phoneCardsPagerPast": "Past card",
   "phoneCardsPagerPosition": "{position} of {total}",
   "phoneCardsPhotoNotAdded": "Could not add this photo. Choose another.",

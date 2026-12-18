@@ -1,3 +1,4 @@
+import InfinitaryKit
 import SwiftUI
 
 /// INF-589 item 15: one reading column, centred, holds the card, its pager, the message box, Tasks and Activity on any width.
@@ -217,9 +218,11 @@ struct PhoneChoiceStyle: ButtonStyle {
     let kind: Kind
     /// INF-1524: on a past card, the choice that was made keeps full contrast with an accent edge, as on the Mac.
     var chosen = false
+    /// A choice made on another device: drawn off, and still pressable, since the press says where.
+    var away = false
     @Environment(\.isEnabled) private var enabled
 
-    init(_ kind: Kind, chosen: Bool = false) { self.kind = kind; self.chosen = chosen }
+    init(_ kind: Kind, chosen: Bool = false, away: Bool = false) { self.kind = kind; self.chosen = chosen; self.away = away }
     init(primary: Bool, danger: Bool = false) { kind = primary ? .primary : danger ? .danger : .secondary }
 
     func makeBody(configuration: Configuration) -> some View {
@@ -234,7 +237,7 @@ struct PhoneChoiceStyle: ButtonStyle {
                 if chosen { shape.strokeBorder(PhoneTheme.accent, lineWidth: 1.5) }
                 else if kind != .primary { shape.strokeBorder(kind == .danger ? PhoneTheme.danger : PhoneTheme.line) }
             }
-            .opacity(chosen ? 1 : !enabled ? 0.5 : configuration.isPressed ? 0.7 : 1)
+            .opacity(chosen ? 1 : away ? 0.4 : !enabled ? 0.5 : configuration.isPressed ? 0.7 : 1)
             .padding(.vertical, (44 - PhoneChoiceRow.drawnHeight) / 2)
             .contentShape(Rectangle())
     }
@@ -294,18 +297,54 @@ struct PhoneChoiceRow: Layout {
     }
 }
 
-/// A caption with small links after it on the same line when they fit, or as the caption's next line when they do
-/// not, with no gap, so a choice made elsewhere stays in view without a second row of full-size choices: an approval
-/// card's foot then keeps its choices made here on one row.
-struct PhoneCaptionLinks<Caption: View, Links: View>: View {
-    @ViewBuilder let caption: Caption
-    @ViewBuilder let links: Links
+/// Where a choice this phone cannot make is made, over its off button, so it reads before any press (design skill
+/// Button, "A choice made on another device"). Each press pulses it once.
+struct PhoneElsewhereTag: View {
+    /// The first mate's computer, for a choice only it makes; nil where any computer that controls it can.
+    let computer: String?
+    let presses: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space3) { caption.fixedSize(); Spacer(minLength: 0); links.fixedSize() }
-            VStack(alignment: .leading, spacing: 0) { caption; HStack(spacing: PhoneTheme.space3) { links } }
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        HStack(spacing: 5) {
+            Image(systemName: "desktopcomputer").foregroundStyle(PhoneTheme.warning)
+            Text(words).foregroundStyle(PhoneTheme.text)
         }
+        .font(PhoneFont.caption.weight(.medium))
+        .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 3)
+        .background(PhoneTheme.warning.opacity(0.14), in: shape)
+        .overlay { shape.strokeBorder(PhoneTheme.warning.opacity(0.55)) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(words)
+        .accessibilityAddTraits(.isStaticText)
+        .accessibilityIdentifier("card-elsewhere-tag")
+        .keyframeAnimator(initialValue: 1.0, trigger: reduceMotion ? 0 : presses) { tag, scale in
+            tag.scaleEffect(scale)
+        } keyframes: { _ in
+            LinearKeyframe(1.08, duration: 0.14)
+            LinearKeyframe(1.0, duration: 0.22)
+        }
+    }
+
+    private var words: String {
+        computer.map { PhoneMessages.phoneCardsOnlyOn(computer: $0) } ?? PhoneMessages.phoneCardsOnlyOnAComputer()
+    }
+}
+
+/// A card's choices made only elsewhere: their tag over their off buttons, at the trailing edge as the choices are.
+/// `buttons` is handed the pulse each press gives the tag.
+struct PhoneElsewhere<Buttons: View>: View {
+    let computer: String?
+    @ViewBuilder let buttons: (_ pulse: @escaping () -> Void) -> Buttons
+    @State private var presses = 0
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            PhoneElsewhereTag(computer: computer, presses: presses)
+            PhoneChoiceRow { buttons { presses += 1 } }
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }
 

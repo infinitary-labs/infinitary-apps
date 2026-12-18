@@ -3,6 +3,7 @@ import {
   BucketBadge,
   Button,
   Disclosure,
+  ElsewhereTag,
   Empty,
   FeedLine,
   GroupedChecks,
@@ -220,6 +221,9 @@ export function UiKitGallery() {
         <Badge tone="accent" dot>
           On pace
         </Badge>
+      </Item>
+      <Item name="ElsewhereTag">
+        <ElsewhereTag words="Only on MacBook Pro" several={false} pulse={0} />
       </Item>
       <Item name="SlotBadge">
         <SlotBadge slot="high" />

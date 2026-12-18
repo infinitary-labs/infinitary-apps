@@ -1962,6 +1962,7 @@
     <string name="devicesAddControlOnlyTitle">Добавить компьютер, который только управляет старпомом</string>
     <string name="devicesAddControlOnlyTitleNamed">Добавить %1$s, чтобы он только управлял старпомом</string>
     <string name="devicesAddOnlyOpen">Откройте здесь форму, где включён только этот переключатель, и добавьте компьютер по адресу, ссылке или команде.</string>
+    <string name="devicesAddOnlyOpenOnComputer">Откройте в Infinitary на компьютере форму, где включён только этот переключатель, и добавьте устройство по адресу, ссылке или команде.</string>
     <string name="devicesAddWorkOnlyResult">Ваш старпом не покинет %1$s. Тот компьютер будет выполнять только проекты, которые вы ему дадите, и не сможет управлять старпомом.</string>
     <string name="devicesAddWorkOnlyTitle">Добавить компьютер, который только берёт работу</string>
     <string name="devicesAddWorkOnlyTitleNamed">Добавить %1$s, чтобы он только брал работу</string>
@@ -1975,7 +1976,9 @@
     <string name="devicesAddressFormNotNow">Не сейчас</string>
     <string name="devicesAddressFormOpen">Откройте здесь форму, затем введите адрес компьютера или выберите его среди компьютеров в этой сети.</string>
     <string name="devicesAddressFormOpenButton">Открыть форму</string>
+    <string name="devicesAddressFormOpenOnComputer">Откройте форму в Infinitary на компьютере, затем введите адрес или выберите устройство среди компьютеров в сети, где находится %1$s.</string>
     <string name="devicesAddressFormSetUp">Я настрою его с этого компьютера по SSH с вашим собственным ключом SSH и буду поддерживать его в актуальном состоянии.</string>
+    <string name="devicesAddressFormSetUpOver">Я настрою его по SSH с вашим собственным ключом SSH и буду поддерживать в актуальном состоянии; настройку выполнит %1$s.</string>
     <string name="devicesAddressFormTitle">Добавить компьютер по адресу</string>
     <string name="devicesAddressFormTitleNamed">Добавить компьютер %1$s по адресу</string>
     <string name="devicesAppCannot">Его приложение не может само обновиться до Infinitary %1$s.</string>
@@ -3896,6 +3899,8 @@
     <string name="phoneCardsChosen">Выбрано</string>
     <string name="phoneCardsDoThisOn">Сделайте это на компьютере %1$s.</string>
     <string name="phoneCardsKindEnded">Завершена</string>
+    <string name="phoneCardsOnlyOn">Только на %1$s</string>
+    <string name="phoneCardsOnlyOnAComputer">Только на компьютере</string>
     <string name="phoneCardsPagerPast">Прошлая карточка</string>
     <string name="phoneCardsPagerPosition">%1$s из %2$s</string>
     <string name="phoneCardsPhotoNotAdded">Не удалось добавить это фото. Выберите другое.</string>
@@ -5532,6 +5537,7 @@
     <string name="secretsBringNote">Infinitary сам запускает команду или читает файл и сохраняет только то, что вы отметите. Значения здесь не показываются.</string>
     <string name="secretsBringPicks">Отметьте секреты, которые нужно перенести</string>
     <string name="secretsBringReplaces">Уже есть в Секретах, версия %1$s. Отметьте, чтобы заменить.</string>
+    <string name="secretsComputerCannotAllow">Этот компьютер не может одобрять использование секретов. Разрешите это использование на %1$s.</string>
     <string name="secretsDeny">Не сейчас</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s сможет одобрять только после настройки Windows Hello. На %1$s настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа.</string>
     <string name="secretsEnrollConfirmHere">Система попросит подтвердить.</string>
@@ -5539,9 +5545,11 @@
     <string name="secretsEnrollConfirmReason">разрешить %1$s одобрять использование Секретов на компьютере %2$s</string>
     <string name="secretsEnrollHomeReason">Разрешить %1$s одобрять использование Секретов.</string>
     <string name="secretsHistoryExportTitle">Экспортировать историю Секретов</string>
+    <string name="secretsHomeAloneAllow">Такое разрешение можно выдать только на %1$s.</string>
     <string name="secretsKeyOpenTitle">Выберите отдельный ключ восстановления</string>
     <string name="secretsKeySaveMessage">Храните этот ключ отдельно от архива. Любой, у кого есть и то и другое, может прочитать сохранённые секреты. Сбросить ключ нельзя.</string>
     <string name="secretsKeySaveTitle">Сохранить отдельный ключ восстановления</string>
+    <string name="secretsMacCannotAllow">Этот Mac не может это разрешить. Разрешите на %1$s или настройте этот Mac в разделе Настройки → Устройства.</string>
     <string name="secretsMacConfirmBring">передать сохранённые ключи программе один раз, чтобы перенести секреты на компьютере %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">разрешить один раз %1$s использование Секретов на компьютере %2$s</item>
@@ -5562,10 +5570,10 @@
     <string name="secretsMoveWaitingBody">Ваши Секреты переехали вместе со старпомом в запечатанном виде: открыть их может только этот компьютер. Его связка ключей была заблокирована или занята, поэтому они ещё не открыты. Разблокируйте её на этом компьютере, затем нажмите «Повторить».</string>
     <string name="secretsMoveWaitingRetry">Повторить</string>
     <string name="secretsMoveWaitingTitle">Ваши Секреты ждут доступа к связке ключей этого компьютера</string>
+    <string name="secretsPcCannotAllow">Этот ПК не может это разрешить. Разрешите на %1$s или настройте этот ПК в разделе Настройки → Устройства.</string>
     <string name="secretsPcCode">Этот ПК показывает код %1$s.</string>
     <string name="secretsPcNoHello">Этот ПК не может одобрять использование секретов, пока на нём не настроен Windows Hello. Настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа или разрешите это использование на %1$s.</string>
     <string name="secretsPcNotConfirmed">Ничего не разрешено. Windows Hello не подтвердил, что это вы.</string>
-    <string name="secretsPcNotSetUp">Этот ПК не одобряет использование секретов. Чтобы настроить это, включите «Одобряет использование секретов» в его строке в разделе Настройки → Устройства, а затем подтвердите на %1$s.</string>
     <string name="secretsPcSaveOnHome">Сохраните решение на %1$s. Этот ПК может разрешить только в этот раз.</string>
     <string name="secretsPcSaveOnHomeTask">Сохраните решение на %1$s. Этот ПК может разрешить только в этот раз или для этой задачи.</string>
     <string name="secretsRowsAllow">Разрешить</string>
@@ -9233,6 +9241,7 @@
     <string name="viewControlOnAgain">Этот компьютер снова может управлять вашим старпомом на компьютере %1$s.</string>
     <string name="viewDevicesAddAbilitiesUpdateThere">Обновите Infinitary на компьютере %1$s, прежде чем выбирать, что может добавляемый компьютер.</string>
     <string name="viewFromHomeOnly">Этот параметр есть в Настройках только на компьютере %1$s. Выберите его там, в этой же карточке.</string>
+    <string name="viewFromHomeOnlyOn">Этот параметр есть в Настройках только на компьютере %1$s. Выберите его там, в этой же карточке.</string>
     <string name="viewFromHomeOnlyThere">Этот параметр есть в Настройках только на компьютере вашего старпома. Выберите его там, в этой же карточке.</string>
     <string name="viewGoogleUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы входить в Google отсюда.</string>
     <string name="viewHomeUpdateAskedFrom">Это обновление запрошено с устройства %1$s.</string>
@@ -9263,6 +9272,7 @@
     <string name="viewHomeUpdateWaitingFor">Ожидание, пока завершится текущая работа: %1$s.</string>
     <string name="viewLineControlOff">отсюда управлять нельзя</string>
     <string name="viewModelCheckUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы проверять новые модели отсюда.</string>
+    <string name="viewOnlyOn">Только на %1$s</string>
     <string name="viewOwnListOutOfReach">Компьютер %1$s вне досягаемости. Попробуйте снова, когда он вернётся.</string>
     <string name="viewOwnUpdatePastHome">Этот компьютер следует за компьютером старпома, на котором работает версия %1$s. Сначала обновите тот компьютер.</string>
     <string name="viewPillControlOff">Этот компьютер берёт задачи для вашего старпома на компьютере %1$s, но не может им управлять. Чтобы управлять им отсюда, включите для этого компьютера «Может управлять вашим старпомом» в разделе Настройки → Устройства на компьютере %1$s.</string>

@@ -1,4 +1,11 @@
-import type { CrewLine, CrewLive, CrewTranscript } from "@shared/crewTranscript";
+import {
+  CREWMATE_WORDS,
+  type CrewLine,
+  type CrewLive,
+  type CrewStats,
+  type CrewTranscript,
+} from "@shared/crewTranscript";
+import { compactTokens, formatNumber } from "@shared/i18n/format";
 import { browserDriverOf } from "@shared/taskBrowser";
 import type { TaskDetail } from "@shared/tasks";
 
@@ -18,6 +25,36 @@ export function crewStateOf(detail: TaskDetail, live: CrewLive | null): CrewStat
   }
   if (detail.waitingCardId || detail.flags.needsYou || detail.captainWait) return "waiting";
   return "idle";
+}
+
+/**
+ * The status line's words for the last completed request's decode speed
+ * (~51 tok/s), rounded as the usage panel does; null when the session
+ * recorded no request duration or output count.
+ */
+export function crewSpeedWords(stats: CrewStats | null | undefined): string | null {
+  if (!stats || stats.tps === null || !Number.isFinite(stats.tps)) return null;
+  return CREWMATE_WORDS.speed(formatNumber(Math.round(stats.tps)));
+}
+
+/**
+ * The status line's words for how full the context window is: the tokens
+ * the last request carried, and the model's window when the app knows it;
+ * null before a request recorded usage.
+ */
+export function crewContextWords(stats: CrewStats | null | undefined): string | null {
+  if (!stats || stats.ctx === null || !Number.isFinite(stats.ctx)) return null;
+  const used = compactTokens(stats.ctx);
+  const window = stats.window;
+  if (window === null || !Number.isFinite(window) || window <= 0) {
+    return CREWMATE_WORDS.contextUsed(used);
+  }
+  const percent = (stats.ctx / window) * 100;
+  const percentWords =
+    percent < 10
+      ? formatNumber(percent, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+      : formatNumber(Math.round(percent));
+  return CREWMATE_WORDS.context(used, compactTokens(window), percentWords);
 }
 
 /**

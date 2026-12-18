@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "4364e2928c2d27d5"
+    "2d5832435bf1c968"
   "#a-task-split-into-parts":
     "9be64c333b17ce3a"
   "#tags":
@@ -143,7 +143,7 @@ Unter ihrem Titel steht eine Reihe von Tabs:
 - **Karten**: die Karten, die dir die Aufgabe gezeigt hat, mit ihrer Anzahl.
 - **Dateien**: jede Datei, jedes Bild, jede Aufnahme und jeder Soundclip auf den Karten der Aufgabe, jedes einmal, mit ihrer Anzahl. Speichere oder öffne die Dateien, speichere alle auf einmal und öffne Bilder und Aufnahmen im Bildbetrachter. Eine Datei, die ein PDF, eine Aufnahme, ein Bild oder ein Ton ist, hat **Ansehen**, das sie im eigenen Betrachter der App öffnet.
 - **Aktivität**: jede Zeile, die die Aufgabe geschrieben hat, der Reihe nach.
-- **Crewmitglied**: die eigene Unterhaltung des Crewmitglieds, Zeile für Zeile, während es arbeitet.
+- **Crewmitglied**: die eigene Unterhaltung des Crewmitglieds, Zeile für Zeile, während es arbeitet. Die Statuszeile zeigt außerdem die Geschwindigkeit der letzten Anfrage in Tokens pro Sekunde und wie voll das Kontextfenster des Modells ist.
 - **Browser**: eine Seite, die das Crewmitglied in seinem eigenen Browser geöffnet hat, wenn es einen hat.
   Siehe [Der Browser der Crew](/de/the-crews-browser/).
 

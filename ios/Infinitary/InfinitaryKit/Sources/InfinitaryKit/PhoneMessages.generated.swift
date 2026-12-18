@@ -1521,6 +1521,8 @@ public enum PhoneMessages {
     public static func `crewmateClaudeSwitched`(`account`: String) -> String { PhoneWords.format("crewmateClaudeSwitched", [`account`]) }
     public static func `crewmateClosed`() -> String { PhoneWords.format("crewmateClosed", []) }
     public static func `crewmateCompacted`() -> String { PhoneWords.format("crewmateCompacted", []) }
+    public static func `crewmateContext`(`percent`: String, `used`: String, `window`: String) -> String { PhoneWords.format("crewmateContext", [`percent`, `used`, `window`]) }
+    public static func `crewmateContextUsed`(`used`: String) -> String { PhoneWords.format("crewmateContextUsed", [`used`]) }
     public static func `crewmateCut`(`count`: Int) -> String { PhoneWords.format("crewmateCut", [`count`]) }
     public static func `crewmateEarlier`(`count`: Int) -> String { PhoneWords.format("crewmateEarlier", [`count`]) }
     public static func `crewmateEmpty`() -> String { PhoneWords.format("crewmateEmpty", []) }
@@ -1567,6 +1569,7 @@ public enum PhoneMessages {
     public static func `crewmateRunning`() -> String { PhoneWords.format("crewmateRunning", []) }
     public static func `crewmateSendsTo`() -> String { PhoneWords.format("crewmateSendsTo", []) }
     public static func `crewmateShowCard`() -> String { PhoneWords.format("crewmateShowCard", []) }
+    public static func `crewmateSpeed`(`rate`: String) -> String { PhoneWords.format("crewmateSpeed", [`rate`]) }
     public static func `crewmateStop`() -> String { PhoneWords.format("crewmateStop", []) }
     public static func `crewmateStoppedApp`() -> String { PhoneWords.format("crewmateStoppedApp", []) }
     public static func `crewmateStoppedCaptain`() -> String { PhoneWords.format("crewmateStoppedCaptain", []) }
@@ -9531,6 +9534,8 @@ extension PhoneWords {
         "crewmateClaudeSwitched": ["account"],
         "crewmateClosed": [],
         "crewmateCompacted": [],
+        "crewmateContext": ["percent", "used", "window"],
+        "crewmateContextUsed": ["used"],
         "crewmateCut": ["count"],
         "crewmateEarlier": ["count"],
         "crewmateEmpty": [],
@@ -9577,6 +9582,7 @@ extension PhoneWords {
         "crewmateRunning": [],
         "crewmateSendsTo": [],
         "crewmateShowCard": [],
+        "crewmateSpeed": ["rate"],
         "crewmateStop": [],
         "crewmateStoppedApp": [],
         "crewmateStoppedCaptain": [],

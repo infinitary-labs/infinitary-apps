@@ -10,6 +10,8 @@
   "crewmateClaudeSwitched": "Вы перенесли эту задачу в аккаунт Claude {account}; её разговор сохраняется",
   "crewmateClosed": "Эта задача закрыта; разговор показан так, как он шёл.",
   "crewmateCompacted": "Его разговор сокращён, чтобы уместиться.",
+  "crewmateContext": "Контекст {used} из {window} ({percent} %)",
+  "crewmateContextUsed": "Контекст {used}",
   "crewmateCut": {
     "plural": "count",
     "one": "Ещё {count} символ не показан.",
@@ -80,6 +82,7 @@
   "crewmateRunning": "выполняется…",
   "crewmateSendsTo": "члену экипажа",
   "crewmateShowCard": "Показать карточку",
+  "crewmateSpeed": "~{rate} tok/s",
   "crewmateStop": "Остановить",
   "crewmateStoppedApp": "Его ход остановлен.",
   "crewmateStoppedCaptain": "Вы остановили его ход.",

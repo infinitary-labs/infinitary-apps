@@ -307,6 +307,11 @@
 .fm-crew-status[data-crew-status="working"] .state {
   color: var(--hot);
 }
+.fm-crew-status [data-crew-speed],
+.fm-crew-status [data-crew-context] {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .fm-crew-status .stop {
   appearance: none;
   border: 0;

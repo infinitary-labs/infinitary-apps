@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { statSync } from "node:fs";
 import { basename } from "node:path";
 import { sentFilesOf, sentPicturesOf, wordsWithFiles } from "@shared/attachments";
 import {
@@ -16,10 +17,13 @@ import {
   type CrewResult,
   type CrewResultText,
   type CrewSender,
+  type CrewStats,
   type CrewTranscript,
   type CrewTranscriptTail,
+  emptyCrewStats,
 } from "@shared/crewTranscript";
 import type { FmEvent } from "@shared/events";
+import { parseOfferingKey } from "@shared/modelSlots";
 import { userTextOf, withoutWordsMarks } from "@shared/servedFrame";
 import { planItemStateSchema } from "@shared/taskPlan";
 import { cutText, cutTextEnd } from "@shared/textCut";
@@ -66,6 +70,11 @@ export type CrewTranscriptsOptions = {
    * turn's tail the copy has not caught up with yet.
    */
   currentSession?: (task: TaskRecord) => string | null;
+  /**
+   * The model's context window, from the app's own model configs; null when
+   * none knows the model.
+   */
+  contextWindowOf?: (ref: { provider: string; id: string }) => number | null;
 };
 
 /**
@@ -95,6 +104,7 @@ export class CrewTranscripts {
   private readonly followed = new Map<string, SessionFollower>();
   private readonly built = new Map<string, CrewTranscript>();
   private readonly tails = new TranscriptTails();
+  private readonly statsCache = new Map<string, { key: string; stats: CrewStats }>();
 
   constructor(private readonly options: CrewTranscriptsOptions) {}
 
@@ -220,6 +230,33 @@ export class CrewTranscripts {
     return this.files(task).map((path) => ({ path, read: () => this.follower(path).read() }));
   }
 
+  /**
+   * The newest session's last completed request: its decode speed, the
+   * tokens it carried into the context window and that window's size. Read
+   * from the session's own usage and the app's model configs, and cached
+   * while the session and the task's model are unchanged.
+   */
+  stats(task: TaskRecord): CrewStats {
+    const path = newestSession(this.files(task));
+    if (!path) return emptyCrewStats;
+    const read = this.follower(path).read();
+    const key = `${path}:${read.generation}:${task.model ?? ""}`;
+    const cached = this.statsCache.get(path);
+    if (cached?.key === key) return cached.stats;
+    const stats = statsOf(read.entries, task, this.options.contextWindowOf);
+    this.statsCache.delete(path);
+    // A window no runtime knows yet may settle on a later poll, so only a
+    // reading with a window is kept; an unknown one is read again.
+    if (stats.window !== null) {
+      this.statsCache.set(path, { key, stats });
+      if (this.statsCache.size > FOLLOWED_MAX) {
+        const oldest = this.statsCache.keys().next().value;
+        if (oldest !== undefined) this.statsCache.delete(oldest);
+      }
+    }
+    return stats;
+  }
+
   private files(task: TaskRecord): string[] {
     return crewSessionFiles(
       this.options.recordDirOf(task.id),
@@ -238,6 +275,91 @@ export class CrewTranscripts {
     }
     return follower;
   }
+}
+
+function newestSession(paths: readonly string[]): string | null {
+  let newest: string | null = null;
+  let newestAt = Number.NEGATIVE_INFINITY;
+  for (const path of paths) {
+    let mtime: number;
+    try {
+      mtime = statSync(path).mtimeMs;
+    } catch {
+      continue;
+    }
+    if (mtime > newestAt) {
+      newest = path;
+      newestAt = mtime;
+    }
+  }
+  return newest;
+}
+
+function statsOf(
+  entries: readonly JsonRecord[],
+  task: TaskRecord,
+  contextWindowOf: CrewTranscriptsOptions["contextWindowOf"],
+): CrewStats {
+  for (let index = entries.length - 1; index >= 0; index -= 1) {
+    const entry = entries[index];
+    if (entry?.type !== "message") continue;
+    const message = asRecord(entry.message);
+    if (message?.role !== "assistant") continue;
+    const usage = asRecord(message.usage);
+    const ctx = contextTokensOf(usage);
+    if (ctx === null) continue;
+    const ref = modelRefOf(message, task);
+    const window = ref && contextWindowOf ? contextWindowOf(ref) : null;
+    return {
+      tps: speedOf(usage, message.durationMs),
+      ctx,
+      window: window && window > 0 ? window : null,
+    };
+  }
+  return emptyCrewStats;
+}
+
+function asRecord(value: unknown): JsonRecord | null {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as JsonRecord)
+    : null;
+}
+
+function counterOf(usage: JsonRecord, key: string): number {
+  const value = usage[key];
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+function contextTokensOf(usage: JsonRecord | null): number | null {
+  if (!usage) return null;
+  const total = counterOf(usage, "totalTokens");
+  if (total > 0) return Math.round(total);
+  const sum =
+    counterOf(usage, "input") +
+    counterOf(usage, "cacheRead") +
+    counterOf(usage, "cacheWrite") +
+    counterOf(usage, "output");
+  return sum > 0 ? Math.round(sum) : null;
+}
+
+function speedOf(usage: JsonRecord | null, durationMs: unknown): number | null {
+  if (!usage || typeof durationMs !== "number" || !Number.isFinite(durationMs) || durationMs <= 0) {
+    return null;
+  }
+  const output = usage.output;
+  if (typeof output !== "number" || !Number.isFinite(output) || output <= 0) return null;
+  return (output / durationMs) * 1000;
+}
+
+function modelRefOf(
+  message: JsonRecord,
+  task: TaskRecord,
+): { provider: string; id: string } | null {
+  const taskRef = task.model ? parseOfferingKey(task.model) : null;
+  const provider = typeof message.provider === "string" ? message.provider : "";
+  const id = typeof message.model === "string" ? message.model : "";
+  if (id) return { provider: provider || taskRef?.provider || "", id };
+  return taskRef;
 }
 
 /**

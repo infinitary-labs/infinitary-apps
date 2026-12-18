@@ -1448,6 +1448,8 @@
 "crewmateClaudeSwitched" = "Vous avez déplacé cette tâche vers le compte Claude %1$@ ; elle garde sa conversation";
 "crewmateClosed" = "Cette tâche est terminée ; sa conversation se lit telle qu’elle s’est déroulée.";
 "crewmateCompacted" = "Sa conversation a été raccourcie pour tenir.";
+"crewmateContext" = "Contexte %2$@ sur %3$@ (%1$@ %%)";
+"crewmateContextUsed" = "Contexte %1$@";
 "crewmateEmpty" = "Aucune ligne de conversation à afficher pour l’instant.";
 "crewmateFailed" = "Son tour a échoué :";
 "crewmateField" = "Message à l’équipier";
@@ -1490,6 +1492,7 @@
 "crewmateRunning" = "en cours…";
 "crewmateSendsTo" = "à l’équipier";
 "crewmateShowCard" = "Afficher la carte";
+"crewmateSpeed" = "~%1$@ tok/s";
 "crewmateStop" = "Arrêter";
 "crewmateStoppedApp" = "Son tour a été arrêté.";
 "crewmateStoppedCaptain" = "Vous avez arrêté son tour.";

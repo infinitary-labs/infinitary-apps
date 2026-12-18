@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "4364e2928c2d27d5"
+    "2d5832435bf1c968"
   "#a-task-split-into-parts":
     "9be64c333b17ce3a"
   "#tags":
@@ -143,7 +143,7 @@ Dưới tiêu đề là một hàng thẻ mục:
 - **Thẻ**: các thẻ mà tác vụ đã cho bạn xem, kèm số lượng.
 - **Tệp**: mọi tệp, ảnh, bản ghi và đoạn âm thanh trên các thẻ của tác vụ, mỗi thứ một lần, kèm số lượng. Lưu hoặc mở các tệp, lưu tất cả cùng lúc, và mở ảnh cùng bản ghi trong trình xem ảnh. Một tệp là PDF, bản ghi, ảnh hoặc âm thanh có **Xem**, mở tệp trong trình xem riêng của ứng dụng.
 - **Hoạt động**: mọi dòng mà tác vụ đã viết, theo thứ tự.
-- **Thủy thủ**: cuộc trò chuyện riêng của thủy thủ, từng dòng một, trong khi nó làm việc.
+- **Thủy thủ**: cuộc trò chuyện riêng của thủy thủ, từng dòng một, trong khi nó làm việc. Dòng trạng thái cũng hiển thị tốc độ của yêu cầu gần nhất tính bằng token mỗi giây và mức sử dụng cửa sổ ngữ cảnh của mô hình.
 - **Trình duyệt**: một trang mà thủy thủ đã mở trong trình duyệt riêng của nó, khi có.
   Xem [Trình duyệt của thủy thủ đoàn](/vi/the-crews-browser/).
 

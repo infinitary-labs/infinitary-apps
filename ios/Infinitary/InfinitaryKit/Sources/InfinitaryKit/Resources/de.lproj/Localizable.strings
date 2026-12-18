@@ -1448,6 +1448,8 @@
 "crewmateClaudeSwitched" = "Du hast diese Aufgabe auf das Claude-Konto %1$@ verschoben; die Unterhaltung bleibt erhalten";
 "crewmateClosed" = "Diese Aufgabe ist geschlossen; die Unterhaltung liest sich, wie sie ablief.";
 "crewmateCompacted" = "Seine Unterhaltung wurde gekürzt, damit sie passt.";
+"crewmateContext" = "Kontext %2$@ von %3$@ (%1$@ %%)";
+"crewmateContextUsed" = "Kontext %1$@";
 "crewmateEmpty" = "Noch keine Zeilen der Unterhaltung zu zeigen.";
 "crewmateFailed" = "Sein Durchgang ist fehlgeschlagen:";
 "crewmateField" = "Nachricht an das Crewmitglied";
@@ -1490,6 +1492,7 @@
 "crewmateRunning" = "läuft …";
 "crewmateSendsTo" = "an das Crewmitglied";
 "crewmateShowCard" = "Karte anzeigen";
+"crewmateSpeed" = "~%1$@ tok/s";
 "crewmateStop" = "Stoppen";
 "crewmateStoppedApp" = "Sein Durchgang wurde gestoppt.";
 "crewmateStoppedCaptain" = "Du hast seinen Durchgang gestoppt.";

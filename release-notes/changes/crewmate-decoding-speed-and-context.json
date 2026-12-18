@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "crewmate-decoding-speed-and-context",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "See a crewmate's speed and context fill",
+      "body": "The Crewmate tab's status line shows how fast the last request wrote tokens and how full the model's context window was. Both come from the crewmate's own session, so they stay when the task is idle and update as new requests land.",
+      "picture": {
+        "dark": "crewmate-decoding-speed-and-context-dark.webp",
+        "light": "crewmate-decoding-speed-and-context-light.webp",
+        "alt": "A task's Crewmate tab status line reading Idle, ~50 tok/s, and Context 142.5k of 262.1k (54%)"
+      },
+      "docsSite": ["tasks-and-crewmates"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

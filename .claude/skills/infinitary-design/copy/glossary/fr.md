@@ -60,6 +60,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | configuration profile (Mac) | profil de configuration | As the app's Set by your organization rows name it. |
 | connection (to a server) | connexion | The same word as sign-in; the sentence tells them apart. Feminine, so its status agrees: "Prête", "Vérifiée"; "En pause" for paused. |
 | connection file | fichier de connexions | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| context window | fenêtre de contexte | The tokens a model's conversation can hold. |
 | conversation | conversation | Never "session" or "transcription" for a crewmate's notes. |
 | cost limit | plafond de coût | A project's estimated-dollar cap; "plafond" keeps it apart from the plan's allowance. |
 | could not start (the Tasks count) | démarrage échoué | "2 démarrages échoués": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
@@ -239,6 +240,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | this computer | cet ordinateur | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | Ce téléphone; Cet iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread (a card's) | fil | |
+| tok/s | tok/s | Output tokens a second, as the usage panel reads it. |
 | token (a custom API's sign-in token) | jeton | "Commande de jeton"; the same word as billable model tokens. |
 | token, OAuth, credential (never said) | connexion, clé | "jetons" appears only for billable model tokens, as English "tokens" does. |
 | turn (one answer a model serves) | tour | « servir ce tour ». |

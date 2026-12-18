@@ -1448,6 +1448,8 @@
 "crewmateClaudeSwitched" = "このタスクを Claude アカウント %1$@ に移しました。会話はそのまま続きます";
 "crewmateClosed" = "このタスクは終了しています。会話は実行時のまま表示されます。";
 "crewmateCompacted" = "会話は収まるように短縮されました。";
+"crewmateContext" = "コンテキスト %2$@ / %3$@（%1$@%%）";
+"crewmateContextUsed" = "コンテキスト %1$@";
 "crewmateEmpty" = "表示できる会話の行はまだありません。";
 "crewmateFailed" = "ターンが失敗しました：";
 "crewmateField" = "乗組員へのメッセージ";
@@ -1490,6 +1492,7 @@
 "crewmateRunning" = "実行中…";
 "crewmateSendsTo" = "乗組員へ";
 "crewmateShowCard" = "カードを表示";
+"crewmateSpeed" = "~%1$@ tok/s";
 "crewmateStop" = "停止";
 "crewmateStoppedApp" = "ターンが停止されました。";
 "crewmateStoppedCaptain" = "あなたがターンを停止しました。";

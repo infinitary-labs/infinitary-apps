@@ -10,6 +10,8 @@
   "crewmateClaudeSwitched": "Você moveu esta tarefa para a conta do Claude {account}; ela mantém a conversa",
   "crewmateClosed": "Esta tarefa foi encerrada; a sessão dela aparece como foi executada.",
   "crewmateCompacted": "A conversa dele foi encurtada para caber.",
+  "crewmateContext": "Contexto {used} de {window} ({percent}%)",
+  "crewmateContextUsed": "Contexto {used}",
   "crewmateCut": {
     "plural": "count",
     "one": "{count} caractere a mais não é mostrado.",
@@ -76,6 +78,7 @@
   "crewmateRunning": "executando…",
   "crewmateSendsTo": "ao tripulante",
   "crewmateShowCard": "Mostrar o cartão",
+  "crewmateSpeed": "~{rate} tok/s",
   "crewmateStop": "Parar",
   "crewmateStoppedApp": "O turno dele foi parado.",
   "crewmateStoppedCaptain": "Você parou o turno dele.",

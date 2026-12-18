@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "4364e2928c2d27d5"
+    "2d5832435bf1c968"
   "#a-task-split-into-parts":
     "9be64c333b17ce3a"
   "#tags":
@@ -143,7 +143,7 @@ Embaixo do título fica uma fileira de abas:
 - **Cartões**: os cartões que a tarefa mostrou a você, com a quantidade.
 - **Arquivos**: cada arquivo, imagem, gravação e clipe de som dos cartões da tarefa, cada um uma vez, com a quantidade. Salve ou abra os arquivos, salve todos de uma vez e abra as imagens e gravações no visualizador de imagens. Um arquivo que é um PDF, uma gravação, uma imagem ou um som tem **Ver**, que o abre no visualizador do próprio app.
 - **Atividade**: cada linha que a tarefa escreveu, em ordem.
-- **Tripulante**: a conversa do próprio tripulante, linha por linha, enquanto ele trabalha.
+- **Tripulante**: a conversa do próprio tripulante, linha por linha, enquanto ele trabalha. A linha de status também mostra a velocidade da última solicitação em tokens por segundo e o preenchimento da janela de contexto do modelo.
 - **Navegador**: uma página que o tripulante abriu no próprio navegador, quando ele tem uma.
   Veja [O navegador da tripulação](/pt-br/the-crews-browser/).
 

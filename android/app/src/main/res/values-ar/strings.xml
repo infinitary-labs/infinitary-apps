@@ -1995,6 +1995,8 @@
     <string name="crewmateClaudeSwitched">نقلت هذه المهمة إلى حساب Claude %1$s؛ وتحتفظ بمحادثتها</string>
     <string name="crewmateClosed">هذه المهمة مغلقة؛ تُقرأ محادثتها كما جرت.</string>
     <string name="crewmateCompacted">اختُصرت محادثته ليتسع لها المجال.</string>
+    <string name="crewmateContext">السياق %2$s من %3$s (%1$s%%)</string>
+    <string name="crewmateContextUsed">السياق %1$s</string>
     <plurals name="crewmateCut">
         <item quantity="zero">لا يظهر %1$s حرف إضافي.</item>
         <item quantity="one">لا يظهر حرف إضافي واحد.</item>
@@ -2069,6 +2071,7 @@
     <string name="crewmateRunning">قيد التشغيل…</string>
     <string name="crewmateSendsTo">إلى فرد الطاقم</string>
     <string name="crewmateShowCard">عرض البطاقة</string>
+    <string name="crewmateSpeed">~%1$s tok/s</string>
     <string name="crewmateStop">إيقاف</string>
     <string name="crewmateStoppedApp">أُوقف دوره.</string>
     <string name="crewmateStoppedCaptain">أوقفت دوره.</string>

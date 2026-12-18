@@ -58,6 +58,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | configuration profile (Mac) | perfil de configuración | As macOS Spanish names it; its settings payload is the "carga de ajustes". |
 | connection (to a server) | conexión | Feminine, so its status agrees: "Lista", "Comprobada", "En pausa". |
 | connection file | archivo de conexiones | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| context window | ventana de contexto | The tokens a model's conversation can hold. |
 | conversation | conversación | A crewmate's session is "las notas del tripulante". |
 | cost limit | límite de costo | A project's estimated-dollar cap; kept apart from the plan's allowance, which never says "límite". |
 | could not start (the Tasks count) | inicio fallido | "inicios fallidos: 2": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
@@ -236,6 +237,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | this computer | esta computadora | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | Este teléfono; Este iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread (a card's) | hilo | |
+| tok/s | tok/s | Output tokens a second, as the usage panel reads it. |
 | token, credential (never said) | inicio de sesión, clave | "tokens facturables" stays only where English names billable tokens. |
 | turn (one answer a model serves) | turno | «atender este turno». |
 | Turn on… / Turn on | Activar… / Activar | "Activar…" opens the review whose button is "Activar"; "Turn off" is "Desactivar". |

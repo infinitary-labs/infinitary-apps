@@ -10,6 +10,8 @@
   "crewmateClaudeSwitched": "Bạn đã chuyển tác vụ này sang tài khoản Claude {account}; cuộc trò chuyện vẫn được giữ nguyên",
   "crewmateClosed": "Tác vụ này đã đóng; cuộc trò chuyện của nó được hiển thị đúng như lúc chạy.",
   "crewmateCompacted": "Cuộc trò chuyện đã được rút gọn cho vừa khung.",
+  "crewmateContext": "Ngữ cảnh {used} trên {window} ({percent}%)",
+  "crewmateContextUsed": "Ngữ cảnh {used}",
   "crewmateCut": {
     "plural": "count",
     "other": "Còn {count} ký tự không được hiển thị."
@@ -68,6 +70,7 @@
   "crewmateRunning": "đang chạy…",
   "crewmateSendsTo": "tới thủy thủ",
   "crewmateShowCard": "Hiện thẻ",
+  "crewmateSpeed": "~{rate} tok/s",
   "crewmateStop": "Dừng",
   "crewmateStoppedApp": "Lượt của nó đã được dừng.",
   "crewmateStoppedCaptain": "Bạn đã dừng lượt của nó.",

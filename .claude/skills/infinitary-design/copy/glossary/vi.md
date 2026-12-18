@@ -65,6 +65,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | configuration profile (Mac) | hồ sơ cấu hình | As macOS and the app's policy row name it; its settings payload is the "phần cài đặt". |
 | connection (to a server) | kết nối | Statuses: "Sẵn sàng", "Đã kiểm tra", "Tạm dừng". |
 | connection file | tệp kết nối | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| context window | cửa sổ ngữ cảnh | The tokens a model's conversation can hold. |
 | conversation | cuộc trò chuyện | Never "phiên" or "bản ghi" for a crewmate's notes. |
 | cost limit | giới hạn chi phí | A project's estimated-dollar cap; kept apart from the plan's allowance ("hạn mức"). |
 | could not start (the Tasks count) | không khởi chạy được | Short enough for the collapsed Tasks header; a task's own status keeps its full wording. |
@@ -264,6 +265,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | This phone, This iPad (the phone's Settings side) | Điện thoại này; iPad này | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread (a card's) | chuỗi trao đổi | "chuỗi trao đổi của thẻ". |
 | ticket (an outside work item) | phiếu | |
+| tok/s | tok/s | Output tokens a second, as the usage panel reads it. |
 | token (a custom API's sign-in token) | mã thông báo | "Lệnh lấy mã thông báo"; billable model tokens stay "token". |
 | token, OAuth, credential (never said) | đăng nhập, khóa | "token" appears only for billable model tokens, as English "tokens" does. |
 | turn (one answer a model serves) | lượt | “phục vụ được lượt này”. |

@@ -65,6 +65,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | concept / finding | Begriff / Erkenntnis | As the card references already say |
 | configuration profile (Mac) | Konfigurationsprofil | As macOS German names it; its settings payload is the „Einstellungs-Payload“. |
 | connection file | Verbindungsdatei | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| context window | Kontextfenster | The tokens a model's conversation can hold. |
 | conversation | Unterhaltung | Replaces session and transcript. |
 | could not start (the Tasks count) | Start gescheitert | "1 Start gescheitert": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps "Konnte nicht starten". |
 | credits (a provider's, paid past the allowance) | Guthaben | ChatGPT's Codex credits; Claude's are called extra usage. |
@@ -244,6 +245,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | this computer | dieser Computer | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | Dieses Telefon; Dieses iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread (a card's replies) | Verlauf | |
+| tok/s | tok/s | Output tokens a second, as the usage panel reads it. |
 | token (a sign-in token a command prints) | Token | Neuter ("das Token"); only in the custom API form, plural "Tokens" for counted model tokens. |
 | turn (one answer a model serves) | Durchgang | „diesen Durchgang übernehmen“; kept apart from a run (Lauf). |
 | unsafe data reader | Leser unsicherer Daten | A crewmate that reads words anyone can write. |

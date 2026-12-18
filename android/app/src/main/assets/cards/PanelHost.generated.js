@@ -56416,6 +56416,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Its conversation was shortened to fit.`;
   }
+  function crewmateContext(input2) {
+    const percent = input2.percent;
+    const used = input2.used;
+    const window2 = input2.window;
+    switch (currentLanguage()) {
+      case "ar":
+        return `السياق ${used} من ${window2} (${percent}%)`;
+      case "de":
+        return `Kontext ${used} von ${window2} (${percent} %)`;
+      case "es":
+        return `Contexto ${used} de ${window2} (${percent} %)`;
+      case "fr":
+        return `Contexte ${used} sur ${window2} (${percent} %)`;
+      case "ja":
+        return `コンテキスト ${used} / ${window2}（${percent}%）`;
+      case "ko":
+        return `컨텍스트 ${used} / ${window2} (${percent}%)`;
+      case "pl":
+        return `Kontekst ${used} z ${window2} (${percent}%)`;
+      case "pt-BR":
+        return `Contexto ${used} de ${window2} (${percent}%)`;
+      case "ru":
+        return `Контекст ${used} из ${window2} (${percent} %)`;
+      case "vi":
+        return `Ngữ cảnh ${used} trên ${window2} (${percent}%)`;
+      case "zh-Hans":
+        return `上下文：${used} / ${window2}（${percent}%）`;
+      case "zh-Hant":
+        return `上下文：${used} / ${window2}（${percent}%）`;
+      case "en-XA":
+        return `[Çöñţéẋţ ${used} öƒ ${window2} (${percent}%) ~~~~~~]`;
+      case "ar-XB":
+        return `‮Context ‬${used}‮ of ‬${window2}‮ (‬${percent}‮%)‬`;
+    }
+    return `Context ${used} of ${window2} (${percent}%)`;
+  }
+  function crewmateContextUsed(input2) {
+    const used = input2.used;
+    switch (currentLanguage()) {
+      case "ar":
+        return `السياق ${used}`;
+      case "de":
+        return `Kontext ${used}`;
+      case "es":
+        return `Contexto ${used}`;
+      case "fr":
+        return `Contexte ${used}`;
+      case "ja":
+        return `コンテキスト ${used}`;
+      case "ko":
+        return `컨텍스트 ${used}`;
+      case "pl":
+        return `Kontekst ${used}`;
+      case "pt-BR":
+        return `Contexto ${used}`;
+      case "ru":
+        return `Контекст ${used}`;
+      case "vi":
+        return `Ngữ cảnh ${used}`;
+      case "zh-Hans":
+        return `上下文 ${used}`;
+      case "zh-Hant":
+        return `上下文 ${used}`;
+      case "en-XA":
+        return `[Çöñţéẋţ ${used} ~~~]`;
+      case "ar-XB":
+        return `‮Context ‬${used}`;
+    }
+    return `Context ${used}`;
+  }
   function crewmateCut(input2) {
     const count = formatNumber(input2.count);
     switch (currentLanguage()) {
@@ -58316,6 +58386,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Show the card‬`;
     }
     return `Show the card`;
+  }
+  function crewmateSpeed(input2) {
+    const rate = input2.rate;
+    switch (currentLanguage()) {
+      case "ar":
+        return `~${rate} tok/s`;
+      case "de":
+        return `~${rate} tok/s`;
+      case "es":
+        return `~${rate} tok/s`;
+      case "fr":
+        return `~${rate} tok/s`;
+      case "ja":
+        return `~${rate} tok/s`;
+      case "ko":
+        return `~${rate} tok/s`;
+      case "pl":
+        return `~${rate} tok/s`;
+      case "pt-BR":
+        return `~${rate} tok/s`;
+      case "ru":
+        return `~${rate} tok/s`;
+      case "vi":
+        return `~${rate} tok/s`;
+      case "zh-Hans":
+        return `~${rate} tok/s`;
+      case "zh-Hant":
+        return `~${rate} tok/s`;
+      case "en-XA":
+        return `[~${rate} ţöķ/š ~~~]`;
+      case "ar-XB":
+        return `‮~‬${rate}‮ tok/s‬`;
+    }
+    return `~${rate} tok/s`;
   }
   function crewmateStop() {
     switch (currentLanguage()) {
@@ -247493,6 +247597,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateClaudeSwitched,
     crewmateClosed,
     crewmateCompacted,
+    crewmateContext,
+    crewmateContextUsed,
     crewmateCut,
     crewmateEarlier,
     crewmateEmpty,
@@ -247539,6 +247645,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateRunning,
     crewmateSendsTo,
     crewmateShowCard,
+    crewmateSpeed,
     crewmateStop,
     crewmateStoppedApp,
     crewmateStoppedCaptain,
@@ -254144,6 +254251,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateClaudeSwitched": ["account"],
     "crewmateClosed": [],
     "crewmateCompacted": [],
+    "crewmateContext": ["percent", "used", "window"],
+    "crewmateContextUsed": ["used"],
     "crewmateCut": ["count"],
     "crewmateEarlier": ["count"],
     "crewmateEmpty": [],
@@ -254190,6 +254299,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateRunning": [],
     "crewmateSendsTo": [],
     "crewmateShowCard": [],
+    "crewmateSpeed": ["rate"],
     "crewmateStop": [],
     "crewmateStoppedApp": [],
     "crewmateStoppedCaptain": [],
@@ -268766,12 +268876,23 @@ ${FRAME_KEYBOARD_SCRIPT}
     if (transcriptTail(read)) return withTail(held, read);
     return read;
   }
+  const crewStatsSchema = object({
+    /** Output tokens a second on the last request, or null when the session records no timing. */
+    tps: number().nonnegative().nullable(),
+    /** Tokens the last request carried into the context window, or null before one recorded usage. */
+    ctx: number().int().nonnegative().nullable(),
+    /** The model's context window, from the app's own model configs; null when unknown. */
+    window: number().int().positive().nullable()
+  });
+  const CREW_STATS_POLL_MS = 1e4;
   object({
     taskId: string(),
     /** What it is writing now. */
     text: string(),
     /** When its running turn began; null while none runs. */
-    since: number().nullable()
+    since: number().nullable(),
+    /** The session's last request speed and context fill; empty before one records usage. */
+    stats: crewStatsSchema.optional()
   });
   union([
     object({ ok: literal(true) }),
@@ -279000,16 +279121,23 @@ ${FRAME_KEYBOARD_SCRIPT}
       },
       description: "One task's crewmate session as a transcript: its words, calls, blocks and what it was told."
     }),
-    // What the crewmate is writing in its running turn, before its session holds it.
+    // What the crewmate is writing in its running turn, before its session
+    // holds it, with its last request's speed and context fill; those move
+    // without a task event, so the read also polls at the usage panel's cadence.
     "tasks.crewmate.live": entry({
       channel: "inf:tasks:crewmate:live",
       args: taskArgs,
       toRequest: (args) => [args.id],
       invalidate: {
         events: (event, args) => CREWMATE_LIVE_EVENTS.has(event.type) && taskIdOf(event) === args.id,
-        sameValue: (current, next) => current.text === next.text && current.since === next.since
+        pollMs: CREW_STATS_POLL_MS,
+        sameValue: (current, next) => {
+          const before = current;
+          const after = next;
+          return before.text === after.text && before.since === after.since && before.stats?.tps === after.stats?.tps && before.stats?.ctx === after.stats?.ctx && before.stats?.window === after.stats?.window;
+        }
       },
-      description: "What one task's crewmate is writing in its running turn, and since when."
+      description: "What one task's crewmate is writing in its running turn, since when, and its last request's speed and context fill."
     }),
     // Typed text finds closed work the board no longer lists (FI3-579 piece
     // 3). Re-read when the board changes, so a dropped task appears at once.

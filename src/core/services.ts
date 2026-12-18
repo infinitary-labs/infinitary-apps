@@ -415,7 +415,14 @@ export async function createServices(
   const broadcastEvent = eventSeam.broadcastEvent;
   const modelLabel = (model: string) => slots.nameOf(parseOfferingKey(model));
   // The record's Activity, timeline and transcripts read what each crewmate did from its kept sessions.
-  const crewRecords = startHomeCrewRecords({ paths, vault, tasks, cards: cardStore, modelLabel });
+  const crewRecords = startHomeCrewRecords({
+    paths,
+    vault,
+    auth,
+    tasks,
+    cards: cardStore,
+    modelLabel,
+  });
   const { crewmateTranscript, timeline } = crewRecords;
   const {
     taskProtocol,

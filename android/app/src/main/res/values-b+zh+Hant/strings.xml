@@ -1655,6 +1655,8 @@
     <string name="crewmateClaudeSwitched">你已把這項任務移到 Claude 帳號 %1$s；它保留原來的對話</string>
     <string name="crewmateClosed">這項任務已關閉；對話內容保持當時執行的樣子。</string>
     <string name="crewmateCompacted">它的對話已縮短以便容納。</string>
+    <string name="crewmateContext">上下文：%2$s / %3$s（%1$s%%）</string>
+    <string name="crewmateContextUsed">上下文 %1$s</string>
     <plurals name="crewmateCut">
         <item quantity="other">還有 %1$s 個字元未顯示。</item>
     </plurals>
@@ -1709,6 +1711,7 @@
     <string name="crewmateRunning">執行中…</string>
     <string name="crewmateSendsTo">給船員</string>
     <string name="crewmateShowCard">顯示卡片</string>
+    <string name="crewmateSpeed">~%1$s tok/s</string>
     <string name="crewmateStop">停止</string>
     <string name="crewmateStoppedApp">它這一輪已被停止。</string>
     <string name="crewmateStoppedCaptain">你停止了它這一輪。</string>

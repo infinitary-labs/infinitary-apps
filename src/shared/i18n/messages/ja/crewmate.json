@@ -10,6 +10,8 @@
   "crewmateClaudeSwitched": "このタスクを Claude アカウント {account} に移しました。会話はそのまま続きます",
   "crewmateClosed": "このタスクは終了しています。会話は実行時のまま表示されます。",
   "crewmateCompacted": "会話は収まるように短縮されました。",
+  "crewmateContext": "コンテキスト {used} / {window}（{percent}%）",
+  "crewmateContextUsed": "コンテキスト {used}",
   "crewmateCut": {
     "plural": "count",
     "other": "さらに{count}文字は表示されていません。"
@@ -68,6 +70,7 @@
   "crewmateRunning": "実行中…",
   "crewmateSendsTo": "乗組員へ",
   "crewmateShowCard": "カードを表示",
+  "crewmateSpeed": "~{rate} tok/s",
   "crewmateStop": "停止",
   "crewmateStoppedApp": "ターンが停止されました。",
   "crewmateStoppedCaptain": "あなたがターンを停止しました。",

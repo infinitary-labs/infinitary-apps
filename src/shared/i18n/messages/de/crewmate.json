@@ -10,6 +10,8 @@
   "crewmateClaudeSwitched": "Du hast diese Aufgabe auf das Claude-Konto {account} verschoben; die Unterhaltung bleibt erhalten",
   "crewmateClosed": "Diese Aufgabe ist geschlossen; die Unterhaltung liest sich, wie sie ablief.",
   "crewmateCompacted": "Seine Unterhaltung wurde gekürzt, damit sie passt.",
+  "crewmateContext": "Kontext {used} von {window} ({percent} %)",
+  "crewmateContextUsed": "Kontext {used}",
   "crewmateCut": {
     "plural": "count",
     "one": "{count} weiteres Zeichen wird nicht angezeigt.",
@@ -72,6 +74,7 @@
   "crewmateRunning": "läuft …",
   "crewmateSendsTo": "an das Crewmitglied",
   "crewmateShowCard": "Karte anzeigen",
+  "crewmateSpeed": "~{rate} tok/s",
   "crewmateStop": "Stoppen",
   "crewmateStoppedApp": "Sein Durchgang wurde gestoppt.",
   "crewmateStoppedCaptain": "Du hast seinen Durchgang gestoppt.",

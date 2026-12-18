@@ -1054,8 +1054,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         !askedFromAView() || askingViewLists(CREWMATE_TRANSCRIPT_TAILS),
       ),
 
-    "inf:tasks:crewmate:live": (taskId) =>
-      services.crewLive.read(taskId, services.supervisor.facts.turnStartedAt(taskId)),
+    "inf:tasks:crewmate:live": (taskId) => {
+      const live = services.crewLive.read(taskId, services.supervisor.facts.turnStartedAt(taskId));
+      return { ...live, stats: services.taskProtocol.crewmateStats(taskId) };
+    },
 
     "inf:tasks:crewmate:result": (taskId, ref) => services.taskProtocol.crewmateResult(taskId, ref),
 

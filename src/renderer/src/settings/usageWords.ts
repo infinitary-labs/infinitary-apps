@@ -1,4 +1,5 @@
 import {
+  compactTokens,
   formatLanguageDate,
   formatLanguageDateTime,
   formatList,
@@ -81,12 +82,7 @@ export function unitHeading(unit: UsageUnit): string {
   return unit === "tokens" ? m.settingsUsageHeadingTokens() : m.settingsUsageHeadingUsd();
 }
 
-export function compactTokens(tokens: number): string {
-  if (tokens >= 1e9) return `${(tokens / 1e9).toFixed(2)}B`;
-  if (tokens >= 1e6) return `${(tokens / 1e6).toFixed(2)}M`;
-  if (tokens >= 1e3) return `${(tokens / 1e3).toFixed(1)}k`;
-  return formatNumber(Math.round(tokens));
-}
+export { compactTokens };
 
 /** An estimate in US dollars: $17.18, $1,204, and under a cent never as $0.00. */
 export function dollars(usd: number): string {

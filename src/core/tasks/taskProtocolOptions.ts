@@ -3,6 +3,7 @@ import type { TaskCostView } from "@shared/costLimit";
 import type {
   CrewPicture,
   CrewResultText,
+  CrewStats,
   CrewTranscript,
   CrewTranscriptTail,
 } from "@shared/crewTranscript";
@@ -79,6 +80,8 @@ export type TaskProtocolOptions = {
     tail(transcript: CrewTranscript, base: string): CrewTranscriptTail | null;
     result(record: TaskRecord, ref: string): CrewResultText | null;
     picture(record: TaskRecord, ref: string): CrewPicture | null;
+    /** The newest session's last completed request, for the status line (`crewmate-live-stats.md`). */
+    stats(record: TaskRecord): CrewStats;
   };
   /** Deliver the focusable stack before any board shortcuts to it. */
   beforePush?: () => void;

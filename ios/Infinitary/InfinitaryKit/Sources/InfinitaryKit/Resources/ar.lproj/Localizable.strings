@@ -1448,6 +1448,8 @@
 "crewmateClaudeSwitched" = "نقلت هذه المهمة إلى حساب Claude %1$@؛ وتحتفظ بمحادثتها";
 "crewmateClosed" = "هذه المهمة مغلقة؛ تُقرأ محادثتها كما جرت.";
 "crewmateCompacted" = "اختُصرت محادثته ليتسع لها المجال.";
+"crewmateContext" = "السياق %2$@ من %3$@ (%1$@%%)";
+"crewmateContextUsed" = "السياق %1$@";
 "crewmateEmpty" = "لا توجد أسطر من المحادثة لعرضها بعد.";
 "crewmateFailed" = "تعذّر إكمال دوره:";
 "crewmateField" = "رسالة إلى فرد الطاقم";
@@ -1490,6 +1492,7 @@
 "crewmateRunning" = "قيد التشغيل…";
 "crewmateSendsTo" = "إلى فرد الطاقم";
 "crewmateShowCard" = "عرض البطاقة";
+"crewmateSpeed" = "~%1$@ tok/s";
 "crewmateStop" = "إيقاف";
 "crewmateStoppedApp" = "أُوقف دوره.";
 "crewmateStoppedCaptain" = "أوقفت دوره.";

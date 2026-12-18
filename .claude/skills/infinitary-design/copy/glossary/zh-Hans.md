@@ -63,6 +63,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | configuration profile (Mac) | 配置描述文件 | Apple's own Simplified Chinese name, as Settings → General names a policy's place. |
 | connection (between concepts) | 关联 | A graph link. |
 | connection file | 连接文件 | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| context window | 上下文窗口 | The tokens a model's conversation can hold. |
 | conversation | 对话 | Used instead of session or transcript. |
 | credits (a provider's, paid past the allowance) | 点数 | ChatGPT's Codex credits; Claude's are called extra usage. |
 | credits (X's pay-per-use credits, bought on its developer console) | 点数 | The same word as a provider's credits; 按量付费点数 where the pay-per-use sense matters. |
@@ -247,6 +248,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | this computer | 这台电脑 | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | 这台手机; 这台 iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread (on a card) | 讨论 | Short and plain, used for a card's replies. |
+| tok/s | tok/s | Output tokens a second, as the usage panel reads it. |
 | token (a collector's) | 令牌 | What a headers command prints for the collector. |
 | token (a custom API's token command) | 令牌 | Only on that form, where the person chose a command that prints one; model sizes stay "token" as on the usage line. |
 | token (on the Usage page) | token | Billable tokens stay as token, as in the first-run check line. |

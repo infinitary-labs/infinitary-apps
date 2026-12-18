@@ -63,6 +63,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | conflict (avoided) | 食い違い | Vocabulary rule: the word conflict is not restored. |
 | connection (between concepts) | つながり | Plain word for a graph link. |
 | connection file | 接続ファイル | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| context window | コンテキストウィンドウ | The tokens a model's conversation can hold. |
 | conversation | 会話 | Replaces session and transcript. |
 | could not start (the Tasks count) | 開始できず | 「1件が開始できず」: short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
 | credits (a provider's, paid past the allowance) | クレジット | ChatGPT's Codex credits; Claude's are called extra usage. |
@@ -249,6 +250,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | this computer | このコンピューター | Never 本機 or ホスト. Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | このスマートフォン; この iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | time zone | タイムゾーン | The common software word; Apple's 時間帯 also means a time of day and would blur beside a schedule. |
+| tok/s | tok/s | Output tokens a second, as the usage panel reads it. |
 | token (a custom API's token command and model sizes) | トークン | Only where the person chose a command that prints one, and for context and output sizes. |
 | token (what Usage counts) | トークン | The same unit as the model sizes in the custom API row above; a sign-in or a key is never a トークン. |
 | turn (one answer a model serves) | ターン | 「このターンを担当」. |

@@ -18,6 +18,14 @@ export function formatNumber(value: number, options?: Intl.NumberFormatOptions):
   return value.toLocaleString(languageLocale(), options);
 }
 
+/** A token count in a compact form: 950, 12.4k, 17.26M, 1.20B. */
+export function compactTokens(tokens: number): string {
+  if (tokens >= 1e9) return `${(tokens / 1e9).toFixed(2)}B`;
+  if (tokens >= 1e6) return `${(tokens / 1e6).toFixed(2)}M`;
+  if (tokens >= 1e3) return `${(tokens / 1e3).toFixed(1)}k`;
+  return formatNumber(Math.round(tokens));
+}
+
 /** `formatNumber`'s pieces, to see what the language did with a request, such as whether compact shortened. */
 export function formatNumberParts(
   value: number,

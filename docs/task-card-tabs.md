@@ -93,8 +93,10 @@ It reads three things and stores nothing:
   A working crewmate's new line then costs a view about its own bytes; the window on the home takes these answers, a paired view or phone only when its hello lists that change, and any other reader, or one naming an older revision, gets the whole transcript.
   A reader whose tail does not fit what it holds reads the whole transcript again.
   The revision names each session by its file's name and its follower's generation, which no other follower shares, because the client's own file and the app's copy share a name: when one stands in for the other, the transcript moves too, and never keeps lines from before the swap.
-- `tasks.crewmate.live` (`inf:tasks:crewmate:live`) is what the crewmate is writing now that its session does not hold yet, and when its running turn began: `CrewLiveText`, fed at the `broadcastEvent` seam and cleared at each call and each turn's end, and the supervisor's own turn clock.
+- `tasks.crewmate.live` (`inf:tasks:crewmate:live`) is what the crewmate is writing now that its session does not hold yet, when its running turn began, and the newest session's last completed request: `CrewLiveText`, fed at the `broadcastEvent` seam and cleared at each call and each turn's end, the supervisor's own turn clock, and `CrewTranscripts.stats`.
   It is the product's own buffer, in every build: Observe's stays behind Observe's own gate (`docs/dev-observe.md`).
+  Its `stats` (`{ tps, ctx, window }`, `crewmate-live-stats.md`) come from the last assistant message of the newest session that recorded usage: `ctx` is the tokens it carried into the context window (`totalTokens`, or the counters summed), `tps` is its output tokens a second from `durationMs` (null when the session records no duration, as Claude's client lines do), and `window` is the model's context window from the app's own model configs (`createContextWindowLookup`, over the base Pi runtime and every enabled Pi account's catalog; null when none knows the model).
+  The read also polls every 10 seconds, as the usage panel's crew list does, since a request's usage lands in the session without a task event.
 - `tasks.detail`, for the chrome, the status line, the cards a card block names and the pull request a change block names.
 
 The transcript's lines (`CrewLine`, `src/shared/crewTranscript.ts`):
@@ -122,6 +124,7 @@ The transcript's lines (`CrewLine`, `src/shared/crewTranscript.ts`):
 - Where a turn was stopped and who stopped it, from the record's `interrupted` events, a compacted conversation, and a turn the model could not finish.
 
 It never shows the crewmate's thinking, a system prompt, sign-ins, usage or token counts, nor the client's own notices (a background command finishing, `[Request interrupted by user]`); every string is redacted as an Observe line is (`redactObserveText`).
+The status line beside it reads the last completed request's speed (`~51 tok/s`, output tokens a second) and context fill (`Context 142.5k of 262.1k (54%)`, or `Context 142.5k` when the window is unknown), each omitted when the session recorded no such reading.
 The transcript keeps its newest 10,000 lines and counts the rest.
 It draws only the lines near its visible box, each measured as it draws, with the lines above and below standing as space of their height (`useWindowedRows`, [`docs/renderer.md`](renderer.md), "Long lists"), so a long session opens at its newest line as fast as a short one.
 It follows its end while the captain reads at its end, and stays where the captain scrolled otherwise.
@@ -129,6 +132,7 @@ The message box under it is drawn apart from the transcript, so a streamed word 
 A fold's whole result and a call's pictures are read when shown and let go when the tab closes, so an idle task keeps none of them in the window.
 
 The status line reads where the crewmate stands, from the task's typed state (`crewStateOf`, `src/renderer/src/cards/crewmateState.ts`): Working with the running turn's age, `⌃C to interrupt` and Stop; Paused while the captain holds its browser; Waiting on you while a card of its waits on the captain; Idle; or nothing on a closed task, which keeps its Crewmate tab as a read-only replay with no prompt.
+After the state and age it shows the last completed request's speed and context fill, from `live.stats` (`crewSpeedWords`, `crewContextWords`), formatted in the app's language.
 
 With no card docked in the Browser tab, its folded Crewmate line opens this same transcript and message box beside the page ([`docs/task-browser.md`](task-browser.md), "The crewmate beside the page").
 

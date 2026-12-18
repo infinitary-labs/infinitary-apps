@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "4364e2928c2d27d5"
+    "2d5832435bf1c968"
   "#a-task-split-into-parts":
     "9be64c333b17ce3a"
   "#tags":
@@ -143,7 +143,7 @@ Sous son titre se trouve une rangée d’onglets :
 - **Cartes** : les cartes que la tâche vous a montrées, avec leur nombre.
 - **Fichiers** : chaque fichier, image, enregistrement et extrait sonore des cartes de la tâche, chacun une seule fois, avec leur nombre. Enregistrez ou ouvrez les fichiers, enregistrez-les tous d’un coup, et ouvrez les images et les enregistrements dans la visionneuse d’images. Un fichier qui est un PDF, un enregistrement, une image ou un son a **Voir**, qui l’ouvre dans la visionneuse de l’app.
 - **Activité** : chaque ligne qu’a écrite la tâche, dans l’ordre.
-- **Équipier** : la conversation de l’équipier lui-même, ligne par ligne, pendant qu’il travaille.
+- **Équipier** : la conversation de l’équipier lui-même, ligne par ligne, pendant qu’il travaille. La ligne d’état indique aussi la vitesse de la dernière requête en jetons par seconde et le remplissage de la fenêtre de contexte du modèle.
 - **Navigateur** : une page que l’équipier a ouverte dans son propre navigateur, quand il en a une.
   Voir [Le navigateur de l’équipage](/fr/the-crews-browser/).
 

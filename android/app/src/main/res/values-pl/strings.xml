@@ -1859,6 +1859,8 @@
     <string name="crewmateClaudeSwitched">To zadanie zostało przez ciebie przeniesione na konto Claude %1$s; zachowuje swoją rozmowę</string>
     <string name="crewmateClosed">To zadanie jest zamknięte; jego rozmowa jest pokazana tak, jak przebiegała.</string>
     <string name="crewmateCompacted">Jego rozmowa została skrócona, żeby się zmieścić.</string>
+    <string name="crewmateContext">Kontekst %2$s z %3$s (%1$s%%)</string>
+    <string name="crewmateContextUsed">Kontekst %1$s</string>
     <plurals name="crewmateCut">
         <item quantity="one">%1$s kolejny znak nie jest pokazany.</item>
         <item quantity="few">%1$s kolejne znaki nie są pokazane.</item>
@@ -1925,6 +1927,7 @@
     <string name="crewmateRunning">działa…</string>
     <string name="crewmateSendsTo">do członka załogi</string>
     <string name="crewmateShowCard">Pokaż kartę</string>
+    <string name="crewmateSpeed">~%1$s tok/s</string>
     <string name="crewmateStop">Zatrzymaj</string>
     <string name="crewmateStoppedApp">Jego tura została zatrzymana.</string>
     <string name="crewmateStoppedCaptain">Jego tura została zatrzymana przez ciebie.</string>

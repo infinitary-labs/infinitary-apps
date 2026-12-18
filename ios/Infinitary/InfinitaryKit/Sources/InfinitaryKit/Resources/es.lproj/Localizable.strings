@@ -1448,6 +1448,8 @@
 "crewmateClaudeSwitched" = "Moviste esta tarea a la cuenta de Claude %1$@; conserva su conversación";
 "crewmateClosed" = "Esta tarea está cerrada; sus notas se leen tal como ocurrieron.";
 "crewmateCompacted" = "Su conversación se acortó para que cupiera.";
+"crewmateContext" = "Contexto %2$@ de %3$@ (%1$@ %%)";
+"crewmateContextUsed" = "Contexto %1$@";
 "crewmateEmpty" = "Aún no hay líneas de notas que mostrar.";
 "crewmateFailed" = "Su turno falló:";
 "crewmateField" = "Mensaje para el tripulante";
@@ -1490,6 +1492,7 @@
 "crewmateRunning" = "en curso…";
 "crewmateSendsTo" = "para el tripulante";
 "crewmateShowCard" = "Mostrar la tarjeta";
+"crewmateSpeed" = "~%1$@ tok/s";
 "crewmateStop" = "Detener";
 "crewmateStoppedApp" = "Su turno se detuvo.";
 "crewmateStoppedCaptain" = "Detuviste su turno.";

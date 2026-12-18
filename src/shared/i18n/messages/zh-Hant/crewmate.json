@@ -10,6 +10,8 @@
   "crewmateClaudeSwitched": "你已把這項任務移到 Claude 帳號 {account}；它保留原來的對話",
   "crewmateClosed": "這項任務已關閉；對話內容保持當時執行的樣子。",
   "crewmateCompacted": "它的對話已縮短以便容納。",
+  "crewmateContext": "上下文：{used} / {window}（{percent}%）",
+  "crewmateContextUsed": "上下文 {used}",
   "crewmateCut": {
     "plural": "count",
     "other": "還有 {count} 個字元未顯示。"
@@ -68,6 +70,7 @@
   "crewmateRunning": "執行中…",
   "crewmateSendsTo": "給船員",
   "crewmateShowCard": "顯示卡片",
+  "crewmateSpeed": "~{rate} tok/s",
   "crewmateStop": "停止",
   "crewmateStoppedApp": "它這一輪已被停止。",
   "crewmateStoppedCaptain": "你停止了它這一輪。",

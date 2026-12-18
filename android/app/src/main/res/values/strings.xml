@@ -1723,6 +1723,8 @@
     <string name="crewmateClaudeSwitched">You moved this task to the Claude account %1$s; it keeps its conversation</string>
     <string name="crewmateClosed">This task is closed; its session reads as it ran.</string>
     <string name="crewmateCompacted">Its conversation was shortened to fit.</string>
+    <string name="crewmateContext">Context %2$s of %3$s (%1$s%%)</string>
+    <string name="crewmateContextUsed">Context %1$s</string>
     <plurals name="crewmateCut">
         <item quantity="one">%1$s more character is not shown.</item>
         <item quantity="other">%1$s more characters are not shown.</item>
@@ -1781,6 +1783,7 @@
     <string name="crewmateRunning">running…</string>
     <string name="crewmateSendsTo">to the crewmate</string>
     <string name="crewmateShowCard">Show the card</string>
+    <string name="crewmateSpeed">~%1$s tok/s</string>
     <string name="crewmateStop">Stop</string>
     <string name="crewmateStoppedApp">Its turn was stopped.</string>
     <string name="crewmateStoppedCaptain">You stopped its turn.</string>

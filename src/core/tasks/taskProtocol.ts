@@ -3,8 +3,10 @@ import type { Card } from "@shared/cards";
 import {
   type CrewPicture,
   type CrewResultText,
+  type CrewStats,
   type CrewTranscript,
   type CrewTranscriptRead,
+  emptyCrewStats,
   emptyTranscript,
 } from "@shared/crewTranscript";
 import type { FmEvent } from "@shared/events";
@@ -487,6 +489,13 @@ export class TaskProtocol {
     if (held === transcript.revision)
       return { taskId: transcript.taskId, revision: transcript.revision, unchanged: true };
     return (takesTails && this.options.transcript?.tail(transcript, held)) || transcript;
+  }
+
+  /** The last completed request of the task's crewmate session, for the status line. */
+  crewmateStats(id: string): CrewStats {
+    const record = this.options.tasks.get(id);
+    if (!record) throw new Error(`Unknown task "${id}".`);
+    return this.options.transcript?.stats(record) ?? emptyCrewStats;
   }
 
   /** One call's whole result in the task's crewmate's session; null when it is gone. */

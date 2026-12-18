@@ -1,7 +1,14 @@
 import type { CrewLine, CrewTranscript } from "@shared/crewTranscript";
 import type { TaskDetail } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
-import { cardOfBlock, crewStateOf, liveWords, runningCalls } from "./crewmateState";
+import {
+  cardOfBlock,
+  crewContextWords,
+  crewSpeedWords,
+  crewStateOf,
+  liveWords,
+  runningCalls,
+} from "./crewmateState";
 
 const detail = (over: Partial<TaskDetail> = {}): TaskDetail =>
   ({
@@ -55,6 +62,21 @@ describe("the Crewmate tab's state", () => {
     ];
     expect([...runningCalls(lines, true)]).toEqual(["now"]);
     expect([...runningCalls(lines, false)]).toEqual([]);
+  });
+
+  it("words the last request's speed and the session's context fill, each omitted when unknown", () => {
+    const stats = { tps: 50.84, ctx: 142500, window: 262144 };
+    expect(crewSpeedWords(stats)).toBe("~51 tok/s");
+    expect(crewContextWords(stats)).toBe("Context 142.5k of 262.1k (54%)");
+    expect(crewContextWords({ tps: null, ctx: 4000, window: 200000 })).toBe(
+      "Context 4.0k of 200.0k (2.0%)",
+    );
+    expect(crewContextWords({ tps: null, ctx: 4000, window: null })).toBe("Context 4.0k");
+    expect(crewContextWords({ tps: null, ctx: 4000, window: 0 })).toBe("Context 4.0k");
+    expect(crewSpeedWords({ tps: null, ctx: 4000, window: 200000 })).toBeNull();
+    expect(crewContextWords({ tps: 50, ctx: null, window: 200000 })).toBeNull();
+    expect(crewSpeedWords(null)).toBeNull();
+    expect(crewContextWords(undefined)).toBeNull();
   });
 
   it("finds the card a card block names by the id the crewmate gave it, else by its title", () => {

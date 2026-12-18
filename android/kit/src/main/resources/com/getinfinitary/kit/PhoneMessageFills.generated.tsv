@@ -1515,6 +1515,8 @@ crewmateClaudeRunOutMoveFailed	detail,from
 crewmateClaudeSwitched	account	
 crewmateClosed		
 crewmateCompacted		
+crewmateContext	percent,used,window	
+crewmateContextUsed	used	
 crewmateCut	count	count
 crewmateEarlier	count	count
 crewmateEmpty		
@@ -1561,6 +1563,7 @@ crewmateRoutedAgain	left,model
 crewmateRunning		
 crewmateSendsTo		
 crewmateShowCard		
+crewmateSpeed	rate	
 crewmateStop		
 crewmateStoppedApp		
 crewmateStoppedCaptain		

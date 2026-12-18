@@ -1655,6 +1655,8 @@
     <string name="crewmateClaudeSwitched">このタスクを Claude アカウント %1$s に移しました。会話はそのまま続きます</string>
     <string name="crewmateClosed">このタスクは終了しています。会話は実行時のまま表示されます。</string>
     <string name="crewmateCompacted">会話は収まるように短縮されました。</string>
+    <string name="crewmateContext">コンテキスト %2$s / %3$s（%1$s%%）</string>
+    <string name="crewmateContextUsed">コンテキスト %1$s</string>
     <plurals name="crewmateCut">
         <item quantity="other">さらに%1$s文字は表示されていません。</item>
     </plurals>
@@ -1709,6 +1711,7 @@
     <string name="crewmateRunning">実行中…</string>
     <string name="crewmateSendsTo">乗組員へ</string>
     <string name="crewmateShowCard">カードを表示</string>
+    <string name="crewmateSpeed">~%1$s tok/s</string>
     <string name="crewmateStop">停止</string>
     <string name="crewmateStoppedApp">ターンが停止されました。</string>
     <string name="crewmateStoppedCaptain">あなたがターンを停止しました。</string>

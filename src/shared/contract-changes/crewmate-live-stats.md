@@ -1,0 +1,2 @@
+Adds an optional `stats` object to the `inf:tasks:crewmate:live` answer: `{ tps, ctx, window }`, the newest session's last completed request speed in output tokens a second (`tps`, null when the session records no timing), the tokens it carried into the context window (`ctx`, null before usage is recorded), and the model's context window from the app's model configs (`window`, null when unknown).
+A reader without the change ignores the extra field, and a home without it answers without `stats`, so the view draws the status line alone.

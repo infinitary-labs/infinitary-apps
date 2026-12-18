@@ -110,7 +110,7 @@ Under its title is a row of tabs:
 - **Cards**: the cards the task has shown you, with how many.
 - **Files**: every file, picture, recording and sound clip on the task's cards, each once, with how many. Save or open the files, save them all at once, and open the pictures and recordings in the picture viewer. A file that is a PDF, a recording, a picture or a sound has **View**, which opens it in the app's own viewer.
 - **Activity**: every line the task has written, in order.
-- **Crewmate**: the crewmate's own session, line by line, as it works.
+- **Crewmate**: the crewmate's own session, line by line, as it works. Its status line also shows the last request's speed in tokens a second and how full the model's context window is.
 - **Browser**: a page the crewmate opened in its own browser, when it has one.
   See [The crew's browser](/the-crews-browser/).
 

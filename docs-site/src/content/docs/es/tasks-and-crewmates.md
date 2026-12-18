@@ -9,7 +9,7 @@ source:
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
-    "4364e2928c2d27d5"
+    "2d5832435bf1c968"
   "#a-task-split-into-parts":
     "9be64c333b17ce3a"
   "#tags":
@@ -143,7 +143,7 @@ Debajo de su título hay una fila de pestañas:
 - **Tarjetas**: las tarjetas que la tarea te ha mostrado, con cuántas son.
 - **Archivos**: cada archivo, imagen, grabación y clip de sonido de las tarjetas de la tarea, cada uno una vez, con cuántos son. Guarda o abre los archivos, guárdalos todos a la vez y abre las imágenes y grabaciones en el visor de imágenes. Un archivo que es un PDF, una grabación, una imagen o un sonido tiene **Ver**, que lo abre en el visor propio de la app.
 - **Actividad**: cada línea que la tarea ha escrito, en orden.
-- **Tripulante**: la propia conversación del tripulante, línea por línea, mientras trabaja.
+- **Tripulante**: la propia conversación del tripulante, línea por línea, mientras trabaja. La línea de estado también muestra la velocidad de la última solicitud en tokens por segundo y cuánto ocupa la ventana de contexto del modelo.
 - **Navegador**: una página que el tripulante abrió en su propio navegador, cuando tiene una.
   Consulta [El navegador de la tripulación](/es/the-crews-browser/).
 

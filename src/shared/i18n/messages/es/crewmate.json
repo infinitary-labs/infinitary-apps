@@ -10,6 +10,8 @@
   "crewmateClaudeSwitched": "Moviste esta tarea a la cuenta de Claude {account}; conserva su conversación",
   "crewmateClosed": "Esta tarea está cerrada; sus notas se leen tal como ocurrieron.",
   "crewmateCompacted": "Su conversación se acortó para que cupiera.",
+  "crewmateContext": "Contexto {used} de {window} ({percent} %)",
+  "crewmateContextUsed": "Contexto {used}",
   "crewmateCut": {
     "plural": "count",
     "one": "No se muestra {count} carácter más.",
@@ -76,6 +78,7 @@
   "crewmateRunning": "en curso…",
   "crewmateSendsTo": "para el tripulante",
   "crewmateShowCard": "Mostrar la tarjeta",
+  "crewmateSpeed": "~{rate} tok/s",
   "crewmateStop": "Detener",
   "crewmateStoppedApp": "Su turno se detuvo.",
   "crewmateStoppedCaptain": "Detuviste su turno.",

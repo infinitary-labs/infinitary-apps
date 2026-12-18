@@ -64,6 +64,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | configuration profile (Mac) | 設定描述檔 | Apple's own Taiwan name, as Settings → General names a policy's place. |
 | connection (between concepts) | 關聯 | A graph link, counter 條. |
 | connection file | 連線檔案 | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| context window | 上下文視窗 | The tokens a model's conversation can hold. |
 | conversation | 對話 | Also used for a crewmate's session; 工作階段 is avoided. |
 | credits (a provider's, paid past the allowance) | 點數 | ChatGPT's Codex credits; Claude's are called extra usage. |
 | credits (X's pay-per-use credits, bought on its developer console) | 點數 | The same word as a provider's credits; 按量計費點數 where the pay-per-use sense matters. |
@@ -256,6 +257,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | this computer | 這台電腦 | Counter 台. Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | 這支手機; 這台 iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread (a card's) | 討論串 | Taiwan's forum word for a thread. |
+| tok/s | tok/s | Output tokens a second, as the usage panel reads it. |
 | token (a collector's) | 權杖 | What a headers command prints for the collector. |
 | token (a custom API's token command) | 權杖 | Microsoft Taiwan's word, only on that form; model sizes stay "token" as on the usage line. |
 | token, credential (never said for a sign-in) | 登入 | Billable tokens on the usage line stay as token, as in English. |

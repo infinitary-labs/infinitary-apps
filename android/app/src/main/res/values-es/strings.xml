@@ -1791,6 +1791,8 @@
     <string name="crewmateClaudeSwitched">Moviste esta tarea a la cuenta de Claude %1$s; conserva su conversación</string>
     <string name="crewmateClosed">Esta tarea está cerrada; sus notas se leen tal como ocurrieron.</string>
     <string name="crewmateCompacted">Su conversación se acortó para que cupiera.</string>
+    <string name="crewmateContext">Contexto %2$s de %3$s (%1$s %%)</string>
+    <string name="crewmateContextUsed">Contexto %1$s</string>
     <plurals name="crewmateCut">
         <item quantity="one">No se muestra %1$s carácter más.</item>
         <item quantity="many">No se muestran %1$s de caracteres más.</item>
@@ -1853,6 +1855,7 @@
     <string name="crewmateRunning">en curso…</string>
     <string name="crewmateSendsTo">para el tripulante</string>
     <string name="crewmateShowCard">Mostrar la tarjeta</string>
+    <string name="crewmateSpeed">~%1$s tok/s</string>
     <string name="crewmateStop">Detener</string>
     <string name="crewmateStoppedApp">Su turno se detuvo.</string>
     <string name="crewmateStoppedCaptain">Detuviste su turno.</string>

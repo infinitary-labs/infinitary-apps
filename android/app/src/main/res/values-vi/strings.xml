@@ -1655,6 +1655,8 @@
     <string name="crewmateClaudeSwitched">Bạn đã chuyển tác vụ này sang tài khoản Claude %1$s; cuộc trò chuyện vẫn được giữ nguyên</string>
     <string name="crewmateClosed">Tác vụ này đã đóng; cuộc trò chuyện của nó được hiển thị đúng như lúc chạy.</string>
     <string name="crewmateCompacted">Cuộc trò chuyện đã được rút gọn cho vừa khung.</string>
+    <string name="crewmateContext">Ngữ cảnh %2$s trên %3$s (%1$s%%)</string>
+    <string name="crewmateContextUsed">Ngữ cảnh %1$s</string>
     <plurals name="crewmateCut">
         <item quantity="other">Còn %1$s ký tự không được hiển thị.</item>
     </plurals>
@@ -1709,6 +1711,7 @@
     <string name="crewmateRunning">đang chạy…</string>
     <string name="crewmateSendsTo">tới thủy thủ</string>
     <string name="crewmateShowCard">Hiện thẻ</string>
+    <string name="crewmateSpeed">~%1$s tok/s</string>
     <string name="crewmateStop">Dừng</string>
     <string name="crewmateStoppedApp">Lượt của nó đã được dừng.</string>
     <string name="crewmateStoppedCaptain">Bạn đã dừng lượt của nó.</string>

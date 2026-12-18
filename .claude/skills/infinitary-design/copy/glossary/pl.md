@@ -73,6 +73,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | concept / finding | pojęcie / ustalenie | |
 | configuration profile (Mac) | profil konfiguracji | As macOS Polish names it; its settings payload is the "pakiet danych ustawień". |
 | connection file | plik połączeń | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| context window | okno kontekstu | The tokens a model's conversation can hold. |
 | conversation | rozmowa | Replaces session and transcript. |
 | could not start (the Tasks count) | błąd uruchomienia | "1 błąd uruchomienia": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps "Nie udało się uruchomić". |
 | credits (a provider's, paid past the allowance) | kredyty | ChatGPT's Codex credits; Claude's are called extra usage. |
@@ -276,6 +277,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | this computer | ten komputer | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | Ten telefon; Ten iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread (a card's replies) | wątek | Kept apart from "gałąź", a branch. |
+| tok/s | tok/s | Output tokens a second, as the usage panel reads it. |
 | token (a sign-in token a command prints) | token | Only in the custom API form; "tokeny" also for counted model tokens. |
 | turn (a first mate's or crewmate's) | tura | "Krok" stays for a step. |
 | unsafe data reader | czytnik niebezpiecznych danych | A crewmate that reads words anyone can write. |

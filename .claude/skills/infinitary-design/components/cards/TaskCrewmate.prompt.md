@@ -34,14 +34,14 @@ A mark is `--fg-3`; it takes `--hot` on a call that is running and on the words 
 - `You stopped its turn.`, `Your first mate stopped its turn.`, `Its conversation was shortened to fit.` and a failed turn's words, each a note in the UI face, `--fg-3`.
 - The words the crewmate is writing now, last, a `--hot` dot, in the face of its words, ending in a still `--hot` block a half `em` wide.
 
-Nothing else shows: never its thinking, a system prompt, a sign-in, usage or token counts, or the client's own notices.
+Nothing else shows in the transcript: never its thinking, a system prompt, a sign-in, usage or token counts, or the client's own notices; the last request's speed and context fill sit beside the state on the status line.
 Past 10,000 lines the earliest are counted in one quiet line at the top.
 It draws only the lines near its visible box, the rest standing as space of their height, and every line while Find in this card is open.
 It follows its end while the captain reads there, and stays where the captain scrolled otherwise; opening a fold keeps the captain's place.
 
 **Under the transcript**, a `--line-1` hairline, then:
 
-- The status line, mono `--text-xs` `--fg-3`: a `StatusDot` and the state - `Working…` in `--hot` with the turn's age (`12s`, `4m 05s`), the `⌃C` KeyCap and `to interrupt`, then `Stop` as an `--accent` text button (`Stopping…` while it goes); `Paused · you hold its browser` (`captain`); `Waiting on you` (`warn`); `Idle` (`idle`).
+- The status line, mono `--text-xs` `--fg-3`: a `StatusDot` and the state - `Working…` in `--hot` with the turn's age (`12s`, `4m 05s`), then the last completed request's speed (`~51 tok/s`) and context fill (`Context 142.5k of 262.1k (54%)`, or `Context 142.5k` without a known window) in tabular figures, each dropped when unknown, then the `⌃C` KeyCap and `to interrupt` and `Stop` as an `--accent` text button (`Stopping…` while it goes); `Paused · you hold its browser` (`captain`); `Waiting on you` (`warn`); `Idle` (`idle`).
 - The prompt: a box at `--radius-m` on `--surface-input` with a `--line-1` border, the hairline and focus ring taking `--line-2` and `--focus-ring` while it is focused; a mono `>` in `--accent`, the shared message field at `--text-sm` growing to six lines or to the room the card has left, then scrolling inside, and `to the crewmate · ↩` in `--text-xs` `--fg-3` at its right.
   Notes made with Point at on the task's running page wait above the box as queued notes (`TaskBrowser.prompt.md`, "Point at"); while any wait the caption reads `Send 1 note · ↩`, and Enter sends them with whatever is typed, or alone.
   Its placeholder reads `Tell the crewmate something; it hears it at its next step` while a turn runs, else `Tell the crewmate what to do next`.

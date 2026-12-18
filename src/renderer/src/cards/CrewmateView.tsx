@@ -4,6 +4,7 @@ import { CARD_REPLY_MAX_CHARS, onStage as cardOnStage } from "@shared/cards";
 import { limitBand, type PastedText } from "@shared/composer";
 import {
   type CrewLive,
+  type CrewStats,
   type CrewTranscript,
   elapsedWords,
   CREWMATE_WORDS as WORDS,
@@ -42,7 +43,14 @@ import "./crewmate.css";
 import { AnnotationPopover, NO_NOTES, QueuedNotes } from "./AnnotationControls";
 import { collapseIcon, openIcon } from "./CardThread";
 import { CrewmateLines, forgetCrewReads } from "./CrewmateLines";
-import { type CrewState, crewStateOf, liveWords, runningCalls } from "./crewmateState";
+import {
+  type CrewState,
+  crewContextWords,
+  crewSpeedWords,
+  crewStateOf,
+  liveWords,
+  runningCalls,
+} from "./crewmateState";
 import { forgetMarked, markedPictureCount, markedPictures, pageQueue } from "./markedPictures";
 import { RecordPaneChrome } from "./RecordPaneChrome";
 import { ReplyPictureChips } from "./ReplyPictureChips";
@@ -180,13 +188,17 @@ function StatusLine({
   since,
   stopping,
   onStop,
+  stats,
 }: {
   state: CrewState;
   since: number | null | undefined;
   stopping: boolean;
   onStop: () => void;
+  stats?: CrewStats;
 }) {
   const elapsed = useElapsed(state === "working" ? since : null);
+  const speed = crewSpeedWords(stats);
+  const context = crewContextWords(stats);
   const words =
     state === "working"
       ? WORDS.working
@@ -212,9 +224,11 @@ function StatusLine({
         <StatusDot tone={tone} label={words} />
         {words}
       </span>
+      {state === "working" && elapsed && <span data-crew-elapsed="">{elapsed}</span>}
+      {speed && <span data-crew-speed="">{speed}</span>}
+      {context && <span data-crew-context="">{context}</span>}
       {state === "working" && (
         <>
-          {elapsed && <span data-crew-elapsed="">{elapsed}</span>}
           <span>
             <KeyCap>{thisDesktop().mac ? "⌃C" : "Ctrl+C"}</KeyCap> {WORDS.interruptHint}
           </span>
@@ -750,7 +764,13 @@ export function CrewmateView({
   );
   const composer = (
     <div ref={foot} className="fm-crew-foot">
-      <StatusLine state={state} since={live?.since} stopping={stopping} onStop={interrupt} />
+      <StatusLine
+        state={state}
+        since={live?.since}
+        stopping={stopping}
+        onStop={interrupt}
+        stats={live?.stats}
+      />
       {state === "closed" ? (
         <div className="fm-crew-closed" data-crew-closed="">
           {WORDS.closed}

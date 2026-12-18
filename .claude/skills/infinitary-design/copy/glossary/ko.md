@@ -60,6 +60,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | concept / finding | 개념 / 발견 | As the card references already say |
 | configuration profile (Mac) | 구성 프로파일 | As the app's Set by your organization rows name it. |
 | connection file | 연결 파일 | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| context window | 컨텍스트 창 | The tokens a model's conversation can hold. |
 | conversation | 대화 | Replaces session and transcript; "The crewmate's session" is 선원의 대화 |
 | credits (a provider's, paid past the allowance) | 크레딧 | ChatGPT's Codex credits; Claude's are called extra usage. |
 | credits (X's pay-per-use credits, bought on its developer console) | 크레딧 | The same word as a provider's credits; 종량제 크레딧 where the pay-per-use sense matters. |
@@ -247,6 +248,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | this computer | 이 컴퓨터 | Also replaces "this machine". Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | 이 휴대폰; 이 iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread | 스레드 | |
+| tok/s | tok/s | Output tokens a second, as the usage panel reads it. |
 | token (a sign-in token a command prints) | 토큰 | Only in the custom API form, where the person enters a "token command"; elsewhere 로그인 or 키 |
 | token, OAuth, credential | (not used) | 로그인 or 키 instead; "billable tokens" stays 토큰 where English names them |
 | turn (one answer a model serves) | 차례 | "이번 차례를 맡을 수 없음". |

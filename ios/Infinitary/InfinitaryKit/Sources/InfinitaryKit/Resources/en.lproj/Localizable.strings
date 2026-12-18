@@ -1448,6 +1448,8 @@
 "crewmateClaudeSwitched" = "You moved this task to the Claude account %1$@; it keeps its conversation";
 "crewmateClosed" = "This task is closed; its session reads as it ran.";
 "crewmateCompacted" = "Its conversation was shortened to fit.";
+"crewmateContext" = "Context %2$@ of %3$@ (%1$@%%)";
+"crewmateContextUsed" = "Context %1$@";
 "crewmateEmpty" = "No session lines to show yet.";
 "crewmateFailed" = "Its turn failed:";
 "crewmateField" = "Message to the crewmate";
@@ -1490,6 +1492,7 @@
 "crewmateRunning" = "running…";
 "crewmateSendsTo" = "to the crewmate";
 "crewmateShowCard" = "Show the card";
+"crewmateSpeed" = "~%1$@ tok/s";
 "crewmateStop" = "Stop";
 "crewmateStoppedApp" = "Its turn was stopped.";
 "crewmateStoppedCaptain" = "You stopped its turn.";

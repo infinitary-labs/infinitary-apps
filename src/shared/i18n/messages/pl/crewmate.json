@@ -10,6 +10,8 @@
   "crewmateClaudeSwitched": "To zadanie zostało przez ciebie przeniesione na konto Claude {account}; zachowuje swoją rozmowę",
   "crewmateClosed": "To zadanie jest zamknięte; jego rozmowa jest pokazana tak, jak przebiegała.",
   "crewmateCompacted": "Jego rozmowa została skrócona, żeby się zmieścić.",
+  "crewmateContext": "Kontekst {used} z {window} ({percent}%)",
+  "crewmateContextUsed": "Kontekst {used}",
   "crewmateCut": {
     "plural": "count",
     "one": "{count} kolejny znak nie jest pokazany.",
@@ -80,6 +82,7 @@
   "crewmateRunning": "działa…",
   "crewmateSendsTo": "do członka załogi",
   "crewmateShowCard": "Pokaż kartę",
+  "crewmateSpeed": "~{rate} tok/s",
   "crewmateStop": "Zatrzymaj",
   "crewmateStoppedApp": "Jego tura została zatrzymana.",
   "crewmateStoppedCaptain": "Jego tura została zatrzymana przez ciebie.",

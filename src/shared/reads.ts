@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TASK_KEYS_PER_READ } from "./channels/tasks";
 import {
+  CREW_STATS_POLL_MS,
   type CrewLive,
   type CrewTranscript,
   type CrewTranscriptRead,
@@ -556,18 +557,30 @@ export const readCatalog = {
     description:
       "One task's crewmate session as a transcript: its words, calls, blocks and what it was told.",
   }),
-  // What the crewmate is writing in its running turn, before its session holds it.
+  // What the crewmate is writing in its running turn, before its session
+  // holds it, with its last request's speed and context fill; those move
+  // without a task event, so the read also polls at the usage panel's cadence.
   "tasks.crewmate.live": entry({
     channel: "inf:tasks:crewmate:live",
     args: taskArgs,
     toRequest: (args) => [args.id],
     invalidate: {
       events: (event, args) => CREWMATE_LIVE_EVENTS.has(event.type) && taskIdOf(event) === args.id,
-      sameValue: (current, next) =>
-        (current as CrewLive).text === (next as CrewLive).text &&
-        (current as CrewLive).since === (next as CrewLive).since,
+      pollMs: CREW_STATS_POLL_MS,
+      sameValue: (current, next) => {
+        const before = current as CrewLive;
+        const after = next as CrewLive;
+        return (
+          before.text === after.text &&
+          before.since === after.since &&
+          before.stats?.tps === after.stats?.tps &&
+          before.stats?.ctx === after.stats?.ctx &&
+          before.stats?.window === after.stats?.window
+        );
+      },
     },
-    description: "What one task's crewmate is writing in its running turn, and since when.",
+    description:
+      "What one task's crewmate is writing in its running turn, since when, and its last request's speed and context fill.",
   }),
   // Typed text finds closed work the board no longer lists (FI3-579 piece
   // 3). Re-read when the board changes, so a dropped task appears at once.

@@ -39,3 +39,47 @@ export function createModelCapabilityLookup(
     return undefined;
   };
 }
+
+/**
+ * A model's context window, from the same Pi runtimes' model defs (the
+ * app's own model configs). The exact provider and model wins; a model
+ * another runtime knows under a provider alias (Claude's client provider
+ * against the catalog's `anthropic` provider) falls back to its model id.
+ */
+export function createContextWindowLookup(
+  runtimes: () => ModelRuntime[],
+): (ref: { provider: string; id: string }) => number | null {
+  return (ref) => {
+    const models = listedModels(runtimes());
+    const exact = models.find((model) => model.provider === ref.provider && model.id === ref.id);
+    if (exact) return exact.contextWindow;
+    const fallback = models.find((model) => model.id === ref.id);
+    return fallback ? fallback.contextWindow : null;
+  };
+}
+
+type ListedModel = { provider: string; id: string; contextWindow: number };
+
+function listedModels(runtimes: ModelRuntime[]): ListedModel[] {
+  const models: ListedModel[] = [];
+  for (const runtime of runtimes) {
+    let listed: ReturnType<ModelRuntime["getModels"]>;
+    try {
+      listed = runtime.getModels();
+    } catch {
+      continue;
+    }
+    for (const model of listed) {
+      if (
+        typeof model.provider !== "string" ||
+        typeof model.id !== "string" ||
+        typeof model.contextWindow !== "number" ||
+        model.contextWindow <= 0
+      ) {
+        continue;
+      }
+      models.push({ provider: model.provider, id: model.id, contextWindow: model.contextWindow });
+    }
+  }
+  return models;
+}

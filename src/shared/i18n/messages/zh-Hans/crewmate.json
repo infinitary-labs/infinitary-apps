@@ -10,6 +10,8 @@
   "crewmateClaudeSwitched": "你已把这项任务移到 Claude 账户 {account}；它保留原来的对话",
   "crewmateClosed": "此任务已关闭；它的对话保持运行时的样子。",
   "crewmateCompacted": "它的对话已被缩短以便容纳。",
+  "crewmateContext": "上下文：{used} / {window}（{percent}%）",
+  "crewmateContextUsed": "上下文 {used}",
   "crewmateCut": {
     "plural": "count",
     "other": "另有 {count} 个字符未显示。"
@@ -68,6 +70,7 @@
   "crewmateRunning": "运行中…",
   "crewmateSendsTo": "发给船员",
   "crewmateShowCard": "显示卡片",
+  "crewmateSpeed": "~{rate} tok/s",
   "crewmateStop": "停止",
   "crewmateStoppedApp": "它的这一轮已被停止。",
   "crewmateStoppedCaptain": "你停止了它的这一轮。",

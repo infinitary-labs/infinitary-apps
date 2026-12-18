@@ -58,6 +58,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | conflict (avoided) | não combina com trabalho mais recente | The keptConflict line says newer work in the project does not fit with it, then "atualizar". |
 | connection (to a server) | conexão | Feminine, so its status agrees: "Pronta", "Verificada", "Pausada". |
 | connection file | arquivo de conexões | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| context window | janela de contexto | The tokens a model's conversation can hold. |
 | conversation | conversa | Also used for a card's thread. |
 | cost limit | limite de custo | A project's estimated-dollar cap, never the plan's allowance ("franquia"). |
 | could not start (the Tasks count) | início falhou | "2 inícios falharam": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
@@ -240,6 +241,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | this computer | este computador | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | Este celular; Este iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |
 | thread (a card's) | conversa | "conversa do cartão". |
+| tok/s | tok/s | Output tokens a second, as the usage panel reads it. |
 | token, credential (avoided) | login, chave | "tokens" stays only where it means billed model text. |
 | turn (one answer a model serves) | turno | “atender este turno”. |
 | Turn on / Turn off | Ativar / Desativar | Also for "Turn on…": "Ativar…". |

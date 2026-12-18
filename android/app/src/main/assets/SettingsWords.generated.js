@@ -6420,6 +6420,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function formatNumber(value, options) {
     return value.toLocaleString(languageLocale(), options);
   }
+  function compactTokens(tokens) {
+    if (tokens >= 1e9) return `${(tokens / 1e9).toFixed(2)}B`;
+    if (tokens >= 1e6) return `${(tokens / 1e6).toFixed(2)}M`;
+    if (tokens >= 1e3) return `${(tokens / 1e3).toFixed(1)}k`;
+    return formatNumber(Math.round(tokens));
+  }
   function formatUsd(amount, fractionDigits) {
     const digits = fractionDigits ?? (Number.isInteger(amount) ? 0 : 2);
     return amount.toLocaleString(languageLocale(), {
@@ -29346,12 +29352,6 @@ ${events}` : prompt;
       return settingsUsageUnitUsd();
     }
   };
-  function compactTokens(tokens) {
-    if (tokens >= 1e9) return `${(tokens / 1e9).toFixed(2)}B`;
-    if (tokens >= 1e6) return `${(tokens / 1e6).toFixed(2)}M`;
-    if (tokens >= 1e3) return `${(tokens / 1e3).toFixed(1)}k`;
-    return formatNumber(Math.round(tokens));
-  }
   function dollars(usd) {
     if (usd >= 1e3) return `$${formatNumber(Math.round(usd))}`;
     if (usd > 0 && usd < 0.01) return "<$0.01";

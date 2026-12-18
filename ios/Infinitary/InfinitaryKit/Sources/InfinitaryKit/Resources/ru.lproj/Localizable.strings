@@ -1448,6 +1448,8 @@
 "crewmateClaudeSwitched" = "Вы перенесли эту задачу в аккаунт Claude %1$@; её разговор сохраняется";
 "crewmateClosed" = "Эта задача закрыта; разговор показан так, как он шёл.";
 "crewmateCompacted" = "Его разговор сокращён, чтобы уместиться.";
+"crewmateContext" = "Контекст %2$@ из %3$@ (%1$@ %%)";
+"crewmateContextUsed" = "Контекст %1$@";
 "crewmateEmpty" = "Строк разговора пока нет.";
 "crewmateFailed" = "Его ход завершился ошибкой:";
 "crewmateField" = "Сообщение члену экипажа";
@@ -1490,6 +1492,7 @@
 "crewmateRunning" = "выполняется…";
 "crewmateSendsTo" = "члену экипажа";
 "crewmateShowCard" = "Показать карточку";
+"crewmateSpeed" = "~%1$@ tok/s";
 "crewmateStop" = "Остановить";
 "crewmateStoppedApp" = "Его ход остановлен.";
 "crewmateStoppedCaptain" = "Вы остановили его ход.";

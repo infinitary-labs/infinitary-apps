@@ -1448,6 +1448,8 @@
 "crewmateClaudeSwitched" = "To zadanie zostało przez ciebie przeniesione na konto Claude %1$@; zachowuje swoją rozmowę";
 "crewmateClosed" = "To zadanie jest zamknięte; jego rozmowa jest pokazana tak, jak przebiegała.";
 "crewmateCompacted" = "Jego rozmowa została skrócona, żeby się zmieścić.";
+"crewmateContext" = "Kontekst %2$@ z %3$@ (%1$@%%)";
+"crewmateContextUsed" = "Kontekst %1$@";
 "crewmateEmpty" = "Nie ma jeszcze wierszy rozmowy do pokazania.";
 "crewmateFailed" = "Jego tura się nie powiodła:";
 "crewmateField" = "Wiadomość do członka załogi";
@@ -1490,6 +1492,7 @@
 "crewmateRunning" = "działa…";
 "crewmateSendsTo" = "do członka załogi";
 "crewmateShowCard" = "Pokaż kartę";
+"crewmateSpeed" = "~%1$@ tok/s";
 "crewmateStop" = "Zatrzymaj";
 "crewmateStoppedApp" = "Jego tura została zatrzymana.";
 "crewmateStoppedCaptain" = "Jego tura została zatrzymana przez ciebie.";

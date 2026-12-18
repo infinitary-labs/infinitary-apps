@@ -10,6 +10,8 @@
   "crewmateClaudeSwitched": "نقلت هذه المهمة إلى حساب Claude {account}؛ وتحتفظ بمحادثتها",
   "crewmateClosed": "هذه المهمة مغلقة؛ تُقرأ محادثتها كما جرت.",
   "crewmateCompacted": "اختُصرت محادثته ليتسع لها المجال.",
+  "crewmateContext": "السياق {used} من {window} ({percent}%)",
+  "crewmateContextUsed": "السياق {used}",
   "crewmateCut": {
     "plural": "count",
     "zero": "لا يظهر {count} حرف إضافي.",
@@ -88,6 +90,7 @@
   "crewmateRunning": "قيد التشغيل…",
   "crewmateSendsTo": "إلى فرد الطاقم",
   "crewmateShowCard": "عرض البطاقة",
+  "crewmateSpeed": "~{rate} tok/s",
   "crewmateStop": "إيقاف",
   "crewmateStoppedApp": "أُوقف دوره.",
   "crewmateStoppedCaptain": "أوقفت دوره.",

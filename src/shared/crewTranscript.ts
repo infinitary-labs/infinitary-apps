@@ -13,7 +13,9 @@ import { planItemStateSchema } from "./taskPlan";
  * the sessions the app keeps for the task, through the one session reader,
  * and from the task's own record for who sent each line it was told. What it
  * never carries: the crewmate's thinking, a system prompt, sign-ins, usage or
- * token counts. Every string in it is redacted as an Observe line is.
+ * token counts. The session's last request speed and context fill ride beside
+ * it on the live read (`crewmate-live-stats.md`), never in its lines. Every
+ * string in it is redacted as an Observe line is.
  */
 
 /** The tab's name on the strip: the captain's own word for it. */
@@ -273,6 +275,26 @@ export const emptyTranscript = (taskId: string): CrewTranscript => ({
   revision: "",
 });
 
+/**
+ * The session's last completed model request, for the status line: its
+ * decode speed and how full its context window was, read from the session
+ * itself. The transcript stays free of usage; this rides beside it.
+ */
+export const crewStatsSchema = z.object({
+  /** Output tokens a second on the last request, or null when the session records no timing. */
+  tps: z.number().nonnegative().nullable(),
+  /** Tokens the last request carried into the context window, or null before one recorded usage. */
+  ctx: z.number().int().nonnegative().nullable(),
+  /** The model's context window, from the app's own model configs; null when unknown. */
+  window: z.number().int().positive().nullable(),
+});
+export type CrewStats = z.infer<typeof crewStatsSchema>;
+
+export const emptyCrewStats: CrewStats = { tps: null, ctx: null, window: null };
+
+/** How often the live read checks the session for new stats: the usage panel's own cadence. */
+export const CREW_STATS_POLL_MS = 10_000;
+
 /** The crewmate's running turn, which its session does not hold yet. */
 export const crewLiveSchema = z.object({
   taskId: z.string(),
@@ -280,6 +302,8 @@ export const crewLiveSchema = z.object({
   text: z.string(),
   /** When its running turn began; null while none runs. */
   since: z.number().nullable(),
+  /** The session's last request speed and context fill; empty before one records usage. */
+  stats: crewStatsSchema.optional(),
 });
 export type CrewLive = z.infer<typeof crewLiveSchema>;
 
@@ -422,6 +446,11 @@ export const CREWMATE_WORDS = {
   get compacted() {
     return m.crewmateCompacted();
   },
+  /** The last request's speed and the session's context fill, beside the status. */
+  speed: (rate: string) => m.crewmateSpeed({ rate }),
+  context: (used: string, window: string, percent: string) =>
+    m.crewmateContext({ used, window, percent }),
+  contextUsed: (used: string) => m.crewmateContextUsed({ used }),
   earlier: (count: number) => m.crewmateEarlier({ count }),
 } as const;
 

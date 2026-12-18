@@ -1859,6 +1859,8 @@
     <string name="crewmateClaudeSwitched">Вы перенесли эту задачу в аккаунт Claude %1$s; её разговор сохраняется</string>
     <string name="crewmateClosed">Эта задача закрыта; разговор показан так, как он шёл.</string>
     <string name="crewmateCompacted">Его разговор сокращён, чтобы уместиться.</string>
+    <string name="crewmateContext">Контекст %2$s из %3$s (%1$s %%)</string>
+    <string name="crewmateContextUsed">Контекст %1$s</string>
     <plurals name="crewmateCut">
         <item quantity="one">Ещё %1$s символ не показан.</item>
         <item quantity="few">Ещё %1$s символа не показаны.</item>
@@ -1925,6 +1927,7 @@
     <string name="crewmateRunning">выполняется…</string>
     <string name="crewmateSendsTo">члену экипажа</string>
     <string name="crewmateShowCard">Показать карточку</string>
+    <string name="crewmateSpeed">~%1$s tok/s</string>
     <string name="crewmateStop">Остановить</string>
     <string name="crewmateStoppedApp">Его ход остановлен.</string>
     <string name="crewmateStoppedCaptain">Вы остановили его ход.</string>

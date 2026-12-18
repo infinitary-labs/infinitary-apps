@@ -263,6 +263,12 @@ export type DevicesCrew = {
 export async function startHomeDevices(options: {
   /** This computer's own name (`ownComputerName`), which a name chosen for it in Devices replaces. */
   ownName: string;
+  /**
+   * The port devices reach this computer at, from the home's settings file
+   * (docs/run.md, "A settings file"); absent, `CONNECTION_PORT`. A
+   * development run's loopback port wins over it.
+   */
+  port?: number;
   host: Pick<HostCapabilities, "app" | "resourceMemory" | "someoneUsing" | "diskDiscovery">;
   paths: Pick<
     AppPaths,
@@ -473,7 +479,7 @@ export async function startHomeDevices(options: {
       },
     );
   const computer = (await physicalComputerId()) ?? (hostname() || null);
-  const firewall = ownFirewallLook();
+  const firewall = ownFirewallLook(standIns.loopbackPort ?? options.port);
   const devices = new DevicePairing({
     dir: paths.devicesDir,
     remoteAccessDisabled,
@@ -487,9 +493,10 @@ export async function startHomeDevices(options: {
     // where a firewall can drop the dial, or on the port a real app holds.
     ...(standIns.loopbackPort !== undefined
       ? { port: standIns.loopbackPort, interfaces }
-      : standInAddresses
-        ? { interfaces }
-        : {}),
+      : {
+          ...(options.port !== undefined ? { port: options.port } : {}),
+          ...(standInAddresses ? { interfaces } : {}),
+        }),
     // Dev/e2e may stand in another Mac for every device that joins, so two
     // apps on one Mac read as two Macs; an installed app never does.
     ...(standIns.joinsFromAnotherMac ? { joinsFromAnotherMac: true } : {}),

@@ -142,6 +142,28 @@ Infinitary 随后会自己向在那里运行的 Infinitary 要一条链接。
 它的任务、卡片和对话会随它一起过去。
 你需要在那里重新登录你的订阅，而[机密](/zh-hans/secrets/)会留在它离开的那台电脑上。
 
+## 同一台电脑上的第二份副本 {#a-second-copy-on-the-same-computer}
+
+一台电脑上可以运行两份 Infinitary，比如两个账户各一份，各有自己的大副。
+第一个通过端口 47623 连接你的设备，所以第二个需要自己的端口。
+
+1. 在第二个账户里，写一个指明端口的设置文件，比如 `infinitary.json`：
+
+   ```json
+   { "port": 47633 }
+   ```
+
+2. 用这个文件启动它：
+
+   ```sh
+   infinitary start-at-boot --settings infinitary.json
+   ```
+
+3. 像[第 3 步](#3-let-your-other-computer-in)那样放行这个端口，用 47633 代替 47623。
+
+这样它的链接会写明端口 47633，你加入第二个的设备只会连到它，不会连到第一个。
+为了区分两者，请在各自的那一行[重命名](/zh-hans/your-other-computers/#rename-a-computer)。
+
 ## 更新它 {#update-it}
 
 用第 1 步中同样的方式安装新的软件包。

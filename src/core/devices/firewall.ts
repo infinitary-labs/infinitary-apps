@@ -337,13 +337,16 @@ function runProgramWith(env: NodeJS.ProcessEnv): FirewallRun {
 }
 
 /**
- * This computer's own look at its firewall at the connection's port: a
- * Linux computer's or a Windows PC's; none on a Mac, whose firewall asks its
+ * This computer's own look at its firewall at the port devices reach it at
+ * (`CONNECTION_PORT` unless its settings file names another): a Linux
+ * computer's or a Windows PC's; none on a Mac, whose firewall asks its
  * person instead.
  */
-export function ownFirewallLook(): (() => Promise<HomeFirewall | null>) | undefined {
-  const platform = hostPlatform();
-  if (platform === "linux") return () => firewallKeepsOut({ port: CONNECTION_PORT });
-  if (platform === "win32") return () => windowsFirewallKeepsOut(CONNECTION_PORT, process.execPath);
+export function ownFirewallLook(
+  port: number = CONNECTION_PORT,
+  platform: string = hostPlatform(),
+): (() => Promise<HomeFirewall | null>) | undefined {
+  if (platform === "linux") return () => firewallKeepsOut({ port });
+  if (platform === "win32") return () => windowsFirewallKeepsOut(port, process.execPath);
   return undefined;
 }

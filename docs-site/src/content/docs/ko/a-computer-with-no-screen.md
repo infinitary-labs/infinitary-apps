@@ -142,6 +142,29 @@ Windows PC는 암호를 묻지 않으므로, Windows PC에서 참여하려면 �
 작업, 카드, 대화가 함께 옮겨 가요.
 그곳에서 구독에 다시 로그인하고, [비밀 정보](/ko/secrets/)는 떠나는 컴퓨터에 남아요.
 
+## 같은 컴퓨터의 두 번째 사본 {#a-second-copy-on-the-same-computer}
+
+한 컴퓨터에서 Infinitary 사본 두 개를 실행할 수 있어요.
+예를 들어 두 계정에 하나씩 두고, 각각 자기 일등항해사를 가져요.
+첫 번째가 포트 47623으로 기기에 닿으니, 두 번째에는 자기 포트가 필요해요.
+
+1. 두 번째 계정에서 포트를 적은 설정 파일을 만드세요. 예를 들어 `infinitary.json`:
+
+   ```json
+   { "port": 47633 }
+   ```
+
+2. 그 파일로 시작하세요:
+
+   ```sh
+   infinitary start-at-boot --settings infinitary.json
+   ```
+
+3. [3단계](#3-let-your-other-computer-in)처럼 그 포트를 허용하되, 47623 대신 47633을 쓰세요.
+
+그러면 링크가 포트 47633을 가리키므로, 두 번째에 참여시킨 기기는 두 번째에만 닿고 첫 번째에는 닿지 않아요.
+둘을 구분하려면 각자의 행에서 [이름을 바꾸세요](/ko/your-other-computers/#rename-a-computer).
+
 ## 업데이트하기 {#update-it}
 
 1단계와 같은 방법으로 새 패키지를 설치하세요.

@@ -142,6 +142,28 @@ Para ter um só imediato, mude o que você tem para o computador sem tela:
 As tarefas, os cartões e a conversa dele vão junto.
 Você faz login de novo nas suas assinaturas lá, e os [Segredos](/pt-br/secrets/) ficam no computador que ele deixa.
 
+## Uma segunda cópia no mesmo computador {#a-second-copy-on-the-same-computer}
+
+Duas cópias do Infinitary podem rodar em um computador, por exemplo uma em cada uma de duas contas, cada uma com seu próprio imediato.
+A primeira alcança seus dispositivos pela porta 47623, então a segunda precisa de uma porta própria.
+
+1. Na segunda conta, escreva um arquivo de configurações que diga a porta dela, como `infinitary.json`:
+
+   ```json
+   { "port": 47633 }
+   ```
+
+2. Inicie-a com esse arquivo:
+
+   ```sh
+   infinitary start-at-boot --settings infinitary.json
+   ```
+
+3. Libere essa porta, como no [passo 3](#3-let-your-other-computer-in), com 47633 no lugar de 47623.
+
+Os links dela passam a dizer a porta 47633, então os dispositivos que você conecta à segunda chegam a ela e nunca à primeira.
+Para diferenciar as duas, [renomeie](/pt-br/your-other-computers/#rename-a-computer) cada uma na própria linha.
+
 ## Atualizar {#update-it}
 
 Instale o pacote novo do mesmo jeito que no passo 1.

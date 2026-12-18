@@ -11,6 +11,7 @@ import {
   restartRunAgent,
   runAgentAtLogin,
   runAgentInPlace,
+  runAgentSettings,
   runAgentStartable,
   setRunAgentAtLogin,
   startRunAgent,
@@ -24,6 +25,8 @@ import { runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { type MacStartReason, readMacStartReason } from "./macStartReason";
+import { RUN_WORDS } from "./runCommand";
+import { readRunSettings } from "./runSettings";
 import { carriedRunEnv, windowsSchtasks } from "./startAtBootContext";
 import type { WorkContext } from "./workContext";
 
@@ -58,6 +61,8 @@ export type CommandStarter = {
   atLogin: NonNullable<HostPresence["commandLogin"]>;
   /** Whether its agent is in place, as a start entry that starts the run again. */
   inPlace: () => boolean;
+  /** The settings file its agent names, if any (`runAgentSettings`). */
+  settings: () => string | undefined;
   /**
    * Lets the agent go, which stops its run; with `forget` no login starts it
    * again, with `force` the run named, by its process and start, that does
@@ -198,6 +203,7 @@ export function commandStarter(options: {
       set: (enabled) => setRunAgentAtLogin(context, enabled),
     },
     inPlace: () => runAgentInPlace(context),
+    settings: () => runAgentSettings(context),
     stop: (how) => stopRunAgent(context, how),
     restart: async (run) => {
       try {
@@ -208,6 +214,23 @@ export function commandStarter(options: {
       }
     },
   };
+}
+
+/**
+ * The port a window that runs its first mate itself listens at: the one the
+ * settings file its run's agent names holds (`runAgentSettings`), as the run
+ * that agent starts would read it, so the window's first mate never takes
+ * another copy's port on the same computer (docs/run.md, "A settings file").
+ * Undefined, for `CONNECTION_PORT`, with no starter, no file or no port; a
+ * file the run could not use is said in the window's log and read as none.
+ */
+export function windowSettingsPort(options: Parameters<typeof commandStarter>[0]): number | undefined {
+  const file = commandStarter(options)?.settings();
+  if (file === undefined) return undefined;
+  const reading = readRunSettings(file);
+  if (reading.ok) return reading.settings.port;
+  console.warn(`[run] ${RUN_WORDS.settings(reading.file, reading.reason).join(" ")}`);
+  return undefined;
 }
 
 /**

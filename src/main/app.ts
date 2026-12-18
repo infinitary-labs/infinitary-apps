@@ -79,7 +79,12 @@ import { callShare } from "./callsShared";
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { chooseChromiumPasswordStore } from "./chromiumPasswordStore";
-import { commandStarter, letViewAgentGo, moveLoginToCommand } from "./commandStarter";
+import {
+  commandStarter,
+  letViewAgentGo,
+  moveLoginToCommand,
+  windowSettingsPort,
+} from "./commandStarter";
 import { keepCrashFile } from "./crashFile";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
@@ -1225,9 +1230,14 @@ export async function startApp(
           const coreHost = commandLogin
             ? { ...voiceHost, presence: { ...voiceHost.presence, commandLogin } }
             : voiceHost;
+          // The port devices reach this computer at: a run's from its settings file, and a window
+          // that runs its first mate itself from the file its run's agent names (docs/run.md,
+          // "A settings file"), so the first mate listens where the home's devices dial either way.
+          const port = windowless ? life.port : windowSettingsPort(starterOptions);
           const core = await coreCode.startCore(coreHost, {
             policy,
             startedByCommand: windowless,
+            ...(port !== undefined ? { port } : {}),
             // A run reads the stops asked of it once its saved data is accepted, before its first
             // mate starts; one a stop already reached starts nothing.
             ...(windowless

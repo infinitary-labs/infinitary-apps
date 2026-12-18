@@ -142,6 +142,28 @@ To have one first mate only, move the one you have to the computer with no scree
 Its tasks, cards and conversation go with it.
 You sign in again there to your subscriptions, and [Secrets](/secrets/) stay on the computer it leaves.
 
+## A second copy on the same computer
+
+Two copies of Infinitary can run on one computer, such as one in each of two accounts, each with its own first mate.
+The first reaches your devices on port 47623, so the second needs a port of its own.
+
+1. As the second account, write a settings file that names its port, such as `infinitary.json`:
+
+   ```json
+   { "port": 47633 }
+   ```
+
+2. Start it with that file:
+
+   ```sh
+   infinitary start-at-boot --settings infinitary.json
+   ```
+
+3. Let that port in, as in [step 3](#3-let-your-other-computer-in), with 47633 in place of 47623.
+
+Its links then name port 47633, so the devices you join to the second reach it and never the first.
+To tell the two apart, [rename](/your-other-computers/#rename-a-computer) each on its own row.
+
 ## Update it
 
 Install the new package the same way as in step 1.

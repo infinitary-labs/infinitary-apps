@@ -135,6 +135,8 @@ export type CoreServiceOptions = {
   accepted?: () => void;
   progress?: (step: import("@shared/startStep").StartStep) => void;
   policy?: ManagedPolicyOwner;
+  /** The port devices reach this computer at (`CoreOptions.port`). */
+  port?: number;
 };
 
 /**

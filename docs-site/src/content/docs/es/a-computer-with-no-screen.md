@@ -142,6 +142,28 @@ Para tener un solo primer oficial, muda en su lugar el que tienes a la computado
 Sus tareas, tarjetas y conversación se van con él.
 Vuelves a iniciar sesión ahí en tus suscripciones, y los [Secretos](/es/secrets/) se quedan en la computadora que deja.
 
+## Una segunda copia en la misma computadora {#a-second-copy-on-the-same-computer}
+
+Dos copias de Infinitary pueden funcionar en una computadora, por ejemplo una en cada una de dos cuentas, cada una con su propio primer oficial.
+El primero llega a tus dispositivos por el puerto 47623, así que el segundo necesita un puerto propio.
+
+1. En la segunda cuenta, escribe un archivo de ajustes que nombre su puerto, como `infinitary.json`:
+
+   ```json
+   { "port": 47633 }
+   ```
+
+2. Inícialo con ese archivo:
+
+   ```sh
+   infinitary start-at-boot --settings infinitary.json
+   ```
+
+3. Deja entrar ese puerto, como en el [paso 3](#3-let-your-other-computer-in), con 47633 en lugar de 47623.
+
+Sus enlaces nombran entonces el puerto 47633, así que los dispositivos que unes al segundo llegan a él y nunca al primero.
+Para distinguirlos, [cambia el nombre](/es/your-other-computers/#rename-a-computer) de cada uno en su propia fila.
+
 ## Actualizarlo {#update-it}
 
 Instala el paquete nuevo de la misma forma que en el paso 1.

@@ -2295,6 +2295,7 @@
 "integrationsMcpWindowsOpensWithApp" = "Windows 不会直接启动 %1$@：请在它前面写上运行它的程序，例如 JavaScript 文件用 node.exe，Python 文件用 python.exe。";
 "integrationsPlaceChanges" = "%1$@ 中的任何添加或更改";
 "integrationsPlaceRemovals" = "%1$@ 中的任何删除";
+"integrationsRulesStale" = "自你查看以来，操作已发生变化。请重新查看列表，然后再次选择。";
 "integrationsSignInAgain" = "重新打开页面";
 "integrationsSignInCancel" = "取消";
 "integrationsSignInCancelled" = "登录已取消。";
@@ -5530,6 +5531,12 @@
 "settingsIntegrationsConnectionsTitle" = "连接";
 "settingsIntegrationsCopying" = "正在复制...";
 "settingsIntegrationsData" = "数据";
+"settingsIntegrationsEveryAllow" = "全部始终允许";
+"settingsIntegrationsEveryAsk" = "全部询问";
+"settingsIntegrationsEveryGroup" = "%1$@ 的所有操作";
+"settingsIntegrationsEveryLabel" = "所有操作";
+"settingsIntegrationsEveryReads" = "允许读取，更改时询问";
+"settingsIntegrationsEverySet" = "已设置";
 "settingsIntegrationsHomeLineNone" = "大副所在的电脑。";
 "settingsIntegrationsIntro" = "你的大副和船员能在你的项目之外访问的内容，以及每台电脑如何访问项目托管处。";
 "settingsIntegrationsMcpAdd" = "MCP 服务器";

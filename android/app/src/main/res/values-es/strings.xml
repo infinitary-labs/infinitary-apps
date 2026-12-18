@@ -2743,6 +2743,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows no inicia %1$s por sí solo: pon delante el programa que lo ejecuta, como node.exe para un archivo JavaScript o python.exe para un archivo Python.</string>
     <string name="integrationsPlaceChanges">Cualquier adición o cambio en %1$s</string>
     <string name="integrationsPlaceRemovals">Cualquier eliminación en %1$s</string>
+    <string name="integrationsRulesStale">Las acciones cambiaron desde que las viste. Mira la lista de nuevo y elige otra vez.</string>
     <string name="integrationsSignInAgain">Abrir la página otra vez</string>
     <string name="integrationsSignInCancel">Cancelar</string>
     <string name="integrationsSignInCancelled">Se canceló el inicio de sesión.</string>
@@ -6633,6 +6634,17 @@
     <string name="settingsIntegrationsConnectionsTitle">Conexiones</string>
     <string name="settingsIntegrationsCopying">Copiando...</string>
     <string name="settingsIntegrationsData">Datos</string>
+    <string name="settingsIntegrationsEveryAllow">Permitir siempre todas</string>
+    <plurals name="settingsIntegrationsEveryAllowArmed">
+        <item quantity="one">¿Permitir siempre %2$s acción? %1$s cambian o envían. Pulsa de nuevo para guardar.</item>
+        <item quantity="many">¿Permitir siempre %2$s de acciones? %1$s cambian o envían. Pulsa de nuevo para guardar.</item>
+        <item quantity="other">¿Permitir siempre %2$s acciones? %1$s cambian o envían. Pulsa de nuevo para guardar.</item>
+    </plurals>
+    <string name="settingsIntegrationsEveryAsk">Preguntar en todas</string>
+    <string name="settingsIntegrationsEveryGroup">Todas las acciones de %1$s</string>
+    <string name="settingsIntegrationsEveryLabel">Todas las acciones</string>
+    <string name="settingsIntegrationsEveryReads">Permitir lecturas, preguntar por cambios</string>
+    <string name="settingsIntegrationsEverySet">Ya establecido</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="one">La computadora del primer oficial. Tu primer oficial y tu tripulación en cada computadora llegan a %2$s con este inicio de sesión.</item>
         <item quantity="many">La computadora del primer oficial. Tu primer oficial y tu tripulación en cada computadora llegan a %2$s con estos inicios de sesión.</item>

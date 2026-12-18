@@ -2295,6 +2295,7 @@
 "integrationsMcpWindowsOpensWithApp" = "Windows не запускает %1$@ сам по себе: укажите перед ним программу, которая его выполняет, например node.exe для файла JavaScript или python.exe для файла Python.";
 "integrationsPlaceChanges" = "Любое добавление или изменение в проекте %1$@";
 "integrationsPlaceRemovals" = "Любое удаление в проекте %1$@";
+"integrationsRulesStale" = "Действия изменились с тех пор, как вы на них смотрели. Посмотрите список ещё раз и выберите снова.";
 "integrationsSignInAgain" = "Открыть страницу снова";
 "integrationsSignInCancel" = "Отменить";
 "integrationsSignInCancelled" = "Вход отменён.";
@@ -5530,6 +5531,12 @@
 "settingsIntegrationsConnectionsTitle" = "Подключения";
 "settingsIntegrationsCopying" = "Копирование…";
 "settingsIntegrationsData" = "Данные";
+"settingsIntegrationsEveryAllow" = "Всегда разрешать все";
+"settingsIntegrationsEveryAsk" = "Спрашивать по всем";
+"settingsIntegrationsEveryGroup" = "Все действия %1$@";
+"settingsIntegrationsEveryLabel" = "Все действия";
+"settingsIntegrationsEveryReads" = "Разрешить чтение, спрашивать об изменениях";
+"settingsIntegrationsEverySet" = "Уже задано";
 "settingsIntegrationsHomeLineNone" = "Компьютер старпома.";
 "settingsIntegrationsIntro" = "Что ваш старпом и экипаж используют за пределами ваших проектов и как каждый компьютер попадает туда, где размещены ваши проекты.";
 "settingsIntegrationsMcpAdd" = "Сервер MCP";

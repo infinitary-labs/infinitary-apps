@@ -191,11 +191,16 @@ describe("an MCP server that asks for a sign-in", () => {
     expect((await world.list()).text).toBe(`Error: ${SIGNED_OUT}`);
     expect(world.standIn.renewalsAsked).toHaveLength(asked);
     const [before] = await world.secrets.entries();
+    const digestBefore = world.row()?.actionsRevision;
 
     const view = await world.service.signInAgain("mcp-notes");
     await world.browsed();
     const row = view.integrations.find((one) => one.id === "mcp-notes");
     expect(row?.health).toBe("ok");
+    // The clock did not move between the two sign-ins, yet an Always allow press drawn before the
+    // new one (INA-3: current actions only) must not apply to it.
+    expect(row?.actionsRevision).toMatch(/^[0-9a-f]{64}$/);
+    expect(row?.actionsRevision).not.toBe(digestBefore);
     expect(world.pages).toHaveLength(2);
     // A new app registration and a new lasting key, which replaced the one before.
     expect(world.standIn.clients.size).toBe(2);

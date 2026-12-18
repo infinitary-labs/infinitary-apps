@@ -2295,6 +2295,7 @@
 "integrationsMcpWindowsOpensWithApp" = "System Windows nie uruchamia pliku %1$@ samodzielnie: wpisz przed nim program, który go uruchamia, na przykład node.exe dla pliku JavaScript albo python.exe dla pliku Python.";
 "integrationsPlaceChanges" = "Każde dodanie lub zmiana w projekcie %1$@";
 "integrationsPlaceRemovals" = "Każde usunięcie w projekcie %1$@";
+"integrationsRulesStale" = "Działania zmieniły się od ostatniego spojrzenia. Obejrzyj listę ponownie i wybierz jeszcze raz.";
 "integrationsSignInAgain" = "Otwórz stronę ponownie";
 "integrationsSignInCancel" = "Anuluj";
 "integrationsSignInCancelled" = "Logowanie anulowano.";
@@ -5530,6 +5531,12 @@
 "settingsIntegrationsConnectionsTitle" = "Połączenia";
 "settingsIntegrationsCopying" = "Kopiowanie...";
 "settingsIntegrationsData" = "Dane";
+"settingsIntegrationsEveryAllow" = "Zawsze zezwalaj na wszystkie";
+"settingsIntegrationsEveryAsk" = "Pytaj o wszystkie";
+"settingsIntegrationsEveryGroup" = "Każde działanie: %1$@";
+"settingsIntegrationsEveryLabel" = "Każde działanie";
+"settingsIntegrationsEveryReads" = "Zezwalaj na odczyt, pytaj o zmiany";
+"settingsIntegrationsEverySet" = "Już ustawione";
 "settingsIntegrationsHomeLineNone" = "Komputer pierwszego oficera.";
 "settingsIntegrationsIntro" = "To, do czego twój pierwszy oficer i twoja załoga mają dostęp poza twoimi projektami, oraz to, jak każdy komputer łączy się z miejscem, w którym znajdują się twoje projekty.";
 "settingsIntegrationsMcpAdd" = "Serwer MCP";

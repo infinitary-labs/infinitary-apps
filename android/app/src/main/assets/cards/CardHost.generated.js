@@ -87320,6 +87320,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Any removal in ${project}`;
   }
+  function integrationsRulesStale() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّرت الإجراءات منذ أن اطلعت عليها. ألقِ نظرة على القائمة مرة أخرى ثم اختر من جديد.`;
+      case "de":
+        return `Die Aktionen haben sich geändert, seit du sie gesehen hast. Sieh dir die Liste noch einmal an und wähle dann erneut.`;
+      case "es":
+        return `Las acciones cambiaron desde que las viste. Mira la lista de nuevo y elige otra vez.`;
+      case "fr":
+        return `Les actions ont changé depuis votre dernier coup d’œil. Regardez de nouveau la liste, puis choisissez à nouveau.`;
+      case "ja":
+        return `最後に確認してからアクションが変更されました。一覧をもう一度確認して、選び直してください。`;
+      case "ko":
+        return `확인한 이후 작업이 변경되었습니다. 목록을 다시 확인한 다음 다시 선택하세요.`;
+      case "pl":
+        return `Działania zmieniły się od ostatniego spojrzenia. Obejrzyj listę ponownie i wybierz jeszcze raz.`;
+      case "pt-BR":
+        return `As ações mudaram desde que você olhou. Veja a lista de novo e escolha outra vez.`;
+      case "ru":
+        return `Действия изменились с тех пор, как вы на них смотрели. Посмотрите список ещё раз и выберите снова.`;
+      case "vi":
+        return `Các thao tác đã thay đổi kể từ lúc bạn xem. Hãy xem lại danh sách rồi chọn lại.`;
+      case "zh-Hans":
+        return `自你查看以来，操作已发生变化。请重新查看列表，然后再次选择。`;
+      case "zh-Hant":
+        return `自你查看以來，操作已變更。請重新查看清單，然後再選一次。`;
+      case "en-XA":
+        return `[Ţĥé áçţîöñš çĥáñĝéð šîñçé ýöû ļööķéð. Ļööķ áţ ţĥé ļîšţ áĝáîñ, ţĥéñ çĥööšé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The actions changed since you looked. Look at the list again, then choose again.‬`;
+    }
+    return `The actions changed since you looked. Look at the list again, then choose again.`;
+  }
   function integrationsSignInAgain() {
     switch (currentLanguage()) {
       case "ar":
@@ -165979,6 +166012,327 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Data‬`;
     }
     return `Data`;
+  }
+  function settingsIntegrationsEveryAllow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح دائمًا بالكل`;
+      case "de":
+        return `Alle immer erlauben`;
+      case "es":
+        return `Permitir siempre todas`;
+      case "fr":
+        return `Toujours autoriser toutes`;
+      case "ja":
+        return `すべて常に許可`;
+      case "ko":
+        return `모두 항상 허용`;
+      case "pl":
+        return `Zawsze zezwalaj na wszystkie`;
+      case "pt-BR":
+        return `Sempre permitir todas`;
+      case "ru":
+        return `Всегда разрешать все`;
+      case "vi":
+        return `Luôn cho phép tất cả`;
+      case "zh-Hans":
+        return `全部始终允许`;
+      case "zh-Hant":
+        return `全部一律允許`;
+      case "en-XA":
+        return `[Åļŵáýš áļļöŵ áļļ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Always allow all‬`;
+    }
+    return `Always allow all`;
+  }
+  function settingsIntegrationsEveryAllowArmed(input2) {
+    const changes = input2.changes;
+    const on = formatNumber(input2.on);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.on)) {
+          case "zero":
+            return `السماح دائمًا بـ ${on} إجراء؟ منها ${changes} تغيّر أو ترسل. اضغط مرة أخرى للحفظ.`;
+          case "one":
+            return `السماح دائمًا بـ ${on} إجراء؟ منها ${changes} تغيّر أو ترسل. اضغط مرة أخرى للحفظ.`;
+          case "two":
+            return `السماح دائمًا بـ ${on} إجراءين؟ منها ${changes} تغيّر أو ترسل. اضغط مرة أخرى للحفظ.`;
+          case "few":
+            return `السماح دائمًا بـ ${on} إجراءات؟ منها ${changes} تغيّر أو ترسل. اضغط مرة أخرى للحفظ.`;
+          case "many":
+            return `السماح دائمًا بـ ${on} إجراءً؟ منها ${changes} تغيّر أو ترسل. اضغط مرة أخرى للحفظ.`;
+          default:
+            return `السماح دائمًا بـ ${on} إجراء؟ منها ${changes} تغيّر أو ترسل. اضغط مرة أخرى للحفظ.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.on)) {
+          case "one":
+            return `${on} Aktion immer erlauben? ${changes} davon ändern oder senden. Zum Speichern erneut drücken.`;
+          default:
+            return `${on} Aktionen immer erlauben? ${changes} davon ändern oder senden. Zum Speichern erneut drücken.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.on)) {
+          case "one":
+            return `¿Permitir siempre ${on} acción? ${changes} cambian o envían. Pulsa de nuevo para guardar.`;
+          case "many":
+            return `¿Permitir siempre ${on} de acciones? ${changes} cambian o envían. Pulsa de nuevo para guardar.`;
+          default:
+            return `¿Permitir siempre ${on} acciones? ${changes} cambian o envían. Pulsa de nuevo para guardar.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.on)) {
+          case "one":
+            return `Toujours autoriser ${on} action ? ${changes} modifient ou envoient. Appuyez de nouveau pour enregistrer.`;
+          case "many":
+            return `Toujours autoriser ${on} d’actions ? ${changes} modifient ou envoient. Appuyez de nouveau pour enregistrer.`;
+          default:
+            return `Toujours autoriser ${on} actions ? ${changes} modifient ou envoient. Appuyez de nouveau pour enregistrer.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.on)) {
+          default:
+            return `${on} 件の操作を常に許可しますか？うち ${changes} 件は変更または送信します。保存するにはもう一度押してください。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.on)) {
+          default:
+            return `동작 ${on}개를 항상 허용할까요? 그중 ${changes}개는 변경하거나 보내요. 저장하려면 한 번 더 누르세요.`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.on)) {
+          case "one":
+            return `Zawsze zezwalać na ${on} działanie? ${changes} zmienia lub wysyła. Naciśnij ponownie, aby zapisać.`;
+          case "few":
+            return `Zawsze zezwalać na ${on} działania? ${changes} zmienia lub wysyła. Naciśnij ponownie, aby zapisać.`;
+          case "many":
+            return `Zawsze zezwalać na ${on} działań? ${changes} zmienia lub wysyła. Naciśnij ponownie, aby zapisać.`;
+          default:
+            return `Zawsze zezwalać na ${on} działania? ${changes} zmienia lub wysyła. Naciśnij ponownie, aby zapisać.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.on)) {
+          case "one":
+            return `Sempre permitir ${on} ação? ${changes} mudam ou enviam. Toque de novo para salvar.`;
+          case "many":
+            return `Sempre permitir ${on} de ações? ${changes} mudam ou enviam. Toque de novo para salvar.`;
+          default:
+            return `Sempre permitir ${on} ações? ${changes} mudam ou enviam. Toque de novo para salvar.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.on)) {
+          case "one":
+            return `Всегда разрешать ${on} действие? Из них ${changes} меняют или отправляют. Нажмите ещё раз, чтобы сохранить.`;
+          case "few":
+            return `Всегда разрешать ${on} действия? Из них ${changes} меняют или отправляют. Нажмите ещё раз, чтобы сохранить.`;
+          case "many":
+            return `Всегда разрешать ${on} действий? Из них ${changes} меняют или отправляют. Нажмите ещё раз, чтобы сохранить.`;
+          default:
+            return `Всегда разрешать ${on} действия? Из них ${changes} меняют или отправляют. Нажмите ещё раз, чтобы сохранить.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.on)) {
+          default:
+            return `Luôn cho phép ${on} thao tác? Trong đó ${changes} thao tác thay đổi hoặc gửi. Nhấn lần nữa để lưu.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.on)) {
+          default:
+            return `要始终允许 ${on} 个操作吗？其中 ${changes} 个会更改或发送。再按一次即可保存。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.on)) {
+          default:
+            return `要一律允許 ${on} 個動作嗎？其中 ${changes} 個會變更或傳送。再按一次即可儲存。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.on, "en")) {
+          case "one":
+            return `[Åļŵáýš áļļöŵ ${on} áçţîöñ? ${changes} çĥáñĝé öŕ šéñð. Þŕéšš áĝáîñ ţö šáṽé. ~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Åļŵáýš áļļöŵ ${on} áçţîöñš? ${changes} çĥáñĝé öŕ šéñð. Þŕéšš áĝáîñ ţö šáṽé. ~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.on, "en")) {
+          case "one":
+            return `‮Always allow ‬${on}‮ action? ‬${changes}‮ change or send. Press again to save.‬`;
+          default:
+            return `‮Always allow ‬${on}‮ actions? ‬${changes}‮ change or send. Press again to save.‬`;
+        }
+    }
+    switch (pluralCategory(input2.on)) {
+      case "one":
+        return `Always allow ${on} action? ${changes} change or send. Press again to save.`;
+      default:
+        return `Always allow ${on} actions? ${changes} change or send. Press again to save.`;
+    }
+  }
+  function settingsIntegrationsEveryAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسألني عن الكل`;
+      case "de":
+        return `Bei allen fragen`;
+      case "es":
+        return `Preguntar en todas`;
+      case "fr":
+        return `Demander pour toutes`;
+      case "ja":
+        return `すべて確認する`;
+      case "ko":
+        return `모두 매번 물어봄`;
+      case "pl":
+        return `Pytaj o wszystkie`;
+      case "pt-BR":
+        return `Perguntar em todas`;
+      case "ru":
+        return `Спрашивать по всем`;
+      case "vi":
+        return `Hỏi cho tất cả`;
+      case "zh-Hans":
+        return `全部询问`;
+      case "zh-Hant":
+        return `全部詢問`;
+      case "en-XA":
+        return `[Åšķ ƒöŕ áļļ ~~~~]`;
+      case "ar-XB":
+        return `‮Ask for all‬`;
+    }
+    return `Ask for all`;
+  }
+  function settingsIntegrationsEveryGroup(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل إجراءات ${name}`;
+      case "de":
+        return `Jede Aktion von ${name}`;
+      case "es":
+        return `Todas las acciones de ${name}`;
+      case "fr":
+        return `Toutes les actions de ${name}`;
+      case "ja":
+        return `${name}のすべての操作`;
+      case "ko":
+        return `${name}의 모든 동작`;
+      case "pl":
+        return `Każde działanie: ${name}`;
+      case "pt-BR":
+        return `Todas as ações de ${name}`;
+      case "ru":
+        return `Все действия ${name}`;
+      case "vi":
+        return `Mọi thao tác của ${name}`;
+      case "zh-Hans":
+        return `${name} 的所有操作`;
+      case "zh-Hant":
+        return `${name} 的所有動作`;
+      case "en-XA":
+        return `[Éṽéŕý áçţîöñ öƒ ${name} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Every action of ‬${name}`;
+    }
+    return `Every action of ${name}`;
+  }
+  function settingsIntegrationsEveryLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل إجراء`;
+      case "de":
+        return `Jede Aktion`;
+      case "es":
+        return `Todas las acciones`;
+      case "fr":
+        return `Toutes les actions`;
+      case "ja":
+        return `すべての操作`;
+      case "ko":
+        return `모든 동작`;
+      case "pl":
+        return `Każde działanie`;
+      case "pt-BR":
+        return `Todas as ações`;
+      case "ru":
+        return `Все действия`;
+      case "vi":
+        return `Mọi thao tác`;
+      case "zh-Hans":
+        return `所有操作`;
+      case "zh-Hant":
+        return `所有動作`;
+      case "en-XA":
+        return `[Éṽéŕý áçţîöñ ~~~~]`;
+      case "ar-XB":
+        return `‮Every action‬`;
+    }
+    return `Every action`;
+  }
+  function settingsIntegrationsEveryReads() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح بالقراءة والسؤال عن التغييرات`;
+      case "de":
+        return `Lesen erlauben, bei Änderungen fragen`;
+      case "es":
+        return `Permitir lecturas, preguntar por cambios`;
+      case "fr":
+        return `Autoriser les lectures, demander pour les modifications`;
+      case "ja":
+        return `読み取りは許可、変更は確認`;
+      case "ko":
+        return `읽기는 허용, 변경은 물어봄`;
+      case "pl":
+        return `Zezwalaj na odczyt, pytaj o zmiany`;
+      case "pt-BR":
+        return `Permitir leituras, perguntar sobre mudanças`;
+      case "ru":
+        return `Разрешить чтение, спрашивать об изменениях`;
+      case "vi":
+        return `Cho phép đọc, hỏi khi thay đổi`;
+      case "zh-Hans":
+        return `允许读取，更改时询问`;
+      case "zh-Hant":
+        return `允許讀取，變更時詢問`;
+      case "en-XA":
+        return `[Åļļöŵ ŕéáðš, ášķ ƒöŕ çĥáñĝéš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allow reads, ask for changes‬`;
+    }
+    return `Allow reads, ask for changes`;
+  }
+  function settingsIntegrationsEverySet() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مضبوط مسبقًا`;
+      case "de":
+        return `Schon gesetzt`;
+      case "es":
+        return `Ya establecido`;
+      case "fr":
+        return `Déjà réglé`;
+      case "ja":
+        return `設定済み`;
+      case "ko":
+        return `이미 설정됨`;
+      case "pl":
+        return `Już ustawione`;
+      case "pt-BR":
+        return `Já definido`;
+      case "ru":
+        return `Уже задано`;
+      case "vi":
+        return `Đã đặt`;
+      case "zh-Hans":
+        return `已设置`;
+      case "zh-Hant":
+        return `已設定`;
+      case "en-XA":
+        return `[Åļŕéáðý šéţ ~~~~]`;
+      case "ar-XB":
+        return `‮Already set‬`;
+    }
+    return `Already set`;
   }
   function settingsIntegrationsHomeLine(input2) {
     formatNumber(input2.count);
@@ -248360,6 +248714,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpWindowsOpensWithApp,
     integrationsPlaceChanges,
     integrationsPlaceRemovals,
+    integrationsRulesStale,
     integrationsSignInAgain,
     integrationsSignInCancel,
     integrationsSignInCancelled,
@@ -250521,6 +250876,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsConnectionsTitle,
     settingsIntegrationsCopying,
     settingsIntegrationsData,
+    settingsIntegrationsEveryAllow,
+    settingsIntegrationsEveryAllowArmed,
+    settingsIntegrationsEveryAsk,
+    settingsIntegrationsEveryGroup,
+    settingsIntegrationsEveryLabel,
+    settingsIntegrationsEveryReads,
+    settingsIntegrationsEverySet,
     settingsIntegrationsHomeLine,
     settingsIntegrationsHomeLineNone,
     settingsIntegrationsIntro,
@@ -255018,6 +255380,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpWindowsOpensWithApp": ["file"],
     "integrationsPlaceChanges": ["project"],
     "integrationsPlaceRemovals": ["project"],
+    "integrationsRulesStale": [],
     "integrationsSignInAgain": [],
     "integrationsSignInCancel": [],
     "integrationsSignInCancelled": [],
@@ -257179,6 +257542,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsConnectionsTitle": [],
     "settingsIntegrationsCopying": [],
     "settingsIntegrationsData": [],
+    "settingsIntegrationsEveryAllow": [],
+    "settingsIntegrationsEveryAllowArmed": ["changes", "on"],
+    "settingsIntegrationsEveryAsk": [],
+    "settingsIntegrationsEveryGroup": ["name"],
+    "settingsIntegrationsEveryLabel": [],
+    "settingsIntegrationsEveryReads": [],
+    "settingsIntegrationsEverySet": [],
     "settingsIntegrationsHomeLine": ["count", "hosts"],
     "settingsIntegrationsHomeLineNone": [],
     "settingsIntegrationsIntro": [],
@@ -268198,6 +268568,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "delete-outside": ["destructive", "Deletes saved Google or X content"],
     "integration-settings": true,
     "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
+    "integration-action-rules": ["consent", "An action's allowance is the captain's consent"],
     hooks: ["consent", "Only the captain's click in Settings turns a hook on"],
     "integration-key": ["credential", "An integration's key"],
     "integration-check": true,
@@ -274491,6 +274862,12 @@ ${startersHtml()}`;
        * (docs/integrations.md, "X").
        */
       xIntegration: literal(true).optional(),
+      /**
+       * The first mate's computer sets every action of an MCP server at once
+       * (`inf:integrations:rules`, the `integration-action-rules` contract
+       * change), so Settings → Integrations draws the Every action line.
+       */
+      integrationActionRules: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest

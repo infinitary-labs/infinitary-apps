@@ -4403,6 +4403,26 @@
       <string>%1$ld действия</string>
     </dict>
   </dict>
+  <key>settingsIntegrationsEveryAllowArmed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@on@</string>
+    <key>on</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Всегда разрешать %2$ld действие? Из них %1$@ меняют или отправляют. Нажмите ещё раз, чтобы сохранить.</string>
+      <key>few</key>
+      <string>Всегда разрешать %2$ld действия? Из них %1$@ меняют или отправляют. Нажмите ещё раз, чтобы сохранить.</string>
+      <key>many</key>
+      <string>Всегда разрешать %2$ld действий? Из них %1$@ меняют или отправляют. Нажмите ещё раз, чтобы сохранить.</string>
+      <key>other</key>
+      <string>Всегда разрешать %2$ld действия? Из них %1$@ меняют или отправляют. Нажмите ещё раз, чтобы сохранить.</string>
+    </dict>
+  </dict>
   <key>settingsIntegrationsHomeLine</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

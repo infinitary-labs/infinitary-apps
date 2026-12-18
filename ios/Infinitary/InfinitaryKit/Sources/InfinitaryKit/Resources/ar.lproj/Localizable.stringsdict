@@ -5283,6 +5283,30 @@
       <string>%1$ld إجراء</string>
     </dict>
   </dict>
+  <key>settingsIntegrationsEveryAllowArmed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@on@</string>
+    <key>on</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>السماح دائمًا بـ %2$ld إجراء؟ منها %1$@ تغيّر أو ترسل. اضغط مرة أخرى للحفظ.</string>
+      <key>one</key>
+      <string>السماح دائمًا بـ %2$ld إجراء؟ منها %1$@ تغيّر أو ترسل. اضغط مرة أخرى للحفظ.</string>
+      <key>two</key>
+      <string>السماح دائمًا بـ %2$ld إجراءين؟ منها %1$@ تغيّر أو ترسل. اضغط مرة أخرى للحفظ.</string>
+      <key>few</key>
+      <string>السماح دائمًا بـ %2$ld إجراءات؟ منها %1$@ تغيّر أو ترسل. اضغط مرة أخرى للحفظ.</string>
+      <key>many</key>
+      <string>السماح دائمًا بـ %2$ld إجراءً؟ منها %1$@ تغيّر أو ترسل. اضغط مرة أخرى للحفظ.</string>
+      <key>other</key>
+      <string>السماح دائمًا بـ %2$ld إجراء؟ منها %1$@ تغيّر أو ترسل. اضغط مرة أخرى للحفظ.</string>
+    </dict>
+  </dict>
   <key>settingsIntegrationsHomeLine</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

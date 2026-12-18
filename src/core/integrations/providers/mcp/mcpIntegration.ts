@@ -88,6 +88,7 @@ import {
   SIGN_IN_REQUEST_MS,
   signInToServer,
 } from "./signIn";
+import { signInFacts } from "./signInFacts";
 import { rateWaits, SLACK_ABOUT } from "./slack";
 import { type McpSavedServer, type McpSavedSignIn, McpServerStore, McpSignInStore } from "./store";
 import { X_ABOUT } from "./x";
@@ -1272,7 +1273,7 @@ export function mcpIntegration(
     ...(serviceOf(server) === "slack" ? { about: SLACK_ABOUT } : {}),
     ...(serviceOf(server) === "x" ? { about: X_ABOUT } : {}),
     ...eventsOf(server, serviceOf(server)),
-    ...(signIns.some((entry) => entry.id === server.id) ? { signIn: true as const } : {}),
+    ...signInFacts(signIns, server.id),
     ...(serviceOf(server) === "x"
       ? { fence: X_DATA_FENCE, kept: X_KEPT }
       : isAddress(server.runs)

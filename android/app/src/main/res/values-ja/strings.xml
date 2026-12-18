@@ -2565,6 +2565,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows は %1$s を単独では起動しません。JavaScript ファイルなら node.exe、Python ファイルなら python.exe のように、それを実行するプログラムを前に書いてください。</string>
     <string name="integrationsPlaceChanges">%1$s 内の追加や変更すべて</string>
     <string name="integrationsPlaceRemovals">%1$s 内の削除すべて</string>
+    <string name="integrationsRulesStale">最後に確認してからアクションが変更されました。一覧をもう一度確認して、選び直してください。</string>
     <string name="integrationsSignInAgain">ページをもう一度開く</string>
     <string name="integrationsSignInCancel">キャンセル</string>
     <string name="integrationsSignInCancelled">サインインはキャンセルされました。</string>
@@ -6193,6 +6194,15 @@
     <string name="settingsIntegrationsConnectionsTitle">接続</string>
     <string name="settingsIntegrationsCopying">コピー中...</string>
     <string name="settingsIntegrationsData">データ</string>
+    <string name="settingsIntegrationsEveryAllow">すべて常に許可</string>
+    <plurals name="settingsIntegrationsEveryAllowArmed">
+        <item quantity="other">%2$s 件の操作を常に許可しますか？うち %1$s 件は変更または送信します。保存するにはもう一度押してください。</item>
+    </plurals>
+    <string name="settingsIntegrationsEveryAsk">すべて確認する</string>
+    <string name="settingsIntegrationsEveryGroup">%1$sのすべての操作</string>
+    <string name="settingsIntegrationsEveryLabel">すべての操作</string>
+    <string name="settingsIntegrationsEveryReads">読み取りは許可、変更は確認</string>
+    <string name="settingsIntegrationsEverySet">設定済み</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="other">一等航海士のコンピュータです。どのコンピュータの一等航海士と乗組員も、このサインインで %2$s に届きます。</item>
     </plurals>

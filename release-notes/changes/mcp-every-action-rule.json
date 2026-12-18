@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "mcp-every-action-rule",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Set every action of an MCP server at once",
+      "body": "In Settings → Integrations, each open MCP server has an Every action line. Always allow all says how many actions it covers and how many change or send, and saves on a second, separate press. Ask for all saves at once. Allow reads, ask for changes saves at once. Always allow all and Allow reads, ask for changes apply to the actions you saw, and save nothing if the server's actions changed since. Reads are the server's own read-only mark, Infinitary's own tables for Slack and X, and Read a resource. Off actions are left alone, and actions the server adds or rewrites later still ask first.",
+      "picture": {
+        "dark": "mcp-every-action-rule-dark.webp",
+        "light": "mcp-every-action-rule-light.webp",
+        "alt": "Settings, Integrations: an open Issue tracker server with its Every action line, Always allow all pressed once and asking Always allow 7 actions? 3 change or send. Press again to save. Four reads and three changes below it ask, and Delete an issue is off"
+      },
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1065,6 +1065,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         expected === undefined
           ? invoke("inf:integrations:rule", id, action, allowed)
           : invoke("inf:integrations:rule", id, action, allowed, expected),
+      rules: (id, rule, expected, seen) =>
+        seen !== undefined
+          ? invoke("inf:integrations:rules", id, rule, expected, seen)
+          : expected === undefined
+            ? invoke("inf:integrations:rules", id, rule)
+            : invoke("inf:integrations:rules", id, rule, expected),
       places: () => invoke("inf:integrations:places"),
       forgetPlace: (id, action, scope) =>
         invoke("inf:integrations:forget-place", id, action, scope),

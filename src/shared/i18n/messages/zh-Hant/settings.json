@@ -1174,6 +1174,16 @@
   "settingsIntegrationsConnectionsTitle": "連線",
   "settingsIntegrationsCopying": "複製中…",
   "settingsIntegrationsData": "資料",
+  "settingsIntegrationsEveryAllow": "全部一律允許",
+  "settingsIntegrationsEveryAllowArmed": {
+    "plural": "on",
+    "other": "要一律允許 {on} 個動作嗎？其中 {changes} 個會變更或傳送。再按一次即可儲存。"
+  },
+  "settingsIntegrationsEveryAsk": "全部詢問",
+  "settingsIntegrationsEveryGroup": "{name} 的所有動作",
+  "settingsIntegrationsEveryLabel": "所有動作",
+  "settingsIntegrationsEveryReads": "允許讀取，變更時詢問",
+  "settingsIntegrationsEverySet": "已設定",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "other": "大副所在的電腦。每台電腦上的大副和船員都透過這裡的登入存取 {hosts}。"

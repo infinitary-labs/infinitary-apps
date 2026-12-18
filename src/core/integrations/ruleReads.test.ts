@@ -27,22 +27,21 @@ function trackerActions(): IntegrationActionSpec[] {
   );
 }
 
-function tracker(signIn = false) {
+function tracker(signIn = false, servers = 1) {
   const store = new IntegrationSettingsStore(scratchDir("infinitary-rule-reads-"));
   const actions = trackerActions();
   const binding: IntegrationBinding = {
     kind: "mcp",
     many: true,
-    connections: () => [
-      {
-        id: "mcp-tracker",
-        name: "Tracker",
+    connections: () =>
+      Array.from({ length: servers }, (_, index) => ({
+        id: index === 0 ? "mcp-tracker" : `mcp-tracker-${index}`,
+        name: index === 0 ? "Tracker" : `Tracker ${index}`,
         account: "sam",
-        health: "ok",
+        health: "ok" as const,
         actions,
         ...(signIn ? { signIn: true as const } : {}),
-      },
-    ],
+      })),
     check: async () => {},
     remove: () => {},
     call: async () => ({ text: "" }),
@@ -71,6 +70,19 @@ describe("a Settings view of a connection with many actions", () => {
       view.integrations[0]?.actions.filter((a) => a.rule === "allow").map((a) => a.name),
     ).toEqual(["create_issue"]);
     // Each file is read once to tidy it against the connections listed now, and once to draw every rule.
+    expect(approvals).toHaveBeenCalledTimes(2);
+    expect(keeps).toHaveBeenCalledTimes(2);
+  });
+
+  // The view builds one reading for every server, so a second server adds no read of either file.
+  it("reads the rule files the same number of times for five servers as for one", () => {
+    const { store, service } = tracker(false, 5);
+    const approvals = vi.spyOn(store, "approvals");
+    const keeps = vi.spyOn(store, "placeKeeps");
+
+    const view = service.view();
+
+    expect(view.integrations).toHaveLength(5);
     expect(approvals).toHaveBeenCalledTimes(2);
     expect(keeps).toHaveBeenCalledTimes(2);
   });

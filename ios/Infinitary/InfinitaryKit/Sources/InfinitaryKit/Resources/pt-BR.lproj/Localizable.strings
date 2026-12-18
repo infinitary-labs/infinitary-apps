@@ -2295,6 +2295,7 @@
 "integrationsMcpWindowsOpensWithApp" = "O Windows não inicia %1$@ sozinho: coloque antes dele o programa que o executa, como node.exe para um arquivo JavaScript ou python.exe para um arquivo Python.";
 "integrationsPlaceChanges" = "Qualquer adição ou alteração em %1$@";
 "integrationsPlaceRemovals" = "Qualquer remoção em %1$@";
+"integrationsRulesStale" = "As ações mudaram desde que você olhou. Veja a lista de novo e escolha outra vez.";
 "integrationsSignInAgain" = "Abrir a página de novo";
 "integrationsSignInCancel" = "Cancelar";
 "integrationsSignInCancelled" = "O login foi cancelado.";
@@ -5530,6 +5531,12 @@
 "settingsIntegrationsConnectionsTitle" = "Conexões";
 "settingsIntegrationsCopying" = "Copiando...";
 "settingsIntegrationsData" = "Dados";
+"settingsIntegrationsEveryAllow" = "Sempre permitir todas";
+"settingsIntegrationsEveryAsk" = "Perguntar em todas";
+"settingsIntegrationsEveryGroup" = "Todas as ações de %1$@";
+"settingsIntegrationsEveryLabel" = "Todas as ações";
+"settingsIntegrationsEveryReads" = "Permitir leituras, perguntar sobre mudanças";
+"settingsIntegrationsEverySet" = "Já definido";
 "settingsIntegrationsHomeLineNone" = "O computador do imediato.";
 "settingsIntegrationsIntro" = "O que seu imediato e sua tripulação alcançam fora dos seus projetos, e como cada computador chega aonde seus projetos ficam.";
 "settingsIntegrationsMcpAdd" = "Servidor MCP";

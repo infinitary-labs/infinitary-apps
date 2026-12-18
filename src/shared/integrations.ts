@@ -391,6 +391,12 @@ export const integrationViewSchema = z
     runs: z.string().max(2048).optional(),
     runsRevision: z.string().length(64).optional(),
     /**
+     * A digest of an MCP server's on actions as this view lists them; an
+     * Always allow of every action carries it, so one the server added since
+     * is never allowed unseen.
+     */
+    actionsRevision: z.string().length(64).optional(),
+    /**
      * Where an MCP server's row runs, as a typed fact its line names without
      * reading the command: a program starts on the first mate's computer, and
      * a server at an address is reached at its host. Absent on every other

@@ -78,6 +78,7 @@ import {
   READER_WORDS,
   type ReaderRule,
 } from "./readerReach";
+import * as roster from "./rosterRevision";
 import { writeRules } from "./ruleWrites";
 import { type PlacedCall, placedLine, screenCall, stillHeld } from "./screenCall";
 import {
@@ -186,8 +187,9 @@ export class IntegrationsService {
   view(): IntegrationsView {
     const rows = this.rows();
     const connected = new Set(rows.map((row) => row.binding.kind));
+    const reads = this.options.store.ruleReads();
     return {
-      integrations: rows.map((row) => this.viewOf(row)),
+      integrations: rows.map((row) => this.viewOf(row, reads)),
       addable: this.options.bindings
         .filter((binding) => binding.many || !connected.has(binding.kind))
         .map((binding) => ({
@@ -1082,7 +1084,7 @@ Do not repeat this call; read ${name} to check what happened first.`
   }
 
   private grant(row: Row, spec: IntegrationActionSpec, allowed: boolean): IntegrationsView {
-    writeRules(this.options.store, row.ref, [spec], allowed);
+    writeRules(this.options.store, row.ref, [{ spec, allowed }]);
     if (allowed) chooseAsks(this.options.store, row, spec, false);
     return this.changed();
   }
@@ -1107,6 +1109,16 @@ Do not repeat this call; read ${name} to check what happened first.`
     // Kept before the grant goes, so no reading between them finds the place asking.
     if (!allowed) chooseAsks(this.options.store, row, spec, true);
     const view = this.grant(row, spec, allowed);
+    this.options.ruleChanged?.();
+    return view;
+  }
+
+  setRules(id: string, rule: roster.EveryRule, expected?: string, seen?: string): IntegrationsView {
+    const row = this.byId(id);
+    const name = () => this.viewOf(row).name;
+    const wrote = roster.setEveryAction(this.options.store, row, name, rule, expected, seen);
+    if (!wrote) return this.view();
+    const view = this.changed();
     this.options.ruleChanged?.();
     return view;
   }
@@ -1264,8 +1276,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     }
     const after = this.byId(id);
     const reads = this.options.store.ruleReads();
-    const allowed = after.connection.actions.filter((spec) => this.allowed(after, spec, reads));
-    writeRules(this.options.store, after.ref, allowed, false);
+    const held = after.connection.actions.filter((spec) => this.allowed(after, spec, reads));
+    writeRules(this.options.store, after.ref, roster.asking(held));
     this.yeses.forgetConnection(after.ref);
     const view = this.changed();
     this.options.ruleChanged?.();
@@ -1683,6 +1695,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.runs !== undefined ? { runs: row.connection.runs } : {}),
       ...(row.connection.runsAt ? { runsAt: row.connection.runsAt } : {}),
       ...(row.connection.canEditRuns ? { runsRevision: commandRevision(row) } : {}),
+      ...(row.binding.kind === "mcp" ? { actionsRevision: roster.rosterOf(row) } : {}),
       ...(row.connection.door ? { door: row.connection.door } : {}),
       ...(row.connection.signIn ? { signIn: true as const } : {}),
       ...(row.connection.held ? { held: row.connection.held } : {}),

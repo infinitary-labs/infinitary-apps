@@ -111,6 +111,8 @@ import { ViewNotices } from "./viewNotices";
 import { type TakeOverOutcome, ViewTakeOver, viewTakeOverWords } from "./viewTakeOver";
 import { OWN_LOOK, settingsNowWithLook } from "./windowLook";
 
+/** Every action of an MCP server set at once (`integration-action-rules.md`). */
+const INTEGRATION_ACTION_RULES = contractChange("integration-action-rules");
 /** A reset of the first mate's computer asked from here (`home-reset.md`, docs/reset.md). */
 const HOME_RESET = contractChange("home-reset");
 /** The first mate takes a whole set of pictures in one message (docs/composer.md, "Paste and limits"). */
@@ -851,6 +853,9 @@ export class ViewBackend {
         : {}),
       ...(listsChange(state.homeChanges, MCP_OWN_APPS) ? { mcpOwnApps: true as const } : {}),
       ...(listsChange(state.homeChanges, X_INTEGRATION) ? { xIntegration: true as const } : {}),
+      ...(listsChange(state.homeChanges, INTEGRATION_ACTION_RULES)
+        ? { integrationActionRules: true as const }
+        : {}),
       ...(listsChange(state.homeChanges, USAGE_TASK_SORT)
         ? { homeUsageTaskSort: true as const }
         : {}),

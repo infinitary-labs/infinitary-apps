@@ -1252,6 +1252,19 @@
   "settingsIntegrationsConnectionsTitle": "Подключения",
   "settingsIntegrationsCopying": "Копирование…",
   "settingsIntegrationsData": "Данные",
+  "settingsIntegrationsEveryAllow": "Всегда разрешать все",
+  "settingsIntegrationsEveryAllowArmed": {
+    "plural": "on",
+    "one": "Всегда разрешать {on} действие? Из них {changes} меняют или отправляют. Нажмите ещё раз, чтобы сохранить.",
+    "few": "Всегда разрешать {on} действия? Из них {changes} меняют или отправляют. Нажмите ещё раз, чтобы сохранить.",
+    "many": "Всегда разрешать {on} действий? Из них {changes} меняют или отправляют. Нажмите ещё раз, чтобы сохранить.",
+    "other": "Всегда разрешать {on} действия? Из них {changes} меняют или отправляют. Нажмите ещё раз, чтобы сохранить."
+  },
+  "settingsIntegrationsEveryAsk": "Спрашивать по всем",
+  "settingsIntegrationsEveryGroup": "Все действия {name}",
+  "settingsIntegrationsEveryLabel": "Все действия",
+  "settingsIntegrationsEveryReads": "Разрешить чтение, спрашивать об изменениях",
+  "settingsIntegrationsEverySet": "Уже задано",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "one": "Компьютер старпома. Старпом и экипаж на каждом компьютере попадают в {hosts} через этот вход.",

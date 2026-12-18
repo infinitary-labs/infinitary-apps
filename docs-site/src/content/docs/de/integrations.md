@@ -21,7 +21,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "91b5c7e04d4e1cba"
   "#what-each-action-may-do-without-asking-you":
-    "505f8c1832278ac2"
+    "225a9496400b3cd9"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -303,6 +303,16 @@ Eine geöffnete Zeile listet jede Aktion mit dem, was sie tut: **liest**, **änd
 Jede Aktion beginnt bei **Fragt dich**, auch Leseaktionen, außer den Lese- und Änderungsaktionen von Google, die bei **Google fragt** beginnen.
 Drück auf ihre Regel, um zwischen **Fragt dich** und **Immer erlaubt** zu wechseln, das in der Google-Zeile **Google fragt** heißt.
 Nur du kannst eine Regel ändern.
+In der geöffneten Zeile eines MCP-Servers setzt die Zeile **Jede Aktion** die Regel aller eingeschalteten Aktionen auf einmal: **Alle immer erlauben**, **Bei allen fragen** oder **Lesen erlauben, bei Änderungen fragen**.
+**Bei allen fragen** und **Lesen erlauben, bei Änderungen fragen** speichern sofort.
+**Lesen erlauben, bei Änderungen fragen** setzt die Aktionen, die als **liest** gelistet sind, auf **Immer erlaubt** und den Rest auf **Fragt dich**.
+Bei den meisten MCP-Servern, auch Notion, Linear und Atlassian, liest eine Aktion, wenn der Server sie selbst als nur lesend kennzeichnet; die Wahl vertraut also dem Wort des Servers. Bei Slack und X entscheidet Infinitarys eigene Liste, und **Eine Ressource lesen** ist immer eine Leseaktion.
+**Alle immer erlauben** nennt zuerst, wie viele Aktionen es umfasst und wie viele davon ändern oder senden, und speichert, wenn du es noch einmal drückst; eine gehaltene Taste macht es nur scharf, es braucht also zwei getrennte Drücke.
+**Alle immer erlauben** und **Lesen erlauben, bei Änderungen fragen** gelten für die Aktionen, die du gesehen hast, und werden abgelehnt, ohne etwas zu speichern, wenn sich die Aktionen des Servers geändert haben, seit die Zeile gezeichnet wurde.
+Eine ersetzte Verbindung oder eine neue Anmeldung lehnt ebenfalls einen alten Druck ab.
+**Aktivität** nennt den Server und die Wahl.
+Ausgeschaltete Aktionen bleiben unberührt, und die Regel jeder Aktion kannst du danach weiter selbst ändern.
+Eine Aktion, die der Server später hinzufügt oder umschreibt, fragt dich weiterhin zuerst.
 Unter einer Aktion hat jeder Ort, für den du **Hier immer erlauben** gewählt hast, einen Knopf **Entfernen**, und die offenen Aufgaben, für die du **Für diese Aufgabe erlauben** gewählt hast, stehen nach Aufgabe darunter.
 Der Schalter neben einer Aktion schaltet sie aus, und dann kann niemand sie ausführen.
 

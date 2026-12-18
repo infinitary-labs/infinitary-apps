@@ -1493,6 +1493,13 @@ export type FirstmateApi = {
       allowed: boolean,
       expected?: string,
     ) => Promise<IntegrationsView>;
+    /** Every on action of one MCP server at once; Off actions stay Off. */
+    rules: (
+      id: string,
+      rule: "allow" | "ask" | "reads",
+      expected?: string,
+      seen?: string,
+    ) => Promise<IntegrationsView>;
     /** Always allow here's saved places and open tasks' yeses (INF-7339 piece 2). */
     places: () => Promise<IntegrationPlacesView>;
     /** The captain's Remove on one saved place; the next call there asks. */

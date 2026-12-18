@@ -1200,6 +1200,17 @@
   "settingsIntegrationsConnectionsTitle": "Verbindungen",
   "settingsIntegrationsCopying": "Wird kopiert ...",
   "settingsIntegrationsData": "Daten",
+  "settingsIntegrationsEveryAllow": "Alle immer erlauben",
+  "settingsIntegrationsEveryAllowArmed": {
+    "plural": "on",
+    "one": "{on} Aktion immer erlauben? {changes} davon ändern oder senden. Zum Speichern erneut drücken.",
+    "other": "{on} Aktionen immer erlauben? {changes} davon ändern oder senden. Zum Speichern erneut drücken."
+  },
+  "settingsIntegrationsEveryAsk": "Bei allen fragen",
+  "settingsIntegrationsEveryGroup": "Jede Aktion von {name}",
+  "settingsIntegrationsEveryLabel": "Jede Aktion",
+  "settingsIntegrationsEveryReads": "Lesen erlauben, bei Änderungen fragen",
+  "settingsIntegrationsEverySet": "Schon gesetzt",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "one": "Der Computer des ersten Offiziers. Dein erster Offizier und deine Crew auf jedem Computer erreichen {hosts} über diese Anmeldung.",

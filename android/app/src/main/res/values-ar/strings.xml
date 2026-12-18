@@ -3010,6 +3010,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">لا يشغّل Windows الملف %1$s بمفرده: ضع قبله البرنامج الذي يشغّله، مثل node.exe لملف JavaScript أو python.exe لملف Python.</string>
     <string name="integrationsPlaceChanges">أي إضافة أو تغيير في %1$s</string>
     <string name="integrationsPlaceRemovals">أي حذف في %1$s</string>
+    <string name="integrationsRulesStale">تغيّرت الإجراءات منذ أن اطلعت عليها. ألقِ نظرة على القائمة مرة أخرى ثم اختر من جديد.</string>
     <string name="integrationsSignInAgain">فتح الصفحة مرة أخرى</string>
     <string name="integrationsSignInCancel">إلغاء</string>
     <string name="integrationsSignInCancelled">أُلغي تسجيل الدخول.</string>
@@ -7293,6 +7294,20 @@
     <string name="settingsIntegrationsConnectionsTitle">الاتصالات</string>
     <string name="settingsIntegrationsCopying">جارٍ النسخ...</string>
     <string name="settingsIntegrationsData">البيانات</string>
+    <string name="settingsIntegrationsEveryAllow">السماح دائمًا بالكل</string>
+    <plurals name="settingsIntegrationsEveryAllowArmed">
+        <item quantity="zero">السماح دائمًا بـ %2$s إجراء؟ منها %1$s تغيّر أو ترسل. اضغط مرة أخرى للحفظ.</item>
+        <item quantity="one">السماح دائمًا بـ %2$s إجراء؟ منها %1$s تغيّر أو ترسل. اضغط مرة أخرى للحفظ.</item>
+        <item quantity="two">السماح دائمًا بـ %2$s إجراءين؟ منها %1$s تغيّر أو ترسل. اضغط مرة أخرى للحفظ.</item>
+        <item quantity="few">السماح دائمًا بـ %2$s إجراءات؟ منها %1$s تغيّر أو ترسل. اضغط مرة أخرى للحفظ.</item>
+        <item quantity="many">السماح دائمًا بـ %2$s إجراءً؟ منها %1$s تغيّر أو ترسل. اضغط مرة أخرى للحفظ.</item>
+        <item quantity="other">السماح دائمًا بـ %2$s إجراء؟ منها %1$s تغيّر أو ترسل. اضغط مرة أخرى للحفظ.</item>
+    </plurals>
+    <string name="settingsIntegrationsEveryAsk">اسألني عن الكل</string>
+    <string name="settingsIntegrationsEveryGroup">كل إجراءات %1$s</string>
+    <string name="settingsIntegrationsEveryLabel">كل إجراء</string>
+    <string name="settingsIntegrationsEveryReads">السماح بالقراءة والسؤال عن التغييرات</string>
+    <string name="settingsIntegrationsEverySet">مضبوط مسبقًا</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="zero">حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$s عبر تسجيلات الدخول هذه.</item>
         <item quantity="one">حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$s عبر تسجيل الدخول هذا.</item>

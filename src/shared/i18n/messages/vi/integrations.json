@@ -169,6 +169,7 @@
   "integrationsMcpWindowsOpensWithApp": "Windows không tự khởi động {file}: hãy viết chương trình chạy tệp đó ở phía trước, chẳng hạn node.exe cho tệp JavaScript hoặc python.exe cho tệp Python.",
   "integrationsPlaceChanges": "Mọi thao tác thêm hoặc thay đổi trong {project}",
   "integrationsPlaceRemovals": "Mọi thao tác xóa trong {project}",
+  "integrationsRulesStale": "Các thao tác đã thay đổi kể từ lúc bạn xem. Hãy xem lại danh sách rồi chọn lại.",
   "integrationsSignInAgain": "Mở lại trang",
   "integrationsSignInCancel": "Hủy",
   "integrationsSignInCancelled": "Đã hủy đăng nhập.",

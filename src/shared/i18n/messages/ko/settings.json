@@ -1174,6 +1174,16 @@
   "settingsIntegrationsConnectionsTitle": "연결",
   "settingsIntegrationsCopying": "복사 중...",
   "settingsIntegrationsData": "데이터",
+  "settingsIntegrationsEveryAllow": "모두 항상 허용",
+  "settingsIntegrationsEveryAllowArmed": {
+    "plural": "on",
+    "other": "동작 {on}개를 항상 허용할까요? 그중 {changes}개는 변경하거나 보내요. 저장하려면 한 번 더 누르세요."
+  },
+  "settingsIntegrationsEveryAsk": "모두 매번 물어봄",
+  "settingsIntegrationsEveryGroup": "{name}의 모든 동작",
+  "settingsIntegrationsEveryLabel": "모든 동작",
+  "settingsIntegrationsEveryReads": "읽기는 허용, 변경은 물어봄",
+  "settingsIntegrationsEverySet": "이미 설정됨",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "other": "일등항해사의 컴퓨터예요. 모든 컴퓨터의 일등항해사와 선원들이 이 로그인으로 {hosts}에 닿아요."

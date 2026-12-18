@@ -2383,6 +2383,7 @@ integrationsMcpSignInResult	name
 integrationsMcpWindowsOpensWithApp	file	
 integrationsPlaceChanges	project	
 integrationsPlaceRemovals	project	
+integrationsRulesStale		
 integrationsSignInAgain		
 integrationsSignInCancel		
 integrationsSignInCancelled		
@@ -5749,6 +5750,13 @@ settingsIntegrationsConnectionsLead
 settingsIntegrationsConnectionsTitle		
 settingsIntegrationsCopying		
 settingsIntegrationsData		
+settingsIntegrationsEveryAllow		
+settingsIntegrationsEveryAllowArmed	changes,on	on
+settingsIntegrationsEveryAsk		
+settingsIntegrationsEveryGroup	name	
+settingsIntegrationsEveryLabel		
+settingsIntegrationsEveryReads		
+settingsIntegrationsEverySet		
 settingsIntegrationsHomeLine	count,hosts	count
 settingsIntegrationsHomeLineNone		
 settingsIntegrationsIntro		

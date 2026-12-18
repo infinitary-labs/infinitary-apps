@@ -173,6 +173,7 @@
   "integrationsMcpWindowsOpensWithApp": "Windows startet {file} nicht von selbst: Setze das Programm, das die Datei ausführt, davor, etwa node.exe für eine JavaScript-Datei oder python.exe für eine Python-Datei.",
   "integrationsPlaceChanges": "Jedes Hinzufügen oder Ändern in {project}",
   "integrationsPlaceRemovals": "Jedes Entfernen in {project}",
+  "integrationsRulesStale": "Die Aktionen haben sich geändert, seit du sie gesehen hast. Sieh dir die Liste noch einmal an und wähle dann erneut.",
   "integrationsSignInAgain": "Seite erneut öffnen",
   "integrationsSignInCancel": "Abbrechen",
   "integrationsSignInCancelled": "Die Anmeldung wurde abgebrochen.",

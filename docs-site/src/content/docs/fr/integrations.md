@@ -21,7 +21,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "91b5c7e04d4e1cba"
   "#what-each-action-may-do-without-asking-you":
-    "505f8c1832278ac2"
+    "225a9496400b3cd9"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -303,6 +303,16 @@ Une ligne ouverte liste chaque action avec ce qu’elle fait : **lit**, **modif
 Chaque action commence sur **Vous demande**, y compris les lectures, sauf les lectures et les modifications de Google, qui commencent sur **Google demande**.
 Appuyez sur sa règle pour passer de **Vous demande** à **Toujours autorisée**, et inversement ; sur la ligne Google, **Toujours autorisée** se lit **Google demande**.
 Vous seul pouvez changer une règle.
+Sur la ligne ouverte d’un serveur MCP, la ligne **Toutes les actions** règle d’un coup la règle de toutes ses actions activées : **Toujours autoriser toutes**, **Demander pour toutes** ou **Autoriser les lectures, demander pour les modifications**.
+**Demander pour toutes** et **Autoriser les lectures, demander pour les modifications** s’enregistrent aussitôt.
+**Autoriser les lectures, demander pour les modifications** met **Toujours autorisée** sur les actions listées comme **lit** et **Vous demande** sur les autres.
+Pour la plupart des serveurs MCP, dont Notion, Linear et Atlassian, une action est une lecture quand le serveur la marque lui-même en lecture seule, donc ce choix se fie à sa parole ; pour Slack et X, c’est la liste propre à Infinitary qui décide, et **Lire une ressource** est toujours une lecture.
+**Toujours autoriser toutes** indique d’abord combien d’actions elle couvre et combien d’entre elles modifient ou envoient, puis s’enregistre quand vous appuyez de nouveau ; une touche maintenue enfoncée ne fait que l’armer, il faut donc deux appuis distincts.
+**Toujours autoriser toutes** et **Autoriser les lectures, demander pour les modifications** s’appliquent aux actions que vous avez vues et sont refusées, sans rien enregistrer, si les actions du serveur ont changé depuis que la ligne a été dessinée.
+Une connexion remplacée ou une nouvelle connexion refuse aussi un ancien appui.
+**Activité** nomme le serveur et le choix.
+Les actions désactivées sont laissées telles quelles, et la règle propre à chaque action reste à vous de la changer ensuite.
+Une action que le serveur ajoute ou réécrit plus tard vous demande toujours d’abord.
 Sous une action, chaque endroit pour lequel vous avez choisi **Toujours autoriser ici** a un bouton **Retirer**, et les tâches ouvertes pour lesquelles vous avez choisi **Autoriser pour cette tâche** sont listées par tâche.
 L’interrupteur à côté d’une action la désactive, et plus personne ne peut alors l’exécuter.
 

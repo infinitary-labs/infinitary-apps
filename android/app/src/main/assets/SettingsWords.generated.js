@@ -24288,6 +24288,12 @@ ${events}` : prompt;
        * (docs/integrations.md, "X").
        */
       xIntegration: literal(true).optional(),
+      /**
+       * The first mate's computer sets every action of an MCP server at once
+       * (`inf:integrations:rules`, the `integration-action-rules` contract
+       * change), so Settings → Integrations draws the Every action line.
+       */
+      integrationActionRules: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest

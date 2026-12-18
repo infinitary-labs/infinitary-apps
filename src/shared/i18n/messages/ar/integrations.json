@@ -189,6 +189,7 @@
   "integrationsMcpWindowsOpensWithApp": "لا يشغّل Windows الملف {file} بمفرده: ضع قبله البرنامج الذي يشغّله، مثل node.exe لملف JavaScript أو python.exe لملف Python.",
   "integrationsPlaceChanges": "أي إضافة أو تغيير في {project}",
   "integrationsPlaceRemovals": "أي حذف في {project}",
+  "integrationsRulesStale": "تغيّرت الإجراءات منذ أن اطلعت عليها. ألقِ نظرة على القائمة مرة أخرى ثم اختر من جديد.",
   "integrationsSignInAgain": "فتح الصفحة مرة أخرى",
   "integrationsSignInCancel": "إلغاء",
   "integrationsSignInCancelled": "أُلغي تسجيل الدخول.",

@@ -1200,6 +1200,17 @@
   "settingsIntegrationsConnectionsTitle": "Connections",
   "settingsIntegrationsCopying": "Copying...",
   "settingsIntegrationsData": "Data",
+  "settingsIntegrationsEveryAllow": "Always allow all",
+  "settingsIntegrationsEveryAllowArmed": {
+    "plural": "on",
+    "one": "Always allow {on} action? {changes} change or send. Press again to save.",
+    "other": "Always allow {on} actions? {changes} change or send. Press again to save."
+  },
+  "settingsIntegrationsEveryAsk": "Ask for all",
+  "settingsIntegrationsEveryGroup": "Every action of {name}",
+  "settingsIntegrationsEveryLabel": "Every action",
+  "settingsIntegrationsEveryReads": "Allow reads, ask for changes",
+  "settingsIntegrationsEverySet": "Already set",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "one": "The first mate’s computer. Your first mate and your crew on every computer reach {hosts} through this sign-in.",

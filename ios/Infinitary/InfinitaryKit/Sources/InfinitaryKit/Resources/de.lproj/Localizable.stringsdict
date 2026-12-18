@@ -3523,6 +3523,22 @@
       <string>%1$ld Aktionen</string>
     </dict>
   </dict>
+  <key>settingsIntegrationsEveryAllowArmed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@on@</string>
+    <key>on</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$ld Aktion immer erlauben? %1$@ davon ändern oder senden. Zum Speichern erneut drücken.</string>
+      <key>other</key>
+      <string>%2$ld Aktionen immer erlauben? %1$@ davon ändern oder senden. Zum Speichern erneut drücken.</string>
+    </dict>
+  </dict>
   <key>settingsIntegrationsHomeLine</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

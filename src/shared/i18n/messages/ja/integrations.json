@@ -169,6 +169,7 @@
   "integrationsMcpWindowsOpensWithApp": "Windows は {file} を単独では起動しません。JavaScript ファイルなら node.exe、Python ファイルなら python.exe のように、それを実行するプログラムを前に書いてください。",
   "integrationsPlaceChanges": "{project} 内の追加や変更すべて",
   "integrationsPlaceRemovals": "{project} 内の削除すべて",
+  "integrationsRulesStale": "最後に確認してからアクションが変更されました。一覧をもう一度確認して、選び直してください。",
   "integrationsSignInAgain": "ページをもう一度開く",
   "integrationsSignInCancel": "キャンセル",
   "integrationsSignInCancelled": "サインインはキャンセルされました。",

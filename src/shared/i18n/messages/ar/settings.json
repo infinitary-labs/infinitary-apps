@@ -1304,6 +1304,21 @@
   "settingsIntegrationsConnectionsTitle": "الاتصالات",
   "settingsIntegrationsCopying": "جارٍ النسخ...",
   "settingsIntegrationsData": "البيانات",
+  "settingsIntegrationsEveryAllow": "السماح دائمًا بالكل",
+  "settingsIntegrationsEveryAllowArmed": {
+    "plural": "on",
+    "zero": "السماح دائمًا بـ {on} إجراء؟ منها {changes} تغيّر أو ترسل. اضغط مرة أخرى للحفظ.",
+    "one": "السماح دائمًا بـ {on} إجراء؟ منها {changes} تغيّر أو ترسل. اضغط مرة أخرى للحفظ.",
+    "two": "السماح دائمًا بـ {on} إجراءين؟ منها {changes} تغيّر أو ترسل. اضغط مرة أخرى للحفظ.",
+    "few": "السماح دائمًا بـ {on} إجراءات؟ منها {changes} تغيّر أو ترسل. اضغط مرة أخرى للحفظ.",
+    "many": "السماح دائمًا بـ {on} إجراءً؟ منها {changes} تغيّر أو ترسل. اضغط مرة أخرى للحفظ.",
+    "other": "السماح دائمًا بـ {on} إجراء؟ منها {changes} تغيّر أو ترسل. اضغط مرة أخرى للحفظ."
+  },
+  "settingsIntegrationsEveryAsk": "اسألني عن الكل",
+  "settingsIntegrationsEveryGroup": "كل إجراءات {name}",
+  "settingsIntegrationsEveryLabel": "كل إجراء",
+  "settingsIntegrationsEveryReads": "السماح بالقراءة والسؤال عن التغييرات",
+  "settingsIntegrationsEverySet": "مضبوط مسبقًا",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "zero": "حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى {hosts} عبر تسجيلات الدخول هذه.",

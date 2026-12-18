@@ -2565,6 +2565,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows 不會直接啟動 %1$s：請在它前面寫上執行它的程式，例如 JavaScript 檔案用 node.exe，Python 檔案用 python.exe。</string>
     <string name="integrationsPlaceChanges">%1$s 中的任何新增或變更</string>
     <string name="integrationsPlaceRemovals">%1$s 中的任何刪除</string>
+    <string name="integrationsRulesStale">自你查看以來，操作已變更。請重新查看清單，然後再選一次。</string>
     <string name="integrationsSignInAgain">重新開啟頁面</string>
     <string name="integrationsSignInCancel">取消</string>
     <string name="integrationsSignInCancelled">登入已取消。</string>
@@ -6193,6 +6194,15 @@
     <string name="settingsIntegrationsConnectionsTitle">連線</string>
     <string name="settingsIntegrationsCopying">複製中…</string>
     <string name="settingsIntegrationsData">資料</string>
+    <string name="settingsIntegrationsEveryAllow">全部一律允許</string>
+    <plurals name="settingsIntegrationsEveryAllowArmed">
+        <item quantity="other">要一律允許 %2$s 個動作嗎？其中 %1$s 個會變更或傳送。再按一次即可儲存。</item>
+    </plurals>
+    <string name="settingsIntegrationsEveryAsk">全部詢問</string>
+    <string name="settingsIntegrationsEveryGroup">%1$s 的所有動作</string>
+    <string name="settingsIntegrationsEveryLabel">所有動作</string>
+    <string name="settingsIntegrationsEveryReads">允許讀取，變更時詢問</string>
+    <string name="settingsIntegrationsEverySet">已設定</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="other">大副所在的電腦。每台電腦上的大副和船員都透過這裡的登入存取 %2$s。</item>
     </plurals>

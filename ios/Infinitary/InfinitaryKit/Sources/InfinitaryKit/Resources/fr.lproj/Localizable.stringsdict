@@ -3963,6 +3963,24 @@
       <string>%1$ld actions</string>
     </dict>
   </dict>
+  <key>settingsIntegrationsEveryAllowArmed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@on@</string>
+    <key>on</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Toujours autoriser %2$ld action ? %1$@ modifient ou envoient. Appuyez de nouveau pour enregistrer.</string>
+      <key>many</key>
+      <string>Toujours autoriser %2$ld d’actions ? %1$@ modifient ou envoient. Appuyez de nouveau pour enregistrer.</string>
+      <key>other</key>
+      <string>Toujours autoriser %2$ld actions ? %1$@ modifient ou envoient. Appuyez de nouveau pour enregistrer.</string>
+    </dict>
+  </dict>
   <key>settingsIntegrationsHomeLine</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

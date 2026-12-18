@@ -1174,6 +1174,16 @@
   "settingsIntegrationsConnectionsTitle": "连接",
   "settingsIntegrationsCopying": "正在复制...",
   "settingsIntegrationsData": "数据",
+  "settingsIntegrationsEveryAllow": "全部始终允许",
+  "settingsIntegrationsEveryAllowArmed": {
+    "plural": "on",
+    "other": "要始终允许 {on} 个操作吗？其中 {changes} 个会更改或发送。再按一次即可保存。"
+  },
+  "settingsIntegrationsEveryAsk": "全部询问",
+  "settingsIntegrationsEveryGroup": "{name} 的所有操作",
+  "settingsIntegrationsEveryLabel": "所有操作",
+  "settingsIntegrationsEveryReads": "允许读取，更改时询问",
+  "settingsIntegrationsEverySet": "已设置",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "other": "大副所在的电脑。每台电脑上的大副和船员都通过这里的登录访问 {hosts}。"

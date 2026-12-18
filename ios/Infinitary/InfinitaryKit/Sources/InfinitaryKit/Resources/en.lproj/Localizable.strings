@@ -2295,6 +2295,7 @@
 "integrationsMcpWindowsOpensWithApp" = "Windows does not start %1$@ by itself: put the program that runs it in front of it, such as node.exe for a JavaScript file or python.exe for a Python file.";
 "integrationsPlaceChanges" = "Any add or change in %1$@";
 "integrationsPlaceRemovals" = "Any removal in %1$@";
+"integrationsRulesStale" = "The actions changed since you looked. Look at the list again, then choose again.";
 "integrationsSignInAgain" = "Open the page again";
 "integrationsSignInCancel" = "Cancel";
 "integrationsSignInCancelled" = "The sign-in was cancelled.";
@@ -5530,6 +5531,12 @@
 "settingsIntegrationsConnectionsTitle" = "Connections";
 "settingsIntegrationsCopying" = "Copying...";
 "settingsIntegrationsData" = "Data";
+"settingsIntegrationsEveryAllow" = "Always allow all";
+"settingsIntegrationsEveryAsk" = "Ask for all";
+"settingsIntegrationsEveryGroup" = "Every action of %1$@";
+"settingsIntegrationsEveryLabel" = "Every action";
+"settingsIntegrationsEveryReads" = "Allow reads, ask for changes";
+"settingsIntegrationsEverySet" = "Already set";
 "settingsIntegrationsHomeLineNone" = "The first mate’s computer.";
 "settingsIntegrationsIntro" = "What your first mate and your crew reach outside your projects, and how each computer reaches where your projects live.";
 "settingsIntegrationsMcpAdd" = "MCP server";

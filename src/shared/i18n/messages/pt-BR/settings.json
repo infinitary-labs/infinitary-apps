@@ -1226,6 +1226,18 @@
   "settingsIntegrationsConnectionsTitle": "Conexões",
   "settingsIntegrationsCopying": "Copiando...",
   "settingsIntegrationsData": "Dados",
+  "settingsIntegrationsEveryAllow": "Sempre permitir todas",
+  "settingsIntegrationsEveryAllowArmed": {
+    "plural": "on",
+    "one": "Sempre permitir {on} ação? {changes} mudam ou enviam. Toque de novo para salvar.",
+    "many": "Sempre permitir {on} de ações? {changes} mudam ou enviam. Toque de novo para salvar.",
+    "other": "Sempre permitir {on} ações? {changes} mudam ou enviam. Toque de novo para salvar."
+  },
+  "settingsIntegrationsEveryAsk": "Perguntar em todas",
+  "settingsIntegrationsEveryGroup": "Todas as ações de {name}",
+  "settingsIntegrationsEveryLabel": "Todas as ações",
+  "settingsIntegrationsEveryReads": "Permitir leituras, perguntar sobre mudanças",
+  "settingsIntegrationsEverySet": "Já definido",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "one": "O computador do imediato. Seu imediato e sua tripulação em todos os computadores chegam ao {hosts} por este login.",

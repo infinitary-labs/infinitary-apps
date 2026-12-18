@@ -1252,6 +1252,19 @@
   "settingsIntegrationsConnectionsTitle": "Połączenia",
   "settingsIntegrationsCopying": "Kopiowanie...",
   "settingsIntegrationsData": "Dane",
+  "settingsIntegrationsEveryAllow": "Zawsze zezwalaj na wszystkie",
+  "settingsIntegrationsEveryAllowArmed": {
+    "plural": "on",
+    "one": "Zawsze zezwalać na {on} działanie? {changes} zmienia lub wysyła. Naciśnij ponownie, aby zapisać.",
+    "few": "Zawsze zezwalać na {on} działania? {changes} zmienia lub wysyła. Naciśnij ponownie, aby zapisać.",
+    "many": "Zawsze zezwalać na {on} działań? {changes} zmienia lub wysyła. Naciśnij ponownie, aby zapisać.",
+    "other": "Zawsze zezwalać na {on} działania? {changes} zmienia lub wysyła. Naciśnij ponownie, aby zapisać."
+  },
+  "settingsIntegrationsEveryAsk": "Pytaj o wszystkie",
+  "settingsIntegrationsEveryGroup": "Każde działanie: {name}",
+  "settingsIntegrationsEveryLabel": "Każde działanie",
+  "settingsIntegrationsEveryReads": "Zezwalaj na odczyt, pytaj o zmiany",
+  "settingsIntegrationsEverySet": "Już ustawione",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "one": "Komputer pierwszego oficera. Twój pierwszy oficer i twoja załoga na każdym komputerze mają dostęp do {hosts} przez to logowanie.",

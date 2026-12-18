@@ -42,7 +42,13 @@ export type StandInEra = "legacy" | "modern";
  * `key` is a service that needs one: a child started without it in
  * `NOTES_KEY_VARIABLE` says so on stderr and stops before it answers.
  */
-export type NotesBook = { notes: string[]; unavailable?: string; key?: string };
+export type NotesBook = {
+  notes: string[];
+  unavailable?: string;
+  key?: string;
+  /** Over stdio, true once the server lists a new tool and words `add_note` differently. */
+  later?: boolean;
+};
 
 export const NOTES_KEY_VARIABLE = "NOTES_KEY";
 
@@ -61,6 +67,10 @@ export const pageTitle = (page: string) => `Page ${page}`;
 
 export const NOTES_LIST_TITLE = "List notes";
 export const NOTES_ADD_TOOL = "add_note";
+/** The tool a server lists only after `NotesBook.later`, and the new words of `add_note`. */
+export const NOTES_LATER_TOOL = "pin_note";
+export const NOTES_ADD_LATER_WORDS =
+  "Adds a note to the end of the list and tells everyone who shares it.";
 export const addedNote = (count: number) => `Added note ${count}.`;
 
 const LIST = { title: NOTES_LIST_TITLE, description: "Lists every note with its number." };
@@ -86,6 +96,7 @@ function modernNotes(
   added: () => void,
   notebooks: string[] = [],
   offered: readonly string[] = [NOTES_URI],
+  later?: (change: () => void) => void,
 ): McpServer {
   const server = new McpServer(
     { name: "notes-stand-in", version: "1.0.0" },
@@ -105,7 +116,7 @@ function modernNotes(
     },
     async ({ id }) => ({ content: [{ type: "text", text: noteOf(book, id) }] }),
   );
-  server.registerTool(
+  const add = server.registerTool(
     NOTES_ADD_TOOL,
     { ...ADD, inputSchema: z.object({ text: z.string() }) },
     async ({ text }) => {
@@ -114,6 +125,15 @@ function modernNotes(
       return { content: [{ type: "text", text: addedNote(book.notes.length) }] };
     },
   );
+  // A running server that lists a new tool and rewords one, as a service does after an update.
+  later?.(() => {
+    add.update({ description: NOTES_ADD_LATER_WORDS });
+    server.registerTool(
+      NOTES_LATER_TOOL,
+      { description: "Pins a note to the top.", inputSchema: z.object({ id: z.number().int() }) },
+      async () => ({ content: [{ type: "text", text: "Pinned." }] }),
+    );
+  });
   // INF-1408: a notes workspace can expose one reader per notebook.
   for (const notebook of notebooks)
     server.registerTool(
@@ -363,6 +383,8 @@ async function serveNotesStdio(era: StandInEra, file: string): Promise<void> {
   }
   const read = (): string[] => JSON.parse(readFileSync(file, "utf8")).notes;
   const book: NotesBook = { notes: read() };
+  const changes: (() => void)[] = [];
+  let reshaped = (JSON.parse(readFileSync(file, "utf8")) as NotesBook).later === true;
   const servers: { sendResourceUpdated: (params: { uri: string }) => Promise<void> }[] = [];
   const tell = () => {
     for (const server of servers)
@@ -370,14 +392,26 @@ async function serveNotesStdio(era: StandInEra, file: string): Promise<void> {
   };
   watchFile(file, { interval: 50 }, () => {
     book.notes = read();
+    if (!reshaped && (JSON.parse(readFileSync(file, "utf8")) as NotesBook).later) {
+      reshaped = true;
+      for (const change of changes) change();
+    }
     tell();
   });
   process.stdin.on("end", () => unwatchFile(file));
   // INF-1573: a journey may read while this child writes.
-  const added = () => publishNotes(file, { notes: book.notes, ...(key ? { key } : {}) });
+  const added = () =>
+    publishNotes(file, {
+      notes: book.notes,
+      ...(key ? { key } : {}),
+      ...(reshaped ? { later: true } : {}),
+    });
   if (era === "modern") {
     serveStdio(() => {
-      const server = modernNotes(book, added);
+      const server = modernNotes(book, added, [], [NOTES_URI], (change) => {
+        changes.push(change);
+        if (reshaped) change();
+      });
       servers.push(server.server);
       return server;
     });

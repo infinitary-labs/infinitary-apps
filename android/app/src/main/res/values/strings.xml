@@ -2654,6 +2654,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows does not start %1$s by itself: put the program that runs it in front of it, such as node.exe for a JavaScript file or python.exe for a Python file.</string>
     <string name="integrationsPlaceChanges">Any add or change in %1$s</string>
     <string name="integrationsPlaceRemovals">Any removal in %1$s</string>
+    <string name="integrationsRulesStale">The actions changed since you looked. Look at the list again, then choose again.</string>
     <string name="integrationsSignInAgain">Open the page again</string>
     <string name="integrationsSignInCancel">Cancel</string>
     <string name="integrationsSignInCancelled">The sign-in was cancelled.</string>
@@ -6413,6 +6414,16 @@
     <string name="settingsIntegrationsConnectionsTitle">Connections</string>
     <string name="settingsIntegrationsCopying">Copying...</string>
     <string name="settingsIntegrationsData">Data</string>
+    <string name="settingsIntegrationsEveryAllow">Always allow all</string>
+    <plurals name="settingsIntegrationsEveryAllowArmed">
+        <item quantity="one">Always allow %2$s action? %1$s change or send. Press again to save.</item>
+        <item quantity="other">Always allow %2$s actions? %1$s change or send. Press again to save.</item>
+    </plurals>
+    <string name="settingsIntegrationsEveryAsk">Ask for all</string>
+    <string name="settingsIntegrationsEveryGroup">Every action of %1$s</string>
+    <string name="settingsIntegrationsEveryLabel">Every action</string>
+    <string name="settingsIntegrationsEveryReads">Allow reads, ask for changes</string>
+    <string name="settingsIntegrationsEverySet">Already set</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="one">The first mate’s computer. Your first mate and your crew on every computer reach %2$s through this sign-in.</item>
         <item quantity="other">The first mate’s computer. Your first mate and your crew on every computer reach %2$s through these sign-ins.</item>

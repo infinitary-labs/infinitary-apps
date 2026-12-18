@@ -2389,6 +2389,7 @@ public enum PhoneMessages {
     public static func `integrationsMcpWindowsOpensWithApp`(`file`: String) -> String { PhoneWords.format("integrationsMcpWindowsOpensWithApp", [`file`]) }
     public static func `integrationsPlaceChanges`(`project`: String) -> String { PhoneWords.format("integrationsPlaceChanges", [`project`]) }
     public static func `integrationsPlaceRemovals`(`project`: String) -> String { PhoneWords.format("integrationsPlaceRemovals", [`project`]) }
+    public static func `integrationsRulesStale`() -> String { PhoneWords.format("integrationsRulesStale", []) }
     public static func `integrationsSignInAgain`() -> String { PhoneWords.format("integrationsSignInAgain", []) }
     public static func `integrationsSignInCancel`() -> String { PhoneWords.format("integrationsSignInCancel", []) }
     public static func `integrationsSignInCancelled`() -> String { PhoneWords.format("integrationsSignInCancelled", []) }
@@ -5755,6 +5756,13 @@ public enum PhoneMessages {
     public static func `settingsIntegrationsConnectionsTitle`() -> String { PhoneWords.format("settingsIntegrationsConnectionsTitle", []) }
     public static func `settingsIntegrationsCopying`() -> String { PhoneWords.format("settingsIntegrationsCopying", []) }
     public static func `settingsIntegrationsData`() -> String { PhoneWords.format("settingsIntegrationsData", []) }
+    public static func `settingsIntegrationsEveryAllow`() -> String { PhoneWords.format("settingsIntegrationsEveryAllow", []) }
+    public static func `settingsIntegrationsEveryAllowArmed`(`changes`: String, `on`: Int) -> String { PhoneWords.format("settingsIntegrationsEveryAllowArmed", [`changes`, `on`]) }
+    public static func `settingsIntegrationsEveryAsk`() -> String { PhoneWords.format("settingsIntegrationsEveryAsk", []) }
+    public static func `settingsIntegrationsEveryGroup`(`name`: String) -> String { PhoneWords.format("settingsIntegrationsEveryGroup", [`name`]) }
+    public static func `settingsIntegrationsEveryLabel`() -> String { PhoneWords.format("settingsIntegrationsEveryLabel", []) }
+    public static func `settingsIntegrationsEveryReads`() -> String { PhoneWords.format("settingsIntegrationsEveryReads", []) }
+    public static func `settingsIntegrationsEverySet`() -> String { PhoneWords.format("settingsIntegrationsEverySet", []) }
     public static func `settingsIntegrationsHomeLine`(`count`: Int, `hosts`: String) -> String { PhoneWords.format("settingsIntegrationsHomeLine", [`count`, `hosts`]) }
     public static func `settingsIntegrationsHomeLineNone`() -> String { PhoneWords.format("settingsIntegrationsHomeLineNone", []) }
     public static func `settingsIntegrationsIntro`() -> String { PhoneWords.format("settingsIntegrationsIntro", []) }
@@ -10412,6 +10420,7 @@ extension PhoneWords {
         "integrationsMcpWindowsOpensWithApp": ["file"],
         "integrationsPlaceChanges": ["project"],
         "integrationsPlaceRemovals": ["project"],
+        "integrationsRulesStale": [],
         "integrationsSignInAgain": [],
         "integrationsSignInCancel": [],
         "integrationsSignInCancelled": [],
@@ -13778,6 +13787,13 @@ extension PhoneWords {
         "settingsIntegrationsConnectionsTitle": [],
         "settingsIntegrationsCopying": [],
         "settingsIntegrationsData": [],
+        "settingsIntegrationsEveryAllow": [],
+        "settingsIntegrationsEveryAllowArmed": ["changes", "on"],
+        "settingsIntegrationsEveryAsk": [],
+        "settingsIntegrationsEveryGroup": ["name"],
+        "settingsIntegrationsEveryLabel": [],
+        "settingsIntegrationsEveryReads": [],
+        "settingsIntegrationsEverySet": [],
         "settingsIntegrationsHomeLine": ["count", "hosts"],
         "settingsIntegrationsHomeLineNone": [],
         "settingsIntegrationsIntro": [],
@@ -16269,6 +16285,7 @@ extension PhoneWords {
         "settingsHomeUpdateStopsTasks": "count",
         "settingsHomeUpdateWaitingCount": "count",
         "settingsIntegrationsActionCount": "count",
+        "settingsIntegrationsEveryAllowArmed": "on",
         "settingsIntegrationsHomeLine": "count",
         "settingsPhoneAutomationActive": "count",
         "settingsPhoneAutomationPaused": "count",

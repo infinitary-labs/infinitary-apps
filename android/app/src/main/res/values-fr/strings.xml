@@ -2743,6 +2743,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows ne lance pas %1$s tout seul : placez devant le programme qui l’exécute, par exemple node.exe pour un fichier JavaScript ou python.exe pour un fichier Python.</string>
     <string name="integrationsPlaceChanges">Tout ajout ou toute modification dans %1$s</string>
     <string name="integrationsPlaceRemovals">Toute suppression dans %1$s</string>
+    <string name="integrationsRulesStale">Les actions ont changé depuis votre dernier coup d’œil. Regardez de nouveau la liste, puis choisissez à nouveau.</string>
     <string name="integrationsSignInAgain">Rouvrir la page</string>
     <string name="integrationsSignInCancel">Annuler</string>
     <string name="integrationsSignInCancelled">La connexion a été annulée.</string>
@@ -6633,6 +6634,17 @@
     <string name="settingsIntegrationsConnectionsTitle">Connexions</string>
     <string name="settingsIntegrationsCopying">Copie...</string>
     <string name="settingsIntegrationsData">Données</string>
+    <string name="settingsIntegrationsEveryAllow">Toujours autoriser toutes</string>
+    <plurals name="settingsIntegrationsEveryAllowArmed">
+        <item quantity="one">Toujours autoriser %2$s action ? %1$s modifient ou envoient. Appuyez de nouveau pour enregistrer.</item>
+        <item quantity="many">Toujours autoriser %2$s d’actions ? %1$s modifient ou envoient. Appuyez de nouveau pour enregistrer.</item>
+        <item quantity="other">Toujours autoriser %2$s actions ? %1$s modifient ou envoient. Appuyez de nouveau pour enregistrer.</item>
+    </plurals>
+    <string name="settingsIntegrationsEveryAsk">Demander pour toutes</string>
+    <string name="settingsIntegrationsEveryGroup">Toutes les actions de %1$s</string>
+    <string name="settingsIntegrationsEveryLabel">Toutes les actions</string>
+    <string name="settingsIntegrationsEveryReads">Autoriser les lectures, demander pour les modifications</string>
+    <string name="settingsIntegrationsEverySet">Déjà réglé</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="one">L’ordinateur du second. Votre second et votre équipage, sur chaque ordinateur, atteignent %2$s par cette connexion.</item>
         <item quantity="many">L’ordinateur du second. Votre second et votre équipage, sur chaque ordinateur, atteignent %2$s par ces connexions.</item>

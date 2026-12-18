@@ -2295,6 +2295,7 @@
 "integrationsMcpWindowsOpensWithApp" = "Windows は %1$@ を単独では起動しません。JavaScript ファイルなら node.exe、Python ファイルなら python.exe のように、それを実行するプログラムを前に書いてください。";
 "integrationsPlaceChanges" = "%1$@ 内の追加や変更すべて";
 "integrationsPlaceRemovals" = "%1$@ 内の削除すべて";
+"integrationsRulesStale" = "最後に確認してからアクションが変更されました。一覧をもう一度確認して、選び直してください。";
 "integrationsSignInAgain" = "ページをもう一度開く";
 "integrationsSignInCancel" = "キャンセル";
 "integrationsSignInCancelled" = "サインインはキャンセルされました。";
@@ -5530,6 +5531,12 @@
 "settingsIntegrationsConnectionsTitle" = "接続";
 "settingsIntegrationsCopying" = "コピー中...";
 "settingsIntegrationsData" = "データ";
+"settingsIntegrationsEveryAllow" = "すべて常に許可";
+"settingsIntegrationsEveryAsk" = "すべて確認する";
+"settingsIntegrationsEveryGroup" = "%1$@のすべての操作";
+"settingsIntegrationsEveryLabel" = "すべての操作";
+"settingsIntegrationsEveryReads" = "読み取りは許可、変更は確認";
+"settingsIntegrationsEverySet" = "設定済み";
 "settingsIntegrationsHomeLineNone" = "一等航海士のコンピュータです。";
 "settingsIntegrationsIntro" = "一等航海士と乗組員がプロジェクトの外で届く先と、各コンピュータがプロジェクトの保管先に届く方法です。";
 "settingsIntegrationsMcpAdd" = "MCP サーバー";

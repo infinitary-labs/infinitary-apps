@@ -1226,6 +1226,18 @@
   "settingsIntegrationsConnectionsTitle": "Connexions",
   "settingsIntegrationsCopying": "Copie...",
   "settingsIntegrationsData": "Données",
+  "settingsIntegrationsEveryAllow": "Toujours autoriser toutes",
+  "settingsIntegrationsEveryAllowArmed": {
+    "plural": "on",
+    "one": "Toujours autoriser {on} action ? {changes} modifient ou envoient. Appuyez de nouveau pour enregistrer.",
+    "many": "Toujours autoriser {on} d’actions ? {changes} modifient ou envoient. Appuyez de nouveau pour enregistrer.",
+    "other": "Toujours autoriser {on} actions ? {changes} modifient ou envoient. Appuyez de nouveau pour enregistrer."
+  },
+  "settingsIntegrationsEveryAsk": "Demander pour toutes",
+  "settingsIntegrationsEveryGroup": "Toutes les actions de {name}",
+  "settingsIntegrationsEveryLabel": "Toutes les actions",
+  "settingsIntegrationsEveryReads": "Autoriser les lectures, demander pour les modifications",
+  "settingsIntegrationsEverySet": "Déjà réglé",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "one": "L’ordinateur du second. Votre second et votre équipage, sur chaque ordinateur, atteignent {hosts} par cette connexion.",

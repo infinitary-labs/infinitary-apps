@@ -270,6 +270,16 @@ An open row lists each action with what it does: **reads**, **changes** or **sen
 Every action starts at **Asks you**, reads included, except Google's reads and changes, which start at **Google asks**.
 Press its rule to switch between **Asks you** and **Always allowed**, which reads **Google asks** on Google's row.
 Only you can change a rule.
+On an MCP server's open row, the **Every action** line sets the rule of all its actions that are on at once: **Always allow all**, **Ask for all** or **Allow reads, ask for changes**.
+**Ask for all** and **Allow reads, ask for changes** save at once.
+**Allow reads, ask for changes** sets **Always allowed** on the actions listed as **reads** and **Asks you** on the rest.
+For most MCP servers, including Notion, Linear and Atlassian, an action is a read when the server itself marks it read-only, so the choice trusts the server's word; for Slack and X, Infinitary's own list decides, and **Read a resource** is always a read.
+**Always allow all** first says how many actions it covers and how many of them change or send, and saves when you press it again; holding the key down only arms it, so it takes two separate presses.
+**Always allow all** and **Allow reads, ask for changes** apply to the actions you saw, and are refused, with nothing saved, if the server's actions changed since the row was drawn.
+A replaced connection or a fresh sign-in also refuses an old press.
+**Activity** names the server and the choice.
+Actions that are off are left alone, and each action's own rule stays yours to change afterwards.
+An action the server adds or rewrites later still asks you first.
 Under an action, each place you chose **Always allow here** for has a **Remove** button, and the open tasks you chose **Allow for this task** for are listed by task.
 The switch beside an action turns it off, and then nobody can run it.
 

@@ -2743,6 +2743,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">O Windows não inicia %1$s sozinho: coloque antes dele o programa que o executa, como node.exe para um arquivo JavaScript ou python.exe para um arquivo Python.</string>
     <string name="integrationsPlaceChanges">Qualquer adição ou alteração em %1$s</string>
     <string name="integrationsPlaceRemovals">Qualquer remoção em %1$s</string>
+    <string name="integrationsRulesStale">As ações mudaram desde que você olhou. Veja a lista de novo e escolha outra vez.</string>
     <string name="integrationsSignInAgain">Abrir a página de novo</string>
     <string name="integrationsSignInCancel">Cancelar</string>
     <string name="integrationsSignInCancelled">O login foi cancelado.</string>
@@ -6633,6 +6634,17 @@
     <string name="settingsIntegrationsConnectionsTitle">Conexões</string>
     <string name="settingsIntegrationsCopying">Copiando...</string>
     <string name="settingsIntegrationsData">Dados</string>
+    <string name="settingsIntegrationsEveryAllow">Sempre permitir todas</string>
+    <plurals name="settingsIntegrationsEveryAllowArmed">
+        <item quantity="one">Sempre permitir %2$s ação? %1$s mudam ou enviam. Toque de novo para salvar.</item>
+        <item quantity="many">Sempre permitir %2$s de ações? %1$s mudam ou enviam. Toque de novo para salvar.</item>
+        <item quantity="other">Sempre permitir %2$s ações? %1$s mudam ou enviam. Toque de novo para salvar.</item>
+    </plurals>
+    <string name="settingsIntegrationsEveryAsk">Perguntar em todas</string>
+    <string name="settingsIntegrationsEveryGroup">Todas as ações de %1$s</string>
+    <string name="settingsIntegrationsEveryLabel">Todas as ações</string>
+    <string name="settingsIntegrationsEveryReads">Permitir leituras, perguntar sobre mudanças</string>
+    <string name="settingsIntegrationsEverySet">Já definido</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="one">O computador do imediato. Seu imediato e sua tripulação em todos os computadores chegam ao %2$s por este login.</item>
         <item quantity="many">O computador do imediato. Seu imediato e sua tripulação em todos os computadores chegam a %2$s por estes logins.</item>

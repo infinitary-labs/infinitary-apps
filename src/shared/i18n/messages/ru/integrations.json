@@ -181,6 +181,7 @@
   "integrationsMcpWindowsOpensWithApp": "Windows не запускает {file} сам по себе: укажите перед ним программу, которая его выполняет, например node.exe для файла JavaScript или python.exe для файла Python.",
   "integrationsPlaceChanges": "Любое добавление или изменение в проекте {project}",
   "integrationsPlaceRemovals": "Любое удаление в проекте {project}",
+  "integrationsRulesStale": "Действия изменились с тех пор, как вы на них смотрели. Посмотрите список ещё раз и выберите снова.",
   "integrationsSignInAgain": "Открыть страницу снова",
   "integrationsSignInCancel": "Отменить",
   "integrationsSignInCancelled": "Вход отменён.",

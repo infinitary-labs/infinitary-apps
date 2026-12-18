@@ -1226,6 +1226,18 @@
   "settingsIntegrationsConnectionsTitle": "Conexiones",
   "settingsIntegrationsCopying": "Copiando...",
   "settingsIntegrationsData": "Datos",
+  "settingsIntegrationsEveryAllow": "Permitir siempre todas",
+  "settingsIntegrationsEveryAllowArmed": {
+    "plural": "on",
+    "one": "¿Permitir siempre {on} acción? {changes} cambian o envían. Pulsa de nuevo para guardar.",
+    "many": "¿Permitir siempre {on} de acciones? {changes} cambian o envían. Pulsa de nuevo para guardar.",
+    "other": "¿Permitir siempre {on} acciones? {changes} cambian o envían. Pulsa de nuevo para guardar."
+  },
+  "settingsIntegrationsEveryAsk": "Preguntar en todas",
+  "settingsIntegrationsEveryGroup": "Todas las acciones de {name}",
+  "settingsIntegrationsEveryLabel": "Todas las acciones",
+  "settingsIntegrationsEveryReads": "Permitir lecturas, preguntar por cambios",
+  "settingsIntegrationsEverySet": "Ya establecido",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "one": "La computadora del primer oficial. Tu primer oficial y tu tripulación en cada computadora llegan a {hosts} con este inicio de sesión.",

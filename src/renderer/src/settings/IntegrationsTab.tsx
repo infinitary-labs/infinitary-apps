@@ -55,7 +55,7 @@ import { DeviceForgeRows } from "./DeviceForgeRows";
 import { ForgeSignInStep, HostChip, plusIcon, useForgeHostSignIn } from "./ForgeSection";
 import { GoogleClientSetup, googleClientState, useGoogleReturnCheck } from "./GoogleClientSetup";
 import { ActionPlaceKept, ActionPlaces, TaskYeses } from "./IntegrationPlaces";
-import { ActionRule, AskerLine } from "./IntegrationRule";
+import { ActionRule, AskerLine, EveryAction, type EveryRule } from "./IntegrationRule";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
 import { McpCommandEditor } from "./McpCommandEditor";
 import { OutsideDataRow } from "./OutsideDataRow";
@@ -783,6 +783,19 @@ export function IntegrationsTab() {
             onAction={(name, enabled) =>
               configure(integration.id, { actions: { [name]: enabled } })
             }
+            {...(!isView(thisMac) || thisMac.integrationActionRules === true
+              ? {
+                  onRules: (rule: EveryRule, seen?: string) =>
+                    change(() =>
+                      window.infinitary.integrations.rules(
+                        integration.id,
+                        rule,
+                        integration.runsRevision,
+                        seen,
+                      ),
+                    ),
+                }
+              : {})}
           />
         )}
         {open === integration.id &&
@@ -1248,6 +1261,7 @@ function IntegrationActions({
   onForget,
   onAction,
   onRule,
+  onRules,
 }: {
   integration: IntegrationView;
   places: IntegrationPlacesView;
@@ -1255,6 +1269,8 @@ function IntegrationActions({
   onForget: (action: string, scope: string) => void;
   onAction: (name: string, enabled: boolean) => void;
   onRule: (name: string, allowed: boolean) => void;
+  /** Set only where the home lists `integration-action-rules`; the Every action line draws then. */
+  onRules?: (rule: EveryRule, seen?: string) => void;
 }) {
   // The same three functions on every draw, calling the newest ones given, so
   // an action whose line did not change is not drawn again.
@@ -1269,6 +1285,13 @@ function IntegrationActions({
   return (
     <>
       <AskerLine integration={integration} />
+      {onRules && (
+        <EveryAction
+          integration={integration}
+          settling={(action) => pressed.has(pressKey(integration.id, action.name))}
+          onRules={onRules}
+        />
+      )}
       <ul
         className="fm-integrations-actions"
         aria-label={m.settingsIntegrationsActionsLabel({ name: integration.name })}

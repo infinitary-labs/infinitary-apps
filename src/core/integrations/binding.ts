@@ -201,6 +201,8 @@ export type IntegrationConnection = {
   door?: IntegrationDoorView;
   /** It signs in in the person's browser, and can be signed in again (`IntegrationView.signIn`). */
   signIn?: true;
+  /** Which sign-in it holds, so a fresh one (Sign in again) is told from the last (`rosterRevision`). */
+  signInRevision?: string;
   /** What holds it unstarted, for Settings (`IntegrationView.held`). */
   held?: IntegrationView["held"];
   /** The administrator's `allowedMcpServers` does not allow it, so it never starts (`IntegrationView.blocked`). */

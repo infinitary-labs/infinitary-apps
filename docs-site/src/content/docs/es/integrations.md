@@ -21,7 +21,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "91b5c7e04d4e1cba"
   "#what-each-action-may-do-without-asking-you":
-    "505f8c1832278ac2"
+    "225a9496400b3cd9"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -303,6 +303,16 @@ Una fila abierta enumera cada acción con lo que hace: **lee**, **cambia** o **e
 Cada acción empieza en **Te pregunta**, incluidas las lecturas, salvo las lecturas y los cambios de Google, que empiezan en **Pregunta Google**.
 Presiona su regla para alternar entre **Te pregunta** y **Siempre permitida**, que en la fila de Google se lee **Pregunta Google**.
 Solo tú puedes cambiar una regla.
+En la fila abierta de un servidor MCP, la línea **Todas las acciones** fija a la vez la regla de todas sus acciones activadas: **Permitir siempre todas**, **Preguntar en todas** o **Permitir lecturas, preguntar por cambios**.
+**Preguntar en todas** y **Permitir lecturas, preguntar por cambios** se guardan al instante.
+**Permitir lecturas, preguntar por cambios** pone **Siempre permitida** en las acciones listadas como **lee** y **Te pregunta** en el resto.
+En la mayoría de los servidores MCP, incluidos Notion, Linear y Atlassian, una acción es una lectura cuando el propio servidor la marca como de solo lectura, así que la opción se fía de lo que dice el servidor; en Slack y X decide la lista propia de Infinitary, y **Leer un recurso** siempre es una lectura.
+**Permitir siempre todas** dice primero cuántas acciones abarca y cuántas de ellas cambian o envían, y se guarda cuando lo presionas de nuevo; mantener la tecla pulsada solo lo arma, así que hacen falta dos pulsaciones separadas.
+**Permitir siempre todas** y **Permitir lecturas, preguntar por cambios** se aplican a las acciones que viste y se rechazan, sin guardar nada, si las acciones del servidor cambiaron desde que se dibujó la fila.
+Una conexión reemplazada o un inicio de sesión nuevo también rechaza una pulsación antigua.
+**Actividad** nombra el servidor y la opción.
+Las acciones desactivadas no se tocan, y la regla propia de cada acción sigue siendo tuya para cambiarla después.
+Una acción que el servidor añada o reescriba más tarde te sigue preguntando primero.
 Bajo una acción, cada lugar para el que elegiste **Permitir siempre aquí** tiene un botón **Quitar**, y las tareas abiertas para las que elegiste **Permitir para esta tarea** aparecen por tarea.
 El interruptor junto a una acción la desactiva, y entonces nadie puede ejecutarla.
 

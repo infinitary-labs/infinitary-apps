@@ -2832,6 +2832,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows не запускает %1$s сам по себе: укажите перед ним программу, которая его выполняет, например node.exe для файла JavaScript или python.exe для файла Python.</string>
     <string name="integrationsPlaceChanges">Любое добавление или изменение в проекте %1$s</string>
     <string name="integrationsPlaceRemovals">Любое удаление в проекте %1$s</string>
+    <string name="integrationsRulesStale">Действия изменились с тех пор, как вы на них смотрели. Посмотрите список ещё раз и выберите снова.</string>
     <string name="integrationsSignInAgain">Открыть страницу снова</string>
     <string name="integrationsSignInCancel">Отменить</string>
     <string name="integrationsSignInCancelled">Вход отменён.</string>
@@ -6853,6 +6854,18 @@
     <string name="settingsIntegrationsConnectionsTitle">Подключения</string>
     <string name="settingsIntegrationsCopying">Копирование…</string>
     <string name="settingsIntegrationsData">Данные</string>
+    <string name="settingsIntegrationsEveryAllow">Всегда разрешать все</string>
+    <plurals name="settingsIntegrationsEveryAllowArmed">
+        <item quantity="one">Всегда разрешать %2$s действие? Из них %1$s меняют или отправляют. Нажмите ещё раз, чтобы сохранить.</item>
+        <item quantity="few">Всегда разрешать %2$s действия? Из них %1$s меняют или отправляют. Нажмите ещё раз, чтобы сохранить.</item>
+        <item quantity="many">Всегда разрешать %2$s действий? Из них %1$s меняют или отправляют. Нажмите ещё раз, чтобы сохранить.</item>
+        <item quantity="other">Всегда разрешать %2$s действия? Из них %1$s меняют или отправляют. Нажмите ещё раз, чтобы сохранить.</item>
+    </plurals>
+    <string name="settingsIntegrationsEveryAsk">Спрашивать по всем</string>
+    <string name="settingsIntegrationsEveryGroup">Все действия %1$s</string>
+    <string name="settingsIntegrationsEveryLabel">Все действия</string>
+    <string name="settingsIntegrationsEveryReads">Разрешить чтение, спрашивать об изменениях</string>
+    <string name="settingsIntegrationsEverySet">Уже задано</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="one">Компьютер старпома. Старпом и экипаж на каждом компьютере попадают в %2$s через этот вход.</item>
         <item quantity="few">Компьютер старпома. Старпом и экипаж на каждом компьютере попадают в %2$s через эти входы.</item>

@@ -542,6 +542,51 @@ describe("the trail a change leaves, driven through the core with no Electron in
     }
   }, 20_000);
 
+  // Every action of an MCP server at once (issue 496): the trail names the server and the
+  // choice, never the whole list read back, and a press that moves nothing leaves no line.
+  it("names the server and the choice in the line a press of Every action leaves", async () => {
+    const notes = join(scratchDir("catalog-mcp-every-"), "notes.json");
+    writeFileSync(notes, JSON.stringify({ notes: SAMPLE_NOTES }));
+    const runs = `'${process.execPath}' '${join(process.cwd(), "tests/helpers/mcpStandIn.ts")}' stdio modern '${notes}'`;
+    const clock = vi.spyOn(core.services.ticker, "now").mockReturnValue(Date.now());
+    const before = new Set(core.services.tasks.list().map((task) => task.id));
+    const titles = () =>
+      core.services.tasks
+        .list()
+        .filter((task) => task.kind === "operation" && !before.has(task.id))
+        .map((task) => task.outcome);
+    let id: string | undefined;
+    try {
+      await core.dispatch("inf:integrations:add", [{ name: "Every notes", runs }]);
+      const row = () =>
+        core.services.integrations
+          .view()
+          .integrations.find((entry) => entry.name === "Every notes");
+      id = row()?.id;
+      if (!id) throw new Error("Missing the added server");
+      const press = async (rule: "allow" | "ask" | "reads") => {
+        const seen = row()?.actionsRevision;
+        const revision = row()?.runsRevision;
+        await core.dispatch("inf:integrations:rules", [id as string, rule, revision, seen]);
+      };
+      const added = titles().length;
+      await press("allow");
+      expect(titles().slice(added)).toEqual(["Set Every notes's on actions to Always allow"]);
+      await press("allow");
+      expect(titles().slice(added)).toHaveLength(1);
+      await press("ask");
+      expect(titles().slice(added)).toContain("Set Every notes's on actions to Asks you");
+      await press("reads");
+      expect(titles().slice(added)).toContain(
+        "Set Every notes's on actions that only read to Always allow and the rest to Asks you",
+      );
+      expect(titles().join("|")).not.toContain("undefined");
+    } finally {
+      clock.mockRestore();
+      if (id) await core.services.integrations.remove(id);
+    }
+  }, 20_000);
+
   // SCR-523 (INF-1137 friction 10): the captain connected Google and the
   // operation read "undefined sign-in started"; a click names what it signed in to.
   it("names the integration a captain's sign-in click started", async () => {

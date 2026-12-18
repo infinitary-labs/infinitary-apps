@@ -141,6 +141,18 @@ A server can list hundreds of actions, so drawing a connection's actions reads e
 A crewmate's list and show of a connection read its rule files the same way, and signing a connection in again ends Always allow on all its actions with one write of each rule file and one pushed view (`writeRules`).
 Under each action it lists the places Always allow here keeps, each with a Remove button, and under the actions each open task's Allow for this task, by task (`inf:integrations:places`, `inf:integrations:forget-place`, `IntegrationPlaces.tsx`).
 The rule choice is a captain-only catalog action; the first mate cannot grant itself access by changing Settings.
+An open MCP server's row sets the rules of all its actions at once (`IntegrationsService.setRules`, `inf:integrations:rules`): Always allow all, Ask for all, and Allow reads, ask for changes, which gives Always allowed to the actions displayed as reads and Asks you to the rest.
+The displayed Reads category is each action's `effect`, which has different sources: for an MCP server it is the server's own read-only mark (`readOnlyHint`, `actionsOf`), and the choice trusts that claim; for Slack and X it is the app's action tables (`SLACK_TOOL_EFFECTS`, `X_TOOL_EFFECTS`), whatever the service marks a tool; and `read_resource` is a read the app defines.
+Notion, Linear and Atlassian are ordinary MCP servers here, so they follow the server's mark.
+Always allow all and Allow reads act on the actions the person saw: the request carries them, and the service refuses it, saving nothing, when the server's actions changed since the row was drawn.
+Always allow all needs two separate presses, so a held key only arms it.
+The Activity line names the server and the choice.
+It touches only the actions that are on: an Off action keeps its Off switch and its rule.
+It saves exactly the actions listed when it was pressed, so an action the server adds or rewrites afterwards starts at Asks you and asks first, as any new action does ("MCP servers").
+Each action's own rule stays editable afterwards, and a saved rule ends places and task allowances as a single change does.
+The request names the server and the choice, and for an editable local server's Always allow carries the same `runsRevision` as `inf:integrations:rule`.
+`integration-action-rules` is its captain-only catalog line ("Only the captain sets every action of an MCP server at once, in Settings"); the first mate neither sets it nor reads what a server runs.
+It is the minor contract change `integration-action-rules`: a view whose home does not list it draws no Every action line.
 An unknown outcome after a request left is never retried (`IntegrationOutcomeUnknown`); a kept ask is consumed even on refusal or failure.
 A paused integration answers nobody.
 Each call that reaches a rule's decision, with the yes that let it run and how it ended, goes on the audit stream where an administrator's managed setup takes logs (`docs/audit-stream.md`).
@@ -684,6 +696,12 @@ Where GitHub CLI is on a computer, one line under that code, and under the GitHu
 
 Connections holds every other connection, from every computer: each row shows its health dot, its name, who it is signed in as or where it runs, and how many actions are on.
 An MCP program's row says it runs on the first mate's computer and an address server's names its host, both from the typed `runsAt` the core sends with the row, never from reading its command; the whole command is one press deeper, in a mono line under its actions in the open row and in Edit command.
+An open MCP server's row puts an Every action line over its actions (`EveryAction` in `IntegrationRule.tsx`): Always allow all, Ask for all and Allow reads, ask for changes, each over the actions that are on.
+Ask for all saves at once and needs no seen check, since it grants nothing; the two granting choices, Always allow all and Allow reads, ask for changes, act on the actions the person saw (Allow reads on the actions drawn as reads) and are refused with nothing saved if the server's actions changed since the row was drawn, and a replaced connection or a fresh sign-in also refuses an old press.
+Allow reads, ask for changes saves at once; Always allow all arms on its first press, saying how many on actions it covers and how many of them change or send, and saves on a second, separate press, since a held key only arms it.
+Allow reads gives Always allowed to the actions drawn as reads: an MCP server's own read-only mark, the action tables for Slack and X, and the app-defined Read a resource.
+The Activity line names the server and the choice.
+A choice that already holds reads Already set, and actions that are Off are left alone.
 A row's chevron opens its actions, each with what it does, its rule and a switch, then what it can tell, and its menu checks it now, pauses or resumes it, offers Edit command for local MCP servers, or signs out and removes it.
 Its foot's chips connect a kind not yet connected: the "MCP server" chip is always there, and its form takes a name and what the server runs, and Connect opens the new row on the server's tools, or says in the form why it could not; for a server that asks for a sign-in, Connect opens its page first ("MCP servers that sign in"), and the Notion, Linear, Atlassian and Slack picks beside the chip connect with one press.
 For Google it shows the setup in the same place while no client of the person's is kept or Google refused the kept one ("Google"), and otherwise Google's notice ("Google's notice"), whose accept opens Google's page in the browser (`inf:integrations:sign-in`); an aside then says to finish there, with Open the page again and Cancel (`inf:integrations:sign-in-cancel`); the new row opens once the browser is back, and a sign-in that did not finish says why in the tab.

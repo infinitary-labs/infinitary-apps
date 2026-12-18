@@ -169,6 +169,7 @@
   "integrationsMcpWindowsOpensWithApp": "Windows 不会直接启动 {file}：请在它前面写上运行它的程序，例如 JavaScript 文件用 node.exe，Python 文件用 python.exe。",
   "integrationsPlaceChanges": "{project} 中的任何添加或更改",
   "integrationsPlaceRemovals": "{project} 中的任何删除",
+  "integrationsRulesStale": "自你查看以来，操作已发生变化。请重新查看列表，然后再次选择。",
   "integrationsSignInAgain": "重新打开页面",
   "integrationsSignInCancel": "取消",
   "integrationsSignInCancelled": "登录已取消。",

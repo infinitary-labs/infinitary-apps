@@ -1174,6 +1174,16 @@
   "settingsIntegrationsConnectionsTitle": "Kết nối",
   "settingsIntegrationsCopying": "Đang sao chép…",
   "settingsIntegrationsData": "Dữ liệu",
+  "settingsIntegrationsEveryAllow": "Luôn cho phép tất cả",
+  "settingsIntegrationsEveryAllowArmed": {
+    "plural": "on",
+    "other": "Luôn cho phép {on} thao tác? Trong đó {changes} thao tác thay đổi hoặc gửi. Nhấn lần nữa để lưu."
+  },
+  "settingsIntegrationsEveryAsk": "Hỏi cho tất cả",
+  "settingsIntegrationsEveryGroup": "Mọi thao tác của {name}",
+  "settingsIntegrationsEveryLabel": "Mọi thao tác",
+  "settingsIntegrationsEveryReads": "Cho phép đọc, hỏi khi thay đổi",
+  "settingsIntegrationsEverySet": "Đã đặt",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "other": "Máy tính của thuyền phó. Thuyền phó và thủy thủ đoàn trên mọi máy tính truy cập {hosts} qua đăng nhập này."

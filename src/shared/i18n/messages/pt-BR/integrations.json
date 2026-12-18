@@ -177,6 +177,7 @@
   "integrationsMcpWindowsOpensWithApp": "O Windows não inicia {file} sozinho: coloque antes dele o programa que o executa, como node.exe para um arquivo JavaScript ou python.exe para um arquivo Python.",
   "integrationsPlaceChanges": "Qualquer adição ou alteração em {project}",
   "integrationsPlaceRemovals": "Qualquer remoção em {project}",
+  "integrationsRulesStale": "As ações mudaram desde que você olhou. Veja a lista de novo e escolha outra vez.",
   "integrationsSignInAgain": "Abrir a página de novo",
   "integrationsSignInCancel": "Cancelar",
   "integrationsSignInCancelled": "O login foi cancelado.",

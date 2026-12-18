@@ -2295,6 +2295,7 @@
 "integrationsMcpWindowsOpensWithApp" = "لا يشغّل Windows الملف %1$@ بمفرده: ضع قبله البرنامج الذي يشغّله، مثل node.exe لملف JavaScript أو python.exe لملف Python.";
 "integrationsPlaceChanges" = "أي إضافة أو تغيير في %1$@";
 "integrationsPlaceRemovals" = "أي حذف في %1$@";
+"integrationsRulesStale" = "تغيّرت الإجراءات منذ أن اطلعت عليها. ألقِ نظرة على القائمة مرة أخرى ثم اختر من جديد.";
 "integrationsSignInAgain" = "فتح الصفحة مرة أخرى";
 "integrationsSignInCancel" = "إلغاء";
 "integrationsSignInCancelled" = "أُلغي تسجيل الدخول.";
@@ -5530,6 +5531,12 @@
 "settingsIntegrationsConnectionsTitle" = "الاتصالات";
 "settingsIntegrationsCopying" = "جارٍ النسخ...";
 "settingsIntegrationsData" = "البيانات";
+"settingsIntegrationsEveryAllow" = "السماح دائمًا بالكل";
+"settingsIntegrationsEveryAsk" = "اسألني عن الكل";
+"settingsIntegrationsEveryGroup" = "كل إجراءات %1$@";
+"settingsIntegrationsEveryLabel" = "كل إجراء";
+"settingsIntegrationsEveryReads" = "السماح بالقراءة والسؤال عن التغييرات";
+"settingsIntegrationsEverySet" = "مضبوط مسبقًا";
 "settingsIntegrationsHomeLineNone" = "حاسوب نائب القبطان.";
 "settingsIntegrationsIntro" = "ما يصل إليه نائب القبطان وطاقمك خارج مشاريعك، وكيف يصل كل حاسوب إلى حيث تُستضاف مشاريعك.";
 "settingsIntegrationsMcpAdd" = "خادم MCP";

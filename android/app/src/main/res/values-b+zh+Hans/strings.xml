@@ -2565,6 +2565,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows 不会直接启动 %1$s：请在它前面写上运行它的程序，例如 JavaScript 文件用 node.exe，Python 文件用 python.exe。</string>
     <string name="integrationsPlaceChanges">%1$s 中的任何添加或更改</string>
     <string name="integrationsPlaceRemovals">%1$s 中的任何删除</string>
+    <string name="integrationsRulesStale">自你查看以来，操作已发生变化。请重新查看列表，然后再次选择。</string>
     <string name="integrationsSignInAgain">重新打开页面</string>
     <string name="integrationsSignInCancel">取消</string>
     <string name="integrationsSignInCancelled">登录已取消。</string>
@@ -6193,6 +6194,15 @@
     <string name="settingsIntegrationsConnectionsTitle">连接</string>
     <string name="settingsIntegrationsCopying">正在复制...</string>
     <string name="settingsIntegrationsData">数据</string>
+    <string name="settingsIntegrationsEveryAllow">全部始终允许</string>
+    <plurals name="settingsIntegrationsEveryAllowArmed">
+        <item quantity="other">要始终允许 %2$s 个操作吗？其中 %1$s 个会更改或发送。再按一次即可保存。</item>
+    </plurals>
+    <string name="settingsIntegrationsEveryAsk">全部询问</string>
+    <string name="settingsIntegrationsEveryGroup">%1$s 的所有操作</string>
+    <string name="settingsIntegrationsEveryLabel">所有操作</string>
+    <string name="settingsIntegrationsEveryReads">允许读取，更改时询问</string>
+    <string name="settingsIntegrationsEverySet">已设置</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="other">大副所在的电脑。每台电脑上的大副和船员都通过这里的登录访问 %2$s。</item>
     </plurals>

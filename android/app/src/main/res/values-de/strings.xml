@@ -2654,6 +2654,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows startet %1$s nicht von selbst: Setze das Programm, das die Datei ausführt, davor, etwa node.exe für eine JavaScript-Datei oder python.exe für eine Python-Datei.</string>
     <string name="integrationsPlaceChanges">Jedes Hinzufügen oder Ändern in %1$s</string>
     <string name="integrationsPlaceRemovals">Jedes Entfernen in %1$s</string>
+    <string name="integrationsRulesStale">Die Aktionen haben sich geändert, seit du sie gesehen hast. Sieh dir die Liste noch einmal an und wähle dann erneut.</string>
     <string name="integrationsSignInAgain">Seite erneut öffnen</string>
     <string name="integrationsSignInCancel">Abbrechen</string>
     <string name="integrationsSignInCancelled">Die Anmeldung wurde abgebrochen.</string>
@@ -6413,6 +6414,16 @@
     <string name="settingsIntegrationsConnectionsTitle">Verbindungen</string>
     <string name="settingsIntegrationsCopying">Wird kopiert ...</string>
     <string name="settingsIntegrationsData">Daten</string>
+    <string name="settingsIntegrationsEveryAllow">Alle immer erlauben</string>
+    <plurals name="settingsIntegrationsEveryAllowArmed">
+        <item quantity="one">%2$s Aktion immer erlauben? %1$s davon ändern oder senden. Zum Speichern erneut drücken.</item>
+        <item quantity="other">%2$s Aktionen immer erlauben? %1$s davon ändern oder senden. Zum Speichern erneut drücken.</item>
+    </plurals>
+    <string name="settingsIntegrationsEveryAsk">Bei allen fragen</string>
+    <string name="settingsIntegrationsEveryGroup">Jede Aktion von %1$s</string>
+    <string name="settingsIntegrationsEveryLabel">Jede Aktion</string>
+    <string name="settingsIntegrationsEveryReads">Lesen erlauben, bei Änderungen fragen</string>
+    <string name="settingsIntegrationsEverySet">Schon gesetzt</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="one">Der Computer des ersten Offiziers. Dein erster Offizier und deine Crew auf jedem Computer erreichen %2$s über diese Anmeldung.</item>
         <item quantity="other">Der Computer des ersten Offiziers. Dein erster Offizier und deine Crew auf jedem Computer erreichen %2$s über diese Anmeldungen.</item>

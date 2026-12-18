@@ -2832,6 +2832,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">System Windows nie uruchamia pliku %1$s samodzielnie: wpisz przed nim program, który go uruchamia, na przykład node.exe dla pliku JavaScript albo python.exe dla pliku Python.</string>
     <string name="integrationsPlaceChanges">Każde dodanie lub zmiana w projekcie %1$s</string>
     <string name="integrationsPlaceRemovals">Każde usunięcie w projekcie %1$s</string>
+    <string name="integrationsRulesStale">Działania zmieniły się od ostatniego spojrzenia. Obejrzyj listę ponownie i wybierz jeszcze raz.</string>
     <string name="integrationsSignInAgain">Otwórz stronę ponownie</string>
     <string name="integrationsSignInCancel">Anuluj</string>
     <string name="integrationsSignInCancelled">Logowanie anulowano.</string>
@@ -6853,6 +6854,18 @@
     <string name="settingsIntegrationsConnectionsTitle">Połączenia</string>
     <string name="settingsIntegrationsCopying">Kopiowanie...</string>
     <string name="settingsIntegrationsData">Dane</string>
+    <string name="settingsIntegrationsEveryAllow">Zawsze zezwalaj na wszystkie</string>
+    <plurals name="settingsIntegrationsEveryAllowArmed">
+        <item quantity="one">Zawsze zezwalać na %2$s działanie? %1$s zmienia lub wysyła. Naciśnij ponownie, aby zapisać.</item>
+        <item quantity="few">Zawsze zezwalać na %2$s działania? %1$s zmienia lub wysyła. Naciśnij ponownie, aby zapisać.</item>
+        <item quantity="many">Zawsze zezwalać na %2$s działań? %1$s zmienia lub wysyła. Naciśnij ponownie, aby zapisać.</item>
+        <item quantity="other">Zawsze zezwalać na %2$s działania? %1$s zmienia lub wysyła. Naciśnij ponownie, aby zapisać.</item>
+    </plurals>
+    <string name="settingsIntegrationsEveryAsk">Pytaj o wszystkie</string>
+    <string name="settingsIntegrationsEveryGroup">Każde działanie: %1$s</string>
+    <string name="settingsIntegrationsEveryLabel">Każde działanie</string>
+    <string name="settingsIntegrationsEveryReads">Zezwalaj na odczyt, pytaj o zmiany</string>
+    <string name="settingsIntegrationsEverySet">Już ustawione</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="one">Komputer pierwszego oficera. Twój pierwszy oficer i twoja załoga na każdym komputerze mają dostęp do %2$s przez to logowanie.</item>
         <item quantity="few">Komputer pierwszego oficera. Twój pierwszy oficer i twoja załoga na każdym komputerze mają dostęp do %2$s przez te logowania.</item>

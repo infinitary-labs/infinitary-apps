@@ -1174,6 +1174,16 @@
   "settingsIntegrationsConnectionsTitle": "接続",
   "settingsIntegrationsCopying": "コピー中...",
   "settingsIntegrationsData": "データ",
+  "settingsIntegrationsEveryAllow": "すべて常に許可",
+  "settingsIntegrationsEveryAllowArmed": {
+    "plural": "on",
+    "other": "{on} 件の操作を常に許可しますか？うち {changes} 件は変更または送信します。保存するにはもう一度押してください。"
+  },
+  "settingsIntegrationsEveryAsk": "すべて確認する",
+  "settingsIntegrationsEveryGroup": "{name}のすべての操作",
+  "settingsIntegrationsEveryLabel": "すべての操作",
+  "settingsIntegrationsEveryReads": "読み取りは許可、変更は確認",
+  "settingsIntegrationsEverySet": "設定済み",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "other": "一等航海士のコンピュータです。どのコンピュータの一等航海士と乗組員も、このサインインで {hosts} に届きます。"

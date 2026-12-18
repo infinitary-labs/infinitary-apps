@@ -1,6 +1,7 @@
 import { cpSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
+import type { HomeLinkState } from "@core/devices/homeLink";
 import { createKeyIdentity } from "@core/devices/identity";
 import { createManagedPolicy, type ManagedPolicyOwner } from "@core/policy/managedPolicy";
 import { deviceGrantSchema } from "@shared/devices";
@@ -140,26 +141,31 @@ describe("several first mates beside a command's first mate", () => {
         CONTRACT_CHANGES.names.filter((name) => name !== "waiting-indicator"),
       )
       .settled();
+    const linkState: HomeLinkState = {
+      contact: "in-reach",
+      access: "full",
+      homeVersion: PROTOCOL_VERSION,
+      homeChanges: [...CONTRACT_CHANGES.names],
+      name: null,
+      takesWork: null,
+      onHomeMac: null,
+      heardAt: null,
+      removed: false,
+    };
+    let heardState: ((state: HomeLinkState) => void) | undefined;
     const at = besideShell(command.doorDir, {
       view: {
-        link: () => ({
-          start: () => {},
-          state: () => ({
-            contact: "in-reach",
-            access: "full",
-            homeVersion: PROTOCOL_VERSION,
-            homeChanges: [...CONTRACT_CHANGES.names],
-            name: null,
-            takesWork: null,
-            onHomeMac: null,
-            heardAt: null,
-            removed: false,
-          }),
-          invoke: (async (channel: string) =>
-            channel === "inf:cards:list" ? [] : { ok: true }) as never,
-          leave: async () => true,
-          close: () => {},
-        }),
+        link: (linkOptions) => {
+          heardState = linkOptions.onState;
+          return {
+            start: () => {},
+            state: () => linkState,
+            invoke: (async (channel: string) =>
+              channel === "inf:cards:list" ? [] : { ok: true }) as never,
+            leave: async () => true,
+            close: () => {},
+          };
+        },
       },
     });
     const pro = at.shell.firstMates.add(grant, 1, "MacBook Pro");
@@ -167,6 +173,15 @@ describe("several first mates beside a command's first mate", () => {
     await expect(at.shell.show(pro)).resolves.toBe(true);
     await vi.waitFor(
       () => expect(at.shell.thisMac()).toMatchObject({ role: "view", noNotch: true }),
+      WAIT,
+    );
+    // The shown first mate's own link update replaces the window's state: it keeps the restriction.
+    heardState?.({ ...linkState, heardAt: Date.now() });
+    await vi.waitFor(
+      () =>
+        expect(
+          at.pushes.findLast((p) => p.channel === "inf:devices:this-mac")?.payload,
+        ).toMatchObject({ role: "view", noNotch: true }),
       WAIT,
     );
     await at.shell.dispose();

@@ -352,7 +352,7 @@ export class Shell {
 
   thisMac(): ThisMac {
     const shown = this.shownView();
-    if (shown) return { ...this.keptMac(shown.id, shown.view.thisMac()), ...this.noNotchSaid() };
+    if (shown) return this.keptMac(shown.id, shown.view.thisMac());
     const beside = this.mode?.kind === "beside";
     const command = this.mode?.kind === "beside" ? this.mode.beside.notice() : null;
     const workFor = this.ownShown() ? this.workGrant.controlSaid() : null;
@@ -776,9 +776,11 @@ export class Shell {
    * the first mate this computer runs work for (docs/view.md, "Several first mates").
    */
   private keptMac(id: string, mac: ThisMac): ThisMac {
-    if (id === PRIMARY || mac.role !== "view") return mac;
+    // Every route the shown first mate's reading takes carries the local Notch restriction.
+    const local = this.noNotchSaid();
+    if (id === PRIMARY || mac.role !== "view") return { ...mac, ...local };
     const { workSetup: _workSetup, takeOver: _takeOver, ...rest } = mac;
-    return { ...rest, runsWork: false };
+    return { ...rest, runsWork: false, ...local };
   }
 
   /** The window's look: this computer's own first mate's, with the shown one's panels switch. */

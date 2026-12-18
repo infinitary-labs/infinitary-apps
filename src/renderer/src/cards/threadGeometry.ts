@@ -67,7 +67,7 @@ function pairIn(stage: number, cardMax: number): { card: number; thread: number;
  * The ladder, for a window of `windowWidth` with `railsWidth` of docked
  * rails beside the stage. `railsWidth` is the symmetric clearance from
  * twice the larger rail that asks for room (`--rail-docked-*`: an expanded
- * panel, a held one, or the create slot), even when folded;
+ * panel, a held one, or the full create box), even when folded;
  * a window whose rails ask for none passes 0 and can never fold.
  *
  * `cardMax` is the width the card asks for (`requestedCardWidth`): 560 for

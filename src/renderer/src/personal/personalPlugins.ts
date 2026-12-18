@@ -258,7 +258,7 @@ export function startPersonalPlugins(
     first = false;
     booted();
   };
-  // The create-your-own-panel slot leaves once a panel of the captain's exists.
+  // The create-your-own-panel slot becomes its compact row once a panel of the captain's exists.
   const apply = (snapshot: PersonalSnapshot) => {
     if (stopped) return;
     plugins.apply(snapshot);

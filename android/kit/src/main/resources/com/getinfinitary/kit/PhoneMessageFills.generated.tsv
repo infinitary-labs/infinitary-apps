@@ -3116,6 +3116,10 @@ panelCommandOffInFilter	title
 panelCommandOffInProject	project,title	
 panelCommandRecording		
 panelCouldNotOpen	failure	
+panelCreateAnother		
+panelCreateDraft		
+panelCreateHint		
+panelCreateTitle		
 panelExpand	title	
 panelExpandFolded	title	
 panelFailingAsk		

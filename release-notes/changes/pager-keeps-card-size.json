@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "pager-keeps-card-size",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Moving between cards keeps a card's size",
+      "body": "From a maximized card, the arrows under the card, their keys and the count of new cards beside them now open the next card maximized, and from a card at its usual size they open it at its usual size, even with Default card size at Maximized. Before, the next card opened at Default card size unless Keep cards maximized was on. Answering a card, putting one aside, a new card arriving and a restart still follow Default card size and Keep cards maximized.",
+      "noPicture": "Each card looks as a maximized or usual-size card always does; only the size the next card opens at changes.",
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

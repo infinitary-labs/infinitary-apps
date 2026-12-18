@@ -10,10 +10,10 @@ export type MaximizedAt = { entryId: string; focusRequest: number };
 
 /**
  * Whether the shown entry is maximized now: only the entry that was
- * maximized, and only until the main message is asked for. Paging, a close
- * or another card coming forward starts another visit at its saved default
- * (the stage seeds that visit); a request to focus the main message
- * (Go to the main message, a close that hands focus back) restores it first.
+ * maximized, and only until the main message is asked for. Another entry
+ * shown starts a visit of its own, which the stage seeds (`opensMaximizedNow`);
+ * a request to focus the main message (Go to the main message, a close that
+ * hands focus back) restores it first.
  */
 export function isMaximized(
   at: MaximizedAt | null,
@@ -21,6 +21,26 @@ export function isMaximized(
   focusRequest: number,
 ): boolean {
   return at !== null && at.entryId === shownId && at.focusRequest === focusRequest;
+}
+
+/**
+ * The size the pager's last move carries to the entry it brings up (issue
+ * #436): the arrows, Show the previous card, Show the next card and Show the
+ * next new card open it at the size of the entry on screen.
+ */
+export type PagerCarry = { to: string; maximized: boolean };
+
+/**
+ * Whether an entry coming forward opens maximized: at the size the pager
+ * carried to it, whatever the saved default says, else at that default
+ * (`opensMaximized`: Default card size, or Keep cards maximized).
+ */
+export function opensMaximizedNow(
+  carry: PagerCarry | null,
+  entryId: string | undefined,
+  opensMaximized: boolean,
+): boolean {
+  return carry !== null && carry.to === entryId ? carry.maximized : opensMaximized;
 }
 
 /** Where a person is reading in a scrolled body: its end, or how far down its top edge is. */

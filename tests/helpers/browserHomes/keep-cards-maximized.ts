@@ -2,17 +2,17 @@ import { CardStore } from "../../../src/core/storage/cardStore";
 import { openDatabase } from "../../../src/core/storage/db";
 import type { HomeRead } from "../browserFreshHome";
 
-const CARD_IDS = ["keep-plan", "keep-window"] as const;
+const CARD_IDS = ["keep-plan", "keep-window", "keep-testers"] as const;
 
-type Input = { titles: [string, string] };
+type Input = { titles: [string, string, string] };
 
 /** Each card's thread, read when it shows or is prepared. */
 export const asked: HomeRead[] = CARD_IDS.map((id) => ["inf:cards:thread", [id]]);
 
 /**
- * Two of the first mate's decisions, as its turn writes them, so the stack
- * has a pager: the captain maximizes the first and pages to the second, which
- * comes forward maximized while Keep cards maximized is on.
+ * Three of the first mate's decisions, as its turn writes them, so the stack
+ * has a pager: the captain maximizes the first and puts it aside, and the
+ * second comes forward maximized while Keep cards maximized is on.
  */
 export default function seed(userDataDir: string, { titles }: Input): void {
   const db = openDatabase(userDataDir);

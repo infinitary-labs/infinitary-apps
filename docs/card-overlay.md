@@ -67,6 +67,7 @@ The card hugs the panel's trailing edge, 24 points from the display's edge, cent
 The panel's page follows the Size setting as the window does (`followWindowSize`), and the panel grows with it, so a card keeps its own pixel width at every Size.
 In a right-to-left language it sits at the left edge.
 A card made large takes the display's whole work area while it stays large, and the panel returns to its place when it shrinks: the page tells the main process (`inf:overlay:wide`), which resizes the panel, and the clear area around the large card still lets the pointer through.
+The pager's arrows bring the next card at the size of the one shown, large from a large card and at its usual size from one at its usual size, as in the window (`docs/renderer.md`, "Maximized cards").
 There is no glass, dimmer, sound or badge; the card moves in once from the edge, and under Reduce Motion it is there at once.
 
 The page is marked as the overlay's by a preload argument (`--inf-card-overlay`), which sets `html[data-card-overlay]` before its first paint.

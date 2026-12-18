@@ -2986,7 +2986,7 @@
 "panelChangeUpdateCheck" = "Проверить наличие обновлений";
 "panelChangeUsageUnit" = "Как считается использование";
 "panelChangeVoiceModel" = "Голосовая модель";
-"panelChangeWaitingIndicator" = "Индикатор ожидания";
+"panelChangeWaitingIndicator" = "Notch";
 "panelChangeWindowSize" = "Размер текста";
 "panelChangeWindowWash" = "Тонировка окна";
 "panelCollapse" = "Свернуть панель %1$@";
@@ -4513,9 +4513,9 @@
 "settingsAppearanceCrewLabelsShort" = "Краткое название";
 "settingsAppearanceCrewNotGrouped" = "Анимация экипажа без групп";
 "settingsAppearanceHeading" = "Оформление";
-"settingsAppearanceIndicator" = "Индикатор ожидания";
+"settingsAppearanceIndicator" = "Notch";
 "settingsAppearanceIndicatorDescription" = "Показывать число решений и заметок вверху каждого экрана, когда на переднем плане другое приложение.";
-"settingsAppearanceIndicatorWidth" = "Ширина индикатора";
+"settingsAppearanceIndicatorWidth" = "Ширина Notch";
 "settingsAppearanceKeepMaximized" = "Оставлять карточки развёрнутыми";
 "settingsAppearanceKeepMaximizedDescription" = "Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.";
 "settingsAppearanceOwnLook" = "Задано только для одного компьютера: %2$@. У компьютера %1$@ своё оформление.";

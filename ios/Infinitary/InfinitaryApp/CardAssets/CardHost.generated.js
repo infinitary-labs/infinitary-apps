@@ -98633,35 +98633,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function panelChangeWaitingIndicator() {
     switch (currentLanguage()) {
       case "ar":
-        return `مؤشر الانتظار`;
+        return `Notch`;
       case "de":
-        return `Warteanzeige`;
+        return `Notch`;
       case "es":
-        return `Indicador de pendientes`;
+        return `Notch`;
       case "fr":
-        return `Indicateur d’attente`;
+        return `Notch`;
       case "ja":
-        return `待機中の項目の表示`;
+        return `Notch`;
       case "ko":
-        return `대기 표시기`;
+        return `Notch`;
       case "pl":
-        return `Wskaźnik oczekujących kart`;
+        return `Notch`;
       case "pt-BR":
-        return `Indicador de pendências`;
+        return `Notch`;
       case "ru":
-        return `Индикатор ожидания`;
+        return `Notch`;
       case "vi":
-        return `Chỉ báo chờ`;
+        return `Notch`;
       case "zh-Hans":
-        return `待处理事项指示器`;
+        return `Notch`;
       case "zh-Hant":
-        return `待處理事項指示器`;
+        return `Notch`;
       case "en-XA":
-        return `[Ŵáîţîñĝ îñðîçáţöŕ ~~~~~~]`;
+        return `[Ñöţçĥ ~~]`;
       case "ar-XB":
-        return `‮Waiting indicator‬`;
+        return `‮Notch‬`;
     }
-    return `Waiting indicator`;
+    return `Notch`;
   }
   function panelChangeWindowSize() {
     switch (currentLanguage()) {
@@ -129327,35 +129327,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsAppearanceIndicator() {
     switch (currentLanguage()) {
       case "ar":
-        return `مؤشر الانتظار`;
+        return `Notch`;
       case "de":
-        return `Warteanzeige`;
+        return `Notch`;
       case "es":
-        return `Indicador de pendientes`;
+        return `Notch`;
       case "fr":
-        return `Indicateur d’attente`;
+        return `Notch`;
       case "ja":
-        return `待機中の項目の表示`;
+        return `Notch`;
       case "ko":
-        return `대기 표시기`;
+        return `Notch`;
       case "pl":
-        return `Wskaźnik oczekujących kart`;
+        return `Notch`;
       case "pt-BR":
-        return `Indicador de pendências`;
+        return `Notch`;
       case "ru":
-        return `Индикатор ожидания`;
+        return `Notch`;
       case "vi":
-        return `Chỉ báo chờ`;
+        return `Notch`;
       case "zh-Hans":
-        return `待处理事项指示器`;
+        return `Notch`;
       case "zh-Hant":
-        return `待處理事項指示器`;
+        return `Notch`;
       case "en-XA":
-        return `[Ŵáîţîñĝ îñðîçáţöŕ ~~~~~~]`;
+        return `[Ñöţçĥ ~~]`;
       case "ar-XB":
-        return `‮Waiting indicator‬`;
+        return `‮Notch‬`;
     }
-    return `Waiting indicator`;
+    return `Notch`;
   }
   function settingsAppearanceIndicatorDescription() {
     switch (currentLanguage()) {
@@ -129393,35 +129393,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsAppearanceIndicatorWidth() {
     switch (currentLanguage()) {
       case "ar":
-        return `عرض المؤشر`;
+        return `عرض Notch`;
       case "de":
-        return `Breite der Anzeige`;
+        return `Notch-Breite`;
       case "es":
-        return `Ancho del indicador`;
+        return `Ancho de Notch`;
       case "fr":
-        return `Largeur de l’indicateur`;
+        return `Largeur de Notch`;
       case "ja":
-        return `インジケーターの幅`;
+        return `Notch の幅`;
       case "ko":
-        return `표시기 너비`;
+        return `Notch 너비`;
       case "pl":
-        return `Szerokość wskaźnika`;
+        return `Szerokość Notch`;
       case "pt-BR":
-        return `Largura do indicador`;
+        return `Largura de Notch`;
       case "ru":
-        return `Ширина индикатора`;
+        return `Ширина Notch`;
       case "vi":
-        return `Độ rộng chỉ báo`;
+        return `Độ rộng Notch`;
       case "zh-Hans":
-        return `指示器宽度`;
+        return `Notch 宽度`;
       case "zh-Hant":
-        return `指示器寬度`;
+        return `Notch 寬度`;
       case "en-XA":
-        return `[Îñðîçáţöŕ ŵîðţĥ ~~~~~]`;
+        return `[Ñöţçĥ ŵîðţĥ ~~~~]`;
       case "ar-XB":
-        return `‮Indicator width‬`;
+        return `‮Notch width‬`;
     }
-    return `Indicator width`;
+    return `Notch width`;
   }
   function settingsAppearanceKeepMaximized() {
     switch (currentLanguage()) {

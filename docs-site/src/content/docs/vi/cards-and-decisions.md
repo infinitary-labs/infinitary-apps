@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "578c9a2d5a2078be"
+    "a08562d6485fa2b5"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -112,7 +112,7 @@ Thẻ từ thuyền phó và thủy thủ đoàn có một trong hai nhãn:
 
 Hầu hết các quyết định còn có một nút **Từ chối** kín đáo, để kết thúc thẻ mà không chọn lựa chọn nào; hãy gõ vào ô bên dưới nếu bạn muốn nói lý do.
 
-Trong **Cài đặt → Giao diện**, bật **Chỉ báo chờ** và chỉnh **Độ rộng chỉ báo**.
+Trong **Cài đặt → Giao diện**, bật **Notch** và chỉnh **Độ rộng Notch**.
 Khi ứng dụng khác ở phía trước, MacBook hiển thị số quyết định đang chờ ở bên trái phần khuyết camera và số ghi chú ở bên phải.
 Chấm màu hổ phách biểu thị các thẻ **Cần chú ý** từ Infinitary, không tính vào số quyết định.
 Di con trỏ lên một trong hai bên để xem số thẻ cần chú ý hoặc thời gian chờ của quyết định hay ghi chú cũ nhất.

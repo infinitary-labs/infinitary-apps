@@ -198,7 +198,7 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
 
 - **BrowserWindow**: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`.
   Single app window; no `webview` tag; no remote content in it.
-  Other surfaces include the task browser's hidden page (below) and the Mac waiting indicator.
+  Other surfaces include the task browser's hidden page (below) and the Notch panel on Mac.
   Each indicator is a sandboxed panel without a preload.
   Its fixed `data:` document uses `default-src 'none'` and permits its own inline script and styles and the app's fonts.
   The main process sends only the aggregate readout through `executeJavaScript`; a title change signals enter, leave or open, never a request with arguments.
@@ -1156,11 +1156,11 @@ A unit that needs one takes it from its composer rather than reading the host it
 - Waiting counts: a Mac follows the same first mate as its window (`WaitingCards`, `src/main/waitingCards.ts`), from an initial `inf:cards:list` and each `inf:cards` push; a newer push or switch wins over a late read.
   `waitingCountsOf` counts decisions (including merges), notes and Attention separately, leaving out ended, minimized and off-stage cards.
   Only counts and the age of the oldest decision or note reach the transparent windows (`src/main/notchOverlay.ts`), never a card's text or the window's other pushes.
-  Waiting indicator in Settings → Appearance is off by default.
+  Notch in Settings → Appearance is off by default.
   On this Mac it scales the counts from 90% to 160% in 5% steps, never the gap around the camera.
   While enabled, each attached display has a panel above full-screen windows while the app is not focused: two wings around the camera, or a small floating row at the top center on a display without one.
   The panels share counts but react to hover independently.
-  Enabling the indicator or changing its width briefly shows both counts, including zeros, even with Settings in front.
+  Enabling Notch or changing its width briefly shows both counts, including zeros, even with Settings in front.
   Outside that preview, each side retracts when empty, with a dot for Attention on the left.
   A change of displays retires only the absent or reshaped panels and repositions the rest, so an external monitor keeps its row when the laptop closes.
   Hovering shows the Attention count, otherwise the oldest decision's age, otherwise the oldest note's age; pressing either count opens the window, as switching to the app from the keyboard does.

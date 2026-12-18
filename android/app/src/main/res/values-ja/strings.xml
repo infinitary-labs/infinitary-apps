@@ -3343,7 +3343,7 @@
     <string name="panelChangeUpdateCheck">アップデートを確認</string>
     <string name="panelChangeUsageUnit">使用量の単位</string>
     <string name="panelChangeVoiceModel">音声モデル</string>
-    <string name="panelChangeWaitingIndicator">待機中の項目の表示</string>
+    <string name="panelChangeWaitingIndicator">Notch</string>
     <string name="panelChangeWindowSize">文字サイズ</string>
     <string name="panelChangeWindowWash">ウインドウの色合い</string>
     <string name="panelCollapse">%1$s を折りたたむ</string>
@@ -5104,9 +5104,9 @@
     <string name="settingsAppearanceCrewLabelsShort">短いタイトル</string>
     <string name="settingsAppearanceCrewNotGrouped">乗組員のアニメーションをまとめないようにしました</string>
     <string name="settingsAppearanceHeading">外観</string>
-    <string name="settingsAppearanceIndicator">待機中の項目の表示</string>
+    <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">別のアプリが手前にあるとき、各画面の上部に判断とお知らせの件数を表示します。</string>
-    <string name="settingsAppearanceIndicatorWidth">インジケーターの幅</string>
+    <string name="settingsAppearanceIndicatorWidth">Notch の幅</string>
     <string name="settingsAppearanceKeepMaximized">カードを最大化したままにする</string>
     <string name="settingsAppearanceKeepMaximizedDescription">カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。</string>
     <string name="settingsAppearanceOwnLook">%2$s だけの設定です。%1$s は独自の設定を保ちます。</string>

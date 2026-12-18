@@ -276,9 +276,9 @@ Main, Crew, Review, and Panels keep their worded group headings.
 The retired supervision session is not a group.
 Windowing adds no animation or new chrome, and keyboard selection must still reach offscreen sessions.
 
-## Mac waiting indicator
+## Notch on Mac
 
-A waiting indicator overlays other apps, so its isolated document uses the same dark palette over light and dark desktops.
+Notch overlays other apps, so its isolated document uses the same dark palette over light and dark desktops.
 Black ink (`--ink`, `#000`) joins the camera cutout; on other displays the same counts share one rounded row.
 Use `--accent` for decisions and focus, `--hot` only for the Attention dot and count.
 Against black, use `#f4faff` for decisions, `#dce3ec` for notes, `#e3e8f0` for the hover label and `#fafcff` for its value.

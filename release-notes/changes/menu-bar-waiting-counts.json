@@ -4,7 +4,7 @@
       "id": "menu-bar-waiting-counts",
       "kind": "feature",
       "title": "See waiting decisions and notes on every Mac display",
-      "body": "Turn on Waiting indicator in Settings → Appearance and see a brief preview as you adjust its width. Decisions, including merges, appear on the left and notes on the right whenever another app is in front. An amber dot marks requests from Infinitary. Hover for one detail or click to open Infinitary. The counts sit beside the MacBook notch or float at the top of a monitor, even with the lid closed.",
+      "body": "Turn on Notch in Settings → Appearance and see a brief preview as you adjust Notch width. Decisions, including merges, appear on the left and notes on the right whenever another app is in front. An amber dot marks requests from Infinitary. Hover for one detail or click to open Infinitary. The counts sit beside the MacBook notch or float at the top of a monitor, even with the lid closed.",
       "area": "cards",
       "provenance": {
         "origin": "change"

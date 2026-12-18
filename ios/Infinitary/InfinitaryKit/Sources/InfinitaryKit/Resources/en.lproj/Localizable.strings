@@ -2986,7 +2986,7 @@
 "panelChangeUpdateCheck" = "Check for updates";
 "panelChangeUsageUnit" = "How usage is counted";
 "panelChangeVoiceModel" = "Voice model";
-"panelChangeWaitingIndicator" = "Waiting indicator";
+"panelChangeWaitingIndicator" = "Notch";
 "panelChangeWindowSize" = "Text size";
 "panelChangeWindowWash" = "Window wash";
 "panelCollapse" = "Collapse %1$@";
@@ -4513,9 +4513,9 @@
 "settingsAppearanceCrewLabelsShort" = "Short title";
 "settingsAppearanceCrewNotGrouped" = "Crew animation not grouped";
 "settingsAppearanceHeading" = "Appearance";
-"settingsAppearanceIndicator" = "Waiting indicator";
+"settingsAppearanceIndicator" = "Notch";
 "settingsAppearanceIndicatorDescription" = "Show decision and note counts at the top of each display when another app is in front.";
-"settingsAppearanceIndicatorWidth" = "Indicator width";
+"settingsAppearanceIndicatorWidth" = "Notch width";
 "settingsAppearanceKeepMaximized" = "Keep cards maximized";
 "settingsAppearanceKeepMaximizedDescription" = "After you maximize a card, every card stays maximized until you restore one.";
 "settingsAppearanceOwnLook" = "Set on %2$@ only. %1$@ keeps its own.";

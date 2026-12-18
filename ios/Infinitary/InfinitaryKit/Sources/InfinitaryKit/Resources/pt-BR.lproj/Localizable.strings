@@ -2986,7 +2986,7 @@
 "panelChangeUpdateCheck" = "Verificar atualizações";
 "panelChangeUsageUnit" = "Como o uso é contado";
 "panelChangeVoiceModel" = "Modelo de voz";
-"panelChangeWaitingIndicator" = "Indicador de pendências";
+"panelChangeWaitingIndicator" = "Notch";
 "panelChangeWindowSize" = "Tamanho do texto";
 "panelChangeWindowWash" = "Véu da janela";
 "panelCollapse" = "Recolher %1$@";
@@ -4513,9 +4513,9 @@
 "settingsAppearanceCrewLabelsShort" = "Título curto";
 "settingsAppearanceCrewNotGrouped" = "Animação da tripulação sem agrupar";
 "settingsAppearanceHeading" = "Aparência";
-"settingsAppearanceIndicator" = "Indicador de pendências";
+"settingsAppearanceIndicator" = "Notch";
 "settingsAppearanceIndicatorDescription" = "Mostra o número de decisões e notas no alto de cada tela quando outro app está em primeiro plano.";
-"settingsAppearanceIndicatorWidth" = "Largura do indicador";
+"settingsAppearanceIndicatorWidth" = "Largura de Notch";
 "settingsAppearanceKeepMaximized" = "Manter os cartões maximizados";
 "settingsAppearanceKeepMaximizedDescription" = "Depois que você maximiza um cartão, todos ficam maximizados até você restaurar um.";
 "settingsAppearanceOwnLook" = "Definido só em %2$@. %1$@ mantém o próprio.";

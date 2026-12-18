@@ -75,7 +75,7 @@
   "panelChangeUpdateCheck": "التحقق من التحديثات",
   "panelChangeUsageUnit": "طريقة احتساب الاستخدام",
   "panelChangeVoiceModel": "نموذج الصوت",
-  "panelChangeWaitingIndicator": "مؤشر الانتظار",
+  "panelChangeWaitingIndicator": "Notch",
   "panelChangeWindowSize": "حجم النص",
   "panelChangeWindowWash": "تلوين النافذة",
   "panelCollapse": "طي {title}",

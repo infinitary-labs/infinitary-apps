@@ -2986,7 +2986,7 @@
 "panelChangeUpdateCheck" = "檢查更新";
 "panelChangeUsageUnit" = "用量的計量方式";
 "panelChangeVoiceModel" = "語音模型";
-"panelChangeWaitingIndicator" = "待處理事項指示器";
+"panelChangeWaitingIndicator" = "Notch";
 "panelChangeWindowSize" = "文字大小";
 "panelChangeWindowWash" = "視窗底色";
 "panelCollapse" = "收合 %1$@";
@@ -4513,9 +4513,9 @@
 "settingsAppearanceCrewLabelsShort" = "簡短標題";
 "settingsAppearanceCrewNotGrouped" = "船員動畫未分組";
 "settingsAppearanceHeading" = "外觀";
-"settingsAppearanceIndicator" = "待處理事項指示器";
+"settingsAppearanceIndicator" = "Notch";
 "settingsAppearanceIndicatorDescription" = "當其他 App 位於前景時，在每個螢幕頂端顯示決定和筆記的數量。";
-"settingsAppearanceIndicatorWidth" = "指示器寬度";
+"settingsAppearanceIndicatorWidth" = "Notch 寬度";
 "settingsAppearanceKeepMaximized" = "讓卡片保持最大化";
 "settingsAppearanceKeepMaximizedDescription" = "最大化一張卡片後，所有卡片都會保持最大化，直到你還原其中一張。";
 "settingsAppearanceOwnLook" = "只在 %2$@ 上設定。%1$@ 保留自己的設定。";

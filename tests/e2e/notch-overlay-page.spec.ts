@@ -55,8 +55,8 @@ test("the waiting indicator opens Infinitary and gets out of its way", {
     await untilWindowCommands(page);
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("tab", { name: "Appearance", exact: true }).click();
-    const toggle = page.getByRole("switch", { name: "Waiting indicator" });
-    const width = page.getByRole("slider", { name: "Indicator width" });
+    const toggle = page.getByRole("switch", { name: "Notch", exact: true });
+    const width = page.getByRole("slider", { name: "Notch width", exact: true });
     await expect(toggle).not.toBeChecked();
     await pressKey(toggle, "Space");
     await expect(width).toHaveValue("100");

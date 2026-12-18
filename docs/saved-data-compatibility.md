@@ -516,7 +516,7 @@ The appearance it hands a view carries `cardView` only for a view whose hello li
 Showing the views side by side on wide windows (`docs/renderer.md`, "Side-by-side views") is the `side-by-side-views` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows one view.
 The appearance it hands a view carries `sideBySideViews` only for a view whose hello lists the `side-by-side-views` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
-## The Mac waiting indicator
+## Notch on Mac
 
 The `waiting-indicator` settings row keeps the switch and the chosen width together, even when the indicator is off.
 Without a saved choice, the indicator is off at 100% width.

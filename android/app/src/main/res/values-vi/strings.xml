@@ -3343,7 +3343,7 @@
     <string name="panelChangeUpdateCheck">Kiểm tra bản cập nhật</string>
     <string name="panelChangeUsageUnit">Cách tính mức sử dụng</string>
     <string name="panelChangeVoiceModel">Mô hình giọng nói</string>
-    <string name="panelChangeWaitingIndicator">Chỉ báo chờ</string>
+    <string name="panelChangeWaitingIndicator">Notch</string>
     <string name="panelChangeWindowSize">Cỡ chữ</string>
     <string name="panelChangeWindowWash">Lớp phủ cửa sổ</string>
     <string name="panelCollapse">Thu gọn %1$s</string>
@@ -5104,9 +5104,9 @@
     <string name="settingsAppearanceCrewLabelsShort">Tiêu đề ngắn</string>
     <string name="settingsAppearanceCrewNotGrouped">Hình động thủy thủ đoàn không nhóm</string>
     <string name="settingsAppearanceHeading">Giao diện</string>
-    <string name="settingsAppearanceIndicator">Chỉ báo chờ</string>
+    <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">Hiển thị số quyết định và ghi chú ở đầu mỗi màn hình khi một ứng dụng khác ở phía trước.</string>
-    <string name="settingsAppearanceIndicatorWidth">Độ rộng chỉ báo</string>
+    <string name="settingsAppearanceIndicatorWidth">Độ rộng Notch</string>
     <string name="settingsAppearanceKeepMaximized">Giữ thẻ ở trạng thái phóng to</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.</string>
     <string name="settingsAppearanceOwnLook">Chỉ đặt trên %2$s. %1$s giữ cài đặt riêng.</string>

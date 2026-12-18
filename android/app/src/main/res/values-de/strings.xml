@@ -3461,7 +3461,7 @@
     <string name="panelChangeUpdateCheck">Nach Updates suchen</string>
     <string name="panelChangeUsageUnit">Wie die Nutzung gezählt wird</string>
     <string name="panelChangeVoiceModel">Sprachmodell</string>
-    <string name="panelChangeWaitingIndicator">Warteanzeige</string>
+    <string name="panelChangeWaitingIndicator">Notch</string>
     <string name="panelChangeWindowSize">Textgröße</string>
     <string name="panelChangeWindowWash">Fenstertönung</string>
     <string name="panelCollapse">%1$s einklappen</string>
@@ -5300,9 +5300,9 @@
     <string name="settingsAppearanceCrewLabelsShort">Kurztitel</string>
     <string name="settingsAppearanceCrewNotGrouped">Crew-Animation nicht gruppiert</string>
     <string name="settingsAppearanceHeading">Erscheinungsbild</string>
-    <string name="settingsAppearanceIndicator">Warteanzeige</string>
+    <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">Zeigt oben auf jedem Bildschirm die Anzahl der Entscheidungen und Notizen, wenn eine andere App im Vordergrund ist.</string>
-    <string name="settingsAppearanceIndicatorWidth">Breite der Anzeige</string>
+    <string name="settingsAppearanceIndicatorWidth">Notch-Breite</string>
     <string name="settingsAppearanceKeepMaximized">Karten maximiert lassen</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.</string>
     <string name="settingsAppearanceOwnLook">Nur auf %2$s eingestellt. %1$s behält seine eigene Einstellung.</string>

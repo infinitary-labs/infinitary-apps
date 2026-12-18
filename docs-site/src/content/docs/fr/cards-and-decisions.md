@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "578c9a2d5a2078be"
+    "a08562d6485fa2b5"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -112,7 +112,7 @@ Les cartes de votre second et de votre équipage portent l’une de ces deux men
 
 La plupart des décisions ont aussi un discret bouton **Refuser**, pour mettre fin à la carte sans aucun de ses choix ; écrivez dans le champ dessous si vous voulez dire pourquoi.
 
-Dans **Réglages → Apparence**, activez **Indicateur d’attente**, puis réglez la **Largeur de l’indicateur**.
+Dans **Réglages → Apparence**, activez **Notch**, puis réglez la **Largeur de Notch**.
 Quand une autre app est au premier plan, votre MacBook affiche les décisions en attente à gauche de l’encoche de la caméra et les notes à droite.
 Un point ambré signale les cartes **Attention** d’Infinitary, qui ne comptent pas comme des décisions.
 Survolez l’un des côtés pour voir leur nombre ou le temps d’attente de la décision ou de la note la plus ancienne.

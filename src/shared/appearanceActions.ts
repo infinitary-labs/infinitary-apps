@@ -48,11 +48,11 @@ export const appearanceLines = {
     current: "inf:settings:appearance:get",
     value: waitingIndicatorSchema,
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Mac only: show waiting decisions and notes at the top of each display, off by default. Width is a percentage, 90 to 160 in steps of 5, normally 100. Keep the other choice unchanged unless asked.",
+    line: "Notch (Mac only): show waiting decisions and notes at the top of each display, off by default. Width is a percentage, 90 to 160 in steps of 5, normally 100. Keep the other choice unchanged unless asked.",
     toRequest: (v, current) => [{ ...(current as Appearance), waitingIndicator: v }],
     readValue: (current) => (current as Appearance).waitingIndicator ?? DEFAULT_WAITING_INDICATOR,
     // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
-    done: (v) => `waiting indicator ${v.enabled ? "on" : "off"}, ${v.width}%`,
+    done: (v) => `Notch ${v.enabled ? "on" : "off"}, ${v.width}%`,
   },
   "window-wash": {
     fields: ["washStrength"],

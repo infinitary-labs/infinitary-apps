@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "578c9a2d5a2078be"
+    "a08562d6485fa2b5"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -112,7 +112,7 @@ Las tarjetas de tu primer oficial y tu tripulación llevan una de estas dos etiq
 
 La mayoría de las decisiones también tienen un discreto botón **Rechazar**, para terminar la tarjeta sin elegir ninguna de sus opciones; escribe en el campo de abajo si quieres explicar por qué.
 
-En **Configuración → Apariencia**, activa **Indicador de pendientes** y ajusta el **Ancho del indicador**.
+En **Configuración → Apariencia**, activa **Notch** y ajusta el **Ancho de Notch**.
 Cuando otra aplicación está en primer plano, el MacBook muestra las decisiones pendientes a la izquierda de la muesca de la cámara y las notas a la derecha.
 Un punto ámbar indica que hay tarjetas de **Atención** de Infinitary, que no cuentan como decisiones.
 Pasa el puntero por cualquiera de los dos lados para ver cuántas hay o cuánto tiempo lleva esperando la decisión o la nota más antigua.

@@ -2986,7 +2986,7 @@
 "panelChangeUpdateCheck" = "التحقق من التحديثات";
 "panelChangeUsageUnit" = "طريقة احتساب الاستخدام";
 "panelChangeVoiceModel" = "نموذج الصوت";
-"panelChangeWaitingIndicator" = "مؤشر الانتظار";
+"panelChangeWaitingIndicator" = "Notch";
 "panelChangeWindowSize" = "حجم النص";
 "panelChangeWindowWash" = "تلوين النافذة";
 "panelCollapse" = "طي %1$@";
@@ -4513,9 +4513,9 @@
 "settingsAppearanceCrewLabelsShort" = "عنوان قصير";
 "settingsAppearanceCrewNotGrouped" = "رسوم الطاقم المتحركة بلا تجميع";
 "settingsAppearanceHeading" = "المظهر";
-"settingsAppearanceIndicator" = "مؤشر الانتظار";
+"settingsAppearanceIndicator" = "Notch";
 "settingsAppearanceIndicatorDescription" = "اعرض عدد القرارات والملاحظات أعلى كل شاشة عندما يكون تطبيق آخر في المقدمة.";
-"settingsAppearanceIndicatorWidth" = "عرض المؤشر";
+"settingsAppearanceIndicatorWidth" = "عرض Notch";
 "settingsAppearanceKeepMaximized" = "إبقاء البطاقات مكبّرة";
 "settingsAppearanceKeepMaximizedDescription" = "بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.";
 "settingsAppearanceOwnLook" = "مضبوط على %2$@ فقط. يحتفظ %1$@ بإعداده الخاص.";

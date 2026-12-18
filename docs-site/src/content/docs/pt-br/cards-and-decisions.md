@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "578c9a2d5a2078be"
+    "a08562d6485fa2b5"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -112,7 +112,7 @@ Os cartões do seu imediato e da sua tripulação têm um destes dois rótulos:
 
 A maioria das decisões também tem um botão discreto, **Recusar**, para encerrar o cartão sem nenhuma das escolhas; escreva no campo abaixo se quiser dizer o motivo.
 
-Em **Ajustes → Aparência**, ative **Indicador de pendências** e ajuste a **Largura do indicador**.
+Em **Ajustes → Aparência**, ative **Notch** e ajuste a **Largura de Notch**.
 Quando outro app está em primeiro plano, o MacBook mostra as decisões pendentes à esquerda do recorte da câmera e as notas à direita.
 Um ponto âmbar indica cartões de **Atenção** do Infinitary, que não contam como decisões.
 Passe o cursor sobre um dos lados para ver quantos são ou há quanto tempo a decisão ou a nota mais antiga está esperando.

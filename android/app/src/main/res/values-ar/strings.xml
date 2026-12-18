@@ -3933,7 +3933,7 @@
     <string name="panelChangeUpdateCheck">التحقق من التحديثات</string>
     <string name="panelChangeUsageUnit">طريقة احتساب الاستخدام</string>
     <string name="panelChangeVoiceModel">نموذج الصوت</string>
-    <string name="panelChangeWaitingIndicator">مؤشر الانتظار</string>
+    <string name="panelChangeWaitingIndicator">Notch</string>
     <string name="panelChangeWindowSize">حجم النص</string>
     <string name="panelChangeWindowWash">تلوين النافذة</string>
     <string name="panelCollapse">طي %1$s</string>
@@ -6084,9 +6084,9 @@
     <string name="settingsAppearanceCrewLabelsShort">عنوان قصير</string>
     <string name="settingsAppearanceCrewNotGrouped">رسوم الطاقم المتحركة بلا تجميع</string>
     <string name="settingsAppearanceHeading">المظهر</string>
-    <string name="settingsAppearanceIndicator">مؤشر الانتظار</string>
+    <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">اعرض عدد القرارات والملاحظات أعلى كل شاشة عندما يكون تطبيق آخر في المقدمة.</string>
-    <string name="settingsAppearanceIndicatorWidth">عرض المؤشر</string>
+    <string name="settingsAppearanceIndicatorWidth">عرض Notch</string>
     <string name="settingsAppearanceKeepMaximized">إبقاء البطاقات مكبّرة</string>
     <string name="settingsAppearanceKeepMaximizedDescription">بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.</string>
     <string name="settingsAppearanceOwnLook">مضبوط على %2$s فقط. يحتفظ %1$s بإعداده الخاص.</string>

@@ -7,7 +7,7 @@ source:
   "#general":
     "4d08e39a17869528"
   "#appearance":
-    "5ede0aa01c55a3b6"
+    "1e8d4a930b64aee6"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -121,8 +121,8 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
   Aparece quando você tem dois projetos ou mais ou um segundo computador que executa trabalho, e a busca de comandos e o seu imediato também podem alterá-lo.
 - **Véu da janela**, no Mac, define quanto da cor do tema cobre o fundo desfocado.
   40% é o padrão, o que mantém o texto legível sobre uma área de trabalho clara.
-- No Mac, o **Indicador de pendências** mostra separadamente o número de decisões e de notas no alto de cada tela quando outro app está em primeiro plano.
-  Ajuste a **Largura do indicador** entre 90% e 160%.
+- No Mac, **Notch** mostra separadamente o número de decisões e de notas no alto de cada tela quando outro app está em primeiro plano.
+  Ajuste a **Largura de Notch** entre 90% e 160%.
   Ao ativar o indicador ou mudar a largura, os dois números aparecem por alguns segundos, mesmo que ambos sejam zero.
 - **Tema** é **Escuro**, **Claro** ou um de treze temas com o nome que o autor deu, como **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
   A escolha muda na hora as cores da janela, dos cartões e dos painéis, e as setas do teclado passam de uma opção para outra.

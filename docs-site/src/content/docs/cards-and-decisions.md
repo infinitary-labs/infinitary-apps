@@ -71,7 +71,7 @@ Cards from your first mate and crew have one of two labels:
 
 Most decisions also have a quiet **Decline** button, to end the card with none of its choices; type in the field below if you want to say why.
 
-In **Settings → Appearance**, turn on **Waiting indicator** and adjust **Indicator width**.
+In **Settings → Appearance**, turn on **Notch** and adjust **Notch width**.
 When another app is in front, your MacBook shows waiting decisions to the left of the camera notch and notes to the right.
 An amber dot marks **Attention** cards from Infinitary, which do not count as decisions.
 Hover over either side to see how many need attention, or how long the oldest decision or note has waited.

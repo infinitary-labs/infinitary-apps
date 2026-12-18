@@ -3579,7 +3579,7 @@
     <string name="panelChangeUpdateCheck">Buscar actualizaciones</string>
     <string name="panelChangeUsageUnit">Cómo se cuenta el uso</string>
     <string name="panelChangeVoiceModel">Modelo de voz</string>
-    <string name="panelChangeWaitingIndicator">Indicador de pendientes</string>
+    <string name="panelChangeWaitingIndicator">Notch</string>
     <string name="panelChangeWindowSize">Tamaño del texto</string>
     <string name="panelChangeWindowWash">Velo de la ventana</string>
     <string name="panelCollapse">Contraer %1$s</string>
@@ -5496,9 +5496,9 @@
     <string name="settingsAppearanceCrewLabelsShort">Título corto</string>
     <string name="settingsAppearanceCrewNotGrouped">Animación de la tripulación sin agrupar</string>
     <string name="settingsAppearanceHeading">Apariencia</string>
-    <string name="settingsAppearanceIndicator">Indicador de pendientes</string>
+    <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">Muestra el número de decisiones y notas en la parte superior de cada pantalla cuando otra app está en primer plano.</string>
-    <string name="settingsAppearanceIndicatorWidth">Ancho del indicador</string>
+    <string name="settingsAppearanceIndicatorWidth">Ancho de Notch</string>
     <string name="settingsAppearanceKeepMaximized">Mantener las tarjetas maximizadas</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Después de maximizar una tarjeta, todas siguen maximizadas hasta que restaures una.</string>
     <string name="settingsAppearanceOwnLook">Solo se aplica en %2$s. %1$s conserva el suyo.</string>

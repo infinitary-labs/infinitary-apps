@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "578c9a2d5a2078be"
+    "a08562d6485fa2b5"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -112,7 +112,7 @@ Karten von deinem ersten Offizier und deiner Crew tragen eine von zwei Bezeichnu
 
 Die meisten Entscheidungen haben außerdem eine dezente Schaltfläche **Ablehnen**, um die Karte ohne eine ihrer Optionen zu beenden; tippe in das Feld darunter, wenn du den Grund nennen möchtest.
 
-Aktiviere unter **Einstellungen → Erscheinungsbild** die **Warteanzeige** und passe die **Breite der Anzeige** an.
+Aktiviere unter **Einstellungen → Erscheinungsbild** **Notch** und passe die **Notch-Breite** an.
 Wenn eine andere App im Vordergrund ist, zeigt dein MacBook links von der Kameraaussparung die offenen Entscheidungen und rechts die Notizen an.
 Ein bernsteinfarbener Punkt steht für Karten von Infinitary mit der Bezeichnung **Achtung**.
 Sie zählen nicht als Entscheidungen.

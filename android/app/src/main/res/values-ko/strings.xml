@@ -3343,7 +3343,7 @@
     <string name="panelChangeUpdateCheck">업데이트 확인</string>
     <string name="panelChangeUsageUnit">사용량 단위</string>
     <string name="panelChangeVoiceModel">음성 모델</string>
-    <string name="panelChangeWaitingIndicator">대기 표시기</string>
+    <string name="panelChangeWaitingIndicator">Notch</string>
     <string name="panelChangeWindowSize">글자 크기</string>
     <string name="panelChangeWindowWash">창 색조</string>
     <string name="panelCollapse">%1$s 접기</string>
@@ -5104,9 +5104,9 @@
     <string name="settingsAppearanceCrewLabelsShort">짧은 제목</string>
     <string name="settingsAppearanceCrewNotGrouped">선원 애니메이션을 묶지 않았어요</string>
     <string name="settingsAppearanceHeading">모양</string>
-    <string name="settingsAppearanceIndicator">대기 표시기</string>
+    <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">다른 앱이 앞에 있을 때 각 화면 상단에 결정과 알림 개수를 표시합니다.</string>
-    <string name="settingsAppearanceIndicatorWidth">표시기 너비</string>
+    <string name="settingsAppearanceIndicatorWidth">Notch 너비</string>
     <string name="settingsAppearanceKeepMaximized">카드 최대화 유지</string>
     <string name="settingsAppearanceKeepMaximizedDescription">카드를 최대화하면, 카드 하나를 원래 크기로 되돌릴 때까지 모든 카드가 최대화된 채로 있어요.</string>
     <string name="settingsAppearanceOwnLook">%2$s에만 적용돼요. %1$s의 설정은 그대로예요.</string>

@@ -2986,7 +2986,7 @@
 "panelChangeUpdateCheck" = "Sprawdź aktualizacje";
 "panelChangeUsageUnit" = "Jak liczone jest użycie";
 "panelChangeVoiceModel" = "Model głosu";
-"panelChangeWaitingIndicator" = "Wskaźnik oczekujących kart";
+"panelChangeWaitingIndicator" = "Notch";
 "panelChangeWindowSize" = "Rozmiar tekstu";
 "panelChangeWindowWash" = "Zabarwienie okna";
 "panelCollapse" = "Zwiń panel %1$@";
@@ -4513,9 +4513,9 @@
 "settingsAppearanceCrewLabelsShort" = "Krótki tytuł";
 "settingsAppearanceCrewNotGrouped" = "Animacja załogi bez grupowania";
 "settingsAppearanceHeading" = "Wygląd";
-"settingsAppearanceIndicator" = "Wskaźnik oczekujących kart";
+"settingsAppearanceIndicator" = "Notch";
 "settingsAppearanceIndicatorDescription" = "Wyświetlaj liczbę decyzji i notatek u góry każdego ekranu, gdy na pierwszym planie jest inna aplikacja.";
-"settingsAppearanceIndicatorWidth" = "Szerokość wskaźnika";
+"settingsAppearanceIndicatorWidth" = "Szerokość Notch";
 "settingsAppearanceKeepMaximized" = "Utrzymuj karty zmaksymalizowane";
 "settingsAppearanceKeepMaximizedDescription" = "Po zmaksymalizowaniu karty każda karta pozostaje zmaksymalizowana, dopóki którejś nie przywrócisz.";
 "settingsAppearanceOwnLook" = "Ustawione tylko dla jednego komputera: %2$@. Komputer %1$@ zachowuje własny wygląd.";

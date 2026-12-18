@@ -190,6 +190,10 @@ export function pushedProviderViews(
     const readings = windowsFor(account.accountId);
     const stale = readings.some((reading) => now - reading.at > PUSHED_STALE_AFTER_MS);
     const credits = pushedCredits(readings, now)?.credits;
+    // The row was measured when its oldest window was read (#1943): staleness
+    // comes from that window too, and the newest `at` could read "as of 1 min
+    // ago" on a row stale for another window's sake.
+    const oldestAt = readings.length > 0 ? Math.min(...readings.map((reading) => reading.at)) : now;
     return {
       provider: account.quotaId,
       label: account.providerLabel,
@@ -199,6 +203,7 @@ export function pushedProviderViews(
       // eligible and the card says "no data" rather than inventing a meter.
       status: "ok",
       stale: readings.length > 0 ? stale : false,
+      ...(readings.length > 0 ? { measuredAt: oldestAt } : {}),
       windows: readings
         .map((reading) =>
           buildWindow({

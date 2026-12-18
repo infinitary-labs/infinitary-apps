@@ -670,6 +670,7 @@ export class BesideWindow {
         // A first mate from before the Notch reads the look strictly and has no such choice to
         // keep: after its welcome, the choice is left out of the save and out of this window's
         // copy, so the other Appearance choices still save and nothing here outlives it.
+        if (this.held) await this.held;
         await this.answering;
         const [chosen] = parseInvokeRequest("inf:settings:appearance:set", rawArgs);
         const { waitingIndicator: _notch, ...rest } = chosen;

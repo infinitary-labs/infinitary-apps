@@ -189,6 +189,35 @@ describe("the window beside a command's first mate", () => {
     expect(newer.asked("inf:settings:appearance:set")).toEqual([[chosen]]);
   });
 
+  // The same review: a save pressed before the first mate's welcome waits for it, so an older
+  // first mate is still asked without the Notch.
+  it("holds a Notch save pressed before welcome until it knows the first mate", async () => {
+    const command = commandRun();
+    const at = besideShell(command.doorDir, {
+      records: { running: false, run: null, lastStop: null },
+      startedAt: Date.now(),
+      readyMs: 60_000,
+    });
+    await at.shell.start();
+    const chosen = {
+      ...DEFAULT_SHELL_PREFERENCES.appearance,
+      theme: "dark" as const,
+      waitingIndicator: { enabled: true, width: 120 },
+    };
+    const sent = at.shell.dispatch("inf:settings:appearance:set", [chosen]);
+    expect(command.asked("inf:settings:appearance:set")).toEqual([]);
+    at.command.records = { running: true, run: JOINED, lastStop: null };
+    await command
+      .open(
+        JOINED,
+        CONTRACT_CHANGES.names.filter((name) => name !== "waiting-indicator"),
+      )
+      .settled();
+    await sent;
+    const { waitingIndicator: _notch, ...rest } = chosen;
+    expect(command.asked("inf:settings:appearance:set")).toEqual([[rest]]);
+  });
+
   it("reads everything once the command's door opens after the window", async () => {
     const command = commandRun();
     const at = besideShell(command.doorDir, { readyMs: 20 });

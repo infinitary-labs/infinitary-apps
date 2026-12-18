@@ -1727,4 +1727,9 @@ export const MIGRATIONS: readonly Migration[] = [
   (db) => addColumn(db, "captain_asks", "spoken", "INTEGER"),
   // Cards shared as links and the share fingerprint; its own comment says what and how to undo it.
   addCardLinks,
+  // The reasoning level each recorded request ran at (docs/usage.md, "What
+  // the ledger records"). Null on every existing row, which reports no
+  // level. `UsageStore` is the only writer; no published view reads it.
+  // Dropping the column reverses it.
+  (db) => addColumn(db, "usage_events", "effort", "TEXT"),
 ];

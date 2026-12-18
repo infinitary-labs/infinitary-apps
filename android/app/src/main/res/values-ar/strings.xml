@@ -6086,6 +6086,7 @@
     <string name="settingsAppearanceHeading">المظهر</string>
     <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">اعرض عدد القرارات والملاحظات أعلى كل شاشة عندما يكون تطبيق آخر في المقدمة.</string>
+    <string name="settingsAppearanceIndicatorOlder">غير متاح: نائب القبطان العامل هنا أقدم ولا يستطيع حفظ اختيار Notch. حدّثه لتفعيله.</string>
     <string name="settingsAppearanceIndicatorWidth">عرض Notch</string>
     <string name="settingsAppearanceKeepMaximized">إبقاء البطاقات مكبّرة</string>
     <string name="settingsAppearanceKeepMaximizedDescription">بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.</string>

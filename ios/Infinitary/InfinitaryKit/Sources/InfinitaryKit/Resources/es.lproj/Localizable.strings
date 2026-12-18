@@ -4515,6 +4515,7 @@
 "settingsAppearanceHeading" = "Apariencia";
 "settingsAppearanceIndicator" = "Notch";
 "settingsAppearanceIndicatorDescription" = "Muestra el número de decisiones y notas en la parte superior de cada pantalla cuando otra app está en primer plano.";
+"settingsAppearanceIndicatorOlder" = "No disponible: el primer oficial que se ejecuta aquí es más antiguo y no puede guardar la opción de Notch. Actualízalo para activarla.";
 "settingsAppearanceIndicatorWidth" = "Ancho de Notch";
 "settingsAppearanceKeepMaximized" = "Mantener las tarjetas maximizadas";
 "settingsAppearanceKeepMaximizedDescription" = "Después de maximizar una tarjeta, todas siguen maximizadas hasta que restaures una.";

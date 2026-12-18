@@ -5106,6 +5106,7 @@
     <string name="settingsAppearanceHeading">Giao diện</string>
     <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">Hiển thị số quyết định và ghi chú ở đầu mỗi màn hình khi một ứng dụng khác ở phía trước.</string>
+    <string name="settingsAppearanceIndicatorOlder">Không khả dụng: thuyền phó chạy ở đây là bản cũ và không lưu được lựa chọn Notch. Hãy cập nhật để bật.</string>
     <string name="settingsAppearanceIndicatorWidth">Độ rộng Notch</string>
     <string name="settingsAppearanceKeepMaximized">Giữ thẻ ở trạng thái phóng to</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.</string>

@@ -4515,6 +4515,7 @@
 "settingsAppearanceHeading" = "Wygląd";
 "settingsAppearanceIndicator" = "Notch";
 "settingsAppearanceIndicatorDescription" = "Wyświetlaj liczbę decyzji i notatek u góry każdego ekranu, gdy na pierwszym planie jest inna aplikacja.";
+"settingsAppearanceIndicatorOlder" = "Niedostępne: działający tu pierwszy oficer jest starszy i nie zapisze wyboru Notch. Zaktualizuj go, aby to włączyć.";
 "settingsAppearanceIndicatorWidth" = "Szerokość Notch";
 "settingsAppearanceKeepMaximized" = "Utrzymuj karty zmaksymalizowane";
 "settingsAppearanceKeepMaximizedDescription" = "Po zmaksymalizowaniu karty każda karta pozostaje zmaksymalizowana, dopóki którejś nie przywrócisz.";

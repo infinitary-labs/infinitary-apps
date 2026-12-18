@@ -4515,6 +4515,7 @@
 "settingsAppearanceHeading" = "Apparence";
 "settingsAppearanceIndicator" = "Notch";
 "settingsAppearanceIndicatorDescription" = "Affiche le nombre de décisions et de notes en haut de chaque écran quand une autre app est au premier plan.";
+"settingsAppearanceIndicatorOlder" = "Indisponible : le second qui tourne ici est plus ancien et ne peut pas garder le choix de Notch. Mets-le à jour pour l'activer.";
 "settingsAppearanceIndicatorWidth" = "Largeur de Notch";
 "settingsAppearanceKeepMaximized" = "Garder les cartes agrandies";
 "settingsAppearanceKeepMaximizedDescription" = "Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.";

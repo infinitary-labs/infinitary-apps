@@ -5302,6 +5302,7 @@
     <string name="settingsAppearanceHeading">Appearance</string>
     <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">Show decision and note counts at the top of each display when another app is in front.</string>
+    <string name="settingsAppearanceIndicatorOlder">Not available: the first mate running here is older and cannot keep the Notch choice. Update it to turn this on.</string>
     <string name="settingsAppearanceIndicatorWidth">Notch width</string>
     <string name="settingsAppearanceKeepMaximized">Keep cards maximized</string>
     <string name="settingsAppearanceKeepMaximizedDescription">After you maximize a card, every card stays maximized until you restore one.</string>

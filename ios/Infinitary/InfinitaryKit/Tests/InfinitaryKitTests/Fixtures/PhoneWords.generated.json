@@ -3715,6 +3715,7 @@
   {"said":{"m":"settingsAppearanceHeading"},"words":"Appearance"},
   {"said":{"m":"settingsAppearanceIndicator"},"words":"Notch"},
   {"said":{"m":"settingsAppearanceIndicatorDescription"},"words":"Show decision and note counts at the top of each display when another app is in front."},
+  {"said":{"m":"settingsAppearanceIndicatorOlder"},"words":"Not available: the first mate running here is older and cannot keep the Notch choice. Update it to turn this on."},
   {"said":{"m":"settingsAppearanceIndicatorWidth"},"words":"Notch width"},
   {"said":{"m":"settingsAppearanceKeepMaximized"},"words":"Keep cards maximized"},
   {"said":{"m":"settingsAppearanceKeepMaximizedDescription"},"words":"After you maximize a card, every card stays maximized until you restore one."},

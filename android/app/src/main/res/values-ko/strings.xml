@@ -5106,6 +5106,7 @@
     <string name="settingsAppearanceHeading">모양</string>
     <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">다른 앱이 앞에 있을 때 각 화면 상단에 결정과 알림 개수를 표시합니다.</string>
+    <string name="settingsAppearanceIndicatorOlder">사용할 수 없음: 여기서 실행 중인 일등항해사가 이전 버전이라 Notch 선택을 저장할 수 없습니다. 업데이트하면 켤 수 있습니다.</string>
     <string name="settingsAppearanceIndicatorWidth">Notch 너비</string>
     <string name="settingsAppearanceKeepMaximized">카드 최대화 유지</string>
     <string name="settingsAppearanceKeepMaximizedDescription">카드를 최대화하면, 카드 하나를 원래 크기로 되돌릴 때까지 모든 카드가 최대화된 채로 있어요.</string>

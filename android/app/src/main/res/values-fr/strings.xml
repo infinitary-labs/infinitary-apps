@@ -5498,6 +5498,7 @@
     <string name="settingsAppearanceHeading">Apparence</string>
     <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">Affiche le nombre de décisions et de notes en haut de chaque écran quand une autre app est au premier plan.</string>
+    <string name="settingsAppearanceIndicatorOlder">Indisponible : le second qui tourne ici est plus ancien et ne peut pas garder le choix de Notch. Mets-le à jour pour l\'activer.</string>
     <string name="settingsAppearanceIndicatorWidth">Largeur de Notch</string>
     <string name="settingsAppearanceKeepMaximized">Garder les cartes agrandies</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.</string>

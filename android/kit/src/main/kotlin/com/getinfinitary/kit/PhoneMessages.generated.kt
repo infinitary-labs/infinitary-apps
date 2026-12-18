@@ -4716,6 +4716,7 @@ object PhoneMessages {
     fun `settingsAppearanceHeading`(): String = PhoneWords.format("settingsAppearanceHeading", listOf())
     fun `settingsAppearanceIndicator`(): String = PhoneWords.format("settingsAppearanceIndicator", listOf())
     fun `settingsAppearanceIndicatorDescription`(): String = PhoneWords.format("settingsAppearanceIndicatorDescription", listOf())
+    fun `settingsAppearanceIndicatorOlder`(): String = PhoneWords.format("settingsAppearanceIndicatorOlder", listOf())
     fun `settingsAppearanceIndicatorWidth`(): String = PhoneWords.format("settingsAppearanceIndicatorWidth", listOf())
     fun `settingsAppearanceKeepMaximized`(): String = PhoneWords.format("settingsAppearanceKeepMaximized", listOf())
     fun `settingsAppearanceKeepMaximizedDescription`(): String = PhoneWords.format("settingsAppearanceKeepMaximizedDescription", listOf())

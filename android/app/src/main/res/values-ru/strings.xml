@@ -5694,6 +5694,7 @@
     <string name="settingsAppearanceHeading">Оформление</string>
     <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">Показывать число решений и заметок вверху каждого экрана, когда на переднем плане другое приложение.</string>
+    <string name="settingsAppearanceIndicatorOlder">Недоступно: запущенный здесь старпом старой версии и не может сохранить выбор Notch. Обновите его, чтобы включить.</string>
     <string name="settingsAppearanceIndicatorWidth">Ширина Notch</string>
     <string name="settingsAppearanceKeepMaximized">Оставлять карточки развёрнутыми</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.</string>

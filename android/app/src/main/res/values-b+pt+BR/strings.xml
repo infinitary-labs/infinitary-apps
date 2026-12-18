@@ -5498,6 +5498,7 @@
     <string name="settingsAppearanceHeading">Aparência</string>
     <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">Mostra o número de decisões e notas no alto de cada tela quando outro app está em primeiro plano.</string>
+    <string name="settingsAppearanceIndicatorOlder">Indisponível: o imediato que roda aqui é mais antigo e não consegue guardar a escolha de Notch. Atualize-o para ativar.</string>
     <string name="settingsAppearanceIndicatorWidth">Largura de Notch</string>
     <string name="settingsAppearanceKeepMaximized">Manter os cartões maximizados</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Depois que você maximiza um cartão, todos ficam maximizados até você restaurar um.</string>

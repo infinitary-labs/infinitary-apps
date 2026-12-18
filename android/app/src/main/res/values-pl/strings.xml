@@ -5694,6 +5694,7 @@
     <string name="settingsAppearanceHeading">Wygląd</string>
     <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">Wyświetlaj liczbę decyzji i notatek u góry każdego ekranu, gdy na pierwszym planie jest inna aplikacja.</string>
+    <string name="settingsAppearanceIndicatorOlder">Niedostępne: działający tu pierwszy oficer jest starszy i nie zapisze wyboru Notch. Zaktualizuj go, aby to włączyć.</string>
     <string name="settingsAppearanceIndicatorWidth">Szerokość Notch</string>
     <string name="settingsAppearanceKeepMaximized">Utrzymuj karty zmaksymalizowane</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Po zmaksymalizowaniu karty każda karta pozostaje zmaksymalizowana, dopóki którejś nie przywrócisz.</string>

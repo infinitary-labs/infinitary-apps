@@ -4515,6 +4515,7 @@
 "settingsAppearanceHeading" = "外观";
 "settingsAppearanceIndicator" = "Notch";
 "settingsAppearanceIndicatorDescription" = "当其他 App 位于前台时，在每个屏幕顶部显示决定和便笺的数量。";
+"settingsAppearanceIndicatorOlder" = "不可用：此处运行的大副版本较旧，无法保存 Notch 的选择。更新后即可开启。";
 "settingsAppearanceIndicatorWidth" = "Notch 宽度";
 "settingsAppearanceKeepMaximized" = "保持卡片最大化";
 "settingsAppearanceKeepMaximizedDescription" = "最大化一张卡片后，所有卡片都会保持最大化，直到你还原其中一张。";

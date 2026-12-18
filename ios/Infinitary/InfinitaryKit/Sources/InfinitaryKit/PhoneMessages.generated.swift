@@ -4716,6 +4716,7 @@ public enum PhoneMessages {
     public static func `settingsAppearanceHeading`() -> String { PhoneWords.format("settingsAppearanceHeading", []) }
     public static func `settingsAppearanceIndicator`() -> String { PhoneWords.format("settingsAppearanceIndicator", []) }
     public static func `settingsAppearanceIndicatorDescription`() -> String { PhoneWords.format("settingsAppearanceIndicatorDescription", []) }
+    public static func `settingsAppearanceIndicatorOlder`() -> String { PhoneWords.format("settingsAppearanceIndicatorOlder", []) }
     public static func `settingsAppearanceIndicatorWidth`() -> String { PhoneWords.format("settingsAppearanceIndicatorWidth", []) }
     public static func `settingsAppearanceKeepMaximized`() -> String { PhoneWords.format("settingsAppearanceKeepMaximized", []) }
     public static func `settingsAppearanceKeepMaximizedDescription`() -> String { PhoneWords.format("settingsAppearanceKeepMaximizedDescription", []) }
@@ -12732,6 +12733,7 @@ extension PhoneWords {
         "settingsAppearanceHeading": [],
         "settingsAppearanceIndicator": [],
         "settingsAppearanceIndicatorDescription": [],
+        "settingsAppearanceIndicatorOlder": [],
         "settingsAppearanceIndicatorWidth": [],
         "settingsAppearanceKeepMaximized": [],
         "settingsAppearanceKeepMaximizedDescription": [],

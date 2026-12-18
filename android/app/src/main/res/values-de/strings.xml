@@ -5302,6 +5302,7 @@
     <string name="settingsAppearanceHeading">Erscheinungsbild</string>
     <string name="settingsAppearanceIndicator">Notch</string>
     <string name="settingsAppearanceIndicatorDescription">Zeigt oben auf jedem Bildschirm die Anzahl der Entscheidungen und Notizen, wenn eine andere App im Vordergrund ist.</string>
+    <string name="settingsAppearanceIndicatorOlder">Nicht verfügbar: Der hier laufende Erste Offizier ist älter und kann die Notch-Wahl nicht speichern. Aktualisiere ihn, um sie einzuschalten.</string>
     <string name="settingsAppearanceIndicatorWidth">Notch-Breite</string>
     <string name="settingsAppearanceKeepMaximized">Karten maximiert lassen</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.</string>

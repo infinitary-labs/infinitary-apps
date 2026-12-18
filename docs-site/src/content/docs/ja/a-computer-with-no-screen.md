@@ -18,6 +18,8 @@ source:
     "303332e2e33e7a8c"
   "#if-your-other-computer-already-has-a-first-mate":
     "41015fc5fef7876c"
+  "#a-second-copy-on-the-same-computer":
+    "86ca1b1df229501a"
   "#update-it":
     "be02f4a860e023fb"
   "#stop-it":
@@ -154,6 +156,29 @@ Windows PC はパスワードを尋ねないため、Windows PC から参加す�
 
 タスク、カード、会話も一緒に移ります。
 移動先ではサブスクリプションにもう一度サインインします。[シークレット](/ja/secrets/)は移動元のコンピューターに残ります。
+
+## 同じコンピューターで 2 つ目のコピーを動かす {#a-second-copy-on-the-same-computer}
+
+1 台のコンピューターで、2 つのアカウントにそれぞれ 1 つずつなど、Infinitary のコピーを 2 つ動かせます。
+それぞれに一等航海士がいます。
+1 つ目はポート 47623 でデバイスとつながるので、2 つ目には専用のポートが必要です。
+
+1. 2 つ目のアカウントで、ポートを指定する設定ファイルを書きます。たとえば `infinitary.json` です:
+
+   ```json
+   { "port": 47633 }
+   ```
+
+2. そのファイルを指定して起動します:
+
+   ```sh
+   infinitary start-at-boot --settings infinitary.json
+   ```
+
+3. [手順 3](#3-let-your-other-computer-in) と同じようにそのポートを許可します。47623 の代わりに 47633 を使います。
+
+そのリンクはポート 47633 を指すので、2 つ目に参加させたデバイスは 2 つ目にだけ接続し、1 つ目には接続しません。
+見分けられるように、それぞれの行で[名前を変更](/ja/your-other-computers/#rename-a-computer)してください。
 
 ## アップデートする {#update-it}
 

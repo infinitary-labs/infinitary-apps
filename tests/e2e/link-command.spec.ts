@@ -146,3 +146,32 @@ test("link prints a computer's link and a phone's code from a running command, e
   const path = process.env.INFINITARY_LINK_EVIDENCE;
   if (path) writeFileSync(path, evidence.join("\n"));
 });
+
+/**
+ * Issue #853: "Allow an isolated home (for example, started via `Infinitary
+ * --user-data-dir=<dir> run --settings <file>`) to configure its own listener
+ * port", so a second copy on one computer listens beside the first. Data:
+ * the real built app in a disposable HOME and data folder, a settings file
+ * holding only a port, with no loopback stand-in port, whose development
+ * stand-in would win, and a stand-in address of 127.0.0.1, so it listens on
+ * this computer alone. Completion: the printed link names the file's port,
+ * and another app joins through it.
+ */
+test("a run whose settings file names a port links devices at that port", async () => {
+  const data = scratchDir("link-command-port-data-");
+  const { INFINITARY_CONNECTION_LOOPBACK_PORT: _loopback, ...own } = await environment(data);
+  const env = { ...own, INFINITARY_STAND_IN_ADDRESSES: "127.0.0.1" };
+  const port = await claimedPort();
+  const settings = join(scratchDir("link-command-settings-"), "infinitary.json");
+  writeFileSync(settings, JSON.stringify({ port }));
+
+  const running = command(env, ["run", "--settings", settings]);
+  await running.started;
+  const forComputer = printedLink((await link(env, [], 0)).out);
+  expect(parsePairingLink(forComputer).at).toBe(`127.0.0.1:${port}`);
+  const air = await claimLink(forComputer, { ...AT_FIRST_LAUNCH, name: "MacBook Air" });
+  expect(air.kind).toBe("view");
+
+  running.child.kill("SIGTERM");
+  expect(await running.exited).toBe(0);
+});

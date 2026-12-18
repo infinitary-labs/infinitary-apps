@@ -194,6 +194,22 @@ function registerWindowsTask(
   });
 }
 
+/**
+ * The settings file the run's agent names, as `start-at-boot --settings`
+ * gave it and each later write keeps it (`macAgentKept`, `unitSettings`,
+ * `readRunTask`), if any: a window that runs its first mate itself reads the
+ * same file's port as the run would (docs/run.md, "A settings file").
+ */
+export function runAgentSettings(context: RunAgentContext): string | undefined {
+  if ("schtasks" in context) return readRunTask(runTaskFile(context.dataDir))?.settings;
+  if ("launchctl" in context) {
+    const login = loginAgentFile(context);
+    return macAgentKept(existsSync(login) ? login : sessionAgentFile(context)).settings;
+  }
+  const file = unitFile(context);
+  return existsSync(file) ? unitSettings(readFileSync(file, "utf8")) : undefined;
+}
+
 /** The `--settings` file a unit's command names, as `bootUnit` quotes it, if any. */
 function unitSettings(text: string): string | undefined {
   const quoted = /"--settings" "((?:[^"\\]|\\.)*)"/.exec(text)?.[1];

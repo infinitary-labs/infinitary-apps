@@ -54,7 +54,7 @@ describe("a run's settings file", () => {
         "not JSON": '{ "path": ["/usr/bin", ] }',
         "a list": '["/usr/bin", "/bin"]',
         "a misspelled setting": '{ "paths": ["/usr/bin"] }',
-        "no path": "{}",
+        "no setting": "{}",
         "one string": '{ "path": "/opt/homebrew/bin:/usr/bin" }',
         "a folder from home": '{ "path": ["~/bin", "/usr/bin"] }',
         "two folders in one": '{ "path": ["/opt/homebrew/bin:/usr/bin"] }',
@@ -65,9 +65,10 @@ describe("a run's settings file", () => {
     );
     expect(reasons).toEqual({
       "not JSON": expect.stringMatching(/^it is not JSON \(.+\)$/),
-      "a list": 'it must hold one object, such as { "path": ["/usr/bin", "/bin"] }',
+      "a list":
+        'it must hold one object, such as { "path": ["/usr/bin", "/bin"] } or { "port": 47633 }',
       "a misspelled setting": 'it holds a setting Infinitary does not know, "paths"',
-      "no path": 'it names no "path"',
+      "no setting": 'it names neither "path" nor "port"',
       "one string": '"path" must be a list of folders',
       "a folder from home":
         '"~/bin" in "path" is not a full folder path, such as /opt/homebrew/bin',
@@ -83,5 +84,50 @@ describe("a run's settings file", () => {
       ok: false,
       reason: "it is a folder, not a file",
     });
+  });
+});
+
+/**
+ * Issue #853: "Allow an isolated home (for example, started via `Infinitary
+ * --user-data-dir=<dir> run --settings <file>`) to configure its own listener
+ * port ... Default remains 47623 when unset". The ports are those of two
+ * copies on one Mac: the first on the usual 47623, the second on 47633.
+ */
+describe("a run's settings file naming its port (issue #853)", () => {
+  it("keeps a port from 1024 to 65535, alone or beside the folders", () => {
+    for (const port of [1024, 47633, 65535]) {
+      const { file } = settingsFile(JSON.stringify({ port }));
+      expect(readRunSettings(file)).toEqual({ ok: true, file, settings: { port } });
+    }
+    const { file } = settingsFile(JSON.stringify({ path: HOMEBREW_AND_NVM, port: 47633 }));
+    expect(readRunSettings(file)).toEqual({
+      ok: true,
+      file,
+      settings: { path: HOMEBREW_AND_NVM, port: 47633 },
+    });
+  });
+
+  it("names no port when the file names none, so the run keeps the usual one", () => {
+    const { file } = settingsFile(JSON.stringify({ path: HOMEBREW_AND_NVM }));
+    const reading = readRunSettings(file);
+    expect(reading.ok && "port" in reading.settings).toBe(false);
+  });
+
+  it("refuses a port a run cannot listen on as its own, rather than starting on another", () => {
+    const why = '"port" must be a whole number from 1024 to 65535, such as 47633';
+    for (const text of [
+      '{ "port": 80 }',
+      '{ "port": 1023 }',
+      '{ "port": 65536 }',
+      '{ "port": "47633" }',
+      '{ "port": 47633.5 }',
+      '{ "port": null }',
+      '{ "path": ["/usr/bin"], "port": -1 }',
+    ]) {
+      expect(readRunSettings(settingsFile(text).file), text).toMatchObject({
+        ok: false,
+        reason: why,
+      });
+    }
   });
 });

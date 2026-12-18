@@ -24,6 +24,7 @@ import {
   restartRunAgent,
   runAgentAtLogin,
   runAgentInPlace,
+  runAgentSettings,
   runAgentStartable,
   sessionAgentFile,
   setRunAgentAtLogin,
@@ -1174,3 +1175,49 @@ function forceStopsLeft(dataDir: string): string[] {
     return [];
   }
 }
+
+/**
+ * Issue #853: every way a home starts reads its port from the settings file
+ * the person gave it, the window that runs its first mate itself included,
+ * which finds that file where `start-at-boot --settings` left it in the
+ * run's agent (docs/run.md, "A settings file").
+ */
+describe("the settings file a run's agent names (issue #853)", () => {
+  it("is the one start-at-boot gave a Mac's agent, at login or moved into the data folder", () => {
+    const { context } = mac();
+    expect(runAgentSettings(context)).toBeUndefined();
+    const settings = "/Users/Shared/Infinitary Dev/settings & port.json";
+    const file = loginAgentFile(context);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(
+      file,
+      bootPlist({ label: LABEL, launcher: context.launcher, settings, log: "/tmp/run.log", env: {} }),
+    );
+    expect(runAgentSettings(context)).toBe(settings);
+    setRunAgentAtLogin(context, false);
+    expect(existsSync(file)).toBe(false);
+    expect(runAgentSettings(context)).toBe(settings);
+  });
+
+  it("is the one a Linux unit names", () => {
+    const { context, unit } = linux();
+    expect(runAgentSettings(context)).toBeUndefined();
+    const settings = "/home/kai/second copy.json";
+    mkdirSync(dirname(unit), { recursive: true });
+    writeFileSync(unit, bootUnit({ launcher: context.launcher, settings, env: {} }));
+    expect(runAgentSettings(context)).toBe(settings);
+  });
+
+  it("is the one a Windows task names", async () => {
+    const { context } = windows();
+    expect(runAgentSettings(context)).toBeUndefined();
+    const settings = "C:\\Users\\Ada Lovelace\\second copy.json";
+    const xml = runTaskXml({ launcher: context.launcher, account: "ada", atLogin: false, settings });
+    await registerRunTask(async () => ({ ok: true, output: "" }), {
+      label: LABEL,
+      file: runTaskFile(context.dataDir),
+      xml,
+    });
+    expect(runAgentSettings(context)).toBe(settings);
+  });
+});

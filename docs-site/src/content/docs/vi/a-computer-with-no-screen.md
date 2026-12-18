@@ -18,6 +18,8 @@ source:
     "303332e2e33e7a8c"
   "#if-your-other-computer-already-has-a-first-mate":
     "41015fc5fef7876c"
+  "#a-second-copy-on-the-same-computer":
+    "86ca1b1df229501a"
   "#update-it":
     "be02f4a860e023fb"
   "#stop-it":
@@ -154,6 +156,28 @@ Thay vào đó, hãy giữ thuyền phó đó và chuyển nó sang máy tính k
 
 Các tác vụ, thẻ và cuộc trò chuyện của thuyền phó đi theo nó.
 Bạn đăng nhập lại vào các gói đăng ký của mình ở đó, và [Bí mật](/vi/secrets/) vẫn ở trên máy tính mà thuyền phó rời đi.
+
+## Bản thứ hai trên cùng một máy tính {#a-second-copy-on-the-same-computer}
+
+Hai bản Infinitary có thể chạy trên một máy tính, chẳng hạn mỗi tài khoản một bản, mỗi bản có thuyền phó riêng.
+Bản thứ nhất liên lạc với thiết bị của bạn qua cổng 47623, nên bản thứ hai cần một cổng riêng.
+
+1. Trong tài khoản thứ hai, hãy viết một tệp cài đặt ghi cổng của nó, chẳng hạn `infinitary.json`:
+
+   ```json
+   { "port": 47633 }
+   ```
+
+2. Khởi động nó với tệp đó:
+
+   ```sh
+   infinitary start-at-boot --settings infinitary.json
+   ```
+
+3. Cho cổng đó vào, như ở [bước 3](#3-let-your-other-computer-in), với 47633 thay cho 47623.
+
+Khi đó liên kết của nó ghi cổng 47633, nên các thiết bị bạn cho tham gia bản thứ hai sẽ đến đúng bản đó và không bao giờ đến bản thứ nhất.
+Để phân biệt hai bản, hãy [đổi tên](/vi/your-other-computers/#rename-a-computer) từng bản trên hàng của nó.
 
 ## Cập nhật {#update-it}
 

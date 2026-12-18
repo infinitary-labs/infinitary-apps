@@ -41,9 +41,13 @@ afterEach(() => {
 });
 
 /** A data folder whose app answers at its door, with real pairing behind it. */
-async function answering(invite?: () => never) {
+async function answering(invite?: () => never, port?: number) {
   const data = scratchDir("infinitary-link-command-");
-  const pairing = new DevicePairing({ dir: join(data, "devices"), interfaces: () => ({}) });
+  const pairing = new DevicePairing({
+    dir: join(data, "devices"),
+    interfaces: () => ({}),
+    ...(port !== undefined ? { port } : {}),
+  });
   doors.push(
     await PhoneDoor.open({
       dir: join(data, PHONE_DOOR_FOLDER),
@@ -111,9 +115,9 @@ describe("asking the app running here", () => {
     const { data } = await answering();
     const ufw = { name: "ufw", port: CONNECTION_PORT } as const;
     let read = 0;
-    const firewall = async () => {
+    const firewall = async (port: number) => {
       read += 1;
-      return ufw;
+      return { ...ufw, port };
     };
     const said = await runLinkCommand([], data, firewall);
     const { lines, way } = firewallWords(ufw);
@@ -128,6 +132,22 @@ describe("asking the app running here", () => {
       "schemaVersion",
     ]);
     expect(read).toBe(1);
+  });
+
+  // Issue #853: "Hardcoded firewall port checks: `ownFirewall()` in
+  // `src/main/linkCommand.ts` ... check `CONNECTION_PORT` directly rather than
+  // the instance's configured port." A second copy on this computer listens
+  // on 47633, as its settings file says.
+  it("reads the firewall at the port the running app's link names", async () => {
+    const { data } = await answering(undefined, 47633);
+    const asked: number[] = [];
+    const said = await runLinkCommand([], data, async (port) => {
+      asked.push(port);
+      return { name: "ufw", port };
+    });
+    expect(asked).toEqual([47633]);
+    expect(said.out).toContain("sudo ufw allow 47633/tcp");
+    expect(said.out).not.toContain("sudo ufw allow 47623/tcp");
   });
 
   // The approved remote allow list (docs/managed-policy.md, "Remote access by

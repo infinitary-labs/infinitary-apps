@@ -218,6 +218,7 @@ export function besideShell(
       },
     },
     inPlace: () => true,
+    settings: () => undefined,
     stop: vi.fn(
       async (_how: { forget: boolean }): Promise<AgentRunEnd | undefined> => undefined,
     ) as Mock<(how: { forget: boolean }) => Promise<AgentRunEnd | undefined>>,

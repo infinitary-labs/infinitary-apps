@@ -56,7 +56,9 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
     return refuse(`it is not JSON (${(error as Error).message})`);
   }
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return refuse(`it must hold one object, such as { "path": ["/usr/bin", "/bin"] } or { "port": 47633 }`);
+    return refuse(
+      `it must hold one object, such as { "path": ["/usr/bin", "/bin"] } or { "port": 47633 }`,
+    );
   }
   const unknown = Object.keys(value).find((key) => !KNOWN.has(key));
   if (unknown !== undefined) {
@@ -71,7 +73,9 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
     }
     for (const entry of path as string[]) {
       if (entry.includes(delimiter)) {
-        return refuse(`"${entry}" in "path" holds "${delimiter}", so it names more than one folder`);
+        return refuse(
+          `"${entry}" in "path" holds "${delimiter}", so it names more than one folder`,
+        );
       }
       if (!isAbsolute(entry)) {
         return refuse(`"${entry}" in "path" is not a full folder path, such as /opt/homebrew/bin`);

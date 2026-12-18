@@ -1191,7 +1191,13 @@ describe("the settings file a run's agent names (issue #853)", () => {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(
       file,
-      bootPlist({ label: LABEL, launcher: context.launcher, settings, log: "/tmp/run.log", env: {} }),
+      bootPlist({
+        label: LABEL,
+        launcher: context.launcher,
+        settings,
+        log: "/tmp/run.log",
+        env: {},
+      }),
     );
     expect(runAgentSettings(context)).toBe(settings);
     setRunAgentAtLogin(context, false);
@@ -1212,7 +1218,12 @@ describe("the settings file a run's agent names (issue #853)", () => {
     const { context } = windows();
     expect(runAgentSettings(context)).toBeUndefined();
     const settings = "C:\\Users\\Ada Lovelace\\second copy.json";
-    const xml = runTaskXml({ launcher: context.launcher, account: "ada", atLogin: false, settings });
+    const xml = runTaskXml({
+      launcher: context.launcher,
+      account: "ada",
+      atLogin: false,
+      settings,
+    });
     await registerRunTask(async () => ({ ok: true, output: "" }), {
       label: LABEL,
       file: runTaskFile(context.dataDir),

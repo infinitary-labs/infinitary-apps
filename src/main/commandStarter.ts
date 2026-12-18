@@ -224,7 +224,9 @@ export function commandStarter(options: {
  * Undefined, for `CONNECTION_PORT`, with no starter, no file or no port; a
  * file the run could not use is said in the window's log and read as none.
  */
-export function windowSettingsPort(options: Parameters<typeof commandStarter>[0]): number | undefined {
+export function windowSettingsPort(
+  options: Parameters<typeof commandStarter>[0],
+): number | undefined {
   const file = commandStarter(options)?.settings();
   if (file === undefined) return undefined;
   const reading = readRunSettings(file);

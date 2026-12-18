@@ -4,7 +4,7 @@ import type { KnownForgeHost } from "@shared/forge";
 import type { ForgesView } from "@shared/forges";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { configureGitSignIn } from "../hostEnv";
+import { configureGitRoute } from "../hostEnv";
 import { type GitHubCli, type GitHubCliToken, githubCliFor, readGitHubCliToken } from "./githubCli";
 import {
   commitIdentityRevision,
@@ -1453,16 +1453,22 @@ describe("signed-in host reads without project scans", () => {
 
   it("looks up GitHub CLI from the search path without reading git sign-in hosts", () => {
     const hosts = vi.fn(() => ["github.com"]);
-    configureGitSignIn({
-      askpass: "/bin/true",
-      signInDir: scratchDir("infinitary-gh-cli-env-"),
+    const resetHosts = vi.fn(() => ["github.com"]);
+    configureGitRoute({
+      endpoint: "http://127.0.0.1:43123",
+      helper: "/bin/true",
       hosts,
+      resetHosts,
+      taskKey: () => "/dev/null",
+      fetchKey: () => "/dev/null",
+      operationKey: () => ({ file: "/dev/null", done: () => {} }),
     });
     try {
       githubCliFor({ packaged: false, env: {} }).find();
       expect(hosts).not.toHaveBeenCalled();
+      expect(resetHosts).not.toHaveBeenCalled();
     } finally {
-      configureGitSignIn(undefined);
+      configureGitRoute(undefined);
     }
   });
 });

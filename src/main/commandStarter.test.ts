@@ -5,7 +5,7 @@ import { bootPlist } from "@core/helper/background";
 import { sessionAgentFile } from "@core/helper/runAgent";
 import { runTaskFile, runTaskXml, writeTaskFile } from "@core/helper/windowsTask";
 import { hostPlatform } from "@core/platform";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import {
   type CommandStarter,
@@ -16,14 +16,16 @@ import {
 import type { WorkContext } from "./workContext";
 
 // Node throws from userInfo() for an account with no user record; `noRecord` stands that account in.
-const account = vi.hoisted(() => ({ noRecord: false }));
+// `home`, when set, stands in the account's home folder, so no test reads the real one's run agents.
+const account = vi.hoisted(() => ({ noRecord: false, home: undefined as string | undefined }));
 vi.mock("node:os", async (actual) => {
   const os = await actual<typeof import("node:os")>();
   const userInfo = ((...args: Parameters<typeof os.userInfo>) => {
     if (account.noRecord) throw new Error("ENOENT: no such file or directory, uv_os_get_passwd");
     return os.userInfo(...args);
   }) as typeof os.userInfo;
-  return { ...os, default: { ...os, userInfo }, userInfo };
+  const homedir = () => account.home ?? os.homedir();
+  return { ...os, default: { ...os, userInfo, homedir }, userInfo, homedir };
 });
 
 /**
@@ -145,7 +147,13 @@ describe("Start at login when the window starts the command", () => {
  * keeps it beside the data folder.
  */
 describe("the port a window that runs its first mate itself listens at", () => {
-  afterEach(() => vi.unstubAllEnvs());
+  beforeEach(() => {
+    account.home = scratchDir("infinitary-command-starter-home-");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    account.home = undefined;
+  });
 
   function agentNaming(settings: string) {
     const dataDir = scratchDir("infinitary-command-starter-");

@@ -2079,6 +2079,9 @@ feedNoted	text
 feedPersonalized	text	
 feedProblem	problem	
 feedProblemFirstMateTold		
+feedProblemNamedFirstMateTold	problem	
+feedProblemRetriedOnItsOwn	problem	
+feedProblemRetryStopped	problem	
 feedProblemUnnamed		
 feedProgramParts	done,title,total	
 feedProgramPartsStopped	done,stopped,title,total	
@@ -3385,6 +3388,12 @@ phoneGoogleSignedIn	computer
 phoneGoogleSignedInAs	account,computer	
 phoneGoogleWithoutDriveDetail	computer	
 phoneHideKeyboard		
+phoneHomeUpdateAvailable	version	
+phoneHomeUpdateCheck		
+phoneHomeUpdateChecked	age	
+phoneHomeUpdateCheckedNow		
+phoneHomeUpdateChecking		
+phoneHomeUpdateStillAvailable	version	
 phoneIdentityNotKept		
 phoneIdentityUnreadable		
 phoneJoinAddressLine		
@@ -4780,6 +4789,7 @@ settingsAutomationFilterSlackMentionChannel
 settingsAutomationFilterSlackThread		
 settingsAutomationFilterTaggedTag		
 settingsAutomationFilterTaggedTasks		
+settingsAutomationFilterXFrom		
 settingsAutomationFirstMateGets		
 settingsAutomationFri		
 settingsAutomationFriday		
@@ -7587,6 +7597,7 @@ taskPosturePutOffWord
 taskPostureReview	who	
 taskPostureReviewUnnamed		
 taskPostureWaitingFor	who	
+taskQueueWaitCouldNotStartRetries	reason	
 taskQueueWaitEvent	event	
 taskQueueWaitFilingUnread		
 taskQueueWaitFilingYours		
@@ -7597,12 +7608,15 @@ taskQueueWaitTag	tasks
 taskRecordCrashHeldGuidance		
 taskRecordCrashHeldNote		
 taskRecordCrewRefusedNote	provider	
+taskRecordHoldEnded	tasks	
 taskRecordLeftBacklogHeldFirstmate		
 taskRecordLeftBacklogHeldYou		
 taskRecordRenewedBoth		
 taskRecordRenewedInstructions		
+taskRecordRenewedPersonal		
 taskRecordRenewedTools		
 taskRecordRenewedUpdate		
+taskRecordStartAgainRoom		
 taskStartWaitsTag	task	
 taskStartWithFirstmate	task	
 taskStatusComputerCatchingUp	computer,time	
@@ -7908,7 +7922,6 @@ viewHomeUpdateRow	name
 viewHomeUpdateSaving	name	
 viewHomeUpdateStarting	name	
 viewHomeUpdateTryAgain		
-viewHomeUpdateWaitingFor	tasks	
 viewLineControlOff		
 viewModelCheckUpdateThere	mac	
 viewOwnListOutOfReach	mac	

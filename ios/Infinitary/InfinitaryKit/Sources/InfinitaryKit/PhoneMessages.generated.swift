@@ -2085,6 +2085,9 @@ public enum PhoneMessages {
     public static func `feedPersonalized`(`text`: String) -> String { PhoneWords.format("feedPersonalized", [`text`]) }
     public static func `feedProblem`(`problem`: String) -> String { PhoneWords.format("feedProblem", [`problem`]) }
     public static func `feedProblemFirstMateTold`() -> String { PhoneWords.format("feedProblemFirstMateTold", []) }
+    public static func `feedProblemNamedFirstMateTold`(`problem`: String) -> String { PhoneWords.format("feedProblemNamedFirstMateTold", [`problem`]) }
+    public static func `feedProblemRetriedOnItsOwn`(`problem`: String) -> String { PhoneWords.format("feedProblemRetriedOnItsOwn", [`problem`]) }
+    public static func `feedProblemRetryStopped`(`problem`: String) -> String { PhoneWords.format("feedProblemRetryStopped", [`problem`]) }
     public static func `feedProblemUnnamed`() -> String { PhoneWords.format("feedProblemUnnamed", []) }
     public static func `feedProgramParts`(`done`: String, `title`: String, `total`: String) -> String { PhoneWords.format("feedProgramParts", [`done`, `title`, `total`]) }
     public static func `feedProgramPartsStopped`(`done`: String, `stopped`: String, `title`: String, `total`: String) -> String { PhoneWords.format("feedProgramPartsStopped", [`done`, `stopped`, `title`, `total`]) }
@@ -3391,6 +3394,12 @@ public enum PhoneMessages {
     public static func `phoneGoogleSignedInAs`(`account`: String, `computer`: String) -> String { PhoneWords.format("phoneGoogleSignedInAs", [`account`, `computer`]) }
     public static func `phoneGoogleWithoutDriveDetail`(`computer`: String) -> String { PhoneWords.format("phoneGoogleWithoutDriveDetail", [`computer`]) }
     public static func `phoneHideKeyboard`() -> String { PhoneWords.format("phoneHideKeyboard", []) }
+    public static func `phoneHomeUpdateAvailable`(`version`: String) -> String { PhoneWords.format("phoneHomeUpdateAvailable", [`version`]) }
+    public static func `phoneHomeUpdateCheck`() -> String { PhoneWords.format("phoneHomeUpdateCheck", []) }
+    public static func `phoneHomeUpdateChecked`(`age`: String) -> String { PhoneWords.format("phoneHomeUpdateChecked", [`age`]) }
+    public static func `phoneHomeUpdateCheckedNow`() -> String { PhoneWords.format("phoneHomeUpdateCheckedNow", []) }
+    public static func `phoneHomeUpdateChecking`() -> String { PhoneWords.format("phoneHomeUpdateChecking", []) }
+    public static func `phoneHomeUpdateStillAvailable`(`version`: String) -> String { PhoneWords.format("phoneHomeUpdateStillAvailable", [`version`]) }
     public static func `phoneIdentityNotKept`() -> String { PhoneWords.format("phoneIdentityNotKept", []) }
     public static func `phoneIdentityUnreadable`() -> String { PhoneWords.format("phoneIdentityUnreadable", []) }
     public static func `phoneJoinAddressLine`() -> String { PhoneWords.format("phoneJoinAddressLine", []) }
@@ -4786,6 +4795,7 @@ public enum PhoneMessages {
     public static func `settingsAutomationFilterSlackThread`() -> String { PhoneWords.format("settingsAutomationFilterSlackThread", []) }
     public static func `settingsAutomationFilterTaggedTag`() -> String { PhoneWords.format("settingsAutomationFilterTaggedTag", []) }
     public static func `settingsAutomationFilterTaggedTasks`() -> String { PhoneWords.format("settingsAutomationFilterTaggedTasks", []) }
+    public static func `settingsAutomationFilterXFrom`() -> String { PhoneWords.format("settingsAutomationFilterXFrom", []) }
     public static func `settingsAutomationFirstMateGets`() -> String { PhoneWords.format("settingsAutomationFirstMateGets", []) }
     public static func `settingsAutomationFri`() -> String { PhoneWords.format("settingsAutomationFri", []) }
     public static func `settingsAutomationFriday`() -> String { PhoneWords.format("settingsAutomationFriday", []) }
@@ -7593,6 +7603,7 @@ public enum PhoneMessages {
     public static func `taskPostureReview`(`who`: String) -> String { PhoneWords.format("taskPostureReview", [`who`]) }
     public static func `taskPostureReviewUnnamed`() -> String { PhoneWords.format("taskPostureReviewUnnamed", []) }
     public static func `taskPostureWaitingFor`(`who`: String) -> String { PhoneWords.format("taskPostureWaitingFor", [`who`]) }
+    public static func `taskQueueWaitCouldNotStartRetries`(`reason`: String) -> String { PhoneWords.format("taskQueueWaitCouldNotStartRetries", [`reason`]) }
     public static func `taskQueueWaitEvent`(`event`: String) -> String { PhoneWords.format("taskQueueWaitEvent", [`event`]) }
     public static func `taskQueueWaitFilingUnread`() -> String { PhoneWords.format("taskQueueWaitFilingUnread", []) }
     public static func `taskQueueWaitFilingYours`() -> String { PhoneWords.format("taskQueueWaitFilingYours", []) }
@@ -7603,12 +7614,15 @@ public enum PhoneMessages {
     public static func `taskRecordCrashHeldGuidance`() -> String { PhoneWords.format("taskRecordCrashHeldGuidance", []) }
     public static func `taskRecordCrashHeldNote`() -> String { PhoneWords.format("taskRecordCrashHeldNote", []) }
     public static func `taskRecordCrewRefusedNote`(`provider`: String) -> String { PhoneWords.format("taskRecordCrewRefusedNote", [`provider`]) }
+    public static func `taskRecordHoldEnded`(`tasks`: String) -> String { PhoneWords.format("taskRecordHoldEnded", [`tasks`]) }
     public static func `taskRecordLeftBacklogHeldFirstmate`() -> String { PhoneWords.format("taskRecordLeftBacklogHeldFirstmate", []) }
     public static func `taskRecordLeftBacklogHeldYou`() -> String { PhoneWords.format("taskRecordLeftBacklogHeldYou", []) }
     public static func `taskRecordRenewedBoth`() -> String { PhoneWords.format("taskRecordRenewedBoth", []) }
     public static func `taskRecordRenewedInstructions`() -> String { PhoneWords.format("taskRecordRenewedInstructions", []) }
+    public static func `taskRecordRenewedPersonal`() -> String { PhoneWords.format("taskRecordRenewedPersonal", []) }
     public static func `taskRecordRenewedTools`() -> String { PhoneWords.format("taskRecordRenewedTools", []) }
     public static func `taskRecordRenewedUpdate`() -> String { PhoneWords.format("taskRecordRenewedUpdate", []) }
+    public static func `taskRecordStartAgainRoom`() -> String { PhoneWords.format("taskRecordStartAgainRoom", []) }
     public static func `taskStartWaitsTag`(`task`: String) -> String { PhoneWords.format("taskStartWaitsTag", [`task`]) }
     public static func `taskStartWithFirstmate`(`task`: String) -> String { PhoneWords.format("taskStartWithFirstmate", [`task`]) }
     public static func `taskStatusComputerCatchingUp`(`computer`: String, `time`: String) -> String { PhoneWords.format("taskStatusComputerCatchingUp", [`computer`, `time`]) }
@@ -7914,7 +7928,6 @@ public enum PhoneMessages {
     public static func `viewHomeUpdateSaving`(`name`: String) -> String { PhoneWords.format("viewHomeUpdateSaving", [`name`]) }
     public static func `viewHomeUpdateStarting`(`name`: String) -> String { PhoneWords.format("viewHomeUpdateStarting", [`name`]) }
     public static func `viewHomeUpdateTryAgain`() -> String { PhoneWords.format("viewHomeUpdateTryAgain", []) }
-    public static func `viewHomeUpdateWaitingFor`(`tasks`: String) -> String { PhoneWords.format("viewHomeUpdateWaitingFor", [`tasks`]) }
     public static func `viewLineControlOff`() -> String { PhoneWords.format("viewLineControlOff", []) }
     public static func `viewModelCheckUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewModelCheckUpdateThere", [`mac`]) }
     public static func `viewOwnListOutOfReach`(`mac`: String) -> String { PhoneWords.format("viewOwnListOutOfReach", [`mac`]) }
@@ -10102,6 +10115,9 @@ extension PhoneWords {
         "feedPersonalized": ["text"],
         "feedProblem": ["problem"],
         "feedProblemFirstMateTold": [],
+        "feedProblemNamedFirstMateTold": ["problem"],
+        "feedProblemRetriedOnItsOwn": ["problem"],
+        "feedProblemRetryStopped": ["problem"],
         "feedProblemUnnamed": [],
         "feedProgramParts": ["done", "title", "total"],
         "feedProgramPartsStopped": ["done", "stopped", "title", "total"],
@@ -11408,6 +11424,12 @@ extension PhoneWords {
         "phoneGoogleSignedInAs": ["account", "computer"],
         "phoneGoogleWithoutDriveDetail": ["computer"],
         "phoneHideKeyboard": [],
+        "phoneHomeUpdateAvailable": ["version"],
+        "phoneHomeUpdateCheck": [],
+        "phoneHomeUpdateChecked": ["age"],
+        "phoneHomeUpdateCheckedNow": [],
+        "phoneHomeUpdateChecking": [],
+        "phoneHomeUpdateStillAvailable": ["version"],
         "phoneIdentityNotKept": [],
         "phoneIdentityUnreadable": [],
         "phoneJoinAddressLine": [],
@@ -12803,6 +12825,7 @@ extension PhoneWords {
         "settingsAutomationFilterSlackThread": [],
         "settingsAutomationFilterTaggedTag": [],
         "settingsAutomationFilterTaggedTasks": [],
+        "settingsAutomationFilterXFrom": [],
         "settingsAutomationFirstMateGets": [],
         "settingsAutomationFri": [],
         "settingsAutomationFriday": [],
@@ -15610,6 +15633,7 @@ extension PhoneWords {
         "taskPostureReview": ["who"],
         "taskPostureReviewUnnamed": [],
         "taskPostureWaitingFor": ["who"],
+        "taskQueueWaitCouldNotStartRetries": ["reason"],
         "taskQueueWaitEvent": ["event"],
         "taskQueueWaitFilingUnread": [],
         "taskQueueWaitFilingYours": [],
@@ -15620,12 +15644,15 @@ extension PhoneWords {
         "taskRecordCrashHeldGuidance": [],
         "taskRecordCrashHeldNote": [],
         "taskRecordCrewRefusedNote": ["provider"],
+        "taskRecordHoldEnded": ["tasks"],
         "taskRecordLeftBacklogHeldFirstmate": [],
         "taskRecordLeftBacklogHeldYou": [],
         "taskRecordRenewedBoth": [],
         "taskRecordRenewedInstructions": [],
+        "taskRecordRenewedPersonal": [],
         "taskRecordRenewedTools": [],
         "taskRecordRenewedUpdate": [],
+        "taskRecordStartAgainRoom": [],
         "taskStartWaitsTag": ["task"],
         "taskStartWithFirstmate": ["task"],
         "taskStatusComputerCatchingUp": ["computer", "time"],
@@ -15931,7 +15958,6 @@ extension PhoneWords {
         "viewHomeUpdateSaving": ["name"],
         "viewHomeUpdateStarting": ["name"],
         "viewHomeUpdateTryAgain": [],
-        "viewHomeUpdateWaitingFor": ["tasks"],
         "viewLineControlOff": [],
         "viewModelCheckUpdateThere": ["mac"],
         "viewOwnListOutOfReach": ["mac"],

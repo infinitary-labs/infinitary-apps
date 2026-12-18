@@ -39111,35 +39111,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardRequiredActionTerminalCompletes() {
     switch (currentLanguage()) {
       case "ar":
-        return `تكتمل الخطوة عندما ينتهي الأمر بالحالة 0.`;
+        return `تكتمل الخطوة عندما ينتهي الأمر بالحالة 0، أو عندما تختار ‏«شغّلته بنفسي».`;
       case "de":
-        return `Der Schritt ist erledigt, wenn der Befehl mit Status 0 endet.`;
+        return `Der Schritt ist erledigt, wenn der Befehl mit Status 0 endet oder wenn du „Ich habe ihn selbst ausgeführt“ wählst.`;
       case "es":
-        return `El paso se completa cuando el comando termina con estado 0.`;
+        return `El paso se completa cuando el comando termina con estado 0, o cuando eliges Lo ejecuté por mi cuenta.`;
       case "fr":
-        return `L’étape est terminée quand la commande se termine avec le statut 0.`;
+        return `L’étape est terminée quand la commande se termine avec le statut 0, ou quand vous choisissez Je l’ai exécutée moi-même.`;
       case "ja":
-        return `コマンドが終了ステータス 0 で終わると、このステップは完了します。`;
+        return `コマンドが終了ステータス 0 で終わるか、「自分で実行しました」を選ぶと、このステップは完了します。`;
       case "ko":
-        return `명령이 상태 0으로 끝나면 이 단계가 완료돼요.`;
+        return `명령이 상태 0으로 끝나거나 직접 실행했어요를 고르면 이 단계가 완료돼요.`;
       case "pl":
-        return `Krok zostaje ukończony, gdy polecenie zakończy się ze statusem 0.`;
+        return `Krok zostaje ukończony, gdy polecenie zakończy się ze statusem 0 albo gdy wybierzesz „Polecenie uruchomione samodzielnie”.`;
       case "pt-BR":
-        return `A etapa é concluída quando o comando termina com status 0.`;
+        return `A etapa é concluída quando o comando termina com status 0, ou quando você escolhe Executei por conta própria.`;
       case "ru":
-        return `Шаг выполнен, когда команда завершится с кодом 0.`;
+        return `Шаг выполнен, когда команда завершится с кодом 0 или когда вы выберете «Команда выполнена вручную».`;
       case "vi":
-        return `Bước này hoàn tất khi lệnh kết thúc với mã trạng thái 0.`;
+        return `Bước này hoàn tất khi lệnh kết thúc với mã trạng thái 0, hoặc khi bạn chọn Tôi đã tự chạy.`;
       case "zh-Hans":
-        return `命令以状态 0 退出时，此步骤即完成。`;
+        return `命令以状态 0 退出，或你选择“我已自行运行”时，此步骤即完成。`;
       case "zh-Hant":
-        return `指令以狀態 0 結束時，此步驟即完成。`;
+        return `指令以狀態 0 結束，或你選擇「我已自行執行」時，此步驟即完成。`;
       case "en-XA":
-        return `[Ţĥé šţéþ çöɱþļéţéš ŵĥéñ ţĥé çöɱɱáñð éẋîţš ŵîţĥ šţáţûš 0. ~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé šţéþ çöɱþļéţéš ŵĥéñ ţĥé çöɱɱáñð éẋîţš ŵîţĥ šţáţûš 0, öŕ ŵĥéñ ýöû çĥööšé Î ŕáñ îţ ɱýšéļƒ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The step completes when the command exits with status 0.‬`;
+        return `‮The step completes when the command exits with status 0, or when you choose I ran it myself.‬`;
     }
-    return `The step completes when the command exits with status 0.`;
+    return `The step completes when the command exits with status 0, or when you choose I ran it myself.`;
   }
   function cardRequiredActionTerminalDeclined() {
     switch (currentLanguage()) {
@@ -39311,35 +39311,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardRequiredActionTerminalIRanIt() {
     switch (currentLanguage()) {
       case "ar":
-        return `شغّلته`;
+        return `شغّلته بنفسي`;
       case "de":
-        return `Ich habe ihn ausgeführt`;
+        return `Ich habe ihn selbst ausgeführt`;
       case "es":
-        return `Lo ejecuté`;
+        return `Lo ejecuté por mi cuenta`;
       case "fr":
-        return `Je l’ai exécutée`;
+        return `Je l’ai exécutée moi-même`;
       case "ja":
-        return `実行しました`;
+        return `自分で実行しました`;
       case "ko":
-        return `실행했어요`;
+        return `직접 실행했어요`;
       case "pl":
-        return `Polecenie uruchomione`;
+        return `Polecenie uruchomione samodzielnie`;
       case "pt-BR":
-        return `Eu executei`;
+        return `Executei por conta própria`;
       case "ru":
-        return `Команда выполнена`;
+        return `Команда выполнена вручную`;
       case "vi":
-        return `Tôi đã chạy`;
+        return `Tôi đã tự chạy`;
       case "zh-Hans":
-        return `我已运行`;
+        return `我已自行运行`;
       case "zh-Hant":
-        return `我已執行`;
+        return `我已自行執行`;
       case "en-XA":
-        return `[Î ŕáñ îţ ~~~]`;
+        return `[Î ŕáñ îţ ɱýšéļƒ ~~~~~]`;
       case "ar-XB":
-        return `‮I ran it‬`;
+        return `‮I ran it myself‬`;
     }
-    return `I ran it`;
+    return `I ran it myself`;
   }
   function cardRequiredActionTerminalNoTerminal(input2) {
     const computer = input2.computer;
@@ -76390,6 +76390,108 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮something went wrong - your first mate is told‬`;
     }
     return `something went wrong - your first mate is told`;
+  }
+  function feedProblemNamedFirstMateTold(input2) {
+    const problem = input2.problem;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${problem} - أُبلغ نائب القبطان`;
+      case "de":
+        return `${problem} – dein erster Offizier ist informiert`;
+      case "es":
+        return `${problem}: tu primer oficial ya lo sabe`;
+      case "fr":
+        return `${problem} – votre second est prévenu`;
+      case "ja":
+        return `${problem} - 一等航海士に伝えました`;
+      case "ko":
+        return `${problem}. 일등항해사에게 알렸어요`;
+      case "pl":
+        return `${problem} – twój pierwszy oficer już wie`;
+      case "pt-BR":
+        return `${problem} - seu imediato foi avisado`;
+      case "ru":
+        return `${problem} — ваш старпом в курсе`;
+      case "vi":
+        return `${problem} - thuyền phó của bạn đã được báo`;
+      case "zh-Hans":
+        return `${problem}——已告知你的大副`;
+      case "zh-Hant":
+        return `${problem}，已告知你的大副`;
+      case "en-XA":
+        return `[${problem} - ýöûŕ ƒîŕšţ ɱáţé îš ţöļð ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${problem}‮ - your first mate is told‬`;
+    }
+    return `${problem} - your first mate is told`;
+  }
+  function feedProblemRetriedOnItsOwn(input2) {
+    const problem = input2.problem;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${problem} - يعيد التطبيق المحاولة تلقائيًا`;
+      case "de":
+        return `${problem} – die App versucht es automatisch erneut`;
+      case "es":
+        return `${problem}: la app lo vuelve a intentar sola`;
+      case "fr":
+        return `${problem} – l’app réessaie automatiquement`;
+      case "ja":
+        return `${problem} - アプリが自動的にもう一度試します`;
+      case "ko":
+        return `${problem}. 앱이 자동으로 다시 시도해요`;
+      case "pl":
+        return `${problem} – aplikacja sama spróbuje ponownie`;
+      case "pt-BR":
+        return `${problem} - o app tenta de novo sozinho`;
+      case "ru":
+        return `${problem} — приложение повторит попытку само`;
+      case "vi":
+        return `${problem} - ứng dụng sẽ tự thử lại`;
+      case "zh-Hans":
+        return `${problem}——应用会自动重试`;
+      case "zh-Hant":
+        return `${problem}，應用程式會自動重試`;
+      case "en-XA":
+        return `[${problem} - ţĥé áþþ ţŕîéš áĝáîñ öñ îţš öŵñ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${problem}‮ - the app tries again on its own‬`;
+    }
+    return `${problem} - the app tries again on its own`;
+  }
+  function feedProblemRetryStopped(input2) {
+    const problem = input2.problem;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${problem} - توقف التطبيق عن إعادة المحاولة، ونائب القبطان يختار ما يفعله`;
+      case "de":
+        return `${problem} – die App versucht es nicht mehr, und dein erster Offizier entscheidet, wie es weitergeht`;
+      case "es":
+        return `${problem}: la app dejó de reintentarlo y tu primer oficial está decidiendo qué hacer`;
+      case "fr":
+        return `${problem} – l’app a cessé de réessayer, et votre second choisit quoi faire`;
+      case "ja":
+        return `${problem} - アプリは再試行をやめました。一等航海士が対応を決めています`;
+      case "ko":
+        return `${problem}. 앱이 재시도를 멈췄고, 일등항해사가 할 일을 정하고 있어요`;
+      case "pl":
+        return `${problem} – aplikacja przestała ponawiać, a twój pierwszy oficer decyduje, co dalej`;
+      case "pt-BR":
+        return `${problem} - o app parou de tentar de novo, e seu imediato está escolhendo o que fazer`;
+      case "ru":
+        return `${problem} — приложение больше не повторяет попытки, и ваш старпом решает, что делать`;
+      case "vi":
+        return `${problem} - ứng dụng đã ngừng thử lại, và thuyền phó của bạn đang chọn cách xử lý`;
+      case "zh-Hans":
+        return `${problem}——应用已停止重试，你的大副正在决定怎么做`;
+      case "zh-Hant":
+        return `${problem}，應用程式已停止重試，你的大副正在決定怎麼做`;
+      case "en-XA":
+        return `[${problem} - ţĥé áþþ šţöþþéð ŕéţŕýîñĝ, áñð ýöûŕ ƒîŕšţ ɱáţé îš çĥööšîñĝ ŵĥáţ ţö ðö ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${problem}‮ - the app stopped retrying, and your first mate is choosing what to do‬`;
+    }
+    return `${problem} - the app stopped retrying, and your first mate is choosing what to do`;
   }
   function feedProblemUnnamed() {
     switch (currentLanguage()) {
@@ -131710,6 +131812,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Tasks (one or more, separated by commas)‬`;
     }
     return `Tasks (one or more, separated by commas)`;
+  }
+  function settingsAutomationFilterXFrom() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من (اسم مستخدم على X، مثل @handle، فارغ لأي شخص)`;
+      case "de":
+        return `Von (ein X-Handle, etwa @handle, leer für alle)`;
+      case "es":
+        return `De (un usuario de X, como @handle, vacío para cualquiera)`;
+      case "fr":
+        return `De (un identifiant X, comme @handle, vide pour tout le monde)`;
+      case "ja":
+        return `送信者（X のハンドル。例: @handle。空なら誰でも）`;
+      case "ko":
+        return `보낸 사람(@handle 같은 X 핸들, 비우면 누구나)`;
+      case "pl":
+        return `Od (nazwa użytkownika w X, np. @handle, puste – ktokolwiek)`;
+      case "pt-BR":
+        return `De (um usuário do X, como @handle, vazio para qualquer pessoa)`;
+      case "ru":
+        return `От кого (имя пользователя в X, например @handle, пусто — от любого)`;
+      case "vi":
+        return `Từ (tên người dùng X, chẳng hạn @handle, để trống cho bất kỳ ai)`;
+      case "zh-Hans":
+        return `来自（X 用户名，例如 @handle，留空表示任何人）`;
+      case "zh-Hant":
+        return `來自（X 使用者名稱，例如 @handle，留空表示任何人）`;
+      case "en-XA":
+        return `[Ƒŕöɱ (áñ Ẋ ĥáñðļé, šûçĥ áš @ĥáñðļé, éɱþţý ƒöŕ áñýöñé) ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From (an X handle, such as @handle, empty for anyone)‬`;
+    }
+    return `From (an X handle, such as @handle, empty for anyone)`;
   }
   function settingsAutomationFirstMateGets() {
     switch (currentLanguage()) {
@@ -230926,6 +231061,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting for ${who}`;
   }
+  function taskQueueWaitCouldNotStartRetries(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر البدء. ${reason} ستبدأ من تلقاء نفسها مجددًا حين يتسع اشتراك هناك لها.`;
+      case "de":
+        return `Konnte nicht starten. ${reason} Sie startet von selbst neu, sobald ein Abo dort Platz hat.`;
+      case "es":
+        return `No se pudo iniciar. ${reason} Se inicia de nuevo por sí sola cuando una suscripción allí tenga margen.`;
+      case "fr":
+        return `Démarrage impossible. ${reason} Elle redémarre d’elle-même dès qu’un abonnement y a de la marge.`;
+      case "ja":
+        return `開始できませんでした。${reason} そこにあるサブスクリプションに余裕ができると、自動でもう一度開始します。`;
+      case "ko":
+        return `시작하지 못했어요. ${reason} 그곳의 구독에 여유가 생기면 저절로 다시 시작해요.`;
+      case "pl":
+        return `Nie udało się uruchomić. ${reason} Uruchomi się ponownie sama, gdy subskrypcja tam będzie miała zapas.`;
+      case "pt-BR":
+        return `Não foi possível iniciar. ${reason} Ela inicia de novo sozinha quando uma assinatura lá tiver folga.`;
+      case "ru":
+        return `Не удалось запустить. ${reason} Она запустится снова сама, когда у подписки там появится запас.`;
+      case "vi":
+        return `Không thể khởi chạy. ${reason} Nó tự khởi chạy lại khi một gói đăng ký ở đó còn hạn mức.`;
+      case "zh-Hans":
+        return `无法开始。${reason} 那里的订阅有余量后，它会自动重新开始。`;
+      case "zh-Hant":
+        return `無法開始。${reason} 那裡的訂閱方案有餘裕後，它會自動重新開始。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ šţáŕţ. ${reason} Îţ šţáŕţš áĝáîñ ƀý îţšéļƒ öñçé á šûƀšçŕîþţîöñ ţĥéŕé ĥáš ŕööɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not start. ‬${reason}‮ It starts again by itself once a subscription there has room.‬`;
+    }
+    return `Could not start. ${reason} It starts again by itself once a subscription there has room.`;
+  }
   function taskQueueWaitEvent(input2) {
     const event = input2.event;
     switch (currentLanguage()) {
@@ -231262,6 +231431,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate read this task's report as ${provider} refusing its account. That account takes no new crew work, and crew work already on it waits, until you resume it.`;
   }
+  function taskRecordHoldEnded(input2) {
+    const tasks = input2.tasks;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهى إيقافك بعد إغلاق ${tasks}. سيسألك نائب القبطان هل يبدأها.`;
+      case "de":
+        return `Sie wird nicht mehr zurückgehalten, seit ${tasks} geschlossen ist. Dein erster Offizier fragt dich, ob sie starten soll.`;
+      case "es":
+        return `Tu pausa terminó al cerrarse ${tasks}. Tu primer oficial te pregunta si iniciarla.`;
+      case "fr":
+        return `Votre mise en attente a pris fin à la fermeture de ${tasks}. Votre second vous demande s’il faut la démarrer.`;
+      case "ja":
+        return `${tasks} が閉じたので、保留は終わりました。開始するかどうか一等航海士が確認します。`;
+      case "ko":
+        return `${tasks}이(가) 닫혀서 보류가 끝났어요. 일등항해사가 시작할지 물어볼 거예요.`;
+      case "pl":
+        return `Twoje wstrzymanie skończyło się po zamknięciu ${tasks}. Twój pierwszy oficer zapyta, czy ją uruchomić.`;
+      case "pt-BR":
+        return `Sua pausa terminou quando ${tasks} fechou. Seu imediato pergunta se deve iniciá-la.`;
+      case "ru":
+        return `Ваша задержка закончилась, когда закрылась ${tasks}. Старпом спросит, запускать ли её.`;
+      case "vi":
+        return `Lệnh giữ của bạn đã kết thúc khi ${tasks} đóng. Thuyền phó của bạn sẽ hỏi có nên khởi chạy nó không.`;
+      case "zh-Hans":
+        return `${tasks} 已关闭，你的暂缓随之结束。你的大副会问你是否开始。`;
+      case "zh-Hant":
+        return `${tasks} 已關閉，你的暫緩隨之結束。你的大副會問你是否開始。`;
+      case "en-XA":
+        return `[Ýöûŕ ĥöļð éñðéð öñçé ${tasks} çļöšéð. Ýöûŕ ƒîŕšţ ɱáţé ášķš ýöû ŵĥéţĥéŕ ţö šţáŕţ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your hold ended once ‬${tasks}‮ closed. Your first mate asks you whether to start it.‬`;
+    }
+    return `Your hold ended once ${tasks} closed. Your first mate asks you whether to start it.`;
+  }
   function taskRecordLeftBacklogHeldFirstmate() {
     switch (currentLanguage()) {
       case "ar":
@@ -231394,6 +231597,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `It moved to a new conversation, because the instructions its earlier one started with changed. The earlier one is kept.`;
   }
+  function taskRecordRenewedPersonal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقلت إلى محادثة جديدة لأن التعليمات والمهارات العامة التي بدأت بها المحادثة السابقة تغيّرت. المحادثة السابقة محفوظة.`;
+      case "de":
+        return `Sie läuft in einem neuen Gespräch weiter, weil sich die globalen Anweisungen und Skills geändert haben, mit denen das frühere begann. Das frühere bleibt erhalten.`;
+      case "es":
+        return `Pasó a una conversación nueva porque cambiaron las instrucciones y habilidades globales con las que empezó la anterior. La anterior se conserva.`;
+      case "fr":
+        return `Elle est passée à une nouvelle conversation, car les instructions et compétences globales avec lesquelles la précédente avait commencé ont changé. La précédente est conservée.`;
+      case "ja":
+        return `以前の会話の開始時から全体の指示とスキルが変わったため、新しい会話に移りました。以前の会話は残っています。`;
+      case "ko":
+        return `이전 대화를 시작할 때의 전역 지침과 스킬이 바뀌어 새 대화로 옮겼어요. 이전 대화는 그대로 남아 있어요.`;
+      case "pl":
+        return `Przeszło do nowej rozmowy, ponieważ zmieniły się globalne instrukcje i umiejętności, z którymi zaczęła się wcześniejsza. Wcześniejsza rozmowa jest zachowana.`;
+      case "pt-BR":
+        return `Ela passou para uma nova conversa porque as instruções e habilidades globais com que a anterior começou mudaram. A anterior foi mantida.`;
+      case "ru":
+        return `Она перешла в новый разговор, потому что изменились глобальные инструкции и навыки, с которыми начался прежний. Прежний разговор сохранён.`;
+      case "vi":
+        return `Tác vụ đã chuyển sang cuộc trò chuyện mới vì chỉ dẫn và kỹ năng chung có từ khi cuộc trò chuyện trước bắt đầu đã thay đổi. Cuộc trò chuyện trước vẫn được giữ lại.`;
+      case "zh-Hans":
+        return `它已转到新的对话，因为之前的对话开始时所用的全局说明和技能有了变化。之前的对话已保留。`;
+      case "zh-Hant":
+        return `它已轉到新的對話，因為之前的對話開始時所用的全域指示和技能有了變化。之前的對話已保留。`;
+      case "en-XA":
+        return `[Îţ ɱöṽéð ţö á ñéŵ çöñṽéŕšáţîöñ, ƀéçáûšé ţĥé ĝļöƀáļ îñšţŕûçţîöñš áñð šķîļļš îţš éáŕļîéŕ öñé šţáŕţéð ŵîţĥ çĥáñĝéð. Ţĥé éáŕļîéŕ öñé îš ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It moved to a new conversation, because the global instructions and skills its earlier one started with changed. The earlier one is kept.‬`;
+    }
+    return `It moved to a new conversation, because the global instructions and skills its earlier one started with changed. The earlier one is kept.`;
+  }
   function taskRecordRenewedTools() {
     switch (currentLanguage()) {
       case "ar":
@@ -231459,6 +231695,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮It moved to a new conversation, because the app was updated. The earlier one is kept.‬`;
     }
     return `It moved to a new conversation, because the app was updated. The earlier one is kept.`;
+  }
+  function taskRecordStartAgainRoom() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبدأ من تلقاء نفسها مجددًا: صار لدى اشتراك حيث تعمل متسع لها الآن`;
+      case "de":
+        return `Startet von selbst neu: Ein Abo dort, wo sie läuft, hat jetzt Platz`;
+      case "es":
+        return `Se inicia de nuevo por sí sola: una suscripción donde se ejecuta ya tiene margen`;
+      case "fr":
+        return `Redémarre d’elle-même : un abonnement là où elle s’exécute a maintenant de la marge`;
+      case "ja":
+        return `自動でもう一度開始します：実行先のサブスクリプションに余裕ができました`;
+      case "ko":
+        return `저절로 다시 시작해요: 실행되는 곳의 구독에 이제 여유가 있어요`;
+      case "pl":
+        return `Uruchamia się ponownie sama: subskrypcja tam, gdzie działa, ma teraz zapas`;
+      case "pt-BR":
+        return `Iniciando de novo sozinha: uma assinatura onde ela roda tem folga agora`;
+      case "ru":
+        return `Запускается снова сама: у подписки там, где она работает, теперь есть запас`;
+      case "vi":
+        return `Tự khởi chạy lại: một gói đăng ký nơi nó chạy giờ đã còn hạn mức`;
+      case "zh-Hans":
+        return `自动重新开始：运行处的订阅现在有余量了`;
+      case "zh-Hant":
+        return `自動重新開始：執行處的訂閱方案現在有餘裕了`;
+      case "en-XA":
+        return `[Šţáŕţîñĝ áĝáîñ ƀý îţšéļƒ: á šûƀšçŕîþţîöñ ŵĥéŕé îţ ŕûñš ĥáš ŕööɱ ñöŵ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Starting again by itself: a subscription where it runs has room now‬`;
+    }
+    return `Starting again by itself: a subscription where it runs has room now`;
   }
   function taskStartWaitsTag(input2) {
     const task = input2.task;
@@ -242633,40 +242902,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Try again`;
   }
-  function viewHomeUpdateWaitingFor(input2) {
-    const tasks = input2.tasks;
-    switch (currentLanguage()) {
-      case "ar":
-        return `في انتظار أن تُنهي ${tasks} ما يعمل الآن.`;
-      case "de":
-        return `Warte darauf, dass ${tasks} beendet, was gerade läuft.`;
-      case "es":
-        return `Esperando a que ${tasks} termine lo que está ejecutando.`;
-      case "fr":
-        return `En attente que ${tasks} termine ce qui est en cours.`;
-      case "ja":
-        return `${tasks} が実行中の処理を終えるのを待っています。`;
-      case "ko":
-        return `${tasks}이 실행 중인 일을 마치기를 기다리고 있어요.`;
-      case "pl":
-        return `Oczekiwanie, aż skończy się to, co jest uruchomione: ${tasks}.`;
-      case "pt-BR":
-        return `Esperando ${tasks} terminar o que está rodando.`;
-      case "ru":
-        return `Ожидание, пока завершится текущая работа: ${tasks}.`;
-      case "vi":
-        return `Đang chờ ${tasks} hoàn tất phần đang chạy.`;
-      case "zh-Hans":
-        return `正在等待 ${tasks} 完成正在运行的内容。`;
-      case "zh-Hant":
-        return `正在等待 ${tasks} 完成正在執行的內容。`;
-      case "en-XA":
-        return `[Ŵáîţîñĝ ƒöŕ ${tasks} ţö ƒîñîšĥ ŵĥáţ îš ŕûññîñĝ. ~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Waiting for ‬${tasks}‮ to finish what is running.‬`;
-    }
-    return `Waiting for ${tasks} to finish what is running.`;
-  }
   function viewLineControlOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -248052,6 +248287,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedPersonalized,
     feedProblem,
     feedProblemFirstMateTold,
+    feedProblemNamedFirstMateTold,
+    feedProblemRetriedOnItsOwn,
+    feedProblemRetryStopped,
     feedProblemUnnamed,
     feedProgramParts,
     feedProgramPartsStopped,
@@ -249554,6 +249792,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationFilterSlackThread,
     settingsAutomationFilterTaggedTag,
     settingsAutomationFilterTaggedTasks,
+    settingsAutomationFilterXFrom,
     settingsAutomationFirstMateGets,
     settingsAutomationFri,
     settingsAutomationFriday,
@@ -252361,6 +252600,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskPostureReview,
     taskPostureReviewUnnamed,
     taskPostureWaitingFor,
+    taskQueueWaitCouldNotStartRetries,
     taskQueueWaitEvent,
     taskQueueWaitFilingUnread,
     taskQueueWaitFilingYours,
@@ -252371,12 +252611,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
     taskRecordCrewRefusedNote,
+    taskRecordHoldEnded,
     taskRecordLeftBacklogHeldFirstmate,
     taskRecordLeftBacklogHeldYou,
     taskRecordRenewedBoth,
     taskRecordRenewedInstructions,
+    taskRecordRenewedPersonal,
     taskRecordRenewedTools,
     taskRecordRenewedUpdate,
+    taskRecordStartAgainRoom,
     taskStartWaitsTag,
     taskStartWithFirstmate,
     taskStatusComputerCatchingUp,
@@ -252682,7 +252925,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewHomeUpdateSaving,
     viewHomeUpdateStarting,
     viewHomeUpdateTryAgain,
-    viewHomeUpdateWaitingFor,
     viewLineControlOff,
     viewModelCheckUpdateThere,
     viewOwnListOutOfReach,
@@ -254710,6 +254952,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedPersonalized": ["text"],
     "feedProblem": ["problem"],
     "feedProblemFirstMateTold": [],
+    "feedProblemNamedFirstMateTold": ["problem"],
+    "feedProblemRetriedOnItsOwn": ["problem"],
+    "feedProblemRetryStopped": ["problem"],
     "feedProblemUnnamed": [],
     "feedProgramParts": ["done", "title", "total"],
     "feedProgramPartsStopped": ["done", "stopped", "title", "total"],
@@ -256212,6 +256457,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationFilterSlackThread": [],
     "settingsAutomationFilterTaggedTag": [],
     "settingsAutomationFilterTaggedTasks": [],
+    "settingsAutomationFilterXFrom": [],
     "settingsAutomationFirstMateGets": [],
     "settingsAutomationFri": [],
     "settingsAutomationFriday": [],
@@ -259019,6 +259265,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskPostureReview": ["who"],
     "taskPostureReviewUnnamed": [],
     "taskPostureWaitingFor": ["who"],
+    "taskQueueWaitCouldNotStartRetries": ["reason"],
     "taskQueueWaitEvent": ["event"],
     "taskQueueWaitFilingUnread": [],
     "taskQueueWaitFilingYours": [],
@@ -259029,12 +259276,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskRecordCrashHeldGuidance": [],
     "taskRecordCrashHeldNote": [],
     "taskRecordCrewRefusedNote": ["provider"],
+    "taskRecordHoldEnded": ["tasks"],
     "taskRecordLeftBacklogHeldFirstmate": [],
     "taskRecordLeftBacklogHeldYou": [],
     "taskRecordRenewedBoth": [],
     "taskRecordRenewedInstructions": [],
+    "taskRecordRenewedPersonal": [],
     "taskRecordRenewedTools": [],
     "taskRecordRenewedUpdate": [],
+    "taskRecordStartAgainRoom": [],
     "taskStartWaitsTag": ["task"],
     "taskStartWithFirstmate": ["task"],
     "taskStatusComputerCatchingUp": ["computer", "time"],
@@ -259340,7 +259590,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewHomeUpdateSaving": ["name"],
     "viewHomeUpdateStarting": ["name"],
     "viewHomeUpdateTryAgain": [],
-    "viewHomeUpdateWaitingFor": ["tasks"],
     "viewLineControlOff": [],
     "viewModelCheckUpdateThere": ["mac"],
     "viewOwnListOutOfReach": ["mac"],
@@ -280300,6 +280549,9 @@ ${startersHtml()}`;
     /** Git's own line, with any sign-in in an address and any token taken out (`fetchFailure`). */
     said: string().optional()
   });
+  const statusFailureSchema = object({
+    said: string().optional()
+  });
   const modelSwitchSchema = object({
     at: number(),
     by: _enum(["captain", "firstmate"]),
@@ -280722,6 +280974,8 @@ ${startersHtml()}`;
         cause: folderRefreshCauseSchema,
         /** How the fetch failed, on `fetch-failed` (INF-14571); absent on a repair filed before it. */
         fetch: fetchFailureSchema.optional(),
+        /** How git status failed, on `unreadable` (INF-14995); absent on a repair filed before it. */
+        status: statusFailureSchema.optional(),
         /** The merged task whose refresh was refused, by key, or the task that found the folder. */
         after: string().optional(),
         /** What found the folder so (INF-572); absent on a repair a merge filed before it. */
@@ -282289,7 +282543,13 @@ ${startersHtml()}`;
     since: number()
   });
   const startNoticeSchema = object({
-    reason: string()
+    reason: string(),
+    /**
+     * The start failed for want of room where the task runs, so the app starts
+     * it again by itself once a subscription there has room
+     * (docs/task-graph.md, "A start that found no room").
+     */
+    retries: literal(true).optional()
   });
   const taskMoveAllowanceSchema = discriminatedUnion("ok", [
     object({ ok: literal(true) }),

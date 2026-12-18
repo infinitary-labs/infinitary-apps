@@ -667,18 +667,15 @@ export class BesideWindow {
       // Changed at the first mate, which keeps it; the copy follows its answer at once,
       // so a held size key steps from the size just set.
       case "inf:settings:appearance:set": {
-        // A first mate from before the Notch reads the look strictly and would refuse the whole
-        // save over its choice, so it is left out of what is sent and kept in this window's copy.
+        // A first mate from before the Notch reads the look strictly and has no such choice to
+        // keep: after its welcome, the choice is left out of the save and out of this window's
+        // copy, so the other Appearance choices still save and nothing here outlives it.
+        await this.answering;
         const [chosen] = parseInvokeRequest("inf:settings:appearance:set", rawArgs);
-        const sendsNotch = listsChange(this.window.homeChanges(), WAITING_INDICATOR);
-        const { waitingIndicator, ...rest } = chosen;
-        const appearance = await this.ask(
-          "inf:settings:appearance:set",
-          sendsNotch ? rawArgs : [rest],
-        );
-        return this.look.followAppearance(
-          sendsNotch || !waitingIndicator ? appearance : { ...appearance, waitingIndicator },
-        ) as InvokeResponse<C>;
+        const { waitingIndicator: _notch, ...rest } = chosen;
+        const lists = listsChange(this.window.homeChanges(), WAITING_INDICATOR);
+        const appearance = await this.ask("inf:settings:appearance:set", lists ? rawArgs : [rest]);
+        return this.look.followAppearance(appearance) as InvokeResponse<C>;
       }
       case "inf:settings:layout:set": {
         const layout = await this.ask("inf:settings:layout:set", rawArgs);

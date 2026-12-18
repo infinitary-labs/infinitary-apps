@@ -157,7 +157,7 @@ describe("the window beside a command's first mate", () => {
   });
 
   // PR #1911's Careful review: a first mate from before the Notch reads the look strictly, so
-  // the choice stays in this window's copy and the rest of the save still reaches it.
+  // the choice is not sent or kept, and the rest of the save still reaches it.
   it("saves the other Appearance choices to a first mate from before the Notch", async () => {
     const notch = { enabled: true, width: 120 };
     const older = commandRun();
@@ -179,7 +179,7 @@ describe("the window beside a command's first mate", () => {
       [{ ...older.there.look.appearance, theme: "dark" }],
     ]);
     expect(older.there.look.appearance.theme).toBe("dark");
-    expect(at.shell.preferences.get().appearance.waitingIndicator).toEqual(notch);
+    expect(at.shell.preferences.get().appearance.waitingIndicator).toBeUndefined();
 
     const newer = commandRun();
     await newer.open().settled();

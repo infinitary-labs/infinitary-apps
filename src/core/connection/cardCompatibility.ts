@@ -376,7 +376,9 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
       ...value,
       signIns: value.signIns.map((row) => without(row, ["commitIdentity", "identityRevision"])),
     };
-  if (channel === "inf:settings:appearance:get") return appearanceFor(value, unread);
+  // A save's reply is the saved look, which an older view's strict preload reads as it does a read.
+  if (channel === "inf:settings:appearance:get" || channel === "inf:settings:appearance:set")
+    return appearanceFor(value, unread);
   if (
     unread.includes(CREW_GROUPING_NONE_UNREAD) &&
     (channel === "inf:settings:crew-grouping:get" || channel === "inf:settings:crew-grouping:set")

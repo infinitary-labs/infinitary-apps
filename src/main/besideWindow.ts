@@ -1,4 +1,5 @@
 import type { BrowserViewer } from "@core/browser/browserViews";
+import { WAITING_INDICATOR } from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import { type HomeLinkConnection, HomeOutOfReachError } from "@core/devices/homeLink";
 import type { JoinedHome } from "@core/devices/joinedHome";
@@ -666,8 +667,18 @@ export class BesideWindow {
       // Changed at the first mate, which keeps it; the copy follows its answer at once,
       // so a held size key steps from the size just set.
       case "inf:settings:appearance:set": {
-        const appearance = await this.ask("inf:settings:appearance:set", rawArgs);
-        return this.look.followAppearance(appearance) as InvokeResponse<C>;
+        // A first mate from before the Notch reads the look strictly and would refuse the whole
+        // save over its choice, so it is left out of what is sent and kept in this window's copy.
+        const [chosen] = parseInvokeRequest("inf:settings:appearance:set", rawArgs);
+        const sendsNotch = listsChange(this.window.homeChanges(), WAITING_INDICATOR);
+        const { waitingIndicator, ...rest } = chosen;
+        const appearance = await this.ask(
+          "inf:settings:appearance:set",
+          sendsNotch ? rawArgs : [rest],
+        );
+        return this.look.followAppearance(
+          sendsNotch || !waitingIndicator ? appearance : { ...appearance, waitingIndicator },
+        ) as InvokeResponse<C>;
       }
       case "inf:settings:layout:set": {
         const layout = await this.ask("inf:settings:layout:set", rawArgs);

@@ -3936,6 +3936,7 @@
     <string name="panelChangeUpdateCheck">التحقق من التحديثات</string>
     <string name="panelChangeUsageUnit">طريقة احتساب الاستخدام</string>
     <string name="panelChangeVoiceModel">نموذج الصوت</string>
+    <string name="panelChangeWaitingIndicator">Notch</string>
     <string name="panelChangeWindowSize">حجم النص</string>
     <string name="panelChangeWindowWash">تلوين النافذة</string>
     <string name="panelCollapse">طي %1$s</string>
@@ -6092,6 +6093,10 @@
     <string name="settingsAppearanceCrewLabelsShort">عنوان قصير</string>
     <string name="settingsAppearanceCrewNotGrouped">رسوم الطاقم المتحركة بلا تجميع</string>
     <string name="settingsAppearanceHeading">المظهر</string>
+    <string name="settingsAppearanceIndicator">Notch</string>
+    <string name="settingsAppearanceIndicatorDescription">اعرض عدد القرارات والملاحظات أعلى كل شاشة عندما يكون تطبيق آخر في المقدمة.</string>
+    <string name="settingsAppearanceIndicatorOlder">غير متاح: نائب القبطان العامل هنا أقدم ولا يستطيع حفظ اختيار Notch. حدّثه لتفعيله.</string>
+    <string name="settingsAppearanceIndicatorWidth">عرض Notch</string>
     <string name="settingsAppearanceKeepMaximized">إبقاء البطاقات مكبّرة</string>
     <string name="settingsAppearanceKeepMaximizedDescription">بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.</string>
     <string name="settingsAppearanceOwnLook">مضبوط على %2$s فقط. يحتفظ %1$s بإعداده الخاص.</string>
@@ -9504,6 +9509,8 @@
     <string name="terminalStepNotRun">كتبت شيئًا قبل Return، لذا لم يعمل شيء.</string>
     <string name="terminalStepPress">اضغط Return لتشغيله، أو أغلق هذه النافذة للإلغاء.</string>
     <string name="terminalStepVersion">على الإصدار %1$s، دون أي تعديلات غير محفوظة.</string>
+    <string name="trayOldestDecision">أقدم قرار</string>
+    <string name="trayOldestNote">أقدم ملاحظة</string>
     <string name="trayOpen">فتح Infinitary</string>
     <string name="trayQuit">إنهاء Infinitary</string>
     <string name="uiButtonPending">جارٍ العمل...</string>

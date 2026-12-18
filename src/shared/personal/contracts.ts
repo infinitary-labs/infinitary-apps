@@ -1249,6 +1249,7 @@ export type PanelChangeSetting =
   | "usage-unit"
   | "voice-model"
   | "window-size"
+  | "waiting-indicator"
   | "window-wash";
 
 /**

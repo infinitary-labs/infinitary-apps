@@ -75,6 +75,7 @@
   "panelChangeUpdateCheck": "アップデートを確認",
   "panelChangeUsageUnit": "使用量の単位",
   "panelChangeVoiceModel": "音声モデル",
+  "panelChangeWaitingIndicator": "Notch",
   "panelChangeWindowSize": "文字サイズ",
   "panelChangeWindowWash": "ウインドウの色合い",
   "panelCollapse": "{title} を折りたたむ",

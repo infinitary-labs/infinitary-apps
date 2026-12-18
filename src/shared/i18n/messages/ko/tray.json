@@ -1,4 +1,6 @@
 {
+  "trayOldestDecision": "가장 오래된 결정",
+  "trayOldestNote": "가장 오래된 알림",
   "trayOpen": "Infinitary 열기",
   "trayQuit": "Infinitary 종료"
 }

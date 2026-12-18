@@ -3112,6 +3112,7 @@ public enum PhoneMessages {
     public static func `panelChangeUpdateCheck`() -> String { PhoneWords.format("panelChangeUpdateCheck", []) }
     public static func `panelChangeUsageUnit`() -> String { PhoneWords.format("panelChangeUsageUnit", []) }
     public static func `panelChangeVoiceModel`() -> String { PhoneWords.format("panelChangeVoiceModel", []) }
+    public static func `panelChangeWaitingIndicator`() -> String { PhoneWords.format("panelChangeWaitingIndicator", []) }
     public static func `panelChangeWindowSize`() -> String { PhoneWords.format("panelChangeWindowSize", []) }
     public static func `panelChangeWindowWash`() -> String { PhoneWords.format("panelChangeWindowWash", []) }
     public static func `panelCollapse`(`title`: String) -> String { PhoneWords.format("panelCollapse", [`title`]) }
@@ -4722,6 +4723,10 @@ public enum PhoneMessages {
     public static func `settingsAppearanceCrewLabelsShort`() -> String { PhoneWords.format("settingsAppearanceCrewLabelsShort", []) }
     public static func `settingsAppearanceCrewNotGrouped`() -> String { PhoneWords.format("settingsAppearanceCrewNotGrouped", []) }
     public static func `settingsAppearanceHeading`() -> String { PhoneWords.format("settingsAppearanceHeading", []) }
+    public static func `settingsAppearanceIndicator`() -> String { PhoneWords.format("settingsAppearanceIndicator", []) }
+    public static func `settingsAppearanceIndicatorDescription`() -> String { PhoneWords.format("settingsAppearanceIndicatorDescription", []) }
+    public static func `settingsAppearanceIndicatorOlder`() -> String { PhoneWords.format("settingsAppearanceIndicatorOlder", []) }
+    public static func `settingsAppearanceIndicatorWidth`() -> String { PhoneWords.format("settingsAppearanceIndicatorWidth", []) }
     public static func `settingsAppearanceKeepMaximized`() -> String { PhoneWords.format("settingsAppearanceKeepMaximized", []) }
     public static func `settingsAppearanceKeepMaximizedDescription`() -> String { PhoneWords.format("settingsAppearanceKeepMaximizedDescription", []) }
     public static func `settingsAppearanceOwnLook`(`computer`: String, `place`: String) -> String { PhoneWords.format("settingsAppearanceOwnLook", [`computer`, `place`]) }
@@ -7686,6 +7691,8 @@ public enum PhoneMessages {
     public static func `terminalStepNotRun`() -> String { PhoneWords.format("terminalStepNotRun", []) }
     public static func `terminalStepPress`() -> String { PhoneWords.format("terminalStepPress", []) }
     public static func `terminalStepVersion`(`version`: String) -> String { PhoneWords.format("terminalStepVersion", [`version`]) }
+    public static func `trayOldestDecision`() -> String { PhoneWords.format("trayOldestDecision", []) }
+    public static func `trayOldestNote`() -> String { PhoneWords.format("trayOldestNote", []) }
     public static func `trayOpen`() -> String { PhoneWords.format("trayOpen", []) }
     public static func `trayQuit`() -> String { PhoneWords.format("trayQuit", []) }
     public static func `uiButtonPending`() -> String { PhoneWords.format("uiButtonPending", []) }
@@ -11135,6 +11142,7 @@ extension PhoneWords {
         "panelChangeUpdateCheck": [],
         "panelChangeUsageUnit": [],
         "panelChangeVoiceModel": [],
+        "panelChangeWaitingIndicator": [],
         "panelChangeWindowSize": [],
         "panelChangeWindowWash": [],
         "panelCollapse": ["title"],
@@ -12745,6 +12753,10 @@ extension PhoneWords {
         "settingsAppearanceCrewLabelsShort": [],
         "settingsAppearanceCrewNotGrouped": [],
         "settingsAppearanceHeading": [],
+        "settingsAppearanceIndicator": [],
+        "settingsAppearanceIndicatorDescription": [],
+        "settingsAppearanceIndicatorOlder": [],
+        "settingsAppearanceIndicatorWidth": [],
         "settingsAppearanceKeepMaximized": [],
         "settingsAppearanceKeepMaximizedDescription": [],
         "settingsAppearanceOwnLook": ["computer", "place"],
@@ -15709,6 +15721,8 @@ extension PhoneWords {
         "terminalStepNotRun": [],
         "terminalStepPress": [],
         "terminalStepVersion": ["version"],
+        "trayOldestDecision": [],
+        "trayOldestNote": [],
         "trayOpen": [],
         "trayQuit": [],
         "uiButtonPending": [],

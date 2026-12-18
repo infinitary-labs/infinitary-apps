@@ -102,6 +102,9 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
   It shows once you have two projects or more or a second computer that runs work, and command search and your first mate can change it too.
 - **Window wash**, on a Mac, sets how much of the theme color covers the blurred background.
   40% is the default, which keeps words readable over a bright desktop.
+- On a Mac, **Notch** shows separate counts for decisions and notes at the top of each display while another app is in front.
+  Set **Notch width** from 90% to 160%.
+  When you turn it on or change the width, the counts appear briefly, even if both are zero.
 - **Theme** is **Dark**, **Light**, or one of thirteen themes under their makers' names, such as **Dracula**, **Catppuccin Mocha** or **Rosé Pine Dawn**.
   A pick recolors the window, its cards and its panels at once, and the arrow keys move between the choices.
   To make a theme of your own, describe it to your first mate, such as "an old green terminal": it saves the theme under **Yours** and puts it on at once, and Infinitary keeps every color easy to read.

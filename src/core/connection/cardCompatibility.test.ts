@@ -942,3 +942,14 @@ describe("what a card file's bytes said it is", () => {
     expect(withoutFileKinds(thread)).toBe(thread);
   });
 });
+
+// PR #1911's Careful review: an older window's strict preload reads a save's reply as it reads the look.
+describe("the saved look an older view is answered", () => {
+  it("leaves out the Notch choice, as a read does", async () => {
+    const { lookFor } = await import("./cardCompatibility");
+    const saved = { theme: "dark", waitingIndicator: { enabled: true, width: 120 } };
+    expect(lookFor("inf:settings:appearance:set", saved, ["waitingIndicator"])).toEqual({
+      theme: "dark",
+    });
+  });
+});

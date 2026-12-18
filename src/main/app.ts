@@ -104,6 +104,7 @@ import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
 import { WorkLocalYes } from "./localYesWork";
 import { openMainWindow } from "./mainWindow";
+import { startNotchOverlay } from "./notchOverlay";
 import { removeOldCompileCache } from "./oldCompileCache";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { choosePresenceReading, presenceWatch } from "./presence";
@@ -1053,6 +1054,8 @@ export async function startApp(
         const now = programIdentity(programPath);
         return programAtStart !== null && now !== null && now !== programAtStart;
       };
+      let waiting: ReturnType<typeof startNotchOverlay> | undefined;
+      const seedWaiting = () => void waiting?.seed(() => shell.dispatch("inf:cards:list", []));
       // Loaded by the core's start alone, so a window that starts no core never evaluates it.
       let coreCode: typeof import("./coreCode") | undefined;
       const shell: Shell = new Shell({
@@ -1218,6 +1221,7 @@ export async function startApp(
         ...(windowless ? {} : { localDoor: (core: Core) => core.paths.localDoorDir }),
         broadcast: (channel, payload) => {
           broadcast(channel, payload as never);
+          if (channel === "inf:cards") waiting?.observe(payload);
           if (channel === "inf:release-notes") followReleaseNotes(payload as ReleaseNotesView);
         },
         notifications: host.notifications,
@@ -1230,7 +1234,10 @@ export async function startApp(
         appVersion:
           (!app.isPackaged && settingFrom(process.env, "UPDATE_CURRENT_VERSION")?.trim()) ||
           app.getVersion(),
-        restartWindows: startWindowsOver,
+        restartWindows: () => {
+          startWindowsOver();
+          seedWaiting();
+        },
         relaunch: (how) => {
           // Start it here is asked for one start: no later one carries it on.
           const args = process.argv
@@ -1486,6 +1493,14 @@ export async function startApp(
       });
       followReleaseNotes = opened.followReleaseNotes;
       reopen = opened.reopen;
+      // A hidden journey never puts anything over the desktop unless it asks to see the notch.
+      if (
+        hostPlatform() === "darwin" &&
+        (!hideWindow || settingFrom(process.env, "NOTCH_OVERLAY") === "1")
+      ) {
+        waiting = startNotchOverlay(reopen, shell.preferences);
+        seedWaiting();
+      }
       if (desktop.closeToIcon && !quitsWithWindow) showTrayIcon(reopen);
 
       deferCoreDisposal(app, () => shell.dispose());

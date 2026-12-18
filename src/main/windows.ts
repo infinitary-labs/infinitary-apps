@@ -2,8 +2,15 @@ import { BrowserWindow, type WebContents } from "electron";
 import { isTaskBrowserWindow } from "./host/taskBrowser";
 import { isMediaProbeWindow } from "./mediaProbe";
 
+const notches = new WeakSet<BrowserWindow>();
+
+/** Indicator panels have no preload and hear only aggregate counts, never window pushes or reloads. */
+export function markNotchWindow(win: BrowserWindow): void {
+  notches.add(win);
+}
+
 /**
- * The app's own windows: every window but a task browser's hidden pages
+ * The app's own windows: every window but the indicators, a task browser's hidden pages
  * (./host/taskBrowser.ts) and the media probe's (./mediaProbe.ts). An app
  * push, a reload, a focus, a notification's click or the dock's activate
  * reaches these and never a task's page, whose content is a project's, not
@@ -11,7 +18,7 @@ import { isMediaProbeWindow } from "./mediaProbe";
  */
 export function appWindows(): BrowserWindow[] {
   return BrowserWindow.getAllWindows().filter(
-    (win) => !isTaskBrowserWindow(win) && !isMediaProbeWindow(win),
+    (win) => !notches.has(win) && !isTaskBrowserWindow(win) && !isMediaProbeWindow(win),
   );
 }
 

@@ -1,4 +1,6 @@
 {
+  "trayOldestDecision": "Décision la plus ancienne",
+  "trayOldestNote": "Note la plus ancienne",
   "trayOpen": "Ouvrir Infinitary",
   "trayQuit": "Quitter Infinitary"
 }

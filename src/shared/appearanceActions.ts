@@ -9,8 +9,10 @@ import {
   crewGroupingSchema,
   crewLabelsOf,
   crewLabelsSchema,
+  DEFAULT_WAITING_INDICATOR,
   defaultCardSizeSchema,
   uiSizeSchema,
+  waitingIndicatorSchema,
   washStrengthSchema,
 } from "./preferences";
 import {
@@ -38,6 +40,20 @@ const CREW_LABEL_DONE: Record<CrewLabels, string> = {
  * (primitives/app-actions.md).
  */
 export const appearanceLines = {
+  "waiting-indicator": {
+    fields: ["waitingIndicator"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: waitingIndicatorSchema,
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Notch (Mac only): show waiting decisions and notes at the top of each display, off by default. Width is a percentage, 90 to 160 in steps of 5, normally 100. Keep the other choice unchanged unless asked.",
+    toRequest: (v, current) => [{ ...(current as Appearance), waitingIndicator: v }],
+    readValue: (current) => (current as Appearance).waitingIndicator ?? DEFAULT_WAITING_INDICATOR,
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) => `Notch ${v.enabled ? "on" : "off"}, ${v.width}%`,
+  },
   "window-wash": {
     fields: ["washStrength"],
     area: "appearance",

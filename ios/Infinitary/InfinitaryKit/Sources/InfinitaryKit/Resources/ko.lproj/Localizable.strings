@@ -2989,6 +2989,7 @@
 "panelChangeUpdateCheck" = "업데이트 확인";
 "panelChangeUsageUnit" = "사용량 단위";
 "panelChangeVoiceModel" = "음성 모델";
+"panelChangeWaitingIndicator" = "Notch";
 "panelChangeWindowSize" = "글자 크기";
 "panelChangeWindowWash" = "창 색조";
 "panelCollapse" = "%1$@ 접기";
@@ -4521,6 +4522,10 @@
 "settingsAppearanceCrewLabelsShort" = "짧은 제목";
 "settingsAppearanceCrewNotGrouped" = "선원 애니메이션을 묶지 않았어요";
 "settingsAppearanceHeading" = "모양";
+"settingsAppearanceIndicator" = "Notch";
+"settingsAppearanceIndicatorDescription" = "다른 앱이 앞에 있을 때 각 화면 상단에 결정과 알림 개수를 표시합니다.";
+"settingsAppearanceIndicatorOlder" = "사용할 수 없음: 여기서 실행 중인 일등항해사가 이전 버전이라 Notch 선택을 저장할 수 없습니다. 업데이트하면 켤 수 있습니다.";
+"settingsAppearanceIndicatorWidth" = "Notch 너비";
 "settingsAppearanceKeepMaximized" = "카드 최대화 유지";
 "settingsAppearanceKeepMaximizedDescription" = "카드를 최대화하면, 카드 하나를 원래 크기로 되돌릴 때까지 모든 카드가 최대화된 채로 있어요.";
 "settingsAppearanceOwnLook" = "%2$@에만 적용돼요. %1$@의 설정은 그대로예요.";
@@ -7423,6 +7428,8 @@
 "terminalStepNotRun" = "Return 키 전에 무언가를 입력해서 아무것도 실행되지 않았어요.";
 "terminalStepPress" = "실행하려면 Return 키를 누르고, 취소하려면 이 창을 닫으세요.";
 "terminalStepVersion" = "버전 %1$@, 커밋하지 않은 변경이 없어요.";
+"trayOldestDecision" = "가장 오래된 결정";
+"trayOldestNote" = "가장 오래된 알림";
 "trayOpen" = "Infinitary 열기";
 "trayQuit" = "Infinitary 종료";
 "uiButtonPending" = "처리 중...";

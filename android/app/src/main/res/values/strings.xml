@@ -3464,6 +3464,7 @@
     <string name="panelChangeUpdateCheck">Check for updates</string>
     <string name="panelChangeUsageUnit">How usage is counted</string>
     <string name="panelChangeVoiceModel">Voice model</string>
+    <string name="panelChangeWaitingIndicator">Notch</string>
     <string name="panelChangeWindowSize">Text size</string>
     <string name="panelChangeWindowWash">Window wash</string>
     <string name="panelCollapse">Collapse %1$s</string>
@@ -5308,6 +5309,10 @@
     <string name="settingsAppearanceCrewLabelsShort">Short title</string>
     <string name="settingsAppearanceCrewNotGrouped">Crew animation not grouped</string>
     <string name="settingsAppearanceHeading">Appearance</string>
+    <string name="settingsAppearanceIndicator">Notch</string>
+    <string name="settingsAppearanceIndicatorDescription">Show decision and note counts at the top of each display when another app is in front.</string>
+    <string name="settingsAppearanceIndicatorOlder">Not available: the first mate running here is older and cannot keep the Notch choice. Update it to turn this on.</string>
+    <string name="settingsAppearanceIndicatorWidth">Notch width</string>
     <string name="settingsAppearanceKeepMaximized">Keep cards maximized</string>
     <string name="settingsAppearanceKeepMaximizedDescription">After you maximize a card, every card stays maximized until you restore one.</string>
     <string name="settingsAppearanceOwnLook">Set on %2$s only. %1$s keeps its own.</string>
@@ -8464,6 +8469,8 @@
     <string name="terminalStepNotRun">You typed something before Return, so nothing ran.</string>
     <string name="terminalStepPress">Press Return to run it, or close this window to cancel.</string>
     <string name="terminalStepVersion">At version %1$s, with nothing uncommitted.</string>
+    <string name="trayOldestDecision">Oldest decision</string>
+    <string name="trayOldestNote">Oldest note</string>
     <string name="trayOpen">Open Infinitary</string>
     <string name="trayQuit">Quit Infinitary</string>
     <string name="uiButtonPending">Working...</string>

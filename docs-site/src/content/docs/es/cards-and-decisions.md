@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "bf6b3aee1900440d"
+    "a08562d6485fa2b5"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -103,7 +103,7 @@ Para ver una sola vista a la vez, desactiva **Mostrar las vistas lado a lado en 
 <img class="picture-dark" src="/pictures/window-dark.webp" alt="Una tarjeta de decisión en el centro de la ventana, encima del cuadro de mensaje: una pregunta con dos opciones, el campo de respuesta y los botones Decline, Save and defer y Approve and build." width="1280" height="720" />
 <img class="picture-light" src="/pictures/window-light.webp" alt="Una tarjeta de decisión en el centro de la ventana, encima del cuadro de mensaje: una pregunta con dos opciones, el campo de respuesta y los botones Decline, Save and defer y Approve and build." width="1280" height="720" />
 
-Una tarjeta es de uno de dos tipos, marcado en su parte superior:
+Las tarjetas de tu primer oficial y tu tripulación llevan una de estas dos etiquetas:
 
 - Una **Nota** te dice algo y no pregunta nada.
   Su único botón es **Entendido**, o **Hecho** cuando leerla cierra la tarea que responde.
@@ -111,6 +111,13 @@ Una tarjeta es de uno de dos tipos, marcado en su parte superior:
   Ofrece dos o tres opciones, y la que recomienda su autor es el botón principal.
 
 La mayoría de las decisiones también tienen un discreto botón **Rechazar**, para terminar la tarjeta sin elegir ninguna de sus opciones; escribe en el campo de abajo si quieres explicar por qué.
+
+En **Configuración → Apariencia**, activa **Notch** y ajusta el **Ancho de Notch**.
+Cuando otra aplicación está en primer plano, el MacBook muestra las decisiones pendientes a la izquierda de la muesca de la cámara y las notas a la derecha.
+Un punto ámbar indica que hay tarjetas de **Atención** de Infinitary, que no cuentan como decisiones.
+Pasa el puntero por cualquiera de los dos lados para ver cuántas hay o cuánto tiempo lleva esperando la decisión o la nota más antigua.
+Haz clic para abrir Infinitary.
+En cada pantalla sin muesca, las cifras flotan en el centro de la parte superior, incluso si cierras la tapa del MacBook.
 
 ## Responder una decisión {#answering-a-decision}
 

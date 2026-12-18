@@ -190,6 +190,13 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     title: m.settingsAppearanceSize,
     words: m.settingsPlaceWordsSize,
   },
+  {
+    section: "appearance",
+    item: "waiting-indicator",
+    title: m.settingsAppearanceIndicator,
+    words: m.settingsAppearanceIndicatorWidth,
+    drawnOn: "material",
+  },
   { section: "appearance", item: "default-card-size", title: m.settingsAppearanceCardSize },
   {
     section: "appearance",

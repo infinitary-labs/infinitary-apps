@@ -3346,6 +3346,7 @@
     <string name="panelChangeUpdateCheck">업데이트 확인</string>
     <string name="panelChangeUsageUnit">사용량 단위</string>
     <string name="panelChangeVoiceModel">음성 모델</string>
+    <string name="panelChangeWaitingIndicator">Notch</string>
     <string name="panelChangeWindowSize">글자 크기</string>
     <string name="panelChangeWindowWash">창 색조</string>
     <string name="panelCollapse">%1$s 접기</string>
@@ -5112,6 +5113,10 @@
     <string name="settingsAppearanceCrewLabelsShort">짧은 제목</string>
     <string name="settingsAppearanceCrewNotGrouped">선원 애니메이션을 묶지 않았어요</string>
     <string name="settingsAppearanceHeading">모양</string>
+    <string name="settingsAppearanceIndicator">Notch</string>
+    <string name="settingsAppearanceIndicatorDescription">다른 앱이 앞에 있을 때 각 화면 상단에 결정과 알림 개수를 표시합니다.</string>
+    <string name="settingsAppearanceIndicatorOlder">사용할 수 없음: 여기서 실행 중인 일등항해사가 이전 버전이라 Notch 선택을 저장할 수 없습니다. 업데이트하면 켤 수 있습니다.</string>
+    <string name="settingsAppearanceIndicatorWidth">Notch 너비</string>
     <string name="settingsAppearanceKeepMaximized">카드 최대화 유지</string>
     <string name="settingsAppearanceKeepMaximizedDescription">카드를 최대화하면, 카드 하나를 원래 크기로 되돌릴 때까지 모든 카드가 최대화된 채로 있어요.</string>
     <string name="settingsAppearanceOwnLook">%2$s에만 적용돼요. %1$s의 설정은 그대로예요.</string>
@@ -8204,6 +8209,8 @@
     <string name="terminalStepNotRun">Return 키 전에 무언가를 입력해서 아무것도 실행되지 않았어요.</string>
     <string name="terminalStepPress">실행하려면 Return 키를 누르고, 취소하려면 이 창을 닫으세요.</string>
     <string name="terminalStepVersion">버전 %1$s, 커밋하지 않은 변경이 없어요.</string>
+    <string name="trayOldestDecision">가장 오래된 결정</string>
+    <string name="trayOldestNote">가장 오래된 알림</string>
     <string name="trayOpen">Infinitary 열기</string>
     <string name="trayQuit">Infinitary 종료</string>
     <string name="uiButtonPending">처리 중...</string>

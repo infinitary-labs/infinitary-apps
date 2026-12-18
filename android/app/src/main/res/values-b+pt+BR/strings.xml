@@ -3582,6 +3582,7 @@
     <string name="panelChangeUpdateCheck">Verificar atualizações</string>
     <string name="panelChangeUsageUnit">Como o uso é contado</string>
     <string name="panelChangeVoiceModel">Modelo de voz</string>
+    <string name="panelChangeWaitingIndicator">Notch</string>
     <string name="panelChangeWindowSize">Tamanho do texto</string>
     <string name="panelChangeWindowWash">Véu da janela</string>
     <string name="panelCollapse">Recolher %1$s</string>
@@ -5504,6 +5505,10 @@
     <string name="settingsAppearanceCrewLabelsShort">Título curto</string>
     <string name="settingsAppearanceCrewNotGrouped">Animação da tripulação sem agrupar</string>
     <string name="settingsAppearanceHeading">Aparência</string>
+    <string name="settingsAppearanceIndicator">Notch</string>
+    <string name="settingsAppearanceIndicatorDescription">Mostra o número de decisões e notas no alto de cada tela quando outro app está em primeiro plano.</string>
+    <string name="settingsAppearanceIndicatorOlder">Indisponível: o imediato que roda aqui é mais antigo e não consegue guardar a escolha de Notch. Atualize-o para ativar.</string>
+    <string name="settingsAppearanceIndicatorWidth">Largura de Notch</string>
     <string name="settingsAppearanceKeepMaximized">Manter os cartões maximizados</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Depois que você maximiza um cartão, todos ficam maximizados até você restaurar um.</string>
     <string name="settingsAppearanceOwnLook">Definido só em %2$s. %1$s mantém o próprio.</string>
@@ -8724,6 +8729,8 @@
     <string name="terminalStepNotRun">Você digitou algo antes de Return, então nada foi executado.</string>
     <string name="terminalStepPress">Pressione Return para executar, ou feche esta janela para cancelar.</string>
     <string name="terminalStepVersion">Na versão %1$s, sem nada por confirmar.</string>
+    <string name="trayOldestDecision">Decisão mais antiga</string>
+    <string name="trayOldestNote">Nota mais antiga</string>
     <string name="trayOpen">Abrir o Infinitary</string>
     <string name="trayQuit">Encerrar o Infinitary</string>
     <string name="uiButtonPending">Trabalhando...</string>

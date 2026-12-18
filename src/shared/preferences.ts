@@ -37,6 +37,20 @@ export type Theme = z.infer<typeof themeSchema>;
 /** Window wash is the actual opacity percentage of the theme tint (0–100). */
 export const washStrengthSchema = z.number().int().min(0).max(100);
 
+// Keep enough room at the narrowest setting for two digits, the icon and an Attention dot.
+export const INDICATOR_WIDTH = { min: 90, max: 160, step: 5 } as const;
+export const waitingIndicatorSchema = z.strictObject({
+  enabled: z.boolean(),
+  width: z
+    .number()
+    .int()
+    .min(INDICATOR_WIDTH.min)
+    .max(INDICATOR_WIDTH.max)
+    .multipleOf(INDICATOR_WIDTH.step),
+});
+export type WaitingIndicator = z.infer<typeof waitingIndicatorSchema>;
+export const DEFAULT_WAITING_INDICATOR: WaitingIndicator = { enabled: false, width: 100 };
+
 /**
  * Size's choices, smallest first: the picker, the size keys, the View menu,
  * command search and the first mate all step through this one list. A size
@@ -192,6 +206,8 @@ export const appearanceSchema = z.strictObject({
    */
   size: uiSizeSchema.optional(),
   washStrength: washStrengthSchema.optional(),
+  /** Opt in on this Mac. The width scales the counts, never the gap for the camera. */
+  waitingIndicator: waitingIndicatorSchema.optional(),
   /**
    * Whether crew labels show at all; missing means on, as on a fresh install.
    * False is the Crew labels choice Off (`crewLabelsOf`), and every other

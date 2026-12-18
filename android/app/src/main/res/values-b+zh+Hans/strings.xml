@@ -3346,6 +3346,7 @@
     <string name="panelChangeUpdateCheck">检查更新</string>
     <string name="panelChangeUsageUnit">用量的计量方式</string>
     <string name="panelChangeVoiceModel">语音模型</string>
+    <string name="panelChangeWaitingIndicator">Notch</string>
     <string name="panelChangeWindowSize">文字大小</string>
     <string name="panelChangeWindowWash">窗口底色</string>
     <string name="panelCollapse">收起 %1$s</string>
@@ -5112,6 +5113,10 @@
     <string name="settingsAppearanceCrewLabelsShort">简短标题</string>
     <string name="settingsAppearanceCrewNotGrouped">船员动画未分组</string>
     <string name="settingsAppearanceHeading">外观</string>
+    <string name="settingsAppearanceIndicator">Notch</string>
+    <string name="settingsAppearanceIndicatorDescription">当其他 App 位于前台时，在每个屏幕顶部显示决定和便笺的数量。</string>
+    <string name="settingsAppearanceIndicatorOlder">不可用：此处运行的大副版本较旧，无法保存 Notch 的选择。更新后即可开启。</string>
+    <string name="settingsAppearanceIndicatorWidth">Notch 宽度</string>
     <string name="settingsAppearanceKeepMaximized">保持卡片最大化</string>
     <string name="settingsAppearanceKeepMaximizedDescription">最大化一张卡片后，所有卡片都会保持最大化，直到你还原其中一张。</string>
     <string name="settingsAppearanceOwnLook">仅在 %2$s 上设置。%1$s 保留自己的设置。</string>
@@ -8204,6 +8209,8 @@
     <string name="terminalStepNotRun">你在按 Return 键之前输入了内容，所以什么都没有运行。</string>
     <string name="terminalStepPress">按 Return 键运行，或关闭此窗口以取消。</string>
     <string name="terminalStepVersion">位于版本 %1$s，没有未提交的改动。</string>
+    <string name="trayOldestDecision">最早的决定</string>
+    <string name="trayOldestNote">最早的便笺</string>
     <string name="trayOpen">打开 Infinitary</string>
     <string name="trayQuit">退出 Infinitary</string>
     <string name="uiButtonPending">处理中...</string>

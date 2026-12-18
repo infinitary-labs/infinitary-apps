@@ -2989,6 +2989,7 @@
 "panelChangeUpdateCheck" = "Kiểm tra bản cập nhật";
 "panelChangeUsageUnit" = "Cách tính mức sử dụng";
 "panelChangeVoiceModel" = "Mô hình giọng nói";
+"panelChangeWaitingIndicator" = "Notch";
 "panelChangeWindowSize" = "Cỡ chữ";
 "panelChangeWindowWash" = "Lớp phủ cửa sổ";
 "panelCollapse" = "Thu gọn %1$@";
@@ -4521,6 +4522,10 @@
 "settingsAppearanceCrewLabelsShort" = "Tiêu đề ngắn";
 "settingsAppearanceCrewNotGrouped" = "Hình động thủy thủ đoàn không nhóm";
 "settingsAppearanceHeading" = "Giao diện";
+"settingsAppearanceIndicator" = "Notch";
+"settingsAppearanceIndicatorDescription" = "Hiển thị số quyết định và ghi chú ở đầu mỗi màn hình khi một ứng dụng khác ở phía trước.";
+"settingsAppearanceIndicatorOlder" = "Không khả dụng: thuyền phó chạy ở đây là bản cũ và không lưu được lựa chọn Notch. Hãy cập nhật để bật.";
+"settingsAppearanceIndicatorWidth" = "Độ rộng Notch";
 "settingsAppearanceKeepMaximized" = "Giữ thẻ ở trạng thái phóng to";
 "settingsAppearanceKeepMaximizedDescription" = "Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.";
 "settingsAppearanceOwnLook" = "Chỉ đặt trên %2$@. %1$@ giữ cài đặt riêng.";
@@ -7421,6 +7426,8 @@
 "terminalStepNotRun" = "Bạn đã gõ gì đó trước khi nhấn Return, nên không có gì chạy.";
 "terminalStepPress" = "Nhấn Return để chạy, hoặc đóng cửa sổ này để hủy.";
 "terminalStepVersion" = "Ở phiên bản %1$@, không có thay đổi chưa commit.";
+"trayOldestDecision" = "Quyết định cũ nhất";
+"trayOldestNote" = "Ghi chú cũ nhất";
 "trayOpen" = "Mở Infinitary";
 "trayQuit" = "Thoát Infinitary";
 "uiButtonPending" = "Đang xử lý…";

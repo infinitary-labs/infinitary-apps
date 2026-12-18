@@ -3346,6 +3346,7 @@
     <string name="panelChangeUpdateCheck">Kiểm tra bản cập nhật</string>
     <string name="panelChangeUsageUnit">Cách tính mức sử dụng</string>
     <string name="panelChangeVoiceModel">Mô hình giọng nói</string>
+    <string name="panelChangeWaitingIndicator">Notch</string>
     <string name="panelChangeWindowSize">Cỡ chữ</string>
     <string name="panelChangeWindowWash">Lớp phủ cửa sổ</string>
     <string name="panelCollapse">Thu gọn %1$s</string>
@@ -5112,6 +5113,10 @@
     <string name="settingsAppearanceCrewLabelsShort">Tiêu đề ngắn</string>
     <string name="settingsAppearanceCrewNotGrouped">Hình động thủy thủ đoàn không nhóm</string>
     <string name="settingsAppearanceHeading">Giao diện</string>
+    <string name="settingsAppearanceIndicator">Notch</string>
+    <string name="settingsAppearanceIndicatorDescription">Hiển thị số quyết định và ghi chú ở đầu mỗi màn hình khi một ứng dụng khác ở phía trước.</string>
+    <string name="settingsAppearanceIndicatorOlder">Không khả dụng: thuyền phó chạy ở đây là bản cũ và không lưu được lựa chọn Notch. Hãy cập nhật để bật.</string>
+    <string name="settingsAppearanceIndicatorWidth">Độ rộng Notch</string>
     <string name="settingsAppearanceKeepMaximized">Giữ thẻ ở trạng thái phóng to</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.</string>
     <string name="settingsAppearanceOwnLook">Chỉ đặt trên %2$s. %1$s giữ cài đặt riêng.</string>
@@ -8204,6 +8209,8 @@
     <string name="terminalStepNotRun">Bạn đã gõ gì đó trước khi nhấn Return, nên không có gì chạy.</string>
     <string name="terminalStepPress">Nhấn Return để chạy, hoặc đóng cửa sổ này để hủy.</string>
     <string name="terminalStepVersion">Ở phiên bản %1$s, không có thay đổi chưa commit.</string>
+    <string name="trayOldestDecision">Quyết định cũ nhất</string>
+    <string name="trayOldestNote">Ghi chú cũ nhất</string>
     <string name="trayOpen">Mở Infinitary</string>
     <string name="trayQuit">Thoát Infinitary</string>
     <string name="uiButtonPending">Đang xử lý…</string>

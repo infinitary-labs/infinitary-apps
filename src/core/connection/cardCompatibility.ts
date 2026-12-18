@@ -46,6 +46,7 @@ export const CREW_LABELS = contractChange("crew-labels");
 export const CARD_VIEW = contractChange("card-view");
 /** Side-by-side views on wide windows in the look (`side-by-side-views.md`). */
 export const SIDE_BY_SIDE_VIEWS = contractChange("side-by-side-views");
+export const WAITING_INDICATOR = contractChange("waiting-indicator");
 /** Sizes below 100 in the look (`smaller-sizes.md`). */
 export const SMALLER_SIZES = contractChange("smaller-sizes");
 /**
@@ -375,7 +376,9 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
       ...value,
       signIns: value.signIns.map((row) => without(row, ["commitIdentity", "identityRevision"])),
     };
-  if (channel === "inf:settings:appearance:get") return appearanceFor(value, unread);
+  // A save's reply is the saved look, which an older view's strict preload reads as it does a read.
+  if (channel === "inf:settings:appearance:get" || channel === "inf:settings:appearance:set")
+    return appearanceFor(value, unread);
   if (
     unread.includes(CREW_GROUPING_NONE_UNREAD) &&
     (channel === "inf:settings:crew-grouping:get" || channel === "inf:settings:crew-grouping:set")

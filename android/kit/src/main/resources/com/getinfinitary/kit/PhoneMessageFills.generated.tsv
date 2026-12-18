@@ -3106,6 +3106,7 @@ panelChangeUpdateChannel
 panelChangeUpdateCheck		
 panelChangeUsageUnit		
 panelChangeVoiceModel		
+panelChangeWaitingIndicator		
 panelChangeWindowSize		
 panelChangeWindowWash		
 panelCollapse	title	
@@ -4716,6 +4717,10 @@ settingsAppearanceCrewLabelsOff
 settingsAppearanceCrewLabelsShort		
 settingsAppearanceCrewNotGrouped		
 settingsAppearanceHeading		
+settingsAppearanceIndicator		
+settingsAppearanceIndicatorDescription		
+settingsAppearanceIndicatorOlder		
+settingsAppearanceIndicatorWidth		
 settingsAppearanceKeepMaximized		
 settingsAppearanceKeepMaximizedDescription		
 settingsAppearanceOwnLook	computer,place	
@@ -7680,6 +7685,8 @@ terminalStepFrom	title
 terminalStepNotRun		
 terminalStepPress		
 terminalStepVersion	version	
+trayOldestDecision		
+trayOldestNote		
 trayOpen		
 trayQuit		
 uiButtonPending		

@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "bf6b3aee1900440d"
+    "a08562d6485fa2b5"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -103,7 +103,7 @@ Para ver uma visualização por vez, desative **Mostrar as visualizações lado 
 <img class="picture-dark" src="/pictures/window-dark.webp" alt="Um cartão de decisão no meio da janela, acima da caixa de mensagem: uma pergunta com duas opções, o campo de resposta e os botões Recusar, Salvar e adiar, e Aprovar e construir." width="1280" height="720" />
 <img class="picture-light" src="/pictures/window-light.webp" alt="Um cartão de decisão no meio da janela, acima da caixa de mensagem: uma pergunta com duas opções, o campo de resposta e os botões Recusar, Salvar e adiar, e Aprovar e construir." width="1280" height="720" />
 
-Um cartão é de um entre dois tipos, indicado no topo:
+Os cartões do seu imediato e da sua tripulação têm um destes dois rótulos:
 
 - Uma **Nota** conta algo para você e não pergunta nada.
   O único botão dela é **Entendi**, ou **Concluído** quando lê-la encerra a tarefa a que ela responde.
@@ -111,6 +111,13 @@ Um cartão é de um entre dois tipos, indicado no topo:
   Ela oferece duas ou três escolhas, e a que o autor recomenda é o botão principal.
 
 A maioria das decisões também tem um botão discreto, **Recusar**, para encerrar o cartão sem nenhuma das escolhas; escreva no campo abaixo se quiser dizer o motivo.
+
+Em **Ajustes → Aparência**, ative **Notch** e ajuste a **Largura de Notch**.
+Quando outro app está em primeiro plano, o MacBook mostra as decisões pendentes à esquerda do recorte da câmera e as notas à direita.
+Um ponto âmbar indica cartões de **Atenção** do Infinitary, que não contam como decisões.
+Passe o cursor sobre um dos lados para ver quantos são ou há quanto tempo a decisão ou a nota mais antiga está esperando.
+Clique para abrir o Infinitary.
+Em cada tela sem recorte, os números flutuam no centro da borda superior, mesmo quando você fecha a tampa do MacBook.
 
 ## Responder a uma decisão {#answering-a-decision}
 

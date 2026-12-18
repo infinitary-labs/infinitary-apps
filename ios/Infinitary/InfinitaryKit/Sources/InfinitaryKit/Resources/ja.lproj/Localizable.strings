@@ -2989,6 +2989,7 @@
 "panelChangeUpdateCheck" = "アップデートを確認";
 "panelChangeUsageUnit" = "使用量の単位";
 "panelChangeVoiceModel" = "音声モデル";
+"panelChangeWaitingIndicator" = "Notch";
 "panelChangeWindowSize" = "文字サイズ";
 "panelChangeWindowWash" = "ウインドウの色合い";
 "panelCollapse" = "%1$@ を折りたたむ";
@@ -4521,6 +4522,10 @@
 "settingsAppearanceCrewLabelsShort" = "短いタイトル";
 "settingsAppearanceCrewNotGrouped" = "乗組員のアニメーションをまとめないようにしました";
 "settingsAppearanceHeading" = "外観";
+"settingsAppearanceIndicator" = "Notch";
+"settingsAppearanceIndicatorDescription" = "別のアプリが手前にあるとき、各画面の上部に判断とお知らせの件数を表示します。";
+"settingsAppearanceIndicatorOlder" = "利用できません: ここで動いている一等航海士は古い版で、Notch の設定を保存できません。更新するとオンにできます。";
+"settingsAppearanceIndicatorWidth" = "Notch の幅";
 "settingsAppearanceKeepMaximized" = "カードを最大化したままにする";
 "settingsAppearanceKeepMaximizedDescription" = "カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。";
 "settingsAppearanceOwnLook" = "%2$@ だけの設定です。%1$@ は独自の設定を保ちます。";
@@ -7421,6 +7426,8 @@
 "terminalStepNotRun" = "Return キーの前に何か入力されたため、何も実行されませんでした。";
 "terminalStepPress" = "実行するには Return キーを押してください。キャンセルするにはこのウインドウを閉じてください。";
 "terminalStepVersion" = "バージョン %1$@、未コミットの変更はありません。";
+"trayOldestDecision" = "最も古い判断";
+"trayOldestNote" = "最も古いお知らせ";
 "trayOpen" = "Infinitary を開く";
 "trayQuit" = "Infinitary を終了";
 "uiButtonPending" = "処理中...";

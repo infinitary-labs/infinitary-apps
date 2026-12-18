@@ -2989,6 +2989,7 @@
 "panelChangeUpdateCheck" = "Check for updates";
 "panelChangeUsageUnit" = "How usage is counted";
 "panelChangeVoiceModel" = "Voice model";
+"panelChangeWaitingIndicator" = "Notch";
 "panelChangeWindowSize" = "Text size";
 "panelChangeWindowWash" = "Window wash";
 "panelCollapse" = "Collapse %1$@";
@@ -4521,6 +4522,10 @@
 "settingsAppearanceCrewLabelsShort" = "Short title";
 "settingsAppearanceCrewNotGrouped" = "Crew animation not grouped";
 "settingsAppearanceHeading" = "Appearance";
+"settingsAppearanceIndicator" = "Notch";
+"settingsAppearanceIndicatorDescription" = "Show decision and note counts at the top of each display when another app is in front.";
+"settingsAppearanceIndicatorOlder" = "Not available: the first mate running here is older and cannot keep the Notch choice. Update it to turn this on.";
+"settingsAppearanceIndicatorWidth" = "Notch width";
 "settingsAppearanceKeepMaximized" = "Keep cards maximized";
 "settingsAppearanceKeepMaximizedDescription" = "After you maximize a card, every card stays maximized until you restore one.";
 "settingsAppearanceOwnLook" = "Set on %2$@ only. %1$@ keeps its own.";
@@ -7421,6 +7426,8 @@
 "terminalStepNotRun" = "You typed something before Return, so nothing ran.";
 "terminalStepPress" = "Press Return to run it, or close this window to cancel.";
 "terminalStepVersion" = "At version %1$@, with nothing uncommitted.";
+"trayOldestDecision" = "Oldest decision";
+"trayOldestNote" = "Oldest note";
 "trayOpen" = "Open Infinitary";
 "trayQuit" = "Quit Infinitary";
 "uiButtonPending" = "Working...";

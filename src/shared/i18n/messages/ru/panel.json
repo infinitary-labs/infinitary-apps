@@ -75,6 +75,7 @@
   "panelChangeUpdateCheck": "Проверить наличие обновлений",
   "panelChangeUsageUnit": "Как считается использование",
   "panelChangeVoiceModel": "Голосовая модель",
+  "panelChangeWaitingIndicator": "Notch",
   "panelChangeWindowSize": "Размер текста",
   "panelChangeWindowWash": "Тонировка окна",
   "panelCollapse": "Свернуть панель {title}",

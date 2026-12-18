@@ -6534,6 +6534,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     runbook: true,
     "runbook-copy": true,
     "personal-resources": true,
+    "waiting-indicator": true,
     "window-wash": true,
     "window-size": true,
     "crew-model-names": true,
@@ -98968,6 +98969,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Voice model`;
   }
+  function panelChangeWaitingIndicator() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Notch`;
+      case "de":
+        return `Notch`;
+      case "es":
+        return `Notch`;
+      case "fr":
+        return `Notch`;
+      case "ja":
+        return `Notch`;
+      case "ko":
+        return `Notch`;
+      case "pl":
+        return `Notch`;
+      case "pt-BR":
+        return `Notch`;
+      case "ru":
+        return `Notch`;
+      case "vi":
+        return `Notch`;
+      case "zh-Hans":
+        return `Notch`;
+      case "zh-Hant":
+        return `Notch`;
+      case "en-XA":
+        return `[Ñöţçĥ ~~]`;
+      case "ar-XB":
+        return `‮Notch‬`;
+    }
+    return `Notch`;
+  }
   function panelChangeWindowSize() {
     switch (currentLanguage()) {
       case "ar":
@@ -129628,6 +129662,138 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Appearance‬`;
     }
     return `Appearance`;
+  }
+  function settingsAppearanceIndicator() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Notch`;
+      case "de":
+        return `Notch`;
+      case "es":
+        return `Notch`;
+      case "fr":
+        return `Notch`;
+      case "ja":
+        return `Notch`;
+      case "ko":
+        return `Notch`;
+      case "pl":
+        return `Notch`;
+      case "pt-BR":
+        return `Notch`;
+      case "ru":
+        return `Notch`;
+      case "vi":
+        return `Notch`;
+      case "zh-Hans":
+        return `Notch`;
+      case "zh-Hant":
+        return `Notch`;
+      case "en-XA":
+        return `[Ñöţçĥ ~~]`;
+      case "ar-XB":
+        return `‮Notch‬`;
+    }
+    return `Notch`;
+  }
+  function settingsAppearanceIndicatorDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اعرض عدد القرارات والملاحظات أعلى كل شاشة عندما يكون تطبيق آخر في المقدمة.`;
+      case "de":
+        return `Zeigt oben auf jedem Bildschirm die Anzahl der Entscheidungen und Notizen, wenn eine andere App im Vordergrund ist.`;
+      case "es":
+        return `Muestra el número de decisiones y notas en la parte superior de cada pantalla cuando otra app está en primer plano.`;
+      case "fr":
+        return `Affiche le nombre de décisions et de notes en haut de chaque écran quand une autre app est au premier plan.`;
+      case "ja":
+        return `別のアプリが手前にあるとき、各画面の上部に判断とお知らせの件数を表示します。`;
+      case "ko":
+        return `다른 앱이 앞에 있을 때 각 화면 상단에 결정과 알림 개수를 표시합니다.`;
+      case "pl":
+        return `Wyświetlaj liczbę decyzji i notatek u góry każdego ekranu, gdy na pierwszym planie jest inna aplikacja.`;
+      case "pt-BR":
+        return `Mostra o número de decisões e notas no alto de cada tela quando outro app está em primeiro plano.`;
+      case "ru":
+        return `Показывать число решений и заметок вверху каждого экрана, когда на переднем плане другое приложение.`;
+      case "vi":
+        return `Hiển thị số quyết định và ghi chú ở đầu mỗi màn hình khi một ứng dụng khác ở phía trước.`;
+      case "zh-Hans":
+        return `当其他 App 位于前台时，在每个屏幕顶部显示决定和便笺的数量。`;
+      case "zh-Hant":
+        return `當其他 App 位於前景時，在每個螢幕頂端顯示決定和筆記的數量。`;
+      case "en-XA":
+        return `[Šĥöŵ ðéçîšîöñ áñð ñöţé çöûñţš áţ ţĥé ţöþ öƒ éáçĥ ðîšþļáý ŵĥéñ áñöţĥéŕ áþþ îš îñ ƒŕöñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show decision and note counts at the top of each display when another app is in front.‬`;
+    }
+    return `Show decision and note counts at the top of each display when another app is in front.`;
+  }
+  function settingsAppearanceIndicatorOlder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير متاح: نائب القبطان العامل هنا أقدم ولا يستطيع حفظ اختيار Notch. حدّثه لتفعيله.`;
+      case "de":
+        return `Nicht verfügbar: Der hier laufende Erste Offizier ist älter und kann die Notch-Wahl nicht speichern. Aktualisiere ihn, um sie einzuschalten.`;
+      case "es":
+        return `No disponible: el primer oficial que se ejecuta aquí es más antiguo y no puede guardar la opción de Notch. Actualízalo para activarla.`;
+      case "fr":
+        return `Indisponible : le second qui tourne ici est plus ancien et ne peut pas garder le choix de Notch. Mets-le à jour pour l'activer.`;
+      case "ja":
+        return `利用できません: ここで動いている一等航海士は古い版で、Notch の設定を保存できません。更新するとオンにできます。`;
+      case "ko":
+        return `사용할 수 없음: 여기서 실행 중인 일등항해사가 이전 버전이라 Notch 선택을 저장할 수 없습니다. 업데이트하면 켤 수 있습니다.`;
+      case "pl":
+        return `Niedostępne: działający tu pierwszy oficer jest starszy i nie zapisze wyboru Notch. Zaktualizuj go, aby to włączyć.`;
+      case "pt-BR":
+        return `Indisponível: o imediato que roda aqui é mais antigo e não consegue guardar a escolha de Notch. Atualize-o para ativar.`;
+      case "ru":
+        return `Недоступно: запущенный здесь старпом старой версии и не может сохранить выбор Notch. Обновите его, чтобы включить.`;
+      case "vi":
+        return `Không khả dụng: thuyền phó chạy ở đây là bản cũ và không lưu được lựa chọn Notch. Hãy cập nhật để bật.`;
+      case "zh-Hans":
+        return `不可用：此处运行的大副版本较旧，无法保存 Notch 的选择。更新后即可开启。`;
+      case "zh-Hant":
+        return `無法使用：此處執行的大副版本較舊，無法儲存 Notch 的選擇。更新後即可開啟。`;
+      case "en-XA":
+        return `[Ñöţ áṽáîļáƀļé: ţĥé ƒîŕšţ ɱáţé ŕûññîñĝ ĥéŕé îš öļðéŕ áñð çáññöţ ķééþ ţĥé Ñöţçĥ çĥöîçé. Ûþðáţé îţ ţö ţûŕñ ţĥîš öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not available: the first mate running here is older and cannot keep the Notch choice. Update it to turn this on.‬`;
+    }
+    return `Not available: the first mate running here is older and cannot keep the Notch choice. Update it to turn this on.`;
+  }
+  function settingsAppearanceIndicatorWidth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض Notch`;
+      case "de":
+        return `Notch-Breite`;
+      case "es":
+        return `Ancho de Notch`;
+      case "fr":
+        return `Largeur de Notch`;
+      case "ja":
+        return `Notch の幅`;
+      case "ko":
+        return `Notch 너비`;
+      case "pl":
+        return `Szerokość Notch`;
+      case "pt-BR":
+        return `Largura de Notch`;
+      case "ru":
+        return `Ширина Notch`;
+      case "vi":
+        return `Độ rộng Notch`;
+      case "zh-Hans":
+        return `Notch 宽度`;
+      case "zh-Hant":
+        return `Notch 寬度`;
+      case "en-XA":
+        return `[Ñöţçĥ ŵîðţĥ ~~~~]`;
+      case "ar-XB":
+        return `‮Notch width‬`;
+    }
+    return `Notch width`;
   }
   function settingsAppearanceKeepMaximized() {
     switch (currentLanguage()) {
@@ -234094,6 +234260,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `At version ${version2}, with nothing uncommitted.`;
   }
+  function trayOldestDecision() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أقدم قرار`;
+      case "de":
+        return `Älteste Entscheidung`;
+      case "es":
+        return `Decisión más antigua`;
+      case "fr":
+        return `Décision la plus ancienne`;
+      case "ja":
+        return `最も古い判断`;
+      case "ko":
+        return `가장 오래된 결정`;
+      case "pl":
+        return `Najstarsza decyzja`;
+      case "pt-BR":
+        return `Decisão mais antiga`;
+      case "ru":
+        return `Самое раннее решение`;
+      case "vi":
+        return `Quyết định cũ nhất`;
+      case "zh-Hans":
+        return `最早的决定`;
+      case "zh-Hant":
+        return `最早的決定`;
+      case "en-XA":
+        return `[Öļðéšţ ðéçîšîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Oldest decision‬`;
+    }
+    return `Oldest decision`;
+  }
+  function trayOldestNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أقدم ملاحظة`;
+      case "de":
+        return `Älteste Notiz`;
+      case "es":
+        return `Nota más antigua`;
+      case "fr":
+        return `Note la plus ancienne`;
+      case "ja":
+        return `最も古いお知らせ`;
+      case "ko":
+        return `가장 오래된 알림`;
+      case "pl":
+        return `Najstarsza notatka`;
+      case "pt-BR":
+        return `Nota mais antiga`;
+      case "ru":
+        return `Самая ранняя заметка`;
+      case "vi":
+        return `Ghi chú cũ nhất`;
+      case "zh-Hans":
+        return `最早的便笺`;
+      case "zh-Hant":
+        return `最早的筆記`;
+      case "en-XA":
+        return `[Öļðéšţ ñöţé ~~~~]`;
+      case "ar-XB":
+        return `‮Oldest note‬`;
+    }
+    return `Oldest note`;
+  }
   function trayOpen() {
     switch (currentLanguage()) {
       case "ar":
@@ -248933,6 +249165,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeUpdateCheck,
     panelChangeUsageUnit,
     panelChangeVoiceModel,
+    panelChangeWaitingIndicator,
     panelChangeWindowSize,
     panelChangeWindowWash,
     panelCollapse,
@@ -249724,6 +249957,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCrewLabelsShort,
     settingsAppearanceCrewNotGrouped,
     settingsAppearanceHeading,
+    settingsAppearanceIndicator,
+    settingsAppearanceIndicatorDescription,
+    settingsAppearanceIndicatorOlder,
+    settingsAppearanceIndicatorWidth,
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
     settingsAppearanceOwnLook,
@@ -252688,6 +252925,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     terminalStepNotRun,
     terminalStepPress,
     terminalStepVersion,
+    trayOldestDecision,
+    trayOldestNote,
     trayOpen,
     trayQuit,
     uiButtonPending,
@@ -255591,6 +255830,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeUpdateCheck": [],
     "panelChangeUsageUnit": [],
     "panelChangeVoiceModel": [],
+    "panelChangeWaitingIndicator": [],
     "panelChangeWindowSize": [],
     "panelChangeWindowWash": [],
     "panelCollapse": ["title"],
@@ -256382,6 +256622,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCrewLabelsShort": [],
     "settingsAppearanceCrewNotGrouped": [],
     "settingsAppearanceHeading": [],
+    "settingsAppearanceIndicator": [],
+    "settingsAppearanceIndicatorDescription": [],
+    "settingsAppearanceIndicatorOlder": [],
+    "settingsAppearanceIndicatorWidth": [],
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
     "settingsAppearanceOwnLook": ["computer", "place"],
@@ -259346,6 +259590,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "terminalStepNotRun": [],
     "terminalStepPress": [],
     "terminalStepVersion": ["version"],
+    "trayOldestDecision": [],
+    "trayOldestNote": [],
     "trayOpen": [],
     "trayQuit": [],
     "uiButtonPending": [],
@@ -269800,7 +270046,13 @@ ${FRAME_KEYBOARD_SCRIPT}
        * the first mate in a program of its own (docs/run.md, "Quit and Stop"):
        * quitting closes only the window, and Settings → General offers Stop.
        */
-      byCommand: literal(true).optional()
+      byCommand: literal(true).optional(),
+      /**
+       * The first mate beside this window is from before the Notch (the
+       * `waiting-indicator` contract change) and cannot keep its choice, so
+       * Settings → Appearance turns the Notch switch off and says why.
+       */
+      noNotch: literal(true).optional()
     }),
     strictObject({
       role: literal("view"),
@@ -269810,6 +270062,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       joinedAt: number().int().nonnegative(),
       contact: viewContactSchema,
       readOnly: _enum(["newer-there", "older-there"]).nullable(),
+      /**
+       * The first mate beside this window is from before the Notch (the
+       * `waiting-indicator` contract change) and cannot keep its choice, so
+       * Settings → Appearance turns the Notch switch off and says why.
+       */
+      noNotch: literal(true).optional(),
       /**
        * The first mate there refused this computer's window because its Can
        * control your first mate is off (docs/devices.md, "What a computer can

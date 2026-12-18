@@ -11,7 +11,7 @@ source:
   "#side-by-side-on-a-wide-window":
     "2de24cc20d9b6468"
   "#notes-and-decisions":
-    "bf6b3aee1900440d"
+    "a08562d6485fa2b5"
   "#answering-a-decision":
     "27659f570cb7b6b8"
   "#old-and-new-wording":
@@ -103,7 +103,7 @@ Pour garder une seule vue à la fois, désactivez **Afficher les vues côte à c
 <img class="picture-dark" src="/pictures/window-dark.webp" alt="Une carte de décision au milieu de la fenêtre, au-dessus de la zone de message : une question à deux options, le champ de réponse et les boutons Refuser, Garder pour plus tard et Approuver et construire." width="1280" height="720" />
 <img class="picture-light" src="/pictures/window-light.webp" alt="Une carte de décision au milieu de la fenêtre, au-dessus de la zone de message : une question à deux options, le champ de réponse et les boutons Refuser, Garder pour plus tard et Approuver et construire." width="1280" height="720" />
 
-Une carte est de l’un de deux types, indiqué en haut :
+Les cartes de votre second et de votre équipage portent l’une de ces deux mentions :
 
 - Une **Note** vous apprend quelque chose et ne demande rien.
   Son unique bouton est **Compris**, ou **Terminé** quand sa lecture clôt la tâche à laquelle elle répond.
@@ -111,6 +111,13 @@ Une carte est de l’un de deux types, indiqué en haut :
   Elle propose deux ou trois choix, et celui que recommande son auteur est le bouton principal.
 
 La plupart des décisions ont aussi un discret bouton **Refuser**, pour mettre fin à la carte sans aucun de ses choix ; écrivez dans le champ dessous si vous voulez dire pourquoi.
+
+Dans **Réglages → Apparence**, activez **Notch**, puis réglez la **Largeur de Notch**.
+Quand une autre app est au premier plan, votre MacBook affiche les décisions en attente à gauche de l’encoche de la caméra et les notes à droite.
+Un point ambré signale les cartes **Attention** d’Infinitary, qui ne comptent pas comme des décisions.
+Survolez l’un des côtés pour voir leur nombre ou le temps d’attente de la décision ou de la note la plus ancienne.
+Cliquez pour ouvrir Infinitary.
+Sur chaque écran sans encoche, les nombres flottent en haut au centre, même quand vous fermez le capot du MacBook.
 
 ## Répondre à une décision {#answering-a-decision}
 

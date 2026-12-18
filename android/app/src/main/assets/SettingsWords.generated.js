@@ -24201,7 +24201,13 @@ ${events}` : prompt;
        * the first mate in a program of its own (docs/run.md, "Quit and Stop"):
        * quitting closes only the window, and Settings → General offers Stop.
        */
-      byCommand: literal(true).optional()
+      byCommand: literal(true).optional(),
+      /**
+       * The first mate beside this window is from before the Notch (the
+       * `waiting-indicator` contract change) and cannot keep its choice, so
+       * Settings → Appearance turns the Notch switch off and says why.
+       */
+      noNotch: literal(true).optional()
     }),
     strictObject({
       role: literal("view"),
@@ -24211,6 +24217,12 @@ ${events}` : prompt;
       joinedAt: number().int().nonnegative(),
       contact: viewContactSchema,
       readOnly: _enum(["newer-there", "older-there"]).nullable(),
+      /**
+       * The first mate beside this window is from before the Notch (the
+       * `waiting-indicator` contract change) and cannot keep its choice, so
+       * Settings → Appearance turns the Notch switch off and says why.
+       */
+      noNotch: literal(true).optional(),
       /**
        * The first mate there refused this computer's window because its Can
        * control your first mate is off (docs/devices.md, "What a computer can

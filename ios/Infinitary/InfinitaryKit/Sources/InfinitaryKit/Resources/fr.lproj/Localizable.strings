@@ -2989,6 +2989,7 @@
 "panelChangeUpdateCheck" = "Rechercher des mises à jour";
 "panelChangeUsageUnit" = "L’unité d’utilisation";
 "panelChangeVoiceModel" = "Modèle vocal";
+"panelChangeWaitingIndicator" = "Notch";
 "panelChangeWindowSize" = "Taille du texte";
 "panelChangeWindowWash" = "Voile de la fenêtre";
 "panelCollapse" = "Replier %1$@";
@@ -4521,6 +4522,10 @@
 "settingsAppearanceCrewLabelsShort" = "Titre court";
 "settingsAppearanceCrewNotGrouped" = "Animation de l’équipage sans groupes";
 "settingsAppearanceHeading" = "Apparence";
+"settingsAppearanceIndicator" = "Notch";
+"settingsAppearanceIndicatorDescription" = "Affiche le nombre de décisions et de notes en haut de chaque écran quand une autre app est au premier plan.";
+"settingsAppearanceIndicatorOlder" = "Indisponible : le second qui tourne ici est plus ancien et ne peut pas garder le choix de Notch. Mets-le à jour pour l'activer.";
+"settingsAppearanceIndicatorWidth" = "Largeur de Notch";
 "settingsAppearanceKeepMaximized" = "Garder les cartes agrandies";
 "settingsAppearanceKeepMaximizedDescription" = "Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.";
 "settingsAppearanceOwnLook" = "Réglé sur %2$@ seulement. %1$@ garde le sien.";
@@ -7421,6 +7426,8 @@
 "terminalStepNotRun" = "Vous avez tapé quelque chose avant Retour, donc rien ne s’est exécuté.";
 "terminalStepPress" = "Appuyez sur Retour pour l’exécuter, ou fermez cette fenêtre pour annuler.";
 "terminalStepVersion" = "À la version %1$@, sans rien de non validé.";
+"trayOldestDecision" = "Décision la plus ancienne";
+"trayOldestNote" = "Note la plus ancienne";
 "trayOpen" = "Ouvrir Infinitary";
 "trayQuit" = "Quitter Infinitary";
 "uiButtonPending" = "En cours...";

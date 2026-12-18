@@ -1,12 +1,19 @@
 import { existsSync, readFileSync } from "node:fs";
 import { request } from "node:http";
 import { join } from "node:path";
-import { firewallKeepsOut, windowsFirewallKeepsOut } from "@core/devices/firewall";
+import { ownFirewallLook } from "@core/devices/firewall";
 import { minutesWords } from "@core/helper/words";
 import { hostPlatform } from "@core/platform";
 import { CONNECTION_PORT } from "@shared/connection";
 import { COMPUTER } from "@shared/deviceNames";
-import { firewallWords, type HomeFirewall, LINK_SAY, phoneRouteWords } from "@shared/devices";
+import {
+  firewallWords,
+  type HomeFirewall,
+  LINK_SAY,
+  parsePairingLink,
+  phoneRouteWords,
+} from "@shared/devices";
+import { splitDialAddress } from "@shared/dialAddress";
 import * as m from "@shared/i18n/messages.generated";
 import { REMOTE_ACCESS_DISABLED, REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { PHONE_CODE_QUIET, phoneCodeModules } from "@shared/phoneCode";
@@ -257,22 +264,32 @@ export function linkOutput(
 }
 
 /**
- * This computer's own firewall that may keep its other computers out, read
- * as Settings -> Devices reads it on a Linux or Windows first mate's
- * computer; null on a Mac, whose firewall asks its person, or when none is
- * known to.
+ * This computer's own firewall that may keep its other computers out at
+ * `port`, read as Settings -> Devices reads it on a Linux or Windows first
+ * mate's computer; null on a Mac, whose firewall asks its person, or when
+ * none is known to.
  */
-export function ownFirewall(): Promise<HomeFirewall | null> {
-  const platform = hostPlatform();
-  if (platform === "linux") return firewallKeepsOut({ port: CONNECTION_PORT });
-  if (platform === "win32") return windowsFirewallKeepsOut(CONNECTION_PORT, process.execPath);
-  return Promise.resolve(null);
+export function ownFirewall(port: number): Promise<HomeFirewall | null> {
+  return ownFirewallLook(port)?.() ?? Promise.resolve(null);
+}
+
+/**
+ * The port the running app's link names, which its settings file may have
+ * moved off `CONNECTION_PORT` (docs/run.md, "A settings file"): the firewall
+ * is read at the port a device dials.
+ */
+function linkPort(link: string): number {
+  try {
+    return splitDialAddress(parsePairingLink(link).at)?.port ?? CONNECTION_PORT;
+  } catch {
+    return CONNECTION_PORT;
+  }
 }
 
 export async function runLinkCommand(
   words: readonly string[],
   dataDir: string,
-  firewall: () => Promise<HomeFirewall | null> = ownFirewall,
+  firewall: (port: number) => Promise<HomeFirewall | null> = ownFirewall,
   remotePolicy?: () => Promise<RemotePolicy>,
 ): Promise<LinkOutput> {
   const asked = linkAsked(words);
@@ -284,6 +301,8 @@ export async function runLinkCommand(
       : await askForLink(dataDir, asked.for);
   // The JSON is for a program, which reads the link alone.
   const keepsOut =
-    answer.kind === "link" && !asked.json ? await firewall().catch(() => null) : null;
+    answer.kind === "link" && !asked.json
+      ? await firewall(linkPort(answer.link)).catch(() => null)
+      : null;
   return linkOutput(asked, answer, Date.now(), keepsOut);
 }

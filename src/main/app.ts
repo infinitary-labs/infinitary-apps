@@ -75,7 +75,12 @@ import {
 import { callsHere } from "./callsHere";
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
-import { commandStarter, letViewAgentGo, moveLoginToCommand } from "./commandStarter";
+import {
+  commandStarter,
+  letViewAgentGo,
+  moveLoginToCommand,
+  windowSettingsPort,
+} from "./commandStarter";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
@@ -1161,9 +1166,14 @@ export async function startApp(
           await devHold("RUN_START_HOLD");
           // The core's first request trusts this computer's certificates (above).
           await computerTrustSettled();
+          // The port devices reach this computer at: a run's from its settings file, and a window
+          // that runs its first mate itself from the file its run's agent names (docs/run.md,
+          // "A settings file"), so the first mate listens where the home's devices dial either way.
+          const port = windowless ? life.port : windowSettingsPort(starterOptions);
           const core = await startCore(voiceHost, {
             policy,
             startedByCommand: windowless,
+            ...(port !== undefined ? { port } : {}),
             // A run reads the stops asked of it once its saved data is accepted, before its first
             // mate starts; one a stop already reached starts nothing.
             ...(windowless

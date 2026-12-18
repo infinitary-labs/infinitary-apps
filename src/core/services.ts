@@ -159,6 +159,8 @@ export async function createServices(
     paused?: boolean;
     accepted?: () => void;
     policy?: ManagedPolicyOwner;
+    /** The port devices reach this computer at (`CoreOptions.port`). */
+    port?: number;
   } = {},
 ): Promise<CoreServices> {
   const startTimings = new StartTimings();
@@ -558,6 +560,7 @@ export async function createServices(
   // The home's devices, each named where they are taken apart below (docs/devices.md).
   const homeDevices = await startHomeDevices({
     ownName: sourceComputer,
+    ...(options.port !== undefined ? { port: options.port } : {}),
     host,
     paths,
     standIns,

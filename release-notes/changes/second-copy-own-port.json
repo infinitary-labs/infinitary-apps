@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "second-copy-own-port",
+      "kind": "feature",
+      "title": "Run a second Infinitary on the same computer, on a port of its own",
+      "body": "The settings file a command-started Infinitary reads, with run --settings or start-at-boot --settings, can now name a port, such as { \"port\": 47633 }. Its links, its announcement and its firewall check then use that port, so two copies, such as one in each of two accounts, each reach their own devices. Without a port, Infinitary uses 47623 as before.",
+      "area": "devices",
+      "noPicture": "Nothing on screen changes: the port is set in a settings file and shows only in a pairing link.",
+      "docsSite": ["a-computer-with-no-screen"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

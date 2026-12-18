@@ -4882,7 +4882,7 @@
     </plurals>
     <string name="secretsApprovalNamedOne">bí mật %1$s</string>
     <string name="secretsApprovalNamedTwo">hai bí mật %1$s và %2$s</string>
-    <string name="secretsApprovalNever">Việc cho phép không bao giờ duyệt một hành động riêng biệt, như triển khai hay gửi dữ liệu.</string>
+    <string name="secretsApprovalNever">Việc cho phép duyệt lần chạy này và, khi lý do của thủy thủ nêu một bài kiểm tra, bài kiểm tra đó; không bao giờ duyệt điều gì khác, như triển khai hay gửi dữ liệu.</string>
     <string name="secretsApprovalNotKept">Lần chạy này đã được cho phép, nhưng quyết định đã lưu không được giữ lại vì các quyết định của bạn đã thay đổi trong lúc chạy. Không có gì khác thay đổi.</string>
     <string name="secretsApprovalNotKeptLate">Lần chạy này đã được cho phép, nhưng quyết định đã lưu không được giữ lại vì lần chạy mất quá lâu mới bắt đầu.</string>
     <string name="secretsApprovalNotKeptLocked">Lần chạy này đã được cho phép, nhưng quyết định đã lưu không được giữ lại vì kho bí mật của hệ thống đang bị khóa.</string>
@@ -8122,6 +8122,10 @@
     <string name="taskRecordCrewRefusedNote">Thuyền phó của bạn đọc báo cáo của tác vụ này là %1$s từ chối tài khoản của nó. Tài khoản đó không nhận công việc mới của thủy thủ đoàn, và công việc đang có trên đó sẽ chờ, cho đến khi bạn tiếp tục nó.</string>
     <string name="taskRecordLeftBacklogHeldFirstmate">Thuyền phó của bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.</string>
     <string name="taskRecordLeftBacklogHeldYou">Bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.</string>
+    <string name="taskRecordRenewedBoth">Tác vụ đã chuyển sang cuộc trò chuyện mới vì các chỉ dẫn và công cụ có từ khi cuộc trò chuyện trước bắt đầu đã thay đổi. Cuộc trò chuyện trước vẫn được giữ lại.</string>
+    <string name="taskRecordRenewedInstructions">Tác vụ đã chuyển sang cuộc trò chuyện mới vì các chỉ dẫn có từ khi cuộc trò chuyện trước bắt đầu đã thay đổi. Cuộc trò chuyện trước vẫn được giữ lại.</string>
+    <string name="taskRecordRenewedTools">Tác vụ đã chuyển sang cuộc trò chuyện mới vì các công cụ có từ khi cuộc trò chuyện trước bắt đầu đã thay đổi. Cuộc trò chuyện trước vẫn được giữ lại.</string>
+    <string name="taskRecordRenewedUpdate">Tác vụ đã chuyển sang cuộc trò chuyện mới vì ứng dụng đã được cập nhật. Cuộc trò chuyện trước vẫn được giữ lại.</string>
     <string name="taskStartWaitsTag">Chưa thể khởi chạy %1$s: tác vụ sẽ khởi chạy khi một tag của dự án chứa tất cả công việc đã gộp mà nó đang chờ.</string>
     <string name="taskStartWithFirstmate">%1$s đã ở chỗ thuyền phó của bạn: thuyền phó tự thực hiện bằng các công cụ của mình, nên không có thủy thủ nào khởi chạy nó.</string>
     <string name="taskStatusComputerCatchingUp">Đang cập nhật phần đã lỡ từ %2$s: %1$s</string>

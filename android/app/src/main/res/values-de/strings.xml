@@ -5067,7 +5067,7 @@
     </plurals>
     <string name="secretsApprovalNamedOne">Das Geheimnis %1$s</string>
     <string name="secretsApprovalNamedTwo">Die Geheimnisse %1$s und %2$s</string>
-    <string name="secretsApprovalNever">Erlauben bestätigt nie eine eigene Handlung, etwa ein Deployment oder das Senden von etwas.</string>
+    <string name="secretsApprovalNever">Erlauben bestätigt diesen Lauf und, wenn der Grund eines Crewmitglieds einen Test nennt, diesen Test; nie etwas anderes, etwa ein Deployment oder das Senden von etwas.</string>
     <string name="secretsApprovalNotKept">Dieser Lauf wurde erlaubt, aber die gespeicherte Entscheidung wurde nicht behalten, weil sich deine Entscheidungen während des Laufs geändert haben. Sonst hat sich nichts geändert.</string>
     <string name="secretsApprovalNotKeptLate">Dieser Lauf wurde erlaubt, aber die gespeicherte Entscheidung wurde nicht behalten, weil der Lauf zu lange zum Starten gebraucht hat.</string>
     <string name="secretsApprovalNotKeptLocked">Dieser Lauf wurde erlaubt, aber die gespeicherte Entscheidung wurde nicht behalten, weil der Geheimnisspeicher des Systems gesperrt ist.</string>
@@ -8382,6 +8382,10 @@
     <string name="taskRecordCrewRefusedNote">Dein erster Offizier hat den Bericht dieser Aufgabe als Ablehnung ihres Kontos durch %1$s gelesen. Dieses Konto übernimmt keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt.</string>
     <string name="taskRecordLeftBacklogHeldFirstmate">Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.</string>
     <string name="taskRecordLeftBacklogHeldYou">Du hast diese Aufgabe wieder aus dem Backlog gestartet. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.</string>
+    <string name="taskRecordRenewedBoth">Sie läuft in einem neuen Gespräch weiter, weil sich die Anweisungen und Werkzeuge geändert haben, mit denen das frühere begann. Das frühere bleibt erhalten.</string>
+    <string name="taskRecordRenewedInstructions">Sie läuft in einem neuen Gespräch weiter, weil sich die Anweisungen geändert haben, mit denen das frühere begann. Das frühere bleibt erhalten.</string>
+    <string name="taskRecordRenewedTools">Sie läuft in einem neuen Gespräch weiter, weil sich die Werkzeuge geändert haben, mit denen das frühere begann. Das frühere bleibt erhalten.</string>
+    <string name="taskRecordRenewedUpdate">Sie läuft in einem neuen Gespräch weiter, weil die App aktualisiert wurde. Das frühere bleibt erhalten.</string>
     <string name="taskStartWaitsTag">%1$s kann noch nicht starten: Sie startet, sobald eines der Tags ihres Projekts die gesamte zusammengeführte Arbeit enthält, auf die sie wartet.</string>
     <string name="taskStartWithFirstmate">%1$s liegt schon bei deinem ersten Offizier: Er erledigt sie mit seinen eigenen Werkzeugen, daher startet sie kein Crewmitglied.</string>
     <string name="taskStatusComputerCatchingUp">Holt Verpasstes seit %2$s nach: %1$s</string>

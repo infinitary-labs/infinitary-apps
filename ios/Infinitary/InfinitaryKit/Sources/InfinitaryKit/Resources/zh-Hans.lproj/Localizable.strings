@@ -4324,7 +4324,7 @@
 "secretsApprovalLocked" = "此使用仍在等待。请解锁系统的机密存储，然后再次查看。";
 "secretsApprovalNamedOne" = "机密 %1$@";
 "secretsApprovalNamedTwo" = "机密 %1$@ 和 %2$@";
-"secretsApprovalNever" = "允许从不批准另外的操作，例如部署或发送内容。";
+"secretsApprovalNever" = "允许会批准这次运行，以及船员理由中点名的测试（如有）；从不批准其他任何操作，例如部署或发送内容。";
 "secretsApprovalNotKept" = "这次运行已允许，但由于你的决定在运行期间有变，已保存的决定没有保留。其他都没有变。";
 "secretsApprovalNotKeptLate" = "这次运行已允许，但由于运行过了太久才开始，已保存的决定没有保留。";
 "secretsApprovalNotKeptLocked" = "这次运行已允许，但由于系统的机密存储已锁定，已保存的决定没有保留。";
@@ -7339,6 +7339,10 @@
 "taskRecordCrewRefusedNote" = "你的大副把这个任务的报告理解为 %1$@ 拒绝了它的账户。在你恢复之前，这个账户不会开始新的乘组工作，已在其上的乘组工作也会等待。";
 "taskRecordLeftBacklogHeldFirstmate" = "你的大副从待办列表中重新开始了这个任务。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。";
 "taskRecordLeftBacklogHeldYou" = "你从待办列表中重新开始了这个任务。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。";
+"taskRecordRenewedBoth" = "它已转到新的对话，因为之前的对话开始时所用的指令和工具有了变化。之前的对话已保留。";
+"taskRecordRenewedInstructions" = "它已转到新的对话，因为之前的对话开始时所用的指令有了变化。之前的对话已保留。";
+"taskRecordRenewedTools" = "它已转到新的对话，因为之前的对话开始时所用的工具有了变化。之前的对话已保留。";
+"taskRecordRenewedUpdate" = "它已转到新的对话，因为应用已更新。之前的对话已保留。";
 "taskStartWaitsTag" = "暂时无法开始 %1$@：当其项目的某个标签包含它所等待的全部已合并工作时，它才会开始。";
 "taskStartWithFirstmate" = "%1$@ 已交给你的大副：它用自己的工具完成这项工作，所以不会有船员开始它。";
 "taskStatusComputerCatchingUp" = "自 %2$@ 起正在补上错过的更改：%1$@";

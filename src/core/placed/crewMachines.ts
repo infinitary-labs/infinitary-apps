@@ -466,8 +466,9 @@ export type CrewMachines = {
   retireMoved?(machine: string, taskId: string): Promise<void>;
   /**
    * A moved task's conversation starts over where it runs now: what this Mac
-   * kept of its conversation on the computer it left - the newest event, the
-   * callbacks answered - is set aside, so the new one's numbers start fresh.
+   * kept of an earlier conversation on a computer that runs work - the newest
+   * event, the callbacks answered - is set aside, so the new one's numbers
+   * start fresh. Called at every move, one off this Mac included.
    */
   forgetExecution?(taskId: string): void;
   /**
@@ -559,9 +560,11 @@ export type CrewMachines = {
   servingAccount(session: ModelSession): string | undefined;
   /**
    * The same account for a task, keyed as the cut-off contract names an
-   * account (`<account>@<computer>`, never one of this Mac's ids): from its
-   * open conversation, else the computer's roster. Undefined when it names
-   * none, or nothing has said yet.
+   * account (`<account>@<computer>`, never one of this Mac's ids), as that
+   * computer last said it: from its open conversation; else, while its
+   * roster is read, the one a conversation this Mac let go since that read
+   * was bound to, else that roster's row, read once at each contact's start.
+   * Undefined when it names none, or nothing has said yet.
    */
   accountOf(machine: string, taskId: string): string | undefined;
   /**

@@ -78,6 +78,7 @@ import {
   READER_WORDS,
   type ReaderRule,
 } from "./readerReach";
+import { writeRules } from "./ruleWrites";
 import { type PlacedCall, placedLine, screenCall, stillHeld } from "./screenCall";
 import {
   type IntegrationListen,
@@ -253,7 +254,8 @@ export class IntegrationsService {
   }
 
   private rosterEntry(row: Row): Record<string, unknown> {
-    const view = this.viewOf(row);
+    const [reads, policy] = [this.options.store.ruleReads(), this.mcpPolicy()];
+    const view = this.viewOf(row, reads);
     return {
       name: view.name,
       id: view.id,
@@ -268,11 +270,9 @@ export class IntegrationsService {
       actions: row.connection.actions.map((spec) => ({
         ...listedAction(
           spec,
-          integrationRule(this.allowed(row, spec), !row.settings.off?.includes(spec.name)),
+          integrationRule(this.allowed(row, spec, reads), !row.settings.off?.includes(spec.name)),
         ),
-        ...(mcpToolDenied(this.mcpPolicy(), row.connection, spec)
-          ? { denied: DENIED_TOOL_WORDS }
-          : {}),
+        ...(mcpToolDenied(policy, row.connection, spec) ? { denied: DENIED_TOOL_WORDS } : {}),
       })),
       ...(view.events ? { events: view.events.map((event) => event.name) } : {}),
     };
@@ -292,7 +292,8 @@ export class IntegrationsService {
       };
     const row = this.find(name);
     if (!("connection" in row)) return row;
-    const view = this.viewOf(row);
+    const [reads, policy] = [this.options.store.ruleReads(), this.mcpPolicy()];
+    const view = this.viewOf(row, reads);
     return {
       integration: view.name,
       id: view.id,
@@ -310,10 +311,8 @@ export class IntegrationsService {
         return {
           name: spec.name,
           effect: spec.effect,
-          rule: integrationRule(this.allowed(row, spec), enabled),
-          ...(mcpToolDenied(this.mcpPolicy(), row.connection, spec)
-            ? { denied: DENIED_TOOL_WORDS }
-            : {}),
+          rule: integrationRule(this.allowed(row, spec, reads), enabled),
+          ...(mcpToolDenied(policy, row.connection, spec) ? { denied: DENIED_TOOL_WORDS } : {}),
           description: spec.offers ? `${spec.description} ${spec.offers}` : spec.description,
           input: spec.schema ?? spec.input.toJSONSchema(),
         };
@@ -1078,24 +1077,14 @@ Do not repeat this call; read ${name} to check what happened first.`
     };
   }
 
-  private allowed(row: Row, spec: IntegrationActionSpec): boolean {
-    return this.yeses.ruleAllows(row.ref, spec) || placeAsks(this.options.store, row, spec);
+  private allowed(row: Row, spec: IntegrationActionSpec, reads = this.options.store.ruleReads()) {
+    return this.yeses.ruleAllows(row.ref, spec, reads) || placeAsks(reads, row, spec);
   }
 
-  private grant(row: Row, spec: IntegrationActionSpec, allowed: boolean): void {
-    const all = this.options.store.approvals();
-    const actions = all[row.ref] ?? {};
-    if (allowed) actions[spec.name] = actionSignature(spec);
-    else delete actions[spec.name];
-    if (Object.keys(actions).length) all[row.ref] = actions;
-    else delete all[row.ref];
-    this.options.store.writeApprovals(all);
+  private grant(row: Row, spec: IntegrationActionSpec, allowed: boolean): IntegrationsView {
+    writeRules(this.options.store, row.ref, [spec], allowed);
     if (allowed) chooseAsks(this.options.store, row, spec, false);
-    // Any change of the rule or the switch ends Allow for the rest of this task (INF-2993).
-    const marks = this.options.store.ruleMarks();
-    marks[row.ref] = { ...(marks[row.ref] ?? {}), [spec.name]: randomUUID() };
-    this.options.store.writeRuleMarks(marks);
-    this.changed();
+    return this.changed();
   }
 
   /**
@@ -1117,9 +1106,9 @@ Do not repeat this call; read ${name} to check what happened first.`
     if (!spec) throw new IntegrationRefusal(`${this.viewOf(row).name} has no action ${action}.`);
     // Kept before the grant goes, so no reading between them finds the place asking.
     if (!allowed) chooseAsks(this.options.store, row, spec, true);
-    this.grant(row, spec, allowed);
+    const view = this.grant(row, spec, allowed);
     this.options.ruleChanged?.();
-    return this.view();
+    return view;
   }
 
   /** Settings' list of saved places and open tasks' yeses (INF-7339 piece 2). */
@@ -1274,8 +1263,9 @@ Do not repeat this call; read ${name} to check what happened first.`
       waiting.done();
     }
     const after = this.byId(id);
-    for (const spec of after.connection.actions)
-      if (this.allowed(after, spec)) this.grant(after, spec, false);
+    const reads = this.options.store.ruleReads();
+    const allowed = after.connection.actions.filter((spec) => this.allowed(after, spec, reads));
+    writeRules(this.options.store, after.ref, allowed, false);
     this.yeses.forgetConnection(after.ref);
     const view = this.changed();
     this.options.ruleChanged?.();
@@ -1680,7 +1670,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     return rows;
   }
 
-  private viewOf(row: Row): IntegrationView {
+  private viewOf(row: Row, reads = this.options.store.ruleReads()): IntegrationView {
     return {
       id: row.connection.id,
       kind: row.binding.kind,
@@ -1702,13 +1692,13 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);
-        const kept = this.keeps.keptFor(row.ref, spec.name);
+        const kept = this.keeps.keptFor(row.ref, spec.name, reads);
         return {
           name: spec.name,
           label: spec.label,
           effect: spec.effect,
           enabled,
-          rule: integrationRule(this.allowed(row, spec), enabled),
+          rule: integrationRule(this.allowed(row, spec, reads), enabled),
           ...(kept ? { placeKept: { asker: kept.asker, label: kept.label, at: kept.at } } : {}),
           ...(mcpToolDenied(this.mcpPolicy(), row.connection, spec)
             ? { blocked: true as const }

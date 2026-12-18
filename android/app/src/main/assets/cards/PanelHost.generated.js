@@ -121912,35 +121912,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsApprovalNever() {
     switch (currentLanguage()) {
       case "ar":
-        return `السماح لا يوافق أبدًا على إجراء منفصل، مثل النشر أو إرسال شيء.`;
+        return `السماح يوافق على هذا التشغيل، وعلى الاختبار الذي يسمّيه سبب فرد الطاقم إن سمّى اختبارًا؛ ولا يوافق أبدًا على أي شيء آخر، مثل النشر أو إرسال شيء.`;
       case "de":
-        return `Erlauben bestätigt nie eine eigene Handlung, etwa ein Deployment oder das Senden von etwas.`;
+        return `Erlauben bestätigt diesen Lauf und, wenn der Grund eines Crewmitglieds einen Test nennt, diesen Test; nie etwas anderes, etwa ein Deployment oder das Senden von etwas.`;
       case "es":
-        return `Permitir nunca aprueba una acción aparte, como desplegar o enviar algo.`;
+        return `Permitir aprueba esta ejecución y, cuando el motivo de un tripulante nombra una prueba, esa prueba; nunca nada más, como desplegar o enviar algo.`;
       case "fr":
-        return `Autoriser n’approuve jamais une action distincte, comme déployer ou envoyer quelque chose.`;
+        return `Autoriser approuve cette exécution et, quand la raison d’un équipier nomme un test, ce test ; jamais rien d’autre, comme déployer ou envoyer quelque chose.`;
       case "ja":
-        return `許可しても、デプロイや送信などの別の操作が承認されることはありません。`;
+        return `許可すると、この実行と、乗組員の理由がテストを挙げている場合はそのテストが承認されます。デプロイや送信など、それ以外が承認されることはありません。`;
       case "ko":
-        return `허용해도 배포나 무언가를 보내는 것 같은 별도의 행동은 승인되지 않아요.`;
+        return `허용하면 이 실행과, 선원의 이유가 테스트를 밝힌 경우 그 테스트가 승인돼요. 배포나 무언가를 보내는 것 같은 다른 것은 절대 승인되지 않아요.`;
       case "pl":
-        return `Zezwolenie nigdy nie zatwierdza osobnego działania, takiego jak wdrożenie czy wysłanie czegoś.`;
+        return `Zezwolenie zatwierdza to uruchomienie oraz, gdy powód członka załogi nazywa test, ten test; nigdy nic innego, takiego jak wdrożenie czy wysłanie czegoś.`;
       case "pt-BR":
-        return `Permitir nunca aprova uma ação separada, como implantar ou enviar algo.`;
+        return `Permitir aprova esta execução e, quando o motivo de um tripulante nomeia um teste, esse teste; nunca mais nada, como implantar ou enviar algo.`;
       case "ru":
-        return `Разрешение никогда не одобряет отдельное действие, например развёртывание или отправку чего-либо.`;
+        return `Разрешение одобряет этот запуск и, если причина члена экипажа называет проверку, эту проверку; никогда ничего другого, например развёртывание или отправку чего-либо.`;
       case "vi":
-        return `Việc cho phép không bao giờ duyệt một hành động riêng biệt, như triển khai hay gửi dữ liệu.`;
+        return `Việc cho phép duyệt lần chạy này và, khi lý do của thủy thủ nêu một bài kiểm tra, bài kiểm tra đó; không bao giờ duyệt điều gì khác, như triển khai hay gửi dữ liệu.`;
       case "zh-Hans":
-        return `允许从不批准另外的操作，例如部署或发送内容。`;
+        return `允许会批准这次运行，以及船员理由中点名的测试（如有）；从不批准其他任何操作，例如部署或发送内容。`;
       case "zh-Hant":
-        return `允許從不核准另外的動作，例如部署或傳送內容。`;
+        return `允許會核准這次執行，以及船員理由中點名的測試（如有）；從不核准其他任何動作，例如部署或傳送內容。`;
       case "en-XA":
-        return `[Åļļöŵîñĝ ñéṽéŕ áþþŕöṽéš á šéþáŕáţé áçţîöñ, šûçĥ áš ðéþļöýîñĝ öŕ šéñðîñĝ šöɱéţĥîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Åļļöŵîñĝ áþþŕöṽéš ţĥîš ŕûñ áñð, ŵĥéñ á çŕéŵɱáţé'š ŕéášöñ ñáɱéš á ţéšţ, ţĥáţ ţéšţ; ñéṽéŕ áñýţĥîñĝ éļšé, šûçĥ áš ðéþļöýîñĝ öŕ šéñðîñĝ šöɱéţĥîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Allowing never approves a separate action, such as deploying or sending something.‬`;
+        return `‮Allowing approves this run and, when a crewmate's reason names a test, that test; never anything else, such as deploying or sending something.‬`;
     }
-    return `Allowing never approves a separate action, such as deploying or sending something.`;
+    return `Allowing approves this run and, when a crewmate's reason names a test, that test; never anything else, such as deploying or sending something.`;
   }
   function secretsApprovalNotKept() {
     switch (currentLanguage()) {
@@ -231532,6 +231532,138 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `You started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`;
   }
+  function taskRecordRenewedBoth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقلت إلى محادثة جديدة لأن التعليمات والأدوات التي بدأت بها المحادثة السابقة تغيّرت. المحادثة السابقة محفوظة.`;
+      case "de":
+        return `Sie läuft in einem neuen Gespräch weiter, weil sich die Anweisungen und Werkzeuge geändert haben, mit denen das frühere begann. Das frühere bleibt erhalten.`;
+      case "es":
+        return `Pasó a una conversación nueva porque cambiaron las instrucciones y las herramientas con las que empezó la anterior. La anterior se conserva.`;
+      case "fr":
+        return `Elle est passée à une nouvelle conversation, car les instructions et les outils avec lesquels la précédente avait commencé ont changé. La précédente est conservée.`;
+      case "ja":
+        return `以前の会話の開始時から指示とツールが変わったため、新しい会話に移りました。以前の会話は残っています。`;
+      case "ko":
+        return `이전 대화를 시작할 때의 지침과 도구가 바뀌어 새 대화로 옮겼어요. 이전 대화는 그대로 남아 있어요.`;
+      case "pl":
+        return `Przeszło do nowej rozmowy, ponieważ zmieniły się instrukcje i narzędzia, z którymi zaczęła się wcześniejsza. Wcześniejsza rozmowa jest zachowana.`;
+      case "pt-BR":
+        return `Ela passou para uma nova conversa porque as instruções e as ferramentas com que a anterior começou mudaram. A anterior foi mantida.`;
+      case "ru":
+        return `Она перешла в новый разговор, потому что изменились инструкции и инструменты, с которыми начался прежний. Прежний разговор сохранён.`;
+      case "vi":
+        return `Tác vụ đã chuyển sang cuộc trò chuyện mới vì các chỉ dẫn và công cụ có từ khi cuộc trò chuyện trước bắt đầu đã thay đổi. Cuộc trò chuyện trước vẫn được giữ lại.`;
+      case "zh-Hans":
+        return `它已转到新的对话，因为之前的对话开始时所用的指令和工具有了变化。之前的对话已保留。`;
+      case "zh-Hant":
+        return `它已轉到新的對話，因為之前的對話開始時所用的指示和工具有了變化。之前的對話已保留。`;
+      case "en-XA":
+        return `[Îţ ɱöṽéð ţö á ñéŵ çöñṽéŕšáţîöñ, ƀéçáûšé ţĥé îñšţŕûçţîöñš áñð ţööļš îţš éáŕļîéŕ öñé šţáŕţéð ŵîţĥ çĥáñĝéð. Ţĥé éáŕļîéŕ öñé îš ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It moved to a new conversation, because the instructions and tools its earlier one started with changed. The earlier one is kept.‬`;
+    }
+    return `It moved to a new conversation, because the instructions and tools its earlier one started with changed. The earlier one is kept.`;
+  }
+  function taskRecordRenewedInstructions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقلت إلى محادثة جديدة لأن التعليمات التي بدأت بها المحادثة السابقة تغيّرت. المحادثة السابقة محفوظة.`;
+      case "de":
+        return `Sie läuft in einem neuen Gespräch weiter, weil sich die Anweisungen geändert haben, mit denen das frühere begann. Das frühere bleibt erhalten.`;
+      case "es":
+        return `Pasó a una conversación nueva porque cambiaron las instrucciones con las que empezó la anterior. La anterior se conserva.`;
+      case "fr":
+        return `Elle est passée à une nouvelle conversation, car les instructions avec lesquelles la précédente avait commencé ont changé. La précédente est conservée.`;
+      case "ja":
+        return `以前の会話の開始時から指示が変わったため、新しい会話に移りました。以前の会話は残っています。`;
+      case "ko":
+        return `이전 대화를 시작할 때의 지침이 바뀌어 새 대화로 옮겼어요. 이전 대화는 그대로 남아 있어요.`;
+      case "pl":
+        return `Przeszło do nowej rozmowy, ponieważ zmieniły się instrukcje, z którymi zaczęła się wcześniejsza. Wcześniejsza rozmowa jest zachowana.`;
+      case "pt-BR":
+        return `Ela passou para uma nova conversa porque as instruções com que a anterior começou mudaram. A anterior foi mantida.`;
+      case "ru":
+        return `Она перешла в новый разговор, потому что изменились инструкции, с которыми начался прежний. Прежний разговор сохранён.`;
+      case "vi":
+        return `Tác vụ đã chuyển sang cuộc trò chuyện mới vì các chỉ dẫn có từ khi cuộc trò chuyện trước bắt đầu đã thay đổi. Cuộc trò chuyện trước vẫn được giữ lại.`;
+      case "zh-Hans":
+        return `它已转到新的对话，因为之前的对话开始时所用的指令有了变化。之前的对话已保留。`;
+      case "zh-Hant":
+        return `它已轉到新的對話，因為之前的對話開始時所用的指示有了變化。之前的對話已保留。`;
+      case "en-XA":
+        return `[Îţ ɱöṽéð ţö á ñéŵ çöñṽéŕšáţîöñ, ƀéçáûšé ţĥé îñšţŕûçţîöñš îţš éáŕļîéŕ öñé šţáŕţéð ŵîţĥ çĥáñĝéð. Ţĥé éáŕļîéŕ öñé îš ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It moved to a new conversation, because the instructions its earlier one started with changed. The earlier one is kept.‬`;
+    }
+    return `It moved to a new conversation, because the instructions its earlier one started with changed. The earlier one is kept.`;
+  }
+  function taskRecordRenewedTools() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقلت إلى محادثة جديدة لأن الأدوات التي بدأت بها المحادثة السابقة تغيّرت. المحادثة السابقة محفوظة.`;
+      case "de":
+        return `Sie läuft in einem neuen Gespräch weiter, weil sich die Werkzeuge geändert haben, mit denen das frühere begann. Das frühere bleibt erhalten.`;
+      case "es":
+        return `Pasó a una conversación nueva porque cambiaron las herramientas con las que empezó la anterior. La anterior se conserva.`;
+      case "fr":
+        return `Elle est passée à une nouvelle conversation, car les outils avec lesquels la précédente avait commencé ont changé. La précédente est conservée.`;
+      case "ja":
+        return `以前の会話の開始時からツールが変わったため、新しい会話に移りました。以前の会話は残っています。`;
+      case "ko":
+        return `이전 대화를 시작할 때의 도구가 바뀌어 새 대화로 옮겼어요. 이전 대화는 그대로 남아 있어요.`;
+      case "pl":
+        return `Przeszło do nowej rozmowy, ponieważ zmieniły się narzędzia, z którymi zaczęła się wcześniejsza. Wcześniejsza rozmowa jest zachowana.`;
+      case "pt-BR":
+        return `Ela passou para uma nova conversa porque as ferramentas com que a anterior começou mudaram. A anterior foi mantida.`;
+      case "ru":
+        return `Она перешла в новый разговор, потому что изменились инструменты, с которыми начался прежний. Прежний разговор сохранён.`;
+      case "vi":
+        return `Tác vụ đã chuyển sang cuộc trò chuyện mới vì các công cụ có từ khi cuộc trò chuyện trước bắt đầu đã thay đổi. Cuộc trò chuyện trước vẫn được giữ lại.`;
+      case "zh-Hans":
+        return `它已转到新的对话，因为之前的对话开始时所用的工具有了变化。之前的对话已保留。`;
+      case "zh-Hant":
+        return `它已轉到新的對話，因為之前的對話開始時所用的工具有了變化。之前的對話已保留。`;
+      case "en-XA":
+        return `[Îţ ɱöṽéð ţö á ñéŵ çöñṽéŕšáţîöñ, ƀéçáûšé ţĥé ţööļš îţš éáŕļîéŕ öñé šţáŕţéð ŵîţĥ çĥáñĝéð. Ţĥé éáŕļîéŕ öñé îš ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It moved to a new conversation, because the tools its earlier one started with changed. The earlier one is kept.‬`;
+    }
+    return `It moved to a new conversation, because the tools its earlier one started with changed. The earlier one is kept.`;
+  }
+  function taskRecordRenewedUpdate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقلت إلى محادثة جديدة لأن التطبيق حُدّث. المحادثة السابقة محفوظة.`;
+      case "de":
+        return `Sie läuft in einem neuen Gespräch weiter, weil die App aktualisiert wurde. Das frühere bleibt erhalten.`;
+      case "es":
+        return `Pasó a una conversación nueva porque la app se actualizó. La anterior se conserva.`;
+      case "fr":
+        return `Elle est passée à une nouvelle conversation, car l'app a été mise à jour. La précédente est conservée.`;
+      case "ja":
+        return `アプリがアップデートされたため、新しい会話に移りました。以前の会話は残っています。`;
+      case "ko":
+        return `앱이 업데이트되어 새 대화로 옮겼어요. 이전 대화는 그대로 남아 있어요.`;
+      case "pl":
+        return `Przeszło do nowej rozmowy, ponieważ aplikacja została zaktualizowana. Wcześniejsza rozmowa jest zachowana.`;
+      case "pt-BR":
+        return `Ela passou para uma nova conversa porque o app foi atualizado. A anterior foi mantida.`;
+      case "ru":
+        return `Она перешла в новый разговор, потому что приложение обновилось. Прежний разговор сохранён.`;
+      case "vi":
+        return `Tác vụ đã chuyển sang cuộc trò chuyện mới vì ứng dụng đã được cập nhật. Cuộc trò chuyện trước vẫn được giữ lại.`;
+      case "zh-Hans":
+        return `它已转到新的对话，因为应用已更新。之前的对话已保留。`;
+      case "zh-Hant":
+        return `它已轉到新的對話，因為應用程式已更新。之前的對話已保留。`;
+      case "en-XA":
+        return `[Îţ ɱöṽéð ţö á ñéŵ çöñṽéŕšáţîöñ, ƀéçáûšé ţĥé áþþ ŵáš ûþðáţéð. Ţĥé éáŕļîéŕ öñé îš ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It moved to a new conversation, because the app was updated. The earlier one is kept.‬`;
+    }
+    return `It moved to a new conversation, because the app was updated. The earlier one is kept.`;
+  }
   function taskStartWaitsTag(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -252444,6 +252576,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskRecordCrewRefusedNote,
     taskRecordLeftBacklogHeldFirstmate,
     taskRecordLeftBacklogHeldYou,
+    taskRecordRenewedBoth,
+    taskRecordRenewedInstructions,
+    taskRecordRenewedTools,
+    taskRecordRenewedUpdate,
     taskStartWaitsTag,
     taskStartWithFirstmate,
     taskStatusComputerCatchingUp,
@@ -259097,6 +259233,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskRecordCrewRefusedNote": ["provider"],
     "taskRecordLeftBacklogHeldFirstmate": [],
     "taskRecordLeftBacklogHeldYou": [],
+    "taskRecordRenewedBoth": [],
+    "taskRecordRenewedInstructions": [],
+    "taskRecordRenewedTools": [],
+    "taskRecordRenewedUpdate": [],
     "taskStartWaitsTag": ["task"],
     "taskStartWithFirstmate": ["task"],
     "taskStatusComputerCatchingUp": ["computer", "time"],

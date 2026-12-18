@@ -47,6 +47,7 @@ import {
   writeAnthropicToolUse,
 } from "./anthropicDialect";
 import { claimedPort } from "./claimedPort";
+import { keepCrewGroupsOff } from "./crewGroupsOff";
 import { piStubRuntime } from "./piStubRuntime";
 import { type PlacedHome, startPlacedHome } from "./placedHome";
 import { stopPlacedWorld, stops } from "./placedWorldStops";
@@ -98,6 +99,7 @@ let clock: () => number = Date.now;
  */
 export function placedWorldHooks(file: { now: () => number; reset: () => void }): void {
   clock = file.now;
+  keepCrewGroupsOff();
   beforeAll(startPlacedModel);
   afterAll(stopPlacedModel);
   afterEach(async () => {
@@ -272,6 +274,7 @@ export function startHome(
     claude?: ContractWorld;
     scheduleCopy?: Parameters<typeof startPlacedHome>[0]["scheduleCopy"];
     scheduleRequestLimit?: Parameters<typeof startPlacedHome>[0]["scheduleRequestLimit"];
+    homeLog?: (line: string) => void;
   } = {},
 ): PlacedHome {
   const home = startPlacedHome({
@@ -315,7 +318,10 @@ export function startHome(
             createPiSessionFactory({ agentDir: join(userData, "pi-agent") }),
         }
       : {}),
-    log: (line) => process.env.PLACED_DEBUG && process.stderr.write(`[home] ${line}\n`),
+    log: (line) => {
+      extra.homeLog?.(line);
+      if (process.env.PLACED_DEBUG) process.stderr.write(`[home] ${line}\n`);
+    },
   });
   stops.push(home.quit);
   return home;
@@ -426,6 +432,8 @@ export async function world(
     updateReturnMs?: number;
     /** Each line the computer logs, as its own log keeps them. */
     computerLog?: (line: string) => void;
+    /** Each line the home logs, as its own log keeps them, across its restarts. */
+    homeLog?: (line: string) => void;
     /** The home's github.com sign-in, whose integrations its crew there reaches through its task channel. */
     github?: Parameters<typeof startPlacedHome>[0]["github"];
     secrets?: Parameters<typeof startPlacedHome>[0]["secrets"];

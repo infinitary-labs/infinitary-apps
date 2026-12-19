@@ -51,6 +51,14 @@ export type PageEntry = {
   moved?: string;
   /** The last address it showed, kept for when its window has gone. */
   lastUrl?: string;
+  /**
+   * Where the crewmate's own open of the page, or its reopen in another
+   * profile, began (`from`) when redirects brought it to another address
+   * (`to`), such as a program's sign-in whose authorize request left its
+   * pending request in this context's cookies alone (docs/task-browser.md,
+   * "Signed-in sites").
+   */
+  redirected?: { from: string; to: string };
   /** The page's request for a file that its crewmate has not answered yet. */
   chooser?: HostFileChooser;
 };
@@ -518,6 +526,17 @@ export async function loadOwn(
   } finally {
     entry.loading = false;
   }
+}
+
+/**
+ * The crewmate's own open of an address, which notes where redirects
+ * brought the page (`PageEntry.redirected`), or that they brought it nowhere else.
+ */
+export async function openOwn(entry: PageEntry, url: string): Promise<HostLoadOutcome> {
+  const outcome = await loadOwn(entry, entry.page.load(url));
+  const landed = entry.page.url();
+  entry.redirected = outcome.ok && landed && landed !== url ? { from: url, to: landed } : undefined;
+  return outcome;
 }
 
 /** Whether the captain allowed this public host and port over plain http in a browser (Open over http). */

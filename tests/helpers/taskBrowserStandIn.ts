@@ -144,6 +144,13 @@ export class FakeStore {
   }
 }
 
+/**
+ * The servers a page's loads reach: for a request to `url`, the address
+ * its answer redirects to, having set what it sets in the cookies of the
+ * browser that asked; nothing for an answer that is the page itself.
+ */
+export type Servers = (url: string, cookies: FakeJar) => string | undefined;
+
 /** A page that answers like a real one and writes down what it was asked to do. */
 export class FakePage implements HostBrowserPage {
   effects: string[] = [];
@@ -170,6 +177,8 @@ export class FakePage implements HostBrowserPage {
   watcher: ((frame: HostBrowserFrame) => void) | undefined;
   /** The size it lays out at: the one it opened at, until the core resizes it. */
   size: { width: number; height: number };
+  /** The servers its loads reach; none redirects without them. */
+  servers?: Servers;
 
   /** A page another page opened takes its session's policy, its site data and its own events. */
   constructor(
@@ -235,10 +244,17 @@ export class FakePage implements HostBrowserPage {
   load = async (url: string): Promise<HostLoadOutcome> => {
     this.effects.push(`load ${url}`);
     if (this.pendingLoad) return this.pendingLoad;
-    if (!this.opened.allow({ url, topLevel: true }))
-      return { ok: false, code: "ERR_BLOCKED_BY_CLIENT" };
-    this.current = url;
-    this.opened.onNavigated(url);
+    // Each redirect is a request of its own, which the core allows or refuses as it leaves.
+    let at = url;
+    for (;;) {
+      if (!this.opened.allow({ url: at, topLevel: true }))
+        return { ok: false, code: "ERR_BLOCKED_BY_CLIENT" };
+      const next = this.servers?.(at, this.cookies);
+      if (next === undefined) break;
+      at = next;
+    }
+    this.current = at;
+    this.opened.onNavigated(at);
     return this.loadOutcome;
   };
   history = async (direction: "back" | "forward"): Promise<HostLoadOutcome> => {
@@ -408,6 +424,8 @@ export function harness(
     audit?: TaskBrowsersOptions["audit"];
     /** Whether anything takes the audit events now; always when absent. */
     auditing?: TaskBrowsersOptions["auditing"];
+    /** The servers every page's loads reach, which may redirect them; none when absent. */
+    servers?: Servers;
   } = {},
 ) {
   const pages: FakePage[] = [];
@@ -442,6 +460,7 @@ export function harness(
       if (input.installedOnly && options.installedRefusal) throw options.installedRefusal;
       const page = input.kept ? new FakePage(input, kept.cookies, kept.store) : new FakePage(input);
       if (options.engine) page.engine = options.engine;
+      if (options.servers) page.servers = options.servers;
       pages.push(page);
       return page;
     },
@@ -562,6 +581,7 @@ export function openPopup(opener: FakePage, url: string): FakePage | undefined {
     opener.store,
   );
   page.current = url;
+  if (opener.servers) page.servers = opener.servers;
   popup.opened(page);
   return page;
 }

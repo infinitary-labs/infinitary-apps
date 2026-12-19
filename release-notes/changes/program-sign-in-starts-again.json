@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "program-sign-in-starts-again",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Signing a program on your computer in through a task's browser now finishes",
+      "body": "When a crewmate asks you to sign a program on your computer in through its browser, such as a command-line tool waiting for its sign-in, taking control now opens that sign-in again from its start in the browser that keeps your sign-ins. Signing in there returns to the program, as it expects. Before, the page reopened without the program's waiting request, and signing in ended on the provider's own site.",
+      "noPicture": "No view changes how it looks: the page under your control opens from the sign-in's start, and its address shows it.",
+      "noDocsSite": "The crew's browser page says what a sign-in keeps, not where its page reopens; this fix makes a sign-in that returns to a program on the computer finish.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

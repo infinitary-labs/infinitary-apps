@@ -12,6 +12,7 @@ import {
   openPopup,
   PICTURE,
   PNG,
+  type Servers,
 } from "../../../tests/helpers/taskBrowserStandIn";
 import type { HostCookie } from "../host";
 import type { BrowserNode } from "./outline";
@@ -242,6 +243,141 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
     // The browser's own stop leaves the kept profile signed in.
     h.browsers.closeTask("t1");
     expect(h.kept.cookies.cookies.map((cookie) => cookie.name)).toContain("sid");
+  });
+
+  // A program on this computer signs in through a provider that keeps the pending request in
+  // the cookies of the browser that asked to authorize, then shows its bare sign-in page; signing
+  // in returns to the program's own address only in that browser, and to the provider's home
+  // anywhere else, as auth.openai.com does for Codex.
+  const PROGRAM_SIGN_IN =
+    "https://auth.openai.com/oauth/authorize?response_type=code&client_id=app_program&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback&scope=openid+profile+email+offline_access&code_challenge=Q3ZWlzLWNoYWxsZW5nZQ&code_challenge_method=S256&state=st4te";
+  const provider: Servers = (url, cookies) => {
+    const at = new URL(url);
+    if (at.origin !== "https://auth.openai.com") return undefined;
+    if (at.pathname === "/oauth/authorize") {
+      void cookies.set([
+        {
+          name: "login_session",
+          value: at.searchParams.get("state") ?? "",
+          domain: "auth.openai.com",
+          hostOnly: true,
+          path: "/",
+          secure: true,
+          httpOnly: true,
+          sameSite: "lax",
+        },
+      ]);
+      return "https://auth.openai.com/log-in";
+    }
+    if (at.pathname === "/log-in/password") {
+      const pending = cookies.cookies.find((cookie) => cookie.name === "login_session");
+      return pending
+        ? `http://localhost:1455/auth/callback?code=c0de&state=${pending.value}`
+        : "https://chatgpt.com/";
+    }
+    return undefined;
+  };
+
+  it("starts a program's sign-in again in the kept profile, so signing in there returns to the program", async () => {
+    const signIns = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => 1_000);
+    const h = harness({ signIns, now: () => 1_000, servers: provider });
+    await h.browsers.forTask("t1").navigate({ url: PROGRAM_SIGN_IN });
+    const own = h.pages[0] as FakePage;
+    expect(own.current).toBe("https://auth.openai.com/log-in");
+    const handle = { session: h.browsers.session, generation: 1 };
+    expect(await h.browsers.requestHelp("t1", { ...request, site: "auth.openai.com" })).toEqual({
+      ok: true,
+      handle,
+    });
+    expect(await h.browsers.takeControl("t1", handle)).toEqual({ ok: true });
+    const kept = h.pages.at(-1) as FakePage;
+    expect(own.closed).toBe(true);
+    expect(kept.opened.kept).toBe(true);
+    expect(kept.effects.filter((effect) => effect.startsWith("load "))).toEqual([
+      `load ${PROGRAM_SIGN_IN}`,
+    ]);
+    expect(kept.current).toBe("https://auth.openai.com/log-in");
+    // The captain signs in on the page the kept profile shows.
+    await kept.load("https://auth.openai.com/log-in/password");
+    expect(kept.current).toBe("http://localhost:1455/auth/callback?code=c0de&state=st4te");
+  });
+
+  // Formal verification bounded check (docs/task-browser.md, "Signed-in sites"):
+  // Rule: a sign-in move reopens the page in the kept profile where the crewmate's own open began
+  // while the page is still where that open's redirects landed, and at the page's own address
+  // otherwise; Use my sign-in never opens there a site the task may not use there.
+  it("bounded check: a sign-in move reopens at the start of a redirected open only while the page is where it landed, and Use my sign-in opens no site the task may not use", async () => {
+    const landed = "http://localhost:5173/account";
+    const STARTS = {
+      none: landed,
+      "same-site": "http://localhost:5173/start?next=account",
+      "sign-in-page": "https://login.example/authorize?client_id=app&state=s1",
+      unrelated: "https://links.example/r?to=account",
+      program: "http://127.0.0.1:8765/login",
+    } as const;
+    type Start = keyof typeof STARTS;
+    const WHERE = {
+      landed,
+      "same-page": `${landed}?tab=2`,
+      moved: "http://localhost:5173/settings",
+    } as const;
+    type Where = keyof typeof WHERE;
+    const servers: Servers = (url) =>
+      url !== landed && Object.values(STARTS).some((start) => start === url) ? landed : undefined;
+    const siteOfUrl = (url: string): string => new URL(url).host;
+
+    let cases = 0;
+    for (const path of ["take-control", "grant"] as const) {
+      for (const start of Object.keys(STARTS) as Start[]) {
+        for (const where of Object.keys(WHERE) as Where[]) {
+          cases += 1;
+          const label = `${path} / ${start} / ${where}`;
+          const signIns = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => 1_000);
+          const h = { ...harness({ signIns, now: () => 1_000, servers }), signIns };
+          // On the grant's path, another task first saved the site's sign-in through login.example.
+          if (path === "grant") await signedInAndReturned(h);
+          const taskId = path === "grant" ? "t2" : "t1";
+          await h.browsers.forTask(taskId).navigate({ url: STARTS[start] });
+          const own = h.pages.at(-1) as FakePage;
+          expect(own.opened.kept, label).toBeUndefined();
+          expect(own.current, label).toBe(landed);
+          if (where !== "landed") {
+            own.current = WHERE[where];
+            own.opened.onNavigated(WHERE[where]);
+          }
+          const handle = { session: h.browsers.session, generation: 1 };
+          if (path === "take-control") {
+            expect(await h.browsers.requestHelp(taskId, request), label).toEqual({
+              ok: true,
+              handle,
+            });
+            expect(await h.browsers.takeControl(taskId, handle), label).toEqual({ ok: true });
+          } else {
+            const { signIn: _signIn, ...plain } = request;
+            expect(await h.browsers.requestHelp(taskId, plain), label).toEqual({
+              ok: true,
+              handle,
+            });
+            expect(await h.browsers.grantSavedSignIn(taskId, handle), label).toEqual({ ok: true });
+          }
+          const kept = h.pages.at(-1) as FakePage;
+          expect(kept.opened.kept, label).toBe(true);
+          expect(own.closed, label).toBe(true);
+
+          // Worked out from the rule alone: the start while the page is still on the page its
+          // redirects landed on, if the task may use its site there; else the page's own address.
+          const mayUse = (site: string): boolean =>
+            path === "take-control" || site === "localhost:5173" || site === "login.example";
+          const replays = start !== "none" && where !== "moved" && mayUse(siteOfUrl(STARTS[start]));
+          const loads = kept.effects.filter((effect) => effect.startsWith("load "));
+          expect(loads[0], label).toBe(`load ${replays ? STARTS[start] : WHERE[where]}`);
+          for (const load of loads) {
+            expect(mayUse(siteOfUrl(load.slice("load ".length))), `${label}: ${load}`).toBe(true);
+          }
+        }
+      }
+    }
+    expect(cases).toBe(30);
   });
 
   it("carries the site's rule on this computer's list in the fact while the captain holds the kept browser, so Return control starts from it", async () => {

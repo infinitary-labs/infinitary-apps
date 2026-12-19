@@ -40,6 +40,7 @@ import {
   browserCountWord,
   heldRefusal,
   loadOwn,
+  openOwn,
   type PageEntry,
   pageAddress,
   Queues,
@@ -1334,7 +1335,7 @@ export class TaskBrowsers {
         // A page that is already gone has nothing left to close.
       }
     }
-    const outcome = await loadOwn(entry, page.load(url)).catch(
+    const outcome = await openOwn(entry, url).catch(
       (): HostLoadOutcome => ({ ok: false, code: "ERR_FAILED" }),
     );
     this.options.onChange?.(taskId);

@@ -33,7 +33,7 @@ import {
   standingAuthorization,
   taskPull,
 } from "./mergeAuthorization";
-import { approvalOwner } from "./mergeIssuerWords";
+import { approvalOwner, offerHead } from "./mergeIssuerWords";
 import { publicationRepo } from "./publicationRepo";
 import { readingBasesOf } from "./reviewCarry";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
@@ -628,6 +628,7 @@ export class KeptApproval {
         ? originalStackBase(this.host.tasks, record, repo, baseline.headSha)
         : undefined;
     const boundReview = review ?? (pull?.review?.repoId ? pull.review : undefined);
+    const baselineOrigin = "destination" in baseline ? baseline.destination?.origin : undefined;
     return {
       version: 1,
       id: randomUUID(),
@@ -650,6 +651,8 @@ export class KeptApproval {
         host: offer.host,
         owner: offer.owner,
         name: offer.name,
+        // The destination the offer was verified against (`matchesOfferDestination`).
+        ...(baselineOrigin ? { origin: baselineOrigin } : {}),
         prNumber: baseline.prNumber,
         branch:
           review?.branch ?? pull?.branch ?? currentChange(record.delivery, record.branch).branch,
@@ -934,6 +937,8 @@ export class KeptApproval {
       unattended,
       approvedAt: authorization.at,
       place: authorization.target,
+      offerBound: offerHead(authorization) !== undefined,
+      rebaseSent: authorization.rebaseSent?.includes(head) === true,
       unresolved: () =>
         this.unresolvedSend(taskId, authorization.target, sent)
           ? // i18n-exempt: served in the merge answer, stays English
@@ -967,7 +972,7 @@ export class KeptApproval {
       },
       markUnbound: () => this.markAttempt(taskId, sent, "unbound"),
       markUnconfirmed: () => this.markAttempt(taskId, sent, "unconfirmed"),
-      beforeDispatch: (dispatchHead, mark) => {
+      beforeDispatch: (dispatchHead, mark, rebase) => {
         const record = this.host.tasks.get(taskId);
         const now = standingAuthorization(record?.delivery);
         if (!record || TaskService.isClosed(record)) return "the task closed";
@@ -1004,11 +1009,21 @@ export class KeptApproval {
           return "a new merge card is up";
         }
         if (mark) return undefined;
+        // Read from the approval as it stands now, not as this guard was made.
+        if (rebase && now.rebaseSent?.includes(dispatchHead))
+          // i18n-exempt: served in the merge answer, stays English
+          return "this approval already attempted a branch update from this version";
         sent = randomUUID();
         this.host.tasks.delivery.recordPermissionRecords(taskId, {
           mergeAuthorization: {
             ...now,
-            attempt: { token: sent, head: dispatchHead, at: this.host.now() },
+            ...(rebase ? { rebaseSent: [...(now.rebaseSent ?? []), dispatchHead] } : {}),
+            attempt: {
+              token: sent,
+              head: dispatchHead,
+              at: this.host.now(),
+              ...(rebase ? { unbound: true as const, rebase } : {}),
+            },
           },
         });
         return undefined;

@@ -7842,6 +7842,13 @@ taskKeptTempForever	size
 taskLeftoversEvidence	size	
 taskLeftoversEvidenceAnd	count,size	count
 taskLeftoversOthers	count,size	count
+taskLetGoEnded	programs	
+taskLetGoEndedNotEnded	ended,survived	
+taskLetGoFoldersInUse	programs	
+taskLetGoFoldersUnchecked		
+taskLetGoLine	what	
+taskLetGoLineAnd	folders,what	
+taskLetGoNotEnded	programs	
 taskMoveCrashHeld		
 taskMoveWithFirstmate		
 taskNextMoveCrewStopped	ago,until,why	

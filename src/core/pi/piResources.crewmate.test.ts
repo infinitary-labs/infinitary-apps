@@ -737,6 +737,18 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     }
   });
 
+  // A Claude client that has waited lets go, and what its commands left running
+  // in their own groups then ends (docs/leftover-programs.md); a crewmate that
+  // was never told would lose a program it meant to keep past the wait.
+  it("tells a Claude crewmate, in either tool form, what its wait ends, and no other crewmate", () => {
+    const ends = "A program your bash leaves running with & or nohup ends once you have waited";
+    for (const mode of ["tools", "commands"] as const) {
+      expect(withAppToolWords(mode, () => crewmateBackendNote("claude"))).toContain(ends);
+      expect(withAppToolWords(mode, () => crewmateBackendNote("pi"))).not.toContain(ends);
+      expect(withAppToolWords(mode, () => crewmateBackendNote("antigravity"))).not.toContain(ends);
+    }
+  });
+
   // INF-13677's approved plan, part `commands-words-less-output`: Claude's client takes an
   // optional description on every Bash call, and real Claude sessions wrote one on each task
   // command line at about 150 output tokens a trial; only a Claude seat served commands is told

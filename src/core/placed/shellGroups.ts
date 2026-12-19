@@ -1,5 +1,6 @@
 import { hostPlatform } from "../platform";
 import { TaskService } from "../tasks/taskService";
+import { loadGroupExists } from "./loadGroup";
 import { descendsFrom, type ProcessReading, readProcesses } from "./processResources";
 import { type WindowsJobs, windowsJobs } from "./windowsProcesses";
 
@@ -11,11 +12,14 @@ import { type WindowsJobs, windowsJobs } from "./windowsProcesses";
  */
 export type ShellGroup = { owner: string; shellEnded: boolean; started?: string };
 
+/** How often each kept shell group is checked for still existing (`ShellGroups`). */
+const SHELL_GROUP_CHECK_MS = 5_000;
+
 /**
  * The process groups crewmate shells started in, each kept after its shell
- * ends until its task closes (`forgetClosed`): a program the shell left running,
- * with `&` or nohup, is still in its group. A program that starts a group of
- * its own, as setsid and tmux do, is not.
+ * ends until its task closes (`forgetClosed`, `take`) or the group is gone: a
+ * program the shell left running, with `&` or nohup, is still in its group. A
+ * program that starts a group of its own, as setsid and tmux do, is not.
  *
  * It is kept apart from `ProcessRoots.addGroup`, whose groups end with the run
  * that declared them and decide whose processor, memory and leftover programs
@@ -24,9 +28,16 @@ export type ShellGroup = { owner: string; shellEnded: boolean; started?: string 
 export class ShellGroups {
   private readonly groups = new Map<number, ShellGroup>();
   private readonly owners = new Map<string, Set<number>>();
+  private checking: NodeJS.Timeout | undefined;
 
-  /** `open` says whether an owner's task is still open; absent, every owner's is. */
-  constructor(private readonly open: (owner: string) => boolean = () => true) {}
+  /**
+   * `open` says whether an owner's task is still open; absent, every owner's
+   * is. `checkMs` is how often each kept group is checked for still existing.
+   */
+  constructor(
+    private readonly open: (owner: string) => boolean = () => true,
+    private readonly checkMs = SHELL_GROUP_CHECK_MS,
+  ) {}
 
   /** A shell started leading `group` for `owner`, born at `started` when known; the answer marks its end. */
   add(group: number, owner: string, started?: string): () => void {
@@ -39,6 +50,10 @@ export class ShellGroups {
     const owned = this.owners.get(owner) ?? new Set<number>();
     owned.add(group);
     this.owners.set(owner, owned);
+    if (!this.checking) {
+      this.checking = setInterval(() => this.forgetGone(), this.checkMs);
+      this.checking.unref();
+    }
     return () => {
       shell.shellEnded = true;
     };
@@ -47,6 +62,39 @@ export class ShellGroups {
   of(group: number): ShellGroup | undefined {
     const shell = this.groups.get(group);
     return shell && this.open(shell.owner) ? { ...shell } : undefined;
+  }
+
+  /**
+   * The owner's groups, closed or not, which it forgets: its close's sweep
+   * ends what is still running in them (docs/leftover-programs.md).
+   */
+  take(owner: string): Map<number, ShellGroup> {
+    const taken = new Map<number, ShellGroup>();
+    for (const group of this.owners.get(owner) ?? []) {
+      const shell = this.groups.get(group);
+      if (shell) taken.set(group, { ...shell });
+      this.groups.delete(group);
+    }
+    this.owners.delete(owner);
+    return taken;
+  }
+
+  /**
+   * An emptied group never refills, and the system may give its number to
+   * anyone's new group, whose programs would count as the crew's once that
+   * group's own leader ends (`inCrewShell`). A Mac and Linux give a number
+   * out again only after cycling through the others, so a check every few
+   * seconds forgets the old group first.
+   */
+  private forgetGone(): void {
+    for (const [group, shell] of this.groups) {
+      if (loadGroupExists(group)) continue;
+      this.groups.delete(group);
+      this.owners.get(shell.owner)?.delete(group);
+    }
+    if (this.groups.size > 0) return;
+    clearInterval(this.checking);
+    this.checking = undefined;
   }
 
   forgetClosed(owners: Iterable<string>): void {
@@ -59,15 +107,16 @@ export class ShellGroups {
 }
 
 /**
- * The home's shell groups, each the crew's while its task is open and
- * forgotten once it closes or is removed.
+ * The home's shell groups, each the crew's while its task is open. A closed
+ * task's are kept until its close's sweep takes them (`take`), which begins
+ * after the record closes; a removed task's are forgotten at once.
  */
 export function shellGroupsOf(tasks: Pick<TaskService, "get" | "onChange">): ShellGroups {
   const groups = new ShellGroups((owner) => {
     const record = tasks.get(owner);
     return record !== undefined && !TaskService.isClosed(record);
   });
-  tasks.onChange(({ taskIds, removed }) => groups.forgetClosed([...taskIds, ...removed]));
+  tasks.onChange(({ removed }) => groups.forgetClosed(removed));
   return groups;
 }
 

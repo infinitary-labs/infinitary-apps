@@ -683,12 +683,14 @@ A GitLab project's direct-pr task delivers the way a GitHub one does: the crewma
   The merge PUT is unchanged ("Its merge" below).
   The rebase runs in a scratch repository that holds only what it fetched.
   The app does this only under a saved approval at that version, which names the project it covers; the captain's own click reads a behind request for it too, and a merge with no such approval keeps the existing "behind" stop and rewrites nothing.
-  The project folder is asked only where origin is, as git resolves it for a fetch and for a push (`insteadOf` and `pushInsteadOf` included), and again in the scratch repository.
-  Each address must be the approved project's own repository (`Forge.holdsRemote`): an https address with the same service and path as the publication origin saved with the approval (the offer's verified destination), on the forge's own host at the default port, the saved origin itself being such an https address (an ssh or http origin proves no service): the API that approves the request and reads the branch back reaches that service, so a route on another port, or an approval with no saved origin, is not proven the same and the branch stays on the crew's repair path.
+  The project folder is asked only where origin is, as git resolves it for a fetch and for a push (`insteadOf` and `pushInsteadOf` included).
+  Each address must identify the approved project's own repository (`Forge.holdsRemote`): the approved path on the forge's own https service at the default port, with a saved publication origin on that service (the offer's verified destination).
+  For a signed-in host, only the app's current Git endpoint mapping proves that HTTPS identity; the fetch, push and any read back still use the endpoint with the app's own Git authorization.
+  An unrelated loopback address or a direct address that bypasses the app's route cannot prove that identity.
   An ssh address, the scp form included, has no proven route, since the person's own ssh configuration may answer for another service, so it refuses before anything is read and the branch stays on the crew's repair path.
-  A remote made in the scratch repository from them is then the only route the fetch, the push and the read back use.
+  The scratch remote must resolve back to the exact checked fetch and push addresses before it can use either.
   Git does not follow a redirect from that address to another, in the fetch, the push and the read back of a failed push alike.
-  The automatic path refuses at two points: an address with a user name or password in it, as the project folder resolves it, is refused before scratch setup, and the addresses the scratch remote resolves are checked again for the same, before any is used on the network or in the redirect read.
+  The automatic path refuses an address with a user name or password in it before scratch setup, and refuses any further rewrite in the scratch remote.
   Git would receive such an address as a command argument; a sign-in held by a credential helper is not in the address and is unaffected.
   They pass the general `http.followRedirects=false` and, for each checked address, an `http.<address>.followRedirects=false` entry.
   Git gives a more specific matching rule priority over those whatever their order, so before any network call the app reads the effective `http.followRedirects` for each checked address and refuses unless it is `false`; a rule for a user name cannot match, since the admitted addresses have none.

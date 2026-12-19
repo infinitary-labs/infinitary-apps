@@ -43,7 +43,7 @@ export const FRAME_FIND_SCRIPT = `
     var opened = false;
     var child = null;
     for (var at = element; at; child = at, at = at.parentElement) {
-      if (at.tagName === "DETAILS" && !at.open && child?.tagName !== "SUMMARY") { at.open = true; opened = true; }
+      if (at.tagName === "DETAILS" && !at.open && !(at.hasAttribute("data-inf-feedback-fold") && child?.tagName === "SUMMARY")) { at.open = true; opened = true; }
     }
     return opened;
   }

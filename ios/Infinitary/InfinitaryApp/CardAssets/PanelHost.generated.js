@@ -282580,14 +282580,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var annotation = { enabled: false, mode: false, index: -1, current: null, queued: [], offered: false };
   var annotationControl = 'a,button,input,select,textarea,summary,label,[role=button],[contenteditable],[data-inf-action],[data-inf-draft]';
   function annotationParts() { return Array.from(document.querySelectorAll('[data-inf-target]')).filter(function(el) { return el.getClientRects().length && !el.matches(annotationControl); }); }
-  // Selected words are read, never pressed: words in a link (a task key's two parts among them), a button,
-  // a toggle's summary or an option's label belong to the part around them, while a press there keeps its
-  // own action. Only a field the person types in keeps its words to itself.
+  // Selected words belong to the surrounding part even when pressing them would act on a control.
+  // Typed fields keep their own words, and the generated feedback summary is not part of the source draft.
   var annotationWordsControl = 'input,select,textarea,[contenteditable]';
+  var annotationFeedbackSummary = '[data-inf-feedback-fold] > summary';
   function annotationPart(node, words) {
     var el = node && (node.nodeType === 1 ? node : node.parentElement);
     if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
-    if (el.closest('[data-inf-feedback-fold] > summary')) return null;
+    if (el.closest(annotationFeedbackSummary)) return null;
     return el.closest('[data-inf-target]');
   }
   function annotationBoundary(el, offset, start) {
@@ -282631,13 +282631,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (el.tagName !== 'TR') return el.textContent;
     return Array.from(el.cells, function(cell) { return cell.textContent.replace(/\\s+/g, ' ').trim(); }).filter(Boolean).join(' \\u00b7 ');
   }
+  function annotationExcerpt(range) {
+    var remaining = range.cloneRange(), text = '';
+    document.querySelectorAll(annotationFeedbackSummary).forEach(function(summary) {
+      if (!remaining.intersectsNode(summary)) return;
+      var before = remaining.cloneRange();
+      before.setEndBefore(summary);
+      text += before.toString();
+      remaining.setStartAfter(summary);
+    });
+    return text + remaining.toString();
+  }
   // keys: picked by keys in visual mode, so the host gives focus back to the words after Queue.
   function pickAnnotation(el, span, focusComment, keys) {
     if (!el) return;
     var range = span ? annotationRange(el, span) : null;
     if (span && !range) return;
     var rect = (range || el).getBoundingClientRect();
-    var text = range ? range.toString() : annotationWords(el) || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
+    var text = range ? annotationExcerpt(range) : annotationWords(el) || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
     var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : (el.matches(feedbackTextSelector) ? 'code' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question'), excerpt: text.slice(0,240) };
     if (span) note.span = span;
     annotation.current = note; paintAnnotations();
@@ -282999,7 +283010,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     var opened = false;
     var child = null;
     for (var at = element; at; child = at, at = at.parentElement) {
-      if (at.tagName === "DETAILS" && !at.open && child?.tagName !== "SUMMARY") { at.open = true; opened = true; }
+      if (at.tagName === "DETAILS" && !at.open && !(at.hasAttribute("data-inf-feedback-fold") && child?.tagName === "SUMMARY")) { at.open = true; opened = true; }
     }
     return opened;
   }
@@ -286711,7 +286722,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-4tT0Ccg9TgbCItEOGYx3UIcBi13Rc9TzYtP284szpj8=";
+  const FRAME_BRIDGE_SHA256 = "sha256-/dpFhJjx9udp8ye5CNnV/NN0GYxCgRF9FDQM2+GT0Lg=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

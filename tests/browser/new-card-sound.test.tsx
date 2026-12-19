@@ -10,7 +10,7 @@ import { openSize, openWindow } from "./window";
 
 /**
  * Sound for new cards (issue #396: "a short sound on every new card", with a
- * switch that is off until turned on; the captain's picks: Glass fifth by
+ * switch that is off until turned on; Glass fifth by
  * default, the other chimes in a list, and one chime for cards arriving
  * together). Turned on in Settings → Appearance by Tab and Space, a chime
  * picked from the list plays once, then each list of new cards plays the

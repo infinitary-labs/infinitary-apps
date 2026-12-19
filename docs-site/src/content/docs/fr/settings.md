@@ -157,7 +157,7 @@ La recherche de commandes propose aussi **Lire ou arrêter la musique d’ambian
 
 **Son des nouvelles cartes** joue un court carillon à chaque nouvelle carte tant que la fenêtre de l’app est ouverte, même réduite ou derrière d’autres fenêtres.
 Il est désactivé tant que vous ne l’activez pas.
-Des cartes qui arrivent ensemble jouent un seul carillon, et il se tait pendant que vous dictez ou que le son ou l’enregistrement d’une carte est lu.
+Des cartes qui arrivent ensemble jouent un seul carillon, et il se tait pendant que vous dictez, pendant un appel avec le first mate ou pendant que le son ou l’enregistrement d’une carte est lu.
 **Carillon** choisit le son parmi **Quinte de verre**, le son par défaut, **Petite cloche**, **Marimba**, **Goutte douce** et **Ding-dong**, et le joue une fois quand vous le choisissez.
 
 ## Procédures {#runbooks}

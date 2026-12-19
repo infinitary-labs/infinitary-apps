@@ -142,7 +142,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     expect(paused.lines).toEqual(["ambient music pauses while you're away"]);
   });
 
-  // Issue #396's plan: the first mate turns Sound for new cards on and picks
+  // Issue #396: the first mate turns Sound for new cards on and picks
   // a chime when asked, as the Settings switch and list do.
   it("turns the new-card chime on, picks a chime and turns it off, as its Settings rows do", async () => {
     const was = await appearance();

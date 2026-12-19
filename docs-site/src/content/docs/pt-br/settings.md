@@ -157,7 +157,7 @@ A busca de comandos também tem **Tocar ou parar a música ambiente** e **Escolh
 
 **Som para cartões novos** toca um sino curto sempre que chega um cartão novo enquanto a janela do app está aberta, mesmo minimizada ou atrás de outras janelas.
 Ele fica desligado até você ligá-lo.
-Cartões que chegam juntos tocam um só sino, e ele fica em silêncio enquanto você dita ou enquanto o som ou a gravação de um cartão toca.
+Cartões que chegam juntos tocam um só sino, e ele fica em silêncio enquanto você dita, durante uma chamada com o first mate, ou enquanto o som ou a gravação de um cartão toca.
 **Sino** escolhe o som entre **Quinta de vidro**, o padrão, **Sininho**, **Marimba**, **Gota suave** e **Dim-dom**, e o toca uma vez quando você escolhe.
 
 ## Manuais {#runbooks}

@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "new-card-sound-panel-label",
-      "reason": "Names Sound for new cards on a panel's approval card, where it showed a blank line; the new-card chime that added the setting has not shipped yet, so no reader of a release sees the blank line or its fix."
-    }
-  ]
-}

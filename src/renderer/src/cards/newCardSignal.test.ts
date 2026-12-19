@@ -6,7 +6,7 @@ import { forgetHeldCards, onNewCards } from "./newCardSignal";
 
 /**
  * Which lists the new-card chime answers (issue #396: "a short sound on
- * every new card"; the captain's answer on cards arriving together: one
+ * every new card"; cards arriving together make one
  * chime per arrival). Each list the window applies that brings cards it
  * never held on its stage in their lifecycle is one announcement, with the
  * count of those cards; nothing else is.

@@ -75,7 +75,7 @@ function chosenSound(state: ReturnType<typeof useShellStore.getState>): string {
 
 /**
  * Whether the window's own sounds hush now: voice input listens, which would
- * hear them, or a card's clip or a demo recording with sound plays. The
+ * hear them, a call with the first mate is open, or a card's clip or a demo recording with sound plays. The
  * ambient music and the new-card chime (docs/new-card-sound.md) share it.
  */
 export function shouldHush(): boolean {

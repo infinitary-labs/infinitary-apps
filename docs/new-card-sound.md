@@ -1,7 +1,7 @@
 # Sound for new cards
 
 The desktop window can play a short chime each time a new card arrives while the app window is open, even when it is minimized or behind other windows.
-It answers issue #396: a switch, off until someone turns it on, and a chime picked from a list, with Glass fifth the default, the captain's picks on the issue's plan.
+It answers issue #396: a switch, off until someone turns it on, and a chime picked from a list, with Glass fifth as the default.
 The phone apps do not play it.
 Every chime is a few oscillators made on the computer, as the ambient music's instruments are (`docs/ambient-music.md`): no sound file ships and nothing leaves the computer.
 
@@ -36,7 +36,7 @@ The signal decides by every card the window has held on its stage since it opene
 
 One list is one chime, however many cards it brings.
 After a chime, at least a second of quiet passes after it ends before another can play, and an arrival in that time plays nothing, so a burst of cards sounds once (`QUIET_AFTER_CHIME_SECONDS`, `src/renderer/src/cards/newCardSound.ts`).
-It plays nothing while voice input listens, since the microphone would hear it, and while a card's sound clip or a demo recording with sound plays, by the same rule as the ambient music (`shouldHush`, `src/renderer/src/ambient/ambient.ts`).
+It plays nothing while voice input listens, since the microphone would hear it, during a call with the first mate, and while a card's sound clip or a demo recording with sound plays, by the same rule as the ambient music (`shouldHush`, `src/renderer/src/ambient/ambient.ts`).
 It plays while the window is minimized, hidden or behind other windows, since that is when a person needs it, and never once the window is closed: the app keeps running in the Dock or tray with no window, and its notifications there are silent (`src/main/host/electronHost.ts`).
 
 Only the main window follows the signal (`followNewCardSound`, called from `src/renderer/src/main.tsx`): the card overlay reads the same cards and stays silent, so one arrival never plays twice.

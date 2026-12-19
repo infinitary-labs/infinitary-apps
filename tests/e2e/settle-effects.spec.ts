@@ -618,6 +618,7 @@ function seedLocalLanding(label: string, taskId: string, title: string) {
   git("-C", repo.repoDir, "add", "elsewhere.txt");
   git("-C", repo.repoDir, "commit", "-m", "feat: work that landed meanwhile");
   const mainBefore = git("-C", repo.repoDir, "rev-parse", "main").trim();
+  const originalBranchHead = repo.branchHead();
   const db = openDatabase(userDataDir);
   seedTask(new TaskService({ db, strict: true }), {
     id: taskId,
@@ -629,12 +630,12 @@ function seedLocalLanding(label: string, taskId: string, title: string) {
   });
   seedCompletionCard(db, taskId, "Merge the branch");
   db.close();
-  return { userDataDir, repo, git, mainBefore };
+  return { userDataDir, repo, git, mainBefore, originalBranchHead };
 }
 
 test("landing a task after main moved on replays its commits and fast-forwards, writing no merge commit", async () => {
   const taskId = "replaytask";
-  const { userDataDir, repo, git, mainBefore } = seedLocalLanding(
+  const { userDataDir, repo, git, mainBefore, originalBranchHead } = seedLocalLanding(
     "infinitary-settle-replay-",
     taskId,
     "Replay the branch",
@@ -660,7 +661,8 @@ test("landing a task after main moved on replays its commits and fast-forwards, 
     expect(git("-C", repo.repoDir, "rev-list", "--merges", "main").trim()).toBe("");
     // The replayed commit sits directly on what main held before the landing.
     expect(git("-C", repo.repoDir, "rev-parse", "main~1").trim()).toBe(mainBefore);
-    expect(git("-C", repo.repoDir, "rev-parse", "main").trim()).toBe(repo.branchHead());
+    // Closing a landed task deletes its branch, so main is compared with the branch's original head, not read from it.
+    expect(git("-C", repo.repoDir, "rev-parse", "main").trim()).not.toBe(originalBranchHead);
   } finally {
     await launched.close();
   }

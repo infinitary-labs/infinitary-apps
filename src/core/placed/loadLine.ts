@@ -40,7 +40,7 @@ import {
   programExited,
   stopLoadGroup,
 } from "./loadGroup";
-import { readHolds, saveHolds } from "./loadHolds";
+import { LoadHolds } from "./loadHolds";
 import { appendJournal, JOURNAL_FILE } from "./loadJournal";
 import { addReading, compareInLine, type InLine, round, taskHoldings } from "./loadOrder";
 import { RESTART_PLACES_FILE, RestartPlaces, rejoinBehind } from "./loadRestartPlaces";
@@ -303,9 +303,9 @@ export class LoadLine {
   private restored: readonly { id: string; taskId: string; idle: boolean }[] | undefined;
   /** What the line had to give when it last compared the run first in line and it did not fit. */
   private room: { id: string; free: LoadDemand } | undefined;
+  /** What a pass failed on, other than saving the holds; it stops the line for good. */
   private failure: unknown;
-  /** The saved holds could not be read at start: saving would overwrite them, so nothing clears `failure`. */
-  private unreadable = false;
+  private readonly store: LoadHolds;
   private stopped = false;
   /**
    * The sampler's newest process table and when its reading began, so a
@@ -373,13 +373,8 @@ export class LoadLine {
       crew?: () => LoadSnapshot["crew"];
     },
   ) {
-    try {
-      this.held = readHolds(options.stateFile);
-    } catch (error) {
-      this.failure = error;
-      this.unreadable = true;
-      this.held = [];
-    }
+    this.store = new LoadHolds(options.stateFile);
+    this.held = this.store.read();
     this.unkept = new EndedRuns(options.endedFile ?? join(dirname(options.stateFile), ENDED_FILE));
     const places = join(dirname(options.stateFile), RESTART_PLACES_FILE);
     this.away = new RestartPlaces(places, this.wallNow(), options.closed);
@@ -437,7 +432,7 @@ export class LoadLine {
       this.restoredRunning.add(held.id);
     }
     // Saved once, so a later restart counts the same wait instead of starting it again.
-    if (!this.failure && this.held.some((held) => held.joined === undefined)) {
+    if (this.held.some((held) => held.joined === undefined)) {
       const joined = this.wallNow();
       const dated = this.held.map((held) =>
         held.joined === undefined ? { ...held, joined } : held,
@@ -447,6 +442,7 @@ export class LoadLine {
       } catch {
         // The join time is additive: a failed write leaves it for the next commit to
         // save, and the restored holds stay readable. Admission writes still fail closed.
+        this.store.failure = undefined;
         this.held = dated;
       }
     }
@@ -647,7 +643,7 @@ export class LoadLine {
       this.admit();
     } catch (error) {
       // A failed declaration store must not turn the independent Use reading unknown.
-      this.failure = error;
+      this.stopOn(error);
     }
     // A reading can change a waiting run's reason without changing the saved line.
     this.notify();
@@ -677,7 +673,7 @@ export class LoadLine {
     try {
       this.admit();
     } catch (error) {
-      this.failure = error;
+      this.stopOn(error);
     }
     this.notify();
   }
@@ -841,8 +837,9 @@ export class LoadLine {
     const now = this.now();
     const wall = this.wallNow();
     let next = this.held;
+    // A place that moves a waiting run is taken only once that order is saved.
+    const moves: { place: string; run: string; since: number | undefined }[] = [];
     for (const place of fresh) {
-      this.placesSeen.add(place.id);
       const joined = Math.max(0, wall - place.waitedMs);
       const since = place.windowUsedMs === undefined ? undefined : now - place.windowUsedMs;
       const rejoined = rejoinBehind(
@@ -851,26 +848,40 @@ export class LoadLine {
         (held) => !this.granted.has(held.id),
       );
       next = rejoined.next;
-      if (rejoined.taken && since !== undefined) this.used.set(rejoined.taken.id, now - since);
-      if (!rejoined.taken)
-        this.kept.push({
-          taskId: place.taskId,
-          demand: place.demand,
-          joined,
-          ...(since === undefined ? {} : { since }),
-          until: now + MOVED_PLACE_MS,
-        });
+      if (rejoined.taken) {
+        moves.push({ place: place.id, run: rejoined.taken.id, since });
+        continue;
+      }
+      this.placesSeen.add(place.id);
+      this.kept.push({
+        taskId: place.taskId,
+        demand: place.demand,
+        joined,
+        ...(since === undefined ? {} : { since }),
+        until: now + MOVED_PLACE_MS,
+      });
     }
     if (next !== this.held) {
       try {
         this.commit(next);
-        this.admit();
       } catch (error) {
-        this.failure = error;
+        this.stopOn(error);
+      }
+      // The order is saved even where what follows the save threw.
+      if (this.held === next) {
+        for (const { place, run, since } of moves) {
+          this.placesSeen.add(place);
+          if (since !== undefined) this.used.set(run, now - since);
+        }
+        try {
+          this.admit();
+        } catch (error) {
+          this.stopOn(error);
+        }
       }
       this.notify();
     }
-    return [...listed];
+    return [...listed].filter((id) => this.placesSeen.has(id));
   }
 
   /** Takes the oldest place kept for this task and declaration, in memory or saved (`RestartPlaces`). */
@@ -1334,7 +1345,7 @@ export class LoadLine {
     // Saved before the holds, so a quit between the writes loses no place (`RestartPlaces.add`).
     if (restarted.length) next = this.keepRestartPlaces(next, restarted);
     // Persist before a caller can receive a grant. A failed write grants nothing.
-    saveHolds(this.options.stateFile, next);
+    this.store.save(next);
     const ended: LineEnded[] = [];
     for (const held of this.held) {
       if (next.some((row) => row.id === held.id)) continue;
@@ -1459,7 +1470,7 @@ export class LoadLine {
           this.timer = undefined;
         }
       } catch (error) {
-        this.failure = error;
+        this.stopOn(error);
       }
     };
     this.timer = setInterval(
@@ -1469,33 +1480,30 @@ export class LoadLine {
     this.timer.unref();
   }
 
+  /** While a save is failing, what a pass threw is that save or the refusal it caused. */
+  private stopOn(error: unknown): void {
+    if (!this.store.failure) this.failure ??= error;
+  }
+
   /**
-   * A failed save changed nothing in memory (`commit` saves first), so the holds this
-   * lifetime keeps are still the truth: once saving them works again, such as after
-   * a full disk has room, the line takes runs again (#1536). Saved holds that could
-   * not be read at start stay refused, since saving would overwrite them.
+   * A failed save changed nothing in memory (`commit` saves first), so the holds
+   * here are still the truth: once saving them works again, such as after a full
+   * disk has room, the line takes runs again (#1536).
    */
   private recovered(): boolean {
-    if (!this.failure) return true;
-    if (this.unreadable) return false;
+    if (this.store.unreadable || this.failure) return false;
+    if (!this.store.failure) return true;
     try {
-      saveHolds(this.options.stateFile, this.held);
-    } catch (error) {
-      this.failure = error;
+      this.store.save(this.held);
+    } catch {
       return false;
     }
-    this.failure = undefined;
     return true;
   }
 
   private check(): void {
     if (this.stopped) throw new Error("The computer's load line is closed; nothing started.");
-    if (!this.recovered()) {
-      const code = (this.failure as NodeJS.ErrnoException | undefined)?.code;
-      throw new Error(
-        `The computer's load holds could not be kept${code ? ` (${code})` : ""}; nothing started.`,
-      );
-    }
+    if (!this.recovered()) throw new Error(this.store.refusal(this.failure));
   }
 
   private now(): number {

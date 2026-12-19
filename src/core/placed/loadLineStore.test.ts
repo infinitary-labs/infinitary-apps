@@ -40,12 +40,17 @@ describe("a line whose holds could not be saved (#1536)", () => {
   const idle = { ...reading, cpu: { ...reading.cpu, idleFraction: 0.9 } };
 
   /** A line holding nothing yet, whose store a folder in the saved file's place breaks. */
-  function store() {
+  function store(options: { priority?: () => number } = {}) {
     const dir = scratchDir("store-recovers-");
     const stateFile = join(dir, "holds.json");
     const kept = join(dir, "kept.json");
     const rows = identities.map((row) => ({ ...row }));
-    const line = new LoadLine({ stateFile, processes: async () => rows, groupExists: () => true });
+    const line = new LoadLine({
+      ...options,
+      stateFile,
+      processes: async () => rows,
+      groupExists: () => true,
+    });
     lines.push(line);
     line.observe(idle, rows);
     let broken = false;
@@ -102,6 +107,53 @@ describe("a line whose holds could not be saved (#1536)", () => {
     );
   });
 
+  it("refuses after a claim's own failed save until the store works again", async () => {
+    const f = store();
+    await f.claim(f.first.pid);
+    f.break();
+    await expect(f.claim(f.second.pid)).rejects.toThrow();
+    // The first run's claim writes nothing, so only the recorded failure refuses it.
+    await expect(f.claim(f.first.pid)).rejects.toThrow("holds could not be kept");
+    f.repair();
+    expect((await f.claim(f.first.pid)).state).toBe("running");
+  });
+
+  // The approved fix recovers failed saves only: any other pass failure still stops the line.
+  it("stays stopped after a pass fails for another reason, though the store works", async () => {
+    let failing = false;
+    const f = store({
+      priority: () => {
+        if (failing) throw new Error("The task record is busy.");
+        return 2;
+      },
+    });
+    await f.claim(f.first.pid);
+    failing = true;
+    f.line.reconsider();
+    failing = false;
+    f.line.reconsider();
+    await expect(f.claim(f.first.pid)).rejects.toThrow("holds could not be kept");
+  });
+
+  // docs/heavy-runs.md, "A task that moves": the home drops a place once a line answers it has it.
+  it("answers that it has a moved run's place only once the run's new order is saved", async () => {
+    const f = store();
+    await f.claim(f.first.pid);
+    // Too big to start beside the first run, so it waits.
+    const big = { cpu: 12, memoryBytes: demand.memoryBytes };
+    await f.line.forTask("moved").claim({ pid: f.second.pid, demand: big });
+    const places = [{ id: "place", taskId: "moved", demand: big, waitedMs: 60_000 }];
+    const joined = () => f.saved().find((held) => held.taskId === "moved")?.joined ?? 0;
+    const before = joined();
+    f.break();
+    expect(f.line.takePlaces(places)).toEqual([]);
+    f.repair();
+    f.line.reconsider();
+    expect(joined()).toBe(before);
+    expect(f.line.takePlaces(places)).toEqual(["place"]);
+    expect(joined()).toBeLessThan(before);
+  });
+
   // Bounded check: a run is told to start only once its hold is saved, and a
   // repaired store is enough for the line to take runs again.
   it("in every order of up to 4 steps, starts only saved runs and takes runs again once repaired", async () => {
@@ -132,7 +184,9 @@ describe("a line whose holds could not be saved (#1536)", () => {
       await f.claim(f.first.pid);
       for (const step of order) await steps[step]?.(f);
       f.repair();
-      await expect(f.claim(f.second.pid), order.join(" ")).resolves.toBeDefined();
+      // Both runs fit this computer together, so a line that takes runs again starts it.
+      expect((await f.claim(f.second.pid)).state, order.join(" ")).toBe("running");
+      expect(f.saved().find((held) => held.pid === f.second.pid)?.state).toBe("running");
       f.line.dispose();
     }
     // Every order writes real files, which a loaded or Windows runner does slowly.
@@ -147,29 +201,31 @@ describe("a line whose holds could not be saved (#1536)", () => {
       groups: (line) => line.forTask("store").groups(),
       places: (line) => line.takePlaces([{ id: "moved", taskId: "store", demand, waitedMs: 0 }]),
     };
+    // The calls that answer a run; the others report nothing to their caller.
+    const refused = new Set(["claim", "groups"]);
     let orders: string[][] = [[]];
     for (let length = 1; length <= 3; length++)
       orders = orders.flatMap((order) => Object.keys(calls).map((call) => [...order, call]));
     // A cut-off write, another shape and an empty file.
-    for (const text of ['[{"id":"not a hold"', '{"holds":[]}', ""]) {
+    for (const [text, why] of [
+      ['[{"id":"not a hold"', "invalid JSON"],
+      ['{"holds":[]}', "unexpected format"],
+      ["", "invalid JSON"],
+    ] as const) {
       const stateFile = join(scratchDir("store-unreadable-"), "holds.json");
       writeFileSync(stateFile, text);
+      const refusal = `The computer's saved load holds could not be read at start (${why}); nothing started.`;
       for (const order of orders) {
         const line = new LoadLine({ stateFile, processes: async () => identities });
-        for (const call of order)
-          try {
-            await calls[call]?.(line, rowAt(identities, 0).pid);
-          } catch {
-            // Refusing is what an unreadable store should do.
-          }
-        await expect(
-          line.forTask("store").claim({ pid: rowAt(identities, 0).pid, demand }),
-          order.join(" "),
-        ).rejects.toThrow("holds could not be kept");
-        expect(readFileSync(stateFile, "utf8"), order.join(" ")).toBe(text);
-        expect(existsSync(`${stateFile}.new`)).toBe(false);
+        for (const call of order) {
+          const answer = async () => calls[call]?.(line, rowAt(identities, 0).pid);
+          if (refused.has(call)) await expect(answer(), order.join(" ")).rejects.toThrow(refusal);
+          else await answer();
+          expect(readFileSync(stateFile, "utf8"), order.join(" ")).toBe(text);
+          expect(existsSync(`${stateFile}.new`)).toBe(false);
+        }
         line.dispose();
       }
     }
-  });
+  }, 60_000);
 });

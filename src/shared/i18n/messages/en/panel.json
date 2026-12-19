@@ -48,6 +48,7 @@
   "panelChangeLanguage": "Language",
   "panelChangeModelPins": "Which model each kind of task uses",
   "panelChangeModelsCheck": "Check for new models",
+  "panelChangeNewCardSound": "Sound for new cards",
   "panelChangeNoDelete": "A panel never deletes anything of yours. Nothing was changed.",
   "panelChangeNotAsked": "Only your own click or key press in this panel changes a setting. Nothing was changed.",
   "panelChangeNotGranted": "This panel may not change {setting}. Nothing was changed.",

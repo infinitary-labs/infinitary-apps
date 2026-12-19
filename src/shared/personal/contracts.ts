@@ -1264,6 +1264,7 @@ export type PanelChangeSetting =
   | "language"
   | "model-pins"
   | "models-check"
+  | "new-card-sound"
   | "notifications"
   | "panel"
   | "panel-collapse"

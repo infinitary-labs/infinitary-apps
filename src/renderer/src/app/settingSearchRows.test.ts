@@ -78,6 +78,14 @@ it("finds a project's Whole project tab by the project's name, its tags or the t
   expect(items("whole project")).toEqual([]);
 });
 
+// Issue #396's plan: the new-card chime's switch and list are found by what
+// a person would type for an alert, as well as by their titles.
+it("finds the new-card chime's rows by their titles and by alert words", () => {
+  expect(items("sound for new cards")).toEqual(["new-card-sound"]);
+  expect(items("chime")).toEqual(["new-card-sound", "new-card-chime"]);
+  expect(items("new card alert")).toEqual(["new-card-sound", "new-card-chime"]);
+});
+
 // #385's plan, part 3: a row this computer does not draw is not listed (Show in dock away from a Mac).
 it("lists only the rows this kind of window draws", () => {
   expect(items("dock")).toEqual(["show-in-dock"]);

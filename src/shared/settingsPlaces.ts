@@ -261,6 +261,18 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     drawnOn: "presence",
   },
   {
+    section: "appearance",
+    item: "new-card-sound",
+    title: m.settingsSoundNewCard,
+    words: m.settingsPlaceWordsNewCardSound,
+  },
+  {
+    section: "appearance",
+    item: "new-card-chime",
+    title: m.settingsSoundChime,
+    words: m.settingsPlaceWordsNewCardSound,
+  },
+  {
     section: "keyboard",
     item: "keyboard-preset",
     title: m.settingsKeyboardPreset,

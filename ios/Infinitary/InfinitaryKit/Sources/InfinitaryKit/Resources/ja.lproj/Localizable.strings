@@ -3407,6 +3407,7 @@
 "panelChangeLanguage" = "言語";
 "panelChangeModelPins" = "タスクの種類ごとのモデル";
 "panelChangeModelsCheck" = "新しいモデルを確認";
+"panelChangeNewCardSound" = "新しいカードの通知音";
 "panelChangeNoDelete" = "パネルがあなたのものを削除することはありません。何も変更されていません。";
 "panelChangeNotAsked" = "設定を変更できるのは、このパネル内でのあなた自身のクリックやキー操作だけです。何も変更していません。";
 "panelChangeNotGranted" = "このパネルは %1$@ を変更できません。何も変更していません。";
@@ -7272,6 +7273,7 @@
 "settingsPlaceWordsDictation" = "音声, 声, マイク, 話す";
 "settingsPlaceWordsInbox" = "受信箱, メモ, コマンドライン, ターミナル";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, ショートカット, キー";
+"settingsPlaceWordsNewCardSound" = "チャイム, 通知, 新しいカード";
 "settingsPlaceWordsNotifications" = "通知, アラート, バナー";
 "settingsPlaceWordsPrivateDetails" = "プライバシー, メール, IP アドレス, キー, 画面共有, 配信, 録画, 隠す";
 "settingsPlaceWordsPurge" = "削除, 消去, 片付け, ディスク容量";
@@ -7920,7 +7922,20 @@
 "settingsSharingWhatWouldLeave" = "%1$@ から送られる内容";
 "settingsSoundAmbientMusic" = "アンビエント音楽";
 "settingsSoundAmbientMusicDescription" = "あなたのコンピューターで再生しながらプロシージャル生成する穏やかな音楽なので、ループしません。乗組員の動きに合わせて変わり、あなたを待つものがあるとチャイムが鳴ります。";
+"settingsSoundChime" = "チャイム";
+"settingsSoundChimeBell" = "小さなベル";
+"settingsSoundChimeBellDescription" = "小さなベルを1回鳴らします。";
+"settingsSoundChimeDingdong" = "ピンポン";
+"settingsSoundChimeDingdongDescription" = "ガラスの音が2つ下がる、静かな玄関チャイムのような音です。";
+"settingsSoundChimeDrop" = "やわらかなしずく";
+"settingsSoundChimeDropDescription" = "低く丸い音が1つ、少し下がっていきます。";
+"settingsSoundChimeGlass" = "グラスの5度";
+"settingsSoundChimeGlassDescription" = "やわらかなガラスの音が2つ、上がっていきます。";
+"settingsSoundChimeMarimba" = "マリンバ";
+"settingsSoundChimeMarimbaDescription" = "木の音が3つ、すばやく上がっていきます。";
 "settingsSoundHeading" = "サウンド";
+"settingsSoundNewCard" = "新しいカードの通知音";
+"settingsSoundNewCardDescription" = "アプリのウインドウが開いている間、新しいカードが届くたびに短いチャイムを鳴らします。最小化していても、ほかのウインドウの後ろにあっても鳴ります。";
 "settingsSoundOwn" = "自分だけの音楽";
 "settingsSoundOwnDescribe" = "自分で説明する";
 "settingsSoundOwnDescription" = "聴きたい音楽を説明すると、一等航海士がアプリの楽器で鳴らすスタイルとして書き、「あなたのスタイル」に並べます。";

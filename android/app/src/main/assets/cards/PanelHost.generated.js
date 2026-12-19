@@ -6621,6 +6621,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       "Saving under a saved theme's name replaces its colors for good, and remove deletes one"
     ],
     "ambient-away": true,
+    "new-card-sound": true,
     "card-size": true,
     language: true,
     "usage-unit": true,
@@ -120774,6 +120775,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Check for new models‬`;
     }
     return `Check for new models`;
+  }
+  function panelChangeNewCardSound() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صوت للبطاقات الجديدة`;
+      case "de":
+        return `Ton für neue Karten`;
+      case "es":
+        return `Sonido para tarjetas nuevas`;
+      case "fr":
+        return `Son des nouvelles cartes`;
+      case "ja":
+        return `新しいカードの通知音`;
+      case "ko":
+        return `새 카드 알림음`;
+      case "pl":
+        return `Dźwięk dla nowych kart`;
+      case "pt-BR":
+        return `Som para cartões novos`;
+      case "ru":
+        return `Звук новых карточек`;
+      case "vi":
+        return `Âm báo thẻ mới`;
+      case "zh-Hans":
+        return `新卡片提示音`;
+      case "zh-Hant":
+        return `新卡片提示音`;
+      case "en-XA":
+        return `[Šöûñð ƒöŕ ñéŵ çáŕðš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sound for new cards‬`;
+    }
+    return `Sound for new cards`;
   }
   function panelChangeNoDelete() {
     switch (currentLanguage()) {
@@ -244225,6 +244259,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `vim, emacs, tmux, shortcuts, keys`;
   }
+  function settingsPlaceWordsNewCardSound() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نغمة, تنبيه, إشعار, بطاقة جديدة`;
+      case "de":
+        return `Klang, Hinweis, Benachrichtigung, neue Karte`;
+      case "es":
+        return `campanilla, aviso, notificación, tarjeta nueva`;
+      case "fr":
+        return `carillon, alerte, notification, nouvelle carte`;
+      case "ja":
+        return `チャイム, 通知, 新しいカード`;
+      case "ko":
+        return `차임, 알림, 새 카드`;
+      case "pl":
+        return `dzwonek, sygnał, alert, powiadomienie, nowa karta`;
+      case "pt-BR":
+        return `sino, alerta, notificação, cartão novo`;
+      case "ru":
+        return `сигнал, оповещение, уведомление, новая карточка`;
+      case "vi":
+        return `chuông, báo, thông báo, thẻ mới`;
+      case "zh-Hans":
+        return `提示音, 提醒, 通知, 新卡片`;
+      case "zh-Hant":
+        return `提示音, 提醒, 通知, 新卡片`;
+      case "en-XA":
+        return `[çĥîɱé, áļéŕţ, ñöţîƒý, ñéŵ çáŕð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮chime, alert, notify, new card‬`;
+    }
+    return `chime, alert, notify, new card`;
+  }
   function settingsPlaceWordsNotifications() {
     switch (currentLanguage()) {
       case "ar":
@@ -268945,6 +269012,369 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Calm music, procedurally generated on your computer as it plays, so it never loops. It follows the crew and chimes when something waits for you.`;
   }
+  function settingsSoundChime() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النغمة`;
+      case "de":
+        return `Klang`;
+      case "es":
+        return `Campanilla`;
+      case "fr":
+        return `Carillon`;
+      case "ja":
+        return `チャイム`;
+      case "ko":
+        return `차임`;
+      case "pl":
+        return `Dzwonek`;
+      case "pt-BR":
+        return `Sino`;
+      case "ru":
+        return `Сигнал`;
+      case "vi":
+        return `Tiếng chuông`;
+      case "zh-Hans":
+        return `提示音`;
+      case "zh-Hant":
+        return `提示音`;
+      case "en-XA":
+        return `[Çĥîɱé ~~]`;
+      case "ar-XB":
+        return `‮Chime‬`;
+    }
+    return `Chime`;
+  }
+  function settingsSoundChimeBell() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جرس صغير`;
+      case "de":
+        return `Kleine Glocke`;
+      case "es":
+        return `Campana pequeña`;
+      case "fr":
+        return `Petite cloche`;
+      case "ja":
+        return `小さなベル`;
+      case "ko":
+        return `작은 종`;
+      case "pl":
+        return `Mały dzwonek`;
+      case "pt-BR":
+        return `Sininho`;
+      case "ru":
+        return `Колокольчик`;
+      case "vi":
+        return `Chuông nhỏ`;
+      case "zh-Hans":
+        return `小铃`;
+      case "zh-Hant":
+        return `小鈴`;
+      case "en-XA":
+        return `[Šɱáļļ ƀéļļ ~~~~]`;
+      case "ar-XB":
+        return `‮Small bell‬`;
+    }
+    return `Small bell`;
+  }
+  function settingsSoundChimeBellDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جرس صغير يُقرع مرة واحدة.`;
+      case "de":
+        return `Eine kleine, angeschlagene Glocke.`;
+      case "es":
+        return `Una campana pequeña, golpeada una vez.`;
+      case "fr":
+        return `Une petite cloche frappée.`;
+      case "ja":
+        return `小さなベルを1回鳴らします。`;
+      case "ko":
+        return `작은 종을 한 번 울려요.`;
+      case "pl":
+        return `Jedno uderzenie małego dzwonka.`;
+      case "pt-BR":
+        return `Um sininho tocado uma vez.`;
+      case "ru":
+        return `Один удар маленького колокольчика.`;
+      case "vi":
+        return `Một tiếng chuông nhỏ được gõ.`;
+      case "zh-Hans":
+        return `敲响一次小铃。`;
+      case "zh-Hant":
+        return `敲響一次小鈴。`;
+      case "en-XA":
+        return `[Öñé šɱáļļ šţŕûçķ ƀéļļ. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮One small struck bell.‬`;
+    }
+    return `One small struck bell.`;
+  }
+  function settingsSoundChimeDingdong() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `دينغ دونغ`;
+      case "de":
+        return `Ding-Dong`;
+      case "es":
+        return `Din-don`;
+      case "fr":
+        return `Ding-dong`;
+      case "ja":
+        return `ピンポン`;
+      case "ko":
+        return `딩동`;
+      case "pl":
+        return `Ding-dong`;
+      case "pt-BR":
+        return `Dim-dom`;
+      case "ru":
+        return `Дин-дон`;
+      case "vi":
+        return `Kính coong`;
+      case "zh-Hans":
+        return `叮咚`;
+      case "zh-Hant":
+        return `叮咚`;
+      case "en-XA":
+        return `[Ðîñĝ-ðöñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Ding-dong‬`;
+    }
+    return `Ding-dong`;
+  }
+  function settingsSoundChimeDingdongDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نغمتان زجاجيتان هابطتان، مثل جرس باب هادئ.`;
+      case "de":
+        return `Zwei Glastöne, absteigend, wie eine leise Türklingel.`;
+      case "es":
+        return `Dos notas de cristal descendentes, como un timbre suave.`;
+      case "fr":
+        return `Deux notes de verre descendantes, comme une sonnette discrète.`;
+      case "ja":
+        return `ガラスの音が2つ下がる、静かな玄関チャイムのような音です。`;
+      case "ko":
+        return `유리 음 두 개가 내려가는, 조용한 초인종 같은 소리예요.`;
+      case "pl":
+        return `Dwa opadające szklane tony, jak cichy dzwonek do drzwi.`;
+      case "pt-BR":
+        return `Dois tons de vidro descendo, como uma campainha discreta.`;
+      case "ru":
+        return `Два стеклянных тона вниз, как тихий дверной звонок.`;
+      case "vi":
+        return `Hai âm thủy tinh đi xuống, như chuông cửa khẽ.`;
+      case "zh-Hans":
+        return `两声下行的玻璃音，像一声轻轻的门铃。`;
+      case "zh-Hant":
+        return `兩聲下行的玻璃音，像一聲輕輕的門鈴。`;
+      case "en-XA":
+        return `[Ţŵö ĝļášš ţöñéš ƒáļļîñĝ, ļîķé á ǫûîéţ ðööŕƀéļļ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Two glass tones falling, like a quiet doorbell.‬`;
+    }
+    return `Two glass tones falling, like a quiet doorbell.`;
+  }
+  function settingsSoundChimeDrop() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قطرة ناعمة`;
+      case "de":
+        return `Sanfter Tropfen`;
+      case "es":
+        return `Gota suave`;
+      case "fr":
+        return `Goutte douce`;
+      case "ja":
+        return `やわらかなしずく`;
+      case "ko":
+        return `부드러운 물방울`;
+      case "pl":
+        return `Łagodna kropla`;
+      case "pt-BR":
+        return `Gota suave`;
+      case "ru":
+        return `Мягкая капля`;
+      case "vi":
+        return `Giọt nhẹ`;
+      case "zh-Hans":
+        return `轻柔水滴`;
+      case "zh-Hant":
+        return `輕柔水滴`;
+      case "en-XA":
+        return `[Šöƒţ ðŕöþ ~~~]`;
+      case "ar-XB":
+        return `‮Soft drop‬`;
+    }
+    return `Soft drop`;
+  }
+  function settingsSoundChimeDropDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نغمة منخفضة مستديرة تنزلق إلى الأسفل.`;
+      case "de":
+        return `Ein tiefer, runder Ton, der abwärts gleitet.`;
+      case "es":
+        return `Una nota grave y redonda que se desliza hacia abajo.`;
+      case "fr":
+        return `Une note grave et ronde qui glisse vers le bas.`;
+      case "ja":
+        return `低く丸い音が1つ、少し下がっていきます。`;
+      case "ko":
+        return `낮고 둥근 음 하나가 살짝 내려가요.`;
+      case "pl":
+        return `Jeden niski, okrągły ton płynnie opadający w dół.`;
+      case "pt-BR":
+        return `Um tom grave e redondo que desliza para baixo.`;
+      case "ru":
+        return `Один низкий округлый тон, скользящий вниз.`;
+      case "vi":
+        return `Một âm trầm, tròn, trượt xuống.`;
+      case "zh-Hans":
+        return `一个低沉圆润的音，向下滑落。`;
+      case "zh-Hant":
+        return `一個低沉圓潤的音，向下滑落。`;
+      case "en-XA":
+        return `[Öñé ļöŵ, ŕöûñð ţöñé šļîðîñĝ ðöŵñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮One low, round tone sliding down.‬`;
+    }
+    return `One low, round tone sliding down.`;
+  }
+  function settingsSoundChimeGlass() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خامسة زجاجية`;
+      case "de":
+        return `Glasquinte`;
+      case "es":
+        return `Quinta de cristal`;
+      case "fr":
+        return `Quinte de verre`;
+      case "ja":
+        return `グラスの5度`;
+      case "ko":
+        return `유리 5도`;
+      case "pl":
+        return `Szklana kwinta`;
+      case "pt-BR":
+        return `Quinta de vidro`;
+      case "ru":
+        return `Стеклянная квинта`;
+      case "vi":
+        return `Quãng năm thủy tinh`;
+      case "zh-Hans":
+        return `玻璃五度`;
+      case "zh-Hant":
+        return `玻璃五度`;
+      case "en-XA":
+        return `[Ĝļášš ƒîƒţĥ ~~~~]`;
+      case "ar-XB":
+        return `‮Glass fifth‬`;
+    }
+    return `Glass fifth`;
+  }
+  function settingsSoundChimeGlassDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نغمتان زجاجيتان ناعمتان صاعدتان.`;
+      case "de":
+        return `Zwei sanfte Glastöne, aufsteigend.`;
+      case "es":
+        return `Dos notas suaves de cristal, ascendentes.`;
+      case "fr":
+        return `Deux notes de verre douces, ascendantes.`;
+      case "ja":
+        return `やわらかなガラスの音が2つ、上がっていきます。`;
+      case "ko":
+        return `부드러운 유리 음 두 개가 올라가요.`;
+      case "pl":
+        return `Dwa łagodne, wznoszące się szklane tony.`;
+      case "pt-BR":
+        return `Dois tons suaves de vidro, subindo.`;
+      case "ru":
+        return `Два мягких стеклянных тона, вверх.`;
+      case "vi":
+        return `Hai âm thủy tinh nhẹ nhàng đi lên.`;
+      case "zh-Hans":
+        return `两声柔和的玻璃音，逐级上升。`;
+      case "zh-Hant":
+        return `兩聲柔和的玻璃音，逐級上升。`;
+      case "en-XA":
+        return `[Ţŵö šöƒţ ĝļášš ţöñéš ŕîšîñĝ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Two soft glass tones rising.‬`;
+    }
+    return `Two soft glass tones rising.`;
+  }
+  function settingsSoundChimeMarimba() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ماريمبا`;
+      case "de":
+        return `Marimba`;
+      case "es":
+        return `Marimba`;
+      case "fr":
+        return `Marimba`;
+      case "ja":
+        return `マリンバ`;
+      case "ko":
+        return `마림바`;
+      case "pl":
+        return `Marimba`;
+      case "pt-BR":
+        return `Marimba`;
+      case "ru":
+        return `Маримба`;
+      case "vi":
+        return `Marimba`;
+      case "zh-Hans":
+        return `马林巴`;
+      case "zh-Hant":
+        return `馬林巴`;
+      case "en-XA":
+        return `[Ṁáŕîɱƀá ~~~]`;
+      case "ar-XB":
+        return `‮Marimba‬`;
+    }
+    return `Marimba`;
+  }
+  function settingsSoundChimeMarimbaDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثلاث نغمات خشبية سريعة صاعدة.`;
+      case "de":
+        return `Drei schnelle Holztöne, aufsteigend.`;
+      case "es":
+        return `Tres notas rápidas de madera, ascendentes.`;
+      case "fr":
+        return `Trois notes de bois rapides, ascendantes.`;
+      case "ja":
+        return `木の音が3つ、すばやく上がっていきます。`;
+      case "ko":
+        return `빠른 나무 음 세 개가 올라가요.`;
+      case "pl":
+        return `Trzy szybkie, wznoszące się drewniane dźwięki.`;
+      case "pt-BR":
+        return `Três notas rápidas de madeira, subindo.`;
+      case "ru":
+        return `Три быстрые деревянные ноты, вверх.`;
+      case "vi":
+        return `Ba nốt gỗ nhanh đi lên.`;
+      case "zh-Hans":
+        return `三个轻快的木质音，逐级上升。`;
+      case "zh-Hant":
+        return `三個輕快的木質音，逐級上升。`;
+      case "en-XA":
+        return `[Ţĥŕéé ǫûîçķ ŵööðéñ ñöţéš ŕîšîñĝ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Three quick wooden notes rising.‬`;
+    }
+    return `Three quick wooden notes rising.`;
+  }
   function settingsSoundHeading() {
     switch (currentLanguage()) {
       case "ar":
@@ -268979,6 +269409,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Sound‬`;
     }
     return `Sound`;
+  }
+  function settingsSoundNewCard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صوت للبطاقات الجديدة`;
+      case "de":
+        return `Ton für neue Karten`;
+      case "es":
+        return `Sonido para tarjetas nuevas`;
+      case "fr":
+        return `Son des nouvelles cartes`;
+      case "ja":
+        return `新しいカードの通知音`;
+      case "ko":
+        return `새 카드 알림음`;
+      case "pl":
+        return `Dźwięk dla nowych kart`;
+      case "pt-BR":
+        return `Som para cartões novos`;
+      case "ru":
+        return `Звук новых карточек`;
+      case "vi":
+        return `Âm báo thẻ mới`;
+      case "zh-Hans":
+        return `新卡片提示音`;
+      case "zh-Hant":
+        return `新卡片提示音`;
+      case "en-XA":
+        return `[Šöûñð ƒöŕ ñéŵ çáŕðš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sound for new cards‬`;
+    }
+    return `Sound for new cards`;
+  }
+  function settingsSoundNewCardDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُشغّل نغمة قصيرة كلما وصلت بطاقة جديدة ما دامت نافذة التطبيق مفتوحة، حتى لو كانت مصغّرة أو خلف نوافذ أخرى.`;
+      case "de":
+        return `Spielt bei jeder neuen Karte einen kurzen Klang, solange das Fenster der App geöffnet ist, auch wenn es minimiert ist oder hinter anderen Fenstern liegt.`;
+      case "es":
+        return `Suena una campanilla corta cada vez que llega una tarjeta nueva mientras la ventana de la app está abierta, aunque esté minimizada o detrás de otras ventanas.`;
+      case "fr":
+        return `Joue un court carillon à chaque nouvelle carte tant que la fenêtre de l’app est ouverte, même réduite ou derrière d’autres fenêtres.`;
+      case "ja":
+        return `アプリのウインドウが開いている間、新しいカードが届くたびに短いチャイムを鳴らします。最小化していても、ほかのウインドウの後ろにあっても鳴ります。`;
+      case "ko":
+        return `앱 창이 열려 있는 동안 새 카드가 도착할 때마다 짧은 차임을 울려요. 창을 최소화했거나 다른 창 뒤에 있어도 울려요.`;
+      case "pl":
+        return `Odtwarza krótki dzwonek za każdym razem, gdy pojawia się nowa karta, o ile okno aplikacji jest otwarte – nawet gdy jest zminimalizowane lub schowane za innymi oknami.`;
+      case "pt-BR":
+        return `Toca um sino curto sempre que chega um cartão novo enquanto a janela do app está aberta, mesmo minimizada ou atrás de outras janelas.`;
+      case "ru":
+        return `Играет короткий сигнал при каждой новой карточке, пока окно приложения открыто, даже если оно свёрнуто или находится за другими окнами.`;
+      case "vi":
+        return `Phát một tiếng chuông ngắn mỗi khi có thẻ mới trong lúc cửa sổ ứng dụng đang mở, kể cả khi nó được thu nhỏ hoặc nằm sau các cửa sổ khác.`;
+      case "zh-Hans":
+        return `应用窗口打开时，每有新卡片到达就播放一声短促的提示音；窗口最小化或被其他窗口遮挡时也会播放。`;
+      case "zh-Hant":
+        return `應用程式視窗開啟時，每有新卡片抵達就播放一聲短促的提示音；視窗縮到最小或被其他視窗擋住時也會播放。`;
+      case "en-XA":
+        return `[Þļáýš á šĥöŕţ çĥîɱé éáçĥ ţîɱé á ñéŵ çáŕð áŕŕîṽéš ŵĥîļé ţĥé áþþ ŵîñðöŵ îš öþéñ, éṽéñ ŵĥéñ îţ îš ɱîñîɱîžéð öŕ ƀéĥîñð öţĥéŕ ŵîñðöŵš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Plays a short chime each time a new card arrives while the app window is open, even when it is minimized or behind other windows.‬`;
+    }
+    return `Plays a short chime each time a new card arrives while the app window is open, even when it is minimized or behind other windows.`;
   }
   function settingsSoundOwn() {
     switch (currentLanguage()) {
@@ -331335,6 +331831,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeLanguage,
     panelChangeModelPins,
     panelChangeModelsCheck,
+    panelChangeNewCardSound,
     panelChangeNoDelete,
     panelChangeNotAsked,
     panelChangeNotGranted,
@@ -334507,6 +335004,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPlaceWordsDictation,
     settingsPlaceWordsInbox,
     settingsPlaceWordsKeyboardPreset,
+    settingsPlaceWordsNewCardSound,
     settingsPlaceWordsNotifications,
     settingsPlaceWordsPrivateDetails,
     settingsPlaceWordsPurge,
@@ -335169,7 +335667,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSharingWhatWouldLeave,
     settingsSoundAmbientMusic,
     settingsSoundAmbientMusicDescription,
+    settingsSoundChime,
+    settingsSoundChimeBell,
+    settingsSoundChimeBellDescription,
+    settingsSoundChimeDingdong,
+    settingsSoundChimeDingdongDescription,
+    settingsSoundChimeDrop,
+    settingsSoundChimeDropDescription,
+    settingsSoundChimeGlass,
+    settingsSoundChimeGlassDescription,
+    settingsSoundChimeMarimba,
+    settingsSoundChimeMarimbaDescription,
     settingsSoundHeading,
+    settingsSoundNewCard,
+    settingsSoundNewCardDescription,
     settingsSoundOwn,
     settingsSoundOwnDescribe,
     settingsSoundOwnDescription,
@@ -339695,6 +340206,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeLanguage": [],
     "panelChangeModelPins": [],
     "panelChangeModelsCheck": [],
+    "panelChangeNewCardSound": [],
     "panelChangeNoDelete": [],
     "panelChangeNotAsked": [],
     "panelChangeNotGranted": ["setting"],
@@ -342867,6 +343379,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPlaceWordsDictation": [],
     "settingsPlaceWordsInbox": [],
     "settingsPlaceWordsKeyboardPreset": [],
+    "settingsPlaceWordsNewCardSound": [],
     "settingsPlaceWordsNotifications": [],
     "settingsPlaceWordsPrivateDetails": [],
     "settingsPlaceWordsPurge": [],
@@ -343529,7 +344042,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSharingWhatWouldLeave": ["place"],
     "settingsSoundAmbientMusic": [],
     "settingsSoundAmbientMusicDescription": [],
+    "settingsSoundChime": [],
+    "settingsSoundChimeBell": [],
+    "settingsSoundChimeBellDescription": [],
+    "settingsSoundChimeDingdong": [],
+    "settingsSoundChimeDingdongDescription": [],
+    "settingsSoundChimeDrop": [],
+    "settingsSoundChimeDropDescription": [],
+    "settingsSoundChimeGlass": [],
+    "settingsSoundChimeGlassDescription": [],
+    "settingsSoundChimeMarimba": [],
+    "settingsSoundChimeMarimbaDescription": [],
     "settingsSoundHeading": [],
+    "settingsSoundNewCard": [],
+    "settingsSoundNewCardDescription": [],
     "settingsSoundOwn": [],
     "settingsSoundOwnDescribe": [],
     "settingsSoundOwnDescription": [],

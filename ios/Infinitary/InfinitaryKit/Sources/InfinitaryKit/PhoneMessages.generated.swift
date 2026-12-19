@@ -3547,6 +3547,7 @@ public enum PhoneMessages {
     public static func `panelChangeLanguage`() -> String { PhoneWords.format("panelChangeLanguage", []) }
     public static func `panelChangeModelPins`() -> String { PhoneWords.format("panelChangeModelPins", []) }
     public static func `panelChangeModelsCheck`() -> String { PhoneWords.format("panelChangeModelsCheck", []) }
+    public static func `panelChangeNewCardSound`() -> String { PhoneWords.format("panelChangeNewCardSound", []) }
     public static func `panelChangeNoDelete`() -> String { PhoneWords.format("panelChangeNoDelete", []) }
     public static func `panelChangeNotAsked`() -> String { PhoneWords.format("panelChangeNotAsked", []) }
     public static func `panelChangeNotGranted`(`setting`: String) -> String { PhoneWords.format("panelChangeNotGranted", [`setting`]) }
@@ -7553,6 +7554,7 @@ public enum PhoneMessages {
     public static func `settingsPlaceWordsDictation`() -> String { PhoneWords.format("settingsPlaceWordsDictation", []) }
     public static func `settingsPlaceWordsInbox`() -> String { PhoneWords.format("settingsPlaceWordsInbox", []) }
     public static func `settingsPlaceWordsKeyboardPreset`() -> String { PhoneWords.format("settingsPlaceWordsKeyboardPreset", []) }
+    public static func `settingsPlaceWordsNewCardSound`() -> String { PhoneWords.format("settingsPlaceWordsNewCardSound", []) }
     public static func `settingsPlaceWordsNotifications`() -> String { PhoneWords.format("settingsPlaceWordsNotifications", []) }
     public static func `settingsPlaceWordsPrivateDetails`() -> String { PhoneWords.format("settingsPlaceWordsPrivateDetails", []) }
     public static func `settingsPlaceWordsPurge`() -> String { PhoneWords.format("settingsPlaceWordsPurge", []) }
@@ -8215,7 +8217,20 @@ public enum PhoneMessages {
     public static func `settingsSharingWhatWouldLeave`(`place`: String) -> String { PhoneWords.format("settingsSharingWhatWouldLeave", [`place`]) }
     public static func `settingsSoundAmbientMusic`() -> String { PhoneWords.format("settingsSoundAmbientMusic", []) }
     public static func `settingsSoundAmbientMusicDescription`() -> String { PhoneWords.format("settingsSoundAmbientMusicDescription", []) }
+    public static func `settingsSoundChime`() -> String { PhoneWords.format("settingsSoundChime", []) }
+    public static func `settingsSoundChimeBell`() -> String { PhoneWords.format("settingsSoundChimeBell", []) }
+    public static func `settingsSoundChimeBellDescription`() -> String { PhoneWords.format("settingsSoundChimeBellDescription", []) }
+    public static func `settingsSoundChimeDingdong`() -> String { PhoneWords.format("settingsSoundChimeDingdong", []) }
+    public static func `settingsSoundChimeDingdongDescription`() -> String { PhoneWords.format("settingsSoundChimeDingdongDescription", []) }
+    public static func `settingsSoundChimeDrop`() -> String { PhoneWords.format("settingsSoundChimeDrop", []) }
+    public static func `settingsSoundChimeDropDescription`() -> String { PhoneWords.format("settingsSoundChimeDropDescription", []) }
+    public static func `settingsSoundChimeGlass`() -> String { PhoneWords.format("settingsSoundChimeGlass", []) }
+    public static func `settingsSoundChimeGlassDescription`() -> String { PhoneWords.format("settingsSoundChimeGlassDescription", []) }
+    public static func `settingsSoundChimeMarimba`() -> String { PhoneWords.format("settingsSoundChimeMarimba", []) }
+    public static func `settingsSoundChimeMarimbaDescription`() -> String { PhoneWords.format("settingsSoundChimeMarimbaDescription", []) }
     public static func `settingsSoundHeading`() -> String { PhoneWords.format("settingsSoundHeading", []) }
+    public static func `settingsSoundNewCard`() -> String { PhoneWords.format("settingsSoundNewCard", []) }
+    public static func `settingsSoundNewCardDescription`() -> String { PhoneWords.format("settingsSoundNewCardDescription", []) }
     public static func `settingsSoundOwn`() -> String { PhoneWords.format("settingsSoundOwn", []) }
     public static func `settingsSoundOwnDescribe`() -> String { PhoneWords.format("settingsSoundOwnDescribe", []) }
     public static func `settingsSoundOwnDescription`() -> String { PhoneWords.format("settingsSoundOwnDescription", []) }
@@ -13310,6 +13325,7 @@ extension PhoneWords {
         "panelChangeLanguage": [],
         "panelChangeModelPins": [],
         "panelChangeModelsCheck": [],
+        "panelChangeNewCardSound": [],
         "panelChangeNoDelete": [],
         "panelChangeNotAsked": [],
         "panelChangeNotGranted": ["setting"],
@@ -17316,6 +17332,7 @@ extension PhoneWords {
         "settingsPlaceWordsDictation": [],
         "settingsPlaceWordsInbox": [],
         "settingsPlaceWordsKeyboardPreset": [],
+        "settingsPlaceWordsNewCardSound": [],
         "settingsPlaceWordsNotifications": [],
         "settingsPlaceWordsPrivateDetails": [],
         "settingsPlaceWordsPurge": [],
@@ -17978,7 +17995,20 @@ extension PhoneWords {
         "settingsSharingWhatWouldLeave": ["place"],
         "settingsSoundAmbientMusic": [],
         "settingsSoundAmbientMusicDescription": [],
+        "settingsSoundChime": [],
+        "settingsSoundChimeBell": [],
+        "settingsSoundChimeBellDescription": [],
+        "settingsSoundChimeDingdong": [],
+        "settingsSoundChimeDingdongDescription": [],
+        "settingsSoundChimeDrop": [],
+        "settingsSoundChimeDropDescription": [],
+        "settingsSoundChimeGlass": [],
+        "settingsSoundChimeGlassDescription": [],
+        "settingsSoundChimeMarimba": [],
+        "settingsSoundChimeMarimbaDescription": [],
         "settingsSoundHeading": [],
+        "settingsSoundNewCard": [],
+        "settingsSoundNewCardDescription": [],
         "settingsSoundOwn": [],
         "settingsSoundOwnDescribe": [],
         "settingsSoundOwnDescription": [],

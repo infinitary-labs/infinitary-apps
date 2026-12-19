@@ -12,6 +12,7 @@ import { startPrivateOnScreen } from "./app/privateOnScreen";
 import { useShellStore } from "./app/store";
 import { followUnsentWords } from "./app/unsentWords";
 import { CallChipPage, isCallChipPage } from "./call/CallChipPage";
+import { followNewCardSound } from "./cards/newCardSound";
 import { registerDesignFixtures } from "./design/fixtures";
 import { OverlayRoot } from "./overlay/OverlayRoot";
 import { isCardOverlayPage } from "./overlay/overlayPage";
@@ -128,6 +129,9 @@ void Promise.all([hydratePreferences(), documentLanguage()]).then(async ([, comp
   }
   // The ambient music, while its switch is on (docs/ambient-music.md).
   followAmbientMusic();
+  // The chime for a new card, while its switch is on (docs/new-card-sound.md);
+  // the overlay window, which reads the same cards, stays silent.
+  followNewCardSound();
   // Words not yet sent hold an app's restart onto its home's version (docs/view.md).
   followUnsentWords();
   createRoot(container).render(

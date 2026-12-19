@@ -163,6 +163,33 @@ describe("SettingsStore preferences", () => {
     expect(readRow("crew-grouping")).toBeUndefined();
   });
 
+  // Issue #396's sound for new cards: off on a fresh or older install, with
+  // Glass fifth chosen, kept in its own row that an older build's stricter
+  // look never meets; a later write of the look keeps both choices.
+  it("keeps the new-card chime's switch and chime only in their own row, and only while chosen", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+    const look = () => new SettingsStore(db).getAppearance();
+    expect(settings.getAppearance().newCardSound).toBeUndefined();
+    expect(settings.getAppearance().newCardChime).toBeUndefined();
+    settings.setAppearance({ theme: "dark", newCardSound: true, newCardChime: "bell" });
+    expect(readRow("new-card-sound")).toBeDefined();
+    expect(String((readRow("appearance") as { value: string }).value)).not.toContain("newCard");
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect([look().newCardSound, look().newCardChime]).toEqual([true, "bell"]);
+    // Off with another chime picked keeps the chime for when it is turned on again.
+    settings.setAppearance({ theme: "light", newCardSound: false });
+    expect([look().newCardSound, look().newCardChime]).toEqual([false, "bell"]);
+    settings.setAppearance({ theme: "light", newCardChime: "glass" });
+    expect(readRow("new-card-sound")).toBeUndefined();
+    expect([look().newCardSound, look().newCardChime]).toEqual([undefined, undefined]);
+    // A chime a newer build saved is kept as it was, for that build to play.
+    settings.setAppearance({ theme: "light", newCardSound: true, newCardChime: "harp" });
+    expect(look().newCardChime).toBe("harp");
+  });
+
   // INF-10197's approved plan: "Show views side by side on wide windows" is
   // on by default and its off is kept in its own row, which an older build's
   // stricter look never meets; a later write of the look keeps the choice.

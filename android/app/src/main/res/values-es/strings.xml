@@ -4085,6 +4085,7 @@
     <string name="panelChangeLanguage">Idioma</string>
     <string name="panelChangeModelPins">Qué modelo usa cada tipo de tarea</string>
     <string name="panelChangeModelsCheck">Buscar modelos nuevos</string>
+    <string name="panelChangeNewCardSound">Sonido para tarjetas nuevas</string>
     <string name="panelChangeNoDelete">Un panel nunca borra nada tuyo. No se cambió nada.</string>
     <string name="panelChangeNotAsked">Solo tu propio clic o pulsación de tecla en este panel cambia un ajuste. No se cambió nada.</string>
     <string name="panelChangeNotGranted">Este panel no puede cambiar %1$s. No se cambió nada.</string>
@@ -8655,6 +8656,7 @@
     <string name="settingsPlaceWordsDictation">voz, habla, micrófono, hablar</string>
     <string name="settingsPlaceWordsInbox">bandeja de entrada, notas, línea de comandos, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, atajos, teclas</string>
+    <string name="settingsPlaceWordsNewCardSound">campanilla, aviso, notificación, tarjeta nueva</string>
     <string name="settingsPlaceWordsNotifications">notificaciones, alertas, avisos</string>
     <string name="settingsPlaceWordsPrivateDetails">privacidad, correo, dirección IP, clave, compartir pantalla, streaming, grabación, ocultar</string>
     <string name="settingsPlaceWordsPurge">eliminar, borrar, limpiar, espacio en disco</string>
@@ -9373,7 +9375,20 @@
     <string name="settingsSharingWhatWouldLeave">Lo que saldría de %1$s</string>
     <string name="settingsSoundAmbientMusic">Música ambiental</string>
     <string name="settingsSoundAmbientMusicDescription">Música tranquila, generada de forma procedural en tu computadora mientras suena, así que nunca se repite. Sigue a la tripulación y suena una campanilla cuando algo te espera.</string>
+    <string name="settingsSoundChime">Campanilla</string>
+    <string name="settingsSoundChimeBell">Campana pequeña</string>
+    <string name="settingsSoundChimeBellDescription">Una campana pequeña, golpeada una vez.</string>
+    <string name="settingsSoundChimeDingdong">Din-don</string>
+    <string name="settingsSoundChimeDingdongDescription">Dos notas de cristal descendentes, como un timbre suave.</string>
+    <string name="settingsSoundChimeDrop">Gota suave</string>
+    <string name="settingsSoundChimeDropDescription">Una nota grave y redonda que se desliza hacia abajo.</string>
+    <string name="settingsSoundChimeGlass">Quinta de cristal</string>
+    <string name="settingsSoundChimeGlassDescription">Dos notas suaves de cristal, ascendentes.</string>
+    <string name="settingsSoundChimeMarimba">Marimba</string>
+    <string name="settingsSoundChimeMarimbaDescription">Tres notas rápidas de madera, ascendentes.</string>
     <string name="settingsSoundHeading">Sonido</string>
+    <string name="settingsSoundNewCard">Sonido para tarjetas nuevas</string>
+    <string name="settingsSoundNewCardDescription">Suena una campanilla corta cada vez que llega una tarjeta nueva mientras la ventana de la app está abierta, aunque esté minimizada o detrás de otras ventanas.</string>
     <string name="settingsSoundOwn">Tu propia música</string>
     <string name="settingsSoundOwnDescribe">Describe la tuya</string>
     <string name="settingsSoundOwnDescription">Describe la música que quieres y tu primer oficial la escribe como un estilo para los instrumentos propios de la app, en la lista Tuyos.</string>

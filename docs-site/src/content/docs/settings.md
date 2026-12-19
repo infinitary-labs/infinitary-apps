@@ -153,6 +153,11 @@ Press it to turn the music on or off; the **Ambient music** switch turns with it
 Rest the pointer on it and it names the music that is playing; rest on the name, or press it, to pick another style from the list below it.
 Command search has **Play or stop ambient music** and **Choose ambient music** too.
 
+**Sound for new cards** plays a short chime each time a new card arrives while the app window is open, even when it is minimized or behind other windows.
+It is off until you turn it on.
+Cards that arrive together play one chime, and it stays quiet while you dictate or while a card's sound or recording plays.
+**Chime** picks the sound, from **Glass fifth**, the default, **Small bell**, **Marimba**, **Soft drop** and **Ding-dong**, and plays it once as you pick it.
+
 ## Runbooks
 
 A runbook is written guidance your first mate and crew follow for a kind of work.

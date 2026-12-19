@@ -271,6 +271,7 @@ const isolatedUnit = [
   "src/renderer/src/plugins/panelPoint.test.ts",
   // Each mocks ../app/projectFocus, which any file loading the window store has
   // already loaded unmocked in a shared worker.
+  "src/renderer/src/cards/newCardSignal.test.ts",
   "src/renderer/src/plugins/panelMounts.test.ts",
   "src/renderer/src/plugins/Rail.test.tsx",
   "src/renderer/src/plugins/point/openTask.test.ts",

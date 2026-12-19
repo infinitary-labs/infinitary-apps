@@ -48,6 +48,7 @@
   "panelChangeLanguage": "Ngôn ngữ",
   "panelChangeModelPins": "Mô hình mà từng loại tác vụ sử dụng",
   "panelChangeModelsCheck": "Kiểm tra mô hình mới",
+  "panelChangeNewCardSound": "Âm báo thẻ mới",
   "panelChangeNoDelete": "Bảng không bao giờ xóa bất kỳ dữ liệu nào của bạn. Không có gì thay đổi.",
   "panelChangeNotAsked": "Chỉ thao tác nhấp hoặc nhấn phím của chính bạn trong bảng này mới đổi được cài đặt. Không có gì thay đổi.",
   "panelChangeNotGranted": "Bảng này không được phép thay đổi {setting}. Không có gì thay đổi.",

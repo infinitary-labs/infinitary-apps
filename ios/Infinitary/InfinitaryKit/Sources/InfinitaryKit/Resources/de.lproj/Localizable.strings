@@ -3407,6 +3407,7 @@
 "panelChangeLanguage" = "Sprache";
 "panelChangeModelPins" = "Welches Modell jede Art von Aufgabe nutzt";
 "panelChangeModelsCheck" = "Nach neuen Modellen suchen";
+"panelChangeNewCardSound" = "Ton für neue Karten";
 "panelChangeNoDelete" = "Ein Panel löscht nie etwas von dir. Nichts wurde geändert.";
 "panelChangeNotAsked" = "Nur dein eigener Klick oder Tastendruck in diesem Panel ändert eine Einstellung. Nichts wurde geändert.";
 "panelChangeNotGranted" = "Dieses Panel darf %1$@ nicht ändern. Nichts wurde geändert.";
@@ -7272,6 +7273,7 @@
 "settingsPlaceWordsDictation" = "Stimme, Sprache, Mikrofon, sprechen";
 "settingsPlaceWordsInbox" = "Posteingang, Notizen, Befehlszeile, Terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, Tastenkürzel, Tasten";
+"settingsPlaceWordsNewCardSound" = "Klang, Hinweis, Benachrichtigung, neue Karte";
 "settingsPlaceWordsNotifications" = "Mitteilungen, Benachrichtigungen, Hinweise";
 "settingsPlaceWordsPrivateDetails" = "Datenschutz, E-Mail, IP-Adresse, Schlüssel, Bildschirm teilen, Streaming, Aufnahme, verbergen";
 "settingsPlaceWordsPurge" = "löschen, entfernen, aufräumen, Speicherplatz";
@@ -7920,7 +7922,20 @@
 "settingsSharingWhatWouldLeave" = "Was %1$@ verlassen würde";
 "settingsSoundAmbientMusic" = "Ambient-Musik";
 "settingsSoundAmbientMusicDescription" = "Ruhige Musik, prozedural auf deinem Computer erzeugt, während sie läuft, darum wiederholt sie sich nie. Die Musik folgt der Crew und lässt ein Glockenspiel erklingen, wenn etwas auf dich wartet.";
+"settingsSoundChime" = "Klang";
+"settingsSoundChimeBell" = "Kleine Glocke";
+"settingsSoundChimeBellDescription" = "Eine kleine, angeschlagene Glocke.";
+"settingsSoundChimeDingdong" = "Ding-Dong";
+"settingsSoundChimeDingdongDescription" = "Zwei Glastöne, absteigend, wie eine leise Türklingel.";
+"settingsSoundChimeDrop" = "Sanfter Tropfen";
+"settingsSoundChimeDropDescription" = "Ein tiefer, runder Ton, der abwärts gleitet.";
+"settingsSoundChimeGlass" = "Glasquinte";
+"settingsSoundChimeGlassDescription" = "Zwei sanfte Glastöne, aufsteigend.";
+"settingsSoundChimeMarimba" = "Marimba";
+"settingsSoundChimeMarimbaDescription" = "Drei schnelle Holztöne, aufsteigend.";
 "settingsSoundHeading" = "Ton";
+"settingsSoundNewCard" = "Ton für neue Karten";
+"settingsSoundNewCardDescription" = "Spielt bei jeder neuen Karte einen kurzen Klang, solange das Fenster der App geöffnet ist, auch wenn es minimiert ist oder hinter anderen Fenstern liegt.";
 "settingsSoundOwn" = "Deine eigene Musik";
 "settingsSoundOwnDescribe" = "Eigene beschreiben";
 "settingsSoundOwnDescription" = "Beschreib die Musik, die du möchtest, und dein erster Offizier schreibt sie als Stil für die eigenen Instrumente der App, aufgeführt unter Deine.";

@@ -3950,6 +3950,7 @@
     <string name="panelChangeLanguage">Language</string>
     <string name="panelChangeModelPins">Which model each kind of task uses</string>
     <string name="panelChangeModelsCheck">Check for new models</string>
+    <string name="panelChangeNewCardSound">Sound for new cards</string>
     <string name="panelChangeNoDelete">A panel never deletes anything of yours. Nothing was changed.</string>
     <string name="panelChangeNotAsked">Only your own click or key press in this panel changes a setting. Nothing was changed.</string>
     <string name="panelChangeNotGranted">This panel may not change %1$s. Nothing was changed.</string>
@@ -8379,6 +8380,7 @@
     <string name="settingsPlaceWordsDictation">voice, speech, microphone, talk</string>
     <string name="settingsPlaceWordsInbox">inbox, notes, command line, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, shortcuts, keys</string>
+    <string name="settingsPlaceWordsNewCardSound">chime, alert, notify, new card</string>
     <string name="settingsPlaceWordsNotifications">notifications, alerts, banners</string>
     <string name="settingsPlaceWordsPrivateDetails">privacy, email, IP address, key, screen sharing, streaming, recording, hide</string>
     <string name="settingsPlaceWordsPurge">delete, erase, clean up, disk space</string>
@@ -9083,7 +9085,20 @@
     <string name="settingsSharingWhatWouldLeave">What would leave %1$s</string>
     <string name="settingsSoundAmbientMusic">Ambient music</string>
     <string name="settingsSoundAmbientMusicDescription">Calm music, procedurally generated on your computer as it plays, so it never loops. It follows the crew and chimes when something waits for you.</string>
+    <string name="settingsSoundChime">Chime</string>
+    <string name="settingsSoundChimeBell">Small bell</string>
+    <string name="settingsSoundChimeBellDescription">One small struck bell.</string>
+    <string name="settingsSoundChimeDingdong">Ding-dong</string>
+    <string name="settingsSoundChimeDingdongDescription">Two glass tones falling, like a quiet doorbell.</string>
+    <string name="settingsSoundChimeDrop">Soft drop</string>
+    <string name="settingsSoundChimeDropDescription">One low, round tone sliding down.</string>
+    <string name="settingsSoundChimeGlass">Glass fifth</string>
+    <string name="settingsSoundChimeGlassDescription">Two soft glass tones rising.</string>
+    <string name="settingsSoundChimeMarimba">Marimba</string>
+    <string name="settingsSoundChimeMarimbaDescription">Three quick wooden notes rising.</string>
     <string name="settingsSoundHeading">Sound</string>
+    <string name="settingsSoundNewCard">Sound for new cards</string>
+    <string name="settingsSoundNewCardDescription">Plays a short chime each time a new card arrives while the app window is open, even when it is minimized or behind other windows.</string>
     <string name="settingsSoundOwn">Your own music</string>
     <string name="settingsSoundOwnDescribe">Describe your own</string>
     <string name="settingsSoundOwnDescription">Describe the music you want, and your first mate writes it as a style for the app’s own instruments, listed under Yours.</string>

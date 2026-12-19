@@ -48,6 +48,7 @@
   "panelChangeLanguage": "Język",
   "panelChangeModelPins": "Którego modelu używa każdy rodzaj zadania",
   "panelChangeModelsCheck": "Sprawdzenie nowych modeli",
+  "panelChangeNewCardSound": "Dźwięk dla nowych kart",
   "panelChangeNoDelete": "Panel nigdy nie usuwa niczego, co należy do ciebie. Niczego nie zmieniono.",
   "panelChangeNotAsked": "Ustawienie zmienia tylko twoje własne kliknięcie lub naciśnięcie klawisza w tym panelu. Niczego nie zmieniono.",
   "panelChangeNotGranted": "Ten panel nie może zmieniać ustawienia „{setting}”. Niczego nie zmieniono.",

@@ -3815,6 +3815,7 @@
     <string name="panelChangeLanguage">語言</string>
     <string name="panelChangeModelPins">每類任務使用的模型</string>
     <string name="panelChangeModelsCheck">檢查新模型</string>
+    <string name="panelChangeNewCardSound">新卡片提示音</string>
     <string name="panelChangeNoDelete">面板從不刪除你的任何內容。沒有任何更改。</string>
     <string name="panelChangeNotAsked">只有你在此面板中親自點按或按鍵才會變更設定。沒有任何變更。</string>
     <string name="panelChangeNotGranted">此面板不能變更 %1$s。沒有任何變更。</string>
@@ -8103,6 +8104,7 @@
     <string name="settingsPlaceWordsDictation">語音, 說話, 麥克風, 聽寫</string>
     <string name="settingsPlaceWordsInbox">收件匣, 筆記, 命令列, 終端機</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, 快捷鍵, 按鍵</string>
+    <string name="settingsPlaceWordsNewCardSound">提示音, 提醒, 通知, 新卡片</string>
     <string name="settingsPlaceWordsNotifications">通知, 提醒, 橫幅</string>
     <string name="settingsPlaceWordsPrivateDetails">隱私, 電子郵件, IP 位址, 金鑰, 螢幕分享, 直播, 錄影, 隱藏</string>
     <string name="settingsPlaceWordsPurge">刪除, 清除, 清理, 磁碟空間</string>
@@ -8793,7 +8795,20 @@
     <string name="settingsSharingWhatWouldLeave">會離開 %1$s 的內容</string>
     <string name="settingsSoundAmbientMusic">環境音樂</string>
     <string name="settingsSoundAmbientMusicDescription">在你的電腦上邊播放邊程序化生成的舒緩音樂，因此從不循環。它隨船員的工作變化，有事等你時會輕聲提示。</string>
+    <string name="settingsSoundChime">提示音</string>
+    <string name="settingsSoundChimeBell">小鈴</string>
+    <string name="settingsSoundChimeBellDescription">敲響一次小鈴。</string>
+    <string name="settingsSoundChimeDingdong">叮咚</string>
+    <string name="settingsSoundChimeDingdongDescription">兩聲下行的玻璃音，像一聲輕輕的門鈴。</string>
+    <string name="settingsSoundChimeDrop">輕柔水滴</string>
+    <string name="settingsSoundChimeDropDescription">一個低沉圓潤的音，向下滑落。</string>
+    <string name="settingsSoundChimeGlass">玻璃五度</string>
+    <string name="settingsSoundChimeGlassDescription">兩聲柔和的玻璃音，逐級上升。</string>
+    <string name="settingsSoundChimeMarimba">馬林巴</string>
+    <string name="settingsSoundChimeMarimbaDescription">三個輕快的木質音，逐級上升。</string>
     <string name="settingsSoundHeading">聲音</string>
+    <string name="settingsSoundNewCard">新卡片提示音</string>
+    <string name="settingsSoundNewCardDescription">應用程式視窗開啟時，每有新卡片抵達就播放一聲短促的提示音；視窗縮到最小或被其他視窗擋住時也會播放。</string>
     <string name="settingsSoundOwn">你自己的音樂</string>
     <string name="settingsSoundOwnDescribe">描述你自己的</string>
     <string name="settingsSoundOwnDescription">描述你想聽的音樂，你的大副會把它寫成一種用應用程式內建樂器演奏的風格，列在「你的」下面。</string>

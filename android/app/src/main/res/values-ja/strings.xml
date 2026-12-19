@@ -3815,6 +3815,7 @@
     <string name="panelChangeLanguage">言語</string>
     <string name="panelChangeModelPins">タスクの種類ごとのモデル</string>
     <string name="panelChangeModelsCheck">新しいモデルを確認</string>
+    <string name="panelChangeNewCardSound">新しいカードの通知音</string>
     <string name="panelChangeNoDelete">パネルがあなたのものを削除することはありません。何も変更されていません。</string>
     <string name="panelChangeNotAsked">設定を変更できるのは、このパネル内でのあなた自身のクリックやキー操作だけです。何も変更していません。</string>
     <string name="panelChangeNotGranted">このパネルは %1$s を変更できません。何も変更していません。</string>
@@ -8103,6 +8104,7 @@
     <string name="settingsPlaceWordsDictation">音声, 声, マイク, 話す</string>
     <string name="settingsPlaceWordsInbox">受信箱, メモ, コマンドライン, ターミナル</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, ショートカット, キー</string>
+    <string name="settingsPlaceWordsNewCardSound">チャイム, 通知, 新しいカード</string>
     <string name="settingsPlaceWordsNotifications">通知, アラート, バナー</string>
     <string name="settingsPlaceWordsPrivateDetails">プライバシー, メール, IP アドレス, キー, 画面共有, 配信, 録画, 隠す</string>
     <string name="settingsPlaceWordsPurge">削除, 消去, 片付け, ディスク容量</string>
@@ -8793,7 +8795,20 @@
     <string name="settingsSharingWhatWouldLeave">%1$s から送られる内容</string>
     <string name="settingsSoundAmbientMusic">アンビエント音楽</string>
     <string name="settingsSoundAmbientMusicDescription">あなたのコンピューターで再生しながらプロシージャル生成する穏やかな音楽なので、ループしません。乗組員の動きに合わせて変わり、あなたを待つものがあるとチャイムが鳴ります。</string>
+    <string name="settingsSoundChime">チャイム</string>
+    <string name="settingsSoundChimeBell">小さなベル</string>
+    <string name="settingsSoundChimeBellDescription">小さなベルを1回鳴らします。</string>
+    <string name="settingsSoundChimeDingdong">ピンポン</string>
+    <string name="settingsSoundChimeDingdongDescription">ガラスの音が2つ下がる、静かな玄関チャイムのような音です。</string>
+    <string name="settingsSoundChimeDrop">やわらかなしずく</string>
+    <string name="settingsSoundChimeDropDescription">低く丸い音が1つ、少し下がっていきます。</string>
+    <string name="settingsSoundChimeGlass">グラスの5度</string>
+    <string name="settingsSoundChimeGlassDescription">やわらかなガラスの音が2つ、上がっていきます。</string>
+    <string name="settingsSoundChimeMarimba">マリンバ</string>
+    <string name="settingsSoundChimeMarimbaDescription">木の音が3つ、すばやく上がっていきます。</string>
     <string name="settingsSoundHeading">サウンド</string>
+    <string name="settingsSoundNewCard">新しいカードの通知音</string>
+    <string name="settingsSoundNewCardDescription">アプリのウインドウが開いている間、新しいカードが届くたびに短いチャイムを鳴らします。最小化していても、ほかのウインドウの後ろにあっても鳴ります。</string>
     <string name="settingsSoundOwn">自分だけの音楽</string>
     <string name="settingsSoundOwnDescribe">自分で説明する</string>
     <string name="settingsSoundOwnDescription">聴きたい音楽を説明すると、一等航海士がアプリの楽器で鳴らすスタイルとして書き、「あなたのスタイル」に並べます。</string>

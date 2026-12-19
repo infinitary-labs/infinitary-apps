@@ -142,6 +142,21 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     expect(paused.lines).toEqual(["ambient music pauses while you're away"]);
   });
 
+  // Issue #396's plan: the first mate turns Sound for new cards on and picks
+  // a chime when asked, as the Settings switch and list do.
+  it("turns the new-card chime on, picks a chime and turns it off, as its Settings rows do", async () => {
+    const was = await appearance();
+    const on = await asked("new-card-sound", { on: true });
+    expect(await appearance()).toEqual({ ...was, newCardSound: true, newCardChime: "glass" });
+    expect(on.lines).toEqual(["sound for new cards on, chime glass"]);
+    const bell = await asked("new-card-sound", { chime: "bell" });
+    expect(await appearance()).toEqual({ ...was, newCardSound: true, newCardChime: "bell" });
+    expect(bell.lines).toEqual(["sound for new cards on, chime bell"]);
+    const off = await asked("new-card-sound", { on: false, chime: "glass" });
+    expect((await appearance()).newCardSound).not.toBe(true);
+    expect(off.lines).toEqual(["sound for new cards off, chime glass"]);
+  });
+
   // INF-6955's plan, the captain's "a real toggle setting to change the
   // grouping to by project": the first mate, a window and the phone turn one
   // switch on the look, and each turn leaves one Activity line.

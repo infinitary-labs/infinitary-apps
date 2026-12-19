@@ -132,8 +132,8 @@ type Computer = {
   holdFirst?: boolean;
   /**
    * Set while the first order is held, and called by the next order as it
-   * arrives: an order can arrive and be answered between two turns of the
-   * event loop, so a hold that sampled `inFlight` on a timer could miss it.
+   * arrives: an order can arrive and be answered between two firings of a
+   * timer, so a hold that sampled `inFlight` on a timer could miss it.
    */
   releaseFirst?: () => void;
   /** Each order as the computer heard it. */

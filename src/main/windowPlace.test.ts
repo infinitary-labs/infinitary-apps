@@ -15,8 +15,8 @@ import {
 
 /**
  * The main window keeps its size, place and maximized state across starts,
- * on a screen still connected (issue #919, the approved plan for it: one
- * remembered place, fitted to the screens connected at start).
+ * on a screen still connected (issue #919: one remembered place, fitted to the
+ * screens connected at start).
  */
 
 // Work areas as Electron reports them: each screen less its taskbar, Dock or top bar.

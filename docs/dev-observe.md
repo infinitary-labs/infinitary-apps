@@ -41,7 +41,7 @@ The preload still exposes the methods (the frozen API is one shape); the gate is
 ## Implementation (phase 1 of the UI plugin system)
 
 Observe is the app's first Tier-2 contribution (`docs/ui-plugins.md`): a template in a sandboxed frame the shell serves, not a React tab.
-The pane is `src/renderer/src/plugins/builtin/observe/observe.html` (markup and its own stylesheet, tokens only) plus `observe.frame.js` (the frame script, checked as JavaScript against the bridge's types), and it reads through the read catalog alone: `observe.sessions` (polled every 2s and on fleet events), `observe.session` (the selected id), and `observe.live` (the selected session's in-flight turn, which the core now holds in `src/core/observe/liveBuffer.ts` - so a pane opened mid-turn sees the stream).
+The pane is `src/renderer/src/plugins/builtin/observe/observe.html` (markup and its own stylesheet, tokens only) plus `observe.frame.js` (the frame program's entry, which imports the `*.frame.js` modules beside it; all are checked as JavaScript against the bridge's types and bundled into the one script the frame runs), and it reads through the read catalog alone: `observe.sessions` (polled every 2s and on fleet events), `observe.session` (the selected id), and `observe.live` (the selected session's in-flight turn, which the core now holds in `src/core/observe/liveBuffer.ts` - so a pane opened mid-turn sees the stream).
 Selecting a row is a resubscription with a new id, never an action.
 The e2e (`tests/e2e/dev-observe.spec.ts`) drives it through `iframe[title="Observe"]`.
 
@@ -133,7 +133,7 @@ Each row, in order of visual weight:
    Failures and auth problems use `--danger`.
 2. Title: "First mate" or the task title.
 3. Identity line, mono: task id · repo name or `default workspace` · model.
-4. Recorded usage, mono: known token sums with per-category coverage, estimated dollars with pricing coverage, and usage record count.
+4. Recorded usage, mono: labeled input and output token sums, when usage exists.
 5. Start clock (`hh:mm:ss`).
    End clock when the task is terminal.
 
@@ -154,11 +154,13 @@ Sticky header:
 - Repo
 - Start / end
 - Recorded totals from `usage_events`: input, output, cache read, cache write, and estimated cost.
-  Both the list and header call ledger rows usage records, never conversation turns; a Claude completion can write several model records and supporting calls belong to the same task.
-  Each token category shows Not available when no record reports it, a known zero when reported, and its reporting count when coverage is partial.
+  The table calls ledger rows usage records, never conversation turns; a Claude completion can write several model records and supporting calls belong to the same task.
+  Each table category shows a muted dash announced as Not available when no record reports it, a known zero when reported, and its reporting count when coverage is partial.
   Estimated cost sums only positive saved estimates, just like Usage; historical zeros and missing prices are unpriced, not free.
   Pricing coverage counts records, not the share of dollars, and cannot detect usage that was never recorded.
-  The header separates the session model from recorded usage by model, with each provider/model's own sums and coverage.
+  A semantic table places the recorded total first and each recorded model below, with aligned input, output, cache read, cache write, estimated cost and record columns.
+  The table keeps coverage beside each figure and separates the session model from recorded usage by model.
+  Its horizontal scroller remains keyboard-reachable at narrow widths.
   Provider-reported, requested and historical model labels remain distinct; historical labels may combine models and are never reconstructed.
   With no readable transcript, only a single recorded model can supply a fallback session label; mixed ledger models never choose one by timestamp.
   The published legacy `usage.turns` field remains a record count for older clients; new readers use the additive `records`, `reported`, `priced` and `models` facts.
@@ -236,6 +238,7 @@ Streaming follows the bottom only while the reader is there; changing sessions r
 Arrow keys, Home and End reach offscreen sessions; Enter selects.
 Browser find and cross-window text selection only cover mounted rows, not the full history.
 `tests/e2e/observe-windowing.spec.ts` exercises 6,581 turns and 280 crew records through the built app; `tests/browser/observe-frame.test.ts` exercises live updates, resize, compaction, focus and selection through the real frame program in the browser layer.
+`observe-frame-list.test.ts` and `observe-frame-detail.test.ts` beside it pin what the list and the detail pane draw.
 
 ## Live vs historical
 

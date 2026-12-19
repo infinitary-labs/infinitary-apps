@@ -6,6 +6,7 @@ import { asciiSourcePlugin } from "./scripts/ascii-source";
 import { buildFseventsdRestartHelper, buildLoadSupervisor } from "./scripts/build-load-supervisor";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { frameLibPlugin } from "./scripts/frame-lib";
+import { frameScriptPlugin } from "./scripts/frame-script";
 import { writeCompiledMessages } from "./scripts/generate-messages";
 import { minifyMainPlugin } from "./scripts/minify-main";
 import { contractChangeFiles } from "./src/core/connection/contractChanges";
@@ -184,6 +185,6 @@ export default defineConfig({
         "@firstmate/contracts": resolve(__dirname, "src/shared/personal/contracts.ts"),
       },
     },
-    plugins: [react(), cspMetaPlugin(), asciiSourcePlugin()],
+    plugins: [react(), cspMetaPlugin(), frameScriptPlugin(), asciiSourcePlugin()],
   },
 });

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "observe-usage-table",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Alpha only: Compare recorded usage in Observe",
+      "body": "Observe shows compact session counts and aligns recorded usage by model, including coverage and estimated cost.",
+      "picture": {
+        "dark": "observe-usage-table-dark.webp",
+        "light": "observe-usage-table-light.webp",
+        "alt": "Observe shows recorded totals and model usage in aligned columns."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

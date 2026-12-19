@@ -99,7 +99,7 @@ function renderInstructions(parts: readonly InstructionPart[], reader?: Instruct
 
 const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   "CARD AUTHORING",
-  "A decision asks each question in its finding or section, never a closing list; a choice among sections follows their comparison.",
+  "A decision asks each question in its finding or section, never a closing list; a choice among sections follows their comparison. Numbered questions count in the order they appear, renumbered when a revision adds, moves or drops one: the app marks what changed.",
   // The first mate reads how a question's fields are built in its questions guide,
   // before such a card (INF-10098); a written-in answer reaches every turn.
   readBy(

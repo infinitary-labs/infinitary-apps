@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import { DRAFT_OPEN_WORDS } from "../../../src/core/orchestrator/changePublication";
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario } from "../mockProvider";
 import { isTaskRequest, sinceLastUser } from "../providerRequest";
@@ -110,6 +111,8 @@ function answers(task: string, draft: boolean): ReturnType<Scenario> {
       case 3:
         if (!last.includes("waits for the original project's maintainers"))
           throw new Error(`The contribution did not open upstream: ${last}`);
+        if (draft && !last.includes(DRAFT_OPEN_WORDS.kept))
+          throw new Error(`The contribution did not open as a draft: ${last}`);
         return { calls: [{ name: "check_change", args: {} }, ...(draft ? [open()] : [])] };
       case 4:
         if (draft && !last.includes("already open"))

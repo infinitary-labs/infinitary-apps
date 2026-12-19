@@ -274,6 +274,46 @@ describe("CostLimits", () => {
     }
   });
 
+  it.each(["sweep", "captain", "firstmate"] as const)(
+    "keeps a never-started part queued under its parent's cost hold on %s",
+    async (source) => {
+      const h = await heldTask();
+      try {
+        const part = seedTask(h.tasks, {
+          id: "queued-part",
+          title: "Importer tests",
+          status: "queued",
+          parentId: h.taskId,
+          intent: intentOf("test the importer"),
+          startPolicy: source === "sweep" ? "when-ready" : "on-request",
+        });
+        const costId = costCardId(h.taskId);
+        h.crewmate.stops[0]?.();
+        await tick();
+        h.supervisor.cardActions.act(costId, "stop-here");
+        await tick();
+        const count = h.crewmate.promptCalls.length;
+        if (source === "sweep") {
+          h.tasks.starts.recordGo(part.id, "captain", { text: "Run the importer tests." }, false);
+          await h.supervisor.starts.dispatchQueuedTask(part.id);
+        } else {
+          await h.supervisor.starts.startQueuedNow(part.id, {
+            audience: source === "captain" ? "captain" : "tool",
+            direct: true,
+          });
+        }
+        await tick();
+        expect(h.tasks.get(part.id)?.status).toBe("open");
+        expect(h.crewmate.promptCalls).toHaveLength(count);
+        expect(h.cards().filter((card) => card.id === costId)).toHaveLength(
+          source === "sweep" ? 0 : 1,
+        );
+      } finally {
+        await h.supervisor.disposeAll();
+      }
+    },
+  );
+
   it("lets the captain's words set another amount, which lifts a hold it now clears", async () => {
     const h = await heldTask();
     h.crewmate.stops[0]?.();

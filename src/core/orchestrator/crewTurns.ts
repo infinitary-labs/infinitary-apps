@@ -172,7 +172,7 @@ export class CrewTurns {
       return;
     }
     this.core.options.tasks.recordBrief(task.id, brief, inboxIds[0]);
-    if (task.turn.takeStop()) {
+    if (task.turn.takeStop() || this.core.costLimits.heldBy(task.id)) {
       this.core.options.inbox.reparkUndelivered(task.turn.takeRows());
       task.turn.rest("stopped");
       this.core.options.tasks.turns.setActivity(task.id, "idle");

@@ -6,13 +6,16 @@ import { showWhenReady } from "./showWhenReady";
 function madeWindow() {
   const own = new EventEmitter();
   const page = new EventEmitter();
-  const seen = { visible: false, shows: 0 };
+  const seen = { visible: false, shows: 0, maximizedBeforeShow: false };
   const win = {
     once: (event: "ready-to-show", listener: () => void) => own.once(event, listener),
     webContents: {
       once: (event: "did-finish-load", listener: () => void) => page.once(event, listener),
     },
     isVisible: () => seen.visible,
+    maximize: () => {
+      if (!seen.visible) seen.maximizedBeforeShow = true;
+    },
     show: () => {
       seen.visible = true;
       seen.shows += 1;
@@ -33,10 +36,10 @@ describe("when a new main window shows", () => {
     const made = madeWindow();
     showWhenReady(made.win, "wayland");
     made.loaded();
-    expect(made.seen).toEqual({ visible: true, shows: 1 });
+    expect(made.seen).toEqual({ visible: true, shows: 1, maximizedBeforeShow: false });
     // Its first frame comes once it shows; it is shown once.
     made.painted();
-    expect(made.seen).toEqual({ visible: true, shows: 1 });
+    expect(made.seen).toEqual({ visible: true, shows: 1, maximizedBeforeShow: false });
   });
 
   // Where the first frame comes to a hidden window (X11, a Mac, Windows), the window waits for it,
@@ -46,9 +49,32 @@ describe("when a new main window shows", () => {
       const made = madeWindow();
       showWhenReady(made.win, chromiumPlatform);
       made.loaded();
-      expect(made.seen, chromiumPlatform).toEqual({ visible: false, shows: 0 });
+      expect(made.seen, chromiumPlatform).toEqual({
+        visible: false,
+        shows: 0,
+        maximizedBeforeShow: false,
+      });
       made.painted();
-      expect(made.seen, chromiumPlatform).toEqual({ visible: true, shows: 1 });
+      expect(made.seen, chromiumPlatform).toEqual({
+        visible: true,
+        shows: 1,
+        maximizedBeforeShow: false,
+      });
+    }
+  });
+
+  // Issue #919: a window left maximized opens maximized, and never shows first at its smaller size.
+  it("maximizes before it shows when it was left maximized", () => {
+    for (const chromiumPlatform of ["wayland", "x11"]) {
+      const made = madeWindow();
+      showWhenReady(made.win, chromiumPlatform, true);
+      made.loaded();
+      made.painted();
+      expect(made.seen, chromiumPlatform).toEqual({
+        visible: true,
+        shows: 1,
+        maximizedBeforeShow: true,
+      });
     }
   });
 });

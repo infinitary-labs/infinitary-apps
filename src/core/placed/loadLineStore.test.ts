@@ -156,7 +156,7 @@ describe("a line whose holds could not be saved (#1536)", () => {
 
   // Bounded check: a run is told to start only once its hold is saved, and a
   // repaired store is enough for the line to take runs again.
-  it("in every order of up to 4 steps, starts only saved runs and takes runs again once repaired", async () => {
+  it("starts only saved runs, and after each order of 4 steps takes runs again once repaired", async () => {
     type Store = ReturnType<typeof store>;
     const start = async (f: Store, pid: number) => {
       const answer = await f.claim(pid).catch((error: Error) => error);
@@ -193,7 +193,7 @@ describe("a line whose holds could not be saved (#1536)", () => {
   }, 60_000);
 
   // docs/heavy-runs.md: the line refuses admissions when its saved state cannot be read.
-  it("stays refused on unreadable saved holds and never overwrites them, in every order of up to 3 calls", async () => {
+  it("stays refused on unreadable saved holds and never overwrites them, after each call of every 3-call order", async () => {
     const calls: Record<string, (line: LoadLine, pid: number) => unknown> = {
       pass: (line) => line.observe(idle, identities),
       reconsider: (line) => line.reconsider(),
@@ -201,7 +201,8 @@ describe("a line whose holds could not be saved (#1536)", () => {
       groups: (line) => line.forTask("store").groups(),
       places: (line) => line.takePlaces([{ id: "moved", taskId: "store", demand, waitedMs: 0 }]),
     };
-    // The calls that answer a run; the others report nothing to their caller.
+    // These answer about runs, so they refuse. A pass and reconsider return nothing, and
+    // takePlaces returns the places it took, which it may on a line that runs nothing.
     const refused = new Set(["claim", "groups"]);
     let orders: string[][] = [[]];
     for (let length = 1; length <= 3; length++)

@@ -85,7 +85,8 @@ async function heldTask(notes: readonly string[] = []) {
     intent: intentOf("rewrite the importer"),
   });
   await tick();
-  for (const title of notes) await h.specs[0]?.onCard?.({ title, body: "<p>A sample note.</p>" });
+  for (const title of notes)
+    await h.specs[0]?.onCard?.({ title, body: "<p>A sample note.</p>", actions: [] });
   h.respond(30);
   expect(h.cards().find((card) => card.id === costCardId(taskId))).toBeUndefined();
   h.respond(21.5);

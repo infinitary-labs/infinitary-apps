@@ -163,7 +163,7 @@ function buildTask(
     branch,
     updatedAt,
     closedAt,
-    delivery: presentation ? { mode: "pr", presentation } : null,
+    delivery: presentation ? { mode: "direct-pr", presentation } : null,
   };
 }
 

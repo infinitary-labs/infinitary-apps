@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "new-card-sound",
+      "kind": "feature",
+      "title": "A short chime can play when a new card arrives",
+      "body": "Turn on Sound for new cards in Settings, under Appearance and Sound, to hear a short chime each time a new card arrives while the app window is open, even when it is minimized or behind other windows. It is off until you turn it on. Cards that arrive together play one chime. Pick the sound from five chimes: Glass fifth, Small bell, Marimba, Soft drop or Ding-dong.",
+      "area": "cards",
+      "picture": {
+        "dark": "new-card-sound-dark.webp",
+        "light": "new-card-sound-light.webp",
+        "alt": "The Sound for new cards switch turned on, with Small bell picked in the Chime list below it, in Settings"
+      },
+      "docsSite": ["settings"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

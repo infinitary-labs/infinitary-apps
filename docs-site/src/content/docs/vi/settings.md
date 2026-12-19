@@ -13,7 +13,7 @@ source:
   "#language":
     "37425fed18206a47"
   "#sound":
-    "ce8c318fad843683"
+    "de7dee8b0b05a6ac"
   "#runbooks":
     "c087bb55ce4698c1"
 title: Cài đặt
@@ -163,6 +163,11 @@ Một nút âm thanh nằm ngay trước **Cài đặt** ở đầu cửa sổ, 
 Nhấn nút để bật hoặc tắt nhạc; công tắc **Nhạc nền** chuyển theo.
 Đặt con trỏ lên nút và nó nêu tên nhạc đang phát; đặt con trỏ lên tên đó, hoặc nhấn vào, để chọn một phong cách khác từ danh sách bên dưới.
 Tìm kiếm lệnh cũng có **Phát hoặc dừng nhạc nền** và **Chọn nhạc nền**.
+
+**Âm báo thẻ mới** phát một tiếng chuông ngắn mỗi khi có thẻ mới trong lúc cửa sổ ứng dụng đang mở, kể cả khi nó được thu nhỏ hoặc nằm sau các cửa sổ khác.
+Nó tắt cho đến khi bạn bật.
+Các thẻ đến cùng lúc chỉ phát một tiếng chuông, và nó im lặng khi bạn đọc chính tả hoặc khi âm thanh hay bản ghi của một thẻ đang phát.
+**Tiếng chuông** chọn âm thanh trong **Quãng năm thủy tinh** (mặc định), **Chuông nhỏ**, **Marimba**, **Giọt nhẹ** và **Kính coong**, và phát nó một lần khi bạn chọn.
 
 ## Quy trình {#runbooks}
 

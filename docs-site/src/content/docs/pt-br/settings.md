@@ -13,7 +13,7 @@ source:
   "#language":
     "37425fed18206a47"
   "#sound":
-    "ce8c318fad843683"
+    "de7dee8b0b05a6ac"
   "#runbooks":
     "c087bb55ce4698c1"
 title: Ajustes
@@ -165,6 +165,11 @@ Um botão de som fica logo antes de **Ajustes**, no topo da janela, com a músic
 Pressione-o para ligar ou desligar a música; a chave **Música ambiente** muda junto.
 Deixe o ponteiro sobre ele e ele mostra o nome da música que está tocando; deixe-o sobre o nome, ou pressione o nome, para escolher outro estilo na lista que aparece abaixo.
 A busca de comandos também tem **Tocar ou parar a música ambiente** e **Escolher a música ambiente**.
+
+**Som para cartões novos** toca um sino curto sempre que chega um cartão novo enquanto a janela do app está aberta, mesmo minimizada ou atrás de outras janelas.
+Ele fica desligado até você ligá-lo.
+Cartões que chegam juntos tocam um só sino, e ele fica em silêncio enquanto você dita ou enquanto o som ou a gravação de um cartão toca.
+**Sino** escolhe o som entre **Quinta de vidro**, o padrão, **Sininho**, **Marimba**, **Gota suave** e **Dim-dom**, e o toca uma vez quando você escolhe.
 
 ## Manuais {#runbooks}
 

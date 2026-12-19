@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "new-card-sound-polish",
+      "reason": "Polish words for the new-card chime's settings, which the new-card-sound note already announces; the feature has not shipped yet, so no Polish reader sees a separate change."
+    }
+  ]
+}

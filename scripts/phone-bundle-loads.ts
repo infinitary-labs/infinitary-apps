@@ -7,6 +7,10 @@
  * Every required (not weak) `@rpath/` load of the app and of each extension must resolve, through that binary's own
  * runpaths, to a file inside the bundle. A runpath outside the bundle, such as `/usr/lib/swift`, does not count, since
  * what the system holds there depends on the iOS version the phone runs.
+ *
+ * Outside issue #1904: the app closed at launch on iOS 18.4 and later iOS 18 releases, since it required
+ * `/usr/lib/swift/libswiftWebKit.dylib`, which those releases no longer hold. A required load of a system library that
+ * an iOS the app supports lacks fails the same way whatever the runpaths, so it is refused by its path.
  */
 import { execFile } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
@@ -73,6 +77,29 @@ export function phoneBundleLoadGaps(readings: PhoneBinaryReading[], isFile: (inB
   return gaps;
 }
 
+/**
+ * System libraries that an iOS the app supports does not hold, each with the releases that lack it. WebKit's Swift
+ * overlay moved into WebKit itself in iOS 18.4, and the SDK still links an app whose minimum iOS is older to the overlay's
+ * library for WebKit's Swift-only methods, such as `callAsyncJavaScript` (docs/ios.md, "Libraries the bundle carries").
+ */
+export const PHONE_DROPPED_SYSTEM_LIBRARIES: ReadonlyMap<string, string> = new Map([
+  ["/usr/lib/swift/libswiftWebKit.dylib", "iOS 18.4 and later iOS 18 releases"],
+]);
+
+/** One line per binary and architecture that requires a library in `PHONE_DROPPED_SYSTEM_LIBRARIES`. */
+export function phoneDroppedLibraryLoads(readings: PhoneBinaryReading[]): string[] {
+  const loads: string[] = [];
+  for (const { binary, loadCommands } of readings) {
+    for (const { arch, required } of readLoadCommands(loadCommands)) {
+      for (const load of required) {
+        const lacking = PHONE_DROPPED_SYSTEM_LIBRARIES.get(load);
+        if (lacking) loads.push(`${binary}${arch ? ` (${arch})` : ""} requires ${load}, which ${lacking} do not hold`);
+      }
+    }
+  }
+  return loads;
+}
+
 const run = (command: string, args: string[]) => new Promise<string>((resolveRun, reject) => {
   execFile(command, args, { maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {
     if (error) reject(new Error(`${command} ${args.join(" ")} failed: ${error.message}\n${stderr}`));
@@ -100,7 +127,10 @@ function phoneExecutables(app: string): string[] {
   return found;
 }
 
-/** Reads the built app at `app` and throws naming every required `@rpath/` load that reaches no file in it. */
+/**
+ * Reads the built app at `app` and throws naming every required `@rpath/` load that reaches no file in it and every
+ * required system library that an iOS the app supports lacks.
+ */
 export async function checkPhoneBundleLoads(app: string): Promise<string[]> {
   const top = resolve(app);
   const readings: PhoneBinaryReading[] = [];
@@ -110,9 +140,12 @@ export async function checkPhoneBundleLoads(app: string): Promise<string[]> {
     const path = join(top, inBundle);
     return !relative(top, path).startsWith("..") && existsSync(path) && statSync(path).isFile();
   });
-  if (gaps.length > 0) {
-    throw new Error(`The phone app at ${app} would close at launch on an iOS that lacks these libraries:\n  ${gaps.join("\n  ")}\n`
-      + "Add the bundle's Frameworks folder to the target's LD_RUNPATH_SEARCH_PATHS (docs/ios.md, \"Libraries the bundle carries\").");
+  const dropped = phoneDroppedLibraryLoads(readings);
+  if (gaps.length > 0 || dropped.length > 0) {
+    throw new Error(`The phone app at ${app} would close at launch on an iOS that lacks these libraries:\n  ${[...gaps, ...dropped].join("\n  ")}\n`
+      + (gaps.length > 0 ? "Add the bundle's Frameworks folder to the target's LD_RUNPATH_SEARCH_PATHS. " : "")
+      + (dropped.length > 0 ? "Call the Objective-C method behind the Swift-only one that links the dropped library. " : "")
+      + "(docs/ios.md, \"Libraries the bundle carries\")");
   }
   return readings.map(({ binary }) => binary);
 }
@@ -121,5 +154,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const [app] = process.argv.slice(2);
   if (!app) throw new Error("Pass the built Infinitary.app to read");
   const binaries = await checkPhoneBundleLoads(app);
-  console.log(`Every required @rpath load of ${binaries.join(", ")} resolves to a file in the bundle.`);
+  console.log(`Every required @rpath load of ${binaries.join(", ")} resolves to a file in the bundle, and none requires a library a supported iOS lacks.`);
 }

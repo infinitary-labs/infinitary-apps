@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from "vitest";
 import { startGitHttpHost } from "../../../tests/helpers/gitHttpHost";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { openGitRoute } from "../forge/gitEndpoint/openGitRoute";
-import { GitLabForge } from "../forge/providers/gitlab/gitlabForge";
 import { leasedRebase, RebaseRefused, RebaseUncertain, RebaseWithheld } from "./leasedRebase";
 
 vi.setConfig({ testTimeout: 15_000 });
@@ -89,10 +88,6 @@ async function routedProject() {
     await upstream.close();
     throw error;
   });
-  const forge = new GitLabForge(
-    { kind: "gitlab", host, owner, name, dir: p.work },
-    { apiBaseUrl: `${upstream.origin}/api/v4`, token: async () => token },
-  );
   run(p.work, "remote", "set-url", "origin", origin);
   return {
     ...p,
@@ -104,7 +99,7 @@ async function routedProject() {
         branch: "inf/work",
         base: "main",
         expectedHead: p.head,
-        holdsRemote: (address) => forge.holdsRemote(address, { host, owner, name, origin }),
+        holdsRemote: (address) => address === origin,
       }),
     close: async () => {
       route.close();

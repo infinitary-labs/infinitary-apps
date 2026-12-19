@@ -1380,6 +1380,21 @@ export class TaskStore {
     );
   }
 
+  /**
+   * Tasks that may hold a saved story for pull or merge request `number` on
+   * `branch` in `repoId`: indexed by `changes_handle` and `tasks_branch`.
+   */
+  listForPull(repoId: string | null, branch: string, number: number): TaskRecord[] {
+    const ids = new Set<string>(repoId ? this.changes.taskIdsForHandle(repoId, number) : []);
+    // i18n-exempt: SQL, never shown to a person
+    const rows = prepared(this.db, "SELECT id FROM tasks WHERE branch = ? AND repo_id IS ?").all(
+      branch,
+      repoId,
+    ) as { id: string }[];
+    for (const row of rows) ids.add(row.id);
+    return ids.size > 0 ? this.getMany([...ids]) : [];
+  }
+
   /** Whether any row is of this kind, answered without reading or composing one. */
   hasKind(kind: TaskKind): boolean {
     return prepared(this.db, "SELECT 1 FROM tasks WHERE kind = ? LIMIT 1").get(kind) !== undefined;

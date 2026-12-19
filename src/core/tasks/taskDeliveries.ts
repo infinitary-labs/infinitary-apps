@@ -508,6 +508,11 @@ export class TaskDeliveries {
     return branchStories(record.delivery, record.branch, target, forkNumber);
   }
 
+  /** Tasks of `repoId` that may hold a saved story for pull request `number` on `branch`. */
+  storyCandidatesForPull(repoId: string | undefined, branch: string, number: number): TaskRecord[] {
+    return this.writer.store.listForPull(repoId ?? null, branch, number);
+  }
+
   /** Retire active ledgers only; the change record keeps its historical versions. */
   retirePresentationsAtOrigin(repoId: string, former: string, next: string | null): void {
     for (const task of this.tasks.listLive()) {

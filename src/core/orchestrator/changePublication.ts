@@ -50,6 +50,7 @@ import type { StartingCommit } from "./changePresentations";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords";
+import { type PriorPublishedStory, priorPublishedStory } from "./priorStory";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
 
@@ -208,17 +209,23 @@ export class ChangePublication {
         const current = currentChange(located.record.delivery, located.branch);
         const branch = (await this.presentationBranch(taskId)) ?? current.branch;
         const ledger = this.options.tasks.delivery.changePresentation(taskId, branch);
-        // Only a pull request still open for the branch predates saved stories;
-        // a recorded one that has closed is forgotten, as for any new task.
-        if (
-          !ledger &&
-          !(fork && isForkReview(fork)) &&
-          hasChangeRequests(located.forge.kind) &&
-          (await located.forge.changeFor(branch))
-        )
-          return said(
-            `This pull request predates saved stories and will not be rewritten into one. To replace its description, pass body to ${appTool("open_change")}.`,
-          );
+        // Only a pull request still open for the branch with no closed-task saved story
+        // predates saved stories; a recorded one that has closed is forgotten, as for any new task.
+        const open =
+          !ledger && !(fork && isForkReview(fork)) && hasChangeRequests(located.forge.kind)
+            ? await located.forge.changeFor(
+                branch,
+                this.context.namedRequest(located.record, branch),
+              )
+            : null;
+        if (open) {
+          const prior = await this.priorStoryFor(taskId, located.forge, branch, open);
+          if (prior.kind === "active") return said(prior.said);
+          if (prior.kind === "none")
+            return said(
+              `This pull request predates saved stories and will not be rewritten into one. To replace its description, pass body to ${appTool("open_change")}.`,
+            );
+        }
         const merged =
           branch === located.record.branch
             ? await this.mergedBeforeStories(
@@ -739,6 +746,20 @@ export class ChangePublication {
         )
           prerequisite = early.request.id;
       }
+      const ownLedger = this.options.tasks.delivery.changePresentation(
+        taskId,
+        branch,
+        existing?.number,
+      );
+      const prior =
+        existing &&
+        hasChangeRequests(forge.kind) &&
+        !ownLedger?.published &&
+        !ownLedger?.reconciled &&
+        !(selected && isForkReview(selected))
+          ? await this.priorStoryFor(taskId, forge, branch, existing)
+          : ({ kind: "none" } as const);
+      if (prior.kind === "active") return prior.said;
       // INF-3995: a story prepared for the branch the working copy has
       // checked out goes with an existing branch named at its very version.
       let carried = "";
@@ -756,6 +777,7 @@ export class ChangePublication {
           existing,
           forge,
           () => git(dir, ["rev-parse", read]),
+          prior.kind === "prior",
         );
         if ("said" in carry) return carry.said;
         carried = carry.words;
@@ -795,7 +817,7 @@ export class ChangePublication {
       const usesStory =
         presentations &&
         (forge.storyDestination || forge.attachments) &&
-        (!hasChangeRequests(forge.kind) || !existing || ledger) &&
+        (!hasChangeRequests(forge.kind) || !existing || ledger || prior.kind === "prior") &&
         !beforeStories &&
         !storyPassed;
       if (usesStory && (input.presentation === undefined || input.body !== undefined))
@@ -858,6 +880,16 @@ export class ChangePublication {
       // publishes a draft for its validation keeps its own.
       const batchRoute = batched && !existing && usesStory && !prerequisite;
       noteStep(OPEN_STEPS.branch);
+      // A closed task's local branch may have been pruned after close while the follow-up task
+      // pushed its commit from its own branch, so fall back to the open pull request's commit
+      // when that commit is present in the project's object store.
+      const rangeHead =
+        !this.options.validateRange &&
+        !own &&
+        existing &&
+        !(await git(dir, ["rev-parse", "--verify", "--quiet", `${read}^{commit}`]).catch(() => ""))
+          ? existing.headSha
+          : read;
       // The route determines which commit range this change carries:
       // a held batch's fix from its held version only where its batch carries it as its own
       // difference; any other route opens a pull request that merges the branch whole.
@@ -865,7 +897,7 @@ export class ChangePublication {
         record,
         branch,
         forge,
-        read,
+        rangeHead,
         batchRoute ? taskId : undefined,
         // An explicit or stacked base, else the open pull request's, is the branch the change
         // goes onto, so its range starts there.
@@ -978,6 +1010,7 @@ export class ChangePublication {
               input.base?.trim() ||
               (await this.context.workBranch(located.repo, forge, located.record)),
             ...(input.record ? { record: true } : {}),
+            ...(prior.kind === "prior" ? { prior: prior.prior } : {}),
             ...(located.repo ? { branchOrigin: () => this.context.approvedOrigin(taskId) } : {}),
             ...(read === branch ? {} : { source: read }),
           },
@@ -1158,6 +1191,53 @@ export class ChangePublication {
   }
 
   /**
+   * Whether an open pull request without a story ledger on `taskId` carries
+   * a saved story from a closed task on the same hosted project, or is still
+   * owned by another open or active task.
+   */
+  async priorStoryFor(
+    taskId: string,
+    forge: Forge,
+    branch: string,
+    existing: ForgeChange,
+  ): Promise<
+    | { kind: "prior"; prior: PriorPublishedStory }
+    | { kind: "active"; said: string }
+    | { kind: "none" }
+  > {
+    if (existing.number === undefined || !hasChangeRequests(forge.kind)) return { kind: "none" };
+    if (!forge.storyDestination && !forge.attachments) return { kind: "none" };
+    const record = this.options.tasks.get(taskId);
+    if (!record) return { kind: "none" };
+    const destination = forge.storyDestination
+      ? await forge.storyDestination()
+      : forge.attachments
+        ? await forge.attachments.destination()
+        : undefined;
+    if (!destination) return { kind: "none" };
+    const candidates = this.options.tasks.delivery.storyCandidatesForPull(
+      record.repoId,
+      branch,
+      existing.number,
+    );
+    const found = priorPublishedStory({
+      currentTaskId: taskId,
+      branch,
+      number: existing.number,
+      destination,
+      body: existing.body,
+      tasks: candidates,
+    });
+    if (found.kind === "active")
+      return {
+        kind: "active",
+        // i18n-exempt: a tool refusal served to the crewmate
+        said: `${numberLabel(forge, existing.number)} already has an active saved story on task ${found.owner}. Close that task before publishing another story to this pull request.`,
+      };
+    return found;
+  }
+
+  /**
    * open_change naming an existing branch that keeps no story of its own
    * (INF-3995): the story prepare_change saved for the branch the working
    * copy has checked out - the current change's with none - goes with it
@@ -1165,7 +1245,8 @@ export class ChangePublication {
    * sent anywhere, and it was prepared at the very commit the named branch
    * is at where the project lives. Otherwise the answer names the fact that
    * does not hold. A pull request open before saved stories keeps its own
-   * delivery.
+   * delivery; one opened by a closed task with a saved story takes the
+   * carried story (`adoptable`).
    */
   private async carryStory(
     taskId: string,
@@ -1174,11 +1255,12 @@ export class ChangePublication {
     existing: ForgeChange | null,
     forge: Forge,
     readHere: () => Promise<string>,
+    adoptable = false,
   ): Promise<{ words: string } | { said: string }> {
     const tasks = this.options.tasks;
     const record = tasks.get(taskId);
     if (!record || tasks.delivery.changePresentation(taskId, branch)) return { words: "" };
-    if (existing && hasChangeRequests(forge.kind)) return { words: "" };
+    if (existing && hasChangeRequests(forge.kind) && !adoptable) return { words: "" };
     const checkedOut = await this.presentationBranch(taskId).catch(() => undefined);
     const from = checkedOut ?? currentChange(record.delivery, record.branch).branch;
     if (from === branch) return { words: "" };

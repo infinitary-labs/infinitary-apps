@@ -350,7 +350,7 @@ The line persists only the task id, request id, declaration, group id, birth sta
 Beside it, `load/restart-places.json` keeps each place a restart ended: its task id, hold id, declaration, join time, the passing window it had used and when it goes.
 The join time is that computer's own wall clock in milliseconds, so a run's wait survives a restart.
 It is additive: a hold saved without one takes the time the line first reads it after an update, saved once, and older code ignores the field.
-Only that join-time save is best-effort: when it fails, the restored holds still show and the time is saved with the line's next change, while a failure to save any change to the holds themselves still stops the line as before.
+Only that join-time save is best-effort: when it fails, the restored holds still show and the time is saved with the line's next change, while a failure to save a change to the holds themselves stops the line until the holds save again, and saved holds that could not be read at start keep it stopped.
 It writes before answering admission and refuses admissions when its saved state cannot be read or written.
 A failed declaration store leaves independent measured Use available and marks last-known declarations unavailable, never ended.
 It stores no command, arguments, environment or credentials.

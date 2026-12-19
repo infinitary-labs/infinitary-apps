@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "load-line-recovers-after-failed-save",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Heavy runs start again once their line can save",
+      "body": "When a computer could not save its line of heavy runs, such as on a full disk, it refused every later run until Infinitary restarted. It now saves again on its own once it can, takes new runs, and its refusal names the error. A saved line that cannot be read at start still refuses runs.",
+      "noPicture": "No screen changes: only the answer a heavy run gets changes.",
+      "noDocsSite": "The docs site describes no failed or stopped line, so nothing on it becomes stale.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

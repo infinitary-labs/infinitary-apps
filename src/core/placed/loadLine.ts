@@ -17,7 +17,6 @@ import {
   RESOURCE_REFRESH_MS,
   type ResourceObservation,
 } from "@shared/resources";
-import { z } from "zod";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { JobStop } from "../jobs/jobManager";
 import { hostPlatform } from "../platform";
@@ -41,6 +40,7 @@ import {
   programExited,
   stopLoadGroup,
 } from "./loadGroup";
+import { readHolds, saveHolds } from "./loadHolds";
 import { appendJournal, JOURNAL_FILE } from "./loadJournal";
 import { addReading, compareInLine, type InLine, round, taskHoldings } from "./loadOrder";
 import { RESTART_PLACES_FILE, RestartPlaces, rejoinBehind } from "./loadRestartPlaces";
@@ -48,7 +48,6 @@ import {
   CANCEL_GRACE_MS,
   CANCELLED_WHY,
   type Held,
-  heldSchema,
   type LoadCancel,
   type LoadPeak,
   type LoadReceipt,
@@ -305,6 +304,8 @@ export class LoadLine {
   /** What the line had to give when it last compared the run first in line and it did not fit. */
   private room: { id: string; free: LoadDemand } | undefined;
   private failure: unknown;
+  /** The saved holds could not be read at start: saving would overwrite them, so nothing clears `failure`. */
+  private unreadable = false;
   private stopped = false;
   /**
    * The sampler's newest process table and when its reading began, so a
@@ -373,9 +374,10 @@ export class LoadLine {
     },
   ) {
     try {
-      this.held = z.array(heldSchema).parse(JSON.parse(readFileSync(options.stateFile, "utf8")));
+      this.held = readHolds(options.stateFile);
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") this.failure = error;
+      this.failure = error;
+      this.unreadable = true;
       this.held = [];
     }
     this.unkept = new EndedRuns(options.endedFile ?? join(dirname(options.stateFile), ENDED_FILE));
@@ -521,7 +523,7 @@ export class LoadLine {
     _window?: ProcessWindow,
     cpuWindow?: CpuWindow,
   ): void {
-    if (this.stopped || this.failure) return;
+    if (this.stopped || !this.recovered()) return;
     // A repeated endpoint is not a new interval. Never let an old lifetime or
     // out-of-order reply replace current capacity or advance startup coverage.
     if (cpuWindow) {
@@ -671,7 +673,7 @@ export class LoadLine {
 
   /** The home may refresh recorded overrides without collecting another resource sample. */
   reconsider(): void {
-    if (this.stopped || this.failure) return;
+    if (this.stopped || !this.recovered()) return;
     try {
       this.admit();
     } catch (error) {
@@ -1332,10 +1334,7 @@ export class LoadLine {
     // Saved before the holds, so a quit between the writes loses no place (`RestartPlaces.add`).
     if (restarted.length) next = this.keepRestartPlaces(next, restarted);
     // Persist before a caller can receive a grant. A failed write grants nothing.
-    mkdirSync(dirname(this.options.stateFile), { recursive: true, mode: 0o700 });
-    const temporary = `${this.options.stateFile}.new`;
-    writeFileSync(temporary, JSON.stringify(next), { mode: 0o600 });
-    renameSync(temporary, this.options.stateFile);
+    saveHolds(this.options.stateFile, next);
     const ended: LineEnded[] = [];
     for (const held of this.held) {
       if (next.some((row) => row.id === held.id)) continue;
@@ -1470,10 +1469,33 @@ export class LoadLine {
     this.timer.unref();
   }
 
+  /**
+   * A failed save changed nothing in memory (`commit` saves first), so the holds this
+   * lifetime keeps are still the truth: once saving them works again, such as after
+   * a full disk has room, the line takes runs again (#1536). Saved holds that could
+   * not be read at start stay refused, since saving would overwrite them.
+   */
+  private recovered(): boolean {
+    if (!this.failure) return true;
+    if (this.unreadable) return false;
+    try {
+      saveHolds(this.options.stateFile, this.held);
+    } catch (error) {
+      this.failure = error;
+      return false;
+    }
+    this.failure = undefined;
+    return true;
+  }
+
   private check(): void {
     if (this.stopped) throw new Error("The computer's load line is closed; nothing started.");
-    if (this.failure)
-      throw new Error("The computer's load holds could not be kept; nothing started.");
+    if (!this.recovered()) {
+      const code = (this.failure as NodeJS.ErrnoException | undefined)?.code;
+      throw new Error(
+        `The computer's load holds could not be kept${code ? ` (${code})` : ""}; nothing started.`,
+      );
+    }
   }
 
   private now(): number {

@@ -205,8 +205,13 @@ async function homeWorld(prefix: string) {
         disconnectAccount: async () => {},
         boundAccount: () => null,
         isBusy: () => false,
+        leaveAccount: () => {},
       },
-      sessions: { disconnectAccount: async () => {}, accountHasActiveTurns: () => false },
+      sessions: {
+        disconnectAccount: async () => {},
+        accountHasActiveTurns: () => false,
+        leaveAccount: () => {},
+      },
       emit: () => {
         told.modelsChanged += 1;
       },

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "stop-crew-past-allowance",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Work stops when an account's included allowance runs out while Keep going on credits is off",
+      "body": "With Keep going on credits off, your crew and first mate no longer keep working on a Claude or Codex account past its included allowance when the provider would answer on extra usage, so you are not billed for credits you did not allow. A crewmate or first mate already working when the allowance runs out stops at a safe point and goes on when the allowance resets or on another account. Pausing an account now stops the work running on it in the same way.",
+      "noPicture": "No screen changes: work on the account stops when its allowance runs out or it is paused.",
+      "noDocsSite": "The Subscriptions and quota page already says Paused stops all work on an account and credits are spent only with Keep going on credits on; this fix makes both hold.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

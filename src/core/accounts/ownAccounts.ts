@@ -34,7 +34,7 @@ import type { AccountVault } from "../pi/accountVault";
 import { type AllowanceReaderRun, runAllowanceReader } from "../quota/allowanceReader";
 import { type ManagedAuth, type QuotaAccountRef, quotaEntryForPiProvider } from "../quota/auth";
 import { managedFromClaudeStore } from "../quota/claudeAuthResolve";
-import { CreditsWatch, stampSwitch } from "../quota/creditsSwitch";
+import { CreditsWatch, pastAllowanceHolds, stampSwitch } from "../quota/creditsSwitch";
 import {
   ASK_SLACK_MS,
   CLAUDE_ASK_INTERVAL_MS,
@@ -167,7 +167,8 @@ export type OwnAllowance = {
   /**
    * What a new snapshot changed for an account that keeps going: its feed
    * lines, said once, and the accounts whose held spent allowance ended
-   * because credits answer again.
+   * because credits answer again. An account past its allowance with its
+   * switch off is held as a spent allowance here (`pastAllowanceHolds`).
    */
   noteCredits: (snapshot: QuotaSnapshotView) => { lines: string[]; ended: string[] };
   /**
@@ -621,7 +622,30 @@ export function ownAllowance(
       if (on && row?.credits?.state === "available") vault.noteCreditsAvailable(accountId);
     },
     noteCredits: (snapshot) => {
-      const change = creditsWatch.observe(snapshot, now());
+      const at = now();
+      // An account past its allowance with its switch off is held as a
+      // spent allowance even while its provider would answer on extra usage
+      // (`pastAllowanceHolds`).
+      for (const { accountId, resetsAt } of pastAllowanceHolds(
+        snapshot,
+        (id) => vault.keepsGoingOnCredits(id),
+        (id) => vault.goesByAnswers(id),
+        at,
+      )) {
+        if (vault.cutOff(accountId)?.class === "no_headroom") continue;
+        recordOwnCutOff(
+          {
+            vault,
+            sensedLeft: (id) => sensedLeft.get(id),
+            sensedRoom: (id) => sensedRoom.get(id),
+          },
+          accountId,
+          { class: "no_headroom", resetsAt },
+          snapshot,
+          at,
+        );
+      }
+      const change = creditsWatch.observe(snapshot, at);
       return {
         lines: change.lines,
         ended: change.available.filter((accountId) => vault.noteCreditsAvailable(accountId)),

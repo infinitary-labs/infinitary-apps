@@ -73,6 +73,14 @@ On a computer that runs work's own account the item is dim, with a note to updat
 An unknown runway has no verdict, while an already empty scope still reports empty now.
 `SubscriptionsTab.test.ts` owns verdict wording and boundaries; `tests/e2e/subscriptions-instruments.spec.ts` checks that the tab renders the scope projection from an isolated allowance snapshot.
 
+## Pausing an account
+
+Paused in an account row's menu stops the account serving any work (`AccountVault.setEnabled`).
+Account selection skips a paused account, so a crewmate's conversation opened again goes to another account (`AccountSelector.reselectForResume`).
+Pausing it here lets each crewmate on it leave (`leaveAccount` in `src/core/orchestrator/accountStops.ts`, from `setHere` in `src/core/computers/homeComputer.ts`): a turn running on it stops at a safe point, as a cost limit stops one, and a `turn-resumed` row (`stopped: "account"`) on its lane opens it again on an account that serves; an idle crewmate lets its conversation go, and its next words open it on another account.
+A first-mate turn running on it stops at a safe point the same way, and a `turn-resumed` row on the first mate's lane carries it on once its seat serves (`FirstmateAgent.leaveAccount`).
+This covers this computer's own accounts; a computer that runs work pauses its own (`docs/helper.md`, "Prefer, rename and pause, saved here").
+
 ## The first mate's account and crew work's preferred account
 
 Two account choices sit on this tab, and each names whose work it steers.

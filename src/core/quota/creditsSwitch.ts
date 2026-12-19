@@ -1,4 +1,5 @@
 import {
+  CREDITS_SWITCH_PROVIDERS,
   clockTime,
   creditsOfferOf,
   type QuotaCreditState,
@@ -7,7 +8,8 @@ import {
   savedResetsNow,
   servedProviderOf,
 } from "@shared/quota";
-import { effectiveFromProvider, limitingResetOf } from "./catalog";
+import { classifyProviderWindows } from "@shared/quotaSignals";
+import { effectiveFromProvider, limitingResetOf, routingRow } from "./catalog";
 
 /**
  * Keep going on credits (INF-4104 piece 2, docs/quota.md "Keep going on
@@ -98,6 +100,66 @@ export class CreditsWatch {
     }
     return { lines, available };
   }
+}
+
+/** An account spent past its included allowance whose switch is off, held until `resetsAt`. */
+export type PastAllowanceHold = { accountId: string; resetsAt: number };
+
+/**
+ * The accounts a reading shows past their included allowance while their
+ * switch is off (docs/quota.md, "Keep going on credits"): a provider with
+ * credits past the allowance (`CREDITS_SWITCH_PROVIDERS`) whose window
+ * bounding the whole account reads 0% left with its reset ahead, or whose
+ * session said it is answering on extra usage now (`credits.inUse`). Only
+ * the switch lets an account spend past its allowance, whatever the
+ * provider allows, so each is held as a spent allowance until the latest
+ * such reset - its overage never answers a turn. An account with no reset
+ * ahead is not held: nothing would end the hold.
+ *
+ * An account that goes by its provider's answers (`byAnswers`,
+ * `AccountRecord.goesByAnswers`) may answer on a login its polled windows do
+ * not describe, so only its session's own word that it answers on extra
+ * usage holds it; a provider allowing extra usage never refuses it, so
+ * nothing else would.
+ */
+export function pastAllowanceHolds(
+  snapshot: QuotaSnapshotView,
+  switchOn: (accountId: string) => boolean,
+  byAnswers: (accountId: string) => boolean,
+  now: number,
+): PastAllowanceHold[] {
+  const holds: PastAllowanceHold[] = [];
+  for (const view of snapshot.providers) {
+    const accountId = view.accountId;
+    if (!accountId || !CREDITS_SWITCH_PROVIDERS.includes(view.provider)) continue;
+    if (switchOn(accountId)) continue;
+    const row = routingRow(view, now);
+    if (!row) continue;
+    const bounding = classifyProviderWindows(row.provider, row.windows).bounding.filter(
+      (window) =>
+        window.percentRemaining !== undefined &&
+        window.resetsAtMs !== undefined &&
+        window.resetsAtMs > now,
+    );
+    const spent = byAnswers(accountId)
+      ? []
+      : bounding.filter((window) => (window.percentRemaining ?? 0) <= 0);
+    // On extra usage with no spent window read yet: the window with the
+    // least left is the one it went past.
+    const past =
+      spent.length > 0
+        ? spent
+        : row.credits?.inUse === true
+          ? bounding.filter(
+              (window) =>
+                window.percentRemaining ===
+                Math.min(...bounding.map((each) => each.percentRemaining ?? 100)),
+            )
+          : [];
+    const resetsAt = Math.max(...past.map((window) => window.resetsAtMs ?? 0));
+    if (past.length > 0 && resetsAt > now) holds.push({ accountId, resetsAt });
+  }
+  return holds;
 }
 
 /** One crew run-out card to raise: the account and what its credits are. */

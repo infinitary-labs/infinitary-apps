@@ -239099,6 +239099,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `コマンドが実行したまま残したものをアプリが終了しました：${programs}`;
       case "ko":
         return `명령이 실행한 채로 남긴 프로그램을 앱이 종료했어요: ${programs}`;
+      case "pl":
+        return `aplikacja zakończyła programy, które jego polecenia pozostawiły uruchomione: ${programs}`;
       case "pt-BR":
         return `o app encerrou o que os comandos dela deixaram rodando: ${programs}`;
       case "ru":
@@ -239132,6 +239134,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `コマンドが実行したまま残したものをアプリが終了しました：${ended}。${survived}は終了できませんでした`;
       case "ko":
         return `명령이 실행한 채로 남긴 프로그램을 앱이 종료했어요: ${ended}. 종료하지 못한 프로그램: ${survived}`;
+      case "pl":
+        return `aplikacja zakończyła programy, które jego polecenia pozostawiły uruchomione: ${ended}; nie mogła zakończyć programów: ${survived}`;
       case "pt-BR":
         return `o app encerrou o que os comandos dela deixaram rodando: ${ended}; não conseguiu encerrar ${survived}`;
       case "ru":
@@ -239164,6 +239168,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `フォルダはまだ${programs}が使用しています`;
       case "ko":
         return `아직 폴더를 사용하는 프로그램: ${programs}`;
+      case "pl":
+        return `jego foldery są nadal używane przez programy: ${programs}`;
       case "pt-BR":
         return `as pastas dela ainda estão em uso por ${programs}`;
       case "ru":
@@ -239195,6 +239201,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `フォルダを使用しているものをアプリが確認できませんでした`;
       case "ko":
         return `폴더를 사용하는 프로그램을 앱이 확인하지 못했어요`;
+      case "pl":
+        return `aplikacja nie mogła sprawdzić, co używa jego folderów`;
       case "pt-BR":
         return `o app não conseguiu verificar o que usa as pastas dela`;
       case "ru":
@@ -239227,6 +239235,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `乗組員の待機中に、${what}。`;
       case "ko":
         return `선원이 기다리는 동안 ${what}.`;
+      case "pl":
+        return `Gdy jego członek załogi czeka, ${what}.`;
       case "pt-BR":
         return `Enquanto o tripulante dela espera, ${what}.`;
       case "ru":
@@ -239260,6 +239270,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `乗組員の待機中に、${what}。${folders}。`;
       case "ko":
         return `선원이 기다리는 동안 ${what}. ${folders}.`;
+      case "pl":
+        return `Gdy jego członek załogi czeka, ${what}; ${folders}.`;
       case "pt-BR":
         return `Enquanto o tripulante dela espera, ${what}; ${folders}.`;
       case "ru":
@@ -239292,6 +239304,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `コマンドが実行したまま残したものをアプリが終了できませんでした：${programs}`;
       case "ko":
         return `명령이 실행한 채로 남긴 프로그램을 앱이 종료하지 못했어요: ${programs}`;
+      case "pl":
+        return `aplikacja nie mogła zakończyć programów, które jego polecenia pozostawiły uruchomione: ${programs}`;
       case "pt-BR":
         return `o app não conseguiu encerrar o que os comandos dela deixaram rodando: ${programs}`;
       case "ru":

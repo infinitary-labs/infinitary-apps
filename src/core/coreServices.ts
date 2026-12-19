@@ -50,6 +50,7 @@ import type { RemoteLogin } from "./devices/remoteLogin";
 import type { ResetFarewells } from "./devices/resetFarewells";
 import type { SshConnections } from "./devices/sshConnections";
 import type { CardFileReads } from "./files/cardFileReads";
+import type { TaskAttachmentAccess } from "./files/taskAttachmentAccess";
 import type { FirstRunService } from "./firstRun";
 import type { ForgeSignIns } from "./forge";
 import type { FreezeRecorder } from "./freeze/freezeRecorder";
@@ -141,6 +142,7 @@ export type CoreServices = {
   recordDatabase: AppDatabase;
   /** A card's files for the captain, read a piece at a time for a window's Save (docs/card-authoring.md). */
   cardFiles: CardFileReads;
+  taskAttachments: TaskAttachmentAccess;
   /** Each open card's unsent draft, which every window follows (docs/card-authoring.md, "Unsent picks follow you"). */
   cardDrafts: CardDrafts;
   /** Where the captain's input comes from: the computer or phone whose window sent it (docs/devices.md). */

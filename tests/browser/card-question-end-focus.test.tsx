@@ -43,9 +43,7 @@ test("only the person's own Enter past a card's last question moves focus onto i
   answerStack(bridge, home);
   const saved = home["inf:cards:drafts"];
   bridge.answer("inf:cards:draft", draftStandIn(Array.isArray(saved) ? saved : []).change);
-  // Where Chromium keeps focus, which a frame's gesture asks when the page does not name its frame
-  // (`frameHoldsFocus`). Every focus move here is the person's own click or the stage's own
-  // move, never the shell focusing a frame element, so the page names the frame Chromium holds.
+  // This story's focus moves keep the page's active element aligned with Chromium's focused frame.
   bridge.answer("inf:frames:focused", () =>
     document.activeElement instanceof HTMLIFrameElement ? document.activeElement.name : null,
   );

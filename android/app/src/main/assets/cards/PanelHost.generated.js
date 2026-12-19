@@ -271717,6 +271717,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "tasks.board",
     "tasks.detail",
     "tasks.search",
+    "tasks.attachments",
     "feed.recent",
     "forge.changes",
     "automation.list",
@@ -278725,9 +278726,18 @@ ${FRAME_KEYBOARD_SCRIPT}
     bytes: number().int().positive()
   });
   const FILE_VIEW_REFUSALS = ["not-viewable", "too-large", "unreadable"];
-  union([
+  const fileViewAnswerSchema = union([
     fileViewSchema,
     strictObject({ refused: _enum(FILE_VIEW_REFUSALS) })
+  ]);
+  union([
+    fileViewAnswerSchema,
+    strictObject({
+      saveOnly: literal(true),
+      name: string().min(1).max(255),
+      bytes: number().int().positive(),
+      reason: _enum(["not-viewable", "too-large"])
+    })
   ]);
   const finite = number().finite();
   discriminatedUnion("type", [
@@ -289068,6 +289078,20 @@ ${FRAME_KEYBOARD_SCRIPT}
     object({ ok: literal(true), sites: array(privateSiteSchema) }),
     object({ ok: literal(false), text: string() })
   ]);
+  const TASK_ATTACHMENTS_MAX = 50;
+  const taskAttachmentSchema = strictObject({
+    id: string().regex(/^[a-f0-9]{32}$/),
+    label: string().min(1).max(160),
+    task: strictObject({
+      id: string().min(1).max(64),
+      key: string().min(1).max(64),
+      title: string().min(1).max(500)
+    }),
+    at: number().int().nonnegative(),
+    availability: _enum(["available", "unavailable", "unknown"]),
+    viewability: _enum(["viewable", "unsupported", "unknown"])
+  });
+  array(taskAttachmentSchema).max(TASK_ATTACHMENTS_MAX);
   const MESSAGE_PICTURES_MAX_BYTES = 25 * 1024 * 1024;
   const MESSAGE_FILES_MAX_BYTES = 25 * 1024 * 1024;
   const turnKeptFileSchema = object({
@@ -289121,6 +289145,21 @@ ${FRAME_KEYBOARD_SCRIPT}
   object({ ok: literal(true) });
   const TASK_KEYS_PER_READ = 500;
   ({
+    "inf:tasks:attachments": {
+      request: tuple([])
+    },
+    "inf:tasks:save-attachment": {
+      request: tuple([string().regex(/^[a-f0-9]{32}$/)])
+    },
+    "inf:tasks:view-attachment": {
+      request: tuple([string().regex(/^[a-f0-9]{32}$/)])
+    },
+    "inf:tasks:attachment-check": {
+      request: tuple([string().regex(/^[a-f0-9]{32}$/)])
+    },
+    "inf:tasks:attachment-piece": {
+      request: tuple([string().regex(/^[a-f0-9]{32}$/), number().int().nonnegative()])
+    },
     // `{ panel: true }` reads it as a panel or a card is handed it, each
     // Claude sign-in email written as its account's name (`panel-read-names.md`).
     "inf:feed:recent": {
@@ -289808,6 +289847,14 @@ ${FRAME_KEYBOARD_SCRIPT}
     // lands (P4: the now panel paints a row within one coalescing window of
     // the write) rather than re-reading on every task event; a detail
     // re-reads only when ITS task changes or gains a timeline event.
+    "tasks.attachments": entry({
+      channel: "inf:tasks:attachments",
+      args: noArgs,
+      toRequest: () => [],
+      invalidate: { pushes: ["inf:cards", "inf:tasks", "inf:tasks:delta"], pollMs: 6e4 },
+      // i18n-exempt: This read description is served to panel authors and agents.
+      description: "Recent captain-facing task attachments, without paths or file contents."
+    }),
     "tasks.board": entry({
       channel: "inf:tasks:board",
       // `closed: false` asks for the board without its closed rows: a reader

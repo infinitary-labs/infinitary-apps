@@ -15,6 +15,7 @@ import { useMarkLook } from "../design/cards/PictureMarks";
 import { ComposerCount } from "../design/core/ComposerField";
 import { thisDesktop } from "../design/core/desktop";
 import { DictationMark } from "../design/voice/VoiceInput";
+import { focusFrame } from "../plugins/frames/frameFocus";
 import {
   focusPointAt,
   markPressQueued,
@@ -332,7 +333,7 @@ const COPIED_MS = 1500;
  */
 async function copySelection(frame: Element | null): Promise<void> {
   if (frame instanceof HTMLIFrameElement && frame.isConnected && document.activeElement !== frame)
-    frame.focus({ preventScroll: true });
+    focusFrame(frame);
   await window.infinitary.app.copy();
 }
 

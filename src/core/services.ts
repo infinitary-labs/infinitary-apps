@@ -1,4 +1,6 @@
+import { stat } from "node:fs/promises";
 import { join } from "node:path";
+import { cardFileStoredName } from "@shared/cardFiles";
 import { deviceLabel } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
@@ -33,6 +35,8 @@ import type { CoreEventSink } from "./events";
 import { startHomeFeedback } from "./feedback/feedbackHost";
 import { homeCardFileReads } from "./files/cardFileReads";
 import { startHomeFiles } from "./files/homeFiles";
+import { TaskAttachmentAccess } from "./files/taskAttachmentAccess";
+import { TaskAttachmentOffers } from "./files/taskAttachmentOffers";
 import { startFirstLaunch } from "./firstLaunch";
 import { startHomeForges } from "./forge/homeForges";
 import { startHomeFreezeRecorder } from "./freeze/homeRecorder";
@@ -66,7 +70,7 @@ import { OfferAnswers } from "./orchestrator/offerAnswers";
 import { printSlowPass, Ticker, tickPeriodFor } from "./orchestrator/ticker";
 import type { TypedWake } from "./orchestrator/wakes";
 import { initOverflowDir } from "./overflow";
-import { appPathsFor } from "./paths";
+import { appPathsFor, crewmateCardPicturesDir } from "./paths";
 import { watchHomeLaunch } from "./personal/homeLaunchWatch";
 import { startHomePersonal } from "./personal/homePersonal";
 import { PanelOutsideData } from "./personal/panelOutsideData";
@@ -1560,13 +1564,32 @@ export async function createServices(
     supervisor,
     policy,
   });
+  const cardFiles = homeCardFileReads((cardId) => cardStore.get(cardId), paths, files);
+  const attachmentOffers = new TaskAttachmentOffers(
+    cardStore,
+    (cardId) => supervisor.cards.shown(cardId),
+    (taskId) => tasks.get(taskId),
+    async (file, taskId) => {
+      if (file.computer) return workDevices.inReach(file.computer) ? "unknown" : "unavailable";
+      try {
+        const kept = await stat(
+          join(crewmateCardPicturesDir(paths, taskId), cardFileStoredName(file.id)),
+        );
+        return kept.isFile() && kept.size === file.bytes ? "available" : "unavailable";
+      } catch {
+        return "unavailable";
+      }
+    },
+  );
+  const taskAttachments = new TaskAttachmentAccess(attachmentOffers, cardFiles);
   startTimings.mark("firstmate-wiring");
   startTimings.finish();
   return {
     paths,
     someoneHere,
     recordDatabase: db,
-    cardFiles: homeCardFileReads((cardId) => cardStore.get(cardId), paths, files),
+    cardFiles,
+    taskAttachments,
     cardDrafts,
     captainPlaces,
     timeline,

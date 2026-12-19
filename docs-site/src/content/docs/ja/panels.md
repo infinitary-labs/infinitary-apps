@@ -15,7 +15,7 @@ source:
   "#panels-your-first-mate-builds-for-you":
     "ff78e25c6348225f"
   "#files-a-panel-shows":
-    "6168c3b263e83377"
+    "5f153341415772d9"
   "#panels-from-your-projects":
     "ea85538008423599"
   "#turn-your-panels-off":
@@ -143,6 +143,9 @@ PDF は矢印キーと + または - でページ送りとズームができ、�
 パネルは各ファイルのコピーを 2 GB まで自分で持ち、古いものから手放します。
 パネルを削除すると、そのコピーも消えます。
 iPhone や iPad では、[カードのファイル](/ja/iphone-and-ipad/#open-a-cards-files) と同じように、ファイルはスマートフォンのビューアで開きます。
+パソコンでは、個人用パネルに乗組員がタスクのカードで渡したファイルを一覧表示し、押して開くこともできます。
+Infinitary は開く前に、渡されたファイルとその完全なコピーを確認します。
+ビューアで表示できないファイルは、名前とサイズが表示され、**保存**ボタンから保存できます。
 
 ## プロジェクトからのパネル {#panels-from-your-projects}
 

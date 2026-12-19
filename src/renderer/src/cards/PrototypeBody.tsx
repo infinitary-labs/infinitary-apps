@@ -52,7 +52,7 @@ import type {
   FrameInset,
   FrameMountSpec,
 } from "../plugins/frames/frameController";
-import { whenFrameHeld } from "../plugins/frames/frameFocus";
+import { focusFrame, whenFrameHeld } from "../plugins/frames/frameFocus";
 import { describeFocus, openFrameLink } from "../plugins/frames/frameLink";
 import {
   dismissEmptyAnnotation,
@@ -609,9 +609,9 @@ function cardFrameSpec(
   };
   // A gesture that opens something over the window or in the browser, or
   // moves the captain's focus, counts only from a frame that holds focus,
-  // asked as a panel's gesture is: the page first, then where Chromium keeps
-  // focus, since the page goes on naming a panel's frame the shell focused
-  // after the captain's click moved into this one (../plugins/frames/frameFocus).
+  // asked as a panel's gesture is: wait for the page, then always ask where
+  // Chromium keeps focus, since the page can keep naming a frame the shell
+  // focused after the captain's click moved into another (../plugins/frames/frameFocus).
   const fromCaptain = (then: () => void) => {
     if (admitted()) whenFrameHeld(() => frameRef.current, then);
   };
@@ -861,7 +861,7 @@ function useCollect(
       // may replace this body, and a key still on its way into a frame that
       // goes is never answered (INF-2927).
       if (focusUnpicked && reading && reading.answered < reading.of) {
-        frameRef.current?.focus({ preventScroll: true });
+        focusFrame(frameRef.current);
         void controller.collect(true);
       }
       return reading;
@@ -886,7 +886,7 @@ function useQuestions(
       if (!controller) return "none";
       // A frame's own script cannot take focus (FRAME_ALLOW): a key's step
       // gives the frame focus first, and its bridge moves it to the question.
-      if (ask.keyboard) frameRef.current?.focus({ preventScroll: true });
+      if (ask.keyboard) focusFrame(frameRef.current);
       return landed(frameRef.current, await controller.question(ask));
     };
     questionRef.current = step;
@@ -929,7 +929,7 @@ function useBodyReveal(
         latest.current.revision?.offerId === offer &&
         (!latest.current.admit || latest.current.admit());
       if (!frame || !admitted() || !(await frameDrawn(frame)) || !admitted()) return false;
-      if (keyboard) frame.focus({ preventScroll: true });
+      if (keyboard) focusFrame(frame);
       const box = await controllerRef.current?.reveal(
         offer,
         latest.current.revisionStart?.(start) ?? start,

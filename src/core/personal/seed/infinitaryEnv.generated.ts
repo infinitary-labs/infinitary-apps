@@ -74,6 +74,7 @@ declare module "@infinitary/contracts" {
     | "tasks.board"
     | "tasks.detail"
     | "tasks.search"
+    | "tasks.attachments"
     | "feed.recent"
     | "forge.changes"
     | "automation.list"
@@ -687,6 +688,15 @@ declare module "@infinitary/contracts" {
    */
   export type PanelTaskSearch = PanelTaskRow[];
 
+  export type PanelTaskAttachment = {
+    id: string;
+    label: string;
+    task: { id: string; key: string; title: string };
+    at: number;
+    availability: "available" | "unavailable" | "unknown";
+    viewability: "viewable" | "unsupported" | "unknown";
+  };
+
   // --- knowledge, in every build ----------------------------------------------
 
   /**
@@ -1066,31 +1076,33 @@ declare module "@infinitary/contracts" {
           ? PanelTaskDetail
           : N extends "tasks.search"
             ? PanelTaskSearch
-            : N extends "forge.changes"
-              ? PanelForgeChanges
-              : N extends "automation.list"
-                ? PanelAutomationRules
-                : N extends "automation.kept"
-                  ? PanelKeptJobs
-                  : N extends "batches.list"
-                    ? PanelBatches
-                    : N extends "knowledge.collections"
-                      ? PanelKnowledgeCollections
-                      : N extends "knowledge.graph"
-                        ? PanelKnowledgeGraph
-                        : N extends "knowledge.concepts"
-                          ? PanelKnowledgeConcepts
-                          : N extends "knowledge.findings"
-                            ? PanelKnowledgeFindings
-                            : N extends "knowledge.entry"
-                              ? PanelKnowledgeEntryRead
-                              : N extends "knowledge.directions"
-                                ? PanelKnowledgeDirections
-                                : N extends "knowledge.direction"
-                                  ? PanelKnowledgeDirectionRead
-                                  : N extends "settings.current"
-                                    ? PanelSettings
-                                    : PanelFeedLine[];
+            : N extends "tasks.attachments"
+              ? PanelTaskAttachment[]
+              : N extends "forge.changes"
+                ? PanelForgeChanges
+                : N extends "automation.list"
+                  ? PanelAutomationRules
+                  : N extends "automation.kept"
+                    ? PanelKeptJobs
+                    : N extends "batches.list"
+                      ? PanelBatches
+                      : N extends "knowledge.collections"
+                        ? PanelKnowledgeCollections
+                        : N extends "knowledge.graph"
+                          ? PanelKnowledgeGraph
+                          : N extends "knowledge.concepts"
+                            ? PanelKnowledgeConcepts
+                            : N extends "knowledge.findings"
+                              ? PanelKnowledgeFindings
+                              : N extends "knowledge.entry"
+                                ? PanelKnowledgeEntryRead
+                                : N extends "knowledge.directions"
+                                  ? PanelKnowledgeDirections
+                                  : N extends "knowledge.direction"
+                                    ? PanelKnowledgeDirectionRead
+                                    : N extends "settings.current"
+                                      ? PanelSettings
+                                      : PanelFeedLine[];
 
   // --- the app's own record, through SQL -------------------------------------
 
@@ -1806,6 +1818,8 @@ declare module "@infinitary/contracts" {
     integrations: PanelIntegrations;
     /** Showing a file its \`server.ts\` kept in the app's own viewer, on the captain's press. */
     files: PanelShownFiles;
+    /** Opens a captain-facing task attachment by its opaque id on a genuine press. */
+    attachments?: { open: (id: string) => Promise<boolean> };
     /** The shell's theme; the design tokens already follow it. */
     theme: PanelTheme;
     /** The cards this panel puts up on the main card stack (emitCard). */

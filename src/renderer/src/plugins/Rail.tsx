@@ -22,6 +22,7 @@ import { hasShellPainted } from "../design/reveals";
 import { CreatePanelSlot } from "./CreatePanelSlot";
 import type { PanelSource, SidePanelContribution } from "./contributions";
 import { FrameMount } from "./frames/FrameMount";
+import { focusFrame } from "./frames/frameFocus";
 import { knownArrangedPanels, pluginHost } from "./host";
 import { PanelHeaderButtons } from "./PanelHeaderButtons";
 import { askToRemovePanel } from "./PanelRemoveBar";
@@ -235,9 +236,9 @@ const notRunning: PanelSource<boolean> = { subscribe: () => () => {}, get: () =>
  * "Focus and the frames"), but it may move focus inside a frame that holds it.
  */
 function focusPanelFrame(id: string): void {
-  document
-    .querySelector<HTMLIFrameElement>(`[data-side-panel="${CSS.escape(id)}"] iframe`)
-    ?.focus({ preventScroll: true });
+  focusFrame(
+    document.querySelector<HTMLIFrameElement>(`[data-side-panel="${CSS.escape(id)}"] iframe`),
+  );
 }
 
 function PanelMount({

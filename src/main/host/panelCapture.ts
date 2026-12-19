@@ -233,7 +233,7 @@ async function readFrames(
     const read = frame
       ? ((await deadline.step(
           "read",
-          frame.executeJavaScript(FRAME_READ_SCRIPT, true).catch(() => null),
+          frame.executeJavaScript(FRAME_READ_SCRIPT, false).catch(() => null),
         )) as {
           css: string;
           bodyHtml: string;
@@ -260,7 +260,7 @@ async function stablePanelBox(
   const measure = (): Promise<Box | null> =>
     deadline.step(
       "read",
-      win.webContents.executeJavaScript(panelMeasureScript(panelId), true) as Promise<Box | null>,
+      win.webContents.executeJavaScript(panelMeasureScript(panelId), false) as Promise<Box | null>,
     );
   let box = await measure();
   if (!box || box.width < 1 || box.height < 1) return null;
@@ -382,7 +382,7 @@ async function renderSnapshot(
       "fonts",
       shot.webContents.executeJavaScript(
         DRAW_OFFSCREEN ? PAINTED_SCRIPT : FONTS_READY_SCRIPT,
-        true,
+        false,
       ),
     );
     const png = await drawnPicture(shot.webContents, deadline);
@@ -405,7 +405,7 @@ export async function captureDockedPanel(input: {
   if (!box) return null;
   const snapshot = (await deadline.step(
     "read",
-    win.webContents.executeJavaScript(panelSnapshotScript(input.panelId), true),
+    win.webContents.executeJavaScript(panelSnapshotScript(input.panelId), false),
   )) as Snapshot | null;
   if (!snapshot || snapshot.width < 1 || snapshot.height < 1) return null;
   const { frames, grow } = await readFrames(win, snapshot.frames ?? [], deadline);

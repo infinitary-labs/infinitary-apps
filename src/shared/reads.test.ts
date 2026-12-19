@@ -41,6 +41,7 @@ describe("the read catalog", () => {
       "settings.current",
       "shell.preferences",
       "sql",
+      "tasks.attachments",
       "tasks.board",
       "tasks.crewmate",
       "tasks.crewmate.live",

@@ -122,6 +122,9 @@ Page and zoom a PDF with the arrow keys and + or -, play a video with Space, and
 The panel keeps its own copy of each file, up to 2 GB, and lets the oldest go first.
 Its copies go when you remove the panel.
 On your iPhone or iPad, the file opens in your phone's own viewer instead, as [a card's files](/iphone-and-ipad/#open-a-cards-files) do.
+On your desktop, a personal panel can also list files your crew offered on task cards and open them on your press.
+Infinitary checks the offered file and its complete copy before opening it.
+If the viewer cannot show a file, it shows its name and size with a **Save** button instead.
 
 ## Panels from your projects
 

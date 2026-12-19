@@ -1,0 +1,8 @@
+{
+  "api": 2,
+  "title": "Gate A",
+  "placement": { "x": "left", "y": "top" },
+  "presence": { "always": true },
+  "actions": ["theme"],
+  "cards": { "proof": { "view": "proof", "title": "Proof", "width": "regular", "data": {} } }
+}

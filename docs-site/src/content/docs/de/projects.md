@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "1d8c301d31e89a53"
+    "c9d1ed3b23a266f4"
   "#settings-from-a-projects-files":
     "082a97436fcc7e45"
   "#the-accounts-a-project-uses":
@@ -257,6 +257,9 @@ Um es nur für eine Aufgabe festzulegen, bitte deinen ersten Offizier.
 **Sorgfalt** legt fest, wie gründlich Arbeit geprüft wird: **Schnell**, **Standard** oder **Sorgfältig**.
 Die Beschreibung eines Pull Requests enthält die Geschichte der Änderung ohne versteckte Zeilen.
 Auf GitHub endet sie bei einer **Sorgfältig** geprüften Änderung nur dann mit einem Prüfnachweis, der auf der Seite nicht zu sehen ist, wenn die Überprüfungen des Projekts einen lesen.
+
+Hat ein Projekt auf GitHub oder GitLab eine Pull-Request-Vorlage in seinen Dateien, füllt ein Crewmitglied sie über der Geschichte aus.
+Es lässt die Fragen weg, die die Geschichte schon beantwortet, und hakt nur an, was zutrifft.
 
 **KI-Unterstützung offenlegen** ist bei einem Projekt an, dessen Änderungen über Pull Requests laufen.
 Wenn ein Crewmitglied den Pull Request einer anderen Person prüft, beginnt sein Kommentar mit einer Zeile, die sagt, dass ein Infinitary-Crewmitglied ihn geschrieben hat.

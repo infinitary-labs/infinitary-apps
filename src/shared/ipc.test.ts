@@ -475,6 +475,8 @@ describe("ipc contract", () => {
       // Whether someone is at this computer, for the ambient music (src/main/presence.ts).
       "inf:window:presence",
       "inf:window:state",
+      // Issue #600: the file belongs to this desktop, never to a paired client.
+      "inf:window:theme-file",
     ]);
     const corePush = new Set<string>(CORE_PUSH_CHANNELS);
     expect(PUSH_CHANNELS.filter((channel) => !corePush.has(channel))).toEqual([
@@ -493,6 +495,7 @@ describe("ipc contract", () => {
       "inf:keyboard:recorded",
       "inf:keyboard:reminders",
       "inf:keyboard:next",
+      "inf:window:theme-file",
       // INF-7063's approved plan: the card overlay's switch, and its panel told to let go.
       "inf:overlay:settings",
       // INF-15581's approved plan: the call on in another page, and an ask for the page holding it.

@@ -116,6 +116,15 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
   **Describe el tuyo** empieza ese mensaje, y **Quitar** borra el tema tuyo que tienes puesto.
   Tus temas están en todas tus computadoras, así que **Quitar** lo saca de todas, y una computadora que lo tenía puesto vuelve a **Oscuro** o **Claro**.
 
+Elige **Seguir un archivo de tema** para usar `~/.infinitary-theme.json` en una sola computadora.
+Infinitary lee el archivo al iniciarse y cuando cambia, conserva los últimos colores válidos si no puede usarlo y deja de seguirlo cuando eliges otro tema.
+En Omarchy, guarda la [plantilla](/themes/infinitary.json.tpl) como `~/.config/omarchy/themed/infinitary.json.tpl`.
+Vuelve a aplicar el tema de Omarchy y ejecuta este comando una vez para enlazar el archivo de colores generado:
+
+```sh
+ln -s ~/.local/state/omarchy/current/theme/infinitary.json ~/.infinitary-theme.json
+```
+
 ### Fuentes {#fonts}
 
 Infinitary tiene tres fuentes que puedes elegir:

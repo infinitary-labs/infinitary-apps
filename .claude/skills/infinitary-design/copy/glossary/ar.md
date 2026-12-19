@@ -298,6 +298,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | the branch work goes into | الفرع الهدف | As `recordFactGoesInto`. |
 | the checks | الفحوصات | "نجحت الفحوصات", "فشلت الفحوصات", "الفحوصات قيد التشغيل"; their state alone agrees in the feminine singular, as a plural of things does, a run started by hand under the same label too: "نجحت", "فشلت", "أُلغيت", "متخطّاة". |
 | the record (a task's record) | سجل المهمة | |
+| theme file | ملف سمة | A file of six colors that a desktop can follow. |
 | Theme: Device / Dark / Light | السمة: الجهاز / داكن / فاتح |  |
 | this computer | هذا الحاسوب | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | هذا الهاتف; جهاز iPad هذا | The side of the phone's Settings for the device's own settings; the other side is First mate. |

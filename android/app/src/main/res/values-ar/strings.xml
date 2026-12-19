@@ -3167,6 +3167,8 @@
         <item quantity="many">%3$s: فُحصت %1$s مهمة بحثًا عن وسوم؛ و%2$s لم تتلقَّ إجابة وبقيت دون فحص.</item>
         <item quantity="other">%3$s: فُحصت %1$s مهمة بحثًا عن وسوم؛ و%2$s لم تتلقَّ إجابة وبقيت دون فحص.</item>
     </plurals>
+    <string name="feedThemeFile">%1$sبدأت متابعة ملف السمة المحلي</string>
+    <string name="feedThemeFileThere">%2$sبدأت متابعة ملف السمة المحلي على %1$s</string>
     <string name="feedUndelivered">لم تُسلَّم الرسالة: %1$s</string>
     <string name="feedUnsafeDataReaderReported">أرسل قارئ البيانات غير الآمنة تقريره؛ كلامه في سجله.</string>
     <string name="feedUpdated">تحديث: %1$s</string>
@@ -7571,6 +7573,9 @@
     </plurals>
     <string name="settingsAppearanceThemeDark">داكنة</string>
     <string name="settingsAppearanceThemeFewer">عرض سمات أقل</string>
+    <string name="settingsAppearanceThemeFile">اتّباع ملف سمة</string>
+    <string name="settingsAppearanceThemeFileInvalid">تحقّق من الألوان الستة في الملف.</string>
+    <string name="settingsAppearanceThemeFileMissing">بانتظار الملف.</string>
     <string name="settingsAppearanceThemeLight">فاتحة</string>
     <string name="settingsAppearanceThemeOwnDescribe">صف سمتك</string>
     <string name="settingsAppearanceThemeOwnDraft">اصنع سمة ألوان خاصة بي:\u0020</string>

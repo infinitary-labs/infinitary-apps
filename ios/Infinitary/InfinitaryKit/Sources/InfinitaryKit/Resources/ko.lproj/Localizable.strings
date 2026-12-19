@@ -2364,6 +2364,8 @@
 "feedSignedOff" = "선원이 선장 답장을 받고 답변을 마무리함";
 "feedStarted" = "시작함";
 "feedStopped" = "중지됨";
+"feedThemeFile" = "%1$@로컬 테마 파일에 맞추기 시작함";
+"feedThemeFileThere" = "%2$@%1$@에서 로컬 테마 파일에 맞추기 시작함";
 "feedUndelivered" = "메시지 전달 안 됨: %1$@";
 "feedUnsafeDataReaderReported" = "안전하지 않은 데이터 읽기 작업이 보고했습니다. 그 내용은 기록에 있습니다.";
 "feedUpdated" = "업데이트: %1$@";
@@ -5672,6 +5674,9 @@
 "settingsAppearanceTheme" = "테마";
 "settingsAppearanceThemeDark" = "다크";
 "settingsAppearanceThemeFewer" = "테마 적게 보기";
+"settingsAppearanceThemeFile" = "테마 파일에 맞추기";
+"settingsAppearanceThemeFileInvalid" = "파일에 있는 여섯 가지 색상을 확인하세요.";
+"settingsAppearanceThemeFileMissing" = "파일을 기다리는 중입니다.";
 "settingsAppearanceThemeLight" = "라이트";
 "settingsAppearanceThemeOwnDescribe" = "직접 설명하기";
 "settingsAppearanceThemeOwnDraft" = "나만의 색상 테마를 만들어 주세요: ";

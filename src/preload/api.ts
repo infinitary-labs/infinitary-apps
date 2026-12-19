@@ -727,6 +727,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         ),
       getPreferences: () => invoke("inf:shell:preferences"),
       onPreferences: (listener) => subscribe("inf:shell:preferences", listener),
+      getThemeFile: () => invoke("inf:window:theme-file"),
+      onThemeFile: (listener) => subscribe("inf:window:theme-file", listener),
       getSharing: () => invoke("inf:settings:sharing:get"),
       setSharing: (channel, enabled) =>
         readableRequest("inf:settings:sharing:set", () =>

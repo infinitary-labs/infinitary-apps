@@ -1,4 +1,5 @@
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences, type Theme } from "@shared/preferences";
+import { THEME_FILE_ID, type ThemeFile } from "@shared/themeFile";
 import { setInstalledKeymap } from "../design/core/installedKeys";
 import { createPanelSlot } from "../plugins/createPanelSlotStore";
 import { railStore } from "../plugins/railStore";
@@ -58,7 +59,24 @@ export async function hydratePreferences(): Promise<void> {
   } catch {
     // Without a push the window keeps what it read; its own writes still apply locally.
   }
-  await keymap;
+  await Promise.all([keymap, hydrateThemeFile()]);
+}
+
+async function hydrateThemeFile(): Promise<void> {
+  let heard = false;
+  const apply = (file: ThemeFile) => {
+    heard = true;
+    useShellStore.getState().applyThemeFile(file);
+    applyTheme(useShellStore.getState().theme);
+  };
+  try {
+    window.infinitary.settings.onThemeFile(apply);
+    if (useShellStore.getState().colorTheme !== THEME_FILE_ID) return;
+    const file = await window.infinitary.settings.getThemeFile();
+    if (!heard) apply(file);
+  } catch {
+    // Without a local reading the saved Dark or Light base still works.
+  }
 }
 
 /**

@@ -841,6 +841,8 @@ An older build reads `appearance` strictly, so the theme never goes in it; that 
 When an older build switches Dark or Light, the saved base no longer matches, and this build shows the base without the theme.
 A look written without a color theme removes the row, which means plain Dark or Light.
 A saved theme this build lacks stays saved, and the window draws its base.
+For `local-file` the saved base is the fallback; an older build shows it and ignores the private `last-theme-colors.json` cache in the app data folder.
+The cache contains only the last six valid colors, is checked again before use and is not needed to read a valid file.
 A window that controls another computer keeps its color theme the same way, in `color-theme.json` beside its `appearance.json` (`JoinedHome.setLook`, `docs/view.md`).
 
 ## The 40% default window wash

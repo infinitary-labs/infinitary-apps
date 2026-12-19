@@ -116,6 +116,15 @@ description: 设置的每个分区里有什么，其中“通用”和“外观�
   “**描述你自己的**”会帮你开始这条消息，“**移除**”会删掉你正在用的自己的主题。
   你自己的主题在每台电脑上都有，所以“**移除**”会把它从所有电脑上移除，正在用它的电脑会回到“**深色**”或“**浅色**”。
 
+选择“**跟随主题文件**”即可仅在这台电脑上使用 `~/.infinitary-theme.json`。
+Infinitary 会在启动时和文件更改时读取文件，文件不可用时保留上次有效的配色，选择其他主题后停止跟随。
+在 Omarchy 上，将[模板](/themes/infinitary.json.tpl)保存为 `~/.config/omarchy/themed/infinitary.json.tpl`。
+重新应用 Omarchy 主题，然后运行一次以下命令，链接生成的配色文件：
+
+```sh
+ln -s ~/.local/state/omarchy/current/theme/infinitary.json ~/.infinitary-theme.json
+```
+
 ### 字体 {#fonts}
 
 Infinitary 有三种可供你选择的字体：

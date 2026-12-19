@@ -277,6 +277,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Text size; Text Size, Control Center (iOS's own names) | Tamanho do texto; Tamanho do Texto, Central de Controle | iOS's own Portuguese names for the control. |
 | the checks | as verificações | "As verificações passaram", "As verificações falharam", "As verificações estão em execução"; their state alone agrees in the feminine plural, a run started by hand under the same label too: "aprovadas", "canceladas", "puladas", "com falha". |
 | the record (a task's record) | o registro, registro da tarefa | |
+| theme file | arquivo de tema | A file of six colors that a desktop can follow. |
 | Theme: Device / Dark / Light | Tema: Dispositivo / Escuro / Claro |  |
 | this computer | este computador | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | Este celular; Este iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |

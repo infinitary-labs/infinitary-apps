@@ -2364,6 +2364,8 @@
 "feedSignedOff" = "Thủy thủ đã khép lại câu trả lời sau khi bạn trả lời bên dưới";
 "feedStarted" = "Đã khởi chạy";
 "feedStopped" = "Đã dừng";
+"feedThemeFile" = "%1$@đã bắt đầu theo dõi tệp chủ đề cục bộ";
+"feedThemeFileThere" = "%2$@đã bắt đầu theo dõi tệp chủ đề cục bộ trên %1$@";
 "feedUndelivered" = "Không gửi được tin nhắn: %1$@";
 "feedUnsafeDataReaderReported" = "Trình đọc dữ liệu không tin cậy đã báo cáo; nội dung nằm trong hồ sơ của nó.";
 "feedUpdated" = "Đã cập nhật: %1$@";
@@ -5672,6 +5674,9 @@
 "settingsAppearanceTheme" = "Chủ đề";
 "settingsAppearanceThemeDark" = "Tối";
 "settingsAppearanceThemeFewer" = "Hiện ít chủ đề hơn";
+"settingsAppearanceThemeFile" = "Theo dõi tệp chủ đề";
+"settingsAppearanceThemeFileInvalid" = "Kiểm tra sáu màu trong tệp.";
+"settingsAppearanceThemeFileMissing" = "Đang chờ tệp.";
 "settingsAppearanceThemeLight" = "Sáng";
 "settingsAppearanceThemeOwnDescribe" = "Tự mô tả chủ đề riêng";
 "settingsAppearanceThemeOwnDraft" = "Tạo chủ đề màu riêng cho tôi: ";

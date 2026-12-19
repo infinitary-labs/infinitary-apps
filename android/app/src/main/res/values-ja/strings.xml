@@ -2667,6 +2667,8 @@
     <plurals name="feedTagCheckFinishedMissed">
         <item quantity="other">%3$s: %1$s 件のタスクのタグを確認しました。%2$s 件は回答がなく、未確認のままです。</item>
     </plurals>
+    <string name="feedThemeFile">%1$sローカルのテーマファイルに合わせる設定をオンにしました</string>
+    <string name="feedThemeFileThere">%2$s%1$s でローカルのテーマファイルに合わせる設定をオンにしました</string>
     <string name="feedUndelivered">メッセージ未送達：%1$s</string>
     <string name="feedUnsafeDataReaderReported">安全でないデータの読み手が報告しました。その内容は記録にあります。</string>
     <string name="feedUpdated">更新：%1$s</string>
@@ -6386,6 +6388,9 @@
     </plurals>
     <string name="settingsAppearanceThemeDark">ダーク</string>
     <string name="settingsAppearanceThemeFewer">テーマの表示を減らす</string>
+    <string name="settingsAppearanceThemeFile">テーマファイルに合わせる</string>
+    <string name="settingsAppearanceThemeFileInvalid">ファイル内の 6 色を確認してください。</string>
+    <string name="settingsAppearanceThemeFileMissing">ファイルを待っています。</string>
     <string name="settingsAppearanceThemeLight">ライト</string>
     <string name="settingsAppearanceThemeOwnDescribe">自分で説明する</string>
     <string name="settingsAppearanceThemeOwnDraft">自分だけのカラーテーマを作ってください：</string>

@@ -217,6 +217,8 @@
     "plural": "count",
     "other": "{project}：已檢查 {count} 個任務的標籤；{missed} 個沒有得到回答，仍未檢查。"
   },
+  "feedThemeFile": "{who}開始跟隨本機主題檔案",
+  "feedThemeFileThere": "{who}已在 {computer} 上開始跟隨本機主題檔案",
   "feedUndelivered": "訊息未送達：{why}",
   "feedUnsafeDataReaderReported": "不安全資料讀取者已回報；內容在它的紀錄裡。",
   "feedUpdated": "已更新：{text}",

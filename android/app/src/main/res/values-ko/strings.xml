@@ -2667,6 +2667,8 @@
     <plurals name="feedTagCheckFinishedMissed">
         <item quantity="other">%3$s: 작업 %1$s개의 태그를 확인했습니다. %2$s개는 답을 받지 못해 확인되지 않은 채로 남았습니다.</item>
     </plurals>
+    <string name="feedThemeFile">%1$s로컬 테마 파일에 맞추기 시작함</string>
+    <string name="feedThemeFileThere">%2$s%1$s에서 로컬 테마 파일에 맞추기 시작함</string>
     <string name="feedUndelivered">메시지 전달 안 됨: %1$s</string>
     <string name="feedUnsafeDataReaderReported">안전하지 않은 데이터 읽기 작업이 보고했습니다. 그 내용은 기록에 있습니다.</string>
     <string name="feedUpdated">업데이트: %1$s</string>
@@ -6386,6 +6388,9 @@
     </plurals>
     <string name="settingsAppearanceThemeDark">다크</string>
     <string name="settingsAppearanceThemeFewer">테마 적게 보기</string>
+    <string name="settingsAppearanceThemeFile">테마 파일에 맞추기</string>
+    <string name="settingsAppearanceThemeFileInvalid">파일에 있는 여섯 가지 색상을 확인하세요.</string>
+    <string name="settingsAppearanceThemeFileMissing">파일을 기다리는 중입니다.</string>
     <string name="settingsAppearanceThemeLight">라이트</string>
     <string name="settingsAppearanceThemeOwnDescribe">직접 설명하기</string>
     <string name="settingsAppearanceThemeOwnDraft">나만의 색상 테마를 만들어 주세요:\u0020</string>

@@ -163,6 +163,7 @@ The Size picker, the size keys, the View menu and command search make the same c
 `own-theme` (`asked`) saves, changes and removes the person's own color themes, as `ambient-own-style` does for ambient styles (docs/themes.md, "Your own themes").
 A save is a name, an optional built-in theme to start from and the colors that differ; the line tells each color's job, the app keeps colors readable, and its answer names each color the app moved.
 A theme with a fault is refused in words and nothing changes; the `theme` line wears a saved one by its `own-` id.
+The same `theme` line takes `local-file` to follow that computer's palette file without touching the shared list (`docs/themes.md`, "Following a local file").
 
 ### Settled runs
 

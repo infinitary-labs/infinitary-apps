@@ -231,6 +231,8 @@
     "many": "{project} : {count} de tâches vérifiées pour les étiquettes ; {missed} sans réponse restent à vérifier.",
     "other": "{project} : {count} tâches vérifiées pour les étiquettes ; {missed} sans réponse restent à vérifier."
   },
+  "feedThemeFile": "{who}suit désormais le fichier de thème local",
+  "feedThemeFileThere": "{who}suit désormais le fichier de thème local sur {computer}",
   "feedUndelivered": "Message non remis : {why}",
   "feedUnsafeDataReaderReported": "Le lecteur de données non sûres a fait son rapport ; ses mots sont sur sa fiche.",
   "feedUpdated": "Mise à jour : {text}",

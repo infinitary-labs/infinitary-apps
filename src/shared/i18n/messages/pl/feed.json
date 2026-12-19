@@ -238,6 +238,8 @@
     "many": "{project}: sprawdzono {count} zadań pod kątem etykiet; bez odpowiedzi i nadal niesprawdzone: {missed}.",
     "other": "{project}: sprawdzono {count} zadania pod kątem etykiet; bez odpowiedzi i nadal niesprawdzone: {missed}."
   },
+  "feedThemeFile": "{who}włączono śledzenie lokalnego pliku motywu",
+  "feedThemeFileThere": "{who}włączono śledzenie lokalnego pliku motywu na komputerze {computer}",
   "feedUndelivered": "Wiadomość niedostarczona: {why}",
   "feedUnsafeDataReaderReported": "Czytnik niebezpiecznych danych złożył raport; jego słowa są w jego dzienniku.",
   "feedUpdated": "Zaktualizowano: {text}",

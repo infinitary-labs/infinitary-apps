@@ -66,6 +66,7 @@ import { standbyViewsSchema } from "./standby";
 import { deviceTailscaleSchema, tailscaleStatusSchema } from "./tailscale";
 import { taskBrowserFrameSchema } from "./taskBrowser";
 import { taskBoardDeltaSchema, taskBoardSchema } from "./tasks";
+import { themeFileSchema } from "./themeFile";
 import { voiceDownloadProgressSchema } from "./voice";
 
 /**
@@ -452,6 +453,7 @@ export const pushContract = {
   // The window took a two-key shortcut's first key and waits for the second:
   // each pair that may follow, for the next-keys hint, or null once it stopped.
   "inf:keyboard:next": { payload: nextKeysSchema, surface: "host" },
+  "inf:window:theme-file": { payload: themeFileSchema, surface: "host" },
   // The card overlay's switch and key changed (docs/card-overlay.md).
   "inf:overlay:settings": { payload: cardOverlaySchema, surface: "host" },
   // The call another page of this program holds now, or null once none does (docs/live-voice.md).

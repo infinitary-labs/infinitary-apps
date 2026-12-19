@@ -2364,6 +2364,8 @@
 "feedSignedOff" = "اختتم فرد الطاقم الإجابة بعد ردّك تحتها";
 "feedStarted" = "بدأت";
 "feedStopped" = "توقفت";
+"feedThemeFile" = "%1$@بدأت متابعة ملف السمة المحلي";
+"feedThemeFileThere" = "%2$@بدأت متابعة ملف السمة المحلي على %1$@";
 "feedUndelivered" = "لم تُسلَّم الرسالة: %1$@";
 "feedUnsafeDataReaderReported" = "أرسل قارئ البيانات غير الآمنة تقريره؛ كلامه في سجله.";
 "feedUpdated" = "تحديث: %1$@";
@@ -5672,6 +5674,9 @@
 "settingsAppearanceTheme" = "السمة";
 "settingsAppearanceThemeDark" = "داكنة";
 "settingsAppearanceThemeFewer" = "عرض سمات أقل";
+"settingsAppearanceThemeFile" = "اتّباع ملف سمة";
+"settingsAppearanceThemeFileInvalid" = "تحقّق من الألوان الستة في الملف.";
+"settingsAppearanceThemeFileMissing" = "بانتظار الملف.";
 "settingsAppearanceThemeLight" = "فاتحة";
 "settingsAppearanceThemeOwnDescribe" = "صف سمتك";
 "settingsAppearanceThemeOwnDraft" = "اصنع سمة ألوان خاصة بي: ";

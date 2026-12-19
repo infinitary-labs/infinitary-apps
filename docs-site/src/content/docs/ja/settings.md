@@ -126,6 +126,16 @@ description: 設定の各セクションに何があるかを説明します。�
   **自分で説明する** でそのメッセージを書き始められ、**削除** で今使っている自分のテーマを消せます。
   自分のテーマはすべてのコンピューターにあるので、**削除** するとすべてから消え、それを使っていたコンピューターは **ダーク** または **ライト** に戻ります。
 
+**テーマファイルに合わせる** を選ぶと、そのコンピューターだけで `~/.infinitary-theme.json` を使います。
+Infinitary は起動時とファイルの変更時に内容を読み取り、ファイルを使えないときは前回の有効な色を保ちます。
+別のテーマを選ぶとファイルの反映をやめます。
+Omarchy では、[テンプレート](/themes/infinitary.json.tpl) を `~/.config/omarchy/themed/infinitary.json.tpl` として保存します。
+Omarchy のテーマをもう一度適用し、次のコマンドを一度実行して、生成された配色ファイルへのリンクを作ります。
+
+```sh
+ln -s ~/.local/state/omarchy/current/theme/infinitary.json ~/.infinitary-theme.json
+```
+
 ### フォント {#fonts}
 
 Infinitary では 3 種類のフォントを選べます。

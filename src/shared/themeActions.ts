@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ActionLine } from "./actions";
 import { BUILT_IN_THEME_IDS, BUILT_IN_THEMES, isBuiltInTheme, themeOf } from "./colorThemes";
+import { englishOf, said } from "./i18n/said";
 import {
   checkOwnTheme,
   findOwnTheme,
@@ -12,9 +13,9 @@ import {
 import type { OwnList } from "./ownList";
 import { type Appearance, themeSchema } from "./preferences";
 import { ownColorThemesValue, themeChoiceValue } from "./settingValues";
+import { THEME_FILE_ID, THEME_FILE_NAME } from "./themeFile";
 
-/** What the theme line takes beside the person's own: Dark, Light, or a built-in color theme's id (docs/themes.md). */
-const THEME_CHOICES: readonly string[] = ["dark", "light", ...BUILT_IN_THEME_IDS];
+const THEME_CHOICES: readonly string[] = ["dark", "light", ...BUILT_IN_THEME_IDS, THEME_FILE_ID];
 
 // An own theme's id is checked against the look in toRequest, which alone reads the saved ones.
 const themeChoiceSchema = z.strictObject({
@@ -40,13 +41,14 @@ export const themeLines = {
     current: "inf:settings:appearance:get",
     value: themeChoiceSchema,
     // i18n-exempt: served to the first mate, a model, never shown
-    line: `The window's color theme when asked, preserving size, window wash and crew model names: dark, light, a built-in theme by its id (${BUILT_IN_THEME_IDS.map((id) => `${id} for ${BUILT_IN_THEMES[id].name}`).join(", ")}), or one of the person's own by its id (own-theme). A theme changes colors only. Each computer's window keeps its own; the phone keeps its own Theme setting.`,
-    // A color theme saves its base as the theme, so whatever knows only Dark and Light follows it.
+    line: `The window's color theme when asked, preserving size, window wash and crew model names: dark, light, a built-in theme by its id (${BUILT_IN_THEME_IDS.map((id) => `${id} for ${BUILT_IN_THEMES[id].name}`).join(", ")}), or one of the person's own by its id (own-theme). A theme changes colors only. Each computer's window keeps its own; the phone keeps its own Theme setting. Use ${THEME_FILE_ID} to follow ~/${THEME_FILE_NAME} on that computer only; any fixed pick stops following.`,
+    // The file's base is known only to the window. Save its previous base as a fallback.
     toRequest: (v, c) => {
       const { colorTheme: _was, ...look } = c as Appearance;
       const { theme } = v as ThemeChoice;
       if (theme === "dark" || theme === "light")
         return [{ ...look, theme: themeSchema.parse(theme) }];
+      if (theme === THEME_FILE_ID) return [wearing(look, theme, look.theme)];
       const worked = themeOf(theme, look.ownColorThemes);
       if (!worked)
         throw new Error(
@@ -58,7 +60,14 @@ export const themeLines = {
     readValue: themeChoiceValue,
     done: (v) => {
       const { theme, name } = v as ThemeChoice & { name?: string };
+      if (theme === THEME_FILE_ID) return englishOf(said("feedThemeFile", { who: "" }));
       return `switched to the ${isBuiltInTheme(theme) ? BUILT_IN_THEMES[theme].name : (name ?? theme)} theme`;
+    },
+    doneSaid: (v, { who, computer }) => {
+      if (v.theme !== THEME_FILE_ID) return undefined;
+      return computer
+        ? said("feedThemeFileThere", { who, computer })
+        : said("feedThemeFile", { who });
     },
   },
   // A person's own color themes (docs/themes.md, "Your own themes"), one list

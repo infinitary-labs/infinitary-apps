@@ -2767,6 +2767,8 @@
         <item quantity="one">%3$s: checked one task for tags; %2$s got no answer and stay unchecked.</item>
         <item quantity="other">%3$s: checked %1$s tasks for tags; %2$s got no answer and stay unchecked.</item>
     </plurals>
+    <string name="feedThemeFile">%1$sstarted following the local theme file</string>
+    <string name="feedThemeFileThere">%2$sstarted following the local theme file on %1$s</string>
     <string name="feedUndelivered">Message undelivered: %1$s</string>
     <string name="feedUnsafeDataReaderReported">The unsafe data reader reported; its words are on its record.</string>
     <string name="feedUpdated">Updated: %1$s</string>
@@ -6623,6 +6625,9 @@
     </plurals>
     <string name="settingsAppearanceThemeDark">Dark</string>
     <string name="settingsAppearanceThemeFewer">Show fewer themes</string>
+    <string name="settingsAppearanceThemeFile">Follow a theme file</string>
+    <string name="settingsAppearanceThemeFileInvalid">Check the six colors in the file.</string>
+    <string name="settingsAppearanceThemeFileMissing">Waiting for the file.</string>
     <string name="settingsAppearanceThemeLight">Light</string>
     <string name="settingsAppearanceThemeOwnDescribe">Describe your own</string>
     <string name="settingsAppearanceThemeOwnDraft">Make my own color theme:\u0020</string>

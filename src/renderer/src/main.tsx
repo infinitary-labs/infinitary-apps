@@ -1,3 +1,4 @@
+import { THEME_FILE_ID } from "@shared/themeFile";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { followAmbientMusic } from "./ambient/ambient";
@@ -97,14 +98,20 @@ void Promise.all([hydratePreferences(), documentLanguage()]).then(async ([, comp
   // and followed after (docs/themes.md).
   followColorTheme(
     () => {
-      const { theme, colorTheme, ownColorThemes } = useShellStore.getState();
-      return { theme, colorTheme, own: ownColorThemes };
+      const { theme, colorTheme, ownColorThemes, themeFile } = useShellStore.getState();
+      // Only the drawing sees the file as a theme. Never add it to the saved list.
+      const own =
+        colorTheme === THEME_FILE_ID && themeFile?.colors
+          ? [{ id: THEME_FILE_ID, colors: themeFile.colors }]
+          : ownColorThemes;
+      return { theme, colorTheme, own };
     },
     (listener) =>
       useShellStore.subscribe((state, previous) => {
         if (
           state.theme !== previous.theme ||
           state.colorTheme !== previous.colorTheme ||
+          state.themeFile !== previous.themeFile ||
           state.ownColorThemes !== previous.ownColorThemes
         )
           listener();

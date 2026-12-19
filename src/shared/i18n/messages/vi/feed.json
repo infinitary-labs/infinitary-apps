@@ -217,6 +217,8 @@
     "plural": "count",
     "other": "{project}: đã kiểm tra nhãn cho {count} tác vụ; {missed} tác vụ không có phản hồi và vẫn chưa được kiểm tra."
   },
+  "feedThemeFile": "{who}đã bắt đầu theo dõi tệp chủ đề cục bộ",
+  "feedThemeFileThere": "{who}đã bắt đầu theo dõi tệp chủ đề cục bộ trên {computer}",
   "feedUndelivered": "Không gửi được tin nhắn: {why}",
   "feedUnsafeDataReaderReported": "Trình đọc dữ liệu không tin cậy đã báo cáo; nội dung nằm trong hồ sơ của nó.",
   "feedUpdated": "Đã cập nhật: {text}",

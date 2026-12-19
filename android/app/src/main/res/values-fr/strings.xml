@@ -2867,6 +2867,8 @@
         <item quantity="many">%3$s : %1$s de tâches vérifiées pour les étiquettes ; %2$s sans réponse restent à vérifier.</item>
         <item quantity="other">%3$s : %1$s tâches vérifiées pour les étiquettes ; %2$s sans réponse restent à vérifier.</item>
     </plurals>
+    <string name="feedThemeFile">%1$ssuit désormais le fichier de thème local</string>
+    <string name="feedThemeFileThere">%2$ssuit désormais le fichier de thème local sur %1$s</string>
     <string name="feedUndelivered">Message non remis : %1$s</string>
     <string name="feedUnsafeDataReaderReported">Le lecteur de données non sûres a fait son rapport ; ses mots sont sur sa fiche.</string>
     <string name="feedUpdated">Mise à jour : %1$s</string>
@@ -6860,6 +6862,9 @@
     </plurals>
     <string name="settingsAppearanceThemeDark">Sombre</string>
     <string name="settingsAppearanceThemeFewer">Afficher moins de thèmes</string>
+    <string name="settingsAppearanceThemeFile">Suivre un fichier de thème</string>
+    <string name="settingsAppearanceThemeFileInvalid">Vérifiez les six couleurs du fichier.</string>
+    <string name="settingsAppearanceThemeFileMissing">En attente du fichier.</string>
     <string name="settingsAppearanceThemeLight">Clair</string>
     <string name="settingsAppearanceThemeOwnDescribe">Décrire le vôtre</string>
     <string name="settingsAppearanceThemeOwnDraft">Crée mon propre thème de couleurs :\u0020</string>

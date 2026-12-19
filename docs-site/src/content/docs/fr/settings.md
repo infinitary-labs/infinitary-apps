@@ -116,6 +116,15 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   **Décrire le vôtre** commence ce message, et **Supprimer** retire le thème à vous que vous portez.
   Vos thèmes sont sur tous vos ordinateurs : **Supprimer** en retire un de tous, et un ordinateur qui le portait revient à **Sombre** ou **Clair**.
 
+Choisissez **Suivre un fichier de thème** pour utiliser `~/.infinitary-theme.json` sur un seul ordinateur.
+Infinitary lit le fichier au démarrage et à chaque modification, garde les dernières couleurs valides si le fichier est inutilisable et cesse de le suivre dès que vous choisissez un autre thème.
+Sous Omarchy, enregistrez le [modèle](/themes/infinitary.json.tpl) sous `~/.config/omarchy/themed/infinitary.json.tpl`.
+Appliquez à nouveau votre thème Omarchy, puis exécutez cette commande une fois pour créer un lien vers le fichier de couleurs généré :
+
+```sh
+ln -s ~/.local/state/omarchy/current/theme/infinitary.json ~/.infinitary-theme.json
+```
+
 ### Polices {#fonts}
 
 Infinitary propose trois polices au choix :

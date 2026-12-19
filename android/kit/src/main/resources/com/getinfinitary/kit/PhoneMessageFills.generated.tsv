@@ -2463,6 +2463,8 @@ feedStarted
 feedStopped		
 feedTagCheckFinished	count,project	count
 feedTagCheckFinishedMissed	count,missed,project	count
+feedThemeFile	who	
+feedThemeFileThere	computer,who	
 feedUndelivered	why	
 feedUnsafeDataReaderReported		
 feedUpdated	text	
@@ -5908,6 +5910,9 @@ settingsAppearanceTheme
 settingsAppearanceThemeAll	count	count
 settingsAppearanceThemeDark		
 settingsAppearanceThemeFewer		
+settingsAppearanceThemeFile		
+settingsAppearanceThemeFileInvalid		
+settingsAppearanceThemeFileMissing		
 settingsAppearanceThemeLight		
 settingsAppearanceThemeOwnDescribe		
 settingsAppearanceThemeOwnDraft		

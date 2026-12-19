@@ -49,6 +49,28 @@ Settings → Appearance → Theme shows the saved themes under Yours, after the 
 Remove under them takes away the theme worn, on every computer, and Describe your own puts the start of an ask in the message box.
 `app_state`'s `theme.own-theme` read answers one saved theme whole from that one list.
 
+## Following a local file
+
+Settings → Appearance → Theme → Follow a theme file (`local-file` on the `theme` line) reads `~/.infinitary-theme.json` on that computer only.
+It takes one JSON object of at most 4 KiB with exactly the six keys above, each a `#rrggbb` string.
+The [Omarchy user template](../docs-site/public/themes/infinitary.json.tpl) takes `background`, `foreground`, `accent`, `yellow`, `red` and `magenta` from the active palette, respectively.
+Save it as `~/.config/omarchy/themed/infinitary.json.tpl`, reapply the Omarchy theme and link the output once:
+
+```sh
+ln -s ~/.local/state/omarchy/current/theme/infinitary.json ~/.infinitary-theme.json
+```
+
+The desktop reads the path on selection and at startup, then watches it through symlink and directory replacements (`src/main/themeFile.ts`).
+Only colors passing the saved theme format and `workOutTheme` checks reach the drawing code.
+The window and its frames use the file's background to choose the base, even when it differs from the saved fallback.
+If the file is missing or invalid, the Theme row says so and the desktop keeps its last good colors, including across launches in a writable profile (`last-theme-colors.json` in the app data folder).
+Without a good reading it shows the previous Dark or Light base.
+Picking any fixed theme stops watching.
+
+Only the id and fallback base go in the look, never the file's contents or a new entry under Yours.
+A new view taking its first look from another computer takes just the base for this choice, not permission to read its own file.
+`inf:window:theme-file` is a desktop-only read and push, not a core channel or a phone setting.
+
 ## Working out the tokens
 
 `workOutTheme` turns the six colors into every color token `colors.css` declares (`COLOR_TOKENS`, `src/shared/designTokens.ts`), in OKLab and OKLCH:
@@ -75,7 +97,7 @@ Remove under them takes away the theme worn, on every computer, and Describe you
 
 ## Where the choice lives
 
-The look's optional `colorTheme` holds the chosen theme, and `theme` keeps its base.
+The look's optional `colorTheme` holds the chosen theme, and `theme` keeps its base (the fallback when following a file).
 `SettingsStore` keeps it in a row of its own, `color-theme`, with the base it was chosen on, and never in the `appearance` row.
 Picking Dark or Light is a look with no color theme, which removes the row.
 The look's optional `ownColorThemes` holds the saved own themes, each as its six colors were asked, and `SettingsStore` keeps them in a row of their own, `own-color-themes`, which an empty list removes.

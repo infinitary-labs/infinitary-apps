@@ -39,6 +39,7 @@ import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
 import { APP_IDENTITIES, OWN_IDENTITY, readSpellings } from "@shared/codeNames";
+import { themeBase } from "@shared/colorThemes";
 import { settingFrom } from "@shared/envSettings";
 import { computerLanguagesArgument } from "@shared/fonts";
 import { setComputerLocale } from "@shared/i18n/current";
@@ -60,6 +61,7 @@ import { macVersionArgument, majorVersion, platformArgument } from "@shared/plat
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { remoteAllowed } from "@shared/remoteAccess";
+import { THEME_FILE_ID, THEME_FILE_NAME, windowTheme } from "@shared/themeFile";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
 import { hostDesktop, hostPlatform, hostSystemVersion } from "../core/platform";
 import { relaunchInstalledCopy } from "./appImageRestart";
@@ -145,6 +147,7 @@ import { configurePermissions } from "./security/permissions";
 import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
+import { LocalThemeFile } from "./themeFile";
 import { showTrayIcon } from "./trayIcon";
 import {
   chooseUserDataDir,
@@ -1492,7 +1495,16 @@ export async function startApp(
         broadcast: (state) => broadcast("inf:local-yes:work", state),
       });
       workLocalYes.start();
+      const themeFile = new LocalThemeFile(
+        join(homedir(), THEME_FILE_NAME),
+        join(dataDir, "last-theme-colors.json"),
+        (value) => {
+          if (value?.colors) nativeTheme.themeSource = themeBase(value.colors.background);
+          broadcast("inf:window:theme-file", value);
+        },
+      );
       registerIpc({
+        themeFile,
         workLocalYes,
         rendererSource,
         dataDir,
@@ -1529,10 +1541,13 @@ export async function startApp(
       // The window material follows the window's appearance, so the captain's
       // theme is also the window's: a dark material under dark tokens, light
       // under light. Seeded before the window exists, then kept in step.
-      nativeTheme.themeSource = shell.preferences.get().appearance.theme;
-      shell.preferences.subscribe((value) => {
-        nativeTheme.themeSource = value.appearance.theme;
-      });
+      const followTheme = ({ appearance } = shell.preferences.get()) => {
+        nativeTheme.themeSource = windowTheme(appearance, themeFile.current());
+        return themeFile.follow(appearance.colorTheme === THEME_FILE_ID);
+      };
+      shell.preferences.subscribe(followTheme);
+      await followTheme();
+      app.once("will-quit", () => void themeFile.follow(false));
       // The core's start and the window's creation, most of it Electron's
       // own native work, are each a long stretch of the main thread on a
       // slow processor. Waiting for a timer turn between them runs every

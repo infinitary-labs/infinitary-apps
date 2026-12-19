@@ -56,12 +56,14 @@ import {
   selectTasks,
   type TaskSelectionInput,
 } from "../storage/taskSelection";
+import { isLean } from "./boardRecords";
 import { compactBrief, expandBrief, reportHash } from "./briefReceipt";
 import { admitUnderParent, type ContainerLoop, reopenHeldContainers } from "./containerParents";
 import { CrewFilings, type FileFollowupInput, type FileFollowupResult } from "./crewFilings";
 import { GateAllowances } from "./gateAllowances";
 import { type KeptLoadRun, keepLoadRuns } from "./keptLoadRuns";
 import { ListedTasks } from "./listedTasks";
+import { readAheadLive } from "./liveReadAhead";
 import {
   joinWithRepositories,
   moveIntoProject,
@@ -424,9 +426,17 @@ export class TaskService {
     return this.writer.store.boardSeq();
   }
 
+  /** Reads ahead, into the current projection, what a pass reads of each of these tasks (`readAheadLive`). */
+  readAhead(ids: readonly string[]): void {
+    readAheadLive(this.writer, ids);
+  }
+
   /** One synchronous projection shares task reads, never a conversation or turn's writes. */
   readProjection<T>(read: () => T, known: readonly TaskRecord[] = []): T {
-    const project = () => this.writer.store.readProjection(read, known);
+    // A lean board row reads its left-out words through `get`, so serving it
+    // as the record would read it back from itself (`boardRecords.ts`).
+    const whole = known.some(isLean) ? known.filter((record) => !isLean(record)) : known;
+    const project = () => this.writer.store.readProjection(read, whole);
     const run = () => (this.options.readFacts ? this.options.readFacts(project) : project());
     if (this.writer.projection) return run();
     this.writer.projection = {
@@ -439,6 +449,7 @@ export class TaskService {
       facts: new Map(),
       attributions: new Map(),
       originEvents: new Map(),
+      stopLines: new Map(),
     };
     try {
       return run();

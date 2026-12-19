@@ -810,7 +810,8 @@ export async function createServices(
   });
   browsersThere = browserData?.there;
   const taskCommands = await openTaskChannel({
-    host,
+    // A journey's channel that does not open is one with no command process to open it with.
+    host: standIns.taskChannelRefused ? { app: host.app } : host,
     paths,
     axiBinDir,
     tasks,
@@ -1146,7 +1147,7 @@ export async function createServices(
     placed,
     repos,
     ticker,
-    awake: (deviceId) => awake.line(deviceId),
+    awake,
   });
   awakeComputers = computers;
   // The boot sweep (R1): overdue parked decisions return, and time gates
@@ -1313,11 +1314,7 @@ export async function createServices(
     card: (cardId) => cardStore.get(cardId),
     onEvent: eventSeam.listen,
     recordUsage,
-    ...(standIns.liveVoiceGrokUrl ? { grokUrl: standIns.liveVoiceGrokUrl } : {}),
-    ...(standIns.liveVoiceGeminiUrl ? { geminiUrl: standIns.liveVoiceGeminiUrl } : {}),
-    ...(standIns.liveVoiceOpenRouterUrl ? { openRouterUrl: standIns.liveVoiceOpenRouterUrl } : {}),
-    ...(standIns.bedrockUrl ? { bedrockUrl: standIns.bedrockUrl } : {}),
-    ...(standIns.liveVoiceQuietMs ? { quietMs: standIns.liveVoiceQuietMs } : {}),
+    standIns,
   });
   sayOnCall = (askId, words) => calls.say(askId, words);
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
@@ -1329,19 +1326,14 @@ export async function createServices(
     policy,
     tasks,
     card: (cardId) => cardStore.get(cardId),
-    answeredWith: (cardId) => {
-      const action = cardStore.chosenAction(cardId);
-      if (action === undefined) return undefined;
-      const id = action.replace(/^host:/, "");
-      const said = cardStore.get(cardId)?.actions.find((one) => one.id === id)?.label;
-      return said ? { said } : {};
-    },
+    chosenAction: (cardId) => cardStore.chosenAction(cardId),
     homeKey: () => devices.identity().key,
     computerNames: () => [
       homeName(),
       sourceComputer,
       ...devices.list().map((device) => device.name),
     ],
+    version: host.app.version,
     ...(standIns.shareServiceUrl ? { serviceAddress: standIns.shareServiceUrl } : {}),
   });
   supervisor.cards.setAnsweredListener((card, said) => void cardLinks.answered(card.id, said));
@@ -1436,8 +1428,8 @@ export async function createServices(
           taskTitle: (id) => tasks.get(id)?.title,
         })
       : supervisor.watch.deliverJobEnd(end);
-  // Boot recovery (bootRecovery.ts): safe mode once, each job end the last run left, then the
-  // cut-off, inbox and idle sweeps, and supervision-lane wakes go to the first mate.
+  // Boot recovery (bootRecovery.ts): safe mode, unfinished steer copies, each job end the last
+  // run left, then the cut-off, inbox and idle sweeps; supervision-lane wakes go to the first mate.
   if (!options.paused)
     recoverAtBoot({
       enteredSafeMode,
@@ -1533,7 +1525,11 @@ export async function createServices(
     emit,
   });
   reconcileFirstRun = () => firstLaunch.reconcile();
-  onCardsChanged = () => firstLaunch.cardsChanged();
+  onCardsChanged = () => {
+    firstLaunch.cardsChanged();
+    // A revision of the card in front reaches a call's voice with its new version.
+    calls.cardsChanged();
+  };
   onCardPlaced = (card) => firstLaunch.cardPlaced(card);
   onCaptainTurnAccepted = () => firstLaunch.captainTurnAccepted();
   eventSeam.attachFirstLaunch((taskId) => firstLaunch.crewmateStarted(taskId));

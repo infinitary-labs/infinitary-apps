@@ -1053,6 +1053,11 @@ export class TaskStore {
       ? `(${SHAPE_RECORD_TABLES.map((table) => `EXISTS(SELECT 1 FROM ${table} s WHERE s.task_id = held.id)`).join(" OR ")})`
       : `(SELECT json_valid(s.shape_json) AND json_type(s.shape_json) = 'object'
            FROM tasks s WHERE s.id = held.id)`;
+    // Left to itself SQLite seeks the escalations through task_events_ref
+    // by kind alone and walks every escalation in the record for each held
+    // task: 475 ms on a record of 2,946 held tasks and 462 escalations,
+    // against 8.6 ms through this index (INF-15578's closed-task part).
+    const escalations = indexedBy(this.db, "task_events_escalated");
     const ids = prepared(
       this.db,
       `WITH RECURSIVE held(id) AS (
@@ -1063,7 +1068,7 @@ export class TaskStore {
            ON l.to_id = held.id AND l.type IN ('blocks', 'replaced-by')
          UNION SELECT ${named("r.ref")} FROM held JOIN task_references r
            ON r.task_id = held.id AND r.kind IN ('basis', 'retry-of') AND ${shaped}
-         UNION SELECT ${named("e.ref")} FROM held JOIN task_events e
+         UNION SELECT ${named("e.ref")} FROM held JOIN task_events e ${escalations}
            ON e.task_id = held.id AND e.kind = 'escalated' AND e.ref <> ''
            AND CASE WHEN json_valid(e.data_json)
              THEN json_type(e.data_json, '$.escalated_from') END = 'text'
@@ -1399,14 +1404,22 @@ export class TaskStore {
   /**
    * The rows among these ids whose status is one of these, unordered; a row in
    * any other status is never composed (INF-2342). Inside a projection a row it
-   * already holds answers by that row's status, as `get` would.
+   * already holds answers by that row's status, as `get` would, and so do
+   * the row facts it read (`primeCoverageFields`): a row they place in
+   * another status, or a task they found missing, is not read again.
    */
   getAmong(ids: readonly string[], statuses: readonly TaskStatus[]): TaskRecord[] {
     const known = this.projection?.records;
+    const fields = this.projection?.coverage;
     const kept = this.keeping();
     const holds = (id: string) => known?.has(id) || kept?.get(id) !== undefined;
+    const among = (id: string) => {
+      if (!fields?.has(id)) return true;
+      const status = fields.get(id)?.status;
+      return status !== undefined && statuses.includes(status);
+    };
     const held = ids.filter(holds);
-    const unread = ids.filter((id) => !holds(id));
+    const unread = ids.filter((id) => !holds(id) && among(id));
     const found = held.flatMap((id) => {
       const record = known?.has(id) ? known.get(id) : kept?.get(id);
       return record && statuses.includes(record.status) ? [record] : [];
@@ -1501,6 +1514,42 @@ export class TaskStore {
     );
     this.projection?.lists.set(key, records);
     return records;
+  }
+
+  /**
+   * Reads ahead, into the current projection, `listLiveChildren` of each of
+   * these parents, in one read of their children's ids and one of the rows no
+   * kept copy holds. Outside a projection it reads nothing.
+   */
+  primeLiveChildren(parentIds: readonly string[]): void {
+    const projection = this.projection;
+    if (!projection) return;
+    const unread = parentIds.filter((id) => !projection.lists.has(`live-children:${id}`));
+    if (unread.length === 0) return;
+    const kept = this.keeping();
+    const json = JSON.stringify(unread);
+    const records = kept
+      ? this.readIds(
+          prepared(
+            this.db,
+            // i18n-exempt: SQL, never shown to a person
+            "SELECT id FROM tasks WHERE parent_id IN (SELECT value FROM json_each(?)) AND status IN ('open', 'active')",
+          )
+            .pluck()
+            .all(json) as string[],
+          kept,
+        )
+      : this.read(
+          prepared(
+            this.db,
+            // i18n-exempt: SQL, never shown to a person
+            `SELECT * FROM ${this.readTable()} WHERE parent_id IN (SELECT value FROM json_each(?)) AND status IN ('open', 'active')`,
+          ).all(json) as Row[],
+        );
+    const byParent = new Map<string, TaskRecord[]>(unread.map((id) => [id, []]));
+    for (const record of records) if (record.parentId) byParent.get(record.parentId)?.push(record);
+    for (const [id, children] of byParent)
+      projection.lists.set(`live-children:${id}`, oldestFirst(children));
   }
 
   /**

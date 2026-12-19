@@ -19,7 +19,7 @@ import {
 import type { ChannelReply } from "./protocol";
 
 /**
- * Schema-driven AXI bridge for the 22 crewmate app tools (INF-9584 part 1,
+ * Schema-driven AXI bridge for the crew's app tools (INF-9584 part 1,
  * `command-bridge`). Runs in the isolated command process (`axiProcess.ts`)
  * with zero imports from the core tool implementations: AxiChannel passes the
  * serializable `{ name, description, parameters }` specs of the task's bound
@@ -1225,9 +1225,11 @@ const FLAG_FORMS_WITHOUT_FILES: Partial<Record<FlagForm, string>> = {
  * as the served-sentence check splits them. A sentence here may open with a
  * field's name in lower case (`mark is the newest...`). An ellipsis ends
  * none, nor does a mark before an opening bracket, as in `repo? (project`.
+ * Nor does the stop of `e.g.` or `i.e.`, which the served-sentence check
+ * does split at: a description that opens with an example keeps it.
  */
 export function firstSentence(text: string): string {
-  const end = /(?<=[^.][.!?])\s+(?=[^\s(])|\n/.exec(text);
+  const end = /(?<=[^.][.!?])(?<!\b(?:e\.g|i\.e)\.)\s+(?=[^\s(])|\n/i.exec(text);
   return (end ? text.slice(0, end.index) : text).trim();
 }
 

@@ -1063,6 +1063,7 @@ cardRecordWhy
 cardRecordYouSaid		
 cardReplyHint		
 cardRequiredActionCrewBrowser		
+cardRequiredActionMergedApart	project,rest,task	
 cardRequiredActionNothingMerged	task	
 cardRequiredActionTagFound	tag	
 cardRequiredActionTerminalClosed		
@@ -6041,15 +6042,66 @@ settingsKeyboardCardOverlaySystem	key,system
 settingsKeyboardCardOverlaySystemKept	kept,key,system	
 settingsKeyboardCardOverlayTaken	key,system	
 settingsKeyboardChanged		
+settingsKeyboardClashCantStart	command,keys,place	
 settingsKeyboardClashMovesKeeps	clash,command	
 settingsKeyboardClashMovesNoKey	clash,command	
+settingsKeyboardClashPlaceMainMessage		
+settingsKeyboardClashPlaceMessageField		
+settingsKeyboardClashPlaceWindow		
+settingsKeyboardClashSame	command,keys,place	
+settingsKeyboardClashStarts	command,keys,place	
 settingsKeyboardFree		
 settingsKeyboardHeading		
-settingsKeyboardJobSwitchesWorkspaces		
+settingsKeyboardJobChangesInputSource	key	
+settingsKeyboardJobCharacterBack	key	
+settingsKeyboardJobCharacterForward	key	
+settingsKeyboardJobClosesWindow	key	
+settingsKeyboardJobCopies	key	
+settingsKeyboardJobCuts	key	
+settingsKeyboardJobDeletesBefore	key	
+settingsKeyboardJobDeletesNext	key	
+settingsKeyboardJobFullScreen	key	
+settingsKeyboardJobHides	key	
+settingsKeyboardJobHidesOthers	key	
+settingsKeyboardJobLineDown	key	
+settingsKeyboardJobLineEnd	key	
+settingsKeyboardJobLineStart	key	
+settingsKeyboardJobLocksScreen	key	
+settingsKeyboardJobMinimizes	key	
+settingsKeyboardJobMovesBetweenWindows	key	
+settingsKeyboardJobOpensCharacterViewer	key	
+settingsKeyboardJobOpensEmojiPicker	key	
+settingsKeyboardJobOpensLine	key	
+settingsKeyboardJobOpensSpotlight	key	
+settingsKeyboardJobOpensTerminal	key	
+settingsKeyboardJobPastes	key	
+settingsKeyboardJobQuits	key	
+settingsKeyboardJobRedoes	key	
+settingsKeyboardJobScreenshot	key	
+settingsKeyboardJobSelectsAll	key	
+settingsKeyboardJobSwapsCharacters	key	
+settingsKeyboardJobSwitchesWorkspaces	key	
+settingsKeyboardJobTextConsole	key	
+settingsKeyboardJobTypesByCode	key	
+settingsKeyboardJobUndoes	key	
+settingsKeyboardKeysAnywhereCtrl		
+settingsKeyboardKeysAnywhereMac		
+settingsKeyboardKeysCommandMac		
 settingsKeyboardNoKey		
 settingsKeyboardNoMatch		
 settingsKeyboardNotTyping		
 settingsKeyboardOwn		
+settingsKeyboardOwnJobArrows		
+settingsKeyboardOwnJobDelete		
+settingsKeyboardOwnJobEnter		
+settingsKeyboardOwnJobEscape		
+settingsKeyboardOwnJobScroll		
+settingsKeyboardOwnJobSpace		
+settingsKeyboardOwnJobTab		
+settingsKeyboardPlaceMainMessage		
+settingsKeyboardPlaceMessageField		
+settingsKeyboardPlacePanel	panel	
+settingsKeyboardPlaceWindow		
 settingsKeyboardPrefix		
 settingsKeyboardPrefixAlone	key	
 settingsKeyboardPrefixCancel		
@@ -6074,6 +6126,21 @@ settingsKeyboardRecorderKeys	addKey
 settingsKeyboardRecorderKeysSecond	addKey	
 settingsKeyboardRecordingLabel	command	
 settingsKeyboardRecordingWait		
+settingsKeyboardRefusalAccent		
+settingsKeyboardRefusalAnywhereHolds	keys	
+settingsKeyboardRefusalCantKeep	command,keys	
+settingsKeyboardRefusalClashes	command,keys	
+settingsKeyboardRefusalCommand	command,problem	
+settingsKeyboardRefusalDesktop	key	
+settingsKeyboardRefusalNotShortcut		
+settingsKeyboardRefusalNotTypingWindow		
+settingsKeyboardRefusalPrefix	problem	
+settingsKeyboardRefusalPrefixAnswers	key	
+settingsKeyboardRefusalPrefixHolds	keys	
+settingsKeyboardRefusalTaken	command,holder,keys	
+settingsKeyboardRefusalTwice	command,keys	
+settingsKeyboardRefusalTwoKeysStart	keys	
+settingsKeyboardRefusalTwoKeysWindow		
 settingsKeyboardReminders		
 settingsKeyboardRemindersDescription		
 settingsKeyboardRemove		
@@ -6092,6 +6159,9 @@ settingsKeyboardTypingMarkDisabled
 settingsKeyboardTypingMarkEnabled		
 settingsKeyboardUnknownCommand		
 settingsKeyboardUnreadable		
+settingsKeyboardWarningClose		
+settingsKeyboardWarningOption	key	
+settingsKeyboardWarningOptionTypes	character,key	
 settingsKeyboardWhereLabel	command,key	
 settingsLanguage		
 settingsLanguageDefault	language	
@@ -6868,6 +6938,7 @@ settingsSecretsRowOfferSays	seconds
 settingsSecretsRowOfferTitle	secret	
 settingsSecretsSaving		
 settingsSecretsSignedInSites		
+settingsSecretsSitesOnly	place	
 settingsSecretsStorageLocked		
 settingsSecretsStorageNoKeyring		
 settingsSecretsStorageNoStore		
@@ -7457,8 +7528,6 @@ settingsWebSearchUseReason	service
 settingsWebSearchUseResult		
 settingsWebsiteSignInsAutomaticFailed	place	
 settingsWebsiteSignInsEmpty		
-settingsWebsiteSignInsHeading		
-settingsWebsiteSignInsLead		
 settingsWebsiteSignInsOn	computer	
 settingsWebsiteSignInsRemove		
 settingsWebsiteSignInsRemoveAll		
@@ -7874,6 +7943,8 @@ taskQueueWaitPlanParts
 taskQueueWaitSince	since,wait	
 taskQueueWaitSinceUnrecorded	wait	
 taskQueueWaitTag	tasks	
+taskQueueWaitTagApart	apart,project	
+taskQueueWaitTagApartIn	project,tasks	
 taskRecordCrashHeldGuidance		
 taskRecordCrashHeldNote		
 taskRecordCrewRefusedNote	provider	

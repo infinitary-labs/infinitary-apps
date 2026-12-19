@@ -6711,6 +6711,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function currentLanguage() {
     return language;
   }
+  function inLanguage(tag, word) {
+    const spoken = language;
+    language = tag;
+    try {
+      return word();
+    } finally {
+      language = spoken;
+    }
+  }
   function languageLocale() {
     return languageFormatTag(language);
   }
@@ -6741,6 +6750,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return rules.select(count);
   }
   function formatList(items, join = "and") {
+    if (currentLanguage() !== SOURCE_LANGUAGE) {
+      const type = join === "and" ? "conjunction" : "disjunction";
+      return new Intl.ListFormat(languageLocale(), { style: "long", type }).format(items);
+    }
     if (items.length <= 1) return items.join("");
     return `${items.slice(0, -1).join(", ")} ${join} ${items.at(-1)}`;
   }
@@ -40440,6 +40453,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Do it in the crew's browser‬`;
     }
     return `Do it in the crew's browser`;
+  }
+  function cardRequiredActionMergedApart(input2) {
+    const project = input2.project;
+    const rest = input2.rest;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `دُمجت ${task} في ${project} ودُمج باقي العمل في ${rest}، لذا لن يتضمن وسم واحد العمل كله.`;
+      case "de":
+        return `${task} wurde in ${project} zusammengeführt und der Rest der Arbeit in ${rest}, daher wird kein einzelnes Tag alles enthalten.`;
+      case "es":
+        return `${task} se fusionó en ${project} y el resto del trabajo en ${rest}, así que ningún tag contendrá todo.`;
+      case "fr":
+        return `${task} a été fusionnée dans ${project} et le reste du travail dans ${rest}, donc aucun tag ne contiendra tout.`;
+      case "ja":
+        return `${task} は ${project} に、残りの作業は ${rest} にマージされたため、すべてを含むタグはできません。`;
+      case "ko":
+        return `${task}은(는) ${project}에, 나머지 작업은 ${rest}에 병합되어서 모두를 담는 태그는 없어요.`;
+      case "pl":
+        return `Zadanie ${task} scalono w ${project}, a resztę pracy w ${rest}, więc żaden pojedynczy tag nie obejmie całości.`;
+      case "pt-BR":
+        return `${task} foi mesclada em ${project} e o resto do trabalho em ${rest}, então nenhuma tag vai conter tudo.`;
+      case "ru":
+        return `Задача «${task}» слита в ${project}, а остальная работа — в ${rest}, поэтому ни один тег не будет содержать её целиком.`;
+      case "vi":
+        return `${task} đã được gộp ở ${project} và phần công việc còn lại ở ${rest}, nên sẽ không có tag nào chứa tất cả.`;
+      case "zh-Hans":
+        return `${task} 合并到了 ${project}，其余工作合并到了 ${rest}，因此不会有一个标签包含全部工作。`;
+      case "zh-Hant":
+        return `${task} 合併到了 ${project}，其餘工作合併到了 ${rest}，因此不會有一個標籤包含全部工作。`;
+      case "en-XA":
+        return `[${task} ɱéŕĝéð îñ ${project} áñð ţĥé ŕéšţ öƒ ţĥé ŵöŕķ îñ ${rest}, šö ñö öñé ţáĝ ŵîļļ ĥöļð áļļ öƒ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${task}‮ merged in ‬${project}‮ and the rest of the work in ‬${rest}‮, so no one tag will hold all of it.‬`;
+    }
+    return `${task} merged in ${project} and the rest of the work in ${rest}, so no one tag will hold all of it.`;
   }
   function cardRequiredActionNothingMerged(input2) {
     const task = input2.task;
@@ -176418,6 +176467,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Changed`;
   }
+  function settingsKeyboardClashCantStart(input2) {
+    const command = input2.command;
+    const keys = input2.keys;
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${keys} يشغّل «${command}» ${place}، لذا لا يمكن أن يبدأ اختصارًا ذا مفتاحين`;
+      case "de":
+        return `${keys} führt ${place} „${command}“ aus und kann daher kein Kürzel aus zwei Tasten beginnen`;
+      case "es":
+        return `${keys} ejecuta «${command}» ${place}, así que no puede iniciar un atajo de dos teclas`;
+      case "fr":
+        return `${keys} lance « ${command} » ${place}, il ne peut donc pas commencer un raccourci à deux touches`;
+      case "ja":
+        return `${keys} は${place}「${command}」を実行するため、2つのキーの連続を始められません`;
+      case "ko":
+        return `${keys}은(는) ${place} “${command}”을(를) 실행하므로, 두 키를 이어 누르는 키를 시작할 수 없어요`;
+      case "pl":
+        return `Skrót ${keys} uruchamia polecenie „${command}” ${place}, więc nie może zaczynać skrótu z dwóch klawiszy`;
+      case "pt-BR":
+        return `${keys} executa “${command}” ${place}, então não pode iniciar um atalho de duas teclas`;
+      case "ru":
+        return `Сочетание ${keys} запускает команду «${command}» ${place}, поэтому не может начинать последовательность из двух клавиш`;
+      case "vi":
+        return `${keys} chạy “${command}” ${place}, nên không thể mở đầu tổ hợp hai phím`;
+      case "zh-Hans":
+        return `${keys} 在${place}运行“${command}”，所以不能作为连续两个按键的开头`;
+      case "zh-Hant":
+        return `${keys} 在${place}執行「${command}」，所以不能當作連續兩個按鍵的開頭`;
+      case "en-XA":
+        return `[${keys} ŕûñš “${command}” ${place}, šö îţ çáñ'ţ šţáŕţ ţŵö ķéýš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${keys}‮ runs “‬${command}‮” ‬${place}‮, so it can't start two keys‬`;
+    }
+    return `${keys} runs “${command}” ${place}, so it can't start two keys`;
+  }
   function settingsKeyboardClashMovesKeeps(input2) {
     const clash = input2.clash;
     const command = input2.command;
@@ -176488,6 +176573,177 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${clash}. Saving moves it here, and “${command}” will have no key.`;
   }
+  function settingsKeyboardClashPlaceMainMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الرسالة الرئيسية`;
+      case "de":
+        return `in der Hauptnachricht`;
+      case "es":
+        return `en el mensaje principal`;
+      case "fr":
+        return `dans le message principal`;
+      case "ja":
+        return `メインのメッセージ欄で`;
+      case "ko":
+        return `메인 메시지 칸에서`;
+      case "pl":
+        return `w głównej wiadomości`;
+      case "pt-BR":
+        return `na mensagem principal`;
+      case "ru":
+        return `в главном сообщении`;
+      case "vi":
+        return `trong tin nhắn chính`;
+      case "zh-Hans":
+        return `主消息框中`;
+      case "zh-Hant":
+        return `主要訊息中`;
+      case "en-XA":
+        return `[îñ ţĥé ɱáîñ ɱéššáĝé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮in the main message‬`;
+    }
+    return `in the main message`;
+  }
+  function settingsKeyboardClashPlaceMessageField() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الرسالة الرئيسية والرد على بطاقة`;
+      case "de":
+        return `in der Hauptnachricht und der Antwort einer Karte`;
+      case "es":
+        return `en el mensaje principal y la respuesta de una tarjeta`;
+      case "fr":
+        return `dans le message principal et la réponse d’une carte`;
+      case "ja":
+        return `メインのメッセージ欄とカードの返信で`;
+      case "ko":
+        return `메인 메시지 칸과 카드 답장에서`;
+      case "pl":
+        return `w głównej wiadomości i w odpowiedzi na kartę`;
+      case "pt-BR":
+        return `na mensagem principal e na resposta de um cartão`;
+      case "ru":
+        return `в главном сообщении и в ответе на карточку`;
+      case "vi":
+        return `trong tin nhắn chính và phần trả lời của thẻ`;
+      case "zh-Hans":
+        return `主消息框和卡片回复中`;
+      case "zh-Hant":
+        return `主要訊息和卡片回覆中`;
+      case "en-XA":
+        return `[îñ ţĥé ɱáîñ ɱéššáĝé áñð á çáŕð'š ŕéþļý ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮in the main message and a card's reply‬`;
+    }
+    return `in the main message and a card's reply`;
+  }
+  function settingsKeyboardClashPlaceWindow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في أي مكان في النافذة`;
+      case "de":
+        return `überall im Fenster`;
+      case "es":
+        return `en cualquier lugar de la ventana`;
+      case "fr":
+        return `partout dans la fenêtre`;
+      case "ja":
+        return `ウインドウのどこでも`;
+      case "ko":
+        return `창 어디서나`;
+      case "pl":
+        return `wszędzie w oknie`;
+      case "pt-BR":
+        return `em qualquer lugar da janela`;
+      case "ru":
+        return `везде в окне`;
+      case "vi":
+        return `ở mọi nơi trong cửa sổ`;
+      case "zh-Hans":
+        return `窗口任何地方`;
+      case "zh-Hant":
+        return `視窗任何地方`;
+      case "en-XA":
+        return `[áñýŵĥéŕé îñ ţĥé ŵîñðöŵ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮anywhere in the window‬`;
+    }
+    return `anywhere in the window`;
+  }
+  function settingsKeyboardClashSame(input2) {
+    const command = input2.command;
+    const keys = input2.keys;
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${keys} يشغّل «${command}» بالفعل ${place}`;
+      case "de":
+        return `${keys} führt ${place} bereits „${command}“ aus`;
+      case "es":
+        return `${keys} ya ejecuta «${command}» ${place}`;
+      case "fr":
+        return `${keys} lance déjà « ${command} » ${place}`;
+      case "ja":
+        return `${keys} はすでに${place}「${command}」を実行します`;
+      case "ko":
+        return `${keys}은(는) ${place} 이미 “${command}”을(를) 실행해요`;
+      case "pl":
+        return `Skrót ${keys} już uruchamia polecenie „${command}” ${place}`;
+      case "pt-BR":
+        return `${keys} já executa “${command}” ${place}`;
+      case "ru":
+        return `Сочетание ${keys} уже запускает команду «${command}» ${place}`;
+      case "vi":
+        return `${keys} đã chạy “${command}” ${place}`;
+      case "zh-Hans":
+        return `${keys} 已在${place}运行“${command}”`;
+      case "zh-Hant":
+        return `${keys} 已在${place}執行「${command}」`;
+      case "en-XA":
+        return `[${keys} áļŕéáðý ŕûñš “${command}” ${place} ~~~~~~]`;
+      case "ar-XB":
+        return `${keys}‮ already runs “‬${command}‮” ‬${place}`;
+    }
+    return `${keys} already runs “${command}” ${place}`;
+  }
+  function settingsKeyboardClashStarts(input2) {
+    const command = input2.command;
+    const keys = input2.keys;
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${keys} يشغّل «${command}» ${place}، ويبدأ بهذا المفتاح`;
+      case "de":
+        return `${keys} führt ${place} „${command}“ aus und beginnt mit dieser Taste`;
+      case "es":
+        return `${keys} ejecuta «${command}» ${place}, y empieza con esta tecla`;
+      case "fr":
+        return `${keys} lance « ${command} » ${place}, et commence par cette touche`;
+      case "ja":
+        return `${keys} は${place}「${command}」を実行し、このキーで始まります`;
+      case "ko":
+        return `${keys}은(는) ${place} “${command}”을(를) 실행하고, 이 키로 시작해요`;
+      case "pl":
+        return `Skrót ${keys} uruchamia polecenie „${command}” ${place} i zaczyna się od tego klawisza`;
+      case "pt-BR":
+        return `${keys} executa “${command}” ${place}, e começa com esta tecla`;
+      case "ru":
+        return `Сочетание ${keys} запускает команду «${command}» ${place} и начинается с этой клавиши`;
+      case "vi":
+        return `${keys} chạy “${command}” ${place}, và bắt đầu bằng phím này`;
+      case "zh-Hans":
+        return `${keys} 在${place}运行“${command}”，并以此键开头`;
+      case "zh-Hant":
+        return `${keys} 在${place}執行「${command}」，並以此按鍵開頭`;
+      case "en-XA":
+        return `[${keys} ŕûñš “${command}” ${place}, áñð šţáŕţš ŵîţĥ ţĥîš ķéý ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${keys}‮ runs “‬${command}‮” ‬${place}‮, and starts with this key‬`;
+    }
+    return `${keys} runs “${command}” ${place}, and starts with this key`;
+  }
   function settingsKeyboardFree() {
     switch (currentLanguage()) {
       case "ar":
@@ -176554,38 +176810,1192 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Keyboard`;
   }
-  function settingsKeyboardJobSwitchesWorkspaces() {
+  function settingsKeyboardJobChangesInputSource(input2) {
+    const key = input2.key;
     switch (currentLanguage()) {
       case "ar":
-        return `يبدّل مساحات العمل`;
+        return `${key} يغيّر مصدر الإدخال`;
       case "de":
-        return `wechselt den Arbeitsbereich`;
+        return `${key} wechselt die Eingabequelle`;
       case "es":
-        return `cambia de espacio de trabajo`;
+        return `${key} cambia la fuente de entrada`;
       case "fr":
-        return `change d’espace de travail`;
+        return `${key} change de source de saisie`;
       case "ja":
-        return `ワークスペースを切り替えます`;
+        return `${key} は入力ソースを切り替えます`;
       case "ko":
-        return `작업 공간을 전환합니다`;
+        return `${key}은(는) 입력 소스를 바꿔요`;
       case "pl":
-        return `przełącza przestrzenie robocze`;
+        return `Skrót ${key} zmienia źródło wprowadzania`;
       case "pt-BR":
-        return `alterna entre áreas de trabalho`;
+        return `${key} muda a fonte de entrada`;
       case "ru":
-        return `переключает рабочие столы`;
+        return `Сочетание ${key} меняет источник ввода`;
       case "vi":
-        return `chuyển không gian làm việc`;
+        return `${key} đổi nguồn nhập`;
       case "zh-Hans":
-        return `切换工作区`;
+        return `${key} 用于切换输入法`;
       case "zh-Hant":
-        return `切換工作區`;
+        return `${key} 用於切換輸入方式`;
       case "en-XA":
-        return `[šŵîţçĥéš ŵöŕķšþáçéš ~~~~~~~]`;
+        return `[${key} çĥáñĝéš ţĥé îñþûţ šöûŕçé ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮switches workspaces‬`;
+        return `${key}‮ changes the input source‬`;
     }
-    return `switches workspaces`;
+    return `${key} changes the input source`;
+  }
+  function settingsKeyboardJobCharacterBack(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يرجع حرفًا واحدًا`;
+      case "de":
+        return `${key} geht ein Zeichen zurück`;
+      case "es":
+        return `${key} retrocede un carácter`;
+      case "fr":
+        return `${key} recule d’un caractère`;
+      case "ja":
+        return `${key} は1文字戻ります`;
+      case "ko":
+        return `${key}은(는) 한 글자 뒤로 이동해요`;
+      case "pl":
+        return `Skrót ${key} cofa o jeden znak`;
+      case "pt-BR":
+        return `${key} volta um caractere`;
+      case "ru":
+        return `Сочетание ${key} сдвигает на символ назад`;
+      case "vi":
+        return `${key} lùi một ký tự`;
+      case "zh-Hans":
+        return `${key} 用于后退一个字符`;
+      case "zh-Hant":
+        return `${key} 用於後退一個字元`;
+      case "en-XA":
+        return `[${key} ɱöṽéš ƀáçķ á çĥáŕáçţéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ moves back a character‬`;
+    }
+    return `${key} moves back a character`;
+  }
+  function settingsKeyboardJobCharacterForward(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يتقدم حرفًا واحدًا`;
+      case "de":
+        return `${key} geht ein Zeichen vor`;
+      case "es":
+        return `${key} avanza un carácter`;
+      case "fr":
+        return `${key} avance d’un caractère`;
+      case "ja":
+        return `${key} は1文字進みます`;
+      case "ko":
+        return `${key}은(는) 한 글자 앞으로 이동해요`;
+      case "pl":
+        return `Skrót ${key} przesuwa o jeden znak do przodu`;
+      case "pt-BR":
+        return `${key} avança um caractere`;
+      case "ru":
+        return `Сочетание ${key} сдвигает на символ вперёд`;
+      case "vi":
+        return `${key} tiến một ký tự`;
+      case "zh-Hans":
+        return `${key} 用于前进一个字符`;
+      case "zh-Hant":
+        return `${key} 用於前進一個字元`;
+      case "en-XA":
+        return `[${key} ɱöṽéš ƒöŕŵáŕð á çĥáŕáçţéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ moves forward a character‬`;
+    }
+    return `${key} moves forward a character`;
+  }
+  function settingsKeyboardJobClosesWindow(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يغلق النافذة`;
+      case "de":
+        return `${key} schließt das Fenster`;
+      case "es":
+        return `${key} cierra la ventana`;
+      case "fr":
+        return `${key} ferme la fenêtre`;
+      case "ja":
+        return `${key} はウインドウを閉じます`;
+      case "ko":
+        return `${key}은(는) 창을 닫아요`;
+      case "pl":
+        return `Skrót ${key} zamyka okno`;
+      case "pt-BR":
+        return `${key} fecha a janela`;
+      case "ru":
+        return `Сочетание ${key} закрывает окно`;
+      case "vi":
+        return `${key} đóng cửa sổ`;
+      case "zh-Hans":
+        return `${key} 用于关闭窗口`;
+      case "zh-Hant":
+        return `${key} 用於關閉視窗`;
+      case "en-XA":
+        return `[${key} çļöšéš ţĥé ŵîñðöŵ ~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ closes the window‬`;
+    }
+    return `${key} closes the window`;
+  }
+  function settingsKeyboardJobCopies(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} ينسخ`;
+      case "de":
+        return `${key} kopiert`;
+      case "es":
+        return `${key} copia`;
+      case "fr":
+        return `${key} copie`;
+      case "ja":
+        return `${key} はコピーします`;
+      case "ko":
+        return `${key}은(는) 복사해요`;
+      case "pl":
+        return `Skrót ${key} kopiuje`;
+      case "pt-BR":
+        return `${key} copia`;
+      case "ru":
+        return `Сочетание ${key} копирует`;
+      case "vi":
+        return `${key} sao chép`;
+      case "zh-Hans":
+        return `${key} 用于复制`;
+      case "zh-Hant":
+        return `${key} 用於複製`;
+      case "en-XA":
+        return `[${key} çöþîéš ~~~]`;
+      case "ar-XB":
+        return `${key}‮ copies‬`;
+    }
+    return `${key} copies`;
+  }
+  function settingsKeyboardJobCuts(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يقص`;
+      case "de":
+        return `${key} schneidet aus`;
+      case "es":
+        return `${key} corta`;
+      case "fr":
+        return `${key} coupe`;
+      case "ja":
+        return `${key} はカットします`;
+      case "ko":
+        return `${key}은(는) 잘라내요`;
+      case "pl":
+        return `Skrót ${key} wycina`;
+      case "pt-BR":
+        return `${key} recorta`;
+      case "ru":
+        return `Сочетание ${key} вырезает`;
+      case "vi":
+        return `${key} cắt`;
+      case "zh-Hans":
+        return `${key} 用于剪切`;
+      case "zh-Hant":
+        return `${key} 用於剪下`;
+      case "en-XA":
+        return `[${key} çûţš ~~]`;
+      case "ar-XB":
+        return `${key}‮ cuts‬`;
+    }
+    return `${key} cuts`;
+  }
+  function settingsKeyboardJobDeletesBefore(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يحذف الحرف السابق`;
+      case "de":
+        return `${key} löscht das Zeichen davor`;
+      case "es":
+        return `${key} borra el carácter anterior`;
+      case "fr":
+        return `${key} supprime le caractère précédent`;
+      case "ja":
+        return `${key} は前の文字を削除します`;
+      case "ko":
+        return `${key}은(는) 앞 글자를 지워요`;
+      case "pl":
+        return `Skrót ${key} usuwa poprzedni znak`;
+      case "pt-BR":
+        return `${key} apaga o caractere anterior`;
+      case "ru":
+        return `Сочетание ${key} удаляет предыдущий символ`;
+      case "vi":
+        return `${key} xóa ký tự phía trước`;
+      case "zh-Hans":
+        return `${key} 用于删除前一个字符`;
+      case "zh-Hant":
+        return `${key} 用於刪除前一個字元`;
+      case "en-XA":
+        return `[${key} ðéļéţéš ţĥé çĥáŕáçţéŕ ƀéƒöŕé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ deletes the character before‬`;
+    }
+    return `${key} deletes the character before`;
+  }
+  function settingsKeyboardJobDeletesNext(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يحذف الحرف التالي`;
+      case "de":
+        return `${key} löscht das nächste Zeichen`;
+      case "es":
+        return `${key} borra el carácter siguiente`;
+      case "fr":
+        return `${key} supprime le caractère suivant`;
+      case "ja":
+        return `${key} は次の文字を削除します`;
+      case "ko":
+        return `${key}은(는) 다음 글자를 지워요`;
+      case "pl":
+        return `Skrót ${key} usuwa następny znak`;
+      case "pt-BR":
+        return `${key} apaga o próximo caractere`;
+      case "ru":
+        return `Сочетание ${key} удаляет следующий символ`;
+      case "vi":
+        return `${key} xóa ký tự kế tiếp`;
+      case "zh-Hans":
+        return `${key} 用于删除下一个字符`;
+      case "zh-Hant":
+        return `${key} 用於刪除下一個字元`;
+      case "en-XA":
+        return `[${key} ðéļéţéš ţĥé ñéẋţ çĥáŕáçţéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ deletes the next character‬`;
+    }
+    return `${key} deletes the next character`;
+  }
+  function settingsKeyboardJobFullScreen(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يجعل النافذة بملء الشاشة`;
+      case "de":
+        return `${key} schaltet das Fenster auf Vollbild`;
+      case "es":
+        return `${key} pone la ventana en pantalla completa`;
+      case "fr":
+        return `${key} passe la fenêtre en plein écran`;
+      case "ja":
+        return `${key} はウインドウをフルスクリーンにします`;
+      case "ko":
+        return `${key}은(는) 창을 전체 화면으로 만들어요`;
+      case "pl":
+        return `Skrót ${key} włącza pełny ekran okna`;
+      case "pt-BR":
+        return `${key} coloca a janela em tela cheia`;
+      case "ru":
+        return `Сочетание ${key} разворачивает окно на весь экран`;
+      case "vi":
+        return `${key} đưa cửa sổ ra toàn màn hình`;
+      case "zh-Hans":
+        return `${key} 用于让窗口全屏`;
+      case "zh-Hant":
+        return `${key} 用於讓視窗全螢幕`;
+      case "en-XA":
+        return `[${key} ɱáķéš ţĥé ŵîñðöŵ ƒûļļ šçŕééñ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ makes the window full screen‬`;
+    }
+    return `${key} makes the window full screen`;
+  }
+  function settingsKeyboardJobHides(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يخفي Infinitary`;
+      case "de":
+        return `${key} blendet Infinitary aus`;
+      case "es":
+        return `${key} oculta Infinitary`;
+      case "fr":
+        return `${key} masque Infinitary`;
+      case "ja":
+        return `${key} は Infinitary を隠します`;
+      case "ko":
+        return `${key}은(는) Infinitary를 가려요`;
+      case "pl":
+        return `Skrót ${key} ukrywa Infinitary`;
+      case "pt-BR":
+        return `${key} oculta o Infinitary`;
+      case "ru":
+        return `Сочетание ${key} скрывает Infinitary`;
+      case "vi":
+        return `${key} ẩn Infinitary`;
+      case "zh-Hans":
+        return `${key} 用于隐藏 Infinitary`;
+      case "zh-Hant":
+        return `${key} 用於隱藏 Infinitary`;
+      case "en-XA":
+        return `[${key} ĥîðéš Îñƒîñîţáŕý ~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ hides Infinitary‬`;
+    }
+    return `${key} hides Infinitary`;
+  }
+  function settingsKeyboardJobHidesOthers(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يخفي التطبيقات الأخرى`;
+      case "de":
+        return `${key} blendet die anderen Apps aus`;
+      case "es":
+        return `${key} oculta las demás apps`;
+      case "fr":
+        return `${key} masque les autres apps`;
+      case "ja":
+        return `${key} はほかのアプリを隠します`;
+      case "ko":
+        return `${key}은(는) 다른 앱을 가려요`;
+      case "pl":
+        return `Skrót ${key} ukrywa pozostałe aplikacje`;
+      case "pt-BR":
+        return `${key} oculta os outros apps`;
+      case "ru":
+        return `Сочетание ${key} скрывает другие приложения`;
+      case "vi":
+        return `${key} ẩn các ứng dụng khác`;
+      case "zh-Hans":
+        return `${key} 用于隐藏其他应用`;
+      case "zh-Hant":
+        return `${key} 用於隱藏其他 App`;
+      case "en-XA":
+        return `[${key} ĥîðéš ţĥé öţĥéŕ áþþš ~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ hides the other apps‬`;
+    }
+    return `${key} hides the other apps`;
+  }
+  function settingsKeyboardJobLineDown(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} ينزل سطرًا واحدًا`;
+      case "de":
+        return `${key} geht eine Zeile nach unten`;
+      case "es":
+        return `${key} baja una línea`;
+      case "fr":
+        return `${key} descend d’une ligne`;
+      case "ja":
+        return `${key} は1行下に移動します`;
+      case "ko":
+        return `${key}은(는) 한 줄 아래로 이동해요`;
+      case "pl":
+        return `Skrót ${key} przechodzi wiersz niżej`;
+      case "pt-BR":
+        return `${key} desce uma linha`;
+      case "ru":
+        return `Сочетание ${key} переходит на строку ниже`;
+      case "vi":
+        return `${key} xuống một dòng`;
+      case "zh-Hans":
+        return `${key} 用于下移一行`;
+      case "zh-Hant":
+        return `${key} 用於下移一行`;
+      case "en-XA":
+        return `[${key} ɱöṽéš ðöŵñ á ļîñé ~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ moves down a line‬`;
+    }
+    return `${key} moves down a line`;
+  }
+  function settingsKeyboardJobLineEnd(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} ينتقل إلى نهاية السطر`;
+      case "de":
+        return `${key} springt ans Zeilenende`;
+      case "es":
+        return `${key} va al final de la línea`;
+      case "fr":
+        return `${key} va à la fin de la ligne`;
+      case "ja":
+        return `${key} は行末に移動します`;
+      case "ko":
+        return `${key}은(는) 줄의 끝으로 이동해요`;
+      case "pl":
+        return `Skrót ${key} przechodzi na koniec wiersza`;
+      case "pt-BR":
+        return `${key} vai para o fim da linha`;
+      case "ru":
+        return `Сочетание ${key} переходит в конец строки`;
+      case "vi":
+        return `${key} về cuối dòng`;
+      case "zh-Hans":
+        return `${key} 用于移到行尾`;
+      case "zh-Hant":
+        return `${key} 用於移到行尾`;
+      case "en-XA":
+        return `[${key} ɱöṽéš ţö ţĥé éñð öƒ ţĥé ļîñé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ moves to the end of the line‬`;
+    }
+    return `${key} moves to the end of the line`;
+  }
+  function settingsKeyboardJobLineStart(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} ينتقل إلى بداية السطر`;
+      case "de":
+        return `${key} springt an den Zeilenanfang`;
+      case "es":
+        return `${key} va al inicio de la línea`;
+      case "fr":
+        return `${key} va au début de la ligne`;
+      case "ja":
+        return `${key} は行頭に移動します`;
+      case "ko":
+        return `${key}은(는) 줄의 처음으로 이동해요`;
+      case "pl":
+        return `Skrót ${key} przechodzi na początek wiersza`;
+      case "pt-BR":
+        return `${key} vai para o início da linha`;
+      case "ru":
+        return `Сочетание ${key} переходит в начало строки`;
+      case "vi":
+        return `${key} về đầu dòng`;
+      case "zh-Hans":
+        return `${key} 用于移到行首`;
+      case "zh-Hant":
+        return `${key} 用於移到行首`;
+      case "en-XA":
+        return `[${key} ɱöṽéš ţö ţĥé šţáŕţ öƒ ţĥé ļîñé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ moves to the start of the line‬`;
+    }
+    return `${key} moves to the start of the line`;
+  }
+  function settingsKeyboardJobLocksScreen(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يقفل الشاشة`;
+      case "de":
+        return `${key} sperrt den Bildschirm`;
+      case "es":
+        return `${key} bloquea la pantalla`;
+      case "fr":
+        return `${key} verrouille l’écran`;
+      case "ja":
+        return `${key} は画面をロックします`;
+      case "ko":
+        return `${key}은(는) 화면을 잠가요`;
+      case "pl":
+        return `Skrót ${key} blokuje ekran`;
+      case "pt-BR":
+        return `${key} bloqueia a tela`;
+      case "ru":
+        return `Сочетание ${key} блокирует экран`;
+      case "vi":
+        return `${key} khóa màn hình`;
+      case "zh-Hans":
+        return `${key} 用于锁定屏幕`;
+      case "zh-Hant":
+        return `${key} 用於鎖定螢幕`;
+      case "en-XA":
+        return `[${key} ļöçķš ţĥé šçŕééñ ~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ locks the screen‬`;
+    }
+    return `${key} locks the screen`;
+  }
+  function settingsKeyboardJobMinimizes(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يصغّر النافذة`;
+      case "de":
+        return `${key} minimiert das Fenster`;
+      case "es":
+        return `${key} minimiza la ventana`;
+      case "fr":
+        return `${key} réduit la fenêtre`;
+      case "ja":
+        return `${key} はウインドウをしまいます`;
+      case "ko":
+        return `${key}은(는) 창을 최소화해요`;
+      case "pl":
+        return `Skrót ${key} minimalizuje okno`;
+      case "pt-BR":
+        return `${key} minimiza a janela`;
+      case "ru":
+        return `Сочетание ${key} сворачивает окно`;
+      case "vi":
+        return `${key} thu nhỏ cửa sổ`;
+      case "zh-Hans":
+        return `${key} 用于最小化窗口`;
+      case "zh-Hant":
+        return `${key} 用於將視窗縮到最小`;
+      case "en-XA":
+        return `[${key} ɱîñîɱîžéš ţĥé ŵîñðöŵ ~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ minimizes the window‬`;
+    }
+    return `${key} minimizes the window`;
+  }
+  function settingsKeyboardJobMovesBetweenWindows(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يتنقل بين النوافذ`;
+      case "de":
+        return `${key} wechselt zwischen Fenstern`;
+      case "es":
+        return `${key} cambia entre ventanas`;
+      case "fr":
+        return `${key} passe d’une fenêtre à l’autre`;
+      case "ja":
+        return `${key} はウインドウを切り替えます`;
+      case "ko":
+        return `${key}은(는) 창 사이를 이동해요`;
+      case "pl":
+        return `Skrót ${key} przełącza między oknami`;
+      case "pt-BR":
+        return `${key} alterna entre janelas`;
+      case "ru":
+        return `Сочетание ${key} переключает окна`;
+      case "vi":
+        return `${key} chuyển giữa các cửa sổ`;
+      case "zh-Hans":
+        return `${key} 用于在窗口之间切换`;
+      case "zh-Hant":
+        return `${key} 用於在視窗之間切換`;
+      case "en-XA":
+        return `[${key} ɱöṽéš ƀéţŵééñ ŵîñðöŵš ~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ moves between windows‬`;
+    }
+    return `${key} moves between windows`;
+  }
+  function settingsKeyboardJobOpensCharacterViewer(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يفتح عارض الأحرف`;
+      case "de":
+        return `${key} öffnet die Zeichenübersicht`;
+      case "es":
+        return `${key} abre el visor de caracteres`;
+      case "fr":
+        return `${key} ouvre le visualiseur de caractères`;
+      case "ja":
+        return `${key} は文字ビューアを開きます`;
+      case "ko":
+        return `${key}은(는) 문자 뷰어를 열어요`;
+      case "pl":
+        return `Skrót ${key} otwiera przeglądarkę znaków`;
+      case "pt-BR":
+        return `${key} abre o visualizador de caracteres`;
+      case "ru":
+        return `Сочетание ${key} открывает таблицу символов`;
+      case "vi":
+        return `${key} mở trình xem ký tự`;
+      case "zh-Hans":
+        return `${key} 用于打开字符检视器`;
+      case "zh-Hant":
+        return `${key} 用於打開字元檢視器`;
+      case "en-XA":
+        return `[${key} öþéñš ţĥé çĥáŕáçţéŕ ṽîéŵéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ opens the character viewer‬`;
+    }
+    return `${key} opens the character viewer`;
+  }
+  function settingsKeyboardJobOpensEmojiPicker(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يفتح منتقي الرموز التعبيرية`;
+      case "de":
+        return `${key} öffnet die Emoji-Auswahl`;
+      case "es":
+        return `${key} abre el selector de emoji`;
+      case "fr":
+        return `${key} ouvre le sélecteur d’emoji`;
+      case "ja":
+        return `${key} は絵文字ピッカーを開きます`;
+      case "ko":
+        return `${key}은(는) 이모지 선택기를 열어요`;
+      case "pl":
+        return `Skrót ${key} otwiera wybór emoji`;
+      case "pt-BR":
+        return `${key} abre o seletor de emojis`;
+      case "ru":
+        return `Сочетание ${key} открывает выбор эмодзи`;
+      case "vi":
+        return `${key} mở bộ chọn emoji`;
+      case "zh-Hans":
+        return `${key} 用于打开表情选择器`;
+      case "zh-Hant":
+        return `${key} 用於打開表情符號選擇器`;
+      case "en-XA":
+        return `[${key} öþéñš ţĥé éɱöĵî þîçķéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ opens the emoji picker‬`;
+    }
+    return `${key} opens the emoji picker`;
+  }
+  function settingsKeyboardJobOpensLine(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يفتح سطرًا جديدًا`;
+      case "de":
+        return `${key} fügt eine neue Zeile ein`;
+      case "es":
+        return `${key} abre una línea nueva`;
+      case "fr":
+        return `${key} insère une nouvelle ligne`;
+      case "ja":
+        return `${key} は新しい行を挿入します`;
+      case "ko":
+        return `${key}은(는) 새 줄을 넣어요`;
+      case "pl":
+        return `Skrót ${key} wstawia nowy wiersz`;
+      case "pt-BR":
+        return `${key} abre uma nova linha`;
+      case "ru":
+        return `Сочетание ${key} вставляет новую строку`;
+      case "vi":
+        return `${key} chèn một dòng mới`;
+      case "zh-Hans":
+        return `${key} 用于插入新行`;
+      case "zh-Hant":
+        return `${key} 用於插入新的一行`;
+      case "en-XA":
+        return `[${key} öþéñš á ñéŵ ļîñé ~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ opens a new line‬`;
+    }
+    return `${key} opens a new line`;
+  }
+  function settingsKeyboardJobOpensSpotlight(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يفتح Spotlight`;
+      case "de":
+        return `${key} öffnet Spotlight`;
+      case "es":
+        return `${key} abre Spotlight`;
+      case "fr":
+        return `${key} ouvre Spotlight`;
+      case "ja":
+        return `${key} は Spotlight を開きます`;
+      case "ko":
+        return `${key}은(는) Spotlight를 열어요`;
+      case "pl":
+        return `Skrót ${key} otwiera Spotlight`;
+      case "pt-BR":
+        return `${key} abre o Spotlight`;
+      case "ru":
+        return `Сочетание ${key} открывает Spotlight`;
+      case "vi":
+        return `${key} mở Spotlight`;
+      case "zh-Hans":
+        return `${key} 用于打开 Spotlight`;
+      case "zh-Hant":
+        return `${key} 用於打開 Spotlight`;
+      case "en-XA":
+        return `[${key} öþéñš Šþöţļîĝĥţ ~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ opens Spotlight‬`;
+    }
+    return `${key} opens Spotlight`;
+  }
+  function settingsKeyboardJobOpensTerminal(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يفتح طرفية`;
+      case "de":
+        return `${key} öffnet ein Terminal`;
+      case "es":
+        return `${key} abre una terminal`;
+      case "fr":
+        return `${key} ouvre un terminal`;
+      case "ja":
+        return `${key} はターミナルを開きます`;
+      case "ko":
+        return `${key}은(는) 터미널을 열어요`;
+      case "pl":
+        return `Skrót ${key} otwiera terminal`;
+      case "pt-BR":
+        return `${key} abre um terminal`;
+      case "ru":
+        return `Сочетание ${key} открывает терминал`;
+      case "vi":
+        return `${key} mở terminal`;
+      case "zh-Hans":
+        return `${key} 用于打开终端`;
+      case "zh-Hant":
+        return `${key} 用於打開終端機`;
+      case "en-XA":
+        return `[${key} öþéñš á ţéŕɱîñáļ ~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ opens a terminal‬`;
+    }
+    return `${key} opens a terminal`;
+  }
+  function settingsKeyboardJobPastes(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يلصق`;
+      case "de":
+        return `${key} fügt ein`;
+      case "es":
+        return `${key} pega`;
+      case "fr":
+        return `${key} colle`;
+      case "ja":
+        return `${key} はペーストします`;
+      case "ko":
+        return `${key}은(는) 붙여넣어요`;
+      case "pl":
+        return `Skrót ${key} wkleja`;
+      case "pt-BR":
+        return `${key} cola`;
+      case "ru":
+        return `Сочетание ${key} вставляет`;
+      case "vi":
+        return `${key} dán`;
+      case "zh-Hans":
+        return `${key} 用于粘贴`;
+      case "zh-Hant":
+        return `${key} 用於貼上`;
+      case "en-XA":
+        return `[${key} þášţéš ~~~]`;
+      case "ar-XB":
+        return `${key}‮ pastes‬`;
+    }
+    return `${key} pastes`;
+  }
+  function settingsKeyboardJobQuits(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} ينهي Infinitary`;
+      case "de":
+        return `${key} beendet Infinitary`;
+      case "es":
+        return `${key} sale de Infinitary`;
+      case "fr":
+        return `${key} quitte Infinitary`;
+      case "ja":
+        return `${key} は Infinitary を終了します`;
+      case "ko":
+        return `${key}은(는) Infinitary를 종료해요`;
+      case "pl":
+        return `Skrót ${key} zamyka Infinitary`;
+      case "pt-BR":
+        return `${key} encerra o Infinitary`;
+      case "ru":
+        return `Сочетание ${key} завершает Infinitary`;
+      case "vi":
+        return `${key} thoát Infinitary`;
+      case "zh-Hans":
+        return `${key} 用于退出 Infinitary`;
+      case "zh-Hant":
+        return `${key} 用於結束 Infinitary`;
+      case "en-XA":
+        return `[${key} ǫûîţš Îñƒîñîţáŕý ~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ quits Infinitary‬`;
+    }
+    return `${key} quits Infinitary`;
+  }
+  function settingsKeyboardJobRedoes(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يعيد`;
+      case "de":
+        return `${key} wiederholt`;
+      case "es":
+        return `${key} rehace`;
+      case "fr":
+        return `${key} rétablit`;
+      case "ja":
+        return `${key} はやり直します`;
+      case "ko":
+        return `${key}은(는) 다시 실행해요`;
+      case "pl":
+        return `Skrót ${key} ponawia`;
+      case "pt-BR":
+        return `${key} refaz`;
+      case "ru":
+        return `Сочетание ${key} повторяет действие`;
+      case "vi":
+        return `${key} làm lại`;
+      case "zh-Hans":
+        return `${key} 用于重做`;
+      case "zh-Hant":
+        return `${key} 用於重做`;
+      case "en-XA":
+        return `[${key} ŕéðöéš ~~~]`;
+      case "ar-XB":
+        return `${key}‮ redoes‬`;
+    }
+    return `${key} redoes`;
+  }
+  function settingsKeyboardJobScreenshot(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يلتقط صورة للشاشة`;
+      case "de":
+        return `${key} macht ein Bildschirmfoto`;
+      case "es":
+        return `${key} toma una captura de pantalla`;
+      case "fr":
+        return `${key} prend une capture d’écran`;
+      case "ja":
+        return `${key} はスクリーンショットを撮ります`;
+      case "ko":
+        return `${key}은(는) 스크린샷을 찍어요`;
+      case "pl":
+        return `Skrót ${key} robi zrzut ekranu`;
+      case "pt-BR":
+        return `${key} faz uma captura de tela`;
+      case "ru":
+        return `Сочетание ${key} делает снимок экрана`;
+      case "vi":
+        return `${key} chụp ảnh màn hình`;
+      case "zh-Hans":
+        return `${key} 用于截屏`;
+      case "zh-Hant":
+        return `${key} 用於截圖`;
+      case "en-XA":
+        return `[${key} ţáķéš á šçŕééñšĥöţ ~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ takes a screenshot‬`;
+    }
+    return `${key} takes a screenshot`;
+  }
+  function settingsKeyboardJobSelectsAll(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يحدد الكل`;
+      case "de":
+        return `${key} wählt alles aus`;
+      case "es":
+        return `${key} selecciona todo`;
+      case "fr":
+        return `${key} sélectionne tout`;
+      case "ja":
+        return `${key} はすべてを選択します`;
+      case "ko":
+        return `${key}은(는) 모두 선택해요`;
+      case "pl":
+        return `Skrót ${key} zaznacza wszystko`;
+      case "pt-BR":
+        return `${key} seleciona tudo`;
+      case "ru":
+        return `Сочетание ${key} выделяет всё`;
+      case "vi":
+        return `${key} chọn tất cả`;
+      case "zh-Hans":
+        return `${key} 用于全选`;
+      case "zh-Hant":
+        return `${key} 用於全選`;
+      case "en-XA":
+        return `[${key} šéļéçţš áļļ ~~~~]`;
+      case "ar-XB":
+        return `${key}‮ selects all‬`;
+    }
+    return `${key} selects all`;
+  }
+  function settingsKeyboardJobSwapsCharacters(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يبدّل موضعي حرفين`;
+      case "de":
+        return `${key} vertauscht zwei Zeichen`;
+      case "es":
+        return `${key} intercambia dos caracteres`;
+      case "fr":
+        return `${key} intervertit deux caractères`;
+      case "ja":
+        return `${key} は2つの文字を入れ替えます`;
+      case "ko":
+        return `${key}은(는) 두 글자의 순서를 바꿔요`;
+      case "pl":
+        return `Skrót ${key} zamienia dwa znaki miejscami`;
+      case "pt-BR":
+        return `${key} troca dois caracteres de lugar`;
+      case "ru":
+        return `Сочетание ${key} меняет местами два символа`;
+      case "vi":
+        return `${key} đổi chỗ hai ký tự`;
+      case "zh-Hans":
+        return `${key} 用于交换两个字符`;
+      case "zh-Hant":
+        return `${key} 用於交換兩個字元`;
+      case "en-XA":
+        return `[${key} šŵáþš ţŵö çĥáŕáçţéŕš ~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ swaps two characters‬`;
+    }
+    return `${key} swaps two characters`;
+  }
+  function settingsKeyboardJobSwitchesWorkspaces(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يبدّل مساحات العمل`;
+      case "de":
+        return `${key} wechselt den Arbeitsbereich`;
+      case "es":
+        return `${key} cambia de espacio de trabajo`;
+      case "fr":
+        return `${key} change d’espace de travail`;
+      case "ja":
+        return `${key} はワークスペースを切り替えます`;
+      case "ko":
+        return `${key}은(는) 작업 공간을 전환해요`;
+      case "pl":
+        return `Skrót ${key} przełącza przestrzenie robocze`;
+      case "pt-BR":
+        return `${key} alterna entre áreas de trabalho`;
+      case "ru":
+        return `Сочетание ${key} переключает рабочие столы`;
+      case "vi":
+        return `${key} chuyển không gian làm việc`;
+      case "zh-Hans":
+        return `${key} 用于切换工作区`;
+      case "zh-Hant":
+        return `${key} 用於切換工作區`;
+      case "en-XA":
+        return `[${key} šŵîţçĥéš ŵöŕķšþáçéš ~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ switches workspaces‬`;
+    }
+    return `${key} switches workspaces`;
+  }
+  function settingsKeyboardJobTextConsole(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} ينتقل إلى وحدة تحكم نصية`;
+      case "de":
+        return `${key} wechselt zu einer Textkonsole`;
+      case "es":
+        return `${key} cambia a una consola de texto`;
+      case "fr":
+        return `${key} passe à une console texte`;
+      case "ja":
+        return `${key} はテキストコンソールに切り替えます`;
+      case "ko":
+        return `${key}은(는) 텍스트 콘솔로 전환해요`;
+      case "pl":
+        return `Skrót ${key} przełącza na konsolę tekstową`;
+      case "pt-BR":
+        return `${key} muda para um console de texto`;
+      case "ru":
+        return `Сочетание ${key} переключает на текстовую консоль`;
+      case "vi":
+        return `${key} chuyển sang console văn bản`;
+      case "zh-Hans":
+        return `${key} 用于切换到文本控制台`;
+      case "zh-Hant":
+        return `${key} 用於切換到文字主控台`;
+      case "en-XA":
+        return `[${key} šŵîţçĥéš ţö á ţéẋţ çöñšöļé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ switches to a text console‬`;
+    }
+    return `${key} switches to a text console`;
+  }
+  function settingsKeyboardJobTypesByCode(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يكتب حرفًا برمزه`;
+      case "de":
+        return `${key} tippt ein Zeichen über seinen Code`;
+      case "es":
+        return `${key} escribe un carácter por su código`;
+      case "fr":
+        return `${key} saisit un caractère par son code`;
+      case "ja":
+        return `${key} は文字をコードで入力します`;
+      case "ko":
+        return `${key}은(는) 코드로 문자를 입력해요`;
+      case "pl":
+        return `Skrót ${key} wpisuje znak według jego kodu`;
+      case "pt-BR":
+        return `${key} digita um caractere pelo código`;
+      case "ru":
+        return `Сочетание ${key} вводит символ по его коду`;
+      case "vi":
+        return `${key} nhập một ký tự theo mã của nó`;
+      case "zh-Hans":
+        return `${key} 用于按编码输入字符`;
+      case "zh-Hant":
+        return `${key} 用於以字碼輸入字元`;
+      case "en-XA":
+        return `[${key} ţýþéš á çĥáŕáçţéŕ ƀý îţš çöðé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ types a character by its code‬`;
+    }
+    return `${key} types a character by its code`;
+  }
+  function settingsKeyboardJobUndoes(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يتراجع`;
+      case "de":
+        return `${key} macht rückgängig`;
+      case "es":
+        return `${key} deshace`;
+      case "fr":
+        return `${key} annule`;
+      case "ja":
+        return `${key} は取り消します`;
+      case "ko":
+        return `${key}은(는) 실행 취소해요`;
+      case "pl":
+        return `Skrót ${key} cofa`;
+      case "pt-BR":
+        return `${key} desfaz`;
+      case "ru":
+        return `Сочетание ${key} отменяет действие`;
+      case "vi":
+        return `${key} hoàn tác`;
+      case "zh-Hans":
+        return `${key} 用于撤销`;
+      case "zh-Hant":
+        return `${key} 用於還原`;
+      case "en-XA":
+        return `[${key} ûñðöéš ~~~]`;
+      case "ar-XB":
+        return `${key}‮ undoes‬`;
+    }
+    return `${key} undoes`;
+  }
+  function settingsKeyboardKeysAnywhereCtrl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Ctrl أو Alt`;
+      case "de":
+        return `Ctrl oder Alt`;
+      case "es":
+        return `Ctrl o Alt`;
+      case "fr":
+        return `Ctrl ou Alt`;
+      case "ja":
+        return `Ctrl か Alt`;
+      case "ko":
+        return `Ctrl 또는 Alt`;
+      case "pl":
+        return `Ctrl lub Alt`;
+      case "pt-BR":
+        return `Ctrl ou Alt`;
+      case "ru":
+        return `Ctrl или Alt`;
+      case "vi":
+        return `Ctrl hoặc Alt`;
+      case "zh-Hans":
+        return `Ctrl 或 Alt`;
+      case "zh-Hant":
+        return `Ctrl 或 Alt`;
+      case "en-XA":
+        return `[Çţŕļ öŕ Åļţ ~~~~]`;
+      case "ar-XB":
+        return `‮Ctrl or Alt‬`;
+    }
+    return `Ctrl or Alt`;
+  }
+  function settingsKeyboardKeysAnywhereMac() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `⌘ أو ⌃ أو ⌥`;
+      case "de":
+        return `⌘, ⌃ oder ⌥`;
+      case "es":
+        return `⌘, ⌃ o ⌥`;
+      case "fr":
+        return `⌘, ⌃ ou ⌥`;
+      case "ja":
+        return `⌘、⌃、⌥ のいずれか`;
+      case "ko":
+        return `⌘, ⌃ 또는 ⌥`;
+      case "pl":
+        return `⌘, ⌃ lub ⌥`;
+      case "pt-BR":
+        return `⌘, ⌃ ou ⌥`;
+      case "ru":
+        return `⌘, ⌃ или ⌥`;
+      case "vi":
+        return `⌘, ⌃ hoặc ⌥`;
+      case "zh-Hans":
+        return `⌘、⌃ 或 ⌥`;
+      case "zh-Hant":
+        return `⌘、⌃ 或 ⌥`;
+      case "en-XA":
+        return `[⌘, ⌃ öŕ ⌥ ~~~]`;
+      case "ar-XB":
+        return `‮⌘, ⌃ or ⌥‬`;
+    }
+    return `⌘, ⌃ or ⌥`;
+  }
+  function settingsKeyboardKeysCommandMac() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `⌘ أو ⌃`;
+      case "de":
+        return `⌘ oder ⌃`;
+      case "es":
+        return `⌘ o ⌃`;
+      case "fr":
+        return `⌘ ou ⌃`;
+      case "ja":
+        return `⌘ か ⌃`;
+      case "ko":
+        return `⌘ 또는 ⌃`;
+      case "pl":
+        return `⌘ lub ⌃`;
+      case "pt-BR":
+        return `⌘ ou ⌃`;
+      case "ru":
+        return `⌘ или ⌃`;
+      case "vi":
+        return `⌘ hoặc ⌃`;
+      case "zh-Hans":
+        return `⌘ 或 ⌃`;
+      case "zh-Hant":
+        return `⌘ 或 ⌃`;
+      case "en-XA":
+        return `[⌘ öŕ ⌃ ~~]`;
+      case "ar-XB":
+        return `‮⌘ or ⌃‬`;
+    }
+    return `⌘ or ⌃`;
   }
   function settingsKeyboardNoKey() {
     switch (currentLanguage()) {
@@ -176718,6 +178128,370 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮That is already its key.‬`;
     }
     return `That is already its key.`;
+  }
+  function settingsKeyboardOwnJobArrows() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفاتيح الأسهم تحرّك المؤشر وتتنقل في القوائم، وتحتفظ بهذه المهمة`;
+      case "de":
+        return `Die Pfeiltasten bewegen den Cursor und durch Listen und behalten diese Aufgabe`;
+      case "es":
+        return `Las flechas mueven el cursor y recorren las listas, y mantienen esa función`;
+      case "fr":
+        return `Les flèches déplacent le curseur et parcourent les listes, et gardent ce rôle`;
+      case "ja":
+        return `矢印キーはカーソルやリストの移動に使われ、その役割は変えられません`;
+      case "ko":
+        return `화살표 키는 커서를 움직이고 목록을 이동하며, 이 역할은 바꿀 수 없어요`;
+      case "pl":
+        return `Strzałki przesuwają kursor i poruszają się po listach oraz zachowują tę funkcję`;
+      case "pt-BR":
+        return `As setas movem o cursor e percorrem listas, e mantêm essa função`;
+      case "ru":
+        return `Клавиши со стрелками двигают курсор и перемещают по спискам, и эта роль за ними сохраняется`;
+      case "vi":
+        return `Các phím mũi tên di chuyển con trỏ và đi qua danh sách, và giữ nguyên vai trò đó`;
+      case "zh-Hans":
+        return `方向键用于移动光标和浏览列表，这个用途保持不变`;
+      case "zh-Hant":
+        return `方向鍵用於移動游標和瀏覽清單，這個用途不會改變`;
+      case "en-XA":
+        return `[Ţĥé áŕŕöŵ ķéýš ɱöṽé ţĥé çûŕšöŕ áñð ţĥŕöûĝĥ ļîšţš, áñð ķééþ ţĥáţ ĵöƀ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The arrow keys move the cursor and through lists, and keep that job‬`;
+    }
+    return `The arrow keys move the cursor and through lists, and keep that job`;
+  }
+  function settingsKeyboardOwnJobDelete() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Delete يمحو النص، ويحتفظ بهذه المهمة`;
+      case "de":
+        return `Die Löschtaste löscht Text und behält diese Aufgabe`;
+      case "es":
+        return `Borrar elimina texto, y mantiene esa función`;
+      case "fr":
+        return `Supprimer efface du texte, et garde ce rôle`;
+      case "ja":
+        return `Delete はテキストの削除に使われ、その役割は変えられません`;
+      case "ko":
+        return `Delete는 텍스트를 지우며, 이 역할은 바꿀 수 없어요`;
+      case "pl":
+        return `Delete usuwa tekst i zachowuje tę funkcję`;
+      case "pt-BR":
+        return `Delete apaga texto, e mantém essa função`;
+      case "ru":
+        return `Delete удаляет текст, и эта роль за ней сохраняется`;
+      case "vi":
+        return `Delete xóa văn bản, và giữ nguyên vai trò đó`;
+      case "zh-Hans":
+        return `Delete 用于删除文本，这个用途保持不变`;
+      case "zh-Hant":
+        return `Delete 用於刪除文字，這個用途不會改變`;
+      case "en-XA":
+        return `[Ðéļéţé éŕášéš ţéẋţ, áñð ķééþš ţĥáţ ĵöƀ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete erases text, and keeps that job‬`;
+    }
+    return `Delete erases text, and keeps that job`;
+  }
+  function settingsKeyboardOwnJobEnter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Enter يرسل ويختار، ويحتفظ بهذه المهمة`;
+      case "de":
+        return `Enter sendet und wählt aus und behält diese Aufgabe`;
+      case "es":
+        return `Enter envía y elige, y mantiene esa función`;
+      case "fr":
+        return `Enter envoie et choisit, et garde ce rôle`;
+      case "ja":
+        return `Enter は送信と選択に使われ、その役割は変えられません`;
+      case "ko":
+        return `Enter는 보내기와 선택에 쓰이며, 이 역할은 바꿀 수 없어요`;
+      case "pl":
+        return `Enter wysyła i wybiera oraz zachowuje tę funkcję`;
+      case "pt-BR":
+        return `Enter envia e escolhe, e mantém essa função`;
+      case "ru":
+        return `Enter отправляет и выбирает, и эта роль за ней сохраняется`;
+      case "vi":
+        return `Enter dùng để gửi và chọn, và giữ nguyên vai trò đó`;
+      case "zh-Hans":
+        return `Enter 用于发送和选择，这个用途保持不变`;
+      case "zh-Hant":
+        return `Enter 用於傳送和選擇，這個用途不會改變`;
+      case "en-XA":
+        return `[Éñţéŕ šéñðš áñð çĥööšéš, áñð ķééþš ţĥáţ ĵöƀ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enter sends and chooses, and keeps that job‬`;
+    }
+    return `Enter sends and chooses, and keeps that job`;
+  }
+  function settingsKeyboardOwnJobEscape() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Escape يغلق ما هو مفتوح، ويحتفظ بهذه المهمة`;
+      case "de":
+        return `Esc schließt, was offen ist, und behält diese Aufgabe`;
+      case "es":
+        return `Esc cierra lo que está abierto, y mantiene esa función`;
+      case "fr":
+        return `Échap ferme ce qui est ouvert, et garde ce rôle`;
+      case "ja":
+        return `Esc は開いているものを閉じるのに使われ、その役割は変えられません`;
+      case "ko":
+        return `Escape는 열린 것을 닫으며, 이 역할은 바꿀 수 없어요`;
+      case "pl":
+        return `Escape zamyka to, co otwarte, i zachowuje tę funkcję`;
+      case "pt-BR":
+        return `Esc fecha o que está aberto, e mantém essa função`;
+      case "ru":
+        return `Escape закрывает открытое, и эта роль за ней сохраняется`;
+      case "vi":
+        return `Escape đóng những gì đang mở, và giữ nguyên vai trò đó`;
+      case "zh-Hans":
+        return `Esc 用于关闭打开的内容，这个用途保持不变`;
+      case "zh-Hant":
+        return `Esc 用於關閉開啟的內容，這個用途不會改變`;
+      case "en-XA":
+        return `[Éšçáþé çļöšéš ŵĥáţ îš öþéñ, áñð ķééþš ţĥáţ ĵöƀ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Escape closes what is open, and keeps that job‬`;
+    }
+    return `Escape closes what is open, and keeps that job`;
+  }
+  function settingsKeyboardOwnJobScroll() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Home وEnd ومفاتيح الصفحات تمرّر المحتوى، وتحتفظ بهذه المهمة`;
+      case "de":
+        return `Pos1, Ende und die Bildtasten scrollen und behalten diese Aufgabe`;
+      case "es":
+        return `Inicio, Fin y las teclas de página desplazan, y mantienen esa función`;
+      case "fr":
+        return `Début, Fin et les touches de page font défiler, et gardent ce rôle`;
+      case "ja":
+        return `Home、End、ページキーはスクロールに使われ、その役割は変えられません`;
+      case "ko":
+        return `Home, End, 페이지 키는 스크롤하며, 이 역할은 바꿀 수 없어요`;
+      case "pl":
+        return `Home, End i klawisze stron przewijają i zachowują tę funkcję`;
+      case "pt-BR":
+        return `Home, End e as teclas de página rolam, e mantêm essa função`;
+      case "ru":
+        return `Home, End и клавиши страниц прокручивают, и эта роль за ними сохраняется`;
+      case "vi":
+        return `Home, End và các phím trang dùng để cuộn, và giữ nguyên vai trò đó`;
+      case "zh-Hans":
+        return `Home、End 和翻页键用于滚动，这个用途保持不变`;
+      case "zh-Hant":
+        return `Home、End 和翻頁鍵用於捲動，這個用途不會改變`;
+      case "en-XA":
+        return `[Ĥöɱé, Éñð áñð ţĥé þáĝé ķéýš šçŕöļļ, áñð ķééþ ţĥáţ ĵöƀ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Home, End and the page keys scroll, and keep that job‬`;
+    }
+    return `Home, End and the page keys scroll, and keep that job`;
+  }
+  function settingsKeyboardOwnJobSpace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفتاح المسافة يمرّر المحتوى ويضغط عناصر التحكم، ويحتفظ بهذه المهمة`;
+      case "de":
+        return `Die Leertaste scrollt und betätigt Bedienelemente und behält diese Aufgabe`;
+      case "es":
+        return `Espacio desplaza y presiona controles, y mantiene esa función`;
+      case "fr":
+        return `Espace fait défiler et active les contrôles, et garde ce rôle`;
+      case "ja":
+        return `Space はスクロールとコントロールの操作に使われ、その役割は変えられません`;
+      case "ko":
+        return `Space는 스크롤하고 컨트롤을 누르며, 이 역할은 바꿀 수 없어요`;
+      case "pl":
+        return `Spacja przewija i naciska kontrolki oraz zachowuje tę funkcję`;
+      case "pt-BR":
+        return `Espaço rola e aciona controles, e mantém essa função`;
+      case "ru":
+        return `Пробел прокручивает и нажимает элементы управления, и эта роль за ним сохраняется`;
+      case "vi":
+        return `Space dùng để cuộn và nhấn các điều khiển, và giữ nguyên vai trò đó`;
+      case "zh-Hans":
+        return `空格键用于滚动和按下控件，这个用途保持不变`;
+      case "zh-Hant":
+        return `空白鍵用於捲動和按下控制項，這個用途不會改變`;
+      case "en-XA":
+        return `[Šþáçé šçŕöļļš áñð þŕéššéš çöñţŕöļš, áñð ķééþš ţĥáţ ĵöƀ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Space scrolls and presses controls, and keeps that job‬`;
+    }
+    return `Space scrolls and presses controls, and keeps that job`;
+  }
+  function settingsKeyboardOwnJobTab() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Tab ينتقل بين عناصر التحكم، ويحتفظ بهذه المهمة`;
+      case "de":
+        return `Tab wechselt zwischen Bedienelementen und behält diese Aufgabe`;
+      case "es":
+        return `Tab se mueve entre controles, y mantiene esa función`;
+      case "fr":
+        return `Tab passe d’un contrôle à l’autre, et garde ce rôle`;
+      case "ja":
+        return `Tab はコントロール間の移動に使われ、その役割は変えられません`;
+      case "ko":
+        return `Tab은 컨트롤 사이를 이동하며, 이 역할은 바꿀 수 없어요`;
+      case "pl":
+        return `Tab przechodzi między kontrolkami i zachowuje tę funkcję`;
+      case "pt-BR":
+        return `Tab move entre controles, e mantém essa função`;
+      case "ru":
+        return `Tab переходит между элементами управления, и эта роль за ней сохраняется`;
+      case "vi":
+        return `Tab di chuyển giữa các điều khiển, và giữ nguyên vai trò đó`;
+      case "zh-Hans":
+        return `Tab 用于在控件之间移动，这个用途保持不变`;
+      case "zh-Hant":
+        return `Tab 用於在控制項之間移動，這個用途不會改變`;
+      case "en-XA":
+        return `[Ţáƀ ɱöṽéš ƀéţŵééñ çöñţŕöļš, áñð ķééþš ţĥáţ ĵöƀ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tab moves between controls, and keeps that job‬`;
+    }
+    return `Tab moves between controls, and keeps that job`;
+  }
+  function settingsKeyboardPlaceMainMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الرسالة الرئيسية`;
+      case "de":
+        return `In der Hauptnachricht`;
+      case "es":
+        return `En el mensaje principal`;
+      case "fr":
+        return `Dans le message principal`;
+      case "ja":
+        return `メインのメッセージ欄`;
+      case "ko":
+        return `메인 메시지 칸`;
+      case "pl":
+        return `W głównej wiadomości`;
+      case "pt-BR":
+        return `Na mensagem principal`;
+      case "ru":
+        return `В главном сообщении`;
+      case "vi":
+        return `Trong tin nhắn chính`;
+      case "zh-Hans":
+        return `在主消息框中`;
+      case "zh-Hant":
+        return `在主要訊息中`;
+      case "en-XA":
+        return `[Îñ ţĥé ɱáîñ ɱéššáĝé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮In the main message‬`;
+    }
+    return `In the main message`;
+  }
+  function settingsKeyboardPlaceMessageField() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الرسالة الرئيسية والرد على بطاقة`;
+      case "de":
+        return `In der Hauptnachricht und der Antwort einer Karte`;
+      case "es":
+        return `En el mensaje principal y la respuesta de una tarjeta`;
+      case "fr":
+        return `Dans le message principal et la réponse d’une carte`;
+      case "ja":
+        return `メインのメッセージ欄とカードの返信`;
+      case "ko":
+        return `메인 메시지 칸과 카드 답장`;
+      case "pl":
+        return `W głównej wiadomości i w odpowiedzi na kartę`;
+      case "pt-BR":
+        return `Na mensagem principal e na resposta de um cartão`;
+      case "ru":
+        return `В главном сообщении и в ответе на карточку`;
+      case "vi":
+        return `Trong tin nhắn chính và phần trả lời của thẻ`;
+      case "zh-Hans":
+        return `在主消息框和卡片回复中`;
+      case "zh-Hant":
+        return `在主要訊息和卡片回覆中`;
+      case "en-XA":
+        return `[Îñ ţĥé ɱáîñ ɱéššáĝé áñð á çáŕð'š ŕéþļý ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮In the main message and a card's reply‬`;
+    }
+    return `In the main message and a card's reply`;
+  }
+  function settingsKeyboardPlacePanel(input2) {
+    const panel = input2.panel;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${panel} · في أي مكان في النافذة`;
+      case "de":
+        return `${panel} · überall im Fenster`;
+      case "es":
+        return `${panel} · en cualquier lugar de la ventana`;
+      case "fr":
+        return `${panel} · partout dans la fenêtre`;
+      case "ja":
+        return `${panel} · ウインドウのどこでも`;
+      case "ko":
+        return `${panel} · 창 어디서나`;
+      case "pl":
+        return `${panel} · wszędzie w oknie`;
+      case "pt-BR":
+        return `${panel} · em qualquer lugar da janela`;
+      case "ru":
+        return `${panel} · везде в окне`;
+      case "vi":
+        return `${panel} · mọi nơi trong cửa sổ`;
+      case "zh-Hans":
+        return `${panel} · 窗口内任何地方`;
+      case "zh-Hant":
+        return `${panel} · 視窗內任何地方`;
+      case "en-XA":
+        return `[${panel} · áñýŵĥéŕé îñ ţĥé ŵîñðöŵ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${panel}‮ · anywhere in the window‬`;
+    }
+    return `${panel} · anywhere in the window`;
+  }
+  function settingsKeyboardPlaceWindow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في أي مكان في النافذة`;
+      case "de":
+        return `Überall im Fenster`;
+      case "es":
+        return `En cualquier lugar de la ventana`;
+      case "fr":
+        return `Partout dans la fenêtre`;
+      case "ja":
+        return `ウインドウのどこでも`;
+      case "ko":
+        return `창 어디서나`;
+      case "pl":
+        return `Wszędzie w oknie`;
+      case "pt-BR":
+        return `Em qualquer lugar da janela`;
+      case "ru":
+        return `Везде в окне`;
+      case "vi":
+        return `Mọi nơi trong cửa sổ`;
+      case "zh-Hans":
+        return `窗口内任何地方`;
+      case "zh-Hant":
+        return `視窗內任何地方`;
+      case "en-XA":
+        return `[Åñýŵĥéŕé îñ ţĥé ŵîñðöŵ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Anywhere in the window‬`;
+    }
+    return `Anywhere in the window`;
   }
   function settingsKeyboardPrefix() {
     switch (currentLanguage()) {
@@ -177517,6 +179291,518 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Recording…`;
   }
+  function settingsKeyboardRefusalAccent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المفتاح يبدأ علامة تشكيل، لذا لا يمكن أن يكون اختصارًا`;
+      case "de":
+        return `Diese Taste beginnt einen Akzent und kann daher kein Tastenkürzel sein`;
+      case "es":
+        return `Esa tecla inicia un acento, así que no puede ser un atajo`;
+      case "fr":
+        return `Cette touche commence un accent, elle ne peut donc pas être un raccourci`;
+      case "ja":
+        return `このキーはアクセントの入力を始めるため、ショートカットにできません`;
+      case "ko":
+        return `이 키는 악센트 입력을 시작하므로 단축키가 될 수 없어요`;
+      case "pl":
+        return `Ten klawisz zaczyna akcent, więc nie może być skrótem`;
+      case "pt-BR":
+        return `Essa tecla inicia um acento, então não pode ser um atalho`;
+      case "ru":
+        return `Эта клавиша начинает ввод диакритического знака, поэтому её нельзя назначить сочетанием`;
+      case "vi":
+        return `Phím này bắt đầu một dấu thanh, nên không thể là phím tắt`;
+      case "zh-Hans":
+        return `这个键用于输入重音符号，因此不能作为快捷键`;
+      case "zh-Hant":
+        return `這個按鍵用於輸入重音符號，因此不能當作快速鍵`;
+      case "en-XA":
+        return `[Ţĥáţ ķéý šţáŕţš áñ áççéñţ, šö îţ çáñ'ţ ƀé á šĥöŕţçûţ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That key starts an accent, so it can't be a shortcut‬`;
+    }
+    return `That key starts an accent, so it can't be a shortcut`;
+  }
+  function settingsKeyboardRefusalAnywhereHolds(input2) {
+    const keys = input2.keys;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاختصار الذي يعمل في أي مكان يتضمن ${keys}؛ والمفتاح المنفرد يعمل في غير أثناء الكتابة فقط`;
+      case "de":
+        return `Ein Tastenkürzel, das überall wirkt, enthält ${keys}; eine einfache Taste wirkt nur außer beim Tippen`;
+      case "es":
+        return `Un atajo que funciona en cualquier lugar incluye ${keys}; una tecla sola funciona solo cuando no escribes`;
+      case "fr":
+        return `Un raccourci qui fonctionne partout contient ${keys} ; une touche seule ne fonctionne que hors saisie`;
+      case "ja":
+        return `どこでも使えるショートカットには ${keys} を含めます。修飾キーのないキーは入力中以外でのみ使えます`;
+      case "ko":
+        return `어디서나 작동하는 단축키에는 ${keys}이(가) 들어가요. 수정 키 없는 키는 입력 중이 아닐 때만 작동해요`;
+      case "pl":
+        return `Skrót działający wszędzie zawiera klawisz ${keys}; sam klawisz działa tylko poza pisaniem`;
+      case "pt-BR":
+        return `Um atalho que funciona em qualquer lugar inclui ${keys}; uma tecla sozinha só funciona quando você não está digitando`;
+      case "ru":
+        return `Сочетание, которое работает везде, включает клавишу ${keys}; простая клавиша работает только не во время набора`;
+      case "vi":
+        return `Phím tắt hoạt động ở mọi nơi phải có ${keys}; phím đơn chỉ hoạt động khi không gõ`;
+      case "zh-Hans":
+        return `在任何地方都能用的快捷键需包含 ${keys}；单独的键只能在不打字时使用`;
+      case "zh-Hant":
+        return `在任何地方都能用的快速鍵需包含 ${keys}；單獨的按鍵只能在沒在打字時使用`;
+      case "en-XA":
+        return `[Å šĥöŕţçûţ ţĥáţ ŵöŕķš áñýŵĥéŕé ĥöļðš ${keys}; á þļáîñ ķéý ŵöŕķš öñļý ŵĥéñ ñöţ ţýþîñĝ ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A shortcut that works anywhere holds ‬${keys}‮; a plain key works only when not typing‬`;
+    }
+    return `A shortcut that works anywhere holds ${keys}; a plain key works only when not typing`;
+  }
+  function settingsKeyboardRefusalCantKeep(input2) {
+    const command = input2.command;
+    const keys = input2.keys;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن لـ «${command}» الاحتفاظ بـ ${keys}`;
+      case "de":
+        return `„${command}“ kann ${keys} nicht behalten`;
+      case "es":
+        return `«${command}» no puede conservar ${keys}`;
+      case "fr":
+        return `« ${command} » ne peut pas garder ${keys}`;
+      case "ja":
+        return `「${command}」は ${keys} を保持できません`;
+      case "ko":
+        return `“${command}”은(는) ${keys}을(를) 유지할 수 없어요`;
+      case "pl":
+        return `Polecenie „${command}” nie może zachować skrótu ${keys}`;
+      case "pt-BR":
+        return `“${command}” não pode manter ${keys}`;
+      case "ru":
+        return `Команда «${command}» не может сохранить сочетание ${keys}`;
+      case "vi":
+        return `“${command}” không thể giữ ${keys}`;
+      case "zh-Hans":
+        return `“${command}”无法保留 ${keys}`;
+      case "zh-Hant":
+        return `「${command}」無法保留 ${keys}`;
+      case "en-XA":
+        return `[“${command}” çáñ'ţ ķééþ ${keys} ~~~~~]`;
+      case "ar-XB":
+        return `‮“‬${command}‮” can't keep ‬${keys}`;
+    }
+    return `“${command}” can't keep ${keys}`;
+  }
+  function settingsKeyboardRefusalClashes(input2) {
+    const command = input2.command;
+    const keys = input2.keys;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${command}: ${keys} يتعارض مع مفتاح آخر`;
+      case "de":
+        return `${command}: ${keys} kollidiert mit einer anderen Taste`;
+      case "es":
+        return `${command}: ${keys} choca con otra tecla`;
+      case "fr":
+        return `${command} : ${keys} entre en conflit avec un autre raccourci`;
+      case "ja":
+        return `${command}：${keys} はほかのキーと重なります`;
+      case "ko":
+        return `${command}: ${keys}이(가) 다른 키와 겹쳐요`;
+      case "pl":
+        return `${command}: skrót ${keys} koliduje z innym skrótem`;
+      case "pt-BR":
+        return `${command}: ${keys} conflita com outra tecla`;
+      case "ru":
+        return `${command}: сочетание ${keys} конфликтует с другой клавишей`;
+      case "vi":
+        return `${command}: ${keys} trùng với một phím khác`;
+      case "zh-Hans":
+        return `${command}：${keys} 与另一个按键冲突`;
+      case "zh-Hant":
+        return `${command}：${keys} 與另一個按鍵衝突`;
+      case "en-XA":
+        return `[${command}: ${keys} çļášĥéš ŵîţĥ áñöţĥéŕ ķéý ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${command}‮: ‬${keys}‮ clashes with another key‬`;
+    }
+    return `${command}: ${keys} clashes with another key`;
+  }
+  function settingsKeyboardRefusalCommand(input2) {
+    const command = input2.command;
+    const problem = input2.problem;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${command}: ${problem}`;
+      case "de":
+        return `${command}: ${problem}`;
+      case "es":
+        return `${command}: ${problem}`;
+      case "fr":
+        return `${command} : ${problem}`;
+      case "ja":
+        return `${command}：${problem}`;
+      case "ko":
+        return `${command}: ${problem}`;
+      case "pl":
+        return `${command}: ${problem}`;
+      case "pt-BR":
+        return `${command}: ${problem}`;
+      case "ru":
+        return `${command}: ${problem}`;
+      case "vi":
+        return `${command}: ${problem}`;
+      case "zh-Hans":
+        return `${command}：${problem}`;
+      case "zh-Hant":
+        return `${command}：${problem}`;
+      case "en-XA":
+        return `[${command}: ${problem} ~]`;
+      case "ar-XB":
+        return `${command}‮: ‬${problem}`;
+    }
+    return `${command}: ${problem}`;
+  }
+  function settingsKeyboardRefusalDesktop(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يخص سطح المكتب لديك`;
+      case "de":
+        return `${key} gehört zu deinem Desktop`;
+      case "es":
+        return `${key} pertenece a tu escritorio`;
+      case "fr":
+        return `${key} appartient à votre bureau`;
+      case "ja":
+        return `${key} はデスクトップが使うキーです`;
+      case "ko":
+        return `${key}은(는) 데스크톱이 쓰는 키예요`;
+      case "pl":
+        return `Skrót ${key} należy do twojego pulpitu`;
+      case "pt-BR":
+        return `${key} pertence à sua área de trabalho`;
+      case "ru":
+        return `Сочетание ${key} занято рабочим столом`;
+      case "vi":
+        return `${key} thuộc về màn hình nền của bạn`;
+      case "zh-Hans":
+        return `${key} 属于你的桌面`;
+      case "zh-Hant":
+        return `${key} 屬於你的桌面`;
+      case "en-XA":
+        return `[${key} ƀéļöñĝš ţö ýöûŕ ðéšķţöþ ~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ belongs to your desktop‬`;
+    }
+    return `${key} belongs to your desktop`;
+  }
+  function settingsKeyboardRefusalNotShortcut() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن أن يكون هذا المفتاح اختصارًا`;
+      case "de":
+        return `Diese Taste kann kein Tastenkürzel sein`;
+      case "es":
+        return `Esa tecla no puede ser un atajo`;
+      case "fr":
+        return `Cette touche ne peut pas être un raccourci`;
+      case "ja":
+        return `このキーはショートカットにできません`;
+      case "ko":
+        return `이 키는 단축키가 될 수 없어요`;
+      case "pl":
+        return `Ten klawisz nie może być skrótem`;
+      case "pt-BR":
+        return `Essa tecla não pode ser um atalho`;
+      case "ru":
+        return `Эту клавишу нельзя назначить сочетанием`;
+      case "vi":
+        return `Phím này không thể là phím tắt`;
+      case "zh-Hans":
+        return `这个键不能作为快捷键`;
+      case "zh-Hant":
+        return `這個按鍵不能當作快速鍵`;
+      case "en-XA":
+        return `[Ţĥáţ ķéý çáñ'ţ ƀé á šĥöŕţçûţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That key can't be a shortcut‬`;
+    }
+    return `That key can't be a shortcut`;
+  }
+  function settingsKeyboardRefusalNotTypingWindow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وحده أمر النافذة يمكن أن يعمل في غير أثناء الكتابة`;
+      case "de":
+        return `Nur ein Fensterbefehl kann außer beim Tippen wirken`;
+      case "es":
+        return `Solo un comando de la ventana puede funcionar cuando no escribes`;
+      case "fr":
+        return `Seule une commande de la fenêtre peut fonctionner hors saisie`;
+      case "ja":
+        return `入力中以外に使えるのはウインドウのコマンドだけです`;
+      case "ko":
+        return `입력 중이 아닐 때 작동할 수 있는 건 창 명령뿐이에요`;
+      case "pl":
+        return `Tylko polecenie okna może działać poza pisaniem`;
+      case "pt-BR":
+        return `Só um comando da janela pode funcionar quando você não está digitando`;
+      case "ru":
+        return `Не во время набора может работать только команда окна`;
+      case "vi":
+        return `Chỉ lệnh của cửa sổ mới có thể hoạt động khi không gõ`;
+      case "zh-Hans":
+        return `只有窗口命令可以在不打字时使用`;
+      case "zh-Hant":
+        return `只有視窗指令可以在沒在打字時使用`;
+      case "en-XA":
+        return `[Öñļý á ŵîñðöŵ çöɱɱáñð çáñ ŵöŕķ ŵĥéñ ñöţ ţýþîñĝ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only a window command can work when not typing‬`;
+    }
+    return `Only a window command can work when not typing`;
+  }
+  function settingsKeyboardRefusalPrefix(input2) {
+    const problem = input2.problem;
+    switch (currentLanguage()) {
+      case "ar":
+        return `البادئة: ${problem}`;
+      case "de":
+        return `Präfix: ${problem}`;
+      case "es":
+        return `Prefijo: ${problem}`;
+      case "fr":
+        return `Préfixe : ${problem}`;
+      case "ja":
+        return `プレフィックス：${problem}`;
+      case "ko":
+        return `접두 키: ${problem}`;
+      case "pl":
+        return `Prefiks: ${problem}`;
+      case "pt-BR":
+        return `Prefixo: ${problem}`;
+      case "ru":
+        return `Префикс: ${problem}`;
+      case "vi":
+        return `Phím tiền tố: ${problem}`;
+      case "zh-Hans":
+        return `前缀键：${problem}`;
+      case "zh-Hant":
+        return `前置鍵：${problem}`;
+      case "en-XA":
+        return `[Þŕéƒîẋ: ${problem} ~~~]`;
+      case "ar-XB":
+        return `‮Prefix: ‬${problem}`;
+    }
+    return `Prefix: ${problem}`;
+  }
+  function settingsKeyboardRefusalPrefixAnswers(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${key} يجيب عن بطاقة، ويحتفظ بهذه المهمة`;
+      case "de":
+        return `${key} beantwortet eine Karte und behält diese Aufgabe`;
+      case "es":
+        return `${key} responde una tarjeta, y mantiene esa función`;
+      case "fr":
+        return `${key} répond à une carte, et garde ce rôle`;
+      case "ja":
+        return `${key} はカードに回答するキーで、その役割は変えられません`;
+      case "ko":
+        return `${key}은(는) 카드에 답하는 키이며, 이 역할은 바꿀 수 없어요`;
+      case "pl":
+        return `Skrót ${key} odpowiada na kartę i zachowuje tę funkcję`;
+      case "pt-BR":
+        return `${key} responde a um cartão, e mantém essa função`;
+      case "ru":
+        return `Сочетание ${key} отвечает на карточку, и эта роль за ним сохраняется`;
+      case "vi":
+        return `${key} dùng để trả lời thẻ, và giữ nguyên vai trò đó`;
+      case "zh-Hans":
+        return `${key} 用于回答卡片，这个用途保持不变`;
+      case "zh-Hant":
+        return `${key} 用於回答卡片，這個用途不會改變`;
+      case "en-XA":
+        return `[${key} áñšŵéŕš á çáŕð, áñð ķééþš ţĥáţ ĵöƀ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ answers a card, and keeps that job‬`;
+    }
+    return `${key} answers a card, and keeps that job`;
+  }
+  function settingsKeyboardRefusalPrefixHolds(input2) {
+    const keys = input2.keys;
+    switch (currentLanguage()) {
+      case "ar":
+        return `البادئة تتضمن ${keys}، فلا تضغطها الكتابة أبدًا`;
+      case "de":
+        return `Ein Präfix enthält ${keys}, damit es beim Tippen nie gedrückt wird`;
+      case "es":
+        return `Un prefijo incluye ${keys}, para que escribir nunca lo presione`;
+      case "fr":
+        return `Un préfixe contient ${keys}, pour que la saisie ne l’active jamais`;
+      case "ja":
+        return `プレフィックスには ${keys} を含めます。こうすると入力中に押されることがありません`;
+      case "ko":
+        return `접두 키에는 ${keys}이(가) 들어가요. 그래야 입력할 때 눌리지 않아요`;
+      case "pl":
+        return `Prefiks zawiera klawisz ${keys}, więc pisanie nigdy go nie naciśnie`;
+      case "pt-BR":
+        return `Um prefixo inclui ${keys}, para que digitar nunca o pressione`;
+      case "ru":
+        return `Префикс включает клавишу ${keys}, поэтому при наборе текста он никогда не нажимается`;
+      case "vi":
+        return `Phím tiền tố phải có ${keys}, để khi gõ không bao giờ nhấn phải nó`;
+      case "zh-Hans":
+        return `前缀键需包含 ${keys}，这样打字时永远不会按到它`;
+      case "zh-Hant":
+        return `前置鍵需包含 ${keys}，這樣打字時永遠不會按到它`;
+      case "en-XA":
+        return `[Å þŕéƒîẋ ĥöļðš ${keys}, šö ţýþîñĝ ñéṽéŕ þŕéššéš îţ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A prefix holds ‬${keys}‮, so typing never presses it‬`;
+    }
+    return `A prefix holds ${keys}, so typing never presses it`;
+  }
+  function settingsKeyboardRefusalTaken(input2) {
+    const command = input2.command;
+    const holder = input2.holder;
+    const keys = input2.keys;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${keys} يشغّل «${holder}» الآن، لذا لا يمكن أن يكون لـ «${command}» أيضًا`;
+      case "de":
+        return `${keys} führt jetzt „${holder}“ aus, daher kann „${command}“ sie nicht auch haben`;
+      case "es":
+        return `${keys} ejecuta «${holder}» ahora, así que «${command}» no puede tenerla también`;
+      case "fr":
+        return `${keys} lance maintenant « ${holder} », donc « ${command} » ne peut pas l’avoir aussi`;
+      case "ja":
+        return `${keys} は今「${holder}」を実行するため、「${command}」には割り当てられません`;
+      case "ko":
+        return `${keys}은(는) 이제 “${holder}”을(를) 실행하므로, “${command}”에는 이 키를 줄 수 없어요`;
+      case "pl":
+        return `Skrót ${keys} uruchamia teraz polecenie „${holder}”, więc polecenie „${command}” nie może go też mieć`;
+      case "pt-BR":
+        return `${keys} executa “${holder}” agora, então “${command}” não pode tê-la também`;
+      case "ru":
+        return `Сочетание ${keys} теперь запускает команду «${holder}», поэтому у команды «${command}» его быть не может`;
+      case "vi":
+        return `${keys} giờ chạy “${holder}”, nên “${command}” không thể dùng chung phím này`;
+      case "zh-Hans":
+        return `${keys} 现在运行“${holder}”，所以“${command}”不能同时使用它`;
+      case "zh-Hant":
+        return `${keys} 現在執行「${holder}」，所以「${command}」不能同時使用它`;
+      case "en-XA":
+        return `[${keys} ŕûñš “${holder}” ñöŵ, šö “${command}” çáñ'ţ ĥáṽé îţ ţöö ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${keys}‮ runs “‬${holder}‮” now, so “‬${command}‮” can't have it too‬`;
+    }
+    return `${keys} runs “${holder}” now, so “${command}” can't have it too`;
+  }
+  function settingsKeyboardRefusalTwice(input2) {
+    const command = input2.command;
+    const keys = input2.keys;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يذكر «${command}» المفتاح ${keys} مرتين`;
+      case "de":
+        return `„${command}“ nennt ${keys} zweimal`;
+      case "es":
+        return `«${command}» incluye ${keys} dos veces`;
+      case "fr":
+        return `« ${command} » indique ${keys} deux fois`;
+      case "ja":
+        return `「${command}」に ${keys} が2回あります`;
+      case "ko":
+        return `“${command}”에 ${keys}이(가) 두 번 들어 있어요`;
+      case "pl":
+        return `Polecenie „${command}” ma skrót ${keys} dwa razy`;
+      case "pt-BR":
+        return `“${command}” lista ${keys} duas vezes`;
+      case "ru":
+        return `У команды «${command}» сочетание ${keys} указано дважды`;
+      case "vi":
+        return `“${command}” có ${keys} hai lần`;
+      case "zh-Hans":
+        return `“${command}”两次列出了 ${keys}`;
+      case "zh-Hant":
+        return `「${command}」兩次列出了 ${keys}`;
+      case "en-XA":
+        return `[${command} ļîšţš ${keys} ţŵîçé ~~~~~]`;
+      case "ar-XB":
+        return `${command}‮ lists ‬${keys}‮ twice‬`;
+    }
+    return `${command} lists ${keys} twice`;
+  }
+  function settingsKeyboardRefusalTwoKeysStart(input2) {
+    const keys = input2.keys;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاختصار ذو المفتاحين يبدأ بـ ${keys}، أو يعمل في غير أثناء الكتابة`;
+      case "de":
+        return `Ein Kürzel aus zwei Tasten beginnt mit ${keys} oder wirkt außer beim Tippen`;
+      case "es":
+        return `Un atajo de dos teclas empieza con ${keys}, o funciona cuando no escribes`;
+      case "fr":
+        return `Un raccourci à deux touches commence par ${keys}, ou fonctionne hors saisie`;
+      case "ja":
+        return `2つのキーの連続は ${keys} を含むキーで始まるか、入力中以外で使います`;
+      case "ko":
+        return `두 키를 이어 누르는 키는 ${keys}(으)로 시작하거나, 입력 중이 아닐 때 작동해요`;
+      case "pl":
+        return `Skrót z dwóch klawiszy zaczyna się od klawisza ${keys} albo działa poza pisaniem`;
+      case "pt-BR":
+        return `Um atalho de duas teclas começa com ${keys}, ou funciona quando você não está digitando`;
+      case "ru":
+        return `Последовательность из двух клавиш начинается с клавиши ${keys} или работает не во время набора`;
+      case "vi":
+        return `Tổ hợp hai phím bắt đầu bằng ${keys}, hoặc hoạt động khi không gõ`;
+      case "zh-Hans":
+        return `连续两个按键以 ${keys} 开头，或在不打字时使用`;
+      case "zh-Hant":
+        return `連續兩個按鍵以 ${keys} 開頭，或在沒在打字時使用`;
+      case "en-XA":
+        return `[Å ţŵö-ķéý šĥöŕţçûţ šţáŕţš ŵîţĥ ${keys}, öŕ ŵöŕķš ŵĥéñ ñöţ ţýþîñĝ ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A two-key shortcut starts with ‬${keys}‮, or works when not typing‬`;
+    }
+    return `A two-key shortcut starts with ${keys}, or works when not typing`;
+  }
+  function settingsKeyboardRefusalTwoKeysWindow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وحده الأمر الذي يعمل في أي مكان في النافذة يأخذ مفتاحين`;
+      case "de":
+        return `Nur ein Befehl, der überall im Fenster wirkt, nimmt zwei Tasten`;
+      case "es":
+        return `Solo un comando que funciona en cualquier lugar de la ventana admite dos teclas`;
+      case "fr":
+        return `Seule une commande qui fonctionne partout dans la fenêtre accepte deux touches`;
+      case "ja":
+        return `2つのキーの連続を使えるのは、ウインドウのどこでも使えるコマンドだけです`;
+      case "ko":
+        return `두 키를 이어 누르는 키는 창 어디서나 작동하는 명령만 가질 수 있어요`;
+      case "pl":
+        return `Tylko polecenie działające wszędzie w oknie może mieć skrót z dwóch klawiszy`;
+      case "pt-BR":
+        return `Só um comando que funciona em qualquer lugar da janela aceita duas teclas`;
+      case "ru":
+        return `Последовательность из двух клавиш доступна только команде, которая работает везде в окне`;
+      case "vi":
+        return `Chỉ lệnh hoạt động ở mọi nơi trong cửa sổ mới nhận tổ hợp hai phím`;
+      case "zh-Hans":
+        return `只有在窗口任何地方都能用的命令才能使用连续两个按键`;
+      case "zh-Hant":
+        return `只有在視窗任何地方都能用的指令才能使用連續兩個按鍵`;
+      case "en-XA":
+        return `[Öñļý á çöɱɱáñð ţĥáţ ŵöŕķš áñýŵĥéŕé îñ ţĥé ŵîñðöŵ ţáķéš ţŵö ķéýš ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only a command that works anywhere in the window takes two keys‬`;
+    }
+    return `Only a command that works anywhere in the window takes two keys`;
+  }
   function settingsKeyboardReminders() {
     switch (currentLanguage()) {
       case "ar":
@@ -178112,6 +180398,108 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your saved keys could not be read, so Infinitary's own keys are in use. Changing a key saves over them.‬`;
     }
     return `Your saved keys could not be read, so Infinitary's own keys are in use. Changing a key saves over them.`;
+  }
+  function settingsKeyboardWarningClose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضغطة واحدة على هذا المفتاح قد ترد على بطاقة أو تغلقها. وقد يحدث هذا أيضًا أثناء الكتابة داخل بطاقة إذا لم يتعرّف Infinitary على حقل النص فيها.`;
+      case "de":
+        return `Ein Druck auf diese Taste kann eine Karte beantworten oder schließen. Das kann auch beim Tippen in einer Karte passieren, wenn Infinitary ihr Textfeld nicht erkennt.`;
+      case "es":
+        return `Una sola pulsación de esta tecla puede responder o cerrar una tarjeta. También puede pasar mientras escribes dentro de una tarjeta si Infinitary no reconoce su campo de texto.`;
+      case "fr":
+        return `Une seule pression sur cette touche peut répondre à une carte ou la fermer. Cela peut aussi arriver pendant la saisie dans une carte si Infinitary ne reconnaît pas son champ de texte.`;
+      case "ja":
+        return `このキーを 1 回押すだけで、カードに回答したりカードを閉じたりすることがあります。Infinitary がカード内のテキスト欄を認識できない場合は、カード内で入力している最中にも起こることがあります。`;
+      case "ko":
+        return `이 키를 한 번만 눌러도 카드에 답하거나 카드를 닫을 수 있어요. Infinitary가 카드의 입력란을 알아보지 못하면 카드 안에서 입력하는 중에도 그럴 수 있어요.`;
+      case "pl":
+        return `Jedno naciśnięcie tego klawisza może odpowiedzieć na kartę lub ją zamknąć. Może się to zdarzyć także podczas pisania w karcie, jeśli Infinitary nie rozpozna jej pola tekstowego.`;
+      case "pt-BR":
+        return `Pressionar esta tecla uma vez pode responder ou fechar um cartão. Isso também pode acontecer enquanto você digita dentro de um cartão se o Infinitary não reconhecer o campo de texto dele.`;
+      case "ru":
+        return `Одно нажатие этой клавиши может ответить на карточку или закрыть её. Это может случиться и при наборе текста в карточке, если Infinitary не распознает её текстовое поле.`;
+      case "vi":
+        return `Chỉ một lần nhấn phím này có thể trả lời hoặc đóng một thẻ. Điều này cũng có thể xảy ra khi bạn đang gõ trong thẻ nếu Infinitary không nhận ra ô nhập văn bản của thẻ.`;
+      case "zh-Hans":
+        return `按一下这个键就可能回答或关闭卡片。如果 Infinitary 无法识别卡片里的文本框，在卡片中打字时也可能发生这种情况。`;
+      case "zh-Hant":
+        return `按一下這個鍵就可能回答或關閉卡片。如果 Infinitary 無法辨識卡片裡的文字欄位，在卡片中打字時也可能發生這種情況。`;
+      case "en-XA":
+        return `[Öñé þŕéšš öƒ ţĥîš ķéý çáñ áñšŵéŕ öŕ çļöšé á çáŕð. Ţĥîš çáñ áļšö ĥáþþéñ ŵĥîļé ţýþîñĝ îñšîðé á çáŕð îƒ Îñƒîñîţáŕý ðöéš ñöţ ŕéçöĝñîžé îţš ţéẋţ ƒîéļð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮One press of this key can answer or close a card. This can also happen while typing inside a card if Infinitary does not recognize its text field.‬`;
+    }
+    return `One press of this key can answer or close a card. This can also happen while typing inside a card if Infinitary does not recognize its text field.`;
+  }
+  function settingsKeyboardWarningOption(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لن يكتب ${key} في أي حقل نص بعد أن يصبح اختصارًا.`;
+      case "de":
+        return `${key} tippt in keinem Textfeld mehr, sobald die Taste ein Tastenkürzel ist.`;
+      case "es":
+        return `${key} dejará de escribir en cualquier campo de texto en cuanto sea un atajo.`;
+      case "fr":
+        return `${key} ne saisira plus rien dans les champs de texte une fois cette touche devenue un raccourci.`;
+      case "ja":
+        return `ショートカットにすると、${key} ではどのテキスト欄にも入力できなくなります。`;
+      case "ko":
+        return `단축키로 정하면 어떤 입력란에서도 ${key} 키로 입력할 수 없게 돼요.`;
+      case "pl":
+        return `Gdy ten klawisz stanie się skrótem, ${key} nie będzie już pisać w żadnym polu tekstowym.`;
+      case "pt-BR":
+        return `${key} não vai mais digitar em nenhum campo de texto quando for um atalho.`;
+      case "ru":
+        return `Как только ${key} станет сочетанием для команды, в текстовых полях оно больше ничего не напечатает.`;
+      case "vi":
+        return `Khi đã thành phím tắt, ${key} sẽ không còn gõ được vào ô nhập văn bản nào nữa.`;
+      case "zh-Hans":
+        return `设为快捷键后，${key} 将无法再在任何文本框中输入。`;
+      case "zh-Hant":
+        return `設為快速鍵後，${key} 將無法再在任何文字欄位中輸入。`;
+      case "en-XA":
+        return `[${key} ŵîļļ ñö ļöñĝéŕ ţýþé îñ áñý ţéẋţ ƒîéļð öñçé îţ îš á šĥöŕţçûţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ will no longer type in any text field once it is a shortcut.‬`;
+    }
+    return `${key} will no longer type in any text field once it is a shortcut.`;
+  }
+  function settingsKeyboardWarningOptionTypes(input2) {
+    const character = input2.character;
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يكتب ${key} «${character}»، ولن يقبله أي حقل نص من هذا المفتاح بعد أن يصبح اختصارًا.`;
+      case "de":
+        return `${key} tippt „${character}“, doch sobald die Taste ein Tastenkürzel ist, nimmt kein Textfeld dieses Zeichen mehr von ihr an.`;
+      case "es":
+        return `${key} escribe «${character}», y ningún campo de texto lo aceptará de esta tecla en cuanto sea un atajo.`;
+      case "fr":
+        return `${key} saisit « ${character} » ; une fois cette touche devenue un raccourci, aucun champ de texte ne l’acceptera plus.`;
+      case "ja":
+        return `${key} では「${character}」が入力されますが、ショートカットにすると、どのテキスト欄でもこのキーからは入力できなくなります。`;
+      case "ko":
+        return `${key} 키를 누르면 “${character}” 글자가 입력되지만, 단축키로 정하면 어떤 입력란에서도 이 키로 그 글자를 입력할 수 없게 돼요.`;
+      case "pl":
+        return `${key} wpisuje „${character}”, a gdy ten klawisz stanie się skrótem, żadne pole tekstowe nie przyjmie już z niego tego znaku.`;
+      case "pt-BR":
+        return `${key} digita “${character}”, que nenhum campo de texto vai aceitar desta tecla quando ela for um atalho.`;
+      case "ru":
+        return `${key} печатает «${character}»; как только это сочетание станет командой, ни одно текстовое поле больше не получит от него этот символ.`;
+      case "vi":
+        return `${key} gõ ra “${character}”, nhưng khi phím này đã thành phím tắt, sẽ không ô nhập văn bản nào nhận ký tự đó từ phím này nữa.`;
+      case "zh-Hans":
+        return `${key} 会输入“${character}”，设为快捷键后，任何文本框都无法再通过这个键输入它。`;
+      case "zh-Hant":
+        return `${key} 會輸入「${character}」，設為快速鍵後，任何文字欄位都無法再透過這個鍵輸入它。`;
+      case "en-XA":
+        return `[${key} ţýþéš “${character}”, ŵĥîçĥ ñö ţéẋţ ƒîéļð ŵîļļ ţáķé ƒŕöɱ ţĥîš ķéý öñçé îţ îš á šĥöŕţçûţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${key}‮ types “‬${character}‮”, which no text field will take from this key once it is a shortcut.‬`;
+    }
+    return `${key} types “${character}”, which no text field will take from this key once it is a shortcut.`;
   }
   function settingsKeyboardWhereLabel(input2) {
     const command = input2.command;
@@ -205642,6 +208030,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Signed-in sites`;
   }
+  function settingsSecretsSitesOnly(input2) {
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحتفظ ${place} بأسرار محمية، لذا تظهر هنا المواقع المسجَّل الدخول إليها فقط.`;
+      case "de":
+        return `${place} bewahrt keine geschützten Geheimnisse auf, daher stehen hier nur angemeldete Websites.`;
+      case "es":
+        return `${place} no guarda secretos protegidos, así que aquí solo aparecen los sitios con sesión iniciada.`;
+      case "fr":
+        return `${place} ne conserve aucun secret protégé, donc seuls les sites connectés apparaissent ici.`;
+      case "ja":
+        return `${place} は保護されたシークレットを保管していないため、ここにはサインイン済みのサイトだけが表示されます。`;
+      case "ko":
+        return `${place}에는 보호된 비밀 정보가 없어서 여기에는 로그인된 사이트만 표시됩니다.`;
+      case "pl":
+        return `${place}: brak chronionych sekretów, więc widać tu tylko strony z logowaniem.`;
+      case "pt-BR":
+        return `${place} não guarda segredos protegidos, então só os sites com login aparecem aqui.`;
+      case "ru":
+        return `${place} не хранит защищённые секреты, поэтому здесь показаны только сайты с выполненным входом.`;
+      case "vi":
+        return `${place} không giữ bí mật được bảo vệ nào, nên ở đây chỉ hiện các trang đã đăng nhập.`;
+      case "zh-Hans":
+        return `${place} 不保存受保护的机密，所以这里只显示已登录的网站。`;
+      case "zh-Hant":
+        return `${place} 不保存受保護的機密，所以這裡只顯示已登入的網站。`;
+      case "en-XA":
+        return `[${place} ķééþš ñö þŕöţéçţéð šéçŕéţš, šö öñļý šîĝñéð-îñ šîţéš šĥöŵ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${place}‮ keeps no protected secrets, so only signed-in sites show here.‬`;
+    }
+    return `${place} keeps no protected secrets, so only signed-in sites show here.`;
+  }
   function settingsSecretsStorageLocked() {
     switch (currentLanguage()) {
       case "ar":
@@ -226399,72 +228821,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `None yet. A site is added when you sign in to it in a task's browser and return control.`;
   }
-  function settingsWebsiteSignInsHeading() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تسجيلات الدخول إلى المواقع`;
-      case "de":
-        return `Website-Anmeldungen`;
-      case "es":
-        return `Inicios de sesión en sitios web`;
-      case "fr":
-        return `Connexions aux sites web`;
-      case "ja":
-        return `Web サイトのサインイン`;
-      case "ko":
-        return `웹사이트 로그인`;
-      case "pl":
-        return `Logowania na stronach`;
-      case "pt-BR":
-        return `Logins em sites`;
-      case "ru":
-        return `Входы на сайты`;
-      case "vi":
-        return `Đăng nhập trang web`;
-      case "zh-Hans":
-        return `网站登录`;
-      case "zh-Hant":
-        return `網站登入`;
-      case "en-XA":
-        return `[Ŵéƀšîţé šîĝñ-îñš ~~~~~~]`;
-      case "ar-XB":
-        return `‮Website sign-ins‬`;
-    }
-    return `Website sign-ins`;
-  }
-  function settingsWebsiteSignInsLead() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `المواقع التي سجّلت الدخول إليها في متصفح مهمة. يحتفظ كل حاسوب بمواقعه في ملف المتصفح الخاص به. لكل موقع، تستخدمه المهام اللاحقة دون أن تسألك، أو تسألك في كل مرة.`;
-      case "de":
-        return `Websites, bei denen du dich im Browser einer Aufgabe angemeldet hast. Jeder Computer behält seine eigenen in seinem eigenen Browserprofil. Für jede Website nutzen spätere Aufgaben sie ohne Nachfrage oder fragen dich jedes Mal.`;
-      case "es":
-        return `Sitios en los que iniciaste sesión en el navegador de una tarea. Cada computadora guarda los suyos en su propio perfil de navegador. Para cada sitio, las tareas posteriores lo usan sin preguntar o te preguntan cada vez.`;
-      case "fr":
-        return `Les sites auxquels vous vous êtes connecté dans le navigateur d’une tâche. Chaque ordinateur garde les siens dans son propre profil de navigateur. Pour chaque site, les tâches suivantes l’utilisent sans demander ou vous demandent à chaque fois.`;
-      case "ja":
-        return `タスクのブラウザでサインインしたサイトです。各コンピューターは自分のブラウザプロファイルにそれぞれ保持します。サイトごとに、以降のタスクが確認なしで使うか、毎回あなたに確認するかを選べます。`;
-      case "ko":
-        return `작업의 브라우저에서 로그인한 사이트예요. 컴퓨터마다 자체 브라우저 프로필에 따로 보관해요. 사이트마다 이후 작업이 묻지 않고 사용할지, 매번 물어볼지 정하세요.`;
-      case "pl":
-        return `Strony, na których zalogowano się w przeglądarce zadania. Każdy komputer przechowuje własne logowania we własnym profilu przeglądarki. Przy każdej stronie późniejsze zadania używają logowania bez pytania albo pytają cię za każdym razem.`;
-      case "pt-BR":
-        return `Sites em que você fez login no navegador de uma tarefa. Cada computador guarda os seus no próprio perfil de navegador. Para cada site, as próximas tarefas o usam sem perguntar ou perguntam a você toda vez.`;
-      case "ru":
-        return `Сайты, на которые вы вошли в браузере задачи. Каждый компьютер хранит свои входы в собственном профиле браузера. Для каждого сайта следующие задачи либо используют вход, не спрашивая, либо каждый раз спрашивают вас.`;
-      case "vi":
-        return `Các trang bạn đã đăng nhập trong trình duyệt của tác vụ. Mỗi máy tính lưu riêng trong hồ sơ trình duyệt của mình. Với từng trang, các tác vụ sau có thể dùng mà không hỏi hoặc hỏi bạn mỗi lần.`;
-      case "zh-Hans":
-        return `你在任务浏览器中登录过的网站。每台电脑都在自己的浏览器配置文件中保留各自的登录。可以为每个网站选择以后的任务直接使用，还是每次都先问你。`;
-      case "zh-Hant":
-        return `你在任務的瀏覽器中登入過的網站。每台電腦都在自己的瀏覽器設定檔中保留各自的登入。可以為每個網站選擇之後的任務直接使用，還是每次都先問你。`;
-      case "en-XA":
-        return `[Šîţéš ýöû šîĝñéð îñ ţö îñ á ţášķ'š ƀŕöŵšéŕ. Éáçĥ çöɱþûţéŕ ķééþš îţš öŵñ îñ îţš öŵñ ƀŕöŵšéŕ þŕöƒîļé. Ƒöŕ éáçĥ šîţé, ļáţéŕ ţášķš ûšé îţ ŵîţĥöûţ ášķîñĝ öŕ ášķ ýöû éáçĥ ţîɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Sites you signed in to in a task's browser. Each computer keeps its own in its own browser profile. For each site, later tasks use it without asking or ask you each time.‬`;
-    }
-    return `Sites you signed in to in a task's browser. Each computer keeps its own in its own browser profile. For each site, later tasks use it without asking or ask you each time.`;
-  }
   function settingsWebsiteSignInsOn(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -240904,6 +243260,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Waiting for a tag holding ‬${tasks}`;
     }
     return `Waiting for a tag holding ${tasks}`;
+  }
+  function taskQueueWaitTagApart(input2) {
+    const apart = input2.apart;
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن أن تبدأ من تلقاء نفسها: لا يتضمن وسم واحد عملًا دُمج في أكثر من مشروع (${apart}؛ والباقي في ${project})`;
+      case "de":
+        return `Kann nicht von selbst starten: Kein einzelnes Tag enthält Arbeit, die in mehr als einem Projekt zusammengeführt wurde (${apart}; der Rest in ${project})`;
+      case "es":
+        return `No puede iniciarse sola: ningún tag contiene por sí solo trabajo fusionado en más de un proyecto (${apart}; el resto en ${project})`;
+      case "fr":
+        return `Ne peut pas démarrer d’elle-même : aucun tag ne contient à lui seul un travail fusionné dans plus d’un projet (${apart} ; le reste dans ${project})`;
+      case "ja":
+        return `自動では開始できません。複数のプロジェクトにマージされた作業をすべて含むタグはありません（${apart}、残りは ${project}）`;
+      case "ko":
+        return `스스로 시작할 수 없어요. 여러 프로젝트에 병합된 작업을 모두 담는 태그는 없어요(${apart}, 나머지는 ${project})`;
+      case "pl":
+        return `Nie uruchomi się samo: żaden pojedynczy tag nie obejmuje pracy scalonej w więcej niż jednym projekcie (${apart}; reszta w ${project})`;
+      case "pt-BR":
+        return `Não pode iniciar sozinha: nenhuma tag contém sozinha trabalho mesclado em mais de um projeto (${apart}; o resto em ${project})`;
+      case "ru":
+        return `Не запустится сама: ни один тег не содержит работу, слитую в нескольких проектах (${apart}; остальное в ${project})`;
+      case "vi":
+        return `Không thể tự khởi chạy: không tag nào chứa được công việc đã gộp ở nhiều dự án (${apart}; phần còn lại ở ${project})`;
+      case "zh-Hans":
+        return `无法自行开始：没有一个标签能包含合并到多个项目中的工作（${apart}；其余在 ${project}）`;
+      case "zh-Hant":
+        return `無法自行開始：沒有一個標籤能包含合併到多個專案中的工作（${apart}；其餘在 ${project}）`;
+      case "en-XA":
+        return `[Çáññöţ šţáŕţ ƀý îţšéļƒ: ñö öñé ţáĝ ĥöļðš ŵöŕķ ɱéŕĝéð îñ ɱöŕé ţĥáñ öñé þŕöĵéçţ (${apart}; ţĥé ŕéšţ îñ ${project}) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot start by itself: no one tag holds work merged in more than one project (‬${apart}‮; the rest in ‬${project}‮)‬`;
+    }
+    return `Cannot start by itself: no one tag holds work merged in more than one project (${apart}; the rest in ${project})`;
+  }
+  function taskQueueWaitTagApartIn(input2) {
+    const project = input2.project;
+    const tasks = input2.tasks;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${tasks} في ${project}`;
+      case "de":
+        return `${tasks} in ${project}`;
+      case "es":
+        return `${tasks} en ${project}`;
+      case "fr":
+        return `${tasks} dans ${project}`;
+      case "ja":
+        return `${tasks} は ${project}`;
+      case "ko":
+        return `${tasks}은(는) ${project}`;
+      case "pl":
+        return `${tasks} w ${project}`;
+      case "pt-BR":
+        return `${tasks} em ${project}`;
+      case "ru":
+        return `${tasks} в ${project}`;
+      case "vi":
+        return `${tasks} ở ${project}`;
+      case "zh-Hans":
+        return `${tasks} 在 ${project}`;
+      case "zh-Hant":
+        return `${tasks} 在 ${project}`;
+      case "en-XA":
+        return `[${tasks} îñ ${project} ~~]`;
+      case "ar-XB":
+        return `${tasks}‮ in ‬${project}`;
+    }
+    return `${tasks} in ${project}`;
   }
   function taskRecordCrashHeldGuidance() {
     switch (currentLanguage()) {
@@ -256807,6 +259233,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRecordYouSaid,
     cardReplyHint,
     cardRequiredActionCrewBrowser,
+    cardRequiredActionMergedApart,
     cardRequiredActionNothingMerged,
     cardRequiredActionTagFound,
     cardRequiredActionTerminalClosed,
@@ -260561,15 +262988,66 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardCardOverlaySystemKept,
     settingsKeyboardCardOverlayTaken,
     settingsKeyboardChanged,
+    settingsKeyboardClashCantStart,
     settingsKeyboardClashMovesKeeps,
     settingsKeyboardClashMovesNoKey,
+    settingsKeyboardClashPlaceMainMessage,
+    settingsKeyboardClashPlaceMessageField,
+    settingsKeyboardClashPlaceWindow,
+    settingsKeyboardClashSame,
+    settingsKeyboardClashStarts,
     settingsKeyboardFree,
     settingsKeyboardHeading,
+    settingsKeyboardJobChangesInputSource,
+    settingsKeyboardJobCharacterBack,
+    settingsKeyboardJobCharacterForward,
+    settingsKeyboardJobClosesWindow,
+    settingsKeyboardJobCopies,
+    settingsKeyboardJobCuts,
+    settingsKeyboardJobDeletesBefore,
+    settingsKeyboardJobDeletesNext,
+    settingsKeyboardJobFullScreen,
+    settingsKeyboardJobHides,
+    settingsKeyboardJobHidesOthers,
+    settingsKeyboardJobLineDown,
+    settingsKeyboardJobLineEnd,
+    settingsKeyboardJobLineStart,
+    settingsKeyboardJobLocksScreen,
+    settingsKeyboardJobMinimizes,
+    settingsKeyboardJobMovesBetweenWindows,
+    settingsKeyboardJobOpensCharacterViewer,
+    settingsKeyboardJobOpensEmojiPicker,
+    settingsKeyboardJobOpensLine,
+    settingsKeyboardJobOpensSpotlight,
+    settingsKeyboardJobOpensTerminal,
+    settingsKeyboardJobPastes,
+    settingsKeyboardJobQuits,
+    settingsKeyboardJobRedoes,
+    settingsKeyboardJobScreenshot,
+    settingsKeyboardJobSelectsAll,
+    settingsKeyboardJobSwapsCharacters,
     settingsKeyboardJobSwitchesWorkspaces,
+    settingsKeyboardJobTextConsole,
+    settingsKeyboardJobTypesByCode,
+    settingsKeyboardJobUndoes,
+    settingsKeyboardKeysAnywhereCtrl,
+    settingsKeyboardKeysAnywhereMac,
+    settingsKeyboardKeysCommandMac,
     settingsKeyboardNoKey,
     settingsKeyboardNoMatch,
     settingsKeyboardNotTyping,
     settingsKeyboardOwn,
+    settingsKeyboardOwnJobArrows,
+    settingsKeyboardOwnJobDelete,
+    settingsKeyboardOwnJobEnter,
+    settingsKeyboardOwnJobEscape,
+    settingsKeyboardOwnJobScroll,
+    settingsKeyboardOwnJobSpace,
+    settingsKeyboardOwnJobTab,
+    settingsKeyboardPlaceMainMessage,
+    settingsKeyboardPlaceMessageField,
+    settingsKeyboardPlacePanel,
+    settingsKeyboardPlaceWindow,
     settingsKeyboardPrefix,
     settingsKeyboardPrefixAlone,
     settingsKeyboardPrefixCancel,
@@ -260594,6 +263072,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardRecorderKeysSecond,
     settingsKeyboardRecordingLabel,
     settingsKeyboardRecordingWait,
+    settingsKeyboardRefusalAccent,
+    settingsKeyboardRefusalAnywhereHolds,
+    settingsKeyboardRefusalCantKeep,
+    settingsKeyboardRefusalClashes,
+    settingsKeyboardRefusalCommand,
+    settingsKeyboardRefusalDesktop,
+    settingsKeyboardRefusalNotShortcut,
+    settingsKeyboardRefusalNotTypingWindow,
+    settingsKeyboardRefusalPrefix,
+    settingsKeyboardRefusalPrefixAnswers,
+    settingsKeyboardRefusalPrefixHolds,
+    settingsKeyboardRefusalTaken,
+    settingsKeyboardRefusalTwice,
+    settingsKeyboardRefusalTwoKeysStart,
+    settingsKeyboardRefusalTwoKeysWindow,
     settingsKeyboardReminders,
     settingsKeyboardRemindersDescription,
     settingsKeyboardRemove,
@@ -260612,6 +263105,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardTypingMarkEnabled,
     settingsKeyboardUnknownCommand,
     settingsKeyboardUnreadable,
+    settingsKeyboardWarningClose,
+    settingsKeyboardWarningOption,
+    settingsKeyboardWarningOptionTypes,
     settingsKeyboardWhereLabel,
     settingsLanguage,
     settingsLanguageDefault,
@@ -261388,6 +263884,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsRowOfferTitle,
     settingsSecretsSaving,
     settingsSecretsSignedInSites,
+    settingsSecretsSitesOnly,
     settingsSecretsStorageLocked,
     settingsSecretsStorageNoKeyring,
     settingsSecretsStorageNoStore,
@@ -261977,8 +264474,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsWebSearchUseResult,
     settingsWebsiteSignInsAutomaticFailed,
     settingsWebsiteSignInsEmpty,
-    settingsWebsiteSignInsHeading,
-    settingsWebsiteSignInsLead,
     settingsWebsiteSignInsOn,
     settingsWebsiteSignInsRemove,
     settingsWebsiteSignInsRemoveAll,
@@ -262394,6 +264889,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
     taskQueueWaitTag,
+    taskQueueWaitTagApart,
+    taskQueueWaitTagApartIn,
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
     taskRecordCrewRefusedNote,
@@ -263716,6 +266213,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRecordYouSaid": [],
     "cardReplyHint": [],
     "cardRequiredActionCrewBrowser": [],
+    "cardRequiredActionMergedApart": ["project", "rest", "task"],
     "cardRequiredActionNothingMerged": ["task"],
     "cardRequiredActionTagFound": ["tag"],
     "cardRequiredActionTerminalClosed": [],
@@ -267470,15 +269968,66 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardCardOverlaySystemKept": ["kept", "key", "system"],
     "settingsKeyboardCardOverlayTaken": ["key", "system"],
     "settingsKeyboardChanged": [],
+    "settingsKeyboardClashCantStart": ["command", "keys", "place"],
     "settingsKeyboardClashMovesKeeps": ["clash", "command"],
     "settingsKeyboardClashMovesNoKey": ["clash", "command"],
+    "settingsKeyboardClashPlaceMainMessage": [],
+    "settingsKeyboardClashPlaceMessageField": [],
+    "settingsKeyboardClashPlaceWindow": [],
+    "settingsKeyboardClashSame": ["command", "keys", "place"],
+    "settingsKeyboardClashStarts": ["command", "keys", "place"],
     "settingsKeyboardFree": [],
     "settingsKeyboardHeading": [],
-    "settingsKeyboardJobSwitchesWorkspaces": [],
+    "settingsKeyboardJobChangesInputSource": ["key"],
+    "settingsKeyboardJobCharacterBack": ["key"],
+    "settingsKeyboardJobCharacterForward": ["key"],
+    "settingsKeyboardJobClosesWindow": ["key"],
+    "settingsKeyboardJobCopies": ["key"],
+    "settingsKeyboardJobCuts": ["key"],
+    "settingsKeyboardJobDeletesBefore": ["key"],
+    "settingsKeyboardJobDeletesNext": ["key"],
+    "settingsKeyboardJobFullScreen": ["key"],
+    "settingsKeyboardJobHides": ["key"],
+    "settingsKeyboardJobHidesOthers": ["key"],
+    "settingsKeyboardJobLineDown": ["key"],
+    "settingsKeyboardJobLineEnd": ["key"],
+    "settingsKeyboardJobLineStart": ["key"],
+    "settingsKeyboardJobLocksScreen": ["key"],
+    "settingsKeyboardJobMinimizes": ["key"],
+    "settingsKeyboardJobMovesBetweenWindows": ["key"],
+    "settingsKeyboardJobOpensCharacterViewer": ["key"],
+    "settingsKeyboardJobOpensEmojiPicker": ["key"],
+    "settingsKeyboardJobOpensLine": ["key"],
+    "settingsKeyboardJobOpensSpotlight": ["key"],
+    "settingsKeyboardJobOpensTerminal": ["key"],
+    "settingsKeyboardJobPastes": ["key"],
+    "settingsKeyboardJobQuits": ["key"],
+    "settingsKeyboardJobRedoes": ["key"],
+    "settingsKeyboardJobScreenshot": ["key"],
+    "settingsKeyboardJobSelectsAll": ["key"],
+    "settingsKeyboardJobSwapsCharacters": ["key"],
+    "settingsKeyboardJobSwitchesWorkspaces": ["key"],
+    "settingsKeyboardJobTextConsole": ["key"],
+    "settingsKeyboardJobTypesByCode": ["key"],
+    "settingsKeyboardJobUndoes": ["key"],
+    "settingsKeyboardKeysAnywhereCtrl": [],
+    "settingsKeyboardKeysAnywhereMac": [],
+    "settingsKeyboardKeysCommandMac": [],
     "settingsKeyboardNoKey": [],
     "settingsKeyboardNoMatch": [],
     "settingsKeyboardNotTyping": [],
     "settingsKeyboardOwn": [],
+    "settingsKeyboardOwnJobArrows": [],
+    "settingsKeyboardOwnJobDelete": [],
+    "settingsKeyboardOwnJobEnter": [],
+    "settingsKeyboardOwnJobEscape": [],
+    "settingsKeyboardOwnJobScroll": [],
+    "settingsKeyboardOwnJobSpace": [],
+    "settingsKeyboardOwnJobTab": [],
+    "settingsKeyboardPlaceMainMessage": [],
+    "settingsKeyboardPlaceMessageField": [],
+    "settingsKeyboardPlacePanel": ["panel"],
+    "settingsKeyboardPlaceWindow": [],
     "settingsKeyboardPrefix": [],
     "settingsKeyboardPrefixAlone": ["key"],
     "settingsKeyboardPrefixCancel": [],
@@ -267503,6 +270052,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardRecorderKeysSecond": ["addKey"],
     "settingsKeyboardRecordingLabel": ["command"],
     "settingsKeyboardRecordingWait": [],
+    "settingsKeyboardRefusalAccent": [],
+    "settingsKeyboardRefusalAnywhereHolds": ["keys"],
+    "settingsKeyboardRefusalCantKeep": ["command", "keys"],
+    "settingsKeyboardRefusalClashes": ["command", "keys"],
+    "settingsKeyboardRefusalCommand": ["command", "problem"],
+    "settingsKeyboardRefusalDesktop": ["key"],
+    "settingsKeyboardRefusalNotShortcut": [],
+    "settingsKeyboardRefusalNotTypingWindow": [],
+    "settingsKeyboardRefusalPrefix": ["problem"],
+    "settingsKeyboardRefusalPrefixAnswers": ["key"],
+    "settingsKeyboardRefusalPrefixHolds": ["keys"],
+    "settingsKeyboardRefusalTaken": ["command", "holder", "keys"],
+    "settingsKeyboardRefusalTwice": ["command", "keys"],
+    "settingsKeyboardRefusalTwoKeysStart": ["keys"],
+    "settingsKeyboardRefusalTwoKeysWindow": [],
     "settingsKeyboardReminders": [],
     "settingsKeyboardRemindersDescription": [],
     "settingsKeyboardRemove": [],
@@ -267521,6 +270085,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardTypingMarkEnabled": [],
     "settingsKeyboardUnknownCommand": [],
     "settingsKeyboardUnreadable": [],
+    "settingsKeyboardWarningClose": [],
+    "settingsKeyboardWarningOption": ["key"],
+    "settingsKeyboardWarningOptionTypes": ["character", "key"],
     "settingsKeyboardWhereLabel": ["command", "key"],
     "settingsLanguage": [],
     "settingsLanguageDefault": ["language"],
@@ -268297,6 +270864,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsRowOfferTitle": ["secret"],
     "settingsSecretsSaving": [],
     "settingsSecretsSignedInSites": [],
+    "settingsSecretsSitesOnly": ["place"],
     "settingsSecretsStorageLocked": [],
     "settingsSecretsStorageNoKeyring": [],
     "settingsSecretsStorageNoStore": [],
@@ -268886,8 +271454,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsWebSearchUseResult": [],
     "settingsWebsiteSignInsAutomaticFailed": ["place"],
     "settingsWebsiteSignInsEmpty": [],
-    "settingsWebsiteSignInsHeading": [],
-    "settingsWebsiteSignInsLead": [],
     "settingsWebsiteSignInsOn": ["computer"],
     "settingsWebsiteSignInsRemove": [],
     "settingsWebsiteSignInsRemoveAll": [],
@@ -269303,6 +271869,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitSince": ["since", "wait"],
     "taskQueueWaitSinceUnrecorded": ["wait"],
     "taskQueueWaitTag": ["tasks"],
+    "taskQueueWaitTagApart": ["apart", "project"],
+    "taskQueueWaitTagApartIn": ["project", "tasks"],
     "taskRecordCrashHeldGuidance": [],
     "taskRecordCrashHeldNote": [],
     "taskRecordCrewRefusedNote": ["provider"],
@@ -271028,7 +273596,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       get searchWords() {
         return searchWords(commandSettingsSecretsWords());
       },
-      section: "secrets"
+      section: "secretsTab"
     },
     // INF-4718's plan, piece 2: starts the ask to move secrets from another tool
     // in the message box, for the captain to name the tool; no default key.
@@ -274434,6 +277002,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "list-style-type"
   ];
   const FRAME_DRAFT_MAX = 500;
+  const FRAME_COPY_TEXT_MAX = 1048576;
+  const FRAME_COPY_WORD_ATTRIBUTE = "data-inf-copy-word";
+  const FRAME_COPIED_WORD_ATTRIBUTE = "data-inf-copied-word";
   const PICTURE_STRIP_SHOWN = 6;
   const AS_BUILT_WORDS = "As built";
   const DEFAULT_WORDS = "Default";
@@ -274633,6 +277204,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       type: literal("draft"),
       document: string(),
       text: string().min(1).max(FRAME_DRAFT_MAX).regex(/^[^\r\n]*$/)
+    }),
+    /**
+     * A press on Copy on a `data-inf-copy` block whose copy the frame's own
+     * browser refused: the block's shown text, for the host's own clipboard.
+     */
+    object({
+      fm: fmMarker,
+      type: literal("copy"),
+      document: string(),
+      text: string().max(FRAME_COPY_TEXT_MAX)
     }),
     object({
       fm: fmMarker,
@@ -274891,6 +277472,65 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var annotationStyle = document.createElement('style');
   annotationStyle.textContent = 'body:has([data-inf-target]){padding-block:var(--space-1)}[data-inf-point-lit]{background:var(--accent-dim)!important;border-radius:var(--radius-xs);box-shadow:0 0 0 3px var(--accent-dim),0 0 0 4px var(--line-2)}[data-inf-point-queued]:not(tr),tr[data-inf-point-queued]>:first-child{position:relative}[data-inf-point-queued]:not(tr)::before,tr[data-inf-point-queued]>:first-child::before{content:"";position:absolute;inset-inline-start:calc(-1 * var(--space-1));top:2px;bottom:2px;width:2px;border-radius:2px;background:var(--accent);pointer-events:none}img[data-inf-point-queued]{box-shadow:-4px 0 0 -2px var(--accent)}img[data-inf-point-queued]:dir(rtl){box-shadow:4px 0 0 -2px var(--accent)}::highlight(inf-point),::highlight(inf-point-reveal){background:var(--accent-dim);text-decoration:underline;text-decoration-color:var(--accent)}::highlight(inf-point-queued){text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}';
   document.head.appendChild(annotationStyle);
+`;
+  const FRAME_COPIED_MS = 1500;
+  const FRAME_COPY_SCRIPT = `  var copying = { text: null, wrote: false };
+  var COPY_BLOCK = "[data-inf-copy]:not(button):not(input):not(select):not(textarea):not(option)";
+  listen.call(window, "copy", function (event) {
+    if (copying.text === null) return;
+    event.clipboardData.setData("text/plain", copying.text);
+    copying.wrote = true;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  function copyShow(button, copied) {
+    var word = document.documentElement.getAttribute(copied ? ${JSON.stringify(FRAME_COPIED_WORD_ATTRIBUTE)} : ${JSON.stringify(FRAME_COPY_WORD_ATTRIBUTE)}) || "";
+    button.setAttribute("data-inf-word", word);
+    button.setAttribute("aria-label", word);
+    if (copied) button.setAttribute("data-inf-copied", "");
+    else button.removeAttribute("data-inf-copied");
+  }
+  function copyPress(event) {
+    if (!event.isTrusted && event !== press.clicking) return;
+    var button = event.currentTarget;
+    var block = button.parentElement;
+    if (!block || !block.matches(COPY_BLOCK)) return;
+    var text = block.innerText;
+    copying.text = text;
+    copying.wrote = false;
+    var done = false;
+    try { done = document.execCommand("copy") && copying.wrote; } catch (e) { done = false; }
+    copying.text = null;
+    if (!done) {
+      if (text.length > ${FRAME_COPY_TEXT_MAX}) return;
+      post({ type: "copy", text: text });
+    }
+    copyShow(button, true);
+    clearTimeout(button.infCopied);
+    button.infCopied = setTimeout(function () { copyShow(button, false); }, ${FRAME_COPIED_MS});
+  }
+  function decorateCopies() {
+    var blocks = document.querySelectorAll(COPY_BLOCK);
+    for (var i = 0; i < blocks.length; i++) {
+      var block = blocks[i];
+      var first = block.firstElementChild;
+      if (first && first.hasAttribute("data-inf-copy-button")) continue;
+      var button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("data-inf-copy-button", "");
+      copyShow(button, false);
+      listen.call(button, "click", copyPress);
+      block.insertBefore(button, block.firstChild);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", decorateCopies, { once: true });
+  else decorateCopies();
+  new MutationObserver(function (records) {
+    for (var i = 0; i < records.length; i++) {
+      var record = records[i];
+      if (record.type === "attributes" || record.addedNodes.length) { decorateCopies(); return; }
+    }
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-inf-copy"] });
 `;
   const FRAME_EXPAND_SCRIPT = `  var expandable = function () { return Array.prototype.slice.call(document.querySelectorAll("[data-inf-expand]")); };
   // inf.expand: false when the host opens none or the state is too large.
@@ -275931,11 +278571,12 @@ ${FRAME_TAG_SCRIPT}
     var field = row && form.fields.get(row);
     if (field && !field.hidden) field.focus();
   }
-  // A locked card answers nothing more, but its demo still plays and its
-  // starters still start the captain's message: a Play button is a viewer
-  // and a starter sends nothing, so neither is an answer.
+  // A locked card answers nothing more, but its demo still plays, its
+  // starters still start the captain's message and its Copy still copies: a
+  // Play button is a viewer, a starter and a copy send nothing, so none is an
+  // answer.
   function lockForm() {
-    document.querySelectorAll("input, select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]), fieldset").forEach(function (control) {
+    document.querySelectorAll("input, select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]):not([data-inf-copy-button]), fieldset").forEach(function (control) {
       if (!control.disabled) control.disabled = true;
     });
   }
@@ -276932,7 +279573,7 @@ ${FRAME_TAG_SCRIPT}
     return x >= left && x <= left + width && y >= top && y <= top + height ? STRIP_SHOWN : -1;
   }`;
   const WEBKIT_HIGHLIGHT_DELAY_MS = 120;
-  const FRAME_PRESS_SCRIPT = `  var press = { held: null, released: null, acted: false };
+  const FRAME_PRESS_SCRIPT = `  var press = { held: null, released: null, acted: false, clicking: null };
   var PRESS_OWN = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]), textarea, select, option, [contenteditable]:not([contenteditable=false]), video, audio, canvas, [draggable=true]";
   var PRESS_CONTROL = "a[href], button, label, summary, input, [role=button], [data-inf-action], [data-inf-draft], [data-inf-log], [data-inf-demo-play], img, svg";
   function takesOwnTouches(element) {
@@ -276950,10 +279591,12 @@ ${FRAME_TAG_SCRIPT}
     var activation = navigator.userActivation;
     if (activation && !activation.isActive && held.target.closest("[data-inf-picture]")) return;
     press.acted = true;
-    held.target.dispatchEvent(new MouseEvent("click", {
+    var click = new MouseEvent("click", {
       bubbles: true, cancelable: true, composed: true, view: window, detail: 1,
       screenX: at.screenX, screenY: at.screenY, clientX: at.clientX, clientY: at.clientY
-    }));
+    });
+    press.clicking = click;
+    try { held.target.dispatchEvent(click); } finally { press.clicking = null; }
   }
   window.addEventListener("pointerdown", function (event) {
     press.acted = false;
@@ -278408,7 +281051,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
   ).join(" ")}
 ${FRAME_PICTURE_SCRIPT}
 ${FRAME_PRESS_SCRIPT}
-  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
+${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
   function selectionEnds(selection) {
     return [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
   }
@@ -278662,7 +281305,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-3izK+1mS6RwoJILah23pSzmPb+GGygtACMANSfAz3BE=";
+  const FRAME_BRIDGE_SHA256 = "sha256-wrWk1RaCRv9y9hnvSYxr47Rcb+PQZ9uMGNnsId6ApDI=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -278944,7 +281587,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   const FRAME_LOCALE_ATTRIBUTE = "data-locale";
   function languageAttributes(language2 = currentLanguage()) {
     const locale = regionalLocale(language2);
-    return `lang="${escapeAttribute(language2)}" dir="${textDirection(language2)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""}`;
+    const [copy, copied] = inLanguage(language2, () => [cardNoteCopy(), cardNoteCopied()]);
+    return `lang="${escapeAttribute(language2)}" dir="${textDirection(language2)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""} ${FRAME_COPY_WORD_ATTRIBUTE}="${escapeAttribute(copy)}" ${FRAME_COPIED_WORD_ATTRIBUTE}="${escapeAttribute(copied)}"`;
   }
   const PANEL_ROOT_ID = "inf-panel-root";
   const PANEL_CONFIG_ID = "inf-panel-config";
@@ -285779,6 +288423,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     basis: _enum(["checked", "stated", "unread"]),
     text: string().min(1)
   });
+  const WRITE_SLOT = "{write}";
   const HOLDS = {
     "asks-first": {
       level: "soft",
@@ -285862,7 +288507,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       level: "soft",
       restsOn: "consent",
       name: "the kept write",
-      way: "the captain clicks the button that sends it, or github_write names as its allowance a yes that still stands and covers it: a direction the task's crew is served, heard from the captain, by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override"
+      way: `the captain clicks the button that sends it, or ${WRITE_SLOT} names as its allowance a yes that still stands and covers it: a direction the task's crew is served, heard from the captain, by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override`
     },
     // i18n-exempt: the merge refusal is served to agents in English
     "draft-review-only": {

@@ -202,6 +202,13 @@ export type ForgePull = {
   state: "open" | "closed";
   merged: boolean;
   mergedSha?: string;
+  /**
+   * Where the branch it went into stood before a merge that moved it straight
+   * to `mergedSha`, as `MergeAnswer.from` names it for a merge the app sends:
+   * the merge brought in every commit `git rev-list mergedFrom..mergedSha`
+   * names. Only with `mergedSha`, and only where the host's reading names it.
+   */
+  mergedFrom?: string;
   /** The host's last change time, including review activity, never a local guess. */
   updatedAt?: string;
   headSha: string;
@@ -279,10 +286,10 @@ export type MergeAnswer = {
   sha?: string;
   /**
    * Where the branch work goes into stood before a merge that moved it
-   * straight to `sha`, as a plain Git host's push and GitHub's rebase merge
-   * do: the merge brought in every commit `git rev-list from..sha` names,
-   * which for a fast-forward or a rebase of several commits is more than
-   * `sha` alone.
+   * straight to `sha`, as a plain Git host's push, GitHub's rebase merge and
+   * GitLab's fast-forward merge do: the merge brought in every commit
+   * `git rev-list from..sha` names, which for a fast-forward or a rebase of
+   * several commits is more than `sha` alone.
    */
   from?: string;
   queued?: true;

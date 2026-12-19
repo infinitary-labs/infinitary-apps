@@ -16,6 +16,7 @@ import {
   type TaskStop,
 } from "@shared/leftoverPrograms";
 import { hostEnv } from "../hostEnv";
+import type { AppPaths } from "../paths";
 import { windowsBash } from "../pi/windowsBash";
 import { type DiskPauses, diskPausesAt } from "../placed/diskPauses";
 import {
@@ -646,7 +647,7 @@ export class LeftoverPrograms {
 
 /** The app's own leftover programs, logging to its console. */
 export function leftoverProgramsAt(
-  crewmatesDir: string,
+  { crewmatesDir }: Pick<AppPaths, "crewmatesDir">,
   keptJobs: KeptJobs,
   tasks: LeftoverProgramsOptions["tasks"],
   shellGroups: Pick<ShellGroups, "of" | "take">,

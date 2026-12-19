@@ -300,12 +300,7 @@ export function guardFrameFocus(): () => void {
   };
 }
 
-/**
- * Runs `then` if the frame holds the window's focus now or within
- * GESTURE_FOCUS_FRAMES animation frames; otherwise the gesture is not the
- * captain's and runs nothing, or `otherwise` when the caller does something
- * else with a gesture that is not his (a panel's card put up behind).
- */
+/** Waits for the page to name the frame, or for the focus handoff to settle. */
 function whenFrameHoldsFocus(
   frame: () => HTMLIFrameElement | null,
   then: () => void,

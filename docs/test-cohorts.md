@@ -217,6 +217,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/wording-change-command.test.ts` | real git and node: the wording script run on a throwaway project, from a base commit and from an uncommitted edit | 5 s default |
 | `src/core/workspace/changeLines.test.ts` | real git: a change rebuilt on a batch, at the run's own priority | 5 s default |
 | `src/core/workspace/workspaceService.test.ts` | real git, at the run's own priority | 15 s |
+| `src/core/workspace/taskBranchStartRetry.test.ts` | real git: a held config lock met by a mark write and a failed start that keeps its branch name, at the run's own priority | 5 s default (Mac whole file 1.3 s) |
 | `src/core/workspace/movingTaskBranch.test.ts` | real git: every state of a moving task's branch where it arrives, 50 cases in one repository, at the run's own priority | 55 s for the bounded check (Mac fastest 10.5 s) |
 | `src/core/workspace/managedCheckoutRefresh.test.ts` | real git: a project's folder brought up to date from a bare origin after a merge and at app start, and a fetch that a lock, a missing origin or a slow one stops, at the run's own priority | 15 s |
 | `src/core/workspace/savedWorkRefs.bounded.test.ts` | real git in scratch projects: every state of one saved-work ref and every pair of the main ones, four lanes at once, and a cleanup stopped before each of its steps by a stand-in for git's own programs, at the run's own priority | 30 s (Mac pairs fastest of five 2.6 s, the cleanup's steps 2.3 s) |

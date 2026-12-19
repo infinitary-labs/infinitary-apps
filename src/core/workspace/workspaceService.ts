@@ -60,6 +60,7 @@ import {
   takeLeftoverBranch,
   taskBranches,
   taskOfBranch,
+  unmarkTaskBranch,
 } from "./taskBranches";
 import {
   assertCheckoutRoot,
@@ -716,7 +717,10 @@ export class WorkspaceService {
    * to the new branch, its dependency tree intact - and a new one is added
    * otherwise. Idempotent: a retry reuses an existing matching worktree, or
    * checks out an existing branch without `-b`, so a leftover from a failed
-   * or overlapping start never fails with "branch already exists". `startAt`
+   * or overlapping start never fails with "branch already exists". The
+   * branch's mark goes down before `worktree add`, so a start that fails
+   * anywhere keeps the name it chose and the retry resolves the same branch
+   * instead of computing a longer one. `startAt`
    * can name a seeded dispatch base (`SEEDED_REF`) for projectless work,
    * or an exact review commit. An existing review copy moves only from its
    * previous assigned base, never over other commits or edits, in the folder
@@ -774,7 +778,15 @@ export class WorkspaceService {
     const existingHead = existing ? await this.branchHead(repo, branch) : null;
     if (at && existing && existingHead !== at.headSha)
       throw new Error("The task's branch holds another commit; nothing was replaced.");
+    // The mark goes down before `worktree add`, not after it: a start that
+    // fails anywhere between them keeps the name, so the retry resolves the
+    // same branch through `markedTaskBranch` instead of computing one
+    // character longer. A mark whose branch does not exist yet is invisible
+    // to `taskBranches`, so this reserves nothing against other tasks; its
+    // value is the same-task retry.
+    if (!existing) await markTaskBranch(repo, branch, taskId);
     if (remote) await inheritWorktreeRemotes(repo, repo, remote, branch);
+    let created = false;
     try {
       const base: DispatchBase = at
         ? { sha: at.headSha, ref: at.headSha, fetch: "none" }
@@ -800,6 +812,10 @@ export class WorkspaceService {
         }
       }
       if (source === "new") await git(repo, ["worktree", "add", ...add]);
+      created = true;
+      // The mark is already down for a branch made here; this re-assert is
+      // idempotent and is the only mark for the existing-branch path, which
+      // skips the pre-add one.
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);
       await markTaskBranch(repo, branch, taskId);
       return {
@@ -810,6 +826,11 @@ export class WorkspaceService {
         acquired: { source, base, ms: Date.now() - started },
       };
     } catch (error) {
+      // Unmark best-effort only when this attempt never created the branch;
+      // keep the mark when it exists, so the retry reuses it instead of
+      // computing another name against the leftover worktree.
+      const made = created || (await branchExists(repo, branch));
+      if (!made) await unmarkTaskBranch(repo, branch).catch(() => {});
       if (remote && !existing) await releaseTaskRemote(repo, branch);
       throw error;
     }

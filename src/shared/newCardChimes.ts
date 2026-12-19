@@ -5,7 +5,7 @@
 /** The chimes, in the order Settings lists them; the first is the default. */
 export const NEW_CARD_CHIMES = ["glass", "bell", "marimba", "drop", "dingdong"] as const;
 export type NewCardChime = (typeof NEW_CARD_CHIMES)[number];
-/** The chime that plays until someone picks another, the captain's choice on issue #396. */
+/** The chime that plays until someone picks another: Glass fifth, the list's default. */
 export const DEFAULT_NEW_CARD_CHIME: NewCardChime = "glass";
 
 /** A saved chime this build plays: one a newer build saved, or none, plays the default. */

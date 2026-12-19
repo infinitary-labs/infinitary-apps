@@ -13,7 +13,7 @@ source:
   "#language":
     "37425fed18206a47"
   "#sound":
-    "de7dee8b0b05a6ac"
+    "02a0b4b9ba388186"
   "#runbooks":
     "c087bb55ce4698c1"
 title: Einstellungen
@@ -168,7 +168,7 @@ Auch die Befehlssuche hat **Ambient-Musik abspielen oder stoppen** und **Ambient
 
 **Ton für neue Karten** spielt bei jeder neuen Karte einen kurzen Klang, solange das Fenster der App geöffnet ist, auch wenn es minimiert ist oder hinter anderen Fenstern liegt.
 Er ist aus, bis du ihn einschaltest.
-Karten, die zusammen ankommen, spielen einen Klang, und er bleibt still, während du diktierst oder während der Ton oder die Aufnahme einer Karte läuft.
+Karten, die zusammen ankommen, spielen einen Klang, und er bleibt still, während du diktierst, während eines Gesprächs mit dem first mate oder während der Ton oder die Aufnahme einer Karte läuft.
 **Klang** wählt den Ton aus **Glasquinte**, dem Standard, **Kleine Glocke**, **Marimba**, **Sanfter Tropfen** und **Ding-Dong** und spielt ihn einmal, sobald du ihn wählst.
 
 ## Leitfäden {#runbooks}

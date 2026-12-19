@@ -13,7 +13,7 @@ source:
   "#language":
     "37425fed18206a47"
   "#sound":
-    "de7dee8b0b05a6ac"
+    "02a0b4b9ba388186"
   "#runbooks":
     "c087bb55ce4698c1"
 title: Configuración
@@ -168,7 +168,7 @@ La búsqueda de comandos también tiene **Reproducir o detener la música ambien
 
 **Sonido para tarjetas nuevas** hace sonar una campanilla corta cada vez que llega una tarjeta nueva mientras la ventana de la app está abierta, aunque esté minimizada o detrás de otras ventanas.
 Está apagado hasta que lo enciendas.
-Las tarjetas que llegan juntas suenan una sola vez, y se queda en silencio mientras dictas o mientras suena el audio o la grabación de una tarjeta.
+Las tarjetas que llegan juntas suenan una sola vez, y se queda en silencio mientras dictas, durante una llamada con el first mate o mientras suena el audio o la grabación de una tarjeta.
 **Campanilla** elige el sonido entre **Quinta de cristal**, la predeterminada, **Campana pequeña**, **Marimba**, **Gota suave** y **Din-don**, y lo hace sonar una vez al elegirlo.
 
 ## Manuales {#runbooks}

@@ -12,7 +12,7 @@ import { focusOn, pressKey } from "./windowKeys";
 
 /**
  * Sound for new cards (issue #396: "a short sound on every new card", off
- * until turned on; the captain's picks: Glass fifth by default and the other
+ * until turned on; Glass fifth by default and the other
  * chimes in a list). In the real app, by keys, the switch turns on and a
  * chime is picked (from the list itself on the Mac), which plays once; an
  * answer card the first mate raises plays it, and so does a card listed

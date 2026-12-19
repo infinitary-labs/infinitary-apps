@@ -1,6 +1,6 @@
 # The new-card sound action
 
-Issue #396 asks for a short sound each time a new card arrives, with a setting to turn it on and off; its approved plan adds a chime picker with Glass fifth as the default and lets the first mate change both when asked.
+Issue #396 asks for a short sound each time a new card arrives, with a setting to turn it on and off; this revision adds a chime picker with Glass fifth as the default and lets the first mate change both when asked.
 
 What the first mate is now told:
 

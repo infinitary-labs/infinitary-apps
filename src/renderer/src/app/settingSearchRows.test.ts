@@ -60,7 +60,7 @@ it("requires every typed word across the title and the section", () => {
   expect(items("general theme")).toEqual([]);
 });
 
-// Issue #396's plan: the new-card chime's switch and list are found by what
+// Issue #396: the new-card chime's switch and list are found by what
 // a person would type for an alert, as well as by their titles.
 it("finds the new-card chime's rows by their titles and by alert words", () => {
   expect(items("sound for new cards")).toEqual(["new-card-sound"]);

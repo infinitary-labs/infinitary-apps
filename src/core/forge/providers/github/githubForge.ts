@@ -470,8 +470,8 @@ export class GitHubForge implements Forge {
     });
   }
 
-  checks(change: ForgeChange, movedPast?: string) {
-    return this.checkReads(change).read(change, movedPast);
+  checks(change: ForgeChange, movedPast?: string, readPull?: () => Promise<ForgePull>) {
+    return this.checkReads(change).read(change, movedPast, readPull);
   }
 
   async runsRunning(): Promise<{ id: number; head: string }[]> {

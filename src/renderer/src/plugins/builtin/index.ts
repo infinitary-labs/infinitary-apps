@@ -42,7 +42,7 @@ import {
   gatedPluginId,
   UNGATED_FOLDERS,
 } from "./manifest";
-import observeScript from "./observe/observe.frame.js?raw";
+import observeScript from "./observe/observe.frame.js?frame-script";
 import observeHtml from "./observe/observe.html?raw";
 import recordHtml from "./record/record.html?raw";
 import { recordScript } from "./record/recordScript";
@@ -99,9 +99,11 @@ const RECORD_KNOWLEDGE_SLOT = "__KNOWLEDGE__";
 /** And the record's words in the window's language (docs/i18n.md, "The task record's frame"). */
 const RECORD_WORDS_SLOT = "__RECORD_WORDS__";
 
+const ATTRIBUTE_SPECIALS = /[&<>"']/g;
+
 function attributeEscaped(text: string): string {
   return text.replace(
-    /[&<>"']/g,
+    ATTRIBUTE_SPECIALS,
     (char) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char,
   );
@@ -238,6 +240,11 @@ function registerGate(host: PluginHost, gate: AppPanelGate): () => void {
   );
 }
 
+type GateHolderOptions = {
+  /** The gate's panels as a console line names them. */
+  title: string;
+};
+
 /**
  * Holds one gate's panels registered while it is open: registers them when
  * `set(true)` first comes, takes them away - their cards and their place on
@@ -246,7 +253,7 @@ function registerGate(host: PluginHost, gate: AppPanelGate): () => void {
  * them, such as a panel of the captain's holding the same id, is kept with
  * its words (../railRefusals.ts).
  */
-function gateHolder(host: PluginHost, gate: AppPanelGate, title: string) {
+function gateHolder(host: PluginHost, gate: AppPanelGate, { title }: GateHolderOptions) {
   let unregister: (() => void) | null = null;
   const folders = APP_PANEL_FOLDERS.filter((folder) => folder.gate === gate);
   const take = () => {
@@ -306,7 +313,7 @@ function gateHolder(host: PluginHost, gate: AppPanelGate, title: string) {
 export function startGatedPanels(host: PluginHost): () => void {
   let stopped = false;
   // i18n-exempt: not shown (names a panel in a console line)
-  const knowledgeGate = gateHolder(host, "knowledge", "Knowledge");
+  const knowledgeGate = gateHolder(host, "knowledge", { title: "Knowledge" });
   let asking = false;
   let again = false;
   let off: (() => void) | null = null;
@@ -346,7 +353,7 @@ export function startGatedPanels(host: PluginHost): () => void {
   ask();
 
   // i18n-exempt: not shown (names a panel in a console line)
-  const automationGate = gateHolder(host, "automation", "Automation");
+  const automationGate = gateHolder(host, "automation", { title: "Automation" });
   // Open while a rule is saved or a job is kept (docs/leftover-programs.md, "Kept running").
   let savedRules: boolean | null = null;
   let keptJobs = false;
@@ -389,7 +396,7 @@ export function startGatedPanels(host: PluginHost): () => void {
   const runbookGates = new Map(
     (Object.keys(runbookGatesOf([])) as RunbookPanelGate[]).map((gate) => [
       gate,
-      gateHolder(host, gate, gate),
+      gateHolder(host, gate, { title: gate }),
     ]),
   );
   const askRunbooks = () => {

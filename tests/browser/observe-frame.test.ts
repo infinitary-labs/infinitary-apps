@@ -1,157 +1,36 @@
 import { beforeEach, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
-import colors from "../../.claude/skills/infinitary-design/tokens/colors.css?raw";
-import effects from "../../.claude/skills/infinitary-design/tokens/effects.css?raw";
-import spacing from "../../.claude/skills/infinitary-design/tokens/spacing.css?raw";
-import typography from "../../.claude/skills/infinitary-design/tokens/typography.css?raw";
-import script from "../../src/renderer/src/plugins/builtin/observe/observe.frame.js?raw";
-import html from "../../src/renderer/src/plugins/builtin/observe/observe.html?raw";
 import {
   FIRSTMATE_SESSION_ID,
-  type ObserveSessionDetail,
   type ObserveSessionSummary,
-  type ObserveTurn,
   type ObserveUsageTotals,
 } from "../../src/shared/observe";
-import type { ReadName, ReadResult } from "../../src/shared/reads";
+import {
+  crew,
+  detailOf,
+  doc,
+  drawObserve,
+  inViewport,
+  list,
+  main,
+  one,
+  publish,
+  scroller,
+  settle,
+  size,
+  transcriptRow,
+  turns,
+  view,
+  visibleAnchor,
+  words,
+} from "./observeFrame";
 
 /**
- * The Observe frame program and its stylesheet, the very text the app's own
- * panel imports, driven through its bridge contract in Chromium. Scroll
- * height, wrapping, resize, focus and node lifetime must be measured by a
- * layout engine, so these replaced the fake-DOM tests (docs/dev-observe.md).
- *
- * Each test draws the program in a frame of its own, as the app draws it in
- * a frame, so no test sees a document, listener or scroll another left.
- *
- * What the test publishes as the host has the Observe reads' own shapes
- * (`src/shared/observe.ts`, through `ReadResult`), so a session, turn or
- * usage field the host changes fails the typecheck here instead of leaving
- * the frame read a shape the host no longer sends (INF-2456, repairing the
- * hand-built stand-ins INF-2417's ledger found).
+ * Live updates, resize, compaction, focus and selection through the real
+ * Observe frame program in the browser layer (`tests/browser/observeFrame.ts`).
  */
 
-const tokens = [colors, typography, spacing, effects].join("\n");
-const main: ObserveSessionSummary = {
-  id: FIRSTMATE_SESSION_ID,
-  kind: "orchestrator",
-  title: "First mate",
-  taskId: "firstmate",
-  repo: null,
-  model: null,
-  status: "streaming",
-  startedAt: null,
-  endedAt: null,
-  usage: null,
-  error: null,
-  authFailure: false,
-  backend: "pi",
-  transcriptNote: null,
-  routing: null,
-};
-const crew = (id: string): ObserveSessionSummary => ({
-  ...main,
-  id,
-  taskId: id,
-  title: `Crew ${id}`,
-  kind: "crewmate",
-});
-const turns = (count: number): ObserveTurn[] =>
-  Array.from({ length: count }, (_, i) => ({
-    id: `t${i}`,
-    at: 1000 + i,
-    kind: "assistant",
-    text: `Message ${i}\n${"Wrapped evidence. ".repeat(i % 17)}`,
-  }));
-const detailOf = (session: ObserveSessionSummary, of: ObserveTurn[]): ObserveSessionDetail => ({
-  ...session,
-  turns: of,
-  threads: [],
-});
-
-type Callback = (value: unknown) => void;
-/** The frame's world as this test plays the host: each read's newest callback, and the one it replaced for a session. */
-type ObserveWindow = Window & {
-  inf: unknown;
-  callbacks: Record<string, Callback>;
-  oldDetail: Callback | undefined;
-};
-
-let frame: HTMLIFrameElement;
-const view = () => frame.contentWindow as ObserveWindow;
-const doc = () => frame.contentDocument as Document;
-const one = (selector: string) => doc().querySelector<HTMLElement>(selector);
-const scroller = () => one("[data-observe-transcript]") as HTMLElement;
-const list = () => one("[data-observe-session-list]") as HTMLElement;
-const words = (element: Element | null) => (element?.textContent ?? "").replace(/\s+/g, " ");
-
-/** Windowing measures newly mounted rows, then fills the corrected range. */
-async function settle(): Promise<void> {
-  for (let i = 0; i < 4; i++) await new Promise((done) => view().requestAnimationFrame(done));
-}
-
-async function publish<N extends ReadName>(read: N, value: ReadResult<N>): Promise<void> {
-  view().callbacks[read]?.(value);
-  await settle();
-}
-
-function size(width: number, height: number): void {
-  frame.style.width = `${width}px`;
-  frame.style.height = `${height}px`;
-}
-
-/** Whether any of `element` shows in the frame's viewport, clipped by its scrollers, as an intersection observer reads it. */
-function inViewport(element: Element | null | undefined): Promise<boolean> {
-  if (!element) return Promise.resolve(false);
-  return new Promise((done) => {
-    const observer = new (view() as unknown as typeof globalThis).IntersectionObserver(
-      ([entry]) => {
-        observer.disconnect();
-        done((entry?.intersectionRatio ?? 0) > 0);
-      },
-    );
-    observer.observe(element);
-  });
-}
-
-function transcriptRow(text: string): HTMLElement | undefined {
-  return [...scroller().querySelectorAll<HTMLElement>("[data-observe-turn]")].find((row) =>
-    words(row).includes(text),
-  );
-}
-
-function visibleAnchor() {
-  const el = scroller();
-  const top = el.getBoundingClientRect().top;
-  const row = [...el.querySelectorAll<HTMLElement>("[data-window-id]")].find(
-    (row) => row.getBoundingClientRect().bottom > top,
-  );
-  return { id: row?.dataset.windowId, offset: (row?.getBoundingClientRect().top ?? 0) - top };
-}
-
-beforeEach(async () => {
-  frame?.remove();
-  frame = document.createElement("iframe");
-  frame.style.border = "0";
-  frame.srcdoc = `<!doctype html><style>${tokens}\n* { box-sizing: border-box; } body { margin: 0; font-family: var(--font-ui); background: var(--bg-0); color: var(--fg-1); }</style>${html}`;
-  const loaded = new Promise((done) => frame.addEventListener("load", done, { once: true }));
-  size(1000, 650);
-  document.body.replaceChildren(frame);
-  await loaded;
-  const win = view();
-  win.callbacks = {};
-  win.inf = {
-    subscribe(read: string, _args: unknown, onNext: Callback) {
-      if (read === "observe.session") win.oldDetail = win.callbacks[read];
-      win.callbacks[read] = onNext;
-      return { ready: Promise.resolve(), unsubscribe: async () => {} };
-    },
-  };
-  const program = doc().createElement("script");
-  program.textContent = script;
-  doc().body.append(program);
-  await publish("observe.sessions", [main]);
-});
+beforeEach(() => drawObserve());
 
 test("follows the live bottom, keeps the reader's place through updates, and follows again only at the bottom", async () => {
   const history = turns(1000);
@@ -343,7 +222,9 @@ test("discloses category and price coverage without turning ledger rows into tur
 test("shows a session's requests by kind and its re-reads after a pause by what woke the task", async () => {
   const session = crew("long-task");
   const at = new Date(2026, 10, 29, 18, 41, 2).getTime();
-  const record = (input: number, cacheRead: number | undefined, cost?: number) => ({
+  // A cache read left out is unreported, and a cost left out unpriced.
+  type Measured = { cacheRead?: number; cost?: number };
+  const record = (input: number, { cacheRead, cost }: Measured = {}) => ({
     records: 1,
     input,
     output: 600,
@@ -381,12 +262,16 @@ test("shows a session's requests by kind and its re-reads after a pause by what 
           priced: 0,
         },
         // A model the person listed as free.
-        { kind: "unmarked", ...record(1_200, 0, 0) },
+        { kind: "unmarked", ...record(1_200, { cacheRead: 0, cost: 0 }) },
       ],
       rereadsBy: [
-        { wokenBy: "checks-finished", possible: false, ...record(82_000, 0, 0.00004) },
-        { wokenBy: null, possible: false, ...record(26_000, undefined) },
-        { wokenBy: "card-choice", possible: true, ...record(150_000, 0) },
+        {
+          wokenBy: "checks-finished",
+          possible: false,
+          ...record(82_000, { cacheRead: 0, cost: 0.00004 }),
+        },
+        { wokenBy: null, possible: false, ...record(26_000) },
+        { wokenBy: "card-choice", possible: true, ...record(150_000, { cacheRead: 0 }) },
       ],
       rereads: [
         {
@@ -394,21 +279,21 @@ test("shows a session's requests by kind and its re-reads after a pause by what 
           pauseMs: 14 * 60_000,
           wokenBy: "checks-finished",
           possible: false,
-          ...record(82_000, 0, 0.00004),
+          ...record(82_000, { cacheRead: 0, cost: 0.00004 }),
         },
         {
           at: at - 3_600_000,
           pauseMs: 65 * 60_000,
           wokenBy: null,
           possible: false,
-          ...record(26_000, undefined),
+          ...record(26_000),
         },
         {
           at: at - 7_200_000,
           pauseMs: 9 * 60_000,
           wokenBy: "card-choice",
           possible: true,
-          ...record(150_000, 0),
+          ...record(150_000, { cacheRead: 0 }),
         },
       ],
     },

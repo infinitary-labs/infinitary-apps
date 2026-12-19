@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 import { PROBE_FILES } from "./scripts/affected-probes.ts";
+import { frameScriptPlugin } from "./scripts/frame-script.ts";
 import { writeCompiledMessages } from "./scripts/generate-messages.ts";
 import {
   inMemoryWorkers,
@@ -304,6 +305,7 @@ const isolatedUnit = [
 // The in-memory cohorts share one group, so one count: a worker per core but
 // one, and no more than the computer's memory holds (scripts/job-cores.ts).
 const inMemory = inMemoryWorkers({ cores: jobCores(), memoryBytes: jobMemory() });
+
 // Real git, pnpm and child processes: eight on Mac, or fewer for a job sized
 // smaller, four elsewhere, and no more than the computer's memory holds with
 // the programs each file starts (scripts/job-cores.ts).
@@ -314,6 +316,9 @@ const withPrograms = integrationWorkers({
 });
 
 export default defineConfig({
+  // A frame program is served as the one script its entry bundles into
+  // (scripts/frame-script.ts), in the tests as in the app.
+  plugins: [frameScriptPlugin()],
   resolve: {
     alias: {
       "@core": resolve(__dirname, "src/core"),

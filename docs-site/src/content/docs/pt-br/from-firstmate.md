@@ -5,7 +5,7 @@ source:
   "#how-a-move-works":
     "62a27c54262907d7"
   "#what-comes-over":
-    "0829cfda17c5cae8"
+    "8a7ed459cc1194df"
   "#what-stays-behind":
     "4eed20695967ace0"
   "#turning-the-runbook-off":
@@ -34,6 +34,7 @@ Se você não informar uma pasta, seu imediato pede o caminho em uma linha e nun
 - **Projetos**: cada projeto registrado com um clone local vira um projeto em Configurações → **Projetos**, com sugestões de entrega, mesclagem e rigor baseadas na postura dele no `kunchenguid/firstmate`.
   Um clone limpo com remoto chega como um clone novo na sua pasta de projetos; um projeto sem remoto ou com alterações somente locais é vinculado onde está, com uma nota informando isso.
 - **Tarefas na fila**: itens na fila viram tarefas planejadas mantendo dependências e notas, e itens retidos aguardando sua decisão viram tarefas de plano que perguntam a você em um cartão.
+  Cada uma chega ao backlog e só começa quando você a inicia.
 - **Preferências permanentes**: preferências de `data/captain.md` e escopos de segundos imediatos são oferecidos um a um para você escolher o que vira diretriz permanente.
   Uma preferência que permita aos agentes agir sem perguntar nunca vem pré-selecionada.
 - **Arquivos de segredos**: arquivos `.env` são oferecidos apenas pelo caminho e nunca são abertos durante a migração.

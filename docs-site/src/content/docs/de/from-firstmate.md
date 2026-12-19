@@ -5,7 +5,7 @@ source:
   "#how-a-move-works":
     "62a27c54262907d7"
   "#what-comes-over":
-    "0829cfda17c5cae8"
+    "8a7ed459cc1194df"
   "#what-stays-behind":
     "4eed20695967ace0"
   "#turning-the-runbook-off":
@@ -34,6 +34,7 @@ Wenn du keinen Ordner genannt hast, fragt dein Erster Offizier in einer Zeile na
 - **Projekte**: Jedes registrierte Projekt mit lokalem Klon wird ein Projekt unter Einstellungen → **Projekte**, mit vorgeschlagenen Einstellungen für Auslieferung, Zusammenführen und Sorgfalt anhand seines Modus in `kunchenguid/firstmate`.
   Ein sauberer Klon mit Remote landet als frischer Klon in deinem Projekte-Ordner; ein Projekt ohne Remote oder mit rein lokalen Änderungen wird an seinem Ort verknüpft und entsprechend markiert.
 - **Geplante Aufgaben**: Einträge in der Warteschlange werden geplante Aufgaben samt Abhängigkeiten und Notizen, und Punkte, die auf deine Entscheidung warten, werden Planungsaufgaben, die dich per Karte fragen.
+  Jede landet im Backlog und startet erst, wenn du sie startest.
 - **Feste Vorgaben**: Vorgaben aus `data/captain.md` und Zuständigkeiten von Second Mates werden einzeln angeboten, damit du entscheidest, was als feste Richtlinie gilt.
   Eine Vorgabe, die Agenten ohne Rückfrage handeln ließe, ist nie vorausgewählt.
 - **Geheimnisdateien**: `.env`-Dateien werden nur über ihren Pfad angeboten und während des Umzugs nie geöffnet.

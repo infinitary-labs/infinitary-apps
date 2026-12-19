@@ -5,7 +5,7 @@ source:
   "#how-a-move-works":
     "62a27c54262907d7"
   "#what-comes-over":
-    "0829cfda17c5cae8"
+    "8a7ed459cc1194df"
   "#what-stays-behind":
     "4eed20695967ace0"
   "#turning-the-runbook-off":
@@ -34,6 +34,7 @@ Si vous n’avez pas indiqué de dossier, votre second vous demande son chemin e
 - **Projets** : chaque projet inscrit disposant d’un clone local devient un projet dans Réglages → **Projets**, avec des suggestions de livraison, de fusion et de rigueur fondées sur son mode dans `kunchenguid/firstmate`.
   Un clone propre doté d’un dépôt distant arrive comme nouveau clone dans votre dossier de projets ; un projet sans dépôt distant ou contenant des modifications locales est lié sur place, avec une note qui l’indique.
 - **Tâches en attente** : les éléments en file deviennent des tâches planifiées qui conservent leurs dépendances et leurs notes, et les éléments suspendus en attente de votre décision deviennent des tâches de plan qui vous posent la question sur une carte.
+  Chacune arrive dans le backlog et ne démarre que lorsque vous la démarrez.
 - **Préférences permanentes** : les préférences issues de `data/captain.md` et les périmètres de seconds assistants sont proposées une par une afin que vous choisissiez ce qui devient une directive permanente.
   Une préférence qui laisserait les agents agir sans demander n’est jamais présélectionnée.
 - **Fichiers de secrets** : les fichiers `.env` sont proposés par chemin uniquement et ne sont jamais ouverts pendant la migration.

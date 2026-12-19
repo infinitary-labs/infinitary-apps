@@ -5,7 +5,7 @@ source:
   "#how-a-move-works":
     "62a27c54262907d7"
   "#what-comes-over":
-    "0829cfda17c5cae8"
+    "8a7ed459cc1194df"
   "#what-stays-behind":
     "4eed20695967ace0"
   "#turning-the-runbook-off":
@@ -34,6 +34,7 @@ Si no indicaste una carpeta, tu primer oficial te pide la ruta en una línea y n
 - **Proyectos**: cada proyecto registrado con un clon local pasa a ser un proyecto en Ajustes → **Proyectos**, con ajustes sugeridos de entrega, fusión y rigor según su postura en `kunchenguid/firstmate`.
   Un clon limpio con remoto llega como un clon nuevo en tu carpeta de proyectos; un proyecto sin remoto o con cambios solo locales se vincula donde está, con una nota que lo indica.
 - **Tareas en cola**: los elementos en cola pasan a ser tareas planificadas conservando dependencias y notas, y los elementos retenidos a la espera de tu decisión pasan a ser tareas de plan que te preguntan en una tarjeta.
+  Cada una llega al backlog y solo empieza cuando tú la inicias.
 - **Preferencias fijas**: las preferencias de `data/captain.md` y los ámbitos de segundos oficiales se ofrecen una a una para que elijas qué se convierte en directriz fija.
   Una preferencia que permita a los agentes actuar sin preguntar nunca viene preseleccionada.
 - **Archivos de secretos**: los archivos `.env` se ofrecen solo por su ruta y nunca se abren durante la migración.

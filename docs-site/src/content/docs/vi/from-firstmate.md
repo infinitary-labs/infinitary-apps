@@ -5,7 +5,7 @@ source:
   "#how-a-move-works":
     "62a27c54262907d7"
   "#what-comes-over":
-    "0829cfda17c5cae8"
+    "8a7ed459cc1194df"
   "#what-stays-behind":
     "4eed20695967ace0"
   "#turning-the-runbook-off":
@@ -34,6 +34,7 @@ Nếu bạn chưa nêu thư mục, thuyền phó sẽ hỏi đường dẫn củ
 - **Dự án**: mỗi dự án đã đăng ký có một bản clone cục bộ sẽ trở thành một dự án trong Cài đặt → **Dự án**, với các cài đặt bàn giao, gộp và độ kỹ lưỡng được gợi ý dựa trên cách thiết lập của nó trong `kunchenguid/firstmate`.
   Một bản clone sạch có nơi lưu trữ dự án sẽ được clone mới vào thư mục dự án của bạn; một dự án không có nơi lưu trữ dự án hoặc có thay đổi chỉ ở cục bộ sẽ được liên kết tại chỗ, kèm một ghi chú nói rõ điều đó.
 - **Tác vụ đang xếp hàng**: các mục đang xếp hàng trở thành tác vụ đã lên kế hoạch, giữ nguyên các phụ thuộc và ghi chú, còn các mục đang chờ bạn quyết định trở thành tác vụ lập kế hoạch hỏi bạn trên một thẻ.
+  Mỗi tác vụ vào backlog và chỉ bắt đầu khi bạn tự bắt đầu nó.
 - **Tùy chọn lâu dài**: các tùy chọn từ `data/captain.md` và phạm vi second-mate được đưa ra từng cái một để bạn chọn những gì trở thành chỉ dẫn cố định.
   Một tùy chọn cho phép tác nhân hành động mà không hỏi sẽ không bao giờ được chọn sẵn.
 - **Tệp bí mật**: các tệp `.env` chỉ được đưa ra theo đường dẫn và không bao giờ được mở trong lúc chuyển.

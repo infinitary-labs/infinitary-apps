@@ -1,8 +1,11 @@
 import { resolve } from "node:path";
+import { DRAFT_OPEN_WORDS } from "../../../src/core/orchestrator/changePublication";
+import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario } from "../mockProvider";
 import { isTaskRequest, sinceLastUser } from "../providerRequest";
 
 export const CONTRIBUTION_TASK = "contribute through sample-project fork";
+export const DRAFT_CONTRIBUTION_TASK = "contribute a draft through sample-project fork";
 export const CONTRIBUTION_TITLE = "docs: update the contribution example";
 export const READ_CONTRIBUTION_STATUS = "read the maintainers' latest status";
 const low = { level: "low" as const, why: "A disposable example with no external dependencies" };
@@ -17,13 +20,17 @@ const risk = {
 };
 
 /** Approved D: a scripted contributor uses the real commit, publication, checks and card boundaries. */
-export const forkContribution: Scenario = () => {
+export const forkContribution: Scenario = () => answers(CONTRIBUTION_TASK, false);
+/** Asked for a draft, it opens with draft, then publishes the same story again on the open draft. */
+export const draftForkContribution: Scenario = () => answers(DRAFT_CONTRIBUTION_TASK, true);
+
+function answers(task: string, draft: boolean): ReturnType<Scenario> {
   let stage = 0;
   let head = "";
   let base = "";
   let revision = 0;
   return ({ body, isFirstmate, wantsStream, latestUserTail }) => {
-    if (isFirstmate || !wantsStream || !isTaskRequest(body, CONTRIBUTION_TASK)) return undefined;
+    if (isFirstmate || !wantsStream || !isTaskRequest(body, task)) return undefined;
     const results = sinceLastUser(body).results;
     const last = results.at(-1) ?? "";
     if (stage >= 6 && latestUserTail.includes(READ_CONTRIBUTION_STATUS))
@@ -100,16 +107,16 @@ export const forkContribution: Scenario = () => {
       case 2:
         revision = Number(last.match(/Prepared presentation (\d+)/)?.[1]);
         if (!revision) throw new Error(`The contribution story was not prepared: ${last}`);
-        return {
-          calls: [
-            { name: "open_change", args: { title: CONTRIBUTION_TITLE, presentation: revision } },
-          ],
-        };
+        return { calls: [open()] };
       case 3:
         if (!last.includes("waits for the original project's maintainers"))
           throw new Error(`The contribution did not open upstream: ${last}`);
-        return { calls: [{ name: "check_change", args: {} }] };
+        if (draft && !last.includes(DRAFT_OPEN_WORDS.kept))
+          throw new Error(`The contribution did not open as a draft: ${last}`);
+        return { calls: [{ name: "check_change", args: {} }, ...(draft ? [open()] : [])] };
       case 4:
+        if (draft && !last.includes("already open"))
+          throw new Error(`The open draft did not take its story again: ${last}`);
         return {
           calls: [
             {
@@ -144,4 +151,8 @@ export const forkContribution: Scenario = () => {
         return { text: "The contribution follows its maintainers' review without a merge action." };
     }
   };
-};
+  function open(): ScriptedCall {
+    const args = { title: CONTRIBUTION_TITLE, presentation: revision };
+    return { name: "open_change", args: draft ? { ...args, draft: true } : args };
+  }
+}

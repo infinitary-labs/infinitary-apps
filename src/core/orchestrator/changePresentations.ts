@@ -510,7 +510,7 @@ export class ChangePresentations {
         which,
         recovery,
         undefined,
-        !ledger.published && !ledger.reconciled ? opening?.prior : undefined,
+        !ledger.published ? opening?.prior : undefined,
       );
       // A reconciled write is this revision's; words around it still need their own change.
       if (reconciled && ledger.publication.revision === revision && !around) return reconciled;
@@ -554,7 +554,7 @@ export class ChangePresentations {
         which,
         recovery,
         existing,
-        !ledger.published && !ledger.reconciled ? opening?.prior : undefined,
+        !ledger.published ? opening?.prior : undefined,
       );
       if (reconciled && ledger.publication.revision === revision && !around) return reconciled;
       ledger = this.ledgerAt(taskId, branch, at);
@@ -586,10 +586,7 @@ export class ChangePresentations {
     if (story.liveValidation?.verdict || this.proof.repairGate(taskId, story.head))
       this.proof.currentValidation(taskId, story);
     const prior =
-      !ledger.published &&
-      !ledger.reconciled &&
-      opening?.prior &&
-      existing?.number === opening.prior.number
+      !ledger.published && opening?.prior && existing?.number === opening.prior.number
         ? opening.prior
         : undefined;
     const regionTaskId = prior ? prior.taskId : taskId;
@@ -639,7 +636,9 @@ export class ChangePresentations {
     // A reviewed story alone is found as shown; a reviewed whole description keeps every word.
     const reviewed = recovery?.replaceRegion
       ? storyAlone(recovery.replaceRegion, regionTaskId, written)
-      : ledger.reconciled?.story === true || prior?.storyAlone === true;
+      : ledger.reconciled
+        ? ledger.reconciled.story === true
+        : prior?.storyAlone === true;
     const findable = reviewed ? [...written, previousRegion] : written;
     const bodyFor = (region: string, current: ForgeChange | null): string => {
       if (around && !current)
@@ -1243,7 +1242,13 @@ export class ChangePresentations {
       publication.region,
       ledger.published?.region,
       ...(priorHere?.written ?? []),
-      ...(priorHere?.storyAlone ? [priorHere.region] : []),
+      ...(ledger.reconciled
+        ? ledger.reconciled.story
+          ? [ledger.reconciled.region]
+          : []
+        : priorHere?.storyAlone
+          ? [priorHere.region]
+          : []),
     ];
     if (found && (publication.number === undefined || publication.number === found.number)) {
       const region = readPresentationRegion(found.body ?? "", regionTaskId, written);

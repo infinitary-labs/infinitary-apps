@@ -14,6 +14,12 @@ import {
   saved,
   storyFixture,
 } from "../../../tests/helpers/savedStory";
+import {
+  planDetails,
+  plannerFor,
+  planStatement,
+  unexplainedWalks,
+} from "../../../tests/helpers/statementPlans";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import {
   type ForgeChange,
@@ -730,25 +736,470 @@ describe("follow-up task publishing onto an existing PR opened by a closed task"
     expect(legacyWalk.stop?.missing).toContain("predates saved stories");
   });
 
-  it("uses indexed SQLite lookups (changes_handle and tasks_branch) without table scans", async () => {
+  it("preserves prior story identity, written regions, and title across recovery.replaceRegion reconcile", async () => {
+    const at = await closedTaskWithOpenPr({
+      above: "Above note.",
+      below: "Below note.",
+      prTitle: "feat: original closed title",
+    });
+    const renamed = "feat: renamed after reconcile";
+    const followupStory = v2Story(at.story, {
+      taskId: at.followupId,
+      head: repaired,
+      title: renamed,
+      why: ["Reconciled after a human edit."],
+      validationRows: undefined,
+    });
+    expect(
+      await at.service.publication.preparePresentation(at.followupId, followupStory),
+    ).toContain("Prepared presentation 1 ");
+
+    // First write fails with an uncertain outcome, leaving ledger.publication uncertain.
+    at.update.mockRejectedValueOnce(
+      new ForgeWriteError("uncertain", "transient", "Connection dropped after sending."),
+    );
+    await expect(
+      at.service.publication.open(at.followupId, {
+        title: renamed,
+        presentation: 1,
+      }),
+    ).resolves.toContain("Connection dropped after sending.");
+
+    // A person edits inside the closed task's story while keeping the surrounding notes.
+    const editedRegion = at.oldRegion.replace(
+      "Keep the approved explanation",
+      "Keep the human-edited explanation",
+    );
+    expect(editedRegion).not.toBe(at.oldRegion);
+    at.forge.change = {
+      ...(at.forge.change as ForgeChange),
+      body: ["Above note.", editedRegion, "Below note."].join("\n\n"),
+    };
+
+    // Single recovery.replaceRegion call reconciles, keeps prior.written and prior.title,
+    // replaces only the edited region in place, preserves surrounding text, and renames the PR.
+    const recovered = await at.service.publication.open(at.followupId, {
+      title: renamed,
+      presentation: 1,
+      recovery: { replaceRegion: editedRegion },
+    });
+    expect(recovered).toContain("A pull request for fm/task-ab12cd34 is already open");
+    expect(at.forge.change?.title).toBe(renamed);
+    expect(at.forge.change?.body).toContain("Above note.");
+    expect(at.forge.change?.body).toContain("Below note.");
+    expect(at.forge.change?.body).toContain("Reconciled after a human edit");
+    expect(at.forge.change?.body).not.toContain("human-edited explanation");
+    expect(at.forge.change?.body?.match(/Reconciled after a human edit/g)).toHaveLength(1);
+
+    // Whole-description recovery after reconcile lets ledger.reconciled.story (undefined) take
+    // precedence over prior.storyAlone (true), preserving the person's prose instead of deleting it.
+    const whole = await closedTaskWithOpenPr({ prTitle: "feat: story alone title" });
+    const wholeStory = v2Story(whole.story, {
+      taskId: whole.followupId,
+      head: repaired,
+      title: "feat: appended after rewrite",
+      why: ["Appended below rewritten description."],
+      validationRows: undefined,
+    });
+    await whole.service.publication.preparePresentation(whole.followupId, wholeStory);
+    whole.update.mockRejectedValueOnce(
+      new ForgeWriteError("uncertain", "transient", "Timed out during update."),
+    );
+    await whole.service.publication.open(whole.followupId, {
+      title: "feat: appended after rewrite",
+      presentation: 1,
+    });
+    const rewritten = "Completely rewritten description by a reviewer.";
+    whole.forge.change = { ...(whole.forge.change as ForgeChange), body: rewritten };
+    const appended = await whole.service.publication.open(whole.followupId, {
+      title: "feat: appended after rewrite",
+      presentation: 1,
+      recovery: { replaceRegion: rewritten },
+    });
+    expect(appended).toContain("A pull request for fm/task-ab12cd34 is already open");
+    expect(whole.forge.change?.body).toContain(rewritten);
+    expect(whole.forge.change?.body).toContain("Appended below rewritten description");
+    expect(whole.forge.change?.title).toBe("feat: appended after rewrite");
+  });
+
+  it("discovers other-branch story ledgers before selectOpened for active refusal and closed chains", async () => {
+    const at = await closedTaskWithOpenPr({
+      checkedOutBranch: "fm/task-ff7f9938",
+      checkedOutHead: repaired,
+    });
+    const repoId = at.tasks.get(at.followupId)?.repoId as string;
+    const repoDir = at.tasks.get(at.followupId)?.repoDir as string;
+    const worktreeDir = at.tasks.get(at.followupId)?.worktreeDir as string;
+
+    // Follow-up task B stays on its own branch (not closedBranch) and carries its story onto PR #23.
+    const storyB = v2Story(at.story, {
+      taskId: at.followupId,
+      head: repaired,
+      title: at.prTitle,
+      why: ["Task B updating PR #23 from its own branch."],
+      validationRows: undefined,
+    });
+    expect(await at.service.publication.preparePresentation(at.followupId, storyB)).toContain(
+      "Prepared presentation 1 ",
+    );
+
+    // 1. Uncertain write throws before selectOpened runs (no mergeReviews/checkTarget on B).
+    at.update.mockRejectedValueOnce(
+      new ForgeWriteError("uncertain", "transient", "Network drop before confirmation."),
+    );
+    const uncertainB = await at.service.publication.open(at.followupId, {
+      branch: at.closedBranch,
+      title: at.prTitle,
+      presentation: 1,
+    });
+    expect(uncertainB).toContain("Network drop before confirmation.");
+    expect(at.tasks.get(at.followupId)?.delivery?.checkTarget).toBeUndefined();
+    expect(at.tasks.get(at.followupId)?.delivery?.mergeReviews).toBeUndefined();
+
+    // Third task C must see live task B as the active owner and be refused.
+    const thirdId = "cc33dd44";
+    insertTask(at.tasks, {
+      id: thirdId,
+      branch: "fm/task-cc33dd44",
+      repoId,
+      repoDir,
+      worktreeDir,
+      deviceId: "sleeping-work-computer",
+    });
+    at.checkout.branch = at.closedBranch;
+    const refusedActive = await at.service.publication.preparePresentation(
+      thirdId,
+      v2Story(at.story, {
+        taskId: thirdId,
+        head: repaired,
+        title: at.prTitle,
+        validationRows: undefined,
+      }),
+    );
+    expect(refusedActive).toContain("already has an active saved story on task");
+
+    // 2. Now simulate B confirming its story and then throwing PresentationAroundError
+    //    (concurrent title rename on read-back) so selectOpened still never runs.
+    const bBody = presentationMarkdown(storyB, new Map(), "pending");
+    at.forge.change = {
+      ...(at.forge.change as ForgeChange),
+      body: bBody,
+      title: "feat: concurrently renamed title",
+    };
+    // Reconcile the uncertain write on B (confirms published = storyB, number = 23).
+    at.checkout.branch = at.followupBranch;
+    const reconciledB = await at.service.publication.open(at.followupId, {
+      branch: at.closedBranch,
+      title: at.prTitle,
+      presentation: 1,
+    });
+    expect(reconciledB).toContain("A pull request for fm/task-ab12cd34 is already open");
+
+    // Verify a post-confirm PresentationAroundError path without selectOpened:
+    const fourthId = "dd44ee55";
+    insertTask(at.tasks, {
+      id: fourthId,
+      branch: "fm/task-dd44ee55",
+      repoId,
+      repoDir,
+      worktreeDir,
+      deviceId: "sleeping-work-computer",
+    });
+    at.tasks.close(at.followupId, { status: "done", reason: "finished", actor: "firstmate" });
+    at.forge.change = {
+      ...(at.forge.change as ForgeChange),
+      title: at.prTitle,
+    };
+    const storyD = v2Story(at.story, {
+      taskId: fourthId,
+      head: repaired,
+      title: at.prTitle,
+      why: ["Task D confirmed before concurrent rename."],
+      validationRows: undefined,
+    });
+    at.checkout.branch = "fm/task-dd44ee55";
+    await at.service.publication.preparePresentation(fourthId, storyD);
+    at.update.mockImplementationOnce(async (change, body) => {
+      // Write succeeds with the new body, but a concurrent rename changes the title on read-back.
+      at.forge.change = {
+        ...change,
+        body,
+        title: "feat: human concurrent rename",
+      };
+    });
+    const aroundErr = await at.service.publication.open(fourthId, {
+      branch: at.closedBranch,
+      title: at.prTitle,
+      presentation: 1,
+    });
+    expect(aroundErr).toContain("someone may have renamed");
+    // selectOpened did not run on task D, yet changes_handle must already index PR #23 for D.
+    expect(at.tasks.get(fourthId)?.delivery?.checkTarget).toBeUndefined();
+    expect(at.tasks.get(fourthId)?.delivery?.mergeReviews).toBeUndefined();
+
+    // Close task D; task C must still discover closed task D via changes_handle (not stale task A/B).
+    at.tasks.close(fourthId, { status: "done", reason: "finished", actor: "firstmate" });
+    const candidates = at.tasks.delivery.storyCandidatesForPull(repoId, at.closedBranch, 23);
+    expect(candidates.map((task) => task.id)).toContain(fourthId);
+
+    at.checkout.branch = at.closedBranch;
+    const storyC = v2Story(at.story, {
+      taskId: thirdId,
+      head: repaired,
+      title: "feat: human concurrent rename",
+      why: ["Task C following closed task D."],
+      validationRows: undefined,
+    });
+    expect(await at.service.publication.preparePresentation(thirdId, storyC)).toContain(
+      "Prepared presentation 1 ",
+    );
+    const openedC = await at.service.publication.open(thirdId, {
+      title: "feat: human concurrent rename",
+      presentation: 1,
+    });
+    expect(openedC).toContain("A pull request for fm/task-ab12cd34 is already open");
+    expect(at.forge.change?.body).toContain("Task C following closed task D");
+    expect(at.forge.change?.body).not.toContain("Task D confirmed before concurrent rename");
+  });
+
+  it("carries a story from a placed computer onto an open PR whose closed branch was pruned", async () => {
+    const checkout = { branch: "fm/task-ff7f9938", head: "" };
+    const bringBranchHome = vi.fn(
+      async (_taskId: string, _strict?: boolean, branch?: string): Promise<string> => {
+        if (branch === "fm/task-ab12cd34") {
+          throw new Error("Branch fm/task-ab12cd34 does not exist on work-computer.");
+        }
+        return "";
+      },
+    );
+    const at = setup({
+      realRange: true,
+      bringBranchHome,
+      checkedOut: async () => ({ ...checkout }),
+    });
+    const { repo } = await at.repos.setup({ kind: "init", name: "placed-pruned-branch" });
+    const run = (...args: string[]) =>
+      execFileSync("git", ["-C", repo.path, ...args])
+        .toString()
+        .trim();
+    run("config", "user.email", "test@example.com");
+    run("config", "user.name", "Test");
+    run("config", "commit.gpgsign", "false");
+    const baseHead = run("rev-parse", "HEAD");
+    const defaultBranch = run("rev-parse", "--abbrev-ref", "HEAD");
+    run("checkout", "-b", "fm/task-ab12cd34");
+    writeFileSync(join(repo.path, "a.txt"), "closed task work\n");
+    run("add", "a.txt");
+    run("commit", "-m", "feat: closed task commit");
+    const closedHead = run("rev-parse", "HEAD");
+    run("checkout", "-b", "fm/task-ff7f9938");
+    writeFileSync(join(repo.path, "b.txt"), "follow-up commit\n");
+    run("add", "b.txt");
+    run("commit", "-m", "feat: follow-up commit");
+    const followupHead = run("rev-parse", "HEAD");
+    // Prune the closed task's local branch after close.
+    run("branch", "-D", "fm/task-ab12cd34");
+    checkout.head = followupHead;
+
+    at.repos.configure(repo.id, {
+      delivery: "direct-pr",
+    });
+    insertTask(at.tasks, {
+      id: "ab12cd34",
+      branch: "fm/task-ab12cd34",
+      repoId: repo.id,
+      repoDir: repo.path,
+      worktreeDir: repo.path,
+    });
+    const oldStory = v2Story(storyFixture(), {
+      taskId: "ab12cd34",
+      base: baseHead,
+      head: closedHead,
+      title: "feat: placed carry",
+      validationRows: undefined,
+    });
+    const oldRegion = presentationMarkdown(oldStory, new Map(), "passed");
+    const oldPublished = {
+      ...publishedStory(oldStory, 23),
+      head: closedHead,
+      region: oldRegion,
+      title: "feat: placed carry",
+    };
+    at.tasks.delivery.updateChangePresentation("ab12cd34", () => ({
+      branch: "fm/task-ab12cd34",
+      revisions: [oldStory],
+      receipts: [],
+      publication: oldPublished,
+      published: oldPublished,
+    }));
+    at.tasks.close("ab12cd34", { status: "done", reason: "finished", actor: "firstmate" });
+
+    insertTask(at.tasks, {
+      id: "ff7f9938",
+      branch: "fm/task-ff7f9938",
+      repoId: repo.id,
+      repoDir: repo.path,
+      worktreeDir: repo.path,
+      deviceId: "work-computer",
+    });
+
+    at.forge.change = {
+      branch: "fm/task-ab12cd34",
+      number: 23,
+      url: "https://github.com/x/y/pull/23",
+      title: "feat: placed carry",
+      body: oldRegion,
+      headSha: followupHead,
+      base: defaultBranch,
+    };
+    Object.assign(at.forge, {
+      defaultBranch: async () => defaultBranch,
+      branchHead: async () => followupHead,
+      attachments: {
+        destination: async () => oldStory.destination,
+        upload: async () => {
+          throw new Error("No upload expected");
+        },
+      },
+      changeFor: async (branch: string) =>
+        at.forge.change && at.forge.change.branch === branch ? { ...at.forge.change } : null,
+      updateChangeBody: async (change: ForgeChange, body: string, title?: string) => {
+        at.forge.change = { ...change, body, ...(title ? { title } : {}) };
+      },
+    });
+    at.readHead.mockResolvedValue(followupHead);
+
+    const followupStory = v2Story(storyFixture(), {
+      taskId: "ff7f9938",
+      base: baseHead,
+      head: followupHead,
+      title: "feat: placed carry",
+      why: ["Carried from a placed computer onto a pruned branch PR."],
+      validationRows: undefined,
+    });
+    expect(await at.service.publication.preparePresentation("ff7f9938", followupStory)).toContain(
+      "Prepared presentation 1 ",
+    );
+    const opened = await at.service.publication.open("ff7f9938", {
+      branch: "fm/task-ab12cd34",
+      title: "feat: placed carry",
+      presentation: 1,
+    });
+    expect(opened).toContain("A pull request for fm/task-ab12cd34 is already open");
+    expect(at.forge.change?.body).toContain(
+      "Carried from a placed computer onto a pruned branch PR",
+    );
+    expect(bringBranchHome).toHaveBeenCalledWith("ff7f9938", true, "fm/task-ab12cd34");
+    expect(bringBranchHome).toHaveBeenCalledWith("ff7f9938", true);
+
+    // Non-carry call (raw body) on a missing branch on a placed computer still fails.
+    const failedNonCarry = await at.service.publication.open("ff7f9938", {
+      branch: "fm/task-ab12cd34",
+      title: "feat: placed carry",
+      body: "Raw body without carry.",
+    });
+    expect(failedNonCarry).toContain("Branch fm/task-ab12cd34 does not exist on work-computer");
+  });
+
+  it("refuses raw body onto a second base when the branch already has a closed task's saved-story PR", async () => {
     const at = await closedTaskWithOpenPr();
-    const repoId = at.tasks.get(at.followupId)?.repoId;
-    if (!repoId) throw new Error("Fixture follow-up task has no project.");
-    const changesPlan = (
-      at.db
-        .prepare(
-          "EXPLAIN QUERY PLAN SELECT DISTINCT task_id FROM changes WHERE repo_id = ? AND handle_number = ? AND task_id IS NOT NULL",
-        )
-        .all(repoId, 23) as { detail: string }[]
-    ).map((row) => row.detail);
-    const branchPlan = (
-      at.db
-        .prepare("EXPLAIN QUERY PLAN SELECT id FROM tasks WHERE branch = ? AND repo_id IS ?")
-        .all(at.closedBranch, repoId) as { detail: string }[]
-    ).map((row) => row.detail);
-    expect(changesPlan.join(" | ")).toContain("USING INDEX changes_handle");
-    expect(changesPlan.join(" | ")).not.toMatch(/\bSCAN\b/);
-    expect(branchPlan.join(" | ")).toContain("USING INDEX tasks_branch");
-    expect(branchPlan.join(" | ")).not.toMatch(/\bSCAN\b/);
+    at.forge.changeFor = async (branch: string, which?: { base?: string; number?: number }) => {
+      at.forge.calls.push(`changeFor ${branch} ${which?.base ?? ""}`);
+      const change = at.forge.change;
+      if (!change || change.branch !== branch) return null;
+      if (which?.base && which.base !== (change.base ?? "main")) return null;
+      return { ...change };
+    };
+
+    // Opening a second PR onto `release` with raw body must NOT treat PR #23 as beforeStories.
+    const refused = await at.service.publication.open(at.followupId, {
+      branch: at.closedBranch,
+      base: "release",
+      title: "feat: backport to release",
+      body: "Raw body bypass attempt.",
+    });
+    expect(refused).toContain("Prepare the current change story with prepare_change");
+
+    // Contrast: when the open PR on main is genuinely legacy (no closed task saved story),
+    // opening onto another base with raw body stays allowed.
+    const legacy = await saved("github", async () => ({
+      branch: "fm/task-ab12cd34",
+      head: repaired,
+    }));
+    const legacyRepoId = legacy.tasks.get("ab12cd34")?.repoId as string;
+    legacy.repos.configure(legacyRepoId, { origin: "https://github.com/x/y.git" });
+    seedDelivery(legacy.tasks, "ab12cd34", {
+      presentation: undefined,
+      presentations: undefined,
+    });
+    legacy.forge.change = {
+      ...(legacy.forge.change as ForgeChange),
+      number: 23,
+      branch: "fm/task-ab12cd34",
+      base: "main",
+      headSha: repaired,
+    };
+    legacy.forge.changeFor = async (branch: string, which?: { base?: string }) => {
+      const change = legacy.forge.change;
+      if (!change || change.branch !== branch) return null;
+      if (which?.base && which.base !== change.base) return null;
+      return { ...change };
+    };
+    legacy.bringBranchHome.mockResolvedValue("");
+    legacy.readHead.mockResolvedValue(repaired);
+    const allowedLegacy = await legacy.service.publication.open("ab12cd34", {
+      branch: "fm/task-ab12cd34",
+      base: "release",
+      title: "feat: legacy backport",
+      body: "Legacy body onto release.",
+    });
+    expect(allowedLegacy).toContain("Opened pull request");
+  });
+
+  it("uses indexed SQLite lookups in storyCandidatesForPull without table scans", async () => {
+    const at = setup();
+    const { repo } = await at.repos.setup({ kind: "init", name: "index-check" });
+    at.repos.configure(repo.id, { origin: "https://github.com/x/y.git", delivery: "direct-pr" });
+    insertTask(at.tasks, {
+      id: "ab12cd34",
+      branch: "fm/task-ab12cd34",
+      repoId: repo.id,
+      repoDir: repo.path,
+      worktreeDir: repo.path,
+    });
+    insertTask(at.tasks, {
+      id: "ff7f9938",
+      branch: "fm/task-ff7f9938",
+      repoId: repo.id,
+      repoDir: repo.path,
+      worktreeDir: repo.path,
+    });
+
+    const captured: string[] = [];
+    const originalPrepare = at.db.prepare.bind(at.db);
+    at.db.prepare = ((source: string) => {
+      captured.push(source);
+      return originalPrepare(source);
+    }) as typeof at.db.prepare;
+    let candidates: ReturnType<typeof at.tasks.delivery.storyCandidatesForPull>;
+    try {
+      candidates = at.tasks.delivery.storyCandidatesForPull(repo.id, "fm/task-ab12cd34", 23);
+    } finally {
+      delete (at.db as Partial<Pick<typeof at.db, "prepare">>).prepare;
+    }
+
+    expect(candidates.map((task) => task.id)).toEqual(
+      expect.arrayContaining(["ab12cd34", "ff7f9938"]),
+    );
+    expect(captured.length).toBeGreaterThanOrEqual(3);
+
+    const planner = plannerFor(at.db);
+    const planned = captured.flatMap((sql) => planStatement([planner], sql) ?? []);
+    expect(unexplainedWalks(planned)).toEqual([]);
+
+    const allDetails = captured.flatMap((sql) => planDetails(at.db, sql) ?? []).join(" | ");
+    expect(allDetails).toContain("USING INDEX changes_handle");
+    expect(allDetails).toContain("USING INDEX tasks_branch");
+    expect(allDetails).toContain("USING INDEX tasks_status");
   });
 });

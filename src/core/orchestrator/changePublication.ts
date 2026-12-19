@@ -664,10 +664,6 @@ export class ChangePublication {
     }
     try {
       if (own) await this.context.branchHome(record);
-      // Where this Mac's git reads the branch: by its name, or another
-      // branch from the computer that runs the task at the task's own ref
-      // for it (INF-2490).
-      const read = own || !record.deviceId ? branch : await this.otherBranchHome(record, branch);
       const batched = own && !base ? this.context.ownBatch(taskId, "own") : undefined;
       const dir = this.context.projectDir(record.repoId, record.repoDir);
       // One branch can be open onto several bases (#354): a named base is that pair's request
@@ -681,6 +677,37 @@ export class ChangePublication {
       if (selectedRequest !== undefined && existing?.number !== selectedRequest)
         // i18n-exempt: a tool refusal served to the crewmate
         return `The selected ${numberLabel(forge, selectedRequest)} is not the open request for ${branch}. No replacement will be opened.`;
+      // Where this Mac's git reads the branch: by its name, or another branch from the computer
+      // that runs the task at the task's own ref for it (INF-2490). When a placed task carries a
+      // story from its own branch onto an open pull request whose local branch was pruned, bring
+      // the task's own branch home instead so the open pull request's commit is readable here.
+      let read = branch;
+      if (!own && record.deviceId) {
+        try {
+          read = await this.otherBranchHome(record, branch);
+        } catch (caught) {
+          const carryPath =
+            Boolean(existing) &&
+            Boolean(input.branch?.trim()) &&
+            input.presentation !== undefined &&
+            input.body === undefined &&
+            !(selected && isForkReview(selected));
+          if (!carryPath || !existing) throw caught;
+          await this.options.bringBranchHome?.(record.id, true);
+          const hasCommit =
+            Boolean(this.options.validateRange) ||
+            Boolean(
+              await git(dir, [
+                "rev-parse",
+                "--verify",
+                "--quiet",
+                `${existing.headSha}^{commit}`,
+              ]).catch(() => ""),
+            );
+          if (!hasCommit) throw caught;
+          read = existing.headSha;
+        }
+      }
       const onto = base ? { base } : await this.openRequestBase(record, forge, branch, existing);
       if ("said" in onto) return onto.said;
 
@@ -755,7 +782,6 @@ export class ChangePublication {
         existing &&
         hasChangeRequests(forge.kind) &&
         !ownLedger?.published &&
-        !ownLedger?.reconciled &&
         !(selected && isForkReview(selected))
           ? await this.priorStoryFor(taskId, forge, branch, existing)
           : ({ kind: "none" } as const);
@@ -807,13 +833,21 @@ export class ChangePublication {
         );
       // prepare_change saves no story while the branch has a request open from before saved
       // stories, so a request onto another base takes its description as body too.
-      const beforeStories =
+      let beforeStories = false;
+      if (
         base !== undefined &&
         !existing &&
         !ledger &&
         input.body !== undefined &&
-        hasChangeRequests(forge.kind) &&
-        (await forge.changeFor(branch)) !== null;
+        hasChangeRequests(forge.kind)
+      ) {
+        const openOnBranch = await forge.changeFor(branch);
+        if (openOnBranch) {
+          const openPrior = await this.priorStoryFor(taskId, forge, branch, openOnBranch);
+          if (openPrior.kind === "active") return openPrior.said;
+          beforeStories = openPrior.kind === "none";
+        }
+      }
       const usesStory =
         presentations &&
         (forge.storyDestination || forge.attachments) &&
@@ -1012,7 +1046,7 @@ export class ChangePublication {
             ...(input.record ? { record: true } : {}),
             ...(prior.kind === "prior" ? { prior: prior.prior } : {}),
             ...(located.repo ? { branchOrigin: () => this.context.approvedOrigin(taskId) } : {}),
-            ...(read === branch ? {} : { source: read }),
+            ...(read === branch || read === existing?.headSha ? {} : { source: read }),
           },
         );
         if (input.recovery?.squash) return reconciledMessage(forge, change);

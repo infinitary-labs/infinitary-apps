@@ -1,6 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { gitRemoteIdentity } from "../hostEnv";
 import { APP_GIT_IDENTITY, git, REMOTE_TIMEOUT_MS } from "../workspace/git";
 
 // i18n-exempt: every answer below is served to the crewmate in the merge answer, never shown to a person
@@ -93,10 +94,11 @@ export type LeasedRebase = typeof leasedRebase;
  * the project lives with a lease on `expectedHead`: the host's own ref check
  * refuses the update when the branch moved, so a push made after the approval
  * is never rewritten. The project's folder is only asked where origin is, as
- * git resolves it for a fetch and for a push, and again in the scratch
- * repository; each must be the approved project's own repository
- * (`holdsRemote`), and a remote made there from them is the only route the
- * fetch, the push and the read back use. The work, its refs and its hooks
+ * git resolves it for a fetch and for a push. Each must name the approved
+ * project's own repository (`holdsRemote`); the app's route can prove that
+ * identity without changing the address Git actually uses. The checked
+ * addresses are pinned and read back from the scratch repository before the
+ * fetch, push or read-back. The work, its refs and its hooks
  * take no part. `beforeWrite` is the approval's last look, run after
  * everything that can fail locally and right before the push; an answer
  * withholds the write with nothing sent. A push that fails and whose branch
@@ -121,16 +123,19 @@ export async function leasedRebase(input: {
       );
     const fetchUrl = await read([]);
     const pushUrl = await read(["--push"]);
-    if (carriesSignIn(fetchUrl) || carriesSignIn(pushUrl))
+    if (!fetchUrl || !pushUrl || carriesSignIn(fetchUrl) || carriesSignIn(pushUrl))
       throw new RebaseRefused(WORDS.noOrigin(branch));
-    if (!fetchUrl || !pushUrl || !input.holdsRemote(fetchUrl) || !input.holdsRemote(pushUrl))
-      throw new RebaseRefused(WORDS.noOrigin(branch));
+    const identify = (address: string) => {
+      const identity = gitRemoteIdentity(address);
+      return identity && input.holdsRemote(identity.url) ? identity : undefined;
+    };
+    const fetchIdentity = identify(fetchUrl);
+    const pushIdentity = identify(pushUrl);
+    if (!fetchIdentity || !pushIdentity) throw new RebaseRefused(WORDS.noOrigin(branch));
     const ref = `refs/heads/${branch}`;
     await git(dir, ["init", "--quiet"]);
-    // Git applies the person's own address rewrites again in this repository,
-    // so the routes are read back from a remote made here and checked again;
-    // the fetch, the push and the read back then use that remote by name.
-    // The addresses carry no sign-in here (refused above), so none can be quoted.
+    // Git applies address rewrites again in this repository. Pin the checked
+    // transport, including the app's endpoint, and refuse any further rewrite.
     await git(dir, ["remote", "add", "pinned", fetchUrl])
       .then(() => git(dir, ["remote", "set-url", "--push", "pinned", pushUrl]))
       .catch(() => {
@@ -151,16 +156,14 @@ export async function leasedRebase(input: {
     };
     const fetchRoute = await effective([]);
     const pushRoute = await effective(["--push"]);
-    if (
-      !fetchRoute ||
-      !pushRoute ||
-      carriesSignIn(fetchRoute) ||
-      carriesSignIn(pushRoute) ||
-      !input.holdsRemote(fetchRoute) ||
-      !input.holdsRemote(pushRoute)
-    )
+    if (fetchRoute !== fetchUrl || pushRoute !== pushUrl)
       throw new RebaseRefused(WORDS.noOrigin(branch));
-    const network = [...ISOLATED, ...redirectBan([fetchRoute, pushRoute])];
+    const network = [
+      ...ISOLATED,
+      ...redirectBan([fetchRoute, pushRoute]),
+      // The app's endpoint is local, regardless of any proxy set for this remote or URL.
+      ...(fetchIdentity.routed || pushIdentity.routed ? ["-c", "remote.pinned.proxy="] : []),
+    ];
     // A matching address-specific rule in the person's own configuration can
     // still allow redirects: read the effective value for each checked address
     // and refuse unless it is a ban. The addresses have no user name, so a rule

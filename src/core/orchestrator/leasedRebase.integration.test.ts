@@ -3,7 +3,10 @@ import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { startGitHttpHost } from "../../../tests/helpers/gitHttpHost";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { openGitRoute } from "../forge/gitEndpoint/openGitRoute";
+import { GitLabForge } from "../forge/providers/gitlab/gitlabForge";
 import { leasedRebase, RebaseRefused, RebaseUncertain, RebaseWithheld } from "./leasedRebase";
 
 vi.setConfig({ testTimeout: 15_000 });
@@ -24,11 +27,11 @@ const run = (cwd: string, ...args: string[]) =>
     },
   }).trim();
 
-function project() {
+function project(repository = "remote.git") {
   const root = scratchDir("infinitary-leased-rebase-");
-  const remote = join(root, "remote.git");
+  const remote = join(root, repository);
   const work = join(root, "work");
-  mkdirSync(remote);
+  mkdirSync(remote, { recursive: true });
   run(remote, "init", "--bare", "--initial-branch=main", "-q");
   run(root, "clone", "-q", remote, work);
   const commit = (file: string, text: string) => {
@@ -44,6 +47,7 @@ function project() {
   const head = run(work, "rev-parse", "HEAD");
   run(work, "checkout", "-q", "main");
   return {
+    root,
     work,
     remote,
     head,
@@ -54,6 +58,99 @@ function project() {
     },
   };
 }
+
+// Intent: the captain chose to verify the approved repository through the app-owned Git route.
+async function routedProject() {
+  const host = "gitlab.example.test";
+  const owner = "acme";
+  const name = "meter";
+  const repository = `${owner}/${name}.git`;
+  const origin = `https://${host}/${repository}`;
+  const p = project(repository);
+  p.advanceMain();
+  const user = "oauth2";
+  const token = "fixture-sign-in";
+  const basic = `Basic ${Buffer.from(`${user}:${token}`).toString("base64")}`;
+  const upstream = await startGitHttpHost((authorization) => authorization === basic);
+  upstream.setRoot(p.root);
+  const route = await openGitRoute({
+    dir: join(p.root, "endpoint"),
+    helper: join(__dirname, "../../../resources/git-credential-infinitary"),
+    packaged: true,
+    signIns: {
+      gitSignIn: async () => ({ user, token }),
+      routedGitHosts: () => [host],
+      noteGit: () => {},
+      rejected: () => {},
+    },
+    resetHosts: () => [host],
+    upstream: () => ({ origin: upstream.origin }),
+  }).catch(async (error: unknown) => {
+    await upstream.close();
+    throw error;
+  });
+  const forge = new GitLabForge(
+    { kind: "gitlab", host, owner, name, dir: p.work },
+    { apiBaseUrl: `${upstream.origin}/api/v4`, token: async () => token },
+  );
+  run(p.work, "remote", "set-url", "origin", origin);
+  return {
+    ...p,
+    origin,
+    upstream,
+    ask: () =>
+      leasedRebase({
+        repoDir: p.work,
+        branch: "inf/work",
+        base: "main",
+        expectedHead: p.head,
+        holdsRemote: (address) => forge.holdsRemote(address, { host, owner, name, origin }),
+      }),
+    close: async () => {
+      route.close();
+      await upstream.close();
+    },
+  };
+}
+
+describe("a signed-in GitLab project's leased rebase", () => {
+  it("updates the approved branch through the app endpoint", async () => {
+    const p = await routedProject();
+    try {
+      const main = run(p.remote, "rev-parse", "main");
+      const { headSha } = await p.ask();
+      expect(run(p.remote, "rev-parse", "inf/work")).toBe(headSha);
+      expect(run(p.remote, "rev-parse", "inf/work^")).toBe(main);
+      expect(
+        p.upstream.seen.filter(
+          ({ method, url }) => method === "POST" && url === "/acme/meter.git/git-receive-pack",
+        ),
+      ).toHaveLength(1);
+    } finally {
+      await p.close();
+    }
+  });
+
+  it.each(["another project", "a different local endpoint", "direct HTTPS"] as const)(
+    "refuses a push address for %s before reading or writing",
+    async (destination) => {
+      const p = await routedProject();
+      try {
+        const push = {
+          "another project": p.origin.replace("/meter.git", "/other.git"),
+          "a different local endpoint": `${p.upstream.origin}/forge/${new URL(p.origin).host}/acme/meter.git`,
+          "direct HTTPS": p.origin.replace("/acme/", ":443/acme/"),
+        }[destination];
+        run(p.work, "remote", "set-url", "--push", "origin", push);
+        await expect(p.ask()).rejects.toThrow("origin is not the project's own repository");
+        expect(p.upstream.seen).toHaveLength(0);
+        expect(run(p.remote, "rev-parse", "inf/work")).toBe(p.head);
+      } finally {
+        await p.close();
+      }
+    },
+  );
+});
 
 describe("a behind branch's leased rebase", () => {
   it("updates the branch at the checked head onto the target and leaves the folder's branches alone", async () => {

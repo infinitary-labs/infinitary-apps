@@ -66,6 +66,8 @@ Do not use app-version comparisons to substitute for either boundary.
 The window host keeps `saved-card-files/<card-id-hash>.json` under its profile, one private record per card with saved file IDs, destinations and the latest Save all folder.
 A missing record means nothing has been saved on that computer; the record is not copied to a paired device.
 The installer-owned channel marker is a different file and contract (`update-channel.json`, `docs/alpha.md` "Update channels").
+The main window's last size, place and maximized state are `window-place.json` in the data folder (`src/main/windowPlace.ts`), written by that file's one writer: `{ x?, y?, width, height, maximized }`, without `x` and `y` under Wayland.
+A missing or unreadable file opens the window at its default size and place, so an older build, which never reads it, and a newer one with a file it cannot read lose nothing else.
 
 ## Folders that moved or are moving
 

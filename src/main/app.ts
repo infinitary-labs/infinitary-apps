@@ -163,6 +163,7 @@ import {
 } from "./voice/voiceHelper";
 import { VoiceModelService } from "./voice/voiceModelService";
 import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
+import { WindowPlaceFile } from "./windowPlace";
 import {
   appWindows,
   confirmationWindow,
@@ -1573,6 +1574,16 @@ export async function startApp(
         isRelease,
         pageArguments,
         keyReminders: reminders,
+        // An isolated run, as every journey is, opens the default window
+        // unless it asks to remember, so a journey that resizes its window
+        // and starts again on the same data still opens at the default.
+        // The data folder, never the beside window's own profile, holds the
+        // file, so a window opened beside a command run and one running its
+        // own first mate share one place.
+        windowPlace:
+          !isolatedUserDataDir || settingFrom(process.env, "WINDOW_PLACE") === "remember"
+            ? new WindowPlaceFile(join(dataDir, "window-place.json"))
+            : null,
       });
       followReleaseNotes = opened.followReleaseNotes;
       reopen = opened.reopen;

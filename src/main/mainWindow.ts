@@ -3,7 +3,7 @@ import { MAC_WINDOW_BUTTONS } from "@shared/macWindowButtons";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { SMALLEST_WINDOW } from "@shared/smallestWindow";
 import { checksUpdates } from "@shared/update";
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, screen } from "electron";
 import { hostDesktop, hostPlatform } from "../core/platform";
 import { installAppMenu, resetAllKeysAfterAsking } from "./appMenu";
 import { followWindowMenu } from "./browserMenu";
@@ -22,6 +22,7 @@ import type { Shell } from "./shell";
 import { showWhenReady } from "./showWhenReady";
 import { followWindowState } from "./windowControls";
 import { mainWindowMaterial, windowMaterialOptions } from "./windowMaterial";
+import { followWindowPlace, placeOnScreens, type Rect, type WindowPlaceFile } from "./windowPlace";
 import { followWindowSize } from "./windowSize";
 import {
   appWindows,
@@ -59,7 +60,19 @@ export type MainWindowStart = {
   /** What every app page learns from its preload's argv before its first paint. */
   pageArguments: () => string[];
   keyReminders: KeyReminderStore;
+  /** Where the window's place is kept across starts, or null where it opens at the default (./windowPlace.ts). */
+  windowPlace: WindowPlaceFile | null;
 };
+
+/**
+ * Each connected screen's work area, the primary screen's first: a place
+ * saved with no position opens sized to the primary screen.
+ */
+function workAreasNow(): Rect[] {
+  const primary = screen.getPrimaryDisplay();
+  const others = screen.getAllDisplays().filter((each) => each.id !== primary.id);
+  return [primary, ...others].map((each) => each.workArea);
+}
 
 function createMainWindow(start: MainWindowStart): BrowserWindow {
   const {
@@ -72,15 +85,20 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
     isRelease,
     pageArguments,
     keyReminders,
+    windowPlace,
   } = start;
+  const chromiumPlatform = app.commandLine.getSwitchValue("ozone-platform");
   const windowMaterial = mainWindowMaterial({
     platform: hostPlatform(),
     hidden: hideWindow,
   });
   const { additionalArguments, ...material } = windowMaterialOptions(windowMaterial);
+  const saved = windowPlace?.read() ?? null;
+  const placed = saved ? placeOnScreens(saved, workAreasNow(), SMALLEST_WINDOW) : null;
   const win = new BrowserWindow({
     width: 1200,
     height: 800,
+    ...placed?.bounds,
     minWidth: SMALLEST_WINDOW.width,
     minHeight: SMALLEST_WINDOW.height,
     // A shown macOS window is the system material under the renderer's tint
@@ -111,6 +129,8 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
   launchMarks.mark("windowCreated");
   followRendererRecovery(win.webContents);
   followWindowSize(win, shell.preferences);
+  // Wayland lets no app read or set its window's position, so there only the size is kept.
+  if (windowPlace) followWindowPlace(win, windowPlace, chromiumPlatform !== "wayland");
   if (desktop.windowControls === "app") followWindowState(win);
   followPresence(win);
   followWindowMenu(win);
@@ -131,7 +151,7 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
   win.once("ready-to-show", () => launchMarks.mark("firstFrame"));
   // E2E runs (isolated userData) stay hidden: the tests only need the
   // page, DOM, and IPC, and a flashing window disrupts the desktop.
-  if (!hideWindow) showWhenReady(win, app.commandLine.getSwitchValue("ozone-platform"));
+  if (!hideWindow) showWhenReady(win, chromiumPlatform, placed?.maximized ?? false);
 
   win.webContents.once("did-finish-load", () => {
     void assertSecurityBaseline(win, isDev);

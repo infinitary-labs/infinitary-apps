@@ -388,7 +388,7 @@ export function mcpIntegration(
         server.network ?? "public",
         restrict(),
       );
-      const reached = guardedMcpFetch(destination, options.resolve);
+      const reached = guardedMcpFetch(destination, options.resolve, undefined, true);
       if (isSlackAddress(runs.url)) link.slack = true;
       if (isXAddress(runs.url)) link.x = true;
       const guarded = link.slack

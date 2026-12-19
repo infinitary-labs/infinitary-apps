@@ -147,6 +147,7 @@ export async function checkedOutAt(repo: string, branch: string): Promise<string
 }
 
 /** The refusal's words; plainProblem reads the line the person sees from their opening. */
+// i18n-exempt: an error line matched by plainProblem, which shows the person its catalog words.
 export const TASK_WORKTREE_DIRTY_REFUSAL =
   "The task's worktree has uncommitted changes; commit or stash them first.";
 

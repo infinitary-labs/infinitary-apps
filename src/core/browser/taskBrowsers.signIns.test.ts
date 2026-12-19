@@ -354,7 +354,10 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
             expect(await h.browsers.takeControl(taskId, handle), label).toEqual({ ok: true });
           } else {
             const { signIn: _signIn, ...plain } = request;
-            expect(await h.browsers.requestHelp(taskId, plain), label).toEqual({ ok: true, handle });
+            expect(await h.browsers.requestHelp(taskId, plain), label).toEqual({
+              ok: true,
+              handle,
+            });
             expect(await h.browsers.grantSavedSignIn(taskId, handle), label).toEqual({ ok: true });
           }
           const kept = h.pages.at(-1) as FakePage;
@@ -365,8 +368,7 @@ describe('signed-in sites in the kept profile (docs/task-browser.md, "Signed-in 
           // redirects landed on, if the task may use its site there; else the page's own address.
           const mayUse = (site: string): boolean =>
             path === "take-control" || site === "localhost:5173" || site === "login.example";
-          const replays =
-            start !== "none" && where !== "moved" && mayUse(siteOfUrl(STARTS[start]));
+          const replays = start !== "none" && where !== "moved" && mayUse(siteOfUrl(STARTS[start]));
           const loads = kept.effects.filter((effect) => effect.startsWith("load "));
           expect(loads[0], label).toBe(`load ${replays ? STARTS[start] : WHERE[where]}`);
           for (const load of loads) {

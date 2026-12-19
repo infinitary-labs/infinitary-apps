@@ -101,7 +101,10 @@ test("a program's sign-in started by the crewmate ends at the program's return a
     response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
     response.end(
       at.pathname === "/home"
-        ? pageOf("Provider", '<h1 id="state">Signed in to the provider. No program is waiting.</h1>')
+        ? pageOf(
+            "Provider",
+            '<h1 id="state">Signed in to the provider. No program is waiting.</h1>',
+          )
         : pageOf(
             "Sign in",
             '<h1 id="state">Sign in</h1><form method="post" action="/log-in"><p><label>Email <input id="email" name="email" type="email"></label></p><p><button id="continue">Continue</button></p></form>',
@@ -153,7 +156,8 @@ test("a program's sign-in started by the crewmate ends at the program's return a
       ]).then(([atProgram, atHome]) => atProgram ?? atHome);
     await expect.poll(ended, { timeout: 30_000 }).not.toBeNull();
     await expect.poll(async () => (await canvasReading(page)).frames).toBeGreaterThan(drawn);
-    if (evidence) await regionShot(view(page, task.id), join(evidence, "program-sign-in-ended.png"));
+    if (evidence)
+      await regionShot(view(page, task.id), join(evidence, "program-sign-in-ended.png"));
     expect(await ended()).toBe("/auth/callback");
     expect(returns).toEqual([{ code: "c0de", state: "st4te" }]);
   } finally {

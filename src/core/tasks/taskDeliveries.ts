@@ -509,7 +509,11 @@ export class TaskDeliveries {
   }
 
   /** Tasks of `repoId` that may hold a saved story for pull request `number` on `branch`. */
-  storyCandidatesForPull(repoId: string | undefined, branch: string, number: number): TaskRecord[] {
+  storyCandidatesForPull(
+    repoId: string | null | undefined,
+    branch: string,
+    number: number,
+  ): TaskRecord[] {
     return this.writer.store.listForPull(repoId ?? null, branch, number);
   }
 

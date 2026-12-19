@@ -5,7 +5,6 @@ import type { ChangePresentation } from "@shared/changePresentation";
 import type { LiveValidation } from "@shared/liveValidation";
 import type { MergeReview } from "@shared/mergeReview";
 import { describe, expect, it, vi } from "vitest";
-// @ts-expect-error scripts/careful-review-check.mjs is an untyped ESM script checked by tests/careful-review-check.test.ts
 import { readRecord } from "../../../scripts/careful-review-check.mjs";
 import { insertDirectPrTask, insertTask, setup } from "../../../tests/helpers/prCiHarness";
 import {
@@ -94,11 +93,10 @@ function livePassedProof(head: string): LiveValidation {
         evidence: [
           {
             id: "proof",
-            path: "proof.txt",
+            file: "proof.txt",
             description: "Live transcript",
-            sha256: "a".repeat(64),
+            digest: "a".repeat(64),
             bytes: 42,
-            keptAt: 2,
           },
         ],
       },
@@ -171,7 +169,15 @@ async function closedTaskWithOpenPr(options?: {
   });
   const baseRegion = presentationMarkdown(oldStory, new Map(), "passed");
   const oldRegion = options?.withOldAttestation
-    ? `${baseRegion}\n\n${pipelineAttestationSection(original, { verdict: "go", live: 1, total: 1 })}`
+    ? `${baseRegion}\n\n${pipelineAttestationSection(original, {
+        label: "Demonstrated",
+        reason: "Passed live.",
+        revision: 1,
+        verdict: "go",
+        live: 1,
+        total: 1,
+        rows: [],
+      })}`
     : baseRegion;
   const oldPublished = {
     ...publishedStory(oldStory, 23),

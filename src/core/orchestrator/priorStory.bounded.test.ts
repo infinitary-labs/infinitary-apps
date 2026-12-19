@@ -7,7 +7,6 @@ import type {
 import type { HostedPresentationDestination } from "@shared/presentationDestination";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
 import { describe, expect, it } from "vitest";
-// @ts-expect-error scripts/careful-review-check.mjs is an untyped ESM script checked by tests/careful-review-check.test.ts
 import { readRecord } from "../../../scripts/careful-review-check.mjs";
 import {
   NO_MISTAKES_ATTESTATION_PREFIX,
@@ -164,7 +163,7 @@ function buildTask(
     branch,
     updatedAt,
     closedAt,
-    delivery: presentation ? { presentation } : null,
+    delivery: presentation ? { mode: "pr", presentation } : null,
   };
 }
 
@@ -330,14 +329,22 @@ describe("follow-up region replacement bounded preservation rule", () => {
     const oldTaskId = "closed01";
     const newTaskId = "follow02";
     const oldAttest = pipelineAttestationSection(OLD_HEAD, {
+      label: "Demonstrated",
+      reason: "Passed live.",
+      revision: 1,
       verdict: "go",
       live: 1,
       total: 1,
+      rows: [],
     });
     const newAttest = pipelineAttestationSection(NEW_HEAD, {
+      label: "Demonstrated",
+      reason: "Passed live.",
+      revision: 1,
       verdict: "go",
       live: 2,
       total: 2,
+      rows: [],
     });
     const newRegion = `## Why\n\nUpdated explanation.\n\n## What changed\n\n- Updated bullet.\n\n${newAttest}`;
 

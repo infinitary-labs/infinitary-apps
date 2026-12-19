@@ -228,6 +228,8 @@ export type CardStackProps = {
    * cards stands where the arrows and number are.
    */
   listing?: boolean;
+  /** Draws "N new" as a plain count, as the conversation does; the list's is pressable. */
+  newPlain?: boolean;
 };
 
 export function CardStack({
@@ -252,12 +254,15 @@ export function CardStack({
   envelopeHeight,
   viewSwitch,
   listing = false,
+  newPlain = false,
 }: CardStackProps) {
   const unread = unreadBefore + unreadAfter + Number(unreadCurrent);
   // Once "N new" has shown each new card besides the shown one it goes away,
   // as on the phone, rather than going round (INF-7399); the arrows' dots
   // still mark the cards that stay new.
-  const badge = unread > 0 && (newLeft || unreadBefore + unreadAfter === 0);
+  // The resting list has no passive count to fall back on: its badge is a button or gone.
+  const badge =
+    unread > 0 && (newLeft || (!(listing && !newPlain) && unreadBefore + unreadAfter === 0));
   return (
     <div
       data-card-envelope={envelopeHeight ? "" : undefined}
@@ -368,10 +373,10 @@ export function CardStack({
                   whiteSpace: "nowrap",
                 }}
               >
-                {/* A new card besides the shown one: a press shows it. The shown
-                    card alone, its sighting not yet confirmed, is marked read by
-                    a press; the resting list's count is only counted. */}
-                {unreadBefore + unreadAfter > 0 && !listing ? (
+                {/* A new card besides the shown one: a press shows it (in the
+                    list, lights it). The shown card alone, its sighting not yet
+                    confirmed, is marked read by a press. */}
+                {unreadBefore + unreadAfter > 0 && !newPlain ? (
                   <NewBadgeButton
                     count={unread}
                     onPress={onNew}

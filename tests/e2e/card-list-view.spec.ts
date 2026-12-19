@@ -1,16 +1,22 @@
 import { expect, type Page, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
+import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
-import { conversation, conversationTile, conversationView } from "./lastTurn";
+import { askFirstmate, conversation, conversationTile, conversationView } from "./lastTurn";
 import { launchApp, shippedChromiumEntry } from "./launch";
 import { promptInput } from "./prompt";
+import {
+  CHANGE_MARKS_PROMPT_MARKER,
+  CHANGE_MARKS_TITLE,
+  changeMarkVersions,
+} from "./scenarios/changeMarkVersions";
 import { expectNoCard, pager, shownCard, stageAtRest } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
-import { focusOn, pressWindowKey, regionAfter, runFromSearch } from "./windowKeys";
+import { focusOn, pressKey, pressWindowKey, regionAfter, runFromSearch } from "./windowKeys";
 
 // The card list view (the captain's ask: "switch between the stack view and
 // the list view ... jump straight to a card i want to handle - once i dealt
@@ -36,6 +42,18 @@ const litRow = (page: Page) => list(page).locator('[role="option"][aria-selected
 const viewSwitch = (page: Page, to: "list" | "stack" | "conversation") =>
   page.locator(`[data-card-view-switch] [data-card-view="${to}"] button`);
 const litView = (page: Page) => page.locator("[data-card-view-switch] [data-lit]");
+
+/** Whether the lit row sits wholly inside the list's scrollport. */
+const litInView = (page: Page) =>
+  page.evaluate(() => {
+    const box = document
+      .querySelector('[data-card-list-resting] [role="listbox"]')
+      ?.getBoundingClientRect();
+    const row = document
+      .querySelector('[data-card-list-resting] [aria-selected="true"]')
+      ?.getBoundingClientRect();
+    return !!box && !!row && row.top >= box.top - 0.5 && row.bottom <= box.bottom + 0.5;
+  });
 
 type SeedRow = {
   readonly id: string;
@@ -179,6 +197,144 @@ test("the card list opens a card, goes back, and returns once the card is handle
     await expect(list(second.page)).toHaveCount(0);
   } finally {
     await second.close();
+  }
+});
+
+// biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
+test("the New chord walks the new rows of a long list without opening or reading them", async ({}) => {
+  const userDataDir = scratchDir("infinitary-card-list-new-");
+  const many: SeedRow[] = Array.from({ length: 14 }, (_, i) => ({
+    id: `walk-${i + 1}`,
+    task: `Walk task ${i + 1}`,
+    title: `Walk card ${i + 1}`,
+  }));
+  seed(userDataDir, many);
+  // Saved in the list view, so no card is opened, and so none read, before the walk starts.
+  const db = openDatabase(userDataDir);
+  const settings = new SettingsStore(db);
+  settings.setAppearance({ ...settings.getAppearance(), cardView: "list" });
+  db.close();
+  const { app, page, close } = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    await expect(rows(page)).toHaveCount(many.length);
+    await expect(litRow(page)).toContainText(many[0]?.title ?? "");
+    const unread = list(page).locator('[data-list-row-dot="unread"]');
+    await expect(unread).toHaveCount(many.length);
+    for (const row of many.slice(1)) {
+      await pressWindowKey(app, "]", ["meta", "alt", "shift"]);
+      await expect(litRow(page)).toContainText(row.title);
+      await expect.poll(() => litInView(page)).toBe(true);
+    }
+    // Nothing opened, nothing read, and the badge went away with the last row.
+    await expect(list(page)).toBeVisible();
+    await expect(unread).toHaveCount(many.length);
+    await expect(page.locator("[data-card-new]")).toHaveCount(0);
+    await pressWindowKey(app, "]", ["meta", "alt", "shift"]);
+    await expect(litRow(page)).toContainText(many.at(-1)?.title ?? "");
+    await expect(list(page)).toBeVisible();
+  } finally {
+    await close();
+  }
+});
+
+// biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
+test("the list's N new badge walks the new rows by click, scrolling each into view, and the stack's badge still walks", async ({}) => {
+  const userDataDir = scratchDir("infinitary-card-list-new-click-");
+  const many: SeedRow[] = Array.from({ length: 14 }, (_, i) => ({
+    id: `click-${i + 1}`,
+    task: `Click task ${i + 1}`,
+    title: `Click card ${i + 1}`,
+  }));
+  seed(userDataDir, many);
+  const db = openDatabase(userDataDir);
+  const settings = new SettingsStore(db);
+  settings.setAppearance({ ...settings.getAppearance(), cardView: "list" });
+  db.close();
+  const { page, close } = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    await expect(rows(page)).toHaveCount(many.length);
+    const unread = list(page).locator('[data-list-row-dot="unread"]');
+    await expect(unread).toHaveCount(many.length);
+    const badge = page.locator("[data-card-new]");
+    for (const row of many.slice(1)) {
+      await badge.click();
+      await expect(litRow(page)).toContainText(row.title);
+      await expect.poll(() => litInView(page)).toBe(true);
+    }
+    await expect(list(page)).toBeVisible();
+    await expect(unread).toHaveCount(many.length);
+    await expect(badge).toHaveCount(0);
+
+    await viewSwitch(page, "stack").click();
+    await expect(shownCard(page, many.at(-1)?.title ?? "")).toBeVisible();
+    await expect(badge).toBeVisible();
+    await badge.click();
+    await expect(shownCard(page, "Click card 1")).toBeVisible();
+    await badge.click();
+    await expect(shownCard(page, "Click card 2")).toBeVisible();
+  } finally {
+    await close();
+  }
+});
+
+// biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
+test("a card revised while its row is lit gets one more stop in the New walk", async ({}) => {
+  const userDataDir = scratchDir("infinitary-card-list-new-revised-");
+  const others: SeedRow[] = Array.from({ length: 4 }, (_, i) => ({
+    id: `rev-${i + 1}`,
+    task: `Revision task ${i + 1}`,
+    title: `Revision card ${i + 1}`,
+  }));
+  seed(userDataDir, others);
+  const db = openDatabase(userDataDir);
+  const settings = new SettingsStore(db);
+  settings.setAppearance({ ...settings.getAppearance(), cardView: "list" });
+  db.close();
+  const { app, page, close } = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    scenarios: [changeMarkVersions],
+  });
+  try {
+    await expect(rows(page)).toHaveCount(others.length);
+    await askFirstmate(page, `${CHANGE_MARKS_PROMPT_MARKER}1`, 30_000, "api");
+    await expect(rows(page)).toHaveCount(others.length + 1);
+    const unread = list(page).locator('[data-list-row-dot="unread"]');
+    await expect(unread).toHaveCount(others.length + 1);
+    const press = async () => {
+      await pressWindowKey(app, "]", ["meta", "alt", "shift"]);
+      await expect.poll(() => litInView(page)).toBe(true);
+    };
+    const badge = page.locator("[data-card-new]");
+    // The walk starts below the first row and wraps to it, so the revised card is its last stop.
+    for (let step = 0; step < others.length; step++) await press();
+    await expect(litRow(page)).toContainText(CHANGE_MARKS_TITLE);
+    await expect(badge).toHaveCount(0);
+
+    // Control: moving off an unchanged, walked row leaves nothing new to walk to.
+    const listbox = list(page).getByRole("listbox");
+    await pressKey(listbox, "ArrowDown");
+    await expect(litRow(page)).toContainText(others[0]?.title ?? "");
+    await expect(badge).toHaveCount(0);
+    await pressKey(listbox, "ArrowUp");
+    await expect(litRow(page)).toContainText(CHANGE_MARKS_TITLE);
+
+    // Revised while lit, with the list at rest: the row stays lit and unread.
+    await askFirstmate(page, `${CHANGE_MARKS_PROMPT_MARKER}2`, 30_000, "api");
+    await expect(litRow(page)).toContainText(CHANGE_MARKS_TITLE);
+    await expect(unread).toHaveCount(others.length + 1);
+    await expect(list(page)).toBeVisible();
+
+    // Moving off it makes the new version a stop again, once.
+    await pressKey(listbox, "ArrowDown");
+    await expect(litRow(page)).toContainText(others[0]?.title ?? "");
+    await expect(badge).toHaveCount(1);
+    await press();
+    await expect(litRow(page)).toContainText(CHANGE_MARKS_TITLE);
+    await expect(badge).toHaveCount(0);
+    await expect(unread).toHaveCount(others.length + 1);
+  } finally {
+    await close();
   }
 });
 

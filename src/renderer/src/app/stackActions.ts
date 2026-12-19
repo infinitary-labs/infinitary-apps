@@ -13,6 +13,7 @@ import {
   recordReadingPlaceId,
   retainCardReadingPlaces,
 } from "../cards/cardReadingPlace";
+import { announceNewCards } from "../cards/newCardSignal";
 import { requestCharacterNotice } from "../character/emoteSignal";
 import { changesOff } from "../devices/viewWords";
 import { leaveCard } from "./cardActions";
@@ -897,6 +898,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     applyCards: (listed, from = "owner") => {
       retainCardReadingPlaces(new Set(listed.map((card) => card.id)));
       let noticed = 0;
+      let seeded = false;
       set((s) => {
         // Only the owner's own list settles a sighting; the window's drawn one already shows it read.
         const seenIntents =
@@ -908,6 +910,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         const { cards, going } = withGoingAside(owned, s.goingAsideCardIds);
         const reconciled = reconcileStack(s, cards, holdOf(s), typingInShownCard());
         noticed = reconciled.noticed;
+        seeded = s.cardsSeeded;
         const present = new Set(cards.map((card) => card.id));
         return {
           cards,
@@ -941,6 +944,14 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       // A card landed behind the shown one: the character's notice pulse, a
       // side channel like the emotes - never shell state.
       if (noticed > 0) requestCharacterNotice();
+      // The cards now on the stack, in front or behind, for the new-card
+      // chime (docs/new-card-sound.md), which plays for those the window
+      // never held; the first list the window reads holds none new.
+      const now = get();
+      announceNewCards(
+        seeded ? stackOf(now).filter((entry) => !isHeldEntry(entry)) : [],
+        now.cards,
+      );
     },
     dragCard: (cardId, width) =>
       set((s) =>

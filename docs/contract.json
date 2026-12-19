@@ -107922,6 +107922,15 @@
               ]
             }
           },
+          "newCardSound": {
+            "type": "boolean"
+          },
+          "newCardChime": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[a-z0-9-]+$"
+          },
           "usageUnit": {
             "type": "string",
             "enum": [
@@ -120807,6 +120816,15 @@
                   "additionalProperties": false
                 }
               },
+              "newCardSound": {
+                "type": "boolean"
+              },
+              "newCardChime": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[a-z0-9-]+$"
+              },
               "usageUnit": {
                 "type": "string",
                 "enum": [
@@ -122779,6 +122797,15 @@
                 "id"
               ]
             }
+          },
+          "newCardSound": {
+            "type": "boolean"
+          },
+          "newCardChime": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[a-z0-9-]+$"
           },
           "usageUnit": {
             "type": "string",
@@ -125432,6 +125459,15 @@
                     "id"
                   ]
                 }
+              },
+              "newCardSound": {
+                "type": "boolean"
+              },
+              "newCardChime": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[a-z0-9-]+$"
               },
               "usageUnit": {
                 "type": "string",
@@ -145958,6 +145994,7 @@
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
+                      "new-card-sound",
                       "card-size",
                       "language",
                       "usage-unit",
@@ -146667,6 +146704,7 @@
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
+                      "new-card-sound",
                       "card-size",
                       "language",
                       "usage-unit",
@@ -147595,6 +147633,7 @@
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
+                      "new-card-sound",
                       "card-size",
                       "language",
                       "usage-unit",
@@ -180833,6 +180872,7 @@
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
+                      "new-card-sound",
                       "card-size",
                       "language",
                       "usage-unit",
@@ -181542,6 +181582,7 @@
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
+                      "new-card-sound",
                       "card-size",
                       "language",
                       "usage-unit",
@@ -182330,6 +182371,7 @@
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
+                      "new-card-sound",
                       "card-size",
                       "language",
                       "usage-unit",
@@ -184432,6 +184474,15 @@
                     "id"
                   ]
                 }
+              },
+              "newCardSound": {
+                "type": "boolean"
+              },
+              "newCardChime": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[a-z0-9-]+$"
               },
               "usageUnit": {
                 "type": "string",

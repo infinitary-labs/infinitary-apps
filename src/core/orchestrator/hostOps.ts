@@ -910,6 +910,7 @@ export class HostOps {
     this.core.facts.broadcastCrewCounts();
     this.core.intake.graphChanged();
     if (costHeld)
+      // i18n-exempt: served to the first mate's start tools; the captain's Start reads nothing back
       return `${handle} left the backlog but remains held at its cost limit until the captain allows more spending.`;
     if (crashHeld)
       // i18n-exempt: served to the first mate's start tools; the captain's Start reads nothing back

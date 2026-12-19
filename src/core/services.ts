@@ -1,5 +1,5 @@
 import { stat } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { cardFileStoredName } from "@shared/cardFiles";
 import { deviceLabel } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";

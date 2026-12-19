@@ -413,7 +413,6 @@ export const FRAME_BASE_STYLE = `
   [data-inf-feedback-fold] > summary::before { border-inline-start-color: currentColor; transition: none; }
   [data-inf-feedback-fold] > summary:hover { background: var(--bg-3); }
   [data-inf-feedback-fold] > summary:focus-visible { box-shadow: var(--focus-ring-inset); }
-  [data-inf-feedback-label]::before { content: attr(data-inf-feedback-label); }
   [data-inf-feedback-fold] > summary > :last-child { color: var(--fg-2); font-weight: 400; margin-inline-start: auto; }
   [data-inf-feedback-fold]:not([open]) > summary > :nth-child(2),
   [data-inf-feedback-fold][open] > summary > :first-child { display: none; }

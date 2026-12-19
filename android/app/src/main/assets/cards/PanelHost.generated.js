@@ -282587,11 +282587,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function annotationPart(node, words) {
     var el = node && (node.nodeType === 1 ? node : node.parentElement);
     if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
+    if (el.closest('[data-inf-feedback-fold] > summary')) return null;
     return el.closest('[data-inf-target]');
   }
   function annotationBoundary(el, offset, start) {
     var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, remaining = offset;
+    var feedback = el.matches(feedbackTextSelector);
     while ((node = walk.nextNode())) {
+      if (feedback && node.parentElement.closest('summary')) return null;
       if (remaining < node.length || (!start && remaining === node.length)) return {node:node,offset:remaining};
       remaining -= node.textContent.length;
     }
@@ -282624,6 +282627,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   // A row's own text runs its cells' words together ("Browser testsLinuxFailed"), so a whole row reads each
   // cell's words apart; the host reads a row's words the same way to find the note's place (cardNoteWhere.ts).
   function annotationWords(el) {
+    if (el.matches(feedbackTextSelector)) return Array.from(el.querySelectorAll('pre'), function(pre) { return pre.textContent; }).join('');
     if (el.tagName !== 'TR') return el.textContent;
     return Array.from(el.cells, function(cell) { return cell.textContent.replace(/\\s+/g, ' ').trim(); }).filter(Boolean).join(' \\u00b7 ');
   }
@@ -282893,8 +282897,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     var point = pointAt(at), part = point.node;
     // Auto-linking can produce several inline nodes. Keep an inline element intact at the break.
     while (part.parentNode !== pre) part = part.parentNode;
-    if (part !== point.node) return part.previousSibling ? part : null;
-    return point.offset === part.length ? part.nextSibling : part.splitText(point.offset);
+    if (part === point.node) return point.offset === part.length ? part.nextSibling : part.splitText(point.offset);
+    range.selectNodeContents(part);
+    range.setStart(point.node, point.offset);
+    if (range.collapsed || !range.toString()) return part.nextSibling;
+    return part.previousSibling ? part : null;
   }
   function layoutFeedback() {
     document.querySelectorAll("[data-inf-call-feedback] pre[data-inf-call-body]").forEach(function (pre) {
@@ -282915,7 +282922,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       var selection = document.getSelection();
       if (selection && !selection.isCollapsed && selection.containsNode(group || pre, true)) return;
       if (fold) {
-        pre.append(...fold.lastElementChild.childNodes);
+        pre.append(...fold.firstElementChild.childNodes);
         pre.normalize();
         fold.remove();
       }
@@ -282937,19 +282944,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             fold = document.createElement("details");
             fold.setAttribute("data-inf-feedback-fold", "");
             var summary = document.createElement("summary");
-            // Generated labels keep the control's words out of copied draft text and source offsets.
             [read, less, note].forEach(function (words) {
               var label = document.createElement("span");
-              label.setAttribute("data-inf-feedback-label", words);
-              label.setAttribute("aria-hidden", "true");
+              label.textContent = words;
               summary.append(label);
             });
             function labelFold() { summary.setAttribute("aria-label", (fold.open ? less : read) + ". " + note); }
             labelFold();
             fold.addEventListener("toggle", labelFold);
-            fold.append(summary, document.createElement("pre"));
+            // The native summary slot draws first; keeping its words after the draft in the DOM
+            // makes the control searchable without inserting its label into a selected draft range.
+            fold.append(document.createElement("pre"), summary);
           }
-          var rest = fold.lastElementChild;
+          var rest = fold.firstElementChild;
           while (first) {
             var next = first.nextSibling;
             rest.append(first);
@@ -282985,12 +282992,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return false;
   }
   function findBlock(element) {
-    return element.closest(feedbackTextSelector) || element.closest(FIND_BLOCK);
+    var block = element.closest(FIND_BLOCK);
+    return block && block.tagName === "PRE" ? element.closest(feedbackTextSelector) || block : block;
   }
   function openFoldAncestors(element) {
     var opened = false;
-    for (var at = element; at; at = at.parentElement) {
-      if (at.tagName === "DETAILS" && !at.open) { at.open = true; opened = true; }
+    var child = null;
+    for (var at = element; at; child = at, at = at.parentElement) {
+      if (at.tagName === "DETAILS" && !at.open && child?.tagName !== "SUMMARY") { at.open = true; opened = true; }
     }
     return opened;
   }
@@ -286275,12 +286284,13 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       var targets = document.querySelectorAll('[data-inf-target="' + data.start + '"]');
       var target = targets.length === 1 ? targets[0] : null;
       if (!target) { post({ type: "revealed", seq: data.seq, offerId: data.offerId }); return; }
-      var ancestor = target.parentElement;
-      while (ancestor) { if (ancestor.tagName === "DETAILS") ancestor.open = true; ancestor = ancestor.parentElement; }
+      var range = data.span ? annotationRange(target, data.span) : null;
+      if (data.span && !range) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
+      var opened = range ? openRangeFolds(range) : openFoldAncestors(target.parentElement);
       resize();
-      requestAnimationFrame(function () {
+      function reportReveal() {
         if (!target.isConnected) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
-        var range = data.span ? annotationRange(target, data.span) : null;
+        if (range) range = annotationRange(target, data.span);
         if (data.span && !range) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
         var rect = (range || target).getBoundingClientRect();
         if (!target.getClientRects().length) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
@@ -286296,7 +286306,9 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         // A note on a place opens the viewer at its picture: the host asks which pictures that is.
         var shown = caps.pictures && Number.isSafeInteger(data.picture) && data.picture >= 0 ? partPictureSet(target, data.picture) : null;
         post({ type: "revealed", seq: data.seq, offerId: data.offerId, top: rect.top + window.scrollY, height: rect.height, index: shown ? shown.index : undefined, pictures: shown ? shown.pictures : undefined });
-      });
+      }
+      // The shell needs the expanded frame height before it clamps the scroll destination.
+      requestAnimationFrame(opened ? function () { requestAnimationFrame(reportReveal); } : reportReveal);
     } else if (data.type === "find-read") {
       if (data.document !== documentId || !Number.isSafeInteger(data.seq) || data.seq < 1) return;
       readFind(data.seq);
@@ -286699,7 +286711,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-kHLTYbifjHhKgugvG3TGOLmdkR1dPGS0iaOn4vEAx14=";
+  const FRAME_BRIDGE_SHA256 = "sha256-4tT0Ccg9TgbCItEOGYx3UIcBi13Rc9TzYtP284szpj8=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

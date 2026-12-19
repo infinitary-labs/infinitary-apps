@@ -46,8 +46,11 @@ export const FRAME_FEEDBACK_SCRIPT = String.raw`
     var point = pointAt(at), part = point.node;
     // Auto-linking can produce several inline nodes. Keep an inline element intact at the break.
     while (part.parentNode !== pre) part = part.parentNode;
-    if (part !== point.node) return part.previousSibling ? part : null;
-    return point.offset === part.length ? part.nextSibling : part.splitText(point.offset);
+    if (part === point.node) return point.offset === part.length ? part.nextSibling : part.splitText(point.offset);
+    range.selectNodeContents(part);
+    range.setStart(point.node, point.offset);
+    if (range.collapsed || !range.toString()) return part.nextSibling;
+    return part.previousSibling ? part : null;
   }
   function layoutFeedback() {
     document.querySelectorAll("[data-inf-call-feedback] pre[data-inf-call-body]").forEach(function (pre) {
@@ -68,7 +71,7 @@ export const FRAME_FEEDBACK_SCRIPT = String.raw`
       var selection = document.getSelection();
       if (selection && !selection.isCollapsed && selection.containsNode(group || pre, true)) return;
       if (fold) {
-        pre.append(...fold.lastElementChild.childNodes);
+        pre.append(...fold.firstElementChild.childNodes);
         pre.normalize();
         fold.remove();
       }
@@ -90,19 +93,19 @@ export const FRAME_FEEDBACK_SCRIPT = String.raw`
             fold = document.createElement("details");
             fold.setAttribute("data-inf-feedback-fold", "");
             var summary = document.createElement("summary");
-            // Generated labels keep the control's words out of copied draft text and source offsets.
             [read, less, note].forEach(function (words) {
               var label = document.createElement("span");
-              label.setAttribute("data-inf-feedback-label", words);
-              label.setAttribute("aria-hidden", "true");
+              label.textContent = words;
               summary.append(label);
             });
             function labelFold() { summary.setAttribute("aria-label", (fold.open ? less : read) + ". " + note); }
             labelFold();
             fold.addEventListener("toggle", labelFold);
-            fold.append(summary, document.createElement("pre"));
+            // The native summary slot draws first; keeping its words after the draft in the DOM
+            // makes the control searchable without inserting its label into a selected draft range.
+            fold.append(document.createElement("pre"), summary);
           }
-          var rest = fold.lastElementChild;
+          var rest = fold.firstElementChild;
           while (first) {
             var next = first.nextSibling;
             rest.append(first);

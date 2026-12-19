@@ -10,11 +10,14 @@ export const FRAME_ANNOTATION_SCRIPT = `
   function annotationPart(node, words) {
     var el = node && (node.nodeType === 1 ? node : node.parentElement);
     if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
+    if (el.closest('[data-inf-feedback-fold] > summary')) return null;
     return el.closest('[data-inf-target]');
   }
   function annotationBoundary(el, offset, start) {
     var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node, remaining = offset;
+    var feedback = el.matches(feedbackTextSelector);
     while ((node = walk.nextNode())) {
+      if (feedback && node.parentElement.closest('summary')) return null;
       if (remaining < node.length || (!start && remaining === node.length)) return {node:node,offset:remaining};
       remaining -= node.textContent.length;
     }
@@ -47,6 +50,7 @@ export const FRAME_ANNOTATION_SCRIPT = `
   // A row's own text runs its cells' words together ("Browser testsLinuxFailed"), so a whole row reads each
   // cell's words apart; the host reads a row's words the same way to find the note's place (cardNoteWhere.ts).
   function annotationWords(el) {
+    if (el.matches(feedbackTextSelector)) return Array.from(el.querySelectorAll('pre'), function(pre) { return pre.textContent; }).join('');
     if (el.tagName !== 'TR') return el.textContent;
     return Array.from(el.cells, function(cell) { return cell.textContent.replace(/\\s+/g, ' ').trim(); }).filter(Boolean).join(' \\u00b7 ');
   }

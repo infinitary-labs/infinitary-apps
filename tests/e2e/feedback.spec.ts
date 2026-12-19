@@ -155,7 +155,7 @@ test("a /feedback report shows its exact issue for review and publishes it once 
 
     await summary.scrollIntoViewIfNeeded();
     if (evidence) {
-      await regionShot(summary, join(evidence, "feedback-divider-closed.png"));
+      await card.screenshot({ path: join(evidence, "feedback-divider-closed.png") });
       const heroDir = process.env.INFINITARY_FEEDBACK_HERO_DIR;
       if (heroDir) {
         await heroShot(app, page, {
@@ -237,6 +237,16 @@ test("a /feedback report shows its exact issue for review and publishes it once 
     await expect(rest).toBeHidden();
     await focusOn(shownEntry(page));
     await pressWindowKey(app, "f", ["meta"]);
+    await find.fill(m.feedbackStripDiagnostics());
+    await expect
+      .poll(() =>
+        summary.evaluate((element) => {
+          const range = [...(CSS.highlights.get("inf-find-current") ?? [])][0];
+          return range && element.contains(range.startContainer) ? range.toString() : null;
+        }),
+      )
+      .toBe(m.feedbackStripDiagnostics());
+    await expect(rest).toBeHidden();
     const beforeBreak = (await opening.textContent())?.trim().split(/\s+/).slice(-3).join(" ");
     const afterBreak = (await rest.textContent())?.trim().split(/\s+/).slice(0, 3).join(" ");
     expect(beforeBreak && afterBreak).toBeTruthy();

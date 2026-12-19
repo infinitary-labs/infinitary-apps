@@ -35,7 +35,7 @@ export const FEEDBACK_FINAL_PARAGRAPH =
   "The stale check count corrected itself only after I closed and reopened the card.";
 export const LONG_FEEDBACK_WORDS = [
   FEEDBACK_WORDS,
-  "I noticed the stale check count after opening https://github.com/infinitary-labs/infinitary-apps/pulls in the browser.",
+  "I noticed the stale check count after comparing the pull request list at https://github.com/infinitary-labs/infinitary-apps/pulls",
   "## How to reproduce",
   [
     "1. Open a merge card while its checks are pending. Keep the card open without switching to another task.",

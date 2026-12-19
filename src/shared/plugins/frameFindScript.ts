@@ -36,12 +36,14 @@ export const FRAME_FIND_SCRIPT = `
     return false;
   }
   function findBlock(element) {
-    return element.closest(feedbackTextSelector) || element.closest(FIND_BLOCK);
+    var block = element.closest(FIND_BLOCK);
+    return block && block.tagName === "PRE" ? element.closest(feedbackTextSelector) || block : block;
   }
   function openFoldAncestors(element) {
     var opened = false;
-    for (var at = element; at; at = at.parentElement) {
-      if (at.tagName === "DETAILS" && !at.open) { at.open = true; opened = true; }
+    var child = null;
+    for (var at = element; at; child = at, at = at.parentElement) {
+      if (at.tagName === "DETAILS" && !at.open && child?.tagName !== "SUMMARY") { at.open = true; opened = true; }
     }
     return opened;
   }

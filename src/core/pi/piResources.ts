@@ -90,7 +90,7 @@ const CLAUDE_SEAT_COMMANDS_RULE = `Call ${SEAT_COMMAND_TOOL_NAME} as ${CLAUDE_SE
  */
 // i18n-exempt: served to a crewmate model, never shown to a person
 const CLAUDE_LEFT_RUNNING_RULE =
-  "A program your bash leaves running with & or nohup ends once you have waited about 5 minutes with no background command of yours running, and at task close. Start one rework needs past a wait through its own daemon mode or in a session of its own, and register its stop: setsid <program> & on Linux, perl -MPOSIX -e 'setsid; exec @ARGV' <program> & on a Mac. On Windows, all a command starts ends with the wait.";
+  "A program your bash leaves running with & or nohup ends once you have waited about a minute with no background command of yours running, and at task close. Start one rework needs past a wait through its own daemon mode or in a session of its own, and register its stop: setsid <program> & on Linux, perl -MPOSIX -e 'setsid; exec @ARGV' <program> & on a Mac. On Windows, all a command starts ends with the wait.";
 
 /** The backends a crewmate runs on; each placement renders its own note. */
 export type CrewmateBackend = "pi" | "claude" | "antigravity";

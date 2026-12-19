@@ -146,6 +146,10 @@ export async function checkedOutAt(repo: string, branch: string): Promise<string
   return undefined;
 }
 
+/** The refusal's words; plainProblem reads the line the person sees from their opening. */
+export const TASK_WORKTREE_DIRTY_REFUSAL =
+  "The task's worktree has uncommitted changes; commit or stash them first.";
+
 /**
  * Replays `branch`'s commits onto `target` and answers the branch's head,
  * `head` itself when it descends from `target` already: in the worktree that
@@ -170,7 +174,7 @@ export async function rebaseOnto(input: {
     throw new Error(`The task's worktree is on ${current || "no branch"}, not ${branch}.`);
   const dirty = await git(holder, ["status", "--porcelain"]);
   if (dirty) {
-    throw new Error("The task's worktree has uncommitted changes; commit or stash them first.");
+    throw new Error(TASK_WORKTREE_DIRTY_REFUSAL);
   }
   try {
     await git(holder, ["rebase", target]);

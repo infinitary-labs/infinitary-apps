@@ -8,6 +8,7 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import { TASK_WORKTREE_DIRTY_REFUSAL } from "../../src/core/workspace/localLand";
 import { plainProblem } from "../../src/shared/plainProblem";
 import type { TaskDetail } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -681,8 +682,7 @@ test("landing a task whose folder holds an uncommitted edit says so in plain wor
     await page.getByRole("button", { name: "Merge the branch", exact: true }).click();
     const key = await taskKey(page, "Land the dirty branch");
     // The words the landing refuses with, which plainProblem owns the line for.
-    const refusal = "The task's worktree has uncommitted changes; commit or stash them first.";
-    await expect(noteLines(page, key)).toContainText(plainProblem(refusal), {
+    await expect(noteLines(page, key)).toContainText(plainProblem(TASK_WORKTREE_DIRTY_REFUSAL), {
       timeout: 20_000,
     });
     await expect(noteLines(page, key)).not.toContainText(plainProblem("An unmapped failure."));

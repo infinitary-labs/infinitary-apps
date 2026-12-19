@@ -5,6 +5,7 @@ import {
   type SavedCardSection,
   savedCardSectionSchema,
 } from "@shared/cardSections";
+import { FINDER_METADATA } from "@shared/finderMetadata";
 import { inLanguage } from "@shared/i18n/current";
 import { formatNumber, pluralCategory } from "@shared/i18n/format";
 import { isPseudoLanguage, languageFormatTag } from "@shared/i18n/languages";
@@ -78,7 +79,14 @@ export function folderFiles(root: string): SectionFiles {
   return {
     text(file, what) {
       const path = runbookPath(root, file);
-      if (!existsSync(path) || !lstatSync(path).isFile() || lstatSync(path).isSymbolicLink())
+      // Admission skips Finder's file unchecked, so it never supplies content, under any case a
+      // case-insensitive disk would resolve to it.
+      if (
+        basename(path).toLowerCase() === FINDER_METADATA.toLowerCase() ||
+        !existsSync(path) ||
+        !lstatSync(path).isFile() ||
+        lstatSync(path).isSymbolicLink()
+      )
         throw new Error(`${what} ${file} is not a file in the runbook's folder.`);
       return readFileSync(path, "utf8");
     },
@@ -86,7 +94,9 @@ export function folderFiles(root: string): SectionFiles {
       const dir = join(root, "messages");
       if (!existsSync(dir)) return undefined;
       if (!lstatSync(dir).isDirectory()) throw new Error("A runbook's messages must be a folder.");
-      return readdirSync(dir).sort();
+      return readdirSync(dir)
+        .filter((name) => !(name === FINDER_METADATA && lstatSync(join(dir, name)).isFile()))
+        .sort();
     },
   };
 }

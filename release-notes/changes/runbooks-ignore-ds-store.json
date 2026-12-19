@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "runbooks-ignore-ds-store",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Opening your runbooks folder in Finder no longer breaks a runbook",
+      "body": "Finder leaves a hidden .DS_Store file in each folder you open. The app now ignores it. Before, Settings listed it as a runbook that was not available, and a runbook holding one could not be turned on.",
+      "picture": {
+        "dark": "runbooks-ignore-ds-store-dark.webp",
+        "light": "runbooks-ignore-ds-store-light.webp",
+        "alt": "Settings lists your runbook, My workflows, as turned on, with no error rows"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ]
+}
